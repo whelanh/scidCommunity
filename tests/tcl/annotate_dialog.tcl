@@ -276,8 +276,9 @@ check "in the batch it is the other key" \
 
 # Both strings have to exist in the fallback language, or the button shows a
 # tag name: this is the gate the 29 language files are held to.
-set english [read [open [file join $root tcl lang english.tcl] r]]
-close [lindex [file channels] end]
+set fh [open [file join $root tcl lang english.tcl] r]
+set english [read $fh]
+close $fh
 checkHas "the English StopNow string exists" $english "translate E StopNow {Stop now}"
 checkHas "the English StopAfterThisGame string exists" $english \
     "translate E StopAfterThisGame {Stop after this game}"
@@ -347,8 +348,9 @@ checkEq "no length is no clip" \
 
 # The one new string this section needs: the review pass annotates the main line
 # only, so "Annotate variations" is shown disabled rather than left inert.
-set english [read [open [file join $root tcl lang english.tcl] r]]
-close [lindex [file channels] end]
+set fh [open [file join $root tcl lang english.tcl] r]
+set english [read $fh]
+close $fh
 checkHas "there is a string for the disabled variation control" $english \
     "translate E AnnotateVariationsMainLineOnly"
 
