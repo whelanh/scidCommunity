@@ -387,9 +387,14 @@ proc ::search::do_search_ {dbase filter filter_op options w} {
 				return -code error -errorcode $::ERROR::UserCancel ""
 			}
 		}
-		if {[info exists or_filter]} { sc_filter or $dbase $filter $or_filter }
 	} finally {
-		if {[info exists or_filter]} { sc_filter release $dbase $or_filter }
+		# Restore the members the filter held before an OR search on every exit.
+		# A Stop raised after a late-successful pass would otherwise publish a
+		# partial filter that has lost them.
+		if {[info exists or_filter]} {
+			sc_filter or $dbase $filter $or_filter
+			sc_filter release $dbase $or_filter
+		}
 	}
 }
 
