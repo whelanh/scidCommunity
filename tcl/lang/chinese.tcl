@@ -103,6 +103,7 @@ menuText M PlayTournament "参加锦标赛..." 0 \
 # Search Menu:
 menuText M Search "搜索" 0
 menuText M SearchReset "重置过滤器" 0 {重置过滤器以包含所有游戏}
+menuText M SearchResetAll "重置所有打开数据库中的过滤器" 0 {将每个游戏包含在每个打开的数据库的过滤器中}
 menuText M SearchNegate "反转过滤器" 0 {反转过滤器，仅包含被排除的游戏}
 menuText M SearchCurrent "当前局面..." 0 {搜索当前局面}
 menuText M SearchHeader "标头..." 0 {按标头（棋手、赛事等）搜索}
@@ -225,6 +226,8 @@ menuText M ToolsExpFilterRTF "将过滤器导出到 RTF 文件..." 17 \
 menuText M ToolsImportOne "导入一个PGN对局..." 0 \
   {从PGN文本导入对局}
 menuText M ToolsImportFile "从PGN文件导入对局..." 7 {从PGN文件导入对局}
+menuText M ToolsConvertFolder "将文件夹转换为 Scid 数据库..." 0 \
+  {从文件夹中的每个 PGN 和 ChessBase 文件创建 Scid 数据库}
 menuText M FileImportRTF "导入 RTF 游戏..." 0 \
   {从 scidCommunity 创建的 RTF 文件导入游戏}
 menuText M ToolsStartEngine1 "启动引擎1" 13  {启动引擎1}
@@ -1589,6 +1592,8 @@ translate M Diagram {图表}
 # Board search:
 translate M BoardSearch {董事会搜索}
 translate M FilterOperation {对当前过滤器的操作：}
+translate M SearchAllOpenDatabases {所有开放数据库}
+translate M SearchAllSkipped {搜索在出现错误后停止。未搜索%d打开的数据库。}
 translate M FilterAnd {AND（限制过滤器）}
 translate M FilterOr {或（添加到过滤器）}
 translate M FilterIgnore {忽略（重置过滤器）}
@@ -2305,6 +2310,23 @@ translate M ImportPGN {导入PGN游戏}
 translate M ImportingFiles {将 PGN 文件导入}
 translate M ImportingFrom {导入自}
 translate M ImportingIn {导入游戏}
+translate M ChessBaseDatabases {ChesBase 数据库}
+translate M ConvertFolderTitle {将文件夹转换为 Scid 数据库}
+translate M SourceFolder {源文件夹：}
+translate M DestinationFolder {目标文件夹：}
+translate M KeepFolderStructure {保留文件夹结构}
+translate M KeepFolderStructureHelp {源的每个子文件夹在目标中都具有相同的子文件夹。}
+translate M AllInOneFolder {全部在一个文件夹中}
+translate M AllInOneFolderHelp {每个数据库都直接进入目标文件夹；重复的名字得到 _2, _3...}
+translate M ConvertFolderNote {每个 .pgn、.2cbh 和 .cbh 文件（包括子文件夹）都会成为一个新的 Scid 数据库 (.si5)。目标中已存在的数据库保持不变。}
+translate M Convert {转变}
+translate M ChooseBothFolders {选择现有的源文件夹和现有的目标文件夹。}
+translate M AlreadyExistsSkipped {已跳过，已存在}
+translate M CannotRemoveFile {无法删除部分数据库文件：}
+translate M ConvertFolderDone {创建的数据库：%d，跳过：%d，失败：%d。}
+translate M PgnAndChessBase {PGN 和 ChessBase 文件}
+translate M ImportErrorsWarnings {错误/警告：}
+translate M NoImportErrorsWarnings {没有错误或警告。}
 translate M UseLastTag {使用上一个\n游戏的标签}
 translate M Random {随机的}
 translate M BackToMainline {回到主线}
@@ -2380,6 +2402,10 @@ translate M ICCFConnect {连接}
 translate M ICCFClose {关闭}
 translate M ICCFUpdateGames {更新游戏}
 translate M ICCFSendMoves {发送动作}
+translate M ICCFEvaluate {评价}
+translate M ICCFEvaluating {评价游戏 %s 的 %s...}
+translate M ICCFEvaluated {已评估：添加了 %s 动作，跳过了 %s，%s 失败}
+translate M ICCFEvaluateNoEngine {没有可用的引擎。首先在“配置引擎”中将引擎分配给 F2 快捷方式。}
 translate M ICCFYourMessage {您的留言}
 translate M ICCFGameID {游戏}
 translate M ICCFOpponent {对手}
@@ -2416,6 +2442,10 @@ translate M LSSConnect {连接}
 translate M LSSClose {关闭}
 translate M LSSUpdateGames {更新游戏}
 translate M LSSSendMoves {发送动作}
+translate M LSSEvaluate {评价}
+translate M LSSEvaluating {评价游戏 %s 的 %s...}
+translate M LSSEvaluated {已评估：添加了 %s 动作，跳过了 %s，%s 失败}
+translate M LSSEvaluateNoEngine {没有可用的引擎。首先在“配置引擎”中将引擎分配给 F2 快捷方式。}
 translate M LSSGamesList {游戏列表}
 translate M LSSOpponentMessage {对手留言}
 translate M LSSYourMessage {您的留言}

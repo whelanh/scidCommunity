@@ -126,6 +126,7 @@ menuText O PlayTournament "Spill turnering..." 0 \
 # Search Menu:
 menuText O Search "Søk" 0
 menuText O SearchReset "Nullstill filter" 0 {Nullstill filteret til å inneholde alle partier}
+menuText O SearchResetAll "Tilbakestill filtre i alle åpne databaser" 0 {Inkluder hvert spill i hver åpne databases filter}
 menuText O SearchNegate "Snu filter" 0 {Reverserer filteret til å kun inneholde eksluderte partier}
 menuText O SearchCurrent "Stilling..." 0 {Søk etter denne stillingen}
 menuText O SearchHeader "Header..." 0 {Søk etter Header (partier, turnering etc) informasjon}
@@ -255,6 +256,8 @@ menuText O ToolsImportOne "Importer ett PGN-parti..." 0 \
   {Importer ett parti fra en PGN-fil}
 menuText O ToolsImportFile "Importer fil med PGN-partier..." 0 \
   {Importer partier fra en PGN-fil}
+menuText O ToolsConvertFolder "Konverter en mappe til Scid-databaser..." 0 \
+  {Lag en Scid-database fra hver PGN- og ChessBase-fil i en mappe}
 menuText O FileImportRTF "Importer RTF-spill..." 0 \
   {Importer et spill fra en RTF-fil opprettet av scidCommunity}
 menuText O ToolsStartEngine1 "Start motoren 1" 0  {Start motoren 1}
@@ -1628,6 +1631,8 @@ translate O Diagram {Diagram} ;# ***
 # Board search:
 translate O BoardSearch {Stillingsøk}
 translate O FilterOperation {Operasjoner på gjeldende filter:}
+translate O SearchAllOpenDatabases {Alle åpne databaser}
+translate O SearchAllSkipped {Søket stoppet etter en feil. %d åpne database(r) ble ikke søkt.}
 translate O FilterAnd {AND (Kun på filter)}
 translate O FilterOr {OR (Legg til filter)}
 translate O FilterIgnore {IGNORE (Nullstill filter)}
@@ -2349,6 +2354,23 @@ translate O ImportPGN {Importer PGN-spill}
 translate O ImportingFiles {Importerer PGN-filer inn}
 translate O ImportingFrom {Importerer fra}
 translate O ImportingIn {Importer spill inn}
+translate O ChessBaseDatabases {ChessBase databaser}
+translate O ConvertFolderTitle {Konverter en mappe til Scid-databaser}
+translate O SourceFolder {Kilde mappe:}
+translate O DestinationFolder {Destinasjonsmappe:}
+translate O KeepFolderStructure {Behold mappestrukturen}
+translate O KeepFolderStructureHelp {Hver undermappe av kilden får samme undermappe i destinasjonen.}
+translate O AllInOneFolder {Alt i én mappe}
+translate O AllInOneFolderHelp {Hver database går rett inn i målmappen; gjentatte navn får _2, _3...}
+translate O ConvertFolderNote {Hver .pgn-, .2cbh- og .cbh-fil, inkludert undermapper, blir en ny Scid-database (.si5). Databaser som allerede er i destinasjonen blir stående urørt.}
+translate O Convert {Konvertere}
+translate O ChooseBothFolders {Velg en eksisterende kildemappe og en eksisterende målmappe.}
+translate O AlreadyExistsSkipped {hoppet over, eksisterer allerede}
+translate O CannotRemoveFile {Kunne ikke fjerne en delvis databasefil:}
+translate O ConvertFolderDone {Databaser opprettet: %d, hoppet over: %d, mislyktes: %d.}
+translate O PgnAndChessBase {PGN- og ChessBase-filer}
+translate O ImportErrorsWarnings {Feil/advarsler:}
+translate O NoImportErrorsWarnings {uten feil eller advarsler.}
 translate O UseLastTag {Bruk siste\nspillets tagger}
 translate O Random {Tilfeldig}
 translate O BackToMainline {Gå tilbake til hovedlinjen}
@@ -2424,6 +2446,10 @@ translate O ICCFConnect {Koble til}
 translate O ICCFClose {Lukke}
 translate O ICCFUpdateGames {Oppdater spill}
 translate O ICCFSendMoves {Send trekk}
+translate O ICCFEvaluate {Evaluere}
+translate O ICCFEvaluating {Evaluerer spillet %s av %s...}
+translate O ICCFEvaluated {Evaluert: %s trekk lagt til, %s hoppet over, %s mislyktes}
+translate O ICCFEvaluateNoEngine {Ingen motor er tilgjengelig. Tilordne en motor til F2-snarveien i Konfigurer motorer først.}
 translate O ICCFYourMessage {Din melding}
 translate O ICCFGameID {Spill}
 translate O ICCFOpponent {Motstander}
@@ -2460,6 +2486,10 @@ translate O LSSConnect {Koble til}
 translate O LSSClose {Lukke}
 translate O LSSUpdateGames {Oppdater spill}
 translate O LSSSendMoves {Send trekk}
+translate O LSSEvaluate {Evaluere}
+translate O LSSEvaluating {Evaluerer spillet %s av %s...}
+translate O LSSEvaluated {Evaluert: %s trekk lagt til, %s hoppet over, %s mislyktes}
+translate O LSSEvaluateNoEngine {Ingen motor er tilgjengelig. Tilordne en motor til F2-snarveien i Konfigurer motorer først.}
 translate O LSSGamesList {Spillliste}
 translate O LSSOpponentMessage {Motstanders melding}
 translate O LSSYourMessage {Din melding}

@@ -162,6 +162,7 @@ menuText g PlayTournament "Играйте турнир..." 0 \
 # Search Menu:
 menuText g Search "Търсене" 0
 menuText g SearchReset "Нулиране на филтъра" 0 {Нулирайте филтъра, така че всички игри да бъдат включени}
+menuText g SearchResetAll "Нулиране на филтри във всички отворени бази данни" 0 {Включете всяка игра във филтъра на всяка отворена база данни}
 menuText g SearchNegate "Филтър за отхвърляне" 0 {Отхвърлете филтъра, за да включите само изключени игри}
 menuText g SearchCurrent "Настоящ борд..." 0 {Търсете текущата позиция на борда}
 menuText g SearchHeader "Заглавка..." 0 {Търсене по информация за заглавка (играч, събитие и т.н.).}
@@ -288,6 +289,8 @@ menuText g ToolsExpFilterRTF "Експортиране на филтър към 
 menuText g ToolsImportOne "Импортиране на една PGN игра..." 0 \
   {Импортирайте игра от PGN текст}
 menuText g ToolsImportFile "Импортиране на игри от PGN файлове..." 7 {Импортиране на игри от PGN файл(ове)}
+menuText g ToolsConvertFolder "Преобразуване на папка в Scid бази данни..." 0 \
+  {Създайте Scid база данни от всеки PGN и ChessBase файл в папка}
 menuText g FileImportRTF "Импортиране на RTF игра..." 0 \
   {Импортирайте игра от RTF файл, създаден от scidCommunity}
 menuText g ToolsStartEngine1 "Стартирайте двигател 1" 13  {Стартирайте двигател 1}
@@ -1652,6 +1655,8 @@ translate g Diagram {Диаграма}
 # Board search:
 translate g BoardSearch {Търсене на борда}
 translate g FilterOperation {Операция на текущия филтър:}
+translate g SearchAllOpenDatabases {Всички отворени бази данни}
+translate g SearchAllSkipped {Търсенето спря след грешка. %d отворени бази данни не бяха търсени.}
 translate g FilterAnd {И (ограничен филтър)}
 translate g FilterOr {ИЛИ (Добавяне към филтъра)}
 translate g FilterIgnore {ИГНОРИРАНЕ (Нулиране на филтъра)}
@@ -2368,6 +2373,23 @@ translate g ImportPGN {Импортирайте PGN игра}
 translate g ImportingFiles {Импортиране на PGN файлове}
 translate g ImportingFrom {Импортиране от}
 translate g ImportingIn {Импортиране на игри в}
+translate g ChessBaseDatabases {Бази данни на ChessBase}
+translate g ConvertFolderTitle {Преобразуване на папка в Scid бази данни}
+translate g SourceFolder {Папка източник:}
+translate g DestinationFolder {Целева папка:}
+translate g KeepFolderStructure {Запазете структурата на папките}
+translate g KeepFolderStructureHelp {Всяка подпапка на източника получава същата подпапка в местоназначението.}
+translate g AllInOneFolder {Всичко в една папка}
+translate g AllInOneFolderHelp {Всяка база данни отива направо в целевата папка; повтарящите се имена получават _2, _3...}
+translate g ConvertFolderNote {Всеки файл .pgn, .2cbh и .cbh, включително подпапки, се превръща в нова база данни Scid (.si5). Базите данни, които вече са в дестинацията, остават недокоснати.}
+translate g Convert {Преобразуване}
+translate g ChooseBothFolders {Изберете съществуваща изходна папка и съществуваща целева папка.}
+translate g AlreadyExistsSkipped {пропуснато, вече съществува}
+translate g CannotRemoveFile {Не може да се премахне частичен файл с база данни:}
+translate g ConvertFolderDone {Създадени бази данни: %d, пропуснати: %d, неуспешни: %d.}
+translate g PgnAndChessBase {PGN и ChessBase файлове}
+translate g ImportErrorsWarnings {Грешки/предупреждения:}
+translate g NoImportErrorsWarnings {без грешки или предупреждения.}
 translate g UseLastTag {Използвайте таговете от последната\nигра}
 translate g Random {Случаен}
 translate g BackToMainline {Върнете се към основната линия}
@@ -2443,6 +2465,10 @@ translate g ICCFConnect {Свържете се}
 translate g ICCFClose {затвори}
 translate g ICCFUpdateGames {Актуализиране на игри}
 translate g ICCFSendMoves {Изпращане на ходове}
+translate g ICCFEvaluate {Оценете}
+translate g ICCFEvaluating {Оценява се играта %s от %s...}
+translate g ICCFEvaluated {Оценено: %s добавени ходове, %s пропуснати, %s неуспешни}
+translate g ICCFEvaluateNoEngine {Няма двигател. Първо задайте двигател към прекия път F2 в Конфигуриране на двигатели.}
 translate g ICCFYourMessage {Вашето съобщение}
 translate g ICCFGameID {Игра}
 translate g ICCFOpponent {противник}
@@ -2479,6 +2505,10 @@ translate g LSSConnect {Свържете се}
 translate g LSSClose {затвори}
 translate g LSSUpdateGames {Актуализиране на игри}
 translate g LSSSendMoves {Изпращане на ходове}
+translate g LSSEvaluate {Оценете}
+translate g LSSEvaluating {Оценява се играта %s от %s...}
+translate g LSSEvaluated {Оценено: %s добавени ходове, %s пропуснати, %s неуспешни}
+translate g LSSEvaluateNoEngine {Няма двигател. Първо задайте двигател към прекия път F2 в Конфигуриране на двигатели.}
 translate g LSSGamesList {Списък с игри}
 translate g LSSOpponentMessage {Съобщение на противника}
 translate g LSSYourMessage {Вашето съобщение}

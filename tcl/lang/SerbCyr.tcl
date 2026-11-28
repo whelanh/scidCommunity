@@ -162,6 +162,7 @@ menuText J PlayTournament "Играј турнир..." 0 \
 # Search Menu:
 menuText J Search "Тражи" 0
 menuText J SearchReset "Ресетујте филтер" 0 {Ресетујте филтер тако да су све игре укључене}
+menuText J SearchResetAll "Ресетујте филтере у свим отвореним базама података" 0 {Укључите сваку игру у филтер сваке отворене базе података}
 menuText J SearchNegate "Негати филтер" 0 {Негирајте филтер да бисте укључили само искључене игре}
 menuText J SearchCurrent "Тренутни одбор..." 0 {Потражите тренутну позицију на табли}
 menuText J SearchHeader "Заглавље..." 0 {Претражите по информацијама заглавља (играч, догађај, итд.).}
@@ -288,6 +289,8 @@ menuText J ToolsExpFilterRTF "Извези филтер у РТФ датотек
 menuText J ToolsImportOne "Увези једну ПГН игру..." 0 \
   {Увезите игру из ПГН текста}
 menuText J ToolsImportFile "Увезите игре из ПГН датотека..." 7 {Увезите игре из ПГН датотека}
+menuText J ToolsConvertFolder "Претворите фасциклу у Сцид базе података..." 0 \
+  {Креирајте Сцид базу података од сваке ПГН и ЦхессБасе датотеке у фасцикли}
 menuText J FileImportRTF "Увези РТФ игру..." 0 \
   {Увезите игру из РТФ датотеке коју је креирао сцидЦоммунити}
 menuText J ToolsStartEngine1 "Покрените мотор 1" 13  {Покрените мотор 1}
@@ -1652,6 +1655,8 @@ translate J Diagram {Дијаграм}
 # Board search:
 translate J BoardSearch {Боард Сеарцх}
 translate J FilterOperation {Рад на тренутном филтеру:}
+translate J SearchAllOpenDatabases {Све отворене базе података}
+translate J SearchAllSkipped {Претрага је прекинута након грешке. %d отворене базе података нису претражене.}
 translate J FilterAnd {И (Ограничи филтер)}
 translate J FilterOr {ИЛИ (Додај у филтер)}
 translate J FilterIgnore {ИГНОРЕ (Ресетуј филтер)}
@@ -2368,6 +2373,23 @@ translate J ImportPGN {Увезите ПГН игру}
 translate J ImportingFiles {Увоз ПГН датотека у}
 translate J ImportingFrom {Увоз из}
 translate J ImportingIn {Увезите игре у}
+translate J ChessBaseDatabases {ЦхессБасе базе података}
+translate J ConvertFolderTitle {Претворите фасциклу у Сцид базе података}
+translate J SourceFolder {Изворни фолдер:}
+translate J DestinationFolder {Одредишни директоријум:}
+translate J KeepFolderStructure {Задржите структуру фолдера}
+translate J KeepFolderStructureHelp {Сваки поддиректоријум извора добија исти подфолдер на одредишту.}
+translate J AllInOneFolder {Све у једном фолдеру}
+translate J AllInOneFolderHelp {Свака база података иде директно у одредишни фолдер; поновљена имена добијају _2, _3...}
+translate J ConvertFolderNote {Свака .пгн, .2цбх и .цбх датотека, укључујући потфасцикле, постаје нова Сцид база података (.си5). Базе података које су већ на одредишту остају нетакнуте.}
+translate J Convert {Цонверт}
+translate J ChooseBothFolders {Изаберите постојећу изворну фасциклу и постојећу одредишну фасциклу.}
+translate J AlreadyExistsSkipped {прескочено, већ постоји}
+translate J CannotRemoveFile {Није могуће уклонити делимичну датотеку базе података:}
+translate J ConvertFolderDone {Креиране базе података: %d, прескочено: %d, није успело: %d.}
+translate J PgnAndChessBase {ПГН и ЦхессБасе датотеке}
+translate J ImportErrorsWarnings {Грешке/упозорења:}
+translate J NoImportErrorsWarnings {без грешака или упозорења.}
 translate J UseLastTag {Користите ознаке последње\nгаме}
 translate J Random {Рандом}
 translate J BackToMainline {Вратите се на главну линију}
@@ -2443,6 +2465,10 @@ translate J ICCFConnect {Повежите се}
 translate J ICCFClose {Затвори}
 translate J ICCFUpdateGames {Ажурирајте игре}
 translate J ICCFSendMoves {Сенд Мовес}
+translate J ICCFEvaluate {Евалуате}
+translate J ICCFEvaluating {Евалуатинг гаме %s оф %s...}
+translate J ICCFEvaluated {Оцењено: %s додани потези, %s прескочио, %s пропао}
+translate J ICCFEvaluateNoEngine {Ниједан мотор није доступан. Прво доделите машину пречици Ф2 у Цонфигуре Енгинес.}
 translate J ICCFYourMessage {Ваша порука}
 translate J ICCFGameID {Игра}
 translate J ICCFOpponent {Противник}
@@ -2479,6 +2505,10 @@ translate J LSSConnect {Повежите се}
 translate J LSSClose {Затвори}
 translate J LSSUpdateGames {Ажурирајте игре}
 translate J LSSSendMoves {Сенд Мовес}
+translate J LSSEvaluate {Евалуате}
+translate J LSSEvaluating {Евалуатинг гаме %s оф %s...}
+translate J LSSEvaluated {Оцењено: %s додани потези, %s прескочио, %s пропао}
+translate J LSSEvaluateNoEngine {Ниједан мотор није доступан. Прво доделите машину пречици Ф2 у Цонфигуре Енгинес.}
 translate J LSSGamesList {Games List}
 translate J LSSOpponentMessage {Порука противника}
 translate J LSSYourMessage {Ваша порука}

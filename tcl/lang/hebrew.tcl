@@ -122,6 +122,7 @@ menuText V PlayTournament "לשחק טורניר..." 0 \
 # Search Menu:
 menuText V Search "לְחַפֵּשׂ" 0
 menuText V SearchReset "אפס מסנן" 0 {אפס את המסנן כך שכל המשחקים ייכללו}
+menuText V SearchResetAll "אפס מסננים בכל מסדי הנתונים הפתוחים" 0 {כלול כל משחק במסנן של כל מסד נתונים פתוח}
 menuText V SearchNegate "שלילת מסנן" 0 {שלל את המסנן כך שיכלול רק משחקים שלא נכללו}
 menuText V SearchCurrent "המועצה הנוכחית..." 0 {חפש את עמדת הדירקטוריון הנוכחית}
 menuText V SearchHeader "כּוֹתֶרֶת..." 0 {חפש לפי כותרת מידע (שחקן, אירוע וכו').}
@@ -248,6 +249,8 @@ menuText V ToolsExpFilterRTF "ייצוא מסנן לקובץ RTF..." 17 \
 menuText V ToolsImportOne "ייבוא משחק PGN אחד..." 0 \
   {ייבא משחק מטקסט PGN}
 menuText V ToolsImportFile "ייבוא משחקים מקבצי PGN..." 7 {ייבוא משחקים מקבצי PGN}
+menuText V ToolsConvertFolder "המרת תיקיה למסדי נתונים של Scid..." 0 \
+  {צור מסד נתונים Scid מכל קובץ PGN ו-ChessBase בתיקייה}
 menuText V FileImportRTF "ייבוא ​​משחק RTF..." 0 \
   {ייבא משחק מקובץ RTF שנוצר על ידי scidCommunity}
 menuText V ToolsStartEngine1 "הפעל מנוע 1" 13  {הפעל מנוע 1}
@@ -1612,6 +1615,8 @@ translate V Diagram {תַרשִׁים}
 # Board search:
 translate V BoardSearch {חיפוש לוח}
 translate V FilterOperation {פעולה על המסנן הנוכחי:}
+translate V SearchAllOpenDatabases {כל מסדי הנתונים הפתוחים}
+translate V SearchAllSkipped {החיפוש הופסק לאחר שגיאה. %d מסדי נתונים פתוחים לא בוצעו חיפוש.}
 translate V FilterAnd {AND (הגבלת מסנן)}
 translate V FilterOr {או (הוסף למסנן)}
 translate V FilterIgnore {התעלם (אפס מסנן)}
@@ -2328,6 +2333,23 @@ translate V ImportPGN {ייבוא משחק PGN}
 translate V ImportingFiles {ייבוא קבצי PGN פנימה}
 translate V ImportingFrom {מייבא מ}
 translate V ImportingIn {ייבא משחקים פנימה}
+translate V ChessBaseDatabases {מסדי נתונים של ChessBase}
+translate V ConvertFolderTitle {המרת תיקיה לבסיסי נתונים של Scid}
+translate V SourceFolder {תיקיית מקור:}
+translate V DestinationFolder {תיקיית יעד:}
+translate V KeepFolderStructure {שמור על מבנה התיקיות}
+translate V KeepFolderStructureHelp {כל תיקיית משנה של המקור מקבלת את אותה תיקיית משנה ביעד.}
+translate V AllInOneFolder {הכל בתיקייה אחת}
+translate V AllInOneFolderHelp {כל מסד נתונים נכנס ישירות לתיקיית היעד; שמות חוזרים ונשנים מקבלים _2, _3...}
+translate V ConvertFolderNote {כל קובץ .pgn, .2cbh ו-.cbh, כולל תיקיות משנה, הופך למסד נתונים חדש של Scid (.si5). מסדי נתונים שכבר נמצאים ביעד נותרים ללא נגיעה.}
+translate V Convert {לְהַמִיר}
+translate V ChooseBothFolders {בחר תיקיית מקור קיימת ותיקיית יעד קיימת.}
+translate V AlreadyExistsSkipped {דילג, כבר קיים}
+translate V CannotRemoveFile {לא ניתן להסיר קובץ מסד נתונים חלקי:}
+translate V ConvertFolderDone {מסדי נתונים שנוצרו: %d, דילוג: %d, נכשל: %d.}
+translate V PgnAndChessBase {קבצי PGN ו-ChessBase}
+translate V ImportErrorsWarnings {שגיאות/אזהרות:}
+translate V NoImportErrorsWarnings {ללא שגיאות או אזהרות.}
 translate V UseLastTag {השתמש בתגיות\nהמשחק האחרון}
 translate V Random {אַקרַאִי}
 translate V BackToMainline {חזור לקו הראשי}
@@ -2403,6 +2425,10 @@ translate V ICCFConnect {לְחַבֵּר}
 translate V ICCFClose {לִסְגוֹר}
 translate V ICCFUpdateGames {עדכן משחקים}
 translate V ICCFSendMoves {שלח מהלכים}
+translate V ICCFEvaluate {לְהַעֲרִיך}
+translate V ICCFEvaluating {מעריך משחק %s מתוך %s...}
+translate V ICCFEvaluated {הוערך: %s מהלכים נוספו, %s דילגו, %s נכשלו}
+translate V ICCFEvaluateNoEngine {אין מנוע זמין. הקצה מנוע לקיצור הדרך F2 ב-Configure Engines תחילה.}
 translate V ICCFYourMessage {ההודעה שלך}
 translate V ICCFGameID {מִשְׂחָק}
 translate V ICCFOpponent {יָרִיב}
@@ -2439,6 +2465,10 @@ translate V LSSConnect {לְחַבֵּר}
 translate V LSSClose {לִסְגוֹר}
 translate V LSSUpdateGames {עדכן משחקים}
 translate V LSSSendMoves {שלח מהלכים}
+translate V LSSEvaluate {לְהַעֲרִיך}
+translate V LSSEvaluating {מעריך משחק %s מתוך %s...}
+translate V LSSEvaluated {הוערך: %s מהלכים נוספו, %s דילגו, %s נכשלו}
+translate V LSSEvaluateNoEngine {אין מנוע זמין. הקצה מנוע לקיצור הדרך F2 ב-Configure Engines תחילה.}
 translate V LSSGamesList {רשימת משחקים}
 translate V LSSOpponentMessage {הודעת היריב}
 translate V LSSYourMessage {ההודעה שלך}

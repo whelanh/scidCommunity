@@ -80,6 +80,8 @@ menuText d PlayTournament "Spil motorturnering..." 5 {Lad skakmotorer spille en 
 # Search Menu:
 menuText d Search "Søg" 0
 menuText d SearchReset "Nulstil filter" 0 {Vis alle partier igen}
+# ====== TODO To be translated ======
+menuText d SearchResetAll "Reset Filters in All Open Databases" 0 {Include every game in each open database's filter}
 menuText d SearchNegate "Vend filteret om" 0 {Vis de partier, som filteret hidtil har udeladt}
 menuText d SearchCurrent "Aktuel stilling..." 0 {Søg efter den aktuelle brætstilling}
 menuText d SearchHeader "Partioplysninger..." 0 {Søg efter spillere, turnering, dato og andre partioplysninger}
@@ -190,6 +192,9 @@ menuText d ToolsExpFilterHTMLJS "Eksporter som HTML med JavaScript..." 23 {Gem p
 menuText d ToolsExpFilterRTF "Eksporter som RTF..." 10 {Gem partierne i filteret i RTF-format med formaterede kommentarer}
 menuText d ToolsImportOne {Importer ét PGN-parti...} 0 {Importer et parti fra PGN-tekst}
 menuText d ToolsImportFile "Importer partier fra PGN-filer..." 0 {Vælg en database til partierne fra en eller flere PGN-filer}
+# ====== TODO To be translated ======
+menuText d ToolsConvertFolder "Convert a Folder to Scid Databases..." 0 \
+  {Create a Scid database from each PGN and ChessBase file in a folder}
 menuText d FileImportRTF "Importer RTF-parti..." 9 {Importer et parti fra en RTF-fil oprettet med Scid}
 menuText d ToolsStartEngine1 "Start motor 1" 12 {Start den første skakmotor}
 menuText d ToolsStartEngine2 "Start motor 2" 12 {Start den anden skakmotor}
@@ -1596,6 +1601,10 @@ translate d Diagram {Diagram}
 # Board search:
 translate d BoardSearch {Stillingssøgning}
 translate d FilterOperation {Ændring af det aktuelle filter:}
+# ====== TODO To be translated ======
+translate d SearchAllOpenDatabases {All open databases}
+# ====== TODO To be translated ======
+translate d SearchAllSkipped {The search stopped after an error. %d open database(s) were not searched.}
 translate d FilterAnd {OG (indskrænk filteret)}
 translate d FilterOr {ELLER (udvid filteret)}
 translate d FilterIgnore {IGNORER (nulstil filteret)}
@@ -2315,6 +2324,40 @@ translate d ImportPGN {Importer PGN-parti}
 translate d ImportingFiles {Importerer PGN-filer til}
 translate d ImportingFrom {Importerer fra}
 translate d ImportingIn {Importer partier til}
+# ====== TODO To be translated ======
+translate d ChessBaseDatabases {ChessBase databases}
+# ====== TODO To be translated ======
+translate d ConvertFolderTitle {Convert a Folder to Scid Databases}
+# ====== TODO To be translated ======
+translate d SourceFolder {Source folder:}
+# ====== TODO To be translated ======
+translate d DestinationFolder {Destination folder:}
+# ====== TODO To be translated ======
+translate d KeepFolderStructure {Keep the folder structure}
+# ====== TODO To be translated ======
+translate d KeepFolderStructureHelp {Each subfolder of the source gets the same subfolder in the destination.}
+# ====== TODO To be translated ======
+translate d AllInOneFolder {All in one folder}
+# ====== TODO To be translated ======
+translate d AllInOneFolderHelp {Every database goes straight into the destination folder; repeated names get _2, _3...}
+# ====== TODO To be translated ======
+translate d ConvertFolderNote {Every .pgn, .2cbh and .cbh file, subfolders included, becomes a new Scid database (.si5). Databases already in the destination are left untouched.}
+# ====== TODO To be translated ======
+translate d Convert {Convert}
+# ====== TODO To be translated ======
+translate d ChooseBothFolders {Choose an existing source folder and an existing destination folder.}
+# ====== TODO To be translated ======
+translate d AlreadyExistsSkipped {skipped, already exists}
+# ====== TODO To be translated ======
+translate d CannotRemoveFile {Could not remove a partial database file:}
+# ====== TODO To be translated ======
+translate d ConvertFolderDone {Databases created: %d, skipped: %d, failed: %d.}
+# ====== TODO To be translated ======
+translate d PgnAndChessBase {PGN and ChessBase files}
+# ====== TODO To be translated ======
+translate d ImportErrorsWarnings {Errors/warnings:}
+# ====== TODO To be translated ======
+translate d NoImportErrorsWarnings {with no errors or warnings.}
 translate d UseLastTag {Brug felter fra\nseneste parti}
 translate d Random {Tilfældig}
 translate d BackToMainline {Tilbage til hovedvarianten}
@@ -2390,6 +2433,14 @@ translate d ICCFConnect {Opret forbindelse}
 translate d ICCFClose {Luk}
 translate d ICCFUpdateGames {Opdater partier}
 translate d ICCFSendMoves {Send træk}
+# ====== TODO To be translated ======
+translate d ICCFEvaluate {Evaluate}
+# ====== TODO To be translated ======
+translate d ICCFEvaluating {Evaluating game %s of %s...}
+# ====== TODO To be translated ======
+translate d ICCFEvaluated {Evaluated: %s moves added, %s skipped, %s failed}
+# ====== TODO To be translated ======
+translate d ICCFEvaluateNoEngine {No engine is available. Assign an engine to the F2 shortcut in Configure Engines first.}
 translate d ICCFYourMessage {Din besked}
 translate d ICCFGameID {Parti}
 translate d ICCFOpponent {Modstander}
@@ -2426,6 +2477,14 @@ translate d LSSConnect {Opret forbindelse}
 translate d LSSClose {Luk}
 translate d LSSUpdateGames {Opdater partier}
 translate d LSSSendMoves {Send træk}
+# ====== TODO To be translated ======
+translate d LSSEvaluate {Evaluate}
+# ====== TODO To be translated ======
+translate d LSSEvaluating {Evaluating game %s of %s...}
+# ====== TODO To be translated ======
+translate d LSSEvaluated {Evaluated: %s moves added, %s skipped, %s failed}
+# ====== TODO To be translated ======
+translate d LSSEvaluateNoEngine {No engine is available. Assign an engine to the F2 shortcut in Configure Engines first.}
 translate d LSSGamesList {Partiliste}
 translate d LSSOpponentMessage {Modstanderens besked}
 translate d LSSYourMessage {Din besked}

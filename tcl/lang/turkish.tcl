@@ -125,6 +125,7 @@ menuText T PlayTournament "Turnuva Oyna..." 0 \
 # Search Menu:
 menuText T Search "Aramak" 0
 menuText T SearchReset "Filtreyi Sıfırla" 0 {Tüm oyunların dahil edilmesi için filtreyi sıfırlayın}
+menuText T SearchResetAll "Tüm Açık Veritabanlarında Filtreleri Sıfırla" 0 {Her oyunu her açık veritabanının filtresine dahil et}
 menuText T SearchNegate "Filtreyi Reddet" 0 {Yalnızca hariç tutulan oyunları içerecek şekilde filtreyi reddedin}
 menuText T SearchCurrent "Mevcut Yönetim Kurulu..." 0 {Geçerli pano konumunu arayın}
 menuText T SearchHeader "Başlık..." 0 {Başlık (oyuncu, etkinlik vb.) bilgilerine göre arama yapın}
@@ -251,6 +252,8 @@ menuText T ToolsExpFilterRTF "Filtreyi RTF Dosyasına Aktar..." 17 \
 menuText T ToolsImportOne "Bir PGN Oyununu İçe Aktar..." 0 \
   {PGN metninden bir oyunu içe aktarın}
 menuText T ToolsImportFile "Oyunları PGN Dosyalarından İçe Aktar..." 7 {Oyunları PGN dosyalarından içe aktarın}
+menuText T ToolsConvertFolder "Bir Klasörü Scid Veritabanlarına Dönüştürün..." 0 \
+  {Bir klasördeki her PGN ve ChessBase dosyasından bir Scid veritabanı oluşturun}
 menuText T FileImportRTF "RTF Oyununu İçe Aktar..." 0 \
   {ScidCommunity tarafından oluşturulan bir RTF dosyasından oyunu içe aktarın}
 menuText T ToolsStartEngine1 "Motor 1'i çalıştırın" 13  {Motor 1'i çalıştırın}
@@ -1615,6 +1618,8 @@ translate T Diagram {Diyagram}
 # Board search:
 translate T BoardSearch {Pano Arama}
 translate T FilterOperation {Mevcut filtrede çalışma:}
+translate T SearchAllOpenDatabases {Tüm açık veritabanları}
+translate T SearchAllSkipped {Bir hatanın ardından arama durduruldu. %d açık veritabanları aranmadı.}
 translate T FilterAnd {VE (Filtreyi kısıtla)}
 translate T FilterOr {VEYA (Filtreye ekle)}
 translate T FilterIgnore {IGNORE (Filtreyi sıfırla)}
@@ -2331,6 +2336,23 @@ translate T ImportPGN {PGN oyununu içe aktar}
 translate T ImportingFiles {PGN dosyalarını içe aktarma}
 translate T ImportingFrom {Şuradan içe aktarılıyor:}
 translate T ImportingIn {Oyunları içe aktar}
+translate T ChessBaseDatabases {ChessBase veritabanları}
+translate T ConvertFolderTitle {Bir Klasörü Scid Veritabanlarına Dönüştürme}
+translate T SourceFolder {Kaynak klasörü:}
+translate T DestinationFolder {Hedef klasör:}
+translate T KeepFolderStructure {Klasör yapısını koru}
+translate T KeepFolderStructureHelp {Kaynağın her alt klasörü, hedefteki aynı alt klasörü alır.}
+translate T AllInOneFolder {Hepsi tek bir klasörde}
+translate T AllInOneFolderHelp {Her veritabanı doğrudan hedef klasöre gider; tekrarlanan isimler _2, _3 alır...}
+translate T ConvertFolderNote {Alt klasörler dahil her .pgn, .2cbh ve .cbh dosyası yeni bir Scid veritabanı (.si5) haline gelir. Zaten hedefte bulunan veritabanlarına dokunulmaz.}
+translate T Convert {Dönüştürmek}
+translate T ChooseBothFolders {Mevcut bir kaynak klasörü ve mevcut bir hedef klasörü seçin.}
+translate T AlreadyExistsSkipped {atlandı, zaten var}
+translate T CannotRemoveFile {Kısmi bir veritabanı dosyası kaldırılamadı:}
+translate T ConvertFolderDone {Oluşturulan veritabanları: %d, atlandı: %d, başarısız oldu: %d.}
+translate T PgnAndChessBase {PGN ve ChessBase dosyaları}
+translate T ImportErrorsWarnings {Hatalar/uyarılar:}
+translate T NoImportErrorsWarnings {hiçbir hata veya uyarı olmadan.}
 translate T UseLastTag {Son\noyunun etiketlerini kullan}
 translate T Random {Rastgele}
 translate T BackToMainline {Ana hatta geri dön}
@@ -2406,6 +2428,10 @@ translate T ICCFConnect {Bağlamak}
 translate T ICCFClose {Kapalı}
 translate T ICCFUpdateGames {Oyunları Güncelle}
 translate T ICCFSendMoves {Hareket Gönder}
+translate T ICCFEvaluate {Değerlendirmek}
+translate T ICCFEvaluating {Oyunu değerlendirme %s ile ilgili %s...}
+translate T ICCFEvaluated {Değerlendirildi: %s hamle eklendi, %s atlandı, %s başarısız oldu}
+translate T ICCFEvaluateNoEngine {Motor mevcut değildir. Önce Motorları Yapılandır'daki F2 kısayoluna bir motor atayın.}
 translate T ICCFYourMessage {Mesajınız}
 translate T ICCFGameID {Oyun}
 translate T ICCFOpponent {Rakip}
@@ -2442,6 +2468,10 @@ translate T LSSConnect {Bağlamak}
 translate T LSSClose {Kapalı}
 translate T LSSUpdateGames {Oyunları Güncelle}
 translate T LSSSendMoves {Hareket Gönder}
+translate T LSSEvaluate {Değerlendirmek}
+translate T LSSEvaluating {Oyunu değerlendirme %s ile ilgili %s...}
+translate T LSSEvaluated {Değerlendirildi: %s hamle eklendi, %s atlandı, %s başarısız oldu}
+translate T LSSEvaluateNoEngine {Motor mevcut değildir. Önce Motorları Yapılandır'daki F2 kısayoluna bir motor atayın.}
 translate T LSSGamesList {Oyun Listesi}
 translate T LSSOpponentMessage {Rakibin Mesajı}
 translate T LSSYourMessage {Mesajınız}

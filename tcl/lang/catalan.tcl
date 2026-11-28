@@ -130,6 +130,7 @@ menuText K PlayTournament "Juga al torneig..." 0 \
 menuText K Search "Cercar" 0
 menuText K SearchReset "Netejar el filtre" 0 \
   {Retorna el filtre a l'estat per defecte per a incloure-hi totes les partides}
+menuText K SearchResetAll "Restableix els filtres a totes les bases de dades obertes" 0 {Inclou tots els jocs al filtre de cada base de dades oberta}
 menuText K SearchNegate "Invertir filtre" 0 \
   {Inverteix el filtre per incloure només les partides prèviament excloses}
 menuText K SearchCurrent "Posició actual..." 0 \
@@ -266,6 +267,8 @@ menuText K ToolsImportOne "Importar una partida PGN..." 0 \
   {Importa una partida de un text PGN}
 menuText K ToolsImportFile "Importar un arxiu de partides PGN..." 2 \
   {Importa partides de un arxiu PGN}
+menuText K ToolsConvertFolder "Converteix una carpeta a bases de dades Scid..." 0 \
+  {Creeu una base de dades Scid a partir de cada fitxer PGN i ChessBase en una carpeta}
 menuText K FileImportRTF "Importa el joc RTF..." 0 \
   {Importa un joc des d'un fitxer RTF creat per scidCommunity}
 menuText K ToolsStartEngine1 "Iniciar motor 1" 0  {Iniciar motor 1}
@@ -1646,6 +1649,8 @@ translate K Diagram {Diagrama}
 # Board search:
 translate K BoardSearch {Escaquer de recerca}
 translate K FilterOperation {Operació al filtre actual:}
+translate K SearchAllOpenDatabases {Totes les bases de dades obertes}
+translate K SearchAllSkipped {La cerca es va aturar després d'un error. %d No s'han cercat bases de dades obertes.}
 translate K FilterAnd {Y (Restringir filtre)}
 translate K FilterOr {O (Afegir al filtre)}
 translate K FilterIgnore {IGNORAR (Posar a zero el filtre)}
@@ -2371,6 +2376,23 @@ translate K ImportPGN {Importa partida en PGN}
 translate K ImportingFiles {Important fitxers PGN a}
 translate K ImportingFrom {Important des de}
 translate K ImportingIn {Importa partides a}
+translate K ChessBaseDatabases {Bases de dades de ChessBase}
+translate K ConvertFolderTitle {Converteix una carpeta a bases de dades Scid}
+translate K SourceFolder {Carpeta d'origen:}
+translate K DestinationFolder {Carpeta de destinació:}
+translate K KeepFolderStructure {Manteniu l'estructura de carpetes}
+translate K KeepFolderStructureHelp {Cada subcarpeta de la font obté la mateixa subcarpeta a la destinació.}
+translate K AllInOneFolder {Tot en una carpeta}
+translate K AllInOneFolderHelp {Cada base de dades va directament a la carpeta de destinació; els noms repetits obtenen _2, _3...}
+translate K ConvertFolderNote {Cada fitxer .pgn, .2cbh i .cbh, subcarpetes incloses, es converteix en una nova base de dades Scid (.si5). Les bases de dades que ja estan a la destinació no es toquen.}
+translate K Convert {Converteix}
+translate K ChooseBothFolders {Trieu una carpeta d'origen existent i una carpeta de destinació existent.}
+translate K AlreadyExistsSkipped {saltat, ja existeix}
+translate K CannotRemoveFile {No s'ha pogut eliminar un fitxer de base de dades parcial:}
+translate K ConvertFolderDone {Bases de dades creades: %d, saltat: %d, ha fallat: %d.}
+translate K PgnAndChessBase {Fitxers PGN i ChessBase}
+translate K ImportErrorsWarnings {Errors/avisos:}
+translate K NoImportErrorsWarnings {sense errors ni advertències.}
 translate K UseLastTag {Fes servir etiquetes\nde la partida anterior}
 translate K Random {Aleatori}
 translate K BackToMainline {Ves a la línia principal}
@@ -2446,6 +2468,10 @@ translate K ICCFConnect {Connecta't}
 translate K ICCFClose {Tancar}
 translate K ICCFUpdateGames {Actualitzar jocs}
 translate K ICCFSendMoves {Envia moviments}
+translate K ICCFEvaluate {Avaluar}
+translate K ICCFEvaluating {S'està avaluant el joc %s de %s...}
+translate K ICCFEvaluated {Avaluat: %s moviments afegits, %s saltat, %s fracassat}
+translate K ICCFEvaluateNoEngine {No hi ha cap motor disponible. Assigneu primer un motor a la drecera F2 a Configura motors.}
 translate K ICCFYourMessage {El teu missatge}
 translate K ICCFGameID {Joc}
 translate K ICCFOpponent {Oponent}
@@ -2482,6 +2508,10 @@ translate K LSSConnect {Connecta't}
 translate K LSSClose {Tancar}
 translate K LSSUpdateGames {Actualitzar jocs}
 translate K LSSSendMoves {Envia moviments}
+translate K LSSEvaluate {Avaluar}
+translate K LSSEvaluating {S'està avaluant el joc %s de %s...}
+translate K LSSEvaluated {Avaluat: %s moviments afegits, %s saltat, %s fracassat}
+translate K LSSEvaluateNoEngine {No hi ha cap motor disponible. Assigneu primer un motor a la drecera F2 a Configura motors.}
 translate K LSSGamesList {Llista de jocs}
 translate K LSSOpponentMessage {Missatge de l'oponent}
 translate K LSSYourMessage {El teu missatge}

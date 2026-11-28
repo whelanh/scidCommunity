@@ -121,6 +121,7 @@ menuText b PlayTournament "টুর্নামেন্ট খেলুন..."
 # Search Menu:
 menuText b Search "অনুসন্ধান করুন" 0
 menuText b SearchReset "ফিল্টার রিসেট করুন" 0 {ফিল্টার রিসেট করুন যাতে সমস্ত গেম অন্তর্ভুক্ত করা হয়}
+menuText b SearchResetAll "সমস্ত খোলা ডেটাবেসে ফিল্টার রিসেট করুন" 0 {প্রতিটি খোলা ডাটাবেসের ফিল্টারে প্রতিটি গেম অন্তর্ভুক্ত করুন}
 menuText b SearchNegate "নেগেট ফিল্টার" 0 {শুধুমাত্র বাদ দেওয়া গেমগুলিকে অন্তর্ভুক্ত করতে ফিল্টারটি বাতিল করুন৷}
 menuText b SearchCurrent "বর্তমান বোর্ড..." 0 {বর্তমান বোর্ড অবস্থানের জন্য অনুসন্ধান করুন}
 menuText b SearchHeader "হেডার..." 0 {হেডার (প্লেয়ার, ইভেন্ট, ইত্যাদি) তথ্য দ্বারা অনুসন্ধান করুন}
@@ -247,6 +248,8 @@ menuText b ToolsExpFilterRTF "RTF ফাইলে ফিল্টার রপ�
 menuText b ToolsImportOne "একটি PGN গেম আমদানি করুন..." 0 \
   {PGN পাঠ্য থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsImportFile "PGN ফাইল থেকে গেম ইম্পোর্ট করুন..." 7 {PGN ফাইল(গুলি) থেকে গেম ইম্পোর্ট করুন}
+menuText b ToolsConvertFolder "একটি ফোল্ডারকে Scid ডাটাবেসে রূপান্তর করুন..." 0 \
+  {একটি ফোল্ডারে প্রতিটি PGN এবং ChessBase ফাইল থেকে একটি Scid ডাটাবেস তৈরি করুন}
 menuText b FileImportRTF "RTF গেম আমদানি করুন..." 0 \
   {scidCommunity দ্বারা তৈরি একটি RTF ফাইল থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsStartEngine1 "স্টার্ট ইঞ্জিন ১" 13  {স্টার্ট ইঞ্জিন ১}
@@ -1611,6 +1614,8 @@ translate b Diagram {ডায়াগ্রাম}
 # Board search:
 translate b BoardSearch {বোর্ড অনুসন্ধান}
 translate b FilterOperation {বর্তমান ফিল্টার অপারেশন:}
+translate b SearchAllOpenDatabases {সমস্ত খোলা ডাটাবেস}
+translate b SearchAllSkipped {একটি ত্রুটি পরে অনুসন্ধান বন্ধ. %d খোলা ডাটাবেস(গুলি) অনুসন্ধান করা হয়নি।}
 translate b FilterAnd {এবং (ফিল্টার সীমাবদ্ধ)}
 translate b FilterOr {বা (ফিল্টারে যোগ করুন)}
 translate b FilterIgnore {উপেক্ষা করুন (ফিল্টার রিসেট করুন)}
@@ -2327,6 +2332,23 @@ translate b ImportPGN {PGN গেম ইম্পোর্ট করুন}
 translate b ImportingFiles {PGN ফাইল আমদানি করা হচ্ছে}
 translate b ImportingFrom {থেকে আমদানি করা হচ্ছে}
 translate b ImportingIn {গেম ইম্পোর্ট করুন}
+translate b ChessBaseDatabases {চেসবেস ডাটাবেস}
+translate b ConvertFolderTitle {একটি ফোল্ডারকে Scid ডাটাবেসে রূপান্তর করুন}
+translate b SourceFolder {উৎস ফোল্ডার:}
+translate b DestinationFolder {গন্তব্য ফোল্ডার:}
+translate b KeepFolderStructure {ফোল্ডার গঠন রাখুন}
+translate b KeepFolderStructureHelp {উৎসের প্রতিটি সাবফোল্ডার গন্তব্যে একই সাবফোল্ডার পায়।}
+translate b AllInOneFolder {সব এক ফোল্ডারে}
+translate b AllInOneFolderHelp {প্রতিটি ডাটাবেস সরাসরি গন্তব্য ফোল্ডারে যায়; বারবার নাম পাওয়া যায় _2, _3...}
+translate b ConvertFolderNote {প্রতিটি .pgn, .2cbh এবং .cbh ফাইল, সাবফোল্ডার অন্তর্ভুক্ত, একটি নতুন Scid ডাটাবেসে পরিণত হয় (.si5)৷ ইতিমধ্যেই গন্তব্যে থাকা ডাটাবেসগুলি অপরিবর্তিত রয়েছে৷}
+translate b Convert {রূপান্তর করুন}
+translate b ChooseBothFolders {একটি বিদ্যমান উত্স ফোল্ডার এবং একটি বিদ্যমান গন্তব্য ফোল্ডার চয়ন করুন৷}
+translate b AlreadyExistsSkipped {বাদ দেওয়া হয়েছে, ইতিমধ্যেই আছে}
+translate b CannotRemoveFile {একটি আংশিক ডাটাবেস ফাইল সরানো যায়নি:}
+translate b ConvertFolderDone {ডেটাবেস তৈরি করা হয়েছে: %d, এড়িয়ে যাওয়া হয়েছে: %d, ব্যর্থ হয়েছে: %d।}
+translate b PgnAndChessBase {PGN এবং ChessBase ফাইল}
+translate b ImportErrorsWarnings {ত্রুটি/সতর্কতা:}
+translate b NoImportErrorsWarnings {কোন ত্রুটি বা সতর্কতা ছাড়া.}
 translate b UseLastTag {শেষ\ngগেমের ট্যাগ ব্যবহার করুন}
 translate b Random {এলোমেলো}
 translate b BackToMainline {মেইনলাইনে ফিরে যান}
@@ -2402,6 +2424,10 @@ translate b ICCFConnect {সংযোগ করুন}
 translate b ICCFClose {বন্ধ}
 translate b ICCFUpdateGames {গেম আপডেট করুন}
 translate b ICCFSendMoves {মুভ পাঠান}
+translate b ICCFEvaluate {মূল্যায়ন করুন}
+translate b ICCFEvaluating {খেলা মূল্যায়ন %s এর %s...}
+translate b ICCFEvaluated {মূল্যায়ন করা হয়েছে: %s পদক্ষেপ যোগ করা হয়েছে, %s এড়িয়ে গেছে, %s ব্যর্থ হয়েছে}
+translate b ICCFEvaluateNoEngine {কোন ইঞ্জিন পাওয়া যায় না। প্রথমে কনফিগার ইঞ্জিনে F2 শর্টকাটে একটি ইঞ্জিন বরাদ্দ করুন।}
 translate b ICCFYourMessage {আপনার বার্তা}
 translate b ICCFGameID {খেলা}
 translate b ICCFOpponent {প্রতিপক্ষ}
@@ -2438,6 +2464,10 @@ translate b LSSConnect {সংযোগ করুন}
 translate b LSSClose {বন্ধ}
 translate b LSSUpdateGames {গেম আপডেট করুন}
 translate b LSSSendMoves {মুভ পাঠান}
+translate b LSSEvaluate {মূল্যায়ন করুন}
+translate b LSSEvaluating {খেলা মূল্যায়ন %s এর %s...}
+translate b LSSEvaluated {মূল্যায়ন করা হয়েছে: %s পদক্ষেপ যোগ করা হয়েছে, %s এড়িয়ে গেছে, %s ব্যর্থ হয়েছে}
+translate b LSSEvaluateNoEngine {কোন ইঞ্জিন পাওয়া যায় না। প্রথমে কনফিগার ইঞ্জিনে F2 শর্টকাটে একটি ইঞ্জিন বরাদ্দ করুন।}
 translate b LSSGamesList {গেমের তালিকা}
 translate b LSSOpponentMessage {প্রতিপক্ষের বার্তা}
 translate b LSSYourMessage {আপনার বার্তা}

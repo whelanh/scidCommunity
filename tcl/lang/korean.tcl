@@ -162,6 +162,7 @@ menuText k PlayTournament "토너먼트 플레이..." 0 \
 # Search Menu:
 menuText k Search "찾다" 0
 menuText k SearchReset "필터 부분" 0 {모든 게임이 포함되어 있는지 확인하세요.}
+menuText k SearchResetAll "열려 있는 모든 데이터베이스에서 필터 재설정" 0 {각 공개 데이터베이스의 필터에 모든 게임을 포함합니다.}
 menuText k SearchNegate "낚시 분야" 0 {제외된 게임만을 포함하여 낚시를 재개하세요.}
 menuText k SearchCurrent "현재 보드..." 0 {현재 보드 위치 검색}
 menuText k SearchHeader "헤더..." 0 {헤더(플레이어, 이벤트 등) 정보로 검색}
@@ -288,6 +289,8 @@ menuText k ToolsExpFilterRTF "필터를 RTF 파일로 내보내기..." 17 \
 menuText k ToolsImportOne "하나의 PGN 게임 가져오기..." 0 \
   {PGN 텍스트에서 게임을 가져오기}
 menuText k ToolsImportFile "PGN 파일을 가져오려면..." 7 {PGN 파일을 가져오기}
+menuText k ToolsConvertFolder "폴더를 Scid 데이터베이스로 변환..." 0 \
+  {폴더의 각 PGN 및 ChessBase 파일에서 Scid 데이터베이스 생성}
 menuText k FileImportRTF "RTF 게임 가져오기..." 0 \
   {scidCommunity에서 생성된 RTF 파일에서 게임 가져오기}
 menuText k ToolsStartEngine1 "엔진 1 시동" 13  {엔진 1}
@@ -1652,6 +1655,8 @@ translate k Diagram {그렇지}
 # Board search:
 translate k BoardSearch {보드 검색}
 translate k FilterOperation {현재 핀에 대한 작업:}
+translate k SearchAllOpenDatabases {열려 있는 모든 데이터베이스}
+translate k SearchAllSkipped {오류가 발생하여 검색이 중지되었습니다. %d 열려 있는 데이터베이스가 검색되지 않았습니다.}
 translate k FilterAnd {AND(필터 제한)}
 translate k FilterOr {또는(필터에 추가)}
 translate k FilterIgnore {무시(필터링)}
@@ -2368,6 +2373,23 @@ translate k ImportPGN {PGN 게임 가져오기}
 translate k ImportingFiles {PGN 파일 가져오기}
 translate k ImportingFrom {다음에서 가져오기}
 translate k ImportingIn {게임 가져오기}
+translate k ChessBaseDatabases {체스베이스 데이터베이스}
+translate k ConvertFolderTitle {폴더를 Scid 데이터베이스로 변환}
+translate k SourceFolder {소스 폴더:}
+translate k DestinationFolder {대상 폴더:}
+translate k KeepFolderStructure {폴더 구조 유지}
+translate k KeepFolderStructureHelp {소스의 각 하위 폴더는 대상에서 동일한 하위 폴더를 갖습니다.}
+translate k AllInOneFolder {하나의 폴더에 모두 포함}
+translate k AllInOneFolderHelp {모든 데이터베이스는 대상 폴더로 바로 이동됩니다. 반복되는 이름은 _2, _3...을 얻습니다.}
+translate k ConvertFolderNote {하위 폴더를 포함한 모든 .pgn, .2cbh 및 .cbh 파일은 새로운 Scid 데이터베이스(.si5)가 됩니다. 이미 대상에 있는 데이터베이스는 그대로 유지됩니다.}
+translate k Convert {전환하다}
+translate k ChooseBothFolders {기존 소스 폴더와 기존 대상 폴더를 선택합니다.}
+translate k AlreadyExistsSkipped {건너뛰었습니다. 이미 존재합니다.}
+translate k CannotRemoveFile {부분 데이터베이스 파일을 제거할 수 없습니다.}
+translate k ConvertFolderDone {생성된 데이터베이스: %d, 건너뛰기: %d, 실패: %d.}
+translate k PgnAndChessBase {PGN 및 ChessBase 파일}
+translate k ImportErrorsWarnings {오류/경고:}
+translate k NoImportErrorsWarnings {오류나 경고가 없습니다.}
 translate k UseLastTag {이름\n게임의 태그 사용}
 translate k Random {종류의}
 translate k BackToMainline {메인라인으로 복귀기}
@@ -2443,6 +2465,10 @@ translate k ICCFConnect {연결하다}
 translate k ICCFClose {닫다}
 translate k ICCFUpdateGames {게임 업데이트}
 translate k ICCFSendMoves {움직임 보내기}
+translate k ICCFEvaluate {평가하다}
+translate k ICCFEvaluating {게임을 평가하는 중 %s ~의 %s...}
+translate k ICCFEvaluated {평가됨: %s 동작 추가됨, %s 건너뛰음, %s 실패함}
+translate k ICCFEvaluateNoEngine {사용할 수 있는 엔진이 없습니다. 먼저 엔진 구성에서 F2 바로가기에 엔진을 할당하세요.}
 translate k ICCFYourMessage {귀하의 메시지}
 translate k ICCFGameID {게임}
 translate k ICCFOpponent {상대}
@@ -2479,6 +2505,10 @@ translate k LSSConnect {연결하다}
 translate k LSSClose {닫다}
 translate k LSSUpdateGames {게임 업데이트}
 translate k LSSSendMoves {움직임 보내기}
+translate k LSSEvaluate {평가하다}
+translate k LSSEvaluating {게임을 평가하는 중 %s ~의 %s...}
+translate k LSSEvaluated {평가됨: %s 동작 추가됨, %s 건너뛰음, %s 실패함}
+translate k LSSEvaluateNoEngine {사용할 수 있는 엔진이 없습니다. 먼저 엔진 구성에서 F2 바로가기에 엔진을 할당하세요.}
 translate k LSSGamesList {게임 목록}
 translate k LSSOpponentMessage {상대방의 메시지}
 translate k LSSYourMessage {귀하의 메시지}

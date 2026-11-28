@@ -122,6 +122,7 @@ menuText Q PlayTournament "Грати в турнір..." 0 \
 # Search Menu:
 menuText Q Search "Пошук" 0
 menuText Q SearchReset "Скинути фільтр" 0 {Скиньте фільтр, щоб включити всі ігри}
+menuText Q SearchResetAll "Скидання фільтрів у всіх відкритих базах даних" 0 {Включайте кожну гру у фільтр кожної відкритої бази даних}
 menuText Q SearchNegate "Скасувати фільтр" 0 {Відмініть фільтр, щоб включити лише виключені ігри}
 menuText Q SearchCurrent "Поточна рада..." 0 {Пошук поточної позиції дошки}
 menuText Q SearchHeader "Заголовок..." 0 {Пошук за інформацією заголовка (гравець, подія тощо).}
@@ -248,6 +249,8 @@ menuText Q ToolsExpFilterRTF "Експортувати фільтр у файл 
 menuText Q ToolsImportOne "Імпортувати одну гру PGN..." 0 \
   {Імпортувати гру з тексту PGN}
 menuText Q ToolsImportFile "Імпортувати ігри з файлів PGN..." 7 {Імпортувати ігри з файлів PGN}
+menuText Q ToolsConvertFolder "Перетворення папки на бази даних Scid..." 0 \
+  {Створіть базу даних Scid з кожного файлу PGN і ChessBase у папці}
 menuText Q FileImportRTF "Імпорт гри RTF..." 0 \
   {Імпортуйте гру з файлу RTF, створеного scidCommunity}
 menuText Q ToolsStartEngine1 "Запустіть двигун 1" 13  {Запустіть двигун 1}
@@ -1612,6 +1615,8 @@ translate Q Diagram {Діаграма}
 # Board search:
 translate Q BoardSearch {Пошук дошки}
 translate Q FilterOperation {Операція з поточним фільтром:}
+translate Q SearchAllOpenDatabases {Всі відкриті бази даних}
+translate Q SearchAllSkipped {Пошук зупинено після помилки. %d відкритих баз даних не шукали.}
 translate Q FilterAnd {І (обмежити фільтр)}
 translate Q FilterOr {АБО (Додати до фільтра)}
 translate Q FilterIgnore {IGNORE (Скинути фільтр)}
@@ -2328,6 +2333,23 @@ translate Q ImportPGN {Імпорт гри PGN}
 translate Q ImportingFiles {Імпорт файлів PGN}
 translate Q ImportingFrom {Імпорт з}
 translate Q ImportingIn {Імпортувати ігри в}
+translate Q ChessBaseDatabases {Бази даних ChessBase}
+translate Q ConvertFolderTitle {Перетворення папки на бази даних Scid}
+translate Q SourceFolder {Вихідна папка:}
+translate Q DestinationFolder {Папка призначення:}
+translate Q KeepFolderStructure {Зберігайте структуру папок}
+translate Q KeepFolderStructureHelp {Кожна вкладена папка джерела отримує ту саму вкладену папку в цільовій папці.}
+translate Q AllInOneFolder {Все в одній папці}
+translate Q AllInOneFolderHelp {Кожна база даних потрапляє прямо в папку призначення; повторювані імена отримують _2, _3...}
+translate Q ConvertFolderNote {Кожен файл .pgn, .2cbh і .cbh разом із вкладеними папками стає новою базою даних Scid (.si5). Бази даних, які вже знаходяться в пункті призначення, залишаються недоторканими.}
+translate Q Convert {конвертувати}
+translate Q ChooseBothFolders {Виберіть існуючу вихідну папку та існуючу папку призначення.}
+translate Q AlreadyExistsSkipped {пропущено, вже існує}
+translate Q CannotRemoveFile {Не вдалося видалити частковий файл бази даних:}
+translate Q ConvertFolderDone {Бази даних створено: %d, пропущено: %d, не вдалося: %d.}
+translate Q PgnAndChessBase {Файли PGN і ChessBase}
+translate Q ImportErrorsWarnings {Помилки/попередження:}
+translate Q NoImportErrorsWarnings {без помилок і попереджень.}
 translate Q UseLastTag {Використовуйте теги останньої\nгри}
 translate Q Random {Випадковий}
 translate Q BackToMainline {Повернутися до основної лінії}
@@ -2403,6 +2425,10 @@ translate Q ICCFConnect {Підключитися}
 translate Q ICCFClose {Закрити}
 translate Q ICCFUpdateGames {Оновлення ігор}
 translate Q ICCFSendMoves {Надіслати ходи}
+translate Q ICCFEvaluate {Оцініть}
+translate Q ICCFEvaluating {Оцінка гри %s з %s...}
+translate Q ICCFEvaluated {Оцінено: додано %s ходів, %s пропущено, %s не вдалося}
+translate Q ICCFEvaluateNoEngine {Двигун відсутній. Спершу призначте двигун ярлику F2 у розділі Налаштування механізмів.}
 translate Q ICCFYourMessage {Ваше повідомлення}
 translate Q ICCFGameID {Гра}
 translate Q ICCFOpponent {Суперник}
@@ -2439,6 +2465,10 @@ translate Q LSSConnect {Підключитися}
 translate Q LSSClose {Закрити}
 translate Q LSSUpdateGames {Оновлення ігор}
 translate Q LSSSendMoves {Надіслати ходи}
+translate Q LSSEvaluate {Оцініть}
+translate Q LSSEvaluating {Оцінка гри %s з %s...}
+translate Q LSSEvaluated {Оцінено: додано %s ходів, %s пропущено, %s не вдалося}
+translate Q LSSEvaluateNoEngine {Двигун відсутній. Спершу призначте двигун ярлику F2 у розділі Налаштування механізмів.}
 translate Q LSSGamesList {Список ігор}
 translate Q LSSOpponentMessage {Повідомлення опонента}
 translate Q LSSYourMessage {Ваше повідомлення}

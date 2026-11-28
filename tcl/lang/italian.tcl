@@ -128,6 +128,7 @@ menuText I PlayTournament "Gioca al torneo..." 0 \
 # Search Menu:
 menuText I Search "Cerca" 0
 menuText I SearchReset "Annulla il filtro" 0 {Annulla il filtro per includere tutte le partite}
+menuText I SearchResetAll "Reimposta i filtri in tutti i database aperti" 0 {Includi ogni gioco nel filtro di ogni database aperto}
 menuText I SearchNegate "Inverti il filtro" 0 {Inverte il filtro per comprendere solo le partite escluse}
 menuText I SearchCurrent "Posizione attuale..." 0 {Cerca la posizione attuale}
 menuText I SearchHeader "Intestazione..." 0 {Ricerca per intestazione (giocatore, evento, etc)}
@@ -1627,6 +1628,8 @@ translate I Diagram {Diagramma}
 # Board search:
 translate I BoardSearch {Ricerca posizione}
 translate I FilterOperation {Operazione sul filtro corrente:}
+translate I SearchAllOpenDatabases {Tutti i database aperti}
+translate I SearchAllSkipped {La ricerca si è interrotta dopo un errore. La ricerca nei database aperti %d non è stata eseguita.}
 translate I FilterAnd {AND (Restrizione del filtro)}
 translate I FilterOr {OR (Aggiunta al filtro)}
 translate I FilterIgnore {IGNORA (Annulla il filtro)}
@@ -2445,6 +2448,10 @@ translate I ICCFConnect {Collegare}
 translate I ICCFClose {Vicino}
 translate I ICCFUpdateGames {Aggiorna giochi}
 translate I ICCFSendMoves {Invia mosse}
+translate I ICCFEvaluate {Valutare}
+translate I ICCFEvaluating {Valutazione del gioco %s di %s...}
+translate I ICCFEvaluated {Valutato: %s mosse aggiunte, %s saltate, %s non riuscite}
+translate I ICCFEvaluateNoEngine {Nessun motore è disponibile. Assegna prima un motore al collegamento F2 in Configura motori.}
 translate I ICCFYourMessage {Il tuo messaggio}
 translate I ICCFGameID {Gioco}
 translate I ICCFOpponent {Avversario}
@@ -2481,6 +2488,10 @@ translate I LSSConnect {Collegare}
 translate I LSSClose {Vicino}
 translate I LSSUpdateGames {Aggiorna giochi}
 translate I LSSSendMoves {Invia mosse}
+translate I LSSEvaluate {Valutare}
+translate I LSSEvaluating {Valutazione del gioco %s di %s...}
+translate I LSSEvaluated {Valutato: %s mosse aggiunte, %s saltate, %s non riuscite}
+translate I LSSEvaluateNoEngine {Nessun motore è disponibile. Assegna prima un motore al collegamento F2 in Configura motori.}
 translate I LSSGamesList {Elenco dei giochi}
 translate I LSSOpponentMessage {Il messaggio dell'avversario}
 translate I LSSYourMessage {Il tuo messaggio}

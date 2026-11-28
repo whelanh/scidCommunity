@@ -125,6 +125,7 @@ menuText B PlayTournament "Jogar torneio..." 0 \
 # Search Menu:
 menuText B Search "Pesquisa" 0
 menuText B SearchReset "Limpar Filtragem" 0 {Limpa o critério de pesquisa para incluir todos os jogos}
+menuText B SearchResetAll "Redefinir filtros em todos os bancos de dados abertos" 0 {Incluir todos os jogos no filtro de cada banco de dados aberto}
 menuText B SearchNegate "Inverter Filtragem" 0 {Inverte o critério de pesquisa para incluir apenas os jogos que não atendem o critério}
 menuText B SearchCurrent "Posição Atual..." 0 {Pesquisa a posição atual do tabuleiro}
 menuText B SearchHeader "Cabeçalho..." 0 {Pesquisa por cabeçalho (jogador, evento, etc)}
@@ -254,6 +255,8 @@ menuText B ToolsImportOne "Importa PGN texto..." 0 \
   {Importa jogo de um texto em PGN}
 menuText B ToolsImportFile "Importa arquivo de jogos PGN..." 7 \
   {Importa jogos de um arquivo PGN}
+menuText B ToolsConvertFolder "Converter uma pasta em bancos de dados Scid..." 0 \
+  {Crie um banco de dados Scid de cada arquivo PGN e ChessBase em uma pasta}
 menuText B FileImportRTF "Importar jogo RTF..." 0 \
   {Importe um jogo de um arquivo RTF criado por scidCommunity}
 menuText B ToolsStartEngine1 "Iniciar motor 1" 0  {Inicia engine 1}
@@ -1631,6 +1634,8 @@ translate B Diagram {Diagrama}
 # Board search:
 translate B BoardSearch {Pesquisa Tabuleiro}
 translate B FilterOperation {Operação no filtro corrente:}
+translate B SearchAllOpenDatabases {Todos os bancos de dados abertos}
+translate B SearchAllSkipped {A pesquisa foi interrompida após um erro. %d bases de dados abertas não foram pesquisadas.}
 translate B FilterAnd {E (Filtro restrito)}
 translate B FilterOr {OU (Adicionar ao filtro)}
 translate B FilterIgnore {IGNORAR (Limpar filtro)}
@@ -2357,6 +2362,23 @@ translate B ImportPGN {Importar jogo em PGN}
 translate B ImportingFiles {Importar arquivos PGN para}
 translate B ImportingFrom {Importando de}
 translate B ImportingIn {Importar jogos para}
+translate B ChessBaseDatabases {Bancos de dados ChessBase}
+translate B ConvertFolderTitle {Converter uma pasta em bancos de dados Scid}
+translate B SourceFolder {Pasta de origem:}
+translate B DestinationFolder {Pasta de destino:}
+translate B KeepFolderStructure {Mantenha a estrutura de pastas}
+translate B KeepFolderStructureHelp {Cada subpasta da origem obtém a mesma subpasta no destino.}
+translate B AllInOneFolder {Tudo em uma pasta}
+translate B AllInOneFolderHelp {Cada banco de dados vai direto para a pasta de destino; nomes repetidos recebem _2, _3...}
+translate B ConvertFolderNote {Cada arquivo .pgn, .2cbh e .cbh, incluindo subpastas, torna-se um novo banco de dados Scid (.si5). Os bancos de dados já no destino permanecem intactos.}
+translate B Convert {Converter}
+translate B ChooseBothFolders {Escolha uma pasta de origem existente e uma pasta de destino existente.}
+translate B AlreadyExistsSkipped {ignorado, já existe}
+translate B CannotRemoveFile {Não foi possível remover um arquivo de banco de dados parcial:}
+translate B ConvertFolderDone {Bancos de dados criados: %d, ignorados: %d, falharam: %d.}
+translate B PgnAndChessBase {Arquivos PGN e ChessBase}
+translate B ImportErrorsWarnings {Erros/avisos:}
+translate B NoImportErrorsWarnings {sem erros ou avisos.}
 translate B UseLastTag {Usar últimas\ntags do jogo}
 translate B Random {Aleatório}
 translate B BackToMainline {Voltar para linha principal}
@@ -2432,6 +2454,10 @@ translate B ICCFConnect {Conectar}
 translate B ICCFClose {Fechar}
 translate B ICCFUpdateGames {Atualizar jogos}
 translate B ICCFSendMoves {Enviar movimentos}
+translate B ICCFEvaluate {Avaliar}
+translate B ICCFEvaluating {Avaliando o jogo %s de %s...}
+translate B ICCFEvaluated {Avaliado: %s movimentos adicionados, %s ignorados, %s falhados}
+translate B ICCFEvaluateNoEngine {Nenhum motor está disponível. Atribua primeiro um mecanismo ao atalho F2 em Configurar motores.}
 translate B ICCFYourMessage {Sua mensagem}
 translate B ICCFGameID {Jogo}
 translate B ICCFOpponent {Adversário}
@@ -2468,6 +2494,10 @@ translate B LSSConnect {Conectar}
 translate B LSSClose {Fechar}
 translate B LSSUpdateGames {Atualizar jogos}
 translate B LSSSendMoves {Enviar movimentos}
+translate B LSSEvaluate {Avaliar}
+translate B LSSEvaluating {Avaliando o jogo %s de %s...}
+translate B LSSEvaluated {Avaliado: %s movimentos adicionados, %s ignorados, %s falhados}
+translate B LSSEvaluateNoEngine {Nenhum motor está disponível. Atribua primeiro um mecanismo ao atalho F2 em Configurar motores.}
 translate B LSSGamesList {Lista de jogos}
 translate B LSSOpponentMessage {Mensagem do oponente}
 translate B LSSYourMessage {Sua mensagem}

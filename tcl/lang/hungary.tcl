@@ -124,6 +124,7 @@ menuText H PlayTournament "Játssz versenyt..." 0 \
 # Search Menu:
 menuText H Search "Keresés" 0
 menuText H SearchReset "Szûrõ törlése" 6 {Alaphelyzetbe hozza a szûrõt, hogy az összes játszma benne legyen.}
+menuText H SearchResetAll "Állítsa vissza a szűrőket az összes nyílt adatbázisban" 0 {Tartalmazzon minden játékot minden nyitott adatbázis szűrőjében}
 menuText H SearchNegate "Szûrõ negálása" 6 {Negálja a szûrõt, hogy csak a kizárt játszmák legyenek benne.}
 menuText H SearchCurrent "Aktuális állás..." 0 {A táblán lévõ állást keresi.}
 menuText H SearchHeader "Fejléc..." 0 {Keresés fejléc (játékos, esemény, stb.) alapján}
@@ -253,6 +254,8 @@ menuText H ToolsImportOne "PGN-játszma importálása..." 0 \
   {PGN-formátumú játszma importálása}
 menuText H ToolsImportFile "PGN-fájl importálása..." 2 \
   {PGN-fájl összes játszmájának importálása}
+menuText H ToolsConvertFolder "Mappa konvertálása Scid adatbázisokká..." 0 \
+  {Hozzon létre egy Scid adatbázist egy mappában lévő minden PGN és ChessBase fájlból}
 menuText H FileImportRTF "RTF játék importálása..." 0 \
   {Játék importálása a scidCommunity által létrehozott RTF-fájlból}
 menuText H ToolsStartEngine1 "Az 1. motor elindítása" 3  {Elindítja az 1. motort.}
@@ -1626,6 +1629,8 @@ translate H Diagram {Diagram}
 # Board search:
 translate H BoardSearch {Állás keresése}
 translate H FilterOperation {Elvégzendõ mûvelet az aktuális szûrõn:}
+translate H SearchAllOpenDatabases {Minden nyitott adatbázis}
+translate H SearchAllSkipped {A keresés egy hiba után leállt. %d nyitott adatbázis(ok) keresése nem történt meg.}
 translate H FilterAnd {ÉS (Szûrõ szûkítése)}
 translate H FilterOr {VAGY (Szûrõ bõvítése)}
 translate H FilterIgnore {SEMMI (Szûrõ törlése)}
@@ -2350,6 +2355,23 @@ translate H ImportPGN {PGN játék importálása}
 translate H ImportingFiles {PGN fájlok importálása}
 translate H ImportingFrom {Importálás innen}
 translate H ImportingIn {Játékok importálása}
+translate H ChessBaseDatabases {ChessBase adatbázisok}
+translate H ConvertFolderTitle {Mappák konvertálása Scid-adatbázisokká}
+translate H SourceFolder {Forrás mappa:}
+translate H DestinationFolder {Cél mappa:}
+translate H KeepFolderStructure {Tartsa meg a mappaszerkezetet}
+translate H KeepFolderStructureHelp {A forrás minden almappája ugyanazt az almappát kapja a célhelyen.}
+translate H AllInOneFolder {Minden egy mappában}
+translate H AllInOneFolderHelp {Minden adatbázis egyenesen a célmappába kerül; az ismétlődő nevek _2, _3...}
+translate H ConvertFolderNote {Minden .pgn, .2cbh és .cbh fájl, beleértve az almappákat is, új Scid adatbázis (.si5) lesz. A célhelyen már található adatbázisok érintetlenek maradnak.}
+translate H Convert {Megtérít}
+translate H ChooseBothFolders {Válasszon egy meglévő forrásmappát és egy meglévő célmappát.}
+translate H AlreadyExistsSkipped {kihagyva, már létezik}
+translate H CannotRemoveFile {Nem sikerült eltávolítani egy részleges adatbázisfájlt:}
+translate H ConvertFolderDone {Létrehozott adatbázisok: %d, kihagyva: %d, sikertelen: %d.}
+translate H PgnAndChessBase {PGN és ChessBase fájlok}
+translate H ImportErrorsWarnings {Hibák/figyelmeztetések:}
+translate H NoImportErrorsWarnings {hiba és figyelmeztetés nélkül.}
 translate H UseLastTag {Használja az utolsó\ngame címkéit}
 translate H Random {Véletlen}
 translate H BackToMainline {Menjen vissza a fõvonalra}
@@ -2425,6 +2447,10 @@ translate H ICCFConnect {Csatlakozás}
 translate H ICCFClose {Közeli}
 translate H ICCFUpdateGames {Játékok frissítése}
 translate H ICCFSendMoves {Mozdulatok küldése}
+translate H ICCFEvaluate {Értékelje}
+translate H ICCFEvaluating {A játék értékelése %s a %s...}
+translate H ICCFEvaluated {Értékelve: %s lépés hozzáadva, %s kihagyva, %s sikertelen}
+translate H ICCFEvaluateNoEngine {Motor nem áll rendelkezésre. Először rendeljen hozzá egy motort az F2 parancsikonhoz a Motorok konfigurálása részben.}
 translate H ICCFYourMessage {Az Ön üzenete}
 translate H ICCFGameID {Játék}
 translate H ICCFOpponent {Ellenfél}
@@ -2461,6 +2487,10 @@ translate H LSSConnect {Csatlakozás}
 translate H LSSClose {Közeli}
 translate H LSSUpdateGames {Játékok frissítése}
 translate H LSSSendMoves {Mozdulatok küldése}
+translate H LSSEvaluate {Értékelje}
+translate H LSSEvaluating {A játék értékelése %s a %s...}
+translate H LSSEvaluated {Értékelve: %s lépés hozzáadva, %s kihagyva, %s sikertelen}
+translate H LSSEvaluateNoEngine {Motor nem áll rendelkezésre. Először rendeljen hozzá egy motort az F2 parancsikonhoz a Motorok konfigurálása részben.}
 translate H LSSGamesList {Játékok listája}
 translate H LSSOpponentMessage {Az ellenfél üzenete}
 translate H LSSYourMessage {Az Ön üzenete}

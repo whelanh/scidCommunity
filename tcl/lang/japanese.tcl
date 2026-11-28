@@ -162,6 +162,7 @@ menuText A PlayTournament "トーナメントをプレイ..." 0 \
 # Search Menu:
 menuText A Search "検索" 0
 menuText A SearchReset "フィルターをリセット" 0 {すべてのゲームが含まれるようにフィルターをリセットします}
+menuText A SearchResetAll "開いているすべてのデータベースのフィルターをリセット" 0 {開いている各データベースのフィルターにすべてのゲームを含めます}
 menuText A SearchNegate "ネゲートフィルター" 0 {フィルタを無効にして、除外されたゲームのみを含めます}
 menuText A SearchCurrent "現在のボード..." 0 {現在のボード位置を検索します}
 menuText A SearchHeader "ヘッダ..." 0 {ヘッダー（選手、イベントなど）情報から検索}
@@ -288,6 +289,8 @@ menuText A ToolsExpFilterRTF "フィルターを RTF ファイルにエクスポ
 menuText A ToolsImportOne "1 つの PGN ゲームをインポート..." 0 \
   {PGN テキストからゲームをインポートする}
 menuText A ToolsImportFile "PGN ファイルからゲームをインポート..." 7 {PGN ファイルからゲームをインポートする}
+menuText A ToolsConvertFolder "フォルダーを Scid データベースに変換..." 0 \
+  {フォルダー内の各 PGN および ChessBase ファイルから Scid データベースを作成します}
 menuText A FileImportRTF "RTF ゲームをインポート..." 0 \
   {scidCommunity によって作成された RTF ファイルからゲームをインポートする}
 menuText A ToolsStartEngine1 "エンジン1を開始" 13  {エンジン1を始動します}
@@ -1652,6 +1655,8 @@ translate A Diagram {ダイアグラム}
 # Board search:
 translate A BoardSearch {ボード検索}
 translate A FilterOperation {現在のフィルターの操作:}
+translate A SearchAllOpenDatabases {開いているすべてのデータベース}
+translate A SearchAllSkipped {エラーが発生したため検索が停止しました。 %d の開いているデータベースは検索されませんでした。}
 translate A FilterAnd {AND (制限フィルター)}
 translate A FilterOr {OR (フィルターに追加)}
 translate A FilterIgnore {IGNORE (フィルターをリセット)}
@@ -2368,6 +2373,23 @@ translate A ImportPGN {PGN ゲームをインポートする}
 translate A ImportingFiles {PGN ファイルをインポートする}
 translate A ImportingFrom {からのインポート}
 translate A ImportingIn {ゲームをインポートする}
+translate A ChessBaseDatabases {ChessBase データベース}
+translate A ConvertFolderTitle {フォルダーを Scid データベースに変換する}
+translate A SourceFolder {ソースフォルダー:}
+translate A DestinationFolder {保存先フォルダー:}
+translate A KeepFolderStructure {フォルダー構造を維持する}
+translate A KeepFolderStructureHelp {ソースの各サブフォルダーは、宛先でも同じサブフォルダーを取得します。}
+translate A AllInOneFolder {すべてを 1 つのフォルダーにまとめました}
+translate A AllInOneFolderHelp {すべてのデータベースは宛先フォルダーに直接保存されます。名前が繰り返されると、_2、_3... が返されます。}
+translate A ConvertFolderNote {サブフォルダーを含むすべての .pgn、.2cbh、および .cbh ファイルは、新しい Scid データベース (.si5) になります。すでに宛先にあるデータベースはそのまま残されます。}
+translate A Convert {変換する}
+translate A ChooseBothFolders {既存のソース フォルダーと既存の宛先フォルダーを選択します。}
+translate A AlreadyExistsSkipped {スキップされました、すでに存在します}
+translate A CannotRemoveFile {部分的なデータベース ファイルを削除できませんでした:}
+translate A ConvertFolderDone {作成されたデータベース: %d、スキップされたデータベース: %d、失敗したデータベース: %d。}
+translate A PgnAndChessBase {PGN および ChessBase ファイル}
+translate A ImportErrorsWarnings {エラー/警告:}
+translate A NoImportErrorsWarnings {エラーや警告はありません。}
 translate A UseLastTag {最後の\nゲームのタグを使用する}
 translate A Random {ランダム}
 translate A BackToMainline {メインラインに戻る}
@@ -2443,6 +2465,10 @@ translate A ICCFConnect {接続する}
 translate A ICCFClose {近い}
 translate A ICCFUpdateGames {ゲームを更新する}
 translate A ICCFSendMoves {送信移動}
+translate A ICCFEvaluate {評価する}
+translate A ICCFEvaluating {ゲーム %s/%s を評価しています...}
+translate A ICCFEvaluated {評価: %s 移動が追加、%s スキップ、%s 失敗}
+translate A ICCFEvaluateNoEngine {エンジンがありません。最初に「エンジンの構成」でエンジンを F2 ショートカットに割り当てます。}
 translate A ICCFYourMessage {あなたのメッセージ}
 translate A ICCFGameID {ゲーム}
 translate A ICCFOpponent {対戦相手}
@@ -2479,6 +2505,10 @@ translate A LSSConnect {接続する}
 translate A LSSClose {近い}
 translate A LSSUpdateGames {ゲームを更新する}
 translate A LSSSendMoves {送信移動}
+translate A LSSEvaluate {評価する}
+translate A LSSEvaluating {ゲーム %s/%s を評価しています...}
+translate A LSSEvaluated {評価: %s 移動が追加、%s スキップ、%s 失敗}
+translate A LSSEvaluateNoEngine {エンジンがありません。最初に「エンジンの構成」でエンジンを F2 ショートカットに割り当てます。}
 translate A LSSGamesList {ゲームリスト}
 translate A LSSOpponentMessage {相手のメッセージ}
 translate A LSSYourMessage {あなたのメッセージ}

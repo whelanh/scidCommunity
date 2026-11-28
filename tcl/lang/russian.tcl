@@ -128,6 +128,7 @@ menuText R PlayTournament "Играть в турнир..." 0 \
 # Search Menu:
 menuText R Search "Поиск" 1
 menuText R SearchReset "Сбросить фильтр" 0 {Сбросить фильтр, теперь все партии включены}
+menuText R SearchResetAll "Сбросить фильтры во всех открытых базах данных" 0 {Включить каждую игру в фильтр каждой открытой базы данных.}
 menuText R SearchNegate "Инвертировать фильтр" 0 {Обратить фильтр, включить только исключённые партии}
 menuText R SearchCurrent "Текущая позиция..." 0 {Поиск текущей позиции}
 menuText R SearchHeader "Заголовок..." 0 {Поиск по заголовку (игрок, турнир, и т. д.)}
@@ -254,6 +255,8 @@ menuText R ToolsExpFilterRTF "Экспортировать фильтр в фа�
 menuText R ToolsImportOne "Импорт одной партии PGN..." 0 \
   {Импорт партии из текстового файла PGN}
 menuText R ToolsImportFile "Импорт файла партий PGN..." 9 {Импорт партий из файла PGN}
+menuText R ToolsConvertFolder "Преобразование папки в базы данных Scid..." 0 \
+  {Создайте базу данных Scid из каждого файла PGN и ChessBase в папке.}
 menuText R FileImportRTF "Импортировать игру в формате RTF..." 0 \
   {Импортируйте игру из файла RTF, созданного scidCommunity.}
 menuText R ToolsStartEngine1 "Запустить движок 1" 0  {Запускает движок 1}
@@ -1625,6 +1628,8 @@ translate R Diagram {Диаграмма}
 # Board search:
 translate R BoardSearch {Поиск позиции}
 translate R FilterOperation {Действия над текущим фильтром:}
+translate R SearchAllOpenDatabases {Все открытые базы данных}
+translate R SearchAllSkipped {Поиск остановился после ошибки. %d открытые базы данных не были найдены.}
 translate R FilterAnd {И (ограничивающий фильтр)}
 translate R FilterOr {ИЛИ (добавить к фильтру)}
 translate R FilterIgnore {ИГНОРИРОВАТЬ (сбросить фильтр)}
@@ -2351,6 +2356,23 @@ translate R ImportPGN {Импортировать файл PGN}
 translate R ImportingFiles {Импортировать файлы PGN в}
 translate R ImportingFrom {Импортировать из}
 translate R ImportingIn {Импортировать игры в}
+translate R ChessBaseDatabases {Базы данных ChessBase}
+translate R ConvertFolderTitle {Преобразование папки в базы данных Scid}
+translate R SourceFolder {Исходная папка:}
+translate R DestinationFolder {Папка назначения:}
+translate R KeepFolderStructure {Сохраняйте структуру папок}
+translate R KeepFolderStructureHelp {Каждая подпапка источника получает ту же подпапку в месте назначения.}
+translate R AllInOneFolder {Все в одной папке}
+translate R AllInOneFolderHelp {Каждая база данных попадает прямо в папку назначения; повторяющиеся имена получают _2, _3...}
+translate R ConvertFolderNote {Каждый файл .pgn, .2cbh и .cbh, включая подпапки, становится новой базой данных Scid (.si5). Базы данных, уже находящиеся в месте назначения, остаются нетронутыми.}
+translate R Convert {Конвертировать}
+translate R ChooseBothFolders {Выберите существующую исходную папку и существующую папку назначения.}
+translate R AlreadyExistsSkipped {пропущено, уже существует}
+translate R CannotRemoveFile {Не удалось удалить часть файла базы данных:}
+translate R ConvertFolderDone {Базы данных созданы: %d, пропущены: %d, ошибка: %d.}
+translate R PgnAndChessBase {Файлы PGN и ChessBase}
+translate R ImportErrorsWarnings {Ошибки/предупреждения:}
+translate R NoImportErrorsWarnings {без ошибок и предупреждений.}
 translate R UseLastTag {Использовать теги\nпоследней игры}
 translate R Random {Случайный}
 translate R BackToMainline {Вернуться к основной линии}
@@ -2426,6 +2448,10 @@ translate R ICCFConnect {Соединять}
 translate R ICCFClose {Закрывать}
 translate R ICCFUpdateGames {Обновить игры}
 translate R ICCFSendMoves {Отправить ходы}
+translate R ICCFEvaluate {Оценивать}
+translate R ICCFEvaluating {Оцениваем игру %s из %s...}
+translate R ICCFEvaluated {Оценено: %s добавлено ходов, %s пропущено, %s не выполнено.}
+translate R ICCFEvaluateNoEngine {Двигатель отсутствует. Сначала назначьте механизм ярлыку F2 в разделе «Настроить механизмы».}
 translate R ICCFYourMessage {Ваше сообщение}
 translate R ICCFGameID {Игра}
 translate R ICCFOpponent {Противник}
@@ -2462,6 +2488,10 @@ translate R LSSConnect {Соединять}
 translate R LSSClose {Закрывать}
 translate R LSSUpdateGames {Обновить игры}
 translate R LSSSendMoves {Отправить ходы}
+translate R LSSEvaluate {Оценивать}
+translate R LSSEvaluating {Оцениваем игру %s из %s...}
+translate R LSSEvaluated {Оценено: %s добавлено ходов, %s пропущено, %s не выполнено.}
+translate R LSSEvaluateNoEngine {Двигатель отсутствует. Сначала назначьте механизм ярлыку F2 в разделе «Настроить механизмы».}
 translate R LSSGamesList {Список игр}
 translate R LSSOpponentMessage {Сообщение оппонента}
 translate R LSSYourMessage {Ваше сообщение}

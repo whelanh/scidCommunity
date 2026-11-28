@@ -121,6 +121,7 @@ menuText Z PlayTournament "Cheza Mashindano..." 0 \
 # Search Menu:
 menuText Z Search "Tafuta" 0
 menuText Z SearchReset "Weka upya Kichujio" 0 {Weka upya kichujio ili michezo yote ijumuishwe}
+menuText Z SearchResetAll "Weka upya Vichujio katika Hifadhidata Zote Zilizofunguliwa" 0 {Jumuisha kila mchezo kwenye kichujio cha kila hifadhidata}
 menuText Z SearchNegate "Punguza Kichujio" 0 {Punguza kichujio ili kujumuisha michezo isiyojumuishwa pekee}
 menuText Z SearchCurrent "Bodi ya Sasa..." 0 {Tafuta nafasi ya sasa ya bodi}
 menuText Z SearchHeader "Kijajuu..." 0 {Tafuta kwa Kichwa (mchezaji, tukio, nk) habari}
@@ -247,6 +248,8 @@ menuText Z ToolsExpFilterRTF "Hamisha Kichujio hadi Faili ya RTF..." 17 \
 menuText Z ToolsImportOne "Ingiza Mchezo Mmoja wa PGN..." 0 \
   {Ingiza mchezo kutoka kwa maandishi ya PGN}
 menuText Z ToolsImportFile "Ingiza Michezo kutoka kwa Faili za PGN..." 7 {Ingiza michezo kutoka kwa faili za PGN}
+menuText Z ToolsConvertFolder "Badilisha Folda kuwa Hifadhidata za Scid..." 0 \
+  {Unda hifadhidata ya Scid kutoka kwa kila faili ya PGN na ChessBase kwenye folda}
 menuText Z FileImportRTF "Ingiza Mchezo wa RTF..." 0 \
   {Ingiza mchezo kutoka kwa faili ya RTF iliyoundwa na scidCommunity}
 menuText Z ToolsStartEngine1 "Anza injini 1" 13  {Anza injini 1}
@@ -1611,6 +1614,8 @@ translate Z Diagram {Mchoro}
 # Board search:
 translate Z BoardSearch {Utafutaji wa Bodi}
 translate Z FilterOperation {Uendeshaji kwenye kichujio cha sasa:}
+translate Z SearchAllOpenDatabases {Hifadhidata zote wazi}
+translate Z SearchAllSkipped {Utafutaji ulisimamishwa baada ya hitilafu. %d hifadhidata huria haikutafutwa.}
 translate Z FilterAnd {NA (Zuia kichujio)}
 translate Z FilterOr {AU (Ongeza kwenye kichujio)}
 translate Z FilterIgnore {IGNORE (Weka upya kichujio)}
@@ -2327,6 +2332,23 @@ translate Z ImportPGN {Ingiza mchezo wa PGN}
 translate Z ImportingFiles {Inaleta faili za PGN ndani}
 translate Z ImportingFrom {Inaleta kutoka}
 translate Z ImportingIn {Ingiza michezo ndani}
+translate Z ChessBaseDatabases {Hifadhidata za ChessBase}
+translate Z ConvertFolderTitle {Badilisha Folda kuwa Hifadhidata za Scid}
+translate Z SourceFolder {Folda ya chanzo:}
+translate Z DestinationFolder {Folda lengwa:}
+translate Z KeepFolderStructure {Weka muundo wa folda}
+translate Z KeepFolderStructureHelp {Kila folda ndogo ya chanzo hupata folda ndogo sawa katika lengwa.}
+translate Z AllInOneFolder {Yote kwenye folda moja}
+translate Z AllInOneFolderHelp {Kila hifadhidata huenda moja kwa moja kwenye kabrasha lengwa; majina yanayorudiwa pata _2, _3...}
+translate Z ConvertFolderNote {Kila faili ya .pgn, .2cbh na .cbh, folda ndogo zinajumuishwa, huwa hifadhidata mpya ya Scid (.si5). Hifadhidata zilizo tayari kwenye lengwa zimeachwa bila kuguswa.}
+translate Z Convert {Geuza}
+translate Z ChooseBothFolders {Chagua folda ya chanzo iliyopo na folda ya lengwa iliyopo.}
+translate Z AlreadyExistsSkipped {ruka, tayari ipo}
+translate Z CannotRemoveFile {Haikuweza kuondoa sehemu ya faili ya hifadhidata:}
+translate Z ConvertFolderDone {Hifadhidata zilizoundwa: %d, zimerukwa: %d, hazijafaulu: %d.}
+translate Z PgnAndChessBase {Faili za PGN na ChessBase}
+translate Z ImportErrorsWarnings {Makosa/maonyo:}
+translate Z NoImportErrorsWarnings {bila makosa au maonyo.}
 translate Z UseLastTag {Tumia lebo za\ngame za mwisho}
 translate Z Random {Nasibu}
 translate Z BackToMainline {Rudi kwa njia kuu}
@@ -2402,6 +2424,10 @@ translate Z ICCFConnect {Unganisha}
 translate Z ICCFClose {Funga}
 translate Z ICCFUpdateGames {Sasisha Michezo}
 translate Z ICCFSendMoves {Tuma Miondoko}
+translate Z ICCFEvaluate {Tathmini}
+translate Z ICCFEvaluating {Inatathmini mchezo %s kati ya %s...}
+translate Z ICCFEvaluated {Imetathminiwa: %s hatua zimeongezwa, %s zimerukwa, %s hazijafaulu}
+translate Z ICCFEvaluateNoEngine {Hakuna injini inayopatikana. Agiza injini kwa njia ya mkato ya F2 katika Mipangilio ya Kusanidi kwanza.}
 translate Z ICCFYourMessage {Ujumbe Wako}
 translate Z ICCFGameID {Mchezo}
 translate Z ICCFOpponent {Mpinzani}
@@ -2438,6 +2464,10 @@ translate Z LSSConnect {Unganisha}
 translate Z LSSClose {Funga}
 translate Z LSSUpdateGames {Sasisha Michezo}
 translate Z LSSSendMoves {Tuma Miondoko}
+translate Z LSSEvaluate {Tathmini}
+translate Z LSSEvaluating {Inatathmini mchezo %s kati ya %s...}
+translate Z LSSEvaluated {Imetathminiwa: %s hatua zimeongezwa, %s zimerukwa, %s hazijafaulu}
+translate Z LSSEvaluateNoEngine {Hakuna injini inayopatikana. Agiza injini kwa njia ya mkato ya F2 katika Mipangilio ya Kusanidi kwanza.}
 translate Z LSSGamesList {Orodha ya Michezo}
 translate Z LSSOpponentMessage {Ujumbe wa Mpinzani}
 translate Z LSSYourMessage {Ujumbe Wako}

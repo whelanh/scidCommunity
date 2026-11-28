@@ -146,6 +146,7 @@ menuText D PlayTournament "Turnier spielen..." 0 \
 menuText D Search "Suchen" 0
 menuText D SearchReset "Filter zurücksetzen" 0 \
   {Alle Partien in den Filter einschließen}
+menuText D SearchResetAll "Filter in allen geöffneten Datenbanken zurücksetzen" 0 {Beziehen Sie jedes Spiel in den Filter jeder geöffneten Datenbank ein}
 menuText D SearchNegate "Filter invertieren" 7 \
   {Alle ausgeschlossenen Partien in den Filter nehmen}
 menuText D SearchCurrent "Brett..." 0 \
@@ -279,6 +280,8 @@ menuText D ToolsImportOne "Eine PGN-Partie importieren..." 16 \
   {Eine Partie im PGN-Format eingeben oder einfügen}
 menuText D ToolsImportFile "PGN-Partien importieren..." 0 \
   {Partien aus einer PGN-Datei lesen}
+menuText D ToolsConvertFolder "Konvertieren Sie einen Ordner in Scid-Datenbanken ..." 0 \
+  {Erstellen Sie eine Scid-Datenbank aus jeder PGN- und ChessBase-Datei in einem Ordner}
 menuText D FileImportRTF "RTF-Spiel importieren..." 0 \
   {Importieren Sie ein Spiel aus einer von scidCommunity erstellten RTF-Datei}
 menuText D ToolsStartEngine1 "Starte Engine1" 0  {Starte Analyse von Analyse-Engine1}
@@ -1664,6 +1667,8 @@ translate D Diagram {Diagramm}
 # Board search:
 translate D BoardSearch {Brettsuche}
 translate D FilterOperation {Suche im aktuellen Filter:}
+translate D SearchAllOpenDatabases {Alle offenen Datenbanken}
+translate D SearchAllSkipped {Die Suche wurde nach einem Fehler abgebrochen. %d offene Datenbank(en) wurden nicht durchsucht.}
 translate D FilterAnd {UND\nBeschränke Filter}
 translate D FilterOr {ODER\nZum Filter hinzufügen}
 translate D FilterIgnore {IGNORIEREN\nFilter zurücksetzen}
@@ -2399,6 +2404,23 @@ translate D ImportPGN {Importiere PGN Partieen}
 translate D ImportingFiles {Importiere PGN Dateien nach}
 translate D ImportingFrom {Importiere von}
 translate D ImportingIn {Importiere Partien nach}
+translate D ChessBaseDatabases {ChessBase-Datenbanken}
+translate D ConvertFolderTitle {Konvertieren Sie einen Ordner in Scid-Datenbanken}
+translate D SourceFolder {Quellordner:}
+translate D DestinationFolder {Zielordner:}
+translate D KeepFolderStructure {Behalten Sie die Ordnerstruktur bei}
+translate D KeepFolderStructureHelp {Jeder Unterordner der Quelle erhält denselben Unterordner im Ziel.}
+translate D AllInOneFolder {Alles in einem Ordner}
+translate D AllInOneFolderHelp {Jede Datenbank wird direkt in den Zielordner verschoben. Wiederholte Namen erhalten _2, _3...}
+translate D ConvertFolderNote {Jede .pgn-, .2cbh- und .cbh-Datei, einschließlich Unterordnern, wird zu einer neuen Scid-Datenbank (.si5). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unberührt.}
+translate D Convert {Konvertieren}
+translate D ChooseBothFolders {Wählen Sie einen vorhandenen Quellordner und einen vorhandenen Zielordner.}
+translate D AlreadyExistsSkipped {übersprungen, existiert bereits}
+translate D CannotRemoveFile {Eine teilweise Datenbankdatei konnte nicht entfernt werden:}
+translate D ConvertFolderDone {Datenbanken erstellt: %d, übersprungen: %d, fehlgeschlagen: %d.}
+translate D PgnAndChessBase {PGN- und ChessBase-Dateien}
+translate D ImportErrorsWarnings {Fehler/Warnungen:}
+translate D NoImportErrorsWarnings {ohne Fehler oder Warnungen.}
 translate D UseLastTag {Letzte Tags\nverwenden}
 translate D Random {Zufällig}
 translate D BackToMainline {Zurück zur Hauptvariante}
@@ -2474,6 +2496,10 @@ translate D ICCFConnect {Verbinden}
 translate D ICCFClose {Schließen}
 translate D ICCFUpdateGames {Spiele aktualisieren}
 translate D ICCFSendMoves {Bewegungen senden}
+translate D ICCFEvaluate {Auswerten}
+translate D ICCFEvaluating {Bewertung des Spiels %s von %s...}
+translate D ICCFEvaluated {Ausgewertet: %s Züge hinzugefügt, %s übersprungen, %s fehlgeschlagen}
+translate D ICCFEvaluateNoEngine {Es ist kein Motor verfügbar. Weisen Sie zunächst unter „Engines konfigurieren“ der F2-Verknüpfung eine Engine zu.}
 translate D ICCFYourMessage {Ihre Nachricht}
 translate D ICCFGameID {Spiel}
 translate D ICCFOpponent {Gegner}
@@ -2510,6 +2536,10 @@ translate D LSSConnect {Verbinden}
 translate D LSSClose {Schließen}
 translate D LSSUpdateGames {Spiele aktualisieren}
 translate D LSSSendMoves {Bewegungen senden}
+translate D LSSEvaluate {Auswerten}
+translate D LSSEvaluating {Bewertung des Spiels %s von %s...}
+translate D LSSEvaluated {Ausgewertet: %s Züge hinzugefügt, %s übersprungen, %s fehlgeschlagen}
+translate D LSSEvaluateNoEngine {Es ist kein Motor verfügbar. Weisen Sie zunächst unter „Engines konfigurieren“ der F2-Verknüpfung eine Engine zu.}
 translate D LSSGamesList {Spieleliste}
 translate D LSSOpponentMessage {Botschaft des Gegners}
 translate D LSSYourMessage {Ihre Nachricht}

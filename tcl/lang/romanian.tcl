@@ -162,6 +162,7 @@ menuText L PlayTournament "Joacă turneul..." 0 \
 # Search Menu:
 menuText L Search "Căutare" 0
 menuText L SearchReset "Resetați filtrul" 0 {Resetați filtrul astfel încât toate jocurile să fie incluse}
+menuText L SearchResetAll "Resetați filtrele în toate bazele de date deschise" 0 {Includeți fiecare joc în filtrul fiecărei baze de date deschise}
 menuText L SearchNegate "Negați filtrul" 0 {Anulați filtrul pentru a include numai jocurile excluse}
 menuText L SearchCurrent "Consiliul actual..." 0 {Căutați poziția curentă a consiliului}
 menuText L SearchHeader "Antet..." 0 {Căutați informații după antet (jucător, eveniment etc.).}
@@ -288,6 +289,8 @@ menuText L ToolsExpFilterRTF "Exportați filtrul în fișierul RTF..." 17 \
 menuText L ToolsImportOne "Importă un joc PGN..." 0 \
   {Importați un joc din text PGN}
 menuText L ToolsImportFile "Importați jocuri din fișiere PGN..." 7 {Importați jocuri din fișiere PGN}
+menuText L ToolsConvertFolder "Convertiți un folder în baze de date Scid..." 0 \
+  {Creați o bază de date Scid din fiecare fișier PGN și ChessBase dintr-un folder}
 menuText L FileImportRTF "Import joc RTF..." 0 \
   {Importați un joc dintr-un fișier RTF creat de scidCommunity}
 menuText L ToolsStartEngine1 "Porniți motorul 1" 13  {Porniți motorul 1}
@@ -1652,6 +1655,8 @@ translate L Diagram {Diagramă}
 # Board search:
 translate L BoardSearch {Căutare de bord}
 translate L FilterOperation {Funcționare pe filtrul curent:}
+translate L SearchAllOpenDatabases {Toate bazele de date deschise}
+translate L SearchAllSkipped {Căutarea s-a oprit după o eroare. %d baze de date deschise nu au fost căutate.}
 translate L FilterAnd {ȘI (filtru de restricționare)}
 translate L FilterOr {SAU (Adaugă la filtru)}
 translate L FilterIgnore {IGNORE (Resetați filtrul)}
@@ -2368,6 +2373,23 @@ translate L ImportPGN {Importați jocul PGN}
 translate L ImportingFiles {Importul fișierelor PGN în}
 translate L ImportingFrom {Import de la}
 translate L ImportingIn {Importă jocuri în}
+translate L ChessBaseDatabases {baze de date ChessBase}
+translate L ConvertFolderTitle {Convertiți un folder în baze de date Scid}
+translate L SourceFolder {Dosar sursă:}
+translate L DestinationFolder {Dosarul de destinație:}
+translate L KeepFolderStructure {Păstrați structura folderului}
+translate L KeepFolderStructureHelp {Fiecare subfolder al sursei primește același subdosar în destinație.}
+translate L AllInOneFolder {Toate într-un singur folder}
+translate L AllInOneFolderHelp {Fiecare bază de date merge direct în folderul de destinație; numele repetate primesc _2, _3...}
+translate L ConvertFolderNote {Fiecare fișier .pgn, .2cbh și .cbh, inclusiv subfolderele, devine o nouă bază de date Scid (.si5). Bazele de date aflate deja în destinație sunt lăsate neatinse.}
+translate L Convert {Convertit}
+translate L ChooseBothFolders {Alegeți un folder sursă existent și un folder de destinație existent.}
+translate L AlreadyExistsSkipped {omis, există deja}
+translate L CannotRemoveFile {Nu s-a putut elimina un fișier de bază de date parțial:}
+translate L ConvertFolderDone {Baze de date create: %d, a omis: %d, a eșuat: %d.}
+translate L PgnAndChessBase {Fișiere PGN și ChessBase}
+translate L ImportErrorsWarnings {Erori/avertismente:}
+translate L NoImportErrorsWarnings {fără erori sau avertismente.}
 translate L UseLastTag {Folosiți etichetele ultimului\njoc}
 translate L Random {Aleatoriu}
 translate L BackToMainline {Reveniți la linia principală}
@@ -2443,6 +2465,10 @@ translate L ICCFConnect {Conectați-vă}
 translate L ICCFClose {Aproape}
 translate L ICCFUpdateGames {Actualizați jocuri}
 translate L ICCFSendMoves {Trimiteți mișcări}
+translate L ICCFEvaluate {Evalua}
+translate L ICCFEvaluating {Se evaluează jocul %s din %s...}
+translate L ICCFEvaluated {Evaluat: %s mișcări adăugate, %s a omis, %s a eșuat}
+translate L ICCFEvaluateNoEngine {Nu este disponibil niciun motor. Mai întâi, atribuiți un motor comenzii rapide F2 în Configurare motoare.}
 translate L ICCFYourMessage {Mesajul dvs}
 translate L ICCFGameID {Joc}
 translate L ICCFOpponent {Adversar}
@@ -2479,6 +2505,10 @@ translate L LSSConnect {Conectați-vă}
 translate L LSSClose {Aproape}
 translate L LSSUpdateGames {Actualizați jocuri}
 translate L LSSSendMoves {Trimiteți mișcări}
+translate L LSSEvaluate {Evalua}
+translate L LSSEvaluating {Se evaluează jocul %s din %s...}
+translate L LSSEvaluated {Evaluat: %s mișcări adăugate, %s a omis, %s a eșuat}
+translate L LSSEvaluateNoEngine {Nu este disponibil niciun motor. Mai întâi, atribuiți un motor comenzii rapide F2 în Configurare motoare.}
 translate L LSSGamesList {Lista de jocuri}
 translate L LSSOpponentMessage {Mesajul adversarului}
 translate L LSSYourMessage {Mesajul dvs}

@@ -127,6 +127,7 @@ menuText W PlayTournament "Spela turnering..." 0 \
 # Search Menu:
 menuText W Search "Sök" 0
 menuText W SearchReset "Återställ sökfilter" 0 {Återställ sökfiltret så att alla partiet ingår}
+menuText W SearchResetAll "Återställ filter i alla öppna databaser" 0 {Inkludera varje spel i varje öppen databas filter}
 menuText W SearchNegate "Omvänt filter" 0 {Ta med partier som utesluts av filtret}
 menuText W SearchCurrent "Aktuell position..." 8 {Sök partier med aktuell position på brädet}
 menuText W SearchHeader "I huvud..." 2 {Använd fast information (spelare, evenemang, plats, mm)}
@@ -256,6 +257,8 @@ menuText W ToolsImportOne "Importera ett parti i PGN-format..." 0 \
   {Importera ett parti i PGN-format}
 menuText W ToolsImportFile "Importera flera partier i PGN-format..." 16 \
   {Importera flera partier i PGN-format från en fil}
+menuText W ToolsConvertFolder "Konvertera en mapp till Scid-databaser..." 0 \
+  {Skapa en Scid-databas från varje PGN- och ChessBase-fil i en mapp}
 menuText W FileImportRTF "Importera RTF-spel..." 0 \
   {Importera ett spel från en RTF-fil skapad av scidCommunity}
 menuText W ToolsStartEngine1 "Starta schackmotor 1" 0  {Starta schackmotor 1}
@@ -1629,6 +1632,8 @@ translate W Diagram {Diagram}
 # Board search:
 translate W BoardSearch {Positionssökningar}
 translate W FilterOperation {Hantering av aktuellt filter:}
+translate W SearchAllOpenDatabases {Alla öppna databaser}
+translate W SearchAllSkipped {Sökningen avbröts efter ett fel. %d öppna databas(er) söktes inte.}
 translate W FilterAnd {AND (Restriktivt filter)}
 translate W FilterOr {OR (Ackumulativt filter)}
 translate W FilterIgnore {IGNORE (Använd ej filter)}
@@ -2355,6 +2360,23 @@ translate W ImportPGN {Importera PGN-spel}
 translate W ImportingFiles {Importera PGN-filer till}
 translate W ImportingFrom {Importerar från}
 translate W ImportingIn {Importera spel till}
+translate W ChessBaseDatabases {ChessBase databaser}
+translate W ConvertFolderTitle {Konvertera en mapp till Scid-databaser}
+translate W SourceFolder {Källmapp:}
+translate W DestinationFolder {Destinationsmapp:}
+translate W KeepFolderStructure {Behåll mappstrukturen}
+translate W KeepFolderStructureHelp {Varje undermapp i källan får samma undermapp i destinationen.}
+translate W AllInOneFolder {Allt i en mapp}
+translate W AllInOneFolderHelp {Varje databas går direkt in i målmappen; upprepade namn får _2, _3...}
+translate W ConvertFolderNote {Varje .pgn-, .2cbh- och .cbh-fil, inklusive undermappar, blir en ny Scid-databas (.si5). Databaser som redan finns på destinationen lämnas orörda.}
+translate W Convert {Konvertera}
+translate W ChooseBothFolders {Välj en befintlig källmapp och en befintlig målmapp.}
+translate W AlreadyExistsSkipped {hoppade över, finns redan}
+translate W CannotRemoveFile {Kunde inte ta bort en partiell databasfil:}
+translate W ConvertFolderDone {Databaser skapade: %d, hoppade över: %d, misslyckades: %d.}
+translate W PgnAndChessBase {PGN- och ChessBase-filer}
+translate W ImportErrorsWarnings {Fel/varningar:}
+translate W NoImportErrorsWarnings {utan fel eller varningar.}
 translate W UseLastTag {Använd sista\nspelets taggar}
 translate W Random {Slumpmässig}
 translate W BackToMainline {Gå tillbaka till huvudlinjen}
@@ -2430,6 +2452,10 @@ translate W ICCFConnect {Ansluta}
 translate W ICCFClose {Stäng}
 translate W ICCFUpdateGames {Uppdatera spel}
 translate W ICCFSendMoves {Skicka drag}
+translate W ICCFEvaluate {Utvärdera}
+translate W ICCFEvaluating {Utvärderar spel %s av %s...}
+translate W ICCFEvaluated {Utvärderad: %s drag tillagda, %s hoppade över, %s misslyckades}
+translate W ICCFEvaluateNoEngine {Ingen motor finns tillgänglig. Tilldela en motor till F2-genvägen i Configure Engines först.}
 translate W ICCFYourMessage {Ditt meddelande}
 translate W ICCFGameID {Spel}
 translate W ICCFOpponent {Motståndare}
@@ -2466,6 +2492,10 @@ translate W LSSConnect {Ansluta}
 translate W LSSClose {Nära}
 translate W LSSUpdateGames {Uppdatera spel}
 translate W LSSSendMoves {Skicka drag}
+translate W LSSEvaluate {Utvärdera}
+translate W LSSEvaluating {Utvärderar spel %s av %s...}
+translate W LSSEvaluated {Utvärderad: %s drag tillagda, %s hoppade över, %s misslyckades}
+translate W LSSEvaluateNoEngine {Ingen motor finns tillgänglig. Tilldela en motor till F2-genvägen i Configure Engines först.}
 translate W LSSGamesList {Spellista}
 translate W LSSOpponentMessage {Motståndarens budskap}
 translate W LSSYourMessage {Ditt meddelande}

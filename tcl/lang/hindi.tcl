@@ -121,6 +121,7 @@ menuText h PlayTournament "टूर्नामेंट खेलें..." 0 
 # Search Menu:
 menuText h Search "खोज" 0
 menuText h SearchReset "फ़िल्टर रीसेट करें" 0 {फ़िल्टर को रीसेट करें ताकि सभी गेम शामिल हो जाएं}
+menuText h SearchResetAll "सभी खुले डेटाबेस में फ़िल्टर रीसेट करें" 0 {प्रत्येक खुले डेटाबेस के फ़िल्टर में प्रत्येक गेम को शामिल करें}
 menuText h SearchNegate "नकारात्मक फ़िल्टर" 0 {केवल बहिष्कृत खेलों को शामिल करने के लिए फ़िल्टर को अस्वीकार करें}
 menuText h SearchCurrent "वर्तमान बोर्ड..." 0 {वर्तमान बोर्ड स्थिति खोजें}
 menuText h SearchHeader "हेडर..." 0 {हेडर (खिलाड़ी, घटना, आदि) जानकारी द्वारा खोजें}
@@ -247,6 +248,8 @@ menuText h ToolsExpFilterRTF "आरटीएफ फ़ाइल में फ�
 menuText h ToolsImportOne "एक पीजीएन गेम आयात करें..." 0 \
   {पीजीएन टेक्स्ट से गेम आयात करें}
 menuText h ToolsImportFile "पीजीएन फ़ाइलों से गेम आयात करें..." 7 {पीजीएन फ़ाइल(फ़ाइलों) से गेम आयात करें}
+menuText h ToolsConvertFolder "किसी फ़ोल्डर को स्किड डेटाबेस में कनवर्ट करें..." 0 \
+  {एक फ़ोल्डर में प्रत्येक पीजीएन और चेसबेस फ़ाइल से एक स्किड डेटाबेस बनाएं}
 menuText h FileImportRTF "आरटीएफ गेम आयात करें..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText h ToolsStartEngine1 "इंजन प्रारंभ करें 1" 13  {इंजन प्रारंभ करें 1}
@@ -1611,6 +1614,8 @@ translate h Diagram {आरेख}
 # Board search:
 translate h BoardSearch {बोर्ड खोज}
 translate h FilterOperation {वर्तमान फ़िल्टर पर संचालन:}
+translate h SearchAllOpenDatabases {सभी खुले डेटाबेस}
+translate h SearchAllSkipped {एक त्रुटि के बाद खोज बंद हो गई. %d खुले डेटाबेस की खोज नहीं की गई।}
 translate h FilterAnd {और (फ़िल्टर प्रतिबंधित करें)}
 translate h FilterOr {या (फ़िल्टर में जोड़ें)}
 translate h FilterIgnore {अनदेखा करें (फ़िल्टर रीसेट करें)}
@@ -2327,6 +2332,23 @@ translate h ImportPGN {पीजीएन गेम आयात करें}
 translate h ImportingFiles {पीजीएन फ़ाइलें आयात करना}
 translate h ImportingFrom {से आयात किया जा रहा है}
 translate h ImportingIn {गेम आयात करें}
+translate h ChessBaseDatabases {चेसबेस डेटाबेस}
+translate h ConvertFolderTitle {किसी फ़ोल्डर को स्किड डेटाबेस में कनवर्ट करें}
+translate h SourceFolder {सोर्स फोल्डर:}
+translate h DestinationFolder {गंतव्य फ़ोल्डर:}
+translate h KeepFolderStructure {फ़ोल्डर संरचना रखें}
+translate h KeepFolderStructureHelp {स्रोत के प्रत्येक सबफ़ोल्डर को गंतव्य में समान सबफ़ोल्डर मिलता है।}
+translate h AllInOneFolder {सभी एक फ़ोल्डर में}
+translate h AllInOneFolderHelp {प्रत्येक डेटाबेस सीधे गंतव्य फ़ोल्डर में चला जाता है; बार-बार नाम रखने पर _2, _3 मिलते हैं...}
+translate h ConvertFolderNote {प्रत्येक .pgn, .2cbh और .cbh फ़ाइल, सबफ़ोल्डर शामिल, एक नया Scid डेटाबेस (.si5) बन जाता है। गंतव्य में पहले से मौजूद डेटाबेस अछूते रह गए हैं।}
+translate h Convert {बदलना}
+translate h ChooseBothFolders {एक मौजूदा स्रोत फ़ोल्डर और एक मौजूदा गंतव्य फ़ोल्डर चुनें।}
+translate h AlreadyExistsSkipped {छोड़ दिया गया, पहले से मौजूद है}
+translate h CannotRemoveFile {आंशिक डेटाबेस फ़ाइल को हटाया नहीं जा सका:}
+translate h ConvertFolderDone {बनाए गए डेटाबेस: %d, छोड़े गए: %d, विफल: %d।}
+translate h PgnAndChessBase {पीजीएन और चेसबेस फ़ाइलें}
+translate h ImportErrorsWarnings {त्रुटियाँ/चेतावनियाँ:}
+translate h NoImportErrorsWarnings {बिना किसी त्रुटि या चेतावनी के।}
 translate h UseLastTag {पिछले\nगेम के टैग का उपयोग करें}
 translate h Random {यादृच्छिक}
 translate h BackToMainline {मेनलाइन पर वापस जाएँ}
@@ -2402,6 +2424,10 @@ translate h ICCFConnect {जोड़ना}
 translate h ICCFClose {बंद करना}
 translate h ICCFUpdateGames {गेम अपडेट करें}
 translate h ICCFSendMoves {चालें भेजें}
+translate h ICCFEvaluate {मूल्यांकन करना}
+translate h ICCFEvaluating {खेल का मूल्यांकन %s का %s...}
+translate h ICCFEvaluated {मूल्यांकन किया गया: %s चालें जोड़ी गईं, %s छोड़ी गईं, %s विफल रहीं}
+translate h ICCFEvaluateNoEngine {कोई इंजन उपलब्ध नहीं है. पहले कॉन्फिगर इंजन में F2 शॉर्टकट के लिए एक इंजन असाइन करें।}
 translate h ICCFYourMessage {आपका संदेश}
 translate h ICCFGameID {खेल}
 translate h ICCFOpponent {प्रतिद्वंद्वी}
@@ -2438,6 +2464,10 @@ translate h LSSConnect {जोड़ना}
 translate h LSSClose {बंद करना}
 translate h LSSUpdateGames {गेम अपडेट करें}
 translate h LSSSendMoves {चालें भेजें}
+translate h LSSEvaluate {मूल्यांकन करना}
+translate h LSSEvaluating {खेल का मूल्यांकन %s का %s...}
+translate h LSSEvaluated {मूल्यांकन किया गया: %s चालें जोड़ी गईं, %s छोड़ी गईं, %s विफल रहीं}
+translate h LSSEvaluateNoEngine {कोई इंजन उपलब्ध नहीं है. पहले कॉन्फिगर इंजन में F2 शॉर्टकट के लिए एक इंजन असाइन करें।}
 translate h LSSGamesList {खेलों की सूची}
 translate h LSSOpponentMessage {विरोधी का संदेश}
 translate h LSSYourMessage {आपका संदेश}

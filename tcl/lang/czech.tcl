@@ -124,6 +124,7 @@ menuText C PlayTournament "Hrát turnaj..." 0 \
 # Search Menu:
 menuText C Search "Hledat" 0
 menuText C SearchReset "Vyistit filtr" 0 {Vyistit filtr - vybrny budou vechny partie}
+menuText C SearchResetAll "Resetovat filtry ve všech otevřených databázích" 0 {Zahrňte každou hru do filtru každé otevřené databáze}
 menuText C SearchNegate "Negace filtru" 0 {Negace filtru -  vybrny budou pouze partie vyat pedchzejcm filtrem}
 menuText C SearchCurrent "Aktuln pozice..." 0 {Hledat aktuln pozici}
 menuText C SearchHeader "Hlavika..." 0 {Hledat podle hlaviky partie (hr, turnaj apod.)}
@@ -249,6 +250,8 @@ menuText C ToolsImportOne "Import jedn PGN partie..." 7 \
   {Importovat partii z PGN zpisu}
 menuText C ToolsImportFile "Import souboru PGN parti..." 10 \
   {Importovat partie z PGN souboru}
+menuText C ToolsConvertFolder "Převést složku na databáze Scid..." 0 \
+  {Vytvořte databázi Scid z každého souboru PGN a ChessBase ve složce}
 menuText C FileImportRTF "Importovat hru RTF..." 0 \
   {Importujte hru ze souboru RTF vytvořeného společností scidCommunity}
 menuText C ToolsStartEngine1 "Spustit hern program 1" 0  {Spustit hern program 1}
@@ -1623,6 +1626,8 @@ translate C Diagram {Diagram}
 # Board search:
 translate C BoardSearch {Hledat pozici}
 translate C FilterOperation {Operace s aktulnm filtrem:}
+translate C SearchAllOpenDatabases {Všechny otevřené databáze}
+translate C SearchAllSkipped {Hledání se po chybě zastavilo. %d otevřené databáze nebyly prohledány.}
 translate C FilterAnd {A (Omezit filtr)}
 translate C FilterOr {NEBO (Pidat k filtru)}
 translate C FilterIgnore {IGNOROVAT (Ignoruj filtr)}
@@ -2349,6 +2354,23 @@ translate C ImportPGN {Importujte hru PGN}
 translate C ImportingFiles {Import soubor PGN do}
 translate C ImportingFrom {Import z}
 translate C ImportingIn {Importovat hry do}
+translate C ChessBaseDatabases {databáze ChessBase}
+translate C ConvertFolderTitle {Převeďte složku na databáze Scid}
+translate C SourceFolder {Zdrojová složka:}
+translate C DestinationFolder {Cílová složka:}
+translate C KeepFolderStructure {Udržujte strukturu složek}
+translate C KeepFolderStructureHelp {Každá podsložka zdroje dostane stejnou podsložku v cíli.}
+translate C AllInOneFolder {Vše v jedné složce}
+translate C AllInOneFolderHelp {Každá databáze jde přímo do cílové složky; opakovaná jména získávají _2, _3...}
+translate C ConvertFolderNote {Každý soubor .pgn, .2cbh a .cbh, včetně podsložek, se stává novou databází Scid (.si5). Databáze již v cíli zůstanou nedotčeny.}
+translate C Convert {Konvertovat}
+translate C ChooseBothFolders {Vyberte existující zdrojovou složku a existující cílovou složku.}
+translate C AlreadyExistsSkipped {přeskočeno, již existuje}
+translate C CannotRemoveFile {Nelze odstranit částečný soubor databáze:}
+translate C ConvertFolderDone {Databáze vytvořeny: %d, přeskočeno: %d, neúspěšné: %d.}
+translate C PgnAndChessBase {Soubory PGN a ChessBase}
+translate C ImportErrorsWarnings {Chyby/varování:}
+translate C NoImportErrorsWarnings {bez chyb a varování.}
 translate C UseLastTag {Pouijte ttky z posledn hry}
 translate C Random {Nhodn}
 translate C BackToMainline {Vrate se na hlavn adu}
@@ -2424,6 +2446,10 @@ translate C ICCFConnect {Připojit}
 translate C ICCFClose {Zavt}
 translate C ICCFUpdateGames {Aktualizovat hry}
 translate C ICCFSendMoves {Odeslat pohyby}
+translate C ICCFEvaluate {Vyhodnoťte}
+translate C ICCFEvaluating {Hodnocení hry %s z %s...}
+translate C ICCFEvaluated {Vyhodnoceno: %s tahy přidány, %s přeskočeny, %s neúspěšné}
+translate C ICCFEvaluateNoEngine {Není k dispozici žádný motor. Nejprve přiřaďte stroj zkratce F2 v Configure Engines.}
 translate C ICCFYourMessage {Vaše zpráva}
 translate C ICCFGameID {Hra}
 translate C ICCFOpponent {Oponent}
@@ -2460,6 +2486,10 @@ translate C LSSConnect {Připojit}
 translate C LSSClose {Blízko}
 translate C LSSUpdateGames {Aktualizovat hry}
 translate C LSSSendMoves {Odeslat pohyby}
+translate C LSSEvaluate {Vyhodnoťte}
+translate C LSSEvaluating {Hodnocení hry %s z %s...}
+translate C LSSEvaluated {Vyhodnoceno: %s tahy přidány, %s přeskočeny, %s neúspěšné}
+translate C LSSEvaluateNoEngine {Není k dispozici žádný motor. Nejprve přiřaďte stroj zkratce F2 v Configure Engines.}
 translate C LSSGamesList {Seznam her}
 translate C LSSOpponentMessage {Zpráva oponenta}
 translate C LSSYourMessage {Vaše zpráva}

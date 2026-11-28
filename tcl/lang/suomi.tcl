@@ -160,6 +160,7 @@ menuText U PlayTournament "Pelaa turnausta..." 0 \
 # Search Menu:
 menuText U Search "Etsi" 0
 menuText U SearchReset "Alusta suodatin" 0 {Näytä kaikki pelit, nollaa suodatin}
+menuText U SearchResetAll "Palauta kaikkien avoimien tietokantojen suodattimet" 0 {Sisällytä jokainen peli jokaisen avoimen tietokannan suodattimeen}
 menuText U SearchNegate "Käänteinen suodatin" 0 {Suodatin näyttää aiemmin poissuodatetut pelit}
 menuText U SearchCurrent "Nykyinen asema..." 0 {Etsi nykyistä asemaa tietokannasta}
 menuText U SearchHeader "Otsikko..." 0 {Etsi otsikkotiedon perusteella (pelaaja, tapahtuma jne.)}
@@ -286,6 +287,8 @@ menuText U ToolsExpFilterRTF "Vie suodatin RTF-tiedostoon..." 17 \
 menuText U ToolsImportOne "Tuo yksi PGN-peli" 0 \
   {Tuo yksittäinen peli PGN-tekstistä}
 menuText U ToolsImportFile "Tuo PGN pelitiedosto" 0 {Tuo yksi tai useampia pelejä sisältävä PGN-tiedosto}
+menuText U ToolsConvertFolder "Muunna kansio Scid-tietokantoiksi..." 0 \
+  {Luo Scid-tietokanta jokaisesta kansion PGN- ja ChessBase-tiedostosta}
 menuText U FileImportRTF "Tuo RTF-peli..." 0 \
   {Tuo peli scidCommunityn luomasta RTF-tiedostosta}
 menuText U ToolsStartEngine1 "Käynnistä moottori 1" 19  {Käynnistä moottori 1}
@@ -1657,6 +1660,8 @@ translate U Diagram {Kaavio}
 # Board search:
 translate U BoardSearch {Asemahaku}
 translate U FilterOperation {Operaatio nykyiselle suodattimelle:}
+translate U SearchAllOpenDatabases {Kaikki avoimet tietokannat}
+translate U SearchAllSkipped {Haku lopetettiin virheen jälkeen. %d avointa tietokantaa ei haettu.}
 translate U FilterAnd {AND (rajoita suodatinta)}
 translate U FilterOr {OR (Lisää suodattimeen)}
 translate U FilterIgnore {IGNORE (Alusta suodatin)}
@@ -2380,6 +2385,23 @@ translate U ImportPGN {Tuo PGN-peli}
 translate U ImportingFiles {PGN-tiedostojen tuonti sisään}
 translate U ImportingFrom {Tuodaan kohteesta}
 translate U ImportingIn {Tuo pelit sisään}
+translate U ChessBaseDatabases {ChessBase-tietokannat}
+translate U ConvertFolderTitle {Muunna kansio Scid-tietokantoiksi}
+translate U SourceFolder {Lähdekansio:}
+translate U DestinationFolder {Kohdekansio:}
+translate U KeepFolderStructure {Säilytä kansiorakenne}
+translate U KeepFolderStructureHelp {Jokainen lähteen alikansio saa määränpäässä saman alikansion.}
+translate U AllInOneFolder {Kaikki yhdessä kansiossa}
+translate U AllInOneFolderHelp {Jokainen tietokanta menee suoraan kohdekansioon; toistuvat nimet saavat _2, _3...}
+translate U ConvertFolderNote {Jokaisesta .pgn-, .2cbh- ja .cbh-tiedostosta, mukaan lukien alikansiot, tulee uusi Scid-tietokanta (.si5). Kohteessa jo olevat tietokannat jätetään koskemattomiksi.}
+translate U Convert {Muuntaa}
+translate U ChooseBothFolders {Valitse olemassa oleva lähdekansio ja olemassa oleva kohdekansio.}
+translate U AlreadyExistsSkipped {ohitettu, on jo olemassa}
+translate U CannotRemoveFile {Osittaista tietokantatiedostoa ei voitu poistaa:}
+translate U ConvertFolderDone {Luodut tietokannat: %d, ohitettu: %d, epäonnistuneet: %d.}
+translate U PgnAndChessBase {PGN- ja ChessBase-tiedostot}
+translate U ImportErrorsWarnings {Virheet/varoitukset:}
+translate U NoImportErrorsWarnings {ilman virheitä tai varoituksia.}
 translate U UseLastTag {Käytä viimeisen pelin tunnisteita}
 translate U Random {Satunnainen}
 translate U BackToMainline {Palaa päälinjaan}
@@ -2455,6 +2477,10 @@ translate U ICCFConnect {Yhdistä}
 translate U ICCFClose {Sulje}
 translate U ICCFUpdateGames {Päivitä pelit}
 translate U ICCFSendMoves {Lähetä liikkeet}
+translate U ICCFEvaluate {Arvioida}
+translate U ICCFEvaluating {Pelin arviointi %s / %s...}
+translate U ICCFEvaluated {Arvioitu: %s siirtoa lisätty, %s ohitettu, %s epäonnistui}
+translate U ICCFEvaluateNoEngine {Moottoria ei ole saatavilla. Määritä ensin moottori Konfiguroi moottorit -kohdan F2-pikakuvakkeelle.}
 translate U ICCFYourMessage {Viestisi}
 translate U ICCFGameID {Peli}
 translate U ICCFOpponent {Vastustaja}
@@ -2491,6 +2517,10 @@ translate U LSSConnect {Yhdistä}
 translate U LSSClose {Lähellä}
 translate U LSSUpdateGames {Päivitä pelit}
 translate U LSSSendMoves {Lähetä liikkeet}
+translate U LSSEvaluate {Arvioida}
+translate U LSSEvaluating {Pelin arviointi %s / %s...}
+translate U LSSEvaluated {Arvioitu: %s siirtoa lisätty, %s ohitettu, %s epäonnistui}
+translate U LSSEvaluateNoEngine {Moottoria ei ole saatavilla. Määritä ensin moottori Konfiguroi moottorit -kohdan F2-pikakuvakkeelle.}
 translate U LSSGamesList {Peliluettelo}
 translate U LSSOpponentMessage {Vastustajan viesti}
 translate U LSSYourMessage {Viestisi}

@@ -134,6 +134,7 @@ menuText N PlayTournament "Toernooi spelen..." 0 \
 menuText N Search "Selecteren" 0
 menuText N SearchReset "Alle partijen" 0 \
   {Reset filter en toon alle partijen}
+menuText N SearchResetAll "Reset filters in alle geopende databases" 0 {Neem elk spel op in het filter van elke open database}
 menuText N SearchNegate "Selectie omdraaien" 9 \
   {Draai filter om en toon de andere partijen uit de databse}
 menuText N SearchCurrent "Zoek huidige stelling" 5 \
@@ -272,6 +273,8 @@ menuText N ToolsImportOne "Een PGN partij importeren..." 4 \
   {Importeer PGN partij}
 menuText N ToolsImportFile "PGN database importeren..." 4 \
   {Importeer PGN bestand}
+menuText N ToolsConvertFolder "Converteer een map naar Scid-databases..." 0 \
+  {Creëer een Scid-database van elk PGN- en ChessBase-bestand in een map}
 menuText N FileImportRTF "RTF-game importeren..." 0 \
   {Importeer een game vanuit een RTF-bestand gemaakt door scidCommunity}
 menuText N ToolsStartEngine1 "Start engine 1" 0  {Start engine 1}
@@ -1648,6 +1651,8 @@ translate N Diagram {Diagram} ;
 # Board search:
 translate N BoardSearch {Zoeken Bord}
 translate N FilterOperation {Toepassen op huidige selectie:}
+translate N SearchAllOpenDatabases {Alle geopende databases}
+translate N SearchAllSkipped {Het zoeken is gestopt na een fout. %d open database(s) zijn niet doorzocht.}
 translate N FilterAnd {AND (Selectie beperken)}
 translate N FilterOr {OR (Selectie uitbreiden)}
 translate N FilterIgnore {Selectie Ongedaan maken}
@@ -2374,6 +2379,23 @@ translate N ImportPGN {PGN-spel importeren}
 translate N ImportingFiles {PGN-bestanden importeren in}
 translate N ImportingFrom {Importeren van}
 translate N ImportingIn {Games importeren}
+translate N ChessBaseDatabases {ChessBase-databases}
+translate N ConvertFolderTitle {Converteer een map naar Scid-databases}
+translate N SourceFolder {Bronmap:}
+translate N DestinationFolder {Bestemmingsmap:}
+translate N KeepFolderStructure {Behoud de mappenstructuur}
+translate N KeepFolderStructureHelp {Elke submap van de bron krijgt dezelfde submap in de bestemming.}
+translate N AllInOneFolder {Alles in één map}
+translate N AllInOneFolderHelp {Elke database gaat rechtstreeks naar de doelmap; herhaalde namen krijgen _2, _3...}
+translate N ConvertFolderNote {Elk .pgn-, .2cbh- en .cbh-bestand, inclusief submappen, wordt een nieuwe Scid-database (.si5). Databases die zich al op de bestemming bevinden, blijven onaangeroerd.}
+translate N Convert {Overzetten}
+translate N ChooseBothFolders {Kies een bestaande bronmap en een bestaande doelmap.}
+translate N AlreadyExistsSkipped {overgeslagen, bestaat al}
+translate N CannotRemoveFile {Kan een gedeeltelijk databasebestand niet verwijderen:}
+translate N ConvertFolderDone {Databases gemaakt: %d, overgeslagen: %d, mislukt: %d.}
+translate N PgnAndChessBase {PGN- en ChessBase-bestanden}
+translate N ImportErrorsWarnings {Fouten/waarschuwingen:}
+translate N NoImportErrorsWarnings {zonder fouten of waarschuwingen.}
 translate N UseLastTag {Gebruik de tags van de laatste\ngame}
 translate N Random {Willekeurig}
 translate N BackToMainline {Ga terug naar de hoofdlijn}
@@ -2449,6 +2471,10 @@ translate N ICCFConnect {Verbinden}
 translate N ICCFClose {Dichtbij}
 translate N ICCFUpdateGames {Spelletjes bijwerken}
 translate N ICCFSendMoves {Verzend bewegingen}
+translate N ICCFEvaluate {Evalueer}
+translate N ICCFEvaluating {Evalueer spel %s van %s...}
+translate N ICCFEvaluated {Geëvalueerd: %s zetten toegevoegd, %s overgeslagen, %s mislukt}
+translate N ICCFEvaluateNoEngine {Er is geen motor beschikbaar. Wijs eerst een engine toe aan de F2-snelkoppeling in Engines configureren.}
 translate N ICCFYourMessage {Jouw bericht}
 translate N ICCFGameID {Spel}
 translate N ICCFOpponent {Tegenstander}
@@ -2485,6 +2511,10 @@ translate N LSSConnect {Verbinden}
 translate N LSSClose {Dichtbij}
 translate N LSSUpdateGames {Spelletjes bijwerken}
 translate N LSSSendMoves {Verzend bewegingen}
+translate N LSSEvaluate {Evalueer}
+translate N LSSEvaluating {Evalueer spel %s van %s...}
+translate N LSSEvaluated {Geëvalueerd: %s zetten toegevoegd, %s overgeslagen, %s mislukt}
+translate N LSSEvaluateNoEngine {Er is geen motor beschikbaar. Wijs eerst een engine toe aan de F2-snelkoppeling in Engines configureren.}
 translate N LSSGamesList {Lijst met spellen}
 translate N LSSOpponentMessage {Bericht van de tegenstander}
 translate N LSSYourMessage {Jouw bericht}

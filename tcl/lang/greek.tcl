@@ -153,6 +153,7 @@ menuText G PlayTournament "Παίξτε Τουρνουά..." 0 \
 # Search Menu:
 menuText G Search "Αναζήτηση" 0
 menuText G SearchReset "Μηδενισμός φίλτρων" 0 {Μηδενίστε τα φίλτρα ώστε να συμπεριληφθούν όλες οι παρτίδες}
+menuText G SearchResetAll "Επαναφορά φίλτρων σε όλες τις ανοιχτές βάσεις δεδομένων" 0 {Συμπεριλάβετε κάθε παιχνίδι στο φίλτρο κάθε ανοιχτής βάσης δεδομένων}
 menuText G SearchNegate "Αναίρεση φίλτρου" 0 {Αναιρέστε το φίλτρο ώστε να συμπεριληφθούν μόνο εξαιρεταίες παρτίδες}
 menuText G SearchCurrent "Τρέχουσα σκακιέρα..." 0 {Αναζητήστε την τρέχουσα θέση της σκακιέρας}
 menuText G SearchHeader "Κεφαλίδα..." 0 {Αναζήτηση βάσει των πληροφοριών κεφαλίδας (παίκτης, διοργάωνση, κλπ)}
@@ -279,6 +280,8 @@ menuText G ToolsExpFilterRTF "Εξαγωγή φίλτρου σε αρχείο RT
 menuText G ToolsImportOne "Εισαγωγή παρτίδας PGN..." 0 \
   {Εισάγετε μια παρτίδα από ένα κείμενο PGN}
 menuText G ToolsImportFile "Εισαγωγή αρχείου παρτίδων PGN..." 7 {Εισάγετε παρτίδες από ένα αρχείο PGN}
+menuText G ToolsConvertFolder "Μετατροπή φακέλου σε βάσεις δεδομένων Scid..." 0 \
+  {Δημιουργήστε μια βάση δεδομένων Scid από κάθε αρχείο PGN και ChessBase σε έναν φάκελο}
 menuText G FileImportRTF "Εισαγωγή παιχνιδιού RTF..." 0 \
   {Εισαγάγετε ένα παιχνίδι από ένα αρχείο RTF που δημιουργήθηκε από το scidCommunity}
 menuText G ToolsStartEngine1 "Εκκίνηση μηχανής 1" 13  {Εκκινήστε την μηχανή 1}
@@ -1650,6 +1653,8 @@ translate G Diagram {Διάγραμμα}
 # Board search:
 translate G BoardSearch {Αναζήτηση σκακιέρας}
 translate G FilterOperation {Χειρισμός για το τρέχον φίλτρο:}
+translate G SearchAllOpenDatabases {Όλες οι ανοιχτές βάσεις δεδομένων}
+translate G SearchAllSkipped {Η αναζήτηση σταμάτησε μετά από σφάλμα. %d ανοιχτές βάσεις δεδομένων δεν αναζητήθηκαν.}
 translate G FilterAnd {AND (Περιορισμός φίλτρου)}
 translate G FilterOr {OR (Προσθήκη στο φίλτρο)}
 translate G FilterIgnore {IGNORE (Επαναφορά φίλτρου)}
@@ -2376,6 +2381,23 @@ translate G ImportPGN {Εισαγωγή παιχνιδιού PGN}
 translate G ImportingFiles {Εισαγωγή αρχείων PGN σε}
 translate G ImportingFrom {Εισαγωγή από}
 translate G ImportingIn {Εισαγωγή παιχνιδιών}
+translate G ChessBaseDatabases {Βάσεις δεδομένων ChessBase}
+translate G ConvertFolderTitle {Μετατροπή φακέλου σε βάσεις δεδομένων Scid}
+translate G SourceFolder {Φάκελος πηγής:}
+translate G DestinationFolder {Φάκελος προορισμού:}
+translate G KeepFolderStructure {Διατηρήστε τη δομή του φακέλου}
+translate G KeepFolderStructureHelp {Κάθε υποφάκελος της πηγής λαμβάνει τον ίδιο υποφάκελο στον προορισμό.}
+translate G AllInOneFolder {Όλα σε έναν φάκελο}
+translate G AllInOneFolderHelp {Κάθε βάση δεδομένων πηγαίνει κατευθείαν στον φάκελο προορισμού. επαναλαμβανόμενα ονόματα παίρνουν _2, _3...}
+translate G ConvertFolderNote {Κάθε αρχείο .pgn, .2cbh και .cbh, συμπεριλαμβανομένων των υποφακέλων, γίνεται μια νέα βάση δεδομένων Scid (.si5). Οι βάσεις δεδομένων που βρίσκονται ήδη στον προορισμό παραμένουν ανέγγιχτες.}
+translate G Convert {Μετατρέπω}
+translate G ChooseBothFolders {Επιλέξτε έναν υπάρχοντα φάκελο προέλευσης και έναν υπάρχοντα φάκελο προορισμού.}
+translate G AlreadyExistsSkipped {παραβλέφθηκε, υπάρχει ήδη}
+translate G CannotRemoveFile {Δεν ήταν δυνατή η κατάργηση ενός μερικού αρχείου βάσης δεδομένων:}
+translate G ConvertFolderDone {Δημιουργήθηκαν βάσεις δεδομένων: %d, παραβλέφθηκαν: %d, απέτυχαν: %d.}
+translate G PgnAndChessBase {Αρχεία PGN και ChessBase}
+translate G ImportErrorsWarnings {Σφάλματα/προειδοποιήσεις:}
+translate G NoImportErrorsWarnings {χωρίς σφάλματα ή προειδοποιήσεις.}
 translate G UseLastTag {Χρησιμοποιήστε τις ετικέτες του τελευταίου παιχνιδιού}
 translate G Random {Τυχαίος}
 translate G BackToMainline {Επιστρέψτε στην κύρια γραμμή}
@@ -2451,6 +2473,10 @@ translate G ICCFConnect {Συνδέω}
 translate G ICCFClose {Κοντά}
 translate G ICCFUpdateGames {Ενημέρωση παιχνιδιών}
 translate G ICCFSendMoves {Αποστολή κινήσεων}
+translate G ICCFEvaluate {Αξιολογώ}
+translate G ICCFEvaluating {Αξιολόγηση παιχνιδιού %s από %s...}
+translate G ICCFEvaluated {Αξιολογήθηκε: %s προστέθηκαν κινήσεις, %s παραλείφθηκαν, %s απέτυχαν}
+translate G ICCFEvaluateNoEngine {Δεν υπάρχει διαθέσιμος κινητήρας. Αντιστοιχίστε πρώτα έναν κινητήρα στη συντόμευση F2 στο Configure Engines.}
 translate G ICCFYourMessage {Το μήνυμά σας}
 translate G ICCFGameID {Παιχνίδι}
 translate G ICCFOpponent {Αντίπαλος}
@@ -2487,6 +2513,10 @@ translate G LSSConnect {Συνδέω}
 translate G LSSClose {Κοντά}
 translate G LSSUpdateGames {Ενημέρωση παιχνιδιών}
 translate G LSSSendMoves {Αποστολή κινήσεων}
+translate G LSSEvaluate {Αξιολογώ}
+translate G LSSEvaluating {Αξιολόγηση παιχνιδιού %s από %s...}
+translate G LSSEvaluated {Αξιολογήθηκε: %s προστέθηκαν κινήσεις, %s παραλείφθηκαν, %s απέτυχαν}
+translate G LSSEvaluateNoEngine {Δεν υπάρχει διαθέσιμος κινητήρας. Αντιστοιχίστε πρώτα έναν κινητήρα στη συντόμευση F2 στο Configure Engines.}
 translate G LSSGamesList {Λίστα παιχνιδιών}
 translate G LSSOpponentMessage {Μήνυμα αντιπάλου}
 translate G LSSYourMessage {Το μήνυμά σας}

@@ -127,6 +127,7 @@ menuText F PlayTournament "Jouer au tournoi..." 0 \
 menuText F Search "Rechercher" 0
 menuText F SearchReset "Réinitialiser le filtre" 0 \
   {Remettre à zéro le filtre (inclure toutes les parties)}
+menuText F SearchResetAll "Réinitialiser les filtres dans toutes les bases de données ouvertes" 0 {Inclure chaque jeu dans le filtre de chaque base de données ouverte}
 menuText F SearchNegate "Inverser le filtre" 0 \
   {Inverser le filtre}
 menuText F SearchCurrent "Position..." 0 \
@@ -261,6 +262,8 @@ menuText F ToolsImportOne "Importer une partie en PGN..." 0 \
   {Importer une partie à partir d'un fichier PGN}
 menuText F ToolsImportFile "Importer des fichiers PGN..." 0 \
   {Importer des parties à partir d'un ou plusieurs fichiers PGN}
+menuText F ToolsConvertFolder "Convertir un dossier en bases de données Scid..." 0 \
+  {Créez une base de données Scid à ​​partir de chaque fichier PGN et ChessBase dans un dossier}
 menuText F FileImportRTF "Importer une partie en RTF..." 0 \
   {Importer une partie à partir d’un fichier RTF}
 menuText F ToolsStartEngine1 "Démarrer moteur 1" 16  {Démarrer moteur 1}
@@ -1617,6 +1620,8 @@ translate F Diagram {Diagramme}
 # Board search:
 translate F BoardSearch {Rechercher la position actuelle}
 translate F FilterOperation {Opération sur le filtre en cours :}
+translate F SearchAllOpenDatabases {Toutes les bases de données ouvertes}
+translate F SearchAllSkipped {La recherche s'est arrêtée suite à une erreur. %d la ou les bases de données ouvertes n'ont pas été recherchées.}
 translate F FilterAnd {ET (Restreint le filtre)}
 translate F FilterOr {OU (Ajoute au filtre)}
 translate F FilterIgnore {IGNORER (Restaure le filtre initial)}
@@ -2329,6 +2334,23 @@ translate F ImportPGN {Importer une partie PGN}
 translate F ImportingFiles {Importer des fichiers PGN dans}
 translate F ImportingFrom {Importation de}
 translate F ImportingIn {Importer des parties dans}
+translate F ChessBaseDatabases {Bases de données ChessBase}
+translate F ConvertFolderTitle {Convertir un dossier en bases de données Scid}
+translate F SourceFolder {Dossier source :}
+translate F DestinationFolder {Dossier de destination :}
+translate F KeepFolderStructure {Conserver la structure des dossiers}
+translate F KeepFolderStructureHelp {Chaque sous-dossier de la source obtient le même sous-dossier dans la destination.}
+translate F AllInOneFolder {Tout dans un seul dossier}
+translate F AllInOneFolderHelp {Chaque base de données va directement dans le dossier de destination ; les noms répétés obtiennent _2, _3...}
+translate F ConvertFolderNote {Chaque fichier .pgn, .2cbh et .cbh, sous-dossiers inclus, devient une nouvelle base de données Scid (.si5). Les bases de données déjà présentes dans la destination restent intactes.}
+translate F Convert {Convertir}
+translate F ChooseBothFolders {Choisissez un dossier source existant et un dossier de destination existant.}
+translate F AlreadyExistsSkipped {ignoré, existe déjà}
+translate F CannotRemoveFile {Impossible de supprimer un fichier de base de données partiel :}
+translate F ConvertFolderDone {Bases de données créées : %d, ignorées : %d, échouées : %d.}
+translate F PgnAndChessBase {Fichiers PGN et ChessBase}
+translate F ImportErrorsWarnings {Erreurs/avertissements :}
+translate F NoImportErrorsWarnings {sans erreurs ni avertissements.}
 translate F UseLastTag {Utilisez les tags de la dernière partie}
 translate F Random {Aléatoire}
 translate F BackToMainline {Revenir à la ligne principale}
@@ -2404,6 +2426,10 @@ translate F ICCFConnect {Connecter}
 translate F ICCFClose {Fermer}
 translate F ICCFUpdateGames {Mettre à jour les parties}
 translate F ICCFSendMoves {Envoyer des coups}
+translate F ICCFEvaluate {Évaluer}
+translate F ICCFEvaluating {Évaluation du jeu %s de %s...}
+translate F ICCFEvaluated {Évalué : %s mouvements ajoutés, %s ignorés, %s échoué}
+translate F ICCFEvaluateNoEngine {Aucun moteur n'est disponible. Attribuez d'abord un moteur au raccourci F2 dans Configure Engines.}
 translate F ICCFYourMessage {Votre message}
 translate F ICCFGameID {Partie}
 translate F ICCFOpponent {Adversaire}
@@ -2440,6 +2466,10 @@ translate F LSSConnect {Connecter}
 translate F LSSClose {Fermer}
 translate F LSSUpdateGames {Mettre à jour les parties}
 translate F LSSSendMoves {Envoyer des coups}
+translate F LSSEvaluate {Évaluer}
+translate F LSSEvaluating {Évaluation du jeu %s de %s...}
+translate F LSSEvaluated {Évalué : %s mouvements ajoutés, %s ignorés, %s échoué}
+translate F LSSEvaluateNoEngine {Aucun moteur n'est disponible. Attribuez d'abord un moteur au raccourci F2 dans Configure Engines.}
 translate F LSSGamesList {Liste des parties}
 translate F LSSOpponentMessage {Message de l'adversaire}
 translate F LSSYourMessage {Votre message}
