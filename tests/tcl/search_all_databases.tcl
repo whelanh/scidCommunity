@@ -55,6 +55,10 @@ set ::search::movesOptText_ d4
 $w.buttons.search invoke
 check "OR uses each database's filter" [counts] {1 3 4}
 
+proc recordSearched {command op} {
+    if {[lindex $command 1] eq "search"} { lappend ::searched [lindex $command 2] }
+}
+
 # Deliver Stop through the Tk event loop during database two's backend call.
 proc stopOnSecond {command op} {
     if {[lindex $command 1] ne "search"} { return }
@@ -154,6 +158,40 @@ check "the original lists still show 2, 5, and 5 games" [lmap db $databases {
     llength [$originalList($db).games.glist children {}]
 }] {2 5 5}
 destroy $w
+
+# A failure in one database ends the run and reports how many were not searched.
+::search::moves
+set w .wnd_SearchMoves
+selectAll $w
+set ::search::filterOp_($w) reset
+set ::search::movesOptText_ e4
+proc failOnSecond {command op} {
+    if {[lindex $command 1] eq "search" && [lindex $command 2] eq $::second} {
+        error "simulated backend failure"
+    }
+}
+set dialogs {}
+set searched {}
+trace add execution sc_filter enter failOnSecond
+trace add execution sc_filter enter recordSearched
+try {
+    $w.buttons.search invoke
+} finally {
+    trace remove execution sc_filter enter failOnSecond
+    trace remove execution sc_filter enter recordSearched
+}
+check "a failure skips the databases after it" $searched [list $first $second]
+check "the failure is shown once" [llength $dialogs] 2
+check "the skipped count is reported" [lindex $dialogs end end] \
+    [format [::tr SearchAllSkipped] 2]
+set dialogs {}
+destroy $w
+
+# Only searches whose backend takes a database offer all open databases.
+::search::cql
+check "CQL does not offer all databases" \
+    [lsearch -exact [.wnd_SearchCQL.refdb.lb cget -values] [tr SearchAllOpenDatabases]] -1
+destroy .wnd_SearchCQL
 
 ::search::material
 check "Material lists only individual databases" \
