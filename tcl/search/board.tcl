@@ -22,7 +22,12 @@ namespace eval ::search {}
 # @param create_subwnd: a function that creates all the specific widgets of a
 #                       search window. Should return a valid command that when
 #                       evaluated returns a list of the search's options.
-proc ::search::Open {ref_base ref_filter title create_subwnd} {
+# ::search::Open
+#   allDatabases: offer "All open databases" in the database selector. Only a
+#   search whose backend takes an explicit database (sc_filter search) can
+#   honour it; searches that run on the current database (material, CQL,
+#   comments) must leave it off.
+proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	set w ".wnd_$title"
 	if {[winfo exists $w]} { destroy $w }
 	::win::createDialog $w
@@ -34,9 +39,8 @@ proc ::search::Open {ref_base ref_filter title create_subwnd} {
 	::setTitle $w [::tr $title]
 
 	grid [ttk::frame $w.refdb] -sticky news
-	set includeAll [expr {$title in {HeaderSearch BoardSearch SearchMoves}}]
-	CreateSelectDBWidget $w.refdb "::search::dbase_($w)" $ref_base 1 $includeAll
-	if {$includeAll} {
+	CreateSelectDBWidget $w.refdb "::search::dbase_($w)" $ref_base 1 $allDatabases
+	if {$allDatabases} {
 		# Append refresh so the filter label reflects the newly stored selection.
 		bind $w.refdb.lb <<ComboboxSelected>> +[list ::search::refresh_ $w]
 	}
@@ -217,6 +221,29 @@ proc ::search::progressbar_ {w show_hide} {
 	}
 }
 
+# ::search::forEachDatabase_ w dbVar body
+#   Runs body once for every open database with dbVar set to its id, showing
+#   "n/total - name" as the progress label. Use this for any search that is
+#   offered over all open databases, so progress, Stop and the stop-on-failure
+#   policy stay the same everywhere. body ends the run with break (a failure or
+#   a Stop); an error it raises propagates. Returns how many databases were not
+#   searched, counting the one that ended the run.
+proc ::search::forEachDatabase_ {w dbVar body} {
+	upvar 1 $dbVar db
+	set databases [sc_base list]
+	set total [llength $databases]
+	set done 0
+	foreach db $databases {
+		$w.filterOp configure -text [format "%d/%d \u2014 %s" \
+			[expr {$done + 1}] $total [::file::BaseName $db]]
+		set code [catch {uplevel 1 $body} result opts]
+		if {$code == 3} { break }
+		if {$code != 0 && $code != 4} { return -options $opts $result }
+		incr done
+	}
+	return [expr {$total - $done}]
+}
+
 proc ::search::start_ {new_filter w options_cmd {invert_search 0}} {
 	set dbase $::search::dbase_($w)
 	set src_filter $::search::filter_($w)
@@ -227,11 +254,7 @@ proc ::search::start_ {new_filter w options_cmd {invert_search 0}} {
 	::search::progressbar_ $w show
 	try {
 		if {$dbase eq "all"} {
-			set databases [sc_base list]
-			set index 0
-			foreach db $databases {
-				$w.filterOp configure -text [format "%d/%d — %s" \
-					[incr index] [llength $databases] [::file::BaseName $db]]
+			set skipped [::search::forEachDatabase_ $w db {
 				# Publish this database only after all its search passes finish.
 				lassign [::search::search_one_ $w $db dbfilter $src_op $options \
 					$ignore_color_hack $invert_search 1] dest_filter err
@@ -243,6 +266,11 @@ proc ::search::start_ {new_filter w options_cmd {invert_search 0}} {
 					sc_filter release $db $dest_filter
 				}
 				::notify::filter $db dbfilter
+			}]
+			if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
+				tk_messageBox -parent $w -type ok -icon warning \
+					-title [::tr SearchAllOpenDatabases] \
+					-message [format [::tr SearchAllSkipped] $skipped]
 			}
 		} else {
 			# An ordinary single-database search also publishes partial results on Stop.
@@ -403,7 +431,7 @@ proc ::search::do_search_ {dbase filter filter_op options w} {
 #   Opens the search window for the current board position.
 #
 proc ::search::board {{ref_base ""} {ref_filter "dbfilter"}} {
-	::search::Open $ref_base $ref_filter BoardSearch ::search::boardCreateFrame
+	::search::Open $ref_base $ref_filter BoardSearch ::search::boardCreateFrame 1
 }
 
 proc ::search::boardCreateFrame {w} {
@@ -455,7 +483,7 @@ proc ::search::boardOptions {{cmd ""}} {
 #   ("1. e4 e5 2. Nf3") -- the move numbers are stripped.
 #
 proc ::search::moves {{ref_base ""} {ref_filter "dbfilter"}} {
-	::search::Open $ref_base $ref_filter SearchMoves ::search::movesCreateFrame
+	::search::Open $ref_base $ref_filter SearchMoves ::search::movesCreateFrame 1
 }
 
 proc ::search::movesCreateFrame {w} {

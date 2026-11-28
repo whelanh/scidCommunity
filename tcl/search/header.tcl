@@ -302,7 +302,7 @@ set sHeaderFlagFrame 0
 #   Opens the window for searching by header information.
 #
 proc ::search::header {{ref_base ""} {ref_filter "dbfilter"}} {
-  ::search::Open $ref_base $ref_filter HeaderSearch ::search::headerCreateFrame
+  ::search::Open $ref_base $ref_filter HeaderSearch ::search::headerCreateFrame 1
 }
 
 proc search::headerCreateFrame { w } {
