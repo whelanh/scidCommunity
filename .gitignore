@@ -71,3 +71,7 @@ __pycache__/
 
 # Generated translation workbooks (python3 tcl/lang/langtool.py generate).
 translations-*.csv
+
+# Editor symbol indexes (etags/ctags)
+/TAGS
+/tags
