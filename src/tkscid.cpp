@@ -4162,11 +4162,14 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 // sc_game_pop:
 //    Restores the last game saved with sc_game_push.
 int sc_game_pop(ClientData, Tcl_Interp *, int, const char **) {
-  if (db->deprecated_push_pop.first) {
+  if (db->deprecated_push_pop.game) {
     delete db->game;
-    db->game = db->deprecated_push_pop.first;
-    db->gameAltered = db->deprecated_push_pop.second;
-    db->deprecated_push_pop.first = nullptr;
+    db->game = db->deprecated_push_pop.game;
+    db->gameAltered = db->deprecated_push_pop.altered;
+    // gameNumber names game: restoring one without the other would answer
+    // sc_game number with the game the push borrowed over.
+    db->gameNumber = db->deprecated_push_pop.number;
+    db->deprecated_push_pop.game = nullptr;
   } else {
     ASSERT(0);
   }
@@ -4189,11 +4192,11 @@ int sc_game_push(ClientData, Tcl_Interp *, int argc, const char **argv) {
   }
 
   Game *g = (copy) ? db->game->clone() : new Game;
-  if (db->deprecated_push_pop.first) {
+  if (db->deprecated_push_pop.game) {
     ASSERT(0);
-    delete db->deprecated_push_pop.first;
+    delete db->deprecated_push_pop.game;
   }
-  db->deprecated_push_pop = {db->game, db->gameAltered};
+  db->deprecated_push_pop = {db->game, db->gameAltered, db->gameNumber};
   db->game = g;
   db->gameAltered = false;
 

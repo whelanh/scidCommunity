@@ -457,7 +457,18 @@ public:
 	int gameNumber;   // game number of active game.
 	bool gameAltered; // true if game is modified
 	UndoRedo<Game, 100> gameAlterations;
-	std::pair<Game*, bool> deprecated_push_pop;
+	// sc_game_push keeps the game it borrows over, and sc_game_pop puts it
+	// back. The number travels with it: gameNumber names game, so a pop that
+	// restored the game alone left every sc_game number caller reading a game
+	// that was no longer on the board. (The Evaluate pass writes its last
+	// ICCF/LSS game that way, and the window then looked the game's moves up in
+	// the reader's game instead.)
+	struct PushPop {
+		Game* game = nullptr;
+		bool altered = false;
+		int number = -1;
+	};
+	PushPop deprecated_push_pop;
 
 private:
 	std::unique_ptr<ICodecDatabase> codec_;
