@@ -517,6 +517,14 @@ jobs:
       - name: Repetition detection and notice
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/repetition_integration.tcl
 
+      # sc_game push/pop is how a pass writes a game the reader is not looking
+      # at. The game's number has to come back with the game, or the next
+      # sc_game number caller (the ICCF/LSS list, deciding whose moves are on
+      # the board) reads the wrong game - which is why Evaluate's last game did
+      # not show its new move until it was double-clicked.
+      - name: Push and pop a borrowed game
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/game_push_pop.tcl
+
       # The binary's own move-sequence search: the filter it leaves behind is
       # what the game list opens at, so the ply is checked through sc_game.
       - name: Move sequence search
