@@ -829,7 +829,10 @@ proc options.write {} {
       puts $optionF "set fontOptions($i) [list $fontOptions($i)]"
     }
     puts $optionF ""
-    puts $optionF "array set pgnBaseType [list [array get pgnBaseType]]"
+    # One "set" per entry: safeLoadConfig only aliases plain "set".
+    foreach i [lsort [array names pgnBaseType]] {
+      puts $optionF "set [list pgnBaseType($i)] [list $pgnBaseType($i)]"
+    }
     puts $optionF ""
     foreach type [array names initialDir] {
       puts $optionF "set initialDir($type) [list $initialDir($type)]"

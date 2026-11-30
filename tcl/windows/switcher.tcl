@@ -512,7 +512,7 @@ proc selectBaseType {type} {
 proc ::windows::switcher::rememberPgnType {baseNum type} {
   if {[catch {sc_base filename $baseNum} fname]} { return }
   if {[string tolower [file extension $fname]] ne ".pgn"} { return }
-  set ::pgnBaseType([file normalize $fname]) $type
+  set ::pgnBaseType([::file::pgnIconKey $fname]) $type
 }
 
 proc changeBaseType {baseNum} {

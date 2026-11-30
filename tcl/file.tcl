@@ -188,6 +188,18 @@ proc ::file::openBaseAsTree { { fName "" } } {
   return $err
 }
 
+# Key under which a PGN file's icon is stored in ::pgnBaseType. Normalized so
+# the key does not depend on how the path was typed or reached (relative path,
+# "..", symlinked dir), and case-folded on Windows/macOS where the file system
+# is case-insensitive by default.
+proc ::file::pgnIconKey {fname} {
+  set key [file normalize $fname]
+  if {$::tcl_platform(platform) eq "windows" || $::tcl_platform(os) eq "Darwin"} {
+    set key [string tolower $key]
+  }
+  return $key
+}
+
 proc ::file::Open_ {fName } {
   if {$fName == ""} { return 2}
 
@@ -210,7 +222,7 @@ proc ::file::Open_ {fName } {
       ERROR::MessageBox "$fName\n"
     } else {
       set pgnIcon 3
-      set pgnKey [file normalize "$fName"]
+      set pgnKey [::file::pgnIconKey "$fName"]
       if {[info exists ::pgnBaseType($pgnKey)] && [string is integer -strict $::pgnBaseType($pgnKey)] \
           && $::pgnBaseType($pgnKey) >= 0 && $::pgnBaseType($pgnKey) < $::numBaseTypeIcons} {
         set pgnIcon $::pgnBaseType($pgnKey)
