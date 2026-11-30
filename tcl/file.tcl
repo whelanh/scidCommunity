@@ -190,14 +190,29 @@ proc ::file::openBaseAsTree { { fName "" } } {
 
 # Key under which a PGN file's icon is stored in ::pgnBaseType. Normalized so
 # the key does not depend on how the path was typed or reached (relative path,
-# "..", symlinked dir), and case-folded on Windows/macOS where the file system
-# is case-insensitive by default.
+# "..", symlinked dir). Case is folded on Windows, and on other systems only
+# when the file's volume is case-insensitive: macOS volumes may be either
+# (case-sensitive APFS), so "Games.pgn" and "games.pgn" must stay distinct there.
 proc ::file::pgnIconKey {fname} {
   set key [file normalize $fname]
-  if {$::tcl_platform(platform) eq "windows" || $::tcl_platform(os) eq "Darwin"} {
+  if {$::tcl_platform(platform) eq "windows" || [::file::caseInsensitiveFile $key]} {
     set key [string tolower $key]
   }
   return $key
+}
+
+# True if the existing file "path" is also reachable under a differently-cased
+# name, i.e. it lives on a case-insensitive file system. Probes the file name
+# with its case flipped and checks that it is the same file (device + inode).
+proc ::file::caseInsensitiveFile {path} {
+  set dir [file dirname $path]
+  set tail [file tail $path]
+  set alt [string toupper $tail]
+  if {$alt eq $tail} { set alt [string tolower $tail] }
+  if {$alt eq $tail} { return 0 }
+  set altPath [file join $dir $alt]
+  if {[catch {file stat $path a; file stat $altPath b}]} { return 0 }
+  return [expr {$a(dev) == $b(dev) && $a(ino) == $b(ino)}]
 }
 
 proc ::file::Open_ {fName } {
