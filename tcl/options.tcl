@@ -377,6 +377,9 @@ set ::sergame::binc  [expr 10 * 1000]
 
 # Defaults for initial directories:
 set initialDir(base) "."
+# Database-switcher icon chosen for each PGN file (full path -> icon index).
+# PGN files have no header to store it in, so it is kept in the options file.
+array set pgnBaseType {}
 set initialDir(pgn) "."
 set initialDir(book) "."
 set initialDir(html) "."
@@ -825,6 +828,8 @@ proc options.write {} {
     foreach i {Regular Menu Small Tiny Fixed} {
       puts $optionF "set fontOptions($i) [list $fontOptions($i)]"
     }
+    puts $optionF ""
+    puts $optionF "array set pgnBaseType [list [array get pgnBaseType]]"
     puts $optionF ""
     foreach type [array names initialDir] {
       puts $optionF "set initialDir($type) [list $initialDir($type)]"

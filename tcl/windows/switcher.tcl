@@ -508,6 +508,13 @@ proc selectBaseType {type} {
   set temp_dbtype $type
 }
 
+# Remember the icon chosen for a PGN file (no header to hold it); saved by Options/Save.
+proc ::windows::switcher::rememberPgnType {baseNum type} {
+  if {[catch {sc_base filename $baseNum} fname]} { return }
+  if {[string tolower [file extension $fname]] ne ".pgn"} { return }
+  set ::pgnBaseType([file normalize $fname]) $type
+}
+
 proc changeBaseType {baseNum} {
   global temp_dbtype ::windows::switcher::base_types numBaseTypeIcons
   if {$baseNum > [sc_info limit bases]} { return }
@@ -529,7 +536,7 @@ proc changeBaseType {baseNum} {
   pack $w.t -side left -fill both -expand yes
 
   dialogbutton $w.b.set -text "OK" -command \
-    "catch {sc_base extra $baseNum type \$temp_dbtype}; ::windows::switcher::Refresh; ::maint::Refresh;
+    "catch {sc_base extra $baseNum type \$temp_dbtype}; ::windows::switcher::rememberPgnType $baseNum \$temp_dbtype; ::windows::switcher::Refresh; ::maint::Refresh;
      focus .; destroy $w"
 
   dialogbutton $w.b.cancel -text $::tr(Cancel) -command "focus .; destroy $w"

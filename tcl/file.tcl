@@ -209,7 +209,13 @@ proc ::file::Open_ {fName } {
     if {$err} {
       ERROR::MessageBox "$fName\n"
     } else {
-      catch { sc_base extra $::file::lastOpened type 3 }
+      set pgnIcon 3
+      set pgnKey [file normalize "$fName"]
+      if {[info exists ::pgnBaseType($pgnKey)] && [string is integer -strict $::pgnBaseType($pgnKey)] \
+          && $::pgnBaseType($pgnKey) >= 0 && $::pgnBaseType($pgnKey) < $::numBaseTypeIcons} {
+        set pgnIcon $::pgnBaseType($pgnKey)
+      }
+      catch { sc_base extra $::file::lastOpened type $pgnIcon }
     }
   } elseif {"$ext" == ".epd"} {
     # EPD file: open in dedicated EPD editor window.
