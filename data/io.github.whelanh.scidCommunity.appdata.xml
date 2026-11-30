@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.80" date="2026-11-30">
+      <description>
+        <p>Header search multiple DBs; Woodpecker options; import ChessBase files</p>
+      </description>
+    </release>
  <release version="5.1.4.79" date="2026-11-28">
       <description>
         <p>More Woodpecker options; translations; fixes</p>
