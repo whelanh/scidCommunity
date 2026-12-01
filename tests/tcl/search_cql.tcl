@@ -221,8 +221,8 @@ sc_base switch $manyId
 sc_base import $manyId $manyPgn
 file delete $manyPgn
 checkEq "the many-game base imported" [sc_base numGames $manyId] 2100
-# The window stays the one the harness already has; it is pointed at the new
-# base the way ::search::cqlRun_ leaves it after a search there.
+# The window stays the one the harness already has and is pointed at the new
+# base through its selector, which is what the user would do.
 set savedId $id
 set id $manyId
 set ::search::dbase_($w) $manyId
@@ -249,6 +249,9 @@ rename ::progressCallBack {}
 rename ::search_cql_progress_ ::progressCallBack
 set id $savedId
 sc_base switch $id
+# The window searches the database its selector names, not whatever database is
+# current: point it back before the next checks.
+set ::search::dbase_($w) $id
 
 # ---------------------------------------------------------------------------
 # A Stop clicked during the final progress report. A search over fewer than

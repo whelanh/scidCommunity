@@ -34,8 +34,8 @@ namespace eval ::win {}
 proc ::win::createDialog {w {y 10}} { toplevel $w }
 proc ::setTitle {w title} { wm title $w $title }
 proc CreateSelectDBWidget {parent varname {refbase ""} {readOnly 1} {includeAll 0}} {
-    ttk::frame $parent.db
-    grid $parent.db -sticky news
+    ttk::combobox $parent.lb
+    grid $parent.lb -sticky news
     set $varname 1
 }
 proc autoscrollBars {axis parent canvas} {
@@ -45,7 +45,10 @@ proc autoscrollBars {axis parent canvas} {
 }
 proc ::applyThemeColor_background {w} {}
 proc progressBarCancel {} {}
-proc progressBarSet {args} {}
+proc progressBarSet {args} { set ::progressCanvas(cancel) 0 }
+proc progressBarContinue {args} { set ::progressCanvas(cancel) 0 }
+namespace eval ::file {}
+proc ::file::BaseName {id} { return "Base $id" }
 namespace eval ::notify {}
 set ::notified {}
 proc ::notify::filter {args} { lappend ::notified $args }
@@ -69,10 +72,23 @@ proc sc_search {args} {
 proc sc_filter {args} {
     lappend ::filterCalls $args
     switch -- [lindex $args 0] {
-        sizes { return {1 5 5} }
-        new   { return newfilter }
+        sizes  { return {1 5 5} }
+        new    { return newfilter }
+        search {
+            if {$::sc_searchError ne ""} { error $::sc_searchError }
+            return [list "1 / 5 (0:00)" $::sc_searchSkipped]
+        }
     }
     return ""
+}
+
+# The calls that actually ran a search, in order.
+proc searches {} {
+    set out {}
+    foreach c $::filterCalls {
+        if {[lindex $c 0] eq "search"} { lappend out $c }
+    }
+    return $out
 }
 proc sc_base {args} {
     switch -- [lindex $args 0] {
@@ -96,6 +112,7 @@ proc tk_messageBox {args} {
 }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
+source [file join $root tcl search search.tcl]
 source [file join $root tcl search board.tcl]
 source [file join $root tcl search cql_kit.tcl]
 source [file join $root tcl search cql.tcl]
@@ -247,8 +264,8 @@ checkEq "Defaults restores white and both colours" $::search::cqlKitBoth 1
 checkEq "Defaults restores a block's value" $::search::cqlKitValue(PassedPawn) 6
 
 puts "\n== the controls that do not apply are not shown ==\n"
-check "no database chooser" \
-    [expr {[winfo manager $w.refdb] eq ""}]
+check "the database chooser is shown" \
+    [expr {[winfo manager $w.refdb] ne ""}]
 check "no invert button" \
     [expr {[winfo manager $w.buttons.invert] eq ""}]
 check "no search on a bare Return (it is a newline in the box)" \
@@ -280,9 +297,10 @@ $w.options.query.text insert 1.0 "mate"
 set ::searchCalls {}
 set ::filterCalls {}
 $w.buttons.search invoke
-checkEq "one search" [llength $::searchCalls] 1
-checkEq "sc_search cql <op> <strip> <silent> <query>" \
-    [lindex $::searchCalls 0] {cql reset 0 0 mate}
+checkEq "one search" [llength [searches]] 1
+checkEq "sc_filter search cql <query> -filter <operation>" \
+    [lindex [searches] 0] {search 1 newfilter cql mate -filter AND}
+checkEq "the search never goes through sc_search" $::searchCalls {}
 checkEq "the database filter is the window's filter" \
     $::search::filter_($w) dbfilter
 check "the game list was told the filter changed" \
@@ -307,26 +325,37 @@ $w.options.query.text delete 1.0 end
 $w.options.query.text insert 1.0 "cql(:gamenumber 3 3)\n  qh4"
 set ::search::filterOp_($w) and
 set ::searchCalls {}
+set ::filterCalls {}
 $w.buttons.search invoke
 checkEq "the newline is kept, the outer blanks are not" \
-    [lindex [lindex $::searchCalls 0] 4] "cql(:gamenumber 3 3)\n  qh4"
+    [lindex [lindex [searches] 0] 4] "cql(:gamenumber 3 3)\n  qh4"
+# The operation travels as the backend's -filter, and the temporary filter is
+# seeded with the database's own filter first, so AND narrows it.
 checkEq "the filter operation is the radio's" \
-    [lindex [lindex $::searchCalls 0] 1] and
+    [lindex [lindex [searches] 0] end-1] -filter
+check "and it is carried in the backend argument" \
+    [expr {[lindex [searches] 0] eq
+        [list search 1 newfilter cql "cql(:gamenumber 3 3)\n  qh4" -filter AND]}] \
+    [lindex [searches] 0]
+check "the temporary filter starts from the database's filter" \
+    [expr {[lsearch -exact $::filterCalls {copy 1 newfilter dbfilter}] >= 0}] \
+    $::filterCalls
 
 puts "\n== Ctrl+Return runs the query, with no background error ==\n"
 $w.options.query.text delete 1.0 end
 $w.options.query.text insert 1.0 "cql() mate"
 set ::search::filterOp_($w) reset
 set ::searchCalls {}
+set ::filterCalls {}
 set ::bgerrors {}
 wm deiconify $w
 update
 focus -force $w.options.query.text
 event generate $w.options.query.text <Control-Return> -when now
 update
-checkEq "the shortcut runs one search" [llength $::searchCalls] 1
-checkEq "with the query as typed" [lindex $::searchCalls 0] \
-    {cql reset 0 0 {cql() mate}}
+checkEq "the shortcut runs one search" [llength [searches]] 1
+checkEq "with the query as typed" [lindex [searches] 0] \
+    {search 1 newfilter cql {cql() mate} -filter AND}
 checkEq "no background error (a break in a proc body would land here)" \
     $::bgerrors ""
 checkEq "and no newline left in the box" \
@@ -344,30 +373,37 @@ checkEq "one dialog" [llength $::dialogs] 1
 check "the dialog carries the engine's message" \
     [expr {[string first "Unrecognized filter" [lindex $::dialogs 0]] >= 0}] \
     [lindex $::dialogs 0]
-# The database filter is what the game list shows: report it even when the
-# search failed, so a window can never keep showing a filter the database no
-# longer has.
-check "the game list is told the filter after a failure" \
-    [expr {[llength $::notified] > 0}] $::notified
-checkEq "and with the database filter" [lindex $::notified end] {1 dbfilter}
+# A failed query leaves the database filter alone, so there is nothing new to
+# announce: the search ran into a filter of its own.
+checkEq "the game list is not told the filter changed" $::notified {}
 set ::sc_searchError ""
 
 puts "\n== a cancelled query says nothing ==\n"
-proc sc_search {args} {
-    lappend ::searchCalls $args
-    return -code error -errorcode 2 "cancelled"
+proc sc_filter {args} {
+    lappend ::filterCalls $args
+    switch -- [lindex $args 0] {
+        sizes  { return {1 5 5} }
+        new    { return newfilter }
+        search { return -code error -errorcode 2 "cancelled" }
+    }
+    return ""
 }
 set ::dialogs {}
 set ::notified {}
 $w.buttons.search invoke
 checkEq "no dialog for a cancel" [llength $::dialogs] 0
-check "the game list is told the filter after a cancel" \
-    [expr {[llength $::notified] > 0}] $::notified
-checkEq "and with the database filter" [lindex $::notified end] {1 dbfilter}
-proc sc_search {args} {
-    lappend ::searchCalls $args
-    if {$::sc_searchError ne ""} { error $::sc_searchError }
-    return [list "1 / 5 (0:00)" $::sc_searchSkipped]
+checkEq "and the filter is not announced either" $::notified {}
+proc sc_filter {args} {
+    lappend ::filterCalls $args
+    switch -- [lindex $args 0] {
+        sizes  { return {1 5 5} }
+        new    { return newfilter }
+        search {
+            if {$::sc_searchError ne ""} { error $::sc_searchError }
+            return [list "1 / 5 (0:00)" $::sc_searchSkipped]
+        }
+    }
+    return ""
 }
 
 puts "\n== Search (new filter) opens a list of its own ==\n"
@@ -379,8 +415,12 @@ $w.buttons.search_new invoke
 check "a filter was made for the new list" \
     [expr {[lsearch -exact [lindex $::filterCalls 0] new] >= 0}] \
     [lindex $::filterCalls 0]
-checkEq "dbfilter was copied into it" \
-    [lrange [lindex $::filterCalls 1] 0 3] {copy 1 newfilter dbfilter}
+check "the search ran into it" \
+    [expr {[lindex [searches] 0] eq {search 1 newfilter cql mate -filter AND}}] \
+    [lindex $::filterCalls end]
+check "the database's own filter was not rewritten" \
+    [expr {[lsearch -exact $::filterCalls {copy 1 dbfilter newfilter}] == -1}] \
+    $::filterCalls
 checkEq "the list opens on it" [lindex $::opened 0] {1 newfilter}
 
 puts "\n== Defaults clears the box and the operation ==\n"

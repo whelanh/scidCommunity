@@ -268,12 +268,10 @@ proc ::search::report_ {w msg code quiet} {
 #                       into dbfilter only if the search succeeded; otherwise
 #                       the search runs against the window's own filter, which
 #                       then also holds a partial result after a Stop
-#     -partialOnStop 0|1  in a single-database search with -temp 1, publish a
-#                       partial result when the user stops the search
 #     -quiet 0|1        do not report a failure in a dialog; the window reports
 #                       it itself (see ::search::error_)
 proc ::search::runAll_ {w optionsCmd args} {
-  array set o {-invert 0 -newFilter 0 -temp 0 -partialOnStop 0 -quiet 0}
+  array set o {-invert 0 -newFilter 0 -temp 0 -quiet 0}
   array set o $args
   set ::search::error_($w) ""
   set ::search::errorCode_($w) ""
@@ -320,13 +318,14 @@ proc ::search::runAll_ {w optionsCmd args} {
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
       lassign [::search::search_one_ $w $dbase $src_filter $op $options \
           $ignore_color_hack $o(-invert) $searchNew] dest err res code
-      if {$err && $o(-temp) && !$o(-partialOnStop)} {
+      if {$err && $o(-temp)} {
         # A search that must not leave a partial result: drop its filter and
         # report why, leaving the database's filter exactly as it was.
         if {$dest ne ""} { sc_filter release $dbase $dest }
         ::search::report_ $w $res $code $o(-quiet)
       } elseif {$dest ne ""} {
-        # The database's own filter also holds a partial result after a Stop.
+        # A search into the window's own filter keeps what it found when the
+        # user stops it, as the other search windows do.
         if {$err} { ::search::report_ $w $res $code $o(-quiet) }
         if {$o(-temp) && !$o(-newFilter)} {
           sc_filter copy $dbase dbfilter $dest

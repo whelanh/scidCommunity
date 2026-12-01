@@ -5,7 +5,9 @@ source [file join $root tcl start.tcl]
 # Startup opens these on the first event loop iteration. Use only the test bases.
 set ::autoLoadBases {}
 
+set ::checks 0
 proc check {label got expected} {
+    incr ::checks
     if {$got ne $expected} { error "$label: expected '$expected', got '$got'" }
     puts "  ok   $label"
 }
@@ -187,15 +189,113 @@ check "the skipped count is reported" [lindex $dialogs end end] \
 set dialogs {}
 destroy $w
 
-# Only searches whose backend takes a database offer all open databases.
+# ---------------------------------------------------------------------------
+# Every search offers all open databases. CQL, material and comment searches
+# take their database and filter from sc_filter search, so the shared run
+# applies them exactly as it applies the others.
+# ---------------------------------------------------------------------------
+puts "\n== CQL searches every open database ==\n"
 ::search::cql
-check "CQL does not offer all databases" \
-    [lsearch -exact [.wnd_SearchCQL.refdb.lb cget -values] [tr SearchAllOpenDatabases]] -1
-destroy .wnd_SearchCQL
+set w .wnd_SearchCQL
+selectAll $w
+set ::search::filterOp_($w) reset
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql(:gamenumber 1 2) K"
+$w.buttons.search invoke
+check "CQL finds the two games in every database" [counts] {2 2 2}
+check "CQL leaves the current database alone" [sc_base current] $third
+check "the status line reports one line per database" \
+    [llength [split [$w.options.query.status cget -text] "\n"]] 3
 
+# The operation applies to each database's own filter, as it does for moves.
+set ::search::filterOp_($w) and
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql(:gamenumber 1 1) K"
+$w.buttons.search invoke
+check "CQL AND uses each database's filter" [counts] {1 1 1}
+set ::search::filterOp_($w) or
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql(:gamenumber 4 4) K"
+$w.buttons.search invoke
+check "CQL OR adds to each database's filter" [counts] {2 2 2}
+
+# A query the engine rejects leaves every database's filter alone.
+set ::search::filterOp_($w) reset
+set dialogs {}
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql(no paren"
+$w.buttons.search invoke
+check "a rejected query changes no filter" [counts] {2 2 2}
+check "it is reported, and the skipped databases counted" [llength $dialogs] 2
+# The query failed on the first database, so none of the three was searched.
+set skippedMessage [format [::tr SearchAllSkipped] 3]
+check "one dialog says how many databases were not searched" \
+    [expr {[lsearch -glob $dialogs *$skippedMessage*] >= 0}] 1
+set dialogs {}
+destroy $w
+
+puts "\n== Material searches every open database ==\n"
+.menu.search invoke [tr SearchResetAll]
 ::search::material
-check "Material lists only individual databases" \
-    [llength [.sm.refdb.lb cget -values]] [llength $databases]
-destroy .sm
+set w .sm
+selectAll $w
+foreach piece {wq bq wr br wb bb wn bn wm bm wp bp} {
+    set pMin($piece) 0
+    set pMax($piece) 9
+}
+set ignoreColors 0
+set minMoveNum 0
+set maxMoveNum 999
+set minHalfMoves 1
+set sameBishops 0
+set oppBishops 0
+set minMatDiff -40
+set maxMatDiff 40
+for {set i 1} {$i <= 10} {incr i} { set pattBool($i) 0 }
+$w.b3.search invoke
+check "Material matches every game in every database" [counts] {5 5 5}
+check "Material leaves the current database alone" [sc_base current] $third
+destroy $w
+
+puts "\n== Comments searches every open database ==\n"
+# The fixture games carry no comments, so give every database one commented
+# game: the search has to find the same comment once in each of them.
+set cpg [file join [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) : "/tmp"}] \
+             "search_all_comments[pid].pgn"]
+set fh [open $cpg w]
+puts $fh "\[Event \"Comment fixture\"\]\n\[White \"Ann\"\]\n\[Black \"Bob\"\]\n\[Result \"1-0\"\]\n\n1. e4 {the Sicilian is not played here} e5 2. Nf3 1-0"
+close $fh
+foreach db $databases { sc_base import $db $cpg }
+file delete $cpg
+
+::search::comments::Open
+set w .searchCommentsWin
+selectAll $w
+$w.top.text insert 0 "Sicilian"
+$w.top.search invoke
+set tv $w.results.tv
+check "one hit per database" [llength [$tv children {}]] 3
+check "the hits name their database" \
+    [lsort -unique [lmap row [$tv children {}] { $tv set $row database }]] \
+    [lsort $databases]
+check "the status line counts each database" \
+    [expr {[string first [::search::databaseName_ $first] \
+        [$w.status cget -text]] >= 0}] 1
+
+# A hit belongs to its own database: jumping to one loads it there.
+sc_base switch $third
+set target ""
+foreach row [$tv children {}] {
+    if {[$tv set $row database] ne $third} { set target $row; break }
+}
+$tv selection set $target
+$tv focus $target
+::search::comments::Jump
+check "Jump switches to the hit's database" \
+    [sc_base current] [$tv set $target database]
+check "and loads the game it names" [sc_game number] [$tv set $target game]
+destroy $w
+
 check "no search errors" $dialogs {}
+puts "\n$::checks checks, 0 failures"
 exit 0
