@@ -942,7 +942,7 @@ translate C PInfoMostWhite {Nejastj zahjen za bl}
 translate C PInfoMostBlack {Nejastj zahjen za ern}
 translate C PInfoRating {Historie ratingu}
 translate C PInfoBio {Biografie}
-translate C PInfoEditRatings {Editovat ratingy}
+translate C PInfoEditInfo {Upravit informace}
 translate C PInfoEloFile {Soubor}
 
 # Tablebase information:

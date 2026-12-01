@@ -979,7 +979,7 @@ translate A PInfoMostWhite {最も一般的な開口部は白です}
 translate A PInfoMostBlack {最も一般的な開口部は黒です}
 translate A PInfoRating {評価履歴}
 translate A PInfoBio {バイオグラフィー}
-translate A PInfoEditRatings {評価の編集}
+translate A PInfoEditInfo {情報の編集}
 translate A PInfoEloFile {ファイル}
 
 # Tablebase information:

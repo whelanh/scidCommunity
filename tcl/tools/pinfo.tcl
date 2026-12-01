@@ -375,9 +375,9 @@ proc ::pinfo::Open {} {
     ttk::button $w.b.graph -text [tr ToolsRating] -command {
       ::tools::graphs::rating::Refresh player $::pinfo::playerInfoName
     }
-    ttk::button $w.b.edit -text [tr PInfoEditRatings] -command {
+    ttk::button $w.b.edit -text [tr PInfoEditInfo] -command {
       makeNameEditor
-      setNameEditorType rating
+      setNameEditorType player
       set editName $::pinfo::playerInfoName
       set editNameSelect crosstable
     }

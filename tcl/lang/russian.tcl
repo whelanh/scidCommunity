@@ -945,7 +945,7 @@ translate R PInfoMostWhite {Наиболее частые дебюты за бе
 translate R PInfoMostBlack {Наиболее частые дебюты за чёрных}
 translate R PInfoRating {История рейтинга}
 translate R PInfoBio {Биография}
-translate R PInfoEditRatings {Редактировать рейтинги}
+translate R PInfoEditInfo {Редактировать информацию}
 translate R PInfoEloFile {Файл}
 
 # Tablebase information:

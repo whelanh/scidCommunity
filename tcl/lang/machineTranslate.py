@@ -137,6 +137,7 @@ class CurlSession:
 LANGUAGE_FILE_MAP = {
     'catalan.tcl': 'ca',      # Catalan
     'czech.tcl': 'cs',        # Czech
+    'danish.tcl': 'da',       # Danish
     'deutsch.tcl': 'de',      # German
     'francais.tcl': 'fr',     # French
     'greek.tcl': 'el',        # Greek
@@ -173,6 +174,7 @@ def get_encoding_for_file(input_file):
         'english.tcl': 'utf-8',
         'catalan.tcl': 'utf-8',
         'czech.tcl': 'utf-8',
+        'danish.tcl': 'utf-8',
         'deutsch.tcl': 'utf-8',
         'francais.tcl': 'utf-8',
         'greek.tcl': 'utf-8',

@@ -979,7 +979,7 @@ translate k PInfoMostWhite {흰색으로 재개 일반}
 translate k PInfoMostBlack {블랙으로 가장 일반적인}
 translate k PInfoRating {내역을 평가해}
 translate k PInfoBio {전기}
-translate k PInfoEditRatings {편집하다}
+translate k PInfoEditInfo {정보 편집}
 translate k PInfoEloFile {파일}
 
 # Tablebase information:

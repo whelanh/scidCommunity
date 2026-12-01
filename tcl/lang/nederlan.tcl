@@ -967,7 +967,7 @@ translate N PInfoMostWhite {Meest gespeelde opening als Wit}
 translate N PInfoMostBlack {Meest gespeelde opening als Zwart}
 translate N PInfoRating {Geschiedenis Elo Klassering}
 translate N PInfoBio {Biografie}
-translate N PInfoEditRatings {Bewerk elo rangschikking} ;
+translate N PInfoEditInfo {Bewerk informatie}
 translate N PInfoEloFile {Bestand}
 
 # Tablebase information:

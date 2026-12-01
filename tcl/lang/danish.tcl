@@ -922,7 +922,7 @@ translate d PInfoMostWhite {Hyppigste åbninger med hvid}
 translate d PInfoMostBlack {Hyppigste åbninger med sort}
 translate d PInfoRating {Ratingudvikling}
 translate d PInfoBio {Biografi}
-translate d PInfoEditRatings {Rediger ratingtal}
+translate d PInfoEditInfo {Rediger oplysninger}
 translate d PInfoEloFile {Fil}
 
 # Tablebase information:

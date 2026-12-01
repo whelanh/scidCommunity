@@ -950,7 +950,7 @@ translate F PInfoMostWhite {Ouvertures les plus fréquentes avec les blancs}
 translate F PInfoMostBlack {Ouvertures les plus fréquentes avec les noirs}
 translate F PInfoRating {Historique du classement}
 translate F PInfoBio {Biographie}
-translate F PInfoEditRatings {Éditer les classements}
+translate F PInfoEditInfo {Modifier les informations}
 translate F PInfoEloFile {Fichier}
 
 # Tablebase information:

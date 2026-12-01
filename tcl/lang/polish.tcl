@@ -978,7 +978,7 @@ translate P PInfoMostWhite {Najczęstsze debiuty białymi}
 translate P PInfoMostBlack {Najczęstsze debiuty czarnymi}
 translate P PInfoRating {Historia rankingu}
 translate P PInfoBio {Biografia}
-translate P PInfoEditRatings {Edytuj rankingi}
+translate P PInfoEditInfo {Edytuj informacje}
 translate P PInfoEloFile {Plik}
 
 # Tablebase information:

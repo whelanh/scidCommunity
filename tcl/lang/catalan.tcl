@@ -961,7 +961,7 @@ translate K PInfoMostWhite {Obertures més comuns amb Blanques}
 translate K PInfoMostBlack {Obertures més comuns amb Negres}
 translate K PInfoRating {Historial de classificació}
 translate K PInfoBio {Biografia}
-translate K PInfoEditRatings {Editar elos}
+translate K PInfoEditInfo {Edita la informació}
 translate K PInfoEloFile {Fitxer}
 
 # Tablebase information:

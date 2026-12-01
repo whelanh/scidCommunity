@@ -939,7 +939,7 @@ translate Q PInfoMostWhite {Найпоширеніші відкриття як �
 translate Q PInfoMostBlack {Найпоширеніші відкриття як чорні}
 translate Q PInfoRating {Історія рейтингу}
 translate Q PInfoBio {біографія}
-translate Q PInfoEditRatings {Редагувати рейтинги}
+translate Q PInfoEditInfo {Редагувати інформацію}
 translate Q PInfoEloFile {Файл}
 
 # Tablebase information:

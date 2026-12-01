@@ -979,7 +979,7 @@ translate S PInfoMostWhite {Aperturas más comunes con blancas}
 translate S PInfoMostBlack {Aperturas más comunes con negras}
 translate S PInfoRating {Historial de clasificación}
 translate S PInfoBio {Biografía}
-translate S PInfoEditRatings {Editar Elos}
+translate S PInfoEditInfo {Editar información}
 translate S PInfoEloFile {Archivo}
 
 # Tablebase information:

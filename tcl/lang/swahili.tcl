@@ -938,7 +938,7 @@ translate Z PInfoMostWhite {Nafasi nyingi za kawaida kama Nyeupe}
 translate Z PInfoMostBlack {Nafasi nyingi za kawaida kama Nyeusi}
 translate Z PInfoRating {Historia ya ukadiriaji}
 translate Z PInfoBio {Wasifu}
-translate Z PInfoEditRatings {Badilisha Ukadiriaji}
+translate Z PInfoEditInfo {Hariri Maelezo}
 translate Z PInfoEloFile {Faili}
 
 # Tablebase information:

@@ -949,7 +949,7 @@ translate W PInfoMostWhite {De vanligaste öppningarna som vit}
 translate W PInfoMostBlack {De vanligaste öppningarna som svart}
 translate W PInfoRating {Ratinghistoria}
 translate W PInfoBio {Biografisk information}
-translate W PInfoEditRatings {Redigera rating} 
+translate W PInfoEditInfo {Redigera info}
 translate W PInfoEloFile {Fil}
 
 # Tablebase information:

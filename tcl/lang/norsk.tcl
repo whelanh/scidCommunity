@@ -948,7 +948,7 @@ translate O PInfoMostWhite {Hyppigste åpning som hvit}
 translate O PInfoMostBlack {Hyppigste åpning som sort}
 translate O PInfoRating {Historisk rating}
 translate O PInfoBio {Biografi}
-translate O PInfoEditRatings {Edit Ratings} ;# ***
+translate O PInfoEditInfo {Rediger informasjon}
 translate O PInfoEloFile {Fil}
 
 # Tablebase information:

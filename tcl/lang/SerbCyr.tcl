@@ -979,7 +979,7 @@ translate J PInfoMostWhite {Најчешћи отвори као бели}
 translate J PInfoMostBlack {Најчешћи отвори као црни}
 translate J PInfoRating {Историја рејтинга}
 translate J PInfoBio {Биографија}
-translate J PInfoEditRatings {Уреди оцене}
+translate J PInfoEditInfo {Уреди информације}
 translate J PInfoEloFile {Филе}
 
 # Tablebase information:

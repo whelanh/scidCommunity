@@ -938,7 +938,7 @@ translate h PInfoMostWhite {सफेद के रूप में सबसे
 translate h PInfoMostBlack {ब्लैक के रूप में सबसे आम उद्घाटन}
 translate h PInfoRating {रेटिंग इतिहास}
 translate h PInfoBio {जीवनी}
-translate h PInfoEditRatings {रेटिंग संपादित करें}
+translate h PInfoEditInfo {जानकारी संपादित करें}
 translate h PInfoEloFile {फ़ाइल}
 
 # Tablebase information:
