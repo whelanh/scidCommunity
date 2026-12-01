@@ -514,7 +514,7 @@ translate F WoodpeckerColDate {Date}
 translate F WoodpeckerColDuration {Durée}
 translate F WoodpeckerColPoints {Points}
 translate F WoodpeckerNew {Nouvel ensemble...}
-translate F WoodpeckerOpenDatabase {Ouvrir la base de données de puzzles}
+translate F WoodpeckerOpenDatabase {Ouvrir la base de tactiques}
 translate F WoodpeckerTrain {S’entraîner}
 translate F WoodpeckerEvaluate {Évaluer...}
 translate F WoodpeckerStats {Statistiques}
@@ -522,8 +522,8 @@ translate F WoodpeckerDelete {Supprimer}
 translate F WoodpeckerContinue {Continuer (Entrer)}
 translate F WoodpeckerSessionOptions {Session}
 translate F WoodpeckerAutoPause {Pause après chaque exercice}
-translate F WoodpeckerNoIdlePause {Ne faites pas de pause lorsque vous êtes inactif (l'horloge continue de fonctionner)}
-translate F WoodpeckerPausedAfter {Pause après l'exercice. Parcourez la solution, puis appuyez sur Continuer (Entrée).}
+translate F WoodpeckerNoIdlePause {Ne pas faire de pause lorsque vous êtes inactif (l'horloge continue de fonctionner)}
+translate F WoodpeckerPausedAfter {Pause après l'exercice. Regardez la solution, puis appuyez sur Continuer (Entrée).}
 translate F WoodpeckerPause {Pause}
 translate F WoodpeckerResume {Reprendre}
 translate F WoodpeckerEnd {Fin de séance}
@@ -539,7 +539,7 @@ translate F WoodpeckerDeleteAsk {Supprimer l'ensemble "%s" avec sa base de donn�
 translate F WoodpeckerNewTitle {Nouvel ensemble Woodpecker}
 translate F WoodpeckerName {Nom}
 translate F WoodpeckerFromLichess {Tactiques de Lichess}
-translate F WoodpeckerFromPuzzles {Tactiques incluses avec Scid (puzzles classés de Lichess)}
+translate F WoodpeckerFromPuzzles {Tactiques incluses avec Scid (problèmes classés de Lichess)}
 translate F WoodpeckerAdvanced {Avancé}
 translate F WoodpeckerUseLichess {Obtenez des puzzles de Lichess au lieu des ensembles inclus}
 translate F WoodpeckerPicking {Choisir les tactiques…}
@@ -558,14 +558,14 @@ translate F WoodpeckerFromFile {Base de données PGN ou Scid (par exemple un liv
 translate F WoodpeckerFileHelp {Chaque partie qui part d'une position établie devient un exercice : son fil conducteur est la solution, les variantes sont ignorées. Celui de l'auteur ! et !! sont conservés.}
 translate F WoodpeckerDays1 {Premier cycle (jours)}
 translate F WoodpeckerRestDays {Repos entre les cycles (jours)}
-translate F WoodpeckerDaysHelp {Chaque cycle ultérieur reçoit la moitié des jours du précédent : l'objectif est de réduire de moitié le temps de résolution à chaque cycle.}
+translate F WoodpeckerDaysHelp {Chaque cycle ultérieur se résout en deux fois moins de jours que le précédent : l'objectif est de réduire de moitié le temps de résolution à chaque cycle.}
 translate F WoodpeckerLoad {Environ %d exercices par jour pendant %d jours.}
 translate F WoodpeckerLoadOneDay {Tous les exercices %d en une journée.}
 translate F WoodpeckerLoadLeft {Environ %d exercices par jour pendant les %d jours restants.}
 translate F WoodpeckerCircle {Cercle intérieur...}
 translate F WoodpeckerCircleTitle {Cercle intérieur}
-translate F WoodpeckerCircleIntro {Pas assez de temps pour tout le set ? Ne gardez que ses premiers exercices : ils deviennent votre cycle, à répéter aussi souvent que vous le souhaitez, avec les jours de repos et les statistiques habituels. Rien n'est supprimé : les autres exercices attendent que vous décidiez quoi en faire.}
-translate F WoodpeckerCircleSize {Exercices en cercle}
+translate F WoodpeckerCircleIntro {Pas assez de temps pour tout l’ensemble ? Ne gardez que ses premiers exercices : ils deviennent votre cycle, à répéter aussi souvent que vous le souhaitez, avec les jours de repos et les statistiques habituels. Rien n'est supprimé : les autres exercices attendent que vous décidiez quoi en faire.}
+translate F WoodpeckerCircleSize {Exercices dans le cercle}
 translate F WoodpeckerCircleOf {de %d}
 translate F WoodpeckerCircleDaysLeft {Jours restants dans le cycle %d}
 translate F WoodpeckerCircleDaysNext {Jours pour le cycle %d}
@@ -573,19 +573,19 @@ translate F WoodpeckerCircleRest {Les autres exercices %d :}
 translate F WoodpeckerCircleKeep {Gardez-les enfermés dans cet ensemble}
 translate F WoodpeckerCircleMove {Déplacez-les vers un nouvel ensemble maintenant}
 translate F WoodpeckerCircleGive {Rendez-les aux puzzles inclus}
-translate F WoodpeckerCircleKeepHelp {Recommandé. Ils restent dans le set avec leur ! et !! et sont exclus des cycles. Ouvrez-les plus tard avec Cercle intérieur... : ils viennent alors après le cercle.}
-translate F WoodpeckerCircleMoveHelp {Ils deviennent un groupe à part entière, formé selon son propre horaire ; cet ensemble ne conserve que le cercle.}
-translate F WoodpeckerCircleGiveHelp {Ils quittent définitivement cet ensemble, et un nouvel ensemble peut les attirer à nouveau. Vos statistiques à leur sujet restent.}
+translate F WoodpeckerCircleKeepHelp {Recommandé. Ils restent dans l’ensemble avec leur ! et !! et sont exclus des cycles. Ouvrez-les plus tard avec Cercle intérieur... : ils seront proposés après le cercle intérieur.}
+translate F WoodpeckerCircleMoveHelp {Ils deviennent un groupe à part entière, avec son propre calendrier ; cet ensemble ne conserve que le cercle intérieur.}
+translate F WoodpeckerCircleGiveHelp {Ils quittent définitivement cet ensemble, et un nouvel ensemble peut les tirer à nouveau. Vos statistiques à leur sujet restent.}
 translate F WoodpeckerCircleOpenNow {Ce cycle termine le cercle, puis enchaîne avec les %d exercices ouverts. Chaque cycle ultérieur conserve cet ordre : le cercle d'abord, puis les autres.}
 translate F WoodpeckerCircleOpenNext {A partir du cycle %d, chaque cycle comporte tous les exercices %d : le cercle d'abord, puis ceux ouverts.}
 translate F WoodpeckerCircleNewName {Nom du nouvel ensemble}
 translate F WoodpeckerCircleStart {Commencez le cercle}
 translate F WoodpeckerCircleState {Cet ensemble entraîne un cercle restreint : les premiers %d exercices. Les autres %d sont verrouillés. Que devrait-il leur arriver ?}
-translate F WoodpeckerCircleOpenHere {Ouvre-les dans cet ensemble, après le cercle}
+translate F WoodpeckerCircleOpenHere {Les ouvrir dans cet ensemble, après le cercle}
 translate F WoodpeckerCircleOpenMove {Déplacez-les vers un nouvel ensemble}
 translate F WoodpeckerCircleOpenGive {Rendez-les aux puzzles inclus}
 translate F WoodpeckerCircleOpen {Ouvrir}
-translate F WoodpeckerCircleGiveAsk {Rendre les %d exercices aux puzzles inclus ? Ils quittent définitivement cet ensemble (vos statistiques restent), et un nouvel ensemble peut les dessiner à nouveau.}
+translate F WoodpeckerCircleGiveAsk {Rendre les %d exercices aux puzzles inclus ? Ils quittent définitivement cet ensemble (vos statistiques restent), et un nouvel ensemble peut les tirer à nouveau.}
 translate F WoodpeckerCirclePart {%s, partie 2}
 translate F WoodpeckerCircleNote {Cercle intérieur : vous entraînez les premiers exercices %d ; %d d'autres sont verrouillés (cercle intérieur... pour les ouvrir).}
 translate F WoodpeckerCircleNone {Ce cycle comporte trop peu d’exercices pour un cercle restreint.}
@@ -632,7 +632,7 @@ translate F WoodpeckerEvalDone {Évaluation effectuée : exercices %d ; %d cou
 translate F WoodpeckerNoEngine {Aucun moteur UCI n'est configuré (Outils > Moteurs).}
 translate F WoodpeckerEvalAsk {Évaluez les exercices %d avec ce moteur :}
 translate F WoodpeckerOtherMode {Un autre entraînement ou jeu utilise actuellement l’échiquier.}
-translate F WoodpeckerDatabaseBusy {La base de données de l'ensemble ne peut pas être lue lorsqu'un autre jeu ou entraînement utilise le plateau. Terminez-le, puis réessayez.}
+translate F WoodpeckerDatabaseBusy {La base de données de l'ensemble ne peut pas être lue lorsqu'une autre partie ou entraînement utilise l’échiquier. Terminez-le, puis réessayez.}
 translate F WoodpeckerDatabaseUnsaved {La base de données de l'ensemble contient des modifications non enregistrées. Enregistrez-les ou jetez-les avant de continuer.}
 translate F WoodpeckerNoSlot {Aucun emplacement de base de données libre pour la session : fermez une base de données et réessayez.
 (%s)}
@@ -645,7 +645,7 @@ translate F WoodpeckerPaceTarget {cible %s s}
 translate F WoodpeckerCardStreak {Série de succès}
 translate F WoodpeckerCardPoints {Points}
 translate F WoodpeckerCardDeadline {Date limite}
-translate F WoodpeckerStreakSub {nettoyer d'affilée}
+translate F WoodpeckerStreakSub {réussi(s) d’affilée}
 translate F WoodpeckerPointsSub {des possibles}
 translate F WoodpeckerDaysLeft {jours restants}
 translate F WoodpeckerExercise {Exercice %d de %d}
@@ -700,7 +700,7 @@ translate F WoodpeckerPreset_challenge {Stimulant}
 translate F WoodpeckerPreset_tough {Difficile (principalement au-dessus de votre niveau)}
 translate F WoodpeckerPreset_custom {Personnalisé}
 translate F WoodpeckerPresetHelp_automatic {Des tactiques simples pour la plupart, visible d'emblée : le premier objectif du livre.}
-translate F WoodpeckerPresetHelp_standard {Un quart plus facile, la plupart autour de votre niveau, un peu plus difficile – la proportion des sections Facile et Intermédiaire du livre.}
+translate F WoodpeckerPresetHelp_standard {Un quart plus facile, la plupart autour de votre niveau, quelques-uns plus difficiles – la proportion des sections Facile et Intermédiaire du livre.}
 translate F WoodpeckerPresetHelp_challenge {Autour et au-dessus de votre niveau, pour les joueurs forts (comme la section Avancé du livre).}
 translate F WoodpeckerPresetHelp_tough {Généralement bien au-dessus de votre niveau, pour les joueurs forts qui souhaitent avoir du fil à retordre.}
 translate F WoodpeckerPresetHelp_custom {Choisissez vous-même la part de chaque niveau Lichess.}
@@ -796,7 +796,7 @@ translate F LichessStudyOvfName {Nouveau nom de l'étude :}
 translate F LichessStudyCancelled {Publication annulée : rien n'a été publié.}
 translate F LichessStudyCheckingFree {Vérification des chapitres gratuits dans "%s"...}
 translate F LichessStudyPublishing {Publication de %s partie(s) sur "%s"...}
-translate F LichessStudyGamesNotPublished {Parties non publiées car l'étude est complète : %s.}
+translate F LichessStudyGamesNotPublished {Parties non publiées car l'étude est remplie : %s.}
 translate F LichessStudyEmptyNew {La nouvelle étude "%s" a été créée mais ne contient aucune des parties (%s).}
 translate F LichessStudyNothingPublished {Rien n'a été publié.%s}
 translate F LichessStudyReport {Vous avez créé %s de %s chapitres (%s).%s\n\nOuvrir l'étude dans votre navigateur ?}
@@ -1017,7 +1017,7 @@ translate F PlayFromHereBusy {Terminez l’analyse en cours ou terminez le jeu e
 translate F TreeTrainingEndOfLine {Fin de ligne atteinte.}
 translate F TreeTrainingMoveNotInBase {Ce mouvement n'est pas dans la base de données.}
 translate F LockTree {Verrouiller}
-translate F TreeDepth {Profondeur de l'arbre (demi-mouvements) :}
+translate F TreeDepth {Profondeur (demi-coups) :}
 translate F TreeLocked {verrouillé}
 translate F TreeTimingSearch {recherche}
 translate F TreeTimingStats {statistiques}
@@ -1676,7 +1676,7 @@ translate F PatternWhiteIQPBreakE6 {Pion Dame Isolé Blanc: percée d4-d5 contre
 translate F PatternWhiteIQPBreakC6 {Pion Dame Isolé Blanc: percée d4-d5 contre c6} ;# ***
 translate F PatternBlackIQP {Pion Dame Isolé Noir} ;# ***
 translate F PatternWhiteBlackIQP {Pion Dame Isolé Blanc contre Pion Dame Isolé Noir} ;# ***
-translate F PatternCoupleC3D4 {Couple de pions isolés blancs en c3 et d4} ;# ***
+translate F PatternCoupleC3D4 {Pions blancs pendants en c3 et d4} ;# ***
 translate F PatternHangingC5D5 {Pions noirs pendants en c5 et d5} ;# ***
 translate F PatternMaroczy {Centre de Maroczy (avec les pions en c4 et e4)} ;# ***
 translate F PatternRookSacC3 {Sacrifice de tour en c3} ;# ***
