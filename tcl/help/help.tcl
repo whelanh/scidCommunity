@@ -1091,6 +1091,30 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is the exception: it also finds comments inside variations.
   </p>
   
+  <h3><name AllDatabases>Searching all open databases</name></h3>
+  <p>
+  Every search window has a <b>database</b> selector at the top. It normally
+  names one open database, and the search runs on that database's filter.
+  Choose <b>All open databases</b> and the same search runs on every open
+  database instead: each one is searched against its own filter, and the
+  <b>AND</b>, <b>OR</b> or <b>IGNORE</b> choice applies to each of them
+  separately, so no search ever mixes one database's games into another's.
+  </p>
+  <p>
+  A database's result is published only once that database's own search has
+  finished. If a search fails or you press <b>Stop</b>, the databases already
+  searched keep their new filter and the rest keep the filter they had. The
+  line above the buttons says which database is being searched, and a message
+  reports how many databases were left unsearched when a run ends early.
+  </p>
+  <p>
+  The database selector and the filter operation work the same way in the
+  board, header, moves, <a CQL>CQL</a> and material windows. The
+  <a Searches CommentsSearch>Comments</a> window has a database selector but no
+  filter operation, because a comment search reports the games it found instead
+  of changing a filter.
+  </p>
+
   <h3><name Board>Search: Current Board</name></h3>
   <p>
   This search finds games that contain the current displayed position,
@@ -1172,12 +1196,14 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <h3><name CommentsSearch>Search: Comments</name></h3>
   <p>
   This search finds games that have a position comment containing the
-  text you enter. It searches the comments of the games in the current
-  filter, including comments inside variations.
+  text you enter. It searches the comments of the games in the filter of the
+  database the window names - one database, or every open database, chosen with
+  its database selector - including comments inside variations.
   </p>
   <p>
-  The results show the game number, players, move and a snippet of the
-  comment. Double-click a result (or select it and press Enter) to load
+  The results show the database, game number, players, move and a snippet of
+  the comment; double-clicking a result switches to the database it was found
+  in if necessary. Double-click a result (or select it and press Enter) to load
   the game and display the matching position, ready to compare with an
   image or diagram.
   </p>
@@ -5971,6 +5997,17 @@ set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
   form, a CQL query is text: choose <b>Search &gt; CQL...</b>, build the query
   from the blocks or type it in the box, and press <b>Ctrl+Enter</b> (or click
   Search). The games the query matches become the filter the game list shows.
+  </p>
+
+  <p>
+  The window's database selector names the database the query runs on, or
+  <b>All open databases</b> to run it on every open database: each query
+  result is published into the filter of the database it was run on. The
+  <b>AND</b>, <b>OR</b> and <b>IGNORE</b> choice combines the result with that
+  database's filter, exactly as it does in the other search windows - see
+  <a Searches AllDatabases>searching all open databases</a>. The line under the
+  query reports how the query ended for each database, including how many games
+  it could not read.
   </p>
 
   <h3>Building a Query from the Blocks</h3>
