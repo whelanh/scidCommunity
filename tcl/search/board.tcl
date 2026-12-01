@@ -97,7 +97,6 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 
 	bind $w <Return> "$w.buttons.search invoke"
 	bind $w <Alt-s> "$w.buttons.search invoke"
-	bind $w.buttons.search <Destroy> "unset ::search::dbase_($w)"
 	bind $w <<NotifyFilter>> [list apply {{w} {
 		lassign %d dbase filter
 		if {$dbase eq $::search::dbase_($w) && $filter eq $::search::filter_($w)} {

@@ -48,6 +48,20 @@ proc ::search::filter::resetAll {} {
   }
 }
 
+# ::search::forget_ w
+#   Drops everything a window registered here, when the window is destroyed.
+#   Without it the arrays keep an entry for a window that no longer exists, and
+#   the next ::notify::DatabaseModified calls ::search::refresh_ on it.
+proc ::search::forget_ {w} {
+  foreach arr {dbase_ filter_ filterOp_ labelWidget_ barWidget_ barWidth_ \
+      stopWidget_ hideWidgets_ atRest_ describe_ error_ errorCode_} {
+    set name [format "::search::%s" $arr]
+    if {[array exists $name]} {
+      unset -nocomplain ${name}($w)
+    }
+  }
+}
+
 # ::search::addTargetFrame
 #
 #   Builds the two widgets that say what a search runs on: the database
@@ -83,6 +97,7 @@ proc ::search::addTargetFrame {w args} {
   }
   trace add variable ::search::dbase_($w) write ::search::use_dbfilter_
   set ::search::filter_($w) dbfilter
+  bind $w <Destroy> [list ::search::forget_ $w]
 
   if {$o(-filterOp)} {
     set regular TRadiobutton
@@ -318,22 +333,23 @@ proc ::search::runAll_ {w optionsCmd args} {
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
       lassign [::search::search_one_ $w $dbase $src_filter $op $options \
           $ignore_color_hack $o(-invert) $searchNew] dest err res code
-      if {$err && $o(-temp)} {
-        # A search that must not leave a partial result: drop its filter and
-        # report why, leaving the database's filter exactly as it was.
-        if {$dest ne ""} { sc_filter release $dbase $dest }
-        ::search::report_ $w $res $code $o(-quiet)
-      } elseif {$dest ne ""} {
+      if {$err} { ::search::report_ $w $res $code $o(-quiet) }
+      if {$err && $o(-temp) && $dest ne ""} {
+        # A search that must not leave a partial result drops its filter,
+        # leaving the database's filter exactly as it was.
+        sc_filter release $dbase $dest
+      } elseif {$dest ne "" && (!$err || !$o(-temp))} {
         # A search into the window's own filter keeps what it found when the
         # user stops it, as the other search windows do.
-        if {$err} { ::search::report_ $w $res $code $o(-quiet) }
-        if {$o(-temp) && !$o(-newFilter)} {
+        if {$o(-newFilter)} {
+          # The new list owns the filter it was given. The window keeps
+          # searching the filter it had, so its next AND/OR search narrows the
+          # database's filter rather than the result the list is showing.
+        } elseif {$o(-temp)} {
           sc_filter copy $dbase dbfilter $dest
           sc_filter release $dbase $dest
           set ::search::filter_($w) dbfilter
         } else {
-          # A new list owns the filter it was given; the database's own filter
-          # is left as it was.
           set ::search::filter_($w) $dest
         }
         lappend report [list $dbase $res]
@@ -341,7 +357,8 @@ proc ::search::runAll_ {w optionsCmd args} {
           ::notify::filter $dbase $::search::filter_($w)
         }
         if {$o(-newFilter)} {
-          ::windows::gamelist::Open $dbase $::search::filter_($w)
+          # The list shows the search's own result, which is the filter it owns.
+          ::windows::gamelist::Open $dbase $dest
         }
       }
     }

@@ -117,6 +117,23 @@ checkEq "a two-game range" [run "cql(:gamenumber 1 2) K"] 2
 checkEq "a multi-line query is one query" \
     [run "cql(:gamenumber 4 4)\n   mate"] 1
 
+puts "\n== a new list does not become the window's filter ==\n"
+# Search (new filter) hands its result to a game list of its own. The window
+# must keep searching the database's filter, not the list's copy of it, or the
+# next AND/OR search would narrow the wrong one.
+checkEq "two games to stand on" [run "cql(:gamenumber 1 2) K"] 2
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql() mate"
+$w.buttons.search_new invoke
+checkEq "the database filter is untouched by the new list" \
+    [sc_filter count $id dbfilter] 2
+set ::search::filterOp_($w) and
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql(:gamenumber 1 2) K"
+$w.buttons.search invoke
+checkEq "the next AND narrows the database's filter" \
+    [sc_filter count $id dbfilter] 2
+
 puts "\n== the filter operation applies to the filter that was there ==\n"
 checkEq "two games to start from" [run "cql(:gamenumber 1 2) K"] 2
 checkEq "and the fool's mate do not meet" \

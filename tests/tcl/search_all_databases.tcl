@@ -194,6 +194,29 @@ destroy $w
 # take their database and filter from sc_filter search, so the shared run
 # applies them exactly as it applies the others.
 # ---------------------------------------------------------------------------
+puts "\n== a failed invert search is reported ==\n"
+# Invert searches into a filter of its own and can fail before there is one:
+# the failure still has to reach the user.
+::search::header
+set w .wnd_HeaderSearch
+set ::search::dbase_($w) $first
+set ::search::filterOp_($w) reset
+set ::sWhite Beta
+set ::sIgnoreCol Yes
+set dialogs {}
+proc failEverySearch {command op} {
+    if {[lindex $command 1] eq "search"} { error "simulated backend failure" }
+}
+trace add execution sc_filter enter failEverySearch
+try {
+    $w.buttons.invert invoke
+} finally {
+    trace remove execution sc_filter enter failEverySearch
+}
+check "the failed invert search is reported" [llength $dialogs] 1
+set dialogs {}
+destroy $w
+
 puts "\n== CQL searches every open database ==\n"
 ::search::cql
 set w .wnd_SearchCQL
@@ -294,6 +317,26 @@ $tv focus $target
 check "Jump switches to the hit's database" \
     [sc_base current] [$tv set $target database]
 check "and loads the game it names" [sc_game number] [$tv set $target game]
+
+# The window registered a selector, a label and a describer: all of them go
+# with the window, or the next database change refreshes a window that is gone.
+# The search above selected every database; name a single one, because that is
+# the entry a database change looks for.
+set ::search::dbase_($w) $first
+destroy $w
+check "the closed window left nothing registered" \
+    [info exists ::search::dbase_($w)] 0
+check "a database change after closing it is harmless" \
+    [catch {::notify::DatabaseModified $first} msg] 0
+
+::search::material
+set w .sm
+set ::search::dbase_($w) $first
+destroy $w
+::search::material
+set w .sm
+check "reopening the Material dialog starts from the current database" \
+    $::search::dbase_($w) [sc_base current]
 destroy $w
 
 check "no search errors" $dialogs {}
