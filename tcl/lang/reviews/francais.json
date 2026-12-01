@@ -824,10 +824,10 @@
       "date": "2026-11-23"
     },
     "menuText:ToolsImportFile": {
-      "english": "05c1ea74a8e08bfcee9db738d86316c77e9e77aa",
+      "english": "5348b3ae2a2f71554a56db1c175ae0bc49187b6a",
       "translation": "ec9c517bd741cb6d23da103cf97fcca57e2fc9a6",
       "reviewer": "H. B.",
-      "date": "2026-11-23"
+      "date": "2026-12-01"
     },
     "menuText:FileImportRTF": {
       "english": "7887a1d2d0458aa9be5b07f70c3e53488aa7e660",
@@ -849,9 +849,9 @@
     },
     "translate:EpdPasteAnal": {
       "english": "b9a9b025e92bb68e84d6d73b59ef62e216f08255",
-      "translation": "a1fef8e53ba22693e93b5bcbd03334b18ffc7f27",
+      "translation": "7f739798c1a3fb5bcdb13ff1f808fd83f109cb10",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:EpdSortOpcodes": {
       "english": "37488712c5e952c0a4858f56039b989d1217911b",
@@ -1161,9 +1161,9 @@
     },
     "menuText:OptionsFontsTiny": {
       "english": "0a742d19e0f96f3721a0e94b4f0a6ba4c1e1c778",
-      "translation": "6a05e0446a4f39fbbacb9099070e96561adc24c1",
+      "translation": "79ab4e55c2ad1c7fb1125e5a03606c721aca0f22",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "menuText:OptionsFontsFixed": {
       "english": "0b5db0289b1f0e61f33d05f84062dc37f2788da1",
@@ -1389,9 +1389,9 @@
     },
     "menuText:OptionsResources": {
       "english": "b6a71bb3513555b87fa1e93de42ff5d460e07635",
-      "translation": "4240f18bf9cfdcdf7676762ab001b8cd82ea67c8",
+      "translation": "84ec7fd31d2f17d2569f6122f7d545c08f680827",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "menuText:OptionsWindowsDock": {
       "english": "c5052bf886f2e99bd4bd5c8d6c3cd761fb490b1c",
@@ -2073,9 +2073,9 @@
     },
     "translate:LichessPuzzlesBestMove": {
       "english": "d96d68b532276127047c6e5ff37521ddef0e50d3",
-      "translation": "79efd31211a2fceccc2e2d68b246d38576759c45",
+      "translation": "bd68fd1ca1f764513b5e8762ac12690fa0ee04e0",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:LichessPuzzlesSolved": {
       "english": "2d2907c545206c4333869cd8a7f44714b5f4f87b",
@@ -2451,9 +2451,9 @@
     },
     "translate:WoodpeckerFromPuzzles": {
       "english": "dd3c698f9538093e4af71956d50ab289c0150241",
-      "translation": "ddd931175ab398d1b1aa9178de2c917a31f1652a",
+      "translation": "9fa89aea00a556eb23e5d1e20880fa8e6d3869a4",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:WoodpeckerAdvanced": {
       "english": "177144454f2c2803e882f0fc8f2ff27c1f46194d",
@@ -2565,9 +2565,9 @@
     },
     "translate:WoodpeckerDaysHelp": {
       "english": "71f1f2c50f5a7dce70650e312b86639788a91f55",
-      "translation": "d0e255e7ff4f865edee2c53e414bfc46b95b68d8",
+      "translation": "0881b38c761ad847be06d788884418c84802b4fe",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:WoodpeckerCreate": {
       "english": "a55167c37094c6f5b51b240f5b37ccd466ea0026",
@@ -2805,9 +2805,9 @@
     },
     "translate:WoodpeckerStreakSub": {
       "english": "752160f8a4c9c036f1abac0f383d134fac88e12c",
-      "translation": "67e863ee91469ed089d6b078e8264d86f13a149b",
+      "translation": "312795f5b8a837759cc1b3980e313d3273b47e06",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:WoodpeckerPointsSub": {
       "english": "5bbbf5e2f0dfa2048905bbf7f44aeb3b643f3168",
@@ -3117,9 +3117,9 @@
     },
     "translate:WoodpeckerPresetHelp_standard": {
       "english": "ad3f84e41b04525fe749b1f819b847e68721df34",
-      "translation": "04447d565a4b10f8361feb6d157cc558fc24579c",
+      "translation": "5ac8df4ccb20040e602b792c356ce8286b14137b",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:WoodpeckerPresetHelp_challenge": {
       "english": "4fa1f275b96d4b2927958d1818b47722f1936a1d",
@@ -3459,9 +3459,9 @@
     },
     "translate:LichessStudyCreateFailed": {
       "english": "3a70a9b8516621a94847c0d34452c64f4b10c1ff",
-      "translation": "4d5d5d3842040deee9f65c5aa9b7c132d582c33d",
+      "translation": "3db7a8bddf11f4c17b70c605e1c0c93899e0d300",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:LichessStudyDbClosed": {
       "english": "afcff76fd4af026fcea945d30f4049f8335f0a5f",
@@ -3543,9 +3543,9 @@
     },
     "translate:LichessStudyHttpError": {
       "english": "3408b4f81d58952e4938c6a7a2f25289f9160f63",
-      "translation": "b3113261d51f3f156b02f019996b0cd09f23a2a5",
+      "translation": "6c4e8f1ad27ed63fe66264694ecca86d87c855ee",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:LichessStudyUnexpected": {
       "english": "f78031103741e9ffe1eb9ff55a8f0d753c0b1fe9",
@@ -4803,9 +4803,9 @@
     },
     "translate:TreeDepth": {
       "english": "ecc6dd9e47d15786a3f74c3ad33f2cf04e2392e7",
-      "translation": "bc440c506be4de3c50f409124d3597902ab750b4",
+      "translation": "0ab011fc4ccb088e092ec15eb8cce6b4d8872367",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:TreeLocked": {
       "english": "77b3f5ac99997fd3b19e02d8ee00e1d448d1baec",
@@ -4851,9 +4851,9 @@
     },
     "translate:TreeTitleRow": {
       "english": "ef2dbc3980a0e79c548fe860d4d31ada4b7932c0",
-      "translation": "36885060f3dfcff0eb867a3f76f7b938a7dc96d0",
+      "translation": "c62b37433a2b8af6011c634ccad5beb50b80938b",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:TreeTotal": {
       "english": "48e5e73194d29b590d6ede56954a2364db59099b",
@@ -5835,9 +5835,9 @@
     },
     "translate:WhatThreatNoEngine": {
       "english": "30e5d6dc7c1a9d1fd4c0b3eab872b2ee580dbb93",
-      "translation": "d124c945eac415e91086a4b12d646b5582396954",
+      "translation": "9cb654e433eb83928715afa12259bd5cf0da808a",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:WhatThreatNoPosition": {
       "english": "e34b2a2ef18b2d8666a1e0f9297e1c8919732d78",
@@ -10299,9 +10299,9 @@
     },
     "translate:OpponentBestMove": {
       "english": "c251c59eeacc839b995caa9d67cd19668950be61",
-      "translation": "c2f0f1aef3d25d84d6badfed2fb23910ea4fcd65",
+      "translation": "07442b54e69b776d317aaa7dcf627dbf96d4c6d9",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "translate:OnlyFlaggedLines": {
       "english": "c050177c928d8eda7631b3753dbf81dbabda194a",
@@ -12540,6 +12540,432 @@
       "translation": "9999ce71772af43bb2c17431c2cfb3aaf576c29b",
       "reviewer": "H. B.",
       "date": "2026-11-27"
+    },
+    "menuText:OptionsMovesHighlightLastMove": {
+      "english": "484d85efe24df97f7869eaa59109587e34eb6d4c",
+      "translation": "a64cb9cd54a7c37e100b71dd59dc242c617c09dd",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:LichessGames": {
+      "english": "e6381b1d5add65b1fd2f848f4b1cfe000bdf8d18",
+      "translation": "8592801b8c8aa9c7afdb033775a16621277357e0",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerOpenDatabase": {
+      "english": "6a1d5c033a6f90e058f8b2c72ad767fb92ed7f4a",
+      "translation": "014afd4b10b8d8d1d111b072a572042569ae4fcf",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerSessionOptions": {
+      "english": "121caf36e016a6df46b97cfba97980f18c62a7cf",
+      "translation": "121caf36e016a6df46b97cfba97980f18c62a7cf",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerAutoPause": {
+      "english": "81dc23dbd8be8ddbaea3974ced260ad37c9d2754",
+      "translation": "f37c00c9248e8dc67bf20cb9ae3183a23994b82e",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerNoIdlePause": {
+      "english": "4fea3534cfd6ad4819513744557f3be7e423bace",
+      "translation": "183c8428b91cfc2cb5f986c9601f186b521c4ede",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerPausedAfter": {
+      "english": "3570189aae8c71f9d0e8b8c9d5614d24e0c17aab",
+      "translation": "e6bc1a88ba68adefdc03aad46a8ea7eaf14e43ca",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerLoad": {
+      "english": "f4495f58fca4c1f8096e7bac0dc94bc0badee4ef",
+      "translation": "f3da11d48c11605bb5387cbd15c9e3d34ee8e32c",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerLoadOneDay": {
+      "english": "03f87373df719ce200fe42d2ac8cd6b986cc6ab4",
+      "translation": "b6d2bef25efc714f93d7faef1f4fae739890709b",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerLoadLeft": {
+      "english": "96024ebe15b0483cb1982061bfb57eb7c85739a3",
+      "translation": "05d0635bbbfde87cc4d0114b0720810ec82beaac",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircle": {
+      "english": "21a8776962fb4bd0f7dd04baeaa81dbb08354311",
+      "translation": "123de691261bf9a88eddc463430b2bcccaed1282",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleTitle": {
+      "english": "1436932e9929ec599dda71a20c054860c94a8aed",
+      "translation": "1ebf9dfa5557f6c3d30ab2db470a359a2fe7aa9e",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleIntro": {
+      "english": "a9b7cdd6b1715dac3eda53d84ee5ba87f72e4f8d",
+      "translation": "a959c22071ea970047d6dfc5cdb684ef0e1fee2d",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleSize": {
+      "english": "1a348809fe9c8e57a3dd24d7183fae6ffa156002",
+      "translation": "9a0cb22e4845d9976ad98697407fc8bb026191d4",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleOf": {
+      "english": "08c547e385ab4482bf25cf80ff9d2768e3dd31e5",
+      "translation": "e8f15ccb0ecf7397d79844d7f7d88153f8a629b8",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleDaysLeft": {
+      "english": "067f2a7664f7e3d7de92e7e1040e83ea90306e0d",
+      "translation": "50fa4af2c5c568aa024eb8813fa6ac466f3f10d9",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleDaysNext": {
+      "english": "d935025bff592a7a7a2a3d8037661f500d881d8f",
+      "translation": "53d3f31c26f926acff8393a9318b4b1c31b3920a",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleRest": {
+      "english": "afbfd9d29af8bd09936712c134602dfb2eb04768",
+      "translation": "27b29687b20c52b23a4b7bc5bf7c27b4e27b949f",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleKeep": {
+      "english": "2d1b86ef8ea0e3f5d6f423d1ec875467ffdf3f9c",
+      "translation": "4088978b8da923daf28778e73e3a6360da377d5a",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleMove": {
+      "english": "852475e2a565654a3c7cd85f573172c973ace665",
+      "translation": "466803355fddc889a9895784ae2da6ea68a7ccb2",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleGive": {
+      "english": "437ded4e4f52e2e73d1a53840b1c62e340827e3f",
+      "translation": "3ccb16e3a019103e130bf6f5f63afec9d9f5baad",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleKeepHelp": {
+      "english": "cbb35af88e1504258d0a49e528d36f58504c0112",
+      "translation": "16443f7972bfd5ffd21f57a4eb1500e12b0103d9",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleMoveHelp": {
+      "english": "95e4f1d8f7824d9ec24908734429a8574553d79b",
+      "translation": "51552bb4e42b97db647439e114639deafd860d9e",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleGiveHelp": {
+      "english": "abf2fab03b500c25e74f95ad364096386f9c355a",
+      "translation": "1c794f3895b121316f03d7b7bfa355b677070439",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleOpenNow": {
+      "english": "4b98e25539c88574ad0f6672799068f284c17e52",
+      "translation": "9a5941cd7e9ead7e5e7a92755735aa532c7146d0",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleOpenNext": {
+      "english": "5ca5f89a26130b042a709976043b358bb4c45516",
+      "translation": "50741e0ca3bce02d1d8b38524ca8cab69f7b8f0a",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleNewName": {
+      "english": "10d951d35447b5cd859c610fb8afc320cd54a93f",
+      "translation": "14d68ecb73d978dd830654cad04ea754019849a5",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleStart": {
+      "english": "1b7a8471c100924ed042214e9ce295677144bde8",
+      "translation": "7f1d596f87747a2d408f0eecdde213cce807276a",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleState": {
+      "english": "69387d9d34f66714ce52723cded2dc7ef4081310",
+      "translation": "20616c324c0e81e24024d074961145b6ca447060",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleOpenHere": {
+      "english": "f307f2753fa5030a07f21d6a7608032224cc8efd",
+      "translation": "a4ae4f0b3ce3dd308cb3efc00396e6f07cce0316",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleOpenMove": {
+      "english": "2265b8c635fe44c0fbda0ae1f06eb77b8398843d",
+      "translation": "ce725690d6d88a46b84fa953319f637d5bcf6c4d",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleOpenGive": {
+      "english": "18e34a362a2cca3f4ca8ada392d92cafe82d3872",
+      "translation": "cc0de5737a9cdaa246758a1b654762aefa3548ef",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleOpen": {
+      "english": "824f7e9c0983cbc558790438a6286292a0f584e8",
+      "translation": "b6de80940d323d5f171ed334f16d92b38bb0978f",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleGiveAsk": {
+      "english": "d2053c888842c0b9837ab045db0a498c9ad28a52",
+      "translation": "c1a85dcc4958e05dcc86c8038fbf55c2ee5d0252",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCirclePart": {
+      "english": "b6a6850283607c6d588d09be004661b93a4a3090",
+      "translation": "e9b7570a8a197ce9bd30747000eef75d751b95d1",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleNote": {
+      "english": "09b5f1e249ed264c9cea3573324a1f85b585b285",
+      "translation": "925059a146e1cecd1f4c860b8f6d9f4a51913c28",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleNone": {
+      "english": "5740fd6a6e8c414dcf834a07a21a3846056eda85",
+      "translation": "722f394873f71d04b42676743d0fba82345d7178",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerCircleMoved": {
+      "english": "736672bc2f2ca03087df0b4aa8f091713b595570",
+      "translation": "86c0baf9666204352f91fb372b660134026bd7ca",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerDanger": {
+      "english": "0c0497781f332d8cfa76330f22596b6a083cbdc4",
+      "translation": "4b4ee23128032d8bac08ffcbfc35ff7b9176e2ae",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerReset": {
+      "english": "1c82cb8c82355bada666af53c2521fb471923dab",
+      "translation": "48e41d016803fa9b25869f260213e31e132353b1",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerResetTitle": {
+      "english": "97827eea597a39dc8e6d94f20f95b0774641ad36",
+      "translation": "d3d0f24d3732b72ba8af56d061565c509ab833c6",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerResetAsk": {
+      "english": "fd1e1ea964eeed8851454759c44550bc65eebb2f",
+      "translation": "f3113a764c18693ed3efa504093731a8c603b766",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerResetDo": {
+      "english": "e7555358b845803cd2ce6f3ac8fd00b75a7586c5",
+      "translation": "484604a225cc361d60ce409e9f2e7102ca124d87",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerRestore": {
+      "english": "501c65a3482e60dddd12c4427f8b0cee12fe39bd",
+      "translation": "e805767c2c2d0a284733663fe557ea53c40d819e",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerRestoreAsk": {
+      "english": "891cbc03b5c47f102e6d8cb5b21095d90484c369",
+      "translation": "8b859b91b390a5f5ff3902ede850f3895db44be3",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerRestoreSwap": {
+      "english": "8a00f5a3b495b998f03d408a6fd85db9e7562db1",
+      "translation": "d2a0f57323338f8103f02b7ee46ea625e6b96b14",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerOverwrite": {
+      "english": "f86dcb5a84b76332e38268fd685171c52e34bcef",
+      "translation": "ddc24a88eebe93d76480d8595a1c87e7053ec593",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerEvalPhase_write": {
+      "english": "301f85a0221aa7e9b73c37f49baf489d032bfde9",
+      "translation": "68324da2d44bf9338e729ee569c154bfa4266bc0",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerDatabaseBusy": {
+      "english": "99e46f5603c886540b4bd3de9d1c25ee40c2b994",
+      "translation": "c8d5ed3b063fd4073a81cc5290215126d5c3cec0",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerDatabaseUnsaved": {
+      "english": "f25106c205b04ca3e27e81e1f862bbf3113b3123",
+      "translation": "1975679f65065d735f3ab6c6c9eab38fdac7665e",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerSolutionShown": {
+      "english": "105b63c98798c958d9544085b4728b2d75ee585a",
+      "translation": "96439295bc39e38ec88ac5c3e472ff09fe747131",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerTokenNoScope": {
+      "english": "3c73a0e0c3db8ad820700e16a3321c284bcb1243",
+      "translation": "a48513a9743cf6f05b35e70c385388aa18a5fe96",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:WoodpeckerTokenMissing": {
+      "english": "9f80a25ddc065e66b03b5b983d4c9642bdf3591f",
+      "translation": "016c8afab4e2b779ad2aa087296cbc6fb843fb22",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:LichessStudyGamesNotPublished": {
+      "english": "6fbf9298e73ee31beab7fa4295afab9084ee45ab",
+      "translation": "7e6c9384e70c516a0a1dee24df6c061d67552884",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:EngineShortcutReserved": {
+      "english": "09fac08b3f3089d61135aa247339e7523a9219f9",
+      "translation": "836d08337d5be5f8abd20c84aef426d2e0dc9960",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:TBLookupTooltip": {
+      "english": "184cf9277c1ef2d8c169fa847577c735b1948de4",
+      "translation": "400e1500ddbc5e6ce9987433557e74709f7e182a",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:ChessComTooltip": {
+      "english": "b6b6b6e1fb375d804a94f739b5a36e350b0c5182",
+      "translation": "a830e972efb3e88bbeff88a45310bd0e9fbbfe89",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:PatternWhiteBlackIQP": {
+      "english": "0e16a430343386df40d1faf18d8056d0e9838ba4",
+      "translation": "8f15432d000a9f3988bd5930016c06797f8a0029",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:PatternCoupleC3D4": {
+      "english": "0e995de5c3aa147329951de5e4897ab925a01af9",
+      "translation": "dd424a4e5751fbdf34f69a2ede7281fb6fe9f70a",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:PatternHangingC5D5": {
+      "english": "0578d0347a472bd6ae0cec0c87c15dd65bbb7480",
+      "translation": "d21f9a093ff37a0a6428d088c8f05ecb56576a72",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:PatternDarkFian": {
+      "english": "203200274c38d079f17ad5df60f0d5ff095e5754",
+      "translation": "bcb167afb4c7953908f22b6f4cecf53e1f01c3e1",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:OprepUp": {
+      "english": "b0d6490c9c72aa2404df3bde0228567ae869453e",
+      "translation": "68c66a397e4d8cd0a0cf5d59f43a2625d867e2d6",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:OprepDown": {
+      "english": "95b09b3d76fee694b8aa39d5a9ad505b3a1ee298",
+      "translation": "39de1a262a39cb1f4947d689b2ad6d299b74c266",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:ConfirmStripGames": {
+      "english": "5d20606363d10a26581f693b6032d7cba078d387",
+      "translation": "93296e069006312b2fa403cbe17ce0b6505c62ca",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:ICCFGamesUpdated": {
+      "english": "bd4d84265e8fedc533fd075b596584f576cdbf9a",
+      "translation": "1fffd5e5f563a5e71bfa930451594e7a46605ddd",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:ICCFNeedUpdate": {
+      "english": "c2633e1505b4e0f1cf547e42b13404e1014c6942",
+      "translation": "44cac2ee43aa152b3d944d7978ecd589ab1259fa",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:LSSGamesUpdated": {
+      "english": "91b53870a51191d43165b4a040fe445419af8219",
+      "translation": "ee23cf5dc4d51dcaeba41ec8d6bbf9f78bb8c5e0",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:LSSNeedUpdate": {
+      "english": "e8b2b1e40f80024072409a2897641e4f304c5d5a",
+      "translation": "7bf4ff691eae7a61f8ca0e08a3f94a2aae09619f",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:RtfImportSuccess": {
+      "english": "c520bf55f4f794c30b5e1b0c4dbd39e2fa3a675e",
+      "translation": "993143625878f4b0c73db6ce9cc1901269ae6d65",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:RtfImportSuccessMulti": {
+      "english": "68c5482ef09f43369e998a78ca328924fb8fe09d",
+      "translation": "4e591a6ca0b1ebf94adf142393a29dc165122f24",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
+    },
+    "translate:FinishGameGameChanged": {
+      "english": "110588acb9fc59dfb37126c7e5aed83931ee7be6",
+      "translation": "e80c5454210ffee86cbbbae7ec1e92af8b44a3e0",
+      "reviewer": "H. B.",
+      "date": "2026-12-01"
     }
   }
 }
