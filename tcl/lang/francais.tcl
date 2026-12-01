@@ -558,7 +558,7 @@ translate F WoodpeckerFromFile {Base de données PGN ou Scid (par exemple un liv
 translate F WoodpeckerFileHelp {Chaque partie qui part d'une position établie devient un exercice : son fil conducteur est la solution, les variantes sont ignorées. Celui de l'auteur ! et !! sont conservés.}
 translate F WoodpeckerDays1 {Premier cycle (jours)}
 translate F WoodpeckerRestDays {Repos entre les cycles (jours)}
-translate F WoodpeckerDaysHelp {Chaque cycle ultérieur se résout en deux fois moins de jours que le précédent : l'objectif est de réduire de moitié le temps de résolution à chaque cycle.}
+translate F WoodpeckerDaysHelp {Chaque cycle ultérieur dure deux fois moins de jours que le précédent : l'objectif est de réduire de moitié le temps de résolution à chaque cycle.}
 translate F WoodpeckerLoad {Environ %d exercices par jour pendant %d jours.}
 translate F WoodpeckerLoadOneDay {Tous les exercices %d en une journée.}
 translate F WoodpeckerLoadLeft {Environ %d exercices par jour pendant les %d jours restants.}
