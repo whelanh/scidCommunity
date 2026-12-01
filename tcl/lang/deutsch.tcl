@@ -974,7 +974,7 @@ translate D PInfoMostWhite {Häufigste Eröffnungen als Weißer}
 translate D PInfoMostBlack {Häufigste Eröffnungen als Schwarzer}
 translate D PInfoRating {ELO-Historie}
 translate D PInfoBio {Biographie}
-translate D PInfoEditRatings {Editiere Ratings}
+translate D PInfoEditInfo {Informationen bearbeiten}
 translate D PInfoEloFile {Datei}
 
 # Tablebase information:

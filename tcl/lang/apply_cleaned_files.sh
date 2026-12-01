@@ -6,6 +6,7 @@
 # Language file prefixes (excluding 'serbian', only 'SerbCyr')
 LANGUAGE_FILES=(
     "czech"
+    "danish"
     "deutsch"
     "francais"
     "hungary"

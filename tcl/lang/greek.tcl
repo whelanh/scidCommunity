@@ -970,7 +970,7 @@ translate G PInfoMostWhite {Τα κοινότερα ανοίγματα ως Λε
 translate G PInfoMostBlack {Τα κοινότερα ανοίγματα ως Μαύρα}
 translate G PInfoRating {Ιστορικό βαθμολόγησης}
 translate G PInfoBio {Βιογραφία}
-translate G PInfoEditRatings {Επεξεργασία βαθμολογήσεων}
+translate G PInfoEditInfo {Επεξεργασία πληροφοριών}
 translate G PInfoEloFile {Αρχείο}
 
 # Tablebase information:

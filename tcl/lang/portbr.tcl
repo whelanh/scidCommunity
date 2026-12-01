@@ -947,7 +947,7 @@ translate B PInfoMostWhite {Aberturas mais comuns com as Brancas}
 translate B PInfoMostBlack {Aberturas mais comuns com as Pretas}
 translate B PInfoRating {Histórico de Rating}
 translate B PInfoBio {Biografia}
-translate B PInfoEditRatings {Editar Ratings} 
+translate B PInfoEditInfo {Editar informações}
 translate B PInfoEloFile {Arquivo}
 
 # Tablebase information:

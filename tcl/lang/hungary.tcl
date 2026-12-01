@@ -946,7 +946,7 @@ translate H PInfoMostWhite {Leggyakoribb megnyitások világosként}
 translate H PInfoMostBlack {Leggyakoribb megnyitások sötétként}
 translate H PInfoRating {Értékszám alakulása}
 translate H PInfoBio {Életrajz}
-translate H PInfoEditRatings {Értékszámok átszerkesztése}
+translate H PInfoEditInfo {Információ szerkesztése}
 translate H PInfoEloFile {Fájl}
 
 # Tablebase information:

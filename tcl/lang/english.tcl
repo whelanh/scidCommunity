@@ -978,7 +978,7 @@ translate E PInfoMostWhite {Most common openings as White}
 translate E PInfoMostBlack {Most common openings as Black}
 translate E PInfoRating {Rating history}
 translate E PInfoBio {Biography}
-translate E PInfoEditRatings {Edit Ratings}
+translate E PInfoEditInfo {Edit Info}
 translate E PInfoEloFile {File}
 
 # Tablebase information:

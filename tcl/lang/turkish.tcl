@@ -942,7 +942,7 @@ translate T PInfoMostWhite {Beyaz olarak en yaygın açılışlar}
 translate T PInfoMostBlack {Siyah olarak en yaygın açılışlar}
 translate T PInfoRating {Derecelendirme geçmişi}
 translate T PInfoBio {Biyografi}
-translate T PInfoEditRatings {Derecelendirmeleri Düzenle}
+translate T PInfoEditInfo {Bilgileri Düzenle}
 translate T PInfoEloFile {Dosya}
 
 # Tablebase information:

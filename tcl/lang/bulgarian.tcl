@@ -979,7 +979,7 @@ translate g PInfoMostWhite {Най-често срещаните отварян�
 translate g PInfoMostBlack {Най-често срещаните отваряния като черно}
 translate g PInfoRating {История на рейтингите}
 translate g PInfoBio {Биография}
-translate g PInfoEditRatings {Редактиране на оценки}
+translate g PInfoEditInfo {Редактиране на информация}
 translate g PInfoEloFile {Файл}
 
 # Tablebase information:

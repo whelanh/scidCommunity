@@ -939,7 +939,7 @@ translate V PInfoMostWhite {הפתחים הנפוצים ביותר כמו לבן
 translate V PInfoMostBlack {הפתחים הנפוצים ביותר כמו שחור}
 translate V PInfoRating {היסטוריית דירוג}
 translate V PInfoBio {בִּיוֹגְרַפִיָה}
-translate V PInfoEditRatings {ערוך דירוגים}
+translate V PInfoEditInfo {ערוך מידע}
 translate V PInfoEloFile {קוֹבֶץ}
 
 # Tablebase information:

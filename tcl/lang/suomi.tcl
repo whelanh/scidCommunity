@@ -977,7 +977,7 @@ translate U PInfoMostWhite {Yleisimmät avaukset: Valkea}
 translate U PInfoMostBlack {Yleisimmät avaukset: Musta}
 translate U PInfoRating {Vahvuuslukuhistoria}
 translate U PInfoBio {Biografia}
-translate U PInfoEditRatings {Muokkaa vahvuuslukuja}
+translate U PInfoEditInfo {Muokkaa tietoja}
 translate U PInfoEloFile {Tiedosto}
 
 # Tablebase information:

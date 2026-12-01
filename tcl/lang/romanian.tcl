@@ -979,7 +979,7 @@ translate L PInfoMostWhite {Cele mai comune deschideri ca Alb}
 translate L PInfoMostBlack {Cele mai comune deschideri ca negru}
 translate L PInfoRating {Istoricul evaluărilor}
 translate L PInfoBio {Biografie}
-translate L PInfoEditRatings {Editați evaluările}
+translate L PInfoEditInfo {Editați informații}
 translate L PInfoEloFile {Fişier}
 
 # Tablebase information:

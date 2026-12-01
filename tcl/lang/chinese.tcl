@@ -916,7 +916,7 @@ translate M PInfoMostWhite {Most common openings as White}
 translate M PInfoMostBlack {Most common openings as Black}
 translate M PInfoRating {Rating history}
 translate M PInfoBio {Biography}
-translate M PInfoEditRatings {Edit Ratings}
+translate M PInfoEditInfo {编辑信息}
 translate M PInfoEloFile {直线}
 
 # Tablebase information:

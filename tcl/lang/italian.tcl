@@ -946,7 +946,7 @@ translate I PInfoMostWhite {Le più frequenti aperture con il Bianco}
 translate I PInfoMostBlack {Le più frequenti aperture con il Nero}
 translate I PInfoRating {Variazioni Elo}
 translate I PInfoBio {Biografia}
-translate I PInfoEditRatings {Edita i rating}
+translate I PInfoEditInfo {Modifica informazioni}
 translate I PInfoEloFile {File}
 
 # Tablebase information:
