@@ -90,6 +90,7 @@ search {e4} wb 0
 checkEq "or d4 adds the queen's pawn game" [search {d4} wb 0 or] 3
 
 puts "\n== the window's options =="
+source [file join $root tcl search search.tcl]
 source [file join $root tcl search board.tcl]
 ::search::movesOptions reset
 checkEq "reset clears the text" $::search::movesOptText_ ""

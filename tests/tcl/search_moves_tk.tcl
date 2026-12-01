@@ -68,6 +68,7 @@ proc sc_filter {args} {
     return ""
 }
 
+source [file join $root tcl search search.tcl]
 source [file join $root tcl search board.tcl]
 
 # --------------------------------------------------------------------- tests --

@@ -23,10 +23,10 @@ namespace eval ::search {}
 #                       search window. Should return a valid command that when
 #                       evaluated returns a list of the search's options.
 # ::search::Open
-#   allDatabases: offer "All open databases" in the database selector. Only a
-#   search whose backend takes an explicit database (sc_filter search) can
-#   honour it; searches that run on the current database (material, CQL,
-#   comments) must leave it off.
+#   allDatabases: offer "All open databases" in the database selector. The
+#   search it runs must be one the backend can apply to a database other than
+#   the current one (sc_filter search); CQL, material and comment searches take
+#   a base and a filter from the dispatcher, so they qualify.
 proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	set w ".wnd_$title"
 	if {[winfo exists $w]} { destroy $w }
@@ -38,13 +38,8 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	catch { wm attributes $w -type normal }
 	::setTitle $w [::tr $title]
 
-	grid [ttk::frame $w.refdb] -sticky news
-	CreateSelectDBWidget $w.refdb "::search::dbase_($w)" $ref_base 1 $allDatabases
-	if {$allDatabases} {
-		# Append refresh so the filter label reflects the newly stored selection.
-		bind $w.refdb.lb <<ComboboxSelected>> +[list ::search::refresh_ $w]
-	}
-	trace add variable ::search::dbase_($w) write ::search::use_dbfilter_
+	::search::addTargetFrame $w -base $ref_base -all $allDatabases
+	grid $w.refdb -sticky news
 	set ::search::filter_($w) $ref_filter
 
 	# Put the search options on a vertically scrollable canvas. Some search
@@ -61,14 +56,7 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	bind $w.optbox.canvas <Configure> [list ::search::updateScroll_ $w]
 	set options_cmd [$create_subwnd $w.options]
 
-	grid [ttk::labelframe $w.filterOp] -sticky news -pady 8
-	if {![info exists ::search::filterOp_($w)]} {
-		set ::search::filterOp_($w) reset
-	}
-	ttk::radiobutton $w.filterOp.and   -text [::tr FilterAnd]    -variable ::search::filterOp_($w) -value and
-	ttk::radiobutton $w.filterOp.or    -text [::tr FilterOr]     -variable ::search::filterOp_($w) -value or
-	ttk::radiobutton $w.filterOp.reset -text [::tr FilterIgnore] -variable ::search::filterOp_($w) -value reset
-	grid $w.filterOp.and $w.filterOp.or $w.filterOp.reset -ipadx 8
+	grid $w.filterOp -sticky news -pady 8
 
 	grid [ttk::frame $w.buttons] -sticky news
 	
@@ -89,11 +77,11 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	ttk::button $w.buttons.reset_values -text [::tr Defaults] \
 		-command "set ::search::filterOp_($w) reset; $options_cmd reset"
 	ttk::button $w.buttons.invert -text [::tr InvertSearch] \
-		-command "::search::start_ 0 $w $options_cmd 1"
+		-command [list ::search::runAll_ $w $options_cmd -invert 1]
 	ttk::button $w.buttons.search_new -text "[tr Search] ([tr GlistNewSort] [tr Filter])" \
-		-command "::search::start_ 1 $w $options_cmd"
+		-command [list ::search::runAll_ $w $options_cmd -newFilter 1]
 	ttk::button $w.buttons.search -text [::tr Search] -underline 0 \
-		-command "::search::start_ 0 $w $options_cmd"
+		-command [list ::search::runAll_ $w $options_cmd]
 	if {$save_widget eq ""} {
 		grid $w.buttons.reset_values $w.buttons.invert $w.buttons.search_new $w.buttons.search -sticky w -padx "0 5"
 	} else {
@@ -101,13 +89,11 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	}
 	grid columnconfigure $w.buttons 2 -weight 1
 
-	ttk::button $w.buttons.stop -text [::tr Stop] -command progressBarCancel
-	canvas $w.progressbar -width 300 -height 20 -bg white -relief solid -border 1 -highlightthickness 0
-	$w.progressbar create rectangle 0 0 0 0 -fill blue -outline blue -tags bar
-	$w.progressbar create text 295 10 -anchor e -font font_Regular -tags time
+	::search::addProgressFrame $w $w.progressbar $w.buttons.stop -width 300 \
+		-hide [list $save_widget $w.buttons.reset_values $w.buttons.search_new $w.buttons.search]
 	grid $w.buttons.stop -row 0 -column 0
 	grid $w.progressbar -in $w.buttons -row 0 -column 1 -columnspan 4
-	progressbar_ $w hide
+	::search::progress_ $w hide
 
 	bind $w <Return> "$w.buttons.search invoke"
 	bind $w <Alt-s> "$w.buttons.search invoke"
@@ -177,8 +163,15 @@ proc ::search::DatabaseModified {dbase} {
 }
 
 proc ::search::refresh_ {w} {
+	if {[info exists ::search::describe_($w)]} {
+		uplevel #0 $::search::describe_($w)
+		return
+	}
+	if {![info exists ::search::labelWidget_($w)]} { return }
+	set label $::search::labelWidget_($w)
+	if {![winfo exists $label]} { return }
 	if {$::search::dbase_($w) eq "all"} {
-		$w.filterOp configure -text [::tr FilterOperation]
+		$label configure -text [::tr FilterOperation]
 		return
 	}
 	if {[catch {
@@ -188,133 +181,38 @@ proc ::search::refresh_ {w} {
 		return
 	}
 	set n_games [::windows::gamelist::formatFilterText $filterSz $gameSz]
-	$w.filterOp configure -text "[::tr FilterOperation] ($n_games)"
+	$label configure -text "[::tr FilterOperation] ($n_games)"
 }
 
 proc ::search::use_dbfilter_ { unused1 w {unused2 ""} } {
 	set ::search::filter_($w) dbfilter
-	$w.buttons.search_new state [expr {$::search::dbase_($w) eq "all" ? "disabled" : "!disabled"}]
-}
-
-proc ::search::progressbar_ {w show_hide} {
-	if {$show_hide eq "show"} {
-		if {[winfo exists $w.buttons.presets]} {
-			grid remove $w.buttons.presets
-		}
-		grid remove $w.buttons.reset_values
-		grid remove $w.buttons.search_new
-		grid remove $w.buttons.search
-		grid $w.progressbar
-		progressBarSet $w.progressbar 301 21
-		grid $w.buttons.stop
-		grab $w.buttons.stop
-	} else {
-		grab release $w.buttons.stop
-		grid remove $w.buttons.stop
-		grid remove $w.progressbar
-		if {[winfo exists $w.buttons.presets]} {
-			grid $w.buttons.presets
-		}
-		grid $w.buttons.reset_values
-		grid $w.buttons.search_new
-		grid $w.buttons.search
+	# A window without a "new filter" button (the Material and Comments
+	# dialogs) has nothing to disable here.
+	if {[winfo exists $w.buttons.search_new]} {
+		$w.buttons.search_new state [expr {$::search::dbase_($w) eq "all" ? "disabled" : "!disabled"}]
 	}
 }
 
-# ::search::forEachDatabase_ w dbVar body
-#   Runs body once for every open database with dbVar set to its id, showing
-#   "n/total - name" as the progress label. Use this for any search that is
-#   offered over all open databases, so progress, Stop and the stop-on-failure
-#   policy stay the same everywhere. body ends the run with break (a failure or
-#   a Stop); an error it raises propagates. Returns how many databases were not
-#   searched, counting the one that ended the run.
-proc ::search::forEachDatabase_ {w dbVar body} {
-	upvar 1 $dbVar db
-	set databases [sc_base list]
-	set total [llength $databases]
-	set done 0
-	foreach db $databases {
-		$w.filterOp configure -text [format "%d/%d \u2014 %s" \
-			[expr {$done + 1}] $total [::file::BaseName $db]]
-		set code [catch {uplevel 1 $body} result opts]
-		if {$code == 3} { break }
-		if {$code != 0 && $code != 4} { return -options $opts $result }
-		incr done
-	}
-	return [expr {$total - $done}]
-}
-
-proc ::search::start_ {new_filter w options_cmd {invert_search 0}} {
-	set dbase $::search::dbase_($w)
-	set src_filter $::search::filter_($w)
-	set src_op $::search::filterOp_($w)
-
-	lassign [$options_cmd] options ignore_color_hack
-
-	::search::progressbar_ $w show
-	try {
-		if {$dbase eq "all"} {
-			set skipped [::search::forEachDatabase_ $w db {
-				# Publish this database only after all its search passes finish.
-				lassign [::search::search_one_ $w $db dbfilter $src_op $options \
-					$ignore_color_hack $invert_search 1] dest_filter err
-				if {$dest_filter eq ""} { break }
-				try {
-					if {$err} { break }
-					sc_filter copy $db dbfilter $dest_filter
-				} finally {
-					sc_filter release $db $dest_filter
-				}
-				::notify::filter $db dbfilter
-			}]
-			if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
-				tk_messageBox -parent $w -type ok -icon warning \
-					-title [::tr SearchAllOpenDatabases] \
-					-message [format [::tr SearchAllSkipped] $skipped]
-			}
-		} else {
-			# An ordinary single-database search also publishes partial results on Stop.
-			lassign [::search::search_one_ $w $dbase $src_filter $src_op $options \
-				$ignore_color_hack $invert_search $new_filter] dest_filter
-			if {$dest_filter eq ""} { return }
-			set ::search::filter_($w) $dest_filter
-			::notify::filter $dbase $dest_filter
-			if {$new_filter} {
-				::windows::gamelist::Open $dbase $dest_filter
-			}
-		}
-	} on error {msg opts} {
-		if {[dict get $opts -errorcode] ne $::ERROR::UserCancel} { ERROR::MessageBox }
-	} finally {
-		if {[winfo exists $w]} {
-			::search::progressbar_ $w hide
-			if {$dbase eq "all"} { ::search::refresh_ $w }
-		}
-	}
-}
-
-# Return the destination filter and the search error flag. A failed inverted
-# search has no destination. An ordinary search can return a partial filter.
+# search_one_ also returns the result string of the search backend (the
+# CQL statistics line, for instance), so a window can report it.
 proc ::search::search_one_ {w dbase src_filter src_op options ignore_color_hack invert_search new_filter} {
 	if {$invert_search} {
 		set temp_filter [sc_filter new $dbase]
 		
 		# do_search_ with 'reset' computes the exact pure match into temp_filter
-		set err [catch {::search::do_search_ $dbase $temp_filter "reset" $options $w}]
+		set err [catch {::search::do_search_ $dbase $temp_filter "reset" $options $w} res]
 		if {$err} {
 			sc_filter release $dbase $temp_filter
-			if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-			return
+			return [list "" 1 $res $::errorCode]
 		}
 
 		if {$ignore_color_hack ne ""} {
 			set filter_hack [sc_filter new $dbase]
-			set err [catch {::search::do_search_ $dbase $filter_hack "reset" $ignore_color_hack $w}]
+			set err [catch {::search::do_search_ $dbase $filter_hack "reset" $ignore_color_hack $w} hackres]
 			if {$err} {
 				sc_filter release $dbase $filter_hack
 				sc_filter release $dbase $temp_filter
-				if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-				return
+				return [list "" 1 $hackres $::errorCode]
 			}
 			sc_filter or $dbase $temp_filter $filter_hack
 			sc_filter release $dbase $filter_hack
@@ -361,16 +259,11 @@ proc ::search::search_one_ {w dbase src_filter src_op options ignore_color_hack 
 			sc_filter copy $dbase $filter_hack $dest_filter
 		}
 
-		set err [catch {::search::do_search_ $dbase $dest_filter $src_op $options $w}]
-		if {$err} {
-			if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-		}
+		set err [catch {::search::do_search_ $dbase $dest_filter $src_op $options $w} res]
 
 		if {!$err && $ignore_color_hack ne ""} {
-			set err [catch {::search::do_search_ $dbase $filter_hack $src_op $ignore_color_hack $w}]
-			if {$err} {
-				if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-			} else {
+			set err [catch {::search::do_search_ $dbase $filter_hack $src_op $ignore_color_hack $w} hackres]
+			if {!$err} {
 				sc_filter or $dbase $dest_filter $filter_hack
 			}
 		}
@@ -379,7 +272,7 @@ proc ::search::search_one_ {w dbase src_filter src_op options ignore_color_hack 
 		}
 	}
 
-	return [list $dest_filter $err]
+	return [list $dest_filter $err $res [expr {$err ? $::errorCode : ""}]]
 }
 
 proc ::search::do_search_ {dbase filter filter_op options w} {
@@ -407,9 +300,10 @@ proc ::search::do_search_ {dbase filter filter_op options w} {
 		foreach pass $passes {
 			# Each backend call registers its own progress callback. Preserve Stop
 			# across passes, including backends that return success after a late Stop.
-			progressBarContinue $w.progressbar 301 21 0
+			progressBarContinue $::search::barWidget_($w) \
+				$::search::barWidth_($w) 21 0
 			if {!$::progressCanvas(cancel)} {
-				sc_filter search $dbase $filter {*}$pass
+				set res [sc_filter search $dbase $filter {*}$pass]
 			}
 			if {$::progressCanvas(cancel) || ![winfo exists $w]} {
 				return -code error -errorcode $::ERROR::UserCancel ""
@@ -424,6 +318,10 @@ proc ::search::do_search_ {dbase filter filter_op options w} {
 			sc_filter release $dbase $or_filter
 		}
 	}
+	# What the backend said about the search (the CQL statistics line, for
+	# instance), for a window that wants to report it.
+	if {![info exists res]} { set res "" }
+	return $res
 }
 
 
