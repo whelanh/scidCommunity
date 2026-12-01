@@ -379,6 +379,7 @@ proc ::pinfo::Open {} {
       makeNameEditor
       setNameEditorType player
       set editName $::pinfo::playerInfoName
+      set editNameNew ""
       set editNameSelect crosstable
     }
 
