@@ -630,9 +630,15 @@ proc ::reviewdriver::verdicts {map results} {
 # failed ("" otherwise) and `restored` is 1 when the cursor was verified back where
 # the pass found it - a restore that fell back to a known position is not a failed
 # review, because the comments landed.
+#
+# `warnings` is the marks the game had no room for: the writer places a refused
+# NAG here instead of in `errors`, so a pass whose only miss was a symbol still
+# closes `done`. It is a list, empty when nothing was refused, and it is part of
+# the blank state so a caller reading the state before any write finds a list
+# rather than a missing key.
 proc ::reviewdriver::blankState {{state idle}} {
     return [dict create state $state searched 0 total 0 written 0 failed 0 \
-        coachDone 0 coachTotal 0 errors {} reason "" restored 0]
+        coachDone 0 coachTotal 0 errors {} warnings {} reason "" restored 0]
 }
 
 proc ::reviewdriver::status {} {
@@ -692,7 +698,7 @@ proc ::reviewdriver::run {engine args} {
     # (tcl/tools/review_annotate.tcl) writes the classic annotator's marks beside
     # the label, and it must not carry a second copy of the plan ::review::plan
     # already decided. Same contract as writeResults: called as
-    # {*}$writer <pass> <results>, returning {written failed errors}.
+    # {*}$writer <pass> <results>, returning {written failed errors warnings}.
     set writer ::reviewdriver::writeResults
     for {set i 0} {$i < [llength $args]} {incr i} {
         set opt [lindex $args $i]
@@ -1212,6 +1218,16 @@ proc ::reviewdriver::writeRun {p results {corrections ""}} {
         }
         if {[dict exists $counts errors]} {
             dict set state errors [dict get $counts errors]
+        }
+        # A mark the game had no room for is not a move this pass failed to
+        # write: the writer keeps those in `warnings` and still counts the move
+        # written. It travels beside the counts, not inside them, so the status
+        # line and any report can say a symbol was refused without calling a
+        # finished review a failed one. A writer that reports no `warnings` key
+        # (the annotate pass owns its own writer) leaves the empty list
+        # ::reviewdriver::blankState gave the state.
+        if {[dict exists $counts warnings]} {
+            dict set state warnings [dict get $counts warnings]
         }
     }
     # The labels and the report are in the game now. Put the reader back and
