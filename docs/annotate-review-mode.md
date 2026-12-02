@@ -192,6 +192,26 @@ that still carried a verdict word on every move would not be sparse.
 A move that is not annotated in blunders-only mode can still carry `!?` when it
 was better than the engine's line, as the classic branch did.
 
+## The order the marks are written in
+
+A move's marks are written by `::review::applyMarks`, the one implementation of
+the order the whole review uses — the `D` diagram first, then the move mark, then
+the assessment — so a move that has less room than the verdict wants loses the
+last mark it asked for, never the one the rest was planned around. The annotate
+pass hands it the two marks its own ladders decided rather than a label: its move
+mark is the Informant drop ladder (a two-pawn drop is `??` even where the review's
+word for the move is `[Mistake]`), and it assesses moves that carry no mark at
+all, which the engine window's review does not. The exercise's flag and its
+`****D` comment are written last, after the helper.
+
+`D` hangs on the move before the annotated one, so it competes for *that* move's
+slots. Where that move is down to its last slot the diagram takes it and the
+assessment is left out, because the diagram is the mark the game cannot say in
+words while the assessment is the score `[%eval]` already shows; the omission is
+reported as a warning beside the pass, never as a failed move. Before this the
+annotator wrote `D` after everything else, so a full move-before lost the diagram
+silently.
+
 ## The parity gate
 
 `tests/tcl/annotate_parity.tcl` is the gate, and it is a test rather than a

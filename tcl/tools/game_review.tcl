@@ -1307,6 +1307,14 @@ proc ::review::markSet {label eval_cp} {
 #   -reserve 0|1       1 when the diagram has the move-before's last mark, so
 #                      the assessment steps aside - ::review::diagramTakesLastSlot
 #                      or ::review::roomAt decided it, before this call.
+#   -marks DICT        the {nag ... assess ...} set the caller decided itself,
+#                      for a writer whose marks do not come from a label. The
+#                      classic annotate pass is that writer: its move mark is
+#                      the Informant drop ladder (::reviewannotate::nagForDrop),
+#                      which is not the label ladder on purpose - a two-pawn
+#                      drop is "??" even where the review's word is [Mistake] -
+#                      and it writes an assessment on moves that carry no mark.
+#                      Empty (the default) means ::review::markSet decides.
 #
 # Returns the reasons a mark did not fit, in the writers' own words ("ply 4: no
 # room for the = assessment"). A mark that did not fit is a warning, not a
@@ -1314,14 +1322,15 @@ proc ::review::markSet {label eval_cp} {
 # The cursor is left on the move being marked.
 proc ::review::applyMarks {label eval_cp diagram args} {
     array set o {-where {} -reserve 0 -diagram {} -diagramCheck {} \
-        -onMove {} -exercise {}}
+        -onMove {} -exercise {} -marks {}}
     array set o $args
     set where $o(-where)
     set pre [expr {$where eq "" ? "" : "$where: "}]
     set reasons {}
     # Decide the whole set before writing anything. hasMoveNag reads the move the
     # cursor stands on, which is why the caller leaves it on the verdict's move.
-    set marks [markSet $label $eval_cp]
+    set marks $o(-marks)
+    if {![dict size $marks]} { set marks [markSet $label $eval_cp] }
     set nag [dict get $marks nag]
     set assess [dict get $marks assess]
     set writeNag [expr {$nag ne "" && ![hasMoveNag]}]

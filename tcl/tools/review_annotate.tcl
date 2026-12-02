@@ -115,18 +115,10 @@ proc ::reviewannotate::scoreToNag {score} {
 # mode does not ask for one, or when the move has no predecessor.
 proc ::reviewannotate::markDiagram {ply {blundersOnly 1}} {
     if {!$blundersOnly} { return 0 }
-    if {![string is integer -strict $ply] || $ply < 2} { return 0 }
-    set added 0
-    if {[catch {
-        sc_move ply [expr {$ply - 1}]
-        if {[string first "D" "[sc_pos getNags]"] == -1} {
-            sc_pos addNag "D"
-            set added 1
-        }
-    }]} {
-        return 0
-    }
-    return $added
+    # The placement itself is ::review::setDiagram's - the review writers put D
+    # on the same move - and this keeps the annotate pass's own gate: a diagram
+    # only when the mode annotates blunders.
+    return [::review::setDiagram $ply 1]
 }
 
 ########################################################################
@@ -798,36 +790,64 @@ proc ::reviewannotate::writeResults {p results {tier ""} {opts ""}} {
         }
         set markFailed 0
         set markErr {}
-        set nag [::reviewannotate::nagForDrop $beforeMover $afterMover]
+        # The two marks this pass writes, decided before either is written: the
+        # move mark from the classic drop ladder (nagForDrop), the assessment
+        # from the score the comment's [%eval] shows. ::review::applyMarks owns
+        # the order they are written in - the diagram first, then the move mark,
+        # then the assessment - so a move-before with one slot left spends it on
+        # the diagram and the assessment the verdict wanted is reported as left
+        # out instead of the diagram being lost. The exercise's own marks follow
+        # after that, and nothing is written before the whole set is decided.
+        set diagram $blundersOnly
+        set diagramFirst 0
+        set marks {}
+        set placeDiagram {}
+        set checkDiagram {}
         if {[catch {
-            sc_move ply $ply
-            # Scid's AddNag REPLACES the move's first mark instead of adding
-            # beside it, so a bare addNag here overwrites the !?/?! a user put on
-            # the move. ::review::hasMoveNag is the same line the driver's write
-            # phase draws: only a move carrying no mark of its own gets the
-            # engine's.
-            if {$nag ne "" && ![::review::hasMoveNag]} {
-                catch { ::review::addNagIfAbsent $nag }
-                # The mark is read back, not trusted: AddNag refuses once
-                # nagCount + 1 >= MAX_NAGS (src/game.cpp) and sc_pos ignores the
-                # refusal. A move that arrived already annotated loses the
-                # symbol; the verdict and its comment are in the game, which is
-                # what the pass is for, so the miss is a warning.
-                if {[lsearch -exact [::review::nags] $nag] < 0} {
-                    lappend markErr "ply $ply: no room for the $nag mark"
-                }
-            }
-            # The position assessment the classic put beside the verdict
-            # (analysis.tcl:852-854), from White's score.
+            set nag [::reviewannotate::nagForDrop $beforeMover $afterMover]
             set assess [::reviewannotate::scoreToNag [expr {$afterWhite / 100.0}]]
-            catch { sc_pos addNag $assess }
-            if {$assess ne "" && [lsearch -exact [::review::nags] $assess] < 0} {
-                lappend markErr "ply $ply: no room for the $assess assessment"
+            set marks [dict create nag $nag assess $assess]
+            # The two marks are on different moves - the assessment on the
+            # verdict's own move, the diagram on the move before it - so this is
+            # a choice, not a capacity squeeze: where the move before can give
+            # only one slot the diagram takes it, because it is what the game
+            # cannot say in words, while the assessment is the very score the
+            # [%eval] beside the verdict already shows.
+            if {$assess ne "" && $diagram} {
+                set room [::reviewdriver::predecessorRoom $ply]
+                set diagramFirst [::review::diagramTakesLastSlot $label $diagram \
+                    [dict get $room free] [dict get $room diagram]]
             }
-            # The classic offers both of these to markExercise: it writes
-            # the ?? or ? itself, then the gates decide whether the move is
-            # a puzzle. The nag is already on the move here, so the caller's
-            # copy is empty and nothing is written twice.
+            # A first move has no predecessor to hang D on (::review::setDiagram
+            # refuses ply < 2), so there is nothing to place and nothing to
+            # verify: it is not a capacity failure.
+            if {$diagram && $ply >= 2} {
+                set placeDiagram [list ::reviewannotate::markDiagram $ply 1]
+                set checkDiagram [list ::review::hasDiagram $ply]
+            }
+        }]} {
+            set markFailed 1
+            lappend errors "ply $ply: $::errorInfo"
+        }
+        if {!$markFailed && [catch {
+            sc_move ply $ply
+            # -marks is this writer's own set: the classic annotator's mark comes
+            # from the Informant drop ladder, not from the review's label, and it
+            # assesses moves that carry no mark at all. The order, the capacity
+            # and the read-back are the helper's.
+            set markErr [::review::applyMarks $label $afterWhite $diagram \
+                -marks $marks \
+                -where "ply $ply" \
+                -reserve $diagramFirst \
+                -diagram $placeDiagram \
+                -diagramCheck $checkDiagram \
+                -onMove [list sc_move ply $ply]]
+            # The exercise's marks go last, after the move's own. Its nag is empty
+            # here: the move already carries the ?/?? this pass wrote, so
+            # markExercise finds the symbol and writes only the flag and the
+            # difficulty comment. It stays a failure rather than a mark warning:
+            # a refused symbol leaves the move written, a refused exercise has
+            # not written what the annotated move is for.
             if {$nag eq "??" || $nag eq "?"} {
                 ::reviewannotate::writeTactical $ply $verdict $mover \
                     $results $mpv $nag
@@ -836,7 +856,6 @@ proc ::reviewannotate::writeResults {p results {tier ""} {opts ""}} {
             set markFailed 1
             lappend errors "ply $ply: $::errorInfo"
         }
-        if {$blundersOnly} { catch { ::reviewannotate::markDiagram $ply 1 } }
         if {$tier >= 2} {
             catch {
                 set text [::reviewannotate::proseText $ply $label]
