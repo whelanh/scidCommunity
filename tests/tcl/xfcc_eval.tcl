@@ -11,7 +11,9 @@
 # its own database game, and a cancel or lost engine ends the pass cleanly.
 
 set fails 0
+set checks 0
 proc check {label cond} {
+    incr ::checks
     if {$cond} { puts "  ok   $label" } else { incr ::fails ; puts "  FAIL $label" }
 }
 proc checkEq {label got want} { check "$label (got '$got')" [expr {$got eq $want}] }
@@ -162,5 +164,5 @@ set ::boxes {}
 ::xfcceval::run lss LSS .lss
 checkEq "refused with message" [lindex $::boxes 0 1] noengine 
 
-puts [expr {$fails ? "$fails FAILED" : "all passed"}]
+puts "\n$::checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

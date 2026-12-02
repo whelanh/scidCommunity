@@ -35,6 +35,12 @@ jobs:
       - name: Subcommand abbreviations
         run: tclsh tests/tcl/subcommand_prefix.tcl
 
+      # The ICCF/LSS Evaluate pass: which games are searched, the engine limits
+      # it hands over, and a cancel or a lost engine ending it cleanly. The
+      # engine and the database are stubbed, so it needs tclsh only.
+      - name: ICCF/LSS evaluate pass
+        run: tclsh tests/tcl/xfcc_eval.tcl
+
       - name: Review toolbar icons
         run: tclsh tests/tcl/review_toolbar.tcl
 
