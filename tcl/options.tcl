@@ -281,6 +281,7 @@ set ::pgn::boldMainLine 1
 set ::pgn::columnFormat 0
 set ::pgn::stripMarks 0
 set ::pgn::showPhoto 1
+set ::pgn::showDiagram 0
 set ::pgn::figurine 0
 # How a repetition is announced in the PGN window: "off", "banner" (a
 # non-blocking notice that fades by itself) or "dialog" (the modal message
@@ -703,6 +704,7 @@ proc options.write {} {
     puts $optionF ""
     foreach i {boardSize boardStyle language ::pgn::showColor \
           ::pgn::indentVars ::pgn::indentComments ::pgn::showPhoto \
+          ::pgn::showDiagram \
           ::pgn::shortHeader ::pgn::boldMainLine ::pgn::stripMarks ::pgn::figurine \
           ::pgn::symbolicNags ::pgn::moveNumberSpaces ::pgn::columnFormat \
           ::pgn::repetitionAlert \

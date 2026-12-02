@@ -108,6 +108,8 @@ namespace eval pgn {
                                                 else { .pgnWin.text configure -font font_Regular} }
     $w.menu.opt add checkbutton -label GInfoPhotos \
         -variable ::pgn::showPhoto -command {::pgn::Refresh 1}
+    $w.menu.opt add checkbutton -label [tr Diagram] \
+        -variable ::pgn::showDiagram -command {::pgn::Refresh 1}
 
     #ToDo: translate label
     $w.menu.opt add checkbutton -label "Notation Figurine" \
@@ -347,14 +349,15 @@ namespace eval pgn {
       set pgnStr [sc_game pgn -symbols $::pgn::symbolicNags \
           -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
           -space $::pgn::moveNumberSpaces -format color -column $::pgn::columnFormat \
-          -short $::pgn::shortHeader -markCodes $::pgn::stripMarks -unicode $::pgn::figurine]
+          -short $::pgn::shortHeader -markCodes $::pgn::stripMarks -unicode $::pgn::figurine \
+          -showDiagram $::pgn::showDiagram]
 
       set windowTitle [format $::tr(PgnWindowTitle) [sc_game number]]
       ::setTitle .pgnWin "$windowTitle"
       .pgnWin.text configure -state normal
       .pgnWin.text delete 1.0 end
 
-      ::htext::display .pgnWin.text $pgnStr
+      ::htext::display .pgnWin.text $pgnStr "" 1 $::pgn::showDiagram
 
       if {$::pgn::showPhoto} {
         updatePlayerPhotos

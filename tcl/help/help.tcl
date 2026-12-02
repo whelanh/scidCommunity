@@ -2246,6 +2246,13 @@ set helpText(PGN) {<h1>The <a PGN>PGN</a> window</h1>
   to display them indented on a separate line for greater visibility.
   </p>
   <p>
+  The <menu>Diagram</menu> option draws the position after a move marked with
+  the diagram annotation symbol (<term>D</term>), or after a comment that
+  begins with <b>#</b>, as a board inside the <a PGN>PGN</a> text. The board is
+  read-only and takes the main board's orientation. The option is off by
+  default; with it off the move text is laid out exactly as before.
+  </p>
+  <p>
   The <a PGN>PGN</a> display options, and the size of the <a PGN>PGN</a> window, are saved to the
   options file whenever you <b>Save Options</b> from the <menu>Options</menu>
   menu of the main window.
