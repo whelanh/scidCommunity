@@ -23,6 +23,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "cql/cql_pgnparse_adapter.h"
 #include "crosstab.h"
 #include "dbasepool.h"
 #include "dstring.h"
@@ -33,8 +34,10 @@
 #include "epdbook.h"
 #include "pgnparse.h"
 #include "polyglot.h"
+#include "polyglot/ctg2obr.h"
 #include "position.h"
 #include "scidbase.h"
+#include "searchboard.h"
 #include "searchpos.h"
 #include "spellchk.h"
 #include "stored.h"
@@ -51,6 +54,8 @@
 #include <set>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
+#include <vector>
 
 // Tcl 8.6/9.0 compatibility: Tcl_Size introduced in 9.0
 #ifndef TCL_MAJOR_VERSION
@@ -329,10 +334,57 @@ int sc_base_inUse(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   return UI_Result(ti, OK, basePtr->inUse);
 }
 
+// Whether a given EOL mode should be written as CRLF. Non-plain formats keep
+// the historical text-mode behavior (platform native).
+static inline bool eolIsCrlf(int eol, gameFormatT format) {
+  if (format != PGN_FORMAT_Plain) {
+#ifdef _WIN32
+    return true;
+#else
+    return false;
+#endif
+  }
+  if (eol == PGN_EOL_CRLF)
+    return true;
+  if (eol == PGN_EOL_LF)
+    return false;
+#ifdef _WIN32
+  return true; // native on Windows
+#else
+  return false; // native elsewhere
+#endif
+}
+
+// Write `n` bytes from `s`, translating "\n" to "\r\n" when crlf is set.
+static void fwriteEol(FILE *f, const char *s, size_t n, bool crlf) {
+  if (!crlf) {
+    fwrite(s, 1, n, f);
+    return;
+  }
+  const char *p = s;
+  const char *end = s + n;
+  while (p < end) {
+    const char *nl = static_cast<const char *>(memchr(p, '\n', end - p));
+    if (nl == nullptr) {
+      fwrite(p, 1, end - p, f);
+      return;
+    }
+    fwrite(p, 1, nl - p, f);
+    fwrite("\r\n", 1, 2, f);
+    p = nl + 1;
+  }
+}
+
+// fputs() variant honoring the requested line ending.
+static void fputsEol(FILE *f, const char *s, bool crlf) {
+  fwriteEol(f, s, std::strlen(s), crlf);
+}
+
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //  exportGame:
 //    Called by sc_base_export() to export a single game.
-void exportGame(Game *g, FILE *exportFile, gameFormatT format, uint pgnStyle) {
+void exportGame(Game *g, FILE *exportFile, gameFormatT format, uint pgnStyle,
+                bool crlf) {
   char old_language = language;
 
   g->ResetPgnStyle(pgnStyle);
@@ -347,10 +399,7 @@ void exportGame(Game *g, FILE *exportFile, gameFormatT format, uint pgnStyle) {
 
   g->SetHtmlStyle(htmlDiagStyle);
   std::pair<const char *, unsigned> pgn = g->WriteToPGN(75, true, true);
-  // size_t nWrited =
-  fwrite(pgn.first, 1, pgn.second, exportFile);
-  // TODO:
-  // if (nWrited != db->tbuf->GetByteCount()) error
+  fwriteEol(exportFile, pgn.first, pgn.second, crlf);
   language = old_language;
 }
 
@@ -367,12 +416,13 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   const char *usage = "Usage: sc_base export current|filter PGN|HTML "
                       "<pgn_filename> options...";
   uint pgnStyle = PGN_STYLE_TAGS;
+  int eolMode = PGN_EOL_NATIVE;
 
   const char *options[] = {"-append",   "-starttext",      "-endtext",
                            "-comments", "-variations",     "-spaces",
                            "-symbols",  "-indentComments", "-indentVariations",
                            "-column",   "-noMarkCodes",    "-convertNullMoves",
-                           "-diagrams", nullptr};
+                           "-diagrams", "-eol", nullptr};
   enum {
     OPT_APPEND,
     OPT_STARTTEXT,
@@ -386,7 +436,8 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_COLUMN,
     OPT_NOMARKS,
     OPT_CONVERTNULL,
-    OPT_DIAGRAMS
+    OPT_DIAGRAMS,
+    OPT_EOL
   };
 
   if (argc < 5) {
@@ -496,15 +547,26 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
       }
       break;
 
+    case OPT_EOL:
+      if (strIsCasePrefix(value, "crlf")) {
+        eolMode = PGN_EOL_CRLF;
+      } else if (strIsCasePrefix(value, "lf")) {
+        eolMode = PGN_EOL_LF;
+      } else {
+        eolMode = PGN_EOL_NATIVE;
+      }
+      break;
+
     default:
       return InvalidCommand(ti, "sc_base export", options);
     }
   }
 
-  auto exportFile = fopenUtf8(argv[4], (appendToFile ? "r+" : "w"));
+  auto exportFile = fopenUtf8(argv[4], (appendToFile ? "r+b" : "wb"));
   if (exportFile == nullptr) {
     return errorResult(ti, "Error opening file for exporting games.");
   }
+  const bool crlf = eolIsCrlf(eolMode, outputFormat);
   // Write start text or find the place in the file to append games:
   if (appendToFile) {
     if (outputFormat == PGN_FORMAT_Plain) {
@@ -531,11 +593,11 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
       fseek(exportFile, pos, SEEK_SET);
     }
   } else {
-    fputs(startText, exportFile);
+    fputsEol(exportFile, startText, crlf);
   }
 
   if (!exportFilter) {
-    exportGame(db->game, exportFile, outputFormat, pgnStyle);
+    exportGame(db->game, exportFile, outputFormat, pgnStyle, crlf);
   } else { // TODO: remove this (duplicate of sc_filter export)
     Progress progress = UI_CreateProgress(ti);
     uint numSeen = 0;
@@ -556,12 +618,12 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
         if (db->getGame(*ie, *g) != OK) {
           continue;
         }
-        exportGame(g, exportFile, outputFormat, pgnStyle);
+        exportGame(g, exportFile, outputFormat, pgnStyle, crlf);
       }
     }
     progress.report(1, 1);
   }
-  fputs(endText, exportFile);
+  fputsEol(exportFile, endText, crlf);
   fclose(exportFile);
   return TCL_OK;
 }
@@ -1147,6 +1209,11 @@ int sc_clipbase(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 
   switch (index) {
   case CLIP_CLEAR:
+    if (clipbase->isBusy()) {
+      return UI_Result(ti, ERROR_BadArg,
+                       "Cannot clear the clipbase while a tree operation is "
+                       "running.");
+    }
     clipbase->Close();
     DBasePool::clearClipBase();
     break;
@@ -2022,21 +2089,44 @@ int sc_filter_old(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
       if (subcmd == "header")
         return sc_search_header(cd, ti, dbase, filter, argc - 3, argv + 3);
 
+      if (subcmd == "moves")
+        return sc_search_moves(ti, dbase, filter, argc - 4, argv + 4);
+
+      // sc_filter search baseId filter {cql|material|comments} ...
+      // These three take no base or filter of their own: the dispatcher
+      // supplies both, so any caller can run them against any open database.
+      if (subcmd == "cql")
+        return sc_search_cql(ti, dbase, filter, argc - 3, argv + 3, false);
+
+      if (subcmd == "material")
+        return sc_search_material(ti, dbase, filter, argc - 3, argv + 3);
+
+      if (subcmd == "comments")
+        return sc_search_comments(ti, dbase, filter, argc - 3, argv + 3);
+
       if (subcmd == "board") {
         if (argc == 5 || argc == 6) {
           // sc_filter search baseId filterTo board [filterFrom]
           bool useCache = (argc == 5);
 
           auto const &pos = *db->game->GetCurrentPos();
-          if (useCache &&
-              dbase->treeCache.cacheRestore(pos, *dbase->treeFilter))
-            return UI_Result(ti, OK);
+          const auto t0 = std::chrono::steady_clock::now();
+          const bool cacheHit =
+              useCache &&
+              dbase->treeCache.cacheRestore(pos, *dbase->treeFilter);
+          if (!cacheHit) {
+            if (!SearchPos(pos).setFilter(*dbase, filter,
+                                          UI_CreateProgress(ti)))
+              return UI_Result(ti, ERROR_UserCancel);
 
-          if (!SearchPos(pos).setFilter(*dbase, filter, UI_CreateProgress(ti)))
-            return UI_Result(ti, ERROR_UserCancel);
-
-          if (useCache)
-            dbase->treeCache.cacheAdd(pos, *dbase->treeFilter);
+            if (useCache)
+              dbase->treeCache.cacheAdd(pos, *dbase->treeFilter);
+          }
+          dbase->treeTiming.search_ms =
+              std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now() - t0)
+                  .count();
+          dbase->treeTiming.search_cache_hit = cacheHit;
 
           return UI_Result(ti, OK);
         }
@@ -2050,7 +2140,8 @@ int sc_filter_old(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     }
     return errorResult(
         ti,
-        "Usage: sc_filter search baseId filterName <header|board|tags> [args]");
+        "Usage: sc_filter search baseId filterName "
+        "<header|moves|board|cql|material|comments> [args]");
 
   case FILTER_TREESTATS: {
     const auto stats = dbase->getTreeStat(filter);
@@ -2084,7 +2175,7 @@ int sc_filter_old(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
       auto old_language = language;
       Game g;
       g.SetPgnFormat(PGN_FORMAT_Plain);
-      g.ResetPgnStyle(PGN_STYLE_TAGS | PGN_STYLE_COMMENTS | PGN_STYLE_VARS);
+      g.ResetPgnStyle(Game::DefaultPgnStyle());
       language = 0;
       if (argc > 7)
         fprintf(exportFile, "%s", argv[7]);
@@ -2132,9 +2223,10 @@ int sc_game(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
       "load",           "merge",        "moves",      "new",
       "novelty",        "number",       "pgn",        "pop",
       "push",           "SANtoUCI",     "save",       "startBoard",
-      "strip",          "tags",         "truncate",   "variant",
-      "UCI_currentPos", "UCI_mainLine", "undo",       "undoAll",
-      "undoPoint",      "redo",         nullptr};
+      "strip",          "tags",         "setTagOrder", "setMoveNumSpace",
+      "setPgnEol",      "truncate",     "variant",    "UCI_currentPos",
+      "UCI_mainLine",   "undo",         "undoAll",    "undoPoint",
+      "redo",           nullptr};
   enum {
     GAME_ALTERED,
     GAME_CLEAR,
@@ -2158,6 +2250,9 @@ int sc_game(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     GAME_STARTBOARD,
     GAME_STRIP,
     GAME_TAGS,
+    GAME_SETTAGORDER,
+    GAME_SETMOVENUMSPACE,
+    GAME_SETPGNEOL,
     GAME_TRUNCATE,
     GAME_VARIANT,
     GAME_UCI_CURRENTPOS,
@@ -2253,6 +2348,35 @@ int sc_game(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
 
   case GAME_TAGS:
     return sc_game_tags(cd, ti, argc, argv);
+
+  case GAME_SETTAGORDER:
+    if (argc == 4) {
+      Game::SetTagOrder(argv[2]);
+      Game::SetSortOtherTags(strGetBoolean(argv[3]));
+      return TCL_OK;
+    }
+    return errorResult(ti, "Usage: sc_game setTagOrder <order> <sortOtherTags>");
+
+  case GAME_SETMOVENUMSPACE:
+    if (argc == 3) {
+      Game::SetMoveNumSpace(strGetBoolean(argv[2]));
+      return TCL_OK;
+    }
+    return errorResult(ti, "Usage: sc_game setMoveNumSpace <0|1>");
+
+  case GAME_SETPGNEOL:
+    if (argc != 3)
+      return errorResult(ti, "Usage: sc_game setPgnEol native|crlf|lf");
+    // "native" and any value this build does not know fall back to the
+    // platform's own terminator: a stale preference must not stop the app.
+    if (strCaseCompare(argv[2], "crlf") == 0) {
+      Game::SetPgnEol(PGN_EOL_CRLF);
+    } else if (strCaseCompare(argv[2], "lf") == 0) {
+      Game::SetPgnEol(PGN_EOL_LF);
+    } else {
+      Game::SetPgnEol(PGN_EOL_NATIVE);
+    }
+    return TCL_OK;
 
   case GAME_TRUNCATE:
     old_language = language;
@@ -2905,53 +3029,188 @@ int sc_game_import(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// stripCommentMarkup:
-//    Remove the comment editor's formatting tags from a comment before the
-//    Game Info panel shows it. The panel escapes any remaining angle brackets,
-//    so a literal '<' in a comment still displays as text; only the tags this
-//    application writes are consumed.
-static void stripCommentMarkup(char *s) {
-  char *out = s;
-  while (*s != 0) {
-    if (*s == '<') {
-      char *gt = std::strchr(s, '>');
+// isCommentFormattingTag:
+//    True for the tags the comment editor writes. htext understands the same
+//    names, so the Game Info panel can pass them through and show the colours,
+//    bold and italic the editor shows instead of one flat green.
+static bool isCommentFormattingTag(const std::string &tag) {
+  return tag == "b" || tag == "/b" || tag == "i" || tag == "/i" ||
+         tag == "u" || tag == "/u" || tag == "span" || tag == "/span" ||
+         tag.rfind("span ", 0) == 0;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CommentToken:
+//    One item of a comment as the editor writes it: either a formatting tag
+//    (zero width) or one visible character. Entities are decoded and literal
+//    angle brackets stay visible characters.
+struct CommentToken {
+  bool isTag;
+  std::string text;
+};
+
+static std::vector<CommentToken> commentTokens(const char *comment) {
+  static const struct {
+    const char *entity;
+    char ch;
+  } entities[] = {{"&amp;", '&'}, {"&lt;", '<'}, {"&gt;", '>'}, {"&quot;", '"'}};
+  std::vector<CommentToken> tokens;
+  while (*comment != 0) {
+    if (*comment == '<') {
+      const char *gt = std::strchr(comment + 1, '>');
       if (gt != nullptr) {
-        std::string tag(s + 1, gt);
-        if (tag == "b" || tag == "/b" || tag == "i" || tag == "/i" ||
-            tag == "u" || tag == "/u" || tag == "span" ||
-            tag == "/span" || tag.rfind("span ", 0) == 0) {
-          s = gt + 1;
+        std::string tag(comment + 1, gt);
+        if (isCommentFormattingTag(tag)) {
+          tokens.push_back({true, tag});
+          comment = gt + 1;
           continue;
         }
       }
+      tokens.push_back({false, "<"});
+      ++comment;
+      continue;
     }
-    *out++ = *s++;
+    bool decoded = false;
+    for (const auto &entity : entities) {
+      size_t len = std::strlen(entity.entity);
+      if (std::strncmp(comment, entity.entity, len) == 0) {
+        tokens.push_back({false, std::string(1, entity.ch)});
+        comment += len;
+        decoded = true;
+        break;
+      }
+    }
+    if (!decoded) {
+      tokens.push_back({false, std::string(1, *comment++)});
+    }
   }
-  *out = 0;
+  return tokens;
 }
 
-// The comment editor escapes the four markup characters. Undo that after the
-// tags are gone, or a comment containing '&' or '<' would show the entity.
-static void unescapeCommentEntities(char *s) {
-  char *out = s;
-  while (*s != 0) {
-    if (std::strncmp(s, "&amp;", 5) == 0) {
-      *out++ = '&';
-      s += 5;
-    } else if (std::strncmp(s, "&lt;", 4) == 0) {
-      *out++ = '<';
-      s += 4;
-    } else if (std::strncmp(s, "&gt;", 4) == 0) {
-      *out++ = '>';
-      s += 4;
-    } else if (std::strncmp(s, "&quot;", 6) == 0) {
-      *out++ = '"';
-      s += 6;
+// A literal '<' or '>' in a comment is not a tag: htext shows those with its
+// lt/gt tags. Everything else htext takes as plain text.
+static void appendCommentChar(Tcl_Interp *ti, char ch) {
+  if (ch == '<') {
+    Tcl_AppendResult(ti, "<lt>", nullptr);
+  } else if (ch == '>') {
+    Tcl_AppendResult(ti, "<gt>", nullptr);
+  } else {
+    appendCharResult(ti, ch);
+  }
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// appendCommentAsHtext:
+//    Append a comment to the Game Info string as htext markup, keeping the
+//    editor's spans and stripping nothing but their visible text. The first
+//    commentHeight lines wrap at commentWidth, as before; the remainder
+//    follows unwrapped. Any span still open at the end is closed, because
+//    htext only applies a tag when it sees the closing tag.
+static void appendCommentAsHtext(Tcl_Interp *ti, char *comment, uint width,
+                                 uint height) {
+  std::vector<CommentToken> tokens = commentTokens(comment);
+  std::vector<std::string> openTags;
+  auto appendTag = [&](const std::string &tag) {
+    // htext only knows an attributed <span ...>; a bare <span> leaves its
+    // closing tag reading an unset spanTag. Give it an empty style.
+    if (tag == "span") {
+      Tcl_AppendResult(ti, "<span style=\"\">", nullptr);
     } else {
-      *out++ = *s++;
+      Tcl_AppendResult(ti, "<", tag.c_str(), ">", nullptr);
+    }
+    if (tag[0] == '/') {
+      if (!openTags.empty()) { openTags.pop_back(); }
+    } else {
+      openTags.push_back(tag.rfind("span ", 0) == 0 ? "span" : tag);
+    }
+  };
+  auto appendVisible = [&](char ch) { appendCommentChar(ti, ch); };
+  auto nextVisible = [&](size_t i) -> char {
+    for (; i < tokens.size(); ++i) {
+      if (!tokens[i].isTag) { return tokens[i].text[0]; }
+    }
+    return 0;
+  };
+
+  size_t i = 0;
+  uint lines = 0;
+  while (lines < height && i < tokens.size()) {
+    uint lineLen = 0;
+    while (i < tokens.size()) {
+      if (tokens[i].isTag) {
+        appendTag(tokens[i].text);
+        ++i;
+        continue;
+      }
+      char ch = tokens[i].text[0];
+      if (ch == '\n' || lineLen >= width) { break; }
+      appendVisible(ch);
+      ++i;
+      ++lineLen;
+    }
+
+    char next = nextVisible(i);
+    if (lineLen >= width && next != '\n' && next != 0) {
+      // Finish the word the width cut, then mark the truncation.
+      while (i < tokens.size()) {
+        if (tokens[i].isTag) {
+          appendTag(tokens[i].text);
+          ++i;
+          continue;
+        }
+        char ch = tokens[i].text[0];
+        if (ch == ' ' || ch == '\n') { break; }
+        appendVisible(ch);
+        ++i;
+      }
+      Tcl_AppendResult(ti, "...", nullptr);
+      // The old renderer dropped only the space or newline that ended the
+      // word, then kept wrapping the rest of the line. Dropping to the
+      // newline here would hide everything after the cut.
+      while (i < tokens.size() && tokens[i].isTag) {
+        appendTag(tokens[i].text);
+        ++i;
+      }
+      if (i < tokens.size()) {
+        char ch = tokens[i].text[0];
+        if (ch == ' ' || ch == '\n') { ++i; }
+      }
+    } else {
+      // Consume the trailing tags and the line break, if any.
+      while (i < tokens.size() && tokens[i].isTag) {
+        appendTag(tokens[i].text);
+        ++i;
+      }
+      if (i < tokens.size() && tokens[i].text[0] == '\n') { ++i; }
+    }
+
+    ++lines;
+    if (i < tokens.size() && lines < height) {
+      Tcl_AppendResult(ti, "<br>", nullptr);
     }
   }
-  *out = 0;
+
+  // The remainder, as the panel has always shown it.
+  if (i < tokens.size()) {
+    Tcl_AppendResult(ti, "<br>", nullptr);
+    for (; i < tokens.size(); ++i) {
+      if (tokens[i].isTag) {
+        appendTag(tokens[i].text);
+        continue;
+      }
+      char ch = tokens[i].text[0];
+      if (ch == '\n') {
+        Tcl_AppendResult(ti, "<br>", nullptr);
+      } else {
+        appendVisible(ch);
+      }
+    }
+  }
+
+  while (!openTags.empty()) {
+    Tcl_AppendResult(ti, "</", openTags.back().c_str(), ">", nullptr);
+    openTags.pop_back();
+  }
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -3356,80 +3615,14 @@ int sc_game_info(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   // Check if this move has a comment:
 
   if (db->game->GetMoveComment() != nullptr) {
+    // commenttext is the reader's own comment colour; a span inside the
+    // comment overrides it, so the panel matches the Comment Window.
     Tcl_AppendResult(ti, "<br>", translate(ti, "Comment"),
-                     " <green><run makeCommentWin>", nullptr);
+                     " <commenttext><run makeCommentWin>", nullptr);
     char *str = strDuplicate(db->game->GetMoveComment());
     strTrimMarkCodes(str);
-    stripCommentMarkup(str);
-    unescapeCommentEntities(str);
-    const char *s = str;
-    uint lines = 0;
-
-    // Process up to commentHeight lines, truncating each line at commentWidth
-    while (lines < commentHeight && *s != 0) {
-      uint lineLen = 0;
-      // Process one line
-      while (lineLen < commentWidth && *s != 0 && *s != '\n') {
-        char ch = *s;
-        if (ch == '<') {
-          Tcl_AppendResult(ti, "<lt>", nullptr);
-        } else if (ch == '>') {
-          Tcl_AppendResult(ti, "<gt>", nullptr);
-        } else {
-          appendCharResult(ti, ch);
-        }
-        s++;
-        lineLen++;
-      }
-
-      // Check if we hit the width limit (truncate)
-      if (lineLen == commentWidth && *s != 0 && *s != '\n') {
-        // Complete the current word
-        char ch = *s;
-        while (ch != ' ' && ch != '\n' && ch != 0) {
-          appendCharResult(ti, ch);
-          s++;
-          ch = *s;
-        }
-        Tcl_AppendResult(ti, "...", nullptr);
-        // Skip to the next line if we're at a newline
-        if (*s == '\n') {
-          s++;
-        } else if (*s == ' ') {
-          s++; // Skip the space
-        }
-      } else if (*s == '\n') {
-        s++; // Skip the newline character
-      }
-
-      lines++;
-      if (*s != 0 && lines < commentHeight) {
-        Tcl_AppendResult(ti, "<br>", nullptr);
-      }
-    }
-
-    Tcl_AppendResult(ti, "</run></green>", nullptr);
-
-    // Add continuation of comment if there is more
-    if (*s != 0) {
-      Tcl_AppendResult(ti, "<br><green><run makeCommentWin>", nullptr);
-      // Display the remaining comment
-      while (*s != 0) {
-        char ch = *s;
-        if (ch == '\n') {
-          Tcl_AppendResult(ti, "<br>", nullptr);
-        } else if (ch == '<') {
-          Tcl_AppendResult(ti, "<lt>", nullptr);
-        } else if (ch == '>') {
-          Tcl_AppendResult(ti, "<gt>", nullptr);
-        } else {
-          appendCharResult(ti, ch);
-        }
-        s++;
-      }
-      Tcl_AppendResult(ti, "</run></green>", nullptr);
-    }
-
+    appendCommentAsHtext(ti, str, commentWidth, commentHeight);
+    Tcl_AppendResult(ti, "</run></commenttext>", nullptr);
     delete[] str;
   }
 
@@ -3815,7 +4008,8 @@ int sc_game_novelty(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //    Optional args:
 //      -format (plain|html|latex): output format. Default=plain.
 //      -shortHeader (0|1): short, 3-line (non-PGN) header. Default=0.
-//      -space (0|1): printing a space after move numbers. Default=0.
+//      -space (0|1): printing a space after move numbers. Default is the
+//        global preference (Options/Preferences/Moves).
 //      -tags (0|1): printing (nonstandard) tags. Default=1.
 //      -comments (0|1): printing nags/comments. Default=1.
 //      -variations (0|1): printing variations. Default=1.
@@ -3839,6 +4033,7 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
       "-symbols", "-tags",        "-variations",     "-width",
       "-space",   "-markCodes",   "-unicode",        "-showDiagram",
       "-diagrams", nullptr};
+      "-english", nullptr};
   enum {
     OPT_COLUMN,
     OPT_COMMENTS,
@@ -3857,14 +4052,16 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_UNICODE,
     OPT_SHOWDIAGRAM,
     OPT_DIAGRAMS,
+    OPT_ENGLISH,
   };
 
   const scidBaseT *base = db;
   Game *g = db->game;
   uint lineWidth = 99999;
+  bool english = false;
   g->ResetPgnStyle();
   g->SetPgnFormat(PGN_FORMAT_Plain);
-  g->AddPgnStyle(PGN_STYLE_TAGS | PGN_STYLE_COMMENTS | PGN_STYLE_VARS);
+  g->AddPgnStyle(Game::DefaultPgnStyle());
 
   // Parse all the command options:
   // Note that every option takes a value so options/values always occur
@@ -3921,6 +4118,11 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
       if (!g->SetPgnFormatFromString(argv[thisArg + 1])) {
         return errorResult(ti, "Invalid -format option.");
       }
+
+    } else if (index == OPT_ENGLISH) {
+      // Force standard (English) piece letters regardless of the UI language,
+      // as the PGN export commands do.
+      english = value;
 
     } else {
       // The option is a boolean affecting pgn style:
@@ -3980,7 +4182,11 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     thisArg += 2;
   }
 
+  char old_language = language;
+  if (english)
+    language = 0;
   std::pair<const char *, unsigned> pgnBuf = g->WriteToPGN(lineWidth);
+  language = old_language;
   Tcl_AppendResult(ti, pgnBuf.first, nullptr);
   return TCL_OK;
 }
@@ -3989,11 +4195,14 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 // sc_game_pop:
 //    Restores the last game saved with sc_game_push.
 int sc_game_pop(ClientData, Tcl_Interp *, int, const char **) {
-  if (db->deprecated_push_pop.first) {
+  if (db->deprecated_push_pop.game) {
     delete db->game;
-    db->game = db->deprecated_push_pop.first;
-    db->gameAltered = db->deprecated_push_pop.second;
-    db->deprecated_push_pop.first = nullptr;
+    db->game = db->deprecated_push_pop.game;
+    db->gameAltered = db->deprecated_push_pop.altered;
+    // gameNumber names game: restoring one without the other would answer
+    // sc_game number with the game the push borrowed over.
+    db->gameNumber = db->deprecated_push_pop.number;
+    db->deprecated_push_pop.game = nullptr;
   } else {
     ASSERT(0);
   }
@@ -4016,11 +4225,11 @@ int sc_game_push(ClientData, Tcl_Interp *, int argc, const char **argv) {
   }
 
   Game *g = (copy) ? db->game->clone() : new Game;
-  if (db->deprecated_push_pop.first) {
+  if (db->deprecated_push_pop.game) {
     ASSERT(0);
-    delete db->deprecated_push_pop.first;
+    delete db->deprecated_push_pop.game;
   }
-  db->deprecated_push_pop = {db->game, db->gameAltered};
+  db->deprecated_push_pop = {db->game, db->gameAltered, db->gameNumber};
   db->game = g;
   db->gameAltered = false;
 
@@ -5000,6 +5209,9 @@ int sc_info(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     }
     if (strcmp(argv[2], "bg") == 0) {
       language = 23;
+    }
+    if (strcmp(argv[2], "da") == 0) {
+      language = 24;
     }
 
     break;
@@ -6375,12 +6587,28 @@ int sc_name_edit(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     newDate = date_EncodeFromString(argv[5]);
   }
 
-  // Find the existing name in the namebase:
+  // Find the existing name(s) in the namebase.  A '*' in oldName is a
+  // wildcard: "1*" matches every name starting with 1, "*Whelan" matches
+  // every name ending in Whelan, and "*" matches all names.  Matching is
+  // case-sensitive, like the exact match.
   idNumberT newID = 0;
   idNumberT oldID = 0;
+  bool wildcard = false;
+  std::unordered_set<idNumberT> wildcardIDs;
   if (option != OPT_DATE && option != OPT_EVENTDATE) {
-    if (dbase->getNameBase()->FindExactName(nt, oldName, &oldID) != OK)
+    wildcard = (std::strchr(oldName, '*') != nullptr);
+    if (wildcard) {
+      auto const &names = dbase->getNameBase()->getNames()[nt];
+      for (auto const &[name, id] : names) {
+        if (strWildcardMatch(oldName, name))
+          wildcardIDs.insert(id);
+      }
+      if (wildcardIDs.empty())
+        return UI_Result(ti, OK, 0);
+    } else if (dbase->getNameBase()->FindExactName(nt, oldName, &oldID) !=
+               OK) {
       return UI_Result(ti, OK, 0);
+    }
   }
 
   // Set up crosstable game criteria if necessary:
@@ -6429,8 +6657,10 @@ int sc_name_edit(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   case OPT_RATING:
     changes = dbase->transformIndex(hf, prg, [&](IndexEntry &ie) {
       bool bTB = inCTable(ie);
-      bool bWH = (ie.GetWhite() == oldID);
-      bool bBK = (ie.GetBlack() == oldID);
+      bool bWH = wildcard ? (wildcardIDs.count(ie.GetWhite()) != 0)
+                          : (ie.GetWhite() == oldID);
+      bool bBK = wildcard ? (wildcardIDs.count(ie.GetBlack()) != 0)
+                          : (ie.GetBlack() == oldID);
       if (bTB && (bWH || bBK)) {
         if (bWH) {
           ie.SetWhiteElo(newRating);
@@ -6453,7 +6683,9 @@ int sc_name_edit(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
           newID = v.front(); // store the newID
         },
         [&](idNumberT id, const IndexEntry &ie) {
-          return (id == oldID && inCTable(ie)) ? newID : id;
+          bool matches = wildcard ? (wildcardIDs.count(id) != 0)
+                                  : (id == oldID);
+          return (matches && inCTable(ie)) ? newID : id;
         });
   }
 
@@ -7084,18 +7316,19 @@ int sc_name_info(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_name_match: returns the first N matching names,
-//    or fewer if there are not N matches, given a substring
-//    to search for.
+//    or fewer if there are not N matches, given a prefix or a wildcard
+//    pattern to search for.  In a pattern, '*' matches any sequence of
+//    characters, so "1*" is a prefix match and "*Whelan" a suffix match.
 //    Output is a Tcl list, to be read in pairs: the first element of
 //    each pair is the frequency, the second contains the name.
 //
 //    1st arg: "p" (player) / "e" (event) / "s" (site) / "r" (round)
-//    2nd arg: prefix string to search for.
+//    2nd arg: prefix or wildcard pattern to search for.
 //    3rd arg: maximum number of matches to return.
 //    Example: sc_nameMatch player "Speel" 10
 int sc_name_match(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   const char *usage =
-      "Usage: sc_name match [-elo] <nameType> <prefix> <maxMatches>";
+      "Usage: sc_name match [-elo] <nameType> <prefix|pattern> <maxMatches>";
 
   int arg = 2;
   int argsleft = argc - 2;
@@ -7122,7 +7355,30 @@ int sc_name_match(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   if (maxMatches == 0) {
     return TCL_OK;
   }
-  auto matches = db->getNameBase()->getFirstMatches(nt, prefix, maxMatches);
+  auto nb = db->getNameBase();
+  std::vector<idNumberT> matches;
+  if (std::strchr(prefix, '*') == nullptr) {
+    matches = nb->getFirstMatches(nt, prefix, maxMatches);
+  } else {
+    // Wildcard search: use the literal part before the first '*' to skip to
+    // the relevant part of the sorted name index, then filter.  A pattern
+    // starting with '*' starts at the beginning of the index.
+    std::string_view pattern(prefix);
+    std::string literal(prefix, pattern.find('*'));
+    auto const &names = nb->getNames()[nt];
+    for (auto it = names.lower_bound(literal.c_str());
+         it != names.end() && matches.size() < maxMatches; ++it) {
+      if (!literal.empty()) {
+        const char *name = it->first;
+        if (std::strlen(name) < literal.size() ||
+            !std::equal(literal.begin(), literal.end(), name))
+          break;
+      }
+      if (strWildcardMatch(prefix, it->first))
+        matches.push_back(it->second);
+    }
+  }
+
   for (auto nameID : matches) {
     uint freq = db->getNameFreq(nt, nameID);
     const char *str = db->getNameBase()->GetName(nt, nameID);
@@ -8188,8 +8444,9 @@ int sc_report_select(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //  SEARCH and TREE functions
 
 int sc_tree(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
-  static const char *options[] = {"stats", "cachesize", "cacheinfo", "nags", nullptr};
-  enum { TREE_STATS, TREE_CACHESIZE, TREE_CACHEINFO, TREE_NAGS };
+  static const char *options[] = {"stats", "cachesize", "cacheinfo", "nags",
+                                  "timing", nullptr};
+  enum { TREE_STATS, TREE_CACHESIZE, TREE_CACHEINFO, TREE_NAGS, TREE_TIMING };
 
   int index = -1;
   if (argc > 1) {
@@ -8208,6 +8465,19 @@ int sc_tree(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
 
   case TREE_NAGS:
     return sc_tree_nags(cd, ti, argc, argv);
+
+  case TREE_TIMING: {
+    if (argc != 3)
+      return errorResult(ti, "Usage: sc_tree timing <base>");
+    auto base = DBasePool::getBase(strGetUnsigned(argv[2]));
+    if (!base)
+      return UI_Result(ti, ERROR_BadArg, 0);
+    UI_List res(3);
+    res.push_back(static_cast<int>(base->treeTiming.search_ms));
+    res.push_back(static_cast<int>(base->treeTiming.stats_ms));
+    res.push_back(base->treeTiming.search_cache_hit ? 1 : 0);
+    return UI_Result(ti, OK, res);
+  }
 
   default:
     return InvalidCommand(ti, "sc_tree", options);
@@ -8252,7 +8522,16 @@ int sc_tree_stats(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     moveDepth = 4;
 
   Position searchPos = *(db->game->GetCurrentPos());
-  auto tree = base->getTreeStat(filter, moveDepth);
+  const auto t0 = std::chrono::steady_clock::now();
+  bool cancelled = false;
+  auto tree =
+      base->getTreeStat(filter, moveDepth, UI_CreateProgress(ti), &cancelled);
+  base->treeTiming.stats_ms =
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::steady_clock::now() - t0)
+          .count();
+  if (cancelled)
+    return UI_Result(ti, ERROR_UserCancel);
 
   // Calculate ECO for a move sequence (use ECO after all moves applied)
   auto calc_eco = [&](auto const &moves) {
@@ -8435,26 +8714,36 @@ int sc_tree_stats(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 // sc_tree_cachesize:
 //    set cache size
 int sc_tree_cachesize(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  if (argc != 4) {
-    return errorResult(ti, "Usage: sc_tree cachesize <base> <size>");
+  if (argc != 4 && argc != 5) {
+    return errorResult(ti,
+                       "Usage: sc_tree cachesize <base> <entries> [<bytes>]");
   }
   auto base = DBasePool::getBase(strGetInteger(argv[2]));
-  if (base)
-    base->treeCache.CacheResize(strGetUnsigned(argv[3]));
+  if (base) {
+    const size_t maxBytes = (argc == 5)
+                                ? strGetUnsigned(argv[4])
+                                : TreeCache::DefaultMaxBytes;
+    base->treeCache.CacheResize(strGetUnsigned(argv[3]), maxBytes);
+  }
   return TCL_OK;
 }
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_tree_cacheinfo:
-//    returns a list of 2 values : used slots and max cache size
+//    returns {maxEntries usedEntries maxBytes usedBytes}
 int sc_tree_cacheinfo(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   if (argc != 3) {
     return errorResult(ti, "Usage: sc_tree cacheinfo <base>");
   }
   auto base = DBasePool::getBase(strGetInteger(argv[2]));
-  if (base)
-    return UI_Result(ti, OK, base->treeCache.Size());
+  if (!base)
+    return UI_Result(ti, OK, 0);
 
-  return UI_Result(ti, OK, 0);
+  UI_List res(4);
+  res.push_back(static_cast<long long>(base->treeCache.MaxEntries()));
+  res.push_back(static_cast<long long>(base->treeCache.Count()));
+  res.push_back(static_cast<long long>(base->treeCache.MaxBytes()));
+  res.push_back(static_cast<long long>(base->treeCache.UsedBytes()));
+  return UI_Result(ti, OK, res);
 }
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_tree_nags:
@@ -8508,20 +8797,22 @@ static bool commentContains(const char *comment, const char *text) {
 // sc_search_comments:
 //    Searches the comments of the games in a filter, including variations.
 //    Usage: sc_search comments <text> ?filter?
+//           sc_filter search <base> <filter> comments <text>
 //    Returns a flat Tcl list: game pgnOffset ply white black move comment ...
-int sc_search_comments(Tcl_Interp *ti, scidBaseT *base, int argc,
-                       const char **argv) {
-  if (argc < 3) {
-    return errorResult(ti, "Usage: sc_search comments <text> [filter]");
+int sc_search_comments(Tcl_Interp *ti, const scidBaseT *base, HFilter filter,
+                       int argc, const char **argv) {
+  if (argc != 3 || filter == nullptr) {
+    return errorResult(ti,
+                       "Usage: sc_search comments <text> [filter]\n"
+                       "       sc_filter search <base> <filter> comments <text>");
   }
   const char *text = argv[2];
   if (text[0] == '\0') {
     return errorResult(ti, "Search text is empty.");
   }
-  HFilter filter = base->getFilter(argc > 3 ? argv[3] : "dbfilter");
-  if (filter == nullptr) {
-    return errorResult(ti, "Invalid filter.");
-  }
+  // The progress callback evaluates Tcl; a script it runs must not close the
+  // base this scan is reading.
+  BusyGuard busy(*base);
 
   struct Hit {
     gamenumT game;
@@ -8595,8 +8886,8 @@ int sc_search_comments(Tcl_Interp *ti, scidBaseT *base, int argc,
 //    Search function interface.
 int sc_search(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
   static const char *options[] = {"board", "comments", "header", "material",
-                                  nullptr};
-  enum { OPT_BOARD, OPT_COMMENTS, OPT_HEADER, OPT_MATERIAL };
+                                  "cql", nullptr};
+  enum { OPT_BOARD, OPT_COMMENTS, OPT_HEADER, OPT_MATERIAL, OPT_CQL };
 
   int index = -1;
   if (argc > 1) {
@@ -8613,9 +8904,17 @@ int sc_search(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     ret = sc_search_board(ti, db, db->getFilter("dbfilter"), argc, argv);
     break;
 
-  case OPT_COMMENTS:
-    ret = sc_search_comments(ti, db, argc, argv);
+  case OPT_COMMENTS: {
+    // sc_search comments <text> ?filter? - the filter is resolved here, so the
+    // scan itself takes only the text.
+    if (argc != 3 && argc != 4)
+      return errorResult(ti, "Usage: sc_search comments <text> [filter]");
+    HFilter filter = db->getFilter(argc > 3 ? argv[3] : "dbfilter");
+    if (filter == nullptr)
+      return errorResult(ti, "Invalid filter.");
+    ret = sc_search_comments(ti, db, filter, 3, argv);
     break;
+  }
 
   case OPT_HEADER: {
     HFilter filter = db->getFilter("dbfilter");
@@ -8624,7 +8923,11 @@ int sc_search(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
   }
 
   case OPT_MATERIAL:
-    ret = sc_search_material(cd, ti, argc, argv);
+    ret = sc_search_material(ti, db, db->getFilter("dbfilter"), argc, argv);
+    break;
+
+  case OPT_CQL:
+    ret = sc_search_cql(ti, db, db->getFilter("dbfilter"), argc, argv, true);
     break;
 
   default:
@@ -8651,221 +8954,73 @@ int sc_search_board(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
 
   filterOpT filterOp = strGetFilterOp(argv[2]);
 
-  bool useHpSigSpeedup = false;
-  gameExactMatchT searchType = GAME_EXACT_MATCH_Exact;
-
+  BoardSearchOptions searchOptions;
   switch (argv[3][0]) {
   case 'E':
-    searchType = GAME_EXACT_MATCH_Exact;
-    useHpSigSpeedup = true;
+    searchOptions.matchType = GAME_EXACT_MATCH_Exact;
+    searchOptions.useIndexOptimizations = true;
     break;
   case 'P':
-    searchType = GAME_EXACT_MATCH_Pawns;
-    useHpSigSpeedup = true;
+    searchOptions.matchType = GAME_EXACT_MATCH_Pawns;
+    searchOptions.useIndexOptimizations = true;
     break;
   case 'F':
-    searchType = GAME_EXACT_MATCH_Fyles;
+    searchOptions.matchType = GAME_EXACT_MATCH_Fyles;
+    searchOptions.useIndexOptimizations = false;
     break;
   case 'M':
-    searchType = GAME_EXACT_MATCH_Material;
+    searchOptions.matchType = GAME_EXACT_MATCH_Material;
+    searchOptions.useIndexOptimizations = false;
     break;
   default:
     return errorResult(ti, usageStr);
   }
 
-  bool searchInVars = strGetBoolean(argv[4]);
-  bool flip = false;
-  flip = strGetBoolean(argv[5]);
+  searchOptions.searchInVariations = strGetBoolean(argv[4]);
+  searchOptions.ignoreColors = strGetBoolean(argv[5]);
 
-  Position *pos = db->game->GetCurrentPos();
-
-  Progress progress = UI_CreateProgress(ti);
-  Timer timer; // Start timing this search.
-  Position *posFlip = nullptr;
-  matSigT msig = matsig_Make(pos->GetMaterial());
-  matSigT msigFlip = 0;
-  uint hpSig = pos->GetHPSig();
-  uint hpSigFlip = 0;
-
-  if (flip) {
-    posFlip = new Position;
-    posFlip->Clear();
-    for (auto sq = A1; sq <= H8; ++sq) {
-      const auto piece = pos->GetPiece(sq);
-      if (piece != EMPTY) {
-        const auto sq_flip = square_Relative(BLACK, sq);
-        posFlip->AddPiece(PIECE_FLIP[piece], sq_flip);
-      }
-    }
-    posFlip->SetToMove(color_Flip(pos->GetToMove()));
-    posFlip->SetEPTarget(pos->GetEPTarget());
-    // NOTE: the search ignores the castling flags
-    hpSigFlip = posFlip->GetHPSig();
-    msigFlip = matsig_Make(posFlip->GetMaterial());
-  }
-
-  // If filter operation is to reset the filter, reset it:
+  // If the filter operation is to reset the filter, reset it:
   if (filterOp == FILTEROP_RESET) {
     filter->includeAll();
     filterOp = FILTEROP_AND;
   }
-  size_t startFilterCount = filter->size();
+  const size_t startFilterCount = filter->size();
 
-  const gamenumT totalGames = dbase->numGames();
-
-  // Collect candidates to search, respecting the filterOp:
-  // AND → only games currently in the filter
-  // OR  → only games currently NOT in the filter
-  // Also zero-out games with no data upfront (for AND; OR simply skips them).
+  // Collect the games to search: for AND those currently in the filter,
+  // for OR those excluded from it.
   std::vector<gamenumT> candidates;
-  candidates.reserve(totalGames / 4);
-  for (gamenumT gn = 0; gn < totalGames; ++gn) {
-    const bool inFilter = (filter.get(gn) != 0);
+  const gamenumT numGames = dbase->numGames();
+  if (filterOp == FILTEROP_AND) {
+    candidates.reserve(filter->size());
+    for (auto gnum : filter)
+      candidates.push_back(gnum);
+  } else {
+    candidates.reserve(numGames - filter->size());
+    for (gamenumT gnum = 0; gnum < numGames; ++gnum) {
+      if (filter.get(gnum) == 0)
+        candidates.push_back(gnum);
+    }
+  }
+
+  Timer timer; // Start timing this search.
+  std::vector<Position> positions(1, *db->game->GetCurrentPos());
+  BoardSearchResult result = boardSearch(*dbase, candidates, positions,
+                                         searchOptions, UI_CreateProgress(ti));
+  if (result.status == BoardSearchStatus::Cancelled) {
+    return UI_Result(ti, ERROR_UserCancel);
+  }
+
+  for (size_t i = 0; i < candidates.size(); ++i) {
+    const gamenumT gnum = candidates[i];
+    const uint8_t ply = result.ply[i];
     if (filterOp == FILTEROP_AND) {
-      if (!inFilter)
-        continue;
-      if (dbase->getIndexEntry(gn)->GetLength() == 0) {
-        filter.set(gn, 0); // exclude immediately
-        continue;
-      }
-    } else { // FILTEROP_OR
-      if (inFilter)
-        continue;
-      if (dbase->getIndexEntry(gn)->GetLength() == 0)
-        continue;
-    }
-    candidates.push_back(gn);
-  }
-
-  // results[i] is the ply for candidates[i]:
-  // 0 → no match (exclude from filter for AND; keep excluded for OR)
-  // >0 → match at that ply
-  // 0xFF as sentinel for "read error" (handled below)
-  constexpr uint8_t kReadError = 0xFF;
-  std::vector<uint8_t> results(candidates.size(), 0);
-  bool readError = false;
-
-  // Search candidates in parallel.
-  // pos and posFlip are read-only during the search (Tcl is single-threaded and
-  // blocks here until all futures complete; no other command can modify them).
-  const unsigned nThreads =
-      std::max(1u, std::min(std::thread::hardware_concurrency(), 8u));
-  const size_t cand_total = candidates.size();
-  const size_t chunkSize = (cand_total + nThreads - 1) / nThreads;
-
-  auto search_chunk = [&](size_t begin, size_t end) {
-    Game g; // Per-thread Game object
-    for (size_t ci = begin; ci < end; ++ci) {
-      const gamenumT gameNum = candidates[ci];
-      const IndexEntry *ie = dbase->getIndexEntry(gameNum);
-
-      bool useVars = searchInVars && ie->GetVariationsFlag();
-      bool possibleMatch = true;
-      bool possibleFlippedMatch = flip;
-
-      if (!useVars) {
-        if (!ie->GetStartFlag()) {
-          if (useHpSigSpeedup && hpSig != 0xFFFF) {
-            const byte *hpData = ie->GetHomePawnData();
-            if (!hpSig_PossibleMatch(hpSig, hpData))
-              possibleMatch = false;
-            if (possibleFlippedMatch && !hpSig_PossibleMatch(hpSigFlip, hpData))
-              possibleFlippedMatch = false;
-          }
-        }
-        if (possibleMatch && !matsig_isReachable(msig, ie->GetFinalMatSig(),
-                                                 ie->GetPromotionsFlag(),
-                                                 ie->GetUnderPromoFlag()))
-          possibleMatch = false;
-        if (possibleFlippedMatch &&
-            !matsig_isReachable(msigFlip, ie->GetFinalMatSig(),
-                                ie->GetPromotionsFlag(),
-                                ie->GetUnderPromoFlag()))
-          possibleFlippedMatch = false;
-      }
-
-      if (!possibleMatch && !possibleFlippedMatch)
-        continue; // result stays 0
-
-      auto bbuf = dbase->getGame(*ie);
-      if (!bbuf) {
-        results[ci] = kReadError;
-        continue;
-      }
-
-      uint ply = 0;
-      if (useVars) {
-        g.DecodeMovesOnly(bbuf);
-        if (ply == 0 && possibleMatch && g.ExactMatch(pos, nullptr, searchType))
-          ply = g.GetCurrentPly() + 1;
-        if (ply == 0 && possibleFlippedMatch &&
-            g.ExactMatch(posFlip, nullptr, searchType))
-          ply = g.GetCurrentPly() + 1;
-        if (ply == 0 && possibleMatch) {
-          g.MoveToStart();
-          if (g.VarExactMatch(pos, searchType))
-            ply = g.GetCurrentPly() + 1;
-        }
-        if (ply == 0 && possibleFlippedMatch) {
-          g.MoveToStart();
-          if (g.VarExactMatch(posFlip, searchType))
-            ply = g.GetCurrentPly() + 1;
-        }
-      } else {
-        if (possibleMatch) {
-          auto bbuf_clone = bbuf;
-          if (g.ExactMatch(pos, &bbuf_clone, searchType))
-            ply = g.GetCurrentPly() + 1;
-        }
-        if (ply == 0 && possibleFlippedMatch) {
-          if (g.ExactMatch(posFlip, &bbuf, searchType))
-            ply = g.GetCurrentPly() + 1;
-        }
-      }
-      results[ci] = static_cast<uint8_t>(ply > 255 ? 255 : ply);
-    }
-  };
-
-  std::vector<std::future<void>> futures;
-  futures.reserve(nThreads - 1);
-  for (unsigned t = 0; t + 1 < nThreads; ++t) {
-    const size_t begin = t * chunkSize;
-    const size_t end = std::min(begin + chunkSize, cand_total);
-    if (begin >= cand_total)
-      break;
-    futures.push_back(std::async(std::launch::async, search_chunk, begin, end));
-  }
-  {
-    const size_t begin = (nThreads - 1) * chunkSize;
-    if (begin < cand_total)
-      search_chunk(begin, cand_total);
-  }
-  for (auto &f : futures)
-    f.get();
-
-  // Apply results to the filter serially.
-  for (size_t ci = 0; ci < cand_total; ++ci) {
-    const gamenumT gameNum = candidates[ci];
-    const uint8_t ply = results[ci];
-    if (ply == kReadError) {
-      readError = true;
-      filter.set(gameNum, 0);
-    } else if (filterOp == FILTEROP_AND) {
-      // For AND: keep the game at its match ply, or exclude if no match.
-      filter.set(gameNum, ply);
-    } else { // FILTEROP_OR
-      // For OR: only add the game if it matched.
-      if (ply > 0)
-        filter.set(gameNum, ply);
+      filter.set(gnum, ply);
+    } else if (ply != 0) {
+      filter.set(gnum, ply);
     }
   }
 
-  progress.report(1, 1);
-  if (flip) {
-    delete posFlip;
-  }
-
-  if (readError) {
+  if (result.readError) {
     return errorResult(ti, "Error reading game file.");
   }
 
@@ -8877,6 +9032,587 @@ int sc_search_board(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
           static_cast<unsigned long>(startFilterCount), centisecs / 100,
           decimalPointChar, centisecs % 100);
   Tcl_AppendResult(ti, temp, nullptr);
+  return TCL_OK;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_search_moves:
+//    Searches the main line of the games for a sequence of moves.
+//    Usage: sc_filter search <baseId> <filter> moves <moves> <sideToMove>
+//           <mateOnly> [-filter <op>]
+//      <moves>: a Tcl list of SAN moves; "?" matches any single move
+//      <sideToMove>: w, b or wb -- the side that must be to move before the
+//                    first move of the sequence
+//      <mateOnly>: true if the position after the last move must be checkmate
+int sc_search_moves(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
+                    int argc, const char **argv) {
+  ASSERT(dbase != nullptr && filter != nullptr);
+
+  const char *usageStr =
+      "Usage: sc_filter search <baseId> <filter> moves <moves> <sideToMove> "
+      "<mateOnly>";
+  if (argc < 4)
+    return errorResult(ti, usageStr);
+
+  filterOpT filterOp = FILTEROP_AND;
+  for (int i = 4; i + 1 < argc; ++i) {
+    if (std::strcmp(argv[i], "-filter") == 0) {
+      filterOp = strGetFilterOp(argv[i + 1]);
+      break;
+    }
+  }
+
+  std::vector<std::string> moves;
+  {
+    Tcl_Size n_moves = 0;
+    const char **m_argv = nullptr;
+    if (Tcl_SplitList(ti, argv[1], &n_moves, &m_argv) != TCL_OK)
+      return errorResult(ti, "Error splitting the move list.");
+    moves.reserve(n_moves);
+    for (Tcl_Size i = 0; i < n_moves; ++i) {
+      if (*m_argv[i] != '\0')
+        moves.emplace_back(m_argv[i]);
+    }
+    Tcl_Free((char *)m_argv);
+  }
+  if (moves.empty())
+    return errorResult(ti, "No moves specified.");
+
+  const std::string_view side(argv[2]);
+  bool wToMove = (side == "w" || side == "W");
+  bool bToMove = (side == "b" || side == "B");
+  if (!wToMove && !bToMove) // "wb", "both" or anything else: either side
+    wToMove = bToMove = true;
+  const bool mateOnly = strGetBoolean(argv[3]);
+
+  Progress progress = UI_CreateProgress(ti);
+  Timer timer; // Start timing this search.
+
+  // If filter operation is to reset the filter, reset it:
+  if (filterOp == FILTEROP_RESET) {
+    filter->includeAll();
+    filterOp = FILTEROP_AND;
+  }
+  const size_t startFilterCount = filter->size();
+  const gamenumT totalGames = dbase->numGames();
+
+  // Collect candidates, respecting the filterOp: AND searches the games in the
+  // filter, OR the games out of it. Games without a gamefile record are dropped
+  // from the filter when searching it, and never added to it.
+  std::vector<gamenumT> candidates;
+  candidates.reserve(totalGames / 4);
+  for (gamenumT gn = 0; gn < totalGames; ++gn) {
+    const bool inFilter = (filter.get(gn) != 0);
+    if (dbase->getIndexEntry(gn)->GetLength() == 0) {
+      if (filterOp == FILTEROP_AND && inFilter)
+        filter.set(gn, 0);
+      continue;
+    }
+    if (filterOp == FILTEROP_AND ? !inFilter : inFilter)
+      continue;
+    candidates.push_back(gn);
+  }
+
+  // results[i] is the ply to display for candidates[i]: 0 = no match, the ply
+  // of the matched move otherwise. A read failure is recorded separately: the
+  // filter value is a byte, so a match in a very long game is capped at 255 and
+  // must not be mistaken for an error.
+  std::vector<byte> results(candidates.size(), 0);
+  std::vector<byte> readErrors(candidates.size(), 0);
+  bool readError = false;
+  std::atomic<size_t> n_done{0};
+  std::atomic<bool> cancelled{false};
+
+  const size_t cand_total = candidates.size();
+  const unsigned nThreads =
+      std::max(1u, std::min(std::thread::hardware_concurrency(), 8u));
+  const size_t chunkSize = (cand_total + nThreads - 1) / nThreads;
+
+  auto search_chunk = [&](size_t begin, size_t end) {
+    Game g; // Per-thread Game object
+    for (size_t ci = begin; ci < end; ++ci) {
+      if (cancelled.load(std::memory_order_relaxed))
+        return;
+
+      const gamenumT gameNum = candidates[ci];
+      byte res = 0;
+      ByteBuffer bbuf = dbase->getGame(*dbase->getIndexEntry(gameNum));
+      if (!bbuf) {
+        readErrors[ci] = 1;
+      } else if (g.DecodeMovesOnly(bbuf) == OK &&
+                 g.MoveMatch(moves, wToMove, bToMove, mateOnly)) {
+        // The filter value is 1 + the number of half-moves to play before
+        // displaying, so the game opens on the position the move is played
+        // from.
+        const auto ply = g.GetCurrentPly() + 1;
+        res = static_cast<byte>(ply > 255 ? 255 : ply);
+      }
+      results[ci] = res;
+      n_done.fetch_add(1, std::memory_order_relaxed);
+    }
+  };
+
+  std::vector<std::future<void>> futures;
+  futures.reserve(nThreads);
+  for (unsigned t = 0; t < nThreads; ++t) {
+    const size_t begin = t * chunkSize;
+    if (begin >= cand_total)
+      break;
+    const size_t end = std::min(begin + chunkSize, cand_total);
+    futures.push_back(std::async(std::launch::async, search_chunk, begin, end));
+  }
+
+  // Report progress (and honour the Stop button) while the chunks run.
+  size_t lastReport = 0;
+  while (n_done.load(std::memory_order_relaxed) < cand_total) {
+    const size_t done = n_done.load(std::memory_order_relaxed);
+    if (done != lastReport) {
+      lastReport = done;
+      if (!progress.report(done, cand_total)) {
+        cancelled.store(true, std::memory_order_relaxed);
+        break;
+      }
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  }
+  for (auto &f : futures)
+    f.get();
+
+  if (cancelled.load(std::memory_order_relaxed))
+    return UI_Result(ti, ERROR_UserCancel);
+
+  // Apply results to the filter serially.
+  for (size_t ci = 0; ci < cand_total; ++ci) {
+    const gamenumT gameNum = candidates[ci];
+    if (readErrors[ci]) {
+      readError = true;
+      filter.set(gameNum, 0);
+      continue;
+    }
+    const byte ply = results[ci];
+    if (filterOp == FILTEROP_AND) {
+      // For AND: keep the game at its match ply, or exclude if no match.
+      filter.set(gameNum, ply);
+    } else if (ply > 0) { // For OR: only add the game if it matched.
+      filter.set(gameNum, ply);
+    }
+  }
+
+  progress.report(1, 1);
+
+  if (readError)
+    return errorResult(ti, "Error reading game file.");
+
+  // Print statistics and time for the search:
+  char temp[200];
+  const int centisecs = timer.CentiSecs();
+  sprintf(temp, "%lu / %lu  (%d%c%02d s)",
+          static_cast<unsigned long>(filter->size()),
+          static_cast<unsigned long>(startFilterCount), centisecs / 100,
+          decimalPointChar, centisecs % 100);
+  Tcl_AppendResult(ti, temp, nullptr);
+  return TCL_OK;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_search_cql:
+//    Searches the database with a Chess Query Language query.
+//
+//    The CQL engine imported from Scid vs. PC (src/cql/) keeps the parse
+//    tree, the "current game" and its error longjmp() target in thread-local
+//    storage, and it reports every syntax and runtime error with longjmp().
+//    This driver parses the query once to validate it and to read the
+//    :gamenumber range, then splits the candidates across worker threads; each
+//    worker parses its own copy of the query (the engine cannot share a parse
+//    tree) and matches its own games, so a worker's bindings and marks cannot
+//    leak into another's. The main thread only polls progress and
+//    cancellation while they run, because reporting progress and processing
+//    the Stop button evaluate Tcl. Any engine error, wherever it happens,
+//    becomes a normal search error string. Games outside a query's
+//    :gamenumber range, and games its game-level tag filters reject, are the
+//    things it answers from the index entry, skipping a decode the engine
+//    would only throw away.
+//
+//    Usage (the first form is Scid vs. PC's, so its Tcl search code ports
+//    unchanged; the second and third are the short and the generic forms):
+//      sc_search cql <filterOp> <stripSwitch> <silentSwitch> <cql>
+//      sc_search cql <cql>
+//      sc_filter search <base> <filter> cql <cql> [-filter <operation>]
+// strGetFilterOp() reads the first letter only and falls back to RESET, so a
+// unknown word would silently reset the filter. The generic form accepts the
+// names it documents and nothing else.
+static bool isFilterOpName(const char *s) {
+  const auto same = [](const char *text, const char *name) {
+    for (; *text != '\0' && *name != '\0'; ++text, ++name) {
+      if (tolower(static_cast<unsigned char>(*text)) != *name)
+        return false;
+    }
+    return *text == '\0' && *name == '\0';
+  };
+  if (s[0] != '\0' && s[1] == '\0')
+    return s[0] == '0' || s[0] == '1' || s[0] == '2';
+  return same(s, "and") || same(s, "or") || same(s, "reset");
+}
+
+int sc_search_cql(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
+                  int argc, const char **argv, bool legacyForm) {
+  ASSERT(dbase != nullptr && filter != nullptr);
+
+  // The progress callback evaluates Tcl, and a script it runs could try to
+  // close the base (sc_base close, sc_clipbase clear) while the workers are
+  // still reading its index and game file. Marking it busy for the whole
+  // search makes those commands refuse, as they already do for the tree
+  // search's callback (see scidbaseT::scanGamePositions()).
+  BusyGuard busy(*dbase);
+
+  const char *usageStr =
+      "Usage: sc_search cql <filterOp> <stripSwitch> <silentSwitch> <cql>\n"
+      "       sc_search cql <cql>\n"
+      "       sc_filter search <base> <filter> cql <cql> [-filter <operation>]";
+  // The two grammars are chosen by the caller, never inferred from the
+  // argument count: a malformed generic call must not slip into the positional
+  // one. The generic form is <query> followed by option pairs.
+  if (legacyForm) {
+    if (argc != 3 && argc != 6)
+      return errorResult(ti, usageStr);
+  } else if (argc < 3 || ((argc - 3) % 2) != 0) {
+    return errorResult(ti, usageStr);
+  }
+
+  // argv[0] is "sc_search" and argv[1] is "cql".
+  filterOpT filterOp = FILTEROP_AND;
+  bool silentSwitch = true;
+  const char *query = argv[2];
+  if (legacyForm && argc == 6) {
+    filterOp = strGetFilterOp(argv[2]);
+    // argv[3] (stripSwitch) removes the "MATCH" markers a previous CQL run
+    // left in the games. Nothing is written back to the database here - the
+    // annotated Game is thrown away with the search - so there is nothing to
+    // strip and the switch is accepted but has no effect.
+    query = argv[5];
+    // argv[4] is Scid vs. PC's "Allow Comments" option, passed as a
+    // switch: "1" allows comments, so the engine runs non-silent. This
+    // is upstream's silentSwitch, with upstream's polarity.
+    silentSwitch = (argv[4][0] != '1');
+  } else {
+    for (int i = 3; i + 1 < argc; i += 2) {
+      if (strcmp(argv[i], "-filter") != 0 || !isFilterOpName(argv[i + 1]))
+        return errorResult(ti, usageStr);
+      filterOp = strGetFilterOp(argv[i + 1]);
+    }
+  }
+  if (query[0] == '\0')
+    return errorResult(ti, "The CQL query is empty.");
+
+  // Take a private copy of the query before anything evaluates Tcl code: the
+  // engine keeps a pointer to it for the whole parse (and every token copies
+  // from it), and creating the progress bar below runs Tcl.
+  const std::string queryText(query);
+
+  // Parse the query. A syntax error is a normal, reportable failure: the
+  // engine longjmp()s out of its own parser and the adapter catches it.
+  std::string cqlError;
+  if (!CqlQueryParse(queryText.c_str(), silentSwitch, &cqlError)) {
+    CqlQueryReset();
+    Tcl_ResetResult(ti);
+    Tcl_AppendResult(ti, cqlError.c_str(), nullptr);
+    return errorResult(ti, ERROR_BadArg, nullptr);
+  }
+
+  Progress progress = UI_CreateProgress(ti);
+  // Creating the progress bar evaluates "::progressCallBack init" and leaves
+  // the error in the interpreter result when there is no such Tcl command (a
+  // headless run, the test harnesses), so the result is cleared before this
+  // command writes its own message into it.
+  Tcl_ResetResult(ti);
+  Timer timer; // Start timing this search.
+  // A reset filter operation starts from every game, but the reset itself is
+  // deferred: nothing may touch the filter until the search has succeeded, so a
+  // query that fails a parse, fails at runtime or is cancelled leaves dbfilter
+  // exactly as it was (the window and the help page promise that, and the game
+  // list shows the filter).
+  const bool resetFilter = (filterOp == FILTEROP_RESET);
+  if (resetFilter)
+    filterOp = FILTEROP_AND;
+  const gamenumT totalGames = dbase->numGames();
+  const size_t startFilterCount =
+      resetFilter ? static_cast<size_t>(totalGames) : filter->size();
+
+  // Collect candidates, respecting the filterOp: AND searches the games in the
+  // filter, OR the games out of it. Games without a gamefile record are dropped
+  // from the filter when searching it, and never added to it; the drop is
+  // remembered rather than applied, for the same reason the results are.
+  std::vector<gamenumT> candidates;
+  std::vector<gamenumT> unreadable; // in the filter, but with no gamefile record
+  // Index entries with no game record at all, in either scope. Counted apart
+  // from `unreadable`, which also drives the filter drop below and so only
+  // holds the games that were in the filter.
+  size_t missingRecords = 0;
+  candidates.reserve(totalGames / 4);
+  for (gamenumT gn = 0; gn < totalGames; ++gn) {
+    const bool inFilter = resetFilter || (filter.get(gn) != 0);
+    if (dbase->getIndexEntry(gn)->GetLength() == 0) {
+      ++missingRecords;
+      if (filterOp == FILTEROP_AND && inFilter)
+        unreadable.push_back(gn);
+      continue;
+    }
+    if (filterOp == FILTEROP_AND ? !inFilter : inFilter)
+      continue;
+    candidates.push_back(gn);
+  }
+
+  // results[i] is the ply to display for candidates[i]: 0 = no match, the ply
+  // of the first matching move otherwise. The filter value is a byte, so a
+  // match in a very long game is capped and must not be mistaken for an error.
+  const size_t cand_total = candidates.size();
+  std::vector<byte> results(cand_total, 0);
+  bool engineError = false;
+  bool cancelled = false;
+  // Games the search had to skip because their record does not decode. The
+  // index entries with no record at all are collected in `unreadable` above;
+  // both are reported, so a large database holding damaged games does not drop
+  // them from the count without saying so. Atomic because the workers each
+  // count their own.
+  std::atomic<size_t> decodeFailures{0};
+
+  // The game-number bounds of ":gamenumber", when the query has them. They can
+  // be answered from the parsed query before a game is decoded: the engine's
+  // own check in CqlMatchGame() runs only after a full decode, which is wasted
+  // work for every game the query is going to discard.
+  int firstQueryGame = 0;
+  int lastQueryGame = 0;
+  const bool limitsGames =
+      CqlQueryGameNumberRange(&firstQueryGame, &lastQueryGame);
+  const NameBase *names = dbase->getNameBase();
+
+  // The engine's first error, claimed with an atomic exchange: every thread
+  // runs the same query, so the first failure is as good as any, and the
+  // message must be copied before the worker that hit it resets the engine.
+  std::atomic<bool> errorClaimed{false};
+  // Set when a worker fails or the search is cancelled: the other workers stop
+  // at their next game instead of finishing a search whose result is known to
+  // be discarded.
+  std::atomic<bool> stopWorkers{false};
+
+  auto claimError = [&](std::string &message) {
+    if (!errorClaimed.exchange(true))
+      cqlError = std::move(message);
+  };
+
+  // Match one candidate. Every calling thread must have parsed the query: the
+  // engine's parse tree, variables and mark state are per thread, so `game`
+  // and the engine state belong to the caller.
+  auto matchOne = [&](size_t ci, Game &game) {
+    const gamenumT gameNum = candidates[ci];
+
+    // Outside the query's game-number range: the engine would discard the game
+    // without matching it, so do not decode it. results[ci] stays 0, which the
+    // filter update below treats as a non-match (excluded for AND, not added
+    // for OR), exactly as the engine's own rejection would.
+    if (limitsGames) {
+      const long long queryGameNumber = static_cast<long long>(gameNum) + 1;
+      if (queryGameNumber < firstQueryGame ||
+          queryGameNumber > lastQueryGame)
+        return;
+    }
+
+    // Game-level tag filters (result, players, event, site, year, Elo) are
+    // answered from the index entry, before the decode: the engine checks them
+    // first anyway, and their values are exactly the ones Game::Decode() would
+    // load from the index and the name base.
+    const IndexEntry *indexEntry = dbase->getIndexEntry(gameNum);
+    if (CqlQueryIndexRejectsGame(*indexEntry, *names))
+      return;
+
+    // The engine caches things about the game it is working on under that
+    // game's number (see MarkBoard::getLegalMoves()), and :gamenumber and echo
+    // annotations read it, so it has to be set before matching, not after.
+    CqlSetGameNumber(gameNum + 1);
+
+    // Game::Decode() starts from Clear(), so reusing one Game per thread
+    // cannot leak a position, a comment or a variation from the game before.
+    // A record that does not decode is skipped, not fatal: its filter slot is
+    // left at 0 below (AND) or simply not added (OR), exactly as the other
+    // searches handle a game whose record cannot be read.
+    if (dbase->getGame(*indexEntry, game) != OK) {
+      decodeFailures.fetch_add(1, std::memory_order_relaxed);
+      return;
+    }
+
+    unsigned firstPly = 0;
+    std::string error;
+    const CqlMatchResult res = CqlQueryMatchGame(&game, &firstPly, &error);
+    if (res == CqlMatchResult::Error) {
+      char where[80];
+      snprintf(where, sizeof(where), "CQL error in game %u: ",
+               static_cast<unsigned>(gameNum + 1));
+      error.insert(0, where);
+      claimError(error);
+      stopWorkers.store(true, std::memory_order_relaxed);
+      return;
+    }
+    if (res == CqlMatchResult::Match) {
+      // The filter value is 1 + the ply of the first match, so the game list
+      // opens on the matched position, the same convention sc_search_moves
+      // uses for the position its move is played from.
+      const unsigned ply = (firstPly > 254 ? 254 : firstPly) + 1;
+      results[ci] = static_cast<byte>(ply);
+    }
+  };
+
+  // Up to 8 threads, and only when the shards are big enough to pay for
+  // parsing the query once per thread and for the thread setup: about 1024
+  // candidates each. A small search keeps the one-thread path below, which
+  // uses the parse already made above.
+  const unsigned hardware = std::thread::hardware_concurrency();
+  const unsigned maxThreads = std::max(1u, std::min(hardware, 8u));
+  const unsigned byWork = static_cast<unsigned>(
+      std::max<size_t>(1, (cand_total + 1023) / 1024));
+  const unsigned nThreads = std::min(maxThreads, byWork);
+
+  if (nThreads <= 1) {
+    Game game;
+    for (size_t ci = 0; ci < cand_total; ++ci) {
+      if ((ci % 1024) == 0 && !progress.report(ci, cand_total)) {
+        cancelled = true;
+        break;
+      }
+      matchOne(ci, game);
+      if (stopWorkers.load(std::memory_order_relaxed))
+        break;
+    }
+  } else {
+    // Progress the workers have published so far. An atomic per game would
+    // bounce one cache line between the workers for the whole scan, so each
+    // worker adds its count in batches of 64.
+    std::atomic<size_t> processed{0};
+
+    auto worker = [&](size_t begin, size_t end) {
+      // The engine cannot share a parse tree between threads, so every worker
+      // parses its own: the tree, its variables and its mark cache are what
+      // matching mutates, and they are all thread-local.
+      std::string parseError;
+      if (!CqlQueryParse(queryText.c_str(), silentSwitch, &parseError)) {
+        claimError(parseError);
+        stopWorkers.store(true, std::memory_order_relaxed);
+        CqlQueryReset();
+        return;
+      }
+
+      Game game;
+      size_t localDone = 0;
+      for (size_t ci = begin; ci < end; ++ci) {
+        if (stopWorkers.load(std::memory_order_relaxed))
+          break;
+        matchOne(ci, game);
+        if (++localDone % 64 == 0)
+          processed.fetch_add(64, std::memory_order_relaxed);
+      }
+      processed.fetch_add(localDone % 64, std::memory_order_relaxed);
+      // Release this thread's parse tree and engine state, whatever happened:
+      // the thread exits after this call.
+      CqlQueryReset();
+    };
+
+    std::vector<std::future<void>> futures;
+    futures.reserve(nThreads);
+    const size_t chunkSize = (cand_total + nThreads - 1) / nThreads;
+    for (unsigned t = 0; t < nThreads; ++t) {
+      const size_t begin = t * chunkSize;
+      const size_t end = std::min(begin + chunkSize, cand_total);
+      if (begin >= cand_total)
+        break;
+      futures.push_back(std::async(std::launch::async, worker, begin, end));
+    }
+
+    // The progress bar and the Stop button it polls live on this thread, so
+    // keep it free: wait for the workers in 50 ms slices and report what they
+    // have done, never calling Tcl from a worker.
+    for (;;) {
+      bool allReady = true;
+      for (auto &future : futures) {
+        // Wait on the first unfinished future, then just poll the rest:
+        // waiting on each in turn would multiply the delay by the thread count.
+        const auto slice = allReady ? std::chrono::milliseconds(0)
+                                    : std::chrono::milliseconds(50);
+        if (future.wait_for(slice) != std::future_status::ready)
+          allReady = false;
+      }
+      if (!cancelled &&
+          !progress.report(processed.load(std::memory_order_relaxed),
+                           cand_total)) {
+        cancelled = true;
+        stopWorkers.store(true, std::memory_order_relaxed);
+      }
+      if (allReady)
+        break;
+    }
+    for (auto &future : futures)
+      future.get();
+  }
+
+  engineError = errorClaimed.load(std::memory_order_relaxed);
+
+  if (cancelled) {
+    CqlQueryReset();
+    return UI_Result(ti, ERROR_UserCancel);
+  }
+
+  // The final report is the only one a search over fewer than 1024 candidates
+  // ever delivers, so with a small database this is where a queued Stop click
+  // is processed. It must cancel like the in-loop report does: reporting the
+  // search as done and then applying its results would change the filter
+  // despite the click.
+  if (!progress.report(1, 1)) {
+    CqlQueryReset();
+    return UI_Result(ti, ERROR_UserCancel);
+  }
+
+  // Release the parse tree and the engine's global state, whether or not the
+  // search completed.
+  CqlQueryReset();
+
+  if (engineError) {
+    Tcl_ResetResult(ti);
+    Tcl_AppendResult(ti, cqlError.c_str(), nullptr);
+    return errorResult(ti, ERROR_BadArg, nullptr);
+  }
+
+  // The search succeeded: only now is the filter changed. Nothing above this
+  // line touched it, so a failed or cancelled search cannot leave the database
+  // filter holding a partial result while the game list still shows the old
+  // one.
+  if (resetFilter)
+    filter->includeAll();
+  for (const gamenumT gnum : unreadable)
+    filter.set(gnum, 0);
+  for (size_t ci = 0; ci < cand_total; ++ci) {
+    const byte ply = results[ci];
+    // For AND: keep the game at its match ply, or exclude it if it did not
+    // match. For OR: only add the games that matched.
+    if (filterOp == FILTEROP_AND || ply > 0)
+      filter.set(candidates[ci], ply);
+  }
+
+  // Print statistics and time for the search. The games that could not be read
+  // come back as a second list element rather than as part of this line: the
+  // window says so in the user's language, which only the Tcl side can do.
+  char temp[200];
+  const int centisecs = timer.CentiSecs();
+  sprintf(temp, "%lu / %lu  (%d%c%02d s)",
+          static_cast<unsigned long>(filter->size()),
+          static_cast<unsigned long>(startFilterCount), centisecs / 100,
+          decimalPointChar, centisecs % 100);
+  char skipped[24];
+  snprintf(skipped, sizeof(skipped), "%lu",
+           static_cast<unsigned long>(missingRecords +
+                                      decodeFailures.load()));
+  Tcl_ResetResult(ti);
+  Tcl_Obj *const report = Tcl_NewListObj(0, nullptr);
+  Tcl_ListObjAppendElement(ti, report, Tcl_NewStringObj(temp, -1));
+  Tcl_ListObjAppendElement(ti, report, Tcl_NewStringObj(skipped, -1));
+  Tcl_SetObjResult(ti, report);
   return TCL_OK;
 }
 
@@ -8978,11 +9714,15 @@ errorT parsePattern(const char *str, patternT *patt) {
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_search_material:
 //    Searches by material and/or pattern.
-int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
-                       const char **argv) {
-  if (!db->inUse) {
+int sc_search_material(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
+                       int argc, const char **argv) {
+  if (!dbase->inUse) {
     return errorResult(ti, "Not an open database.");
   }
+  // As in the CQL scan: the progress callback evaluates Tcl, and a script it
+  // runs could close the base while this scan is still reading its index and
+  // game file.
+  BusyGuard busy(*dbase);
 
   uint minMoves = 0;
   uint minPly = 0;
@@ -9270,11 +10010,15 @@ int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
   msigFlipped = MATSIG_FlipColor(msig);
 
   Progress progress = UI_CreateProgress(ti);
+  // Creating the progress bar evaluates "::progressCallBack init" and leaves
+  // the error in the interpreter result when there is no such Tcl command (a
+  // headless run, the test harnesses), so the result is cleared before this
+  // command appends its own statistics to it.
+  Tcl_ResetResult(ti);
   Timer timer; // Start timing this search.
 
   char temp[250];
   Game *g = scratchGame;
-  HFilter filter = db->getFilter("dbfilter");
 
   // If filter operation is to reset the filter, reset it:
   if (filterOp == FILTEROP_RESET) {
@@ -9284,7 +10028,7 @@ int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
   size_t startFilterCount = filter->size();
 
   // Here is the loop that searches on each game:
-  gamenumT gameNum = 0, n = db->numGames();
+  gamenumT gameNum = 0, n = dbase->numGames();
   for (; gameNum < n; gameNum++) {
     if ((gameNum % 1000) == 0) { // Update the percentage done bar:
       if (!progress.report(gameNum, n))
@@ -9304,7 +10048,7 @@ int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
       filter.set(gameNum, 1);
     }
 
-    const IndexEntry *ie = db->getIndexEntry(gameNum);
+    const IndexEntry *ie = dbase->getIndexEntry(gameNum);
     if (ie->GetLength() == 0) { // Skip games with no gamefile record
       filter.set(gameNum, 0);
       continue;
@@ -9359,7 +10103,7 @@ int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
     }
 
     // Now, the game must be loaded and searched:
-    auto bbuf = db->getGame(*ie);
+    auto bbuf = dbase->getGame(*ie);
     if (!bbuf) {
       continue;
     }
@@ -9826,8 +10570,9 @@ int sc_var_enter(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 ///  BOOK functions
 
 int sc_book(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
-  static const char *options[] = {"load",        "close",  "moves", "positions",
-                                  "movesupdate", "update", nullptr};
+  static const char *options[] = {"load",        "close",  "moves",    "positions",
+                                  "movesupdate", "update", "obrmoves", "ctg2obr",
+                                  nullptr};
   enum {
     BOOK_LOAD,
     BOOK_CLOSE,
@@ -9835,6 +10580,8 @@ int sc_book(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     BOOK_POSITIONS,
     BOOK_MOVES_UPDATE,
     BOOK_UPDATE,
+    BOOK_OBRMOVES,
+    BOOK_CTG2OBR,
   };
   int index = -1;
 
@@ -9860,6 +10607,12 @@ int sc_book(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
 
   case BOOK_MOVES_UPDATE:
     return sc_book_movesupdate(cd, ti, argc, argv);
+
+  case BOOK_OBRMOVES:
+    return sc_book_obrmoves(cd, ti, argc, argv);
+
+  case BOOK_CTG2OBR:
+    return sc_book_ctg2obr(cd, ti, argc, argv);
 
   default:
     return InvalidCommand(ti, "sc_book", options);
@@ -9958,6 +10711,9 @@ int sc_book_update(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     return errorResult(ti, "Usage: sc_book update <probs> slot");
   }
   uint slot = strGetUnsigned(argv[3]);
+  if (polyglot_is_obr(slot)) {
+    return errorResult(ti, "OpenBook Rich books are read-only");
+  }
   scid_book_update((char *)argv[2], slot);
   return TCL_OK;
 }
@@ -9971,9 +10727,94 @@ int sc_book_movesupdate(ClientData, Tcl_Interp *ti, int argc,
         ti, "Usage: sc_book movesupdate <moves> <probs> slot tempfile");
   }
   uint slot = strGetUnsigned(argv[4]);
-  scid_book_movesupdate((char *)argv[2], (char *)argv[3], slot,
-                        (char *)argv[5]);
+  if (polyglot_is_obr(slot)) {
+    return errorResult(ti, "OpenBook Rich books are read-only");
+  }
+  if (scid_book_movesupdate((char *)argv[2], (char *)argv[3], slot,
+                            (char *)argv[5]) != 0) {
+    // A failed rewrite used to report success: ::book::save then deleted the
+    // tempfile and refreshed the window as if the book had been written.
+    return errorResult(ti,
+                       "The book was not saved: the write failed (a book must "
+                       "keep at least one entry)");
+  }
   return TCL_OK;
+}
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_book_ctg2obr:
+//    Converts a ChessBase CTG book (.ctg with its .cto and .ctb) to an
+//    OpenBook Rich (.obr) book, reporting progress to the UI.
+//    Returns a summary of the conversion; raises an error if it fails.
+//    Returns {} if the user cancelled it.
+int sc_book_ctg2obr(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  if (argc != 4) {
+    return errorResult(ti, "Usage: sc_book ctg2obr ctgfile obrfile");
+  }
+  Progress progress = UI_CreateProgress(ti);
+  std::string result;
+  if (ctg2obr(argv[2], argv[3],
+              [&](size_t done, size_t total) { return progress.report(done, total); },
+              result)) {
+    return UI_Result(ti, OK, result.c_str());
+  }
+  if (result.empty()) {
+    return TCL_OK;
+  }
+  return UI_Result(ti, ERROR_BadArg, result);
+}
+
+// sc_book_obrmoves:
+//    Statistics of the current position in an OpenBook Rich (.obr) book.
+//    Returns {} if the slot is not an .obr book or the position is not in it,
+//    otherwise {transform posStats moves} where
+//      posStats = {games whiteWins draws blackWins avgElo perf recommendation}
+//      moves    = list of {san nag flags hasStats score games whiteWins draws
+//                          blackWins avgElo perf recommendation}
+//    score is the percentage scored by the side that plays the move.
+int sc_book_obrmoves(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  if (argc != 3) {
+    return errorResult(ti, "Usage: sc_book obrmoves slot");
+  }
+  uint slot = strGetUnsigned(argv[2]);
+  char boardStr[100];
+  db->game->GetCurrentPos()->PrintFEN(boardStr);
+  PolyglotObrPos pos;
+  std::vector<PolyglotObrMove> moves;
+  if (!polyglot_obr_moves(boardStr, slot, pos, moves)) {
+    return TCL_OK;
+  }
+  UI_List pstats(7);
+  pstats.push_back(static_cast<int>(pos.stats.games));
+  pstats.push_back(static_cast<int>(pos.stats.white_wins));
+  pstats.push_back(static_cast<int>(pos.stats.draws));
+  pstats.push_back(static_cast<int>(pos.stats.black_wins));
+  pstats.push_back(pos.stats.avg_rating);
+  pstats.push_back(pos.stats.performance);
+  pstats.push_back(pos.stats.recommendation);
+  UI_List mlist(moves.size());
+  for (const auto &m : moves) {
+    UI_List e(13);
+    e.push_back(m.san.c_str());
+    e.push_back(m.nag);
+    e.push_back(m.flags);
+    e.push_back(m.has_stats ? 1 : 0);
+    char sc[32];
+    std::snprintf(sc, sizeof sc, "%.1f", m.score);
+    e.push_back(static_cast<const char *>(sc));
+    e.push_back(static_cast<int>(m.stats.games));
+    e.push_back(static_cast<int>(m.stats.white_wins));
+    e.push_back(static_cast<int>(m.stats.draws));
+    e.push_back(static_cast<int>(m.stats.black_wins));
+    e.push_back(m.stats.avg_rating);
+    e.push_back(m.stats.performance);
+    e.push_back(m.stats.recommendation);
+    mlist.push_back(e);
+  }
+  UI_List res(3);
+  res.push_back(pos.transform);
+  res.push_back(pstats);
+  res.push_back(mlist);
+  return UI_Result(ti, OK, res);
 }
 //////////////////////////////////////////////////////////////////////
 /// END of tkscid.cpp

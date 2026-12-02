@@ -102,8 +102,6 @@ menuText k EditFirst "첫 번째 변형 만들기" 5 \
   {변형을 목록의 첫 번째 항목으로 승격}
 menuText k EditMain "변형을 메인 라인으로 승격" 21 \
   {변형을 메인 라인으로 승격}
-menuText k EditTrial "변형을 실시한다" 0 \
-  {보드에서 아이디어를 테스트하기 평가판 모드 시작/중지}
 menuText k EditStrip "조각" 3 {이 게임의 댓글이나 변형을 제거하세요.}
 menuText k EditUndo "실행 취소" 0 {현재 변경 취소}
 menuText k EditRedo "다시 실행" 0 {마지막 게임 변경 다시 실행}
@@ -164,10 +162,13 @@ menuText k PlayTournament "토너먼트 플레이..." 0 \
 # Search Menu:
 menuText k Search "찾다" 0
 menuText k SearchReset "필터 부분" 0 {모든 게임이 포함되어 있는지 확인하세요.}
+menuText k SearchResetAll "열려 있는 모든 데이터베이스에서 필터 재설정" 0 {각 공개 데이터베이스의 필터에 모든 게임을 포함합니다.}
 menuText k SearchNegate "낚시 분야" 0 {제외된 게임만을 포함하여 낚시를 재개하세요.}
 menuText k SearchCurrent "현재 보드..." 0 {현재 보드 위치 검색}
 menuText k SearchHeader "헤더..." 0 {헤더(플레이어, 이벤트 등) 정보로 검색}
 menuText k SearchMaterial "있다/패턴..." 0 {재료 또는 보드 검색}
+menuText k SearchMoves "이동..." 0 {메인 라인에서 일련의 동작 검색}
+menuText k SearchCQL "CQL..." 0 {Chess Query Language 쿼리로 검색}
 menuText k SearchComments "댓글 검색..." 0 {현재 필터에서 게임의 댓글을 검색하세요.}
 menuText k SearchUsing "파일 검색 사용 중..." 0 {SearchOptions 파일을 사용하여 검색}
 
@@ -247,14 +248,13 @@ menuText k ToolsTracker "조각 추적기"  6 {조각 추적기 창구}
 menuText k ToolsTraining "훈련"  0 {훈련도구(전술, 부활,...)}
 menuText k ToolsPlayVsEngine "플레이 대 엔진"  0 {체스 엔진과 게임을 해보세요}
 menuText k ToolsTrainOpenings "재개"  0 {레퍼토리로 훈련하기}
-menuText k ToolsTrainReviewGame "게임평론"  0 {게임에서 동작하는 동작을 취하기}
 menuText k ToolsTrainTactics "전술"  0 {문제 해결 전술}
-menuText k ToolsTrainCalvar "변형작업"  0 {변형훈련}
 menuText k ToolsTrainFindBestMove "최선의 운동 찾기"  0 {최선의 운동 찾기}
 menuText k ToolsTrainFics "FICS에서 플레이"  0 {freechess.org에서 플레이하세요}
 menuText k ToolsEngineTournament "엔진으로"  0 {체스 엔진 간 토너먼트 시작}
 menuText k ToolsTimeAnalysis "시간분석" 0 {현재 게임의 시계 시간 그래프 표시}
 menuText k ToolsBookTuning "책은" 0 {책은}
+menuText k ToolsCtgConvert "CTG를 OBR로 변환..." 0 {ChessBase CTG 책을 OpenBook Rich(.obr) 책으로 변환}
 menuText k ToolsRapidAnnotate "점수 그래프에 주석 달기" 0 {엔진 점수 그래프의 평가 및 주석을 현재 게임에 기록합니다(Ctrl+Shift+A).}
 menuText k ToolsDownloadTWIC "TWIC 다운로드" 0 {최신 The Week In Chess(TWIC) 게임을 다운로드하세요.}
 menuText k ToolsConnectHardware "하드웨어 연결" 8 {외부 하드웨어 연결}
@@ -289,6 +289,8 @@ menuText k ToolsExpFilterRTF "필터를 RTF 파일로 내보내기..." 17 \
 menuText k ToolsImportOne "하나의 PGN 게임 가져오기..." 0 \
   {PGN 텍스트에서 게임을 가져오기}
 menuText k ToolsImportFile "PGN 파일을 가져오려면..." 7 {PGN 파일을 가져오기}
+menuText k ToolsConvertFolder "폴더를 Scid 데이터베이스로 변환..." 0 \
+  {폴더의 각 PGN 및 ChessBase 파일에서 Scid 데이터베이스 생성}
 menuText k FileImportRTF "RTF 게임 가져오기..." 0 \
   {scidCommunity에서 생성된 RTF 파일에서 게임 가져오기}
 menuText k ToolsStartEngine1 "엔진 1 시동" 13  {엔진 1}
@@ -298,6 +300,7 @@ menuText k ToolsCaptureBoard "현재 캡처 중..." 5  {현재 보드를 이미�
 # Play menu
 menuText k Play "플레이" 0
 menuText k LichessPuzzles "리치 퍼즐" 0 {Lichess 퍼즐을 대화식으로 해결하세요}
+menuText k Woodpecker "딱따구리 방법" 0 {주기에 따른 전술 훈련: 동일한 세트, 매번 더 빨라짐}
 
 # --- Correspondence Chess
 menuText k CCResign "기권" 1 {사임(이메일을 통하지 않음)}
@@ -314,6 +317,8 @@ translate k OptionsBGW {키보드의 컨트롤러 선택}
 translate k OptionsBoardGraphicsText {및 검은색 사각형에 대한 흰색 파일을 선택합니다.}
 menuText k OptionsBoardNames "내 플레이어 이름..." 0 {내 플레이어 이름 편집}
 menuText k OptionsExport "." 0 {대응 옵션 변경}
+menuText k OptionsExportPGNText "PGN 파일 텍스트" 0
+menuText k OptionsExportHTMLText "HTML 파일 텍스트" 0
 menuText k OptionsFonts "에" 0 {변경되었습니다}
 menuText k OptionsFontsRegular "행동인" 0 {일반 변경}
 menuText k OptionsFontsMenu "메뉴" 0 {메뉴 변경}
@@ -357,6 +362,7 @@ menuText k OptionsMovesGlossOfDanger "색상으로 구분된 위험의 점" 0 {�
 translate k OptionsGlistWheelRows {휠 노치당 행}
 translate k OptionsMovesTreeDepth {기본적으로 트리 창 이동 범위}
 translate k OptionsMovesEnginePvLength {엔진 PV 표시 길이}
+translate k OptionsMovesEngineHistory {엔진 검색 기록 표시}
 menuText k OptionsNumbers "숫자 형식" 0 {숫자 형식 선택}
 menuText k OptionsTheme "주제" 0 {인터페이스 변경 모양}
 menuText k OptionsWindows "다루다" 0 {창옵션}
@@ -365,6 +371,7 @@ menuText k OptionsResources "됐습니다..." 0 {파일 및 폴더 선택}
 menuText k OptionsWindowsDock "우창" 0 {Dock Window(다시 시작해야 함)}
 menuText k OptionsWindowsSaveLayout "저장하여" 0 {저장하여}
 menuText k OptionsWindowsRestoreLayout "대체" 0 {대체}
+menuText k OptionsLayoutDefault "1(기본값)" 0
 menuText k OptionsWindowsShowGameInfo "게임 정보 표시" 0 {게임 정보 표시}
 menuText k OptionsWindowsAutoLoadLayout "첫 번째 페이지 자동 로드" 0 {시작 시 첫 번째 항목 자동 로드}
 menuText k OptionsECO "친환경 파일" 7 {ECO 분류 파일 로드}
@@ -498,11 +505,11 @@ translate k LichessPuzzlesViewSolution {솔루션 보기}
 translate k LichessPuzzlesHintMsg {%s의 작품을 보세요.}
 translate k LichessPuzzlesSolutionMsg {해결책:\n%s}
 translate k LichessPuzzlesDifficulty {어려움:}
-translate k LichessPuzzlesDiffEasiest {가장 쉬운}
-translate k LichessPuzzlesDiffEasiestThenNormal {가장 쉬우며 그 다음은 보통}
-translate k LichessPuzzlesDiffNormal {정상}
-translate k LichessPuzzlesDiffNormalThenHardest {보통, 그 다음이 가장 어렵다}
-translate k LichessPuzzlesDiffHardest {가장 어렵다}
+translate k LichessPuzzlesDiffEasiest {매우 쉬움}
+translate k LichessPuzzlesDiffEasier {쉬움}
+translate k LichessPuzzlesDiffNormal {보통}
+translate k LichessPuzzlesDiffHarder {어려움}
+translate k LichessPuzzlesDiffHardest {매우 어려움}
 translate k LichessPuzzlesColor {다음과 같이 플레이하세요:}
 translate k LichessPuzzlesNextColor {다음 퍼즐 색상:}
 translate k LichessPuzzlesSideToMove {이동할 면}
@@ -517,6 +524,233 @@ translate k LichessPuzzlesClock {시계}
 translate k LichessPuzzlesRated {정격}
 translate k LichessPuzzlesGame {게임}
 translate k LichessPuzzlesNoNew {이 설정에 대한 새로운 퍼즐을 찾을 수 없습니다.\n\n테마, 난이도 또는 퍼즐 색상을 변경해 보세요.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate k WoodpeckerTitle {딱따구리 방법}
+translate k WoodpeckerColName {세트}
+translate k WoodpeckerColExercises {수업 과정}
+translate k WoodpeckerColCycle {주기}
+translate k WoodpeckerColProgress {이번 사이클}
+translate k WoodpeckerColLast {마지막 세션}
+translate k WoodpeckerColDays {날}
+translate k WoodpeckerColTime {해결 시간}
+translate k WoodpeckerColResults {해결/실패}
+translate k WoodpeckerColPct {점수}
+translate k WoodpeckerColDate {날짜}
+translate k WoodpeckerColDuration {지속}
+translate k WoodpeckerColPoints {전철기}
+translate k WoodpeckerNew {새로운 세트...}
+translate k WoodpeckerOpenDatabase {퍼즐 데이터베이스 열기}
+translate k WoodpeckerTrain {기차}
+translate k WoodpeckerEvaluate {평가하다...}
+translate k WoodpeckerStats {통계}
+translate k WoodpeckerDelete {삭제}
+translate k WoodpeckerContinue {계속(Enter)}
+translate k WoodpeckerSessionOptions {세션}
+translate k WoodpeckerAutoPause {각 운동 후에 일시 중지}
+translate k WoodpeckerNoIdlePause {유휴 상태일 때 멈추지 마세요(시계는 계속 작동합니다)}
+translate k WoodpeckerPausedAfter {운동 후 일시 중지되었습니다. 솔루션을 단계별로 진행한 다음 계속(Enter)을 누르십시오.}
+translate k WoodpeckerPause {정지시키다}
+translate k WoodpeckerResume {재개하다}
+translate k WoodpeckerEnd {세션 종료}
+translate k WoodpeckerNoSets {아직 설정되지 않음: Scid에 포함된 퍼즐로 시작하거나 Lichess에서 더 많은 퍼즐을 다운로드하거나 PGN 책을 사용하려면 New set을 누르십시오.}
+translate k WoodpeckerUnrated {%d 중 %d 연습문제에는 ! / !! 점수: 보너스를 얻기 위해 세트를 평가합니다(이전 세션도 다시 채점됩니다).}
+translate k WoodpeckerCycleOver {사이클 %d이 완료되었습니다. %s까지 휴식을 취한 후 반나절로 다음 주기가 시작됩니다.}
+translate k WoodpeckerCycleLine {주기 %d: %d/%d 완료, %d일 계획, 마감일 %s.}
+translate k WoodpeckerQuotaLine {오늘: %d 중 %d 운동.}
+translate k WoodpeckerQuotaRaised {조금 뒤쳐졌네요. 오늘의 목표는 %d 대신에 %d.}
+translate k WoodpeckerDeadlineMoved {휴식 시간 이후 마감일은 %d일씩 %s로 변경되었습니다. 일일 목표는 %d입니다.}
+translate k WoodpeckerOverStretch {주기가 계획된 길이의 두 배에 도달했습니다. 마감일은 %s에 유지되고 일일 목표는 %d입니다.}
+translate k WoodpeckerDeleteAsk {세트 삭제 "%s" 데이터베이스와 통계로?}
+translate k WoodpeckerNewTitle {새로운 딱따구리 세트}
+translate k WoodpeckerName {이름}
+translate k WoodpeckerFromLichess {Lichess의 퍼즐}
+translate k WoodpeckerFromPuzzles {Scid에 포함된 퍼즐(등급 Lichess 퍼즐)}
+translate k WoodpeckerAdvanced {고급의}
+translate k WoodpeckerUseLichess {포함된 세트 대신 Lichess에서 퍼즐을 받으세요}
+translate k WoodpeckerPicking {퍼즐을 고르는 중...}
+translate k WoodpeckerShortAsk {오직 %d ~의 %d 요청된 퍼즐은 Scid에 포함된 퍼즐 중 귀하의 레벨에 남아 있습니다.
+
+다른 것을 다운로드하세요 %d 리체스에서?
+
+아니요: 발견된 퍼즐로 세트가 생성됩니다.}
+translate k WoodpeckerNoPuzzles {이 레벨, 테마 및 측면에는 퍼즐이 남아 있지 않습니다.}
+translate k WoodpeckerCount {수업 과정}
+translate k WoodpeckerDifficulty {어려움}
+translate k WoodpeckerTheme {주제}
+translate k WoodpeckerThemeMix {혼합(권장)}
+translate k WoodpeckerColor {옆}
+translate k WoodpeckerColor_both {둘 다}
+translate k WoodpeckerColor_white {하얀색}
+translate k WoodpeckerColor_black {검은색}
+translate k WoodpeckerToken {Lichess 토큰}
+translate k WoodpeckerFromFile {PGN 또는 Scid 데이터베이스(예: 책)}
+translate k WoodpeckerFileHelp {셋업 포지션에서 시작하는 각 게임은 연습이 됩니다. 메인 라인이 솔루션이고 변형은 무시됩니다. 작가님! 그리고 !! 보관됩니다.}
+translate k WoodpeckerDays1 {첫 번째 주기(일)}
+translate k WoodpeckerRestDays {주기 사이의 휴식(일)}
+translate k WoodpeckerDaysHelp {각각의 이후 주기는 이전 주기의 절반을 차지합니다. 목표는 매 주기마다 해결 시간을 절반으로 줄이는 것입니다.}
+translate k WoodpeckerLoad {에 대한 %d 하루에 운동하기 %d 날.}
+translate k WoodpeckerLoadOneDay {하루 동안 모든 %d 운동을 수행합니다.}
+translate k WoodpeckerLoadLeft {에 대한 %d 위해 하루에 운동을 한다 %d 일 남았습니다.}
+translate k WoodpeckerCircle {내부 원...}
+translate k WoodpeckerCircleTitle {내부 서클}
+translate k WoodpeckerCircleIntro {전체 세트를 볼 시간이 충분하지 않나요? 첫 번째 운동만 유지하세요. 이 운동은 주기가 되며 일반적인 휴식일과 통계를 사용하여 원하는 만큼 자주 반복할 수 있습니다. 아무것도 삭제되지 않습니다. 다른 연습은 사용자가 무엇을 할지 결정할 때까지 기다립니다.}
+translate k WoodpeckerCircleSize {서클에서의 운동}
+translate k WoodpeckerCircleOf {%d의}
+translate k WoodpeckerCircleDaysLeft {주기의 남은 일수 %d}
+translate k WoodpeckerCircleDaysNext {주기 %d의 일수}
+translate k WoodpeckerCircleRest {다른 %d 연습:}
+translate k WoodpeckerCircleKeep {이 세트에 넣어두세요}
+translate k WoodpeckerCircleMove {지금 새 세트로 옮기세요}
+translate k WoodpeckerCircleGive {포함된 퍼즐로 돌려주세요}
+translate k WoodpeckerCircleKeepHelp {추천합니다. 그들은 ! 그리고 !! 그리고 사이클에서 제외됩니다. 나중에 Inner Circle을 사용하여 엽니다...: 그런 다음 서클 뒤에 옵니다.}
+translate k WoodpeckerCircleMoveHelp {그들은 그들 자신의 일정에 따라 훈련을 받은 그들 자신의 집합이 됩니다. 이 세트는 원만 유지합니다.}
+translate k WoodpeckerCircleGiveHelp {그들은 이 세트를 영원히 남겨두고 새로운 세트가 그들을 다시 그릴 수 있습니다. 그들에 대한 귀하의 통계는 그대로 유지됩니다.}
+translate k WoodpeckerCircleOpenNow {이 주기는 원을 마친 다음 %d 열린 연습을 계속합니다. 이후의 모든 주기는 그 순서를 유지합니다. 즉, 원이 먼저, 그 다음이 다른 것입니다.}
+translate k WoodpeckerCircleOpenNext {사이클 %d부터 모든 사이클에는 모든 %d 운동이 포함됩니다. 먼저 원을 그린 다음 열린 운동을 합니다.}
+translate k WoodpeckerCircleNewName {새 세트의 이름}
+translate k WoodpeckerCircleStart {서클을 시작하세요}
+translate k WoodpeckerCircleState {이 세트는 내부 서클, 즉 첫 번째 %d 운동을 훈련합니다. 다른 %d은 잠겨 있습니다. 그들에게 무슨 일이 일어나야 할까요?}
+translate k WoodpeckerCircleOpenHere {원 뒤에 이 세트로 열어보세요.}
+translate k WoodpeckerCircleOpenMove {새 세트로 이동}
+translate k WoodpeckerCircleOpenGive {포함된 퍼즐로 돌려주세요}
+translate k WoodpeckerCircleOpen {열려 있는}
+translate k WoodpeckerCircleGiveAsk {%d 연습문제를 포함된 퍼즐에 다시 제공하시겠습니까? 그들은 이 세트를 영원히 남겨두고(통계는 유지됨) 새 세트에서 다시 그릴 수 있습니다.}
+translate k WoodpeckerCirclePart {%s, 파트 2}
+translate k WoodpeckerCircleNote {내부 서클: 첫 번째 %d 운동을 훈련합니다. %d 더 많은 항목이 잠겨 있습니다(내부 원... 열려면).}
+translate k WoodpeckerCircleNone {이 사이클에는 내부 서클에 대한 운동 수가 너무 적습니다.}
+translate k WoodpeckerCircleMoved {%d 운동이 새로운 세트 "%s"로 이동되었습니다.}
+translate k WoodpeckerDanger {위험지대}
+translate k WoodpeckerReset {통계 재설정...}
+translate k WoodpeckerResetTitle {통계 재설정}
+translate k WoodpeckerResetAsk {마치 새로운 것처럼 사이클 1부터 "%s"를 다시 시작하시겠습니까?
+
+지금까지의 통계(%d 플레이한 운동)는 삭제되지 않고 세트의 폴더에 보관됩니다. "통계 복원"을 통해 다시 가져옵니다. 연습과 그들의! 그리고 !! 그대로 있어라. 내부 원이 제거되므로 사이클이 다시 전체 세트가 됩니다.}
+translate k WoodpeckerResetDo {다시 놓기}
+translate k WoodpeckerRestore {%s의 통계 복원...}
+translate k WoodpeckerRestoreAsk {%s에 남겨두었던 통계를 다시 가져오시겠습니까?}
+translate k WoodpeckerRestoreSwap {현재 실행된 운동(%d 운동)은 제자리에 보관되므로 다시 전환할 수 있습니다.}
+translate k WoodpeckerCreate {만들다}
+translate k WoodpeckerBadNumber {유효한 숫자가 아닙니다: %s}
+translate k WoodpeckerNoDifficulty {최소한 하나의 난이도와 여러 가지 연습을 선택하십시오.}
+translate k WoodpeckerDownloading {Lichess에서 퍼즐을 다운로드하는 중...}
+translate k WoodpeckerBuilding {세트의 데이터베이스 구축 중...}
+translate k WoodpeckerCreateFailed {세트를 생성할 수 없습니다:
+%s}
+translate k WoodpeckerCreated {생성된 세트: %d 운동.}
+translate k WoodpeckerFewer {리치가 준 %d ~의 %d 퍼즐이 요청되었습니다.}
+translate k WoodpeckerNoFile {%s을(를) 읽을 수 없습니다.}
+translate k WoodpeckerSkipped {%d 게임을 건너뛰었습니다(설정 위치가 없거나 이동이 없음).}
+translate k WoodpeckerMarksIncluded {열쇠가 움직인다! 그리고 !! 이미 표시되어 있으므로 시작할 수 있습니다. 메뉴에서 자체 엔진을 사용하여 세트를 계속 평가할 수 있습니다.}
+translate k WoodpeckerEvalRecommended {지금 리뷰로 평가해 보시겠어요? 적극 권장합니다. 키 동작을 표시합니다! 및 !!는 보너스 포인트를 획득합니다. 운동당 약 1초가 소요되며 나중에 수행할 수도 있습니다.}
+translate k WoodpeckerLevel_easiest {가장 쉬운}
+translate k WoodpeckerLevel_easier {더 쉽게}
+translate k WoodpeckerLevel_normal {정상}
+translate k WoodpeckerLevel_harder {더 세게}
+translate k WoodpeckerLevel_hardest {가장 어렵다}
+translate k WoodpeckerEvalBusy {평가가 이미 실행 중입니다.}
+translate k WoodpeckerSomeAnnotated {주석이 이미 에 있습니다. %d ~의 %d 수업 과정. 리뷰로 다른 항목을 완료하시겠습니까, 아니면 리뷰로 모든 항목을 덮어쓰시겠습니까?}
+translate k WoodpeckerComplete {리뷰를 완료하세요}
+translate k WoodpeckerOverwrite {리뷰로 덮어쓰기}
+translate k WoodpeckerAllAnnotated {모든 %d 운동에는 이미 주석이 달려 있으므로 검토는 선택 사항입니다. 작성자의 표시를 리뷰의 표시로 덮어쓰시겠습니까?}
+translate k WoodpeckerKeep {주석을 유지하세요}
+translate k WoodpeckerEvaluating {세트 평가 중...}
+translate k WoodpeckerEvalPhase_deep {검토: 솔루션 검색}
+translate k WoodpeckerEvalPhase_shallow {검토: 어떤 움직임이 분명한지}
+translate k WoodpeckerEvalPhase_write {마크 쓰기}
+translate k WoodpeckerEvalDone {평가 완료: %d 연습; %d 표시된 움직임 ! !!로 표시된 %d는 %d 중에서 찾기로 이동합니다.}
+translate k WoodpeckerNoEngine {UCI 엔진이 구성되지 않았습니다(도구 > 엔진).}
+translate k WoodpeckerEvalAsk {이 엔진을 사용하여 %d 연습을 평가합니다.}
+translate k WoodpeckerOtherMode {또 다른 훈련이나 게임은 보드를 사용하는 것입니다.}
+translate k WoodpeckerDatabaseBusy {다른 게임이나 훈련이 보드를 사용하는 동안에는 세트의 데이터베이스를 읽을 수 없습니다. 완료한 후 다시 시도하세요.}
+translate k WoodpeckerDatabaseUnsaved {세트의 데이터베이스에 저장되지 않은 변경사항이 있습니다. 계속하기 전에 저장하거나 삭제하세요.}
+translate k WoodpeckerNoSlot {세션에 사용 가능한 데이터베이스 슬롯이 없습니다. 데이터베이스를 닫고 다시 시도하세요.
+(%s)}
+translate k WoodpeckerRestAsk {나머지 날은 %s에 끝납니다. 어쨌든 %d 사이클을 시작하시겠습니까?}
+translate k WoodpeckerUnratedShort {%d 연습은 평가되지 않습니다. 줄 수만 계산됩니다.}
+translate k WoodpeckerRes1 {해결됨}
+translate k WoodpeckerRes2 {실패한}
+translate k WoodpeckerPacePer {운동마다}
+translate k WoodpeckerPaceTarget {대상 %s s}
+translate k WoodpeckerCardStreak {줄}
+translate k WoodpeckerCardPoints {전철기}
+translate k WoodpeckerCardDeadline {사선}
+translate k WoodpeckerStreakSub {연속으로 청소하다}
+translate k WoodpeckerPointsSub {가능한}
+translate k WoodpeckerDaysLeft {일 남음}
+translate k WoodpeckerExercise {운동 %d ~의 %d}
+translate k WoodpeckerWhiteToMove {흰색으로 이동}
+translate k WoodpeckerBlackToMove {이동하려면 검정색}
+translate k WoodpeckerYourMove {당신의 움직임.}
+translate k WoodpeckerSolved {해결되었습니다!}
+translate k WoodpeckerFailed {실패한.}
+translate k WoodpeckerPoints {+%s / %s}
+translate k WoodpeckerNoMarks {(평가되지 않음: 아직 없음 ! / !! 보너스)}
+translate k WoodpeckerQuotaDone {오늘 목표달성! 계속하거나 세션을 종료하세요.}
+translate k WoodpeckerSolutionShown {보드나 카드에 있는 솔루션을 단계별로 진행한 다음 Enter 키를 누릅니다.}
+translate k WoodpeckerPaused {일시중지되었습니다.}
+translate k WoodpeckerAutoPaused {일시 중지됨: 2분 동안 움직이지 않습니다. 떨어져 있는 시간은 포함되지 않습니다.}
+translate k WoodpeckerSessionOver {세션 종료}
+translate k WoodpeckerCycleComplete {사이클 %d 완료!}
+translate k WoodpeckerSumDate {날짜}
+translate k WoodpeckerSumDuration {지속}
+translate k WoodpeckerSumExercises {운동 완료}
+translate k WoodpeckerSumPoints {%s ~의 %s 전철기}
+translate k WoodpeckerSumAvg {운동당 평균}
+translate k WoodpeckerSumQuota {오늘의 목표}
+translate k WoodpeckerSumCompare {이전 주기에 비해: %d 더 빠르고, %d 더 느리고, %d 오류가 수정되었으며, %d 새로운 오류가 발생했습니다.}
+translate k WoodpeckerSumReview {검토하려면: 운동 %s}
+translate k WoodpeckerCyclesTitle {사이클}
+translate k WoodpeckerSessionsTitle {세션}
+translate k WoodpeckerStatsNote {포인트는 평가 표시 %d를 사용합니다. 이전 세션은 동일한 점수로 다시 채점되므로 주기가 공정하게 비교됩니다.}
+translate k WoodpeckerNoData {아직 주기가 없습니다.}
+translate k WoodpeckerChartLegend {막대: 해결 시간 점선: 목표(이전 주기가 반으로 줄임)}
+translate k WoodpeckerTagline {같은 세트를 계속해서 더 빠르게 풀어보세요.}
+translate k WoodpeckerExit {세션에서 나가기}
+translate k WoodpeckerMore {더 많은 연습}
+translate k WoodpeckerToday {오늘}
+translate k WoodpeckerCycleShort {사이클 %d}
+translate k WoodpeckerDaysPlanned {%d일 예정}
+translate k WoodpeckerExercisesShort {수업 과정}
+translate k WoodpeckerDeadline {마감일 %s}
+translate k WoodpeckerHidden {여기에 해결책이 나타납니다.}
+translate k WoodpeckerSumCycle {주기}
+translate k WoodpeckerTokenSave {저장하고 확인하세요}
+translate k WoodpeckerTokenCreate {토큰 생성(범위 퍼즐:읽기)}
+translate k WoodpeckerTokenOk {✓ 토큰 작동: %s.}
+translate k WoodpeckerTokenRating {퍼즐 등급 %s.}
+translate k WoodpeckerTokenNoScope {이 토큰에는 puzzle:read 범위가 없습니다. 위의 링크를 사용하여 토큰을 만드세요.}
+translate k WoodpeckerTokenInvalid {Lichess는 이 토큰을 모릅니다.}
+translate k WoodpeckerTokenUnchecked {토큰을 확인할 수 없습니다(연결이 없습니까?). 그대로 사용됩니다.}
+translate k WoodpeckerTokenChecking {토큰 확인 중...}
+translate k WoodpeckerTokenMissing {토큰이 없나요? 위에 입력된 퍼즐 등급(Lichess 프로필, 퍼즐)으로도 작동합니다. 다운로드 속도가 느려지고 Lichess에서 이미 해결한 퍼즐이 나타날 수 있습니다. 토큰을 사용하면 더 빠릅니다.}
+translate k WoodpeckerPreset_automatic {자동(더 쉬움)}
+translate k WoodpeckerPreset_standard {표준(권장)}
+translate k WoodpeckerPreset_challenge {도전적이다}
+translate k WoodpeckerPreset_tough {힘들다 (대부분 당신의 수준 이상)}
+translate k WoodpeckerPreset_custom {관습...}
+translate k WoodpeckerPresetHelp_automatic {대부분 간단한 전술, 한 번에 보는 것이 이 책의 첫 번째 목표이다.}
+translate k WoodpeckerPresetHelp_standard {4분의 1은 더 쉬우며, 대부분은 귀하의 수준에 가깝고, 몇 가지 더 어려운 것은 책의 초급 및 중급 섹션의 비율입니다.}
+translate k WoodpeckerPresetHelp_challenge {자신의 레벨 주변 및 그 이상, 강력한 플레이어를 위한 것입니다(책의 고급 섹션과 같은).}
+translate k WoodpeckerPresetHelp_tough {스트레칭을 원하는 강력한 플레이어의 경우 대부분 레벨보다 훨씬 높습니다.}
+translate k WoodpeckerPresetHelp_custom {각 Lichess 레벨의 점유율을 직접 선택하세요.}
+translate k WoodpeckerPresetRating {레벨은 Lichess 퍼즐 등급(%s)을 기준으로 합니다.}
+translate k WoodpeckerPresetNoRating {레벨은 Lichess 퍼즐 등급에 따라 달라집니다.}
+translate k WoodpeckerRatingAsk {당신의 Lichess 퍼즐 평가}
+translate k WoodpeckerBadRating {Lichess 퍼즐 등급(400-3200)을 입력하세요. 이는 퍼즐 아래의 Lichess 프로필에 있습니다.}
+translate k WoodpeckerPresetStated {레벨은 입력한 등급(%s)을 기준으로 합니다.}
+translate k WoodpeckerDataDir {Woodpecker Method 데이터 폴더(비어 있음: Scid 자체)}
+translate k WoodpeckerNoDataDir {딱따구리 데이터 폴더를 찾을 수 없습니다.\n%s\n\n드라이브가 연결되어 있습니까? 폴더는 옵션 > 리소스에서 설정됩니다.}
+translate k WoodpeckerDataDirMove {%d 딱따구리 세트는 이전 데이터 폴더에 있습니다:\n%s\n\n새 폴더로 이동하시겠습니까?\n%s\n\n아니요: 새 폴더는 비어 있게 시작되고 세트는 그대로 유지됩니다.}
+translate k WoodpeckerDataDirHasSets {새 데이터 폴더에는 이미 %d 세트가 있습니다(다른 컴퓨터에서 동기화되었나요?):\n%s\n\nScid는 이를 사용합니다. 이전 폴더 세트는 다음 위치에 유지됩니다.\n%s}
+
+# Board screenshot
+menuText k ToolsScreenshot "보드 스크린샷" 0 \
+  {현재 보드 위치를 PNG 이미지로 저장}
+translate k ScreenshotTitle {보드 스크린샷}
+translate k ScreenshotFileType {PNG 이미지}
+translate k ScreenshotOverwrite {해당 이름의 파일이 이미 존재합니다. 덮어쓰시겠습니까?}
+translate k ScreenshotError {스크린샷을 저장할 수 없습니다.}
+translate k ScreenshotSaved {보드 스크린샷이 저장되었습니다:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -624,6 +858,9 @@ translate k Preview {미리보기}
 translate k Revert {되돌리기}
 translate k Rename {이름이}
 translate k Save {저장}
+translate k Presets {사전 설정}
+translate k SavePreset {검색 사전 설정 저장}
+translate k PresetName {사전 설정 이름:}
 translate k Search {찾다}
 translate k Stop {정지}
 translate k Store {저장}
@@ -678,6 +915,8 @@ translate k Deleted {삭제됨}
 translate k SearchResults {검색결과}
 translate k OpeningTheDatabase {데이터베이스}
 translate k Database {변수}
+translate k MenuDatabaseSlot {베이스 %d: %s}
+translate k MenuImportIntoSlot {%d로: %s}
 translate k Filter {핀}
 translate k noGames {게임 없음}
 translate k allGames {모든 게임}
@@ -694,6 +933,7 @@ translate k ImportStripComments {수입 게임에서 댓글 제거}
 translate k Clipbase {클립베이스}
 translate k NoWritableDatabases {쓰기 가능한 데이터베이스가 열려 있지 않습니다. 먼저 데이터베이스를 열거나 생성하세요.}
 translate k Imported {수입됨}
+translate k Updated {업데이트됨}
 translate k Into {~ 안으로}
 translate k Skipped {건너뛰었습니다.}
 translate k DuplicateGame {중복 게임}
@@ -739,7 +979,7 @@ translate k PInfoMostWhite {흰색으로 재개 일반}
 translate k PInfoMostBlack {블랙으로 가장 일반적인}
 translate k PInfoRating {내역을 평가해}
 translate k PInfoBio {전기}
-translate k PInfoEditRatings {편집하다}
+translate k PInfoEditInfo {정보 편집}
 translate k PInfoEloFile {파일}
 
 # Tablebase information:
@@ -790,6 +1030,8 @@ menuText k TreeOptFastmode "빠른 모드" 0 {업데이트를 빠른 편집할 �
 menuText k TreeOptFastAndSlowmode "빠른 속도감 있는 모드" 0 {빠른 모드, 업데이트를 수축하는 모드}
 menuText k TreeOptStartStop "자동 새로고침" 0 {Tree Window의 자동 새로 고침을 전환합니다.}
 menuText k TreeOptLock "잠그다" 0 {현재 데이터베이스에 대한 트리 잠금/잠금 해제}
+menuText k TreeOptAutoLoadMask "마지막 마스크 자동 로드" 0 \
+  {트리 창이 열리면 가장 최근에 사용한 마스크를 자동으로 엽니다.}
 menuText k TreeOptTraining "훈련" 0 {트리 훈련 모드기/끄기}
 menuText k TreeOptDepth "치수 이동" 0 {트리에 표시할 반 이동 전화(1-4)}
 menuText k TreeOptAutosave "자동 저장 파일" 0 \
@@ -809,6 +1051,8 @@ translate k TreeTrainingMoveNotInBase {이 이동은 데이터베이스에 없�
 translate k LockTree {잠그다}
 translate k TreeDepth {트리(반쯤 이동):}
 translate k TreeLocked {잠긴}
+translate k TreeTimingSearch {찾다}
+translate k TreeTimingStats {통계}
 translate k TreeBest {의}
 translate k TreeBestGames {최고의 나무 게임}
 translate k TreeFindAnyAnn {모든 주석}
@@ -940,33 +1184,24 @@ translate k PgnOptColumn "열 스타일(한 줄에 한 번씩 이동)"
 translate k PgnOptSpace "이동 번호 뒤의 공백"
 translate k PgnOptStripMarks "컬러 사각형/화살표 코드 제거"
 translate k PgnOptBoldMainLine "메인 라인 이동에 굵은 텍스트 사용"
+translate k PgnOptCenter "중심 현재 이동"
 
 # Analysis window:
-translate k AddVariation {변형 추가}
 translate k AddAllVariations {모든 변형}
 translate k AddMove {이동 추가}
+translate k RemoveMove {이동 제거}
 translate k Annotate {달기}
-translate k ShowAnalysisBoard {분석판표시}
-translate k ShowInfo {엔진 정보 표시}
 translate k FinishGame {게임 종료}
-translate k FinishGameSlot2Warning {엔진 슬롯 2는 열려 있는 분석 창에서 이미 사용 중입니다.\n\nFinish Game은 엔진 슬롯 1과 2를 사용하며 해당 엔진을 제어할 수 있습니다. 계속하다?}
-translate k StopEngine {엔진 정지}
 translate k StartEngine {엔진의 변화}
 translate k LockEngine {엔진을 현재 위치로 고정}
 translate k AnalysisCommand {분석}
 translate k PreviousChoices {이전 선택}
 translate k AnnotateTime {이동당시간(초)}
-translate k AnnotateWhich {변형 추가}
 translate k AnnotateAll {측면으로 이동하는 경우}
-translate k AnnotateAllMoves {모든 움직임에 대한 설명}
 translate k AnnotateWhite {흰색 이동에만 해당}
 translate k AnnotateBlack {검정색 이동에만 해당}
-translate k AnnotateBlundersOnly {게임 이동이 연결된 경우}
 translate k AnnotateBlundersOnlyScoreChange {설문조사에 오류가 발생하여 다음과 같이 변경되었습니다.}
-translate k BlundersThreshold {경계점}
-translate k ScoreAllMoves {모든 운동에 점수를 매기세요}
 translate k LowPriority {CPU 우선순위}
-translate k ClickHereToSeeMoves {동작을 실시간으로 여기를 클릭하세요}
 translate k ConfigureInformant {제보자 가치}
 translate k Informant!? {특히 운동}
 translate k Informant? {운동하는}
@@ -976,8 +1211,6 @@ translate k Informant+= {흰색이 유리함}
 translate k Informant+/- {사실은 확실한 장점이 있습니다}
 translate k Informant+- {이 결정적인 이점을 가지고 있습니다.}
 translate k Informant+-- {유니폼에는 장점이 있습니다.}
-translate k AutoComment {자동댓글}
-translate k AutoCommentTooltip {현재 위치에 대한 AI 설명 생성}
 translate k AnalysisAutoCommentTooltip {전체 게임에 대한 AI 설명 생성}
 translate k MoveLabelBest {최선}
 translate k MoveLabelExcellent {훌륭함}
@@ -1012,9 +1245,9 @@ translate k ReviewVarLines {기록할 변화}
 translate k ReviewVarCp {변화 폭 (cp)}
 translate k ReviewMoveWait {검토 깊이를 기다림}
 translate k ReviewMovetime {시간 한도 (ms)}
+translate k ReviewCloudEval {Cloud pre-pass}
+translate k ReviewEstimatedRating {퍼포먼스 레이팅 (이 대국 기준)}
 translate k ReviewOpeningMoves {오프닝 동작}
-translate k StopNow {Stop now}
-translate k StopAfterThisGame {Stop after this game}
 translate k ReviewFromPreset {%s (엔진 프리셋에서)}
 translate k ReviewProgress {국면 %s / %s 검토 중}
 translate k ReviewWaitForDepth {깊이 %s 대기 중}
@@ -1031,7 +1264,7 @@ translate k ReviewCoachLevelLabel {수준}
 translate k ReviewCoachOpeningLabel {열기}
 translate k ReviewCoachPhase {%d-%d 이동 - 정확도 W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate k ReviewReportMarker {게임 리뷰}
-translate k ReviewReportSide {%s: %s%% 정확도, ACPL %d, 예상 Elo %d}
+translate k ReviewReportSide {%s: %s%% 정확도, ACPL %d}
 translate k ReviewReportLabels {%s 레이블: %s}
 translate k ReviewReportKeyMoments {주요 순간: %s}
 translate k ReviewReportPhases {단계: %s}
@@ -1048,6 +1281,25 @@ translate k OtherBookMoves {반대의 책}
 translate k OtherBookMovesTooltip {상대방이 대답장을 한 동작}
 translate k Alphabetical {알파벳순}
 translate k BookCount {서적}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate k ObrBookMove {이동하다}
+translate k ObrBookGames {계략}
+translate k ObrBookFrequency {빈도}
+translate k ObrBookScore {점수}
+translate k ObrBookWDB {W/D/B%}
+translate k ObrBookElo {엘로}
+translate k ObrBookPerf {성능}
+translate k ObrBookNoStats {(통계 없음)}
+translate k ObrBookDetail {%s %d 게임(주파수 %.1f%%): +%d =%d -%d (흰색/무승부/검정색) 점수 %.1f%% Elo %s 성능 %s 색상 %s 플래그 0x%02X}
+translate k ObrColourRed {빨간색}
+translate k ObrColourBlue {파란색}
+translate k ObrColourGreen {녹색}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate k CtgChooseSource {CTG 책(.ctg)을 선택하십시오. 해당 .cto 및 .ctb 파일은 동일한 폴더에 있어야 합니다.}
+translate k CtgChooseDest {OBR 책(.obr)을 저장할 위치를 선택하세요.}
+translate k CtgConverting {변환 중}
+translate k CtgConvertDone {저장된 책:}
 
 # Configure Engines dialog:
 translate k EngineList {엔진 구성}
@@ -1074,6 +1326,17 @@ translate k EngineClone {현재 엔진의 활동을 참여합니다.}
 translate k EngineDuplicate {복제}
 translate k EngineDelete {현재 엔진 삭제}
 translate k EngineOpenWindow {엔진 창 열기}
+translate k EngineShortcut {지름길}
+translate k EngineShortcutNone {없음}
+translate k EngineShortcutWindow {창 %s (%s)}
+translate k EngineShortcutKeys {단축키}
+translate k EngineShortcutKeysHelp {각 엔진 창을 시작하는 키를 선택하세요. 변경...을 누른 다음 원하는 키 조합을 누르세요. 다른 명령에서 이미 사용된 키는 거부됩니다.}
+translate k EngineShortcutChange {변화...}
+translate k EngineShortcutReset {F2 및 F3으로 재설정}
+translate k EngineShortcutPress {엔진 창 %s에 대한 새 키 조합을 누르십시오.\nEscape가 취소됩니다.}
+translate k EngineShortcutInUse {%s 키는 이미 다른 명령에서 사용되었습니다. 다른 것을 선택하세요.}
+translate k EngineShortcutUnsafe {기능 키 또는 Ctrl, Alt 또는 Command가 포함된 키 조합을 선택합니다.}
+translate k EngineShortcutReserved {해당 키는 운영 체제나 텍스트 편집을 위해 예약되어 있습니다. 다른 것을 선택하세요.}
 
 # PGN window menus:
 menuText k PgnFile "파일" 0
@@ -1090,6 +1353,7 @@ menuText k PgnOptColumn "열 스타일(한 라인에 한 쪽으로 이동)" 1
 menuText k PgnOptSpace "이동번호 뒤의 공백" 1
 menuText k PgnOptStripMarks "컬러 바코드/화살표 코드 제거" 1
 menuText k PgnOptBoldMainLine "메인 라인 이동에 대한 내용" 4
+menuText k PgnOptCenter "중심 현재 이동" 7
 menuText k PgnColor "그림 물감" 0
 menuText k PgnColorHeader "헤더..." 0
 menuText k PgnColorAnno "이해가 안가..." 0
@@ -1173,7 +1437,6 @@ translate k GameLength {게임 길이}
 translate k FindGamesWith {플래그가 있는 게임 찾기}
 translate k StdStart {비표준 시작}
 translate k Promotions {프로모션}
-translate k Comments {댓글}
 translate k Variations {변형}
 translate k Annotations {해석하다}
 translate k DeleteFlag {명령어 삭제}
@@ -1267,6 +1530,8 @@ translate k GsortStore {가게}
 translate k GsortLoad {잼}
 
 # menu shown with right mouse button down on game list.
+translate k GlistRemoveSelectedFromFilter {필터에서 선택한 게임 제거}
+translate k GlistExportSelected {선택한 게임 내보내기...}
 translate k GlistRemoveThisGameFromFilter  {이 게임을 제거하세요}
 translate k GlistRemoveGameAndAboveFromFilter  {게임에서(및 그 밖의 모든 것)를 제거합니다.}
 translate k GlistRemoveGameAndBelowFromFilter  {게임(그리고 그 아래의 모든 항목)을 제거합니다.}
@@ -1391,6 +1656,9 @@ translate k Diagram {그렇지}
 # Board search:
 translate k BoardSearch {보드 검색}
 translate k FilterOperation {현재 핀에 대한 작업:}
+translate k SearchAllOpenDatabases {열려 있는 모든 데이터베이스}
+translate k SearchAllSkipped {오류가 발생하여 검색이 중지되었습니다. %d 열려 있는 데이터베이스가 검색되지 않았습니다.}
+translate k SearchResultGone {이 결과가 나온 대국은 더 이상 해당 데이터베이스에 없습니다.}
 translate k FilterAnd {AND(필터 제한)}
 translate k FilterOr {또는(필터에 추가)}
 translate k FilterIgnore {무시(필터링)}
@@ -1401,6 +1669,10 @@ translate k SearchBoardFiles {파일(동일한 자료, 동일한 파일의 모�
 translate k SearchBoardAny {모두(동일한 재질, 휴대폰 및 부품 어디에서나 가능)}
 translate k SearchInRefDatabase {참고자료 데이터베이스에서 검색}
 translate k LookInVars {다양한 변형 보기}
+
+# Moves search:
+translate k MovesSearchHint {SAN은 순서대로 이동합니다. e4 e5 Nf3. "?" 모든 단일 동작과 일치합니다.}
+translate k LastMoveIsMate {마지막 수는 메이트}
 
 # Material search:
 translate k MaterialSearch {자료검색}
@@ -1452,6 +1724,7 @@ translate k PatternDarkFian {다크스퀘어 피안체토(Bishop-b2 vs. Bishop-g
 translate k PatternFourFian {네 명의 피안체토(b2,g2,b7,g7의 주교)}
 
 # Game saving:
+translate k SaveExtraTagsHint {추가 태그: (예제 형식: 주석자 "Anand, V")}
 translate k Today {오늘}
 translate k ClassifyGame {게임을 구분하다}
 
@@ -1643,6 +1916,7 @@ translate k NameEditSelect {편집할 게임}
 translate k NameEditReplace {분리다}
 translate k NameEditWith {~와 함께}
 translate k NameEditMatches {찾기 항목: Ctrl+1~Ctrl+9를 입력 선택}
+translate k NameEditWildcard {이름 와일드카드: * = 모든 문자(1* = 1로 시작, *Whelan = Whelan으로 끝남)}
 
 # Check games window:
 translate k CheckGames {게임 확인}
@@ -1691,6 +1965,17 @@ translate k IndentVariations {성형 변형}
 translate k ExportColumnStyle {열 스타일(한 라인에 한 쪽으로 이동)}
 translate k ExportSymbolStyle {스타일 설명:}
 translate k ExportStripMarks {댓글에서 코너/화살표\n코드 제거}
+translate k OptionsExportEol {줄 끝:}
+translate k OptionsExportEolNative {토종의}
+translate k OptionsPGNExport {PGN 내보내기}
+translate k OptionsTagOrderIntro {게임 작성 시 나머지 PGN 태그 순서입니다. Seven Tag Roster는 항상 PGN 표준에 따라 먼저 작성됩니다.}
+translate k OptionsTagOrderStr {7개의 태그 명단(고정): 이벤트, 사이트, 날짜, 라운드, 흰색, 검정색, 결과}
+translate k OptionsTagOrderWhite {화이트 등급}
+translate k OptionsTagOrderBlack {블랙 등급}
+translate k OptionsTagOrderOthers {기타 태그}
+translate k OptionsTagOrderSort {다른 태그를 알파벳순으로 정렬(그렇지 않으면 원래 순서)}
+translate k Up {위로}
+translate k Down {아래에}
 
 # Goto game/move dialogs:
 translate k LoadGameNumber {게임번호를 입력하세요:}
@@ -1877,12 +2162,19 @@ translate k ChooseTrainingBase {리프 훈련 선택}
 translate k Thinking {생각해요}
 translate k AnalyzeDone {분석하기}
 translate k WinWonGame {승리한게임}
+translate k TacticsEngineStartFail {전술 엔진을 시작할 수 없습니다: %s}
+translate k TacticsEngineGone {전술 엔진이 중지되었습니다: %s}
+translate k TacticsNoAssessment {엔진이 이 국면에 대한 평가를 반환하지 않았습니다}
 translate k Lines {부분}
 translate k ConfigureUCIengine {UCI 엔진 구성}
 translate k SpecificOpening {특정개시}
 translate k StartNewGame {새로운 게임 시작}
 translate k Opening {당신에게}
 translate k StartFromCurrentPosition {현재 위치에서 시작}
+translate k ShowDigitalClock {Show digital clock}
+translate k ClockFromGame {Start from the time recorded in the game}
+translate k ClocksContinued {Clocks continued from the game}
+translate k ClocksRestarted {Clocks restarted}
 translate k FixedDepth {고정된 크기}
 translate k Nodes {구분}
 translate k Depth {규모}
@@ -1894,9 +2186,6 @@ translate k TimeBonus {시간 + 비싸}
 translate k TimeMin {분}
 translate k TimeSec {비서}
 translate k AllExercisesDone {모든 운동을 다해}
-translate k MoveOutOfBook {책외이동}
-translate k LastBookMove {마지막 책 이동}
-translate k AnnotateSeveralGames {실제 게임에서 게임으로:}
 translate k FindOpeningErrors {찾을 수 없는 사람}
 translate k MarkTacticalExercises {훈련 전술}
 translate k UseBook {도서 이용}
@@ -1904,16 +2193,10 @@ translate k MultiPV {다양한 변형}
 translate k Hash {임시 메모리}
 translate k OwnBook {엔진북 사용}
 translate k BookFile {복구북}
-translate k AnnotateVariations {변형에 달기}
-translate k AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate k ShortAnnotations {지하철}
-translate k addAnnotatorTag {자 태그 표시}
 translate k AddScoreToShortAnnotations {추가 점수를 찾았습니다}
 translate k AddScoreToAllMoves {모든 동작에 점수 추가}
 translate k Export {다}
 translate k BookPartiallyLoaded {책이 부분적으로 읽혔어요}
-translate k Calvar {변형작업}
-translate k ConfigureCalvar {구성}
 # Opening names used in tacgame.tcl
 translate k Reti {레티}
 translate k English {한국어}
@@ -2018,25 +2301,6 @@ translate k FICSTerminalColor {단자 색상}
 translate k FICSTextColor {텍스트 색상}
 
 # Game review
-translate k GameReview {게임평론}
-translate k GameReviewTimeExtended {시간 연장}
-translate k GameReviewMargin {범위범위}
-translate k GameReviewAutoContinue {이동이 하면 자동으로 진행됩니다}
-translate k GameReviewReCalculate {연장된 시간을 활용하라}
-translate k GameReviewAnalyzingMovePlayedDuringTheGame {동작 중 동작에 대한 분석}
-translate k GameReviewAnalyzingThePosition {위치 분석}
-translate k GameReviewEnterYourMove {당신을 입력하세요}
-translate k GameReviewCheckingYourMove {이동 확인 중}
-translate k GameReviewYourMoveWasAnalyzed {당신의 움직임이 분석되었습니다}
-translate k GameReviewYouPlayedSameMove {이와 동일한 동작을 수행했습니다.}
-translate k GameReviewScoreOfYourMove {당신의 움직임의 점수}
-translate k GameReviewGameMoveScore {게임이동점수}
-translate k GameReviewEngineScore {엔진 점수}
-translate k GameReviewYouPlayedLikeTheEngine {당신은 엔진만큼 잘 놀았어요}
-translate k GameReviewNotEngineMoveButGoodMove {엔진 작동은 좋은 움직임입니다.}
-translate k GameReviewMoveNotGood {이번 조치는 좋지 않아 점수가}
-translate k GameReviewMovesPlayedLike {다음과 같은 동작}
-translate k GameReviewMovesPlayedEngine {엔진처럼 움직이는 움직임}
 
 # Correspondence Chess Dialogs:
 translate k CCDlgCGeneraloptions {일반 옵션}
@@ -2062,9 +2326,6 @@ translate k IESending {이동 전송 대상}
 translate k IESynchronise {키}
 translate k IERotate  {회전}
 translate k IEUnableToStart {엔진을 입력할 수 없습니다.}
-
-# Calculation of Variations
-translate k DoneWithPosition {위치 확인하기}
 
 translate k Board {판자}
 translate k showGameInfo {게임 정보 표시}
@@ -2114,6 +2375,23 @@ translate k ImportPGN {PGN 게임 가져오기}
 translate k ImportingFiles {PGN 파일 가져오기}
 translate k ImportingFrom {다음에서 가져오기}
 translate k ImportingIn {게임 가져오기}
+translate k ChessBaseDatabases {체스베이스 데이터베이스}
+translate k ConvertFolderTitle {폴더를 Scid 데이터베이스로 변환}
+translate k SourceFolder {소스 폴더:}
+translate k DestinationFolder {대상 폴더:}
+translate k KeepFolderStructure {폴더 구조 유지}
+translate k KeepFolderStructureHelp {소스의 각 하위 폴더는 대상에서 동일한 하위 폴더를 갖습니다.}
+translate k AllInOneFolder {하나의 폴더에 모두 포함}
+translate k AllInOneFolderHelp {모든 데이터베이스는 대상 폴더로 바로 이동됩니다. 반복되는 이름은 _2, _3...을 얻습니다.}
+translate k ConvertFolderNote {하위 폴더를 포함한 모든 .pgn, .2cbh 및 .cbh 파일은 새로운 Scid 데이터베이스(.si5)가 됩니다. 이미 대상에 있는 데이터베이스는 그대로 유지됩니다.}
+translate k Convert {전환하다}
+translate k ChooseBothFolders {기존 소스 폴더와 기존 대상 폴더를 선택합니다.}
+translate k AlreadyExistsSkipped {건너뛰었습니다. 이미 존재합니다.}
+translate k CannotRemoveFile {부분 데이터베이스 파일을 제거할 수 없습니다.}
+translate k ConvertFolderDone {생성된 데이터베이스: %d, 건너뛰기: %d, 실패: %d.}
+translate k PgnAndChessBase {PGN 및 ChessBase 파일}
+translate k ImportErrorsWarnings {오류/경고:}
+translate k NoImportErrorsWarnings {오류나 경고가 없습니다.}
 translate k UseLastTag {이름\n게임의 태그 사용}
 translate k Random {종류의}
 translate k BackToMainline {메인라인으로 복귀기}
@@ -2146,7 +2424,6 @@ translate k BatchAnnotate {알아요 달기}
 translate k BatchEngineSelection {엔진 선택}
 translate k BatchChessEngine {체스 엔진:}
 translate k BatchNumberOfInstances {대응할 수 있음:}
-translate k BatchGameReview {게임평론}
 translate k BatchTimePerMove {이동당 시간(초):}
 translate k BatchAnnotateBlunders {길만으로 달기}
 translate k BatchBlunderThreshold {적용 기준:}
@@ -2190,6 +2467,10 @@ translate k ICCFConnect {연결하다}
 translate k ICCFClose {닫다}
 translate k ICCFUpdateGames {게임 업데이트}
 translate k ICCFSendMoves {움직임 보내기}
+translate k ICCFEvaluate {평가하다}
+translate k ICCFEvaluating {게임을 평가하는 중 %s ~의 %s...}
+translate k ICCFEvaluated {평가됨: %s 동작 추가됨, %s 건너뛰음, %s 실패함}
+translate k ICCFEvaluateNoEngine {사용할 수 있는 엔진이 없습니다. 먼저 엔진 구성에서 F2 바로가기에 엔진을 할당하세요.}
 translate k ICCFYourMessage {귀하의 메시지}
 translate k ICCFGameID {게임}
 translate k ICCFOpponent {상대}
@@ -2226,6 +2507,10 @@ translate k LSSConnect {연결하다}
 translate k LSSClose {닫다}
 translate k LSSUpdateGames {게임 업데이트}
 translate k LSSSendMoves {움직임 보내기}
+translate k LSSEvaluate {평가하다}
+translate k LSSEvaluating {게임을 평가하는 중 %s ~의 %s...}
+translate k LSSEvaluated {평가됨: %s 동작 추가됨, %s 건너뛰음, %s 실패함}
+translate k LSSEvaluateNoEngine {사용할 수 있는 엔진이 없습니다. 먼저 엔진 구성에서 F2 바로가기에 엔진을 할당하세요.}
 translate k LSSGamesList {게임 목록}
 translate k LSSOpponentMessage {상대방의 메시지}
 translate k LSSYourMessage {귀하의 메시지}
@@ -2266,18 +2551,25 @@ translate k RtfImportError {RTF 파일을 가져오는 중 오류가 발생했�
 translate k RtfNotScidFile {이 파일은 scidCommunity에서 설명 형식으로 내보내지 않았거나 손상되었습니다.}
 translate k RtfImportSuccess {게임을 클립보드 데이터베이스로 성공적으로 가져왔습니다.}
 translate k RtfImportSuccessMulti {%d개의 게임을 클립보드 데이터베이스로 성공적으로 가져왔습니다.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate k ReviewProgressTitle {진행상황 검토}
 translate k ReviewProgressIdle {실행 중인 검토가 없습니다.}
 translate k ReviewProgressGameOf {게임 %s/%s}
 translate k ReviewProgressEngineWindow {엔진 창 %s}
-translate k ReviewProgressAnalysisPane {분석 패널 %s}
 translate k ReviewProgressRapid {신속한 주석 달기}
 translate k FinishGameGameChanged {Finish Game이 실행되는 동안 게임이 변경되었습니다. 아무것도 쓰여있지 않았어}
 translate k FinishGameAtEnd {마무리 게임은 메인 라인 끝에서 시작됩니다. 먼저 게임 끝으로 가세요}
+# CQL search:
+translate k CQLQuery {CQL 쿼리}
+translate k CQLQueryHint {CQL 쿼리(예: cql() mate, cql(:gamenumber 1 10) K). Ctrl+Enter로 검색합니다.}
+translate k CQLQueryEmpty {검색하기 전에 CQL 쿼리를 입력하십시오.}
+translate k CQLSearchFailed {CQL 검색에 실패했습니다:}
+translate k CQLUnreadableGames {%d개 게임을 읽을 수 없습니다}
+}
+# end of english.tcl
 
 
 ############################################################

@@ -842,10 +842,13 @@ proc ::enginewin::Open { {id ""} {enginename ""} {pgnviewer 0} } {
     bind $w.config <Destroy> [list apply {{id w} {
         catch { ::enginewin::playStop $id }
         if {![info exists ::enginewin::engState($id)]} { return }
-        # The pass runs on its own connection, so closing the window would
-        # otherwise leave it searching a game nothing shows any more - and
-        # ::reviewdriver::busy would keep every other window from starting one.
+        # A review pass on its own connection would otherwise be left searching
+        # a game nothing shows any more - and ::reviewdriver::busy would keep
+        # every other window from starting one. A watcher (the EPD pass) is told
+        # first and released: closing the window it drives ends the pass.
         catch { ::enginewin::reviewCancel $id }
+        catch { ::enginewin::watcherGone $id }
+        catch { ::enginewin::unwatch $id }
         ::stored_eval::cancelQuery $id
         ::stored_eval::clear $id
         unset ::enginewin::engState($id)
@@ -872,7 +875,14 @@ proc ::enginewin::Open { {id ""} {enginename ""} {pgnviewer 0} } {
     set ::enginewin::m_(currentDepth,$id) 0
 
     if {$enginename eq ""} {
-        set enginename $::enginewin_lastengine($id)
+        # The shortcut's assigned preset wins over the last engine used in the
+        # slot: that is the point of the assignment. Only the two top-level
+        # windows take part - an embedded PGN viewer's id is not a slot.
+        if {$pgnviewer == 0} {
+            set enginename [::enginecfg::windowEngine $id $::enginewin_lastengine($id)]
+        } else {
+            set enginename $::enginewin_lastengine($id)
+        }
     }
     # A slot that has never been used (or whose last engine was renamed or
     # deleted) has no remembered engine. Start the most recently used
@@ -898,6 +908,12 @@ proc ::enginewin::createDisplayFrame {id display} {
     $pv_lines configure -tabs [list [expr {$tab * 2}] right [expr {int($tab * 2.2)}]]
     $pv_lines tag configure lmargin -lmargin2 [expr {$tab * 3}]
     $pv_lines tag configure markmove -underline 1
+    # A MultiPV run keeps one block per depth: the best line of each block is
+    # blue, the other lines the widget's normal colour, and a dashed rule
+    # separates the blocks. The colours are the retired Analysis window's, so a
+    # display carried over from it reads the same.
+    $pv_lines tag configure blue -foreground DodgerBlue3
+    $pv_lines tag configure gray -foreground gray
     $pv_lines tag bind moves <ButtonRelease-1> {
         if {[%W tag ranges sel] eq ""} {
             ::enginewin::exportMoves %W @%x,%y
@@ -1053,7 +1069,7 @@ proc ::enginewin::createButtonsBar {id btn display} {
 
     set pv_lines $display.pv_lines
     ttk::button $btn.addbestmove -image ::icon::tb_eng_addbestmove -style Toolbutton \
-        -command "::enginewin::exportMoves $pv_lines 1.0"
+        -command [list ::enginewin::exportCurrentMove $pv_lines]
     ::utils::tooltip::Set $btn.addbestmove [tr AddMove]
     ttk::button $btn.addlines -image ::icon::tb_eng_addlines -style Toolbutton \
         -command [list ::enginewin::exportLines $id $pv_lines]
@@ -1357,7 +1373,18 @@ proc ::enginewin::reviewRunState {id {plies ""} {depth ""} {source review} {line
     set name ""
     catch { set name $::enginewin_lastengine($id) }
     if {$name ne ""} {
-        catch { dict set state engine [::enginecfg::get $name] }
+        # The engine options panel edits the LIVE config; ::engines(list) is
+        # written only when the frame is destroyed (::enginecfg::autoSaveConfig).
+        # A switch or option the reader has just changed must be the one this
+        # pass reads, so the live config wins when the window has one for this
+        # engine; the saved preset is the fallback when it does not.
+        set engine ""
+        catch { set engine [set ::enginecfg::engConfig_$id] }
+        if {$engine eq "" || [lindex $engine 0] ne $name} {
+            set engine ""
+            catch { set engine [::enginecfg::get $name] }
+        }
+        if {$engine ne ""} { dict set state engine $engine }
         # The header's fields, composed here while the window still knows which
         # engine it is pointed at. The driver turns them into the one string the
         # popup draws, so a header can never name an engine the reader has since
@@ -1568,15 +1595,14 @@ proc ::enginewin::reviewMove {id} {
     # window's depth map is keyed by it. Writing at `ply` puts the label and
     # [%eval] after the move, and a diagram before it.
     #
-    # Inside a variation `from` is harmless: the window's depth map is keyed by
-    # main-line plies, so a line index either finds no entry - and the comment
-    # searches at the review's depth - or, on the line's shared prefix, the entry
-    # for that very move's position, which is the one the comment needs.
+    # Inside a variation `from` is a line index, not a main-line ply: a
+    # coincident entry in the window's depth map describes another position, so
+    # the comment searches at the review's depth instead.
     set from [expr {$ply - 1}]
     # What the window has already reached for that position: the depth map the
     # Autorun pass fills in. A missing entry is "nothing yet".
     set depth_now ""
-    if {[info exists ::enginewin::pv_(depths,$id)]} {
+    if {$level == 0 && [info exists ::enginewin::pv_(depths,$id)]} {
         set depths $::enginewin::pv_(depths,$id)
         if {[dict exists $depths $from]} { set depth_now [dict get $depths $from] }
     }
@@ -1840,6 +1866,10 @@ proc ::enginewin::reviewSettingsApply {id w} {
 
 # Apply depth and movetime limits and restart engine if running
 proc ::enginewin::applyLimits {id} {
+    # The EPD pass has borrowed these fields for its run (see holdLimits): what
+    # they show is the pass's budget, and saving it would change the reader's
+    # preset for every later search.
+    if {[info exists ::enginewin::m_(limitsHeld,$id)]} { return }
     # A half-typed number must not reach the preset: put the stored values back.
     if {![::enginelimits::valid depth $::enginewin::depth($id)] ||
         ![::enginelimits::valid movetime $::enginewin::movetime($id)]} {
@@ -2069,8 +2099,263 @@ proc ::enginewin::chartCallback {id uci_pos depth seldepth ply value} {
     return "$txt\n$value\n$depth"
 }
 
+# A MultiPV run keeps the current iteration in a fixed block at the top of the
+# widget: row 1 is the best line (blue), the other rows are the other multipv
+# slots. The block is rewritten in place as the engine reports each index, so
+# the rows do not move while the search deepens. When the best line reaches a
+# new depth, the completed iteration goes to the top of the history below the
+# live block, after a dashed rule, and each older iteration follows it; the
+# history keeps the blue best line but loses the "header" tag,
+# so only the live block is exportable (see ::enginewin::firstPvLine). The
+# display never scrolls itself: the reader's eye stays on line 1 and the
+# history is read by scrolling down. ::enginewin_history (Preferences > Moves)
+# turns the history off, leaving only the live block.
+#
+# The block is keyed by the best line's depth and written from the latest line
+# seen for each multipv index, not from the lines of that depth alone. Engines
+# report the indices one at a time, and an index can still carry the depth
+# before the best line's depth; keeping the last line per index is what makes
+# every block show the configured number of lines, as the Analysis window did.
+
+# Remove one tag from a tag list.
+proc ::enginewin::pvTagRemove {tags tag} {
+    set out {}
+    foreach t $tags {
+        if {$t ne $tag} { lappend out $t }
+    }
+    return $out
+}
+
+# Insert `text` at `index` and apply `tags` to it, without letting it inherit
+# the tags of the character beside the insertion point. Tk gives inserted text
+# the tags of that character: a history block inserted after the grey rule
+# would render grey, and a rule inserted after a live row could inherit
+# "header" and become part of the exportable block.
+proc ::enginewin::pvInsertText {w index text {tags {}}} {
+    set base [$w index $index]
+    $w insert $base $text
+    set end [$w index "$base + [string length $text] chars"]
+    foreach tag [$w tag names $base] {
+        if {$tag ni $tags} {
+            $w tag remove $tag $base $end
+        }
+    }
+    foreach tag $tags {
+        $w tag add $tag $base $end
+    }
+    return $end
+}
+
+# Insert a rendered block at `index`. `rows` is a list of {multipv chunks}; the
+# best line (multipv 1) is blue. A history block passes stripHeader=1: it keeps
+# the colours but must not carry the tag that marks the exportable block.
+proc ::enginewin::pvInsertBlock {w index rows {stripHeader 0}} {
+    if {[llength $rows] == 0} { return }
+    set text ""
+    set specs {}
+    set col 0
+    set first 1
+    foreach row $rows {
+        lassign $row key chunks
+        set lineTags [expr {$key == 1 ? [list blue] : {}}]
+        # Newlines separate rows; the text widget supplies the final one. A
+        # trailing newline here would leave a blank line between blocks.
+        if {!$first} { append text "\n" ; incr col }
+        set first 0
+        foreach chunk $chunks {
+            lassign $chunk chunkText tags
+            if {$stripHeader} {
+                set tags [::enginewin::pvTagRemove $tags header]
+            }
+            lappend specs [list $col [expr {$col + [string length $chunkText]}] \
+                [concat $tags $lineTags]]
+            append text $chunkText
+            incr col [string length $chunkText]
+        }
+    }
+    # Resolve the insertion point before inserting: "end" moves when the text
+    # is added, so the tag ranges must be measured from the old position. The
+    # plain insert keeps the block from inheriting the rule's grey or the live
+    # line's header.
+    set base [$w index $index]
+    set after [::enginewin::pvInsertText $w $base $text]
+    # If the block is inserted above existing text, keep it on its own line.
+    if {[$w compare $after < "end-1c"]} {
+        $w insert $after "\n"
+    }
+    foreach spec $specs {
+        lassign $spec from to tags
+        if {[llength $tags] == 0} { continue }
+        set fromIndex [$w index "$base + $from chars"]
+        set toIndex [$w index "$base + $to chars"]
+        foreach tag $tags {
+            $w tag add $tag $fromIndex $toIndex
+        }
+    }
+}
+
+# Put the completed live block at the top of the history, directly below the
+# live block, after a dashed rule. The history is newest-first: the iteration
+# that just finished is nearest the live block and older ones follow, so the
+# whole display reads from the most recent line to the oldest.
+proc ::enginewin::pvPushHistory {id w} {
+    variable m_
+    if {![info exists m_(pvList,$id)] || [dict size $m_(pvList,$id)] == 0} {
+        return
+    }
+    if {[info exists ::enginewin_history] && !$::enginewin_history} { return }
+    set rows {}
+    foreach key [lsort -integer [dict keys $m_(pvList,$id)]] {
+        lappend rows [list $key [dict get $m_(pvList,$id) $key]]
+    }
+    set liveRows 0
+    catch { set liveRows $m_(pvLiveRows,$id) }
+    set line [expr {$liveRows + 1}]
+    if {[$w compare "$line.0" < "end-1c"]} {
+        # There is already history: put the new rule at its top and the block
+        # between that rule and the old one.
+        ::enginewin::pvInsertText $w "$line.0" "[string repeat {-} 70]\n" \
+            [list gray]
+        ::enginewin::pvInsertBlock $w [expr {$line + 1}].0 $rows 1
+    } else {
+        # No history yet: the live block has no newline of its own after the
+        # last row, so start the rule on a new line.
+        ::enginewin::pvInsertText $w [$w index end-1c] \
+            "\n[string repeat {-} 70]\n" [list gray]
+        ::enginewin::pvInsertBlock $w "end-1c" $rows 1
+    }
+}
+
+# Rewrite the live block in rows 1..K from the latest line of each multipv
+# index. A line whose index has not been reported for this depth yet keeps the
+# previous depth's text, which is what the Analysis window showed. The history
+# below starts at row K+1 and is left untouched; it shifts by the difference in
+# the block's height, never the block itself.
+proc ::enginewin::pvRenderLive {id w} {
+    variable m_
+    set oldRows 0
+    catch { set oldRows $m_(pvLiveRows,$id) }
+    if {$oldRows > 0 && [$w compare "$oldRows.0" < end]} {
+        $w delete 1.0 [expr {$oldRows + 1}].0
+    }
+    set rows {}
+    foreach key [lsort -integer [dict keys $m_(pvList,$id)]] {
+        lappend rows [list $key [dict get $m_(pvList,$id) $key]]
+    }
+    ::enginewin::pvInsertBlock $w 1.0 $rows
+    set m_(pvLiveRows,$id) [llength $rows]
+}
+
+# The history preference changed. Turning it off removes the history already
+# on screen, so the window shows only the live block; turning it on starts
+# collecting from the next depth.
+proc ::enginewin::historyChanged {} {
+    if {![info exists ::enginewin_history] || $::enginewin_history} { return }
+    foreach id [array names ::enginewin::engState] {
+        set w .engineWin$id
+        if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
+            set w .pv$::enginewin::pgnviewer($id).engineWin$id
+        }
+        if {![winfo exists $w.display.pv_lines]} { continue }
+        set rows 0
+        catch { set rows $::enginewin::m_(pvLiveRows,$id) }
+        if {$rows > 0} {
+            set pvLines $w.display.pv_lines
+            $pvLines configure -state normal
+            $pvLines delete [expr {$rows + 1}].0 end
+            $pvLines configure -state disabled
+        }
+    }
+}
+
+# True when `depth` restarts the search shallower than `old`: a new search at
+# the same position (Autorun, Stop then Start) begins at depth 1, and the old
+# Analysis window dropped its history there instead of appending the new depths
+# below the old ones.
+proc ::enginewin::pvDepthWentBack {depth old} {
+    if {![string is integer -strict $depth] \
+            || ![string is integer -strict $old]} {
+        return 0
+    }
+    return [expr {$depth < $old}]
+}
+
+# Record a line and write the live block. Only the best line (multipv 1)
+# starts a new block: the other indices arrive one at a time for the same
+# depth, and a late one may still carry the previous depth.
+proc ::enginewin::pvBlockUpdate {id w multipv depth chunks} {
+    variable m_
+
+    if {![info exists m_(pvBlockDepth,$id)]} {
+        # The first multi-line message. The line already on screen (written by
+        # the single-PV branch) is the best line of the first block, because
+        # the engine sends multipv 1 before 2, 3, ... Take it from the last
+        # chunks and drop any older single-PV lines: block mode keeps its own
+        # history from here on.
+        set m_(pvBlockDepth,$id) ""
+        set m_(pvList,$id) [dict create]
+        if {[info exists m_(pvLastChunks,$id)] && [info exists m_(pvLastDepth,$id)]} {
+            $w delete 2.0 end
+            set m_(pvLiveRows,$id) 1
+            set m_(pvList,$id) [dict create 1 $m_(pvLastChunks,$id)]
+            set m_(pvBlockDepth,$id) $m_(pvLastDepth,$id)
+            set m_(pvBestDepth,$id) $m_(pvLastDepth,$id)
+        }
+    }
+
+    if {$multipv == 1} {
+        if {![info exists m_(pvBestDepth,$id)]} {
+            # The first best line names the block. It may arrive after a
+            # secondary line from another depth; that line is kept, not treated
+            # as a search that ran backwards.
+            set m_(pvBestDepth,$id) $depth
+            set m_(pvBlockDepth,$id) $depth
+        } elseif {$m_(pvBestDepth,$id) ne $depth} {
+            if {[::enginewin::pvDepthWentBack $depth $m_(pvBestDepth,$id)]} {
+                # A new, shallower search: start the history again.
+                $w delete 1.0 end
+                set m_(pvLiveRows,$id) 0
+                set m_(pvList,$id) [dict create]
+            } else {
+                # A new depth: the completed iteration becomes history.
+                ::enginewin::pvPushHistory $id $w
+            }
+            set m_(pvBestDepth,$id) $depth
+            set m_(pvBlockDepth,$id) $depth
+        }
+    } elseif {$m_(pvBlockDepth,$id) eq ""} {
+        # No best line yet (an engine that reports multipv 2 first); give the
+        # block a home and let the best line fill index 1 when it arrives.
+        set m_(pvBlockDepth,$id) $depth
+    }
+
+    dict set m_(pvList,$id) $multipv $chunks
+    ::enginewin::pvRenderLive $id $w
+}
+
+# The physical line holding the live block's best line. A single-PV window
+# keeps its newest line at the top and leaves the obsolete lines below it with
+# no header tag; a MultiPV window keeps the live block at the top and the
+# history below it without the tag. Either way it is the first line that still
+# carries it.
+proc ::enginewin::firstPvLine {w} {
+    lassign [$w tag nextrange header 1.0] first
+    if {$first eq ""} { return "" }
+    return [lindex [split $first .] 0]
+}
+
+# The time the engine has spent on the search, appended to every PV line the
+# way the retired Analysis window did it - seconds with two decimals in
+# parentheses, last on the line - with the unit made explicit: "(12.34s)".
+proc ::enginewin::pvTimeLabel {timeMs} {
+    return [format "(%.2fs)" [expr {$timeMs / 1000.0}]]
+}
+
 proc ::enginewin::updateDisplay {id msgData} {
     lassign $msgData multipv depth seldepth nodes nps hashfull tbhits time score score_type score_wdl pv
+    # An engine that reports no time must not be given a made-up one, so the
+    # fact that the field was there is kept before the default is applied.
+    set timeReported [expr {$time ne ""}]
     if {$time eq ""} { set time 0 }
     if {$nps eq ""} { set nps 0 }
     if {$hashfull eq ""} { set hashfull 0 }
@@ -2097,6 +2382,10 @@ proc ::enginewin::updateDisplay {id msgData} {
     if {$msgData eq ""} {
         $pv_lines delete 1.0 end
         $pv_lines configure -state disabled
+        unset -nocomplain ::enginewin::m_(pvBlockDepth,$id) \
+            ::enginewin::m_(pvLiveRows,$id) ::enginewin::m_(pvBestDepth,$id) \
+            ::enginewin::m_(pvList,$id) ::enginewin::m_(pvLastDepth,$id) \
+            ::enginewin::m_(pvLastChunks,$id)
         # Clear stored PV lines for multi-arrow display
         set ::enginewin::m_(pvlines,$id) {}
 if {[array exists ::enginewin::pvBestMove]} {
@@ -2164,26 +2453,59 @@ if {[array exists ::enginewin::pvBestMove]} {
     # End of the first move: first space after the first alpha char
     regexp {^(.*?[A-Za-z].*?)(\s.*)$} $pvDisplay -> pvDisplay pvline
 
-    set line $multipv
-    if {$multipv == 1} {
-        # Previous line nr. 1 is now obsolete
-        $pv_lines tag remove header 1.0 1.end
-    }
-    # If the engine has repeatedly sent multipv 1, do not delete the obsolete lines
-    catch { $pv_lines tag nextrange header 2.0 } multilines
-    if {$line > 1 || $multilines ne ""} {
-        # Multipv lines >= than the current one are now obsolete and deleted.
-        $pv_lines delete $line.0 end
-    }
-    $pv_lines insert $line.0 "\n"
-    $pv_lines insert $line.end "$depthStr\t"
-    $pv_lines insert $line.end "$scoreStr" header
-    $pv_lines insert $line.end "\t"
-    $pv_lines insert $line.end "$pvDisplay" [list header moves $translated]
-    $pv_lines insert $line.end "$pvline" [list lmargin moves]
+    # One rendered line, as {text tags} chunks. A MultiPV block stores them and
+    # writes the block again whenever a line arrives; the single-PV display
+    # writes them once, below the newest line.
+    set chunks [list \
+        [list "$depthStr\t" {}] \
+        [list "$scoreStr" [list header]] \
+        [list "\t" {}] \
+        [list "$pvDisplay" [list header moves $translated]] \
+        [list "$pvline" [list lmargin moves]]]
     if {[info exists extraInfo]} {
-        $pv_lines insert $line.end "  ([join $extraInfo {  }])" lmargin
+        lappend chunks [list "  ([join $extraInfo {  }])" [list lmargin]]
     }
+    if {$timeReported} {
+        lappend chunks [list " [::enginewin::pvTimeLabel $time]" [list lmargin]]
+    }
+
+    set line $multipv
+    if {$multipv > 1 || [info exists ::enginewin::m_(pvBlockDepth,$id)]} {
+        # MultiPV: the live block at the top, refreshed in place; line 1 is blue.
+        ::enginewin::pvBlockUpdate $id $pv_lines $multipv $depth $chunks
+    } else {
+        # One line: the newest PV replaces line 1. With history on, the
+        # preceding iterations stay below it; with history off, only the live
+        # line remains.
+        if {[info exists ::enginewin_history] && !$::enginewin_history} {
+            $pv_lines delete 1.0 end
+        } else {
+            if {$multipv == 1} {
+                # Previous line nr. 1 is now obsolete
+                $pv_lines tag remove header 1.0 1.end
+            }
+            # If the engine has repeatedly sent multipv 1, do not delete the obsolete lines
+            catch { $pv_lines tag nextrange header 2.0 } multilines
+            if {$line > 1 || $multilines ne ""} {
+                # Multipv lines >= than the current one are now obsolete and deleted.
+                $pv_lines delete $line.0 end
+            }
+        }
+        $pv_lines insert $line.0 "\n"
+        foreach chunk $chunks {
+            lassign $chunk text tags
+            if {[llength $tags]} {
+                $pv_lines insert $line.end $text $tags
+            } else {
+                $pv_lines insert $line.end $text
+            }
+        }
+        # The single-PV display has one live row; the iterations below it are
+        # its history. Block mode takes this row as index 1 of its first block.
+        set ::enginewin::m_(pvLiveRows,$id) 1
+    }
+    set ::enginewin::m_(pvLastDepth,$id) $depth
+    set ::enginewin::m_(pvLastChunks,$id) $chunks
     $pv_lines configure -state disabled
 
     # Accumulate raw PV data for stored eval cache
@@ -2384,7 +2706,7 @@ proc ::enginewin::playBestMove {id} {
         }
     }
     # Fall back to the first move shown in the PV display.
-    return [::enginewin::exportMoves $w.display.pv_lines 1.0]
+    return [::enginewin::exportCurrentMove $w.display.pv_lines]
 }
 
 # Put the window's engine name on a PV line as a comment after its first move.
@@ -2410,20 +2732,32 @@ proc ::enginewin::markEngineLine {line engine} {
 # Add all the move lines to the current game.
 proc ::enginewin::exportLines {id w} {
     if {[info exists ::finishgame::active] && $::finishgame::active} { return }
-    set i_line 1
+    # A MultiPV run keeps the completed iterations as history; only the live
+    # block still carries the header tag, so that is the block to export.
+    set i_line [::enginewin::firstPvLine $w]
+    if {$i_line eq ""} { return }
     set location [sc_move pgn]
     set engine ""
     catch { set engine $::enginewin_lastengine($id) }
+    set first 1
     while {![catch {::enginewin::getMoves $w $i_line.end} line]} {
-        # When multipv is 1, the old lines are also shown, but do not export them
         lassign [$w tag nextrange header "$i_line.end linestart"] is_latest
         if {$is_latest eq ""} { break }
-        if {$i_line == 1} { ::undoFeature save }
+        if {$first} { ::undoFeature save ; set first 0 }
         catch {sc_game import [::enginewin::markEngineLine $line $engine]}
         sc_move pgn $location
         incr i_line
     }
     ::notify::PosChanged pgnonly
+}
+
+# Add the live block's best line to the game. The line is found through the
+# header tag rather than "1.0": the history below the live block has no header
+# tag, so the first tagged line is the live best line.
+proc ::enginewin::exportCurrentMove {w} {
+    set line [::enginewin::firstPvLine $w]
+    if {$line eq ""} { return false }
+    return [::enginewin::exportMoves $w "$line.0"]
 }
 
 # Sends a SetOptions message to the engine if an option's value is different.
@@ -2640,6 +2974,13 @@ proc ::enginewin::connectEngine {id enginename} {
         ERROR::MessageBox
     }
 
+    # The review's own row in element 8 (the cloud pre-pass switch) is not a
+    # UCI option and is never sent: a setoption for a name the engine does not
+    # advertise is ignored at best and a lie in the engine's log at worst. Filter
+    # BEFORE the emptiness check: a preset whose only stored row is that switch
+    # filters down to nothing, and a SetOptions with an empty list reaches
+    # ::uci::sendOptions without its data argument.
+    set options [::engine::uciOptions $options]
     if {[llength $options]} {
         ::engine::send $id SetOptions $options
     }
@@ -2647,6 +2988,78 @@ proc ::enginewin::connectEngine {id enginename} {
     ::engine::send $id NewGame [list {}]
     # But also schedule a NewGame message, that depends on the position, when the engine starts.
     set ::enginewin::m_(newgame,$id) true
+}
+
+# A tool can watch one window's engine messages. The EPD pass drives a window
+# and has to know the exact moment a position's search ends, so it is told here
+# instead of polling the arrays below. The script runs as
+# {*}$script $id $type $msgData, after the window has taken the message, so a
+# watcher reading pvBestMove or the pv_ array sees what is on screen. The same
+# shape as ::rapid_annotate::record, which the display calls.
+proc ::enginewin::watch {id script} {
+    set ::enginewin::watch_($id) $script
+    return
+}
+
+proc ::enginewin::unwatch {id} {
+    unset -nocomplain ::enginewin::watch_($id)
+    return
+}
+
+# Autorun is a pass over the game's main line; an EPD pass drives the same
+# window one position at a time, and a queued scan would keep answering
+# positions the pass did not ask for. The EPD pass turns Autoscan off for its
+# run and puts it back afterwards. The saved value lives on the window, so a
+# second Off before a restore does not lose the reader's setting.
+proc ::enginewin::autorunOff {id} {
+    if {![info exists ::enginewin_autorun($id)]} { return }
+    if {[info exists ::enginewin::m_(autorunSaved,$id)]} { return }
+    set ::enginewin::m_(autorunSaved,$id) $::enginewin_autorun($id)
+    set ::enginewin_autorun($id) {{}}
+    # The lit button is the reader's cue that a scan is running.
+    catch { [::enginewin::reviewWindow $id].btn.autorun state !user1 }
+    return
+}
+
+proc ::enginewin::autorunRestore {id} {
+    if {![info exists ::enginewin::m_(autorunSaved,$id)]} { return }
+    set ::enginewin_autorun($id) $::enginewin::m_(autorunSaved,$id)
+    unset ::enginewin::m_(autorunSaved,$id)
+    if {[lindex $::enginewin_autorun($id) 0] ne ""} {
+        catch { [::enginewin::reviewWindow $id].btn.autorun state user1 }
+    }
+    return
+}
+
+# The EPD pass searches every position for the time its own dialog asks for,
+# not for the window's depth or time limit. It borrows the window's limits for
+# the run instead of hiding the search behind them: the toolbar shows the
+# budget, so the reader sees the job that is running. The held flag keeps a
+# stray focus-out in the toolbar from saving the borrowed values to the engine
+# preset, which is the reader's setting, not the pass's.
+proc ::enginewin::holdLimits {id limits} {
+    if {[info exists ::enginewin::m_(limitsHeld,$id)]} { return "" }
+    set saved [list $::enginewin::depth($id) $::enginewin::movetime($id)]
+    set ::enginewin::m_(limitsHeld,$id) 1
+    catch { set ::enginewin::depth($id) [dict get $limits depth] }
+    catch { set ::enginewin::movetime($id) [dict get $limits movetime] }
+    return $saved
+}
+
+proc ::enginewin::releaseLimits {id saved} {
+    unset -nocomplain ::enginewin::m_(limitsHeld,$id)
+    if {![llength $saved]} { return }
+    catch { set ::enginewin::depth($id) [lindex $saved 0] }
+    catch { set ::enginewin::movetime($id) [lindex $saved 1] }
+    return
+}
+
+# The window is being destroyed. A watcher that is waiting on an answer must not
+# wait for one that can never come: it is told, before it is released.
+proc ::enginewin::watcherGone {id} {
+    if {![info exists ::enginewin::watch_($id)]} { return }
+    catch { {*}$::enginewin::watch_($id) $id "InfoWindowClosed" {} }
+    return
 }
 
 # Receive the engine's messages
@@ -2734,6 +3147,12 @@ proc ::enginewin::callback {id msg} {
             }
             tk_messageBox -icon warning -type ok -parent . -message $errorMsg
         }
+    }
+    # A watcher (the EPD pass) is told after the window has taken the message,
+    # so the arrays it reads are the ones on screen. A message from a search it
+    # did not ask for is its own to ignore, by position.
+    if {[info exists ::enginewin::watch_($id)]} {
+        catch { {*}$::enginewin::watch_($id) $id $msgType $msgData }
     }
 }
 

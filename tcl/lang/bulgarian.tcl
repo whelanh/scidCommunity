@@ -102,8 +102,6 @@ menuText g EditFirst "Направете първа вариация" 5 \
   {Популяризирайте вариант, за да бъдете първи в списъка}
 menuText g EditMain "Насърчаване на вариацията към основната линия" 21 \
   {Популяризирайте вариант, за да бъде основната линия}
-menuText g EditTrial "Опитайте Вариация" 0 \
-  {Старт/спиране на пробен режим, за тестване на идея на дъската}
 menuText g EditStrip "Съблечете се" 3 {Отстранете коментари или варианти от тази игра}
 menuText g EditUndo "Отмяна" 0 {Отмяна на последната промяна в играта}
 menuText g EditRedo "Повторете" 0 {Повторете последната промяна в играта}
@@ -164,10 +162,13 @@ menuText g PlayTournament "Играйте турнир..." 0 \
 # Search Menu:
 menuText g Search "Търсене" 0
 menuText g SearchReset "Нулиране на филтъра" 0 {Нулирайте филтъра, така че всички игри да бъдат включени}
+menuText g SearchResetAll "Нулиране на филтри във всички отворени бази данни" 0 {Включете всяка игра във филтъра на всяка отворена база данни}
 menuText g SearchNegate "Филтър за отхвърляне" 0 {Отхвърлете филтъра, за да включите само изключени игри}
 menuText g SearchCurrent "Настоящ борд..." 0 {Търсете текущата позиция на борда}
 menuText g SearchHeader "Заглавка..." 0 {Търсене по информация за заглавка (играч, събитие и т.н.).}
 menuText g SearchMaterial "Материал/модел..." 0 {Търсене на материали или шаблони на дъски}
+menuText g SearchMoves "движи се..." 0 {Търсете последователност от ходове в основната линия}
+menuText g SearchCQL "CQL..." 0 {Търсене със заявка Chess Query Language}
 menuText g SearchComments "Търсене на коментари..." 0 {Търсете коментарите на игрите в текущия филтър}
 menuText g SearchUsing "Използване на файл за търсене..." 0 {Търсете с помощта на SearchOptions файл}
 
@@ -247,14 +248,13 @@ menuText g ToolsTracker "Проследяване на парчета"  6 {От�
 menuText g ToolsTraining "обучение"  0 {Инструменти за обучение (тактики, отваряния,...)}
 menuText g ToolsPlayVsEngine "Играйте срещу двигател"  0 {Играйте игра срещу шах двигател}
 menuText g ToolsTrainOpenings "Отвори"  0 {Тренирайте с репертоар}
-menuText g ToolsTrainReviewGame "Преглед на играта"  0 {Познайте ходове, изиграни в игра}
 menuText g ToolsTrainTactics "Тактика"  0 {Решете тактика}
-menuText g ToolsTrainCalvar "Изчисляване на вариации"  0 {Изчисляване на вариативно обучение}
 menuText g ToolsTrainFindBestMove "Намерете най-добрия ход"  0 {Намерете най-добрия ход}
 menuText g ToolsTrainFics "Играйте на FICS"  0 {Играйте на freechess.org}
 menuText g ToolsEngineTournament "Турнир по двигателя"  0 {Стартирайте турнир между шахматни машини}
 menuText g ToolsTimeAnalysis "Анализ на времето" 0 {Показване на времева графика на часовника за текущата игра}
 menuText g ToolsBookTuning "Резервирайте тунинг" 0 {Резервирайте тунинг}
+menuText g ToolsCtgConvert "Преобразувайте CTG в OBR..." 0 {Конвертирайте книга ChessBase CTG в книга OpenBook Rich (.obr).}
 menuText g ToolsRapidAnnotate "Анотирайте от графиката на резултатите" 0 {Напишете оценките и анотациите на графиката на резултатите на двигателя в текущата игра (Ctrl+Shift+A)}
 menuText g ToolsDownloadTWIC "Изтеглете TWIC игри" 0 {Изтеглете най-новите игри The Week In Chess (TWIC).}
 menuText g ToolsConnectHardware "Свързване на хардуер" 8 {Свържете външен хардуер}
@@ -289,6 +289,8 @@ menuText g ToolsExpFilterRTF "Експортиране на филтър към 
 menuText g ToolsImportOne "Импортиране на една PGN игра..." 0 \
   {Импортирайте игра от PGN текст}
 menuText g ToolsImportFile "Импортиране на игри от PGN файлове..." 7 {Импортиране на игри от PGN файл(ове)}
+menuText g ToolsConvertFolder "Преобразуване на папка в Scid бази данни..." 0 \
+  {Създайте Scid база данни от всеки PGN и ChessBase файл в папка}
 menuText g FileImportRTF "Импортиране на RTF игра..." 0 \
   {Импортирайте игра от RTF файл, създаден от scidCommunity}
 menuText g ToolsStartEngine1 "Стартирайте двигател 1" 13  {Стартирайте двигател 1}
@@ -298,6 +300,7 @@ menuText g ToolsCaptureBoard "Заснемане на текущата дъск�
 # Play menu
 menuText g Play "Играйте" 0
 menuText g LichessPuzzles "Пъзели за шах" 0 {Решавайте пъзелите Lichess интерактивно}
+menuText g Woodpecker "Метод на кълвача" 0 {Тренирайте тактики на цикли: един и същ набор, всеки път по-бързо}
 
 # --- Correspondence Chess
 menuText g CCResign "Подай си оставката" 1 {Подайте оставка (не чрез имейл)}
@@ -314,6 +317,8 @@ translate g OptionsBGW {Изберете текстура за квадрати}
 translate g OptionsBoardGraphicsText {Изберете графични файлове за бели и черни квадрати:}
 menuText g OptionsBoardNames "Моите имена на играчи..." 0 {Редактиране на имената на играчите ми}
 menuText g OptionsExport "Експортиране" 0 {Променете опциите за експортиране на текст}
+menuText g OptionsExportPGNText "PGN текст на файла" 0
+menuText g OptionsExportHTMLText "Текст на HTML файл" 0
 menuText g OptionsFonts "Шрифтове" 0 {Смяна на шрифтове}
 menuText g OptionsFontsRegular "Редовен" 0 {Променете обикновения шрифт}
 menuText g OptionsFontsMenu "Меню" 0 {Променете шрифта на менюто}
@@ -357,6 +362,7 @@ menuText g OptionsMovesGlossOfDanger "Цветно кодиран блясък �
 translate g OptionsGlistWheelRows {Редове на прорез на колело}
 translate g OptionsMovesTreeDepth {Дълбочина на движение на прозореца на дървото по подразбиране}
 translate g OptionsMovesEnginePvLength {Дължина на PV дисплея на двигателя}
+translate g OptionsMovesEngineHistory {Показване на хронологията на търсенето в двигателя}
 menuText g OptionsNumbers "Числов формат" 0 {Изберете числовия формат}
 menuText g OptionsTheme "Тема" 0 {Промяна на външния вид на интерфейса}
 menuText g OptionsWindows "Windows" 0 {Опции за прозорци}
@@ -365,6 +371,7 @@ menuText g OptionsResources "ресурси..." 0 {Изберете файлов
 menuText g OptionsWindowsDock "Докинг прозорци" 0 {Док прозорци (необходимо е рестартиране)}
 menuText g OptionsWindowsSaveLayout "Запазване на оформлението" 0 {Запазване на оформлението}
 menuText g OptionsWindowsRestoreLayout "Възстановяване на оформлението" 0 {Възстановяване на оформлението}
+menuText g OptionsLayoutDefault "1 (по подразбиране)" 0
 menuText g OptionsWindowsShowGameInfo "Показване на информация за играта" 0 {Показване на информация за играта}
 menuText g OptionsWindowsAutoLoadLayout "Автоматично зареждане на първото оформление" 0 {Автоматично зареждане на първото оформление при стартиране}
 menuText g OptionsECO "ECO файл" 7 {Заредете файла с ECO класификация}
@@ -499,9 +506,9 @@ translate g LichessPuzzlesHintMsg {Вижте частта на %s.}
 translate g LichessPuzzlesSolutionMsg {Решение:\n%s}
 translate g LichessPuzzlesDifficulty {Трудност:}
 translate g LichessPuzzlesDiffEasiest {Най-лесно}
-translate g LichessPuzzlesDiffEasiestThenNormal {Най-лесно, после нормално}
-translate g LichessPuzzlesDiffNormal {нормално}
-translate g LichessPuzzlesDiffNormalThenHardest {Нормално, тогава най-трудно}
+translate g LichessPuzzlesDiffEasier {По-лесно}
+translate g LichessPuzzlesDiffNormal {Средно}
+translate g LichessPuzzlesDiffHarder {По-трудно}
 translate g LichessPuzzlesDiffHardest {Най-трудно}
 translate g LichessPuzzlesColor {Играйте като:}
 translate g LichessPuzzlesNextColor {Следващ цвят на пъзела:}
@@ -517,6 +524,233 @@ translate g LichessPuzzlesClock {Часовник}
 translate g LichessPuzzlesRated {Оценен}
 translate g LichessPuzzlesGame {Игра}
 translate g LichessPuzzlesNoNew {Няма намерени нови пъзели за тези настройки.\n\nОпитайте да промените темата, трудността или цвета на пъзела.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate g WoodpeckerTitle {Метод на кълвача}
+translate g WoodpeckerColName {Комплект}
+translate g WoodpeckerColExercises {Упражнения}
+translate g WoodpeckerColCycle {Цикъл}
+translate g WoodpeckerColProgress {Този цикъл}
+translate g WoodpeckerColLast {Последна сесия}
+translate g WoodpeckerColDays {Дни}
+translate g WoodpeckerColTime {Време за решаване}
+translate g WoodpeckerColResults {решен/неуспешен}
+translate g WoodpeckerColPct {резултат}
+translate g WoodpeckerColDate {Дата}
+translate g WoodpeckerColDuration {Продължителност}
+translate g WoodpeckerColPoints {Точки}
+translate g WoodpeckerNew {Нов комплект...}
+translate g WoodpeckerOpenDatabase {Отворете базата данни за пъзели}
+translate g WoodpeckerTrain {влак}
+translate g WoodpeckerEvaluate {Оценете...}
+translate g WoodpeckerStats {Статистика}
+translate g WoodpeckerDelete {Изтриване}
+translate g WoodpeckerContinue {Продължи (Въведете)}
+translate g WoodpeckerSessionOptions {Сесия}
+translate g WoodpeckerAutoPause {Правете пауза след всяко упражнение}
+translate g WoodpeckerNoIdlePause {Не поставяйте на пауза при неактивност (часовникът продължава да работи)}
+translate g WoodpeckerPausedAfter {Пауза след упражнението. Преминете през решението, след което натиснете Продължи (Enter).}
+translate g WoodpeckerPause {Пауза}
+translate g WoodpeckerResume {Резюме}
+translate g WoodpeckerEnd {Край на сесията}
+translate g WoodpeckerNoSets {Все още няма набор: натиснете Нов набор, за да започнете с пъзелите, включени в Scid, за да изтеглите още от Lichess или да използвате PGN книга.}
+translate g WoodpeckerUnrated {%d от %d упражнения нямат ! / !! точки: оценете набора, за да спечелите тези бонуси (по-ранните сесии също се оценяват отново).}
+translate g WoodpeckerCycleOver {Цикъл %d е завършен. Починете до %s, след което започва следващият цикъл с половината дни.}
+translate g WoodpeckerCycleLine {Цикъл %d: %d/%d готов, %d дни планирани, краен срок %s.}
+translate g WoodpeckerQuotaLine {Днес: %d от %d упражнения.}
+translate g WoodpeckerQuotaRaised {Малко изоставате: днешната цел е %d вместо %d.}
+translate g WoodpeckerDeadlineMoved {След прекъсването крайният срок се премести с %d дни до %s; дневната цел е %d.}
+translate g WoodpeckerOverStretch {Цикълът е достигнал два пъти планираната дължина: крайният срок остава %s, а дневната цел е %d.}
+translate g WoodpeckerDeleteAsk {Изтриване на набора "%s" с неговата база данни и статистика?}
+translate g WoodpeckerNewTitle {Нов комплект Кълвач}
+translate g WoodpeckerName {Име}
+translate g WoodpeckerFromLichess {Пъзели от Lichess}
+translate g WoodpeckerFromPuzzles {Пъзели, включени в Scid (степенни Lichess пъзели)}
+translate g WoodpeckerAdvanced {Разширено}
+translate g WoodpeckerUseLichess {Вземете пъзели от Lichess вместо включените комплекти}
+translate g WoodpeckerPicking {Избор на пъзели...}
+translate g WoodpeckerShortAsk {Само %d от поисканите %d пъзели са останали на вашето ниво сред включените в Scid.
+
+Изтегляне на другия %d от Lichess?
+
+Не: комплектът е създаден с намерените пъзели.}
+translate g WoodpeckerNoPuzzles {За това ниво, тема и страна не е останал пъзел.}
+translate g WoodpeckerCount {Упражнения}
+translate g WoodpeckerDifficulty {Трудност}
+translate g WoodpeckerTheme {Тема}
+translate g WoodpeckerThemeMix {Смесени (препоръчително)}
+translate g WoodpeckerColor {отстрани}
+translate g WoodpeckerColor_both {И двете}
+translate g WoodpeckerColor_white {Бяло}
+translate g WoodpeckerColor_black {черен}
+translate g WoodpeckerToken {Lichess токен}
+translate g WoodpeckerFromFile {PGN или Scid база данни (напр. книга)}
+translate g WoodpeckerFileHelp {Всяка игра, която започва от позиция за настройка, се превръща в упражнение: нейната основна линия е решението, вариантите се игнорират. На автора! и !! се пазят.}
+translate g WoodpeckerDays1 {Първи цикъл (дни)}
+translate g WoodpeckerRestDays {Почивка между циклите (дни)}
+translate g WoodpeckerDaysHelp {Всеки следващ цикъл получава половината дни от предишния: целта е да се намали наполовина времето за решаване на всеки цикъл.}
+translate g WoodpeckerLoad {Около %d упражнения на ден за %d дни.}
+translate g WoodpeckerLoadOneDay {Всички %d упражнения за един ден.}
+translate g WoodpeckerLoadLeft {Около %d упражнения на ден за оставащите %d дни.}
+translate g WoodpeckerCircle {Вътрешен кръг...}
+translate g WoodpeckerCircleTitle {Вътрешен кръг}
+translate g WoodpeckerCircleIntro {Нямате достатъчно време за целия комплект? Запазете само първите му упражнения: те стават вашият цикъл, който да повтаряте толкова често, колкото желаете, с обичайните почивни дни и статистика. Нищо не се изтрива: другите упражнения изчакват, докато решите какво да правите с тях.}
+translate g WoodpeckerCircleSize {Упражнения в кръга}
+translate g WoodpeckerCircleOf {от %d}
+translate g WoodpeckerCircleDaysLeft {Оставащи дни от цикъла %d}
+translate g WoodpeckerCircleDaysNext {Дни за цикъл %d}
+translate g WoodpeckerCircleRest {Другите %d упражнения:}
+translate g WoodpeckerCircleKeep {Дръжте ги заключени в този комплект}
+translate g WoodpeckerCircleMove {Преместете ги в нов комплект сега}
+translate g WoodpeckerCircleGive {Върнете ги към включените пъзели}
+translate g WoodpeckerCircleKeepHelp {Препоръчва се. Те остават в комплекта със своите ! и !! и са оставени извън циклите. Отворете ги по-късно с Вътрешен кръг...: тогава те идват след кръга.}
+translate g WoodpeckerCircleMoveHelp {Те се превръщат в собствен набор, обучени по свой собствен график; този набор запазва само кръга.}
+translate g WoodpeckerCircleGiveHelp {Те напускат този набор завинаги и нов набор може да ги привлече отново. Статистиката ви за тях остава.}
+translate g WoodpeckerCircleOpenNow {Този цикъл завършва кръга, след което продължава с отворените %d упражнения. Всеки следващ цикъл запазва този ред: първо кръгът, след това останалите.}
+translate g WoodpeckerCircleOpenNext {От цикъл %d всеки цикъл има всички %d упражнения: първо кръгът, след това отворените.}
+translate g WoodpeckerCircleNewName {Име на новия набор}
+translate g WoodpeckerCircleStart {Започнете кръга}
+translate g WoodpeckerCircleState {Този комплект тренира вътрешен кръг: първите %d упражнения. Другите %d са заключени. Какво трябва да се случи с тях?}
+translate g WoodpeckerCircleOpenHere {Отворете ги в този набор, след кръга}
+translate g WoodpeckerCircleOpenMove {Преместете ги в нов комплект}
+translate g WoodpeckerCircleOpenGive {Върнете ги към включените пъзели}
+translate g WoodpeckerCircleOpen {Отворете}
+translate g WoodpeckerCircleGiveAsk {Да се ​​върнат %d упражнения към включените пъзели? Те напускат този набор завинаги (статистиката ви остава), а нов набор може да ги привлече отново.}
+translate g WoodpeckerCirclePart {%s, част 2}
+translate g WoodpeckerCircleNote {Вътрешен кръг: тренирате първите %d упражнения; Още %d са заключени (Вътрешен кръг... за да ги отворите).}
+translate g WoodpeckerCircleNone {Този цикъл има твърде малко упражнения за вътрешен кръг.}
+translate g WoodpeckerCircleMoved {%d упражнения са преместени в новия комплект „%s“.}
+translate g WoodpeckerDanger {Опасна зона}
+translate g WoodpeckerReset {Нулиране на статистиката...}
+translate g WoodpeckerResetTitle {Нулиране на статистиката}
+translate g WoodpeckerResetAsk {Стартирайте "%s" отново от цикъл 1, сякаш е нов?
+
+Вашите статистически данни досега (%d изиграни упражнения) се архивират в папката на комплекта, не се изтриват: „Възстановяване на статистика“ ги връща обратно. Упражненията и техните ! и !! останат такива каквито са. Премахва се вътрешен кръг, така че цикълът отново е целият комплект.}
+translate g WoodpeckerResetDo {Нулиране}
+translate g WoodpeckerRestore {Възстановяване на статистиката на %s...}
+translate g WoodpeckerRestoreAsk {Да върна ли статистическите данни, оставени настрана за %s?}
+translate g WoodpeckerRestoreSwap {Текущите (изиграни %d упражнения) се оставят настрана на мястото им, така че можете да превключите обратно.}
+translate g WoodpeckerCreate {Създавайте}
+translate g WoodpeckerBadNumber {Невалиден номер: %s}
+translate g WoodpeckerNoDifficulty {Изберете поне една трудност и брой упражнения.}
+translate g WoodpeckerDownloading {Изтегляне на пъзели от Lichess...}
+translate g WoodpeckerBuilding {Изграждане на базата данни на комплекта...}
+translate g WoodpeckerCreateFailed {Комплектът не може да бъде създаден:
+%s}
+translate g WoodpeckerCreated {Създаден комплект: %d упражнения.}
+translate g WoodpeckerFewer {Lichess даде %d от поисканите %d пъзели.}
+translate g WoodpeckerNoFile {Не може да се прочете %s}
+translate g WoodpeckerSkipped {%d игри бяха пропуснати (без позиция за настройка или без ходове).}
+translate g WoodpeckerMarksIncluded {Ключът се движи! и !! вече са маркирани, така че можете да започнете. Все още можете да оцените комплекта с вашия собствен двигател от неговото меню.}
+translate g WoodpeckerEvalRecommended {Оценете го сега с прегледа? Силно препоръчително: маркира ключовите ходове! и !!, които печелят бонус точки. Отнема около секунда на упражнение и може да се направи и по-късно.}
+translate g WoodpeckerLevel_easiest {Най-лесно}
+translate g WoodpeckerLevel_easier {по-лесно}
+translate g WoodpeckerLevel_normal {нормално}
+translate g WoodpeckerLevel_harder {по-трудно}
+translate g WoodpeckerLevel_hardest {Най-трудно}
+translate g WoodpeckerEvalBusy {Вече тече оценка.}
+translate g WoodpeckerSomeAnnotated {Анотациите вече присъстват в %d от %d упражнения. Да довърша ли останалите с рецензията или да презапиша всичко с рецензията?}
+translate g WoodpeckerComplete {В комплект с прегледа}
+translate g WoodpeckerOverwrite {Презапишете с прегледа}
+translate g WoodpeckerAllAnnotated {Всички %d упражнения вече са анотирани, така че прегледът не е задължителен. Да се ​​заменят ли оценките на автора с тези на рецензията?}
+translate g WoodpeckerKeep {Запазете анотациите}
+translate g WoodpeckerEvaluating {Оценяване на комплекта...}
+translate g WoodpeckerEvalPhase_deep {Преглед: търсене на решения}
+translate g WoodpeckerEvalPhase_shallow {Преглед: кои ходове са очевидни}
+translate g WoodpeckerEvalPhase_write {Писане на знаците}
+translate g WoodpeckerEvalDone {Извършена оценка: %d упражнения; %d ходове са маркирани ! и %d маркирани !!, от %d се движат за намиране.}
+translate g WoodpeckerNoEngine {Не е конфигуриран UCI двигател (Инструменти > Двигатели).}
+translate g WoodpeckerEvalAsk {Оценете %d упражнения с тази машина:}
+translate g WoodpeckerOtherMode {Друго обучение или игра е използването на дъската.}
+translate g WoodpeckerDatabaseBusy {Базата данни на комплекта не може да бъде прочетена, докато друга игра или тренировка използва дъската. Завършете го и опитайте отново.}
+translate g WoodpeckerDatabaseUnsaved {Базата данни на комплекта има незапазени промени. Запазете ги или ги изхвърлете, преди да продължите.}
+translate g WoodpeckerNoSlot {Няма свободен слот за база данни за сесията: затворете база данни и опитайте отново.
+(%s)}
+translate g WoodpeckerRestAsk {Останалите дни приключват на %s. Стартиране на цикъл %d въпреки това?}
+translate g WoodpeckerUnratedShort {%d упражнения не се оценяват: там се брои само линията.}
+translate g WoodpeckerRes1 {решен}
+translate g WoodpeckerRes2 {неуспешно}
+translate g WoodpeckerPacePer {на упражнение}
+translate g WoodpeckerPaceTarget {цел %s s}
+translate g WoodpeckerCardStreak {Ивица}
+translate g WoodpeckerCardPoints {Точки}
+translate g WoodpeckerCardDeadline {Краен срок}
+translate g WoodpeckerStreakSub {чисти подред}
+translate g WoodpeckerPointsSub {от възможното}
+translate g WoodpeckerDaysLeft {остават дни}
+translate g WoodpeckerExercise {Упражнение %d от %d}
+translate g WoodpeckerWhiteToMove {Бяло за движение}
+translate g WoodpeckerBlackToMove {Черно за движение}
+translate g WoodpeckerYourMove {Вашият ход.}
+translate g WoodpeckerSolved {Решено!}
+translate g WoodpeckerFailed {Неуспешно.}
+translate g WoodpeckerPoints {+%s / %s}
+translate g WoodpeckerNoMarks {(не е оценен: все още не ! / !! бонус)}
+translate g WoodpeckerQuotaDone {Днешната цел е постигната! Продължете или прекратете сесията.}
+translate g WoodpeckerSolutionShown {Преминете през решението на дъската или на картата, след което натиснете Enter.}
+translate g WoodpeckerPaused {На пауза.}
+translate g WoodpeckerAutoPaused {Пауза: без движение в продължение на две минути. Времето далеч не се брои.}
+translate g WoodpeckerSessionOver {Сесията приключи}
+translate g WoodpeckerCycleComplete {Цикъл %d завършен!}
+translate g WoodpeckerSumDate {Дата}
+translate g WoodpeckerSumDuration {Продължителност}
+translate g WoodpeckerSumExercises {Завършени упражнения}
+translate g WoodpeckerSumPoints {%s от %s точки}
+translate g WoodpeckerSumAvg {Средно на упражнение}
+translate g WoodpeckerSumQuota {Днешната цел}
+translate g WoodpeckerSumCompare {Спрямо предишния цикъл: %d по-бързо, %d по-бавно, %d грешки коригирани, %d нови грешки.}
+translate g WoodpeckerSumReview {За преглед: упражнения %s}
+translate g WoodpeckerCyclesTitle {Цикли}
+translate g WoodpeckerSessionsTitle {Сесии}
+translate g WoodpeckerStatsNote {Точките използват оценките за оценка %d. По-ранните сесии се оценяват със същите оценки, така че циклите се сравняват справедливо.}
+translate g WoodpeckerNoData {Все още няма цикъл}
+translate g WoodpeckerChartLegend {ленти: време за решаване пунктирано: цел (предишен цикъл намален наполовина)}
+translate g WoodpeckerTagline {Решете един и същи набор отново и отново, по-бързо всеки път.}
+translate g WoodpeckerExit {Напуснете сесията}
+translate g WoodpeckerMore {Още упражнения}
+translate g WoodpeckerToday {Днес}
+translate g WoodpeckerCycleShort {Цикъл %d}
+translate g WoodpeckerDaysPlanned {%d планирани дни}
+translate g WoodpeckerExercisesShort {упражнения}
+translate g WoodpeckerDeadline {краен срок %s}
+translate g WoodpeckerHidden {Решението ще се появи тук.}
+translate g WoodpeckerSumCycle {Цикъл}
+translate g WoodpeckerTokenSave {Запазете и проверете}
+translate g WoodpeckerTokenCreate {Създайте токен (обхват пъзел:четете)}
+translate g WoodpeckerTokenOk {✓ Токенът работи: %s.}
+translate g WoodpeckerTokenRating {Рейтинг на пъзела %s.}
+translate g WoodpeckerTokenNoScope {На този токен липсва пъзелът:четете обхват: създайте такъв с връзката по-горе.}
+translate g WoodpeckerTokenInvalid {Lichess не познава този токен.}
+translate g WoodpeckerTokenUnchecked {Токенът не можа да бъде проверен (няма връзка?). Ще се използва такъв, какъвто е.}
+translate g WoodpeckerTokenChecking {Проверка на токена...}
+translate g WoodpeckerTokenMissing {Няма жетон? Работи и с въведената по-горе оценка на пъзела (Lichess профил, Пъзели). Изтеглянето е по-бавно и може да се появят пъзели, които вече сте решили на Lichess; с жетон е по-бързо.}
+translate g WoodpeckerPreset_automatic {Автоматично (по-лесно)}
+translate g WoodpeckerPreset_standard {Стандартен (препоръчително)}
+translate g WoodpeckerPreset_challenge {Предизвикателство}
+translate g WoodpeckerPreset_tough {Трудно (предимно над вашето ниво)}
+translate g WoodpeckerPreset_custom {Персонализирано...}
+translate g WoodpeckerPresetHelp_automatic {Предимно прости тактики, за да ги видите веднага: първата цел на книгата.}
+translate g WoodpeckerPresetHelp_standard {Една четвърт по-лесни, повечето около вашето ниво, няколко по-трудни - съотношението на лесните и средно напредналите секции на книгата.}
+translate g WoodpeckerPresetHelp_challenge {Около и над вашето ниво, за силни играчи (като раздела за напреднали в книгата).}
+translate g WoodpeckerPresetHelp_tough {Предимно доста над вашето ниво, за силни играчи, които искат да се разтягат.}
+translate g WoodpeckerPresetHelp_custom {Изберете сами дела на всяко Lichess ниво.}
+translate g WoodpeckerPresetRating {Нивата са относителни към вашия Lichess рейтинг на пъзел (%s).}
+translate g WoodpeckerPresetNoRating {Нивата са относителни към вашия Lichess рейтинг на пъзела.}
+translate g WoodpeckerRatingAsk {Вашият Lichess рейтинг на пъзел}
+translate g WoodpeckerBadRating {Въведете вашия Lichess рейтинг на пъзела (400-3200): той е във вашия Lichess профил, под Пъзели.}
+translate g WoodpeckerPresetStated {Нивата са относителни към оценката, която сте въвели (%s).}
+translate g WoodpeckerDataDir {Папка с данни на метода Woodpecker (празна: собствена на Scid)}
+translate g WoodpeckerNoDataDir {Папката с данни на Woodpecker не може да бъде намерена:\n%s\n\nУстройството свързано ли е? Папката е зададена в Опции > Ресурси.}
+translate g WoodpeckerDataDirMove {Комплектите %d Woodpecker са в предишната папка с данни:\n%s\n\nДа ги преместите ли в новата?\n%s\n\nНе: новата папка започва празна и комплектите остават там, където са.}
+translate g WoodpeckerDataDirHasSets {Новата папка с данни вече съдържа %d набори (синхронизирани от друг компютър?):\n%s\n\nScid ги използва. Наборите от предишната папка остават в:\n%s}
+
+# Board screenshot
+menuText g ToolsScreenshot "Екранна снимка на борда" 0 \
+  {Запазете текущата позиция на дъската като PNG изображение}
+translate g ScreenshotTitle {Екранна снимка на борда}
+translate g ScreenshotFileType {PNG изображения}
+translate g ScreenshotOverwrite {Файл с това име вече съществува. Да го презапиша?}
+translate g ScreenshotError {Екранната снимка не можа да бъде запазена.}
+translate g ScreenshotSaved {Екранната снимка на дъската е запазена:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -624,6 +858,9 @@ translate g Preview {Преглед}
 translate g Revert {Връщане}
 translate g Rename {Преименуване}
 translate g Save {Запазване}
+translate g Presets {Предварителни настройки}
+translate g SavePreset {Запазване на предварително зададеното търсене}
+translate g PresetName {Предварително зададено име:}
 translate g Search {Търсене}
 translate g Stop {Спрете}
 translate g Store {Магазин}
@@ -678,6 +915,8 @@ translate g Deleted {Изтрито}
 translate g SearchResults {Резултати от търсенето}
 translate g OpeningTheDatabase {Отваряне на база данни}
 translate g Database {База данни}
+translate g MenuDatabaseSlot {База %d: %s}
+translate g MenuImportIntoSlot {в %d: %s}
 translate g Filter {Филтър}
 translate g noGames {без игри}
 translate g allGames {всички игри}
@@ -694,6 +933,7 @@ translate g ImportStripComments {Премахване на коментари о
 translate g Clipbase {Clipbase}
 translate g NoWritableDatabases {Няма отворени бази данни с възможност за запис. Моля, първо отворете или създайте база данни.}
 translate g Imported {Внесени}
+translate g Updated {Актуализиран}
 translate g Into {в}
 translate g Skipped {Пропуснато}
 translate g DuplicateGame {дублирана игра}
@@ -739,7 +979,7 @@ translate g PInfoMostWhite {Най-често срещаните отварян�
 translate g PInfoMostBlack {Най-често срещаните отваряния като черно}
 translate g PInfoRating {История на рейтингите}
 translate g PInfoBio {Биография}
-translate g PInfoEditRatings {Редактиране на оценки}
+translate g PInfoEditInfo {Редактиране на информация}
 translate g PInfoEloFile {Файл}
 
 # Tablebase information:
@@ -790,6 +1030,8 @@ menuText g TreeOptFastmode "Бърз режим" 0 {Бърз режим за а�
 menuText g TreeOptFastAndSlowmode "Бърз и бавен режим" 0 {Бърз режим, след това бавен режим за актуализации}
 menuText g TreeOptStartStop "Автоматично опресняване" 0 {Превключва автоматичното опресняване на дървовидния прозорец}
 menuText g TreeOptLock "Заключване" 0 {Заключване/отключване на дървото към текущата база данни}
+menuText g TreeOptAutoLoadMask "Автоматично зареждане на последната маска" 0 \
+  {Отваряне на последно използваната маска автоматично, когато се отвори дървовиден прозорец}
 menuText g TreeOptTraining "обучение" 0 {Включете/изключете режима за обучение на дърво}
 menuText g TreeOptDepth "Преместете дълбочината" 0 {Брой половин ходове за показване в дърво (1-4)}
 menuText g TreeOptAutosave "Автоматично запазване на кеш файл" 0 \
@@ -809,6 +1051,8 @@ translate g TreeTrainingMoveNotInBase {Този ход не е в базата �
 translate g LockTree {Заключване}
 translate g TreeDepth {Дълбочина на дървото (половина ходове):}
 translate g TreeLocked {заключено}
+translate g TreeTimingSearch {търсене}
+translate g TreeTimingStats {статистика}
 translate g TreeBest {Най-доброто}
 translate g TreeBestGames {Най-добрите игри с дървета}
 translate g TreeFindAnyAnn {всяка анотация}
@@ -940,33 +1184,24 @@ translate g PgnOptColumn "Стил на колона (едно движение 
 translate g PgnOptSpace "Интервал след числата за преместване"
 translate g PgnOptStripMarks "Отстранете кодовете на цветни квадратчета/стрелки"
 translate g PgnOptBoldMainLine "Използвайте получер текст за ходове на основната линия"
+translate g PgnOptCenter "Централно текущо движение"
 
 # Analysis window:
-translate g AddVariation {Добавете вариация}
 translate g AddAllVariations {Добавяне на всички варианти}
 translate g AddMove {Добавяне на движение}
+translate g RemoveMove {Премахване на Преместване}
 translate g Annotate {Анотирайте}
-translate g ShowAnalysisBoard {Показване на таблото за анализ}
-translate g ShowInfo {Показване на информация за двигателя}
 translate g FinishGame {Завършете играта}
-translate g FinishGameSlot2Warning {Слот 2 на машина вече се използва от отворен прозорец за анализ.\n\nFinish Game използва слотове 1 и 2 на машина и може да поеме контрола над тази машина. Продължаване?}
-translate g StopEngine {Спрете двигателя}
 translate g StartEngine {Стартирайте двигателя}
 translate g LockEngine {Заключете двигателя до текущата позиция}
 translate g AnalysisCommand {Команда за анализ}
 translate g PreviousChoices {Предишни избори}
 translate g AnnotateTime {Време на движение в сек.}
-translate g AnnotateWhich {Добавете вариации}
 translate g AnnotateAll {За движения от двете страни}
-translate g AnnotateAllMoves {Анотирайте всички ходове}
 translate g AnnotateWhite {Само за ходовете на белите}
 translate g AnnotateBlack {Само за ходове на черните}
-translate g AnnotateBlundersOnly {Когато ходът на играта е грешка}
 translate g AnnotateBlundersOnlyScoreChange {Анализът отчита грешка с промяна на резултата от/на:}
-translate g BlundersThreshold {Праг}
-translate g ScoreAllMoves {Отбележете всички ходове}
 translate g LowPriority {Нисък приоритет на процесора}
-translate g ClickHereToSeeMoves {Щракнете тук, за да видите ходовете}
 translate g ConfigureInformant {Стойности на информатора}
 translate g Informant!? {Интересен ход}
 translate g Informant? {Лош ход}
@@ -976,8 +1211,6 @@ translate g Informant+= {Белите имат леко предимство}
 translate g Informant+/- {Бялото има ясно предимство}
 translate g Informant+- {Белите имат решаващо предимство}
 translate g Informant+-- {Бялото има смазващо предимство}
-translate g AutoComment {Автоматичен коментар}
-translate g AutoCommentTooltip {Генерирайте AI коментар за текущата позиция}
 translate g AnalysisAutoCommentTooltip {Генерирайте AI коментар за цялата игра}
 translate g MoveLabelBest {Най-добър}
 translate g MoveLabelExcellent {Отличен}
@@ -1012,9 +1245,9 @@ translate g ReviewVarLines {Варианти за запис}
 translate g ReviewVarCp {Граница на вариантите (cp)}
 translate g ReviewMoveWait {Изчакай дълбочината на прегледа}
 translate g ReviewMovetime {Ограничение на времето (ms)}
+translate g ReviewCloudEval {Cloud pre-pass}
+translate g ReviewEstimatedRating {оценка на представянето (от тази партия)}
 translate g ReviewOpeningMoves {Начални ходове}
-translate g StopNow {Stop now}
-translate g StopAfterThisGame {Stop after this game}
 translate g ReviewFromPreset {%s (от профила на машината)}
 translate g ReviewProgress {Преглед на позиция %s от %s}
 translate g ReviewWaitForDepth {Изчакване на дълбочина %s}
@@ -1031,7 +1264,7 @@ translate g ReviewCoachLevelLabel {Ниво}
 translate g ReviewCoachOpeningLabel {Отваряне}
 translate g ReviewCoachPhase {движи %d-%d - точност W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate g ReviewReportMarker {Преглед на играта}
-translate g ReviewReportSide {%s: %s%% точност, ACPL %d, прогнозно Elo %d}
+translate g ReviewReportSide {%s: %s%% точност, ACPL %d}
 translate g ReviewReportLabels {%s етикети: %s}
 translate g ReviewReportKeyMoments {Ключови моменти: %s}
 translate g ReviewReportPhases {Фази: %s}
@@ -1048,6 +1281,25 @@ translate g OtherBookMoves {Книга на противника}
 translate g OtherBookMovesTooltip {Ходове, на които противникът има отговор}
 translate g Alphabetical {Азбучен ред}
 translate g BookCount {Книги}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate g ObrBookMove {Движи се}
+translate g ObrBookGames {игри}
+translate g ObrBookFrequency {Честота}
+translate g ObrBookScore {резултат}
+translate g ObrBookWDB {W/D/B%}
+translate g ObrBookElo {Ело}
+translate g ObrBookPerf {Perf}
+translate g ObrBookNoStats {(няма статистика)}
+translate g ObrBookDetail {%s %d игри (честота %.1f%%): +%d =%d -%d (Бяло/Равенство/Черно) резултат %.1f%% Elo %s Perf %s цвят %s флагове 0x%02X}
+translate g ObrColourRed {червено}
+translate g ObrColourBlue {синьо}
+translate g ObrColourGreen {зелено}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate g CtgChooseSource {Изберете книгата CTG (.ctg): нейните .cto и .ctb файлове трябва да са в една и съща папка}
+translate g CtgChooseDest {Изберете къде да запазите OBR книгата (.obr)}
+translate g CtgConverting {Преобразуване}
+translate g CtgConvertDone {Книгата е запазена:}
 
 # Configure Engines dialog:
 translate g EngineList {Конфигуриране на двигатели}
@@ -1074,6 +1326,17 @@ translate g EngineClone {Създайте копие на текущия дви�
 translate g EngineDuplicate {Дублирай}
 translate g EngineDelete {Изтрийте текущия двигател}
 translate g EngineOpenWindow {Отворете прозореца на двигателя}
+translate g EngineShortcut {Пряк път}
+translate g EngineShortcutNone {Няма}
+translate g EngineShortcutWindow {Прозорец %s (%s)}
+translate g EngineShortcutKeys {Клавиши за бърз достъп}
+translate g EngineShortcutKeysHelp {Изберете ключа, който стартира всеки прозорец на двигателя. Натиснете Промяна..., след това клавишната комбинация, която желаете. Ключ, който вече е използван от друга команда, се отказва.}
+translate g EngineShortcutChange {промяна...}
+translate g EngineShortcutReset {Нулирайте до F2 и F3}
+translate g EngineShortcutPress {Натиснете новата клавишна комбинация за прозореца на двигателя %s.\nEscape се отменя.}
+translate g EngineShortcutInUse {Ключът %s вече се използва от друга команда. Изберете друг.}
+translate g EngineShortcutUnsafe {Изберете функционален клавиш или клавишна комбинация, която включва Ctrl, Alt или Command.}
+translate g EngineShortcutReserved {Този ключ е запазен от операционната система или чрез редактиране на текст. Изберете друг.}
 
 # PGN window menus:
 menuText g PgnFile "Файл" 0
@@ -1090,6 +1353,7 @@ menuText g PgnOptColumn "Стил на колона (едно движение �
 menuText g PgnOptSpace "Интервал след числата за преместване" 1
 menuText g PgnOptStripMarks "Отстранете кодовете на цветни квадратчета/стрелки" 1
 menuText g PgnOptBoldMainLine "Използвайте получер текст за ходове на основната линия" 4
+menuText g PgnOptCenter "Централно текущо движение" 7
 menuText g PgnColor "Цветове" 0
 menuText g PgnColorHeader "Заглавка..." 0
 menuText g PgnColorAnno "анотации..." 0
@@ -1173,7 +1437,6 @@ translate g GameLength {Дължина на играта}
 translate g FindGamesWith {Намерете игри с флагове}
 translate g StdStart {Нестандартно начало}
 translate g Promotions {Промоции}
-translate g Comments {Коментари}
 translate g Variations {Вариации}
 translate g Annotations {анотации}
 translate g DeleteFlag {Изтриване на флаг}
@@ -1267,6 +1530,8 @@ translate g GsortStore {Магазин}
 translate g GsortLoad {Заредете}
 
 # menu shown with right mouse button down on game list.
+translate g GlistRemoveSelectedFromFilter {Премахване на избраните игри от филтъра}
+translate g GlistExportSelected {Експортиране на избрани игри...}
 translate g GlistRemoveThisGameFromFilter  {Премахнете тази игра от филтъра}
 translate g GlistRemoveGameAndAboveFromFilter  {Премахнете играта (и всичко над нея) от филтъра}
 translate g GlistRemoveGameAndBelowFromFilter  {Премахнете играта (и всички под нея) от филтъра}
@@ -1391,6 +1656,9 @@ translate g Diagram {Диаграма}
 # Board search:
 translate g BoardSearch {Търсене на борда}
 translate g FilterOperation {Операция на текущия филтър:}
+translate g SearchAllOpenDatabases {Всички отворени бази данни}
+translate g SearchAllSkipped {Търсенето спря след грешка. %d отворени бази данни не бяха търсени.}
+translate g SearchResultGone {Партията, от която идва този резултат, вече не е в тази база данни.}
 translate g FilterAnd {И (ограничен филтър)}
 translate g FilterOr {ИЛИ (Добавяне към филтъра)}
 translate g FilterIgnore {ИГНОРИРАНЕ (Нулиране на филтъра)}
@@ -1401,6 +1669,10 @@ translate g SearchBoardFiles {Файлове (еднакъв материал, �
 translate g SearchBoardAny {Всякакви (еднакъв материал, пешки и фигури навсякъде)}
 translate g SearchInRefDatabase {Търсене в справочна база данни}
 translate g LookInVars {Вижте във варианти}
+
+# Moves search:
+translate g MovesSearchHint {SAN се движи по ред, напр. e4 e5 Nf3. "?" съответства на всеки отделен ход.}
+translate g LastMoveIsMate {Последният ход е приятел}
 
 # Material search:
 translate g MaterialSearch {Търсене на материали}
@@ -1452,6 +1724,7 @@ translate g PatternDarkFian {Fianchettos с тъмен квадрат (Bishop-b2
 translate g PatternFourFian {Четири Fianchettos (Епископи на b2,g2,b7,g7)}
 
 # Game saving:
+translate g SaveExtraTagsHint {Допълнителни тагове: (примерен формат: Анотатор „Ананд, V“)}
 translate g Today {Днес}
 translate g ClassifyGame {Игра за класифициране}
 
@@ -1643,6 +1916,7 @@ translate g NameEditSelect {Игри за редактиране}
 translate g NameEditReplace {Сменете}
 translate g NameEditWith {с}
 translate g NameEditMatches {Съвпадения: Натиснете Ctrl+1 до Ctrl+9, за да изберете}
+translate g NameEditWildcard {Заместващ знак за имена: * = всякакви знаци (1* = започва с 1, *Whelan = завършва с Whelan)}
 
 # Check games window:
 translate g CheckGames {Проверете игрите}
@@ -1691,6 +1965,17 @@ translate g IndentVariations {Вариации на отстъпа}
 translate g ExportColumnStyle {Стил на колона (едно движение на ред)}
 translate g ExportSymbolStyle {Стил на символични пояснения:}
 translate g ExportStripMarks {Премахване на \nкодовете на квадрат/стрелка от коментарите}
+translate g OptionsExportEol {Краища на редове:}
+translate g OptionsExportEolNative {Роден}
+translate g OptionsPGNExport {Експортиране на PGN}
+translate g OptionsTagOrderIntro {Ред на останалите PGN тагове при писане на игра. Списъкът със седем етикета винаги се записва първи, според стандарта PGN.}
+translate g OptionsTagOrderStr {Списък със седем маркера (фиксиран): събитие, сайт, дата, кръг, бяло, черно, резултат}
+translate g OptionsTagOrderWhite {Бял рейтинг}
+translate g OptionsTagOrderBlack {Черен рейтинг}
+translate g OptionsTagOrderOthers {Други тагове}
+translate g OptionsTagOrderSort {Сортирайте другите тагове по азбучен ред (в противен случай оригиналният ред)}
+translate g Up {нагоре}
+translate g Down {Надолу}
 
 # Goto game/move dialogs:
 translate g LoadGameNumber {Въведете номера на играта за зареждане:}
@@ -1877,12 +2162,19 @@ translate g ChooseTrainingBase {Изберете база за обучение}
 translate g Thinking {Мислене}
 translate g AnalyzeDone {Анализирайте готово}
 translate g WinWonGame {Печелете спечелена игра}
+translate g TacticsEngineStartFail {Тактическият двигател не можа да се стартира: %s}
+translate g TacticsEngineGone {Тактическият двигател спря: %s}
+translate g TacticsNoAssessment {Движокът не върна оценка за тази позиция}
 translate g Lines {линии}
 translate g ConfigureUCIengine {Конфигурирайте UCI двигателя}
 translate g SpecificOpening {Специфичен отвор}
 translate g StartNewGame {Започнете нова игра}
 translate g Opening {Отваряне}
 translate g StartFromCurrentPosition {Започнете от текущата позиция}
+translate g ShowDigitalClock {Show digital clock}
+translate g ClockFromGame {Start from the time recorded in the game}
+translate g ClocksContinued {Clocks continued from the game}
+translate g ClocksRestarted {Clocks restarted}
 translate g FixedDepth {Фиксирана дълбочина}
 translate g Nodes {Възли}
 translate g Depth {Дълбочина}
@@ -1894,9 +2186,6 @@ translate g TimeBonus {Време + бонус}
 translate g TimeMin {мин}
 translate g TimeSec {сек}
 translate g AllExercisesDone {Всички упражнения са направени}
-translate g MoveOutOfBook {Излезте от книгата}
-translate g LastBookMove {Последно движение на книгата}
-translate g AnnotateSeveralGames {От действителна игра към игра:}
 translate g FindOpeningErrors {Намерете грешки при отваряне}
 translate g MarkTacticalExercises {Маркирайте тактически упражнения}
 translate g UseBook {Използвайте книгата}
@@ -1904,16 +2193,10 @@ translate g MultiPV {Множество вариации}
 translate g Hash {Хеш памет}
 translate g OwnBook {Използвайте книгата на двигателя}
 translate g BookFile {Отваряща се книга}
-translate g AnnotateVariations {Анотирайте вариации}
-translate g AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate g ShortAnnotations {Кратки анотации}
-translate g addAnnotatorTag {Добавете етикет за анотатор}
 translate g AddScoreToShortAnnotations {Добавете резултат към анотациите}
 translate g AddScoreToAllMoves {Добавете резултат към всички ходове}
 translate g Export {Експортиране}
 translate g BookPartiallyLoaded {Книгата е частично заредена}
-translate g Calvar {Изчисляване на вариации}
-translate g ConfigureCalvar {Конфигурация}
 # Opening names used in tacgame.tcl
 translate g Reti {Рети}
 translate g English {английски}
@@ -2018,25 +2301,6 @@ translate g FICSTerminalColor {Цвят на терминала}
 translate g FICSTextColor {Цвят на текста}
 
 # Game review
-translate g GameReview {Преглед на играта}
-translate g GameReviewTimeExtended {Времето е удължено}
-translate g GameReviewMargin {Допустима грешка}
-translate g GameReviewAutoContinue {Автоматично продължаване, когато движението е правилно}
-translate g GameReviewReCalculate {Използвайте удължено време}
-translate g GameReviewAnalyzingMovePlayedDuringTheGame {Анализиране на изиграния ход по време на играта}
-translate g GameReviewAnalyzingThePosition {Анализ на позицията}
-translate g GameReviewEnterYourMove {Въведете своя ход}
-translate g GameReviewCheckingYourMove {Проверявам хода ви}
-translate g GameReviewYourMoveWasAnalyzed {Вашият ход беше анализиран}
-translate g GameReviewYouPlayedSameMove {Изиграхте същия ход като в мача}
-translate g GameReviewScoreOfYourMove {Резултат от вашия ход}
-translate g GameReviewGameMoveScore {Резултатът от хода на играта}
-translate g GameReviewEngineScore {Резултатът на двигателя}
-translate g GameReviewYouPlayedLikeTheEngine {Играхте толкова добре, колкото двигателят}
-translate g GameReviewNotEngineMoveButGoodMove {Не движението на двигателя, но също е добър ход}
-translate g GameReviewMoveNotGood {Този ход не е добър, резултатът е}
-translate g GameReviewMovesPlayedLike {Изиграни ходове като}
-translate g GameReviewMovesPlayedEngine {Движенията се играха като двигател}
 
 # Correspondence Chess Dialogs:
 translate g CCDlgCGeneraloptions {Общи опции}
@@ -2062,9 +2326,6 @@ translate g IESending {Изпратени ходове}
 translate g IESynchronise {Синхронизирайте}
 translate g IERotate  {Завъртете}
 translate g IEUnableToStart {Не може да се стартира Input Engine:}
-
-# Calculation of Variations
-translate g DoneWithPosition {Готово с позицията}
 
 translate g Board {дъска}
 translate g showGameInfo {Показване на информация за играта}
@@ -2114,6 +2375,23 @@ translate g ImportPGN {Импортирайте PGN игра}
 translate g ImportingFiles {Импортиране на PGN файлове}
 translate g ImportingFrom {Импортиране от}
 translate g ImportingIn {Импортиране на игри в}
+translate g ChessBaseDatabases {Бази данни на ChessBase}
+translate g ConvertFolderTitle {Преобразуване на папка в Scid бази данни}
+translate g SourceFolder {Папка източник:}
+translate g DestinationFolder {Целева папка:}
+translate g KeepFolderStructure {Запазете структурата на папките}
+translate g KeepFolderStructureHelp {Всяка подпапка на източника получава същата подпапка в местоназначението.}
+translate g AllInOneFolder {Всичко в една папка}
+translate g AllInOneFolderHelp {Всяка база данни отива направо в целевата папка; повтарящите се имена получават _2, _3...}
+translate g ConvertFolderNote {Всеки файл .pgn, .2cbh и .cbh, включително подпапки, се превръща в нова база данни Scid (.si5). Базите данни, които вече са в дестинацията, остават недокоснати.}
+translate g Convert {Преобразуване}
+translate g ChooseBothFolders {Изберете съществуваща изходна папка и съществуваща целева папка.}
+translate g AlreadyExistsSkipped {пропуснато, вече съществува}
+translate g CannotRemoveFile {Не може да се премахне частичен файл с база данни:}
+translate g ConvertFolderDone {Създадени бази данни: %d, пропуснати: %d, неуспешни: %d.}
+translate g PgnAndChessBase {PGN и ChessBase файлове}
+translate g ImportErrorsWarnings {Грешки/предупреждения:}
+translate g NoImportErrorsWarnings {без грешки или предупреждения.}
 translate g UseLastTag {Използвайте таговете от последната\nигра}
 translate g Random {Случаен}
 translate g BackToMainline {Върнете се към основната линия}
@@ -2146,7 +2424,6 @@ translate g BatchAnnotate {Партидно анотиране}
 translate g BatchEngineSelection {Избор на двигател}
 translate g BatchChessEngine {Шах двигател:}
 translate g BatchNumberOfInstances {Брой инстанции:}
-translate g BatchGameReview {Преглед на играта}
 translate g BatchTimePerMove {Време на движение (сек):}
 translate g BatchAnnotateBlunders {Коментирайте само гафове}
 translate g BatchBlunderThreshold {Праг на грешка:}
@@ -2190,6 +2467,10 @@ translate g ICCFConnect {Свържете се}
 translate g ICCFClose {затвори}
 translate g ICCFUpdateGames {Актуализиране на игри}
 translate g ICCFSendMoves {Изпращане на ходове}
+translate g ICCFEvaluate {Оценете}
+translate g ICCFEvaluating {Оценява се играта %s от %s...}
+translate g ICCFEvaluated {Оценено: %s добавени ходове, %s пропуснати, %s неуспешни}
+translate g ICCFEvaluateNoEngine {Няма двигател. Първо задайте двигател към прекия път F2 в Конфигуриране на двигатели.}
 translate g ICCFYourMessage {Вашето съобщение}
 translate g ICCFGameID {Игра}
 translate g ICCFOpponent {противник}
@@ -2226,6 +2507,10 @@ translate g LSSConnect {Свържете се}
 translate g LSSClose {затвори}
 translate g LSSUpdateGames {Актуализиране на игри}
 translate g LSSSendMoves {Изпращане на ходове}
+translate g LSSEvaluate {Оценете}
+translate g LSSEvaluating {Оценява се играта %s от %s...}
+translate g LSSEvaluated {Оценено: %s добавени ходове, %s пропуснати, %s неуспешни}
+translate g LSSEvaluateNoEngine {Няма двигател. Първо задайте двигател към прекия път F2 в Конфигуриране на двигатели.}
 translate g LSSGamesList {Списък с игри}
 translate g LSSOpponentMessage {Съобщение на противника}
 translate g LSSYourMessage {Вашето съобщение}
@@ -2266,18 +2551,25 @@ translate g RtfImportError {Грешка при импортирането на 
 translate g RtfNotScidFile {Този файл не е експортиран от scidCommunity с форматиране на коментари или е повреден.}
 translate g RtfImportSuccess {Играта е импортирана успешно в базата данни на клипборда.}
 translate g RtfImportSuccessMulti {%d игри са импортирани успешно в базата данни на клипборда.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate g ReviewProgressTitle {Преглед на напредъка}
 translate g ReviewProgressIdle {Не се провежда преглед}
 translate g ReviewProgressGameOf {игра %s от %s}
 translate g ReviewProgressEngineWindow {Стъкла на двигателя %s}
-translate g ReviewProgressAnalysisPane {Панели за анализ %s}
 translate g ReviewProgressRapid {Бързо анотиране}
 translate g FinishGameGameChanged {играта се промени, докато завърши играта; нищо не беше написано}
 translate g FinishGameAtEnd {Играта Finish започва от края на основната линия; първо отидете до края на играта}
+# CQL search:
+translate g CQLQuery {Заявка CQL}
+translate g CQLQueryHint {Заявка CQL, напр. cql() mate или cql(:gamenumber 1 10) K. Ctrl+Enter търси.}
+translate g CQLQueryEmpty {Въведете заявка CQL преди търсенето.}
+translate g CQLSearchFailed {Търсенето с CQL се провали:}
+translate g CQLUnreadableGames {%d партии не можаха да бъдат прочетени}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2395,7 +2687,7 @@ set tips(g) {
     <a OpReport>докладът за отваряне </a> е чудесен за научаване на повече за конкретна позиция. Можете да видите колко добри са резултатите, дали води до чести къси равенства и общи позиционни теми.
   }
   {
-    Можете да добавите най-често срещаните символи за анотации (!, !?, += и т.н.) към текущия ход или позиция с клавишни комбинации, без да е необходимо да използвате <a Comment> редактора на коментари <a> -- например, въведете "!" след това клавиша Return, за да добавите "!" символ за анотация. Вижте помощната страница <a Moves>Въвеждане на ходове в шах </a> за подробности.
+    Можете да добавите най-често срещаните символи за анотации (!, !?, += и т.н.) към текущия ход или позиция с клавишни комбинации, без да е необходимо да използвате <a Comment>редактора на коментари</a> -- например, въведете "!" след това клавиша Return, за да добавите "!" символ за анотация. Вижте помощната страница <a Moves>Въвеждане на ходове в шах </a> за подробности.
   }
   {
     Ако преглеждате отвори в база данни с <a Tree>дървото</a>, можете да видите полезен преглед на това колко добри са резултатите на текущото отваряне наскоро и между играчи с висок рейтинг, като отворите прозореца Статистика (пряк път: Ctrl+I).

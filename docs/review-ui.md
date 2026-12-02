@@ -23,8 +23,8 @@ runs, which is what the stop icon is for.
 
 The Game List's **Batch annotate** uses this same writer over its parallel
 engine pool, with these settings, so a batch of games gets what pressing Game
-Review on each would have written. Its dialog only chooses the engine and the
-number of instances. **Rapid annotate** (Ctrl+Shift+A) uses the writer too, from
+Review on each game's main line would have written. Its dialog only chooses the
+engine and the number of instances; it does not follow a cursor or a variation. **Rapid annotate** (Ctrl+Shift+A) uses the writer too, from
 the best line the score graph has already collected.
 
 Press **Game Review** and the pass searches every position of the line the
@@ -115,7 +115,9 @@ about, whichever opening it belongs to.
 Depth and MultiPV are **not** settings of the review dialog: they come from
 `::review::effective`, where the engine preset wins `Threads`, `Hash` and a
 higher `MultiPV`, and the review's own depth is a floor a shallower preset cannot
-lower.
+lower. The Cloud pre-pass switch is the preset's too: `::review::effective` hands
+the pass the config's own answer, or the built-in default (on) for a config that
+says nothing.
 
 **The time cap** is the other way round. `::review::movetime` (milliseconds, 0 =
 none) is a ceiling on one position's search, and `::review::passLimits` decides
@@ -131,10 +133,11 @@ comes first, so a capped pass can finish shallower than `::review::depth`, and a
 verdict then rests on a shallower search than the setting promised. That is the
 trade the cap asks for, and it is why the cap is off by default.
 
-**One setting, one surface.** The time cap is set in Review Settings; the old
-annotate dialog that showed it beside a seconds spinner is gone with the
-Analysis window. Every pass reads `::review::passLimits`, so a cap set here
-reaches Game Review, Move Comment and Batch annotate.
+**One setting, one surface.** The time cap is set in Review Settings — the only
+surface that sets the review's *own* cap since #437 deleted the legacy annotate
+dialog; a preset that carries `Limits.movetime` still supplies the fallback when
+no cap is set. Every pass reads `::review::passLimits`, so a cap set here reaches
+Game Review, Move Comment and Batch annotate.
 
 **A bound never displaces a verdict.** A capped search can report a MultiPV slot
 as `lowerbound`/`upperbound` at the depth it had reached and only then finish the
@@ -145,7 +148,7 @@ at the same depth is "not deeper") or overwrite an exact line already in hand, a
 the ply would have been written with no verdict at all.
 
 The pass runs on its own engine connection (id 20), so it never restarts the
-search the user is watching in the analysis pane.
+search the user is watching in an engine window.
 
 **Cancel** stops the pass: no further position is started, the engine is closed
 and nothing is written.
@@ -198,7 +201,7 @@ The answer comes from the position, not from a model:
   cap as the ceiling. The connection is given the review pass's thread and hash
   budget, not the preset's full reservation: it is a second engine process. A
   `NewGame` carries the game's variant before the `Go`, so a Chess960 position is
-  not searched as orthodox. It does not borrow the analysis window's engine and
+  not searched as orthodox. It does not borrow an engine window's engine and
   does not touch the review pass's connection: a probe and a review can be alive
   at the same time;
 - the connection is **closed in the reply that delivered the move**, not one
@@ -248,7 +251,7 @@ did not mean.
 
 ## Review Settings
 
-**Review Settings** opens twelve rows:
+**Review Settings** opens twelve rows and the verifier engine:
 
 | Row | Setting | Range |
 | --- | --- | --- |
@@ -264,6 +267,15 @@ did not mean.
 | Mark tactical exercises | `tactical_exercises` | 0–1 |
 | Coach prose | `coach` | 0–1 |
 | Verifier engine | `verifier` | `Off (no verification)`, or the name of an engine preset |
+
+The **Cloud pre-pass** switch is not here: it belongs to the engine configuration,
+where a 100 ms browsing preset can leave it off and a depth-18 verdict preset can
+keep it on. It is drawn in the engine options panel beside Threads and MultiPV
+(`cloud_eval` in the config's option list; `::review::engineDefaults` reads it,
+`::review::effective` resolves it config-over-default, and the built-in default is
+on). An `engines.dat` that says nothing about it needs no migration; a global
+`cloud_eval` saved by an older version is dropped, and the per-config default (on)
+governs from then on.
 
 The time cap sits beside Depth because it bounds the same thing. A value of 0
 means the review sets no cap of its own, and the row then shows the preset's, as
@@ -366,6 +378,103 @@ engine. A preset of Threads 64 / Hash 110000 MB on a 128 GB machine therefore
 means two ~107 GB searches, the kernel swaps for its life, and systemd-oomd kills
 the whole application when the second engine's table fills in. A batch of
 short, fixed-depth searches cannot use a table that size anyway.
+
+## Where a review's evaluations come from
+
+A position's evaluation is either the pass's own search or a **Lichess cloud
+evaluation**, and which one is decided per position by `::reviewcloud`
+(`tcl/tools/review_cloud.tcl`). The cloud is a *stored-evaluation lookup* — one
+`GET /api/cloud-eval?fen=…&multiPv=…&variant=…`, answered from Lichess's cache
+with a depth and a list of lines, or a 404 when it holds nothing for the FEN —
+not an engine request. `::lichess_eval` is the transport, so the review and the
+eval window use one client and one endpoint.
+
+Let `D` be the effective depth bound and `T` the effective time bound, both from
+`::review::passLimits`; `C` the cloud evaluation's depth and `L` the depth the
+local search actually reached.
+
+| Bounds | The cloud is adopted when | Otherwise |
+| --- | --- | --- |
+| `T = 0` | `C >= D` — the local search is not run at all | search locally to `D` |
+| `T > 0` | `C > L` — the deeper evaluation wins, and the local search runs beside the query | local; a tie goes to the local engine |
+
+The depth-only rule is a comparison against the depth the user asked for, so the
+cloud can only ever *raise* the quality of a review. Under a time cap the local
+depth is unknowable until the search ends, so the query runs concurrently and
+the answer is held for the comparison; this is what makes `D > C > L` resolve to
+the cloud — the time cap cut the local search below both.
+
+**With `T > 0` and `D > 0`, a reply *deeper than* `D` stops the local search** — `D`
+caps that search, so nothing it can reach is past the reply. A reply equal to `D`
+does not: the search can still reach `D`, and the tie is the local engine's, so the
+reply is held and compared when the search ends, exactly as one under the bound
+is. Either way the outcome is the one the comparison at completion would reach,
+which is the same evaluation, only sooner — and never depends on whether the reply
+landed before or after the search ended.
+
+**The run is never extended for the cloud.** A reply that has not landed when the
+local search completes is not waited for, with no grace period: the local result
+is adopted and the pass moves on.
+
+What the cloud's answer is turned into before any comparison:
+
+- **score**: the cloud is always White-relative, the pass's lines are the mover's
+  (the side to move at the searched position), so a Black-to-move position's
+  score is negated;
+- **mate**: the cloud's mate distance is White's; it becomes the mover's and then
+  the app's own mate encoding (`::movelabels::mateToCp`), exactly as a local
+  engine line's is;
+- **depth**: the reply's depth is the depth of the evaluation — the primary line's,
+  never the deepest of the lines;
+- **lines**: the reply must carry at least `::review::mpv` lines. `great` and
+  `brilliant` are decided against the alternatives, so a MultiPV-1 reply is a
+  different answer rather than a shortcut, and a short reply means "search
+  locally".
+
+The cache is keyed by the **evaluation-relevant FEN** — placement, side to move,
+castling rights, en-passant square. The halfmove and fullmove counters cannot
+change an evaluation, so they are dropped and two positions that differ only in
+them share one entry. A FEN Lichess holds nothing for is cached too, so a repeated
+position is not asked twice.
+
+Cloud failure, no network, a malformed reply or too few lines all fall back to the
+local search. A **transport failure** — no reply at all: a refused connection, an
+unresolvable host, a timeout (curl's status `000`) — stops the pass asking rather
+than paying the same wait at every position; it is not cached as "nothing stored",
+because a position Lichess holds nothing for (a 404 answering with an error body)
+*is* remembered and only that one is. It ends the cloud for the pass that saw it,
+not for the session: the next cloud-enabled pass starts asking again
+(`::reviewcloud::newPass`, called by `::reviewdriver::start`), so one rate limit or
+one offline start does not disable the pre-pass for the rest of the session while
+the setting still shows it on. The cache is kept across passes. A local failure —
+the engine going away — falls back to a cloud evaluation if one is held, and the
+position's source is published with the result it produced.
+
+The chosen **source and depth** are recorded per position in the run's status
+(`::reviewdriver::status` → `sources`, ply → `{source cloud|local depth N}`), so a
+report or a future UI can say where a verdict came from. Nothing else changes: the
+results dict the writer reads is the same shape either way.
+
+**The rule is the same for the main line and for a variation.** Adoption is a
+property of the evaluation, not of the search path, and the decision sits where
+every position's evaluation is decided (`::reviewdriver::next`), so a `-line` pass
+gets it too.
+
+**The verifier never re-uses a cloud value.** A pre-pass evaluation that beat the
+configured depth was already adopted where it belonged; the verifier's whole
+purpose is an independent second opinion, which a reused value is not. Its pass
+therefore starts with the pre-pass off (`::reviewverify::begin` passes `cloud 0`
+to `::reviewdriver::start`), searches its own positions on its own engine, and
+only ever moves a label down.
+
+The **Cloud pre-pass** switch on the engine configuration (the engine options
+panel, `cloud_eval` in the preset's option list, on unless that preset says
+otherwise) turns all of this off: with it off the pass asks Lichess nothing at all
+and searches every position locally, exactly as before.
+
+ChessDB is **not** a second provider: there is no client for it in this tree, and a
+second provider would double the normalisation and failure surface for no gain
+over one stored evaluation. It is a possible follow-up, not a setting.
 
 ## How a review is written, and what Cancel does
 
@@ -484,9 +593,9 @@ so the next press starts rather than only clearing a stale flag.
 ## The review report
 
 `tcl/tools/review_report.tcl` turns a finished pass into the figures a reader
-wants first: accuracy per side, ACPL, an estimated Elo, the label tally, the
-key moments, and the opening / middlegame / endgame split. The accuracy is the
-app's own figure — `::accuracy::calculate`, the same call the engine window's
+wants first: accuracy per side, ACPL, the performance rating the moves suggest,
+the label tally, the key moments, and the opening / middlegame / endgame split.
+The accuracy is the app's own figure — `::accuracy::calculate`, the same call the engine window's
 chart and the PGN viewer's chart make — so one game has one accuracy in this
 application instead of two. It is arithmetic over
 the pass's own results — no second search and no model — and it writes one block
@@ -498,6 +607,25 @@ the moves are in the game, so the header is part of a review rather than a
 separate command; a Move Comment pass names its plies and writes no report, and
 a review of a variation line writes none either: the figures describe the whole
 game, so only a review of the main line produces them.
+
+**The performance rating.** The report's rating used to be an estimate read off
+accuracy and ACPL through a hand-drawn ladder (`estimateElo`, still in this file
+and still the level the coach's facts name). It is now a number fitted on what
+the moves cost — the expected score given away per move, read off the monotone
+table in `tcl/tools/perf_rating.tcl` (rows only, no coefficients) and printed at
+the table's own 25 as one line per side:
+
+```
+  White performance rating (from this game): ≈2375
+```
+
+Ratings are **not a runtime input**. The line is the same whether the PGN
+carries neither rating, one, or both, because the estimate is a function of the
+moves alone: `estimateElo` survives as the calibration's baseline and as the
+level the coach's facts name, it is never printed beside the rating, and it is
+no longer part of the side line (`ReviewReportSide` lost its Elo field in all 29
+language files). The corpus, the folds and the held-out error of every candidate
+are in [`performance-rating.md`](performance-rating.md).
 
 **It reads in the window's language.** The marker, the side names, the figures,
 the phase names and every move label in the tally and the key moments go through
@@ -712,27 +840,32 @@ plain-text form.
 | --- | --- |
 | `tcl/tools/game_review.tcl` | `::review` settings, `passLimits`, `plan`, `searchPlies`, `mainLineMap`, `playedMove`, `moveCommentPlan`, `writeMove`, `selectLines`, `scoreToNag`, `variationWanted` |
 | `tcl/tools/comment_colors.tcl` | the provenance spans: the review's green, the coach's blue, line wrapping, and the span-aware strip |
-| `tcl/tools/review_driver.tcl` | `::reviewdriver` — the engine pass on connection 20, `run` (plan → verdicts → verify → write), the `-done` completion hook, the `-coach` override, coach-block ownership for the default writer only, `verified`/`verifyWrite` (the shared seam and the verifier's pass), `status`, `cancel` |
+| `tcl/tools/review_driver.tcl` | `::reviewdriver` — the engine pass on connection 20, `run` (plan → verdicts → verify → write), the `-done` completion hook, the `-coach` override, coach-block ownership for the default writer only, `verified`/`verifyWrite` (the shared seam and the verifier's pass), `settle`/`cloudArrived` (where a position's evaluation is chosen), `status` (including each position's evaluation `sources`), `cancel` |
+| `tcl/tools/review_cloud.tcl` | `::reviewcloud` — the Lichess cloud pre-pass: the comparison (`decide`, `reaches` for the depth-only rule, `deeper` for stopping a search under a time cap), the per-pass latch (`newPass`), the FEN replay a spec needs (`fenForSpec`, `key`), the reply's parsing and mover-relative normalisation (`parse`, `lines`), the FEN-keyed cache, and the asynchronous query through `::lichess_eval::cloudEvalAsync` |
 | `tcl/tools/review_verify.tcl` | `::reviewverify` — the second opinion on Brilliant and Great: which positions are re-searched (`jobs`), what a disagreement means (`corrections`, only ever down to `best`), and the search on the driver's queue (`start`, `answer`, `stop`) |
-| `tcl/tools/review_annotate.tcl` | `::reviewannotate` — the annotate dialog's decision, the run (single game and batch chain), Cancel, the progress line, the classic marks |
+| `tcl/tools/review_annotate.tcl` | `::reviewannotate` - the two marks the review writer asks for: `writeTactical` (the T flag and its difficulty comment) and `openingMark` (the Annotator tag's opening entry) |
 | `tcl/tools/review_ui.tcl` | `::reviewui` — button state, the call a press makes, dialog values, the time cap's note, the status line |
-| `tcl/tools/review_report.tcl` | the deterministic report: accuracy, ACPL, estimated Elo, key moments, and the phase split with the three-signal opening boundary |
+| `tcl/tools/review_report.tcl` | the deterministic report: accuracy, ACPL, the performance rating, key moments, and the phase split with the three-signal opening boundary |
+| `tcl/tools/perf_rating.tcl` | `::perfrating` — the calibration table (expected-score loss per move → rating), its lookup and clamping, and the expected-score arithmetic the fit is on |
 | `tcl/tools/review_coach.tcl` | `::reviewcoach` — the facts a coach may use, the prompts built from them, and the prose layer: `start`, `place`, `finish`, `clear`, `strip`, `stripHeader`. No model, no network |
 | `tcl/tools/review_prose.tcl` | `::reviewprose` — the queue: one request at a time through `::auto_comment::queryAsync`, cache-keyed, with progress, cancel and a failed request dropped. Two callers: the review's coach prompts and the threat probe's one sentence |
 | `tcl/tools/review_threat.tcl` | `::reviewthreat` — "What's the threat?": `sideName`, `san`, `threatClauses`, `forcing`, `answer`, `factsBlock`, `prompt`, `search` (one shot, connection `reviewThreat`), `block`, `stripOwn`, `write` (the move comment, cursor restored), `prose`, `spoken`, `ready`, `ask`. Writes one line into the move's comment |
 | `tcl/windows/engine.tcl` | the review icons, the status line, the settings dialog (guarded glue), and `::enginewin::threat` (the window's preset) |
-| `tcl/tools/analysis.tcl` | the retired Analysis window's annotate dialog and its OK (`configAnnotateOK`), kept until #437 deletes the file |
-| `tests/tcl/review_settings_dialog.tcl` | 68 checks: under Tk: the dialog builds, has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the time cap's row shows the preset's cap and drops the note, the on/off rows are checkboxes, the opening finder and exercise rows are saved and the opening window is refused outside 10–20, `Coach settings…` opens a window of its own from a dialog that holds no grab, and both traces are removed when the dialog closes |
-| `tests/tcl/review_ui.tcl` | 256 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the time cap's note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
+| `tests/tcl/review_settings_dialog.tcl` | 71 checks: under Tk: the dialog builds, has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the time cap's row shows the preset's cap and drops the note, the on/off rows are checkboxes, the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20, `Coach settings…` opens a window of its own from a dialog that holds no grab, and both traces are removed when the dialog closes |
+| `tests/tcl/engine_review_options_tk.tcl` | 59 checks: under Tk, the engine options panel: the review's row is drawn after the engine's own options with its translated label, a handshake carries a config's value across instead of wiping it, ticking the switch stores it in element 8 and sends the engine nothing, `::enginecfg::save` writes `{cloud_eval false}` into engines.dat and writes nothing for a switch left on, a reopen with a fresh handshake still shows it off, two configs keep two answers, "Reset Options" puts it back on without a SetOptions for it and repaints the row — turning the Reset button off when nothing is left away from its default — and a click on the switch itself settles that button and the label's changed-mark both ways |
+| `tests/tcl/review_ui.tcl` | 258 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the time cap's note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
+| `tests/tcl/review_marks.tcl` | 54 checks: the two marks the review writer asks for - the T flag, the difficulty ladder and the "****D" comment on a puzzle's move, the Annotator tag's opening entry at the ply the book ended, the window Review Settings asks for, a quote escaping the tag, a re-run replacing rather than stacking, and a pass that never left the book writing nothing |
 | `tests/tcl/review_toolbar.tcl` | 43 checks: the five review icons use `::icon::` names and exist in icons_light and icons_dark at 24×24, the whole engine toolbar uses `::icon::` images, the labels are tooltips rather than text, the stop icon is gridded only while a pass runs, a visible divider separates the review group from Config, the dark-theme cache matches `::icon::` names, and the threat button exists only when its command does and not in an embedded PGN viewer |
-| `tests/tcl/review_driver.tcl` | 491 checks: the pass against a stub engine, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
+| `tests/tcl/review_driver.tcl` | 517 checks: the pass against a stub engine, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
+| `tests/tcl/review_cloud.tcl` | 148 checks: the comparison table (depth-only, the tie, `D > C > L`, and the strictly-deeper rule that decides when a reply may stop a search), the FEN replay a spec needs, mover-relative score and mate normalisation, the reply the verdict cannot use, a depth-only position the cloud covers with no `go` at all, a capped position where the deeper evaluation wins either way, a reply at the bound that does not cancel the search (fresh and cached) and one past it that does, a reply that never lands, a transport failure that stops the pass asking (including the empty-body shape a real outage produces) and a transport that will not start at all, the latch ending with the pass rather than the session, the engine going away with a held evaluation still naming its source, a 404 for a position Lichess holds nothing for being remembered, the no-curl fallback to the Tcl http package, the FEN-keyed cache across move counters, the per-config pre-pass switch and the variant both leaving the pass local, and the verifier's own pass asking the cloud nothing |
 | `tests/tcl/review_verify.tcl` | 66 checks: only Brilliant and Great are jobs, book skips them but a named ply does not, the second engine agreeing or disagreeing about the move and about a Great move's gap, a correction only ever moving down to Best, a miss never becoming a candidate, fail-closed answers (nothing, an empty result, no second line, a bound), a mate score, and the callers that decide to write — `runDone`, `finalize_game` and `commit` — each reaching the seam with its verifier and bounds and writing its answer, with an all-flat run changing nothing, a cancelled batch not writing, a Rapid Annotate commit refusing another database, the verifier start waiting for the old connection to close, Cancel before that idle start dropping the run, that cancellation finishing the progress job, and an answer from a previous batch writing nothing |
 | `tests/tcl/review_verify_engine.tcl` | 56 checks: the verifier driven through the driver's own queue against a stub second engine at the pass's depth and cap, two lines asked for, the disagreement demoting both labels, the agreement correcting nothing, a silent answer correcting nothing, an engine lost mid-search writing as unverified, Cancel dropping the search, the engine closed after the reply rather than inside it, the seam handing the search the pass's own depth and cap, two callers taking turns on the one connection, the analysis engine refusing to verify itself, cancelling a queued token, and no `vwait` anywhere in the verifier path |
-| `tests/tcl/annotate_dialog.tcl` | 79 checks: the dialog's decision (pane preset, book end, tier, the non-UCI refusal), the blunders-only filter, and the Cancel label rule |
-| `tests/tcl/annotate_run.tcl` | 82 checks: the plan run against a stub engine, the write, the batch chain, the Cancel escalation and a cancelled run writing nothing |
-| `tests/tcl/review_report.tcl` | 115 checks: accuracy as the app's own figure and the parity a phase starting on Black's move needs, Elo, key moments, the endgame rule — one material total, with the six-piece net rejected at 38 points — the opening boundary — Smyrnov met and half met, rook-less and file/rank connectivity, mixedness at 150 and 161, the material net at ten and eleven, the first-firing signal at 17/21/25, no ply floor — and the block removal, two writes deep |
+| `tests/tcl/review_report.tcl` | 123 checks: accuracy as the app's own figure and the parity a phase starting on Black's move needs, Elo, key moments, the endgame rule — one material total, with the six-piece net rejected at 38 points — the opening boundary — Smyrnov met and half met, rook-less and file/rank connectivity, mixedness at 150 and 161, the material net at ten and eleven, the first-firing signal at 17/21/25, no ply floor — the performance rating line (one per side, the table's own bins, no `estimated Elo` beside it, no band, no expected-score figure, a block that cannot see a rating in the PGN: neither rating, one, both) — and the block removal, two writes deep |
+| `tests/tcl/perf_rating.tcl` | 23 checks: the table's shape, monotonicity and bin grid, the lookup's interpolation, clamping and rounding at both ends, the two games' ESL and accuracy arithmetic (95.60 for 0.40 given away, 80.39 for 0.89), the `0.05 → 0.03` case as 0.02 rather than a ratio, the ratio of sums against the mean of ratios on a set with a zero-`E_best` move, side attribution across holes and book plies, and a side with no judged move getting no estimate |
 | `tests/tcl/comment_colors.tcl` | 14 checks: the two writer colours, the wrapper's escaping and per-line form, the empty-wrapper cleanup, and a strip that takes a wrapper with its line while a reader's note beside it stays |
 | `tests/tcl/comment_default_color_tk.tcl` | 8 checks: under Tk: unspanned text takes `::pgnColor(Comment)`, the Format menu carries the entry, and choosing a colour saves it, repaints the editor and tells the PGN window |
+| `tests/tcl/comment_infobar_tk.tcl` | 36 checks: under Tk: the palette follows the Lichess/ChessBase annotation format, the Format menu offers it as two columns of unlabelled squares with a custom-colour entry, the Info Bar prints a coloured comment rather than its span tags, an invalid span colour falls back to the comment colour, and unused colour tags are pruned |
+| `tests/tcl/game_info_comment.tcl` | 12 checks: the Game Info panel keeps the comment's spans for htext, normalizes a bare span, keeps the words after a width cut, decodes entities, and leaves a literal angle bracket to htext |
 | `tests/tcl/comment_facts.tcl` | 107 checks: the position core against the published perft counts, the exact block for a mating move, each rule line stated positively and negatively, the fifty-move clock stated in moves, the engine's line as SAN numbered from the position's own fullmove — one conversion per line, the five-ply clip, a setup game at move 30, a line that starts on Black, a mate score surviving it, the "no bare UCI" and "one number per move" invariants — and a punishment line that ends in mate |
 | `tests/tcl/review_coach.tcl` | 123 checks: the move facts, the game-level facts, the turning move, the phase facts, the prose markers, that the header block comes off without taking the report's header with it, what a prompt may name and what it may not, which prompts a results set has and in what order, that a brilliant key moment gets no prompt, that the same set gives the same prompts, the summary reply, the game's identifying facts, and the prose layer: what a strip takes off and what a reader's own note keeps, where each answer lands, a second review replacing the first, a failed answer leaving no block, the coach off taking only its own prose, what a cancelled run reports, and the queue being wired to the prompts (including a queue that refuses to start) |
 | `tests/tcl/review_prose.tcl` | 52 checks: one prompt at a time in order, each item's own token budget, the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, the cleaning of what a model writes, and the status a caller asks for |
@@ -758,10 +891,40 @@ widget would otherwise have to decide:
 - **the one-move depth**, from `moveCommentPlan`, for a deep analysis, a shallow
   one, nothing analysed, the wait turned off, and a preset that raises the depth
   the review would use;
-- **the key set**: the thirty-one review strings are present in all 29
+- **the key set**: the thirty-two review strings are present in all 29
   `tcl/lang/*.tcl` files, the file list is read from the tree so a new language
   file fails loudly, and the English text is the text the labels are asserted
   against.
+
+`tclsh tests/tcl/review_cloud.tcl` pins the cloud pre-pass, with `::lichess_eval`
+stubbed so no test touches the network — and so the stub itself is the assertion
+that a request returns before its reply lands:
+
+- **the comparison** — the depth-only rule at, above and below `D`, the tie going
+  to the local engine, `D > C > L` resolving to the cloud, and the strictly-deeper
+  rule that allows a reply to stop a search: past the bound, never at it;
+- **the position** — the FEN replayed from an engine spec (and `""` for a spec
+  that cannot be followed), and the cache key dropping the move counters while
+  keeping the en-passant square;
+- **normalisation** — the cloud's White-relative score negated for a Black-to-move
+  position, its mate distance becoming the app's mate line, and a MultiPV-1 reply
+  refusing to feed a three-line verdict;
+- **the pass** — a depth-only position the cloud covers sends no `go` at all, a
+  capped one searches beside the query and keeps whichever is deeper, a reply past
+  the depth bound stops the search while one at the bound (fresh or cached) is
+  compared when it ends, a reply that never lands does not extend the run, a
+  transport failure (the empty body a real outage produces, as well as an explicit
+  `ok 0`, and a transport that throws instead of starting) falls back to the search
+  and stops asking for the rest of that pass only — the next pass asks again — so a
+  404 for the position is remembered instead, the engine going away mid-position
+  still publishes the source of the cloud evaluation it falls back to, the same
+  position in a second set of counters hits the cache, and the toggle and a
+  non-standard variant both leave the pass entirely local;
+- **the transport** — with no curl on `PATH`, the real `::lichess_eval` answers
+  through the Tcl http package against a loopback server: a 200 body is an answer,
+  a 404 body reads as "nothing stored", and a 500 is the failure it is;
+- **the verifier** — its pass through `::reviewverify::begin` sends the search and
+  asks the cloud nothing, so a stored evaluation can never be the second opinion.
 
 `tclsh tests/tcl/review_threat.tcl` pins the probe, which is the one part of the
 review layer that answers a question about a single position:

@@ -42,7 +42,9 @@ class ICodecDatabase {
 public:
 	virtual ~ICodecDatabase(){};
 
-	enum Codec { MEMORY, PGN, SCID4, SCID5 };
+	/// CB2 (a ChessBase 2CBH or CBH database) is a source for importGames() only: it
+	/// cannot be opened as a database.
+	enum Codec { MEMORY, PGN, SCID4, SCID5, CB2 };
 	/**
 	 * Creates a new object and calls the virtual function dyn_open().
 	 * @param codec:    the type of the object to be created.
@@ -97,6 +99,10 @@ public:
 	 */
 	virtual ByteBuffer getGameData(uint64_t offset, uint32_t length) = 0;
 	virtual ByteBuffer getGameMoves(IndexEntry const& ie) = 0;
+
+	/// Hint the expected access pattern of the next game reads.
+	/// Codecs without a memory-mapped game file can ignore this.
+	virtual void setSequentialAccess(bool) {}
 
 	/**
 	 * Add a game to the database.

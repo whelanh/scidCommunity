@@ -79,6 +79,96 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.80" date="2026-11-30">
+      <description>
+        <p>Header search multiple DBs; Woodpecker options; import ChessBase files</p>
+      </description>
+    </release>
+ <release version="5.1.4.79" date="2026-11-28">
+      <description>
+        <p>More Woodpecker options; translations; fixes</p>
+      </description>
+    </release>
+ <release version="5.1.4.78" date="2026-11-27">
+      <description>
+        <p>Add position search to headless API</p>
+      </description>
+    </release>
+ <release version="5.1.4.77" date="2026-11-26">
+      <description>
+        <p>Woodpecker focus fix</p>
+      </description>
+    </release>
+ <release version="5.1.4.76" date="2026-11-26">
+      <description>
+        <p>Woodpecker refinements; 3 new themes</p>
+      </description>
+    </release>
+ <release version="5.1.4.75" date="2026-11-24">
+      <description>
+        <p>Improved language translations; bug fixes</p>
+      </description>
+    </release>
+ <release version="5.1.4.74" date="2026-11-22">
+      <description>
+        <p>Danish translation added by eborgbjerg; assign engines to Engine Windows</p>
+      </description>
+    </release>
+ <release version="5.1.4.73" date="2026-11-21">
+      <description>
+        <p>New Woodpecker training feature under the Play menu</p>
+      </description>
+    </release>
+ <release version="5.1.4.72" date="2026-11-19">
+      <description>
+        <p>CQL tabbed query builder; database load speed ups</p>
+      </description>
+    </release>
+ <release version="5.1.4.71" date="2026-11-18">
+      <description>
+        <p>Variations Window shows 1 ply if Hide Next Move is on</p>
+      </description>
+    </release>
+ <release version="5.1.4.70" date="2026-11-18">
+      <description>
+        <p>Board Screenshot includes user drawn arrows, highlights; CQL fix for variations</p>
+      </description>
+    </release>
+ <release version="5.1.4.69" date="2026-11-17">
+      <description>
+        <p>CQL feature; Board Screenshot; Game Review refinements, etc.</p>
+      </description>
+    </release>
+ <release version="5.1.4.68" date="2026-11-16">
+      <description>
+        <p>new move sequence search capability; elo calibrations</p>
+      </description>
+    </release>
+ <release version="5.1.4.67" date="2026-11-15">
+      <description>
+        <p>Tree View speedup; load last mask; epd rework; cleanup</p>
+      </description>
+    </release>
+ <release version="5.1.4.66" date="2026-11-14">
+      <description>
+        <p>Engine PV display enhancement; various refinements</p>
+      </description>
+    </release>
+ <release version="5.1.4.65" date="2026-11-13">
+      <description>
+        <p>CTG to .obr converter; various refinements</p>
+      </description>
+    </release>
+ <release version="5.1.4.64" date="2026-11-12">
+      <description>
+        <p>.obr reader; PGN export options; bug fixes</p>
+      </description>
+    </release>
+ <release version="5.1.4.63" date="2026-11-12">
+      <description>
+        <p>Game Review and epd analysis enhancements</p>
+      </description>
+    </release>
  <release version="5.1.4.62" date="2026-11-11">
       <description>
         <p>New Lichess Study uploader; retire Analysis Engine Window</p>

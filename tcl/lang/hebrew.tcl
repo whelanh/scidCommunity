@@ -62,8 +62,6 @@ menuText V EditFirst "צור וריאציה ראשונה" 5 \
   {קדם וריאציה להיות ראשונה ברשימה}
 menuText V EditMain "קדם וריאציה לקו ראשי" 21 \
   {קדם וריאציה להיות הקו הראשי}
-menuText V EditTrial "נסה וריאציה" 0 \
-  {מצב ניסיון התחל/הפסק, לבדיקת רעיון על הלוח}
 menuText V EditStrip "לְהִתְפַּשֵׁט" 3 {הסר הערות או וריאציות מהמשחק הזה}
 menuText V EditUndo "לְבַטֵל" 0 {בטל את השינוי במשחק האחרון}
 menuText V EditRedo "לַעֲשׂוֹת שׁוּב" 0 {בצע מחדש את השינוי במשחק האחרון}
@@ -124,10 +122,13 @@ menuText V PlayTournament "לשחק טורניר..." 0 \
 # Search Menu:
 menuText V Search "לְחַפֵּשׂ" 0
 menuText V SearchReset "אפס מסנן" 0 {אפס את המסנן כך שכל המשחקים ייכללו}
+menuText V SearchResetAll "אפס מסננים בכל מסדי הנתונים הפתוחים" 0 {כלול כל משחק במסנן של כל מסד נתונים פתוח}
 menuText V SearchNegate "שלילת מסנן" 0 {שלל את המסנן כך שיכלול רק משחקים שלא נכללו}
 menuText V SearchCurrent "המועצה הנוכחית..." 0 {חפש את עמדת הדירקטוריון הנוכחית}
 menuText V SearchHeader "כּוֹתֶרֶת..." 0 {חפש לפי כותרת מידע (שחקן, אירוע וכו').}
 menuText V SearchMaterial "חומר/דפוס..." 0 {חפש חומר או דפוסי לוח}
+menuText V SearchMoves "מהלכים..." 0 {חפש רצף של מהלכים בשורה הראשית}
+menuText V SearchCQL "CQL..." 0 {חיפוש עם שאילתת Chess Query Language}
 menuText V SearchComments "חפש תגובות..." 0 {חפש את ההערות של המשחקים במסנן הנוכחי}
 menuText V SearchUsing "משתמש בקובץ חיפוש..." 0 {חפש באמצעות קובץ SearchOptions}
 
@@ -207,14 +208,13 @@ menuText V ToolsTracker "Piece Tracker"  6 {פתח את החלון Piece Tracker
 menuText V ToolsTraining "הַדְרָכָה"  0 {כלי אימון (טקטיקות, פתיחות,...)}
 menuText V ToolsPlayVsEngine "משחק מול מנוע"  0 {שחקו משחק נגד מנוע שחמט}
 menuText V ToolsTrainOpenings "פתחים"  0 {אימון עם רפרטואר}
-menuText V ToolsTrainReviewGame "סקירת משחק"  0 {נחש מהלכים ששיחקו במשחק}
 menuText V ToolsTrainTactics "טַקטִיקָה"  0 {לפתור טקטיקות}
-menuText V ToolsTrainCalvar "חישוב וריאציות"  0 {חישוב וריאציות אימון}
 menuText V ToolsTrainFindBestMove "מצא את המהלך הטוב ביותר"  0 {מצא את המהלך הטוב ביותר}
 menuText V ToolsTrainFics "שחקו ב-FICS"  0 {שחקו ב-freechess.org}
 menuText V ToolsEngineTournament "טורניר מנועים"  0 {התחל טורניר בין מנועי שחמט}
 menuText V ToolsTimeAnalysis "ניתוח זמן" 0 {הצג גרף זמן שעון עבור המשחק הנוכחי}
 menuText V ToolsBookTuning "כוונון ספרים" 0 {כוונון ספרים}
+menuText V ToolsCtgConvert "המרת CTG ל-OBR..." 0 {המר ספר ChessBase CTG לספר OpenBook Rich (.obr).}
 menuText V ToolsRapidAnnotate "הערה מגרף הניקוד" 0 {כתוב את ההערכות וההערות של גרף ניקוד המנוע לתוך המשחק הנוכחי (Ctrl+Shift+A)}
 menuText V ToolsDownloadTWIC "Download TWIC Games" 0 {הורד את המשחקים האחרונים של The Week In Chess (TWIC).}
 menuText V ToolsConnectHardware "חבר חומרה" 8 {חבר חומרה חיצונית}
@@ -249,6 +249,8 @@ menuText V ToolsExpFilterRTF "ייצוא מסנן לקובץ RTF..." 17 \
 menuText V ToolsImportOne "ייבוא משחק PGN אחד..." 0 \
   {ייבא משחק מטקסט PGN}
 menuText V ToolsImportFile "ייבוא משחקים מקבצי PGN..." 7 {ייבוא משחקים מקבצי PGN}
+menuText V ToolsConvertFolder "המרת תיקיה למסדי נתונים של Scid..." 0 \
+  {צור מסד נתונים Scid מכל קובץ PGN ו-ChessBase בתיקייה}
 menuText V FileImportRTF "ייבוא ​​משחק RTF..." 0 \
   {ייבא משחק מקובץ RTF שנוצר על ידי scidCommunity}
 menuText V ToolsStartEngine1 "הפעל מנוע 1" 13  {הפעל מנוע 1}
@@ -258,6 +260,7 @@ menuText V ToolsCaptureBoard "לכידת לוח נוכחי..." 5  {שמור את
 # Play menu
 menuText V Play "לְשַׂחֵק" 0
 menuText V LichessPuzzles "פאזלים של ליצ'ס" 0 {פתור חידות ליצ'ס באופן אינטראקטיבי}
+menuText V Woodpecker "שיטת נקר" 0 {אימון טקטיקות במחזוריות: אותו סט, מהיר יותר בכל פעם}
 
 # --- Correspondence Chess
 menuText V CCResign "לְהִתְפַּטֵר" 1 {התפטר (לא באמצעות דואר אלקטרוני)}
@@ -274,6 +277,8 @@ translate V OptionsBGW {בחר מרקם לריבועים}
 translate V OptionsBoardGraphicsText {בחר קבצים גרפיים עבור ריבועים לבנים ושחורים:}
 menuText V OptionsBoardNames "שמות השחקנים שלי..." 0 {ערוך את שמות השחקנים שלי}
 menuText V OptionsExport "מייצא" 0 {שנה אפשרויות ייצוא טקסט}
+menuText V OptionsExportPGNText "טקסט קובץ PGN" 0
+menuText V OptionsExportHTMLText "טקסט קובץ HTML" 0
 menuText V OptionsFonts "גופנים" 0 {שנה גופנים}
 menuText V OptionsFontsRegular "קָבוּעַ" 0 {שנה את הגופן הרגיל}
 menuText V OptionsFontsMenu "תַפרִיט" 0 {שנה את גופן התפריט}
@@ -317,6 +322,7 @@ menuText V OptionsMovesGlossOfDanger "מבריק של סכנה בקוד צבע" 
 translate V OptionsGlistWheelRows {שורות לכל חריץ גלגל}
 translate V OptionsMovesTreeDepth {עומק הזזת חלון עץ ברירת מחדל}
 translate V OptionsMovesEnginePvLength {אורך תצוגת PV מנוע}
+translate V OptionsMovesEngineHistory {הצג היסטוריית חיפוש במנוע}
 menuText V OptionsNumbers "פורמט מספר" 0 {בחר את תבנית המספר}
 menuText V OptionsTheme "נוֹשֵׂא" 0 {שנה את מראה הממשק}
 menuText V OptionsWindows "חלונות" 0 {אפשרויות חלון}
@@ -325,6 +331,7 @@ menuText V OptionsResources "אֶמְצָעִי..." 0 {בחר קבצי משאב�
 menuText V OptionsWindowsDock "חלונות עגינה" 0 {עגינה חלונות (צריך הפעלה מחדש)}
 menuText V OptionsWindowsSaveLayout "שמור פריסה" 0 {שמור פריסה}
 menuText V OptionsWindowsRestoreLayout "שחזר פריסה" 0 {שחזר פריסה}
+menuText V OptionsLayoutDefault "1 (ברירת מחדל)" 0
 menuText V OptionsWindowsShowGameInfo "הצג מידע על המשחק" 0 {הצג מידע על המשחק}
 menuText V OptionsWindowsAutoLoadLayout "טען אוטומטית את הפריסה הראשונה" 0 {טען אוטומטית את הפריסה הראשונה בעת האתחול}
 menuText V OptionsECO "קובץ ECO" 7 {טען את קובץ הסיווג ECO}
@@ -458,11 +465,11 @@ translate V LichessPuzzlesViewSolution {צפה בפתרון}
 translate V LichessPuzzlesHintMsg {תסתכל על היצירה ב-%s.}
 translate V LichessPuzzlesSolutionMsg {פתרון:\n%s}
 translate V LichessPuzzlesDifficulty {קוֹשִׁי:}
-translate V LichessPuzzlesDiffEasiest {הכי קל}
-translate V LichessPuzzlesDiffEasiestThenNormal {הכי קל, אחר כך נורמלי}
-translate V LichessPuzzlesDiffNormal {נוֹרמָלִי}
-translate V LichessPuzzlesDiffNormalThenHardest {רגיל, ואז הכי קשה}
-translate V LichessPuzzlesDiffHardest {הכי קשה}
+translate V LichessPuzzlesDiffEasiest {קלה ביותר}
+translate V LichessPuzzlesDiffEasier {קלה מאוד}
+translate V LichessPuzzlesDiffNormal {רגילה}
+translate V LichessPuzzlesDiffHarder {קשה מאוד}
+translate V LichessPuzzlesDiffHardest {קשה ביותר}
 translate V LichessPuzzlesColor {שחק בתור:}
 translate V LichessPuzzlesNextColor {צבע הפאזל הבא:}
 translate V LichessPuzzlesSideToMove {צד לזוז}
@@ -477,6 +484,233 @@ translate V LichessPuzzlesClock {שָׁעוֹן}
 translate V LichessPuzzlesRated {מדורג}
 translate V LichessPuzzlesGame {מִשְׂחָק}
 translate V LichessPuzzlesNoNew {לא נמצאו פאזלים חדשים עבור ההגדרות האלה.\n\nנסה לשנות את הנושא, הקושי או צבע הפאזל.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate V WoodpeckerTitle {שיטת נקר}
+translate V WoodpeckerColName {מַעֲרֶכֶת}
+translate V WoodpeckerColExercises {תרגילים}
+translate V WoodpeckerColCycle {מַחזוֹר}
+translate V WoodpeckerColProgress {המחזור הזה}
+translate V WoodpeckerColLast {מפגש אחרון}
+translate V WoodpeckerColDays {ימים}
+translate V WoodpeckerColTime {פתרון זמן}
+translate V WoodpeckerColResults {נפתר/נכשל}
+translate V WoodpeckerColPct {צִיוּן}
+translate V WoodpeckerColDate {תַאֲרִיך}
+translate V WoodpeckerColDuration {מֶשֶׁך}
+translate V WoodpeckerColPoints {נקודות}
+translate V WoodpeckerNew {סט חדש...}
+translate V WoodpeckerOpenDatabase {פתח את מסד הנתונים של פאזלים}
+translate V WoodpeckerTrain {רַכֶּבֶת}
+translate V WoodpeckerEvaluate {לְהַעֲרִיך...}
+translate V WoodpeckerStats {סטָטִיסטִיקָה}
+translate V WoodpeckerDelete {לִמְחוֹק}
+translate V WoodpeckerContinue {המשך (Enter)}
+translate V WoodpeckerSessionOptions {מוֹשָׁב}
+translate V WoodpeckerAutoPause {הפסקה לאחר כל תרגיל}
+translate V WoodpeckerNoIdlePause {אל תשהה כשלא פעיל (השעון ממשיך לרוץ)}
+translate V WoodpeckerPausedAfter {הושהה לאחר התרגיל. עברו על הפתרון, ואז הקש על המשך (Enter).}
+translate V WoodpeckerPause {הַפסָקָה}
+translate V WoodpeckerResume {קוֹרוֹת חַיִים}
+translate V WoodpeckerEnd {סיום הפגישה}
+translate V WoodpeckerNoSets {עדיין אין הגדרה: לחץ על קבוצה חדשה כדי להתחיל עם הפאזלים הכלולים ב-Scid, כדי להוריד עוד מ-Lichess, או כדי להשתמש בספר PGN.}
+translate V WoodpeckerUnrated {%d מתוך %d תרגילים אין ! /!! ציונים: הערך את הסט כדי להרוויח את הבונוסים האלה (גם למפגשים קודמים יש ניקוד).}
+translate V WoodpeckerCycleOver {מחזור %d הושלם. מנוחה עד %s, ואז מתחיל המחזור הבא, עם חצי מהימים.}
+translate V WoodpeckerCycleLine {מחזור %d: %d/%d בוצע, %d ימים מתוכננים, דדליין %s.}
+translate V WoodpeckerQuotaLine {היום: %d מתוך %d תרגילים.}
+translate V WoodpeckerQuotaRaised {אתה קצת בפיגור: היעד של היום הוא %d במקום %d.}
+translate V WoodpeckerDeadlineMoved {לאחר ההפסקה הדדליין עבר %d ימים, ל %s; היעד היומי הוא %d.}
+translate V WoodpeckerOverStretch {המחזור הגיע פי שניים מאורכו המתוכנן: המועד האחרון נשאר ב-%s והיעד היומי הוא %d.}
+translate V WoodpeckerDeleteAsk {האם למחוק את הסט "%s" עם מסד הנתונים והסטטיסטיקות שלו?}
+translate V WoodpeckerNewTitle {סט נקר חדש}
+translate V WoodpeckerName {שֵׁם}
+translate V WoodpeckerFromLichess {חידות מ-Lichess}
+translate V WoodpeckerFromPuzzles {פאזלים הכלולים עם Scid (פאזלים מדורגים Lichess)}
+translate V WoodpeckerAdvanced {מִתקַדֵם}
+translate V WoodpeckerUseLichess {קבל פאזלים מ-Lichess במקום הסטים הכלולים}
+translate V WoodpeckerPicking {בחירת החידות...}
+translate V WoodpeckerShortAsk {רק %d מהפאזלים %d שהתבקשו נותרו ברמה שלך מבין אלה הכלולים ב-Scid.
+
+להוריד את %d האחרים מ-Lichess?
+
+לא: הסט נוצר עם הפאזלים שנמצאו.}
+translate V WoodpeckerNoPuzzles {לא נשאר פאזל עבור הרמה, הנושא והצד הזה.}
+translate V WoodpeckerCount {תרגילים}
+translate V WoodpeckerDifficulty {קוֹשִׁי}
+translate V WoodpeckerTheme {נוֹשֵׂא}
+translate V WoodpeckerThemeMix {מעורב (מומלץ)}
+translate V WoodpeckerColor {צַד}
+translate V WoodpeckerColor_both {שְׁנֵיהֶם}
+translate V WoodpeckerColor_white {לָבָן}
+translate V WoodpeckerColor_black {שָׁחוֹר}
+translate V WoodpeckerToken {Lichess אסימון}
+translate V WoodpeckerFromFile {מסד נתונים PGN או Scid (למשל ספר)}
+translate V WoodpeckerFileHelp {כל משחק שמתחיל מעמדת הגדרה הופך לתרגיל: הקו העיקרי שלו הוא הפתרון, מתעלמים מהווריאציות. של המחבר! ו!! נשמרים.}
+translate V WoodpeckerDays1 {מחזור ראשון (ימים)}
+translate V WoodpeckerRestDays {מנוחה בין מחזורים (ימים)}
+translate V WoodpeckerDaysHelp {כל מחזור מאוחר יותר מקבל מחצית מהימים מקודמו: המטרה היא להפחית בחצי את זמן הפתרון בכל מחזור.}
+translate V WoodpeckerLoad {בערך %d תרגילים ביום במשך %d ימים.}
+translate V WoodpeckerLoadOneDay {כל התרגילים %d ביום אחד.}
+translate V WoodpeckerLoadLeft {בערך %d תרגילים ביום למשך הימים %d שנותרו.}
+translate V WoodpeckerCircle {מעגל פנימי...}
+translate V WoodpeckerCircleTitle {מעגל פנימי}
+translate V WoodpeckerCircleIntro {אין מספיק זמן לכל הסט? שמור רק על התרגילים הראשונים שלו: הם הופכים למחזור שלך, כדי לחזור על כך לעתים קרובות ככל שתרצה, עם ימי המנוחה והסטטיסטיקה הרגילים. שום דבר לא נמחק: התרגילים האחרים ממתינים עד שתחליטו מה לעשות איתם.}
+translate V WoodpeckerCircleSize {תרגילים במעגל}
+translate V WoodpeckerCircleOf {מתוך %d}
+translate V WoodpeckerCircleDaysLeft {נותרו ימים במחזור %d}
+translate V WoodpeckerCircleDaysNext {ימים למחזור %d}
+translate V WoodpeckerCircleRest {שאר התרגילים %d:}
+translate V WoodpeckerCircleKeep {השאר אותם נעולים בסט הזה}
+translate V WoodpeckerCircleMove {העבר אותם לסט חדש עכשיו}
+translate V WoodpeckerCircleGive {החזר אותם לחידות הכלולים}
+translate V WoodpeckerCircleKeepHelp {מוּמלָץ. הם נשארים בסט עם שלהם! ו!! ונשארים מחוץ למחזורים. פתח אותם מאוחר יותר עם מעגל פנימי...: אז הם באים אחרי המעגל.}
+translate V WoodpeckerCircleMoveHelp {הם הופכים לסט משלהם, מאומנים לפי לוח הזמנים שלו; סט זה שומר רק על המעגל.}
+translate V WoodpeckerCircleGiveHelp {הם עוזבים את הסט הזה לתמיד, וסט חדש יכול לצייר אותם שוב. הסטטיסטיקה שלך עליהם נשארת.}
+translate V WoodpeckerCircleOpenNow {מחזור זה מסיים את המעגל, ואז ממשיך עם %d התרגילים שנפתחו. כל מחזור מאוחר יותר שומר על הסדר הזה: תחילה המעגל, ואז האחרים.}
+translate V WoodpeckerCircleOpenNext {ממחזור %d בכל מחזור יש את כל התרגילים %d: תחילה המעגל, ואז הפתוחים.}
+translate V WoodpeckerCircleNewName {שם הסט החדש}
+translate V WoodpeckerCircleStart {התחל את המעגל}
+translate V WoodpeckerCircleState {הסט הזה מאמן מעגל פנימי: התרגילים הראשונים של %d. %d האחרים נעולים. מה צריך לקרות להם?}
+translate V WoodpeckerCircleOpenHere {פתח אותם בסט הזה, אחרי העיגול}
+translate V WoodpeckerCircleOpenMove {העבר אותם לסט חדש}
+translate V WoodpeckerCircleOpenGive {החזר אותם לחידות הכלולים}
+translate V WoodpeckerCircleOpen {לִפְתוֹחַ}
+translate V WoodpeckerCircleGiveAsk {האם להחזיר %d תרגילים לחידות הכלולים? הם עוזבים את הסט הזה לתמיד (הסטטיסטיקה שלך נשארת), וקבוצה חדשה יכולה למשוך אותם שוב.}
+translate V WoodpeckerCirclePart {%s, חלק 2}
+translate V WoodpeckerCircleNote {מעגל פנימי: אתה מאמן את התרגילים הראשונים %d; %d נוספים נעולים (עיגול פנימי... כדי לפתוח אותם).}
+translate V WoodpeckerCircleNone {במחזור הזה יש מעט מדי תרגילים למעגל פנימי.}
+translate V WoodpeckerCircleMoved {%d תרגילים הועברו לסט החדש "%s.}
+translate V WoodpeckerDanger {אזור סכנה}
+translate V WoodpeckerReset {אפס סטטיסטיקה...}
+translate V WoodpeckerResetTitle {אפס סטטיסטיקה}
+translate V WoodpeckerResetAsk {להתחיל שוב את "%s" ממחזור 1, כאילו הוא חדש?
+
+הנתונים הסטטיסטיים שלך עד כה (%d תרגילים ששיחקו) מאוחסנים בתיקיית הסט, לא נמחקים: "שחזר סטטיסטיקה" מחזיר אותם. התרגילים ושלהם! ו!! להישאר כמו שהם. מעגל פנימי מוסר, כך שהמחזור הוא שוב כל הסט.}
+translate V WoodpeckerResetDo {אִתחוּל}
+translate V WoodpeckerRestore {שחזר נתונים סטטיסטיים של %s...}
+translate V WoodpeckerRestoreAsk {להחזיר את הסטטיסטיקה שהונחה בצד על %s?}
+translate V WoodpeckerRestoreSwap {התרגילים הנוכחיים (%d ששיחקו) מונחים בצד במקומם, כדי שתוכל לעבור חזרה.}
+translate V WoodpeckerCreate {לִיצוֹר}
+translate V WoodpeckerBadNumber {מספר לא חוקי: %s}
+translate V WoodpeckerNoDifficulty {בחרו לפחות קושי אחד ומספר תרגילים.}
+translate V WoodpeckerDownloading {מוריד פאזלים מ-Lichess...}
+translate V WoodpeckerBuilding {בניית מסד הנתונים של הסט...}
+translate V WoodpeckerCreateFailed {לא ניתן ליצור את הסט:
+%s}
+translate V WoodpeckerCreated {סט נוצר: %d תרגילים.}
+translate V WoodpeckerFewer {Lichess נתן %d מהחידות %d שביקשו.}
+translate V WoodpeckerNoFile {לא יכול לקרוא %s}
+translate V WoodpeckerSkipped {%d משחקים דילגו (ללא עמדת הגדרה, או ללא מהלכים).}
+translate V WoodpeckerMarksIncluded {המפתח זז! ו!! כבר מסומנים, אז אתה יכול להתחיל. אתה עדיין יכול להעריך את הסט עם המנוע שלך מהתפריט שלו.}
+translate V WoodpeckerEvalRecommended {להעריך את זה עכשיו עם הביקורת? מומלץ בחום: זה מסמן את מהלכי המפתח! ו!!, אשר צוברים נקודות בונוס. זה לוקח בערך שניה לכל תרגיל וניתן לעשות אותו גם מאוחר יותר.}
+translate V WoodpeckerLevel_easiest {הכי קל}
+translate V WoodpeckerLevel_easier {קל יותר}
+translate V WoodpeckerLevel_normal {נוֹרמָלִי}
+translate V WoodpeckerLevel_harder {קשה יותר}
+translate V WoodpeckerLevel_hardest {הכי קשה}
+translate V WoodpeckerEvalBusy {הערכה כבר פועלת.}
+translate V WoodpeckerSomeAnnotated {הערות כבר קיימות ב- %d שֶׁל %d תרגילים. להשלים את האחרים עם הביקורת, או להחליף הכל עם הביקורת?}
+translate V WoodpeckerComplete {השלם עם הסקירה}
+translate V WoodpeckerOverwrite {החלף עם הביקורת}
+translate V WoodpeckerAllAnnotated {כל התרגילים %d כבר מוערים, כך שהסקירה היא אופציונלית. להחליף את סימני המחבר בסימני הביקורת?}
+translate V WoodpeckerKeep {שמור את ההערות}
+translate V WoodpeckerEvaluating {מעריך את הסט...}
+translate V WoodpeckerEvalPhase_deep {סקירה: חיפוש הפתרונות}
+translate V WoodpeckerEvalPhase_shallow {סקירה: אילו מהלכים ברורים}
+translate V WoodpeckerEvalPhase_write {כתיבת הסימנים}
+translate V WoodpeckerEvalDone {הערכה שנעשתה: %d תרגילים; %d מהלכים מסומנים! ו %d מסומן !!, מתוך %d מהלכים למצוא.}
+translate V WoodpeckerNoEngine {לא מוגדר מנוע UCI (כלים > מנועים).}
+translate V WoodpeckerEvalAsk {הערכת %d תרגילים עם המנוע הזה:}
+translate V WoodpeckerOtherMode {אימון או משחק אחר הוא שימוש בלוח.}
+translate V WoodpeckerDatabaseBusy {לא ניתן לקרוא את מסד הנתונים של הסט בזמן שמשחק או אימון אחר משתמשים בלוח. סיים אותו ואז נסה שוב.}
+translate V WoodpeckerDatabaseUnsaved {במסד הנתונים של הסט יש שינויים שלא נשמרו. שמור או השלך אותם לפני שתמשיך.}
+translate V WoodpeckerNoSlot {אין משבצת מסד נתונים פנוי עבור ההפעלה: סגור מסד נתונים ונסה שוב.
+(%s)}
+translate V WoodpeckerRestAsk {ימי המנוחה מסתיימים %s. התחל מחזור %d בכל מקרה?}
+translate V WoodpeckerUnratedShort {%d תרגילים אינם מוערכים: שם רק השורה נחשבת.}
+translate V WoodpeckerRes1 {נפתרה}
+translate V WoodpeckerRes2 {נִכשָׁל}
+translate V WoodpeckerPacePer {לכל תרגיל}
+translate V WoodpeckerPaceTarget {יעד %s שניות}
+translate V WoodpeckerCardStreak {פַּס}
+translate V WoodpeckerCardPoints {נקודות}
+translate V WoodpeckerCardDeadline {מוֹעֵד אַחֲרוֹן}
+translate V WoodpeckerStreakSub {לנקות ברצף}
+translate V WoodpeckerPointsSub {של האפשרי}
+translate V WoodpeckerDaysLeft {ימים שנותרו}
+translate V WoodpeckerExercise {תרגיל %d מתוך %d}
+translate V WoodpeckerWhiteToMove {לבן לזוז}
+translate V WoodpeckerBlackToMove {שחור לזוז}
+translate V WoodpeckerYourMove {המהלך שלך.}
+translate V WoodpeckerSolved {נפתרה!}
+translate V WoodpeckerFailed {נִכשָׁל.}
+translate V WoodpeckerPoints {+%s / %s}
+translate V WoodpeckerNoMarks {(לא הוערך: לא ! / !! בונוס עדיין)}
+translate V WoodpeckerQuotaDone {היעד של היום הושג! המשך, או סיים את הפגישה.}
+translate V WoodpeckerSolutionShown {עבור על הפתרון על הלוח או על הכרטיס, ולאחר מכן הקש Enter.}
+translate V WoodpeckerPaused {מושהה.}
+translate V WoodpeckerAutoPaused {מושהה: אין תנועה במשך שתי דקות. הזמן מחוץ לא נחשב.}
+translate V WoodpeckerSessionOver {הסשן הסתיים}
+translate V WoodpeckerCycleComplete {מחזור %d הושלם!}
+translate V WoodpeckerSumDate {תַאֲרִיך}
+translate V WoodpeckerSumDuration {מֶשֶׁך}
+translate V WoodpeckerSumExercises {תרגילים הושלמו}
+translate V WoodpeckerSumPoints {%s מתוך %s נקודות}
+translate V WoodpeckerSumAvg {ממוצע לתרגיל}
+translate V WoodpeckerSumQuota {היעד של היום}
+translate V WoodpeckerSumCompare {מול המחזור הקודם: %d מהר יותר, %d לאט יותר, %d שגיאות תוקנה, %d שגיאות חדשות.}
+translate V WoodpeckerSumReview {לסקירה: תרגילים %s}
+translate V WoodpeckerCyclesTitle {מחזורים}
+translate V WoodpeckerSessionsTitle {הפעלות}
+translate V WoodpeckerStatsNote {נקודות משתמשות בסימני ההערכה %d. מפגשים מוקדמים יותר נמדדים עם אותם סימנים, כך שהמחזורים משתווים בצורה הוגנת.}
+translate V WoodpeckerNoData {עדיין אין מחזור}
+translate V WoodpeckerChartLegend {עמודות: פתרון זמן מקווקו: יעד (מחזור קודם חצוי)}
+translate V WoodpeckerTagline {פתור את אותה סט שוב ​​ושוב, מהר יותר בכל פעם.}
+translate V WoodpeckerExit {עזוב את הפגישה}
+translate V WoodpeckerMore {עוד תרגילים}
+translate V WoodpeckerToday {הַיוֹם}
+translate V WoodpeckerCycleShort {מחזור %d}
+translate V WoodpeckerDaysPlanned {%d ימים מתוכננים}
+translate V WoodpeckerExercisesShort {תרגילים}
+translate V WoodpeckerDeadline {דדליין %s}
+translate V WoodpeckerHidden {הפתרון יופיע כאן.}
+translate V WoodpeckerSumCycle {מַחזוֹר}
+translate V WoodpeckerTokenSave {שמור ובדוק}
+translate V WoodpeckerTokenCreate {צור אסימון (פאזל היקף:קריאה)}
+translate V WoodpeckerTokenOk {✓ אסימון עובד: %s.}
+translate V WoodpeckerTokenRating {דירוג פאזל %s.}
+translate V WoodpeckerTokenNoScope {האסימון הזה חסר את הפאזל: היקף לקרוא: צור אחד עם הקישור למעלה.}
+translate V WoodpeckerTokenInvalid {Lichess לא מכיר את האסימון הזה.}
+translate V WoodpeckerTokenUnchecked {לא ניתן היה לבדוק את האסימון (אין חיבור?). זה ישמש כמו שהוא.}
+translate V WoodpeckerTokenChecking {בודק את האסימון...}
+translate V WoodpeckerTokenMissing {אין אסימון? זה עובד גם, עם דירוג הפאזל שהוזן למעלה (פרופיל Lichess, פאזלים). ההורדה איטית יותר וייתכנו חידות שכבר פתרת ב-Lichess. עם אסימון זה מהיר יותר.}
+translate V WoodpeckerPreset_automatic {אוטומטי (קל יותר)}
+translate V WoodpeckerPreset_standard {סטנדרטי (מומלץ)}
+translate V WoodpeckerPreset_challenge {מאתגר}
+translate V WoodpeckerPreset_tough {קשוח (בעיקר מעל הרמה שלך)}
+translate V WoodpeckerPreset_custom {מִנְהָג...}
+translate V WoodpeckerPresetHelp_automatic {בעיקר טקטיקות פשוטות, לראות אותן בבת אחת: המטרה הראשונה של הספר.}
+translate V WoodpeckerPresetHelp_standard {רבע קל יותר, רובם סביב הרמה שלך, כמה קשים יותר - הפרופורציה של החלקים הקלים והבינוניים של הספר.}
+translate V WoodpeckerPresetHelp_challenge {סביב הרמה שלך ומעליה, לשחקנים חזקים (כמו הקטע המתקדם של הספר).}
+translate V WoodpeckerPresetHelp_tough {בעיקר הרבה מעל הרמה שלך, לשחקנים חזקים שרוצים להימתח.}
+translate V WoodpeckerPresetHelp_custom {בחר את הנתח של כל רמה Lichess בעצמך.}
+translate V WoodpeckerPresetRating {הרמות הן יחסית לדירוג הפאזל Lichess שלך (%s).}
+translate V WoodpeckerPresetNoRating {הרמות הן יחסית לדירוג הפאזל Lichess שלך.}
+translate V WoodpeckerRatingAsk {דירוג הפאזל ה-Lichess שלך}
+translate V WoodpeckerBadRating {הזן את דירוג הפאזל Lichess שלך (400-3200): הוא נמצא בפרופיל Lichess שלך, תחת פאזלים.}
+translate V WoodpeckerPresetStated {הרמות הן יחסית לדירוג שהזנת (%s).}
+translate V WoodpeckerDataDir {תיקיית הנתונים של שיטת נקר (ריקה: של Scid משלו)}
+translate V WoodpeckerNoDataDir {לא ניתן למצוא את תיקיית הנתונים של נקר:\n%s\n\nהאם הכונן מחובר? התיקיה מוגדרת באפשרויות > משאבים.}
+translate V WoodpeckerDataDirMove {%d ערכות נקר נמצאות בתיקיית הנתונים הקודמת:\n%s\n\nהעבר אותם לחדשה?\n%s\n\nלא: התיקיה החדשה מתחילה ריקה והסטים נשארים היכן שהם נמצאים.}
+translate V WoodpeckerDataDirHasSets {תיקיית הנתונים החדשה כבר מכילה ערכות %d (מסונכרן ממחשב אחר?):\n%s\n\nScid משתמש באלו. הקבוצות של התיקיה הקודמת נשארות ב:\n%s}
+
+# Board screenshot
+menuText V ToolsScreenshot "צילום מסך של לוח" 0 \
+  {שמור את מיקום הלוח הנוכחי כתמונת PNG}
+translate V ScreenshotTitle {צילום מסך של לוח}
+translate V ScreenshotFileType {תמונות PNG}
+translate V ScreenshotOverwrite {קובץ בשם זה כבר קיים. להחליף אותו?}
+translate V ScreenshotError {לא ניתן היה לשמור את צילום המסך.}
+translate V ScreenshotSaved {צילום מסך לוח נשמר:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -584,6 +818,9 @@ translate V Preview {תצוגה מקדימה}
 translate V Revert {לַחֲזוֹר}
 translate V Rename {שנה שם}
 translate V Save {לְהַצִיל}
+translate V Presets {הגדרות קבועות מראש}
+translate V SavePreset {שמור קביעת חיפוש מראש}
+translate V PresetName {שם מוגדר מראש:}
 translate V Search {לְחַפֵּשׂ}
 translate V Stop {לְהַפְסִיק}
 translate V Store {חנות}
@@ -638,6 +875,8 @@ translate V Deleted {נמחק}
 translate V SearchResults {תוצאות חיפוש}
 translate V OpeningTheDatabase {פתיחת מסד נתונים}
 translate V Database {מסד נתונים}
+translate V MenuDatabaseSlot {בסיס %d: %s}
+translate V MenuImportIntoSlot {אל %d: %s}
 translate V Filter {לְסַנֵן}
 translate V noGames {אין משחקים}
 translate V allGames {כל המשחקים}
@@ -654,6 +893,7 @@ translate V ImportStripComments {הסר הערות ממשחקים מיובאים
 translate V Clipbase {בסיס קליפ}
 translate V NoWritableDatabases {אין מסדי נתונים פתוחים לכתיבה. אנא פתח או צור מסד נתונים תחילה.}
 translate V Imported {מְיוֹבָּא}
+translate V Updated {מְעוּדכָּן}
 translate V Into {לְתוֹך}
 translate V Skipped {דילג}
 translate V DuplicateGame {משחק משוכפל}
@@ -699,7 +939,7 @@ translate V PInfoMostWhite {הפתחים הנפוצים ביותר כמו לבן
 translate V PInfoMostBlack {הפתחים הנפוצים ביותר כמו שחור}
 translate V PInfoRating {היסטוריית דירוג}
 translate V PInfoBio {בִּיוֹגְרַפִיָה}
-translate V PInfoEditRatings {ערוך דירוגים}
+translate V PInfoEditInfo {ערוך מידע}
 translate V PInfoEloFile {קוֹבֶץ}
 
 # Tablebase information:
@@ -750,6 +990,8 @@ menuText V TreeOptFastmode "מצב מהיר" 0 {מצב מהיר לעדכונים
 menuText V TreeOptFastAndSlowmode "מצב מהיר ואיטי" 0 {מצב מהיר ואז מצב איטי לעדכונים}
 menuText V TreeOptStartStop "רענון אוטומטי" 0 {מחליף רענון אוטומטי של חלון העץ}
 menuText V TreeOptLock "לִנְעוֹל" 0 {נעל/בטל את נעילת העץ למסד הנתונים הנוכחי}
+menuText V TreeOptAutoLoadMask "טען אוטומטית את המסכה האחרונה" 0 \
+  {פתח את המסכה האחרונה שבה נעשה שימוש באופן אוטומטי כאשר חלון עץ נפתח}
 menuText V TreeOptTraining "הַדְרָכָה" 0 {הפעלה/כיבוי של מצב אימון עצים}
 menuText V TreeOptDepth "הזז עומק" 0 {מספר חצאי מהלכים להצגה בעץ (1-4)}
 menuText V TreeOptAutosave "שמירה אוטומטית של קובץ מטמון" 0 \
@@ -769,6 +1011,8 @@ translate V TreeTrainingMoveNotInBase {המהלך הזה לא נמצא במסד 
 translate V LockTree {לִנְעוֹל}
 translate V TreeDepth {עומק עץ (חצי מהלכים):}
 translate V TreeLocked {נָעוּל}
+translate V TreeTimingSearch {לְחַפֵּשׂ}
+translate V TreeTimingStats {סטטיסטיקות}
 translate V TreeBest {טוֹב בִּיוֹתֵר}
 translate V TreeBestGames {משחקי העץ הטובים ביותר}
 translate V TreeFindAnyAnn {כל הערה}
@@ -900,33 +1144,24 @@ translate V PgnOptColumn "סגנון עמודה (מהלך אחד בכל שורה
 translate V PgnOptSpace "רווח לאחר מספרי תנועה"
 translate V PgnOptStripMarks "הסר קודי ריבוע/חץ צבעוני"
 translate V PgnOptBoldMainLine "השתמש בטקסט מודגש עבור מהלכי קו ראשי"
+translate V PgnOptCenter "מרכז מהלך נוכחי"
 
 # Analysis window:
-translate V AddVariation {הוסף וריאציה}
 translate V AddAllVariations {הוסף את כל הווריאציות}
 translate V AddMove {הוסף Move}
+translate V RemoveMove {הסר Move}
 translate V Annotate {הערה}
-translate V ShowAnalysisBoard {הצג לוח ניתוח}
-translate V ShowInfo {הצג מידע על מנוע}
 translate V FinishGame {סיים משחק}
-translate V FinishGameSlot2Warning {חריץ מנוע 2 כבר נמצא בשימוש על ידי חלון ניתוח פתוח.\n\nFinish Game משתמש בחריצי מנוע 1 ו-2 ועשוי להשתלט על המנוע הזה. לְהַמשִׁיך?}
-translate V StopEngine {עצור מנוע}
 translate V StartEngine {הפעל מנוע}
 translate V LockEngine {נעל את המנוע למצב הנוכחי}
 translate V AnalysisCommand {פיקוד ניתוח}
 translate V PreviousChoices {בחירות קודמות}
 translate V AnnotateTime {זמן לכל מהלך בשניות.}
-translate V AnnotateWhich {הוסף וריאציות}
 translate V AnnotateAll {למהלכים של שני הצדדים}
-translate V AnnotateAllMoves {סמן את כל המהלכים}
 translate V AnnotateWhite {עבור מהלכים לבנים בלבד}
 translate V AnnotateBlack {עבור מהלכים שחורים בלבד}
-translate V AnnotateBlundersOnly {כאשר מהלך המשחק הוא טעות}
 translate V AnnotateBlundersOnlyScoreChange {ניתוח מדווח על טעות, עם שינוי ציון מ/אל:}
-translate V BlundersThreshold {סַף}
-translate V ScoreAllMoves {קלע את כל המהלכים}
 translate V LowPriority {עדיפות מעבד נמוכה}
-translate V ClickHereToSeeMoves {לחץ כאן כדי לראות מהלכים}
 translate V ConfigureInformant {ערכי מידען}
 translate V Informant!? {מהלך מעניין}
 translate V Informant? {מהלך גרוע}
@@ -936,8 +1171,6 @@ translate V Informant+= {ללבן יש יתרון קל}
 translate V Informant+/- {ללבן יש יתרון ברור}
 translate V Informant+- {ללבן יש יתרון מכריע}
 translate V Informant+-- {ללבן יש יתרון מוחץ}
-translate V AutoComment {תגובה אוטומטית}
-translate V AutoCommentTooltip {צור פרשנות בינה מלאכותית עבור התפקיד הנוכחי}
 translate V AnalysisAutoCommentTooltip {צור פרשנות בינה מלאכותית עבור כל המשחק}
 translate V MoveLabelBest {הטוב ביותר}
 translate V MoveLabelExcellent {מצוין}
@@ -972,9 +1205,9 @@ translate V ReviewVarLines {וריאציות לכתיבה}
 translate V ReviewVarCp {מרווח וריאציות (cp)}
 translate V ReviewMoveWait {המתן לעומק הסקירה}
 translate V ReviewMovetime {מגבלת זמן (ms)}
+translate V ReviewCloudEval {Cloud pre-pass}
+translate V ReviewEstimatedRating {הערכת ביצוע (ממשחק זה)}
 translate V ReviewOpeningMoves {מהלכי פתיחה}
-translate V StopNow {Stop now}
-translate V StopAfterThisGame {Stop after this game}
 translate V ReviewFromPreset {%s (מהגדרות המנוע)}
 translate V ReviewProgress {סוקר עמדה %s מתוך %s}
 translate V ReviewWaitForDepth {ממתין לעומק %s}
@@ -991,7 +1224,7 @@ translate V ReviewCoachLevelLabel {רָמָה}
 translate V ReviewCoachOpeningLabel {פְּתִיחָה}
 translate V ReviewCoachPhase {מהלכים %d-%d - דיוק W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate V ReviewReportMarker {סקירת משחק}
-translate V ReviewReportSide {%s: דיוק %s%%, ACPL %d, מוערך Elo %d}
+translate V ReviewReportSide {%s: דיוק %s%%, ACPL %d}
 translate V ReviewReportLabels {%s תוויות: %s}
 translate V ReviewReportKeyMoments {רגעי מפתח: %s}
 translate V ReviewReportPhases {שלבים: %s}
@@ -1008,6 +1241,25 @@ translate V OtherBookMoves {ספר היריב}
 translate V OtherBookMovesTooltip {מהלכים שאליהם יש ליריב תשובה}
 translate V Alphabetical {אָלֶף בֵּיתִי}
 translate V BookCount {ספרים}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate V ObrBookMove {מַהֲלָך}
+translate V ObrBookGames {משחקים}
+translate V ObrBookFrequency {תֶדֶר}
+translate V ObrBookScore {צִיוּן}
+translate V ObrBookWDB {W/D/B%}
+translate V ObrBookElo {אלו}
+translate V ObrBookPerf {Perf}
+translate V ObrBookNoStats {(ללא סטטיסטיקה)}
+translate V ObrBookDetail {%s  %d משחקים (תדירות %.1f%%): +%d =%d -%d ציון (לבן/ציור/שחור). %.1f%%  אלו %s  Perf %s  צֶבַע %s  דגלים 0x%02X}
+translate V ObrColourRed {אָדוֹם}
+translate V ObrColourBlue {כְּחוֹל}
+translate V ObrColourGreen {יָרוֹק}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate V CtgChooseSource {בחר את ספר ה-CTG (.ctg): קבצי ה-.cto ו-.ctb שלו חייבים להיות באותה תיקיה}
+translate V CtgChooseDest {בחר היכן לשמור את ספר OBR (.obr)}
+translate V CtgConverting {המרה}
+translate V CtgConvertDone {הספר נשמר:}
 
 # Configure Engines dialog:
 translate V EngineList {הגדר מנועים}
@@ -1034,6 +1286,17 @@ translate V EngineClone {צור עותק של המנוע הנוכחי}
 translate V EngineDuplicate {שכפל}
 translate V EngineDelete {מחק את המנוע הנוכחי}
 translate V EngineOpenWindow {פתח את חלון המנוע}
+translate V EngineShortcut {קיצור דרך}
+translate V EngineShortcutNone {אַף לֹא אֶחָד}
+translate V EngineShortcutWindow {חלון %s (%s)}
+translate V EngineShortcutKeys {מקשי קיצור}
+translate V EngineShortcutKeysHelp {בחר את המפתח שמתחיל כל חלון מנוע. הקש על שנה... ואז על צירוף המקשים הרצוי. מפתח שכבר נעשה בו שימוש בפקודה אחרת נדחה.}
+translate V EngineShortcutChange {לְשַׁנוֹת...}
+translate V EngineShortcutReset {אפס ל-F2 ו-F3}
+translate V EngineShortcutPress {הקש על צירוף המקשים החדש עבור Engine Window %s.\nEscape מבטל.}
+translate V EngineShortcutInUse {המפתח %s כבר נמצא בשימוש על ידי פקודה אחרת. בחר אחר.}
+translate V EngineShortcutUnsafe {בחר מקש פונקציה, או צירוף מקשים הכולל Ctrl, Alt או Command.}
+translate V EngineShortcutReserved {מפתח זה שמור על ידי מערכת ההפעלה או על ידי עריכת טקסט. בחר אחר.}
 
 # PGN window menus:
 menuText V PgnFile "קוֹבֶץ" 0
@@ -1050,6 +1313,7 @@ menuText V PgnOptColumn "סגנון עמודה (מהלך אחד בכל שורה)
 menuText V PgnOptSpace "רווח לאחר מספרי תנועה" 1
 menuText V PgnOptStripMarks "הסר קודי ריבוע/חץ צבעוני" 1
 menuText V PgnOptBoldMainLine "השתמש בטקסט מודגש עבור מהלכי קו ראשי" 4
+menuText V PgnOptCenter "מרכז מהלך נוכחי" 7
 menuText V PgnColor "צבעים" 0
 menuText V PgnColorHeader "כּוֹתֶרֶת..." 0
 menuText V PgnColorAnno "הערות..." 0
@@ -1133,7 +1397,6 @@ translate V GameLength {אורך המשחק}
 translate V FindGamesWith {מצא משחקים עם דגלים}
 translate V StdStart {התחלה לא סטנדרטית}
 translate V Promotions {מבצעים}
-translate V Comments {הערות}
 translate V Variations {וריאציות}
 translate V Annotations {הערות}
 translate V DeleteFlag {מחק דגל}
@@ -1227,6 +1490,8 @@ translate V GsortStore {חנות}
 translate V GsortLoad {לִטעוֹן}
 
 # menu shown with right mouse button down on game list.
+translate V GlistRemoveSelectedFromFilter {הסר משחקים נבחרים ממסנן}
+translate V GlistExportSelected {ייצא משחקים נבחרים...}
 translate V GlistRemoveThisGameFromFilter  {הסר את המשחק הזה ממסנן}
 translate V GlistRemoveGameAndAboveFromFilter  {הסר את המשחק (וכל מעליו) ממסנן}
 translate V GlistRemoveGameAndBelowFromFilter  {הסר את המשחק (וכל מתחתיו) ממסנן}
@@ -1351,6 +1616,9 @@ translate V Diagram {תַרשִׁים}
 # Board search:
 translate V BoardSearch {חיפוש לוח}
 translate V FilterOperation {פעולה על המסנן הנוכחי:}
+translate V SearchAllOpenDatabases {כל מסדי הנתונים הפתוחים}
+translate V SearchAllSkipped {החיפוש הופסק לאחר שגיאה. %d מסדי נתונים פתוחים לא בוצעו חיפוש.}
+translate V SearchResultGone {המשחק שממנו הגיעה התוצאה הזו כבר אינו נמצא במסד הנתונים הזה.}
 translate V FilterAnd {AND (הגבלת מסנן)}
 translate V FilterOr {או (הוסף למסנן)}
 translate V FilterIgnore {התעלם (אפס מסנן)}
@@ -1361,6 +1629,10 @@ translate V SearchBoardFiles {קבצים (אותו חומר, כל המשכוני
 translate V SearchBoardAny {כל (אותו חומר, פיונים וחתיכות בכל מקום)}
 translate V SearchInRefDatabase {חיפוש במסד נתונים}
 translate V LookInVars {תסתכל בווריאציות}
+
+# Moves search:
+translate V MovesSearchHint {SAN נע לפי הסדר, למשל. e4 e5 Nf3. "?" מתאים לכל מהלך בודד.}
+translate V LastMoveIsMate {המהלך האחרון הוא בן זוג}
 
 # Material search:
 translate V MaterialSearch {חיפוש חומרים}
@@ -1412,6 +1684,7 @@ translate V PatternDarkFian {Dark-Square Fianchettos (Bishop-b2 נגד Bishop-g7
 translate V PatternFourFian {ארבעה פיאנצ'טו (בישופים על b2,g2,b7,g7)}
 
 # Game saving:
+translate V SaveExtraTagsHint {תגיות נוספות: (פורמט לדוגמא: מציין "Anand, V")}
 translate V Today {הַיוֹם}
 translate V ClassifyGame {סיווג משחק}
 
@@ -1603,6 +1876,7 @@ translate V NameEditSelect {משחקים לעריכה}
 translate V NameEditReplace {לְהַחלִיף}
 translate V NameEditWith {עִם}
 translate V NameEditMatches {התאמות: הקש Ctrl+1 עד Ctrl+9 כדי לבחור}
+translate V NameEditWildcard {תו כללי לשמות: * = כל תווים (1* = מתחיל ב-1, *Whelan = מסתיים ב-Whelan)}
 
 # Check games window:
 translate V CheckGames {בדוק משחקים}
@@ -1651,6 +1925,17 @@ translate V IndentVariations {וריאציות של הזחה}
 translate V ExportColumnStyle {סגנון עמודה (מהלך אחד בכל שורה)}
 translate V ExportSymbolStyle {סגנון הערות סמלי:}
 translate V ExportStripMarks {הסר ריבוע/סימון חץ\nקודים מהערות}
+translate V OptionsExportEol {סיום שורה:}
+translate V OptionsExportEolNative {יָלִיד}
+translate V OptionsPGNExport {יצוא PGN}
+translate V OptionsTagOrderIntro {סדר תגי ה-PGN הנותרים בעת כתיבת משחק. רשימת שבעת התגים נכתבת תמיד ראשונה, לפי תקן PGN.}
+translate V OptionsTagOrderStr {סגל שבע תגים (קבוע): אירוע, אתר, תאריך, עגול, לבן, שחור, תוצאה}
+translate V OptionsTagOrderWhite {דירוג לבן}
+translate V OptionsTagOrderBlack {דירוג שחור}
+translate V OptionsTagOrderOthers {תגים אחרים}
+translate V OptionsTagOrderSort {מיין תגים אחרים בסדר אלפביתי (אחרת בסדר המקורי)}
+translate V Up {לְמַעלָה}
+translate V Down {לְמַטָה}
 
 # Goto game/move dialogs:
 translate V LoadGameNumber {הזן את מספר המשחק לטעינה:}
@@ -1837,12 +2122,19 @@ translate V ChooseTrainingBase {בחר בסיס אימונים}
 translate V Thinking {חֲשִׁיבָה}
 translate V AnalyzeDone {הניתוח נעשה}
 translate V WinWonGame {ניצחון זכה במשחק}
+translate V TacticsEngineStartFail {לא ניתן היה להפעיל את מנוע הטקטיקה: %s}
+translate V TacticsEngineGone {מנוע הטקטיקה נעצר: %s}
+translate V TacticsNoAssessment {המנוע לא החזיר הערכה לעמדה הזו}
 translate V Lines {קווים}
 translate V ConfigureUCIengine {Configure UCI engine}
 translate V SpecificOpening {פתיחה ספציפית}
 translate V StartNewGame {התחל משחק חדש}
 translate V Opening {פְּתִיחָה}
 translate V StartFromCurrentPosition {התחל מהמיקום הנוכחי}
+translate V ShowDigitalClock {Show digital clock}
+translate V ClockFromGame {Start from the time recorded in the game}
+translate V ClocksContinued {Clocks continued from the game}
+translate V ClocksRestarted {Clocks restarted}
 translate V FixedDepth {עומק קבוע}
 translate V Nodes {צמתים}
 translate V Depth {עוֹמֶק}
@@ -1854,9 +2146,6 @@ translate V TimeBonus {זמן + בונוס}
 translate V TimeMin {דקה}
 translate V TimeSec {שניות}
 translate V AllExercisesDone {כל התרגילים בוצעו}
-translate V MoveOutOfBook {צא מהספר}
-translate V LastBookMove {מהלך ספר אחרון}
-translate V AnnotateSeveralGames {ממשחק בפועל למשחק:}
 translate V FindOpeningErrors {מצא שגיאות פתיחה}
 translate V MarkTacticalExercises {סמן תרגילים טקטיים}
 translate V UseBook {השתמש בספר}
@@ -1864,16 +2153,10 @@ translate V MultiPV {וריאציות מרובות}
 translate V Hash {זיכרון חשיש}
 translate V OwnBook {השתמש בספר מנוע}
 translate V BookFile {ספר פתיחה}
-translate V AnnotateVariations {הערה וריאציות}
-translate V AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate V ShortAnnotations {הערות קצרות}
-translate V addAnnotatorTag {הוסף תג יוצר}
 translate V AddScoreToShortAnnotations {הוסף ניקוד להערות}
 translate V AddScoreToAllMoves {הוסף ניקוד לכל המהלכים}
 translate V Export {יְצוּא}
 translate V BookPartiallyLoaded {הספר נטען חלקית}
-translate V Calvar {חישוב וריאציות}
-translate V ConfigureCalvar {תְצוּרָה}
 # Opening names used in tacgame.tcl
 translate V Reti {רטי}
 translate V English {אַנגְלִית}
@@ -1978,25 +2261,6 @@ translate V FICSTerminalColor {צבע טרמינל}
 translate V FICSTextColor {צבע טקסט}
 
 # Game review
-translate V GameReview {סקירת משחק}
-translate V GameReviewTimeExtended {הזמן הוארך}
-translate V GameReviewMargin {שולי שגיאה}
-translate V GameReviewAutoContinue {המשך אוטומטי כאשר התנועה נכונה}
-translate V GameReviewReCalculate {השתמש בזמן ממושך}
-translate V GameReviewAnalyzingMovePlayedDuringTheGame {ניתוח מהלך ששיחק במהלך המשחק}
-translate V GameReviewAnalyzingThePosition {ניתוח העמדה}
-translate V GameReviewEnterYourMove {הזן את המהלך שלך}
-translate V GameReviewCheckingYourMove {בודק את המהלך שלך}
-translate V GameReviewYourMoveWasAnalyzed {המהלך שלך נותח}
-translate V GameReviewYouPlayedSameMove {שיחקת את אותו המהלך כמו במשחק}
-translate V GameReviewScoreOfYourMove {ציון המהלך שלך}
-translate V GameReviewGameMoveScore {התוצאה של מהלך המשחק}
-translate V GameReviewEngineScore {הציון של המנוע}
-translate V GameReviewYouPlayedLikeTheEngine {שיחקת טוב כמו של המנוע}
-translate V GameReviewNotEngineMoveButGoodMove {לא מהלך המנוע, אבל הוא גם מהלך טוב}
-translate V GameReviewMoveNotGood {המהלך הזה לא טוב, הציון כן}
-translate V GameReviewMovesPlayedLike {מהלכים שיחק כמו}
-translate V GameReviewMovesPlayedEngine {מהלכים שיחקו כמו מנוע}
 
 # Correspondence Chess Dialogs:
 translate V CCDlgCGeneraloptions {אפשרויות כלליות}
@@ -2022,9 +2286,6 @@ translate V IESending {מהלכים שנשלחו עבור}
 translate V IESynchronise {לְסַנכְרֵן}
 translate V IERotate  {לְסוֹבֵב}
 translate V IEUnableToStart {לא ניתן להפעיל את מנוע הקלט:}
-
-# Calculation of Variations
-translate V DoneWithPosition {סיימתי עם העמדה}
 
 translate V Board {לוּחַ}
 translate V showGameInfo {הצג מידע על המשחק}
@@ -2074,6 +2335,23 @@ translate V ImportPGN {ייבוא משחק PGN}
 translate V ImportingFiles {ייבוא קבצי PGN פנימה}
 translate V ImportingFrom {מייבא מ}
 translate V ImportingIn {ייבא משחקים פנימה}
+translate V ChessBaseDatabases {מסדי נתונים של ChessBase}
+translate V ConvertFolderTitle {המרת תיקיה לבסיסי נתונים של Scid}
+translate V SourceFolder {תיקיית מקור:}
+translate V DestinationFolder {תיקיית יעד:}
+translate V KeepFolderStructure {שמור על מבנה התיקיות}
+translate V KeepFolderStructureHelp {כל תיקיית משנה של המקור מקבלת את אותה תיקיית משנה ביעד.}
+translate V AllInOneFolder {הכל בתיקייה אחת}
+translate V AllInOneFolderHelp {כל מסד נתונים נכנס ישירות לתיקיית היעד; שמות חוזרים ונשנים מקבלים _2, _3...}
+translate V ConvertFolderNote {כל קובץ .pgn, .2cbh ו-.cbh, כולל תיקיות משנה, הופך למסד נתונים חדש של Scid (.si5). מסדי נתונים שכבר נמצאים ביעד נותרים ללא נגיעה.}
+translate V Convert {לְהַמִיר}
+translate V ChooseBothFolders {בחר תיקיית מקור קיימת ותיקיית יעד קיימת.}
+translate V AlreadyExistsSkipped {דילג, כבר קיים}
+translate V CannotRemoveFile {לא ניתן להסיר קובץ מסד נתונים חלקי:}
+translate V ConvertFolderDone {מסדי נתונים שנוצרו: %d, דילוג: %d, נכשל: %d.}
+translate V PgnAndChessBase {קבצי PGN ו-ChessBase}
+translate V ImportErrorsWarnings {שגיאות/אזהרות:}
+translate V NoImportErrorsWarnings {ללא שגיאות או אזהרות.}
 translate V UseLastTag {השתמש בתגיות\nהמשחק האחרון}
 translate V Random {אַקרַאִי}
 translate V BackToMainline {חזור לקו הראשי}
@@ -2106,7 +2384,6 @@ translate V BatchAnnotate {הערת אצווה}
 translate V BatchEngineSelection {בחירת מנוע}
 translate V BatchChessEngine {מנוע שחמט:}
 translate V BatchNumberOfInstances {מספר מופעים:}
-translate V BatchGameReview {סקירת משחק}
 translate V BatchTimePerMove {זמן לכל מהלך (שנייה):}
 translate V BatchAnnotateBlunders {הערות על טעויות בלבד}
 translate V BatchBlunderThreshold {סף טעות:}
@@ -2150,6 +2427,10 @@ translate V ICCFConnect {לְחַבֵּר}
 translate V ICCFClose {לִסְגוֹר}
 translate V ICCFUpdateGames {עדכן משחקים}
 translate V ICCFSendMoves {שלח מהלכים}
+translate V ICCFEvaluate {לְהַעֲרִיך}
+translate V ICCFEvaluating {מעריך משחק %s מתוך %s...}
+translate V ICCFEvaluated {הוערך: %s מהלכים נוספו, %s דילגו, %s נכשלו}
+translate V ICCFEvaluateNoEngine {אין מנוע זמין. הקצה מנוע לקיצור הדרך F2 ב-Configure Engines תחילה.}
 translate V ICCFYourMessage {ההודעה שלך}
 translate V ICCFGameID {מִשְׂחָק}
 translate V ICCFOpponent {יָרִיב}
@@ -2186,6 +2467,10 @@ translate V LSSConnect {לְחַבֵּר}
 translate V LSSClose {לִסְגוֹר}
 translate V LSSUpdateGames {עדכן משחקים}
 translate V LSSSendMoves {שלח מהלכים}
+translate V LSSEvaluate {לְהַעֲרִיך}
+translate V LSSEvaluating {מעריך משחק %s מתוך %s...}
+translate V LSSEvaluated {הוערך: %s מהלכים נוספו, %s דילגו, %s נכשלו}
+translate V LSSEvaluateNoEngine {אין מנוע זמין. הקצה מנוע לקיצור הדרך F2 ב-Configure Engines תחילה.}
 translate V LSSGamesList {רשימת משחקים}
 translate V LSSOpponentMessage {הודעת היריב}
 translate V LSSYourMessage {ההודעה שלך}
@@ -2226,18 +2511,25 @@ translate V RtfImportError {שגיאה בייבוא ​​קובץ RTF}
 translate V RtfNotScidFile {קובץ זה לא יצא על ידי scidCommunity עם עיצוב הערות, או שהוא פגום.}
 translate V RtfImportSuccess {המשחק יובא למסד הנתונים של הלוח בהצלחה.}
 translate V RtfImportSuccessMulti {%d משחקים יובאו למסד הנתונים של הלוח בהצלחה.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate V ReviewProgressTitle {סקור את ההתקדמות}
 translate V ReviewProgressIdle {שום ביקורת לא פועלת}
 translate V ReviewProgressGameOf {משחק %s מתוך %s}
 translate V ReviewProgressEngineWindow {חלונות מנוע %s}
-translate V ReviewProgressAnalysisPane {לוחות ניתוח %s}
 translate V ReviewProgressRapid {הערה מהירה}
 translate V FinishGameGameChanged {המשחק השתנה בזמן שמשחק סיום רץ; שום דבר לא נכתב}
 translate V FinishGameAtEnd {משחק סיום מתחיל מסוף הקו הראשי; ללכת קודם לסוף המשחק}
+# CQL search:
+translate V CQLQuery {שאילתת CQL}
+translate V CQLQueryHint {שאילתת CQL, למשל cql() mate או cql(:gamenumber 1 10) K. Ctrl+Enter מפעיל חיפוש.}
+translate V CQLQueryEmpty {יש להזין שאילתת CQL לפני החיפוש.}
+translate V CQLSearchFailed {חיפוש CQL נכשל:}
+translate V CQLUnreadableGames {לא ניתן לקרוא %d משחקים}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2355,7 +2647,7 @@ set tips(V) {
     א <a OpReport>דו"ח פתיחה</a> מצוין למידע נוסף על תפקיד מסוים. אתה יכול לראות כמה טוב הוא מקבל ציון, האם זה מוביל להגרלות קצרות תכופות ונושאים מיקוםיים נפוצים.
   }
   {
-    אתה יכול להוסיף את סמלי ההערות הנפוצים ביותר (!, !?, += וכו') למהלך או למיקום הנוכחי באמצעות מקשי קיצור מבלי צורך להשתמש בעורך ההערות <a Comment><a> -- לדוגמה, הקלד "!" ואז מקש Return כדי להוסיף "!" סמל ביאור. עיין בדף העזרה <a Moves>הזנת מהלכי שחמט </a> לפרטים.
+    אתה יכול להוסיף את סמלי ההערות הנפוצים ביותר (!, !?, += וכו') למהלך או למיקום הנוכחי באמצעות מקשי קיצור מבלי צורך להשתמש <a Comment>בעורך ההערות</a> -- לדוגמה, הקלד "!" ואז מקש Return כדי להוסיף "!" סמל ביאור. עיין בדף העזרה <a Moves>הזנת מהלכי שחמט </a> לפרטים.
   }
   {
     אם אתה גולש פתחים במסד נתונים עם ה <a Tree>עֵץ</a>, תוכל לראות סקירה שימושית של מידת הניקוד של הפתיחה הנוכחית לאחרונה ובין שחקנים בעלי דירוג גבוה על ידי פתיחת חלון הסטטיסטיקה (קיצור דרך: Ctrl+I).

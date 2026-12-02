@@ -25,10 +25,8 @@ set helpText(S,Contents) {<h1>Contenido de la ayuda de la comunidad scid</h1>
   
   <h4>Otras ventanas de scidCommunity</h4>
   <ul>
-  <li><a Engine><b>Análisis</b> ventana</a></li>
   <li><a Engine><b>Motor</b> ventanas</a></li>
   <li><a Book><b>Libro</b> ventana</a></li>
-  <li><a CalVar><b>Cálculo de variaciones</b> ventana</a></li>
   <li><a Comment><b>editor de comentarios</b> ventana</a></li>
   <li><a Crosstable><b>Mesa cruzada</b> ventana</a></li>
   <li><a Switcher><b>Conmutador de base de datos</b> ventana</a></li>
@@ -41,7 +39,7 @@ set helpText(S,Contents) {<h1>Contenido de la ayuda de la comunidad scid</h1>
   <li><a PTracker><b>Rastreador de piezas</b></a></li>
   <li><a PList><b>Buscador de jugadores</b> ventana</a></li>
   <li><a PInfo><b>Información del jugador</b> ventana</a></li>
-  <li><a TacticalGame><b>juego táctico</b> ventana</a></li>
+  <li><a PlayVsEngine><b>Juego versus motor</b> ventana</a></li>
   <li><a Tmt><b>Buscador de torneos</b> ventana</a></li>
   <li><a Tree><b>Árbol</b> ventana</a></li>
   <li><a Graphs><b>Gráfico</b> ventanas</a></li>
@@ -75,7 +73,6 @@ set helpText(S,Index) {<h1>scidÍndice de temas de ayuda de la comunidad</h1>
   
   <h3>A</h3>
   <ul>
-  <li><a Engine>Ventana de análisis</a></li>
   <li><a Annotating>Anotar juegos</a></li>
   <li><a NAGs>Símbolos de anotación</a></li>
   <li><a Author>Autor, contactando</a></li>
@@ -231,8 +228,7 @@ set helpText(S,Index) {<h1>scidÍndice de temas de ayuda de la comunidad</h1>
   <li><a PList>Ventana del buscador de jugadores </a> </li>
   <li><a PInfo>Ventana de información del jugador </a> </li>
   <li><a Reports Player>Ventana de informe del jugador </a> </li>
-  <li><a TacticalGame>Jugar juego táctico</a></li>
-  <li><a SeriousGame>Jugar juego serio</a></li>
+  <li><a PlayVsEngine>Juego versus motor</a></li>
   </ul>
   
   <h3>Q</h3>
@@ -250,7 +246,6 @@ set helpText(S,Index) {<h1>scidÍndice de temas de ayuda de la comunidad</h1>
   <li><a Searches Filter>Filtro de búsqueda</a></li>
   <li><a Menus Search>Menú de búsqueda</a></li>
   <li><a Searches>Búsquedas</a></li>
-  <li><a SeriousGame>Jugar juego serio</a></li>
   <li><a Sorting>Ordenar una base de datos</a></li>
   <li><a Maintenance Spellcheck>Nombres de corrección ortográfica</a></li>
   <li><a Switcher>Ventana del conmutador </a> </li>
@@ -259,7 +254,6 @@ set helpText(S,Index) {<h1>scidÍndice de temas de ayuda de la comunidad</h1>
   <h3>T</h3>
   <ul>
   <li><a PGNTablebase>Base de mesa (botón de ventana PGN)</a></li>
-  <li><a TacticalGame>Juego táctico</a></li>
   <li><a Menus Tools>Menú Herramientas</a></li>
   <li><a Tmt>Buscador de torneos</a></li>
   <li><a LichessTournament>Transmisiones de torneos (Lichess)</a></li>
@@ -270,7 +264,6 @@ set helpText(S,Index) {<h1>scidÍndice de temas de ayuda de la comunidad</h1>
   <li><a FICS Training>Capacitación: Conferencias FICS</a></li>
   <li><a Tree>Ventana del árbol</a></li>
   <li><a TreeMasks>Máscaras para Árboles</a></li>
-  <li><a Moves Trial>Modo de prueba</a></li>
   <li><a Maintenance Twins>Juegos gemelos (duplicados)</a></li>
   </ul>
   
@@ -746,18 +739,14 @@ set helpText(S,Menus) {<h1>scidCommunity menus</h1>
 
   <h3><name Play>Play</name></h3>
   <ul>
-  <li><menu>Serious Game</menu>: Configures and starts a <a SeriousGame>serious game</a>
-  against a <term>UCI</term> chess engine in tournament conditions.</li>
-  <li><menu>Tactical Game</menu>: Configures and starts a <a TacticalGame>tactical game</a>
-  against a chess engine at an adjustable level.</li>
+  <li><menu>Juego versus motor</menu>: Configures and starts a <a PlayVsEngine>game against a chess engine</a>
+  with coaching, time controls, opening books, and ponder support.</li>
   <li><menu>FICS Training</menu>: Configures connection to the <a FICS>Free Internet
   Chess Server</a> (FICS) to play against human opponents or take part in training sessions.</li>
   <li><menu>Training</menu>: Training submenu.</li>
   <ul>
   <li><menu>Openings Training</menu>: Configures <a OpeningTrainer>openings training</a>.</li>
   <li><menu>Tactics Training</menu>: Configures <a TacticsTrainer>tactics training</a>.</li>
-  <li><menu>Review Game</menu>: Starts game review mode.</li>
-  <li><menu>Calvar Training</menu>: Configures <a CalVar>calculation of variations</a> training.</li>
   </ul>
   </ul>
   
@@ -767,7 +756,6 @@ set helpText(S,Menus) {<h1>scidCommunity menus</h1>
   to set up chess engines.</li>
   <li><menu>Start Engine 1</menu>: Starts the first chess analysis engine.</li>
   <li><menu>Start Engine 2</menu>: Starts the second chess analysis engine.</li>
-  <li><menu>Analysis Window</menu>: Opens the <a Engine>analysis window</a>.</li>
   <br>
   <li><menu>Filter Graph</menu>: Opens/closes the <a Graphs Filter>filter graph</a> window.</li>
   <li><menu>Absolute Filter Graph</menu>: Opens/closes the absolute filter graph window.</li>
@@ -899,15 +887,6 @@ set helpText(S,Moves) {<h1>Introducir movimientos de ajedrez</h1>
   <p>
   La combinación de clic derecho con Ctrl+Mayús o Ctrl+Mayús+Alt queda
   intencionadamente sin asignar.
-  </p>
-  
-  <h4><name Trial>Modo de prueba</name></h4>
-  <p>
-  Si estás estudiando un juego y llegas a una posición en la que quieres probar
-  una variación alternativa en el tablero sin alterar el juego, selecciona
-  <b>Pruebe la variación</b> desde <menu>Editar</menu> menú para entrar a prueba
-  modo. En este modo, puedes realizar movimientos temporales y cambios en el
-  juego, luego regrese a la posición original cuando salga del modo de prueba.
   </p>
   
   <h3><name Mistakes>Corregir errores</name></h3>
@@ -1224,8 +1203,7 @@ set helpText(S,Annotating) {<h1>Anotar juegos</h1>
   <p>
   scidCommunity te permite agregar notas a los juegos. Hay tres tipos de
   anotación que puedes agregar después de un movimiento: símbolos, un comentario y
-  variaciones. Esta sección describe las anotaciones manuales; consulte la <a
-  Analysis Annotating>Análisis</a> para análisis apoyado por el motor.
+  variaciones. Esta sección describe las anotaciones manuales.
   </p>
   
   <h3>Símbolos y comentarios</h3>
@@ -2180,7 +2158,6 @@ set helpText(S,PGN) {<h1>La ventana <a PGN>PGN</a></h1>
   <li><a PGNChessCom>chess.com</a>: sube la partida actual a Chess.com para analizarla </li>
   <li><a PGNLichess>lichess.org</a>: sube el juego actual a Lichess.org para analizarlo y compartirlo </li>
   <li><a PGNChessDB>árbol del motor chessdb</a>: abre la posición actual en la base de datos en la nube ChessDB.cn </li>
-  <li><a PGNAutoComment>Comentario automático </a>: genera comentarios de IA para la posición actual </li>
   </ul>
   Estos botones brindan acceso instantáneo a poderosas herramientas en línea sin salir de scidCommunity.
   Consulte los temas de ayuda individuales de cada botón para obtener más detalles.
@@ -2444,65 +2421,6 @@ set helpText(S,PGNChessDB) {<h1>Ventana PGN: Botón del árbol del motor de ches
   </p>
   
   <p><footer>(Actualizado: scidCommunity, abril de 2026)</footer></p>
-}
-
-
-set helpTitle(S,PGNAutoComment) "Botón de comentario automático"
-set helpText(S,PGNAutoComment) {<h1>Ventana PGN: Botón de comentario automático </h1>
-  <p>
-  El botón <b>Comentario automático</b> en la ventana <a PGN>PGN</a> utiliza Inteligencia Artificial
-  (Gemini o DeepSeek) para generar comentarios similares a los humanos para la posición actual.
-  </p>
-  
-  <h3>Cómo utilizar</h3>
-  <p>
-  Haga clic en el botón <b>Comentario automático</b> para generar un comentario para el movimiento actual.
-  scidCommunity:
-  <ul>
-  <li> Obtener la evaluación de la posición actual de Lichess o ChessDB </li>
-  <li>Enviar los datos de posición y el análisis del motor al modelo de IA elegido </li>
-  <li>Mostrar una vista previa del comentario generado </li>
-  <li>Te permite editar o refinar el comentario antes de agregarlo al juego</li>
-  </ul>
-  </p>
-  
-  <h3>Configuración</h3>
-  <p>
-  Haga clic derecho en el botón <b>Comentario automático</b> para configurar sus claves API y seleccione
-  su proveedor de LLM preferido (Gemini o DeepSeek).
-  </p>
-  
-  <p><footer>(Actualizado: scidCommunity, agosto de 2024)</footer></p>
-}
-
-
-set helpTitle(S,AnalysisAutoComment) "Botón de comentario automático"
-set helpText(S,AnalysisAutoComment) {<h1>Ventana de análisis: Botón de comentario automático </h1>
-  <p>
-  El botón <b> Comentario automático </b> en la ventana <a Engine> Motor de análisis </a> le permite
-  Genera automáticamente comentarios de IA para un juego completo en modo por lotes.
-  </p>
-  
-  <h3>Cómo funciona</h3>
-  <p>
-  Cuando haces clic en el botón, scidCommunity escanea todo el juego en busca de movimientos anotados.
-  (se mueve con NAG o comentarios existentes). Para cada uno de esos movimientos,:
-  <ul>
-  <li> Recupera evaluaciones de la nube para contexto </li>
-  <li>Utiliza cualquier variación de PGN existente como líneas de motor "Ground Truth" </li>
-  <li> Consulta a la IA para explicar por qué la línea recomendada es la mejor o por qué el movimiento realizado fue un error </li>
-  <li> Agrega el comentario generado a los comentarios existentes del movimiento </li>
-  </ul>
-  </p>
-  
-  <h3>Uso</h3>
-  <p>
-  Esta característica es ideal para agregar rápidamente notas educativas a un juego que ya has
-  analizado con un motor. Respeta tus variaciones locales, asegurando que la IA
-  Las explicaciones se alinean con el análisis de su motor específico.
-  </p>
-  
-  <p><footer>(Actualizado: scidCommunity, marzo de 2026)</footer></p>
 }
 
 
@@ -3283,9 +3201,6 @@ set helpText(S,Engine) {<h1> Las ventanas del motor </h1>
     variaciones.</li>
   <li><b>Config</b> <button tb_eng_config>: Muestra u oculta la configuración del motor
     panel.</li>
-  <li><b>Comentario automático</b>: Genera un comentario para la posición actual según
-    el análisis del motor.</li>
-  <li><b>Comentario del juego</b>: Genera comentarios para todas las posiciones del juego.</li>
   </ul>
 
   <h3>Controles</h3>
@@ -3320,48 +3235,6 @@ set helpText(S,Engine) {<h1> Las ventanas del motor </h1>
   en el gráfico para navegar hasta esa posición. El porcentaje de precisión muestra
   qué tan bien el jugador siguió las recomendaciones del motor, calculado
   de las desviaciones de centipones en cada movimiento.
-  </p>
-
-  <p><footer>(Actualizado: scidCommunity, abril de 2026)</footer></p>
-}
-
-
-set helpTitle(S,CalVar) "Cálculo de variación"
-set helpText(S,CalVar) {<h1> El cálculo de la ventana de variación </h1>
-  <p>
-   Este ejercicio de entrenamiento también se conoce como ejercicio Stoyko.  su
-   El propósito es analizar una posición compleja y evaluar tantos sonidos como sea posible.
-   líneas como sea posible, y dar una evaluación correcta para cada una de ellas.
-  </p> 
-  <h3>Configuración</h3></p>
-  <p>
-  Se establecen tres parámetros:
-  <ul>
-     <li>El motor UCI que analizará varias líneas </li>
-     <li>El tiempo, en segundos, que utilizará el motor para analizar la posición </li>
-     <li>El tiempo, en segundos, que utilizará el motor para analizar cada línea ingresada por el usuario </li>
-  </ul>
-  </p>
-
-  <h3>Ingresando líneas</h3></p>
-  <p>
-  Los movimientos se ingresan como de costumbre con clics del mouse en el tablero, pero
-  no se mostrará. Al final de una línea, el usuario debe proporcionar
-  una evaluación haciendo clic en uno de los botones con códigos NAG.
-  </p>
-
-  <h3>Verificación de evaluación</h3>
-  <p>
-  Cada vez que se da una evaluación a una línea el motor calcula su
-  valor y agregue la línea y la puntuación justo debajo de las del usuario.
-  </p>
-
-  <h3>Hecho con la posición</h3>
-  <p>
-   Cuando el usuario cree que encontró todas las mejores líneas, presiona <term> Listo con
-   La posición </term> se agregará al juego (con el comentario <term> Perdido
-   line</term>), las líneas que tienen una puntuación superior a la mejor línea
-   ingresado por el usuario.
   </p>
 
   <p><footer>(Actualizado: scidCommunity, abril de 2026)</footer></p>
@@ -4461,53 +4334,6 @@ set helpText(S,Book) {<h1>Ventana del libro</h1>
 }
 
 
-set helpTitle(S,TacticalGame) "Ventana de juego táctico"
-set helpText(S,TacticalGame) {<h1>Ventana de juego táctico</h1>
-  <p>
-  Juega un juego táctico contra un motor simulando a un oponente con un
-  dada la calificación Elo.  El oponente lo juegan Phalanx y el entrenador.
-  por cualquier motor UCI que el usuario haya configurado. Los motores correctos son seleccionados automáticamente por su
-  nombres, y debe configurarse correctamente (este es el valor predeterminado cuando
-  scidCommunity está instalado).
-  </p>
-  <p>
-  <b>Nota</b> que una versión especial del motor Phalanx es
-  requerido. Esta versión especial viene con el paquete scidCommunity.
-  </p>
-  <p>
-  Se deben configurar los siguientes parámetros:
-  <ul>
-  <li><term>Nivel fijo</term>: establece una calificación Elo fija para el oponente</li>
-  <li><term>Nivel aleatorio</term>: elige un nivel aleatorio entre los
-  nivel mínimo y máximo especificado por el control deslizante izquierdo y derecho
-  respectivamente.
-  </li>
-  <li><term>Apertura:</term>
-  <ul>
-     <li><term>empezar nuevo juego</term>: comienza un nuevo juego eligiendo un
-     apertura aleatoria.</li>
-     <li><term>Comenzar desde la posición actual</term>: que comience el juego
-     con la posición actual del tablero.</li>
-     <li><term>Apertura específica</term>: el oponente jugará un
-     apertura específica, que se puede elegir de la lista siguiente. esto es
-     Útil para el entrenamiento de apertura.</li>
-  </ul>
-  <li><term>Limitar el tiempo de análisis del motor</term> permite limitar el tiempo utilizado por el
-  El entrenador debe comprobar los movimientos de los jugadores en busca de errores. Si esta vez no es
-  Limitado: el entrenador puede pensar en segundo plano.</li>
-  </ul>
-  <p>Consejo: si enciende el <a Graphs>gráfico de puntuación</a>, puedes ver el uso del tiempo y la calificación de la posición durante el juego.</p>
-  <p>Para iniciar un juego táctico, presione <term>Jugar</term></p> 
-
-  <p><b>Nota</b> Se puede lograr una función similar tocando un
-  <a SeriousGame>juego serio</a> contra cualquier motor UCI que permita
-  por limitar su fuerza.
-  </p>
-  <p><footer>(Actualizado: scidCommunity, abril de 2026)</footer></p>
-
-}
-
-
 set helpTitle(S,OpeningTrainer) "Entrenador de apertura"
 set helpText(S,OpeningTrainer) {<h1>Entrenador de apertura</h1>
   <p>
@@ -4642,105 +4468,6 @@ set helpText(S,OpeningTrainer) {<h1>Entrenador de apertura</h1>
 }
 
 
-set helpTitle(S,SeriousGame) "Ventana de juego serio"
-set helpText(S,SeriousGame) {<h1>Ventana de juego serio</h1>
-  <p>
-  Se pueden jugar juegos serios contra cualquier conjunto de motores <term>UCI</term>
-  preparado para su uso con scidCommunity. Una lista de todos los posibles oponentes es
-  que se encuentra en la parte superior de la ventana <term> Configuración del juego </term>. el
-  botón <term> Configurar motor UCI </term> además da acceso
-  a los parámetros del motor. De forma predeterminada, están configurados como en el
-  <a Engine Configure> configuración del motor </a>.
-  </p>
-  <p>
-  A continuación, se puede elegir el libro que se debe utilizar entre los que se abren.
-  libros disponibles para scidCommunity. Desmarcando la casilla <term>Usar libro</term>
-  desactivará el uso de un libro de apertura y el motor arrancará
-  calculando movimientos desde el principio.
-  </p>
-  <p>
-  La sección <term>Modo de tiempo</term> permite configurar el tiempo utilizado para
-  el motor. Aquí son posibles varias configuraciones:
-  <ul>
-     <li><term>Tiempo + bonificación</term> especifica el tiempo para todo
-     juego y un posible incremento por movimiento (reloj de Fisher). el
-     El valor predeterminado está establecido en 5 minutos por juego y un incremento de 10 segundos por juego.
-     movimiento que es un escenario habitual para los juegos Blitz. Tenga en cuenta que el
-     Los tiempos para blanco y negro se pueden configurar de forma independiente. Esto permite
-     para establecer una cantidad de tiempo corta para el motor y darle un tiempo más largo
-     tiempo de pensar al jugador, y así fortalecer la
-     jugadores analizando posibilidades mientras debilitan los motores
-     habilidades en caso de <term> El pensamiento permanente </term> está apagado (ver
-     a continuación).
-     </li>
-
-     <li><term>Profundidad fija</term> no establece el tiempo por juego pero
-     La profundidad que el motor calculará en medio movimiento. como esto
-     desactiva la capacidad de realizar cálculos más profundos si es necesario, el
-     La computadora no verá ciertos mates y combinaciones, el motor
-     puede jugar más débil y así ofrecer un mejor compañero para el entrenamiento
-     propósitos.
-     <p>
-     <b>Nota</b>: algunos motores, especialmente comerciales, también ofrecen
-     debilitar su fuerza en las unidades Elo. Lo más probable es que esto ofrezca una
-     Algoritmo más adecuado que limitar la profundidad de búsqueda. En comunidad scid,
-     Estos juegos también se ofrecen como <a TacticalGame>Juegos tácticos</a>
-     contra el motor Phalanx gratuito.
-     </p>
-     </li>
-
-     <li><term>Nodes</term> es similar a limitar la profundidad de búsqueda,
-     pero aquí el motor tiene que moverse después de la evaluación de un cierto
-     número de posiciones. (El valor predeterminado es 10.000).
-     </li>
-
-     <li><term>Segundos por movimiento</term> permite que el motor gaste un
-     cierta cantidad de tiempo como máximo para un puesto determinado. algunos
-     Los motores se moverán más rápido en ciertas circunstancias, pero lo harán.
-     no exceder el plazo aquí establecido. Como <term>Profundidad fija</term>
-     y <term>Nodos</term> esto también limita la reproducción de los motores
-     fuerza, pero también ofrece un juego bastante receptivo.
-     </li>
-  </ul>
-  </p>
-  <p>
-  Los juegos serios pueden comenzar desde la posición actual del tablero si la casilla
-  <term> Iniciar desde la posición actual </term> está marcado. Esto permite
-  por ej. jugar posiciones definidas del medio juego que surgen de una
-  apertura.
-  </p>
-  <p>
-  <term>Pensamiento permanente</term> (a veces también llamado reflexionar)
-  permite que el motor calcule el tiempo de los jugadores. Si no está marcado, el
-  El motor dejará de analizar la posición si el jugador tiene el movimiento.
-  Si el juego está establecido en un tiempo fijo por jugada, esto debilitará el
-  motor. Por otro lado, el motor podría moverse inmediatamente, si el
-  El jugador hizo el movimiento que estaba analizando en el tiempo del jugador.
-  </p>
-  <p>
-  <term> El entrenador está mirando </term> abrirá un diálogo ofreciéndose a tomar
-  retroceder un movimiento si el jugador cometió un error (debido a los motores
-  evaluación de su último movimiento).
-  </p>
-  <p>
-  Para el entrenamiento de aperturas <term> se puede realizar una apertura específica </term>.
-  comprobado. En la siguiente lista se puede elegir la apertura a jugar. el
-  El jugador debe seguir la línea elegida; de lo contrario, scidCommunity le preguntará
-  si el movimiento debe ser retirado.
-  </p>
-
-  <p>
-  Después de configurar todos los parámetros del juego y presionar Play
-  botón, scidCommunity configurará el motor oponente y mostrará los relojes y
-  comienza el juego. El jugador no debe hacer ningún movimiento hasta que los relojes
-  aparecer. Tenga en cuenta que el motor de ajedrez puede tardar algún tiempo en
-  arranque e inicialice correctamente.
-  </p>
-
-  <p><footer>(Actualizado: scidCommunity, abril de 2026)</footer></p>
-}
-
-
 set helpTitle(S,TacticsTrainer) "Entrenamiento: tácticas"
 set helpText(S,TacticsTrainer) {<h1>Entrenamiento: tácticas</h1>
   <p>
@@ -4818,8 +4545,7 @@ set helpText(S,FindBestMove) {<h1>Entrenamiento: Encuentra el mejor movimiento</
   <p>
   Al anotar partidas con un motor de ajedrez, el motor puede buscar
   Oportunidades tácticas dentro de un juego. Esto se puede lograr estableciendo
-  <term>Ejercicio táctico Mark</term> en el <a
-  Analysis>Anotación</a> ventana accesible desde el análisis. En caso de que un
+  <term>Ejercicio táctico Mark</term>. En caso de que un
   Si se encuentra una oportunidad táctica, scidCommunity marcará el juego con el
   <term>t</term> marcar (Tácticas) y agregar un comentario especial que sea
   evaluados en este ejercicio.
@@ -5232,8 +4958,7 @@ set helpText(S,HardwareConfig) {<h1>Conexión de hardware externo</h1>
   <ul>
      <li><term>Comando del motor</term>: El nombre del programa que se está
      para ser utilizado como motor conductor. Un nombre completo puede ser
-     requerido, como en la configuración de un <name Analysis
-     List>motor de ajedrez</a>. (Por ejemplo, el motor del controlador DGT en un sistema Linux
+     requerido, como en la configuración de un <a Engine>motor de ajedrez</a>. (Por ejemplo, el motor del controlador DGT en un sistema Linux
      El sistema generalmente se llama <term>dgtdrv2.i686</term>.)
      </li>
      <li><term>Parámetro del motor</term>: El texto indicado en este campo.
@@ -5433,48 +5158,6 @@ set helpText(S,InputEngine) {<h1>Consola del conductor del motor de entrada</h1>
 
   <p><footer>(Actualizado: scidCommunity, abril de 2026)</footer></p>
 
-}
-
-
-set helpTitle(S,ReviewGame) "Revisión del juego"
-set helpText(S,ReviewGame) {<h1>Revisando un juego</h1>
-   <p>
-	Esta función está diseñada para estudiar un juego, lo que significa que debes
-	Intenta adivinar los movimientos realizados durante el partido. Entonces primero abres un
-	juego desde cualquier base de scidCommunity, e ingresa a esta función con el comando
-	<b> Revisar el juego </b> en el menú <b> Jugar </b>.  Como siempre, para jugar.
-	con negras, voltea el tablero primero (siempre juegas desde la parte inferior
-	el tablero).
-   </p>
-	<p>
-	Para un entrenamiento eficaz se deben establecer los siguientes ajustes
-	deshabilitado:
-	<ul>
-		<li>Mostrar último movimiento (Opciones / Movimientos / Resaltar último movimiento)</li>
-		<li>Mostrar siguiente movimiento (Opciones / Información del juego / Ocultar siguiente movimiento)</li>
-		<li>Ventana PGN</li>
-	</p>
-El proceso es el siguiente:
-<ul>
-<li>- los motores reflexionan sobre el movimiento realizado durante el juego </li>
-<li>- el motor reflexiona sobre la posición y encuentra el mejor movimiento </li>
-<li>: el usuario puede ingresar su movimiento </li>
-<li>- el motor reflexiona sobre el movimiento realizado por el usuario </li>
-</ul>
-Si el movimiento realizado por el usuario es el movimiento realmente realizado
-durante el juego o el movimiento elegido por el motor o un movimiento cuya puntuación
-está cerca del mejor movimiento encontrado por el motor (usando el margen de error
-definido por el usuario), entonces el movimiento se considera bueno. si
-el usuario no está de acuerdo con el motor puede usar el <b> tiempo extendido </b>
-para obtener una confirmación del análisis del motor.
-<p>
-<b>Notas:</b> 
-<ul>
-<li>- Se debe elegir el bando antes de la revisión del juego </li>
-<li>- El usuario siempre juega desde la parte inferior del tablero </li>
-</ul>
-</p>
-  <p><footer>(Actualizado: scidCommunity, abril de 2026)</footer></p>
 }
 
 

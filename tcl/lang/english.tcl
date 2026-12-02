@@ -101,8 +101,6 @@ menuText E EditFirst "Make First Variation" 5 \
   {Promote a variation to be first in the list}
 menuText E EditMain "Promote Variation to Main Line" 21 \
   {Promote a variation to be the main line}
-menuText E EditTrial "Try Variation" 0 \
-  {Start/stop trial mode, for testing an idea on the board}
 menuText E EditStrip "Strip" 3 {Strip comments or variations from this game}
 menuText E EditUndo "Undo" 0 {Undo last game change}
 menuText E EditRedo "Redo" 0 {Redo last game change}
@@ -163,10 +161,13 @@ menuText E PlayTournament "Play Tournament..." 0 \
 # Search Menu:
 menuText E Search "Search" 0
 menuText E SearchReset "Reset Filter" 0 {Reset the filter so all games are included}
+menuText E SearchResetAll "Reset Filters in All Open Databases" 0 {Include every game in each open database's filter}
 menuText E SearchNegate "Negate Filter" 0 {Negate the filter to only include excluded games}
 menuText E SearchCurrent "Current Board..." 0 {Search for the current board position}
 menuText E SearchHeader "Header..." 0 {Search by Header (player, event, etc) information}
 menuText E SearchMaterial "Material/Pattern..." 0 {Search for material or board patterns}
+menuText E SearchMoves "Moves..." 0 {Search for a sequence of moves in the main line}
+menuText E SearchCQL "CQL..." 0 {Search with a Chess Query Language query}
 menuText E SearchComments "Search Comments..." 0 {Search the comments of the games in the current filter}
 menuText E SearchUsing "Using Search File..." 0 {Search using a SearchOptions file}
 
@@ -246,14 +247,13 @@ menuText E ToolsTracker "Piece Tracker"  6 {Open the Piece Tracker window}
 menuText E ToolsTraining "Training"  0 {Training tools (tactics, openings,...) }
 menuText E ToolsPlayVsEngine "Play versus Engine"  0 {Play a game against a chess engine}
 menuText E ToolsTrainOpenings "Openings"  0 {Train with a repertoire}
-menuText E ToolsTrainReviewGame "Review game"  0 {Guess moves played in a game}
 menuText E ToolsTrainTactics "Tactics"  0 {Solve tactics}
-menuText E ToolsTrainCalvar "Calculation of variations"  0 {Calculation of variations training}
 menuText E ToolsTrainFindBestMove "Find best move"  0 {Find best move}
 menuText E ToolsTrainFics "Play on FICS"  0 {Play on freechess.org}
 menuText E ToolsEngineTournament "Engine tournament"  0 {Start a tournament between chess engines}
 menuText E ToolsTimeAnalysis "Time Analysis" 0 {Show clock time graph for the current game}
 menuText E ToolsBookTuning "Book tuning" 0 {Book tuning}
+menuText E ToolsCtgConvert "Convert CTG to OBR..." 0 {Convert a ChessBase CTG book to an OpenBook Rich (.obr) book}
 menuText E ToolsRapidAnnotate "Annotate from score graph" 0 {Write the engine score graph's evaluations and annotations into the current game (Ctrl+Shift+A)}
 menuText E ToolsDownloadTWIC "Download TWIC Games" 0 {Download the latest The Week In Chess (TWIC) games}
 menuText E ToolsConnectHardware "Connect Hardware" 8 {Connect external hardware}
@@ -287,7 +287,9 @@ menuText E ToolsExpFilterRTF "Export Filter to RTF File..." 17 \
   {Write all filtered games to an RTF file preserving comment formatting}
 menuText E ToolsImportOne "Import One PGN Game..." 0 \
   {Import a game from PGN text}
-menuText E ToolsImportFile "Import Games from PGN Files..." 7 {Import games from PGN file(s)}
+menuText E ToolsImportFile "Import Games from PGN/ChessBase Files..." 7 {Import games from PGN files or ChessBase databases}
+menuText E ToolsConvertFolder "Convert a Folder to Scid Databases..." 0 \
+  {Create a Scid database from each PGN and ChessBase file in a folder}
 menuText E FileImportRTF "Import RTF Game..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText E ToolsStartEngine1 "Start engine 1" 13  {Start engine 1}
@@ -297,6 +299,7 @@ menuText E ToolsCaptureBoard "Capture Current Board..." 5  {Save the current boa
 # Play menu
 menuText E Play "Play" 0
 menuText E LichessPuzzles "Lichess Puzzles" 0 {Solve Lichess puzzles interactively}
+menuText E Woodpecker "Woodpecker Method" 0 {Train tactics in cycles: the same set, faster each time}
 
 # --- Correspondence Chess
 menuText E CCResign "Resign" 1 {Resign (not via eMail)}
@@ -313,6 +316,8 @@ translate E OptionsBGW {Select texture for squares}
 translate E OptionsBoardGraphicsText {Select graphic files for white and black squares:}
 menuText E OptionsBoardNames "My Player Names..." 0 {Edit my player names}
 menuText E OptionsExport "Exporting" 0 {Change text export options}
+menuText E OptionsExportPGNText "PGN file text" 0
+menuText E OptionsExportHTMLText "HTML file text" 0
 menuText E OptionsFonts "Fonts" 0 {Change fonts}
 menuText E OptionsFontsRegular "Regular" 0 {Change the regular font}
 menuText E OptionsFontsMenu "Menu" 0 {Change the menu font}
@@ -356,6 +361,7 @@ menuText E OptionsMovesGlossOfDanger "Color Coded Gloss of Danger" 0 {Turn on/of
 translate E OptionsGlistWheelRows {Rows per wheel notch}
 translate E OptionsMovesTreeDepth {Default Tree Window Plies}
 translate E OptionsMovesEnginePvLength {Engine PV display length}
+translate E OptionsMovesEngineHistory {Show engine search history}
 menuText E OptionsNumbers "Number Format" 0 {Select the number format}
 menuText E OptionsTheme "Theme" 0 {Change look of interface}
 menuText E OptionsWindows "Windows" 0 {Window options}
@@ -364,6 +370,7 @@ menuText E OptionsResources "Resources..." 0 {Choose resource files and folders}
 menuText E OptionsWindowsDock "Dock windows" 0 {Dock windows (needs restart)}
 menuText E OptionsWindowsSaveLayout "Save layout" 0 {Save layout}
 menuText E OptionsWindowsRestoreLayout "Restore layout" 0 {Restore layout}
+menuText E OptionsLayoutDefault "1 (default)" 0
 menuText E OptionsWindowsShowGameInfo "Show game info" 0 {Show game info}
 menuText E OptionsWindowsAutoLoadLayout "Auto load first layout" 0 {Auto load first layout at startup}
 menuText E OptionsECO "ECO File" 7 {Load the ECO classification file}
@@ -498,9 +505,9 @@ translate E LichessPuzzlesHintMsg {Look at the piece on %s.}
 translate E LichessPuzzlesSolutionMsg {Solution:\n%s}
 translate E LichessPuzzlesDifficulty {Difficulty:}
 translate E LichessPuzzlesDiffEasiest {Easiest}
-translate E LichessPuzzlesDiffEasiestThenNormal {Easiest, then normal}
+translate E LichessPuzzlesDiffEasier {Easier}
 translate E LichessPuzzlesDiffNormal {Normal}
-translate E LichessPuzzlesDiffNormalThenHardest {Normal, then hardest}
+translate E LichessPuzzlesDiffHarder {Harder}
 translate E LichessPuzzlesDiffHardest {Hardest}
 translate E LichessPuzzlesColor {Play as:}
 translate E LichessPuzzlesNextColor {Next puzzle color:}
@@ -516,6 +523,233 @@ translate E LichessPuzzlesClock {Clock}
 translate E LichessPuzzlesRated {Rated}
 translate E LichessPuzzlesGame {Game}
 translate E LichessPuzzlesNoNew {No new puzzles found for these settings.\n\nTry changing the theme, difficulty, or puzzle color.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate E WoodpeckerTitle {Woodpecker Method}
+translate E WoodpeckerColName {Set}
+translate E WoodpeckerColExercises {Exercises}
+translate E WoodpeckerColCycle {Cycle}
+translate E WoodpeckerColProgress {This cycle}
+translate E WoodpeckerColLast {Last session}
+translate E WoodpeckerColDays {Days}
+translate E WoodpeckerColTime {Solving time}
+translate E WoodpeckerColResults {solved/failed}
+translate E WoodpeckerColPct {Score}
+translate E WoodpeckerColDate {Date}
+translate E WoodpeckerColDuration {Duration}
+translate E WoodpeckerColPoints {Points}
+translate E WoodpeckerNew {New set...}
+translate E WoodpeckerOpenDatabase {Open Puzzle Database}
+translate E WoodpeckerTrain {Train}
+translate E WoodpeckerEvaluate {Evaluate...}
+translate E WoodpeckerStats {Statistics}
+translate E WoodpeckerDelete {Delete}
+translate E WoodpeckerContinue {Continue (Enter)}
+translate E WoodpeckerSessionOptions {Session}
+translate E WoodpeckerAutoPause {Pause after each exercise}
+translate E WoodpeckerNoIdlePause {Don't pause when idle (the clock keeps running)}
+translate E WoodpeckerPausedAfter {Paused after the exercise. Step through the solution, then press Continue (Enter).}
+translate E WoodpeckerPause {Pause}
+translate E WoodpeckerResume {Resume}
+translate E WoodpeckerEnd {End session}
+translate E WoodpeckerNoSets {No set yet: press New set to start with the puzzles included with Scid, to download more from Lichess, or to use a PGN book.}
+translate E WoodpeckerUnrated {%d of %d exercises have no ! / !! marks: evaluate the set to earn those bonuses (earlier sessions are rescored too).}
+translate E WoodpeckerCycleOver {Cycle %d is complete. Rest until %s, then the next cycle starts, with half the days.}
+translate E WoodpeckerCycleLine {Cycle %d: %d/%d done, %d days planned, deadline %s.}
+translate E WoodpeckerQuotaLine {Today: %d of %d exercises.}
+translate E WoodpeckerQuotaRaised {You are a little behind: today's target is %d instead of %d.}
+translate E WoodpeckerDeadlineMoved {After the break the deadline moved by %d days, to %s; the daily target is %d.}
+translate E WoodpeckerOverStretch {The cycle has reached twice its planned length: the deadline stays at %s and the daily target is %d.}
+translate E WoodpeckerDeleteAsk {Delete the set "%s" with its database and statistics?}
+translate E WoodpeckerNewTitle {New Woodpecker set}
+translate E WoodpeckerName {Name}
+translate E WoodpeckerFromLichess {Puzzles from Lichess}
+translate E WoodpeckerFromPuzzles {Puzzles included with Scid (graded Lichess puzzles)}
+translate E WoodpeckerAdvanced {Advanced}
+translate E WoodpeckerUseLichess {Get puzzles from Lichess instead of the included sets}
+translate E WoodpeckerPicking {Choosing the puzzles...}
+translate E WoodpeckerShortAsk {Only %d of the %d puzzles asked for are left at your level among those included with Scid.
+
+Download the other %d from Lichess?
+
+No: the set is created with the puzzles found.}
+translate E WoodpeckerNoPuzzles {No puzzle is left for this level, theme and side.}
+translate E WoodpeckerCount {Exercises}
+translate E WoodpeckerDifficulty {Difficulty}
+translate E WoodpeckerTheme {Theme}
+translate E WoodpeckerThemeMix {Mixed (recommended)}
+translate E WoodpeckerColor {Side}
+translate E WoodpeckerColor_both {Both}
+translate E WoodpeckerColor_white {White}
+translate E WoodpeckerColor_black {Black}
+translate E WoodpeckerToken {Lichess token}
+translate E WoodpeckerFromFile {PGN or Scid database (e.g. a book)}
+translate E WoodpeckerFileHelp {Each game that starts from a set-up position becomes an exercise: its main line is the solution, variations are ignored. The author's ! and !! are kept.}
+translate E WoodpeckerDays1 {First cycle (days)}
+translate E WoodpeckerRestDays {Rest between cycles (days)}
+translate E WoodpeckerDaysHelp {Each later cycle gets half the days of the previous one: the aim is to halve the solving time every cycle.}
+translate E WoodpeckerLoad {About %d exercises a day for %d days.}
+translate E WoodpeckerLoadOneDay {All %d exercises in one day.}
+translate E WoodpeckerLoadLeft {About %d exercises a day for the %d days left.}
+translate E WoodpeckerCircle {Inner circle...}
+translate E WoodpeckerCircleTitle {Inner circle}
+translate E WoodpeckerCircleIntro {Not enough time for the whole set? Keep only its first exercises: they become your cycle, to repeat as often as you like, with the usual rest days and statistics. Nothing is deleted: the other exercises wait until you decide what to do with them.}
+translate E WoodpeckerCircleSize {Exercises in the circle}
+translate E WoodpeckerCircleOf {of %d}
+translate E WoodpeckerCircleDaysLeft {Days left in cycle %d}
+translate E WoodpeckerCircleDaysNext {Days for cycle %d}
+translate E WoodpeckerCircleRest {The other %d exercises:}
+translate E WoodpeckerCircleKeep {Keep them locked in this set}
+translate E WoodpeckerCircleMove {Move them to a new set now}
+translate E WoodpeckerCircleGive {Give them back to the included puzzles}
+translate E WoodpeckerCircleKeepHelp {Recommended. They stay in the set with their ! and !! and are left out of the cycles. Open them later with Inner circle...: they then come after the circle.}
+translate E WoodpeckerCircleMoveHelp {They become a set of their own, trained on its own schedule; this set keeps only the circle.}
+translate E WoodpeckerCircleGiveHelp {They leave this set for good, and a new set can draw them again. Your statistics on them stay.}
+translate E WoodpeckerCircleOpenNow {This cycle finishes the circle, then goes on with the %d opened exercises. Every later cycle keeps that order: the circle first, then the others.}
+translate E WoodpeckerCircleOpenNext {From cycle %d every cycle has all %d exercises: the circle first, then the opened ones.}
+translate E WoodpeckerCircleNewName {Name of the new set}
+translate E WoodpeckerCircleStart {Start the circle}
+translate E WoodpeckerCircleState {This set trains an inner circle: the first %d exercises. The other %d are locked. What should happen to them?}
+translate E WoodpeckerCircleOpenHere {Open them in this set, after the circle}
+translate E WoodpeckerCircleOpenMove {Move them to a new set}
+translate E WoodpeckerCircleOpenGive {Give them back to the included puzzles}
+translate E WoodpeckerCircleOpen {Open}
+translate E WoodpeckerCircleGiveAsk {Give %d exercises back to the included puzzles? They leave this set for good (your statistics stay), and a new set can draw them again.}
+translate E WoodpeckerCirclePart {%s, part 2}
+translate E WoodpeckerCircleNote {Inner circle: you train the first %d exercises; %d more are locked (Inner circle... to open them).}
+translate E WoodpeckerCircleNone {This cycle has too few exercises for an inner circle.}
+translate E WoodpeckerCircleMoved {%d exercises moved to the new set "%s".}
+translate E WoodpeckerDanger {Danger zone}
+translate E WoodpeckerReset {Reset statistics...}
+translate E WoodpeckerResetTitle {Reset statistics}
+translate E WoodpeckerResetAsk {Start "%s" again from cycle 1, as if it were new?
+
+Your statistics so far (%d exercises played) are archived in the set's folder, not deleted: "Restore statistics" brings them back. The exercises and their ! and !! stay as they are. An inner circle is removed, so the cycle is the whole set again.}
+translate E WoodpeckerResetDo {Reset}
+translate E WoodpeckerRestore {Restore statistics of %s...}
+translate E WoodpeckerRestoreAsk {Bring back the statistics put aside on %s?}
+translate E WoodpeckerRestoreSwap {The current ones (%d exercises played) are put aside in their place, so you can switch back.}
+translate E WoodpeckerCreate {Create}
+translate E WoodpeckerBadNumber {Not a valid number: %s}
+translate E WoodpeckerNoDifficulty {Choose at least one difficulty and a number of exercises.}
+translate E WoodpeckerDownloading {Downloading puzzles from Lichess...}
+translate E WoodpeckerBuilding {Building the set's database...}
+translate E WoodpeckerCreateFailed {The set could not be created:
+%s}
+translate E WoodpeckerCreated {Set created: %d exercises.}
+translate E WoodpeckerFewer {Lichess gave %d of the %d puzzles asked for.}
+translate E WoodpeckerNoFile {Cannot read %s}
+translate E WoodpeckerSkipped {%d games were skipped (no set-up position, or no moves).}
+translate E WoodpeckerMarksIncluded {The key moves ! and !! are already marked, so you can start. You can still evaluate the set with your own engine from its menu.}
+translate E WoodpeckerEvalRecommended {Evaluate it now with the review? Strongly recommended: it marks the key moves ! and !!, which earn bonus points. It takes about a second per exercise and can also be done later.}
+translate E WoodpeckerLevel_easiest {Easiest}
+translate E WoodpeckerLevel_easier {Easier}
+translate E WoodpeckerLevel_normal {Normal}
+translate E WoodpeckerLevel_harder {Harder}
+translate E WoodpeckerLevel_hardest {Hardest}
+translate E WoodpeckerEvalBusy {An evaluation is already running.}
+translate E WoodpeckerSomeAnnotated {Annotations are already present on %d of %d exercises. Complete the others with the review, or overwrite everything with the review?}
+translate E WoodpeckerComplete {Complete with the review}
+translate E WoodpeckerOverwrite {Overwrite with the review}
+translate E WoodpeckerAllAnnotated {All %d exercises are already annotated, so the review is optional. Overwrite the author's marks with the review's?}
+translate E WoodpeckerKeep {Keep the annotations}
+translate E WoodpeckerEvaluating {Evaluating the set...}
+translate E WoodpeckerEvalPhase_deep {Review: searching the solutions}
+translate E WoodpeckerEvalPhase_shallow {Review: which moves are obvious}
+translate E WoodpeckerEvalPhase_write {Writing the marks}
+translate E WoodpeckerEvalDone {Evaluation done: %d exercises; %d moves marked ! and %d marked !!, out of %d moves to find.}
+translate E WoodpeckerNoEngine {No UCI engine is configured (Tools > Engines).}
+translate E WoodpeckerEvalAsk {Evaluate %d exercises with this engine:}
+translate E WoodpeckerOtherMode {Another training or game is using the board.}
+translate E WoodpeckerDatabaseBusy {The set's database cannot be read while another game or training is using the board. Finish it, then try again.}
+translate E WoodpeckerDatabaseUnsaved {The set's database has unsaved changes. Save or discard them before continuing.}
+translate E WoodpeckerNoSlot {No free database slot for the session: close a database and try again.
+(%s)}
+translate E WoodpeckerRestAsk {The rest days end on %s. Start cycle %d anyway?}
+translate E WoodpeckerUnratedShort {%d exercises are not evaluated: there only the line counts.}
+translate E WoodpeckerRes1 {solved}
+translate E WoodpeckerRes2 {failed}
+translate E WoodpeckerPacePer {per exercise}
+translate E WoodpeckerPaceTarget {target %s s}
+translate E WoodpeckerCardStreak {Streak}
+translate E WoodpeckerCardPoints {Points}
+translate E WoodpeckerCardDeadline {Deadline}
+translate E WoodpeckerStreakSub {clean in a row}
+translate E WoodpeckerPointsSub {of the possible}
+translate E WoodpeckerDaysLeft {days left}
+translate E WoodpeckerExercise {Exercise %d of %d}
+translate E WoodpeckerWhiteToMove {White to move}
+translate E WoodpeckerBlackToMove {Black to move}
+translate E WoodpeckerYourMove {Your move.}
+translate E WoodpeckerSolved {Solved!}
+translate E WoodpeckerFailed {Failed.}
+translate E WoodpeckerPoints {+%s / %s}
+translate E WoodpeckerNoMarks {(not evaluated: no ! / !! bonus yet)}
+translate E WoodpeckerQuotaDone {Today's target reached! Go on, or end the session.}
+translate E WoodpeckerSolutionShown {Step through the solution on the board or on the card, then press Enter.}
+translate E WoodpeckerPaused {Paused.}
+translate E WoodpeckerAutoPaused {Paused: no move for two minutes. The time away does not count.}
+translate E WoodpeckerSessionOver {Session over}
+translate E WoodpeckerCycleComplete {Cycle %d complete!}
+translate E WoodpeckerSumDate {Date}
+translate E WoodpeckerSumDuration {Duration}
+translate E WoodpeckerSumExercises {Exercises completed}
+translate E WoodpeckerSumPoints {%s of %s points}
+translate E WoodpeckerSumAvg {Average per exercise}
+translate E WoodpeckerSumQuota {Today's target}
+translate E WoodpeckerSumCompare {Against the previous cycle: %d faster, %d slower, %d errors fixed, %d new errors.}
+translate E WoodpeckerSumReview {To review: exercises %s}
+translate E WoodpeckerCyclesTitle {Cycles}
+translate E WoodpeckerSessionsTitle {Sessions}
+translate E WoodpeckerStatsNote {Points use the marks of evaluation %d. Earlier sessions are rescored with the same marks, so cycles compare fairly.}
+translate E WoodpeckerNoData {No cycle yet}
+translate E WoodpeckerChartLegend {bars: solving time   dashed: target (previous cycle halved)}
+translate E WoodpeckerTagline {Solve the same set again and again, faster each time.}
+translate E WoodpeckerExit {Leave the session}
+translate E WoodpeckerMore {More exercises}
+translate E WoodpeckerToday {Today}
+translate E WoodpeckerCycleShort {Cycle %d}
+translate E WoodpeckerDaysPlanned {%d days planned}
+translate E WoodpeckerExercisesShort {exercises}
+translate E WoodpeckerDeadline {deadline %s}
+translate E WoodpeckerHidden {The solution will appear here.}
+translate E WoodpeckerSumCycle {Cycle}
+translate E WoodpeckerTokenSave {Save and check}
+translate E WoodpeckerTokenCreate {Create a token (scope puzzle:read)}
+translate E WoodpeckerTokenOk {✓ Token works: %s.}
+translate E WoodpeckerTokenRating {Puzzle rating %s.}
+translate E WoodpeckerTokenNoScope {This token lacks the puzzle:read scope: create one with the link above.}
+translate E WoodpeckerTokenInvalid {Lichess does not know this token.}
+translate E WoodpeckerTokenUnchecked {The token could not be checked (no connection?). It will be used as it is.}
+translate E WoodpeckerTokenChecking {Checking the token...}
+translate E WoodpeckerTokenMissing {No token? It works too, with the puzzle rating entered above (Lichess profile, Puzzles). The download is slower and puzzles you already solved on Lichess may come up; with a token it is faster.}
+translate E WoodpeckerPreset_automatic {Automatic (easier)}
+translate E WoodpeckerPreset_standard {Standard (recommended)}
+translate E WoodpeckerPreset_challenge {Challenging}
+translate E WoodpeckerPreset_tough {Tough (mostly above your level)}
+translate E WoodpeckerPreset_custom {Custom...}
+translate E WoodpeckerPresetHelp_automatic {Mostly simple tactics, to see them at once: the book's first aim.}
+translate E WoodpeckerPresetHelp_standard {A quarter easier, most around your level, a few harder - the proportion of the book's Easy and Intermediate sections.}
+translate E WoodpeckerPresetHelp_challenge {Around and above your level, for strong players (like the book's Advanced section).}
+translate E WoodpeckerPresetHelp_tough {Mostly well above your level, for strong players who want to stretch.}
+translate E WoodpeckerPresetHelp_custom {Choose the share of each Lichess level yourself.}
+translate E WoodpeckerPresetRating {Levels are relative to your Lichess puzzle rating (%s).}
+translate E WoodpeckerPresetNoRating {Levels are relative to your Lichess puzzle rating.}
+translate E WoodpeckerRatingAsk {Your Lichess puzzle rating}
+translate E WoodpeckerBadRating {Enter your Lichess puzzle rating (400-3200): it is on your Lichess profile, under Puzzles.}
+translate E WoodpeckerPresetStated {Levels are relative to the rating you entered (%s).}
+translate E WoodpeckerDataDir {Woodpecker Method data folder (empty: Scid's own)}
+translate E WoodpeckerNoDataDir {The Woodpecker data folder cannot be found:\n%s\n\nIs the drive connected? The folder is set in Options > Resources.}
+translate E WoodpeckerDataDirMove {%d Woodpecker sets are in the previous data folder:\n%s\n\nMove them into the new one?\n%s\n\nNo: the new folder starts empty and the sets stay where they are.}
+translate E WoodpeckerDataDirHasSets {The new data folder already holds %d sets (synchronised from another computer?):\n%s\n\nScid uses those. The sets of the previous folder stay in:\n%s}
+
+# Board screenshot
+menuText E ToolsScreenshot "Board Screenshot" 0 \
+  {Save the current board position as a PNG image}
+translate E ScreenshotTitle {Board Screenshot}
+translate E ScreenshotFileType {PNG images}
+translate E ScreenshotOverwrite {A file with that name already exists. Overwrite it?}
+translate E ScreenshotError {The screenshot could not be saved.}
+translate E ScreenshotSaved {Board screenshot saved:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -623,6 +857,9 @@ translate E Preview {Preview}
 translate E Revert {Revert}
 translate E Rename {Rename}
 translate E Save {Save}
+translate E Presets {Presets}
+translate E SavePreset {Save search preset}
+translate E PresetName {Preset name:}
 translate E Search {Search}
 translate E Stop {Stop}
 translate E Store {Store}
@@ -677,6 +914,8 @@ translate E Deleted {Deleted}
 translate E SearchResults {Search Results}
 translate E OpeningTheDatabase {Opening database}
 translate E Database {Database}
+translate E MenuDatabaseSlot {Base %d: %s}
+translate E MenuImportIntoSlot {into %d: %s}
 translate E Filter {Filter}
 translate E noGames {no games}
 translate E allGames {all games}
@@ -693,6 +932,7 @@ translate E ImportStripComments {Strip comments from imported games}
 translate E Clipbase {Clipbase}
 translate E NoWritableDatabases {There are no writable databases open. Please open or create a database first.}
 translate E Imported {Imported}
+translate E Updated {Updated}
 translate E Into {into}
 translate E Skipped {Skipped}
 translate E DuplicateGame {duplicate game}
@@ -738,7 +978,7 @@ translate E PInfoMostWhite {Most common openings as White}
 translate E PInfoMostBlack {Most common openings as Black}
 translate E PInfoRating {Rating history}
 translate E PInfoBio {Biography}
-translate E PInfoEditRatings {Edit Ratings}
+translate E PInfoEditInfo {Edit Info}
 translate E PInfoEloFile {File}
 
 # Tablebase information:
@@ -789,6 +1029,8 @@ menuText E TreeOptFastmode "Fast mode" 0 {Fast mode for updates (no move transpo
 menuText E TreeOptFastAndSlowmode "Fast and slow mode" 0 {Fast mode then slow mode for updates}
 menuText E TreeOptStartStop "Auto refreshing" 0 {Toggles automatic refreshing of the tree window}
 menuText E TreeOptLock "Lock" 0 {Lock/unlock the tree to the current database}
+menuText E TreeOptAutoLoadMask "Auto-load last mask" 0 \
+  {Open the most recently used mask automatically when a tree window opens}
 menuText E TreeOptTraining "Training" 0 {Turn on/off tree training mode}
 menuText E TreeOptDepth "Plies" 0 {Number of plies (half moves) to display in tree (1-4)}
 menuText E TreeOptAutosave "Auto-Save Cache File" 0 \
@@ -808,6 +1050,8 @@ translate E TreeTrainingMoveNotInBase {This move is not in the database.}
 translate E LockTree {Lock}
 translate E TreeDepth {Plies:}
 translate E TreeLocked {locked}
+translate E TreeTimingSearch {search}
+translate E TreeTimingStats {stats}
 translate E TreeBest {Best}
 translate E TreeBestGames {Best Tree Games}
 translate E TreeFindAnyAnn {any annotation}
@@ -939,33 +1183,24 @@ translate E PgnOptColumn "Column Style (one move per line)"
 translate E PgnOptSpace "Space after Move Numbers"
 translate E PgnOptStripMarks "Strip out Colored Square/Arrow Codes"
 translate E PgnOptBoldMainLine "Use Bold Text for Main Line Moves"
+translate E PgnOptCenter "Center Current Move"
 
 # Analysis window:
-translate E AddVariation {Add Variation}
 translate E AddAllVariations {Add All Variations}
 translate E AddMove {Add Move}
+translate E RemoveMove {Remove Move}
 translate E Annotate {Annotate}
-translate E ShowAnalysisBoard {Show analysis board}
-translate E ShowInfo {Show engine info}
 translate E FinishGame {Finish game}
-translate E FinishGameSlot2Warning {Engine slot 2 is already in use by an open Analysis window.\n\nFinish Game uses engine slots 1 and 2 and may take control of that engine. Continue?}
-translate E StopEngine {Stop engine}
 translate E StartEngine {Start engine}
 translate E LockEngine {Lock engine to current position}
 translate E AnalysisCommand {Analysis Command}
 translate E PreviousChoices {Previous Choices}
 translate E AnnotateTime {Time per move in sec.}
-translate E AnnotateWhich {Add variations}
 translate E AnnotateAll {For moves by both sides}
-translate E AnnotateAllMoves {Annotate all moves}
 translate E AnnotateWhite {For White moves only}
 translate E AnnotateBlack {For Black moves only}
-translate E AnnotateBlundersOnly {When game move is a blunder}
 translate E AnnotateBlundersOnlyScoreChange {Analysis reports blunder, with score change from/to: }
-translate E BlundersThreshold {Threshold}
-translate E ScoreAllMoves {Score all moves}
 translate E LowPriority {Low CPU Priority}
-translate E ClickHereToSeeMoves {Click here to see moves}
 translate E ConfigureInformant {Informant values}
 translate E Informant!? {Interesting move}
 translate E Informant? {Poor move}
@@ -975,8 +1210,6 @@ translate E Informant+= {White has a slight advantage}
 translate E Informant+/- {White has a clear advantage}
 translate E Informant+- {White has a decisive advantage}
 translate E Informant+-- {White has a crushing advantage}
-translate E AutoComment {Auto Comment}
-translate E AutoCommentTooltip {Generate AI commentary for the current position}
 translate E AnalysisAutoCommentTooltip {Generate AI commentary for the entire game}
 translate E MoveLabelBest {Best}
 translate E MoveLabelExcellent {Excellent}
@@ -1011,9 +1244,9 @@ translate E ReviewVarLines {Variations to write}
 translate E ReviewVarCp {Variation margin (cp)}
 translate E ReviewMoveWait {Wait for the review depth}
 translate E ReviewMovetime {Time cap (ms)}
+translate E ReviewCloudEval {Cloud pre-pass}
+translate E ReviewEstimatedRating {performance rating (from this game)}
 translate E ReviewOpeningMoves {Opening moves}
-translate E StopNow {Stop now}
-translate E StopAfterThisGame {Stop after this game}
 translate E ReviewFromPreset {%s (from engine preset)}
 translate E ReviewProgress {Reviewing position %s of %s}
 translate E ReviewWaitForDepth {Waiting for depth %s}
@@ -1030,7 +1263,7 @@ translate E ReviewCoachLevelLabel {Level}
 translate E ReviewCoachOpeningLabel {Opening}
 translate E ReviewCoachPhase {moves %d-%d - accuracy W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate E ReviewReportMarker {Game review}
-translate E ReviewReportSide {%s: %s%% accuracy, ACPL %d, estimated Elo %d}
+translate E ReviewReportSide {%s: %s%% accuracy, ACPL %d}
 translate E ReviewReportLabels {%s labels: %s}
 translate E ReviewReportKeyMoments {Key moments: %s}
 translate E ReviewReportPhases {Phases: %s}
@@ -1047,6 +1280,25 @@ translate E OtherBookMoves {Opponent's book}
 translate E OtherBookMovesTooltip {Moves to which the opponent has a reply}
 translate E Alphabetical {Alphabetical}
 translate E BookCount {Books}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate E ObrBookMove {Move}
+translate E ObrBookGames {Games}
+translate E ObrBookFrequency {Frequency}
+translate E ObrBookScore {Score}
+translate E ObrBookWDB {W/D/B%}
+translate E ObrBookElo {Elo}
+translate E ObrBookPerf {Perf}
+translate E ObrBookNoStats {(no statistics)}
+translate E ObrBookDetail {%s  %d games (frequency %.1f%%): +%d =%d -%d (White/Draw/Black)  score %.1f%%  Elo %s  Perf %s  colour %s  flags 0x%02X}
+translate E ObrColourRed {red}
+translate E ObrColourBlue {blue}
+translate E ObrColourGreen {green}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate E CtgChooseSource {Choose the CTG book (.ctg): its .cto and .ctb files must be in the same folder}
+translate E CtgChooseDest {Choose where to save the OBR book (.obr)}
+translate E CtgConverting {Converting}
+translate E CtgConvertDone {Book saved:}
 
 # Configure Engines dialog:
 translate E EngineList {Configure Engines}
@@ -1073,6 +1325,17 @@ translate E EngineClone {Create a copy of the current engine}
 translate E EngineDuplicate {Duplicate}
 translate E EngineDelete {Delete the current engine}
 translate E EngineOpenWindow {Open Engine Window}
+translate E EngineShortcut {Shortcut}
+translate E EngineShortcutNone {None}
+translate E EngineShortcutWindow {Window %s (%s)}
+translate E EngineShortcutKeys {Shortcut Keys}
+translate E EngineShortcutKeysHelp {Choose the key that starts each engine window. Press Change..., then the key combination you want. A key already used by another command is refused.}
+translate E EngineShortcutChange {Change...}
+translate E EngineShortcutReset {Reset to F2 and F3}
+translate E EngineShortcutPress {Press the new key combination for Engine Window %s.\nEscape cancels.}
+translate E EngineShortcutInUse {The key %s is already used by another command. Choose another.}
+translate E EngineShortcutUnsafe {Choose a function key, or a key combination that includes Ctrl, Alt or Command.}
+translate E EngineShortcutReserved {That key is reserved by the operating system or by text editing. Choose another.}
 
 # PGN window menus:
 menuText E PgnFile "File" 0
@@ -1089,6 +1352,7 @@ menuText E PgnOptColumn "Column Style (one move per line)" 1
 menuText E PgnOptSpace "Space after Move Numbers" 1
 menuText E PgnOptStripMarks "Strip out Colored Square/Arrow Codes" 1
 menuText E PgnOptBoldMainLine "Use Bold Text for Main Line Moves" 4
+menuText E PgnOptCenter "Center Current Move" 7
 menuText E PgnColor "Colors" 0
 menuText E PgnColorHeader "Header..." 0
 menuText E PgnColorAnno "Annotations..." 0
@@ -1172,7 +1436,6 @@ translate E GameLength {Game length}
 translate E FindGamesWith {Find games with flags}
 translate E StdStart {Non-standard start}
 translate E Promotions {Promotions}
-translate E Comments {Comments}
 translate E Variations {Variations}
 translate E Annotations {Annotations}
 translate E DeleteFlag {Delete flag}
@@ -1266,6 +1529,8 @@ translate E GsortStore {Store}
 translate E GsortLoad {Load}
 
 # menu shown with right mouse button down on game list.
+translate E GlistRemoveSelectedFromFilter {Remove Selected Games From Filter}
+translate E GlistExportSelected {Export Selected Games...}
 translate E GlistRemoveThisGameFromFilter  {Remove this game from Filter}
 translate E GlistRemoveGameAndAboveFromFilter  {Remove game (and all above it) from Filter}
 translate E GlistRemoveGameAndBelowFromFilter  {Remove game (and all below it) from Filter}
@@ -1396,6 +1661,9 @@ translate E Diagram {Diagram}
 # Board search:
 translate E BoardSearch {Board Search}
 translate E FilterOperation {Operation on current filter:}
+translate E SearchAllOpenDatabases {All open databases}
+translate E SearchAllSkipped {The search stopped after an error. %d open database(s) were not searched.}
+translate E SearchResultGone {The game this result came from is no longer in that database.}
 translate E FilterAnd {AND (Restrict filter)}
 translate E FilterOr {OR (Add to filter)}
 translate E FilterIgnore {IGNORE (Reset filter)}
@@ -1406,6 +1674,10 @@ translate E SearchBoardFiles {Files (same material, all pawns on same files)}
 translate E SearchBoardAny {Any (same material, pawns and pieces anywhere)}
 translate E SearchInRefDatabase { Search in reference database }
 translate E LookInVars {Look in variations}
+
+# Moves search:
+translate E MovesSearchHint {SAN moves in order, e.g. e4 e5 Nf3. "?" matches any single move.}
+translate E LastMoveIsMate {Last move is mate}
 
 # Material search:
 translate E MaterialSearch {Material Search}
@@ -1457,6 +1729,7 @@ translate E PatternDarkFian {Dark-Square Fianchettos (Bishop-b2 vs. Bishop-g7)}
 translate E PatternFourFian {Four Fianchettos (Bishops on b2,g2,b7,g7)}
 
 # Game saving:
+translate E SaveExtraTagsHint {Extra Tags: (example format: Annotator "Anand, V")}
 translate E Today {Today}
 translate E ClassifyGame {Classify game}
 
@@ -1649,6 +1922,7 @@ translate E NameEditSelect {Games to edit}
 translate E NameEditReplace {Replace}
 translate E NameEditWith {with}
 translate E NameEditMatches {Matches: Press Ctrl+1 to Ctrl+9 to select}
+translate E NameEditWildcard {Wildcard for names: * = any characters (1* = starts with 1, *Whelan = ends with Whelan)}
 
 # Check games window:
 translate E CheckGames {Check games}
@@ -1697,6 +1971,17 @@ translate E IndentVariations {Indent variations}
 translate E ExportColumnStyle {Column style (one move per line)}
 translate E ExportSymbolStyle {Symbolic annotation style:}
 translate E ExportStripMarks {Strip square/arrow mark\ncodes from comments}
+translate E OptionsExportEol {Line endings:}
+translate E OptionsExportEolNative {Native}
+translate E OptionsPGNExport {PGN Export}
+translate E OptionsTagOrderIntro {Order of the remaining PGN tags when writing a game. The Seven Tag Roster is always written first, per the PGN standard.}
+translate E OptionsTagOrderStr {Seven Tag Roster (fixed): Event, Site, Date, Round, White, Black, Result}
+translate E OptionsTagOrderWhite {White rating}
+translate E OptionsTagOrderBlack {Black rating}
+translate E OptionsTagOrderOthers {Other tags}
+translate E OptionsTagOrderSort {Sort other tags alphabetically (otherwise original order)}
+translate E Up {Up}
+translate E Down {Down}
 
 # Goto game/move dialogs:
 translate E LoadGameNumber {Enter the game number to load:}
@@ -1890,12 +2175,19 @@ translate E ChooseTrainingBase {Choose training base}
 translate E Thinking {Thinking}
 translate E AnalyzeDone {Analyze done}
 translate E WinWonGame {Win won game}
+translate E TacticsEngineStartFail {Could not start the tactics engine: %s}
+translate E TacticsEngineGone {The tactics engine stopped: %s}
+translate E TacticsNoAssessment {The engine returned no assessment for this position}
 translate E Lines {Lines}
 translate E ConfigureUCIengine {Configure UCI engine}
 translate E SpecificOpening {Specific opening}
 translate E StartNewGame {Start new game}
 translate E Opening {Opening}
 translate E StartFromCurrentPosition {Start from current position}
+translate E ShowDigitalClock {Show digital clock}
+translate E ClockFromGame {Start from the time recorded in the game}
+translate E ClocksContinued {Clocks continued from the game}
+translate E ClocksRestarted {Clocks restarted}
 translate E FixedDepth {Fixed depth}
 translate E Nodes {Nodes}
 translate E Depth {Depth}
@@ -1907,9 +2199,6 @@ translate E TimeBonus {Time + bonus}
 translate E TimeMin {min}
 translate E TimeSec {sec}
 translate E AllExercisesDone {All exercises done}
-translate E MoveOutOfBook {Move out of book}
-translate E LastBookMove {Last book move}
-translate E AnnotateSeveralGames {From actual game to game:}
 translate E FindOpeningErrors {Find opening errors}
 translate E MarkTacticalExercises {Mark tactical exercises}
 translate E UseBook {Use book}
@@ -1917,16 +2206,10 @@ translate E MultiPV {Multiple variations}
 translate E Hash {Hash memory}
 translate E OwnBook {Use engine book}
 translate E BookFile {Opening book}
-translate E AnnotateVariations {Annotate variations}
-translate E AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate E ShortAnnotations {Short annotations}
-translate E addAnnotatorTag {Add annotator tag}
 translate E AddScoreToShortAnnotations {Add score to annotations}
 translate E AddScoreToAllMoves {Add score to all moves}
 translate E Export {Export}
 translate E BookPartiallyLoaded {Book partially loaded}
-translate E Calvar {Calculation of variations}
-translate E ConfigureCalvar {Configuration}
 # Opening names used in tacgame.tcl
 translate E Reti {Reti}
 translate E English {English}
@@ -2031,25 +2314,6 @@ translate E FICSTerminalColor {Terminal color}
 translate E FICSTextColor {Text color}
 
 # Game review
-translate E GameReview {Game review}
-translate E GameReviewTimeExtended {Time extended}
-translate E GameReviewMargin {Error margin}
-translate E GameReviewAutoContinue {Auto continue when move is correct}
-translate E GameReviewReCalculate {Use extended time}
-translate E GameReviewAnalyzingMovePlayedDuringTheGame {Analyzing move played during the game}
-translate E GameReviewAnalyzingThePosition {Analyzing the position}
-translate E GameReviewEnterYourMove {Enter your move}
-translate E GameReviewCheckingYourMove {Checking your move}
-translate E GameReviewYourMoveWasAnalyzed {Your move was analyzed}
-translate E GameReviewYouPlayedSameMove {You played the same move as in match}
-translate E GameReviewScoreOfYourMove {Score of your move}
-translate E GameReviewGameMoveScore {Game move's score}
-translate E GameReviewEngineScore {Engine's score}
-translate E GameReviewYouPlayedLikeTheEngine {You played as good as engine's}
-translate E GameReviewNotEngineMoveButGoodMove {Not the engine move, but is also a good move}
-translate E GameReviewMoveNotGood {This move is not good, score is}
-translate E GameReviewMovesPlayedLike {Moves played like}
-translate E GameReviewMovesPlayedEngine {Moves played like engine}
 
 # Correspondence Chess Dialogs:
 translate E CCDlgCGeneraloptions {General Options}
@@ -2075,9 +2339,6 @@ translate E IESending {Moves sent for}
 translate E IESynchronise {Synchronise}
 translate E IERotate  {Rotate}
 translate E IEUnableToStart {Unable to start Input Engine:}
-
-# Calculation of Variations
-translate E DoneWithPosition {Done with position}
 
 translate E Board {Board}
 translate E showGameInfo {Show game info}
@@ -2127,6 +2388,23 @@ translate E ImportPGN {Import PGN game}
 translate E ImportingFiles {Importing PGN files in}
 translate E ImportingFrom {Importing from}
 translate E ImportingIn {Import games in}
+translate E ChessBaseDatabases {ChessBase databases}
+translate E ConvertFolderTitle {Convert a Folder to Scid Databases}
+translate E SourceFolder {Source folder:}
+translate E DestinationFolder {Destination folder:}
+translate E KeepFolderStructure {Keep the folder structure}
+translate E KeepFolderStructureHelp {Each subfolder of the source gets the same subfolder in the destination.}
+translate E AllInOneFolder {All in one folder}
+translate E AllInOneFolderHelp {Every database goes straight into the destination folder; repeated names get _2, _3...}
+translate E ConvertFolderNote {Every .pgn, .2cbh and .cbh file, subfolders included, becomes a new Scid database (.si5). Databases already in the destination are left untouched.}
+translate E Convert {Convert}
+translate E ChooseBothFolders {Choose an existing source folder and an existing destination folder.}
+translate E AlreadyExistsSkipped {skipped, already exists}
+translate E CannotRemoveFile {Could not remove a partial database file:}
+translate E ConvertFolderDone {Databases created: %d, skipped: %d, failed: %d.}
+translate E PgnAndChessBase {PGN and ChessBase files}
+translate E ImportErrorsWarnings {Errors/warnings:}
+translate E NoImportErrorsWarnings {with no errors or warnings.}
 translate E UseLastTag {Use last\ngame's tags}
 translate E Random {Random}
 translate E BackToMainline {Go back to mainline}
@@ -2159,7 +2437,6 @@ translate E BatchAnnotate {Batch Annotate}
 translate E BatchEngineSelection {Engine Selection}
 translate E BatchChessEngine {Chess Engine:}
 translate E BatchNumberOfInstances {Number of Instances:}
-translate E BatchGameReview {Game Review}
 translate E BatchTimePerMove {Time per move (sec):}
 translate E BatchAnnotateBlunders {Annotate blunders only}
 translate E BatchBlunderThreshold {Blunder threshold:}
@@ -2203,6 +2480,10 @@ translate E ICCFConnect {Connect}
 translate E ICCFClose {Close}
 translate E ICCFUpdateGames {Update Games}
 translate E ICCFSendMoves {Send Moves}
+translate E ICCFEvaluate {Evaluate}
+translate E ICCFEvaluating {Evaluating game %s of %s...}
+translate E ICCFEvaluated {Evaluated: %s moves added, %s skipped, %s failed}
+translate E ICCFEvaluateNoEngine {No engine is available. Assign an engine to the F2 shortcut in Configure Engines first.}
 translate E ICCFYourMessage {Your Message}
 translate E ICCFGameID {Game}
 translate E ICCFOpponent {Opponent}
@@ -2239,6 +2520,10 @@ translate E LSSConnect {Connect}
 translate E LSSClose {Close}
 translate E LSSUpdateGames {Update Games}
 translate E LSSSendMoves {Send Moves}
+translate E LSSEvaluate {Evaluate}
+translate E LSSEvaluating {Evaluating game %s of %s...}
+translate E LSSEvaluated {Evaluated: %s moves added, %s skipped, %s failed}
+translate E LSSEvaluateNoEngine {No engine is available. Assign an engine to the F2 shortcut in Configure Engines first.}
 translate E LSSGamesList {Games List}
 translate E LSSOpponentMessage {Opponent's Message}
 translate E LSSYourMessage {Your Message}
@@ -2279,18 +2564,25 @@ translate E RtfImportError {Error importing RTF file}
 translate E RtfNotScidFile {This file was not exported by scidCommunity with comment formatting, or is corrupted.}
 translate E RtfImportSuccess {Game imported into clipboard database successfully.}
 translate E RtfImportSuccessMulti {%d games imported into clipboard database successfully.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate E ReviewProgressTitle {Review progress}
 translate E ReviewProgressIdle {No review is running}
 translate E ReviewProgressGameOf {game %s of %s}
 translate E ReviewProgressEngineWindow {Engine window %s}
-translate E ReviewProgressAnalysisPane {Analysis pane %s}
 translate E ReviewProgressRapid {Rapid annotate}
 translate E FinishGameGameChanged {the game changed while Finish Game was running; nothing was written}
 translate E FinishGameAtEnd {Finish Game starts from the end of the main line; go to the end of the game first}
+# CQL search:
+translate E CQLQuery {CQL Query}
+translate E CQLQueryHint {CQL query, e.g. cql() mate or cql(:gamenumber 1 10) K. Ctrl+Enter searches.}
+translate E CQLQueryEmpty {Enter a CQL query before searching.}
+translate E CQLSearchFailed {The CQL search failed:}
+translate E CQLUnreadableGames {%d game(s) could not be read}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate E NagLimitReached {This move already carries the maximum number of annotation symbols}
+}
+# end of english.tcl

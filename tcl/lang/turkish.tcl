@@ -65,8 +65,6 @@ menuText T EditFirst "İlk Değişikliği Yap" 5 \
   {Listede ilk sırada yer almak için bir varyasyonu tanıtın}
 menuText T EditMain "Ana Hatta Varyasyonu Tanıtın" 21 \
   {Ana hat olacak bir varyasyonu tanıtın}
-menuText T EditTrial "Varyasyonu Deneyin" 0 \
-  {Bir fikri tahtada test etmek için deneme modunu başlat/durdur}
 menuText T EditStrip "Şerit" 3 {Bu oyundaki yorumları veya varyasyonları kaldırın}
 menuText T EditUndo "Geri al" 0 {Son oyun değişikliğini geri al}
 menuText T EditRedo "Yinele" 0 {Son oyun değişikliğini yeniden yap}
@@ -127,10 +125,13 @@ menuText T PlayTournament "Turnuva Oyna..." 0 \
 # Search Menu:
 menuText T Search "Aramak" 0
 menuText T SearchReset "Filtreyi Sıfırla" 0 {Tüm oyunların dahil edilmesi için filtreyi sıfırlayın}
+menuText T SearchResetAll "Tüm Açık Veritabanlarında Filtreleri Sıfırla" 0 {Her oyunu her açık veritabanının filtresine dahil et}
 menuText T SearchNegate "Filtreyi Reddet" 0 {Yalnızca hariç tutulan oyunları içerecek şekilde filtreyi reddedin}
 menuText T SearchCurrent "Mevcut Yönetim Kurulu..." 0 {Geçerli pano konumunu arayın}
 menuText T SearchHeader "Başlık..." 0 {Başlık (oyuncu, etkinlik vb.) bilgilerine göre arama yapın}
 menuText T SearchMaterial "Malzeme/Desen..." 0 {Malzeme veya tahta desenlerini arayın}
+menuText T SearchMoves "Hareket ediyor..." 0 {Ana satırda bir dizi hamle arayın}
+menuText T SearchCQL "CQL..." 0 {Chess Query Language sorgusuyla ara}
 menuText T SearchComments "Yorumları Ara..." 0 {Oyunların yorumlarını mevcut filtrede arayın}
 menuText T SearchUsing "Arama Dosyası Kullanılıyor..." 0 {SearchOptions dosyasını kullanarak arama yapın}
 
@@ -210,14 +211,13 @@ menuText T ToolsTracker "Parça Takipçisi"  6 {Parça Takipçisi penceresini a�
 menuText T ToolsTraining "Eğitim"  0 {Antrenman araçları (taktikler, açılışlar,...)}
 menuText T ToolsPlayVsEngine "Motora Karşı Oyna"  0 {Satranç motoruna karşı oyun oyna}
 menuText T ToolsTrainOpenings "Açılışlar"  0 {Bir repertuarla antrenman yapın}
-menuText T ToolsTrainReviewGame "Oyunu incele"  0 {Bir oyunda oynanan hamleleri tahmin edin}
 menuText T ToolsTrainTactics "Taktikler"  0 {Taktikleri çöz}
-menuText T ToolsTrainCalvar "Varyasyonların hesaplanması"  0 {Varyasyonların hesaplanması eğitimi}
 menuText T ToolsTrainFindBestMove "En iyi hamleyi bul"  0 {En iyi hamleyi bul}
 menuText T ToolsTrainFics "FICS'te oyna"  0 {freechess.org'da oynayın}
 menuText T ToolsEngineTournament "Motor turnuvası"  0 {Satranç motorları arasında bir turnuva başlatın}
 menuText T ToolsTimeAnalysis "Zaman Analizi" 0 {Mevcut oyunun saat zaman grafiğini göster}
 menuText T ToolsBookTuning "Kitap ayarlama" 0 {Kitap ayarlama}
+menuText T ToolsCtgConvert "CTG'yi OBR'ye dönüştür..." 0 {ChessBase CTG kitabını OpenBook Rich (.obr) kitabına dönüştürme}
 menuText T ToolsRapidAnnotate "Puan grafiğinden açıklama ekleyin" 0 {Motor puanı grafiğinin değerlendirmelerini ve açıklamalarını mevcut oyuna yazın (Ctrl+Shift+A)}
 menuText T ToolsDownloadTWIC "TWIC Oyunlarını İndirin" 0 {En yeni The Week In Chess (TWIC) oyunlarını indirin}
 menuText T ToolsConnectHardware "Donanımı Bağlayın" 8 {Harici donanımı bağlayın}
@@ -252,6 +252,8 @@ menuText T ToolsExpFilterRTF "Filtreyi RTF Dosyasına Aktar..." 17 \
 menuText T ToolsImportOne "Bir PGN Oyununu İçe Aktar..." 0 \
   {PGN metninden bir oyunu içe aktarın}
 menuText T ToolsImportFile "Oyunları PGN Dosyalarından İçe Aktar..." 7 {Oyunları PGN dosyalarından içe aktarın}
+menuText T ToolsConvertFolder "Bir Klasörü Scid Veritabanlarına Dönüştürün..." 0 \
+  {Bir klasördeki her PGN ve ChessBase dosyasından bir Scid veritabanı oluşturun}
 menuText T FileImportRTF "RTF Oyununu İçe Aktar..." 0 \
   {ScidCommunity tarafından oluşturulan bir RTF dosyasından oyunu içe aktarın}
 menuText T ToolsStartEngine1 "Motor 1'i çalıştırın" 13  {Motor 1'i çalıştırın}
@@ -261,6 +263,7 @@ menuText T ToolsCaptureBoard "Mevcut Panoyu Yakala..." 5  {Geçerli panoyu resim
 # Play menu
 menuText T Play "Oynamak" 0
 menuText T LichessPuzzles "Lichess Bulmacaları" 0 {Lichess bulmacalarını etkileşimli olarak çözün}
+menuText T Woodpecker "Ağaçkakan Yöntemi" 0 {Taktikleri döngüler halinde eğitin: aynı set, her seferinde daha hızlı}
 
 # --- Correspondence Chess
 menuText T CCResign "İstifa etmek" 1 {İstifa (e-posta yoluyla değil)}
@@ -277,6 +280,8 @@ translate T OptionsBGW {Kareler için doku seçin}
 translate T OptionsBoardGraphicsText {Beyaz ve siyah kareler için grafik dosyalarını seçin:}
 menuText T OptionsBoardNames "Oyuncu İsimlerim..." 0 {Oyuncu adlarımı düzenle}
 menuText T OptionsExport "Dışa aktarma" 0 {Metin dışa aktarma seçeneklerini değiştirme}
+menuText T OptionsExportPGNText "PGN dosya metni" 0
+menuText T OptionsExportHTMLText "HTML dosya metni" 0
 menuText T OptionsFonts "Yazı tipleri" 0 {Yazı tiplerini değiştir}
 menuText T OptionsFontsRegular "Düzenli" 0 {Normal yazı tipini değiştirin}
 menuText T OptionsFontsMenu "Menü" 0 {Menü yazı tipini değiştirme}
@@ -320,6 +325,7 @@ menuText T OptionsMovesGlossOfDanger "Renk Kodlu Tehlike Parlatıcısı" 0 {Renk
 translate T OptionsGlistWheelRows {Tekerlek çentiği başına satır sayısı}
 translate T OptionsMovesTreeDepth {Varsayılan Ağaç Penceresi Taşıma Derinliği}
 translate T OptionsMovesEnginePvLength {Motor PV ekran uzunluğu}
+translate T OptionsMovesEngineHistory {Motor arama geçmişini göster}
 menuText T OptionsNumbers "Sayı Formatı" 0 {Sayı biçimini seçin}
 menuText T OptionsTheme "Tema" 0 {Arayüzün görünümünü değiştirin}
 menuText T OptionsWindows "Windows" 0 {Pencere seçenekleri}
@@ -328,6 +334,7 @@ menuText T OptionsResources "Kaynaklar..." 0 {Kaynak dosyalarını ve klasörler
 menuText T OptionsWindowsDock "Pencereleri yerleştirme" 0 {Pencereleri yerleştirme (yeniden başlatılması gerekiyor)}
 menuText T OptionsWindowsSaveLayout "Düzeni kaydet" 0 {Düzeni kaydet}
 menuText T OptionsWindowsRestoreLayout "Düzeni geri yükle" 0 {Düzeni geri yükle}
+menuText T OptionsLayoutDefault "1 (varsayılan)" 0
 menuText T OptionsWindowsShowGameInfo "Oyun bilgilerini göster" 0 {Oyun bilgilerini göster}
 menuText T OptionsWindowsAutoLoadLayout "İlk düzeni otomatik yükle" 0 {Başlangıçta ilk düzeni otomatik yükle}
 menuText T OptionsECO "EKO Dosyası" 7 {ECO sınıflandırma dosyasını yükleyin}
@@ -461,11 +468,11 @@ translate T LichessPuzzlesViewSolution {Çözümü Görüntüle}
 translate T LichessPuzzlesHintMsg {%s'deki parçaya bakın.}
 translate T LichessPuzzlesSolutionMsg {Çözüm:\n%s}
 translate T LichessPuzzlesDifficulty {Zorluk:}
-translate T LichessPuzzlesDiffEasiest {En kolay}
-translate T LichessPuzzlesDiffEasiestThenNormal {En kolayı, o zaman normal}
+translate T LichessPuzzlesDiffEasiest {Çok kolay}
+translate T LichessPuzzlesDiffEasier {Kolay}
 translate T LichessPuzzlesDiffNormal {Normal}
-translate T LichessPuzzlesDiffNormalThenHardest {Normal, sonra en zoru}
-translate T LichessPuzzlesDiffHardest {En zor}
+translate T LichessPuzzlesDiffHarder {Zor}
+translate T LichessPuzzlesDiffHardest {Çok zor}
 translate T LichessPuzzlesColor {Şu şekilde oynayın:}
 translate T LichessPuzzlesNextColor {Sonraki bulmaca rengi:}
 translate T LichessPuzzlesSideToMove {Taşınacak taraf}
@@ -480,6 +487,233 @@ translate T LichessPuzzlesClock {Saat}
 translate T LichessPuzzlesRated {derecelendirildi}
 translate T LichessPuzzlesGame {Oyun}
 translate T LichessPuzzlesNoNew {Bu ayarlar için yeni bulmaca bulunamadı.\n\nTemayı, zorluğu veya bulmaca rengini değiştirmeyi deneyin.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate T WoodpeckerTitle {Ağaçkakan Yöntemi}
+translate T WoodpeckerColName {Ayarlamak}
+translate T WoodpeckerColExercises {Egzersizler}
+translate T WoodpeckerColCycle {Döngü}
+translate T WoodpeckerColProgress {Bu döngü}
+translate T WoodpeckerColLast {Son oturum}
+translate T WoodpeckerColDays {Günler}
+translate T WoodpeckerColTime {Çözme zamanı}
+translate T WoodpeckerColResults {çözüldü/başarısız oldu}
+translate T WoodpeckerColPct {Gol}
+translate T WoodpeckerColDate {Tarih}
+translate T WoodpeckerColDuration {Süre}
+translate T WoodpeckerColPoints {Puanlar}
+translate T WoodpeckerNew {Yeni set...}
+translate T WoodpeckerOpenDatabase {Bulmaca Veritabanını Aç}
+translate T WoodpeckerTrain {Tren}
+translate T WoodpeckerEvaluate {Değerlendirmek...}
+translate T WoodpeckerStats {İstatistikler}
+translate T WoodpeckerDelete {Silmek}
+translate T WoodpeckerContinue {Devam et (Giriş)}
+translate T WoodpeckerSessionOptions {Oturum}
+translate T WoodpeckerAutoPause {Her egzersizden sonra duraklayın}
+translate T WoodpeckerNoIdlePause {Boştayken duraklamayın (saat çalışmaya devam eder)}
+translate T WoodpeckerPausedAfter {Egzersizden sonra ara verildi. Çözümde ilerleyin ve ardından Devam (Enter) tuşuna basın.}
+translate T WoodpeckerPause {Duraklat}
+translate T WoodpeckerResume {Sürdürmek}
+translate T WoodpeckerEnd {Oturumu sonlandır}
+translate T WoodpeckerNoSets {Henüz set yok: Scid'deki bulmacalarla başlamak, Lichess'dan daha fazlasını indirmek veya bir PGN kitabı kullanmak için Yeni set'e basın.}
+translate T WoodpeckerUnrated {%d / %d egzersizlerin hiçbirinde ! / !! puanlar: Bu bonusları kazanmak için seti değerlendirin (önceki oturumlar da yeniden puanlanır).}
+translate T WoodpeckerCycleOver {%d döngüsü tamamlandı. %s'a kadar dinlenin, ardından yarım günle bir sonraki döngü başlar.}
+translate T WoodpeckerCycleLine {Döngü %d: %d/%d tamamlandı, %d gün planlandı, son tarih %s.}
+translate T WoodpeckerQuotaLine {Bugün: %d / %d alıştırmalar.}
+translate T WoodpeckerQuotaRaised {Biraz geridesiniz: bugünün hedefi %d yerine %d.}
+translate T WoodpeckerDeadlineMoved {Aradan sonra son tarih %d gün kaydırılarak %s'e kaydırıldı; günlük hedef %d'dir.}
+translate T WoodpeckerOverStretch {Döngü planlanan uzunluğunun iki katına ulaştı: son tarih %s'da kaldı ve günlük hedef %d'dir.}
+translate T WoodpeckerDeleteAsk {"%s" kümesi veritabanı ve istatistikleriyle birlikte silinsin mi?}
+translate T WoodpeckerNewTitle {Yeni Ağaçkakan seti}
+translate T WoodpeckerName {İsim}
+translate T WoodpeckerFromLichess {Lichess'dan Bulmacalar}
+translate T WoodpeckerFromPuzzles {Scid'e dahil bulmacalar (derecelendirilmiş Lichess bulmacalar)}
+translate T WoodpeckerAdvanced {Gelişmiş}
+translate T WoodpeckerUseLichess {Dahil edilen setler yerine Lichess'dan bulmacalar alın}
+translate T WoodpeckerPicking {Bulmacaları seçiyorum...}
+translate T WoodpeckerShortAsk {Sadece %d arasında %d İstenilen bulmacalar Scid'in içerdiği bulmacalar arasında sizin seviyenizde bırakılmıştır.
+
+Diğerini indir %d Lichess'ten mi?
+
+Hayır: Bulunan bulmacalarla set oluşturulur.}
+translate T WoodpeckerNoPuzzles {Bu seviye, tema ve taraf için hiçbir bulmaca kalmadı.}
+translate T WoodpeckerCount {Egzersizler}
+translate T WoodpeckerDifficulty {Zorluk}
+translate T WoodpeckerTheme {Tema}
+translate T WoodpeckerThemeMix {Karışık (önerilir)}
+translate T WoodpeckerColor {Taraf}
+translate T WoodpeckerColor_both {İkisi birden}
+translate T WoodpeckerColor_white {Beyaz}
+translate T WoodpeckerColor_black {Siyah}
+translate T WoodpeckerToken {Lichess jetonu}
+translate T WoodpeckerFromFile {PGN veya Scid veritabanı (örneğin bir kitap)}
+translate T WoodpeckerFileHelp {Bir kurulum pozisyonundan başlayan her oyun bir alıştırma haline gelir: Ana çizgisi çözümdür, varyasyonlar göz ardı edilir. Yazarın! Ve !! tutulur.}
+translate T WoodpeckerDays1 {İlk döngü (günler)}
+translate T WoodpeckerRestDays {Döngüler (günler) arasında dinlenme}
+translate T WoodpeckerDaysHelp {Daha sonraki her döngü bir öncekinin günlerinin yarısını alır: amaç her döngüde çözüm süresini yarıya indirmektir.}
+translate T WoodpeckerLoad {Yaklaşık %d, %d gün boyunca günde bir egzersiz yapar.}
+translate T WoodpeckerLoadOneDay {Bir günde tüm %d egzersizler.}
+translate T WoodpeckerLoadLeft {Hakkında %d için bir gün egzersiz yapın %d günler kaldı.}
+translate T WoodpeckerCircle {İç çember...}
+translate T WoodpeckerCircleTitle {iç daire}
+translate T WoodpeckerCircleIntro {Tüm set için yeterli zamanınız yok mu? Yalnızca ilk alıştırmalarını saklayın: bunlar, olağan dinlenme günleri ve istatistiklerle birlikte istediğiniz sıklıkta tekrarlayabileceğiniz döngünüz haline gelir. Hiçbir şey silinmez: diğer alıştırmalar siz onlarla ne yapacağınıza karar verene kadar bekler.}
+translate T WoodpeckerCircleSize {Çemberdeki egzersizler}
+translate T WoodpeckerCircleOf {/%d}
+translate T WoodpeckerCircleDaysLeft {%d döngüsünde kalan gün sayısı}
+translate T WoodpeckerCircleDaysNext {Döngünün günleri %d}
+translate T WoodpeckerCircleRest {Diğer %d alıştırmalar:}
+translate T WoodpeckerCircleKeep {Onları bu sette kilitli tutun}
+translate T WoodpeckerCircleMove {Şimdi onları yeni bir sete taşıyın}
+translate T WoodpeckerCircleGive {Onları birlikte verilen bulmacalara geri verin}
+translate T WoodpeckerCircleKeepHelp {Tavsiye edilen. Sette yanlarında kalıyorlar! Ve !! ve döngülerin dışında bırakılırlar. Bunları daha sonra Inner Circle ile açın...: Daha sonra çemberin ardından gelirler.}
+translate T WoodpeckerCircleMoveHelp {Kendi programlarına göre eğitilmiş, kendilerine ait bir grup haline gelirler; bu set yalnızca daireyi tutar.}
+translate T WoodpeckerCircleGiveHelp {Bu seti tamamen terk ederler ve yeni bir set onları tekrar çizebilir. Bunlara ilişkin istatistikleriniz kalır.}
+translate T WoodpeckerCircleOpenNow {Bu döngü daireyi bitirir ve ardından %d açılan alıştırmalarla devam eder. Daha sonraki her döngü bu düzeni korur: önce daire, sonra diğerleri.}
+translate T WoodpeckerCircleOpenNext {%d döngüsünden itibaren her döngüde tüm %d alıştırmalar bulunur: önce daire, sonra açık olanlar.}
+translate T WoodpeckerCircleNewName {Yeni setin adı}
+translate T WoodpeckerCircleStart {Çemberi başlat}
+translate T WoodpeckerCircleState {Bu set bir iç çemberi eğitir: ilk %d alıştırmalar. Diğer %d kilitli. Onlara ne olmalı?}
+translate T WoodpeckerCircleOpenHere {Daireden sonra bunları bu sette açın}
+translate T WoodpeckerCircleOpenMove {Onları yeni bir kümeye taşıyın}
+translate T WoodpeckerCircleOpenGive {Onları birlikte verilen bulmacalara geri verin}
+translate T WoodpeckerCircleOpen {Açık}
+translate T WoodpeckerCircleGiveAsk {Dahil edilen bulmacalara %d alıştırmalar geri verilsin mi? Bu seti tamamen terk ederler (istatistikleriniz kalır) ve yeni bir set onları tekrar çekebilir.}
+translate T WoodpeckerCirclePart {%s, bölüm 2}
+translate T WoodpeckerCircleNote {İç çember: ilk %d egzersizleri yaparsınız; %d tane daha kilitli (İç daire... onları açmak için).}
+translate T WoodpeckerCircleNone {Bu döngüde iç çember için çok az egzersiz var.}
+translate T WoodpeckerCircleMoved {%d egzersizleri yeni "%s" setine taşındı.}
+translate T WoodpeckerDanger {Tehlike bölgesi}
+translate T WoodpeckerReset {İstatistikleri sıfırla...}
+translate T WoodpeckerResetTitle {İstatistikleri sıfırla}
+translate T WoodpeckerResetAsk {"%s" işlemi sanki yeniymiş gibi 1. döngüden tekrar başlatılsın mı?
+
+Şu ana kadarki istatistikleriniz (oynanan %d alıştırmalar) setin klasöründe arşivlenir, silinmez: "İstatistikleri geri yükle" onları geri getirir. Egzersizler ve onların! Ve !! oldukları gibi kal. Bir iç daire kaldırılır, böylece döngü yeniden bütün olur.}
+translate T WoodpeckerResetDo {Sıfırla}
+translate T WoodpeckerRestore {%s istatistiklerini geri yükle...}
+translate T WoodpeckerRestoreAsk {%s tarihinde bir kenara bırakılan istatistikler geri getirilsin mi?}
+translate T WoodpeckerRestoreSwap {Mevcut olanlar (oynanan %d egzersizler) yerlerine bir kenara konur, böylece geri dönebilirsiniz.}
+translate T WoodpeckerCreate {Yaratmak}
+translate T WoodpeckerBadNumber {Geçerli bir numara değil: %s}
+translate T WoodpeckerNoDifficulty {En az bir zorluk derecesi ve bir dizi alıştırma seçin.}
+translate T WoodpeckerDownloading {Lichess adresinden bulmacalar indiriliyor...}
+translate T WoodpeckerBuilding {Setin veritabanı oluşturuluyor...}
+translate T WoodpeckerCreateFailed {Küme oluşturulamadı:
+%s}
+translate T WoodpeckerCreated {Oluşturulan set: %d alıştırmalar.}
+translate T WoodpeckerFewer {Lichess verdi %d arasında %d bulmacalar istendi.}
+translate T WoodpeckerNoFile {%s okunamıyor}
+translate T WoodpeckerSkipped {%d oyun atlandı (kurulum konumu yok veya hareket yok).}
+translate T WoodpeckerMarksIncluded {Anahtar hareket ediyor! Ve !! zaten işaretlenmiş olduğundan başlayabilirsiniz. Seti yine kendi menüsünden kendi motorunuzla değerlendirebilirsiniz.}
+translate T WoodpeckerEvalRecommended {Şimdi incelemeyle birlikte değerlendirelim mi? Şiddetle tavsiye edilir: önemli hamleleri işaretler! ve !!, bonus puan kazandırır. Egzersiz başına yaklaşık bir saniye sürer ve daha sonra da yapılabilir.}
+translate T WoodpeckerLevel_easiest {En kolay}
+translate T WoodpeckerLevel_easier {Daha kolay}
+translate T WoodpeckerLevel_normal {Normal}
+translate T WoodpeckerLevel_harder {Daha güçlü}
+translate T WoodpeckerLevel_hardest {En zor}
+translate T WoodpeckerEvalBusy {Bir değerlendirme zaten çalışıyor.}
+translate T WoodpeckerSomeAnnotated {Ek açıklamalar zaten mevcut %d ile ilgili %d egzersizler. Diğerlerini incelemeyle tamamlamak mı yoksa incelemeyle her şeyin üzerine yazmak mı istiyorsunuz?}
+translate T WoodpeckerComplete {İncelemeyi tamamlayın}
+translate T WoodpeckerOverwrite {İncelemenin üzerine yaz}
+translate T WoodpeckerAllAnnotated {Tüm %d alıştırmalara zaten açıklama eklenmiştir, dolayısıyla inceleme isteğe bağlıdır. İncelemenin notları yazarın işaretlerinin üzerine yazılsın mı?}
+translate T WoodpeckerKeep {Ek açıklamaları saklayın}
+translate T WoodpeckerEvaluating {Seti değerlendiriyoruz...}
+translate T WoodpeckerEvalPhase_deep {İnceleme: çözümleri arama}
+translate T WoodpeckerEvalPhase_shallow {İnceleme: hangi hareketler açıktır}
+translate T WoodpeckerEvalPhase_write {İşaretlerin yazılması}
+translate T WoodpeckerEvalDone {Yapılan değerlendirme: %d alıştırmalar; %d işaretli hamleler ! ve %d işaretli !!, bulunacak %d hareketlerden.}
+translate T WoodpeckerNoEngine {Hiçbir UCI motoru yapılandırılmamış (Araçlar > Motorlar).}
+translate T WoodpeckerEvalAsk {Bu motorla %d alıştırmaları değerlendirin:}
+translate T WoodpeckerOtherMode {Başka bir eğitim veya oyun tahtayı kullanmaktır.}
+translate T WoodpeckerDatabaseBusy {Tahtayı başka bir oyun veya eğitim kullanırken setin veri tabanı okunamaz. Bitirin, sonra tekrar deneyin.}
+translate T WoodpeckerDatabaseUnsaved {Setin veritabanında kaydedilmemiş değişiklikler var. Devam etmeden önce bunları kaydedin veya atın.}
+translate T WoodpeckerNoSlot {Oturum için boş veritabanı yuvası yok: veritabanını kapatın ve yeniden deneyin.
+(%s)}
+translate T WoodpeckerRestAsk {Dinlenme günleri %s tarihinde bitiyor. Yine de %d döngüsü başlatılsın mı?}
+translate T WoodpeckerUnratedShort {%d egzersizleri değerlendirilmez: orada yalnızca satır sayılır.}
+translate T WoodpeckerRes1 {çözüldü}
+translate T WoodpeckerRes2 {arızalı}
+translate T WoodpeckerPacePer {egzersiz başına}
+translate T WoodpeckerPaceTarget {hedef %s s}
+translate T WoodpeckerCardStreak {Rüzgâr gibi geçmek}
+translate T WoodpeckerCardPoints {Puanlar}
+translate T WoodpeckerCardDeadline {Son teslim tarihi}
+translate T WoodpeckerStreakSub {art arda temizlemek}
+translate T WoodpeckerPointsSub {mümkün olanın}
+translate T WoodpeckerDaysLeft {kalan günler}
+translate T WoodpeckerExercise {Egzersiz yapmak %d ile ilgili %d}
+translate T WoodpeckerWhiteToMove {Hareket etmek için beyaz}
+translate T WoodpeckerBlackToMove {Hareket etmek için siyah}
+translate T WoodpeckerYourMove {Hareketin.}
+translate T WoodpeckerSolved {Çözüldü!}
+translate T WoodpeckerFailed {Arızalı.}
+translate T WoodpeckerPoints {+%s / %s}
+translate T WoodpeckerNoMarks {(değerlendirilmedi: henüz ! / !! bonus yok)}
+translate T WoodpeckerQuotaDone {Bugünkü hedefe ulaşıldı! Devam edin veya oturumu sonlandırın.}
+translate T WoodpeckerSolutionShown {Çözümü tahtada veya kartta adım adım ilerleyin ve ardından Enter tuşuna basın.}
+translate T WoodpeckerPaused {Duraklatıldı.}
+translate T WoodpeckerAutoPaused {Duraklatıldı: iki dakika boyunca hareket yok. Uzakta geçirilen süre sayılmaz.}
+translate T WoodpeckerSessionOver {Oturum bitti}
+translate T WoodpeckerCycleComplete {%d döngüsü tamamlandı!}
+translate T WoodpeckerSumDate {Tarih}
+translate T WoodpeckerSumDuration {Süre}
+translate T WoodpeckerSumExercises {Tamamlanan egzersizler}
+translate T WoodpeckerSumPoints {%s / %s nokta}
+translate T WoodpeckerSumAvg {Egzersiz başına ortalama}
+translate T WoodpeckerSumQuota {Bugünkü hedef}
+translate T WoodpeckerSumCompare {Önceki döngüye göre: %d daha hızlı, %d daha yavaş, %d hatalar düzeltildi, %d yeni hatalar.}
+translate T WoodpeckerSumReview {İncelemek için: alıştırmalar %s}
+translate T WoodpeckerCyclesTitle {Döngüler}
+translate T WoodpeckerSessionsTitle {Oturumlar}
+translate T WoodpeckerStatsNote {Puanlar değerlendirme notlarını %d kullanır. Önceki oturumlar aynı puanlarla yeniden puanlanır, böylece döngüler adil bir şekilde karşılaştırılır.}
+translate T WoodpeckerNoData {Henüz döngü yok}
+translate T WoodpeckerChartLegend {çubuklar: çözüm süresi kesikli: hedef (önceki döngü yarıya indirildi)}
+translate T WoodpeckerTagline {Aynı seti her seferinde daha hızlı, tekrar tekrar çözün.}
+translate T WoodpeckerExit {Oturumdan ayrıl}
+translate T WoodpeckerMore {Daha fazla egzersiz}
+translate T WoodpeckerToday {Bugün}
+translate T WoodpeckerCycleShort {%d döngüsü}
+translate T WoodpeckerDaysPlanned {%d gün planlandı}
+translate T WoodpeckerExercisesShort {egzersizler}
+translate T WoodpeckerDeadline {son tarih %s}
+translate T WoodpeckerHidden {Çözüm burada görünecek.}
+translate T WoodpeckerSumCycle {Döngü}
+translate T WoodpeckerTokenSave {Kaydet ve kontrol et}
+translate T WoodpeckerTokenCreate {Bir jeton oluşturun (kapsam bulmacası:oku)}
+translate T WoodpeckerTokenOk {✓ Token çalışıyor: %s.}
+translate T WoodpeckerTokenRating {Bulmaca derecelendirmesi %s.}
+translate T WoodpeckerTokenNoScope {Bu belirteçte bulmaca:okuma kapsamı yok: yukarıdaki bağlantıyla bir tane oluşturun.}
+translate T WoodpeckerTokenInvalid {Lichess bu jetonu bilmiyor.}
+translate T WoodpeckerTokenUnchecked {Belirteç kontrol edilemedi (bağlantı yok mu?). Olduğu gibi kullanılacaktır.}
+translate T WoodpeckerTokenChecking {Jeton kontrol ediliyor...}
+translate T WoodpeckerTokenMissing {Jeton yok mu? Yukarıda girilen bulmaca derecelendirmesi (Lichess profili, Bulmacalar) ile de çalışır. İndirme işlemi daha yavaştır ve Lichess'da çözdüğünüz bulmacalar karşınıza çıkabilir; jetonla daha hızlıdır.}
+translate T WoodpeckerPreset_automatic {Otomatik (daha kolay)}
+translate T WoodpeckerPreset_standard {Standart (önerilen)}
+translate T WoodpeckerPreset_challenge {Zorlu}
+translate T WoodpeckerPreset_tough {Zorlu (çoğunlukla seviyenizin üzerinde)}
+translate T WoodpeckerPreset_custom {Gelenek...}
+translate T WoodpeckerPresetHelp_automatic {Çoğunlukla basit taktikler, bunları bir kerede görmek: Kitabın ilk amacı.}
+translate T WoodpeckerPresetHelp_standard {Dörtte biri daha kolay, çoğu sizin seviyenize yakın, birkaçı daha zor - kitabın Kolay ve Orta bölümlerinin oranı.}
+translate T WoodpeckerPresetHelp_challenge {Güçlü oyuncular için seviyenizin civarında ve üstünde (kitabın Gelişmiş bölümü gibi).}
+translate T WoodpeckerPresetHelp_tough {Çoğunlukla sizin seviyenizin çok üstünde, esnemek isteyen güçlü oyuncular için.}
+translate T WoodpeckerPresetHelp_custom {Her Lichess seviyenin payını kendiniz seçin.}
+translate T WoodpeckerPresetRating {Seviyeler Lichess bulmaca puanınıza (%s) bağlıdır.}
+translate T WoodpeckerPresetNoRating {Seviyeler Lichess bulmaca puanınıza bağlıdır.}
+translate T WoodpeckerRatingAsk {Lichess bulmaca puanınız}
+translate T WoodpeckerBadRating {Lichess bulmaca puanınızı (400-3200) girin: Bu, Lichess profilinizde, Bulmacalar altında bulunur.}
+translate T WoodpeckerPresetStated {Seviyeler girdiğiniz derecelendirmeye bağlıdır (%s).}
+translate T WoodpeckerDataDir {Ağaçkakan Yöntemi veri klasörü (boş: Scid'inki)}
+translate T WoodpeckerNoDataDir {Ağaçkakan veri klasörü bulunamıyor:\n%s\n\nSürücü bağlı mı? Klasör Seçenekler > Kaynaklar'da ayarlanır.}
+translate T WoodpeckerDataDirMove {%d Ağaçkakan kümeleri önceki veri klasöründe:\n%s\n\nBunlar yenisine taşınsın mı?\n%s\n\nHayır: yeni klasör boş başlar ve kümeler oldukları yerde kalır.}
+translate T WoodpeckerDataDirHasSets {Yeni veri klasörü zaten %d kümeleri içeriyor (başka bir bilgisayardan senkronize edilmiş mi?):\n%s\n\nScid bunları kullanıyor. Önceki klasörün kümeleri şu konumda kalır:\n%s}
+
+# Board screenshot
+menuText T ToolsScreenshot "Pano Ekran Görüntüsü" 0 \
+  {Geçerli pano konumunu PNG görüntüsü olarak kaydedin}
+translate T ScreenshotTitle {Pano Ekran Görüntüsü}
+translate T ScreenshotFileType {PNG görüntüleri}
+translate T ScreenshotOverwrite {Bu isimde bir dosya zaten mevcut. Üzerine yazılsın mı?}
+translate T ScreenshotError {Ekran görüntüsü kaydedilemedi.}
+translate T ScreenshotSaved {Pano ekran görüntüsü kaydedildi:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -587,6 +821,9 @@ translate T Preview {Önizleme}
 translate T Revert {Geri al}
 translate T Rename {Yeniden isimlendirmek}
 translate T Save {Kaydetmek}
+translate T Presets {Ön ayarlar}
+translate T SavePreset {Arama ön ayarını kaydet}
+translate T PresetName {Ön ayar adı:}
 translate T Search {Aramak}
 translate T Stop {Durmak}
 translate T Store {Mağaza}
@@ -641,6 +878,8 @@ translate T Deleted {Silindi}
 translate T SearchResults {Arama Sonuçları}
 translate T OpeningTheDatabase {Veritabanı açılıyor}
 translate T Database {Veritabanı}
+translate T MenuDatabaseSlot {Temel %d: %s}
+translate T MenuImportIntoSlot {%d içine: %s}
 translate T Filter {Filtre}
 translate T noGames {oyun yok}
 translate T allGames {tüm oyunlar}
@@ -657,6 +896,7 @@ translate T ImportStripComments {İçe aktarılan oyunlardaki yorumları kaldır
 translate T Clipbase {Klip tabanı}
 translate T NoWritableDatabases {Açık yazılabilir veritabanları yok. Lütfen önce bir veritabanı açın veya oluşturun.}
 translate T Imported {İthal}
+translate T Updated {Güncellendi}
 translate T Into {içine}
 translate T Skipped {Atlandı}
 translate T DuplicateGame {yinelenen oyun}
@@ -702,7 +942,7 @@ translate T PInfoMostWhite {Beyaz olarak en yaygın açılışlar}
 translate T PInfoMostBlack {Siyah olarak en yaygın açılışlar}
 translate T PInfoRating {Derecelendirme geçmişi}
 translate T PInfoBio {Biyografi}
-translate T PInfoEditRatings {Derecelendirmeleri Düzenle}
+translate T PInfoEditInfo {Bilgileri Düzenle}
 translate T PInfoEloFile {Dosya}
 
 # Tablebase information:
@@ -753,6 +993,8 @@ menuText T TreeOptFastmode "Hızlı mod" 0 {Güncellemeler için hızlı mod (ha
 menuText T TreeOptFastAndSlowmode "Hızlı ve yavaş mod" 0 {Güncellemeler için hızlı mod ve ardından yavaş mod}
 menuText T TreeOptStartStop "Otomatik yenileme" 0 {Ağaç penceresinin otomatik olarak yenilenmesini açar/kapatır}
 menuText T TreeOptLock "Kilit" 0 {Ağacı geçerli veritabanına kilitleme/kilidini açma}
+menuText T TreeOptAutoLoadMask "Son maskeyi otomatik yükle" 0 \
+  {Bir ağaç penceresi açıldığında en son kullanılan maskeyi otomatik olarak aç}
 menuText T TreeOptTraining "Eğitim" 0 {Ağaç eğitimi modunu aç/kapat}
 menuText T TreeOptDepth "Derinliği taşı" 0 {Ağaçta görüntülenecek yarım hamle sayısı (1-4)}
 menuText T TreeOptAutosave "Önbellek Dosyasını Otomatik Kaydet" 0 \
@@ -772,6 +1014,8 @@ translate T TreeTrainingMoveNotInBase {Bu hamle veritabanında yok.}
 translate T LockTree {Kilit}
 translate T TreeDepth {Ağaç derinliği (yarım hamle):}
 translate T TreeLocked {kilitli}
+translate T TreeTimingSearch {aramak}
+translate T TreeTimingStats {istatistikler}
 translate T TreeBest {En iyi}
 translate T TreeBestGames {En İyi Ağaç Oyunları}
 translate T TreeFindAnyAnn {herhangi bir açıklama}
@@ -903,33 +1147,24 @@ translate T PgnOptColumn "Sütun Stili (satır başına bir hareket)"
 translate T PgnOptSpace "Hareket Numaralarından Sonra Boşluk"
 translate T PgnOptStripMarks "Renkli Kare/Ok Kodlarını Çıkarın"
 translate T PgnOptBoldMainLine "Ana Satır Hareketleri için Kalın Metin Kullanın"
+translate T PgnOptCenter "Mevcut Hareketi Ortala"
 
 # Analysis window:
-translate T AddVariation {Varyasyon Ekle}
 translate T AddAllVariations {Tüm Varyasyonları Ekle}
 translate T AddMove {Taşıma Ekle}
+translate T RemoveMove {Taşımayı Kaldır}
 translate T Annotate {Açıklama ekle}
-translate T ShowAnalysisBoard {Analiz panosunu göster}
-translate T ShowInfo {Motor bilgilerini göster}
 translate T FinishGame {Oyunu bitir}
-translate T FinishGameSlot2Warning {Motor yuvası 2 zaten açık bir Analiz penceresi tarafından kullanılıyor.\n\nOyunu Bitir, motor yuvaları 1 ve 2'yi kullanır ve bu motorun kontrolünü ele geçirebilir. Devam etmek?}
-translate T StopEngine {Motoru durdur}
 translate T StartEngine {Motoru çalıştır}
 translate T LockEngine {Motoru mevcut konuma kilitle}
 translate T AnalysisCommand {Analiz Komutu}
 translate T PreviousChoices {Önceki Seçimler}
 translate T AnnotateTime {Saniye cinsinden hareket başına süre.}
-translate T AnnotateWhich {Varyasyon ekle}
 translate T AnnotateAll {Her iki tarafın hamleleri için}
-translate T AnnotateAllMoves {Tüm hareketlere açıklama ekleyin}
 translate T AnnotateWhite {Yalnızca Beyaz hamleleri için}
 translate T AnnotateBlack {Yalnızca Siyah hamleler için}
-translate T AnnotateBlundersOnly {Oyun hamlesi bir hata olduğunda}
 translate T AnnotateBlundersOnlyScoreChange {Analiz raporları hata veriyor ve puan şu şekilde değişiyor:}
-translate T BlundersThreshold {Eşik}
-translate T ScoreAllMoves {Tüm hamleleri puanla}
 translate T LowPriority {Düşük CPU Önceliği}
-translate T ClickHereToSeeMoves {Hareketleri görmek için buraya tıklayın}
 translate T ConfigureInformant {Muhbir değerleri}
 translate T Informant!? {İlginç hareket}
 translate T Informant? {Kötü hareket}
@@ -939,8 +1174,6 @@ translate T Informant+= {Beyazın hafif bir avantajı var}
 translate T Informant+/- {Beyazın bariz bir avantajı var}
 translate T Informant+- {Beyaz'ın belirleyici bir avantajı var}
 translate T Informant+-- {Beyazın ezici bir avantajı var}
-translate T AutoComment {Otomatik Yorum}
-translate T AutoCommentTooltip {Mevcut konum için yapay zeka yorumu oluşturun}
 translate T AnalysisAutoCommentTooltip {Oyunun tamamı için yapay zeka yorumları oluşturun}
 translate T MoveLabelBest {En iyi}
 translate T MoveLabelExcellent {Mükemmel}
@@ -975,9 +1208,9 @@ translate T ReviewVarLines {Yazılacak varyantlar}
 translate T ReviewVarCp {Varyant aralığı (cp)}
 translate T ReviewMoveWait {İnceleme derinliğini bekle}
 translate T ReviewMovetime {Süre sınırı (ms)}
+translate T ReviewCloudEval {Cloud pre-pass}
+translate T ReviewEstimatedRating {performans değerlendirmesi (bu partiden)}
 translate T ReviewOpeningMoves {Açılış hamleleri}
-translate T StopNow {Stop now}
-translate T StopAfterThisGame {Stop after this game}
 translate T ReviewFromPreset {%s (motor profilinden)}
 translate T ReviewProgress {%s / %s konumu inceleniyor}
 translate T ReviewWaitForDepth {%s derinliği bekleniyor}
@@ -994,7 +1227,7 @@ translate T ReviewCoachLevelLabel {Seviye}
 translate T ReviewCoachOpeningLabel {Açılış}
 translate T ReviewCoachPhase {%d-%d hareket eder - doğruluk W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate T ReviewReportMarker {Oyun incelemesi}
-translate T ReviewReportSide {%s: %s%% doğruluk, ACPL %d, tahmini Elo %d}
+translate T ReviewReportSide {%s: %s%% doğruluk, ACPL %d}
 translate T ReviewReportLabels {%s etiketleri: %s}
 translate T ReviewReportKeyMoments {Önemli anlar: %s}
 translate T ReviewReportPhases {Aşamalar: %s}
@@ -1011,6 +1244,25 @@ translate T OtherBookMoves {Rakibin kitabı}
 translate T OtherBookMovesTooltip {Rakibin cevap vereceği hamleler}
 translate T Alphabetical {Alfabetik}
 translate T BookCount {Kitaplar}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate T ObrBookMove {Taşınmak}
+translate T ObrBookGames {Oyunlar}
+translate T ObrBookFrequency {Sıklık}
+translate T ObrBookScore {Gol}
+translate T ObrBookWDB {G/G/B%}
+translate T ObrBookElo {elo}
+translate T ObrBookPerf {Mükemmel}
+translate T ObrBookNoStats {(istatistik yok)}
+translate T ObrBookDetail {%s %d oyunlar (frekans %.1f%%): +%d =%d -%d (Beyaz/Beraberlik/Siyah) puan %.1f%% Elo %s Perf %s renk %s 0x'i işaretler%02X}
+translate T ObrColourRed {kırmızı}
+translate T ObrColourBlue {mavi}
+translate T ObrColourGreen {yeşil}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate T CtgChooseSource {CTG kitabını (.ctg) seçin: .cto ve .ctb dosyaları aynı klasörde olmalıdır}
+translate T CtgChooseDest {OBR kitabının nereye kaydedileceğini seçin (.obr)}
+translate T CtgConverting {Dönüştürme}
+translate T CtgConvertDone {Kitap kaydedildi:}
 
 # Configure Engines dialog:
 translate T EngineList {Motorları Yapılandırma}
@@ -1037,6 +1289,17 @@ translate T EngineClone {Geçerli motorun bir kopyasını oluşturun}
 translate T EngineDuplicate {Çoğalt}
 translate T EngineDelete {Mevcut motoru sil}
 translate T EngineOpenWindow {Motor Penceresini Aç}
+translate T EngineShortcut {Kısayol}
+translate T EngineShortcutNone {Hiçbiri}
+translate T EngineShortcutWindow {Pencere %s (%s)}
+translate T EngineShortcutKeys {Kısayol Tuşları}
+translate T EngineShortcutKeysHelp {Her motor penceresini başlatan anahtarı seçin. Değiştir...'e, ardından istediğiniz tuş kombinasyonuna basın. Zaten başka bir komut tarafından kullanılan bir anahtar reddedildi.}
+translate T EngineShortcutChange {Değiştirmek...}
+translate T EngineShortcutReset {F2 ve F3'e sıfırla}
+translate T EngineShortcutPress {Motor Penceresi için yeni tuş kombinasyonuna basın %s.\nÇış iptal edilir.}
+translate T EngineShortcutInUse {%s anahtarı zaten başka bir komut tarafından kullanılıyor. Başka birini seç.}
+translate T EngineShortcutUnsafe {Bir işlev tuşu veya Ctrl, Alt veya Command içeren bir tuş birleşimini seçin.}
+translate T EngineShortcutReserved {Bu anahtar işletim sistemi veya metin düzenleme tarafından ayrılmıştır. Başka birini seç.}
 
 # PGN window menus:
 menuText T PgnFile "Dosya" 0
@@ -1053,6 +1316,7 @@ menuText T PgnOptColumn "Sütun Stili (satır başına bir hareket)" 1
 menuText T PgnOptSpace "Hareket Numaralarından Sonra Boşluk" 1
 menuText T PgnOptStripMarks "Renkli Kare/Ok Kodlarını Çıkarın" 1
 menuText T PgnOptBoldMainLine "Ana Satır Hareketleri için Kalın Metin Kullanın" 4
+menuText T PgnOptCenter "Mevcut Hareketi Ortala" 7
 menuText T PgnColor "Renkler" 0
 menuText T PgnColorHeader "Başlık..." 0
 menuText T PgnColorAnno "Ek açıklamalar..." 0
@@ -1136,7 +1400,6 @@ translate T GameLength {Oyun uzunluğu}
 translate T FindGamesWith {Bayraklı oyunları bulun}
 translate T StdStart {Standart olmayan başlangıç}
 translate T Promotions {Promosyonlar}
-translate T Comments {Yorumlar}
 translate T Variations {Varyasyonlar}
 translate T Annotations {Ek açıklamalar}
 translate T DeleteFlag {Bayrağı sil}
@@ -1230,6 +1493,8 @@ translate T GsortStore {Mağaza}
 translate T GsortLoad {Yük}
 
 # menu shown with right mouse button down on game list.
+translate T GlistRemoveSelectedFromFilter {Seçilen Oyunları Filtreden Kaldır}
+translate T GlistExportSelected {Seçilen Oyunları Dışa Aktar...}
 translate T GlistRemoveThisGameFromFilter  {Bu oyunu Filtreden kaldır}
 translate T GlistRemoveGameAndAboveFromFilter  {Oyunu (ve üzerindeki her şeyi) Filtreden kaldır}
 translate T GlistRemoveGameAndBelowFromFilter  {Oyunu (ve altındakilerin tamamını) Filtreden kaldır}
@@ -1354,6 +1619,9 @@ translate T Diagram {Diyagram}
 # Board search:
 translate T BoardSearch {Pano Arama}
 translate T FilterOperation {Mevcut filtrede çalışma:}
+translate T SearchAllOpenDatabases {Tüm açık veritabanları}
+translate T SearchAllSkipped {Bir hatanın ardından arama durduruldu. %d açık veritabanları aranmadı.}
+translate T SearchResultGone {Bu sonucun geldiği oyun artık o veritabanında değil.}
 translate T FilterAnd {VE (Filtreyi kısıtla)}
 translate T FilterOr {VEYA (Filtreye ekle)}
 translate T FilterIgnore {IGNORE (Filtreyi sıfırla)}
@@ -1364,6 +1632,10 @@ translate T SearchBoardFiles {Dosyalar (aynı malzeme, tüm piyonlar aynı dosya
 translate T SearchBoardAny {Herhangi biri (her yerde aynı malzeme, piyonlar ve parçalar)}
 translate T SearchInRefDatabase {Referans veritabanında ara}
 translate T LookInVars {Varyasyonlara bakın}
+
+# Moves search:
+translate T MovesSearchHint {SAN sırayla hareket eder; e4 e5 Af3. "?" herhangi bir hareketle eşleşir.}
+translate T LastMoveIsMate {Son hamle dostum}
 
 # Material search:
 translate T MaterialSearch {Malzeme Arama}
@@ -1415,6 +1687,7 @@ translate T PatternDarkFian {Karanlık Kare Fianchettos (Fil-b2 ve Piskopos-g7)}
 translate T PatternFourFian {Dört Fianchetto (b2,g2,b7,g7'deki Filler)}
 
 # Game saving:
+translate T SaveExtraTagsHint {Ekstra Etiketler: (örnek format: Açıklayıcı "Anand, V")}
 translate T Today {Bugün}
 translate T ClassifyGame {Oyunu sınıflandır}
 
@@ -1606,6 +1879,7 @@ translate T NameEditSelect {Düzenlenecek oyunlar}
 translate T NameEditReplace {Yer değiştirmek}
 translate T NameEditWith {ile}
 translate T NameEditMatches {Eşleşmeler: Seçmek için Ctrl+1 ila Ctrl+9 tuşlarına basın}
+translate T NameEditWildcard {İsimler için joker karakter: * = herhangi bir karakter (1* = 1 ile başlar, *Whelan = Whelan ile biter)}
 
 # Check games window:
 translate T CheckGames {Oyunları kontrol et}
@@ -1654,6 +1928,17 @@ translate T IndentVariations {Girinti varyasyonları}
 translate T ExportColumnStyle {Sütun stili (satır başına bir hareket)}
 translate T ExportSymbolStyle {Sembolik açıklama stili:}
 translate T ExportStripMarks {Yorumlardaki kare/ok işareti\nkodlarını kaldırın}
+translate T OptionsExportEol {Satır sonları:}
+translate T OptionsExportEolNative {Yerli}
+translate T OptionsPGNExport {PGN Dışa Aktarımı}
+translate T OptionsTagOrderIntro {Oyun yazarken kalan PGN etiketlerinin sırası. Yedi Etiket Listesi her zaman PGN standardına göre ilk olarak yazılır.}
+translate T OptionsTagOrderStr {Yedi Etiket Listesi (sabit): Etkinlik, Site, Tarih, Yuvarlak, Beyaz, Siyah, Sonuç}
+translate T OptionsTagOrderWhite {Beyaz derecelendirmesi}
+translate T OptionsTagOrderBlack {Siyah derecelendirmesi}
+translate T OptionsTagOrderOthers {Diğer etiketler}
+translate T OptionsTagOrderSort {Diğer etiketleri alfabetik olarak sıralayın (aksi takdirde orijinal sıra)}
+translate T Up {Yukarı}
+translate T Down {Aşağı}
 
 # Goto game/move dialogs:
 translate T LoadGameNumber {Yüklenecek oyun numarasını girin:}
@@ -1840,12 +2125,19 @@ translate T ChooseTrainingBase {Eğitim tabanını seçin}
 translate T Thinking {Düşünme}
 translate T AnalyzeDone {Analiz tamamlandı}
 translate T WinWonGame {Kazan kazan oyunu}
+translate T TacticsEngineStartFail {Taktik motoru başlatılamadı: %s}
+translate T TacticsEngineGone {Taktik motoru durdu: %s}
+translate T TacticsNoAssessment {Motor bu pozisyon için değerlendirme döndürmedi}
 translate T Lines {çizgiler}
 translate T ConfigureUCIengine {UCI motorunu yapılandırma}
 translate T SpecificOpening {Özel açılış}
 translate T StartNewGame {Yeni oyuna başla}
 translate T Opening {Açılış}
 translate T StartFromCurrentPosition {Geçerli konumdan başla}
+translate T ShowDigitalClock {Show digital clock}
+translate T ClockFromGame {Start from the time recorded in the game}
+translate T ClocksContinued {Clocks continued from the game}
+translate T ClocksRestarted {Clocks restarted}
 translate T FixedDepth {Sabit derinlik}
 translate T Nodes {Düğümler}
 translate T Depth {Derinlik}
@@ -1857,9 +2149,6 @@ translate T TimeBonus {Zaman + bonus}
 translate T TimeMin {dk.}
 translate T TimeSec {saniye}
 translate T AllExercisesDone {Tüm egzersizler yapıldı}
-translate T MoveOutOfBook {Kitaptan çık}
-translate T LastBookMove {Son kitap hareketi}
-translate T AnnotateSeveralGames {Gerçek oyundan oyuna:}
 translate T FindOpeningErrors {Açılış hatalarını bulun}
 translate T MarkTacticalExercises {Taktik egzersizleri işaretleyin}
 translate T UseBook {Kitabı kullan}
@@ -1867,16 +2156,10 @@ translate T MultiPV {Çoklu varyasyonlar}
 translate T Hash {Karma bellek}
 translate T OwnBook {Motor kitabını kullan}
 translate T BookFile {Açılış kitabı}
-translate T AnnotateVariations {Varyasyonlara açıklama ekleyin}
-translate T AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate T ShortAnnotations {Kısa açıklamalar}
-translate T addAnnotatorTag {Ek açıklama etiketi ekle}
 translate T AddScoreToShortAnnotations {Ek açıklamalara puan ekleyin}
 translate T AddScoreToAllMoves {Tüm hamlelere puan ekle}
 translate T Export {İhracat}
 translate T BookPartiallyLoaded {Kitap kısmen yüklendi}
-translate T Calvar {Varyasyonların hesaplanması}
-translate T ConfigureCalvar {Yapılandırma}
 # Opening names used in tacgame.tcl
 translate T Reti {Reti}
 translate T English {İngilizce}
@@ -1981,25 +2264,6 @@ translate T FICSTerminalColor {Terminal rengi}
 translate T FICSTextColor {Metin rengi}
 
 # Game review
-translate T GameReview {Oyun incelemesi}
-translate T GameReviewTimeExtended {Süre uzatıldı}
-translate T GameReviewMargin {Hata marjı}
-translate T GameReviewAutoContinue {Hareket doğru olduğunda otomatik devam et}
-translate T GameReviewReCalculate {Uzatılmış süre kullan}
-translate T GameReviewAnalyzingMovePlayedDuringTheGame {Oyun sırasında oynanan hamleyi analiz etmek}
-translate T GameReviewAnalyzingThePosition {Konumu analiz etmek}
-translate T GameReviewEnterYourMove {Hareketinizi girin}
-translate T GameReviewCheckingYourMove {Hareketiniz kontrol ediliyor}
-translate T GameReviewYourMoveWasAnalyzed {Hareketiniz analiz edildi}
-translate T GameReviewYouPlayedSameMove {Maçtaki hamlenin aynısını oynadınız}
-translate T GameReviewScoreOfYourMove {Hareketinizin puanı}
-translate T GameReviewGameMoveScore {Oyun hamlesinin puanı}
-translate T GameReviewEngineScore {Motorun puanı}
-translate T GameReviewYouPlayedLikeTheEngine {Motor kadar iyi oynadın}
-translate T GameReviewNotEngineMoveButGoodMove {Motor hareketi değil ama aynı zamanda iyi bir hareket}
-translate T GameReviewMoveNotGood {Bu hamle iyi değil, skor}
-translate T GameReviewMovesPlayedLike {Gibi oynanan hamleler}
-translate T GameReviewMovesPlayedEngine {Motor gibi oynanan hareketler}
 
 # Correspondence Chess Dialogs:
 translate T CCDlgCGeneraloptions {Genel Seçenekler}
@@ -2025,9 +2289,6 @@ translate T IESending {Gönderilen hamleler}
 translate T IESynchronise {Senkronize et}
 translate T IERotate  {Döndür}
 translate T IEUnableToStart {Giriş Motoru başlatılamıyor:}
-
-# Calculation of Variations
-translate T DoneWithPosition {Pozisyonla işim bitti}
 
 translate T Board {Pano}
 translate T showGameInfo {Oyun bilgilerini göster}
@@ -2077,6 +2338,23 @@ translate T ImportPGN {PGN oyununu içe aktar}
 translate T ImportingFiles {PGN dosyalarını içe aktarma}
 translate T ImportingFrom {Şuradan içe aktarılıyor:}
 translate T ImportingIn {Oyunları içe aktar}
+translate T ChessBaseDatabases {ChessBase veritabanları}
+translate T ConvertFolderTitle {Bir Klasörü Scid Veritabanlarına Dönüştürme}
+translate T SourceFolder {Kaynak klasörü:}
+translate T DestinationFolder {Hedef klasör:}
+translate T KeepFolderStructure {Klasör yapısını koru}
+translate T KeepFolderStructureHelp {Kaynağın her alt klasörü, hedefteki aynı alt klasörü alır.}
+translate T AllInOneFolder {Hepsi tek bir klasörde}
+translate T AllInOneFolderHelp {Her veritabanı doğrudan hedef klasöre gider; tekrarlanan isimler _2, _3 alır...}
+translate T ConvertFolderNote {Alt klasörler dahil her .pgn, .2cbh ve .cbh dosyası yeni bir Scid veritabanı (.si5) haline gelir. Zaten hedefte bulunan veritabanlarına dokunulmaz.}
+translate T Convert {Dönüştürmek}
+translate T ChooseBothFolders {Mevcut bir kaynak klasörü ve mevcut bir hedef klasörü seçin.}
+translate T AlreadyExistsSkipped {atlandı, zaten var}
+translate T CannotRemoveFile {Kısmi bir veritabanı dosyası kaldırılamadı:}
+translate T ConvertFolderDone {Oluşturulan veritabanları: %d, atlandı: %d, başarısız oldu: %d.}
+translate T PgnAndChessBase {PGN ve ChessBase dosyaları}
+translate T ImportErrorsWarnings {Hatalar/uyarılar:}
+translate T NoImportErrorsWarnings {hiçbir hata veya uyarı olmadan.}
 translate T UseLastTag {Son\noyunun etiketlerini kullan}
 translate T Random {Rastgele}
 translate T BackToMainline {Ana hatta geri dön}
@@ -2109,7 +2387,6 @@ translate T BatchAnnotate {Toplu Açıklama Ekleme}
 translate T BatchEngineSelection {Motor Seçimi}
 translate T BatchChessEngine {Satranç Motoru:}
 translate T BatchNumberOfInstances {Örnek Sayısı:}
-translate T BatchGameReview {Oyun İncelemesi}
 translate T BatchTimePerMove {Hareket başına süre (sn):}
 translate T BatchAnnotateBlunders {Yalnızca hatalara açıklama ekleyin}
 translate T BatchBlunderThreshold {Hata eşiği:}
@@ -2153,6 +2430,10 @@ translate T ICCFConnect {Bağlamak}
 translate T ICCFClose {Kapalı}
 translate T ICCFUpdateGames {Oyunları Güncelle}
 translate T ICCFSendMoves {Hareket Gönder}
+translate T ICCFEvaluate {Değerlendirmek}
+translate T ICCFEvaluating {Oyunu değerlendirme %s ile ilgili %s...}
+translate T ICCFEvaluated {Değerlendirildi: %s hamle eklendi, %s atlandı, %s başarısız oldu}
+translate T ICCFEvaluateNoEngine {Motor mevcut değildir. Önce Motorları Yapılandır'daki F2 kısayoluna bir motor atayın.}
 translate T ICCFYourMessage {Mesajınız}
 translate T ICCFGameID {Oyun}
 translate T ICCFOpponent {Rakip}
@@ -2189,6 +2470,10 @@ translate T LSSConnect {Bağlamak}
 translate T LSSClose {Kapalı}
 translate T LSSUpdateGames {Oyunları Güncelle}
 translate T LSSSendMoves {Hareket Gönder}
+translate T LSSEvaluate {Değerlendirmek}
+translate T LSSEvaluating {Oyunu değerlendirme %s ile ilgili %s...}
+translate T LSSEvaluated {Değerlendirildi: %s hamle eklendi, %s atlandı, %s başarısız oldu}
+translate T LSSEvaluateNoEngine {Motor mevcut değildir. Önce Motorları Yapılandır'daki F2 kısayoluna bir motor atayın.}
 translate T LSSGamesList {Oyun Listesi}
 translate T LSSOpponentMessage {Rakibin Mesajı}
 translate T LSSYourMessage {Mesajınız}
@@ -2229,18 +2514,25 @@ translate T RtfImportError {RTF dosyası içe aktarılırken hata oluştu}
 translate T RtfNotScidFile {Bu dosya scidCommunity tarafından yorum formatıyla dışa aktarılmadı veya bozuk.}
 translate T RtfImportSuccess {Oyun başarıyla pano veritabanına aktarıldı.}
 translate T RtfImportSuccessMulti {%d oyun başarıyla pano veritabanına aktarıldı.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate T ReviewProgressTitle {İlerlemeyi gözden geçirin}
 translate T ReviewProgressIdle {Hiçbir inceleme yürütülmüyor}
 translate T ReviewProgressGameOf {oyun %s / %s}
 translate T ReviewProgressEngineWindow {Motor camları %s}
-translate T ReviewProgressAnalysisPane {Analiz panelleri %s}
 translate T ReviewProgressRapid {Hızlı açıklama ekleme}
 translate T FinishGameGameChanged {Oyunu Bitir çalışırken oyun değişti; hiçbir şey yazılmadı}
 translate T FinishGameAtEnd {Bitiş Oyunu ana çizginin sonundan başlar; ilk önce oyunun sonuna git}
+# CQL search:
+translate T CQLQuery {CQL sorgusu}
+translate T CQLQueryHint {CQL sorgusu, ör. cql() mate veya cql(:gamenumber 1 10) K. Ctrl+Enter arar.}
+translate T CQLQueryEmpty {Aramadan önce bir CQL sorgusu girin.}
+translate T CQLSearchFailed {CQL araması başarısız oldu:}
+translate T CQLUnreadableGames {%d oyun okunamadı}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2358,7 +2650,7 @@ set tips(T) {
     <a OpReport>açılış raporu</a>, belirli bir pozisyon hakkında daha fazla bilgi edinmek için harikadır. Ne kadar iyi puan aldığını, sık sık kısa çekilişlere yol açıp açmadığını ve ortak konumsal temaları görebilirsiniz.
   }
   {
-    <a Comment>yorum düzenleyicisini<a> kullanmanıza gerek kalmadan klavye kısayollarıyla en yaygın açıklama sembollerini (!, !?, +=, vb.) geçerli harekete veya konuma ekleyebilirsiniz; örneğin, "!" yazın. ardından "!" eklemek için Return tuşuna basın. ek açıklama sembolü. Ayrıntılar için <a Moves>Satranç hamlelerine girme</a> yardım sayfasına bakın.
+    <a Comment>yorum düzenleyicisini</a> kullanmanıza gerek kalmadan klavye kısayollarıyla en yaygın açıklama sembollerini (!, !?, +=, vb.) geçerli harekete veya konuma ekleyebilirsiniz; örneğin, "!" yazın. ardından "!" eklemek için Return tuşuna basın. ek açıklama sembolü. Ayrıntılar için <a Moves>Satranç hamlelerine girme</a> yardım sayfasına bakın.
   }
   {
     <a Tree>ağacı</a> ile bir veri tabanındaki açılışlara göz atıyorsanız, İstatistikler penceresini (kısayol: Ctrl+I) açarak mevcut açılışın son zamanlarda ve yüksek puan alan oyuncular arasında ne kadar iyi puan aldığına dair yararlı bir genel bakış görebilirsiniz.

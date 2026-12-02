@@ -102,8 +102,6 @@ menuText L EditFirst "Faceți prima variație" 5 \
   {Promovați o variantă pentru a fi primul în listă}
 menuText L EditMain "Promovați variația la linia principală" 21 \
   {Promovați o variație pentru a fi linia principală}
-menuText L EditTrial "Încercați Variation" 0 \
-  {Pornire/oprire modul de încercare, pentru testarea unei idei pe tablă}
 menuText L EditStrip "Bandă" 3 {Eliminați comentariile sau variațiile din acest joc}
 menuText L EditUndo "Anula" 0 {Anulați ultima modificare a jocului}
 menuText L EditRedo "Reface" 0 {Reface ultima schimbare de joc}
@@ -164,10 +162,13 @@ menuText L PlayTournament "Joacă turneul..." 0 \
 # Search Menu:
 menuText L Search "Căutare" 0
 menuText L SearchReset "Resetați filtrul" 0 {Resetați filtrul astfel încât toate jocurile să fie incluse}
+menuText L SearchResetAll "Resetați filtrele în toate bazele de date deschise" 0 {Includeți fiecare joc în filtrul fiecărei baze de date deschise}
 menuText L SearchNegate "Negați filtrul" 0 {Anulați filtrul pentru a include numai jocurile excluse}
 menuText L SearchCurrent "Consiliul actual..." 0 {Căutați poziția curentă a consiliului}
 menuText L SearchHeader "Antet..." 0 {Căutați informații după antet (jucător, eveniment etc.).}
 menuText L SearchMaterial "Material/Model..." 0 {Căutați materiale sau modele de tablă}
+menuText L SearchMoves "Se misca..." 0 {Căutați o secvență de mișcări în linia principală}
+menuText L SearchCQL "CQL..." 0 {Căutați cu o interogare Chess Query Language}
 menuText L SearchComments "Căutați comentarii..." 0 {Căutați comentariile jocurilor în filtrul curent}
 menuText L SearchUsing "Se utilizează fișierul de căutare..." 0 {Căutați folosind un fișier SearchOptions}
 
@@ -247,14 +248,13 @@ menuText L ToolsTracker "Piece Tracker"  6 {Deschideți fereastra Piece Tracker}
 menuText L ToolsTraining "Antrenamentul"  0 {Instrumente de antrenament (tactici, deschideri,...)}
 menuText L ToolsPlayVsEngine "Joacă împotriva motorului"  0 {Joacă un joc împotriva unui motor de șah}
 menuText L ToolsTrainOpenings "Deschideri"  0 {Antrenează-te cu un repertoriu}
-menuText L ToolsTrainReviewGame "Joc de recenzie"  0 {Ghiciți mișcările jucate într-un joc}
 menuText L ToolsTrainTactics "Tactici"  0 {Rezolvați tactici}
-menuText L ToolsTrainCalvar "Calculul variațiilor"  0 {Calculul variațiilor antrenamentului}
 menuText L ToolsTrainFindBestMove "Găsiți cea mai bună mișcare"  0 {Găsiți cea mai bună mișcare}
 menuText L ToolsTrainFics "Joacă pe FICS"  0 {Joacă pe freechess.org}
 menuText L ToolsEngineTournament "Turneu de motoare"  0 {Începeți un turneu între motoarele de șah}
 menuText L ToolsTimeAnalysis "Analiza timpului" 0 {Afișează graficul timpului ceasului pentru jocul curent}
 menuText L ToolsBookTuning "Tuning de carte" 0 {Tuning de carte}
+menuText L ToolsCtgConvert "Convertiți CTG în OBR..." 0 {Convertiți o carte ChessBase CTG într-o carte OpenBook Rich (.obr).}
 menuText L ToolsRapidAnnotate "Adnotă din graficul scorului" 0 {Scrieți evaluările și adnotările graficului scorului motorului în jocul curent (Ctrl+Shift+A)}
 menuText L ToolsDownloadTWIC "Descărcați jocurile TWIC" 0 {Descărcați cele mai recente jocuri The Week In Chess (TWIC).}
 menuText L ToolsConnectHardware "Conectați Hardware" 8 {Conectați hardware extern}
@@ -289,6 +289,8 @@ menuText L ToolsExpFilterRTF "Exportați filtrul în fișierul RTF..." 17 \
 menuText L ToolsImportOne "Importă un joc PGN..." 0 \
   {Importați un joc din text PGN}
 menuText L ToolsImportFile "Importați jocuri din fișiere PGN..." 7 {Importați jocuri din fișiere PGN}
+menuText L ToolsConvertFolder "Convertiți un folder în baze de date Scid..." 0 \
+  {Creați o bază de date Scid din fiecare fișier PGN și ChessBase dintr-un folder}
 menuText L FileImportRTF "Import joc RTF..." 0 \
   {Importați un joc dintr-un fișier RTF creat de scidCommunity}
 menuText L ToolsStartEngine1 "Porniți motorul 1" 13  {Porniți motorul 1}
@@ -298,6 +300,7 @@ menuText L ToolsCaptureBoard "Capturați tabloul curent..." 5  {Salvați tabloul
 # Play menu
 menuText L Play "Juca" 0
 menuText L LichessPuzzles "Puzzle-uri Lichess" 0 {Rezolvați puzzle-uri Lichess în mod interactiv}
+menuText L Woodpecker "Metoda ciocănitoarei" 0 {Antrenează tactici în cicluri: același set, mai rapid de fiecare dată}
 
 # --- Correspondence Chess
 menuText L CCResign "Demisiona" 1 {Demisia (nu prin e-mail)}
@@ -314,6 +317,8 @@ translate L OptionsBGW {Selectați textura pentru pătrate}
 translate L OptionsBoardGraphicsText {Selectați fișierele grafice pentru pătratele albe și negre:}
 menuText L OptionsBoardNames "Numele meu de jucător..." 0 {Editează-mi numele jucătorilor}
 menuText L OptionsExport "Exportator" 0 {Modificați opțiunile de export de text}
+menuText L OptionsExportPGNText "Textul fișierului PGN" 0
+menuText L OptionsExportHTMLText "Textul fișierului HTML" 0
 menuText L OptionsFonts "Fonturi" 0 {Schimbați fonturile}
 menuText L OptionsFontsRegular "Regulat" 0 {Schimbați fontul obișnuit}
 menuText L OptionsFontsMenu "Meniu" 0 {Schimbați fontul meniului}
@@ -357,6 +362,7 @@ menuText L OptionsMovesGlossOfDanger "Luciu de pericol cu ​​coduri de culoar
 translate L OptionsGlistWheelRows {Rânduri pe crestătură de roată}
 translate L OptionsMovesTreeDepth {Adâncimea de mutare a ferestrei arborelui implicit}
 translate L OptionsMovesEnginePvLength {Lungimea afișajului motorului PV}
+translate L OptionsMovesEngineHistory {Afișează istoricul căutărilor motorului}
 menuText L OptionsNumbers "Format de număr" 0 {Selectați formatul numărului}
 menuText L OptionsTheme "Temă" 0 {Schimbați aspectul interfeței}
 menuText L OptionsWindows "Windows" 0 {Opțiuni de fereastră}
@@ -365,6 +371,7 @@ menuText L OptionsResources "Resurse..." 0 {Alegeți fișierele de resurse și f
 menuText L OptionsWindowsDock "Ferestre de andocare" 0 {Ferestre de andocare (trebuie repornită)}
 menuText L OptionsWindowsSaveLayout "Salvați aspectul" 0 {Salvați aspectul}
 menuText L OptionsWindowsRestoreLayout "Restaurați aspectul" 0 {Restaurați aspectul}
+menuText L OptionsLayoutDefault "1 (implicit)" 0
 menuText L OptionsWindowsShowGameInfo "Afișează informații despre joc" 0 {Afișează informații despre joc}
 menuText L OptionsWindowsAutoLoadLayout "Încărcați automat primul aspect" 0 {Încărcați automat primul aspect la pornire}
 menuText L OptionsECO "Fișier ECO" 7 {Încărcați fișierul de clasificare ECO}
@@ -498,10 +505,10 @@ translate L LichessPuzzlesViewSolution {Vizualizați soluția}
 translate L LichessPuzzlesHintMsg {Uită-te la piesa de pe %s.}
 translate L LichessPuzzlesSolutionMsg {Soluție:\n%s}
 translate L LichessPuzzlesDifficulty {Dificultate:}
-translate L LichessPuzzlesDiffEasiest {Cel mai usor}
-translate L LichessPuzzlesDiffEasiestThenNormal {Cel mai ușor, apoi normal}
+translate L LichessPuzzlesDiffEasiest {Cel mai ușor}
+translate L LichessPuzzlesDiffEasier {Mai ușor}
 translate L LichessPuzzlesDiffNormal {Normal}
-translate L LichessPuzzlesDiffNormalThenHardest {Normal, apoi cel mai greu}
+translate L LichessPuzzlesDiffHarder {Mai greu}
 translate L LichessPuzzlesDiffHardest {Cel mai greu}
 translate L LichessPuzzlesColor {Joacă ca:}
 translate L LichessPuzzlesNextColor {Următoarea culoare a puzzle-ului:}
@@ -517,6 +524,233 @@ translate L LichessPuzzlesClock {Ceas}
 translate L LichessPuzzlesRated {Evaluat}
 translate L LichessPuzzlesGame {Joc}
 translate L LichessPuzzlesNoNew {Nu s-au găsit puzzle-uri noi pentru aceste setări.\n\nÎncercați să schimbați tema, dificultatea sau culoarea puzzle-ului.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate L WoodpeckerTitle {Metoda ciocănitoarei}
+translate L WoodpeckerColName {Set}
+translate L WoodpeckerColExercises {Exerciții}
+translate L WoodpeckerColCycle {Ciclu}
+translate L WoodpeckerColProgress {Acest ciclu}
+translate L WoodpeckerColLast {Ultima sesiune}
+translate L WoodpeckerColDays {Zile}
+translate L WoodpeckerColTime {Rezolvarea timpului}
+translate L WoodpeckerColResults {rezolvat/esuat}
+translate L WoodpeckerColPct {Scor}
+translate L WoodpeckerColDate {Data}
+translate L WoodpeckerColDuration {Durată}
+translate L WoodpeckerColPoints {Puncte}
+translate L WoodpeckerNew {Set nou...}
+translate L WoodpeckerOpenDatabase {Deschideți baza de date puzzle}
+translate L WoodpeckerTrain {Tren}
+translate L WoodpeckerEvaluate {Evalua...}
+translate L WoodpeckerStats {Statistici}
+translate L WoodpeckerDelete {Şterge}
+translate L WoodpeckerContinue {Continuați (Enter)}
+translate L WoodpeckerSessionOptions {Sesiune}
+translate L WoodpeckerAutoPause {Pauza dupa fiecare exercitiu}
+translate L WoodpeckerNoIdlePause {Nu face pauză când este inactiv (ceasul continuă să funcționeze)}
+translate L WoodpeckerPausedAfter {Întrerupt după exercițiu. Treceți prin soluție, apoi apăsați Continuare (Enter).}
+translate L WoodpeckerPause {Pauză}
+translate L WoodpeckerResume {Relua}
+translate L WoodpeckerEnd {Încheiați sesiunea}
+translate L WoodpeckerNoSets {Nu este încă setată: apăsați Set nou pentru a începe cu puzzle-urile incluse în Scid, pentru a descărca mai multe de pe Lichess sau pentru a folosi o carte PGN.}
+translate L WoodpeckerUnrated {%d de %d exercițiile nu au! / !! note: evaluați setul pentru a câștiga acele bonusuri (sesiunile anterioare sunt și ele remarcate).}
+translate L WoodpeckerCycleOver {Ciclu %d este completă. Odihnește-te până %s, apoi începe următorul ciclu, cu jumătate de zile.}
+translate L WoodpeckerCycleLine {Ciclu %d: %d/%d făcut, %d zile planificate, termen %s.}
+translate L WoodpeckerQuotaLine {Astăzi: %d de %d exercitii.}
+translate L WoodpeckerQuotaRaised {Sunteți puțin în urmă: ținta de astăzi este %d în loc de %d.}
+translate L WoodpeckerDeadlineMoved {După pauză, termenul a trecut %d zile, la %s; obiectivul zilnic este %d.}
+translate L WoodpeckerOverStretch {Ciclul a atins de două ori durata planificată: termenul limită rămâne la %s și obiectivul zilnic este %d.}
+translate L WoodpeckerDeleteAsk {Ștergeți setul „%s” cu baza de date și statisticile sale?}
+translate L WoodpeckerNewTitle {Set de ciocănitoare nou}
+translate L WoodpeckerName {Nume}
+translate L WoodpeckerFromLichess {Puzzle-uri de la Lichess}
+translate L WoodpeckerFromPuzzles {Puzzle-uri incluse cu Scid (puzzle-uri clasificate Lichess)}
+translate L WoodpeckerAdvanced {Avansat}
+translate L WoodpeckerUseLichess {Obțineți puzzle-uri de la Lichess în loc de seturile incluse}
+translate L WoodpeckerPicking {Alegerea puzzle-urilor...}
+translate L WoodpeckerShortAsk {Numai %d al %d puzzle-urile cerute sunt lăsate la nivelul tău printre cele incluse în Scid.
+
+Descărcați celălalt %d de la Lichess?
+
+Nu: setul este creat cu puzzle-urile găsite.}
+translate L WoodpeckerNoPuzzles {Nu a mai rămas niciun puzzle pentru acest nivel, temă și latură.}
+translate L WoodpeckerCount {Exerciții}
+translate L WoodpeckerDifficulty {Dificultate}
+translate L WoodpeckerTheme {Temă}
+translate L WoodpeckerThemeMix {Mixt (recomandat)}
+translate L WoodpeckerColor {Latura}
+translate L WoodpeckerColor_both {ambele}
+translate L WoodpeckerColor_white {Alb}
+translate L WoodpeckerColor_black {Negru}
+translate L WoodpeckerToken {Jeton de lichess}
+translate L WoodpeckerFromFile {Baza de date PGN sau Scid (de exemplu, o carte)}
+translate L WoodpeckerFileHelp {Fiecare joc care începe dintr-o poziție de pregătire devine un exercițiu: linia sa principală este soluția, variațiile sunt ignorate. Al autorului! si!! sunt păstrate.}
+translate L WoodpeckerDays1 {Primul ciclu (zile)}
+translate L WoodpeckerRestDays {Odihnă între cicluri (zile)}
+translate L WoodpeckerDaysHelp {Fiecare ciclu ulterior primește jumătate din zilele celui precedent: scopul este de a reduce la jumătate timpul de rezolvare pentru fiecare ciclu.}
+translate L WoodpeckerLoad {Despre %d exercitii pe zi pt %d zile.}
+translate L WoodpeckerLoadOneDay {Toate %d exerciții într-o singură zi.}
+translate L WoodpeckerLoadLeft {Despre %d exerciții pe zi pentru %d zile rămase.}
+translate L WoodpeckerCircle {Cercul interior...}
+translate L WoodpeckerCircleTitle {Cercul interior}
+translate L WoodpeckerCircleIntro {Nu este suficient timp pentru întregul set? Păstrează doar primele sale exerciții: ele devin ciclul tău, pe care să-l repeți de câte ori vrei, cu zilele și statisticile obișnuite de odihnă. Nu se șterge nimic: celelalte exerciții așteaptă până te decizi ce să faci cu ele.}
+translate L WoodpeckerCircleSize {Exerciții în cerc}
+translate L WoodpeckerCircleOf {de %d}
+translate L WoodpeckerCircleDaysLeft {Zile rămase în ciclu %d}
+translate L WoodpeckerCircleDaysNext {Zile pentru ciclu %d}
+translate L WoodpeckerCircleRest {Celelalte %d exercitii:}
+translate L WoodpeckerCircleKeep {Păstrați-i blocați în acest set}
+translate L WoodpeckerCircleMove {Mutați-le într-un set nou acum}
+translate L WoodpeckerCircleGive {Dă-le înapoi la puzzle-urile incluse}
+translate L WoodpeckerCircleKeepHelp {Recomandat. Ei rămân în platou cu ei! si!! și sunt lăsate în afara ciclurilor. Deschide-le mai târziu cu Cercul interior...: vin apoi după cerc.}
+translate L WoodpeckerCircleMoveHelp {Ei devin un set al lor, antrenat pe propriul program; acest set păstrează doar cercul.}
+translate L WoodpeckerCircleGiveHelp {Ei părăsesc acest set definitiv, iar un nou set îi poate atrage din nou. Statisticile tale despre ele rămân.}
+translate L WoodpeckerCircleOpenNow {Acest ciclu termină cercul, apoi continuă cu exercițiile deschise %d. Fiecare ciclu ulterior păstrează această ordine: mai întâi cercul, apoi ceilalți.}
+translate L WoodpeckerCircleOpenNext {Din ciclul %d fiecare ciclu are toate exercițiile %d: mai întâi cercul, apoi cele deschise.}
+translate L WoodpeckerCircleNewName {Numele noului set}
+translate L WoodpeckerCircleStart {Începe cercul}
+translate L WoodpeckerCircleState {Acest set antrenează un cerc interior: primul %d exercitii. Celelalte %d sunt blocate. Ce ar trebui să se întâmple cu ei?}
+translate L WoodpeckerCircleOpenHere {Deschide-le în acest set, după cerc}
+translate L WoodpeckerCircleOpenMove {Mutați-le într-un set nou}
+translate L WoodpeckerCircleOpenGive {Dă-le înapoi la puzzle-urile incluse}
+translate L WoodpeckerCircleOpen {Deschide}
+translate L WoodpeckerCircleGiveAsk {Da %d exerciții înapoi la puzzle-urile incluse? Ei părăsesc acest set definitiv (statisticile dvs. rămân), iar un nou set îi poate atrage din nou.}
+translate L WoodpeckerCirclePart {%s, partea 2}
+translate L WoodpeckerCircleNote {Cercul interior: antrenezi primele %d exerciții; %d mai multe sunt blocate (cercul interior... pentru a le deschide).}
+translate L WoodpeckerCircleNone {Acest ciclu are prea puține exerciții pentru un cerc interior.}
+translate L WoodpeckerCircleMoved {%d exerciții mutate în noul set "%s".}
+translate L WoodpeckerDanger {Zona de pericol}
+translate L WoodpeckerReset {Resetează statisticile...}
+translate L WoodpeckerResetTitle {Resetați statisticile}
+translate L WoodpeckerResetAsk {Începe"%s" din nou din ciclul 1, parca ar fi nou?
+
+Statisticile dvs. de până acum (%d exercițiile jucate) sunt arhivate în folderul setului, nu sunt șterse: „Restore statistics” le readuce. Exercițiile și lor! si!! stați așa cum sunt. Un cerc interior este eliminat, astfel încât ciclul este din nou întregul set.}
+translate L WoodpeckerResetDo {Resetați}
+translate L WoodpeckerRestore {Restabiliți statisticile pentru %s...}
+translate L WoodpeckerRestoreAsk {Aduceți înapoi statisticile puse deoparte pe %s?}
+translate L WoodpeckerRestoreSwap {Cele curente (%d exerciții jucate) sunt puse deoparte în locul lor, astfel încât să puteți comuta înapoi.}
+translate L WoodpeckerCreate {Crea}
+translate L WoodpeckerBadNumber {Nu este un număr valid: %s}
+translate L WoodpeckerNoDifficulty {Alegeți cel puțin o dificultate și un număr de exerciții.}
+translate L WoodpeckerDownloading {Se descarcă puzzle-uri de pe Lichess...}
+translate L WoodpeckerBuilding {Construirea bazei de date a setului...}
+translate L WoodpeckerCreateFailed {Setul nu a putut fi creat:
+%s}
+translate L WoodpeckerCreated {Setul creat: %d exercitii.}
+translate L WoodpeckerFewer {Lichess a dat %d dintre %d puzzle-uri cerute.}
+translate L WoodpeckerNoFile {Nu se poate citi %s}
+translate L WoodpeckerSkipped {%d jocurile au fost omise (nicio poziție de configurare sau nicio mișcare).}
+translate L WoodpeckerMarksIncluded {Cheia se mișcă! si!! sunt deja marcate, așa că puteți începe. Puteți evalua în continuare setul cu propriul motor din meniul său.}
+translate L WoodpeckerEvalRecommended {Evaluați-l acum cu recenzia? Recomandat cu tărie: marchează mișcările cheie! și !!, care câștigă puncte bonus. Durează aproximativ o secundă per exercițiu și poate fi făcut și mai târziu.}
+translate L WoodpeckerLevel_easiest {Cel mai usor}
+translate L WoodpeckerLevel_easier {Mai uşor}
+translate L WoodpeckerLevel_normal {Normal}
+translate L WoodpeckerLevel_harder {Mai tare}
+translate L WoodpeckerLevel_hardest {Cel mai greu}
+translate L WoodpeckerEvalBusy {Se execută deja o evaluare.}
+translate L WoodpeckerSomeAnnotated {Adnotările sunt deja prezente pe %d dintre exercițiile %d]. Completați-le pe celelalte cu recenzia sau suprascrieți totul cu recenzia?}
+translate L WoodpeckerComplete {Completați cu recenzia}
+translate L WoodpeckerOverwrite {Suprascrie cu recenzia}
+translate L WoodpeckerAllAnnotated {Toate exercițiile %d sunt deja adnotate, deci revizuirea este opțională. Suprascrieți notele autorului cu cele ale recenziei?}
+translate L WoodpeckerKeep {Păstrați adnotările}
+translate L WoodpeckerEvaluating {Evaluarea setului...}
+translate L WoodpeckerEvalPhase_deep {Revizuire: căutarea soluțiilor}
+translate L WoodpeckerEvalPhase_shallow {Recenzie: care mișcări sunt evidente}
+translate L WoodpeckerEvalPhase_write {Scrierea semnelor}
+translate L WoodpeckerEvalDone {Evaluare facuta: %d exerciții; %d miscari marcate! şi %d marcat !!, din %d se mișcă pentru a găsi.}
+translate L WoodpeckerNoEngine {Nu este configurat niciun motor UCI (Instrumente > Motoare).}
+translate L WoodpeckerEvalAsk {Evaluați %d exerciții cu acest motor:}
+translate L WoodpeckerOtherMode {Un alt antrenament sau joc este folosirea tablei.}
+translate L WoodpeckerDatabaseBusy {Baza de date a setului nu poate fi citită în timp ce un alt joc sau antrenament utilizează tabla. Termină, apoi încearcă din nou.}
+translate L WoodpeckerDatabaseUnsaved {Baza de date a setului are modificări nesalvate. Salvați-le sau aruncați-le înainte de a continua.}
+translate L WoodpeckerNoSlot {Nu există slot gratuit pentru baze de date pentru sesiune: închideți o bază de date și încercați din nou.
+(%s)}
+translate L WoodpeckerRestAsk {Zilele de odihnă se termină %s. Începe ciclul %d oricum?}
+translate L WoodpeckerUnratedShort {%d exercițiile nu sunt evaluate: acolo contează doar linia.}
+translate L WoodpeckerRes1 {rezolvate}
+translate L WoodpeckerRes2 {a eșuat}
+translate L WoodpeckerPacePer {pe exercițiu}
+translate L WoodpeckerPaceTarget {ţintă %s s}
+translate L WoodpeckerCardStreak {Streak}
+translate L WoodpeckerCardPoints {Puncte}
+translate L WoodpeckerCardDeadline {Termen limită}
+translate L WoodpeckerStreakSub {curat la rand}
+translate L WoodpeckerPointsSub {a posibilului}
+translate L WoodpeckerDaysLeft {zile rămase}
+translate L WoodpeckerExercise {Exercita %d de %d}
+translate L WoodpeckerWhiteToMove {Alb să se miște}
+translate L WoodpeckerBlackToMove {Negru să se miște}
+translate L WoodpeckerYourMove {Mișcarea ta.}
+translate L WoodpeckerSolved {Rezolvat!}
+translate L WoodpeckerFailed {A eșuat.}
+translate L WoodpeckerPoints {+%s / %s}
+translate L WoodpeckerNoMarks {(neevaluat: nu ! / !! bonus încă)}
+translate L WoodpeckerQuotaDone {Obiectivul de azi atins! Continuați sau terminați sesiunea.}
+translate L WoodpeckerSolutionShown {Treceți prin soluția de pe tablă sau de pe card, apoi apăsați Enter.}
+translate L WoodpeckerPaused {Întrerupt.}
+translate L WoodpeckerAutoPaused {Întrerupt: fără mișcare timp de două minute. Timpul de plecare nu contează.}
+translate L WoodpeckerSessionOver {Sesiune terminată}
+translate L WoodpeckerCycleComplete {Ciclu %d complet!}
+translate L WoodpeckerSumDate {Data}
+translate L WoodpeckerSumDuration {Durată}
+translate L WoodpeckerSumExercises {Exerciții finalizate}
+translate L WoodpeckerSumPoints {%s de %s puncte}
+translate L WoodpeckerSumAvg {Media pe exercițiu}
+translate L WoodpeckerSumQuota {Ținta de azi}
+translate L WoodpeckerSumCompare {Față de ciclul anterior: %d Mai repede, %d Mai lent, %d erori remediate, %d noi erori.}
+translate L WoodpeckerSumReview {Pentru a revizui: exerciții %s}
+translate L WoodpeckerCyclesTitle {Cicluri}
+translate L WoodpeckerSessionsTitle {Sesiuni}
+translate L WoodpeckerStatsNote {Punctele folosesc notele de evaluare %d. Sesiunile anterioare sunt renotate cu aceleași note, astfel încât ciclurile se compară în mod echitabil.}
+translate L WoodpeckerNoData {Niciun ciclu încă}
+translate L WoodpeckerChartLegend {bare: timp de rezolvare punctat: țintă (ciclul anterior înjumătățit)}
+translate L WoodpeckerTagline {Rezolvați același set din nou și din nou, mai repede de fiecare dată.}
+translate L WoodpeckerExit {Părăsiți sesiunea}
+translate L WoodpeckerMore {Mai multe exerciții}
+translate L WoodpeckerToday {Astăzi}
+translate L WoodpeckerCycleShort {Ciclu %d}
+translate L WoodpeckerDaysPlanned {%d zile planificate}
+translate L WoodpeckerExercisesShort {exercitii}
+translate L WoodpeckerDeadline {Termen limită %s}
+translate L WoodpeckerHidden {Soluția va apărea aici.}
+translate L WoodpeckerSumCycle {Ciclu}
+translate L WoodpeckerTokenSave {Salvați și verificați}
+translate L WoodpeckerTokenCreate {Creați un token (puzzle de domeniu: citiți)}
+translate L WoodpeckerTokenOk {✓ Token funcționează: %s.}
+translate L WoodpeckerTokenRating {Evaluare puzzle %s.}
+translate L WoodpeckerTokenNoScope {Acest simbol nu are puzzle: citiți domeniul de aplicare: creați unul cu linkul de mai sus.}
+translate L WoodpeckerTokenInvalid {Lichess nu cunoaște acest simbol.}
+translate L WoodpeckerTokenUnchecked {Jetonul nu a putut fi verificat (nici o conexiune?). Va fi folosit așa cum este.}
+translate L WoodpeckerTokenChecking {Se verifică jetonul...}
+translate L WoodpeckerTokenMissing {Nici un simbol? Funcționează și, cu ratingul puzzle introdus mai sus (profil Lichess, Puzzles). Descărcarea este mai lentă și pot apărea puzzle-uri pe care le-ați rezolvat deja pe Lichess; cu un jeton este mai rapid.}
+translate L WoodpeckerPreset_automatic {automat (mai usor)}
+translate L WoodpeckerPreset_standard {Standard (recomandat)}
+translate L WoodpeckerPreset_challenge {Provocator}
+translate L WoodpeckerPreset_tough {Dur (mai ales peste nivelul tău)}
+translate L WoodpeckerPreset_custom {Personalizat...}
+translate L WoodpeckerPresetHelp_automatic {În mare parte tactici simple, pentru a le vedea deodată: primul scop al cărții.}
+translate L WoodpeckerPresetHelp_standard {Cu un sfert mai ușor, cel mai mult în jurul nivelului dvs., câteva mai greu - proporția dintre secțiunile Ușoare și Intermediare ale cărții.}
+translate L WoodpeckerPresetHelp_challenge {În jurul și peste nivelul tău, pentru jucători puternici (cum ar fi secțiunea Avansată a cărții).}
+translate L WoodpeckerPresetHelp_tough {În mare parte mult peste nivelul tău, pentru jucătorii puternici care vor să se întindă.}
+translate L WoodpeckerPresetHelp_custom {Alegeți singur cota fiecărui nivel de Lichess.}
+translate L WoodpeckerPresetRating {Nivelurile sunt raportate la evaluarea puzzle-ului dvs. Lichess (%s).}
+translate L WoodpeckerPresetNoRating {Nivelurile sunt relativ la evaluarea puzzle-ului dvs. Lichess.}
+translate L WoodpeckerRatingAsk {Evaluarea puzzle-ului tău Lichess}
+translate L WoodpeckerBadRating {Introduceți evaluarea puzzle-ului dvs. Lichess (400-3200): este în profilul dvs. Lichess, sub Puzzle-uri.}
+translate L WoodpeckerPresetStated {Nivelurile sunt raportate la evaluarea pe care ați introdus-o (%s).}
+translate L WoodpeckerDataDir {Dosarul de date Woodpecker Method (gol: al lui Scid)}
+translate L WoodpeckerNoDataDir {Dosarul de date Woodpecker nu poate fi găsit:\n%s\n\nUnitatea este conectată? Dosarul este setat în Opțiuni > Resurse.}
+translate L WoodpeckerDataDirMove {%d Seturile de ciocănitoare sunt în dosarul de date anterior:\n%s\n\nLe mutați în cel nou?\n%s\n\nNu: noul folder începe gol și seturile rămân acolo unde sunt.}
+translate L WoodpeckerDataDirHasSets {Noul folder de date conține deja seturi %d (sincronizate de la alt computer?):\n%s\n\nScid le folosește. Seturile dosarului anterior rămân în:\n%s}
+
+# Board screenshot
+menuText L ToolsScreenshot "Captură de ecran de la bord" 0 \
+  {Salvați poziția curentă a panoului ca imagine PNG}
+translate L ScreenshotTitle {Captură de ecran de la bord}
+translate L ScreenshotFileType {imagini PNG}
+translate L ScreenshotOverwrite {Un fișier cu acest nume există deja. Îl suprascrieți?}
+translate L ScreenshotError {Captura de ecran nu a putut fi salvată.}
+translate L ScreenshotSaved {Captură de ecran pe tablă salvată:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -624,6 +858,9 @@ translate L Preview {Previzualizare}
 translate L Revert {Reveni}
 translate L Rename {Redenumiți}
 translate L Save {Salva}
+translate L Presets {Presetări}
+translate L SavePreset {Salvați presetarea de căutare}
+translate L PresetName {Nume presetat:}
 translate L Search {Căutare}
 translate L Stop {Stop}
 translate L Store {Salvează}
@@ -678,6 +915,8 @@ translate L Deleted {Șters}
 translate L SearchResults {Rezultatele căutării}
 translate L OpeningTheDatabase {Deschiderea bazei de date}
 translate L Database {Baza de date}
+translate L MenuDatabaseSlot {Baza %d: %s}
+translate L MenuImportIntoSlot {în %d: %s}
 translate L Filter {Filtra}
 translate L noGames {fara jocuri}
 translate L allGames {toate jocurile}
@@ -694,6 +933,7 @@ translate L ImportStripComments {Eliminați comentariile din jocurile importate}
 translate L Clipbase {Clipbase}
 translate L NoWritableDatabases {Nu există baze de date inscriptibile deschise. Mai întâi deschideți sau creați o bază de date.}
 translate L Imported {Importat}
+translate L Updated {Actualizat}
 translate L Into {în}
 translate L Skipped {Sărit}
 translate L DuplicateGame {joc duplicat}
@@ -739,7 +979,7 @@ translate L PInfoMostWhite {Cele mai comune deschideri ca Alb}
 translate L PInfoMostBlack {Cele mai comune deschideri ca negru}
 translate L PInfoRating {Istoricul evaluărilor}
 translate L PInfoBio {Biografie}
-translate L PInfoEditRatings {Editați evaluările}
+translate L PInfoEditInfo {Editați informații}
 translate L PInfoEloFile {Fişier}
 
 # Tablebase information:
@@ -790,6 +1030,8 @@ menuText L TreeOptFastmode "Mod rapid" 0 {Mod rapid pentru actualizări (fără 
 menuText L TreeOptFastAndSlowmode "Mod rapid și lent" 0 {Modul rapid apoi modul lent pentru actualizări}
 menuText L TreeOptStartStop "Reîmprospătare automată" 0 {Comută reîmprospătarea automată a ferestrei arborelui}
 menuText L TreeOptLock "Blocare" 0 {Blocați/deblocați arborele în baza de date curentă}
+menuText L TreeOptAutoLoadMask "Încărcați automat ultima mască" 0 \
+  {Deschideți automat cea mai recentă mască folosită când se deschide o fereastră arborescentă}
 menuText L TreeOptTraining "Antrenamentul" 0 {Activați/dezactivați modul de antrenament arbore}
 menuText L TreeOptDepth "Mutați adâncimea" 0 {Numărul de jumătăți de mișcări de afișat în arbore (1-4)}
 menuText L TreeOptAutosave "Salvare automată a fișierului cache" 0 \
@@ -809,6 +1051,8 @@ translate L TreeTrainingMoveNotInBase {Această mutare nu se află în baza de d
 translate L LockTree {Blocare}
 translate L TreeDepth {Adâncimea copacului (jumătate de mișcări):}
 translate L TreeLocked {încuiat}
+translate L TreeTimingSearch {căutare}
+translate L TreeTimingStats {statistici}
 translate L TreeBest {Cel mai bun}
 translate L TreeBestGames {Cele mai bune jocuri cu copaci}
 translate L TreeFindAnyAnn {orice adnotare}
@@ -940,33 +1184,24 @@ translate L PgnOptColumn "Stil coloană (o mișcare pe linie)"
 translate L PgnOptSpace "Spațiu după Mutare numere"
 translate L PgnOptStripMarks "Scoateți codurile pătrate/săgeți colorate"
 translate L PgnOptBoldMainLine "Folosiți textul aldine pentru mutarea liniei principale"
+translate L PgnOptCenter "Centrare Mișcarea curentă"
 
 # Analysis window:
-translate L AddVariation {Adăugați o variație}
 translate L AddAllVariations {Adăugați toate variantele}
 translate L AddMove {Adăugați Mutare}
+translate L RemoveMove {Eliminați Mutare}
 translate L Annotate {Adnota}
-translate L ShowAnalysisBoard {Afișați panoul de analiză}
-translate L ShowInfo {Afișați informații despre motor}
 translate L FinishGame {Termină jocul}
-translate L FinishGameSlot2Warning {Slot pentru motor 2 este deja utilizat de o fereastră de analiză deschisă.\n\nFinish Game utilizează sloturile pentru motor 1 și 2 și poate prelua controlul asupra motorului respectiv. Continua?}
-translate L StopEngine {Opriți motorul}
 translate L StartEngine {Porniți motorul}
 translate L LockEngine {Blocați motorul în poziția curentă}
 translate L AnalysisCommand {Comanda de analiză}
 translate L PreviousChoices {Alegerile anterioare}
 translate L AnnotateTime {Timp pe mișcare în sec.}
-translate L AnnotateWhich {Adăugați variații}
 translate L AnnotateAll {Pentru mișcări de ambele părți}
-translate L AnnotateAllMoves {Adnotă toate mișcările}
 translate L AnnotateWhite {Numai pentru mișcările albe}
 translate L AnnotateBlack {Numai pentru mișcările negre}
-translate L AnnotateBlundersOnly {Când mutarea jocului este o gafă}
 translate L AnnotateBlundersOnlyScoreChange {Analiza raportează gafe, cu modificarea scorului de la/la:}
-translate L BlundersThreshold {Prag}
-translate L ScoreAllMoves {Punctează toate mișcările}
 translate L LowPriority {Prioritate scăzută a procesorului}
-translate L ClickHereToSeeMoves {Faceți clic aici pentru a vedea mișcările}
 translate L ConfigureInformant {Valorile informatorilor}
 translate L Informant!? {Interesanta miscare}
 translate L Informant? {Slabă mișcare}
@@ -976,8 +1211,6 @@ translate L Informant+= {Albul are un mic avantaj}
 translate L Informant+/- {Albul are un avantaj clar}
 translate L Informant+- {Albul are un avantaj decisiv}
 translate L Informant+-- {Albul are un avantaj zdrobitor}
-translate L AutoComment {Comentariu automat}
-translate L AutoCommentTooltip {Generați comentarii AI pentru poziția curentă}
 translate L AnalysisAutoCommentTooltip {Generați comentarii AI pentru întregul joc}
 translate L MoveLabelBest {Cea mai bună}
 translate L MoveLabelExcellent {Excelentă}
@@ -1012,9 +1245,9 @@ translate L ReviewVarLines {Variante de scris}
 translate L ReviewVarCp {Marja variantelor (cp)}
 translate L ReviewMoveWait {Așteaptă adâncimea analizei}
 translate L ReviewMovetime {Limită de timp (ms)}
+translate L ReviewCloudEval {Cloud pre-pass}
+translate L ReviewEstimatedRating {evaluare de performanță (din acest meci)}
 translate L ReviewOpeningMoves {Mișcări de deschidere}
-translate L StopNow {Stop now}
-translate L StopAfterThisGame {Stop after this game}
 translate L ReviewFromPreset {%s (din profilul motorului)}
 translate L ReviewProgress {Se analizează poziția %s din %s}
 translate L ReviewWaitForDepth {Se așteaptă adâncimea %s}
@@ -1031,7 +1264,7 @@ translate L ReviewCoachLevelLabel {Nivel}
 translate L ReviewCoachOpeningLabel {Deschidere}
 translate L ReviewCoachPhase {se mișcă %d-%d - precizie W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate L ReviewReportMarker {Revizuirea jocului}
-translate L ReviewReportSide {%s: precizie %s%%, ACPL %d, Elo estimat %d}
+translate L ReviewReportSide {%s: precizie %s%%, ACPL %d}
 translate L ReviewReportLabels {%s etichete: %s}
 translate L ReviewReportKeyMoments {Momente cheie: %s}
 translate L ReviewReportPhases {Faze: %s}
@@ -1048,6 +1281,25 @@ translate L OtherBookMoves {Cartea adversarului}
 translate L OtherBookMovesTooltip {Mișcări la care adversarul are răspuns}
 translate L Alphabetical {Alfabetic}
 translate L BookCount {Cărți}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate L ObrBookMove {Mişcare}
+translate L ObrBookGames {Jocuri}
+translate L ObrBookFrequency {Frecvenţă}
+translate L ObrBookScore {Scor}
+translate L ObrBookWDB {W/D/B%}
+translate L ObrBookElo {Elo}
+translate L ObrBookPerf {Perf}
+translate L ObrBookNoStats {(fără statistici)}
+translate L ObrBookDetail {%s  %d jocuri (frecvență %.1f%%): +%d =%d -%d scor (Alb/Remiză/Negru). %.1f%%  Elo %s  Perf %s  culoare %s  steaguri 0x%02X}
+translate L ObrColourRed {roşu}
+translate L ObrColourBlue {albastru}
+translate L ObrColourGreen {verde}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate L CtgChooseSource {Alegeți cartea CTG (.ctg): fișierele sale .cto și .ctb trebuie să fie în același folder}
+translate L CtgChooseDest {Alegeți unde să salvați cartea OBR (.obr)}
+translate L CtgConverting {Conversia}
+translate L CtgConvertDone {Carte salvată:}
 
 # Configure Engines dialog:
 translate L EngineList {Configurați motoarele}
@@ -1074,6 +1326,17 @@ translate L EngineClone {Creați o copie a motorului curent}
 translate L EngineDuplicate {Duplicare}
 translate L EngineDelete {Ștergeți motorul actual}
 translate L EngineOpenWindow {Deschideți fereastra motorului}
+translate L EngineShortcut {Comandă rapidă}
+translate L EngineShortcutNone {Nici unul}
+translate L EngineShortcutWindow {Fereastră %s (%s)}
+translate L EngineShortcutKeys {Tastele de comandă rapidă}
+translate L EngineShortcutKeysHelp {Alegeți cheia care pornește fiecare fereastră de motor. Apăsați Modificare..., apoi combinația de taste dorită. O cheie deja folosită de o altă comandă este refuzată.}
+translate L EngineShortcutChange {Schimba...}
+translate L EngineShortcutReset {Resetați la F2 și F3}
+translate L EngineShortcutPress {Apăsați noua combinație de taste pentru Fereastra Motor %s.\nEscape se anulează.}
+translate L EngineShortcutInUse {Cheia %s este deja folosit de o altă comandă. Alege altul.}
+translate L EngineShortcutUnsafe {Alegeți o tastă funcțională sau o combinație de taste care include Ctrl, Alt sau Command.}
+translate L EngineShortcutReserved {Cheia respectivă este rezervată de sistemul de operare sau de editarea textului. Alege altul.}
 
 # PGN window menus:
 menuText L PgnFile "Fişier" 0
@@ -1090,6 +1353,7 @@ menuText L PgnOptColumn "Stil coloană (o mișcare pe linie)" 1
 menuText L PgnOptSpace "Spațiu după Mutare numere" 1
 menuText L PgnOptStripMarks "Scoateți codurile pătrate/săgeți colorate" 1
 menuText L PgnOptBoldMainLine "Folosiți textul aldine pentru mutarea liniei principale" 4
+menuText L PgnOptCenter "Centrare Mișcarea curentă" 7
 menuText L PgnColor "Culori" 0
 menuText L PgnColorHeader "Antet..." 0
 menuText L PgnColorAnno "Adnotări..." 0
@@ -1173,7 +1437,6 @@ translate L GameLength {Durata jocului}
 translate L FindGamesWith {Găsiți jocuri cu steaguri}
 translate L StdStart {Pornire non-standard}
 translate L Promotions {Promoții}
-translate L Comments {Comentarii}
 translate L Variations {Variante}
 translate L Annotations {Adnotări}
 translate L DeleteFlag {Ștergeți steag}
@@ -1267,6 +1530,8 @@ translate L GsortStore {Magazin}
 translate L GsortLoad {Încărca}
 
 # menu shown with right mouse button down on game list.
+translate L GlistRemoveSelectedFromFilter {Eliminați jocurile selectate din filtru}
+translate L GlistExportSelected {Exportați jocurile selectate...}
 translate L GlistRemoveThisGameFromFilter  {Eliminați acest joc din Filtru}
 translate L GlistRemoveGameAndAboveFromFilter  {Eliminați jocul (și toate de mai sus) din Filtru}
 translate L GlistRemoveGameAndBelowFromFilter  {Eliminați jocul (și toate de sub el) din Filtru}
@@ -1391,6 +1656,9 @@ translate L Diagram {Diagramă}
 # Board search:
 translate L BoardSearch {Căutare de bord}
 translate L FilterOperation {Funcționare pe filtrul curent:}
+translate L SearchAllOpenDatabases {Toate bazele de date deschise}
+translate L SearchAllSkipped {Căutarea s-a oprit după o eroare. %d baze de date deschise nu au fost căutate.}
+translate L SearchResultGone {Partida din care provine acest rezultat nu mai este în acea bază de date.}
 translate L FilterAnd {ȘI (filtru de restricționare)}
 translate L FilterOr {SAU (Adaugă la filtru)}
 translate L FilterIgnore {IGNORE (Resetați filtrul)}
@@ -1401,6 +1669,10 @@ translate L SearchBoardFiles {Fișiere (același material, toți pionii pe acele
 translate L SearchBoardAny {Oricare (același material, pioni și piese oriunde)}
 translate L SearchInRefDatabase {Căutați în baza de date de referință}
 translate L LookInVars {Uită-te în variații}
+
+# Moves search:
+translate L MovesSearchHint {SAN se mișcă în ordine, de ex. e4 e5 Nf3. "?" se potrivește cu orice mișcare.}
+translate L LastMoveIsMate {Ultima mutare este prietene}
 
 # Material search:
 translate L MaterialSearch {Căutarea materialelor}
@@ -1452,6 +1724,7 @@ translate L PatternDarkFian {Fianchettos din pătrat întunecat (Bishop-b2 vs. B
 translate L PatternFourFian {Patru Fianchettos (Episcopi pe b2,g2,b7,g7)}
 
 # Game saving:
+translate L SaveExtraTagsHint {Etichete suplimentare: (exemplu format: Adnotator „Anand, V”)}
 translate L Today {Astăzi}
 translate L ClassifyGame {Clasifica jocul}
 
@@ -1643,6 +1916,7 @@ translate L NameEditSelect {Jocuri de editat}
 translate L NameEditReplace {Înlocui}
 translate L NameEditWith {cu}
 translate L NameEditMatches {Potriviri: apăsați Ctrl+1 până la Ctrl+9 pentru a selecta}
+translate L NameEditWildcard {Wildcard pentru nume: * = orice caracter (1* = începe cu 1, *Whelan = se termină cu Whelan)}
 
 # Check games window:
 translate L CheckGames {Verificați jocurile}
@@ -1691,6 +1965,17 @@ translate L IndentVariations {Variații de indentare}
 translate L ExportColumnStyle {Stil de coloană (o mișcare pe linie)}
 translate L ExportSymbolStyle {Stilul de adnotare simbolică:}
 translate L ExportStripMarks {Eliminați codurile pătrate/săgeți din comentarii}
+translate L OptionsExportEol {Terminații de rând:}
+translate L OptionsExportEolNative {Nativ}
+translate L OptionsPGNExport {Export PGN}
+translate L OptionsTagOrderIntro {Ordinea etichetelor PGN rămase când scrieți un joc. Lista cu șapte etichete este întotdeauna scrisă primul, conform standardului PGN.}
+translate L OptionsTagOrderStr {Lista cu șapte etichete (fixată): eveniment, site, dată, rotundă, alb, negru, rezultat}
+translate L OptionsTagOrderWhite {Evaluare albă}
+translate L OptionsTagOrderBlack {Evaluare neagră}
+translate L OptionsTagOrderOthers {Alte etichete}
+translate L OptionsTagOrderSort {Sortați alte etichete în ordine alfabetică (în caz contrar, ordinea originală)}
+translate L Up {Sus}
+translate L Down {Jos}
 
 # Goto game/move dialogs:
 translate L LoadGameNumber {Introduceți numărul jocului de încărcat:}
@@ -1877,12 +2162,19 @@ translate L ChooseTrainingBase {Alegeți baza de antrenament}
 translate L Thinking {Gândire}
 translate L AnalyzeDone {Analiza gata}
 translate L WinWonGame {Câștigă jocul câștigat}
+translate L TacticsEngineStartFail {Motorul de tactică nu a pornit: %s}
+translate L TacticsEngineGone {Motorul de tactică s-a oprit: %s}
+translate L TacticsNoAssessment {Motorul nu a returnat nicio evaluare pentru această poziție}
 translate L Lines {Linii}
 translate L ConfigureUCIengine {Configurați motorul UCI}
 translate L SpecificOpening {Deschidere specifica}
 translate L StartNewGame {Începeți un nou joc}
 translate L Opening {Deschidere}
 translate L StartFromCurrentPosition {Începeți de la poziția curentă}
+translate L ShowDigitalClock {Show digital clock}
+translate L ClockFromGame {Start from the time recorded in the game}
+translate L ClocksContinued {Clocks continued from the game}
+translate L ClocksRestarted {Clocks restarted}
 translate L FixedDepth {Adâncime fixă}
 translate L Nodes {Noduri}
 translate L Depth {Adâncime}
@@ -1894,9 +2186,6 @@ translate L TimeBonus {Timp + bonus}
 translate L TimeMin {min}
 translate L TimeSec {sec}
 translate L AllExercisesDone {Toate exercițiile făcute}
-translate L MoveOutOfBook {Mută-te din carte}
-translate L LastBookMove {Ultima mutare de carte}
-translate L AnnotateSeveralGames {De la joc real la joc:}
 translate L FindOpeningErrors {Găsiți erori de deschidere}
 translate L MarkTacticalExercises {Marcați exercițiile tactice}
 translate L UseBook {Folosește cartea}
@@ -1904,16 +2193,10 @@ translate L MultiPV {Variații multiple}
 translate L Hash {Memoria hash}
 translate L OwnBook {Folosește cartea motorului}
 translate L BookFile {Cartea de deschidere}
-translate L AnnotateVariations {Adnotați variațiile}
-translate L AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate L ShortAnnotations {Adnotări scurte}
-translate L addAnnotatorTag {Adăugați etichetă de adnotator}
 translate L AddScoreToShortAnnotations {Adăugați scor la adnotări}
 translate L AddScoreToAllMoves {Adaugă scor la toate mișcările}
 translate L Export {Export}
 translate L BookPartiallyLoaded {Cartea încărcată parțial}
-translate L Calvar {Calculul variațiilor}
-translate L ConfigureCalvar {Configurare}
 # Opening names used in tacgame.tcl
 translate L Reti {Reti}
 translate L English {engleză}
@@ -2018,25 +2301,6 @@ translate L FICSTerminalColor {Culoarea terminalului}
 translate L FICSTextColor {Culoarea textului}
 
 # Game review
-translate L GameReview {Revizuirea jocului}
-translate L GameReviewTimeExtended {Timp prelungit}
-translate L GameReviewMargin {Marja de eroare}
-translate L GameReviewAutoContinue {Continuare automată când mutarea este corectă}
-translate L GameReviewReCalculate {Utilizați timp prelungit}
-translate L GameReviewAnalyzingMovePlayedDuringTheGame {Analizând mișcarea jucată în timpul jocului}
-translate L GameReviewAnalyzingThePosition {Analizând poziţia}
-translate L GameReviewEnterYourMove {Introduceți mutarea dvs}
-translate L GameReviewCheckingYourMove {Îți verific mișcarea}
-translate L GameReviewYourMoveWasAnalyzed {Mișcarea ta a fost analizată}
-translate L GameReviewYouPlayedSameMove {Ai jucat aceeași mișcare ca în meci}
-translate L GameReviewScoreOfYourMove {Scorul mișcării tale}
-translate L GameReviewGameMoveScore {Scorul mutării jocului}
-translate L GameReviewEngineScore {Scorul motorului}
-translate L GameReviewYouPlayedLikeTheEngine {Ai jucat la fel de bine ca al motorului}
-translate L GameReviewNotEngineMoveButGoodMove {Nu mișcarea motorului, dar este și o mișcare bună}
-translate L GameReviewMoveNotGood {Această mișcare nu este bună, scorul este}
-translate L GameReviewMovesPlayedLike {Mișcările jucate ca}
-translate L GameReviewMovesPlayedEngine {Mișcările jucate ca un motor}
 
 # Correspondence Chess Dialogs:
 translate L CCDlgCGeneraloptions {Opțiuni generale}
@@ -2062,9 +2326,6 @@ translate L IESending {Mișcări trimise pentru}
 translate L IESynchronise {Sincroniza}
 translate L IERotate  {Roti}
 translate L IEUnableToStart {Imposibil de pornit Input Engine:}
-
-# Calculation of Variations
-translate L DoneWithPosition {Gata cu pozitia}
 
 translate L Board {Bord}
 translate L showGameInfo {Afișează informații despre joc}
@@ -2114,6 +2375,23 @@ translate L ImportPGN {Importați jocul PGN}
 translate L ImportingFiles {Importul fișierelor PGN în}
 translate L ImportingFrom {Import de la}
 translate L ImportingIn {Importă jocuri în}
+translate L ChessBaseDatabases {baze de date ChessBase}
+translate L ConvertFolderTitle {Convertiți un folder în baze de date Scid}
+translate L SourceFolder {Dosar sursă:}
+translate L DestinationFolder {Dosarul de destinație:}
+translate L KeepFolderStructure {Păstrați structura folderului}
+translate L KeepFolderStructureHelp {Fiecare subfolder al sursei primește același subdosar în destinație.}
+translate L AllInOneFolder {Toate într-un singur folder}
+translate L AllInOneFolderHelp {Fiecare bază de date merge direct în folderul de destinație; numele repetate primesc _2, _3...}
+translate L ConvertFolderNote {Fiecare fișier .pgn, .2cbh și .cbh, inclusiv subfolderele, devine o nouă bază de date Scid (.si5). Bazele de date aflate deja în destinație sunt lăsate neatinse.}
+translate L Convert {Convertit}
+translate L ChooseBothFolders {Alegeți un folder sursă existent și un folder de destinație existent.}
+translate L AlreadyExistsSkipped {omis, există deja}
+translate L CannotRemoveFile {Nu s-a putut elimina un fișier de bază de date parțial:}
+translate L ConvertFolderDone {Baze de date create: %d, a omis: %d, a eșuat: %d.}
+translate L PgnAndChessBase {Fișiere PGN și ChessBase}
+translate L ImportErrorsWarnings {Erori/avertismente:}
+translate L NoImportErrorsWarnings {fără erori sau avertismente.}
 translate L UseLastTag {Folosiți etichetele ultimului\njoc}
 translate L Random {Aleatoriu}
 translate L BackToMainline {Reveniți la linia principală}
@@ -2146,7 +2424,6 @@ translate L BatchAnnotate {Adnotare lot}
 translate L BatchEngineSelection {Selectarea motorului}
 translate L BatchChessEngine {Motor de șah:}
 translate L BatchNumberOfInstances {Număr de instanțe:}
-translate L BatchGameReview {Recenzia jocului}
 translate L BatchTimePerMove {Timp pe mișcare (sec):}
 translate L BatchAnnotateBlunders {Adnotați numai gafele}
 translate L BatchBlunderThreshold {Pragul de gafă:}
@@ -2190,6 +2467,10 @@ translate L ICCFConnect {Conectați-vă}
 translate L ICCFClose {Aproape}
 translate L ICCFUpdateGames {Actualizați jocuri}
 translate L ICCFSendMoves {Trimiteți mișcări}
+translate L ICCFEvaluate {Evalua}
+translate L ICCFEvaluating {Se evaluează jocul %s din %s...}
+translate L ICCFEvaluated {Evaluat: %s mișcări adăugate, %s a omis, %s a eșuat}
+translate L ICCFEvaluateNoEngine {Nu este disponibil niciun motor. Mai întâi, atribuiți un motor comenzii rapide F2 în Configurare motoare.}
 translate L ICCFYourMessage {Mesajul dvs}
 translate L ICCFGameID {Joc}
 translate L ICCFOpponent {Adversar}
@@ -2226,6 +2507,10 @@ translate L LSSConnect {Conectați-vă}
 translate L LSSClose {Aproape}
 translate L LSSUpdateGames {Actualizați jocuri}
 translate L LSSSendMoves {Trimiteți mișcări}
+translate L LSSEvaluate {Evalua}
+translate L LSSEvaluating {Se evaluează jocul %s din %s...}
+translate L LSSEvaluated {Evaluat: %s mișcări adăugate, %s a omis, %s a eșuat}
+translate L LSSEvaluateNoEngine {Nu este disponibil niciun motor. Mai întâi, atribuiți un motor comenzii rapide F2 în Configurare motoare.}
 translate L LSSGamesList {Lista de jocuri}
 translate L LSSOpponentMessage {Mesajul adversarului}
 translate L LSSYourMessage {Mesajul dvs}
@@ -2266,18 +2551,25 @@ translate L RtfImportError {Eroare la importarea fișierului RTF}
 translate L RtfNotScidFile {Acest fișier nu a fost exportat de scidCommunity cu formatarea comentariilor sau este corupt.}
 translate L RtfImportSuccess {Jocul a fost importat cu succes în baza de date clipboard.}
 translate L RtfImportSuccessMulti {%d jocuri importate în baza de date clipboard cu succes.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate L ReviewProgressTitle {Examinați progresul}
 translate L ReviewProgressIdle {Nu rulează nicio recenzie}
 translate L ReviewProgressGameOf {jocul %s din %s}
 translate L ReviewProgressEngineWindow {Geamuri motor %s}
-translate L ReviewProgressAnalysisPane {Panouri de analiză %s}
 translate L ReviewProgressRapid {Adnotare rapidă}
 translate L FinishGameGameChanged {jocul s-a schimbat în timp ce rula Finish Game; nu s-a scris nimic}
 translate L FinishGameAtEnd {Finish Game începe de la sfârșitul liniei principale; mergi mai întâi la sfârșitul jocului}
+# CQL search:
+translate L CQLQuery {Interogare CQL}
+translate L CQLQueryHint {Interogare CQL, de ex. cql() mate sau cql(:gamenumber 1 10) K. Ctrl+Enter caută.}
+translate L CQLQueryEmpty {Introduceți o interogare CQL înainte de a căuta.}
+translate L CQLSearchFailed {Căutarea CQL a eșuat:}
+translate L CQLUnreadableGames {%d partide nu au putut fi citite}
+}
+# end of english.tcl
 
 
 ############################################################

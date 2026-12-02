@@ -17,6 +17,7 @@
 */
 
 #include "scidbase.h"
+#include "codec_cb2.h"
 #include "codec_memory.h"
 #include "codec_pgn.h"
 #include "codec_scid4.h"
@@ -27,8 +28,14 @@
 #include "sortcache.h"
 #include "stored.h"
 #include <algorithm>
+#include <atomic>
 #include <cctype>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
+#include <string_view>
+#include <thread>
+#include <type_traits>
 #include <unordered_map>
 
 std::pair<ICodecDatabase*, errorT>
@@ -44,12 +51,15 @@ ICodecDatabase::open(Codec codec, fileModeT fMode, const char* filename,
 			return new CodecPgn();
 		case ICodecDatabase::SCID5:
 			return new CodecSCID5();
+		case ICodecDatabase::CB2:
+			break; // an import source only
 		}
-		ASSERT(0);
 		return nullptr;
 	};
 
 	auto obj = createCodec(codec);
+	if (!obj)
+		return {nullptr, ERROR_CodecUnsupFeat};
 	auto err = obj->dyn_open(fMode, filename, progress, idx, nb);
 	if (err != OK && err != ERROR_NameDataLoss) {
 		delete obj;
@@ -211,6 +221,12 @@ errorT scidBaseT::beginTransaction() {
 	if (err_open_) // Allow modifications only if open returned OK
 		return err_open_;
 
+	// A base-wide scan pumps UI events; a write dispatched from the callback
+	// (import, copy games, save, rename...) would resize the index and game
+	// file while the workers are reading them.
+	if (isBusy())
+		return ERROR_Busy;
+
 	if (isReadOnly())
 		return ERROR_FileReadOnly;
 
@@ -292,35 +308,75 @@ errorT scidBaseT::importGameHelper(const scidBaseT* srcBase, gamenumT gNum) {
 	return ERROR_FileRead;
 }
 
+namespace {
+
+/// Streams every game of @p src (a source with the interface that
+/// CodecProxy::parseGames() takes: CodecPgn or CodecCB2) into @p dest.
+/// @p errorMsg gets the source's errors and warnings.
+template <typename TSource>
+errorT importFromSource(ICodecDatabase& dest, TSource& src,
+                        const Progress& progress, std::string& errorMsg) {
+	uint64_t nChess960Errors = 0;
+	uint64_t nTooLong = 0;
+	std::vector<byte> buf;
+	auto res = CodecPgn::parseGames(progress, src, [&](Game& game) {
+		buf.clear();
+		auto [ie, tags] = game.Encode(buf);
+		auto err = dest.addGame(ie, tags, {buf.data(), buf.size()});
+		if constexpr (std::is_same_v<TSource, CodecCB2>) {
+			// A ChessBase game can carry more annotations than a Scid game
+			// holds (128 KB): keep its moves rather than stop the import.
+			if (err == ERROR_GameLengthLimit) {
+				++nTooLong;
+				game.strip(true, true, true);
+				buf.clear();
+				auto [ie2, tags2] = game.Encode(buf);
+				err = dest.addGame(ie2, tags2, {buf.data(), buf.size()});
+			}
+		}
+		if (err == ERROR_CodecChess960) {
+			++nChess960Errors;
+			err = OK;
+		}
+		return err;
+	});
+	errorMsg = src.parseErrors();
+	if (nChess960Errors) {
+		errorMsg.append("Ignored ");
+		errorMsg.append(std::to_string(nChess960Errors));
+		errorMsg.append(" chess960 game(s).\n");
+	}
+	if (nTooLong) {
+		errorMsg.append(std::to_string(nTooLong));
+		errorMsg.append(" game(s) too long for the database: imported without "
+		                "variations, comments and NAGs.\n");
+	}
+	return res;
+}
+
+} // namespace
+
 errorT scidBaseT::importGames(ICodecDatabase::Codec dbtype,
                               const char* filename, const Progress& progress,
                               std::string& errorMsg) {
-	ASSERT(dbtype == ICodecDatabase::PGN);
+	ASSERT(dbtype == ICodecDatabase::PGN || dbtype == ICodecDatabase::CB2);
 
 	if (auto errModify = beginTransaction())
 		return errModify;
 
-	CodecPgn pgn;
-	auto res = pgn.open(filename, FMODE_ReadOnly);
-	if (res == OK) {
-		uint64_t nChess960Errors = 0;
-		std::vector<byte> buf;
-		res = CodecPgn::parseGames(progress, pgn, [&](Game& game) {
-			buf.clear();
-			auto [ie, tags] = game.Encode(buf);
-			auto err = codec_->addGame(ie, tags, {buf.data(), buf.size()});
-			if (err == ERROR_CodecChess960) {
-				++nChess960Errors;
-				err = OK;
-			}
-			return err;
-		});
-		errorMsg = pgn.parseErrors();
-		if (nChess960Errors) {
-			errorMsg.append("Ignored ");
-			errorMsg.append(std::to_string(nChess960Errors));
-			errorMsg.append(" chess960 game(s).\n");
-		}
+	errorT res;
+	if (dbtype == ICodecDatabase::CB2) {
+		CodecCB2 cb2;
+		res = cb2.open(filename, FMODE_ReadOnly);
+		if (res == OK)
+			res = importFromSource(*codec_, cb2, progress, errorMsg);
+		else
+			errorMsg = cb2.parseErrors();
+	} else {
+		CodecPgn pgn;
+		res = pgn.open(filename, FMODE_ReadOnly);
+		if (res == OK)
+			res = importFromSource(*codec_, pgn, progress, errorMsg);
 	}
 
 	auto res_endTrans = endTransaction();
@@ -422,6 +478,13 @@ uint64_t nameHashOfUnknownId(idNumberT id) {
 	return hash;
 }
 
+// Combine the two player hashes. Used to limit the Link lookup to games
+// between the same two players, which avoids decoding the whole database
+// merely to find an updated version of one game.
+uint64_t combinePlayers(uint64_t whiteHash, uint64_t blackHash) {
+	return (whiteHash ^ blackHash) * kFnvPrime;
+}
+
 // Combine the individual fingerprint components into a single 64-bit key.
 uint64_t combineFingerprint(uint64_t whiteHash, uint64_t blackHash, dateT date,
                             resultT result) {
@@ -432,17 +495,97 @@ uint64_t combineFingerprint(uint64_t whiteHash, uint64_t blackHash, dateT date,
 	return key;
 }
 
+// True if a comment contains nothing but the clock/eval annotations that the
+// online sites write automatically. Any text the user added makes the copy
+// worth keeping rather than overwriting.
+bool isAutomaticComment(std::string_view comment) {
+	auto skipSpace = [&](size_t pos) {
+		while (pos < comment.size() &&
+		       std::isspace(static_cast<unsigned char>(comment[pos])))
+			++pos;
+		return pos;
+	};
+
+	size_t pos = 0;
+	while (true) {
+		pos = skipSpace(pos);
+		if (pos == comment.size())
+			return true;
+		if (comment[pos] != '[')
+			return false;
+
+		auto end = comment.find(']', pos + 1);
+		if (end == std::string_view::npos)
+			return false;
+		std::string_view token = comment.substr(pos + 1, end - pos - 1);
+		if (token.rfind("%clk ", 0) != 0 &&
+		    token.rfind("%eval ", 0) != 0 &&
+		    token.rfind("%emt ", 0) != 0)
+			return false;
+		pos = end + 1;
+	}
+}
+
+// True if the old copy has analysis the user would not want replaced: a
+// variation, a NAG, a coloured square/arrow, or a text comment. Clock and
+// evaluation comments written by chess.com/Lichess do not count.
+bool gameHasUserAnnotations(Game& game, const IndexEntry& ie) {
+	if (ie.GetVariationsFlag() || ie.GetNagsFlag())
+		return true;
+	for (const auto& pos : gamepos::collectPositions(game)) {
+		if (pos.RAVdepth > 0 || !pos.NAGs.empty())
+			return true;
+		if (!isAutomaticComment(pos.comment))
+			return true;
+	}
+	return false;
+}
+
+// Return the stable identity of an online game: the chess.com Link tag, or
+// the Lichess game URL stored in the Site tag. Empty for local PGNs.
+std::string gameLink(const Game& game) {
+	// Only a chess.com game URL. A generic Link tag could be a page shared by
+	// many games, which must not make them overwrite one another.
+	if (const char* link = game.FindExtraTag("Link"); link) {
+		if (std::strncmp(link, "https://www.chess.com/game/", 27) == 0 ||
+		    std::strncmp(link, "http://www.chess.com/game/", 26) == 0) {
+			return link;
+		}
+	}
+
+	// Only a Lichess game URL, not a study/tournament URL shared by many
+	// games. Lichess game ids are eight alphanumeric characters.
+	const char* site = game.GetSiteStr();
+	const char* lichess = nullptr;
+	if (site && std::strncmp(site, "https://lichess.org/", 20) == 0)
+		lichess = site + 20;
+	else if (site && std::strncmp(site, "http://lichess.org/", 19) == 0)
+		lichess = site + 19;
+	if (lichess && std::strlen(lichess) == 8 &&
+	    std::strspn(lichess,
+	                "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") ==
+	        8) {
+		return site;
+	}
+	return {};
+}
+
 } // namespace
 
 errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
                                    const char* filename,
                                    const Progress& progress,
                                    std::string& errorMsg, gamenumT& nImported,
-                                   gamenumT& nSkipped) {
+                                   gamenumT& nSkipped, gamenumT& nUpdated,
+                                   std::vector<gamenumT>& updatedGames) {
 	ASSERT(dbtype == ICodecDatabase::PGN);
 	nImported = 0;
 	nSkipped = 0;
+	nUpdated = 0;
+	updatedGames.clear();
 	gamenumT nRestored = 0;
+	gamenumT nKeptAnnotated = 0;
+	uint64_t nChess960Errors = 0;
 
 	if (auto errModify = beginTransaction())
 		return errModify;
@@ -473,6 +616,12 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 
 	std::vector<DupKey> index;
 	index.reserve(numGames);
+	// Existing games grouped by their two players. A game that changed while
+	// it was being played (or whose Result was corrected) keeps the same
+	// chess.com Link but may fail the exact fingerprint; this bucket lets us
+	// find it without decoding the whole database.
+	std::unordered_map<uint64_t, std::vector<gamenumT>> byPlayers;
+	byPlayers.reserve(std::min<size_t>(numGames, 100000));
 	for (gamenumT g = 0; g < numGames; ++g) {
 		if ((g & 0x1FFF) == 0 && !progress.report(g, numGames)) {
 			endTransaction();
@@ -489,6 +638,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		                        : nameHashOfUnknownId(blackId);
 		index.push_back(
 		    {combineFingerprint(wh, bl, ie->GetDate(), ie->GetResult()), g});
+		byPlayers[combinePlayers(wh, bl)].push_back(g);
 	}
 	std::sort(index.begin(), index.end());
 
@@ -496,6 +646,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	// duplicates within the batch itself.
 	struct BatchEntry {
 		std::vector<std::string> moves;
+		gamenumT gnum;
 	};
 	std::unordered_map<uint64_t, std::vector<BatchEntry>> batch;
 
@@ -529,16 +680,110 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		return res;
 	};
 
+	// Links of games added during this run, so a later record for the same
+	// online game can update the earlier one instead of adding a second copy.
+	std::unordered_map<std::string, gamenumT> batchLinks;
+
+	// Find an existing game with the same online identity. Only the games
+	// between the same two players are decoded, which keeps this cheap.
+	auto findLinked = [&](const std::string& link, uint64_t playersKey) {
+		auto bucket = byPlayers.find(playersKey);
+		if (bucket == byPlayers.end())
+			return INVALID_GAMEID;
+
+		gamenumT deletedMatch = INVALID_GAMEID;
+		for (auto gnum : bucket->second) {
+			const IndexEntry* ie = getIndexEntry(gnum);
+			Game existing;
+			if (getGame(*ie, existing) != OK)
+				continue;
+			if (gameLink(existing) != link)
+				continue;
+			if (!ie->GetDeleteFlag())
+				return gnum;
+			if (deletedMatch == INVALID_GAMEID)
+				deletedMatch = gnum;
+		}
+		return deletedMatch;
+	};
+
+	// Replace an existing game with the newly parsed version, preserving the
+	// user's flags and any extra tags the new PGN no longer carries. Comments
+	// and variations belong to the old move graph and are replaced with the
+	// incoming game's annotations (normally just the online clock comments).
+	auto updateExisting = [&](gamenumT gnum, Game& game, uint64_t whiteHash,
+	                          uint64_t blackHash, uint64_t& updatedKey) {
+		updatedKey = 0;
+		const IndexEntry oldIE = *getIndexEntry(gnum);
+		char flags[IndexEntry::IDX_NUM_FLAGS + 1] = {};
+		oldIE.GetFlagStr(flags, "WBMENPTKQ!?U123456");
+		game.SetScidFlags(flags);
+
+		Game oldGame;
+		if (getGame(oldIE, oldGame) == OK) {
+			if (gameHasUserAnnotations(oldGame, oldIE)) {
+				// Keep the user's analysis. Do not add a second copy either:
+				// the existing game already represents this Link.
+				if (oldIE.GetDeleteFlag()) {
+					IndexEntry restored = oldIE;
+					restored.SetDeleteFlag(false);
+					if (auto err = codec_->saveIndexEntry(restored, gnum))
+						return err;
+					idx->replaceEntry(restored, gnum);
+				}
+				++nKeptAnnotated;
+				++nSkipped;
+				return OK;
+			}
+			for (const auto& tag : oldGame.GetExtraTags()) {
+				if (game.FindExtraTag(tag.first.c_str()) == nullptr)
+					game.addTag(tag.first, tag.second);
+			}
+		}
+
+		std::vector<byte> buf;
+		auto [ie, tags] = game.Encode(buf);
+		const uint64_t newKey = combineFingerprint(
+		    whiteHash, blackHash, ie.GetDate(), ie.GetResult());
+		if (oldIE.GetNumHalfMoves() > ie.GetNumHalfMoves()) {
+			// Never replace a longer game with a shorter one. If the longer
+			// copy was marked deleted, bring it back instead.
+			if (oldIE.GetDeleteFlag()) {
+				IndexEntry restored = oldIE;
+				restored.SetDeleteFlag(false);
+				if (auto err = codec_->saveIndexEntry(restored, gnum))
+					return err;
+				idx->replaceEntry(restored, gnum);
+			}
+			++nSkipped;
+			return OK;
+		}
+
+		ie.SetDeleteFlag(false);
+		auto err = codec_->saveGame(ie, tags, {buf.data(), buf.size()}, gnum);
+		if (err == ERROR_CodecChess960) {
+			++nChess960Errors;
+			return OK;
+		}
+		if (err != OK)
+			return err;
+		++nUpdated;
+		updatedGames.push_back(gnum);
+		updatedKey = newKey;
+		return OK;
+	};
+
 	CodecPgn pgn;
 	auto res = pgn.open(filename, FMODE_ReadOnly);
 	if (res == OK) {
-		uint64_t nChess960Errors = 0;
 		std::vector<byte> buf;
 		res = CodecPgn::parseGames(progress, pgn, [&](Game& game) {
+			const uint64_t whiteHash = nameNormHash(game.GetWhiteStr());
+			const uint64_t blackHash = nameNormHash(game.GetBlackStr());
 			const uint64_t key = combineFingerprint(
-			    nameNormHash(game.GetWhiteStr()),
-			    nameNormHash(game.GetBlackStr()), game.GetDate(),
-			    game.GetResult());
+			    whiteHash, blackHash, game.GetDate(), game.GetResult());
+			const uint64_t playersKey = combinePlayers(whiteHash, blackHash);
+			const std::string link = gameLink(game);
 
 			auto moves = game.mainLineUCI();
 
@@ -570,6 +815,52 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 				return OK;
 			}
 
+			// The online game may already exist with different moves/result
+			// (e.g. a daily game imported while it was still in progress).
+			// Update that copy instead of adding another one.
+			if (!link.empty()) {
+				gamenumT linked = INVALID_GAMEID;
+				auto batchLink = batchLinks.find(link);
+				if (batchLink != batchLinks.end())
+					linked = batchLink->second;
+				else
+					linked = findLinked(link, playersKey);
+
+				if (linked != INVALID_GAMEID) {
+					uint64_t updatedKey = 0;
+					auto err = updateExisting(linked, game, whiteHash, blackHash,
+					                          updatedKey);
+					if (err != OK)
+						return err;
+					if (updatedKey != 0) {
+						// Subsequent games in this batch must compare against
+						// the updated moves/Result, not the replaced ones.
+						auto pos = std::lower_bound(
+						    index.begin(), index.end(), DupKey{updatedKey, linked},
+						    [](const DupKey& a, const DupKey& b) {
+							    return a.key < b.key;
+						    });
+						index.insert(pos, {updatedKey, linked});
+
+						for (auto it = batch.begin(); it != batch.end();) {
+							auto& entries = it->second;
+							entries.erase(
+							    std::remove_if(entries.begin(), entries.end(),
+							                   [&](const BatchEntry& entry) {
+								                   return entry.gnum == linked;
+							                   }),
+							    entries.end());
+							if (entries.empty())
+								it = batch.erase(it);
+							else
+								++it;
+						}
+						batch[updatedKey].push_back({moves, linked});
+					}
+					return OK;
+				}
+			}
+
 			buf.clear();
 			auto [ie, tags] = game.Encode(buf);
 			auto err = codec_->addGame(ie, tags, {buf.data(), buf.size()});
@@ -581,10 +872,19 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 				return err;
 
 			++nImported;
-			batch[key].push_back({std::move(moves)});
+			if (!link.empty())
+				batchLinks[link] = this->numGames() - 1;
+			batch[key].push_back(
+			    {std::move(moves), this->numGames() - 1});
 			return OK;
 		});
 		errorMsg = pgn.parseErrors();
+		if (nKeptAnnotated) {
+			errorMsg.append("Kept ");
+			errorMsg.append(std::to_string(nKeptAnnotated));
+			errorMsg.append(
+			    " annotated existing game(s) unchanged instead of overwriting them.\n");
+		}
 		if (nRestored) {
 			errorMsg.append("Restored ");
 			errorMsg.append(std::to_string(nRestored));
@@ -871,102 +1171,261 @@ scidBaseT::Stats::getEcoStats(const char* ecoStr) const {
 	return 0;
 }
 
-std::vector<TreeNode> scidBaseT::getTreeStat(const HFilter& filter, int moveDepth) const {
+namespace {
+
+// Each FullMove is a uint32_t; pack up to 4 of them into a uint64_t pair used
+// as a hash-map key so lookup is O(1) instead of O(number of nodes).
+// We use two uint64_t words to cover all 4 moves (128 bits total).
+struct MoveSeqKey {
+	uint64_t lo = 0; // moves 0-1
+	uint64_t hi = 0; // moves 2-3
+	bool operator==(const MoveSeqKey& o) const noexcept {
+		return lo == o.lo && hi == o.hi;
+	}
+};
+struct MoveSeqKeyHash {
+	size_t operator()(const MoveSeqKey& k) const noexcept {
+		// FNV-1a-inspired combine
+		size_t h = k.lo ^ (k.lo >> 33);
+		h ^= (k.hi * 0xff51afd7ed558ccdULL);
+		return h;
+	}
+};
+
+MoveSeqKey makeMoveSeqKey(const FullMove* seq, int size) {
+	MoveSeqKey k;
+	uint32_t words[4] = {0, 0, 0, 0};
+	for (int i = 0; i < size && i < 4; ++i) {
+		static_assert(sizeof(FullMove) == sizeof(uint32_t));
+		std::memcpy(&words[i], &seq[i], sizeof(uint32_t));
+	}
+	k.lo = (static_cast<uint64_t>(words[0]) << 32) | words[1];
+	k.hi = (static_cast<uint64_t>(words[2]) << 32) | words[3];
+	return k;
+}
+
+// Partial results accumulated by one worker thread.
+struct TreeStatAccumulator {
+	std::unordered_map<MoveSeqKey, size_t, MoveSeqKeyHash> index;
+	std::vector<TreeNode> nodes;
+};
+
+unsigned treeStatThreads(gamenumT n) {
+	unsigned maxThreads = std::thread::hardware_concurrency();
+	// An explicit count is honoured as-is (tests and benchmarks use this to
+	// compare the serial and parallel paths on a small base).
+	if (const char* env = std::getenv("SCID_TREE_THREADS")) {
+		long v = std::strtol(env, nullptr, 10);
+		if (v > 0) maxThreads = static_cast<unsigned>(v);
+	} else {
+		maxThreads = std::min(maxThreads, static_cast<unsigned>(n / (128 * 1024)));
+	}
+	// The per-thread partial maps are merged at the end, so keep the number
+	// of shards moderate even on machines with many cores.
+	if (maxThreads > 16) maxThreads = 16;
+	return std::max(1u, maxThreads);
+}
+
+bool accumulateTreeStats(const scidBaseT& base, const HFilter& filter,
+                         int moveDepth, gamenumT begin, gamenumT end,
+                         TreeStatAccumulator& acc, std::atomic<gamenumT>* done,
+                         std::atomic<unsigned>* filled,
+                         std::atomic<bool>* stop, const byte* snapshot,
+                         const Progress* progress, gamenumT total) {
+	constexpr gamenumT REP_FREQ = 32 * 1024;
+	gamenumT rep = 0;
+	FullMove seq[4];
+
+	// Snapshot this range before any progress is reported. The progress
+	// callback pumps Tcl events, so a re-entrant search could otherwise
+	// rewrite the filter while the workers are reading it. In the parallel
+	// path the monitor waits for every worker to reach this point before
+	// pumping events; in the serial path the caller passes the snapshot.
+	std::vector<byte> flags;
+	if (filled) {
+		flags.resize(end - begin);
+		for (gamenumT i = begin; i < end; ++i) flags[i - begin] = filter.get(i);
+		filled->fetch_add(1, std::memory_order_release);
+		filled->notify_all();
+	}
+
+	for (gamenumT gnum = begin; gnum < end; ++gnum) {
+		if (stop && stop->load(std::memory_order_acquire))
+			break;
+
+		const uint ply = snapshot ? snapshot[gnum] : flags[gnum - begin];
+		if (ply != 0) {
+			const uint pos = ply - 1;
+			const IndexEntry* ie = base.getIndexEntry(gnum);
+
+			// Extract move sequence of length moveDepth (or shorter if the
+			// game ends). The fixed array avoids a heap allocation per game.
+			int count = 0;
+			for (int depth = 0; depth < moveDepth; ++depth) {
+				// StoredLine is in memory; only fall back to the game body
+				// when the index does not carry this move.
+				FullMove move = StoredLine::getMove(ie->GetStoredLineCode(),
+				                                    pos + depth);
+				if (!move)
+					move = base.getGame(ie).getMove(pos + depth);
+				if (!move)
+					break;
+				seq[count++] = move;
+			}
+
+			if (count != 0) {
+				const MoveSeqKey key = makeMoveSeqKey(seq, count);
+				auto [mapIt, inserted] = acc.index.emplace(key, acc.nodes.size());
+				if (inserted) {
+					acc.nodes.emplace_back(
+					    std::vector<FullMove>(seq, seq + count));
+				}
+				TreeNode& node = acc.nodes[mapIt->second];
+				node.add(ie->GetResult(), ie->GetWhiteElo(),
+				         ie->GetBlackElo(), ie->GetYear());
+				node.lengthSum += (ie->GetNumHalfMoves() + 1) / 2;
+				node.lengthCount++;
+			}
+		}
+
+		++rep;
+		if (done && rep % REP_FREQ == 0) {
+			done->fetch_add(REP_FREQ, std::memory_order_relaxed);
+			done->notify_one();
+		}
+		// Serial path: the calling thread is the worker, so report directly.
+		if (progress && rep % REP_FREQ == 0 &&
+		    !progress->report(gnum + 1, total)) {
+			return false;
+		}
+	}
+
+	if (done) {
+		done->fetch_add(rep % REP_FREQ, std::memory_order_relaxed);
+		done->notify_one();
+	}
+	if (progress && !progress->report(end, total))
+		return false;
+	return true;
+}
+
+} // namespace
+
+std::vector<TreeNode> scidBaseT::getTreeStat(const HFilter& filter,
+                                             int moveDepth,
+                                             const Progress& progress,
+                                             bool* cancelled) const {
 	std::vector<TreeNode> res;
+	if (cancelled) *cancelled = false;
+
+	// The progress callback pumps UI events; keep the base from being closed
+	// while the workers use it.
+	BusyGuard busy(*this);
+
+	// Base-wide scan: let the OS read ahead instead of faulting one page at
+	// a time (the mapping is otherwise in MADV_RANDOM mode).
+	ScanModeGuard scan(*this);
 
 	// Clamp moveDepth to valid range [1, 4]
 	if (moveDepth < 1) moveDepth = 1;
 	if (moveDepth > 4) moveDepth = 4;
 
-	// Each FullMove is a uint32_t; pack up to 4 of them into a uint64_t pair
-	// used as a hash-map key so lookup is O(1) instead of O(number of nodes).
-	// We use two uint64_t words to cover all 4 moves (128 bits total).
-	struct MoveSeqKey {
-		uint64_t lo = 0; // moves 0-1
-		uint64_t hi = 0; // moves 2-3
-		bool operator==(const MoveSeqKey& o) const noexcept {
-			return lo == o.lo && hi == o.hi;
+	const gamenumT n = numGames();
+	if (n == 0) return res;
+
+	const unsigned nThreads = treeStatThreads(n);
+	if (nThreads <= 1) {
+		// Snapshot the filter before reporting progress: the callback pumps
+		// Tcl events, which may start a search that rewrites it.
+		std::vector<byte> flags(n);
+		for (gamenumT i = 0; i < n; ++i) flags[i] = filter.get(i);
+		TreeStatAccumulator acc;
+		const bool ok =
+		    accumulateTreeStats(*this, filter, moveDepth, 0, n, acc, nullptr,
+		                        nullptr, nullptr, flags.data(), &progress, n);
+		if (!ok) {
+			if (cancelled) *cancelled = true;
+			return {};
 		}
-	};
-	struct MoveSeqKeyHash {
-		size_t operator()(const MoveSeqKey& k) const noexcept {
-			// FNV-1a-inspired combine
-			size_t h = k.lo ^ (k.lo >> 33);
-			h ^= (k.hi * 0xff51afd7ed558ccdULL);
-			return h;
+		res = std::move(acc.nodes);
+	} else {
+		std::vector<TreeStatAccumulator> accs(nThreads);
+		std::atomic<gamenumT> done{0};
+		std::atomic<unsigned> filled{0};
+		std::atomic<bool> stop{false};
+		std::vector<std::thread> jobs;
+		jobs.reserve(nThreads);
+		for (unsigned i = 0; i < nThreads; ++i) {
+			const gamenumT begin = static_cast<gamenumT>(
+			    static_cast<uint64_t>(i) * n / nThreads);
+			const gamenumT end = static_cast<gamenumT>(
+			    static_cast<uint64_t>(i + 1) * n / nThreads);
+			jobs.emplace_back(accumulateTreeStats, std::cref(*this),
+			                  std::cref(filter), moveDepth, begin, end,
+			                  std::ref(accs[i]), &done, &filled, &stop, nullptr,
+			                  nullptr, n);
 		}
-	};
-	auto makeKey = [](const std::vector<FullMove>& seq) -> MoveSeqKey {
-		MoveSeqKey k;
-		// Each FullMove is 32 bits; pack two per 64-bit word.
-		// FullMove stores m_ as uint32_t; we reach it via memcpy-safe cast.
-		uint32_t words[4] = {0, 0, 0, 0};
-		for (size_t i = 0; i < seq.size() && i < 4; ++i) {
-			static_assert(sizeof(FullMove) == sizeof(uint32_t));
-			std::memcpy(&words[i], &seq[i], sizeof(uint32_t));
+
+		// Wait for every range to be snapshotted before reporting progress:
+		// report() pumps the UI event loop, which may start another filter
+		// write on this base.
+		unsigned nFilled = filled.load(std::memory_order_acquire);
+		while (nFilled != nThreads) {
+			filled.wait(nFilled, std::memory_order_acquire);
+			nFilled = filled.load(std::memory_order_acquire);
 		}
-		k.lo = (static_cast<uint64_t>(words[0]) << 32) | words[1];
-		k.hi = (static_cast<uint64_t>(words[2]) << 32) | words[3];
-		return k;
-	};
 
-	// Map from packed move-sequence key -> index into res
-	std::unordered_map<MoveSeqKey, size_t, MoveSeqKeyHash> nodeIndex;
-
-	for (gamenumT gnum = 0, n = numGames(); gnum < n; gnum++) {
-		uint ply = filter.get(gnum);
-		if (ply == 0)
-			continue;
-		else
-			ply--;
-
-		const IndexEntry* ie = getIndexEntry(gnum);
-
-		// Extract move sequence of length moveDepth (or shorter if game ends)
-		std::vector<FullMove> moveSequence;
-		moveSequence.reserve(moveDepth);
-
-		// Try to get moves from StoredLine first (faster), then from full game
-		for (int depth = 0; depth < moveDepth; depth++) {
-			FullMove move = StoredLine::getMove(ie->GetStoredLineCode(), ply + depth);
-			if (!move) {
-				// StoredLine doesn't have this move, get from full game
-				auto gameView = getGame(ie);
-				move = gameView.getMove(ply + depth);
-			}
-
-			if (!move) {
-				// Game ends before reaching desired depth
+		gamenumT reported = 0;
+		while (reported != n) {
+			done.wait(reported, std::memory_order_relaxed);
+			reported = done.load(std::memory_order_relaxed);
+			if (!progress.report(reported, n)) {
+				stop.store(true, std::memory_order_release);
 				break;
 			}
+		}
+		for (auto& job : jobs) job.join();
 
-			moveSequence.push_back(move);
+		if (stop.load(std::memory_order_acquire)) {
+			if (cancelled) *cancelled = true;
+			return {};
 		}
 
-		// Skip if no moves found (shouldn't happen, but be safe)
-		if (moveSequence.empty())
-			continue;
-
-		// O(1) lookup / insert via hash map
-		MoveSeqKey key = makeKey(moveSequence);
-		auto [mapIt, inserted] = nodeIndex.emplace(key, res.size());
-		if (inserted) {
-			res.emplace_back(moveSequence);
+		// Merge the shards. The first shard keeps its nodes; the others are
+		// folded into it or appended as new nodes.
+		res = std::move(accs[0].nodes);
+		auto& index = accs[0].index;
+		for (unsigned i = 1; i < nThreads; ++i) {
+			for (auto& node : accs[i].nodes) {
+				const MoveSeqKey key = makeMoveSeqKey(
+				    node.moves.data(), static_cast<int>(node.moves.size()));
+				auto [mapIt, inserted] = index.emplace(key, res.size());
+				if (inserted)
+					res.push_back(std::move(node));
+				else
+					res[mapIt->second].merge(node);
+			}
 		}
-		res[mapIt->second].add(ie->GetResult(), ie->GetWhiteElo(),
-		                       ie->GetBlackElo(), ie->GetYear());
-		res[mapIt->second].lengthSum +=
-		    (ie->GetNumHalfMoves() + 1) / 2;
-		res[mapIt->second].lengthCount++;
 	}
 
-	std::sort(res.begin(), res.end(), TreeNode::cmp_ngames_desc());
+	// Most games first; ties are broken on the move sequence so the output
+	// does not depend on the order of the games in the database.
+	std::sort(res.begin(), res.end(), [](auto const& a, auto const& b) {
+		if (a.freq[0] != b.freq[0]) return a.freq[0] > b.freq[0];
+		const size_t common = std::min(a.moves.size(), b.moves.size());
+		for (size_t i = 0; i < common; ++i) {
+			if (!(a.moves[i] == b.moves[i]))
+				return a.moves[i].getSAN() < b.moves[i].getSAN();
+		}
+		return a.moves.size() < b.moves.size();
+	});
 	return res;
 }
 
 std::vector<scidBaseT::TreeNAGEntry>
 scidBaseT::getTreeNAGs(const HFilter& filter, eloT minElo) const {
 	std::vector<TreeNAGEntry> results;
+	ScanModeGuard scan(*this);
 	std::map<std::string, std::map<byte, uint>> nagHist;
 	std::map<std::string, std::pair<uint64_t, uint>> eloData;
 

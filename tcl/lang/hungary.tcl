@@ -63,8 +63,6 @@ menuText H EditFirst "Elsõ változattá tesz" 0 \
   {Elsõ helyre teszi a változatot a listán.}
 menuText H EditMain "Fõváltozattá tesz" 0 \
   {A változatot fõváltozattá lépteti elõ.}
-menuText H EditTrial "Próbáld ki a Variációt" 0 \
-  {Próbaüzem indítása/leállítása egy ötlet teszteléséhez a fórumon}
 menuText H EditStrip "Lecsupaszít" 2 {Eltávolítja a megjegyzéseket vagy a változatokat ebbõl a játszmából.}
 menuText H EditUndo "Visszavonás" 0 {Az utolsó játékmódosítás visszavonása}
 menuText H EditRedo "Újra" 0 {Hajtsa végre a legutóbbi játékmódosítást}
@@ -126,10 +124,13 @@ menuText H PlayTournament "Játssz versenyt..." 0 \
 # Search Menu:
 menuText H Search "Keresés" 0
 menuText H SearchReset "Szûrõ törlése" 6 {Alaphelyzetbe hozza a szûrõt, hogy az összes játszma benne legyen.}
+menuText H SearchResetAll "Állítsa vissza a szűrőket az összes nyílt adatbázisban" 0 {Tartalmazzon minden játékot minden nyitott adatbázis szűrőjében}
 menuText H SearchNegate "Szûrõ negálása" 6 {Negálja a szûrõt, hogy csak a kizárt játszmák legyenek benne.}
 menuText H SearchCurrent "Aktuális állás..." 0 {A táblán lévõ állást keresi.}
 menuText H SearchHeader "Fejléc..." 0 {Keresés fejléc (játékos, esemény, stb.) alapján}
 menuText H SearchMaterial "Anyag/szerkezet..." 6 {Keresés anyag vagy állásszerkezet alapján}
+menuText H SearchMoves "Mozdul..." 0 {Keressen egy mozdulatsort a fő sorban}
+menuText H SearchCQL "CQL..." 0 {Keresés Chess Query Language lekérdezéssel}
 menuText H SearchComments "Keresés a megjegyzésekben..." 0 {Keresés a játékok megjegyzései között az aktuális szűrőben}
 menuText H SearchUsing "Keresõfájl használata..." 0 {Keresés SearchOptions fájl használatával}
 
@@ -211,14 +212,13 @@ menuText H ToolsTracker "Figurakövetõ"  0 {Kinyitja/becsukja a figurakövetõ 
 menuText H ToolsTraining "Edzés"  0 {Segédeszközök edzéshez (taktika, megnyitás,...) }
 menuText H ToolsPlayVsEngine "Play versus Engine"  0 {Játssz egy játékot sakkmotor ellen}
 menuText H ToolsTrainOpenings "Megnyitás"  0 {Edzés repertoárral}
-menuText H ToolsTrainReviewGame "Játék áttekintése"  0 {Találd meg a játékban játszott mozdulatokat}
 menuText H ToolsTrainTactics "Taktika"  0 {Feladványok megfejtése}
-menuText H ToolsTrainCalvar "Változatszámítás"  0 {Változatszámítás gyakorlása}
 menuText H ToolsTrainFindBestMove "Legjobb lépés"  0 {A legjobb lépés megkeresése}
 menuText H ToolsTrainFics "Internetes játszma"  0 {Játék a freechess.org szerveren}
 menuText H ToolsEngineTournament "Motorverseny"  0 {Indítson versenyt a sakkmotorok között}
 menuText H ToolsTimeAnalysis "Idõelemzés" 0 {Az aktuális játék óra-ideje grafikonjának megjelenítése}
 menuText H ToolsBookTuning "Megnyitástár-hangolás" 13 {Megnyitástár-hangolás}
+menuText H ToolsCtgConvert "CTG konvertálása OBR-re..." 0 {Konvertálja a ChessBase CTG könyvet OpenBook Rich (.obr) könyvvé}
 menuText H ToolsRapidAnnotate "Jegyzet a pontszám grafikonjáról" 0 {Írja be a motor pontszám grafikonjának értékeléseit és megjegyzéseit az aktuális játékba (Ctrl+Shift+A)}
 menuText H ToolsDownloadTWIC "TWIC játékok letöltése" 0 {Töltse le a legújabb The Week In Chess (TWIC) játékokat}
 menuText H ToolsConnectHardware "Hardver csatlakoztatása" 8 {Külsõ hardver csatlakoztatása}
@@ -254,6 +254,8 @@ menuText H ToolsImportOne "PGN-játszma importálása..." 0 \
   {PGN-formátumú játszma importálása}
 menuText H ToolsImportFile "PGN-fájl importálása..." 2 \
   {PGN-fájl összes játszmájának importálása}
+menuText H ToolsConvertFolder "Mappa konvertálása Scid adatbázisokká..." 0 \
+  {Hozzon létre egy Scid adatbázist egy mappában lévő minden PGN és ChessBase fájlból}
 menuText H FileImportRTF "RTF játék importálása..." 0 \
   {Játék importálása a scidCommunity által létrehozott RTF-fájlból}
 menuText H ToolsStartEngine1 "Az 1. motor elindítása" 3  {Elindítja az 1. motort.}
@@ -263,6 +265,7 @@ menuText H ToolsCaptureBoard "Az aktuális tábla rögzítése..." 0  {Mentse el
 # Play menu
 menuText H Play "Játék" 0
 menuText H LichessPuzzles "Lichess rejtvények" 0 {Oldja meg a Lichess rejtvényeket interaktívan}
+menuText H Woodpecker "Harkály módszer" 0 {Tanítási taktika ciklusokban: ugyanaz a készlet, minden alkalommal gyorsabb}
 
 # --- Correspondence Chess
 menuText H CCResign "Feladás" 0 {Feladás (nem eMail útján)}
@@ -279,6 +282,8 @@ translate H OptionsBGW {A mezõk rajzolatának kiválasztása}
 translate H OptionsBoardGraphicsText {A világos és sötét mezõk grafikus fájljai:}
 menuText H OptionsBoardNames "Játékosnevek..." 0 {Játékosnevek átszerkesztése}
 menuText H OptionsExport "Exportálás" 1 {Exportálási beállítások változtatása}
+menuText H OptionsExportPGNText "PGN fájl szövege" 0
+menuText H OptionsExportHTMLText "HTML fájl szövege" 0
 menuText H OptionsFonts "Karakterkészlet" 0 {Karakterkészlet változtatása}
 menuText H OptionsFontsRegular "Szokásos" 0 {A szokásos karakterkészlet változtatása}
 menuText H OptionsFontsMenu "Menü" 0 {A menük karakterkészletének a változtatása}
@@ -322,6 +327,7 @@ menuText H OptionsMovesGlossOfDanger "Színkódolt Gloss of Danger" 0 {Kapcsolja
 translate H OptionsGlistWheelRows {Sorok kerékbevágásonként}
 translate H OptionsMovesTreeDepth {Alapértelmezett fa ablak mozgási mélység}
 translate H OptionsMovesEnginePvLength {Motor PV kijelző hossza}
+translate H OptionsMovesEngineHistory {Motor keresési előzményeinek megjelenítése}
 menuText H OptionsNumbers "Számformátum" 1 {Számformátum kiválasztása}
 menuText H OptionsTheme "Téma" 0 {A program megjelenésének megváltoztatása}
 menuText H OptionsWindows "Ablakok" 0 {Ablakbeállítások}
@@ -330,6 +336,7 @@ menuText H OptionsResources "Erõforrás..." 0 {Válasszon erõforrásfájlokat 
 menuText H OptionsWindowsDock "Ablakok helyhez rögzítése" 8 {Dock windows}
 menuText H OptionsWindowsSaveLayout "Elrendezés mentése" 11 {Ablakelrendezés mentése}
 menuText H OptionsWindowsRestoreLayout "Elrendezés visszaállítása" 11 {Ablakelrendezés visszaállítása}
+menuText H OptionsLayoutDefault "1 (alapértelmezett)" 0
 menuText H OptionsWindowsShowGameInfo "Játszmainformáció" 0 {Játszma adatainak megjelenítése ablakban}
 menuText H OptionsWindowsAutoLoadLayout "Az elsõ elrendezés automatikus betöltése" 19 {Induláskor automatikusan betölti az elsõ ablakelrendezést.}
 menuText H OptionsECO "ECO-fájl betöltése" 2 {Betölti az ECO-osztályozó fájlt.}
@@ -465,11 +472,11 @@ translate H LichessPuzzlesViewSolution {Megoldás megtekintése}
 translate H LichessPuzzlesHintMsg {Nézd meg a darabot a %s oldalon.}
 translate H LichessPuzzlesSolutionMsg {Megoldás:\n%s}
 translate H LichessPuzzlesDifficulty {Nehézség:}
-translate H LichessPuzzlesDiffEasiest {A legkönnyebb}
-translate H LichessPuzzlesDiffEasiestThenNormal {A legegyszerűbb, aztán a normális}
-translate H LichessPuzzlesDiffNormal {Normál}
-translate H LichessPuzzlesDiffNormalThenHardest {Normális, akkor a legnehezebb}
-translate H LichessPuzzlesDiffHardest {A legnehezebb}
+translate H LichessPuzzlesDiffEasiest {Nagyon könnyű}
+translate H LichessPuzzlesDiffEasier {Könnyű}
+translate H LichessPuzzlesDiffNormal {Közepes}
+translate H LichessPuzzlesDiffHarder {Nehéz}
+translate H LichessPuzzlesDiffHardest {Nagyon nehéz}
 translate H LichessPuzzlesColor {Játssz mint:}
 translate H LichessPuzzlesNextColor {Következő puzzle színe:}
 translate H LichessPuzzlesSideToMove {Oldalt a mozgáshoz}
@@ -484,6 +491,233 @@ translate H LichessPuzzlesClock {Óra}
 translate H LichessPuzzlesRated {Névleges}
 translate H LichessPuzzlesGame {Játék}
 translate H LichessPuzzlesNoNew {Nem találhatók új rejtvények ezekhez a beállításokhoz.\n\nMódosítsa a témát, a nehézségi fokot vagy a rejtvény színét.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate H WoodpeckerTitle {Harkály módszer}
+translate H WoodpeckerColName {Készlet}
+translate H WoodpeckerColExercises {Gyakorlatok}
+translate H WoodpeckerColCycle {Ciklus}
+translate H WoodpeckerColProgress {Ezt a ciklust}
+translate H WoodpeckerColLast {Utolsó ülés}
+translate H WoodpeckerColDays {Napok}
+translate H WoodpeckerColTime {Megoldási idő}
+translate H WoodpeckerColResults {megoldva/nem sikerült}
+translate H WoodpeckerColPct {Pontszám}
+translate H WoodpeckerColDate {Dátum}
+translate H WoodpeckerColDuration {Időtartam}
+translate H WoodpeckerColPoints {Pontok}
+translate H WoodpeckerNew {Új készlet...}
+translate H WoodpeckerOpenDatabase {Nyissa meg a Puzzle adatbázist}
+translate H WoodpeckerTrain {Vonat}
+translate H WoodpeckerEvaluate {Értékeld...}
+translate H WoodpeckerStats {Statisztika}
+translate H WoodpeckerDelete {Töröl}
+translate H WoodpeckerContinue {Folytatás (Enter)}
+translate H WoodpeckerSessionOptions {Ülés}
+translate H WoodpeckerAutoPause {Szünet minden gyakorlat után}
+translate H WoodpeckerNoIdlePause {Ne álljon meg üresjáratban (az óra folyamatosan jár)}
+translate H WoodpeckerPausedAfter {Az edzés után szünetel. Lépjen végig a megoldáson, majd nyomja meg a Continue (Enter) gombot.}
+translate H WoodpeckerPause {Szünet}
+translate H WoodpeckerResume {Folytatás}
+translate H WoodpeckerEnd {Munkamenet befejezése}
+translate H WoodpeckerNoSets {Még nincs beállítva: nyomja meg az Új készlet gombot a Scid-hez mellékelt rejtvények elindításához, további letöltéshez az Lichess oldalról, vagy PGN-könyv használatához.}
+translate H WoodpeckerUnrated {%d a %d gyakorlatoknak nincs ! / !! pontok: értékelje a készletet, hogy megszerezze ezeket a bónuszokat (a korábbi munkameneteket is újra pontozzák).}
+translate H WoodpeckerCycleOver {A %d ciklus befejeződött. Pihenjen %s-ig, majd kezdődik a következő ciklus, a napok felével.}
+translate H WoodpeckerCycleLine {Ciklus %d: %d/%d kész, %d nap tervezett, határidő %s.}
+translate H WoodpeckerQuotaLine {Ma: %d a %d gyakorlatokat.}
+translate H WoodpeckerQuotaRaised {Kicsit lemaradtál: a mai cél az %d helyett %d.}
+translate H WoodpeckerDeadlineMoved {A szünet után a határidő %d nappal, %s-ra tolódott; a napi cél %d.}
+translate H WoodpeckerOverStretch {A ciklus elérte a tervezett hosszának kétszeresét: a határidő %s marad, a napi cél pedig %d.}
+translate H WoodpeckerDeleteAsk {Törli a "%s" készletet az adatbázisával és a statisztikákkal együtt?}
+translate H WoodpeckerNewTitle {Új Woodpecker készlet}
+translate H WoodpeckerName {Név}
+translate H WoodpeckerFromLichess {Rejtvények a következőtől: Lichess}
+translate H WoodpeckerFromPuzzles {Rejtvények a Scid-ben (osztályozott Lichess rejtvények)}
+translate H WoodpeckerAdvanced {Fejlett}
+translate H WoodpeckerUseLichess {Szerezzen rejtvényeket a Lichess-tól a mellékelt készletek helyett}
+translate H WoodpeckerPicking {A rejtvények kiválasztása...}
+translate H WoodpeckerShortAsk {Csak %d a %d a kért rejtvények a te szinteden maradnak a Scid-ben szereplők között.
+
+Töltse le a másikat %d Lichesstől?
+
+Nem: a készlet a talált feladványokkal jön létre.}
+translate H WoodpeckerNoPuzzles {Ehhez a szinthez, témához és oldalhoz nem maradt rejtvény.}
+translate H WoodpeckerCount {Gyakorlatok}
+translate H WoodpeckerDifficulty {Nehézség}
+translate H WoodpeckerTheme {Téma}
+translate H WoodpeckerThemeMix {Vegyes (ajánlott)}
+translate H WoodpeckerColor {Oldal}
+translate H WoodpeckerColor_both {Mindkét}
+translate H WoodpeckerColor_white {Fehér}
+translate H WoodpeckerColor_black {Fekete}
+translate H WoodpeckerToken {Lichess token}
+translate H WoodpeckerFromFile {PGN vagy Scid adatbázis (pl. könyv)}
+translate H WoodpeckerFileHelp {Minden játék, amely egy beállított pozícióból indul, gyakorlattá válik: fő vonala a megoldás, a variációkat figyelmen kívül hagyjuk. A szerzőé! és !! tartják.}
+translate H WoodpeckerDays1 {Első ciklus (napok)}
+translate H WoodpeckerRestDays {Pihenés a ciklusok között (napok)}
+translate H WoodpeckerDaysHelp {Minden későbbi ciklus az előző napok felét kapja: a cél az, hogy minden ciklusban felére csökkenjen a megoldási idő.}
+translate H WoodpeckerLoad {Körülbelül %d gyakorlatok naponta %d napon keresztül.}
+translate H WoodpeckerLoadOneDay {Minden %d gyakorlat egy nap alatt.}
+translate H WoodpeckerLoadLeft {Körülbelül %d gyakorlat naponta a %d napig.}
+translate H WoodpeckerCircle {Belső kör...}
+translate H WoodpeckerCircleTitle {Belső kör}
+translate H WoodpeckerCircleIntro {Nincs elég idő az egész készlethez? Csak az első gyakorlatokat tartsa meg: ezek válnak a ciklusodba, és ismételd meg, ahányszor csak akarod, a szokásos pihenőnapokkal és statisztikákkal. Semmi sem törlődik: a többi gyakorlat megvárja, amíg eldönti, mit kezdjen velük.}
+translate H WoodpeckerCircleSize {Gyakorlatok a körben}
+translate H WoodpeckerCircleOf {a %d}
+translate H WoodpeckerCircleDaysLeft {Napok vannak hátra a ciklusból %d}
+translate H WoodpeckerCircleDaysNext {A ciklus napjai %d}
+translate H WoodpeckerCircleRest {A többi %d gyakorlat:}
+translate H WoodpeckerCircleKeep {Tartsa őket zárva ebben a készletben}
+translate H WoodpeckerCircleMove {Helyezze át őket most egy új készletbe}
+translate H WoodpeckerCircleGive {Add vissza őket a mellékelt rejtvényekhez}
+translate H WoodpeckerCircleKeepHelp {Ajánlott. A készletben maradnak a magukkal! és !! és kimaradnak a ciklusokból. Nyissa meg őket később a Belső körrel...: akkor jönnek a kör után.}
+translate H WoodpeckerCircleMoveHelp {Önálló halmazzá válnak, amelyet saját ütemterv szerint képeznek ki; ez a halmaz csak a kört tartja meg.}
+translate H WoodpeckerCircleGiveHelp {Végleg otthagyják ezt a készletet, és egy új készlet újra megrajzolhatja őket. A statisztikái megmaradnak.}
+translate H WoodpeckerCircleOpenNow {Ez a ciklus befejezi a kört, majd folytatódik a %d megnyitott gyakorlatokkal. Minden későbbi ciklus megtartja ezt a sorrendet: először a kör, majd a többi.}
+translate H WoodpeckerCircleOpenNext {A %d ciklustól kezdve minden ciklusban megvan az összes %d gyakorlat: először a kör, majd a nyitottak.}
+translate H WoodpeckerCircleNewName {Az új készlet neve}
+translate H WoodpeckerCircleStart {Indítsa el a kört}
+translate H WoodpeckerCircleState {Ez a készlet egy belső kört edz: az első %d gyakorlatokat. A másik %d zárolva van. Mi történjen velük?}
+translate H WoodpeckerCircleOpenHere {Nyissa meg őket ebben a készletben, a kör után}
+translate H WoodpeckerCircleOpenMove {Helyezze át őket egy új készletbe}
+translate H WoodpeckerCircleOpenGive {Add vissza őket a mellékelt rejtvényekhez}
+translate H WoodpeckerCircleOpen {Nyitott}
+translate H WoodpeckerCircleGiveAsk {Visszaadja a %d gyakorlatokat a mellékelt rejtvényekhez? Végleg elhagyják ezt a halmazt (a statisztikáid megmaradnak), és egy új halmaz ismét megrajzolhatja őket.}
+translate H WoodpeckerCirclePart {%s, 2. rész}
+translate H WoodpeckerCircleNote {Belső kör: edzi az első %d gyakorlatokat; %d több zárva van (Belső kör... a megnyitáshoz).}
+translate H WoodpeckerCircleNone {Ebben a ciklusban túl kevés gyakorlat van egy belső körhöz.}
+translate H WoodpeckerCircleMoved {A %d gyakorlatok átkerültek az új "%s készletbe".}
+translate H WoodpeckerDanger {Veszélyzóna}
+translate H WoodpeckerReset {Statisztikák visszaállítása...}
+translate H WoodpeckerResetTitle {Statisztikák visszaállítása}
+translate H WoodpeckerResetAsk {Indítsa újra a "%s"-t az 1. ciklustól, mintha új lenne?
+
+Eddigi statisztikáit (%d lejátszott gyakorlatok) a készlet mappájában archiváljuk, nem töröljük: a "Statisztikák visszaállítása" visszahozza őket. A gyakorlatok és azok! és !! maradjanak olyanok, amilyenek. Egy belső kör eltávolításra kerül, így a ciklus ismét a teljes készlet.}
+translate H WoodpeckerResetDo {Reset}
+translate H WoodpeckerRestore {%s statisztikáinak visszaállítása...}
+translate H WoodpeckerRestoreAsk {Visszahozza a %s-on félretett statisztikákat?}
+translate H WoodpeckerRestoreSwap {Az aktuálisak (%d gyakorlatok) a helyükre kerülnek, így vissza lehet váltani.}
+translate H WoodpeckerCreate {Teremt}
+translate H WoodpeckerBadNumber {Érvénytelen szám: %s}
+translate H WoodpeckerNoDifficulty {Válasszon legalább egy nehézséget és több gyakorlatot.}
+translate H WoodpeckerDownloading {Rejtvények letöltése innen: Lichess...}
+translate H WoodpeckerBuilding {A készlet adatbázisának felépítése...}
+translate H WoodpeckerCreateFailed {A készlet nem hozható létre:
+%s}
+translate H WoodpeckerCreated {Készlet készült: %d gyakorlatok.}
+translate H WoodpeckerFewer {Lichess adta %d a %d rejtvényeket kértek.}
+translate H WoodpeckerNoFile {Nem olvasható %s}
+translate H WoodpeckerSkipped {%d a játékokat kihagyták (nincs beállítási pozíció vagy nincs mozgás).}
+translate H WoodpeckerMarksIncluded {A kulcs mozog! és !! már meg vannak jelölve, így elkezdheti. A készletet továbbra is saját motorral értékelheti annak menüjéből.}
+translate H WoodpeckerEvalRecommended {Értékelje most a felülvizsgálattal? Erősen ajánlott: jelöli a kulcsmozgásokat! és !!, amelyek bónuszpontokat szereznek. Gyakorlatonként körülbelül egy másodpercet vesz igénybe, és később is elvégezhető.}
+translate H WoodpeckerLevel_easiest {A legkönnyebb}
+translate H WoodpeckerLevel_easier {Könnyebb}
+translate H WoodpeckerLevel_normal {Normál}
+translate H WoodpeckerLevel_harder {Nehezebben}
+translate H WoodpeckerLevel_hardest {A legnehezebb}
+translate H WoodpeckerEvalBusy {Az értékelés már folyamatban van.}
+translate H WoodpeckerSomeAnnotated {A megjegyzések már jelen vannak a következő napon %d a %d gyakorlatokat. Kiegészíti a többit az ismertetővel, vagy felülír mindent az ismertetővel?}
+translate H WoodpeckerComplete {Kiegészítve a felülvizsgálattal}
+translate H WoodpeckerOverwrite {Felülírás az ismertetővel}
+translate H WoodpeckerAllAnnotated {Az összes %d gyakorlat már jegyzett, így az áttekintés nem kötelező. Felülírja a szerző jelzéseit a recenzióéval?}
+translate H WoodpeckerKeep {Tartsa meg a megjegyzéseket}
+translate H WoodpeckerEvaluating {A készlet értékelése...}
+translate H WoodpeckerEvalPhase_deep {Áttekintés: a megoldások keresése}
+translate H WoodpeckerEvalPhase_shallow {Áttekintés: mely lépések nyilvánvalóak}
+translate H WoodpeckerEvalPhase_write {A jelek írása}
+translate H WoodpeckerEvalDone {Elkészült az értékelés: %d gyakorlatok; %d mozog jelölt ! és %d megjelölve !!, ki %d mozog, hogy megtalálja.}
+translate H WoodpeckerNoEngine {Nincs konfigurálva UCI-motor (Eszközök > Motorok).}
+translate H WoodpeckerEvalAsk {Értékelje %d gyakorlatok ezzel a motorral:}
+translate H WoodpeckerOtherMode {Egy másik edzés vagy játék a tábla használata.}
+translate H WoodpeckerDatabaseBusy {A készlet adatbázisa nem olvasható, amíg egy másik játék vagy edzés használja a táblát. Fejezze be, majd próbálja újra.}
+translate H WoodpeckerDatabaseUnsaved {A készlet adatbázisában nem mentett módosítások vannak. Mentse el vagy dobja el őket, mielőtt folytatná.}
+translate H WoodpeckerNoSlot {Nincs szabad adatbázis-hely a munkamenethez: zárjon be egy adatbázist, és próbálja újra.
+(%s)}
+translate H WoodpeckerRestAsk {A pihenőnapok a következő napon érnek véget: %s. Egyébként elindítja a ciklust %d?}
+translate H WoodpeckerUnratedShort {%d a gyakorlatokat nem értékelik: ott csak a sor számít.}
+translate H WoodpeckerRes1 {megoldva}
+translate H WoodpeckerRes2 {sikertelen}
+translate H WoodpeckerPacePer {gyakorlatonként}
+translate H WoodpeckerPaceTarget {cél %s s}
+translate H WoodpeckerCardStreak {Csík}
+translate H WoodpeckerCardPoints {Pontok}
+translate H WoodpeckerCardDeadline {Határidő}
+translate H WoodpeckerStreakSub {sorban tiszta}
+translate H WoodpeckerPointsSub {a lehetséges}
+translate H WoodpeckerDaysLeft {napok vannak hátra}
+translate H WoodpeckerExercise {Gyakorlat %d a %d}
+translate H WoodpeckerWhiteToMove {Fehér a mozgáshoz}
+translate H WoodpeckerBlackToMove {Fekete a mozgáshoz}
+translate H WoodpeckerYourMove {A te lépésed.}
+translate H WoodpeckerSolved {Megoldva!}
+translate H WoodpeckerFailed {Sikertelen.}
+translate H WoodpeckerPoints {+%s / %s}
+translate H WoodpeckerNoMarks {(nincs értékelve: nem ! / !! bónusz még)}
+translate H WoodpeckerQuotaDone {A mai cél elérve! Folytasd, vagy fejezd be az ülést.}
+translate H WoodpeckerSolutionShown {Lépjen végig a megoldáson a táblán vagy a kártyán, majd nyomja meg az Enter billentyűt.}
+translate H WoodpeckerPaused {Szüneteltetve.}
+translate H WoodpeckerAutoPaused {Szünet: két percig nem mozdul. A távollét nem számít.}
+translate H WoodpeckerSessionOver {Az ülés vége}
+translate H WoodpeckerCycleComplete {A ciklus %d kész!}
+translate H WoodpeckerSumDate {Dátum}
+translate H WoodpeckerSumDuration {Időtartam}
+translate H WoodpeckerSumExercises {Gyakorlatok befejezve}
+translate H WoodpeckerSumPoints {%s a %s pontokat}
+translate H WoodpeckerSumAvg {Gyakorlatonkénti átlag}
+translate H WoodpeckerSumQuota {A mai cél}
+translate H WoodpeckerSumCompare {Az előző ciklushoz képest: %d gyorsabb, %d lassabb, %d hibák javítva, %d új hibák.}
+translate H WoodpeckerSumReview {Áttekintéshez: gyakorlatok %s}
+translate H WoodpeckerCyclesTitle {Ciklusok}
+translate H WoodpeckerSessionsTitle {Munkamenetek}
+translate H WoodpeckerStatsNote {A pontok az értékelési jegyeket %d használják. A korábbi munkamenetek ugyanazokkal a pontokkal vannak újraértékelve, így a ciklusok tisztességesen összehasonlíthatók.}
+translate H WoodpeckerNoData {Még nincs ciklus}
+translate H WoodpeckerChartLegend {oszlopok: megoldási idő szaggatott: cél (az előző ciklus felére csökkentve)}
+translate H WoodpeckerTagline {Oldja meg újra és újra ugyanazt a készletet, minden alkalommal gyorsabban.}
+translate H WoodpeckerExit {Hagyja el az ülést}
+translate H WoodpeckerMore {További gyakorlatok}
+translate H WoodpeckerToday {Ma}
+translate H WoodpeckerCycleShort {Ciklus %d}
+translate H WoodpeckerDaysPlanned {%d nap tervezett}
+translate H WoodpeckerExercisesShort {gyakorlatokat}
+translate H WoodpeckerDeadline {határidő %s}
+translate H WoodpeckerHidden {A megoldás itt fog megjelenni.}
+translate H WoodpeckerSumCycle {Ciklus}
+translate H WoodpeckerTokenSave {Mentse el és ellenőrizze}
+translate H WoodpeckerTokenCreate {Hozzon létre egy tokent (hatóköri rejtvény: olvassa el)}
+translate H WoodpeckerTokenOk {✓ A token működik: %s.}
+translate H WoodpeckerTokenRating {Rejtvény értékelése %s.}
+translate H WoodpeckerTokenNoScope {Ebből a tokenből hiányzik a puzzle:read hatókör: hozzon létre egyet a fenti hivatkozással.}
+translate H WoodpeckerTokenInvalid {Lichess nem ismeri ezt a tokent.}
+translate H WoodpeckerTokenUnchecked {A tokent nem lehetett ellenőrizni (nincs kapcsolat?). Úgy fogják használni, ahogy van.}
+translate H WoodpeckerTokenChecking {A token ellenőrzése...}
+translate H WoodpeckerTokenMissing {Nincs token? Ez is működik, a fent megadott rejtvényértékeléssel (Lichess profil, Rejtvények). A letöltés lassabb, és előkerülhetnek a Lichess-en már megoldott rejtvények; tokennel gyorsabb.}
+translate H WoodpeckerPreset_automatic {Automatikus (egyszerűbb)}
+translate H WoodpeckerPreset_standard {Normál (ajánlott)}
+translate H WoodpeckerPreset_challenge {Kihívó}
+translate H WoodpeckerPreset_tough {Kemény (többnyire a szint feletti)}
+translate H WoodpeckerPreset_custom {Szokás...}
+translate H WoodpeckerPresetHelp_automatic {Többnyire egyszerű taktikák, egyszerre látni őket: a könyv első célja.}
+translate H WoodpeckerPresetHelp_standard {Negyeddel könnyebb, a legtöbb a szinted körül, néhány nehezebb – a könyv Könnyű és Középhaladó részeinek aránya.}
+translate H WoodpeckerPresetHelp_challenge {A szinted körül és felett, erős játékosoknak (például a könyv Haladó része).}
+translate H WoodpeckerPresetHelp_tough {Többnyire jóval a szint felett, erős játékosoknak, akik szeretnének nyújtani.}
+translate H WoodpeckerPresetHelp_custom {Válaszd ki magad az egyes Lichess szintek részesedését.}
+translate H WoodpeckerPresetRating {A szintek a Lichess rejtvény értékeléséhez (%s) vonatkoznak.}
+translate H WoodpeckerPresetNoRating {A szintek a Lichess rejtvény értékeléséhez viszonyítva vannak.}
+translate H WoodpeckerRatingAsk {Az Ön Lichess rejtvényértékelése}
+translate H WoodpeckerBadRating {Adja meg Lichess rejtvény értékelését (400-3200): ez a Lichess profilodon, a Rejtvények alatt található.}
+translate H WoodpeckerPresetStated {A szintek az Ön által megadott értékeléshez (%s) vonatkoznak.}
+translate H WoodpeckerDataDir {Woodpecker Method adatmappa (üres: Scid saját)}
+translate H WoodpeckerNoDataDir {A Woodpecker adatmappa nem található:\n%s\n\nA meghajtó csatlakoztatva van? A mappa beállítása az Opciók > Erőforrások menüpontban.}
+translate H WoodpeckerDataDirMove {%d A harkálykészletek az előző adatmappában vannak:\n%s\n\nÁthelyezi őket az újba?\n%s\n\nNem: az új mappa üresen kezdődik, és a halmazok ott maradnak, ahol vannak.}
+translate H WoodpeckerDataDirHasSets {Az új adatmappa már tartalmazza a %d készleteket (más számítógépről szinkronizálva?):\n%s\n\nA Scid ezeket használja. Az előző mappa készletei itt maradnak:\n%s}
+
+# Board screenshot
+menuText H ToolsScreenshot "Board Screenshot" 0 \
+  {Mentse el az aktuális táblapozíciót PNG-képként}
+translate H ScreenshotTitle {Board Screenshot}
+translate H ScreenshotFileType {PNG képek}
+translate H ScreenshotOverwrite {Már létezik ilyen nevű fájl. Felülírni?}
+translate H ScreenshotError {A képernyőképet nem sikerült elmenteni.}
+translate H ScreenshotSaved {A tábla képernyőképe mentve:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -591,6 +825,9 @@ translate H Preview {Elõnézet}
 translate H Revert {Elvet}
 translate H Rename {Átnevezés}
 translate H Save {Ment}
+translate H Presets {Előbeállítások}
+translate H SavePreset {Keresési előbeállítás mentése}
+translate H PresetName {Előre beállított név:}
 translate H Search {Keres}
 translate H Stop {Állj}
 translate H Store {Tárol}
@@ -645,6 +882,8 @@ translate H Deleted {törölt}
 translate H SearchResults {A keresés eredménye}
 translate H OpeningTheDatabase {Adatbázis megnyitása}
 translate H Database {Adatbázis}
+translate H MenuDatabaseSlot {Alap %d: %s}
+translate H MenuImportIntoSlot {ide: %d: %s}
 translate H Filter {Szûrõ}
 translate H noGames {Nincs találat}
 translate H allGames {Összes játszma}
@@ -661,6 +900,7 @@ translate H ImportStripComments {Törölje le az importált játékok megjegyzé
 translate H Clipbase {Klipbázis}
 translate H NoWritableDatabases {Nincsenek nyitva írható adatbázisok. Először nyissa meg vagy hozzon létre egy adatbázist.}
 translate H Imported {Importált}
+translate H Updated {Frissítve}
 translate H Into {-ba}
 translate H Skipped {Kihagyva}
 translate H DuplicateGame {duplikált játék}
@@ -706,7 +946,7 @@ translate H PInfoMostWhite {Leggyakoribb megnyitások világosként}
 translate H PInfoMostBlack {Leggyakoribb megnyitások sötétként}
 translate H PInfoRating {Értékszám alakulása}
 translate H PInfoBio {Életrajz}
-translate H PInfoEditRatings {Értékszámok átszerkesztése}
+translate H PInfoEditInfo {Információ szerkesztése}
 translate H PInfoEloFile {Fájl}
 
 # Tablebase information:
@@ -757,6 +997,8 @@ menuText H TreeOptFastmode "Gyors üzemmód" 0 {Gyors frissítés (nincsenek lé
 menuText H TreeOptFastAndSlowmode "Gyors és lassú üzemmód" 1 {Gyors majd lassú frissítés}
 menuText H TreeOptStartStop "Automatikus frissítés" 0 {Átváltja a faszerkezet-ablak automatikus frissítését.}
 menuText H TreeOptLock "Rögzítés" 0 {A fát az aktuális adatbázishoz köti ill. a kötést feloldja.}
+menuText H TreeOptAutoLoadMask "Az utolsó maszk automatikus betöltése" 0 \
+  {A legutóbb használt maszk automatikus megnyitása, amikor egy fa ablak nyílik meg}
 menuText H TreeOptTraining "Edzés" 0 {Edzésüzemmód be- vagy kikapcsolása}
 menuText H TreeOptDepth "Mozgassa a mélységet" 0 {A fában megjelenítendõ féllépések száma (1-4)}
 menuText H TreeOptAutosave "Cache-fájl automatikus mentése" 11 \
@@ -776,6 +1018,8 @@ translate H TreeTrainingMoveNotInBase {Ez a lépés nem szerepel az adatbázisba
 translate H LockTree {Rögzítés}
 translate H TreeDepth {Fa mélysége (fél mozgás):}
 translate H TreeLocked {rögzítve}
+translate H TreeTimingSearch {keresés}
+translate H TreeTimingStats {statisztika}
 translate H TreeBest {Legjobb}
 translate H TreeBestGames {A fa legjobb játszmái}
 translate H TreeFindAnyAnn {bármilyen megjegyzés}
@@ -907,33 +1151,24 @@ translate H PgnOptColumn "Oszlopstílus (soronként egy mozdulat)"
 translate H PgnOptSpace "Szóköz a számok áthelyezése után"
 translate H PgnOptStripMarks "Távolítsa el a színes négyzet/nyíl kódokat"
 translate H PgnOptBoldMainLine "Használjon félkövér szöveget a fővonali mozgásokhoz"
+translate H PgnOptCenter "Aktuális mozgás középre"
 
 # Analysis window:
-translate H AddVariation {Változat beszúrása}
 translate H AddAllVariations {Add hozzá az összes változatot}
 translate H AddMove {Lépés beszúrása}
+translate H RemoveMove {Mozgatás eltávolítása}
 translate H Annotate {Lásd el értékelõ jelekkel}
-translate H ShowAnalysisBoard {Mutasd az elemzõtáblát}
-translate H ShowInfo {Mutasd a motor kiírásait}
 translate H FinishGame {Fejezd be a játszmát}
-translate H FinishGameSlot2Warning {A 2. motorhelyet már használja egy megnyitott elemzési ablak.\n\nA játék befejezése az 1. és 2. motorhelyet használja, és átveheti az irányítást a motor felett. Folytatja?}
-translate H StopEngine {Állítsd le a motort}
 translate H StartEngine {Indítsd el a motort}
 translate H LockEngine {Tartsd a motort ennél az állásnál}
 translate H AnalysisCommand {Elemzésparancs}
 translate H PreviousChoices {Korábbi választások}
 translate H AnnotateTime {Két lépés közötti idõ másodpercben}
-translate H AnnotateWhich {Változatok hozzáadása}
 translate H AnnotateAll {Mindkét fél lépéseihez}
-translate H AnnotateAllMoves {Értékeld az összes lépést}
 translate H AnnotateWhite {Csak világos lépéseihez}
 translate H AnnotateBlack {Csak sötét lépéseihez}
-translate H AnnotateBlundersOnly {Ha a tett lépés nyilvánvalóan durva hiba}
 translate H AnnotateBlundersOnlyScoreChange {Az elemzés durva hibának tekinti a lépést, ha az értékelés megváltozása: }
-translate H BlundersThreshold {Küszöb}
-translate H ScoreAllMoves {Score all moves}
 translate H LowPriority {Alacsony CPU-prioritás}
-translate H ClickHereToSeeMoves {Kattints ide, hogy lásd a lépéseket}
 translate H ConfigureInformant {Értékelõ jelek definiálása}
 translate H Informant!? {Érdekes lépés}
 translate H Informant? {Gyatra lépés}
@@ -943,8 +1178,6 @@ translate H Informant+= {Világosnak némi elõnye van}
 translate H Informant+/- {Világosnak jelentõs elõnye van}
 translate H Informant+- {Világosnak döntõ elõnye van}
 translate H Informant+-- {A játszma eldölt}
-translate H AutoComment {Automatikus megjegyzés}
-translate H AutoCommentTooltip {AI kommentár létrehozása az aktuális pozícióhoz}
 translate H AnalysisAutoCommentTooltip {Generálj mesterséges intelligencia kommentárt az egész játékhoz}
 translate H MoveLabelBest {Legjobb}
 translate H MoveLabelExcellent {Kiváló}
@@ -979,9 +1212,9 @@ translate H ReviewVarLines {Kiírandó változatok}
 translate H ReviewVarCp {Változat-küszöb (cp)}
 translate H ReviewMoveWait {Várás az áttekintés mélységére}
 translate H ReviewMovetime {Időkorlát (ms)}
+translate H ReviewCloudEval {Cloud pre-pass}
+translate H ReviewEstimatedRating {teljesítményértékelés (ebből a játszmából)}
 translate H ReviewOpeningMoves {Nyitási mozdulatok}
-translate H StopNow {Stop now}
-translate H StopAfterThisGame {Stop after this game}
 translate H ReviewFromPreset {%s (a motorprofilból)}
 translate H ReviewProgress {Áttekintés: %s. pozíció / %s}
 translate H ReviewWaitForDepth {Várakozás %s mélységre}
@@ -998,7 +1231,7 @@ translate H ReviewCoachLevelLabel {Szint}
 translate H ReviewCoachOpeningLabel {Nyílás}
 translate H ReviewCoachPhase {mozog %d-%d - pontosság W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate H ReviewReportMarker {Játék ismertető}
-translate H ReviewReportSide {%s: %s%% pontosság, ACPL %d, becsült elo %d}
+translate H ReviewReportSide {%s: %s%% pontosság, ACPL %d}
 translate H ReviewReportLabels {%s címkék: %s}
 translate H ReviewReportKeyMoments {Legfontosabb pillanatok: %s}
 translate H ReviewReportPhases {Fázisok: %s}
@@ -1015,6 +1248,25 @@ translate H OtherBookMoves {Az ellenfél megnyitástára}
 translate H OtherBookMovesTooltip {Azok a lépések, amelyekre az ellenfélnek van válasza}
 translate H Alphabetical {Betűrendes}
 translate H BookCount {Könyvek}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate H ObrBookMove {Mozog}
+translate H ObrBookGames {Játékok}
+translate H ObrBookFrequency {Frekvencia}
+translate H ObrBookScore {Pontszám}
+translate H ObrBookWDB {Szé/Mé/B%}
+translate H ObrBookElo {Elo}
+translate H ObrBookPerf {Perf}
+translate H ObrBookNoStats {(nincs statisztika)}
+translate H ObrBookDetail {%s  %d játékok (frekvencia %.1f%%): +%d =%d -%d (Fehér/Döntetlen/Fekete) pontszám %.1f%%  Elo %s  Perf %s  szín %s  zászlók 0x%02X}
+translate H ObrColourRed {piros}
+translate H ObrColourBlue {kék}
+translate H ObrColourGreen {zöld}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate H CtgChooseSource {Válassza ki a CTG könyvet (.ctg): a .cto és .ctb fájloknak ugyanabban a mappában kell lenniük}
+translate H CtgChooseDest {Válassza ki, hová szeretné menteni az OBR-könyvet (.obr)}
+translate H CtgConverting {Konvertálás}
+translate H CtgConvertDone {Könyv mentve:}
 
 # Configure Engines dialog:
 translate H EngineList {Motorok konfigurálása}
@@ -1041,6 +1293,17 @@ translate H EngineClone {Készítsen másolatot az aktuális motorról}
 translate H EngineDuplicate {Duplikálás}
 translate H EngineDelete {Törölje az aktuális motort}
 translate H EngineOpenWindow {Nyissa meg a motor ablakot}
+translate H EngineShortcut {Parancsikon}
+translate H EngineShortcutNone {Egyik sem}
+translate H EngineShortcutWindow {Ablak %s (%s)}
+translate H EngineShortcutKeys {Gyorsbillentyűk}
+translate H EngineShortcutKeysHelp {Válassza ki a kulcsot, amely elindítja az egyes motorablakokat. Nyomja meg a Módosítás... gombot, majd a kívánt billentyűkombinációt. Egy másik parancs által már használt kulcs elutasításra kerül.}
+translate H EngineShortcutChange {Változás...}
+translate H EngineShortcutReset {Állítsa vissza az F2-re és az F3-ra}
+translate H EngineShortcutPress {Nyomja meg az Engine Window %s új billentyűkombinációját.\nAz Escape törli.}
+translate H EngineShortcutInUse {A %s kulcsot már használja egy másik parancs. Válassz másikat.}
+translate H EngineShortcutUnsafe {Válasszon egy funkcióbillentyűt vagy egy Ctrl, Alt vagy Command billentyűkombinációt.}
+translate H EngineShortcutReserved {Ezt a kulcsot az operációs rendszer vagy a szövegszerkesztés lefoglalja. Válassz másikat.}
 
 # PGN window menus:
 menuText H PgnFile "Fájl" 0
@@ -1057,6 +1320,7 @@ menuText H PgnOptColumn "Oszlopok stílusa (soronként egy lépés)" 0
 menuText H PgnOptSpace "Szóköz a lépés sorszáma után" 3
 menuText H PgnOptStripMarks "Színes mezõk és nyilak kifejtése" 2
 menuText H PgnOptBoldMainLine "A fõváltozat lépései vastag betûvel" 21
+menuText H PgnOptCenter "Aktuális mozgás középre" 7
 menuText H PgnColor "Színek" 1
 menuText H PgnColorHeader "Fejléc..." 0
 menuText H PgnColorAnno "Értékelõ jelek..." 0
@@ -1140,7 +1404,6 @@ translate H GameLength {Játszmahossz}
 translate H FindGamesWith {Megjelölt játszmák}
 translate H StdStart {Különleges kezdés}
 translate H Promotions {Gyalogátváltozások}
-translate H Comments {Megjegyzések}
 translate H Variations {Változatok}
 translate H Annotations {Értékelõ jelek}
 translate H DeleteFlag {Megjelölés törlése}
@@ -1234,6 +1497,8 @@ translate H GsortStore {Bolt}
 translate H GsortLoad {Terhelés}
 
 # menu shown with right mouse button down on game list.
+translate H GlistRemoveSelectedFromFilter {Távolítsa el a kiválasztott játékokat a szűrőből}
+translate H GlistExportSelected {Kiválasztott játékok exportálása...}
 translate H GlistRemoveThisGameFromFilter  {Vedd ki ezt a játszmát a szûrõbõl}
 translate H GlistRemoveGameAndAboveFromFilter  {Vedd ki a játszmát és az összes fölötte lévõt a szûrõbõl}
 translate H GlistRemoveGameAndBelowFromFilter  {Vedd ki a játszmát és az összes alatta lévõt a szûrõbõl}
@@ -1365,6 +1630,9 @@ translate H Diagram {Diagram}
 # Board search:
 translate H BoardSearch {Állás keresése}
 translate H FilterOperation {Elvégzendõ mûvelet az aktuális szûrõn:}
+translate H SearchAllOpenDatabases {Minden nyitott adatbázis}
+translate H SearchAllSkipped {A keresés egy hiba után leállt. %d nyitott adatbázis(ok) keresése nem történt meg.}
+translate H SearchResultGone {A játszma, amelyből ez az eredmény származik, már nincs ebben az adatbázisban.}
 translate H FilterAnd {ÉS (Szûrõ szûkítése)}
 translate H FilterOr {VAGY (Szûrõ bõvítése)}
 translate H FilterIgnore {SEMMI (Szûrõ törlése)}
@@ -1375,6 +1643,10 @@ translate H SearchBoardFiles {Vonalak (azonos anyag, minden gyalog azonos vonalo
 translate H SearchBoardAny {Bármi (azonos anyag, gyalogok és figurák bárhol)}
 translate H SearchInRefDatabase {Keresés az alapban}
 translate H LookInVars {Változatokban is keres.}
+
+# Moves search:
+translate H MovesSearchHint {A SAN sorrendben mozog, pl. e4 e5 Nf3. "?" bármely mozdulattal megegyezik.}
+translate H LastMoveIsMate {Az utolsó lépés haver}
 
 # Material search:
 translate H MaterialSearch {Keresés anyagra}
@@ -1426,6 +1698,7 @@ translate H PatternDarkFian {Sötét mezejû fianchetto (b2 futó g7 futó ellen
 translate H PatternFourFian {Négyes fianchetto (futók b2-n, g2-n, b7-en és g7-en)}
 
 # Game saving:
+translate H SaveExtraTagsHint {Extra címkék: (példa formátum: Annotátor "Anand, V")}
 translate H Today {Ma}
 translate H ClassifyGame {Játszma osztályozása}
 
@@ -1616,6 +1889,7 @@ translate H NameEditSelect {Szerkesztendõ játszmák}
 translate H NameEditReplace {Cserél}
 translate H NameEditWith {Erre}
 translate H NameEditMatches {Egyezések: Ctrl+1...Ctrl+9 választ.}
+translate H NameEditWildcard {A nevek helyettesítő karaktere: * = tetszőleges karakter (1* = 1-gyel kezdődik, *Whelan = Whelanre végződik)}
 
 # Check games window:
 translate H CheckGames {Ellenõrizze a játékokat}
@@ -1664,6 +1938,17 @@ translate H IndentVariations {Változatok igazítása?}
 translate H ExportColumnStyle {Oszlop stílusa (soronként egy lépés)?}
 translate H ExportSymbolStyle {Szimbólumok stílusa:}
 translate H ExportStripMarks {Kivegye a megjegyzésekbõl a mezõ- és nyílmegjelöléseket?}
+translate H OptionsExportEol {Sorvégek:}
+translate H OptionsExportEolNative {Bennszülött}
+translate H OptionsPGNExport {PGN export}
+translate H OptionsTagOrderIntro {A fennmaradó PGN címkék sorrendje játék írásakor. A PGN szabvány szerint mindig a Seven Tag névsort írják először.}
+translate H OptionsTagOrderStr {Hét címke névsor (rögzített): Esemény, webhely, dátum, forduló, fehér, fekete, eredmény}
+translate H OptionsTagOrderWhite {Fehér minősítés}
+translate H OptionsTagOrderBlack {Fekete minősítés}
+translate H OptionsTagOrderOthers {Egyéb címkék}
+translate H OptionsTagOrderSort {Más címkék rendezése ábécé szerint (egyébként eredeti sorrendben)}
+translate H Up {Fel}
+translate H Down {Le}
 
 # Goto game/move dialogs:
 translate H LoadGameNumber {A betöltendõ játszma sorszáma:}
@@ -1859,12 +2144,19 @@ translate H ChooseTrainingBase {Válaszd ki az edzésadatbázist.}
 translate H Thinking {Gondolkodom...}
 translate H AnalyzeDone {Az elemzés kész.}
 translate H WinWonGame {Nyert játszma megnyerése}
+translate H TacticsEngineStartFail {A taktikai motor nem indult el: %s}
+translate H TacticsEngineGone {A taktikai motor leállt: %s}
+translate H TacticsNoAssessment {A motor nem adott értékelést ehhez az álláshoz}
 translate H Lines {Változatok}
 translate H ConfigureUCIengine {UCI-motor beállítása}
 translate H SpecificOpening {Meghatározott megnyitás}
 translate H StartNewGame {Új játszma}
 translate H Opening {Megnyitás}
 translate H StartFromCurrentPosition {Ez legyen a kezdõállás}
+translate H ShowDigitalClock {Show digital clock}
+translate H ClockFromGame {Start from the time recorded in the game}
+translate H ClocksContinued {Clocks continued from the game}
+translate H ClocksRestarted {Clocks restarted}
 translate H FixedDepth {Adott mélység}
 translate H Nodes {Csomópont} 
 translate H Depth {Mélység}
@@ -1876,9 +2168,6 @@ translate H TimeBonus {Idõalap + növekmény}
 translate H TimeMin {perc}
 translate H TimeSec {másodperc}
 translate H AllExercisesDone {Minden gyakorlat kész.}
-translate H MoveOutOfBook {A lépés nem szerepel a megnyitástárban.}
-translate H LastBookMove {Utolsó lépés a megnyitástárban}
-translate H AnnotateSeveralGames {Több játszma kommentálása\na jelenlegitõl eddig:}
 translate H FindOpeningErrors {Megnyitási hibák keresése}
 translate H MarkTacticalExercises {Taktikai gyakorlatok megjelölése}
 translate H UseBook {Megnyitástár-használat}
@@ -1886,16 +2175,10 @@ translate H MultiPV {Több változat}
 translate H Hash {Hesmemória}
 translate H OwnBook {A motor megnyitástárának használata}
 translate H BookFile {Megnyitástár}
-translate H AnnotateVariations {Változatok kommentálása}
-translate H AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate H ShortAnnotations {Rövid kommentár}
-translate H addAnnotatorTag {Értékelõ jel hozzáadása}
 translate H AddScoreToShortAnnotations {Rövid kommentár kiegészítése értékeléssel}
 translate H AddScoreToAllMoves {Add pontszámot az összes lépéshez}
 translate H Export {Export}
 translate H BookPartiallyLoaded {Megnyitástár részlegesen betöltve}
-translate H Calvar {Változatok számítása}
-translate H ConfigureCalvar {Beállítás}
 # Opening names used in tacgame.tcl
 translate H Reti {Réti}
 translate H English {Angol}
@@ -2000,25 +2283,6 @@ translate H FICSTerminalColor {A terminál színe}
 translate H FICSTextColor {Szöveg színe}
 
 # Game review
-translate H GameReview {Játék ismertetõ}
-translate H GameReviewTimeExtended {Idõ meghosszabbítva}
-translate H GameReviewMargin {Hibamargó}
-translate H GameReviewAutoContinue {Automatikus folytatás, ha a mozgás megfelelõ}
-translate H GameReviewReCalculate {Használjon hosszabb idõt}
-translate H GameReviewAnalyzingMovePlayedDuringTheGame {A játék során megtett lépések elemzése}
-translate H GameReviewAnalyzingThePosition {A pozíció elemzése}
-translate H GameReviewEnterYourMove {Adja meg lépését}
-translate H GameReviewCheckingYourMove {Mozgásod ellenõrzése}
-translate H GameReviewYourMoveWasAnalyzed {A lépésedet kielemezték}
-translate H GameReviewYouPlayedSameMove {Ugyanazt a lépést játszottad, mint a meccsen}
-translate H GameReviewScoreOfYourMove {A lépésed pontszáma}
-translate H GameReviewGameMoveScore {A játék lépésének eredménye}
-translate H GameReviewEngineScore {A motor pontszáma}
-translate H GameReviewYouPlayedLikeTheEngine {Úgy játszottál, mint a motor}
-translate H GameReviewNotEngineMoveButGoodMove {Nem a motor mozgása, de az is jó lépés}
-translate H GameReviewMoveNotGood {Ez a lépés nem jó, a pontszám az}
-translate H GameReviewMovesPlayedLike {Mozgás játszott, mint}
-translate H GameReviewMovesPlayedEngine {Mozdulatok játszottak, mint a motor}
 
 # Correspondence Chess Dialogs:
 translate H CCDlgCGeneraloptions {Általános lehetõségek}
@@ -2044,9 +2308,6 @@ translate H IESending {Lépések bekérve}
 translate H IESynchronise {Szinkronizálás}
 translate H IERotate  {Forgatás}
 translate H IEUnableToStart {Nem tudom elindítani ezt a bemeneti motort:}
-
-# Calculation of Variations
-translate H DoneWithPosition {Állás kész}
 
 translate H Board {Sakktábla}
 translate H showGameInfo {A játszma adatai}
@@ -2096,6 +2357,23 @@ translate H ImportPGN {PGN játék importálása}
 translate H ImportingFiles {PGN fájlok importálása}
 translate H ImportingFrom {Importálás innen}
 translate H ImportingIn {Játékok importálása}
+translate H ChessBaseDatabases {ChessBase adatbázisok}
+translate H ConvertFolderTitle {Mappák konvertálása Scid-adatbázisokká}
+translate H SourceFolder {Forrás mappa:}
+translate H DestinationFolder {Cél mappa:}
+translate H KeepFolderStructure {Tartsa meg a mappaszerkezetet}
+translate H KeepFolderStructureHelp {A forrás minden almappája ugyanazt az almappát kapja a célhelyen.}
+translate H AllInOneFolder {Minden egy mappában}
+translate H AllInOneFolderHelp {Minden adatbázis egyenesen a célmappába kerül; az ismétlődő nevek _2, _3...}
+translate H ConvertFolderNote {Minden .pgn, .2cbh és .cbh fájl, beleértve az almappákat is, új Scid adatbázis (.si5) lesz. A célhelyen már található adatbázisok érintetlenek maradnak.}
+translate H Convert {Megtérít}
+translate H ChooseBothFolders {Válasszon egy meglévő forrásmappát és egy meglévő célmappát.}
+translate H AlreadyExistsSkipped {kihagyva, már létezik}
+translate H CannotRemoveFile {Nem sikerült eltávolítani egy részleges adatbázisfájlt:}
+translate H ConvertFolderDone {Létrehozott adatbázisok: %d, kihagyva: %d, sikertelen: %d.}
+translate H PgnAndChessBase {PGN és ChessBase fájlok}
+translate H ImportErrorsWarnings {Hibák/figyelmeztetések:}
+translate H NoImportErrorsWarnings {hiba és figyelmeztetés nélkül.}
 translate H UseLastTag {Használja az utolsó\ngame címkéit}
 translate H Random {Véletlen}
 translate H BackToMainline {Menjen vissza a fõvonalra}
@@ -2128,7 +2406,6 @@ translate H BatchAnnotate {Kötegelt annotálás}
 translate H BatchEngineSelection {Motor kiválasztása}
 translate H BatchChessEngine {Sakkmotor:}
 translate H BatchNumberOfInstances {Példányok száma:}
-translate H BatchGameReview {Játék áttekintése}
 translate H BatchTimePerMove {Lépésenkénti idő (mp):}
 translate H BatchAnnotateBlunders {Csak a hibákat jegyezze fel}
 translate H BatchBlunderThreshold {Tévedés küszöbe:}
@@ -2172,6 +2449,10 @@ translate H ICCFConnect {Csatlakozás}
 translate H ICCFClose {Közeli}
 translate H ICCFUpdateGames {Játékok frissítése}
 translate H ICCFSendMoves {Mozdulatok küldése}
+translate H ICCFEvaluate {Értékelje}
+translate H ICCFEvaluating {A játék értékelése %s a %s...}
+translate H ICCFEvaluated {Értékelve: %s lépés hozzáadva, %s kihagyva, %s sikertelen}
+translate H ICCFEvaluateNoEngine {Motor nem áll rendelkezésre. Először rendeljen hozzá egy motort az F2 parancsikonhoz a Motorok konfigurálása részben.}
 translate H ICCFYourMessage {Az Ön üzenete}
 translate H ICCFGameID {Játék}
 translate H ICCFOpponent {Ellenfél}
@@ -2208,6 +2489,10 @@ translate H LSSConnect {Csatlakozás}
 translate H LSSClose {Közeli}
 translate H LSSUpdateGames {Játékok frissítése}
 translate H LSSSendMoves {Mozdulatok küldése}
+translate H LSSEvaluate {Értékelje}
+translate H LSSEvaluating {A játék értékelése %s a %s...}
+translate H LSSEvaluated {Értékelve: %s lépés hozzáadva, %s kihagyva, %s sikertelen}
+translate H LSSEvaluateNoEngine {Motor nem áll rendelkezésre. Először rendeljen hozzá egy motort az F2 parancsikonhoz a Motorok konfigurálása részben.}
 translate H LSSGamesList {Játékok listája}
 translate H LSSOpponentMessage {Az ellenfél üzenete}
 translate H LSSYourMessage {Az Ön üzenete}
@@ -2248,18 +2533,25 @@ translate H RtfImportError {Hiba az RTF-fájl importálásakor}
 translate H RtfNotScidFile {Ezt a fájlt a scidCommunity nem exportálta megjegyzésformázással, vagy sérült.}
 translate H RtfImportSuccess {A játék sikeresen importálva a vágólap adatbázisba.}
 translate H RtfImportSuccessMulti {%d játék sikeresen importálva a vágólap adatbázisba.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate H ReviewProgressTitle {Tekintse át a haladást}
 translate H ReviewProgressIdle {Egyetlen felülvizsgálat sem fut}
 translate H ReviewProgressGameOf {%s játék: %s}
 translate H ReviewProgressEngineWindow {Motor ablakok %s}
-translate H ReviewProgressAnalysisPane {Elemző panelek %s}
 translate H ReviewProgressRapid {Gyors annotáció}
 translate H FinishGameGameChanged {a játék megváltozott, miközben a Finish Game futott; nem volt írva semmi}
 translate H FinishGameAtEnd {Befejezés A játék a fővonal végétől kezdődik; először menj a játék végére}
+# CQL search:
+translate H CQLQuery {CQL-lekérdezés}
+translate H CQLQueryHint {CQL-lekérdezés, pl. cql() mate vagy cql(:gamenumber 1 10) K. A Ctrl+Enter keres.}
+translate H CQLQueryEmpty {A keresés előtt adjon meg egy CQL-lekérdezést.}
+translate H CQLSearchFailed {A CQL-keresés sikertelen:}
+translate H CQLUnreadableGames {%d játszma nem olvasható}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2377,7 +2669,7 @@ set tips(H) {
     A <a OpReport> nyitójelentés </a> kiválóan alkalmas arra, hogy többet megtudjon egy adott pozícióról. Láthatja, hogy milyen jó pontszámot ad, vezet-e gyakori rövid húzáshoz, és gyakori helyzeti témák.
   }
   {
-    A <a Comment> megjegyzésszerkesztő <a> használata nélkül hozzáadhatja a leggyakoribb megjegyzésszimbólumokat (!, !?, += stb.) az aktuális mozgáshoz vagy pozícióhoz billentyűparancsokkal – például írja be a "!" majd a Return billentyűvel adjon hozzá egy "!" megjegyzés szimbólum. A részletekért lásd a <a Moves>Sakklépések bevitele </a> súgóoldalt.
+    A <a Comment>megjegyzésszerkesztő</a> használata nélkül hozzáadhatja a leggyakoribb megjegyzésszimbólumokat (!, !?, += stb.) az aktuális mozgáshoz vagy pozícióhoz billentyűparancsokkal – például írja be a "!" majd a Return billentyűvel adjon hozzá egy "!" megjegyzés szimbólum. A részletekért lásd a <a Moves>Sakklépések bevitele </a> súgóoldalt.
   }
   {
     Ha egy adatbázisban a <a Tree>fával </a> böngészik a megnyitások között, akkor a Statisztika ablak megnyitásával hasznos áttekintést kaphat arról, hogy az aktuális nyitás milyen jól teljesít a közelmúltban, illetve a magasan értékelt játékosok között.

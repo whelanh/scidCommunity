@@ -25,10 +25,8 @@ set helpText(D,Contents) {<h1>scidCommunity-Hilfeinhalte</h1>
   
   <h4>Andere scidCommunity-Fenster</h4>
   <ul>
-  <li><a Engine><b>Analysefenster </b></a></li>
   <li><a Engine><b>Motor</b> Fenster</a></li>
   <li><a Book><b>Buch</b> Fenster</a></li>
-  <li><a CalVar><b>Variationsberechnung</b> Fenster</a></li>
   <li><a Comment><b>Kommentareditor</b> Fenster</a></li>
   <li><a Crosstable><b>Kreuztabellenfenster </b></a></li>
   <li><a Switcher><b>Datenbank-Umschalter</b>-Fenster</a></li>
@@ -41,7 +39,7 @@ set helpText(D,Contents) {<h1>scidCommunity-Hilfeinhalte</h1>
   <li><a PTracker><b>Stückzähler</b></a></li>
   <li><a PList><b>Player-Finder</b>-Fenster</a></li>
   <li><a PInfo><b>Spieler-Infofenster</b></a></li>
-  <li><a TacticalGame><b>Taktische Spiel</b> Fenster</a></li>
+  <li><a PlayVsEngine><b>Spielen gegen Engine</b> Fenster</a></li>
   <li><a Tmt><b>Turnier-Finder</b>-Fenster</a></li>
   <li><a Tree><b>Baum</b> Fenster</a></li>
   <li><a Graphs><b>Grafik</b> Fenster</a></li>
@@ -74,7 +72,6 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   
   <h3>A</h3>
   <ul>
-  <li><a Engine>Analyse</a>-Fenster</li>
   <li><a Annotating>Spiele kommentieren</a></li>
   <li><a NAGs>Anmerkungssymbole</a></li>
   <li><a Author>Autor, Kontaktaufnahme</a></li>
@@ -230,8 +227,7 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <li><a PList>Player-Finder</a>-Fenster</li>
   <li><a PInfo>Spieler-Infofenster</a></li>
   <li><a Reports Player>Spielerbericht</a> Fenster</li>
-  <li><a TacticalGame>Taktikspiel spielen</a></li>
-  <li><a SeriousGame>Serious Game spielen</a></li>
+  <li><a PlayVsEngine>Spielen gegen Engine</a></li>
   </ul>
   
   <h3>Q</h3>
@@ -249,7 +245,6 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <li><a Searches Filter>Suchfilter</a></li>
   <li><a Menus Search>Suchmenü</a></li>
   <li><a Searches>Suchen</a></li>
-  <li><a SeriousGame>Serious Game spielen</a></li>
   <li><a Sorting>Sortieren einer Datenbank</a></li>
   <li><a Maintenance Spellcheck>Rechtschreibprüfung von Namen</a></li>
   <li><a Switcher>Umschalter</a> Fenster</li>
@@ -258,7 +253,6 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <h3>T</h3>
   <ul>
   <li><a PGNTablebase>Tischsockel (PGN-Fenstertaste)</a></li>
-  <li><a TacticalGame>Taktikspiel</a></li>
   <li><a Menus Tools>Extras-Menü</a></li>
   <li><a Tmt>Turnierfinder</a></li>
   <li><a LichessTournament>Turnierübertragungen (Lichess)</a></li>
@@ -269,7 +263,6 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <li><a FICS Training>Schulung: FICS-Vorlesungen</a></li>
   <li><a Tree>Baumfenster</a></li>
   <li><a TreeMasks>Masken für Bäume</a></li>
-  <li><a Moves Trial>Testmodus</a></li>
   <li><a Maintenance Twins>Zwillingsspiele (doppelt)</a></li>
   </ul>
   
@@ -743,18 +736,14 @@ set helpText(D,Menus) {<h1>scidCommunity menus</h1>
 
   <h3><name Play>Play</name></h3>
   <ul>
-  <li><menu>Serious Game</menu>: Configures and starts a <a SeriousGame>serious game</a>
-  against a <term>UCI</term> chess engine in tournament conditions.</li>
-  <li><menu>Tactical Game</menu>: Configures and starts a <a TacticalGame>tactical game</a>
-  against a chess engine at an adjustable level.</li>
+  <li><menu>Spielen gegen Engine</menu>: Configures and starts a <a PlayVsEngine>game against a chess engine</a>
+  with coaching, time controls, opening books, and ponder support.</li>
   <li><menu>FICS Training</menu>: Configures connection to the <a FICS>Free Internet
   Chess Server</a> (FICS) to play against human opponents or take part in training sessions.</li>
   <li><menu>Training</menu>: Training submenu.</li>
   <ul>
   <li><menu>Openings Training</menu>: Configures <a OpeningTrainer>openings training</a>.</li>
   <li><menu>Tactics Training</menu>: Configures <a TacticsTrainer>tactics training</a>.</li>
-  <li><menu>Review Game</menu>: Starts game review mode.</li>
-  <li><menu>Calvar Training</menu>: Configures <a CalVar>calculation of variations</a> training.</li>
   </ul>
   </ul>
   
@@ -764,7 +753,6 @@ set helpText(D,Menus) {<h1>scidCommunity menus</h1>
   to set up chess engines.</li>
   <li><menu>Start Engine 1</menu>: Starts the first chess analysis engine.</li>
   <li><menu>Start Engine 2</menu>: Starts the second chess analysis engine.</li>
-  <li><menu>Analysis Window</menu>: Opens the <a Engine>analysis window</a>.</li>
   <br>
   <li><menu>Filter Graph</menu>: Opens/closes the <a Graphs Filter>filter graph</a> window.</li>
   <li><menu>Absolute Filter Graph</menu>: Opens/closes the absolute filter graph window.</li>
@@ -883,15 +871,6 @@ set helpText(D,Moves) {<h1>Eingabe von Schachzügen</h1>
   Klicken Sie bei gedrückter Strg-Taste auf die Quell- und Zielquadrate. Die linke Maustaste
   ergibt wiederum ein Grün, die Mitte ein Gelb und die rechte Maus
   Schaltfläche in einem roten Pfeil.
-  </p>
-  
-  <h4><name Trial>Testmodus</name></h4>
-  <p>
-  Wenn Sie ein Spiel studieren und eine Position erreichen, an der Sie es versuchen möchten
-  Wählen Sie eine alternative Variante auf dem Spielbrett aus, ohne das Spiel zu verändern
-  <b>Versuchen Sie es mit Abwechslung</b> aus dem <menu>Bearbeiten</menu> Menü, um zur Testversion zu gelangen
-  Modus. In diesem Modus können Sie vorübergehende Verschiebungen und Änderungen am vornehmen
-  Spielen Sie das Spiel und kehren Sie dann zur ursprünglichen Position zurück, wenn Sie den Testmodus verlassen.
   </p>
   
   <h3><name Mistakes>Fehler korrigieren</name></h3>
@@ -1206,8 +1185,7 @@ set helpText(D,Annotating) {<h1>Spiele kommentieren</h1>
   <p>
   Mit scidCommunity können Sie Notizen zu Spielen hinzufügen. Es gibt drei Arten von
   Anmerkung, die Sie nach einer Verschiebung hinzufügen können: Symbole, ein Kommentar und
-  Variationen. In diesem Abschnitt werden manuelle Anmerkungen beschrieben, siehe <a
-  Analysis Annotating>Analyse</a> zur motorgestützten Analyse.
+  Variationen. In diesem Abschnitt werden manuelle Anmerkungen beschrieben.
   </p>
   
   <h3>Symbole und Kommentare</h3>
@@ -2145,7 +2123,6 @@ set helpText(D,PGN) {<h1>Das <a PGN>PGN</a>-Fenster</h1>
   <li><a PGNChessCom>chess.com</a>: Laden Sie die aktuelle Partie zur Analyse auf Chess.com hoch </li>
   <li><a PGNLichess>lichess.org</a>: Laden Sie das aktuelle Spiel zur Analyse und zum Teilen auf Lichess.org hoch </li>
   <li><a PGNChessDB>chessdb Engine Tree</a>: Öffnen Sie die aktuelle Position in der Cloud-Datenbank ChessDB.cn</li>
-  <li><a PGNAutoComment>Automatischer Kommentar </a>: Generieren Sie einen KI-Kommentar für die aktuelle Position </li>
   </ul>
   Diese Schaltflächen bieten sofortigen Zugriff auf leistungsstarke Online-Tools, ohne scidCommunity zu verlassen.
   Weitere Einzelheiten finden Sie in den einzelnen Hilfethemen für jede Schaltfläche.
@@ -2409,65 +2386,6 @@ set helpText(D,PGNChessDB) {<h1>PGN-Fenster: chessdb Engine Tree Button</h1>
   </p>
   
   <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
-
-
-set helpTitle(D,PGNAutoComment) "Schaltfläche „Automatischer Kommentar“."
-set helpText(D,PGNAutoComment) {<h1>PGN-Fenster: Schaltfläche „Automatischer Kommentar“</h1>
-  <p>
-  Die Schaltfläche <b>Auto Comment</b> im Fenster <a PGN>PGN</a> nutzt künstliche Intelligenz
-  (Gemini oder DeepSeek), um menschenähnliche Kommentare für die aktuelle Position zu generieren.
-  </p>
-  
-  <h3>Wie benutzt man</h3>
-  <p>
-  Klicken Sie auf die Schaltfläche <b>Automatischer Kommentar </b>, um einen Kommentar für den aktuellen Zug zu generieren.
-  scidCommunity wird:
-  <ul>
-  <li>Holen Sie sich die Bewertung der aktuellen Position von Lichess oder ChessDB</li>
-  <li>Senden Sie die Positionsdaten und die Motoranalyse an das ausgewählte KI-Modell </li>
-  <li>Zeigen Sie eine Vorschau des generierten Kommentars an</li>
-  <li>Erlaubt Ihnen, den Kommentar zu bearbeiten oder zu verfeinern, bevor Sie ihn zum Spiel hinzufügen </li>
-  </ul>
-  </p>
-  
-  <h3>Konfiguration</h3>
-  <p>
-  Klicken Sie mit der rechten Maustaste auf die Schaltfläche <b>Automatischer Kommentar </b>, um Ihre API-Schlüssel zu konfigurieren und auszuwählen
-  Ihr bevorzugter LLM-Anbieter (Gemini oder DeepSeek).
-  </p>
-  
-  <p><footer>(Aktualisiert: scidCommunity, August 2024)</footer></p>
-}
-
-
-set helpTitle(D,AnalysisAutoComment) "Schaltfläche „Automatischer Kommentar“."
-set helpText(D,AnalysisAutoComment) {<h1>Analysefenster: Schaltfläche „Automatischer Kommentar“</h1>
-  <p>
-  Mit der Schaltfläche <b>Automatischer Kommentar </b> im Fenster <a Engine>Analyse-Engine </a> können Sie dies tun
-  Generieren Sie automatisch KI-Kommentare für ein gesamtes Spiel im Batch-Modus.
-  </p>
-  
-  <h3>Wie es funktioniert</h3>
-  <p>
-  Wenn Sie auf die Schaltfläche klicken, durchsucht scidCommunity das gesamte Spiel nach kommentierten Zügen
-  (verschiebt sich mit NAGs oder vorhandenen Kommentaren). Für jeden dieser Schritte gilt Folgendes:
-  <ul>
-  <li> Ruft Cloud-Auswertungen für den Kontext ab </li>
-  <li> Verwendet alle vorhandenen PGN-Varianten als „Ground Truth“-Engine-Linien </li>
-  <li> Fragt die KI ab, um zu erklären, warum die empfohlene Linie die beste ist oder warum der gespielte Zug ein Fehler war </li>
-  <li>Hängt den generierten Kommentar an die vorhandenen Kommentare des Umzugs an</li>
-  </ul>
-  </p>
-  
-  <h3>Verwendung</h3>
-  <p>
-  Diese Funktion ist ideal, um einem bereits gespielten Spiel schnell pädagogische Notizen hinzuzufügen
-  mit einem Motor analysiert. Es respektiert Ihre lokalen Variationen und stellt die KI sicher
-  Die Erläuterungen stimmen mit Ihrer spezifischen Motoranalyse überein.
-  </p>
-  
-  <p><footer>(Aktualisiert: scidCommunity, März 2026)</footer></p>
 }
 
 
@@ -3242,8 +3160,6 @@ set helpText(D,Engine) {<h1>Die Engine-Fenster</h1>
     Variationen.</li>
   <li><b>Config</b> <button tb_eng_config>: Zeigt oder verbirgt die Engine-Konfiguration
     Panel.</li>
-  <li><b>Auto Comment</b>: Erzeugt einen Kommentar für die aktuelle Position basierend auf
-    die Motoranalyse.</li>
   </ul>
 
   <h3>Steuerelemente</h3>
@@ -3278,48 +3194,6 @@ set helpText(D,Engine) {<h1>Die Engine-Fenster</h1>
   auf dem Diagramm, um zu dieser Position zu navigieren. Der Genauigkeitsprozentsatz wird angezeigt
   Wie gut der Spieler den Empfehlungen der Engine gefolgt ist, wurde berechnet
   von Centipawn-Abweichungen bei jedem Zug.
-  </p>
-
-  <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
-
-
-set helpTitle(D,CalVar) "Berechnung der Variation"
-set helpText(D,CalVar) {<h1>Die Berechnung des Variationsfensters</h1>
-  <p>
-   Diese Trainingsübung wird auch als Stoyko-Übung bezeichnet.  Es ist
-   Der Zweck besteht darin, eine komplexe Position zu analysieren und möglichst viele Geräusche zu bewerten
-   Wählen Sie möglichst viele Zeilen aus und geben Sie für jede einzelne eine korrekte Bewertung ab.
-  </p> 
-  <h3>Konfiguration</h3></p>
-  <p>
-  Drei Parameter werden eingestellt:
-  <ul>
-     <li>Die UCI-Engine, die verschiedene Linien analysiert </li>
-     <li>Die Zeit in Sekunden, die die Engine zur Analyse der Position benötigt </li>
-     <li>Die Zeit in Sekunden, die die Engine verwendet, um jede vom Benutzer eingegebene Zeile zu analysieren </li>
-  </ul>
-  </p>
-
-  <h3>Zeilen eingeben</h3></p>
-  <p>
-  Die Eingabe von Zügen erfolgt wie gewohnt per Mausklick auf dem Spielbrett
-  wird nicht angezeigt. Am Ende einer Zeile muss der Benutzer etwas angeben
-  Eine Auswertung erfolgt durch Anklicken eines der Buttons mit NAG-Codes.
-  </p>
-
-  <h3>Bewertungsüberprüfung</h3>
-  <p>
-  Jedes Mal, wenn einer Zeile eine Bewertung gegeben wird, berechnet die Engine diese
-  Geben Sie den Wert ein und hängen Sie die Zeile und die Punktzahl direkt unter den Benutzerwerten an.
-  </p>
-
-  <h3>Fertig mit Position</h3>
-  <p>
-   Wenn der Benutzer glaubt, alle besten Zeilen gefunden zu haben, drückt er <term>Fertig mit
-   position</term> wird an das Spiel angehängt (mit dem Kommentar <term>Missed
-   line</term>), die Zeilen, deren Punktzahl höher ist als die der besten Zeile
-   vom Benutzer eingegeben werden.
   </p>
 
   <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
@@ -4415,52 +4289,6 @@ set helpText(D,Book) {<h1>Buchfenster</h1>
 }
 
 
-set helpTitle(D,TacticalGame) "Taktisches Spielfenster"
-set helpText(D,TacticalGame) {<h1>Taktisches Spielfenster</h1>
-  <p>
-  Spielen Sie ein taktisches Spiel gegen eine Engine und simulieren Sie einen Gegner mit einem
-  gegebene Elo-Bewertung.  Der Gegner wird von Phalanx und dem Trainer gespielt
-  von jeder UCI-Engine, die der Benutzer konfiguriert hat. Die richtigen Motoren werden von ihnen automatisch ausgewählt
-  Namen und sollten korrekt konfiguriert sein (dies ist die Standardeinstellung, wenn).
-  scidCommunity ist installiert).
-  </p>
-  <p>
-  <b>Hinweis</b>, dass es sich um eine spezielle Version der Phalanx-Engine handelt
-  erforderlich. Diese spezielle Version wird mit dem scidCommunity-Paket geliefert.
-  </p>
-  <p>
-  Folgende Parameter müssen konfiguriert werden:
-  <ul>
-  <li><term>Festes Level</term>: Legt eine feste Elo-Wertung für den Gegner fest </li>
-  <li><term>Zufällige Ebene</term>: wählt eine zufällige Ebene zwischen den
-  minimaler und maximaler Pegel, der durch den linken und rechten Schieberegler festgelegt wird
-  bzw.
-  </li>
-  <li><term>Eröffnung:</term>
-  <ul>
-     <li><term>Neues Spiel starten</term>: Startet ein neues Spiel und wählt a
-     zufällige Öffnung.</li>
-     <li><term>Start von der aktuellen Position</term>: Lass das Spiel beginnen
-     mit der aktuellen Platinenposition.</li>
-     <li><term>Spezifische Eröffnung</term>: Der Gegner spielt a
-     spezifische Öffnung, die aus der Liste unten ausgewählt werden kann. Das ist
-     nützlich für das Eröffnungstraining.</li>
-  </ul>
-  <li><term>Motoranalysezeit begrenzen</term> ermöglicht die Begrenzung der von der Engine verwendeten Zeit
-  Der Trainer überprüft die Spielzüge der Spieler auf Fehler. Wenn dies nicht der Fall ist
-  eingeschränkt darf der Trainer im Hintergrund denken.</li>
-  </ul>
-  <p>Tipp: Wenn Sie die <a Graphs>Score-Grafik</a> einschalten, können Sie den Zeitverbrauch und die Bewertung der Position während des Spiels sehen.</p>
-  <p>Um ein taktisches Spiel zu starten, drücken Sie <term>Spielen</term></p> 
-
-  <p><b>Hinweis</b> Eine ähnliche Funktion kann durch das Spielen von a erreicht werden
-  <a SeriousGame>Serious Game</a> gegen jede UCI-Engine, die dies zulässt
-  um seine Stärke zu begrenzen.
-  </p>
-  <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
-
-
 set helpTitle(D,OpeningTrainer) "Eröffnungstrainer"
 set helpText(D,OpeningTrainer) {<h1>Eröffnungstrainer</h1>
   <p>
@@ -4594,105 +4422,6 @@ set helpText(D,OpeningTrainer) {<h1>Eröffnungstrainer</h1>
 }
 
 
-set helpTitle(D,SeriousGame) "Serious Game-Fenster"
-set helpText(D,SeriousGame) {<h1>Serious-Game-Fenster</h1>
-  <p>
-  Serious Games können gegen jedes <term>UCI</term>-Engine-Set gespielt werden
-  Zur Nutzung mit scidCommunity bereit. Eine Liste aller möglichen Gegner liegt vor
-  Wird oben im Fenster „<term>Spielkonfiguration</term>“ angezeigt. Die
-  Die Schaltfläche <term> UCI-Engine konfigurieren </term> ermöglicht zusätzlich den Zugriff
-  zu den Motorparametern. Standardmäßig sind sie wie in eingestellt
-  <a Engine Configure>Motorkonfiguration</a>.
-  </p>
-  <p>
-  Als nächstes kann aus diesen Eröffnungen das Buch ausgewählt werden, das verwendet werden soll
-  Bücher, die der scidCommunity zur Verfügung stehen. Deaktivieren Sie das Kontrollkästchen <term>Buch verwenden </term>.
-  deaktiviert die Verwendung eines Eröffnungsbuchs und die Engine startet
-  Berechnen von Zügen von Anfang an.
-  </p>
-  <p>
-  Der Abschnitt <term>Zeitmodus</term> ermöglicht die Einstellung des verwendeten Timings
-  der Motor. Hier sind verschiedene Einstellungen möglich:
-  <ul>
-     <li><term>Zeit + Bonus</term> gibt die Zeit für das Ganze an
-     Spiel und ein mögliches Inkrement pro Zug (Fisher-Uhr). Die
-     Die Standardeinstellung ist auf 5 Minuten pro Spiel und 10 Sekunden Inkrement pro Spiel eingestellt
-     Zug, was eine übliche Einstellung für Blitzspiele ist. Beachten Sie, dass die
-     Die Zeiten für Schwarz und Weiß können unabhängig voneinander eingestellt werden. Dies ermöglicht
-     um eine kurze Zeit für den Motor einzustellen und eine längere zu geben
-     Zeit des Nachdenkens an den Spieler und damit Stärkung der
-     Spieler analysieren Möglichkeiten und schwächen gleichzeitig die Motoren
-     Fähigkeiten im Fall von <term>Permanentes Denken</term> ist ausgeschaltet (siehe
-     unten).
-     </li>
-
-     <li><term>Feste Tiefe </term> legt nicht die Zeit pro Spiel fest, sondern
-     Die Tiefe, die der Motor in halben Schritten berechnet. Als dies
-     deaktiviert die Möglichkeit, bei Bedarf tiefer zu berechnen
-     Der Computer erkennt bestimmte Verknüpfungen und Kombinationen nicht, die Engine
-     kann schwächer spielen und somit einen besseren Partner für das Training bieten
-     Zwecke.
-     <p>
-     <b>Hinweis</b>: Einige, insbesondere kommerzielle, Motoren bieten dies ebenfalls an
-     schwächen ihre Stärke in Elo-Einheiten. Höchstwahrscheinlich wird dies eine bieten
-     geeigneterer Algorithmus als die Begrenzung der Suchtiefe. In scidCommunity,
-     solche Spiele werden auch als <a TacticalGame>Taktikspiele</a> angeboten
-     gegen die kostenlose Phalanx-Engine.
-     </p>
-     </li>
-
-     <li><term>Nodes</term> ähnelt der Begrenzung der Suchtiefe,
-     aber hier muss sich der Motor nach der Auswertung eines gewissen bewegen
-     Anzahl der Positionen. (Der Standardwert ist 10.000.)
-     </li>
-
-     <li><term>Sekunden pro Zug </term> ermöglicht es der Engine, a zu verbringen
-     maximal eine bestimmte Zeitspanne für eine bestimmte Position. Einige
-     Motoren bewegen sich unter bestimmten Umständen schneller, aber sie werden es tun
-     die hier festgelegte Frist nicht überschreiten. Wie <term>Feste Tiefe </term>
-     und <term>Nodes</term> schränkt dies auch die Wiedergabe der Engines ein
-     Stärke, bietet aber auch ein recht reaktionsschnelles Gameplay.
-     </li>
-  </ul>
-  </p>
-  <p>
-  Seriöse Spiele können von der aktuellen Spielbrettposition aus beginnen, sofern die Box vorhanden ist
-  <term>Start ab aktueller Position</term> wird geprüft. Dies ermöglicht
-  z.B. definierte mittlere Spielpositionen auszuspielen, die sich aus einem ergeben
-  Eröffnung.
-  </p>
-  <p>
-  <term>Permanentes Denken </term> (manchmal auch Nachdenken genannt)
-  Ermöglicht der Engine, die Zeit des Spielers zu berechnen. Wenn die Option deaktiviert ist, wird die
-  Die Engine stoppt die Positionsanalyse, wenn der Spieler den Zug hat.
-  Wenn das Spiel auf eine feste Zeit pro Zug eingestellt ist, schwächt dies die
-  Motor. Andererseits könnte sich der Motor sofort bewegen, wenn der
-  Der Spieler machte den Zug, den er analysierte, nach der Zeit des Spielers.
-  </p>
-  <p>
-  <term>Coach schaut zu </term> öffnet einen Dialog und bietet an, ihn anzunehmen
-  einen Zug zurückziehen, wenn der Spieler einen Fehler gemacht hat (aufgrund der Motoren).
-  Auswertung seines letzten Zuges).
-  </p>
-  <p>
-  Für das Training von Öffnungen <term> können spezifische Öffnungen </term> verwendet werden
-  überprüft. In der Liste unten kann man die zu spielende Eröffnung auswählen. Die
-  Der Spieler sollte dann der gewählten Zeile folgen, andernfalls wird scidCommunity nachfragen
-  ob der Umzug zurückgenommen werden soll.
-  </p>
-
-  <p>
-  Nachdem Sie alle Parameter des Spiels eingestellt und auf „Spielen“ geklickt haben
-  Schaltfläche, scidCommunity richtet die gegnerische Engine ein, zeigt die Uhren an und
-  Starten Sie das Spiel. Der Spieler darf bis zum Ablauf der Uhr keinen Zug machen
-  erscheinen. Beachten Sie, dass es einige Zeit dauern kann, bis die Schach-Engine funktioniert
-  richtig starten und initialisieren.
-  </p>
-
-  <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
-
-
 set helpTitle(D,TacticsTrainer) "Training: Taktik"
 set helpText(D,TacticsTrainer) {<h1>Training: Taktik</h1>
   <p>
@@ -4770,8 +4499,7 @@ set helpText(D,FindBestMove) {<h1>Training: Den besten Zug finden</h1>
   <p>
   Beim Kommentieren von Partien mit einer Schach-Engine kann die Engine nach suchen
   taktische Möglichkeiten innerhalb eines Spiels. Dies kann durch Einstellen erreicht werden
-  <term> Markieren Sie die taktische Übung </term> im Fenster <a
-  Analysis> Anmerkung </a>, auf das Sie über die Analyse zugreifen können. Im Fall a
+  <term> Markieren Sie die taktische Übung </term>. Im Fall a
   Wird eine taktische Gelegenheit gefunden, markiert scidCommunity das Spiel dann mit dem
   <term>T</term> Flag (Taktik) und fügen Sie einen speziellen Kommentar hinzu
   in dieser Übung ausgewertet.
@@ -5183,8 +4911,7 @@ set helpText(D,HardwareConfig) {<h1>Anschließen externer Hardware</h1>
   <ul>
      <li><term>Engine-Befehl</term>: Der Name des Programms, das ausgeführt wird
      als Antriebsmotor verwendet werden. Ein vollständig qualifizierter Name kann sein
-     erforderlich, wie bei der Konfiguration einer <name Analysis
-     List>Schach-Engine</a>. (Zum Beispiel die DGT-Treiber-Engine unter Linux
+     erforderlich, wie bei der Konfiguration einer <a Engine>Schach-Engine</a>. (Zum Beispiel die DGT-Treiber-Engine unter Linux
      Das System heißt normalerweise <term>dgtdrv2.i686</term>.)
      </li>
      <li><term>Motorparameter</term>: Der in diesem Feld angegebene Text
@@ -5381,48 +5108,6 @@ set helpText(D,InputEngine) {<h1>Input Engine-Treiberkonsole</h1>
    </p>
 
 
-  <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
-
-
-set helpTitle(D,ReviewGame) "Spielrezension"
-set helpText(D,ReviewGame) {<h1>Ein Spiel rezensieren</h1>
-   <p>
-	Diese Funktion dient dazu, ein Spiel zu studieren, was bedeutet, dass Sie es tun sollten
-	Versuchen Sie, die während des Spiels gespielten Züge zu erraten. Sie öffnen also zunächst eine
-	Spiel aus einer beliebigen scidCommunity-Basis herunter und geben Sie diese Funktion mit dem Befehl ein
-	<b>Rezensionsspiel</b> im Menü <b>Spielen</b>.  Wie immer zum Spielen
-	Drehen Sie mit Schwarz zuerst das Spielbrett um (Sie spielen immer von unten).
-	der Vorstand).
-   </p>
-	<p>
-	Für ein effektives Training sollten die folgenden Einstellungen sein
-	deaktiviert:
-	<ul>
-		<li>Letzten Zug anzeigen (Optionen / Züge / Letzten Zug hervorheben)</li>
-		<li>Nächsten Zug anzeigen (Optionen / Spielinformationen / Nächsten Zug ausblenden)</li>
-		<li>PGN-Fenster</li>
-	</p>
-Der Prozess ist der folgende:
-<ul>
-<li> – Motoren denken über den während der Partie gespielten Zug nach </li>
-<li> – Engine denkt über die Stellung nach und findet den besten Zug </li>
-<li> – Der Benutzer darf dann seinen Zug eingeben </li>
-<li> – Engine denkt über den Zug des Benutzers nach </li>
-</ul>
-Wenn der vom Benutzer gespielte Zug entweder der tatsächlich gespielte Zug ist
-während des Spiels oder der von der Engine gewählte Zug oder ein Zug, dessen Ergebnis
-liegt nahe am besten Zug, den die Engine gefunden hat (unter Verwendung des Margin-Fehlers).
-vom Benutzer definiert), dann gilt der Umzug als gut. Wenn
-Der Benutzer ist mit der Engine nicht einverstanden. Er kann die <b>verlängerte Zeit </b> verwenden.
-Klicken Sie auf die Schaltfläche, um eine Bestätigung der Motoranalyse zu erhalten.
-<p>
-<b>Anmerkungen:</b> 
-<ul>
-<li> – Die Seite muss vor der Spielbesprechung ausgewählt werden </li>
-<li> – Der Benutzer spielt immer von der Unterseite des Spielbretts aus </li>
-</ul>
-</p>
   <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
 }
 

@@ -40,6 +40,18 @@ namespace eval ::review {
         skip_book 1
         verifier ""
     }
+    # The cloud pre-pass switch is NOT a global setting: it lives in the engine
+    # configuration's option list (element 8, beside Threads/Hash/MultiPV) because
+    # whether the pre-pass is worth waiting for is a property of that config - a
+    # 100 ms browsing preset gains nothing from it and a depth-18 verdict preset
+    # gains a lot. An engine config that says nothing about it keeps this built-in
+    # default, on, which is what an engines.dat written before it moved there
+    # carries.
+    variable PREPASS_DEFAULT {cloud_eval 1}
+    # The key as it was spelled while it was a global setting. An options file from
+    # an older version can still carry it; it is dropped (::review::retireGlobals
+    # says why).
+    variable RETIRED_GLOBALS {cloud_eval}
     variable S [dict create]
     variable MAX_MPV 5
     variable MIN_DEPTH 6
@@ -135,7 +147,42 @@ proc ::review::saved {} {
     foreach flag {move_comment_wait skip_book diagram opening_errors tactical_exercises coach} {
         if {[dict get $S $flag] != 0} { dict set S $flag 1 }
     }
+    ::review::retireGlobals
     return $S
+}
+
+# Take the pre-pass switch out of the options file now that it is per engine
+# configuration.
+#
+# The saved value is DROPPED, not carried into the presets: the per-config switch
+# governs and defaults to on, and a global "off" written before the move says
+# nothing about which presets the user wanted the pre-pass skipped in - folding it
+# into all of them would silently keep the pass off where it was only ever
+# switched off globally. A user who wants it off now unticks it on the config
+# that should not ask.
+#
+# ::reviewopt(cloud_eval) is not registered any more (the registration below walks
+# ::review::defaults, and the key is not in it), so nothing reads it. What would
+# keep it ALIVE is ::autosave_opt: the options file lists every variable to save,
+# and the list survives a load, so options.write would go on writing the retired
+# setting forever. Removing the entry is the whole of the retirement.
+proc ::review::retireGlobals {} {
+    variable RETIRED_GLOBALS
+    if {![info exists ::autosave_opt]} { return }
+    set keep {}
+    foreach elem $::autosave_opt {
+        set retired 0
+        foreach key $RETIRED_GLOBALS {
+            if {$elem eq "::reviewopt($key)"} {
+                unset -nocomplain ::reviewopt($key)
+                set retired 1
+                break
+            }
+        }
+        if {!$retired} { lappend keep $elem }
+    }
+    set ::autosave_opt $keep
+    return
 }
 
 # Write the working copy where the options file reads it. Called by setValue, so
@@ -285,17 +332,38 @@ proc ::review::setValue {key value} {
 # The resources a pass should use, read from the engine's own config: Threads
 # and Hash are properties of that preset, and MultiPV is the preset's own value.
 # A key the engine does not advertise comes back empty.
+#
+# The cloud pre-pass switch is read from the same place even though it is not a
+# UCI option: the engine configuration's option list is where a per-config
+# decision belongs, and it is already the one list a preset carries from session
+# to session. "" is "this config says nothing", which is what every engines.dat
+# written before the switch moved there carries.
 proc ::review::engineDefaults {enginecfg} {
-    set out [dict create threads "" hash "" mpv ""]
+    set out [dict create threads "" hash "" mpv "" cloud_eval ""]
     foreach elem [lindex $enginecfg 8] {
         lassign $elem name value
         switch -nocase -- $name {
             threads { dict set out threads $value }
             hash    { dict set out hash $value }
             multipv { dict set out mpv $value }
+            cloud_eval { dict set out cloud_eval [::review::flagValue $value] }
         }
     }
     return $out
+}
+
+# That switch, as 0 or 1, or "" when the stored value is neither.
+#
+# The engine configuration dialog writes it true/false, the shape element 8's
+# other on/off options already use, and 0/1 is read too so a hand-edited
+# engines.dat works. Anything else is an absent value rather than an error: the
+# built-in default is the answer to a config that does not say.
+proc ::review::flagValue {value} {
+    switch -nocase -- [string trim $value] {
+        true  - yes - on  - 1 { return 1 }
+        false - no  - off - 0 { return 0 }
+    }
+    return ""
 }
 
 # The limits one position of a pass is searched under, from the review's own
@@ -371,8 +439,23 @@ proc ::review::effective {enginecfg} {
         set preset [::enginelimits::forName [lindex $enginecfg 0]]
     }
     set lim [::review::passLimits [all] $preset]
+    # The pre-pass switch: config over the built-in default, and the config wins
+    # even when the answer is "off". Nothing global is consulted - the row that
+    # used to hold it is gone, so the only two answers are the preset's and the
+    # default's.
+    set cloud [::review::switchValue $defaults cloud_eval]
     return [dict create threads $threads hash $hash mpv $mpv \
-        depth [dict get $lim depth] movetime [dict get $lim movetime]]
+        depth [dict get $lim depth] movetime [dict get $lim movetime] \
+        cloud_eval $cloud]
+}
+
+# The pre-pass switch resolved: what the config says, or the built-in default when
+# it says nothing.
+proc ::review::switchValue {defaults key} {
+    variable PREPASS_DEFAULT
+    set value [dict get $defaults $key]
+    if {$value eq ""} { return [dict get $PREPASS_DEFAULT $key] }
+    return $value
 }
 
 # Cross-field problems, for a dialog that wants to show them all at once.
@@ -656,7 +739,7 @@ proc ::review::nodeSan {} {
 # Everything the map and the writer need about the position the board is on.
 # `move` is passed in when the caller already knows it - the anchor that
 # sc_var enter played - so the node and the anchor cannot disagree.
-proc ::review::lineNode {index route {move ""}} {
+proc ::review::lineNode {index route {move ""} {anchor ""}} {
     set ply 0
     catch { set ply [sc_pos location] }
     set fen ""
@@ -664,8 +747,12 @@ proc ::review::lineNode {index route {move ""}} {
     set comment ""
     catch { set comment [sc_pos getComment] }
     if {$move eq ""} { set move [nodeMove] }
+    # A null move is 0000 on the board but no move for the writer. Keep the raw
+    # anchor separately: visitLine still has to find the variation by it.
+    if {$move eq "0000"} { set move "" }
+    if {$anchor eq ""} { set anchor $move }
     return [dict create index $index route $route ply $ply fen $fen \
-        uci $move san [nodeSan] comment $comment \
+        uci $move anchor $anchor san [nodeSan] comment $comment \
         hasVerdict [expr {[labelOfComment $comment] ne ""}]]
 }
 
@@ -750,26 +837,32 @@ proc ::review::currentLineMap {{cursor ""}} {
         set extend 1
         foreach step $path {
             lassign $step number depth
-            # `moves 0` in cursorSave can only be an empty variation: there is no
-            # move to record and nothing to descend into, so the line ends at
-            # the branch point and the level contributes no node and no anchor.
-            if {$depth < 1} {
-                set extend 0
-                break
-            }
             set sibs {}
             catch { set sibs [sc_var list UCI] }
             set anchor [lindex $sibs $number]
+            # `moves 0` is also the cursor at a nonempty variation's first
+            # position, before its first move has been played. The variation's
+            # first move, not the cursor depth, decides whether there is a line
+            # to enter; only a genuinely empty variation contributes no node.
             if {$anchor eq ""} {
-                error "variation $number is not on this line"
+                # A cursor that claims moves inside a variation that is not
+                # there is a broken route. A depth of 0 with no anchor is an
+                # empty variation at its own start, which contributes nothing.
+                if {$depth > 0} {
+                    error "variation $number is not on this line"
+                }
+                set extend 0
+                break
             }
             lappend anchors $anchor
             sc_var enter $number
             incr plies
             set route [lrange $cursorRoute 0 $level]
-            set node [lineNode $plies $route $anchor]
+            # The anchor is the raw UCI move for route validation; a null move
+            # is 0000 on the board but no move for the writer.
+            set node [lineNode $plies $route "" $anchor]
             dict set nodes $plies $node
-            dict set moves $plies $anchor
+            dict set moves $plies [dict get $node uci]
             dict set positions $plies [sc_game UCI_currentPos]
             for {set k 1} {$k < $depth} {incr k} {
                 if {[sc_move forward 1] < 1} {
@@ -811,7 +904,14 @@ proc ::review::currentLineMap {{cursor ""}} {
     set unlabelled {}
     set labelled {}
     for {set i 1} {$i <= $plies} {incr i} {
-        if {[dict get $nodes $i hasVerdict]} {
+        # A null move is a ply, not a move to review. Keep its position in the
+        # map, but do not let it count as an unreviewed move: otherwise a line
+        # whose real moves are all labelled would be judged as the null move
+        # alone on the next press.
+        set uci ""
+        catch { set uci [dict get [dict get $nodes $i] uci] }
+        if {$uci eq ""} { continue }
+        if {[dict get [dict get $nodes $i] hasVerdict]} {
             lappend labelled $i
         } else {
             lappend unlabelled $i
@@ -879,7 +979,9 @@ proc ::review::visitLine {map indices body} {
             set route [dict get $node route]
             if {[llength $route] > [llength $prev]} {
                 set number [lindex $route end]
-                set anchor [dict get $node uci]
+                set anchor ""
+                catch { set anchor [dict get $node anchor] }
+                if {$anchor eq ""} { catch { set anchor [dict get $node uci] } }
                 set sibs {}
                 catch { set sibs [sc_var list UCI] }
                 if {$number >= [llength $sibs] || [lindex $sibs $number] ne $anchor} {
@@ -892,6 +994,38 @@ proc ::review::visitLine {map indices body} {
                 break
             }
             if {[sc_pos location] != [dict get $node ply]} { set stopped 1 ; break }
+            # The ply counter and the route anchor identify the line, not the
+            # move: an interior move replaced in place keeps both. The node's
+            # FEN is the position itself, so compare it before any callback can
+            # write the old verdict onto the replacement move.
+            set wantFen ""
+            catch { set wantFen [dict get $node fen] }
+            set liveFen ""
+            catch { set liveFen [sc_pos fen] }
+            if {$wantFen ne "" && $liveFen ne $wantFen} { set stopped 1 ; break }
+            # A branch is identified by its first move, and Scid allows two
+            # sibling variations to start with the same move. The duplicate's
+            # first position is identical, so confirm the next node on the same
+            # route before the writer runs on the first one.
+            if {[llength $route] > [llength $prev] && $i < $plies} {
+                set nextNode [dict get $nodes [expr {$i + 1}]]
+                if {[llength [dict get $nextNode route]] == [llength $route]} {
+                    if {[catch { sc_move forward 1 } made] || $made < 1} {
+                        set stopped 1
+                        break
+                    }
+                    set nextFen ""
+                    catch { set nextFen [sc_pos fen] }
+                    if {$nextFen ne [dict get $nextNode fen]} {
+                        set stopped 1
+                        break
+                    }
+                    if {[catch { sc_move back 1 } made] || $made < 1} {
+                        set stopped 1
+                        break
+                    }
+                }
+            }
             if {[lsearch -exact $want $i] >= 0} { {*}$body $node }
             set prev $route
         }
@@ -1176,6 +1310,16 @@ proc ::review::labelOfComment {comment} {
     # The verdict lives inside the review's colour span, so the tail is compared
     # with the span tags removed.
     set tail [regsub -all {</?span[^>]*>} [string trim $comment] ""]
+    # The coach writes whole lines after the verdict. They are machine markers,
+    # not prose: a verdict followed by [Coach] or [Phase ...] is still the
+    # move's verdict, and hiding it would leave the old mark on the move.
+    while {1} {
+        set before $tail
+        regsub -line {\s*\[Phase [^\]]*\][^\n]*$} $tail {} tail
+        regsub -line {\s*\[Coach\][^\n]*$} $tail {} tail
+        set tail [string trim $tail]
+        if {$tail eq $before} { break }
+    }
     regsub {\s*\[%eval [^\]]*\]\s*$} $tail {} tail
     foreach label {best excellent good inaccuracy mistake blunder brilliant great miss forced book} {
         foreach word [list [::movelabels::text $label] [string totitle $label]] {
@@ -1560,7 +1704,7 @@ proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
                 if {[catch {
                     sc_var create
                     foreach uci $pv {
-                        if {[::uci::sc_move_add $uci]} {
+                        if {[::ucifmt::sc_move_add $uci]} {
                             set bad "the variation move $uci was rejected"
                             break
                         }
@@ -1771,8 +1915,18 @@ proc ::review::writeNodeAlternatives {map index engine lines played} {
     set exact 1
     if {[catch {
         sc_move ply 0
-        writeNodeBranch $index $engine $lines $played \
-            [dict create index 0 ply 0 route {}]
+        # The start position is node 0's own identity: a game whose start board
+        # was replaced must not receive the old line's alternatives.
+        set wantFen ""
+        catch { set wantFen [dict get [dict get $map nodes] 0 fen] }
+        set liveFen ""
+        catch { set liveFen [sc_pos fen] }
+        if {$wantFen eq "" || $liveFen eq $wantFen} {
+            writeNodeBranch $index $engine $lines $played \
+                [dict create index 0 ply 0 route {}]
+        } else {
+            set exact 0
+        }
     } err]} {
         lappend nodeReasons "index 1: the alternatives could not be inserted: $err"
         set exact 0
@@ -1804,7 +1958,7 @@ proc ::review::writeNodeBranch {index engine lines played node} {
         if {[catch {
             sc_var create
             foreach uci $pv {
-                if {[::uci::sc_move_add $uci]} {
+                if {[::ucifmt::sc_move_add $uci]} {
                     set bad "the variation move $uci was rejected"
                     break
                 }

@@ -63,8 +63,6 @@ menuText C EditFirst "Zaadit jako prvn variantu" 0 \
   {Zaadit variantu na prvn msto v seznamu variant}
 menuText C EditMain "Povit stvajc variantu na hlavn" 30 \
   {Povit stvajc variantu na hlavn variantu}
-menuText C EditTrial "Zkuste Variaci" 0 \
-  {Start/stop zkušební režim, pro testování nápadu na desce}
 menuText C EditStrip "Odstranit" 0 {Odstranit komente nebo varianty z tto partie}
 menuText C EditUndo "Vzt zpt" 0 {Vzt zpt posledn zmnu v partii}
 menuText C EditRedo "Pedlat" 0 {Opakujte posledn zmnu hry}
@@ -126,10 +124,13 @@ menuText C PlayTournament "Hrát turnaj..." 0 \
 # Search Menu:
 menuText C Search "Hledat" 0
 menuText C SearchReset "Vyistit filtr" 0 {Vyistit filtr - vybrny budou vechny partie}
+menuText C SearchResetAll "Resetovat filtry ve všech otevřených databázích" 0 {Zahrňte každou hru do filtru každé otevřené databáze}
 menuText C SearchNegate "Negace filtru" 0 {Negace filtru -  vybrny budou pouze partie vyat pedchzejcm filtrem}
 menuText C SearchCurrent "Aktuln pozice..." 0 {Hledat aktuln pozici}
 menuText C SearchHeader "Hlavika..." 0 {Hledat podle hlaviky partie (hr, turnaj apod.)}
 menuText C SearchMaterial "Materil/Vzor..." 0 {Hledat podle materilu nebo podle vzoru}
+menuText C SearchMoves "Pohyby..." 0 {Vyhledejte sekvenci tahů v hlavní linii}
+menuText C SearchCQL "CQL..." 0 {Hledat pomocí dotazu Chess Query Language}
 menuText C SearchComments "Hledat komentáře..." 0 {Hledejte komentáře her v aktuálním filtru}
 menuText C SearchUsing "Hledat pomoc souboru voleb..." 14 {Hledat s pouitm voleb zapsanch v souboru}
 
@@ -207,14 +208,13 @@ menuText C ToolsTracker "Stopa figur"  0 {Otevt okno stopae figur}
 menuText C ToolsTraining "Trnink"  0 {Trninkov nstroje (taktika, zahjen,...) }
 menuText C ToolsPlayVsEngine "Play versus Engine"  0 {Zahrajte si hru proti šachovému motoru}
 menuText C ToolsTrainOpenings "Zahjen"  0 {Trnovat s repertorem zahjen}
-menuText C ToolsTrainReviewGame "Projt partii"  0 {Hdat tahy sehran v partii}
 menuText C ToolsTrainTactics "Taktika"  0 {eit taktick koly}
-menuText C ToolsTrainCalvar "Propoet variant"  0 {Trnink propotu variant}
 menuText C ToolsTrainFindBestMove "Nalzt nejlep tah"  0 {Nalzt nejlep tah}
 menuText C ToolsTrainFics "Hrt na internetu"  0 {Hrt na freechess.org}
 menuText C ToolsEngineTournament "Motorov turnaj"  0 {Zante turnaj mezi achovmi motory}
 menuText C ToolsTimeAnalysis "asov analza" 0 {Zobrazit graf hodin pro aktuln hru}
 menuText C ToolsBookTuning "Ladn knihovny zahjen" 0 {Ladn knihovny zahjen}
+menuText C ToolsCtgConvert "Převést CTG na OBR..." 0 {Převeďte knihu ChessBase CTG na knihu OpenBook Rich (.obr).}
 menuText C ToolsRapidAnnotate "Anotace z grafu skóre" 0 {Zapište hodnocení a anotace grafu skóre motoru do aktuální hry (Ctrl+Shift+A)}
 menuText C ToolsDownloadTWIC "Sthnte si hry TWIC" 0 {Sthnte si nejnovj hry The Week In Chess (TWIC).}
 menuText C ToolsConnectHardware "Pipojit hardware" 0 {Pipojit extern hardware}
@@ -250,6 +250,8 @@ menuText C ToolsImportOne "Import jedn PGN partie..." 7 \
   {Importovat partii z PGN zpisu}
 menuText C ToolsImportFile "Import souboru PGN parti..." 10 \
   {Importovat partie z PGN souboru}
+menuText C ToolsConvertFolder "Převést složku na databáze Scid..." 0 \
+  {Vytvořte databázi Scid z každého souboru PGN a ChessBase ve složce}
 menuText C FileImportRTF "Importovat hru RTF..." 0 \
   {Importujte hru ze souboru RTF vytvořeného společností scidCommunity}
 menuText C ToolsStartEngine1 "Spustit hern program 1" 0  {Spustit hern program 1}
@@ -259,6 +261,7 @@ menuText C ToolsCaptureBoard "Uloit aktuln achovnici..." 0  {Uloit aktuln achovn
 # Play menu
 menuText C Play "Hra" 0
 menuText C LichessPuzzles "Lichess hádanky" 0 {Interaktivně řešte hádanky Lichess}
+menuText C Woodpecker "Metoda datel" 0 {Trénujte taktiku v cyklech: stejná sada, pokaždé rychlejší}
 
 # --- Correspondence Chess
 menuText C CCResign "Vzdt" 0 {Vzdt (nikoliv prostednictvm e-mailu)}
@@ -275,6 +278,8 @@ translate C OptionsBGW {Vybrat vzorek pro pole}
 translate C OptionsBoardGraphicsText {Vybrat grafick soubory pro bl a ern pole:}
 menuText C OptionsBoardNames "Jmna mch hr..." 0 {Editovat jmna mch hr}
 menuText C OptionsExport "Volby exportu" 7 {Zmnit volby pro textov export}
+menuText C OptionsExportPGNText "Text souboru PGN" 0
+menuText C OptionsExportHTMLText "text souboru HTML" 0
 menuText C OptionsFonts "Fonty" 2 {Zmnit fonty}
 menuText C OptionsFontsRegular "Zkladn" 0 {Zmnit zkladn font}
 menuText C OptionsFontsMenu "Menu" 1 {Zmnit font pro menu}
@@ -318,6 +323,7 @@ menuText C OptionsMovesGlossOfDanger "Barevn kdovan lesk nebezpe" 0 {Zapnout/vyp
 translate C OptionsGlistWheelRows {Řady na zářez kola}
 translate C OptionsMovesTreeDepth {Vchoz Hloubka pohybu okna stromu}
 translate C OptionsMovesEnginePvLength {Délka zobrazení PV motoru}
+translate C OptionsMovesEngineHistory {Zobrazit historii vyhledávání vyhledávače}
 menuText C OptionsNumbers "Formt sel" 0 {Zvolit formt sel}
 menuText C OptionsTheme "Tma" 0 {Zmnit vzhled uivatelskho rozhran}
 menuText C OptionsWindows "Okna" 0 {Volby oken}
@@ -326,6 +332,7 @@ menuText C OptionsResources "Zdroje..." 0 {Vyberte zdrojov soubory a sloky}
 menuText C OptionsWindowsDock "Zaparkovat okna" 0 {Zaparkovat okna}
 menuText C OptionsWindowsSaveLayout "Uloit rozloen" 0 {Uloit rozloen}
 menuText C OptionsWindowsRestoreLayout "Obnovit rozloen" 0 {Obnovit rozloen}
+menuText C OptionsLayoutDefault "1 (výchozí)" 0
 menuText C OptionsWindowsShowGameInfo "Ukzat informace o partii" 0 {Ukzat informace o partii}
 menuText C OptionsWindowsAutoLoadLayout "Automaticky nathnout prvn rozloen" 0 {Automaticky na zatku nathnout prvn rozloen}
 menuText C OptionsECO "Nathnout ECO soubor" 10 {Nathnout soubor s klasifikac ECO}
@@ -462,9 +469,9 @@ translate C LichessPuzzlesHintMsg {Podívejte se na figuru na %s.}
 translate C LichessPuzzlesSolutionMsg {Řešení:\n%s}
 translate C LichessPuzzlesDifficulty {Obtížnost:}
 translate C LichessPuzzlesDiffEasiest {Nejjednodušší}
-translate C LichessPuzzlesDiffEasiestThenNormal {Nejjednodušší, pak normální}
-translate C LichessPuzzlesDiffNormal {Normální}
-translate C LichessPuzzlesDiffNormalThenHardest {Normální, pak nejtěžší}
+translate C LichessPuzzlesDiffEasier {Snadné}
+translate C LichessPuzzlesDiffNormal {Střední}
+translate C LichessPuzzlesDiffHarder {Těžší}
 translate C LichessPuzzlesDiffHardest {Nejtěžší}
 translate C LichessPuzzlesColor {Hrajte jako:}
 translate C LichessPuzzlesNextColor {Další barva puzzle:}
@@ -480,6 +487,233 @@ translate C LichessPuzzlesClock {Hodiny}
 translate C LichessPuzzlesRated {Hodnoceno}
 translate C LichessPuzzlesGame {Hra}
 translate C LichessPuzzlesNoNew {Pro tato nastavení nebyly nalezeny žádné nové hádanky.\n\nZkuste změnit téma, obtížnost nebo barvu hádanky.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate C WoodpeckerTitle {Metoda datel}
+translate C WoodpeckerColName {Soubor}
+translate C WoodpeckerColExercises {Cvičení}
+translate C WoodpeckerColCycle {Cyklus}
+translate C WoodpeckerColProgress {Tento cyklus}
+translate C WoodpeckerColLast {Poslední sezení}
+translate C WoodpeckerColDays {Dny}
+translate C WoodpeckerColTime {Doba řešení}
+translate C WoodpeckerColResults {vyřešeno/nepovedlo se}
+translate C WoodpeckerColPct {Skóre}
+translate C WoodpeckerColDate {Datum}
+translate C WoodpeckerColDuration {Trvání}
+translate C WoodpeckerColPoints {Body}
+translate C WoodpeckerNew {Nová sada...}
+translate C WoodpeckerOpenDatabase {Otevřete databázi hádanek}
+translate C WoodpeckerTrain {Vlak}
+translate C WoodpeckerEvaluate {Vyhodnotit...}
+translate C WoodpeckerStats {Statistika}
+translate C WoodpeckerDelete {Vymazat}
+translate C WoodpeckerContinue {Pokračovat (Enter)}
+translate C WoodpeckerSessionOptions {Zasedání}
+translate C WoodpeckerAutoPause {Po každém cvičení pauza}
+translate C WoodpeckerNoIdlePause {Nepřestávejte při nečinnosti (hodiny běží dál)}
+translate C WoodpeckerPausedAfter {Po cvičení pauza. Projděte řešením a poté stiskněte Pokračovat (Enter).}
+translate C WoodpeckerPause {Pauza}
+translate C WoodpeckerResume {Resumé}
+translate C WoodpeckerEnd {Ukončete relaci}
+translate C WoodpeckerNoSets {Zatím žádná sada: stiskněte Nová sada, chcete-li začít s hádankami obsaženými ve Scid, stáhnout si další z Lichess nebo použít knihu PGN.}
+translate C WoodpeckerUnrated {%d z %d cvičení nemají žádné ! /!! známky: vyhodnoťte sadu, abyste získali tyto bonusy (dřívější relace jsou také hodnoceny).}
+translate C WoodpeckerCycleOver {Cyklus %d je dokončen. Odpočívejte do %s, pak začne další cyklus s polovinou dnů.}
+translate C WoodpeckerCycleLine {Cyklus %d: %d/%d hotovo, %d dny plánované, termín %s.}
+translate C WoodpeckerQuotaLine {Dnes: %d z %d cvičení.}
+translate C WoodpeckerQuotaRaised {Jste trochu pozadu: dnešní cíl je %d místo %d.}
+translate C WoodpeckerDeadlineMoved {Po přestávce se termín posunul o %d dnů na %s; denní cíl je %d.}
+translate C WoodpeckerOverStretch {Cyklus dosáhl dvojnásobku své plánované délky: konečný termín zůstává na %s a denní cíl je %d.}
+translate C WoodpeckerDeleteAsk {Smazat sadu "%s" s její databází a statistikami?}
+translate C WoodpeckerNewTitle {Nová sada Datel}
+translate C WoodpeckerName {Jméno}
+translate C WoodpeckerFromLichess {Hádanky z Lichess}
+translate C WoodpeckerFromPuzzles {Hádanky, které jsou součástí Scid (hádanky s klasifikací Lichess)}
+translate C WoodpeckerAdvanced {Moderní}
+translate C WoodpeckerUseLichess {Získejte hádanky z Lichess místo přiložených sad}
+translate C WoodpeckerPicking {Výběr hádanek...}
+translate C WoodpeckerShortAsk {Pouze %d z %d hádanek, které jste požadovali, jsou ponechány na vaší úrovni mezi těmi, které jsou součástí Scid.
+
+Stáhnout další %d z Lichess?
+
+Ne: sada je vytvořena z nalezených hádanek.}
+translate C WoodpeckerNoPuzzles {Pro tuto úroveň, téma a stranu nezbývá žádná hádanka.}
+translate C WoodpeckerCount {Cvičení}
+translate C WoodpeckerDifficulty {Obtížnost}
+translate C WoodpeckerTheme {Téma}
+translate C WoodpeckerThemeMix {Smíšené (doporučeno)}
+translate C WoodpeckerColor {Strana}
+translate C WoodpeckerColor_both {Obě}
+translate C WoodpeckerColor_white {Bílý}
+translate C WoodpeckerColor_black {Černý}
+translate C WoodpeckerToken {Lichess token}
+translate C WoodpeckerFromFile {Databáze PGN nebo Scid (např. kniha)}
+translate C WoodpeckerFileHelp {Každá hra, která začíná z nastavené pozice, se stává cvičením: její hlavní linií je řešení, variace jsou ignorovány. Autorův! a !! jsou zachovány.}
+translate C WoodpeckerDays1 {První cyklus (dny)}
+translate C WoodpeckerRestDays {Odpočinek mezi cykly (dny)}
+translate C WoodpeckerDaysHelp {Každý další cyklus má polovinu dní předchozího: cílem je snížit čas řešení každého cyklu na polovinu.}
+translate C WoodpeckerLoad {Přibližně %d cvičení denně po dobu %d dnů.}
+translate C WoodpeckerLoadOneDay {Všechna %d cvičení za jeden den.}
+translate C WoodpeckerLoadLeft {O %d cvičení denně pro %d zbývající dny.}
+translate C WoodpeckerCircle {Vnitřní kruh...}
+translate C WoodpeckerCircleTitle {Vnitřní kruh}
+translate C WoodpeckerCircleIntro {Nemáte dostatek času na celou sadu? Nechte si pouze jeho první cvičení: stanou se vaším cyklem, který budete opakovat tak často, jak budete chtít, s obvyklými dny odpočinku a statistikami. Nic se nesmaže: ostatní cvičení počkejte, dokud se nerozhodnete, co s nimi uděláte.}
+translate C WoodpeckerCircleSize {Cvičení v kruhu}
+translate C WoodpeckerCircleOf {z %d}
+translate C WoodpeckerCircleDaysLeft {Zbývající dny v cyklu %d}
+translate C WoodpeckerCircleDaysNext {Dny cyklu %d}
+translate C WoodpeckerCircleRest {Další %d cvičení:}
+translate C WoodpeckerCircleKeep {Nechte je zamčené v této sadě}
+translate C WoodpeckerCircleMove {Nyní je přesuňte do nové sady}
+translate C WoodpeckerCircleGive {Vraťte je do přiložených hádanek}
+translate C WoodpeckerCircleKeepHelp {Doporučeno. Zůstávají v souboru se svými ! a !! a jsou vynechány z cyklů. Otevřete je později pomocí Vnitřního kruhu...: poté následují po kruhu.}
+translate C WoodpeckerCircleMoveHelp {Stávají se souborem svých vlastních, trénovaných podle vlastního rozvrhu; tato sada zachovává pouze kruh.}
+translate C WoodpeckerCircleGiveHelp {Nadobro opustí tuto sadu a nová sada je může znovu nakreslit. Vaše statistiky o nich zůstanou.}
+translate C WoodpeckerCircleOpenNow {Tento cyklus dokončí kruh a poté pokračuje s %d otevřenými cvičeními. Každý další cyklus zachovává toto pořadí: nejprve kruh, potom ostatní.}
+translate C WoodpeckerCircleOpenNext {Od cyklu %d má každý cyklus všechna %d cvičení: nejprve kruh, potom otevřená.}
+translate C WoodpeckerCircleNewName {Název nové sady}
+translate C WoodpeckerCircleStart {Začněte kruh}
+translate C WoodpeckerCircleState {Tato sestava trénuje vnitřní kruh: první %d cvičení. Ostatní %d jsou uzamčeny. Co by se s nimi mělo stát?}
+translate C WoodpeckerCircleOpenHere {Otevřete je v této sadě po kruhu}
+translate C WoodpeckerCircleOpenMove {Přesuňte je do nové sady}
+translate C WoodpeckerCircleOpenGive {Vraťte je do přiložených hádanek}
+translate C WoodpeckerCircleOpen {OTEVŘENO}
+translate C WoodpeckerCircleGiveAsk {Vrátit %d cvičení k přiloženým hádankám? Tuto množinu nadobro opustí (vaše statistiky zůstanou) a nová množina je může vylosovat znovu.}
+translate C WoodpeckerCirclePart {%s, část 2}
+translate C WoodpeckerCircleNote {Vnitřní kruh: trénujete první %d cvičení; %d další jsou uzamčeny (otevřete je vnitřním kruhem...).}
+translate C WoodpeckerCircleNone {Tento cyklus má příliš málo cvičení pro vnitřní kruh.}
+translate C WoodpeckerCircleMoved {%d cvičení přesunuta do nové sady "%s".}
+translate C WoodpeckerDanger {Nebezpečná zóna}
+translate C WoodpeckerReset {Resetovat statistiky...}
+translate C WoodpeckerResetTitle {Resetovat statistiky}
+translate C WoodpeckerResetAsk {Spustit "%s" znovu od cyklu 1, jako by to bylo nové?
+
+Vaše dosavadní statistiky (%d odehraná cvičení) jsou archivovány ve složce sady, nejsou smazány: "Obnovit statistiky" je vrátí zpět. Cvičení a jejich! a !! zůstat takoví, jací jsou. Vnitřní kruh je odstraněn, takže cyklus je znovu celá sada.}
+translate C WoodpeckerResetDo {Resetovat}
+translate C WoodpeckerRestore {Obnovit statistiku %s...}
+translate C WoodpeckerRestoreAsk {Vrátit statistiky odložené na %s?}
+translate C WoodpeckerRestoreSwap {Aktuální (%d odehraná cvičení) jsou odložena na jejich místo, takže můžete přepnout zpět.}
+translate C WoodpeckerCreate {Vytvořit}
+translate C WoodpeckerBadNumber {Neplatné číslo: %s}
+translate C WoodpeckerNoDifficulty {Vyberte si alespoň jednu obtížnost a množství cviků.}
+translate C WoodpeckerDownloading {Stahování hádanek z Lichess...}
+translate C WoodpeckerBuilding {Budování databáze sady...}
+translate C WoodpeckerCreateFailed {Sadu nelze vytvořit:
+%s}
+translate C WoodpeckerCreated {Sada vytvořena: %d cvičení.}
+translate C WoodpeckerFewer {Lichess dal %d z %d hádanek, o které požádal.}
+translate C WoodpeckerNoFile {Nelze číst %s}
+translate C WoodpeckerSkipped {%d hry byly přeskočeny (žádné nastavení pozice nebo žádné tahy).}
+translate C WoodpeckerMarksIncluded {Klíč se pohybuje! a !! jsou již označeny, takže můžete začít. Sadu s vlastním motorem můžete stále hodnotit z její nabídky.}
+translate C WoodpeckerEvalRecommended {Vyhodnotit to nyní pomocí recenze? Důrazně doporučujeme: označuje pohyby klíčů! a !!, které získávají bonusové body. Trvá to asi sekundu na cvičení a lze to provést i později.}
+translate C WoodpeckerLevel_easiest {Nejjednodušší}
+translate C WoodpeckerLevel_easier {Jednodušší}
+translate C WoodpeckerLevel_normal {Normální}
+translate C WoodpeckerLevel_harder {Těžší}
+translate C WoodpeckerLevel_hardest {Nejtěžší}
+translate C WoodpeckerEvalBusy {Vyhodnocení již probíhá.}
+translate C WoodpeckerSomeAnnotated {Anotace již existují u %d z %d cvičení. Doplnit ostatní recenzí, nebo recenzi přepsat vše?}
+translate C WoodpeckerComplete {Kompletní s recenzí}
+translate C WoodpeckerOverwrite {Přepište recenzí}
+translate C WoodpeckerAllAnnotated {Všechna %d cvičení jsou již opatřena poznámkami, takže kontrola je nepovinná. Přepsat značky autora značkami recenze?}
+translate C WoodpeckerKeep {Ponechte si anotace}
+translate C WoodpeckerEvaluating {Hodnocení sady...}
+translate C WoodpeckerEvalPhase_deep {Recenze: hledání řešení}
+translate C WoodpeckerEvalPhase_shallow {Recenze: které pohyby jsou zřejmé}
+translate C WoodpeckerEvalPhase_write {Psaní značek}
+translate C WoodpeckerEvalDone {Provedené hodnocení: %d cvičení; %d pohyby označené ! a %d označené !!, z %d tahů k nalezení.}
+translate C WoodpeckerNoEngine {Není nakonfigurován žádný UCI engine (Nástroje > Motory).}
+translate C WoodpeckerEvalAsk {Vyhodnoťte %d cvičení s tímto motorem:}
+translate C WoodpeckerOtherMode {Dalším tréninkem nebo hrou je použití desky.}
+translate C WoodpeckerDatabaseBusy {Databázi sady nelze číst, když hrací desku používá jiná hra nebo trénink. Dokončete to a zkuste to znovu.}
+translate C WoodpeckerDatabaseUnsaved {Databáze sady obsahuje neuložené změny. Před pokračováním je uložte nebo zlikvidujte.}
+translate C WoodpeckerNoSlot {Žádný volný databázový slot pro relaci: zavřete databázi a zkuste to znovu.
+(%s)}
+translate C WoodpeckerRestAsk {Ostatní dny končí %s. Přesto spustit cyklus %d?}
+translate C WoodpeckerUnratedShort {%d cvičení se nevyhodnocují: počítá se pouze řádek.}
+translate C WoodpeckerRes1 {vyřešeno}
+translate C WoodpeckerRes2 {nepodařilo}
+translate C WoodpeckerPacePer {za cvičení}
+translate C WoodpeckerPaceTarget {cíl %s s}
+translate C WoodpeckerCardStreak {Pruh}
+translate C WoodpeckerCardPoints {Body}
+translate C WoodpeckerCardDeadline {Lhůta}
+translate C WoodpeckerStreakSub {čisté v řadě}
+translate C WoodpeckerPointsSub {z možných}
+translate C WoodpeckerDaysLeft {zbývající dny}
+translate C WoodpeckerExercise {Cvičení %d z %d}
+translate C WoodpeckerWhiteToMove {Bílá k pohybu}
+translate C WoodpeckerBlackToMove {Černá k pohybu}
+translate C WoodpeckerYourMove {Váš pohyb.}
+translate C WoodpeckerSolved {Vyřešeno!}
+translate C WoodpeckerFailed {Nepodařilo se.}
+translate C WoodpeckerPoints {+%s / %s}
+translate C WoodpeckerNoMarks {(nevyhodnoceno: ne ! / !! bonus zatím)}
+translate C WoodpeckerQuotaDone {Dnešní cíl splněn! Pokračujte nebo relaci ukončete.}
+translate C WoodpeckerSolutionShown {Projděte si řešení na desce nebo na kartě a stiskněte Enter.}
+translate C WoodpeckerPaused {Pozastaveno.}
+translate C WoodpeckerAutoPaused {Pozastaveno: bez pohybu po dobu dvou minut. Čas pryč se nepočítá.}
+translate C WoodpeckerSessionOver {Relace skončila}
+translate C WoodpeckerCycleComplete {Cyklus %d dokončen!}
+translate C WoodpeckerSumDate {Datum}
+translate C WoodpeckerSumDuration {Trvání}
+translate C WoodpeckerSumExercises {Cvičení dokončena}
+translate C WoodpeckerSumPoints {%s z %s bodů}
+translate C WoodpeckerSumAvg {Průměr na cvičení}
+translate C WoodpeckerSumQuota {Dnešní cíl}
+translate C WoodpeckerSumCompare {Oproti předchozímu cyklu: %d rychleji, %d pomaleji, %d chyby opraveny, %d nové chyby.}
+translate C WoodpeckerSumReview {Ke kontrole: cvičení %s}
+translate C WoodpeckerCyclesTitle {Cykly}
+translate C WoodpeckerSessionsTitle {Relace}
+translate C WoodpeckerStatsNote {Body používají známky hodnocení %d. Dřívější relace jsou hodnoceny stejnými známkami, takže cykly se spravedlivě porovnávají.}
+translate C WoodpeckerNoData {Zatím žádný cyklus}
+translate C WoodpeckerChartLegend {pruhy: doba řešení přerušovaná: cíl (předchozí cyklus poloviční)}
+translate C WoodpeckerTagline {Řešte stejnou sadu znovu a znovu, pokaždé rychleji.}
+translate C WoodpeckerExit {Opustit relaci}
+translate C WoodpeckerMore {Více cvičení}
+translate C WoodpeckerToday {Dnes}
+translate C WoodpeckerCycleShort {Cyklus %d}
+translate C WoodpeckerDaysPlanned {Naplánováno %d dnů}
+translate C WoodpeckerExercisesShort {cvičení}
+translate C WoodpeckerDeadline {termín %s}
+translate C WoodpeckerHidden {Řešení se objeví zde.}
+translate C WoodpeckerSumCycle {Cyklus}
+translate C WoodpeckerTokenSave {Uložit a zkontrolovat}
+translate C WoodpeckerTokenCreate {Vytvořte token (skládačka rozsahu: čtení)}
+translate C WoodpeckerTokenOk {✓ Token funguje: %s.}
+translate C WoodpeckerTokenRating {Hodnocení hádanky %s.}
+translate C WoodpeckerTokenNoScope {Tento token postrádá rozsah puzzle:read: vytvořte si jej pomocí výše uvedeného odkazu.}
+translate C WoodpeckerTokenInvalid {Lichess tento token nezná.}
+translate C WoodpeckerTokenUnchecked {Token nelze zkontrolovat (žádné připojení?). Bude se používat tak, jak je.}
+translate C WoodpeckerTokenChecking {Kontrola tokenu...}
+translate C WoodpeckerTokenMissing {Žádný token? Funguje to také s hodnocením hádanky zadaným výše (profil Lichess, hádanky). Stahování je pomalejší a mohou se objevit hádanky, které jste již vyřešili na Lichess; s tokenem je to rychlejší.}
+translate C WoodpeckerPreset_automatic {Automaticky (jednodušší)}
+translate C WoodpeckerPreset_standard {Standardní (doporučeno)}
+translate C WoodpeckerPreset_challenge {Náročný}
+translate C WoodpeckerPreset_tough {Tvrdý (většinou nad vaší úrovní)}
+translate C WoodpeckerPreset_custom {Zvyk...}
+translate C WoodpeckerPresetHelp_automatic {Většinou jednoduché taktiky, vidět je najednou: první cíl knihy.}
+translate C WoodpeckerPresetHelp_standard {O čtvrtinu snazší, většina kolem vaší úrovně, o několik těžších – poměr částí knihy pro snadné a středně pokročilé.}
+translate C WoodpeckerPresetHelp_challenge {Kolem a nad vaší úrovní, pro silné hráče (jako část knihy pro pokročilé).}
+translate C WoodpeckerPresetHelp_tough {Většinou hodně nad vaší úrovní, pro silné hráče, kteří se chtějí protáhnout.}
+translate C WoodpeckerPresetHelp_custom {Sami si vyberte podíl každé úrovně Lichess.}
+translate C WoodpeckerPresetRating {Úrovně se vztahují k vašemu Lichess hodnocení puzzle (%s).}
+translate C WoodpeckerPresetNoRating {Úrovně jsou relativní k vašemu Lichess hodnocení puzzle.}
+translate C WoodpeckerRatingAsk {Vaše Lichess hodnocení hádanky}
+translate C WoodpeckerBadRating {Zadejte své Lichess hodnocení hádanek (400-3200): je na vašem profilu Lichess v části Hádanky.}
+translate C WoodpeckerPresetStated {Úrovně se vztahují k vámi zadanému hodnocení (%s).}
+translate C WoodpeckerDataDir {Složka dat metody datel (prázdná: vlastní Scid)}
+translate C WoodpeckerNoDataDir {Složku dat datel nelze nalézt:\n%s\n\nJe disk připojen? Složka se nastavuje v Možnosti > Prostředky.}
+translate C WoodpeckerDataDirMove {%d Sady datelů jsou v předchozí složce dat:\n%s\n\nPřesunout je do nové?\n%s\n\nNe: nová složka začne prázdná a sady zůstanou tam, kde jsou.}
+translate C WoodpeckerDataDirHasSets {Nová datová složka již obsahuje sady %d (synchronizované z jiného počítače?):\n%s\n\nScid je používá. Sady předchozí složky zůstávají v:\n%s}
+
+# Board screenshot
+menuText C ToolsScreenshot "Snímek obrazovky desky" 0 \
+  {Uložte aktuální pozici desky jako obrázek PNG}
+translate C ScreenshotTitle {Snímek obrazovky desky}
+translate C ScreenshotFileType {obrázky PNG}
+translate C ScreenshotOverwrite {Soubor s tímto názvem již existuje. Přepsat to?}
+translate C ScreenshotError {Snímek obrazovky se nepodařilo uložit.}
+translate C ScreenshotSaved {Snímek obrazovky desky uložen:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -587,6 +821,9 @@ translate C Preview {Nhled}
 translate C Revert {Vrtit se}
 translate C Rename {Přejmenovat}
 translate C Save {Uloit}
+translate C Presets {Předvolby}
+translate C SavePreset {Uložit předvolbu vyhledávání}
+translate C PresetName {Název předvolby:}
 translate C Search {Hledat}
 translate C Stop {Stop}
 translate C Store {Uschovat}
@@ -641,6 +878,8 @@ translate C Deleted {Vymazn(a)}
 translate C SearchResults {Hledat vsledky}
 translate C OpeningTheDatabase {Databze zahjen}
 translate C Database {Databze}
+translate C MenuDatabaseSlot {Základ %d: %s}
+translate C MenuImportIntoSlot {do %d: %s}
 translate C Filter {Filtr}
 translate C noGames {dn partie}
 translate C allGames {vechny partie}
@@ -657,6 +896,7 @@ translate C ImportStripComments {Odstraňte komentáře z importovaných her}
 translate C Clipbase {Clipbase}
 translate C NoWritableDatabases {Nejsou otevřené žádné zapisovatelné databáze. Nejprve prosím otevřete nebo vytvořte databázi.}
 translate C Imported {Importováno}
+translate C Updated {Aktualizováno}
 translate C Into {do}
 translate C Skipped {Přeskočeno}
 translate C DuplicateGame {duplicitní hra}
@@ -702,7 +942,7 @@ translate C PInfoMostWhite {Nejastj zahjen za bl}
 translate C PInfoMostBlack {Nejastj zahjen za ern}
 translate C PInfoRating {Historie ratingu}
 translate C PInfoBio {Biografie}
-translate C PInfoEditRatings {Editovat ratingy}
+translate C PInfoEditInfo {Upravit informace}
 translate C PInfoEloFile {Soubor}
 
 # Tablebase information:
@@ -754,6 +994,8 @@ menuText C TreeOptFastmode "Rychl reim" 0 {Rychl reim aktualizace (beze zmny poa
 menuText C TreeOptFastAndSlowmode "Rychl a pomal reim" 0 {Rychl reim a potom pomal reim aktualizace}
 menuText C TreeOptStartStop "Automatick aktualizace" 0 {Pepnout automatick aktualizace stromovho okna}
 menuText C TreeOptLock "Zamknout" 0 {Zamknout/Odemknout strom k aktuln databzi}
+menuText C TreeOptAutoLoadMask "Automaticky načíst poslední masku" 0 \
+  {Automaticky otevřít naposledy použitou masku, když se otevře stromové okno}
 menuText C TreeOptTraining "Trnink" 0 {Zapnout/Vypnout stromov trninkov md}
 menuText C TreeOptDepth "Hloubka pohybu" 0 {Poet polovinch tah k zobrazen ve stromu (1-4)}
 menuText C TreeOptAutosave "Automatick ukldn cache souboru" 0 \
@@ -773,6 +1015,8 @@ translate C TreeTrainingMoveNotInBase {Tento přesun není v databázi.}
 translate C LockTree {Zamknout}
 translate C TreeDepth {Hloubka stromu (pl tahu):}
 translate C TreeLocked {Zamknuto}
+translate C TreeTimingSearch {vyhledávání}
+translate C TreeTimingStats {statistiky}
 translate C TreeBest {Nejlep}
 translate C TreeBestGames {Nejlep partie stromu}
 translate C TreeFindAnyAnn {jakákoli anotace}
@@ -904,33 +1148,24 @@ translate C PgnOptColumn "Styl sloupce (jeden tah na řádek)"
 translate C PgnOptSpace "Mezera za čísly přesunu"
 translate C PgnOptStripMarks "Odstraňte barevné kódy čtverců/šipek"
 translate C PgnOptBoldMainLine "Pro pohyby hlavní čáry použijte tučný text"
+translate C PgnOptCenter "Střed aktuálního pohybu"
 
 # Analysis window:
-translate C AddVariation {Pidat variantu}
 translate C AddAllVariations {Pidat vechny varianty}
 translate C AddMove {Pidat tah}
+translate C RemoveMove {Odebrat Přesunout}
 translate C Annotate {Anotace}
-translate C ShowAnalysisBoard {Ukzat achovnici analzy}
-translate C ShowInfo {Ukzat informaci o hernm programu}
 translate C FinishGame {Ukonit partii}
-translate C FinishGameSlot2Warning {Slot motoru 2 je již používán otevřeným oknem analýzy.\n\nDokončit hru používá sloty motoru 1 a 2 a může převzít kontrolu nad tímto enginem. Pokračovat?}
-translate C StopEngine {Zastavit hern program}
 translate C StartEngine {Spustit hern program}
 translate C LockEngine {Uzamt hern program v aktuln pozici}
 translate C AnalysisCommand {Program pro analzu}
 translate C PreviousChoices {Pedchoz vybran programy}
 translate C AnnotateTime {Nastavit as mezi tahy v sekundch}
-translate C AnnotateWhich {Pidat varianty}
 translate C AnnotateAll {Pro tahy obou stran}
-translate C AnnotateAllMoves {Anotovat vechny tahy}
 translate C AnnotateWhite {Pouze pro tahy blho}
 translate C AnnotateBlack {Pouze pro tahy ernho}
-translate C AnnotateBlundersOnly {Jestlie tah v partii je evidentn hrub chyba}
 translate C AnnotateBlundersOnlyScoreChange {Analza ukazuje hrubou chybu, jestlie se skre zmn z/na: }
-translate C BlundersThreshold {Hranice}
-translate C ScoreAllMoves {Score all moves}
 translate C LowPriority {Nzk priorita procesoru}
-translate C ClickHereToSeeMoves {Kliknte sem pro zobrazen tah}
 translate C ConfigureInformant {Informtor}
 translate C Informant!? {Zajmav tah}
 translate C Informant? {Slab tah}
@@ -940,8 +1175,6 @@ translate C Informant+= {Bl m malou vhodu}
 translate C Informant+/- {Bl m stedn vhodu}
 translate C Informant+- {Bl m rozhodujc vhodu}
 translate C Informant+-- {Partie je povaovna za vyhranou}
-translate C AutoComment {Automatick koment}
-translate C AutoCommentTooltip {Generujte AI koment pro aktuln pozici}
 translate C AnalysisAutoCommentTooltip {Generujte AI koment pro celou hru}
 translate C MoveLabelBest {Nejlepší}
 translate C MoveLabelExcellent {Výborný}
@@ -976,9 +1209,9 @@ translate C ReviewVarLines {Varianty k zápisu}
 translate C ReviewVarCp {Mez variant (cp)}
 translate C ReviewMoveWait {Čekat na hloubku prohlídky}
 translate C ReviewMovetime {Časový limit (ms)}
+translate C ReviewCloudEval {Cloud pre-pass}
+translate C ReviewEstimatedRating {výkonnostní hodnocení (z této partie)}
 translate C ReviewOpeningMoves {Otevírací pohyby}
-translate C StopNow {Stop now}
-translate C StopAfterThisGame {Stop after this game}
 translate C ReviewFromPreset {%s (z předvolby motoru)}
 translate C ReviewProgress {Prohlíží se pozice %s z %s}
 translate C ReviewWaitForDepth {Čeká se na hloubku %s}
@@ -995,7 +1228,7 @@ translate C ReviewCoachLevelLabel {Úroveň}
 translate C ReviewCoachOpeningLabel {Otevírací}
 translate C ReviewCoachPhase {pohyby %d-%d - přesnost W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate C ReviewReportMarker {Recenze hry}
-translate C ReviewReportSide {%s: %s%% přesnost, ACPL %d, odhad Elo %d}
+translate C ReviewReportSide {%s: %s%% přesnost, ACPL %d}
 translate C ReviewReportLabels {%s štítky: %s}
 translate C ReviewReportKeyMoments {Klíčové momenty: %s}
 translate C ReviewReportPhases {Fáze: %s}
@@ -1012,6 +1245,25 @@ translate C OtherBookMoves {Soupeova knihovna zahjen}
 translate C OtherBookMovesTooltip {Tahy, na kter m soupe odpov}
 translate C Alphabetical {Abecední}
 translate C BookCount {knihy}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate C ObrBookMove {Pohyb}
+translate C ObrBookGames {Hry}
+translate C ObrBookFrequency {Frekvence}
+translate C ObrBookScore {Skóre}
+translate C ObrBookWDB {W/D/B %}
+translate C ObrBookElo {Elo}
+translate C ObrBookPerf {Perf}
+translate C ObrBookNoStats {(žádná statistika)}
+translate C ObrBookDetail {%s  %d hry (frekvence %.1f%%): +%d =%d -%d (Bílý/Remíza/Černý) skóre %.1f%%  Elo %s  Perf %s  barva %s  příznaky 0x%02X}
+translate C ObrColourRed {červený}
+translate C ObrColourBlue {modrý}
+translate C ObrColourGreen {zelený}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate C CtgChooseSource {Vyberte knihu CTG (.ctg): její soubory .cto a .ctb musí být ve stejné složce}
+translate C CtgChooseDest {Vyberte, kam uložit knihu OBR (.obr)}
+translate C CtgConverting {Konverze}
+translate C CtgConvertDone {Kniha uložena:}
 
 # Configure Engines dialog:
 translate C EngineList {Konfigurace motor}
@@ -1038,6 +1290,17 @@ translate C EngineClone {Vytvote kopii aktulnho motoru}
 translate C EngineDuplicate {Duplikovat}
 translate C EngineDelete {Smazat aktuln motor}
 translate C EngineOpenWindow {Otevřete okno motoru}
+translate C EngineShortcut {Zkratka}
+translate C EngineShortcutNone {Žádný}
+translate C EngineShortcutWindow {Okno %s (%s)}
+translate C EngineShortcutKeys {Klávesové zkratky}
+translate C EngineShortcutKeysHelp {Vyberte klíč, který spustí každé okno motoru. Stiskněte Změnit... a poté požadovanou kombinaci kláves. Klávesa již použitá jiným příkazem je odmítnuta.}
+translate C EngineShortcutChange {Přeměna...}
+translate C EngineShortcutReset {Resetujte na F2 a F3}
+translate C EngineShortcutPress {Stiskněte novou kombinaci kláves pro okno Engine %s.\nEscape se zruší.}
+translate C EngineShortcutInUse {Klávesa %s je již používána jiným příkazem. Vyberte jiný.}
+translate C EngineShortcutUnsafe {Vyberte funkční klávesu nebo kombinaci kláves, která zahrnuje Ctrl, Alt nebo Command.}
+translate C EngineShortcutReserved {Tento klíč je vyhrazen operačním systémem nebo úpravou textu. Vyberte jiný.}
 
 # PGN window menus:
 menuText C PgnFile "Soubor" 0
@@ -1054,6 +1317,7 @@ menuText C PgnOptColumn "Sloupcov styl (jeden tah na dek)" 1
 menuText C PgnOptSpace "Mezera za slem tahu" 0
 menuText C PgnOptStripMarks "Odstranit kdy barevnch pol a ipek" 0
 menuText C PgnOptBoldMainLine "Pout tun text pro tahy hlavn varianty" 4
+menuText C PgnOptCenter "Střed aktuálního pohybu" 7
 menuText C PgnColor "Barvy" 0
 menuText C PgnColorHeader "Hlavika..." 0
 menuText C PgnColorAnno "Anotace..." 0
@@ -1137,7 +1401,6 @@ translate C GameLength {Dlka Partie}
 translate C FindGamesWith {Najt partie s pznaky}
 translate C StdStart {Nestandardn start}
 translate C Promotions {Promny}
-translate C Comments {Komente}
 translate C Variations {Varianty}
 translate C Annotations {Anotace}
 translate C DeleteFlag {Mazac pznak}
@@ -1231,6 +1494,8 @@ translate C GsortStore {Obchod}
 translate C GsortLoad {Zaten}
 
 # menu shown with right mouse button down on game list.
+translate C GlistRemoveSelectedFromFilter {Odebrat vybrané hry z filtru}
+translate C GlistExportSelected {Exportovat vybrané hry...}
 translate C GlistRemoveThisGameFromFilter  {Odstranit tuto partii z filtru}
 translate C GlistRemoveGameAndAboveFromFilter  {Odstranit partii (a vechny nad n) z filtru}
 translate C GlistRemoveGameAndBelowFromFilter  {Odstranit partii (a vechny pod n) z filtru}
@@ -1362,6 +1627,9 @@ translate C Diagram {Diagram}
 # Board search:
 translate C BoardSearch {Hledat pozici}
 translate C FilterOperation {Operace s aktulnm filtrem:}
+translate C SearchAllOpenDatabases {Všechny otevřené databáze}
+translate C SearchAllSkipped {Hledání se po chybě zastavilo. %d otevřené databáze nebyly prohledány.}
+translate C SearchResultGone {Partie, ze které tento výsledek pochází, už v této databázi není.}
 translate C FilterAnd {A (Omezit filtr)}
 translate C FilterOr {NEBO (Pidat k filtru)}
 translate C FilterIgnore {IGNOROVAT (Ignoruj filtr)}
@@ -1372,6 +1640,10 @@ translate C SearchBoardFiles {Sloupce (tent materil, vichni pci na stejnch sloup
 translate C SearchBoardAny {Jakkoliv (tent materil, pci a figury kdekoliv)}
 translate C SearchInRefDatabase { Hledat v databzi }
 translate C LookInVars {Dvat se do variant}
+
+# Moves search:
+translate C MovesSearchHint {SAN se pohybuje v pořadí, např. e4 e5 Nf3. "?" odpovídá každému jednotlivému tahu.}
+translate C LastMoveIsMate {Poslední tah je kamaráde}
 
 # Material search:
 translate C MaterialSearch {Hledat materil}
@@ -1423,6 +1695,7 @@ translate C PatternDarkFian {Fianchetta na ernch polch (stelec b2 proti stelci g
 translate C PatternFourFian {tyi fianchetta (stelci na b2,g2,b7,g7)}
 
 # Game saving:
+translate C SaveExtraTagsHint {Extra značky: (příklad formátu: anotátor "Anand, V")}
 translate C Today {Dnes}
 translate C ClassifyGame {Klasifikovat partii}
 
@@ -1615,6 +1888,7 @@ translate C NameEditSelect {Partie k editaci}
 translate C NameEditReplace {Nahradit}
 translate C NameEditWith {}
 translate C NameEditMatches {Shoduje se: Stiskni Ctrl+1 a Ctrl+9 pro vbr}
+translate C NameEditWildcard {Zástupný znak pro jména: * = libovolné znaky (1* = začíná 1, *Whelan = končí Whelan)}
 
 # Check games window:
 translate C CheckGames {Zkontrolujte hry}
@@ -1663,6 +1937,17 @@ translate C IndentVariations {Odsazovat varianty?}
 translate C ExportColumnStyle {Sloupcov styl (jeden tah na dek)?}
 translate C ExportSymbolStyle {Styl pro symbolick anotace:}
 translate C ExportStripMarks {Odstranit kdov znaky pol/ipek z koment?}
+translate C OptionsExportEol {Konce řádků:}
+translate C OptionsExportEolNative {Rodák}
+translate C OptionsPGNExport {Export PGN}
+translate C OptionsTagOrderIntro {Pořadí zbývajících značek PGN při psaní hry. Seven Tag Roster je vždy napsán jako první podle standardu PGN.}
+translate C OptionsTagOrderStr {Seznam sedmi značek (pevný): Událost, Místo, Datum, Kolo, Bílá, Černá, Výsledek}
+translate C OptionsTagOrderWhite {Bílé hodnocení}
+translate C OptionsTagOrderBlack {Černé hodnocení}
+translate C OptionsTagOrderOthers {Další značky}
+translate C OptionsTagOrderSort {Seřadit ostatní štítky podle abecedy (jinak původní pořadí)}
+translate C Up {Nahoru}
+translate C Down {Dolů}
 
 # Goto game/move dialogs:
 translate C LoadGameNumber {Vlote slo partie:}
@@ -1858,12 +2143,19 @@ translate C ChooseTrainingBase {Vybrat trninkovou databzi}
 translate C Thinking {Pemlm}
 translate C AnalyzeDone {Analza hotova}
 translate C WinWonGame {Vyhrt vyhranou partii}
+translate C TacticsEngineStartFail {Nepodařilo se spustit taktický motor: %s}
+translate C TacticsEngineGone {Taktický motor se zastavil: %s}
+translate C TacticsNoAssessment {Engine nevrátil žádné hodnocení pro tuto pozici}
 translate C Lines {Varianty}
 translate C ConfigureUCIengine {Konfigurovat nstroj UCI}
 translate C SpecificOpening {Vybran zahjen}
 translate C StartNewGame {Zat novou hru}
 translate C Opening {Zahjen}
 translate C StartFromCurrentPosition {Zat z aktuln pozice}
+translate C ShowDigitalClock {Show digital clock}
+translate C ClockFromGame {Start from the time recorded in the game}
+translate C ClocksContinued {Clocks continued from the game}
+translate C ClocksRestarted {Clocks restarted}
 translate C FixedDepth {Pevn hloubka}
 translate C Nodes {Uzly} 
 translate C Depth {Hloubka}
@@ -1875,9 +2167,6 @@ translate C TimeBonus {as + bonus}
 translate C TimeMin {min}
 translate C TimeSec {s}
 translate C AllExercisesDone {Vechna cvien hotova}
-translate C MoveOutOfBook {Tah mimo knihovnu zahjen}
-translate C LastBookMove {Posledn tah z knihovny zahjen}
-translate C AnnotateSeveralGames {Anotovat nkolik parti\od aktuln do:}
 translate C FindOpeningErrors {Najt chyby v zahjen}
 translate C MarkTacticalExercises {Oznait taktick cvien}
 translate C UseBook {Pouvat knihovnu zahjen}
@@ -1885,16 +2174,10 @@ translate C MultiPV {Nkolik variant}
 translate C Hash {Hashovac pam}
 translate C OwnBook {Pout knihovnu zahjen hernho programu}
 translate C BookFile {Knihovna zahjen}
-translate C AnnotateVariations {Anotovat varianty}
-translate C AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate C ShortAnnotations {Krtk anotace}
-translate C addAnnotatorTag {Pidat znaku anottora}
 translate C AddScoreToShortAnnotations {Pidat skre ke krtkm anotacm}
 translate C AddScoreToAllMoves {Přidejte skóre ke všem tahům}
 translate C Export {Export}
 translate C BookPartiallyLoaded {Knihovna zahjen sten nataena}
-translate C Calvar {Propoet variant}
-translate C ConfigureCalvar {Konfigurace}
 # Opening names used in tacgame.tcl
 translate C Reti {Rtiho}
 translate C English {Anglick}
@@ -1999,25 +2282,6 @@ translate C FICSTerminalColor {Barva terminálu}
 translate C FICSTextColor {Barva textu}
 
 # Game review
-translate C GameReview {Prohlen partie}
-translate C GameReviewTimeExtended {as prodlouen}
-translate C GameReviewMargin {Okraj chyby}
-translate C GameReviewAutoContinue {Automaticky pokraovat, je-li tah sprvn}
-translate C GameReviewReCalculate {Pouijte del dobu}
-translate C GameReviewAnalyzingMovePlayedDuringTheGame {Analyzuji tahy sehran v partii}
-translate C GameReviewAnalyzingThePosition {Analyzuji pozici}
-translate C GameReviewEnterYourMove {Zadejte v tah}
-translate C GameReviewCheckingYourMove {Kontroluji v tah}
-translate C GameReviewYourMoveWasAnalyzed {V tah by zanalyzovn}
-translate C GameReviewYouPlayedSameMove {Hrl jste ten sam tah jako v partii}
-translate C GameReviewScoreOfYourMove {Skre vaho tahu}
-translate C GameReviewGameMoveScore {Skre tahu v partii}
-translate C GameReviewEngineScore {Skre hernho programu}
-translate C GameReviewYouPlayedLikeTheEngine {Hrl jste jako hern program}
-translate C GameReviewNotEngineMoveButGoodMove {Nen to tah hernho programu, ale je to tak dobr tah}
-translate C GameReviewMoveNotGood {Tento tah nen dobr, skre je}
-translate C GameReviewMovesPlayedLike {Tahy hran jako}
-translate C GameReviewMovesPlayedEngine {Tahy hran jako hernm programem}
 
 # Correspondence Chess Dialogs:
 translate C CCDlgCGeneraloptions {Obecn nastaven}
@@ -2043,9 +2307,6 @@ translate C IESending {Tahy odeslan pro}
 translate C IESynchronise {Synchronizovat}
 translate C IERotate  {Otoit}
 translate C IEUnableToStart {Nemohu spustit vstupn pstroj:}
-
-# Calculation of Variations
-translate C DoneWithPosition {Hotovo s pozic}
 
 translate C Board {achovnice}
 translate C showGameInfo {Ukzat informace o partii}
@@ -2095,6 +2356,23 @@ translate C ImportPGN {Importujte hru PGN}
 translate C ImportingFiles {Import soubor PGN do}
 translate C ImportingFrom {Import z}
 translate C ImportingIn {Importovat hry do}
+translate C ChessBaseDatabases {databáze ChessBase}
+translate C ConvertFolderTitle {Převeďte složku na databáze Scid}
+translate C SourceFolder {Zdrojová složka:}
+translate C DestinationFolder {Cílová složka:}
+translate C KeepFolderStructure {Udržujte strukturu složek}
+translate C KeepFolderStructureHelp {Každá podsložka zdroje dostane stejnou podsložku v cíli.}
+translate C AllInOneFolder {Vše v jedné složce}
+translate C AllInOneFolderHelp {Každá databáze jde přímo do cílové složky; opakovaná jména získávají _2, _3...}
+translate C ConvertFolderNote {Každý soubor .pgn, .2cbh a .cbh, včetně podsložek, se stává novou databází Scid (.si5). Databáze již v cíli zůstanou nedotčeny.}
+translate C Convert {Konvertovat}
+translate C ChooseBothFolders {Vyberte existující zdrojovou složku a existující cílovou složku.}
+translate C AlreadyExistsSkipped {přeskočeno, již existuje}
+translate C CannotRemoveFile {Nelze odstranit částečný soubor databáze:}
+translate C ConvertFolderDone {Databáze vytvořeny: %d, přeskočeno: %d, neúspěšné: %d.}
+translate C PgnAndChessBase {Soubory PGN a ChessBase}
+translate C ImportErrorsWarnings {Chyby/varování:}
+translate C NoImportErrorsWarnings {bez chyb a varování.}
 translate C UseLastTag {Pouijte ttky z posledn hry}
 translate C Random {Nhodn}
 translate C BackToMainline {Vrate se na hlavn adu}
@@ -2127,7 +2405,6 @@ translate C BatchAnnotate {Dávková poznámka}
 translate C BatchEngineSelection {Výbìr motoru}
 translate C BatchChessEngine {©achový motor:}
 translate C BatchNumberOfInstances {Poèet instancí:}
-translate C BatchGameReview {Recenze hry}
 translate C BatchTimePerMove {Èas na tah (s):}
 translate C BatchAnnotateBlunders {Anotujte pouze chyby}
 translate C BatchBlunderThreshold {Práh chyby:}
@@ -2171,6 +2448,10 @@ translate C ICCFConnect {Připojit}
 translate C ICCFClose {Zavt}
 translate C ICCFUpdateGames {Aktualizovat hry}
 translate C ICCFSendMoves {Odeslat pohyby}
+translate C ICCFEvaluate {Vyhodnoťte}
+translate C ICCFEvaluating {Hodnocení hry %s z %s...}
+translate C ICCFEvaluated {Vyhodnoceno: %s tahy přidány, %s přeskočeny, %s neúspěšné}
+translate C ICCFEvaluateNoEngine {Není k dispozici žádný motor. Nejprve přiřaďte stroj zkratce F2 v Configure Engines.}
 translate C ICCFYourMessage {Vaše zpráva}
 translate C ICCFGameID {Hra}
 translate C ICCFOpponent {Oponent}
@@ -2207,6 +2488,10 @@ translate C LSSConnect {Připojit}
 translate C LSSClose {Blízko}
 translate C LSSUpdateGames {Aktualizovat hry}
 translate C LSSSendMoves {Odeslat pohyby}
+translate C LSSEvaluate {Vyhodnoťte}
+translate C LSSEvaluating {Hodnocení hry %s z %s...}
+translate C LSSEvaluated {Vyhodnoceno: %s tahy přidány, %s přeskočeny, %s neúspěšné}
+translate C LSSEvaluateNoEngine {Není k dispozici žádný motor. Nejprve přiřaďte stroj zkratce F2 v Configure Engines.}
 translate C LSSGamesList {Seznam her}
 translate C LSSOpponentMessage {Zpráva oponenta}
 translate C LSSYourMessage {Vaše zpráva}
@@ -2247,18 +2532,25 @@ translate C RtfImportError {Chyba při importu souboru RTF}
 translate C RtfNotScidFile {Tento soubor nebyl exportován scidCommunity s formátováním komentáře nebo je poškozen.}
 translate C RtfImportSuccess {Hra byla úspěšně importována do databáze schránky.}
 translate C RtfImportSuccessMulti {%d her bylo úspěšně importováno do databáze schránky.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate C ReviewProgressTitle {Zkontrolujte pokrok}
 translate C ReviewProgressIdle {Neprobíhá žádná recenze}
 translate C ReviewProgressGameOf {hra %s z %s}
 translate C ReviewProgressEngineWindow {Okna motoru %s}
-translate C ReviewProgressAnalysisPane {Analytické panely %s}
 translate C ReviewProgressRapid {Rychlá poznámka}
 translate C FinishGameGameChanged {během běhu Finish Game se hra změnila; nic nebylo napsáno}
 translate C FinishGameAtEnd {Finish Game začíná od konce hlavní řady; jděte nejprve na konec hry}
+# CQL search:
+translate C CQLQuery {Dotaz CQL}
+translate C CQLQueryHint {Dotaz CQL, např. cql() mate nebo cql(:gamenumber 1 10) K. Ctrl+Enter spustí hledání.}
+translate C CQLQueryEmpty {Před hledáním zadejte dotaz CQL.}
+translate C CQLSearchFailed {Hledání CQL selhalo:}
+translate C CQLUnreadableGames {%d partií nešlo načíst}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2376,7 +2668,7 @@ set tips(C) {
     An <a OpReport>úvodní zpráva</a> je skvělé pro získání více informací o konkrétní pozici. Můžete vidět, jak dobře boduje, zda vede k častým krátkým tahům a společným pozičním tématům.
   }
   {
-    K aktuálnímu pohybu nebo pozici můžete přidat nejběžnější anotační symboly (!, !?, += atd.) pomocí klávesových zkratek, aniž byste museli používat <a Comment>editor komentářů <a> – například napište "!" poté klávesou Return přidejte znak "!" symbol anotace. Podrobnosti najdete na stránce nápovědy <a Moves>Zadávání šachových tahů</a>.
+    K aktuálnímu pohybu nebo pozici můžete přidat nejběžnější anotační symboly (!, !?, += atd.) pomocí klávesových zkratek, aniž byste museli používat <a Comment>editor komentářů</a> – například napište "!" poté klávesou Return přidejte znak "!" symbol anotace. Podrobnosti najdete na stránce nápovědy <a Moves>Zadávání šachových tahů</a>.
   }
   {
     Pokud prohlížíte otvory v databázi pomocí <a Tree>strom</a>, můžete zobrazit užitečný přehled o tom, jak dobře se daří aktuálnímu otevření v poslední době a mezi vysoce hodnocenými hráči, otevřením okna Statistiky (zkratka: Ctrl+I).

@@ -99,8 +99,6 @@ menuText U EditFirst "Ensimmäiseksi" 0 \
   {Ylennä muunnelma ensimmäiseksi sivumuunnelmaksi}
 menuText U EditMain "Päälinjaksi" 1 \
   {Ylennä muuunnelma päälinjaksi}
-menuText U EditTrial "Kokeile Variaatiota" 0 \
-  {Aloita/pysäytä kokeilutila idean testaamiseen laudalla}
 menuText U EditStrip "Poista" 2 {Poista siirtoja, kommentteja tai muunnelmia}
 menuText U EditUndo "Kumoa" 1 {Peruuta viimeisin muutos}
 menuText U EditRedo "Tee uudelleen" 0 {Tee uudelleen viimeisin muutos}
@@ -162,10 +160,13 @@ menuText U PlayTournament "Pelaa turnausta..." 0 \
 # Search Menu:
 menuText U Search "Etsi" 0
 menuText U SearchReset "Alusta suodatin" 0 {Näytä kaikki pelit, nollaa suodatin}
+menuText U SearchResetAll "Palauta kaikkien avoimien tietokantojen suodattimet" 0 {Sisällytä jokainen peli jokaisen avoimen tietokannan suodattimeen}
 menuText U SearchNegate "Käänteinen suodatin" 0 {Suodatin näyttää aiemmin poissuodatetut pelit}
 menuText U SearchCurrent "Nykyinen asema..." 0 {Etsi nykyistä asemaa tietokannasta}
 menuText U SearchHeader "Otsikko..." 0 {Etsi otsikkotiedon perusteella (pelaaja, tapahtuma jne.)}
 menuText U SearchMaterial "Materiaali/asema..." 0 {Etsi materiaalin tai aseman tunnusmerkkien perusteella}
+menuText U SearchMoves "Liikkuu..." 0 {Etsi siirtosarja päärivillä}
+menuText U SearchCQL "CQL..." 0 {Hae Chess Query Language -kyselyllä}
 menuText U SearchComments "Hae kommentteja..." 0 {Hae pelien kommentteja nykyisestä suodattimesta}
 menuText U SearchUsing "Haku tiedostolla..." 0 {Etsi käyttäen apuna erillistä hakutiedostoa}
 
@@ -245,14 +246,13 @@ menuText U ToolsTracker "Nappuloiden liikkuminen"  0 {Avaa ikkuna, jossa seuraat
 menuText U ToolsTraining "Valmennus"  2 {Työkaluja valmennukseen (taktiikka, avaukset...) }
 menuText U ToolsPlayVsEngine "Pelaa versus Engine"  0 {Pelaa peliä shakkimoottoria vastaan}
 menuText U ToolsTrainOpenings "Avaukset"  5 {Harjoittele repertuaariasi}
-menuText U ToolsTrainReviewGame "Arvaa siirto"  11 {Arvaa pelin seuraava siirto}
 menuText U ToolsTrainTactics "Taktiikkaharjoitukset"  9 {Ratko taktiikoita}
-menuText U ToolsTrainCalvar "Muunnelmien laskeminen"  0 {Harjoittele muunnelmien laskemista}
 menuText U ToolsTrainFindBestMove "Etsi paras siirto"  5 {Etsi aseman paras siirto}
 menuText U ToolsTrainFics "FICS"  0 {Pelaa palvelimella freechess.org}
 menuText U ToolsEngineTournament "Shakkimoottoriturnaus"  0 {Turnaus shakkimoottorien kesken}
 menuText U ToolsTimeAnalysis "Aika-analyysi" 0 {Näytä nykyisen pelin kelloaikakaavio}
 menuText U ToolsBookTuning "Viritä avaukset" 0 {Muokkaa avauskirjastoasi}
+menuText U ToolsCtgConvert "Muunna CTG OBR:ksi..." 0 {Muunna ChessBase CTG -kirja OpenBook Rich (.obr) -kirjaksi}
 menuText U ToolsRapidAnnotate "Merkitse tuloskaaviosta" 0 {Kirjoita moottorin tuloskaavion arviot ja huomautukset nykyiseen peliin (Ctrl+Shift+A)}
 menuText U ToolsDownloadTWIC "Lataa TWIC-pelejä" 0 {Lataa uusimmat The Week In Chess (TWIC) -pelit}
 menuText U ToolsConnectHardware "Liitä syöttölaite" 8 {Liitä ulkoinen syöttölaite (elektroninen lauta tms.)}
@@ -287,6 +287,8 @@ menuText U ToolsExpFilterRTF "Vie suodatin RTF-tiedostoon..." 17 \
 menuText U ToolsImportOne "Tuo yksi PGN-peli" 0 \
   {Tuo yksittäinen peli PGN-tekstistä}
 menuText U ToolsImportFile "Tuo PGN pelitiedosto" 0 {Tuo yksi tai useampia pelejä sisältävä PGN-tiedosto}
+menuText U ToolsConvertFolder "Muunna kansio Scid-tietokantoiksi..." 0 \
+  {Luo Scid-tietokanta jokaisesta kansion PGN- ja ChessBase-tiedostosta}
 menuText U FileImportRTF "Tuo RTF-peli..." 0 \
   {Tuo peli scidCommunityn luomasta RTF-tiedostosta}
 menuText U ToolsStartEngine1 "Käynnistä moottori 1" 19  {Käynnistä moottori 1}
@@ -296,6 +298,7 @@ menuText U ToolsCaptureBoard "Kuvakaappaus asemasta..." 1  {Tallenna asema kuvan
 # Play menu
 menuText U Play "Pelaa" 0
 menuText U LichessPuzzles "Lichess palapelit" 0 {Ratkaise Lichess-pulmia interaktiivisesti}
+menuText U Woodpecker "Tikka-menetelmä" 0 {Harjoittele taktiikkaa sykleissä: sama sarja, joka kerta nopeampi}
 
 # --- Correspondence Chess
 menuText U CCResign "Luovuta" 0 {Luovuta (ei sähköposti)}
@@ -312,6 +315,8 @@ translate U OptionsBGW {Valitse ruuduissa käytettävä tekstuuri}
 translate U OptionsBoardGraphicsText {Valitse ruuduissa käytettävä grafiikkatiedosto:}
 menuText U OptionsBoardNames "Omat nimet" 0 {Lisää ja muokkaa käyttämiäsi pelaajanimiä}
 menuText U OptionsExport "Vientiasetukset" 0 {Muuta eri tekstimuotojen vientiin liittyviä asetuksia}
+menuText U OptionsExportPGNText "PGN-tiedoston teksti" 0
+menuText U OptionsExportHTMLText "HTML-tiedoston teksti" 0
 menuText U OptionsFonts "Fontit" 0 {Muuta fontteja}
 menuText U OptionsFontsRegular "Oletusfontti" 0 {Vaihda oletusfontti}
 menuText U OptionsFontsMenu "Valikko" 0 {Vaihda valikoissa käytetty fontti}
@@ -355,6 +360,7 @@ menuText U OptionsMovesGlossOfDanger "Värikoodattu Gloss of Danger" 0 {Kytke p�
 translate U OptionsGlistWheelRows {Rivit per pyörän lovi}
 translate U OptionsMovesTreeDepth {Oletuspuuikkunan siirtosyvyys}
 translate U OptionsMovesEnginePvLength {Moottorin PV näytön pituus}
+translate U OptionsMovesEngineHistory {Näytä moottorin hakuhistoria}
 menuText U OptionsNumbers "Numerointi" 0 {Numeroformaatit, 1-3 desimaalipisteellä, 4-6 -pilkulla}
 menuText U OptionsTheme "Teema" 0 {Valitse käyttöliittymän teema}
 menuText U OptionsWindows "Ikkunat" 0 {Ikkunoiden asetukset}
@@ -363,6 +369,7 @@ menuText U OptionsResources "Resurssit..." 0 {Valitse resurssitiedostot ja kansi
 menuText U OptionsWindowsDock "Telakoi ikkunat" 0 {Telakoi irti olevat ikkunat (vaatii uudelleenkäynnistyksen)}
 menuText U OptionsWindowsSaveLayout "Tallenna layout" 0 {Tallenna nimelle ikkunoiden ja työkalupalkkien sijainti}
 menuText U OptionsWindowsRestoreLayout "Palauta layout" 0 {Palauta tallennettu layout}
+menuText U OptionsLayoutDefault "1 (oletus)" 0
 menuText U OptionsWindowsShowGameInfo "Pelin tiedot" 0 {Näytä/piilota pelin tiedot (pelaajanimet, turnaus...)}
 menuText U OptionsWindowsAutoLoadLayout "Ensimmäinen layout automaattisesti" 0 {Lataa ensimmäinen tallennettu layout automaattisesti}
 menuText U OptionsECO "Lataa ECO-tiedosto" 7 {Lataa ECO avausluokittelu tiedostosta}
@@ -497,9 +504,9 @@ translate U LichessPuzzlesHintMsg {Katso kappaletta %s.}
 translate U LichessPuzzlesSolutionMsg {Ratkaisu:\n%s}
 translate U LichessPuzzlesDifficulty {Vaikeusaste:}
 translate U LichessPuzzlesDiffEasiest {Helpoin}
-translate U LichessPuzzlesDiffEasiestThenNormal {Helpoin, sitten normaali}
-translate U LichessPuzzlesDiffNormal {Normaali}
-translate U LichessPuzzlesDiffNormalThenHardest {Normaalia, sitten vaikeinta}
+translate U LichessPuzzlesDiffEasier {Helpompi}
+translate U LichessPuzzlesDiffNormal {Keskitaso}
+translate U LichessPuzzlesDiffHarder {Vaikeampi}
 translate U LichessPuzzlesDiffHardest {Vaikein}
 translate U LichessPuzzlesColor {Pelaa nimellä:}
 translate U LichessPuzzlesNextColor {Seuraava palapelin väri:}
@@ -515,6 +522,233 @@ translate U LichessPuzzlesClock {Kello}
 translate U LichessPuzzlesRated {Arvioitu}
 translate U LichessPuzzlesGame {Peli}
 translate U LichessPuzzlesNoNew {Näille asetuksille ei löytynyt uusia pulmia.\n\nKokeile vaihtaa teemaa, vaikeusastetta tai pulman väriä.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate U WoodpeckerTitle {Tikka-menetelmä}
+translate U WoodpeckerColName {Sarja}
+translate U WoodpeckerColExercises {Harjoitukset}
+translate U WoodpeckerColCycle {Kierrä}
+translate U WoodpeckerColProgress {Tämä sykli}
+translate U WoodpeckerColLast {Viimeinen istunto}
+translate U WoodpeckerColDays {päivää}
+translate U WoodpeckerColTime {Ratkaisuaika}
+translate U WoodpeckerColResults {ratkaistu/epäonnistunut}
+translate U WoodpeckerColPct {Pisteet}
+translate U WoodpeckerColDate {Päivämäärä}
+translate U WoodpeckerColDuration {Kesto}
+translate U WoodpeckerColPoints {Pisteet}
+translate U WoodpeckerNew {Uusi setti...}
+translate U WoodpeckerOpenDatabase {Avaa Puzzle-tietokanta}
+translate U WoodpeckerTrain {Kouluttaa}
+translate U WoodpeckerEvaluate {Arvioida...}
+translate U WoodpeckerStats {Tilastot}
+translate U WoodpeckerDelete {Poistaa}
+translate U WoodpeckerContinue {Jatka (Enter)}
+translate U WoodpeckerSessionOptions {Istunto}
+translate U WoodpeckerAutoPause {Tauko jokaisen harjoituksen jälkeen}
+translate U WoodpeckerNoIdlePause {Älä pidä taukoa tyhjäkäynnillä (kello käy jatkuvasti)}
+translate U WoodpeckerPausedAfter {Tauko harjoituksen jälkeen. Siirry ratkaisun läpi ja paina sitten Jatka (Enter).}
+translate U WoodpeckerPause {Tauko}
+translate U WoodpeckerResume {Jatkaa}
+translate U WoodpeckerEnd {Lopeta istunto}
+translate U WoodpeckerNoSets {Ei vielä asetettuja: paina Uusi sarja aloittaaksesi Scidin mukana tulevilla pulmilla, ladataksesi lisää Lichess:sta tai käyttääksesi PGN-kirjaa.}
+translate U WoodpeckerUnrated {%d / %d harjoituksista ei ole ! / !! pisteet: arvioi sarja ansaitaksesi nämä bonukset (myös aikaisemmat istunnot pisteytetään uudelleen).}
+translate U WoodpeckerCycleOver {Jakso %d on valmis. Lepää %s asti, sitten alkaa seuraava sykli puolet päivistä.}
+translate U WoodpeckerCycleLine {Jakso %d: %d/%d valmis, %d päivää suunniteltu, määräaika %s.}
+translate U WoodpeckerQuotaLine {Tänään: %d / %d harjoitukset.}
+translate U WoodpeckerQuotaRaised {Olet hieman jäljessä: tämän päivän tavoite on %d %d sijaan.}
+translate U WoodpeckerDeadlineMoved {Tauon jälkeen määräaika siirtyi %d päivällä %s:iin; päivittäinen tavoite on %d.}
+translate U WoodpeckerOverStretch {Jakso on saavuttanut kaksinkertaisen pituuden: määräaika on %s ja päivätavoite on %d.}
+translate U WoodpeckerDeleteAsk {Poistetaanko joukko "%s" tietokantansa ja tilastoineen?}
+translate U WoodpeckerNewTitle {Uusi Woodpecker setti}
+translate U WoodpeckerName {Nimi}
+translate U WoodpeckerFromLichess {Palapelit käyttäjältä Lichess}
+translate U WoodpeckerFromPuzzles {Scidin mukana tulevat palapelit (arvostetut Lichess-pulmat)}
+translate U WoodpeckerAdvanced {Edistynyt}
+translate U WoodpeckerUseLichess {Hanki pulmia Lichess:sta mukana tulevien sarjojen sijaan}
+translate U WoodpeckerPicking {Palapelien valinta...}
+translate U WoodpeckerShortAsk {Vain %d -lta %d pyydetyt palapelit jätetään tasollesi Scidiin sisältyvien joukossa.
+
+Lataa toinen %d Lichessiltä?
+
+Ei: sarja luodaan löydetyistä arvoimista.}
+translate U WoodpeckerNoPuzzles {Tälle tasolle, teemalle ja puolelle ei jää palapeliä.}
+translate U WoodpeckerCount {Harjoitukset}
+translate U WoodpeckerDifficulty {Vaikeus}
+translate U WoodpeckerTheme {Teema}
+translate U WoodpeckerThemeMix {Sekoitettu (suositus)}
+translate U WoodpeckerColor {Sivu}
+translate U WoodpeckerColor_both {Molemmat}
+translate U WoodpeckerColor_white {Valkoinen}
+translate U WoodpeckerColor_black {Musta}
+translate U WoodpeckerToken {Lichess merkki}
+translate U WoodpeckerFromFile {PGN- tai Scid-tietokanta (esim. kirja)}
+translate U WoodpeckerFileHelp {Jokaisesta asetuspaikalta alkavasta pelistä tulee harjoitus: sen päälinja on ratkaisu, muunnelmat jätetään huomiotta. kirjoittajan! ja!! pidetään.}
+translate U WoodpeckerDays1 {Ensimmäinen sykli (päiviä)}
+translate U WoodpeckerRestDays {Lepo syklien välillä (päiviä)}
+translate U WoodpeckerDaysHelp {Jokainen myöhempi sykli saa puolet edellisen päivän päivistä: tavoitteena on puolittaa jokaisen syklin ratkaisuaika.}
+translate U WoodpeckerLoad {Noin %d harjoitusta päivässä %d päivän ajan.}
+translate U WoodpeckerLoadOneDay {Kaikki %d harjoitukset yhdessä päivässä.}
+translate U WoodpeckerLoadLeft {Noin %d harjoituksia päivässä %d päivää jäljellä.}
+translate U WoodpeckerCircle {Sisäpiiri...}
+translate U WoodpeckerCircleTitle {Sisäpiiri}
+translate U WoodpeckerCircleIntro {Eikö aika riitä koko setille? Säilytä vain sen ensimmäiset harjoitukset: niistä tulee kiertosi, ja voit toistaa niin usein kuin haluat tavallisten lepopäivien ja tilastojen mukaan. Mitään ei poisteta: muut harjoitukset odottavat, kunnes päätät, mitä niillä tehdään.}
+translate U WoodpeckerCircleSize {Harjoituksia ympyrässä}
+translate U WoodpeckerCircleOf {/ %d}
+translate U WoodpeckerCircleDaysLeft {Päiviä jäljellä syklistä %d}
+translate U WoodpeckerCircleDaysNext {Päivät syklille %d}
+translate U WoodpeckerCircleRest {Muut %d harjoitukset:}
+translate U WoodpeckerCircleKeep {Pidä ne lukittuna tähän sarjaan}
+translate U WoodpeckerCircleMove {Siirrä ne uuteen joukkoon nyt}
+translate U WoodpeckerCircleGive {Anna ne takaisin mukana toimitettujen pulmien pariin}
+translate U WoodpeckerCircleKeepHelp {Suositeltava. He pysyvät setissä heidän kanssaan! ja!! ja jäävät syklien ulkopuolelle. Avaa ne myöhemmin Inner circle...:lla: ne tulevat sitten ympyrän jälkeen.}
+translate U WoodpeckerCircleMoveHelp {Heistä tulee oma sarja, joka koulutetaan oman aikataulunsa mukaisesti; tämä sarja säilyttää vain ympyrän.}
+translate U WoodpeckerCircleGiveHelp {He jättävät tämän sarjan lopullisesti, ja uusi sarja voi piirtää heidät uudelleen. Niitä koskevat tilastosi pysyvät.}
+translate U WoodpeckerCircleOpenNow {Tämä sykli päättää ympyrän ja jatkaa sitten %d avatuilla harjoituksilla. Jokainen myöhempi sykli säilyttää tämän järjestyksen: ympyrä ensin, sitten muut.}
+translate U WoodpeckerCircleOpenNext {Syklistä %d jokaisessa syklissä on kaikki %d harjoitukset: ensin ympyrä, sitten avatut.}
+translate U WoodpeckerCircleNewName {Uuden sarjan nimi}
+translate U WoodpeckerCircleStart {Aloita ympyrä}
+translate U WoodpeckerCircleState {Tämä sarja harjoittelee sisäympyrää: ensimmäiset %d harjoitukset. Muut %d on lukittu. Mitä heille pitäisi tapahtua?}
+translate U WoodpeckerCircleOpenHere {Avaa ne tässä sarjassa ympyrän jälkeen}
+translate U WoodpeckerCircleOpenMove {Siirrä ne uuteen joukkoon}
+translate U WoodpeckerCircleOpenGive {Anna ne takaisin mukana toimitettujen pulmien pariin}
+translate U WoodpeckerCircleOpen {Avata}
+translate U WoodpeckerCircleGiveAsk {Antaa %d harjoitukset takaisin mukana oleviin pulmiin? He jättävät tämän sarjan lopullisesti (tilastot pysyvät), ja uusi joukko voi piirtää heidät uudelleen.}
+translate U WoodpeckerCirclePart {%s, osa 2}
+translate U WoodpeckerCircleNote {Sisäpiiri: harjoittelet ensimmäiset %d harjoitukset; %d lisää on lukittu (Sisäpiiri... avataksesi ne).}
+translate U WoodpeckerCircleNone {Tässä syklissä on liian vähän harjoituksia sisäympyrään.}
+translate U WoodpeckerCircleMoved {%d harjoitukset siirretty uuteen sarjaan "%s".}
+translate U WoodpeckerDanger {Vaaravyöhyke}
+translate U WoodpeckerReset {Nollaa tilastot...}
+translate U WoodpeckerResetTitle {Nollaa tilastot}
+translate U WoodpeckerResetAsk {Aloita"%s" jälleen syklistä 1, ikään kuin se olisi uusi?
+
+Tilastot tähän mennessä (%d pelatut harjoitukset) arkistoidaan sarjan kansioon, ei poisteta: "Palauta tilastot" tuo ne takaisin. Harjoitukset ja niiden ! ja!! pysy sellaisina kuin ovat. Sisäympyrä poistetaan, joten sykli on taas koko sarja.}
+translate U WoodpeckerResetDo {Nollaa}
+translate U WoodpeckerRestore {Palauta %s tilastot...}
+translate U WoodpeckerRestoreAsk {Tuodaanko %s sivuun jätetyt tilastot?}
+translate U WoodpeckerRestoreSwap {Nykyiset (%d pelatut harjoitukset) laitetaan syrjään paikoilleen, jotta voit vaihtaa takaisin.}
+translate U WoodpeckerCreate {Luoda}
+translate U WoodpeckerBadNumber {Ei kelvollinen numero: %s}
+translate U WoodpeckerNoDifficulty {Valitse vähintään yksi vaikeusaste ja useita harjoituksia.}
+translate U WoodpeckerDownloading {Ladataan pulmia osoitteesta Lichess...}
+translate U WoodpeckerBuilding {Sarjan tietokannan rakentaminen...}
+translate U WoodpeckerCreateFailed {Joukkoa ei voitu luoda:
+%s}
+translate U WoodpeckerCreated {Sarja luotu: %d harjoituksia.}
+translate U WoodpeckerFewer {Lichess antoi %d pyydetyistä %d arvoimista.}
+translate U WoodpeckerNoFile {Ei voi lukea %s}
+translate U WoodpeckerSkipped {%d pelit ohitettiin (ei asetusasentoa tai ei liikkeitä).}
+translate U WoodpeckerMarksIncluded {Avain liikkuu! ja!! on jo merkitty, joten voit aloittaa. Voit silti arvioida sarjaa omalla moottorillasi sen valikosta.}
+translate U WoodpeckerEvalRecommended {Arvioi se nyt arvostelun avulla? Vahva suositus: se merkitsee avaimen liikkeet ! ja !!, jotka ansaitsevat bonuspisteitä. Se kestää noin sekunnin per harjoitus ja voidaan tehdä myös myöhemmin.}
+translate U WoodpeckerLevel_easiest {Helpoin}
+translate U WoodpeckerLevel_easier {Helpompi}
+translate U WoodpeckerLevel_normal {Normaali}
+translate U WoodpeckerLevel_harder {Kovempi}
+translate U WoodpeckerLevel_hardest {Vaikein}
+translate U WoodpeckerEvalBusy {Arviointi on jo käynnissä.}
+translate U WoodpeckerSomeAnnotated {Huomautukset ovat jo olemassa %d / %d harjoitukset. Täydennetäänkö muut arvostelulla vai korvataanko kaikki arvostelulla?}
+translate U WoodpeckerComplete {Täydennä arvostelu}
+translate U WoodpeckerOverwrite {Korvaa arvostelu}
+translate U WoodpeckerAllAnnotated {Kaikki %d harjoitukset on jo merkitty, joten tarkistus on valinnainen. Korvaako kirjoittajan merkit arvostelun arvoilla?}
+translate U WoodpeckerKeep {Säilytä merkinnät}
+translate U WoodpeckerEvaluating {Arvioidaan sarjaa...}
+translate U WoodpeckerEvalPhase_deep {Arvio: ratkaisujen etsiminen}
+translate U WoodpeckerEvalPhase_shallow {Tarkista: mitkä liikkeet ovat ilmeisiä}
+translate U WoodpeckerEvalPhase_write {Merkkien kirjoittaminen}
+translate U WoodpeckerEvalDone {Arviointi tehty: %d harjoitukset; %d liikkeet merkitty! ja %d merkitty!!, ulos %d liikkuu löytääkseen.}
+translate U WoodpeckerNoEngine {UCI-moottoria ei ole määritetty (Työkalut > Moottorit).}
+translate U WoodpeckerEvalAsk {Arvioida %d harjoitukset tällä moottorilla:}
+translate U WoodpeckerOtherMode {Toinen harjoitus tai peli on laudan käyttö.}
+translate U WoodpeckerDatabaseBusy {Sarjan tietokantaa ei voi lukea, kun toinen peli tai harjoitus käyttää lautaa. Viimeistele ja yritä sitten uudelleen.}
+translate U WoodpeckerDatabaseUnsaved {Sarjan tietokannassa on tallentamattomia muutoksia. Tallenna tai hävitä ne ennen kuin jatkat.}
+translate U WoodpeckerNoSlot {Ei vapaata tietokantapaikkaa istunnolle: sulje tietokanta ja yritä uudelleen.
+(%s)}
+translate U WoodpeckerRestAsk {Lepopäivät päättyvät %s. Aloitetaanko sykli %d kuitenkin?}
+translate U WoodpeckerUnratedShort {%d harjoituksia ei arvioida: siellä vain rivi laskee.}
+translate U WoodpeckerRes1 {ratkaistu}
+translate U WoodpeckerRes2 {epäonnistunut}
+translate U WoodpeckerPacePer {harjoitusta kohti}
+translate U WoodpeckerPaceTarget {kohde %s s}
+translate U WoodpeckerCardStreak {Viiva}
+translate U WoodpeckerCardPoints {Pisteet}
+translate U WoodpeckerCardDeadline {Määräaika}
+translate U WoodpeckerStreakSub {puhdistaa peräkkäin}
+translate U WoodpeckerPointsSub {mahdollisista}
+translate U WoodpeckerDaysLeft {päivää jäljellä}
+translate U WoodpeckerExercise {Käyttää %d / %d}
+translate U WoodpeckerWhiteToMove {Valkoinen liikkua}
+translate U WoodpeckerBlackToMove {Musta liikkua}
+translate U WoodpeckerYourMove {Sinun siirtosi.}
+translate U WoodpeckerSolved {Ratkaistu!}
+translate U WoodpeckerFailed {Epäonnistui.}
+translate U WoodpeckerPoints {+%s / %s}
+translate U WoodpeckerNoMarks {(ei arvioitu: ei ! / !! bonus vielä)}
+translate U WoodpeckerQuotaDone {Tämän päivän tavoite saavutettu! Jatka tai lopeta istunto.}
+translate U WoodpeckerSolutionShown {Selaa ratkaisun läpi taululla tai kortilla ja paina sitten Enter.}
+translate U WoodpeckerPaused {Keskeytetty.}
+translate U WoodpeckerAutoPaused {Keskeytetty: ei liikettä kahteen minuuttiin. Poissaoloaikaa ei lasketa.}
+translate U WoodpeckerSessionOver {Istunto ohi}
+translate U WoodpeckerCycleComplete {Kierros %d valmis!}
+translate U WoodpeckerSumDate {Päivämäärä}
+translate U WoodpeckerSumDuration {Kesto}
+translate U WoodpeckerSumExercises {Harjoitukset suoritettu}
+translate U WoodpeckerSumPoints {%s / %s pisteitä}
+translate U WoodpeckerSumAvg {Keskiarvo per harjoitus}
+translate U WoodpeckerSumQuota {Tämän päivän tavoite}
+translate U WoodpeckerSumCompare {Edelliseen sykliin verrattuna: %d nopeampi, %d hitaampi, %d virheet korjattu, %d uusia virheitä.}
+translate U WoodpeckerSumReview {Tarkasteltavaksi: harjoitukset %s}
+translate U WoodpeckerCyclesTitle {Pyörät}
+translate U WoodpeckerSessionsTitle {Istunnot}
+translate U WoodpeckerStatsNote {Pisteet käyttävät arviointipisteitä %d. Aiemmat istunnot pisteytetään uudelleen samoilla pisteillä, joten jaksot vertautuvat reilusti.}
+translate U WoodpeckerNoData {Ei kiertoa vielä}
+translate U WoodpeckerChartLegend {palkit: ratkaisuaika katkoviivalla: tavoite (edellinen jakso puolitettu)}
+translate U WoodpeckerTagline {Ratkaise sama sarja uudestaan ​​ja uudestaan, joka kerta nopeammin.}
+translate U WoodpeckerExit {Poistu istunnosta}
+translate U WoodpeckerMore {Lisää harjoituksia}
+translate U WoodpeckerToday {Tänään}
+translate U WoodpeckerCycleShort {Kierrä %d}
+translate U WoodpeckerDaysPlanned {%d päivää suunniteltu}
+translate U WoodpeckerExercisesShort {harjoitukset}
+translate U WoodpeckerDeadline {määräaika %s}
+translate U WoodpeckerHidden {Ratkaisu näkyy täällä.}
+translate U WoodpeckerSumCycle {Kierrä}
+translate U WoodpeckerTokenSave {Tallenna ja tarkista}
+translate U WoodpeckerTokenCreate {Luo tunnus (laajuuspalapeli: lue)}
+translate U WoodpeckerTokenOk {✓ Token toimii: %s.}
+translate U WoodpeckerTokenRating {Palapelin arvosana %s.}
+translate U WoodpeckerTokenNoScope {Tästä tunnuksesta puuttuu arvoitus: lue laajuus: luo sellainen yllä olevan linkin avulla.}
+translate U WoodpeckerTokenInvalid {Lichess ei tunne tätä merkkiä.}
+translate U WoodpeckerTokenUnchecked {Tunnusta ei voitu tarkistaa (ei yhteyttä?). Sitä käytetään sellaisenaan.}
+translate U WoodpeckerTokenChecking {Tarkistetaan merkkiä...}
+translate U WoodpeckerTokenMissing {Ei merkkiä? Se toimii myös yllä annetulla arvoitusarvolla (Lichess profiili, Palapelit). Lataus on hitaampaa ja Lichess:lla ratkaistut pulmat saattavat ilmaantua; tokenilla se on nopeampi.}
+translate U WoodpeckerPreset_automatic {Automaattinen (helppo)}
+translate U WoodpeckerPreset_standard {Vakio (suositus)}
+translate U WoodpeckerPreset_challenge {Haastava}
+translate U WoodpeckerPreset_tough {Kova (enimmäkseen tasosi yläpuolella)}
+translate U WoodpeckerPreset_custom {Mukautettu...}
+translate U WoodpeckerPresetHelp_automatic {Enimmäkseen yksinkertaisia ​​taktiikoita, nähdä ne kerralla: kirjan ensimmäinen tavoite.}
+translate U WoodpeckerPresetHelp_standard {Neljänneksen helpompaa, suurin osa tasostasi, muutama vaikeampi – kirjan Helppo- ja Keskitason osien osuus.}
+translate U WoodpeckerPresetHelp_challenge {Tasosi ympärillä ja sen yläpuolella vahvoille pelaajille (kuten kirjan Advanced-osio).}
+translate U WoodpeckerPresetHelp_tough {Useimmiten selvästi tasosi yläpuolella vahvoille pelaajille, jotka haluavat venytellä.}
+translate U WoodpeckerPresetHelp_custom {Valitse itse kunkin Lichess-tason osuus.}
+translate U WoodpeckerPresetRating {Tasot ovat suhteessa Lichess arvoitukseen (%s).}
+translate U WoodpeckerPresetNoRating {Tasot ovat suhteessa Lichess arvoitukseen.}
+translate U WoodpeckerRatingAsk {Arvosanasi Lichess}
+translate U WoodpeckerBadRating {Anna Lichess-arvosanasi (400-3200): se on Lichess-profiilissasi Palapelit-kohdassa.}
+translate U WoodpeckerPresetStated {Tasot ovat suhteessa antamaasi arvosanaan (%s).}
+translate U WoodpeckerDataDir {Woodpecker Method -tietokansio (tyhjä: Scidin oma)}
+translate U WoodpeckerNoDataDir {Woodpecker-tietokansiota ei löydy:\n%s\n\nOnko asema kytketty? Kansio asetetaan kohdassa Asetukset > Resurssit.}
+translate U WoodpeckerDataDirMove {%d Tikkajoukot ovat edellisessä tietokansiossa:\n%s\n\nSiirretäänkö ne uuteen?\n%s\n\nEi: uusi kansio alkaa tyhjänä ja sarjat pysyvät paikoillaan.}
+translate U WoodpeckerDataDirHasSets {Uudessa tietokansiossa on jo %d sarjaa (synkronoitu toisesta tietokoneesta?):\n%s\n\nScid käyttää niitä. Edellisen kansion joukot pysyvät:\n%s}
+
+# Board screenshot
+menuText U ToolsScreenshot "Board Screenshot" 0 \
+  {Tallenna nykyinen taulun sijainti PNG-kuvana}
+translate U ScreenshotTitle {Board Screenshot}
+translate U ScreenshotFileType {PNG-kuvat}
+translate U ScreenshotOverwrite {Samanniminen tiedosto on jo olemassa. Korvaako se?}
+translate U ScreenshotError {Kuvakaappausta ei voitu tallentaa.}
+translate U ScreenshotSaved {Taustakuva tallennettu:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -622,6 +856,9 @@ translate U Preview {Esikatselu}
 translate U Revert {Palauta}
 translate U Rename {Nimeä uudelleen}
 translate U Save {Tallenna}
+translate U Presets {Esiasetukset}
+translate U SavePreset {Tallenna haun esiasetus}
+translate U PresetName {Esiasetettu nimi:}
 translate U Search {Etsi}
 translate U Stop {Pysäytä}
 translate U Store {Talleta}
@@ -676,6 +913,8 @@ translate U Deleted {Poistettu}
 translate U SearchResults {Haun tulokset}
 translate U OpeningTheDatabase {Avaustietokanta}
 translate U Database {Tietokanta}
+translate U MenuDatabaseSlot {Perus %d: %s}
+translate U MenuImportIntoSlot {kohteeseen %d: %s}
 translate U Filter {Suodatin}
 translate U noGames {ei pelejä}
 translate U allGames {kaikki pelit}
@@ -692,6 +931,7 @@ translate U ImportStripComments {Poista kommentit tuoduista peleistä}
 translate U Clipbase {Clipbase}
 translate U NoWritableDatabases {Kirjoitettavia tietokantoja ei ole auki. Avaa tai luo ensin tietokanta.}
 translate U Imported {Tuotu}
+translate U Updated {Päivitetty}
 translate U Into {sisään}
 translate U Skipped {Ohitettu}
 translate U DuplicateGame {kaksoispeli}
@@ -737,7 +977,7 @@ translate U PInfoMostWhite {Yleisimmät avaukset: Valkea}
 translate U PInfoMostBlack {Yleisimmät avaukset: Musta}
 translate U PInfoRating {Vahvuuslukuhistoria}
 translate U PInfoBio {Biografia}
-translate U PInfoEditRatings {Muokkaa vahvuuslukuja}
+translate U PInfoEditInfo {Muokkaa tietoja}
 translate U PInfoEloFile {Tiedosto}
 
 # Tablebase information:
@@ -788,6 +1028,8 @@ menuText U TreeOptFastmode "Nopea moodi" 0 {Päivitä nopeati (Ei löydä siirto
 menuText U TreeOptFastAndSlowmode "Hidas ja nopea" 0 {Päivitä ensin nopeasti, sitten tarkasti}
 menuText U TreeOptStartStop "Automaattinen päivitys" 0 {Ikkunan automaattinen päivitys päälle/päältä}
 menuText U TreeOptLock "Lukitse" 0 {Lukitse/vapauta puu nykyiseen tietokantaan}
+menuText U TreeOptAutoLoadMask "Lataa viimeinen maski automaattisesti" 0 \
+  {Avaa viimeksi käytetty maski automaattisesti, kun puuikkuna avautuu}
 menuText U TreeOptTraining "Valmennus" 0 {Puun valmennusmoodii päälle/päältä}
 menuText U TreeOptDepth "Siirrä syvyyttä" 0 {Puolikkaan liikkeiden määrä puussa näytettäväksi (1-4)}
 menuText U TreeOptAutosave "Tallenna välimuisti automaattisesti" 0 \
@@ -807,6 +1049,8 @@ translate U TreeTrainingMoveNotInBase {Tämä siirto ei ole tietokannassa.}
 translate U LockTree {Lukitse}
 translate U TreeDepth {Puun syvyys (puolet liikkeet):}
 translate U TreeLocked {lukittu}
+translate U TreeTimingSearch {haku}
+translate U TreeTimingStats {tilastot}
 translate U TreeBest {Paras}
 translate U TreeBestGames {Parhaat pelit}
 translate U TreeFindAnyAnn {mikä tahansa kommentti}
@@ -938,33 +1182,24 @@ translate U PgnOptColumn "Sarakkeen tyyli (yksi liike riviä kohden)"
 translate U PgnOptSpace "Välilyönti numeroiden siirron jälkeen"
 translate U PgnOptStripMarks "Poista värilliset neliö-/nuolikoodit"
 translate U PgnOptBoldMainLine "Käytä lihavoitua tekstiä päärivin liikkeisiin"
+translate U PgnOptCenter "Keskitä nykyinen liike"
 
 # Analysis window:
-translate U AddVariation {Lisää muunnelma}
 translate U AddAllVariations {Lisää kaikki muunnelmat}
 translate U AddMove {Lisää siirto}
+translate U RemoveMove {Poista Siirrä}
 translate U Annotate {Kommentoi}
-translate U ShowAnalysisBoard {Näytä analyysilauta}
-translate U ShowInfo {Näytä tiedot moottorista}
 translate U FinishGame {Lopeta peli}
-translate U FinishGameSlot2Warning {Moottoripaikka 2 on jo avoimen analyysiikkunan käytössä.\n\nFinish Game käyttää moottorin paikkoja 1 ja 2 ja saattaa ottaa kyseisen moottorin hallintaansa. Jatkaa?}
-translate U StopEngine {Pysäytä moottori}
 translate U StartEngine {Käynnistä moottori}
 translate U LockEngine {Lukitse moottori nykyiseen asemaan}
 translate U AnalysisCommand {Analyysi-komento}
 translate U PreviousChoices {Aikaisemmat vaihtoehdot}
 translate U AnnotateTime {Siirtojen välinen aika sekunteina}
-translate U AnnotateWhich {Lisää muunnelmat}
 translate U AnnotateAll {molemmille osapuolille}
-translate U AnnotateAllMoves {Kommentoi kaikki siirrot}
 translate U AnnotateWhite {Vain valkealle}
 translate U AnnotateBlack {Vain mustalle}
-translate U AnnotateBlundersOnly {Kun pelisiirto on virhe (blunder)}
 translate U AnnotateBlundersOnlyScoreChange {Analyysi raportoi virheet, muuuttaen pisteytyksen: }
-translate U BlundersThreshold {Virhekynnys}
-translate U ScoreAllMoves {Pisteytä kaikki siirrot}
 translate U LowPriority {Matala CPUn käyttöaste}
-translate U ClickHereToSeeMoves {Klikkaa nähdäksesi siirrot}
 translate U ConfigureInformant {Informant-asetukset}
 translate U Informant!? {Mielenkiintoinen siirto}
 translate U Informant? {Heikko siirto}
@@ -974,8 +1209,6 @@ translate U Informant+= {Valkean pieni etu}
 translate U Informant+/- {Valkean etu}
 translate U Informant+- {Valkean ratkaiseva etu}
 translate U Informant+-- {Voittoasema}
-translate U AutoComment {Automaattinen kommentti}
-translate U AutoCommentTooltip {Luo tekoälykommentti nykyiselle sijainnille}
 translate U AnalysisAutoCommentTooltip {Luo tekoälykommentteja koko pelille}
 translate U MoveLabelBest {Paras}
 translate U MoveLabelExcellent {Erinomainen}
@@ -1010,9 +1243,9 @@ translate U ReviewVarLines {Kirjoitettavat muunnelmat}
 translate U ReviewVarCp {Muunnelman raja (cp)}
 translate U ReviewMoveWait {Odota tarkastuksen syvyyttä}
 translate U ReviewMovetime {Aikaraja (ms)}
+translate U ReviewCloudEval {Cloud pre-pass}
+translate U ReviewEstimatedRating {suoritustaso (tästä pelistä)}
 translate U ReviewOpeningMoves {Avausliikkeet}
-translate U StopNow {Stop now}
-translate U StopAfterThisGame {Stop after this game}
 translate U ReviewFromPreset {%s (moottorin asetuksista)}
 translate U ReviewProgress {Tarkastetaan asemaa %s / %s}
 translate U ReviewWaitForDepth {Odotetaan syvyyttä %s}
@@ -1029,7 +1262,7 @@ translate U ReviewCoachLevelLabel {Taso}
 translate U ReviewCoachOpeningLabel {Avaus}
 translate U ReviewCoachPhase {siirrot %d-%d - tarkkuus W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate U ReviewReportMarker {Pelin tarkastus}
-translate U ReviewReportSide {%s: tarkkuus %s%%, ACPL %d, arvioitu Elo %d}
+translate U ReviewReportSide {%s: tarkkuus %s%%, ACPL %d}
 translate U ReviewReportLabels {%s: tunnisteet %s}
 translate U ReviewReportKeyMoments {Tärkeimmät hetket: %s}
 translate U ReviewReportPhases {Vaiheet: %s}
@@ -1046,6 +1279,25 @@ translate U OtherBookMoves {Vastustajan kirja}
 translate U OtherBookMovesTooltip {Siirrot, joihin vastustajalla on vastaus}
 translate U Alphabetical {Aakkosellinen}
 translate U BookCount {Kirjat}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate U ObrBookMove {Liikkua}
+translate U ObrBookGames {Pelit}
+translate U ObrBookFrequency {Taajuus}
+translate U ObrBookScore {Pisteet}
+translate U ObrBookWDB {L/D/B %}
+translate U ObrBookElo {Elo}
+translate U ObrBookPerf {Perf}
+translate U ObrBookNoStats {(ei tilastoja)}
+translate U ObrBookDetail {%s  %d pelit (taajuus %.1f%%): +%d =%d -%d (valkoinen/tasapeli/musta) pisteet %.1f%%  Elo %s  Perf %s  väri %s  liput 0x%02X}
+translate U ObrColourRed {punainen}
+translate U ObrColourBlue {sininen}
+translate U ObrColourGreen {vihreä}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate U CtgChooseSource {Valitse CTG-kirja (.ctg): sen .cto- ja .ctb-tiedostojen on oltava samassa kansiossa}
+translate U CtgChooseDest {Valitse, minne haluat tallentaa OBR-kirjan (.obr)}
+translate U CtgConverting {Muunnetaan}
+translate U CtgConvertDone {Kirja tallennettu:}
 
 # Configure Engines dialog:
 translate U EngineList {Konfiguroi moottorit}
@@ -1072,6 +1324,17 @@ translate U EngineClone {Luo kopio nykyisestä moottorista}
 translate U EngineDuplicate {Monista}
 translate U EngineDelete {Poista nykyinen moottori}
 translate U EngineOpenWindow {Avaa moottorin ikkuna}
+translate U EngineShortcut {Pikakuvake}
+translate U EngineShortcutNone {Ei mitään}
+translate U EngineShortcutWindow {Ikkuna %s (%s)}
+translate U EngineShortcutKeys {Pikanäppäimet}
+translate U EngineShortcutKeysHelp {Valitse avain, joka käynnistää jokaisen moottoriikkunan. Paina Muuta... ja sitten haluamaasi näppäinyhdistelmää. Toisen komennon jo käyttämä avain hylätään.}
+translate U EngineShortcutChange {Muuttaa...}
+translate U EngineShortcutReset {Palauta F2 ja F3}
+translate U EngineShortcutPress {Paina moottoriikkunan uutta näppäinyhdistelmää %s.\nEscape peruuttaa.}
+translate U EngineShortcutInUse {Avain %s on jo toisen komennon käytössä. Valitse toinen.}
+translate U EngineShortcutUnsafe {Valitse toimintonäppäin tai näppäinyhdistelmä, joka sisältää Ctrl, Alt tai Command.}
+translate U EngineShortcutReserved {Tämä avain on varattu käyttöjärjestelmällä tai tekstinmuokkauksella. Valitse toinen.}
 
 # PGN window menus:
 menuText U PgnFile "Tiedosto" 0
@@ -1088,6 +1351,7 @@ menuText U PgnOptColumn "Sarakkeina (siirto per rivi)" 1
 menuText U PgnOptSpace "Välilyönti siirtonumeron jälkeen" 1
 menuText U PgnOptStripMarks "Poista väri-/nuolikoodit" 1
 menuText U PgnOptBoldMainLine "Lihavoi päämuunnelma" 2
+menuText U PgnOptCenter "Keskitä nykyinen liike" 7
 menuText U PgnColor "Värit" 2
 menuText U PgnColorHeader "Otsikko..." 0
 menuText U PgnColorAnno "Merkinnät..." 0
@@ -1171,7 +1435,6 @@ translate U GameLength {Pelin pituus}
 translate U FindGamesWith {Merkityt pelit}
 translate U StdStart {Ei-standardi alku}
 translate U Promotions {Korotukset}
-translate U Comments {Kommentit}
 translate U Variations {Muunnelmat}
 translate U Annotations {Annotaatiot}
 translate U DeleteFlag {Poistomerkki}
@@ -1265,6 +1528,8 @@ translate U GsortStore {Varastoi}
 translate U GsortLoad {Lataa}
 
 # menu shown with right mouse button down on game list.
+translate U GlistRemoveSelectedFromFilter {Poista valitut pelit suodattimesta}
+translate U GlistExportSelected {Vie valitut pelit...}
 translate U GlistRemoveThisGameFromFilter  {Tämä peli pois suodattimesta}
 translate U GlistRemoveGameAndAboveFromFilter  {Tämä ja kaikki edeltävät pois suodattimesta}
 translate U GlistRemoveGameAndBelowFromFilter  {Tämä ja kaikki seuraavat pois suodattimesta}
@@ -1396,6 +1661,9 @@ translate U Diagram {Kaavio}
 # Board search:
 translate U BoardSearch {Asemahaku}
 translate U FilterOperation {Operaatio nykyiselle suodattimelle:}
+translate U SearchAllOpenDatabases {Kaikki avoimet tietokannat}
+translate U SearchAllSkipped {Haku lopetettiin virheen jälkeen. %d avointa tietokantaa ei haettu.}
+translate U SearchResultGone {Peli, josta tämä tulos on peräisin, ei ole enää tässä tietokannassa.}
 translate U FilterAnd {AND (rajoita suodatinta)}
 translate U FilterOr {OR (Lisää suodattimeen)}
 translate U FilterIgnore {IGNORE (Alusta suodatin)}
@@ -1406,6 +1674,10 @@ translate U SearchBoardFiles {Rivit (sama materiaali, sotilaat samoilla riveill�
 translate U SearchBoardAny {Kaikki (sama materiaali, sotilaat ja upseerit missä tahansa)}
 translate U SearchInRefDatabase { Etsi referenssikannasta }
 translate U LookInVars {Etsi myös muunnelmista}
+
+# Moves search:
+translate U MovesSearchHint {SAN liikkuu järjestyksessä, mm. e4 e5 nf3. "?" sopii mihin tahansa liikkeeseen.}
+translate U LastMoveIsMate {Viimeinen siirto on kaveri}
 
 # Material search:
 translate U MaterialSearch {Materiaalhaku}
@@ -1457,6 +1729,7 @@ translate U PatternDarkFian {Tummaruutuiset sivustoinnit (lähetti b2 vs. lähet
 translate U PatternFourFian {Neljä sivustointia (Lähetit b2,g2,b7,g7)}
 
 # Game saving:
+translate U SaveExtraTagsHint {Lisätunnisteet: (esimerkkimuoto: Annotaattori "Anand, V")}
 translate U Today {Tänään}
 translate U ClassifyGame {Luokittele peli}
 
@@ -1649,6 +1922,7 @@ translate U NameEditSelect {Muokattavat pelit}
 translate U NameEditReplace {Korvaa}
 translate U NameEditWith {kanssa}
 translate U NameEditMatches {Osumat: Tee valinta painamalla Ctrl+1 - Ctrl+9}
+translate U NameEditWildcard {Jokerimerkki nimille: * = mitkä tahansa merkit (1* = alkaa 1:llä, *Whelan = päättyy Whelan)}
 
 # Check games window:
 translate U CheckGames {Tarkista pelit}
@@ -1697,6 +1971,17 @@ translate U IndentVariations {Sisennä muunnelmat?}
 translate U ExportColumnStyle {Saraketyyli (siirto per rivi)?}
 translate U ExportSymbolStyle {Symboolit annotaatioissa:}
 translate U ExportStripMarks {Poista ruutu-/nuolimerkit kommenteista?}
+translate U OptionsExportEol {Rivien päätteet:}
+translate U OptionsExportEolNative {Alkuperäinen}
+translate U OptionsPGNExport {PGN-vienti}
+translate U OptionsTagOrderIntro {Jäljellä olevien PGN-tunnisteiden järjestys peliä kirjoitettaessa. Seven Tag Roster kirjoitetaan aina ensin PGN-standardin mukaisesti.}
+translate U OptionsTagOrderStr {Seitsemän tunnisteen luettelo (kiinteä): Tapahtuma, sivusto, päivämäärä, kierros, valkoinen, musta, tulos}
+translate U OptionsTagOrderWhite {Valkoinen arvosana}
+translate U OptionsTagOrderBlack {Musta arvosana}
+translate U OptionsTagOrderOthers {Muut tunnisteet}
+translate U OptionsTagOrderSort {Lajittele muut tunnisteet aakkosjärjestykseen (muuten alkuperäinen järjestys)}
+translate U Up {Ylös}
+translate U Down {Alas}
 
 # Goto game/move dialogs:
 translate U LoadGameNumber {Ladattavan pelin numero:}
@@ -1889,12 +2174,19 @@ translate U ChooseTrainingBase {Valitse harjoituskanta}
 translate U Thinking {Thinking}
 translate U AnalyzeDone {Analyysi valmis}
 translate U WinWonGame {Voita voittoasema}
+translate U TacticsEngineStartFail {Taktisen moottorin käynnistys epäonnistui: %s}
+translate U TacticsEngineGone {Taktinen moottori pysähtyi: %s}
+translate U TacticsNoAssessment {Moottori ei antanut arviota tästä asemasta}
 translate U Lines {Muunnelmat}
 translate U ConfigureUCIengine {UCI-moottorin asetukset}
 translate U SpecificOpening {Tietty avaus}
 translate U StartNewGame {Aloita uusi peli}
 translate U Opening {Avaus}
 translate U StartFromCurrentPosition {Aloita tämänhetkisestä asemasta}
+translate U ShowDigitalClock {Show digital clock}
+translate U ClockFromGame {Start from the time recorded in the game}
+translate U ClocksContinued {Clocks continued from the game}
+translate U ClocksRestarted {Clocks restarted}
 translate U FixedDepth {Kiinteä syvyys}
 translate U Nodes {Noodit}
 translate U Depth {Syvyys}
@@ -1906,9 +2198,6 @@ translate U TimeBonus {Aika + bonus}
 translate U TimeMin {min}
 translate U TimeSec {s}
 translate U AllExercisesDone {Kaikki harjoitukset tehty}
-translate U MoveOutOfBook {Siirtoa ei löydy avauskirjasta}
-translate U LastBookMove {Viimeinen kirjasiirto}
-translate U AnnotateSeveralGames {Annotoi useita pelejä\nalkaen nykyisestä, päättäen:}
 translate U FindOpeningErrors {Etsi avausvirheet}
 translate U MarkTacticalExercises {Merkitse taktiset harjoitukset}
 translate U UseBook {Käytä avauskirjaa}
@@ -1916,16 +2205,10 @@ translate U MultiPV {Monia muunnelmia}
 translate U Hash {Välimuisti}
 translate U OwnBook {Käytä moottorin avauskirjaa}
 translate U BookFile {Avauskirja}
-translate U AnnotateVariations {Annotoi muunnelmat}
-translate U AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate U ShortAnnotations {Lyhyet annotaatiot}
-translate U addAnnotatorTag {Lisää merkintä annotaattorista}
 translate U AddScoreToShortAnnotations {Lisää tulos annotaatioihin}
 translate U AddScoreToAllMoves {Lisää pisteet kaikkiin liikkeisiin}
 translate U Export {Vie}
 translate U BookPartiallyLoaded {Kirja osittain ladattu}
-translate U Calvar {Muunnelmien laskenta}
-translate U ConfigureCalvar {Asetukset}
 # Opening names used in tacgame.tcl
 translate U Reti {Reti}
 translate U English {English}
@@ -2030,25 +2313,6 @@ translate U FICSTerminalColor {Päätteen väri}
 translate U FICSTextColor {Tekstin väri}
 
 # Game review
-translate U GameReview {Pelin arvioiminen}
-translate U GameReviewTimeExtended {Lisäaika}
-translate U GameReviewMargin {Virhemarginaali}
-translate U GameReviewAutoContinue {Jatka automaattisesti, kun siirto on oikein}
-translate U GameReviewReCalculate {Käytä lisäaikaa}
-translate U GameReviewAnalyzingMovePlayedDuringTheGame {Analysoidaan pelattua siirtoa}
-translate U GameReviewAnalyzingThePosition {Analysoidaan asemaa}
-translate U GameReviewEnterYourMove {Syötä siirtosi}
-translate U GameReviewCheckingYourMove {Tarkistetaan siirtoa}
-translate U GameReviewYourMoveWasAnalyzed {Siirtosi on analysoitu}
-translate U GameReviewYouPlayedSameMove {Pelasit saman siirron kuin pelissä}
-translate U GameReviewScoreOfYourMove {Siirtosi arvo}
-translate U GameReviewGameMoveScore {Pelisiirron arvo}
-translate U GameReviewEngineScore {Moottorin arvo}
-translate U GameReviewYouPlayedLikeTheEngine {Pelasit yhtä hyvin kuin moottori}
-translate U GameReviewNotEngineMoveButGoodMove {Eri siirto kuin moottorilla, mutta silti hyvä}
-translate U GameReviewMoveNotGood {Tämä ei ole hyvä siirto, arvio: }
-translate U GameReviewMovesPlayedLike {Siirrot kuin}
-translate U GameReviewMovesPlayedEngine {Siirrot kuin moottorilla}
 
 # Correspondence Chess Dialogs:
 translate U CCDlgCGeneraloptions {Yleiset}
@@ -2074,9 +2338,6 @@ translate U IESending {Siirrot lähetetään}
 translate U IESynchronise {Synkronoi}
 translate U IERotate  {Käännä}
 translate U IEUnableToStart {Input Engine ei voi käynnistyä:}
-
-# Calculation of Variations
-translate U DoneWithPosition {Asema valmis}
 
 translate U Board {Lauta}
 translate U showGameInfo {Näytä pelin tiedot}
@@ -2126,6 +2387,23 @@ translate U ImportPGN {Tuo PGN-peli}
 translate U ImportingFiles {PGN-tiedostojen tuonti sisään}
 translate U ImportingFrom {Tuodaan kohteesta}
 translate U ImportingIn {Tuo pelit sisään}
+translate U ChessBaseDatabases {ChessBase-tietokannat}
+translate U ConvertFolderTitle {Muunna kansio Scid-tietokantoiksi}
+translate U SourceFolder {Lähdekansio:}
+translate U DestinationFolder {Kohdekansio:}
+translate U KeepFolderStructure {Säilytä kansiorakenne}
+translate U KeepFolderStructureHelp {Jokainen lähteen alikansio saa määränpäässä saman alikansion.}
+translate U AllInOneFolder {Kaikki yhdessä kansiossa}
+translate U AllInOneFolderHelp {Jokainen tietokanta menee suoraan kohdekansioon; toistuvat nimet saavat _2, _3...}
+translate U ConvertFolderNote {Jokaisesta .pgn-, .2cbh- ja .cbh-tiedostosta, mukaan lukien alikansiot, tulee uusi Scid-tietokanta (.si5). Kohteessa jo olevat tietokannat jätetään koskemattomiksi.}
+translate U Convert {Muuntaa}
+translate U ChooseBothFolders {Valitse olemassa oleva lähdekansio ja olemassa oleva kohdekansio.}
+translate U AlreadyExistsSkipped {ohitettu, on jo olemassa}
+translate U CannotRemoveFile {Osittaista tietokantatiedostoa ei voitu poistaa:}
+translate U ConvertFolderDone {Luodut tietokannat: %d, ohitettu: %d, epäonnistuneet: %d.}
+translate U PgnAndChessBase {PGN- ja ChessBase-tiedostot}
+translate U ImportErrorsWarnings {Virheet/varoitukset:}
+translate U NoImportErrorsWarnings {ilman virheitä tai varoituksia.}
 translate U UseLastTag {Käytä viimeisen pelin tunnisteita}
 translate U Random {Satunnainen}
 translate U BackToMainline {Palaa päälinjaan}
@@ -2158,7 +2436,6 @@ translate U BatchAnnotate {Erämerkintä}
 translate U BatchEngineSelection {Moottorin valinta}
 translate U BatchChessEngine {Shakkimoottori:}
 translate U BatchNumberOfInstances {Tapausten määrä:}
-translate U BatchGameReview {Pelin arvostelu}
 translate U BatchTimePerMove {Aika per liike (s):}
 translate U BatchAnnotateBlunders {Merkitse vain virheitä}
 translate U BatchBlunderThreshold {Virheen kynnys:}
@@ -2202,6 +2479,10 @@ translate U ICCFConnect {Yhdistä}
 translate U ICCFClose {Sulje}
 translate U ICCFUpdateGames {Päivitä pelit}
 translate U ICCFSendMoves {Lähetä liikkeet}
+translate U ICCFEvaluate {Arvioida}
+translate U ICCFEvaluating {Pelin arviointi %s / %s...}
+translate U ICCFEvaluated {Arvioitu: %s siirtoa lisätty, %s ohitettu, %s epäonnistui}
+translate U ICCFEvaluateNoEngine {Moottoria ei ole saatavilla. Määritä ensin moottori Konfiguroi moottorit -kohdan F2-pikakuvakkeelle.}
 translate U ICCFYourMessage {Viestisi}
 translate U ICCFGameID {Peli}
 translate U ICCFOpponent {Vastustaja}
@@ -2238,6 +2519,10 @@ translate U LSSConnect {Yhdistä}
 translate U LSSClose {Lähellä}
 translate U LSSUpdateGames {Päivitä pelit}
 translate U LSSSendMoves {Lähetä liikkeet}
+translate U LSSEvaluate {Arvioida}
+translate U LSSEvaluating {Pelin arviointi %s / %s...}
+translate U LSSEvaluated {Arvioitu: %s siirtoa lisätty, %s ohitettu, %s epäonnistui}
+translate U LSSEvaluateNoEngine {Moottoria ei ole saatavilla. Määritä ensin moottori Konfiguroi moottorit -kohdan F2-pikakuvakkeelle.}
 translate U LSSGamesList {Peliluettelo}
 translate U LSSOpponentMessage {Vastustajan viesti}
 translate U LSSYourMessage {Viestisi}
@@ -2278,18 +2563,25 @@ translate U RtfImportError {Virhe RTF-tiedoston tuonnissa}
 translate U RtfNotScidFile {ScidCommunity ei ole vienyt tätä tiedostoa kommentin muotoilulla tai se on vioittunut.}
 translate U RtfImportSuccess {Peli tuotu leikepöydän tietokantaan onnistuneesti.}
 translate U RtfImportSuccessMulti {%d peliä tuotu leikepöydälle onnistuneesti.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate U ReviewProgressTitle {Tarkista edistyminen}
 translate U ReviewProgressIdle {Mikään tarkistus ei ole käynnissä}
 translate U ReviewProgressGameOf {peli %s / %s}
 translate U ReviewProgressEngineWindow {Moottorin ikkunat %s}
-translate U ReviewProgressAnalysisPane {Analyysipaneelit %s}
 translate U ReviewProgressRapid {Nopea huomautus}
 translate U FinishGameGameChanged {peli muuttui Finish Gamen ollessa käynnissä; mitään ei kirjoitettu}
 translate U FinishGameAtEnd {Finish Peli alkaa päälinjan lopusta; mene ensin pelin loppuun}
+# CQL search:
+translate U CQLQuery {CQL-kysely}
+translate U CQLQueryHint {CQL-kysely, esim. cql() mate tai cql(:gamenumber 1 10) K. Ctrl+Enter hakee.}
+translate U CQLQueryEmpty {Anna CQL-kysely ennen hakua.}
+translate U CQLSearchFailed {CQL-haku epäonnistui:}
+translate U CQLUnreadableGames {%d peliä ei voitu lukea}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2407,7 +2699,7 @@ set tips(U) {
     <a OpReport>aloitusraportti </a> on loistava tapa oppia lisää tietystä asemasta. Näet, kuinka hyvin se saa pisteet, johtaako se usein lyhyisiin arvontoihin ja yleisiä sijaintiteemoja.
   }
   {
-    Voit lisätä yleisimmät huomautussymbolit (!, !?, += jne.) nykyiseen siirtoon tai sijaintiin pikanäppäimillä ilman, että sinun tarvitsee käyttää <a Comment>kommenttieditoria <a> – esimerkiksi kirjoita "!" sitten Return-näppäintä lisätäksesi "!" huomautussymboli. Katso lisätietoja <a Moves>Shakkiliikkeiden syöttämisen </a> ohjesivulta.
+    Voit lisätä yleisimmät huomautussymbolit (!, !?, += jne.) nykyiseen siirtoon tai sijaintiin pikanäppäimillä ilman, että sinun tarvitsee käyttää <a Comment>kommenttieditoria</a> – esimerkiksi kirjoita "!" sitten Return-näppäintä lisätäksesi "!" huomautussymboli. Katso lisätietoja <a Moves>Shakkiliikkeiden syöttämisen </a> ohjesivulta.
   }
   {
     Jos selaat tietokannan aukkoja <a Tree>-puulla </a>, voit nähdä hyödyllisen yleiskatsauksen nykyisen avauksen pisteytyksen viime aikoina ja korkealuokkaisten pelaajien välillä avaamalla Tilastot-ikkunan (pikanäppäin: Ctrl+I).

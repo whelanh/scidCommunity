@@ -31,7 +31,7 @@ menuText B FileMaintSort "Ordenar base de dados..." 0 \
   {Ordena todos os jogos da base de dados}
 menuText B FileMaintDelete "Apagar jogos duplicados..." 13 \
   {Encontra jogos duplicados e os marca para exclusão}
-menuText B FileMaintTwin "Janela de verificação de duplicadas" 10 \
+menuText B FileMaintTwin "Janela de verificação de duplicados" 10 \
   {Abre/atualiza a janela de verificação de duplicadas}
 menuText B FileMaintName "Ortografia de nomes" 14 {Ferramentas de edição e correção ortográfica de nomes}
 menuText B FileMaintNameEditor "Editor de Nomes" 0 \
@@ -48,7 +48,7 @@ menuText B FileReadOnly "Apenas Leitura..." 7 \
   {Trata a base de dados corrente como arquivo de leitura, impedindo mudanças}
 menuText B FileSwitch "Mudar a base de dados" 0 \
   {Muda para uma base de dados diferente, já aberta} 
-menuText B FileOpenLichessTournament "Torneio Aberto de Lichess" 0 {Baixe e abra jogos de transmissão do torneio Lichess ao vivo}
+menuText B FileOpenLichessTournament "Abrir Torneio do Lichess" 0 {Baixe e abra jogos de transmissão do torneio Lichess ao vivo}
 menuText B FileImportLichess "Importe meu Lichess" 0 {Importe jogos da sua conta Lichess}
 menuText B FileImportChessCom "Importe meu Chess.com" 0 {Importe jogos da sua conta chess.com}
 menuText B FileExit "Sair" 0 {Encerrar o Scid}
@@ -62,8 +62,6 @@ menuText B EditFirst "Converte para Primeira Variante" 14 \
   {Faz com que uma variante seja a primeira da lista}
 menuText B EditMain "Converte variante para Linha Principal" 24 \
   {Faz com que uma variante se torne a Linha Principal}
-menuText B EditTrial "Experimente a variação" 0 \
-  {Modo de teste iniciar/parar, para testar uma ideia no quadro}
 menuText B EditStrip "Limpar Comentários e Variantes" 2 \
   {Limpa comentários e variantes no jogo atual}
 menuText B EditUndo "Desfazer" 0 {Desfaz última mudança no jogo}
@@ -74,9 +72,9 @@ menuText B EditStripCommentsNotAnnos "Comentários, não anotações" 0 \
   {Limpa os comentários, mas mantém as anotações (NAGs) no jogo atual}
 menuText B EditStripVars "Limpar Variantes" 0 \
   {Limpa todas as variantes no jogo atual}
-menuText B EditStripAll "Comentários e variações" 0 \
+menuText B EditStripAll "Comentários e Variantes" 0 \
   {Retire todos os comentários, anotações e variações deste jogo}
-menuText B EditStripBegin "Movimentos a partir do incio" 1 \
+menuText B EditStripBegin "Movimentos a partir do início" 1 \
   {Remove movimentos a partir do início do jogo} 
 menuText B EditStripEnd "Movimentos até o final do jogo" 0 \
   {Remove movimentos até o final do jogo} 
@@ -91,7 +89,7 @@ menuText B EditPastePGN "Colar como jogo em PGN..." 10 \
 menuText B EditNullMove "Movimento Nulo" 0 {Inserir um movimento nulo (pular um movimento)}
 menuText B EditSetup "Configura posição inicial..." 12 \
   {Configura a posição inicial para o jogo}
-menuText B EditCopyBoard "Copia posição" 6 \
+menuText B EditCopyBoard "Copiar posição" 6 \
   {Copia o tabuleiro corrente em notação FEN para a área de transferência} 
 menuText B EditPasteBoard "Colar Posição" 12 \
   {Configura a posição inicial a partir da área de transferência}
@@ -108,7 +106,7 @@ menuText B GameReload "Recarrega o Jogo atual" 3 \
 menuText B GameNext "Próximo Jogo" 5 {Carrega o próximo jogo}
 menuText B GameLast "Último Jogo" 8 {Carrega o Último jogo}
 menuText B GameRandom "Carrega jogo aleatório" 8 {Carrega um jogo filtrado aleatoriamente} 
-menuText B GameNumber "Carrega Jogo Número..." 5 \
+menuText B GameNumber "Carrega Jogo número..." 5 \
   {Carrega um jogo pelo seu número}
 menuText B GameReplace "Salvar: Substituir Jogo..." 8 \
   {Salva o jogo e substitui a versão antiga}
@@ -127,10 +125,13 @@ menuText B PlayTournament "Jogar torneio..." 0 \
 # Search Menu:
 menuText B Search "Pesquisa" 0
 menuText B SearchReset "Limpar Filtragem" 0 {Limpa o critério de pesquisa para incluir todos os jogos}
+menuText B SearchResetAll "Redefinir filtros em todos os bancos de dados abertos" 0 {Incluir todos os jogos no filtro de cada banco de dados aberto}
 menuText B SearchNegate "Inverter Filtragem" 0 {Inverte o critério de pesquisa para incluir apenas os jogos que não atendem o critério}
 menuText B SearchCurrent "Posição Atual..." 0 {Pesquisa a posição atual do tabuleiro}
 menuText B SearchHeader "Cabeçalho..." 0 {Pesquisa por cabeçalho (jogador, evento, etc)}
 menuText B SearchMaterial "Material/Padrão..." 0 {Pesquisa por material ou padrão de posição}
+menuText B SearchMoves "Movimentos..." 0 {Procure uma sequência de movimentos na linha principal}
+menuText B SearchCQL "CQL..." 0 {Pesquisar com uma consulta Chess Query Language}
 menuText B SearchComments "Pesquisar comentários..." 0 {Pesquise os comentários dos jogos no filtro atual}
 menuText B SearchUsing "Usar arquivo de opções de filtro..." 0 {Pesquisa usando arquivo com opções de filtro}
 
@@ -140,8 +141,8 @@ menuText B WindowsComment "Editor de Comentários" 0 {Abre/fecha o editor de com
 menuText B WindowsGList "Lista de Jogos" 0 {Abre/fecha a janela com a lista de jogos}
 menuText B WindowsPGN "Notação PGN" 0 \
   {Abre/fecha a janela com a notação PGN do jogo}
-menuText B WindowsPList "Procura Jogador" 2 {Abre/Fecha o buscador de jogadores} 
-menuText B WindowsTmt "Buscador de Torneio" 2 {Abre/Fecha o buscador de torneio}
+menuText B WindowsPList "Procurar Jogador" 2 {Abre/Fecha o buscador de jogadores} 
+menuText B WindowsTmt "Procurar Torneio" 2 {Abre/Fecha o buscador de torneio}
 menuText B WindowsSwitcher "Intercâmbio de bases de dados" 0 \
   {Abre/fecha a janela de intercâmbio de bases de dados}
 menuText B WindowsMaint "Manutenção" 0 \
@@ -171,7 +172,7 @@ translate B EpdCountBestMoves {Conte os melhores movimentos}
 translate B EpdSaveLog {Salvar resultados em arquivo}
 # EPD headless analysis: status text and the reasons the session reports.
 # The EpdEngine* strings are fragments shown after the "%s" above them.
-translate B EpdAnalysisTitle {Análise de DEP}
+translate B EpdAnalysisTitle {Análise de EPD}
 translate B EpdAnalysisRunning {Outra análise de EPD já está em execução.}
 translate B EpdAnalysisMinTime {O tempo de análise deve ser de pelo menos 1 segundo.}
 translate B EpdAnalysisStartFailed {Falha ao iniciar o mecanismo de análise: %s}
@@ -183,9 +184,9 @@ translate B EpdEngineNoResult {o motor não retornou nenhum resultado}
 translate B EpdSearchAlreadyRunning {uma pesquisa já está em execução}
 translate B EpdNoEngineConfigured {nenhum mecanismo está configurado}
 translate B EpdOnlyUci {Apenas motores UCI suportados}
-translate B EpdEngineDisconnected {o motor desligado}
+translate B EpdEngineDisconnected {o motor está desligado}
 translate B EpdEngineNoAnswer {o motor não respondeu}
-translate B EpdDontSave {Não salve}
+translate B EpdDontSave {Não guarde}
 translate B EpdReadOnly {somente leitura}
 translate B EpdAltered {alterado}
 translate B EpdNoMoves {sem movimentos}
@@ -198,8 +199,8 @@ translate B EpdPasteRecord {Colar registro}
 
 # Tools menu:
 menuText B Tools "Ferramentas" 0
-menuText B ToolsConfigureEngines "Configurar Engines" 10 {Gerencia configuração dos engines}
-menuText B ToolsEngineWindow "Janela do motor..." 0 {Abra uma janela do mecanismo de xadrez}
+menuText B ToolsConfigureEngines "Configurar Motores (engines)" 10 {Gerencia configuração dos motores}
+menuText B ToolsEngineWindow "Janela do Motor..." 0 {Abra uma janela do motor de xadrez}
 menuText B ToolsCross "Tabela de Cruzamento" 0 {Mostra a tabela de cruzamentos do torneio para o jogo corrente}
 menuText B ToolsFilterGraph "Gráfico de Filtro Relativo" 7 \
   {Abre/Fecha a janela do gráfico de filtro} 
@@ -212,15 +213,14 @@ menuText B ToolsTracker "Acompanha Peça"  0 {Abre a janela de acompanhamento de
 menuText B ToolsTraining "Treinamento"  0 {Ferramentas de Treinamento (táticas, aberturas,...) }
 menuText B ToolsPlayVsEngine "Jogue contra o motor"  0 {Jogue contra um motor de xadrez}
 menuText B ToolsTrainOpenings "Aberturas"  0 {Treinamento com um repertório}
-menuText B ToolsTrainReviewGame "Rever jogo"  0 {Acompanhar movimentos de um jogo}
 menuText B ToolsTrainTactics "Táticas"  0 {Exercícios de tática}
-menuText B ToolsTrainCalvar "Cálculo de Variantes"  0 {Treinamento de cálculo de variantes}
 menuText B ToolsTrainFindBestMove "Procurar melhor movimento"  0 {Procura o melhor movimento}
 menuText B ToolsTrainFics "Jogar na internet"  0 {Jogar em  freechess.org}
-menuText B ToolsEngineTournament "Torneio de Engines de Xadrez"  0 {Inicia um torneio entre engines de Xadrez}
+menuText B ToolsEngineTournament "Torneio de Motores de Xadrez"  0 {Inicia um torneio entre engines de Xadrez}
 menuText B ToolsTimeAnalysis "Análise de Tempo" 0 {Mostrar gráfico de tempo do relógio para o jogo atual}
 menuText B ToolsBookTuning "Sintonizar Livro" 0 {Sintonizar livro de aberturas}
-menuText B ToolsRapidAnnotate "Anotar no gráfico de pontuação" 0 {Escreva as avaliações e anotações do gráfico de pontuação do motor no jogo atual (Ctrl+Shift+A)}
+menuText B ToolsCtgConvert "Converter CTG em OBR..." 0 {Converter um livro ChessBase CTG em um livro OpenBook Rich (.obr)}
+menuText B ToolsRapidAnnotate "Escrever no jogo as pontuações do gráfico" 0 {Escreva as avaliações e anotações do gráfico de pontuação do motor no jogo atual (Ctrl+Shift+A)}
 menuText B ToolsDownloadTWIC "Baixar Partidas TWIC" 0 {Baixar as partidas mais recentes The Week In Chess (TWIC)}
 menuText B ToolsConnectHardware "Conectar Hardware" 0 {Conectar hardware externo}
 menuText B ToolsConnectHardwareConfigure "Configurar..." 0 {Configurar hardware e conexão externa}
@@ -255,15 +255,18 @@ menuText B ToolsImportOne "Importa PGN texto..." 0 \
   {Importa jogo de um texto em PGN}
 menuText B ToolsImportFile "Importa arquivo de jogos PGN..." 7 \
   {Importa jogos de um arquivo PGN}
+menuText B ToolsConvertFolder "Converter uma pasta em bancos de dados Scid..." 0 \
+  {Crie um banco de dados Scid de cada arquivo PGN e ChessBase em uma pasta}
 menuText B FileImportRTF "Importar jogo RTF..." 0 \
   {Importe um jogo de um arquivo RTF criado por scidCommunity}
-menuText B ToolsStartEngine1 "Iniciar engine 1" 0  {Inicia engine 1}
-menuText B ToolsStartEngine2 "Iniciar engine 2" 0  {Inicia engine 2}
+menuText B ToolsStartEngine1 "Iniciar motor 1" 0  {Inicia engine 1}
+menuText B ToolsStartEngine2 "Iniciar motor 2" 0  {Inicia engine 2}
 menuText B ToolsCaptureBoard "Capturar posição atual..." 5  {Salva uma imagem da posio atual.}
 
 # Play menu
 menuText B Play "Jogar" 0
-menuText B LichessPuzzles "Quebra-cabeças de Lichess" 0 {Resolva quebra-cabeças Lichess interativamente}
+menuText B LichessPuzzles "Posições de treino do Lichess" 0 {Resolva quebra-cabeças Lichess interativamente}
+menuText B Woodpecker "Método do pica-pau" 0 {Treine táticas em ciclos: o mesmo conjunto, cada vez mais rápido}
 
 # --- Correspondence Chess
 menuText B CCResign "Abandonar" 0 {Aceita a derrota (no via eMail)}
@@ -277,9 +280,11 @@ menuText B CCClaimDraw "Declarar empate" 0 {Envia o movimento e declara empate (
 menuText B Options "Opções" 0
 menuText B OptionsBoardGraphics "Casas..." 0 {Seleciona texturas para as casas}
 translate B OptionsBGW {Seleciona texturas para as casas}
-translate B OptionsBoardGraphicsText {Seleciona arquivos grficos para as casas brancas e pretas:}
+translate B OptionsBoardGraphicsText {Seleciona arquivos gráficos para as casas brancas e pretas:}
 menuText B OptionsBoardNames "Meus nomes de jogadores..." 0 {Edita meus nomes de jogadores} 
 menuText B OptionsExport "Exportação" 0 {Muda as opções de exportação de texto}
+menuText B OptionsExportPGNText "Texto do arquivo PGN" 0
+menuText B OptionsExportHTMLText "Texto do arquivo HTML" 0
 menuText B OptionsFonts "Fontes" 0 {Muda os fontes}
 menuText B OptionsFontsRegular "Normal" 0 {Fonte Normal}
 menuText B OptionsFontsMenu "Menu" 0 {Alterar fontes no menu} 
@@ -315,7 +320,7 @@ translate B RepetitionTwice {Repetição de 2 vezes}
 translate B RepetitionThreefold {Empate - Repetição de 3 Dobras}
 menuText B OptionsMovesSpace "Adicionar espaços após o número do movimento" 0 {Adiciona espaços após o número do movimento}  
 menuText B OptionsMovesLichess "Formato Lichess/ChessBase para anotações" 0 {Use o formato Lichess/ChessBase para marcadores quadrados e setas}
-menuText B OptionsMovesKey "Auto completar" 0 \
+menuText B OptionsMovesKey "Autocompletar" 0 \
   {Liga/desliga auto completar a partir do que for digitado}
 menuText B OptionsMovesShowVarArrows "Mostrar Setas para variantes" 0 {Liga/Desliga as setas que mostram movimentos em variantes}
 menuText B OptionsMovesShowEngineVariationArrows "Mostrar setas para variantes do motor" 0 {Setas liga/desliga mostrando linhas de variação do motor no modo multiPV}
@@ -323,6 +328,7 @@ menuText B OptionsMovesGlossOfDanger "Códigos de Cor para Perigo" 0 {Liga/Desli
 translate B OptionsGlistWheelRows {Linhas por entalhe de roda}
 translate B OptionsMovesTreeDepth {Profundidade de movimentação da janela de árvore padrão}
 translate B OptionsMovesEnginePvLength {Comprimento do display PV do motor}
+translate B OptionsMovesEngineHistory {Mostrar histórico de pesquisa do mecanismo}
 menuText B OptionsNumbers "Formato de Números" 0 {Selecione o formato usado para números}
 menuText B OptionsTheme "Tema" 0 {Muda a aparência da interface}
 menuText B OptionsWindows "Janelas" 0 {Opções para Janelas}
@@ -331,6 +337,7 @@ menuText B OptionsResources "Recursos..." 0 {Escolher pastas e arquivos de recur
 menuText B OptionsWindowsDock "Estacionar janelas" 0 {Estaciona as janelas}
 menuText B OptionsWindowsSaveLayout "Salvar layout" 0 {Salva o layout das janelas}
 menuText B OptionsWindowsRestoreLayout "Restaurar layout" 0 {Restaura layout}
+menuText B OptionsLayoutDefault "1 (padrão)" 0
 menuText B OptionsWindowsShowGameInfo "Mostrar Informações do Jogo" 0 {Mostra informações do jogo}
 menuText B OptionsWindowsAutoLoadLayout "Carregar primeiro layout na entrada" 0 {Carrega automaticamente o primeiro layout ao entrar na aplicação}
 menuText B OptionsECO "Carregar arquivo ECO" 7 {Carrega o arquivo com a classificação ECO}
@@ -378,9 +385,9 @@ menuText B RotateBoard "Girar tabuleiro" 0 {Girar tabuleiro}
 
 # Game info box popup menu:
 menuText B GInfoHideNext "Ocultar próximo movimento" 0
-menuText B GInfoMaterial "Mostra valor de material" 0
-menuText B GInfoFEN "Mostra Diagrama FEN" 16
-menuText B GInfoMarks "Mostra setas e casas coloridas" 7
+menuText B GInfoMaterial "Mostrar valor de material" 0
+menuText B GInfoFEN "Mostrar Diagrama FEN" 16
+menuText B GInfoMarks "Mostrar setas e casas coloridas" 7
 menuText B GInfoWrap "Quebra de linhas longas" 0
 menuText B GInfoFullComment "Mostrar comentário completo" 8
 menuText B GInfoPhotos "Mostrar Fotos" 5 
@@ -435,7 +442,7 @@ translate B LichessColECO {ECO}
 translate B LichessColOpening {Abertura}
 translate B LichessTopGamesTitle {Principais jogos:}
 translate B LichessRecentGamesTitle {Jogos recentes:}
-translate B LichessColWinner {Ganhador}
+translate B LichessColWinner {Vencedor}
 translate B LichessColWhiteRating {Classificação W.}
 translate B LichessColBlackRating {B. Classificação}
 translate B LichessColDate {Data}
@@ -466,11 +473,11 @@ translate B LichessPuzzlesViewSolution {Ver solução}
 translate B LichessPuzzlesHintMsg {Veja a peça em %s.}
 translate B LichessPuzzlesSolutionMsg {Solução:\n%s}
 translate B LichessPuzzlesDifficulty {Dificuldade:}
-translate B LichessPuzzlesDiffEasiest {Mais fácil}
-translate B LichessPuzzlesDiffEasiestThenNormal {Mais fácil, então normal}
+translate B LichessPuzzlesDiffEasiest {Muito fácil}
+translate B LichessPuzzlesDiffEasier {Fácil}
 translate B LichessPuzzlesDiffNormal {Normal}
-translate B LichessPuzzlesDiffNormalThenHardest {Normal, depois o mais difícil}
-translate B LichessPuzzlesDiffHardest {Mais difícil}
+translate B LichessPuzzlesDiffHarder {Difícil}
+translate B LichessPuzzlesDiffHardest {Muito difícil}
 translate B LichessPuzzlesColor {Jogue como:}
 translate B LichessPuzzlesNextColor {Próxima cor do quebra-cabeça:}
 translate B LichessPuzzlesSideToMove {Lado para mover}
@@ -485,6 +492,233 @@ translate B LichessPuzzlesClock {Relógio}
 translate B LichessPuzzlesRated {Avaliado}
 translate B LichessPuzzlesGame {Jogo}
 translate B LichessPuzzlesNoNew {Não foram encontrados novos quebra-cabeças para essas configurações.\n\nTente alterar o tema, a dificuldade ou a cor do quebra-cabeça.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate B WoodpeckerTitle {Método do pica-pau}
+translate B WoodpeckerColName {Definir}
+translate B WoodpeckerColExercises {Exercícios}
+translate B WoodpeckerColCycle {Ciclo}
+translate B WoodpeckerColProgress {Este ciclo}
+translate B WoodpeckerColLast {Última sessão}
+translate B WoodpeckerColDays {Dias}
+translate B WoodpeckerColTime {Tempo de resolução}
+translate B WoodpeckerColResults {resolvido/falhou}
+translate B WoodpeckerColPct {Pontuação}
+translate B WoodpeckerColDate {Data}
+translate B WoodpeckerColDuration {Duração}
+translate B WoodpeckerColPoints {Pontos}
+translate B WoodpeckerNew {Novo conjunto...}
+translate B WoodpeckerOpenDatabase {Banco de dados de quebra-cabeças aberto}
+translate B WoodpeckerTrain {Trem}
+translate B WoodpeckerEvaluate {Avaliar...}
+translate B WoodpeckerStats {Estatísticas}
+translate B WoodpeckerDelete {Excluir}
+translate B WoodpeckerContinue {Continuar (Entrar)}
+translate B WoodpeckerSessionOptions {Sessão}
+translate B WoodpeckerAutoPause {Pausa após cada exercício}
+translate B WoodpeckerNoIdlePause {Não faça pausa quando estiver ocioso (o relógio continua funcionando)}
+translate B WoodpeckerPausedAfter {Pausa após o exercício. Percorra a solução e pressione Continuar (Enter).}
+translate B WoodpeckerPause {Pausa}
+translate B WoodpeckerResume {Retomar}
+translate B WoodpeckerEnd {Encerrar sessão}
+translate B WoodpeckerNoSets {Ainda sem conjunto: pressione Novo conjunto para começar com os quebra-cabeças incluídos no Scid, para baixar mais de Lichess, ou para usar um livro PGN.}
+translate B WoodpeckerUnrated {%d de %d exercícios não têm ! / !! notas: avalie o conjunto para ganhar esses bônus (as sessões anteriores também são reavaliadas).}
+translate B WoodpeckerCycleOver {O ciclo %d está completo. Descanse até %s, depois começa o próximo ciclo, com metade dos dias.}
+translate B WoodpeckerCycleLine {Ciclo %d: %d/%d concluído, %d dias planejados, prazo %s.}
+translate B WoodpeckerQuotaLine {Hoje: %d de %d exercícios.}
+translate B WoodpeckerQuotaRaised {Você está um pouco atrasado: a meta de hoje é %d em vez de %d.}
+translate B WoodpeckerDeadlineMoved {Após o intervalo o prazo passou de %d dias, para %s; a meta diária é %d.}
+translate B WoodpeckerOverStretch {O ciclo atingiu o dobro da duração planejada: o prazo permanece em %s e a meta diária é %d.}
+translate B WoodpeckerDeleteAsk {Excluir o conjunto "%s" com seu banco de dados e estatísticas?}
+translate B WoodpeckerNewTitle {Novo conjunto de pica-pau}
+translate B WoodpeckerName {Nome}
+translate B WoodpeckerFromLichess {Quebra-cabeças de Lichess}
+translate B WoodpeckerFromPuzzles {Quebra-cabeças incluídos no Scid (quebra-cabeças classificados Lichess)}
+translate B WoodpeckerAdvanced {Avançado}
+translate B WoodpeckerUseLichess {Obtenha quebra-cabeças de Lichess em vez dos conjuntos incluídos}
+translate B WoodpeckerPicking {Escolhendo os quebra-cabeças...}
+translate B WoodpeckerShortAsk {Apenas %d dos %d quebra-cabeças solicitados permanecem no seu nível entre aqueles incluídos no Scid.
+
+Baixe o outro %d de Lichess?
+
+Não: o conjunto é criado com os quebra-cabeças encontrados.}
+translate B WoodpeckerNoPuzzles {Nenhum quebra-cabeça resta para este nível, tema e lado.}
+translate B WoodpeckerCount {Exercícios}
+translate B WoodpeckerDifficulty {Dificuldade}
+translate B WoodpeckerTheme {Tema}
+translate B WoodpeckerThemeMix {Misto (recomendado)}
+translate B WoodpeckerColor {Lado}
+translate B WoodpeckerColor_both {Ambos}
+translate B WoodpeckerColor_white {Branco}
+translate B WoodpeckerColor_black {Preto}
+translate B WoodpeckerToken {Token Lichess}
+translate B WoodpeckerFromFile {Banco de dados PGN ou Scid (por exemplo, um livro)}
+translate B WoodpeckerFileHelp {Cada jogo que parte de uma posição preparada torna-se um exercício: sua linha principal é a solução, as variações são ignoradas. Do autor! e !! são mantidos.}
+translate B WoodpeckerDays1 {Primeiro ciclo (dias)}
+translate B WoodpeckerRestDays {Descanse entre os ciclos (dias)}
+translate B WoodpeckerDaysHelp {Cada ciclo posterior ocupa metade dos dias do anterior: o objetivo é reduzir pela metade o tempo de resolução de cada ciclo.}
+translate B WoodpeckerLoad {Cerca de %d exercícios por dia durante %d dias.}
+translate B WoodpeckerLoadOneDay {Todos os %d exercícios em um dia.}
+translate B WoodpeckerLoadLeft {Cerca de %d exercícios por dia durante os %d dias restantes.}
+translate B WoodpeckerCircle {Círculo interno...}
+translate B WoodpeckerCircleTitle {Círculo interno}
+translate B WoodpeckerCircleIntro {Não há tempo suficiente para todo o conjunto? Guarde apenas os primeiros exercícios: eles passam a ser o seu ciclo, para repetir quantas vezes quiser, com os habituais dias de descanso e estatísticas. Nada é apagado: os outros exercícios esperam até você decidir o que fazer com eles.}
+translate B WoodpeckerCircleSize {Exercícios no círculo}
+translate B WoodpeckerCircleOf {de %d}
+translate B WoodpeckerCircleDaysLeft {Dias restantes no ciclo %d}
+translate B WoodpeckerCircleDaysNext {Dias para o ciclo %d}
+translate B WoodpeckerCircleRest {Os outros exercícios %d:}
+translate B WoodpeckerCircleKeep {Mantenha-os trancados neste conjunto}
+translate B WoodpeckerCircleMove {Mova-os para um novo conjunto agora}
+translate B WoodpeckerCircleGive {Devolva-os aos quebra-cabeças incluídos}
+translate B WoodpeckerCircleKeepHelp {Recomendado. Eles ficam no set com seus ! e !! e ficam de fora dos ciclos. Abra-os mais tarde com Círculo interno...: eles vêm depois do círculo.}
+translate B WoodpeckerCircleMoveHelp {Eles se tornam um conjunto próprio, treinados de acordo com seu próprio horário; este conjunto mantém apenas o círculo.}
+translate B WoodpeckerCircleGiveHelp {Eles abandonam este conjunto para sempre e um novo conjunto pode atraí-los novamente. Suas estatísticas sobre eles permanecem.}
+translate B WoodpeckerCircleOpenNow {Este ciclo termina o círculo e continua com os exercícios abertos %d. Cada ciclo posterior mantém essa ordem: primeiro o círculo, depois os outros.}
+translate B WoodpeckerCircleOpenNext {Do ciclo %d todo ciclo tem todos os exercícios %d: primeiro o círculo, depois os abertos.}
+translate B WoodpeckerCircleNewName {Nome do novo conjunto}
+translate B WoodpeckerCircleStart {Comece o círculo}
+translate B WoodpeckerCircleState {Este conjunto treina um círculo interno: os primeiros %d exercícios. Os outros %d estão bloqueados. O que deveria acontecer com eles?}
+translate B WoodpeckerCircleOpenHere {Abra-os neste conjunto, após o círculo}
+translate B WoodpeckerCircleOpenMove {Mova-os para um novo conjunto}
+translate B WoodpeckerCircleOpenGive {Devolva-os aos quebra-cabeças incluídos}
+translate B WoodpeckerCircleOpen {Abrir}
+translate B WoodpeckerCircleGiveAsk {Devolva os exercícios %d aos quebra-cabeças incluídos? Eles saem deste conjunto para sempre (suas estatísticas permanecem), e um novo conjunto pode atraí-los novamente.}
+translate B WoodpeckerCirclePart {%s, parte 2}
+translate B WoodpeckerCircleNote {Círculo interno: você treina os primeiros exercícios %d; %d mais estão bloqueados (círculo interno... para abri-los).}
+translate B WoodpeckerCircleNone {Este ciclo tem poucos exercícios para um círculo interno.}
+translate B WoodpeckerCircleMoved {%d exercícios movidos para o novo conjunto "%s".}
+translate B WoodpeckerDanger {Zona de perigo}
+translate B WoodpeckerReset {Redefinir estatísticas...}
+translate B WoodpeckerResetTitle {Redefinir estatísticas}
+translate B WoodpeckerResetAsk {Iniciar "%s" novamente a partir do ciclo 1, como se fosse novo?
+
+Suas estatísticas até o momento (%d exercícios reproduzidos) são arquivadas na pasta do conjunto, não excluídas: "Restaurar estatísticas" as traz de volta. Os exercícios e seus ! e !! fiquem como estão. Um círculo interno é removido, então o ciclo é todo o conjunto novamente.}
+translate B WoodpeckerResetDo {Reiniciar}
+translate B WoodpeckerRestore {Restaurar estatísticas de %s...}
+translate B WoodpeckerRestoreAsk {Trazer de volta as estatísticas deixadas de lado em %s?}
+translate B WoodpeckerRestoreSwap {Os atuais (%d exercícios executados) são colocados de lado em seus lugares, para que você possa voltar.}
+translate B WoodpeckerCreate {Criar}
+translate B WoodpeckerBadNumber {Número inválido: %s}
+translate B WoodpeckerNoDifficulty {Escolha pelo menos uma dificuldade e vários exercícios.}
+translate B WoodpeckerDownloading {Baixando quebra-cabeças de Lichess...}
+translate B WoodpeckerBuilding {Construindo o banco de dados do conjunto...}
+translate B WoodpeckerCreateFailed {Não foi possível criar o conjunto:
+%s}
+translate B WoodpeckerCreated {Conjunto criado: %d exercícios.}
+translate B WoodpeckerFewer {Lichess deu %d dos %d quebra-cabeças solicitados.}
+translate B WoodpeckerNoFile {Não consigo ler %s}
+translate B WoodpeckerSkipped {%d jogos foram pulados (sem posição de preparação ou sem movimentos).}
+translate B WoodpeckerMarksIncluded {A chave se move! e !! já estão marcados, então você pode começar. Você ainda pode avaliar o conjunto com seu próprio motor em seu menu.}
+translate B WoodpeckerEvalRecommended {Avaliar agora com a revisão? Fortemente recomendado: marca os movimentos principais! e !!, que ganham pontos de bônus. Demora cerca de um segundo por exercício e também pode ser feito mais tarde.}
+translate B WoodpeckerLevel_easiest {Mais fácil}
+translate B WoodpeckerLevel_easier {Mais fácil}
+translate B WoodpeckerLevel_normal {Normal}
+translate B WoodpeckerLevel_harder {Mais difícil}
+translate B WoodpeckerLevel_hardest {Mais difícil}
+translate B WoodpeckerEvalBusy {Uma avaliação já está em execução.}
+translate B WoodpeckerSomeAnnotated {As anotações já estão presentes em %d dos exercícios %d. Completar os outros com a revisão ou substituir tudo pela revisão?}
+translate B WoodpeckerComplete {Conclua com a revisão}
+translate B WoodpeckerOverwrite {Substituir com a revisão}
+translate B WoodpeckerAllAnnotated {Todos os exercícios %d já estão anotados, portanto a revisão é opcional. Substituir as notas do autor pelas da crítica?}
+translate B WoodpeckerKeep {Mantenha as anotações}
+translate B WoodpeckerEvaluating {Avaliando o conjunto...}
+translate B WoodpeckerEvalPhase_deep {Revisão: buscando as soluções}
+translate B WoodpeckerEvalPhase_shallow {Revisão: quais movimentos são óbvios}
+translate B WoodpeckerEvalPhase_write {Escrevendo as marcas}
+translate B WoodpeckerEvalDone {Avaliação realizada: exercícios %d; %d movimentos marcados! e %d marcado !!, de %d movimentos para encontrar.}
+translate B WoodpeckerNoEngine {Nenhum mecanismo UCI está configurado (Ferramentas > Motores).}
+translate B WoodpeckerEvalAsk {Avalie exercícios %d com este mecanismo:}
+translate B WoodpeckerOtherMode {Outro treino ou jogo é usar o tabuleiro.}
+translate B WoodpeckerDatabaseBusy {O banco de dados do conjunto não pode ser lido enquanto outro jogo ou treino estiver utilizando o tabuleiro. Termine e tente novamente.}
+translate B WoodpeckerDatabaseUnsaved {O banco de dados do conjunto possui alterações não salvas. Salve ou descarte-os antes de continuar.}
+translate B WoodpeckerNoSlot {Nenhum slot de banco de dados livre para a sessão: feche um banco de dados e tente novamente.
+(%s)}
+translate B WoodpeckerRestAsk {Os dias de descanso terminam em %s. Iniciar ciclo %d mesmo assim?}
+translate B WoodpeckerUnratedShort {Os exercícios %d não são avaliados: ali apenas a linha conta.}
+translate B WoodpeckerRes1 {resolvido}
+translate B WoodpeckerRes2 {fracassado}
+translate B WoodpeckerPacePer {por exercício}
+translate B WoodpeckerPaceTarget {alvo %s s}
+translate B WoodpeckerCardStreak {Onda}
+translate B WoodpeckerCardPoints {Pontos}
+translate B WoodpeckerCardDeadline {Prazo final}
+translate B WoodpeckerStreakSub {limpar em uma fileira}
+translate B WoodpeckerPointsSub {do possível}
+translate B WoodpeckerDaysLeft {dias restantes}
+translate B WoodpeckerExercise {Exercício %d de %d}
+translate B WoodpeckerWhiteToMove {Branco para mover}
+translate B WoodpeckerBlackToMove {Preto para mover}
+translate B WoodpeckerYourMove {Sua jogada.}
+translate B WoodpeckerSolved {Resolvido!}
+translate B WoodpeckerFailed {Fracassado.}
+translate B WoodpeckerPoints {+%s / %s}
+translate B WoodpeckerNoMarks {(não avaliado: não ! / !! bônus ainda)}
+translate B WoodpeckerQuotaDone {Meta de hoje alcançada! Continue ou encerre a sessão.}
+translate B WoodpeckerSolutionShown {Percorra a solução no quadro ou no cartão e pressione Enter.}
+translate B WoodpeckerPaused {Pausado.}
+translate B WoodpeckerAutoPaused {Pausa: nenhum movimento por dois minutos. O tempo afastado não conta.}
+translate B WoodpeckerSessionOver {Sessão encerrada}
+translate B WoodpeckerCycleComplete {Ciclo %d concluído!}
+translate B WoodpeckerSumDate {Data}
+translate B WoodpeckerSumDuration {Duração}
+translate B WoodpeckerSumExercises {Exercícios concluídos}
+translate B WoodpeckerSumPoints {%s de %s pontos}
+translate B WoodpeckerSumAvg {Média por exercício}
+translate B WoodpeckerSumQuota {A meta de hoje}
+translate B WoodpeckerSumCompare {Em relação ao ciclo anterior: %d mais rápido, %d mais lento, %d erros corrigidos, %d novos erros.}
+translate B WoodpeckerSumReview {Para revisar: exercícios %s}
+translate B WoodpeckerCyclesTitle {Ciclos}
+translate B WoodpeckerSessionsTitle {Sessões}
+translate B WoodpeckerStatsNote {Os pontos utilizam as notas de avaliação %d. As sessões anteriores são reavaliadas com as mesmas notas, de modo que os ciclos são comparados de forma justa.}
+translate B WoodpeckerNoData {Ainda não há ciclo}
+translate B WoodpeckerChartLegend {barras: tempo de resolução tracejado: meta (ciclo anterior reduzido pela metade)}
+translate B WoodpeckerTagline {Resolva o mesmo conjunto repetidamente, cada vez mais rápido.}
+translate B WoodpeckerExit {Sair da sessão}
+translate B WoodpeckerMore {Mais exercícios}
+translate B WoodpeckerToday {Hoje}
+translate B WoodpeckerCycleShort {Ciclo %d}
+translate B WoodpeckerDaysPlanned {%d dias planejados}
+translate B WoodpeckerExercisesShort {exercícios}
+translate B WoodpeckerDeadline {prazo %s}
+translate B WoodpeckerHidden {A solução aparecerá aqui.}
+translate B WoodpeckerSumCycle {Ciclo}
+translate B WoodpeckerTokenSave {Salve e verifique}
+translate B WoodpeckerTokenCreate {Crie um token (quebra-cabeça de escopo: leia)}
+translate B WoodpeckerTokenOk {✓ O token funciona: %s.}
+translate B WoodpeckerTokenRating {Classificação do quebra-cabeça %s.}
+translate B WoodpeckerTokenNoScope {Este token não possui o escopo puzzle:read: crie um com o link acima.}
+translate B WoodpeckerTokenInvalid {Lichess não conhece este token.}
+translate B WoodpeckerTokenUnchecked {O token não pôde ser verificado (sem conexão?). Ele será usado como está.}
+translate B WoodpeckerTokenChecking {Verificando o token...}
+translate B WoodpeckerTokenMissing {Nenhum token? Também funciona, com a classificação do quebra-cabeça inserida acima (perfil Lichess, Quebra-cabeças). O download é mais lento e podem surgir quebra-cabeças que você já resolveu em Lichess; com um token é mais rápido.}
+translate B WoodpeckerPreset_automatic {Automático (mais fácil)}
+translate B WoodpeckerPreset_standard {Padrão (recomendado)}
+translate B WoodpeckerPreset_challenge {Desafiante}
+translate B WoodpeckerPreset_tough {Difícil (principalmente acima do seu nível)}
+translate B WoodpeckerPreset_custom {Personalizado...}
+translate B WoodpeckerPresetHelp_automatic {Táticas principalmente simples, para vê-las de uma vez: o primeiro objetivo do livro.}
+translate B WoodpeckerPresetHelp_standard {Um quarto mais fácil, a maioria em torno do seu nível, um pouco mais difícil - a proporção das seções Fácil e Intermediária do livro.}
+translate B WoodpeckerPresetHelp_challenge {Perto e acima do seu nível, para jogadores fortes (como a seção Avançado do livro).}
+translate B WoodpeckerPresetHelp_tough {Principalmente bem acima do seu nível, para jogadores fortes que querem se expandir.}
+translate B WoodpeckerPresetHelp_custom {Escolha você mesmo a participação de cada nível Lichess.}
+translate B WoodpeckerPresetRating {Os níveis são relativos à sua classificação do quebra-cabeça Lichess (%s).}
+translate B WoodpeckerPresetNoRating {Os níveis são relativos à sua classificação do quebra-cabeça Lichess.}
+translate B WoodpeckerRatingAsk {Sua classificação do quebra-cabeça Lichess}
+translate B WoodpeckerBadRating {Insira sua classificação de quebra-cabeça Lichess (400-3200): ela está em seu perfil Lichess, em Quebra-cabeças.}
+translate B WoodpeckerPresetStated {Os níveis são relativos à classificação que você inseriu (%s).}
+translate B WoodpeckerDataDir {Pasta de dados do Método Pica-Pau (vazia: do próprio Scid)}
+translate B WoodpeckerNoDataDir {A pasta de dados do Pica-Pau não foi encontrada:\n%s\n\nA unidade está conectada? A pasta é definida em Opções > Recursos.}
+translate B WoodpeckerDataDirMove {%d Os conjuntos do Pica-Pau estão na pasta de dados anterior:\n%s\n\nMova-os para a nova?\n%s\n\nNão: a nova pasta começa vazia e os conjuntos permanecem onde estão.}
+translate B WoodpeckerDataDirHasSets {A nova pasta de dados já contém conjuntos %d (sincronizados de outro computador?):\n%s\n\nScid os usa. Os conjuntos da pasta anterior ficam em:\n%s}
+
+# Board screenshot
+menuText B ToolsScreenshot "Guardar tabuleiro como imagem" 0 \
+  {Salve a posição atual do tabuleiro como uma imagem PNG}
+translate B ScreenshotTitle {Captura de tela do tabuleiro}
+translate B ScreenshotFileType {Imagens PNG}
+translate B ScreenshotOverwrite {Já existe um arquivo com esse nome. Substituir?}
+translate B ScreenshotError {A captura de tela não pôde ser salva.}
+translate B ScreenshotSaved {Captura de tela do tabuleiro salva:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -592,6 +826,9 @@ translate B Preview {Visualização}
 translate B Revert {Reverter}
 translate B Rename {Renomear}
 translate B Save {Salvar}
+translate B Presets {Predefinições}
+translate B SavePreset {Salvar predefinição de pesquisa}
+translate B PresetName {Nome predefinido:}
 translate B Search {Pesquisar}
 translate B Stop {Parar}
 translate B Store {Guardar}
@@ -646,6 +883,8 @@ translate B Deleted {Apagado}
 translate B SearchResults {Resultados da Pesquisa}
 translate B OpeningTheDatabase {Abrindo a Base de Dados}
 translate B Database {Base de dados}
+translate B MenuDatabaseSlot {Base %d: %s}
+translate B MenuImportIntoSlot {em %d: %s}
 translate B Filter {Filtro}
 translate B noGames {nenhum jogo}
 translate B allGames {todos os jogos}
@@ -662,6 +901,7 @@ translate B ImportStripComments {Retirar comentários de jogos importados}
 translate B Clipbase {Base de clipe}
 translate B NoWritableDatabases {Não há bancos de dados graváveis ​​abertos. Abra ou crie um banco de dados primeiro.}
 translate B Imported {Importado}
+translate B Updated {Atualizado}
 translate B Into {em}
 translate B Skipped {Ignorado}
 translate B DuplicateGame {jogo duplicado}
@@ -671,7 +911,7 @@ translate B NoPgnErrorsWarnings {sem erros ou avisos de PGN.}
 
 # Standard error messages:
 translate B ErrNotOpen {Esta base não está aberta.} 
-translate B ErrReadOnly {Esta base  apenas para leitura; não pode ser alterada.} 
+translate B ErrReadOnly {Esta base serve apenas para leitura; não pode ser alterada.} 
 translate B ErrSearchInterrupted {Pesquisa interrompida; os resultados estão incompletos.} 
 translate B ErrNoClockComments {Nenhum comentário de relógio [%clk] foi encontrado neste jogo. Adicione horários de relógio através da janela de comentários (Ctrl+E) para usar este recurso.}
 translate B ErrFileInUse {Erro: o arquivo já está em uso. Feche qualquer outro aplicativo que use este banco de dados.}
@@ -693,7 +933,7 @@ translate B deleted {apagado}
 translate B comment {comentário}
 translate B hidden {oculto}
 translate B LastMove {último movimento}
-translate B NextMove {Próximo}
+translate B NextMove {Próximo movimento}
 translate B GameStart {Início do jogo}
 translate B LineStart {Início da linha}
 translate B GameEnd {Fim do jogo}
@@ -707,7 +947,7 @@ translate B PInfoMostWhite {Aberturas mais comuns com as Brancas}
 translate B PInfoMostBlack {Aberturas mais comuns com as Pretas}
 translate B PInfoRating {Histórico de Rating}
 translate B PInfoBio {Biografia}
-translate B PInfoEditRatings {Editar Ratings} 
+translate B PInfoEditInfo {Editar informações}
 translate B PInfoEloFile {Arquivo}
 
 # Tablebase information:
@@ -760,7 +1000,9 @@ menuText B TreeOptSlowmode "Modo Lento" 0 {Modo lento para atualizações (mais 
 menuText B TreeOptFastmode "Modo Rápido" 0 {Modo rápido para atualizações (sem transsposições de movimentos)}
 menuText B TreeOptFastAndSlowmode "Modo rápido e lento" 0 {Modo rápido e lento para atualizações}
 menuText B TreeOptStartStop "Atualização automática" 0 {Liga/Desliga a atualização automática da janela de árvore}
-menuText B TreeOptLock "Lock" 0 {Trava/Destrava a árvore para o banco corrente}
+menuText B TreeOptLock "Travar" 0 {Trava/Destrava a árvore para o banco corrente}
+menuText B TreeOptAutoLoadMask "Carregar automaticamente a última máscara" 0 \
+  {Abra automaticamente a máscara usada mais recentemente quando uma janela em árvore for aberta}
 menuText B TreeOptTraining "Treinamento" 0 \
   {Liga/Desliga o modo treinamento na árvore}
 menuText B TreeOptDepth "Mover profundidade" 0 {Número de meias jogadas a serem exibidas na árvore (1-4)}
@@ -781,6 +1023,8 @@ translate B TreeTrainingMoveNotInBase {Esta movimentação não está no banco d
 translate B LockTree {Travamento}
 translate B TreeDepth {Profundidade da árvore (meio movimento):}
 translate B TreeLocked {Travada} 
+translate B TreeTimingSearch {procurar}
+translate B TreeTimingStats {estatísticas}
 translate B TreeBest {Melhor}
 translate B TreeBestGames {Melhores jogos da árvore}
 translate B TreeFindAnyAnn {qualquer anotação}
@@ -854,7 +1098,7 @@ translate B FinderCtxDelete {Apagar}
 # Player finder:
 menuText B PListFile "Arquivo" 0
 menuText B PListFileUpdate "Atualizar" 0
-menuText B PListFileClose "Close Player Finder" 0 
+menuText B PListFileClose "Fecha Buscador de jogador" 0 
 menuText B PListSort "Ordenar" 0
 menuText B PListSortName "Nome" 0 
 menuText B PListSortElo "Elo" 0
@@ -865,7 +1109,7 @@ menuText B PListSortNewest "Mais novo" 0
 # Tournament finder:
 menuText B TmtFile "Arquivo" 0
 menuText B TmtFileUpdate "Atualizar" 0
-menuText B TmtFileClose "Fecha Buscador de Torneios" 0
+menuText B TmtFileClose "Fecha Buscador de Torneio" 0
 menuText B TmtSort "Ordenar" 0
 menuText B TmtSortDate "Data" 0
 menuText B TmtSortPlayers "Jogadores" 0
@@ -884,13 +1128,13 @@ menuText B GraphFileColor "Salvar como Postscript Colorido..." 12
 menuText B GraphFileGrey "Salvar como Postscript Cinza..." 23
 menuText B GraphFileClose "Fecha janela" 6
 menuText B GraphOptions "Opções" 0
-menuText B GraphOptionsWhite "Branco" 0
-menuText B GraphOptionsBlack "Preto" 0
+menuText B GraphOptionsWhite "Brancas" 0
+menuText B GraphOptionsBlack "Pretas" 0
 menuText B GraphOptionsBoth "Ambos" 0
 menuText B GraphOptionsPInfo "Informação do Jogador" 0
 menuText B GraphOptionsEloFile "Elo do arquivo de rating" 0
 menuText B GraphOptionsEloDB "Elo da base de dados" 0
-translate B GraphFilterTitle "Gráfico de filtro: porcentagem de jogos alcanando posição"
+translate B GraphFilterTitle "Gráfico de filtro: porcentagem de jogos alcançando posição"
 translate B GraphAbsFilterTitle "Gráfico de filtro: frequência dos jogos"
 translate B GraphWinPctTitle "Gráfico de filtro: % de ganhos (1-0 e 0-1) na posição atual por ano"
 translate B ConfigureFilter {Configurar Eixos X para Ano, Rating e Movimentos}
@@ -901,7 +1145,7 @@ translate B GraphLine "Gráfico de linhas"
 translate B GraphBar "Gráfico de barras"
 translate B GraphPopup "Quadro pop-up"
 translate B PgnVarClose {Fechar todas as variantes}
-translate B PgnVarOpen {Abra todas as variantes}
+translate B PgnVarOpen {Abrir todas as variantes}
 translate B PgnEvaluate {Avaliar}
 translate B PgnSaveEval {Salvar avaliação}
 translate B PgnOptShort "Cabeçalho curto (3 linhas)"
@@ -912,44 +1156,33 @@ translate B PgnOptColumn "Estilo de coluna (um movimento por linha)"
 translate B PgnOptSpace "Espaço após mover números"
 translate B PgnOptStripMarks "Retire os códigos de quadrados/setas coloridos"
 translate B PgnOptBoldMainLine "Use texto em negrito para movimentos de linha principal"
+translate B PgnOptCenter "Centro do movimento atual"
 
 # Analysis window:
-translate B AddVariation {Adicionar variante}
 translate B AddAllVariations {Adicionar todas as Variantes}
 translate B AddMove {Adicionar movimento}
+translate B RemoveMove {Remover movimento}
 translate B Annotate {Anotar}
-translate B ShowAnalysisBoard {Mostrar tabuleiro de análise}
-translate B ShowInfo {Mostrar informações do engine}
 translate B FinishGame {Encerrar jogo}
-translate B FinishGameSlot2Warning {O slot 2 do mecanismo já está em uso por uma janela de análise aberta.\n\nConcluir O jogo usa os slots 1 e 2 do mecanismo e pode assumir o controle desse mecanismo. Continuar?}
-translate B StopEngine {Parar engine}
-translate B StartEngine {Iniciar engine}
-translate B LockEngine {Travar engine na posição corrente}
+translate B StartEngine {Iniciar motor}
+translate B LockEngine {Travar motor na posição corrente}
 translate B AnalysisCommand {Comando de Análise}
 translate B PreviousChoices {Escolhas Anteriores}
 translate B AnnotateTime {Define o tempo entre movimentos em segundos}
-translate B AnnotateWhich {Adiciona variante}
 translate B AnnotateAll {Parar movimentos de ambos os lados}
-translate B AnnotateAllMoves {Anotar todos os movimentos}
 translate B AnnotateWhite {Apenas para movimentos das Brancas}
 translate B AnnotateBlack {Apenas para movimentos das Pretas}
-translate B AnnotateBlundersOnly {Quando o movimento for um erro crasso}
 translate B AnnotateBlundersOnlyScoreChange {As análises indicam um erro crasso, com mudança de score de/para: }
-translate B BlundersThreshold {Limite}
-translate B ScoreAllMoves {Analise todos os movimentos}
 translate B LowPriority {Baixa prioridade da CPU} 
-translate B ClickHereToSeeMoves {Clique aqui para ver os movimentos}
 translate B ConfigureInformant {Informante}
 translate B Informant!? {Movimento interessante}
 translate B Informant? {Movimento pobre}
 translate B Informant?? {Erro crasso}
 translate B Informant?! {Movimento duvidoso}
-translate B Informant+= {Branca tem alguma vantagem}
-translate B Informant+/- {Branca tem vantagem moderada}
-translate B Informant+- {Branca tem vantagem decisiva}
-translate B Informant+-- {O jogo  considerado como ganho}
-translate B AutoComment {Comentário automático}
-translate B AutoCommentTooltip {Gere comentários de IA para a posição atual}
+translate B Informant+= {Brancas têm alguma vantagem}
+translate B Informant+/- {Brancas têm vantagem moderada}
+translate B Informant+- {Brancas têm vantagem decisiva}
+translate B Informant+-- {O jogo é considerado como ganho}
 translate B AnalysisAutoCommentTooltip {Gere comentários de IA para todo o jogo}
 translate B MoveLabelBest {Melhor}
 translate B MoveLabelExcellent {Excelente}
@@ -969,11 +1202,11 @@ translate B ReviewGameButtonTooltip {Analise cada lance da linha atual e classif
 translate B ReviewMoveButton {Comentário do lance}
 translate B ReviewMoveButtonTooltip {Classifique o lance jogado daqui e escreva-o}
 translate B ReviewSettings {Configurações da análise}
-translate B ReviewSettingsTooltip {Configure the review settings}
+translate B ReviewSettingsTooltip {Configurar ajustes de análise}
 translate B ToolsWhatThreat {Qual é a ameaça?}
-translate B ToolsWhatThreatTooltip {Pergunte ao engine o que o lado a jogar ameaça}
+translate B ToolsWhatThreatTooltip {Pergunte ao motor o que ameaça o lado a jogar}
 translate B WhatThreatRunning {Já há uma análise de ameaças em andamento.}
-translate B WhatThreatNoEngine {Nenhum engine está configurado. Escolha um em Ferramentas -> Lista de engines, ou abra antes uma janela de engine.}
+translate B WhatThreatNoEngine {Nenhum motor está configurado. Escolha um em Ferramentas -> Lista de motores, ou abra antes uma janela de motor.}
 translate B WhatThreatNoPosition {Não há posição para olhar.}
 translate B WhatThreatNoMove {Não há nenhum lance para comentar aqui. Vá primeiro para um lance da partida.}
 translate B WhatThreatFailed {A análise de ameaças não pôde ser executada: %s}
@@ -984,9 +1217,9 @@ translate B ReviewVarLines {Variantes a escrever}
 translate B ReviewVarCp {Margem das variantes (cp)}
 translate B ReviewMoveWait {Aguardar a profundidade da análise}
 translate B ReviewMovetime {Limite de tempo (ms)}
+translate B ReviewCloudEval {Avaliador online}
+translate B ReviewEstimatedRating {avaliação de desempenho (desta partida)}
 translate B ReviewOpeningMoves {Movimentos de abertura}
-translate B StopNow {Stop now}
-translate B StopAfterThisGame {Stop after this game}
 translate B ReviewFromPreset {%s (do perfil do motor)}
 translate B ReviewProgress {Analisando posição %s de %s}
 translate B ReviewWaitForDepth {Aguardando profundidade %s}
@@ -1003,7 +1236,7 @@ translate B ReviewCoachLevelLabel {Nível}
 translate B ReviewCoachOpeningLabel {Abertura}
 translate B ReviewCoachPhase {move %d-%d - precisão W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate B ReviewReportMarker {Revisão do jogo}
-translate B ReviewReportSide {%s: %s%% precisão, ACPL %d, Elo estimado %d}
+translate B ReviewReportSide {%s: %s%% precisão, ACPL %d}
 translate B ReviewReportLabels {%s rótulos: %s}
 translate B ReviewReportKeyMoments {Momentos-chave: %s}
 translate B ReviewReportPhases {Fases: %s}
@@ -1021,8 +1254,27 @@ translate B OtherBookMovesTooltip {Movimentos para os quais o oponente tem respo
 translate B Alphabetical {Alfabético}
 translate B BookCount {Livros}
 
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate B ObrBookMove {Mover}
+translate B ObrBookGames {Jogos}
+translate B ObrBookFrequency {Freqüência}
+translate B ObrBookScore {Pontuação}
+translate B ObrBookWDB {W/D/B%}
+translate B ObrBookElo {Elo}
+translate B ObrBookPerf {Desempenho}
+translate B ObrBookNoStats {(sem estatísticas)}
+translate B ObrBookDetail {%s %d jogos (frequência %.1f%%): +%d =%d -%d (Brancas/Empate/Pretas) pontuação %.1f%% Elo %s Perf %s cor %s sinaliza 0x%02X}
+translate B ObrColourRed {vermelho}
+translate B ObrColourBlue {azul}
+translate B ObrColourGreen {verde}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate B CtgChooseSource {Escolha o livro CTG (.ctg): seus arquivos .cto e .ctb devem estar na mesma pasta}
+translate B CtgChooseDest {Escolha onde guardar o livro OBR (.obr)}
+translate B CtgConverting {Convertendo}
+translate B CtgConvertDone {Livro guardado:}
+
 # Configure Engines dialog:
-translate B EngineList {Configurar Engines}
+translate B EngineList {Configurar Motores}
 translate B EngineName {Nome}
 translate B EngineCmd {Comando}
 translate B EngineArgs {Parâmetros}
@@ -1032,25 +1284,36 @@ translate B EngineTime {Data}
 translate B EngineNew {Novo}
 translate B EngineEdit {Editar}
 translate B EngineRequired {Campos em negrito são obrigatórios; os demais são opcionais}
-translate B EngineNameInUse {Já existe um motor chamado %s. Salvar este como %s?}
+translate B EngineNameInUse {Já existe um motor chamado %s. Guardar este como %s?}
 translate B EngineProtocol {Protocolo de comunicação}
 translate B EngineNotation {Notação dos movimentos}
 translate B EngineFlipEvaluation {Perspectiva de avaliação invertida}
 translate B EngineShowLog {Mostrar registro de comunicação}
 translate B EngineNetworkd {Aceitar conexões remotas}
-translate B EngineSelect {Selecione o mecanismo atual}
-translate B EngineAddLocal {Adicione um mecanismo local}
-translate B EngineAddRemote {Adicionar um mecanismo remoto}
-translate B EngineReload {Recarregue o mecanismo atual}
-translate B EngineClone {Crie uma cópia do mecanismo atual}
+translate B EngineSelect {Selecione o motor atual}
+translate B EngineAddLocal {Adicione um motor local}
+translate B EngineAddRemote {Adicionar um motor remoto}
+translate B EngineReload {Recarregue o motor atual}
+translate B EngineClone {Crie uma cópia do motor atual}
 translate B EngineDuplicate {Duplicar}
-translate B EngineDelete {Exclua o mecanismo atual}
-translate B EngineOpenWindow {Abrir janela do mecanismo}
+translate B EngineDelete {Exclua o motor atual}
+translate B EngineOpenWindow {Abrir janela do motor}
+translate B EngineShortcut {Atalho}
+translate B EngineShortcutNone {Nenhum}
+translate B EngineShortcutWindow {Janela %s (%s)}
+translate B EngineShortcutKeys {Teclas de atalho}
+translate B EngineShortcutKeysHelp {Escolha a chave que inicia cada janela do motor. Pressione Alterar... e depois a combinação de teclas desejada. Uma chave já utilizada por outro comando é recusada.}
+translate B EngineShortcutChange {Mudar...}
+translate B EngineShortcutReset {Redefinir para F2 e F3}
+translate B EngineShortcutPress {Pressione a nova combinação de teclas para Janela do motor %s.\nO escape é cancelado.}
+translate B EngineShortcutInUse {A chave %s já é usada por outro comando. Escolha outro.}
+translate B EngineShortcutUnsafe {Escolha uma tecla de função ou uma combinação de teclas que inclua Ctrl, Alt ou Command.}
+translate B EngineShortcutReserved {Essa chave é reservada pelo sistema operacional ou pela edição de texto. Escolha outro.}
 
 # PGN window menus:
 menuText B PgnFile "Arquivo" 0
 menuText B PgnFileCopy "Copiar o jogo para a área de transferência" 0 
-menuText B PgnFilePrint "Imprimir para arquivo..." 0
+menuText B PgnFilePrint "Guardar como ficheiro PGN..." 0
 menuText B PgnFileClose "Fechar janela PGN" 0
 menuText B PgnOpt "Monitor" 0
 menuText B PgnOptColor "Monitor Colorido" 0
@@ -1061,7 +1324,8 @@ menuText B PgnOptIndentV "Identar variantes" 7
 menuText B PgnOptColumn "Estilo Coluna (um movimento por linha)" 0
 menuText B PgnOptSpace "Espaço após o número do movimento" 0
 menuText B PgnOptStripMarks "Remover os códigos coloridos das casas/setas" 1 
-menuText B PgnOptBoldMainLine "Use negrito para movimentos da linha principal" 4 
+menuText B PgnOptBoldMainLine "Usar negrito para movimentos da linha principal" 4 
+menuText B PgnOptCenter "Centrar o movimento atual" 7
 menuText B PgnColor "Cores" 0
 menuText B PgnColorHeader "Cabeçalho..." 0
 menuText B PgnColorAnno "Anotações..." 0
@@ -1087,8 +1351,8 @@ translate B LucasChessNoMacOS {Os motores Lucas Chess não estão disponíveis p
 
 # Crosstable window menus:
 menuText B CrosstabFile "Arquivo" 0
-menuText B CrosstabFileText "Imprime para arquivo texto..." 9
-menuText B CrosstabFileHtml "Imprime para arquivo HTML..." 9
+menuText B CrosstabFileText "Guarda como ficheiro de texto..." 9
+menuText B CrosstabFileHtml "Guarda como ficheiro HTML..." 9
 menuText B CrosstabFileClose "Fechar tabela de cruzamentos" 0
 menuText B CrosstabEdit "Editar" 0
 menuText B CrosstabEditEvent "Evento" 0
@@ -1107,7 +1371,7 @@ menuText B CrosstabOptBreaks "Scores de desempate" 0
 menuText B CrosstabOptDeleted "Incluir jogos apagados" 8 
 menuText B CrosstabOptColors "Cores (apenas para tabela Swiss)" 0
 menuText B CrosstabOptColumnNumbers "Colunas numeradas (apenas tabelas Todos-contra-Todos)" 2 
-menuText B CrosstabOptGroup "Pontuao do Grupo" 0
+menuText B CrosstabOptGroup "Pontuação do Grupo" 0
 menuText B CrosstabSort "Ordenar" 0
 menuText B CrosstabSortName "Nome" 0
 menuText B CrosstabSortRating "Rating" 0
@@ -1118,14 +1382,14 @@ menuText B CrosstabColorHyper "Hipertexto" 0
 menuText B CrosstabHelp "Ajuda" 0
 menuText B CrosstabHelpCross "Ajuda para tabela de cruzamentos" 0
 menuText B CrosstabHelpIndex "Índice da Ajuda" 0
-translate B SetFilter {Setar filtro}
+translate B SetFilter {Definir filtro}
 translate B AddToFilter {Adicionar ao filtro}
 translate B Swiss {Suiço}
 translate B Category {Categoria} 
 
 # Opening report window menus:
 menuText B OprepFile "Arquivo" 0
-menuText B OprepFileText "Imprimir para arquivo texto..." 9
+menuText B OprepFileText "Imprimir para arquivo de texto..." 9
 menuText B OprepFileHtml "Imprimir para arquivo HTML..." 9
 menuText B OprepFileOptions "Opções..." 0
 menuText B OprepFileClose "Fechar janela de relatório" 0
@@ -1145,10 +1409,9 @@ translate B GameLength {Tamanho do jogo}
 translate B FindGamesWith {Encontrar jogos com}
 translate B StdStart {Início padrão}
 translate B Promotions {Promoções}
-translate B Comments {Comentários}
 translate B Variations {Variantes}
 translate B Annotations {Anotações}
-translate B DeleteFlag {Apagar Flag}
+translate B DeleteFlag {Apagar Etiqueta}
 translate B WhiteOpFlag {Abertura Brancas}
 translate B BlackOpFlag {Abertura Pretas}
 translate B MiddlegameFlag {Meio-jogo}
@@ -1239,6 +1502,8 @@ translate B GsortStore {Salvar}
 translate B GsortLoad {Carregar}
 
 # menu shown with right mouse button down on game list.
+translate B GlistRemoveSelectedFromFilter {Remover jogos selecionados do filtro}
+translate B GlistExportSelected {Exportar jogos selecionados...}
 translate B GlistRemoveThisGameFromFilter  {Remover este jogo do filtro}
 translate B GlistRemoveGameAndAboveFromFilter  {Remover jogo (e todos antes dele) do filtro}
 translate B GlistRemoveGameAndBelowFromFilter  {Remover jogo (e todos depois dele) do filtro}
@@ -1257,7 +1522,7 @@ translate B YearRange {Faixa de Anos:}
 translate B RatingRange {Faixa de Rating:}
 translate B Description {Descrição} 
 translate B Flag {Sinalizador}
-translate B CustomFlags {Flags customizadas}
+translate B CustomFlags {Etiquetas customizadas}
 translate B DeleteCurrent {Apagar jogo corrente}
 translate B DeleteFilter {Apagar jogos filtrados}
 translate B DeleteAll {Apagar todos os jogos}
@@ -1282,8 +1547,8 @@ translate B CompactDatabase {Compactar base de dados}
 translate B SortDatabase {Ordenar base de dados}
 translate B AddEloRatings {Adicionar ratings}
 translate B AutoloadGame {Carregar autom. o jogo número}
-translate B StripTags {Remover tags PGN} 
-translate B StripTag {Remover tag} 
+translate B StripTags {Remover etiquetas PGN} 
+translate B StripTag {Remover etiquetas} 
 translate B Cleaner {Limpador}
 translate B CleanerHelp {
 O Limpador do Scid executará todas as ações de manutenção selecionadas da lista abaixo, no banco corrente.
@@ -1291,7 +1556,7 @@ O Limpador do Scid executará todas as ações de manutenção selecionadas da l
 As configurações atuais na classificação por ECO e diálogos de exclusão de duplicadas serão aplicadas se você escolher estas funções.
 }
 translate B CleanerConfirm {
-Uma vez iniciado, o Limpador não poder ser interrompido!
+Uma vez iniciado, o Limpador não pode ser interrompido!
 
 Esta operação pode levar muito tempo para ser executada em uma grande base de dados, dependendo das funções selecionadas e das configurações atuais.
 
@@ -1307,13 +1572,13 @@ translate B TwinCheckNoTwin {Nenhuma duplicada  }
 translate B TwinCheckNoTwinfound {Nenhuma duplicada foi detectada para este jogo.\nPara mostrar duplicadas nesta janela, você deve usar primeiro a funçãoo "Apagar Duplicadas...". }
 translate B TwinCheckTag {Compartilhar tags...}
 translate B TwinCheckFound1 {Scid encontrou $result duplicadas}
-translate B TwinCheckFound2 { e definiu suas flags de exclusão}
+translate B TwinCheckFound2 { e definiu suas etiquetas de exclusão}
 translate B TwinCheckNoDelete {No há jogos para excluir nesta base.}
 translate B TwinCriteria1 { Suas configurações para encontrar duplicadas podem \nfazer com que não duplicadas com movimentos similares sejam marcadas como se fossem.}
 translate B TwinCriteria2 { recomendado que, se você selecionar "Não" para "mesmos movimentos", você selecione "Sim" para as cores, evento, local, rodada, ano e mês.\nVocê quer continuar e excluir as duplicatas mesmo assim? }
 translate B TwinCriteria3 { recomendado que você especifique "Sim" para pelo menos duas das configurações de "mesmo local", "mesma rodada" e "mesmo ano".\nVocê quer continuar e excluir as duplicatas mesmo assim?}
 translate B TwinCriteriaConfirm {scidCommunity: Confirme as configurações de duplicadas}
-translate B TwinChangeTag "Alterar as seguintes tags:\n\n"
+translate B TwinChangeTag "Alterar as seguintes etiquetas:\n\n"
 translate B AllocRatingDescription "Este comando utiliza o arquivo corrente de verificação ortográfica para adicionar ratings Elo aos jogos nesta base. Sempre que um jogador não tiver um rating corrente, mas seu rating no momento do jogo estiver listado no arquivo de verifição, esse rating será adicionado."
 translate B RatingOverride "Sobrescrever ratings existentes diferentes de zero?"
 translate B AddRatings "Adicionar ratings a:"
@@ -1355,14 +1620,14 @@ translate B ExcellentMove {Movimento Excelente}
 translate B Blunder {Erro!!!} 
 translate B InterestingMove {Movimento Interessante} 
 translate B DubiousMove {Movimento Duvidoso} 
-translate B WhiteDecisiveAdvantage {Brancas tem vantagem decisiva} 
-translate B BlackDecisiveAdvantage {Pretas tem vantagem decisiva} 
-translate B WhiteClearAdvantage {Brancas tem clara vantagem} 
-translate B BlackClearAdvantage {Pretas tem clara vantagem} 
-translate B WhiteSlightAdvantage {Brancas tem alguma vantagem} 
-translate B BlackSlightAdvantage {Pretas tem alguma vantagem} 
-translate B WhiteCrushing {Brancas tem enorme vantagem}
-translate B BlackCrushing {Pretas tem enorme vantagem}
+translate B WhiteDecisiveAdvantage {Brancas têm vantagem decisiva} 
+translate B BlackDecisiveAdvantage {Pretas têm vantagem decisiva} 
+translate B WhiteClearAdvantage {Brancas têm clara vantagem} 
+translate B BlackClearAdvantage {Pretas têm clara vantagem} 
+translate B WhiteSlightAdvantage {Brancas têm alguma vantagem} 
+translate B BlackSlightAdvantage {Pretas têm alguma vantagem} 
+translate B WhiteCrushing {Brancas têm enorme vantagem}
+translate B BlackCrushing {Pretas têm enorme vantagem}
 translate B Equality {Igualdade} 
 translate B Unclear {Não claro} 
 translate B Diagram {Diagrama} 
@@ -1370,6 +1635,9 @@ translate B Diagram {Diagrama}
 # Board search:
 translate B BoardSearch {Pesquisa Tabuleiro}
 translate B FilterOperation {Operação no filtro corrente:}
+translate B SearchAllOpenDatabases {Todos os bancos de dados abertos}
+translate B SearchAllSkipped {A pesquisa foi interrompida após um erro. %d bases de dados abertas não foram pesquisadas.}
+translate B SearchResultGone {A partida de onde veio este resultado não está mais nesse banco de dados.}
 translate B FilterAnd {E (Filtro restrito)}
 translate B FilterOr {OU (Adicionar ao filtro)}
 translate B FilterIgnore {IGNORAR (Limpar filtro)}
@@ -1380,6 +1648,10 @@ translate B SearchBoardFiles {Colunas (mesmo material, todos os peões na mesma 
 translate B SearchBoardAny {Qualquer (mesmo material, peões e peças em qualquer posição)}
 translate B SearchInRefDatabase { Pesquisa na base }
 translate B LookInVars {Olhar nas variantes}
+
+# Moves search:
+translate B MovesSearchHint {Colocar movimentos em sequência, por ex. e4 e5 Cf3. "?" corresponde a qualquer movimento único.}
+translate B LastMoveIsMate {O último movimento é xeque-mate}
 
 # Material search:
 translate B MaterialSearch {Pesquisa Material}
@@ -1431,6 +1703,7 @@ translate B PatternDarkFian {Fianchettos nas casas pretas (Bispo-b2 vs. Bispo-g7
 translate B PatternFourFian {Quatro Fianchettos (Bispos em b2,g2,b7,g7)} 
 
 # Game saving:
+translate B SaveExtraTagsHint {Etiquetas extras: (formato de exemplo: Anotador "Anand, V")}
 translate B Today {Hoje}
 translate B ClassifyGame {Classificar Jogo}
 
@@ -1460,7 +1733,7 @@ Você pode substituí-lo, descartar todos os movimentos que o seguem, ou adicion
 
 # Make database read-only dialog:
 translate B ReadOnlyDialog {Se você tornar esta base de dados apenas para leitura, nenhuma alteração será permitida.
-Nenhum jogo poderá ser salvo ou substituído, e nenhuma flag de exclusão poderá ser alterada.
+Nenhum jogo poderá ser salvo ou substituído, e nenhuma etiqueta de exclusão poderá ser alterada.
 Qualquer ordenação ou resultados de classificação por ECO serão temporários.
 
 Para poder tornar a base de dados atualizável novamente, feche-a e abra-a novamente.
@@ -1536,7 +1809,7 @@ translate B OprepMoveOrdersAll \
   {Houve apenas %u ordens de movimentos que atingem esta posição:}
 translate B OprepMoveOrdersMany \
   {Houve %u ordens de movimentos que atingem esta posição. As %u primeiras são:}
-translate B OprepMovesFrom {Movimentos da posiçãoo do relatório}
+translate B OprepMovesFrom {Movimentos da posição do relatório}
 translate B OprepMostFrequentEcoCodes {Códigos ECO mais frequentes} 
 translate B OprepThemes {Temas Posicionais}
 translate B OprepThemeDescription {Frequência dos temas nos primeiros  %u movimentos de cada jogo} 
@@ -1623,6 +1896,7 @@ translate B NameEditSelect {Jogos para editar}
 translate B NameEditReplace {Substituir}
 translate B NameEditWith {com}
 translate B NameEditMatches {Confere: Pressione Ctrl+1 a Ctrl+9 para selecionar}
+translate B NameEditWildcard {Curinga para nomes: * = quaisquer caracteres (1* = começa com 1, *Whelan = termina com Whelan)}
 
 # Check games window:
 translate B CheckGames {Marcar jogos}
@@ -1671,6 +1945,17 @@ translate B IndentVariations {Identar Variantes?}
 translate B ExportColumnStyle {Estilo Coluna (um movimento por linha)?}
 translate B ExportSymbolStyle {Estilo de anotação simbólica:}
 translate B ExportStripMarks {Remover códigos de marca de casa/seta dos comentários?} 
+translate B OptionsExportEol {Finais de linha:}
+translate B OptionsExportEolNative {Nativo}
+translate B OptionsPGNExport {Exportação PGN}
+translate B OptionsTagOrderIntro {Ordem das etiquetas PGN restantes ao escrever um jogo. O Seven Tag Roster é sempre escrito primeiro, de acordo com o padrão PGN.}
+translate B OptionsTagOrderStr {Lista de sete tags (fixa): Evento, Local, Data, Rodada, Branco, Preto, Resultado}
+translate B OptionsTagOrderWhite {Classificação branca}
+translate B OptionsTagOrderBlack {Classificação negra}
+translate B OptionsTagOrderOthers {Outras etiquetas}
+translate B OptionsTagOrderSort {Classifique outras etiquetas em ordem alfabética (caso contrário, ordem original)}
+translate B Up {Acima}
+translate B Down {Abaixo}
 
 # Goto game/move dialogs:
 translate B LoadGameNumber {Entre o número do jogo a ser carregado:}
@@ -1803,7 +2088,7 @@ translate B Noblunder {Nenhum erro crasso}
 translate B blunder {erro crasso}
 translate B Noinfo {-- Sem informações --}
 translate B moveblunderthreshold {movimento é um erro crasso se a perda  maior que}
-translate B limitanalysis {limita tempo de análise do engine}
+translate B limitanalysis {limita tempo de análise do motor}
 translate B seconds {segundos}
 translate B Abort {Abortar}
 translate B Resume {Continuar}
@@ -1866,43 +2151,41 @@ translate B ChooseTrainingBase {Escolher base de treinamento}
 translate B Thinking {Pensando}
 translate B AnalyzeDone {Análise completa}
 translate B WinWonGame {Win venceu o jogo}
+translate B TacticsEngineStartFail {Não foi possível iniciar o motor de tática: %s}
+translate B TacticsEngineGone {O motor de tática parou: %s}
+translate B TacticsNoAssessment {O motor não retornou nenhuma avaliação para esta posição}
 translate B Lines {Linhas}
 translate B ConfigureUCIengine {Configurar engine UCI}
 translate B SpecificOpening {Abertura específica}
 translate B StartNewGame {Iniciar novo jogo}
 translate B Opening {Abertura}
 translate B StartFromCurrentPosition {Iniciar a partir da posição corrente}
+translate B ShowDigitalClock {Show digital clock}
+translate B ClockFromGame {Start from the time recorded in the game}
+translate B ClocksContinued {Clocks continued from the game}
+translate B ClocksRestarted {Clocks restarted}
 translate B FixedDepth {Profundidade fixa}
 translate B Nodes {Ns} 
 translate B Depth {Profundidade}
 translate B Time {Tempo} 
 translate B SecondsPerMove {Segundos por movimento}
-translate B Engine {Engine}
+translate B Engine {Motor}
 translate B TimeMode {Modo de tempo}
 translate B TimeBonus {Bonus de tempo}
 translate B TimeMin {min}
 translate B TimeSec {seg}
 translate B AllExercisesDone {Todos os exercícios completos}
-translate B MoveOutOfBook {Movimento fora do livro}
-translate B LastBookMove {Último movimento do livro}
-translate B AnnotateSeveralGames {Anotar diversos jogos\ndo atual at :}
 translate B FindOpeningErrors {Encontrar erros na abertura}
 translate B MarkTacticalExercises {Marcar exercícios táticos}
 translate B UseBook {Usar livro}
 translate B MultiPV {Variantes múltiplas}
 translate B Hash {Varrer memória}
-translate B OwnBook {Usar livro do engine}
+translate B OwnBook {Usar livro do motor}
 translate B BookFile {Livro de aberturas}
-translate B AnnotateVariations {Anotar variantes}
-translate B AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate B ShortAnnotations {Anotações curtas}
-translate B addAnnotatorTag {Adicionar tag do anotador}
 translate B AddScoreToShortAnnotations {Adicionar o score às anotações curtas}
 translate B AddScoreToAllMoves {Adicione pontuação a todos os movimentos}
 translate B Export {Exportar}
 translate B BookPartiallyLoaded {Livro parcialmente carregado}
-translate B Calvar {Cálculo de variantes}
-translate B ConfigureCalvar {Configuração}
 # Opening names used in tacgame.tcl
 translate B Reti {Reti}
 translate B English {Inglesa}
@@ -1945,7 +2228,7 @@ translate B QGA {Gambito de Dama Aceite}
 translate B QGD {Gambito de Dama Recusado}
 translate B QGDExchange {Gambito de Dama das Trocas}
 translate B SemiSlav {Semi-Eslava}
-translate B QGDwithBg5 {Gambioto de Dama com Bg5}
+translate B QGDwithBg5 {Gambito de Dama com Bg5}
 translate B QGDOrthodox {Gambito de Dama Ortodoxa}
 translate B Grunfeld {Grunfeld}
 translate B GrunfeldExchange {Grunfeld Trocas}
@@ -1957,9 +2240,9 @@ translate B QueensIndian {Índia da Dama}
 translate B NimzoIndian {Nimzo-Índia}
 translate B NimzoIndianClassical {Nimzo-Índia Clássica}
 translate B NimzoIndianRubinstein {Nimzo-Índia Rubinstein}
-translate B KingsIndian {Índia do Rei}
-translate B KingsIndianSamisch {Índia do Rei Saemisch}
-translate B KingsIndianMainLine {Índia do Rei Linha Principal}
+translate B KingsIndian {Índia de Rei}
+translate B KingsIndianSamisch {Índia de Rei Saemisch}
+translate B KingsIndianMainLine {Índia de Rei Linha Principal}
 
 # FICS
 translate B ConfigureFics {Configurar FICS}
@@ -1981,7 +2264,7 @@ translate B FICSTakeback2 {Voltar 2}
 translate B FICSInitTime {Tempo inicial (min)}
 translate B FICSIncrement {Incremento (seg)}
 translate B FICSRatedGame {Jogo com rate}
-translate B FICSAutoColour {automatico}
+translate B FICSAutoColour {automático}
 translate B FICSManualConfirm {confirmar manualmente}
 translate B FICSFilterFormula {Filtro com fórmula}
 translate B FICSIssueSeek {Busca item}
@@ -2007,25 +2290,6 @@ translate B FICSTerminalColor {Cor dos terminais}
 translate B FICSTextColor {Cor do texto}
 
 # Game review
-translate B GameReview {Rever jogo}
-translate B GameReviewTimeExtended {Tempo estendido}
-translate B GameReviewMargin {Margem de erro}
-translate B GameReviewAutoContinue {Continuar automaticamente quando o movimento estiver correto}
-translate B GameReviewReCalculate {Usar tempo estendido}
-translate B GameReviewAnalyzingMovePlayedDuringTheGame {Analisando movimento feito durante o jogo}
-translate B GameReviewAnalyzingThePosition {Analisando a posição}
-translate B GameReviewEnterYourMove {Entre seu movimento}
-translate B GameReviewCheckingYourMove {Verificando seu movimento}
-translate B GameReviewYourMoveWasAnalyzed {Seu movimento foi analisado}
-translate B GameReviewYouPlayedSameMove {Você usou o mesmo movimento como na resposta}
-translate B GameReviewScoreOfYourMove {Score do seu movimento}
-translate B GameReviewGameMoveScore {Score do movimento do jogo}
-translate B GameReviewEngineScore {Score do Engine}
-translate B GameReviewYouPlayedLikeTheEngine {Voc jogou como o engine}
-translate B GameReviewNotEngineMoveButGoodMove {Não é o movimento do engine, mas é um bom movimento}
-translate B GameReviewMoveNotGood {Este movimento não é bom; seu score }
-translate B GameReviewMovesPlayedLike {Movimentos semelhantes}
-translate B GameReviewMovesPlayedEngine {Movimentos semelhantes aos do engine}
 
 # Correspondence Chess Dialogs:
 translate B CCDlgCGeneraloptions {Opções Gerais}
@@ -2051,9 +2315,6 @@ translate B IESending {Movimentos enviados para}
 translate B IESynchronise {Sincronizar}
 translate B IERotate  {Girar}
 translate B IEUnableToStart {Não é possível iniciar Engine:}
-
-# Calculation of Variations
-translate B DoneWithPosition {Posição definida}
 
 translate B Board {Tabuleiro}
 translate B showGameInfo {Mostrar informações do jogo}
@@ -2089,7 +2350,7 @@ translate B ConfirmStripGames {Remover anotações de %d jogos selecionados?}
 
 translate B ConvertNullMove {Converter movimentos nulos para comentários}
 translate B SetupBoard {Definir tabuleiro}
-translate B Rotate {Rotacionar}
+translate B Rotate {Rodar}
 translate B SwitchColors {Trocar cores}
 translate B FlipBoard {Virar o tabuleiro}
 translate B Board3D {Quadro 3D}
@@ -2103,6 +2364,23 @@ translate B ImportPGN {Importar jogo em PGN}
 translate B ImportingFiles {Importar arquivos PGN para}
 translate B ImportingFrom {Importando de}
 translate B ImportingIn {Importar jogos para}
+translate B ChessBaseDatabases {Bancos de dados ChessBase}
+translate B ConvertFolderTitle {Converter uma pasta em bancos de dados Scid}
+translate B SourceFolder {Pasta de origem:}
+translate B DestinationFolder {Pasta de destino:}
+translate B KeepFolderStructure {Mantenha a estrutura de pastas}
+translate B KeepFolderStructureHelp {Cada subpasta da origem obtém a mesma subpasta no destino.}
+translate B AllInOneFolder {Tudo em uma pasta}
+translate B AllInOneFolderHelp {Cada banco de dados vai direto para a pasta de destino; nomes repetidos recebem _2, _3...}
+translate B ConvertFolderNote {Cada arquivo .pgn, .2cbh e .cbh, incluindo subpastas, torna-se um novo banco de dados Scid (.si5). Os bancos de dados já no destino permanecem intactos.}
+translate B Convert {Converter}
+translate B ChooseBothFolders {Escolha uma pasta de origem existente e uma pasta de destino existente.}
+translate B AlreadyExistsSkipped {ignorado, já existe}
+translate B CannotRemoveFile {Não foi possível remover um arquivo de banco de dados parcial:}
+translate B ConvertFolderDone {Bancos de dados criados: %d, ignorados: %d, falharam: %d.}
+translate B PgnAndChessBase {Arquivos PGN e ChessBase}
+translate B ImportErrorsWarnings {Erros/avisos:}
+translate B NoImportErrorsWarnings {sem erros ou avisos.}
 translate B UseLastTag {Usar últimas\ntags do jogo}
 translate B Random {Aleatório}
 translate B BackToMainline {Voltar para linha principal}
@@ -2128,14 +2406,13 @@ translate B OptionsTablebaseDir "Selecione até 4 pastas tabela base de finais:"
 
 # Evaluation bar
 translate B BestMoveArrow "Seta de melhor movimento"
-translate B NewLocalEngine "+ Novo engine ..."
+translate B NewLocalEngine "+ Novo motor ..."
 
 # Batch Annotate
 translate B BatchAnnotate {Anotar em lote}
-translate B BatchEngineSelection {Selecionar engine}
-translate B BatchChessEngine {Engine de xadrez:}
+translate B BatchEngineSelection {Selecionar motor}
+translate B BatchChessEngine {Motor de xadrez:}
 translate B BatchNumberOfInstances {Número de instâncias:}
-translate B BatchGameReview {Revisão do jogo}
 translate B BatchTimePerMove {Tempo por movimento (seg):}
 translate B BatchAnnotateBlunders {Anote apenas erros}
 translate B BatchBlunderThreshold {Limite de erro:}
@@ -2179,6 +2456,10 @@ translate B ICCFConnect {Conectar}
 translate B ICCFClose {Fechar}
 translate B ICCFUpdateGames {Atualizar jogos}
 translate B ICCFSendMoves {Enviar movimentos}
+translate B ICCFEvaluate {Avaliar}
+translate B ICCFEvaluating {Avaliando o jogo %s de %s...}
+translate B ICCFEvaluated {Avaliado: %s movimentos adicionados, %s ignorados, %s falhados}
+translate B ICCFEvaluateNoEngine {Nenhum motor está disponível. Atribua primeiro um mecanismo ao atalho F2 em Configurar motores.}
 translate B ICCFYourMessage {Sua mensagem}
 translate B ICCFGameID {Jogo}
 translate B ICCFOpponent {Adversário}
@@ -2215,6 +2496,10 @@ translate B LSSConnect {Conectar}
 translate B LSSClose {Fechar}
 translate B LSSUpdateGames {Atualizar jogos}
 translate B LSSSendMoves {Enviar movimentos}
+translate B LSSEvaluate {Avaliar}
+translate B LSSEvaluating {Avaliando o jogo %s de %s...}
+translate B LSSEvaluated {Avaliado: %s movimentos adicionados, %s ignorados, %s falhados}
+translate B LSSEvaluateNoEngine {Nenhum motor está disponível. Atribua primeiro um mecanismo ao atalho F2 em Configurar motores.}
 translate B LSSGamesList {Lista de jogos}
 translate B LSSOpponentMessage {Mensagem do oponente}
 translate B LSSYourMessage {Sua mensagem}
@@ -2255,18 +2540,25 @@ translate B RtfImportError {Erro ao importar arquivo RTF}
 translate B RtfNotScidFile {Este arquivo não foi exportado pelo scidCommunity com formatação de comentários ou está corrompido.}
 translate B RtfImportSuccess {Jogo importado para o banco de dados da área de transferência com sucesso.}
 translate B RtfImportSuccessMulti {%d jogos importados para o banco de dados da área de transferência com sucesso.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate B ReviewProgressTitle {Revise o progresso}
 translate B ReviewProgressIdle {Nenhuma revisão está sendo executada}
 translate B ReviewProgressGameOf {jogo %s de %s}
 translate B ReviewProgressEngineWindow {Janelas do motor %s}
-translate B ReviewProgressAnalysisPane {Painéis de análise %s}
 translate B ReviewProgressRapid {Anotação rápida}
 translate B FinishGameGameChanged {o jogo mudou enquanto o Finish Game estava rodando; nada foi escrito}
 translate B FinishGameAtEnd {Terminar O jogo começa no final da linha principal; vá primeiro para o final do jogo}
+# CQL search:
+translate B CQLQuery {Consulta CQL}
+translate B CQLQueryHint {Consulta CQL, por ex. cql() mate ou cql(:gamenumber 1 10) K. Ctrl+Enter pesquisa.}
+translate B CQLQueryEmpty {Digite uma consulta CQL antes de pesquisar.}
+translate B CQLSearchFailed {A pesquisa CQL falhou:}
+translate B CQLUnreadableGames {%d partida(s) não puderam ser lidas}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2315,7 +2607,7 @@ set tips(B) {
     Com o <a PInfo>informações do jogador</a> janela (basta clicar no nome de qualquer jogador na área de informações do jogo abaixo do tabuleiro de xadrez da janela principal para abri-lo), você pode facilmente definir o <a Searches Filter>filtro</a> conter todos os jogos de um determinado jogador com um determinado resultado clicando em qualquer valor exibido <red>em texto vermelho</red>.
   }
   {
-    Ao estudar uma vaga, pode ser muito útil fazer uma <a Searches Board>pesquisa de quadro</a> com o <b>Peões</b> ou <b>Arquivos</b> opção em uma posição de abertura importante, pois isso pode revelar outras aberturas que atingem a mesma estrutura de peões.
+    Ao estudar uma variante, pode ser muito útil fazer uma <a Searches Board>pesquisa de quadro</a> com o <b>Peões</b> ou <b>Arquivos</b> opção em uma posição de abertura importante, pois isso pode revelar outras aberturas que atingem a mesma estrutura de peões.
   }
   {
     Na área de informações do jogo (abaixo do tabuleiro de xadrez), você pode pressionar o botão direito do mouse para produzir um menu para personalizá-lo. Por exemplo, você pode fazer com que o scidCommunity oculte o próximo movimento, o que é útil para o treinamento, jogando um jogo de adivinhação dos movimentos.
@@ -2333,13 +2625,13 @@ set tips(B) {
     Antes de <a Maintenance Twins> excluir jogos gêmeos </a>, é uma boa ideia <a Maintenance Spellcheck> verificar a ortografia </a> em seu banco de dados, pois isso permitirá que o scidCommunity encontre mais gêmeos e marque-os para exclusão.
   }
   {
-    <a Flags>Flags</a> são úteis para marcar jogos de banco de dados com características que você pode querer pesquisar posteriormente, como estrutura de peões, táticas, etc. Você pode pesquisar por flags com uma <a Searches Header>pesquisa de cabeçalho </a>.
+    <a Flags>Etiquetas</a> são úteis para marcar jogos de banco de dados com características que você pode querer pesquisar posteriormente, como estrutura de peões, táticas, etc. Você pode pesquisar por etiquetas com uma <a Searches Header>pesquisa de cabeçalho </a>.
   }
   {
     Para encontrar os jogos mais proeminentes (com adversários de alto nível) alcançando uma determinada posição, abra a janela <a Tree>árvore</a> e a partir daí, abra a lista dos melhores jogos. Você pode até restringir a lista dos melhores jogos para mostrar apenas jogos com um determinado resultado.
   }
   {
-    Use o botão <b>chessdb Engine Tree</b> na janela <a PGN>PGN</a> para consultar o banco de dados em nuvem <b>ChessDB.cn</b>. Ele contém bilhões de posições pré-analisadas e avaliações computadorizadas para quase todas as vagas.
+    Use o botão <b>chessdb Engine Tree</b> na janela <a PGN>PGN</a> para consultar o banco de dados em nuvem <b>ChessDB.cn</b>. Ele contém bilhões de posições pré-analisadas e avaliações computadorizadas para quase todas as variantes.
   }
   {
     Uma ótima maneira de estudar uma abertura usando um grande banco de dados de jogos é ativar o modo de treinamento na janela <a Tree>árvore</a> e, em seguida, jogar contra o banco de dados para ver quais linhas ocorrem com frequência.
@@ -2387,7 +2679,7 @@ set tips(B) {
     Você pode adicionar os símbolos de anotação mais comuns (!, !?, +=, etc) ao movimento ou posição atual com atalhos de teclado sem precisar usar o <a Comment>editor de comentários</a> - por exemplo, digite "!" em seguida, a tecla Return para adicionar um "!" símbolo de anotação. Consulte a página de ajuda <a Moves>Inserindo movimentos de xadrez </a> para obter detalhes.
   }
   {
-    Se você estiver navegando por vagas em um banco de dados com o <a Tree>árvore</a>, você pode ter uma visão geral útil de quão bem a abertura atual está pontuando recentemente e entre jogadores de alto rating abrindo a janela Estatísticas (atalho: Ctrl+I).
+    Se você estiver navegando por variantes em um banco de dados com o <a Tree>árvore</a>, você pode ter uma visão geral útil de quão bem a abertura atual está pontuando recentemente e entre jogadores de alto rating abrindo a janela Estatísticas (atalho: Ctrl+I).
   }
   {
     Depois de um <a Searches>procurar</a>, você pode navegar facilmente por todos os jogos correspondentes mantendo pressionado <b>Ctrl</b> e pressionando o <b>Acima</b> ou <b>Abaixo</b> tecla para carregar o anterior ou o próximo <a Searches Filter>filtro</a> jogo.

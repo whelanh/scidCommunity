@@ -21,6 +21,7 @@
 #include "stored.h"
 #include "textbuf.h"
 #include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <memory>
 
@@ -29,7 +30,7 @@ int language = 0; // default to english
 //  0 = en,
 //  1 = fr, 2 = es, 3 = de, 4 = it, 5 = ne, 6 = cz
 //  7 = hu, 8 = no, 9 = sw, 10 = ca, 11 = fi, 12 = gr, 13 = pt, 14 = he, 15 = swa
-//  16 = hi, 17 = uk, 18 = bn, 19 = ko, 20 = ja, 21 = zh, 22 = ro, 23 = bg
+//  16 = hi, 17 = uk, 18 = bn, 19 = ko, 20 = ja, 21 = zh, 22 = ro, 23 = bg, 24 = da
 //  TODO Piece translations for greek
 //  Note: Languages using multi-byte UTF-8 piece chars (gr, he, ko, zh, bg) use empty
 //  strings here; translation is handled by Tcl-side string map instead.
@@ -56,7 +57,8 @@ const char *langPieces[] = {"",
                             "", // 20 = ja
                             "", // 21 = zh
                             "PPKRQDRTBNNC", // 22 = ro
-                            ""  // 23 = bg
+                            "", // 23 = bg
+                            "PBKKQDRTBLNS"  // 24 = da
 };
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -674,7 +676,7 @@ void Game::Clear() {
   ScidFlags[0] = 0;
 
   NumMovesPrinted = 0;
-  PgnStyle = PGN_STYLE_TAGS | PGN_STYLE_VARS | PGN_STYLE_COMMENTS;
+  PgnStyle = DefaultPgnStyle();
   PgnFormat = PGN_FORMAT_Plain;
   HtmlStyle = 0;
 
@@ -1629,7 +1631,9 @@ bool Game::ExactMatch(Position *searchPos, ByteBuffer *buf,
 //    Like ExactMatch(), but also searches in variations.
 //    This is much slower than ExactMatch(), since it will
 //    search every position until a match is found.
-bool Game::VarExactMatch(Position *searchPos, gameExactMatchT searchType) {
+//    If @e matchPly is not null, it is set to the ply of the match.
+bool Game::VarExactMatch(Position *searchPos, gameExactMatchT searchType,
+                         uint *matchPly) {
   uint wpawnFyle[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   uint bpawnFyle[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   ;
@@ -1647,8 +1651,7 @@ bool Game::VarExactMatch(Position *searchPos, gameExactMatchT searchType) {
     }
   }
 
-  errorT err = OK;
-  while (err == OK) {
+  auto currentPosMatches = [&]() -> bool {
     // Check if this position matches:
     bool match = false;
     if (searchPos->GetToMove() == CurrentPos->GetToMove() &&
@@ -1709,14 +1712,20 @@ bool Game::VarExactMatch(Position *searchPos, gameExactMatchT searchType) {
         // searchType == GAME_EXACT_MATCH_Material, so do nothing.
       }
     }
-    if (match) {
+    return match;
+  };
+
+  errorT err = OK;
+  while (err == OK) {
+    if (currentPosMatches()) {
+      if (matchPly) *matchPly = GetCurrentPly();
       return true;
     }
 
     // Now try searching each variation in turn:
     for (uint i = 0; i < CurrentMove->numVariations; i++) {
       MoveIntoVariation(i);
-      match = VarExactMatch(searchPos, searchType);
+      bool match = VarExactMatch(searchPos, searchType, matchPly);
       MoveExitVariation();
       if (match) {
         return true;
@@ -1728,7 +1737,91 @@ bool Game::VarExactMatch(Position *searchPos, gameExactMatchT searchType) {
       err = ERROR_EndOfMoveList;
     }
   }
+
+  // The loop above tests the position before each move, so the position
+  // reached by the last move of the line has not been tested yet.
+  if (currentPosMatches()) {
+    if (matchPly) *matchPly = GetCurrentPly();
+    return true;
+  }
   return false;
+}
+
+namespace {
+
+/// Reduce a SAN move to the form used for matching: everything is fold-cased
+/// to lower case, a zero is read as the letter O (castling), and the check/mate
+/// mark and the "!?" move suffix are dropped, so "0-0+!" matches "O-O".
+size_t sanKey(std::string_view san, char *buf, size_t cap) {
+  size_t n = 0;
+  for (char c : san) {
+    if (c == '+' || c == '#' || c == '!' || c == '?')
+      continue;
+    if (n + 1 >= cap)
+      break;
+    buf[n++] =
+        (c == '0')
+            ? 'o'
+            : static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  }
+  return n;
+}
+
+bool sanMatches(const char *san, const std::string &token) {
+  char a[16], b[16];
+  const size_t na = sanKey(san, a, sizeof a);
+  const size_t nb = sanKey(token, b, sizeof b);
+  return na == nb && std::memcmp(a, b, na) == 0;
+}
+
+} // namespace
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Game::MoveMatch():
+//    Searches the main line for a sequence of SAN moves; "?" matches any
+//    single move. Leaves the location on the first matched move.
+//
+bool Game::MoveMatch(const std::vector<std::string> &moves, bool wToMove,
+                     bool bToMove, bool mateOnly) {
+  if (moves.empty())
+    return false;
+
+  const auto startLocation = currentLocation();
+  bool found = false;
+
+  MoveToStart();
+  while (!AtEnd()) {
+    const bool sideMatches =
+        (CurrentPos->GetToMove() == WHITE) ? wToMove : bToMove;
+    if (sideMatches &&
+        (moves[0] == "?" || sanMatches(GetNextSAN(), moves[0]))) {
+      const auto matchLocation = currentLocation();
+      bool allMatched = true;
+      for (size_t i = 1; allMatched && i < moves.size(); ++i) {
+        if (MoveForward() != OK) {
+          allMatched = false;
+          break;
+        }
+        allMatched = moves[i] == "?" || sanMatches(GetNextSAN(), moves[i]);
+      }
+      if (allMatched && mateOnly) {
+        // CurrentPos is the position the matched move is played from; the
+        // checkmate is in the position it leads to.
+        MoveForward();
+        allMatched = CurrentPos->IsKingInMate();
+      }
+      restoreLocation(matchLocation);
+      if (allMatched) {
+        found = true;
+        break;
+      }
+    }
+    MoveForward();
+  }
+
+  if (!found)
+    restoreLocation(startLocation);
+  return found;
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2178,13 +2271,24 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
     // HTML draws a diagram for every D (see above); plain PGN does so only
     // when the export asks for it, since a board is not part of the notation.
     printDiagrams = PgnStyle & PGN_STYLE_DIAGRAM;
+    // The PGN export format forbids tab characters (spec section 4.2), so
+    // the column style lines up its columns with spaces instead.
+    startColumn = "";
+    nextColumn = " ";
   }
 
   if (IsHtmlFormat() && VarDepth == 0) {
     tb->PrintString("<b>");
   }
   if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
-    tb->PrintString(startTable);
+    // In plain PGN the tag pair section is already concluded with a single
+    // blank line by Game::WritePGN(), so startTable's leading newline here
+    // would leave a second blank line before the movetext -- against the
+    // export format's "single blank line after the last tag pair". HTML and
+    // color formats still need startTable to open their table/line.
+    if (!IsPlainFormat()) {
+      tb->PrintString(startTable);
+    }
   }
 
   if (IsPlainFormat() && inComment) {
@@ -2268,17 +2372,24 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
         tb->PrintInt(NumMovesPrinted);
         tb->PrintChar('>');
       }
+      bool moveNumPrinted = false;
       if (printMoveNum || (CurrentPos->GetToMove() == WHITE)) {
         if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
+          moveNumPrinted = true;
           tb->PrintString(startColumn);
           char temp[10];
-          sprintf(temp, "%4u.", CurrentPos->GetFullMoveCount());
+          // Plain PGN must not start a line with a space (export format),
+          // so its move number is unpadded; HTML and color keep the width.
+          sprintf(temp, IsPlainFormat() ? "%u." : "%4u.",
+                  CurrentPos->GetFullMoveCount());
           tb->PrintString(temp);
           if (CurrentPos->GetToMove() == BLACK) {
             tb->PauseTranslations();
             tb->PrintString(nextColumn);
             tb->PrintString("...");
-            if (IsPlainFormat() || IsColorFormat()) {
+            // Color format still pads with spaces to line up its tabbed
+            // columns; plain PGN uses a single space separator.
+            if (IsColorFormat()) {
               tb->PrintString("        ");
             }
             tb->ResumeTranslations();
@@ -2302,7 +2413,10 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
 
       // Now print the move: only regenerate the SAN string if necessary.
 
-      if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
+      // In plain PGN the space after the previous move already separates it
+      // from this one; only a move following its number needs the separator.
+      if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0 &&
+          (!IsPlainFormat() || moveNumPrinted)) {
         tb->PauseTranslations();
         tb->PrintString(nextColumn);
         tb->ResumeTranslations();
@@ -2387,7 +2501,9 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
       tb->PrintSpace();
       colWidth--;
       if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
-        if (IsPlainFormat() || IsColorFormat()) {
+        // Plain PGN separates adjacent tokens with a single space (export
+        // format), so only color format pads to line up its columns.
+        if (IsColorFormat()) {
           while (colWidth-- > 0) {
             tb->PrintSpace();
           }
@@ -2585,7 +2701,11 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
       if (endedColumn) {
         tb->PrintString(startTable);
       }
-      if (!endedColumn && CurrentPos->GetToMove() == BLACK) {
+      // Plain PGN leaves the final move's line open for the termination
+      // marker (Game::WritePGN appends it to that line). HTML and color
+      // still close every row/line here.
+      if (!endedColumn && CurrentPos->GetToMove() == BLACK &&
+          (!IsPlainFormat() || m->next->marker != END_MARKER)) {
         tb->PrintString(endColumn);
         endedColumn = true;
       }
@@ -2599,9 +2719,163 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
     tb->PrintString("</b>");
   }
   if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
-    tb->PrintString(endTable);
+    // Plain PGN leaves the last move's line open for the termination marker
+    // (Game::WritePGN appends it); HTML and color still close their
+    // table/line here.
+    if (!IsPlainFormat()) {
+      tb->PrintString(endTable);
+    }
   }
   return OK;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Global PGN tag-order preference shared by every Game instance (see
+// Game::WritePGN). The default order matches Scid's historical output:
+// the known non-STR tags, then all other tags.
+//
+std::vector<std::string> Game::tagOrder_ = {"WhiteElo", "BlackElo", "ECO",
+                                            "EventDate", "ScidFlags", "Others"};
+bool Game::sortOtherTags_ = false;
+bool Game::moveNumSpace_ = false;
+
+void Game::SetTagOrder(const char *order) {
+  tagOrder_.clear();
+  const char *p = order;
+  while (p != nullptr && *p != '\0') {
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')
+      p++;
+    if (*p == '\0')
+      break;
+    const char *q = p;
+    while (*q != '\0' && *q != ' ' && *q != '\t' && *q != '\n' && *q != '\r')
+      q++;
+    tagOrder_.emplace_back(p, q - p);
+    p = q;
+  }
+
+  // The tags that hold game data are always written, whatever the order says:
+  // an edited options file or a direct sc_game setTagOrder call must not make
+  // PGN encoding drop them. Missing keys go just before the "Others"
+  // catch-all, or at the end, in their canonical order.
+  static const char *const known[] = {"WhiteElo", "BlackElo", "ECO",
+                                      "EventDate", "ScidFlags"};
+  auto pos = tagOrder_.size();
+  auto it_others = std::find(tagOrder_.begin(), tagOrder_.end(), "Others");
+  if (it_others != tagOrder_.end())
+    pos = it_others - tagOrder_.begin();
+  for (const char *key : known) {
+    if (std::find(tagOrder_.begin(), tagOrder_.end(), key) ==
+        tagOrder_.end()) {
+      tagOrder_.insert(tagOrder_.begin() + pos, key);
+      ++pos;
+    }
+  }
+}
+
+void Game::SetSortOtherTags(bool sort) { sortOtherTags_ = sort; }
+
+void Game::SetMoveNumSpace(bool space) { moveNumSpace_ = space; }
+
+int Game::pgnEol_ = PGN_EOL_NATIVE;
+
+bool Game::pgnEolIsCrlf() {
+  if (pgnEol_ == PGN_EOL_CRLF)
+    return true;
+  if (pgnEol_ == PGN_EOL_LF)
+    return false;
+#ifdef _WIN32
+  return true; // native on Windows
+#else
+  return false; // native elsewhere
+#endif
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Game::otherTagsInOrder():
+//    The non-standard tags in the order they are written: alphabetically
+//    (case-insensitive) when the preference asks for it, otherwise the order
+//    they were read in.
+//
+std::vector<std::pair<std::string, std::string>>
+Game::otherTagsInOrder() const {
+  if (!sortOtherTags_)
+    return extraTags_;
+
+  auto sorted = extraTags_;
+  std::sort(sorted.begin(), sorted.end(), [](const auto &a, const auto &b) {
+    return strCaseCompare(a.first.c_str(), b.first.c_str()) < 0;
+  });
+  return sorted;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Game::getPgnTagPairs():
+//    Fill @e dest with the game's tag pairs in the order they are written to
+//    PGN: the Seven Tag Roster first (fixed by the PGN standard), then the
+//    remaining tags in the user's configured order (tagOrder_), where the
+//    special key "Others" stands for every non-standard tag.
+//    Keep the ordering rules in step with Game::WritePGN().
+//
+void Game::getPgnTagPairs(
+    std::vector<std::pair<std::string, std::string>> &dest) const {
+  char strBuf[256];
+  dest.emplace_back("Event", GetEventStr());
+  dest.emplace_back("Site", GetSiteStr());
+  date_DecodeToString(GetDate(), strBuf);
+  dest.emplace_back("Date", strBuf);
+  dest.emplace_back("Round", GetRoundStr());
+  dest.emplace_back("White", GetWhiteStr());
+  dest.emplace_back("Black", GetBlackStr());
+  dest.emplace_back("Result", RESULT_LONGSTR[GetResult()]);
+
+  bool othersDone = false;
+  for (const auto &key : tagOrder_) {
+    if (key == "WhiteElo") {
+      if (WhiteElo > 0) {
+        std::string tag = "White";
+        tag.append(ratingTypeNames[WhiteRatingType]);
+        dest.emplace_back(tag, std::to_string(WhiteElo));
+      }
+    } else if (key == "BlackElo") {
+      if (BlackElo > 0) {
+        std::string tag = "Black";
+        tag.append(ratingTypeNames[BlackRatingType]);
+        dest.emplace_back(tag, std::to_string(BlackElo));
+      }
+    } else if (key == "ECO") {
+      if (EcoCode != 0) {
+        ecoStringT ecoStr;
+        eco_ToExtendedString(EcoCode, ecoStr);
+        dest.emplace_back("ECO", ecoStr);
+      }
+    } else if (key == "EventDate") {
+      if (EventDate != ZERO_DATE) {
+        date_DecodeToString(EventDate, strBuf);
+        dest.emplace_back("EventDate", strBuf);
+      }
+    } else if (key == "ScidFlags") {
+      if ((PgnStyle & PGN_STYLE_SCIDFLAGS) && *ScidFlags != 0) {
+        dest.emplace_back("ScidFlags", ScidFlags);
+      }
+    } else if (key == "Others") {
+      othersDone = true;
+      for (const auto &e : otherTagsInOrder())
+        dest.emplace_back(e.first, e.second);
+    }
+    // Unknown keys are ignored.
+  }
+  // Safety net: if the configured order omits "Others", still emit the
+  // non-standard tags at the end rather than dropping them.
+  if (!othersDone) {
+    for (const auto &e : otherTagsInOrder())
+      dest.emplace_back(e.first, e.second);
+  }
+
+  // Finally, the FEN tag if the game does not start from the standard position.
+  if (HasNonStandardStart(strBuf)) {
+    dest.emplace_back("FEN", strBuf);
+  }
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2774,43 +3048,67 @@ errorT Game::WritePGN(TextBuffer *tb) {
                   RESULT_LONGSTR[Result], newline);
     tb->PrintString(temp);
 
-    // Print all tags, not just the standard seven, if applicable:
+    // Print all tags, not just the standard seven, if applicable. The Seven
+    // Tag Roster above is fixed per the PGN spec; the remaining tags are
+    // emitted in the user-configured order (tagOrder_), where the special key
+    // "Others" stands for every non-standard tag.
     if (PgnStyle & PGN_STYLE_TAGS) {
-      if (WhiteElo > 0) {
-        std::snprintf(temp, sizeof(temp), "[White%s \"%u\"]%s",
-                      ratingTypeNames[WhiteRatingType], WhiteElo, newline);
-        tb->PrintString(temp);
+      bool othersDone = false;
+      for (const auto &key : tagOrder_) {
+        if (key == "WhiteElo") {
+          if (WhiteElo > 0) {
+            std::snprintf(temp, sizeof(temp), "[White%s \"%u\"]%s",
+                          ratingTypeNames[WhiteRatingType], WhiteElo, newline);
+            tb->PrintString(temp);
+          }
+        } else if (key == "BlackElo") {
+          if (BlackElo > 0) {
+            std::snprintf(temp, sizeof(temp), "[Black%s \"%u\"]%s",
+                          ratingTypeNames[BlackRatingType], BlackElo, newline);
+            tb->PrintString(temp);
+          }
+        } else if (key == "ECO") {
+          if (EcoCode != 0) {
+            ecoStringT ecoStr;
+            eco_ToExtendedString(EcoCode, ecoStr);
+            std::snprintf(temp, sizeof(temp), "[ECO \"%s\"]%s", ecoStr,
+                          newline);
+            tb->PrintString(temp);
+          }
+        } else if (key == "EventDate") {
+          if (EventDate != ZERO_DATE) {
+            char edateStr[20];
+            date_DecodeToString(EventDate, edateStr);
+            std::snprintf(temp, sizeof(temp), "[EventDate \"%s\"]%s", edateStr,
+                          newline);
+            tb->PrintString(temp);
+          }
+        } else if (key == "ScidFlags") {
+          if (PgnStyle & PGN_STYLE_SCIDFLAGS && *ScidFlags != 0) {
+            std::snprintf(temp, sizeof(temp), "[ScidFlags \"%s\"]%s", ScidFlags,
+                          newline);
+            tb->PrintString(temp);
+          }
+        } else if (key == "Others") {
+          othersDone = true;
+          auto printOther = [&](const auto &e) {
+            std::snprintf(temp, sizeof(temp), "[%s \"%s\"]%s", e.first.c_str(),
+                          e.second.c_str(), newline);
+            tb->PrintString(temp);
+          };
+          for (const auto &e : otherTagsInOrder())
+            printOther(e);
+        }
+        // Unknown keys are ignored.
       }
-      if (BlackElo > 0) {
-        std::snprintf(temp, sizeof(temp), "[Black%s \"%u\"]%s",
-                      ratingTypeNames[BlackRatingType], BlackElo, newline);
-        tb->PrintString(temp);
-      }
-      if (EcoCode != 0) {
-        ecoStringT ecoStr;
-        eco_ToExtendedString(EcoCode, ecoStr);
-        std::snprintf(temp, sizeof(temp), "[ECO \"%s\"]%s", ecoStr, newline);
-        tb->PrintString(temp);
-      }
-      if (EventDate != ZERO_DATE) {
-        char edateStr[20];
-        date_DecodeToString(EventDate, edateStr);
-        std::snprintf(temp, sizeof(temp), "[EventDate \"%s\"]%s", edateStr,
-                      newline);
-        tb->PrintString(temp);
-      }
-
-      if (PgnStyle & PGN_STYLE_SCIDFLAGS && *ScidFlags != 0) {
-        std::snprintf(temp, sizeof(temp), "[ScidFlags \"%s\"]%s", ScidFlags,
-                      newline);
-        tb->PrintString(temp);
-      }
-
-      // Now print other tags
-      for (auto &e : extraTags_) {
-        std::snprintf(temp, sizeof(temp), "[%s \"%s\"]%s", e.first.c_str(),
-                      e.second.c_str(), newline);
-        tb->PrintString(temp);
+      // Safety net: if the configured order omits "Others", still emit the
+      // non-standard tags at the end rather than dropping them.
+      if (!othersDone && !extraTags_.empty()) {
+        for (const auto &e : otherTagsInOrder()) {
+          std::snprintf(temp, sizeof(temp), "[%s \"%s\"]%s", e.first.c_str(),
+                        e.second.c_str(), newline);
+          tb->PrintString(temp);
+        }
       }
     }
     // Finally, write the FEN tag if necessary:

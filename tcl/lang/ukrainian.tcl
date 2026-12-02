@@ -62,8 +62,6 @@ menuText Q EditFirst "Зробіть першу варіацію" 5 \
   {Просувати варіант, щоб він був першим у списку}
 menuText Q EditMain "Сприяти варіації до основної лінії" 21 \
   {Просувати варіацію, щоб вона стала основною лінією}
-menuText Q EditTrial "Спробуйте варіацію" 0 \
-  {Запуск/зупинка пробного режиму для перевірки ідеї на дошці}
 menuText Q EditStrip "Газа" 3 {Вилучіть коментарі або варіації з цієї гри}
 menuText Q EditUndo "Скасувати" 0 {Скасувати останню зміну гри}
 menuText Q EditRedo "Повторити" 0 {Повторити останню зміну гри}
@@ -124,10 +122,13 @@ menuText Q PlayTournament "Грати в турнір..." 0 \
 # Search Menu:
 menuText Q Search "Пошук" 0
 menuText Q SearchReset "Скинути фільтр" 0 {Скиньте фільтр, щоб включити всі ігри}
+menuText Q SearchResetAll "Скидання фільтрів у всіх відкритих базах даних" 0 {Включайте кожну гру у фільтр кожної відкритої бази даних}
 menuText Q SearchNegate "Скасувати фільтр" 0 {Відмініть фільтр, щоб включити лише виключені ігри}
 menuText Q SearchCurrent "Поточна рада..." 0 {Пошук поточної позиції дошки}
 menuText Q SearchHeader "Заголовок..." 0 {Пошук за інформацією заголовка (гравець, подія тощо).}
 menuText Q SearchMaterial "Матеріал/Візерунок..." 0 {Шукайте шаблони матеріалів або дощок}
+menuText Q SearchMoves "рухається..." 0 {Пошук послідовності ходів в основній лінії}
+menuText Q SearchCQL "CQL..." 0 {Пошук за допомогою запиту Chess Query Language}
 menuText Q SearchComments "Пошук коментарів..." 0 {Шукайте коментарі до ігор у поточному фільтрі}
 menuText Q SearchUsing "Використання файлу пошуку..." 0 {Шукайте за допомогою файлу SearchOptions}
 
@@ -207,14 +208,13 @@ menuText Q ToolsTracker "Відстеження фрагментів"  6 {Від
 menuText Q ToolsTraining "Навчання"  0 {Інструменти навчання (тактика, відкриття,...)}
 menuText Q ToolsPlayVsEngine "Грайте проти двигуна"  0 {Зіграйте проти шахової машини}
 menuText Q ToolsTrainOpenings "Отвори"  0 {Тренуватися з репертуаром}
-menuText Q ToolsTrainReviewGame "Оглядова гра"  0 {Вгадай ходи в грі}
 menuText Q ToolsTrainTactics "Тактика"  0 {Вирішіть тактику}
-menuText Q ToolsTrainCalvar "Розрахунок варіацій"  0 {Розрахунок варіаційної підготовки}
 menuText Q ToolsTrainFindBestMove "Знайдіть найкращий хід"  0 {Знайдіть найкращий хід}
 menuText Q ToolsTrainFics "Грайте на FICS"  0 {Грайте на freechess.org}
 menuText Q ToolsEngineTournament "Турнір двигунів"  0 {Розпочніть турнір між шаховими двигунами}
 menuText Q ToolsTimeAnalysis "Аналіз часу" 0 {Показати часовий графік для поточної гри}
 menuText Q ToolsBookTuning "Книга тюнінг" 0 {Книга тюнінг}
+menuText Q ToolsCtgConvert "Конвертувати CTG в OBR..." 0 {Перетворіть книгу ChessBase CTG на книгу OpenBook Rich (.obr).}
 menuText Q ToolsRapidAnnotate "Анотація з графіка балів" 0 {Запишіть оцінки та анотації графіка оцінок двигуна в поточну гру (Ctrl+Shift+A)}
 menuText Q ToolsDownloadTWIC "Завантажити TWIC Games" 0 {Завантажте останні ігри The Week In Chess (TWIC).}
 menuText Q ToolsConnectHardware "Підключити обладнання" 8 {Підключіть зовнішнє обладнання}
@@ -249,6 +249,8 @@ menuText Q ToolsExpFilterRTF "Експортувати фільтр у файл 
 menuText Q ToolsImportOne "Імпортувати одну гру PGN..." 0 \
   {Імпортувати гру з тексту PGN}
 menuText Q ToolsImportFile "Імпортувати ігри з файлів PGN..." 7 {Імпортувати ігри з файлів PGN}
+menuText Q ToolsConvertFolder "Перетворення папки на бази даних Scid..." 0 \
+  {Створіть базу даних Scid з кожного файлу PGN і ChessBase у папці}
 menuText Q FileImportRTF "Імпорт гри RTF..." 0 \
   {Імпортуйте гру з файлу RTF, створеного scidCommunity}
 menuText Q ToolsStartEngine1 "Запустіть двигун 1" 13  {Запустіть двигун 1}
@@ -258,6 +260,7 @@ menuText Q ToolsCaptureBoard "Захопити поточну плату..." 5  
 # Play menu
 menuText Q Play "грати" 0
 menuText Q LichessPuzzles "Головоломки Lichess" 0 {Вирішуйте головоломки Lichess в інтерактивному режимі}
+menuText Q Woodpecker "Метод Дятла" 0 {Тренуйте тактику циклами: той самий набір, щоразу швидше}
 
 # --- Correspondence Chess
 menuText Q CCResign "Здатися" 1 {Здатися (не електронною поштою)}
@@ -274,6 +277,8 @@ translate Q OptionsBGW {Виберіть текстуру для квадрат�
 translate Q OptionsBoardGraphicsText {Виберіть графічні файли для білих і чорних квадратів:}
 menuText Q OptionsBoardNames "Мої імена гравців..." 0 {Редагувати імена гравців}
 menuText Q OptionsExport "Експорт" 0 {Змінити параметри експорту тексту}
+menuText Q OptionsExportPGNText "Текст файлу PGN" 0
+menuText Q OptionsExportHTMLText "Текст файлу HTML" 0
 menuText Q OptionsFonts "Шрифти" 0 {Змінити шрифти}
 menuText Q OptionsFontsRegular "Регулярний" 0 {Змініть звичайний шрифт}
 menuText Q OptionsFontsMenu "Меню" 0 {Змінити шрифт меню}
@@ -317,6 +322,7 @@ menuText Q OptionsMovesGlossOfDanger "Кольоровий блиск небез
 translate Q OptionsGlistWheelRows {Рядки на колесо}
 translate Q OptionsMovesTreeDepth {Глибина переміщення вікна дерева за замовчуванням}
 translate Q OptionsMovesEnginePvLength {Довжина PV дисплея двигуна}
+translate Q OptionsMovesEngineHistory {Показати історію пошуку системи}
 menuText Q OptionsNumbers "Формат числа" 0 {Виберіть формат числа}
 menuText Q OptionsTheme "Тема" 0 {Змінити вигляд інтерфейсу}
 menuText Q OptionsWindows "вікна" 0 {Параметри вікна}
@@ -325,6 +331,7 @@ menuText Q OptionsResources "Ресурси..." 0 {Виберіть файли �
 menuText Q OptionsWindowsDock "Док-вікна" 0 {Закріпити вікна (потрібно перезапустити)}
 menuText Q OptionsWindowsSaveLayout "Зберегти макет" 0 {Зберегти макет}
 menuText Q OptionsWindowsRestoreLayout "Відновити макет" 0 {Відновити макет}
+menuText Q OptionsLayoutDefault "1 (за замовчуванням)" 0
 menuText Q OptionsWindowsShowGameInfo "Показати інформацію про гру" 0 {Показати інформацію про гру}
 menuText Q OptionsWindowsAutoLoadLayout "Автоматичне завантаження першого макета" 0 {Автоматичне завантаження першого макета під час запуску}
 menuText Q OptionsECO "Файл ECO" 7 {Завантажте файл класифікації ECO}
@@ -458,11 +465,11 @@ translate Q LichessPuzzlesViewSolution {Переглянути рішення}
 translate Q LichessPuzzlesHintMsg {Подивіться на фрагмент на %s.}
 translate Q LichessPuzzlesSolutionMsg {Рішення:\n%s}
 translate Q LichessPuzzlesDifficulty {Складність:}
-translate Q LichessPuzzlesDiffEasiest {Найпростіше}
-translate Q LichessPuzzlesDiffEasiestThenNormal {Найпростіше, потім нормально}
-translate Q LichessPuzzlesDiffNormal {нормальний}
-translate Q LichessPuzzlesDiffNormalThenHardest {Нормально, потім найважче}
-translate Q LichessPuzzlesDiffHardest {Найважче}
+translate Q LichessPuzzlesDiffEasiest {Найлегший}
+translate Q LichessPuzzlesDiffEasier {Легший}
+translate Q LichessPuzzlesDiffNormal {Нормальний}
+translate Q LichessPuzzlesDiffHarder {Важчий}
+translate Q LichessPuzzlesDiffHardest {Найважчий}
 translate Q LichessPuzzlesColor {Грати як:}
 translate Q LichessPuzzlesNextColor {Наступний колір головоломки:}
 translate Q LichessPuzzlesSideToMove {Сторона для переміщення}
@@ -477,6 +484,233 @@ translate Q LichessPuzzlesClock {Годинник}
 translate Q LichessPuzzlesRated {Оцінений}
 translate Q LichessPuzzlesGame {Гра}
 translate Q LichessPuzzlesNoNew {Для цих налаштувань не знайдено нових головоломок.\n\nСпробуйте змінити тему, складність або колір головоломки.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate Q WoodpeckerTitle {Метод Дятла}
+translate Q WoodpeckerColName {встановити}
+translate Q WoodpeckerColExercises {вправи}
+translate Q WoodpeckerColCycle {Цикл}
+translate Q WoodpeckerColProgress {Цей цикл}
+translate Q WoodpeckerColLast {Остання сесія}
+translate Q WoodpeckerColDays {днів}
+translate Q WoodpeckerColTime {Час вирішення}
+translate Q WoodpeckerColResults {вирішено/невдало}
+translate Q WoodpeckerColPct {Оцінка}
+translate Q WoodpeckerColDate {Дата}
+translate Q WoodpeckerColDuration {Тривалість}
+translate Q WoodpeckerColPoints {Очки}
+translate Q WoodpeckerNew {Новий комплект...}
+translate Q WoodpeckerOpenDatabase {Відкрийте базу даних Puzzle}
+translate Q WoodpeckerTrain {поїзд}
+translate Q WoodpeckerEvaluate {Оцінити...}
+translate Q WoodpeckerStats {Статистика}
+translate Q WoodpeckerDelete {Видалити}
+translate Q WoodpeckerContinue {Продовжити (Enter)}
+translate Q WoodpeckerSessionOptions {Сесія}
+translate Q WoodpeckerAutoPause {Робіть паузу після кожної вправи}
+translate Q WoodpeckerNoIdlePause {Не робити пауз під час простою (годинник продовжує працювати)}
+translate Q WoodpeckerPausedAfter {Пауза після вправи. Перегляньте рішення, а потім натисніть «Продовжити» (Enter).}
+translate Q WoodpeckerPause {Пауза}
+translate Q WoodpeckerResume {Резюме}
+translate Q WoodpeckerEnd {Завершити сеанс}
+translate Q WoodpeckerNoSets {Ще немає набору: натисніть «Новий набір», щоб почати з головоломок, які входять до складу Scid, щоб завантажити більше з Lichess або використовувати книгу PGN.}
+translate Q WoodpeckerUnrated {%d з %d вправ не мають ! / !! бали: оцініть набір, щоб заробити ці бонуси (попередні сесії також перераховуються).}
+translate Q WoodpeckerCycleOver {Цикл %d завершено. Відпочивайте до %s, потім починається наступний цикл із половиною днів.}
+translate Q WoodpeckerCycleLine {Цикл %d: %d/%d виконано, %d днів заплановано, кінцевий термін %s.}
+translate Q WoodpeckerQuotaLine {Сьогодні: %d з %d вправ.}
+translate Q WoodpeckerQuotaRaised {Ви трохи відстали: сьогоднішня мета %d замість %d.}
+translate Q WoodpeckerDeadlineMoved {Після перерви кінцевий термін перенесено на %d днів до %s; щоденна мета %d.}
+translate Q WoodpeckerOverStretch {Тривалість циклу вдвічі перевищує заплановану: крайній термін залишається на %s, а щоденна ціль – %d.}
+translate Q WoodpeckerDeleteAsk {Видалити набір "%s" із його базою даних і статистикою?}
+translate Q WoodpeckerNewTitle {Новий набір Дятел}
+translate Q WoodpeckerName {Ім'я}
+translate Q WoodpeckerFromLichess {Пазли від Lichess}
+translate Q WoodpeckerFromPuzzles {Головоломки, що входять до Scid (головоломки з оцінкою Lichess)}
+translate Q WoodpeckerAdvanced {Просунутий}
+translate Q WoodpeckerUseLichess {Отримайте головоломки з Lichess замість наборів, що входять у комплект}
+translate Q WoodpeckerPicking {Вибір пазлів...}
+translate Q WoodpeckerShortAsk {Лише %d із запропонованих %d головоломок залишилися на вашому рівні серед тих, що включені до Scid.
+
+Завантажити інший %d із Lichess?
+
+Ні: набір створено зі знайдених пазлів.}
+translate Q WoodpeckerNoPuzzles {Для цього рівня, теми та сторони не залишилося жодної головоломки.}
+translate Q WoodpeckerCount {вправи}
+translate Q WoodpeckerDifficulty {Складність}
+translate Q WoodpeckerTheme {Тема}
+translate Q WoodpeckerThemeMix {Змішаний (рекомендовано)}
+translate Q WoodpeckerColor {сторона}
+translate Q WoodpeckerColor_both {Обидва}
+translate Q WoodpeckerColor_white {Білий}
+translate Q WoodpeckerColor_black {чорний}
+translate Q WoodpeckerToken {Lichess маркер}
+translate Q WoodpeckerFromFile {База даних PGN або Scid (наприклад, книга)}
+translate Q WoodpeckerFileHelp {Кожна гра, яка починається з підготовчої позиції, стає вправою: її основною лінією є рішення, варіанти ігноруються. Авторська! і !! зберігаються.}
+translate Q WoodpeckerDays1 {Перший цикл (днів)}
+translate Q WoodpeckerRestDays {Відпочинок між циклами (дні)}
+translate Q WoodpeckerDaysHelp {Кожен наступний цикл отримує половину днів попереднього: мета полягає в тому, щоб удвічі скоротити час вирішення кожного циклу.}
+translate Q WoodpeckerLoad {Приблизно %d вправ на день протягом %d днів.}
+translate Q WoodpeckerLoadOneDay {Усі %d вправи за один день.}
+translate Q WoodpeckerLoadLeft {Приблизно %d вправ на день протягом %d днів, що залишилися.}
+translate Q WoodpeckerCircle {Внутрішнє коло...}
+translate Q WoodpeckerCircleTitle {Внутрішнє коло}
+translate Q WoodpeckerCircleIntro {Не вистачає часу на весь сет? Зберігайте лише перші вправи: вони стають вашим циклом, який можна повторювати скільки завгодно часто, зі звичайними днями відпочинку та статистикою. Нічого не видаляється: інші вправи чекають, поки ви вирішите, що з ними робити.}
+translate Q WoodpeckerCircleSize {Вправи в гуртку}
+translate Q WoodpeckerCircleOf {з %d}
+translate Q WoodpeckerCircleDaysLeft {Залишилося днів у циклі %d}
+translate Q WoodpeckerCircleDaysNext {Днів для циклу %d}
+translate Q WoodpeckerCircleRest {Інші %d вправи:}
+translate Q WoodpeckerCircleKeep {Тримайте їх замкненими в цьому наборі}
+translate Q WoodpeckerCircleMove {Перемістіть їх у новий набір зараз}
+translate Q WoodpeckerCircleGive {Поверніть їх до включених пазлів}
+translate Q WoodpeckerCircleKeepHelp {Рекомендовано. Вони залишаються в комплекті зі своїми ! і !! і залишаються поза циклами. Відкрийте їх пізніше за допомогою Внутрішнього кола...: тоді вони з’являться після кола.}
+translate Q WoodpeckerCircleMoveHelp {Вони стають власною групою, тренуються за власним розкладом; цей набір зберігає лише коло.}
+translate Q WoodpeckerCircleGiveHelp {Вони залишають цей набір назавжди, і новий набір може привернути їх знову. Ваша статистика щодо них залишається.}
+translate Q WoodpeckerCircleOpenNow {Цей цикл завершує коло, а потім продовжується з відкритими вправами %d. Кожен наступний цикл зберігає такий порядок: спочатку коло, потім інші.}
+translate Q WoodpeckerCircleOpenNext {З циклу %d кожен цикл має всі %d вправи: спочатку коло, потім відкриті.}
+translate Q WoodpeckerCircleNewName {Назва нового набору}
+translate Q WoodpeckerCircleStart {Почніть коло}
+translate Q WoodpeckerCircleState {Цей комплекс тренує внутрішнє коло: перші %d вправи. Інші %d заблоковано. Що з ними має статися?}
+translate Q WoodpeckerCircleOpenHere {Відкрийте їх у цьому наборі після кола}
+translate Q WoodpeckerCircleOpenMove {Перемістіть їх у новий набір}
+translate Q WoodpeckerCircleOpenGive {Поверніть їх до включених пазлів}
+translate Q WoodpeckerCircleOpen {ВІДЧИНЕНО}
+translate Q WoodpeckerCircleGiveAsk {Повернути %d вправи до включених головоломок? Вони залишають цей набір назавжди (ваша статистика залишається), і новий набір може знову привернути їх.}
+translate Q WoodpeckerCirclePart {%s, частина 2}
+translate Q WoodpeckerCircleNote {Внутрішнє коло: ви тренуєте перші %d вправи; Ще %d заблоковано (Внутрішнє коло... щоб відкрити їх).}
+translate Q WoodpeckerCircleNone {У цьому циклі занадто мало вправ для внутрішнього кола.}
+translate Q WoodpeckerCircleMoved {%d вправи перенесено до нового комплексу "%s".}
+translate Q WoodpeckerDanger {НЕБЕЗПЕЧНА ЗОНА}
+translate Q WoodpeckerReset {Скинути статистику...}
+translate Q WoodpeckerResetTitle {Скинути статистику}
+translate Q WoodpeckerResetAsk {Почати "%s" знову з циклу 1, ніби це новий?
+
+Ваша поточна статистика (%d зіграних вправ) архівується в папці набору, а не видаляється: «Відновити статистику» повертає їх. Вправи та їх! і !! залишаються такими як є. Внутрішнє коло видаляється, тому цикл знову є повним набором.}
+translate Q WoodpeckerResetDo {Скинути}
+translate Q WoodpeckerRestore {Відновити статистику %s...}
+translate Q WoodpeckerRestoreAsk {Повернути статистику, відкладену на %s?}
+translate Q WoodpeckerRestoreSwap {Поточні (%d вправи відкладено на своє місце, щоб ви могли повернутися назад).}
+translate Q WoodpeckerCreate {Створити}
+translate Q WoodpeckerBadNumber {Недійсний номер: %s}
+translate Q WoodpeckerNoDifficulty {Виберіть хоча б одну складність і кілька вправ.}
+translate Q WoodpeckerDownloading {Завантаження головоломок з Lichess...}
+translate Q WoodpeckerBuilding {Створення бази даних набору...}
+translate Q WoodpeckerCreateFailed {Набір не вдалося створити:
+%s}
+translate Q WoodpeckerCreated {Створено набір: %d вправи.}
+translate Q WoodpeckerFewer {Lichess дав %d із запропонованих %d головоломок.}
+translate Q WoodpeckerNoFile {Неможливо прочитати %s}
+translate Q WoodpeckerSkipped {%d ігор було пропущено (без попередньої позиції або без ходів).}
+translate Q WoodpeckerMarksIncluded {Ключ рухається! і !! уже позначені, тож можна починати. Ви все ще можете оцінити набір за допомогою власного двигуна з його меню.}
+translate Q WoodpeckerEvalRecommended {Оцініть це зараз з оглядом? Настійно рекомендується: він позначає ключові ходи! та !!, які заробляють бонусні бали. Кожна вправа займає приблизно секунду, і її можна виконати пізніше.}
+translate Q WoodpeckerLevel_easiest {Найпростіший}
+translate Q WoodpeckerLevel_easier {Легше}
+translate Q WoodpeckerLevel_normal {нормальний}
+translate Q WoodpeckerLevel_harder {Важче}
+translate Q WoodpeckerLevel_hardest {Найважче}
+translate Q WoodpeckerEvalBusy {Оцінка вже триває.}
+translate Q WoodpeckerSomeAnnotated {Анотації вже присутні на %d з %d вправ. Доповнити рецензією інші чи переписати рецензією все?}
+translate Q WoodpeckerComplete {У комплекті з оглядом}
+translate Q WoodpeckerOverwrite {Замінити оглядом}
+translate Q WoodpeckerAllAnnotated {Усі %d вправи вже анотовані, тому перегляд необов’язковий. Замінити авторські оцінки рецензіями?}
+translate Q WoodpeckerKeep {Зберігайте анотації}
+translate Q WoodpeckerEvaluating {Оцінка набору...}
+translate Q WoodpeckerEvalPhase_deep {Огляд: пошук рішень}
+translate Q WoodpeckerEvalPhase_shallow {Огляд: які ходи очевидні}
+translate Q WoodpeckerEvalPhase_write {Написання позначок}
+translate Q WoodpeckerEvalDone {Виконано оцінювання: %d вправи; %d ходи позначені ! і %d позначено !!, з %d рухається, щоб знайти.}
+translate Q WoodpeckerNoEngine {Механізм UCI не налаштовано (Інструменти > Механізми).}
+translate Q WoodpeckerEvalAsk {Оцініть %d вправи за допомогою цієї системи:}
+translate Q WoodpeckerOtherMode {Ще одне тренування або гра – використання дошки.}
+translate Q WoodpeckerDatabaseBusy {Базу даних набору неможливо прочитати, поки на дошці використовується інша гра чи тренування. Закінчіть, а потім спробуйте ще раз.}
+translate Q WoodpeckerDatabaseUnsaved {База даних набору містить незбережені зміни. Збережіть або видаліть їх, перш ніж продовжити.}
+translate Q WoodpeckerNoSlot {Немає вільного місця для бази даних для сеансу: закрийте базу даних і повторіть спробу.
+(%s)}
+translate Q WoodpeckerRestAsk {Решта днів закінчується %s. Усе одно почати цикл %d?}
+translate Q WoodpeckerUnratedShort {%d вправи не оцінюються: тут зараховується лише лінія.}
+translate Q WoodpeckerRes1 {вирішено}
+translate Q WoodpeckerRes2 {не вдалося}
+translate Q WoodpeckerPacePer {за вправу}
+translate Q WoodpeckerPaceTarget {мета %s с}
+translate Q WoodpeckerCardStreak {Смуга}
+translate Q WoodpeckerCardPoints {Очки}
+translate Q WoodpeckerCardDeadline {Дедлайн}
+translate Q WoodpeckerStreakSub {чистий підряд}
+translate Q WoodpeckerPointsSub {з можливого}
+translate Q WoodpeckerDaysLeft {залишилося днів}
+translate Q WoodpeckerExercise {Вправа %d з %d}
+translate Q WoodpeckerWhiteToMove {Білий рухатися}
+translate Q WoodpeckerBlackToMove {Чорний для руху}
+translate Q WoodpeckerYourMove {Ваш хід.}
+translate Q WoodpeckerSolved {Вирішено!}
+translate Q WoodpeckerFailed {Не вдалося.}
+translate Q WoodpeckerPoints {+%s / %s}
+translate Q WoodpeckerNoMarks {(не оцінено: немає ! / !! бонус ще)}
+translate Q WoodpeckerQuotaDone {Сьогоднішня мета досягнута! Продовжуйте або закінчіть сеанс.}
+translate Q WoodpeckerSolutionShown {Перегляньте рішення на дошці або картці, а потім натисніть Enter.}
+translate Q WoodpeckerPaused {Призупинено.}
+translate Q WoodpeckerAutoPaused {Пауза: без руху протягом двох хвилин. Час, проведений у відпустці, не зараховується.}
+translate Q WoodpeckerSessionOver {Сесія завершена}
+translate Q WoodpeckerCycleComplete {Цикл %d завершено!}
+translate Q WoodpeckerSumDate {Дата}
+translate Q WoodpeckerSumDuration {Тривалість}
+translate Q WoodpeckerSumExercises {Вправи виконано}
+translate Q WoodpeckerSumPoints {%s з %s балів}
+translate Q WoodpeckerSumAvg {Середнє за вправу}
+translate Q WoodpeckerSumQuota {Сьогоднішня мета}
+translate Q WoodpeckerSumCompare {Порівняно з попереднім циклом: %d швидше, %d повільніше, %d помилок виправлено, %d нових помилок.}
+translate Q WoodpeckerSumReview {Для перегляду: вправи %s}
+translate Q WoodpeckerCyclesTitle {Цикли}
+translate Q WoodpeckerSessionsTitle {Сеанси}
+translate Q WoodpeckerStatsNote {Бали використовують бали оцінки %d. Попередні сесії перераховуються з однаковими оцінками, тому цикли справедливо порівнюються.}
+translate Q WoodpeckerNoData {Ще немає циклу}
+translate Q WoodpeckerChartLegend {смужки: час розв’язування пунктиром: ціль (попередній цикл зменшено вдвічі)}
+translate Q WoodpeckerTagline {Вирішуйте один і той же набір знову і знову, щоразу швидше.}
+translate Q WoodpeckerExit {Залишити сеанс}
+translate Q WoodpeckerMore {Більше вправ}
+translate Q WoodpeckerToday {Сьогодні}
+translate Q WoodpeckerCycleShort {Цикл %d}
+translate Q WoodpeckerDaysPlanned {Заплановано %d днів}
+translate Q WoodpeckerExercisesShort {вправи}
+translate Q WoodpeckerDeadline {кінцевий термін %s}
+translate Q WoodpeckerHidden {Рішення з’явиться тут.}
+translate Q WoodpeckerSumCycle {Цикл}
+translate Q WoodpeckerTokenSave {Збережіть і перевірте}
+translate Q WoodpeckerTokenCreate {Створіть жетон (головоломка масштабу:читати)}
+translate Q WoodpeckerTokenOk {✓ Токен працює: %s.}
+translate Q WoodpeckerTokenRating {Рейтинг головоломки %s.}
+translate Q WoodpeckerTokenNoScope {У цьому маркері немає puzzle:read scope: create one за посиланням вище.}
+translate Q WoodpeckerTokenInvalid {Lichess не знає цей маркер.}
+translate Q WoodpeckerTokenUnchecked {Не вдалося перевірити маркер (немає з’єднання?). Його використовуватимуть як є.}
+translate Q WoodpeckerTokenChecking {Перевірка токена...}
+translate Q WoodpeckerTokenMissing {Немає жетона? Це також працює з рейтингом головоломок, введеним вище (профіль Lichess, Пазли). Завантаження відбувається повільніше, і можуть з’явитися головоломки, які ви вже розгадали на Lichess; з жетоном швидше.}
+translate Q WoodpeckerPreset_automatic {Автоматичний (простіше)}
+translate Q WoodpeckerPreset_standard {Стандарт (рекомендовано)}
+translate Q WoodpeckerPreset_challenge {Виклик}
+translate Q WoodpeckerPreset_tough {Жорсткий (здебільшого вище вашого рівня)}
+translate Q WoodpeckerPreset_custom {Спеціальний...}
+translate Q WoodpeckerPresetHelp_automatic {Переважно проста тактика, побачити їх відразу: перша мета книги.}
+translate Q WoodpeckerPresetHelp_standard {На чверть легше, здебільшого приблизно на вашому рівні, на кілька складніше – пропорція легких і середніх розділів книги.}
+translate Q WoodpeckerPresetHelp_challenge {Приблизно та вище вашого рівня, для сильних гравців (наприклад, розділ «Додаткові» в книзі).}
+translate Q WoodpeckerPresetHelp_tough {Здебільшого значно вище вашого рівня, для сильних гравців, які хочуть розтягнутися.}
+translate Q WoodpeckerPresetHelp_custom {Частку кожного рівня Lichess обирайте самостійно.}
+translate Q WoodpeckerPresetRating {Рівні відносяться до вашого Lichess рейтингу головоломки (%s).}
+translate Q WoodpeckerPresetNoRating {Рівні відносяться до вашого Lichess рейтингу головоломки.}
+translate Q WoodpeckerRatingAsk {Ваш рейтинг головоломки Lichess.}
+translate Q WoodpeckerBadRating {Введіть свій Lichess рейтинг головоломки (400-3200): він знаходиться у вашому профілі Lichess у розділі Головоломки.}
+translate Q WoodpeckerPresetStated {Рівні відносяться до введеного вами рейтингу (%s).}
+translate Q WoodpeckerDataDir {Папка даних методу Woodpecker (порожня: власний Scid)}
+translate Q WoodpeckerNoDataDir {Не вдається знайти папку з даними Woodpecker:\n%s\n\nЧи підключено диск? Папка встановлюється в меню «Параметри» > «Ресурси».}
+translate Q WoodpeckerDataDirMove {%d Набори Woodpecker знаходяться в попередній папці даних:\n%s\n\nПеремістити їх у нову?\n%s\n\nНі: нова папка спочатку пуста, а набори залишаються там, де вони є.}
+translate Q WoodpeckerDataDirHasSets {Нова папка даних уже містить набори %d (синхронізовані з іншого комп’ютера?):\n%s\n\nScid використовує їх. Набори попередньої папки залишаються в:\n%s}
+
+# Board screenshot
+menuText Q ToolsScreenshot "Скріншот дошки" 0 \
+  {Збережіть поточне положення дошки як зображення PNG}
+translate Q ScreenshotTitle {Скріншот дошки}
+translate Q ScreenshotFileType {PNG зображення}
+translate Q ScreenshotOverwrite {Файл із такою назвою вже існує. Перезаписати?}
+translate Q ScreenshotError {Не вдалося зберегти знімок екрана.}
+translate Q ScreenshotSaved {Скріншот дошки збережено:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -584,6 +818,9 @@ translate Q Preview {Попередній перегляд}
 translate Q Revert {Повернути}
 translate Q Rename {Перейменувати}
 translate Q Save {Зберегти}
+translate Q Presets {Предустановки}
+translate Q SavePreset {Зберегти попередні налаштування пошуку}
+translate Q PresetName {Попередня назва:}
 translate Q Search {Пошук}
 translate Q Stop {Зупинити}
 translate Q Store {Зберегти}
@@ -638,6 +875,8 @@ translate Q Deleted {Видалено}
 translate Q SearchResults {Результати пошуку}
 translate Q OpeningTheDatabase {Відкриття бази даних}
 translate Q Database {База даних}
+translate Q MenuDatabaseSlot {База %d: %s}
+translate Q MenuImportIntoSlot {в %d: %s}
 translate Q Filter {фільтр}
 translate Q noGames {немає ігор}
 translate Q allGames {всі ігри}
@@ -654,6 +893,7 @@ translate Q ImportStripComments {Видалити коментарі з імпо
 translate Q Clipbase {Кліпбаза}
 translate Q NoWritableDatabases {Немає відкритих баз даних для запису. Спочатку відкрийте або створіть базу даних.}
 translate Q Imported {Імпортні}
+translate Q Updated {Оновлено}
 translate Q Into {в}
 translate Q Skipped {Пропущено}
 translate Q DuplicateGame {дублююча гра}
@@ -699,7 +939,7 @@ translate Q PInfoMostWhite {Найпоширеніші відкриття як �
 translate Q PInfoMostBlack {Найпоширеніші відкриття як чорні}
 translate Q PInfoRating {Історія рейтингу}
 translate Q PInfoBio {біографія}
-translate Q PInfoEditRatings {Редагувати рейтинги}
+translate Q PInfoEditInfo {Редагувати інформацію}
 translate Q PInfoEloFile {Файл}
 
 # Tablebase information:
@@ -750,6 +990,8 @@ menuText Q TreeOptFastmode "Швидкий режим" 0 {Швидкий реж�
 menuText Q TreeOptFastAndSlowmode "Швидкий і повільний режим" 0 {Швидкий режим, потім повільний режим для оновлень}
 menuText Q TreeOptStartStop "Автоматичне оновлення" 0 {Перемикає автоматичне оновлення вікна дерева}
 menuText Q TreeOptLock "Замок" 0 {Заблокувати/розблокувати дерево до поточної бази даних}
+menuText Q TreeOptAutoLoadMask "Автоматичне завантаження останньої маски" 0 \
+  {Відкрийте останню використовувану маску автоматично, коли відкриється вікно дерева}
 menuText Q TreeOptTraining "Навчання" 0 {Увімкнути/вимкнути режим навчання дерева}
 menuText Q TreeOptDepth "Глибина руху" 0 {Кількість половинних ходів для відображення в дереві (1-4)}
 menuText Q TreeOptAutosave "Автоматичне збереження файлу кешу" 0 \
@@ -769,6 +1011,8 @@ translate Q TreeTrainingMoveNotInBase {Цього ходу немає в баз�
 translate Q LockTree {Замок}
 translate Q TreeDepth {Глибина дерева (половина ходу):}
 translate Q TreeLocked {заблокований}
+translate Q TreeTimingSearch {пошук}
+translate Q TreeTimingStats {статистика}
 translate Q TreeBest {Найкращий}
 translate Q TreeBestGames {Найкращі ігри про дерева}
 translate Q TreeFindAnyAnn {будь-яка анотація}
@@ -900,33 +1144,24 @@ translate Q PgnOptColumn "Стиль стовпця (один хід на ряд
 translate Q PgnOptSpace "Пробіл після чисел ходу"
 translate Q PgnOptStripMarks "Видаліть коди кольорових квадратів/стрілок"
 translate Q PgnOptBoldMainLine "Використовуйте жирний текст для переміщення основної лінії"
+translate Q PgnOptCenter "Поточний хід центру"
 
 # Analysis window:
-translate Q AddVariation {Додати варіацію}
 translate Q AddAllVariations {Додати всі варіації}
 translate Q AddMove {Додати переміщення}
+translate Q RemoveMove {Видалити Перемістити}
 translate Q Annotate {Анотуйте}
-translate Q ShowAnalysisBoard {Show analysis board}
-translate Q ShowInfo {Показати інформацію про двигун}
 translate Q FinishGame {Закінчити гру}
-translate Q FinishGameSlot2Warning {Слот двигуна 2 уже використовується відкритим вікном аналізу.\n\nFinish Game використовує слоти двигуна 1 і 2 і може взяти на себе контроль над цим механізмом. Продовжити?}
-translate Q StopEngine {Зупиніть двигун}
 translate Q StartEngine {Запустити двигун}
 translate Q LockEngine {Зафіксуйте двигун у поточному положенні}
 translate Q AnalysisCommand {Команда аналізу}
 translate Q PreviousChoices {Попередні варіанти}
 translate Q AnnotateTime {Час на хід у сек.}
-translate Q AnnotateWhich {Додайте варіації}
 translate Q AnnotateAll {Для ходів обома сторонами}
-translate Q AnnotateAllMoves {Коментуйте всі рухи}
 translate Q AnnotateWhite {Лише для ходів білих}
 translate Q AnnotateBlack {Лише для ходів чорних}
-translate Q AnnotateBlundersOnly {Коли хід гри є помилкою}
 translate Q AnnotateBlundersOnlyScoreChange {Аналіз повідомляє про помилку зі зміною оцінки з/на:}
-translate Q BlundersThreshold {Поріг}
-translate Q ScoreAllMoves {Забийте всі ходи}
 translate Q LowPriority {Низький пріоритет ЦП}
-translate Q ClickHereToSeeMoves {Натисніть тут, щоб побачити ходи}
 translate Q ConfigureInformant {Значення інформатора}
 translate Q Informant!? {Цікавий хід}
 translate Q Informant? {Поганий хід}
@@ -936,8 +1171,6 @@ translate Q Informant+= {Білий має невелику перевагу}
 translate Q Informant+/- {Білий має явну перевагу}
 translate Q Informant+- {Білі мають вирішальну перевагу}
 translate Q Informant+-- {Білі мають нищівну перевагу}
-translate Q AutoComment {Автоматичний коментар}
-translate Q AutoCommentTooltip {Створити коментар AI для поточної позиції}
 translate Q AnalysisAutoCommentTooltip {Створюйте коментарі ШІ для всієї гри}
 translate Q MoveLabelBest {Найкращий}
 translate Q MoveLabelExcellent {Відмінний}
@@ -972,9 +1205,9 @@ translate Q ReviewVarLines {Варіанти для запису}
 translate Q ReviewVarCp {Поріг варіантів (cp)}
 translate Q ReviewMoveWait {Чекати глибину огляду}
 translate Q ReviewMovetime {Обмеження часу (ms)}
+translate Q ReviewCloudEval {Cloud pre-pass}
+translate Q ReviewEstimatedRating {оцінка рівня гри (за цією партією)}
 translate Q ReviewOpeningMoves {Розкриття ходів}
-translate Q StopNow {Stop now}
-translate Q StopAfterThisGame {Stop after this game}
 translate Q ReviewFromPreset {%s (з профілю двигуна)}
 translate Q ReviewProgress {Огляд позиції %s з %s}
 translate Q ReviewWaitForDepth {Очікування глибини %s}
@@ -991,7 +1224,7 @@ translate Q ReviewCoachLevelLabel {Рівень}
 translate Q ReviewCoachOpeningLabel {відкриття}
 translate Q ReviewCoachPhase {рухи %d-%d - точність W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Q ReviewReportMarker {Огляд гри}
-translate Q ReviewReportSide {%s: точність %s%%, ACPL %d, приблизне Elo %d}
+translate Q ReviewReportSide {%s: точність %s%%, ACPL %d}
 translate Q ReviewReportLabels {%s міток: %s}
 translate Q ReviewReportKeyMoments {Ключові моменти: %s}
 translate Q ReviewReportPhases {Фази: %s}
@@ -1008,6 +1241,25 @@ translate Q OtherBookMoves {Книга суперника}
 translate Q OtherBookMovesTooltip {Ходи, на які противник має відповідь}
 translate Q Alphabetical {Алфавітний}
 translate Q BookCount {Книги}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate Q ObrBookMove {рухатися}
+translate Q ObrBookGames {Ігри}
+translate Q ObrBookFrequency {Частота}
+translate Q ObrBookScore {Оцінка}
+translate Q ObrBookWDB {W/D/B%}
+translate Q ObrBookElo {Ело}
+translate Q ObrBookPerf {Перф}
+translate Q ObrBookNoStats {(без статистики)}
+translate Q ObrBookDetail {%s %d ігор (частота %.1f%%): +%d =%d -%d (білі/нічия/чорні) рахунок %.1f%% Elo %s Perf %s колір %s позначки 0x%02X}
+translate Q ObrColourRed {червоний}
+translate Q ObrColourBlue {блакитний}
+translate Q ObrColourGreen {зелений}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate Q CtgChooseSource {Виберіть книгу CTG (.ctg): її файли .cto та .ctb мають бути в одній папці}
+translate Q CtgChooseDest {Виберіть місце для збереження книги OBR (.obr)}
+translate Q CtgConverting {Перетворення}
+translate Q CtgConvertDone {Книгу збережено:}
 
 # Configure Engines dialog:
 translate Q EngineList {Налаштувати двигуни}
@@ -1034,6 +1286,17 @@ translate Q EngineClone {Створіть копію поточного движ
 translate Q EngineDuplicate {Дублювати}
 translate Q EngineDelete {Видалити поточний механізм}
 translate Q EngineOpenWindow {Відкрийте вікно двигуна}
+translate Q EngineShortcut {ярлик}
+translate Q EngineShortcutNone {Жодного}
+translate Q EngineShortcutWindow {Вікно %s (%s)}
+translate Q EngineShortcutKeys {Комбінації клавіш}
+translate Q EngineShortcutKeysHelp {Виберіть ключ, який запускає кожне вікно двигуна. Натисніть Змінити..., а потім потрібну комбінацію клавіш. Ключ, який уже використовується іншою командою, відхиляється.}
+translate Q EngineShortcutChange {змінити...}
+translate Q EngineShortcutReset {Скинути на F2 і F3}
+translate Q EngineShortcutPress {Натисніть нову комбінацію клавіш для вікна двигуна %s.\nEsc скасовує.}
+translate Q EngineShortcutInUse {Ключ %s уже використовується іншою командою. Виберіть інший.}
+translate Q EngineShortcutUnsafe {Виберіть функціональну клавішу або комбінацію клавіш, яка включає Ctrl, Alt або Command.}
+translate Q EngineShortcutReserved {Цей ключ зарезервовано операційною системою або редагуванням тексту. Виберіть інший.}
 
 # PGN window menus:
 menuText Q PgnFile "Файл" 0
@@ -1050,6 +1313,7 @@ menuText Q PgnOptColumn "Стиль стовпця (один хід на ряд�
 menuText Q PgnOptSpace "Пробіл після чисел ходу" 1
 menuText Q PgnOptStripMarks "Видаліть коди кольорових квадратів/стрілок" 1
 menuText Q PgnOptBoldMainLine "Використовуйте жирний текст для переміщення основної лінії" 4
+menuText Q PgnOptCenter "Поточний хід центру" 7
 menuText Q PgnColor "Кольори" 0
 menuText Q PgnColorHeader "Заголовок..." 0
 menuText Q PgnColorAnno "Анотації..." 0
@@ -1133,7 +1397,6 @@ translate Q GameLength {Тривалість гри}
 translate Q FindGamesWith {Знайдіть ігри з прапорцями}
 translate Q StdStart {Нестандартний старт}
 translate Q Promotions {Акції}
-translate Q Comments {Коментарі}
 translate Q Variations {Варіації}
 translate Q Annotations {Анотації}
 translate Q DeleteFlag {Видалити прапор}
@@ -1227,6 +1490,8 @@ translate Q GsortStore {Магазин}
 translate Q GsortLoad {навантаження}
 
 # menu shown with right mouse button down on game list.
+translate Q GlistRemoveSelectedFromFilter {Видалити вибрані ігри з фільтра}
+translate Q GlistExportSelected {Експорт вибраних ігор...}
 translate Q GlistRemoveThisGameFromFilter  {Видалити цю гру з фільтра}
 translate Q GlistRemoveGameAndAboveFromFilter  {Видалити гру (і все вище) із фільтра}
 translate Q GlistRemoveGameAndBelowFromFilter  {Видалити гру (і всі під нею) з фільтра}
@@ -1351,6 +1616,9 @@ translate Q Diagram {Діаграма}
 # Board search:
 translate Q BoardSearch {Пошук дошки}
 translate Q FilterOperation {Операція з поточним фільтром:}
+translate Q SearchAllOpenDatabases {Всі відкриті бази даних}
+translate Q SearchAllSkipped {Пошук зупинено після помилки. %d відкритих баз даних не шукали.}
+translate Q SearchResultGone {Партія, з якої отримано цей результат, більше не міститься в цій базі.}
 translate Q FilterAnd {І (обмежити фільтр)}
 translate Q FilterOr {АБО (Додати до фільтра)}
 translate Q FilterIgnore {IGNORE (Скинути фільтр)}
@@ -1361,6 +1629,10 @@ translate Q SearchBoardFiles {Файли (однаковий матеріал, �
 translate Q SearchBoardAny {Будь-який (однаковий матеріал, пішаки та фігури будь-де)}
 translate Q SearchInRefDatabase {Пошук у довідковій базі}
 translate Q LookInVars {Подивіться у варіаціях}
+
+# Moves search:
+translate Q MovesSearchHint {SAN рухається в порядку, напр. e4 e5 Nf3. "?" відповідає будь-якому окремому ходу.}
+translate Q LastMoveIsMate {Останній хід - мат}
 
 # Material search:
 translate Q MaterialSearch {Пошук матеріалу}
@@ -1412,6 +1684,7 @@ translate Q PatternDarkFian {Фіанкеттос з темним полем (В
 translate Q PatternFourFian {Чотири Фіанкетто (слони на b2,g2,b7,g7)}
 
 # Game saving:
+translate Q SaveExtraTagsHint {Додаткові теги: (приклад формату: анотатор "Ананд, V")}
 translate Q Today {Сьогодні}
 translate Q ClassifyGame {Гра «Класифікація».}
 
@@ -1603,6 +1876,7 @@ translate Q NameEditSelect {Ігри для редагування}
 translate Q NameEditReplace {Замінити}
 translate Q NameEditWith {з}
 translate Q NameEditMatches {Збіги: натисніть від Ctrl+1 до Ctrl+9, щоб вибрати}
+translate Q NameEditWildcard {Символ підстановки для імен: * = будь-які символи (1* = починається з 1, *Whelan = закінчується на Whelan)}
 
 # Check games window:
 translate Q CheckGames {Перевірити ігри}
@@ -1651,6 +1925,17 @@ translate Q IndentVariations {Варіації відступів}
 translate Q ExportColumnStyle {Стиль стовпця (один хід на рядок)}
 translate Q ExportSymbolStyle {Символічний стиль анотації:}
 translate Q ExportStripMarks {Видаляйте з коментарів коди \nпозначок квадрата/стрілки}
+translate Q OptionsExportEol {Закінчення рядків:}
+translate Q OptionsExportEolNative {Рідна}
+translate Q OptionsPGNExport {Експорт PGN}
+translate Q OptionsTagOrderIntro {Порядок решти тегів PGN під час написання гри. Список семи тегів завжди пишеться першим відповідно до стандарту PGN.}
+translate Q OptionsTagOrderStr {Список із семи тегів (виправлено): подія, сайт, дата, раунд, білий, чорний, результат}
+translate Q OptionsTagOrderWhite {Білий рейтинг}
+translate Q OptionsTagOrderBlack {Чорний рейтинг}
+translate Q OptionsTagOrderOthers {Інші теги}
+translate Q OptionsTagOrderSort {Сортувати інші теги за алфавітом (в іншому випадку вихідний порядок)}
+translate Q Up {вгору}
+translate Q Down {вниз}
 
 # Goto game/move dialogs:
 translate Q LoadGameNumber {Введіть номер гри для завантаження:}
@@ -1837,12 +2122,19 @@ translate Q ChooseTrainingBase {Виберіть тренувальну базу
 translate Q Thinking {Мислення}
 translate Q AnalyzeDone {Проаналізуйте зроблене}
 translate Q WinWonGame {Виграти виграну гру}
+translate Q TacticsEngineStartFail {Не вдалося запустити двигун тактики: %s}
+translate Q TacticsEngineGone {Двигун тактики зупинився: %s}
+translate Q TacticsNoAssessment {Движок не повернув оцінку для цієї позиції}
 translate Q Lines {Лінії}
 translate Q ConfigureUCIengine {Налаштувати механізм UCI}
 translate Q SpecificOpening {Конкретне відкриття}
 translate Q StartNewGame {Почніть нову гру}
 translate Q Opening {відкриття}
 translate Q StartFromCurrentPosition {Почати з поточної позиції}
+translate Q ShowDigitalClock {Show digital clock}
+translate Q ClockFromGame {Start from the time recorded in the game}
+translate Q ClocksContinued {Clocks continued from the game}
+translate Q ClocksRestarted {Clocks restarted}
 translate Q FixedDepth {Фіксована глибина}
 translate Q Nodes {Вузли}
 translate Q Depth {Глибина}
@@ -1854,9 +2146,6 @@ translate Q TimeBonus {Час + бонус}
 translate Q TimeMin {хв}
 translate Q TimeSec {сек}
 translate Q AllExercisesDone {Всі вправи зроблені}
-translate Q MoveOutOfBook {Вийти з книги}
-translate Q LastBookMove {Останній книжковий хід}
-translate Q AnnotateSeveralGames {Від реальної гри до гри:}
 translate Q FindOpeningErrors {Знайдіть помилки відкриття}
 translate Q MarkTacticalExercises {Відзначити тактичні заняття}
 translate Q UseBook {Використовуйте книгу}
@@ -1864,16 +2153,10 @@ translate Q MultiPV {Кілька варіацій}
 translate Q Hash {Хеш-пам'ять}
 translate Q OwnBook {Використовуйте книгу двигуна}
 translate Q BookFile {Відкриття книги}
-translate Q AnnotateVariations {Примітки до варіацій}
-translate Q AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate Q ShortAnnotations {Короткі анотації}
-translate Q addAnnotatorTag {Додайте тег анотатора}
 translate Q AddScoreToShortAnnotations {Додайте оцінку до анотацій}
 translate Q AddScoreToAllMoves {Додати оцінку до всіх ходів}
 translate Q Export {Експорт}
 translate Q BookPartiallyLoaded {Книга завантажена частково}
-translate Q Calvar {Розрахунок варіацій}
-translate Q ConfigureCalvar {Конфігурація}
 # Opening names used in tacgame.tcl
 translate Q Reti {Reti}
 translate Q English {англійська}
@@ -1978,25 +2261,6 @@ translate Q FICSTerminalColor {Колір терміналу}
 translate Q FICSTextColor {Колір тексту}
 
 # Game review
-translate Q GameReview {Огляд гри}
-translate Q GameReviewTimeExtended {Час подовжено}
-translate Q GameReviewMargin {Похибка}
-translate Q GameReviewAutoContinue {Автоматичне продовження, коли рух правильний}
-translate Q GameReviewReCalculate {Використовуйте продовжений час}
-translate Q GameReviewAnalyzingMovePlayedDuringTheGame {Аналіз ходу, зіграного під час партії}
-translate Q GameReviewAnalyzingThePosition {Аналіз позиції}
-translate Q GameReviewEnterYourMove {Введіть свій хід}
-translate Q GameReviewCheckingYourMove {Перевірка вашого ходу}
-translate Q GameReviewYourMoveWasAnalyzed {Ваш хід проаналізовано}
-translate Q GameReviewYouPlayedSameMove {Ви зробили той самий хід, що й у матчі}
-translate Q GameReviewScoreOfYourMove {Оцінка вашого ходу}
-translate Q GameReviewGameMoveScore {Рахунок ігрового ходу}
-translate Q GameReviewEngineScore {Оцінка двигуна}
-translate Q GameReviewYouPlayedLikeTheEngine {Ви грали так само добре, як двигун}
-translate Q GameReviewNotEngineMoveButGoodMove {Не хід двигуна, але теж хороший хід}
-translate Q GameReviewMoveNotGood {Цей хід поганий, рахунок є}
-translate Q GameReviewMovesPlayedLike {Ходи зіграні як}
-translate Q GameReviewMovesPlayedEngine {Ходи зіграні як двигун}
 
 # Correspondence Chess Dialogs:
 translate Q CCDlgCGeneraloptions {Загальні параметри}
@@ -2022,9 +2286,6 @@ translate Q IESending {Ходи надіслані}
 translate Q IESynchronise {Синхронізувати}
 translate Q IERotate  {Обертати}
 translate Q IEUnableToStart {Неможливо запустити Input Engine:}
-
-# Calculation of Variations
-translate Q DoneWithPosition {Завершено з позицією}
 
 translate Q Board {дошка}
 translate Q showGameInfo {Показати інформацію про гру}
@@ -2074,6 +2335,23 @@ translate Q ImportPGN {Імпорт гри PGN}
 translate Q ImportingFiles {Імпорт файлів PGN}
 translate Q ImportingFrom {Імпорт з}
 translate Q ImportingIn {Імпортувати ігри в}
+translate Q ChessBaseDatabases {Бази даних ChessBase}
+translate Q ConvertFolderTitle {Перетворення папки на бази даних Scid}
+translate Q SourceFolder {Вихідна папка:}
+translate Q DestinationFolder {Папка призначення:}
+translate Q KeepFolderStructure {Зберігайте структуру папок}
+translate Q KeepFolderStructureHelp {Кожна вкладена папка джерела отримує ту саму вкладену папку в цільовій папці.}
+translate Q AllInOneFolder {Все в одній папці}
+translate Q AllInOneFolderHelp {Кожна база даних потрапляє прямо в папку призначення; повторювані імена отримують _2, _3...}
+translate Q ConvertFolderNote {Кожен файл .pgn, .2cbh і .cbh разом із вкладеними папками стає новою базою даних Scid (.si5). Бази даних, які вже знаходяться в пункті призначення, залишаються недоторканими.}
+translate Q Convert {конвертувати}
+translate Q ChooseBothFolders {Виберіть існуючу вихідну папку та існуючу папку призначення.}
+translate Q AlreadyExistsSkipped {пропущено, вже існує}
+translate Q CannotRemoveFile {Не вдалося видалити частковий файл бази даних:}
+translate Q ConvertFolderDone {Бази даних створено: %d, пропущено: %d, не вдалося: %d.}
+translate Q PgnAndChessBase {Файли PGN і ChessBase}
+translate Q ImportErrorsWarnings {Помилки/попередження:}
+translate Q NoImportErrorsWarnings {без помилок і попереджень.}
 translate Q UseLastTag {Використовуйте теги останньої\nгри}
 translate Q Random {Випадковий}
 translate Q BackToMainline {Повернутися до основної лінії}
@@ -2106,7 +2384,6 @@ translate Q BatchAnnotate {Пакетна анотація}
 translate Q BatchEngineSelection {Вибір двигуна}
 translate Q BatchChessEngine {Шаховий двигун:}
 translate Q BatchNumberOfInstances {Кількість екземплярів:}
-translate Q BatchGameReview {Огляд гри}
 translate Q BatchTimePerMove {Час на хід (сек):}
 translate Q BatchAnnotateBlunders {Коментуйте лише грубі помилки}
 translate Q BatchBlunderThreshold {Поріг помилки:}
@@ -2150,6 +2427,10 @@ translate Q ICCFConnect {Підключитися}
 translate Q ICCFClose {Закрити}
 translate Q ICCFUpdateGames {Оновлення ігор}
 translate Q ICCFSendMoves {Надіслати ходи}
+translate Q ICCFEvaluate {Оцініть}
+translate Q ICCFEvaluating {Оцінка гри %s з %s...}
+translate Q ICCFEvaluated {Оцінено: додано %s ходів, %s пропущено, %s не вдалося}
+translate Q ICCFEvaluateNoEngine {Двигун відсутній. Спершу призначте двигун ярлику F2 у розділі Налаштування механізмів.}
 translate Q ICCFYourMessage {Ваше повідомлення}
 translate Q ICCFGameID {Гра}
 translate Q ICCFOpponent {Суперник}
@@ -2186,6 +2467,10 @@ translate Q LSSConnect {Підключитися}
 translate Q LSSClose {Закрити}
 translate Q LSSUpdateGames {Оновлення ігор}
 translate Q LSSSendMoves {Надіслати ходи}
+translate Q LSSEvaluate {Оцініть}
+translate Q LSSEvaluating {Оцінка гри %s з %s...}
+translate Q LSSEvaluated {Оцінено: додано %s ходів, %s пропущено, %s не вдалося}
+translate Q LSSEvaluateNoEngine {Двигун відсутній. Спершу призначте двигун ярлику F2 у розділі Налаштування механізмів.}
 translate Q LSSGamesList {Список ігор}
 translate Q LSSOpponentMessage {Повідомлення опонента}
 translate Q LSSYourMessage {Ваше повідомлення}
@@ -2226,18 +2511,25 @@ translate Q RtfImportError {Помилка імпортування файлу R
 translate Q RtfNotScidFile {Цей файл не було експортовано scidCommunity із форматуванням коментарів або він пошкоджений.}
 translate Q RtfImportSuccess {Гру успішно імпортовано в базу даних буфера обміну.}
 translate Q RtfImportSuccessMulti {%d ігор успішно імпортовано в базу даних буфера обміну.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate Q ReviewProgressTitle {Перегляньте прогрес}
 translate Q ReviewProgressIdle {Перегляд не виконується}
 translate Q ReviewProgressGameOf {гра %s з %s}
 translate Q ReviewProgressEngineWindow {Склопідйомники двигуна %s}
-translate Q ReviewProgressAnalysisPane {Панелі аналізу %s}
 translate Q ReviewProgressRapid {Швидке анотування}
 translate Q FinishGameGameChanged {гра змінилася під час роботи Finish Game; нічого не писали}
 translate Q FinishGameAtEnd {Фініш Гра починається з кінця основної лінії; йти до кінця гри першим}
+# CQL search:
+translate Q CQLQuery {Запит CQL}
+translate Q CQLQueryHint {Запит CQL, наприклад cql() mate або cql(:gamenumber 1 10) K. Ctrl+Enter запускає пошук.}
+translate Q CQLQueryEmpty {Введіть запит CQL перед пошуком.}
+translate Q CQLSearchFailed {Пошук CQL не вдався:}
+translate Q CQLUnreadableGames {не вдалося прочитати %d партій}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2355,7 +2647,7 @@ set tips(Q) {
     <a OpReport>звіт про відкриття </a> чудово підходить для того, щоб дізнатися більше про певну позицію. Ви можете побачити, наскільки хороші результати, чи призводить це до частих коротких нічиїх і загальні позиційні теми.
   }
   {
-    Ви можете додати найпоширеніші символи анотацій (!, !?, += тощо) до поточного ходу чи позиції за допомогою комбінацій клавіш без використання <a Comment>редактора коментарів <a> — наприклад, введіть "!" потім клавішу Return, щоб додати "!" символ анотації. Дивіться сторінку довідки <a Moves>Введення шахових ходів </a> для отримання додаткової інформації.
+    Ви можете додати найпоширеніші символи анотацій (!, !?, += тощо) до поточного ходу чи позиції за допомогою комбінацій клавіш без використання <a Comment>редактора коментарів</a> — наприклад, введіть "!" потім клавішу Return, щоб додати "!" символ анотації. Дивіться сторінку довідки <a Moves>Введення шахових ходів </a> для отримання додаткової інформації.
   }
   {
     Якщо ви переглядаєте відкриття в базі даних із <a Tree>деревом </a>, ви можете побачити корисний огляд того, наскільки добре поточне відкриття має результати останнім часом і між гравцями з високим рейтингом, відкривши вікно статистики (комбінація клавіш: Ctrl+I).

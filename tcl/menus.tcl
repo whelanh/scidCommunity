@@ -113,6 +113,7 @@ menu $m.exportfilter
 $m add cascade -label ToolsExpFilter -menu $m.exportfilter
 menu $m.importfile
 $m add cascade -label ToolsImportFile -menu $m.importfile
+$m add command -label ToolsConvertFolder -command importFolder
 $m add separator
 menu $m.utils
   $m.utils add checkbutton -label FileMaintWin -accelerator "Ctrl+M" -variable maintWin -command ::maint::OpenClose
@@ -211,7 +212,10 @@ menu $m
 $m add command -label SearchCurrent -command ::search::board -accelerator "Ctrl+Shift+B"
 $m add command -label SearchHeader -command ::search::header -accelerator "Ctrl+Shift+H"
 $m add command -label SearchMaterial -command ::search::material -accelerator "Ctrl+Shift+M"
+$m add command -label SearchMoves -command ::search::moves
+$m add command -label SearchCQL -command ::search::cql
 $m add command -label SearchComments -command ::search::comments::Open
+$m add command -label SearchResetAll -command ::search::filter::resetAll
 $m add separator
 $m add checkbutton -label WindowsPList -variable plistWin -command ::plist::toggle -accelerator "Ctrl+Shift+P"
 $m add checkbutton -label WindowsTmt -variable tourneyWin -command ::tourney::toggle -accelerator "Ctrl+Shift+T"
@@ -223,6 +227,7 @@ set m .menu.play
 menu $m -postcommand "updateMenuStates $m"
 .menu add cascade -label Play -menu $m
 $m add command -label LichessPuzzles -command ::lichess_puzzles::start
+$m add command -label Woodpecker -command ::woodpecker::ui::open
 $m add separator
 $m add command -label ToolsPlayVsEngine -command ::sergame::config
 $m add command -label ToolsTrainFics -command ::fics::config
@@ -232,8 +237,6 @@ $m add separator
 menu $m.training
   $m.training add command -label ToolsTrainOpenings -command ::opening::config
   $m.training add command -label ToolsTrainTactics -command ::tactics::config
-  $m.training add command -label ToolsTrainReviewGame -command ::reviewgame::start
-  $m.training add command -label ToolsTrainCalvar -command ::calvar::config
 $m add cascade -label ToolsTraining -menu $m.training
 
 ### Windows menu:
@@ -255,8 +258,8 @@ $m add checkbutton -label WindowsECO -accelerator "Ctrl+Shift+E" -variable ::win
 $m add checkbutton -label WindowsStats -variable ::windows::stats::isOpen -accelerator "Ctrl+I" -command ::windows::stats::Open
 $m add checkbutton -label WindowsTree -variable treeWin -command ::tree::make -accelerator "Ctrl+T"
 $m add checkbutton -label WindowsBook -variable ::book::isOpen -command ::book::open -accelerator "F6"
-$m add checkbutton -label [tr TablebaseWindow] -variable ::tablebase::window::isOpen -command ::tablebase::window::Open -accelerator "Ctrl+="
-$m add checkbutton -label [tr Board3D] -variable ::windows::game3d::isOpen -command ::windows::game3d::toggle -accelerator "F12"
+$m add checkbutton -label TablebaseWindow -variable ::tablebase::window::isOpen -command ::tablebase::window::Open -accelerator "Ctrl+="
+$m add checkbutton -label Board3D -variable ::windows::game3d::isOpen -command ::windows::game3d::toggle -accelerator "F12"
 $m add checkbutton -label WindowsPresentationBoard -variable ::windows::present::isOpen -command ::windows::present::toggle -accelerator "Ctrl+Shift+W"
 $m add checkbutton -label WindowsPresentationFreeze -variable ::windows::present::frozen -command ::windows::present::freeze -accelerator "Ctrl+Shift+F"
 $m add command -label WindowsGraph -command ::tools::graphs::time::Open
@@ -272,15 +275,18 @@ menu $m
 .menu add cascade -label Tools -menu $m
 $m  add command -label ToolsConfigureEngines -command ::enginelist::choose
 $m  add command -label ToolsStartEngine1 \
-    -command "::enginewin::start 1" -accelerator "F2"
+    -command "::enginewin::start 1" -accelerator [::enginecfg::keyLabel 1]
+set ::menuEngineStart(1) [$m index end]
 $m  add command -label ToolsStartEngine2 \
-    -command "::enginewin::start 2" -accelerator "F3"
+    -command "::enginewin::start 2" -accelerator [::enginecfg::keyLabel 2]
+set ::menuEngineStart(2) [$m index end]
 $m  add command -label ToolsRapidAnnotate \
     -accelerator "Ctrl+Shift+A" -command ::rapid_annotate::commit
 # What's the threat? asks the engine about the board in front of the reader, on
 # a connection of its own, and writes the answer into the current move's comment.
 # The label is the key, as above.
 $m  add command -label ToolsWhatThreat -command ::reviewthreat::ask
+$m  add command -label ToolsScreenshot -command {::board::saveImageDialog .main.board}
 $m add separator
 $m add checkbutton -label ToolsFilterGraph \
     -accelerator "Ctrl+Shift+G" -variable filterGraph -command tools::graphs::filter::Open
@@ -291,6 +297,7 @@ $m add command -label ToolsOpReport \
 $m add command -label ToolsTracker \
     -accelerator "Ctrl+Shift+K" -command ::ptrack::make
 $m add command -label ToolsBookTuning -command ::book::tuning
+$m add command -label ToolsCtgConvert -command ::book::convertCtg
 $m add command -label ToolsDownloadTWIC -command "::twic::downloadWeek latest"
 menu $m.hardware
   $m.hardware add command -label ToolsConnectHardwareConfigure -command ::ExtHardware::config
@@ -324,15 +331,15 @@ set ::menuThemeListIdx [expr [$m.theme index end] +1]
 $m add cascade -label OptionsTheme -menu $m.theme
 menu $m.savelayout
 menu $m.restorelayout
-    foreach i {"1 (default)" "2" "3"} slot {1 2 3} {
+    foreach i {OptionsLayoutDefault 2 3} slot {1 2 3} {
       $m.savelayout add command -label $i -command "::docking::layout_save $slot"
       $m.restorelayout add command -label $i -command "::docking::layout_restore $slot"
     }
 $m add command -label ConfigureScid -command { ::preferences::Open toggle }
 $m add command -label OptionsResources -command ::preferences::resources
 menu $m.export
-  $m.export add command -label "PGN file text" -underline 0 -command "setExportText PGN"
-  $m.export add command -label "HTML file text" -underline 0 -command "setExportText HTML"
+  $m.export add command -label OptionsExportPGNText -underline 0 -command "setExportText PGN"
+  $m.export add command -label OptionsExportHTMLText -underline 0 -command "setExportText HTML"
 $m add cascade -label OptionsExport -menu $m.export
 $m add command -label OptionsBoardNames -command editMyPlayerNames
 $m add separator
@@ -418,7 +425,26 @@ proc menuConfig {{m} {label} {cmd} args} {
         }
     }
 }
+# Show which preset each engine shortcut starts at the point of use. The
+# assignment lives in ::enginecfg and changes while the app is running, so the
+# Tools menu is repainted after an edit and after a language change, not only
+# when it is built.
+namespace eval menus {}
+proc ::menus::engineShortcutLabels {} {
+    if {![info exists ::menuEngineStart]} { return }
+    foreach id {1 2} {
+        set tag [expr {$id == 1 ? "ToolsStartEngine1" : "ToolsStartEngine2"}]
+        set label [tr $tag]
+        set name [::enginecfg::shortcutEngine $id]
+        if {$name ne ""} { append label ": $name" }
+        catch {
+            .menu.tools entryconfig $::menuEngineStart($id) -label $label \
+                -accelerator [::enginecfg::keyLabel $id]
+        }
+    }
+}
 translateMenuLabels .menu
+::menus::engineShortcutLabels
 set fileExitHack [.menu.file index end]
 set ::MenuLabels(.menu.file,end) $::MenuLabels(.menu.file,$fileExitHack)
 array unset ::MenuLabels ".menu.file,$fileExitHack"
@@ -534,21 +560,24 @@ proc menuUpdateBases {} {
   .menu.db.importfile delete 0 end
 
   foreach i [sc_base list] {
-    set fname [::file::BaseName $i]
+    set fname [expr {$i == $::clipbase_db ? [tr clipbase] : [::file::BaseName $i]}]
     set readonly [sc_base isReadOnly $i]
 
+    set baseLabel [format [tr MenuDatabaseSlot] $i $fname]
+    set underline [string first $i $baseLabel]
+
     .menu.db add radiobutton -variable currentSlot -value $i \
-        -label "Base $i: $fname" \
-        -underline 5 -accelerator "Ctrl+$i"\
+        -label $baseLabel \
+        -underline $underline -accelerator "Ctrl+$i"\
         -command [list ::file::SwitchToBase $i]
 
     if {$i != $::curr_db && ! $readonly} {
-        .menu.db.copygames add command -label "Base $i: $fname" \
+        .menu.db.copygames add command -label $baseLabel \
             -command "::windows::gamelist::CopyGames {} $::curr_db $i all"
     }
 
     if {! $readonly} {
-        .menu.db.importfile add command -label "into $i: $fname" \
+        .menu.db.importfile add command -label [format [tr MenuImportIntoSlot] $i $fname] \
             -command "importPgnFile $i"
     }
   }
@@ -628,9 +657,14 @@ proc setLanguageMenus {} {
       $m entryconfig $idx -label [tr $lbl] -underline $under
   }
 
+  # The database slot entries are rebuilt by menuUpdateBases rather than
+  # registered in MenuLabels, so redraw them for the language just selected.
+  menuUpdateBases
+
   ::optable::ConfigMenus
   ::preport::ConfigMenus
   ::tools::graphs::rating::ConfigMenus
+  ::menus::engineShortcutLabels
 
   # Check for duplicate menu underline characters in this language:
   # set ::verifyMenus 1

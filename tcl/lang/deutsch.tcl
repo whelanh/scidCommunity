@@ -81,8 +81,6 @@ menuText D EditFirst "Als erste Variante setzen" 4 \
   {Variante an erste Stelle in der Liste setzten}
 menuText D EditMain "Variante als Partiefortsetzung" 13 \
   {Variante zur Partiefolge machen (und umgekehrt)}
-menuText D EditTrial "Versuchen Sie es mit Variation" 0 \
-  {Testmodus starten/stoppen, um eine Idee auf der Tafel zu testen}
 menuText D EditStrip "Entfernen" 1 \
    {Kommentare oder Varianten aus der Partie entfernen}
 menuText D EditUndo "Rückgängig" 0 {Macht die letzte Änderung rückgängig}
@@ -148,6 +146,7 @@ menuText D PlayTournament "Turnier spielen..." 0 \
 menuText D Search "Suchen" 0
 menuText D SearchReset "Filter zurücksetzen" 0 \
   {Alle Partien in den Filter einschließen}
+menuText D SearchResetAll "Filter in allen geöffneten Datenbanken zurücksetzen" 0 {Beziehen Sie jedes Spiel in den Filter jeder geöffneten Datenbank ein}
 menuText D SearchNegate "Filter invertieren" 7 \
   {Alle ausgeschlossenen Partien in den Filter nehmen}
 menuText D SearchCurrent "Brett..." 0 \
@@ -156,6 +155,8 @@ menuText D SearchHeader "Partiedaten..." 0 \
   {Partiedaten (Spieler, Turnier etc.) suchen}
 menuText D SearchMaterial "Material/Muster..." 0 \
   {Nach Material- oder Stellungsmustern suchen}
+menuText D SearchMoves "Bewegt sich..." 0 {Suchen Sie nach einer Zugfolge in der Hauptlinie}
+menuText D SearchCQL "CQL..." 0 {Mit einer Chess-Query-Language-Abfrage suchen}
 menuText D SearchComments "Kommentare durchsuchen..." 0 {Durchsuchen Sie die Kommentare der Spiele im aktuellen Filter}
 menuText D SearchUsing "Mit Suchoptionsdatei..." 4 \
   {Mit Suchoptionsdatei suchen}
@@ -237,14 +238,13 @@ menuText D ToolsTracker "Figurenverteilung"  7 \
 menuText D ToolsTraining "Training"  0 {Trainingswerkzeuge (Taktik, Eröffnungen,...) }
 menuText D ToolsPlayVsEngine "Spielen gegen Engine"  0 {Spielen Sie eine Partie gegen eine Schachmaschine}
 menuText D ToolsTrainOpenings "Eröffnungen"  0 {Eröffnungsrepertoire trainieren}
-menuText D ToolsTrainReviewGame "Partie nachspielen"  0 {Finden von Zügen wie in vorgegebener Partie}
 menuText D ToolsTrainTactics "Taktik"  0 {Taktische Stellungen lösen}
-menuText D ToolsTrainCalvar "Varianten berechnen"  0 {Training zum Berechnen von Varianten}
 menuText D ToolsTrainFindBestMove "Besten Zug finden"  0 {Find best move}
 menuText D ToolsTrainFics "Internetpartie (FICS)"  0 {Internetpartie auf freechess.org}
 menuText D ToolsEngineTournament "Engine Turnier"  0 {Start a tournament between chess engines}
 menuText D ToolsTimeAnalysis "Zeitanalyse" 0 {Uhrzeitdiagramm für das aktuelle Spiel anzeigen}
 menuText D ToolsBookTuning "Buch abstimmen" 0 {Buch abstimmen}
+menuText D ToolsCtgConvert "CTG in OBR konvertieren..." 0 {Konvertieren Sie ein ChessBase-CTG-Buch in ein OpenBook Rich-Buch (.obr).}
 menuText D ToolsRapidAnnotate "Kommentieren Sie aus dem Score-Diagramm" 0 {Schreiben Sie die Bewertungen und Anmerkungen des Engine-Score-Diagramms in das aktuelle Spiel (Strg+Umschalt+A).}
 menuText D ToolsDownloadTWIC "Laden Sie TWIC-Spiele herunter" 0 {Laden Sie die neuesten The Week In Chess (TWIC)-Spiele herunter}
 menuText D ToolsConnectHardware "Hardware verbinden" 0 {Externe Hardware mit Scid verbinden}
@@ -280,6 +280,8 @@ menuText D ToolsImportOne "Eine PGN-Partie importieren..." 16 \
   {Eine Partie im PGN-Format eingeben oder einfügen}
 menuText D ToolsImportFile "PGN-Partien importieren..." 0 \
   {Partien aus einer PGN-Datei lesen}
+menuText D ToolsConvertFolder "Konvertieren Sie einen Ordner in Scid-Datenbanken ..." 0 \
+  {Erstellen Sie eine Scid-Datenbank aus jeder PGN- und ChessBase-Datei in einem Ordner}
 menuText D FileImportRTF "RTF-Spiel importieren..." 0 \
   {Importieren Sie ein Spiel aus einer von scidCommunity erstellten RTF-Datei}
 menuText D ToolsStartEngine1 "Starte Engine1" 0  {Starte Analyse von Analyse-Engine1}
@@ -289,6 +291,7 @@ menuText D ToolsCaptureBoard "Brettfoto..." 0  {Aktuelles Brett als Bild speiche
 # Play menu
 menuText D Play "Spielen" 0 {Partien spielen}
 menuText D LichessPuzzles "Lichess-Rätsel" 0 {Lösen Sie Lichess-Rätsel interaktiv}
+menuText D Woodpecker "Spechtmethode" 0 {Trainieren Sie Taktiken in Zyklen: der gleiche Satz, jedes Mal schneller}
 
 # --- Correspondence Chess
 menuText D CCResign "Aufgeben" 0 {Partie aufgeben (funktioniert nicht via eMail)}
@@ -305,6 +308,8 @@ translate D OptionsBGW {Grafikdatei für Felder auswählen}
 translate D OptionsBoardGraphicsText {Grafikdateien für helle und dunkle Felder auswählen:}
 menuText D OptionsBoardNames "Meine Spielernamen..." 0 {Editiere meine Spielernamen}
 menuText D OptionsExport "Export" 1 {Textausgabeoptionen ändern}
+menuText D OptionsExportPGNText "PGN-Dateitext" 0
+menuText D OptionsExportHTMLText "HTML-Dateitext" 0
 menuText D OptionsFonts "Schriftarten" 3 {Schriftarten auswählen}
 menuText D OptionsFontsRegular "Normal" 0 {Standardzeichensatz}
 menuText D OptionsFontsMenu "Menü" 0 {Schriftart für Menüs}
@@ -348,6 +353,7 @@ menuText D OptionsMovesGlossOfDanger "Bedrohte Figuren einfärben" 0 {Markieren 
 translate D OptionsGlistWheelRows {Reihen pro Radkerbe}
 translate D OptionsMovesTreeDepth {Standardmäßige Verschiebetiefe des Baumfensters}
 translate D OptionsMovesEnginePvLength {Länge der Motor-PV-Anzeige}
+translate D OptionsMovesEngineHistory {Suchverlauf der Suchmaschine anzeigen}
 menuText D OptionsNumbers "Zahlenformat" 5 {Zahlenformat wählen}
 menuText D OptionsTheme "Design" 0 {Verändert das Aussehen der Oberfläche}
 menuText D OptionsWindows "Fenster" 6 {Fenster-Optionen}
@@ -356,6 +362,7 @@ menuText D OptionsResources "Ressourcen..." 0 {Standard Dateien und Verzeichniss
 menuText D OptionsWindowsDock "Fenster anheften" 0 {Fenster in der Hauptanwendung öffnen}
 menuText D OptionsWindowsSaveLayout "Layout speichern" 0 {Speichern des aktuellen Fensterlayout}
 menuText D OptionsWindowsRestoreLayout "Layout laden" 0 {Gespeichertes Fensterlayout wieder herstellen}
+menuText D OptionsLayoutDefault "1 (Standard)" 0
 menuText D OptionsWindowsShowGameInfo "Partieinformationen" 0 {Partieinformation anzeigen}
 menuText D OptionsWindowsAutoLoadLayout "Automatisch laden: 1. Layout" 0 {Lädt das erste definierte Layout automatisch beim Programmstart}
 menuText D OptionsECO "ECO-Datei" 0 {ECO-Klassifikationsdatei laden}
@@ -492,9 +499,9 @@ translate D LichessPuzzlesHintMsg {Schauen Sie sich die Figur auf %s an.}
 translate D LichessPuzzlesSolutionMsg {Lösung:\n%s}
 translate D LichessPuzzlesDifficulty {Schwierigkeit:}
 translate D LichessPuzzlesDiffEasiest {Am einfachsten}
-translate D LichessPuzzlesDiffEasiestThenNormal {Am einfachsten, dann normal}
+translate D LichessPuzzlesDiffEasier {Einfacher}
 translate D LichessPuzzlesDiffNormal {Normal}
-translate D LichessPuzzlesDiffNormalThenHardest {Normal, dann am schwersten}
+translate D LichessPuzzlesDiffHarder {Schwieriger}
 translate D LichessPuzzlesDiffHardest {Am schwierigsten}
 translate D LichessPuzzlesColor {Spielen Sie als:}
 translate D LichessPuzzlesNextColor {Nächste Puzzlefarbe:}
@@ -510,6 +517,233 @@ translate D LichessPuzzlesClock {Uhr}
 translate D LichessPuzzlesRated {Bewertet}
 translate D LichessPuzzlesGame {Spiel}
 translate D LichessPuzzlesNoNew {Für diese Einstellungen wurden keine neuen Rätsel gefunden.\n\nVersuchen Sie, das Thema, den Schwierigkeitsgrad oder die Rätselfarbe zu ändern.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate D WoodpeckerTitle {Spechtmethode}
+translate D WoodpeckerColName {Satz}
+translate D WoodpeckerColExercises {Übungen}
+translate D WoodpeckerColCycle {Zyklus}
+translate D WoodpeckerColProgress {Dieser Zyklus}
+translate D WoodpeckerColLast {Letzte Sitzung}
+translate D WoodpeckerColDays {Tage}
+translate D WoodpeckerColTime {Lösungszeit}
+translate D WoodpeckerColResults {gelöst/fehlgeschlagen}
+translate D WoodpeckerColPct {Punktzahl}
+translate D WoodpeckerColDate {Datum}
+translate D WoodpeckerColDuration {Dauer}
+translate D WoodpeckerColPoints {Punkte}
+translate D WoodpeckerNew {Neues Set...}
+translate D WoodpeckerOpenDatabase {Öffnen Sie die Puzzle-Datenbank}
+translate D WoodpeckerTrain {Zug}
+translate D WoodpeckerEvaluate {Auswerten...}
+translate D WoodpeckerStats {Statistiken}
+translate D WoodpeckerDelete {Löschen}
+translate D WoodpeckerContinue {Weiter (Eingabe)}
+translate D WoodpeckerSessionOptions {Sitzung}
+translate D WoodpeckerAutoPause {Machen Sie nach jeder Übung eine Pause}
+translate D WoodpeckerNoIdlePause {Im Leerlauf nicht pausieren (die Uhr läuft weiter)}
+translate D WoodpeckerPausedAfter {Nach der Übung pausiert. Gehen Sie die Lösung schrittweise durch und drücken Sie dann Weiter (Eingabetaste).}
+translate D WoodpeckerPause {Pause}
+translate D WoodpeckerResume {Wieder aufnehmen}
+translate D WoodpeckerEnd {Sitzung beenden}
+translate D WoodpeckerNoSets {Noch kein Set: Klicken Sie auf „Neues Set“, um mit den in Scid enthaltenen Rätseln zu beginnen, weitere von Lichess herunterzuladen oder ein PGN-Buch zu verwenden.}
+translate D WoodpeckerUnrated {%d von %d Übungen haben kein ! / !! Noten: Bewerten Sie das Set, um diese Boni zu erhalten (frühere Sitzungen werden ebenfalls neu bewertet).}
+translate D WoodpeckerCycleOver {Zyklus %d ist abgeschlossen. Ruhen Sie bis %s, dann beginnt der nächste Zyklus mit der Hälfte der Tage.}
+translate D WoodpeckerCycleLine {Zyklus %d: %d/%d erledigt, %d Tage geplant, Frist %s.}
+translate D WoodpeckerQuotaLine {Heute: %d von %d Übungen.}
+translate D WoodpeckerQuotaRaised {Sie liegen etwas zurück: Das heutige Ziel ist %d statt %d.}
+translate D WoodpeckerDeadlineMoved {Nach der Pause verschob sich die Frist um %d Tage auf %s; Das Tagesziel ist %d.}
+translate D WoodpeckerOverStretch {Der Zyklus hat die doppelte geplante Länge erreicht: Die Frist bleibt bei %s und das Tagesziel ist %d.}
+translate D WoodpeckerDeleteAsk {Den Satz „%s“ mit seiner Datenbank und seinen Statistiken löschen?}
+translate D WoodpeckerNewTitle {Neues Specht-Set}
+translate D WoodpeckerName {Name}
+translate D WoodpeckerFromLichess {Rätsel von Lichess}
+translate D WoodpeckerFromPuzzles {In Scid enthaltene Rätsel (bewertet mit Lichess Rätseln)}
+translate D WoodpeckerAdvanced {Fortschrittlich}
+translate D WoodpeckerUseLichess {Holen Sie sich Rätsel von Lichess anstelle der enthaltenen Sets}
+translate D WoodpeckerPicking {Auswahl der Rätsel...}
+translate D WoodpeckerShortAsk {Von den in Scid enthaltenen Rätseln sind nur noch %d der angeforderten %d-Rätsel auf Ihrem Level.
+
+Das andere %d von Lichess herunterladen?
+
+Nein: Das Set wird mit den gefundenen Rätseln erstellt.}
+translate D WoodpeckerNoPuzzles {Für dieses Level, Thema und diese Seite ist kein Rätsel mehr übrig.}
+translate D WoodpeckerCount {Übungen}
+translate D WoodpeckerDifficulty {Schwierigkeit}
+translate D WoodpeckerTheme {Thema}
+translate D WoodpeckerThemeMix {Gemischt (empfohlen)}
+translate D WoodpeckerColor {Seite}
+translate D WoodpeckerColor_both {Beide}
+translate D WoodpeckerColor_white {Weiß}
+translate D WoodpeckerColor_black {Schwarz}
+translate D WoodpeckerToken {Lichess-Token}
+translate D WoodpeckerFromFile {PGN- oder Scid-Datenbank (z. B. ein Buch)}
+translate D WoodpeckerFileHelp {Jedes Spiel, das von einer vorbereiteten Position aus beginnt, wird zu einer Übung: Die Hauptlinie ist die Lösung, Variationen werden ignoriert. Der Autor! Und !! werden aufbewahrt.}
+translate D WoodpeckerDays1 {Erster Zyklus (Tage)}
+translate D WoodpeckerRestDays {Ruhezeit zwischen den Zyklen (Tage)}
+translate D WoodpeckerDaysHelp {Jeder spätere Zyklus erhält die Hälfte der Tage des vorherigen: Ziel ist es, die Lösungszeit in jedem Zyklus zu halbieren.}
+translate D WoodpeckerLoad {Ungefähr %d Übungen pro Tag für %d Tage.}
+translate D WoodpeckerLoadOneDay {Alle %d Übungen an einem Tag.}
+translate D WoodpeckerLoadLeft {Ungefähr %d Übungen pro Tag für die verbleibenden %d Tage.}
+translate D WoodpeckerCircle {Innerer Kreis...}
+translate D WoodpeckerCircleTitle {Innerer Kreis}
+translate D WoodpeckerCircleIntro {Nicht genug Zeit für das ganze Set? Behalten Sie nur die ersten Übungen bei: Sie werden zu Ihrem Zyklus, den Sie beliebig oft wiederholen können, mit den üblichen Ruhetagen und Statistiken. Es wird nichts gelöscht: Die anderen Übungen warten, bis Sie entscheiden, was mit ihnen geschehen soll.}
+translate D WoodpeckerCircleSize {Übungen im Kreis}
+translate D WoodpeckerCircleOf {von %d}
+translate D WoodpeckerCircleDaysLeft {Verbleibende Tage im Zyklus %d}
+translate D WoodpeckerCircleDaysNext {Tage für Zyklus %d}
+translate D WoodpeckerCircleRest {Die anderen %d Übungen:}
+translate D WoodpeckerCircleKeep {Bewahren Sie sie in diesem Set auf}
+translate D WoodpeckerCircleMove {Verschieben Sie sie jetzt in ein neues Set}
+translate D WoodpeckerCircleGive {Gib sie den mitgelieferten Rätseln zurück}
+translate D WoodpeckerCircleKeepHelp {Empfohlen. Sie bleiben mit ihrem im Set! Und !! und werden aus den Zyklen ausgeschlossen. Öffnen Sie sie später mit Inner Circle...: Sie folgen dann dem Circle.}
+translate D WoodpeckerCircleMoveHelp {Sie werden zu einer eigenen Gruppe, die nach ihrem eigenen Zeitplan trainiert wird. Dieses Set behält nur den Kreis.}
+translate D WoodpeckerCircleGiveHelp {Sie verlassen dieses Set endgültig und ein neues Set kann sie wieder anlocken. Ihre Statistiken darüber bleiben erhalten.}
+translate D WoodpeckerCircleOpenNow {Dieser Zyklus schließt den Kreis ab und fährt dann mit den geöffneten %d-Übungen fort. In jedem späteren Zyklus wird diese Reihenfolge beibehalten: zuerst der Kreis, dann die anderen.}
+translate D WoodpeckerCircleOpenNext {Ab Zyklus %d hat jeder Zyklus alle %d Übungen: zuerst den Kreis, dann die geöffneten.}
+translate D WoodpeckerCircleNewName {Name des neuen Sets}
+translate D WoodpeckerCircleStart {Starten Sie den Kreis}
+translate D WoodpeckerCircleState {Dieses Set trainiert einen inneren Kreis: die ersten %d-Übungen. Die anderen %d sind gesperrt. Was soll mit ihnen passieren?}
+translate D WoodpeckerCircleOpenHere {Öffnen Sie sie in diesem Set nach dem Kreis}
+translate D WoodpeckerCircleOpenMove {Verschieben Sie sie in einen neuen Satz}
+translate D WoodpeckerCircleOpenGive {Gib sie den mitgelieferten Rätseln zurück}
+translate D WoodpeckerCircleOpen {Offen}
+translate D WoodpeckerCircleGiveAsk {%d Übungen zu den enthaltenen Rätseln zurückgeben? Sie verlassen diesen Satz endgültig (Ihre Statistiken bleiben erhalten) und ein neuer Satz kann sie erneut ziehen.}
+translate D WoodpeckerCirclePart {%s, Teil 2}
+translate D WoodpeckerCircleNote {Innerer Kreis: Du trainierst die ersten %d-Übungen; %d weitere sind gesperrt (Innerer Kreis... um sie zu öffnen).}
+translate D WoodpeckerCircleNone {Dieser Zyklus enthält zu wenige Übungen für einen inneren Kreis.}
+translate D WoodpeckerCircleMoved {%d-Übungen wurden in den neuen Satz „%s“ verschoben.}
+translate D WoodpeckerDanger {Gefahrenzone}
+translate D WoodpeckerReset {Statistiken zurücksetzen...}
+translate D WoodpeckerResetTitle {Statistiken zurücksetzen}
+translate D WoodpeckerResetAsk {„%s“ ab Zyklus 1 erneut starten, als wäre es neu?
+
+Ihre bisherigen Statistiken (%d gespielte Übungen) werden im Ordner des Satzes archiviert und nicht gelöscht: „Statistik wiederherstellen“ bringt sie zurück. Die Übungen und ihre ! Und !! bleib wie sie sind. Ein innerer Kreis wird entfernt, sodass der Zyklus wieder die gesamte Menge darstellt.}
+translate D WoodpeckerResetDo {Zurücksetzen}
+translate D WoodpeckerRestore {Statistiken von %s wiederherstellen...}
+translate D WoodpeckerRestoreAsk {Die auf %s beiseite gelegten Statistiken zurückbringen?}
+translate D WoodpeckerRestoreSwap {Die aktuellen (%d gespielten Übungen) werden an ihrer Stelle beiseite gelegt, sodass Sie zurückwechseln können.}
+translate D WoodpeckerCreate {Erstellen}
+translate D WoodpeckerBadNumber {Keine gültige Nummer: %s}
+translate D WoodpeckerNoDifficulty {Wählen Sie mindestens einen Schwierigkeitsgrad und mehrere Übungen.}
+translate D WoodpeckerDownloading {Rätsel werden von Lichess heruntergeladen...}
+translate D WoodpeckerBuilding {Aufbau der Datenbank des Sets...}
+translate D WoodpeckerCreateFailed {Das Set konnte nicht erstellt werden:
+%s}
+translate D WoodpeckerCreated {Set erstellt: %d Übungen.}
+translate D WoodpeckerFewer {Lichess hat %d der angeforderten %d Rätsel gegeben.}
+translate D WoodpeckerNoFile {%s kann nicht gelesen werden}
+translate D WoodpeckerSkipped {%d Spiele wurden übersprungen (keine Aufbauposition oder keine Züge).}
+translate D WoodpeckerMarksIncluded {Die wichtigsten Schritte! Und !! sind bereits markiert, sodass es losgehen kann. Sie können das Set weiterhin über das Menü mit Ihrer eigenen Engine bewerten.}
+translate D WoodpeckerEvalRecommended {Bewerten Sie es jetzt mit der Rezension? Sehr zu empfehlen: Es markiert die wichtigsten Schritte! und !!, die Bonuspunkte bringen. Es dauert etwa eine Sekunde pro Übung und kann auch später durchgeführt werden.}
+translate D WoodpeckerLevel_easiest {Am einfachsten}
+translate D WoodpeckerLevel_easier {Einfacher}
+translate D WoodpeckerLevel_normal {Normal}
+translate D WoodpeckerLevel_harder {Schwerer}
+translate D WoodpeckerLevel_hardest {Am schwierigsten}
+translate D WoodpeckerEvalBusy {Eine Auswertung läuft bereits.}
+translate D WoodpeckerSomeAnnotated {Zu %d von %d Übungen sind bereits Anmerkungen vorhanden. Die anderen mit der Rezension ergänzen oder alles mit der Rezension überschreiben?}
+translate D WoodpeckerComplete {Komplett mit der Rezension}
+translate D WoodpeckerOverwrite {Mit der Bewertung überschreiben}
+translate D WoodpeckerAllAnnotated {Alle %d-Übungen sind bereits kommentiert, daher ist die Durchsicht optional. Die Noten des Autors mit denen der Rezension überschreiben?}
+translate D WoodpeckerKeep {Behalten Sie die Anmerkungen}
+translate D WoodpeckerEvaluating {Bewertung des Sets...}
+translate D WoodpeckerEvalPhase_deep {Rückblick: Suche nach Lösungen}
+translate D WoodpeckerEvalPhase_shallow {Rückblick: Welche Spielzüge sind offensichtlich}
+translate D WoodpeckerEvalPhase_write {Schreiben der Noten}
+translate D WoodpeckerEvalDone {Auswertung durchgeführt: %d Übungen; %d Züge markiert ! und %d mit !! markiert, aus %d Zügen zu finden.}
+translate D WoodpeckerNoEngine {Es ist keine UCI-Engine konfiguriert (Tools > Engines).}
+translate D WoodpeckerEvalAsk {Bewerten Sie %d Übungen mit dieser Engine:}
+translate D WoodpeckerOtherMode {Ein weiteres Training oder Spiel ist die Verwendung des Bretts.}
+translate D WoodpeckerDatabaseBusy {Die Datenbank des Sets kann nicht gelesen werden, während ein anderes Spiel oder Training das Board nutzt. Beenden Sie es und versuchen Sie es dann erneut.}
+translate D WoodpeckerDatabaseUnsaved {Die Datenbank des Sets enthält nicht gespeicherte Änderungen. Speichern oder verwerfen Sie sie, bevor Sie fortfahren.}
+translate D WoodpeckerNoSlot {Kein freier Datenbankplatz für die Sitzung: Schließen Sie eine Datenbank und versuchen Sie es erneut.
+(%s)}
+translate D WoodpeckerRestAsk {Die Ruhetage enden am %s. Zyklus %d trotzdem starten?}
+translate D WoodpeckerUnratedShort {%d Übungen werden nicht ausgewertet, da zählt nur die Zeile.}
+translate D WoodpeckerRes1 {gelöst}
+translate D WoodpeckerRes2 {fehlgeschlagen}
+translate D WoodpeckerPacePer {pro Übung}
+translate D WoodpeckerPaceTarget {Ziel %s s}
+translate D WoodpeckerCardStreak {Strähne}
+translate D WoodpeckerCardPoints {Punkte}
+translate D WoodpeckerCardDeadline {Frist}
+translate D WoodpeckerStreakSub {sauber hintereinander}
+translate D WoodpeckerPointsSub {des Möglichen}
+translate D WoodpeckerDaysLeft {Tage übrig}
+translate D WoodpeckerExercise {Übung %d von %d}
+translate D WoodpeckerWhiteToMove {Weiß muss umziehen}
+translate D WoodpeckerBlackToMove {Schwarz zum Zug}
+translate D WoodpeckerYourMove {Ihr Umzug.}
+translate D WoodpeckerSolved {Gelöst!}
+translate D WoodpeckerFailed {Fehlgeschlagen.}
+translate D WoodpeckerPoints {+%s / %s}
+translate D WoodpeckerNoMarks {(nicht ausgewertet: noch kein ! / !! Bonus)}
+translate D WoodpeckerQuotaDone {Das heutige Ziel erreicht! Fahren Sie fort oder beenden Sie die Sitzung.}
+translate D WoodpeckerSolutionShown {Gehen Sie die Lösung auf der Tafel oder der Karte durch und drücken Sie dann die Eingabetaste.}
+translate D WoodpeckerPaused {Angehalten.}
+translate D WoodpeckerAutoPaused {Angehalten: zwei Minuten lang keine Bewegung. Die Abwesenheit zählt nicht.}
+translate D WoodpeckerSessionOver {Sitzung beendet}
+translate D WoodpeckerCycleComplete {Zyklus %d abgeschlossen!}
+translate D WoodpeckerSumDate {Datum}
+translate D WoodpeckerSumDuration {Dauer}
+translate D WoodpeckerSumExercises {Übungen abgeschlossen}
+translate D WoodpeckerSumPoints {%s von %s Punkten}
+translate D WoodpeckerSumAvg {Durchschnitt pro Übung}
+translate D WoodpeckerSumQuota {Das heutige Ziel}
+translate D WoodpeckerSumCompare {Gegenüber dem vorherigen Zyklus: %d schneller, %d langsamer, %d Fehler behoben, %d neue Fehler.}
+translate D WoodpeckerSumReview {Zur Wiederholung: Übungen %s}
+translate D WoodpeckerCyclesTitle {Zyklen}
+translate D WoodpeckerSessionsTitle {Sitzungen}
+translate D WoodpeckerStatsNote {Punkte verwenden die Bewertungszeichen %d. Frühere Sitzungen werden mit denselben Noten neu bewertet, sodass die Zyklen fair verglichen werden können.}
+translate D WoodpeckerNoData {Noch kein Zyklus}
+translate D WoodpeckerChartLegend {Balken: Lösungszeit gestrichelt: Ziel (vorheriger Zyklus halbiert)}
+translate D WoodpeckerTagline {Lösen Sie den gleichen Satz immer wieder, jedes Mal schneller.}
+translate D WoodpeckerExit {Verlassen Sie die Sitzung}
+translate D WoodpeckerMore {Weitere Übungen}
+translate D WoodpeckerToday {Heute}
+translate D WoodpeckerCycleShort {Zyklus %d}
+translate D WoodpeckerDaysPlanned {%d Tage geplant}
+translate D WoodpeckerExercisesShort {Übungen}
+translate D WoodpeckerDeadline {Frist %s}
+translate D WoodpeckerHidden {Die Lösung erscheint hier.}
+translate D WoodpeckerSumCycle {Zyklus}
+translate D WoodpeckerTokenSave {Speichern und prüfen}
+translate D WoodpeckerTokenCreate {Erstellen Sie ein Token (Scope-Puzzle:Lesen)}
+translate D WoodpeckerTokenOk {✓ Token funktioniert: %s.}
+translate D WoodpeckerTokenRating {Rätselbewertung %s.}
+translate D WoodpeckerTokenNoScope {Diesem Token fehlt der Bereich „puzzle:read“: Erstellen Sie einen mit dem obigen Link.}
+translate D WoodpeckerTokenInvalid {Lichess kennt dieses Token nicht.}
+translate D WoodpeckerTokenUnchecked {Der Token konnte nicht überprüft werden (keine Verbindung?). Es wird so verwendet, wie es ist.}
+translate D WoodpeckerTokenChecking {Überprüfung des Tokens...}
+translate D WoodpeckerTokenMissing {Kein Token? Es funktioniert auch mit der oben eingegebenen Puzzle-Bewertung (Lichess Profil, Puzzles). Der Download ist langsamer und es können Rätsel auftauchen, die Sie bereits auf Lichess gelöst haben. Mit einem Token geht es schneller.}
+translate D WoodpeckerPreset_automatic {Automatisch (einfacher)}
+translate D WoodpeckerPreset_standard {Standard (empfohlen)}
+translate D WoodpeckerPreset_challenge {Herausfordernd}
+translate D WoodpeckerPreset_tough {Hart (meistens über deinem Niveau)}
+translate D WoodpeckerPreset_custom {Brauch...}
+translate D WoodpeckerPresetHelp_automatic {Meistens einfache Taktiken, sie sofort zu erkennen: das erste Ziel des Buches.}
+translate D WoodpeckerPresetHelp_standard {Ein Viertel einfacher, die meisten ungefähr Ihrem Niveau, ein paar schwieriger – der Anteil der einfachen und mittelschweren Abschnitte des Buches.}
+translate D WoodpeckerPresetHelp_challenge {Ungefähr und über Ihrem Niveau, für starke Spieler (wie der Abschnitt „Fortgeschritten“ im Buch).}
+translate D WoodpeckerPresetHelp_tough {Meistens deutlich über Ihrem Niveau, für starke Spieler, die sich weiterentwickeln wollen.}
+translate D WoodpeckerPresetHelp_custom {Wählen Sie den Anteil jedes Lichess-Levels selbst.}
+translate D WoodpeckerPresetRating {Die Level beziehen sich auf Ihre Lichess Rätselbewertung (%s).}
+translate D WoodpeckerPresetNoRating {Die Level sind relativ zu Ihrer Lichess-Rätselbewertung.}
+translate D WoodpeckerRatingAsk {Ihre Lichess Puzzle-Bewertung}
+translate D WoodpeckerBadRating {Geben Sie Ihre Lichess-Rätselbewertung (400-3200) ein: Sie befindet sich in Ihrem Lichess-Profil unter „Rätsel“.}
+translate D WoodpeckerPresetStated {Die Stufen beziehen sich auf die von Ihnen eingegebene Bewertung (%s).}
+translate D WoodpeckerDataDir {Datenordner der Woodpecker-Methode (leer: Scids eigener)}
+translate D WoodpeckerNoDataDir {Der Woodpecker-Datenordner kann nicht gefunden werden:\n%s\n\nIst das Laufwerk angeschlossen? Der Ordner wird unter Optionen > Ressourcen festgelegt.}
+translate D WoodpeckerDataDirMove {%d Woodpecker-Sets befinden sich im vorherigen Datenordner:\n%s\n\nIn den neuen verschieben?\n%s\n\nNein: Der neue Ordner beginnt leer und die Sets bleiben dort, wo sie sind.}
+translate D WoodpeckerDataDirHasSets {Der neue Datenordner enthält bereits %d-Sätze (von einem anderen Computer synchronisiert?):\n%s\n\nScid verwendet diese. Die Sätze des vorherigen Ordners bleiben unter:\n%s}
+
+# Board screenshot
+menuText D ToolsScreenshot "Board-Screenshot" 0 \
+  {Speichern Sie die aktuelle Platinenposition als PNG-Bild}
+translate D ScreenshotTitle {Board-Screenshot}
+translate D ScreenshotFileType {PNG-Bilder}
+translate D ScreenshotOverwrite {Eine Datei mit diesem Namen existiert bereits. Überschreiben?}
+translate D ScreenshotError {Der Screenshot konnte nicht gespeichert werden.}
+translate D ScreenshotSaved {Board-Screenshot gespeichert:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -617,6 +851,9 @@ translate D Preview {Vorschau} ;# Voransicht!? (KDE)
 translate D Revert {Umkehren}
 translate D Rename {Umbenennen}
 translate D Save {Speichern}
+translate D Presets {Voreinstellungen}
+translate D SavePreset {Suchvoreinstellung speichern}
+translate D PresetName {Name der Voreinstellung:}
 translate D Search {Suchen}
 translate D Stop {Halt}
 translate D Store {Speichern}
@@ -671,6 +908,8 @@ translate D Deleted {Gelöscht}
 translate D SearchResults {Suchergebnisse}
 translate D OpeningTheDatabase {Datenbank öffnen}
 translate D Database {Datenbank}
+translate D MenuDatabaseSlot {Basis %d: %s}
+translate D MenuImportIntoSlot {in %d: %s}
 translate D Filter {Filter}
 translate D noGames {keine Partien}
 translate D allGames {alle Partien}
@@ -687,6 +926,7 @@ translate D ImportStripComments {Entfernen Sie Kommentare aus importierten Spiel
 translate D Clipbase {Clipbase}
 translate D NoWritableDatabases {Es sind keine beschreibbaren Datenbanken geöffnet. Bitte öffnen oder erstellen Sie zunächst eine Datenbank.}
 translate D Imported {Importiert}
+translate D Updated {Aktualisiert}
 translate D Into {hinein}
 translate D Skipped {Übersprungen}
 translate D DuplicateGame {Spiel duplizieren}
@@ -734,7 +974,7 @@ translate D PInfoMostWhite {Häufigste Eröffnungen als Weißer}
 translate D PInfoMostBlack {Häufigste Eröffnungen als Schwarzer}
 translate D PInfoRating {ELO-Historie}
 translate D PInfoBio {Biographie}
-translate D PInfoEditRatings {Editiere Ratings}
+translate D PInfoEditInfo {Informationen bearbeiten}
 translate D PInfoEloFile {Datei}
 
 # Tablebase information:
@@ -789,6 +1029,8 @@ menuText D TreeOptFastAndSlowmode "Gründlicher und Schneller Modus" 0 {Zunächs
 menuText D TreeOptStartStop "Automatisch aktualisieren" 0 {Schaltet das automatische aktualisieren ein/aus}
 menuText D TreeOptLock "Anbinden" 0 \
   {Zugbaum an aktive Datenbank anbinden(/lösen)}
+menuText D TreeOptAutoLoadMask "Letzte Maske automatisch laden" 0 \
+  {Öffnen Sie automatisch die zuletzt verwendete Maske, wenn ein Baumfenster geöffnet wird}
 menuText D TreeOptTraining "Training" 0 {Trainingsmodus ein-/ausschalten}
 menuText D TreeOptDepth "Baumtiefe (Halbzüge)" 0 {Anzahl der im Baum anzuzeigenden Halbzüge (1-4)}
 menuText D TreeOptAutosave "Autom. Cache-Datei sichern" 4 \
@@ -808,6 +1050,8 @@ translate D TreeTrainingMoveNotInBase {Dieser Umzug ist nicht in der Datenbank.}
 translate D LockTree {Anbinden}
 translate D TreeDepth {Baumtiefe (halbe Züge):}
 translate D TreeLocked {angebunden}
+translate D TreeTimingSearch {suchen}
+translate D TreeTimingStats {Statistiken}
 translate D TreeBest {Beste}
 translate D TreeBestGames {Beste Zugbaumpartien}
 translate D TreeFindAnyAnn {beliebige Anmerkung}
@@ -939,33 +1183,24 @@ translate D PgnOptColumn "Spaltenstil (eine Bewegung pro Zeile)"
 translate D PgnOptSpace "Leerzeichen nach Zugnummern"
 translate D PgnOptStripMarks "Entfernen Sie farbige Quadrat-/Pfeilcodes"
 translate D PgnOptBoldMainLine "Verwenden Sie fetten Text für Hauptlinienbewegungen"
+translate D PgnOptCenter "Aktuellen Zug zentrieren"
 
 # Analysis window:
-translate D AddVariation {Variante hinzufügen}
 translate D AddAllVariations {Alle Varianten hinzufügen}
 translate D AddMove {Zug hinzufügen}
+translate D RemoveMove {Verschieben entfernen}
 translate D Annotate {Autom. kommentieren}
-translate D ShowAnalysisBoard {Analysebrett anzeigen}
-translate D ShowInfo {Engine-Information anzeigen}
 translate D FinishGame {Partie beenden}
-translate D FinishGameSlot2Warning {Engine-Slot 2 wird bereits von einem offenen Analysefenster verwendet.\n\nSpiel beenden verwendet die Engine-Slots 1 und 2 und kann die Kontrolle über diese Engine übernehmen. Weitermachen?}
-translate D StopEngine {Engine anhalten}
 translate D StartEngine {Engine starten}
 translate D LockEngine {Anbinden an aktuelle Position}
 translate D AnalysisCommand {Analysebefehl}
 translate D PreviousChoices {Vorherige Wahl}
 translate D AnnotateTime {Zeit pro Zug in Sek.}
-translate D AnnotateWhich {Varianten hinzufügen}
 translate D AnnotateAll {Für Züge beider Seiten}
-translate D AnnotateAllMoves {Alle Züge kommentieren}
 translate D AnnotateWhite {Nur für Züge von Weiß}
 translate D AnnotateBlack {Nur für Züge von Schwarz}
-translate D AnnotateBlundersOnly {Wenn der Partiezug ein Fehler ist}
 translate D AnnotateBlundersOnlyScoreChange {Analyse berichtet Fehler, Bewertungsänderung von/nach: }
-translate D BlundersThreshold {Schwelle}
-translate D ScoreAllMoves {Alle Züge bewerten}
 translate D LowPriority {Niedrige CPU-Priorität}
-translate D ClickHereToSeeMoves {Hier klicken um Züge anzuzeigen}
 translate D ConfigureInformant {Informatorwerte}
 translate D Informant!? {Interessanter Zug}
 translate D Informant? {Schwacher Zug}
@@ -975,8 +1210,6 @@ translate D Informant+= {Weiß hat leichten Vorteil}
 translate D Informant+/- {Weiß hat klaren Vorteil}
 translate D Informant+- {Weiß hat großen Vorteil}
 translate D Informant+-- {Weiß hat erdrückenden Vorteil}
-translate D AutoComment {Zug Kritik}
-translate D AutoCommentTooltip {Generieren Sie einen KI-Kommentar für die aktuelle Position}
 translate D AnalysisAutoCommentTooltip {Generieren Sie KI-Kommentare für das gesamte Spiel}
 translate D MoveLabelBest {Beste}
 translate D MoveLabelExcellent {Ausgezeichnet}
@@ -1011,9 +1244,9 @@ translate D ReviewVarLines {Zu schreibende Varianten}
 translate D ReviewVarCp {Variantenabstand (cp)}
 translate D ReviewMoveWait {Auf die Prüfungstiefe warten}
 translate D ReviewMovetime {Zeitlimit (ms)}
+translate D ReviewCloudEval {Cloud pre-pass}
+translate D ReviewEstimatedRating {Leistungswertung (aus dieser Partie)}
 translate D ReviewOpeningMoves {Eröffnungszüge}
-translate D StopNow {Stop now}
-translate D StopAfterThisGame {Stop after this game}
 translate D ReviewFromPreset {%s (aus dem Motorprofil)}
 translate D ReviewProgress {Position %s von %s wird geprüft}
 translate D ReviewWaitForDepth {Warte auf Tiefe %s}
@@ -1030,7 +1263,7 @@ translate D ReviewCoachLevelLabel {Ebene}
 translate D ReviewCoachOpeningLabel {Öffnung}
 translate D ReviewCoachPhase {bewegt sich %d-%d - Genauigkeit W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate D ReviewReportMarker {Spielrezension}
-translate D ReviewReportSide {%s: %s%% Genauigkeit, ACPL %d, geschätzte Elo %d}
+translate D ReviewReportSide {%s: %s%% Genauigkeit, ACPL %d}
 translate D ReviewReportLabels {%s Labels: %s}
 translate D ReviewReportKeyMoments {Schlüsselmomente: %s}
 translate D ReviewReportPhases {Phasen: %s}
@@ -1047,6 +1280,25 @@ translate D OtherBookMoves {Eröffnungsbuch des Gegners}
 translate D OtherBookMovesTooltip {Züge, für die der Gegner eine Antwort kennt}
 translate D Alphabetical {Alphabetisch}
 translate D BookCount {Bücher}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate D ObrBookMove {Bewegen}
+translate D ObrBookGames {Spiele}
+translate D ObrBookFrequency {Frequenz}
+translate D ObrBookScore {Punktzahl}
+translate D ObrBookWDB {W/T/B%}
+translate D ObrBookElo {Elo}
+translate D ObrBookPerf {Perf}
+translate D ObrBookNoStats {(keine Statistik)}
+translate D ObrBookDetail {%s %d Spiele (Häufigkeit %.1f%%): +%d =%d -%d (Weiß/Unentschieden/Schwarz) Punktzahl %.1f%% Elo %s Perf %s Farbe %s Flags 0x%02X}
+translate D ObrColourRed {Rot}
+translate D ObrColourBlue {Blau}
+translate D ObrColourGreen {Grün}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate D CtgChooseSource {Wählen Sie das CTG-Buch (.ctg): Die Dateien .cto und .ctb müssen sich im selben Ordner befinden}
+translate D CtgChooseDest {Wählen Sie, wo das OBR-Buch (.obr) gespeichert werden soll.}
+translate D CtgConverting {Konvertieren}
+translate D CtgConvertDone {Buch gespeichert:}
 
 # Configure Engines dialog:
 translate D EngineList {Engine konfigurieren}
@@ -1073,6 +1325,17 @@ translate D EngineClone {Erstellen Sie eine Kopie der aktuellen Engine}
 translate D EngineDuplicate {Duplizieren}
 translate D EngineDelete {Löschen Sie die aktuelle Engine}
 translate D EngineOpenWindow {Öffnen Sie das Engine-Fenster}
+translate D EngineShortcut {Abkürzung}
+translate D EngineShortcutNone {Keiner}
+translate D EngineShortcutWindow {Fenster %s (%s)}
+translate D EngineShortcutKeys {Tastenkombinationen}
+translate D EngineShortcutKeysHelp {Wählen Sie den Schlüssel, der jedes Engine-Fenster startet. Drücken Sie Ändern... und dann die gewünschte Tastenkombination. Ein Schlüssel, der bereits von einem anderen Befehl verwendet wurde, wird abgelehnt.}
+translate D EngineShortcutChange {Ändern...}
+translate D EngineShortcutReset {Zurücksetzen auf F2 und F3}
+translate D EngineShortcutPress {Drücken Sie die neue Tastenkombination für Engine Window %s.\nEscape bricht ab.}
+translate D EngineShortcutInUse {Der Schlüssel %s wird bereits von einem anderen Befehl verwendet. Wählen Sie ein anderes.}
+translate D EngineShortcutUnsafe {Wählen Sie eine Funktionstaste oder eine Tastenkombination, die Strg, Alt oder Befehl enthält.}
+translate D EngineShortcutReserved {Dieser Schlüssel wird vom Betriebssystem oder durch Textbearbeitung reserviert. Wählen Sie ein anderes.}
 
 # PGN window menus:
 menuText D PgnFile "Datei" 0
@@ -1089,6 +1352,7 @@ menuText D PgnOptColumn "Tabellarisch (ein Zug pro Zeile)" 0
 menuText D PgnOptSpace "Leerzeichen nach Zugnummer" 0
 menuText D PgnOptStripMarks "Farbfelder-/Pfeile-Zeichen entfernen" 27
 menuText D PgnOptBoldMainLine "Partiezüge in Fettdruck" 0
+menuText D PgnOptCenter "Aktuellen Zug zentrieren" 7
 menuText D PgnColor "Farben" 0
 menuText D PgnColorHeader "Vorspann..." 0
 menuText D PgnColorAnno "Anmerkungen..." 0
@@ -1172,7 +1436,6 @@ translate D GameLength {Partielänge}
 translate D FindGamesWith {Finde Partien mit Kennzeichen}
 translate D StdStart {Grundstellung}
 translate D Promotions {Umwandlung}
-translate D Comments {Kommentare}
 translate D Variations {Varianten}
 translate D Annotations {Anmerkungen}
 translate D DeleteFlag {Löschkennzeichen}
@@ -1266,6 +1529,8 @@ translate D GsortStore {Speichern}
 translate D GsortLoad {Laden}
 
 # menu shown with right mouse button down on game list.
+translate D GlistRemoveSelectedFromFilter {Ausgewählte Spiele aus dem Filter entfernen}
+translate D GlistExportSelected {Ausgewählte Spiele exportieren...}
 translate D GlistRemoveThisGameFromFilter  {Partie aus Filter entfernen}
 translate D GlistRemoveGameAndAboveFromFilter  {Partie (und alle oberhalb) aus Filter entfernen}
 translate D GlistRemoveGameAndBelowFromFilter  {Partie (und alle darunter) aus Filter entfernen}
@@ -1403,6 +1668,9 @@ translate D Diagram {Diagramm}
 # Board search:
 translate D BoardSearch {Brettsuche}
 translate D FilterOperation {Suche im aktuellen Filter:}
+translate D SearchAllOpenDatabases {Alle offenen Datenbanken}
+translate D SearchAllSkipped {Die Suche wurde nach einem Fehler abgebrochen. %d offene Datenbank(en) wurden nicht durchsucht.}
+translate D SearchResultGone {Die Partie, aus der dieses Ergebnis stammt, ist nicht mehr in dieser Datenbank.}
 translate D FilterAnd {UND\nBeschränke Filter}
 translate D FilterOr {ODER\nZum Filter hinzufügen}
 translate D FilterIgnore {IGNORIEREN\nFilter zurücksetzen}
@@ -1413,6 +1681,10 @@ translate D SearchBoardFiles {Linien (gleiches Material, alle Bauern auf gleiche
 translate D SearchBoardAny {Material (gleiches Material, Bauern und Figuren beliebig)}
 translate D SearchInRefDatabase { In folgender Datenbank suchen }
 translate D LookInVars {Schaue in Varianten}
+
+# Moves search:
+translate D MovesSearchHint {SAN bewegt sich der Reihe nach, z.B. e4 e5 Sf3. „?“ passt zu jedem einzelnen Zug.}
+translate D LastMoveIsMate {Der letzte Zug ist Matt}
 
 # Material search:
 translate D MaterialSearch {Materialsuche}
@@ -1464,6 +1736,7 @@ translate D PatternDarkFian {Schwarzfeldrige Fianchettos (Läufer b2 gegen Läuf
 translate D PatternFourFian {Beiderseitiges Doppelfianchetto (Läufer auf b2,g2,b7,g7)}
 
 # Game saving:
+translate D SaveExtraTagsHint {Zusätzliche Tags: (Beispielformat: Annotator „Anand, V“)}
 translate D Today {Heute}
 translate D ClassifyGame {Partie klassifizieren}
 
@@ -1661,6 +1934,7 @@ translate D NameEditSelect {Welche Spiele sollen geändert werden?}
 translate D NameEditReplace {Ersetze}
 translate D NameEditWith {durch}
 translate D NameEditMatches {Vorschlag mit Strg+1 - Strg+9 auswählen}
+translate D NameEditWildcard {Platzhalter für Namen: * = beliebige Zeichen (1* = beginnt mit 1, *Whelan = endet mit Whelan)}
 
 # Check games window:
 translate D CheckGames {Konsistenzprüfung}
@@ -1710,6 +1984,17 @@ translate D ExportColumnStyle {Tabellarisch: ein Zug pro Zeile}
 translate D ExportSymbolStyle {Symbolische Notation }
 translate D ExportStripMarks \
   {Felder-/Pfeilemarkierzeichen\naus den Kommentaren entfernen}
+translate D OptionsExportEol {Zeilenenden:}
+translate D OptionsExportEolNative {Einheimisch}
+translate D OptionsPGNExport {PGN-Export}
+translate D OptionsTagOrderIntro {Reihenfolge der verbleibenden PGN-Tags beim Schreiben eines Spiels. Der Seven Tag Roster wird gemäß dem PGN-Standard immer zuerst geschrieben.}
+translate D OptionsTagOrderStr {Sieben-Tag-Liste (fest): Ereignis, Ort, Datum, Runde, Weiß, Schwarz, Ergebnis}
+translate D OptionsTagOrderWhite {Weiße Bewertung}
+translate D OptionsTagOrderBlack {Schwarze Bewertung}
+translate D OptionsTagOrderOthers {Andere Tags}
+translate D OptionsTagOrderSort {Andere Tags alphabetisch sortieren (ansonsten ursprüngliche Reihenfolge)}
+translate D Up {Hoch}
+translate D Down {Runter}
 
 # Goto game/move dialogs:
 translate D LoadGameNumber {Geben Sie die zu ladende Spielnr. ein:}
@@ -1908,12 +2193,19 @@ translate D ChooseTrainingBase {Trainingsdatenbank auswählen}
 translate D Thinking {Denke...}
 translate D AnalyzeDone {Analyse beendet}
 translate D WinWonGame {Gewinne gewonnene Partie}
+translate D TacticsEngineStartFail {Der Taktik-Motor konnte nicht gestartet werden: %s}
+translate D TacticsEngineGone {Der Taktik-Motor wurde beendet: %s}
+translate D TacticsNoAssessment {Der Motor hat für diese Stellung keine Bewertung geliefert}
 translate D Lines {Variantenzahl}
 translate D ConfigureUCIengine {UCI Engine konfigurieren}
 translate D SpecificOpening {Ausgewählte Eröffnung}
 translate D StartNewGame {Neue Partie}
 translate D Opening {Eröffnung}
 translate D StartFromCurrentPosition {Von aktueller Position starten}
+translate D ShowDigitalClock {Show digital clock}
+translate D ClockFromGame {Start from the time recorded in the game}
+translate D ClocksContinued {Clocks continued from the game}
+translate D ClocksRestarted {Clocks restarted}
 translate D FixedDepth {Feste Tiefe}
 translate D Nodes {Knoten} 
 translate D Depth {Tiefe}
@@ -1925,9 +2217,6 @@ translate D TimeBonus {Zeit+\nBonus}
 translate D TimeMin {min}
 translate D TimeSec {s}
 translate D AllExercisesDone {Alle Übungen gemacht}
-translate D MoveOutOfBook {Zug nicht mehr im Buch}
-translate D LastBookMove {Letzter Buchzug}
-translate D AnnotateSeveralGames {Von aktueller Partie bis Partie:}
 translate D FindOpeningErrors {Eröffnungsfehler finden}
 translate D MarkTacticalExercises {Taktische Übungen markieren}
 translate D UseBook {Buch benutzen}
@@ -1935,16 +2224,10 @@ translate D MultiPV {Multivariantenmodus}
 translate D Hash {Hash Speicher}
 translate D OwnBook {Engine Buch verwenden}
 translate D BookFile {Eröffnungsbuch}
-translate D AnnotateVariations {Varianten kommentieren}
-translate D AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate D ShortAnnotations {Kurze Kommentare}
-translate D addAnnotatorTag {Kommentar Tag hinzufügen}
 translate D AddScoreToShortAnnotations {Bewertung hinzufügen}
 translate D AddScoreToAllMoves {Fügen Sie allen Zügen Punkte hinzu}
 translate D Export {Export}
 translate D BookPartiallyLoaded {Buch teilweise geladen}
-translate D Calvar {Training: Variantenberechnung}
-translate D ConfigureCalvar {Konfiguration}
 # Opening names used in tacgame.tcl
 translate D Reti {Reti}
 translate D English {Englische Eröffnung}
@@ -2049,25 +2332,6 @@ translate D FICSTerminalColor {Terminalfarbe}
 translate D FICSTextColor {Textfarbe}
 
 # Game review
-translate D GameReview {Partieanalyse}
-translate D GameReviewTimeExtended {Lange Bedenkzeit}
-translate D GameReviewMargin {Fehlergrenze}
-translate D GameReviewAutoContinue {Bei korrektem Zug automatisch weiter}
-translate D GameReviewReCalculate {Verwende lange Bedenkzeit}
-translate D GameReviewAnalyzingMovePlayedDuringTheGame {Analysiere den Partiezug}
-translate D GameReviewAnalyzingThePosition {Analysiere Stellung}
-translate D GameReviewEnterYourMove {Zug eingeben}
-translate D GameReviewCheckingYourMove {Überprüfe Antwort}
-translate D GameReviewYourMoveWasAnalyzed {Antwort wurde analysiert}
-translate D GameReviewYouPlayedSameMove {Gleicher Zug wie in der Partie}
-translate D GameReviewScoreOfYourMove {BeWertung des Antwortzuges}
-translate D GameReviewGameMoveScore {Bewertung des Partiezuges}
-translate D GameReviewEngineScore {Bewertung der Engine}
-translate D GameReviewYouPlayedLikeTheEngine {Gleicher Zug wie die Engine}
-translate D GameReviewNotEngineMoveButGoodMove {Auch ein guter Zug}
-translate D GameReviewMoveNotGood {Der Zug ist nicht gut}
-translate D GameReviewMovesPlayedLike {Züge gespielt wie}
-translate D GameReviewMovesPlayedEngine {Züge gespielt wie die Engine}
 
 # Correspondence Chess Dialogs:
 translate D CCDlgCGeneraloptions {Allgemeine Einstellungen}
@@ -2093,9 +2357,6 @@ translate D IESending {Sende Züge für}
 translate D IESynchronise {Synchronisieren}
 translate D IERotate  {Brett drehen}
 translate D IEUnableToStart {Input Engine konnte nicht gestartet werden:}
-
-# Calculation of Variations
-translate D DoneWithPosition {Positionsbearbeitung beendet}
 
 translate D Board {Brett}
 translate D showGameInfo {Partieinformation anzeigen}
@@ -2145,6 +2406,23 @@ translate D ImportPGN {Importiere PGN Partieen}
 translate D ImportingFiles {Importiere PGN Dateien nach}
 translate D ImportingFrom {Importiere von}
 translate D ImportingIn {Importiere Partien nach}
+translate D ChessBaseDatabases {ChessBase-Datenbanken}
+translate D ConvertFolderTitle {Konvertieren Sie einen Ordner in Scid-Datenbanken}
+translate D SourceFolder {Quellordner:}
+translate D DestinationFolder {Zielordner:}
+translate D KeepFolderStructure {Behalten Sie die Ordnerstruktur bei}
+translate D KeepFolderStructureHelp {Jeder Unterordner der Quelle erhält denselben Unterordner im Ziel.}
+translate D AllInOneFolder {Alles in einem Ordner}
+translate D AllInOneFolderHelp {Jede Datenbank wird direkt in den Zielordner verschoben. Wiederholte Namen erhalten _2, _3...}
+translate D ConvertFolderNote {Jede .pgn-, .2cbh- und .cbh-Datei, einschließlich Unterordnern, wird zu einer neuen Scid-Datenbank (.si5). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unberührt.}
+translate D Convert {Konvertieren}
+translate D ChooseBothFolders {Wählen Sie einen vorhandenen Quellordner und einen vorhandenen Zielordner.}
+translate D AlreadyExistsSkipped {übersprungen, existiert bereits}
+translate D CannotRemoveFile {Eine teilweise Datenbankdatei konnte nicht entfernt werden:}
+translate D ConvertFolderDone {Datenbanken erstellt: %d, übersprungen: %d, fehlgeschlagen: %d.}
+translate D PgnAndChessBase {PGN- und ChessBase-Dateien}
+translate D ImportErrorsWarnings {Fehler/Warnungen:}
+translate D NoImportErrorsWarnings {ohne Fehler oder Warnungen.}
 translate D UseLastTag {Letzte Tags\nverwenden}
 translate D Random {Zufällig}
 translate D BackToMainline {Zurück zur Hauptvariante}
@@ -2177,7 +2455,6 @@ translate D BatchAnnotate {Batch-Anmerkung}
 translate D BatchEngineSelection {Motorauswahl}
 translate D BatchChessEngine {Schach-Engine:}
 translate D BatchNumberOfInstances {Anzahl der Instanzen:}
-translate D BatchGameReview {Spielrezension}
 translate D BatchTimePerMove {Zeit pro Zug (Sek.):}
 translate D BatchAnnotateBlunders {Kommentieren Sie nur Fehler}
 translate D BatchBlunderThreshold {Fehlerschwelle:}
@@ -2221,6 +2498,10 @@ translate D ICCFConnect {Verbinden}
 translate D ICCFClose {Schließen}
 translate D ICCFUpdateGames {Spiele aktualisieren}
 translate D ICCFSendMoves {Bewegungen senden}
+translate D ICCFEvaluate {Auswerten}
+translate D ICCFEvaluating {Bewertung des Spiels %s von %s...}
+translate D ICCFEvaluated {Ausgewertet: %s Züge hinzugefügt, %s übersprungen, %s fehlgeschlagen}
+translate D ICCFEvaluateNoEngine {Es ist kein Motor verfügbar. Weisen Sie zunächst unter „Engines konfigurieren“ der F2-Verknüpfung eine Engine zu.}
 translate D ICCFYourMessage {Ihre Nachricht}
 translate D ICCFGameID {Spiel}
 translate D ICCFOpponent {Gegner}
@@ -2257,6 +2538,10 @@ translate D LSSConnect {Verbinden}
 translate D LSSClose {Schließen}
 translate D LSSUpdateGames {Spiele aktualisieren}
 translate D LSSSendMoves {Bewegungen senden}
+translate D LSSEvaluate {Auswerten}
+translate D LSSEvaluating {Bewertung des Spiels %s von %s...}
+translate D LSSEvaluated {Ausgewertet: %s Züge hinzugefügt, %s übersprungen, %s fehlgeschlagen}
+translate D LSSEvaluateNoEngine {Es ist kein Motor verfügbar. Weisen Sie zunächst unter „Engines konfigurieren“ der F2-Verknüpfung eine Engine zu.}
 translate D LSSGamesList {Spieleliste}
 translate D LSSOpponentMessage {Botschaft des Gegners}
 translate D LSSYourMessage {Ihre Nachricht}
@@ -2297,18 +2582,25 @@ translate D RtfImportError {Fehler beim Importieren der RTF-Datei}
 translate D RtfNotScidFile {Diese Datei wurde von scidCommunity nicht mit Kommentarformatierung exportiert oder ist beschädigt.}
 translate D RtfImportSuccess {Das Spiel wurde erfolgreich in die Zwischenablage-Datenbank importiert.}
 translate D RtfImportSuccessMulti {%d Spiele wurden erfolgreich in die Zwischenablage-Datenbank importiert.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate D ReviewProgressTitle {Überprüfen Sie den Fortschritt}
 translate D ReviewProgressIdle {Es läuft keine Rezension}
 translate D ReviewProgressGameOf {Spiel %s von %s}
 translate D ReviewProgressEngineWindow {Motorfenster %s}
-translate D ReviewProgressAnalysisPane {Analysepanels %s}
 translate D ReviewProgressRapid {Schnelles Kommentieren}
 translate D FinishGameGameChanged {das Spiel hat sich geändert, während „Spiel beenden“ lief; nichts wurde geschrieben}
 translate D FinishGameAtEnd {Das Finish-Spiel beginnt am Ende der Hauptlinie. Gehe zuerst bis zum Ende des Spiels}
+# CQL search:
+translate D CQLQuery {CQL-Abfrage}
+translate D CQLQueryHint {CQL-Abfrage, z. B. cql() mate oder cql(:gamenumber 1 10) K. Strg+Enter sucht.}
+translate D CQLQueryEmpty {Geben Sie vor der Suche eine CQL-Abfrage ein.}
+translate D CQLSearchFailed {Die CQL-Suche ist fehlgeschlagen:}
+translate D CQLUnreadableGames {%d Partie(n) konnten nicht gelesen werden}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2426,7 +2718,7 @@ set tips(D) {
     Ein <a OpReport>Eröffnungsbericht</a> eignet sich hervorragend, um mehr über eine bestimmte Position zu erfahren. Sie können sehen, wie gut es abschneidet, ob es zu häufigen Short Draws und häufigen Positionsthemen führt.
   }
   {
-    Sie können der aktuellen Bewegung oder Position mit Tastaturkürzeln die gängigsten Anmerkungssymbole (!, !?, += usw.) hinzufügen, ohne den <a Comment>Kommentareditor <a> verwenden zu müssen – geben Sie beispielsweise „!“ ein. dann die Eingabetaste, um ein „!“ hinzuzufügen. Anmerkungssymbol. Weitere Informationen finden Sie auf der Hilfeseite <a Moves>Eingabe von Schachzügen </a>.
+    Sie können der aktuellen Bewegung oder Position mit Tastaturkürzeln die gängigsten Anmerkungssymbole (!, !?, += usw.) hinzufügen, ohne den <a Comment>Kommentareditor</a> verwenden zu müssen – geben Sie beispielsweise „!“ ein. dann die Eingabetaste, um ein „!“ hinzuzufügen. Anmerkungssymbol. Weitere Informationen finden Sie auf der Hilfeseite <a Moves>Eingabe von Schachzügen </a>.
   }
   {
     Wenn Sie Eröffnungen in einer Datenbank mit dem <a Tree>-Baum </a> durchsuchen, können Sie einen nützlichen Überblick darüber sehen, wie gut die aktuelle Eröffnung in letzter Zeit und zwischen hoch bewerteten Spielern gepunktet hat, indem Sie das Statistikfenster öffnen (Tastenkürzel: Strg+I).

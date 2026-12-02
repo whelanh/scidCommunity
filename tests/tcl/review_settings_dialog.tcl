@@ -126,6 +126,16 @@ foreach key {mpv depth movetime var_lines var_cp move_comment_wait diagram      
 foreach key {move_comment_wait diagram opening_errors tactical_exercises coach} {
     checkEq "the $key row is a checkbox" [winfo class $w.f.v$key] TCheckbutton
 }
+# The cloud pre-pass switch is NOT here any more: it belongs to the engine
+# configuration, beside Threads and MultiPV, so a browsing preset and a verdict
+# preset can answer differently. A row left behind would edit a setting the pass
+# no longer reads.
+check "the cloud_eval row is gone" [expr {![winfo exists $w.f.vcloud_eval]}] \
+    "a retired setting must not have a row"
+checkEq "and the defaults carry no cloud pre-pass" \
+    [dict exists [::review::defaults] cloud_eval] 0
+checkEq "nor does the dialog's label map" \
+    [dict exists $::reviewui::SETTING_LABELS cloud_eval] 0
 checkEq "a number row is still a number box" [winfo class $w.f.vdepth] TSpinbox
 checkEq "the coach row opens on the stored switch" \
     $::enginewin::reviewsetting(1,coach) 0

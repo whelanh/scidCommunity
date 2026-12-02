@@ -25,10 +25,8 @@ set helpText(H,Contents) {<h1>scidCommunity súgótartalma </h1>
   
   <h4> Egyéb scidCommunity ablakok </h4>
   <ul>
-  <li> <a Engine> <b> Elemzés </b> ablak </a> </li>
   <li> <a Engine> <b> Motor </b> ablakok </a> </li>
   <li><a Book><b>Könyv</b> ablak</a></li>
-  <li><a CalVar><b> Változások számítása</b> ablak</a></li>
   <li><a Comment><b> Megjegyzésszerkesztő </b> ablak </a></li>
   <li><a Crosstable><b>Keresztezhető </b> ablak </a></li>
   <li><a Switcher><b> Adatbázis-váltó </b> ablak </a></li>
@@ -41,7 +39,7 @@ set helpText(H,Contents) {<h1>scidCommunity súgótartalma </h1>
   <li><a PTracker><b> Darabkövető </b> </a> </li>
   <li><a PList><b> Player Finder </b> ablak </a> </li>
   <li><a PInfo><b> Játékos információ </b> ablak </a> </li>
-  <li><a TacticalGame><b> Taktikai játék </b> ablak </a> </li>
+  <li><a PlayVsEngine><b>Play versus Engine</b> ablak </a> </li>
   <li><a Tmt><b>Tournament Finder</b> ablak</a></li>
   <li><a Tree><b>Fa </b> ablak </a></li>
   <li><a Graphs><b> Grafikon </b> ablakok </a> </li>
@@ -74,7 +72,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   
   <h3>A</h3>
   <ul>
-  <li><a Engine> Elemzés </a> ablak </li>
   <li><a Annotating>Játékok megjegyzései </a> </li>
   <li><a NAGs> Annotációs szimbólumok </a> </li>
   <li><a Author> Szerző, kapcsolatfelvétel </a> </li>
@@ -230,8 +227,7 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a PList> Player Finder </a> ablak </li>
   <li><a PInfo> Játékos információ </a> ablak </li>
   <li><a Reports Player> Játékos jelentés </a> ablak </li>
-  <li><a TacticalGame>Játssz taktikai játékot </a> </li>
-  <li> <a SeriousGame> Játssz komoly játékot </a> </li>
+  <li><a PlayVsEngine>Play versus Engine</a></li>
   </ul>
   
   <h3>Q </h3>
@@ -249,7 +245,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a Searches Filter> Keresési szűrő </a> </li>
   <li><a Menus Search> Keresés menü </a></li>
   <li><a Searches> Keresések </a> </li>
-  <li><a SeriousGame>Játssz komoly játékot </a> </li>
   <li><a Sorting> Adatbázis rendezése </a> </li>
   <li><a Maintenance Spellcheck> Helyesírás-ellenőrző nevek </a> </li>
   <li><a Switcher> Váltó </a> ablak </li>
@@ -258,7 +253,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <h3>T</h3>
   <ul>
   <li><a PGNTablebase> Asztaltalp (PGN ablak gomb) </a> </li>
-  <li> <a TacticalGame> Taktikai játék </a> </li>
   <li><a Menus Tools> Eszközök menü </a> </li>
   <li><a Tmt> Torna kereső </a> </li>
   <li><a LichessTournament> Versenyközvetítések (Lichess) </a> </li>
@@ -269,7 +263,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a FICS Training> Képzés: FICS előadások </a> </li>
   <li><a Tree> Fa ablak </a> </li>
   <li><a TreeMasks> Maszkok fáknak </a> </li>
-  <li><a Moves Trial> Próba mód </a> </li>
   <li><a Maintenance Twins> Ikerjátékok (duplikált) </a> </li>
   </ul>
   
@@ -743,18 +736,14 @@ set helpText(H,Menus) {<h1>scidCommunity menus</h1>
 
   <h3><name Play>Play</name></h3>
   <ul>
-  <li><menu>Serious Game</menu>: Configures and starts a <a SeriousGame>serious game</a>
-  against a <term>UCI</term> chess engine in tournament conditions.</li>
-  <li><menu>Tactical Game</menu>: Configures and starts a <a TacticalGame>tactical game</a>
-  against a chess engine at an adjustable level.</li>
+  <li><menu>Play versus Engine</menu>: Configures and starts a <a PlayVsEngine>game against a chess engine</a>
+  with coaching, time controls, opening books, and ponder support.</li>
   <li><menu>FICS Training</menu>: Configures connection to the <a FICS>Free Internet
   Chess Server</a> (FICS) to play against human opponents or take part in training sessions.</li>
   <li><menu>Training</menu>: Training submenu.</li>
   <ul>
   <li><menu>Openings Training</menu>: Configures <a OpeningTrainer>openings training</a>.</li>
   <li><menu>Tactics Training</menu>: Configures <a TacticsTrainer>tactics training</a>.</li>
-  <li><menu>Review Game</menu>: Starts game review mode.</li>
-  <li><menu>Calvar Training</menu>: Configures <a CalVar>calculation of variations</a> training.</li>
   </ul>
   </ul>
   
@@ -764,7 +753,6 @@ set helpText(H,Menus) {<h1>scidCommunity menus</h1>
   to set up chess engines.</li>
   <li><menu>Start Engine 1</menu>: Starts the first chess analysis engine.</li>
   <li><menu>Start Engine 2</menu>: Starts the second chess analysis engine.</li>
-  <li><menu>Analysis Window</menu>: Opens the <a Engine>analysis window</a>.</li>
   <br>
   <li><menu>Filter Graph</menu>: Opens/closes the <a Graphs Filter>filter graph</a> window.</li>
   <li><menu>Absolute Filter Graph</menu>: Opens/closes the absolute filter graph window.</li>
@@ -883,15 +871,6 @@ set helpText(H,Moves) {<h1>Sakklépések beírása</h1>
   Ctrl-kattintás a forrás- és célnégyzetekre. Az egér bal gombja
   ismét zöldet, a középső sárgát és a jobb egérgombot eredményez
   gombot egy piros nyílban.
-  </p>
-  
-  <h4><name Trial>Próba mód</name></h4>
-  <p>
-  Ha egy játékot tanulsz, és elérsz egy olyan pozíciót, ahol ki szeretnéd próbálni
-  egy alternatív változat a táblán a játék megváltoztatása nélkül, válasszon
-  <b>Próbáld ki a variációt</b> a <menu>Szerkesztés</menu> menüt a próbaverzióba való belépéshez
-  módban. Ebben a módban ideiglenes mozgásokat és módosításokat hajthat végre a
-  játékot, majd térjen vissza az eredeti helyzetbe, amikor kilép a próba módból.
   </p>
   
   <h3><name Mistakes>A hibák kijavítása</name></h3>
@@ -1206,8 +1185,7 @@ set helpText(H,Annotating) {<h1>Játékok megjegyzései </h1>
   <p>
   A scidCommunity segítségével megjegyzéseket fűzhet a játékokhoz. Három típusa van
   megjegyzés, amelyet egy költözés után adhat hozzá: szimbólumok, megjegyzés és
-  variációk. Ez a rész a kézi megjegyzéseket írja le, a motor által támogatott elemzéshez lásd a <a
-  Analysis Annotating>Analysis </a> részt.
+  variációk. Ez a rész a kézi megjegyzéseket írja le.
   </p>
   
   <h3> Szimbólumok és megjegyzések </h3>
@@ -2144,7 +2122,6 @@ set helpText(H,PGN) {<h1>A <a PGN>PGN</a> ablak </h1>
   <li><a PGNChessCom>chess.com</a>: Töltse fel az aktuális játékot a Chess.com webhelyre elemzés céljából </li>
   <li><a PGNLichess>lichess.org</a>: Töltse fel az aktuális játékot a Lichess.org webhelyre elemzés és megosztás céljából </li>
   <li><a PGNChessDB>chessdb Engine Tree </a>: Nyissa meg az aktuális pozíciót a ChessDB.cn felhőadatbázisban </li>
-  <li><a PGNAutoComment>Automatikus megjegyzés </a>: AI kommentár generálása az aktuális pozícióhoz </li>
   </ul>
   Ezek a gombok azonnali hozzáférést biztosítanak a hatékony online eszközökhöz a scidCommunity elhagyása nélkül.
   További részletekért tekintse meg az egyes gombokhoz tartozó súgótémaköröket.
@@ -2408,65 +2385,6 @@ set helpText(H,PGNChessDB) {<h1>PGN ablak: chessdb motorfa gomb </h1>
   </p>
   
   <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
-}
-
-
-set helpTitle(H,PGNAutoComment) "Automatikus megjegyzés gomb"
-set helpText(H,PGNAutoComment) {<h1>PGN ablak: Automatikus megjegyzés gomb </h1>
-  <p>
-  A <b>Auto Comment</b> gomb a <a PGN>PGN</a> ablakban mesterséges intelligenciát használ
-  (Gemini vagy DeepSeek), hogy emberszerű kommentárokat generáljon az aktuális pozícióhoz.
-  </p>
-  
-  <h3> Hogyan kell használni </h3>
-  <p>
-  Kattintson a <b>Auto Comment</b> gombra, hogy megjegyzést generáljon az aktuális lépéshez.
-  A scidCommunity:
-  <ul>
-  <li> Az aktuális pozíció értékelésének lekérése a Lichess vagy ChessDB</li> webhelyről
-  <li> Küldje el a pozícióadatokat és a motorelemzést a kiválasztott AI modellnek </li>
-  <li> A generált kommentár előnézetének megjelenítése </li>
-  <li> Lehetővé teszi a megjegyzés szerkesztését vagy finomítását, mielőtt hozzáadná a játékhoz </li>
-  </ul>
-  </p>
-  
-  <h3> Konfiguráció </h3>
-  <p>
-  Kattintson jobb gombbal a <b>Auto Comment</b> gombra az API-kulcsok konfigurálásához, és válassza a
-  az Ön által preferált LLM-szolgáltató (Gemini vagy DeepSeek).
-  </p>
-  
-  <p><footer>(Frissítve: scidCommunity, 2024. augusztus)</footer></p>
-}
-
-
-set helpTitle(H,AnalysisAutoComment) "Automatikus megjegyzés gomb"
-set helpText(H,AnalysisAutoComment) {<h1> Elemző ablak: Automatikus megjegyzés gomb </h1>
-  <p>
-  A <b>Auto Comment</b> gomb a <a Engine>Engine Window</a> ablakban lehetővé teszi, hogy
-  automatikusan generál AI kommentárt egy teljes játékhoz kötegelt módban.
-  </p>
-  
-  <h3> Hogyan működik </h3>
-  <p>
-  Ha rákattint a gombra, a scidCommunity az egész játékot átvizsgálja megjegyzésekkel ellátott lépésekért
-  (NAG-okkal vagy meglévő megjegyzésekkel mozog). Minden ilyen lépésnél:
-  <ul>
-  <li> Felhőértékeléseket kér le a környezethez </li>
-  <li> Minden létező PGN variációt használ "Ground Truth" motorvonalként </li>
-  <li> Lekérdezi az AI-t, hogy megmagyarázza, miért a javasolt sor a legjobb, vagy miért volt hiba a lejátszott lépés </li>
-  <li> Hozzáfűzi a generált megjegyzést az áthelyezés meglévő megjegyzéseihez </li>
-  </ul>
-  </p>
-  
-  <h3> Használat </h3>
-  <p>
-  Ez a funkció ideális ahhoz, hogy oktató jegyzeteket adjon gyorsan hozzá a már használt játékhoz
-  motorral elemezzük. Tiszteletben tartja a helyi eltéréseket, biztosítva az AI-t
-  a magyarázatok összhangban vannak az Ön konkrét motorelemzésével.
-  </p>
-  
-  <p><footer>(Frissítve: scidCommunity, 2026. március)</footer></p>
 }
 
 
@@ -3240,9 +3158,6 @@ set helpText(H,Engine) {<h1> A motorablakok </h1>
     variációk. </li>
   <li><b> Config</b> <button tb_eng_config>: Megjeleníti vagy elrejti a motorkonfigurációt
     panel. </li>
-  <li><b>Automatikus megjegyzés</b>: Megjegyzést generál az aktuális pozícióhoz
-    a motorelemzés. </li>
-  <li><b> Játék megjegyzés </b>: Megjegyzéseket generál a játék összes pozíciójához.</li>
   </ul>
 
   <h3> Vezérlőelemek </h3>
@@ -3280,48 +3195,6 @@ set helpText(H,Engine) {<h1> A motorablakok </h1>
   </p>
 
   <p> <footer> (Frissítve: scidCommunity, 2026. április) </footer> </p>
-}
-
-
-set helpTitle(H,CalVar) "Variáció számítása"
-set helpText(H,CalVar) {<h1> Az eltérési ablak kiszámítása </h1>
-  <p>
-   Ezt a gyakorlatot Stoyko gyakorlatnak is nevezik.  Az
-   A cél egy összetett pozíció elemzése és minél több hang értékelése
-   sorokat, és mindegyikhez adjon helyes értékelést.
-  </p> 
-  <h3> Konfiguráció </h3> </p>
-  <p>
-  Három paraméter van beállítva:
-  <ul>
-     <li> Az UCI motor, amely különféle vonalakat elemzi </li>
-     <li> Az az idő másodpercben, amelyet a motor a pozíció elemzéséhez használ </li>
-     <li> Az az idő másodpercben, amelyet a motor a felhasználó által beírt sorok elemzéséhez használ </li>
-  </ul>
-  </p>
-
-  <h3> Sorok bevitele </h3> </p>
-  <p>
-  A mozdulatok a szokásos módon a táblán egérkattintással kerülnek be, de azok
-  nem jelenik meg. A sor végén a felhasználónak meg kell adnia
-  kiértékelést a NAG kódokkal ellátott gombok egyikére kattintva.
-  </p>
-
-  <h3> Értékelés ellenőrzése </h3>
-  <p>
-  Minden alkalommal, amikor egy sor értékelést kap, a motor kiszámítja azt
-  értéket, és fűzze hozzá a sort és a pontszámot közvetlenül a felhasználói is alá.
-  </p>
-
-  <h3> Kész a pozícióval </h3>
-  <p>
-   Ha a felhasználó úgy gondolja, hogy megtalálta az összes legjobb sort, nyomja meg a <term>Kész
-   pozíció</term> hozzá lesz fűzve a játékhoz (<term> megjegyzéssel
-   line</term>), azok a sorok, amelyek pontszáma magasabb, mint a legjobb sor
-   a felhasználó által beírt.
-  </p>
-
-  <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
 }
 
 
@@ -4413,52 +4286,6 @@ set helpText(H,Book) {<h1>Book window</h1>
 }
 
 
-set helpTitle(H,TacticalGame) "Taktikai játék ablak"
-set helpText(H,TacticalGame) {<h1>Tactical game window</h1>
-  <p>
-  Játssz egy taktikai játékot egy ellenfelet szimuláló motor ellen a
-  adott Elo minősítést.  The opponent is played by Phalanx and the coach
-  by any UCI engine the user has configured. A megfelelő motorokat automatikusan kiválasztják
-  neveket, és helyesen kell beállítani (ez az alapértelmezett, amikor
-  scidCommunity is installed).
-  </p>
-  <p>
-  <b>Megjegyzés</b>, hogy a Phalanx motor egy speciális változata
-  szükséges. Ez a speciális verzió a scidCommunity csomaggal érkezik.
-  </p>
-  <p>
-  The following parameters must be configured :
-  <ul>
-  <li><term> Rögzített szint </term>: fix Elo besorolást állít be az ellenfél számára </li>
-  <li><term> Véletlenszerű szint </term>: kiválaszt egy véletlenszerű szintet a
-  a bal és jobb csúszka által megadott minimális és maximális szint
-  ill.
-  </li>
-  <li><term>Opening:</term>
-  <ul>
-     <li><term> Új játék indítása </term>: új játékot indít egy
-     véletlenszerű nyitás. </li>
-     <li><term> Kezdje a jelenlegi pozícióból </term>: kezdődjön a játék
-     with the current board position.</li>
-     <li><term> Specifikus nyitás </term>: az ellenfél egy
-     konkrét nyílás, amely az alábbi listából választható ki. Ez van
-     useful for opening training.</li>
-  </ul>
-  <li><term> A motorelemzési idő korlátozása </term> lehetővé teszi a motor által használt idő korlátozását
-  coach to check the players moves for errors. Ha ez az idő nem
-  korlátozott, hogy az edző a háttérben gondolkodjon. </li>
-  </ul>
-  <p>Tipp: Ha bekapcsolja a <a Graphs>pontgrafikont </a>, láthatja az időhasználatot és a pozíció értékelését a játék során.</p>
-  <p> Taktikai játék indításához nyomja meg a <term>Play</term></p> gombot. 
-
-  <p><b>Megjegyzés</b> hasonló funkciót lehet elérni egy
-  <a SeriousGame>komoly játék </a> bármely UCI-motor ellen, amely lehetővé teszi
-  for limiting its strength.
-  </p>
-  <p> <footer> (Frissítve: scidCommunity, 2026. április) </footer> </p>
-}
-
-
 set helpTitle(H,OpeningTrainer) "Nyitó tréner"
 set helpText(H,OpeningTrainer) {<h1>Opening Trainer</h1>
   <p>
@@ -4592,105 +4419,6 @@ set helpText(H,OpeningTrainer) {<h1>Opening Trainer</h1>
 }
 
 
-set helpTitle(H,SeriousGame) "Komoly játékablak"
-set helpText(H,SeriousGame) {<h1> Komoly játékablak </h1>
-  <p>
-  Komoly játékok bármelyik <term>UCI</term> motorkészlet ellen játszhatók
-  fel a scidCommunity-vel való használatra. Az összes lehetséges ellenfél listája az
-  a <term>Game configuration</term> ablak tetején található. A
-  gomb <term> Az UCI motor konfigurálása </term> emellett hozzáférést biztosít
-  a motor paramétereihez. Alapértelmezés szerint úgy vannak beállítva, mint a
-  <a Engine Configure>motor konfiguráció </a>.
-  </p>
-  <p>
-  Ezután a nyitók közül választhatjuk ki a használni kívánt könyvet
-  a scidCommunity számára elérhető könyvek. Törölje a <term>Könyv használata </term> négyzet bejelölését
-  letiltja a nyitókönyv használatát, és a motor elindul
-  a lépések kiszámítása már az elejétől fogva.
-  </p>
-  <p>
-  A szekció <term>Time mode </term> lehetővé teszi az időzítés beállítását
-  a motort. Itt többféle beállítás lehetséges:
-  <ul>
-     <li><term>Idő + bónusz</term> a teljes időt határozza meg
-     játék és egy lehetséges lépésenkénti növekmény (Fisher óra). A
-     alapértelmezés szerint 5 perc játékonként és 10 másodperces lépésenként
-     mozog, ami a Blitz játékok szokásos beállítása. Vegye figyelembe, hogy a
-     A fekete-fehér idők egymástól függetlenül állíthatók be. Ez lehetővé teszi
-     hogy rövid időt állítson be a motornak, és hosszabb időt adjon
-     gondolkodási ideje a játékosnak, és ezzel erősítve a
-     a játékosok a lehetőségeket elemzik, miközben gyengítik a motorokat
-     képességek esetén <term> Az állandó gondolkodás </term> ki van kapcsolva (lásd
-     alább).
-     </li>
-
-     <li><term> A rögzített mélység </term> nem állítja be a játékonkénti időt, de
-     azt a mélységet, amelyet a motor féllépésekkel számít ki. Ahogy ez
-     letiltja a mélyebb számítás lehetőségét, ha szükséges, a
-     számítógép nem fog látni bizonyos társokat és kombinációkat, a motort
-     gyengébben játszhat, és így jobb partnert kínálhat az edzéshez
-     célokra.
-     <p>
-     <b>Megjegyzés </b>: egyes, különösen a kereskedelmi motorok ezt is kínálják
-     gyengítik erejüket az Elo egységekben. Valószínűleg ez a
-     megfelelőbb algoritmus, mint a keresési mélység korlátozása. A scidCommunityben
-     az ilyen játékokat a következő néven is kínálják: <a TacticalGame> Taktikai játékok </a>
-     a szabad Phalanx motor ellen.
-     </p>
-     </li>
-
-     A <li><term>Nodes</term> hasonló a keresési mélység korlátozásához,
-     de itt a motornak egy bizonyos értékelése után mozognia kell
-     pozíciók száma. (Az alapértelmezett érték 10 000.)
-     </li>
-
-     <li><term>Másodpercek lépésenként </term> lehetővé teszi, hogy a motor egy
-     egy adott pozícióhoz maximum bizonyos ideig. Néhány
-     a motorok bizonyos körülmények között gyorsabban fognak mozogni, de igen
-     ne lépje túl az itt megadott határidőt. Mint <term> Fix mélység </term>
-     és <term>Nodes</term> ez korlátozza a motorok lejátszását is
-     ereje, de elég érzékeny játékmenetet is ad.
-     </li>
-  </ul>
-  </p>
-  <p>
-  Komoly játékok kezdődhetnek az aktuális tábla pozícióból, ha a doboz
-  <term> Indítás az aktuális pozícióból </term> be van jelölve. Ez lehetővé teszi
-  pl. meghatározott középső játékhelyzetek kijátszására, amelyek egy
-  nyitás.
-  </p>
-  <p>
-  <term> Állandó gondolkodás </term> (néha töprengésnek is nevezik)
-  lehetővé teszi, hogy a motor kiszámítsa a játékosok idejét. Ha nincs bejelölve, a
-  A motor leállítja a pozíció elemzését, ha a játékos rendelkezik a lépéssel.
-  Ha a játékot fix időre állítják be lépésenként, ez gyengíti a
-  motor. Másrészt a motor azonnal megmozdulhat, ha a
-  játékos megtette a lépést, ami a játékosok idejét elemezve.
-  </p>
-  <p>
-  <term> Edző néz</term> párbeszédet nyit, és felajánlja, hogy vegyen részt
-  visszalépés, ha a játékos hibát követett el (a motorok miatt
-  utolsó lépésének értékelése).
-  </p>
-  <p>
-  A nyílások betanítására <term>Speciális nyílás </term> lehet
-  ellenőrizve. Az alábbi listában kiválaszthatja a lejátszani kívánt nyitást. A
-  akkor a játékosnak követnie kell a választott vonalat, különben a scidCommunity megkérdezi
-  ha vissza kellene venni a költözést.
-  </p>
-
-  <p>
-  Miután beállította a játék összes paraméterét és megnyomta a Play gombot
-  gombot, a scidCommunity beállítja az ellenfél motorját mutatja az órákat és
-  indítsa el a játékot. A játékos nem mozdulhat az órákig
-  jelennek meg. Vegye figyelembe, hogy eltarthat egy ideig, amíg a sakkmotor működésbe lép
-  indítsa el és inicializálja megfelelően.
-  </p>
-
-  <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
-}
-
-
 set helpTitle(H,TacticsTrainer) "Képzés: Taktika"
 set helpText(H,TacticsTrainer) {<h1> Képzés: Taktika </h1>
   <p>
@@ -4767,8 +4495,7 @@ set helpText(H,FindBestMove) {<h1> Edzés: Találd meg a legjobb mozgást </h1>
   <p>
   Amikor sakkmotorral ad megjegyzéseket a játékokhoz, a motor kereshet
   taktikai lehetőségek egy játékon belül. Ezt beállítással lehet elérni
-  <term>Jelölje meg a taktikai gyakorlatot </term> az elemzésből elérhető <a
-  Analysis>Annotation</a> ablakban. Abban az esetben, ha a
+  <term>Jelölje meg a taktikai gyakorlatot </term>. Abban az esetben, ha a
   taktikai lehetőséget talál, a scidCommunity ezután megjelöli a játékot a
   <term>T</term> jelölje meg (Tactics), és adjon hozzá egy speciális megjegyzést, amely az
   értékelni ebben a gyakorlatban.
@@ -5179,8 +4906,7 @@ set helpText(H,HardwareConfig) {<h1>Külső hardver csatlakoztatása </h1>
   <ul>
      <li><term>Engine parancs</term>: A program neve
      vezetőmotorként használható. Teljesen minősített név lehet
-     szükséges, mint egy <name Analysis
-     List>sakkmotor </a> konfigurációjában. (Pl. a DGT illesztőprogramja Linuxon
+     szükséges, mint egy <a Engine>sakkmotor </a> konfigurációjában. (Pl. a DGT illesztőprogramja Linuxon
      A rendszert általában <term>dgtdrv2.i686</term> hívják.)
      </li>
      <li><term> Motorparaméter </term>: Az ebben a mezőben megadott szöveg
@@ -5377,48 +5103,6 @@ set helpText(H,InputEngine) {<h1> Bemeneti motor meghajtó konzol </h1>
    </p>
 
 
-  <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
-}
-
-
-set helpTitle(H,ReviewGame) "Játék áttekintése"
-set helpText(H,ReviewGame) {<h1>Játék áttekintése </h1>
-   <p>
-	Ez a funkció egy játék tanulmányozására szolgál, ami azt jelenti, hogy ezt kell tennie
-	próbálja meg kitalálni a meccs közben eljátszott mozdulatokat. Tehát először nyissa meg a
-	játékot bármely scidCommunity alapjáról, és adja meg ezt a függvényt a paranccsal
-	<b>Tekintse át a játékot </b> a <b>Play</b> menüben.  Mint általában, játszani
-	feketével először fordítsd meg a táblát (mindig alulról játszol
-	a tábla).
-   </p>
-	<p>
-	A hatékony edzés érdekében a következő beállításokat kell beállítani
-	letiltva:
-	<ul>
-		<li>Utolsó lépés megjelenítése (Opciók / Mozgatások / Utolsó lépés kiemelése) </li>
-		<li> Következő lépés megjelenítése (Opciók / Játékinformációk / Következő lépés elrejtése) </li>
-		<li>PGN ablak </li>
-	</p>
-A folyamat a következő:
-<ul>
-<li> – a motorok elgondolkoznak a játék közben játszott mozgáson </li>
-<li> - a motor mérlegeli a pozíciót, és megtalálja a legjobb lépést </li>
-<li> – a felhasználó ezután beléphet a lépésébe </li>
-<li> – a motor töpreng a felhasználó által játszott mozgás közben </li>
-</ul>
-Ha a felhasználó által végrehajtott lépés vagy a ténylegesen megtett lépés
-a játék során vagy a motor által választott lépés, vagy olyan lépés, amelynek pontszáma
-közel van a motor által talált legjobb mozgáshoz (a határhibával
-a felhasználó által meghatározott), akkor a lépés jónak minősül. Ha
-a felhasználó nem ért egyet azzal a motorral, hogy használhatja a <b>hosszabbított időt </b>
-gombot a motor elemzésének megerősítéséhez.
-<p>
-<b>Megjegyzések:</b> 
-<ul>
-<li>- A játék áttekintése előtt ki kell választani az oldalt </li>
-<li> – A felhasználó mindig a tábla aljáról játszik </li>
-</ul>
-</p>
   <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
 }
 

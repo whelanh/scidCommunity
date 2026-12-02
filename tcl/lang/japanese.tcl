@@ -102,8 +102,6 @@ menuText A EditFirst "最初のバリエーションを作る" 5 \
   {バリエーションをリストの先頭に昇格させる}
 menuText A EditMain "メインラインへのバリエーション推進" 21 \
   {バリエーションをメインラインとして推進する}
-menuText A EditTrial "バリエーションを試す" 0 \
-  {ボード上のアイデアをテストするためのトライアルモードの開始/停止}
 menuText A EditStrip "ストリップ" 3 {このゲームからコメントやバリエーションを削除する}
 menuText A EditUndo "元に戻す" 0 {最後のゲーム変更を元に戻す}
 menuText A EditRedo "やり直し" 0 {最後のゲーム変更をやり直す}
@@ -164,10 +162,13 @@ menuText A PlayTournament "トーナメントをプレイ..." 0 \
 # Search Menu:
 menuText A Search "検索" 0
 menuText A SearchReset "フィルターをリセット" 0 {すべてのゲームが含まれるようにフィルターをリセットします}
+menuText A SearchResetAll "開いているすべてのデータベースのフィルターをリセット" 0 {開いている各データベースのフィルターにすべてのゲームを含めます}
 menuText A SearchNegate "ネゲートフィルター" 0 {フィルタを無効にして、除外されたゲームのみを含めます}
 menuText A SearchCurrent "現在のボード..." 0 {現在のボード位置を検索します}
 menuText A SearchHeader "ヘッダ..." 0 {ヘッダー（選手、イベントなど）情報から検索}
 menuText A SearchMaterial "素材・柄..." 0 {材質や基板パターンを探す}
+menuText A SearchMoves "移動..." 0 {メインライン内の一連の動きを検索する}
+menuText A SearchCQL "CQL..." 0 {Chess Query Language クエリで検索}
 menuText A SearchComments "コメントを検索..." 0 {現在のフィルターでゲームのコメントを検索します}
 menuText A SearchUsing "ファイル検索を使用しています..." 0 {SearchOptions ファイルを使用して検索する}
 
@@ -247,14 +248,13 @@ menuText A ToolsTracker "ピーストラッカー"  6 {ピーストラッカー�
 menuText A ToolsTraining "トレーニング"  0 {トレーニングツール (戦術、オープニングなど)}
 menuText A ToolsPlayVsEngine "プレイ対エンジン"  0 {チェスエンジンと対戦する}
 menuText A ToolsTrainOpenings "開口部"  0 {レパートリーを持ってトレーニングする}
-menuText A ToolsTrainReviewGame "ゲームのレビュー"  0 {ゲームでの動きを推測する}
 menuText A ToolsTrainTactics "戦術"  0 {戦術を解決する}
-menuText A ToolsTrainCalvar "変動の計算"  0 {バリエーション計算トレーニング}
 menuText A ToolsTrainFindBestMove "最善の手を見つける"  0 {最善の手を見つける}
 menuText A ToolsTrainFics "FICS でプレイする"  0 {freechess.org でプレイする}
 menuText A ToolsEngineTournament "エンジントーナメント"  0 {チェス エンジン間でトーナメントを開始する}
 menuText A ToolsTimeAnalysis "時間分析" 0 {現在のゲームの時間グラフを表示します}
 menuText A ToolsBookTuning "ブックチューニング" 0 {ブックチューニング}
+menuText A ToolsCtgConvert "CTG を OBR に変換..." 0 {ChessBase CTG ブックを OpenBook Rich (.obr) ブックに変換する}
 menuText A ToolsRapidAnnotate "スコアグラフから注釈を付ける" 0 {エンジン スコア グラフの評価と注釈を現在のゲームに書き込みます (Ctrl+Shift+A)}
 menuText A ToolsDownloadTWIC "TWIC ゲームをダウンロード" 0 {最新の The Week In Chess (TWIC) ゲームをダウンロード}
 menuText A ToolsConnectHardware "ハードウェアを接続する" 8 {外部ハードウェアを接続する}
@@ -289,6 +289,8 @@ menuText A ToolsExpFilterRTF "フィルターを RTF ファイルにエクスポ
 menuText A ToolsImportOne "1 つの PGN ゲームをインポート..." 0 \
   {PGN テキストからゲームをインポートする}
 menuText A ToolsImportFile "PGN ファイルからゲームをインポート..." 7 {PGN ファイルからゲームをインポートする}
+menuText A ToolsConvertFolder "フォルダーを Scid データベースに変換..." 0 \
+  {フォルダー内の各 PGN および ChessBase ファイルから Scid データベースを作成します}
 menuText A FileImportRTF "RTF ゲームをインポート..." 0 \
   {scidCommunity によって作成された RTF ファイルからゲームをインポートする}
 menuText A ToolsStartEngine1 "エンジン1を開始" 13  {エンジン1を始動します}
@@ -298,6 +300,7 @@ menuText A ToolsCaptureBoard "現在のボードをキャプチャ..." 5  {現�
 # Play menu
 menuText A Play "遊ぶ" 0
 menuText A LichessPuzzles "リチェスパズル" 0 {Lichess パズルをインタラクティブに解く}
+menuText A Woodpecker "キツツキ法" 0 {サイクルで戦術を訓練する: 同じセットで、毎回より速く}
 
 # --- Correspondence Chess
 menuText A CCResign "投了" 1 {辞任（電子メールではない）}
@@ -314,6 +317,8 @@ translate A OptionsBGW {正方形のテクスチャを選択する}
 translate A OptionsBoardGraphicsText {白と黒の四角形のグラフィック ファイルを選択します。}
 menuText A OptionsBoardNames "私のプレイヤー名..." 0 {プレイヤー名を編集する}
 menuText A OptionsExport "輸出中" 0 {テキストエクスポートオプションを変更する}
+menuText A OptionsExportPGNText "PGN ファイルのテキスト" 0
+menuText A OptionsExportHTMLText "HTMLファイルのテキスト" 0
 menuText A OptionsFonts "フォント" 0 {フォントを変更する}
 menuText A OptionsFontsRegular "通常" 0 {通常のフォントを変更する}
 menuText A OptionsFontsMenu "メニュー" 0 {メニューのフォントを変更する}
@@ -357,6 +362,7 @@ menuText A OptionsMovesGlossOfDanger "色分けされた危険の光沢" 0 {色�
 translate A OptionsGlistWheelRows {ホイールノッチあたりの列数}
 translate A OptionsMovesTreeDepth {デフォルトのツリーウィンドウの移動深さ}
 translate A OptionsMovesEnginePvLength {エンジンPV表示長}
+translate A OptionsMovesEngineHistory {エンジンの検索履歴を表示する}
 menuText A OptionsNumbers "数値の形式" 0 {数値形式を選択します}
 menuText A OptionsTheme "テーマ" 0 {インターフェースの外観を変更する}
 menuText A OptionsWindows "窓" 0 {ウィンドウのオプション}
@@ -365,6 +371,7 @@ menuText A OptionsResources "リソース..." 0 {リソース ファイルとフ
 menuText A OptionsWindowsDock "ドックウィンドウ" 0 {ウィンドウをドックします (再起動が必要です)}
 menuText A OptionsWindowsSaveLayout "レイアウトの保存" 0 {レイアウトの保存}
 menuText A OptionsWindowsRestoreLayout "レイアウトを復元する" 0 {レイアウトを復元する}
+menuText A OptionsLayoutDefault "1 (デフォルト)" 0
 menuText A OptionsWindowsShowGameInfo "ゲーム情報を表示" 0 {ゲーム情報を表示}
 menuText A OptionsWindowsAutoLoadLayout "最初のレイアウトを自動ロードする" 0 {起動時に最初のレイアウトを自動ロードする}
 menuText A OptionsECO "ECOファイル" 7 {ECO分類ファイルをロードする}
@@ -498,11 +505,11 @@ translate A LichessPuzzlesViewSolution {ソリューションを見る}
 translate A LichessPuzzlesHintMsg {%s の作品を見てください。}
 translate A LichessPuzzlesSolutionMsg {解決策:\n%s}
 translate A LichessPuzzlesDifficulty {困難：}
-translate A LichessPuzzlesDiffEasiest {最も簡単な}
-translate A LichessPuzzlesDiffEasiestThenNormal {最も簡単、次に普通}
-translate A LichessPuzzlesDiffNormal {普通}
-translate A LichessPuzzlesDiffNormalThenHardest {普通、それから最も難しい}
-translate A LichessPuzzlesDiffHardest {最も難しい}
+translate A LichessPuzzlesDiffEasiest {非常に易しい}
+translate A LichessPuzzlesDiffEasier {易しい}
+translate A LichessPuzzlesDiffNormal {通常}
+translate A LichessPuzzlesDiffHarder {難しい}
+translate A LichessPuzzlesDiffHardest {非常に難しい}
 translate A LichessPuzzlesColor {としてプレイします:}
 translate A LichessPuzzlesNextColor {次のパズルの色:}
 translate A LichessPuzzlesSideToMove {移動する側}
@@ -517,6 +524,233 @@ translate A LichessPuzzlesClock {クロック}
 translate A LichessPuzzlesRated {評価済み}
 translate A LichessPuzzlesGame {ゲーム}
 translate A LichessPuzzlesNoNew {これらの設定では新しいパズルが見つかりません。\n\nテーマ、難易度、またはパズルの色を変更してみてください。}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate A WoodpeckerTitle {キツツキ法}
+translate A WoodpeckerColName {セット}
+translate A WoodpeckerColExercises {演習}
+translate A WoodpeckerColCycle {サイクル}
+translate A WoodpeckerColProgress {このサイクル}
+translate A WoodpeckerColLast {最後のセッション}
+translate A WoodpeckerColDays {日数}
+translate A WoodpeckerColTime {解決時間}
+translate A WoodpeckerColResults {解決/失敗}
+translate A WoodpeckerColPct {スコア}
+translate A WoodpeckerColDate {日付}
+translate A WoodpeckerColDuration {間隔}
+translate A WoodpeckerColPoints {ポイント}
+translate A WoodpeckerNew {新しいセット...}
+translate A WoodpeckerOpenDatabase {パズルデータベースを開く}
+translate A WoodpeckerTrain {電車}
+translate A WoodpeckerEvaluate {評価する...}
+translate A WoodpeckerStats {統計}
+translate A WoodpeckerDelete {消去}
+translate A WoodpeckerContinue {続行（入力）}
+translate A WoodpeckerSessionOptions {セッション}
+translate A WoodpeckerAutoPause {各エクササイズの後に一時停止する}
+translate A WoodpeckerNoIdlePause {アイドル状態のときに一時停止しないでください (時計は動き続けます)}
+translate A WoodpeckerPausedAfter {練習後は休憩。ソリューションをステップ実行し、続行 (Enter) を押します。}
+translate A WoodpeckerPause {一時停止}
+translate A WoodpeckerResume {再開する}
+translate A WoodpeckerEnd {セッションを終了する}
+translate A WoodpeckerNoSets {まだセットがありません: Lichess] からさらにダウンロードするか、PGN ブックを使用するには、Scid に含まれるパズルから始めるには、[新しいセット] を押します。}
+translate A WoodpeckerUnrated {%d/%d の演習には ! がありません。 /!!マーク: セットを評価してボーナスを獲得します (以前のセッションも再スコアされます)。}
+translate A WoodpeckerCycleOver {サイクル %d が完了しました。 %sまで休憩し、その後、半日の次のサイクルが始まります。}
+translate A WoodpeckerCycleLine {サイクル %d: %d/%d 完了、予定日数 %d、期限 %s。}
+translate A WoodpeckerQuotaLine {今日: %d/%d の演習。}
+translate A WoodpeckerQuotaRaised {少し遅れています。今日の目標は %d の代わりに %d。}
+translate A WoodpeckerDeadlineMoved {休憩の後、期限は %d 日移動し、%s になりました。 1 日の目標は %d です。}
+translate A WoodpeckerOverStretch {サイクルは計画の長さの 2 倍に達しました。期限は %s のままで、1 日の目標は %d です。}
+translate A WoodpeckerDeleteAsk {セット「%s」をデータベースと統計とともに削除しますか?}
+translate A WoodpeckerNewTitle {新しいキツツキセット}
+translate A WoodpeckerName {名前}
+translate A WoodpeckerFromLichess {Lichess のパズル}
+translate A WoodpeckerFromPuzzles {Scid に含まれるパズル (グレード付き Lichess パズル)}
+translate A WoodpeckerAdvanced {高度な}
+translate A WoodpeckerUseLichess {付属のセットの代わりに Lichess からパズルを入手してください}
+translate A WoodpeckerPicking {パズルを選択中...}
+translate A WoodpeckerShortAsk {のみ %d の %d 要求されたパズルは、Scid に含まれているパズルの中からあなたのレベルに応じて残されます。
+
+もう一方をダウンロード %d リッチスから？
+
+いいえ: セットは見つかったパズルを使用して作成されます。}
+translate A WoodpeckerNoPuzzles {このレベル、テーマ、サイドにはパズルはありません。}
+translate A WoodpeckerCount {演習}
+translate A WoodpeckerDifficulty {困難}
+translate A WoodpeckerTheme {テーマ}
+translate A WoodpeckerThemeMix {混合（推奨）}
+translate A WoodpeckerColor {側}
+translate A WoodpeckerColor_both {両方}
+translate A WoodpeckerColor_white {白}
+translate A WoodpeckerColor_black {黒}
+translate A WoodpeckerToken {Lichess トークン}
+translate A WoodpeckerFromFile {PGN または Scid データベース (書籍など)}
+translate A WoodpeckerFileHelp {セットアップポジションから始まる各ゲームは練習になります。メインラインが解決策であり、バリエーションは無視されます。著者の！そして ！！保管されています。}
+translate A WoodpeckerDays1 {最初のサイクル (日)}
+translate A WoodpeckerRestDays {サイクル間の休憩（日）}
+translate A WoodpeckerDaysHelp {後の各サイクルでは、前のサイクルの半分の日数が取得されます。目的は、各サイクルの解決時間を半分にすることです。}
+translate A WoodpeckerLoad {1 日に約 %d のエクササイズを %d 日間続けます。}
+translate A WoodpeckerLoadOneDay {すべての %d 演習を 1 日で実行します。}
+translate A WoodpeckerLoadLeft {について %d のための一日の練習 %d 残り日数。}
+translate A WoodpeckerCircle {内輪…}
+translate A WoodpeckerCircleTitle {内円}
+translate A WoodpeckerCircleIntro {セット全体をプレイするには時間が足りないですか?最初のエクササイズだけを残しておきます。それがあなたのサイクルとなり、通常の休息日と統計を使用して、好きなだけ繰り返すことができます。何も削除されません。他の演習は、どのように処理するかを決定するまで待機します。}
+translate A WoodpeckerCircleSize {サークルでの練習}
+translate A WoodpeckerCircleOf {%dの}
+translate A WoodpeckerCircleDaysLeft {サイクル %d の残り日数}
+translate A WoodpeckerCircleDaysNext {サイクル %d の日数}
+translate A WoodpeckerCircleRest {他の %d の演習:}
+translate A WoodpeckerCircleKeep {このセットに閉じ込めておきます}
+translate A WoodpeckerCircleMove {今すぐ新しいセットに移動してください}
+translate A WoodpeckerCircleGive {付属のパズルに戻してください}
+translate A WoodpeckerCircleKeepHelp {推奨。彼らは ! を持ってセットに残ります。そして ！！そしてサイクルから外されてしまいます。後で「内側の円...」でそれらを開きます。その後、それらは円の後に来ます。}
+translate A WoodpeckerCircleMoveHelp {彼らは独自のセットとなり、独自のスケジュールでトレーニングされます。このセットは円だけを保持します。}
+translate A WoodpeckerCircleGiveHelp {彼らはこのセットを永久に残し、新しいセットで再び引くことができます。それらに関する統計は残ります。}
+translate A WoodpeckerCircleOpenNow {このサイクルはサークルを終了し、%d の開いた演習に進みます。以降の各サイクルではその順序が維持されます。つまり、最初の円、次に他の円です。}
+translate A WoodpeckerCircleOpenNext {サイクル %d から、各サイクルにはすべての %d 演習が含まれます。最初にサークル、次に開いた演習があります。}
+translate A WoodpeckerCircleNewName {新しいセットの名前}
+translate A WoodpeckerCircleStart {サークルを始める}
+translate A WoodpeckerCircleState {このセットは、内側のサークルを訓練します: 最初の %d 演習です。他の %d はロックされています。彼らに何が起こるべきでしょうか？}
+translate A WoodpeckerCircleOpenHere {サークルの後にこのセットで開きます}
+translate A WoodpeckerCircleOpenMove {新しいセットに移動します}
+translate A WoodpeckerCircleOpenGive {付属のパズルに戻してください}
+translate A WoodpeckerCircleOpen {開ける}
+translate A WoodpeckerCircleGiveAsk {%d の演習を付属のパズルに戻しますか?彼らはこのセットを永久に残し (統計は残ります)、新しいセットで再び引くことができます。}
+translate A WoodpeckerCirclePart {%s、パート 2}
+translate A WoodpeckerCircleNote {内側のサークル: 最初の %d 演習をトレーニングします。 %d さらに多くのものがロックされています (内側の円... を開くには)。}
+translate A WoodpeckerCircleNone {このサイクルは内輪にとっては演習が少なすぎます。}
+translate A WoodpeckerCircleMoved {%d の演習は新しいセット「%s」に移動されました。}
+translate A WoodpeckerDanger {危険地帯}
+translate A WoodpeckerReset {統計をリセット...}
+translate A WoodpeckerResetTitle {統計をリセットする}
+translate A WoodpeckerResetAsk {まるで新規のように「%s」をサイクル 1 から再度開始しますか?
+
+これまでの統計 (%d でプレイした演習) は削除されずにセットのフォルダーにアーカイブされます。「統計を復元」すると統計が戻ります。演習とその !そして ！！そのままでいてください。内側の円が削除されるため、サイクルは再びセット全体になります。}
+translate A WoodpeckerResetDo {リセット}
+translate A WoodpeckerRestore {%s の統計を復元します...}
+translate A WoodpeckerRestoreAsk {%s に関して保管されていた統計を元に戻しますか?}
+translate A WoodpeckerRestoreSwap {現在の演習 (%d で実行された演習) は元の場所に保管されるため、元に戻すことができます。}
+translate A WoodpeckerCreate {作成する}
+translate A WoodpeckerBadNumber {有効な数値ではありません: %s}
+translate A WoodpeckerNoDifficulty {少なくとも 1 つの難易度と演習の数を選択してください。}
+translate A WoodpeckerDownloading {Lichess からパズルをダウンロードしています...}
+translate A WoodpeckerBuilding {セットのデータベースを構築しています...}
+translate A WoodpeckerCreateFailed {セットを作成できませんでした:
+%s}
+translate A WoodpeckerCreated {作成されたセット: %d 演習。}
+translate A WoodpeckerFewer {リッチスがくれた %d の %d パズルを求められました。}
+translate A WoodpeckerNoFile {%s を読み取れません}
+translate A WoodpeckerSkipped {%d ゲームがスキップされました (セットアップ ポジションなし、または移動なし)。}
+translate A WoodpeckerMarksIncluded {キーが動く！そして ！！はすでにマークされているので、開始できます。メニューから独自のエンジンを使用してセットを評価することもできます。}
+translate A WoodpeckerEvalRecommended {今すぐレビューで評価してみませんか？強くお勧めします: キーの動きをマークします。と !! でボーナスポイントが獲得できます。エクササイズごとに約 1 秒かかりますが、後で行うこともできます。}
+translate A WoodpeckerLevel_easiest {最も簡単な}
+translate A WoodpeckerLevel_easier {より簡単に}
+translate A WoodpeckerLevel_normal {普通}
+translate A WoodpeckerLevel_harder {もっと強く}
+translate A WoodpeckerLevel_hardest {最も難しい}
+translate A WoodpeckerEvalBusy {評価はすでに実行されています。}
+translate A WoodpeckerSomeAnnotated {注釈はすでに存在します %d の %d 演習。他の項目をレビューで完了しますか、それともすべてをレビューで上書きしますか?}
+translate A WoodpeckerComplete {レビューを完了する}
+translate A WoodpeckerOverwrite {レビューで上書き}
+translate A WoodpeckerAllAnnotated {すべての %d 演習にはすでに注釈が付けられているため、レビューはオプションです。著者のマークをレビューのマークで上書きしますか?}
+translate A WoodpeckerKeep {注釈を保存しておく}
+translate A WoodpeckerEvaluating {セットを評価しています...}
+translate A WoodpeckerEvalPhase_deep {復習：解決策を探す}
+translate A WoodpeckerEvalPhase_shallow {復習：どの動きが明らかか}
+translate A WoodpeckerEvalPhase_write {マークを書く}
+translate A WoodpeckerEvalDone {評価完了: %d 演習。 %d はマーク付きで移動します!および %d に !! マークが付いているものは、%d のうち移動して見つけます。}
+translate A WoodpeckerNoEngine {UCI エンジンが構成されていません ([ツール] > [エンジン])。}
+translate A WoodpeckerEvalAsk {このエンジンを使用して %d 演習を評価します。}
+translate A WoodpeckerOtherMode {もう一つのトレーニングやゲームはボードを使用することです。}
+translate A WoodpeckerDatabaseBusy {別のゲームまたはトレーニングがボードを使用している間は、セットのデータベースを読み取ることはできません。完了してから、もう一度試してください。}
+translate A WoodpeckerDatabaseUnsaved {セットのデータベースには保存されていない変更があります。続行する前に、それらを保存するか破棄してください。}
+translate A WoodpeckerNoSlot {セッション用の空きデータベース スロットがありません。データベースを閉じて、再試行してください。
+(%s)}
+translate A WoodpeckerRestAsk {残りの日は %s に終了します。とにかくサイクル %d を開始しますか?}
+translate A WoodpeckerUnratedShort {%d の演習は評価されません。そこでは行数のみがカウントされます。}
+translate A WoodpeckerRes1 {解決しました}
+translate A WoodpeckerRes2 {失敗した}
+translate A WoodpeckerPacePer {エクササイズごとに}
+translate A WoodpeckerPaceTarget {ターゲット %s s}
+translate A WoodpeckerCardStreak {ストリーク}
+translate A WoodpeckerCardPoints {ポイント}
+translate A WoodpeckerCardDeadline {締め切り}
+translate A WoodpeckerStreakSub {連続して掃除する}
+translate A WoodpeckerPointsSub {可能性のあるものの}
+translate A WoodpeckerDaysLeft {残り日数}
+translate A WoodpeckerExercise {演習 %d/%d}
+translate A WoodpeckerWhiteToMove {移動する白}
+translate A WoodpeckerBlackToMove {移動する黒}
+translate A WoodpeckerYourMove {あなたの動き。}
+translate A WoodpeckerSolved {解決しました！}
+translate A WoodpeckerFailed {失敗した。}
+translate A WoodpeckerPoints {+%s / %s}
+translate A WoodpeckerNoMarks {(未評価: !/!! ボーナスはまだありません)}
+translate A WoodpeckerQuotaDone {今日の目標達成しました！続行するか、セッションを終了します。}
+translate A WoodpeckerSolutionShown {ボードまたはカード上のソリューションをステップ実行し、Enter キーを押します。}
+translate A WoodpeckerPaused {一時停止しました。}
+translate A WoodpeckerAutoPaused {一時停止: 2 分間動きません。離れている時間はカウントされません。}
+translate A WoodpeckerSessionOver {セッション終了}
+translate A WoodpeckerCycleComplete {サイクル %d が完了しました!}
+translate A WoodpeckerSumDate {日付}
+translate A WoodpeckerSumDuration {間隔}
+translate A WoodpeckerSumExercises {演習が完了しました}
+translate A WoodpeckerSumPoints {%s/%s ポイント}
+translate A WoodpeckerSumAvg {エクササイズごとの平均}
+translate A WoodpeckerSumQuota {今日の目標}
+translate A WoodpeckerSumCompare {前のサイクルに対して: %d 高速化、%d 低速化、%d エラー修正、%d 新規エラー。}
+translate A WoodpeckerSumReview {復習するには: 演習 %s}
+translate A WoodpeckerCyclesTitle {サイクル}
+translate A WoodpeckerSessionsTitle {セッション}
+translate A WoodpeckerStatsNote {ポイントは評価マークを使用します %d。以前のセッションは同じマークで再スコアされるため、サイクルは公平に比較​​されます。}
+translate A WoodpeckerNoData {まだサイクルがありません}
+translate A WoodpeckerChartLegend {バー: 解決時間 破線: ターゲット (前のサイクルの半分)}
+translate A WoodpeckerTagline {同じセットを何度も繰り返し、毎回速く解きます。}
+translate A WoodpeckerExit {セッションから退出する}
+translate A WoodpeckerMore {さらなる演習}
+translate A WoodpeckerToday {今日}
+translate A WoodpeckerCycleShort {サイクル %d}
+translate A WoodpeckerDaysPlanned {%d 日の予定}
+translate A WoodpeckerExercisesShort {演習}
+translate A WoodpeckerDeadline {期限 %s}
+translate A WoodpeckerHidden {解決策はここに表示されます。}
+translate A WoodpeckerSumCycle {サイクル}
+translate A WoodpeckerTokenSave {保存して確認する}
+translate A WoodpeckerTokenCreate {トークンの作成 (スコープ パズル:読み取り)}
+translate A WoodpeckerTokenOk {✓ トークンの動作: %s。}
+translate A WoodpeckerTokenRating {パズルの評価は %s。}
+translate A WoodpeckerTokenNoScope {このトークンには、puzzle:read スコープがありません。上記のリンクを使用してスコープを作成してください。}
+translate A WoodpeckerTokenInvalid {Lichess はこのトークンを知りません。}
+translate A WoodpeckerTokenUnchecked {トークンを確認できませんでした (接続されていません?)。そのまま使用されます。}
+translate A WoodpeckerTokenChecking {トークンを確認しています...}
+translate A WoodpeckerTokenMissing {トークンがありませんか?上で入力したパズルの評価 (Lichess プロフィール、パズル) を使用しても機能します。ダウンロードは遅くなり、Lichess ですでに解決したパズルが出てくる可能性があります。トークンを使用すると高速になります。}
+translate A WoodpeckerPreset_automatic {自動 (より簡単)}
+translate A WoodpeckerPreset_standard {標準（推奨）}
+translate A WoodpeckerPreset_challenge {挑戦的}
+translate A WoodpeckerPreset_tough {厳しい（ほとんどが自分のレベルを超えている）}
+translate A WoodpeckerPreset_custom {カスタム...}
+translate A WoodpeckerPresetHelp_automatic {ほとんどが単純な戦術であり、それらを一度に理解することが、この本の最初の目的です。}
+translate A WoodpeckerPresetHelp_standard {4 分の 1 は簡単で、ほとんどが自分のレベルに近いもので、少し難しくなります。この本の初級セクションと中級セクションの割合です。}
+translate A WoodpeckerPresetHelp_challenge {自分のレベルとほぼ同等、またはそれ以上の、強いプレイヤー向け (本の上級セクションなど)。}
+translate A WoodpeckerPresetHelp_tough {ほとんどの場合、自分のレベルをはるかに上回っており、ストレッチをしたい強いプレーヤー向けです。}
+translate A WoodpeckerPresetHelp_custom {各Lichessレベルのシェアは自分で選択してください。}
+translate A WoodpeckerPresetRating {レベルはあなたの Lichess パズルの評価 (%s) に関連します。}
+translate A WoodpeckerPresetNoRating {レベルはあなたのLichessパズルの評価に比例します。}
+translate A WoodpeckerRatingAsk {あなたの Lichess パズルの評価}
+translate A WoodpeckerBadRating {Lichess パズルの評価 (400-3200) を入力してください。これは Lichess のプロフィールの [パズル] にあります。}
+translate A WoodpeckerPresetStated {レベルは、入力した評価 (%s) に関連します。}
+translate A WoodpeckerDataDir {Woodpecker Method データフォルダー (空: Scid 独自)}
+translate A WoodpeckerNoDataDir {Woodpecker データ フォルダが見つかりません:\n%s\n\nドライブは接続されていますか?フォルダーは [オプション] > [リソース] で設定します。}
+translate A WoodpeckerDataDirMove {%d キツツキ セットは前のデータ フォルダにあります:\n%s\n\n新しいフォルダに移動しますか?\n%s\n\nいいえ: 新しいフォルダは空から始まり、セットはそのまま残ります。}
+translate A WoodpeckerDataDirHasSets {新しいデータ フォルダには既に %d セットが含まれています (別のコンピュータから同期されていますか?):\n%s\n\nScid はそれらを使用します。前のフォルダのセットは次の場所に残ります:\n%s}
+
+# Board screenshot
+menuText A ToolsScreenshot "ボードのスクリーンショット" 0 \
+  {現在のボード位置を PNG 画像として保存します}
+translate A ScreenshotTitle {ボードのスクリーンショット}
+translate A ScreenshotFileType {PNG画像}
+translate A ScreenshotOverwrite {その名前のファイルはすでに存在します。上書きしますか?}
+translate A ScreenshotError {スクリーンショットを保存できませんでした。}
+translate A ScreenshotSaved {ボードのスクリーンショットが保存されました:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -624,6 +858,9 @@ translate A Preview {プレビュー}
 translate A Revert {元に戻す}
 translate A Rename {名前の変更}
 translate A Save {保存}
+translate A Presets {プリセット}
+translate A SavePreset {検索プリセットの保存}
+translate A PresetName {プリセット名:}
 translate A Search {検索}
 translate A Stop {停止}
 translate A Store {保存}
@@ -678,6 +915,8 @@ translate A Deleted {削除されました}
 translate A SearchResults {検索結果}
 translate A OpeningTheDatabase {データベースを開く}
 translate A Database {データベース}
+translate A MenuDatabaseSlot {ベース %d: %s}
+translate A MenuImportIntoSlot {%d: %s に}
 translate A Filter {フィルター}
 translate A noGames {ゲームはありません}
 translate A allGames {すべてのゲーム}
@@ -694,6 +933,7 @@ translate A ImportStripComments {インポートされたゲームからコメ�
 translate A Clipbase {クリップベース}
 translate A NoWritableDatabases {開いている書き込み可能なデータベースがありません。まずデータベースを開くか作成してください。}
 translate A Imported {輸入品}
+translate A Updated {更新されました}
 translate A Into {の中へ}
 translate A Skipped {スキップされました}
 translate A DuplicateGame {重複したゲーム}
@@ -739,7 +979,7 @@ translate A PInfoMostWhite {最も一般的な開口部は白です}
 translate A PInfoMostBlack {最も一般的な開口部は黒です}
 translate A PInfoRating {評価履歴}
 translate A PInfoBio {バイオグラフィー}
-translate A PInfoEditRatings {評価の編集}
+translate A PInfoEditInfo {情報の編集}
 translate A PInfoEloFile {ファイル}
 
 # Tablebase information:
@@ -790,6 +1030,8 @@ menuText A TreeOptFastmode "高速モード" 0 {更新用の高速モード (移
 menuText A TreeOptFastAndSlowmode "高速モードと低速モード" 0 {更新には高速モード、次に低速モード}
 menuText A TreeOptStartStop "自動更新" 0 {ツリーウィンドウの自動更新を切り替えます。}
 menuText A TreeOptLock "ロック" 0 {現在のデータベースに対してツリーをロック/ロック解除します。}
+menuText A TreeOptAutoLoadMask "最後のマスクを自動ロードする" 0 \
+  {ツリー ウィンドウが開いたときに、最後に使用したマスクを自動的に開きます}
 menuText A TreeOptTraining "トレーニング" 0 {ツリートレーニングモードのオン/オフを切り替える}
 menuText A TreeOptDepth "移動深度" 0 {ツリーに表示するハーフムーブの数 (1 ～ 4)}
 menuText A TreeOptAutosave "キャッシュファイルの自動保存" 0 \
@@ -809,6 +1051,8 @@ translate A TreeTrainingMoveNotInBase {この動きはデータベースにあ�
 translate A LockTree {ロック}
 translate A TreeDepth {ツリーの深さ (半分の移動):}
 translate A TreeLocked {ロックされた}
+translate A TreeTimingSearch {検索}
+translate A TreeTimingStats {統計}
 translate A TreeBest {最高}
 translate A TreeBestGames {ベストツリーゲーム}
 translate A TreeFindAnyAnn {任意の注釈}
@@ -940,33 +1184,24 @@ translate A PgnOptColumn "列スタイル (1 行につき 1 回の移動)"
 translate A PgnOptSpace "移動番号の後のスペース"
 translate A PgnOptStripMarks "色付きの四角形/矢印コードを取り除く"
 translate A PgnOptBoldMainLine "主線の移動に太字のテキストを使用する"
+translate A PgnOptCenter "現在の移動を中心に"
 
 # Analysis window:
-translate A AddVariation {バリエーションを追加する}
 translate A AddAllVariations {すべてのバリエーションを追加}
 translate A AddMove {移動の追加}
+translate A RemoveMove {削除移動}
 translate A Annotate {Annotate}
-translate A ShowAnalysisBoard {分析ボードを表示する}
-translate A ShowInfo {エンジン情報を表示}
 translate A FinishGame {ゲームを終了する}
-translate A FinishGameSlot2Warning {エンジン スロット 2 は、開いている分析ウィンドウですでに使用されています。\n\nゲームを終了すると、エンジン スロット 1 と 2 が使用され、そのエンジンの制御が取得される可能性があります。続く？}
-translate A StopEngine {エンジンを停止する}
 translate A StartEngine {エンジンを始動する}
 translate A LockEngine {エンジンを現在の位置にロックする}
 translate A AnalysisCommand {解析コマンド}
 translate A PreviousChoices {以前の選択}
 translate A AnnotateTime {1 移動あたりの時間 (秒単位)。}
-translate A AnnotateWhich {バリエーションを追加する}
 translate A AnnotateAll {双方の動きの場合}
-translate A AnnotateAllMoves {すべての動きに注釈を付ける}
 translate A AnnotateWhite {白の動きのみ}
 translate A AnnotateBlack {黒の動きのみ}
-translate A AnnotateBlundersOnly {ゲームの動きが失敗したとき}
 translate A AnnotateBlundersOnlyScoreChange {分析レポートには誤りがあり、スコアは以下のように変化します。}
-translate A BlundersThreshold {しきい値}
-translate A ScoreAllMoves {すべての動きをスコア化する}
 translate A LowPriority {CPU 優先度が低い}
-translate A ClickHereToSeeMoves {動きを見るにはここをクリックしてください}
 translate A ConfigureInformant {インフォーマントの価値観}
 translate A Informant!? {興味深い動き}
 translate A Informant? {下手な動き}
@@ -976,8 +1211,6 @@ translate A Informant+= {白が若干有利}
 translate A Informant+/- {白が明らかに有利}
 translate A Informant+- {白には決定的な優位性がある}
 translate A Informant+-- {白には圧倒的な優位性がある}
-translate A AutoComment {自動コメント}
-translate A AutoCommentTooltip {現在のポジションのAIコメントを生成}
 translate A AnalysisAutoCommentTooltip {ゲーム全体の AI コメントを生成}
 translate A MoveLabelBest {最善}
 translate A MoveLabelExcellent {優秀}
@@ -1012,9 +1245,9 @@ translate A ReviewVarLines {書き込む変化}
 translate A ReviewVarCp {変化のしきい値 (cp)}
 translate A ReviewMoveWait {検討の深さを待つ}
 translate A ReviewMovetime {時間制限 (ms)}
+translate A ReviewCloudEval {Cloud pre-pass}
+translate A ReviewEstimatedRating {パフォーマンス評価（この対局から）}
 translate A ReviewOpeningMoves {オープニングムーブ}
-translate A StopNow {Stop now}
-translate A StopAfterThisGame {Stop after this game}
 translate A ReviewFromPreset {%s（エンジンのプリセット）}
 translate A ReviewProgress {局面 %s / %s を検討中}
 translate A ReviewWaitForDepth {深さ %s を待機中}
@@ -1031,7 +1264,7 @@ translate A ReviewCoachLevelLabel {レベル}
 translate A ReviewCoachOpeningLabel {オープニング}
 translate A ReviewCoachPhase {移動 %d-%d - 精度 W %.1f%% B %.1f%%、ACPL W %d B %d。}
 translate A ReviewReportMarker {ゲームレビュー}
-translate A ReviewReportSide {%s: %s%% 精度、ACPL %d、推定 Elo %d}
+translate A ReviewReportSide {%s: %s%% 精度、ACPL %d}
 translate A ReviewReportLabels {%s ラベル: %s}
 translate A ReviewReportKeyMoments {重要な瞬間: %s}
 translate A ReviewReportPhases {フェーズ: %s}
@@ -1048,6 +1281,25 @@ translate A OtherBookMoves {相手の本}
 translate A OtherBookMovesTooltip {相手が返答のある手}
 translate A Alphabetical {アルファベット順}
 translate A BookCount {本}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate A ObrBookMove {動く}
+translate A ObrBookGames {ゲーム}
+translate A ObrBookFrequency {頻度}
+translate A ObrBookScore {スコア}
+translate A ObrBookWDB {W/D/B%}
+translate A ObrBookElo {エロ}
+translate A ObrBookPerf {パフォーマンス}
+translate A ObrBookNoStats {(統計はありません)}
+translate A ObrBookDetail {%s %d ゲーム (頻度 %.1f%%): +%d =%d -%d (白/ドロー/黒) スコア %.1f%% Elo %s パフォーマンス %s カラー%s フラグ 0x%02X}
+translate A ObrColourRed {赤}
+translate A ObrColourBlue {青}
+translate A ObrColourGreen {緑}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate A CtgChooseSource {CTG ブック (.ctg) を選択します。その .cto ファイルと .ctb ファイルは同じフォルダー内にある必要があります。}
+translate A CtgChooseDest {OBR ブック (.obr) を保存する場所を選択します}
+translate A CtgConverting {変換中}
+translate A CtgConvertDone {保存した本:}
 
 # Configure Engines dialog:
 translate A EngineList {エンジンの構成}
@@ -1074,6 +1326,17 @@ translate A EngineClone {現在のエンジンのコピーを作成する}
 translate A EngineDuplicate {複製}
 translate A EngineDelete {現在のエンジンを削除します}
 translate A EngineOpenWindow {エンジンウィンドウを開く}
+translate A EngineShortcut {ショートカット}
+translate A EngineShortcutNone {なし}
+translate A EngineShortcutWindow {ウィンドウ %s (%s)}
+translate A EngineShortcutKeys {ショートカットキー}
+translate A EngineShortcutKeysHelp {各エンジン ウィンドウを開始するキーを選択します。 [変更...] を押してから、必要なキーの組み合わせを押します。別のコマンドですでに使用されているキーは拒否されます。}
+translate A EngineShortcutChange {変化...}
+translate A EngineShortcutReset {F2 と F3 にリセット}
+translate A EngineShortcutPress {エンジン ウィンドウ %s の新しいキーの組み合わせを押します。\nエスケープはキャンセルされます。}
+translate A EngineShortcutInUse {キー %s は別のコマンドによってすでに使用されています。別のものを選択してください。}
+translate A EngineShortcutUnsafe {ファンクション キー、または Ctrl、Alt、Command を含むキーの組み合わせを選択します。}
+translate A EngineShortcutReserved {そのキーは、オペレーティング システムまたはテキスト編集によって予約されています。別のものを選択してください。}
 
 # PGN window menus:
 menuText A PgnFile "ファイル" 0
@@ -1090,6 +1353,7 @@ menuText A PgnOptColumn "列スタイル (1 行につき 1 回の移動)" 1
 menuText A PgnOptSpace "移動番号の後のスペース" 1
 menuText A PgnOptStripMarks "色付きの四角形/矢印コードを取り除く" 1
 menuText A PgnOptBoldMainLine "主線の移動に太字のテキストを使用する" 4
+menuText A PgnOptCenter "現在の移動を中心に" 7
 menuText A PgnColor "色" 0
 menuText A PgnColorHeader "ヘッダ..." 0
 menuText A PgnColorAnno "注釈..." 0
@@ -1173,7 +1437,6 @@ translate A GameLength {ゲームの長さ}
 translate A FindGamesWith {フラグのあるゲームを探す}
 translate A StdStart {非標準スタート}
 translate A Promotions {プロモーション}
-translate A Comments {コメント}
 translate A Variations {バリエーション}
 translate A Annotations {注釈}
 translate A DeleteFlag {フラグの削除}
@@ -1267,6 +1530,8 @@ translate A GsortStore {店}
 translate A GsortLoad {負荷}
 
 # menu shown with right mouse button down on game list.
+translate A GlistRemoveSelectedFromFilter {選択したゲームをフィルターから削除}
+translate A GlistExportSelected {選択したゲームをエクスポート...}
 translate A GlistRemoveThisGameFromFilter  {このゲームをフィルターから削除します}
 translate A GlistRemoveGameAndAboveFromFilter  {ゲーム (およびその上のすべて) をフィルターから削除します}
 translate A GlistRemoveGameAndBelowFromFilter  {ゲーム (およびその下のすべて) をフィルターから削除します}
@@ -1391,6 +1656,9 @@ translate A Diagram {ダイアグラム}
 # Board search:
 translate A BoardSearch {ボード検索}
 translate A FilterOperation {現在のフィルターの操作:}
+translate A SearchAllOpenDatabases {開いているすべてのデータベース}
+translate A SearchAllSkipped {エラーが発生したため検索が停止しました。 %d の開いているデータベースは検索されませんでした。}
+translate A SearchResultGone {この結果の元になった対局は、そのデータベースにもうありません。}
 translate A FilterAnd {AND (制限フィルター)}
 translate A FilterOr {OR (フィルターに追加)}
 translate A FilterIgnore {IGNORE (フィルターをリセット)}
@@ -1401,6 +1669,10 @@ translate A SearchBoardFiles {ファイル (同じマテリアル、同じファ
 translate A SearchBoardAny {任意 (同じ素材、ポーン、駒はどこでも)}
 translate A SearchInRefDatabase {参照データベースで検索する}
 translate A LookInVars {バリエーションで見る}
+
+# Moves search:
+translate A MovesSearchHint {SAN は順番に移動します。 e4 e5 Nf3。 「？」あらゆる単一の動きに一致します。}
+translate A LastMoveIsMate {最後の動きは仲間です}
 
 # Material search:
 translate A MaterialSearch {素材検索}
@@ -1452,6 +1724,7 @@ translate A PatternDarkFian {ダークスクエア フィアンケット (ビシ
 translate A PatternFourFian {4 人のフィアンケット (b2、g2、b7、g7 のビショップ)}
 
 # Game saving:
+translate A SaveExtraTagsHint {追加タグ: (形式例: アノテーター「Anand, V」)}
 translate A Today {今日}
 translate A ClassifyGame {ゲームの分類}
 
@@ -1643,6 +1916,7 @@ translate A NameEditSelect {編集するゲーム}
 translate A NameEditReplace {交換する}
 translate A NameEditWith {と}
 translate A NameEditMatches {一致: Ctrl+1 ～ Ctrl+9 を押して選択します}
+translate A NameEditWildcard {名前のワイルドカード: * = 任意の文字 (1* = 1 で始まり、*Whelan = Whelan で終わる)}
 
 # Check games window:
 translate A CheckGames {ゲームをチェックする}
@@ -1691,6 +1965,17 @@ translate A IndentVariations {インデントのバリエーション}
 translate A ExportColumnStyle {列スタイル (1 行に 1 回の移動)}
 translate A ExportSymbolStyle {記号的な注釈スタイル:}
 translate A ExportStripMarks {コメントから四角形/矢印マーク\nコードを削除します}
+translate A OptionsExportEol {行末:}
+translate A OptionsExportEolNative {ネイティブ}
+translate A OptionsPGNExport {PGN エクスポート}
+translate A OptionsTagOrderIntro {ゲームを作成する際の残りの PGN タグの順序。 PGN 標準に従って、Seven Tag Roster は常に最初に書き込まれます。}
+translate A OptionsTagOrderStr {7 つのタグ名簿 (固定): イベント、サイト、日付、ラウンド、白、黒、結果}
+translate A OptionsTagOrderWhite {ホワイト評価}
+translate A OptionsTagOrderBlack {黒の評価}
+translate A OptionsTagOrderOthers {その他のタグ}
+translate A OptionsTagOrderSort {他のタグをアルファベット順に並べ替えます (それ以外の場合は元の順序)}
+translate A Up {上}
+translate A Down {下}
 
 # Goto game/move dialogs:
 translate A LoadGameNumber {ロードするゲーム番号を入力してください:}
@@ -1877,12 +2162,19 @@ translate A ChooseTrainingBase {トレーニングベースを選択してくだ
 translate A Thinking {考え}
 translate A AnalyzeDone {分析完了}
 translate A WinWonGame {勝った試合}
+translate A TacticsEngineStartFail {戦術エンジンを開始できませんでした: %s}
+translate A TacticsEngineGone {戦術エンジンが停止しました: %s}
+translate A TacticsNoAssessment {エンジンはこの局面の評価を返しませんでした}
 translate A Lines {ライン}
 translate A ConfigureUCIengine {UCIエンジンの設定}
 translate A SpecificOpening {特定の開口部}
 translate A StartNewGame {新しいゲームを始める}
 translate A Opening {オープニング}
 translate A StartFromCurrentPosition {現在の位置から開始}
+translate A ShowDigitalClock {Show digital clock}
+translate A ClockFromGame {Start from the time recorded in the game}
+translate A ClocksContinued {Clocks continued from the game}
+translate A ClocksRestarted {Clocks restarted}
 translate A FixedDepth {固定深さ}
 translate A Nodes {ノード}
 translate A Depth {深さ}
@@ -1894,9 +2186,6 @@ translate A TimeBonus {時間+ボーナス}
 translate A TimeMin {分}
 translate A TimeSec {秒}
 translate A AllExercisesDone {すべての演習が完了しました}
-translate A MoveOutOfBook {本の外に移動する}
-translate A LastBookMove {最後の本の移動}
-translate A AnnotateSeveralGames {実際のゲームからゲームへ:}
 translate A FindOpeningErrors {オープニングエラーを見つける}
 translate A MarkTacticalExercises {戦術演習をマークする}
 translate A UseBook {本を利用する}
@@ -1904,16 +2193,10 @@ translate A MultiPV {複数のバリエーション}
 translate A Hash {ハッシュメモリ}
 translate A OwnBook {エンジンブックを使用する}
 translate A BookFile {オープニングブック}
-translate A AnnotateVariations {バリエーションに注釈を付ける}
-translate A AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate A ShortAnnotations {短い注釈}
-translate A addAnnotatorTag {アノテータータグを追加する}
 translate A AddScoreToShortAnnotations {注釈にスコアを追加する}
 translate A AddScoreToAllMoves {すべての動きにスコアを追加します}
 translate A Export {輸出}
 translate A BookPartiallyLoaded {本が部分的に読み込まれています}
-translate A Calvar {変動の計算}
-translate A ConfigureCalvar {構成}
 # Opening names used in tacgame.tcl
 translate A Reti {レティ}
 translate A English {英語}
@@ -2018,25 +2301,6 @@ translate A FICSTerminalColor {端子色}
 translate A FICSTextColor {文字の色}
 
 # Game review
-translate A GameReview {ゲームレビュー}
-translate A GameReviewTimeExtended {時間延長}
-translate A GameReviewMargin {誤差範囲}
-translate A GameReviewAutoContinue {移動が正しい場合は自動続行}
-translate A GameReviewReCalculate {延長時間を利用する}
-translate A GameReviewAnalyzingMovePlayedDuringTheGame {試合中に出た手を分析する}
-translate A GameReviewAnalyzingThePosition {ポジションを分析する}
-translate A GameReviewEnterYourMove {動きを入力してください}
-translate A GameReviewCheckingYourMove {自分の動きを確認する}
-translate A GameReviewYourMoveWasAnalyzed {あなたの動きが分析されました}
-translate A GameReviewYouPlayedSameMove {試合中と同じ動きをしました}
-translate A GameReviewScoreOfYourMove {あなたの動きのスコア}
-translate A GameReviewGameMoveScore {ゲームの動きのスコア}
-translate A GameReviewEngineScore {エンジンのスコア}
-translate A GameReviewYouPlayedLikeTheEngine {あなたはエンジンと同じくらい良いプレーをしました}
-translate A GameReviewNotEngineMoveButGoodMove {エンジンの動きではありませんが、これも良い動きです}
-translate A GameReviewMoveNotGood {この動きは良くありません、スコアは}
-translate A GameReviewMovesPlayedLike {動きは次のようにプレイされます}
-translate A GameReviewMovesPlayedEngine {エンジンのように動きを再生}
 
 # Correspondence Chess Dialogs:
 translate A CCDlgCGeneraloptions {一般的なオプション}
@@ -2062,9 +2326,6 @@ translate A IESending {送信された移動}
 translate A IESynchronise {同期する}
 translate A IERotate  {回転}
 translate A IEUnableToStart {入力エンジンを開始できません:}
-
-# Calculation of Variations
-translate A DoneWithPosition {ポジションを完了しました}
 
 translate A Board {ボード}
 translate A showGameInfo {ゲーム情報を表示}
@@ -2114,6 +2375,23 @@ translate A ImportPGN {PGN ゲームをインポートする}
 translate A ImportingFiles {PGN ファイルをインポートする}
 translate A ImportingFrom {からのインポート}
 translate A ImportingIn {ゲームをインポートする}
+translate A ChessBaseDatabases {ChessBase データベース}
+translate A ConvertFolderTitle {フォルダーを Scid データベースに変換する}
+translate A SourceFolder {ソースフォルダー:}
+translate A DestinationFolder {保存先フォルダー:}
+translate A KeepFolderStructure {フォルダー構造を維持する}
+translate A KeepFolderStructureHelp {ソースの各サブフォルダーは、宛先でも同じサブフォルダーを取得します。}
+translate A AllInOneFolder {すべてを 1 つのフォルダーにまとめました}
+translate A AllInOneFolderHelp {すべてのデータベースは宛先フォルダーに直接保存されます。名前が繰り返されると、_2、_3... が返されます。}
+translate A ConvertFolderNote {サブフォルダーを含むすべての .pgn、.2cbh、および .cbh ファイルは、新しい Scid データベース (.si5) になります。すでに宛先にあるデータベースはそのまま残されます。}
+translate A Convert {変換する}
+translate A ChooseBothFolders {既存のソース フォルダーと既存の宛先フォルダーを選択します。}
+translate A AlreadyExistsSkipped {スキップされました、すでに存在します}
+translate A CannotRemoveFile {部分的なデータベース ファイルを削除できませんでした:}
+translate A ConvertFolderDone {作成されたデータベース: %d、スキップされたデータベース: %d、失敗したデータベース: %d。}
+translate A PgnAndChessBase {PGN および ChessBase ファイル}
+translate A ImportErrorsWarnings {エラー/警告:}
+translate A NoImportErrorsWarnings {エラーや警告はありません。}
 translate A UseLastTag {最後の\nゲームのタグを使用する}
 translate A Random {ランダム}
 translate A BackToMainline {メインラインに戻る}
@@ -2146,7 +2424,6 @@ translate A BatchAnnotate {バッチ注釈付け}
 translate A BatchEngineSelection {エンジンの選択}
 translate A BatchChessEngine {チェスエンジン:}
 translate A BatchNumberOfInstances {インスタンスの数:}
-translate A BatchGameReview {ゲームレビュー}
 translate A BatchTimePerMove {移動あたりの時間 (秒):}
 translate A BatchAnnotateBlunders {間違いのみに注釈を付ける}
 translate A BatchBlunderThreshold {失策の閾値:}
@@ -2190,6 +2467,10 @@ translate A ICCFConnect {接続する}
 translate A ICCFClose {近い}
 translate A ICCFUpdateGames {ゲームを更新する}
 translate A ICCFSendMoves {送信移動}
+translate A ICCFEvaluate {評価する}
+translate A ICCFEvaluating {ゲーム %s/%s を評価しています...}
+translate A ICCFEvaluated {評価: %s 移動が追加、%s スキップ、%s 失敗}
+translate A ICCFEvaluateNoEngine {エンジンがありません。最初に「エンジンの構成」でエンジンを F2 ショートカットに割り当てます。}
 translate A ICCFYourMessage {あなたのメッセージ}
 translate A ICCFGameID {ゲーム}
 translate A ICCFOpponent {対戦相手}
@@ -2226,6 +2507,10 @@ translate A LSSConnect {接続する}
 translate A LSSClose {近い}
 translate A LSSUpdateGames {ゲームを更新する}
 translate A LSSSendMoves {送信移動}
+translate A LSSEvaluate {評価する}
+translate A LSSEvaluating {ゲーム %s/%s を評価しています...}
+translate A LSSEvaluated {評価: %s 移動が追加、%s スキップ、%s 失敗}
+translate A LSSEvaluateNoEngine {エンジンがありません。最初に「エンジンの構成」でエンジンを F2 ショートカットに割り当てます。}
 translate A LSSGamesList {ゲームリスト}
 translate A LSSOpponentMessage {相手のメッセージ}
 translate A LSSYourMessage {あなたのメッセージ}
@@ -2266,18 +2551,25 @@ translate A RtfImportError {RTF ファイルのインポートでエラーが発
 translate A RtfNotScidFile {このファイルは、scidCommunity によってコメント形式でエクスポートされていないか、破損しています。}
 translate A RtfImportSuccess {ゲームはクリップボード データベースに正常にインポートされました。}
 translate A RtfImportSuccessMulti {%d ゲームがクリップボード データベースに正常にインポートされました。}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate A ReviewProgressTitle {進捗状況のレビュー}
 translate A ReviewProgressIdle {実行中のレビューはありません}
 translate A ReviewProgressGameOf {ゲーム %s/%s}
 translate A ReviewProgressEngineWindow {エンジンの窓 %s}
-translate A ReviewProgressAnalysisPane {分析パネル %s}
 translate A ReviewProgressRapid {迅速な注釈付け}
 translate A FinishGameGameChanged {終了ゲームの実行中にゲームが変更されました。何も書かれていなかった}
 translate A FinishGameAtEnd {フィニッシュゲームはメインラインの最後尾から始まります。まずはゲームの最後まで行く}
+# CQL search:
+translate A CQLQuery {CQL クエリ}
+translate A CQLQueryHint {CQL クエリ（例: cql() mate、cql(:gamenumber 1 10) K）。Ctrl+Enter で検索します。}
+translate A CQLQueryEmpty {検索する前に CQL クエリを入力してください。}
+translate A CQLSearchFailed {CQL 検索に失敗しました:}
+translate A CQLUnreadableGames {%d 局を読み込めませんでした}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2395,7 +2687,7 @@ set tips(A) {
     <a OpReport>オープニング レポート</a>は、特定のポジションについて詳しく知るのに最適です。それがどれだけ得点するか、頻繁にショートドローにつながるかどうか、そして共通のポジションテーマを確認できます。
   }
   {
-    <a Comment>コメント エディター<a>を使用しなくても、キーボード ショートカットを使用して、最も一般的な注釈記号 (!、!?、+= など) を現在の移動または位置に追加できます。たとえば、「!」と入力します。次に Return キーを押して「!」を追加します。注釈記号。詳細については、<a Moves>チェスの動きの入力</a>ヘルプ ページを参照してください。
+    <a Comment>コメント エディター</a>を使用しなくても、キーボード ショートカットを使用して、最も一般的な注釈記号 (!、!?、+= など) を現在の移動または位置に追加できます。たとえば、「!」と入力します。次に Return キーを押して「!」を追加します。注釈記号。詳細については、<a Moves>チェスの動きの入力</a>ヘルプ ページを参照してください。
   }
   {
     <a Tree> ツリー </a> を使用してデータベース内のオープニングを参照している場合、統計ウィンドウ (ショートカット: Ctrl+I) を開くと、現在のオープニングが最近および高評価プレイヤー間でどの程度スコアを上げているかに関する有用な概要を確認できます。

@@ -92,8 +92,6 @@ menuText G EditFirst "Πρώτη βαριάντα" 5 \
   {Προαγωγή μιας βαριάντας στην πρώτη θέση της λίστας}
 menuText G EditMain "Προαγωγή βαριάντας σε κύρια γραμμή" 21 \
   {Προαγωγή μιας βαριάντας ως κύρια γραμμή}
-menuText G EditTrial "Δοκιμάστε το Variation" 0 \
-  {Δοκιμαστική λειτουργία έναρξης/διακοπής, για δοκιμή μιας ιδέας στον πίνακα}
 menuText G EditStrip "Απομάκρυνση" 2 {Απομακρύνετε τα σχόλια ή τις βαριάντες από αυτή τη παρτίδα}
 menuText G EditUndo "Επαναφορά" 0 {Επαναφέρετε την τελευταία αλλαγή στην παρτίδα}
 menuText G EditRedo "Ξανακάνω" 0 {Επαναλάβετε την τελευταία αλλαγή παιχνιδιού}
@@ -155,10 +153,13 @@ menuText G PlayTournament "Παίξτε Τουρνουά..." 0 \
 # Search Menu:
 menuText G Search "Αναζήτηση" 0
 menuText G SearchReset "Μηδενισμός φίλτρων" 0 {Μηδενίστε τα φίλτρα ώστε να συμπεριληφθούν όλες οι παρτίδες}
+menuText G SearchResetAll "Επαναφορά φίλτρων σε όλες τις ανοιχτές βάσεις δεδομένων" 0 {Συμπεριλάβετε κάθε παιχνίδι στο φίλτρο κάθε ανοιχτής βάσης δεδομένων}
 menuText G SearchNegate "Αναίρεση φίλτρου" 0 {Αναιρέστε το φίλτρο ώστε να συμπεριληφθούν μόνο εξαιρεταίες παρτίδες}
 menuText G SearchCurrent "Τρέχουσα σκακιέρα..." 0 {Αναζητήστε την τρέχουσα θέση της σκακιέρας}
 menuText G SearchHeader "Κεφαλίδα..." 0 {Αναζήτηση βάσει των πληροφοριών κεφαλίδας (παίκτης, διοργάωνση, κλπ)}
 menuText G SearchMaterial "Υλικό/Διάταξη..." 0 {Αναζήτηση για υλικό ή διάταξη σκακιέρας}
+menuText G SearchMoves "Κινήσεις..." 0 {Αναζητήστε μια ακολουθία κινήσεων στην κύρια γραμμή}
+menuText G SearchCQL "CQL..." 0 {Αναζήτηση με ερώτημα Chess Query Language}
 menuText G SearchComments "Αναζήτηση σχολίων..." 0 {Αναζητήστε τα σχόλια των παιχνιδιών στο τρέχον φίλτρο}
 menuText G SearchUsing "Με χρήση αρχείου αναζήτησης..." 0 {Αναζήτηση με την χρήση ενός αρχείου SearchOptions}
 
@@ -238,14 +239,13 @@ menuText G ToolsTracker "Ανιχνευτής κομματιού"  6 {Ανοίξ
 menuText G ToolsTraining "Προπόνηση"  0 {Προπονητικά εργαλεία (τακτικές, ανοίγματα...)}
 menuText G ToolsPlayVsEngine "Παίξτε εναντίον του κινητήρα"  0 {Παίξτε ένα παιχνίδι ενάντια σε μια μηχανή σκακιού}
 menuText G ToolsTrainOpenings "Ανοίγματα"  0 {Προπονηθείτε με ένα ρεπερτόριο}
-menuText G ToolsTrainReviewGame "Επισκόπηση παρτίδας"  0 {Μαντέψτε τις κινήσεις που έγιναν σε μια παρτίδα}
 menuText G ToolsTrainTactics "Τακτικές"  0 {Επιλύστε τακτικές}
-menuText G ToolsTrainCalvar "Υπολογισμός βαριαντών"  0 {Προπόνηση στον υπολογισμό βαριαντών}
 menuText G ToolsTrainFindBestMove "Εύρεση καλύτερης κίνησης"  0 {Βρείτε την καλύτερη κίνηση}
 menuText G ToolsTrainFics "Παιχνίδι στον FICS"  0 {Παίξτε στο freechess.org}
 menuText G ToolsEngineTournament "Τουρνουά μηχανών"  0 {Ξεκινήστε ένα τουρνουά ανάμεσα σε μηχανές σκακιού}
 menuText G ToolsTimeAnalysis "Ανάλυση χρόνου" 0 {Εμφάνιση γραφήματος ώρας ρολογιού για το τρέχον παιχνίδι}
 menuText G ToolsBookTuning "Συντονισμός βιβλίου" 0 {Συντονισμός βιβλίου}
+menuText G ToolsCtgConvert "Μετατροπή CTG σε OBR..." 0 {Μετατρέψτε ένα βιβλίο ChessBase CTG σε βιβλίο OpenBook Rich (.obr).}
 menuText G ToolsRapidAnnotate "Σχολιασμός από το γράφημα βαθμολογίας" 0 {Γράψτε τις αξιολογήσεις και τους σχολιασμούς του γραφήματος βαθμολογίας του κινητήρα στο τρέχον παιχνίδι (Ctrl+Shift+A)}
 menuText G ToolsDownloadTWIC "Λήψη παιχνιδιών TWIC" 0 {Λήψη των τελευταίων παιχνιδιών The Week In Chess (TWIC)}
 menuText G ToolsConnectHardware "Σύνδεση περιφερειακού" 8 {Συνδέστε εξωτερικό περιφερειακό}
@@ -280,6 +280,8 @@ menuText G ToolsExpFilterRTF "Εξαγωγή φίλτρου σε αρχείο RT
 menuText G ToolsImportOne "Εισαγωγή παρτίδας PGN..." 0 \
   {Εισάγετε μια παρτίδα από ένα κείμενο PGN}
 menuText G ToolsImportFile "Εισαγωγή αρχείου παρτίδων PGN..." 7 {Εισάγετε παρτίδες από ένα αρχείο PGN}
+menuText G ToolsConvertFolder "Μετατροπή φακέλου σε βάσεις δεδομένων Scid..." 0 \
+  {Δημιουργήστε μια βάση δεδομένων Scid από κάθε αρχείο PGN και ChessBase σε έναν φάκελο}
 menuText G FileImportRTF "Εισαγωγή παιχνιδιού RTF..." 0 \
   {Εισαγάγετε ένα παιχνίδι από ένα αρχείο RTF που δημιουργήθηκε από το scidCommunity}
 menuText G ToolsStartEngine1 "Εκκίνηση μηχανής 1" 13  {Εκκινήστε την μηχανή 1}
@@ -289,6 +291,7 @@ menuText G ToolsCaptureBoard "Σύλληψη τρέχουσας σκακιέρα
 # Play menu
 menuText G Play "Παιχνίδι" 0
 menuText G LichessPuzzles "Lichess παζλ" 0 {Λύστε γρίφους Lichess διαδραστικά}
+menuText G Woodpecker "Μέθοδος δρυοκολάπτης" 0 {Εκπαιδεύστε τακτικές σε κύκλους: το ίδιο σετ, πιο γρήγορα κάθε φορά}
 
 # --- Correspondence Chess
 menuText G CCResign "Παραίτηση" 1 {Παραιτηθείτε (όχι μέσω eMail)}
@@ -305,6 +308,8 @@ translate G OptionsBGW {Επιλέξτε την υφή των τετραγώνω
 translate G OptionsBoardGraphicsText {Επιλέξτε το αρχείο γραφικών για τα λευκά και τα μαύρα τετράγωνα:}
 menuText G OptionsBoardNames "Τα ονόματά μου..." 0 {Επεξεργαστείτε τα ονόματά σας στις παρτίδες}
 menuText G OptionsExport "Εξαγωγές" 0 {Αλλάξτε τις επιλογές εξαγωγής κειμένου}
+menuText G OptionsExportPGNText "Κείμενο αρχείου PGN" 0
+menuText G OptionsExportHTMLText "Κείμενο αρχείου HTML" 0
 menuText G OptionsFonts "Γραμματοσειρές" 0 {Αλλάξτε τις γραμματοσειρές}
 menuText G OptionsFontsRegular "Συνήθης" 0 {Αλλάξτε την τακτική γραμματοσειρά}
 menuText G OptionsFontsMenu "Μενού" 0 {Αλλάξτε την γραμματοσειρά των μενού}
@@ -348,6 +353,7 @@ menuText G OptionsMovesGlossOfDanger "Χρωματική κωδικοποίησ�
 translate G OptionsGlistWheelRows {Σειρές ανά εγκοπή τροχού}
 translate G OptionsMovesTreeDepth {Προεπιλεγμένο Βάθος μετακίνησης παραθύρου δέντρου}
 translate G OptionsMovesEnginePvLength {Μήκος εμφάνισης κύριας βαριάντας μηχανής}
+translate G OptionsMovesEngineHistory {Εμφάνιση ιστορικού αναζήτησης μηχανών}
 menuText G OptionsNumbers "Μορφή αριθμών" 0 {Επιλέξτε τη μορφή των αριθμών}
 menuText G OptionsTheme "Θέμα" 0 {Αλλάξτε την όψη του προγράμματος}
 menuText G OptionsWindows "Παράθυρα" 0 {Επιλογές παραθύρων}
@@ -356,6 +362,7 @@ menuText G OptionsResources "Πόροι..." 0 {Επιλέξτε αρχεία π�
 menuText G OptionsWindowsDock "Προσκόληση παραθύρων" 0 {Προσκολήστε τα παράθυρα (χρειάζεται επανεκκίνηση)}
 menuText G OptionsWindowsSaveLayout "Αποθήκευση διάταξης" 0 {Αποθηκεύστε την διάταξη των παραθύρων}
 menuText G OptionsWindowsRestoreLayout "Αποκατάσταση διάταξης" 0 {Αποκαταστήστε προηγούμενη διάταξη παραθύρων}
+menuText G OptionsLayoutDefault "1 (προεπιλογή)" 0
 menuText G OptionsWindowsShowGameInfo "Εμφάνιση πληροφοριών παρτίδας" 0 {Εμφανίστε τις πληροφορίες για την παρτίδα}
 menuText G OptionsWindowsAutoLoadLayout "Αυτόματη φόρτωση της πρώτης διάταξης" 0 {Αυτόματη φόρτωση κατά την εκκίνηση της πρώτης διάταξης}
 menuText G OptionsECO "Φόρτωση αρχείου ECO..." 7 {Φορτώστε το αρχείο ταξινόμησης κατά ECO}
@@ -489,11 +496,11 @@ translate G LichessPuzzlesViewSolution {Προβολή Λύσης}
 translate G LichessPuzzlesHintMsg {Δείτε το κομμάτι στο %s.}
 translate G LichessPuzzlesSolutionMsg {Λύση:\n%s}
 translate G LichessPuzzlesDifficulty {Δυσκολία:}
-translate G LichessPuzzlesDiffEasiest {Το πιο εύκολο}
-translate G LichessPuzzlesDiffEasiestThenNormal {Το πιο εύκολο, μετά το κανονικό}
-translate G LichessPuzzlesDiffNormal {Κανονικός}
-translate G LichessPuzzlesDiffNormalThenHardest {Κανονικό, μετά το πιο δύσκολο}
-translate G LichessPuzzlesDiffHardest {Το πιο δύσκολο}
+translate G LichessPuzzlesDiffEasiest {Πολύ εύκολο}
+translate G LichessPuzzlesDiffEasier {Εύκολο}
+translate G LichessPuzzlesDiffNormal {Κανονικό}
+translate G LichessPuzzlesDiffHarder {Δύσκολο}
+translate G LichessPuzzlesDiffHardest {Πολύ δύσκολο}
 translate G LichessPuzzlesColor {Παίξτε ως:}
 translate G LichessPuzzlesNextColor {Επόμενο χρώμα παζλ:}
 translate G LichessPuzzlesSideToMove {Πλευρά για κίνηση}
@@ -508,6 +515,233 @@ translate G LichessPuzzlesClock {Ρολόι}
 translate G LichessPuzzlesRated {Βαθμολογήθηκε}
 translate G LichessPuzzlesGame {Παιχνίδι}
 translate G LichessPuzzlesNoNew {Δεν βρέθηκαν νέα παζλ για αυτές τις ρυθμίσεις.\n\nΔοκιμάστε να αλλάξετε το θέμα, τη δυσκολία ή το χρώμα του παζλ.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate G WoodpeckerTitle {Μέθοδος δρυοκολάπτης}
+translate G WoodpeckerColName {Σειρά}
+translate G WoodpeckerColExercises {Γυμνάσια}
+translate G WoodpeckerColCycle {Κύκλος}
+translate G WoodpeckerColProgress {Αυτός ο κύκλος}
+translate G WoodpeckerColLast {Τελευταία συνεδρία}
+translate G WoodpeckerColDays {Μέρες}
+translate G WoodpeckerColTime {Επίλυση χρόνου}
+translate G WoodpeckerColResults {λύθηκε/απέτυχε}
+translate G WoodpeckerColPct {Σκορ}
+translate G WoodpeckerColDate {Ημερομηνία}
+translate G WoodpeckerColDuration {Διάρκεια}
+translate G WoodpeckerColPoints {Πόντοι}
+translate G WoodpeckerNew {Νέο σετ...}
+translate G WoodpeckerOpenDatabase {Ανοίξτε τη βάση δεδομένων παζλ}
+translate G WoodpeckerTrain {Τρένο}
+translate G WoodpeckerEvaluate {Αξιολογώ...}
+translate G WoodpeckerStats {Στατιστική}
+translate G WoodpeckerDelete {Διαγράφω}
+translate G WoodpeckerContinue {Συνέχεια (Enter)}
+translate G WoodpeckerSessionOptions {Συνεδρίαση}
+translate G WoodpeckerAutoPause {Παύση μετά από κάθε άσκηση}
+translate G WoodpeckerNoIdlePause {Μην κάνετε παύση όταν είναι αδρανές (το ρολόι συνεχίζει να λειτουργεί)}
+translate G WoodpeckerPausedAfter {Σταμάτησε μετά την άσκηση. Προχωρήστε στη λύση και, στη συνέχεια, πατήστε Continue (Enter).}
+translate G WoodpeckerPause {Παύση}
+translate G WoodpeckerResume {Περίληψη}
+translate G WoodpeckerEnd {Λήξη συνεδρίας}
+translate G WoodpeckerNoSets {Δεν έχει οριστεί ακόμα: πατήστε Νέο σύνολο για να ξεκινήσετε με τα παζλ που περιλαμβάνονται στο Scid, για λήψη περισσότερων από το Lichess ή για να χρησιμοποιήσετε ένα βιβλίο PGN.}
+translate G WoodpeckerUnrated {%d από %d ασκήσεις δεν έχουν ! / !! βαθμοί: αξιολογήστε το σετ για να κερδίσετε αυτά τα μπόνους (οι προηγούμενες συνεδρίες βαθμολογούνται επίσης).}
+translate G WoodpeckerCycleOver {Ο κύκλος %d έχει ολοκληρωθεί. Ξεκουραστείτε μέχρι %s και μετά ξεκινά ο επόμενος κύκλος, με τις μισές μέρες.}
+translate G WoodpeckerCycleLine {Κύκλος %d: %d/%d έχει ολοκληρωθεί, %d ημέρες προγραμματισμένες, προθεσμία %s.}
+translate G WoodpeckerQuotaLine {Σήμερα: %d από %d ασκήσεις.}
+translate G WoodpeckerQuotaRaised {Είστε λίγο πίσω: ο σημερινός στόχος είναι %d αντί για %d.}
+translate G WoodpeckerDeadlineMoved {Μετά το διάλειμμα, η προθεσμία μετακινήθηκε κατά %d ημέρες, σε %s. ο ημερήσιος στόχος είναι %d.}
+translate G WoodpeckerOverStretch {Ο κύκλος έχει φτάσει στο διπλάσιο της προγραμματισμένης του διάρκειας: η προθεσμία παραμένει στο %s και ο ημερήσιος στόχος είναι %d.}
+translate G WoodpeckerDeleteAsk {Να διαγραφεί το σύνολο "%s" με τη βάση δεδομένων και τα στατιστικά του;}
+translate G WoodpeckerNewTitle {Νέο σετ δρυοκολάπτης}
+translate G WoodpeckerName {Ονομα}
+translate G WoodpeckerFromLichess {Παζλ από Lichess}
+translate G WoodpeckerFromPuzzles {Παζλ που περιλαμβάνονται με παζλ Scid (βαθμολογημένα Lichess)}
+translate G WoodpeckerAdvanced {Προχωρημένος}
+translate G WoodpeckerUseLichess {Αποκτήστε παζλ από το Lichess αντί για τα σετ που περιλαμβάνονται}
+translate G WoodpeckerPicking {Επιλέγοντας τα παζλ...}
+translate G WoodpeckerShortAsk {Μόνο %d από τα %d παζλ που ζητήθηκαν έχουν απομείνει στο επίπεδό σας μεταξύ αυτών που περιλαμβάνονται στο Scid.
+
+Λήψη του άλλου %d από το Lichess;
+
+Όχι: το σετ δημιουργείται με τα παζλ που βρέθηκαν.}
+translate G WoodpeckerNoPuzzles {Δεν υπάρχει παζλ για αυτό το επίπεδο, το θέμα και την πλευρά.}
+translate G WoodpeckerCount {Γυμνάσια}
+translate G WoodpeckerDifficulty {Δυσκολία}
+translate G WoodpeckerTheme {Θέμα}
+translate G WoodpeckerThemeMix {Μικτή (συνιστάται)}
+translate G WoodpeckerColor {Πλευρά}
+translate G WoodpeckerColor_both {Και οι δύο}
+translate G WoodpeckerColor_white {Λευκό}
+translate G WoodpeckerColor_black {Μαύρος}
+translate G WoodpeckerToken {Lichess διακριτικό}
+translate G WoodpeckerFromFile {Βάση δεδομένων PGN ή Scid (π.χ. ένα βιβλίο)}
+translate G WoodpeckerFileHelp {Κάθε παιχνίδι που ξεκινά από μια θέση στηθεί γίνεται άσκηση: η κύρια γραμμή του είναι η λύση, οι παραλλαγές αγνοούνται. Του συγγραφέα! και !! διατηρούνται.}
+translate G WoodpeckerDays1 {Πρώτος κύκλος (ημέρες)}
+translate G WoodpeckerRestDays {Ανάπαυση μεταξύ των κύκλων (ημέρες)}
+translate G WoodpeckerDaysHelp {Κάθε μεταγενέστερος κύκλος παίρνει τις μισές ημέρες από τον προηγούμενο: ο στόχος είναι να μειώνεται στο μισό ο χρόνος επίλυσης κάθε κύκλου.}
+translate G WoodpeckerLoad {Περίπου %d ασκήσεις την ημέρα για %d ημέρες.}
+translate G WoodpeckerLoadOneDay {Όλες οι ασκήσεις %d σε μία ημέρα.}
+translate G WoodpeckerLoadLeft {Περίπου %d ασκήσεις την ημέρα για τις %d ημέρες που απομένουν.}
+translate G WoodpeckerCircle {Εσωτερικός κύκλος...}
+translate G WoodpeckerCircleTitle {Εσωτερικός κύκλος}
+translate G WoodpeckerCircleIntro {Δεν υπάρχει αρκετός χρόνος για όλο το σετ; Κρατήστε μόνο τις πρώτες του ασκήσεις: γίνονται ο κύκλος σας, για να επαναλαμβάνετε όσο συχνά θέλετε, με τις συνήθεις ημέρες ανάπαυσης και στατιστικά. Τίποτα δεν διαγράφεται: οι άλλες ασκήσεις περιμένουν μέχρι να αποφασίσετε τι θα κάνετε με αυτές.}
+translate G WoodpeckerCircleSize {Ασκήσεις στον κύκλο}
+translate G WoodpeckerCircleOf {από %d}
+translate G WoodpeckerCircleDaysLeft {Μέρες που απομένουν στον κύκλο %d}
+translate G WoodpeckerCircleDaysNext {Ημέρες για τον κύκλο %d}
+translate G WoodpeckerCircleRest {Οι άλλες ασκήσεις %d:}
+translate G WoodpeckerCircleKeep {Κρατήστε τα κλειδωμένα σε αυτό το σετ}
+translate G WoodpeckerCircleMove {Μετακινήστε τα σε νέο σετ τώρα}
+translate G WoodpeckerCircleGive {Δώστε τα πίσω στα παζλ που περιλαμβάνονται}
+translate G WoodpeckerCircleKeepHelp {Συνιστάται. Μένουν στο σετ με τους ! και !! και μένουν εκτός των κύκλων. Ανοίξτε τα αργότερα με τον Εσωτερικό κύκλο...: μετά έρχονται μετά τον κύκλο.}
+translate G WoodpeckerCircleMoveHelp {Γίνονται ένα δικό τους σύνολο, εκπαιδευμένο στο δικό του πρόγραμμα. αυτό το σετ κρατά μόνο τον κύκλο.}
+translate G WoodpeckerCircleGiveHelp {Φεύγουν οριστικά από αυτό το σετ και ένα νέο σετ μπορεί να τους τραβήξει ξανά. Τα στατιστικά σας για αυτά παραμένουν.}
+translate G WoodpeckerCircleOpenNow {Αυτός ο κύκλος ολοκληρώνει τον κύκλο και μετά συνεχίζει με τις %d ανοιχτές ασκήσεις. Κάθε επόμενος κύκλος τηρεί αυτή τη σειρά: πρώτα ο κύκλος και μετά οι άλλοι.}
+translate G WoodpeckerCircleOpenNext {Από τον κύκλο %d κάθε κύκλος έχει όλες τις %d ασκήσεις: πρώτα τον κύκλο και μετά τους ανοιχτούς.}
+translate G WoodpeckerCircleNewName {Όνομα του νέου συνόλου}
+translate G WoodpeckerCircleStart {Ξεκινήστε τον κύκλο}
+translate G WoodpeckerCircleState {Αυτό το σετ εκπαιδεύει έναν εσωτερικό κύκλο: οι πρώτες ασκήσεις %d. Τα άλλα %d είναι κλειδωμένα. Τι πρέπει να τους συμβεί;}
+translate G WoodpeckerCircleOpenHere {Ανοίξτε τα σε αυτό το σετ, μετά τον κύκλο}
+translate G WoodpeckerCircleOpenMove {Μετακινήστε τα σε ένα νέο σετ}
+translate G WoodpeckerCircleOpenGive {Δώστε τα πίσω στα παζλ που περιλαμβάνονται}
+translate G WoodpeckerCircleOpen {Ανοιχτό}
+translate G WoodpeckerCircleGiveAsk {Δίνω %d ασκήσεις πίσω στα παζλ που περιλαμβάνονται; Φεύγουν οριστικά από αυτό το σετ (τα στατιστικά σας μένουν) και ένα νέο σετ μπορεί να τους τραβήξει ξανά.}
+translate G WoodpeckerCirclePart {%s, μέρος 2}
+translate G WoodpeckerCircleNote {Εσωτερικός κύκλος: εκπαιδεύετε τις πρώτες %d ασκήσεις. %d άλλα είναι κλειδωμένα (Εσωτερικός κύκλος... για να τα ανοίξετε).}
+translate G WoodpeckerCircleNone {Αυτός ο κύκλος έχει πολύ λίγες ασκήσεις για έναν εσωτερικό κύκλο.}
+translate G WoodpeckerCircleMoved {Οι ασκήσεις %d μετακινήθηκαν στο νέο σετ "%s".}
+translate G WoodpeckerDanger {Επικίνδυνη ζώνη}
+translate G WoodpeckerReset {Επαναφορά στατιστικών στοιχείων...}
+translate G WoodpeckerResetTitle {Επαναφορά στατιστικών στοιχείων}
+translate G WoodpeckerResetAsk {Ξεκινήστε ξανά το "%s" από τον κύκλο 1, σαν να ήταν νέο;
+
+Τα στατιστικά σας μέχρι στιγμής (%d ασκήσεις παίχτηκαν) αρχειοθετούνται στο φάκελο του σετ, δεν διαγράφονται: Η "Επαναφορά στατιστικών στοιχείων" τα επαναφέρει. Οι ασκήσεις και οι ! και !! μείνε όπως είναι. Ένας εσωτερικός κύκλος αφαιρείται, οπότε ο κύκλος είναι ολόκληρο το σύνολο ξανά.}
+translate G WoodpeckerResetDo {Επαναφορά}
+translate G WoodpeckerRestore {Επαναφορά στατιστικών στοιχείων του %s...}
+translate G WoodpeckerRestoreAsk {Επαναφέρετε τα στατιστικά στοιχεία που έχουν τεθεί στην άκρη για το %s;}
+translate G WoodpeckerRestoreSwap {Οι τρέχουσες (%d ασκήσεις που παίζονται) αφήνονται στην άκρη στη θέση τους, ώστε να μπορείτε να επιστρέψετε.}
+translate G WoodpeckerCreate {Δημιουργώ}
+translate G WoodpeckerBadNumber {Μη έγκυρος αριθμός: %s}
+translate G WoodpeckerNoDifficulty {Επιλέξτε τουλάχιστον μία δυσκολία και έναν αριθμό ασκήσεων.}
+translate G WoodpeckerDownloading {Λήψη παζλ από Lichess...}
+translate G WoodpeckerBuilding {Δημιουργία βάσης δεδομένων του συνόλου...}
+translate G WoodpeckerCreateFailed {Δεν ήταν δυνατή η δημιουργία του συνόλου:
+%s}
+translate G WoodpeckerCreated {Δημιουργήθηκε σετ: %d ασκήσεις.}
+translate G WoodpeckerFewer {Ο Lichess έδωσε το %d από τα %d παζλ που ζητήθηκαν.}
+translate G WoodpeckerNoFile {Δεν είναι δυνατή η ανάγνωση %s}
+translate G WoodpeckerSkipped {%d παιχνίδια παραλείφθηκαν (χωρίς θέση ρύθμισης ή καμία κίνηση).}
+translate G WoodpeckerMarksIncluded {Το κλειδί κινείται! και !! έχουν ήδη επισημανθεί, οπότε μπορείτε να ξεκινήσετε. Μπορείτε ακόμα να αξιολογήσετε το σετ με τον δικό σας κινητήρα από το μενού του.}
+translate G WoodpeckerEvalRecommended {Να το αξιολογήσετε τώρα με την κριτική; Συνιστάται ανεπιφύλακτα: επισημαίνει τις βασικές κινήσεις! και !!, που κερδίζουν μπόνους πόντους. Χρειάζεται περίπου ένα δευτερόλεπτο ανά άσκηση και μπορεί επίσης να γίνει αργότερα.}
+translate G WoodpeckerLevel_easiest {Το πιο εύκολο}
+translate G WoodpeckerLevel_easier {Πιο εύκολο}
+translate G WoodpeckerLevel_normal {Κανονικός}
+translate G WoodpeckerLevel_harder {Πιο δύσκολο}
+translate G WoodpeckerLevel_hardest {Το πιο δύσκολο}
+translate G WoodpeckerEvalBusy {Γίνεται ήδη αξιολόγηση.}
+translate G WoodpeckerSomeAnnotated {Οι σχολιασμοί υπάρχουν ήδη σε %d από %d ασκήσεις. Συμπληρώστε τα άλλα με την κριτική ή αντικαταστήστε τα πάντα με την κριτική;}
+translate G WoodpeckerComplete {Συμπληρώστε με την κριτική}
+translate G WoodpeckerOverwrite {Αντικαταστήστε με την κριτική}
+translate G WoodpeckerAllAnnotated {Όλες οι ασκήσεις %d έχουν ήδη σχολιαστεί, επομένως η αναθεώρηση είναι προαιρετική. Να αντικατασταθούν τα σημάδια του συγγραφέα με αυτά της κριτικής;}
+translate G WoodpeckerKeep {Κρατήστε τους σχολιασμούς}
+translate G WoodpeckerEvaluating {Αξιολόγηση του σετ...}
+translate G WoodpeckerEvalPhase_deep {Ανασκόπηση: αναζήτηση λύσεων}
+translate G WoodpeckerEvalPhase_shallow {Ανασκόπηση: ποιες κινήσεις είναι προφανείς}
+translate G WoodpeckerEvalPhase_write {Γράφοντας τα σημάδια}
+translate G WoodpeckerEvalDone {Έγινε αξιολόγηση: %d ασκήσεις. %d κινήσεις σημειώθηκαν ! και %d σημειώθηκε !!, από το %d κινείται προς εύρεση.}
+translate G WoodpeckerNoEngine {Δεν έχει διαμορφωθεί καμία μηχανή UCI (Εργαλεία > Μηχανές).}
+translate G WoodpeckerEvalAsk {Αξιολογώ %d ασκήσεις με αυτόν τον κινητήρα:}
+translate G WoodpeckerOtherMode {Μια άλλη εκπαίδευση ή παιχνίδι είναι η χρήση του πίνακα.}
+translate G WoodpeckerDatabaseBusy {Δεν είναι δυνατή η ανάγνωση της βάσης δεδομένων του σετ ενώ ένα άλλο παιχνίδι ή προπόνηση χρησιμοποιεί τον πίνακα. Τελειώστε το και δοκιμάστε ξανά.}
+translate G WoodpeckerDatabaseUnsaved {Η βάση δεδομένων του συνόλου έχει μη αποθηκευμένες αλλαγές. Αποθηκεύστε τα ή απορρίψτε τα πριν συνεχίσετε.}
+translate G WoodpeckerNoSlot {Δεν υπάρχει δωρεάν υποδοχή βάσης δεδομένων για τη συνεδρία: κλείστε μια βάση δεδομένων και δοκιμάστε ξανά.
+(%s)}
+translate G WoodpeckerRestAsk {Οι υπόλοιπες ημέρες τελειώνουν στις %s. Έναρξη του κύκλου %d τέλος πάντων;}
+translate G WoodpeckerUnratedShort {Οι ασκήσεις %d δεν αξιολογούνται: εκεί μετράει μόνο η γραμμή.}
+translate G WoodpeckerRes1 {λυθεί}
+translate G WoodpeckerRes2 {αποτυχημένος}
+translate G WoodpeckerPacePer {ανά άσκηση}
+translate G WoodpeckerPaceTarget {στόχος %s s}
+translate G WoodpeckerCardStreak {Ράβδωση}
+translate G WoodpeckerCardPoints {Πόντοι}
+translate G WoodpeckerCardDeadline {Διορία}
+translate G WoodpeckerStreakSub {καθαρό στη σειρά}
+translate G WoodpeckerPointsSub {του δυνατού}
+translate G WoodpeckerDaysLeft {απομένουν μέρες}
+translate G WoodpeckerExercise {Άσκηση %d από %d}
+translate G WoodpeckerWhiteToMove {Λευκό για κίνηση}
+translate G WoodpeckerBlackToMove {Μαύρο για κίνηση}
+translate G WoodpeckerYourMove {Η κίνησή σου.}
+translate G WoodpeckerSolved {Λύθηκε!}
+translate G WoodpeckerFailed {Αποτυχημένος.}
+translate G WoodpeckerPoints {+%s / %s}
+translate G WoodpeckerNoMarks {(δεν αξιολογήθηκε: όχι ! / !! μπόνους ακόμα)}
+translate G WoodpeckerQuotaDone {Ο σημερινός στόχος επιτεύχθηκε! Συνεχίστε ή τερματίστε τη συνεδρία.}
+translate G WoodpeckerSolutionShown {Περάστε μέσα από τη λύση στον πίνακα ή στην κάρτα και, στη συνέχεια, πατήστε Enter.}
+translate G WoodpeckerPaused {Σε παύση.}
+translate G WoodpeckerAutoPaused {Παύση: καμία κίνηση για δύο λεπτά. Ο χρόνος μακριά δεν μετράει.}
+translate G WoodpeckerSessionOver {Η συνεδρία τελείωσε}
+translate G WoodpeckerCycleComplete {Ο κύκλος %d ολοκληρώθηκε!}
+translate G WoodpeckerSumDate {Ημερομηνία}
+translate G WoodpeckerSumDuration {Διάρκεια}
+translate G WoodpeckerSumExercises {Οι ασκήσεις ολοκληρώθηκαν}
+translate G WoodpeckerSumPoints {%s από %s πόντους}
+translate G WoodpeckerSumAvg {Μέσος όρος ανά άσκηση}
+translate G WoodpeckerSumQuota {Σημερινός στόχος}
+translate G WoodpeckerSumCompare {Σε σχέση με τον προηγούμενο κύκλο: %d πιο γρήγορα, %d πιο αργά, %d σφάλματα διορθώθηκαν, %d νέα σφάλματα.}
+translate G WoodpeckerSumReview {Για επανεξέταση: ασκήσεις %s}
+translate G WoodpeckerCyclesTitle {Κύκλοι}
+translate G WoodpeckerSessionsTitle {Συνεδρίες}
+translate G WoodpeckerStatsNote {Οι βαθμοί χρησιμοποιούν τους βαθμούς αξιολόγησης %d. Οι προηγούμενες συνεδρίες βαθμολογούνται εκ νέου με τους ίδιους βαθμούς, επομένως οι κύκλοι συγκρίνονται αρκετά.}
+translate G WoodpeckerNoData {Κανένας κύκλος ακόμα}
+translate G WoodpeckerChartLegend {γραμμές: χρόνος επίλυσης διακεκομμένος: στόχος (προηγούμενος κύκλος μειώθηκε στο μισό)}
+translate G WoodpeckerTagline {Λύστε το ίδιο σετ ξανά και ξανά, πιο γρήγορα κάθε φορά.}
+translate G WoodpeckerExit {Αφήστε τη συνεδρία}
+translate G WoodpeckerMore {Περισσότερες ασκήσεις}
+translate G WoodpeckerToday {Σήμερα}
+translate G WoodpeckerCycleShort {Κύκλος %d}
+translate G WoodpeckerDaysPlanned {%d προγραμματισμένες ημέρες}
+translate G WoodpeckerExercisesShort {γυμνάσια}
+translate G WoodpeckerDeadline {προθεσμία %s}
+translate G WoodpeckerHidden {Η λύση θα εμφανιστεί εδώ.}
+translate G WoodpeckerSumCycle {Κύκλος}
+translate G WoodpeckerTokenSave {Αποθήκευση και έλεγχος}
+translate G WoodpeckerTokenCreate {Δημιουργήστε ένα διακριτικό (παζλ πεδίου: ανάγνωση)}
+translate G WoodpeckerTokenOk {✓ Token λειτουργεί: %s.}
+translate G WoodpeckerTokenRating {Αξιολόγηση παζλ %s.}
+translate G WoodpeckerTokenNoScope {Αυτό το διακριτικό δεν έχει το εύρος παζλ: ανάγνωσης: δημιουργήστε ένα με τον παραπάνω σύνδεσμο.}
+translate G WoodpeckerTokenInvalid {Ο Lichess δεν γνωρίζει αυτό το διακριτικό.}
+translate G WoodpeckerTokenUnchecked {Δεν ήταν δυνατός ο έλεγχος του διακριτικού (δεν υπάρχει σύνδεση;). Θα χρησιμοποιηθεί ως έχει.}
+translate G WoodpeckerTokenChecking {Έλεγχος του διακριτικού...}
+translate G WoodpeckerTokenMissing {Χωρίς διακριτικό; Λειτουργεί επίσης, με την αξιολόγηση του παζλ που έχει καταχωρηθεί παραπάνω (προφίλ Lichess, Παζλ). Η λήψη είναι πιο αργή και μπορεί να εμφανιστούν γρίφοι που έχετε ήδη λύσει στο Lichess. με συμβολικό είναι πιο γρήγορο.}
+translate G WoodpeckerPreset_automatic {Αυτόματο (πιο εύκολο)}
+translate G WoodpeckerPreset_standard {Τυπικό (συνιστάται)}
+translate G WoodpeckerPreset_challenge {Προκλητική}
+translate G WoodpeckerPreset_tough {Σκληρός (κυρίως πάνω από το επίπεδό σας)}
+translate G WoodpeckerPreset_custom {Εθιμο...}
+translate G WoodpeckerPresetHelp_automatic {Κυρίως απλές τακτικές, για να τις δεις αμέσως: ο πρώτος στόχος του βιβλίου.}
+translate G WoodpeckerPresetHelp_standard {Ένα τέταρτο πιο εύκολο, τα περισσότερα γύρω από το επίπεδό σας, μερικά πιο δύσκολα - η αναλογία των ενοτήτων Easy και Intermediate του βιβλίου.}
+translate G WoodpeckerPresetHelp_challenge {Γύρω και πάνω από το επίπεδό σας, για δυνατούς παίκτες (όπως η ενότητα Για προχωρημένους του βιβλίου).}
+translate G WoodpeckerPresetHelp_tough {Κυρίως πολύ πάνω από το επίπεδό σας, για δυνατούς παίκτες που θέλουν να τεντωθούν.}
+translate G WoodpeckerPresetHelp_custom {Επιλέξτε μόνοι σας το μερίδιο κάθε επιπέδου Lichess.}
+translate G WoodpeckerPresetRating {Τα επίπεδα είναι σχετικά με τη βαθμολογία του παζλ σας Lichess (%s).}
+translate G WoodpeckerPresetNoRating {Τα επίπεδα είναι σχετικά με τη βαθμολογία του παζλ σας Lichess.}
+translate G WoodpeckerRatingAsk {Η βαθμολογία σας στο παζλ Lichess}
+translate G WoodpeckerBadRating {Εισαγάγετε τη βαθμολογία παζλ Lichess σας (400-3200): βρίσκεται στο προφίλ σας Lichess, στην περιοχή Παζλ.}
+translate G WoodpeckerPresetStated {Τα επίπεδα είναι σχετικά με τη βαθμολογία που καταχωρίσατε (%s).}
+translate G WoodpeckerDataDir {Φάκελος δεδομένων Woodpecker Method (κενός: δικός του Scid)}
+translate G WoodpeckerNoDataDir {Δεν είναι δυνατή η εύρεση του φακέλου δεδομένων Woodpecker:\n%s\n\nΕίναι συνδεδεμένη η μονάδα; Ο φάκελος ορίζεται στις Επιλογές > Πόροι.}
+translate G WoodpeckerDataDirMove {%d Τα σετ δρυοκολάπτων βρίσκονται στον προηγούμενο φάκελο δεδομένων:\n%s\n\nΜετακίνηση τους στον νέο;\n%s\n\nΌχι: ο νέος φάκελος ξεκινάει κενός και τα σετ παραμένουν εκεί που βρίσκονται.}
+translate G WoodpeckerDataDirHasSets {Ο νέος φάκελος δεδομένων περιέχει ήδη %d σύνολα (συγχρονισμένα από άλλον υπολογιστή;):\n%s\n\nΤο Scid τα χρησιμοποιεί. Τα σύνολα του προηγούμενου φακέλου παραμένουν σε:\n%s}
+
+# Board screenshot
+menuText G ToolsScreenshot "Στιγμιότυπο οθόνης πίνακα" 0 \
+  {Αποθηκεύστε την τρέχουσα θέση του πίνακα ως εικόνα PNG}
+translate G ScreenshotTitle {Στιγμιότυπο οθόνης πίνακα}
+translate G ScreenshotFileType {εικόνες PNG}
+translate G ScreenshotOverwrite {Ένα αρχείο με αυτό το όνομα υπάρχει ήδη. Να το αντικαταστήσω;}
+translate G ScreenshotError {Δεν ήταν δυνατή η αποθήκευση του στιγμιότυπου οθόνης.}
+translate G ScreenshotSaved {Το στιγμιότυπο οθόνης πίνακα αποθηκεύτηκε:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -615,6 +849,9 @@ translate G Preview {Προεπισκόπηση}
 translate G Revert {Επαναφορά}
 translate G Rename {Μετονομασία}
 translate G Save {Αποθήκευση}
+translate G Presets {Προεπιλογές}
+translate G SavePreset {Αποθήκευση προκαθορισμένης αναζήτησης}
+translate G PresetName {Προκαθορισμένο όνομα:}
 translate G Search {Αναζήτηση}
 translate G Stop {Διακοπή}
 translate G Store {Αποθήκευση}
@@ -669,6 +906,8 @@ translate G Deleted {Διαγράφηκε}
 translate G SearchResults {Αναζήτηση αποτελεσμάτων}
 translate G OpeningTheDatabase {Βάση δεδομένων ανοιγμάτων}
 translate G Database {Βάση δεδομένων}
+translate G MenuDatabaseSlot {Βάση %d: %s}
+translate G MenuImportIntoSlot {σε %d: %s}
 translate G Filter {Φίλτρο}
 translate G noGames {καμία παρτίδα}
 translate G allGames {όλες οι παρτίδες}
@@ -685,6 +924,7 @@ translate G ImportStripComments {Διαγραφή σχολίων από εισα
 translate G Clipbase {Clipbase}
 translate G NoWritableDatabases {Δεν υπάρχουν ανοιχτές βάσεις δεδομένων με δυνατότητα εγγραφής. Ανοίξτε ή δημιουργήστε πρώτα μια βάση δεδομένων.}
 translate G Imported {Εισαγόμενος}
+translate G Updated {Ενημερώθηκε}
 translate G Into {σε}
 translate G Skipped {Παράλειψη}
 translate G DuplicateGame {διπλό παιχνίδι}
@@ -730,7 +970,7 @@ translate G PInfoMostWhite {Τα κοινότερα ανοίγματα ως Λε
 translate G PInfoMostBlack {Τα κοινότερα ανοίγματα ως Μαύρα}
 translate G PInfoRating {Ιστορικό βαθμολόγησης}
 translate G PInfoBio {Βιογραφία}
-translate G PInfoEditRatings {Επεξεργασία βαθμολογήσεων}
+translate G PInfoEditInfo {Επεξεργασία πληροφοριών}
 translate G PInfoEloFile {Αρχείο}
 
 # Tablebase information:
@@ -781,6 +1021,8 @@ menuText G TreeOptFastmode "Γρήγορη λειτουργία" 0 {Γρήγορ
 menuText G TreeOptFastAndSlowmode "Αργή και γρήγορη λειτουργία" 0 {Γρήγορη λειτουργία και έπειτα αργή λειτουργία για ενημερώσεις}
 menuText G TreeOptStartStop "Αυτόματη ανανέωση" 0 {Εναλλάσει την αυτόματη ανανέωση του παραθύρου του δένδρου}
 menuText G TreeOptLock "Lock" 0 {Lock/unlock the tree to the current database}
+menuText G TreeOptAutoLoadMask "Αυτόματη φόρτωση της τελευταίας μάσκας" 0 \
+  {Ανοίξτε αυτόματα τη μάσκα που χρησιμοποιήθηκε πιο πρόσφατα όταν ανοίξει ένα παράθυρο δέντρου}
 menuText G TreeOptTraining "Προπόνηση" 0 {Ενεργοποίηση/απενεργοποίηση της λειτουργίας εκπαίδευσης}
 menuText G TreeOptDepth "Βάθος μετακίνησης" 0 {Αριθμός μισών κινήσεων προς εμφάνιση στο δέντρο (1-4)}
 menuText G TreeOptAutosave "Αυτόματη αποθήκευση του αρχείου προσωρινής μνήμης" 0 \
@@ -800,6 +1042,8 @@ translate G TreeTrainingMoveNotInBase {Αυτή η κίνηση δεν βρίσ�
 translate G LockTree {Κλείδωμα}
 translate G TreeDepth {Βάθος δέντρου (μισές κινήσεις):}
 translate G TreeLocked {κλειδωμένο}
+translate G TreeTimingSearch {έρευνα}
+translate G TreeTimingStats {στατιστικά}
 translate G TreeBest {Καλύτερο}
 translate G TreeBestGames {Οι καλύτερες παρτίδες του δένδρου}
 translate G TreeFindAnyAnn {οποιοσδήποτε σχολιασμός}
@@ -931,33 +1175,24 @@ translate G PgnOptColumn "Στυλ στήλης (μία κίνηση ανά γρ
 translate G PgnOptSpace "Διάστημα μετά την κίνηση αριθμών"
 translate G PgnOptStripMarks "Αφαιρέστε τους έγχρωμους κωδικούς τετραγώνου/βέλους"
 translate G PgnOptBoldMainLine "Χρησιμοποιήστε Έντονο κείμενο για κινήσεις κύριας γραμμής"
+translate G PgnOptCenter "Κέντρο τρέχουσας μετακίνησης"
 
 # Analysis window:
-translate G AddVariation {Προσθήκη βαριάντας}
 translate G AddAllVariations {Προσθήκη όλων των βαριαντών}
 translate G AddMove {Προσθήκκη κίνησης}
+translate G RemoveMove {Κατάργηση Μετακίνηση}
 translate G Annotate {Υπομνηματισμός}
-translate G ShowAnalysisBoard {Εμφάνισης της σκακιέρας ανάλυσης}
-translate G ShowInfo {Εμφάνιση πληροφοριών μηχανής}
 translate G FinishGame {Ολοκλήρωση παρτίδας}
-translate G FinishGameSlot2Warning {Η υποδοχή 2 του κινητήρα χρησιμοποιείται ήδη από ένα ανοιχτό παράθυρο ανάλυσης.\n\nΤο Finish Game χρησιμοποιεί τις υποδοχές 1 και 2 του κινητήρα και μπορεί να αναλάβει τον έλεγχο αυτού του κινητήρα. Συνεχίζω;}
-translate G StopEngine {Διακοπή μηχανής}
 translate G StartEngine {Εκκίνηση μηχανής}
 translate G LockEngine {Κλείδωμα της μηχανής στην τρέχουσα θέση}
 translate G AnalysisCommand {Εντολή ανάλυσης}
 translate G PreviousChoices {Προηγούμενες επιλογές}
 translate G AnnotateTime {Καθορίστε τον χρόνο μεταξύ των κινήσεων σε δευτερόλεπτα}
-translate G AnnotateWhich {Προσθήκη βαριαντών}
 translate G AnnotateAll {Για κινήσεις και των δύο πλευρών}
-translate G AnnotateAllMoves {Υπομνηματισμός όλων των κινήσεων}
 translate G AnnotateWhite {Για τις κινήσεις μόνο των Λευκών}
 translate G AnnotateBlack {Για τις κινήσεις μόνο των Μαύρων}
-translate G AnnotateBlundersOnly {Όταν η κίνηση είναι σφάλμα}
 translate G AnnotateBlundersOnlyScoreChange {Η ανάλυση αναφέρει σφάλμα και το σκορ άλλαξε από/σε: }
-translate G BlundersThreshold {Αφετηρία}
-translate G ScoreAllMoves {Βαθμολόγηση όλων των κινήσεων}
 translate G LowPriority {Χαμηλή προτεραιότητα της CPU}
-translate G ClickHereToSeeMoves {Πατήστε εδώ για να δείτε τις κινήσεις}
 translate G ConfigureInformant {Informant}
 translate G Informant!? {Ενδιαφέρουσα κίνησηInteresting move}
 translate G Informant? {Φτωχή κίνηση}
@@ -967,8 +1202,6 @@ translate G Informant+= {Τα Λευκά έχουν μικρό πλεονέκτ�
 translate G Informant+/- {Τα Λευκά έχουν μέτριο πλεονέκτημα}
 translate G Informant+- {Τα Λευκά έχουν αποφασιστικό πλεονέκτημα}
 translate G Informant+-- {Η παρτίδα θεωρείται κερδισμένη}
-translate G AutoComment {Αυτόματο σχόλιο}
-translate G AutoCommentTooltip {Δημιουργήστε σχόλια τεχνητής νοημοσύνης για την τρέχουσα θέση}
 translate G AnalysisAutoCommentTooltip {Δημιουργήστε σχόλια AI για ολόκληρο το παιχνίδι}
 translate G MoveLabelBest {Καλύτερη}
 translate G MoveLabelExcellent {Εξαιρετική}
@@ -1003,9 +1236,9 @@ translate G ReviewVarLines {Παραλλαγές προς εγγραφή}
 translate G ReviewVarCp {Περιθώριο παραλλαγών (cp)}
 translate G ReviewMoveWait {Αναμονή για το βάθος ελέγχου}
 translate G ReviewMovetime {Όριο χρόνου (ms)}
+translate G ReviewCloudEval {Cloud pre-pass}
+translate G ReviewEstimatedRating {αξιολόγηση απόδοσης (από αυτή την παρτίδα)}
 translate G ReviewOpeningMoves {Κινήσεις ανοίγματος}
-translate G StopNow {Stop now}
-translate G StopAfterThisGame {Stop after this game}
 translate G ReviewFromPreset {%s (από το προφίλ μηχανής)}
 translate G ReviewProgress {Έλεγχος θέσης %s από %s}
 translate G ReviewWaitForDepth {Αναμονή για βάθος %s}
@@ -1022,7 +1255,7 @@ translate G ReviewCoachLevelLabel {Επίπεδο}
 translate G ReviewCoachOpeningLabel {Ανοιγμα}
 translate G ReviewCoachPhase {μετακινείται %d-%d - ακρίβεια W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate G ReviewReportMarker {Κριτική παιχνιδιού}
-translate G ReviewReportSide {%s: %s%% ακρίβεια, ACPL %d, εκτιμώμενο Elo %d}
+translate G ReviewReportSide {%s: %s%% ακρίβεια, ACPL %d}
 translate G ReviewReportLabels {%s ετικέτες: %s}
 translate G ReviewReportKeyMoments {Βασικές στιγμές: %s}
 translate G ReviewReportPhases {Φάσεις: %s}
@@ -1039,6 +1272,25 @@ translate G OtherBookMoves {Βιβλίο αντιπάλου}
 translate G OtherBookMovesTooltip {Κινήσεις για τις οποίες ο αντίπαλος διαθέτει απάντηση}
 translate G Alphabetical {Αλφαβητική}
 translate G BookCount {Βιβλία}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate G ObrBookMove {Κίνηση}
+translate G ObrBookGames {Παιχνίδια}
+translate G ObrBookFrequency {Συχνότητα}
+translate G ObrBookScore {Σκορ}
+translate G ObrBookWDB {W/D/B%}
+translate G ObrBookElo {Έλο}
+translate G ObrBookPerf {Perf}
+translate G ObrBookNoStats {(χωρίς στατιστικά)}
+translate G ObrBookDetail {%s  %d παιχνίδια (συχνότητα %.1f%%): +%d =%d -%d (Λευκό / Ισοπαλία / Μαύρο) βαθμολογία %.1f%%  Έλο %s  Perf %s  χρώμα %s  σημαίες 0x%02X}
+translate G ObrColourRed {κόκκινος}
+translate G ObrColourBlue {μπλε}
+translate G ObrColourGreen {πράσινος}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate G CtgChooseSource {Επιλέξτε το βιβλίο CTG (.ctg): τα αρχεία .cto και .ctb πρέπει να βρίσκονται στον ίδιο φάκελο}
+translate G CtgChooseDest {Επιλέξτε πού θα αποθηκεύσετε το βιβλίο OBR (.obr)}
+translate G CtgConverting {Μετατροπή}
+translate G CtgConvertDone {Το βιβλίο αποθηκεύτηκε:}
 
 # Configure Engines dialog:
 translate G EngineList {Διαμόρφωση μηχανών}
@@ -1065,6 +1317,17 @@ translate G EngineClone {Δημιουργήστε ένα αντίγραφο το
 translate G EngineDuplicate {Αντιγραφή}
 translate G EngineDelete {Διαγράψτε τον τρέχοντα κινητήρα}
 translate G EngineOpenWindow {Ανοίξτε το παράθυρο του κινητήρα}
+translate G EngineShortcut {Συντομότερος τρόπος}
+translate G EngineShortcutNone {Κανένας}
+translate G EngineShortcutWindow {Παράθυρο %s (%s)}
+translate G EngineShortcutKeys {Πλήκτρα συντόμευσης}
+translate G EngineShortcutKeysHelp {Επιλέξτε το κλειδί που εκκινεί κάθε παράθυρο κινητήρα. Πατήστε Αλλαγή... και μετά τον συνδυασμό πλήκτρων που θέλετε. Ένα κλειδί που χρησιμοποιείται ήδη από άλλη εντολή απορρίπτεται.}
+translate G EngineShortcutChange {Αλλαγή...}
+translate G EngineShortcutReset {Επαναφορά σε F2 και F3}
+translate G EngineShortcutPress {Πατήστε το νέο συνδυασμό πλήκτρων για το παράθυρο κινητήρα %s.\nΤο Escape ακυρώνεται.}
+translate G EngineShortcutInUse {Το κλειδί %s χρησιμοποιείται ήδη από άλλη εντολή. Επιλέξτε άλλο.}
+translate G EngineShortcutUnsafe {Επιλέξτε ένα πλήκτρο λειτουργίας ή έναν συνδυασμό πλήκτρων που περιλαμβάνει Ctrl, Alt ή Command.}
+translate G EngineShortcutReserved {Αυτό το κλειδί δεσμεύεται από το λειτουργικό σύστημα ή από την επεξεργασία κειμένου. Επιλέξτε άλλο.}
 
 # PGN window menus:
 menuText G PgnFile "Αρχείο" 0
@@ -1081,6 +1344,7 @@ menuText G PgnOptColumn "Είδος στήλης (μια κίνηση ανά γ�
 menuText G PgnOptSpace "Διάστημα μετά τον αριθμό της κίνησης" 1
 menuText G PgnOptStripMarks "Απομάκρυνση έγχρωμων κωδικών τετραγώνων/βελών" 1
 menuText G PgnOptBoldMainLine "Χρήση έντονου κειμένου για τις κινήσεις κύριας γραμμής" 4
+menuText G PgnOptCenter "Κέντρο τρέχουσας μετακίνησης" 7
 menuText G PgnColor "Χρώματα" 0
 menuText G PgnColorHeader "Κεφαλίδα..." 0
 menuText G PgnColorAnno "Υπομνηματισμοί..." 0
@@ -1164,7 +1428,6 @@ translate G GameLength {Μήκος παρτίδας}
 translate G FindGamesWith {Εύρεση παρτίδων με σημαίες}
 translate G StdStart {Μη πρότυπη έναρξη}
 translate G Promotions {Προαγωγές}
-translate G Comments {Σχόλια}
 translate G Variations {Βαριάντες}
 translate G Annotations {Υπομνηματισμοί}
 translate G DeleteFlag {Διαγραφή σημαιών}
@@ -1258,6 +1521,8 @@ translate G GsortStore {Κατάστημα}
 translate G GsortLoad {Φορτίο}
 
 # menu shown with right mouse button down on game list.
+translate G GlistRemoveSelectedFromFilter {Αφαιρέστε τα επιλεγμένα παιχνίδια από το φίλτρο}
+translate G GlistExportSelected {Εξαγωγή επιλεγμένων παιχνιδιών...}
 translate G GlistRemoveThisGameFromFilter  {Απομάκρυνση αυτής της παρτίδας από το φίλτρο}
 translate G GlistRemoveGameAndAboveFromFilter  {Απομάκρυνση παρτίδας (και όλων των από πάνω) από το φίλτρο}
 translate G GlistRemoveGameAndBelowFromFilter  {Απομάκρυνση παρτίδας (και όλων των από κάτω) από το φίλτρο}
@@ -1389,6 +1654,9 @@ translate G Diagram {Διάγραμμα}
 # Board search:
 translate G BoardSearch {Αναζήτηση σκακιέρας}
 translate G FilterOperation {Χειρισμός για το τρέχον φίλτρο:}
+translate G SearchAllOpenDatabases {Όλες οι ανοιχτές βάσεις δεδομένων}
+translate G SearchAllSkipped {Η αναζήτηση σταμάτησε μετά από σφάλμα. %d ανοιχτές βάσεις δεδομένων δεν αναζητήθηκαν.}
+translate G SearchResultGone {Η παρτίδα από την οποία προέρχεται αυτό το αποτέλεσμα δεν βρίσκεται πλέον σε αυτή τη βάση δεδομένων.}
 translate G FilterAnd {AND (Περιορισμός φίλτρου)}
 translate G FilterOr {OR (Προσθήκη στο φίλτρο)}
 translate G FilterIgnore {IGNORE (Επαναφορά φίλτρου)}
@@ -1399,6 +1667,10 @@ translate G SearchBoardFiles {Γραμμή (ίδιο υλικό, όλα τα π�
 translate G SearchBoardAny {Οπουδήποτε (ίδιο υλικό, πιόνια και κομμάτια οπουδήποτε)}
 translate G SearchInRefDatabase {Αναζήτηση στην βάση αναφοράς}
 translate G LookInVars {Αναζήτηση στις βαριάντες}
+
+# Moves search:
+translate G MovesSearchHint {Το SAN κινείται με τη σειρά, π.χ. e4 e5 Nf3. "?" ταιριάζει με κάθε κίνηση.}
+translate G LastMoveIsMate {Η τελευταία κίνηση είναι φίλε}
 
 # Material search:
 translate G MaterialSearch {Αναζήτηση υλικού}
@@ -1450,6 +1722,7 @@ translate G PatternDarkFian {Φιανκέττο μαύρου τετραγώνο�
 translate G PatternFourFian {Τέσσερα Φιανκέττα (Αξιωματικοί στα b2,g2,b7,g7)}
 
 # Game saving:
+translate G SaveExtraTagsHint {Επιπλέον ετικέτες: (παράδειγμα μορφής: Σχολιαστής "Anand, V")}
 translate G Today {Σήμερα}
 translate G ClassifyGame {Ταξινόμηση παρτίδας}
 
@@ -1642,6 +1915,7 @@ translate G NameEditSelect {Παρτίδες για επεξεργασία}
 translate G NameEditReplace {Αντικατάσταση}
 translate G NameEditWith {με}
 translate G NameEditMatches {Ταιριάσματα: Για επιλογή, πατήστε Ctrl+1 έως Ctrl+9}
+translate G NameEditWildcard {Μπαλαντέρ για ονόματα: * = οποιοιδήποτε χαρακτήρες (1* = αρχίζει με 1, *Whelan = τελειώνει με Whelan)}
 
 # Check games window:
 translate G CheckGames {Έλεγχος παρτίδων}
@@ -1690,6 +1964,17 @@ translate G IndentVariations {Να έχουν εσοχές οι βαριάντε
 translate G ExportColumnStyle {Είδος στήλης (μια κίνηση ανά γραμμή);}
 translate G ExportSymbolStyle {Είδος συμβολικού υπομνηματισμού:}
 translate G ExportStripMarks {Να απομακρυνθούν τα σημάδια τετραγώνου/βέλους από τα σχόλια;}
+translate G OptionsExportEol {Καταλήξεις γραμμών:}
+translate G OptionsExportEolNative {Ντόπιος}
+translate G OptionsPGNExport {Εξαγωγή PGN}
+translate G OptionsTagOrderIntro {Σειρά των υπόλοιπων ετικετών PGN κατά τη σύνταξη ενός παιχνιδιού. Το Seven Tag Roster γράφεται πάντα πρώτο, σύμφωνα με το πρότυπο PGN.}
+translate G OptionsTagOrderStr {Κατάλογος επτά ετικετών (διορθώθηκε): Εκδήλωση, Ιστότοπος, Ημερομηνία, Στρογγυλό, Λευκό, Μαύρο, Αποτέλεσμα}
+translate G OptionsTagOrderWhite {Λευκή βαθμολογία}
+translate G OptionsTagOrderBlack {Μαύρη βαθμολογία}
+translate G OptionsTagOrderOthers {Άλλες ετικέτες}
+translate G OptionsTagOrderSort {Ταξινόμηση άλλων ετικετών αλφαβητικά (αλλιώς αρχική σειρά)}
+translate G Up {Επάνω}
+translate G Down {Κάτω}
 
 # Goto game/move dialogs:
 translate G LoadGameNumber {Εισάγετε τον αριθμό παρτίδας για φόρτωση:}
@@ -1885,12 +2170,19 @@ translate G ChooseTrainingBase {Επιλογή προπονητικής βάση
 translate G Thinking {Ανάλυση}
 translate G AnalyzeDone {Η ανάλυση ολοκληρώθηκε}
 translate G WinWonGame {Κερδισμένη παρτίδα}
+translate G TacticsEngineStartFail {Δεν ήταν δυνατή η εκκίνηση του κινητήρα τακτικής: %s}
+translate G TacticsEngineGone {Ο κινητήρας τακτικής σταμάτησε: %s}
+translate G TacticsNoAssessment {Η μηχανή δεν επέστρεψε αξιολόγηση για αυτή τη θέση}
 translate G Lines {Γραμμές}
 translate G ConfigureUCIengine {Προσαρμογή μηχανής UCI}
 translate G SpecificOpening {Συγκεκριμένο άνοιγμα}
 translate G StartNewGame {Έναρξη νέας παρτίδας}
 translate G Opening {Άνοιγμα}
 translate G StartFromCurrentPosition {Εκκίνηση από την τρέχουσα θέση}
+translate G ShowDigitalClock {Show digital clock}
+translate G ClockFromGame {Start from the time recorded in the game}
+translate G ClocksContinued {Clocks continued from the game}
+translate G ClocksRestarted {Clocks restarted}
 translate G FixedDepth {Σταθερού βάθους}
 translate G Nodes {Κόμβοι}
 translate G Depth {Βάθος}
@@ -1902,9 +2194,6 @@ translate G TimeBonus {Χρόνος + δώρο}
 translate G TimeMin {min}
 translate G TimeSec {sec}
 translate G AllExercisesDone {Ολοκληρώθηκαν όλες οι ασκήσεις}
-translate G MoveOutOfBook {Κίνηση εκτός βιβλίου}
-translate G LastBookMove {Κίνηση τελευταίου βιβλίου}
-translate G AnnotateSeveralGames {Υπομνηματισμός πολλαπλών παρτίδων \nαπό την τρέχουσα σε :}
 translate G FindOpeningErrors {Εύρεση σφαλμάτων ανοιγμάτων}
 translate G MarkTacticalExercises {Σημάδεμα ασκήσεων τακτικής}
 translate G UseBook {Χρήση του βιβλίου}
@@ -1912,16 +2201,10 @@ translate G MultiPV {Πολλαπλές βαριάντες}
 translate G Hash {Μνήμη κατατεμαχισμού (hash)}
 translate G OwnBook {Χρήση του βιβλίου της μηχανής}
 translate G BookFile {Βιβλίο ανοιγμάτων}
-translate G AnnotateVariations {Υπομνηματισμός βαριαντών}
-translate G AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate G ShortAnnotations {Σύντομος υπομνηματισμός}
-translate G addAnnotatorTag {Προσθήκη εκτικέτας του υπομνηματιστή}
 translate G AddScoreToShortAnnotations {Προσθήκη σκορ στους υπομνηματισμούς}
 translate G AddScoreToAllMoves {Προσθέστε σκορ σε όλες τις κινήσεις}
 translate G Export {Εξαγωγή}
 translate G BookPartiallyLoaded {Το βιβλίο φορτώθηκε μερικώς}
-translate G Calvar {Υπολογισμο βαριαντών}
-translate G ConfigureCalvar {Προσαρμογή}
 # Opening names used in tacgame.tcl
 translate G Reti {Reti}
 translate G English {Αγγλική}
@@ -2026,25 +2309,6 @@ translate G FICSTerminalColor {Χρώμα τερματικού}
 translate G FICSTextColor {Χρώμα κειμένου}
 
 # Game review
-translate G GameReview {Επισκόπηση παρτίδας}
-translate G GameReviewTimeExtended {Ο χρόνος επεκτάθηκε}
-translate G GameReviewMargin {Περιθώριο λάθους}
-translate G GameReviewAutoContinue {Αυτόματη συνέχιση όταν η κίνηση είναι σωστή}
-translate G GameReviewReCalculate {Χρήση εκτεταμένου χρόνου}
-translate G GameReviewAnalyzingMovePlayedDuringTheGame {Γίνεται ανάλυση της κίνησης που παίχτηκε κατά την διάρκεια της παρτίδας}
-translate G GameReviewAnalyzingThePosition {Γίνεται ανάλυση της θέσης}
-translate G GameReviewEnterYourMove {Εισάγετε την κίνησή σας}
-translate G GameReviewCheckingYourMove {Ελέγχεται η κίνησή σας}
-translate G GameReviewYourMoveWasAnalyzed {Η κίνησή σας αναλύθηκε}
-translate G GameReviewYouPlayedSameMove {Παίξατε την ίδια κίνηση όπως και στο ματς}
-translate G GameReviewScoreOfYourMove {Το σκορ της κίνησής σας}
-translate G GameReviewGameMoveScore {Το σκορ κίνησης της παρτίδας}
-translate G GameReviewEngineScore {Το σκορ της μηχανής}
-translate G GameReviewYouPlayedLikeTheEngine {Παίξατε το ίδιο καλά με την μηχανή}
-translate G GameReviewNotEngineMoveButGoodMove {Η κίνηση δεν είναι της μηχανής, αλλά είναι μια καλή κίνηση}
-translate G GameReviewMoveNotGood {Η κίνηση αυτή δεν είναι καλή, το σκορ είναι}
-translate G GameReviewMovesPlayedLike {Κινήσεις που παίχτηκαν σαν}
-translate G GameReviewMovesPlayedEngine {Κινήσεις που παίχτηκαν σαν της μηχανής}
 
 # Correspondence Chess Dialogs:
 translate G CCDlgCGeneraloptions {Γενκές επιλογές}
@@ -2070,9 +2334,6 @@ translate G IESending {Κινήσεις που εστάλησαν για}
 translate G IESynchronise {Συγχρονισμός}
 translate G IERotate  {Περιστροφή}
 translate G IEUnableToStart {Αδυναμία εκκίνησης της μηχανής εισόδου:}
-
-# Calculation of Variations
-translate G DoneWithPosition {Ολοκλήρωση της θέσης}
 
 translate G Board {Σκακιέρα}
 translate G showGameInfo {Εμφάνιση πληροφοριών παρτίδας}
@@ -2122,6 +2383,23 @@ translate G ImportPGN {Εισαγωγή παιχνιδιού PGN}
 translate G ImportingFiles {Εισαγωγή αρχείων PGN σε}
 translate G ImportingFrom {Εισαγωγή από}
 translate G ImportingIn {Εισαγωγή παιχνιδιών}
+translate G ChessBaseDatabases {Βάσεις δεδομένων ChessBase}
+translate G ConvertFolderTitle {Μετατροπή φακέλου σε βάσεις δεδομένων Scid}
+translate G SourceFolder {Φάκελος πηγής:}
+translate G DestinationFolder {Φάκελος προορισμού:}
+translate G KeepFolderStructure {Διατηρήστε τη δομή του φακέλου}
+translate G KeepFolderStructureHelp {Κάθε υποφάκελος της πηγής λαμβάνει τον ίδιο υποφάκελο στον προορισμό.}
+translate G AllInOneFolder {Όλα σε έναν φάκελο}
+translate G AllInOneFolderHelp {Κάθε βάση δεδομένων πηγαίνει κατευθείαν στον φάκελο προορισμού. επαναλαμβανόμενα ονόματα παίρνουν _2, _3...}
+translate G ConvertFolderNote {Κάθε αρχείο .pgn, .2cbh και .cbh, συμπεριλαμβανομένων των υποφακέλων, γίνεται μια νέα βάση δεδομένων Scid (.si5). Οι βάσεις δεδομένων που βρίσκονται ήδη στον προορισμό παραμένουν ανέγγιχτες.}
+translate G Convert {Μετατρέπω}
+translate G ChooseBothFolders {Επιλέξτε έναν υπάρχοντα φάκελο προέλευσης και έναν υπάρχοντα φάκελο προορισμού.}
+translate G AlreadyExistsSkipped {παραβλέφθηκε, υπάρχει ήδη}
+translate G CannotRemoveFile {Δεν ήταν δυνατή η κατάργηση ενός μερικού αρχείου βάσης δεδομένων:}
+translate G ConvertFolderDone {Δημιουργήθηκαν βάσεις δεδομένων: %d, παραβλέφθηκαν: %d, απέτυχαν: %d.}
+translate G PgnAndChessBase {Αρχεία PGN και ChessBase}
+translate G ImportErrorsWarnings {Σφάλματα/προειδοποιήσεις:}
+translate G NoImportErrorsWarnings {χωρίς σφάλματα ή προειδοποιήσεις.}
 translate G UseLastTag {Χρησιμοποιήστε τις ετικέτες του τελευταίου παιχνιδιού}
 translate G Random {Τυχαίος}
 translate G BackToMainline {Επιστρέψτε στην κύρια γραμμή}
@@ -2154,7 +2432,6 @@ translate G BatchAnnotate {Σχόλιο παρτίδας}
 translate G BatchEngineSelection {Επιλογή κινητήρα}
 translate G BatchChessEngine {Μηχανή σκακιού:}
 translate G BatchNumberOfInstances {Αριθμός περιπτώσεων:}
-translate G BatchGameReview {Κριτική παιχνιδιού}
 translate G BatchTimePerMove {Χρόνος ανά κίνηση (δευτ.):}
 translate G BatchAnnotateBlunders {Σημειώστε μόνο γκάφες}
 translate G BatchBlunderThreshold {Όριο σφαλμάτων:}
@@ -2198,6 +2475,10 @@ translate G ICCFConnect {Συνδέω}
 translate G ICCFClose {Κοντά}
 translate G ICCFUpdateGames {Ενημέρωση παιχνιδιών}
 translate G ICCFSendMoves {Αποστολή κινήσεων}
+translate G ICCFEvaluate {Αξιολογώ}
+translate G ICCFEvaluating {Αξιολόγηση παιχνιδιού %s από %s...}
+translate G ICCFEvaluated {Αξιολογήθηκε: %s προστέθηκαν κινήσεις, %s παραλείφθηκαν, %s απέτυχαν}
+translate G ICCFEvaluateNoEngine {Δεν υπάρχει διαθέσιμος κινητήρας. Αντιστοιχίστε πρώτα έναν κινητήρα στη συντόμευση F2 στο Configure Engines.}
 translate G ICCFYourMessage {Το μήνυμά σας}
 translate G ICCFGameID {Παιχνίδι}
 translate G ICCFOpponent {Αντίπαλος}
@@ -2234,6 +2515,10 @@ translate G LSSConnect {Συνδέω}
 translate G LSSClose {Κοντά}
 translate G LSSUpdateGames {Ενημέρωση παιχνιδιών}
 translate G LSSSendMoves {Αποστολή κινήσεων}
+translate G LSSEvaluate {Αξιολογώ}
+translate G LSSEvaluating {Αξιολόγηση παιχνιδιού %s από %s...}
+translate G LSSEvaluated {Αξιολογήθηκε: %s προστέθηκαν κινήσεις, %s παραλείφθηκαν, %s απέτυχαν}
+translate G LSSEvaluateNoEngine {Δεν υπάρχει διαθέσιμος κινητήρας. Αντιστοιχίστε πρώτα έναν κινητήρα στη συντόμευση F2 στο Configure Engines.}
 translate G LSSGamesList {Λίστα παιχνιδιών}
 translate G LSSOpponentMessage {Μήνυμα αντιπάλου}
 translate G LSSYourMessage {Το μήνυμά σας}
@@ -2274,18 +2559,25 @@ translate G RtfImportError {Σφάλμα κατά την εισαγωγή του
 translate G RtfNotScidFile {Αυτό το αρχείο δεν εξήχθη από το scidCommunity με μορφοποίηση σχολίου ή είναι κατεστραμμένο.}
 translate G RtfImportSuccess {Το παιχνίδι εισήχθη με επιτυχία στη βάση δεδομένων του προχείρου.}
 translate G RtfImportSuccessMulti {%d παιχνίδια εισήχθησαν με επιτυχία στη βάση δεδομένων του προχείρου.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate G ReviewProgressTitle {Ελέγξτε την πρόοδο}
 translate G ReviewProgressIdle {Δεν εκτελείται έλεγχος}
 translate G ReviewProgressGameOf {παιχνίδι %s από %s}
 translate G ReviewProgressEngineWindow {Παράθυρα κινητήρα %s}
-translate G ReviewProgressAnalysisPane {Πίνακες ανάλυσης %s}
 translate G ReviewProgressRapid {Γρήγορος σχολιασμός}
 translate G FinishGameGameChanged {το παιχνίδι άλλαξε όσο εκτελούσε το Finish Game. δεν γράφτηκε τίποτα}
 translate G FinishGameAtEnd {Το Finish Game ξεκινά από το τέλος της κύριας γραμμής. πηγαίνετε πρώτα στο τέλος του παιχνιδιού}
+# CQL search:
+translate G CQLQuery {Ερώτημα CQL}
+translate G CQLQueryHint {Ερώτημα CQL, π.χ. cql() mate ή cql(:gamenumber 1 10) K. Το Ctrl+Enter εκτελεί την αναζήτηση.}
+translate G CQLQueryEmpty {Εισαγάγετε ένα ερώτημα CQL πριν από την αναζήτηση.}
+translate G CQLSearchFailed {Η αναζήτηση CQL απέτυχε:}
+translate G CQLUnreadableGames {%d παρτίδες δεν ήταν δυνατό να διαβαστούν}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2403,7 +2695,7 @@ set tips(G) {
     Ενα <a OpReport>έκθεση έναρξης</a> είναι εξαιρετικό για να μάθετε περισσότερα για μια συγκεκριμένη θέση. Μπορείτε να δείτε πόσο καλά σκοράρει, αν οδηγεί σε συχνές σύντομες κληρώσεις και κοινά θέματα θέσης.
   }
   {
-    Μπορείτε να προσθέσετε τα πιο συνηθισμένα σύμβολα σχολιασμού (!, !?, +=, κ.λπ.) στην τρέχουσα κίνηση ή θέση με συντομεύσεις πληκτρολογίου χωρίς να χρειάζεται να χρησιμοποιήσετε το πρόγραμμα επεξεργασίας σχολίων <a Comment> <a> -- για παράδειγμα, πληκτρολογήστε "!" στη συνέχεια το κλειδί Return για να προσθέσετε ένα "!" σύμβολο σχολιασμού. Δείτε τη σελίδα βοήθειας <a Moves>Εισαγωγή σκακιστικών κινήσεων</a> για λεπτομέρειες.
+    Μπορείτε να προσθέσετε τα πιο συνηθισμένα σύμβολα σχολιασμού (!, !?, +=, κ.λπ.) στην τρέχουσα κίνηση ή θέση με συντομεύσεις πληκτρολογίου χωρίς να χρειάζεται να χρησιμοποιήσετε το <a Comment>πρόγραμμα επεξεργασίας σχολίων</a> -- για παράδειγμα, πληκτρολογήστε "!" στη συνέχεια το κλειδί Return για να προσθέσετε ένα "!" σύμβολο σχολιασμού. Δείτε τη σελίδα βοήθειας <a Moves>Εισαγωγή σκακιστικών κινήσεων</a> για λεπτομέρειες.
   }
   {
     Εάν περιηγείστε σε ανοίγματα σε μια βάση δεδομένων με το <a Tree>δέντρο</a>, μπορείτε να δείτε μια χρήσιμη επισκόπηση του πόσο καλά σκοράρει το τρέχον άνοιγμα πρόσφατα και μεταξύ παικτών με υψηλή βαθμολογία ανοίγοντας το παράθυρο Στατιστικά στοιχεία (συντόμευση: Ctrl+I).

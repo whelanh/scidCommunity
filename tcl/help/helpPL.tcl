@@ -1,31 +1,31 @@
-### helpPL.tcl: polskie (P) strony pomocy dla ScidCommunity v5.1.4.52 by Szustan
+### helpPL.tcl: polskie (P) strony pomocy dla scidCommunity v5.1.4.77 by Szustan
 ### Ten plik używa kodowania UTF-8.
 ### Ładowany na żądanie przez setLanguage, gdy użytkownik wybierze język Polski.
 ### Wpisy używają kluczy z prefiksem językowym helpText(P,...) / helpTitle(P,...),
-### dzięki czemu przeglądarka pomocy (htext.tcl) wyświetla je po polsku,
-### a dla tematów, które nie zostały przetłumaczone, korzysta z angielskich stron.
+### dzięki czemu przeglądarka pomocy (htext.tcl) wyświetla je po polsku,a dla tematów, które nie zostały
+### przetłumaczone, korzysta z angielskich stron.
 #################################################
 
-set helpTitle(P,Contents) "Zawartość"
-set helpText(P,Contents) {<h1>Zawartość pomocy ScidCommunity</h1>
+set helpTitle(P,Contents) "Spis treści"
+set helpText(P,Contents) {<h1>Zawartość pomocy scidCommunity</h1>
   
   <h4>Rozpoczęcie pracy i pomoc ogólna</h4>
   <ul>
-  <li><a Guide><b>Skrócony przewodnik</b> po ScidCommunity</a> <red>(Przeczytaj to najpierw!)</red></li>
-  <li><a Hints><b>Wskazówki</b>, jak lepiej wykorzystać ScidCommunity</a></li>
-  <li><a MainWindow><b>Główne okno</b> ScidCommunity</a></li>
-  <li><a Menus><b>Menu</b> ScidCommunity</a></li>
+  <li><a Guide><b>Skrócony przewodnik</b> po scidCommunity</a> <red>(Przeczytaj to najpierw!)</red></li>
+  <li><a Hints><b>Wskazówki</b>, jak lepiej wykorzystać scidCommunity</a></li>
+  <li><a MainWindow><b>Główne okno</b> scidCommunity</a></li>
+  <li><a Menus><b>Menu</b> scidCommunity</a></li>
   <li><a Moves>Wprowadzanie <b>posunięć szachowych</b></a></li>
-  <li><a Searches><b>Wyszukiwanie</b> w ScidCommunity</a></li>
+  <li><a Searches><b>Wyszukiwanie</b> w scidCommunity</a></li>
+  <li><a CQL><b>CQL-Język zapytań szachowych </b></a></li>
   <li><a Clipbase>Korzystanie z bazy danych <b>Clipbase-schowek</b></a></li>
-  <li><a Annotating><b>Komentowanie partii</b></a> (notatki ręczne)</li>
+  <li><a Annotating><b>Komentowanie partii</b></a> (własne komentarze)</li>
   </ul>
   
-  <h4>Inne okna ScidCommunity</h4>
+  <h4>Inne okna scidCommunity</h4>
   <ul>
   <li><a Engine><b>Okna silnika</b></a></li>
-  <li><a Book><b>Okno księgi debiutowej</b></a></li>
-  <li><a CalVar><b>Okno obliczania wariantów</b></a></li>
+  <li><a Book><b>Okno książki debiutowej</b></a></li>
   <li><a Comment><b>Okno edytora komentarzy</b></a></li>
   <li><a Crosstable><b>Okno tabeli turniejowej</b></a></li>
   <li><a Switcher><b>Okno przełącznika baz danych</b></a></li>
@@ -36,9 +36,9 @@ set helpText(P,Contents) {<h1>Zawartość pomocy ScidCommunity</h1>
   <li><a Reports><b>Raporty</b></a></li>
   <li><a PGN><b>Okno PGN</b> (tekst partii)</a></li>
   <li><a PTracker><b>Śledzenie figur</b></a></li>
-  <li><a PList><b>Okno wyszukiwarki zawodników</b></a></li>
-  <li><a PInfo><b>Okno informacji o zawodniku</b></a></li>
-  <li><a PlayVsEngine><b>Graj z silnikiem</b></a></li>
+  <li><a PList><b>Okno wyszukiwarki graczy</b></a></li>
+  <li><a PInfo><b>Okno informacji o graczu</b></a></li>
+  <li><a PlayVsEngine><b>Gra z silnikiem</b></a></li>
   <li><a Presentation>Okno <b>szachownicy prezentacyjnej</b></a></li>
   <li><a Tmt><b>Okno wyszukiwarki turniejów</b></a></li>
   <li><a Tree><b>Okno drzewa wariantów</b></a></li>
@@ -48,9 +48,10 @@ set helpText(P,Contents) {<h1>Zawartość pomocy ScidCommunity</h1>
   <h4>Inne narzędzia i informacje</h4>
   <ul>
   <li><a Bookmarks><b>Zakładki</b></a></li>
+  <li><a Ctg2Obr>Konwersja książki CTG na <b>OBR</b></a></li>
   <li><a Cmdline>Opcje wiersza poleceń</a></li>
-  <li><a Compact><b>Obsługa</b> bazy danych</a></li>
-  <li><a Maintenance>Narzędzia <b>Obsługi bazy danych</b></a></li>
+  <li><a Compact><b>Kompaktowanie</b> bazy danych</a></li>
+  <li><a Maintenance>Narzędzia <b>bazy danych</b></a></li>
   <li><a ECO>Klasyfikacja debiutów <b>ECO</b></a></li>
   <li><a EPD>Pliki <b>EPD</b></a></li>
   <li><a Export><b>Eksportowanie</b> partii do plików tekstowych</a></li>
@@ -59,18 +60,18 @@ set helpText(P,Contents) {<h1>Zawartość pomocy ScidCommunity</h1>
   <li><a Sorting><b>Sortowanie</b> bazy danych</a></li>
   <li><a PgnScid><b>PgnScid</b>: konwersja plików PGN</a></li>
   <li><a NAGs>Standardowe wartości adnotacji <b>NAG</b></a></li>
-  <li><a Formats><b>Formaty plików</b> bazy danych ScidCommunity</a></li>
+  <li><a Formats><b>Formaty plików</b> bazy danych scidCommunity</a></li>
   <li><a Author>Informacje kontaktowe</a></li>
   </ul>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ###############
 ### Topic Index
 
-set helpTitle(P,Index) "Indeks tematów pomocy ScidCommunity"
-set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
+set helpTitle(P,Index) "Indeks tematów pomocy scidCommunity"
+set helpText(P,Index) {<h1>Indeks tematów pomocy scidCommunity</h1>
   
   <h3>A</h3>
   <ul>
@@ -81,8 +82,8 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   
   <h3>B</h3>
   <ul>
-  <li><a Compact>Obsługa bazy danych</a></li>
-  <li><a Maintenance>Narzędzia Obsługi bazy danych</a></li>
+  <li><a Compact>Kompaktowanie bazy danych</a></li>
+  <li><a Maintenance>Narzędzia bazy danych</a></li>
   <li><a Maintenance Cleaner>Porządkowanie bazy danych</a></li>
   <li><a Metadata>Informacje o bazie danych (Metadane)</a></li>
   <li><a Menus Database>Menu <b>Baza danych</b></a></li>
@@ -97,12 +98,13 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <li><a ImportChessCom>Importowanie partii z Chess.com</a></li>
   <li><a PGNChessDB>ChessDB Engine Tree (przycisk w oknie PGN)</a></li>
   <li><a Clipbase>Clipbase-Schowek</a></li>
+  <li><a CQL>CQL-Język zapytań szachowych </a></li>
   </ul>
   
   <h3>D</h3>
   <ul>
-  <li><a Book>Okno <b>księgi debiutowej</b></a></li>
-  <li><a BookTuning>Dostrajanie <b>księgi debiutowej</b></a></li>
+  <li><a Book>Okno <b>książki debiutowej</b></a></li>
+  <li><a BookTuning>Dostrajanie <b>książki debiutowej</b></a></li>
   <li><a Tree><b>Okno drzewa wariantów</b></a></li>
   <li><a ECO>Klasyfikacja debiutów ECO</a></li>
   <li><a TreeMasks>Maski dla drzewa wariantów</a></li>
@@ -137,7 +139,7 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <h3>G</h3>
   <ul>
   <li><a Menus Play>Menu <b>Graj</b></a></li>
-  <li><a PlayVsEngine><b>Graj z silnikiem</b></a></li>
+  <li><a PlayVsEngine><b>Gra z silnikiem</b></a></li>
   <li><a FICS>Gra przez Internet (FICS)</a></li>
   </ul>
   
@@ -151,9 +153,10 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <h3>K</h3>
   <ul>
   <li><a Comment>Edytor komentarzy</a></li>
-  <li><a Annotating><b>Komentowanie partii</b></a></li> 
+  <li><a Ctg2Obr>Konwersja książki CTG na OBR</a></li>
+  <li><a Annotating>Komentowanie partii</a> (własne komentarze)</li>
   <li><a ReviewMoveButton><b>Komentarz do posunięcia</b></a> (przycisk w oknie silnika)</li>
-  <li><a BatchAnnotate>Komentarz do partii -AI</a> (komentarze AI)</li>
+  <li><a BatchAnnotate>Komentarz do partii</a> (Wybór partii z <b>Lista partii</b>)</li>
   <li><a Searches CommentsSearch>Wyszukiwanie w komentarzach</a></li>
   </ul>
   
@@ -161,14 +164,14 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <ul>
   <li><a PGNLichess>Analiza Lichess (przycisk okna PGN)</a></li>
   <li><a ImportLichess>Import partii z Lichess</a></li>
-  <li><a LichessTournament>Otwórz turnieje Lichess</a></li>
+  <li><a LichessTournament>Otwórz turniej Lichess</a></li>
   <li><a GameList>Okno lista partii</a></li>
   </ul>
   
   <h3>M</h3>
   <ul>
   <li><a TreeMasks>Maski dla drzewa wariantów</a></li>
-  <li><a Searches Material>Wyszukiwanie materiał/wzorzec</a></li>
+  <li><a Searches Material>Wyszukiwanie materiał/wzorce</a></li>
   <li><a Menus Database>Menu <b>Baza danych</b></a></li>
   <li><a Menus Edit>Menu <b>Edycja</b></a></li>
   <li><a Menus File>Menu <b>Plik</b></a></li>
@@ -178,7 +181,7 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <li><a Menus Search>Menu <b>Szukaj</b></a></li>
   <li><a Menus Tools>Menu <b>Narzędzia</b></a></li>
   <li><a Menus Windows>Menu <b>Okna</b></a></li>
-  <li><a Menus>Menu ScidCommunity</a></li>
+  <li><a Menus>Menu scidCommunity</a></li>
   </ul>
   
   <h3>N</h3>
@@ -188,20 +191,20 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <li><a NAGs>Symbole adnotacji NAG</a></li>
   <li><a Searches Header>Wyszukiwanie wg nagłówka</a></li>
   <li><a Menus Tools>Menu <b>Narzędzia</b></a></li>
+  <li><a Compact>Narzędzia bazy danych</a></li>
   </ul>
   
   <h3>O</h3>
   <ul> 
-  <li><a MainWindow>Główne okno ScidCommunity</a></li>
+  <li><a MainWindow>Główne okno scidCommunity</a></li>
   <li><a PTracker><b>Okno śledzenia figur</b></a></li>
-  <li><a Book>Okno <b>księgi debiutowej</b></a></li>
-  <li><a PInfo><b>Okno informacji o zawodniku</b></a></li>
+  <li><a Book>Okno <b>książki debiutowej</b></a></li>
+  <li><a PInfo><b>Okno informacji o graczu</b></a></li>
   <li><a Tree Best>Okno <b>najlepszych partii</b></a></li> 
   <li><a Switcher><b>Okno przełącznika baz danych</b></a></li>
-  <li><a Compact>Obsługa bazy danych</a></li>
   <li><a Menus Windows>Menu <b>Okna</b></a></li>
   <li><a Options>Menu <b>Opcje</b></a></li>
-  <li><a GameList>Okno lista partii</a></li>
+  <li><a GameList>Okno listy partii</a></li>
   <li><a Tree><b>Okno drzewa wariantów</b></a></li>
   </ul> 
   
@@ -213,7 +216,6 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <li><a PGNLichess>Okno PGN: przycisk lichess.org</a></li>
   <li><a PGNChessDB>Okno PGN: przycisk chessdb Engine Tree</a></li>
   <li><a PgnScid>PgnScid</a></li>
-  <li><a Searches Board>Wyszukiwanie wg pozycji</a></li>
   <li><a GameList Browsing>Wczytywanie i łączenie partii</a></li>
   <li><a Flags>Flagi partii</a></li>
   <li><a Maintenance Twins>Usuwanie duplikatów partii </a></li>
@@ -233,19 +235,20 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <h3>R</h3>
   <ul>
   <li><a Reports Opening>Okno Raportu debiutowego</a></li>
-  <li><a Reports Player>Okno raportu o zawodniku</a></li>
+  <li><a Reports Player>Okno raportu o graczu</a></li>
   <li><a Graphs Rating>Wykres rankingu</a></li>
   </ul>
   
   <h3>S</h3>
   <ul>
-  <li><a Guide>Skrócony przewodnik po ScidCommunity</a></li>
-  <li><a MainWindow>Główne okno ScidCommunity</a></li>
-  <li><a Menus>Menu ScidCommunity</a></li>
+  <li><a Guide>Skrócony przewodnik po scidCommunity</a></li>
+  <li><a MainWindow>Główne okno scidCommunity</a></li>
+  <li><a Menus>Menu scidCommunity</a></li>
   <li><a Menus Search>Menu <b>Szukaj</b></a></li>
   <li><a Moves Informant>Symbole Informatora</a></li>
   <li><a Maintenance Spellcheck>Sprawdzanie pisowni nazw</a></li>
   <li><a Engine><b>Okno silnika</b></a></li>
+  <li><a Engine Configure>Lista silników</a></li>
   <li><a Clipbase>Clipbase-Schowek</a></li>
   <li><a Sorting>Sortowanie bazy danych</a></li>
   <li><a NAGs>Symbole adnotacji NAG</a></li>
@@ -255,7 +258,7 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   <ul>
   <li><a Tmt>Wyszukiwarka turniejów</a></li>
   <li><a FICS Training>Trening: Wykłady FICS</a></li>
-  <li><a LichessTournament>Otwórz turnieje Lichess</a></li>
+  <li><a LichessTournament>Otwórz turniej Lichess</a></li>
   <li><a DownloadTWIC>Pobierz partie TWIC (The Week In Chess)</a></li>
   <li><a FindBestMove>Trening: znajdowanie najlepszego posunięcia</a></li>
   <li><a OpeningTrainer>Trening: Debiuty</a></li>
@@ -265,18 +268,17 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
   
   <h3>W</h3>
   <ul>
-  <li><a ToolsWhatThreat><b>Co grozi?</b></a> (przycisk okna silnika i menu Narzędzia)</li>
   <li><a Cmdline>Opcje wiersza poleceń</a></li>
   <li><a Graphs>Okna wykresów</a></li>
   <li><a Graphs Filter>Wykres filtra</a></li>
   <li><a Graphs Rating>Wykres rankingu</a></li> 
   <li><a Searches>Wyszukiwanie</a></li>
-  <li><a Searches Material>Wyszukiwanie materiał/wzorzec</a></li>
+  <li><a Searches Material>Wyszukiwanie materiał/wzorce</a></li>
   <li><a Searches Header>Wyszukiwanie wg nagłówka</a></li>
   <li><a Searches Board>Wyszukiwanie wg pozycji</a></li>
+  <li><a Searches Moves>Wyszukiwanie sekwencji posunięć</a></li>
   <li><a Searches CommentsSearch>Wyszukiwanie w komentarzach</a></li>
-  <li><a PList><b>Okno wyszukiwarki zawodników</b></a></li>
-  <li><a Tmt>Wyszukiwarka turniejów</a></li>
+  <li><a PList><b>Okno wyszukiwarki graczy</b></a></li>
   <li><a Finder>Okno wyszukiwarki plików</a></li>
   <li><a Hints>Wskazówki</a></li>
   <li><a Annotating Vars>Warianty</a></li>
@@ -284,48 +286,49 @@ set helpText(P,Index) {<h1>Indeks tematów pomocy ScidCommunity</h1>
 
   <h3>Z</h3>
   <ul>
+  <li><a ToolsWhatThreat><b>Jakie jest zagrożenie?</b></a> (przycisk w oknie silnika i menu Narzędzia)</li>
   <li><a Bookmarks><b>Zakładki</b></a></li>
-  <li><a Contents>Zawartość</a></li>
+  <li><a Contents>Spis treści</a></li>
   </ul>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
 ####################
 ### Quick Guide help:
 
-set helpTitle(P,Guide) "Skrócony przewodnik po ScidCommunity"
-set helpText(P,Guide) {<h1>Skrócony przewodnik po ScidCommunity</h1>
+set helpTitle(P,Guide) "Skrócony przewodnik po scidCommunity"
+set helpText(P,Guide) {<h1>Skrócony przewodnik po scidCommunity</h1>
   <p>
-  ScidCommunity to aplikacja bazodanowa do szachów; można w niej przeglądać
+  scidCommunity to program do obsługi szachowych baz danych; można przeglądać
   bazy partii szachowych, edytować partie i <a Searches>wyszukiwać</a>
   partie wg różnych kryteriów.
   </p>
   <p>
-  ScidCommunity używa własnego, specjalnego trzyplikowego <a Formats>formatu
+  scidCommunity używa własnego, specjalnego trzyplikowego <a Formats>formatu
   bazy danych</a>,  który jest bardzo kompaktowy i szybki, potrafi konwertować do i z
   standardowego formatu PGN (Portable Game Notation).<a PGN>Okno PGN</a>
-  w ScidCommunity   wyświetla tekst bieżącej partii 
+  w scidCommunity   wyświetla tekst bieżącej partii 
   w formacie PGN .
   </p>
   <p>
-  Możesz używać ScidCommunity do dodawania partii szachowych do bazy danych, wpisując
+  Możesz używać scidCommunity do dodawania partii szachowych do bazy danych, wpisując
   posunięcia z klawiatury albo myszą. Zobacz stronę pomocy o <a Moves>wprowadzaniu posunięć szachowych</a>
    aby poznać więcej szczegółów.
   </p>
   <p>
-  Możesz też używać ScidCommunity jako przeglądarkę plików <a PGN>PGN</a>, wklejając 
+  Możesz też używać scidCommunity jako przeglądarkę plików <a PGN>PGN</a>, wklejając 
   tekst <a PGN>PGN</a> do okna <b> Wklej tekst ze schowka...</b> w menu <b>Edycja</b>  albo  
-  otwierając plik <a PGN>PGN</a> w ScidCommunity.
-  Jednak plików <a PGN>PGN</a>  nie można edytować w ScidCommunity (otwiera się je tylko do odczytu) i
+  otwierając plik <a PGN>PGN</a> w scidCommunity.
+  Jednak plików <a PGN>PGN</a>  nie można edytować w scidCommunity (otwiera się je tylko do odczytu) i
   zajmują więcej pamięci oraz ładują się wolniej, więc w przypadku dużych plików
-  <a PGN>PGN</a> zaleca się najpierw utworzyć z nich bazę danych ScidCommunity
+  <a PGN>PGN</a> zaleca się najpierw utworzyć z nich bazę danych scidCommunity
   za pomocą narzędzia <a PgnScid>pgnScid</a>.
   </p>
   <p>
-  Okna mogą być używane w trybie dokowanym albo jako niezależne okna 
-  (zobacz  opcję w menu <b>Opcje</b>). W trybie dokowanym najważniejsze okna
+  Okna mogą być używane w trybie dokowania albo jako niezależne okna 
+  (zobacz  opcję w menu <b>Opcje</b>). W trybie dokowania najważniejsze okna
   są osadzone  w głównym oknie. Okna można przestawiać, klikając prawym przyciskiem
   myszy kartę  (czyli miejsce z tytułem okna) oraz przeciągając karty
   z jednego panelu do drugiego. Menu dla każdego okna, które je posiada (oznaczoną trójkątem
@@ -333,7 +336,7 @@ set helpText(P,Guide) {<h1>Skrócony przewodnik po ScidCommunity</h1>
   otwiera się lewym kliknięciem myszy.
   </p>
   <p>
-  Główne okno <a MainWindow>ScidCommunity</a>
+  Główne okno <a MainWindow>scidCommunity</a>
   (z graficzną szachownicą) pokazuje szczegóły
   aktywnej partii i bazy danych. W dowolnym momencie można mieć otwartych
   do dziewięciu baz danych (w tym <a Clipbase>clipbase-schowek</a>),
@@ -349,34 +352,34 @@ set helpText(P,Guide) {<h1>Skrócony przewodnik po ScidCommunity</h1>
   </p>
   <p>
   Zobacz stronę z <a Author>informacjami kontaktowymi</a>, jeśli chcesz skontaktować się
-  z autorem ScidCommunity.
+  z autorem scidCommunity.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
 ####################
 ### Strona z podpowiedziami:
-set helpTitle(P,Hints) "Wskazówki ScidCommunity"
-set helpText(P,Hints) {<h1>Wskazówki ScidCommunity</h1>
+set helpTitle(P,Hints) "Wskazówki scidCommunity"
+set helpText(P,Hints) {<h1>Wskazówki scidCommunity</h1>
   <p>
   Ta strona zawiera przydatne wskazówki w formie pytań i odpowiedzi,
-  które pomogą lepiej korzystać ze ScidCommunity. Jeśli dopiero zaczynasz pracę ze ScidCommunity, najpierw przeczytaj <a
+  które pomogą lepiej korzystać ze scidCommunity. Jeśli dopiero zaczynasz pracę ze scidCommunity, najpierw przeczytaj <a
   Guide>Skrócony przewodnik</a>. Większość informacji z tej strony
   jest opisana bardziej szczegółowo na innych stronach pomocy wymienionych w <a
   Index>indeksie</a>. Jeśli masz pomysł na przydatną wskazówkę do dodania,
-  wyślij ją do <a Author>autora ScidCommunity</a>.
+  wyślij ją do <a Author>autora scidCommunity</a>.
   </p>
   
-  <h4>Czy można sprawić, by ScidCommunity wczytywał bazę danych przy starcie?</h4>
+  <h4>Czy można sprawić, by scidCommunity wczytywał bazę danych przy starcie?</h4>
   <p>
   Tak, do wiersza poleceń można dodać bazy danych, pliki <a PGN>PGN</a> lub <a EPD>pliki EPD</a>.
   Na przykład:
   <ul>
   <li> <b>Scid  mybase  games.pgn.gz</b> </li>
   </ul>
-  wczyta bazę ScidCommunity <b>mybase</b> oraz wczyta również
+  wczyta bazę scidCommunity <b>mybase</b> oraz wczyta również
   skompresowany Gzipem plik <a PGN>PGN</a> <b>games.pgn.gz</b>.
   </p>
   
@@ -387,25 +390,29 @@ set helpText(P,Hints) {<h1>Wskazówki ScidCommunity</h1>
   <b>Control+Shift+RightArrow</b>, aby zmniejszyć lub zwiększyć rozmiar szachownicy.
   </p>
   
-  <h4>Trenuję, rozgrywając partię, więc nie chcę, aby ScidCommunity
-  wyświetlał następne posunięcie w polu informacji pod szachownicą.
+  <h4>Trenuję, rozgrywając partię, więc nie chcę, aby scidCommunity
+  wyświetlał następne posunięcie w oknie Informacji o partii pod szachownicą.
   Czy mogę to ukryć?</h4>
   <p>
-  Możesz ukryć następne posunięcie, naciskając <b>prawy przycisk myszy</b> w
-  oknie Informacji o partii i wybierając <b>Ukryj następne posunięcie</b> z
-  menu, które się pojawi.
+    Możesz ukryć następne posunięcie, klikając <b>prawym</b> przyciskiem myszy
+  w oknie informacji o partii i wybierając z menu opcję <b>Ukryj następne
+  posunięcie</b>. Gdy opcja jest włączona, nie są wyświetlane ani następne
+  posunięcie, ani warianty w bieżącej pozycji. Dzięki temu możesz ćwiczyć
+  grę z tej pozycji, nie znając dalszego przebiegu partii. Aby zobaczyć
+  możliwe posunięcia, otwórz okno <term>Warianty</term>. Wyświetla ono
+  posunięcia do wyboru, ale nie pokazuje ich dalszego ciągu.
   </p>
   
-  <h4>Jak mogę zobaczyć kod debiutowy ECO dla bieżącej pozycji?</h4>
+  <h4>Jak mogę wyświetlić kod debiutowy ECO dla bieżącej pozycji?</h4>
   <p>
   Kod ECO jest wyświetlany w dolnym wierszu okna <b>Informacja o partii</b>,
   pod szachownicą w <a MainWindow>głównym oknie</a>, jeśli masz wczytany plik klasyfikacji ECO
   (<b>Scid.eco</b>). <br>
   Strona pomocy o <a ECO>kodach ECO</a> wyjaśnia, jak wczytać plik
-  klasyfikacji ECO i zapisać opcje tak, aby był wczytywany przy każdym uruchomieniu ScidCommunity.
+  klasyfikacji ECO i zapisać opcje tak, aby był wczytywany przy każdym uruchomieniu scidCommunity.
   </p>
   
-  <h4>Wpisuję partię i jestem przy 30. posunięciu, ale właśnie zauważyłem, że
+  <h4>Wprowadzam partię i jestem przy 30. posunięciu, ale właśnie zauważyłem, że
   10. posunięcie było błędne. Jak mogę to poprawić i zachować wszystkie dalsze posunięcia?</h4>
   <p>
   Możesz użyć okna  <b>Wklej tekst ze schowka...</b>  w menu <b>Edycja</b>  ; więcej informacji znajdziesz na
@@ -429,7 +436,7 @@ set helpText(P,Hints) {<h1>Wskazówki ScidCommunity</h1>
   partii.
   </p>
   
-  <h4>Jak zmienić szerokość kolumn w oknie Lista partii?</h4>
+  <h4>Jak zmienić szerokość kolumn w oknie <b>Lista partii?</b></h4>
   <p>
   Kliknij lewym lub prawym przyciskiem myszy na tytuł każdej kolumny.
   </p>
@@ -461,9 +468,9 @@ set helpText(P,Hints) {<h1>Wskazówki ScidCommunity</h1>
   <h4>W mojej bazie danych niektóre nazwiska graczy mają kilka różnych pisowni.
   Jak poprawić je wszystkie?</h4>
   <p>
-  Możesz edytować pojedyncze nazwy albo sprawdzić pisownię wszystkich nazw w bazie
-  za pomocą opcji  <menu>Obsługa</menu> w menu <b>Baza danych</b>.
-  Zobacz stronę <a Maintenance Editing>Obsługa bazy danych</a>.
+  Możesz edytować poszczególne nazwiska albo sprawdzić pisownię wszystkich w bazie
+  za pomocą opcji  <menu>Narzędzia bazy danych</menu> w menu <b>Baza danych</b>.
+  Zobacz stronę <a Maintenance Editing>Narzędzia bazy danych</a>.
   </p>
   
   <h4>Mam otwarte dwie bazy danych: jedną z moimi partiami i dużą bazę
@@ -471,36 +478,36 @@ set helpText(P,Hints) {<h1>Wskazówki ScidCommunity</h1>
   bazy?</h4>
   <p>
   Po prostu otwórz <a Tree>Okno drzewa wariantów</a> dla bazy referencyjnej i
-  przełącz się z powrotem na partię, którą chcesz porównać, za pomocą Przełącznika
-  baz danych. Alternatywnie bazę można otworzyć bezpośrednio jako drzewo przez
+  przełącz się z powrotem na partię, którą chcesz porównać, za pomocą <b>Przełącznika
+  baz danych</b>. Alternatywnie bazę można otworzyć bezpośrednio jako drzewo wariantów przez
   menu <term>Plik</term>.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
 ####################
 ### Main window help:
 
-set helpTitle(P,MainWindow) "Główne okno ScidCommunity"
-set helpText(P,MainWindow) {<h1>Główne okno ScidCommunity</h1>
+set helpTitle(P,MainWindow) "Główne okno scidCommunity"
+set helpText(P,MainWindow) {<h1>Główne okno scidCommunity</h1>
   <p>
-  Główne okno w ScidCommunity wyświetla bieżącą pozycję na szachownicy
+  Główne okno w scidCommunity wyświetla bieżącą pozycję na szachownicy
   aktywnej partii oraz informacje o bieżącej partii i bazie danych.
   Osobne strony pomocy opisują <a Menus>menu</a> oraz sposoby
   <a Moves>wprowadzania posunięć szachowych</a>.
   </p>
   
-  <h3>okno Informacja o partii</h3>
+  <h3>okno Pokaż informacje o partii</h3>
   <p>
   Okno pod szachownicą, które pokazuje informacje o partii,
-  nazywa się okno <term> Informacja o partii</term>. Wywołuje sie je z menu
+  nazywa się okno <term>Pokaż informacja o partii</term>. Wywołuje sie je z menu
   <b>Okna/Pokaż informacie o partii</b> .Pierwsze trzy
   wiersze pokazują informacje takie jak gracze, ich kraj, wynik,
   data i miejsce. Te informacje są pobierane z nagłówka PGN
   partii. Aby wyświetlać informacje o kraju, muszą być dostępne pola
-  WhiteCountry/BlackCountry. Czwarty wiersz  wskazuje bieżącą pozycję w partii oraz to, jakie jest 
+  WhiteCountry/BlackCountry. Czwarty wiersz  wskazuje bieżącą pozycję w partii oraz jakie jest 
   następne posunięcie.
   </p>
   <p>
@@ -533,10 +540,10 @@ takiej jak baza danych, w katalogu tej bazy. Jeśli go nie znajdzie, korzysta z 
   </p>
   <p>
   Jeśli scidCommunity znajdzie odpowiedni plik ze zdjęciem (w katalogu użytkownika 
-  lub katalogu współdzielonym scidCommunity, w folderze photos), zdjęcia zawodników
+  lub katalogu współdzielonym scidCommunity, w katalogu photos), zdjęcia graczy
   pojawią się również w panelu informacyjnym. (Odpowiednie
   pliki zdjęć można pobrać ze strony <url
-  http://Scid.sourceforge.net/>ScidCommunity</url>; dokumentacja
+  http://Scid.sourceforge.net/>scidCommunity</url>; dokumentacja
   ich formatu jest zawarta w tych plikach.) Zdjęcia graczy
   mają jednak tendencję do zasłaniania części tekstu
   w oknie informacji.
@@ -564,16 +571,16 @@ takiej jak baza danych, w katalogu tej bazy. Jeśli go nie znajdzie, korzysta z 
   </p>
   <p>
   Jeśli chcesz, aby baza danych była otwierana tylko do odczytu, wystarczy ustawić uprawnienia
-  jej plików ScidCommunity, a przynajmniej pliku indeksu, na przykład:
+  jej plików scidCommunity, a przynajmniej pliku indeksu, na przykład:
   <b>chmod a-w myfile.si3</b>
-  jako polecenie powłoki, a ScidCommunity otworzy ją tylko do odczytu.
+  jako polecenie powłoki, a scidCommunity otworzy ją tylko do odczytu.
   </p>
   <p>
   Pasek stanu pokazuje też, ile partii znajduje się obecnie w
   <a Searches Filter>filtrze</a>.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
@@ -581,34 +588,34 @@ takiej jak baza danych, w katalogu tej bazy. Jeśli go nie znajdzie, korzysta z 
 ### Menus help screen:
 
 set helpTitle(P,Menus) "Menu"
-set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
+set helpText(P,Menus) {<h1>Menu scidCommunity</h1>
   
   <h3><name File>Plik</name></h3>
   <ul>
-  <li><menu>Nowy...</menu>: Tworzy nową, pustą bazę danych ScidCommunity.</li>
-  <li><menu>Otwórz...</menu>: Otwiera istniejącą bazę danych ScidCommunity.</li>
+  <li><menu>Nowy...</menu>: Tworzy nową, pustą bazę danych scidCommunity.</li>
+  <li><menu>Otwórz...</menu>: Otwiera istniejącą bazę danych scidCommunity.</li>
   <li><menu>Wyszukiwarka plików</menu>: Otwiera <a Finder>okno wyszukiwarki plików</a>.</li>
   <li><menu>Zakładki</menu>: <a Bookmarks>Zakładki</a> i funkcje 
   zakładek.</li>
   <br>
-  <li><menu>Otwórz bazę jako drzewo</menu>: Otwiera okno drzewa wariantów dla
+  <li><menu>Otwórz bazę jako drzewo wariantów</menu>: Otwiera okno drzewa wariantów dla
   wybranej bazy danych.</li>
-  <li><menu>Otwórz ostatnią bazę jako drzewo</menu>: Pokazuje listę ostatnio
+  <li><menu>Otwórz ostatnią bazę jako drzewo wariantów</menu>: Pokazuje listę ostatnio
   otwieranych baz, aby od razu otworzyć ich okno drzewa wariantów.</li>
   <br>
-  <li><menu>Otwórz turnieje Lichess</menu>: Pobiera i otwiera partie z transmisji turniejowych Lichess na żywo.</li>
+  <li><menu>Otwórz turniej Lichess</menu>: Pobiera i otwiera partie z transmisji turniejowych Lichess na żywo.</li>
   <li><menu>Importuj moje partie z Lichess</menu>: Importuje partie z Twojego konta Lichess.</li>
   <li><menu>Importuj moje partie z chess.com</menu>: Importuje partie z Twojego konta chess.com.</li>
   <br>
   <li>1/2/3/4/5/...</li> Oferuje listę ostatnio używanych baz danych do
   szybkiego ponownego otwarcia.
-  <li><menu>Zakończ</menu>: Zamyka ScidCommunity.</li>
+  <li><menu>Zakończ</menu>: Zamyka scidCommunity.</li>
   </ul>
   
   <h3><name Database>Baza danych</name></h3>
   <ul>
-  <li><menu>Zamknij</menu>: Zamyka bieżącą bazę danych ScidCommunity.</li>
-  <li><menu>Wczytaj przy starcie</menu>: Przełącza, czy bieżąca baza ma być wczytywana przy uruchomieniu.</li>
+  <li><menu>Zamknij</menu>: Zamyka bieżącą bazę danych scidCommunity.</li>
+  <li><menu>Wczytaj przy uruchomieniu</menu>: Przełącza, czy bieżąca baza ma być wczytywana przy uruchomieniu.</li>
   <br>
   <li><menu>Kopiuj wszystkie partie do</menu>: Podmenu do kopiowania wszystkich partii do innej bazy danych.</li>
   <ul>
@@ -617,30 +624,30 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
   </ul>
   <li><menu>Eksportuj wszystkie partie z filtra</menu>: Eksportuje partie zgodne z bieżącym filtrem.</li>
   <ul>
-  <li><menu>PGN</menu>: Eksportuje do formatu <a PGN>PGN</a>.</li>
-  <li><menu>HTML</menu>: Eksportuje do formatu HTML.</li>
-  <li><menu>HTML z JavaScriptem</menu>: Eksportuje do interaktywnego formatu HTML.</li>
+  <li><menu>PGN</menu>: Eksportuje do pliku <a PGN>PGN</a>.</li>
+  <li><menu>HTML</menu>: Eksportuje do pliku HTML.</li>
+  <li><menu>HTML z JavaScriptem</menu>: Eksportuje do interaktywnego pliku HTML.</li>
   </ul>
   <li><menu>Importuj partie z pliku PGN</menu>: Podmenu do importu plików <a PGN>PGN</a> do baz danych.</li>
   <br>
-  <li><menu>Obsługa</menu>: Narzędzia <a Maintenance>obsługi</a> bazy danych.</li>
+  <li><menu>Narzędzia bazy danych</menu>: Narzędzia <a Maintenance>porządkowania</a> bazy danych.</li>
   <ul>
-  <li><menu>Okno Obsługi</menu>: Otwiera/zamyka okno obsługi.</li>
-  <li><menu>Porządkuj bazę... </menu>: <a Compact>Porządkuje</a> bieżącą bazę danych.</li>
-  <li><menu>Klasyfikuj partie wg ECO</menu>: Klasyfikuje wszystkie partie wg <a ECO>kodów ECO</a>.</li>
+  <li><menu>Okno narzędzi bazy danych</menu>: Otwiera/zamyka okno narzędzi.</li>
+  <li><menu>Kompaktuj bazę danych... </menu>: <a Compact>Kompaktuje</a> bieżącą bazę danych.</li>
+  <li><menu>Przypisz kody ECO</menu>: Klasyfikuje wszystkie partie wg <a ECO>kodów ECO</a>.</li>
   <li><menu>Edytor nazw</menu>: Otwiera/zamyka okno edytora nazw.</li>
   <li><menu>Usuń znaczniki PGN</menu>: Usuwa niechciane tagi z partii.</li>
   <li><menu>Usuń duplikaty partii</menu>: Oznacza partie <a Maintenance Twins>duplikaty</a> do usunięcia.</li>
-  <li><menu>Okno sprawdzania duplikatów</menu>: Pozwala sprawdzić  duplikaty.</li>
-  <li><menu>Zestaw zadań</menu>: Otwiera okno <a Maintenance Cleaner>porządkowania</a> bazy danych. Pozwala wykonać od razu kilka operacji porządkowania bazy danych</li>
+  <li><menu>Okno wyszukiwania duplikatów</menu>: Pozwala sprawdzić  duplikaty.</li>
+  <li><menu>Porządkowanie...</menu>: Otwiera okno <a Maintenance Cleaner>porządkowania</a> bazy danych. Pozwala wykonać od razu kilka operacji porządkowania bazy danych</li>
   </ul>
   <li><menu>Pisownia nazw</menu>: <a Maintenance Spellcheck>Sprawdzanie pisowni</a> nazw i dodawania rankingów ELO.</li>
   <ul>
-  <li><menu>Nazwisk zawodników</menu>: Sprawdza pisownię nazwisk zawodników.</li>
+  <li><menu>Nazwisk graczy</menu>: Sprawdza pisownię nazwisk graczy.</li>
   <li><menu>Nazw turniejów</menu>: Sprawdza pisownię nazw turniejów.</li>
   <li><menu>Nazw miejsc</menu>: Sprawdza pisownię nazw miejsc.</li>
   <li><menu>Nazw rund</menu>: Sprawdza pisownię nazw rund.</li>
-  <li><menu>Dodaj rankingi Elo</menu>: Przydziela ranking Elo zawodnikom.</li>
+  <li><menu>Dodaj rankingi Elo</menu>: Przydziela ranking Elo graczom.</li>
   </ul>
   <br>
   <li><menu>Baza 1/2/3/...</menu>: Te polecenia pozwalają przełączać się między
@@ -670,9 +677,9 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
   <li><menu>Posunięcia do końca</menu>: Usuwa posunięcia od bieżącej pozycji do końca.</li>
   </ul>
   <br>
-  <li><menu>Opróżnij schowek</menu>: Czyści <a Clipbase>clipbase</a>,
+  <li><menu>Usuń wszystkie partie ze schowka</menu>: Czyści <a Clipbase>clipbase</a>,
   tak aby nie zawierał żadnych partii.</li>
-  <li><menu>Kopiuj tę partię do schowka</menu>: Kopiuje bieżącą partię
+  <li><menu>Kopiuj partię do schowka</menu>: Kopiuje bieżącą partię
   do bazy <a Clipbase>clipbase</a>.</li>
   <li><menu>Wklej partię ze schowka</menu>: Wkleja aktywną partię z
   <a Clipbase>clipbase</a> jako aktywną partię bieżącej
@@ -713,19 +720,21 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
   
   <h3><name Search>Szukaj</name></h3>
   <ul>
-  <li><menu>Bieżąca pozycja...</menu>: Wyszukuje pozycję z
-  <a Searches Board>bieżącej pozycji</a>.</li>
+  <li><menu>Bieżąca pozycja...</menu>: Wyszukuje <a Searches Board>bieżącą pozycję
+  na szachownicy</a>.</li>
   <li><menu>Nagłówek...</menu>: Wyszukuje wg informacji <a Searches Header>nagłówka</a>,
-  takich jak nazwy zawodników. Ten filtr jest kumulatywny względem
+  takich jak nazwiska graczy. Ten filtr jest kumulatywny względem
   filtra ustawionego ewentualnie przez otwarte <a Tree>okno drzewa wariantów</a>.</li>
-  <li><menu>Materiał/Wzorzec...</menu>: Wyszukuje wg
-  <a Searches Material>Materiał/wzorzec</a> albo wzorców na szachownicy. Ten
+  <li><menu>Materiał/Wzorce...</menu>: Wyszukuje wg
+  <a Searches Material>Materiał/wzorce</a> albo wzorców na szachownicy. Ten
   filtr jest kumulatywny względem filtra ustawionego ewentualnie przez otwarte <a
   Tree>okno drzewa wariantów</a>.</li>
+  <li><menu>Posunięcia...</menu>: Wyszukuje
+  <a Searches Moves>sekwencję posunięć</a> w głównej linii partii.</li>
   <li><menu>Szukaj w komentarzach...</menu>: Przeszukuje komentarze do pozycji w partiach bieżącego filtra.
   Kliknij dwukrotnie wynik, aby wyświetlić daną pozycję.</li>
   <br>
-  <li><menu>Wyszukiwarka zawodników</menu>: Otwiera/zamyka <a PList>okno wyszukiwania zawodników</a>.</li>
+  <li><menu>Wyszukiwarka graczy</menu>: Otwiera/zamyka <a PList>okno wyszukiwania graczy</a>.</li>
   <li><menu>Wyszukiwarka turniejów</menu>: Otwiera/zamyka
   <a Tmt>okno wyszukiwania turniejów</a>.</li>
   <br>
@@ -755,12 +764,12 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
   <li><menu>Okno statystyk</menu>: Otwiera/zamyka
   <term>okno statystyk filtra</term>, które pokazuje podsumowanie
   wygranych/przegranych partii w <a Searches Filter>filtrze</a>.</li>
-  <li><menu>Drzewo wariantów</menu>: Otwiera/zamyka <a Tree>okno drzewa wariantów</a>.</li>
-  <li><menu>Okno księgi debiutowej</menu>: Otwiera/zamyka <a Book>okno księgi debiutowej</a>.</li>
+  <li><menu>Okno drzewa wariantów</menu>: Otwiera/zamyka <a Tree>okno drzewa wariantów</a>.</li>
+  <li><menu>Okno książki debiutowej</menu>: Otwiera/zamyka <a Book>okno książki debiutowej</a>.</li>
   <li><menu>Szachownica prezentacyjna</menu>: Otwiera lub zamyka <a Presentation>osobne okno
   z szachownicą, które śledzi główną szachownicę</a>. Przydatne przy projektorze 
   lub drugim ekranie.</li>
-  <li><menu>Zatrzymaj szachownicę prezentacyjną</menu>: Zatrzymuje lub wznawia śledzenie 
+  <li><menu>Zatrzymaj/wznów szachownicę prezentacyjną</menu>: Zatrzymuje lub wznawia śledzenie 
   głównej szachownicy, aby można było przeglądać partię bez pokazywania kolejnych 
   posunięć publiczności.</li>
   <li><menu>Wykres analizy</menu>: Odświeża <a Graphs Score>wykres oceny</a>.</li>
@@ -769,7 +778,7 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
  
   <h3><name Play>Graj</name></h3>
   <ul>
-  <li><menu>Graj z silnikiem</menu>: Konfiguruje i uruchamia okno <a PlayVsEngine>Graj przeciwko silnikowi
+  <li><menu>Gra z silnikiem</menu>: Konfiguruje i uruchamia okno <a PlayVsEngine>Graj przeciwko silnikowi
   szachowemu</a>z funkcjami trenera, kontrolą czasu, książkami debiutowymi i obsługą analizy podczas namysłu.</li> 
   <li><menu>Graj na FICS</menu>: Konfiguruje połączenie z <a FICS>Free Internet
   Chess Server</a> (FICS), aby grać przeciwko ludzkim przeciwnikom lub brać udział w sesjach treningowych.</li>
@@ -777,18 +786,25 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
   <ul>
   <li><menu>Debiuty</menu>: Konfiguruje <a OpeningTrainer>trening debiutów</a>.</li>
   <li><menu>Taktyka</menu>: Konfiguruje <a TacticsTrainer>trening taktyki</a>.</li>
-  <li><menu>Przegląd partii</menu>: Uruchamia tryb przeglądu partii.</li>
-  <li><menu>Obliczanie wariantów</menu>: Konfiguruje trening <a CalVar>Obliczania wariantów</a>.</li>
   </ul>
   </ul>
   
   <h3><name Tools>Narzędzia</name></h3>
   <ul>
-  <li><menu>Konfiguruj silniki</menu>: Otwiera okno
-  <a Engine Configure>konfiguracji silników</a>, w którym można też otworzyć
-  okno silnika dla wybranego presetu.</li>
+  <li><menu>Konfiguruj silniki</menu>: Otwiera okno <a Engine Configure>konfiguracji silników</a>,
+  w którym można skonfigurować silniki i otworzyć okno silnika dla wybranego zestawu ustawień.</li>
   <li><menu>Uruchom silnik 1</menu>: Otwiera pierwsze okno silnika.</li>
   <li><menu>Uruchom silnik 2</menu>: Otwiera drugie okno silnika.</li>
+  <li><menu>Jakie jest zagrożenie?</menu>: Pyta silnik, jakie zagrożenie stwarza strona będąca na posunięciu — 
+  zobacz <a ToolsWhatThreat>Jakie jest zagrożenie?</a>.</li>
+   <li><menu>Zapisz obraz szachownicy</menu>: Zapisuje bieżącą pozycję z głównej
+   szachownicy jako obraz PNG ze współrzędnymi. Gdy włączona jest opcja <menu>
+   Pokaż kolorowe pola i strzałki</menu>, na obrazie są również widoczne strzałki
+   i kolorowe pola zapisane w komentarzu do pozycji. Dodatkowo, jeśli w menu Preferencje &gt;
+   Posunięcia włączono odpowiednie opcje, obraz zawiera strzałkę ostatniego posunięcia,
+   symbole oceny (!, ?) i symbole oceny pozycji (+-, =, ...), a po zakończeniu partii także
+   wynik obok królów. Nazwy plików są numerowane automatycznie
+   (position-1.png, position-2.png, ...).</li>
   <br>
   <li><menu>Względny wykres filtra</menu>: Otwiera/zamyka okno <a Graphs Filter>wykresu filtra</a>.</li>
   <li><menu>Bezwzględny wykres filtra</menu>: Otwiera/zamyka okno bezwzględnego wykresu filtra.</li>
@@ -796,20 +812,22 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
   dla bieżącej pozycji.</li>
   <li><menu>Śledzenie figur</menu>: Otwiera <a PTracker>okno śledzenia 
   figur</a>.</li>
-  <li><menu>Dostrajanie księgi debiutowej</menu>: Otwiera <a BookTuning>okno dostrajania księgi debiutowej</a>.</li>
+  <li><menu>Dostrajanie książki debiutowej</menu>: Otwiera <a BookTuning>okno dostrajania książki debiutowej</a>.</li>
+  <li><menu>Konwertuj CTG na OBR...</menu>: <a Ctg2Obr>Konwertuje</a> książkę debiutową ChessBase z formatu
+  CTG na format OpenBook Rich (.obr).</li>
   <li><menu>Pobierz partie TWIC</menu>: <a DownloadTWIC>Pobiera</a> najnowsze partie z This Week In Chess.</li>
   <li><menu>Podłącz urządzenia</menu>: Umożliwia użycie <a HardwareConfig>sprzętu zewnętrznego</a>
   do wprowadzania posunięć (np. elektronicznej szachownicy DGT, Novag Citrine).</li>
   <ul>
-  <li><menu>Konfiguruj</menu>: Pozwala ustawić <a HardwareConfig>podstawowe parametry</a>
+  <li><menu>Konfiguruj...</menu>: Pozwala ustawić <a HardwareConfig>podstawowe parametry</a>
   użycia sprzętu zewnętrznego.</li>
-  <li><menu>Podłącz silnik wejściowy</menu>: Łączy/rozłącza <a InputEngine>silnik wejściowy</a>.</li>
-  <li><menu>Podłącz Novag Citrine</menu>: Łączy/rozłącza szachownicę <a Novag>Novag Citrine</a>.</li>
+  <li><menu>Podłącz urządzenie wejściowe</menu>: Łączy/rozłącza <a InputEngine>silnik wejściowy</a>.</li>
+  <li><menu>Połącz z Novag Citrine</menu>: Łączy/rozłącza szachownicę <a Novag>Novag Citrine</a>.</li>
   </ul>
   <br>
-  <li><menu>Informacje o zawodniku</menu>: Wyświetla <a PInfo>informacje o zawodniku</a>
+  <li><menu>Informacje o graczu</menu>: Wyświetla <a PInfo>informacje o graczu</a>
   grającym białymi lub czarnymi z aktualnej partii.</li>
-  <li><menu>Raport o zawodniku</menu>: Generuje <a Reports Player>raport o zawodniku</a>.</li>
+  <li><menu>Raport o graczu</menu>: Generuje <a Reports Player>raport o graczu</a>.</li>
   <li><menu>Wykres rankingu</menu>: Wyświetla <a Graphs Rating>wykres rankingu</a>.</li>
   </ul>
   
@@ -817,8 +835,8 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
   <ul>
   <li><menu>Język</menu>: Podmenu wyboru języka interfejsu.</li>
   <li><menu>Motyw</menu>: Podmenu wyboru motywu GUI.</li>
-  <li><menu>Preferencje</menu>: Otwiera okno dialogowe <a Options>preferencji</a>.</li>
-  <li><menu>Zasoby</menu>: Otwiera okno dialogowe konfiguracji zasobów.</li>
+  <li><menu>Preferencje...</menu>: Otwiera okno dialogowe <a Options>preferencji</a>.</li>
+  <li><menu>Zasoby...</menu>: Otwiera okno dialogowe konfiguracji zasobów.</li>
   <li><menu>Eksport</menu>: Podmenu ustawień formatu <a Export>eksportu</a>.</li>
   <ul>
   <li><menu>Tekst pliku PGN</menu>: Ustawia opcje tekstu eksportu <a PGN>PGN</a>.</li>
@@ -833,24 +851,24 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
   <li><menu>Zapisz opcje</menu>: Zapisuje bieżące opcje do pliku
   "<b>~/.Scid/config/options.dat</b>" (lub "<b>options.dat</b>" w
   podkatalogu "<b>config</b>" w katalogu programów wykonywalnych 
-  ScidCommunity dla
+  scidCommunity dla
   użytkowników Windows); ten plik jest wczytywany przy każdym uruchomieniu
-  ScidCommunity.</li>
-  <li><menu>Automatyczny zapis</menu>: Przełącza automatyczne zapisywanie opcji przy wyjściu.</li>
+  scidCommunity.</li>
+  <li><menu>Zapisz opcje przy zamykaniu</menu>: Przełącza automatyczne zapisywanie opcji przy zamykaniu programu.</li>
   </ul>
   
   <h3><name Help>Pomoc</name></h3>
   <ul>
-  <li><menu>Zawartość</menu>: Otwiera stronę zawartości pomocy.</li>
+  <li><menu>Spis treści</menu>: Otwiera stronę zawartości pomocy.</li>
   <li><menu>Indeks</menu>: Otwiera indeks pomocy.</li>
-  <li><menu>Skrócony przewodnik</menu>: Otwiera skrócony przewodnik po ScidCommunity.</li>
+  <li><menu>Skrócony przewodnik</menu>: Otwiera skrócony przewodnik po scidCommunity.</li>
   <li><menu>Wskazówki</menu>: Otwiera stronę ze wskazówkami.</li>
   <li><menu>Dane kontaktowe</menu>: Otwiera stronę z informacjami kontaktowymi.</li>
   <li><menu>Porada dnia</menu>: Pokazuje okno porady dnia.</li>
-  <li><menu>O programie</menu>: Pokazuje informacje o ScidCommunity.</li>
+  <li><menu>O programie</menu>: Pokazuje informacje o scidCommunity.</li>
   </ul>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
@@ -860,7 +878,7 @@ set helpText(P,Menus) {<h1>Menu ScidCommunity</h1>
 set helpTitle(P,Moves) "Wprowadzanie posunięć"
 set helpText(P,Moves) {<h1>Wprowadzanie posunięć szachowych</h1>
   <p>
-  W ScidCommunity możesz wprowadzać posunięcia do partii za pomocą
+  W scidCommunity możesz wprowadzać posunięcia do partii za pomocą
   myszy albo klawiatury. Gdy przesuwasz mysz nad polem,
   to pole i jeszcze jedno inne zmienią kolor, jeśli istnieje legalne
   posunięcie na to pole lub z tego pola. Jest to <term>sugerowane posunięcie</term>.
@@ -879,22 +897,22 @@ set helpText(P,Moves) {<h1>Wprowadzanie posunięć szachowych</h1>
   </p>
   <p>
   W zależności od opcji <menu>Opcje / Preferencje / Posunięcia / Podświetl ostatnie posunięcie</menu> i
-  ustawień tam dokonanych ScidCommunity oznaczy ostatnie posunięcie kolorową
+  ustawień tam dokonanych scidCommunity oznaczy ostatnie posunięcie kolorową
   ramką wokół użytych pól.
   </p>
   
   <h4>Cofanie posunięć</h4>
   <p>
   Aby cofnąć posunięcie, naciśnij prawy przycisk myszy, Control + Delete
-  albo Control + Backspace. Spowoduje to cofnięcie o jedno posunięcie, a
-  usunięcie posunięcia nastąpi, jeśli było to ostatnie posunięcie w partii lub wariancie.
+  albo Control + Backspace. Spowoduje to cofnięcie o jedno posunięcie.Jeśli jest to ostatnie
+  posunięcie w partii lub wariancie, zostanie ono usunięte.
   </p>
   
-  <h4>Zastępowanie starych posunięć</h4>
+  <h4>Zastępowanie wcześniejszych posunięć</h4>
   <p>
   Po wprowadzeniu posunięcia w miejscu, w którym istnieje już inne posunięcie,
   scidCommunity wyświetli okno dialogowe z pytaniem, czy zastąpić
-  stare posunięcie (stare posunięcie i wszystkie następne zostaną utracone), czy
+  poprzednie posunięcie (poprzednie posunięcie i wszystkie następne zostaną utracone), czy
   dodać nowe posunięcie jako wariant. Niektórzy mogą uznać to okno za
   uciążliwe i zawsze chcieć zastępować stare posunięcia. Można je wyłączyć
   w menu <menu>Opcje: Posunięcia</menu>, odznaczając opcję
@@ -928,7 +946,7 @@ set helpText(P,Moves) {<h1>Wprowadzanie posunięć szachowych</h1>
   
   <h3><name Mistakes>Poprawianie błędów</name></h3>
   <p>
-  Jeśli wpisujesz partię i nagle zauważysz niepoprawne posunięcie kilka
+  Jeśli wpisujesz partię i zauważysz niepoprawne posunięcie kilka
   posunięć wcześniej, można to poprawić bez utraty dodatkowych
   posunięć, które już dodałeś. Jedyny sposób to edycja partii <a PGN>PGN</a>
   : otwórz okno<b> Edycja/Wklej tekst ze schowka...</b> , wybierz „Wklej bieżącą
@@ -956,10 +974,11 @@ set helpText(P,Moves) {<h1>Wprowadzanie posunięć szachowych</h1>
   Aby usunąć znak, naciśnij [Backspace] albo [Delete].
   </p>
   <p>
-  Jeśli nie jest aktualnie wpisywane żadne posunięcie, naciśnięcie klawisza [spacja] wykonuje
-  najlepsze posunięcie silnika widocznego na szachownicy: silnika powiązanego z głównym paskiem oceny lub,
-  jeśli go nie ma, działającego okna silnika (w stylu Lichess). Przy włączonej funkcji MultiPV wykonywane jest
-  posunięcie z pierwszego wariantu. Ten sam skrót działa w oknach <a Engine>Okno silnika</a>.
+  Jeśli nie jest aktualnie wpisywane żadne posunięcie, naciśnięcie klawisza
+  [spacja] wykonuje najlepsze posunięcie silnika wyświetlanego na szachownicy:
+  silnika powiązanego z głównym paskiem oceny lub, jeśli go nie ma, działającego
+   w oknie silnika (jak w Lichess). Przy MultiPV wykonywane jest posunięcie
+  z pierwszej linii. Ten sam skrót działa w oknach <a Engine>silnika</a>.
   </p>
   <p>
   <b>Uwaga</b>: mała litera dopasowuje się najpierw do pionka, więc
@@ -981,7 +1000,7 @@ set helpText(P,Moves) {<h1>Wprowadzanie posunięć szachowych</h1>
   <p>
   <a Annotating Null>Posunięcia zerowe</a> (puste) mogą być przydatne w wariantach, gdy
   chcesz pominąć posunięcie jednego z graczy. Posunięcie zerowe można wprowadzić myszą,
-  zbijając króla jednym królem, wpisać z klawiatury „<b>--</b>” (naciskając
+  zbijając króla drugim królem, wpisać z klawiatury „<b>--</b>” (naciskając
   dwukrotnie klawisz minusa) lub nacisnąć <b>Ctrl+Alt+0</b> (<menu>Edycja</menu> &gt;
   <menu>Posunięcie zerowe</menu>).
   </p>
@@ -1008,17 +1027,17 @@ set helpText(P,Moves) {<h1>Wprowadzanie posunięć szachowych</h1>
   <li> -/+: [-][/] </li>
   <li> =+ : [=][+] </li>
   </ul>
-  <b>Uwaga</b>: ScidCommunity używa też niektórych z tych symboli do automatycznych
+  <b>Uwaga</b>: scidCommunity używa też niektórych z tych symboli do automatycznych
   adnotacji. W tym celu symbole te muszą być przypisane
   do określonej wartości pionka. Te wartości pionków można ustawić przez <b>Opcje / Preferencje / 
-  Wartości Informatora</b>. Zauważ, że od czasu
-  ScidCommunity 4.0 wiele NAG-ów może być wyświetlanych symbolicznie, jeśli system
+  Oceny Informatora</b>. Zauważ, że od czasu
+  scidCommunity 4.0 wiele NAG-ów może być wyświetlanych symbolicznie, jeśli system
   poprawnie obsługuje UTF-8. Związek między liczbową wartością NAG
-  a jej symbolicznym przedstawieniem w ScidCommunity podany jest na stronie <a
+  a jej symbolicznym przedstawieniem w scidCommunity podany jest na stronie <a
   NAGs>Standardowe wartości NAG</a>, do której można przejść np. Ctrl-N
   z poziomu <a Comment>edytora komentarzy</a>
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
@@ -1026,16 +1045,22 @@ set helpText(P,Moves) {<h1>Wprowadzanie posunięć szachowych</h1>
 ### Pomoc wyszukiwania:
 
 set helpTitle(P,Searches) "Wyszukiwanie"
-set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
+set helpText(P,Searches) {<h1>Wyszukiwanie w scidCommunity</h1>
   <p>
-  ScidCommunity może wykonywać wiele różnych typów wyszukiwania w bazie danych.
+  scidCommunity może wykonywać wiele różnych typów wyszukiwania w bazie danych.
   Cztery główne typy wyszukiwania to:
   </p>
   <ul>
-  <li><b>1)</b> po bieżącej pozycji na szachownicy, </li>
-  <li><b>2)</b> po określonym materiale i wzorcach figur, oraz </li>
-  <li><b>3)</b> według danych nagłówka, takich jak zawodnicy, wynik i data, oraz </li>
-  <li><b>4)</b> tekstu w komentarzach do pozycji. </li></ul>
+  <li><b>1)</b> wg bieżącej pozycji na szachownicy, </li>
+  <li><b>2)</b> wg określonego materiału i wzorcach figur, oraz </li>
+  <li><b>3)</b> wg danych z nagłówka, takich jak gracze, wynik i data, oraz </li>
+  <li><b>4)</b> wg tekstu w komentarzach do pozycji. </li>  </ul>
+  <p>
+  Piątym sposobem, pozwalającym wyszukiwać układy, których nie można opisać
+  za pomocą czterech powyższych metod, jest <a CQL><b>CQL-język zapytań szachowych </b></a>.
+  W oknie CQL (<b>Szukaj &gt; CQL...</b>) możesz zbudować zapytanie z gotowych bloków
+  lub wpisać szukaną pozycję albo posunięcie.
+  </p>
   <p>
   Oprócz tego istnieje też automatyczny tryb wyszukiwania zwany
   <a Tree>oknem drzewa wariantów</a>, które jest opisane osobno.
@@ -1043,7 +1068,7 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   
   <h3><name Filter>Filtr wyszukiwania</name></h3>
   <p>
-  Wyszukiwanie w ScidCommunity opiera się na koncepcji <term>filtra</term>.
+  Wyszukiwanie w scidCommunity opiera się na koncepcji <term>filtra</term>.
   Filtr reprezentuje podzbiór bieżącej bazy danych; w każdej chwili
   każda partia jest albo włączona do filtra, albo z niego wykluczona.
   </p>
@@ -1058,7 +1083,7 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   </p>
   <p>
   Przy wyszukiwaniu dokładnej pozycji, w oknie <a Tree>drzewa wariantów</a> lub 
-  wg <b>materiał/wzorzec</b>,
+  wg <b>materiał/wzorce</b>,
   zapamiętywany jest numer posunięcia pierwszej pasującej pozycji w każdej dopasowanej partii,
   więc po wczytaniu partii pasująca pozycja zostanie pokazana automatycznie.
   </p>
@@ -1078,12 +1103,12 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   aby pozycja miała dokładnie ten sam materiał i tę samą stronę na posunięciu.
   Typy to:
   <ul>
-  <li> [1] Identyczna pozycja (wszystkie figury na tych samych polach), </li>
+  <li> [1] Dokładna pozycja (wszystkie figury na tych samych polach), </li>
   <li> [2] Piony (struktura pionów musi się zgadzać dokładnie, ale inne figury
   mogą być gdziekolwiek), </li>
   <li> [3] Kolumny (liczba białych i czarnych pionów na każdej kolumnie musi się zgadzać
   dokładnie, ale inne figury mogą być gdziekolwiek), oraz </li>
-  <li> [4]Dowolnie (ten sam materiał :piony i figury mogą być gdziekolwiek). </li>
+  <li> [4]Dowolna (ten sam materiał :piony i figury mogą być gdziekolwiek). </li>
   </ul>
   <p>
   Wyszukiwanie wg pionów jest przydatne do studiowania debiutów wg struktury pionów,
@@ -1096,13 +1121,38 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   rozpocząć wyszukiwanie.
   </p>
   <p>
-  Możesz też poprosić, aby wyszukiwanie obejmowało również warianty
+  Można również włączyć wyszukiwanie w wariantach
   (zamiast sprawdzać tylko
   rzeczywiste posunięcia w partii), zaznaczając pole <b>Szukaj w wariantach</b>, ale może to
   znacznie spowolnić wyszukiwanie, jeśli baza jest duża i ma wiele partii z wariantami.
   </p>
   
-  <h3><name Material>Wyszukiwanie: materiał/wzorzec</name></h3>
+  <h3><name Moves>Wyszukiwanie: Posunięcia...</name></h3>
+  <p>
+  To wyszukiwanie znajduje partie, których główna linia zawiera określoną
+  sekwencję posunięć w podanej kolejności. Wpisz posunięcia w notacji SAN,
+  oddzielając je spacjami: <b>e4 e5 Nf3</b> znajdzie wszystkie partie rozpoczynające się od
+  tych trzech posunięć. Możesz też wkleić zapis partii — numery posunięć są ignorowane,
+  więc <b>1. e4 e5 2. Nf3</b> oznacza to samo wyszukiwanie.
+</p>
+<p>
+  Sekwencja może zaczynać się w dowolnym miejscu partii, nie tylko od pierwszego posunięcia.
+  Użyj <b>?</b>, aby oznaczyć dowolne posunięcie: <b>d4 ? c4</b> znajdzie partie, w których
+  pierwsze trzy posunięcia to posunięcie pionem hetmańskim, dowolna odpowiedź i c4.
+</p>
+<p>
+  Oznaczenia szacha i mata są opcjonalne, a wielkość liter nie ma znaczenia:
+  <b>Qh4</b>, <b>qh4</b> i <b>Qh4+</b> pasują do posunięcia <b>Qh4#</b>.
+  Zaznacz opcję <b>Ostatnie posunięcie daje mata</b>, aby znaleźć tylko
+  partie, w których ostatnie posunięcie sekwencji kończy się matem.
+</p>
+<p>
+  Opcja <b>Strona na posunięciu</b> określa, kto wykonuje pierwsze posunięcie sekwencji: białe,
+  czarne lub dowolna strona. Znalezione partie są wyświetlane na liście partii, która otwiera
+  się na pozycji, z której wykonywane jest pierwsze pasujące posunięcie.
+</p>
+  
+  <h3><name Material>Wyszukiwanie: materiał/wzorce</name></h3>
   <p>
   To wyszukiwanie jest przydatne do znajdowania tematów końcówek lub środkowej gry.
   Możesz określić minimalną i maksymalną liczbę każdego typu materiału
@@ -1110,7 +1160,7 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   </p>
   <p>
   Dostępnych jest wiele typowych ustawień materiałowych i wzorców, takich
-  jak końcówki wieża kontra pion albo izolowane piony hetmańskie.
+  jak np. końcówki wieża kontra pion albo izolowane piony hetmańskie.
   </p>
   <p>
   <b>Wskazówki:</b><br>
@@ -1128,13 +1178,13 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   również te znajdujące się w wariantach.
   </p>
   <p>
-  Wyniki zawierają numer partii, nazwiska zawodników, posunięcie i fragment
+  Wyniki zawierają numer partii, nazwiska graczy, posunięcie i fragment
   komentarza. Kliknij dwukrotnie wynik (lub zaznacz go i naciśnij Enter),
   aby otworzyć partię i wyświetlić znalezioną pozycję, gotową do porównania
   z obrazem lub diagramem.
   </p>
   <p>
-  Przycisk <b>Kopiuj</b> (lub standardowy skrót kopiowania) kopiuje
+  Przycisk <b>Copy </b> (lub standardowy skrót kopiowania) kopiuje
   kolumny <b>Partia</b>, <b>Białe</b>, <b>Czarne</b> i <b>Posunięcie</b>
   zaznaczonego wyniku jako tekst rozdzielony tabulatorami, gotowy do wklejenia
   do arkusza kalkulacyjnego lub innego programu.
@@ -1148,19 +1198,19 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   <p>
   To wyszukiwanie można wykorzystać do znalezienia cech partii zapisanych
   w nagłówku (takich jak data, wynik, nazwiska, flagi i rankingi), więc
-  nie wymaga dekodowania żadnych posunięć.
+  nie wymaga odczytywania żadnych posunięć.
   </p>
   <p>
   Aby partia pasowała do wyszukiwania w nagłówku, <b>wszystkie</b> pola,
   które podasz, muszą się zgadzać.
   </p>
   <p>
-  Pola nazw (Biały, Czarny, Turniej, Miejsce i Runda) dopasowują się do dowolnego tekstu
+  Pola nazw (Białe, Czarne, Turniej, Miejsce i Runda) dopasowują się do dowolnego tekstu
   wewnątrz nazwy, bez rozróżniania wielkości liter i ignorując spacje.
   </p>
   <p>
   Można przeprowadzić wyszukiwanie z rozróżnianiem wielkości liter i symbolami wieloznacznymi
-  dla pól Biały, Czarny, Turniej, Miejsce i Runda (gdzie <b>?</b> oznacza jeden znak, a
+  dla pól Białe, Czarne, Turniej, Miejsce i Runda (gdzie <b>?</b> oznacza jeden znak, a
   <b>*</b> oznacza zero lub więcej znaków), wpisując
   szukany tekst w podwójnych cudzysłowach. Na przykład wyszukanie miejsca <b>USA</b>
   znajdzie amerykańskie miasta, a także <b>Lausanne SUI</b>, co prawdopodobnie
@@ -1168,14 +1218,14 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   użyciu podwójnych cudzysłowów) dopasuje tylko miasta w Stanach Zjednoczonych.
   </p>
   <p>
-  Jeśli szukasz konkretnego zawodnika (lub pary przeciwników) jako Białego
+  Jeśli szukasz konkretnego gracza (lub pary przeciwników) jako Białego
   lub Czarnego i nie ma znaczenia, jakim kolorem grali, wybierz opcję
   <b>Ignoruj kolory</b>.
   </p>
   <p>
   Dodatkowo można wyszukiwać Komentatora bez rozróżniania wielkości liter. Zauważ,
   że ta funkcja wymaga, aby pole nagłówka <b>Komentator</b> było
-  ustawione prawidłowo. Pole wyboru <menu>tylko partie z komentarzami</menu> działa jako
+  ustawione prawidłowo. Pole wyboru <menu>tylko partie z adnotacjami</menu> działa jako
   logiczny OR dla flag <b>Komentarze, Warianty,
   Adnotacje</b>, to znaczy może być użyte do wybrania tylko tych partii, które
   posiadają jakikolwiek rodzaj adnotacji.
@@ -1183,22 +1233,22 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   <p>
   Na koniec, wyszukiwanie nagłówka może służyć do znajdowania dowolnego tekstu
   (z uwzględnieniem wielkości liter i bez symboli wieloznacznych)
-  w reprezentacji <a PGN>PGN</a>
+  w formacie <a PGN>PGN</a>
   każdej partii. Możesz podać do trzech fraz tekstowych i wszystkie
   muszą wystąpić w partii, aby została dopasowana. To wyszukiwanie jest bardzo
   przydatne do szukania w komentarzach lub dodatkowych tagach partii (takich
   jak <b>lost on time</b> albo <b>Annotator</b>) albo w sekwencji posunięć,
   np. <b>Bxh7+</b> i <b>Kxh7</b> dla poświęcenia gońca na h7, które zostało
   przyjęte. Jednak tego typu wyszukiwanie może być <i>bardzo</i> wolne,
-  ponieważ wszystkie partie spełniające inne kryteria muszą zostać zdekodowane
-  i przeszukane pod kątem tych fraz. Dlatego warto ograniczać takie
-  wyszukiwania tak mocno, jak to możliwe. Oto kilka przykładów. Aby znaleźć
-  partie z promocją na wieżę, wyszukaj <b>=R</b> i ustaw też flagę
-  <b>Promotions</b> na Tak. Podczas wyszukiwania tekstu, który pojawia się
-  w komentarzach, ustaw flagę <b>Comments</b> na Tak. Jeśli szukasz posunięć
-  <b>Bxh7+</b> i <b>Kxh7</b>, możesz na przykład zawęzić wyszukiwanie do partii
-  z wynikiem 1-0 i co najmniej 40 półposunięciami albo najpierw wykonać
-  wyszukiwanie materiałowe/wzorcowe, aby znaleźć partie, w których biały goniec idzie na h7.
+  ponieważ wszystkie partie spełniające inne kryteria muszą zostać przeszukane pod kątem tych fraz.
+  Dlatego warto ograniczać takie wyszukiwania tak mocno, jak to możliwe.
+  Oto kilka przykładów. Aby znaleźć partie z promocją na wieżę, wyszukaj <b>=R</b>
+  i ustaw też flagę <b>Promotions</b> na Tak. Podczas wyszukiwania tekstu,
+  który pojawia się w komentarzach, ustaw flagę <b>Comments</b> na Tak.
+  Jeśli szukasz posunięć <b>Bxh7+</b> i <b>Kxh7</b>, możesz na przykład
+  zawęzić wyszukiwanie do partii z wynikiem 1-0 i co najmniej 40 półposunięciami
+  albo najpierw wykonać wyszukiwanie materiałowe/wzorcowe, aby znaleźć partie,
+  w których biały goniec idzie na h7.
   </p>
   <p>
   <b>Uwaga</b>: jeśli wykonywane jest wyszukiwanie wg kodu <a ECO>ECO</a>,
@@ -1207,13 +1257,15 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   
   <h3><name Settings>Zapisywanie ustawień wyszukiwania</name></h3>
   <p>
-  Okno wyszukiwania nagłówka udostępnia przycisk <term>Layout</term>, który
-  pozwala zapisywać i przywoływać nazwane konfiguracje wyszukiwania. Kliknij
-  <b>Layout</b> i wybierz <b>Save Layout</b>, aby zapisać bieżące
-  ustawienia wyszukiwania pod wybraną nazwą. Wcześniej zapisane układy
-  można wczytać lub usunąć z tego samego menu <b>Layout</b>. Układy
-  są przechowywane w preferencjach ScidCommunity i zachowują się między sesjami.
-  </p>
+  Okno wyszukiwania nagłówków zawiera przycisk <term>Zapisane wyszukiwania</term>,
+  który pozwala zapisywać i wczytywać nazwane konfiguracje wyszukiwania. Kliknij
+  <b>Zapisane wyszukiwania</b> i wybierz <b>Zapisz</b>, aby zapisać bieżące ustawienia wyszukiwania
+  pod wybraną nazwą. Zapisane wyszukiwanie można wczytać lub usunąć z tego samego menu
+  <b>Zapisane wyszukiwania</b>. Konfiguracje są przechowywane w ustawieniach scidCommunity
+  i pozostają dostępne między sesjami. Wczytanie zapisanej konfiguracji zastępuje
+  wszystkie pola wyszukiwania. Pola, których nie obejmuje dana konfiguracja, zostaną
+  wyczyszczone, a nie pozostawione z poprzednimi wartościami.
+</p>
   
   <h3>Czasy wyszukiwania i pomijane partie</h3>
   <p>
@@ -1224,18 +1276,18 @@ set helpText(P,Searches) {<h1>Wyszukiwanie w ScidCommunity</h1>
   stronie pomocy o <a Formats>formatach plików</a>.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
 #################
 ### Pomoc Clipbase:
 
-set helpTitle(P,Clipbase) "Clipbase"
-set helpText(P,Clipbase) {<h1>Baza danych Clipbase</h1>
+set helpTitle(P,Clipbase) "Clipbase-schowek"
+set helpText(P,Clipbase) {<h1>Baza danych Clipbase-schowek</h1>
   <p>
-  Oprócz otwartych baz danych ScidCommunity udostępnia
-  bazę <term>clipbase</term>, która jest podobna do każdej innej bazy,
+  Oprócz otwartych baz danych scidCommunity udostępnia
+  bazę <term>clipbase-schowek</term>, która jest podobna do każdej innej bazy,
   z tą różnicą, że istnieje tylko w pamięci i nie ma plików do trwałego przechowywania.
   </p>
   <p>
@@ -1260,14 +1312,14 @@ set helpText(P,Clipbase) {<h1>Baza danych Clipbase</h1>
   <p>
   Zauważ, że clipbase <i>nie może</i> zostać zamknięta; wybranie
   polecenia <menu>Baza danych/Zamknij</menu> podczas pracy w clipbase jest równoważne
-  z <menu>Edycja/Opróżnij schowek</menu>, które czyści clipbase.
+  z <menu>Edycja/Usuń wszystkie partie ze schowka</menu>, które czyści clipbase.
   </p>
   <p>
   Clipbase ma w dowolnym momencie limit 100 000 partii, ponieważ istnieje
   tylko w pamięci.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 #################################
@@ -1276,13 +1328,13 @@ set helpText(P,Clipbase) {<h1>Baza danych Clipbase</h1>
 set helpTitle(P,Annotating) "Komentowanie partii"
 set helpText(P,Annotating) {<h1>Komentowanie partii</h1>
   <p>
-  ScidCommunity pozwala dodawać notatki do partii. Istnieją trzy typy
-  adnotacji, które można dodać po posunięciu: symbole, komentarz i
-  warianty. Ta sekcja opisuje adnotacje ręczne. Do adnotacji wspieranej przez
-  silnik użyj <a ReviewGameButton>Game Review</a> (jedna partia) albo
-  <a BatchAnnotate>Batch annotate</a> (wybór partii); ich ustawienia są w
-  <a ReviewSettings>Review Settings</a>. Stare okno dialogowe Annotate zostało
-  wycofane.
+  scidCommunity umożliwia dodawanie komentarzy do partii. Po każdym
+  posunięciu można dodać trzy rodzaje adnotacji: symbole, komentarz i
+  warianty. Ta sekcja opisuje dodawanie adnotacji ręcznie. Aby skorzystać
+  z adnotacji wspomaganych przez silnik, użyj funkcji <a ReviewGameButton>Analiza partii</a>
+  (jedna partia) lub <a BatchAnnotate>Adnotacja zbiorcza</a> (wybrane partie).
+  Ich opcje znajdują się w <a ReviewSettings>Ustaw parametry analizy</a>.
+  Dawne okno dialogowe adnotacji zostało wycofane.
   </p>
   
   <h3>Symbole i komentarze</h3>
@@ -1291,7 +1343,7 @@ set helpText(P,Annotating) {<h1>Komentowanie partii</h1>
   "+-" albo "=") lub wskazywania dobrych ("!") i złych ("?") posunięć, natomiast
   komentarze mogą zawierać dowolny tekst. Aby dodać symbole i komentarze do partii, użyj
   okna <a Comment>Edytora komentarzy</a>.
-  Istnieje też strona pomocy z listą <a NAGs>standardowych wartości symboli</a>.
+  Istnieje też strona pomocy z listą <a NAGs>standardowych wartości symboli NAG</a>.
   </p>
   <p>
   Zauważ, że każde posunięcie może mieć więcej niż jeden symbol adnotacji,
@@ -1311,20 +1363,24 @@ set helpText(P,Annotating) {<h1>Komentowanie partii</h1>
   
   <h4>Skróty klawiaturowe</h4>
   <p>
-  Gdy posunięcie ma warianty, są one pokazane w oknie <b>Informacja o partii</b>.
-  Pierwszy będzie nazwany <b>v1</b>, drugi <b>v2</b> itd.
-  Możesz kliknąć wariant, aby w niego wejść, albo nacisnąć "<b>v</b>". W
-  tym drugim przypadku pojawi się okno <term>Warianty</term>,
-  pozwalające wybrać wariant za pomocą klawiszy kursora. Ustawienie w <b>
-  Opcje / Preferencje / Posunięcia / Pokaż drzewo wariantów </b> spowoduje, 
-  że to okno pojawi się
-  automatycznie za każdym razem, gdy podczas poruszania się po partii
-  klawiszami kursora zostanie znalezione posunięcie z wariantem. W oknie wariantów
-  można wejść do wariantu, wybierając go klawiszami strzałek góra/dół i naciskając Enter
-  albo klikając go myszą. Dzięki temu można poruszać się po partii
-  wyłącznie za pomocą klawiszy kursora.
-  Aby opuścić wariant, można użyć skrótu "<b>z</b>". Na
-  początku wariantu można też użyć strzałki w górę.
+  Gdy posunięcie ma warianty, są one wyświetlane w oknie informacji o partii.
+  Pierwszy jest oznaczony jako <b>v1</b>, drugi jako <b>v2</b> itd.
+  Możesz kliknąć wariant, aby go wybrać, lub nacisnąć klawisz "<b>v</b>".
+  W drugim przypadku otworzy się okno <term>Warianty</term>, w którym można
+  wybrać wariant za pomocą klawiszy strzałek. Włączenie opcji
+  Preferencje / Posunięcia / Pokaż okno wariantów powoduje automatyczne
+  otwieranie tego okna za każdym razem, gdy podczas przeglądania partii
+  za pomocą klawiszy strzałek napotkane zostanie posunięcie z wariantami.
+  W oknie wariantów można wybrać wariant klawiszami strzałek w górę i w dół,
+  a następnie nacisnąć Enter lub kliknąć go myszą. Każdy wiersz okna
+  pokazuje posunięcie rozpoczynające dany wariant oraz kolejne posunięcia.
+  Gdy w oknie informacji o partii włączona jest opcja
+  <b>Ukryj następne posunięcie</b>, wyświetlane jest tylko pierwsze
+  posunięcie. Dzięki temu wybór wariantu nie zdradza dalszego przebiegu.
+  Pozwala to przeglądać partię wyłącznie za pomocą klawiszy strzałek.
+  Aby opuścić wariant, naciśnij klawisz "<b>z</b>".
+  Na początku wariantu można też użyć klawisza
+  strzałki w górę.
   </p>
   <p>
   Zauważ, że jeśli partia ma warianty, można też wejść do wariantu, po prostu
@@ -1334,7 +1390,7 @@ set helpText(P,Annotating) {<h1>Komentowanie partii</h1>
   aby jawnie dodać wariant, i dopiero potem wykonaj posunięcia.
   </p>
   <p>
-  Ustawienie <b>Opcje / Posunięcia / Pokaż strzałki dla wariantów </b> może służyć do
+  Ustawienie <b>Opcje / Posunięcia / Pokaż strzałki wariantów </b> może służyć do
   wyświetlania istniejących wariantów na głównej szachownicy. Może to być
   szczególnie pomocne na komputerach z małymi ekranami (netbooki)
   i/lub w połączeniu z wyłączeniem zarówno okna PGN, jak i okna
@@ -1354,18 +1410,18 @@ set helpText(P,Annotating) {<h1>Komentowanie partii</h1>
   </p>
   <p>
   Zauważ, że posunięcia zerowe nie są częścią standardu <a PGN>PGN</a>, więc jeśli
-  eksportujesz partie z posunięciami zerowymi do pliku <a PGN>PGN</a>, ScidCommunity
+  eksportujesz partie z posunięciami zerowymi do pliku <a PGN>PGN</a>, scidCommunity
   udostępni (między innymi opcjami eksportu) możliwość zachowania posunięć zerowych
   albo zamiany ich na komentarze dla zgodności z innym oprogramowaniem.
   Więcej informacji znajdziesz na stronie pomocy <a Export>Eksportowanie</a>.
   </p>
   <p>
-  Zauważ też, że ScidCommunity potrafi obsługiwać posunięcie <term>Z0</term>
+  Zauważ też, że scidCommunity potrafi obsługiwać posunięcie <term>Z0</term>
   jako posunięcie zerowe — to oznaczenie jest popularne w niektórych komercyjnych
   aplikacjach szachowych.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ###############################
@@ -1380,7 +1436,7 @@ set helpText(P,Comment) {<h1>Okno edytora komentarzy</h1>
   
   <h3>Symbole adnotacji</h3>
   <p>
-  ScidCommunity używa <aPGN>standardu PGN</a> do symboli adnotacji,
+  scidCommunity używa <aPGN>standardu PGN</a> do symboli adnotacji,
   akceptując wartości <a NAGs>NAG (numeric annotation glyph)</a>
   do adnotacji. Niektóre z najczęstszych symboli (takie jak "!" albo
   "+-") są wyświetlane jako symbole i mają przycisk w oknie
@@ -1389,7 +1445,7 @@ set helpText(P,Comment) {<h1>Okno edytora komentarzy</h1>
   przykład wartość NAG 36 oznacza „Białe mają inicjatywę” i będzie wyświetlana jako "$36"
   w tekście <a PGN>PGN</a> partii. Jeśli Twój system
   poprawnie obsługuje UTF-8, wiele symboli NAG może być wyświetlanych
-  jako ich <a NAGs>Symbole</a>.
+  jako ich <a NAGs>Symbole NAG</a>.
   </p>
   <p>
   Zobacz stronę pomocy o <a NAGs>wartościach NAG</a>, aby poznać wartości NAG zdefiniowane
@@ -1433,7 +1489,7 @@ set helpText(P,Comment) {<h1>Okno edytora komentarzy</h1>
   Kolorowe znaczniki można dodawać na szachownicy, rysując je
   na małej pomocniczej planszy, którą można rozwinąć po lewej stronie okna
   komentarzy. Wyświetlanie tej planszy przełącza przycisk <button tb_coords>.
-  ScidCommunity zapamięta stan tej planszy, jeśli opcje zostaną zapisane.
+  scidCommunity zapamięta stan tej planszy, jeśli opcje zostaną zapisane.
   Gdy mała plansza pomocnicza zostanie rozwinięta, wybierz znacznik
   z przycisków pod planszą, a kolor z palety kolorów powyżej i po prostu kliknij pole,
   które chcesz oznaczyć.
@@ -1516,7 +1572,7 @@ set helpText(P,Comment) {<h1>Okno edytora komentarzy</h1>
   Ctrl+Shift+Alt celowo nie są przypisane do żadnej funkcji.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -1527,9 +1583,9 @@ set helpText(P,Crosstable) {<h1>Okno tabeli turniejowej</h1>
   <p>
   Okno tabeli turniejowej pokazuje tabelę turniejową dla
   aktualnej partii. Każdorazowo, gdy odświeżysz okno tabeli turniejowej (naciskając
-  jej przycisk Odśwież, naciskając klawisz <b>Enter</b> w
+  jej przycisk Aktualizuj, naciskając klawisz <b>Enter</b> w
   oknie tabeli turniejowej, lub wpisując <b>Control+Shift+X</b> w
-  oknie <a MainWindow>głównym</a> lub <a GameList>liście partii</a>), ScidCommunity
+  oknie <a MainWindow>głównym</a> lub <a GameList>Liście partii</a>), scidCommunity
   wyszukuje wszystkie partie z tego samego turnieju co bieżąca partia.
   </p>
   <p>
@@ -1547,7 +1603,7 @@ set helpText(P,Crosstable) {<h1>Okno tabeli turniejowej</h1>
   
   <h4>Menu okna tabeli turniejowej</h4>
   <p>
-  Menu <menu>Plik</menu> pozwala wydrukować bieżącą tabelę do pliku
+  Menu <menu>Plik</menu> pozwala zapisać bieżącą tabelę do pliku
   w formacie zwykłego tekstu albo tabeli HTML.
   </p>
   <p>
@@ -1561,13 +1617,13 @@ set helpText(P,Crosstable) {<h1>Okno tabeli turniejowej</h1>
   najlepszy format automatycznie dla każdego turnieju, jest ustawieniem domyślnym.
   </p>
   <p>
-  Zauważ, że ScidCommunity korzysta z tagu <b>Runda</b> każdej partii, aby utworzyć tabelę szwajcarską,
+  Zauważ, że scidCommunity korzysta z tagu <b>Runda</b> każdej partii, aby utworzyć tabelę szwajcarską,
   więc nie zobaczysz żadnych partii w tabeli szwajcarskiej dla turnieju,
   jeśli jego partie nie mają numerycznych wartości rund: 1, 2, 3 itd.
   </p>
   <p>
   Menu Wyświetlanie pozwala również dostosować prezentowane dane, aby
-  uwzględnić lub wykluczyć rankingi, kraje i tytuły zawodników. Możesz również
+  uwzględnić lub wykluczyć rankingi, kraje i tytuły graczy. Możesz również
   wybrać, czy w tabelach szwajcarskich wyświetlane są przydziały kolorów.
   </p>
   <p>
@@ -1576,7 +1632,7 @@ set helpText(P,Crosstable) {<h1>Okno tabeli turniejowej</h1>
   między każdą grupą zawodników z tym samym wynikiem.
   </p>
   <p>
-  Menu <menu>Sortuj</menu> pozwala sortować zawodników wg nazwy, rankingu
+  Menu <menu>Sortuj</menu> pozwala sortować zawodników wg nazwisk, rankingu
   lub wyniku; sortowanie wg wyniku jest ustawieniem domyślnym.
   </p>
   <p>
@@ -1587,17 +1643,17 @@ set helpText(P,Crosstable) {<h1>Okno tabeli turniejowej</h1>
   Jednak w trybie tekstu zwykłego nie można klikać na zawodników lub partie.
   </p>
   
-  <h4>Powtarzające się partie w tabelach turniejowych</h4>
+  <h4>Duplikaty partii w tabelach turniejowych</h4>
   <p>
   Aby uzyskać dobre wyniki w tabeli turniejowej, należy oznaczyć duplikaty
-  do usunięcia, a nazwy graczy, miejsc i wydarzeń powinny mieć
+  do usunięcia, a nazwiska graczy, miejsc i wydarzeń powinny mieć
   spójną pisownię.
-  Zobacz stronę <a Maintenance>Obsługa bazy danych</a>, aby uzyskać pomoc w
+  Zobacz stronę <a Maintenance>Narzędzia bazy danych</a>, aby uzyskać pomoc w
   usuwaniu duplikatów partii oraz edycji (lub sprawdzaniu pisowni)
   nazw graczy/wydarzeń/miejsc.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
@@ -1633,7 +1689,7 @@ set helpText(P,Switcher) {<h1>Okno przełącznika baz danych</h1>
   przydatne na mniejszych ekranach.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
@@ -1644,7 +1700,7 @@ set helpTitle(P,Finder) "Okno wyszukiwarki plików"
 set helpText(P,Finder) {<h1>Okno wyszukiwarki plików</h1>
   <p>
   <term>Wyszukiwarka plików</term> pomaga znaleźć pliki dowolnego typu,
-  których można użyć w ScidCommunity: bazy danych, pliki <a PGN>PGN</a>, pliki <a EPD>EPD</a>,
+  których można użyć w scidCommunity: bazy danych, pliki <a PGN>PGN</a>, pliki <a EPD>EPD</a>,
   oraz pliki <a Reports Opening>Raportu debiutowego</a>.
   </p>
   <p>
@@ -1657,29 +1713,29 @@ set helpText(P,Finder) {<h1>Okno wyszukiwarki plików</h1>
   <p>
   Gdy chcesz znaleźć wszystkie pliki we wszystkich podkatalogach aktualnego
   katalogu, włącz pole wyboru <b>Szukaj w podkatalogach</b>. To
-  spowoduje, że ScidCommunity rekurencyjnie przeszuka każdy podkatalog w poszukiwaniu plików,
-  które można otworzyć w ScidCommunity. Może to zająć dużo czasu, jeśli istnieje wiele
+  spowoduje, że scidCommunity rekurencyjnie przeszuka każdy podkatalog w poszukiwaniu plików,
+  które można otworzyć w scidCommunity. Może to zająć dużo czasu, jeśli istnieje wiele
   podkatalogów, więc nie warto tego robić w przypadku katalogu znajdującego się w pobliżu
   katalogu głównego systemu plików. Można przerwać wyszukiwanie plików, naciskając
-  przycisk <b>Stop</b>.
+  przycisk <b>Zatrzymaj</b>.
   </p>
   
   <h3>Rozmiary plików</h3>
   <p>
   Znaczenie rozmiaru pliku wyświetlanego przez wyszukiwarkę zależy od typu
-  pliku. Dla baz danych ScidCommunity jest to liczba partii. Dla
+  pliku. Dla baz danych scidCommunity jest to liczba partii. Dla
   wszystkich innych plików jest to rozmiar w kilobajtach.
   </p>
 
   <p>
-  Dla łatwej manipulacji bazami danych ScidCommunity wyszukiwarka udostępnia menu
+  Dla łatwej manipulacji bazami danych scidCommunity wyszukiwarka udostępnia menu
   kontekstowe. Z tego menu, dostępnego przez kliknięcie prawym przyciskiem myszy jak zwykle,
   można wykonać następujące funkcje
   <ul>
       <li><term>Otwórz</term> otworzy dany plik, jest to
       to samo, co kliknięcie na plik lewym przyciskiem
       myszy.</li>
-      <li><term>Kopia zapasowa</term> kopiuje plik pod jego oryginalną nazwą
+      <li><term>Utwórz kopię zapasową</term> kopiuje plik pod jego oryginalną nazwą
       z dodaną aktualną datą i godziną.</li>
       <li><term>Kopiuj</term> kopiuje wybraną bazę danych do nowej
       lokalizacji.</li>
@@ -1687,7 +1743,7 @@ set helpText(P,Finder) {<h1>Okno wyszukiwarki plików</h1>
       lokalizacji.</li>
       <li><term>Usuń</term> usuwa wybraną bazę danych.</li>
    </ul>
-   Te funkcje są szczególnie przydatne dla baz danych ScidCommunity, ponieważ
+   Te funkcje są szczególnie przydatne dla baz danych scidCommunity, ponieważ
    składają się one z kilku plików.
   </p>
 }
@@ -1726,11 +1782,11 @@ set helpText(P,Tmt) {<h1>Okno wyszukiwarki turniejów</h1>
   Aby przyspieszyć proces wyszukiwania turniejów, dobrze jest
   ustawić dość mały zakres dat (na przykład maksymalnie kilka lat) lub wybrać
   konkretny kraj (za pomocą jego standardowego trzyliterowego kodu). Wykonanie
-  tych czynności znacznie zmniejszy liczbę partii, które ScidCommunity musi rozpatrzyć
+  tych czynności znacznie zmniejszy liczbę partii, które scidCommunity musi rozpatrzyć
   przy próbie utworzenia turniejów z partii w bazie danych.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -1753,7 +1809,7 @@ set helpText(P,GameList) {<h1>Okno listy partii</h1>
   </p>
   <p>
   Można znaleźć następną partię na liście, która ma określony tekst w polu
-  Biały, Czarny, Turniej lub Miejsce, używając pola <b>Szukaj</b>.
+  Białe, Czarne, Turniej lub Miejsce, używając pola <b>Szukaj</b>.
   </p>
   
   <h3>Operacje na partiach z listy</h3>
@@ -1768,7 +1824,7 @@ set helpText(P,GameList) {<h1>Okno listy partii</h1>
   można otworzyć (wczytać) ją w przeglądarce albo scalić partię
   (zobacz niżej), usunąć (lub przywrócić) partię albo wykluczyć ją z filtra.
   Zauważ, że usunięcie partii tylko ustawia jej flagę usunięcia; pozostanie ona
-  w bazie danych, dopóki jej nie usuniesz w menu <b>Obsługa</b> i dalej <a Compact>Uporządkuj bazę...</a>.
+  w bazie danych, dopóki jej nie usuniesz w menu <b>Narzędzia bazy danych</b> i dalej <a Compact>Kompaktuj bazę danych...</a>.
   </p>
   
   <h3>Konfiguracja listy partii</h3>
@@ -1802,7 +1858,7 @@ set helpText(P,GameList) {<h1>Okno listy partii</h1>
   </p>
   <p>
   Funkcja <term>Scal partię</term> pozwala dodać
-  wybraną partię jako wariant bieżącej partii. ScidCommunity znajduje
+  wybraną partię jako wariant bieżącej partii. scidCommunity znajduje
   najgłębszy punkt, w którym wybrana partia różni się od bieżącej
   partii (uwzględniając transpozycje), i dodaje wariant
   dla wybranej partii w tym miejscu. Wybraną partię można też scalić
@@ -1812,7 +1868,7 @@ set helpText(P,GameList) {<h1>Okno listy partii</h1>
   chcesz dodać całą partię, czy tylko jej fazę debiutową.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
@@ -1822,7 +1878,7 @@ set helpText(P,GameList) {<h1>Okno listy partii</h1>
 set helpTitle(P,Import) "Okno importu partii"
 set helpText(P,Import) {<h1>Okno importu</h1>
   <p>
-  Okno importu ScidCommunity zapewnia wygodny sposób wklejenia partii w <a PGN>formacie PGN</a> do ScidCommunity 
+  Okno importu scidCommunity zapewnia wygodny sposób wklejenia partii w <a PGN>formacie PGN</a> do scidCommunity 
   z innej aplikacji lub okna za pomocą menu <b>Edycja/Wklej tekst ze schowka jako partię PGN...</b>
   </p>
   <p>
@@ -1841,7 +1897,7 @@ set helpText(P,Import) {<h1>Okno importu</h1>
   
   <h3>Tagi PGN w oknie importu</h3>
   <p>
-  ScidCommunity oczekuje nagłówkowych tagów <a PGN>PGN</a>, takich jak
+  scidCommunity oczekuje nagłówkowych tagów <a PGN>PGN</a>, takich jak
   <ul>
   <li> <b>[Result "*"]</b> </li>
   </ul>
@@ -1849,12 +1905,12 @@ set helpText(P,Import) {<h1>Okno importu</h1>
   <ul>
   <li> <b>1.e4 e5 2.Bc4 Bc5 3.Qh5?! Nf6?? 4.Qxf7# 1-0</b> </li>
   </ul>
-  bez żadnych tagów nagłówka, a ScidCommunity ją zaimportuje.
+  bez żadnych tagów nagłówka, a scidCommunity ją zaimportuje.
   </p>
   
-  <h3>Korzystanie z plików <a PGN>PGN</a> w ScidCommunity</h3>
+  <h3>Korzystanie z plików <a PGN>PGN</a> w scidCommunity</h3>
   <p>
-  Jeśli chcesz używać pliku w formacie <a PGN>PGN</a> w ScidCommunity, ale nie chcesz
+  Jeśli chcesz używać pliku w formacie <a PGN>PGN</a> w scidCommunity, ale nie chcesz
   najpierw konwertować go za pomocą <a PgnScid>pgnScid</a>, istnieją dwa
   możliwe sposoby.
   </p>
@@ -1866,13 +1922,13 @@ set helpText(P,Import) {<h1>Okno importu</h1>
   czarnymi, dokładna data, wynik oraz identyczny przebieg posunięć są takie same jak w istniejącej partii.
   </p>
   <p>
-  Po drugie - możliwe jest otwarcie pliku <a PGN>PGN</a> bezpośrednio w ScidCommunity. Jednak pliki
+  Po drugie - możliwe jest otwarcie pliku <a PGN>PGN</a> bezpośrednio w scidCommunity. Jednak pliki
   PGN są otwierane tylko do odczytu i zużywają więcej pamięci niż
-  porównywalna baza ScidCommunity, więc jest to zalecane tylko dla względnie
+  porównywalna baza scidCommunity, więc jest to zalecane tylko dla względnie
   małych plików <a PGN>PGN</a>.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -1891,7 +1947,7 @@ set helpText(P,Export) {<h1>Eksportowanie partii</h1>
   </p>
   <p>
   Podczas eksportu możesz utworzyć nowy plik albo dołączyć
-  partie do istniejącego pliku partii wyeksportowanych przez ScidCommunity.
+  partie do istniejącego pliku partii wyeksportowanych przez scidCommunity.
   </p>
   
   <h3>Diagramy</h3>
@@ -1904,25 +1960,25 @@ set helpText(P,Export) {<h1>Eksportowanie partii</h1>
   
   <h3><name Null>Posunięcia zerowe w eksporcie <a PGN>PGN</a></name></h3>
   <p>
-  ScidCommunity pozwala przechowywać w partiach <a Annotating Null>posunięcia zerowe (puste)</a>,
+  scidCommunity pozwala przechowywać w partiach <a Annotating Null>posunięcia zerowe (puste)</a>,
   ponieważ mogą być przydatne przy komentowaniu partii z użyciem
   wariantów. Jednak standard <a PGN>PGN</a> nie zna pojęcia posunięcia zerowego. Jeśli więc
-  wyeksportujesz partie ScidCommunity z posunięciami zerowymi do pliku <a PGN>PGN</a>, inne
+  wyeksportujesz partie scidCommunity z posunięciami zerowymi do pliku <a PGN>PGN</a>, inne
   programy czytające PGN nie będą mogły ich odczytać.
   </p>
   <p>
-  Aby rozwiązać ten problem, ScidCommunity udostępnia dodatkową opcję,
+  Aby rozwiązać ten problem, scidCommunity udostępnia dodatkową opcję,
   <b>Zamień posunięcia zerowe na komentarze</b>, przy eksportowaniu partii w formacie <a PGN>PGN</a>.
   Jeśli chcesz utworzyć plik <a PGN>PGN</a>, który może być użyty przez inne oprogramowanie, włącz tę
   opcję, a warianty zawierające posunięcia null zostaną przekonwertowane na
   komentarze. Jednak jeśli chcesz utworzyć plik <a PGN>PGN</a>, który będzie można później ponownie zaimportować
-  do ScidCommunity z zachowanymi posunięciami null, pozostaw tę opcję wyłączoną.
+  do scidCommunity z zachowanymi posunięciami null, pozostaw tę opcję wyłączoną.
   </p>
   
   <h3>Eksport HTML</h3>
   <p>
-  ScidCommunity może eksportować partie do pliku HTML. Aby diagramy były widoczne,
-  trzeba umieścić obrazy diagramów (dostarczane z ScidCommunity w katalogu
+  scidCommunity może eksportować partie do pliku HTML. Aby diagramy były widoczne,
+  trzeba umieścić obrazy diagramów (dostarczane z scidCommunity w katalogu
   "<b>bitmaps/</b>") w podkatalogu <b>bitmaps/</b> pod katalogiem,
   w którym znajduje się plik HTML.
   </p>
@@ -1936,31 +1992,31 @@ set helpText(P,Export) {<h1>Eksportowanie partii</h1>
   <p>
   Ten format składa się z kilku plików, które muszą być zapisane w
   określonej strukturze. Dlatego zaleca się najpierw utworzyć
-  pusty folder, który będzie zawierał te pliki. Nazwę głównego
+  pusty katalog, który będzie zawierał te pliki. Nazwę głównego
   pliku można określić, a otrzyma on rozszerzenie html (np.
   mygame.html). Ten plik powinien być otwarty przez przeglądarkę internetową. Pozostałe
   pliki muszą znajdować się dokładnie w miejscach, w których umieszcza je filtr
-  eksportu. Cały folder można jednak łatwo przesłać na
+  eksportu. Cały katalog można jednak łatwo przesłać na
   dowolny serwer WWW.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
 ### Pomoc otwarcia transmisji turniejowej Lichess:
 
-set helpTitle(P,LichessTournament) "Otwórz turnieje Lichess"
+set helpTitle(P,LichessTournament) "Otwórz turniej Lichess"
 set helpText(P,LichessTournament) {<h1>Otwórz transmisję turniejową Lichess</h1>
   <p>
-  Funkcja <b>Otwórz turnieje Lichess</b> pozwala pobierać i monitorować
+  Funkcja <b>Otwórz turniej Lichess</b> pozwala pobierać i monitorować
   partie na żywo z transmisji turniejowych Lichess. Jest to przydatne do śledzenia
   dużych turniejów szachowych w czasie rzeczywistym, podczas gdy są rozgrywane.
   </p>
   
   <h3>Jak używać</h3>
   <p>
-  Wybierz z menu <menu>Plik: Otwórz turnieje Lichess</menu>. ScidCommunity:
+  Wybierz z menu <menu>Plik: Otwórz turniej Lichess</menu>. scidCommunity:
   <ul>
   <li>pobierze listę aktualnie aktywnych transmisji turniejowych z Lichess.org</li>
   <li>wyświetli okno wyboru z dostępnymi turniejami</li>
@@ -1971,7 +2027,7 @@ set helpText(P,LichessTournament) {<h1>Otwórz transmisję turniejową Lichess</
   
   <h3>Monitorowanie na żywo</h3>
   <p>
-  Gdy otworzysz partię z transmisji turniejowej Lichess, ScidCommunity będzie
+  Gdy otworzysz partię z transmisji turniejowej Lichess, scidCommunity będzie
   automatycznie monitorować tę partię pod kątem nowych posunięć. Partia będzie
   okresowo aktualizowana zgodnie z wybranym interwałem odświeżania. Nowe posunięcia są
   dodawane automatycznie, a pozycja na szachownicy przesuwa się, aby pokazać najnowszą pozycję.
@@ -1983,12 +2039,12 @@ set helpText(P,LichessTournament) {<h1>Otwórz transmisję turniejową Lichess</
   <ul>
   <li><b>curl</b> (zalecane, dostępne na większości systemów)</li>
   <li><b>wget</b> (alternatywne narzędzie pobierania)</li>
-  <li><b>PowerShell</b> (awaryjnie na Windows)</li>
-  <li>pakiet Tcl TLS (metoda awaryjna)</li>
+  <li><b>PowerShell</b> (rozwiązanie zastępcze dla systemu Windows)</li>
+  <li>pakiet Tcl TLS (metoda zastępcza)</li>
   </ul>
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -1998,7 +2054,7 @@ set helpTitle(P,ImportLichess) "Importuj moje partie z Lichess"
 set helpText(P,ImportLichess) {<h1>Importuj moje partie z Lichess</h1>
   <p>
   Funkcja <b>Importuj moje partie z Lichess</b> pobiera wszystkie partie z Twojego konta
-  Lichess.org w określonym zakresie dat i otwiera je do zaimportowania do ScidCommunity.
+  Lichess.org w określonym zakresie dat i otwiera je do zaimportowania do scidCommunity.
   </p>
   
   <h3>Jak używać</h3>
@@ -2012,7 +2068,7 @@ set helpText(P,ImportLichess) {<h1>Importuj moje partie z Lichess</h1>
   </p>
   
   <p>
-  ScidCommunity pobierze wszystkie Twoje partie od podanej daty początkowej do
+  scidCommunity pobierze wszystkie Twoje partie od podanej daty początkowej do
   aktualnej daty za pomocą API Lichess. Partie są pobierane w formacie <a PGN>PGN</a>
   z pełnymi adnotacjami, w tym:
   <ul>
@@ -2038,7 +2094,7 @@ set helpText(P,ImportLichess) {<h1>Importuj moje partie z Lichess</h1>
   curl, wget, PowerShell (Windows) lub obsługi Tcl TLS.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -2048,7 +2104,7 @@ set helpTitle(P,ImportChessCom) "Importuj moje partie z chess.com"
 set helpText(P,ImportChessCom) {<h1>Importuj moje partie z chess.com</h1>
   <p>
   Funkcja <b>Importuj moje partie z chess.com</b> pobiera wszystkie partie z Twojego konta
-  Chess.com w określonym zakresie dat i otwiera je do zaimportowania do ScidCommunity.
+  Chess.com w określonym zakresie dat i otwiera je do zaimportowania do scidCommunity.
   </p>
   
   <h3>Jak używać</h3>
@@ -2062,7 +2118,7 @@ set helpText(P,ImportChessCom) {<h1>Importuj moje partie z chess.com</h1>
   </p>
   
   <p>
-  ScidCommunity pobierze wszystkie Twoje partie miesiąc po miesiącu od podanej
+  scidCommunity pobierze wszystkie Twoje partie miesiąc po miesiącu od podanej
   daty początkowej do aktualnego miesiąca za pomocą publicznego API Chess.com. Pasek
   postępu pokazuje stan pobierania w trakcie przetwarzania każdego miesiąca.
   </p>
@@ -2075,7 +2131,7 @@ set helpText(P,ImportChessCom) {<h1>Importuj moje partie z chess.com</h1>
   <li>rankingi graczy i nazwy użytkowników</li>
   <li>tempy gry i typy partii</li>
   <li>informacje o debiucie</li>
-  <li>adresy URL partii do odniesienia</li>
+  <li>adresy URL partii </li>
   </ul>
   </p>
   
@@ -2095,7 +2151,7 @@ set helpText(P,ImportChessCom) {<h1>Importuj moje partie z chess.com</h1>
   i nie wymaga uwierzytelniania.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -2105,7 +2161,7 @@ set helpTitle(P,DownloadTWIC) "Pobierz partie TWIC"
 set helpText(P,DownloadTWIC) {<h1>Pobierz partie TWIC</h1>
   <p>
   Funkcja <b>Pobierz partie TWIC</b> pobiera najnowsze partie z
-  <b>The Week In Chess</b> (TWIC), popularnej tygodniowej bazy partii szachowych
+  <b>The Week In Chess</b> (TWIC), popularnej cotygodniowej bazy partii szachowych
   publikowanej przez Marka Crowthera od 1994 roku.
   </p>
   
@@ -2124,7 +2180,7 @@ set helpText(P,DownloadTWIC) {<h1>Pobierz partie TWIC</h1>
   
   <h3>Jak używać</h3>
   <p>
-  Wybierz z menu <menu>Narzędzia: Pobierz partie TWIC</menu>. ScidCommunity:
+  Wybierz z menu <menu>Narzędzia: Pobierz partie TWIC</menu>. scidCommunity:
   <ul>
   <li>otworzy stronę TWIC w Twojej domyślnej przeglądarce w celach referencyjnych</li>
   <li>automatycznie ustali bieżący numer tygodnia TWIC</li>
@@ -2152,14 +2208,14 @@ set helpText(P,DownloadTWIC) {<h1>Pobierz partie TWIC</h1>
   Większość współczesnych systemów ma te narzędzia zainstalowane domyślnie.
   </p>
   
-  <h3>Bycie na bieżąco</h3>
+  <h3>Aktualne partie</h3>
   <p>
   TWIC jest publikowane tygodniowo, zwykle w poniedziałkowe wieczory. Możesz korzystać z tej
   funkcji regularnie, aby pobierać najnowsze partie i być na bieżąco z
   ostatnimi rozgrywkami turniejowymi i rozwojem teorii debiutów.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -2168,7 +2224,7 @@ set helpText(P,DownloadTWIC) {<h1>Pobierz partie TWIC</h1>
 set helpTitle(P,PGN) "Okno PGN"
 set helpText(P,PGN) {<h1><a PGN>Okno PGN</a></h1>
   <p>
-  Okno <a PGN>PGN</a> w ScidCommunity wyświetla zawartość bieżącej partii w
+  Okno <a PGN>PGN</a> w scidCommunity wyświetla zawartość bieżącej partii w
   standardowym zapisie <a PGN>PGN</a>. W tekście posunięć komentarze pojawiają się {w
      nawiasach klamrowych}, a warianty pojawiają się (w nawiasach okrągłych).
   </p>
@@ -2185,26 +2241,30 @@ set helpText(P,PGN) {<h1><a PGN>Okno PGN</a></h1>
   <p>
   Druga część zawiera właściwe posunięcia partii w
   standardowej notacji algebraicznej (SAN) wraz z ewentualnymi wariantami,
-  <a NAGs>symbolami adnotacji</a> i <a Comment>komentarzami</a>.
+  <a NAGs>symbolami adnotacji NAG</a> i <a Comment>komentarzami</a>.
   </p>
   
   <h3>Operacje w oknie <a PGN>PGN</a></h3>
   <p>
-  Możesz używać okna <a PGN>PGN</a> do poruszania się po partii: kliknięcie
-  lewym przyciskiem myszy na posunięcia przeniesie Cię do tego posunięcia. Kliknięcie
-  lewym przyciskiem myszy na komentarzu pozwala go edytować. Klawisze
-  strzałek oraz klawisze (<b>v</b> i <b>z</b> do wchodzenia do wariantów i wychodzenia z nich)
-  działają do nawigacji po partii tak samo jak w głównym oknie. Tak jak w głównym
-  oknie, naciśnięcie <b>v</b> spowoduje wyświetlenie okna <term>Warianty</term>,
-  umożliwiającego wybór wariantu klawiszami kursora. Ustawienie
-  <b>Opcje /Preferencje / Posunięcia / Pokaż okno wariantów</b> spowoduje automatyczne
-  wyświetlanie tego okna za każdym razem, gdy podczas poruszania się po partii
-  klawiszami kursora zostanie znalezione posunięcie z wariantem. W oknie wariantów
-  można wejść do wariantu, wybierając go klawiszami góra/dół i naciskając Enter
-  albo klikając go myszą. Dzięki temu można poruszać się po partii
-  wyłącznie klawiszami kursora.
-  Kliknięcie posunięcia środkowym przyciskiem myszy wyświetli małą
-  szachownicę. Kliknięcie prawym przyciskiem myszy otworzy menu kontekstowe.
+  Do przeglądania partii można używać okna <a PGN>PGN</a>: kliknięcie
+  lewym przyciskiem myszy na posunięciu przenosi do tego miejsca partii.
+  Kliknięcie lewym przyciskiem myszy na komentarzu umożliwia jego edycję.
+  Klawisze strzałek oraz klawisze <b>v</b> i <b>z</b> (do wchodzenia
+  do wariantów i ich opuszczania) działają tak samo jak w głównym oknie.
+  Podobnie jak w głównym oknie, naciśnięcie klawisza <b>v</b> otwiera
+  okno <term>Warianty</term>, w którym można wybrać wariant za pomocą
+  klawiszy strzałek. Włączenie opcji Preferencje / Posunięcia / Pokaż
+  okno wariantów powoduje automatyczne otwieranie tego okna za każdym
+  razem, gdy podczas przeglądania partii za pomocą klawiszy strzałek
+  napotkane zostanie posunięcie z wariantami. W oknie wariantów można
+  wybrać wariant klawiszami strzałek w górę i w dół, a następnie
+  nacisnąć Enter lub kliknąć go myszą. Każdy wiersz okna pokazuje
+  posunięcie rozpoczynające dany wariant oraz kolejne posunięcia.
+  Gdy w oknie informacji o partii włączona jest opcja <b>Ukryj następne posunięcie</b>,
+  wyświetlane jest tylko pierwsze posunięcie. Dzięki temu wybór wariantu nie zdradza dalszego
+  przebiegu. Pozwala to przeglądać partię wyłącznie za pomocą klawiszy strzałek.
+  Kliknięcie posunięcia środkowym przyciskiem myszy wyświetla małą szachownicę. Kliknięcie prawym
+  przyciskiem myszy otwiera menu kontekstowe.
   </p>
   <p>
   Z menu kontekstowego dostępne są następujące funkcje:
@@ -2216,7 +2276,7 @@ set helpText(P,PGN) {<h1><a PGN>Okno PGN</a></h1>
      Przenosi aktualny wariant na pierwszą pozycję wśród wszystkich
      wariantów na tym poziomie
      </li>
-     <li><term>Promuj wariant do linii głównej</term>
+     <li><term>Ustaw wariant jako główną linię</term>
      Promuje aktualny wariant do linii głównej i przesuwa
      aktualną linię główną do wariantu.
      </li>
@@ -2236,7 +2296,7 @@ set helpText(P,PGN) {<h1><a PGN>Okno PGN</a></h1>
   <h3>Opcje wyświetlania PGN</h3>
   <p>
   Menu okna <a PGN>PGN</a> zawiera opcje wpływające na wyświetlanie okna <a PGN>PGN</a>.
-  ScidCommunity może wyświetlać partię w kolorze lub w postaci zwykłego tekstu -- zobacz
+  scidCommunity może wyświetlać partię w kolorze lub w postaci zwykłego tekstu -- zobacz
   menu <menu>Wyświetlanie</menu> w oknie <a PGN>PGN</a>.
   Wyświetlanie w kolorze jest łatwiejsze do odczytania i pozwala wybierać posunięcia oraz
   komentarze za pomocą myszy, ale jest znacznie wolniejsze przy aktualizacji. Dla bardzo długich
@@ -2262,11 +2322,11 @@ set helpText(P,PGN) {<h1><a PGN>Okno PGN</a></h1>
   <li><a PGNLichess>lichess.org</a>: Wgrywa aktualną partię do Lichess.org w celu analizy i udostępniania</li>
   <li><a PGNChessDB>chessdb Engine Tree</a>: Otwiera aktualną pozycję w chmurowej bazie danych ChessDB.cn</li>
   </ul>
-  Te przyciski zapewniają natychmiastowy dostęp do zaawansowanych narzędzi online bez opuszczania ScidCommunity.
+  Te przyciski zapewniają natychmiastowy dostęp do zaawansowanych narzędzi online bez opuszczania scidCommunity.
   Więcej szczegółów znajdziesz w osobnych tematach pomocy dla każdego przycisku.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -2291,7 +2351,7 @@ set helpText(P,PGNTablebase) {<h1>Okno PGN: przycisk Table Base</h1>
   <h3>Jak używać</h3>
   <p>
   Kliknij przycisk <b>Table Base</b>, przeglądając jakąkolwiek pozycję z 7 lub mniejszą liczbą figur.
-  ScidCommunity:
+  scidCommunity:
   <ul>
   <li>Wyśle zapytanie do API bazy końcówek Lichess z aktualną pozycją</li>
   <li>Wyświetli okno wyskakujące z oceną (wygrana/przegrana/remis)</li>
@@ -2328,7 +2388,7 @@ set helpText(P,PGNTablebase) {<h1>Okno PGN: przycisk Table Base</h1>
   Ta funkcja wymaga połączenia z internetem oraz programu curl lub obsługi Tcl http.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -2344,7 +2404,7 @@ set helpText(P,PGNChessCom) {<h1>Okno PGN: przycisk chess.com</h1>
   
   <h3>Jak używać</h3>
   <p>
-  Kliknij przycisk <b>chess.com</b> podczas oglądania dowolnej partii. ScidCommunity:
+  Kliknij przycisk <b>chess.com</b> podczas oglądania dowolnej partii. scidCommunity:
   <ul>
   <li>wyeksportuje bieżącą partię w formacie <a PGN>PGN</a></li>
   <li>zakoduje dane partii do URL</li>
@@ -2388,7 +2448,7 @@ set helpText(P,PGNChessCom) {<h1>Okno PGN: przycisk chess.com</h1>
   Do korzystania z tablicy analitycznej nie jest wymagane konto Chess.com.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -2404,7 +2464,7 @@ set helpText(P,PGNLichess) {<h1>Okno PGN: przycisk lichess.org</h1>
   
   <h3>Jak używać</h3>
   <p>
-  Kliknij przycisk <b>lichess.org</b> podczas oglądania dowolnej partii. ScidCommunity:
+  Kliknij przycisk <b>lichess.org</b> podczas oglądania dowolnej partii. scidCommunity:
   <ul>
   <li>wyeksportuje bieżącą partię w formacie <a PGN>PGN</a></li>
   <li>wyśle partię do Lichess przez ich API importu</li>
@@ -2458,16 +2518,16 @@ set helpText(P,PGNLichess) {<h1>Okno PGN: przycisk lichess.org</h1>
   konta daje dodatkowe funkcje.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
 ### Pomoc przycisku chessdb Engine Tree okna PGN:
 
-set helpTitle(P,PGNChessDB) "Przycisk chessdb Engine Tree"
-set helpText(P,PGNChessDB) {<h1>Okno PGN: przycisk chessdb Engine Tree</h1>
+set helpTitle(P,PGNChessDB) "Przycisk ChessDB Engine Tree"
+set helpText(P,PGNChessDB) {<h1>Okno PGN: przycisk ChessDB Engine Tree</h1>
   <p>
-  Przycisk <b>chessdb Engine Tree</b> w oknie <a PGN>PGN</a> otwiera
+  Przycisk <b>ChessDB Engine Tree</b> w oknie <a PGN>PGN</a> otwiera
   bieżącą pozycję w ChessDB.cn, ogromnej chmurowej bazie szachowej z
   miliardami przeanalizowanych pozycji i ocen komputerowych.
   </p>
@@ -2486,8 +2546,8 @@ set helpText(P,PGNChessDB) {<h1>Okno PGN: przycisk chessdb Engine Tree</h1>
   
   <h3>Jak używać</h3>
   <p>
-  Kliknij przycisk <b>chessdb Engine Tree</b> podczas oglądania dowolnej pozycji.
-  ScidCommunity:
+  Kliknij przycisk <b>ChessDB Engine Tree</b> podczas oglądania dowolnej pozycji.
+  scidCommunity:
   <ul>
   <li>pobierze FEN (Forsyth-Edwards Notation) bieżącej pozycji</li>
   <li>otworzy ChessDB.cn w domyślnej przeglądarce internetowej</li>
@@ -2531,7 +2591,7 @@ set helpText(P,PGNChessDB) {<h1>Okno PGN: przycisk chessdb Engine Tree</h1>
   Do korzystania z ChessDB.cn nie jest wymagane konto ani rejestracja.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -2540,29 +2600,40 @@ set helpText(P,PGNChessDB) {<h1>Okno PGN: przycisk chessdb Engine Tree</h1>
 set helpTitle(P,ReviewGameButton) "Przycisk Analiza partii"
 set helpText(P,ReviewGameButton) {<h1>Okno silnika: przycisk Analiza partii</h1>
   <p>
-  Przycisk <b>Analiza partii</b> w oknie <a Engine>Silnik</a> służy do analizy
-  głównego wariantu otwartej partii. Silnik analizuje kolejno każdą pozycję
-  w tym wariancie, a wyniki analizy są zapisywane dla każdej z nich.
+  Przycisk <b>Analiza partii</b> w oknie <a Engine>silnika</a> analizuje
+  linię, w której znajduje się kursor: linię główną lub wariant,
+  od początku partii aż do ostatniego posunięcia tego wariantu.
+  Silnik analizuje kolejno każdą pozycję w tej linii, a wyniki analizy są
+  zapisywane dla każdej z nich.
   </p>
   
   <h3>Jak to działa</h3>
   <p>
-  Analiza odbywa się za pomocą osobnego połączenia z silnikiem, więc nie
-  zakłóca obserwowanej analizy. Pozycja na szachownicy również się nie zmienia:
-  analizowane są pozycje z głównego wariantu zapisane w chwili naciśnięcia
-  przycisku. Możesz więc kontynuować pracę podczas analizy. Warianty poboczne
-  nie są analizowane — analiza obejmuje tylko główny wariant.
+  Analiza korzysta z osobnego połączenia z silnikiem, więc nie zakłóca analizy, którą aktualnie
+  obserwujesz. Szachownica również się nie zmienia: pozycje są pobierane z linii w takiej postaci,
+  w jakiej znajdowała się ona w chwili naciśnięcia przycisku. Możesz więc kontynuować pracę podczas
+  analizy. W przypadku linii głównej analizowana jest cała partia. Jeśli kursor znajduje się w wariancie,
+  analizowana jest linia główna do miejsca rozpoczęcia wariantu, a następnie ten wariant — wraz z ewentualnymi wariantami podrzędnymi — aż do ostatniego posunięcia.
+  Analizowana jest tylko ta jedna linia.
   </p>
   <p>
-  Każde ocenione posunięcie otrzymuje słowną ocenę i komentarz <b>[%eval]</b>, a także odpowiedni
-  kod NAG (<b>?!</b>, <b>?</b>, <b>??</b>, <b>!</b>, <b>!!</b>). Posunięcia oznaczone przez
-  analizę otrzymują również <b>ocenę pozycji</b> na podstawie tej samej wartości: <b>=</b>
-  dla pozycji równej, <b>+=</b>, <b>+/-</b>, <b>+-</b> i <b>+--</b> w miarę wzrostu przewagi
-  białych oraz odpowiadające im oznaczenia <b>=+</b>, <b>-/+</b>, <b>-+</b> i <b>--+</b> dla
-  przewagi czarnych. Spokojne posunięcie, które nie otrzymało oznaczenia, nie dostaje oceny
-  pozycji, a ewentualna wcześniejsza ocena zostaje usunięta. Dzięki temu oceny wskazują
-  najważniejsze momenty partii i są zawsze  zgodne z sąsiadującym komentarzem <b>[%eval]</b>.
+  Analiza wariantu zapisuje tylko posunięcia: słowną ocenę i znacznik
+  <b>[%eval]</b> w komentarzu do każdego posunięcia, powiązane z nimi
+  symbole NAG i ocenę pozycji, diagram oraz warianty alternatywne, które
+  silnik zachowuje. Elementy dotyczące całej partii — <b>raport</b>,
+  znaczniki partii i komentarz trenera — opisują partię, a nie pojedynczą
+  linię. Dlatego są zapisywane tylko podczas analizy linii głównej.
   </p>
+  <p>
+  Każde ocenione posunięcie otrzymuje słowną ocenę i znacznik <b>[%eval]</b> w komentarzu,
+  a także odpowiadający tej ocenie symbol NAG (<b>?!</b>, <b>?</b>, <b>??</b>, <b>!</b>, <b>!!</b>).
+  Posunięcie oznaczone przez analizę otrzymuje również <b>ocenę pozycji</b> wynikającą z tej samej oceny
+  liczbowej: <b>=</b> dla pozycji równej, <b>+=</b>, <b>+/-</b>, <b>+-</b> i <b>+--</b> dla coraz
+  większej przewagi białych oraz odpowiadające im symbole <b>=+</b>, <b>-/+</b>, <b>-+</b>
+  i <b>--+</b> dla czarnych. Spokojne posunięcie, które nie otrzymuje oznaczenia, nie dostaje też
+  oceny pozycji — każda wcześniejsza ocena zostaje usunięta. Dzięki temu oceny pozycji wskazują momenty warte uwagi
+  i zawsze są zgodne z sąsiadującym znacznikiem <b>[%eval]</b>.
+ </p>
   <p>
   Podczas analizy okno wyświetla komunikat <b>Analiza pozycji N z M</b>
   oraz znajdujący się obok przycisk <b>Anuluj</b>. Anulowanie przerywa analizę
@@ -2582,7 +2653,7 @@ set helpText(P,ReviewGameButton) {<h1>Okno silnika: przycisk Analiza partii</h1>
   zmieściłyby się w pamięci.
   </p>
   
-  <h3>Jedno posunięcie zamiast całej partii</h3>
+  <h3>Analiza jednego posunięcia zamiast całej partii</h3>
   <p>
   <a ReviewMoveButton><b>Komentarz do posunięcia</b></a> opisuje posunięcie,
   na którym aktualnie jesteś — podświetlone w partii, a nie następne.
@@ -2608,10 +2679,11 @@ set helpText(P,ReviewGameButton) {<h1>Okno silnika: przycisk Analiza partii</h1>
   
   <h3>Kiedy przycisk jest aktywny</h3>
   <p>
-  Funkcja komentowania posunięcia wymaga otwartej partii, wybranego silnika i posunięcia na szachownicy.
-  Na początku wariantu nie ma jeszcze posunięcia do skomentowania, natomiast ostatnie posunięcie można już
-  komentować.  Wewnątrz wariantu numeracja posunięć jest inna — analiza obejmuje główny wariant, dlatego 
-  przycisk jest tam nieaktywny.
+  Funkcja <b>Komentarz do posunięcia</b> wymaga wczytanej partii, wybranego
+  silnika i posunięcia na szachownicy. Na początku linii nie ma jeszcze
+  posunięcia do skomentowania, natomiast można skomentować ostatnie posunięcie. Posunięcie
+  wewnątrz wariantu traktowane jest tak samo jak każde inne: komentarz jest zapisywany w tym
+  miejscu wariantu, a posunięcie linii głównej o tym samym numerze pozostaje bez zmian.
   </p>
   
   <h3>Oczekiwanie na głębokość analizy</h3>
@@ -2634,8 +2706,8 @@ set helpText(P,ReviewGameButton) {<h1>Okno silnika: przycisk Analiza partii</h1>
 set helpTitle(P,ReviewSettings) "Ustawienia analizy"
 set helpText(P,ReviewSettings) {<h1>Okno silnika: Ustawienia analizy</h1>
   <p>
-  Okno <b>Ustawienia analizy</b> w oknie <a Engine>Silnik</a> zawiera
-  parametry używane podczas analizy partii:
+  <b>Ustaw parametry analizy</b> w oknie <a Engine>silnika</a> zawierają opcje
+  używane podczas analizy:
   </p>
   <ul>
   <li><b>Warianty</b>: liczba wariantów silnika zapisywanych dla każdej pozycji
@@ -2643,6 +2715,8 @@ set helpText(P,ReviewSettings) {<h1>Okno silnika: Ustawienia analizy</h1>
   <li><b>Głębokość</b>: głębokość analizy każdej pozycji. Jest to również
     głębokość, na którą czeka funkcja <a ReviewMoveButton>Komentarz do posunięcia</a>,
     gdy włączona jest opcja <b>Czekaj na osiągnięcie zadanej głębokości analizy</b>.</li>
+	<li><b>Limit czasu (ms)</b>: maksymalny czas analizy każdej pozycji. Wartość zero oznacza brak własnego
+	limitu — obowiązuje wtedy limit ustawiony w konfiguracji silnika.</li>
   <li><b>Liczba wariantów do zapisania</b>: liczba wariantów silnika dodawanych  przy każdym błędzie, poważnym  błędzie
     i przeoczonej wygranej. Dzięki temu partia pokazuje, jakie posunięcie należało wykonać. Wartość zero oznacza, że żadne
     warianty nie będą zapisywane. Liczba ta nie może być większa niż liczba wariantów silnika.Warianty są dodawane tylko
@@ -2659,13 +2733,20 @@ set helpText(P,ReviewSettings) {<h1>Okno silnika: Ustawienia analizy</h1>
   <li><b>Diagram</b>: wartość 1 dodaje znacznik diagramu (<b>D</b>) przy posunięciu poprzedzającym każdy błąd i
     poważny błąd. Dzięki temu w wydruku lub wersji HTML partii zostanie pokazana pozycja, w której popełniono błąd.
     Wartość 0 oznacza brak znaczników.</li>
-  <li><b>Znajdź błędy debiutowe</b>: dodaje wpis <b>opBlunder</b> do tagu
-    Annotator na posunięciu, na którym skończyła się księga debiutowa.</li>
-  <li><b>Posunięcia debiutowe</b>: okno 10–20 posunięć dla wyszukiwania błędów
-    debiutowych; domyślnie 12.</li>
-  <li><b>Oznacz ćwiczenia taktyczne</b>: oznacza partię flagą <b>T</b> i dodaje
-    komentarz <b>****D</b> przy błędach i poważnych błędach. Domyślnie
-    wyłączone.</li>
+   <li><b>Znajdź błędy debiutowe</b>: po włączeniu tej opcji analiza dodaje
+    wpis <b>opBlunder &lt;move&gt; (&lt;side&gt;)</b> do znacznika Annotator
+    partii, przy posunięciu, na którym kończy się książka debiutowa, jeśli
+    mieści się ono w zakresie <b>Posunięć w debiucie</b>.</li>
+	<li><b>Posunięcia w debiucie</b>: zakres posunięć, w którym wyszukiwane są
+    błędy debiutowe, od 10 do 20 posunięć od końca książki debiutowej; domyślnie 12.</li>
+	<li><b>Oznacz zadania taktyczne</b>: po włączeniu tej opcji posunięcie
+    ocenione przez analizę jako błąd lub poważny błąd może również oznaczyć
+    partię symbolem <b>T</b> i dodać komentarz <b>****D&lt;difficulty&gt; &lt;before&gt;-&gt;&lt;after&gt;</b>.
+    Domyślnie opcja jest wyłączona.</li>
+	<li><b>Komentarz trenera</b>: prosi skonfigurowany model o jedno zdanie
+    dotyczące każdego ocenionego posunięcia.</li>
+	<li><b>Silnik weryfikujący</b>: wyłączony lub drugi profil silnika,
+    który sprawdza oceny „Błyskotliwe” i „Świetne”.</li>
   </ul>
   
   <h3>Ustawienia spoza tego okna</h3>
@@ -2687,114 +2768,122 @@ set helpText(P,ReviewSettings) {<h1>Okno silnika: Ustawienia analizy</h1>
   <p><footer>(Updated: scidCommunity, October 2026)</footer></p>
 }
 ####################
-### Co grozi? -- sonda silnika:
+### What's the Threat? -- the engine probe:
 
-set helpTitle(P,ToolsWhatThreat) "Co grozi?"
-set helpText(P,ToolsWhatThreat) {<h1>Okno silnika: Co grozi?</h1>
-  <p>
-  <b>Co grozi?</b> pyta silnik, czym grozi strona na posunięciu w pozycji na
-  szachownicy, i zapisuje odpowiedź w komentarzu do aktualnego posunięcia. To
-  przycisk <button tb_review_threat> w oknie <a Engine>silnika</a> oraz pozycja
-  <menu>Co grozi?</menu> w menu <a Menus Tools>Narzędzia</a>.
-  </p>
+set helpTitle(P,ToolsWhatThreat) "Jakie jest zagrożenie?"
+set helpText(P,ToolsWhatThreat) {<h1>Okno silnika: Jakie jest zagrożenie?</h1>
+<p>
+  Funkcja <b>Jakie jest zagrożenie?</b> pyta silnik, jakie zagrożenie stwarza
+  strona będąca na posunięciu w aktualnej pozycji na szachownicy, a następnie
+  zapisuje odpowiedź w komentarzu do bieżącego posunięcia. Jest dostępna pod
+  przyciskiem <button tb_review_threat> w oknie <a Engine>silnika</a> oraz
+  w menu <menu>Jakie jest zagrożenie?</menu> w menu <a Menus Tools>Narzędzia</a>.
+</p>
 
-  <h3>Wyszukiwanie</h3>
-  <p>
-  Sonda otwiera własne połączenie z silnikiem, prosi o najlepsze posunięcie z
-  <b>MultiPV 1</b> i zamyka połączenie, gdy tylko posunięcie przyjdzie. Nie
-  pożycza silnika okna analizy i nie przeszkadza w trwającej
-  <a ReviewGameButton>Analizie partii</a>: wyszukiwanie jest krótkie, na
-  głębokości 14, w limicie czasu analizy. Ustawienie, które nie jest silnikiem
-  UCI, jest odrzucane, bo silnik XBoard nigdy nie odpowie na uzgodnienie
-  protokołu.
-  </p>
+<h3>Wyszukiwanie</h3>
+<p>
+  Funkcja nawiązuje własne połączenie z silnikiem, prosi go o znalezienie najlepszego posunięcia
+  przy ustawieniu <b>MultiPV 1</b> i zamyka połączenie zaraz po otrzymaniu odpowiedzi.
+  Nie korzysta z silnika używanego w oknie silnika i nie zakłóca trwającej <a ReviewGameButton>analizy
+  partii</a>. Wyszukiwanie jest krótkie: trwa do głębokości 14, z uwzględnieniem limitu
+  czasu ustawionego w analizie. Profil, który nie jest silnikiem UCI, zostaje
+  odrzucony, ponieważ silnik XBoard nie odpowiedziałby na uzgadnianie połączenia.
+</p>
 
-  <h3>Odpowiedź</h3>
-  <p>
-  Odpowiedź pochodzi z pozycji, nie z modelu. Posunięcie silnika jest podane
-  w notacji SAN i opisane słowami, a fakty, które je wyjaśniają - szach, mat
-  albo to, co posunięcie wygrywa lub atakuje - to te same fakty, z których
-  powstaje <a ReviewMoveButton>Komentarz do posunięcia</a>. Ciche najlepsze
-  posunięcie nie jest nazywane groźbą: odpowiedź mówi, że strona na posunięciu
-  nie ma bezpośredniej groźby, i podaje najlepsze posunięcie.
-  </p>
-  <p>
-  Odpowiedź jest zapisywana jako jedna linia <b>[Coach] Threat: ...</b> w
-  komentarzu do aktualnego posunięcia. Ponowne naciśnięcie zastępuje tę linię,
-  zamiast dodawać drugą; własna notatka w komentarzu oraz notatka trenera
-  <b>[Coach] ...</b> przy tym samym posunięciu zostają zachowane.
-  </p>
-  <p>
-  Gdy model jest skonfigurowany, nad tymi faktami powstaje jedno zdanie
-  komentarza trenera i jest dodawane po nich. Fakty zostają w obu przypadkach,
-  a bez modelu są całą odpowiedzią: brak dostawcy jest obsługiwanym stanem, nie
-  błędem.
-  </p>
+<h3>Odpowiedź</h3>
+<p>
+  Odpowiedź wynika z pozycji, a nie z modelu. Posunięcie silnika jest podane w notacji SAN i
+  opisane słowami. Fakty, które je uzasadniają — szach, mat lub to, co posunięcie zdobywa
+  albo atakuje — są tymi samymi informacjami, na których opiera się funkcja <a ReviewMoveButton>
+  Komentarz do posunięcia</a>. Spokojne, najlepsze posunięcie nie jest przedstawiane jako zagrożenie:
+  odpowiedź informuje, że strona na posunięciu nie stwarza bezpośredniego
+  zagrożenia, i podaje zamiast tego najlepsze posunięcie.
+</p>
+<p>
+  Odpowiedź jest zapisywana w komentarzu do bieżącego posunięcia jako jeden wiersz <b>[Coach]
+  Threat: ...</b>. Ponowne naciśnięcie przycisku zastępuje ten wiersz, zamiast dodawać kolejny.
+  Własny komentarz użytkownika oraz komentarz trenera w postaci <b>[Coach] ...</b> dotyczący tego samego
+  posunięcia pozostają bez zmian.
+</p>
+<p>
+  Jeśli skonfigurowano model, na podstawie tych informacji tworzony jest komentarz trenera w postaci
+  jednego zdania i dodawany po nich. Same informacje są zachowywane niezależnie od tego. Jeśli model
+  nie jest skonfigurowany, stanowią całą odpowiedź — brak dostawcy modelu jest obsługiwaną sytuacją, a nie błędem.
+</p>
 
-  <h3>Czego sonda nie robi</h3>
-  <p>
-  Sonda nie zapisuje NAG-a, wariantu, <b>[%eval]</b> ani etykiety posunięcia.
-  Nie przesuwa szachownicy i nie zmienia analizy silnika, której słuchasz.
-  </p>
-  <p>
-  Okno komunikatu pojawia się tylko wtedy, gdy sonda nie może działać: nie
-  skonfigurowano silnika, nie ma pozycji lub posunięcia do skomentowania, sonda
-  już działa, silnik zawiódł lub się rozłączył, partia zmieniła się w czasie
-  wyszukiwania albo silnik zwrócił posunięcie, którego szachownica nie
-  przyjmuje. Odrzucone posunięcie jest zgłaszane jako błąd, a nie zamieniane na
-  fakty z pozycji, której silnik nie miał na myśli.
-  </p>
+<h3>Czego ta funkcja nie robi</h3>
+<p>
+  Funkcja nie dodaje symboli NAG, wariantów, znacznika <b>[%eval]</b> ani
+  oceny słownej posunięcia. Nie zmienia pozycji na szachownicy ani analizy
+  silnika, którą aktualnie obserwujesz.
+</p>
+<p>
+  Okno komunikatu pojawia się tylko wtedy, gdy funkcja nie może zostać uruchomiona: nie skonfigurowano
+  silnika, nie ma pozycji lub posunięcia do skomentowania, wyszukiwanie już trwa, silnik nie działa
+  lub rozłącza się, partia zmienia się podczas wyszukiwania albo szachownica odrzuca
+  posunięcie zwrócone przez silnik. Odrzucone posunięcie jest zgłaszane jako
+  błąd, zamiast tworzyć opis pozycji, której silnik nie miał na myśli.
+</p>
 
-  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
+<p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 
 ####################
-### Batch AI annotation help:
+### Batch annotation help:
 ###
-### Przycisk Game Comment w oknie silnika został usunięty. Analiza zbiorcza nadal jest dostępna i można ją uruchomić
-### bezpośrednio, wywołując polecenie ::analysis_auto_comment::batch_generate. Opis tej funkcji pozostaje na
-### dotychczasowej stronie.
+### The live path: the Game List's selection menu calls
+### ::batch_annotate::config, and each finished game is written by
+### ::reviewdriver::writeResults - the engine window's review writer - so this
+### page describes Review Settings and has no checkboxes of its own. The
+### script-only annotator this page used to document was retired in #437 §8.
   
-set helpTitle(P,BatchAnnotate) "Komentarz do partii - AI"
-set helpText(P,BatchAnnotate) {<h1>Komentarz do partii - AI</h1>
+set helpTitle(P,BatchAnnotate) "Adnotacja zbiorcza partii"
+set helpText(P,BatchAnnotate) {<h1>Adnotacja zbiorcza partii</h1>
   <p>
-  scidCommunity może automatycznie wygenerować komentarze AI do całej partii
-  w jednym przebiegu. Wcześniej służył do tego przycisk <b>Komentarz do partii</b>
-  w oknie silnika. Został on usunięty. Teraz można wywołać polecenie
-  <b>::analysis_auto_comment::batch_generate</b> ze skryptu. Otwiera ono
-  to samo okno dialogowe co wcześniej, a jego działanie nie uległo zmianie.
+  <term>Adnotacja zbiorcza</term> uruchamia jedną serię analiz silnika dla kilku partii i zapisuje
+  w każdej z nich adnotacje tworzone przez funkcję analizy w oknie silnika. Jest to polecenie
+  dostępne na Liście partii: zaznacz partie, otwórz menu zaznaczenia (kliknij prawym przyciskiem myszy
+  lub naciśnij klawisz Menu) i wybierz <b>Adnotacja zbiorcza</b>.
   </p>
   <p>
-  Okno dialogowe przeszukuje partię w poszukiwaniu posunięć oznaczonych symbolami NAG (z wyjątkiem znacznika
-  diagramu), a na końcu zawsze dodaje ostatnią pozycję partii, aby wygenerować podsumowanie.
-  Dla każdego z tych  posunięć pobiera oceny z serwera, wykorzystuje istniejące warianty PGN jako
-  wzorcowe linie silnika i pyta AI, dlaczego zalecany wariant jest najlepszy lub dlaczego wykonane posunięcie
-  było błędem. Wygenerowany komentarz jest dopisywany do istniejącego komentarza przy danym posunięciu. Jedynym
-  argumentem polecenia jest identyfikator silnika, który wcześniej przekazywał
-  przycisk. Można go pominąć.
+  Okno dialogowe zawiera dwa ustawienia. Wybrany <b>silnik</b> analizuje każde posunięcie we
+  wszystkich partiach. <b>Liczba instancji</b> określa, ile kopii silnika działa jednocześnie.
+  Każda instancja analizuje jedną partię naraz, więc przy dwóch instancjach można analizować równolegle
+  dwie partie, jeśli komputer ma wystarczającą liczbę rdzeni. Przycisk <b>Rozpocznij</b> rozpoczyna analizę.
   </p>
   
-  <h3>Wybór dostawcy i modelu</h3>
+  <h3>Co zapisuje analiza</h3>
   <p>
-  Funkcja komentowania partii wymaga dostawcy AI i modelu. W oknie komentowania
-  partii kliknij <b>Settings...</b>, wybierz dostawcę — Google Gemini, DeepSeek,
-  OpenCode Console, usługę zgodną z API OpenAI, np. bramkę lub vLLM, albo lokalny
-  serwer, np. Ollama lub LM Studio — a następnie wybierz model. Jeśli nie
-  skonfigurowano tych ustawień, program zaproponuje ich otwarcie. Wysłanie
-  zapytania o komentarz nastąpi dopiero po wybraniu dostawcy i modelu.
-  Przycisk <b>Load Models</b> pobiera listę modeli oferowanych przez dostawcę.
-  Wybór zostanie zapisany po kliknięciu OK.
+  Każda zakończona partia jest wczytywana i zapisywana za pomocą tej samej funkcji, której używa
+  <a ReviewGameButton>analiza</a> w oknie silnika. Dlatego zapisywane adnotacje zależą od ustawień w
+  <a ReviewSettings>Ustaw parametry analizy</a>: oceny słownej posunięcia, znacznika <b>[%eval]</b>,
+  symbolu NAG odpowiadającego ocenie, oceny pozycji przy oznaczonych posunięciach,
+  znacznika diagramu <b>D</b> oraz wariantu pokazującego, jak można było zagrać lepiej.
+  Oznaczenia błędów debiutowych i ćwiczeń taktycznych również zależą od odpowiednich opcji. Adnotacja
+  zbiorcza nie ma własnych pól wyboru.
   </p>
-  
-  <h3>Użycie</h3>
   <p>
-  To najszybszy sposób na dodanie objaśnień do partii przeanalizowanej już
-  za pomocą silnika. Funkcja uwzględnia zapisane warianty, dzięki czemu
-  wyjaśnienia AI są zgodne z Twoją analizą.
-  </p>
+  Analiza nie korzysta z dostawcy AI: wyszukuje posunięcia za pomocą silnika
+  i zapisuje wyniki analizy — nic więcej. Komentarze AI są dostępne w funkcji
+  Analiza partii, w której trener generuje komentarze dla jednej partii naraz.
+ </p>
   
-  <p><footer>(Updated: scidCommunity, October 2026)</footer></p>
+  <h3>Podczas analizy</h3>
+  <p>
+  Plansza postępu pokazuje aktualnie analizowaną partię i jej miejsce w całej
+  serii. Przycisk <b>Anuluj</b> zatrzymuje analizę zbiorczą: silniki zostają
+  zamknięte, partie już zapisane pozostają bez zmian, a partie, których
+  jeszcze nie zapisano, zachowują swój pierwotny stan.
+</p>
+<p>
+  Jeśli analiza posunięcia zakończy się bez uzyskania choć jednej ocenionej linii — najczęściej
+  z powodu limitu czasu — posunięcie zostanie zapisane bez oceny. Końcowy komunikat podaje
+  liczbę takich posunięć obok liczby ukończonych partii, dzięki czemu niepełna analiza partii nie jest
+  przedstawiana jako zakończona.
+</p>
+  
+   <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 
@@ -2864,22 +2953,22 @@ set helpText(P,PTracker) {<h1>Okno śledzenia figur (Piece Tracker)</h1>
   </p>
   <p>
   W przypadku motywów środkowej gry tracker może być przydatny, gdy filtr
-  zawiera określony zakres ECO (używając <a Searches Header>Wyszukiwania
+  zawiera określony zakres ECO (używając <a Searches Header>Wyszukiwania wg
   nagłówka</a>)
   albo wzorzec, taki jak biały IQP (używając <a Searches Material>Wyszukiwania
-  materiał/wzorzec</a>). Ustaw zakres posunięć na odpowiedni, na przykład 20–40,
+  materiał/wzorce</a>). Ustaw zakres posunięć na odpowiedni, na przykład 20–40,
   i śledź bierki, aby zobaczyć na przykład posunięcia pionów w późnej środkowej grze 
   lub wczesnej końcówce.
   </p>
   <p>
   Do przygotowania pod konkretnego gracza użyj <a Searches Header>Wyszukiwania nagłówka</a>
-  albo okna <a PInfo>iOkno informacji o zawodniku</a>, aby znaleźć wszystkie partie danego
+  albo okna <a PInfo>iOkno informacji o graczu</a>, aby znaleźć wszystkie partie danego
   gracza jednym z kolorów. Następnie Śledzenie figur może pomóc ustalić,
   jak często gracz fianchettozuje gońce, roszuje na skrzydło hetmańskie
   albo ustawia klin pionowy na d5 lub e5.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -2898,7 +2987,7 @@ set helpText(P,Tree) {<h1>Okno drzewo wariantów</h1>
   </p>
   <p>Aby otworzyć okno <term>Drzewa wariantów</term>, można najpierw otworzyć bazę
   danych, a następnie wybrać z menu <b>Okna / Drzewo wariantów (Ctrl-T)</b>, albo
-  otworzyć bazę jako drzewo wprost z menu <b>Plik</b>.
+  otworzyć bazę jako drzewo wariantów wprost z menu <b>Plik</b>.
   <p>
   Zauważ, że zawsze gdy okno drzewa wariantów zostanie zaktualizowane, <a Searches
   Filter>filtr</a> jest resetowany i będą w nim uwzględnione tylko partie zawierające
@@ -2990,16 +3079,16 @@ set helpText(P,Tree) {<h1>Okno drzewo wariantów</h1>
   otwarte i zamknie tylko widok drzewa tej bazy.
   </p>
   <p>
-  Uwaga: otwarcie bazy jako drzewa z menu <b>Plik</b> domyślnie automatycznie
+  Uwaga: otwarcie bazy jako drzewo wariantów z menu <b>Plik</b> domyślnie automatycznie
   blokuje bazę danych.
   </p>
   
   <h3><name Training>Trening</name></h3>
   <p>
   Gdy pole wyboru <term>Trening</term> w oknie drzewa jest zaznaczone,
-  ScidCommunity będzie losowo wykonywać posunięcie za każdym razem, gdy dodasz posunięcie do partii.
-  Posunięcie wybrane przez ScidCommunity zależy od statystyk bazy, więc posunięcie grane
-  w 80% partii z bazy będzie wybrane przez ScidCommunity z prawdopodobieństwem 80%.
+  scidCommunity będzie losowo wykonywać posunięcie za każdym razem, gdy dodasz posunięcie do partii.
+  Posunięcie wybrane przez scidCommunity zależy od statystyk bazy, więc posunięcie grane
+  w 80% partii z bazy będzie wybrane przez scidCommunity z prawdopodobieństwem 80%.
   Włączenie tej funkcji, a następnie ukrycie (lub zminimalizowanie) okna drzewa
   i granie debiutów przeciwko dużej bazie to świetny sposób na sprawdzenie
   znajomości repertuaru debiutowego. Inną opcją treningu debiutu jest
@@ -3015,7 +3104,7 @@ set helpText(P,Tree) {<h1>Okno drzewo wariantów</h1>
   
   <h3>Buforowanie dla szybszych wyników</h3>
   <p>
-  ScidCommunity utrzymuje pamięć podręczną wyników wyszukiwania drzewa dla pozycji z największą
+  scidCommunity utrzymuje pamięć podręczną wyników wyszukiwania drzewa dla pozycji z największą
   liczbą dopasowanych partii. Jeśli przesuwasz się w przód i w tył w partii w trybie drzewa,
   zobaczysz, że okno drzewa wariantów aktualizuje się niemal natychmiast, gdy wyszukiwana pozycja
   znajduje się w cache.
@@ -3025,7 +3114,7 @@ set helpText(P,Tree) {<h1>Okno drzewo wariantów</h1>
   <b>Plik/Rozmiar pamięci podręcznej</b> w Menu drzewa. Domyślnie jest to do 1000 linii.
   </p>
    
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 set helpTitle(P,TreeMasks) "Maski dla drzewa wariantów"
@@ -3100,7 +3189,7 @@ set helpText(P,TreeMasks) {<h1>Maski dla drzewa wariantów</h1>
   </p>
   <p>
   <b>Uwaga</b>: Jeśli posunięcie, które ma zostać dodane, nie jest wyświetlone
-  w oknie drzewa, ScidCommunity oferuje listę wszystkich możliwych posunięć
+  w oknie drzewa, scidCommunity oferuje listę wszystkich możliwych posunięć
   za pomocą menu kontekstowego. Ponieważ może to być duża liczba posunięć,
   są one podzielone na kilka pozycji menu kontekstowego na końcu dostępnych
   opcji. Wszystkie są oznaczone <menu>Dodaj to posunięcie do maski</menu> i w razie
@@ -3147,7 +3236,7 @@ set helpText(P,TreeMasks) {<h1>Maski dla drzewa wariantów</h1>
   </li>
   <li><term>Komentarz do pozycji</term> można użyć do dodania komentarza do
   bieżącej pozycji. Komentarz ten wyświetla się u góry okna <term>Drzewo wariantów</term>,
-  gdy zostanie osiągnięta skomentowana pozycja. Zwróć uwagę, że ScidCommunity
+  gdy zostanie osiągnięta skomentowana pozycja. Zwróć uwagę, że scidCommunity
   pokazuje tylko pierwszą linię komentarza, aby zaoszczędzić miejsce w oknie
   <term>Drzewo wariantów</term>. Jednak po najechaniu kursorem na tę linię cały komentarz
   pojawia się w podpowiedzi.
@@ -3181,21 +3270,21 @@ set helpText(P,TreeMasks) {<h1>Maski dla drzewa wariantów</h1>
   <p>
   Utworzenie Maski może być żmudnym zadaniem, szczególnie przy złożonych
   repertuarach debiutowych. Jednak jeśli taki repertuar jest dostępny jako
-  baza danych ScidCommunity albo jako wiele partii <a PGN>PGN</a>, lub
-  jako linie zapisane w zwykłych partiach szachowych, ScidCommunity może
+  baza danych scidCommunity albo jako wiele partii <a PGN>PGN</a>, lub
+  jako linie zapisane w zwykłych partiach szachowych, scidCommunity może
   użyć tych danych do automatycznego utworzenia odpowiednich <term>Masek</term>.
   </p>
   <p>
-  Najpierw trzeba wczytać dane do bazy ScidCommunity. Jeśli są już dostępne
-  jako baza ScidCommunity, wystarczy ją otworzyć. Jeśli używany jest 
-  plik <a PGN>PGN</a>, należy go albo zaimportować do bazy ScidCommunity,
+  Najpierw trzeba wczytać dane do bazy scidCommunity. Jeśli są już dostępne
+  jako baza scidCommunity, wystarczy ją otworzyć. Jeśli używany jest 
+  plik <a PGN>PGN</a>, należy go albo zaimportować do bazy scidCommunity,
   albo użyć <term>Clipbase</term>, aby zaimportować go tymczasowo.
   W takim przypadku należy upewnić się, że <term>Clipbase</term> 
   jest pusty przed importem.
-  (<menu>Edycja / Opróżnij schowek</menu>).
+  (<menu>Edycja / Usuń wszystkie partie ze schowka</menu>).
   </p>
   <p>
-  Następnym krokiem jest otwarcie drzewa dla właśnie otwartej bazy ScidCommunity.
+  Następnym krokiem jest otwarcie drzewa dla właśnie otwartej bazy scidCommunity.
   Potem należy utworzyć nową <term>Maskę</term> albo otworzyć istniejącą.
   <b>Uwaga</b>: ta funkcja może być użyta do połączenia kilku baz w jedną
   <term>Maska</term>.
@@ -3221,70 +3310,77 @@ set helpText(P,TreeMasks) {<h1>Maski dla drzewa wariantów</h1>
   kończą partie zaraz po osiągnięciu fazy gry środkowej.
   </p>
 
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
 ### Kompaktowanie bazy danych:
 
-set helpTitle(P,Compact) "Obsługa bazy danych"
-set helpText(P,Compact) {<h1>Obsługa bazy danych</h1>
+set helpTitle(P,Compact) "Narzędzia bazy bazy danych"
+set helpText(P,Compact) {<h1>Narzędzia bazy danych</h1>
   <p>
-  <term>Porządkowanie</term> bazy danych to specyficzny rodzaj
-  <a Maintenance>Obsługi</a>, który utrzymuje bazę możliwie małą i
+  <term>Kompaktowanie</term> bazy danych to specyficzny rodzaj
+  <a Maintenance>Narzędzia bazy danych</a>, który utrzymuje bazę możliwie małą i
   wydajną.
-  Porządkowanie bazy oznacza usunięcie wszelkiej niewykorzystanej przestrzeni
-  w jej plikach. Istnieją dwa typy: porządkowanie pliku nazw i pliku partii.
+  Kompaktowanie bazy oznacza usunięcie wszelkiej niewykorzystanej przestrzeni
+  w jej plikach. Istnieją dwa typy: Kompaktowanie pliku nazw i pliku partii.
   </p>
   
-  <h3>Porządkowanie pliku nazw</h3>
+  <h3>Kompaktowanie pliku nazw</h3>
   <p>
-  Z czasem może się okazać, że baza zawiera wiele nazw zawodników,
+  Z czasem może się okazać, że baza zawiera wiele nazw graczy,
   turniejów, miejsc lub rund, które nie są już używane w żadnej partii.
   Często dzieje się tak po sprawdzeniu pisowni nazw. Nieużywane nazwy marnują
   miejsce w pliku nazw i mogą spowalniać wyszukiwanie nazw.
-  Porządkowanie pliku nazw usuwa wszystkie nazwy, które nie są używane w żadnej partii.
+  Kompaktowanie pliku nazw usuwa wszystkie nazwy, które nie są używane w żadnej partii.
   </p>
   
-  <h3>Porządkowanie pliku partii</h3>
+  <h3>Kompaktowanie pliku partii</h3>
   <p>
   Za każdym razem, gdy partia zostaje zastąpiona lub usunięta, w pliku partii
-  pozostaje niewykorzystana przestrzeń (w największym z trzech plików w bazie ScidCommunity).
-  Porządkowanie pliku partii usuwa całą niewykorzystaną przestrzeń, nie pozostawiając
+  pozostaje niewykorzystana przestrzeń (w największym z trzech plików w bazie scidCommunity).
+  Kompaktowanie pliku partii usuwa całą niewykorzystaną przestrzeń, nie pozostawiając
   w bazie żadnych usuniętych partii. Zauważ, że ta operacja jest nieodwracalna:
-  po porządkowaniu usunięte partie znikają na zawsze!
+  po Kompaktowaniu usunięte partie znikają na zawsze!
   </p>
   <p>
-  Porządkowanie pliku partii jest też zalecane po <a Sorting>sortowaniu</a>
+  Kompaktowanie pliku partii jest też zalecane po <a Sorting>sortowaniu</a>
   bazy, aby zachować zgodność kolejności pliku partii z posortowanym 
   plikiem indeksu.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p>
+  Baza danych otwarta z pliku PGN jest ponownie zapisywana w formacie PGN
+  podczas porządkowania. Partie zachowują taki sam odstęp między numerami
+  posunięć, kolejność znaczników i zakończenia wierszy jak przy <a Export>eksporcie do PGN</a>.
+  Dzięki temu plik zachowuje układ ustawiony w preferencjach, a nie ten, który miał przed otwarciem.
+  </p>
+  
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 
 ####################
 ### Pomoc dla narzędzi obsługi technicznej bazy danych:
 
-set helpTitle(P,Maintenance) "Okno Obsługi bazy danych"
-set helpText(P,Maintenance) {<h1>Okno Obsługi bazy danych</h1>
+set helpTitle(P,Maintenance) "Okno narzędzi bazy danych"
+set helpText(P,Maintenance) {<h1>Okno narzędzi bazy danych</h1>
   <p>
-  ScidCommunity udostępnia wiele narzędzi do utrzymania porządków w bazie danych,
-  dostępnych z menu <a Menus Database>Baza danych</a> ScidCommunity. Funkcje
-  <a Compact>porządkowania</a> i <a Sorting>sortowania</a>
+  scidCommunity udostępnia wiele narzędzi do utrzymania porządków w bazie danych,
+  dostępnych z menu <a Menus Database>Baza danych</a> scidCommunity. Funkcje
+  <a Compact>Kompaktowanie</a> i <a Sorting>sortowanie</a>
   bazy są opisane na osobnych stronach pomocy.
   </p>
   
-  <h3>Okno obsługi</h3>
+  <h3>Okno narzędzi bazy danych</h3>
   <p>
-  Większość konserwacji baz ScidCommunity można wykonać w oknie <b>Obsługa</b>,
-  które można otworzyć z menu <menu>Baza danych: Obsługa</menu>
+  Większość porządkowania baz scidCommunity można wykonać w oknie <b>Narzędzia bazy danych</b>,
+  które można otworzyć z menu <menu>Baza danych: Narzędzia bazy danych</menu>
   albo skrótem <b>Ctrl+M</b>.
   </p>
   <p>
   Możesz użyć tego okna do utrzymywania <a Flags>Flag partii</a>,
-  sprawdzania pisowni nazw, <a Compact> Porządkowanie</a> albo <a Sorting>Sortowania</a>
+  sprawdzania pisowni nazw, <a Compact> Kompaktowanie</a> albo <a Sorting>Sortowania</a>
   bazy danych. Zauważ, że wszystkie operacje niedostępne
   dla bieżącej bazy (na przykład dlatego, że jest tylko do odczytu
   albo jest plikiem <a PGN>PGN</a>) będą wyszarzone.
@@ -3292,7 +3388,7 @@ set helpText(P,Maintenance) {<h1>Okno Obsługi bazy danych</h1>
   
   <h3><name Twins>Usuwanie duplikatów partii</name></h3>
   <p>
-  Menu <menu>Baza danych: Obsługa</menu> zawiera polecenie
+  Menu <menu>Baza danych: Narzędzia bazy danych</menu> zawiera polecenie
   <menu>Usuń duplikaty partii...</menu> służące do wykrywania dodatkowych kopii
   (duplikatów) partii w bazie.
   Polecenie to znajduje wszystkie duplikaty partii i dla każdej pary
@@ -3311,81 +3407,89 @@ set helpText(P,Maintenance) {<h1>Okno Obsługi bazy danych</h1>
   oknie dialogowym usuwania duplikatów zaznaczono opcję „<b>Ustaw filtr na
   wszystkie usunięte duplikaty</b>”. Filtr będzie teraz zawierał wszystkie
   usunięte partie. Można je przeglądać (za pomocą klawiszy <b>p</b>
-  i <b>n</b>) w oknie <term>Sprawdzania duplikatów</term> (dostępnym z menu
-  Obsługi  lub skrótem klawiszowym <b>Ctrl+Shift+T</b>), aby
+  i <b>n</b>) w oknie <term>wyszukiwania duplikatów</term> (dostępnym z menu
+  Narzędzia bazy danych  lub skrótem klawiszowym <b>Ctrl+Shift+T</b>), aby
   zweryfikować, czy każda partia została usunięta, ponieważ rzeczywiście
   jest duplikatem innej partii.
   </p>
   
-  <h3><name Editing>Edytowanie nazw zawodników, turniejów, miejsc i rund</name></h3>
+  <h3><name Editing>Edytowanie nazw graczy, turniejów, miejsc i rund</name></h3>
   <p>
   W swoich bazach danych można znaleźć błędnie zapisane nazwy i chcieć je
-  poprawić. Można to zrobić w ScidCommunity za pomocą okna <term>Edytora
+  poprawić. Można to zrobić w scidCommunity za pomocą okna <term>Edytora
   nazw</term> (skrót klawiszowy: <b>Control+Shift+N</b>), dostępnego z
-  podmenu <menu>Baza danych: Obsługa</menu>.
+  podmenu <menu>Baza danych: Narzędzia bazy danych</menu>.
   </p>
   <p>
   Każda unikalna nazwa jest przechowywana w pliku nazw tylko raz, więc
   zmiana nazwy w rzeczywistości zmienia wszystkie jej wystąpienia.
   </p>
+  <p>
+  Pole <b>Zamień</b> obsługuje również znak wieloznaczny <b>*</b>, dzięki czemu jedną operacją
+  można zmienić wszystkie pasujące nazwy: <b>1*</b> oznacza każdą nazwę zaczynającą się od „1”,
+  <b>*Whelan</b> — każdą nazwę kończącą się na „Whelan”, a <b>*</b> — dowolną nazwę.
+  Znaki wieloznaczne działają w nazwach graczy, turniejów, miejsc rozgrywek i rund, a także
+  w nazwie gracza podczas edycji rankingów. Wyszukiwanie rozróżnia wielkość
+  liter, tak samo jak przy dopasowaniu dokładnej nazwy.
+</p>
   
   <h3><name Spellcheck>Sprawdzanie pisowni nazw</name></h3>
   <p>
-  ScidCommunity jest dostarczany z plikiem <term>spellcheck</term> o nazwie <b>spelling.ssp</b>,
-  służącym do poprawiania nazw zawodników, turniejów, miejsc i rund.
-  ScidCommunity spróbuje wczytać plik spellcheck przy każdym uruchomieniu;  jeśli
+  scidCommunity jest dostarczany z plikiem <term>spellcheck</term> o nazwie <b>spelling.ssp</b>,
+  służącym do poprawiania nazw graczy, turniejów, miejsc i rund.
+  scidCommunity spróbuje wczytać plik spellcheck przy każdym uruchomieniu;  jeśli
   się nie wczyta, możesz załadować go z menu <menu>Opcje : Zasoby</menu>.
   </p>
   <p>
   Po wczytaniu pliku spellcheck możesz używać go na
-  bazie ScidCommunity za pomocą poleceń  w menu
-  <menu>Baza danych: Pisownia nazw</menu> albo z okna obsługi.
+  bazie scidCommunity za pomocą poleceń  w menu
+  <menu>Baza danych: Pisownia nazw</menu> albo z okna Narzędzia bazy danych.
   </p>
   <p>
-  Gdy sprawdzasz pisownię nazw bazy, ScidCommunity tworzy listę poprawek, którą
+  Gdy sprawdzasz pisownię nazw bazy, scidCommunity tworzy listę poprawek, którą
   możesz edytować przed faktycznym zastosowaniem zmian, więc możesz usunąć
   każdą poprawkę, której nie chcesz wprowadzać.
   </p>
   <p>
   Sprawdzanie pisowni nazw jest szczególnie przydatne do standaryzacji bazy
-  danych, tak aby wszystkie wystąpienia danego zawodnika były zapisywane
+  danych, tak aby wszystkie wystąpienia danego gracza były zapisywane
   w ten sam sposób. Na przykład przy standardowym pliku spellcheck nazwy
   „Kramnik,V.”, „Vladimir Kramnik” i „V. Kramnik” zostałyby wszystkie
   poprawione do „Kramnik, Vladimir”.
   </p>
   <p>
   Plik sprawdzania pisowni ma jeszcze jedno dodatkowe zastosowanie:
-  po wczytaniu jego dane o zawodnikach są wykorzystywane
-  do wzbogacenia okna <a PInfo>informacji o zawodniku</a> oraz okna
+  po wczytaniu jego dane o graczach są wykorzystywane
+  do wzbogacenia okna <a PInfo>informacji o graczu</a> oraz okna
   <a Crosstable>Tabeli turniejowej</a>: dla każdego zawodnika 
   znajdującego się w pliku spellcheck zobaczysz tytuł mistrzowski FIDE 
   (<b>gm</b> = Międzynarodowy Mistrz Wielki, <b>im</b> = Mistrz Międzynarodowy itd.)
-  oraz informację o kraju. W dostarczanym z ScidCommunity pliku
-  <b>spelling.ssp</b> znajduje się ponad 6500 silnych zawodników 
+  oraz informację o kraju. W dostarczanym z scidCommunity pliku
+  <b>spelling.ssp</b> znajduje się ponad 6500 silnych graczy 
   z przeszłości i obecnych.
   </p>
   
   <h3><name Ratings>Dodawanie rankingów Elo do partii</name></h3>
   <p>
-  Przycisk "Dodaj rankingi ELO " w oknie <b>Baza danych: Pisownia nazw</b> powoduje, że ScidCommunity
-  przeszukuje bieżącą bazę w poszukiwaniu partii, w których zawodnik nie ma
+  Przycisk "Dodaj rankingi ELO " w oknie <b>Baza danych: Pisownia nazw</b> powoduje, że scidCommunity
+  przeszukuje bieżącą bazę w poszukiwaniu partii, w których gracz nie ma
   rankingu, ale plik spellcheck zawiera ranking Elo dla tego
-  gracza na datę partii. ScidCommunity automatycznie doda wszystkie takie rankingi.
+  gracza na datę partii. scidCommunity automatycznie doda wszystkie takie rankingi.
   Jest to bardzo przydatne w bazie partii na poziomie mistrzowskim,
   która ma niewiele rankingów.
   </p>
   <p>
-  Plik sprawdzania pisowni "spelling.ssp" dołączony do ScidCommunity nie zawiera
+  Plik sprawdzania pisowni "spelling.ssp" dołączony do scidCommunity nie zawiera
   informacji o rankingach Elo potrzebnych dla tej funkcji, ale większa jego wersja
   o nazwie "ratings.ssp" jest dostępna na stronie internetowej
   <url http://scid.sourceforge.net/>scidCommunity website</url>.
   </p>
   
-  <h3><name Cleaner>Zestaw zadań</name></h3>
+  <h3><name Cleaner>Porządkowanie...</name></h3>
   <p>
-  Okno <term>Obsługa</term> programu ScidCommunity (dostępne z Okna obsługi ) to narzędzie
-  do wykonywania szeregu zadań obsługi na bazie danych za jednym razem. 
-  Można wybrać, jakie zadania chce się wykonać, a ScidCommunity wykona je na aktualnej bazie danych bez
+  Okno <term>Narzędzia bazy danych</term> programu scidCommunity (dostępne z Okna narzędzi bazy danych )
+  to narzędzia do wykonywania porządkowania bazy danych za jednym razem. 
+  Można wybrać, jakie zadania chce się wykonać, a scidCommunity wykona je na aktualnej bazie danych bez
   konieczności interakcji użytkownika. Jest to szczególnie przydatne przy
   obsłudze dużych baz danych.
   </p>
@@ -3402,7 +3506,7 @@ set helpText(P,Maintenance) {<h1>Okno Obsługi bazy danych</h1>
  
 
  
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -3438,7 +3542,7 @@ set helpText(P,Sorting) {<h1>Sortowanie bazy danych</h1>
   
   <h3>Wyniki sortowania</h3>
   <p>
-  Gdy sortujesz bazę ScidCommunity, która nie jest tylko do odczytu, wyniki
+  Gdy sortujesz bazę scidCommunity, która nie jest tylko do odczytu, wyniki
   sortowania są zapisywane, więc kolejność partii w bazie zostaje
   trwale zmieniona. Jeśli chcesz, aby wyniki sortowania były
   tymczasowe, najpierw ustaw bazę jako tylko do odczytu poleceniem
@@ -3459,18 +3563,18 @@ set helpText(P,Sorting) {<h1>Sortowanie bazy danych</h1>
   Gdy baza jest sortowana, plik indeksu jest zmieniany, ale plik partii
   nie jest zmieniany. Oznacza to, że sortowanie bazy pozostawi rekordy
   pliku partii w pomieszanej kolejności względem pliku indeksu. To naprawdę może
-  <b>spowolnić</b> wyszukiwanie <a Tree>drzewa wariantów</a>, pozycji i wg materiał/wzorzec,
-  więc po sortowaniu bazy należy ponownie uporządkować
-  plik partii przez <a Compact>Porządkuj bazę...</a>, aby zachować
+  <b>spowolnić</b> wyszukiwanie <a Tree>drzewa wariantów</a>, pozycji i wg materiał/wzorce,
+  więc po sortowaniu bazy należy ponownie kompaktować
+  plik partii przez <a Compact>Kompaktuj bazę danych...</a>, aby zachować
   dobrą wydajność wyszukiwania.
   </p>
   <p>
   Zauważ, że tylko baza posortowana wg kodów <a ECO>ECO</a> może używać szybkich
   trybów wyszukiwania drzewa. To jednak również wymaga
-  porządkowania bazy po procedurze sortowania!
+  kompaktowania bazy po procedurze sortowania!
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -3486,7 +3590,7 @@ set helpText(P,Flags) {<h1>Flagi partii</h1>
   bezpośrednio ustawić dla każdej partii. Spośród nich tylko flaga
   <b>Usunięta</b> ma szczególne znaczenie: partie z włączoną flagą 
   <b>Usunięta</b> są oznaczone do usunięcia i zostaną usunięte po
-  poleceniu<a Compact>Porządkuj bazę...</a> .
+  poleceniu<a Compact>Kompaktuj bazę danych...</a> .
   </p>
   <p>
   Pozostałe 12 flag ustawianych przez użytkownika i ich symbole to:
@@ -3508,26 +3612,26 @@ set helpText(P,Flags) {<h1>Flagi partii</h1>
   </ul>
 
   <p>
-  Od ScidCommunity 4.0 dostępnych jest dodatkowych 6 własnych flag dla
+  Od scidCommunity 4.0 dostępnych jest dodatkowych 6 własnych flag dla
   indywidualnego użycia. Flagi te są specyficzne dla każdej bazy, a ich
-  tekstowy opis można ustawić w oknie <a Maintenance>Okno obsługi</a>.
+  tekstowy opis można ustawić w oknie <a Maintenance>Okno narzędzi bazy danych</a>.
   W oknie Lista partii, oknie Informacji o partii itd. wyświetlają się
-  jako liczby (1) .. (6). W przypadku <a Searches Header>wyszukiwań Nagłówka</a>
+  jako liczby (1) .. (6). W przypadku <a Searches Header>wyszukiwań wg Nagłówka</a>
   działają dokładnie jak flagi zdefiniowane wyżej.
   </p>
   
   <p>
   Flagę można ustawić dla bieżącej partii, wszystkich partii w filtrze
-  lub wszystkich partii bazy za pomocą okna <a Maintenance>Okno obsługi</a>.
+  lub wszystkich partii bazy za pomocą okna <a Maintenance>Okno narzedzi bazy danych</a>.
   </p>
   <p>
-  Możesz użyć <a Searches Header>wyszukiwania nagłówka</a>, aby znaleźć wszystkie
+  Możesz użyć <a Searches Header>wyszukiwania wg nagłówka</a>, aby znaleźć wszystkie
   partie w bazie, które mają włączoną lub wyłączoną określoną flagę,
   albo używać flag jako części bardziej złożonych wyszukiwań.
   </p>
   <p>
   Ponieważ wszystkie flagi ustawiane przez użytkownika (z wyjątkiem flagi Usunięta) nie mają 
-  żadnego znaczenia dla ScidCommunity, można ich używać do każdego celu odpowiadającego twoim potrzebom.
+  żadnego znaczenia dla scidCommunity, można ich używać do każdego celu odpowiadającego twoim potrzebom.
   Na przykład flagi skrzydła królewskiego (K) można użyć do oznaczania natarć pionkowych na
   skrzydle królewskim lub ciężkich ataków figurowych na to skrzydło, lub
   nawet do końcówek z wszystkimi pionkami na skrzydle królewskim.
@@ -3538,14 +3642,14 @@ set helpText(P,Flags) {<h1>Flagi partii</h1>
   wyszukiwanie!
   </p>
   <p>
-  Następujące funkcje ScidCommunity ustawiają lub wymagają flag:
+  Następujące funkcje scidCommunity ustawiają lub wymagają flag:
   <ul>
      <li><a OpeningTrainer>Trener debiutów </a>: może oceniać flagi (B) i (W)</li>
-     <li><a FindBestMove>Znajdź najlepsze posunięcie</a>: ocenia flagę (T)</li>
-     <li><a ReviewSettings>Oznacz ćwiczenia taktyczne</a>: ustawia flagę (T)</li>
+     <li><a FindBestMove>Znajdź najlepsze posunięcie</a>: ocenia flagę (T).</li>
+     <li><a ReviewSettings>Oznacz zadania taktyczne</a>: ustawia flagę (T).</li>
   </ul>
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -3554,15 +3658,14 @@ set helpText(P,Flags) {<h1>Flagi partii</h1>
 set helpTitle(P,Analysis) "Okno analizy (wycofane)"
 set helpText(P,Analysis) {<h1>Okno analizy zostało wycofane</h1>
   <p>
-  Okno analizy i jego okno dialogowe Annotate zostały usunięte. Praca z
-  silnikiem odbywa się w <a Engine>oknach silnika</a>:
-  <a ReviewGameButton>Game Review</a> i
-  <a ReviewMoveButton>Move Comment</a> zapisują adnotacje, a
-  <a ReviewSettings>Review Settings</a> przechowuje ich ustawienia. Dla wyboru
-  partii użyj <a BatchAnnotate>Batch annotate</a>.
+  Okno analizy i jego okno dialogowe adnotacji zostały usunięte. Analiza
+  silnikiem odbywa się teraz w <a Engine>oknach silnika</a>: <a ReviewGameButton>Analiza partii</a> i
+  <a ReviewMoveButton>Komentarz do posunięcia</a> dodają adnotacje, a
+  <a ReviewSettings>Ustaw parametry analizy</a> zawierają opcje tych funkcji.
+  Do analizy wielu partii służy funkcja <a BatchAnnotate>Adnotacja zbiorcza</a>.
   </p>
 
-  <p><footer>(Zaktualizowano: ScidCommunity, listopad 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 ####################
@@ -3571,26 +3674,46 @@ set helpText(P,Analysis) {<h1>Okno analizy zostało wycofane</h1>
 set helpTitle(P,Engine) "Okna silnika"
 set helpText(P,Engine) {<h1>Okna silnika</h1>
   <p>
-  Okna silnika zapewniają analizę w czasie rzeczywistym z silnikiem szachowym,
-  z wykresami oceny, zapisanymi ocenami chmurowymi i panelami konfiguracji
-  silnika. To jedyna powierzchnia silnika; stare okno analizy zostało
-  wycofane.
+  Silniki w <a Engine>oknach silnika</a> zapewniają bieżącą analizę,
+  wykresy ocen, zapisane oceny z chmury oraz panele konfiguracji silnika.
+  To jedyne dostępne obecnie okna analizy silnikiem — dawne okno analizy
+  zostało wycofane.
   </p>
   <p>
-  Otwiera się je klawiszem <b>F2</b> (pierwsze okno) albo <b>F3</b> (drugie
-  okno), a także przez <menu>Narzędzia → Konfiguruj silniki</menu>. Zamyka
-  klawiszem <b>Esc</b>.
+  Otwórz klawiszem <b>F2</b> (pierwsze okno) lub <b>F3</b> (drugie okno), albo przez
+  <menu>Narzędzia → Konfiguruj silniki</menu>. Zamknij klawiszem <b>Escape</b>.
   </p>
-
-  <h3><name Configure>Konfiguracja silników</name></h3>
+  
+  <h3><name Configure>Konfiguruj silniki</name></h3>
   <p>
-  Lista silników pokazuje presety dostępne w tej sesji. Wybierz preset i
-  naciśnij <b>Open Engine Window</b> (albo kliknij dwukrotnie lub naciśnij
-  Return), aby otworzyć okno silnika dla tego presetu. <b>Add</b>, <b>Edit</b>,
-  <b>Duplicate</b> i <b>Delete</b> zarządzają presetami; F2 i F3 pozostają
-  bezpośrednimi skrótami.
+  Lista silników zawiera dostępne w tej sesji profile. Wybierz profil i kliknij
+  <b>Otwórz okno silnika</b> (lub kliknij go dwukrotnie albo naciśnij Enter),
+  aby otworzyć okno silnika dla tego profilu. Przyciski <b>Nowy</b>,
+  <b>Edytuj</b>, <b>Powiel</b> i <b>Usuń</b> służą do zarządzania profilami.
   </p>
-
+  <p>
+  Kolumna <term>Skrót</term> pokazuje, który profil uruchamia <b>Okno silnika 1</b> lub <b>2</b>.
+  Aby przypisać profil, zaznacz go, otwórz <b>Edytuj</b> i wybierz <b>Brak</b>, <b>Okno 1</b>
+  lub <b>Okno 2</b>. Przypisanie jest zapamiętywane na podstawie nazwy profilu, dlatego edycja
+  tego profilu, otwarcie innego profilu lub sortowanie listy nie zmienia tego, który silnik uruchamia
+  dane okno. Profil może być przypisany tylko do jednego okna naraz;
+  jego usunięcie kasuje również przypisanie.
+  </p>
+  <p>
+  Same klawisze ustawia się w oknie Konfiguracja silników, wybierając
+  <b>Klawisze skrótów...</b>. Domyślnie dla okna 1 przypisany jest
+  klawisz <b>F2</b>, a dla okna 2 — <b>F3</b>. Przycisk <b>Zmień...</b> pozwala przypisać
+  następną naciśniętą kombinację klawiszy. Akceptowany jest tylko klawisz funkcyjny lub kombinacja
+  zawierająca <b>Ctrl</b>, <b>Alt</b> albo <b>Command</b>, dzięki czemu silnik nie uruchomi się podczas
+  pisania. Klawisz używany już przez inne polecenie lub zarezerwowany przez system operacyjny
+  zostanie odrzucony. Przycisk <b>Przywróć F2 i F3</b> przywraca  ustawienia domyślne.
+  Dwie pozycje w menu <menu>Narzędzia</menu> podają nazwę uruchamianego silnika i przypisany klawisz.
+  Jeśli klawiatura lub środowisko graficzne rezerwuje klawisz  <b>F2</b> (w niektórych systemach służy
+  on np. do usypiania), wybierz inny klawisz lub użyj odpowiedniej pozycji menu. W laptopach Mac może
+  być konieczne użycie klawisza <b>Fn</b>  razem z klawiszami funkcyjnymi, chyba że włączono standardowe
+  klawisze funkcyjne. Dlatego w takim przypadku często wygodniej użyć kombinacji z klawiszem <b>Command</b>.
+  </p>
+ 
   <h3>Przyciski</h3>
   <ul>
   <li><b>Start/Stop</b> <button tb_eng_on>: Uruchamia lub zatrzymuje analizę.
@@ -3609,15 +3732,16 @@ set helpText(P,Engine) {<h1>Okna silnika</h1>
     funkcja Analiza partii.</li>
   <li><b>Konfiguracja</b> <button tb_eng_config>: Pokazuje lub ukrywa panel
     konfiguracji silnika.</li>
-  <li><a ReviewGameButton><b>Analiza partii</b></a>: Analizuje główny wariant
-    partii, sprawdzając każdą pozycję.</li>
+  <li><a ReviewGameButton><b>Analiza partii</b></a>: analizuje linię, w której
+    znajduje się kursor — główną lub wybrany wariant — aż do jej ostatniego
+    posunięcia, sprawdzając każdą pozycję.</li>
   <li><a ReviewMoveButton><b>Komentarz do posunięcia</b></a>: Opisuje aktualnie
     wybrane posunięcie i nic więcej.</li>
   <li><a ReviewSettings><b>Ustawienia analizy</b></a>: Głębokość analizy,
     liczba wariantów oraz głębokość, na którą czeka komentarz do posunięcia.</li>
-  <li><a ToolsWhatThreat><b>Co grozi?</b></a>: Pyta silnik, czym grozi strona
-    na posunięciu. Jedno krótkie wyszukiwanie na własnym połączeniu; zapisuje
-    odpowiedź w komentarzu do aktualnego posunięcia.</li>
+  <li><a ToolsWhatThreat><b>Jakie jest zagrożenie?</b></a>: pyta silnik o zagrożenie ze strony
+    gracza na posunięciu. Krótkie wyszukiwanie na osobnym połączeniu z silnikiem; odpowiedź zapisuje
+	w komentarzu do bieżącego posunięcia.</li>
   </ul>
 
   <h3>Sterowanie</h3>
@@ -3642,11 +3766,11 @@ set helpText(P,Engine) {<h1>Okna silnika</h1>
   <li><b>PV Linie</b>: Główne warianty z ocenami i głębokością. Kliknij
     na posunięcie, aby zobaczyć wyskakującą szachownicę z tą pozycją.</li>
   <li><b>Wykres</b>: Wykres oceny w trakcie całej partii. Pokazuje
-    dokładność zawodnika na podstawie strat w centypionach względem optymalnych posunięć.</li>
+    dokładność gracza na podstawie strat w centypionach względem optymalnych posunięć.</li>
   <li><b>Debug</b>: Surowy log komunikacji z silnikiem (można włączać i wyłączać).</li>
   </ul>
 
-  <h3>Wykres ocen i dokładność zawodnika</h3>
+  <h3>Wykres ocen i dokładność gracza</h3>
   <p>
   Wykres pokazuje oceny w trakcie partii. Kliknięcie w dowolnym miejscu
   wykresu przenosi do tej pozycji. Procent dokładności pokazuje,
@@ -3656,61 +3780,18 @@ set helpText(P,Engine) {<h1>Okna silnika</h1>
   
   <h3>Adnotacje z wykresu analizy silnika</h3>
   <p>
-  Podczas tworzenia wykresu oceny są przechowywane w pamięci dla bieżącej partii.
-  Naciśnij <b>Ctrl+Shift+A</b>, aby zapisać je w partii: każda oceniona pozycja otrzyma komentarz
-  <b>[%eval ...]</b>, a na podstawie ocen zostaną dodane odpowiednie adnotacje (oznaczenia wg symboli NAG,
-  komentarze z oceną i warianty z najlepszymi posunięciami). Ich tworzenie
-  odbywa się zgodnie z ustawieniami zapisanymi w oknie adnotacji zbiorczej.
-  Czas analizy na posunięcie nie jest pobierany z tych ustawień. Wykorzystywane
-  są oceny zebrane wcześniej przez wykres, przy czasie ustawionym w polu
-  <term>Autouruchamianie</term> okna silnika.
+  Podczas tworzenia wykresu oceny są przechowywane w pamięci dla bieżącej
+  partii. Naciśnij <b>Ctrl+Shift+A</b>, aby zapisać je w partii:
+  każda oceniona pozycja otrzyma komentarz <b>[%eval ...]</b>, a wynikające
+  z ocen adnotacje (symbole NAG oceniające jakość posunięcia, komentarze
+  z oceną i warianty z najlepszą linią) zostaną utworzone zgodnie
+  z ustawieniami zapisanymi w Ustaw parametry analizy. Czas na posunięcie nie
+  jest pobierany z tych ustawień. Wykorzystywane są oceny zebrane już
+  podczas tworzenia wykresu, z czasem ustawionym w opcji Autorun okna silnika.
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
-####################
-### Pomoc CalVar:
-
-set helpTitle(P,CalVar) "Obliczanie wariantów"
-set helpText(P,CalVar) {<h1>Okno Obliczania wariantów</h1>
-  <p>
-   To ćwiczenie treningowe uruchamiane <b>Graj / Trening / Obliczanie wariantów</b> jest też znane 
-   jako ćwiczenie Stoyki. Jego celem jest analiza złożonej pozycji i ocena możliwie wielu poprawnych
-   linii, a także podanie prawidłowej oceny każdej z nich.
-  </p> 
-  <h3>Konfiguracja</h3></p>
-  <p>
-  Ustawiane są trzy parametry:
-  <ul>
-     <li>Silnik UCI, który będzie analizował różne linie</li>
-     <li>Czas, w sekundach, jaki silnik wykorzysta do analizy pozycji</li>
-     <li>Czas, w sekundach, jaki silnik wykorzysta do analizy każdej linii wprowadzonej przez użytkownika</li>
-  </ul>
-  </p>
-
-  <h3>Wprowadzanie linii</h3></p>
-  <p>
-  Posunięcia wprowadza się tak jak zwykle, klikając myszą na szachownicy, ale
-  nie będą one wyświetlane. Na końcu linii użytkownik musi podać
-  ocenę, klikając jeden z przycisków z kodami NAG.
-  </p>
-
-  <h3>Weryfikacja oceny</h3>
-  <p>
-  Za każdym razem, gdy dla linii podana zostanie ocena, silnik oblicza
-  jej wartość i dopisuje linię oraz wynik tuż poniżej linii wpisanych przez użytkownika.
-  </p>
-
-  <h3>Zakończenie pozycji</h3>
-  <p>
-   Gdy użytkownik uzna, że znalazł wszystkie najlepsze linie, naciśnięcie
-   <term>Koniec pracy z pozycją</term> dopisze do partii (z komentarzem <term> Missed line</term>) 
-   te linie, których wynik jest wyższy niż najlepsza linia wprowadzona 
-   przez użytkownika.
-  </p>
-
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
-}
 
 
 ####################
@@ -3726,8 +3807,8 @@ set helpText(P,EPD) {<h1>Pliki EPD</h1>
   <p>
   Plik EPD zawiera wiele zdefiniowanych kodów operacji <term>opcode’ów</term> (pól),
   które w pliku są oddzielane średnikami (<b>;</b>), a w oknie EPD
-  ScidCommunity są pokazywane w osobnych wierszach, aby ułatwić edycję.
-  Średnik wewnątrz pola EPD jest przez ScidCommunity zapisywany jako
+  scidCommunity są pokazywane w osobnych wierszach, aby ułatwić edycję.
+  Średnik wewnątrz pola EPD jest przez scidCommunity zapisywany jako
   "<b>\s</b>", aby odróżnić go od znacznika końca pola.
   Każda pozycja i odpowiadające jej opcode’y są zapisane w pliku EPD w jednym
   wierszu.
@@ -3739,10 +3820,10 @@ set helpText(P,EPD) {<h1>Pliki EPD</h1>
   <li><b>acn</b> — Liczba przeanalizowanych węzłów.</li>
   <li><b>acs</b> — Czas analizy w sekundach.</li>
   <li><b>bm</b>  — Najlepsze posunięcie.</li>
-  <li><b>ce</b>  — Ocena pozycji w setnych częściach piona z perspektywy
-              strony, która ma posunięcie. Wartość <b>[%eval]</b> w recenzji
-              jest podawana w pionkach z perspektywy białych.</li>
-  <li><b>cx</b>  — Komentarz wyjaśniający zadanie.</li>
+  <li> <b>ce</b> Ocena w centypionach: ocena w setnych częściach pionka
+  z perspektywy <b>strony na posunięciu</b>. Ocena <b>[%eval]</b> z analizy
+  jest podawana w pionkach z perspektywy Białych. </li>
+  <li><b>cX</b>  — Komentarz wyjaśniający zadanie.</li>
   <li><b>eco</b> - Kod debiutowy systemu <a ECO>ECO</a>.</li>
   <li><b>id</b>  - Unikalny identyfikator pozycji.</li>
   <li><b>nic</b> - Kod debiutowy systemu <i>New In Chess</i>.</li>
@@ -3751,7 +3832,7 @@ set helpText(P,EPD) {<h1>Pliki EPD</h1>
   </ul>
   </p>
   <p>
-  Pliki EPD mają wiele zastosowań: ScidCommunity wykorzystuje plik EPD do
+  Pliki EPD mają wiele zastosowań: scidCommunity wykorzystuje plik EPD do
   klasyfikowania partii wg systemu <a ECO>Encyklopedii Debiutów
   Szachowych</a> (ECO), a użytkownik może utworzyć plik EPD dla swojego
   repertuaru debiutowego, dodając komentarze do pozycji, które regularnie osiąga w partiach.
@@ -3791,14 +3872,34 @@ set helpText(P,EPD) {<h1>Pliki EPD</h1>
 
   <h3>Analizowanie</h3>
   <p>
-  Pliki EPD mogą być automatycznie analizowane poprzez wybór opcji <menu>Narzędzia /
-  Analizuj pozycje...</menu>. Okno dialogowe pozwala wybrać czas przeznaczony
-  na pozycję, silnik <term>UCI</term> (z skonfigurowanej
-  <a Engine Configure>listy silników</a>) oraz tryb: <b>Zlicz najlepsze posunięcia</b>
-  (tylko zlicza, jak często silnik zgadza się z kodami operacji <b>bm</b>/<b>am</b>,
-  bez modyfikowania pliku), <b>Dodaj adnotacje</b> (dodaje kody operacji analizy
-  do każdej pozycji) lub <b>Oba</b>. ScidCommunity przechodzi następnie przez każdą
-  pozycję, a dodawane kody operacji EPD to: acd, acn, ce, dm oraz pv.
+  Pliki EPD można automatycznie opisywać, wybierając
+  <menu>Narzędzia / Analizuj pozycje...</menu>. W oknie dialogowym można
+  ustawić czas analizy każdej pozycji, wybrać silnik <term>UCI</term>
+  (z <a Engine Configure>listy skonfigurowanych silników</a>) oraz tryb:
+  <b>Zlicz najlepsze posunięcia</b> (zlicza tylko, jak często silnik zgadza
+  się z kodami <b>bm</b>/<b>am</b>, bez zmieniania pliku), <b>Adnotuj</b> (dodaje kody analizy
+  do każdej pozycji) lub <b>Oba</b>. Następnie scidCommunity analizuje kolejno wszystkie pozycje
+  i dodaje do nich kody EPD: acd, acn, ce, dm i pv.
+  </p>
+  <p>
+  Analiza odbywa się w <em>oknie silnika</em>: zadanie otwiera okno wybranego silnika (lub uaktywnia
+  już otwarte okno z tym silnikiem) i steruje nim, analizując pozycje kolejno, jedną po drugiej.
+  Do analizy wykorzystywane są silnik, jego opcje i ustawienie MultiPV z tego okna,
+  więc głębokość, ocena i wariant główny w raporcie odpowiadają temu, co można było obserwować w oknie.
+  Ustawienie <b>Sekund na pozycję</b> określa czas przydzielony oknu na analizę każdej pozycji.
+  Na czas zadania limity głębokości i czasu ustawione w oknie zostają pominięte (na pasku
+  narzędzi wyświetlany jest przydzielony czas), a każda pozycja jest analizowana przez określoną
+  liczbę sekund. Własne limity okna nie przerywają więc analizy przed czasem. Jeśli analiza pozycji
+  zakończy się wcześniej, np. po znalezieniu wymuszonego mata, zadanie przechodzi do następnej
+  pozycji. Po zakończeniu zadania przywracane są zwykłe limity. Ustawienia profilu silnika
+  nie są zmieniane. Funkcja Autoscan zostaje wyłączona na czas zadania i ponownie włączona po
+  jego zakończeniu, ponieważ skanowanie powodowałoby analizowanie pozycji, których zadanie  nie zleciło.
+  Nagłówek raportu zawiera nazwę silnika, okna oraz limity  wyszukiwania.
+  Pełny wariant główny jest zapisywany w kodzie EPD <b>pv</b>,
+  nawet jeśli w oknie silnika jest wyświetlany w skróconej postaci.
+  Zapisany raport tekstowy zawiera tylko posunięcie, zgodność, czas, głębokość, ocenę i FEN.
+  Przycisk <b>Zatrzymaj</b> w oknie EPD, zamknięcie tego okna lub zamknięcie okna
+  silnika kończy zadanie.
   </p>
   <p>
   Zaznacz opcję <b>Zapisz wyniki do pliku</b>, aby zapisać wyniki dla poszczególnych pozycji w pliku
@@ -3835,7 +3936,7 @@ set helpText(P,EPD) {<h1>Pliki EPD</h1>
   Podczas analizy pasek stanu wyświetla zamiast tego nazwę silnika
   oraz czas przeznaczony na pozycję.
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, lipiec 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, lipiec 2026)</footer></p>
 }
 
 
@@ -3845,21 +3946,21 @@ set helpText(P,EPD) {<h1>Pliki EPD</h1>
 set helpTitle(P,Reports) "Raporty"
 set helpText(P,Reports) {<h1>Raporty</h1>
   <p>
-  <term>Raport</term> w ScidCommunity to dokument zawierający informacje o
-  konkretnej pozycji i/lub zawodniku. ScidCommunity może wygenerować dwa
-  typy raportów: Raporty debiutowe i Raporty o zawodniku.
+  <term>Raport</term> w scidCommunity to dokument zawierający informacje o
+  konkretnej pozycji i/lub graczu. scidCommunity może wygenerować dwa
+  typy raportów: Raporty debiutowe i Raporty o graczu.
   </p>
   
   <h3><name Opening>Raport debiutowy</name></h3>
   <p>
-  ScidCommunity może przygotować <term>Raport debiutowy</term>, który pokazuje
+  scidCommunity może przygotować <term>Raport debiutowy</term>, który pokazuje
   interesujące fakty o pozycji debiutowej. Aby wygenerować Raport debiutowy,
   najpierw upewnij się, że wyświetlana pozycja jest tą, dla której chcesz raport,
   a następnie wybierz <b>Raport debiutowy</b> z menu <b>Narzędzia</b>.
   </p>
   <p>
   Okno <term>Raport debiutowy</term> wyświetla wyniki raportu wygenerowanego
-  przez ScidCommunity. Menu <b>Plik</b> zawiera polecenia do zapisania raportu
+  przez scidCommunity. Menu <b>Plik</b> zawiera polecenia do zapisania raportu
   do pliku w formacie zwykłego tekstu albo HTML.
   </p>
   <p>
@@ -3919,16 +4020,16 @@ set helpText(P,Reports) {<h1>Raporty</h1>
   (np. ".html" dla formatu HTML).
   </p>
   
-  <h3><name Player>Raport o zawodniku</name></h3>
+  <h3><name Player>Raport o graczu</name></h3>
   <p>
-  <term>Raport o zawodniku</term> jest bardzo podobny do raportu debiutowego,
-  ale zawiera informacje o partiach jednego zawodnika grającego białymi lub
-  czarnymi. Można wygenerować raport o zawodniku z menu <b>Narzędzia</b> lub z okna
-  <a PInfo>Informacje o zawodniku</a>.
+  <term>Raport o graczu</term> jest bardzo podobny do raportu debiutowego,
+  ale zawiera informacje o partiach jednego gracza grającego białymi lub
+  czarnymi. Można wygenerować raport o graczu z menu <b>Narzędzia</b> lub z okna
+  <a PInfo>Informacje o graczu</a>.
   </p>
   <p>
-  Raport o zawodniku może być generowany dla wszystkich partii danego
-  zawodnika z danymi figurami, albo tylko dla podzbioru tych partii, które
+  Raport o graczu może być generowany dla wszystkich partii danego
+  gracza z danymi figurami, albo tylko dla podzbioru tych partii, które
   dochodzą do aktualnej pozycji na głównej szachownicy.
   </p>
   
@@ -3945,23 +4046,23 @@ set helpText(P,Reports) {<h1>Raporty</h1>
   generowania Tabeli teorii można zmienić w opcjach raportu.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
 ####################
 ### Pomoc Player Finder:
 
-set helpTitle(P,PList) "Okno wyszukiwarki zawodników"
-set helpText(P,PList) {<h1>Okno wyszukiwarki zawodników </h1>
+set helpTitle(P,PList) "Okno wyszukiwarki graczy"
+set helpText(P,PList) {<h1>Okno wyszukiwarki graczy </h1>
   <p>
-  Okno <term>Wyszukiwarki zawodników</term> wyświetla listę nazwisk zawodników w
-  aktualnej bazie danych. Wybranie zawodnika otworzy okno <a PInfo>Okno 
-  informacji o zawodniku</a>, pokazujące bardziej szczegółowe 
-  informacje o tym zawodniku.
+  Okno <term>Wyszukiwarki graczy</term> wyświetla listę nazwisk graczy w
+  aktualnej bazie danych. Wybranie gracza otworzy okno <a PInfo>Okno 
+  informacji o graczu</a>, pokazujące bardziej szczegółowe 
+  informacje o tym graczu.
   </p>
   <p>
-  Wyświetlanych jest pięć kolumn pokazujących nazwę każdego zawodnika,
+  Wyświetlanych jest pięć kolumn pokazujących nazwę każdego gracza,
   najwyższy ranking Elo, liczbę rozegranych partii oraz rok jego najstarszej 
   i najnowszej partii.
   Kliknij na nagłówek dowolnej kolumny u góry listy, aby sortować listę 
@@ -3970,42 +4071,42 @@ set helpText(P,PList) {<h1>Okno wyszukiwarki zawodników </h1>
   <p>
   Elementy kontrolne pod listą pozwalają filtrować jej zawartość. Można
   zmienić maksymalny rozmiar listy, wprowadzić niewrażliwy na wielkość
-  liter przedrostek nazwy zawodnika (np. "ada", aby wyszukać "Adams") oraz
+  liter przedrostek nazwy gracza (np. "ada", aby wyszukać "Adams") oraz
   ograniczyć zakresy rankingu Elo i liczby rozegranych partii.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
 ### Pomoc Player Info:
 
-set helpTitle(P,PInfo) "Okno informacji o zawodniku"
-set helpText(P,PInfo) {<h1>Okno informacji o zawodniku</h1>
+set helpTitle(P,PInfo) "Okno informacji o graczu"
+set helpText(P,PInfo) {<h1>Okno informacji o graczu</h1>
   <p>
   
-  Okno <term>Informacje o zawodniku</term> jest tworzone lub aktualizowane za 
-  każdym razem, gdy klikniesz lewym przyciskiem myszy na nazwie zawodnika
+  Okno <term>Informacje o graczu</term> jest tworzone lub aktualizowane za 
+  każdym razem, gdy klikniesz lewym przyciskiem myszy na nazwie gracza
   w oknie Informacji o partii (pod szachownicą) lub w oknie <a Crosstable>Tabeli turniejowej</a>.
   </p>
   <p>
-  Wyświetla ono (zwykle) przydatne informacje o zawodniku, w tym jego
+  Wyświetla ono (zwykle) przydatne informacje o graczu, w tym jego
   skuteczność białymi i czarnymi, ulubione debiuty (wg <a ECO>kodu
   ECO</a>) oraz historię rankingu.<br>
   Dane historii Elo mogą być opcjonalnie pobierane z aktualnej bazy danych
   lub z pliku spelling/pliku rankingów. Jeśli używasz rzeczywistego pliku
   rankingów, można też wyświetlić okresy czasu, dla których w bazie danych
-  nie ma partii.<br> Plik rankingów z ponad 300 000 zarejestrowanych zawodników FIDE wraz z
+  nie ma partii.<br> Plik rankingów z ponad 300 000 zarejestrowanych graczy FIDE wraz z
   ich rankingami ELO można pobrać z <url https://sourceforge.net/projects/Scid/files/Player Data/>
   https://sourceforge.net/projects/Scid/files/Player Data/</url>.
   </p>
   <p>
   Wszystkie wyświetlane procenty to oczekiwany wynik (wskaźnik
-  skuteczności) z perspektywy zawodnika – więc wyższy procent jest zawsze
-  lepszy dla zawodnika, niezależnie od tego, czy gra białymi czy czarnymi.
+  skuteczności) z perspektywy gracza – więc wyższy procent jest zawsze
+  lepszy dla gracza, niezależnie od tego, czy gra białymi czy czarnymi.
   </p>
   <p>
-  Historię rankingu zawodnika można obejrzeć na wykresie, naciskając
+  Historię rankingu gracza można obejrzeć na wykresie, naciskając
   przycisk <a Graphs Rating>Wykres rankingu</a>.
   </p>
   <p>
@@ -4014,28 +4115,28 @@ set helpText(P,PInfo) {<h1>Okno informacji o zawodniku</h1>
   </p>
   <p>
   Jeśli aktualna wersja pliku rankingów (patrz <url
-  http://Scid.sourceforge.net/>strona internetowa ScidCommunity</url>) jest
+  http://Scid.sourceforge.net/>strona internetowa scidCommunity</url>) jest
   dostępna online, mogą być obecne odnośniki do dodatkowych zasobów,
   dostępne za pomocą przeglądarki internetowej użytkownika, o ile dostępny jest dostęp do Internetu. 
-  Do tych informacji można dotrzeć za pomocą następujących symboli w oknie informacji o zawodniku (uwaga: nie
+  Do tych informacji można dotrzeć za pomocą następujących symboli w oknie Informacji o graczu (uwaga: nie
   wszystkie symbole muszą być obecne!):
   <ul>
-  <li><button fidelnk> Przejdź do strony profilu FIDE zawodnika</li>
-  <li><button iccflnk> Przejdź do strony profilu ICCF zawodnika</li>
-  <li><button bcflnk> Przejdź do profilu zawodnika w British Chess
+  <li><button fidelnk> Przejdź do strony profilu FIDE gracza</li>
+  <li><button iccflnk> Przejdź do strony profilu ICCF gracza</li>
+  <li><button bcflnk> Przejdź do profilu gracza w British Chess
   Federation.</li>
-  <li><button wikiplnk> Otwórz stronę profilu zawodnika na Wikipedii.
-  ScidCommunity będzie próbować użyć języka ustawionego dla samego
-  ScidCommunity. Jeśli strona nie jest dostępna, użyje niemieckiego (z czysto technicznych powodów).</li>
+  <li><button wikiplnk> Otwórz stronę profilu  na Wikipedii.
+  scidCommunity będzie próbować użyć języka ustawionego dla samego
+  scidCommunity. Jeśli strona nie jest dostępna, użyje niemieckiego (z czysto technicznych powodów).</li>
   <li><button dnblnk> Otwórz niemiecką bibliotekę narodową w poszukiwaniu
-  książek napisanych przez zawodnika lub o nim.</li>
-  <li><button viaflnk> Otwórz informacje o zawodniku w Virtual Authority
-  File (VIAF). Można to wykorzystać do wyszukania książek tego zawodnika w
+  książek napisanych przez gracza lub o nim.</li>
+  <li><button viaflnk> Otwórz informacje o graczu w Virtual Authority
+  File (VIAF). Można to wykorzystać do wyszukania książek tego gracza w
   uczestniczących bibliotekach narodowych.</li>
   </ul>
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 ####################
 ### Pomoc wykresów:
@@ -4043,7 +4144,7 @@ set helpText(P,PInfo) {<h1>Okno informacji o zawodniku</h1>
 set helpTitle(P,Graphs) "Okna wykresów"
 set helpText(P,Graphs) {<h1>Okna wykresów</h1>
   <p>
-  ScidCommunity ma kilka okien, które wyświetlają informacje w formie graficznej.
+  scidCommunity ma kilka okien, które wyświetlają informacje w formie graficznej.
   Zostały one opisane poniżej.
   </p>
   
@@ -4081,7 +4182,7 @@ set helpText(P,Graphs) {<h1>Okna wykresów</h1>
   małych przedziałach, dodatkowo czytelność wykresu się zmniejsza.
   </p>
   <p>
-  Podczas rysowania wykresu filtra wg rankingu, ScidCommunity używa średniego (przeciętnego)
+  Podczas rysowania wykresu filtra wg rankingu, scidCommunity używa średniego (przeciętnego)
   rankingu dla każdej partii. Szacunkowe rankingi (takie jak te w pliku ortografii)
   nie są używane. Jeśli jeden z graczy w partii ma ranking, a przeciwnik
   nie, przyjmuje się, że przeciwnik ma taki sam ranking, do limitu 2200.
@@ -4094,7 +4195,7 @@ set helpText(P,Graphs) {<h1>Okna wykresów</h1>
   Okno <term>Wykresu rankingu</term> pokazuje historię rankingu jednego
   gracza lub obu graczy aktualnej partii.
   Wykres dla jednego gracza można wygenerować, klikając przycisk
-  <b>Wykres rankingu</b> w oknie <a PInfo>Informacji o zawodniku</a>,
+  <b>Wykres rankingu</b> w oknie <a PInfo>Informacji o graczu</a>,
   lub wygenerować go dla obu graczy aktualnej partii,
   wybierając <b>Wykres rankingu</b> z menu <menu>Narzędzia</menu>.
   </p>
@@ -4138,7 +4239,7 @@ set helpText(P,Graphs) {<h1>Okna wykresów</h1>
   <a Tree Graph>Drzewo wariantów</a>.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -4147,23 +4248,23 @@ set helpText(P,Graphs) {<h1>Okna wykresów</h1>
 set helpTitle(P,Bookmarks) "Zakładki"
 set helpText(P,Bookmarks) {<h1>Zakładki</h1>
   <p>
-  ScidCommunity pozwala <term>dodawać do zakładek</term> ważne partie, aby
+  scidCommunity pozwala <term>dodawać do zakładek</term> ważne partie, aby
   łatwo wracać do nich w przyszłości. Menu zakładek jest dostępne z menu
   <menu>Plik</menu>, z paska narzędzi albo skrótem klawiaturowym <b>Ctrl+B</b>.
   </p>
   <p>
-  Gdy wybierzesz partię zapisaną w zakładkach z menu Zakładki, ScidCommunity
+  Gdy wybierzesz partię zapisaną w zakładkach z menu Zakładki, scidCommunity
   w razie potrzeby otworzy jej bazę, odnajdzie tę partię i przejdzie do
   pozycji partii, w której została dodana do zakładek.
   </p>
   <p>
-  Tylko partie znajdujące się w bazie w formacie ScidCommunity (nie w pliku
+  Tylko partie znajdujące się w bazie w formacie scidCommunity (nie w pliku
   <a PGN>PGN</a> ani w clipbase) mogą być dodawane do zakładek.
   </p>
   <p>
   Jeśli baza danych partii zapisanej w zakładkach zostanie posortowana lub
-  uporządkowana, szczegóły zakładki mogą się zdezaktualizować. W takiej
-  sytuacji ScidCommunity przy wyborze zakładki wyszuka w bazie najlepiej
+  skompaktowana, szczegóły zakładki mogą się zdezaktualizować. W takiej
+  sytuacji scidCommunity przy wyborze zakładki wyszuka w bazie najlepiej
   pasującą partię (porównując nazwiska graczy, miejsce itd.), więc partia
   z zakładki nadal powinna się otworzyć. Jeśli jednak szczegóły tej partii
   uległy zmianie, może się zdarzyć, że lepiej dopasuje się inna partia i to
@@ -4174,7 +4275,7 @@ set helpText(P,Bookmarks) {<h1>Zakładki</h1>
   <h3>Edycja zakładek</h3>
   <p>
   Za pomocą edytora zakładek możesz zmieniać tekst menu wyświetlany
-  dla każdej zapisanej partii oraz dodawać foldery do kategoryzowania zakładek.
+  dla każdej zapisanej partii oraz dodawać katalogi do kategoryzowania zakładek.
   </p>
   
   <h3>Wskazówki</h3>
@@ -4185,12 +4286,12 @@ set helpText(P,Bookmarks) {<h1>Zakładki</h1>
   podczas studiowania konkretnego debiutu.
   </p>
   <p>
-  Menu zakładek zawiera pozycję do sterowania wyświetlaniem folderów:
+  Menu zakładek zawiera pozycję do sterowania wyświetlaniem katalogów:
   mogą być pokazywane jako podmenu (przydatne, gdy zakładek jest dużo)
   albo jako jedna lista.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -4199,19 +4300,19 @@ set helpText(P,Bookmarks) {<h1>Zakładki</h1>
 set helpTitle(P,Cmdline) "Opcje wiersza poleceń"
 set helpText(P,Cmdline) {<h1>Opcje wiersza poleceń</h1>
   <p>
-  Gdy uruchamiasz ScidCommunity z powłoki lub konsoli, możesz podać
+  Gdy uruchamiasz scidCommunity z powłoki lub konsoli, możesz podać
   dodatkowe opcje wiersza poleceń. Można wskazać bazy danych w formacie
-  ScidCommunity (z rozszerzeniem pliku lub bez, np. ".si3") oraz pliki <a PGN>PGN</a>,
+  scidCommunity (z rozszerzeniem pliku lub bez, np. ".si3") oraz pliki <a PGN>PGN</a>,
   które mają zostać otwarte; na przykład:
   <ul>
   <li><b>Scid mybase newgames.pgn</b></li>
   </ul>
-  uruchomi ScidCommunity i otworzy bazę ScidCommunity o nazwie mybase
+  uruchomi scidCommunity i otworzy bazę scidCommunity o nazwie mybase
   oraz plik <a PGN>PGN</a> o nazwie newgames.pgn.
   </p>
   <p>
   Dostępne są też opcjonalne argumenty określające, których plików
-  ScidCommunity ma szukać i używać przy starcie. Możesz
+  scidCommunity ma szukać i używać przy starcie. Możesz
   zablokować wczytywanie pliku klasyfikacji debiutów
   <a ECO>ECO openings classification</a> za pomocą <b>-xeco</b> lub <b>-xe</b>, oraz
   zablokować wczytywanie pliku <a Maintenance Spellcheck>spelling</a>
@@ -4221,12 +4322,12 @@ set helpText(P,Cmdline) {<h1>Opcje wiersza poleceń</h1>
   </p>
 
   <p>
-  Aby ponownie użyć konfiguracji wyszukiwania nagłówków, otwórz okno Wyszukiwania
-  nagłówków i użyj przycisku <b>Layouts</b>, aby wczytać wcześniej zapisany
-  układ przed uruchomieniem wyszukiwania.
+  Aby ponownie użyć ustawień wyszukiwania w nagłówkach, otwórz okno
+  wyszukiwania w nagłówkach i przed rozpoczęciem wyszukiwania kliknij
+  przycisk <b>Zapisane wyszukiwania</b>, aby wczytać zapisane ustawienia.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -4236,7 +4337,7 @@ set helpTitle(P,PgnScid) "PgnScid"
 set helpText(P,PgnScid) {<h1>PgnScid</h1>
   <p>
   <term>PgnScid</term> to oddzielny program, którego trzeba użyć do
-  konwertowania plików <a PGN>PGN</a> (portable game notation) do baz danych ScidCommunity.
+  konwertowania plików <a PGN>PGN</a> (portable game notation) do baz danych scidCommunity.
   </p>
   <p>
   Aby przekonwertować plik o nazwie <i>myfile.pgn</i>, wystarczy wpisać:
@@ -4280,7 +4381,7 @@ set helpText(P,PgnScid) {<h1>PgnScid</h1>
   komentarze wewnątrz partii są nadal konwertowane i zapisywane.
   </p>
   
-  <h3>Formatowanie nazwisk zawodników</h3>
+  <h3>Formatowanie nazwisk graczy</h3>
   <p>
   Aby zmniejszyć liczbę różnych zapisów tej samej nazwy 
   odnoszących się do tego samego gracza, pgnScid wykonuje podstawowe
@@ -4291,11 +4392,11 @@ set helpText(P,PgnScid) {<h1>PgnScid</h1>
   wielką literę V i małe d.
   </p>
   <p>
-  Możesz edytować (a nawet sprawdzać pisownię) nazwy graczy, turniejów, miejsc i rund w ScidCommunity; 
-  szczegóły znajdziesz na stronie pomocy <a Maintenance Editing>Obsługa bazy danych</a>.
+  Możesz edytować (a nawet sprawdzać pisownię) nazwy graczy, turniejów, miejsc i rund w scidCommunity; 
+  szczegóły znajdziesz na stronie pomocy <a Maintenance Editing>Narzędzia bazy danych</a>.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
@@ -4303,9 +4404,9 @@ set helpText(P,PgnScid) {<h1>PgnScid</h1>
 ### Formaty plików:
 
 set helpTitle(P,Formats) "Formaty plików"
-set helpText(P,Formats) {<h1>Formaty plików ScidCommunity</h1>
+set helpText(P,Formats) {<h1>Formaty plików scidCommunity</h1>
   <p>
-  Bazy danych ScidCommunity składają się z trzech podstawowych plików: pliku indeksu, pliku
+  Bazy danych scidCommunity składają się z trzech podstawowych plików: pliku indeksu, pliku
   nazw oraz pliku partii. Wszystkie mają trzyliterowe rozszerzenie zaczynające się od "s":
   ".si3" dla pliku indeksu, ".sn3" dla pliku nazw oraz ".sg3" dla pliku partii.
   </p>
@@ -4315,7 +4416,7 @@ set helpText(P,Formats) {<h1>Formaty plików ScidCommunity</h1>
   Plik ten zawiera opis bazy danych oraz mały, o stałym rozmiarze, wpis dla każdej
   partii. Obecny rozmiar to 41 bajtów na partię.
   Z tego około 28 bajtów to istotne informacje, takie jak wynik,
-  data, numery identyfikacyjne nazw zawodników/turnieju/miejsca rozgrywek (same nazwy
+  data, numery identyfikacyjne nazw graczy/turnieju/miejsca rozgrywek (same nazwy
   znajdują się w pliku nazw) itd.
   </p>
   <p>
@@ -4341,10 +4442,10 @@ set helpText(P,Formats) {<h1>Formaty plików ScidCommunity</h1>
   <p>
   Gdy partia zostaje zastąpiona, jej nowa wersja jest zapisywana na <i>końcu</i>
   pliku partii, więc z czasem może gromadzić się niewykorzystane miejsce.
-  Możesz przywrócić bazę do minimalnego rozmiaru poleceniem <a Compact>Porządkuj bazę...</a> .
+  Możesz przywrócić bazę do minimalnego rozmiaru poleceniem <a Compact>Kompaktuj bazę danych...</a> .
   </p>
   
-  <h3>Inne pliki ScidCommunity</h3>
+  <h3>Inne pliki scidCommunity</h3>
   <p>
   Plik <a EPD>EPD</a> (rozszerzenie: ".epd")
   zawiera szereg pozycji szachowych, każda z komentarzem tekstowym.
@@ -4355,13 +4456,13 @@ set helpText(P,Formats) {<h1>Formaty plików ScidCommunity</h1>
   do których wysyłasz wiadomości e-mail.
   </p>
   <p>
-  Ustawienia wyszukiwania w nagłówkach mogą być zapisywane i przywoływane za pomocą
-  przycisku <b>Układ</b> w oknie <a Searches Header>Wyszukiwania w nagłówku</a>.
-  Nazwane układy są przechowywane w pliku preferencji ScidCommunity,
-  a nie jako osobne pliki.
+  Ustawienia wyszukiwania w nagłówkach można zapisywać i wczytywać za pomocą
+  przycisku <b>Zapisane wyszukiwania</b> w oknie
+  <a Searches Header>wyszukiwania wg nagłówka</a>. Zapisane ustawienia
+  są przechowywane w pliku preferencji scidCommunity, a nie w osobnych plikach.
   </p>
   
-  <h3><name Fast>Szybkie wyszukiwanie w ScidCommunity</name></h3>
+  <h3><name Fast>Szybkie wyszukiwanie w scidCommunity</name></h3>
   <p>
   Jak wspomniano powyżej, plik indeksu przechowuje pewne nadmiarowe, lecz przydatne
   informacje o każdej partii, aby przyspieszyć wyszukiwanie pozycji lub materiału.
@@ -4381,7 +4482,7 @@ set helpText(P,Formats) {<h1>Formaty plików ScidCommunity</h1>
   nadal będą musiały zostać przeszukane.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -4390,12 +4491,12 @@ set helpText(P,Formats) {<h1>Formaty plików ScidCommunity</h1>
 set helpTitle(P,Options) "Opcje"
 set helpText(P,Options) {<h1>Opcje i preferencje</h1>
   <p>
-  Wiele opcji i preferencji ScidCommunity, takich jak rozmiar szachownicy, kolory, czcionki
+  Wiele opcji i preferencji scidCommunity, takich jak rozmiar szachownicy, kolory, czcionki
   i ustawienia domyślne, można zmieniać z menu <menu>Opcje</menu>.
   Wszystkie te ustawienia (i inne, na przykład ostatni katalog, z którego wczytano bazę danych,
   oraz rozmiary niektórych okien) są zapisywane do pliku opcji, gdy wybierzesz
   <b>Zapisz opcje</b> z menu Opcje.
-  Plik opcji jest wczytywany przy każdym uruchomieniu ScidCommunity.
+  Plik opcji jest wczytywany przy każdym uruchomieniu scidCommunity.
   </p>
   <p>
   Katalog użytkownika scidCommunity to <b>~/.scidX.Y</b> w systemie Linux,
@@ -4404,20 +4505,20 @@ set helpText(P,Options) {<h1>Opcje i preferencje</h1>
   się w podkatalogu <b>config/options.dat</b>.
   </p>
   
-  <h3><name MyPlayerNames>Ustawianie własnych nazwisk zawodników</name></h3>
+  <h3><name MyPlayerNames>Ustawianie własnych nazwisk graczy</name></h3>
   <p>
-  Może istnieć nazwisko zawodnika (lub kilka nazwisk), dla której, przy każdym wczytaniu
+  Może istnieć nazwisko gracza (lub kilka nazwisk), dla której, przy każdym wczytaniu
   partii, chcesz, aby szachownica w oknie głównym była wyświetlana z
-  perspektywy tego zawodnika. Listę takich nazwisk można skonfigurować
-  za pomocą <b>Moje nazwiska zawodników...</b> z menu <menu>Opcje </menu>.
-  W wyświetlonym oknie dialogowym wprowadź jedno nazwisko zawodnika w każdej linii.
+  perspektywy tego gracza. Listę takich nazwisk można skonfigurować
+  za pomocą <b>Moje nazwiska graczy...</b> z menu <menu>Opcje </menu>.
+  W wyświetlonym oknie dialogowym wprowadź jedno nazwisko w każdej linii.
   Można używać symboli wieloznacznych ("<b>?</b>" oznacza dokładnie jeden znak, a "<b>*</b>"
   oznacza ciąg zera lub więcej znaków).
   </p>
   
   <h3><name Fonts>Ustawianie czcionek</name></h3>
   <p>
-  ScidCommunity używa trzech podstawowych czcionek w większości swoich okien, które można
+  scidCommunity używa trzech podstawowych czcionek w większości swoich okien, które można
   dostosować. Nazywane są <b>zwykłą</b>, <b>małą</b> oraz
   <b>stałoszerokościową</b>.
   </p>
@@ -4426,7 +4527,7 @@ set helpText(P,Options) {<h1>Opcje i preferencje</h1>
   w oknach <a Tree>Drzewo wariantów</a> i <a Crosstable>Tabela turniejowa</a>.
   </p>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 ####################
@@ -4620,7 +4721,7 @@ set helpText(P,NAGs) {<h1>Standardowe wartości NAG</h1>
   </cyan>
   
   <p>
-  Symbole zdefiniowane przez ScidCommunity do własnego użytku to:
+  Symbole zdefiniowane przez scidCommunity do własnego użytku to:
   </p>
   <cyan>
   <ul>
@@ -4634,30 +4735,30 @@ set helpText(P,NAGs) {<h1>Standardowe wartości NAG</h1>
   </ul>
   </cyan>
   
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
 set helpTitle(P,ECO) "Przewodnik ECO"
 set helpText(P,ECO) {<h1>Klasyfikacja debiutów ECO</h1>
   <p>
-  ScidCommunity potrafi klasyfikować partie szachowe wg systemu <b>ECO</b>
+  scidCommunity potrafi klasyfikować partie szachowe wg systemu <b>ECO</b>
   (Encyclopedia of Chess Openings, Encyklopedia Debiutów Szachowych).
   Standardowy kod ECO składa się z litery (A..E) i dwóch
   cyfr, dlatego istnieje 500 odrębnych standardowych kodów ECO.
   </p>
   
-  <h3>Rozszerzenia ScidCommunity dla systemu ECO</h3>
+  <h3>Rozszerzenia scidCommunity dla systemu ECO</h3>
   <p>
   System ECO jest bardzo ograniczony i niewystarczający dla współczesnych partii:
   niektóre z 500 kodów są praktycznie już niespotykane, inne natomiast
-  spotykane są bardzo często. Aby poprawić tę sytuację, ScidCommunity pozwala na opcjonalne
+  spotykane są bardzo często. Aby poprawić tę sytuację, scidCommunity pozwala na opcjonalne
   rozszerzenie podstawowych kodów ECO przy użyciu kodów opracowanych przez Scid: każdy kod może zostać rozszerzony o
   literę (a..z), z możliwością dalszego rozszerzenia (kolejnej cyfry, 1..4),
-  które jednak nie jest jeszcze używane w standardowym pliku ECO ScidCommunity. Tak więc
-  rozszerzony kod ECO ScidCommunity wygląda jak "<b>A41e</b>" lub "<b>E99b2</b>".
+  które jednak nie jest jeszcze używane w standardowym pliku ECO scidCommunity. Tak więc
+  rozszerzony kod ECO scidCommunity wygląda jak "<b>A41e</b>" lub "<b>E99b2</b>".
   Wiele najbardziej popularnych kodów ECO występujących we współczesnych partiach na poziomie mistrzowskim
-  ma zdefiniowane rozszerzenia w pliku ECO ScidCommunity.
+  ma zdefiniowane rozszerzenia w pliku ECO scidCommunity.
   </p>
   
   <h3><name Browser>Okno Przeglądarki ECO</name></h3>
@@ -4686,19 +4787,19 @@ set helpText(P,ECO) {<h1>Klasyfikacja debiutów ECO</h1>
   zgodnie z wczytanym plikiem ECO.
   </p>
   
-  <h3>Wczytywanie pliku ECO ScidCommunity</h3>
+  <h3>Wczytywanie pliku ECO scidCommunity</h3>
   <p>
-  Plik ECO dołączony do ScidCommunity nazywa się <b>Scid.eco</b>,
-  a ScidCommunity próbuje go wczytać przy uruchomieniu.
-  Jeśli ScidCommunity nie może go znaleźć, należy wykonać poniższe kroki, aby włączyć
+  Plik ECO dołączony do scidCommunity nazywa się <b>Scid.eco</b>,
+  a scidCommunity próbuje go wczytać przy uruchomieniu.
+  Jeśli scidCommunity nie może go znaleźć, należy wykonać poniższe kroki, aby włączyć
   klasyfikację ECO:
   <ul>
-  <li>(a) W ScidCommunity użyj polecenia menu
+  <li>(a) W scidCommunity użyj polecenia menu
   <menu>Opcje / Zasoby / Plik ECO</menu>
   i wybierz plik <b>Scid.eco</b>. </li>
   <li>(b) <b>Zapisz opcje</b> (z menu <menu>Opcje</menu>). </li>
   </ul>
-  Po wykonaniu tej czynności plik ECO będzie wczytywany przy każdym uruchomieniu ScidCommunity.
+  Po wykonaniu tej czynności plik ECO będzie wczytywany przy każdym uruchomieniu scidCommunity.
   </p>
   
   <h3><name Codes>System kodów ECO</name></h3>
@@ -4791,61 +4892,96 @@ set helpText(P,ECO) {<h1>Klasyfikacja debiutów ECO</h1>
   <li>  <b>E9</b>  E7 + 4...d6 5.Nf3: <i>Indyjska Królewska, linie główne</i> </li>
   </ul>
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 
 set helpTitle(P,Author) "Informacje kontaktowe"
 set helpText(P,Author) {<h1>Informacje kontaktowe</h1>
   <p>
-  Strona ScidCommunity na GitHubie znajduje się pod adresem: <br>
-  <b><url https://github.com/whelanh/ScidCommunity>https://github.com/whelanh/ScidCommunity</url></b>
+  Strona scidCommunity na GitHubie znajduje się pod adresem: <br>
+  <b><url https://github.com/whelanh/scidCommunity>https://github.com/whelanh/scidCommunity</url></b>
   </p>
   <p>
-  Można tam pobrać najnowszą wersję ScidCommunity.
+  Można tam pobrać najnowszą wersję scidCommunity.
   </p>
 }
 
-# Pomoc: okno księgi
-set helpTitle(P,Book) "Okno księgi debiutowej"
-set helpText(P,Book) {<h1>Okno księgi debiutowej</h1>
+# Pomoc: okno książki
+set helpTitle(P,Book) "Okno książki debiutowej"
+set helpText(P,Book) {<h1>Okno książki debiutowej</h1>
   <p>
-  Lista wszystkich plików książek znajdujących się w katalogu <b>books</b> ScidCommunity
+  Lista wszystkich plików książek znajdujących się w katalogu <b>books</b> scidCommunity
   jest wyświetlana na rozwijanej liście u góry okna. Aby wskazać
-  katalog, w którym ScidCommunity ma szukać książek debiutowych, wybierz z menu <b>
-  Opcje / Zasoby / Katalog ksiąg</b>. Z tej listy można łatwo wybrać
-  aktywną księgę.
+  katalog, w którym scidCommunity ma szukać książek debiutowych, wybierz z menu <b>
+  Opcje / Zasoby / Katalog książek debiutowych</b>. Z tej listy można łatwo wybrać
+  aktywną książkę.
   </p>
   <p>
   Format ksiąg jest taki sam jak w Polyglocie, a ich zwykłe rozszerzenie to .bin.
-  Aby tworzyć nowe księgi, trzeba użyć <term>polyglot</term> w wierszu poleceń.
-  Informacje o tworzeniu księgi znajdują się w dokumentacji Polyglota.
+  Aby tworzyć nowe książek, trzeba użyć <term>polyglot</term> w wierszu poleceń.
+  Informacje o tworzeniu książki znajdują się w dokumentacji Polyglota.
   </p>
   <p>
   Menu <i>Książki</i> pozwala wybrać liczbę widocznych paneli ksiąg (maksymalnie trzy).
   Każdy widoczny panel ma własną listę rozwijaną ksiąg oraz kolumnę z listą posunięć. Wyświetlenie
   dwóch lub trzech ksiąg umożliwia ich łatwe porównanie obok siebie.
   Zaznaczenie opcji <i>Alfabetycznie</i> sortuje posunięcia alfabetycznie i wyrównuje identyczne
-  posunięcia w tym samym wierszu we wszystkich księgach.
+  posunięcia w tym samym wierszu we wszystkich książkach.
   </p>
   <p>
-  Dla każdej pozycji okno księgi debiutowej wyświetla wszystkie możliwe posunięcia,
+  Dla każdej pozycji okno książki debiutowej wyświetla wszystkie możliwe posunięcia,
   które zawiera, oraz ich względne wagi w procentach. Gdy zostanie wykonane posunięcie,
-  okno księgi debiutowej jest aktualizowane. Kliknięcie posunięcia w oknie księgi
+  okno książki debiutowej jest aktualizowane. Kliknięcie posunięcia w oknie książki
   spowoduje jego wykonanie w bieżącej pozycji.
   </p>
   <p>
-  U dołu okna księgi przycisk <i>Księga przeciwnika</i> wyświetla posunięcia,
-  których nie ma w księdze, ale które są częścią linii obecnych w dalszej części księgi.
+  U dołu okna książki przycisk <i>Książka przeciwnika</i> wyświetla posunięcia,
+  których nie ma w książce, ale które są częścią linii obecnych w dalszej części książki.
   Pozwala to silnikowi grać najlepsze posunięcia, a jednocześnie mieć dostępne odpowiedzi 
-  w księdze, gdy przeciwnik wybiera posunięcia spoza księgi. Wyświetlanie tych posunięć z <i>Księga przeciwnika</i>
-  pokazuje, gdzie w księdze występują luki.
+  w książce, gdy przeciwnik wybiera posunięcia spoza książki. Wyświetlanie tych posunięć z <i>Książki przeciwnika</i>
+  pokazuje, gdzie w książce występują luki.
   </p>
   <p>
-  Używaną księgę można wybrać z rozwijanej listy 
-  w oknie księgi.
+  Używaną książkę można wybrać z rozwijanej listy 
+  w oknie książki.
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
+}
+
+# Convert CTG to OBR
+set helpTitle(P,Ctg2Obr) "Konwertuj CTG na OBR"
+set helpText(P,Ctg2Obr) {<h1>Konwersja książki debiutowej ChessBase z CTG na OBR</h1>
+  <p>
+  Polecenie <b>Konwertuj CTG na OBR...</b> konwertuje książkę debiutową
+  ChessBase (plik <b>.ctg</b> wraz z plikami <b>.cto</b> i <b>.ctb</b>)
+  na książkę OpenBook Rich (<b>.obr</b>). Utworzoną książkę można otworzyć
+  i przeglądać w <a Book>oknie książki debiutowej</a>.
+  </p>
+
+<h3>Jak używać</h3>
+  <p>
+  Wybierz z menu <menu>Narzędzia: Konwertuj CTG na OBR...</menu>. scidCommunity wykona następujące czynności:
+  <ul>
+  <li>Poprosi o wskazanie pliku ChessBase <b>.ctg</b>. Pliki <b>.cto</b>
+      i <b>.ctb</b> muszą znajdować się w tym samym folderze.</li>
+  <li>Poprosi o wskazanie miejsca zapisu nowej książki <b>.obr</b> (domyślnie w folderze książek,
+      dzięki czemu od razu pojawi się ona  w oknie książki debiutowej).</li>
+  <li>Rozpocznie konwersję i wyświetli pasek postępu. W przypadku bardzo dużych książek może to potrwać
+      dłuższy czas i wymagać dużo pamięci. Kliknij <b>Anuluj</b>, aby przerwać.</li>
+  </ul>
+  </p>
+  
+  <h3>O książkach OpenBook Rich</h3>
+  <p>
+  Książka <b>.obr</b> przechowuje dla każdej pozycji liczbę partii, wygranych, remisów i przegranych,
+  średnie rankingi i wynik rankingowy, a także rekomendacje autora książki (zielona/niebieska/czerwona)
+  oraz adnotacje dotyczące każdego posunięcia. W przeciwieństwie do książek Polyglot
+  <b>.bin</b>, książki <b>.obr</b> są tylko do odczytu: można je przeglądać
+  w oknie książki debiutowej, ale nie można zmieniać wag posunięć za pomocą
+  funkcji <a BookTuning>dostrajania książki debiutowej</a>.
+  </p>
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 # Pomoc dla okna Graj z silnikiem
@@ -4853,7 +4989,7 @@ set helpTitle(P,PlayVsEngine) "Okno Graj z silnikiem"
 set helpText(P,PlayVsEngine) {<h1>Okno Graj przeciwko Silnikowi</h1>
   <p>
   Graj przeciwko silnikowi szachowemu <term>UCI</term> z opcjonalną trenerską asystą,
-  kontrolą czasu, księgami debiutowymi oraz obsługą namysłu podczas posunięcia przeciwnika (ponder).
+  kontrolą czasu, książkami debiutowymi oraz obsługą namysłu podczas posunięcia przeciwnika (ponder).
   </p>
   <p>
   Drugi silnik, pełniący rolę „trenera” (coach), może pracować w tle, aby wykrywać poważne błędy (blunder)
@@ -4874,22 +5010,22 @@ set helpText(P,PlayVsEngine) {<h1>Okno Graj przeciwko Silnikowi</h1>
   <li><term>Tryb czasu:</term>
   <ul>
   <li><term>Użyj zegara szachowego:</term> gdy opcja jest zaznaczona, stosowane są standardowe
-      ustawienia kontroli czasu (Czas+Bonus, Stała głębokość, Węzły, Sekundy na posunięcie), a
+      ustawienia kontroli czasu (Czas+Dodatek, Stała głębokość, Węzły, Sekundy na posunięcie), a
       zegary odliczają czas w dół. Gdy opcja jest odznaczona, zegary liczą czas w górę bez
       presji czasu, a silnik używa stałego czasu na posunięcie.</li>
-      <li><term>Czas + premia:</term> zegar Fischera z osobnymi ustawieniami czasu i
+      <li><term>Czas + dodatek:</term> zegar Fischera z osobnymi ustawieniami czasu i
       przyrostu (dodatku) dla Białych i Czarnych.</li>
       <li><term>Stała głębokość:</term> silnik prowadzi przeszukiwanie do stałej głębokości (półposunięć).</li>
       <li><term>Węzły:</term> silnik przeszukuje stałą liczbę węzłów.</li>
       <li><term>Sekund na posunięcie:</term> silnik otrzymuje stały czas na posunięcie.</li>
    </ul></li>
-  <li><term>Użyj księgi:</term> silnik będzie wykonywał posunięcia z wybranej
-  księgi debiutowej Polyglot (.bin). </li>
+  <li><term>Użyj książki:</term> silnik będzie wykonywał posunięcia z wybranej
+  książki debiutowej Polyglot (.bin). </li>
   <li><term>Stałe myślenie:</term> silnik analizuje pozycję w czasie
   namysłu gracza.</li>
-  <li><term>Zacznij od bieżącej pozycji:</term> rozpoczyna partię od
+  <li><term>Rozpocznij od bieżącej pozycji:</term> rozpoczyna partię od
   aktualnej pozycji na planszy.</li>
-  <li><term>Konkretny debiut :</term> silnik gra wg debiutu  wybranego
+  <li><term>Wybrany debiut :</term> silnik gra wg debiutu  wybranego
   z poniższej listy.</li>
   </ul>
   </p>
@@ -4900,21 +5036,21 @@ set helpText(P,PlayVsEngine) {<h1>Okno Graj przeciwko Silnikowi</h1>
   </p>
   <p>Wskazówka: Jeśli włączysz <a Graphs>Wykres analizy</a>, będziesz mógł obserwować
   wykorzystanie czasu oraz ocenę pozycji w trakcie partii.</p>
-  <p><footer>(Zaktualizowano: ScidCommunity, lipiec 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, lipiec 2026)</footer></p>
 }
 
 # Pomoc: okno trenera debiutów
 set helpTitle(P,OpeningTrainer) "Trener debiutów"
 set helpText(P,OpeningTrainer) {<h1>Trener debiutów</h1>
   <p>
-  Baza danych ScidCommunity może służyć jako repertuar debiutowy,
+  Baza danych scidCommunity może służyć jako repertuar debiutowy,
   a każda partia reprezentuje jedną linię debiutową.
   Partie mogą zawierać warianty oraz wartości NAG, aby określać ocenę każdej linii,
   co pozwala oznaczać linie preferowane lub wątpliwe. 
   Aby baza była poprawna dla trenera debiutów, musi też mieć właściwy typ.
   To znaczy, jeśli mają być trenowane debiuty białych, baza musi mieć typ
   <term>Debiuty dla białych</term> (analogicznie dla czarnych
-  i obu kolorów). Typ można ustawić w <a Maintenance>Obsługa/Okno obsługi</a>,
+  i obu kolorów). Typ można ustawić w <a Maintenance>Narzędzia bazy danych/Okno narzędzi bazy danych</a>,
   wybierając ikonę albo z menu kontekstowego
   <b>Przełącznika bazy danych</b>.
   </p>
@@ -4941,7 +5077,7 @@ set helpText(P,OpeningTrainer) {<h1>Trener debiutów</h1>
   Gdy masz już mniejszą bazę obejmującą tylko potrzebny debiut,
   ustaw jej typ, jak opisano wyżej.
   Aby używać trenera debiutów z tą nową bazą repertuaru, trzeba ponownie uruchomić
-  ScidCommunity.
+  scidCommunity.
   </p>
   <p>
   Jeśli chcesz, aby trener debiutów działał lepiej, możesz oznaczyć
@@ -4951,7 +5087,7 @@ set helpText(P,OpeningTrainer) {<h1>Trener debiutów</h1>
   przefiltrowanie bazy danych pod kątem debiutów białych, a następnie ustawienie flagi dla
   wszystkich przefiltrowanych partii, i podobnie dla debiutów czarnych. Pamiętaj, że
   możesz mieć repertuar dla białych i czarnych w tej samej bazie danych.
-  Flagi można ustawiać w ten sposób w <a Maintenance>Obsługa/Okno Obsługi</a>. 
+  Flagi można ustawiać w ten sposób w <a Maintenance>Narzedzia bazy danych/Okno Narzedzi bazy danych</a>. 
   Sposób filtrowania partii do oznaczania flagami zależy
   całkowicie od użytkownika. Jednym z możliwych sposobów jest filtrowanie partii 1-0 dla
   debiutów białych i 0-1 dla debiutów czarnych. Ten sposób nie jest jednak najlepszy,
@@ -4975,12 +5111,12 @@ set helpText(P,OpeningTrainer) {<h1>Trener debiutów</h1>
       </li>
       <li><term>Pozwalaj tylko na najlepsze posunięcia</term> - będzie traktować posunięcia o niższej ocenie
       jako błąd. Ocena linii jest określana przez wartości NAG.</li>
-      <li><term>Przeciwnik gra najlepsze posunięcia</term> – ScidCommunity zawsze zagra
+      <li><term>Przeciwnik gra najlepsze posunięcia</term> – scidCommunity zawsze zagra
       najlepszą kontynuację zgodnie z bazą repertuaru. Jeśli
-      opcja jest odznaczona, ScidCommunity może wybierać również kontynuacje o niższej
+      opcja jest odznaczona, scidCommunity może wybierać również kontynuacje o niższej
       ocenie. Jest to pomocne, aby nauczyć się również obalania danej linii.
       </li>
-      <li><term>Tylko oznaczone linie</term> – ScidCommunity będzie grać wyłącznie linie
+      <li><term>Tylko oznaczone linie</term> – scidCommunity będzie grać wyłącznie linie
       z partii oznaczonych jako <term>Debiut białych</term> lub
       <term>Debiut czarnych</term>.
       </li>
@@ -5033,7 +5169,7 @@ set helpText(P,OpeningTrainer) {<h1>Trener debiutów</h1>
   gracza, których nie ma w repertuarze</li>
   </ul>
   </p> 
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 # Now part of Play versus Engine (see above)
@@ -5042,39 +5178,43 @@ set helpText(P,OpeningTrainer) {<h1>Trener debiutów</h1>
 set helpTitle(P,TacticsTrainer) "Trening: Taktyka"
 set helpText(P,TacticsTrainer) {<h1>Trening: Taktyka</h1>
   <p>
-  ScidCommunity oferuje możliwość rozwiązywania zadań szachowych. Ta funkcja wymaga
+  scidCommunity oferuje możliwość rozwiązywania zadań szachowych. Ta funkcja wymaga
   specjalnych baz danych zawierających zadania. Bazy te są wyszukiwane w
   katalogu <term>Bazy</term>, który można wskazać w menu <b>Opcje / Zasoby / Katalog baz </b>.
   W przeciwieństwie do innych baz, te bazy zwykle nie zawierają
   pełnych partii, a jedynie pozycję startową, znaną z typowych
-  książek z zadaniami taktycznymi. W rzeczywistości każdą księgę z zadaniami 
+  książek z zadaniami taktycznymi. W rzeczywistości każdą książkę z zadaniami 
   można łatwo przekształcić w taką bazę treningową, po prostu 
   ustawiając pozycje i zapisując je w katalogu <term>Bazy</term>.
   Dodatkowo trzeba ustawić typ bazy na <term>Taktyka</term>
   za pomocą okna <a
-  Maintenance>Obsługa</a>.
+  Maintenance>Narzędzia bazy danych</a>.
   </p>
   <p>
   Po wybraniu Graj / Trening / Taktyka pojawia się okno dialogowe, które
   pozwala wybrać bazę treningową. Wyświetlana jest tam nazwa bazy, a po niej
   liczba rozwiązanych zadań oraz całkowita liczba zadań w bazie, podana w nawiasie.
-  Oznacza to, że ScidCommunity przechowuje informacje o zadaniach, które użytkownik już
+  Oznacza to, że scidCommunity przechowuje informacje o zadaniach, które użytkownik już
   rozwiązał w danej bazie. Wybranie bazy i
-  kliknięcie przycisku <term>Resetuj wyniki</term> wyzeruje te
+  kliknięcie przycisku <term>Wyzeruj wyniki</term> wyzeruje te
   informacje, oznaczając wszystkie zadania jako nierozwiązane.
   </p>
   <p>
   <b>Uwaga</b>: zaleca się zamknięcie okna <a PGN>PGN</a> i zaznaczenie opcji
   <term>Ukryj następne posunięcie</term> w menu kontekstowym okna
-  informacyjnego głównego okna ScidCommunity. W przeciwnym razie oszukiwanie jest bardzo proste.
+  informacyjnego głównego okna scidCommunity. W przeciwnym razie oszukiwanie jest bardzo proste.
   </p>
   <p>
-  Aby uzyskać rozwiązanie zadań w danej bazie, pozycje są
-  analizowane przez dowolny skonfigurowany przez użytkownika silnik szachowy.
-  Suwak <term>Sekundy na pos.:</term> pozwala ograniczyć
-  czas, jaki silnik ma na rozwiązanie pozycji. Kilka sekund powinno
-  wystarczyć w większości przypadków, ponieważ zadania taktyczne zwykle zawierają
-  wymuszoną kontynuację, którą prawie każdy silnik szachowy  znajdzie bardzo szybko.
+  Aby znaleźć rozwiązania zadań szachowych w bazie, pozycje są analizowane
+  przez skonfigurowany silnik szachowy. scidCommunity uruchamia go tylko
+  na potrzeby treningu i zamyka po zamknięciu okna treningowego.
+  Dzięki temu trening nie przejmuje silnika używanego w otwartym
+  oknie silnika. Silnik wybiera się z listy <term>Silnik</term>
+  w oknie dialogowym. Lista zawiera skonfigurowane silniki UCI.
+  Suwak <term>Sekundy na pos.</term> określa czas, jaki silnik ma na
+  znalezienie rozwiązania. Zwykle wystarczy kilka sekund, ponieważ zadania
+  taktyczne najczęściej zawierają wymuszony wariant, który większość
+  silników znajduje bardzo szybko.
   </p>
   <p>
   Kliknięcie przycisku <term>Kontynuuj</term> rozpocznie ćwiczenie,
@@ -5102,34 +5242,34 @@ set helpText(P,TacticsTrainer) {<h1>Trening: Taktyka</h1>
   zadanie i przejść dalej, przycisk <term>Przerwij</term> zakończy trening
   taktyczny i zamknie bazę danych. Oprócz przycisku <term>Następne</term>
   użytkownik może wybrać zadanie w dowolny sposób, w jaki można
-  wybrać partię w bazie danych w ScidCommunity, np. wybierając losową
+  wybrać partię w bazie danych w scidCommunity, np. wybierając losową
   partię przez Ctrl-? lub przechodząc do zakładki, czy po prostu poprzez <a
   GameList>listę partii</a>.
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 # Znajdź najlepsze posunięcie 
 set helpTitle(P,FindBestMove) "Trening: Znajdź najlepsze posunięcie"
 set helpText(P,FindBestMove) {<h1>Trening: Znajdź najlepsze posunięcie</h1>
   <p>
-  Podczas adnotowania partii komentarzami za pomocą silnika szachowego, silnik może wyszukiwać
-  okazje taktyczne w obrębie partii. Można to osiągnąć, zaznaczając
-  <term>Oznacz ćwiczenia taktyczne</term> w
-  <a ReviewSettings>Review Settings</a>. Jeśli
-  zostanie znaleziona okazja taktyczna, ScidCommunity oznaczy partię flagą
-  <term>T</term> (Taktyka) i doda specjalny komentarz, który jest
-  oceniany w tym ćwiczeniu.
+  Podczas analizy partii silnikiem można wyszukiwać zadania
+  taktyczne. W tym celu włącz opcję <term>Oznacz ćwiczenia
+  taktyczne</term> w <a ReviewSettings>Ustawieniach analizy</a>.
+  Jeśli silnik wykryje takie zadanie, scidCommunity
+  oznaczy partię flagą <term>T</term> (taktyka)
+  i doda specjalny komentarz opisujący znalezione
+  zadanie.
   </p>
   <p>
   Aby skorzystać z tej metody treningowej, wymagana jest odpowiednio przygotowana
   baza danych. Można to osiągnąć poprzez wsadowe opatrywanie komentarzami zestawu partii lub
   po prostu pobrać je ze <url
-  http://Scid.sourceforge.net/>strony internetowej ScidCommunity</url>.
+  http://Scid.sourceforge.net/>strony internetowej scidCommunity</url>.
   Po otwarciu odpowiednio przygotowanej bazy danych wystarczy wybrać Graj /
-  Trening / Znajdź najlepsze posunięcie. ScidCommunity przejdzie wtedy do następnego miejsca
+  Trening / Znajdź najlepsze posunięcie. scidCommunity przejdzie wtedy do następnego miejsca
   z uderzeniem taktycznym, licząc od bieżącej pozycji partii. W razie potrzeby zostanie
-  wczytana odpowiednia nowa partia, a ScidCommunity wyświetli krytyczną
+  wczytana odpowiednia nowa partia, a scidCommunity wyświetli krytyczną
   pozycję. Użytkownik musi teraz znaleźć najlepszą kontynuację.
   Aby przejść do następnej pozycji taktycznej, wystarczy kliknąć prawym przyciskiem myszy
   przycisk przejścia do końca partii.
@@ -5138,7 +5278,7 @@ set helpText(P,FindBestMove) {<h1>Trening: Znajdź najlepsze posunięcie</h1>
   Do tego ćwiczenia zaleca się zamknięcie okna <a PGN>PGN</a> oraz ustawienie
   opcji <term>Ukryj następne posunięcie</term> w menu kontekstowym okna stanu.
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 # Logowanie do FICS
@@ -5159,19 +5299,19 @@ set helpText(P,FICSLogin) {<h1>Logowanie do FICS</h1>
   <p>
   Choć w zasadzie FICS można używać zwykłym programem telnetowym,
   granie z prawdziwym programem szachowym daje kilka zalet.
-  Dlatego ScidCommunity oferuje interfejs do tego serwera. Aby nawiązać
+  Dlatego scidCommunity oferuje interfejs do tego serwera. Aby nawiązać
   połączenie z serwerem, trzeba się najpierw zalogować i
   podać kilka parametrów:
   <ul>
       <li><term>Login:</term> to twoja nazwa logowania na serwerze FICS.
-      Jej wartość jest zapisywana w konfiguracji ScidCommunity do późniejszego
+      Jej wartość jest zapisywana w konfiguracji scidCommunity do późniejszego
       użycia.</li>
       <li><term>Password:</term> określa hasło do logowania.
       <b>Uwaga</b>: hasło jest widoczne podczas wpisywania, więc każdy może je przeczytać.
       Dodatkowo hasło jest przechowywane w postaci zwykłego tekstu w 
-      konfiguracji ScidCommunity.
+      konfiguracji scidCommunity.
       Jeśli korzystasz z publicznie dostępnego systemu, upewnij się, że katalog
-      konfiguracji ScidCommunity ma odpowiednie uprawnienia.
+      konfiguracji scidCommunity ma odpowiednie uprawnienia.
       </li>
       <li><term>Time seal</term> jeśli zaznaczone, wszystkie połączenia z serwerem FICS
       są prowadzone przez program <term>timeseal</term>. Celem <term>timeseal</term>
@@ -5190,12 +5330,12 @@ set helpText(P,FICSLogin) {<h1>Logowanie do FICS</h1>
       <term>timeseal</term>. Domyślnie jest to 5001 i powinno wystarczyć
       w większości przypadków.</li>
    </ul>
-   Wszystkie te ustawienia są zapisywane w konfiguracji ScidCommunity, więc
+   Wszystkie te ustawienia są zapisywane w konfiguracji scidCommunity, więc
    trzeba je podać tylko raz.
    </p>
   <p>
   Po sprawdzeniu ustawień można połączyć się z serwerem FICS,
-  klikając przycisk <term>Połącz</term>. Alternatywnie ScidCommunity oferuje
+  klikając przycisk <term>Połącz</term>. Alternatywnie scidCommunity oferuje
   logowanie anonimowe poprzez wybranie opcji <term>Zaloguj jako gość</term>. W tym
   trybie można wypróbować wszystkie funkcje FICS, grając anonimowo, ale
   nie będzie można grać partii rankingowych ani uzyskać własnego
@@ -5204,13 +5344,13 @@ set helpText(P,FICSLogin) {<h1>Logowanie do FICS</h1>
   </p>
   <p>
   <b>Uwaga</b>: oprócz standardowych szachów FICS oferuje też szereg
-  wariantów szachowych, takich jak bughouse czy crazyhouse itd. ScidCommunity nie obsługuje
-  żadnego z tych wariantów, więc nie można w nie grać za pomocą ScidCommunity. Jeśli
+  wariantów szachowych, takich jak bughouse czy crazyhouse itd. scidCommunity nie obsługuje
+  żadnego z tych wariantów, więc nie można w nie grać za pomocą scidCommunity. Jeśli
   chcesz grać w warianty, warto sprawdzić inne interfejsy.
   FICS oferuje na swojej stronie domowej szereg graficznych
   interfejsów do pobrania.
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 # Znajdź przeciwnika w FICS
@@ -5249,7 +5389,7 @@ set helpText(P,FICSfindOpp) {<h1>Znajdź przeciwnika w FICS</h1>
    Kliknięcie przycisku <term>Wystaw wyzwanie</term> umieści Twoją
    ofertę na serwerze.
   </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 # FICS
@@ -5345,7 +5485,7 @@ set helpText(P,FICS) {<h1>FICS: gra w internecie</h1>
   FICS oferuje kilka opcji treningu szachowego. Jedne z bardziej
   znanych to boty wykładowe <term>LectureBot</term> i
   <term>WesBot</term>. Działają one cały czas na FICS i oferują różne
-  sesje treningowe, w których można uczestniczyć za pomocą ScidCommunity. Początek każdej
+  sesje treningowe, w których można uczestniczyć za pomocą scidCommunity. Początek każdej
   sesji jest ogłaszany na <term>kanale 67</term> FICS. Dlatego,
   aby zobaczyć te ogłoszenia, należy najpierw dodać ten kanał do
   osobistej listy obserwowanych. Można to zrobić za pomocą polecenia <term>+channel
@@ -5363,65 +5503,65 @@ set helpText(P,FICS) {<h1>FICS: gra w internecie</h1>
   żywo na serwerze i omawiać je z innymi użytkownikami FICS. Aby dowiedzieć się,
   jakie partie są obecnie retransmitowane (jeśli w ogóle), można poprosić retransmisję o
   listę poleceniem <term>relay listgames</term>. Ponieważ FICS oczekuje terminala
-  o szerokości 80 znaków, może być konieczna zmiana rozmiaru okna FICS w ScidCommunity,
+  o szerokości 80 znaków, może być konieczna zmiana rozmiaru okna FICS w scidCommunity,
   aby uzyskać czytelną tabelę. Wpisy w tabeli to: najpierw
   numer partii, dwukropek, następnie przeciwnicy, wynik partii (gwiazdka *
   oznacza partię trwającą, jak zwykle) oraz <a ECO>kod ECO</a>
   debiutu. Aby obserwować konkretną partię, wystarczy wpisać <term>observe
-  numerpartii</term>. ScidCommunity wyświetli wtedy bieżącą pozycję na
+  numerpartii</term>. scidCommunity wyświetli wtedy bieżącą pozycję na
   szachownicy, zegary będą pokazywać prawidłowe wartości przesyłane przez
   retransmisję, a wszystkie dotychczasowe posunięcia partii zostaną pobrane wraz z typowymi
-  polami nagłówka <a PGN>PGN</a>. Jeśli gracz wykona posunięcie, jest ono wykonywane w ScidCommunity
+  polami nagłówka <a PGN>PGN</a>. Jeśli gracz wykona posunięcie, jest ono wykonywane w scidCommunity
   jak zwykle. Aby omówić partię z innymi obserwatorami,
   można użyć poleceń <term>whisper</term> i <term>kibitz</term>. Więcej informacji o
   tych poleceniach znajduje się w pomocy online. Wszystkie te rozmowy
   można odczytać w konsoli.
   </p>
   <p>
-  Należy zauważyć, że w ScidCommunity można obserwować tylko jedną partię naraz.
+  Należy zauważyć, że w scidCommunity można obserwować tylko jedną partię naraz.
   </p>
 
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
-# Dostrajanie księgi
-set helpTitle(P,BookTuning) "Dostrajanie księgi"
-set helpText(P,BookTuning) {<h1>Dostrajanie księgi</h1>
+# Dostrajanie książki
+set helpTitle(P,BookTuning) "Dostrajanie książki debiutowej"
+set helpText(P,BookTuning) {<h1>Dostrajanie książki</h1>
    <p>
-   Dla każdego posunięcia z księgi debiutowej podany jest procent określający
-   prawdopodobieństwo, że ScidCommunity użyje tego posunięcia. Za pomocą funkcji 
-   <term>Dostrajanie księgi debiutowej</term> można dostosować te wartości. Najpierw należy ustawić pozycję,
-   w której mają zostać przyjęte linie. Po wybraniu <b>Narzędzia / Dostrajanie księgi debiutowej</b>
-   pojawia się małe okno przedstawiające posunięcia w księdze i ich procentowy udział
+   Dla każdego posunięcia z książki debiutowej podany jest procent określający
+   prawdopodobieństwo, że scidCommunity użyje tego posunięcia. Za pomocą funkcji 
+   <term>Dostrajanie książki debiutowej</term> można dostosować te wartości. Najpierw należy ustawić pozycję,
+   w której mają zostać przyjęte linie. Po wybraniu <b>Narzędzia / Dostrajanie książki debiutowej</b>
+   pojawia się małe okno przedstawiające posunięcia w książce i ich procentowy udział
    w polu obrotowym. Należy zauważyć, że wyświetlane są tylko liczby całkowite, dlatego
    może pojawić się wartość 0, oznaczająca, że dane posunięcie ma prawdopodobieństwo "mniejsze
-   niż 1%". (Najprawdopodobniej zdarza się to w księgach generowanych automatycznie
+   niż 1%". (Najprawdopodobniej zdarza się to w książkach generowanych automatycznie
    na podstawie zbiorów partii.) Oczywiście wszystkie liczby sumują się do 100%.
    </p>
    <p>
-   Aby poruszać się po gałęziach księgi, wystarczy kliknąć
-   linię w oknie dostrajania księgi lub poruszać się po partii w zwykły sposób
-   w ScidCommunity.
+   Aby poruszać się po gałęziach książki, wystarczy kliknąć
+   linię w oknie dostrajania książki lub poruszać się po partii w zwykły sposób
+   w scidCommunity.
    </p>
    <p>
    Aby dostosować prawdopodobieństwo, np. zwiększyć prawdopodobieństwo danego
    wariantu, wystarczy zwiększyć jego wartość. Choć pozostałe wartości
-   pozostają takie same, ScidCommunity przeliczy je ponownie po naciśnięciu przycisku
+   pozostają takie same, scidCommunity przeliczy je ponownie po naciśnięciu przycisku
    <term>Zapisz</term>.
    </p>
    <p>
-   Wybranie opcji <term>Eksportuj</term> wyeksportuje gałąź księgi od
+   Wybranie opcji <term>Eksportuj</term> wyeksportuje gałąź książki od
    bieżącej pozycji w postaci pojedynczej partii. Kontynuacja
    o najwyższym prawdopodobieństwie utworzy linię główną, a wszystkie
    inne zostaną zapisane jako warianty. Pozwala to na
-   częściowo ręczny wybór linii do uwzględnienia w nowo tworzonej księdze. Należy zauważyć,
-   że ScidCommunity obsługuje 3000 posunięć w pojedynczej partii, dlatego najprawdopodobniej
+   częściowo ręczny wybór linii do uwzględnienia w nowo tworzonej książce. Należy zauważyć,
+   że scidCommunity obsługuje 3000 posunięć w pojedynczej partii, dlatego najprawdopodobniej
    nie będzie możliwe (ani szczególnie sensowne), aby
-   wyeksportować całą księgę debiutową do jednej partii. Należy też zauważyć, że eksport
+   wyeksportować całą książkę debiutową do jednej partii. Należy też zauważyć, że eksport
    można wykonywać przyrostowo. Oznacza to, że nowe linie są dodawane do już
    istniejących. Pozwala to również na łączenie kilku ksiąg.
    </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 # Novag Citrine
@@ -5429,7 +5569,7 @@ set helpTitle(P,Novag) "Podłączanie szachownicy Novag Citrine"
 set helpText(P,Novag) {<h1>Podłączanie szachownicy Novag Citrine</h1>
    <p>
    Novag Citrine to drewniana szachownica, którą można podłączyć
-   do komputera za pomocą połączenia szeregowego. Może być używana ze ScidCommunity
+   do komputera za pomocą połączenia szeregowego. Może być używana ze scidCommunity
    do wprowadzania partii, gry przeciwko komputerowemu przeciwnikowi lub gry na FICS,
    oferując "naturalny" interfejs szachowy.
    </p>
@@ -5446,12 +5586,12 @@ set helpText(P,Novag) {<h1>Podłączanie szachownicy Novag Citrine</h1>
 
    ###--- Wymagany jest szczegółowy opis ---###
    </p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 set helpTitle(P,HardwareConfig) "Podłączanie sprzętu zewnętrznego"
 set helpText(P,HardwareConfig) {<h1>Podłączanie sprzętu zewnętrznego</h1>
-  Istnieją dwa typy sprzętu, których można używać ze ScidCommunity do gry
+  Istnieją dwa typy sprzętu, których można używać ze scidCommunity do gry
   lub wprowadzania partii. Wybierz z listy <term>Sprzęt</term> ten,
   którego chcesz użyć:
   <ul>
@@ -5463,7 +5603,7 @@ set helpText(P,HardwareConfig) {<h1>Podłączanie sprzętu zewnętrznego</h1>
     samych figur.
     </li>
     <li><term>Input Engine</term> – sterowniki tego typu mają być wolnym,
-    otwartym interfejsem pozwalającym podłączyć dowolny sprzęt do GUI, takiego jak ScidCommunity.
+    otwartym interfejsem pozwalającym podłączyć dowolny sprzęt do GUI, takiego jak scidCommunity.
     Wzorowane są na zwykłym stylu silnika szachowego. Specyfikację
     protokołu, a także sterownik odpowiedni dla
     szachownic DGT Electronic Chess, można znaleźć na <url
@@ -5473,7 +5613,7 @@ set helpText(P,HardwareConfig) {<h1>Podłączanie sprzętu zewnętrznego</h1>
     </li>
   </ul>
   <p>
-  <b>Uwaga</b>: ScidCommunity nie zawiera domyślnie żadnego silnika wejściowego (Input Engine). Silniki
+  <b>Uwaga</b>: scidCommunity nie zawiera domyślnie żadnego silnika wejściowego (Input Engine). Silniki
   wejściowe mają być niezależnymi programami, których można używać z
   różnymi GUI.
   </p>
@@ -5510,7 +5650,7 @@ set helpText(P,HardwareConfig) {<h1>Podłączanie sprzętu zewnętrznego</h1>
     <li><term>Pokaż przycisk</term>: po zaznaczeniu włączy <a
     HardwareStatus>przycisk połączenia sprzętu</a> na pasku narzędzi.
     Jeśli opcja jest odznaczona, przycisk nie pojawi się, aby zaoszczędzić miejsce.
-    Usunięcie przycisku wymaga ponownego uruchomienia ScidCommunity.
+    Usunięcie przycisku wymaga ponownego uruchomienia scidCommunity.
     </li>
   </ul>
   <p>
@@ -5524,11 +5664,11 @@ set helpText(P,HardwareConfig) {<h1>Podłączanie sprzętu zewnętrznego</h1>
   wyłączone):
   </p>
   <ul>
-     <li><term>Polecenie silnika</term>: nazwa programu, który ma
-     zostać użyty jako silnik sterujący. Może być wymagana w pełni
-     kwalifikowana nazwa, podobnie jak w oknie Konfiguruj silniki. (Np. silnik
-     sterownika DGT w systemie
-     Linux zwykle nazywa się <term>dgtdrv2.i686</term>.)
+     <li><term>Polecenie silnika</term>: nazwa programu, który
+	 ma być używany jako silnik sterujący. Może być wymagana
+	 pełna ścieżka do pliku, tak jak w oknie Konfiguruj silniki.
+	 (Np. w systemie Linux silnik sterujący DGT nazywa się zwykle
+	 <term>dgtdrv2.i686</term>.)</li>
      </li>
      <li><term>Parametr silnika</term>: tekst podany w tym polu
      jest przekazywany jako parametry do silnika sterującego. Wymagane tu
@@ -5543,7 +5683,7 @@ set helpText(P,HardwareConfig) {<h1>Podłączanie sprzętu zewnętrznego</h1>
      </li>
   </ul>
   <p>
-  Naciśnięcie <term>OK</term> zapisze konfigurację w ustawieniach ScidCommunity
+  Naciśnięcie <term>OK</term> zapisze konfigurację w ustawieniach scidCommunity
   i natychmiast uruchomi wybrany sterownik.
   </p>
   <p>
@@ -5554,13 +5694,13 @@ set helpText(P,HardwareConfig) {<h1>Podłączanie sprzętu zewnętrznego</h1>
   </p>
 
 
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 set helpTitle(P,HardwareStatus) "Stan sprzętu zewnętrznego"
 set helpText(P,HardwareStatus) {<h1>Stan sprzętu zewnętrznego</h1>
    <p>
-   Ten przycisk znajduje się po prawej stronie paska narzędzi ScidCommunity. W zależności
+   Ten przycisk znajduje się po prawej stronie paska narzędzi scidCommunity. W zależności
    od stanu sprzętu zewnętrznego pokazuje różne ikony:
    </p>
    <ul>
@@ -5570,7 +5710,7 @@ set helpText(P,HardwareStatus) {<h1>Stan sprzętu zewnętrznego</h1>
    spowoduje podłączenie skonfigurowanego sprzętu.
    </li>
    <li><button tb_eng_connecting>
-   ScidCommunity rozpoczął komunikację ze sprzętem zewnętrznym,
+   scidCommunity rozpoczął komunikację ze sprzętem zewnętrznym,
    trwa inicjalizacja. W zależności od sterownika i podłączonego
    sprzętu, ustabilizowanie się procesu może zająć kilka sekund.
    </li>
@@ -5601,25 +5741,25 @@ set helpText(P,HardwareStatus) {<h1>Stan sprzętu zewnętrznego</h1>
    </li>
    </ul>
 
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 set helpTitle(P,InputEngine) "Konsola sterownika Input Engine"
 set helpText(P,InputEngine) {<h1>Konsola sterownika Input Engine</h1>
    <p>
    U góry tego okna pojawia się konsola monitorująca
-   komunikację między ScidCommunity a silnikiem sterownika. Zwykle nie jest to
+   komunikację między scidCommunity a silnikiem sterownika. Zwykle nie jest to
    istotne dla użytkownika, ale może dostarczyć przydatnych wskazówek w
-   przypadku nieprawidłowego działania. Wszystkie polecenia wysyłane przez ScidCommunity są poprzedzone
+   przypadku nieprawidłowego działania. Wszystkie polecenia wysyłane przez scidCommunity są poprzedzone
    strzałką w prawo, wszystkie odpowiedzi otrzymane od silnika sterownika –
    strzałką w lewo. Poniżej konsoli wyświetlane jest informacyjnie
-   rzeczywiste wywołanie sterownika przez ScidCommunity.
+   rzeczywiste wywołanie sterownika przez scidCommunity.
    </p>
    <p>
    <term>Posunięcia wysyłane dla</term> pozwala ograniczyć posunięcia wysyłane przez
    sprzęt zewnętrzny. Przy wprowadzaniu partii szachownica oczywiście powinna wysyłać
    posunięcia obu stron. Jednak przy rzeczywistej grze
-   posunięcia wykonane przez przeciwnika powinny być ignorowane, ponieważ ScidCommunity
+   posunięcia wykonane przez przeciwnika powinny być ignorowane, ponieważ scidCommunity
    w przeciwnym razie zgłosiłoby je jako "nielegalne posunięcia".
    </p>
    <p>
@@ -5631,7 +5771,7 @@ set helpText(P,InputEngine) {<h1>Konsola sterownika Input Engine</h1>
    szachownicy jest pokazywane w figurynowej długiej notacji algebraicznej. Poprawne posunięcia
    pojawiają się na <green>zielonym</green> tle, podczas gdy nielegalne posunięcia
    pojawiają się na <red>czerwonym</red> tle. Dodatkowo nielegalne posunięcia
-   są sygnalizowane dźwiękiem alarmu, jeśli ScidCommunity ma włączone dźwięki.
+   są sygnalizowane dźwiękiem alarmu, jeśli scidCommunity ma włączone dźwięki.
    W zależności od ustawień posunięcia są dodatkowo zapowiadane głosowo.
    </p>
    <p>
@@ -5640,11 +5780,11 @@ set helpText(P,InputEngine) {<h1>Konsola sterownika Input Engine</h1>
    zwykle powinien zawierać jak najwięcej dostępnych danych o
    zewnętrznym sprzęcie i samym sterowniku. Dodatkowo zewnętrzny
    sterownik zwróci bieżącą pozycję na zewnętrznej szachownicy w postaci <term>FEN</term>, która
-   jest następnie porównywana z wewnętrzną reprezentacją ScidCommunity. Rozbieżności
+   jest następnie porównywana z wewnętrzną reprezentacją scidCommunity. Rozbieżności
    pojawiają się w konsoli i powodują alert.
    </p>
    <p>
-   W przypadku gdy ScidCommunity i zewnętrzna szachownica rozsynchronizują się, można
+   W przypadku gdy scidCommunity i zewnętrzna szachownica rozsynchronizują się, można
    użyć przycisku <term>Synchronizuj</term>. Zostanie ustawiona nowa partia,
    a pozycja startowa zostanie ustawiona na pozycję na zewnętrznej
    szachownicy.  </p>
@@ -5673,7 +5813,7 @@ set helpText(P,InputEngine) {<h1>Konsola sterownika Input Engine</h1>
    </p>
    <p>
    W trybie ustawiania można ustawić dowolną prawidłową pozycję na zewnętrznej
-   szachownicy, jednak wewnętrzna reprezentacja ScidCommunity nie jest aktualizowana aż do
+   szachownicy, jednak wewnętrzna reprezentacja scidCommunity nie jest aktualizowana aż do
    zakończenia.
    </p>
    <p>
@@ -5715,55 +5855,14 @@ set helpText(P,InputEngine) {<h1>Konsola sterownika Input Engine</h1>
    <h3>Rozpoczęcie nowej partii</h3>
    <p>
    Nową partię można rozpocząć, wchodząc w tryb ustawiania (czyli zdejmując oba
-   króle) i ustawiając pozycję startową. Aby powiadomić, że ScidCommunity
+   króle) i ustawiając pozycję startową. Aby powiadomić, że scidCommunity
    rozpoznał żądanie rozpoczęcia nowej partii, <term>obszar posunięć</term> jest
    zabarwiony na niebiesko, pokazując białego króla i napis
    <term>OK</term>.
    </p>
 
 
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
-}
-
-set helpTitle(P,ReviewGame) "Przegląd partii"
-set helpText(P,ReviewGame) {<h1>Przeglądanie partii</h1>
-   <p>
-	Ta funkcja jest przeznaczona do studiowania partii, co oznacza, że należy
-	próbować odgadnąć posunięcia wykonane podczas meczu. Najpierw otwórz
-	partię z dowolnej bazy ScidCommunity, a następnie przejdź do tej funkcji za pomocą polecenia
-	<b>Przegląd partii</b> w menu <b>Graj</b>. Jak zwykle, aby grać
-	czarnymi, najpierw odwróć szachownicę (zawsze grasz od dołu
-	szachownicy).
-   </p>
-	<p>
-	Dla efektywnego treningu należy wyłączyć następujące
-	ustawienia:
-	<ul>
-		<li>Pokaż ostatnie posunięcie (Opcje / Preferencje / Posunięcia / Podświetl ostatnie posunięcie)</li>
-		<li>Pokaż następne posunięcie (Okna / Pokaż Informacje o partii / Ukryj następne posunięcie)</li>
-		<li>Okno PGN</li>
-    </ul></p>
-Proces przebiega następująco:
-<ul>
-<li>- silnik zastanawia się nad posunięciem wykonanym w partii</li>
-<li>- silnik zastanawia się nad pozycją i znajduje najlepsze posunięcie</li>
-<li>- użytkownik może wówczas wprowadzić swoje posunięcie</li>
-<li>- silnik zastanawia się nad posunięciem wykonanym przez użytkownika</li>
-</ul>
-Jeśli posunięcie wykonane przez użytkownika jest albo posunięciem faktycznie wykonanym
-w partii, albo posunięciem wybranym przez silnik, albo posunięciem, którego ocena
-jest bliska ocenie najlepszego posunięcia znalezionego przez silnik (z użyciem marginesu błędu
-zdefiniowanego przez użytkownika), wówczas posunięcie jest uznawane za dobre. Jeśli
-użytkownik nie zgadza się z silnikiem, może użyć przycisku <b>wydłużony czas</b>,
-aby uzyskać potwierdzenie analizy silnika.
-<p>
-<b>Uwagi:</b> 
-<ul>
-<li>- Stronę należy wybrać przed rozpoczęciem przeglądania partii </li>
-<li>- Użytkownik zawsze gra od dołu szachownicy</li>
-</ul>
-</p>
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 set helpTitle(P,Metadata) "Metadane Dublin Core"
@@ -5776,7 +5875,7 @@ set helpText(P,Metadata) {<h1>Metadane Dublin Core</h1>
    normie NISO Z39.85-2007.
    </p>
    <p>
-   Niektóre bazy danych używane ze ScidCommunity mogą zawierać dodatkowe
+   Niektóre bazy danych używane ze scidCommunity mogą zawierać dodatkowe
    informacje metadanych. Informacje takie mogą dotyczyć licencji
    bazy danych, źródła bazy danych (w przypadku gdy jest ona opublikowana w
    sieci), daty utworzenia bazy danych itd.
@@ -5795,19 +5894,19 @@ set helpText(P,Metadata) {<h1>Metadane Dublin Core</h1>
    etykietami wyświetlanymi na <blue>niebiesko</blue>.
    </p>
    <p>
-   Po wybraniu opcji <term>OK</term> ScidCommunity zapisuje metadane w
-   pliku <term>sme</term> do użytku w ScidCommunity. Dodatkowo generowany jest
+   Po wybraniu opcji <term>OK</term> scidCommunity zapisuje metadane w
+   pliku <term>sme</term> do użytku w scidCommunity. Dodatkowo generowany jest
 
    plik <term>XML</term> zawierający dokładnie te same
    metadane, ale w formacie XML, dla łatwiejszej wymiany danych.
    </p>
    <p>
-   <b>Uwaga</b>: ScidCommunity nie korzysta samodzielnie z pliku XML. Używa
+   <b>Uwaga</b>: scidCommunity nie korzysta samodzielnie z pliku XML. Używa
    wyłącznie pliku <term>sme</term> w swoich wewnętrznych procedurach.
    Jednak inne aplikacje mogą preferować strukturę XML.
    </p>
 
-  <p><footer>(Zaktualizowano: ScidCommunity, kwiecień 2026)</footer></p>
+  <p><footer>(Zaktualizowano: scidCommunity, kwiecień 2026)</footer></p>
 }
 
 set helpTitle(P,Presentation) "Szachownica prezentacyjna"
@@ -5861,4 +5960,182 @@ set helpText(P,Presentation) {<h1>Okno szachownicy prezentacyjnej</h1>
   </ul>
   
   <p><footer>(Updated: scidCommunity, October 2026)</footer></p>
+}
+
+####################
+### CQL help screen:
+
+set helpTitle(P,CQL) "CQL-Język zapytań szachowych"
+set helpText(P,CQL) {<h1>Język zapytań szachowych (CQL)</h1>
+  <p>
+  Język zapytań szachowych (CQL) pozwala opisać układ figur na szachownicy lub posunięcie
+  i wyszukać partie, w których występuje. W przeciwieństwie do innych wyszukiwań, które wymagają
+  wypełnienia formularza, zapytanie CQL ma postać tekstu. Wybierz <b>Szukaj &gt; CQL...</b>, utwórz zapytanie
+  z gotowych bloków lub wpisz je w polu tekstowym, a następnie naciśnij <b>Ctrl+Enter</b>
+  (lub kliknij <b>Szukaj</b>). Lista partii wyświetli partie spełniające warunki zapytania.
+  </p>
+  
+  <h3>Tworzenie zapytania z gotowych bloków</h3>
+  <p>
+  Nie musisz znać języka CQL, aby z niego korzystać. Nad polem zapytania
+  znajdują się karty z gotowymi blokami, przeniesionymi ze Scid vs. PC:
+  <b>Mates & tactics</b>, <b>Pawns</b>, <b>Pawn structures</b>,
+  <b>Pieces</b>, <b>Endings & material</b> oraz <b>Game</b>.
+  Zaznacz opcję <b>Smothered mate</b>, <b>Knight fork</b>,
+  <b>Isolated pawn on file</b>, <b>Maroczy bind</b>, <b>Rook v pawns</b> lub
+  <b>Material up by</b>, a zapytanie zostanie automatycznie wpisane w pole.
+  Jeśli blok ma dodatkowe opcje, sąsiednie pole wyboru pozwala określić linię, rząd,
+  figurę, materiał lub ranking, którego dotyczy. Na przykład zaznaczenie opcji <b>Promotion</b>
+  wpisuje zapytanie <term>cql() flipcolor { {move promote [QRBN]} }</term>, a poniżej bloków pojawia się
+  tekst „Searching for: Promotion (Both colours)”. Liczba obok nazwy karty informuje,
+  ile bloków na niej zaznaczono.
+  </p>
+  <p>
+  Opcja <b>Both colours</b>, zaznaczona domyślnie po otwarciu okna, obejmuje bloki poleceniem
+  <b>flipcolor</b>. Dzięki temu wyszukiwanie uwzględnia ten sam układ figur po obróceniu
+  szachownicy i zamianie  kolorów. W rezultacie <b>Back rank mate</b> znajduje mat na ostatniej
+  linii zadany zarówno przez Czarne, jak i przez Białe. Odznacz tę opcję, aby wyszukiwać tylko wariant
+  dla Białych. Opcja <b>Moves</b> z zakresem w dwóch sąsiednich polach ogranicza wyszukiwanie do podanych numerów
+  posunięć i nie wymaga zaznaczania żadnego bloku. Jeśli jedno pole
+  pozostawisz puste, zostanie przyjęty początek lub koniec partii.
+  </p>
+  <p>
+  Zaznaczenie bloku zastępuje zawartość pola, ponieważ nie można połączyć wpisanego
+  samodzielnie zapytania z zapytaniem tworzonym przez bloki. Informuje o tym
+  tekst pod blokami. Naciśnięcie <b>Ctrl+Z</b> w polu przywraca poprzednie zapytanie.
+  Samodzielne wpisanie tekstu w polu  zmienia ten komunikat na „Own CQL query”.
+  Zaznaczenie kolejnego bloku zastąpi wpisane zapytanie. Opcja <b>Clear all</b> odznacza
+  wszystkie bloki i usuwa zakres posunięć, ale pozostawia wpisane zapytanie. Opcja
+  <b>Defaults</b> czyści bloki i pole zapytania oraz przywraca wszystkie ustawienia początkowe.
+  Po ponownym otwarciu okno wygląda tak samo. Nazwy bloków pozostają angielskie
+  we wszystkich wersjach językowych.
+  </p>
+  
+  <h3>Budowa zapytania</h3>
+  <p>
+  Zapytanie składa się ze słowa <b>cql</b>, specyfikacji ujętej w nawiasy
+  oraz jednego lub kilku filtrów. Specyfikacja zawiera opcje wyszukiwania,
+  na przykład numery partii, które mają być przeszukane, ale może też być
+  pusta. Filtry określają wymagany układ figur na szachownicy. Partia zostaje uznana za pasującą,
+  jeśli przynajmniej jedna jej pozycja spełnia jednocześnie wszystkie te warunki.
+  </p>
+  <ul>
+  <li><term>cql() qh4</term> — czarny hetman na polu h4. Litery figur
+  to wielkie litery <b>KQRBNP</b> dla Białych i te same litery małe
+  dla Czarnych.</li>
+  <li><term>cql(:gamenumber 1 2) qh4</term> — ten sam układ, ale
+  wyszukiwanie ograniczone do partii nr 1 i 2.</li>
+  </ul>
+  
+  <h3>Figury i pola</h3>
+  <p>
+  Litera figury, po której następuje nazwa pola, oznacza tę figurę na tym
+  polu. Zestaw liter w nawiasach kwadratowych oznacza dowolną z wymienionych
+  figur. <b>.</b> oznacza dowolną figurę, a <b>_</b> — puste pole.
+  </p>
+  <ul>
+  <li><term>cql() [N]f3</term> — biały skoczek na polu f3.</li>
+  <li><term>cql() [B]b5</term> — biały goniec na polu b5.</li>
+  <li><term>cql() [RQ]a1</term> — biała wieża lub hetman na polu a1.</li>
+  </ul>
+  
+  <h3>Szach, mat i strona na posunięciu</h3>
+  <ul>
+  <li><term>cql() :check</term> — strona na posunięciu jest szachowana.</li>
+  <li><term>cql() :mate</term> — strona na posunięciu jest zamatowana.</li>
+  <li><term>cql() :wtm :check</term> — Białe są na posunięciu i mają szacha.</li>
+  </ul>
+  <p>
+  <b>:btm</b> oznacza, że na posunięciu są Czarne, <b>:stalemate</b> oznacza
+  pat, a <b>:initial</b> — pozycję początkową.
+  </p>
+  
+  <h3>Posunięcia</h3>
+  <p>
+  <b>move</b> wyszukuje posunięcie, a <b>from</b> i <b>to</b> określają
+  figurę, pole lub oba te elementy. Dodatkowe parametry zawężają
+  wyszukiwanie: <b>:promote</b> określa figurę, na którą następuje
+  promocja, a <b>enpassant</b> ogranicza wyniki do bić w przelocie.
+  </p>
+  <ul>
+  <li><term>cql() move from Ng1 to f3</term> — skoczek poruszający się
+  z g1 na f3.</li>
+  <li><term>cql() move from d1 to h5</term> — hetman poruszający się z d1 na h5.</li>
+  <li><term>cql() move :promote R</term> — pion promujący na wieżę.</li>
+  <li><term>cql() move enpassant</term> — bicie w przelocie.</li>
+  </ul>
+  
+  <h3>Łączenie i negowanie filtrów</h3>
+  <p>
+  Filtry zapisane jeden po drugim muszą być spełnione jednocześnie w tej samej pozycji. Nawiasy klamrowe
+  grupują filtry. <b>:not</b> odwraca warunek następującego po nim filtra.
+  </p>
+  <ul>
+  <li><term>cql() { qh4 :check }</term> — czarny hetman na h4, a strona
+  na posunięciu jest szachowana.</li>
+  <li><term>cql() { [N]f3 :not [B]b5 }</term> — biały skoczek na f3
+  i brak białego gońca na b5.</li>
+  </ul>
+  
+  <h3>Porównywanie pozycji</h3>
+  <p>
+  <b>relation</b> porównuje pozycję z inną pozycją z tej samej partii.
+  Część ujęta w nawiasy określa wzajemną kolejność tych pozycji:
+  <b>(ancestor)</b> wymaga, aby druga pozycja występowała później w partii,
+  <b>(descendant)</b> — aby występowała wcześniej, a <b>(tomove match)</b>
+  — aby w obu pozycjach na posunięciu była ta sama strona.
+  </p>
+  <ul>
+  <li><term>cql() relation qh4 (ancestor)</term> — czarny hetman na h4
+  w pozycji, po której następuje inna pozycja.</li>
+  <li><term>cql() relation [q]h4 (tomove match)</term> — w obu pozycjach
+  na posunięciu jest ta sama strona.</li>
+  </ul>
+  
+  <h3>Komentarze, nagłówki i numery posunięć</h3>
+  <ul>
+  <li><term>cql() hascomment "Ruy Lopez note"</term> — partia zawierająca
+  taki tekst w jednym z komentarzy.</li>
+  <li><term>cql() event "Ruy Lopez"</term> — znacznik Event.</li>
+  <li><term>cql() player "Gamma"</term> — nazwisko gracza, niezależnie od koloru.</li>
+  <li><term>cql() :movenumber 6 10</term> — pozycja między 6. a 10.
+  posunięciem.</li>
+  </ul>
+  <p>
+  <b>site</b>, <b>result</b> i <b>year</b> przyjmują taki sam tekst
+  w cudzysłowie lub zakres wartości. Nie ma filtra wyszukującego symbole
+  NAG (<b>$1</b>, <b>!?</b> itp.). Zamiast tego <b>hascomment</b>
+  wyszukuje tekst komentarza.
+  </p>
+  
+  <h3>Liczenie figur i ataków</h3>
+  <ul>
+  <li><term>cql() countsquares 2 2 [N]</term> — dokładnie dwa białe skoczki
+  na szachownicy.</li>
+  <li><term>cql() :attack (d1 d4)</term> — figura na d1 atakuje figurę
+  na d4.</li>
+  </ul>
+  
+  <h3>Typowe komunikaty o błędach</h3>
+  <p>
+  Jeśli silnik odrzuci zapytanie, w oknie CQL wyświetli się jego własny
+  komunikat o błędzie, a filtr pozostanie bez zmian. Najczęstsze błędy to:
+  </p>
+  <ul>
+  <li><i>"Expected 'cql' word to start :cql specification but got: "</i> —
+  zapytanie musi zaczynać się od słowa <b>cql</b>.</li>
+  <li><i>"Expected left paren following the 'cql' keyword"</i> —
+  specyfikację należy ująć w nawiasy, nawet jeśli jest pusta.</li>
+  <li><i>"Expected one or more filters following CQL specification, got
+  none"</i> — po specyfikacji musi występować co najmniej jeden filtr.</li>
+  <li><i>"Lexer: Unknown or not understood sequence of characters: ..."</i> —
+  podane znaki nie należą do języka CQL. Symbole figur szachowych, strzałki
+  i znak <b>~</b> nie są obsługiwane. Figury zapisuje się literami
+  <b>KQRBNPkrqbnp</b>.</li>
+  <li><i>"The 'any' keyword has been replaced by the '.' character since
+  version 5.2. Use '_' instead of '.' to denote an empty square"</i> —
+  użyj <b>.</b>, aby oznaczyć dowolną figurę, a <b>_</b>, aby oznaczyć puste pole.</li>
+  </ul>
+  
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }

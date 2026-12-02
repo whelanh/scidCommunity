@@ -124,31 +124,10 @@ proc InitDefaultFonts {} {
   }
 }
 
-proc InitDefaultAnnotate {} {
-  set ::isBatchOpening 0
-  set ::isBatchOpeningMoves 12
-  set ::isBatch 0
-  set ::markTacticalExercises 0
-  set ::isAnnotateVar 0
-  set ::isShortAnnotation 0
-  set ::addScoreToShortAnnotations 0
-  set ::addAnnotatorTag 0
-  set ::annotateMoves all
-  set ::annotateBlunders blundersonly
-  set ::scoreAllMoves 0
-  set ::useAnalysisBook 1
-  set ::annotateWhiteMoves 1
-  set ::annotateBlackMoves 1
-  set ::annotationVariationLength 9
-  # Blunder Threshold
-  set ::blunderThreshold 1.0
-}
-
 InitDefaultFonts
 InitWinsDefaultGeometry
 InitDefaultToolbar
 InitDefaultStats
-InitDefaultAnnotate
 
 #Default textures for lite and dark squares
 set boardfile_dark "LightWood3-d"
@@ -237,6 +216,9 @@ set showEngineVariationArrows 1
 # Number of moves (2 plies each) of each engine PV line to display in the
 # Engine windows (F2/F3).
 set ::enginePvDisplayLength 6
+# Keep the engine's earlier iterations below the live PV block in the Engine
+# windows. Off shows only the current iteration.
+set ::enginewin_history 1
 ::options.store ::showMainEvalBarArrow 1
 
 # Keyboard Move entry options:
@@ -268,6 +250,8 @@ set tree(moveDepth) 1
 
 ### Tree/mask options:
 set ::tree::mask::recentMask {}
+# Open the most recently used mask when a tree window opens.
+set ::tree::mask::autoLoadMask 0
 
 # Defaults for the PGN window:
 # if ::pgn::showColor is 1, the PGN text will be colorized.
@@ -280,9 +264,17 @@ set ::pgn::shortHeader 0
 set ::pgn::boldMainLine 1
 set ::pgn::columnFormat 0
 set ::pgn::stripMarks 0
+# keep the current move in the middle of the window instead of on the first or
+# last visible line, so the moves and comments around it stay in sight
+set ::pgn::centerMove 0
 set ::pgn::showPhoto 1
 set ::pgn::showDiagram 0
 set ::pgn::figurine 0
+# PGN tag order for export/display: the Seven Tag Roster is always emitted
+# first (per the PGN spec); this list orders the remaining tags. "Others" is
+# the placeholder for every non-standard tag.
+set ::pgn::tagOrder {WhiteElo BlackElo ECO EventDate ScidFlags Others}
+set ::pgn::sortOtherTags 0
 # How a repetition is announced in the PGN window: "off", "banner" (a
 # non-blocking notice that fades by itself) or "dialog" (the modal message
 # box). Only the presentation changes; threefold detection still ends games.
@@ -360,6 +352,10 @@ set ::sergame::movetime 0
 set ::sergame::nodes 10000
 set ::sergame::ponder 0
 set ::sergame::useChessClock 1
+# The game window's display and clock preferences: a digital clock face, and a
+# Play started mid-position continuing from the game's own recorded times.
+set ::sergame::showDigitalClock 1
+set ::sergame::clockFromGame 1
 set ::sergame::showblunder 1
 set ::sergame::showblundervalue 1
 set ::sergame::showevaluation 1
@@ -370,22 +366,28 @@ set ::sergame::storeEval 0
 set ::sergame::storeEvalAll 0
 set ::sergame::coachIndex 0
 set ::sergame::playerColor "white"
-set ::uci::uciInfo(wtime1) [expr 5 * 60 * 1000 ]
-set ::uci::uciInfo(winc1) [expr 10 * 1000 ]
-set ::uci::uciInfo(btime1) [expr 5 * 60 * 1000 ]
-set ::uci::uciInfo(binc1) [expr 10 * 1000 ]
-set ::uci::uciInfo(fixeddepth1) 3
-set ::uci::uciInfo(fixednodes1) 10000
-set ::uci::uciInfo(movetime1) 3000
+# The game's clock and increment, in milliseconds. Until #437 §4 they were the
+# first Analysis slot's limit keys in ::uci::uciInfo; the game has its own now,
+# and the slot keys are gone entirely (#437 §6 deleted the window and the old
+# pipe mode). The one-time migration further down still reads them out of a
+# pre-#437 options file, and is the only reader left.
+set ::sergame::wtime [expr 5 * 60 * 1000]
+set ::sergame::winc  [expr 10 * 1000]
+set ::sergame::btime [expr 5 * 60 * 1000]
+set ::sergame::binc  [expr 10 * 1000]
 
 # Defaults for initial directories:
 set initialDir(base) "."
+# Database-switcher icon chosen for each PGN file (full path -> icon index).
+# PGN files have no header to store it in, so it is kept in the options file.
+array set pgnBaseType {}
 set initialDir(pgn) "."
 set initialDir(book) "."
 set initialDir(html) "."
 set initialDir(tex)  "."
 set initialDir(stm)  "."
 set initialDir(report) "."
+set initialDir(image) "."
 
 # Default PGN display options:
 set pgnStyle(Tags) 1
@@ -395,7 +397,6 @@ set pgnStyle(Vars) 1
 # Autoplay and animation delays in milliseconds:
 set autoplayDelay 5000
 set animateDelay 200
-set autoplayMode 0
 
 # Geometry of windows:
 array set geometry {}
@@ -518,6 +519,7 @@ set exportFlags(convertNullMoves) 0
 # Plain-PGN diagrams: write the board of a move carrying a D symbol. Off by
 # default, because it changes the text of every exported game that has one.
 set exportFlags(diagrams) 0
+set exportFlags(eol) native
 set default_exportStartFile(PGN) {}
 set default_exportEndFile(PGN) {}
 
@@ -553,6 +555,15 @@ foreach type {PGN HTML} {
 # and takes a few seconds. Setting autoRaise to 0 will help avoid this.
 
 set autoRaise 1
+
+# Wayland (KWin) opens a new toplevel behind another undocked one, so a window
+# that was just mapped - an engine window after a move, a progress bar - stays
+# invisible until it is clicked. Raising on <Map> fixes it; it is a no-op where
+# no other toplevel is open, and it honours autoRaise above.
+set waylandSession [expr {[info exists ::env(XDG_SESSION_TYPE)] && $::env(XDG_SESSION_TYPE) eq "wayland"}]
+if {$waylandSession} {
+  bind Toplevel <Map> {if {$::autoRaise} {raise %W}}
+}
 
 proc raiseWin {w} {
   global autoRaise
@@ -625,6 +636,33 @@ if {[file exists $optionsFile] && [catch {safeLoadConfig $optionsFile}]} {
   tk_messageBox -message $::errorInfo
 }
 
+# One-time migration for #437 §4: the Play-versus-Engine clock used to be saved
+# in the first Analysis slot's keys (::uci::uciInfo(wtime1) etc.) and now lives
+# in the game's own (::sergame::wtime etc.). A file written before that move
+# holds the old keys but not the new, so carry the clock over once instead of
+# silently resetting a saved time control to the default. A new-format file
+# already names ::sergame::wtime and is left alone.
+#
+# #437 §6 stopped setting and saving those slot keys, so nothing but an old
+# options file can define them now. This block stays for exactly that case: it
+# is the only remaining reader, every read is behind catch, and deleting it
+# would reset the clock of anyone who upgrades from a pre-#437 build.
+if {[file exists $optionsFile]} {
+  set _oldfmtClock 0
+  catch {
+    set _optF [open $optionsFile r]
+    set _optTxt [read $_optF]
+    close $_optF
+    set _oldfmtClock [expr {[string first "::sergame::wtime" $_optTxt] < 0}]
+  }
+  if {$_oldfmtClock} {
+    catch { set ::sergame::wtime  $::uci::uciInfo(wtime1) }
+    catch { set ::sergame::winc   $::uci::uciInfo(winc1) }
+    catch { set ::sergame::btime  $::uci::uciInfo(btime1) }
+    catch { set ::sergame::binc   $::uci::uciInfo(binc1) }
+  }
+}
+
 # myPlayerNames:
 #   List of player name patterns for which the chessboard should be
 #   flipped each time a game is loaded, to show the board from that
@@ -642,6 +680,10 @@ options.store ::userColorSchemes {}
 # was loaded). Registered here so the user's choice survives a restart.
 options.store ::markColor green
 options.store ::markType square
+
+# PGN tag ordering (defaults set above, before the options file was loaded).
+options.store ::pgn::tagOrder
+options.store ::pgn::sortOtherTags
 
 # Migrate the single-book setting without overwriting a newer slot-1 choice.
 if {[info exists ::book::lastBook] && $::book::lastBook ne "" && $::book::lastBook1 eq ""} {
@@ -708,13 +750,14 @@ proc options.write {} {
     foreach i {boardSize boardStyle language ::pgn::showColor \
           ::pgn::indentVars ::pgn::indentComments ::pgn::showPhoto \
           ::pgn::showDiagram \
-          ::pgn::shortHeader ::pgn::boldMainLine ::pgn::stripMarks ::pgn::figurine \
+          ::pgn::shortHeader ::pgn::boldMainLine ::pgn::stripMarks ::pgn::centerMove ::pgn::figurine \
           ::pgn::symbolicNags ::pgn::moveNumberSpaces ::pgn::columnFormat \
           ::pgn::repetitionAlert \
           tree(order) tree(moveDepth) optionsAutoSave ::tree::mask::recentMask \
+          ::tree::mask::autoLoadMask \
           ecoFile suggestMoves showVarPopup showVarArrows showEngineVariationArrows \
-          enginePvDisplayLength \
-          blunderThreshold autoplayDelay animateDelay boardCoords \
+          enginePvDisplayLength enginewin_history \
+          autoplayDelay animateDelay boardCoords \
           moveEntry(AutoExpand) moveEntry(Coord) \
           translatePieces lichessFormat arrowLastMove highlightLastMove highlightLastMoveWidth \
           highlightLastMoveColor highlightLastMoveNag highlightLastMoveEval \
@@ -725,6 +768,7 @@ proc options.write {} {
           exportFlags(column) exportFlags(symbols) \
           exportFlags(htmldiag) exportFlags(convertNullMoves) \
           exportFlags(diagrams) \
+          exportFlags(eol) \
           gameInfo(photos) gameInfo(hideNextMove) gameInfo(wrap) \
           gameInfo(fullComment) gameInfo(showMarks) \
           gameInfo(showMaterial) gameInfo(showFEN) \
@@ -736,21 +780,16 @@ proc options.write {} {
           ::utils::sound::moveSoundOnly ::utils::sound::soundTheme \
           ::sergame::threshold ::sergame::isLimitedAnalysisTime ::sergame::showblunder ::sergame::showblundervalue \
           ::sergame::showevaluation ::sergame::analysisTime ::sergame::useChessClock ::sergame::storeEval \
+          ::sergame::showDigitalClock ::sergame::clockFromGame \
           ::sergame::storeEvalAll \
           ::sergame::chosenOpening ::sergame::chosenEngine ::sergame::useBook ::sergame::bookToUse \
           ::sergame::startFromCurrent ::sergame::coachIsWatching ::sergame::timeMode \
           ::sergame::depth ::sergame::movetime ::sergame::nodes ::sergame::ponder ::sergame::isOpening \
           ::sergame::coachIndex ::sergame::playerColor \
-          ::uci::uciInfo(wtime1) ::uci::uciInfo(winc1) ::uci::uciInfo(btime1) ::uci::uciInfo(binc1) \
-          ::uci::uciInfo(fixeddepth1) ::uci::uciInfo(fixednodes1) ::uci::uciInfo(movetime1) \
+          ::sergame::wtime ::sergame::winc ::sergame::btime ::sergame::binc \
           boardfile_lite boardfile_dark \
           FilterMaxMoves FilterMinMoves FilterStepMoves FilterMaxElo FilterMinElo FilterStepElo \
-          FilterMaxYear FilterMinYear FilterStepYear FilterGuessELO lookTheme ThemePackageFile omarchyAutoTheme autoResizeBoard \
-          isBatchOpening isBatchOpeningMoves isBatch \
-          markTacticalExercises scoreAllMoves \
-          useAnalysisBook annotateWhiteMoves annotateBlackMoves annotationVariationLength \
-          isAnnotateVar isShortAnnotation addScoreToShortAnnotations annotateBlunders\
-          addAnnotatorTag annotateMoves } {
+          FilterMaxYear FilterMinYear FilterStepYear FilterGuessELO lookTheme ThemePackageFile omarchyAutoTheme autoResizeBoard } {
       puts $optionF "set $i [list [set $i]]"
     }
 
@@ -794,6 +833,11 @@ proc options.write {} {
     puts $optionF ""
     foreach i {Regular Menu Small Tiny Fixed} {
       puts $optionF "set fontOptions($i) [list $fontOptions($i)]"
+    }
+    puts $optionF ""
+    # One "set" per entry: safeLoadConfig only aliases plain "set".
+    foreach i [lsort [array names pgnBaseType]] {
+      puts $optionF "set [list pgnBaseType($i)] [list $pgnBaseType($i)]"
     }
     puts $optionF ""
     foreach type [array names initialDir] {
@@ -1009,6 +1053,37 @@ proc options.autoSaveHack {} {
     close $optionF
   }
 }
+
+# Apply the PGN tag-order preference to the C++ writer (a process-wide
+# setting). Called once at startup here, and again from the preferences dialog
+# whenever the order changes.
+proc ::pgn::applyTagOrder {} {
+  sc_game setTagOrder [join $::pgn::tagOrder] $::pgn::sortOtherTags
+}
+::pgn::applyTagOrder
+
+# Apply the PGN move-number spacing preference to the C++ writers (also a
+# process-wide setting). It governs "Export to PGN" and the PGN codec, which
+# rewrites every game when a PGN database is compacted. A variable trace keeps
+# it in step with every checkbutton that edits the preference (Preferences >
+# Moves and the PGN window's own Options menu), so no callback can be
+# forgotten.
+proc ::pgn::applyMoveNumSpace {args} {
+  sc_game setMoveNumSpace $::pgn::moveNumberSpaces
+}
+trace add variable ::pgn::moveNumberSpaces write ::pgn::applyMoveNumSpace
+::pgn::applyMoveNumSpace
+
+# Apply the PGN line-ending preference to the PGN codec as well: when a PGN
+# database is compacted, its games are rewritten with the same terminators as
+# "Export to PGN". "native" is resolved in C++, because only it knows the
+# platform. The Export dialog's combobox and Preferences > PGN Export both
+# write ::exportFlags(eol), so a trace keeps the writer in step.
+proc ::pgn::applyPgnEol {args} {
+  sc_game setPgnEol $::exportFlags(eol)
+}
+trace add variable ::exportFlags(eol) write ::pgn::applyPgnEol
+::pgn::applyPgnEol
 
 
 ###

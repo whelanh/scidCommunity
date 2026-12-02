@@ -8,6 +8,12 @@
 Makefile
 Makefile.bak
 
+# Profile data from "make pgo" (see Makefile.conf): the counters are written
+# next to the objects, and the target removes them when it finishes.
+*.gcda
+*.gcno
+*.gcov
+
 *~
 *.swp
 *.swo
@@ -62,3 +68,10 @@ lucaschess/
 # Python bytecode left by the translation helpers in tcl/lang/.
 __pycache__/
 *.pyc
+
+# Generated translation workbooks (python3 tcl/lang/langtool.py generate).
+translations-*.csv
+
+# Editor symbol indexes (etags/ctags)
+/TAGS
+/tags

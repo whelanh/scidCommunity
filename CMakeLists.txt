@@ -109,8 +109,35 @@ find_package(TCL)
 file(GLOB POLYGLOT_SRC src/polyglot/*.cpp)
 add_library(polyglot ${POLYGLOT_SRC})
 
+# The CTG converter reports errors with exceptions (all caught inside
+# ctg2obr()). The release builds pass -fno-exceptions via CMAKE_CXX_FLAGS, so
+# re-enable exceptions for this one source file; GCC uses the last flag.
+if(NOT MSVC)
+  set_source_files_properties(src/polyglot/ctg2obr.cpp PROPERTIES COMPILE_OPTIONS "-fexceptions")
+endif()
+
 # scidCommunity
 file(GLOB SCID_SRC src/*.h src/*.cpp)
+
+# CQL (Chess Query Language) engine, imported from Scid vs. PC.
+# src/cql/ is a subdirectory, so the non-recursive glob above skips it.
+file(GLOB CQL_SRC src/cql/*.cpp)
+list(APPEND SCID_SRC ${CQL_SRC})
+# The engine's #ifdef INTEGRATED branch is the library version (CqlMatchGame),
+# as opposed to the STANDALONE command line program.
+set_source_files_properties(${CQL_SRC} PROPERTIES COMPILE_DEFINITIONS INTEGRATED)
+# The engine has been updated to C++20 style and compiles warning-free with the
+# same flags as the rest of the tree, so it needs no -Wno-* suppressions and no
+# relaxed MSVC string-literal check.
+#
+# -frtti: the engine dispatches on dynamic_cast<>() throughout. The release
+# packages pass -fno-rtti in CMAKE_CXX_FLAGS (see the ctg2obr() note above and
+# .github/workflows/release.yml), so re-enable RTTI for these files only; GCC
+# honours the last flag on the command line.
+if(NOT MSVC)
+  set_source_files_properties(${CQL_SRC} PROPERTIES COMPILE_OPTIONS "-frtti")
+endif()
+
 if(MSVC)
   add_executable(scidCommunity WIN32 ${SCID_SRC} resources/win/scid.rc resources/win/scid.manifest
     src/tkdnd/win/TkDND_OleDND.cpp src/tkdnd/win/OleDND.h)
@@ -124,7 +151,7 @@ else()
   target_link_libraries(scidCommunity PRIVATE ${X11_LIBRARIES})
 endif()
 set_property(TARGET scidCommunity PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE True)
-target_include_directories(scidCommunity PRIVATE ${TCL_INCLUDE_PATH} ${TK_INCLUDE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/src/external)
+target_include_directories(scidCommunity PRIVATE ${TCL_INCLUDE_PATH} ${TK_INCLUDE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/src/external ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(scidCommunity PRIVATE polyglot ${CMAKE_THREAD_LIBS_INIT} ${TCL_LIBRARY} ${TK_LIBRARY})
 
 option(SPELLCHKVALIDATE "Verify the integrity of spelling files" OFF)
@@ -150,9 +177,14 @@ install(DIRECTORY bitmaps DESTINATION share/scid)
 install(DIRECTORY books DESTINATION share/scid)
 install(DIRECTORY html DESTINATION share/scid)
 install(DIRECTORY img DESTINATION share/scid)
+# The Woodpecker trainer's bundled puzzles; manifest.csv is for review only.
+install(DIRECTORY puzzles DESTINATION share/scid
+        FILES_MATCHING PATTERN "set-*.pgn" PATTERN "marks.tsv" PATTERN "Copyright.txt")
 install(DIRECTORY scripts DESTINATION share/scid)
 install(DIRECTORY sounds DESTINATION share/scid)
 install(DIRECTORY tcl DESTINATION share/scid)
+# The licence, and the notices of ported code that must travel with binaries.
+install(FILES COPYING docs/third-party-notices.md DESTINATION share/scid)
 
 # Install desktop file, appdata, and icons
 # Rasterised PNG icons are installed instead of the scalable SVG. flatpak-builder
@@ -175,4 +207,9 @@ endif()
 option(GTEST "Build unit tests" OFF)
 if(GTEST)
   add_subdirectory(gtest)
+endif()
+
+option(TREE_BENCH "Build the tree window performance benchmark" OFF)
+if(TREE_BENCH)
+  add_subdirectory(bench)
 endif()

@@ -12,12 +12,13 @@ While it maintains compatibility with the original Scid database formats, **scid
 
 *Most recent changes:*
 
-1. Thanks to [TBergh98](https://github.com/TBergh98), scidCommunity can now publish games straight to a Lichess study (one chapter per game). Select one or more games in the **Game List**, right-click and choose *Publish to Lichess study*, or use **Tools/Publish Current Game to Lichess Study**. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/454)
-2. Based on a [user request](https://github.com/whelanh/scidCommunity/discussions/441), users have more choices for move sounds. Sounds include those provided by Lichess.
-3. Thanks to the significant original work done by [David Crandall](https://github.com/Triquetra), scidCommunity has a new *Game Review* feature in the **Engine Window**.  The annotation and review it provides is a major improvement over the old cp-drop based approach.  Users should read the [Discussion](https://github.com/whelanh/scidCommunity/discussions/442) for detailed information.
-4. A user requested the ability to search for a specific word in any game comments in a database (including comments in variations). This has now been implemented and is available under the **Search** menu. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/358)
-5. Ctrl + Shift + A from an **Engine Window** instantly adds all the scores and annotations that were already generated from the score graph to the PGN.  Ctrl + Z undoes the same action. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/357)
-6. The **marker palette** colour and type are now remembered across restarts instead of reverting to green.
+- Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now import `.2cbh` and classic `.cbh` ChessBase databases and convert folders of PGN or ChessBase files into Scid databases. ([PR #570](https://github.com/whelanh/scidCommunity/pull/570))
+- Thanks to [Erik Borgbjerg](https://github.com/eborgbjerg), Header, Board and Moves searches can now run across all open databases, with progress and cancellation. ([PR #571](https://github.com/whelanh/scidCommunity/pull/571))
+- Thanks to [Hugh Whelan](https://github.com/whelanh), the ICCF and LSS game windows now include an **Evaluate** action that generates engine-selected moves for eligible **Your Turn** games. ([PR #572](https://github.com/whelanh/scidCommunity/pull/572))
+- Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity now makes the "Woodpecker" chess training method available under the **Play** menu. See [Discussions](https://github.com/whelanh/scidCommunity/discussions/528) for details on this new feature. 
+- Thanks to [David Crandall](https://github.com/Triquetra), scidCommunity has adopted the CQL (Chess Query Language) for database searches starting with code from *Scid Vs. PC*. That includes *Scid Vs. PC*'s excellent interface with tabs for building CQL queries with checkboxes. The code has been modernized and significanlty sped up using parallel CPUs when available. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/527)
+- Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now publish games straight to a Lichess study (one chapter per game). Select one or more games in the **Game List**, right-click and choose *Publish to Lichess study*, or use **Tools/Publish Current Game to Lichess Study**. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/454)
+
 
 
 <details>
@@ -25,51 +26,56 @@ While it maintains compatibility with the original Scid database formats, **scid
 
 <br>
 
-6. Lichess-style hot keys have been implemented that allow users to quickly change arrow colors and square marker colors on the chessboard. This was an excellent user suggestion. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/312) In the same spirit, pressing the **spacebar** now plays the engine's best move (the first line when MultiPV is active) in the **Engine** and **Analysis** windows, and on the main board when an engine is running.
-7. "Color picker" buttons have been added to **Options/Preferences/Chessboard** Light and Dark Squares so users can easily replicate chessboard colors they find on-line or in other programs. This user-requested feature is described in  [Discussions/Announcements](https://github.com/whelanh/scidCommunity/discussions/304)
-8. A [user requested](https://github.com/whelanh/scidCommunity/discussions/283) the ability to change comment colors, font, size etc. This is now possible with a new *Format* button in the **Comment Editor** window. Along with that, users can now export formatted PGNs to .rtf files (and import them as well).
-9. Based on a [user requst](https://github.com/whelanh/scidCommunity/discussions/282), the **Player Name** setup from Scid vs. PC has been adopted and is available under the **Options** menu.
-10. Thanks to a [user request](https://github.com/whelanh/scidCommunity/discussions/264), you can now choose to view multiple opening books (up to 3) in the Book Window.
-12. New [feature](https://github.com/whelanh/scidCommunity/discussions/231)  added under the Play menu that integrates playing on the Lechenicher SchachServer (LSS) and on the ICCF server.
-12. Based on a [user request](https://github.com/whelanh/scidCommunity/discussions/225), NAG annotations present in your database can be shown in the Tree View if you click the "Annotations" check box. If you right-click a move in the Tree View with an annotation symbol, you can populate a new Game List with just games with a NAG symbol for that move.
-13. Drag and drop of database, PGN, and .epd files is [now available](https://github.com/whelanh/scidCommunity/discussions/209). Drag files to either the Board display window or the PGN Window.
-14. A long list of chess engines provided by [Lucas Chess](https://github.com/lukasmonk/lucaschessR6) can now be installed with a button click in the **Tools/Configure Engines** window by pressing the new "Lucas Chess" button.
-15. Based on a [user request](https://github.com/whelanh/scidCommunity/discussions/188), a dedicated **.epd analysis window** is now [available](https://github.com/whelanh/scidCommunity/discussions/192) (and opens automatically when you open an .epd file).
-16. Based on a [user request](https://github.com/whelanh/scidCommunity/discussions/176), it is now possible to open an arbitrarily large number of **Analysis Windows** by double clicking the engines in the **Configure Engines** or **Analysis Window..** pop up dialogs.
-17. Daily chess puzzle and more puzzles from Lichess with the new [**Lichess Puzzles**](https://github.com/whelanh/scidCommunity/discussions/167) feature under the **Play** menu.
-18. New [engine vs. engine tournament feature](https://github.com/whelanh/scidCommunity/discussions/162) and [PGN Viewer](https://github.com/whelanh/scidCommunity/discussions/161) adopted from [Uwe Klimmek](https://codeberg.org/scid/scid) 
-19. Thanks to a [user suggestion](https://github.com/whelanh/scidCommunity/discussions/123), a new **Lichess OpenExplorer** button has been added to the **PGN Window** that provides access to the Lichess Opening Explorer data from the Masters, Lichess, and Player databases.
-20. For games with `[%clk ]` time comments, a new **Tools/Time Analysis** [feature](https://github.com/whelanh/scidCommunity/discussions/59) charts clock time remaining and time used per move.
-21. Lichess-based calculation of White and Black's "Game Accuracy" [included](https://github.com/whelanh/scidCommunity/discussions/49) in the upper left of the engine score graph in the **Engine Window**.
-22. Thanks to a well thought out and detailed [user proposal](https://github.com/whelanh/scidCommunity/discussions/32), developers can now access Scid databases directly in their code using scidCommunity's new headless API.  More documentation can be found in the /docs folder.
-23. Users can now see up to 4 half-move sequences in the **Tree Window**   The user's preferred Tree Window move depth can be saved under **Options/Preferences/Moves**
-24. Updated language translations in **Options/Language** and added Chinese, Turkish, Serbian Cyrillic, Japanese and Romanian translation files.
-25. Based on [user request](https://github.com/whelanh/scidCommunity/discussions/26), now down-arrow enters a variation in the PGN Window, up-arrow returns to main line.  Right-arrow moves forward in both main line and variation.
-26. Based on user request, adopted Lichess/ChessBase format for arrows and symbols as the default. User can revert to old Scid format in Options/Preferences/Moves if they want.
-27. Add multi-colored arrows for engine analysis in Engine and Analysis windows. Top 3+ engine moves with color-coded arrows: green (Best), yellow (2nd), red (3rd+)
-28. Add 2 fold and 3 fold repetition detection to the PGN Window (including when new moves are added).
-29. Eliminated the dependence on the old Phalanx/Toga engines formerly needed to use the "Play/Tactical Game" feature.
-30. Improved "Best Games" button in the Tree View to honor the state of the all_games checkbox
-31. Connected the new Lichess 7-man table base lookup to the **Finish Game** feature in the **Analysis Engine** window so auto-play doesn't go on longer than necessary. Also **Finish Game** now allows simultaneous time and depth limits on the engines used.
-32. Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/9) to allow opening Lichess broadcast tournament games.  If a game is ongoing, it will be updated every minute.
-33. Based on [user request](https://github.com/whelanh/scidCommunity/discussions/12), user can now limit the length of variations in the Analysis Engine annotation function.
-34. Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/13) to allow users to easily import their Lichess and chess.com games.
-35. Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/10) for better handling of long comments in the Game Info window.
-36. New light colored buttons added for use in the Engine and Analysis windows when using "dark" and "cobalt2" themes. 
-37. New (optional) "Sand" and "cobalt2" themes. Additionally, 13 polished TTK themes (6 dark, 7 light) with custom widget styling by [Uwe Klimmek](https://codeberg.org/scid/ttk-themes) are bundled, along with matching dark toolbar icons.
-38. New buttons in the **PGN Window**:
+- Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now read ChessBase-style opening books. Load a CTG book converted to the open OpenBook Rich (`.obr`) format and the **Book Window** shows games, frequency, score, ratings, performance and the author's coloured moves for every move, as ChessBase does. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/465) For users who would like to convert a CTG book file to an `.obr` file, there is a new item in the *Tools* menu called *Convert CTG to OBR...* authored by TBergh98 that will do this for you. HIARCS offers some [free CTG opening books](https://www.hiarcs.com/chess-opening-book-free.html) if you want to experiment with this.
+- Based on a [user request](https://github.com/whelanh/scidCommunity/discussions/441), users have more choices for move sounds. Sounds include those provided by Lichess.
+- Thanks to the significant original work done by [David Crandall](https://github.com/Triquetra), scidCommunity has a new *Game Review* feature in the **Engine Window**.  The annotation and review it provides is a major improvement over the old cp-drop based approach.  Users should read the [Discussion](https://github.com/whelanh/scidCommunity/discussions/442) for detailed information.
+- A user requested the ability to search for a specific word in any game comments in a database (including comments in variations). This has now been implemented and is available under the **Search** menu. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/358)
+- Ctrl + Shift + A from an **Engine Window** instantly adds all the scores and annotations that were already generated from the score graph to the PGN.  Ctrl + Z undoes the same action. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/357)
+- The **marker palette** colour and type are now remembered across restarts instead of reverting to green.
+- Lichess-style hot keys have been implemented that allow users to quickly change arrow colors and square marker colors on the chessboard. This was an excellent user suggestion. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/312) In the same spirit, pressing the **spacebar** now plays the engine's best move (the first line when MultiPV is active) in the **Engine** and **Analysis** windows, and on the main board when an engine is running.
+- "Color picker" buttons have been added to **Options/Preferences/Chessboard** Light and Dark Squares so users can easily replicate chessboard colors they find on-line or in other programs. This user-requested feature is described in  [Discussions/Announcements](https://github.com/whelanh/scidCommunity/discussions/304)
+- A [user requested](https://github.com/whelanh/scidCommunity/discussions/283) the ability to change comment colors, font, size etc. This is now possible with a new *Format* button in the **Comment Editor** window. Along with that, users can now export formatted PGNs to .rtf files (and import them as well).
+- Based on a [user requst](https://github.com/whelanh/scidCommunity/discussions/282), the **Player Name** setup from Scid vs. PC has been adopted and is available under the **Options** menu.
+- Thanks to a [user request](https://github.com/whelanh/scidCommunity/discussions/264), you can now choose to view multiple opening books (up to 3) in the Book Window.
+- New [feature](https://github.com/whelanh/scidCommunity/discussions/231)  added under the Play menu that integrates playing on the Lechenicher SchachServer (LSS) and on the ICCF server.
+- Based on a [user request](https://github.com/whelanh/scidCommunity/discussions/225), NAG annotations present in your database can be shown in the Tree View if you click the "Annotations" check box. If you right-click a move in the Tree View with an annotation symbol, you can populate a new Game List with just games with a NAG symbol for that move.
+- Drag and drop of database, PGN, and .epd files is [now available](https://github.com/whelanh/scidCommunity/discussions/209). Drag files to either the Board display window or the PGN Window.
+- A long list of chess engines provided by [Lucas Chess](https://github.com/lukasmonk/lucaschessR6) can now be installed with a button click in the **Tools/Configure Engines** window by pressing the new "Lucas Chess" button.
+- Based on a [user request](https://github.com/whelanh/scidCommunity/discussions/188), a dedicated **.epd analysis window** is now [available](https://github.com/whelanh/scidCommunity/discussions/192) (and opens automatically when you open an .epd file).
+- Based on a [user request](https://github.com/whelanh/scidCommunity/discussions/176), it is now possible to open an arbitrarily large number of **Analysis Windows** by double clicking the engines in the **Configure Engines** or **Analysis Window..** pop up dialogs.
+- Daily chess puzzle and more puzzles from Lichess with the new [**Lichess Puzzles**](https://github.com/whelanh/scidCommunity/discussions/167) feature under the **Play** menu.
+- New [engine vs. engine tournament feature](https://github.com/whelanh/scidCommunity/discussions/162) and [PGN Viewer](https://github.com/whelanh/scidCommunity/discussions/161) adopted from [Uwe Klimmek](https://codeberg.org/scid/scid) 
+- Thanks to a [user suggestion](https://github.com/whelanh/scidCommunity/discussions/123), a new **Lichess OpenExplorer** button has been added to the **PGN Window** that provides access to the Lichess Opening Explorer data from the Masters, Lichess, and Player databases.
+- For games with `[%clk ]` time comments, a new **Tools/Time Analysis** [feature](https://github.com/whelanh/scidCommunity/discussions/59) charts clock time remaining and time used per move.
+- Lichess-based calculation of White and Black's "Game Accuracy" [included](https://github.com/whelanh/scidCommunity/discussions/49) in the upper left of the engine score graph in the **Engine Window**.
+- Thanks to a well thought out and detailed [user proposal](https://github.com/whelanh/scidCommunity/discussions/32), developers can now access Scid databases directly in their code using scidCommunity's new headless API.  More documentation can be found in the /docs folder.
+- Users can now see up to 4 half-move sequences in the **Tree Window**   The user's preferred Tree Window move depth can be saved under **Options/Preferences/Moves**
+- Updated language translations in **Options/Language** and added Chinese, Turkish, Serbian Cyrillic, Japanese and Romanian translation files.
+- Based on [user request](https://github.com/whelanh/scidCommunity/discussions/26), now down-arrow enters a variation in the PGN Window, up-arrow returns to main line.  Right-arrow moves forward in both main line and variation.
+- Based on user request, adopted Lichess/ChessBase format for arrows and symbols as the default. User can revert to old Scid format in Options/Preferences/Moves if they want.
+- Add multi-colored arrows for engine analysis in Engine and Analysis windows. Top 3+ engine moves with color-coded arrows: green (Best), yellow (2nd), red (3rd+)
+- Add 2 fold and 3 fold repetition detection to the PGN Window (including when new moves are added).
+- Eliminated the dependence on the old Phalanx/Toga engines formerly needed to use the "Play/Tactical Game" feature.
+- Improved "Best Games" button in the Tree View to honor the state of the all_games checkbox
+- Connected the new Lichess 7-man table base lookup to the **Finish Game** feature in the **Analysis Engine** window so auto-play doesn't go on longer than necessary. Also **Finish Game** now allows simultaneous time and depth limits on the engines used.
+- Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/9) to allow opening Lichess broadcast tournament games.  If a game is ongoing, it will be updated every minute.
+- Based on [user request](https://github.com/whelanh/scidCommunity/discussions/12), user can now limit the length of variations in the Analysis Engine annotation function.
+- Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/13) to allow users to easily import their Lichess and chess.com games.
+- Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/10) for better handling of long comments in the Game Info window.
+- New light colored buttons added for use in the Engine and Analysis windows when using "dark" and "cobalt2" themes. 
+- New (optional) "Sand" and "cobalt2" themes. Additionally, 13 polished TTK themes (6 dark, 7 light) with custom widget styling by [Uwe Klimmek](https://codeberg.org/scid/ttk-themes) are bundled, along with matching dark toolbar icons.
+- New buttons in the **PGN Window**:
       - *Table Base* looks up current position in the Lichess endgame table base
       - *chess.com* uploads the current game to Chess.com
       - *lichess.org* uploads the current game to Lichess.org
       - *chessdb Engine Tree* opens the current position in chessdb.cn's tree of engine evaluaitons
       - *Lichess Eval* gets any engine evaluations stored on Lichess for the current position (see the Lichess API for more detail)
       - *Lichess OpenExplore* retrieves data from Lichess's Opening Explorer for the current position  
-39. A new **`Download TWIC Games`** option under the **`Tools`** menu that downloads' the most recent weekly games from [TWIC](https://theweekinchess.com/twic) and brings them into scidCommunity for filtering, merging with your database etc.
-40. The **Engine** windows have been enhanced:
+- A new **`Download TWIC Games`** option under the **`Tools`** menu that downloads' the most recent weekly games from [TWIC](https://theweekinchess.com/twic) and brings them into scidCommunity for filtering, merging with your database etc.
+- The **Engine** windows have been enhanced:
       - New depth and move time input windows for limiting an engine's calculations. If users choose to use Scid's **Save Options**, the inputs will be saved as the defaults for future use.
       - Thanks to a [user suggestion](https://github.com/whelanh/scidCommunity/discussions/38), the Engine Window upper panel now pre-populates with stored evaluations from Lichess if they are available and it caches local engine results if they get to a deeper level than the pre-populated PVs.
-      - New *Auto Comment* button attempts to inject a meaningful comment for the current move from AI, while *Game Comment* button will provide comments for moves that have annotations and a game summary. Game Comment needs an AI provider and a model first: choose Gemini, DeepSeek, Ollama Cloud, any OpenAI-compatible endpoint, a local server or OpenCode Console once in its Settings dialog. With none selected it writes no prose, and no commentary request leaves the machine until one is chosen. Ollama Cloud is a named channel because its hosted service keeps the native API at `https://ollama.com/api` and the OpenAI-compatible one at `https://ollama.com/v1` — and `/api` is the root people paste, which answers 404 on every `/v1` path — so the settings ask for a key and a model, never for that URL. The channel itself speaks the native API (`api/chat`, `api/tags`): the compatibility layers are documented subsets of it, the answer arrives in `message.content` with any thinking kept in its own field, and `api/tags` says which models can chat at all, so a decision-only model is never offered. A request that fails now reports the HTTP status and the endpoint's own message (a redirect, a 401 with no key sent, a body that is not a chat reply), so a wrong URL no longer looks like a wrong model name.
-41. The **Header Search** dialogue has been improved with the addition of a new "Layouts" button at the lower left. This button replaces a "Save" button that has been disabled for years. The new button allows users to name, save and load sets of search parameters they use frequently.
+- The **Header Search** dialogue has been improved with the addition of a new "Layouts" button at the lower left. This button replaces a "Save" button that has been disabled for years. The new button allows users to name, save and load sets of search parameters they use frequently.
       - The hotkey Alt + s has been added to invoke the Search button.
       - An "Invert Search" button has been added that allows you to filter OUT all games that DO meet the criteria entered (see more [here](https://github.com/whelanh/scidCommunity/discussions/67)).
 
@@ -94,6 +100,8 @@ While it maintains compatibility with the original Scid database formats, **scid
 
 ## 💽 Releases
 Check latest **[Releases](https://github.com/whelanh/scidCommunity/releases)** for a deb, rpm, a Windows exe, a MacOS and AppImage installable package.  The deb has been tested against Ubuntu 24, the rpm against Fedora Rawhide, the AppImage against Fedora Kinoite (Rawhide) and the exe file against a Windows 11 virtual machine. The Mac version appears to be blocked by Apple's security protocols.  However if you build it yourself on a Mac (see below), you can run it by invoking it from the terminal. 
+
+Every release is described in plain language, together with the changes it brought and the contributors behind them, in the [Changelog](Changelog.md).
 
 Linux users can install scidCommunity from [Flathub](https://flathub.org/en/apps/io.github.whelanh.scidCommunity), however the Flathub update process is slower. The Flatpak is installed with limited access to your file system.  You will probably want to grant it access to your home directories for storing preferences and accessing your stored database.  You can do that with the **Flatseal** flatpak, or with the terminal command `flatpak override --user io.github.whelanh.scidCommunity --filesystem=home` or `flatpak override --user io.github.whelanh.scidcommunity --filesystem=/path/to/directory`
 
@@ -147,17 +155,46 @@ make -j$(nproc)
 sudo make install
 ```
 
+#### Profile-guided build (`make` only)
+```sh
+./configure
+make pgo
+```
+`make pgo` builds the binary with instrumentation, runs the headless CQL
+benchmark to record which paths a search actually takes, and rebuilds with that
+profile. The result is a normal `-O3` binary; the profile only improves inlining
+and code layout. `PGO_TRAIN` overrides the training run, for example
+`make pgo PGO_TRAIN="./scidCommunity tests/cql/bench.tcl tests/tcl/search_moves.pgn 100000 1000"`.
+The training run opens no window but the binary initialises Tk, so a machine
+with no X server should wrap it: `PGO_TRAIN="xvfb-run -a ./scidCommunity ..."`.
+
 ## Contributors
 
 - **[Hugh Whelan](https://github.com/whelanh)** — maintainer
 - **[Venkat Krishnamurthy](https://github.com/kayvee42)** — focuses on the macOS version (build, packaging and platform fixes) and redesigned the PGN Window buttons
-- **[David Crandall](https://github.com/Triquetra)** — AI provider channels for Game Comment (local, OpenAI-compatible and OpenCode models) and the game review feature in progress
-- **[TBergh98](https://github.com/TBergh98)** — designed the Lichess study publishing feature
+- **[David Crandall](https://github.com/Triquetra)** — AI provider channels for Game Comment (local, OpenAI-compatible and OpenCode models) and the game review feature.  He has also added other new features like CQL search, and he has taken the lead on simplifying scidCommunity to use one engine mode protocol. Along the way he has cleaned up a significant amount of obsolete and/or inconsistent code.
+- **[Tommaso Bergamasco](https://github.com/TBergh98)** — designed the Lichess study publishing feature, the OpenBook Rich (.obr) opening-book reader, and the CTG to .obr converter. He is also the creator of the "Woodpecker" training module under the **Play** menu and has contributed to Tree View loading speedups.
+- **[Szustan](https://github.com/Szustan)** - Has faithfully maintained the Polish language translation file throughout the many changes in scidCommunity.
+- **[Ejner Borgbjerg](https://github.com/eborgbjerg)** — Danish interface translation.
+- **[daSilva65](https://github.com/daSilva65)** - Portuguese translation.
+- **[IttacusFc](https://github.com/IttacusFc)** - French translation
+
+### Translations
+
+The interface is translated in `tcl/lang/`, one catalogue per language, and the
+language is added to the **Options → Language** menu by `addLanguage` in
+`tcl/language.tcl`. A catalogue does not have to be complete: any key it leaves
+out falls back to English, so a language can grow over time. If you would like
+to add a language or keep an existing one in step, see
+[docs/ADDING_A_LANGUAGE.md](docs/ADDING_A_LANGUAGE.md) for the files to change,
+the maintenance tools and the checks to run. Native speakers can review their
+catalogue in one spreadsheet instead of editing Tcl: see
+[tcl/lang/LANGTOOL.md](tcl/lang/LANGTOOL.md).
 
 
 ### Acknowledgements
 
-Thanks to [Uwe Klimmek](https://codeberg.org/scid/scid) for the [scid](https://codeberg.org/scid/scid) source code from his fork which is responsible for the enhanced look of the buttons below the Chessboard, the engine settings dialog, and PGN Viewer.  Thanks also to [@steveannus](https://github.com/steveannus) and the *Scid vs. PC* codebase for features adopted like *My Player Names* and the ability to view multiple books in the **Book Window**.
+Thanks to [Uwe Klimmek](https://codeberg.org/scid/scid) for the [scid](https://codeberg.org/scid/scid) source code from his fork which is responsible for the enhanced look of the buttons below the Chessboard, the engine settings dialog, and PGN Viewer.  Thanks also to [@steveannus](https://github.com/steveannus) and the *Scid vs. PC* codebase for features adopted like *My Player Names*, the ability to view multiple books in the **Book Window** and the CQL search code.
 
 
 

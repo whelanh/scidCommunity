@@ -70,8 +70,6 @@ menuText N EditFirst "Maak hoofdvariant" 5 \
   {Maak deze variant de eerste in de lijst}
 menuText N EditMain "Variatie op hoofdvariant" 13 \
    {Promoveerd de variant als hoofdvariant}
-menuText N EditTrial "Probeer variatie" 0 \
-  {Start/stop proefmodus, voor het testen van een idee op het bord}
 menuText N EditStrip "Verwijder analyse" 2 {Verwijder commentaar of varianten uit deze partij}
 menuText N EditUndo "Ongedaan" 0 {Maak laatset verandering ongedaan}
 menuText N EditRedo "Opnieuw uitvoeren" 0 {Voer de laatste spelwijziging opnieuw uit}
@@ -136,6 +134,7 @@ menuText N PlayTournament "Toernooi spelen..." 0 \
 menuText N Search "Selecteren" 0
 menuText N SearchReset "Alle partijen" 0 \
   {Reset filter en toon alle partijen}
+menuText N SearchResetAll "Reset filters in alle geopende databases" 0 {Neem elk spel op in het filter van elke open database}
 menuText N SearchNegate "Selectie omdraaien" 9 \
   {Draai filter om en toon de andere partijen uit de databse}
 menuText N SearchCurrent "Zoek huidige stelling" 5 \
@@ -144,6 +143,8 @@ menuText N SearchHeader "Partijgegevens..." 5 \
   {Zoek op speciale informatie: speler, evenement enz.}
 menuText N SearchMaterial "Materiaal/Kenmerken..." 0 \
   {Zoek op patroon: bord, materiaal enz.}
+menuText N SearchMoves "Beweegt..." 0 {Zoek naar een reeks zetten in de hoofdlijn}
+menuText N SearchCQL "CQL..." 0 {Zoeken met een Chess Query Language-query}
 menuText N SearchComments "Zoek opmerkingen..." 0 {Zoek de commentaren van de games in het huidige filter}
 menuText N SearchUsing "Zoekopties" 0 \
   {Zoek met gebruikmaking van opgeslagen opties}
@@ -230,16 +231,15 @@ menuText N ToolsTracker "Stuk Spoorvolger "  0 {Open het Stuk Spoorvolger venste
 menuText N ToolsTraining "Training"  0 {Training gereedschappen (taktiek, openingen,...) }
 menuText N ToolsPlayVsEngine "Speel versus motor"  0 {Speel een spel tegen een schaakengine}
 menuText N ToolsTrainOpenings "Openingen "  0 {Repertoriumtraining}
-menuText N ToolsTrainReviewGame "Herspeel Partij"  0 {Zoek de zetten gespeeld in een partij}
 menuText N ToolsTrainTactics "Tactiek "  0 {Los tactische stellingen op }
-menuText N ToolsTrainCalvar "Berekenen van varianten"  0 {Training in het berekenen van varianten}
 menuText N ToolsTrainFindBestMove "Vind de beste zet"  0 {Vind de beste zet}
 menuText N ToolsTrainFics "Speel op het internet"  0 {Speel of freechess.org}
 menuText N ToolsEngineTournament "Motor toernooi"  0 {Start een toernooi tussen schaakmotoren}
 menuText N ToolsTimeAnalysis "Tijdanalyse" 0 {Toon de kloktijdgrafiek voor het huidige spel}
 menuText N ToolsBookTuning "Openingenboek afstemming " 0 {Openingenboek afstemming}
+menuText N ToolsCtgConvert "Converteer CTG naar OBR..." 0 {Converteer een ChessBase CTG-boek naar een OpenBook Rich (.obr)-boek}
 menuText N ToolsRapidAnnotate "Annoteer vanuit de scoregrafiek" 0 {Schrijf de evaluaties en annotaties van de enginescoregrafiek in het huidige spel (Ctrl+Shift+A)}
-menuText NL ToolsDownloadTWIC "Download TWIC-spelletjes" 0 {Download de nieuwste The Week In Chess (TWIC)-partijen}
+menuText N ToolsDownloadTWIC "Download TWIC-spelletjes" 0 {Download de nieuwste The Week In Chess (TWIC)-partijen}
 menuText N ToolsConnectHardware "Verbind Hardware" 0 {Verbind externe hardware}
 menuText N ToolsConnectHardwareConfigure "Configureer..." 0 {Configureer externe hardware en verbinding}
 menuText N ToolsConnectHardwareNovagCitrineConnect "Verbind Novag Citrine" 0 {Verbind Novag Citrine}
@@ -273,6 +273,8 @@ menuText N ToolsImportOne "Een PGN partij importeren..." 4 \
   {Importeer PGN partij}
 menuText N ToolsImportFile "PGN database importeren..." 4 \
   {Importeer PGN bestand}
+menuText N ToolsConvertFolder "Converteer een map naar Scid-databases..." 0 \
+  {Creëer een Scid-database van elk PGN- en ChessBase-bestand in een map}
 menuText N FileImportRTF "RTF-game importeren..." 0 \
   {Importeer een game vanuit een RTF-bestand gemaakt door scidCommunity}
 menuText N ToolsStartEngine1 "Start engine 1" 0  {Start engine 1}
@@ -282,6 +284,7 @@ menuText N ToolsCaptureBoard "Huidig ??bord vastleggen..." 5  {Sla het huidige b
 # Play menu
 menuText N Play "Speel" 0
 menuText N LichessPuzzles "Lichess-puzzels" 0 {Los Lichess-puzzels interactief op}
+menuText N Woodpecker "Specht-methode" 0 {Train tactieken in cycli: dezelfde set, elke keer sneller}
 
 # --- Correspondence Chess
 menuText N CCResign "Geef op" 0 {Geef op (niet via e-mail)}
@@ -298,6 +301,8 @@ translate N OptionsBGW {Selecteer het texture voor de vakken}
 translate N OptionsBoardGraphicsText {Selecteer graphische bestanden voor de witte en de zwarte vakken:}
 menuText N OptionsBoardNames "Mijn Spelersnamen ..." 0 {Bewerk mijn spelersnamen} ;
 menuText N OptionsExport "Export" 1 {Wijzig tekst export opties}
+menuText N OptionsExportPGNText "PGN-bestandstekst" 0
+menuText N OptionsExportHTMLText "HTML-bestandstekst" 0
 menuText N OptionsFonts "Lettertypes" 0 {Wijzig lettertype}
 menuText N OptionsFontsRegular "Standaard" 0 {Wijzig het standaard lettertype}
 menuText N OptionsFontsMenu "Menu" 0 {Wijzig het menu lettertype}
@@ -341,6 +346,7 @@ menuText N OptionsMovesGlossOfDanger "Kleurgecodeerde glans van gevaar" 0 {Schak
 translate N OptionsGlistWheelRows {Rijen per wielinkeping}
 translate N OptionsMovesTreeDepth {Standaard boomvenster Verplaatsingsdiepte}
 translate N OptionsMovesEnginePvLength {Motor-PV-weergavelengte}
+translate N OptionsMovesEngineHistory {Toon de zoekgeschiedenis van de motor}
 menuText N OptionsNumbers "Getalformaat" 5 \
   {Kies de manier waarop getallen te zien zijn}
 menuText N OptionsTheme "Theme" 0 {Verander het uitzicht van de interface}
@@ -350,6 +356,7 @@ menuText N OptionsResources "Bronnen..." 0 {Kies bronbestanden en -mappen}
 menuText N OptionsWindowsDock "Veranker de vensters" 0 {Veranker de vensters}
 menuText N OptionsWindowsSaveLayout "Opmaak opslaan" 0 {Opmaak opslaan}
 menuText N OptionsWindowsRestoreLayout "Opmaak herstellen" 0 {Opmaak herstellen}
+menuText N OptionsLayoutDefault "1 (standaard)" 0
 menuText N OptionsWindowsShowGameInfo "Toon de informatie over de partij" 0 {Toon de informatie over de partij}
 menuText N OptionsWindowsAutoLoadLayout "Auto laad eerste layout" 0 {Auto laad eerste layout bij opstarten}
 menuText N OptionsECO "ECO data laden" 0 \
@@ -487,9 +494,9 @@ translate N LichessPuzzlesHintMsg {Kijk naar het stuk op %s.}
 translate N LichessPuzzlesSolutionMsg {Oplossing:\n%s}
 translate N LichessPuzzlesDifficulty {Moeilijkheidsgraad:}
 translate N LichessPuzzlesDiffEasiest {Makkelijkst}
-translate N LichessPuzzlesDiffEasiestThenNormal {Makkelijkst, dan normaal}
+translate N LichessPuzzlesDiffEasier {Makkelijker}
 translate N LichessPuzzlesDiffNormal {Normaal}
-translate N LichessPuzzlesDiffNormalThenHardest {Normaal, daarna het moeilijkst}
+translate N LichessPuzzlesDiffHarder {Moeilijker}
 translate N LichessPuzzlesDiffHardest {Het moeilijkst}
 translate N LichessPuzzlesColor {Speel als:}
 translate N LichessPuzzlesNextColor {Volgende puzzelkleur:}
@@ -505,6 +512,233 @@ translate N LichessPuzzlesClock {Klok}
 translate N LichessPuzzlesRated {Beoordeeld}
 translate N LichessPuzzlesGame {Spel}
 translate N LichessPuzzlesNoNew {Er zijn geen nieuwe puzzels gevonden voor deze instellingen.\n\nProbeer het thema, de moeilijkheidsgraad of de puzzelkleur te wijzigen.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate N WoodpeckerTitle {Specht-methode}
+translate N WoodpeckerColName {Set}
+translate N WoodpeckerColExercises {Oefeningen}
+translate N WoodpeckerColCycle {Cyclus}
+translate N WoodpeckerColProgress {Deze cyclus}
+translate N WoodpeckerColLast {Laatste sessie}
+translate N WoodpeckerColDays {Dagen}
+translate N WoodpeckerColTime {Tijd oplossen}
+translate N WoodpeckerColResults {opgelost/mislukt}
+translate N WoodpeckerColPct {Scoren}
+translate N WoodpeckerColDate {Datum}
+translate N WoodpeckerColDuration {Duur}
+translate N WoodpeckerColPoints {Punten}
+translate N WoodpeckerNew {Nieuw setje...}
+translate N WoodpeckerOpenDatabase {Open puzzeldatabase}
+translate N WoodpeckerTrain {Trein}
+translate N WoodpeckerEvaluate {Evalueer...}
+translate N WoodpeckerStats {Statistieken}
+translate N WoodpeckerDelete {Verwijderen}
+translate N WoodpeckerContinue {Doorgaan (invoeren)}
+translate N WoodpeckerSessionOptions {Sessie}
+translate N WoodpeckerAutoPause {Pauzeer na elke oefening}
+translate N WoodpeckerNoIdlePause {Pauzeer niet tijdens inactiviteit (de klok blijft lopen)}
+translate N WoodpeckerPausedAfter {Gepauzeerd na de oefening. Doorloop de oplossing en druk vervolgens op Doorgaan (Enter).}
+translate N WoodpeckerPause {Pauze}
+translate N WoodpeckerResume {Cv}
+translate N WoodpeckerEnd {Sessie beëindigen}
+translate N WoodpeckerNoSets {Nog geen set: druk op Nieuwe set om te beginnen met de puzzels die bij Scid worden geleverd, om meer te downloaden van Lichess, of om een ​​PGN-boek te gebruiken.}
+translate N WoodpeckerUnrated {%d van %d oefeningen hebben geen ! / !! punten: evalueer de set om deze bonussen te verdienen (eerdere sessies worden ook opnieuw beoordeeld).}
+translate N WoodpeckerCycleOver {Cyclus %d is voltooid. Rust tot %s, dan begint de volgende cyclus, met de helft van de dagen.}
+translate N WoodpeckerCycleLine {Cyclus %d: %d/%d voltooid, %d dagen gepland, deadline %s.}
+translate N WoodpeckerQuotaLine {Vandaag: %d van %d oefeningen.}
+translate N WoodpeckerQuotaRaised {Je loopt een beetje achter: het doel van vandaag is %d in plaats van %d.}
+translate N WoodpeckerDeadlineMoved {Na de pauze werd de deadline met %d dagen verplaatst naar %s; het dagelijkse doel is %d.}
+translate N WoodpeckerOverStretch {De cyclus heeft tweemaal de geplande lengte bereikt: de deadline blijft op %s en het dagelijkse doel is %d.}
+translate N WoodpeckerDeleteAsk {De set "%s" met zijn database en statistieken verwijderen?}
+translate N WoodpeckerNewTitle {Nieuwe spechtset}
+translate N WoodpeckerName {Naam}
+translate N WoodpeckerFromLichess {Puzzels van Lichess}
+translate N WoodpeckerFromPuzzles {Puzzels meegeleverd met Scid (puzzels met beoordeling Lichess)}
+translate N WoodpeckerAdvanced {Geavanceerd}
+translate N WoodpeckerUseLichess {Ontvang puzzels van Lichess in plaats van de meegeleverde sets}
+translate N WoodpeckerPicking {Het kiezen van de puzzels...}
+translate N WoodpeckerShortAsk {Slechts %d van de gevraagde %d puzzels blijven op jouw niveau over van de puzzels die bij Scid zijn inbegrepen.
+
+De andere %d downloaden van Lichess?
+
+Nee: de set is gemaakt met de gevonden puzzels.}
+translate N WoodpeckerNoPuzzles {Er is geen puzzel meer voor dit niveau, thema en kant.}
+translate N WoodpeckerCount {Oefeningen}
+translate N WoodpeckerDifficulty {Moeilijkheidsgraad}
+translate N WoodpeckerTheme {Thema}
+translate N WoodpeckerThemeMix {Gemengd (aanbevolen)}
+translate N WoodpeckerColor {Kant}
+translate N WoodpeckerColor_both {Beide}
+translate N WoodpeckerColor_white {Wit}
+translate N WoodpeckerColor_black {Zwart}
+translate N WoodpeckerToken {Lichess-token}
+translate N WoodpeckerFromFile {PGN- of Scid-database (bijvoorbeeld een boek)}
+translate N WoodpeckerFileHelp {Elk spel dat vanuit een opzetpositie begint, wordt een oefening: de hoofdlijn is de oplossing, variaties worden genegeerd. Die van de auteur! En !! worden bewaard.}
+translate N WoodpeckerDays1 {Eerste cyclus (dagen)}
+translate N WoodpeckerRestDays {Rust tussen cycli (dagen)}
+translate N WoodpeckerDaysHelp {Elke volgende cyclus krijgt de helft van de dagen van de vorige: het doel is om de oplostijd elke cyclus te halveren.}
+translate N WoodpeckerLoad {Ongeveer %d oefeningen per dag gedurende %d dagen.}
+translate N WoodpeckerLoadOneDay {Alle %d oefeningen op één dag.}
+translate N WoodpeckerLoadLeft {Ongeveer %d oefeningen per dag voor de resterende %d dagen.}
+translate N WoodpeckerCircle {Binnenste cirkel...}
+translate N WoodpeckerCircleTitle {Binnenste cirkel}
+translate N WoodpeckerCircleIntro {Niet genoeg tijd voor de hele set? Bewaar alleen de eerste oefeningen: ze worden uw cyclus, die u zo vaak kunt herhalen als u wilt, met de gebruikelijke rustdagen en statistieken. Er wordt niets verwijderd: de overige oefeningen wachten tot jij beslist wat je ermee gaat doen.}
+translate N WoodpeckerCircleSize {Oefeningen in de cirkel}
+translate N WoodpeckerCircleOf {van %d}
+translate N WoodpeckerCircleDaysLeft {Resterende dagen in cyclus %d}
+translate N WoodpeckerCircleDaysNext {Dagen voor cyclus %d}
+translate N WoodpeckerCircleRest {De andere %d oefeningen:}
+translate N WoodpeckerCircleKeep {Houd ze op slot in deze set}
+translate N WoodpeckerCircleMove {Verplaats ze nu naar een nieuwe set}
+translate N WoodpeckerCircleGive {Geef ze terug aan de meegeleverde puzzels}
+translate N WoodpeckerCircleKeepHelp {Aanbevolen. Ze blijven in de set met hun ! En !! en worden buiten de cycli gelaten. Open ze later met Binnenste cirkel...: ze komen dan na de cirkel.}
+translate N WoodpeckerCircleMoveHelp {Ze worden een eigen stel, getraind volgens hun eigen schema; deze set houdt alleen de cirkel vast.}
+translate N WoodpeckerCircleGiveHelp {Ze verlaten deze set voorgoed en een nieuwe set kan ze weer tekenen. Uw statistieken over hen blijven.}
+translate N WoodpeckerCircleOpenNow {Deze cyclus rondt de cirkel af en gaat vervolgens verder met de %d geopende oefeningen. Elke latere cyclus houdt deze volgorde aan: eerst de cirkel, dan de anderen.}
+translate N WoodpeckerCircleOpenNext {Vanaf cyclus %d bevat elke cyclus alle %d oefeningen: eerst de cirkel, daarna de geopende.}
+translate N WoodpeckerCircleNewName {Naam van de nieuwe set}
+translate N WoodpeckerCircleStart {Begin de cirkel}
+translate N WoodpeckerCircleState {Deze set traint een binnencirkel: de eerste %d oefeningen. De andere %d zijn vergrendeld. Wat moet er met hen gebeuren?}
+translate N WoodpeckerCircleOpenHere {Open ze in deze set, na de cirkel}
+translate N WoodpeckerCircleOpenMove {Verplaats ze naar een nieuwe set}
+translate N WoodpeckerCircleOpenGive {Geef ze terug aan de meegeleverde puzzels}
+translate N WoodpeckerCircleOpen {Open}
+translate N WoodpeckerCircleGiveAsk {%d oefeningen teruggeven aan de meegeleverde puzzels? Ze verlaten deze set voorgoed (je statistieken blijven behouden) en een nieuwe set kan ze opnieuw tekenen.}
+translate N WoodpeckerCirclePart {%s, deel 2}
+translate N WoodpeckerCircleNote {Binnenste cirkel: je traint de eerste %d oefeningen; %d meer zijn vergrendeld (binnenste cirkel... om ze te openen).}
+translate N WoodpeckerCircleNone {Deze cyclus heeft te weinig oefeningen voor een binnencirkel.}
+translate N WoodpeckerCircleMoved {%d oefeningen verplaatst naar de nieuwe set "%s".}
+translate N WoodpeckerDanger {Gevarenzone}
+translate N WoodpeckerReset {Statistieken resetten...}
+translate N WoodpeckerResetTitle {Statistieken resetten}
+translate N WoodpeckerResetAsk {"%s" opnieuw starten vanaf cyclus 1, alsof het nieuw is?
+
+Je statistieken tot nu toe (%d gespeelde oefeningen) worden gearchiveerd in de map van de set en niet verwijderd: "Statistieken herstellen" brengt ze terug. De oefeningen en hun ! En !! blijven zoals ze zijn. Een binnenste cirkel wordt verwijderd, zodat de cyclus weer de hele set is.}
+translate N WoodpeckerResetDo {Opnieuw instellen}
+translate N WoodpeckerRestore {Statistieken van %s herstellen...}
+translate N WoodpeckerRestoreAsk {De statistieken terughalen die op %s zijn opgeslagen?}
+translate N WoodpeckerRestoreSwap {De huidige (%d gespeelde oefeningen) worden op hun plaats gelegd, zodat je terug kunt schakelen.}
+translate N WoodpeckerCreate {Creëren}
+translate N WoodpeckerBadNumber {Geen geldig nummer: %s}
+translate N WoodpeckerNoDifficulty {Kies minimaal één moeilijkheidsgraad en een aantal oefeningen.}
+translate N WoodpeckerDownloading {Puzzels downloaden van Lichess...}
+translate N WoodpeckerBuilding {De database van de set opbouwen...}
+translate N WoodpeckerCreateFailed {De set kan niet worden gemaakt:
+%s}
+translate N WoodpeckerCreated {Set gemaakt: %d oefeningen.}
+translate N WoodpeckerFewer {Lichess gaf %d van de %d puzzels waar om gevraagd werd.}
+translate N WoodpeckerNoFile {Kan %s niet lezen}
+translate N WoodpeckerSkipped {%d partijen zijn overgeslagen (geen opzetpositie of geen zetten).}
+translate N WoodpeckerMarksIncluded {De belangrijkste bewegingen! En !! zijn al gemarkeerd, dus u kunt beginnen. Je kunt de set nog steeds evalueren met je eigen engine vanuit het menu.}
+translate N WoodpeckerEvalRecommended {Evalueer het nu met de review? Sterk aanbevolen: het markeert de belangrijkste zetten! en !!, waarmee bonuspunten worden verdiend. Het duurt ongeveer een seconde per oefening en kan ook later gedaan worden.}
+translate N WoodpeckerLevel_easiest {Makkelijkst}
+translate N WoodpeckerLevel_easier {Makkelijker}
+translate N WoodpeckerLevel_normal {Normaal}
+translate N WoodpeckerLevel_harder {Moeilijker}
+translate N WoodpeckerLevel_hardest {Het moeilijkst}
+translate N WoodpeckerEvalBusy {Er loopt al een evaluatie.}
+translate N WoodpeckerSomeAnnotated {Annotaties zijn al aanwezig op %d van %d oefeningen. De anderen aanvullen met de recensie, of alles overschrijven met de recensie?}
+translate N WoodpeckerComplete {Compleet met de recensie}
+translate N WoodpeckerOverwrite {Overschrijven met de recensie}
+translate N WoodpeckerAllAnnotated {Alle %d-oefeningen zijn al geannoteerd, dus de herhaling is optioneel. De auteurscijfers overschrijven met die van de recensie?}
+translate N WoodpeckerKeep {Bewaar de aantekeningen}
+translate N WoodpeckerEvaluating {De set evalueren...}
+translate N WoodpeckerEvalPhase_deep {Review: zoeken naar oplossingen}
+translate N WoodpeckerEvalPhase_shallow {Review: welke zetten liggen voor de hand}
+translate N WoodpeckerEvalPhase_write {Het schrijven van de cijfers}
+translate N WoodpeckerEvalDone {Evaluatie gedaan: %d oefeningen; %d bewegingen gemarkeerd ! en %d gemarkeerd !!, van %d zetten om te vinden.}
+translate N WoodpeckerNoEngine {Er is geen UCI-engine geconfigureerd (Extra > Engines).}
+translate N WoodpeckerEvalAsk {Evalueer %d oefeningen met deze engine:}
+translate N WoodpeckerOtherMode {Een andere training of spel is het gebruik van het bord.}
+translate N WoodpeckerDatabaseBusy {De database van de set kan niet worden gelezen terwijl een andere wedstrijd of training het bord gebruikt. Maak het af en probeer het opnieuw.}
+translate N WoodpeckerDatabaseUnsaved {De database van de set bevat niet-opgeslagen wijzigingen. Bewaar ze of gooi ze weg voordat je verdergaat.}
+translate N WoodpeckerNoSlot {Geen vrije databaseruimte voor de sessie: sluit een database en probeer het opnieuw.
+(%s)}
+translate N WoodpeckerRestAsk {De rustdagen eindigen op %s. Toch cyclus %d starten?}
+translate N WoodpeckerUnratedShort {%d oefeningen worden niet geëvalueerd: daar telt alleen de lijn.}
+translate N WoodpeckerRes1 {opgelost}
+translate N WoodpeckerRes2 {mislukt}
+translate N WoodpeckerPacePer {per oefening}
+translate N WoodpeckerPaceTarget {doel %s s}
+translate N WoodpeckerCardStreak {Streep}
+translate N WoodpeckerCardPoints {Punten}
+translate N WoodpeckerCardDeadline {Termijn}
+translate N WoodpeckerStreakSub {schoon op een rij}
+translate N WoodpeckerPointsSub {van het mogelijke}
+translate N WoodpeckerDaysLeft {dagen over}
+translate N WoodpeckerExercise {Oefening %d van %d}
+translate N WoodpeckerWhiteToMove {Wit aan zet}
+translate N WoodpeckerBlackToMove {Zwart aan zet}
+translate N WoodpeckerYourMove {Jouw zet.}
+translate N WoodpeckerSolved {Opgelost!}
+translate N WoodpeckerFailed {Mislukt.}
+translate N WoodpeckerPoints {+%s / %s}
+translate N WoodpeckerNoMarks {(niet geëvalueerd: nog geen ! / !! bonus)}
+translate N WoodpeckerQuotaDone {Het doel van vandaag bereikt! Ga door of beëindig de sessie.}
+translate N WoodpeckerSolutionShown {Blader door de oplossing op het bord of op de kaart en druk vervolgens op Enter.}
+translate N WoodpeckerPaused {Gepauzeerd.}
+translate N WoodpeckerAutoPaused {Gepauzeerd: twee minuten geen beweging. De tijd weg telt niet mee.}
+translate N WoodpeckerSessionOver {Sessie voorbij}
+translate N WoodpeckerCycleComplete {Cyclus %d voltooid!}
+translate N WoodpeckerSumDate {Datum}
+translate N WoodpeckerSumDuration {Duur}
+translate N WoodpeckerSumExercises {Oefeningen voltooid}
+translate N WoodpeckerSumPoints {%s van %s punten}
+translate N WoodpeckerSumAvg {Gemiddeld per oefening}
+translate N WoodpeckerSumQuota {Het doel van vandaag}
+translate N WoodpeckerSumCompare {Tegenover de vorige cyclus: %d sneller, %d langzamer, %d fouten opgelost, %d nieuwe fouten.}
+translate N WoodpeckerSumReview {Ter beoordeling: oefeningen %s}
+translate N WoodpeckerCyclesTitle {Cycli}
+translate N WoodpeckerSessionsTitle {Sessies}
+translate N WoodpeckerStatsNote {Punten gebruiken de cijfers van evaluatie %d. Eerdere sessies worden opnieuw beoordeeld met dezelfde cijfers, zodat de cycli redelijk met elkaar vergeleken kunnen worden.}
+translate N WoodpeckerNoData {Nog geen cyclus}
+translate N WoodpeckerChartLegend {balken: oplossingstijd onderbroken: doel (vorige cyclus gehalveerd)}
+translate N WoodpeckerTagline {Los dezelfde set keer op keer op, elke keer sneller.}
+translate N WoodpeckerExit {Verlaat de sessie}
+translate N WoodpeckerMore {Meer oefeningen}
+translate N WoodpeckerToday {Vandaag}
+translate N WoodpeckerCycleShort {Cyclus %d}
+translate N WoodpeckerDaysPlanned {%d dagen gepland}
+translate N WoodpeckerExercisesShort {oefeningen}
+translate N WoodpeckerDeadline {deadline %s}
+translate N WoodpeckerHidden {De oplossing zal hier verschijnen.}
+translate N WoodpeckerSumCycle {Cyclus}
+translate N WoodpeckerTokenSave {Opslaan en controleren}
+translate N WoodpeckerTokenCreate {Maak een token (scope-puzzel: lezen)}
+translate N WoodpeckerTokenOk {✓ Token werkt: %s.}
+translate N WoodpeckerTokenRating {Puzzelbeoordeling %s.}
+translate N WoodpeckerTokenNoScope {Dit token mist de puzzel: lees bereik: maak er een met de bovenstaande link.}
+translate N WoodpeckerTokenInvalid {Lichess kent dit token niet.}
+translate N WoodpeckerTokenUnchecked {Het token kon niet worden gecontroleerd (geen verbinding?). Het zal worden gebruikt zoals het is.}
+translate N WoodpeckerTokenChecking {Het token controleren...}
+translate N WoodpeckerTokenMissing {Geen token? Het werkt ook, met de puzzelbeoordeling die hierboven is ingevoerd (Lichess profiel, Puzzels). Het downloaden is langzamer en er kunnen puzzels verschijnen die je al op Lichess hebt opgelost; met een token is het sneller.}
+translate N WoodpeckerPreset_automatic {Automatisch (makkelijker)}
+translate N WoodpeckerPreset_standard {Standaard (aanbevolen)}
+translate N WoodpeckerPreset_challenge {Uitdagend}
+translate N WoodpeckerPreset_tough {Stoer (meestal boven jouw niveau)}
+translate N WoodpeckerPreset_custom {Aangepast...}
+translate N WoodpeckerPresetHelp_automatic {Meestal eenvoudige tactieken, om ze meteen te zien: het eerste doel van het boek.}
+translate N WoodpeckerPresetHelp_standard {Een kwart makkelijker, de meeste rond jouw niveau, een paar moeilijker - de verhouding tussen de secties Gemakkelijk en Gemiddeld in het boek.}
+translate N WoodpeckerPresetHelp_challenge {Rond en boven jouw niveau, voor sterke spelers (zoals het gedeelte Gevorderden in het boek).}
+translate N WoodpeckerPresetHelp_tough {Meestal ruim boven jouw niveau, voor sterke spelers die willen stretchen.}
+translate N WoodpeckerPresetHelp_custom {Kies zelf het aandeel van elk Lichess-niveau.}
+translate N WoodpeckerPresetRating {Niveaus zijn gerelateerd aan je puzzelbeoordeling Lichess (%s).}
+translate N WoodpeckerPresetNoRating {Niveaus zijn gerelateerd aan je puzzelbeoordeling Lichess.}
+translate N WoodpeckerRatingAsk {Jouw Lichess puzzelwaardering}
+translate N WoodpeckerBadRating {Voer uw Lichess puzzelbeoordeling in (400-3200): deze staat op uw Lichess profiel, onder Puzzels.}
+translate N WoodpeckerPresetStated {Niveaus zijn relatief ten opzichte van de beoordeling die u heeft ingevoerd (%s).}
+translate N WoodpeckerDataDir {Woodpecker Method-gegevensmap (leeg: Scid's eigen)}
+translate N WoodpeckerNoDataDir {De Woodpecker-gegevensmap kan niet worden gevonden:\n%s\n\nIs de schijf aangesloten? De map wordt ingesteld in Opties > Bronnen.}
+translate N WoodpeckerDataDirMove {%d Spechtensets staan ​​in de vorige gegevensmap:\n%s\n\nVerplaatsen naar de nieuwe?\n%s\n\nNee: de nieuwe map begint leeg en de sets blijven waar ze zijn.}
+translate N WoodpeckerDataDirHasSets {De nieuwe datamap bevat al %d sets (gesynchroniseerd vanaf een andere computer?):\n%s\n\nScid gebruikt deze. De sets van de vorige map blijven in:\n%s}
+
+# Board screenshot
+menuText N ToolsScreenshot "Schermafbeelding van het bord" 0 \
+  {Sla de huidige bordpositie op als PNG-afbeelding}
+translate N ScreenshotTitle {Schermafbeelding van het bord}
+translate N ScreenshotFileType {PNG-afbeeldingen}
+translate N ScreenshotOverwrite {Er bestaat al een bestand met die naam. Overschrijven?}
+translate N ScreenshotError {De schermafbeelding kon niet worden opgeslagen.}
+translate N ScreenshotSaved {Bordscreenshot opgeslagen:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -612,6 +846,9 @@ translate N Preview {Proefbeeld}
 translate N Revert {Terugkeren}
 translate N Rename {Hernoemen}
 translate N Save {Bewaren}
+translate N Presets {Voorinstellingen}
+translate N SavePreset {Zoekvoorinstelling opslaan}
+translate N PresetName {Voorkeuzenaam:}
 translate N Search {Zoeken}
 translate N Stop {Stop}
 translate N Store {Opbergen}
@@ -666,6 +903,8 @@ translate N Deleted {Verwijderd}
 translate N SearchResults {Zoekresultaten}
 translate N OpeningTheDatabase {Database aan het Openen}
 translate N Database {Database}
+translate N MenuDatabaseSlot {Basis %d: %s}
+translate N MenuImportIntoSlot {in %d: %s}
 translate N Filter {Filter}
 translate N noGames {Geen partijen}
 translate N allGames {Alle partijen}
@@ -682,6 +921,7 @@ translate N ImportStripComments {Verwijder opmerkingen uit geïmporteerde games}
 translate N Clipbase {Clipbasis}
 translate N NoWritableDatabases {Er zijn geen beschrijfbare databases geopend. Open of maak eerst een database.}
 translate N Imported {Geïmporteerd}
+translate N Updated {Bijgewerkt}
 translate N Into {naar binnen}
 translate N Skipped {Overgeslagen}
 translate N DuplicateGame {duplicaat spel}
@@ -727,7 +967,7 @@ translate N PInfoMostWhite {Meest gespeelde opening als Wit}
 translate N PInfoMostBlack {Meest gespeelde opening als Zwart}
 translate N PInfoRating {Geschiedenis Elo Klassering}
 translate N PInfoBio {Biografie}
-translate N PInfoEditRatings {Bewerk elo rangschikking} ;
+translate N PInfoEditInfo {Bewerk informatie}
 translate N PInfoEloFile {Bestand}
 
 # Tablebase information:
@@ -779,6 +1019,8 @@ menuText N TreeOptFastmode "Snelle modus" 0 {Snelle modus voor updates (geen omw
 menuText N TreeOptFastAndSlowmode "Snelle en trage modus" 0 {Eerst snelle modus en daarna trage modus voor updates}
 menuText N TreeOptStartStop "Auto verversing" 0 {Zet automatische verversing van het boomvenster op/af}
 menuText N TreeOptLock "Vergrendelen" 0 {Vergrendelen/Ontgrendelen van de boom bij de huidige database}
+menuText N TreeOptAutoLoadMask "Laatste masker automatisch laden" 0 \
+  {Open automatisch het meest recent gebruikte masker wanneer een boomvenster wordt geopend}
 menuText N TreeOptTraining "Training" 0 {Aan/Uit zetten training modus}
 menuText N TreeOptDepth "Diepte verplaatsen" 0 {Aantal halve zetten dat in de boomstructuur moet worden weergegeven (1-4)}
 menuText N TreeOptAutosave "Autom.cache-data Bewaren" 4 \
@@ -798,6 +1040,8 @@ translate N TreeTrainingMoveNotInBase {Deze zet staat niet in de database.}
 translate N LockTree {Boom Vergrendelen}
 translate N TreeDepth {Boomdiepte (halve zetten):}
 translate N TreeLocked {Vergrendeld}
+translate N TreeTimingSearch {zoekopdracht}
+translate N TreeTimingStats {statistieken}
 translate N TreeBest {Beste}
 translate N TreeBestGames {Boom Beste partijen}
 translate N TreeFindAnyAnn {willekeurige annotatie}
@@ -929,33 +1173,24 @@ translate N PgnOptColumn "Kolomstijl (één zet per regel)"
 translate N PgnOptSpace "Spatie na zetnummers"
 translate N PgnOptStripMarks "Verwijder de gekleurde vierkant-/pijlcodes"
 translate N PgnOptBoldMainLine "Gebruik vetgedrukte tekst voor hoofdlijnverplaatsingen"
+translate N PgnOptCenter "Centrum huidige beweging"
 
 # Analysis window:
-translate N AddVariation {Toevoegen variant}
 translate N AddAllVariations {Voeg alle varianten toe}
 translate N AddMove {Toevoegen zet}
+translate N RemoveMove {Verplaats verwijderen}
 translate N Annotate {Annotatie}
-translate N ShowAnalysisBoard {Toon het analysebord}
-translate N ShowInfo {Toon engine informatie}
 translate N FinishGame {Beeindig de partij}
-translate N FinishGameSlot2Warning {Engine-slot 2 wordt al gebruikt door een geopend analysevenster.\n\nFinish Game gebruikt engine-slots 1 en 2 en kan de controle over die engine overnemen. Doorgaan?}
-translate N StopEngine {Stop de engine}
 translate N StartEngine {Start de engine}
 translate N LockEngine {Fixeer de engine op de huidige stelling}
 translate N AnalysisCommand {Analyse commando}
 translate N PreviousChoices {Voorgaande keuzes}
 translate N AnnotateTime {Geef de analysetijd in seconden per zet}
-translate N AnnotateWhich {Voeg varianten toe}
 translate N AnnotateAll {Voor zetten van beide zijden}
-translate N AnnotateAllMoves {Annotateer alle zetten}
 translate N AnnotateWhite {Alleen voor zetten door Wit}
 translate N AnnotateBlack { Alleen voor zetten door Zwart}
-translate N AnnotateBlundersOnly {Als de partijzet een klaarblijkelijke blunder is}
 translate N AnnotateBlundersOnlyScoreChange {Blunder Analyse rapport, met scorewijziging van/naar: }
-translate N BlundersThreshold {Ondergrens}
-translate N ScoreAllMoves {Waardeer alle zetten}
 translate N LowPriority {Lage CPU prioriteit} ;
-translate N ClickHereToSeeMoves {Klik hier om de zetten te zien}
 translate N ConfigureInformant {Informant}
 translate N Informant!? {Interessante zet}
 translate N Informant? {Slechte zet}
@@ -965,8 +1200,6 @@ translate N Informant+= {Wit heeft een klein voordeel}
 translate N Informant+/- {Wit heeft een gematigd voordeel}
 translate N Informant+- {Wit heeft een beslissend voordeel}
 translate N Informant+-- {Deze partij kan als gewonnen beschouwd worden}
-translate N AutoComment {Automatische commentaar}
-translate N AutoCommentTooltip {Genereer AI-commentaar voor de huidige positie}
 translate N AnalysisAutoCommentTooltip {Genereer AI-commentaar voor het hele spel}
 translate N MoveLabelBest {Beste}
 translate N MoveLabelExcellent {Uitstekend}
@@ -1001,9 +1234,9 @@ translate N ReviewVarLines {Varianten om te schrijven}
 translate N ReviewVarCp {Variantmarge (cp)}
 translate N ReviewMoveWait {Wacht op de beoordelingsdiepte}
 translate N ReviewMovetime {Tijdslimiet (ms)}
+translate N ReviewCloudEval {Cloud pre-pass}
+translate N ReviewEstimatedRating {prestatiebeoordeling (uit deze partij)}
 translate N ReviewOpeningMoves {Openingszetten}
-translate N StopNow {Stop now}
-translate N StopAfterThisGame {Stop after this game}
 translate N ReviewFromPreset {%s (uit het engineprofiel)}
 translate N ReviewProgress {Positie %s van %s wordt beoordeeld}
 translate N ReviewWaitForDepth {Wachten op diepte %s}
@@ -1020,7 +1253,7 @@ translate N ReviewCoachLevelLabel {Niveau}
 translate N ReviewCoachOpeningLabel {Opening}
 translate N ReviewCoachPhase {beweegt %d-%d - nauwkeurigheid W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate N ReviewReportMarker {Spelrecensie}
-translate N ReviewReportSide {%s: %s%% nauwkeurigheid, ACPL %d, geschatte Elo %d}
+translate N ReviewReportSide {%s: %s%% nauwkeurigheid, ACPL %d}
 translate N ReviewReportLabels {%s labels: %s}
 translate N ReviewReportKeyMoments {Belangrijke momenten: %s}
 translate N ReviewReportPhases {Fasen: %s}
@@ -1037,6 +1270,25 @@ translate N OtherBookMoves {Boek van de tegenspeler}
 translate N OtherBookMovesTooltip {Zetten waarvoor de tegenspeler een antwoord heeft}
 translate N Alphabetical {Alfabetisch}
 translate N BookCount {Boeken}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate N ObrBookMove {Beweging}
+translate N ObrBookGames {Spellen}
+translate N ObrBookFrequency {Frequentie}
+translate N ObrBookScore {Scoren}
+translate N ObrBookWDB {W/D/B%}
+translate N ObrBookElo {Elo}
+translate N ObrBookPerf {Perf}
+translate N ObrBookNoStats {(geen statistieken)}
+translate N ObrBookDetail {%s %d games (frequentie %.1f%%): +%d =%d -%d (wit/gelijkspel/zwart) score %.1f%% Elo %s Perf %s kleur %s markeert 0x%02X}
+translate N ObrColourRed {rood}
+translate N ObrColourBlue {blauw}
+translate N ObrColourGreen {groente}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate N CtgChooseSource {Kies het CTG-boek (.ctg): de .cto- en .ctb-bestanden moeten in dezelfde map staan}
+translate N CtgChooseDest {Kies waar u het OBR-boek (.obr) wilt opslaan}
+translate N CtgConverting {Converteren}
+translate N CtgConvertDone {Boek opgeslagen:}
 
 # Configure Engines dialog:
 translate N EngineList {Configureer motoren}
@@ -1063,6 +1315,17 @@ translate N EngineClone {Maak een kopie van de huidige engine}
 translate N EngineDuplicate {Dupliceren}
 translate N EngineDelete {Verwijder de huidige engine}
 translate N EngineOpenWindow {Open het motorvenster}
+translate N EngineShortcut {Snelkoppeling}
+translate N EngineShortcutNone {Geen}
+translate N EngineShortcutWindow {Venster %s (%s)}
+translate N EngineShortcutKeys {Sneltoetsen}
+translate N EngineShortcutKeysHelp {Kies de sleutel waarmee elk motorvenster wordt gestart. Druk op Wijzigen... en vervolgens op de gewenste toetsencombinatie. Een sleutel die al door een ander commando wordt gebruikt, wordt geweigerd.}
+translate N EngineShortcutChange {Wijziging...}
+translate N EngineShortcutReset {Resetten naar F2 en F3}
+translate N EngineShortcutPress {Druk op de nieuwe toetsencombinatie voor Engine Window %s.\nEscape wordt geannuleerd.}
+translate N EngineShortcutInUse {De sleutel %s wordt al gebruikt door een ander commando. Kies een andere.}
+translate N EngineShortcutUnsafe {Kies een functietoets of een toetsencombinatie die Ctrl, Alt of Command bevat.}
+translate N EngineShortcutReserved {Die sleutel wordt gereserveerd door het besturingssysteem of door tekstbewerking. Kies een andere.}
 
 # PGN window menus:
 menuText N PgnFile "Bestand" 0
@@ -1079,6 +1342,7 @@ menuText N PgnOptColumn "Kolom stijl (een zet per regel)" 0
 menuText N PgnOptSpace "Spatie na zetnummer" 0
 menuText N PgnOptStripMarks "Verwijder gekleurde vierkante haken codes" 1
 menuText N PgnOptBoldMainLine "Gebrui Dikke Tekst voo Hoofdvariant Zetten" 4 ;
+menuText N PgnOptCenter "Centrum huidige beweging" 7
 menuText N PgnColor "Kleuren" 0
 menuText N PgnColorHeader "Kop..." 0
 menuText N PgnColorAnno "Annotaties..." 0
@@ -1162,7 +1426,6 @@ translate N GameLength {Lengte partij}
 translate N FindGamesWith {Vind partijen met vlag}
 translate N StdStart {Ab-normaal begin}
 translate N Promotions {Promoties}
-translate N Comments {Commentaar}
 translate N Variations {Varianten}
 translate N Annotations {Annotaties}
 translate N DeleteFlag {Gewist-markeringen}
@@ -1256,6 +1519,8 @@ translate N GsortStore {Winkel}
 translate N GsortLoad {Laden}
 
 # menu shown with right mouse button down on game list.
+translate N GlistRemoveSelectedFromFilter {Verwijder geselecteerde games uit het filter}
+translate N GlistExportSelected {Geselecteerde games exporteren...}
 translate N GlistRemoveThisGameFromFilter  {Remove this game from Filter}
 translate N GlistRemoveGameAndAboveFromFilter  {Remove game (and all above it) from Filter}
 translate N GlistRemoveGameAndBelowFromFilter  {Remove game (and all below it) from Filter}
@@ -1387,6 +1652,9 @@ translate N Diagram {Diagram} ;
 # Board search:
 translate N BoardSearch {Zoeken Bord}
 translate N FilterOperation {Toepassen op huidige selectie:}
+translate N SearchAllOpenDatabases {Alle geopende databases}
+translate N SearchAllSkipped {Het zoeken is gestopt na een fout. %d open database(s) zijn niet doorzocht.}
+translate N SearchResultGone {De partij waar dit resultaat vandaan komt, staat niet meer in die database.}
 translate N FilterAnd {AND (Selectie beperken)}
 translate N FilterOr {OR (Selectie uitbreiden)}
 translate N FilterIgnore {Selectie Ongedaan maken}
@@ -1397,6 +1665,10 @@ translate N SearchBoardFiles {Lijnen (hetzelfde materiaal, alle pionnen op dezel
 translate N SearchBoardAny {Willekeurig (hetzelfde materiaal, pionnen en stukken willekeurig)}
 translate N SearchInRefDatabase { Zoek in database }
 translate N LookInVars {Zoek in varianten}
+
+# Moves search:
+translate N MovesSearchHint {SAN beweegt in volgorde, b.v. e4 e5 Nf3. "?" komt overeen met elke enkele zet.}
+translate N LastMoveIsMate {De laatste zet is mat}
 
 # Material search:
 translate N MaterialSearch {Zoeken Materiaal}
@@ -1448,6 +1720,7 @@ translate N PatternDarkFian {Dark-Square Fianchettos (Loper-b2 vs. Loper-g7)} ;
 translate N PatternFourFian {Four Fianchettos (Lopers op b2,g2,b7,g7)} ;
 
 # Game saving:
+translate N SaveExtraTagsHint {Extra tags: (voorbeeldformaat: Annotator "Anand, V")}
 translate N Today {Nu}
 translate N ClassifyGame {Partij classificeren}
 
@@ -1640,6 +1913,7 @@ translate N NameEditSelect {Partijen om te wijzigen}
 translate N NameEditReplace {Vervangen}
 translate N NameEditWith {met}
 translate N NameEditMatches {Gelijken: Druk Ctrl+1 tot Ctrl+9 om te selecteren}
+translate N NameEditWildcard {Wildcard voor namen: * = willekeurige tekens (1* = begint met 1, *Whelan = eindigt met Whelan)}
 
 # Check games window:
 translate N CheckGames {Controleer spellen}
@@ -1688,6 +1962,17 @@ translate N IndentVariations {Inspringen varianten?}
 translate N ExportColumnStyle {Kolomstijl (een zet per regel)?}
 translate N ExportSymbolStyle {Symbolische annotatie stijl:}
 translate N ExportStripMarks {Wis vierkante haken/pijlen markeer codes uit de commentaar?}
+translate N OptionsExportEol {Regeleinden:}
+translate N OptionsExportEolNative {Oorspronkelijk}
+translate N OptionsPGNExport {PGN-export}
+translate N OptionsTagOrderIntro {Volgorde van de resterende PGN-tags bij het schrijven van een game. Het Seven Tag Roster wordt altijd als eerste geschreven, volgens de PGN-standaard.}
+translate N OptionsTagOrderStr {Zeven Tag Roster (vast): Evenement, Locatie, Datum, Ronde, Wit, Zwart, Resultaat}
+translate N OptionsTagOrderWhite {Witte beoordeling}
+translate N OptionsTagOrderBlack {Zwarte beoordeling}
+translate N OptionsTagOrderOthers {Andere labels}
+translate N OptionsTagOrderSort {Sorteer andere tags alfabetisch (anders originele volgorde)}
+translate N Up {Omhoog}
+translate N Down {Omlaag}
 
 # Goto game/move dialogs:
 translate N LoadGameNumber {Geef het nummer van de te laden partij:}
@@ -1883,12 +2168,19 @@ translate N ChooseTrainingBase {Kies training base}
 translate N Thinking {Denkend}
 translate N AnalyzeDone {Analyse gedaan}
 translate N WinWonGame {Win gewonnen partij}
+translate N TacticsEngineStartFail {Kan de tactiekmotor niet starten: %s}
+translate N TacticsEngineGone {De tactiekmotor is gestopt: %s}
+translate N TacticsNoAssessment {De engine gaf geen beoordeling voor deze stelling}
 translate N Lines {Varianten}
 translate N ConfigureUCIengine {Configureer UCI engine}
 translate N SpecificOpening {Specifieke opening}
 translate N StartNewGame {Start nieuwe partij}
 translate N Opening {Opening}
 translate N StartFromCurrentPosition {Start vanaf de huidige stelling}
+translate N ShowDigitalClock {Show digital clock}
+translate N ClockFromGame {Start from the time recorded in the game}
+translate N ClocksContinued {Clocks continued from the game}
+translate N ClocksRestarted {Clocks restarted}
 translate N FixedDepth {Vaste diepte}
 translate N Nodes {Knooppunten} 
 translate N Depth {Diepte}
@@ -1900,9 +2192,6 @@ translate N TimeBonus {Tiid + bonus}
 translate N TimeMin {min}
 translate N TimeSec {sec}
 translate N AllExercisesDone {Alle oefeningen gedaan}
-translate N MoveOutOfBook {Zet buiten boek}
-translate N LastBookMove {Laatste zet boek}
-translate N AnnotateSeveralGames {Becommentarieer verschillende partijen \n van huidig tot :}
 translate N FindOpeningErrors {Vind openingsfouten}
 translate N MarkTacticalExercises {Markeer de tactische oefeningen}
 translate N UseBook {Gebruik boek}
@@ -1910,16 +2199,10 @@ translate N MultiPV {Meerder varianten}
 translate N Hash {Hash Geheugentabel}
 translate N OwnBook {Gebruik engine boek}
 translate N BookFile {Opening boek}
-translate N AnnotateVariations {Becommentarieer varianten}
-translate N AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate N ShortAnnotations {Korte commentaren}
-translate N addAnnotatorTag {Voeg een commentaar label toe}
 translate N AddScoreToShortAnnotations {Voeg de score toe aan de korte commentaren}
 translate N AddScoreToAllMoves {Voeg score toe aan alle zetten}
 translate N Export {Export}
 translate N BookPartiallyLoaded {Boek gedeeltelijk geladen}
-translate N Calvar {Berekening van de varianten}
-translate N ConfigureCalvar {Configuratie}
 # Opening names used in tacgame.tcl
 translate N Reti {Reti}
 translate N English {Engels}
@@ -2024,25 +2307,6 @@ translate N FICSTerminalColor {Eindkleur}
 translate N FICSTextColor {Tekstkleur}
 
 # Game review
-translate N GameReview {Partij herbekijken}
-translate N GameReviewTimeExtended {Tijd overschreden}
-translate N GameReviewMargin {Fout marge}
-translate N GameReviewAutoContinue {Auto vervolg als de zet juist is}
-translate N GameReviewReCalculate {Gebruik verlengde tijd}
-translate N GameReviewAnalyzingMovePlayedDuringTheGame {Analyseer de gespeelde zet tijdens de partij}
-translate N GameReviewAnalyzingThePosition {Analyseer de stelling}
-translate N GameReviewEnterYourMove {Voer je zet in}
-translate N GameReviewCheckingYourMove {Controle van je zet}
-translate N GameReviewYourMoveWasAnalyzed {Je zet werd geanalyseerd}
-translate N GameReviewYouPlayedSameMove {Je speelde dezelfde zet als in de partij}
-translate N GameReviewScoreOfYourMove {Score van je zet}
-translate N GameReviewGameMoveScore {Partijzet score}
-translate N GameReviewEngineScore {Score van engine}
-translate N GameReviewYouPlayedLikeTheEngine {Je speelde zoals de engine}
-translate N GameReviewNotEngineMoveButGoodMove {Geen engine zet maar ook goed}
-translate N GameReviewMoveNotGood {Deze zet is niet goed, de score is}
-translate N GameReviewMovesPlayedLike {Zetten gespeeld zoals}
-translate N GameReviewMovesPlayedEngine {Zetten gespeeld zoals de engine}
 
 # Correspondence Chess Dialogs:
 translate N CCDlgCGeneraloptions {Algemene Opties}
@@ -2068,9 +2332,6 @@ translate N IESending {Zetten verzonden voor}
 translate N IESynchronise {Synchroniseer}
 translate N IERotate  {Roteer}
 translate N IEUnableToStart {De Input engine start niet:}
-
-# Calculation of Variations
-translate N DoneWithPosition {Klaar met deze stelling}
 
 translate N Board {Bord}
 translate N showGameInfo {Toon de partij informatie}
@@ -2120,6 +2381,23 @@ translate N ImportPGN {PGN-spel importeren}
 translate N ImportingFiles {PGN-bestanden importeren in}
 translate N ImportingFrom {Importeren van}
 translate N ImportingIn {Games importeren}
+translate N ChessBaseDatabases {ChessBase-databases}
+translate N ConvertFolderTitle {Converteer een map naar Scid-databases}
+translate N SourceFolder {Bronmap:}
+translate N DestinationFolder {Bestemmingsmap:}
+translate N KeepFolderStructure {Behoud de mappenstructuur}
+translate N KeepFolderStructureHelp {Elke submap van de bron krijgt dezelfde submap in de bestemming.}
+translate N AllInOneFolder {Alles in één map}
+translate N AllInOneFolderHelp {Elke database gaat rechtstreeks naar de doelmap; herhaalde namen krijgen _2, _3...}
+translate N ConvertFolderNote {Elk .pgn-, .2cbh- en .cbh-bestand, inclusief submappen, wordt een nieuwe Scid-database (.si5). Databases die zich al op de bestemming bevinden, blijven onaangeroerd.}
+translate N Convert {Overzetten}
+translate N ChooseBothFolders {Kies een bestaande bronmap en een bestaande doelmap.}
+translate N AlreadyExistsSkipped {overgeslagen, bestaat al}
+translate N CannotRemoveFile {Kan een gedeeltelijk databasebestand niet verwijderen:}
+translate N ConvertFolderDone {Databases gemaakt: %d, overgeslagen: %d, mislukt: %d.}
+translate N PgnAndChessBase {PGN- en ChessBase-bestanden}
+translate N ImportErrorsWarnings {Fouten/waarschuwingen:}
+translate N NoImportErrorsWarnings {zonder fouten of waarschuwingen.}
 translate N UseLastTag {Gebruik de tags van de laatste\ngame}
 translate N Random {Willekeurig}
 translate N BackToMainline {Ga terug naar de hoofdlijn}
@@ -2152,7 +2430,6 @@ translate N BatchAnnotate {Batch-aantekeningen}
 translate N BatchEngineSelection {Motorselectie}
 translate N BatchChessEngine {Schaakengine:}
 translate N BatchNumberOfInstances {Aantal exemplaren:}
-translate N BatchGameReview {Spelrecensie}
 translate N BatchTimePerMove {Tijd per zet (sec):}
 translate N BatchAnnotateBlunders {Annoteer alleen blunders}
 translate N BatchBlunderThreshold {Blunderdrempel:}
@@ -2196,6 +2473,10 @@ translate N ICCFConnect {Verbinden}
 translate N ICCFClose {Dichtbij}
 translate N ICCFUpdateGames {Spelletjes bijwerken}
 translate N ICCFSendMoves {Verzend bewegingen}
+translate N ICCFEvaluate {Evalueer}
+translate N ICCFEvaluating {Evalueer spel %s van %s...}
+translate N ICCFEvaluated {Geëvalueerd: %s zetten toegevoegd, %s overgeslagen, %s mislukt}
+translate N ICCFEvaluateNoEngine {Er is geen motor beschikbaar. Wijs eerst een engine toe aan de F2-snelkoppeling in Engines configureren.}
 translate N ICCFYourMessage {Jouw bericht}
 translate N ICCFGameID {Spel}
 translate N ICCFOpponent {Tegenstander}
@@ -2232,6 +2513,10 @@ translate N LSSConnect {Verbinden}
 translate N LSSClose {Dichtbij}
 translate N LSSUpdateGames {Spelletjes bijwerken}
 translate N LSSSendMoves {Verzend bewegingen}
+translate N LSSEvaluate {Evalueer}
+translate N LSSEvaluating {Evalueer spel %s van %s...}
+translate N LSSEvaluated {Geëvalueerd: %s zetten toegevoegd, %s overgeslagen, %s mislukt}
+translate N LSSEvaluateNoEngine {Er is geen motor beschikbaar. Wijs eerst een engine toe aan de F2-snelkoppeling in Engines configureren.}
 translate N LSSGamesList {Lijst met spellen}
 translate N LSSOpponentMessage {Bericht van de tegenstander}
 translate N LSSYourMessage {Jouw bericht}
@@ -2272,18 +2557,25 @@ translate N RtfImportError {Fout bij het importeren van RTF-bestand}
 translate N RtfNotScidFile {Dit bestand is niet door scidCommunity geëxporteerd met commentaaropmaak, of is beschadigd.}
 translate N RtfImportSuccess {Spel is succesvol geïmporteerd in de klemborddatabase.}
 translate N RtfImportSuccessMulti {%d games zijn succesvol geïmporteerd in de klemborddatabase.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate N ReviewProgressTitle {Beoordeel de voortgang}
 translate N ReviewProgressIdle {Er is geen beoordeling actief}
 translate N ReviewProgressGameOf {spel %s van %s}
 translate N ReviewProgressEngineWindow {Motorruiten %s}
-translate N ReviewProgressAnalysisPane {Analysepanelen %s}
 translate N ReviewProgressRapid {Snel annoteren}
 translate N FinishGameGameChanged {het spel veranderde terwijl Finish Game actief was; er werd niets geschreven}
 translate N FinishGameAtEnd {Finish Game begint vanaf het einde van de hoofdlijn; ga eerst naar het einde van het spel}
+# CQL search:
+translate N CQLQuery {CQL-query}
+translate N CQLQueryHint {CQL-query, bijv. cql() mate of cql(:gamenumber 1 10) K. Ctrl+Enter zoekt.}
+translate N CQLQueryEmpty {Voer een CQL-query in voordat u gaat zoeken.}
+translate N CQLSearchFailed {De CQL-zoekopdracht is mislukt:}
+translate N CQLUnreadableGames {%d partij(en) konden niet worden gelezen}
+}
+# end of english.tcl
 
 
 ############################################################

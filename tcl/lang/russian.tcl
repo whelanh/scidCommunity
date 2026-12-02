@@ -67,8 +67,6 @@ menuText R EditFirst "Сделать вариант первым" 0 \
   {Продвинуть вариант на первое место в списке}
 menuText R EditMain "Заменить главный план вариантом" 0 \
   {Сделать вариант основным планом партии}
-menuText R EditTrial "Попробуйте вариант" 0 \
-  {Пробный режим запуска/остановки для проверки идеи на доске.}
 menuText R EditStrip "Убрать" 1 {Убрать комментарии или варианты из партии}
 menuText R EditUndo "Отменить" 0 {Отменить изменения в последней партии}
 menuText R EditRedo "Вернуть" 0 {Вернуть изменения в последней партии}
@@ -130,10 +128,13 @@ menuText R PlayTournament "Играть в турнир..." 0 \
 # Search Menu:
 menuText R Search "Поиск" 1
 menuText R SearchReset "Сбросить фильтр" 0 {Сбросить фильтр, теперь все партии включены}
+menuText R SearchResetAll "Сбросить фильтры во всех открытых базах данных" 0 {Включить каждую игру в фильтр каждой открытой базы данных.}
 menuText R SearchNegate "Инвертировать фильтр" 0 {Обратить фильтр, включить только исключённые партии}
 menuText R SearchCurrent "Текущая позиция..." 0 {Поиск текущей позиции}
 menuText R SearchHeader "Заголовок..." 0 {Поиск по заголовку (игрок, турнир, и т. д.)}
 menuText R SearchMaterial "Материал/позиция..." 0 {Поиск по материалу или образцам позиции}
+menuText R SearchMoves "Движется..." 0 {Поиск последовательности ходов в основной линии}
+menuText R SearchCQL "CQL..." 0 {Поиск с помощью запроса Chess Query Language}
 menuText R SearchComments "Поиск комментариев..." 0 {Поиск комментариев к играм в текущем фильтре}
 menuText R SearchUsing "Использовать файл поиска..." 0 {Поиск с использованием файла с установками поиска}
 
@@ -213,14 +214,13 @@ menuText R ToolsTracker "Положение фигуры"  4 {Открыть о�
 menuText R ToolsTraining "Обучение"  0 {Обучающие инструменты (тактика, дебюты, ...)}
 menuText R ToolsPlayVsEngine "Игра против движка"  0 {Сыграйте в игру против шахматного движка}
 menuText R ToolsTrainOpenings "Дебюты"  0 {Тренировки с репертуаром}
-menuText R ToolsTrainReviewGame "Обзор партии"  0 {Обдумывание сделанных ходов}
 menuText R ToolsTrainTactics "Тактика"  0 {Решать тактические задачи}
-menuText R ToolsTrainCalvar "Расчёт вариантов"  0 {Тренировка расчёта вариантов}
 menuText R ToolsTrainFindBestMove "Поиск лучшего хода"  0 {Искать лучший ход}
 menuText R ToolsTrainFics "Играть на FICS"  0 {Игра на сервере freechess.org}
 menuText R ToolsEngineTournament "Турнир движков"  0 {Начать турнир между шахматными движками}
 menuText R ToolsTimeAnalysis "Временной анализ" 0 {Показать график времени для текущей игры}
 menuText R ToolsBookTuning "Настройка книги" 0 {Настройка книги}
+menuText R ToolsCtgConvert "Конвертировать CTG в OBR..." 0 {Преобразование книги ChessBase CTG в книгу OpenBook Rich (.obr)}
 menuText R ToolsRapidAnnotate "Аннотация к графику оценок" 0 {Записать оценки и аннотации графика оценки движка в текущую игру (Ctrl+Shift+A).}
 menuText R ToolsDownloadTWIC "Загрузить партии TWIC" 0 {Загрузить последние партии The Week In Chess (TWIC)}
 menuText R ToolsConnectHardware "Подключение к оборудованию" 0 {Подключение к внешнему оборудованию}
@@ -255,6 +255,8 @@ menuText R ToolsExpFilterRTF "Экспортировать фильтр в фа�
 menuText R ToolsImportOne "Импорт одной партии PGN..." 0 \
   {Импорт партии из текстового файла PGN}
 menuText R ToolsImportFile "Импорт файла партий PGN..." 9 {Импорт партий из файла PGN}
+menuText R ToolsConvertFolder "Преобразование папки в базы данных Scid..." 0 \
+  {Создайте базу данных Scid из каждого файла PGN и ChessBase в папке.}
 menuText R FileImportRTF "Импортировать игру в формате RTF..." 0 \
   {Импортируйте игру из файла RTF, созданного scidCommunity.}
 menuText R ToolsStartEngine1 "Запустить движок 1" 0  {Запускает движок 1}
@@ -264,6 +266,7 @@ menuText R ToolsCaptureBoard "Фиксировать текущую позици
 # Play menu
 menuText R Play "Играть" 1
 menuText R LichessPuzzles "Lichess Шахматные задачи" 0 {Решайте головоломки Lichess в интерактивном режиме}
+menuText R Woodpecker "Метод дятла" 0 {Тренируйте тактику циклами: один и тот же набор, каждый раз быстрее}
 
 # --- Correspondence Chess
 menuText R CCResign "Сдаться" 0 {Сдаться (не через электронную почту)}
@@ -280,6 +283,8 @@ translate R OptionsBGW {Выбор текстур для полей}
 translate R OptionsBoardGraphicsText {Выбор графических файлов для белых и чёрных полей:}
 menuText R OptionsBoardNames "Имя моего игрока..." 0 {Редактировать имя моего игрока}
 menuText R OptionsExport "Экспорт" 0 {Изменить установки экспорта}
+menuText R OptionsExportPGNText "Текст файла PGN" 0
+menuText R OptionsExportHTMLText "Текст HTML-файла" 0
 menuText R OptionsFonts "Шрифты" 0 {Изменить шрифты}
 menuText R OptionsFontsRegular "Обычные" 0 {Изменить обычные шрифты}
 menuText R OptionsFontsMenu "Меню" 0 {Изменить шрифты меню}
@@ -323,6 +328,7 @@ menuText R OptionsMovesGlossOfDanger "Подсветка угроз" 0 {Вкл./
 translate R OptionsGlistWheelRows {Рядов на выемку колеса}
 translate R OptionsMovesTreeDepth {Глубина перемещения окна дерева по умолчанию}
 translate R OptionsMovesEnginePvLength {Длина дисплея PV двигателя}
+translate R OptionsMovesEngineHistory {Показать историю поиска в системе}
 menuText R OptionsNumbers "Числовой формат" 0 {Выбрать числовой формат}
 menuText R OptionsTheme "Темы" 0 {Смена внешнего вида интерфейса}
 menuText R OptionsWindows "Окна" 0 {Установки окон}
@@ -331,6 +337,7 @@ menuText R OptionsResources "Ресурсы..." 0 {Выбрать ресурсн
 menuText R OptionsWindowsDock "Закрепить окна" 0 {Закрепить окна}
 menuText R OptionsWindowsSaveLayout "Сохранить расположение" 0 {Сохранить расположение}
 menuText R OptionsWindowsRestoreLayout "Восстановить расположение" 0 {Восстановить расположение}
+menuText R OptionsLayoutDefault "1 (по умолчанию)" 0
 menuText R OptionsWindowsShowGameInfo "Показать информацию о партии" 0 {Показать информацию о партии}
 menuText R OptionsWindowsAutoLoadLayout "Автозагрузка первого расположения" 0 {Автозагрузка первого расположения на старте}
 menuText R OptionsECO "Загрузить файл ECO" 2 {Загрузить файл классификации ECO}
@@ -464,11 +471,11 @@ translate R LichessPuzzlesViewSolution {Посмотреть решение}
 translate R LichessPuzzlesHintMsg {Посмотрите на фрагмент на %s.}
 translate R LichessPuzzlesSolutionMsg {Решение:\n%s}
 translate R LichessPuzzlesDifficulty {Сложность:}
-translate R LichessPuzzlesDiffEasiest {Самый простой}
-translate R LichessPuzzlesDiffEasiestThenNormal {Проще, потом нормально}
-translate R LichessPuzzlesDiffNormal {Нормальный}
-translate R LichessPuzzlesDiffNormalThenHardest {Обычное, затем самое сложное}
-translate R LichessPuzzlesDiffHardest {Самый трудный}
+translate R LichessPuzzlesDiffEasiest {Легчайший}
+translate R LichessPuzzlesDiffEasier {Лёгкий}
+translate R LichessPuzzlesDiffNormal {Средний}
+translate R LichessPuzzlesDiffHarder {Сложный}
+translate R LichessPuzzlesDiffHardest {Сложнейший}
 translate R LichessPuzzlesColor {Играть как:}
 translate R LichessPuzzlesNextColor {Следующий цвет головоломки:}
 translate R LichessPuzzlesSideToMove {Сторона для перемещения}
@@ -483,6 +490,233 @@ translate R LichessPuzzlesClock {Часы}
 translate R LichessPuzzlesRated {Рейтинг}
 translate R LichessPuzzlesGame {Игра}
 translate R LichessPuzzlesNoNew {Для этих настроек новых головоломок не найдено.\n\nПопробуйте изменить тему, сложность или цвет головоломки.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate R WoodpeckerTitle {Метод дятла}
+translate R WoodpeckerColName {Набор}
+translate R WoodpeckerColExercises {Упражнения}
+translate R WoodpeckerColCycle {Цикл}
+translate R WoodpeckerColProgress {Этот цикл}
+translate R WoodpeckerColLast {Последняя сессия}
+translate R WoodpeckerColDays {Дни}
+translate R WoodpeckerColTime {Время решения}
+translate R WoodpeckerColResults {решено/не удалось}
+translate R WoodpeckerColPct {Счет}
+translate R WoodpeckerColDate {Дата}
+translate R WoodpeckerColDuration {Продолжительность}
+translate R WoodpeckerColPoints {Очки}
+translate R WoodpeckerNew {Новый набор...}
+translate R WoodpeckerOpenDatabase {Открыть базу данных головоломок}
+translate R WoodpeckerTrain {Тренироваться}
+translate R WoodpeckerEvaluate {Оценивать...}
+translate R WoodpeckerStats {Статистика}
+translate R WoodpeckerDelete {Удалить}
+translate R WoodpeckerContinue {Продолжить (Ввод)}
+translate R WoodpeckerSessionOptions {Сессия}
+translate R WoodpeckerAutoPause {Делайте паузу после каждого упражнения.}
+translate R WoodpeckerNoIdlePause {Не делать паузу во время простоя (часы продолжают идти)}
+translate R WoodpeckerPausedAfter {Пауза после упражнения. Пройдитесь по решению, затем нажмите «Продолжить» (Enter).}
+translate R WoodpeckerPause {Пауза}
+translate R WoodpeckerResume {Резюме}
+translate R WoodpeckerEnd {Завершить сеанс}
+translate R WoodpeckerNoSets {Набора еще нет: нажмите «Новый набор», чтобы начать с головоломок, включенных в Scid, чтобы загрузить больше из Lichess или использовать книгу PGN.}
+translate R WoodpeckerUnrated {В %d из %d упражнений нет ! / !! оценки: оцените набор, чтобы заработать эти бонусы (более ранние сеансы также пересчитываются).}
+translate R WoodpeckerCycleOver {Цикл %d завершен. Отдыхайте до %s, затем начинается следующий цикл, продолжительностью в половину дней.}
+translate R WoodpeckerCycleLine {Цикл %d: %d/%d выполнено, запланировано %d дней, крайний срок %s.}
+translate R WoodpeckerQuotaLine {Сегодня: %d из %d упражнений.}
+translate R WoodpeckerQuotaRaised {Вы немного отстаете: сегодняшняя цель — %d вместо %d.}
+translate R WoodpeckerDeadlineMoved {После перерыва срок сдвинулся на %d дней, до %s; дневная цель — %d.}
+translate R WoodpeckerOverStretch {Цикл превысил запланированную продолжительность вдвое: крайний срок остается на уровне %s, а дневная цель — %d.}
+translate R WoodpeckerDeleteAsk {Удалить набор "%s" с его базой данных и статистикой?}
+translate R WoodpeckerNewTitle {Новый набор Дятел.}
+translate R WoodpeckerName {Имя}
+translate R WoodpeckerFromLichess {Пазлы из Lichess}
+translate R WoodpeckerFromPuzzles {Головоломки, включенные в комплект Scid (головоломки с рейтингом Lichess)}
+translate R WoodpeckerAdvanced {Передовой}
+translate R WoodpeckerUseLichess {Получите головоломки из Lichess вместо входящих в комплект наборов.}
+translate R WoodpeckerPicking {Выбор загадок...}
+translate R WoodpeckerShortAsk {Только %d из запрошенных головоломок %d остались на вашем уровне среди тех, которые включены в Scid.
+
+Загрузить другой %d из Lichess?
+
+Нет: набор создан из найденных пазлов.}
+translate R WoodpeckerNoPuzzles {Для этого уровня, темы и стороны не осталось ни одной головоломки.}
+translate R WoodpeckerCount {Упражнения}
+translate R WoodpeckerDifficulty {Сложность}
+translate R WoodpeckerTheme {Тема}
+translate R WoodpeckerThemeMix {Смешанный (рекомендуется)}
+translate R WoodpeckerColor {Сторона}
+translate R WoodpeckerColor_both {Оба}
+translate R WoodpeckerColor_white {Белый}
+translate R WoodpeckerColor_black {Черный}
+translate R WoodpeckerToken {Lichess токен}
+translate R WoodpeckerFromFile {База данных PGN или Scid (например, книга)}
+translate R WoodpeckerFileHelp {Каждая партия, начинающаяся с расстановочной позиции, становится упражнением: ее основная линия — решение, варианты игнорируются. Авторский! и !! сохраняются.}
+translate R WoodpeckerDays1 {Первый цикл (дни)}
+translate R WoodpeckerRestDays {Отдых между циклами (дни)}
+translate R WoodpeckerDaysHelp {Каждый последующий цикл получает половину дней предыдущего: цель состоит в том, чтобы вдвое сократить время решения в каждом цикле.}
+translate R WoodpeckerLoad {Около %d упражнений в день в течение %d дней.}
+translate R WoodpeckerLoadOneDay {Все упражнения %d за один день.}
+translate R WoodpeckerLoadLeft {Около %d тренировок в день из оставшихся %d дней.}
+translate R WoodpeckerCircle {Внутренний круг...}
+translate R WoodpeckerCircleTitle {Внутренний круг}
+translate R WoodpeckerCircleIntro {Не хватает времени на весь комплект? Оставьте только первые упражнения: они станут вашим циклом, который можно повторять так часто, как вам хочется, с обычными днями отдыха и статистикой. Ничего не удаляется: остальные упражнения ждут, пока вы не решите, что с ними делать.}
+translate R WoodpeckerCircleSize {Упражнения в кругу}
+translate R WoodpeckerCircleOf {из %d}
+translate R WoodpeckerCircleDaysLeft {Осталось дней в цикле %d}
+translate R WoodpeckerCircleDaysNext {Дни цикла %d}
+translate R WoodpeckerCircleRest {Другие упражнения %d:}
+translate R WoodpeckerCircleKeep {Держите их запертыми в этом наборе}
+translate R WoodpeckerCircleMove {Переместите их в новый набор прямо сейчас}
+translate R WoodpeckerCircleGive {Верните их в прилагаемые головоломки.}
+translate R WoodpeckerCircleKeepHelp {Рекомендуется. Они остаются в наборе со своими ! и !! и остаются вне циклов. Откройте их позже с помощью Внутреннего круга...: они появятся после круга.}
+translate R WoodpeckerCircleMoveHelp {Они становятся своим набором, тренирующимся по собственному графику; этот набор сохраняет только круг.}
+translate R WoodpeckerCircleGiveHelp {Они покидают этот набор навсегда, и новый набор может привлечь их снова. Ваша статистика на них останется.}
+translate R WoodpeckerCircleOpenNow {Этот цикл завершает круг, затем продолжается открытыми упражнениями %d. Каждый последующий цикл сохраняет этот порядок: сначала круг, затем остальные.}
+translate R WoodpeckerCircleOpenNext {Начиная с цикла %d в каждом цикле есть все упражнения %d: сначала круг, затем раскрытые.}
+translate R WoodpeckerCircleNewName {Название нового набора}
+translate R WoodpeckerCircleStart {Начать круг}
+translate R WoodpeckerCircleState {Этот набор тренирует внутренний круг: первые упражнения %d. Остальные %d заблокированы. Что с ними должно произойти?}
+translate R WoodpeckerCircleOpenHere {Откройте их в этом наборе, после круга}
+translate R WoodpeckerCircleOpenMove {Переместите их в новый набор}
+translate R WoodpeckerCircleOpenGive {Верните их в прилагаемые головоломки.}
+translate R WoodpeckerCircleOpen {Открыть}
+translate R WoodpeckerCircleGiveAsk {Верните %d упражнения к включенным головоломкам? Они покидают этот набор навсегда (ваша статистика остается), и новый набор может привлечь их снова.}
+translate R WoodpeckerCirclePart {%s, часть 2}
+translate R WoodpeckerCircleNote {Внутренний круг: вы тренируете первые упражнения %d; Еще %d заблокированы (Внутренний круг... чтобы открыть их).}
+translate R WoodpeckerCircleNone {В этом цикле слишком мало упражнений для узкого круга.}
+translate R WoodpeckerCircleMoved {%d упражнения перенесены в новый набор «%s».}
+translate R WoodpeckerDanger {Опасная зона}
+translate R WoodpeckerReset {Сбросить статистику...}
+translate R WoodpeckerResetTitle {Сбросить статистику}
+translate R WoodpeckerResetAsk {Запустить «%s» снова с цикла 1, как если бы он был новым?
+
+Ваша статистика на данный момент (%d выполненных упражнений) архивируется в папке набора, а не удаляется: «Восстановить статистику» возвращает ее. Упражнения и их! и !! оставайтесь такими, какие они есть. Внутренний круг удаляется, поэтому цикл снова представляет собой весь набор.}
+translate R WoodpeckerResetDo {Перезагрузить}
+translate R WoodpeckerRestore {Восстановить статистику %s...}
+translate R WoodpeckerRestoreAsk {Вернуть статистику, отложенную на %s?}
+translate R WoodpeckerRestoreSwap {Текущие (%d выполненные упражнения) откладываются на свое место, поэтому вы можете переключиться обратно.}
+translate R WoodpeckerCreate {Создавать}
+translate R WoodpeckerBadNumber {Недопустимый номер: %s}
+translate R WoodpeckerNoDifficulty {Выберите хотя бы одну сложность и несколько упражнений.}
+translate R WoodpeckerDownloading {Скачивание пазлов из Lichess...}
+translate R WoodpeckerBuilding {Создание базы данных набора...}
+translate R WoodpeckerCreateFailed {Не удалось создать набор:
+%s}
+translate R WoodpeckerCreated {Создан набор: %d упражнений.}
+translate R WoodpeckerFewer {Lichess дал %d из запрошенных головоломок %d.}
+translate R WoodpeckerNoFile {Не могу прочитать %s}
+translate R WoodpeckerSkipped {%d игры были пропущены (нет расстановки или ходов).}
+translate R WoodpeckerMarksIncluded {Ключ движется! и !! уже отмечены, так что можно начинать. Вы по-прежнему можете оценить набор со своим движком из его меню.}
+translate R WoodpeckerEvalRecommended {Оцените это сейчас с обзором? Настоятельно рекомендуется: он отмечает ключевые ходы! и !!, которые приносят бонусные баллы. Это занимает около секунды на каждое упражнение, и его также можно выполнить позже.}
+translate R WoodpeckerLevel_easiest {Самый простой}
+translate R WoodpeckerLevel_easier {Полегче}
+translate R WoodpeckerLevel_normal {Нормальный}
+translate R WoodpeckerLevel_harder {Сильнее}
+translate R WoodpeckerLevel_hardest {Самый трудный}
+translate R WoodpeckerEvalBusy {Оценка уже проводится.}
+translate R WoodpeckerSomeAnnotated {Аннотации уже присутствуют в %d из %d упражнений. Дополнить отзыв остальными или перезаписать отзывом все?}
+translate R WoodpeckerComplete {В комплекте с обзором}
+translate R WoodpeckerOverwrite {Заменить обзором}
+translate R WoodpeckerAllAnnotated {Все упражнения %d уже аннотированы, поэтому просмотр не является обязательным. Затирать оценки автора оценками рецензии?}
+translate R WoodpeckerKeep {Сохраняйте аннотации}
+translate R WoodpeckerEvaluating {Оцениваю комплект...}
+translate R WoodpeckerEvalPhase_deep {Обзор: поиск решений}
+translate R WoodpeckerEvalPhase_shallow {Обзор: какие ходы очевидны}
+translate R WoodpeckerEvalPhase_write {Написание оценок}
+translate R WoodpeckerEvalDone {Проведенная оценка: %d упражнений; %d ходы отмечены ! и %d отмечен !!, из %d перемещается для поиска.}
+translate R WoodpeckerNoEngine {Механизм UCI не настроен (Инструменты > Механизмы).}
+translate R WoodpeckerEvalAsk {Оцените упражнения %d с помощью этого движка:}
+translate R WoodpeckerOtherMode {Еще одно обучение или игра — с использованием доски.}
+translate R WoodpeckerDatabaseBusy {Базу данных набора нельзя прочитать, пока доска используется в другой игре или тренировке. Закончите, затем попробуйте еще раз.}
+translate R WoodpeckerDatabaseUnsaved {В базе данных набора есть несохраненные изменения. Сохраните или удалите их, прежде чем продолжить.}
+translate R WoodpeckerNoSlot {Нет свободного места для базы данных для сеанса: закройте базу данных и повторите попытку.
+(%s)}
+translate R WoodpeckerRestAsk {Остальные дни заканчиваются %s. Все равно начать цикл %d?}
+translate R WoodpeckerUnratedShort {Упражнения %d не оцениваются: учитываются только строки.}
+translate R WoodpeckerRes1 {решено}
+translate R WoodpeckerRes2 {неуспешный}
+translate R WoodpeckerPacePer {за упражнение}
+translate R WoodpeckerPaceTarget {цель %s с}
+translate R WoodpeckerCardStreak {Полоса}
+translate R WoodpeckerCardPoints {Очки}
+translate R WoodpeckerCardDeadline {Крайний срок}
+translate R WoodpeckerStreakSub {убирать подряд}
+translate R WoodpeckerPointsSub {из возможных}
+translate R WoodpeckerDaysLeft {осталось дней}
+translate R WoodpeckerExercise {Упражнение %d из %d}
+translate R WoodpeckerWhiteToMove {Белые для хода}
+translate R WoodpeckerBlackToMove {Черный, чтобы двигаться}
+translate R WoodpeckerYourMove {Ваш ход.}
+translate R WoodpeckerSolved {Решено!}
+translate R WoodpeckerFailed {Неуспешный.}
+translate R WoodpeckerPoints {+%s / %s}
+translate R WoodpeckerNoMarks {(не оценено: пока нет !/!! бонуса)}
+translate R WoodpeckerQuotaDone {Сегодняшняя цель достигнута! Продолжайте или завершите сеанс.}
+translate R WoodpeckerSolutionShown {Пройдите решение на доске или на карточке, затем нажмите Enter.}
+translate R WoodpeckerPaused {Пауза.}
+translate R WoodpeckerAutoPaused {Пауза: никаких движений в течение двух минут. Время отсутствия не в счет.}
+translate R WoodpeckerSessionOver {Сессия окончена}
+translate R WoodpeckerCycleComplete {Цикл %d завершен!}
+translate R WoodpeckerSumDate {Дата}
+translate R WoodpeckerSumDuration {Продолжительность}
+translate R WoodpeckerSumExercises {Упражнения завершены}
+translate R WoodpeckerSumPoints {%s из %s баллов}
+translate R WoodpeckerSumAvg {В среднем за упражнение}
+translate R WoodpeckerSumQuota {Сегодняшняя цель}
+translate R WoodpeckerSumCompare {По сравнению с предыдущим циклом: %d быстрее, %d медленнее, %d ошибок исправлено, %d новых ошибок.}
+translate R WoodpeckerSumReview {Для ознакомления: упражнения %s}
+translate R WoodpeckerCyclesTitle {Циклы}
+translate R WoodpeckerSessionsTitle {Сессии}
+translate R WoodpeckerStatsNote {Баллы используют оценки оценки %d. Более ранние сессии оцениваются с одинаковыми оценками, поэтому циклы справедливо сравниваются.}
+translate R WoodpeckerNoData {Цикла еще нет}
+translate R WoodpeckerChartLegend {полоски: время решения пунктирное: цель (предыдущий цикл уменьшен вдвое)}
+translate R WoodpeckerTagline {Решайте один и тот же набор снова и снова, каждый раз быстрее.}
+translate R WoodpeckerExit {Покинуть сеанс}
+translate R WoodpeckerMore {Больше упражнений}
+translate R WoodpeckerToday {Сегодня}
+translate R WoodpeckerCycleShort {Цикл %d}
+translate R WoodpeckerDaysPlanned {Запланировано %d дней}
+translate R WoodpeckerExercisesShort {упражнения}
+translate R WoodpeckerDeadline {срок %s}
+translate R WoodpeckerHidden {Решение появится здесь.}
+translate R WoodpeckerSumCycle {Цикл}
+translate R WoodpeckerTokenSave {Сохраните и проверьте}
+translate R WoodpeckerTokenCreate {Создайте токен (загадка области действия: прочитайте)}
+translate R WoodpeckerTokenOk {✓ Токен работает: %s.}
+translate R WoodpeckerTokenRating {Рейтинг головоломок %s.}
+translate R WoodpeckerTokenNoScope {В этом токене отсутствует головоломка: область чтения: создайте ее по ссылке выше.}
+translate R WoodpeckerTokenInvalid {Lichess не знает этого токена.}
+translate R WoodpeckerTokenUnchecked {Токен не удалось проверить (нет соединения?). Он будет использоваться как есть.}
+translate R WoodpeckerTokenChecking {Проверка токена...}
+translate R WoodpeckerTokenMissing {Нет жетона? Это тоже работает с рейтингом головоломок, указанным выше (профиль Lichess, Пазлы). Загрузка происходит медленнее, и могут возникнуть головоломки, которые вы уже решили на Lichess; с жетоном это быстрее.}
+translate R WoodpeckerPreset_automatic {Автоматический (проще)}
+translate R WoodpeckerPreset_standard {Стандартный (рекомендуется)}
+translate R WoodpeckerPreset_challenge {Испытывающий}
+translate R WoodpeckerPreset_tough {Жесткий (в основном выше вашего уровня)}
+translate R WoodpeckerPreset_custom {Обычай...}
+translate R WoodpeckerPresetHelp_automatic {В основном простая тактика, чтобы увидеть их сразу: первая цель книги.}
+translate R WoodpeckerPresetHelp_standard {На четверть проще, большинство соответствует вашему уровню, несколько сложнее — пропорционально разделам книги «Легкий» и «Средний».}
+translate R WoodpeckerPresetHelp_challenge {Примерно вашего уровня и выше, для сильных игроков (например, раздел «Продвинутый уровень» книги).}
+translate R WoodpeckerPresetHelp_tough {В основном намного выше вашего уровня, для сильных игроков, которые хотят потренироваться.}
+translate R WoodpeckerPresetHelp_custom {Выбирайте долю каждого уровня Lichess самостоятельно.}
+translate R WoodpeckerPresetRating {Уровни зависят от вашего рейтинга головоломок Lichess (%s).}
+translate R WoodpeckerPresetNoRating {Уровни зависят от вашего рейтинга головоломок Lichess.}
+translate R WoodpeckerRatingAsk {Ваш рейтинг загадок Lichess}
+translate R WoodpeckerBadRating {Введите свой рейтинг головоломки Lichess (400-3200): он указан в вашем профиле Lichess в разделе «Пазлы».}
+translate R WoodpeckerPresetStated {Уровни указаны относительно введенного вами рейтинга (%s).}
+translate R WoodpeckerDataDir {Папка данных метода Woodpecker (пустая: собственная Scid)}
+translate R WoodpeckerNoDataDir {Невозможно найти папку с данными Woodpecker:\n%s\n\nПодключен ли диск? Папка устанавливается в меню «Параметры» > «Ресурсы».}
+translate R WoodpeckerDataDirMove {%d Наборы дятлов находятся в предыдущей папке данных:\n%s\n\nПереместить их в новую?\n%s\n\nНет: новая папка начинается пустой, а наборы остаются там, где они есть.}
+translate R WoodpeckerDataDirHasSets {В новой папке данных уже содержатся наборы %d (синхронизированы с другого компьютера?):\n%s\n\nScid использует их. Наборы из предыдущей папки остаются в:\n%s}
+
+# Board screenshot
+menuText R ToolsScreenshot "Скриншот доски" 0 \
+  {Сохраните текущее положение доски в виде PNG-изображения.}
+translate R ScreenshotTitle {Скриншот доски}
+translate R ScreenshotFileType {PNG изображения}
+translate R ScreenshotOverwrite {Файл с таким именем уже существует. Перезаписать?}
+translate R ScreenshotError {Скриншот не удалось сохранить.}
+translate R ScreenshotSaved {Скриншот платы сохранен:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -590,6 +824,9 @@ translate R Preview {Предварительный просмотр}
 translate R Revert {Возвратиться}
 translate R Rename {Переименовать}
 translate R Save {Сохранить}
+translate R Presets {Пресеты}
+translate R SavePreset {Сохранить настройки поиска}
+translate R PresetName {Имя предустановки:}
 translate R Search {Поиск}
 translate R Stop {Стоп}
 translate R Store {Сохранить}
@@ -644,6 +881,8 @@ translate R Deleted {Удалена}
 translate R SearchResults {Поиск результатов}
 translate R OpeningTheDatabase {Открытие базы данных}
 translate R Database {База данных}
+translate R MenuDatabaseSlot {База %d: %s}
+translate R MenuImportIntoSlot {в %d: %s}
 translate R Filter {Фильтр}
 translate R noGames {Нет партий}
 translate R allGames {Все партии}
@@ -660,6 +899,7 @@ translate R ImportStripComments {Удаление комментариев из 
 translate R Clipbase {База клипов}
 translate R NoWritableDatabases {Нет открытых доступных для записи баз данных. Пожалуйста, сначала откройте или создайте базу данных.}
 translate R Imported {Импортировано}
+translate R Updated {Обновлено}
 translate R Into {в}
 translate R Skipped {Пропущено}
 translate R DuplicateGame {дубликат игры}
@@ -705,7 +945,7 @@ translate R PInfoMostWhite {Наиболее частые дебюты за бе
 translate R PInfoMostBlack {Наиболее частые дебюты за чёрных}
 translate R PInfoRating {История рейтинга}
 translate R PInfoBio {Биография}
-translate R PInfoEditRatings {Редактировать рейтинги}
+translate R PInfoEditInfo {Редактировать информацию}
 translate R PInfoEloFile {Файл}
 
 # Tablebase information:
@@ -756,6 +996,8 @@ menuText R TreeOptFastmode "Быстрый режим" 0 {Быстрый реж�
 menuText R TreeOptFastAndSlowmode "Быстрый и медленный режим" 0 {Быстрый, а потом медленный режим обновлений}
 menuText R TreeOptStartStop "Автообновление" 0 {Переключает автообновление в окне дерева}
 menuText R TreeOptLock "Блокировать" 0 {(Раз)блокировать дерево для текущей базы}
+menuText R TreeOptAutoLoadMask "Автозагрузка последней маски" 0 \
+  {Автоматически открывать последнюю использованную маску при открытии окна дерева}
 menuText R TreeOptTraining "Тренировка" 0 {Включить/выключить режим тренировки}
 menuText R TreeOptDepth "Глубина перемещения" 0 {Количество полуходов для отображения в дереве (1-4)}
 menuText R TreeOptAutosave "Автосохранение файла кеша" 0 \
@@ -775,6 +1017,8 @@ translate R TreeTrainingMoveNotInBase {Этого хода нет в базе д
 translate R LockTree {Блокировка}
 translate R TreeDepth {Глубина дерева (половина хода):}
 translate R TreeLocked {Заблокировано}
+translate R TreeTimingSearch {поиск}
+translate R TreeTimingStats {статистика}
 translate R TreeBest {Лучший}
 translate R TreeBestGames {Дерево лучших партий}
 translate R TreeFindAnyAnn {любая аннотация}
@@ -906,33 +1150,24 @@ translate R PgnOptColumn "Стиль столбца (один ход на стр
 translate R PgnOptSpace "Пробел после номера хода"
 translate R PgnOptStripMarks "Удалите коды цветных квадратов/стрелок"
 translate R PgnOptBoldMainLine "Используйте жирный текст для перемещения по основной строке"
+translate R PgnOptCenter "Центр текущего перемещения"
 
 # Analysis window:
-translate R AddVariation {Добавить вариант}
 translate R AddAllVariations {Добавить все варианты}
 translate R AddMove {Добавить ход}
+translate R RemoveMove {Удалить перемещение}
 translate R Annotate {Аннотация}
-translate R ShowAnalysisBoard {Показать доску анализа}
-translate R ShowInfo {Показать информацию движка}
 translate R FinishGame {Завершить партию}
-translate R FinishGameSlot2Warning {Слот движка 2 уже используется открытым окном анализа.\n\nЗавершить игру использует слоты движка 1 и 2 и может взять под свой контроль этот движок. Продолжать?}
-translate R StopEngine {Остановить движок}
 translate R StartEngine {Запустить движок}
 translate R LockEngine {Закрепить движок в этой позиции}
 translate R AnalysisCommand {Команда анализа}
 translate R PreviousChoices {Предыдущие выборы}
 translate R AnnotateTime {Установить время между ходами в секундах}
-translate R AnnotateWhich {Добавить варианты}
 translate R AnnotateAll {Для ходов обоих сторон}
-translate R AnnotateAllMoves {Комментировать все ходы}
 translate R AnnotateWhite {Только для ходов белых}
 translate R AnnotateBlack {Только для ходов чёрных}
-translate R AnnotateBlundersOnly {Когда ход в партии является очевидной ошибкой}
 translate R AnnotateBlundersOnlyScoreChange {Анализ отчёта ошибок, которые изменяли счёт от/до:}
-translate R BlundersThreshold {Порог}
-translate R ScoreAllMoves {Пересчитать все ходы}
 translate R LowPriority {Низкий приоритет CPU}
-translate R ClickHereToSeeMoves {Кликнуть сюда, чтобы увидеть ходы}
 translate R ConfigureInformant {Подсказчика}
 translate R Informant!? {Ход подсказчика}
 translate R Informant? {Плохой ход}
@@ -942,8 +1177,6 @@ translate R Informant+= {У белых небольшое преимуществ
 translate R Informant+/- {У белых умеренное преимущество}
 translate R Informant+- {У белых решающее преимущество}
 translate R Informant+-- {Партия считается выигранной}
-translate R AutoComment {Автоматический комментарий}
-translate R AutoCommentTooltip {Создать комментарий AI для текущей позиции}
 translate R AnalysisAutoCommentTooltip {Создавайте комментарии ИИ для всей игры.}
 translate R MoveLabelBest {Лучший}
 translate R MoveLabelExcellent {Отличный}
@@ -978,9 +1211,9 @@ translate R ReviewVarLines {Варианты для записи}
 translate R ReviewVarCp {Порог вариантов (cp)}
 translate R ReviewMoveWait {Ждать глубину разбора}
 translate R ReviewMovetime {Ограничение времени (ms)}
+translate R ReviewCloudEval {Cloud pre-pass}
+translate R ReviewEstimatedRating {оценка уровня игры (по этой партии)}
 translate R ReviewOpeningMoves {Первые ходы}
-translate R StopNow {Stop now}
-translate R StopAfterThisGame {Stop after this game}
 translate R ReviewFromPreset {%s (из профиля движка)}
 translate R ReviewProgress {Разбор позиции %s из %s}
 translate R ReviewWaitForDepth {Ожидание глубины %s}
@@ -997,7 +1230,7 @@ translate R ReviewCoachLevelLabel {Уровень}
 translate R ReviewCoachOpeningLabel {Открытие}
 translate R ReviewCoachPhase {ходы %d-%d - точность W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate R ReviewReportMarker {Обзор игры}
-translate R ReviewReportSide {%s: точность %s%%, ACPL %d, расчетное Эло %d}
+translate R ReviewReportSide {%s: точность %s%%, ACPL %d}
 translate R ReviewReportLabels {Ярлыки %s: %s}
 translate R ReviewReportKeyMoments {Ключевые моменты: %s}
 translate R ReviewReportPhases {Фазы: %s}
@@ -1014,6 +1247,25 @@ translate R OtherBookMoves {Книга соперника}
 translate R OtherBookMovesTooltip {Ходы, к которым противник имеет ответ}
 translate R Alphabetical {Алфавитный}
 translate R BookCount {Книги}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate R ObrBookMove {Двигаться}
+translate R ObrBookGames {Игры}
+translate R ObrBookFrequency {Частота}
+translate R ObrBookScore {Счет}
+translate R ObrBookWDB {Вт/Д/Б%}
+translate R ObrBookElo {Эло}
+translate R ObrBookPerf {Перф}
+translate R ObrBookNoStats {(нет статистики)}
+translate R ObrBookDetail {%s %d игры (частота %.1f%%): +%d =%d -%d (Белый/Ничья/Черный) оценка %.1f%% Эло %s Перф %s цвет %s флаги 0x%02X}
+translate R ObrColourRed {красный}
+translate R ObrColourBlue {синий}
+translate R ObrColourGreen {зеленый}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate R CtgChooseSource {Выберите книгу CTG (.ctg): ее файлы .cto и .ctb должны находиться в одной папке.}
+translate R CtgChooseDest {Выберите, где сохранить книгу ОБР (.obr)}
+translate R CtgConverting {Преобразование}
+translate R CtgConvertDone {Книга сохранена:}
 
 # Configure Engines dialog:
 translate R EngineList {Настройка движков}
@@ -1040,6 +1292,17 @@ translate R EngineClone {Создать действующую движку}
 translate R EngineDuplicate {Дублировать}
 translate R EngineDelete {Удалить текущий движок}
 translate R EngineOpenWindow {Открыть окно двигателя}
+translate R EngineShortcut {Ярлык}
+translate R EngineShortcutNone {Никто}
+translate R EngineShortcutWindow {Окно %s (%s)}
+translate R EngineShortcutKeys {Сочетания клавиш}
+translate R EngineShortcutKeysHelp {Выберите ключ, который запускает каждое окно двигателя. Нажмите «Изменить...», затем нужную комбинацию клавиш. Ключ, уже используемый другой командой, отклоняется.}
+translate R EngineShortcutChange {Изменять...}
+translate R EngineShortcutReset {Сброс на F2 и F3.}
+translate R EngineShortcutPress {Нажмите новую комбинацию клавиш для окна Engine %s.\nEscape отменяет.}
+translate R EngineShortcutInUse {Ключ %s уже используется другой командой. Выберите другой.}
+translate R EngineShortcutUnsafe {Выберите функциональную клавишу или комбинацию клавиш, включающую Ctrl, Alt или Command.}
+translate R EngineShortcutReserved {Этот ключ зарезервирован операционной системой или редактированием текста. Выберите другой.}
 
 # PGN window menus:
 menuText R PgnFile "Файл" 0
@@ -1056,6 +1319,7 @@ menuText R PgnOptColumn "В колонку (один ход на строку)" 
 menuText R PgnOptSpace "Пробел после номера хода" 0
 menuText R PgnOptStripMarks "Удалить коды цветных полей/стрелок" 0
 menuText R PgnOptBoldMainLine "Использовать жирный шрифт для ходов главного плана" 4
+menuText R PgnOptCenter "Центр текущего перемещения" 7
 menuText R PgnColor "Цвета" 0
 menuText R PgnColorHeader "Заголовок..." 0
 menuText R PgnColorAnno "Аннотация..." 0
@@ -1139,7 +1403,6 @@ translate R GameLength {Длина партии}
 translate R FindGamesWith {Найти партии с флагами}
 translate R StdStart {Нестандартный дебют}
 translate R Promotions {Продвижения}
-translate R Comments {Комментарии}
 translate R Variations {Вариации}
 translate R Annotations {Аннотации}
 translate R DeleteFlag {Удалить флаг}
@@ -1233,6 +1496,8 @@ translate R GsortStore {Сохранить}
 translate R GsortLoad {Загрузить}
 
 # menu shown with right mouse button down on game list.
+translate R GlistRemoveSelectedFromFilter {Удалить выбранные игры из фильтра}
+translate R GlistExportSelected {Экспортировать выбранные игры...}
 translate R GlistRemoveThisGameFromFilter  {Удалить эту партию из фильтра}
 translate R GlistRemoveGameAndAboveFromFilter  {Удалить партию (и все другие выше неё) из фильтра}
 translate R GlistRemoveGameAndBelowFromFilter  {Удалить партию (и все другие ниже неё) из фильтра}
@@ -1364,6 +1629,9 @@ translate R Diagram {Диаграмма}
 # Board search:
 translate R BoardSearch {Поиск позиции}
 translate R FilterOperation {Действия над текущим фильтром:}
+translate R SearchAllOpenDatabases {Все открытые базы данных}
+translate R SearchAllSkipped {Поиск остановился после ошибки. %d открытые базы данных не были найдены.}
+translate R SearchResultGone {Партия, из которой получен этот результат, больше не находится в этой базе.}
 translate R FilterAnd {И (ограничивающий фильтр)}
 translate R FilterOr {ИЛИ (добавить к фильтру)}
 translate R FilterIgnore {ИГНОРИРОВАТЬ (сбросить фильтр)}
@@ -1374,6 +1642,10 @@ translate R SearchBoardFiles {Ряды (тот же материал, все п�
 translate R SearchBoardAny {Любая (тот же материал, пешки и фигуры в любом месте)}
 translate R SearchInRefDatabase { Поиск в базе }
 translate R LookInVars {Посмотреть в вариантах}
+
+# Moves search:
+translate R MovesSearchHint {SAN перемещается по порядку, например. e4 e5 Кf3. "?" соответствует любому отдельному ходу.}
+translate R LastMoveIsMate {Последний ход - приятель}
 
 # Material search:
 translate R MaterialSearch {Поиск материала}
@@ -1425,6 +1697,7 @@ translate R PatternDarkFian {Фианкеттирование на чёрных 
 translate R PatternFourFian {Четыре фианкеттирования (слоны на b2, g2, b7, g7)}
 
 # Game saving:
+translate R SaveExtraTagsHint {Дополнительные теги: (пример формата: Аннотатор «Ананд, В»)}
 translate R Today {Сегодня}
 translate R ClassifyGame {Классификационная игра}
 
@@ -1617,6 +1890,7 @@ translate R NameEditSelect {Партии для редактирования}
 translate R NameEditReplace {Заменить}
 translate R NameEditWith {с}
 translate R NameEditMatches {Совпадения: нажмите Ctrl+1 - Ctrl+9 для выбора}
+translate R NameEditWildcard {Подстановочный знак для имен: * = любые символы (1* = начинается с 1, *Whelan = заканчивается на Whelan)}
 
 # Check games window:
 translate R CheckGames {Проверенные партии}
@@ -1665,6 +1939,17 @@ translate R IndentVariations {Варианты с отступом?}
 translate R ExportColumnStyle {В колонку (один ход на строку)?}
 translate R ExportSymbolStyle {Стиль символьной аннотации:}
 translate R ExportStripMarks {Удалить маркированные коды полей/стрелок из комментариев?}
+translate R OptionsExportEol {Окончания строк:}
+translate R OptionsExportEolNative {Родной}
+translate R OptionsPGNExport {Экспорт PGN}
+translate R OptionsTagOrderIntro {Порядок остальных тегов PGN при написании игры. Список семи тегов всегда пишется первым в соответствии со стандартом PGN.}
+translate R OptionsTagOrderStr {Список из семи тегов (фиксированный): событие, место, дата, раунд, белый, черный, результат.}
+translate R OptionsTagOrderWhite {Белый рейтинг}
+translate R OptionsTagOrderBlack {Черный рейтинг}
+translate R OptionsTagOrderOthers {Другие теги}
+translate R OptionsTagOrderSort {Сортировать другие теги по алфавиту (в противном случае исходный порядок)}
+translate R Up {Вверх}
+translate R Down {Вниз}
 
 # Goto game/move dialogs:
 translate R LoadGameNumber {Введите номер партии для загрузки:}
@@ -1860,12 +2145,19 @@ translate R ChooseTrainingBase {Выбор тренировочной базы}
 translate R Thinking {Размышление}
 translate R AnalyzeDone {Анализ закончен}
 translate R WinWonGame {Победа в выигрышной партии}
+translate R TacticsEngineStartFail {Не удалось запустить движок тактики: %s}
+translate R TacticsEngineGone {Движок тактики остановился: %s}
+translate R TacticsNoAssessment {Движок не вернул оценку для этой позиции}
 translate R Lines {Планы}
 translate R ConfigureUCIengine {Настройка UCI движка}
 translate R SpecificOpening {Особый дебют}
 translate R StartNewGame {Начать новую партию}
 translate R Opening {Дебют}
 translate R StartFromCurrentPosition {Начать с текущей позиции}
+translate R ShowDigitalClock {Show digital clock}
+translate R ClockFromGame {Start from the time recorded in the game}
+translate R ClocksContinued {Clocks continued from the game}
+translate R ClocksRestarted {Clocks restarted}
 translate R FixedDepth {Фиксированная глубина}
 translate R Nodes {Узлы}
 translate R Depth {Глубина}
@@ -1877,9 +2169,6 @@ translate R TimeBonus {Время + премия}
 translate R TimeMin {Мин}
 translate R TimeSec {с}
 translate R AllExercisesDone {Все задания выполнены}
-translate R MoveOutOfBook {Ходы не по дебютной книге}
-translate R LastBookMove {Ход из последней книги}
-translate R AnnotateSeveralGames {Аннотировать несколько партий\nот текущей до:}
 translate R FindOpeningErrors {Поиск ошибок дебюта}
 translate R MarkTacticalExercises {Пометить тактические задания}
 translate R UseBook {Использовать книгу}
@@ -1887,16 +2176,10 @@ translate R MultiPV {Множество вариантов}
 translate R Hash {Хешировать память}
 translate R OwnBook {Использовать книгу движка}
 translate R BookFile {Открытые книги}
-translate R AnnotateVariations {Комментировать варианты}
-translate R AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate R ShortAnnotations {Показать комментарии}
-translate R addAnnotatorTag {Добавить тег аннотирующего}
 translate R AddScoreToShortAnnotations {Добавить счёт в короткие аннотации}
 translate R AddScoreToAllMoves {Добавляйте очки ко всем ходам}
 translate R Export {Экспорт}
 translate R BookPartiallyLoaded {Книга частично загружена}
-translate R Calvar {Расчёт вариантов}
-translate R ConfigureCalvar {Настройки}
 # Opening names used in tacgame.tcl
 translate R Reti {Дебют Рети}
 translate R English {Английское начало}
@@ -2001,25 +2284,6 @@ translate R FICSTerminalColor {Цвет терминала}
 translate R FICSTextColor {Цвет текста}
 
 # Game review
-translate R GameReview {Обзор партии}
-translate R GameReviewTimeExtended {Продлённое время}
-translate R GameReviewMargin {Поле ошибок}
-translate R GameReviewAutoContinue {Автоматически продолжать, когда ход корректный}
-translate R GameReviewReCalculate {Использовать расширенное время}
-translate R GameReviewAnalyzingMovePlayedDuringTheGame {Анализ сделанных во время партии ходов}
-translate R GameReviewAnalyzingThePosition {Анализ позиции}
-translate R GameReviewEnterYourMove {Введите ваш ход}
-translate R GameReviewCheckingYourMove {Проверка вашего хода}
-translate R GameReviewYourMoveWasAnalyzed {Ваш ход проанализирован}
-translate R GameReviewYouPlayedSameMove {Этот ход вы уже совершали в матче}
-translate R GameReviewScoreOfYourMove {Счёт вашего хода}
-translate R GameReviewGameMoveScore {Счёт хода игры}
-translate R GameReviewEngineScore {Счёт движка}
-translate R GameReviewYouPlayedLikeTheEngine {Вы сыграли как и движок}
-translate R GameReviewNotEngineMoveButGoodMove {Ход не как у движка, но всё равно хороший}
-translate R GameReviewMoveNotGood {Предупреждаю, этот ход не хороший}
-translate R GameReviewMovesPlayedLike {Ходы сделаны как}
-translate R GameReviewMovesPlayedEngine {Ходы сделаны как у движка}
 
 # Correspondence Chess Dialogs:
 translate R CCDlgCGeneraloptions {Основные настройки}
@@ -2045,9 +2309,6 @@ translate R IESending {Послать ходы в}
 translate R IESynchronise {Синхронизировать}
 translate R IERotate  {Вращать}
 translate R IEUnableToStart {Невозможно запустить входной движок:}
-
-# Calculation of Variations
-translate R DoneWithPosition {Закончено с позицией}
 
 translate R Board {Доска}
 translate R showGameInfo {Показать информацию о партии}
@@ -2097,6 +2358,23 @@ translate R ImportPGN {Импортировать файл PGN}
 translate R ImportingFiles {Импортировать файлы PGN в}
 translate R ImportingFrom {Импортировать из}
 translate R ImportingIn {Импортировать игры в}
+translate R ChessBaseDatabases {Базы данных ChessBase}
+translate R ConvertFolderTitle {Преобразование папки в базы данных Scid}
+translate R SourceFolder {Исходная папка:}
+translate R DestinationFolder {Папка назначения:}
+translate R KeepFolderStructure {Сохраняйте структуру папок}
+translate R KeepFolderStructureHelp {Каждая подпапка источника получает ту же подпапку в месте назначения.}
+translate R AllInOneFolder {Все в одной папке}
+translate R AllInOneFolderHelp {Каждая база данных попадает прямо в папку назначения; повторяющиеся имена получают _2, _3...}
+translate R ConvertFolderNote {Каждый файл .pgn, .2cbh и .cbh, включая подпапки, становится новой базой данных Scid (.si5). Базы данных, уже находящиеся в месте назначения, остаются нетронутыми.}
+translate R Convert {Конвертировать}
+translate R ChooseBothFolders {Выберите существующую исходную папку и существующую папку назначения.}
+translate R AlreadyExistsSkipped {пропущено, уже существует}
+translate R CannotRemoveFile {Не удалось удалить часть файла базы данных:}
+translate R ConvertFolderDone {Базы данных созданы: %d, пропущены: %d, ошибка: %d.}
+translate R PgnAndChessBase {Файлы PGN и ChessBase}
+translate R ImportErrorsWarnings {Ошибки/предупреждения:}
+translate R NoImportErrorsWarnings {без ошибок и предупреждений.}
 translate R UseLastTag {Использовать теги\nпоследней игры}
 translate R Random {Случайный}
 translate R BackToMainline {Вернуться к основной линии}
@@ -2129,7 +2407,6 @@ translate R BatchAnnotate {Пакетное аннотирование}
 translate R BatchEngineSelection {Выбор двигателя}
 translate R BatchChessEngine {Шахматный движок:}
 translate R BatchNumberOfInstances {Количество экземпляров:}
-translate R BatchGameReview {Обзор игры}
 translate R BatchTimePerMove {Время на ход (сек):}
 translate R BatchAnnotateBlunders {Комментируйте только ошибки}
 translate R BatchBlunderThreshold {Порог ошибки:}
@@ -2173,6 +2450,10 @@ translate R ICCFConnect {Соединять}
 translate R ICCFClose {Закрывать}
 translate R ICCFUpdateGames {Обновить игры}
 translate R ICCFSendMoves {Отправить ходы}
+translate R ICCFEvaluate {Оценивать}
+translate R ICCFEvaluating {Оцениваем игру %s из %s...}
+translate R ICCFEvaluated {Оценено: %s добавлено ходов, %s пропущено, %s не выполнено.}
+translate R ICCFEvaluateNoEngine {Двигатель отсутствует. Сначала назначьте механизм ярлыку F2 в разделе «Настроить механизмы».}
 translate R ICCFYourMessage {Ваше сообщение}
 translate R ICCFGameID {Игра}
 translate R ICCFOpponent {Противник}
@@ -2209,6 +2490,10 @@ translate R LSSConnect {Соединять}
 translate R LSSClose {Закрывать}
 translate R LSSUpdateGames {Обновить игры}
 translate R LSSSendMoves {Отправить ходы}
+translate R LSSEvaluate {Оценивать}
+translate R LSSEvaluating {Оцениваем игру %s из %s...}
+translate R LSSEvaluated {Оценено: %s добавлено ходов, %s пропущено, %s не выполнено.}
+translate R LSSEvaluateNoEngine {Двигатель отсутствует. Сначала назначьте механизм ярлыку F2 в разделе «Настроить механизмы».}
 translate R LSSGamesList {Список игр}
 translate R LSSOpponentMessage {Сообщение оппонента}
 translate R LSSYourMessage {Ваше сообщение}
@@ -2249,18 +2534,25 @@ translate R RtfImportError {Ошибка импорта файла RTF.}
 translate R RtfNotScidFile {Этот файл не был экспортирован scidCommunity с форматированием комментариев или поврежден.}
 translate R RtfImportSuccess {Игра успешно импортирована в базу данных буфера обмена.}
 translate R RtfImportSuccessMulti {%d игр успешно импортированы в базу данных буфера обмена.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate R ReviewProgressTitle {Обзор прогресса}
 translate R ReviewProgressIdle {Ни одна проверка не активна}
 translate R ReviewProgressGameOf {игра %s из %s}
 translate R ReviewProgressEngineWindow {Окна двигателя %s}
-translate R ReviewProgressAnalysisPane {Панели анализа %s}
 translate R ReviewProgressRapid {Быстрое аннотирование}
 translate R FinishGameGameChanged {игра менялась во время работы «Завершить игру»; ничего не было написано}
 translate R FinishGameAtEnd {Финиш Игра начинается с конца основной линии; сначала зайди в конец игры}
+# CQL search:
+translate R CQLQuery {Запрос CQL}
+translate R CQLQueryHint {Запрос CQL, например cql() mate или cql(:gamenumber 1 10) K. Ctrl+Enter запускает поиск.}
+translate R CQLQueryEmpty {Введите запрос CQL перед поиском.}
+translate R CQLSearchFailed {Поиск CQL не удался:}
+translate R CQLUnreadableGames {%d партий не удалось прочитать}
+}
+# end of english.tcl
 
 
 ############################################################

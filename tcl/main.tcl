@@ -160,17 +160,12 @@ proc updateStatusBar {} {
         return
     }
 
-    if {$::autoplayMode == 1} {
-        ::board::setInfoAlert .main.board "Autoplay:" [tr Stop] "red" "cancelAutoplay"
-        return
-    }
-
     if {[info exists ::playMode]} {
         set pInfo [eval "$::playMode info"]
         if {[llength $pInfo] != 4} {
             ::board::setInfoAlert .main.board "Playing..." [tr Stop] "red" {{*}$::playMode stop}
         } else {
-            ::board::setInfoAlert .main.board {*}pInfo
+            ::board::setInfoAlert .main.board {*}$pInfo
         }
         return
     }
@@ -273,7 +268,12 @@ proc updateStatusBar {} {
         if {$move eq "" || ($::gamePlayers(movetime) eq "" && $eco eq "")} {
             set headermsg "[tr Comment]"
         }
-        ::board::setInfoAlert .main.board $headermsg "$comment" "green" "::makeCommentWin"
+        # Uncoloured comment text takes the reader's own comment colour, the
+        # same one the Comment Window and the Game Info panel use. Spans in
+        # the comment keep their own colours.
+        set commentColor "green"
+        catch { if {$::pgnColor(Comment) ne ""} { set commentColor $::pgnColor(Comment) } }
+        ::board::setInfoAlert .main.board $headermsg "$comment" $commentColor "::makeCommentWin" 1
         # A non-empty header replaces the whole bar, so put the repetition back.
         if {$headermsg ne "" && $repMsg ne ""} {
             ::board::addInfo .main.board $repMsg header
@@ -295,12 +295,10 @@ proc updateMainToolbar {} {
     ::board::setButtonCmd .main.board forward ""
     ::board::setButtonCmd .main.board endvar ""
     unset -nocomplain ::gameInfoBar(tb_BD_End)
-    unset -nocomplain ::gameInfoBar(tb_BD_Autoplay)
   } else {
     ::board::setButtonCmd .main.board forward "::move::Forward"
     ::board::setButtonCmd .main.board endvar "::move::EndVar"
     set ::gameInfoBar(tb_BD_End) "::move::End"
-    set ::gameInfoBar(tb_BD_Autoplay) "startAutoplay"
   }
 
   if {[sc_var level] == 0} {
@@ -359,6 +357,15 @@ proc ::updateTreeFilter {{base ""}} {
             return
         }
         ::notify::filter $base tree
+        if { [llength $::treeFilterUpdating_] == 0 } {
+            # The position changed while the move stats were running; the
+            # tree window has kept its rows inert, so refresh again.
+            after idle {
+                unset ::treeFilterUpdating_
+                ::updateTreeFilter
+            }
+            return
+        }
     }
     unset ::treeFilterUpdating_
 }
@@ -669,11 +676,15 @@ proc getNextMoves { {num 4} } {
 # displays a box with main line and variations for easy selection with keyboard
 ################################################################################
 proc showVars {} {
-    if {$::autoplayMode == 1} { return }
-
     set numVars [sc_var count]
     # No need to display an empty menu
     if {$numVars == 0} { return }
+
+    # "Hide Next Move" (the game info menu) is the training switch: the moves
+    # still to be played are the answer. The window must keep saying which
+    # alternatives exist, but a line's continuation gives that answer away, so
+    # only the move to choose between is listed while it is on.
+    set training $::gameInfo(hideNextMove)
 
     set prev_focus [focus]
     set w .variations
@@ -699,7 +710,12 @@ proc showVars {} {
     if {$move == ""} {
         set move "($::tr(empty))"
     } else  {
-        $w.lbVar insert {} end -id $j -values [list "0: [getNextMoves 5]"]
+        if {$training} {
+            set str "0: $move \u2026"
+        } else {
+            set str "0: [getNextMoves 5]"
+        }
+        $w.lbVar insert {} end -id $j -values [list $str]
         incr j
     }
 
@@ -710,9 +726,13 @@ proc showVars {} {
         if {$move == ""} {
             set move "($::tr(empty))"
         } else  {
-            sc_var moveInto $i
-            append move [getNextMoves 5]
-            sc_var exit
+            if {$training} {
+                append move " \u2026"
+            } else {
+                sc_var moveInto $i
+                append move [getNextMoves 5]
+                sc_var exit
+            }
         }
         set str "[expr {$i + 1}]: $move"
         $w.lbVar insert {} end -id $j -values [list "$str"]
@@ -800,19 +820,14 @@ proc editMyPlayerNames {} {
   }
   ::win::createDialog $w
   wm title $w "[tr OptionsBoardNames]"
-  wm minsize $w 400 260
 
   set desc [string trim $::tr(MyPlayerNamesDescription)]
   ttk::label $w.desc -text $desc -wraplength 500 -justify left
   pack $w.desc -side top -fill x -padx 6 -pady 6
 
-  autoscrollText both $w.txtframe $w.txtframe.text Treeview
-  $w.txtframe.text configure -height 10 -width 60 -wrap none -state normal
-  foreach name $myPlayerNames {
-    $w.txtframe.text insert end "$name\n"
-  }
-  pack $w.txtframe -side top -fill both -expand yes -padx 6 -pady 6
-
+  # The button bar is packed before the text box: pack hands out space in order,
+  # so the OK row keeps its height and the name list gives way when the window
+  # is made smaller. Packed last, the bar was the slave that lost its space.
   ttk::frame $w.b
   pack $w.b -side bottom -fill x
   dialogbutton $w.b.white -text $::tr(White) -command {
@@ -828,21 +843,55 @@ proc editMyPlayerNames {} {
   packbuttons right $w.b.cancel $w.b.ok
   packbuttons left $w.b.white $w.b.black $w.b.help
 
+  autoscrollText both $w.txtframe $w.txtframe.text Treeview
+  $w.txtframe.text configure -height 10 -width 60 -wrap none -state normal
+  foreach name $myPlayerNames {
+    $w.txtframe.text insert end "$name\n"
+  }
+  pack $w.txtframe -side top -fill both -expand yes -padx 6 -pady 6
+
   bind $w <Escape> "destroy $w"
 
-  # Use a fixed, modest size and center it on the screen. Hyprland/XWayland
-  # neither honors the requested geometry nor centers floating dialogs, so
-  # both the size and the position are set explicitly. The position is
-  # re-applied on a short timer so it wins over the after-idle re-centering
-  # done by centerWindowHyprland.
-  set gw 560
-  set gh 440
+  # Size the dialog from what its contents ask for, with the old 560x440 as the
+  # floor. Those numbers hold only at the default font size: a larger UI font or
+  # a HiDPI display wraps the description onto more lines, the content grew
+  # taller than the window and the OK row was cut off at the bottom until the
+  # window was dragged bigger. Hyprland/XWayland neither honors the requested
+  # geometry nor centers floating dialogs, so both the size and the position are
+  # set explicitly. The position is re-applied on a short timer so it wins over
+  # the after-idle re-centering done by centerWindowHyprland.
+  update idletasks
+  set barW [winfo reqwidth $w.b]
+  set gw [expr {max(560, $barW + 12)}]
+  set contentH [winfo reqheight $w]
+  set gh $contentH
+  if {$gh < 440} { set gh 440 }
+  set maxH [expr {max(200, [winfo screenheight $w] - 60)}]
+  if {$gh > $maxH} { set gh $maxH }
+
+  # Dragging the window smaller must not hide the description or the buttons
+  # again, so the minimum is everything but the name list, plus three lines of
+  # it, and as wide as the button row. It comes from the uncapped request: on a
+  # display too short for the content the two differ, and a minimum taken from
+  # the height the screen allowed would let a drag push the button row out again
+  # - the very bug this sizing replaces.
+  set textReq [winfo reqheight $w.txtframe]
+  set lineH [font metrics [$w.txtframe.text cget -font] -linespace]
+  wm minsize $w [expr {max(400, $barW)}] \
+      [expr {max(260, $contentH - $textReq + 3 * $lineH)}]
+
   set x [expr {([winfo screenwidth $w] - $gw) / 2}]
   set y [expr {([winfo screenheight $w] - $gh) / 2}]
   if {$x < 0} { set x 0 }
   if {$y < 0} { set y 0 }
+  # Both the size and the position are re-applied on a short timer. The window
+  # manager maps the dialog at the size its contents ask for and ignores a
+  # geometry set while it is not yet visible, so the pre-map call alone loses
+  # the 560x440 floor (the contents are smaller now that the bar is packed
+  # first). The timer also wins over the after-idle re-centering done by
+  # centerWindowHyprland.
   wm geometry $w ${gw}x${gh}+${x}+${y}
-  after 1 [list wm geometry $w +$x+$y]
+  after 1 [list wm geometry $w ${gw}x${gh}+${x}+${y}]
   ::win::makeVisible $w
 }
 
@@ -910,6 +959,9 @@ proc updateGameInfo {} {
 
     .main.gameInfo.text configure -state normal
     .main.gameInfo.text delete 0.0 end
+    # Configured before the display so the per-span colours htext creates
+    # later still take priority over this default.
+    catch { .main.gameInfo.text tag configure commenttext -foreground $::pgnColor(Comment) }
     ::htext::display .main.gameInfo.text [sc_game info -hide $gameInfo(hideNextMove) \
             -material $gameInfo(showMaterial) \
             -cfull $gameInfo(fullComment) \
@@ -1421,10 +1473,6 @@ proc getPromoPiece {} {
 #
 
 proc confirmReplaceMove {} {
-    if {[winfo exists $::reviewgame::window]} {
-        return "var"
-    }
-
     option add *Dialog.msg.wrapLength 4i interactive
     catch {tk_dialog .dialog "scidCommunity: $::tr(ReplaceMove)?" \
                 $::tr(ReplaceMoveMessage) "" 0 \
@@ -1467,6 +1515,12 @@ proc addMoveEx {{move} {action "var"} {notify "-pgn -animate"}} {
 
     ::notify::PosChanged {*}$notify
     ::pgn::CheckRepetition
+    # The move has landed. A play mode is a game driver, and it must not have to
+    # poll the side to move to find out: premove said "a move is coming", postmove
+    # says "it is on the board".
+    if {[info exists ::playMode]} {
+        catch { eval "$::playMode postmove" }
+    }
     return 1
 }
 
@@ -1515,7 +1569,14 @@ proc addMoveUCI {{moveUCI} {animate "-animate"}} {
 
     if { [::fics::setPremove $sq1 $sq2] || ! [::fics::playerCanMove]} { return 0 } ;# not player's turn
 
-    if {! [::move::Follow $moveUCI] && ! [addMoveEx $moveUCI var "-pgn $animate"]} {
+    if {[::move::Follow $moveUCI]} {
+        # The move was already in the tree, so it did not pass through addMoveEx:
+        # the play mode still has to hear that it is on the board (see postmove
+        # there), or a game driven by that event stops waiting for it.
+        if {[info exists ::playMode]} {
+            catch { eval "$::playMode postmove" }
+        }
+    } elseif {! [addMoveEx $moveUCI var "-pgn $animate"]} {
         return 0
     }
 
@@ -1596,12 +1657,6 @@ proc leaveSquare { square } {
 proc shiftClickSquare { square } {
     global selectedSq
 
-    # Preserve the calculation-training click handling.
-    if {[winfo exists .calvarWin]} {
-        pressSquare $square
-        return
-    }
-
     if {$selectedSq == -1 &&
         [string index [::board::piece .main.board $square] 0] eq "e" &&
         [llength $::board::_mark(.main.board)] > 0} {
@@ -1619,12 +1674,6 @@ proc pressSquare { square } {
     global selectedSq highcolor
 
     if { ![::fics::playerCanMove] } { return } ;# not player's turn
-
-    # if training with calculations of var is on, just log the event
-    if { [winfo exists .calvarWin] } {
-        ::calvar::pressSquare $square
-        return
-    }
 
     if {$selectedSq == -1} {
         set selectedSq $square
@@ -1655,8 +1704,6 @@ proc pressSquare { square } {
 #   part of a move.
 #
 proc releaseSquare { w x y } {
-    if { [winfo exists .calvarWin] } { return }
-
     global selectedSq bestSq
 
     ::board::setDragSquare $w -1
@@ -1815,9 +1862,9 @@ proc selectMarker {} {
     }
     ttk::frame $w_.colors
     set i 0
-    set markColors { green red orange yellow blue cyan }
-    if { ! $::lichessFormat } { append markColors { purple white black gray } }
-    foreach color $markColors {
+    # The same palette the Comment Window offers for text, so an arrow and a
+    # comment can be given one colour.
+    foreach color [::utils::annotationColors] {
         radiobutton $w_.colors.col_$color \
             -indicatoron "false" \
             -background "$color" -selectcolor "$color" \

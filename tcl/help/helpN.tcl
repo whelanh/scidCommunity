@@ -25,10 +25,8 @@ set helpText(N,Contents) {<h1>scidCommunity Help-inhoud</h1>
   
   <h4>Andere scidCommunity-vensters</h4>
   <ul>
-  <li><a Engine><b>Analyse</b> venster</a></li>
   <li><a Engine><b>Motor</b> ruiten</a></li>
   <li><a Book><b>Boek</b> venster</a></li>
-  <li><a CalVar><b>Berekening van variaties</b> venster</a></li>
   <li><a Comment><b>Commentaareditor</b> venster</a></li>
   <li><a Crosstable><b>Kruisbaar</b> venster</a></li>
   <li><a Switcher><b>Databaseswitcher</b> venster</a></li>
@@ -41,7 +39,7 @@ set helpText(N,Contents) {<h1>scidCommunity Help-inhoud</h1>
   <li><a PTracker><b>Stuktracker</b></a></li>
   <li><a PList><b>Spelerzoeker</b> venster</a></li>
   <li><a PInfo><b>Venster Spelerinfo</b></a></li>
-  <li><a TacticalGame><b>Tactisch spel</b> venster</a></li>
+  <li><a PlayVsEngine><b>Speel versus motor</b> venster</a></li>
   <li><a Tmt><b>Toernooizoeker</b> venster</a></li>
   <li><a Tree><b>Boom</b> raam</a></li>
   <li><a Graphs><b>Grafiek</b> vensters</a></li>
@@ -74,7 +72,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   
   <h3>A</h3>
   <ul>
-  <li><a Engine>Analyse</a> venster</li>
   <li><a Annotating>Annoteren van spellen</a></li>
   <li><a NAGs>Annotatiesymbolen</a></li>
   <li><a Author>Auteur, contact opnemen met</a></li>
@@ -230,8 +227,7 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a PList>Spelerzoeker</a>-venster</li>
   <li><a PInfo>Venster Spelerinfo</a></li>
   <li><a Reports Player>Spelerrapport</a> venster</li>
-  <li><a TacticalGame>Tactisch spel spelen</a></li>
-  <li><a SeriousGame>Speel serious game</a></li>
+  <li><a PlayVsEngine>Speel versus motor</a></li>
   </ul>
   
   <h3>Q</h3>
@@ -249,7 +245,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a Searches Filter>Zoekfilter</a></li>
   <li><a Menus Search>Zoekmenu</a></li>
   <li><a Searches>Zoekopdrachten</a></li>
-  <li><a SeriousGame>Speel serious game</a></li>
   <li><a Sorting>Een database sorteren</a></li>
   <li><a Maintenance Spellcheck>Spellingcontrole namen</a></li>
   <li><a Switcher>Schakelaar</a> raam</li>
@@ -258,7 +253,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <h3>T</h3>
   <ul>
   <li><a PGNTablebase>Tafelbasis (PGN-vensterknop)</a></li>
-  <li><a TacticalGame>Tactisch spel</a></li>
   <li><a Menus Tools>Menu Extra</a></li>
   <li><a Tmt>Toernooizoeker</a></li>
   <li><a LichessTournament>Toernooi-uitzendingen (Lichess)</a></li>
@@ -269,7 +263,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a FICS Training>Training: FICS-lezingen</a></li>
   <li><a Tree>Boomvenster</a></li>
   <li><a TreeMasks>Maskers voor bomen</a></li>
-  <li><a Moves Trial>Proefmodus</a></li>
   <li><a Maintenance Twins>Twee (dubbele) spellen</a></li>
   </ul>
   
@@ -743,18 +736,14 @@ set helpText(N,Menus) {<h1>scidCommunity menus</h1>
 
   <h3><name Play>Play</name></h3>
   <ul>
-  <li><menu>Serious Game</menu>: Configures and starts a <a SeriousGame>serious game</a>
-  against a <term>UCI</term> chess engine in tournament conditions.</li>
-  <li><menu>Tactical Game</menu>: Configures and starts a <a TacticalGame>tactical game</a>
-  against a chess engine at an adjustable level.</li>
+  <li><menu>Speel versus motor</menu>: Configures and starts a <a PlayVsEngine>game against a chess engine</a>
+  with coaching, time controls, opening books, and ponder support.</li>
   <li><menu>FICS Training</menu>: Configures connection to the <a FICS>Free Internet
   Chess Server</a> (FICS) to play against human opponents or take part in training sessions.</li>
   <li><menu>Training</menu>: Training submenu.</li>
   <ul>
   <li><menu>Openings Training</menu>: Configures <a OpeningTrainer>openings training</a>.</li>
   <li><menu>Tactics Training</menu>: Configures <a TacticsTrainer>tactics training</a>.</li>
-  <li><menu>Review Game</menu>: Starts game review mode.</li>
-  <li><menu>Calvar Training</menu>: Configures <a CalVar>calculation of variations</a> training.</li>
   </ul>
   </ul>
   
@@ -764,7 +753,6 @@ set helpText(N,Menus) {<h1>scidCommunity menus</h1>
   to set up chess engines.</li>
   <li><menu>Start Engine 1</menu>: Starts the first chess analysis engine.</li>
   <li><menu>Start Engine 2</menu>: Starts the second chess analysis engine.</li>
-  <li><menu>Analysis Window</menu>: Opens the <a Engine>analysis window</a>.</li>
   <br>
   <li><menu>Filter Graph</menu>: Opens/closes the <a Graphs Filter>filter graph</a> window.</li>
   <li><menu>Absolute Filter Graph</menu>: Opens/closes the absolute filter graph window.</li>
@@ -883,15 +871,6 @@ set helpText(N,Moves) {<h1>Schaakzetten invoeren</h1>
   Ctrl-klik op de bron- en doelvierkanten. De linkermuisknop
   resulteert opnieuw in een groene, het midden in een gele en de rechtermuisknop
   knop in een rode pijl.
-  </p>
-  
-  <h4><name Trial>Proefmodus</name></h4>
-  <p>
-  Als je een spel bestudeert en een positie bereikt waar je het wilt proberen
-  een alternatieve variant op het bord zonder het spel te veranderen, selecteer
-  <b>Probeer variatie</b> van de <menu>Bewerking</menu> menu om naar de proefversie te gaan
-  modus. In deze modus kunt u tijdelijke bewegingen en wijzigingen aanbrengen in de
-  spel en keer dan terug naar de oorspronkelijke positie wanneer u de proefmodus verlaat.
   </p>
   
   <h3><name Mistakes>Fouten corrigeren</name></h3>
@@ -1206,8 +1185,7 @@ set helpText(N,Annotating) {<h1>Annoteren van spellen</h1>
   <p>
   Met scidCommunity kun je notities aan games toevoegen. Er zijn drie soorten
   annotatie die u na een zet kunt toevoegen: symbolen, een commentaar, en
-  variaties. In dit gedeelte worden handmatige annotaties beschreven. Zie de <a
-  Analysis Annotating>Analyse</a> voor door de engine ondersteunde analyses.
+  variaties. In dit gedeelte worden handmatige annotaties beschreven.
   </p>
   
   <h3>Symbolen en opmerkingen</h3>
@@ -2144,7 +2122,6 @@ set helpText(N,PGN) {<h1>Het <a PGN>PGN</a> venster</h1>
   <li><a PGNChessCom>chess.com</a>: Upload het huidige spel naar Chess.com voor analyse </li>
   <li><a PGNLichess>lichess.org</a>: Upload het huidige spel naar Lichess.org voor analyse en delen </li>
   <li><a PGNChessDB>chessdb Engine Tree</a>: Open de huidige positie in de ChessDB.cn clouddatabase </li>
-  <li><a PGNAutoComment>Automatisch commentaar</a>: Genereer AI-commentaar voor de huidige positie </li>
   </ul>
   Deze knoppen bieden directe toegang tot krachtige online tools zonder scidCommunity te verlaten.
   Zie de afzonderlijke Help-onderwerpen voor elke knop voor meer details.
@@ -2408,65 +2385,6 @@ set helpText(N,PGNChessDB) {<h1>PGN-venster: chessdb Engine Tree-knop </h1>
   </p>
   
   <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(N,PGNAutoComment) "Knop voor automatisch commentaar"
-set helpText(N,PGNAutoComment) {<h1>PGN-venster: Knop voor automatisch commentaar </h1>
-  <p>
-  De knop <b>Automatisch commentaar</b> in het venster <a PGN>PGN</a> maakt gebruik van kunstmatige intelligentie
-  (Gemini of DeepSeek) om mensachtig commentaar voor de huidige positie te genereren.
-  </p>
-  
-  <h3>Gebruik</h3>
-  <p>
-  Klik op de knop <b>Automatisch commentaar</b> om commentaar te genereren voor de huidige zet.
-  scidGemeenschap zal:
-  <ul>
-  <li> Haal de evaluatie van de huidige positie op van Lichess of ChessDB </li>
-  <li>Verzend de positiegegevens en motoranalyse naar het gekozen AI-model </li>
-  <li>Een voorbeeld weergeven van het gegenereerde commentaar </li>
-  <li>Hiermee kunt u de opmerking bewerken of verfijnen voordat u deze aan het spel toevoegt </li>
-  </ul>
-  </p>
-  
-  <h3>Configuratie</h3>
-  <p>
-  Klik met de rechtermuisknop op de knop <b>Automatisch commentaar</b> om uw API-sleutels te configureren en selecteer
-  uw favoriete LLM-provider (Gemini of DeepSeek).
-  </p>
-  
-  <p><footer>(Bijgewerkt: scidCommunity, augustus 2024)</footer></p>
-}
-
-
-set helpTitle(N,AnalysisAutoComment) "Knop voor automatisch commentaar"
-set helpText(N,AnalysisAutoComment) {<h1>Analysevenster: knop Automatisch commentaar</h1>
-  <p>
-  Met de knop <b>Automatisch commentaar</b> in het venster <a Engine>Engine Window</a> kunt u
-  Genereer automatisch AI-commentaar voor een hele game in batchmodus.
-  </p>
-  
-  <h3>Hoe het werkt</h3>
-  <p>
-  Wanneer u op de knop klikt, scant scidCommunity het hele spel op geannoteerde zetten
-  (verplaatst met NAG's of bestaande opmerkingen). Voor elke dergelijke zet geldt het volgende:
-  <ul>
-  <li>Haalt cloudevaluaties voor context op </li>
-  <li> Gebruikt alle bestaande PGN-variaties als "Ground Truth" -motorlijnen </li>
-  <li> Vraagt de AI om uit te leggen waarom de aanbevolen lijn de beste is of waarom de gespeelde zet een fout was </li>
-  <li>Voegt het gegenereerde commentaar toe aan het bestaande commentaar van de zet </li>
-  </ul>
-  </p>
-  
-  <h3>Gebruik</h3>
-  <p>
-  Deze functie is ideaal om snel educatieve aantekeningen toe te voegen aan een spel dat je al hebt
-  geanalyseerd met een motor. Het respecteert uw lokale variaties en waarborgt de AI's
-  uitleg komt overeen met uw specifieke motoranalyse.
-  </p>
-  
-  <p><footer>(Bijgewerkt: scidCommunity, maart 2026)</footer></p>
 }
 
 
@@ -3241,9 +3159,6 @@ set helpText(N,Engine) {<h1>De motorvensters </h1>
     variaties.</li>
   <li><b>Config</b> <button tb_eng_config>: Toont of verbergt de motorconfiguratie
     paneel.</li>
-  <li><b>Auto Commentaar</b>: Genereert commentaar voor de huidige positie op basis van
-    de motoranalyse.</li>
-  <li><b>Spelcommentaar</b>: Genereert commentaar voor alle posities in het spel.</li>
   </ul>
 
   <h3>Besturingen</h3>
@@ -3278,48 +3193,6 @@ set helpText(N,Engine) {<h1>De motorvensters </h1>
   op de grafiek om naar die positie te navigeren. Het nauwkeurigheidspercentage wordt weergegeven
   hoe goed de speler de aanbevelingen van de engine heeft opgevolgd, berekend
   van centipawn-afwijkingen bij elke zet.
-  </p>
-
-  <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(N,CalVar) "Berekening van variatie"
-set helpText(N,CalVar) {<h1> Venster voor berekening van variatie </h1>
-  <p>
-   Deze trainingsoefening wordt ook wel de Stoyko-oefening genoemd.  Het is
-   Het doel is om een complexe positie te analyseren en zoveel mogelijk geluid te evalueren
-   lijnen mogelijk te maken, en geef voor elk daarvan een correcte beoordeling.
-  </p> 
-  <h3>Configuratie</h3></p>
-  <p>
-  Er zijn drie parameters ingesteld:
-  <ul>
-     <li>De UCI-engine die verschillende lijnen analyseert </li>
-     <li>De tijd, in seconden, die de motor nodig heeft om de positie te analyseren </li>
-     <li>De tijd, in seconden, die de engine gebruikt om elke door de gebruiker ingevoerde regel te analyseren </li>
-  </ul>
-  </p>
-
-  <h3>Regels invoeren</h3></p>
-  <p>
-  Bewegingen worden zoals gebruikelijk ingevoerd met muisklikken op het bord, maar ze
-  wordt niet weergegeven. Aan het einde van een regel moet de gebruiker opgeven
-  een evaluatie door op één van de buttons met NAG-codes te klikken.
-  </p>
-
-  <h3> Evaluatieverificatie </h3>
-  <p>
-  Elke keer dat er een evaluatie aan een lijn wordt gegeven, berekent de engine de waarde ervan
-  waarde en voeg de lijn toe en scoor net onder de gebruikerswaarden.
-  </p>
-
-  <h3>Klaar met positie</h3>
-  <p>
-   Wanneer de gebruiker denkt dat hij alle beste regels heeft gevonden, drukt u op <term>Klaar met
-   positie </term> wordt aan het spel toegevoegd (met de opmerking <term> Gemist
-   line</term>), de lijnen die een hogere score hebben dan de beste lijn
-   ingevoerd door de gebruiker.
   </p>
 
   <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
@@ -4414,52 +4287,6 @@ set helpText(N,Book) {<h1>Boekvenster</h1>
 }
 
 
-set helpTitle(N,TacticalGame) "Tactisch spelvenster"
-set helpText(N,TacticalGame) {<h1>Tactisch spelvenster </h1>
-  <p>
-  Speel een tactisch spel tegen een engine die een tegenstander simuleert met een
-  gegeven Elo-beoordeling.  De tegenstander wordt gespeeld door Phalanx en de coach
-  door elke UCI-engine die de gebruiker heeft geconfigureerd. De juiste motoren worden automatisch geselecteerd door hun
-  namen, en moet correct worden geconfigureerd (dit is de standaardwaarde voor wanneer
-  scidCommunity is geïnstalleerd).
-  </p>
-  <p>
-  <b>Let op</b> dat het een speciale versie van de Phalanx-motor betreft
-  vereist. Deze speciale versie wordt geleverd met het scidCommunity-pakket.
-  </p>
-  <p>
-  De volgende parameters moeten worden geconfigureerd:
-  <ul>
-  <li><term>Vast niveau </term>: stelt een vaste Elo-rating in voor de tegenstander </li>
-  <li><term>Willekeurig niveau </term>: kiest een willekeurig niveau tussen de
-  minimum- en maximumniveau gespecificeerd door de linker- en rechterschuifregelaar
-  respectievelijk.
-  </li>
-  <li><term>Openen:</term>
-  <ul>
-     <li><term>Start nieuw spel </term>: start een nieuw spel door een
-     willekeurige opening.</li>
-     <li><term>Start vanaf huidige positie</term>: laat het spel beginnen
-     met de huidige bestuurspositie.</li>
-     <li><term>Specifieke opening</term>: de tegenstander speelt een
-     specifieke opening, die kan worden gekozen uit de onderstaande lijst. Dit is
-     handig voor openingstraining.</li>
-  </ul>
-  <li><term>Beperk de motoranalysetijd </term> Hiermee kunt u de tijd beperken die wordt gebruikt door de
-  coach om de zetten van de speler op fouten te controleren. Als dit deze keer niet het geval is
-  beperkt mag de coach op de achtergrond nadenken.</li>
-  </ul>
-  <p>Tip: Als u de <a Graphs>scoregrafiek </a> inschakelt, kunt u het tijdsgebruik en de beoordeling van de positie tijdens het spel zien. </p>
-  <p>Om een tactisch spel te starten, druk op <term>Speel</term></p> 
-
-  <p><b>Opmerking</b> een soortgelijke functie kan worden bereikt door een
-  <a SeriousGame>serieus spel</a> tegen elke UCI-engine die dit toelaat
-  omdat hij zijn kracht beperkt.
-  </p>
-  <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
-}
-
-
 set helpTitle(N,OpeningTrainer) "Openingstrainer"
 set helpText(N,OpeningTrainer) {<h1>Openingstrainer</h1>
   <p>
@@ -4593,105 +4420,6 @@ set helpText(N,OpeningTrainer) {<h1>Openingstrainer</h1>
 }
 
 
-set helpTitle(N,SeriousGame) "Serious Game-venster"
-set helpText(N,SeriousGame) {<h1> Serious game-venster </h1>
-  <p>
-  Serious games kunnen tegen elke <term>UCI</term> engineset worden gespeeld
-  klaar voor gebruik met scidCommunity. Een lijst met alle mogelijke tegenstanders is
-  gegeven bovenaan het venster <term>Spelconfiguratie </term>. De
-  knop <term>Configureer UCI-engine </term> geeft bovendien toegang
-  aan de motorparameters. Standaard zijn ze ingesteld zoals in de
-  <a Engine Configure>motorconfiguratie </a>.
-  </p>
-  <p>
-  Vervolgens kan uit de openingen het boek worden gekozen dat moet worden gebruikt
-  boeken beschikbaar voor scidCommunity. Het vinkje uit het vakje <term> Gebruik boek </term> verwijderen
-  zal het gebruik van een openingsboek uitschakelen en de motor zal starten
-  vanaf het begin zetten berekenen.
-  </p>
-  <p>
-  In de sectie <term>Tijdmodus </term> kunt u de gebruikte timing instellen
-  de motor. Hier zijn verschillende instellingen mogelijk:
-  <ul>
-     <li><term>Tijd + bonus</term> specificeert de tijd voor het geheel
-     spel en een mogelijke verhoging per zet (Fisherklok). De
-     standaard is ingesteld op 5 minuten per spel en een toename van 10 seconden per spel
-     zet, wat een gebruikelijke instelling is voor Blitz-spellen. Let op, dat de
-     tijden voor zwart-wit kunnen onafhankelijk worden ingesteld. Dit maakt het mogelijk
-     om een korte tijd voor de motor in te stellen en een langere tijd te geven
-     tijd van nadenken aan de speler, en daarmee het versterken van de
-     spelers analyseren mogelijkheden terwijl ze de motoren verzwakken
-     vaardigheden in het geval van <term>Permanent denken </term> is uitgeschakeld (zie
-     hieronder).
-     </li>
-
-     <li><term>Vaste diepte </term> stelt niet de tijd per spel in, maar
-     de diepte die de motor in halve zetten berekent. Als dit
-     schakelt de mogelijkheid uit om indien nodig dieper te berekenen, de
-     computer zal bepaalde mates en combinaties, de motor, niet zien
-     kan zwakker spelen en dus een betere trainingspartner bieden
-     doeleinden.
-     <p>
-     <b>Opmerking</b>: sommige, vooral commerciële, motoren bieden dit ook aan
-     hun kracht in Elo-eenheden verzwakken. Hoogstwaarschijnlijk zal dit een
-     geschikter algoritme dan het beperken van de zoekdiepte. In scidCommunity,
-     dergelijke spellen worden ook aangeboden als <a TacticalGame>Tactische spellen </a>
-     tegen de gratis Phalanx-engine.
-     </p>
-     </li>
-
-     <li><term>Nodes</term> is vergelijkbaar met het beperken van de zoekdiepte,
-     maar hier moet de motor bewegen na de evaluatie van een bepaald punt
-     aantal posities. (De standaardwaarde is 10.000.)
-     </li>
-
-     <li><term> Met seconden per zet </term> kan de engine een
-     een bepaalde hoeveelheid tijd maximaal voor een bepaalde positie. Sommige
-     motoren zullen onder bepaalde omstandigheden sneller bewegen, maar dat zal wel zo zijn
-     de hier ingestelde tijdslimiet niet overschrijden. Als <term>Vaste diepte</term>
-     en <term>Nodes</term> dit beperkt ook het spelen van de motoren
-     kracht, maar geeft ook een behoorlijk responsief spel.
-     </li>
-  </ul>
-  </p>
-  <p>
-  Serious games kunnen starten vanaf de huidige bordpositie in de box
-  <term>Start vanaf huidige positie </term> is aangevinkt. Dit maakt het mogelijk
-  bijv. om gedefinieerde middenspelposities uit te spelen die voortkomen uit een
-  openen.
-  </p>
-  <p>
-  <term>Permanent denken </term> (ook wel nadenken genoemd)
-  Hiermee kan de engine de tijd van de speler berekenen. Indien niet aangevinkt, wordt de
-  engine stopt met het analyseren van de stelling als de speler aan zet is.
-  Als het spel is ingesteld op een vaste tijd per zet, zal dit de spelkracht verzwakken
-  motor. Aan de andere kant kan de motor onmiddellijk in beweging komen als de
-  De speler maakte de zet die hij analyseerde op basis van de tijd van de speler.
-  </p>
-  <p>
-  <term>Coach kijkt toe </term> opent een dialoogaanbod om te volgen
-  een zet terugzetten als de speler een blunder heeft gemaakt (vanwege de motoren
-  evaluatie van zijn laatste zet).
-  </p>
-  <p>
-  Voor het trainen van openingen <term> Specifieke opening </term> kan zijn
-  gecontroleerd. In de onderstaande lijst kan men de opening kiezen om te spelen. De
-  de speler moet dan de gekozen lijn volgen, anders zal scidCommunity ernaar vragen
-  of de zet moet worden teruggenomen.
-  </p>
-
-  <p>
-  Nadat je alle parameters van het spel hebt ingesteld en op Play hebt gedrukt
-  knop, scidCommunity zal de engine van de tegenstander instellen, de klokken tonen en
-  begin het spel. De speler mag geen zet doen vóór de klokken
-  verschijnen. Houd er rekening mee dat het enige tijd kan duren voordat de schaakengine dit doet
-  correct opstarten en initialiseren.
-  </p>
-
-  <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
-}
-
-
 set helpTitle(N,TacticsTrainer) "Opleiding: Tactiek"
 set helpText(N,TacticsTrainer) {<h1>Training: tactiek</h1>
   <p>
@@ -4768,8 +4496,7 @@ set helpText(N,FindBestMove) {<h1>Training: Vind de beste zet </h1>
   <p>
   Bij het annoteren van partijen met een schaakengine kan de engine zoeken naar
   tactische mogelijkheden binnen een spel. Dit kan worden bereikt door instelling
-  <term> Markeer tactische oefening </term> in het venster <a
-  Analysis> Annotatie </a> dat toegankelijk is via analyse. In het geval een
+  <term> Markeer tactische oefening </term>. In het geval een
   tactische mogelijkheid wordt gevonden, zal scidCommunity het spel vervolgens markeren met de
   <term>T</term> vlag (Tactiek) en voeg een speciale opmerking toe
   geëvalueerd in deze oefening.
@@ -5180,8 +4907,7 @@ set helpText(N,HardwareConfig) {<h1>Externe hardware aansluiten </h1>
   <ul>
      <li><term>Motoropdracht</term>: De naam van het programma dat
      te gebruiken als aandrijfmotor. Een volledig gekwalificeerde naam kan dat zijn
-     vereist, zoals in de configuratie van een <name Analysis
-     List>schaakengine </a>. (Bijvoorbeeld de DGT-stuurprogramma-engine op een Linux
+     vereist, zoals in de configuratie van een <a Engine>schaakengine </a>. (Bijvoorbeeld de DGT-stuurprogramma-engine op een Linux
      systeem heet gewoonlijk <term>dgtdrv2.i686</term>.)
      </li>
      <li><term>Motorparameter</term>: De tekst die in dit veld wordt gegeven
@@ -5380,48 +5106,6 @@ set helpText(N,InputEngine) {<h1>Ingang Motorbestuurdersconsole</h1>
 
   <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
 
-}
-
-
-set helpTitle(N,ReviewGame) "Spelrecensie"
-set helpText(N,ReviewGame) {<h1>Een spel beoordelen</h1>
-   <p>
-	Deze functie is ontworpen om een spel te bestuderen, wat betekent dat je dat ook zou moeten doen
-	probeer de zetten te raden die tijdens de wedstrijd worden gespeeld. Je opent dus eerst een
-	game vanaf een willekeurige scidCommunity-basis en voer deze functie in met de opdracht
-	<b>Bekijk het spel</b> in het menu <b>Speel</b>.  Zoals gewoonlijk, om te spelen
-	bij zwart eerst het bord omdraaien (je speelt altijd vanaf de onderkant).
-	het bord).
-   </p>
-	<p>
-	Voor een effectieve training moeten de volgende instellingen zijn
-	uitgeschakeld:
-	<ul>
-		<li>Laatste zet weergeven (Opties / Zet / Laatste zet markeren)</li>
-		<li>Volgende zet weergeven (Opties / Spelinformatie / Volgende zet verbergen)</li>
-		<li>PGN-venster</li>
-	</p>
-Het proces is als volgt:
-<ul>
-<li> - Motoren denken na over de beweging die tijdens het spel wordt gespeeld </li>
-<li> - engine denkt na over de positie en vindt de beste zet </li>
-<li> - de gebruiker mag dan zijn zet invoeren </li>
-<li> - engine denkt na terwijl de gebruiker speelt </li>
-</ul>
-Als de door de gebruiker gespeelde zet de daadwerkelijk gespeelde zet is
-tijdens het spel of de zet gekozen door de engine of een zet waarvan de score wordt behaald
-ligt dicht bij de beste zet die door de engine is gevonden (met behulp van de margefout
-gedefinieerd door de gebruiker), dan wordt de zet als goed beschouwd. Als
-de gebruiker is het niet eens met de engine die hij kan gebruiken <b>verlengde tijd</b>
-knop om een bevestiging van de motoranalyse te krijgen.
-<p>
-<b>Opmerkingen:</b> 
-<ul>
-<li> - De kant moet worden gekozen voordat de game wordt beoordeeld </li>
-<li> - De gebruiker speelt altijd vanaf de onderkant van het bord </li>
-</ul>
-</p>
-  <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
 }
 
 

@@ -1,8 +1,8 @@
 # Third-party notices
 
 scidCommunity is free software under the GNU General Public License, version 2
-or later (`COPYING`). Parts of the Game Review layer are adapted from other
-free-software projects; this page records which parts and under which licence.
+or later (`COPYING`). Parts of it are adapted from other free-software projects;
+this page records which parts and under which licence.
 
 ## Patzer — MIT
 
@@ -76,6 +76,94 @@ the pass's own queue), gates on the book, reads the Great gap from
 `::movelabels::GREAT_GAP` instead of a copied 200 cp, and leaves the label alone
 when the second engine has no usable answer. The prototype is a design reference
 and not a merge candidate (#404).
+
+## CQL engine — GPL-2.0-or-later
+
+`src/cql/` is the CQL (Chess Query Language) engine of Lewis Stiller and Gady
+Costeff, imported from Scid vs. PC (r3777) and modernised for C++20 here. CQL is
+GPL, as its own notice states, so adapting it into this tree adds no new licence
+condition; it is recorded here because its copyright holders are not this
+project's:
+
+| File | Adapted from |
+| --- | --- |
+| `src/cql/README.md` | provenance of the whole directory: the source revision, what was not imported, the deviations made here, and the re-sync recipe |
+| `src/cql/COPYING` | CQL's own notice, reproduced verbatim (Stiller and Costeff; Lionel Hampton's porting changes) |
+| `tcl/search/cql_kit.tcl` | the CQL window's building blocks - the tabs, the block names, their queries and their value ranges - from Scid vs. PC's `tcl/search/board.tcl` |
+
+Every file in `src/cql/` carries `SPDX-License-Identifier: GPL-2.0-or-later`,
+and every imported file names Scid vs. PC as its origin.
+
+## oschess-cb-bridge v1.0.3 — MIT
+
+The ChessBase 2CBH reader (`src/cb2_*.h`, `src/cb2_*.cpp`, `src/codec_cb2.h`,
+`src/codec_cb2.cpp`) ports the 2CBH layout from oschess-cb-bridge
+(<https://github.com/asavis/oschess-cb-bridge>), **release v1.0.3 only**: tag
+object `b5c18be3781e8cbb304f6d08753a8cb10efd6f80`, commit
+`bffebfc498d52b4e4631aed32b2f8e8194d125ff`. That release is MIT-licensed, as
+its `LICENSE` and `Cargo.toml` state; later releases of that project are under
+another licence, and nothing from them is used here.
+
+| Part of the reader | Ported from (v1.0.3, `crates/cbformat/src/`) |
+| --- | --- |
+| record frames and their checksum | `v2/frame.rs` |
+| header record fields, result, ECO, date | `v2/record.rs`, `game/fields.rs` |
+| `.2lid` entity table | `v2/entities.rs` |
+| move words, set-up piece words, start section | `movetable/`, `v2/moves.rs` |
+| move-tree walk and its checks | `replay/mod.rs` |
+| annotation types and their sizes | `v2/annotations/`, `game/annotations/` |
+| quotation text, as ChessBase writes it | `game/annotations/quote.rs` |
+| Windows-1252 decoding of non-UTF-8 text | `codepage.rs` |
+
+Not taken from it: the variable header-record size (192 or 208 bytes) and the
+game-quotation strings that ChessBase 2027 databases fill. Those come from our
+own measurements of real databases and are written as format facts in the code.
+
+The classic CBH reader (`src/cbh_*.h`, `src/cbh_*.cpp`, and the part of
+`src/codec_cb2.cpp` that walks a classic game) ports the CBH layout of the same
+release:
+
+| Part of the reader | Ported from (v1.0.3, `crates/cbformat/src/`) |
+| --- | --- |
+| database files and header records | `cbh/mod.rs`, `cbh/record.rs` |
+| 64-bit offsets of `.cbj` | `cbh/wide.rs` |
+| player, tournament and annotator files, their text fields | `cbh/entities.rs`, `cbh/bytes.rs` |
+| move record and start position | `cbh/moves.rs` |
+| move decoding tables | `cbh/tables.rs` (copied byte for byte) |
+| piece lists | `cbh/pieces.rs` |
+| move decoding, tree walk and missing castling rights | `cbh/decode.rs` |
+| annotation records | `cbh/annotations.rs` |
+
+Every ported file carries `SPDX-License-Identifier: GPL-2.0-or-later` and the
+line "2CBH layout" or "CBH layout derived from oschess-cb-bridge v1.0.3 (MIT),
+commit bffebfc4". The MIT notice of v1.0.3, reproduced as its `LICENSE` file
+states it:
+
+```text
+MIT License
+
+Copyright (c) 2026 the oschess-cb-bridge contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+Neither this project nor oschess-cb-bridge is affiliated with ChessBase GmbH.
 
 ## Other references
 

@@ -22,7 +22,12 @@ namespace eval ::search {}
 # @param create_subwnd: a function that creates all the specific widgets of a
 #                       search window. Should return a valid command that when
 #                       evaluated returns a list of the search's options.
-proc ::search::Open {ref_base ref_filter title create_subwnd} {
+# ::search::Open
+#   allDatabases: offer "All open databases" in the database selector. The
+#   search it runs must be one the backend can apply to a database other than
+#   the current one (sc_filter search); CQL, material and comment searches take
+#   a base and a filter from the dispatcher, so they qualify.
+proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	set w ".wnd_$title"
 	if {[winfo exists $w]} { destroy $w }
 	::win::createDialog $w
@@ -33,9 +38,8 @@ proc ::search::Open {ref_base ref_filter title create_subwnd} {
 	catch { wm attributes $w -type normal }
 	::setTitle $w [::tr $title]
 
-	grid [ttk::frame $w.refdb] -sticky news
-	CreateSelectDBWidget "$w.refdb" "::search::dbase_($w)" "$ref_base"
-	trace add variable ::search::dbase_($w) write ::search::use_dbfilter_
+	::search::addTargetFrame $w -base $ref_base -all $allDatabases
+	grid $w.refdb -sticky news
 	set ::search::filter_($w) $ref_filter
 
 	# Put the search options on a vertically scrollable canvas. Some search
@@ -52,61 +56,47 @@ proc ::search::Open {ref_base ref_filter title create_subwnd} {
 	bind $w.optbox.canvas <Configure> [list ::search::updateScroll_ $w]
 	set options_cmd [$create_subwnd $w.options]
 
-	grid [ttk::labelframe $w.filterOp] -sticky news -pady 8
-	if {![info exists ::search::filterOp_($w)]} {
-		set ::search::filterOp_($w) reset
-	}
-	ttk::radiobutton $w.filterOp.and   -text [::tr FilterAnd]    -variable ::search::filterOp_($w) -value and
-	ttk::radiobutton $w.filterOp.or    -text [::tr FilterOr]     -variable ::search::filterOp_($w) -value or
-	ttk::radiobutton $w.filterOp.reset -text [::tr FilterIgnore] -variable ::search::filterOp_($w) -value reset
-	grid $w.filterOp.and $w.filterOp.or $w.filterOp.reset -ipadx 8
+	grid $w.filterOp -sticky news -pady 8
 
 	grid [ttk::frame $w.buttons] -sticky news
 	
-	# Create Layouts menubutton for Header Search, or disabled Save button for others
+	# The Header search's fields can be saved and recalled by name. The other
+	# search windows have no such fields, so they get no save control at all
+	# rather than a button that is permanently disabled.
 	if {$title eq "HeaderSearch"} {
-		ttk::menubutton $w.buttons.layouts -text "Layouts" -menu $w.buttons.layouts.m
-		menu $w.buttons.layouts.m
-		$w.buttons.layouts.m add command -label [::tr Save] -command [list ::search::header::promptSaveLayout]
-		$w.buttons.layouts.m add separator
-		# Populate saved layouts
-		if {[info exists ::searchHeader_Layouts]} {
-			foreach name $::searchHeader_Layouts {
-				set m [menu $w.buttons.layouts.m.ly[string map {" " _} $name]]
-				$m add command -label [::tr Load] -command "::search::header::layout_load {$name}"
-				$m add command -label [::tr Delete] -command "::search::header::layout_delete {$name}; ::search::header::rebuildLayoutsMenu $w"
-				$w.buttons.layouts.m add cascade -label $name -menu $m
-			}
-		}
-		set save_widget $w.buttons.layouts
+		ttk::menubutton $w.buttons.presets -text [::tr Presets] -menu $w.buttons.presets.m
+		menu $w.buttons.presets.m -tearoff 0
+		$w.buttons.presets.m add command -label [::tr Save] -command [list ::search::header::prompt_save_preset]
+		$w.buttons.presets.m add separator
+		::search::header::rebuild_presets_menu $w
+		set save_widget $w.buttons.presets
 	} else {
-		ttk::button $w.buttons.save -text [::tr Save] -state disabled \
-			-command "::search::save_ $options_cmd"
-		set save_widget $w.buttons.save
+		set save_widget ""
 	}
 	
 	ttk::button $w.buttons.reset_values -text [::tr Defaults] \
 		-command "set ::search::filterOp_($w) reset; $options_cmd reset"
 	ttk::button $w.buttons.invert -text [::tr InvertSearch] \
-		-command "::search::start_ 0 $w $options_cmd 1"
+		-command [list ::search::runAll_ $w $options_cmd -invert 1]
 	ttk::button $w.buttons.search_new -text "[tr Search] ([tr GlistNewSort] [tr Filter])" \
-		-command "::search::start_ 1 $w $options_cmd"
+		-command [list ::search::runAll_ $w $options_cmd -newFilter 1]
 	ttk::button $w.buttons.search -text [::tr Search] -underline 0 \
-		-command "::search::start_ 0 $w $options_cmd"
-	grid $save_widget $w.buttons.reset_values $w.buttons.invert $w.buttons.search_new $w.buttons.search -sticky w -padx "0 5"
+		-command [list ::search::runAll_ $w $options_cmd]
+	if {$save_widget eq ""} {
+		grid $w.buttons.reset_values $w.buttons.invert $w.buttons.search_new $w.buttons.search -sticky w -padx "0 5"
+	} else {
+		grid $save_widget $w.buttons.reset_values $w.buttons.invert $w.buttons.search_new $w.buttons.search -sticky w -padx "0 5"
+	}
 	grid columnconfigure $w.buttons 2 -weight 1
 
-	ttk::button $w.buttons.stop -text [::tr Stop] -command progressBarCancel
-	canvas $w.progressbar -width 300 -height 20 -bg white -relief solid -border 1 -highlightthickness 0
-	$w.progressbar create rectangle 0 0 0 0 -fill blue -outline blue -tags bar
-	$w.progressbar create text 295 10 -anchor e -font font_Regular -tags time
+	::search::addProgressFrame $w $w.progressbar $w.buttons.stop -width 300 \
+		-hide [list $save_widget $w.buttons.reset_values $w.buttons.search_new $w.buttons.search]
 	grid $w.buttons.stop -row 0 -column 0
 	grid $w.progressbar -in $w.buttons -row 0 -column 1 -columnspan 4
-	progressbar_ $w hide
+	::search::progress_ $w hide
 
 	bind $w <Return> "$w.buttons.search invoke"
 	bind $w <Alt-s> "$w.buttons.search invoke"
-	bind $w.buttons.search <Destroy> "unset ::search::dbase_($w)"
 	bind $w <<NotifyFilter>> [list apply {{w} {
 		lassign %d dbase filter
 		if {$dbase eq $::search::dbase_($w) && $filter eq $::search::filter_($w)} {
@@ -172,6 +162,17 @@ proc ::search::DatabaseModified {dbase} {
 }
 
 proc ::search::refresh_ {w} {
+	if {[info exists ::search::describe_($w)]} {
+		uplevel #0 $::search::describe_($w)
+		return
+	}
+	if {![info exists ::search::labelWidget_($w)]} { return }
+	set label $::search::labelWidget_($w)
+	if {![winfo exists $label]} { return }
+	if {$::search::dbase_($w) eq "all"} {
+		$label configure -text [::tr FilterOperation]
+		return
+	}
 	if {[catch {
 		lassign [sc_filter sizes $::search::dbase_($w) $::search::filter_($w)] filterSz gameSz
 	}]} {
@@ -179,80 +180,42 @@ proc ::search::refresh_ {w} {
 		return
 	}
 	set n_games [::windows::gamelist::formatFilterText $filterSz $gameSz]
-	$w.filterOp configure -text "[::tr FilterOperation] ($n_games)"
+	$label configure -text "[::tr FilterOperation] ($n_games)"
 }
 
 proc ::search::use_dbfilter_ { unused1 w {unused2 ""} } {
 	set ::search::filter_($w) dbfilter
-}
-
-proc ::search::progressbar_ {w show_hide} {
-	if {$show_hide eq "show"} {
-		if {[winfo exists $w.buttons.save]} {
-			grid remove $w.buttons.save
-		} elseif {[winfo exists $w.buttons.layouts]} {
-			grid remove $w.buttons.layouts
-		}
-		grid remove $w.buttons.reset_values
-		grid remove $w.buttons.search_new
-		grid remove $w.buttons.search
-		grid $w.progressbar
-		progressBarSet $w.progressbar 301 21
-		grid $w.buttons.stop
-		grab $w.buttons.stop
-	} else {
-		grab release $w.buttons.stop
-		grid remove $w.buttons.stop
-		grid remove $w.progressbar
-		if {[winfo exists $w.buttons.save]} {
-			grid $w.buttons.save
-		} elseif {[winfo exists $w.buttons.layouts]} {
-			grid $w.buttons.layouts
-		}
-		grid $w.buttons.reset_values
-		grid $w.buttons.search_new
-		grid $w.buttons.search
+	# A window without a "new filter" button (the Material and Comments
+	# dialogs) has nothing to disable here.
+	if {[winfo exists $w.buttons.search_new]} {
+		$w.buttons.search_new state [expr {$::search::dbase_($w) eq "all" ? "disabled" : "!disabled"}]
 	}
 }
 
-proc ::search::save_ {options_cmd} {
-	# TODO:
-}
-
-proc ::search::start_ {new_filter w options_cmd {invert_search 0}} {
-	set dbase $::search::dbase_($w)
-	set src_filter $::search::filter_($w)
-	set src_op $::search::filterOp_($w)
-
-	lassign [$options_cmd] options ignore_color_hack
-
+# search_one_ also returns the result string of the search backend (the
+# CQL statistics line, for instance), so a window can report it.
+proc ::search::search_one_ {w dbase src_filter src_op options ignore_color_hack invert_search new_filter {native_op 0}} {
 	if {$invert_search} {
 		set temp_filter [sc_filter new $dbase]
 		
 		# do_search_ with 'reset' computes the exact pure match into temp_filter
-		set err [catch {::search::do_search_ $dbase $temp_filter "reset" $options "::search::progressbar_ $w show"}]
+		set err [catch {::search::do_search_ $dbase $temp_filter "reset" $options $w} res]
 		if {$err} {
 			sc_filter release $dbase $temp_filter
-			::search::progressbar_ $w hide
-			if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-			return
+			return [list "" 1 $res $::errorCode]
 		}
 
 		if {$ignore_color_hack ne ""} {
 			set filter_hack [sc_filter new $dbase]
-			set err [catch {::search::do_search_ $dbase $filter_hack "reset" $ignore_color_hack "::search::progressbar_ $w show"}]
+			set err [catch {::search::do_search_ $dbase $filter_hack "reset" $ignore_color_hack $w} hackres]
 			if {$err} {
 				sc_filter release $dbase $filter_hack
 				sc_filter release $dbase $temp_filter
-				::search::progressbar_ $w hide
-				if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-				return
+				return [list "" 1 $hackres $::errorCode]
 			}
 			sc_filter or $dbase $temp_filter $filter_hack
 			sc_filter release $dbase $filter_hack
 		}
-		
-		::search::progressbar_ $w hide
 
 		# Invert the pure match
 		sc_filter negate $dbase $temp_filter
@@ -295,18 +258,11 @@ proc ::search::start_ {new_filter w options_cmd {invert_search 0}} {
 			sc_filter copy $dbase $filter_hack $dest_filter
 		}
 
-		set err [catch {::search::do_search_ $dbase $dest_filter $src_op $options "::search::progressbar_ $w show"}]
-		::search::progressbar_ $w hide
-		if {$err} {
-			if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-		}
+		set err [catch {::search::do_search_ $dbase $dest_filter $src_op $options $w $native_op} res]
 
 		if {!$err && $ignore_color_hack ne ""} {
-			set err [catch {::search::do_search_ $dbase $filter_hack $src_op $ignore_color_hack "::search::progressbar_ $w show"}]
-			::search::progressbar_ $w hide
-			if {$err} {
-				if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-			} else {
+			set err [catch {::search::do_search_ $dbase $filter_hack $src_op $ignore_color_hack $w} hackres]
+			if {!$err} {
 				sc_filter or $dbase $dest_filter $filter_hack
 			}
 		}
@@ -315,54 +271,82 @@ proc ::search::start_ {new_filter w options_cmd {invert_search 0}} {
 		}
 	}
 
-
-	set ::search::filter_($w) $dest_filter
-	::notify::filter $dbase $dest_filter
-
-	if {$new_filter} {
-		::windows::gamelist::Open $dbase $dest_filter
-	}
+	return [list $dest_filter $err $res [expr {$err ? $::errorCode : ""}]]
 }
 
-proc ::search::do_search_ {dbase filter filter_op options reset_progressbar} {
-	switch $filter_op {
-		reset {
-			sc_filter reset $dbase $filter full
-		}
-		and {
-		}
-		or {
-			set or_filter [sc_filter new $dbase]
-			sc_filter copy $dbase $or_filter $filter
-			sc_filter negate $dbase $filter
-		}
-	}
+proc ::search::do_search_ {dbase filter filter_op options w {native_op 0}} {
+  if {$native_op} {
+    # The backend applies the operation itself, so nothing is staged here: a
+    # search the user stops leaves only the games it actually examined.
+    set opArg $filter_op
+  } else {
+    switch $filter_op {
+      reset {
+        sc_filter reset $dbase $filter full
+      }
+      and {
+      }
+      or {
+        set or_filter [sc_filter new $dbase]
+        sc_filter copy $dbase $or_filter $filter
+        sc_filter negate $dbase $filter
+      }
+    }
+    set opArg AND
+  }
 
-	set tag_pairs [lsearch -all -inline -index 0 -exact $options "-tag_pair"]
-	if {[llength tag_pairs] > 0} {
-		set options [lsearch -all -inline -index 0 -not -exact $options "-tag_pair"]
-	}
-
-	{*}$reset_progressbar
-	sc_filter search $dbase $filter {*}$options -filter AND
-	foreach {elem} $tag_pairs {
-		{*}$reset_progressbar
-		lassign $elem -> tagName tagValue
-		sc_filter search $dbase $filter tags $tagName $tagValue
-	}
-
-	if {[info exists or_filter]} {
-		sc_filter or $dbase $filter $or_filter
-		sc_filter release $dbase $or_filter
-	}
+  # Only the header search passes -tag_pair records, and the other searches
+  # pass free text: a CQL query may contain a brace that is not a Tcl list, so
+  # the extraction is attempted and left alone if the options are not lists.
+  set tag_pairs {}
+  if {![catch {lsearch -all -inline -index 0 -exact $options "-tag_pair"} found]} {
+    if {[llength $found] > 0} {
+      set tag_pairs $found
+      set options [lsearch -all -inline -not -index 0 -exact $options "-tag_pair"]
+    }
+  }
+  set passes [list [list {*}$options -filter $opArg]]
+  foreach elem $tag_pairs {
+    lassign $elem -> tagName tagValue
+    lappend passes [list tags $tagName $tagValue]
+  }
+  try {
+    foreach pass $passes {
+      # Each backend call registers its own progress callback. Preserve Stop
+      # across passes, including backends that return success after a late Stop.
+      progressBarContinue $::search::barWidget_($w) \
+          $::search::barWidth_($w) 21 0
+      if {!$::progressCanvas(cancel)} {
+        set res [sc_filter search $dbase $filter {*}$pass]
+      }
+      if {$::progressCanvas(cancel) || ![winfo exists $w]} {
+        # Carry the backend's own report: it says the result it left behind is
+        # incomplete, which a window that keeps that result has to show.
+        set partial ""
+        if {[info exists res]} { set partial $res }
+        return -code error -errorcode $::ERROR::UserCancel $partial
+      }
+    }
+  } finally {
+    # Restore the members the filter held before an OR search on every exit.
+    # A Stop raised after a late-successful pass would otherwise publish a
+    # partial filter that has lost them.
+    if {[info exists or_filter]} {
+      sc_filter or $dbase $filter $or_filter
+      sc_filter release $dbase $or_filter
+    }
+  }
+  # What the backend said about the search (the CQL statistics line, for
+  # instance), for a window that wants to report it.
+  if {![info exists res]} { set res "" }
+  return $res
 }
-
 
 # ::search::board
 #   Opens the search window for the current board position.
 #
 proc ::search::board {{ref_base ""} {ref_filter "dbfilter"}} {
-	::search::Open $ref_base $ref_filter BoardSearch ::search::boardCreateFrame
+	::search::Open $ref_base $ref_filter BoardSearch ::search::boardCreateFrame 1
 }
 
 proc ::search::boardCreateFrame {w} {
@@ -404,5 +388,73 @@ proc ::search::boardOptions {{cmd ""}} {
 	lappend options $::search::boardOptType_
 	lappend options $::search::boardOptInVars_
 	lappend options $::search::boardOptIgnoreCol_
+	return [list $options]
+}
+
+# ::search::moves
+#   Opens the search window for a sequence of moves: the games whose main line
+#   contains the moves, in order, from a position where the chosen side is to
+#   move. "?" matches any single move, and the query may be pasted as notation
+#   ("1. e4 e5 2. Nf3") -- the move numbers are stripped.
+#
+proc ::search::moves {{ref_base ""} {ref_filter "dbfilter"}} {
+	::search::Open $ref_base $ref_filter SearchMoves ::search::movesCreateFrame 1
+}
+
+proc ::search::movesCreateFrame {w} {
+	if {![info exists ::search::movesOptText_]} {
+		::search::movesOptions reset
+	}
+
+	ttk::labelframe $w.moves -text [::tr Moves]
+	grid $w.moves -sticky news -pady 6
+	grid columnconfigure $w.moves 0 -weight 1
+	ttk::entry $w.moves.text -textvariable ::search::movesOptText_
+	grid $w.moves.text -sticky news -padx 4 -pady 4
+	ttk::label $w.moves.hint -text [::tr MovesSearchHint] -justify left \
+		-wraplength 380
+	grid $w.moves.hint -sticky w -padx 4 -pady "0 4"
+
+	ttk::labelframe $w.side -text [::tr SideToMove]
+	grid $w.side -sticky news -pady 6
+	ttk::radiobutton $w.side.white -text [::tr White] \
+		-variable ::search::movesOptSide_ -value w
+	ttk::radiobutton $w.side.black -text [::tr Black] \
+		-variable ::search::movesOptSide_ -value b
+	ttk::radiobutton $w.side.both -text [::tr Both] \
+		-variable ::search::movesOptSide_ -value wb
+	grid $w.side.white $w.side.black $w.side.both -sticky w -padx 4
+
+	ttk::checkbutton $w.mate -text [::tr LastMoveIsMate] \
+		-variable ::search::movesOptMate_ -onvalue 1 -offvalue 0
+	grid $w.mate -sticky w
+
+	return "::search::movesOptions"
+}
+
+proc ::search::movesOptions {{cmd ""}} {
+	if {$cmd eq "reset"} {
+		set ::search::movesOptText_ ""
+		set ::search::movesOptSide_ wb
+		set ::search::movesOptMate_ 0
+		return
+	}
+
+	# Accept a pasted line of notation: drop the move numbers ("1." "2..."),
+	# the comments ("{...}" and "; to end of line"), the evaluation NAGs ("$1")
+	# and the result token ("1-0", "*"), which are not moves and would otherwise
+	# make the search find nothing.
+	set text [regsub -all {\{[^\}]*\}} $::search::movesOptText_ ""]
+	set text [regsub -all {\;[^\n]*} $text ""]
+	set moves {}
+	foreach token [regexp -all -inline {\S+} [string trim $text]] {
+		regsub {^\d+\.+} $token {} token
+		if {$token eq "" || $token eq "*" || [regexp {^\d+(?:/\d+)?-\d+(?:/\d+)?$|^\$\d+$} $token]} {
+			continue
+		}
+		lappend moves $token
+	}
+
+	set options [list moves $moves $::search::movesOptSide_ $::search::movesOptMate_]
 	return [list $options]
 }

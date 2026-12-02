@@ -25,10 +25,8 @@ set helpText(T,Contents) {<h1>scidTopluluk Yardımı İçerikleri</h1>
   
   <h4>Diğer scidTopluluk pencereleri</h4>
   <ul>
-  <li><a Engine><b>Analiz</b> pencere</a></li>
   <li><a Engine><b>Motor</b> pencereler</a></li>
   <li><a Book><b>Kitap</b> pencere</a></li>
-  <li><a CalVar><b>Varyasyonların hesaplanması</b> pencere</a></li>
   <li><a Comment><b>Yorum düzenleyici</b> pencere</a></li>
   <li><a Crosstable><b>Çapraz tablo</b> pencere</a></li>
   <li><a Switcher><b>Veritabanı Değiştirici</b> pencere</a></li>
@@ -41,7 +39,7 @@ set helpText(T,Contents) {<h1>scidTopluluk Yardımı İçerikleri</h1>
   <li><a PTracker><b>Parça Takipçisi</b></a></li>
   <li><a PList><b>Oyuncu Bulucu</b> pencere</a></li>
   <li><a PInfo><b>Oyuncu Bilgisi</b> pencere</a></li>
-  <li><a TacticalGame><b>Taktik oyunu</b> pencere</a></li>
+  <li><a PlayVsEngine><b>Motora Karşı Oyna</b> pencere</a></li>
   <li><a Tmt><b>Turnuva Bulucu</b> pencere</a></li>
   <li><a Tree><b>Ağaç</b> pencere</a></li>
   <li><a Graphs><b>Grafik</b> pencereler</a></li>
@@ -75,7 +73,6 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   
   <h3>A</h3>
   <ul>
-  <li><a Engine>Analiz</a> penceresi</li>
   <li><a Annotating>Ek açıklama ekleme oyunları</a></li>
   <li><a NAGs>Açıklama sembolleri</a></li>
   <li><a Author>Yazar, iletişim kurma</a></li>
@@ -231,8 +228,7 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <li><a PList>Oyuncu Bulucu</a> penceresi</li>
   <li><a PInfo>Oyuncu Bilgileri</a> penceresi</li>
   <li><a Reports Player>Oyuncu raporu</a> penceresi</li>
-  <li><a TacticalGame>Taktik oyun oyna</a></li>
-  <li><a SeriousGame>Ciddi oyun oyna</a></li>
+  <li><a PlayVsEngine>Motora Karşı Oyna</a></li>
   </ul>
   
   <h3>Q</h3>
@@ -250,7 +246,6 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <li><a Searches Filter>Arama filtresi</a></li>
   <li><a Menus Search>Arama menüsü</a></li>
   <li><a Searches>Aramalar</a></li>
-  <li><a SeriousGame>Ciddi oyun oyna</a></li>
   <li><a Sorting>Veritabanını sıralama</a></li>
   <li><a Maintenance Spellcheck>Yazım denetimi adları</a></li>
   <li><a Switcher>Değiştirici</a> penceresi</li>
@@ -259,7 +254,6 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <h3>T</h3>
   <ul>
   <li><a PGNTablebase>Masa Tabanı (PGN Pencere düğmesi)</a></li>
-  <li><a TacticalGame>Taktik oyun</a></li>
   <li><a Menus Tools>Araçlar menüsü</a></li>
   <li><a Tmt>Turnuva bulucu</a></li>
   <li><a LichessTournament>Turnuva yayınları (Lichess)</a></li>
@@ -270,7 +264,6 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <li><a FICS Training>Eğitim: FICS dersleri</a></li>
   <li><a Tree>Ağaç penceresi</a></li>
   <li><a TreeMasks>Ağaç Maskeleri</a></li>
-  <li><a Moves Trial>Deneme modu</a></li>
   <li><a Maintenance Twins>İkiz (kopya) oyunlar</a></li>
   </ul>
   
@@ -744,18 +737,14 @@ set helpText(T,Menus) {<h1>scidCommunity menus</h1>
 
   <h3><name Play>Play</name></h3>
   <ul>
-  <li><menu>Serious Game</menu>: Configures and starts a <a SeriousGame>serious game</a>
-  against a <term>UCI</term> chess engine in tournament conditions.</li>
-  <li><menu>Tactical Game</menu>: Configures and starts a <a TacticalGame>tactical game</a>
-  against a chess engine at an adjustable level.</li>
+  <li><menu>Motora Karşı Oyna</menu>: Configures and starts a <a PlayVsEngine>game against a chess engine</a>
+  with coaching, time controls, opening books, and ponder support.</li>
   <li><menu>FICS Training</menu>: Configures connection to the <a FICS>Free Internet
   Chess Server</a> (FICS) to play against human opponents or take part in training sessions.</li>
   <li><menu>Training</menu>: Training submenu.</li>
   <ul>
   <li><menu>Openings Training</menu>: Configures <a OpeningTrainer>openings training</a>.</li>
   <li><menu>Tactics Training</menu>: Configures <a TacticsTrainer>tactics training</a>.</li>
-  <li><menu>Review Game</menu>: Starts game review mode.</li>
-  <li><menu>Calvar Training</menu>: Configures <a CalVar>calculation of variations</a> training.</li>
   </ul>
   </ul>
   
@@ -765,7 +754,6 @@ set helpText(T,Menus) {<h1>scidCommunity menus</h1>
   to set up chess engines.</li>
   <li><menu>Start Engine 1</menu>: Starts the first chess analysis engine.</li>
   <li><menu>Start Engine 2</menu>: Starts the second chess analysis engine.</li>
-  <li><menu>Analysis Window</menu>: Opens the <a Engine>analysis window</a>.</li>
   <br>
   <li><menu>Filter Graph</menu>: Opens/closes the <a Graphs Filter>filter graph</a> window.</li>
   <li><menu>Absolute Filter Graph</menu>: Opens/closes the absolute filter graph window.</li>
@@ -884,15 +872,6 @@ set helpText(T,Moves) {<h1>Satranç hamlelerine giriş</h1>
   Kaynak ve hedef karelere Ctrl tuşuna basarak tıklayın. Sol fare düğmesi
   yine yeşil, ortası sarı ve sağ fareyle sonuçlanır
   kırmızı oklu düğmeye basın.
-  </p>
-  
-  <h4><name Trial>Deneme modu</name></h4>
-  <p>
-  Bir oyun üzerinde çalışıyorsanız ve denemek istediğiniz bir konuma ulaştıysanız
-  oyunu değiştirmeden tahtadaki alternatif bir varyasyonu seçin
-  <b>Varyasyonu deneyin</b> itibaren <menu>Düzenlemek</menu> denemeye girmek için menü
-  modu. Bu modda geçici hareketler ve değişiklikler yapabilirsiniz.
-  deneme modundan çıktığınızda orijinal konumuna geri dönün.
   </p>
   
   <h3><name Mistakes>Hataları düzeltmek</name></h3>
@@ -1207,8 +1186,7 @@ set helpText(T,Annotating) {<h1>Oyunlara açıklama ekleme</h1>
   <p>
   scidCommunity oyunlara not eklemenizi sağlar. Üç tür vardır
   taşıma sonrasında ekleyebileceğiniz ek açıklamalar: semboller, yorum ve
-  varyasyonlar. Bu bölümde manuel açıklamalar açıklanmaktadır; motor destekli analiz için <a
-  Analysis Annotating>Analiz</a>'e bakın.
+  varyasyonlar. Bu bölümde manuel açıklamalar açıklanmaktadır.
   </p>
   
   <h3>Semboller ve yorumlar</h3>
@@ -2147,7 +2125,6 @@ set helpText(T,PGN) {<h1> <a PGN>PGN</a> pencere</h1>
   <li><a PGNChessCom>satranç.com</a>: Analiz için mevcut oyunu Chess.com'a yükleyin</li>
   <li><a PGNLichess>lichess.org</a>: Analiz ve paylaşım için mevcut oyunu Lichess.org'a yükleyin</li>
   <li><a PGNChessDB>chessdb Motor Ağacı</a>: ChessDB.cn bulut veritabanındaki mevcut konumu açın</li>
-  <li><a PGNAutoComment>Otomatik Yorum</a>: Generate AI commentary for the current position</li>
   </ul>
   Bu düğmeler scidCommunity'den ayrılmadan güçlü çevrimiçi araçlara anında erişim sağlar.
   Daha fazla ayrıntı için her düğmenin ayrı yardım konularına bakın.
@@ -2413,67 +2390,6 @@ set helpText(T,PGNChessDB) {<h1>PGN Penceresi: chessdb Motor Ağacı Düğmesi</
   </p>
   
   <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-
-}
-
-
-set helpTitle(T,PGNAutoComment) "Otomatik Yorum Düğmesi"
-set helpText(T,PGNAutoComment) {<h1>PGN Penceresi: Otomatik Yorum Düğmesi</h1>
-  <p>
-   <b>Otomatik Yorum</b> düğmesi <a PGN>PGN</a> Pencere Yapay Zekayı kullanır
-  (Gemini veya DeepSeek) mevcut konum için insan benzeri yorumlar oluşturmak için.
-  </p>
-  
-  <h3>Nasıl kullanılır</h3>
-  <p>
-  tıklayın <b>Otomatik Yorum</b> Geçerli hamle için bir yorum oluşturmak için düğmesine basın.
-  scidCommunity şunları yapacaktır:
-  <ul>
-  <li>Mevcut konumun değerlendirmesini Lichess veya ChessDB'den alın</li>
-  <li>Konum verilerini ve motor analizini seçilen yapay zeka modeline gönderin</li>
-  <li>Oluşturulan yorumun önizlemesini görüntüleyin</li>
-  <li>Yorumu oyuna eklemeden önce düzenlemenize veya hassaslaştırmanıza izin verir</li>
-  </ul>
-  </p>
-  
-  <h3>Yapılandırma</h3>
-  <p>
-  Sağ tıklayın <b>Otomatik Yorum</b> API anahtarlarınızı yapılandırmak için düğmesine basın ve
-  tercih ettiğiniz LLM sağlayıcınız (Gemini veya DeepSeek).
-  </p>
-  
-  <p><footer>(Güncelleme: scidCommunity, Ağustos 2024)</footer></p>
-
-}
-
-
-set helpTitle(T,AnalysisAutoComment) "Otomatik Yorum Düğmesi"
-set helpText(T,AnalysisAutoComment) {<h1>Analiz Penceresi: Otomatik Yorum Düğmesi</h1>
-  <p>
-   <b>Otomatik Yorum</b> düğmesi <a Engine>Analiz Motoru</a> pencere şunları yapmanızı sağlar
-  Toplu modda oyunun tamamı için otomatik olarak yapay zeka yorumları oluşturun.
-  </p>
-  
-  <h3>Nasıl çalışır?</h3>
-  <p>
-  Düğmeye tıkladığınızda, scidCommunity açıklamalı hareketler için oyunun tamamını tarar
-  (NAG'lerle veya mevcut yorumlarla birlikte hareket eder). Bu tür her hareket için:
-  <ul>
-  <li>Bağlam için bulut değerlendirmelerini alır</li>
-  <li>Mevcut PGN varyasyonlarını "Ground Truth" motor hatları olarak kullanır</li>
-  <li>Önerilen satırın neden en iyi olduğunu veya oynanan hamlenin neden hata olduğunu açıklamak için yapay zekayı sorgular</li>
-  <li>Oluşturulan yorumu hareketin mevcut yorumlarına ekler</li>
-  </ul>
-  </p>
-  
-  <h3>Kullanım</h3>
-  <p>
-  Bu özellik, halihazırda oynadığınız bir oyuna hızlı bir şekilde eğitim notları eklemek için idealdir.
-  bir motorla analiz edilmiştir. Yerel varyasyonlarınıza saygı göstererek yapay zekanın
-  açıklamalar özel motor analizinizle uyumludur.
-  </p>
-  
-  <p><footer>(Güncelleme: scidCommunity, Mart 2026)</footer></p>
 
 }
 
@@ -3251,9 +3167,6 @@ set helpText(T,Engine) {<h1>Motor pencereleri</h1>
     varyasyonlar.</li>
   <li><b>Config</b> <button tb_eng_config>: Motor konfigürasyonunu gösterir veya gizler
     paneli.</li>
-  <li><b>Otomatik Yorum</b>: Geçerli konum için bir yorum oluşturur.
-    motor analizi.</li>
-  <li><b>Oyun Yorumu</b>: Oyundaki tüm pozisyonlar için yorumlar üretir.</li>
   </ul>
 
   <h3>Kontroller</h3>
@@ -3288,48 +3201,6 @@ set helpText(T,Engine) {<h1>Motor pencereleri</h1>
   Bu konuma gitmek için grafikte Doğruluk yüzdesi gösterilir
   Oyuncunun hesaplanan motor tavsiyelerini ne kadar iyi takip ettiği
   her harekette kırkayak sapmalardan.
-  </p>
-
-  <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-}
-
-
-set helpTitle(T,CalVar) "Değişimin hesaplanması"
-set helpText(T,CalVar) {<h1>Varyasyon penceresinin hesaplanması</h1>
-  <p>
-   Bu eğitim egzersizi aynı zamanda Stoyko egzersizi olarak da bilinir.  onun
-   amaç karmaşık bir konumu analiz etmek ve olabildiğince çok sesi değerlendirmektir.
-   Mümkün olduğu kadar satırları işaretleyin ve her biri için doğru bir değerlendirme yapın.
-  </p> 
-  <h3>Yapılandırma</h3></p>
-  <p>
-  Üç parametre ayarlandı:
-  <ul>
-     <li>Çeşitli hatları analiz edecek UCI motoru</li>
-     <li>Motorun saniye cinsinden konumu analiz etmek için kullanacağı süre</li>
-     <li>Motorun, kullanıcı tarafından girilen her satırı analiz etmek için kullanacağı saniye cinsinden süre</li>
-  </ul>
-  </p>
-
-  <h3>Satırlara giriş</h3></p>
-  <p>
-  Hareketler her zamanki gibi tahtadaki fare tıklamalarıyla girilir ancak
-  görüntülenmeyecektir. Bir satırın sonunda kullanıcının sağlaması gereken
-  NAG kodlu butonlardan birine tıklayarak bir değerlendirme yapabilirsiniz.
-  </p>
-
-  <h3>Değerlendirme doğrulaması</h3>
-  <p>
-  Bir hatta bir değerlendirme verildiğinde, motor kendi değerini hesaplar.
-  değeri ekleyin ve satırı ekleyin ve kullanıcının hemen altına puan verin.
-  </p>
-
-  <h3>Konumla tamamlandı</h3>
-  <p>
-   Kullanıcı en iyi satırların tümünü bulduğunu düşündüğünde <term>Bitti'ye basar.
-   pozisyon</term> oyuna eklenecek (yorumla birlikte <term>Cevapsız
-   satır</term>)), en iyi satırdan daha yüksek puana sahip satırlar
-   kullanıcı tarafından girilir.
   </p>
 
   <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
@@ -4427,52 +4298,6 @@ set helpText(T,Book) {<h1>Kitap penceresi</h1>
 }
 
 
-set helpTitle(T,TacticalGame) "Taktik Oyun Penceresi"
-set helpText(T,TacticalGame) {<h1>Taktik oyun penceresi</h1>
-  <p>
-  Rakibi simüle eden bir motora karşı taktiksel bir oyun oynayın.
-  Elo derecesi verildi.  Rakip Phalanx ve antrenör tarafından oynanır
-  kullanıcının yapılandırdığı herhangi bir UCI motoru tarafından. Doğru motorlar otomatik olarak seçilir.
-  adları belirtilmeli ve doğru şekilde yapılandırılmalıdır (bu,
-  scidCommunity kuruludur).
-  </p>
-  <p>
-  <b>Not</b>, Phalanx motorunun özel bir versiyonunun
-  gerekli. Bu özel sürüm scidCommunity paketiyle birlikte gelir.
-  </p>
-  <p>
-  Aşağıdaki parametreler yapılandırılmalıdır:
-  <ul>
-  <li><term>Sabit seviye</term>: rakip için sabit bir Elo derecesi ayarlar</li>
-  <li><term>Rastgele seviye</term>: aşağıdakiler arasında rastgele bir seviye seçer:
-  sol ve sağ kaydırıcı tarafından belirlenen minimum ve maksimum seviye
-  sırasıyla.
-  </li>
-  <li><term>Açılış:</term>
-  <ul>
-     <li><term>Yeni oyunu başlat</term>: bir oyun seçerek yeni bir oyun başlatır.
-     rastgele açılış.</li>
-     <li><term>Mevcut konumdan başla</term>: oyun başlasın
-     mevcut kart konumuyla.</li>
-     <li><term>Özel açılış</term>: rakip bir
-     Aşağıdaki listeden seçilebilecek özel bir açılış. bu
-     Eğitimi açmak için kullanışlıdır.</li>
-  </ul>
-  <li><term>Motor analiz süresini sınırla</term>, motor tarafından kullanılan süreyi sınırlamaya olanak tanır.
-  Antrenörün oyuncuların hareketlerini hatalara karşı kontrol etmesi. eğer bu sefer değilse
-  koçun arka planda düşünmesine izin verilir.</li>
-  </ul>
-  <p>İpucu: <a Graphs>skor grafiğini</a> açarsanız, oyun sırasında süre kullanımını ve konumun derecelendirmesini görebilirsiniz.</p>
-  <p>Taktik oyunu başlatmak için <term>Oynat</term></p> tuşuna basın 
-
-  <p><b>Not</b> Benzer bir işlev, bir
-  <a SeriousGame> herhangi bir UCI motoruna karşı ciddi bir oyun </a>
-  gücünü sınırlamak için.
-  </p>
-  <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-}
-
-
 set helpTitle(T,OpeningTrainer) "Açılış Eğitmeni"
 set helpText(T,OpeningTrainer) {<h1>Açılış Eğitmeni</h1>
   <p>
@@ -4606,105 +4431,6 @@ set helpText(T,OpeningTrainer) {<h1>Açılış Eğitmeni</h1>
 }
 
 
-set helpTitle(T,SeriousGame) "Ciddi Oyun Penceresi"
-set helpText(T,SeriousGame) {<h1>Ciddi oyun penceresi</h1>
-  <p>
-  Herhangi bir <term>UCI</term> motor setine karşı ciddi oyunlar oynanabilir
-  scidCommunity ile kullanıma hazır. Olası tüm rakiplerin listesi
-  <term>Oyun konfigürasyonu</term> penceresinin üstünde verilmiştir.
-  düğmesi <term>UCI motorunu yapılandır</term> ayrıca erişim sağlar
-  motor parametrelerine. Varsayılan olarak aşağıdaki gibi ayarlanırlar:
-  <a Engine Configure>motor konfigürasyonu</a>.
-  </p>
-  <p>
-  Daha sonra kullanılması gereken kitap açılanlar arasından seçilebilir.
-  scidCommunity'nin kullanabileceği kitaplar. <term>Kitabı kullan</term> kutusunun işaretini kaldırma
-  açılış kitabının kullanımını devre dışı bırakacak ve motor çalışacak
-  hamleleri en başından hesaplamak.
-  </p>
-  <p>
-  <term>Zaman modu</term> bölümü, aşağıdakiler için kullanılan zamanlamanın ayarlanmasına izin verir:
-  motor. Burada çeşitli ayarlar mümkündür:
-  <ul>
-     <li><term>Zaman + bonus</term> bütünün süresini belirtir
-     oyun ve hamle başına olası bir artış (Fisher saati).
-     varsayılan olarak oyun başına 5 dakika ve oyun başına 10 saniyelik artış şeklinde ayarlanmıştır.
-     Blitz oyunları için olağan bir ayar olan hareket. Not:
-     Siyah ve Beyaz süreleri bağımsız olarak ayarlanabilir. Bu izin verir
-     motor için kısa bir süre ayarlamak ve daha uzun süre vermek için
-     oyuncuya düşünme zamanı ve böylece güçlendirme
-     motorları zayıflatırken olasılıkları analiz eden oyuncular
-     <term>Kalıcı düşünme</term> kapalı olması durumunda yetenekler (bkz.
-     aşağıda).
-     </li>
-
-     <li><term>Sabit derinlik</term> oyun başına süreyi ayarlamaz ancak
-     motorun yarım hamlede hesaplayacağı derinlik. bu şekilde
-     gerekirse daha derin hesaplama yeteneğini devre dışı bırakır,
-     bilgisayar belirli montaj ilişkilerini ve kombinasyonları görmez, motor
-     daha zayıf oynayabilir ve dolayısıyla antrenman için daha iyi bir ortak sunabilir
-     amaçlar.
-     <p>
-     <b>Not</b>: bazı, özellikle ticari motorlar ayrıca şunları da sunar:
-     Elo birimlerindeki güçlerini zayıflatır. Büyük ihtimalle bu bir teklif sunacak
-     arama derinliğini sınırlamaktan daha uygun bir algoritmadır. ScidCommunity'de,
-     bu tür oyunlar aynı zamanda <a TacticalGame>Taktik oyunlar</a> olarak da sunulmaktadır.
-     özgür Phalanx motoruna karşı.
-     </p>
-     </li>
-
-     <li><term>Düğümler</term>, arama derinliğini sınırlamaya benzer,
-     ancak burada motorun belirli bir değerin değerlendirilmesinden sonra hareket etmesi gerekiyor
-     pozisyon sayısı. (Varsayılan 10.000'dir.)
-     </li>
-
-     <li><term>Hareket başına saniye</term>, motorun
-     Belirli bir pozisyon için maksimum belirli bir süre. Bazıları
-     motorlar belirli durumlarda daha hızlı hareket edecektir, ancak
-     burada belirlenen süre sınırını aşmayın. <term>Sabit derinlik</term> olarak
-     ve <term>Düğümler</term> bu aynı zamanda motorların çalışmasını da sınırlar
-     güç, ama aynı zamanda oldukça duyarlı bir oyun sunuyor.
-     </li>
-  </ul>
-  </p>
-  <p>
-  Kutu eğer ciddi oyunlar mevcut tahta konumundan başlayabilir
-  <term>Geçerli konumdan başla</term> işaretlenir. Bu izin verir
-  örneğin ortaya çıkan tanımlanmış orta oyun pozisyonlarını oynamak için
-  açılış.
-  </p>
-  <p>
-  <term>Kalıcı düşünme</term> (bazen düşünmek olarak da adlandırılır)
-  Motorun oyuncunun süresini hesaplamasına olanak tanır. İşaretlenmezse,
-  Oyuncunun hamlesi varsa motor konumu analiz etmeyi bırakacaktır.
-  Eğer oyun hamle başına sabit bir süreye ayarlanmışsa, bu durum oyunu zayıflatacaktır.
-  motor. Öte yandan, eğer motor hemen harekete geçebilirse
-  Oyuncu, analiz ettiği hamleyi oyuncunun süresine göre yaptı.
-  </p>
-  <p>
-  <term>Koç izliyor</term> almayı teklif eden bir diyalog açacak
-  Oyuncu bir hata yaparsa (motorlar nedeniyle) hamleyi geri alır.
-  son hamlesinin değerlendirilmesi).
-  </p>
-  <p>
-  Açıklıkların eğitimi için <term>Özel açıklık</term>
-  kontrol edildi. Aşağıdaki listeden oynanacak açılışı seçebilirsiniz.
-  oyuncu daha sonra seçilen çizgiyi takip etmelidir, aksi takdirde scidCommunity şunu soracaktır:
-  hamlenin geri alınması gerekiyorsa.
-  </p>
-
-  <p>
-  Oyunun tüm parametrelerini ayarlayıp Play tuşuna bastıktan sonra
-  düğmesine bastığınızda, scidCommunity rakibin motorunu ayarlayacak ve saatleri gösterecek
-  oyuna başla. Oyuncu saatlere kadar hareket etmemelidir
-  görünür. Satranç motorunun çalışmasının biraz zaman alabileceğini unutmayın.
-  düzgün şekilde başlatın ve başlatın.
-  </p>
-
-  <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-}
-
-
 set helpTitle(T,TacticsTrainer) "Eğitim: Taktikler"
 set helpText(T,TacticsTrainer) {<h1>Eğitim: Taktikler</h1>
   <p>
@@ -4782,8 +4508,7 @@ set helpText(T,FindBestMove) {<h1>Eğitim: En iyi hamleyi bulun</h1>
   <p>
   Bir satranç motoruyla oyunlara açıklama eklerken, motor şunu arayabilir:
   Bir oyundaki taktiksel fırsatlar. Bu, ayarlanarak elde edilebilir
-  <term>Taktik Egzersizi İşaretle</term> içinde <a
-  Analysis>Dipnot</a> Analizden erişilebilen pencere. bir durumda
+  <term>Taktik Egzersizi İşaretle</term>. bir durumda
   Taktiksel bir fırsat bulunursa, scidCommunity oyunu şu şekilde işaretleyecektir:
   <term>T</term> (Taktikler) seçeneğini işaretleyin ve özel bir yorum ekleyin
   Bu alıştırmada değerlendirildi.
@@ -5196,8 +4921,7 @@ set helpText(T,HardwareConfig) {<h1>Harici Donanımı Bağlama</h1>
   <ul>
      <li><term>Motor komutu</term>: Çalıştırılan programın adı
      sürücü motoru olarak kullanılacaktır. Tam nitelikli bir ad olabilir
-     <name Analysis
-     List>satranç motorunun</a> konfigürasyonunda olduğu gibi gereklidir. (Örneğin, Linux'taki DGT sürücü motoru
+     <a Engine>satranç motorunun</a> konfigürasyonunda olduğu gibi gereklidir. (Örneğin, Linux'taki DGT sürücü motoru
      sistem genellikle <term>dgtdrv2.i686</term> olarak adlandırılır.)
      </li>
      <li><term>Motor parametresi</term>: Bu alanda verilen metin
@@ -5394,48 +5118,6 @@ set helpText(T,InputEngine) {<h1>Giriş Motoru sürücü konsolu</h1>
    </p>
 
 
-  <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-}
-
-
-set helpTitle(T,ReviewGame) "Oyun İncelemesi"
-set helpText(T,ReviewGame) {<h1>Bir oyunu inceleme</h1>
-   <p>
-	Bu özellik bir oyunu incelemek için tasarlanmıştır; bu da şu anlama gelir:
-	Maç sırasında oynanan hamleleri tahmin etmeye çalışın. Yani ilk önce bir aç
-	oyunu herhangi bir scidCommunity tabanından açın ve bu fonksiyona şu komutla girin:
-	<b>Oyunu gözden geçir</b> <b>Oynat</b> menüsünde.  Her zamanki gibi oynamak için
-	Siyah ile tahtayı ilk önce çevirin (her zaman alttan oynarsınız)
-	tahta).
-   </p>
-	<p>
-	Etkili bir eğitim için aşağıdaki ayarların yapılması gerekmektedir.
-	devre dışı:
-	<ul>
-		<li>Son hamleyi göster (Seçenekler / Hareketler / Son hamleyi vurgula)</li>
-		<li>Sonraki hamleyi göster (Seçenekler / Oyun bilgileri / Sonraki hamleyi gizle)</li>
-		<li>PGN penceresi</li>
-	</p>
-Süreç aşağıdaki gibidir:
-<ul>
-<li>- motorlar oyun sırasında oynanan hamleyi düşünür</li>
-<li>- motor konum üzerinde düşünür ve en iyi hareketi bulur </li>
-<li>- kullanıcının hamlesini girmesine izin verilir </li>
-<li>- motor, kullanıcının oynadığı hamle üzerine düşünür</li>
-</ul>
-Kullanıcının oynadığı hamle gerçekten oynanan hamle ise
-Oyun sırasında veya motor tarafından seçilen bir hamlede veya skoru belirlenen bir hamlede
-motorun bulduğu en iyi hamleye yakın (marj hatası kullanılarak)
-kullanıcı tarafından tanımlanmışsa, hareket iyi bir hareket olarak kabul edilir. Eğer
-kullanıcı motorla aynı fikirde değilse <b>uzatılmış süreyi</b> kullanabilir
-Motorun analizinin onayını almak için düğmesine basın.
-<p>
-<b>Notlar:</b> 
-<ul>
-<li>- Oyun incelemesinden önce taraf seçilmelidir </li>
-<li>- Kullanıcı her zaman tahtanın alt kısmından oynar</li>
-</ul>
-</p>
   <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
 }
 

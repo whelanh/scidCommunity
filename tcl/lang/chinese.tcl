@@ -60,7 +60,6 @@ menuText M EditAdd "添加变化" 0 {为此棋步添加变化}
 menuText M EditDelete "删除变化" 0 {删除此着法的变化}
 menuText M EditFirst "提升为第一变化" 0 {将变化提升为列表中的第一个}
 menuText M EditMain "将变化提升为主线" 0 {将变化提升为主线}
-menuText M EditTrial "尝试变化" 0 {开始/停止尝试模式，用于在棋盘上测试想法}
 menuText M EditStrip "删除" 0 {从此游戏中删除注释或变化}
 menuText M EditUndo "撤销" 0 {撤销上次游戏更改}
 menuText M EditRedo "重做" 0 {重做上次游戏更改}
@@ -104,10 +103,13 @@ menuText M PlayTournament "参加锦标赛..." 0 \
 # Search Menu:
 menuText M Search "搜索" 0
 menuText M SearchReset "重置过滤器" 0 {重置过滤器以包含所有游戏}
+menuText M SearchResetAll "重置所有打开数据库中的过滤器" 0 {将每个游戏包含在每个打开的数据库的过滤器中}
 menuText M SearchNegate "反转过滤器" 0 {反转过滤器，仅包含被排除的游戏}
 menuText M SearchCurrent "当前局面..." 0 {搜索当前局面}
 menuText M SearchHeader "标头..." 0 {按标头（棋手、赛事等）搜索}
 menuText M SearchMaterial "子力/局面..." 0 {按子力或局面模式搜索}
+menuText M SearchMoves "动..." 0 {在主线中搜索一系列动作}
+menuText M SearchCQL "CQL..." 0 {使用 Chess Query Language 查询进行搜索}
 menuText M SearchComments "搜索评论..." 0 {搜索当前过滤器中游戏的评论}
 menuText M SearchUsing "使用搜索选项文件..." 0 {使用SearchOptions文件搜索}
 
@@ -186,14 +188,13 @@ menuText M ToolsTracker "棋子追踪器"  6 {打开棋子追踪器窗口}
 menuText M ToolsTraining "训练"  0 {训练工具（战术、开局等）}
 menuText M ToolsPlayVsEngine "游戏与引擎"  0 {与国际象棋引擎玩游戏}
 menuText M ToolsTrainOpenings "开局"  0 {使用开局谱训练}
-menuText M ToolsTrainReviewGame "复盘"  0 {猜测对局中的着法}
 menuText M ToolsTrainTactics "战术"  0 {解决战术问题}
-menuText M ToolsTrainCalvar "变化计算"  0 {变化计算训练}
 menuText M ToolsTrainFindBestMove "寻找最佳着法"  0 {寻找最佳着法}
 menuText M ToolsTrainFics "在FICS上对弈"  0 {在freechess.org上对弈}
 menuText M ToolsEngineTournament "引擎锦标赛"  0 {在国际象棋引擎之间开始锦标赛}
 menuText M ToolsTimeAnalysis "时间分析" 0 {显示当前游戏的时钟时间图}
 menuText M ToolsBookTuning "调整开局库" 0
+menuText M ToolsCtgConvert "将 CTG 转换为 OBR..." 0 {将 ChessBase CTG 书籍转换为 OpenBook Rich (.obr) 书籍}
 menuText M ToolsRapidAnnotate "从分数图注释" 0 {将引擎得分图的评价和注释写入当前游戏（Ctrl+Shift+A）}
 menuText M ToolsDownloadTWIC "下载TWIC对局" 0 {下载最新的《本周国际象棋》(TWIC)对局}
 menuText M ToolsConnectHardware "连接硬件" 0
@@ -225,6 +226,8 @@ menuText M ToolsExpFilterRTF "将过滤器导出到 RTF 文件..." 17 \
 menuText M ToolsImportOne "导入一个PGN对局..." 0 \
   {从PGN文本导入对局}
 menuText M ToolsImportFile "从PGN文件导入对局..." 7 {从PGN文件导入对局}
+menuText M ToolsConvertFolder "将文件夹转换为 Scid 数据库..." 0 \
+  {从文件夹中的每个 PGN 和 ChessBase 文件创建 Scid 数据库}
 menuText M FileImportRTF "导入 RTF 游戏..." 0 \
   {从 scidCommunity 创建的 RTF 文件导入游戏}
 menuText M ToolsStartEngine1 "启动引擎1" 13  {启动引擎1}
@@ -234,6 +237,7 @@ menuText M ToolsCaptureBoard "捕获当前棋盘..." 5  {将当前棋盘保存�
 # Play menu
 menuText M Play "Play" 0
 menuText M LichessPuzzles "巫妖谜题" 0 {以交互方式解决 Lichess 谜题}
+menuText M Woodpecker "啄木鸟法" 0 {循环训练战术：同一组，每次更快}
 
 # --- Correspondence Chess
 menuText M CCResign "Resign" 1 {Resign (not via eMail)}
@@ -250,6 +254,8 @@ translate M OptionsBGW {选择格子纹理}
 translate M OptionsBoardGraphicsText {为白色和黑色格子选择图形文件：}
 menuText M OptionsBoardNames "我的棋手名称..." 0 {编辑我的棋手名称}
 menuText M OptionsExport "导出" 0 {更改文本导出选项}
+menuText M OptionsExportPGNText "PGN 文件文本" 0
+menuText M OptionsExportHTMLText "HTML 文件文本" 0
 menuText M OptionsFonts "字体" 0 {更改字体}
 menuText M OptionsFontsRegular "常规" 0 {更改常规字体}
 menuText M OptionsFontsMenu "菜单" 0 {更改菜单字体}
@@ -293,6 +299,7 @@ menuText M OptionsMovesGlossOfDanger "危险等级颜色编码" 0 {开启/关闭
 translate M OptionsGlistWheelRows {每个轮槽的行数}
 translate M OptionsMovesTreeDepth {默认树窗口移动深度}
 translate M OptionsMovesEnginePvLength {发动机PV显示长度}
+translate M OptionsMovesEngineHistory {显示引擎搜索历史记录}
 menuText M OptionsNumbers "数字格式" 0 {选择数字格式}
 menuText M OptionsTheme "主题" 0 {更改界面外观}
 menuText M OptionsWindows "窗口" 0 {窗口选项}
@@ -301,6 +308,7 @@ menuText M OptionsResources "资源..." 0 {选择资源文件和文件夹}
 menuText M OptionsWindowsDock "停靠窗口" 0 {停靠窗口（需要重启）}
 menuText M OptionsWindowsSaveLayout "保存布局" 0 {保存布局}
 menuText M OptionsWindowsRestoreLayout "恢复布局" 0 {恢复布局}
+menuText M OptionsLayoutDefault "1（默认）" 0
 menuText M OptionsWindowsShowGameInfo "显示对局信息" 0 {显示对局信息}
 menuText M OptionsWindowsAutoLoadLayout "自动加载第一个布局" 0 {启动时自动加载第一个布局}
 menuText M OptionsECO "ECO文件" 7 {加载ECO分类文件}
@@ -434,11 +442,11 @@ translate M LichessPuzzlesViewSolution {查看解决方案}
 translate M LichessPuzzlesHintMsg {查看 %s 上的棋子。}
 translate M LichessPuzzlesSolutionMsg {解决方案：\n%s}
 translate M LichessPuzzlesDifficulty {困难：}
-translate M LichessPuzzlesDiffEasiest {最简单}
-translate M LichessPuzzlesDiffEasiestThenNormal {最简单，然后正常}
-translate M LichessPuzzlesDiffNormal {普通的}
-translate M LichessPuzzlesDiffNormalThenHardest {正常，然后是最难的}
-translate M LichessPuzzlesDiffHardest {最难的}
+translate M LichessPuzzlesDiffEasiest {最易}
+translate M LichessPuzzlesDiffEasier {较易}
+translate M LichessPuzzlesDiffNormal {普通}
+translate M LichessPuzzlesDiffHarder {较难}
+translate M LichessPuzzlesDiffHardest {最难}
 translate M LichessPuzzlesColor {扮演：}
 translate M LichessPuzzlesNextColor {下一个拼图颜色：}
 translate M LichessPuzzlesSideToMove {侧面移动}
@@ -453,6 +461,233 @@ translate M LichessPuzzlesClock {钟}
 translate M LichessPuzzlesRated {额定}
 translate M LichessPuzzlesGame {游戏}
 translate M LichessPuzzlesNoNew {没有找到适合这些设置的新谜题。\n\n尝试更改主题、难度或谜题颜色。}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate M WoodpeckerTitle {啄木鸟法}
+translate M WoodpeckerColName {放}
+translate M WoodpeckerColExercises {练习}
+translate M WoodpeckerColCycle {循环}
+translate M WoodpeckerColProgress {本周期}
+translate M WoodpeckerColLast {最后一次会议}
+translate M WoodpeckerColDays {天}
+translate M WoodpeckerColTime {解决时间}
+translate M WoodpeckerColResults {解决/失败}
+translate M WoodpeckerColPct {分数}
+translate M WoodpeckerColDate {日期}
+translate M WoodpeckerColDuration {期间}
+translate M WoodpeckerColPoints {积分}
+translate M WoodpeckerNew {新套装...}
+translate M WoodpeckerOpenDatabase {打开谜题数据库}
+translate M WoodpeckerTrain {火车}
+translate M WoodpeckerEvaluate {评价...}
+translate M WoodpeckerStats {统计数据}
+translate M WoodpeckerDelete {删除}
+translate M WoodpeckerContinue {继续（输入）}
+translate M WoodpeckerSessionOptions {会议}
+translate M WoodpeckerAutoPause {每次练习后暂停}
+translate M WoodpeckerNoIdlePause {空闲时不暂停（时钟继续运行）}
+translate M WoodpeckerPausedAfter {练习结束后暂停。单步执行解决方案，然后按继续 (Enter)。}
+translate M WoodpeckerPause {暂停}
+translate M WoodpeckerResume {恢复}
+translate M WoodpeckerEnd {结束会话}
+translate M WoodpeckerNoSets {尚未设置：按“新设置”开始使用 Scid 中包含的谜题，从 Lichess 下载更多内容，或使用 PGN 书籍。}
+translate M WoodpeckerUnrated {%d 的 %d 练习没有！ /!!分数：评估该组以获得这些奖金（早期的会话也会重新评分）。}
+translate M WoodpeckerCycleOver {循环 %d 已完成。休息到%s，然后开始下一个周期，时间减半。}
+translate M WoodpeckerCycleLine {周期 %d：%d/%d 已完成，计划 %d 天，截止日期 %s。}
+translate M WoodpeckerQuotaLine {今天：%d %d 练习。}
+translate M WoodpeckerQuotaRaised {你有点落后了：今天的目标是 %d 而不是 %d。}
+translate M WoodpeckerDeadlineMoved {休息后，截止日期移动 %d 天，至 %s；每日目标是%d。}
+translate M WoodpeckerOverStretch {该周期已达到计划长度的两倍：截止日期仍为 %s，每日目标为 %d。}
+translate M WoodpeckerDeleteAsk {删除集合“%s”及其数据库和统计信息？}
+translate M WoodpeckerNewTitle {新啄木鸟套装}
+translate M WoodpeckerName {姓名}
+translate M WoodpeckerFromLichess {来自 Lichess 的谜题}
+translate M WoodpeckerFromPuzzles {Scid 中包含的谜题（分级 Lichess 谜题）}
+translate M WoodpeckerAdvanced {先进的}
+translate M WoodpeckerUseLichess {从 Lichess 获取拼图，而不是包含的套装}
+translate M WoodpeckerPicking {选择谜题...}
+translate M WoodpeckerShortAsk {仅有的 %d 的 %d 所要求的谜题在 Scid 中包含的谜题中保留在您的水平上。
+
+下载其他的 %d 来自巫妖？
+
+否：该套装是用找到的谜题创建的。}
+translate M WoodpeckerNoPuzzles {这个关卡、主题和侧面都没有留下任何谜题。}
+translate M WoodpeckerCount {练习}
+translate M WoodpeckerDifficulty {困难}
+translate M WoodpeckerTheme {主题}
+translate M WoodpeckerThemeMix {混合（推荐）}
+translate M WoodpeckerColor {边}
+translate M WoodpeckerColor_both {两个都}
+translate M WoodpeckerColor_white {白色的}
+translate M WoodpeckerColor_black {黑色的}
+translate M WoodpeckerToken {Lichess 令牌}
+translate M WoodpeckerFromFile {PGN 或 Scid 数据库（例如一本书）}
+translate M WoodpeckerFileHelp {每个从预备位置开始的游戏都变成了一次练习：它的主线就是解决方案，变化被忽略。作者的！和 ！！被保留。}
+translate M WoodpeckerDays1 {第一个周期（天）}
+translate M WoodpeckerRestDays {周期之间的休息（天）}
+translate M WoodpeckerDaysHelp {后面的每个周期的天数都是前一个周期的一半：目标是将每个周期的求解时间减半。}
+translate M WoodpeckerLoad {每天大约 %d 锻炼 %d 天。}
+translate M WoodpeckerLoadOneDay {一天内完成所有 %d 练习。}
+translate M WoodpeckerLoadLeft {关于 %d 每天练习的目的是 %d 还剩下几天。}
+translate M WoodpeckerCircle {内圈...}
+translate M WoodpeckerCircleTitle {内圈}
+translate M WoodpeckerCircleIntro {时间不够看整套吗？只保留最初的练习：它们将成为您的循环，可以根据需要重复多次，并具有通常的休息日和统计数据。不会删除任何内容：其他练习会等到您决定如何处理它们为止。}
+translate M WoodpeckerCircleSize {圈内练习}
+translate M WoodpeckerCircleOf {%d 的}
+translate M WoodpeckerCircleDaysLeft {周期剩余天数 %d}
+translate M WoodpeckerCircleDaysNext {周期天数 %d}
+translate M WoodpeckerCircleRest {其他%d练习：}
+translate M WoodpeckerCircleKeep {将它们锁定在这个集合中}
+translate M WoodpeckerCircleMove {立即将它们移至新组}
+translate M WoodpeckerCircleGive {让他们回到随附的谜题中}
+translate M WoodpeckerCircleKeepHelp {受到推崇的。他们和他们一起呆在片场！和 ！！并被排除在循环之外。稍后用内圈打开它们...：然后它们出现在圆圈之后。}
+translate M WoodpeckerCircleMoveHelp {他们成为自己的一套，按照自己的时间表进行训练；该集合只保留圆。}
+translate M WoodpeckerCircleGiveHelp {他们永远离开这个组合，新的组合可以再次吸引他们。您对它们的统计数据会保留。}
+translate M WoodpeckerCircleOpenNow {这个循环完成一圈，然后继续%d打开的练习。之后的每个循环都保持这个顺序：首先是圆圈，然后是其他。}
+translate M WoodpeckerCircleOpenNext {从周期 %d 开始，每个周期都有所有 %d 练习：首先是圆圈，然后是打开的练习。}
+translate M WoodpeckerCircleNewName {新集合的名称}
+translate M WoodpeckerCircleStart {开始圈子}
+translate M WoodpeckerCircleState {本组训练内圈：第一个 %d 练习。其他 %d 已锁定。他们应该怎么办？}
+translate M WoodpeckerCircleOpenHere {在这组中打开它们，在圆圈之后}
+translate M WoodpeckerCircleOpenMove {将它们移至新集合}
+translate M WoodpeckerCircleOpenGive {让他们回到随附的谜题中}
+translate M WoodpeckerCircleOpen {打开}
+translate M WoodpeckerCircleGiveAsk {将 %d 练习返回到包含的谜题中？他们永远离开这组（你的统计数据保留），新的组可以再次吸引他们。}
+translate M WoodpeckerCirclePart {%s，第 2 部分}
+translate M WoodpeckerCircleNote {内圈：你训练第一个%d练习； %d更多被锁定（内圈...打开它们）。}
+translate M WoodpeckerCircleNone {这个循环对于内圈来说练习太少了。}
+translate M WoodpeckerCircleMoved {%d练习移至新组“%s”。}
+translate M WoodpeckerDanger {危险区域}
+translate M WoodpeckerReset {重置统计...}
+translate M WoodpeckerResetTitle {重置统计数据}
+translate M WoodpeckerResetAsk {从第 1 个周期再次开始“%s”，就好像它是新的一样？
+
+到目前为止，您的统计数据（%d 进行的练习）都存档在该组的文件夹中，而不是删除：“恢复统计数据”将它们恢复。练习和他们的！和 ！！保持原样。去掉一个内圈，这样循环又是整套。}
+translate M WoodpeckerResetDo {重置}
+translate M WoodpeckerRestore {恢复 %s 的统计数据...}
+translate M WoodpeckerRestoreAsk {取回%s上搁置的统计数据？}
+translate M WoodpeckerRestoreSwap {当前的练习（%d 练习）被放在原来的位置，以便您可以切换回来。}
+translate M WoodpeckerCreate {创造}
+translate M WoodpeckerBadNumber {不是有效号码：%s}
+translate M WoodpeckerNoDifficulty {至少选择一种难度和一些练习。}
+translate M WoodpeckerDownloading {正在从 Lichess 下载谜题...}
+translate M WoodpeckerBuilding {建立该集的数据库...}
+translate M WoodpeckerCreateFailed {无法创建该集：
+%s}
+translate M WoodpeckerCreated {创建的集合：%d练习。}
+translate M WoodpeckerFewer {Lichess 给出了 %d 所要求的 %d 谜题。}
+translate M WoodpeckerNoFile {无法读取 %s}
+translate M WoodpeckerSkipped {%d 比赛被跳过（没有准备位置，或没有移动）。}
+translate M WoodpeckerMarksIncluded {关键一动！和 ！！已经标记好了，你就可以开始了。您仍然可以从菜单中使用您自己的引擎来评估该集。}
+translate M WoodpeckerEvalRecommended {现在用review来评价一下吗？强烈推荐：它标志着关键动作！和!!，可赚取奖励积分。每次练习大约需要一秒钟，也可以稍后进行。}
+translate M WoodpeckerLevel_easiest {最简单}
+translate M WoodpeckerLevel_easier {更轻松}
+translate M WoodpeckerLevel_normal {普通的}
+translate M WoodpeckerLevel_harder {更难}
+translate M WoodpeckerLevel_hardest {最难的}
+translate M WoodpeckerEvalBusy {评估已经在进行。}
+translate M WoodpeckerSomeAnnotated {注释已经存在于 %d 的 %d 练习。通过评论完成其他内容，还是通过评论覆盖所有内容？}
+translate M WoodpeckerComplete {完成审核}
+translate M WoodpeckerOverwrite {用评论覆盖}
+translate M WoodpeckerAllAnnotated {所有 %d 练习都已注释，因此复习是可选的。用评论覆盖作者的标记？}
+translate M WoodpeckerKeep {保留注释}
+translate M WoodpeckerEvaluating {评估集合...}
+translate M WoodpeckerEvalPhase_deep {回顾：寻找解决方案}
+translate M WoodpeckerEvalPhase_shallow {点评：哪些动作是显而易见的}
+translate M WoodpeckerEvalPhase_write {写出标记}
+translate M WoodpeckerEvalDone {完成评估：%d练习； %d 移动已标记！并%d标记!!，从%d移动中找到。}
+translate M WoodpeckerNoEngine {未配置 UCI 引擎（工具 > 引擎）。}
+translate M WoodpeckerEvalAsk {使用此引擎评估 %d 练习：}
+translate M WoodpeckerOtherMode {另一种训练或游戏是使用棋盘。}
+translate M WoodpeckerDatabaseBusy {当其他游戏或训练正在使用该棋盘时，无法读取该棋盘的数据库。完成它，然后再试一次。}
+translate M WoodpeckerDatabaseUnsaved {该集的数据库有未保存的更改。在继续之前保存或丢弃它们。}
+translate M WoodpeckerNoSlot {该会话没有可用的数据库插槽：关闭数据库并重试。
+(%s)}
+translate M WoodpeckerRestAsk {休息日于 %s 结束。无论如何都要开始循环%d？}
+translate M WoodpeckerUnratedShort {%d 练习不被评估：只有行数。}
+translate M WoodpeckerRes1 {解决了}
+translate M WoodpeckerRes2 {失败的}
+translate M WoodpeckerPacePer {每次练习}
+translate M WoodpeckerPaceTarget {目标 %s 秒}
+translate M WoodpeckerCardStreak {条纹}
+translate M WoodpeckerCardPoints {积分}
+translate M WoodpeckerCardDeadline {最后期限}
+translate M WoodpeckerStreakSub {连续清洁}
+translate M WoodpeckerPointsSub {的可能的}
+translate M WoodpeckerDaysLeft {剩余天数}
+translate M WoodpeckerExercise {锻炼 %d 的 %d}
+translate M WoodpeckerWhiteToMove {白色移动}
+translate M WoodpeckerBlackToMove {黑色移动}
+translate M WoodpeckerYourMove {你的举动。}
+translate M WoodpeckerSolved {解决了！}
+translate M WoodpeckerFailed {失败的。}
+translate M WoodpeckerPoints {+%s / %s}
+translate M WoodpeckerNoMarks {（未评估：没有！/！！奖金尚未）}
+translate M WoodpeckerQuotaDone {今天的目标达到了！继续，或者结束会话。}
+translate M WoodpeckerSolutionShown {单步执行板上或卡上的解决方案，然后按 Enter。}
+translate M WoodpeckerPaused {暂停了。}
+translate M WoodpeckerAutoPaused {暂停：两分钟内没有任何动作。离开的时间不算数。}
+translate M WoodpeckerSessionOver {会议结束}
+translate M WoodpeckerCycleComplete {循环%d完成！}
+translate M WoodpeckerSumDate {日期}
+translate M WoodpeckerSumDuration {期间}
+translate M WoodpeckerSumExercises {练习完成}
+translate M WoodpeckerSumPoints {%s 的 %s 点}
+translate M WoodpeckerSumAvg {每次运动的平均数}
+translate M WoodpeckerSumQuota {今天的目标}
+translate M WoodpeckerSumCompare {与上一个周期相比：%d 更快，%d 更慢，%d 错误已修复，%d 新错误。}
+translate M WoodpeckerSumReview {复习：练习 %s}
+translate M WoodpeckerCyclesTitle {周期}
+translate M WoodpeckerSessionsTitle {会议}
+translate M WoodpeckerStatsNote {分数使用评价分数%d。早期的课程会以相同的分数重新计分，因此周期比较公平。}
+translate M WoodpeckerNoData {还没有周期}
+translate M WoodpeckerChartLegend {条形：求解时间 虚线：目标（前一个周期减半）}
+translate M WoodpeckerTagline {一次又一次地解决同一组问题，每次都更快。}
+translate M WoodpeckerExit {离开会话}
+translate M WoodpeckerMore {更多练习}
+translate M WoodpeckerToday {今天}
+translate M WoodpeckerCycleShort {循环%d}
+translate M WoodpeckerDaysPlanned {计划%d天}
+translate M WoodpeckerExercisesShort {练习}
+translate M WoodpeckerDeadline {截止日期%s}
+translate M WoodpeckerHidden {解决方案将出现在这里。}
+translate M WoodpeckerSumCycle {循环}
+translate M WoodpeckerTokenSave {保存并检查}
+translate M WoodpeckerTokenCreate {创建一个令牌（范围谜题：阅读）}
+translate M WoodpeckerTokenOk {✓ 代币有效：%s。}
+translate M WoodpeckerTokenRating {谜题评级%s。}
+translate M WoodpeckerTokenNoScope {该令牌缺少拼图：读取范围：使用上面的链接创建一个。}
+translate M WoodpeckerTokenInvalid {Lichess 不知道该标记。}
+translate M WoodpeckerTokenUnchecked {无法检查令牌（没有连接？）。它将按原样使用。}
+translate M WoodpeckerTokenChecking {检查令牌...}
+translate M WoodpeckerTokenMissing {没有令牌？它也可以使用上面输入的谜题评级（Lichess 配置文件，谜题）。下载速度较慢，并且可能会出现您在Lichess上已经解决的谜题；使用令牌，速度更快。}
+translate M WoodpeckerPreset_automatic {自动（更简单）}
+translate M WoodpeckerPreset_standard {标准（推荐）}
+translate M WoodpeckerPreset_challenge {具有挑战性的}
+translate M WoodpeckerPreset_tough {艰难（大部分高于你的水平）}
+translate M WoodpeckerPreset_custom {风俗...}
+translate M WoodpeckerPresetHelp_automatic {大多是简单的策略，立即看到它们：这本书的首要目标。}
+translate M WoodpeckerPresetHelp_standard {四分之一容易，大部分与您的水平有关，一些更难 - 本书简单和中级部分的比例。}
+translate M WoodpeckerPresetHelp_challenge {大约或高于您的水平，适合强玩家（如本书的高级部分）。}
+translate M WoodpeckerPresetHelp_tough {对于想要扩展的强大玩家来说，大部分都远高于您的水平。}
+translate M WoodpeckerPresetHelp_custom {自行选择每个Lichess级别的份额。}
+translate M WoodpeckerPresetRating {级别与您的 Lichess 谜题评分 (%s) 相关。}
+translate M WoodpeckerPresetNoRating {等级与您的 Lichess 谜题评分相关。}
+translate M WoodpeckerRatingAsk {您的 Lichess 谜题评分}
+translate M WoodpeckerBadRating {输入您的 Lichess 谜题评分 (400-3200)：它位于您的 Lichess 个人资料中的谜题下。}
+translate M WoodpeckerPresetStated {级别与您输入的评级相关 (%s)。}
+translate M WoodpeckerDataDir {啄木鸟方法数据文件夹（空：Scid 自己的）}
+translate M WoodpeckerNoDataDir {找不到啄木鸟数据文件夹:\n%s\n\n驱动器是否已连接？该文件夹在选项 > 资源中设置。}
+translate M WoodpeckerDataDirMove {%d 啄木鸟集位于上一个数据文件夹中：\n%s\n\n将它们移动到新文件夹中吗？\n%s\n\n否：新文件夹开始为空，集保留在原来的位置。}
+translate M WoodpeckerDataDirHasSets {新数据文件夹已包含 %d 集（从另一台计算机同步？）：\n%s\n\nScid 使用这些集。上一个文件夹的集合保留在:\n%s}
+
+# Board screenshot
+menuText M ToolsScreenshot "棋盘截图" 0 \
+  {将当前棋盘位置保存为PNG图像}
+translate M ScreenshotTitle {棋盘截图}
+translate M ScreenshotFileType {PNG 图像}
+translate M ScreenshotOverwrite {具有该名称的文件已存在。覆盖它吗？}
+translate M ScreenshotError {无法保存屏幕截图。}
+translate M ScreenshotSaved {已保存的板截图：}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -560,6 +795,9 @@ translate M Preview {Preview}
 translate M Revert {Revert}
 translate M Rename {重命名}
 translate M Save {保存}
+translate M Presets {预设}
+translate M SavePreset {保存搜索预设}
+translate M PresetName {预设名称：}
 translate M Search {搜索}
 translate M Stop {停止}
 translate M Store {保存}
@@ -614,6 +852,8 @@ translate M Deleted {Deleted}
 translate M SearchResults {Search Results}
 translate M OpeningTheDatabase {Opening database}
 translate M Database {数据库}
+translate M MenuDatabaseSlot {基数 %d: %s}
+translate M MenuImportIntoSlot {进入 %d: %s}
 translate M Filter {过滤器}
 translate M noGames {no games}
 translate M allGames {all games}
@@ -630,6 +870,7 @@ translate M ImportStripComments {删除导入游戏的评论}
 translate M Clipbase {剪辑库}
 translate M NoWritableDatabases {没有打开的可写数据库。请先打开或创建数据库。}
 translate M Imported {进口}
+translate M Updated {已更新}
 translate M Into {进入}
 translate M Skipped {跳过}
 translate M DuplicateGame {重复游戏}
@@ -675,7 +916,7 @@ translate M PInfoMostWhite {Most common openings as White}
 translate M PInfoMostBlack {Most common openings as Black}
 translate M PInfoRating {Rating history}
 translate M PInfoBio {Biography}
-translate M PInfoEditRatings {Edit Ratings}
+translate M PInfoEditInfo {编辑信息}
 translate M PInfoEloFile {直线}
 
 # Tablebase information:
@@ -726,6 +967,8 @@ menuText M TreeOptFastmode "Fast mode" 0 {Fast mode for updates (no move transpo
 menuText M TreeOptFastAndSlowmode "Fast and slow mode" 0 {Fast mode then slow mode for updates}
 menuText M TreeOptStartStop "Auto refreshing" 0 {Toggles automatic refreshing of the tree window}
 menuText M TreeOptLock "锁定" 0 {Lock/unlock the tree to the current database}
+menuText M TreeOptAutoLoadMask "自动加载最后一个蒙版" 0 \
+  {当树窗口打开时，自动打开最近使用的蒙版}
 menuText M TreeOptTraining "训练" 0 {Turn on/off tree training mode}
 menuText M TreeOptDepth "移动深度" 0 {在树中显示的半步移动数 (1-4)}
 menuText M TreeOptAutosave "Auto-Save Cache File" 0 \
@@ -745,6 +988,8 @@ translate M TreeTrainingMoveNotInBase {此动作不在数据库中。}
 translate M LockTree {锁定}
 translate M TreeDepth {树深度（半步）：}
 translate M TreeLocked {locked}
+translate M TreeTimingSearch {搜索}
+translate M TreeTimingStats {统计数据}
 translate M TreeBest {最佳}
 translate M TreeBestGames {Best Tree Games}
 translate M TreeFindAnyAnn {任意评注}
@@ -876,33 +1121,24 @@ translate M PgnOptColumn "列样式（每行一次移动）"
 translate M PgnOptSpace "移动数字后的空格"
 translate M PgnOptStripMarks "去掉彩色方块/箭头代码"
 translate M PgnOptBoldMainLine "使用粗体文本进行主线移动"
+translate M PgnOptCenter "中心当前移动"
 
 # Analysis window:
-translate M AddVariation {Add Variation}
 translate M AddAllVariations {Add All Variations}
 translate M AddMove {Add Move}
+translate M RemoveMove {移除移动}
 translate M Annotate {注释}
-translate M ShowAnalysisBoard {Show analysis board}
-translate M ShowInfo {Show engine info}
 translate M FinishGame {Finish game}
-translate M FinishGameSlot2Warning {引擎槽 2 已被打开的分析窗口使用。\n\n完成游戏使用引擎槽 1 和 2，并可能控制该引擎。继续？}
-translate M StopEngine {Stop engine}
 translate M StartEngine {Start engine}
 translate M LockEngine {Lock engine to current position}
 translate M AnalysisCommand {Analysis Command}
 translate M PreviousChoices {Previous Choices}
 translate M AnnotateTime {Time per move in sec.}
-translate M AnnotateWhich {Add variations}
 translate M AnnotateAll {For moves by both sides}
-translate M AnnotateAllMoves {Annotate all moves}
 translate M AnnotateWhite {For White moves only}
 translate M AnnotateBlack {For Black moves only}
-translate M AnnotateBlundersOnly {When game move is a blunder}
 translate M AnnotateBlundersOnlyScoreChange {Analysis reports blunder, with score change from/to: }
-translate M BlundersThreshold {Threshold}
-translate M ScoreAllMoves {Score all moves}
 translate M LowPriority {Low CPU Priority}
-translate M ClickHereToSeeMoves {Click here to see moves}
 translate M ConfigureInformant {Informant values}
 translate M Informant!? {Interesting move}
 translate M Informant? {Poor move}
@@ -912,8 +1148,6 @@ translate M Informant+= {White has a slight advantage}
 translate M Informant+/- {White has a clear advantage}
 translate M Informant+- {White has a decisive advantage}
 translate M Informant+-- {White has a crushing advantage}
-translate M AutoComment {自动评论}
-translate M AutoCommentTooltip {为当前位置生成AI解说}
 translate M AnalysisAutoCommentTooltip {为整个游戏生成 AI 解说}
 translate M MoveLabelBest {最佳}
 translate M MoveLabelExcellent {优秀}
@@ -948,9 +1182,9 @@ translate M ReviewVarLines {要写入的变化}
 translate M ReviewVarCp {变化差距 (cp)}
 translate M ReviewMoveWait {等待复盘深度}
 translate M ReviewMovetime {时间上限 (ms)}
+translate M ReviewCloudEval {Cloud pre-pass}
+translate M ReviewEstimatedRating {表现评分（本局）}
 translate M ReviewOpeningMoves {开局动作}
-translate M StopNow {Stop now}
-translate M StopAfterThisGame {Stop after this game}
 translate M ReviewFromPreset {%s（来自引擎预设）}
 translate M ReviewProgress {正在复盘第 %s / %s 个局面}
 translate M ReviewWaitForDepth {正在等待深度 %s}
@@ -967,7 +1201,7 @@ translate M ReviewCoachLevelLabel {等级}
 translate M ReviewCoachOpeningLabel {开幕}
 translate M ReviewCoachPhase {移动 %d-%d - 精度 W %.1f%% B %.1f%%，ACPL W %d B %d。}
 translate M ReviewReportMarker {游戏回顾}
-translate M ReviewReportSide {%s：%s%% 准确度，ACPL %d，估计 Elo %d}
+translate M ReviewReportSide {%s：%s%% 准确度，ACPL %d}
 translate M ReviewReportLabels {%s 标签：%s}
 translate M ReviewReportKeyMoments {关键时刻：%s}
 translate M ReviewReportPhases {阶段：%s}
@@ -984,6 +1218,25 @@ translate M OtherBookMoves {Opponent's book}
 translate M OtherBookMovesTooltip {Moves to which the opponent has a reply}
 translate M Alphabetical {按字母顺序}
 translate M BookCount {图书}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate M ObrBookMove {移动}
+translate M ObrBookGames {游戏}
+translate M ObrBookFrequency {频率}
+translate M ObrBookScore {分数}
+translate M ObrBookWDB {宽/深/宽%}
+translate M ObrBookElo {埃洛}
+translate M ObrBookPerf {性能}
+translate M ObrBookNoStats {（无统计）}
+translate M ObrBookDetail {%s %d 游戏（频率 %.1f%%）：+%d =%d -%d（白/平局/黑）得分 %.1f%% Elo %s Perf %s 颜色%s 标志 0x%02X}
+translate M ObrColourRed {红色的}
+translate M ObrColourBlue {蓝色的}
+translate M ObrColourGreen {绿色的}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate M CtgChooseSource {选择 CTG 书籍 (.ctg)：其 .cto 和 .ctb 文件必须位于同一文件夹中}
+translate M CtgChooseDest {选择保存 OBR 图书 (.obr) 的位置}
+translate M CtgConverting {转换}
+translate M CtgConvertDone {书籍已保存：}
 
 # Configure Engines dialog:
 translate M EngineList {配置引擎}
@@ -1010,6 +1263,17 @@ translate M EngineClone {Create a copy of the current engine}
 translate M EngineDuplicate {复制}
 translate M EngineDelete {Delete the current engine}
 translate M EngineOpenWindow {打开发动机窗口}
+translate M EngineShortcut {捷径}
+translate M EngineShortcutNone {没有任何}
+translate M EngineShortcutWindow {窗口 %s (%s)}
+translate M EngineShortcutKeys {快捷键}
+translate M EngineShortcutKeysHelp {选择启动每个引擎窗口的键。按更改...，然后按您想要的组合键。另一个命令已使用的密钥将被拒绝。}
+translate M EngineShortcutChange {改变...}
+translate M EngineShortcutReset {重置为 F2 和 F3}
+translate M EngineShortcutPress {按引擎窗口 %s 的新组合键。\n退出取消。}
+translate M EngineShortcutInUse {键 %s 已被另一个命令使用。选择另一个。}
+translate M EngineShortcutUnsafe {选择功能键或包含 Ctrl、Alt 或 Command 的组合键。}
+translate M EngineShortcutReserved {该键由操作系统或文本编辑保留。选择另一个。}
 
 # PGN window menus:
 menuText M PgnFile "直线" 0
@@ -1026,6 +1290,7 @@ menuText M PgnOptColumn "Column Style (one move per line)" 1
 menuText M PgnOptSpace "Space after Move Numbers" 1
 menuText M PgnOptStripMarks "Strip out Colored Square/Arrow Codes" 1
 menuText M PgnOptBoldMainLine "Use Bold Text for Main Line Moves" 4
+menuText M PgnOptCenter "中心当前移动" 7
 menuText M PgnColor "颜色" 0
 menuText M PgnColorHeader "表头..." 0
 menuText M PgnColorAnno "注释..." 0
@@ -1109,7 +1374,6 @@ translate M GameLength {Game length}
 translate M FindGamesWith {Find games with flags}
 translate M StdStart {Non-standard start}
 translate M Promotions {Promotions}
-translate M Comments {注释}
 translate M Variations {变化}
 translate M Annotations {注释}
 translate M DeleteFlag {Delete flag}
@@ -1203,6 +1467,8 @@ translate M GsortStore {店铺}
 translate M GsortLoad {加载}
 
 # menu shown with right mouse button down on game list.
+translate M GlistRemoveSelectedFromFilter {从过滤器中删除选定的游戏}
+translate M GlistExportSelected {导出选定的游戏...}
 translate M GlistRemoveThisGameFromFilter  {从过滤器中删除该游戏}
 translate M GlistRemoveGameAndAboveFromFilter  {从过滤器中删除游戏（及其之上的所有游戏）}
 translate M GlistRemoveGameAndBelowFromFilter  {从过滤器中删除游戏（及其下面的所有游戏）}
@@ -1327,6 +1593,9 @@ translate M Diagram {图表}
 # Board search:
 translate M BoardSearch {董事会搜索}
 translate M FilterOperation {对当前过滤器的操作：}
+translate M SearchAllOpenDatabases {所有开放数据库}
+translate M SearchAllSkipped {搜索在出现错误后停止。未搜索%d打开的数据库。}
+translate M SearchResultGone {此结果所属的对局已不在该数据库中。}
 translate M FilterAnd {AND（限制过滤器）}
 translate M FilterOr {或（添加到过滤器）}
 translate M FilterIgnore {忽略（重置过滤器）}
@@ -1337,6 +1606,10 @@ translate M SearchBoardFiles {文件（相同材质，所有 pawn 都在同一�
 translate M SearchBoardAny {任何（任何地方相同的材料、棋子和棋子）}
 translate M SearchInRefDatabase {在参考数据库中搜索}
 translate M LookInVars {看看变化}
+
+# Moves search:
+translate M MovesSearchHint {SAN 按顺序移动，例如e4 e5 Nf3。 “？”匹配任何单个动作。}
+translate M LastMoveIsMate {最后一步是伙伴}
 
 # Material search:
 translate M MaterialSearch {资料检索}
@@ -1388,6 +1661,7 @@ translate M PatternDarkFian {暗方 Fianchettos（Bishop-b2 与 Bishop-g7）}
 translate M PatternFourFian {四个 Fianchettos（b2、g2、b7、g7 上的主教）}
 
 # Game saving:
+translate M SaveExtraTagsHint {额外标签：（示例格式：注释器“Anand，V”）}
 translate M Today {今天}
 translate M ClassifyGame {分类游戏}
 
@@ -1579,6 +1853,7 @@ translate M NameEditSelect {要编辑的游戏}
 translate M NameEditReplace {代替}
 translate M NameEditWith {和}
 translate M NameEditMatches {匹配：按 Ctrl+1 至 Ctrl+9 进行选择}
+translate M NameEditWildcard {名称通配符：* = 任何字符（1* = 以 1 开头，*Whelan = 以 Whelan 结尾）}
 
 # Check games window:
 translate M CheckGames {检查游戏}
@@ -1627,6 +1902,17 @@ translate M IndentVariations {缩进变化}
 translate M ExportColumnStyle {列样式（每行一次移动）}
 translate M ExportSymbolStyle {Symbolic annotation style:}
 translate M ExportStripMarks {从注释中去除方形/箭头标记\n代码}
+translate M OptionsExportEol {行结尾：}
+translate M OptionsExportEolNative {本国的}
+translate M OptionsPGNExport {PGN 出口}
+translate M OptionsTagOrderIntro {编写游戏时剩余 PGN 标签的顺序。根据 PGN 标准，七标签名册总是首先写入。}
+translate M OptionsTagOrderStr {七张标签名册（固定）：赛事、地点、日期、回合、白队、黑队、结果}
+translate M OptionsTagOrderWhite {白色等级}
+translate M OptionsTagOrderBlack {黑色评级}
+translate M OptionsTagOrderOthers {其他标签}
+translate M OptionsTagOrderSort {按字母顺序对其他标签进行排序（否则按原始顺序）}
+translate M Up {向上}
+translate M Down {向下}
 
 # Goto game/move dialogs:
 translate M LoadGameNumber {输入要加载的游戏编号：}
@@ -1813,12 +2099,19 @@ translate M ChooseTrainingBase {选择培训基地}
 translate M Thinking {思维}
 translate M AnalyzeDone {分析完成}
 translate M WinWonGame {赢得比赛}
+translate M TacticsEngineStartFail {无法启动战术引擎: %s}
+translate M TacticsEngineGone {战术引擎已停止: %s}
+translate M TacticsNoAssessment {引擎没有返回此局面的评估}
 translate M Lines {线路}
 translate M ConfigureUCIengine {配置UCI引擎}
 translate M SpecificOpening {具体开盘}
 translate M StartNewGame {开始新游戏}
 translate M Opening {开幕}
 translate M StartFromCurrentPosition {从当前位置开始}
+translate M ShowDigitalClock {Show digital clock}
+translate M ClockFromGame {Start from the time recorded in the game}
+translate M ClocksContinued {Clocks continued from the game}
+translate M ClocksRestarted {Clocks restarted}
 translate M FixedDepth {固定深度}
 translate M Nodes {节点}
 translate M Depth {深度}
@@ -1830,9 +2123,6 @@ translate M TimeBonus {时间+奖金}
 translate M TimeMin {分钟}
 translate M TimeSec {秒}
 translate M AllExercisesDone {所有练习完成}
-translate M MoveOutOfBook {移出书本}
-translate M LastBookMove {最后一本书搬家}
-translate M AnnotateSeveralGames {从实际游戏到游戏：}
 translate M FindOpeningErrors {查找打开错误}
 translate M MarkTacticalExercises {标记战术练习}
 translate M UseBook {使用书本}
@@ -1840,16 +2130,10 @@ translate M MultiPV {多种变化}
 translate M Hash {哈希内存}
 translate M OwnBook {使用引擎书}
 translate M BookFile {开本}
-translate M AnnotateVariations {注释变化}
-translate M AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate M ShortAnnotations {简短的注释}
-translate M addAnnotatorTag {添加注释器标签}
 translate M AddScoreToShortAnnotations {为注释添加分数}
 translate M AddScoreToAllMoves {为所有动作添加分数}
 translate M Export {出口}
 translate M BookPartiallyLoaded {书已部分加载}
-translate M Calvar {变化的计算}
-translate M ConfigureCalvar {配置}
 # Opening names used in tacgame.tcl
 translate M Reti {雷蒂}
 translate M English {英语}
@@ -1954,25 +2238,6 @@ translate M FICSTerminalColor {端子颜色}
 translate M FICSTextColor {文字颜色}
 
 # Game review
-translate M GameReview {游戏回顾}
-translate M GameReviewTimeExtended {时间延长}
-translate M GameReviewMargin {误差范围}
-translate M GameReviewAutoContinue {移动正确时自动继续}
-translate M GameReviewReCalculate {使用延长时间}
-translate M GameReviewAnalyzingMovePlayedDuringTheGame {分析比赛过程中的动作}
-translate M GameReviewAnalyzingThePosition {分析位置}
-translate M GameReviewEnterYourMove {输入你的动作}
-translate M GameReviewCheckingYourMove {检查你的动作}
-translate M GameReviewYourMoveWasAnalyzed {你的举动已被分析}
-translate M GameReviewYouPlayedSameMove {你采取了与比赛中相同的动作}
-translate M GameReviewScoreOfYourMove {你的动作得分}
-translate M GameReviewGameMoveScore {游戏动作得分}
-translate M GameReviewEngineScore {引擎得分}
-translate M GameReviewYouPlayedLikeTheEngine {你的表现和引擎一样好}
-translate M GameReviewNotEngineMoveButGoodMove {不是引擎动，但也是一个好动}
-translate M GameReviewMoveNotGood {这招不好，得分}
-translate M GameReviewMovesPlayedLike {动作就像}
-translate M GameReviewMovesPlayedEngine {动作就像引擎一样}
 
 # Correspondence Chess Dialogs:
 translate M CCDlgCGeneraloptions {一般选项}
@@ -1998,9 +2263,6 @@ translate M IESending {发送的动作}
 translate M IESynchronise {同步}
 translate M IERotate  {旋转}
 translate M IEUnableToStart {无法启动输入引擎：}
-
-# Calculation of Variations
-translate M DoneWithPosition {完成位置}
 
 translate M Board {木板}
 translate M showGameInfo {显示游戏信息}
@@ -2050,6 +2312,23 @@ translate M ImportPGN {导入PGN游戏}
 translate M ImportingFiles {将 PGN 文件导入}
 translate M ImportingFrom {导入自}
 translate M ImportingIn {导入游戏}
+translate M ChessBaseDatabases {ChesBase 数据库}
+translate M ConvertFolderTitle {将文件夹转换为 Scid 数据库}
+translate M SourceFolder {源文件夹：}
+translate M DestinationFolder {目标文件夹：}
+translate M KeepFolderStructure {保留文件夹结构}
+translate M KeepFolderStructureHelp {源的每个子文件夹在目标中都具有相同的子文件夹。}
+translate M AllInOneFolder {全部在一个文件夹中}
+translate M AllInOneFolderHelp {每个数据库都直接进入目标文件夹；重复的名字得到 _2, _3...}
+translate M ConvertFolderNote {每个 .pgn、.2cbh 和 .cbh 文件（包括子文件夹）都会成为一个新的 Scid 数据库 (.si5)。目标中已存在的数据库保持不变。}
+translate M Convert {转变}
+translate M ChooseBothFolders {选择现有的源文件夹和现有的目标文件夹。}
+translate M AlreadyExistsSkipped {已跳过，已存在}
+translate M CannotRemoveFile {无法删除部分数据库文件：}
+translate M ConvertFolderDone {创建的数据库：%d，跳过：%d，失败：%d。}
+translate M PgnAndChessBase {PGN 和 ChessBase 文件}
+translate M ImportErrorsWarnings {错误/警告：}
+translate M NoImportErrorsWarnings {没有错误或警告。}
 translate M UseLastTag {使用上一个\n游戏的标签}
 translate M Random {随机的}
 translate M BackToMainline {回到主线}
@@ -2082,7 +2361,6 @@ translate M BatchAnnotate {批量注释}
 translate M BatchEngineSelection {发动机选型}
 translate M BatchChessEngine {国际象棋引擎：}
 translate M BatchNumberOfInstances {实例数量：}
-translate M BatchGameReview {游戏评论}
 translate M BatchTimePerMove {每次移动时间（秒）：}
 translate M BatchAnnotateBlunders {仅注释错误}
 translate M BatchBlunderThreshold {错误阈值：}
@@ -2126,6 +2404,10 @@ translate M ICCFConnect {连接}
 translate M ICCFClose {关闭}
 translate M ICCFUpdateGames {更新游戏}
 translate M ICCFSendMoves {发送动作}
+translate M ICCFEvaluate {评价}
+translate M ICCFEvaluating {评价游戏 %s 的 %s...}
+translate M ICCFEvaluated {已评估：添加了 %s 动作，跳过了 %s，%s 失败}
+translate M ICCFEvaluateNoEngine {没有可用的引擎。首先在“配置引擎”中将引擎分配给 F2 快捷方式。}
 translate M ICCFYourMessage {您的留言}
 translate M ICCFGameID {游戏}
 translate M ICCFOpponent {对手}
@@ -2162,6 +2444,10 @@ translate M LSSConnect {连接}
 translate M LSSClose {关闭}
 translate M LSSUpdateGames {更新游戏}
 translate M LSSSendMoves {发送动作}
+translate M LSSEvaluate {评价}
+translate M LSSEvaluating {评价游戏 %s 的 %s...}
+translate M LSSEvaluated {已评估：添加了 %s 动作，跳过了 %s，%s 失败}
+translate M LSSEvaluateNoEngine {没有可用的引擎。首先在“配置引擎”中将引擎分配给 F2 快捷方式。}
 translate M LSSGamesList {游戏列表}
 translate M LSSOpponentMessage {对手留言}
 translate M LSSYourMessage {您的留言}
@@ -2202,18 +2488,25 @@ translate M RtfImportError {导入 RTF 文件时出错}
 translate M RtfNotScidFile {scidCommunity 未使用注释格式导出该文件，或者该文件已损坏。}
 translate M RtfImportSuccess {游戏已成功导入剪贴板数据库。}
 translate M RtfImportSuccessMulti {%d 个游戏已成功导入剪贴板数据库。}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate M ReviewProgressTitle {审查进度}
 translate M ReviewProgressIdle {没有审核正在运行}
 translate M ReviewProgressGameOf {%s 的游戏 %s}
 translate M ReviewProgressEngineWindow {发动机窗 %s}
-translate M ReviewProgressAnalysisPane {分析面板 %s}
 translate M ReviewProgressRapid {快速注释}
 translate M FinishGameGameChanged {Finish Game 运行时游戏发生了变化；什么也没写}
 translate M FinishGameAtEnd {Finish Game从主线末端开始；先到游戏结束}
+# CQL search:
+translate M CQLQuery {CQL 查询}
+translate M CQLQueryHint {CQL 查询，例如 cql() mate 或 cql(:gamenumber 1 10) K。Ctrl+Enter 开始搜索。}
+translate M CQLQueryEmpty {搜索前请输入 CQL 查询。}
+translate M CQLSearchFailed {CQL 搜索失败：}
+translate M CQLUnreadableGames {%d 局棋无法读取}
+}
+# end of english.tcl
 
 
 ############################################################

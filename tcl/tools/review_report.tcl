@@ -43,6 +43,18 @@ if {[llength [info commands ::accuracy::winPercent]] == 0} {
         if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
     }
 }
+# The performance rating's table and lookup: the report prints the number, the
+# module owns the calibration.
+if {[llength [info commands ::perfrating::estimate]] == 0} {
+    set dirs {}
+    if {[info exists ::scidTclDir]} {
+        lappend dirs [file join $::scidTclDir tools perf_rating.tcl]
+    }
+    lappend dirs [file join [file dirname [info script]] perf_rating.tcl]
+    foreach f $dirs {
+        if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
+    }
+}
 if {[llength [info commands ::chessboard::fromFen]] == 0} {
     foreach f [list [file join $::scidTclDir utils chessboard.tcl] \
                    [file join [file dirname [info script]] .. utils chessboard.tcl]] {
@@ -468,7 +480,11 @@ proc ::reviewreport::collect {p results} {
     set mpv 3
     catch { set mpv [dict get $p mpv] }
     set sides [::reviewdriver::sides $map]
-    set verdicts [::reviewdriver::verdicts $map $results]
+    set verdicts [::reviewdriver::verdicts $map $results $bookEnd]
+    # The writer judges each move again for the figures the report quotes (`before`
+    # and `after`); the boards and the book boundary are the same ones the
+    # verdicts above were decided from, so they are built once here.
+    set ctx [::reviewdriver::refineContext $map $bookEnd]
     set corrections {}
     catch { set corrections [dict get $p corrections] }
     set moves {}
@@ -494,7 +510,7 @@ proc ::reviewreport::collect {p results} {
             continue
         }
         if {![dict exists $verdicts $ply]} { continue }
-        set v [::reviewdriver::judge $map $results $sides $ply]
+        set v [::reviewdriver::judge $map $results $sides $ply $ctx]
         if {$v eq ""} { continue }
         set label [dict get $v label]
         if {[dict exists $corrections $ply]} {
@@ -515,6 +531,18 @@ proc ::reviewreport::collect {p results} {
             set ea [expr {$side eq "black" ? -$after : $after}]
             set loss [expr {min(1000, max(0, $before - $after))}]
         }
+        # The independent evaluation of the position this move reaches: the pass
+        # searched it, so it is the fit's `cps[i]`. It is carried on the move
+        # because the last move of a game has no following move to read it from,
+        # and the fit counted that move too.
+        set succ_w ""
+        if {[dict exists $results $ply] && [dict exists [dict get $results $ply] 1]} {
+            set sc [::reviewdriver::lineScore [dict get [dict get $results $ply] 1]]
+            if {$sc ne ""} {
+                set sc [expr {-$sc}]
+                set succ_w [expr {$side eq "black" ? -$sc : $sc}]
+            }
+        }
         set best_pv ""
         catch { set best_pv [lindex [dict get $results [expr {$ply - 1}] 1] 3] }
         set best_uci [lindex $best_pv 0]
@@ -532,7 +560,8 @@ proc ::reviewreport::collect {p results} {
         lappend moves [dict create ply $ply side $side san $san played $played \
             fen_before $fen_before fen_after $fen_after \
             classification $label cp_loss $loss \
-            eval_before_white $eb eval_after_white $ea eval_before_cp $eb \
+            eval_before_white $eb eval_after_white $ea eval_successor_white $succ_w \
+            eval_before_cp $eb \
             eval_after_cp $ea player_before $pb player_after $pa \
             best_uci $best_uci best_san $best_san best_pv $best_pv]
     }
@@ -564,8 +593,13 @@ proc ::reviewreport::sideSummary {moves side} {
         set sum 0 ; foreach x $cps { set sum [expr {$sum + $x}] }
         set acpl [expr {round($sum / [llength $cps])}]
     }
+    # `elo` is the report's former accuracy+ACPL estimate: no longer printed,
+    # still the level the coach's facts name (review_coach.tcl), and the
+    # baseline the calibration study measures itself against. `rating` is the
+    # calibrated estimate from the moves alone, and it is what the report shows.
     return [dict create accuracy $acc acpl $acpl \
-        elo [estimateElo $acc $acpl] tally $tally]
+        elo [estimateElo $acc $acpl] tally $tally \
+        rating [::perfrating::estimateFor $moves $side]]
 }
 
 proc ::reviewreport::moveNumber {ply} {
@@ -607,12 +641,22 @@ proc ::reviewreport::headerText {moves} {
     set b [sideSummary $moves black]
     set white [phrase White White]
     set black [phrase Black Black]
-    set sideFmt [phrase ReviewReportSide {%s: %s%% accuracy, ACPL %d, estimated Elo %d}]
+    set sideFmt [phrase ReviewReportSide {%s: %s%% accuracy, ACPL %d}]
     set out "\[[phrase ReviewReportMarker {Game review}]\]"
     append out "\n  " [format $sideFmt $white \
-        [dict get $w accuracy] [dict get $w acpl] [dict get $w elo]]
+        [dict get $w accuracy] [dict get $w acpl]]
     append out "\n  " [format $sideFmt $black \
-        [dict get $b accuracy] [dict get $b acpl] [dict get $b elo]]
+        [dict get $b accuracy] [dict get $b acpl]]
+    # The performance rating: one line per side, from the moves alone. A side
+    # the pass measured no moves for has no line at all, which is the truth
+    # about it -- and the block is otherwise the same whatever rating the PGN
+    # header carries, because nothing here reads one.
+    set ratingLabel [phrase ReviewEstimatedRating {performance rating (from this game)}]
+    foreach {name key} [list $white $w $black $b] {
+        set rating [dict get $key rating]
+        if {$rating eq ""} { continue }
+        append out "\n  $name $ratingLabel: ≈$rating"
+    }
     set labelsFmt [phrase ReviewReportLabels {%s labels: %s}]
     foreach {side tally} [list $white $w $black $b] {
         set parts {}

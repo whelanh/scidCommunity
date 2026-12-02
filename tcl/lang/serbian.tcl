@@ -67,9 +67,6 @@ menuText Y EditFirst "Postavi prvu varijantu" 5 \
   {Postavi varijantu kao prvu u listi}
 menuText Y EditMain "Postavi varijantu na glavnu liniju" 21 \
   {Postavi varijantu na glavnu liniju}
-# ====== TODO To be translated ======
-menuText Y EditTrial "Try Variation" 0 \
-  {Start/stop trial mode, for testing an idea on the board}
 menuText Y EditStrip "Ukloni" 2 {Ukloni komentare ili varijante iz ove partije}
 # ====== TODO To be translated ======
 menuText Y EditUndo "Undo" 0 {Undo last game change}
@@ -139,6 +136,7 @@ menuText Y SearchNegate "Invertuj filter" 0 {Invertuj filter da ukljui samo iskl
 menuText Y SearchCurrent "Tekua pozicija..." 0 {Pretrauj prema tekuoj poziciji na tabli}
 menuText Y SearchHeader "Zaglavlje..." 0 {Pretrauj prema informacijama iz zaglavlja (igra, turnir, itd)}
 menuText Y SearchMaterial "Materijal/Pozicije..." 0 {Pretrauj prema materijalu i poziciji}
+menuText Y SearchCQL "CQL..." 0 {Pretraga pomoću upita Chess Query Language}
 menuText Y SearchComments "Search Comments..." 0 {Search the comments of the games in the current filter}
 menuText Y SearchUsing "Pomou Search fajla..." 0 {Pretrauj pomou Search fajla}
 
@@ -231,17 +229,9 @@ menuText Y ToolsTraining "Training"  0 {Training tools (tactics, openings,...) }
 # ====== TODO To be translated ======
 menuText Y ToolsPlayVsEngine "Play versus Engine"  0 {Play a game against a chess engine}
 # ====== TODO To be translated ======
-menuText Y ToolsTacticalGame "Tactical game"  0 {Play a game with tactics}
-# ====== TODO To be translated ======
-menuText Y ToolsSeriousGame "Serious game"  0 {Play a serious game}
-# ====== TODO To be translated ======
 menuText Y ToolsTrainOpenings "Openings"  0 {Train with a repertoire}
 # ====== TODO To be translated ======
-menuText Y ToolsTrainReviewGame "Review game"  0 {Guess moves played in a game}
-# ====== TODO To be translated ======
 menuText Y ToolsTrainTactics "Tactics"  0 {Solve tactics}
-# ====== TODO To be translated ======
-menuText Y ToolsTrainCalvar "Calculation of variations"  0 {Calculation of variations training}
 # ====== TODO To be translated ======
 menuText Y ToolsTrainFindBestMove "Find best move"  0 {Find best move}
 # ====== TODO To be translated ======
@@ -254,9 +244,7 @@ menuText Y ToolsTimeAnalysis "Time Analysis" 0 {Show clock time graph for the cu
 menuText Y ToolsBookTuning "Book tuning" 0 {Book tuning}
 # ====== TODO To be translated ======
 menuText Y ToolsRapidAnnotate "Annotate from score graph" 0 {Write the engine score graph's evaluations and annotations into the current game (Ctrl+Shift+A)}
-# ====== TODO To be translated ======
-menuText Y ToolsDownloadTWIC "Download TWIC Games" 0 {Download the latest The Week In Chess (TWIC) games}
-menuText SR ToolsDownloadTWIC "Preuzmi TWIC igre" 0 {Preuzmi najnovije The Week In Chess (TWIC) igre}
+menuText Y ToolsDownloadTWIC "Preuzmi TWIC igre" 0 {Preuzmi najnovije The Week In Chess (TWIC) igre}
 # ====== TODO To be translated ======
 menuText Y ToolsConnectHardware "Connect Hardware" 0 {Connect external hardware}
 # ====== TODO To be translated ======
@@ -592,11 +580,11 @@ translate Y LichessPuzzlesDifficulty {Difficulty:}
 # ====== TODO To be translated ======
 translate Y LichessPuzzlesDiffEasiest {Easiest}
 # ====== TODO To be translated ======
-translate Y LichessPuzzlesDiffEasiestThenNormal {Easiest, then normal}
+translate Y LichessPuzzlesDiffEasier {Easier}
 # ====== TODO To be translated ======
 translate Y LichessPuzzlesDiffNormal {Normal}
 # ====== TODO To be translated ======
-translate Y LichessPuzzlesDiffNormalThenHardest {Normal, then hardest}
+translate Y LichessPuzzlesDiffHarder {Harder}
 # ====== TODO To be translated ======
 translate Y LichessPuzzlesDiffHardest {Hardest}
 # ====== TODO To be translated ======
@@ -1297,10 +1285,6 @@ translate Y Informant+- {White has a decisive advantage}
 # ====== TODO To be translated ======
 translate Y Informant+-- {White has a crushing advantage}
 # ====== TODO To be translated ======
-translate Y AutoComment {Auto Comment}
-# ====== TODO To be translated ======
-translate Y AutoCommentTooltip {Generate AI commentary for the current position}
-# ====== TODO To be translated ======
 translate Y AnalysisAutoCommentTooltip {Generate AI commentary for the entire game}
 translate Y MoveLabelBest {Najbolji}
 translate Y MoveLabelExcellent {Odličan}
@@ -1337,6 +1321,8 @@ translate Y ReviewVarLines {Varijante za upis}
 translate Y ReviewVarCp {Granica varijanti (cp)}
 translate Y ReviewMoveWait {Čekaj dubinu pregleda}
 translate Y ReviewMovetime {Vremensko ograničenje (ms)}
+translate Y ReviewCloudEval {Cloud pre-pass}
+translate Y ReviewEstimatedRating {procena učinka (iz ove partije)}
 translate Y StopNow {Stop now}
 translate Y StopAfterThisGame {Stop after this game}
 translate Y ReviewFromPreset {%s (iz profila motora)}
@@ -2815,6 +2801,9 @@ translate Y Thinking {Thinking}
 translate Y AnalyzeDone {Analyze done}
 # ====== TODO To be translated ======
 translate Y WinWonGame {Win won game}
+translate Y TacticsEngineStartFail {Nije moguće pokrenuti motor za taktiku: %s}
+translate Y TacticsEngineGone {Motor za taktiku se zaustavio: %s}
+translate Y TacticsNoAssessment {Motor nije vratio ocenu za ovu poziciju}
 # ====== TODO To be translated ======
 translate Y Lines {Lines}
 # ====== TODO To be translated ======
@@ -2831,6 +2820,10 @@ translate Y Opening {Opening}
 translate Y RandomLevel {Random level}
 # ====== TODO To be translated ======
 translate Y StartFromCurrentPosition {Start from current position}
+translate Y ShowDigitalClock {Show digital clock}
+translate Y ClockFromGame {Start from the time recorded in the game}
+translate Y ClocksContinued {Clocks continued from the game}
+translate Y ClocksRestarted {Clocks restarted}
 # ====== TODO To be translated ======
 translate Y FixedDepth {Fixed depth}
 # ====== TODO To be translated ======
@@ -2887,10 +2880,6 @@ translate Y AddScoreToAllMoves {Add score to all moves}
 translate Y Export {Export}
 # ====== TODO To be translated ======
 translate Y BookPartiallyLoaded {Book partially loaded}
-# ====== TODO To be translated ======
-translate Y Calvar {Calculation of variations}
-# ====== TODO To be translated ======
-translate Y ConfigureCalvar {Configuration}
 # ====== TODO To be translated ======
 translate Y Reti {Reti}
 # ====== TODO To be translated ======
@@ -3092,42 +3081,6 @@ translate Y FICSTextColor {Text color}
 # ====== TODO To be translated ======
 translate Y GameReview {Game review}
 # ====== TODO To be translated ======
-translate Y GameReviewTimeExtended {Time extended}
-# ====== TODO To be translated ======
-translate Y GameReviewMargin {Error margin}
-# ====== TODO To be translated ======
-translate Y GameReviewAutoContinue {Auto continue when move is correct}
-# ====== TODO To be translated ======
-translate Y GameReviewReCalculate {Use extended time}
-# ====== TODO To be translated ======
-translate Y GameReviewAnalyzingMovePlayedDuringTheGame {Analyzing move played during the game}
-# ====== TODO To be translated ======
-translate Y GameReviewAnalyzingThePosition {Analyzing the position}
-# ====== TODO To be translated ======
-translate Y GameReviewEnterYourMove {Enter your move}
-# ====== TODO To be translated ======
-translate Y GameReviewCheckingYourMove {Checking your move}
-# ====== TODO To be translated ======
-translate Y GameReviewYourMoveWasAnalyzed {Your move was analyzed}
-# ====== TODO To be translated ======
-translate Y GameReviewYouPlayedSameMove {You played the same move as in match}
-# ====== TODO To be translated ======
-translate Y GameReviewScoreOfYourMove {Score of your move}
-# ====== TODO To be translated ======
-translate Y GameReviewGameMoveScore {Game move's score}
-# ====== TODO To be translated ======
-translate Y GameReviewEngineScore {Engine's score}
-# ====== TODO To be translated ======
-translate Y GameReviewYouPlayedLikeTheEngine {You played as good as engine's}
-# ====== TODO To be translated ======
-translate Y GameReviewNotEngineMoveButGoodMove {Not the engine move, but is also a good move}
-# ====== TODO To be translated ======
-translate Y GameReviewMoveNotGood {This move is not good, score is}
-# ====== TODO To be translated ======
-translate Y GameReviewMovesPlayedLike {Moves played like}
-# ====== TODO To be translated ======
-translate Y GameReviewMovesPlayedEngine {Moves played like engine}
-# ====== TODO To be translated ======
 translate Y CCDlgCGeneraloptions {General Options}
 # ====== TODO To be translated ======
 translate Y CCDlgLoginName  {Login Name:}
@@ -3165,8 +3118,6 @@ translate Y IESynchronise {Synchronise}
 translate Y IERotate  {Rotate}
 # ====== TODO To be translated ======
 translate Y IEUnableToStart {Unable to start Input Engine:}
-# ====== TODO To be translated ======
-translate Y DoneWithPosition {Done with position}
 # ====== TODO To be translated ======
 translate Y Board {Board}
 # ====== TODO To be translated ======
@@ -3305,8 +3256,6 @@ translate Y BatchEngineSelection {Engine Selection}
 translate Y BatchChessEngine {Chess Engine:}
 # ====== TODO To be translated ======
 translate Y BatchNumberOfInstances {Number of Instances:}
-# ====== TODO To be translated ======
-translate Y BatchGameReview {Game Review}
 # ====== TODO To be translated ======
 translate Y BatchTimePerMove {Time per move (sec):}
 # ====== TODO To be translated ======
@@ -3513,6 +3462,12 @@ translate Y ReviewProgressGameOf {game %s of %s}
 translate Y ReviewProgressEngineWindow {Engine window %s}
 translate Y ReviewProgressAnalysisPane {Analysis pane %s}
 translate Y ReviewProgressRapid {Rapid annotate}
+# CQL search:
+translate Y CQLQuery {CQL upit}
+translate Y CQLQueryHint {CQL upit, npr. cql() mate ili cql(:gamenumber 1 10) K. Ctrl+Enter pokreće pretragu.}
+translate Y CQLQueryEmpty {Unesite CQL upit pre pretrage.}
+translate Y CQLSearchFailed {CQL pretraga nije uspela:}
+translate Y CQLUnreadableGames {%d partija nije moguće pročitati}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate Y NagLimitReached {This move already carries the maximum number of annotation symbols}

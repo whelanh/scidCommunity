@@ -65,8 +65,6 @@ menuText O EditFirst "Flytt variasjon øverst" 0 \
   {Gjør variasjonen til den øverste på listen}
 menuText O EditMain "Gjør variasjon til hovedlinje" 0 \
   {Gjør variasjon til hovedlinje}
-menuText O EditTrial "Prøv Variasjon" 0 \
-  {Start/stopp prøvemodus, for å teste en idé på brettet}
 menuText O EditStrip "Fjern" 0 {Fjern kommentarer eller variasjoner fra partiet}
 menuText O EditUndo "Angre" 0 {Angre siste spillendring}
 menuText O EditRedo "Gjenta" 0 {Gjenta siste spillendring}
@@ -128,10 +126,13 @@ menuText O PlayTournament "Spill turnering..." 0 \
 # Search Menu:
 menuText O Search "Søk" 0
 menuText O SearchReset "Nullstill filter" 0 {Nullstill filteret til å inneholde alle partier}
+menuText O SearchResetAll "Tilbakestill filtre i alle åpne databaser" 0 {Inkluder hvert spill i hver åpne databases filter}
 menuText O SearchNegate "Snu filter" 0 {Reverserer filteret til å kun inneholde eksluderte partier}
 menuText O SearchCurrent "Stilling..." 0 {Søk etter denne stillingen}
 menuText O SearchHeader "Header..." 0 {Søk etter Header (partier, turnering etc) informasjon}
 menuText O SearchMaterial "Kvalitet/stilling..." 0 {Søk på kvalitet eller stilling}
+menuText O SearchMoves "Beveger seg..." 0 {Søk etter en sekvens av trekk i hovedlinjen}
+menuText O SearchCQL "CQL..." 0 {Søk med en Chess Query Language-spørring}
 menuText O SearchComments "Søk i kommentarer..." 0 {Søk i kommentarene til spillene i gjeldende filter}
 menuText O SearchUsing "Bruk søkefil..." 0 {Søk vha lagrede søkevilkår}
 
@@ -213,16 +214,15 @@ menuText O ToolsTracker "Brikkesporing"  0 {Åpne brikkesporingsvinduet}
 menuText O ToolsTraining "Opplæring"  0 {Treningsverktøy (taktikk, åpninger,...)}
 menuText O ToolsPlayVsEngine "Spill mot motor"  0 {Spill et spill mot en sjakkmotor}
 menuText O ToolsTrainOpenings "Åpninger"  0 {Tren med repertoar}
-menuText O ToolsTrainReviewGame "Gjennomgå spillet"  0 {Gjett trekk som spilles i et spill}
 menuText O ToolsTrainTactics "Taktikk"  0 {Løs taktikk}
-menuText O ToolsTrainCalvar "Beregning av variasjoner"  0 {Beregning av variasjoner trening}
 menuText O ToolsTrainFindBestMove "Finn det beste trekket"  0 {Finn det beste trekket}
 menuText O ToolsTrainFics "Spill på internett"  0 {Spill på freechess.org}
 menuText O ToolsEngineTournament "Motorturnering"  0 {Start en turnering mellom sjakkmotorer}
 menuText O ToolsTimeAnalysis "Tidsanalyse" 0 {Vis klokketidsgraf for gjeldende spill}
 menuText O ToolsBookTuning "Boktuning" 0 {Boktuning}
+menuText O ToolsCtgConvert "Konverter CTG til OBR..." 0 {Konverter en ChessBase CTG-bok til en OpenBook Rich (.obr)-bok}
 menuText O ToolsRapidAnnotate "Kommenter fra poengdiagram" 0 {Skriv motorscore-grafens evalueringer og merknader inn i det gjeldende spillet (Ctrl+Shift+A)}
-menuText N ToolsDownloadTWIC "Last ned TWIC-partier" 0 {Last ned de siste The Week In Chess (TWIC)-partiene}
+menuText O ToolsDownloadTWIC "Last ned TWIC-partier" 0 {Last ned de siste The Week In Chess (TWIC)-partiene}
 menuText O ToolsConnectHardware "Koble til maskinvare" 0 {Koble til ekstern maskinvare}
 menuText O ToolsConnectHardwareConfigure "Konfigurer..." 0 {Konfigurer ekstern maskinvare og tilkobling}
 menuText O ToolsConnectHardwareNovagCitrineConnect "Koble til Novag Citrine" 0 {Koble til Novag Citrine}
@@ -256,6 +256,8 @@ menuText O ToolsImportOne "Importer ett PGN-parti..." 0 \
   {Importer ett parti fra en PGN-fil}
 menuText O ToolsImportFile "Importer fil med PGN-partier..." 0 \
   {Importer partier fra en PGN-fil}
+menuText O ToolsConvertFolder "Konverter en mappe til Scid-databaser..." 0 \
+  {Lag en Scid-database fra hver PGN- og ChessBase-fil i en mappe}
 menuText O FileImportRTF "Importer RTF-spill..." 0 \
   {Importer et spill fra en RTF-fil opprettet av scidCommunity}
 menuText O ToolsStartEngine1 "Start motoren 1" 0  {Start motoren 1}
@@ -265,6 +267,7 @@ menuText O ToolsCaptureBoard "Ta opp gjeldende tavle..." 0  {Lagre gjeldende tav
 # Play menu
 menuText O Play "Spille" 0
 menuText O LichessPuzzles "Lichess gåter" 0 {Løs Lichess-oppgaver interaktivt}
+menuText O Woodpecker "Hakkespett metode" 0 {Tren taktikk i sykluser: samme sett, raskere hver gang}
 
 # --- Correspondence Chess
 menuText O CCResign "Si opp" 0 {Si opp (ikke via e-post)}
@@ -281,6 +284,8 @@ translate O OptionsBGW {Velg tekstur for ruter}
 translate O OptionsBoardGraphicsText {Velg grafikkfiler for hvite og svarte firkanter:}
 menuText O OptionsBoardNames "My Player Names..." 0 {Edit my player names} ;# ***
 menuText O OptionsExport "Eksport" 0 {Endre innstillinger for eksport av tekst}
+menuText O OptionsExportPGNText "PGN-filtekst" 0
+menuText O OptionsExportHTMLText "HTML-filtekst" 0
 menuText O OptionsFonts "Skrifttyper" 0 {Endre skrifttyper}
 menuText O OptionsFontsRegular "Vanlig" 0 {Endre den vanlige skrifttypen}
 menuText O OptionsFontsMenu "Menu" 0 {Change the menu font} ;# ***
@@ -324,6 +329,7 @@ menuText O OptionsMovesGlossOfDanger "Fargekodet Gloss of Danger" 0 {Slå på/av
 translate O OptionsGlistWheelRows {Rader per hjulhakk}
 translate O OptionsMovesTreeDepth {Standard trevindu flyttedybde}
 translate O OptionsMovesEnginePvLength {Motor PV-visningslengde}
+translate O OptionsMovesEngineHistory {Vis søkehistorikk for motorer}
 menuText O OptionsNumbers "Tallformat" 0 {Angi tallformat}
 menuText O OptionsTheme "Tema" 0 {Endre utseendet på grensesnittet}
 menuText O OptionsWindows "Vinduer" 0 {Vindusinnstillinger}
@@ -332,6 +338,7 @@ menuText O OptionsResources "Ressurser..." 0 {Velg ressursfiler og mapper}
 menuText O OptionsWindowsDock "Dock vinduer" 0 {Dock vinduer}
 menuText O OptionsWindowsSaveLayout "Lagre layout" 0 {Lagre layout}
 menuText O OptionsWindowsRestoreLayout "Gjenopprett layout" 0 {Gjenopprett layout}
+menuText O OptionsLayoutDefault "1 (standard)" 0
 menuText O OptionsWindowsShowGameInfo "Vis spillinformasjon" 0 {Vis spillinformasjon}
 menuText O OptionsWindowsAutoLoadLayout "Last inn første layout automatisk" 0 {Last inn første layout automatisk ved oppstart}
 menuText O OptionsECO "Hent ECO-fil" 0 {Henter filen med ECO-klassifiseringer}
@@ -467,11 +474,11 @@ translate O LichessPuzzlesViewSolution {Se løsning}
 translate O LichessPuzzlesHintMsg {Se på stykket på %s.}
 translate O LichessPuzzlesSolutionMsg {Løsning:\n%s}
 translate O LichessPuzzlesDifficulty {Vanskelighet:}
-translate O LichessPuzzlesDiffEasiest {Enklest}
-translate O LichessPuzzlesDiffEasiestThenNormal {Enklest, deretter normal}
-translate O LichessPuzzlesDiffNormal {Normal}
-translate O LichessPuzzlesDiffNormalThenHardest {Normal, så vanskeligst}
-translate O LichessPuzzlesDiffHardest {Hardest}
+translate O LichessPuzzlesDiffEasiest {Lettest}
+translate O LichessPuzzlesDiffEasier {Lettere}
+translate O LichessPuzzlesDiffNormal {Vanlig}
+translate O LichessPuzzlesDiffHarder {Vanskelig}
+translate O LichessPuzzlesDiffHardest {Vanskeligst}
 translate O LichessPuzzlesColor {Spill som:}
 translate O LichessPuzzlesNextColor {Neste puslespillfarge:}
 translate O LichessPuzzlesSideToMove {Side å flytte}
@@ -486,6 +493,233 @@ translate O LichessPuzzlesClock {Klokke}
 translate O LichessPuzzlesRated {Vurdert}
 translate O LichessPuzzlesGame {Spill}
 translate O LichessPuzzlesNoNew {Fant ingen nye oppgaver for disse innstillingene.\n\nPrøv å endre tema, vanskelighetsgrad eller puslespillfarge.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate O WoodpeckerTitle {Hakkespett metode}
+translate O WoodpeckerColName {Sett}
+translate O WoodpeckerColExercises {Øvelser}
+translate O WoodpeckerColCycle {Syklus}
+translate O WoodpeckerColProgress {Denne syklusen}
+translate O WoodpeckerColLast {Siste økt}
+translate O WoodpeckerColDays {Dager}
+translate O WoodpeckerColTime {Løse tid}
+translate O WoodpeckerColResults {løst/mislyktes}
+translate O WoodpeckerColPct {Score}
+translate O WoodpeckerColDate {Dato}
+translate O WoodpeckerColDuration {Varighet}
+translate O WoodpeckerColPoints {Poeng}
+translate O WoodpeckerNew {Nytt sett...}
+translate O WoodpeckerOpenDatabase {Åpne puslespilldatabase}
+translate O WoodpeckerTrain {Tog}
+translate O WoodpeckerEvaluate {Evaluere...}
+translate O WoodpeckerStats {Statistikk}
+translate O WoodpeckerDelete {Slett}
+translate O WoodpeckerContinue {Fortsett (Enter)}
+translate O WoodpeckerSessionOptions {Sesjon}
+translate O WoodpeckerAutoPause {Pause etter hver øvelse}
+translate O WoodpeckerNoIdlePause {Ikke sett på pause når den er inaktiv (klokken fortsetter å gå)}
+translate O WoodpeckerPausedAfter {Pause etter øvelsen. Gå gjennom løsningen, og trykk deretter på Fortsett (Enter).}
+translate O WoodpeckerPause {Pause}
+translate O WoodpeckerResume {Gjenoppta}
+translate O WoodpeckerEnd {Avslutt økten}
+translate O WoodpeckerNoSets {Ikke satt ennå: trykk Nytt sett for å starte med gåtene som følger med Scid, for å laste ned mer fra Lichess, eller for å bruke en PGN-bok.}
+translate O WoodpeckerUnrated {%d av %d øvelser har ingen ! /!! karakterer: evaluer settet for å tjene disse bonusene (tidligere økter blir også gjentatt).}
+translate O WoodpeckerCycleOver {Syklus %d er fullført. Hvil til %s, så starter neste syklus, med halve dagene.}
+translate O WoodpeckerCycleLine {Syklus %d: %d/%d ferdig, %d dager planlagt, frist %s.}
+translate O WoodpeckerQuotaLine {I dag: %d av %d øvelser.}
+translate O WoodpeckerQuotaRaised {Du er litt bak: dagens mål er %d i stedet for %d.}
+translate O WoodpeckerDeadlineMoved {Etter pausen flyttet fristen med %d dager til %s; det daglige målet er %d.}
+translate O WoodpeckerOverStretch {Syklusen har nådd det dobbelte av den planlagte lengden: fristen forblir på %s og det daglige målet er %d.}
+translate O WoodpeckerDeleteAsk {Vil du slette settet "%s" med dets database og statistikk?}
+translate O WoodpeckerNewTitle {Nytt spettsett}
+translate O WoodpeckerName {Navn}
+translate O WoodpeckerFromLichess {Gåter fra Lichess}
+translate O WoodpeckerFromPuzzles {Puslespill inkludert med Scid (graderte Lichess puslespill)}
+translate O WoodpeckerAdvanced {Avansert}
+translate O WoodpeckerUseLichess {Få puslespill fra Lichess i stedet for de inkluderte settene}
+translate O WoodpeckerPicking {Velger gåtene...}
+translate O WoodpeckerShortAsk {Bare %d av %d-oppgavene du blir bedt om er igjen på ditt nivå blant de som er inkludert i Scid.
+
+Last ned den andre %d fra Lichess?
+
+Nei: settet er laget med puslespillene som er funnet.}
+translate O WoodpeckerNoPuzzles {Ingen puslespill er igjen for dette nivået, temaet og siden.}
+translate O WoodpeckerCount {Øvelser}
+translate O WoodpeckerDifficulty {Vanskelighet}
+translate O WoodpeckerTheme {Tema}
+translate O WoodpeckerThemeMix {Blandet (anbefalt)}
+translate O WoodpeckerColor {Side}
+translate O WoodpeckerColor_both {Både}
+translate O WoodpeckerColor_white {Hvit}
+translate O WoodpeckerColor_black {Svart}
+translate O WoodpeckerToken {Lichess token}
+translate O WoodpeckerFromFile {PGN- eller Scid-database (f.eks. en bok)}
+translate O WoodpeckerFileHelp {Hvert spill som starter fra en oppsettposisjon blir en øvelse: hovedlinjen er løsningen, variasjoner ignoreres. Forfatterens! og!! holdes.}
+translate O WoodpeckerDays1 {Første syklus (dager)}
+translate O WoodpeckerRestDays {Hvile mellom sykluser (dager)}
+translate O WoodpeckerDaysHelp {Hver senere syklus får halvparten av dagene av den forrige: Målet er å halvere løsningstiden hver syklus.}
+translate O WoodpeckerLoad {Omtrent %d treninger om dagen i %d dager.}
+translate O WoodpeckerLoadOneDay {Alle %d øvelser på én dag.}
+translate O WoodpeckerLoadLeft {Omtrent %d treninger om dagen i de %d dagene som er igjen.}
+translate O WoodpeckerCircle {Indre sirkel...}
+translate O WoodpeckerCircleTitle {Indre sirkel}
+translate O WoodpeckerCircleIntro {Ikke nok tid til hele settet? Behold bare de første øvelsene: de blir din syklus, for å gjenta så ofte du vil, med vanlige hviledager og statistikk. Ingenting slettes: de andre øvelsene venter til du bestemmer deg for hva du skal gjøre med dem.}
+translate O WoodpeckerCircleSize {Øvelser i sirkelen}
+translate O WoodpeckerCircleOf {av %d}
+translate O WoodpeckerCircleDaysLeft {Dager igjen i syklus %d}
+translate O WoodpeckerCircleDaysNext {Dager for syklus %d}
+translate O WoodpeckerCircleRest {De andre %d øvelsene:}
+translate O WoodpeckerCircleKeep {Hold dem låst i dette settet}
+translate O WoodpeckerCircleMove {Flytt dem til et nytt sett nå}
+translate O WoodpeckerCircleGive {Gi dem tilbake til de inkluderte gåtene}
+translate O WoodpeckerCircleKeepHelp {Anbefalt. De blir i settet med sine ! og!! og blir utelatt fra syklusene. Åpne dem senere med Indre sirkel...: de kommer så etter sirkelen.}
+translate O WoodpeckerCircleMoveHelp {De blir et sett for seg selv, trent etter sin egen timeplan; dette settet holder bare sirkelen.}
+translate O WoodpeckerCircleGiveHelp {De forlater dette settet for godt, og et nytt sett kan tegne dem igjen. Statistikken din over dem forblir.}
+translate O WoodpeckerCircleOpenNow {Denne syklusen avslutter sirkelen, og fortsetter deretter med de %d åpnede øvelsene. Hver senere syklus holder den rekkefølgen: sirkelen først, så de andre.}
+translate O WoodpeckerCircleOpenNext {Fra syklus %d har hver syklus alle %d øvelser: sirkelen først, deretter de åpnede.}
+translate O WoodpeckerCircleNewName {Navnet på det nye settet}
+translate O WoodpeckerCircleStart {Start sirkelen}
+translate O WoodpeckerCircleState {Dette settet trener en indre sirkel: de første %d øvelsene. De andre %d er låst. Hva skal skje med dem?}
+translate O WoodpeckerCircleOpenHere {Åpne dem i dette settet, etter sirkelen}
+translate O WoodpeckerCircleOpenMove {Flytt dem til et nytt sett}
+translate O WoodpeckerCircleOpenGive {Gi dem tilbake til de inkluderte gåtene}
+translate O WoodpeckerCircleOpen {Åpne}
+translate O WoodpeckerCircleGiveAsk {Gi %d øvelser tilbake til de inkluderte gåtene? De forlater dette settet for godt (statistikken din forblir), og et nytt sett kan trekke dem igjen.}
+translate O WoodpeckerCirclePart {%s, del 2}
+translate O WoodpeckerCircleNote {Indre sirkel: du trener de første %d øvelsene; %d flere er låst (indre sirkel... for å åpne dem).}
+translate O WoodpeckerCircleNone {Denne syklusen har for få øvelser for en indre sirkel.}
+translate O WoodpeckerCircleMoved {%d øvelser flyttet til det nye settet "%s".}
+translate O WoodpeckerDanger {Faresone}
+translate O WoodpeckerReset {Tilbakestill statistikk...}
+translate O WoodpeckerResetTitle {Tilbakestill statistikk}
+translate O WoodpeckerResetAsk {Starte "%s" igjen fra syklus 1, som om den var ny?
+
+Statistikken din så langt (%d spilte øvelser) er arkivert i settets mappe, ikke slettet: "Gjenopprett statistikk" bringer dem tilbake. Øvelsene og deres ! og!! bli som de er. En indre sirkel fjernes, så syklusen er hele settet igjen.}
+translate O WoodpeckerResetDo {Tilbakestill}
+translate O WoodpeckerRestore {Gjenopprett statistikk for %s...}
+translate O WoodpeckerRestoreAsk {Vil du bringe tilbake statistikken som er lagt til side for %s?}
+translate O WoodpeckerRestoreSwap {De gjeldende (%d øvelsene som spilles) legges til side på plass, slik at du kan bytte tilbake.}
+translate O WoodpeckerCreate {Skape}
+translate O WoodpeckerBadNumber {Ikke et gyldig nummer: %s}
+translate O WoodpeckerNoDifficulty {Velg minst én vanskelighetsgrad og et antall øvelser.}
+translate O WoodpeckerDownloading {Laster ned puslespill fra Lichess...}
+translate O WoodpeckerBuilding {Bygger settets database...}
+translate O WoodpeckerCreateFailed {Settet kunne ikke opprettes:
+%s}
+translate O WoodpeckerCreated {Sett opprettet: %d øvelser.}
+translate O WoodpeckerFewer {Lichess ga %d av %d oppgaver som ble bedt om.}
+translate O WoodpeckerNoFile {Kan ikke lese %s}
+translate O WoodpeckerSkipped {%d spill ble hoppet over (ingen oppsettposisjon, eller ingen trekk).}
+translate O WoodpeckerMarksIncluded {Nøkkelen beveger seg! og!! er allerede merket, så du kan starte. Du kan fortsatt vurdere settet med din egen motor fra menyen.}
+translate O WoodpeckerEvalRecommended {Vurdere det nå med anmeldelsen? Anbefales på det sterkeste: det markerer nøkkelbevegelsene! og !!, som tjener bonuspoeng. Det tar omtrent ett sekund per øvelse og kan også gjøres senere.}
+translate O WoodpeckerLevel_easiest {Enkleste}
+translate O WoodpeckerLevel_easier {Enklere}
+translate O WoodpeckerLevel_normal {Normal}
+translate O WoodpeckerLevel_harder {Hardere}
+translate O WoodpeckerLevel_hardest {Hardest}
+translate O WoodpeckerEvalBusy {En evaluering pågår allerede.}
+translate O WoodpeckerSomeAnnotated {Merknader er allerede til stede på %d av %d øvelser. Fullføre de andre med anmeldelsen, eller overskrive alt med anmeldelsen?}
+translate O WoodpeckerComplete {Komplett med anmeldelsen}
+translate O WoodpeckerOverwrite {Overskriv med anmeldelsen}
+translate O WoodpeckerAllAnnotated {Alle %d øvelsene er allerede kommentert, så gjennomgangen er valgfri. Overskrive forfatterens karakterer med anmeldelsens?}
+translate O WoodpeckerKeep {Behold merknadene}
+translate O WoodpeckerEvaluating {Evaluerer settet...}
+translate O WoodpeckerEvalPhase_deep {Gjennomgang: søker etter løsningene}
+translate O WoodpeckerEvalPhase_shallow {Gjennomgang: hvilke trekk er åpenbare}
+translate O WoodpeckerEvalPhase_write {Å skrive merkene}
+translate O WoodpeckerEvalDone {Evaluering utført: %d øvelser; %d trekk merket ! og %d merket !!, av %d trekk for å finne.}
+translate O WoodpeckerNoEngine {Ingen UCI-motor er konfigurert (Verktøy > Motorer).}
+translate O WoodpeckerEvalAsk {Evaluer %d øvelser med denne motoren:}
+translate O WoodpeckerOtherMode {En annen trening eller et spill er å bruke brettet.}
+translate O WoodpeckerDatabaseBusy {Settets database kan ikke leses mens et annet spill eller trening bruker brettet. Fullfør det, og prøv på nytt.}
+translate O WoodpeckerDatabaseUnsaved {Settets database har ulagrede endringer. Lagre eller kast dem før du fortsetter.}
+translate O WoodpeckerNoSlot {Ingen ledig databaseplass for økten: lukk en database og prøv igjen.
+(%s)}
+translate O WoodpeckerRestAsk {Hviledagene slutter på %s. Starte syklusen %d uansett?}
+translate O WoodpeckerUnratedShort {%d øvelser blir ikke evaluert: der er det bare linjen som teller.}
+translate O WoodpeckerRes1 {løst}
+translate O WoodpeckerRes2 {mislyktes}
+translate O WoodpeckerPacePer {per øvelse}
+translate O WoodpeckerPaceTarget {mål %s s}
+translate O WoodpeckerCardStreak {Streke}
+translate O WoodpeckerCardPoints {Poeng}
+translate O WoodpeckerCardDeadline {Frist}
+translate O WoodpeckerStreakSub {rent på rekke og rad}
+translate O WoodpeckerPointsSub {av det mulige}
+translate O WoodpeckerDaysLeft {dager igjen}
+translate O WoodpeckerExercise {Øvelse %d av %d}
+translate O WoodpeckerWhiteToMove {Hvit å flytte}
+translate O WoodpeckerBlackToMove {Svart å bevege seg}
+translate O WoodpeckerYourMove {Ditt trekk.}
+translate O WoodpeckerSolved {Løst!}
+translate O WoodpeckerFailed {Mislyktes.}
+translate O WoodpeckerPoints {+%s / %s}
+translate O WoodpeckerNoMarks {(ikke evaluert: nei! / !! bonus ennå)}
+translate O WoodpeckerQuotaDone {Dagens mål nådd! Fortsett, eller avslutt økten.}
+translate O WoodpeckerSolutionShown {Gå gjennom løsningen på tavlen eller på kortet, og trykk deretter på Enter.}
+translate O WoodpeckerPaused {Pause.}
+translate O WoodpeckerAutoPaused {Pause: ingen bevegelse på to minutter. Tiden borte teller ikke.}
+translate O WoodpeckerSessionOver {Økt over}
+translate O WoodpeckerCycleComplete {Syklus %d fullført!}
+translate O WoodpeckerSumDate {Dato}
+translate O WoodpeckerSumDuration {Varighet}
+translate O WoodpeckerSumExercises {Øvelser gjennomført}
+translate O WoodpeckerSumPoints {%s av %s poeng}
+translate O WoodpeckerSumAvg {Gjennomsnitt per øvelse}
+translate O WoodpeckerSumQuota {Dagens mål}
+translate O WoodpeckerSumCompare {Mot forrige syklus: %d raskere, %d tregere, %d feil fikset, %d nye feil.}
+translate O WoodpeckerSumReview {For å se gjennom: øvelser %s}
+translate O WoodpeckerCyclesTitle {Sykluser}
+translate O WoodpeckerSessionsTitle {Økter}
+translate O WoodpeckerStatsNote {Poeng bruker karakterene for evaluering %d. Tidligere økter scores på nytt med de samme karakterene, så sykluser sammenlignes ganske.}
+translate O WoodpeckerNoData {Ingen syklus ennå}
+translate O WoodpeckerChartLegend {søyler: løse tid stiplet: mål (forrige syklus halvert)}
+translate O WoodpeckerTagline {Løs det samme settet igjen og igjen, raskere hver gang.}
+translate O WoodpeckerExit {Gå ut av økten}
+translate O WoodpeckerMore {Flere øvelser}
+translate O WoodpeckerToday {I dag}
+translate O WoodpeckerCycleShort {Syklus %d}
+translate O WoodpeckerDaysPlanned {%d dager planlagt}
+translate O WoodpeckerExercisesShort {øvelser}
+translate O WoodpeckerDeadline {frist %s}
+translate O WoodpeckerHidden {Løsningen vises her.}
+translate O WoodpeckerSumCycle {Syklus}
+translate O WoodpeckerTokenSave {Lagre og sjekk}
+translate O WoodpeckerTokenCreate {Lag et token (omfangspuslespill:les)}
+translate O WoodpeckerTokenOk {✓ Token fungerer: %s.}
+translate O WoodpeckerTokenRating {Puslespillvurdering %s.}
+translate O WoodpeckerTokenNoScope {Dette tokenet mangler puslespillet: les omfang: lag et med lenken ovenfor.}
+translate O WoodpeckerTokenInvalid {Lichess kjenner ikke til dette tokenet.}
+translate O WoodpeckerTokenUnchecked {Tokenet kunne ikke kontrolleres (ingen tilkobling?). Den skal brukes som den er.}
+translate O WoodpeckerTokenChecking {Sjekker tokenet...}
+translate O WoodpeckerTokenMissing {Ingen token? Det fungerer også, med puslespillvurderingen angitt ovenfor (Lichess-profil, puslespill). Nedlastingen går tregere og gåter du allerede har løst på Lichess kan dukke opp; med en token er det raskere.}
+translate O WoodpeckerPreset_automatic {Automatisk (enklere)}
+translate O WoodpeckerPreset_standard {Standard (anbefalt)}
+translate O WoodpeckerPreset_challenge {Utfordrende}
+translate O WoodpeckerPreset_tough {Tøff (for det meste over ditt nivå)}
+translate O WoodpeckerPreset_custom {Skikk...}
+translate O WoodpeckerPresetHelp_automatic {For det meste enkle taktikker, for å se dem med en gang: bokens første mål.}
+translate O WoodpeckerPresetHelp_standard {En fjerdedel lettere, de fleste rundt nivået ditt, noen få vanskeligere - andelen av bokens Lett- og Middels-seksjoner.}
+translate O WoodpeckerPresetHelp_challenge {Rundt og over nivået ditt, for sterke spillere (som bokens Avansert-seksjon).}
+translate O WoodpeckerPresetHelp_tough {Stort sett godt over nivået ditt, for sterke spillere som ønsker å strekke seg.}
+translate O WoodpeckerPresetHelp_custom {Velg andelen av hvert Lichess nivå selv.}
+translate O WoodpeckerPresetRating {Nivåene er i forhold til din Lichess puslespillvurdering (%s).}
+translate O WoodpeckerPresetNoRating {Nivåene er i forhold til din Lichess puslespillvurdering.}
+translate O WoodpeckerRatingAsk {Din Lichess puslespillvurdering}
+translate O WoodpeckerBadRating {Skriv inn din Lichess puslespillvurdering (400-3200): den er på Lichess-profilen din, under Puslespill.}
+translate O WoodpeckerPresetStated {Nivåene er i forhold til vurderingen du skrev inn (%s).}
+translate O WoodpeckerDataDir {Hakkespettmetode-datamappe (tom: Scids egen)}
+translate O WoodpeckerNoDataDir {Hakkespett-datamappen finnes ikke:\n%s\n\nEr stasjonen tilkoblet? Mappen er angitt i Alternativer > Ressurser.}
+translate O WoodpeckerDataDirMove {%d Hakkespettsett er i den forrige datamappen:\n%s\n\nFlytte dem til den nye?\n%s\n\nNei: den nye mappen starter tom og settene blir der de er.}
+translate O WoodpeckerDataDirHasSets {Den nye datamappen inneholder allerede %d sett (synkronisert fra en annen datamaskin?):\n%s\n\nScid bruker disse. Settene til forrige mappe blir i:\n%s}
+
+# Board screenshot
+menuText O ToolsScreenshot "Skjermbilde av bord" 0 \
+  {Lagre gjeldende tavleposisjon som et PNG-bilde}
+translate O ScreenshotTitle {Skjermbilde av bord}
+translate O ScreenshotFileType {PNG-bilder}
+translate O ScreenshotOverwrite {En fil med det navnet finnes allerede. Vil du overskrive det?}
+translate O ScreenshotError {Skjermbildet kunne ikke lagres.}
+translate O ScreenshotSaved {Skjermbilde av tavlen lagret:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -593,6 +827,9 @@ translate O Preview {Forhåndsvis}
 translate O Revert {Gjør om}
 translate O Rename {Gi nytt navn}
 translate O Save {Lagre}
+translate O Presets {Forhåndsinnstillinger}
+translate O SavePreset {Lagre forhåndsinnstilling for søk}
+translate O PresetName {Forhåndsinnstilt navn:}
 translate O Search {Søk}
 translate O Stop {Stopp}
 translate O Store {Lagre}
@@ -647,6 +884,8 @@ translate O Deleted {Slettet}
 translate O SearchResults {Søk i resultater}
 translate O OpeningTheDatabase {Åpningsdatabase}
 translate O Database {Database}
+translate O MenuDatabaseSlot {Base %d: %s}
+translate O MenuImportIntoSlot {inn i %d: %s}
 translate O Filter {Filter}
 translate O noGames {ingen partier}
 translate O allGames {alle partier}
@@ -663,6 +902,7 @@ translate O ImportStripComments {Fjern kommentarer fra importerte spill}
 translate O Clipbase {Klippbase}
 translate O NoWritableDatabases {Det er ingen skrivbare databaser åpne. Vennligst åpne eller opprett en database først.}
 translate O Imported {Importert}
+translate O Updated {Oppdatert}
 translate O Into {inn i}
 translate O Skipped {Hoppet over}
 translate O DuplicateGame {duplikatspill}
@@ -708,7 +948,7 @@ translate O PInfoMostWhite {Hyppigste åpning som hvit}
 translate O PInfoMostBlack {Hyppigste åpning som sort}
 translate O PInfoRating {Historisk rating}
 translate O PInfoBio {Biografi}
-translate O PInfoEditRatings {Edit Ratings} ;# ***
+translate O PInfoEditInfo {Rediger informasjon}
 translate O PInfoEloFile {Fil}
 
 # Tablebase information:
@@ -759,6 +999,8 @@ menuText O TreeOptFastmode "Rask modus" 0 {Rask modus for oppdateringer (ingen f
 menuText O TreeOptFastAndSlowmode "Rask og sakte modus" 0 {Rask modus og deretter sakte modus for oppdateringer}
 menuText O TreeOptStartStop "Automatisk forfriskende" 0 {Slår på automatisk oppdatering av trevinduet}
 menuText O TreeOptLock "Lås" 0 {Låser treet til nåværende database}
+menuText O TreeOptAutoLoadMask "Last inn siste maske automatisk" 0 \
+  {Åpne den sist brukte masken automatisk når et trevindu åpnes}
 menuText O TreeOptTraining "Trening" 0 {Slår av/på treningsmodus}
 menuText O TreeOptDepth "Flytte dybde" 0 {Antall halve trekk som skal vises i treet (1-4)}
 menuText O TreeOptAutosave "Autolagre hurtigbuffer" 0 \
@@ -778,6 +1020,8 @@ translate O TreeTrainingMoveNotInBase {Dette trekket er ikke i databasen.}
 translate O LockTree {Lås}
 translate O TreeDepth {Tredybde (halve bevegelser):}
 translate O TreeLocked {låst}
+translate O TreeTimingSearch {søk}
+translate O TreeTimingStats {statistikk}
 translate O TreeBest {Beste}
 translate O TreeBestGames {Idealtrepartier}
 translate O TreeFindAnyAnn {enhver kommentar}
@@ -909,33 +1153,24 @@ translate O PgnOptColumn "Kolonnestil (ett trekk per linje)"
 translate O PgnOptSpace "Mellomrom etter flyttetall"
 translate O PgnOptStripMarks "Fjern fargede ruter/pilkoder"
 translate O PgnOptBoldMainLine "Bruk fet tekst for hovedlinjebevegelser"
+translate O PgnOptCenter "Senter gjeldende trekk"
 
 # Analysis window:
-translate O AddVariation {Legg til variasjon}
 translate O AddAllVariations {Legg til alle varianter}
 translate O AddMove {Legg til trekk}
+translate O RemoveMove {Fjern Move}
 translate O Annotate {Annoter}
-translate O ShowAnalysisBoard {Vis analysetavle}
-translate O ShowInfo {Vis motorinfo}
 translate O FinishGame {Fullfør spillet}
-translate O FinishGameSlot2Warning {Motorspor 2 er allerede i bruk av et åpent analysevindu.\n\nFinish Game bruker motorspor 1 og 2 og kan ta kontroll over denne motoren. Fortsette?}
-translate O StopEngine {Stopp motoren}
 translate O StartEngine {Start motoren}
 translate O LockEngine {Lås motoren til gjeldende posisjon}
 translate O AnalysisCommand {Analysekommando}
 translate O PreviousChoices {Tidligere valg}
 translate O AnnotateTime {Tid mellom trekk i sekunder}
-translate O AnnotateWhich {Legg til variasjoner}
 translate O AnnotateAll {For trekk av begge sider}
-translate O AnnotateAllMoves {Merk alle trekk}
 translate O AnnotateWhite {Kun for hvite trekk}
 translate O AnnotateBlack {Kun for sorte trekk}
-translate O AnnotateBlundersOnly {Når game move er en åpenbar tabbe}
 translate O AnnotateBlundersOnlyScoreChange {Analyse rapporterer feil, med poengsendringer fra/til:}
-translate O BlundersThreshold {Terskel}
-translate O ScoreAllMoves {Score all moves}
 translate O LowPriority {Low CPU priority} ;# ***
-translate O ClickHereToSeeMoves {Klikk her for å se trekk}
 translate O ConfigureInformant {Informant}
 translate O Informant!? {Interessant trekk}
 translate O Informant? {Dårlig trekk}
@@ -945,8 +1180,6 @@ translate O Informant+= {Hvit har en liten fordel}
 translate O Informant+/- {Hvit har en moderat fordel}
 translate O Informant+- {Hvit har en avgjørende fordel}
 translate O Informant+-- {Hvit har en knusende fordel}
-translate O AutoComment {Automatisk kommentar}
-translate O AutoCommentTooltip {Generer AI-kommentarer for gjeldende stilling}
 translate O AnalysisAutoCommentTooltip {Generer AI-kommentarer for hele spillet}
 translate O MoveLabelBest {Best}
 translate O MoveLabelExcellent {Utmerket}
@@ -981,9 +1214,9 @@ translate O ReviewVarLines {Varianter som skal skrives}
 translate O ReviewVarCp {Variantmargin (cp)}
 translate O ReviewMoveWait {Vent på vurderingsdybden}
 translate O ReviewMovetime {Tidsgrense (ms)}
+translate O ReviewCloudEval {Cloud pre-pass}
+translate O ReviewEstimatedRating {prestasjonsvurdering (fra dette partiet)}
 translate O ReviewOpeningMoves {Åpningsbevegelser}
-translate O StopNow {Stop now}
-translate O StopAfterThisGame {Stop after this game}
 translate O ReviewFromPreset {%s (fra motorprofilen)}
 translate O ReviewProgress {Vurderer stilling %s av %s}
 translate O ReviewWaitForDepth {Venter på dybde %s}
@@ -1000,7 +1233,7 @@ translate O ReviewCoachLevelLabel {Nivå}
 translate O ReviewCoachOpeningLabel {Åpning}
 translate O ReviewCoachPhase {beveger seg %d-%d - nøyaktighet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate O ReviewReportMarker {Spillanmeldelse}
-translate O ReviewReportSide {%s: %s%% nøyaktighet, ACPL %d, estimert Elo %d}
+translate O ReviewReportSide {%s: %s%% nøyaktighet, ACPL %d}
 translate O ReviewReportLabels {%s etiketter: %s}
 translate O ReviewReportKeyMoments {Viktige øyeblikk: %s}
 translate O ReviewReportPhases {Faser: %s}
@@ -1017,6 +1250,25 @@ translate O OtherBookMoves {Motstanderens bok}
 translate O OtherBookMovesTooltip {Trekk som motstanderen har et svar på}
 translate O Alphabetical {Alfabetisk}
 translate O BookCount {Bøker}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate O ObrBookMove {Flytte}
+translate O ObrBookGames {Spill}
+translate O ObrBookFrequency {Hyppighet}
+translate O ObrBookScore {Score}
+translate O ObrBookWDB {W/D/B %}
+translate O ObrBookElo {Elo}
+translate O ObrBookPerf {Perf}
+translate O ObrBookNoStats {(ingen statistikk)}
+translate O ObrBookDetail {%s  %d spill (frekvens %.1f%%): +%d =%d -%d (Hvit/Remis/Sort) poengsum %.1f%%  Elo %s  Perf %s  farge %s  flagg 0x%02X}
+translate O ObrColourRed {rød}
+translate O ObrColourBlue {blå}
+translate O ObrColourGreen {grønn}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate O CtgChooseSource {Velg CTG-boken (.ctg): dens .cto- og .ctb-filer må være i samme mappe}
+translate O CtgChooseDest {Velg hvor du vil lagre OBR-boken (.obr)}
+translate O CtgConverting {Konvertering}
+translate O CtgConvertDone {Boken er lagret:}
 
 # Configure Engines dialog:
 translate O EngineList {Konfigurer motorer}
@@ -1043,6 +1295,17 @@ translate O EngineClone {Lag en kopi av gjeldende motor}
 translate O EngineDuplicate {Dupliser}
 translate O EngineDelete {Slett gjeldende motor}
 translate O EngineOpenWindow {Åpne motorvinduet}
+translate O EngineShortcut {Snarvei}
+translate O EngineShortcutNone {Ingen}
+translate O EngineShortcutWindow {Vindu %s (%s)}
+translate O EngineShortcutKeys {Snarveistaster}
+translate O EngineShortcutKeysHelp {Velg nøkkelen som starter hvert motorvindu. Trykk Endre... og deretter tastekombinasjonen du ønsker. En nøkkel som allerede er brukt av en annen kommando, blir avvist.}
+translate O EngineShortcutChange {Endre...}
+translate O EngineShortcutReset {Tilbakestill til F2 og F3}
+translate O EngineShortcutPress {Trykk på den nye tastekombinasjonen for Engine Window %s.\nEscape avbryter.}
+translate O EngineShortcutInUse {Nøkkelen %s brukes allerede av en annen kommando. Velg en annen.}
+translate O EngineShortcutUnsafe {Velg en funksjonstast, eller en tastekombinasjon som inkluderer Ctrl, Alt eller Kommando.}
+translate O EngineShortcutReserved {Denne nøkkelen er reservert av operativsystemet eller ved tekstredigering. Velg en annen.}
 
 # PGN window menus:
 menuText O PgnFile "Fil" 0
@@ -1059,6 +1322,7 @@ menuText O PgnOptColumn "Bruk kolonner (ett trekk per linje)" 0
 menuText O PgnOptSpace "Mellomrom etter trekknummer" 0
 menuText O PgnOptStripMarks "Fjern fargekoder" 0
 menuText O PgnOptBoldMainLine "Use Bold Text for Main Line Moves" 4 ;# ***
+menuText O PgnOptCenter "Senter gjeldende trekk" 7
 menuText O PgnColor "Farger" 0
 menuText O PgnColorHeader "Header..." 0
 menuText O PgnColorAnno "Annotasjoner..." 0
@@ -1142,7 +1406,6 @@ translate O GameLength {Partilengde}
 translate O FindGamesWith {Finn partier merket med...}
 translate O StdStart {Vanlig utgangsstilling}
 translate O Promotions {Forfremmelser}
-translate O Comments {Kommentarer}
 translate O Variations {Variasjoner}
 translate O Annotations {Annotasjoner}
 translate O DeleteFlag {Slettet}
@@ -1236,6 +1499,8 @@ translate O GsortStore {Lager}
 translate O GsortLoad {Laste}
 
 # menu shown with right mouse button down on game list.
+translate O GlistRemoveSelectedFromFilter {Fjern valgte spill fra filter}
+translate O GlistExportSelected {Eksporter utvalgte spill...}
 translate O GlistRemoveThisGameFromFilter  {Fjern dette spillet fra Filter}
 translate O GlistRemoveGameAndAboveFromFilter  {Fjern spillet (og alt over det) fra Filter}
 translate O GlistRemoveGameAndBelowFromFilter  {Fjern spillet (og alt under det) fra Filter}
@@ -1367,6 +1632,9 @@ translate O Diagram {Diagram} ;# ***
 # Board search:
 translate O BoardSearch {Stillingsøk}
 translate O FilterOperation {Operasjoner på gjeldende filter:}
+translate O SearchAllOpenDatabases {Alle åpne databaser}
+translate O SearchAllSkipped {Søket stoppet etter en feil. %d åpne database(r) ble ikke søkt.}
+translate O SearchResultGone {Partiet dette resultatet kommer fra, finnes ikke lenger i den databasen.}
 translate O FilterAnd {AND (Kun på filter)}
 translate O FilterOr {OR (Legg til filter)}
 translate O FilterIgnore {IGNORE (Nullstill filter)}
@@ -1377,6 +1645,10 @@ translate O SearchBoardFiles {Kolonner (samme kvalitet, alle bønder på samme k
 translate O SearchBoardAny {Alle (samme kvalitet, bønder og brikker hvor som helst)}
 translate O SearchInRefDatabase {Søk i basen}
 translate O LookInVars {Søk i variasjoner}
+
+# Moves search:
+translate O MovesSearchHint {SAN beveger seg i rekkefølge, f.eks. e4 e5 Nf3. "?" matcher ethvert enkelt trekk.}
+translate O LastMoveIsMate {Siste trekk er kompis}
 
 # Material search:
 translate O MaterialSearch {Kvalitetssøk}
@@ -1428,6 +1700,7 @@ translate O PatternDarkFian {Dark-Square Fianchettos (Bishop-b2 vs. Bishop-g7)} 
 translate O PatternFourFian {Four Fianchettos (Bishops on b2,g2,b7,g7)} ;# ***
 
 # Game saving:
+translate O SaveExtraTagsHint {Ekstra tagger: (eksempelformat: Annotator "Anand, V")}
 translate O Today {I dag}
 translate O ClassifyGame {Klassifiser parti}
 
@@ -1618,6 +1891,7 @@ translate O NameEditSelect {Partier som skal redigeres}
 translate O NameEditReplace {Erstatt}
 translate O NameEditWith {med}
 translate O NameEditMatches {Treff: Trykk Ctrl+1 til Ctrl+9 for å velge}
+translate O NameEditWildcard {Jokertegn for navn: * = alle tegn (1* = starter med 1, *Whelan = slutter med Whelan)}
 
 # Check games window:
 translate O CheckGames {Sjekk spill}
@@ -1666,6 +1940,17 @@ translate O IndentVariations {Rykk inn variasjoner}
 translate O ExportColumnStyle {Bruk kolonner (ett trekk per linje)}
 translate O ExportSymbolStyle {Symbolnotasjoner}
 translate O ExportStripMarks {Fjern alle fargekoder og piler fra kommentarer?}
+translate O OptionsExportEol {Linjeavslutninger:}
+translate O OptionsExportEolNative {Innfødt}
+translate O OptionsPGNExport {PGN-eksport}
+translate O OptionsTagOrderIntro {Rekkefølgen på de gjenværende PGN-taggene når du skriver et spill. Seven Tag Roster skrives alltid først, i henhold til PGN-standarden.}
+translate O OptionsTagOrderStr {Seven Tag Roster (fast): Event, Site, Date, Round, White, Black, Result}
+translate O OptionsTagOrderWhite {Hvit vurdering}
+translate O OptionsTagOrderBlack {Svart vurdering}
+translate O OptionsTagOrderOthers {Andre tagger}
+translate O OptionsTagOrderSort {Sorter andre tagger alfabetisk (ellers opprinnelig rekkefølge)}
+translate O Up {Opp}
+translate O Down {Ned}
 
 # Goto game/move dialogs:
 translate O LoadGameNumber {Angi partinummer som skal lastes inn:}
@@ -1858,12 +2143,19 @@ translate O ChooseTrainingBase {Velg treningsgrunnlag}
 translate O Thinking {Tenker}
 translate O AnalyzeDone {Analysen er utført}
 translate O WinWonGame {Vinn vunnet spill}
+translate O TacticsEngineStartFail {Kunne ikke starte taktikkmotoren: %s}
+translate O TacticsEngineGone {Taktikkmotoren stoppet: %s}
+translate O TacticsNoAssessment {Motoren ga ingen vurdering for denne stillingen}
 translate O Lines {Linjer}
 translate O ConfigureUCIengine {Konfigurer UCI-motoren}
 translate O SpecificOpening {Spesifikk åpning}
 translate O StartNewGame {Start nytt spill}
 translate O Opening {Åpning}
 translate O StartFromCurrentPosition {Start fra nåværende posisjon}
+translate O ShowDigitalClock {Show digital clock}
+translate O ClockFromGame {Start from the time recorded in the game}
+translate O ClocksContinued {Clocks continued from the game}
+translate O ClocksRestarted {Clocks restarted}
 translate O FixedDepth {Fast dybde}
 translate O Nodes {Noder} 
 translate O Depth {Dybde}
@@ -1875,9 +2167,6 @@ translate O TimeBonus {Tid + bonus}
 translate O TimeMin {min}
 translate O TimeSec {sek}
 translate O AllExercisesDone {Alle øvelser utført}
-translate O MoveOutOfBook {Flytt ut av boken}
-translate O LastBookMove {Siste boktrekk}
-translate O AnnotateSeveralGames {Kommenter flere spill\fra gjeldende til:}
 translate O FindOpeningErrors {Finn åpningsfeil}
 translate O MarkTacticalExercises {Merk taktiske øvelser}
 translate O UseBook {Bruk bok}
@@ -1885,16 +2174,10 @@ translate O MultiPV {Flere varianter}
 translate O Hash {Hash-minne}
 translate O OwnBook {Bruk motorbok}
 translate O BookFile {Åpningsbok}
-translate O AnnotateVariations {Kommenter varianter}
-translate O AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate O ShortAnnotations {Korte merknader}
-translate O addAnnotatorTag {Legg til annotator-tag}
 translate O AddScoreToShortAnnotations {Legg poengsum til korte merknader}
 translate O AddScoreToAllMoves {Legg til poengsum til alle trekk}
 translate O Export {Eksport}
 translate O BookPartiallyLoaded {Boken er delvis lastet}
-translate O Calvar {Beregning av variasjoner}
-translate O ConfigureCalvar {Konfigurasjon}
 # Opening names used in tacgame.tcl
 translate O Reti {Reti}
 translate O English {engelsk}
@@ -1999,25 +2282,6 @@ translate O FICSTerminalColor {Terminalfarge}
 translate O FICSTextColor {Tekstfarge}
 
 # Game review
-translate O GameReview {Spillanmeldelse}
-translate O GameReviewTimeExtended {Tid forlenget}
-translate O GameReviewMargin {Feilmargin}
-translate O GameReviewAutoContinue {Autofortsett når bevegelsen er riktig}
-translate O GameReviewReCalculate {Bruk forlenget tid}
-translate O GameReviewAnalyzingMovePlayedDuringTheGame {Analyserer trekk som er spilt i løpet av spillet}
-translate O GameReviewAnalyzingThePosition {Analyserer posisjonen}
-translate O GameReviewEnterYourMove {Skriv inn ditt trekk}
-translate O GameReviewCheckingYourMove {Sjekker flyttingen din}
-translate O GameReviewYourMoveWasAnalyzed {Trekningen din ble analysert}
-translate O GameReviewYouPlayedSameMove {Du spilte samme trekk som i kampen}
-translate O GameReviewScoreOfYourMove {Poengsummen for trekket ditt}
-translate O GameReviewGameMoveScore {Spillbevegelsens poengsum}
-translate O GameReviewEngineScore {Motorens poengsum}
-translate O GameReviewYouPlayedLikeTheEngine {Du spilte som motoren}
-translate O GameReviewNotEngineMoveButGoodMove {Ikke motorbevegelsen, men er også et godt trekk}
-translate O GameReviewMoveNotGood {Dette trekket er ikke bra, poengsum er}
-translate O GameReviewMovesPlayedLike {Bevegelser spilt som}
-translate O GameReviewMovesPlayedEngine {Bevegelser spilt som motor}
 
 # Correspondence Chess Dialogs:
 translate O CCDlgCGeneraloptions {Generelle alternativer}
@@ -2043,9 +2307,6 @@ translate O IESending {Flytt sendt for}
 translate O IESynchronise {Synkroniser}
 translate O IERotate  {Rotere}
 translate O IEUnableToStart {Kan ikke starte Input Engine:}
-
-# Calculation of Variations
-translate O DoneWithPosition {Ferdig med posisjon}
 
 translate O Board {Borde}
 translate O showGameInfo {Vis spillinformasjon}
@@ -2095,6 +2356,23 @@ translate O ImportPGN {Importer PGN-spill}
 translate O ImportingFiles {Importerer PGN-filer inn}
 translate O ImportingFrom {Importerer fra}
 translate O ImportingIn {Importer spill inn}
+translate O ChessBaseDatabases {ChessBase databaser}
+translate O ConvertFolderTitle {Konverter en mappe til Scid-databaser}
+translate O SourceFolder {Kilde mappe:}
+translate O DestinationFolder {Destinasjonsmappe:}
+translate O KeepFolderStructure {Behold mappestrukturen}
+translate O KeepFolderStructureHelp {Hver undermappe av kilden får samme undermappe i destinasjonen.}
+translate O AllInOneFolder {Alt i én mappe}
+translate O AllInOneFolderHelp {Hver database går rett inn i målmappen; gjentatte navn får _2, _3...}
+translate O ConvertFolderNote {Hver .pgn-, .2cbh- og .cbh-fil, inkludert undermapper, blir en ny Scid-database (.si5). Databaser som allerede er i destinasjonen blir stående urørt.}
+translate O Convert {Konvertere}
+translate O ChooseBothFolders {Velg en eksisterende kildemappe og en eksisterende målmappe.}
+translate O AlreadyExistsSkipped {hoppet over, eksisterer allerede}
+translate O CannotRemoveFile {Kunne ikke fjerne en delvis databasefil:}
+translate O ConvertFolderDone {Databaser opprettet: %d, hoppet over: %d, mislyktes: %d.}
+translate O PgnAndChessBase {PGN- og ChessBase-filer}
+translate O ImportErrorsWarnings {Feil/advarsler:}
+translate O NoImportErrorsWarnings {uten feil eller advarsler.}
 translate O UseLastTag {Bruk siste\nspillets tagger}
 translate O Random {Tilfeldig}
 translate O BackToMainline {Gå tilbake til hovedlinjen}
@@ -2127,7 +2405,6 @@ translate O BatchAnnotate {Batch Annotate}
 translate O BatchEngineSelection {Motorvalg}
 translate O BatchChessEngine {Sjakkmotor:}
 translate O BatchNumberOfInstances {Antall forekomster:}
-translate O BatchGameReview {Spillanmeldelse}
 translate O BatchTimePerMove {Tid per trekk (sek):}
 translate O BatchAnnotateBlunders {Merk kun feil}
 translate O BatchBlunderThreshold {Bommertsgrense:}
@@ -2171,6 +2448,10 @@ translate O ICCFConnect {Koble til}
 translate O ICCFClose {Lukke}
 translate O ICCFUpdateGames {Oppdater spill}
 translate O ICCFSendMoves {Send trekk}
+translate O ICCFEvaluate {Evaluere}
+translate O ICCFEvaluating {Evaluerer spillet %s av %s...}
+translate O ICCFEvaluated {Evaluert: %s trekk lagt til, %s hoppet over, %s mislyktes}
+translate O ICCFEvaluateNoEngine {Ingen motor er tilgjengelig. Tilordne en motor til F2-snarveien i Konfigurer motorer først.}
 translate O ICCFYourMessage {Din melding}
 translate O ICCFGameID {Spill}
 translate O ICCFOpponent {Motstander}
@@ -2207,6 +2488,10 @@ translate O LSSConnect {Koble til}
 translate O LSSClose {Lukke}
 translate O LSSUpdateGames {Oppdater spill}
 translate O LSSSendMoves {Send trekk}
+translate O LSSEvaluate {Evaluere}
+translate O LSSEvaluating {Evaluerer spillet %s av %s...}
+translate O LSSEvaluated {Evaluert: %s trekk lagt til, %s hoppet over, %s mislyktes}
+translate O LSSEvaluateNoEngine {Ingen motor er tilgjengelig. Tilordne en motor til F2-snarveien i Konfigurer motorer først.}
 translate O LSSGamesList {Spillliste}
 translate O LSSOpponentMessage {Motstanders melding}
 translate O LSSYourMessage {Din melding}
@@ -2247,18 +2532,25 @@ translate O RtfImportError {Feil ved import av RTF-fil}
 translate O RtfNotScidFile {Denne filen ble ikke eksportert av scidCommunity med kommentarformatering, eller den er ødelagt.}
 translate O RtfImportSuccess {Spillet ble importert til utklippstavledatabasen.}
 translate O RtfImportSuccessMulti {%d spill ble importert til utklippstavledatabasen.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate O ReviewProgressTitle {Gjennomgå fremdriften}
 translate O ReviewProgressIdle {Ingen gjennomgang kjører}
 translate O ReviewProgressGameOf {spill %s av %s}
 translate O ReviewProgressEngineWindow {Motorvinduer %s}
-translate O ReviewProgressAnalysisPane {Analysepaneler %s}
 translate O ReviewProgressRapid {Rask merknad}
 translate O FinishGameGameChanged {spillet endret seg mens Finish Game kjørte; ingenting ble skrevet}
 translate O FinishGameAtEnd {Fullfør Spillet starter fra slutten av hovedlinjen; gå til slutten av spillet først}
+# CQL search:
+translate O CQLQuery {CQL-spørring}
+translate O CQLQueryHint {CQL-spørring, f.eks. cql() mate eller cql(:gamenumber 1 10) K. Ctrl+Enter søker.}
+translate O CQLQueryEmpty {Skriv inn en CQL-spørring før du søker.}
+translate O CQLSearchFailed {CQL-søket mislyktes:}
+translate O CQLUnreadableGames {%d parti(er) kunne ikke leses}
+}
+# end of english.tcl
 
 
 ############################################################

@@ -61,8 +61,6 @@ menuText Z EditFirst "Fanya Tofauti ya Kwanza" 5 \
   {Tangaza tofauti ili uwe wa kwanza kwenye orodha}
 menuText Z EditMain "Kuza Tofauti kwa Mstari Mkuu" 21 \
   {Kuza tofauti kuwa mstari mkuu}
-menuText Z EditTrial "Jaribu Tofauti" 0 \
-  {Anza/simamisha hali ya majaribio, kwa ajili ya kujaribu wazo ubaoni}
 menuText Z EditStrip "Ukanda" 3 {Ondoa maoni au tofauti kutoka kwa mchezo huu}
 menuText Z EditUndo "Tendua" 0 {Tendua mabadiliko ya mchezo uliopita}
 menuText Z EditRedo "Rudia" 0 {Rudia mabadiliko ya mchezo uliopita}
@@ -123,10 +121,13 @@ menuText Z PlayTournament "Cheza Mashindano..." 0 \
 # Search Menu:
 menuText Z Search "Tafuta" 0
 menuText Z SearchReset "Weka upya Kichujio" 0 {Weka upya kichujio ili michezo yote ijumuishwe}
+menuText Z SearchResetAll "Weka upya Vichujio katika Hifadhidata Zote Zilizofunguliwa" 0 {Jumuisha kila mchezo kwenye kichujio cha kila hifadhidata}
 menuText Z SearchNegate "Punguza Kichujio" 0 {Punguza kichujio ili kujumuisha michezo isiyojumuishwa pekee}
 menuText Z SearchCurrent "Bodi ya Sasa..." 0 {Tafuta nafasi ya sasa ya bodi}
 menuText Z SearchHeader "Kijajuu..." 0 {Tafuta kwa Kichwa (mchezaji, tukio, nk) habari}
 menuText Z SearchMaterial "Nyenzo/Muundo..." 0 {Tafuta muundo wa nyenzo au ubao}
+menuText Z SearchMoves "Inasonga..." 0 {Tafuta mlolongo wa hatua katika mstari kuu}
+menuText Z SearchCQL "CQL..." 0 {Tafuta kwa hoja ya Chess Query Language}
 menuText Z SearchComments "Tafuta Maoni..." 0 {Tafuta maoni ya michezo kwenye kichujio cha sasa}
 menuText Z SearchUsing "Kwa kutumia Faili ya Utafutaji..." 0 {Tafuta kwa kutumia faili ya SearchOptions}
 
@@ -206,14 +207,13 @@ menuText Z ToolsTracker "Kifuatilia Kipande"  6 {Fungua dirisha la Tracker ya ki
 menuText Z ToolsTraining "Mafunzo"  0 {Vyombo vya mafunzo (mbinu, fursa, ...)}
 menuText Z ToolsPlayVsEngine "Cheza dhidi ya Injini"  0 {Cheza mchezo dhidi ya injini ya chess}
 menuText Z ToolsTrainOpenings "Ufunguzi"  0 {Treni na repertoire}
-menuText Z ToolsTrainReviewGame "Kagua mchezo"  0 {Nadhani hatua zinazochezwa katika mchezo}
 menuText Z ToolsTrainTactics "Mbinu"  0 {Tatua mbinu}
-menuText Z ToolsTrainCalvar "Uhesabuji wa tofauti"  0 {Uhesabuji wa mafunzo ya tofauti}
 menuText Z ToolsTrainFindBestMove "Tafuta hoja bora zaidi"  0 {Tafuta hoja bora zaidi}
 menuText Z ToolsTrainFics "Cheza kwenye FICS"  0 {Cheza kwenye freechess.org}
 menuText Z ToolsEngineTournament "Mashindano ya injini"  0 {Anzisha mashindano kati ya injini za chess}
 menuText Z ToolsTimeAnalysis "Uchambuzi wa Wakati" 0 {Onyesha grafu ya saa ya mchezo wa sasa}
 menuText Z ToolsBookTuning "Urekebishaji wa kitabu" 0 {Urekebishaji wa kitabu}
+menuText Z ToolsCtgConvert "Badilisha CTG to OBR..." 0 {Badilisha kitabu cha ChessBase CTG kuwa kitabu cha OpenBook Rich (.obr).}
 menuText Z ToolsRapidAnnotate "Dokeza kutoka kwa grafu ya alama" 0 {Andika tathmini na maelezo ya grafu ya alama ya injini kwenye mchezo wa sasa (Ctrl+Shift+A)}
 menuText Z ToolsDownloadTWIC "Pakua Michezo ya TWIC" 0 {Pakua michezo ya hivi punde ya The Week In Chess (TWIC).}
 menuText Z ToolsConnectHardware "Unganisha Vifaa" 8 {Unganisha maunzi ya nje}
@@ -248,6 +248,8 @@ menuText Z ToolsExpFilterRTF "Hamisha Kichujio hadi Faili ya RTF..." 17 \
 menuText Z ToolsImportOne "Ingiza Mchezo Mmoja wa PGN..." 0 \
   {Ingiza mchezo kutoka kwa maandishi ya PGN}
 menuText Z ToolsImportFile "Ingiza Michezo kutoka kwa Faili za PGN..." 7 {Ingiza michezo kutoka kwa faili za PGN}
+menuText Z ToolsConvertFolder "Badilisha Folda kuwa Hifadhidata za Scid..." 0 \
+  {Unda hifadhidata ya Scid kutoka kwa kila faili ya PGN na ChessBase kwenye folda}
 menuText Z FileImportRTF "Ingiza Mchezo wa RTF..." 0 \
   {Ingiza mchezo kutoka kwa faili ya RTF iliyoundwa na scidCommunity}
 menuText Z ToolsStartEngine1 "Anza injini 1" 13  {Anza injini 1}
@@ -257,6 +259,7 @@ menuText Z ToolsCaptureBoard "Nasa Bodi ya Sasa..." 5  {Hifadhi ubao wa sasa kam
 # Play menu
 menuText Z Play "Cheza" 0
 menuText Z LichessPuzzles "Mafumbo ya Lichess" 0 {Tatua mafumbo ya Lichess kwa maingiliano}
+menuText Z Woodpecker "Mbinu ya Kigogo" 0 {Mbinu za mafunzo katika mizunguko: seti sawa, haraka kila wakati}
 
 # --- Correspondence Chess
 menuText Z CCResign "Kujiuzulu" 1 {Kujiuzulu (sio kupitia barua pepe)}
@@ -273,6 +276,8 @@ translate Z OptionsBGW {Chagua muundo wa miraba}
 translate Z OptionsBoardGraphicsText {Chagua faili za picha za miraba nyeupe na nyeusi:}
 menuText Z OptionsBoardNames "Majina yangu ya wachezaji..." 0 {Hariri majina ya wachezaji wangu}
 menuText Z OptionsExport "Inasafirisha nje" 0 {Badilisha chaguo za kuhamisha maandishi}
+menuText Z OptionsExportPGNText "Nakala ya faili ( PGN)." 0
+menuText Z OptionsExportHTMLText "Nakala ya faili ya HTML" 0
 menuText Z OptionsFonts "Fonti" 0 {Badilisha fonti}
 menuText Z OptionsFontsRegular "Kawaida" 0 {Badilisha fonti ya kawaida}
 menuText Z OptionsFontsMenu "Menyu" 0 {Badilisha fonti ya menyu}
@@ -316,6 +321,7 @@ menuText Z OptionsMovesGlossOfDanger "Mwangaza wa Hatari Wenye Msimbo wa Rangi" 
 translate Z OptionsGlistWheelRows {Safu kwa kila noti ya gurudumu}
 translate Z OptionsMovesTreeDepth {Dirisha Chaguomsingi la Kusogeza kwa Miti}
 translate Z OptionsMovesEnginePvLength {Urefu wa onyesho la PV ya injini}
+translate Z OptionsMovesEngineHistory {Onyesha historia ya utafutaji wa injini}
 menuText Z OptionsNumbers "Muundo wa Nambari" 0 {Chagua muundo wa nambari}
 menuText Z OptionsTheme "Mandhari" 0 {Badilisha mwonekano wa kiolesura}
 menuText Z OptionsWindows "Windows" 0 {Chaguzi za dirisha}
@@ -324,6 +330,7 @@ menuText Z OptionsResources "Rasilimali..." 0 {Chagua faili za rasilimali na fol
 menuText Z OptionsWindowsDock "Dirisha la kizimbani" 0 {Madirisha ya kituo (inahitaji kuanza tena)}
 menuText Z OptionsWindowsSaveLayout "Hifadhi mpangilio" 0 {Hifadhi mpangilio}
 menuText Z OptionsWindowsRestoreLayout "Rejesha mpangilio" 0 {Rejesha mpangilio}
+menuText Z OptionsLayoutDefault "1 (chaguo-msingi)" 0
 menuText Z OptionsWindowsShowGameInfo "Onyesha habari za mchezo" 0 {Onyesha habari za mchezo}
 menuText Z OptionsWindowsAutoLoadLayout "Pakia mpangilio wa kwanza kiotomatiki" 0 {Pakia mpangilio wa kwanza kiotomatiki wakati wa kuanza}
 menuText Z OptionsECO "Faili ya ECO" 7 {Pakia faili ya uainishaji wa ECO}
@@ -457,11 +464,11 @@ translate Z LichessPuzzlesViewSolution {Tazama Suluhisho}
 translate Z LichessPuzzlesHintMsg {Angalia kipande kwenye %s.}
 translate Z LichessPuzzlesSolutionMsg {Suluhisho:\n%s}
 translate Z LichessPuzzlesDifficulty {Ugumu:}
-translate Z LichessPuzzlesDiffEasiest {Rahisi zaidi}
-translate Z LichessPuzzlesDiffEasiestThenNormal {Rahisi zaidi, basi kawaida}
+translate Z LichessPuzzlesDiffEasiest {Rahisi kabisa}
+translate Z LichessPuzzlesDiffEasier {Rahisi zaidi}
 translate Z LichessPuzzlesDiffNormal {Kawaida}
-translate Z LichessPuzzlesDiffNormalThenHardest {Kawaida, basi ngumu zaidi}
-translate Z LichessPuzzlesDiffHardest {Ngumu zaidi}
+translate Z LichessPuzzlesDiffHarder {Ngumu zaidi}
+translate Z LichessPuzzlesDiffHardest {Ngumu kabisa}
 translate Z LichessPuzzlesColor {Cheza kama:}
 translate Z LichessPuzzlesNextColor {Rangi inayofuata ya fumbo:}
 translate Z LichessPuzzlesSideToMove {Upande wa kusonga}
@@ -476,6 +483,233 @@ translate Z LichessPuzzlesClock {Saa}
 translate Z LichessPuzzlesRated {Imekadiriwa}
 translate Z LichessPuzzlesGame {Mchezo}
 translate Z LichessPuzzlesNoNew {Hakuna mafumbo mapya yaliyopatikana kwa mipangilio hii.\n\nJaribu kubadilisha mandhari, ugumu au rangi ya mafumbo.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate Z WoodpeckerTitle {Mbinu ya Kigogo}
+translate Z WoodpeckerColName {Weka}
+translate Z WoodpeckerColExercises {Mazoezi}
+translate Z WoodpeckerColCycle {Mzunguko}
+translate Z WoodpeckerColProgress {Mzunguko huu}
+translate Z WoodpeckerColLast {Kikao cha mwisho}
+translate Z WoodpeckerColDays {Siku}
+translate Z WoodpeckerColTime {Muda wa kutatua}
+translate Z WoodpeckerColResults {kutatuliwa/imeshindwa}
+translate Z WoodpeckerColPct {Alama}
+translate Z WoodpeckerColDate {Tarehe}
+translate Z WoodpeckerColDuration {Muda}
+translate Z WoodpeckerColPoints {Pointi}
+translate Z WoodpeckerNew {Seti mpya...}
+translate Z WoodpeckerOpenDatabase {Fungua Hifadhidata ya Mafumbo}
+translate Z WoodpeckerTrain {Treni}
+translate Z WoodpeckerEvaluate {Tathmini...}
+translate Z WoodpeckerStats {Takwimu}
+translate Z WoodpeckerDelete {Futa}
+translate Z WoodpeckerContinue {Endelea (Ingiza)}
+translate Z WoodpeckerSessionOptions {Kikao}
+translate Z WoodpeckerAutoPause {Pumzika baada ya kila zoezi}
+translate Z WoodpeckerNoIdlePause {Usisitishe wakati bila kazi (saa inaendelea kukimbia)}
+translate Z WoodpeckerPausedAfter {Imetulia baada ya zoezi hilo. Hatua kupitia suluhisho, kisha bonyeza Endelea (Ingiza).}
+translate Z WoodpeckerPause {Sitisha}
+translate Z WoodpeckerResume {Endelea}
+translate Z WoodpeckerEnd {Maliza kipindi}
+translate Z WoodpeckerNoSets {Bado hujaweka: bonyeza Seti Mpya ili kuanza na mafumbo yaliyojumuishwa na Scid, ili kupakua zaidi kutoka Lichess, au kutumia kitabu cha PGN.}
+translate Z WoodpeckerUnrated {%d kati ya %d mazoezi hayana ! / !! alama: tathmini seti ili kupata bonasi hizo (vipindi vya awali vinarudiwa pia).}
+translate Z WoodpeckerCycleOver {Mzunguko %d umekamilika. Pumzika hadi %s, kisha mzunguko unaofuata uanze, na nusu ya siku.}
+translate Z WoodpeckerCycleLine {Mzunguko %d: %d/%d imekamilika, %d siku zilizopangwa, tarehe ya mwisho %s.}
+translate Z WoodpeckerQuotaLine {Leo: %d kati ya %d mazoezi.}
+translate Z WoodpeckerQuotaRaised {Uko nyuma kidogo: lengo la leo ni %d badala ya %d.}
+translate Z WoodpeckerDeadlineMoved {Baada ya mapumziko tarehe ya mwisho ilisogezwa kwa siku %d, hadi %s; lengo la kila siku ni %d.}
+translate Z WoodpeckerOverStretch {Mzunguko umefikia mara mbili urefu wake uliopangwa: tarehe ya mwisho inakaa %s na lengo la kila siku ni %d.}
+translate Z WoodpeckerDeleteAsk {Ungependa kufuta seti "%s" iliyo na hifadhidata na takwimu zake?}
+translate Z WoodpeckerNewTitle {Seti mpya ya Kigogo}
+translate Z WoodpeckerName {Jina}
+translate Z WoodpeckerFromLichess {Mafumbo kutoka Lichess}
+translate Z WoodpeckerFromPuzzles {Mafumbo yaliyojumuishwa na Scid (mafumbo ya daraja la Lichess)}
+translate Z WoodpeckerAdvanced {Advanced}
+translate Z WoodpeckerUseLichess {Pata mafumbo kutoka kwa Lichess badala ya seti zilizojumuishwa}
+translate Z WoodpeckerPicking {Kuchagua mafumbo...}
+translate Z WoodpeckerShortAsk {Pekee %d ya %d mafumbo yaliyoombwa yamesalia katika kiwango chako kati ya yale yaliyojumuishwa na Scid.
+
+Pakua nyingine %d kutoka kwa Lichess?
+
+Hapana: seti imeundwa na mafumbo yaliyopatikana.}
+translate Z WoodpeckerNoPuzzles {Hakuna fumbo lililosalia kwa kiwango hiki, mada na upande huu.}
+translate Z WoodpeckerCount {Mazoezi}
+translate Z WoodpeckerDifficulty {Ugumu}
+translate Z WoodpeckerTheme {Mandhari}
+translate Z WoodpeckerThemeMix {Imechanganywa (inapendekezwa)}
+translate Z WoodpeckerColor {Upande}
+translate Z WoodpeckerColor_both {Zote mbili}
+translate Z WoodpeckerColor_white {Nyeupe}
+translate Z WoodpeckerColor_black {Nyeusi}
+translate Z WoodpeckerToken {Ishara ya Lichess}
+translate Z WoodpeckerFromFile {PGN au hifadhidata ya Scid (k.m. kitabu)}
+translate Z WoodpeckerFileHelp {Kila mchezo unaoanza kutoka kwa nafasi ya kuweka inakuwa zoezi: mstari wake kuu ni suluhisho, tofauti hupuuzwa. Ya mwandishi! na !! huhifadhiwa.}
+translate Z WoodpeckerDays1 {Mzunguko wa kwanza (siku)}
+translate Z WoodpeckerRestDays {Pumzika kati ya mizunguko (siku)}
+translate Z WoodpeckerDaysHelp {Kila mzunguko wa baadaye hupata nusu ya siku za ule uliopita: lengo ni kupunguza nusu ya muda wa kutatua kila mzunguko.}
+translate Z WoodpeckerLoad {Takriban %d hufanya mazoezi kwa siku kwa siku %d.}
+translate Z WoodpeckerLoadOneDay {Mazoezi yote %d kwa siku moja.}
+translate Z WoodpeckerLoadLeft {Kuhusu %d mazoezi kwa siku kwa ajili ya %d siku zimebaki.}
+translate Z WoodpeckerCircle {Mduara wa ndani...}
+translate Z WoodpeckerCircleTitle {Mduara wa ndani}
+translate Z WoodpeckerCircleIntro {Je, si muda wa kutosha kwa seti nzima? Weka tu mazoezi yake ya kwanza: huwa mzunguko wako, kurudia mara nyingi unavyopenda, na siku za kawaida za kupumzika na takwimu. Hakuna kinachofutwa: mazoezi mengine subiri hadi uamue la kufanya nao.}
+translate Z WoodpeckerCircleSize {Mazoezi katika mduara}
+translate Z WoodpeckerCircleOf {kati ya %d}
+translate Z WoodpeckerCircleDaysLeft {Siku zilizosalia katika mzunguko %d}
+translate Z WoodpeckerCircleDaysNext {Siku kwa mzunguko %d}
+translate Z WoodpeckerCircleRest {Mazoezi mengine %d:}
+translate Z WoodpeckerCircleKeep {Ziweke zimefungwa kwenye seti hii}
+translate Z WoodpeckerCircleMove {Zihamishe hadi kwenye seti mpya sasa}
+translate Z WoodpeckerCircleGive {Warudishe kwa mafumbo yaliyojumuishwa}
+translate Z WoodpeckerCircleKeepHelp {Imependekezwa. Wanakaa kwenye seti na zao! na !! na wameachwa nje ya mizunguko. Wafungue baadaye kwa Inner circle...: wanakuja baada ya duara.}
+translate Z WoodpeckerCircleMoveHelp {Wanakuwa seti yao wenyewe, iliyofunzwa kwa ratiba yake yenyewe; seti hii huweka mduara tu.}
+translate Z WoodpeckerCircleGiveHelp {Wanaacha seti hii kwa uzuri, na seti mpya inaweza kuwavuta tena. Takwimu zako juu yao zinabaki.}
+translate Z WoodpeckerCircleOpenNow {Mzunguko huu unamaliza mduara, kisha unaendelea na %d mazoezi yaliyofunguliwa. Kila mzunguko wa baadaye huweka utaratibu huo: mduara kwanza, kisha wengine.}
+translate Z WoodpeckerCircleOpenNext {Kutoka kwa mzunguko %d kila mzunguko una mazoezi yote %d: mduara kwanza, kisha uliofunguliwa.}
+translate Z WoodpeckerCircleNewName {Jina la seti mpya}
+translate Z WoodpeckerCircleStart {Anza mduara}
+translate Z WoodpeckerCircleState {Seti hii hufunza mduara wa ndani: mazoezi ya kwanza %d. Nyingine %d zimefungwa. Ni nini kinapaswa kutokea kwao?}
+translate Z WoodpeckerCircleOpenHere {Wafungue katika seti hii, baada ya mduara}
+translate Z WoodpeckerCircleOpenMove {Wahamishe hadi kwenye seti mpya}
+translate Z WoodpeckerCircleOpenGive {Warudishe kwa mafumbo yaliyojumuishwa}
+translate Z WoodpeckerCircleOpen {Fungua}
+translate Z WoodpeckerCircleGiveAsk {Je, ungependa kurejesha %d mazoezi kwa mafumbo yaliyojumuishwa? Wanaacha seti hii kwa uzuri (takwimu zako zinabaki), na seti mpya inaweza kuzichora tena.}
+translate Z WoodpeckerCirclePart {%s, sehemu ya 2}
+translate Z WoodpeckerCircleNote {Mduara wa ndani: unamfundisha wa kwanza %d mazoezi; %d zaidi zimefungwa (Inner circle... kuzifungua).}
+translate Z WoodpeckerCircleNone {Mzunguko huu una mazoezi machache sana kwa mduara wa ndani.}
+translate Z WoodpeckerCircleMoved {%d mazoezi yamehamishiwa kwenye seti mpya "%s".}
+translate Z WoodpeckerDanger {Eneo la hatari}
+translate Z WoodpeckerReset {Weka upya takwimu...}
+translate Z WoodpeckerResetTitle {Weka upya takwimu}
+translate Z WoodpeckerResetAsk {Anza"%s"tena kutoka kwa mzunguko wa 1, kana kwamba ni mpya?
+
+Takwimu zako hadi sasa (%d mazoezi yaliyochezwa) yamehifadhiwa kwenye folda ya seti, haijafutwa: "Rejesha takwimu" huwaleta tena. Mazoezi na yao! na !! kukaa kama wao. Mduara wa ndani huondolewa, kwa hivyo mzunguko ni seti nzima tena.}
+translate Z WoodpeckerResetDo {Weka upya}
+translate Z WoodpeckerRestore {Rejesha takwimu za %s...}
+translate Z WoodpeckerRestoreAsk {Je, ungependa kurejesha takwimu zilizowekwa kando kwenye %s?}
+translate Z WoodpeckerRestoreSwap {Mazoezi ya sasa (%d] yanachezwa) yamewekwa kando mahali pake, ili uweze kubadili nyuma.}
+translate Z WoodpeckerCreate {Unda}
+translate Z WoodpeckerBadNumber {Si nambari halali: %s}
+translate Z WoodpeckerNoDifficulty {Chagua angalau ugumu mmoja na idadi ya mazoezi.}
+translate Z WoodpeckerDownloading {Inapakua mafumbo kutoka Lichess...}
+translate Z WoodpeckerBuilding {Kuunda hifadhidata ya seti...}
+translate Z WoodpeckerCreateFailed {Seti haikuweza kuundwa:
+%s}
+translate Z WoodpeckerCreated {Seti imeundwa: %d mazoezi.}
+translate Z WoodpeckerFewer {Lichess alitoa %d ya %d mafumbo aliuliza.}
+translate Z WoodpeckerNoFile {Siwezi kusoma %s}
+translate Z WoodpeckerSkipped {%d michezo ilirukwa (hakuna nafasi ya kuweka, au hakuna hatua).}
+translate Z WoodpeckerMarksIncluded {Hatua muhimu! na !! tayari zimewekwa alama, kwa hivyo unaweza kuanza. Bado unaweza kutathmini seti na injini yako mwenyewe kutoka kwa menyu yake.}
+translate Z WoodpeckerEvalRecommended {Je, uitathmini sasa kwa ukaguzi? Inapendekezwa sana: inaashiria hatua muhimu! na !!, ambayo hupata alama za bonasi. Inachukua sekunde moja kwa kila zoezi na inaweza pia kufanywa baadaye.}
+translate Z WoodpeckerLevel_easiest {Rahisi zaidi}
+translate Z WoodpeckerLevel_easier {Rahisi zaidi}
+translate Z WoodpeckerLevel_normal {Kawaida}
+translate Z WoodpeckerLevel_harder {Ngumu zaidi}
+translate Z WoodpeckerLevel_hardest {Ngumu zaidi}
+translate Z WoodpeckerEvalBusy {Tathmini tayari inaendelea.}
+translate Z WoodpeckerSomeAnnotated {Ufafanuzi tayari upo kwenye %d ya %d mazoezi. Je, ukamilishe zingine kwa ukaguzi, au ubadilishe kila kitu kwa ukaguzi?}
+translate Z WoodpeckerComplete {Kamilisha na ukaguzi}
+translate Z WoodpeckerOverwrite {Andika upya na ukaguzi}
+translate Z WoodpeckerAllAnnotated {Mazoezi yote ya %d tayari yamefafanuliwa, kwa hivyo ukaguzi ni wa hiari. Je, ungependa kufuta alama za mwandishi na za ukaguzi?}
+translate Z WoodpeckerKeep {Weka vidokezo}
+translate Z WoodpeckerEvaluating {Inatathmini seti...}
+translate Z WoodpeckerEvalPhase_deep {Mapitio: kutafuta suluhu}
+translate Z WoodpeckerEvalPhase_shallow {Mapitio: ambayo hatua ni dhahiri}
+translate Z WoodpeckerEvalPhase_write {Kuandika alama}
+translate Z WoodpeckerEvalDone {Tathmini imefanywa: %d mazoezi; %d hatua zimetiwa alama ! na %d imetiwa alama !!, kati ya %d hatua za kupatikana.}
+translate Z WoodpeckerNoEngine {Hakuna injini ya UCI iliyosanidiwa (Zana > Injini).}
+translate Z WoodpeckerEvalAsk {Tathmini %d mazoezi ukitumia injini hii:}
+translate Z WoodpeckerOtherMode {Mafunzo au mchezo mwingine ni kutumia ubao.}
+translate Z WoodpeckerDatabaseBusy {Hifadhidata ya seti haiwezi kusomwa wakati mchezo mwingine au mafunzo yanatumia ubao. Maliza, kisha ujaribu tena.}
+translate Z WoodpeckerDatabaseUnsaved {Hifadhidata ya seti ina mabadiliko ambayo hayajahifadhiwa. Zihifadhi au uzitupe kabla ya kuendelea.}
+translate Z WoodpeckerNoSlot {Hakuna hifadhidata isiyolipishwa ya kipindi: funga hifadhidata na ujaribu tena.
+(%s)}
+translate Z WoodpeckerRestAsk {Siku za mapumziko zitaisha %s. Je, ungependa kuanza mzunguko %d?}
+translate Z WoodpeckerUnratedShort {%d mazoezi hayatathminiwi: kuna hesabu za mstari tu.}
+translate Z WoodpeckerRes1 {kutatuliwa}
+translate Z WoodpeckerRes2 {imeshindwa}
+translate Z WoodpeckerPacePer {kwa zoezi}
+translate Z WoodpeckerPaceTarget {lengwa %s s}
+translate Z WoodpeckerCardStreak {Mfululizo}
+translate Z WoodpeckerCardPoints {Pointi}
+translate Z WoodpeckerCardDeadline {Tarehe ya mwisho}
+translate Z WoodpeckerStreakSub {safi mfululizo}
+translate Z WoodpeckerPointsSub {ya iwezekanavyo}
+translate Z WoodpeckerDaysLeft {siku zimebaki}
+translate Z WoodpeckerExercise {Zoezi %d kati ya %d}
+translate Z WoodpeckerWhiteToMove {Nyeupe kusonga}
+translate Z WoodpeckerBlackToMove {Nyeusi kusonga}
+translate Z WoodpeckerYourMove {Hoja yako.}
+translate Z WoodpeckerSolved {Imetatuliwa!}
+translate Z WoodpeckerFailed {Imeshindwa.}
+translate Z WoodpeckerPoints {+%s / %s}
+translate Z WoodpeckerNoMarks {(haijatathminiwa: hapana! / !! bonasi bado)}
+translate Z WoodpeckerQuotaDone {Lengo la leo limefikiwa! Endelea, au umalize kipindi.}
+translate Z WoodpeckerSolutionShown {Pitia suluhisho kwenye ubao au kwenye kadi, kisha ubofye Ingiza.}
+translate Z WoodpeckerPaused {Imesitishwa.}
+translate Z WoodpeckerAutoPaused {Imesitishwa: hakuna kusonga kwa dakika mbili. Wakati wa mbali hauhesabu.}
+translate Z WoodpeckerSessionOver {Kikao kimekwisha}
+translate Z WoodpeckerCycleComplete {Mzunguko %d umekamilika!}
+translate Z WoodpeckerSumDate {Tarehe}
+translate Z WoodpeckerSumDuration {Muda}
+translate Z WoodpeckerSumExercises {Mazoezi yamekamilika}
+translate Z WoodpeckerSumPoints {%s ya pointi %s}
+translate Z WoodpeckerSumAvg {Wastani kwa kila zoezi}
+translate Z WoodpeckerSumQuota {Lengo la leo}
+translate Z WoodpeckerSumCompare {Kinyume na mzunguko uliopita: %d haraka, %d polepole, %d makosa yaliyowekwa, %d makosa mapya.}
+translate Z WoodpeckerSumReview {Ili kukagua: mazoezi %s}
+translate Z WoodpeckerCyclesTitle {Mizunguko}
+translate Z WoodpeckerSessionsTitle {Vikao}
+translate Z WoodpeckerStatsNote {Alama hutumia alama za tathmini %d. Vipindi vya awali vinarudiwa kwa alama sawa, kwa hivyo mizunguko inalinganishwa kwa usawa.}
+translate Z WoodpeckerNoData {Hakuna mzunguko bado}
+translate Z WoodpeckerChartLegend {pau: muda wa kusuluhisha umekatika: lengo (mzunguko uliopita ulipunguzwa kwa nusu)}
+translate Z WoodpeckerTagline {Tatua seti sawa tena na tena, haraka kila wakati.}
+translate Z WoodpeckerExit {Ondoka kwenye kikao}
+translate Z WoodpeckerMore {Mazoezi zaidi}
+translate Z WoodpeckerToday {Leo}
+translate Z WoodpeckerCycleShort {Mzunguko %d}
+translate Z WoodpeckerDaysPlanned {%d siku zilizopangwa}
+translate Z WoodpeckerExercisesShort {mazoezi}
+translate Z WoodpeckerDeadline {tarehe ya mwisho %s}
+translate Z WoodpeckerHidden {Suluhisho litaonekana hapa.}
+translate Z WoodpeckerSumCycle {Mzunguko}
+translate Z WoodpeckerTokenSave {Hifadhi na uangalie}
+translate Z WoodpeckerTokenCreate {Unda ishara (fumbo la upeo:soma)}
+translate Z WoodpeckerTokenOk {✓ Tokeni inafanya kazi: %s.}
+translate Z WoodpeckerTokenRating {Ukadiriaji wa chemshabongo %s.}
+translate Z WoodpeckerTokenNoScope {Tokeni hii haina fumbo:mawanda ya kusoma: unda moja na kiungo kilicho hapo juu.}
+translate Z WoodpeckerTokenInvalid {Lichess hajui ishara hii.}
+translate Z WoodpeckerTokenUnchecked {Ishara haikuweza kuangaliwa (hakuna muunganisho?). Itatumika kama ilivyo.}
+translate Z WoodpeckerTokenChecking {Inakagua tokeni...}
+translate Z WoodpeckerTokenMissing {Hakuna ishara? Inafanya kazi pia, na alama ya chemshabongo iliyoingizwa hapo juu (wasifu wa Lichess, Mafumbo). Upakuaji ni polepole na mafumbo ambayo tayari umesuluhisha kwenye Lichess yanaweza kutokea; kwa ishara ni kasi zaidi.}
+translate Z WoodpeckerPreset_automatic {Otomatiki (rahisi zaidi)}
+translate Z WoodpeckerPreset_standard {Kawaida (inapendekezwa)}
+translate Z WoodpeckerPreset_challenge {Changamoto}
+translate Z WoodpeckerPreset_tough {Mgumu (zaidi juu ya kiwango chako)}
+translate Z WoodpeckerPreset_custom {Maalum...}
+translate Z WoodpeckerPresetHelp_automatic {Mbinu rahisi zaidi, kuziona mara moja: lengo la kwanza la kitabu.}
+translate Z WoodpeckerPresetHelp_standard {Robo rahisi zaidi, karibu na kiwango chako, ngumu zaidi - idadi ya sehemu za kitabu Rahisi na za Kati.}
+translate Z WoodpeckerPresetHelp_challenge {Karibu na juu ya kiwango chako, kwa wachezaji wenye nguvu (kama vile sehemu ya Kitabu ya Kina).}
+translate Z WoodpeckerPresetHelp_tough {Mara nyingi zaidi ya kiwango chako, kwa wachezaji wenye nguvu ambao wanataka kunyoosha.}
+translate Z WoodpeckerPresetHelp_custom {Chagua mgao wa kila kiwango cha Lichess wewe mwenyewe.}
+translate Z WoodpeckerPresetRating {Viwango vinahusiana na ukadiriaji wako wa mafumbo Lichess (%s).}
+translate Z WoodpeckerPresetNoRating {Viwango vinahusiana na ukadiriaji wako wa mafumbo Lichess.}
+translate Z WoodpeckerRatingAsk {Ukadiriaji wako wa fumbo la Lichess}
+translate Z WoodpeckerBadRating {Weka daraja lako la fumbo la Lichess (400-3200): liko kwenye wasifu wako wa Lichess, chini ya Mafumbo.}
+translate Z WoodpeckerPresetStated {Viwango vinahusiana na ukadiriaji ulioweka (%s).}
+translate Z WoodpeckerDataDir {Folda ya data ya Mbinu ya Woodpecker (tupu: Scid's own)}
+translate Z WoodpeckerNoDataDir {Folda ya data ya Woodpecker haiwezi kupatikana:\n%s\n\nJe, hifadhi imeunganishwa? Folda imewekwa katika Chaguzi > Rasilimali.}
+translate Z WoodpeckerDataDirMove {%d Seti za vigogo ziko kwenye folda ya awali ya data:\n%s\n\nUngependa kuzihamisha hadi kwenye mpya?\n%s\n\nHapana: folda mpya huanza tupu na seti hubaki pale zilipo.}
+translate Z WoodpeckerDataDirHasSets {Folda mpya ya data tayari inashikilia %d seti (zimesawazishwa kutoka kwa kompyuta nyingine?):\n%s\n\nScid hutumia hizo. Seti za folda iliyotangulia hukaa katika:\n%s}
+
+# Board screenshot
+menuText Z ToolsScreenshot "Picha ya skrini ya Bodi" 0 \
+  {Hifadhi nafasi ya sasa ya ubao kama picha ya PNG}
+translate Z ScreenshotTitle {Picha ya skrini ya Bodi}
+translate Z ScreenshotFileType {Picha za PNG}
+translate Z ScreenshotOverwrite {Faili yenye jina hilo tayari ipo. Ungependa kuifuta?}
+translate Z ScreenshotError {Picha ya skrini haikuweza kuhifadhiwa.}
+translate Z ScreenshotSaved {Picha ya skrini ya ubao imehifadhiwa:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -583,6 +817,9 @@ translate Z Preview {Hakiki}
 translate Z Revert {Rudisha}
 translate Z Rename {Badilisha jina}
 translate Z Save {Hifadhi}
+translate Z Presets {Mipangilio mapema}
+translate Z SavePreset {Hifadhi usanidi wa utafutaji}
+translate Z PresetName {Jina lililowekwa mapema:}
 translate Z Search {Tafuta}
 translate Z Stop {Acha}
 translate Z Store {Hifadhi}
@@ -637,6 +874,8 @@ translate Z Deleted {Imefutwa}
 translate Z SearchResults {Matokeo ya Utafutaji}
 translate Z OpeningTheDatabase {Kufungua hifadhidata}
 translate Z Database {Hifadhidata}
+translate Z MenuDatabaseSlot {Msingi %d: %s}
+translate Z MenuImportIntoSlot {ndani ya %d: %s}
 translate Z Filter {Chuja}
 translate Z noGames {hakuna michezo}
 translate Z allGames {michezo yote}
@@ -653,6 +892,7 @@ translate Z ImportStripComments {Ondoa maoni kutoka kwa michezo iliyoingizwa}
 translate Z Clipbase {Clipbase}
 translate Z NoWritableDatabases {Hakuna hifadhidata zinazoweza kuandikwa zilizofunguliwa. Tafadhali fungua au unda hifadhidata kwanza.}
 translate Z Imported {Imeingizwa}
+translate Z Updated {Imesasishwa}
 translate Z Into {ndani}
 translate Z Skipped {Imerukwa}
 translate Z DuplicateGame {mchezo wa kurudia}
@@ -698,7 +938,7 @@ translate Z PInfoMostWhite {Nafasi nyingi za kawaida kama Nyeupe}
 translate Z PInfoMostBlack {Nafasi nyingi za kawaida kama Nyeusi}
 translate Z PInfoRating {Historia ya ukadiriaji}
 translate Z PInfoBio {Wasifu}
-translate Z PInfoEditRatings {Badilisha Ukadiriaji}
+translate Z PInfoEditInfo {Hariri Maelezo}
 translate Z PInfoEloFile {Faili}
 
 # Tablebase information:
@@ -749,6 +989,8 @@ menuText Z TreeOptFastmode "Njia ya haraka" 0 {Hali ya haraka ya sasisho (hakuna
 menuText Z TreeOptFastAndSlowmode "Njia ya haraka na polepole" 0 {Hali ya haraka kisha hali ya polepole kwa masasisho}
 menuText Z TreeOptStartStop "Inaonyesha upya kiotomatiki" 0 {Hugeuza uonyeshaji upya kiotomatiki wa dirisha la mti}
 menuText Z TreeOptLock "Funga" 0 {Funga/fungua mti kwa hifadhidata ya sasa}
+menuText Z TreeOptAutoLoadMask "Pakia kiotomatiki barakoa ya mwisho" 0 \
+  {Fungua kinyago kilichotumiwa hivi karibuni kiotomatiki dirisha la mti linapofunguliwa}
 menuText Z TreeOptTraining "Mafunzo" 0 {Washa/zima hali ya mafunzo ya mti}
 menuText Z TreeOptDepth "Sogeza kina" 0 {Idadi ya hatua nusu zitaonyeshwa kwenye mti (1-4)}
 menuText Z TreeOptAutosave "Hifadhi Faili ya Cache kiotomatiki" 0 \
@@ -768,6 +1010,8 @@ translate Z TreeTrainingMoveNotInBase {Hatua hii haiko kwenye hifadhidata.}
 translate Z LockTree {Funga}
 translate Z TreeDepth {Kina cha mti (nusu hatua):}
 translate Z TreeLocked {imefungwa}
+translate Z TreeTimingSearch {tafuta}
+translate Z TreeTimingStats {takwimu}
 translate Z TreeBest {Bora zaidi}
 translate Z TreeBestGames {Michezo Bora ya Miti}
 translate Z TreeFindAnyAnn {maelezo yoyote}
@@ -899,33 +1143,24 @@ translate Z PgnOptColumn "Mtindo wa Safu wima (sogea moja kwa kila mstari)"
 translate Z PgnOptSpace "Nafasi baada ya Nambari za Kusonga"
 translate Z PgnOptStripMarks "Ondoa Misimbo ya Rangi ya Mraba/Arrow"
 translate Z PgnOptBoldMainLine "Tumia Maandishi Makali kwa Usogezaji Mstari Mkuu"
+translate Z PgnOptCenter "Hoja ya Sasa ya Kituo"
 
 # Analysis window:
-translate Z AddVariation {Ongeza Tofauti}
 translate Z AddAllVariations {Ongeza Tofauti Zote}
 translate Z AddMove {Ongeza Hoja}
+translate Z RemoveMove {Ondoa Hoja}
 translate Z Annotate {Dokeza}
-translate Z ShowAnalysisBoard {Onyesha ubao wa uchambuzi}
-translate Z ShowInfo {Onyesha habari ya injini}
 translate Z FinishGame {Maliza mchezo}
-translate Z FinishGameSlot2Warning {Nafasi ya injini 2 tayari inatumika kwenye dirisha lililofunguliwa la Uchambuzi.\n\nFinish Game hutumia nafasi za injini 1 na 2 na inaweza kuchukua udhibiti wa injini hiyo. Ungependa kuendelea?}
-translate Z StopEngine {Simamisha injini}
 translate Z StartEngine {Anza injini}
 translate Z LockEngine {Funga injini kwa nafasi ya sasa}
 translate Z AnalysisCommand {Amri ya Uchambuzi}
 translate Z PreviousChoices {Chaguo Zilizotangulia}
 translate Z AnnotateTime {Muda kwa kila hoja kwa sekunde.}
-translate Z AnnotateWhich {Ongeza tofauti}
 translate Z AnnotateAll {Kwa hatua za pande zote mbili}
-translate Z AnnotateAllMoves {Fafanua hatua zote}
 translate Z AnnotateWhite {Kwa miondoko ya Nyeupe pekee}
 translate Z AnnotateBlack {Kwa miondoko ya Nyeusi pekee}
-translate Z AnnotateBlundersOnly {Wakati mchezo kusonga ni blunder}
 translate Z AnnotateBlundersOnlyScoreChange {Uchanganuzi unaripoti makosa, na mabadiliko ya alama kutoka/hadi:}
-translate Z BlundersThreshold {Kizingiti}
-translate Z ScoreAllMoves {Alama hatua zote}
 translate Z LowPriority {Kipaumbele cha Chini cha CPU}
-translate Z ClickHereToSeeMoves {Bofya hapa kuona hatua}
 translate Z ConfigureInformant {Thamani za habari}
 translate Z Informant!? {Hoja ya kuvutia}
 translate Z Informant? {Hoja mbaya}
@@ -935,8 +1170,6 @@ translate Z Informant+= {Nyeupe ina faida kidogo}
 translate Z Informant+/- {Nyeupe ina faida wazi}
 translate Z Informant+- {Nyeupe ina faida ya kuamua}
 translate Z Informant+-- {Nyeupe ina faida ya kuponda}
-translate Z AutoComment {Maoni ya Kiotomatiki}
-translate Z AutoCommentTooltip {Tengeneza maoni ya AI kwa nafasi ya sasa}
 translate Z AnalysisAutoCommentTooltip {Tengeneza maoni ya AI kwa mchezo mzima}
 translate Z MoveLabelBest {Bora}
 translate Z MoveLabelExcellent {Bora sana}
@@ -971,9 +1204,9 @@ translate Z ReviewVarLines {Mibadala ya kuandika}
 translate Z ReviewVarCp {Tofauti ya mibadala (cp)}
 translate Z ReviewMoveWait {Subiri kina cha mapitio}
 translate Z ReviewMovetime {Kikomo cha muda (ms)}
+translate Z ReviewCloudEval {Cloud pre-pass}
+translate Z ReviewEstimatedRating {alama ya utendaji (kutoka mchezo huu)}
 translate Z ReviewOpeningMoves {Hatua za kufungua}
-translate Z StopNow {Stop now}
-translate Z StopAfterThisGame {Stop after this game}
 translate Z ReviewFromPreset {%s (kutoka wasifu wa injini)}
 translate Z ReviewProgress {Inapitia nafasi %s kati ya %s}
 translate Z ReviewWaitForDepth {Inasubiri kina %s}
@@ -990,7 +1223,7 @@ translate Z ReviewCoachLevelLabel {Kiwango}
 translate Z ReviewCoachOpeningLabel {Ufunguzi}
 translate Z ReviewCoachPhase {husogeza %d-%d - usahihi W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Z ReviewReportMarker {Tathmini ya mchezo}
-translate Z ReviewReportSide {%s: %s%% usahihi, ACPL %d, inakadiriwa Elo %d}
+translate Z ReviewReportSide {%s: %s%% usahihi, ACPL %d}
 translate Z ReviewReportLabels {%s lebo: %s}
 translate Z ReviewReportKeyMoments {Matukio muhimu: %s}
 translate Z ReviewReportPhases {Awamu: %s}
@@ -1007,6 +1240,25 @@ translate Z OtherBookMoves {Kitabu cha mpinzani}
 translate Z OtherBookMovesTooltip {Hatua ambazo mpinzani ana jibu}
 translate Z Alphabetical {Kialfabeti}
 translate Z BookCount {Vitabu}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate Z ObrBookMove {Sogeza}
+translate Z ObrBookGames {Michezo}
+translate Z ObrBookFrequency {Mzunguko}
+translate Z ObrBookScore {Alama}
+translate Z ObrBookWDB {W/D/B%}
+translate Z ObrBookElo {Elo}
+translate Z ObrBookPerf {Perf}
+translate Z ObrBookNoStats {(hakuna takwimu)}
+translate Z ObrBookDetail {%s  %d michezo (frequency %.1f%%): +%d =%d -%d (Nyeupe/Sare/Nyeusi) alama %.1f%%  Elo %s  Perf %s  rangi %s  bendera 0x%02X}
+translate Z ObrColourRed {nyekundu}
+translate Z ObrColourBlue {bluu}
+translate Z ObrColourGreen {kijani}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate Z CtgChooseSource {Chagua kitabu cha CTG (.ctg): faili zake za .cto na .ctb lazima ziwe kwenye folda moja}
+translate Z CtgChooseDest {Chagua mahali pa kuhifadhi kitabu cha OBR (.obr)}
+translate Z CtgConverting {Kugeuza}
+translate Z CtgConvertDone {Kitabu kimehifadhiwa:}
 
 # Configure Engines dialog:
 translate Z EngineList {Sanidi Injini}
@@ -1033,6 +1285,17 @@ translate Z EngineClone {Unda nakala ya injini ya sasa}
 translate Z EngineDuplicate {Nakili}
 translate Z EngineDelete {Futa injini ya sasa}
 translate Z EngineOpenWindow {Fungua Dirisha la Injini}
+translate Z EngineShortcut {Njia ya mkato}
+translate Z EngineShortcutNone {Hakuna}
+translate Z EngineShortcutWindow {Dirisha %s (%s)}
+translate Z EngineShortcutKeys {Vifunguo vya njia ya mkato}
+translate Z EngineShortcutKeysHelp {Chagua ufunguo unaoanza kila dirisha la injini. Bonyeza Badilisha ..., kisha mchanganyiko muhimu unayotaka. Kitufe ambacho tayari kimetumiwa na amri nyingine kimekataliwa.}
+translate Z EngineShortcutChange {Badilisha...}
+translate Z EngineShortcutReset {Weka upya kwa F2 na F3}
+translate Z EngineShortcutPress {Bonyeza mchanganyiko mpya wa vitufe kwa Dirisha la Injini %s.\nEscape inaghairi.}
+translate Z EngineShortcutInUse {Ufunguo %s tayari unatumiwa na amri nyingine. Chagua nyingine.}
+translate Z EngineShortcutUnsafe {Chagua kitufe cha kukokotoa, au mseto wa vitufe unaojumuisha Ctrl, Alt au Amri.}
+translate Z EngineShortcutReserved {Ufunguo huo umehifadhiwa na mfumo wa uendeshaji au kwa uhariri wa maandishi. Chagua nyingine.}
 
 # PGN window menus:
 menuText Z PgnFile "Faili" 0
@@ -1049,6 +1312,7 @@ menuText Z PgnOptColumn "Mtindo wa Safu wima (sogea moja kwa kila mstari)" 1
 menuText Z PgnOptSpace "Nafasi baada ya Nambari za Kusonga" 1
 menuText Z PgnOptStripMarks "Ondoa Misimbo ya Rangi ya Mraba/Arrow" 1
 menuText Z PgnOptBoldMainLine "Tumia Maandishi Makali kwa Usogezaji Mstari Mkuu" 4
+menuText Z PgnOptCenter "Hoja ya Sasa ya Kituo" 7
 menuText Z PgnColor "Rangi" 0
 menuText Z PgnColorHeader "Kijajuu..." 0
 menuText Z PgnColorAnno "Vidokezo..." 0
@@ -1132,7 +1396,6 @@ translate Z GameLength {Urefu wa mchezo}
 translate Z FindGamesWith {Tafuta michezo iliyo na bendera}
 translate Z StdStart {Anza isiyo ya kawaida}
 translate Z Promotions {Matangazo}
-translate Z Comments {Maoni}
 translate Z Variations {Tofauti}
 translate Z Annotations {Maelezo}
 translate Z DeleteFlag {Futa bendera}
@@ -1226,6 +1489,8 @@ translate Z GsortStore {Hifadhi}
 translate Z GsortLoad {Mzigo}
 
 # menu shown with right mouse button down on game list.
+translate Z GlistRemoveSelectedFromFilter {Ondoa Michezo Iliyochaguliwa Kutoka kwa Kichujio}
+translate Z GlistExportSelected {Hamisha Michezo Uliyochaguliwa...}
 translate Z GlistRemoveThisGameFromFilter  {Ondoa mchezo huu kwenye Kichujio}
 translate Z GlistRemoveGameAndAboveFromFilter  {Ondoa mchezo (na yote yaliyo juu yake) kutoka kwa Kichujio}
 translate Z GlistRemoveGameAndBelowFromFilter  {Ondoa mchezo (na yote chini yake) kutoka kwa Kichujio}
@@ -1350,6 +1615,9 @@ translate Z Diagram {Mchoro}
 # Board search:
 translate Z BoardSearch {Utafutaji wa Bodi}
 translate Z FilterOperation {Uendeshaji kwenye kichujio cha sasa:}
+translate Z SearchAllOpenDatabases {Hifadhidata zote wazi}
+translate Z SearchAllSkipped {Utafutaji ulisimamishwa baada ya hitilafu. %d hifadhidata huria haikutafutwa.}
+translate Z SearchResultGone {Mchezo ambao matokeo haya yametoka kuwa haupo tena katika hifadhidata hiyo.}
 translate Z FilterAnd {NA (Zuia kichujio)}
 translate Z FilterOr {AU (Ongeza kwenye kichujio)}
 translate Z FilterIgnore {IGNORE (Weka upya kichujio)}
@@ -1360,6 +1628,10 @@ translate Z SearchBoardFiles {Faili (nyenzo sawa, pawns zote kwenye faili sawa)}
 translate Z SearchBoardAny {Yoyote (nyenzo sawa, pawns na vipande popote)}
 translate Z SearchInRefDatabase {Tafuta katika hifadhidata ya kumbukumbu}
 translate Z LookInVars {Angalia katika tofauti}
+
+# Moves search:
+translate Z MovesSearchHint {SAN husogea kwa mpangilio, k.m. e4 e5 Nf3. "?" inalingana na hoja yoyote.}
+translate Z LastMoveIsMate {Hatua ya mwisho ni mwenzio}
 
 # Material search:
 translate Z MaterialSearch {Utafutaji wa Nyenzo}
@@ -1411,6 +1683,7 @@ translate Z PatternDarkFian {Fianchetto za Mraba Mweusi (Bishop-b2 dhidi ya Bish
 translate Z PatternFourFian {Fianchetto wanne (Maaskofu kwenye b2,g2,b7,g7)}
 
 # Game saving:
+translate Z SaveExtraTagsHint {Lebo za Ziada: (muundo wa mfano: Annotator "Anand, V")}
 translate Z Today {Leo}
 translate Z ClassifyGame {Kuainisha mchezo}
 
@@ -1602,6 +1875,7 @@ translate Z NameEditSelect {Michezo ya kuhariri}
 translate Z NameEditReplace {Badilisha}
 translate Z NameEditWith {na}
 translate Z NameEditMatches {Zinazolingana: Bonyeza Ctrl+1 hadi Ctrl+9 ili kuchagua}
+translate Z NameEditWildcard {Wildcard kwa majina: * = herufi zozote (1* = huanza na 1, *Whelan = inaisha na Whelan)}
 
 # Check games window:
 translate Z CheckGames {Angalia michezo}
@@ -1650,6 +1924,17 @@ translate Z IndentVariations {Tofauti za ndani}
 translate Z ExportColumnStyle {Mtindo wa safu wima (sogea moja kwa kila mstari)}
 translate Z ExportSymbolStyle {Mtindo wa ufafanuzi wa ishara:}
 translate Z ExportStripMarks {Ondoa alama ya mraba/mshale\misimbo kutoka kwa maoni}
+translate Z OptionsExportEol {Mwisho wa mstari:}
+translate Z OptionsExportEolNative {Asili}
+translate Z OptionsPGNExport {Usafirishaji wa PGN}
+translate Z OptionsTagOrderIntro {Agizo la lebo zilizosalia za PGN wakati wa kuandika mchezo. Orodha ya Lebo Saba huandikwa kila mara kwanza, kulingana na kiwango cha PGN.}
+translate Z OptionsTagOrderStr {Orodha Saba za Lebo (zisizohamishika): Tukio, Tovuti, Tarehe, Mzunguko, Nyeupe, Nyeusi, Matokeo}
+translate Z OptionsTagOrderWhite {Ukadiriaji mweupe}
+translate Z OptionsTagOrderBlack {Ukadiriaji mweusi}
+translate Z OptionsTagOrderOthers {Lebo zingine}
+translate Z OptionsTagOrderSort {Panga vitambulisho vingine kwa alfabeti (vinginevyo mpangilio halisi)}
+translate Z Up {Juu}
+translate Z Down {Chini}
 
 # Goto game/move dialogs:
 translate Z LoadGameNumber {Weka nambari ya mchezo ili kupakia:}
@@ -1836,12 +2121,19 @@ translate Z ChooseTrainingBase {Chagua msingi wa mafunzo}
 translate Z Thinking {Kufikiri}
 translate Z AnalyzeDone {Uchambuzi umefanywa}
 translate Z WinWonGame {Kushinda alishinda mchezo}
+translate Z TacticsEngineStartFail {Imeshindwa kuanzisha injini ya mbinu: %s}
+translate Z TacticsEngineGone {Injini ya mbinu imesimama: %s}
+translate Z TacticsNoAssessment {Injini haikurejesha tathmini kwa nafasi hii}
 translate Z Lines {Mistari}
 translate Z ConfigureUCIengine {Sanidi injini ya UCI}
 translate Z SpecificOpening {Ufunguzi maalum}
 translate Z StartNewGame {Anza mchezo mpya}
 translate Z Opening {Ufunguzi}
 translate Z StartFromCurrentPosition {Anza kutoka kwa nafasi ya sasa}
+translate Z ShowDigitalClock {Show digital clock}
+translate Z ClockFromGame {Start from the time recorded in the game}
+translate Z ClocksContinued {Clocks continued from the game}
+translate Z ClocksRestarted {Clocks restarted}
 translate Z FixedDepth {Kina kisichobadilika}
 translate Z Nodes {Nodi}
 translate Z Depth {Kina}
@@ -1853,9 +2145,6 @@ translate Z TimeBonus {Muda + bonasi}
 translate Z TimeMin {min}
 translate Z TimeSec {sekunde}
 translate Z AllExercisesDone {Mazoezi yote yamefanyika}
-translate Z MoveOutOfBook {Ondoka kwenye kitabu}
-translate Z LastBookMove {Usogezaji wa mwisho wa kitabu}
-translate Z AnnotateSeveralGames {Kutoka mchezo halisi hadi mchezo:}
 translate Z FindOpeningErrors {Tafuta makosa ya ufunguzi}
 translate Z MarkTacticalExercises {Weka alama kwenye mazoezi ya mbinu}
 translate Z UseBook {Tumia kitabu}
@@ -1863,16 +2152,10 @@ translate Z MultiPV {Tofauti nyingi}
 translate Z Hash {Kumbukumbu ya hash}
 translate Z OwnBook {Tumia kitabu cha injini}
 translate Z BookFile {Kitabu cha ufunguzi}
-translate Z AnnotateVariations {Fafanua tofauti}
-translate Z AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate Z ShortAnnotations {Maelezo mafupi}
-translate Z addAnnotatorTag {Ongeza lebo ya kichambuzi}
 translate Z AddScoreToShortAnnotations {Ongeza alama kwa vidokezo}
 translate Z AddScoreToAllMoves {Ongeza alama kwa hatua zote}
 translate Z Export {Hamisha}
 translate Z BookPartiallyLoaded {Kitabu kimejaa kiasi}
-translate Z Calvar {Uhesabuji wa tofauti}
-translate Z ConfigureCalvar {Usanidi}
 # Opening names used in tacgame.tcl
 translate Z Reti {Reti}
 translate Z English {Kiingereza}
@@ -1977,25 +2260,6 @@ translate Z FICSTerminalColor {Rangi ya terminal}
 translate Z FICSTextColor {Rangi ya maandishi}
 
 # Game review
-translate Z GameReview {Tathmini ya mchezo}
-translate Z GameReviewTimeExtended {Muda umeongezwa}
-translate Z GameReviewMargin {Ukingo wa hitilafu}
-translate Z GameReviewAutoContinue {Endelea kiotomatiki wakati hoja ni sahihi}
-translate Z GameReviewReCalculate {Tumia muda ulioongezwa}
-translate Z GameReviewAnalyzingMovePlayedDuringTheGame {Kuchambua hatua iliyochezwa wakati wa mchezo}
-translate Z GameReviewAnalyzingThePosition {Kuchambua msimamo}
-translate Z GameReviewEnterYourMove {Weka hoja yako}
-translate Z GameReviewCheckingYourMove {Kukagua hoja yako}
-translate Z GameReviewYourMoveWasAnalyzed {Hoja yako ilichanganuliwa}
-translate Z GameReviewYouPlayedSameMove {Ulicheza hatua sawa na katika mechi}
-translate Z GameReviewScoreOfYourMove {Alama ya hoja yako}
-translate Z GameReviewGameMoveScore {Alama ya mchezo}
-translate Z GameReviewEngineScore {Alama ya injini}
-translate Z GameReviewYouPlayedLikeTheEngine {Ulicheza vizuri kama injini}
-translate Z GameReviewNotEngineMoveButGoodMove {Sio hoja ya injini, lakini pia ni hoja nzuri}
-translate Z GameReviewMoveNotGood {Hatua hii sio nzuri, alama ni}
-translate Z GameReviewMovesPlayedLike {Vitendo vilicheza kama}
-translate Z GameReviewMovesPlayedEngine {Vitendo vilicheza kama injini}
 
 # Correspondence Chess Dialogs:
 translate Z CCDlgCGeneraloptions {Chaguzi za Jumla}
@@ -2021,9 +2285,6 @@ translate Z IESending {Hatua zimetumwa}
 translate Z IESynchronise {Sawazisha}
 translate Z IERotate  {Zungusha}
 translate Z IEUnableToStart {Imeshindwa kuanzisha Injini ya Kuingiza Data:}
-
-# Calculation of Variations
-translate Z DoneWithPosition {Imekamilika kwa msimamo}
 
 translate Z Board {Bodi}
 translate Z showGameInfo {Onyesha habari za mchezo}
@@ -2073,6 +2334,23 @@ translate Z ImportPGN {Ingiza mchezo wa PGN}
 translate Z ImportingFiles {Inaleta faili za PGN ndani}
 translate Z ImportingFrom {Inaleta kutoka}
 translate Z ImportingIn {Ingiza michezo ndani}
+translate Z ChessBaseDatabases {Hifadhidata za ChessBase}
+translate Z ConvertFolderTitle {Badilisha Folda kuwa Hifadhidata za Scid}
+translate Z SourceFolder {Folda ya chanzo:}
+translate Z DestinationFolder {Folda lengwa:}
+translate Z KeepFolderStructure {Weka muundo wa folda}
+translate Z KeepFolderStructureHelp {Kila folda ndogo ya chanzo hupata folda ndogo sawa katika lengwa.}
+translate Z AllInOneFolder {Yote kwenye folda moja}
+translate Z AllInOneFolderHelp {Kila hifadhidata huenda moja kwa moja kwenye kabrasha lengwa; majina yanayorudiwa pata _2, _3...}
+translate Z ConvertFolderNote {Kila faili ya .pgn, .2cbh na .cbh, folda ndogo zinajumuishwa, huwa hifadhidata mpya ya Scid (.si5). Hifadhidata zilizo tayari kwenye lengwa zimeachwa bila kuguswa.}
+translate Z Convert {Geuza}
+translate Z ChooseBothFolders {Chagua folda ya chanzo iliyopo na folda ya lengwa iliyopo.}
+translate Z AlreadyExistsSkipped {ruka, tayari ipo}
+translate Z CannotRemoveFile {Haikuweza kuondoa sehemu ya faili ya hifadhidata:}
+translate Z ConvertFolderDone {Hifadhidata zilizoundwa: %d, zimerukwa: %d, hazijafaulu: %d.}
+translate Z PgnAndChessBase {Faili za PGN na ChessBase}
+translate Z ImportErrorsWarnings {Makosa/maonyo:}
+translate Z NoImportErrorsWarnings {bila makosa au maonyo.}
 translate Z UseLastTag {Tumia lebo za\ngame za mwisho}
 translate Z Random {Nasibu}
 translate Z BackToMainline {Rudi kwa njia kuu}
@@ -2105,7 +2383,6 @@ translate Z BatchAnnotate {Dokezo la Kundi}
 translate Z BatchEngineSelection {Uchaguzi wa injini}
 translate Z BatchChessEngine {Injini ya Chess:}
 translate Z BatchNumberOfInstances {Idadi ya Matukio:}
-translate Z BatchGameReview {Tathmini ya Mchezo}
 translate Z BatchTimePerMove {Muda kwa kila hoja (sekunde):}
 translate Z BatchAnnotateBlunders {Dondosha makosa pekee}
 translate Z BatchBlunderThreshold {Kizingiti cha Blunder:}
@@ -2149,6 +2426,10 @@ translate Z ICCFConnect {Unganisha}
 translate Z ICCFClose {Funga}
 translate Z ICCFUpdateGames {Sasisha Michezo}
 translate Z ICCFSendMoves {Tuma Miondoko}
+translate Z ICCFEvaluate {Tathmini}
+translate Z ICCFEvaluating {Inatathmini mchezo %s kati ya %s...}
+translate Z ICCFEvaluated {Imetathminiwa: %s hatua zimeongezwa, %s zimerukwa, %s hazijafaulu}
+translate Z ICCFEvaluateNoEngine {Hakuna injini inayopatikana. Agiza injini kwa njia ya mkato ya F2 katika Mipangilio ya Kusanidi kwanza.}
 translate Z ICCFYourMessage {Ujumbe Wako}
 translate Z ICCFGameID {Mchezo}
 translate Z ICCFOpponent {Mpinzani}
@@ -2185,6 +2466,10 @@ translate Z LSSConnect {Unganisha}
 translate Z LSSClose {Funga}
 translate Z LSSUpdateGames {Sasisha Michezo}
 translate Z LSSSendMoves {Tuma Miondoko}
+translate Z LSSEvaluate {Tathmini}
+translate Z LSSEvaluating {Inatathmini mchezo %s kati ya %s...}
+translate Z LSSEvaluated {Imetathminiwa: %s hatua zimeongezwa, %s zimerukwa, %s hazijafaulu}
+translate Z LSSEvaluateNoEngine {Hakuna injini inayopatikana. Agiza injini kwa njia ya mkato ya F2 katika Mipangilio ya Kusanidi kwanza.}
 translate Z LSSGamesList {Orodha ya Michezo}
 translate Z LSSOpponentMessage {Ujumbe wa Mpinzani}
 translate Z LSSYourMessage {Ujumbe Wako}
@@ -2225,18 +2510,25 @@ translate Z RtfImportError {Hitilafu katika kuleta faili ya RTF}
 translate Z RtfNotScidFile {Faili hii haikuhamishwa na scidCommunity yenye umbizo la maoni, au imeharibika.}
 translate Z RtfImportSuccess {Mchezo umeingizwa kwenye hifadhidata ya ubao wa kunakili.}
 translate Z RtfImportSuccessMulti {Michezo %d imeingizwa kwenye hifadhidata ya ubao wa kunakili.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate Z ReviewProgressTitle {Kagua maendeleo}
 translate Z ReviewProgressIdle {Hakuna ukaguzi unaoendeshwa}
 translate Z ReviewProgressGameOf {mchezo %s kati ya %s}
 translate Z ReviewProgressEngineWindow {Dirisha la injini %s}
-translate Z ReviewProgressAnalysisPane {Paneli za uchambuzi %s}
 translate Z ReviewProgressRapid {Maelezo ya haraka}
 translate Z FinishGameGameChanged {mchezo ulibadilika wakati Finish Game ikiendelea; hakuna kilichoandikwa}
 translate Z FinishGameAtEnd {Kumaliza Mchezo huanza kutoka mwisho wa mstari kuu; kwenda mwisho wa mchezo kwanza}
+# CQL search:
+translate Z CQLQuery {Hoja ya CQL}
+translate Z CQLQueryHint {Hoja ya CQL, k.m. cql() mate au cql(:gamenumber 1 10) K. Ctrl+Enter hutafuta.}
+translate Z CQLQueryEmpty {Weka hoja ya CQL kabla ya kutafuta.}
+translate Z CQLSearchFailed {Utafutaji wa CQL umeshindikana:}
+translate Z CQLUnreadableGames {michezo %d haikuweza kusomwa}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2354,7 +2646,7 @@ set tips(Z) {
     An <a OpReport>ripoti ya ufunguzi</a> ni nzuri kwa kujifunza zaidi kuhusu nafasi fulani. Unaweza kuona jinsi inavyopata alama, iwe inaongoza kwa michoro fupi za mara kwa mara, na mandhari ya kawaida ya nafasi.
   }
   {
-    Unaweza kuongeza alama za ufafanuzi za kawaida (!, !?, +=, n.k) kwenye hatua ya sasa au nafasi ukitumia mikato ya kibodi bila kuhitaji kutumia <a Comment>kihariri cha maoni<a> -- kwa mfano, andika "!" kisha kitufe cha Kurudi ili kuongeza "!" alama ya kidokezo. Tazama ukurasa wa usaidizi wa <a Moves>Kuingia kwa miondoko ya chess</a> kwa maelezo.
+    Unaweza kuongeza alama za ufafanuzi za kawaida (!, !?, +=, n.k) kwenye hatua ya sasa au nafasi ukitumia mikato ya kibodi bila kuhitaji kutumia <a Comment>kihariri cha maoni</a> -- kwa mfano, andika "!" kisha kitufe cha Kurudi ili kuongeza "!" alama ya kidokezo. Tazama ukurasa wa usaidizi wa <a Moves>Kuingia kwa miondoko ya chess</a> kwa maelezo.
   }
   {
     Ikiwa unavinjari fursa katika hifadhidata kwa <a Tree>mti</a>, unaweza kuona muhtasari muhimu wa jinsi nafasi ya sasa inavyopata bao hivi majuzi na kati ya wachezaji walio na viwango vya juu kwa kufungua dirisha la Takwimu (njia ya mkato: Ctrl+I).

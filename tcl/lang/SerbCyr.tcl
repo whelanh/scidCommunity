@@ -102,8 +102,6 @@ menuText J EditFirst "Направите прву варијацију" 5 \
   {Промовишите варијацију да буде прва на листи}
 menuText J EditMain "Промовишите варијацију на главну линију" 21 \
   {Промовишите варијацију да буде главна линија}
-menuText J EditTrial "Пробајте варијацију" 0 \
-  {Старт/стоп пробни режим, за тестирање идеје на табли}
 menuText J EditStrip "Стрип" 3 {Уклоните коментаре или варијације из ове игре}
 menuText J EditUndo "Поништи" 0 {Опозови последњу промену игре}
 menuText J EditRedo "Понови" 0 {Понови последњу промену игре}
@@ -164,10 +162,13 @@ menuText J PlayTournament "Играј турнир..." 0 \
 # Search Menu:
 menuText J Search "Тражи" 0
 menuText J SearchReset "Ресетујте филтер" 0 {Ресетујте филтер тако да су све игре укључене}
+menuText J SearchResetAll "Ресетујте филтере у свим отвореним базама података" 0 {Укључите сваку игру у филтер сваке отворене базе података}
 menuText J SearchNegate "Негати филтер" 0 {Негирајте филтер да бисте укључили само искључене игре}
 menuText J SearchCurrent "Тренутни одбор..." 0 {Потражите тренутну позицију на табли}
 menuText J SearchHeader "Заглавље..." 0 {Претражите по информацијама заглавља (играч, догађај, итд.).}
 menuText J SearchMaterial "Материјал/Узорак..." 0 {Потражите узорке материјала или плоча}
+menuText J SearchMoves "Помера се..." 0 {Потражите низ потеза у главној линији}
+menuText J SearchCQL "CQL..." 0 {Претрага помоћу упита Chess Query Language}
 menuText J SearchComments "Претражи коментаре..." 0 {Претражите коментаре игара у тренутном филтеру}
 menuText J SearchUsing "Коришћење датотеке претраге..." 0 {Претражујте помоћу датотеке СеарцхОптионс}
 
@@ -247,14 +248,13 @@ menuText J ToolsTracker "Пиеце Трацкер"  6 {Отворите про�
 menuText J ToolsTraining "Обука"  0 {Алати за обуку (тактике, отвори,...)}
 menuText J ToolsPlayVsEngine "Играј против мотора"  0 {Играјте игру против шаховске машине}
 menuText J ToolsTrainOpenings "Отвори"  0 {Тренирајте са репертоаром}
-menuText J ToolsTrainReviewGame "Преглед игре"  0 {Погодите потезе одигране у игри}
 menuText J ToolsTrainTactics "Тактика"  0 {Решите тактику}
-menuText J ToolsTrainCalvar "Прорачун варијација"  0 {Прорачун варијације тренинга}
 menuText J ToolsTrainFindBestMove "Пронађите најбољи потез"  0 {Пронађите најбољи потез}
 menuText J ToolsTrainFics "Играјте на ФИЦС-у"  0 {Играјте на фреецхесс.орг}
 menuText J ToolsEngineTournament "Турнир мотора"  0 {Започните турнир између шаховских машина}
 menuText J ToolsTimeAnalysis "Анализа времена" 0 {Прикажи временски графикон за тренутну игру}
 menuText J ToolsBookTuning "Боок тунинг" 0 {Боок тунинг}
+menuText J ToolsCtgConvert "Претвори CTG у OBR..." 0 {Претворите ChessBase CTG књигу у OpenBook Rich (.obr) књигу}
 menuText J ToolsRapidAnnotate "Забележите из графикона резултата" 0 {Упишите процене и напомене графика резултата мотора у тренутну игру (Цтрл+Схифт+А)}
 menuText J ToolsDownloadTWIC "Преузмите ТВИЦ игре" 0 {Преузмите најновије игре Тхе Веек Ин Цхесс (ТВИЦ).}
 menuText J ToolsConnectHardware "Повежите хардвер" 8 {Повежите спољни хардвер}
@@ -289,6 +289,8 @@ menuText J ToolsExpFilterRTF "Извези филтер у РТФ датотек
 menuText J ToolsImportOne "Увези једну ПГН игру..." 0 \
   {Увезите игру из ПГН текста}
 menuText J ToolsImportFile "Увезите игре из ПГН датотека..." 7 {Увезите игре из ПГН датотека}
+menuText J ToolsConvertFolder "Претворите фасциклу у Сцид базе података..." 0 \
+  {Креирајте Сцид базу података од сваке ПГН и ЦхессБасе датотеке у фасцикли}
 menuText J FileImportRTF "Увези РТФ игру..." 0 \
   {Увезите игру из РТФ датотеке коју је креирао сцидЦоммунити}
 menuText J ToolsStartEngine1 "Покрените мотор 1" 13  {Покрените мотор 1}
@@ -298,6 +300,7 @@ menuText J ToolsCaptureBoard "Сними тренутну таблу..." 5  {С�
 # Play menu
 menuText J Play "Играј" 0
 menuText J LichessPuzzles "Лицхесс Пуззлес" 0 {Интерактивно решавајте Лицхесс загонетке}
+menuText J Woodpecker "Метода детлића" 0 {Тренирајте тактику у циклусима: исти сет, сваки пут брже}
 
 # --- Correspondence Chess
 menuText J CCResign "Поднесите оставку" 1 {Поднесите оставку (не путем е-поште)}
@@ -314,6 +317,8 @@ translate J OptionsBGW {Изаберите текстуру за квадрат�
 translate J OptionsBoardGraphicsText {Изаберите графичке датотеке за беле и црне квадрате:}
 menuText J OptionsBoardNames "Моја имена играча..." 0 {Уреди моја имена играча}
 menuText J OptionsExport "Извоз" 0 {Промените опције извоза текста}
+menuText J OptionsExportPGNText "Текст ПГН датотеке" 0
+menuText J OptionsExportHTMLText "Текст ХТМЛ датотеке" 0
 menuText J OptionsFonts "Фонтови" 0 {Промените фонтове}
 menuText J OptionsFontsRegular "Редовно" 0 {Промените уобичајени фонт}
 menuText J OptionsFontsMenu "Мени" 0 {Промените фонт менија}
@@ -357,6 +362,7 @@ menuText J OptionsMovesGlossOfDanger "Сјај опасности у боји" 0
 translate J OptionsGlistWheelRows {Редови по зарезу точка}
 translate J OptionsMovesTreeDepth {Подразумевана дубина померања прозора стабла}
 translate J OptionsMovesEnginePvLength {Дужина приказа ПВ мотора}
+translate J OptionsMovesEngineHistory {Прикажи историју претраге мотора}
 menuText J OptionsNumbers "Формат броја" 0 {Изаберите формат броја}
 menuText J OptionsTheme "Тема" 0 {Промените изглед интерфејса}
 menuText J OptionsWindows "Виндовс" 0 {Опције прозора}
@@ -365,6 +371,7 @@ menuText J OptionsResources "Ресурси..." 0 {Изаберите датот
 menuText J OptionsWindowsDock "Прикључите прозоре" 0 {Укључите прозоре (потребно је поново покренути)}
 menuText J OptionsWindowsSaveLayout "Сачувај изглед" 0 {Сачувај изглед}
 menuText J OptionsWindowsRestoreLayout "Врати изглед" 0 {Врати изглед}
+menuText J OptionsLayoutDefault "1 (подразумевано)" 0
 menuText J OptionsWindowsShowGameInfo "Прикажи информације о игри" 0 {Прикажи информације о игри}
 menuText J OptionsWindowsAutoLoadLayout "Аутоматско учитавање првог изгледа" 0 {Аутоматско учитавање првог изгледа при покретању}
 menuText J OptionsECO "ЕЦО Филе" 7 {Учитајте датотеку ЕКО класификације}
@@ -498,11 +505,11 @@ translate J LichessPuzzlesViewSolution {Погледајте решење}
 translate J LichessPuzzlesHintMsg {Погледајте комад на %s.}
 translate J LichessPuzzlesSolutionMsg {Решење:\n%s}
 translate J LichessPuzzlesDifficulty {потешкоћа:}
-translate J LichessPuzzlesDiffEasiest {Најлакше}
-translate J LichessPuzzlesDiffEasiestThenNormal {Најлакше, онда нормално}
-translate J LichessPuzzlesDiffNormal {Нормално}
-translate J LichessPuzzlesDiffNormalThenHardest {Нормално, онда најтеже}
-translate J LichessPuzzlesDiffHardest {Најтеже}
+translate J LichessPuzzlesDiffEasiest {Најлакши}
+translate J LichessPuzzlesDiffEasier {Лакши}
+translate J LichessPuzzlesDiffNormal {Нормалан}
+translate J LichessPuzzlesDiffHarder {Тежи}
+translate J LichessPuzzlesDiffHardest {Најтежи}
 translate J LichessPuzzlesColor {Играј као:}
 translate J LichessPuzzlesNextColor {Следећа боја слагалице:}
 translate J LichessPuzzlesSideToMove {Страна за кретање}
@@ -517,6 +524,233 @@ translate J LichessPuzzlesClock {Сат}
 translate J LichessPuzzlesRated {Оцењено}
 translate J LichessPuzzlesGame {Игра}
 translate J LichessPuzzlesNoNew {Нису пронађене нове загонетке за ова подешавања.\n\nПробајте да промените тему, тежину или боју слагалице.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate J WoodpeckerTitle {Метода детлића}
+translate J WoodpeckerColName {Сет}
+translate J WoodpeckerColExercises {Вежбе}
+translate J WoodpeckerColCycle {Циклус}
+translate J WoodpeckerColProgress {Овај циклус}
+translate J WoodpeckerColLast {Последња сесија}
+translate J WoodpeckerColDays {Дани}
+translate J WoodpeckerColTime {Решавање времена}
+translate J WoodpeckerColResults {решено/неуспешно}
+translate J WoodpeckerColPct {Резултат}
+translate J WoodpeckerColDate {Датум}
+translate J WoodpeckerColDuration {Трајање}
+translate J WoodpeckerColPoints {Поени}
+translate J WoodpeckerNew {Нови сет...}
+translate J WoodpeckerOpenDatabase {Отворите базу података слагалица}
+translate J WoodpeckerTrain {Воз}
+translate J WoodpeckerEvaluate {Оцените...}
+translate J WoodpeckerStats {Статистика}
+translate J WoodpeckerDelete {Избриши}
+translate J WoodpeckerContinue {Настави (Ентер)}
+translate J WoodpeckerSessionOptions {Сессион}
+translate J WoodpeckerAutoPause {Паузирајте после сваке вежбе}
+translate J WoodpeckerNoIdlePause {Не паузирајте када сте у стању мировања (сат наставља да ради)}
+translate J WoodpeckerPausedAfter {Пауза после вежбе. Прођите кроз решење, а затим притисните Настави (Ентер).}
+translate J WoodpeckerPause {Пауза}
+translate J WoodpeckerResume {Настави}
+translate J WoodpeckerEnd {Заврши сесију}
+translate J WoodpeckerNoSets {Још увек није постављено: притисните Нови сет да бисте започели са загонеткама укљученим у Сцид, да бисте преузели више са Лицхесс-а или да користите ПГН књигу.}
+translate J WoodpeckerUnrated {%d оф %d вежбе немају ! / !! оцене: процените скуп да бисте зарадили те бонусе (раније сесије се такође бодују).}
+translate J WoodpeckerCycleOver {Циклус %d је потпуна. Одморите се до %s, затим почиње следећи циклус, са половином дана.}
+translate J WoodpeckerCycleLine {Циклус %d: %d/%d готово, %d планирани дани, рок %s.}
+translate J WoodpeckerQuotaLine {данас: %d оф %d вежбе.}
+translate J WoodpeckerQuotaRaised {Мало сте у заостатку: данашњи циљ је %d уместо да %d.}
+translate J WoodpeckerDeadlineMoved {После паузе, рок је прошао %d дана, до %s; дневни циљ је %d.}
+translate J WoodpeckerOverStretch {Циклус је достигао двоструко више од планиране дужине: рок остаје до истека %s а дневни циљ је %d.}
+translate J WoodpeckerDeleteAsk {Избриши скуп "%s" са својом базом података и статистиком?}
+translate J WoodpeckerNewTitle {Нови сет детлића}
+translate J WoodpeckerName {Име}
+translate J WoodpeckerFromLichess {Загонетке из Лицхесса}
+translate J WoodpeckerFromPuzzles {Слагалице укључене у Сцид (оцењене Лицхесс слагалице)}
+translate J WoodpeckerAdvanced {Напредно}
+translate J WoodpeckerUseLichess {Набавите загонетке од Лицхесса уместо укључених сетова}
+translate J WoodpeckerPicking {Бирање слагалица...}
+translate J WoodpeckerShortAsk {Само %d оф тхе %d тражене загонетке остају на вашем нивоу међу онима укљученим у Сцид.
+
+Преузмите другу %d од Лицхесса?
+
+Не: сет је креиран од пронађених загонетки.}
+translate J WoodpeckerNoPuzzles {Нема загонетке за овај ниво, тему и страну.}
+translate J WoodpeckerCount {Вежбе}
+translate J WoodpeckerDifficulty {Потешкоће}
+translate J WoodpeckerTheme {Тема}
+translate J WoodpeckerThemeMix {мешовито (препоручено)}
+translate J WoodpeckerColor {Сиде}
+translate J WoodpeckerColor_both {И једно и друго}
+translate J WoodpeckerColor_white {Бела}
+translate J WoodpeckerColor_black {Црно}
+translate J WoodpeckerToken {Лицхесс токен}
+translate J WoodpeckerFromFile {ПГН или Сцид база података (нпр. књига)}
+translate J WoodpeckerFileHelp {Свака игра која почиње са позиције постављања постаје вежба: њена главна линија је решење, варијације се занемарују. Ауторска! и !! се чувају.}
+translate J WoodpeckerDays1 {Први циклус (дана)}
+translate J WoodpeckerRestDays {Одмор између циклуса (дана)}
+translate J WoodpeckerDaysHelp {Сваки каснији циклус добија половину дана од претходног: циљ је да се преполови време решавања сваког циклуса.}
+translate J WoodpeckerLoad {Абоут %d вежбе дневно за %d дана.}
+translate J WoodpeckerLoadOneDay {Све %d вежбе у једном дану.}
+translate J WoodpeckerLoadLeft {Абоут %d вежбе дневно за %d преосталих дана.}
+translate J WoodpeckerCircle {Унутрашњи круг...}
+translate J WoodpeckerCircleTitle {Унутрашњи круг}
+translate J WoodpeckerCircleIntro {Немате довољно времена за цео сет? Задржите само прве вежбе: оне постају ваш циклус, који ћете понављати колико год желите, са уобичајеним данима одмора и статистиком. Ништа се не брише: остале вежбе чекају док не одлучите шта ћете са њима.}
+translate J WoodpeckerCircleSize {Вежбе у кругу}
+translate J WoodpeckerCircleOf {оф %d}
+translate J WoodpeckerCircleDaysLeft {Преостало дана у циклусу %d}
+translate J WoodpeckerCircleDaysNext {Дани за циклус %d}
+translate J WoodpeckerCircleRest {Други %d вежбе:}
+translate J WoodpeckerCircleKeep {Држите их закључане у овом комплету}
+translate J WoodpeckerCircleMove {Преместите их сада у нови сет}
+translate J WoodpeckerCircleGive {Вратите их укљученим слагалицама}
+translate J WoodpeckerCircleKeepHelp {Препоручено. Они остају у сету са својим ! и !! и изостављени су из циклуса. Отворите их касније са Унутрашњим кругом...: онда долазе после круга.}
+translate J WoodpeckerCircleMoveHelp {Они постају сопствени скуп, обучен по сопственом распореду; овај скуп задржава само круг.}
+translate J WoodpeckerCircleGiveHelp {Они напуштају овај сет заувек, а нови сет их може поново нацртати. Ваша статистика о њима остаје.}
+translate J WoodpeckerCircleOpenNow {Овај циклус завршава круг, а затим наставља са %d отворене вежбе. Сваки каснији циклус одржава тај редослед: прво круг, па остали.}
+translate J WoodpeckerCircleOpenNext {Из циклуса %d сваки циклус има све %d вежбе: прво круг, па оне отворене.}
+translate J WoodpeckerCircleNewName {Назив новог сета}
+translate J WoodpeckerCircleStart {Започните круг}
+translate J WoodpeckerCircleState {Овај сет тренира унутрашњи круг: први %d вежбе. Други %d су закључани. Шта би требало да им се деси?}
+translate J WoodpeckerCircleOpenHere {Отворите их у овом комплету, после круга}
+translate J WoodpeckerCircleOpenMove {Преместите их у нови сет}
+translate J WoodpeckerCircleOpenGive {Вратите их укљученим слагалицама}
+translate J WoodpeckerCircleOpen {Отвори}
+translate J WoodpeckerCircleGiveAsk {Дај %d вежбе назад на укључене загонетке? Они напуштају овај сет заувек (ваша статистика остаје), а нови сет их може поново извући.}
+translate J WoodpeckerCirclePart {%s, део 2}
+translate J WoodpeckerCircleNote {Унутрашњи круг: први тренирате %d вежбе; %d више су закључане (Унутрашњи круг... да их отворите).}
+translate J WoodpeckerCircleNone {Овај циклус има премало вежби за унутрашњи круг.}
+translate J WoodpeckerCircleMoved {%d вежбе премештене у нови сет "%s„.}
+translate J WoodpeckerDanger {Опасна зона}
+translate J WoodpeckerReset {Ресетуј статистику...}
+translate J WoodpeckerResetTitle {Ресетуј статистику}
+translate J WoodpeckerResetAsk {Започни "%s„опет из циклуса 1, као да је нов?
+
+Ваша досадашња статистика (%d одигране вежбе) се архивирају у фасцикли сета, а не бришу: „Врати статистику“ их враћа. Вежбе и њихова ! и !! останите такви какви јесу. Унутрашњи круг је уклоњен, тако да је циклус поново цео сет.}
+translate J WoodpeckerResetDo {Ресетуј}
+translate J WoodpeckerRestore {Врати статистику за %s...}
+translate J WoodpeckerRestoreAsk {Вратите статистику остављену по страни %s?}
+translate J WoodpeckerRestoreSwap {Садашњи (%d вежбе које се играју) стављају се на своје место, тако да се можете вратити назад.}
+translate J WoodpeckerCreate {Креирај}
+translate J WoodpeckerBadNumber {Није важећи број: %s}
+translate J WoodpeckerNoDifficulty {Изаберите најмање једну тежину и неколико вежби.}
+translate J WoodpeckerDownloading {Преузимање загонетки са Лицхесс-а...}
+translate J WoodpeckerBuilding {Прављење базе података скупа...}
+translate J WoodpeckerCreateFailed {Скуп није могао да се направи:
+%s}
+translate J WoodpeckerCreated {Сет креиран: %d вежбе.}
+translate J WoodpeckerFewer {Лицхесс је дала %d оф тхе %d тражене загонетке.}
+translate J WoodpeckerNoFile {Не могу да читам %s}
+translate J WoodpeckerSkipped {%d игре су прескочене (без положаја за постављање или без потеза).}
+translate J WoodpeckerMarksIncluded {Кључ се помера! и !! су већ означени, тако да можете почети. Још увек можете да процените сет са сопственим мотором из његовог менија.}
+translate J WoodpeckerEvalRecommended {Да ли то сада процените са прегледом? Топло се препоручује: означава кључне потезе! и !!, који зарађују бонус поене. Потребно је око секунде по вежби, а може се урадити и касније.}
+translate J WoodpeckerLevel_easiest {Најлакше}
+translate J WoodpeckerLevel_easier {Лакше}
+translate J WoodpeckerLevel_normal {Нормално}
+translate J WoodpeckerLevel_harder {Теже}
+translate J WoodpeckerLevel_hardest {Најтеже}
+translate J WoodpeckerEvalBusy {Евалуација је већ у току.}
+translate J WoodpeckerSomeAnnotated {Напомене су већ присутне на %d оф %d вежбе. Остале допунити рецензијом или све преписати рецензијом?}
+translate J WoodpeckerComplete {У комплету са прегледом}
+translate J WoodpeckerOverwrite {Замените прегледом}
+translate J WoodpeckerAllAnnotated {Све %d вежбе су већ означене, тако да преглед није обавезан. Заменити ауторске оцене рецензијом?}
+translate J WoodpeckerKeep {Сачувајте напомене}
+translate J WoodpeckerEvaluating {Оцењивање комплета...}
+translate J WoodpeckerEvalPhase_deep {Преглед: тражење решења}
+translate J WoodpeckerEvalPhase_shallow {Преглед: који су потези очигледни}
+translate J WoodpeckerEvalPhase_write {Писање оцена}
+translate J WoodpeckerEvalDone {Урађена евалуација: %d вежбе; %d потези означени ! и %d означено !!, ван %d креће да пронађе.}
+translate J WoodpeckerNoEngine {Ниједан УЦИ мотор није конфигурисан (Алати > Мотори).}
+translate J WoodpeckerEvalAsk {Евалуате %d вежбе са овим мотором:}
+translate J WoodpeckerOtherMode {Други тренинг или игра је коришћење табле.}
+translate J WoodpeckerDatabaseBusy {База података сета се не може прочитати док друга игра или тренинг користи таблу. Завршите, па покушајте поново.}
+translate J WoodpeckerDatabaseUnsaved {База података скупа има несачуване промене. Сачувајте или одбаците их пре него што наставите.}
+translate J WoodpeckerNoSlot {Нема слободног места за базу података за сесију: затворите базу података и покушајте поново.
+(%s)}
+translate J WoodpeckerRestAsk {Остали дани се завршавају %s. Започни циклус %d свеједно?}
+translate J WoodpeckerUnratedShort {%d вежбе се не вреднују: ту се рачуна само линија.}
+translate J WoodpeckerRes1 {решено}
+translate J WoodpeckerRes2 {пропао}
+translate J WoodpeckerPacePer {по вежби}
+translate J WoodpeckerPaceTarget {циљ %s с}
+translate J WoodpeckerCardStreak {Стреак}
+translate J WoodpeckerCardPoints {Поени}
+translate J WoodpeckerCardDeadline {Крајњи рок}
+translate J WoodpeckerStreakSub {чисти у низу}
+translate J WoodpeckerPointsSub {од могућих}
+translate J WoodpeckerDaysLeft {преосталих дана}
+translate J WoodpeckerExercise {Вежбање %d оф %d}
+translate J WoodpeckerWhiteToMove {Бели за кретање}
+translate J WoodpeckerBlackToMove {Црно за кретање}
+translate J WoodpeckerYourMove {Твој потез.}
+translate J WoodpeckerSolved {Решено!}
+translate J WoodpeckerFailed {Није успело.}
+translate J WoodpeckerPoints {+%s / %s}
+translate J WoodpeckerNoMarks {(није процењено: не ! / !! бонус још увек)}
+translate J WoodpeckerQuotaDone {Данашњи циљ је постигнут! Наставите или завршите сесију.}
+translate J WoodpeckerSolutionShown {Прођите кроз решење на табли или картици, а затим притисните Ентер.}
+translate J WoodpeckerPaused {Паузирано.}
+translate J WoodpeckerAutoPaused {Пауза: без покрета два минута. Одсуство се не рачуна.}
+translate J WoodpeckerSessionOver {Сесија је завршена}
+translate J WoodpeckerCycleComplete {Циклус %d завршено!}
+translate J WoodpeckerSumDate {Датум}
+translate J WoodpeckerSumDuration {Трајање}
+translate J WoodpeckerSumExercises {Вежбе завршене}
+translate J WoodpeckerSumPoints {%s оф %s бодова}
+translate J WoodpeckerSumAvg {Просек по вежби}
+translate J WoodpeckerSumQuota {Данашња мета}
+translate J WoodpeckerSumCompare {У односу на претходни циклус: %d брже, %d спорије, %d исправљене грешке, %d нове грешке.}
+translate J WoodpeckerSumReview {За преглед: вежбе %s}
+translate J WoodpeckerCyclesTitle {Циклуси}
+translate J WoodpeckerSessionsTitle {Сесије}
+translate J WoodpeckerStatsNote {Поени користе оцене евалуације %d. Раније сесије се бодују истим оценама, тако да се циклуси поштено упоређују.}
+translate J WoodpeckerNoData {Још нема циклуса}
+translate J WoodpeckerChartLegend {траке: време решавања испрекидано: циљ (претходни циклус преполовљен)}
+translate J WoodpeckerTagline {Решите исти скуп изнова и изнова, сваки пут брже.}
+translate J WoodpeckerExit {Напустите сесију}
+translate J WoodpeckerMore {Више вежби}
+translate J WoodpeckerToday {данас}
+translate J WoodpeckerCycleShort {Циклус %d}
+translate J WoodpeckerDaysPlanned {%d планираних дана}
+translate J WoodpeckerExercisesShort {вежбе}
+translate J WoodpeckerDeadline {рок %s}
+translate J WoodpeckerHidden {Решење ће се појавити овде.}
+translate J WoodpeckerSumCycle {Циклус}
+translate J WoodpeckerTokenSave {Сачувајте и проверите}
+translate J WoodpeckerTokenCreate {Направите токен (загонетка обима: прочитајте)}
+translate J WoodpeckerTokenOk {✓ Токен ради: %s.}
+translate J WoodpeckerTokenRating {Оцена слагалице %s.}
+translate J WoodpeckerTokenNoScope {Овом токену недостаје загонетка:читај опсег: креирајте је помоћу горње везе.}
+translate J WoodpeckerTokenInvalid {Лицхесс не познаје овај знак.}
+translate J WoodpeckerTokenUnchecked {Токен није могао да се провери (нема везе?). Користиће се онаква каква јесте.}
+translate J WoodpeckerTokenChecking {Провера токена...}
+translate J WoodpeckerTokenMissing {Нема токен? Такође ради, са горе унетом оценом слагалице (Лицхесс профил, Слагалице). Преузимање је спорије и могу се појавити загонетке које сте већ решили на Лицхесс-у; са жетоном је брже.}
+translate J WoodpeckerPreset_automatic {Аутоматски (лакше)}
+translate J WoodpeckerPreset_standard {Стандардно (препоручено)}
+translate J WoodpeckerPreset_challenge {Изазовно}
+translate J WoodpeckerPreset_tough {Тешко (углавном изнад вашег нивоа)}
+translate J WoodpeckerPreset_custom {Цустом...}
+translate J WoodpeckerPresetHelp_automatic {Углавном једноставне тактике, да их видите одједном: први циљ књиге.}
+translate J WoodpeckerPresetHelp_standard {За четвртину лакше, већина око вашег нивоа, неколико теже - удео у одељцима за лак и средњи ниво у књизи.}
+translate J WoodpeckerPresetHelp_challenge {Око и изнад вашег нивоа, за јаке играче (као што је напредни одељак у књизи).}
+translate J WoodpeckerPresetHelp_tough {Углавном знатно изнад вашег нивоа, за јаке играче који желе да се истегну.}
+translate J WoodpeckerPresetHelp_custom {Сами одаберите удео за сваки Лицхесс ниво.}
+translate J WoodpeckerPresetRating {Нивои су у односу на вашу Лицхесс оцену слагалице (%s).}
+translate J WoodpeckerPresetNoRating {Нивои су у односу на вашу Лицхесс оцену слагалице.}
+translate J WoodpeckerRatingAsk {Ваша Лицхесс оцена слагалице}
+translate J WoodpeckerBadRating {Унесите своју оцену Лицхесс слагалице (400-3200): налази се на вашем Лицхесс профилу, под Слагалице.}
+translate J WoodpeckerPresetStated {Нивои су у односу на оцену коју сте унели (%s).}
+translate J WoodpeckerDataDir {Фасцикла са подацима о методи детлића (празна: Сцидов сопствени)}
+translate J WoodpeckerNoDataDir {Није могуће пронаћи фолдер са подацима Воодпецкер:\н%s\н\нДа ли је диск повезан? Фасцикла је подешена у Опције > Ресурси.}
+translate J WoodpeckerDataDirMove {%d Сетови детлића се налазе у претходном фолдеру са подацима:\н%s\н\нДа их преместите у нови?\н%s\н\нНе: нови фолдер почиње празан и скупови остају тамо где су.}
+translate J WoodpeckerDataDirHasSets {Нова фасцикла са подацима се већ налази %d сетови (синхронизовани са другог рачунара?):\н%s\н\нСцид их користи. Скупови претходног фолдера остају у:\н%s}
+
+# Board screenshot
+menuText J ToolsScreenshot "Снимак екрана плоче" 0 \
+  {Сачувајте тренутну позицију плоче као ПНГ слику}
+translate J ScreenshotTitle {Снимак екрана плоче}
+translate J ScreenshotFileType {ПНГ слике}
+translate J ScreenshotOverwrite {Датотека са тим именом већ постоји. Преписати?}
+translate J ScreenshotError {Није могуће сачувати снимак екрана.}
+translate J ScreenshotSaved {Снимак екрана је сачуван:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -624,6 +858,9 @@ translate J Preview {Преглед}
 translate J Revert {Врати}
 translate J Rename {Преименуј}
 translate J Save {Сачувај}
+translate J Presets {Пресетс}
+translate J SavePreset {Сачувајте унапред подешену претрагу}
+translate J PresetName {Име унапред подешене:}
 translate J Search {Тражи}
 translate J Stop {Стани}
 translate J Store {Продавница}
@@ -678,6 +915,8 @@ translate J Deleted {Избрисано}
 translate J SearchResults {Сеарцх Ресултс}
 translate J OpeningTheDatabase {Отварање базе података}
 translate J Database {База података}
+translate J MenuDatabaseSlot {База %d: %s}
+translate J MenuImportIntoSlot {инто %d: %s}
 translate J Filter {Филтер}
 translate J noGames {нема игрица}
 translate J allGames {све игре}
@@ -694,6 +933,7 @@ translate J ImportStripComments {Уклоните коментаре из уве
 translate J Clipbase {Цлипбасе}
 translate J NoWritableDatabases {Нема отворених база података за писање. Прво отворите или креирајте базу података.}
 translate J Imported {Увезено}
+translate J Updated {Ажурирано}
 translate J Into {инто}
 translate J Skipped {Скиппед}
 translate J DuplicateGame {дупликат игре}
@@ -739,7 +979,7 @@ translate J PInfoMostWhite {Најчешћи отвори као бели}
 translate J PInfoMostBlack {Најчешћи отвори као црни}
 translate J PInfoRating {Историја рејтинга}
 translate J PInfoBio {Биографија}
-translate J PInfoEditRatings {Уреди оцене}
+translate J PInfoEditInfo {Уреди информације}
 translate J PInfoEloFile {Филе}
 
 # Tablebase information:
@@ -790,6 +1030,8 @@ menuText J TreeOptFastmode "Брзи режим" 0 {Брзи режим за а�
 menuText J TreeOptFastAndSlowmode "Брзи и спори режими" 0 {Брзи режим, а затим спори режим за ажурирања}
 menuText J TreeOptStartStop "Аутоматско освежавање" 0 {Укључује аутоматско освежавање прозора стабла}
 menuText J TreeOptLock "Закључај" 0 {Закључајте/откључајте стабло на тренутну базу података}
+menuText J TreeOptAutoLoadMask "Аутоматско учитавање последње маске" 0 \
+  {Аутоматски отворите последњу коришћену маску када се отвори прозор стабла}
 menuText J TreeOptTraining "Обука" 0 {Укључите/искључите режим тренинга стабла}
 menuText J TreeOptDepth "Дубина кретања" 0 {Број половичних потеза за приказ у стаблу (1-4)}
 menuText J TreeOptAutosave "Ауто-Саве Цацхе Филе" 0 \
@@ -809,6 +1051,8 @@ translate J TreeTrainingMoveNotInBase {Овај потез није у бази 
 translate J LockTree {Закључај}
 translate J TreeDepth {Дубина стабла (половине):}
 translate J TreeLocked {закључано}
+translate J TreeTimingSearch {тражи}
+translate J TreeTimingStats {статистика}
 translate J TreeBest {Најбољи}
 translate J TreeBestGames {Најбоље игре са дрветом}
 translate J TreeFindAnyAnn {било који коментар}
@@ -940,33 +1184,24 @@ translate J PgnOptColumn "Стил колоне (један потез по ре
 translate J PgnOptSpace "Размак после бројева померања"
 translate J PgnOptStripMarks "Скините обојене квадратне кодове/кодове са стрелицама"
 translate J PgnOptBoldMainLine "Користите подебљани текст за покрете главне линије"
+translate J PgnOptCenter "Центер Цуррент Мове"
 
 # Analysis window:
-translate J AddVariation {Додај варијацију}
 translate J AddAllVariations {Додај све варијације}
 translate J AddMove {Адд Мове}
+translate J RemoveMove {Ремове Мове}
 translate J Annotate {Анотирајте}
-translate J ShowAnalysisBoard {Прикажи таблу за анализу}
-translate J ShowInfo {Прикажи информације о мотору}
 translate J FinishGame {Заврши игру}
-translate J FinishGameSlot2Warning {Слот 2 мотора је већ у употреби од стране отвореног прозора за анализу.\n\nФинисх Гаме користи слотове 1 и 2 мотора и може преузети контролу над тим мотором. Наставити?}
-translate J StopEngine {Зауставите мотор}
 translate J StartEngine {Покрените мотор}
 translate J LockEngine {Закључајте мотор у тренутни положај}
 translate J AnalysisCommand {Команда за анализу}
 translate J PreviousChoices {Претходни избори}
 translate J AnnotateTime {Време по потезу у сек.}
-translate J AnnotateWhich {Додајте варијације}
 translate J AnnotateAll {За потезе обе стране}
-translate J AnnotateAllMoves {Означите све потезе}
 translate J AnnotateWhite {Само за беле потезе}
 translate J AnnotateBlack {Само за црне потезе}
-translate J AnnotateBlundersOnly {Када је потез игре грешка}
 translate J AnnotateBlundersOnlyScoreChange {Анализа извештава о грешци, са променом резултата од/на:}
-translate J BlundersThreshold {Праг}
-translate J ScoreAllMoves {Оцените све потезе}
 translate J LowPriority {Низак ЦПУ приоритет}
-translate J ClickHereToSeeMoves {Кликните овде да видите потезе}
 translate J ConfigureInformant {Информаторске вредности}
 translate J Informant!? {Занимљив потез}
 translate J Informant? {Лош потез}
@@ -976,8 +1211,6 @@ translate J Informant+= {Бела има малу предност}
 translate J Informant+/- {Бели имају јасну предност}
 translate J Informant+- {Бели имају одлучујућу предност}
 translate J Informant+-- {Бели имају поразну предност}
-translate J AutoComment {Ауто Цоммент}
-translate J AutoCommentTooltip {Генеришите АИ коментар за тренутну позицију}
 translate J AnalysisAutoCommentTooltip {Генеришите АИ коментар за целу игру}
 translate J MoveLabelBest {Најбољи}
 translate J MoveLabelExcellent {Одличан}
@@ -1012,9 +1245,9 @@ translate J ReviewVarLines {Варијанте за упис}
 translate J ReviewVarCp {Граница варијанти (cp)}
 translate J ReviewMoveWait {Чекај дубину прегледа}
 translate J ReviewMovetime {Временско ограничење (ms)}
+translate J ReviewCloudEval {Cloud pre-pass}
+translate J ReviewEstimatedRating {процена учинка (из ове партије)}
 translate J ReviewOpeningMoves {Отварање потеза}
-translate J StopNow {Stop now}
-translate J StopAfterThisGame {Stop after this game}
 translate J ReviewFromPreset {%s (из профила мотора)}
 translate J ReviewProgress {Преглед позиције %s од %s}
 translate J ReviewWaitForDepth {Чекање на дубину %s}
@@ -1031,7 +1264,7 @@ translate J ReviewCoachLevelLabel {Ниво}
 translate J ReviewCoachOpeningLabel {Отварање}
 translate J ReviewCoachPhase {потези %d-%d - тачност В %.1f%% Б %.1f%%, АЦПЛ В %d Б %d.}
 translate J ReviewReportMarker {Преглед игре}
-translate J ReviewReportSide {%s: %s%% тачност, АЦПЛ %d, процењено Ело %d}
+translate J ReviewReportSide {%s: %s%% тачност, АЦПЛ %d}
 translate J ReviewReportLabels {%s ознаке: %s}
 translate J ReviewReportKeyMoments {Кључни моменти: %s}
 translate J ReviewReportPhases {Фазе: %s}
@@ -1048,6 +1281,25 @@ translate J OtherBookMoves {Књига противника}
 translate J OtherBookMovesTooltip {Потези на које противник има одговор}
 translate J Alphabetical {Абецедно}
 translate J BookCount {Књиге}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate J ObrBookMove {Помери се}
+translate J ObrBookGames {Игре}
+translate J ObrBookFrequency {Фреквенција}
+translate J ObrBookScore {Сцоре}
+translate J ObrBookWDB {В/Д/Б%}
+translate J ObrBookElo {Ело}
+translate J ObrBookPerf {Перф}
+translate J ObrBookNoStats {(без статистике)}
+translate J ObrBookDetail {%s  %d игре (учесталост %.1f%%): +%d =%d -%d (бели/нерешени/црни) резултат %.1f%%  Ело %s  Перф %s  боја %s  флагс 0к%02X}
+translate J ObrColourRed {црвена}
+translate J ObrColourBlue {плава}
+translate J ObrColourGreen {зелена}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate J CtgChooseSource {Изаберите CTG књигу (.ctg): њене .cto и .ctb датотеке морају бити у истој фасцикли}
+translate J CtgChooseDest {Изаберите где да сачувате OBR књигу (.obr)}
+translate J CtgConverting {Претварање}
+translate J CtgConvertDone {Књига сачувана:}
 
 # Configure Engines dialog:
 translate J EngineList {Конфигуришите моторе}
@@ -1074,6 +1326,17 @@ translate J EngineClone {Направите копију тренутног мо
 translate J EngineDuplicate {Дуплирај}
 translate J EngineDelete {Избришите тренутни мотор}
 translate J EngineOpenWindow {Отворите прозор мотора}
+translate J EngineShortcut {Пречица}
+translate J EngineShortcutNone {Ниједан}
+translate J EngineShortcutWindow {Прозор %s (%s)}
+translate J EngineShortcutKeys {Пречице}
+translate J EngineShortcutKeysHelp {Изаберите кључ који покреће сваки прозор мотора. Притисните Промени..., а затим жељену комбинацију тастера. Кључ који је већ користила друга команда је одбијен.}
+translate J EngineShortcutChange {Промени...}
+translate J EngineShortcutReset {Ресетујте на Ф2 и Ф3}
+translate J EngineShortcutPress {Притисните нову комбинацију тастера за прозор мотора %s.\нЕсцапе отказује.}
+translate J EngineShortcutInUse {Кључ %s већ користи друга команда. Изабери другу.}
+translate J EngineShortcutUnsafe {Изаберите функцијски тастер или комбинацију тастера која укључује Цтрл, Алт или Цомманд.}
+translate J EngineShortcutReserved {Тај кључ резервише оперативни систем или уређивање текста. Изабери другу.}
 
 # PGN window menus:
 menuText J PgnFile "Филе" 0
@@ -1090,6 +1353,7 @@ menuText J PgnOptColumn "Стил колоне (један потез по ре�
 menuText J PgnOptSpace "Размак после бројева померања" 1
 menuText J PgnOptStripMarks "Скините обојене квадратне кодове/кодове са стрелицама" 1
 menuText J PgnOptBoldMainLine "Користите подебљани текст за покрете главне линије" 4
+menuText J PgnOptCenter "Центер Цуррент Мове" 7
 menuText J PgnColor "Боје" 0
 menuText J PgnColorHeader "Заглавље..." 0
 menuText J PgnColorAnno "Напомене..." 0
@@ -1173,7 +1437,6 @@ translate J GameLength {Дужина игре}
 translate J FindGamesWith {Пронађите игре са заставама}
 translate J StdStart {Нестандардни почетак}
 translate J Promotions {Промоције}
-translate J Comments {Коментари}
 translate J Variations {Варијације}
 translate J Annotations {Напомене}
 translate J DeleteFlag {Обриши заставу}
@@ -1267,6 +1530,8 @@ translate J GsortStore {Продавница}
 translate J GsortLoad {Учитај}
 
 # menu shown with right mouse button down on game list.
+translate J GlistRemoveSelectedFromFilter {Уклоните изабране игре из филтера}
+translate J GlistExportSelected {Извези изабране игре...}
 translate J GlistRemoveThisGameFromFilter  {Уклоните ову игру из филтера}
 translate J GlistRemoveGameAndAboveFromFilter  {Уклоните игру (и све изнад ње) из филтера}
 translate J GlistRemoveGameAndBelowFromFilter  {Уклоните игру (и све испод ње) из филтера}
@@ -1391,6 +1656,9 @@ translate J Diagram {Дијаграм}
 # Board search:
 translate J BoardSearch {Боард Сеарцх}
 translate J FilterOperation {Рад на тренутном филтеру:}
+translate J SearchAllOpenDatabases {Све отворене базе података}
+translate J SearchAllSkipped {Претрага је прекинута након грешке. %d отворене базе података нису претражене.}
+translate J SearchResultGone {Партија из које потиче овај резултат више није у тој бази података.}
 translate J FilterAnd {И (Ограничи филтер)}
 translate J FilterOr {ИЛИ (Додај у филтер)}
 translate J FilterIgnore {ИГНОРЕ (Ресетуј филтер)}
@@ -1401,6 +1669,10 @@ translate J SearchBoardFiles {Фајлови (исти материјал, св�
 translate J SearchBoardAny {Било који (исти материјал, пешаци и комади било где)}
 translate J SearchInRefDatabase {Тражи у референтној бази података}
 translate J LookInVars {Гледајте у варијантама}
+
+# Moves search:
+translate J MovesSearchHint {САН се креће по реду, нпр. е4 е5 Нф3. "?" одговара било ком појединачном потезу.}
+translate J LastMoveIsMate {Последњи потез је друг}
 
 # Material search:
 translate J MaterialSearch {Претрага материјала}
@@ -1452,6 +1724,7 @@ translate J PatternDarkFian {Тамни квадратни фианцхетто�
 translate J PatternFourFian {Четири фианкета (бискупи на б2,г2,б7,г7)}
 
 # Game saving:
+translate J SaveExtraTagsHint {Додатне ознаке: (пример формата: Анотатор „Ананд, В“)}
 translate J Today {данас}
 translate J ClassifyGame {Класификујте игру}
 
@@ -1643,6 +1916,7 @@ translate J NameEditSelect {Игре за уређивање}
 translate J NameEditReplace {Замените}
 translate J NameEditWith {са}
 translate J NameEditMatches {Подударања: Притисните Цтрл+1 до Цтрл+9 да бисте изабрали}
+translate J NameEditWildcard {Џокер за имена: * = било који карактер (1* = почиње са 1, *Вхелан = завршава се са Вхелан)}
 
 # Check games window:
 translate J CheckGames {Проверите игре}
@@ -1691,6 +1965,17 @@ translate J IndentVariations {Варијације увлачења}
 translate J ExportColumnStyle {Стил колоне (један потез по реду)}
 translate J ExportSymbolStyle {Симболички стил напомене:}
 translate J ExportStripMarks {Скините квадратне ознаке\nкодове са стрелицом из коментара}
+translate J OptionsExportEol {Крајеви редова:}
+translate J OptionsExportEolNative {Нативе}
+translate J OptionsPGNExport {ПГН Екпорт}
+translate J OptionsTagOrderIntro {Редослед преосталих ПГН ознака приликом писања игре. Списак седам ознака је увек написан први, према ПГН стандарду.}
+translate J OptionsTagOrderStr {Списак седам ознака (фиксно): догађај, локација, датум, коло, бела, црна, резултат}
+translate J OptionsTagOrderWhite {Бела оцена}
+translate J OptionsTagOrderBlack {Црни рејтинг}
+translate J OptionsTagOrderOthers {Друге ознаке}
+translate J OptionsTagOrderSort {Сортирај остале ознаке по абецедном реду (иначе оригинални редослед)}
+translate J Up {Горе}
+translate J Down {Доле}
 
 # Goto game/move dialogs:
 translate J LoadGameNumber {Унесите број игре за учитавање:}
@@ -1877,12 +2162,19 @@ translate J ChooseTrainingBase {Изаберите базу за обуку}
 translate J Thinking {Размишљање}
 translate J AnalyzeDone {Анализа урађена}
 translate J WinWonGame {Победите у победи}
+translate J TacticsEngineStartFail {Није могуће покренути мотор за тактику: %s}
+translate J TacticsEngineGone {Мотор за тактику се зауставио: %s}
+translate J TacticsNoAssessment {Мотор није вратио оцену за ову позицију}
 translate J Lines {Линије}
 translate J ConfigureUCIengine {Конфигуришите УЦИ мотор}
 translate J SpecificOpening {Специфично отварање}
 translate J StartNewGame {Започните нову игру}
 translate J Opening {Отварање}
 translate J StartFromCurrentPosition {Почните са тренутне позиције}
+translate J ShowDigitalClock {Show digital clock}
+translate J ClockFromGame {Start from the time recorded in the game}
+translate J ClocksContinued {Clocks continued from the game}
+translate J ClocksRestarted {Clocks restarted}
 translate J FixedDepth {Фиксна дубина}
 translate J Nodes {Чворови}
 translate J Depth {Дубина}
@@ -1894,9 +2186,6 @@ translate J TimeBonus {Време + бонус}
 translate J TimeMin {мин}
 translate J TimeSec {сец}
 translate J AllExercisesDone {Све вежбе урађене}
-translate J MoveOutOfBook {Изађи из књиге}
-translate J LastBookMove {Последњи потез књиге}
-translate J AnnotateSeveralGames {Од стварне игре до игре:}
 translate J FindOpeningErrors {Пронађите грешке при отварању}
 translate J MarkTacticalExercises {Означите тактичке вежбе}
 translate J UseBook {Користите књигу}
@@ -1904,16 +2193,10 @@ translate J MultiPV {Вишеструке варијације}
 translate J Hash {Хеш меморија}
 translate J OwnBook {Користите књигу мотора}
 translate J BookFile {Отварање књиге}
-translate J AnnotateVariations {Означите варијације}
-translate J AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate J ShortAnnotations {Кратке напомене}
-translate J addAnnotatorTag {Додајте ознаку анотатора}
 translate J AddScoreToShortAnnotations {Додајте резултат напоменама}
 translate J AddScoreToAllMoves {Додајте резултат свим потезима}
 translate J Export {Извоз}
 translate J BookPartiallyLoaded {Књига је делимично учитана}
-translate J Calvar {Прорачун варијација}
-translate J ConfigureCalvar {Конфигурација}
 # Opening names used in tacgame.tcl
 translate J Reti {Рети}
 translate J English {енглески}
@@ -2018,25 +2301,6 @@ translate J FICSTerminalColor {Боја терминала}
 translate J FICSTextColor {Боја текста}
 
 # Game review
-translate J GameReview {Преглед игре}
-translate J GameReviewTimeExtended {Време продужено}
-translate J GameReviewMargin {Маргина грешке}
-translate J GameReviewAutoContinue {Аутоматски настави када је померање исправно}
-translate J GameReviewReCalculate {Користите продужено време}
-translate J GameReviewAnalyzingMovePlayedDuringTheGame {Анализа потеза одиграних током игре}
-translate J GameReviewAnalyzingThePosition {Анализирајући позицију}
-translate J GameReviewEnterYourMove {Унесите свој потез}
-translate J GameReviewCheckingYourMove {Проверавам ваш потез}
-translate J GameReviewYourMoveWasAnalyzed {Ваш потез је анализиран}
-translate J GameReviewYouPlayedSameMove {Одиграли сте исти потез као у мечу}
-translate J GameReviewScoreOfYourMove {Резултат вашег потеза}
-translate J GameReviewGameMoveScore {Резултат потеза игре}
-translate J GameReviewEngineScore {Резултат мотора}
-translate J GameReviewYouPlayedLikeTheEngine {Играо си добро као мотор}
-translate J GameReviewNotEngineMoveButGoodMove {Није покрет мотора, али је такође добар потез}
-translate J GameReviewMoveNotGood {Овај потез није добар, резултат јесте}
-translate J GameReviewMovesPlayedLike {Покрети одиграни као}
-translate J GameReviewMovesPlayedEngine {Покрети су играни као мотор}
 
 # Correspondence Chess Dialogs:
 translate J CCDlgCGeneraloptions {Опште опције}
@@ -2062,9 +2326,6 @@ translate J IESending {Покрети послати}
 translate J IESynchronise {Синхронизујте}
 translate J IERotate  {Ротирај}
 translate J IEUnableToStart {Није могуће покренути Инпут Енгине:}
-
-# Calculation of Variations
-translate J DoneWithPosition {Готово са положајем}
 
 translate J Board {одбора}
 translate J showGameInfo {Прикажи информације о игри}
@@ -2114,6 +2375,23 @@ translate J ImportPGN {Увезите ПГН игру}
 translate J ImportingFiles {Увоз ПГН датотека у}
 translate J ImportingFrom {Увоз из}
 translate J ImportingIn {Увезите игре у}
+translate J ChessBaseDatabases {ЦхессБасе базе података}
+translate J ConvertFolderTitle {Претворите фасциклу у Сцид базе података}
+translate J SourceFolder {Изворни фолдер:}
+translate J DestinationFolder {Одредишни директоријум:}
+translate J KeepFolderStructure {Задржите структуру фолдера}
+translate J KeepFolderStructureHelp {Сваки поддиректоријум извора добија исти подфолдер на одредишту.}
+translate J AllInOneFolder {Све у једном фолдеру}
+translate J AllInOneFolderHelp {Свака база података иде директно у одредишни фолдер; поновљена имена добијају _2, _3...}
+translate J ConvertFolderNote {Свака .пгн, .2цбх и .цбх датотека, укључујући потфасцикле, постаје нова Сцид база података (.си5). Базе података које су већ на одредишту остају нетакнуте.}
+translate J Convert {Цонверт}
+translate J ChooseBothFolders {Изаберите постојећу изворну фасциклу и постојећу одредишну фасциклу.}
+translate J AlreadyExistsSkipped {прескочено, већ постоји}
+translate J CannotRemoveFile {Није могуће уклонити делимичну датотеку базе података:}
+translate J ConvertFolderDone {Креиране базе података: %d, прескочено: %d, није успело: %d.}
+translate J PgnAndChessBase {ПГН и ЦхессБасе датотеке}
+translate J ImportErrorsWarnings {Грешке/упозорења:}
+translate J NoImportErrorsWarnings {без грешака или упозорења.}
 translate J UseLastTag {Користите ознаке последње\nгаме}
 translate J Random {Рандом}
 translate J BackToMainline {Вратите се на главну линију}
@@ -2146,7 +2424,6 @@ translate J BatchAnnotate {Батцх Аннотате}
 translate J BatchEngineSelection {Избор мотора}
 translate J BatchChessEngine {Шаховска машина:}
 translate J BatchNumberOfInstances {Број инстанци:}
-translate J BatchGameReview {Преглед игре}
 translate J BatchTimePerMove {Време по потезу (сек):}
 translate J BatchAnnotateBlunders {Бележите само грешке}
 translate J BatchBlunderThreshold {Праг грешке:}
@@ -2190,6 +2467,10 @@ translate J ICCFConnect {Повежите се}
 translate J ICCFClose {Затвори}
 translate J ICCFUpdateGames {Ажурирајте игре}
 translate J ICCFSendMoves {Сенд Мовес}
+translate J ICCFEvaluate {Евалуате}
+translate J ICCFEvaluating {Евалуатинг гаме %s оф %s...}
+translate J ICCFEvaluated {Оцењено: %s додани потези, %s прескочио, %s пропао}
+translate J ICCFEvaluateNoEngine {Ниједан мотор није доступан. Прво доделите машину пречици Ф2 у Цонфигуре Енгинес.}
 translate J ICCFYourMessage {Ваша порука}
 translate J ICCFGameID {Игра}
 translate J ICCFOpponent {Противник}
@@ -2226,6 +2507,10 @@ translate J LSSConnect {Повежите се}
 translate J LSSClose {Затвори}
 translate J LSSUpdateGames {Ажурирајте игре}
 translate J LSSSendMoves {Сенд Мовес}
+translate J LSSEvaluate {Евалуате}
+translate J LSSEvaluating {Евалуатинг гаме %s оф %s...}
+translate J LSSEvaluated {Оцењено: %s додани потези, %s прескочио, %s пропао}
+translate J LSSEvaluateNoEngine {Ниједан мотор није доступан. Прво доделите машину пречици Ф2 у Цонфигуре Енгинес.}
 translate J LSSGamesList {Games List}
 translate J LSSOpponentMessage {Порука противника}
 translate J LSSYourMessage {Ваша порука}
@@ -2266,18 +2551,25 @@ translate J RtfImportError {Грешка при увозу РТФ датотек
 translate J RtfNotScidFile {Ову датотеку није извезла сцидЦоммунити са форматирањем коментара или је оштећена.}
 translate J RtfImportSuccess {Игра је успешно увезена у базу података међумеморије.}
 translate J RtfImportSuccessMulti {%д игре су успешно увезене у базу података међумеморије.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate J ReviewProgressTitle {Прегледајте напредак}
 translate J ReviewProgressIdle {Нема прегледа}
 translate J ReviewProgressGameOf {игра %с од %с %s %s}
 translate J ReviewProgressEngineWindow {Прозори мотора %s}
-translate J ReviewProgressAnalysisPane {Панели за анализу %s}
 translate J ReviewProgressRapid {Рапид аннотате}
 translate J FinishGameGameChanged {игра се променила док је Финисх Гаме била покренута; ништа није написано}
 translate J FinishGameAtEnd {Финисх Гаме почиње са краја главне линије; прво идите до краја игре}
+# CQL search:
+translate J CQLQuery {CQL упит}
+translate J CQLQueryHint {CQL упит, нпр. cql() mate или cql(:gamenumber 1 10) K. Ctrl+Enter покреће претрагу.}
+translate J CQLQueryEmpty {Унесите CQL упит пре претраге.}
+translate J CQLSearchFailed {CQL претрага није успела:}
+translate J CQLUnreadableGames {%d партија није могуће прочитати}
+}
+# end of english.tcl
 
 
 ############################################################

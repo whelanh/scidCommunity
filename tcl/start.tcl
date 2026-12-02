@@ -383,7 +383,7 @@ foreach ns {
   ::tools::graphs::filter ::tools::graphs::absfilter ::tools::graphs::rating ::tools::graphs::score ::tools::graphs::time
   ::tb ::optable ::tablebase
   ::board ::move
-::sergame ::opening ::tactics ::calvar ::uci ::fics ::reviewgame ::novag ::iccf ::lss
+::sergame ::opening ::tactics ::uci ::fics ::novag ::iccf ::lss
   ::config ::docking
   ::pinfo
   ::unsafe
@@ -705,6 +705,55 @@ proc createFonts {} {
   }
 
   set ::utils::tooltip::font font_Small
+  repairFixedFont
+}
+
+# repairFixedFont:
+#   The Tree window, the Opening Report and the Player Report lay their
+#   tables out by padding each field with spaces, so one character has to be
+#   one cell: font_Fixed must be a genuinely fixed-width font. Nothing
+#   guarantees that. Its family comes from TkFixedFont (see InitDefaultFonts
+#   in options.tcl) or from a saved fontOptions(Fixed), and a fontconfig
+#   substitution can hand back a proportional font for "monospace" - the
+#   whole desktop then renders in one serif face. In such a font a space is
+#   narrower than a digit, so every column drifts a little further right on
+#   each row and the tables become unreadable (#568).
+#
+#   So measure what we actually got and, if it is not fixed-width, fall back
+#   to the first family that measures equal for ten spaces and ten digits.
+#   The font's size, weight and slant are kept. A proportional family chosen
+#   for "Fixed" on purpose is replaced too: a fixed font that is not fixed
+#   cannot lay out those three windows. If no candidate fits, font_Fixed is
+#   left as it was.
+proc repairFixedFont {} {
+  if {![info exists ::fontOptions(Fixed)]} { return }
+  if {[isFixedWidthFont font_Fixed]} { return }
+
+  set size [font actual font_Fixed -size]
+  foreach family {
+      monospace {DejaVu Sans Mono} {Liberation Mono} {Noto Sans Mono}
+      {Ubuntu Mono} Courier {Courier New} Consolas Menlo Monaco
+  } {
+    catch {font delete ::fixedFontProbe}
+    if {[catch {font create ::fixedFontProbe -family $family -size $size}]} {
+      continue
+    }
+    set fixed [isFixedWidthFont ::fixedFontProbe]
+    catch {font delete ::fixedFontProbe}
+    if {$fixed} {
+      font configure font_Fixed -family $family
+      return
+    }
+  }
+}
+
+# isFixedWidthFont:
+#   True if a space and a digit have the same advance width. Every font that
+#   calls itself fixed-width does; a proportional font never does, however
+#   nicely its digits are tabulated.
+proc isFixedWidthFont {fontName} {
+  expr {[font measure $fontName "0000000000"]
+        == [font measure $fontName "          "]}
 }
 createFonts
 
@@ -1127,6 +1176,8 @@ windows/switcher.tcl
 windows/pgnviewer.tcl
 search/search.tcl
 search/board.tcl
+search/cql_kit.tcl
+search/cql.tcl
 search/header.tcl
 search/material.tcl
 search/comments.tcl
@@ -1138,8 +1189,6 @@ tools/pinfo.tcl
 tools/enginenowin.tcl
 tools/enginelist.tcl
 tools/lucaschess.tcl
-tools/analysis.tcl
-tools/wbdetect.tcl
 tools/graphs.tcl
 tools/ptracker.tcl
 tools/twic.tcl
@@ -1150,29 +1199,28 @@ help/help.tcl
 help/tips.tcl
 keyboard.tcl
 menus.tcl
+hyprland-menus.tcl
 board.tcl
 board3d.tcl
 windows/game3d.tcl
 windows/present.tcl
 move.tcl
 main.tcl
-tools/uci.tcl
+tools/uci_format.tcl
 tools/stored_eval.tcl
 tools/lichess_eval.tcl
 tools/lichess_puzzles.tcl
 tools/lichess_openex.tcl
 tools/lichess_study.tcl
 tools/auto_comment.tcl
-tools/analysis_auto_comment.tcl
 tools/multicomp.tcl
 tools/sergame.tcl
-tools/calvar.tcl
 tools/fics.tcl
+tools/xfcc_eval.tcl
 tools/iccf.tcl
 tools/lss.tcl
 tools/opening.tcl
 tools/tactics.tcl
-tools/reviewgame.tcl
 tools/move_labels.tcl
 tools/score_seed.tcl
 tools/engine_limits.tcl
@@ -1180,6 +1228,7 @@ tools/comment_colors.tcl
 tools/game_review.tcl
 tools/review_report.tcl
 tools/review_driver.tcl
+tools/review_cloud.tcl
 tools/review_verify.tcl
 tools/review_annotate.tcl
 tools/review_ui.tcl
@@ -1196,6 +1245,10 @@ tools/novag.tcl
 tools/tablebase.tcl
 tools/batch_annotate.tcl
 tools/rapid_annotate.tcl
+tools/woodpecker_core.tcl
+tools/woodpecker_set.tcl
+tools/woodpecker_eval.tcl
+tools/woodpecker_ui.tcl
 updatecheck.tcl
 end.tcl
 }

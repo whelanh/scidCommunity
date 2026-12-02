@@ -25,10 +25,8 @@ set helpText(O,Contents) {<h1>scidCommunity hjelpeinnhold </h1>
   
   <h4>Andre scidCommunity-vinduer</h4>
   <ul>
-  <li><a Engine><b>Analyse</b>-vindu</a></li>
   <li><a Engine><b>Engine</b> vinduer</a></li>
   <li><a Book><b>Bok</b>-vindu</a></li>
-  <li><a CalVar><b>Beregning av variasjoner</b>-vindu</a></li>
   <li><a Comment><b>Kommentarredigerer</b>-vindu</a></li>
   <li><a Crosstable><b>Crossstable</b>-vindu</a></li>
   <li><a Switcher><b>Databasebytter</b>-vindu</a></li>
@@ -41,7 +39,7 @@ set helpText(O,Contents) {<h1>scidCommunity hjelpeinnhold </h1>
   <li><a PTracker><b>Piece Tracker</b></a></li>
   <li><a PList><b>Spillersøker</b>-vindu</a></li>
   <li><a PInfo><b>Spillerinfo</b>-vindu</a></li>
-  <li><a TacticalGame><b>Taktisk spill</b>-vindu</a></li>
+  <li><a PlayVsEngine><b>Spill mot motor</b>-vindu</a></li>
   <li><a Tmt><b>Turneringssøker</b>-vindu</a></li>
   <li><a Tree><b>Tre</b>-vindu</a></li>
   <li><a Graphs><b>Graph</b> windows</a></li>
@@ -74,7 +72,6 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   
   <h3>A</h3>
   <ul>
-  <li><a Engine>Analyse</a>-vindu</li>
   <li><a Annotating>Annoteringsspill</a></li>
   <li><a NAGs>Annoteringssymboler</a></li>
   <li><a Author>Forfatter, kontakter</a></li>
@@ -230,8 +227,7 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <li><a PList>Spillersøker</a>-vindu</li>
   <li><a PInfo>Spillerinfo</a>-vindu</li>
   <li><a Reports Player>Spillerrapport</a>-vindu</li>
-  <li><a TacticalGame>Spill taktisk spill</a></li>
-  <li><a SeriousGame>Spill seriøst spill</a></li>
+  <li><a PlayVsEngine>Spill mot motor</a></li>
   </ul>
   
   <h3>Q</h3>
@@ -249,7 +245,6 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <li><a Searches Filter>Søkefilter</a></li>
   <li><a Menus Search>Søkemeny</a></li>
   <li><a Searches>Søk</a></li>
-  <li><a SeriousGame>Spill seriøst spill</a></li>
   <li><a Sorting>Sortering av en database</a></li>
   <li><a Maintenance Spellcheck>Stavekontrollnavn</a></li>
   <li><a Switcher>Switcher</a>-vindu</li>
@@ -258,7 +253,6 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <h3>T</h3>
   <ul>
   <li><a PGNTablebase>Bordunderstell (PGN Window-knapp)</a></li>
-  <li><a TacticalGame>Taktisk spill</a></li>
   <li><a Menus Tools>Verktøymeny</a></li>
   <li><a Tmt>Turneringsfinner</a></li>
   <li><a LichessTournament>Turneringssendinger (Lichess)</a></li>
@@ -269,7 +263,6 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <li><a FICS Training>Opplæring: FICS-forelesninger</a></li>
   <li><a Tree>Trevindu</a></li>
   <li><a TreeMasks>Masker for trær</a></li>
-  <li><a Moves Trial>Prøvingsmodus</a></li>
   <li><a Maintenance Twins>Tvilling (duplikat) spill</a></li>
   </ul>
   
@@ -742,18 +735,14 @@ set helpText(O,Menus) {<h1>scidCommunity menus</h1>
 
   <h3><name Play>Play</name></h3>
   <ul>
-  <li><menu>Serious Game</menu>: Configures and starts a <a SeriousGame>serious game</a>
-  against a <term>UCI</term> chess engine in tournament conditions.</li>
-  <li><menu>Tactical Game</menu>: Configures and starts a <a TacticalGame>tactical game</a>
-  against a chess engine at an adjustable level.</li>
+  <li><menu>Spill mot motor</menu>: Configures and starts a <a PlayVsEngine>game against a chess engine</a>
+  with coaching, time controls, opening books, and ponder support.</li>
   <li><menu>FICS Training</menu>: Configures connection to the <a FICS>Free Internet
   Chess Server</a> (FICS) to play against human opponents or take part in training sessions.</li>
   <li><menu>Training</menu>: Training submenu.</li>
   <ul>
   <li><menu>Openings Training</menu>: Configures <a OpeningTrainer>openings training</a>.</li>
   <li><menu>Tactics Training</menu>: Configures <a TacticsTrainer>tactics training</a>.</li>
-  <li><menu>Review Game</menu>: Starts game review mode.</li>
-  <li><menu>Calvar Training</menu>: Configures <a CalVar>calculation of variations</a> training.</li>
   </ul>
   </ul>
   
@@ -763,7 +752,6 @@ set helpText(O,Menus) {<h1>scidCommunity menus</h1>
   to set up chess engines.</li>
   <li><menu>Start Engine 1</menu>: Starts the first chess analysis engine.</li>
   <li><menu>Start Engine 2</menu>: Starts the second chess analysis engine.</li>
-  <li><menu>Analysis Window</menu>: Opens the <a Engine>analysis window</a>.</li>
   <br>
   <li><menu>Filter Graph</menu>: Opens/closes the <a Graphs Filter>filter graph</a> window.</li>
   <li><menu>Absolute Filter Graph</menu>: Opens/closes the absolute filter graph window.</li>
@@ -882,15 +870,6 @@ set helpText(O,Moves) {<h1>Å legge inn sjakktrekk</h1>
   Ctrl-klikk på kilde- og målrutene. Venstre museknapp
   igjen resulterer i en grønn, midten i en gul og høyre mus
   knappen i en rød pil.
-  </p>
-  
-  <h4><name Trial>Prøvemodus</name></h4>
-  <p>
-  Hvis du studerer et spill og når en posisjon der du vil prøve
-  en alternativ variant på brettet uten å endre spillet, velg
-  <b>Prøv variasjon</b> fra <menu>Redigere</menu> menyen for å gå inn i prøveversjonen
-  modus. I denne modusen kan du gjøre midlertidige bevegelser og endringer i
-  spillet, og gå deretter tilbake til den opprinnelige posisjonen når du avslutter prøvemodus.
   </p>
   
   <h3><name Mistakes>Retting av feil</name></h3>
@@ -1205,8 +1184,7 @@ set helpText(O,Annotating) {<h1>Annoteringsspill</h1>
   <p>
   scidCommunity lar deg legge til notater til spill. Det finnes tre typer
   merknad du kan legge til etter et trekk: symboler, en kommentar og
-  variasjoner. Denne delen beskriver manuelle merknader, se <a
-  Analysis Annotating>Analysis</a> for motorstøttet analyse.
+  variasjoner. Denne delen beskriver manuelle merknader.
   </p>
   
   <h3>Symboler og kommentarer</h3>
@@ -2143,7 +2121,6 @@ set helpText(O,PGN) {<h1><a PGN>PGN</a>-vinduet</h1>
   <li><a PGNChessCom>chess.com</a>: Last opp det gjeldende spillet til Chess.com for analyse</li>
   <li><a PGNLichess>lichess.org</a>: Last opp det gjeldende spillet til Lichess.org for analyse og deling</li>
   <li><a PGNChessDB>chessdb Engine Tree</a>: Åpne gjeldende posisjon i ChessDB.cn skydatabasen</li>
-  <li><a PGNAutoComment>Automatisk kommentar</a>: Generer AI-kommentarer for gjeldende stilling</li>
   </ul>
   Disse knappene gir umiddelbar tilgang til kraftige nettverktøy uten å forlate scidCommunity.
   Se de individuelle hjelpeemnene for hver knapp for mer informasjon.
@@ -2407,65 +2384,6 @@ set helpText(O,PGNChessDB) {<h1>PGN-vindu: chessdb Engine Tree-knapp </h1>
   </p>
   
   <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(O,PGNAutoComment) "Autokommentar-knapp"
-set helpText(O,PGNAutoComment) {<h1>PGN-vindu: Autokommentarknapp </h1>
-  <p>
-  <b>Auto Comment</b>-knappen i <a PGN>PGN</a>-vinduet bruker kunstig intelligens
-  (Gemini eller DeepSeek) for å generere menneskelignende kommentarer for gjeldende posisjon.
-  </p>
-  
-  <h3>Hvordan bruke </h3>
-  <p>
-  Klikk <b>Auto Comment</b>-knappen for å generere en kommentar for gjeldende trekk.
-  scidCommunity vil:
-  <ul>
-  <li>Hent den gjeldende stillingens evaluering fra Lichess eller ChessDB</li>
-  <li>Send posisjonsdata og motoranalyse til den valgte AI-modellen </li>
-  <li>Vis en forhåndsvisning av den genererte kommentaren </li>
-  <li>Lar deg redigere eller avgrense kommentaren før du legger den til i spillet </li>
-  </ul>
-  </p>
-  
-  <h3>Konfigurasjon</h3>
-  <p>
-  Høyreklikk på <b>Auto Comment</b>-knappen for å konfigurere API-nøklene og velg
-  din foretrukne LLM-leverandør (Gemini eller DeepSeek).
-  </p>
-  
-  <p><footer>(Oppdatert: scidCommunity, august 2024)</footer></p>
-}
-
-
-set helpTitle(O,AnalysisAutoComment) "Autokommentar-knapp"
-set helpText(O,AnalysisAutoComment) {<h1>Analysevindu: Autokommentarknapp </h1>
-  <p>
-  <b>Auto Comment</b>-knappen i <a Engine>Engine Window</a>-vinduet lar deg
-  generere automatisk AI-kommentarer for et helt spill i batch-modus.
-  </p>
-  
-  <h3>Slik fungerer det</h3>
-  <p>
-  Når du klikker på knappen, skanner scidCommunity hele spillet for kommenterte trekk
-  (flytter med NAG-er eller eksisterende kommentarer). For hvert slikt trekk er det:
-  <ul>
-  <li>Henter skyevalueringer for kontekst</li>
-  <li>Bruker alle eksisterende PGN-varianter som "Ground Truth"-motorlinjer </li>
-  <li> Spørrer AI for å forklare hvorfor den anbefalte linjen er best eller hvorfor det spilte trekket var en feil </li>
-  <li> Legger til den genererte kommentaren til trekkets eksisterende kommentarer </li>
-  </ul>
-  </p>
-  
-  <h3>Bruk</h3>
-  <p>
-  Denne funksjonen er ideell for raskt å legge til pedagogiske notater til et spill du allerede har
-  analysert med en motor. Den respekterer dine lokale variasjoner, og sikrer AI-ene
-  forklaringer stemmer overens med din spesifikke motoranalyse.
-  </p>
-  
-  <p><footer>(Oppdatert: scidCommunity, mars 2026)</footer></p>
 }
 
 
@@ -3239,9 +3157,6 @@ set helpText(O,Engine) {<h1>Motorvinduene</h1>
     varianter.</li>
   <li><b>Config</b> <button tb_eng_config>: Viser eller skjuler motorkonfigurasjonen
     panel.</li>
-  <li><b>Automatisk kommentar</b>: Genererer en kommentar for gjeldende stilling basert på
-    motoranalysen.</li>
-  <li><b>Spillkommentar</b>: Genererer kommentarer for alle posisjoner i spillet.</li>
   </ul>
 
   <h3>Kontroller </h3>
@@ -3276,48 +3191,6 @@ set helpText(O,Engine) {<h1>Motorvinduene</h1>
   på grafen for å navigere til den posisjonen. Nøyaktighetsprosenten viser
   hvor godt spilleren fulgte motorens anbefalinger, beregnet
   fra centipawn-avvik på hvert trekk.
-  </p>
-
-  <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(O,CalVar) "Beregning av variasjon"
-set helpText(O,CalVar) {<h1> Vinduet for beregning av variasjon </h1>
-  <p>
-   Denne treningsøvelsen er også kjent som Stoyko-øvelsen.  Dens
-   Hensikten er å analysere en kompleks posisjon og evaluere så mange lyd
-   linjer som mulig, og gi en korrekt vurdering for hver av dem.
-  </p> 
-  <h3>Konfigurasjon</h3></p>
-  <p>
-  Tre parametere er satt:
-  <ul>
-     <li> UCI-motoren som vil analysere ulike linjer </li>
-     <li> Tiden, i sekunder, motoren vil bruke til å analysere posisjonen </li>
-     <li> Tiden, i sekunder, motoren vil bruke til å analysere hver linje som legges inn av brukeren </li>
-  </ul>
-  </p>
-
-  <h3>Skriv inn linjer</h3></p>
-  <p>
-  Trekk legges inn som vanlig med museklikk på brettet men de
-  vil ikke vises. På slutten av en linje må brukeren gi
-  en evaluering ved å klikke på en av knappene med NAG-koder.
-  </p>
-
-  <h3>Evalueringsverifisering</h3>
-  <p>
-  Hver gang en evaluering gis til en linje, beregner motoren sin
-  verdi og legg til linjen og score rett under brukernes.
-  </p>
-
-  <h3>Ferdig med posisjon</h3>
-  <p>
-   Når brukeren tror han fant alle de beste linjene, trykker du på <term>Ferdig med
-   posisjon </term> vil legge til spillet (med kommentaren <term> Savnet
-   line</term>), linjene som har en poengsum høyere enn den beste linjen
-   lagt inn av brukeren.
   </p>
 
   <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
@@ -4412,52 +4285,6 @@ set helpText(O,Book) {<h1>Bokvindu</h1>
 }
 
 
-set helpTitle(O,TacticalGame) "Taktisk spillvindu"
-set helpText(O,TacticalGame) {<h1>Taktisk spillvindu </h1>
-  <p>
-  Spill et taktisk spill mot en motor som simulerer en motstander med en
-  gitt Elo-vurdering.  Motstanderen spilles av Phalanx og treneren
-  av en hvilken som helst UCI-motor brukeren har konfigurert. De riktige motorene velges automatisk av deres
-  navn, og bør være riktig konfigurert (dette er standard når
-  scidCommunity er installert).
-  </p>
-  <p>
-  <b>Merk</b> at en spesiell versjon av Phalanx-motoren er
-  nødvendig. Denne spesialversjonen kommer med scidCommunity-pakken.
-  </p>
-  <p>
-  Følgende parametere må konfigureres:
-  <ul>
-  <li><term>Fast nivå</term>: setter en fast Elo-vurdering for motstanderen</li>
-  <li><term>Tilfeldig nivå</term>: velger et tilfeldig nivå mellom
-  minimum og maksimum nivå spesifisert av venstre og høyre skyveknapp
-  hhv.
-  </li>
-  <li><term>Åpning:</term>
-  <ul>
-     <li><term>Start nytt spill</term>: starter et nytt spill ved å velge en
-     tilfeldig åpning.</li>
-     <li><term>Start fra nåværende posisjon</term>: la spillet begynne
-     med gjeldende styreverv.</li>
-     <li><term>Spesifikk åpning</term>: motstanderen vil spille en
-     spesifikk åpning, som kan velges fra listen nedenfor. Dette er
-     nyttig for åpningstrening.</li>
-  </ul>
-  <li><term>Begrens motoranalysetid</term> gjør det mulig å begrense tiden som brukes av
-  trener for å sjekke spillernes trekk for feil. Hvis denne tiden ikke er det
-  begrenset treneren har lov til å tenke i bakgrunnen.</li>
-  </ul>
-  <p>Tips: Hvis du slår på <a Graphs>poenggrafen</a>, kan du se bruken av tid og rangeringen av posisjonen under spillet.</p>
-  <p>For å starte et taktisk spill, trykk <term>Play</term></p> 
-
-  <p><b>Merk</b> en lignende funksjon kan oppnås ved å spille en
-  <a SeriousGame>seriøst spill</a> mot enhver UCI-motor som tillater det
-  for å begrense dens styrke.
-  </p>
-  <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
-
-
 set helpTitle(O,OpeningTrainer) "Åpningstrener"
 set helpText(O,OpeningTrainer) {<h1>Åpningstrener</h1>
   <p>
@@ -4591,105 +4418,6 @@ set helpText(O,OpeningTrainer) {<h1>Åpningstrener</h1>
 }
 
 
-set helpTitle(O,SeriousGame) "Seriøst spillvindu"
-set helpText(O,SeriousGame) {<h1>Seriøst spillvindu </h1>
-  <p>
-  Seriøse spill kan spilles mot alle <term>UCI</term> motorsett
-  opp for bruk med scidCommunity. En liste over alle mulige motstandere er
-  gitt på toppen av <term>Spillkonfigurasjonsvinduet</term>. Den
-  knapp <term> Konfigurer UCI-motor </term> gir i tillegg tilgang
-  til motorens parametere. Som standard er de satt som i
-  <a Engine Configure>motorkonfigurasjon </a>.
-  </p>
-  <p>
-  Deretter kan boken som skal brukes velges fra åpningene
-  bøker tilgjengelig for scidCommunity. Fjern merket for <term>Bruk bok</term>.
-  vil deaktivere bruken av en åpningsbok og motoren vil starte
-  beregne trekk helt fra begynnelsen.
-  </p>
-  <p>
-  Seksjonen <term>Tidsmodus</term> gjør det mulig å stille inn timingen som brukes for
-  motoren. Ulike innstillinger er mulig her:
-  <ul>
-     <li><term>Tid + bonus</term> spesifiserer tiden for hele
-     spill og en mulig økning per trekk (Fisher-klokke). Den
-     standard er satt til 5 minutter per spill og 10 sekunders økning pr
-     move som er en vanlig setting for Blitz-spill. Merk at
-     tider for svart-hvitt kan settes uavhengig. Dette tillater
-     å stille inn en kort tid for motoren og gi en lengre
-     tid for å tenke til spilleren, og dermed styrke
-     spillere analyserer mulighetene mens de svekker motorene
-     evner i tilfelle <term>Permanent tenkning</term> er av (se
-     nedenfor).
-     </li>
-
-     <li><term>Fast dybde</term> angir ikke tiden per spill, men
-     dybden motoren vil beregne i halve trekk. Som dette
-     deaktiverer muligheten til å beregne dypere om nødvendig
-     datamaskinen vil ikke se visse kamerater og kombinasjoner, motoren
-     kan spille svakere og dermed tilby en bedre partner for trening
-     formål.
-     <p>
-     <b>Merk</b>: noen, spesielt kommersielle, motorer tilbyr også
-     svekke deres styrke i Elo-enheter. Mest sannsynlig vil dette tilby en
-     mer passende algoritme enn å begrense søkedybden. I scidCommunity,
-     slike spill tilbys også som <a TacticalGame>Taktiske spill</a>
-     mot den gratis Phalanx-motoren.
-     </p>
-     </li>
-
-     <li><term>Noder</term> ligner på å begrense søkedybden,
-     men her må motoren bevege seg etter evaluering av en viss
-     antall stillinger. (Standard er 10 000.)
-     </li>
-
-     <li><term>Sekunder per trekk</term> lar motoren bruke en
-     en viss tid maksimalt for en gitt stilling. Noen
-     motorer vil bevege seg raskere under visse omstendigheter, men de vil
-     ikke overskride fristen som er satt her. Som <term>Fast dybde</term>
-     og <term>Nodes</term> dette begrenser også motorene som spiller
-     styrke, men gir også et ganske responsivt spill.
-     </li>
-  </ul>
-  </p>
-  <p>
-  Seriøse spill kan starte fra gjeldende brettposisjon hvis boksen
-  <term>Start fra gjeldende posisjon</term> er sjekket. Dette tillater
-  f.eks. å spille ut definerte midtspillposisjoner som oppstår fra en
-  åpning.
-  </p>
-  <p>
-  <term>Permanent tenkning</term> (noen ganger også kalt gruble)
-  lar motoren beregne tiden på spillerne. Hvis det ikke er merket av, vil
-  motoren vil slutte å analysere posisjonen hvis spilleren har bevegelsen.
-  Hvis spillet er satt til en fast tid per trekk, vil dette svekke
-  motor. På den annen side kan motoren bevege seg umiddelbart, hvis
-  spilleren gjorde trekket den analyserte på spillernes tid.
-  </p>
-  <p>
-  <term>Coach ser på</term> vil åpne en dialog som tilbyr å ta
-  tilbake et trekk hvis spilleren gjorde en tabbe (på grunn av motorene
-  evaluering av hans siste trekk).
-  </p>
-  <p>
-  For trening av åpninger <term>Spesifikk åpning</term> kan være
-  sjekket. I listen nedenfor kan man velge åpningen for å spille. Den
-  spilleren bør følge linjen som er valgt, ellers vil scidCommunity spørre
-  dersom flyttingen skulle tas tilbake.
-  </p>
-
-  <p>
-  Etter å ha angitt alle parametere i spillet og trykket på Play
-  knappen, vil scidCommunity sette opp motstanderens motor viser klokkene og
-  starte spillet. Spilleren må ikke gjøre et trekk før klokkene
-  vises. Merk at det kan ta litt tid før sjakkmotoren gjør det
-  starte opp og initialisere riktig.
-  </p>
-
-  <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
-
-
 set helpTitle(O,TacticsTrainer) "Trening: Taktikk"
 set helpText(O,TacticsTrainer) {<h1>Trening: Taktikk</h1>
   <p>
@@ -4766,8 +4494,7 @@ set helpText(O,FindBestMove) {<h1>Trening: Finn beste trekk</h1>
   <p>
   Når du merker spill med en sjakkmotor, kan motoren søke etter
   taktiske muligheter i et spill. Dette kan oppnås ved å stille inn
-  <term>Merk Tactical Exercise</term> i vinduet <a
-  Analysis>Annotation</a> tilgjengelig fra analyse. I tilfelle a
+  <term>Merk Tactical Exercise</term>. I tilfelle a
   taktisk mulighet er funnet, vil scidCommunity deretter flagge spillet med
   <term>T</term> flagg (Taktikk) og legg til en spesiell kommentar som er
   evaluert i denne øvelsen.
@@ -5179,8 +4906,7 @@ set helpText(O,HardwareConfig) {<h1>Koble til ekstern maskinvare </h1>
   <ul>
      <li><term>Engine-kommando</term>: Navnet på programmet som er
      skal brukes som førermotor. Et fullt kvalifisert navn kan være
-     nødvendig, som i konfigurasjonen av en <name Analysis
-     List>sjakkmotor</a>. (F.eks. DGT-drivermotoren på en Linux
+     nødvendig, som i konfigurasjonen av en <a Engine>sjakkmotor</a>. (F.eks. DGT-drivermotoren på en Linux
      systemet kalles vanligvis <term>dgtdrv2.i686</term>.)
      </li>
      <li><term>Motorparameter</term>: Teksten gitt i dette feltet
@@ -5377,48 +5103,6 @@ set helpText(O,InputEngine) {<h1>Input Engine-driverkonsoll </h1>
    </p>
 
 
-  <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(O,ReviewGame) "Spillanmeldelse"
-set helpText(O,ReviewGame) {<h1>Gjennomgå et spill</h1>
-   <p>
-	Denne funksjonen er designet for å studere et spill, noe som betyr at du bør
-	prøv å gjette trekkene som ble spilt i løpet av kampen. Så du åpner først en
-	spill fra hvilken som helst scidCommunitys base, og skriv inn denne funksjonen med kommandoen
-	<b>Se gjennom spillet</b> i <b>Spill</b>-menyen.  Som vanlig å spille
-	med Black, flip board først (du spiller alltid fra bunnen av
-	styret).
-   </p>
-	<p>
-	For en effektiv trening bør følgende innstillinger være
-	deaktivert:
-	<ul>
-		<li>Vis siste trekk (Alternativer / Flytt / Marker siste trekk)</li>
-		<li>Vis neste trekk (Alternativer / Spillinformasjon / Skjul neste trekk)</li>
-		<li>PGN-vindu </li>
-	</p>
-Prosessen er følgende:
-<ul>
-<li>- motorer tenker på farten som spilles under spillet </li>
-<li>- motoren funderer over posisjonen og finner det beste trekket </li>
-<li>- brukeren har da lov til å gå inn i trekket sitt </li>
-<li>- motor funderer på farten spilt av brukeren </li>
-</ul>
-Hvis trekket som spilles av brukeren er enten trekket som faktisk ble spilt
-under spillet eller trekket valgt av motoren eller et trekk hvis poengsum
-er nær det beste trekket funnet av motoren (ved bruk av marginfeil
-definert av brukeren), anses flyttingen som en god en. Hvis
-brukeren er uenig med motoren han kan bruke <b>extended time</b>
-knappen for å få en bekreftelse på motorens analyse.
-<p>
-<b>Merknader:</b> 
-<ul>
-<li>- Side må velges før spillgjennomgang </li>
-<li>- Brukeren spiller alltid fra bunnen av brettet </li>
-</ul>
-</p>
   <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
 }
 

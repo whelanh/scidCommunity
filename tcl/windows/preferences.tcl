@@ -72,6 +72,9 @@ proc ::preferences::moves { t } {
     ttk::spinbox $t.pvlen.sp -width 4 -textvariable ::enginePvDisplayLength -from 1 -to 50 -increment 1 \
         -validate all -validatecommand { regexp {^(?:[1-9]|[1-4][0-9]|50)$} %P }
     ttk::label $t.pvlen.moves -text [tr moves]
+    ttk::checkbutton $t.hist -variable ::enginewin_history \
+        -text [tr OptionsMovesEngineHistory] \
+        -command {catch {::enginewin::historyChanged}}
     pack $t.pvlen.label $t.pvlen.sp $t.pvlen.moves -side left -padx "0 5" -anchor w
 
     ttk::frame $t.auto
@@ -112,6 +115,7 @@ proc ::preferences::moves { t } {
     pack $t.vararrows.eva -side top -anchor w
     pack $t.vararrows -side top -anchor w -pady "2 0"
     pack $t.pvlen -side top -anchor w -pady "2 0"
+    pack $t.hist -side top -anchor w -pady "2 0"
 }
 
 # Only 1..10 are meaningful; an empty field has to be allowed while editing or
@@ -135,6 +139,97 @@ proc ::preferences::gamelist { t } {
     # number on screen and the number scrolling uses never disagree.
     bind $t.wspeed <FocusOut> {set ::glistWheelRows [glist.wheelRows]}
     pack $t.wspeed -anchor w -pady {2 0}
+}
+
+# PGN tag ordering for export/display. The Seven Tag Roster is fixed per the
+# PGN spec; this dialog orders the remaining tags, where "Others" is the
+# catch-all placeholder for every non-standard tag.
+proc ::preferences::tagOrderLabel {key} {
+    switch -- $key {
+        WhiteElo  { return [tr OptionsTagOrderWhite] }
+        BlackElo  { return [tr OptionsTagOrderBlack] }
+        ECO       { return "ECO" }
+        EventDate { return "EventDate" }
+        ScidFlags { return "ScidFlags" }
+        Others    { return [tr OptionsTagOrderOthers] }
+        default   { return $key }
+    }
+}
+
+proc ::preferences::tagOrderPopulate {lb} {
+    $lb delete 0 end
+    foreach key $::pgn::tagOrder {
+        $lb insert end [::preferences::tagOrderLabel $key]
+    }
+}
+
+proc ::preferences::tagOrderMove {delta lb} {
+    set sel [$lb curselection]
+    if {[llength $sel] != 1} { return }
+    set i [lindex $sel 0]
+    set j [expr {$i + $delta}]
+    if {$j < 0 || $j >= [llength $::pgn::tagOrder]} { return }
+    set order $::pgn::tagOrder
+    set tmp [lindex $order $j]
+    lset order $j [lindex $order $i]
+    lset order $i $tmp
+    set ::pgn::tagOrder $order
+    ::preferences::tagOrderPopulate $lb
+    $lb selection set $j
+    ::pgn::applyTagOrder
+}
+
+# The line-ending choice writes the same stored value as the Export dialog's
+# combobox; a variable trace in options.tcl hands it to the PGN writers.
+proc ::preferences::eolChanged {cb} {
+    set ::exportFlags(eol) [lindex {native crlf lf} [$cb current]]
+}
+
+# Show the stored line ending. The Export dialog writes the same value, so the
+# page follows it while both are open.
+proc ::preferences::syncEolDisplay {args} {
+    set labels [list [tr OptionsExportEolNative] "CRLF" "LF"]
+    set idx [lsearch -exact {native crlf lf} $::exportFlags(eol)]
+    if {$idx < 0} { set idx 0 }
+    set ::preferences::eolDisplay [lindex $labels $idx]
+}
+
+proc ::preferences::pgnExport { t } {
+    ttk::label $t.intro -text [tr OptionsTagOrderIntro] -wraplength 380 -anchor w -justify left
+    pack $t.intro -side top -anchor w -pady "2 0"
+
+    ttk::label $t.str -text [tr OptionsTagOrderStr] -anchor w
+    pack $t.str -side top -anchor w -pady "8 0"
+
+    ttk::frame $t.listf
+    listbox $t.listf.lb -height 6 -exportselection 0 -width 24
+    ttk::frame $t.listf.btns
+    ttk::button $t.listf.btns.up -text [tr Up] -command "::preferences::tagOrderMove -1 $t.listf.lb"
+    ttk::button $t.listf.btns.dn -text [tr Down] -command "::preferences::tagOrderMove 1 $t.listf.lb"
+    pack $t.listf.btns.up $t.listf.btns.dn -side top -pady 2 -fill x
+    pack $t.listf.lb -side left -fill both -expand yes
+    pack $t.listf.btns -side left -padx "5 0" -anchor n
+    pack $t.listf -side top -anchor w -fill x -pady "5 0"
+
+    ttk::checkbutton $t.sort -variable ::pgn::sortOtherTags -text [tr OptionsTagOrderSort] \
+        -command ::pgn::applyTagOrder
+    pack $t.sort -side top -anchor w -pady "8 0"
+
+    # Line endings for PGN files. The same stored value is edited by the
+    # Export dialog's combobox, and holds for a PGN database being compacted.
+    ttk::frame $t.eol
+    ttk::label $t.eol.l -text "[tr OptionsExportEol]:"
+    set eolLabels [list [tr OptionsExportEolNative] "CRLF" "LF"]
+    catch {trace remove variable ::exportFlags(eol) write ::preferences::syncEolDisplay}
+    trace add variable ::exportFlags(eol) write ::preferences::syncEolDisplay
+    ::preferences::syncEolDisplay
+    ttk::combobox $t.eol.c -state readonly -width 8 -values $eolLabels \
+        -textvariable ::preferences::eolDisplay
+    bind $t.eol.c <<ComboboxSelected>> [list ::preferences::eolChanged $t.eol.c]
+    pack $t.eol.l $t.eol.c -side left -padx "0 5"
+    pack $t.eol -side top -anchor w -pady "8 0"
+
+    ::preferences::tagOrderPopulate $t.listf.lb
 }
 
 proc ::preferences::updateScrollBar { w } {
@@ -180,6 +275,7 @@ proc ::preferences::Open { {toggle ""} } {
   lappend configList [tr OptionsSounds] ::utils::sound::OptionsDialog
   lappend configList [tr OptionsMoves] ::preferences::moves
   lappend configList [tr OptionsGamelist] ::preferences::gamelist
+  lappend configList [tr OptionsPGNExport] ::preferences::pgnExport
   lappend configList [tr ConfigureInformant] configInformant
   lappend configList [tr OptionsFICS] configFICS
   set maxlen 0
@@ -231,6 +327,7 @@ proc ::preferences::resources {} {
         {::ecoFile                   OptionsECO             isfile      getECOFile                            readECOFile}
         {::scidBooksDir              OptionsBooksDir        isdirectory getBooksDir                           setBooksDir}
         {::scidBasesDir              OptionsTacticsBasesDir isdirectory getTacticsBasesDir                    setTacticsBasesDir}
+        {::woodpecker::dataDir       WoodpeckerDataDir      isdirectory ::woodpecker::ui::chooseDataDir       ::woodpecker::ui::setDataDir}
         {::scidPhotoDir              OptionsPhotosDir       isdirectory getPhotoDir                           setPhotoDir}
         {::utils::sound::soundFolder SoundsFolder           isdirectory ::utils::sound::GetDialogChooseFolder ::utils::sound::OptionsDialogChooseFolder}
     }

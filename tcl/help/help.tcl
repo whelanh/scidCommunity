@@ -13,6 +13,7 @@ set helpText(Contents) {<h1>scidCommunity Help Contents</h1>
   <li><a Menus>scidCommunity <b>menus</b></a></li>
   <li><a Moves>Entering <b>chess moves</b></a></li>
   <li><a Searches><b>Searches</b> in scidCommunity</a></li>
+  <li><a CQL><b>Chess Query Language (CQL)</b></a></li>
   <li><a Clipbase>Using the <b>Clipbase</b> database</a></li>
   <li><a Annotating><b>Annotating games</b></a> (manual notes)</li>
   </ul>
@@ -21,7 +22,6 @@ set helpText(Contents) {<h1>scidCommunity Help Contents</h1>
   <ul>
   <li><a Engine><b>Engine</b> windows</a></li>
   <li><a Book><b>Book</b> window</a></li>
-  <li><a CalVar><b>Calculation of variations</b> window</a></li>
   <li><a Comment><b>Comment editor</b> window</a></li>
   <li><a Crosstable><b>Crosstable</b> window</a></li>
   <li><a Switcher><b>Database Switcher</b> window</a></li>
@@ -44,6 +44,7 @@ set helpText(Contents) {<h1>scidCommunity Help Contents</h1>
   <h4>Other utilities and information</h4>
   <ul>
   <li><a Bookmarks><b>Bookmarks</b></a></li>
+  <li><a Ctg2Obr>Converting a ChessBase <b>CTG</b> book to <b>OBR</b></a></li>
   <li><a Cmdline>Command-line options</a></li>
   <li><a Compact><b>Compacting</b> a database</a></li>
   <li><a Maintenance><b>Database maintenance</b> tools</a></li>
@@ -71,7 +72,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <h3>A</h3>
   <ul>
   <li><a Annotating>Annotating games</a> (manual notes)</li>
-  <li><a BatchAnnotate>Annotating in batch</a> (AI commentary)</li>
+  <li><a BatchAnnotate>Annotating in batch</a> (a Game List selection)</li>
   <li><a NAGs>Annotation symbols</a></li>
   <li><a Author>Author, contacting</a></li>
   <li><a MainWindow Autoplay>Autoplay mode</a></li>
@@ -81,6 +82,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <ul>
   <li><a Tree Best>Best games</a> window</li>
   <li><a Searches Board>Board searches</a></li>
+  <li><a Searches Moves>Move sequence searches</a></li>
   <li><a Book>Book</a> window</li>
   <li><a BookTuning>Book</a> tuning</li>
   <li><a Bookmarks>Bookmarks</a></li>
@@ -89,6 +91,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   
   <h3>C</h3>
   <ul>
+  <li><a CQL>Chess Query Language (CQL)</a></li>
   <li><a PGNChessCom>Chess.com analysis (PGN Window button)</a></li>
   <li><a ImportChessCom>Chess.com, importing games from</a></li>
   <li><a PGNChessDB>ChessDB Engine Tree (PGN Window button)</a></li>
@@ -98,6 +101,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Comment>Comment editor</a></li>
   <li><a Searches CommentsSearch>Comments, searching</a></li>
   <li><a Compact>Compacting a database</a></li>
+  <li><a Ctg2Obr>Converting a ChessBase CTG book to OBR</a></li>
   <li><a Author>Contact information</a></li>
   <li><a Contents>Contents</a></li>
   <li><a Crosstable>Crosstable</a> window</li>
@@ -390,7 +394,11 @@ set helpText(Hints) {<h1>scidCommunity Hints</h1>
   <p>
   You can hide the next move by pressing the <b>right</b> mouse button in the
   game information area, and selecting <b>Hide next move</b> from the
-  menu that appears.
+  menu that appears. While it is on, neither the next move nor the
+  variations at the current position are shown there, so the position can be
+  trained without the rest of the game being given away. To see which moves
+  are possible, open the <term>Variation</term> window: it lists the moves to
+  choose between, but not the moves that follow them.
   </p>
   
   <h4>How can I see the ECO opening code for the current position?</h4>
@@ -719,6 +727,8 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <a Searches Material>material</a> or chessboard patterns. This
   filter is cumulative to a filter eventually set by an open <a
   Tree>tree window</a>.</li>
+  <li><menu>Moves...</menu>: Searches for a
+  <a Searches Moves>sequence of moves</a> in the main line of the games.</li>
   <li><menu>Search Comments...</menu>: Searches the position comments of the
   games in the current filter. Double-click a result to load its position.</li>
   <br>
@@ -774,8 +784,6 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <ul>
   <li><menu>Openings Training</menu>: Configures <a OpeningTrainer>openings training</a>.</li>
   <li><menu>Tactics Training</menu>: Configures <a TacticsTrainer>tactics training</a>.</li>
-  <li><menu>Review Game</menu>: Starts game review mode.</li>
-  <li><menu>Calvar Training</menu>: Configures <a CalVar>calculation of variations</a> training.</li>
   </ul>
   </ul>
   
@@ -787,6 +795,14 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>Start Engine 2</menu>: Opens the second Engine Window.</li>
   <li><menu>What's the threat?</menu>: Asks the engine what the side to move is
   threatening - see <a ToolsWhatThreat>What's the Threat?</a>.</li>
+  <li><menu>Board Screenshot</menu>: Saves the position on the main board as
+  a PNG image with coordinates. The arrows and coloured squares stored in the
+  position's comment are drawn too while
+  <menu>Show Colored Squares and Arrows</menu> is on, and so are, when checked
+  in Preferences &gt; Moves, the last-move arrow,
+  the annotation symbol (!, ?) and evaluation symbol (+-, =, ...) badges and,
+  at the end of a game, the result beside the kings. The filename is numbered
+  automatically (position-1.png, position-2.png, ...).</li>
   <br>
   <li><menu>Filter Graph</menu>: Opens/closes the <a Graphs Filter>filter graph</a> window.</li>
   <li><menu>Absolute Filter Graph</menu>: Opens/closes the absolute filter graph window.</li>
@@ -795,6 +811,8 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>Piece Tracker</menu>: Opens the <a PTracker>piece tracker</a>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
+  <li><menu>Convert CTG to OBR...</menu>: <a Ctg2Obr>Converts</a> a ChessBase
+  CTG opening book to an OpenBook Rich (.obr) book.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
   <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
   used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
@@ -1036,6 +1054,12 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <li><b>4)</b> for text in position comments. </li>
   </ul>
   <p>
+  A fifth way, for patterns the four above cannot express, is the
+  <a CQL><b>Chess Query Language (CQL)</b></a>: build a query from its
+  ready-made blocks, or type the position or move to look for, in the CQL
+  window (<b>Search &gt; CQL...</b>).
+  </p>
+  <p>
   In addition to these, there is also an automatic search mode called the
   <a Tree>Tree window</a> which is explained separately.
   </p>
@@ -1067,6 +1091,33 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is the exception: it also finds comments inside variations.
   </p>
   
+  <h3><name AllDatabases>Searching all open databases</name></h3>
+  <p>
+  Every search window has a <b>database</b> selector at the top. It normally
+  names one open database, and the search runs on that database's filter.
+  Choose <b>All open databases</b> and the same search runs on every open
+  database instead: each one is searched against its own filter, and the
+  <b>AND</b>, <b>OR</b> or <b>IGNORE</b> choice applies to each of them
+  separately, so no search ever mixes one database's games into another's.
+  </p>
+  <p>
+  A database's result is published only once that database's own search has
+  finished. If a search fails or you press <b>Stop</b>, the databases already
+  searched keep their new filter and the rest keep the filter they had. The
+  line above the buttons says which database is being searched, and a message
+  reports how many databases were left unsearched when a search fails (not
+  when you press <b>Stop</b>).
+  </p>
+  <p>
+  The database selector and the filter operation work the same way in the
+  board, header, moves, <a CQL>CQL</a> and material windows. The
+  <a Searches CommentsSearch>Comments</a> window has a database selector but no
+  filter operation, because a comment search reports the games it found instead
+  of changing a filter. Its results keep the database they were found in, and
+  jumping to one that a database has since renumbered says so rather than
+  opening another game.
+  </p>
+
   <h3><name Board>Search: Current Board</name></h3>
   <p>
   This search finds games that contain the current displayed position,
@@ -1101,6 +1152,31 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is large and has many games with variations.
   </p>
   
+  <h3><name Moves>Search: Moves</name></h3>
+  <p>
+  This search finds games whose main line contains a sequence of moves, in
+  order. Type the moves in SAN, separated by spaces: <b>e4 e5 Nf3</b> finds
+  every game that starts with those three moves. A pasted line of notation
+  works too -- the move numbers are ignored, so <b>1. e4 e5 2. Nf3</b> is the
+  same search.
+  </p>
+  <p>
+  The sequence may start anywhere in the game, not only at the first move.
+  Use <b>?</b> for a move you do not care about: <b>d4 ? c4</b> matches any
+  game whose first three moves are a queen's pawn move, any reply, and c4.
+  </p>
+  <p>
+  The check and mate marks are optional, and case does not matter: <b>Qh4</b>,
+  <b>qh4</b> and <b>Qh4+</b> all match the move <b>Qh4#</b>. Tick
+  <b>Last move is mate</b> to keep only the games where the last move of the
+  sequence gives checkmate.
+  </p>
+  <p>
+  <b>Side to move</b> selects who plays the first move of the sequence: white,
+  black, or either. The games that match are shown in the game list opened at
+  the position the first matched move is played from.
+  </p>
+
   <h3><name Material>Search: Material/Pattern</name></h3>
   <p>
   This search is useful for finding endgame or middlegame themes.
@@ -1123,12 +1199,14 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <h3><name CommentsSearch>Search: Comments</name></h3>
   <p>
   This search finds games that have a position comment containing the
-  text you enter. It searches the comments of the games in the current
-  filter, including comments inside variations.
+  text you enter. It searches the comments of the games in the filter of the
+  database the window names - one database, or every open database, chosen with
+  its database selector - including comments inside variations.
   </p>
   <p>
-  The results show the game number, players, move and a snippet of the
-  comment. Double-click a result (or select it and press Enter) to load
+  The results show the database, game number, players, move and a snippet of
+  the comment; double-clicking a result switches to the database it was found
+  in if necessary. Double-click a result (or select it and press Enter) to load
   the game and display the matching position, ready to compare with an
   image or diagram.
   </p>
@@ -1206,12 +1284,14 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   
   <h3><name Settings>Saving search settings</name></h3>
   <p>
-  The Header search window provides a <term>Layout</term> button that
+  The Header search window provides a <term>Presets</term> button that
   lets you save and recall named search configurations. Click
-  <b>Layout</b> and choose <b>Save Layout</b> to store the current
-  search settings under a name of your choice. Previously saved layouts
-  can be loaded or deleted from the same <b>Layout</b> menu. Layouts
-  are stored in scidCommunity's preferences and persist between sessions.
+  <b>Presets</b> and choose <b>Save</b> to store the current search
+  settings under a name of your choice. A saved preset can be loaded or
+  deleted from the same <b>Presets</b> menu. Presets are stored in
+  scidCommunity's preferences and persist between sessions. Loading a
+  preset replaces every search field, so a field the preset does not
+  carry is cleared rather than left at its previous value.
   </p>
   
   <h3>Search times and skipped games</h3>
@@ -1319,7 +1399,11 @@ set helpText(Annotating) {<h1>Annotating games</h1>
   automatically every time a move with a variation is found while
   navigating through the game using the cursor keys. In the variation
   window one can enter the variation by selecting it with the up/down
-  cursor keys and hitting enter or clicking on it with the mouse. This
+  cursor keys and hitting enter or clicking on it with the mouse. Each
+  line of the window shows the move the line starts with and the moves
+  that follow it; while <b>Hide next move</b> is on in the game
+  information area, only that first move is shown, so choosing between
+  the variations does not give the continuation away. This
   allows for navigation through the game with the cursor keys only.
   To leave a variation, you can use the "<b>z</b>" shortcut key. At
   the beginning of the variation, the up arrow can be used
@@ -2200,7 +2284,11 @@ set helpText(PGN) {<h1>The <a PGN>PGN</a> window</h1>
   automatically every time a move with a variation is found while
   navigating through the game using the cursor keys. In the variation
   window one can enter the variation by selecting it with the up/down
-  cursor keys and hitting enter or clicking on it with the mouse. This
+  cursor keys and hitting enter or clicking on it with the mouse. Each
+  line of the window shows the move the line starts with and the moves
+  that follow it; while <b>Hide next move</b> is on in the game
+  information area, only that first move is shown, so choosing between
+  the variations does not give the continuation away. This
   allows for navigation through the game with the cursor keys only.
   Clicking on a move with middle mouse button will display a small
   board. Clicking on right mouse button will popup a contextual menu.
@@ -2730,7 +2818,7 @@ set helpText(ToolsWhatThreat) {<h1>Engine Window: What's the Threat?</h1>
   <p>
   The probe opens an engine connection of its own, asks for the strongest move
   with <b>MultiPV 1</b>, and closes the connection as soon as the move arrives.
-  It does not borrow the analysis window's engine and does not disturb a running
+  It does not borrow an engine window's engine and does not disturb a running
   <a ReviewGameButton>Game Review</a>: the search is short, at depth 14, under
   the review's time cap. A preset that is not a UCI engine is refused, because
   an XBoard engine would never answer the handshake.
@@ -2776,51 +2864,60 @@ set helpText(ToolsWhatThreat) {<h1>Engine Window: What's the Threat?</h1>
 
 
 ####################
-### Batch AI annotation help:
+### Batch annotation help:
 ###
-### The engine window's Game Comment button is gone, and the batch pass is still
-### here to be called by name (::analysis_auto_comment::batch_generate). The page
-### stays where it documented that pass.
+### The live path: the Game List's selection menu calls
+### ::batch_annotate::config, and each finished game is written by
+### ::reviewdriver::writeResults - the engine window's review writer - so this
+### page describes Review Settings and has no checkboxes of its own. The
+### script-only annotator this page used to document was retired in #437 §8.
 
-set helpTitle(BatchAnnotate) "Annotating a game in batch"
-set helpText(BatchAnnotate) {<h1>Annotating a game in batch</h1>
+set helpTitle(BatchAnnotate) "Annotating games in batch"
+set helpText(BatchAnnotate) {<h1>Annotating games in batch</h1>
   <p>
-  scidCommunity can generate AI commentary for a whole game at once, in batch
-  mode. The engine window used to carry a <b>Game Comment</b> button for it.
-  That button is gone; call <b>::analysis_auto_comment::batch_generate</b> from a
-  script. It opens the same dialog it always did, and what the dialog does is
-  unchanged.
+  <term>Batch annotate</term> runs one engine pass over several games and writes
+  the engine window's review annotations into each of them. It is a Game List
+  command: select the games there, then open the menu on the selection -
+  right-click, or the Menu key - and choose <b>Batch Annotate</b>.
   </p>
   <p>
-  The dialog scans the game for moves carrying an annotation symbol (a NAG
-  other than the Diagram marker), and always adds the game's final position for
-  a summary. For each of those moves it retrieves cloud evaluations for context,
-  uses existing PGN variations as "ground truth" engine lines, asks the AI why
-  the recommended line is best or why the played move was an error, and appends
-  the generated commentary to the move's existing comment. Its one argument is
-  the engine id the button used to pass in; it may be left out.
+  The dialog asks for two things. The <b>engine</b> searches every move of every
+  game. The <b>number of instances</b> is how many copies of it run at once: each
+  instance takes one game at a time, so two instances annotate two games in
+  parallel on a machine with the cores for it. <b>Start</b> begins the pass.
   </p>
 
-  <h3>Choosing a provider and a model</h3>
+  <h3>What the pass writes</h3>
   <p>
-  Batch annotation needs an AI provider and a model before it can write
-  anything. Press <b>Settings...</b> in the dialog once, choose a provider -
-  Google Gemini, DeepSeek, OpenCode Console, an OpenAI-compatible endpoint such
-  as a gateway or vLLM, or a local server such as Ollama or LM Studio - then
-  choose a model for it. With nothing configured the dialog offers to open these
-  settings; no commentary request is sent until a provider and a model are
-  chosen. <b>Load Models</b> asks the provider which models it offers. The choice
-  is saved when you press OK.
+  Each finished game is loaded and written with the same review writer the
+  engine window's <a ReviewGameButton>review</a> uses, so what it writes follows
+  <a ReviewSettings>Review Settings</a>: the move label, the <b>[%eval]</b>, the
+  label's annotation symbol, the position assessment on the marked moves, the
+  <b>D</b> diagram mark, and a variation for the moves the label says could have
+  been better. The opening-error mark and the tactical exercise marks follow
+  those switches too. There are no batch checkboxes of their own.
   </p>
-
-  <h3>Usage</h3>
   <p>
-  This is the quickest way to add educational notes to a game you have already
-  analysed with an engine. It respects your local variations, so the AI's
-  explanations line up with your own analysis.
+  No AI provider is involved: the pass searches with the engine and writes what
+  the search found, and that is all it can reach. AI commentary belongs to Game
+  Review, whose coach writes it for one game at a time.
   </p>
 
-  <p><footer>(Updated: scidCommunity, October 2026)</footer></p>
+  <h3>While it runs</h3>
+  <p>
+  The progress board names the game in flight and its place in the run, and
+  <b>Cancel</b> stops the batch: the engines are closed, the games already
+  written stay written, and the games not yet written are left exactly as they
+  were.
+  </p>
+  <p>
+  A move whose search ends without a single scored line - a time cap is the
+  usual reason - is written with no verdict, and the closing message counts
+  those moves beside the games that finished, so a run that judged only part of
+  a game does not read as a clean one.
+  </p>
+
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 
@@ -3285,8 +3382,15 @@ set helpText(Compact) {<h1>Database compaction</h1>
   database, to keep the order of the game file consistent with the sorted
   index file.
   </p>
+
+  <p>
+  A database opened from a PGN file is rewritten in PGN format when it is
+  compacted. The games use the same move-number spacing, tag order and line
+  endings as <a Export>Export to PGN</a>, so the file keeps the layout chosen
+  in the preferences rather than whatever layout it had when it was opened.
+  </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 
@@ -3353,6 +3457,14 @@ set helpText(Maintenance) {<h1>Database maintenance</h1>
   <p>
   Each unique name is only stored once in the name file, so changing a name
   actually changes all occurrences of it.
+  </p>
+  <p>
+  The <b>Replace</b> field also accepts <b>*</b> as a wildcard, so one
+  operation can change every matching name: <b>1*</b> matches every name
+  beginning with "1", <b>*Whelan</b> matches every name ending in "Whelan",
+  and <b>*</b> matches every name. Wildcards work for player, event, site
+  and round names (and for the player name when editing ratings). Matching
+  is case-sensitive, like the exact name match.
   </p>
   
   <h3><name Spellcheck>Spellchecking names</name></h3>
@@ -3611,7 +3723,29 @@ set helpText(Engine) {<h1>The Engine windows</h1>
   The engine list shows the presets this session has. Select one and press
   <b>Open Engine Window</b> (or double-click it, or press Return) to open an
   Engine Window for that preset. <b>Add</b>, <b>Edit</b>, <b>Duplicate</b> and
-  <b>Delete</b> manage the presets; F2 and F3 remain the direct routes.
+  <b>Delete</b> manage the presets.
+  </p>
+  <p>
+  The <term>Shortcut</term> column shows which preset starts <b>Engine Window
+  1</b> or <b>2</b>. To choose it, select the preset, open <b>Edit</b> and pick
+  <b>None</b>, <b>Window 1</b> or <b>Window 2</b>. The assignment is kept by the
+  preset's name, so editing that preset, opening another one, or sorting the
+  list never changes which engine a window starts. A preset can be assigned to
+  one window at a time; deleting it clears the assignment.
+  </p>
+  <p>
+  The keys themselves are <b>Shortcut Keys...</b> in the Configure Engines
+  dialog. The defaults are <b>F2</b> for Window 1 and <b>F3</b> for Window 2;
+  <b>Change...</b> takes the next key combination you press. Only a function
+  key or a combination that includes <b>Ctrl</b>, <b>Alt</b> or <b>Command</b>
+  is accepted, so an engine never starts while you are typing; a key already
+  used by another command, or reserved by the operating system, is refused, and
+  <b>Reset to F2 and F3</b> puts the defaults back. The two <menu>Tools</menu>
+  entries name the engine they start and show the key. If a keyboard or desktop
+  reserves <b>F2</b> (some map it to sleep), choose another key or use the menu
+  entry. On a Mac laptop the function keys may need <b>Fn</b> unless standard
+  function keys are enabled, so a <b>Command</b> combination is often easier
+  there.
   </p>
 
   <h3>Buttons</h3>
@@ -3692,49 +3826,6 @@ set helpText(Engine) {<h1>The Engine windows</h1>
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
 }
 
-####################
-### Calvar window help:
-
-set helpTitle(CalVar) "Calculation of variation"
-set helpText(CalVar) {<h1>The calculation of variation window</h1>
-  <p>
-   This training exercise is also known as the Stoyko exercise.  Its
-   purpose is to analyse a complex position and evaluate as many sound
-   lines as possible, and give a correct evaluation for each of them.
-  </p> 
-  <h3>Configuration</h3></p>
-  <p>
-  Three parameters are set :
-  <ul>
-     <li>The UCI engine that will analyse various lines</li>
-     <li>The time, in seconds, the engine will use to analyse the position</li>
-     <li>The time, in seconds, the engine will use to analyse each line entered by the user</li>
-  </ul>
-  </p>
-
-  <h3>Entering lines</h3></p>
-  <p>
-  Moves are entered as usual with mouse clicks on the board but they
-  will not be displayed. At the end of a line the user needs to provide
-  an evaluation by clicking on one of the buttons with NAG codes.
-  </p>
-
-  <h3>Evaluation verification</h3>
-  <p>
-  Each time an evaluation is given to a line the engine calculates its
-  value and append the line and score just below the user ones.
-  </p>
-
-  <h3>Done with position</h3>
-  <p>
-   When  the user thinks he found all best lines, pressing <term>Done with
-   position</term> will append to the game (with the comment <term>Missed
-   line</term>), the lines that have a score higher than the best line
-   entered by the user.
-  </p>
-
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
-}
 
 
 ####################
@@ -3822,8 +3913,27 @@ set helpText(EPD) {<h1>EPD files</h1>
   (only tally how often the engine agrees with the <b>bm</b>/<b>am</b>
   opcodes, without changing the file), <b>Annotate</b> (add analysis opcodes
   to each position), or <b>Both</b>. scidCommunity then steps through every
-  position, and the EPD opcodes added are: acd, acn, ce, dm and pv. The
-  <b>Stop</b> button, or closing the EPD window, ends the pass.
+  position, and the EPD opcodes added are: acd, acn, ce, dm and pv.
+  </p>
+  <p>
+  The analysis <em>is</em> the Engine Window: the pass opens an Engine Window on
+  the chosen engine (or raises the one already showing it) and drives it, one
+  position at a time. The window's own engine, options and MultiPV do the
+  search, so the depth, score and principal variation in the report are the
+  ones you watched the window display. <b>Seconds per position</b> is the job the
+  pass gives the window: for the run, the window's depth and time limits are set
+  aside (its toolbar shows the budget) and every position is given a search of
+  that many seconds. The window's own limits therefore no longer cut a position
+  short; a position that finishes sooner than that on its own -- a forced mate,
+  say -- moves on. Your usual limits come back when the run ends, and nothing is
+  written to the engine preset. Autoscan is turned
+  off for the run and put back afterwards, because a scan would keep answering
+  positions the pass did not ask for. The report states the engine, the window
+  and the search's limits in its header. The full principal variation is written
+  to the EPD <b>pv</b> opcode, even when the window truncates it for display; the
+  saved text report lists the move, the match, the time, depth, score and FEN
+  only. The <b>Stop</b> button in the EPD window, closing the EPD window, or
+  closing the Engine Window ends the pass.
   </p>
   <p>
   Check <b>Save results to file</b> to write the per-position results to a
@@ -4247,8 +4357,8 @@ set helpText(Cmdline) {<h1>Command-line options</h1>
 
   <p>
   To reuse a header search configuration, open the Header Search
-  window and use the <b>Layout</b> button to load a previously saved
-  layout before running the search.
+  window and use the <b>Presets</b> button to load a previously saved
+  preset before running the search.
   </p>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
@@ -4381,8 +4491,8 @@ set helpText(Formats) {<h1>scidCommunity File Formats</h1>
   </p>
   <p>
   Header search settings can be saved and recalled using the
-  <b>Layout</b> button in the <a Searches Header>Header Search</a>
-  window. Named layouts are stored in scidCommunity's preferences file
+  <b>Presets</b> button in the <a Searches Header>Header Search</a>
+  window. Named presets are stored in scidCommunity's preferences file
   rather than as separate files.
   </p>
   
@@ -4873,6 +4983,41 @@ set helpText(Book) {<h1>Book window</h1>
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
 }
 
+# Convert CTG to OBR
+set helpTitle(Ctg2Obr) "Convert CTG to OBR"
+set helpText(Ctg2Obr) {<h1>Convert a ChessBase CTG book to OBR</h1>
+  <p>
+  The <b>Convert CTG to OBR...</b> command converts a ChessBase
+  opening book (a <b>.ctg</b> file, together with its companion <b>.cto</b> and
+  <b>.ctb</b> files) into an OpenBook Rich (<b>.obr</b>) book. The resulting
+  book can be opened and browsed in the <a Book>Book window</a>.
+  </p>
+
+  <h3>How to use</h3>
+  <p>
+  Select <menu>Tools: Convert CTG to OBR...</menu> from the menu. scidCommunity will:
+  <ul>
+  <li>Ask for the ChessBase <b>.ctg</b> file. Its <b>.cto</b> and <b>.ctb</b>
+      files must be in the same folder.</li>
+  <li>Ask where to save the new <b>.obr</b> book (by default in the books
+      directory, so it appears in the Book window straight away).</li>
+  <li>Convert the book, showing a progress bar. This can take a while and use
+      a lot of memory for very large books; press <b>Cancel</b> to stop it.</li>
+  </ul>
+  </p>
+
+  <h3>About OpenBook Rich books</h3>
+  <p>
+  An <b>.obr</b> book records, for each position, the number of games, wins,
+  draws and losses, average ratings and performance, and the book author's
+  recommendation (green/blue/red) and annotations for each move. Unlike
+  Polyglot <b>.bin</b> books, <b>.obr</b> books are read-only: they can be
+  browsed in the Book window, but their weights cannot be changed with
+  <a BookTuning>Book tuning</a>.
+  </p>
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
+}
+
 # Play versus Engine window help
 set helpTitle(PlayVsEngine) "Play versus Engine Window"
 set helpText(PlayVsEngine) {<h1>Play versus Engine window</h1>
@@ -5094,9 +5239,13 @@ set helpText(TacticsTrainer) {<h1>Training: Tactics</h1>
   area of scidCommunity's main window. Otherwise cheating is pretty simple.
   <p>
   To get a solution for the puzzles in a base the positions are
-  analysed by whatever chess engine the user has configured. The
-  <term>Limit engine analysis time</term> slider allows to limit the
-  time the engine has to solve the position. Several seconds should be
+  analysed by whatever chess engine the user has configured. scidCommunity starts
+  that engine for the training session alone and closes it when the training
+  window closes, so training never takes over the engine of an open
+  engine window. The engine is chosen in the <term>Engine</term> list of the
+  dialogue, which offers the UCI engines of the configuration. The
+  <term>Seconds per move</term> slider limits the time the engine gets to solve
+  the position. Several seconds should be
   enough for most cases as usually tactical puzzles contain a
   forced continuation which will be found very quickly by almost all
   chess engines.
@@ -5131,7 +5280,7 @@ set helpText(TacticsTrainer) {<h1>Training: Tactics</h1>
   game via Ctrl-? or jumping to some bookmark or simply by the <a
   GameList>game list</a>.
   </p>
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }
 
 # Find best move 
@@ -5750,47 +5899,6 @@ set helpText(InputEngine) {<h1>Input Engine driver console</h1>
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
 }
 
-set helpTitle(ReviewGame) "Game Review"
-set helpText(ReviewGame) {<h1>Reviewing a game</h1>
-   <p>
-	This feature is designed to study a game, which means you should
-	try to guess the moves played during the match. So you first open a
-	game from any scidCommunity's base, and enter this function with the command
-	<b>Review game</b> in the <b>Play</b> menu.  As usually, to play
-	with Black, flip board first (you always play from the bottom of
-	the board).
-   </p>
-	<p>
-	For an effective training the following settings should be
-	disabled:
-	<ul>
-		<li>Show last move (Options / Moves / Highlight last move)</li>
-		<li>Show next move (Options / Game information / Hide next move)</li>
-		<li>PGN window</li>
-	</p>
-The process is the following :
-<ul>
-<li>- engines ponders on the move played during the game</li>
-<li>- engine ponders on the position and finds the best move</li>
-<li>- user is then allowed to enter his move</li>
-<li>- engine ponders on the move played by the user</li>
-</ul>
-If the move played by the user is either the move actually played
-during the game or the move chosen by the engine or a move whose score
-is close to the best move found by the engine (using the margin error
-defined by the user), then the move is considered as a good one. If
-the user disagrees with the engine he can use the <b>extended time</b>
-button to get a confirmation of engine's analysis.
-<p>
-<b>Notes:</b> 
-<ul>
-<li>- The side must be chosen before game reviewing </li>
-<li>- The user always plays from the bottom of the board</li>
-</ul>
-</p>
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
-}
-
 set helpTitle(Metadata) "Dublin Core Metadata"
 set helpText(Metadata) {<h1>Dublin Core Metadata</h1>
    <p>
@@ -5886,4 +5994,193 @@ set helpText(Presentation) {<h1>The Presentation Board window</h1>
   </ul>
 
   <p><footer>(Updated: scidCommunity, October 2026)</footer></p>
+}
+
+####################
+### CQL help screen:
+
+set helpTitle(CQL) "Chess Query Language (CQL)"
+set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
+  <p>
+  The Chess Query Language (CQL) describes a board pattern or a move and finds
+  the games in which it occurs. Where the other searches ask you to fill in a
+  form, a CQL query is text: choose <b>Search &gt; CQL...</b>, build the query
+  from the blocks or type it in the box, and press <b>Ctrl+Enter</b> (or click
+  Search). The games the query matches become the filter the game list shows.
+  </p>
+
+  <p>
+  The window's database selector names the database the query runs on, or
+  <b>All open databases</b> to run it on every open database: each query
+  result is published into the filter of the database it was run on. The
+  <b>AND</b>, <b>OR</b> and <b>IGNORE</b> choice combines the result with that
+  database's filter, exactly as it does in the other search windows - see
+  <a Searches AllDatabases>searching all open databases</a>. The line under the
+  query reports how the query ended for each database, including how many games
+  it could not read.
+  </p>
+
+  <h3>Building a Query from the Blocks</h3>
+  <p>
+  You do not have to know the language to use it. Above the query box are tabs
+  of ready-made blocks, ported from Scid vs. PC: <b>Mates & tactics</b>,
+  <b>Pawns</b>, <b>Pawn structures</b>, <b>Pieces</b>,
+  <b>Endings & material</b> and <b>Game</b>. Tick <b>Smothered mate</b>,
+  <b>Knight fork</b>, <b>Isolated pawn on file</b>, <b>Maroczy bind</b>,
+  <b>Rook v pawns</b> or <b>Material up by</b> and the query is written into
+  the box for you. Where a block has a choice, the spin box beside it picks the
+  file, rank, piece, material or rating it applies to. Ticking
+  <b>Promotion</b>, for instance, writes
+  <term>cql() flipcolor { {move promote [QRBN]} }</term>
+  and the line under the blocks reads "Searching for: Promotion (Both
+  colours)". The number after a tab's name counts the blocks ticked on it.
+  </p>
+  <p>
+  <b>Both colours</b>, ticked when the window opens, wraps the blocks in
+  <b>flipcolor</b>, which searches the same pattern with the board and the
+  colours turned round, so <b>Back rank mate</b> finds Black mating as well as
+  White. Clear it to find White's version only. <b>Moves</b> with a range in
+  the two boxes beside it limits the search to those move numbers and needs no
+  block; leave one end empty and the other is taken as the start or the end of
+  the game.
+  </p>
+  <p>
+  Ticking a block replaces what is in the box, because a query you typed
+  cannot be merged into one the blocks write. The line under the blocks says
+  when that has happened, and <b>Ctrl+Z</b> in the box brings your query back.
+  Typing in the box yourself changes the line to "Own CQL query", and the next
+  block you tick replaces what you wrote. <b>Clear all</b> unticks every block
+  and forgets the move range but leaves a query you typed; <b>Defaults</b>
+  clears the blocks and the box and puts every choice back as it started, and
+  the window opens the same way. The block names stay in English in every
+  language.
+  </p>
+
+  <h3>How a Query is Written</h3>
+  <p>
+  A query is the word <b>cql</b>, a specification in parentheses, and one or
+  more filters. The specification carries the search's own options - the game
+  numbers to search, for instance - and may be empty. The filters say what the
+  board must look like; a game matches when at least one position in it
+  satisfies all of them at once.
+  </p>
+  <ul>
+  <li><term>cql() qh4</term> - a black queen on h4. Piece letters are a piece's
+  uppercase letter, <b>KQRBNP</b>, for White, and the same letters in lower case
+  for Black.</li>
+  <li><term>cql(:gamenumber 1 2) qh4</term> - the same pattern, restricted to
+  games 1 and 2.</li>
+  </ul>
+
+  <h3>Pieces and Squares</h3>
+  <p>
+  A piece letter followed by a square names that piece on that square, and a
+  set in square brackets names any of the pieces it lists. <b>.</b> matches any
+  piece and <b>_</b> an empty square.
+  </p>
+  <ul>
+  <li><term>cql() [N]f3</term> - a white knight on f3.</li>
+  <li><term>cql() [B]b5</term> - a white bishop on b5.</li>
+  <li><term>cql() [RQ]a1</term> - a white rook or queen on a1.</li>
+  </ul>
+
+  <h3>Check, Mate and the Side to Move</h3>
+  <ul>
+  <li><term>cql() :check</term> - the side to move is in check.</li>
+  <li><term>cql() :mate</term> - the side to move is checkmated.</li>
+  <li><term>cql() :wtm :check</term> - White is to move, and is in check.</li>
+  </ul>
+  <p>
+  <b>:btm</b> is the other side to move, <b>:stalemate</b> is stalemate and
+  <b>:initial</b> the starting position.
+  </p>
+
+  <h3>Moves</h3>
+  <p>
+  <b>move</b> matches a move, and <b>from</b> and <b>to</b> take a piece, a
+  square or both. Parameters after them narrow the move down: <b>:promote</b>
+  takes the piece promoted to, and <b>enpassant</b> keeps only en passant
+  captures.
+  </p>
+  <ul>
+  <li><term>cql() move from Ng1 to f3</term> - a knight moving from g1 to
+  f3.</li>
+  <li><term>cql() move from d1 to h5</term> - a queen moving from d1 to h5.</li>
+  <li><term>cql() move :promote R</term> - a pawn promoting to a rook.</li>
+  <li><term>cql() move enpassant</term> - an en passant capture.</li>
+  </ul>
+
+  <h3>Combining and Negating Filters</h3>
+  <p>
+  Filters written one after another must all hold in the same position, and
+  braces group them. <b>:not</b> inverts the filter that follows it.
+  </p>
+  <ul>
+  <li><term>cql() { qh4 :check }</term> - a black queen on h4 with the side to
+  move in check.</li>
+  <li><term>cql() { [N]f3 :not [B]b5 }</term> - a white knight on f3 and no
+  white bishop on b5.</li>
+  </ul>
+
+  <h3>Comparing Positions</h3>
+  <p>
+  <b>relation</b> matches a position against another position of the same game.
+  The parenthesised part says how the two must stand to each other:
+  <b>(ancestor)</b> requires a later position in the game, <b>(descendant)</b>
+  an earlier one, and <b>(tomove match)</b> that the same side is to move in
+  both.
+  </p>
+  <ul>
+  <li><term>cql() relation qh4 (ancestor)</term> - a black queen on h4 in a
+  position that is followed by another one.</li>
+  <li><term>cql() relation [q]h4 (tomove match)</term> - with the same side to
+  move in the two positions.</li>
+  </ul>
+
+  <h3>Comments, Headers and Move Numbers</h3>
+  <ul>
+  <li><term>cql() hascomment "Ruy Lopez note"</term> - a game with that text in
+  one of its comments.</li>
+  <li><term>cql() event "Ruy Lopez"</term> - the Event tag.</li>
+  <li><term>cql() player "Gamma"</term> - a player name, in either colour.</li>
+  <li><term>cql() :movenumber 6 10</term> - a position between moves 6 and
+  10.</li>
+  </ul>
+  <p>
+  <b>site</b>, <b>result</b> and <b>year</b> take the same quoted string or
+  range. There is no filter for the NAG annotation glyphs (<b>$1</b>,
+  <b>!?</b> and the like); <b>hascomment</b> finds an annotation's text
+  instead.
+  </p>
+
+  <h3>Counting Pieces and Attacks</h3>
+  <ul>
+  <li><term>cql() countsquares 2 2 [N]</term> - exactly two white knights on
+  the board.</li>
+  <li><term>cql() :attack (d1 d4)</term> - the piece on d1 attacks the piece on
+  d4.</li>
+  </ul>
+
+  <h3>Common Error Messages</h3>
+  <p>
+  A query the engine rejects is reported in the CQL window with the engine's
+  own message, and the filter is left as it was. The common ones are:
+  </p>
+  <ul>
+  <li><i>"Expected 'cql' word to start :cql specification but got: "</i> - a
+  query has to begin with the word <b>cql</b>.</li>
+  <li><i>"Expected left paren following the 'cql' keyword"</i> - the
+  specification goes in parentheses even when it is empty.</li>
+  <li><i>"Expected one or more filters following CQL specification, got
+  none"</i> - the specification is not followed by a single filter.</li>
+  <li><i>"Lexer: Unknown or not understood sequence of characters: ..."</i> -
+  the characters named are not part of the language. Chess glyphs, arrows and
+  <b>~</b> are not accepted; pieces are written with the letters
+  <b>KQRBNPkrqbnp</b>.</li>
+  <li><i>"The 'any' keyword has been replaced by the '.' character since
+  version 5.2. Use '_' instead of '.' to denote an empty square"</i> - write
+  <b>.</b> for any piece and <b>_</b> for an empty square.</li>
+  </ul>
+
+  <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
 }

@@ -208,6 +208,32 @@ TEST(Test_Game, viewTagPairs) {
   EXPECT_EQ(it, result_STR.end());
 }
 
+// An order without "Others" falls back to writing the non-standard tags at the
+// end; that fallback must follow the "sort other tags" preference too.
+TEST(Test_Game, writePgnSortsFallbackTags) {
+  struct Restore {
+    ~Restore() {
+      Game::SetTagOrder("WhiteElo BlackElo ECO EventDate ScidFlags Others");
+      Game::SetSortOtherTags(false);
+    }
+  } restore;
+
+  Game game;
+  game.addTag("Zeta", "z");
+  game.addTag("Alpha", "a");
+  Game::SetTagOrder("ECO"); // no "Others": the safety net emits the extras
+  Game::SetSortOtherTags(true);
+  game.ResetPgnStyle(PGN_STYLE_TAGS);
+
+  auto pgn = game.WriteToPGN();
+  std::string text(pgn.first, pgn.second);
+  auto alpha = text.find("[Alpha ");
+  auto zeta = text.find("[Zeta ");
+  ASSERT_NE(std::string::npos, alpha) << text;
+  ASSERT_NE(std::string::npos, zeta) << text;
+  EXPECT_LT(alpha, zeta) << text;
+}
+
 TEST(Test_Game, empty_tag_name) {
   std::vector<unsigned char> encodedGame;
   {
@@ -1239,3 +1265,27 @@ TEST(Test_Game, plain_diagram_html_unchanged) {
   EXPECT_NE(std::string::npos, html.find("src=\"bitmaps/bbq.gif\""));
 }
 
+
+TEST(Test_Game, VarExactMatch_lastPositionOfVariation) {
+  const char *pgn =
+      "[Event \"Var\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"1-0\"]\n\n"
+      "1. e4 (1. d4 d5 2. c4 e6) 1... e5 2. Nf3 1-0";
+  Game game;
+  PgnParseLog log;
+  ASSERT_TRUE(pgnParseGame(pgn, std::strlen(pgn), game, log)) << log.log;
+
+  // Position reached by the last move of the variation (2...e6).
+  Position pos;
+  ASSERT_EQ(OK, pos.ReadFromFEN("rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/"
+                                "PP2PPPP/RNBQKBNR w KQkq - 0 4"));
+
+  game.MoveToStart();
+  EXPECT_TRUE(game.VarExactMatch(&pos, GAME_EXACT_MATCH_Exact));
+
+  // Same position, wrong side to move: it must not match.
+  Position posBlack;
+  ASSERT_EQ(OK, posBlack.ReadFromFEN("rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/"
+                                     "PP2PPPP/RNBQKBNR b KQkq - 0 4"));
+  game.MoveToStart();
+  EXPECT_FALSE(game.VarExactMatch(&posBlack, GAME_EXACT_MATCH_Exact));
+}

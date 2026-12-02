@@ -61,8 +61,6 @@ menuText b EditFirst "প্রথম পরিবর্তন করুন" 5 \
   {তালিকায় প্রথম হওয়ার জন্য একটি বৈচিত্র প্রচার করুন}
 menuText b EditMain "বৈচিত্র্যকে প্রধান লাইনে উন্নীত করুন" 21 \
   {প্রধান লাইন হতে একটি বৈচিত্র প্রচার করুন}
-menuText b EditTrial "বৈচিত্র চেষ্টা করুন" 0 \
-  {বোর্ডে একটি ধারণা পরীক্ষা করার জন্য ট্রায়াল মোড শুরু/স্টপ করুন}
 menuText b EditStrip "স্ট্রিপ" 3 {এই গেম থেকে মন্তব্য বা তারতম্য ফালা}
 menuText b EditUndo "পূর্বাবস্থায় ফেরান" 0 {শেষ খেলা পরিবর্তন পূর্বাবস্থায় ফেরান}
 menuText b EditRedo "আবার করুন" 0 {শেষ খেলা পরিবর্তন পুনরায় করুন}
@@ -123,10 +121,13 @@ menuText b PlayTournament "টুর্নামেন্ট খেলুন..."
 # Search Menu:
 menuText b Search "অনুসন্ধান করুন" 0
 menuText b SearchReset "ফিল্টার রিসেট করুন" 0 {ফিল্টার রিসেট করুন যাতে সমস্ত গেম অন্তর্ভুক্ত করা হয়}
+menuText b SearchResetAll "সমস্ত খোলা ডেটাবেসে ফিল্টার রিসেট করুন" 0 {প্রতিটি খোলা ডাটাবেসের ফিল্টারে প্রতিটি গেম অন্তর্ভুক্ত করুন}
 menuText b SearchNegate "নেগেট ফিল্টার" 0 {শুধুমাত্র বাদ দেওয়া গেমগুলিকে অন্তর্ভুক্ত করতে ফিল্টারটি বাতিল করুন৷}
 menuText b SearchCurrent "বর্তমান বোর্ড..." 0 {বর্তমান বোর্ড অবস্থানের জন্য অনুসন্ধান করুন}
 menuText b SearchHeader "হেডার..." 0 {হেডার (প্লেয়ার, ইভেন্ট, ইত্যাদি) তথ্য দ্বারা অনুসন্ধান করুন}
 menuText b SearchMaterial "উপাদান/প্যাটার্ন..." 0 {উপাদান বা বোর্ড নিদর্শন জন্য অনুসন্ধান}
+menuText b SearchMoves "চলে..." 0 {মূল লাইনে চলনের একটি ক্রম অনুসন্ধান করুন}
+menuText b SearchCQL "CQL..." 0 {Chess Query Language কোয়েরি দিয়ে অনুসন্ধান করুন}
 menuText b SearchComments "মন্তব্য অনুসন্ধান করুন..." 0 {বর্তমান ফিল্টারে গেমের মন্তব্য অনুসন্ধান করুন}
 menuText b SearchUsing "অনুসন্ধান ফাইল ব্যবহার করে..." 0 {একটি SearchOptions ফাইল ব্যবহার করে অনুসন্ধান করুন}
 
@@ -206,14 +207,13 @@ menuText b ToolsTracker "পিস ট্র্যাকার"  6 {পিস �
 menuText b ToolsTraining "প্রশিক্ষণ"  0 {প্রশিক্ষণের সরঞ্জাম (কৌশল, খোলা,...)}
 menuText b ToolsPlayVsEngine "খেলা বনাম ইঞ্জিন"  0 {একটি দাবা ইঞ্জিনের বিরুদ্ধে একটি খেলা খেলুন}
 menuText b ToolsTrainOpenings "খোলা"  0 {একটি সংগ্রহশালা সঙ্গে ট্রেন}
-menuText b ToolsTrainReviewGame "খেলা পর্যালোচনা"  0 {একটি খেলায় খেলা অনুমান চাল}
 menuText b ToolsTrainTactics "কৌশল"  0 {কৌশল সমাধান করুন}
-menuText b ToolsTrainCalvar "বৈচিত্র্যের গণনা"  0 {বৈচিত্র্য প্রশিক্ষণের গণনা}
 menuText b ToolsTrainFindBestMove "সেরা পদক্ষেপ খুঁজুন"  0 {সেরা পদক্ষেপ খুঁজুন}
 menuText b ToolsTrainFics "FICS এ খেলুন"  0 {freechess.org এ খেলুন}
 menuText b ToolsEngineTournament "ইঞ্জিন টুর্নামেন্ট"  0 {দাবা ইঞ্জিনের মধ্যে একটি টুর্নামেন্ট শুরু করুন}
 menuText b ToolsTimeAnalysis "সময় বিশ্লেষণ" 0 {বর্তমান গেমের জন্য ঘড়ির সময় গ্রাফ দেখান}
 menuText b ToolsBookTuning "বই টিউনিং" 0 {বই টিউনিং}
+menuText b ToolsCtgConvert "CTG কে OBR এ রূপান্তর করুন..." 0 {একটি ChessBase CTG বইকে একটি OpenBook Rich (.obr) বইতে রূপান্তর করুন৷}
 menuText b ToolsRapidAnnotate "স্কোর গ্রাফ থেকে টীকা" 0 {বর্তমান গেমে ইঞ্জিন স্কোর গ্রাফের মূল্যায়ন এবং টীকা লিখুন (Ctrl+Shift+A)}
 menuText b ToolsDownloadTWIC "TWIC গেম ডাউনলোড করুন" 0 {সর্বশেষ দ্য উইক ইন চেস (TWIC) গেম ডাউনলোড করুন}
 menuText b ToolsConnectHardware "হার্ডওয়্যার সংযোগ করুন" 8 {বাহ্যিক হার্ডওয়্যার সংযোগ করুন}
@@ -248,6 +248,8 @@ menuText b ToolsExpFilterRTF "RTF ফাইলে ফিল্টার রপ�
 menuText b ToolsImportOne "একটি PGN গেম আমদানি করুন..." 0 \
   {PGN পাঠ্য থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsImportFile "PGN ফাইল থেকে গেম ইম্পোর্ট করুন..." 7 {PGN ফাইল(গুলি) থেকে গেম ইম্পোর্ট করুন}
+menuText b ToolsConvertFolder "একটি ফোল্ডারকে Scid ডাটাবেসে রূপান্তর করুন..." 0 \
+  {একটি ফোল্ডারে প্রতিটি PGN এবং ChessBase ফাইল থেকে একটি Scid ডাটাবেস তৈরি করুন}
 menuText b FileImportRTF "RTF গেম আমদানি করুন..." 0 \
   {scidCommunity দ্বারা তৈরি একটি RTF ফাইল থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsStartEngine1 "স্টার্ট ইঞ্জিন ১" 13  {স্টার্ট ইঞ্জিন ১}
@@ -257,6 +259,7 @@ menuText b ToolsCaptureBoard "বর্তমান বোর্ড ক্যা
 # Play menu
 menuText b Play "খেলা" 0
 menuText b LichessPuzzles "লিচেস পাজল" 0 {লিচেস পাজলগুলি ইন্টারেক্টিভভাবে সমাধান করুন}
+menuText b Woodpecker "কাঠঠোকরা পদ্ধতি" 0 {চক্রে প্রশিক্ষণের কৌশল: একই সেট, প্রতিবার দ্রুত}
 
 # --- Correspondence Chess
 menuText b CCResign "পদত্যাগ করুন" 1 {পদত্যাগ করুন (ইমেলের মাধ্যমে নয়)}
@@ -273,6 +276,8 @@ translate b OptionsBGW {বর্গক্ষেত্রের জন্য ট
 translate b OptionsBoardGraphicsText {সাদা এবং কালো স্কোয়ারের জন্য গ্রাফিক ফাইল নির্বাচন করুন:}
 menuText b OptionsBoardNames "আমার খেলোয়াড়ের নাম..." 0 {আমার খেলোয়াড়ের নাম সম্পাদনা করুন}
 menuText b OptionsExport "রপ্তানি হচ্ছে" 0 {টেক্সট এক্সপোর্ট বিকল্প পরিবর্তন করুন}
+menuText b OptionsExportPGNText "PGN ফাইলের পাঠ্য" 0
+menuText b OptionsExportHTMLText "HTML ফাইলের পাঠ্য" 0
 menuText b OptionsFonts "হরফ" 0 {ফন্ট পরিবর্তন করুন}
 menuText b OptionsFontsRegular "নিয়মিত" 0 {নিয়মিত ফন্ট পরিবর্তন করুন}
 menuText b OptionsFontsMenu "মেনু" 0 {মেনু ফন্ট পরিবর্তন করুন}
@@ -316,6 +321,7 @@ menuText b OptionsMovesGlossOfDanger "কালার কোডেড গ্ল�
 translate b OptionsGlistWheelRows {চাকার খাঁজ প্রতি সারি}
 translate b OptionsMovesTreeDepth {ডিফল্ট ট্রি উইন্ডো সরানোর গভীরতা}
 translate b OptionsMovesEnginePvLength {ইঞ্জিন পিভি প্রদর্শনের দৈর্ঘ্য}
+translate b OptionsMovesEngineHistory {ইঞ্জিন অনুসন্ধান ইতিহাস দেখান}
 menuText b OptionsNumbers "নম্বর বিন্যাস" 0 {নম্বর বিন্যাস নির্বাচন করুন}
 menuText b OptionsTheme "থিম" 0 {ইন্টারফেসের চেহারা পরিবর্তন করুন}
 menuText b OptionsWindows "উইন্ডোজ" 0 {উইন্ডো বিকল্প}
@@ -324,6 +330,7 @@ menuText b OptionsResources "সম্পদ..." 0 {সম্পদ ফাইল
 menuText b OptionsWindowsDock "ডক জানালা" 0 {ডক উইন্ডোজ (পুনরায় চালু করতে হবে)}
 menuText b OptionsWindowsSaveLayout "বিন্যাস সংরক্ষণ করুন" 0 {বিন্যাস সংরক্ষণ করুন}
 menuText b OptionsWindowsRestoreLayout "লেআউট পুনরুদ্ধার করুন" 0 {লেআউট পুনরুদ্ধার করুন}
+menuText b OptionsLayoutDefault "1 (ডিফল্ট)" 0
 menuText b OptionsWindowsShowGameInfo "খেলার তথ্য দেখান" 0 {খেলার তথ্য দেখান}
 menuText b OptionsWindowsAutoLoadLayout "অটো লোড প্রথম লেআউট" 0 {স্টার্টআপে প্রথম লেআউট স্বয়ংক্রিয়ভাবে লোড করুন}
 menuText b OptionsECO "ECO ফাইল" 7 {ECO শ্রেণীবিভাগ ফাইল লোড করুন}
@@ -457,11 +464,11 @@ translate b LichessPuzzlesViewSolution {সমাধান দেখুন}
 translate b LichessPuzzlesHintMsg {%s-এ অংশটি দেখুন।}
 translate b LichessPuzzlesSolutionMsg {সমাধান:\n%s}
 translate b LichessPuzzlesDifficulty {অসুবিধা:}
-translate b LichessPuzzlesDiffEasiest {সবচেয়ে সহজ}
-translate b LichessPuzzlesDiffEasiestThenNormal {সবচেয়ে সহজ, তারপর স্বাভাবিক}
-translate b LichessPuzzlesDiffNormal {স্বাভাবিক}
-translate b LichessPuzzlesDiffNormalThenHardest {স্বাভাবিক, তারপর সবচেয়ে কঠিন}
-translate b LichessPuzzlesDiffHardest {কঠিনতম}
+translate b LichessPuzzlesDiffEasiest {খুবই সহজ}
+translate b LichessPuzzlesDiffEasier {সহজ}
+translate b LichessPuzzlesDiffNormal {সাধারন}
+translate b LichessPuzzlesDiffHarder {কঠিন}
+translate b LichessPuzzlesDiffHardest {খুবই কঠিন}
 translate b LichessPuzzlesColor {এইভাবে খেলুন:}
 translate b LichessPuzzlesNextColor {পরবর্তী ধাঁধার রঙ:}
 translate b LichessPuzzlesSideToMove {পাশ সরানো}
@@ -476,6 +483,233 @@ translate b LichessPuzzlesClock {ঘড়ি}
 translate b LichessPuzzlesRated {রেট}
 translate b LichessPuzzlesGame {খেলা}
 translate b LichessPuzzlesNoNew {এই সেটিংসের জন্য কোনো নতুন ধাঁধা পাওয়া যায়নি।\n\nথিম, অসুবিধা বা ধাঁধার রঙ পরিবর্তন করার চেষ্টা করুন।}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate b WoodpeckerTitle {কাঠঠোকরা পদ্ধতি}
+translate b WoodpeckerColName {সেট}
+translate b WoodpeckerColExercises {ব্যায়াম}
+translate b WoodpeckerColCycle {চক্র}
+translate b WoodpeckerColProgress {এই চক্র}
+translate b WoodpeckerColLast {শেষ সেশন}
+translate b WoodpeckerColDays {দিন}
+translate b WoodpeckerColTime {সমাধানের সময়}
+translate b WoodpeckerColResults {সমাধান/ব্যর্থ}
+translate b WoodpeckerColPct {স্কোর}
+translate b WoodpeckerColDate {তারিখ}
+translate b WoodpeckerColDuration {সময়কাল}
+translate b WoodpeckerColPoints {পয়েন্ট}
+translate b WoodpeckerNew {নতুন সেট...}
+translate b WoodpeckerOpenDatabase {ধাঁধা ডাটাবেস খুলুন}
+translate b WoodpeckerTrain {ট্রেন}
+translate b WoodpeckerEvaluate {মূল্যায়ন...}
+translate b WoodpeckerStats {পরিসংখ্যান}
+translate b WoodpeckerDelete {মুছে দিন}
+translate b WoodpeckerContinue {চালিয়ে যান (প্রবেশ করুন)}
+translate b WoodpeckerSessionOptions {অধিবেশন}
+translate b WoodpeckerAutoPause {প্রতিটি ব্যায়ামের পরে বিরতি দিন}
+translate b WoodpeckerNoIdlePause {নিষ্ক্রিয় অবস্থায় বিরতি দেবেন না (ঘড়ি চলতে থাকে)}
+translate b WoodpeckerPausedAfter {ব্যায়াম পরে বিরতি. সমাধানের মাধ্যমে ধাপে ধাপে, তারপর Continue (Enter) টিপুন।}
+translate b WoodpeckerPause {বিরতি}
+translate b WoodpeckerResume {পুনরায় শুরু করুন}
+translate b WoodpeckerEnd {সেশন শেষ করুন}
+translate b WoodpeckerNoSets {এখনও কোন সেট নেই: Scid এর সাথে অন্তর্ভুক্ত ধাঁধাগুলি দিয়ে শুরু করতে, Lichess থেকে আরও ডাউনলোড করতে, অথবা একটি PGN বই ব্যবহার করতে নতুন সেট টিপুন।}
+translate b WoodpeckerUnrated {%d এর মধ্যে %d ব্যায়াম নেই! /!! চিহ্ন: সেই বোনাসগুলি অর্জন করতে সেটটি মূল্যায়ন করুন (আগের সেশনগুলিও পুনরুদ্ধার করা হয়)।}
+translate b WoodpeckerCycleOver {চক্র %d সম্পূর্ণ। %s পর্যন্ত বিশ্রাম নিন, তারপর পরবর্তী চক্র শুরু হবে, অর্ধেক দিন দিয়ে।}
+translate b WoodpeckerCycleLine {চক্র %d: %d/%d সম্পন্ন, %d দিনের পরিকল্পনা, সময়সীমা %s।}
+translate b WoodpeckerQuotaLine {আজ: %d এর %d ব্যায়াম}
+translate b WoodpeckerQuotaRaised {তুমি একটু পিছিয়ে: আজকের টার্গেট %d পরিবর্তে %d.}
+translate b WoodpeckerDeadlineMoved {বিরতির পর সময়সীমা %d দিন, %s এ সরানো হয়েছে; দৈনিক লক্ষ্য হল %d।}
+translate b WoodpeckerOverStretch {চক্রটি তার পরিকল্পিত দৈর্ঘ্যের দ্বিগুণে পৌঁছেছে: সময়সীমা %s এ থাকে এবং দৈনিক লক্ষ্য %d।}
+translate b WoodpeckerDeleteAsk {সেটটি "%s" এর ডাটাবেস এবং পরিসংখ্যান সহ মুছে ফেলবেন?}
+translate b WoodpeckerNewTitle {নতুন কাঠঠোকরা সেট}
+translate b WoodpeckerName {নাম}
+translate b WoodpeckerFromLichess {Lichess থেকে ধাঁধা}
+translate b WoodpeckerFromPuzzles {Scid সহ ধাঁধা অন্তর্ভুক্ত (গ্রেড করা Lichess ধাঁধা)}
+translate b WoodpeckerAdvanced {উন্নত}
+translate b WoodpeckerUseLichess {অন্তর্ভুক্ত সেটের পরিবর্তে Lichess থেকে পাজল পান}
+translate b WoodpeckerPicking {ধাঁধা নির্বাচন করা হচ্ছে...}
+translate b WoodpeckerShortAsk {শুধুমাত্র %d ধাঁধার জন্য চাওয়া %d ধাঁধাগুলি আপনার স্তরে Scid এর সাথে অন্তর্ভুক্ত রয়েছে।
+
+Lichess থেকে অন্য %d ডাউনলোড করবেন?
+
+না: সেটটি পাওয়া ধাঁধা দিয়ে তৈরি করা হয়েছে।}
+translate b WoodpeckerNoPuzzles {এই স্তর, থিম এবং পাশের জন্য কোন ধাঁধা বাকি নেই।}
+translate b WoodpeckerCount {ব্যায়াম}
+translate b WoodpeckerDifficulty {অসুবিধা}
+translate b WoodpeckerTheme {থিম}
+translate b WoodpeckerThemeMix {মিশ্র (প্রস্তাবিত)}
+translate b WoodpeckerColor {পাশ}
+translate b WoodpeckerColor_both {উভয়}
+translate b WoodpeckerColor_white {সাদা}
+translate b WoodpeckerColor_black {কালো}
+translate b WoodpeckerToken {Lichess টোকেন}
+translate b WoodpeckerFromFile {PGN বা Scid ডাটাবেস (যেমন একটি বই)}
+translate b WoodpeckerFileHelp {প্রতিটি খেলা যা একটি সেট-আপ অবস্থান থেকে শুরু হয় একটি অনুশীলনে পরিণত হয়: এর প্রধান লাইন হল সমাধান, বৈচিত্রগুলি উপেক্ষা করা হয়। লেখকের! এবং!! রাখা হয়}
+translate b WoodpeckerDays1 {প্রথম চক্র (দিন)}
+translate b WoodpeckerRestDays {চক্রের মধ্যে বিশ্রাম (দিন)}
+translate b WoodpeckerDaysHelp {প্রতিটি পরবর্তী চক্র আগের দিনের অর্ধেক দিন পায়: লক্ষ্য হল প্রতিটি চক্রের সমাধানের সময় অর্ধেক করা।}
+translate b WoodpeckerLoad {প্রায় %d দিনে %d দিনের জন্য ব্যায়াম করে।}
+translate b WoodpeckerLoadOneDay {একদিনে সমস্ত %d ব্যায়াম।}
+translate b WoodpeckerLoadLeft {সম্পর্কে %d জন্য একটি দিন ব্যায়াম %d দিন বাকি}
+translate b WoodpeckerCircle {অভ্যন্তরীণ বৃত্ত...}
+translate b WoodpeckerCircleTitle {অভ্যন্তরীণ বৃত্ত}
+translate b WoodpeckerCircleIntro {পুরো সেটের জন্য যথেষ্ট সময় নেই? শুধুমাত্র তার প্রথম ব্যায়াম রাখুন: সেগুলি আপনার চক্র হয়ে ওঠে, স্বাভাবিক বিশ্রামের দিন এবং পরিসংখ্যান সহ যতবার খুশি পুনরাবৃত্তি করুন। কিছুই মুছে ফেলা হয় না: অন্যান্য অনুশীলনগুলি অপেক্ষা করে যতক্ষণ না আপনি তাদের সাথে কী করবেন তা সিদ্ধান্ত নিন।}
+translate b WoodpeckerCircleSize {বৃত্তে ব্যায়াম}
+translate b WoodpeckerCircleOf {%d}
+translate b WoodpeckerCircleDaysLeft {চক্রে দিন বাকি %d}
+translate b WoodpeckerCircleDaysNext {চক্রের জন্য দিন %d}
+translate b WoodpeckerCircleRest {অন্যান্য %d ব্যায়াম:}
+translate b WoodpeckerCircleKeep {তাদের এই সেটে লক করে রাখুন}
+translate b WoodpeckerCircleMove {এখন একটি নতুন সেট তাদের সরান}
+translate b WoodpeckerCircleGive {অন্তর্ভুক্ত ধাঁধা তাদের ফিরিয়ে দিন}
+translate b WoodpeckerCircleKeepHelp {প্রস্তাবিত সেটে ওদের সঙ্গেই থাকে তারা! এবং!! এবং চক্রের বাইরে থাকে। অভ্যন্তরীণ বৃত্ত দিয়ে পরে তাদের খুলুন...: তারা তারপর বৃত্তের পরে আসে।}
+translate b WoodpeckerCircleMoveHelp {তারা তাদের নিজস্ব একটি সেট হয়ে ওঠে, তার নিজস্ব সময়সূচীতে প্রশিক্ষিত হয়; এই সেট শুধুমাত্র বৃত্ত রাখে.}
+translate b WoodpeckerCircleGiveHelp {তারা ভাল জন্য এই সেট ছেড়ে, এবং একটি নতুন সেট তাদের আবার আঁকা যাবে. তাদের উপর আপনার পরিসংখ্যান থাকবে.}
+translate b WoodpeckerCircleOpenNow {এই চক্রটি বৃত্তটি শেষ করে, তারপরে %d খোলা অনুশীলনের সাথে চলে। প্রতিটি পরবর্তী চক্র সেই ক্রম ধরে রাখে: প্রথমে বৃত্ত, তারপর অন্যগুলো।}
+translate b WoodpeckerCircleOpenNext {চক্র %d থেকে প্রতিটি চক্রের সমস্ত %d অনুশীলন রয়েছে: প্রথমে বৃত্ত, তারপর খোলা।}
+translate b WoodpeckerCircleNewName {নতুন সেটের নাম}
+translate b WoodpeckerCircleStart {বৃত্ত শুরু করুন}
+translate b WoodpeckerCircleState {এই সেটটি একটি অভ্যন্তরীণ বৃত্তকে প্রশিক্ষণ দেয়: প্রথম %d অনুশীলন। অন্যান্য %d লক করা আছে। তাদের কি হওয়া উচিত?}
+translate b WoodpeckerCircleOpenHere {বৃত্তের পরে, এই সেটে তাদের খুলুন}
+translate b WoodpeckerCircleOpenMove {তাদের একটি নতুন সেটে নিয়ে যান}
+translate b WoodpeckerCircleOpenGive {অন্তর্ভুক্ত ধাঁধা তাদের ফিরিয়ে দিন}
+translate b WoodpeckerCircleOpen {খোলা}
+translate b WoodpeckerCircleGiveAsk {অন্তর্ভুক্ত ধাঁধাগুলিতে %d অনুশীলনগুলি ফিরিয়ে দেবেন? তারা এই সেটটি ভালোর জন্য ছেড়ে দেয় (আপনার পরিসংখ্যান থাকে), এবং একটি নতুন সেট তাদের আবার আঁকতে পারে।}
+translate b WoodpeckerCirclePart {%s, পার্ট 2}
+translate b WoodpeckerCircleNote {অভ্যন্তরীণ বৃত্ত: আপনি প্রথম %d ব্যায়াম প্রশিক্ষণ দেন; %d আরও লক করা আছে (অভ্যন্তরীণ বৃত্ত... খোলার জন্য)।}
+translate b WoodpeckerCircleNone {এই চক্রের একটি অভ্যন্তরীণ বৃত্তের জন্য খুব কম ব্যায়াম আছে।}
+translate b WoodpeckerCircleMoved {%d ব্যায়াম নতুন সেট "%s" এ সরানো হয়েছে।}
+translate b WoodpeckerDanger {বিপদ অঞ্চল}
+translate b WoodpeckerReset {পরিসংখ্যান রিসেট করুন...}
+translate b WoodpeckerResetTitle {পরিসংখ্যান রিসেট করুন}
+translate b WoodpeckerResetAsk {চক্র 1 থেকে আবার "%s" শুরু করুন, যেন এটি নতুন?
+
+আপনার পরিসংখ্যান এখন পর্যন্ত (%d অনুশীলন করা হয়েছে) সেটের ফোল্ডারে সংরক্ষণাগারভুক্ত করা হয়েছে, মুছে ফেলা হয়নি: "পরিসংখ্যান পুনরুদ্ধার করুন" তাদের ফিরিয়ে আনে। ব্যায়াম এবং তাদের! এবং!! তারা যেমন আছে তেমনি থাকুন। একটি অভ্যন্তরীণ বৃত্ত সরানো হয়, তাই চক্র আবার পুরো সেট।}
+translate b WoodpeckerResetDo {রিসেট করুন}
+translate b WoodpeckerRestore {%s এর পরিসংখ্যান পুনরুদ্ধার করুন...}
+translate b WoodpeckerRestoreAsk {%s-এর পরিসংখ্যান একপাশে ফিরিয়ে আনবেন?}
+translate b WoodpeckerRestoreSwap {বর্তমান (%d ব্যায়াম খেলা) তাদের জায়গায় একপাশে রাখা হয়, যাতে আপনি ফিরে যেতে পারেন।}
+translate b WoodpeckerCreate {তৈরি করুন}
+translate b WoodpeckerBadNumber {একটি বৈধ সংখ্যা নয়: %s}
+translate b WoodpeckerNoDifficulty {অন্তত একটি অসুবিধা এবং ব্যায়াম একটি সংখ্যা চয়ন করুন.}
+translate b WoodpeckerDownloading {Lichess থেকে পাজল ডাউনলোড করা হচ্ছে...}
+translate b WoodpeckerBuilding {সেটের ডাটাবেস তৈরি করা হচ্ছে...}
+translate b WoodpeckerCreateFailed {সেট তৈরি করা যায়নি:
+%s}
+translate b WoodpeckerCreated {তৈরি করা সেট: %d ব্যায়াম।}
+translate b WoodpeckerFewer {লিচেস দিয়েছে %d এর %d ধাঁধা জিজ্ঞাসা.}
+translate b WoodpeckerNoFile {পড়া যাবে না %s}
+translate b WoodpeckerSkipped {%d গেমগুলি বাদ দেওয়া হয়েছে (কোন সেট-আপ পজিশন, বা কোন মুভ)।}
+translate b WoodpeckerMarksIncluded {চাবি নড়াচড়া! এবং!! ইতিমধ্যেই চিহ্নিত, তাই আপনি শুরু করতে পারেন। আপনি এখনও তার মেনু থেকে আপনার নিজের ইঞ্জিন দিয়ে সেট মূল্যায়ন করতে পারেন.}
+translate b WoodpeckerEvalRecommended {এখন রিভিউ দিয়ে মূল্যায়ন করবেন? দৃঢ়ভাবে প্রস্তাবিত: এটি কী চালগুলি চিহ্নিত করে! এবং!!, যা বোনাস পয়েন্ট অর্জন করে। এটি প্রতি ব্যায়ামে প্রায় এক সেকেন্ড সময় নেয় এবং পরেও করা যেতে পারে।}
+translate b WoodpeckerLevel_easiest {সবচেয়ে সহজ}
+translate b WoodpeckerLevel_easier {সহজ}
+translate b WoodpeckerLevel_normal {স্বাভাবিক}
+translate b WoodpeckerLevel_harder {কঠিন}
+translate b WoodpeckerLevel_hardest {কঠিনতম}
+translate b WoodpeckerEvalBusy {ইতিমধ্যে একটি মূল্যায়ন চলছে।}
+translate b WoodpeckerSomeAnnotated {টীকা ইতিমধ্যে উপস্থিত আছে %d এর %d ব্যায়াম রিভিউ দিয়ে অন্যগুলো সম্পূর্ণ করবেন, নাকি রিভিউ দিয়ে সবকিছু ওভাররাইট করবেন?}
+translate b WoodpeckerComplete {পর্যালোচনা সঙ্গে সম্পূর্ণ}
+translate b WoodpeckerOverwrite {পর্যালোচনার সাথে ওভাররাইট করুন}
+translate b WoodpeckerAllAnnotated {সমস্ত %d ব্যায়াম ইতিমধ্যেই টীকা করা হয়েছে, তাই পর্যালোচনা ঐচ্ছিক। রিভিউ এর সাথে লেখকের চিহ্ন ওভাররাইট করবেন?}
+translate b WoodpeckerKeep {টীকা রাখুন}
+translate b WoodpeckerEvaluating {সেট মূল্যায়ন করা হচ্ছে...}
+translate b WoodpeckerEvalPhase_deep {পর্যালোচনা: সমাধান অনুসন্ধান}
+translate b WoodpeckerEvalPhase_shallow {পর্যালোচনা: কোন পদক্ষেপগুলি সুস্পষ্ট}
+translate b WoodpeckerEvalPhase_write {চিহ্ন লেখা}
+translate b WoodpeckerEvalDone {মূল্যায়ন সম্পন্ন: %d ব্যায়াম; %d পদক্ষেপ চিহ্নিত! এবং %d চিহ্নিত!!, %d এর মধ্যে খুঁজে বের করতে চলে।}
+translate b WoodpeckerNoEngine {কোন UCI ইঞ্জিন কনফিগার করা নেই (সরঞ্জাম > ইঞ্জিন)।}
+translate b WoodpeckerEvalAsk {এই ইঞ্জিনের সাথে %d অনুশীলনের মূল্যায়ন করুন:}
+translate b WoodpeckerOtherMode {আরেকটি প্রশিক্ষণ বা খেলা বোর্ড ব্যবহার করা হয়.}
+translate b WoodpeckerDatabaseBusy {অন্য গেম বা প্রশিক্ষণ বোর্ড ব্যবহার করার সময় সেটের ডাটাবেস পড়া যাবে না। এটি শেষ করুন, তারপর আবার চেষ্টা করুন।}
+translate b WoodpeckerDatabaseUnsaved {সেটের ডাটাবেসে অসংরক্ষিত পরিবর্তন আছে। চালিয়ে যাওয়ার আগে সেগুলি সংরক্ষণ বা বাতিল করুন।}
+translate b WoodpeckerNoSlot {সেশনের জন্য কোনো বিনামূল্যের ডাটাবেস স্লট নেই: একটি ডাটাবেস বন্ধ করে আবার চেষ্টা করুন।
+(%s)}
+translate b WoodpeckerRestAsk {বাকি দিনগুলি %s-এ শেষ হয়৷ যাইহোক সাইকেল %d শুরু করবেন?}
+translate b WoodpeckerUnratedShort {%d অনুশীলনের মূল্যায়ন করা হয় না: সেখানে শুধুমাত্র লাইন গণনা করা হয়।}
+translate b WoodpeckerRes1 {সমাধান করা}
+translate b WoodpeckerRes2 {ব্যর্থ}
+translate b WoodpeckerPacePer {ব্যায়াম প্রতি}
+translate b WoodpeckerPaceTarget {লক্ষ্য %s s}
+translate b WoodpeckerCardStreak {স্ট্রিক}
+translate b WoodpeckerCardPoints {পয়েন্ট}
+translate b WoodpeckerCardDeadline {সময়সীমা}
+translate b WoodpeckerStreakSub {এক সারিতে পরিষ্কার}
+translate b WoodpeckerPointsSub {সম্ভাব্য}
+translate b WoodpeckerDaysLeft {দিন বাকি}
+translate b WoodpeckerExercise {ব্যায়াম %d এর %d}
+translate b WoodpeckerWhiteToMove {সরানোর জন্য সাদা}
+translate b WoodpeckerBlackToMove {সরানো কালো}
+translate b WoodpeckerYourMove {তোমার চাল।}
+translate b WoodpeckerSolved {সমাধান করা হয়েছে!}
+translate b WoodpeckerFailed {ব্যর্থ হয়েছে।}
+translate b WoodpeckerPoints {+%s / %s}
+translate b WoodpeckerNoMarks {(মূল্যায়ন করা হয়নি: না!/!! বোনাস এখনো)}
+translate b WoodpeckerQuotaDone {আজকের টার্গেটে পৌঁছেছে! চালিয়ে যান, অথবা অধিবেশন শেষ করুন।}
+translate b WoodpeckerSolutionShown {বোর্ডে বা কার্ডে সমাধানের মাধ্যমে ধাপ করুন, তারপর এন্টার টিপুন।}
+translate b WoodpeckerPaused {বিরতি দেওয়া হয়েছে।}
+translate b WoodpeckerAutoPaused {বিরাম দেওয়া হয়েছে: দুই মিনিটের জন্য কোন নড়াচড়া নেই। দূরে সময় গণনা করা হয় না.}
+translate b WoodpeckerSessionOver {সেশন শেষ}
+translate b WoodpeckerCycleComplete {চক্র %d সম্পূর্ণ!}
+translate b WoodpeckerSumDate {তারিখ}
+translate b WoodpeckerSumDuration {সময়কাল}
+translate b WoodpeckerSumExercises {ব্যায়াম সম্পন্ন হয়েছে}
+translate b WoodpeckerSumPoints {%s এর %s পয়েন্ট}
+translate b WoodpeckerSumAvg {ব্যায়াম প্রতি গড়}
+translate b WoodpeckerSumQuota {আজকের টার্গেট}
+translate b WoodpeckerSumCompare {পূর্ববর্তী চক্রের বিপরীতে: %d দ্রুত, %d ধীর, %d ত্রুটিগুলি সংশোধন করা হয়েছে, %d] নতুন ত্রুটি৷}
+translate b WoodpeckerSumReview {পর্যালোচনা করতে: ব্যায়াম %s}
+translate b WoodpeckerCyclesTitle {সাইকেল}
+translate b WoodpeckerSessionsTitle {সেশন}
+translate b WoodpeckerStatsNote {পয়েন্টগুলি মূল্যায়নের চিহ্ন ব্যবহার করে %d। আগের সেশনগুলি একই চিহ্নের সাথে পুনরুদ্ধার করা হয়, তাই চক্রগুলি মোটামুটি তুলনা করে।}
+translate b WoodpeckerNoData {এখনো কোন সাইকেল নেই}
+translate b WoodpeckerChartLegend {বার: সমাধান করার সময় ড্যাশড: লক্ষ্য (আগের চক্র অর্ধেক)}
+translate b WoodpeckerTagline {একই সেট বার বার সমাধান করুন, প্রতিবার দ্রুত।}
+translate b WoodpeckerExit {অধিবেশন ছেড়ে দিন}
+translate b WoodpeckerMore {আরও ব্যায়াম}
+translate b WoodpeckerToday {আজ}
+translate b WoodpeckerCycleShort {চক্র %d}
+translate b WoodpeckerDaysPlanned {%d দিনের পরিকল্পনা করা হয়েছে}
+translate b WoodpeckerExercisesShort {ব্যায়াম}
+translate b WoodpeckerDeadline {সময়সীমা %s}
+translate b WoodpeckerHidden {সমাধান এখানে প্রদর্শিত হবে.}
+translate b WoodpeckerSumCycle {চক্র}
+translate b WoodpeckerTokenSave {সংরক্ষণ করুন এবং পরীক্ষা করুন}
+translate b WoodpeckerTokenCreate {একটি টোকেন তৈরি করুন (স্কোপের ধাঁধা: পড়ুন)}
+translate b WoodpeckerTokenOk {✓ টোকেন কাজ করে: %s।}
+translate b WoodpeckerTokenRating {ধাঁধা রেটিং %s।}
+translate b WoodpeckerTokenNoScope {এই টোকেনটিতে ধাঁধা নেই:পড়ার সুযোগ: উপরের লিঙ্কটি দিয়ে একটি তৈরি করুন।}
+translate b WoodpeckerTokenInvalid {Lichess এই টোকেনটি জানেন না।}
+translate b WoodpeckerTokenUnchecked {টোকেন চেক করা যায়নি (কোন সংযোগ নেই?) এটি যেমন আছে তেমন ব্যবহার করা হবে।}
+translate b WoodpeckerTokenChecking {টোকেন চেক করা হচ্ছে...}
+translate b WoodpeckerTokenMissing {টোকেন নেই? এটি উপরে (Lichess প্রোফাইল, ধাঁধা) প্রবেশ করা ধাঁধা রেটিং সহও কাজ করে। ডাউনলোড ধীরগতির এবং আপনি ইতিমধ্যেই Lichess এ সমাধান করেছেন এমন ধাঁধা আসতে পারে; একটি টোকেন দিয়ে এটি দ্রুত।}
+translate b WoodpeckerPreset_automatic {স্বয়ংক্রিয় (সহজ)}
+translate b WoodpeckerPreset_standard {স্ট্যান্ডার্ড (প্রস্তাবিত)}
+translate b WoodpeckerPreset_challenge {চ্যালেঞ্জিং}
+translate b WoodpeckerPreset_tough {কঠিন (বেশিরভাগই আপনার স্তরের উপরে)}
+translate b WoodpeckerPreset_custom {কাস্টম...}
+translate b WoodpeckerPresetHelp_automatic {বেশিরভাগই সহজ কৌশল, সেগুলো একবারে দেখতে: বইটির প্রথম লক্ষ্য।}
+translate b WoodpeckerPresetHelp_standard {এক চতুর্থাংশ সহজ, বেশিরভাগ আপনার স্তরের কাছাকাছি, কয়েকটা কঠিন - বইয়ের সহজ এবং মধ্যবর্তী বিভাগের অনুপাত।}
+translate b WoodpeckerPresetHelp_challenge {আপনার স্তরের চারপাশে এবং উপরে, শক্তিশালী খেলোয়াড়দের জন্য (যেমন বইয়ের উন্নত বিভাগ)।}
+translate b WoodpeckerPresetHelp_tough {বেশিরভাগই আপনার স্তরের উপরে, শক্তিশালী খেলোয়াড়দের জন্য যারা প্রসারিত করতে চান।}
+translate b WoodpeckerPresetHelp_custom {প্রতিটি Lichess স্তরের ভাগ নিজেই বেছে নিন।}
+translate b WoodpeckerPresetRating {স্তরগুলি আপনার Lichess ধাঁধা রেটিং (%s) এর সাথে আপেক্ষিক।}
+translate b WoodpeckerPresetNoRating {স্তরগুলি আপনার Lichess ধাঁধা রেটিং এর সাথে আপেক্ষিক।}
+translate b WoodpeckerRatingAsk {আপনার Lichess ধাঁধা রেটিং}
+translate b WoodpeckerBadRating {আপনার Lichess ধাঁধা রেটিং লিখুন (400-3200): এটি আপনার Lichess প্রোফাইলে, পাজল এর অধীনে।}
+translate b WoodpeckerPresetStated {স্তরগুলি আপনি যে রেটিং দিয়েছেন তার সাথে আপেক্ষিক (%s)।}
+translate b WoodpeckerDataDir {উডপেকার মেথড ডেটা ফোল্ডার (খালি: Scid এর নিজস্ব)}
+translate b WoodpeckerNoDataDir {Woodpecker ডেটা ফোল্ডারটি পাওয়া যাবে না:\n%s\n\nড্রাইভটি কি সংযুক্ত? ফোল্ডারটি বিকল্প > সম্পদে সেট করা আছে।}
+translate b WoodpeckerDataDirMove {%d উডপেকার সেটগুলি আগের ডেটা ফোল্ডারে রয়েছে:\n%s\n\nএগুলিকে নতুনটিতে সরান?\n%s\n\nনা: নতুন ফোল্ডারটি খালি শুরু হয় এবং সেটগুলি যেখানে থাকে সেখানেই থাকে৷}
+translate b WoodpeckerDataDirHasSets {নতুন ডেটা ফোল্ডারে ইতিমধ্যেই %d সেট রয়েছে (অন্য কম্পিউটার থেকে সিঙ্ক্রোনাইজ করা হয়েছে?):\n%s\n\nScid সেগুলি ব্যবহার করে। পূর্ববর্তী ফোল্ডারের সেটগুলি এখানে থাকে:\n%s}
+
+# Board screenshot
+menuText b ToolsScreenshot "বোর্ড স্ক্রিনশট" 0 \
+  {একটি PNG ইমেজ হিসাবে বর্তমান বোর্ড অবস্থান সংরক্ষণ করুন}
+translate b ScreenshotTitle {বোর্ড স্ক্রিনশট}
+translate b ScreenshotFileType {PNG ছবি}
+translate b ScreenshotOverwrite {এই নামের একটি ফাইল ইতিমধ্যেই বিদ্যমান। এটা ওভাররাইট?}
+translate b ScreenshotError {স্ক্রিনশট সংরক্ষণ করা যায়নি.}
+translate b ScreenshotSaved {বোর্ড স্ক্রিনশট সংরক্ষিত:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -583,6 +817,9 @@ translate b Preview {পূর্বরূপ}
 translate b Revert {প্রত্যাবর্তন}
 translate b Rename {নাম পরিবর্তন করুন}
 translate b Save {সংরক্ষণ করুন}
+translate b Presets {প্রিসেট}
+translate b SavePreset {অনুসন্ধান প্রিসেট সংরক্ষণ করুন}
+translate b PresetName {পূর্বনির্ধারিত নাম:}
 translate b Search {অনুসন্ধান করুন}
 translate b Stop {থামো}
 translate b Store {দোকান}
@@ -637,6 +874,8 @@ translate b Deleted {মুছে ফেলা হয়েছে}
 translate b SearchResults {অনুসন্ধান ফলাফল}
 translate b OpeningTheDatabase {ডাটাবেস খোলা হচ্ছে}
 translate b Database {ডাটাবেস}
+translate b MenuDatabaseSlot {ভিত্তি %d: %s}
+translate b MenuImportIntoSlot {%d]: %s}
 translate b Filter {ফিল্টার}
 translate b noGames {কোন খেলা নেই}
 translate b allGames {সব গেম}
@@ -653,6 +892,7 @@ translate b ImportStripComments {আমদানি করা গেম থে�
 translate b Clipbase {ক্লিপবেস}
 translate b NoWritableDatabases {কোন লিখনযোগ্য ডাটাবেস খোলা নেই. অনুগ্রহ করে প্রথমে একটি ডাটাবেস খুলুন বা তৈরি করুন।}
 translate b Imported {আমদানিকৃত}
+translate b Updated {আপডেট করা হয়েছে}
 translate b Into {মধ্যে}
 translate b Skipped {এড়িয়ে গেছে}
 translate b DuplicateGame {ডুপ্লিকেট খেলা}
@@ -698,7 +938,7 @@ translate b PInfoMostWhite {সাদা হিসাবে সবচেয়�
 translate b PInfoMostBlack {কালো হিসাবে সবচেয়ে সাধারণ খোলার}
 translate b PInfoRating {রেটিং ইতিহাস}
 translate b PInfoBio {জীবনী}
-translate b PInfoEditRatings {রেটিং সম্পাদনা করুন}
+translate b PInfoEditInfo {তথ্য সম্পাদনা করুন}
 translate b PInfoEloFile {ফাইল}
 
 # Tablebase information:
@@ -749,6 +989,8 @@ menuText b TreeOptFastmode "দ্রুত মোড" 0 {আপডেটের 
 menuText b TreeOptFastAndSlowmode "দ্রুত এবং ধীর মোড" 0 {আপডেটের জন্য দ্রুত মোড তারপর ধীর মোড}
 menuText b TreeOptStartStop "স্বয়ংক্রিয় রিফ্রেশিং" 0 {ট্রি উইন্ডোর স্বয়ংক্রিয় রিফ্রেশিং টগল করে}
 menuText b TreeOptLock "তালা" 0 {বর্তমান ডাটাবেসে গাছটিকে লক/আনলক করুন}
+menuText b TreeOptAutoLoadMask "অটো-লোড শেষ মাস্ক" 0 \
+  {একটি গাছের জানালা খুললে অতি সম্প্রতি ব্যবহৃত মাস্কটি স্বয়ংক্রিয়ভাবে খুলুন}
 menuText b TreeOptTraining "প্রশিক্ষণ" 0 {ট্রি ট্রেনিং মোড চালু/বন্ধ করুন}
 menuText b TreeOptDepth "গভীরতা সরান" 0 {গাছে প্রদর্শিত অর্ধেক চালের সংখ্যা (1-4)}
 menuText b TreeOptAutosave "অটো-সেভ ক্যাশে ফাইল" 0 \
@@ -768,6 +1010,8 @@ translate b TreeTrainingMoveNotInBase {এই পদক্ষেপটি ডা
 translate b LockTree {তালা}
 translate b TreeDepth {গাছের গভীরতা (অর্ধেক চাল):}
 translate b TreeLocked {তালাবদ্ধ}
+translate b TreeTimingSearch {অনুসন্ধান}
+translate b TreeTimingStats {পরিসংখ্যান}
 translate b TreeBest {সেরা}
 translate b TreeBestGames {সেরা গাছ গেম}
 translate b TreeFindAnyAnn {যেকোনো টীকা}
@@ -899,33 +1143,24 @@ translate b PgnOptColumn "কলাম শৈলী (প্রতি লাই�
 translate b PgnOptSpace "স্থানান্তর নম্বর পরে স্থান"
 translate b PgnOptStripMarks "রঙিন স্কোয়ার/তীর কোডগুলি বের করুন"
 translate b PgnOptBoldMainLine "মেইন লাইন মুভের জন্য বোল্ড টেক্সট ব্যবহার করুন"
+translate b PgnOptCenter "কেন্দ্র বর্তমান সরানো"
 
 # Analysis window:
-translate b AddVariation {বৈচিত্র যোগ করুন}
 translate b AddAllVariations {সমস্ত বৈচিত্র যোগ করুন}
 translate b AddMove {সরান যোগ করুন}
+translate b RemoveMove {সরান সরান}
 translate b Annotate {টীকা}
-translate b ShowAnalysisBoard {বিশ্লেষণ বোর্ড দেখান}
-translate b ShowInfo {ইঞ্জিনের তথ্য দেখান}
 translate b FinishGame {খেলা শেষ করুন}
-translate b FinishGameSlot2Warning {ইঞ্জিন স্লট 2 ইতিমধ্যেই একটি খোলা বিশ্লেষণ উইন্ডো ব্যবহার করছে৷\n\nফিনিশ গেমটি ইঞ্জিন স্লট 1 এবং 2 ব্যবহার করে এবং সেই ইঞ্জিনের নিয়ন্ত্রণ নিতে পারে৷ চালিয়ে যান?}
-translate b StopEngine {ইঞ্জিন বন্ধ করুন}
 translate b StartEngine {ইঞ্জিন চালু করুন}
 translate b LockEngine {বর্তমান অবস্থানে ইঞ্জিন লক করুন}
 translate b AnalysisCommand {বিশ্লেষণ কমান্ড}
 translate b PreviousChoices {পূর্ববর্তী পছন্দ}
 translate b AnnotateTime {সেকেন্ডে প্রতি মুভ করার সময়।}
-translate b AnnotateWhich {বৈচিত্র যোগ করুন}
 translate b AnnotateAll {উভয় পক্ষের দ্বারা পদক্ষেপের জন্য}
-translate b AnnotateAllMoves {সব চাল টীকা}
 translate b AnnotateWhite {শুধুমাত্র সাদা চাল জন্য}
 translate b AnnotateBlack {শুধুমাত্র কালো চাল জন্য}
-translate b AnnotateBlundersOnly {যখন খেলা সরানো একটি ভুল}
 translate b AnnotateBlundersOnlyScoreChange {বিশ্লেষণ ভুল রিপোর্ট করে, স্কোর পরিবর্তন থেকে/তে:}
-translate b BlundersThreshold {থ্রেশহোল্ড}
-translate b ScoreAllMoves {সব চাল স্কোর}
 translate b LowPriority {কম সিপিইউ অগ্রাধিকার}
-translate b ClickHereToSeeMoves {চলন দেখতে এখানে ক্লিক করুন}
 translate b ConfigureInformant {তথ্যমূলক মান}
 translate b Informant!? {আকর্ষণীয় পদক্ষেপ}
 translate b Informant? {দরিদ্র পদক্ষেপ}
@@ -935,8 +1170,6 @@ translate b Informant+= {সাদা একটি সামান্য সু�
 translate b Informant+/- {সাদা একটি স্পষ্ট সুবিধা আছে}
 translate b Informant+- {সাদা একটি নিষ্পত্তিমূলক সুবিধা আছে}
 translate b Informant+-- {সাদা একটি নিষ্পেষণ সুবিধা আছে}
-translate b AutoComment {স্বয়ংক্রিয় মন্তব্য}
-translate b AutoCommentTooltip {বর্তমান অবস্থানের জন্য AI ভাষ্য তৈরি করুন}
 translate b AnalysisAutoCommentTooltip {পুরো গেমের জন্য AI ধারাভাষ্য তৈরি করুন}
 translate b MoveLabelBest {সেরা}
 translate b MoveLabelExcellent {চমৎকার}
@@ -971,9 +1204,9 @@ translate b ReviewVarLines {যে ভ্যারিয়েশনগুলো
 translate b ReviewVarCp {ভ্যারিয়েশনের ব্যবধান (cp)}
 translate b ReviewMoveWait {পর্যালোচনার গভীরতার জন্য অপেক্ষা করুন}
 translate b ReviewMovetime {সময়সীমা (ms)}
+translate b ReviewCloudEval {Cloud pre-pass}
+translate b ReviewEstimatedRating {প্রদর্শন রেটিং (এই খেলা থেকে)}
 translate b ReviewOpeningMoves {ওপেনিং চলন}
-translate b StopNow {Stop now}
-translate b StopAfterThisGame {Stop after this game}
 translate b ReviewFromPreset {%s (ইঞ্জিন প্রিসেট থেকে)}
 translate b ReviewProgress {অবস্থান %s / %s পর্যালোচনা করা হচ্ছে}
 translate b ReviewWaitForDepth {গভীরতা %s-এর জন্য অপেক্ষা}
@@ -990,7 +1223,7 @@ translate b ReviewCoachLevelLabel {স্তর}
 translate b ReviewCoachOpeningLabel {খোলা হচ্ছে}
 translate b ReviewCoachPhase {মুভ %d-%d - সঠিকতা W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate b ReviewReportMarker {খেলা পর্যালোচনা}
-translate b ReviewReportSide {%s: %s%% নির্ভুলতা, ACPL %d, আনুমানিক Elo %d}
+translate b ReviewReportSide {%s: %s%% নির্ভুলতা, ACPL %d}
 translate b ReviewReportLabels {%s লেবেল: %s}
 translate b ReviewReportKeyMoments {গুরুত্বপূর্ণ মুহূর্ত: %s}
 translate b ReviewReportPhases {পর্যায়: %s}
@@ -1007,6 +1240,25 @@ translate b OtherBookMoves {প্রতিপক্ষের বই}
 translate b OtherBookMovesTooltip {প্রতিপক্ষের একটি উত্তর আছে যা চালনা}
 translate b Alphabetical {বর্ণানুক্রমিক}
 translate b BookCount {বই}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate b ObrBookMove {সরান}
+translate b ObrBookGames {গেমস}
+translate b ObrBookFrequency {ফ্রিকোয়েন্সি}
+translate b ObrBookScore {স্কোর}
+translate b ObrBookWDB {W/D/B%}
+translate b ObrBookElo {এলো}
+translate b ObrBookPerf {পারফ}
+translate b ObrBookNoStats {(কোন পরিসংখ্যান নেই)}
+translate b ObrBookDetail {%s  %d গেমস (ফ্রিকোয়েন্সি %.1f%%): +%d =%d -%d (সাদা/ড্র/ব্ল্যাক) স্কোর %.1f%%  এলো %s  পারফ %s  রঙ %s  পতাকা 0x%02X}
+translate b ObrColourRed {লাল}
+translate b ObrColourBlue {নীল}
+translate b ObrColourGreen {সবুজ}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate b CtgChooseSource {CTG বই (.ctg) চয়ন করুন: এর .cto এবং .ctb ফাইলগুলি একই ফোল্ডারে থাকতে হবে}
+translate b CtgChooseDest {OBR বইটি কোথায় সংরক্ষণ করবেন তা চয়ন করুন (.obr)}
+translate b CtgConverting {রূপান্তর}
+translate b CtgConvertDone {বই সংরক্ষিত:}
 
 # Configure Engines dialog:
 translate b EngineList {ইঞ্জিন কনফিগার করুন}
@@ -1033,6 +1285,17 @@ translate b EngineClone {বর্তমান ইঞ্জিনের এক�
 translate b EngineDuplicate {অনুলিপি করুন}
 translate b EngineDelete {বর্তমান ইঞ্জিন মুছুন}
 translate b EngineOpenWindow {ইঞ্জিন উইন্ডো খুলুন}
+translate b EngineShortcut {শর্টকাট}
+translate b EngineShortcutNone {কোনোটিই নয়}
+translate b EngineShortcutWindow {উইন্ডো %s (%s)}
+translate b EngineShortcutKeys {শর্টকাট কী}
+translate b EngineShortcutKeysHelp {প্রতিটি ইঞ্জিন উইন্ডো শুরু করে এমন কী চয়ন করুন। চেঞ্জ টিপুন..., তারপর আপনি যে কী সমন্বয় চান। অন্য কমান্ড দ্বারা ইতিমধ্যে ব্যবহৃত একটি কী প্রত্যাখ্যান করা হয়েছে।}
+translate b EngineShortcutChange {পরিবর্তন...}
+translate b EngineShortcutReset {F2 এবং F3 রিসেট করুন}
+translate b EngineShortcutPress {ইঞ্জিন উইন্ডো %s-এর জন্য নতুন কী সমন্বয় টিপুন।\nএস্কেপ বাতিল।}
+translate b EngineShortcutInUse {কী %s ইতিমধ্যেই অন্য কমান্ড দ্বারা ব্যবহৃত হয়। অন্যটি বেছে নিন।}
+translate b EngineShortcutUnsafe {একটি ফাংশন কী বা একটি কী সমন্বয় চয়ন করুন যাতে Ctrl, Alt বা Command অন্তর্ভুক্ত থাকে।}
+translate b EngineShortcutReserved {সেই কীটি অপারেটিং সিস্টেম বা টেক্সট এডিটিং দ্বারা সংরক্ষিত। অন্যটি বেছে নিন।}
 
 # PGN window menus:
 menuText b PgnFile "ফাইল" 0
@@ -1049,6 +1312,7 @@ menuText b PgnOptColumn "কলাম শৈলী (প্রতি লাইন
 menuText b PgnOptSpace "স্থানান্তর নম্বর পরে স্থান" 1
 menuText b PgnOptStripMarks "রঙিন স্কোয়ার/তীর কোডগুলি বের করুন" 1
 menuText b PgnOptBoldMainLine "মেইন লাইন মুভের জন্য বোল্ড টেক্সট ব্যবহার করুন" 4
+menuText b PgnOptCenter "কেন্দ্র বর্তমান সরানো" 7
 menuText b PgnColor "রং" 0
 menuText b PgnColorHeader "হেডার..." 0
 menuText b PgnColorAnno "টীকা..." 0
@@ -1132,7 +1396,6 @@ translate b GameLength {খেলার দৈর্ঘ্য}
 translate b FindGamesWith {পতাকা সহ গেম খুঁজুন}
 translate b StdStart {অ-মানক শুরু}
 translate b Promotions {প্রচার}
-translate b Comments {মন্তব্য}
 translate b Variations {বৈচিত্র}
 translate b Annotations {টীকা}
 translate b DeleteFlag {পতাকা মুছুন}
@@ -1226,6 +1489,8 @@ translate b GsortStore {দোকান}
 translate b GsortLoad {লোড}
 
 # menu shown with right mouse button down on game list.
+translate b GlistRemoveSelectedFromFilter {ফিল্টার থেকে নির্বাচিত গেমগুলি সরান}
+translate b GlistExportSelected {নির্বাচিত গেম রপ্তানি করুন...}
 translate b GlistRemoveThisGameFromFilter  {ফিল্টার থেকে এই গেমটি সরান}
 translate b GlistRemoveGameAndAboveFromFilter  {ফিল্টার থেকে গেম (এবং এর উপরে সব) সরান}
 translate b GlistRemoveGameAndBelowFromFilter  {ফিল্টার থেকে গেম (এবং এর নীচের সমস্ত) সরান}
@@ -1350,6 +1615,9 @@ translate b Diagram {ডায়াগ্রাম}
 # Board search:
 translate b BoardSearch {বোর্ড অনুসন্ধান}
 translate b FilterOperation {বর্তমান ফিল্টার অপারেশন:}
+translate b SearchAllOpenDatabases {সমস্ত খোলা ডাটাবেস}
+translate b SearchAllSkipped {একটি ত্রুটি পরে অনুসন্ধান বন্ধ. %d খোলা ডাটাবেস(গুলি) অনুসন্ধান করা হয়নি।}
+translate b SearchResultGone {যে গেম থেকে এই ফলাফল এসেছে সেটি আর সেই ডাটাবেসে নেই।}
 translate b FilterAnd {এবং (ফিল্টার সীমাবদ্ধ)}
 translate b FilterOr {বা (ফিল্টারে যোগ করুন)}
 translate b FilterIgnore {উপেক্ষা করুন (ফিল্টার রিসেট করুন)}
@@ -1360,6 +1628,10 @@ translate b SearchBoardFiles {ফাইল (একই উপাদান, এক
 translate b SearchBoardAny {যে কোন (একই উপাদান, প্যান এবং টুকরা যে কোন জায়গায়)}
 translate b SearchInRefDatabase {রেফারেন্স ডাটাবেস অনুসন্ধান করুন}
 translate b LookInVars {বৈচিত্র দেখুন}
+
+# Moves search:
+translate b MovesSearchHint {SAN ক্রমানুসারে চলে, যেমন e4 e5 Nf3. "?" যে কোনো একক পদক্ষেপের সাথে মেলে।}
+translate b LastMoveIsMate {শেষ চাল সাথী}
 
 # Material search:
 translate b MaterialSearch {উপাদান অনুসন্ধান}
@@ -1411,6 +1683,7 @@ translate b PatternDarkFian {ডার্ক-স্কোয়ার ফিয�
 translate b PatternFourFian {চার ফিয়ানচেটোস (বিশপস অন b2,g2,b7,g7)}
 
 # Game saving:
+translate b SaveExtraTagsHint {অতিরিক্ত ট্যাগ: (উদাহরণ বিন্যাস: টীকাকার "আনন্দ, ভি")}
 translate b Today {আজ}
 translate b ClassifyGame {খেলা শ্রেণীবদ্ধ করুন}
 
@@ -1602,6 +1875,7 @@ translate b NameEditSelect {সম্পাদনা করার জন্য �
 translate b NameEditReplace {প্রতিস্থাপন করুন}
 translate b NameEditWith {সঙ্গে}
 translate b NameEditMatches {মিল: নির্বাচন করতে Ctrl+1 থেকে Ctrl+9 টিপুন}
+translate b NameEditWildcard {নামের জন্য ওয়াইল্ডকার্ড: * = যেকোনো অক্ষর (1* = 1 দিয়ে শুরু হয়, *Whelan = Whelan দিয়ে শেষ হয়)}
 
 # Check games window:
 translate b CheckGames {গেম চেক করুন}
@@ -1650,6 +1924,17 @@ translate b IndentVariations {ইন্ডেন্ট বৈচিত্র}
 translate b ExportColumnStyle {কলাম শৈলী (প্রতি লাইনে এক মুভ)}
 translate b ExportSymbolStyle {প্রতীকী টীকা শৈলী:}
 translate b ExportStripMarks {স্ট্রিপ বর্গ/তীর চিহ্ন\nমন্তব্য থেকে কোড}
+translate b OptionsExportEol {লাইন শেষ:}
+translate b OptionsExportEolNative {নেটিভ}
+translate b OptionsPGNExport {পিজিএন এক্সপোর্ট}
+translate b OptionsTagOrderIntro {একটি গেম লেখার সময় অবশিষ্ট PGN ট্যাগের ক্রম। PGN মান অনুযায়ী সেভেন ট্যাগ রোস্টার সর্বদা প্রথমে লেখা হয়।}
+translate b OptionsTagOrderStr {সেভেন ট্যাগ রোস্টার (নির্দিষ্ট): ইভেন্ট, সাইট, তারিখ, গোলাকার, সাদা, কালো, ফলাফল}
+translate b OptionsTagOrderWhite {সাদা রেটিং}
+translate b OptionsTagOrderBlack {কালো রেটিং}
+translate b OptionsTagOrderOthers {অন্যান্য ট্যাগ}
+translate b OptionsTagOrderSort {অন্যান্য ট্যাগগুলিকে বর্ণানুক্রমিকভাবে সাজান (অন্যথায় মূল ক্রম)}
+translate b Up {উপরে}
+translate b Down {নিচে}
 
 # Goto game/move dialogs:
 translate b LoadGameNumber {লোড করতে গেম নম্বর লিখুন:}
@@ -1836,12 +2121,19 @@ translate b ChooseTrainingBase {প্রশিক্ষণ বেস চয়�
 translate b Thinking {ভাবছেন}
 translate b AnalyzeDone {বিশ্লেষণ সম্পন্ন}
 translate b WinWonGame {জয় জিতেছে খেলা}
+translate b TacticsEngineStartFail {কৌশল ইঞ্জিন চালু করা যায়নি: %s}
+translate b TacticsEngineGone {কৌশল ইঞ্জিন বন্ধ হয়ে গেছে: %s}
+translate b TacticsNoAssessment {ইঞ্জিন এই অবস্থানের জন্য কোনো মূল্যায়ন ফেরত দেয়নি}
 translate b Lines {লাইন}
 translate b ConfigureUCIengine {UCI ইঞ্জিন কনফিগার করুন}
 translate b SpecificOpening {নির্দিষ্ট খোলার}
 translate b StartNewGame {নতুন গেম শুরু করুন}
 translate b Opening {খোলা হচ্ছে}
 translate b StartFromCurrentPosition {বর্তমান অবস্থান থেকে শুরু করুন}
+translate b ShowDigitalClock {Show digital clock}
+translate b ClockFromGame {Start from the time recorded in the game}
+translate b ClocksContinued {Clocks continued from the game}
+translate b ClocksRestarted {Clocks restarted}
 translate b FixedDepth {স্থির গভীরতা}
 translate b Nodes {নোড}
 translate b Depth {গভীরতা}
@@ -1853,9 +2145,6 @@ translate b TimeBonus {সময় + বোনাস}
 translate b TimeMin {মিনিট}
 translate b TimeSec {সেকেন্ড}
 translate b AllExercisesDone {সমস্ত ব্যায়াম সম্পন্ন}
-translate b MoveOutOfBook {বইয়ের বাইরে সরান}
-translate b LastBookMove {শেষ বই সরানো}
-translate b AnnotateSeveralGames {প্রকৃত খেলা থেকে খেলা:}
 translate b FindOpeningErrors {খোলার ত্রুটি খুঁজুন}
 translate b MarkTacticalExercises {কৌশলগত অনুশীলন চিহ্নিত করুন}
 translate b UseBook {বই ব্যবহার করুন}
@@ -1863,16 +2152,10 @@ translate b MultiPV {একাধিক বৈচিত্র}
 translate b Hash {হ্যাশ মেমরি}
 translate b OwnBook {ইঞ্জিন বই ব্যবহার করুন}
 translate b BookFile {খোলা বই}
-translate b AnnotateVariations {বৈচিত্র টীকা}
-translate b AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate b ShortAnnotations {সংক্ষিপ্ত টীকা}
-translate b addAnnotatorTag {টীকা ট্যাগ যোগ করুন}
 translate b AddScoreToShortAnnotations {টীকাগুলিতে স্কোর যোগ করুন}
 translate b AddScoreToAllMoves {সমস্ত চালে স্কোর যোগ করুন}
 translate b Export {রপ্তানি}
 translate b BookPartiallyLoaded {বই আংশিক লোড}
-translate b Calvar {বৈচিত্র্যের গণনা}
-translate b ConfigureCalvar {কনফিগারেশন}
 # Opening names used in tacgame.tcl
 translate b Reti {রেটি}
 translate b English {ইংরেজি}
@@ -1977,25 +2260,6 @@ translate b FICSTerminalColor {টার্মিনাল রঙ}
 translate b FICSTextColor {পাঠ্যের রঙ}
 
 # Game review
-translate b GameReview {খেলা পর্যালোচনা}
-translate b GameReviewTimeExtended {সময় বাড়ানো হয়েছে}
-translate b GameReviewMargin {ত্রুটি মার্জিন}
-translate b GameReviewAutoContinue {সরানো সঠিক হলে অটো চালিয়ে যান}
-translate b GameReviewReCalculate {বর্ধিত সময় ব্যবহার করুন}
-translate b GameReviewAnalyzingMovePlayedDuringTheGame {খেলা চলাকালীন খেলা বিশ্লেষণ}
-translate b GameReviewAnalyzingThePosition {অবস্থান বিশ্লেষণ}
-translate b GameReviewEnterYourMove {আপনার পদক্ষেপ লিখুন}
-translate b GameReviewCheckingYourMove {আপনার পদক্ষেপ পরীক্ষা করা হচ্ছে}
-translate b GameReviewYourMoveWasAnalyzed {আপনার পদক্ষেপ বিশ্লেষণ করা হয়েছে}
-translate b GameReviewYouPlayedSameMove {আপনি ম্যাচের মতো একই চাল খেলেছেন}
-translate b GameReviewScoreOfYourMove {আপনার পদক্ষেপের স্কোর}
-translate b GameReviewGameMoveScore {গেম মুভ এর স্কোর}
-translate b GameReviewEngineScore {ইঞ্জিনের স্কোর}
-translate b GameReviewYouPlayedLikeTheEngine {আপনি ইঞ্জিনের মতোই ভাল খেলেছেন}
-translate b GameReviewNotEngineMoveButGoodMove {ইঞ্জিন সরানো নয়, তবে এটি একটি ভাল পদক্ষেপ}
-translate b GameReviewMoveNotGood {এই পদক্ষেপ ভাল না, স্কোর হয়}
-translate b GameReviewMovesPlayedLike {চালনা মত খেলা}
-translate b GameReviewMovesPlayedEngine {চালগুলি ইঞ্জিনের মতো খেলা হয়}
 
 # Correspondence Chess Dialogs:
 translate b CCDlgCGeneraloptions {সাধারণ বিকল্প}
@@ -2021,9 +2285,6 @@ translate b IESending {জন্য পাঠানো হয়েছে}
 translate b IESynchronise {সিঙ্ক্রোনাইজ করুন}
 translate b IERotate  {ঘোরান}
 translate b IEUnableToStart {ইনপুট ইঞ্জিন শুরু করতে অক্ষম:}
-
-# Calculation of Variations
-translate b DoneWithPosition {অবস্থানের সঙ্গে সম্পন্ন}
 
 translate b Board {বোর্ড}
 translate b showGameInfo {খেলার তথ্য দেখান}
@@ -2073,6 +2334,23 @@ translate b ImportPGN {PGN গেম ইম্পোর্ট করুন}
 translate b ImportingFiles {PGN ফাইল আমদানি করা হচ্ছে}
 translate b ImportingFrom {থেকে আমদানি করা হচ্ছে}
 translate b ImportingIn {গেম ইম্পোর্ট করুন}
+translate b ChessBaseDatabases {চেসবেস ডাটাবেস}
+translate b ConvertFolderTitle {একটি ফোল্ডারকে Scid ডাটাবেসে রূপান্তর করুন}
+translate b SourceFolder {উৎস ফোল্ডার:}
+translate b DestinationFolder {গন্তব্য ফোল্ডার:}
+translate b KeepFolderStructure {ফোল্ডার গঠন রাখুন}
+translate b KeepFolderStructureHelp {উৎসের প্রতিটি সাবফোল্ডার গন্তব্যে একই সাবফোল্ডার পায়।}
+translate b AllInOneFolder {সব এক ফোল্ডারে}
+translate b AllInOneFolderHelp {প্রতিটি ডাটাবেস সরাসরি গন্তব্য ফোল্ডারে যায়; বারবার নাম পাওয়া যায় _2, _3...}
+translate b ConvertFolderNote {প্রতিটি .pgn, .2cbh এবং .cbh ফাইল, সাবফোল্ডার অন্তর্ভুক্ত, একটি নতুন Scid ডাটাবেসে পরিণত হয় (.si5)৷ ইতিমধ্যেই গন্তব্যে থাকা ডাটাবেসগুলি অপরিবর্তিত রয়েছে৷}
+translate b Convert {রূপান্তর করুন}
+translate b ChooseBothFolders {একটি বিদ্যমান উত্স ফোল্ডার এবং একটি বিদ্যমান গন্তব্য ফোল্ডার চয়ন করুন৷}
+translate b AlreadyExistsSkipped {বাদ দেওয়া হয়েছে, ইতিমধ্যেই আছে}
+translate b CannotRemoveFile {একটি আংশিক ডাটাবেস ফাইল সরানো যায়নি:}
+translate b ConvertFolderDone {ডেটাবেস তৈরি করা হয়েছে: %d, এড়িয়ে যাওয়া হয়েছে: %d, ব্যর্থ হয়েছে: %d।}
+translate b PgnAndChessBase {PGN এবং ChessBase ফাইল}
+translate b ImportErrorsWarnings {ত্রুটি/সতর্কতা:}
+translate b NoImportErrorsWarnings {কোন ত্রুটি বা সতর্কতা ছাড়া.}
 translate b UseLastTag {শেষ\ngগেমের ট্যাগ ব্যবহার করুন}
 translate b Random {এলোমেলো}
 translate b BackToMainline {মেইনলাইনে ফিরে যান}
@@ -2105,7 +2383,6 @@ translate b BatchAnnotate {ব্যাচ টীকা}
 translate b BatchEngineSelection {ইঞ্জিন নির্বাচন}
 translate b BatchChessEngine {দাবা ইঞ্জিন:}
 translate b BatchNumberOfInstances {দৃষ্টান্তের সংখ্যা:}
-translate b BatchGameReview {গেম রিভিউ}
 translate b BatchTimePerMove {প্রতি মুভ করার সময় (সেকেন্ড):}
 translate b BatchAnnotateBlunders {শুধুমাত্র ভুলগুলো টীকা করুন}
 translate b BatchBlunderThreshold {ভুল থ্রেশহোল্ড:}
@@ -2149,6 +2426,10 @@ translate b ICCFConnect {সংযোগ করুন}
 translate b ICCFClose {বন্ধ}
 translate b ICCFUpdateGames {গেম আপডেট করুন}
 translate b ICCFSendMoves {মুভ পাঠান}
+translate b ICCFEvaluate {মূল্যায়ন করুন}
+translate b ICCFEvaluating {খেলা মূল্যায়ন %s এর %s...}
+translate b ICCFEvaluated {মূল্যায়ন করা হয়েছে: %s পদক্ষেপ যোগ করা হয়েছে, %s এড়িয়ে গেছে, %s ব্যর্থ হয়েছে}
+translate b ICCFEvaluateNoEngine {কোন ইঞ্জিন পাওয়া যায় না। প্রথমে কনফিগার ইঞ্জিনে F2 শর্টকাটে একটি ইঞ্জিন বরাদ্দ করুন।}
 translate b ICCFYourMessage {আপনার বার্তা}
 translate b ICCFGameID {খেলা}
 translate b ICCFOpponent {প্রতিপক্ষ}
@@ -2185,6 +2466,10 @@ translate b LSSConnect {সংযোগ করুন}
 translate b LSSClose {বন্ধ}
 translate b LSSUpdateGames {গেম আপডেট করুন}
 translate b LSSSendMoves {মুভ পাঠান}
+translate b LSSEvaluate {মূল্যায়ন করুন}
+translate b LSSEvaluating {খেলা মূল্যায়ন %s এর %s...}
+translate b LSSEvaluated {মূল্যায়ন করা হয়েছে: %s পদক্ষেপ যোগ করা হয়েছে, %s এড়িয়ে গেছে, %s ব্যর্থ হয়েছে}
+translate b LSSEvaluateNoEngine {কোন ইঞ্জিন পাওয়া যায় না। প্রথমে কনফিগার ইঞ্জিনে F2 শর্টকাটে একটি ইঞ্জিন বরাদ্দ করুন।}
 translate b LSSGamesList {গেমের তালিকা}
 translate b LSSOpponentMessage {প্রতিপক্ষের বার্তা}
 translate b LSSYourMessage {আপনার বার্তা}
@@ -2225,18 +2510,25 @@ translate b RtfImportError {RTF ফাইল আমদানিতে ত্র�
 translate b RtfNotScidFile {এই ফাইলটি মন্তব্য বিন্যাস সহ scidCommunity দ্বারা রপ্তানি করা হয়নি, বা দূষিত হয়েছে৷}
 translate b RtfImportSuccess {গেম সফলভাবে ক্লিপবোর্ড ডাটাবেসে আমদানি করা হয়েছে।}
 translate b RtfImportSuccessMulti {%d গেম সফলভাবে ক্লিপবোর্ড ডাটাবেসে আমদানি করা হয়েছে।}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate b ReviewProgressTitle {অগ্রগতি পর্যালোচনা করুন}
 translate b ReviewProgressIdle {কোনো পর্যালোচনা চলছে না}
 translate b ReviewProgressGameOf {খেলা %s এর %s}
 translate b ReviewProgressEngineWindow {ইঞ্জিনের জানালা %s}
-translate b ReviewProgressAnalysisPane {বিশ্লেষণ প্যানেল %s}
 translate b ReviewProgressRapid {দ্রুত টীকা}
 translate b FinishGameGameChanged {ফিনিশ গেম চলাকালীন গেমটি পরিবর্তিত হয়েছে; কিছুই লেখা ছিল না}
 translate b FinishGameAtEnd {ফিনিশ গেমটি মূল লাইনের শেষ থেকে শুরু হয়; প্রথমে খেলার শেষে যান}
+# CQL search:
+translate b CQLQuery {CQL কোয়েরি}
+translate b CQLQueryHint {CQL কোয়েরি, যেমন cql() mate বা cql(:gamenumber 1 10) K। Ctrl+Enter অনুসন্ধান করে।}
+translate b CQLQueryEmpty {অনুসন্ধানের আগে একটি CQL কোয়েরি লিখুন।}
+translate b CQLSearchFailed {CQL অনুসন্ধান ব্যর্থ হয়েছে:}
+translate b CQLUnreadableGames {%d টি গেম পড়া যায়নি}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2354,7 +2646,7 @@ set tips(b) {
     একটি <a OpReport> উদ্বোধনী প্রতিবেদন </a> একটি নির্দিষ্ট অবস্থান সম্পর্কে আরও জানার জন্য দুর্দান্ত। আপনি দেখতে পাচ্ছেন এটি কতটা ভাল স্কোর করে, এটি ঘন ঘন ছোট ড্র এবং সাধারণ অবস্থানগত থিমের দিকে নিয়ে যায় কিনা।
   }
   {
-    আপনি <a Comment>মন্তব্য সম্পাদক<a> ব্যবহার করার প্রয়োজন ছাড়াই কিবোর্ড শর্টকাট সহ বর্তমান মুভ বা অবস্থানে সবচেয়ে সাধারণ টীকা চিহ্ন (!, !?, +=, ইত্যাদি) যোগ করতে পারেন -- উদাহরণস্বরূপ, টাইপ করুন "!" তারপর রিটার্ন কী যোগ করতে একটি "!" টীকা প্রতীক। বিস্তারিত জানার জন্য <a Moves>এন্টারিং চেস চাল </a> সহায়তা পৃষ্ঠাটি দেখুন।
+    আপনি <a Comment>মন্তব্য সম্পাদক</a> ব্যবহার করার প্রয়োজন ছাড়াই কিবোর্ড শর্টকাট সহ বর্তমান মুভ বা অবস্থানে সবচেয়ে সাধারণ টীকা চিহ্ন (!, !?, +=, ইত্যাদি) যোগ করতে পারেন -- উদাহরণস্বরূপ, টাইপ করুন "!" তারপর রিটার্ন কী যোগ করতে একটি "!" টীকা প্রতীক। বিস্তারিত জানার জন্য <a Moves>এন্টারিং চেস চাল </a> সহায়তা পৃষ্ঠাটি দেখুন।
   }
   {
     আপনি যদি <a Tree> ট্রি</a> দিয়ে একটি ডাটাবেসে খোলার স্থানগুলি ব্রাউজ করছেন, তাহলে আপনি পরিসংখ্যান উইন্ডো (শর্টকাট: Ctrl+I) খোলার মাধ্যমে বর্তমান ওপেনিংটি সাম্প্রতিককালে এবং উচ্চ-রেটপ্রাপ্ত খেলোয়াড়দের মধ্যে কতটা ভাল স্কোর করছে তার একটি দরকারী ওভারভিউ দেখতে পাবেন।

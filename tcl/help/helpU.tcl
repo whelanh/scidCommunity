@@ -25,10 +25,8 @@ set helpText(U,Contents) {<h1>scidCommunity Ohjeen sisältö</h1>
   
   <h4>Muut scidCommunity-ikkunat</h4>
   <ul>
-  <li><a Engine><b>Analyysi</b> ikkuna</a></li>
   <li><a Engine><b>Moottori</b> ikkunat</a></li>
   <li><a Book><b>Kirja</b> ikkuna</a></li>
-  <li><a CalVar><b>Variaatioiden laskeminen</b> ikkuna</a></li>
   <li><a Comment><b>Kommenttieditori</b> ikkuna</a></li>
   <li><a Crosstable><b>Crosstable</b> ikkuna</a></li>
   <li><a Switcher><b>Tietokannan vaihtaja</b> ikkuna</a></li>
@@ -41,7 +39,7 @@ set helpText(U,Contents) {<h1>scidCommunity Ohjeen sisältö</h1>
   <li><a PTracker><b>Piece Tracker</b></a></li>
   <li><a PList><b>Player Finder</b> ikkuna</a></li>
   <li><a PInfo><b>Pelaajan tiedot</b> ikkuna</a></li>
-  <li><a TacticalGame><b>Taktinen peli</b> ikkuna</a></li>
+  <li><a PlayVsEngine><b>Pelaa versus Engine</b> ikkuna</a></li>
   <li><a Tmt><b>Turnauksen Finder</b> ikkuna</a></li>
   <li><a Tree><b>Puu</b> ikkuna</a></li>
   <li><a Graphs><b>Kaavio</b> ikkunat</a></li>
@@ -75,7 +73,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   
   <h3>A</h3>
   <ul>
-  <li><a Engine> Analyysi </a> -ikkuna </li>
   <li><a Annotating>Pelien merkitseminen </a></li>
   <li><a NAGs> Huomautussymbolit </a></li>
   <li><a Author>Tekijä, ottaa yhteyttä </a></li>
@@ -231,8 +228,7 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a PList> Player Finder </a> -ikkuna </li>
   <li><a PInfo>Soittimen tiedot </a> -ikkuna </li>
   <li><a Reports Player>Soittimen raportti</a> -ikkuna </li>
-  <li><a TacticalGame>Pelaa taktista peliä </a></li>
-  <li><a SeriousGame>Pelaa vakavaa peliä </a></li>
+  <li><a PlayVsEngine>Pelaa versus Engine</a></li>
   </ul>
   
   <h3>Q</h3>
@@ -250,7 +246,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a Searches Filter>Hakusuodatin</a></li>
   <li><a Menus Search>Hakuvalikko</a></li>
   <li><a Searches>Haut</a></li>
-  <li><a SeriousGame>Pelaa vakavaa peliä </a></li>
   <li><a Sorting> Tietokannan lajittelu </a> </li>
   <li><a Maintenance Spellcheck>Oikeinkirjoituksen tarkistuksen nimet </a></li>
   <li><a Switcher>Switcher </a> ikkuna </li>
@@ -259,7 +254,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <h3>T</h3>
   <ul>
   <li><a PGNTablebase> Pöytäjalusta (PGN-ikkunapainike)</a></li>
-  <li><a TacticalGame>Taktinen peli </a> </li>
   <li><a Menus Tools>Työkaluvalikko </a></li>
   <li><a Tmt> Turnauksen etsintä </a> </li>
   <li><a LichessTournament>Turnauslähetykset (Lichess)</a></li>
@@ -270,7 +264,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a FICS Training>Koulutus: FICS-luennot</a></li>
   <li><a Tree>Puuikkuna </a></li>
   <li><a TreeMasks> Puiden naamarit </a> </li>
-  <li><a Moves Trial>Kokeilutila </a></li>
   <li><a Maintenance Twins> Kaksoispelit (kaksoispelit) </a> </li>
   </ul>
   
@@ -744,18 +737,14 @@ set helpText(U,Menus) {<h1>scidCommunity menus</h1>
 
   <h3><name Play>Play</name></h3>
   <ul>
-  <li><menu>Serious Game</menu>: Configures and starts a <a SeriousGame>serious game</a>
-  against a <term>UCI</term> chess engine in tournament conditions.</li>
-  <li><menu>Tactical Game</menu>: Configures and starts a <a TacticalGame>tactical game</a>
-  against a chess engine at an adjustable level.</li>
+  <li><menu>Pelaa versus Engine</menu>: Configures and starts a <a PlayVsEngine>game against a chess engine</a>
+  with coaching, time controls, opening books, and ponder support.</li>
   <li><menu>FICS Training</menu>: Configures connection to the <a FICS>Free Internet
   Chess Server</a> (FICS) to play against human opponents or take part in training sessions.</li>
   <li><menu>Training</menu>: Training submenu.</li>
   <ul>
   <li><menu>Openings Training</menu>: Configures <a OpeningTrainer>openings training</a>.</li>
   <li><menu>Tactics Training</menu>: Configures <a TacticsTrainer>tactics training</a>.</li>
-  <li><menu>Review Game</menu>: Starts game review mode.</li>
-  <li><menu>Calvar Training</menu>: Configures <a CalVar>calculation of variations</a> training.</li>
   </ul>
   </ul>
   
@@ -765,7 +754,6 @@ set helpText(U,Menus) {<h1>scidCommunity menus</h1>
   to set up chess engines.</li>
   <li><menu>Start Engine 1</menu>: Starts the first chess analysis engine.</li>
   <li><menu>Start Engine 2</menu>: Starts the second chess analysis engine.</li>
-  <li><menu>Analysis Window</menu>: Opens the <a Engine>analysis window</a>.</li>
   <br>
   <li><menu>Filter Graph</menu>: Opens/closes the <a Graphs Filter>filter graph</a> window.</li>
   <li><menu>Absolute Filter Graph</menu>: Opens/closes the absolute filter graph window.</li>
@@ -884,15 +872,6 @@ set helpText(U,Moves) {<h1>Shakkiliikkeiden syöttäminen</h1>
   Ctrl-napsauta lähde- ja kohderuutuja. Hiiren vasen painike
   tuloksena on jälleen vihreä, keskimmäinen keltainen ja oikea hiiri
   painiketta punaisessa nuolessa.
-  </p>
-  
-  <h4><name Trial>Kokeilutila</name></h4>
-  <p>
-  Jos opiskelet peliä ja saavutat aseman, jossa haluat kokeilla
-  vaihtoehtoinen muunnelma laudalla muuttamatta peliä, valitse
-  <b>Kokeile variaatiota</b> alkaen <menu>Muokata</menu> valikosta päästäksesi kokeiluun
-  tila. Tässä tilassa voit tehdä tilapäisiä liikkeitä ja muutoksia
-  peliin ja palaa sitten alkuperäiseen asentoon, kun poistut kokeilutilasta.
   </p>
   
   <h3><name Mistakes>Virheiden korjaaminen</name></h3>
@@ -1208,8 +1187,7 @@ set helpText(U,Annotating) {<h1>Pelien merkitseminen </h1>
   <p>
   scidCommunityn avulla voit lisätä muistiinpanoja peleihin. Niitä on kolmenlaisia
   huomautus, jonka voit lisätä siirron jälkeen: symbolit, kommentti ja
-  muunnelmia. Tässä osiossa kuvataan manuaaliset merkinnät, katso <a
-  Analysis Annotating>Analysis</a> moottorin tukemaa analyysiä varten.
+  muunnelmia. Tässä osiossa kuvataan manuaaliset merkinnät.
   </p>
   
   <h3>Symbolit ja kommentit </h3>
@@ -2146,7 +2124,6 @@ set helpText(U,PGN) {<h1> <a PGN>PGN</a> -ikkuna </h1>
   <li><a PGNChessCom>chess.com</a>: Lataa nykyinen peli Chess.com-sivustolle analysoitavaksi </li>
   <li><a PGNLichess>lichess.org</a>: Lataa nykyinen peli Lichess.org-sivustolle analysointia ja jakamista varten </li>
   <li><a PGNChessDB>chessdb Engine Tree </a>: Avaa nykyinen sijainti ChessDB.cn-pilvitietokannassa </li>
-  <li><a PGNAutoComment> Automaattinen kommentti </a>: Luo tekoälykommentti nykyiselle sijainnille </li>
   </ul>
   Nämä painikkeet tarjoavat välittömän pääsyn tehokkaisiin verkkotyökaluihin poistumatta scidCommunitysta.
   Katso lisätietoja kunkin painikkeen yksittäisistä ohjeaiheista.
@@ -2410,65 +2387,6 @@ set helpText(U,PGNChessDB) {<h1>PGN-ikkuna: chessdb Engine Tree Button </h1>
   </p>
   
   <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
-
-
-set helpTitle(U,PGNAutoComment) "Automaattinen kommenttipainike"
-set helpText(U,PGNAutoComment) {<h1>PGN-ikkuna: Automaattinen kommenttipainike </h1>
-  <p>
-  <b>Automaattinen kommentti</b> -painike <a PGN>PGN</a> -ikkunassa käyttää tekoälyä
-  (Gemini tai DeepSeek) luodaksesi ihmisen kaltaisia kommentteja nykyiselle asemalle.
-  </p>
-  
-  <h3> Kuinka käyttää </h3>
-  <p>
-  Napsauta <b>Automaattinen kommentti</b> -painiketta luodaksesi kommentin nykyiselle siirrolle.
-  scidCommunity tulee:
-  <ul>
-  <li>Hae nykyisen sijainnin arvio Lichess- tai ChessDB:stä</li>
-  <li>Lähetä sijaintitiedot ja moottorianalyysi valittuun tekoälymalliin </li>
-  <li>Näytä esikatselu luodusta kommentista</li>
-  <li>Voit muokata tai tarkentaa kommenttia ennen kuin lisäät sen peliin</li>
-  </ul>
-  </p>
-  
-  <h3> Kokoonpano </h3>
-  <p>
-  Napsauta hiiren kakkospainikkeella <b>Auto Comment</b> -painiketta määrittääksesi API-avaimet ja valitse
-  haluamasi LLM-palveluntarjoaja (Gemini tai DeepSeek).
-  </p>
-  
-  <p><footer>(Päivitetty: scidCommunity, elokuu 2024)</footer></p>
-}
-
-
-set helpTitle(U,AnalysisAutoComment) "Automaattinen kommenttipainike"
-set helpText(U,AnalysisAutoComment) {<h1> Analyysiikkuna: Automaattinen kommenttipainike </h1>
-  <p>
-  <b>Auto Comment</b> -painike <a Engine>Engine Window</a> -ikkunassa mahdollistaa
-  luo automaattisesti tekoälykommentteja koko pelille erätilassa.
-  </p>
-  
-  <h3> Kuinka se toimii </h3>
-  <p>
-  Kun napsautat painiketta, scidCommunity etsii koko pelistä selostettuja liikkeitä
-  (liikkuu NAG:iden tai olemassa olevien kommenttien kanssa). Jokaisen tällaisen liikkeen kohdalla se:
-  <ul>
-  <li> Hakee kontekstin pilviarviot </li>
-  <li> Käyttää olemassa olevia PGN-muunnelmia "Ground Truth" -moottorilinjoina </li>
-  <li>Tekee tekoälyä selittääkseen, miksi suositeltu rivi on paras tai miksi toistettu liike oli virhe </li>
-  <li>Liitä luodut kommentit siirrossa oleviin kommentteihin</li>
-  </ul>
-  </p>
-  
-  <h3>Käyttö </h3>
-  <p>
-  Tämä ominaisuus on ihanteellinen opetuksellisten huomautusten lisäämiseen jo peliin
-  analysoidaan moottorilla. Se kunnioittaa paikallisia vaihtelujasi ja varmistaa tekoälyn
-  selitykset vastaavat sinun moottorianalyysiäsi.
-  </p>
-  
-  <p><footer>(Päivitetty: scidCommunity, maaliskuu 2026)</footer></p>
 }
 
 
@@ -3242,9 +3160,6 @@ set helpText(U,Engine) {<h1> Moottorin ikkunat </h1>
     muunnelmia. </li>
   <li><b>Config</b> <button tb_eng_config>: Näyttää tai piilottaa moottorin kokoonpanon
     paneeli. </li>
-  <li><b>Automaattinen kommentti</b>: Luo kommentin nykyiselle sijainnille
-    moottorin analyysi. </li>
-  <li><b>Pelikommentti</b>: Luo kommentteja kaikille pelin sijoille.</li>
   </ul>
 
   <h3> Ohjaimet </h3>
@@ -3279,48 +3194,6 @@ set helpText(U,Engine) {<h1> Moottorin ikkunat </h1>
   kaaviossa navigoidaksesi kyseiseen sijaintiin. Tarkkuusprosentti näyttää
   kuinka hyvin pelaaja noudatti moottorin suosituksia laskettuna
   senttipapan poikkeamista jokaisella liikkeellä.
-  </p>
-
-  <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
-
-
-set helpTitle(U,CalVar) "Vaihtelun laskeminen"
-set helpText(U,CalVar) {<h1>Variaatioikkunan laskenta </h1>
-  <p>
-   Tämä harjoitusharjoitus tunnetaan myös nimellä Stoyko-harjoitus.  Sen
-   Tarkoituksena on analysoida monimutkainen sijainti ja arvioida mahdollisimman monta ääntä
-   rivejä mahdollisimman paljon ja anna oikea arvio jokaisesta niistä.
-  </p> 
-  <h3> Kokoonpano </h3> </p>
-  <p>
-  Kolme parametria on asetettu:
-  <ul>
-     <li>UCI-moottori, joka analysoi eri linjoja </li>
-     <li> Aika sekunteina, jonka moottori käyttää paikan analysointiin </li>
-     <li> Aika sekunteina, jonka moottori käyttää jokaisen käyttäjän kirjoittaman rivin analysointiin </li>
-  </ul>
-  </p>
-
-  <h3> Rivien syöttäminen </h3> </p>
-  <p>
-  Liikkeet syötetään tavalliseen tapaan hiiren napsautuksella laudalla, mutta ne
-  ei näytetä. Rivin lopussa käyttäjän on annettava
-  arvioinnin napsauttamalla yhtä NAG-koodien painikkeista.
-  </p>
-
-  <h3> Arvioinnin vahvistus </h3>
-  <p>
-  Joka kerta kun riville annetaan arvio, moottori laskee sen
-  arvo ja liitä rivi ja pisteet juuri käyttäjän alapuolelle.
-  </p>
-
-  <h3> Tehty asemaan </h3>
-  <p>
-   Kun käyttäjä luulee löytäneensä kaikki parhaat linjat, paina <term>Valmis
-   sijainti</term> liitetään peliin (kommentilla <term>Missed
-   rivi</term>), rivit, joiden pistemäärä on korkeampi kuin paras rivi
-   käyttäjän syöttämä.
   </p>
 
   <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
@@ -4416,52 +4289,6 @@ set helpText(U,Book) {<h1>Kirjaikkuna </h1>
 }
 
 
-set helpTitle(U,TacticalGame) "Taktinen peli-ikkuna"
-set helpText(U,TacticalGame) {<h1>Taktinen peliikkuna </h1>
-  <p>
-  Pelaa taktista peliä moottoria vastaan, joka simuloi vastustajaa a
-  antanut Elo-luokituksen.  Vastustajaa pelaavat Phalanx ja valmentaja
-  millä tahansa käyttäjän määrittämillä UCI-moottorilla. Oikeat moottorit valitaan automaattisesti niiden mukaan
-  nimet, ja ne tulee määrittää oikein (tämä on oletusarvo, kun
-  scidCommunity on asennettu).
-  </p>
-  <p>
-  <b>Huomaa</b>, että Phalanx-moottorin erikoisversio on
-  vaaditaan. Tämä erikoisversio tulee scidCommunity-paketin mukana.
-  </p>
-  <p>
-  Seuraavat parametrit on määritettävä:
-  <ul>
-  <li><term> Kiinteä taso </term>: asettaa vastustajalle kiinteän Elo-luokituksen </li>
-  <li><term>Satunnainen taso </term>: valitsee satunnaisen tason
-  vasemmalla ja oikealla liukusäätimellä määritetty vähimmäis- ja enimmäistaso
-  vastaavasti.
-  </li>
-  <li><term>Avaaminen:</term>
-  <ul>
-     <li><term> Aloita uusi peli </term>: aloittaa uuden pelin valitsemalla
-     satunnainen avautuminen. </li>
-     <li><term> Aloita nykyisestä paikasta </term>: anna pelin alkaa
-     nykyisen hallituksen sijainnin kanssa. </li>
-     <li><term> Erityinen avaus </term>: vastustaja pelaa
-     tietty aukko, joka voidaan valita alla olevasta luettelosta. Tämä on
-     hyödyllinen aloitusharjoittelussa.</li>
-  </ul>
-  <li><term> Rajoita moottorin analyysiaikaa </term> sallii rajoittaa laitteen käyttämää aikaa.
-  valmentaja tarkistaa pelaajien liikkeet virheiden varalta. Jos tällä kertaa ei ole
-  rajoitettu valmentaja saa ajatella taustalla.</li>
-  </ul>
-  <p>Vinkki: Jos kytket <a Graphs>pistekaavion </a> päälle, näet ajankäytön ja paikan luokituksen pelin aikana.</p>
-  <p> Aloita taktinen peli painamalla <term>Play</term></p> 
-
-  <p><b>Huom</b> samanlainen toiminto voidaan saavuttaa pelaamalla
-  <a SeriousGame> vakava peli </a> mitä tahansa UCI-moottoria vastaan, joka sen sallii
-  sen voiman rajoittamiseksi.
-  </p>
-  <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
-
-
 set helpTitle(U,OpeningTrainer) "Kouluttajan avaus"
 set helpText(U,OpeningTrainer) {<h1> Avausharjoitus </h1>
   <p>
@@ -4595,105 +4422,6 @@ set helpText(U,OpeningTrainer) {<h1> Avausharjoitus </h1>
 }
 
 
-set helpTitle(U,SeriousGame) "Vakava peli-ikkuna"
-set helpText(U,SeriousGame) {<h1>Vakava peliikkuna </h1>
-  <p>
-  Vakavia pelejä voi pelata mitä tahansa <term>UCI</term> -moottorisarjaa vastaan
-  valmis käytettäväksi scidCommunityn kanssa. Luettelo kaikista mahdollisista vastustajista on
-  annettu <term>Game configuration </term> -ikkunan yläosassa. The
-  painike <term> Konfiguroi UCI-moottori </term> antaa lisäksi pääsyn
-  moottorin parametreihin. Oletusarvoisesti ne on asetettu kuten
-  <a Engine Configure>moottorikokoonpano </a>.
-  </p>
-  <p>
-  Seuraavaksi avauksista voidaan valita käytettävä kirja
-  kirjat scidCommunityn saatavilla. Poista valinta <term>Käytä kirjaa</term> -ruudusta
-  poistaa avauskirjan käytön ja moottori käynnistyy
-  laskemalla liikkeitä heti alusta alkaen.
-  </p>
-  <p>
-  Osiossa <term>Time mode </term> voit asettaa ajastuksen, jota käytetään
-  moottori. Eri asetukset ovat mahdollisia täällä:
-  <ul>
-     <li><term> Aika + bonus</term> määrittää ajan koko
-     peli ja mahdollinen lisäys liikettä kohti (Fisher-kello). The
-     oletusarvo on 5 minuuttia per peli ja 10 sekunnin lisäys per peli
-     liikkua, joka on tavallinen asetus Blitz-peleissä. Huomaa, että
-     Mustavalko-ajat voidaan asettaa itsenäisesti. Tämä mahdollistaa
-     asettaaksesi moottorille lyhyen ajan ja antamaan pidemmän ajan
-     ajatteluaikaa pelaajalle ja näin vahvistaen
-     pelaajat analysoivat mahdollisuuksia heikentäen samalla moottoreita
-     kyvyt, jos <term> Pysyvä ajattelu </term> on pois päältä (katso
-     alla).
-     </li>
-
-     <li><term> Kiinteä syvyys </term> ei aseta peliaikaa, mutta
-     syvyys, jonka moottori laskee puoliliikkeessä. Kuten tämä
-     poistaa käytöstä mahdollisuuden laskea syvemmälle tarvittaessa
-     tietokone ei näe tiettyjä kavereita ja yhdistelmiä, moottoria
-     voi pelata heikommin ja tarjota siten paremman kumppanin harjoitteluun
-     tarkoituksiin.
-     <p>
-     <b>Huom</b>: Jotkut, erityisesti kaupalliset, moottorit tarjoavat myös
-     heikentää vahvuuttaan Elon yksiköissä. Todennäköisesti tämä tarjoaa a
-     sopivampi algoritmi kuin hakusyvyyden rajoittaminen. scidCommunityssa
-     tällaisia pelejä tarjotaan myös nimellä <a TacticalGame>Taktiset pelit </a>
-     vapaata Phalanx-moottoria vastaan.
-     </p>
-     </li>
-
-     <li><term>Nodes</term> on samanlainen kuin hakusyvyyden rajoittaminen,
-     mutta tässä moottorin täytyy liikkua tietyn arvioinnin jälkeen
-     paikkojen määrä. (Oletusarvo on 10 000.)
-     </li>
-
-     <li><term> Sekuntia liikettä kohden </term> antaa moottorin käyttää
-     korkeintaan tietyn ajan tietyssä paikassa. Jotkut
-     moottorit liikkuvat nopeammin tietyissä olosuhteissa, mutta ne toimivat
-     älä ylitä tässä asetettua aikarajaa. Kuten <term> Kiinteä syvyys </term>
-     ja <term>Nodes</term> tämä rajoittaa myös moottorien pelaamista
-     vahvuus, mutta antaa myös melko herkän pelin.
-     </li>
-  </ul>
-  </p>
-  <p>
-  Vakavat pelit voivat alkaa nykyisestä laudan asennosta, jos laatikko
-  <term> Aloita nykyisestä sijainnista </term> on valittu. Tämä mahdollistaa
-  esim. pelataksesi määriteltyjä keskimmäisiä pelipaikkoja, jotka syntyvät an
-  avaaminen.
-  </p>
-  <p>
-  <term> Pysyvä ajattelu </term> (joskus kutsutaan myös pohtimiseksi)
-  antaa moottorin laskea pelaajien aikaa. Jos ei ole valittuna,
-  moottori lopettaa sijainnin analysoinnin, jos pelaaja saa liikkeen.
-  Jos peli on asetettu kiinteäksi ajaksi siirtoa kohti, tämä heikentää peliä
-  moottori. Toisaalta moottori saattaa liikkua välittömästi, jos
-  pelaaja teki liikkeen, joka analysoi pelaajien aikaa.
-  </p>
-  <p>
-  <term>Valmentaja katselee</term> avaa vuoropuhelun ja tarjoutuu ottamaan vastaan
-  takaisinsiirto, jos pelaaja teki virheen (moottoreiden takia
-  arvio hänen viimeisestä liikkeestään).
-  </p>
-  <p>
-  Aukkojen koulutukseen <term>Erityinen aukko </term> voi olla
-  tarkistettu. Alla olevasta listasta voit valita avauksen, jonka haluat pelata. The
-  Pelaajan tulee sitten seurata valittua linjaa, muuten scidCommunity kysyy
-  jos siirto pitäisi ottaa takaisin.
-  </p>
-
-  <p>
-  Kun olet asettanut kaikki pelin parametrit ja painanut Play
-  -painiketta, scidCommunity asettaa vastustajan moottorin näyttämään kellot ja
-  aloita peli. Pelaaja ei saa tehdä liikettä ennen kelloa
-  näkyviin. Huomaa, että shakkimoottorin käynnistyminen saattaa kestää jonkin aikaa
-  käynnistä ja alusta kunnolla.
-  </p>
-
-  <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
-
-
 set helpTitle(U,TacticsTrainer) "Koulutus: Taktiikka"
 set helpText(U,TacticsTrainer) {<h1> Koulutus: Tactics </h1>
   <p>
@@ -4770,8 +4498,7 @@ set helpText(U,FindBestMove) {<h1> Harjoittelu: Löydä paras liike </h1>
   <p>
   Kun kirjoitat pelejä shakkimoottorilla, se voi etsiä
   taktiset mahdollisuudet pelissä. Tämä voidaan saavuttaa asettamalla
-  <term>Merkitse taktinen harjoitus </term> <a
-  Analysis>Annotation</a> -ikkunassa, joka on käytettävissä analyysistä. Tapauksessa a
+  <term>Merkitse taktinen harjoitus </term>. Tapauksessa a
   Jos taktinen tilaisuus löytyy, scidCommunity merkitsee pelin
   <term>T</term> -lippu (Tactics) ja lisää erityinen kommentti, joka on
   arvioitu tässä harjoituksessa.
@@ -5182,8 +4909,7 @@ set helpText(U,HardwareConfig) {<h1>Ulkoisen laitteiston liittäminen </h1>
   <ul>
      <li><term> Moottorin komento</term>: Ohjelman nimi, joka on
      käytettäväksi kuljettajan moottorina. Täysin pätevä nimi voi olla
-     vaaditaan, kuten <name Analysis
-     List> shakkimoottorin </a> kokoonpanossa. (Esi. DGT-ohjainmoottori Linuxissa
+     vaaditaan, kuten <a Engine> shakkimoottorin </a> kokoonpanossa. (Esi. DGT-ohjainmoottori Linuxissa
      Järjestelmää kutsutaan yleensä nimellä <term>dgtdrv2.i686</term>.)
      </li>
      <li><term> Moottoriparametri </term>: Tässä kentässä annettu teksti
@@ -5380,48 +5106,6 @@ set helpText(U,InputEngine) {<h1> Input Moottorin ajurikonsoli </h1>
    </p>
 
 
-  <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
-
-
-set helpTitle(U,ReviewGame) "Pelin arvostelu"
-set helpText(U,ReviewGame) {<h1> Pelin arvosteleminen </h1>
-   <p>
-	Tämä ominaisuus on suunniteltu pelin tutkimiseen, mikä tarkoittaa, että sinun pitäisi
-	yritä arvata ottelun aikana pelatut liikkeet. Joten avaat ensin a
-	peli mistä tahansa scidCommunityn tukikohdasta ja syötä tämä toiminto komennolla
-	<b>Tarkista peli </b> <b>Play</b> -valikossa.  Kuten yleensä, pelaamaan
-	Mustalla, käännä lauta ensin (pelaat aina alareunasta
-	lauta).
-   </p>
-	<p>
-	Tehokas harjoittelu edellyttää seuraavia asetuksia
-	pois käytöstä:
-	<ul>
-		<li>Näytä viimeinen liike (Asetukset / Liikkeet / Korosta viimeinen liike) </li>
-		<li>Näytä seuraava siirto (Asetukset / Pelitiedot / Piilota seuraava siirto)</li>
-		<li>PGN-ikkuna </li>
-	</p>
-Prosessi on seuraava:
-<ul>
-<li> - moottorit pohtivat pelin aikana pelattua liikettä </li>
-<li> - moottori pohtii sijaintia ja löytää parhaan liikkeen </li>
-<li> - käyttäjä saa sitten tehdä siirtonsa </li>
-<li> - moottori pohtii käyttäjän pelaamaa liikkeellä </li>
-</ul>
-Jos käyttäjän tekemä siirto on joko todellisuudessa pelattu siirto
-pelin aikana tai moottorin valitseman liikkeen tai liikkeen, jonka tulos on
-on lähellä parasta moottorin löytämää liikettä (käyttäen marginaalivirhettä
-käyttäjän määrittelemä), siirtoa pidetään hyvänä. Jos
-käyttäjä on eri mieltä moottorin kanssa, hän voi käyttää <b>pidennettyä aikaa </b>
--painiketta saadaksesi vahvistuksen moottorin analyysistä.
-<p>
-<b>Huomioitavaa:</b> 
-<ul>
-<li>- Puoli on valittava ennen pelin tarkistamista </li>
-<li> - Käyttäjä pelaa aina laudan alaosasta </li>
-</ul>
-</p>
   <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
 }
 

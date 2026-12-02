@@ -345,6 +345,22 @@ proc exportOptions {exportType} {
     grid $w.o.nullMoves -row 8 -column 0 -sticky w
     ttk::checkbutton $w.o.diagrams -variable exportFlags(diagrams) -offvalue 0 -onvalue 1 -textvar ::tr(Diagram)
     grid $w.o.diagrams -row 9 -column 0 -sticky w
+
+    # Line-ending choice for PGN export
+    ttk::frame $w.o.eol
+    ttk::label $w.o.eol.l -text "[tr OptionsExportEol]:"
+    ttk::combobox $w.o.eol.c -state readonly -width 8 \
+        -values [list [tr OptionsExportEolNative] "CRLF" "LF"] \
+        -textvariable ::exportEolDisplay
+    pack $w.o.eol.l $w.o.eol.c -side left -padx "0 5"
+    grid $w.o.eol -row 10 -column 0 -sticky w
+
+    # Initialize the display from the stored value and map the selection back.
+    set ::exportEolValues {native crlf lf}
+    set _eolIdx [lsearch -exact $::exportEolValues $exportFlags(eol)]
+    if {$_eolIdx < 0} { set _eolIdx 0 }
+    set ::exportEolDisplay [lindex [list [tr OptionsExportEolNative] CRLF LF] $_eolIdx]
+    bind $w.o.eol.c <<ComboboxSelected>> { set exportFlags(eol) [lindex $::exportEolValues [%W current]] }
   }
 
   pack [ttk::frame $w.b] -side top -fill x
@@ -432,7 +448,8 @@ proc exportGames {selection exportType} {
       -space $::pgn::moveNumberSpaces -symbols $exportFlags(symbols) \
       -indentC $exportFlags(indentc) -indentV $exportFlags(indentv) \
       -column $exportFlags(column) -noMarkCodes $exportFlags(stripMarks) \
-      -convertNullMoves $exportFlags(convertNullMoves) {*}$diagramArgs
+      -convertNullMoves $exportFlags(convertNullMoves) \
+      -eol $exportFlags(eol) {*}$diagramArgs
   } err]} {
       closeProgressWindow
       tk_messageBox -title "Export Error" -icon error -message "Error exporting to $exportType: $err"
@@ -663,6 +680,7 @@ proc nameEditor {} {
   pack $w.g -side top -fill x
   ttk::label $w.g.fromL -textvar ::tr(NameEditReplace:) -font font_Bold -anchor e
   ttk::entry $w.g.fromE -width 40 -textvariable editName
+  catch {::utils::tooltip::Set $w.g.fromE [tr NameEditWildcard]}
   ttk::entry $w.g.fromD -width 15 -textvariable editDate \
     -validate key -validatecommand [list ::validate::date %P]
   grid $w.g.fromL -row 0 -column 1 -sticky e
@@ -684,11 +702,15 @@ proc nameEditor {} {
       $w.g.rtype.menu add radiobutton -variable editNameRType -label $m
   }
 
+  ttk::label $w.g.hint -textvar ::tr(NameEditWildcard) -font font_Small \
+      -anchor w -justify left -wraplength 360
+  grid $w.g.hint -row 2 -column 1 -columnspan 2 -sticky w
+
   ttk::label $w.g.title -textvar ::tr(NameEditMatches) \
       -font font_Bold
 
-  grid $w.g.title -row 2 -column 1 -columnspan 2 -sticky n
-  grid $w.g.list -row 3 -column 1 -rowspan 9 -columnspan 2 -sticky e
+  grid $w.g.title -row 3 -column 1 -columnspan 2 -sticky n
+  grid $w.g.list -row 4 -column 1 -rowspan 9 -columnspan 2 -sticky e
 
   updateMatchList $w.g.list "" 9 editName "" w
 
@@ -782,7 +804,7 @@ proc gameSave { gnum } {
   if {$gnum == 0} {
     wm title $w "scidCommunity: [tr GameAdd]"
     pack [ttk::frame $w.refdb] -side top -fill x -pady {0 10}
-    CreateSelectDBWidget "$w.refdb" "gameSave_toBase" [sc_base current] 0
+    CreateSelectDBWidget "$w.refdb" "gameSave_toBase" [sc_base current] 0 0
   } else {
     wm title $w "scidCommunity: [tr GameReplace]"
   }
@@ -921,7 +943,7 @@ proc gameSave { gnum } {
   grid $f.brtype -row 9 -column 1 -sticky w
   grid $f.beloentry -row 9 -column 2 -sticky w
 
-  ttk::label $f.ecolabel -text "ECO Code:"
+  ttk::label $f.ecolabel -textvar ::tr(ECOCode:)
   ttk::entry $f.ecoentry -width 6 -textvariable eco
   grid $f.ecolabel -row 10 -column 0 -sticky w
   grid $f.ecoentry -row 10 -column 1 -sticky w
@@ -932,7 +954,7 @@ proc gameSave { gnum } {
   grid $f.title -row 0 -column 8 -sticky w  -padx "10 0"
   grid $f.list -row 1 -column 8 -rowspan 9 -sticky nw -padx "10 0"
 
-  ttk::labelframe .save.extrafr -text "Extra Tags: (example format: Annotator \"Anand, V\") "
+  ttk::labelframe .save.extrafr -text [tr SaveExtraTagsHint]
   ttk::frame .save.extra
   ttk_text .save.extra.text -height 4 -width 40 -wrap none
   autoscrollBars y .save.extra .save.extra.text
@@ -1066,6 +1088,7 @@ proc helpAbout {} {
   append str "Copyright (C) 2009-2026 Fulvio Benini\n"
   append str "Copyright (C) 2018-2026 Uwe Klimmek\n"
   append str "Copyright (C) 2026 Venkat Krishnamurthy\n"
+  append str "Copyright (C) 2026 Tommaso Bergamasco\n"
   append str "Copyright (C) 2026 David Crandall\n"
   append str "Copyright (C) 2025-2026 Hugh Whelan\n"
   append str "\nhttps://github.com/whelanh/scidCommunity\n"

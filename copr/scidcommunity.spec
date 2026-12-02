@@ -1,10 +1,10 @@
 # Commit hash from github branch
 # (the macros must be defined before Release uses shortcommit)
-%global commit 6c2b4f89ce67f41ab7375fe1f1b01e1afae1515b
+%global commit 447325d3768b315ec2643566b0e6d62d43755418
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 Name:           scidcommunity
-Version:        5.1.4.62
+Version:        5.1.4.80
 Release:        3.git%{shortcommit}%{?dist}
 Summary:        Chess database application with play and training functionality
 
@@ -68,6 +68,42 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.whel
 %{_metainfodir}/io.github.whelanh.scidCommunity.appdata.xml
 
 %changelog
+* Mon Nov 30, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-80
+- "Header search across multiple DBs; Woodpecker refinements; Import from ChessBase files"
+* Sat Nov 28, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-79
+- "More Woodpecker options; translations; fixes"
+* Fri Nov 27, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-78
+- "Add position search to the headless API"
+* Thu Nov 26, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-77
+- "Woodpecker focus fix"
+* Thu Nov 26, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-76
+- "Woodpecker refinements; 3 new themes"
+* Tue Nov 24, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-75
+- "Improved language translations; bug fixes"
+* Sun Nov 22, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-74
+- "Danish translation added by eborgbjerg; assign engines to Engine Windows"
+* Sat Nov 21, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-73
+- "New Woodpecker training method feature under the Play menu"
+* Thu Nov 19, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-72
+- "CQL tabbed query builder; database load speed up"
+* Wed Nov 18, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-71
+- "Variations Window shows only 1 plie if Hide Next Move is on"
+* Wed Nov 18, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-70
+- "Board Screenshot includes user drawn arrows, squares; CQL fix for variations"
+* Tue Nov 17, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-69
+- "CQL search; Board Screenshot; Game Review refinements, etc."
+* Mon Nov 16, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-68
+- "new search sequence search capability; elo calibration"
+* Sun Nov 15, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-67
+- "Tree View speed; load last mask; epd rework; cleanup"
+* Sat Nov 14, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-66
+- "Engine line display enhancement; misc. refinements"
+* Fri Nov 13, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-65
+- "CTG to .obr converter; various refinements"
+* Thu Nov 12, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-64
+- ".obr reader; PGN options; various fixes"
+* Thu Nov 12, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-63
+- "Game Review and epd analysis enhancements"
 * Wed Nov 11, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-62
 - "New Lichess Study uploader; retire Analysis Engine window"
 * Mon Nov 9, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-60

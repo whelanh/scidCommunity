@@ -52,6 +52,7 @@ array set ::EN {
     ReviewVarCp             {Variation margin (cp)}
     ReviewMoveWait          {Wait for the review depth}
     ReviewMovetime          {Time cap (ms)}
+    ReviewCloudEval         {Cloud pre-pass}
     ReviewFromPreset        {%s (from engine preset)}
     ReviewProgress          {Reviewing position %s of %s}
     ReviewWaitForDepth      {Waiting for depth %s}
@@ -80,14 +81,15 @@ proc tr {tag} {
     if {[info exists ::EN($tag)]} { return $::EN($tag) }
     return $tag
 }
-# The keys that must be in every language file: the fifteen above are Scid's
-# already, and the rest are the assertion at the end of this file.
+# The keys that must be in every language file: the ones above that Scid already
+# carried, and the review's own, which the assertion at the end of this file
+# checks in every catalogue.
 set ::NEWKEYS {
     ReviewGameButton ReviewGameButtonTooltip ReviewMoveButton
     ReviewMoveButtonTooltip ReviewSettings ReviewSettingsTooltip
     ReviewVarLines ReviewVarCp
     ReviewMoveWait ReviewMovetime ReviewFromPreset ReviewProgress
-    ReviewWaitForDepth ReviewFailed
+    ReviewWaitForDepth ReviewFailed ReviewCloudEval
     ReviewCoach ReviewCoachProgress ReviewWriting ReviewCoachSettings
     ReviewCoachNoModel ReviewCoachKept ReviewCoachDiscarded
     ToolsWhatThreat ToolsWhatThreatTooltip
@@ -282,15 +284,21 @@ puts "what the settings dialog holds"
 
 # The dialog owns twelve settings. Threads and Hash are not among them: they
 # belong to the engine preset (#382), and a second place to set them is a second
-# place to get them wrong. The dialog shows them, read-only, from the preset.
+# place to get them wrong. Nor is the cloud pre-pass switch: it moved to the
+# engine configuration, where a browsing preset and a verdict preset can answer
+# differently.
 ::review::reset
 set s [::reviewui::settings]
-checkEq "twelve rows, no threads, no hash" [dict keys $s] \
+checkEq "twelve rows, no threads, no hash, no pre-pass switch" [dict keys $s] \
     {mpv depth movetime var_lines var_cp move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier}
 checkEq "at their defaults" [dict get $s depth] 18
 checkEq "with no time cap of its own" [dict get $s movetime] 0
 checkEq "and mpv with them" [dict get $s mpv] 3
 checkEq "the coach off unless it is asked for" [dict get $s coach] 0
+# A retired setting is not a setting with a default of 0: the dialog must not read
+# one at all, or the pass would consult a value no row can change.
+checkEq "the pre-pass switch is gone from the dialog" \
+    [dict exists $s cloud_eval] 0
 # The verifier is off by default: today's behaviour exactly, and the labels are
 # written as the search produced them.
 checkEq "and no verifier engine" [dict get $s verifier] ""
@@ -501,18 +509,15 @@ puts "the keys every language file must carry"
 # Scid ships one file per language, and a string that reaches only English
 # leaves every other user with an English button in a translated window. The
 # check is written from ::NEWKEYS so the list here cannot drift from the module,
-# and the file list is read from the tree so a new language file fails loudly
-# instead of being silently untranslated.
+# and the codes come from addLanguage so a new catalogue is checked without
+# editing this test. The files on disk are compared with that list, so a file
+# added without registering it fails loudly instead of being silently ignored.
 set langDir [file join $root tcl lang]
-set langCodes [dict create \
-    english.tcl E    czech.tcl C      deutsch.tcl D    francais.tcl F \
-    greek.tcl G      hungary.tcl H    italian.tcl I    nederlan.tcl N \
-    norsk.tcl O      polish.tcl P     portbr.tcl B     russian.tcl R \
-    serbian.tcl Y    spanish.tcl S    suomi.tcl U      swedish.tcl W \
-    chinese.tcl M    turkish.tcl T    SerbCyr.tcl J    japanese.tcl A \
-    romanian.tcl L   hebrew.tcl V     swahili.tcl Z    hindi.tcl h \
-    ukrainian.tcl Q  bengali.tcl b    korean.tcl k     bulgarian.tcl g \
-    catalan.tcl K]
+source [file join $root tests tcl lang_registry.tcl]
+set langCodes [dict create]
+foreach pair [languageCatalogues $root] {
+    dict set langCodes [lindex $pair 1] [lindex $pair 0]
+}
 # Not language files: the tools that maintain them.
 set langTools {checklangs.tcl propagatelang.tcl removedeadlang.tcl removetoken.tcl}
 set langOnDisk {}

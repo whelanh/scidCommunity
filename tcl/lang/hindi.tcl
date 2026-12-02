@@ -61,8 +61,6 @@ menuText h EditFirst "पहले बदलाव करें" 5 \
   {सूची में प्रथम स्थान पाने के लिए किसी विविधता को बढ़ावा दें}
 menuText h EditMain "मेन लाइन में विविधता को बढ़ावा दें" 21 \
   {किसी भिन्नता को मुख्य पंक्ति बनाने के लिए प्रचारित करें}
-menuText h EditTrial "विविधता का प्रयास करें" 0 \
-  {बोर्ड पर किसी विचार का परीक्षण करने के लिए परीक्षण मोड प्रारंभ/बंद करें}
 menuText h EditStrip "पट्टी" 3 {इस गेम से टिप्पणियाँ या विविधताएँ हटाएँ}
 menuText h EditUndo "पूर्ववत" 0 {अंतिम गेम परिवर्तन पूर्ववत करें}
 menuText h EditRedo "फिर से करना" 0 {अंतिम गेम परिवर्तन फिर से करें}
@@ -123,10 +121,13 @@ menuText h PlayTournament "टूर्नामेंट खेलें..." 0 
 # Search Menu:
 menuText h Search "खोज" 0
 menuText h SearchReset "फ़िल्टर रीसेट करें" 0 {फ़िल्टर को रीसेट करें ताकि सभी गेम शामिल हो जाएं}
+menuText h SearchResetAll "सभी खुले डेटाबेस में फ़िल्टर रीसेट करें" 0 {प्रत्येक खुले डेटाबेस के फ़िल्टर में प्रत्येक गेम को शामिल करें}
 menuText h SearchNegate "नकारात्मक फ़िल्टर" 0 {केवल बहिष्कृत खेलों को शामिल करने के लिए फ़िल्टर को अस्वीकार करें}
 menuText h SearchCurrent "वर्तमान बोर्ड..." 0 {वर्तमान बोर्ड स्थिति खोजें}
 menuText h SearchHeader "हेडर..." 0 {हेडर (खिलाड़ी, घटना, आदि) जानकारी द्वारा खोजें}
 menuText h SearchMaterial "सामग्री/पैटर्न..." 0 {सामग्री या बोर्ड पैटर्न खोजें}
+menuText h SearchMoves "चाल..." 0 {मुख्य लाइन में चालों का क्रम खोजें}
+menuText h SearchCQL "CQL..." 0 {Chess Query Language क्वेरी से खोजें}
 menuText h SearchComments "टिप्पणियाँ खोजें..." 0 {वर्तमान फ़िल्टर में गेम की टिप्पणियाँ खोजें}
 menuText h SearchUsing "खोज फ़ाइल का उपयोग करना..." 0 {SearchOptions फ़ाइल का उपयोग करके खोजें}
 
@@ -206,14 +207,13 @@ menuText h ToolsTracker "टुकड़ा ट्रैकर"  6 {पीस �
 menuText h ToolsTraining "प्रशिक्षण"  0 {प्रशिक्षण उपकरण (रणनीति, उद्घाटन,...)}
 menuText h ToolsPlayVsEngine "प्ले बनाम इंजन"  0 {शतरंज इंजन के विरुद्ध एक खेल खेलें}
 menuText h ToolsTrainOpenings "उद्घाटन"  0 {प्रदर्शनों की सूची के साथ प्रशिक्षण लें}
-menuText h ToolsTrainReviewGame "खेल की समीक्षा करें"  0 {किसी गेम में खेली गई चालों का अनुमान लगाएं}
 menuText h ToolsTrainTactics "युक्ति"  0 {रणनीति हल करें}
-menuText h ToolsTrainCalvar "विविधताओं की गणना"  0 {विविधता प्रशिक्षण की गणना}
 menuText h ToolsTrainFindBestMove "सर्वोत्तम चाल खोजें"  0 {सर्वोत्तम चाल खोजें}
 menuText h ToolsTrainFics "FICS पर खेलें"  0 {freechess.org पर खेलें}
 menuText h ToolsEngineTournament "इंजन टूर्नामेंट"  0 {शतरंज इंजनों के बीच एक टूर्नामेंट शुरू करें}
 menuText h ToolsTimeAnalysis "समय विश्लेषण" 0 {वर्तमान गेम के लिए घड़ी का समय ग्राफ़ दिखाएँ}
 menuText h ToolsBookTuning "पुस्तक ट्यूनिंग" 0 {पुस्तक ट्यूनिंग}
+menuText h ToolsCtgConvert "CTG को OBR में बदलें..." 0 {ChessBase CTG पुस्तक को ओपनबुक रिच (.obr) पुस्तक में परिवर्तित करें}
 menuText h ToolsRapidAnnotate "स्कोर ग्राफ़ से एनोटेट करें" 0 {वर्तमान गेम में इंजन स्कोर ग्राफ़ के मूल्यांकन और एनोटेशन लिखें (Ctrl+Shift+A)}
 menuText h ToolsDownloadTWIC "TWIC गेम्स डाउनलोड करें" 0 {नवीनतम द वीक इन चेस (TWIC) गेम डाउनलोड करें}
 menuText h ToolsConnectHardware "हार्डवेयर कनेक्ट करें" 8 {बाहरी हार्डवेयर कनेक्ट करें}
@@ -248,6 +248,8 @@ menuText h ToolsExpFilterRTF "आरटीएफ फ़ाइल में फ�
 menuText h ToolsImportOne "एक पीजीएन गेम आयात करें..." 0 \
   {पीजीएन टेक्स्ट से गेम आयात करें}
 menuText h ToolsImportFile "पीजीएन फ़ाइलों से गेम आयात करें..." 7 {पीजीएन फ़ाइल(फ़ाइलों) से गेम आयात करें}
+menuText h ToolsConvertFolder "किसी फ़ोल्डर को स्किड डेटाबेस में कनवर्ट करें..." 0 \
+  {एक फ़ोल्डर में प्रत्येक पीजीएन और चेसबेस फ़ाइल से एक स्किड डेटाबेस बनाएं}
 menuText h FileImportRTF "आरटीएफ गेम आयात करें..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText h ToolsStartEngine1 "इंजन प्रारंभ करें 1" 13  {इंजन प्रारंभ करें 1}
@@ -257,6 +259,7 @@ menuText h ToolsCaptureBoard "वर्तमान बोर्ड कैप्
 # Play menu
 menuText h Play "खेल" 0
 menuText h LichessPuzzles "लाइकेस पहेलियाँ" 0 {लाइकेस पहेलियों को अंतःक्रियात्मक रूप से हल करें}
+menuText h Woodpecker "कठफोड़वा विधि" 0 {चक्रों में प्रशिक्षण की रणनीति: एक ही सेट, हर बार तेज़}
 
 # --- Correspondence Chess
 menuText h CCResign "इस्तीफ़ा देना" 1 {इस्तीफा दें (ईमेल के माध्यम से नहीं)}
@@ -273,6 +276,8 @@ translate h OptionsBGW {वर्गों के लिए बनावट क�
 translate h OptionsBoardGraphicsText {सफ़ेद और काले वर्गों के लिए ग्राफ़िक फ़ाइलें चुनें:}
 menuText h OptionsBoardNames "मेरे खिलाड़ियों के नाम..." 0 {मेरे खिलाड़ियों के नाम संपादित करें}
 menuText h OptionsExport "निर्यात" 0 {टेक्स्ट निर्यात विकल्प बदलें}
+menuText h OptionsExportPGNText "पीजीएन फ़ाइल पाठ" 0
+menuText h OptionsExportHTMLText "HTML फ़ाइल पाठ" 0
 menuText h OptionsFonts "फ़ॉन्ट्स" 0 {फ़ॉन्ट बदलें}
 menuText h OptionsFontsRegular "नियमित" 0 {नियमित फ़ॉन्ट बदलें}
 menuText h OptionsFontsMenu "मेनू" 0 {मेनू फ़ॉन्ट बदलें}
@@ -316,6 +321,7 @@ menuText h OptionsMovesGlossOfDanger "रंग कोडित खतरे क
 translate h OptionsGlistWheelRows {पंक्तियाँ प्रति पहिया पायदान}
 translate h OptionsMovesTreeDepth {डिफ़ॉल्ट ट्री विंडो चाल गहराई}
 translate h OptionsMovesEnginePvLength {इंजन पीवी डिस्प्ले लंबाई}
+translate h OptionsMovesEngineHistory {इंजन खोज इतिहास दिखाएँ}
 menuText h OptionsNumbers "संख्या स्वरूप" 0 {संख्या प्रारूप का चयन करें}
 menuText h OptionsTheme "विषय" 0 {इंटरफ़ेस का स्वरूप बदलें}
 menuText h OptionsWindows "खिड़कियाँ" 0 {विंडो विकल्प}
@@ -324,6 +330,7 @@ menuText h OptionsResources "संसाधन..." 0 {संसाधन फ़
 menuText h OptionsWindowsDock "डॉक खिड़कियाँ" 0 {डॉक विंडोज़ (पुनः आरंभ करने की आवश्यकता है)}
 menuText h OptionsWindowsSaveLayout "लेआउट सहेजें" 0 {लेआउट सहेजें}
 menuText h OptionsWindowsRestoreLayout "लेआउट पुनर्स्थापित करें" 0 {लेआउट पुनर्स्थापित करें}
+menuText h OptionsLayoutDefault "1 (डिफ़ॉल्ट)" 0
 menuText h OptionsWindowsShowGameInfo "खेल की जानकारी दिखाएँ" 0 {खेल की जानकारी दिखाएँ}
 menuText h OptionsWindowsAutoLoadLayout "पहला लेआउट स्वतः लोड करें" 0 {स्टार्टअप पर पहला लेआउट ऑटो लोड करें}
 menuText h OptionsECO "ईसीओ फ़ाइल" 7 {ईसीओ वर्गीकरण फ़ाइल लोड करें}
@@ -458,10 +465,10 @@ translate h LichessPuzzlesHintMsg {%s पर अंश देखें.}
 translate h LichessPuzzlesSolutionMsg {समाधान:\n%s}
 translate h LichessPuzzlesDifficulty {कठिनाई:}
 translate h LichessPuzzlesDiffEasiest {सबसे आसान}
-translate h LichessPuzzlesDiffEasiestThenNormal {सबसे आसान, फिर सामान्य}
-translate h LichessPuzzlesDiffNormal {सामान्य}
-translate h LichessPuzzlesDiffNormalThenHardest {सामान्य, फिर सबसे कठिन}
-translate h LichessPuzzlesDiffHardest {मुश्किल}
+translate h LichessPuzzlesDiffEasier {आसान}
+translate h LichessPuzzlesDiffNormal {समान्य}
+translate h LichessPuzzlesDiffHarder {कठिन}
+translate h LichessPuzzlesDiffHardest {सबसे कठिन}
 translate h LichessPuzzlesColor {इस प्रकार खेलें:}
 translate h LichessPuzzlesNextColor {अगला पहेली रंग:}
 translate h LichessPuzzlesSideToMove {स्थानांतरित करने के लिए पक्ष}
@@ -476,6 +483,233 @@ translate h LichessPuzzlesClock {घड़ी}
 translate h LichessPuzzlesRated {रेटेड}
 translate h LichessPuzzlesGame {खेल}
 translate h LichessPuzzlesNoNew {इन सेटिंग्स के लिए कोई नई पहेली नहीं मिली।\n\nथीम, कठिनाई या पहेली का रंग बदलने का प्रयास करें।}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate h WoodpeckerTitle {कठफोड़वा विधि}
+translate h WoodpeckerColName {तय करना}
+translate h WoodpeckerColExercises {अभ्यास}
+translate h WoodpeckerColCycle {चक्र}
+translate h WoodpeckerColProgress {यह चक्र}
+translate h WoodpeckerColLast {पिछला सत्र}
+translate h WoodpeckerColDays {दिन}
+translate h WoodpeckerColTime {समाधान का समय}
+translate h WoodpeckerColResults {हल/विफल}
+translate h WoodpeckerColPct {अंक}
+translate h WoodpeckerColDate {तारीख}
+translate h WoodpeckerColDuration {अवधि}
+translate h WoodpeckerColPoints {अंक}
+translate h WoodpeckerNew {नया सेट...}
+translate h WoodpeckerOpenDatabase {पहेली डेटाबेस खोलें}
+translate h WoodpeckerTrain {रेलगाड़ी}
+translate h WoodpeckerEvaluate {मूल्यांकन करना...}
+translate h WoodpeckerStats {आंकड़े}
+translate h WoodpeckerDelete {मिटाना}
+translate h WoodpeckerContinue {जारी रखें (प्रवेश करें)}
+translate h WoodpeckerSessionOptions {सत्र}
+translate h WoodpeckerAutoPause {प्रत्येक व्यायाम के बाद रुकें}
+translate h WoodpeckerNoIdlePause {निष्क्रिय होने पर रुकें नहीं (घड़ी चलती रहती है)}
+translate h WoodpeckerPausedAfter {अभ्यास के बाद रुका. समाधान के माध्यम से आगे बढ़ें, फिर जारी रखें (एंटर) दबाएँ।}
+translate h WoodpeckerPause {विराम}
+translate h WoodpeckerResume {फिर शुरू करना}
+translate h WoodpeckerEnd {सत्र समाप्त}
+translate h WoodpeckerNoSets {अभी तक कोई सेट नहीं: स्किड के साथ शामिल पहेलियों से शुरुआत करने के लिए, Lichess से अधिक डाउनलोड करने के लिए, या पीजीएन पुस्तक का उपयोग करने के लिए नया सेट दबाएं।}
+translate h WoodpeckerUnrated {%d में से %d व्यायामों में कोई नहीं है ! /!! अंक: उन बोनस को अर्जित करने के लिए सेट का मूल्यांकन करें (पहले के सत्र भी दोबारा बनाए गए हैं)।}
+translate h WoodpeckerCycleOver {चक्र %d पूरा हो गया है। %s तक आराम करें, फिर अगला चक्र शुरू होता है, आधे दिनों के साथ।}
+translate h WoodpeckerCycleLine {चक्र %d: %d/%d हो गया, %d नियोजित दिन, समय सीमा %s।}
+translate h WoodpeckerQuotaLine {आज: %d में से %d व्यायाम।}
+translate h WoodpeckerQuotaRaised {आप थोड़ा पीछे हैं: आज का लक्ष्य है %d के बजाय %d.}
+translate h WoodpeckerDeadlineMoved {ब्रेक के बाद समय सीमा %d दिन बढ़कर %s हो गई; दैनिक लक्ष्य %d है।}
+translate h WoodpeckerOverStretch {चक्र अपनी नियोजित लंबाई से दोगुना तक पहुंच गया है: समय सीमा %s पर बनी हुई है और दैनिक लक्ष्य %d है।}
+translate h WoodpeckerDeleteAsk {सेट "%s" को उसके डेटाबेस और आँकड़ों के साथ हटाएँ?}
+translate h WoodpeckerNewTitle {नया कठफोड़वा सेट}
+translate h WoodpeckerName {नाम}
+translate h WoodpeckerFromLichess {Lichess से पहेलियाँ}
+translate h WoodpeckerFromPuzzles {स्किड के साथ शामिल पहेलियाँ (श्रेणीबद्ध Lichess पहेलियाँ)}
+translate h WoodpeckerAdvanced {विकसित}
+translate h WoodpeckerUseLichess {शामिल सेट के बजाय Lichess से पहेलियाँ प्राप्त करें}
+translate h WoodpeckerPicking {पहेलियाँ चुनना...}
+translate h WoodpeckerShortAsk {केवल %d की %d स्किड के साथ शामिल पहेलियों में से आपके स्तर पर पूछी गई पहेलियाँ छोड़ दी जाती हैं।
+
+अन्य डाउनलोड करें %d लाइकेस से?
+
+नहीं: सेट पाई गई पहेलियों से बनाया गया है।}
+translate h WoodpeckerNoPuzzles {इस स्तर, विषय और पक्ष के लिए कोई पहेली नहीं बची है।}
+translate h WoodpeckerCount {अभ्यास}
+translate h WoodpeckerDifficulty {कठिनाई}
+translate h WoodpeckerTheme {विषय}
+translate h WoodpeckerThemeMix {मिश्रित (अनुशंसित)}
+translate h WoodpeckerColor {ओर}
+translate h WoodpeckerColor_both {दोनों}
+translate h WoodpeckerColor_white {सफ़ेद}
+translate h WoodpeckerColor_black {काला}
+translate h WoodpeckerToken {Lichess टोकन}
+translate h WoodpeckerFromFile {पीजीएन या स्किड डेटाबेस (उदाहरण के लिए एक किताब)}
+translate h WoodpeckerFileHelp {प्रत्येक खेल जो एक सेट-अप स्थिति से शुरू होता है वह एक अभ्यास बन जाता है: इसकी मुख्य पंक्ति समाधान है, विविधताओं को नजरअंदाज कर दिया जाता है। लेखक का ! और !! रखे गए हैं.}
+translate h WoodpeckerDays1 {पहला चक्र (दिन)}
+translate h WoodpeckerRestDays {चक्रों के बीच आराम करें (दिन)}
+translate h WoodpeckerDaysHelp {प्रत्येक बाद के चक्र को पिछले चक्र के आधे दिन मिलते हैं: इसका उद्देश्य प्रत्येक चक्र को हल करने का समय आधा करना है।}
+translate h WoodpeckerLoad {लगभग %d प्रतिदिन %d दिनों तक व्यायाम करता है।}
+translate h WoodpeckerLoadOneDay {सभी %d व्यायाम एक ही दिन में।}
+translate h WoodpeckerLoadLeft {के बारे में %d के लिए एक दिन व्यायाम करें %d दिन शेष।}
+translate h WoodpeckerCircle {इनर सर्कल...}
+translate h WoodpeckerCircleTitle {इनर सर्कल}
+translate h WoodpeckerCircleIntro {पूरे सेट के लिए पर्याप्त समय नहीं? केवल इसके पहले अभ्यास ही रखें: वे आपका चक्र बन जाते हैं, सामान्य आराम के दिनों और आँकड़ों के साथ, जितनी बार चाहें उतनी बार दोहराएँ। कुछ भी नहीं हटाया जाता है: अन्य अभ्यास तब तक प्रतीक्षा करते हैं जब तक आप यह तय नहीं कर लेते कि उनके साथ क्या करना है।}
+translate h WoodpeckerCircleSize {घेरे में व्यायाम}
+translate h WoodpeckerCircleOf {%d का}
+translate h WoodpeckerCircleDaysLeft {चक्र में शेष दिन %d}
+translate h WoodpeckerCircleDaysNext {चक्र के लिए दिन %d}
+translate h WoodpeckerCircleRest {अन्य %d व्यायाम:}
+translate h WoodpeckerCircleKeep {उन्हें इस सेट में बंद करके रखें}
+translate h WoodpeckerCircleMove {अब उन्हें एक नए सेट पर ले जाएं}
+translate h WoodpeckerCircleGive {उन्हें शामिल पहेलियों में वापस दें}
+translate h WoodpeckerCircleKeepHelp {अनुशंसित। वे सेट पर अपने साथ रहते हैं! और !! और चक्र से बाहर रह जाते हैं। उन्हें बाद में इनर सर्कल से खोलें...: फिर वे सर्कल के बाद आते हैं।}
+translate h WoodpeckerCircleMoveHelp {वे अपना स्वयं का एक समूह बन जाते हैं, अपने स्वयं के समय पर प्रशिक्षित होते हैं; यह सेट केवल वृत्त रखता है।}
+translate h WoodpeckerCircleGiveHelp {वे इस सेट को हमेशा के लिए छोड़ देते हैं, और एक नया सेट उन्हें फिर से आकर्षित कर सकता है। उन पर आपके आँकड़े कायम हैं।}
+translate h WoodpeckerCircleOpenNow {यह चक्र वृत्त को समाप्त करता है, फिर %d खोले गए अभ्यासों के साथ आगे बढ़ता है। प्रत्येक बाद का चक्र उस क्रम को बनाए रखता है: पहले चक्र, फिर अन्य।}
+translate h WoodpeckerCircleOpenNext {चक्र %d से प्रत्येक चक्र में सभी %d अभ्यास होते हैं: पहले चक्र, फिर खुले हुए।}
+translate h WoodpeckerCircleNewName {नये सेट का नाम}
+translate h WoodpeckerCircleStart {चक्र प्रारंभ करें}
+translate h WoodpeckerCircleState {यह सेट एक आंतरिक चक्र को प्रशिक्षित करता है: पहला %d अभ्यास। अन्य %d बंद हैं। उनका क्या होना चाहिए?}
+translate h WoodpeckerCircleOpenHere {सर्कल के बाद, उन्हें इस सेट में खोलें}
+translate h WoodpeckerCircleOpenMove {उन्हें एक नए सेट में ले जाएँ}
+translate h WoodpeckerCircleOpenGive {उन्हें शामिल पहेलियों में वापस दें}
+translate h WoodpeckerCircleOpen {खुला}
+translate h WoodpeckerCircleGiveAsk {शामिल पहेलियों पर वापस %d अभ्यास दें? वे इस सेट को हमेशा के लिए छोड़ देते हैं (आपके आँकड़े बने रहते हैं), और एक नया सेट उन्हें फिर से आकर्षित कर सकता है।}
+translate h WoodpeckerCirclePart {%s, भाग 2}
+translate h WoodpeckerCircleNote {आंतरिक वृत्त: आप पहले %d अभ्यासों को प्रशिक्षित करते हैं; %d और भी लॉक हैं (इनर सर्कल...उन्हें खोलने के लिए)।}
+translate h WoodpeckerCircleNone {इस चक्र में आंतरिक चक्र के लिए बहुत कम व्यायाम हैं।}
+translate h WoodpeckerCircleMoved {%d अभ्यासों को नए सेट "%s" में स्थानांतरित कर दिया गया।}
+translate h WoodpeckerDanger {खतरा क्षेत्र}
+translate h WoodpeckerReset {सांख्यिकीय को रीसेट करें...}
+translate h WoodpeckerResetTitle {सांख्यिकीय को रीसेट करें}
+translate h WoodpeckerResetAsk {"%s" को चक्र 1 से फिर से शुरू करें, जैसे कि यह नया हो?
+
+आपके अब तक के आंकड़े (%d खेले गए अभ्यास) सेट के फ़ोल्डर में संग्रहीत हैं, हटाए नहीं गए हैं: "आंकड़े पुनर्स्थापित करें" उन्हें वापस लाता है। अभ्यास और उनके ! और !! वे जैसे हैं वैसे ही रहें. एक आंतरिक चक्र हटा दिया जाता है, इसलिए चक्र फिर से पूरा सेट हो जाता है।}
+translate h WoodpeckerResetDo {रीसेट करें}
+translate h WoodpeckerRestore {%s के आँकड़े पुनर्स्थापित करें...}
+translate h WoodpeckerRestoreAsk {%s पर अलग रखे गए आँकड़े वापस लाएँ?}
+translate h WoodpeckerRestoreSwap {वर्तमान (%d खेले गए अभ्यास) को उनके स्थान पर एक तरफ रख दिया गया है, ताकि आप वापस स्विच कर सकें।}
+translate h WoodpeckerCreate {बनाएं}
+translate h WoodpeckerBadNumber {मान्य संख्या नहीं: %s}
+translate h WoodpeckerNoDifficulty {कम से कम एक कठिनाई और अनेक अभ्यास चुनें।}
+translate h WoodpeckerDownloading {Lichess से पहेलियां डाउनलोड हो रही हैं...}
+translate h WoodpeckerBuilding {सेट का डेटाबेस बनाना...}
+translate h WoodpeckerCreateFailed {सेट नहीं बनाया जा सका:
+%s}
+translate h WoodpeckerCreated {सेट बनाया गया: %d अभ्यास।}
+translate h WoodpeckerFewer {लाइकेस ने दिया %d की %d पहेलियाँ माँगी गईं।}
+translate h WoodpeckerNoFile {%s पढ़ा नहीं जा सकता}
+translate h WoodpeckerSkipped {%d खेल छोड़ दिए गए (कोई सेट-अप स्थिति नहीं, या कोई चाल नहीं)।}
+translate h WoodpeckerMarksIncluded {कुंजी चलती है! और !! पहले से ही चिह्नित हैं, इसलिए आप शुरू कर सकते हैं। आप अभी भी इसके मेनू से अपने स्वयं के इंजन के साथ सेट का मूल्यांकन कर सकते हैं।}
+translate h WoodpeckerEvalRecommended {अब समीक्षा से इसका मूल्यांकन करें? पुरजोर अनुशंसा: यह प्रमुख चालों को चिह्नित करता है! और!!, जो बोनस अंक अर्जित करते हैं। प्रत्येक व्यायाम में लगभग एक सेकंड का समय लगता है और इसे बाद में भी किया जा सकता है।}
+translate h WoodpeckerLevel_easiest {सबसे आसान}
+translate h WoodpeckerLevel_easier {आसान}
+translate h WoodpeckerLevel_normal {सामान्य}
+translate h WoodpeckerLevel_harder {और जोर से}
+translate h WoodpeckerLevel_hardest {मुश्किल}
+translate h WoodpeckerEvalBusy {एक मूल्यांकन पहले से ही चल रहा है.}
+translate h WoodpeckerSomeAnnotated {एनोटेशन पहले से ही मौजूद हैं %d का %d व्यायाम. समीक्षा के साथ अन्य को पूरा करें, या समीक्षा के साथ सब कुछ अधिलेखित कर दें?}
+translate h WoodpeckerComplete {समीक्षा के साथ पूरा करें}
+translate h WoodpeckerOverwrite {समीक्षा के साथ अधिलेखित करें}
+translate h WoodpeckerAllAnnotated {सभी %d अभ्यास पहले से ही एनोटेट किए गए हैं, इसलिए समीक्षा वैकल्पिक है। समीक्षा के साथ लेखक के अंक अधिलेखित करें?}
+translate h WoodpeckerKeep {टिप्पणियाँ रखें}
+translate h WoodpeckerEvaluating {सेट का मूल्यांकन...}
+translate h WoodpeckerEvalPhase_deep {समीक्षा: समाधान खोजना}
+translate h WoodpeckerEvalPhase_shallow {समीक्षा करें: कौन सी चालें स्पष्ट हैं}
+translate h WoodpeckerEvalPhase_write {अंक लिखना}
+translate h WoodpeckerEvalDone {मूल्यांकन किया गया: %d व्यायाम; %d चालें चिह्नित! और %d चिह्नित !!, %d में से खोजने के लिए आगे बढ़ता है।}
+translate h WoodpeckerNoEngine {कोई यूसीआई इंजन कॉन्फ़िगर नहीं किया गया है (टूल्स > इंजन)।}
+translate h WoodpeckerEvalAsk {इस इंजन के साथ %d अभ्यास का मूल्यांकन करें:}
+translate h WoodpeckerOtherMode {एक अन्य प्रशिक्षण या खेल बोर्ड का उपयोग करना है।}
+translate h WoodpeckerDatabaseBusy {जब कोई अन्य गेम या प्रशिक्षण बोर्ड का उपयोग कर रहा हो तो सेट के डेटाबेस को नहीं पढ़ा जा सकता है। इसे समाप्त करें, फिर पुनः प्रयास करें।}
+translate h WoodpeckerDatabaseUnsaved {सेट के डेटाबेस में सहेजे न गए परिवर्तन हैं. जारी रखने से पहले उन्हें सहेजें या हटा दें.}
+translate h WoodpeckerNoSlot {सत्र के लिए कोई निःशुल्क डेटाबेस स्लॉट नहीं: डेटाबेस बंद करें और पुनः प्रयास करें।
+(%s)}
+translate h WoodpeckerRestAsk {बाकी दिन %s पर समाप्त होते हैं। फिर भी चक्र %d प्रारंभ करें?}
+translate h WoodpeckerUnratedShort {%d अभ्यासों का मूल्यांकन नहीं किया जाता: वहां केवल रेखा ही मायने रखती है।}
+translate h WoodpeckerRes1 {हल हो गया}
+translate h WoodpeckerRes2 {असफल}
+translate h WoodpeckerPacePer {प्रति व्यायाम}
+translate h WoodpeckerPaceTarget {लक्ष्य %s एस}
+translate h WoodpeckerCardStreak {धारी}
+translate h WoodpeckerCardPoints {अंक}
+translate h WoodpeckerCardDeadline {अंतिम तारीख}
+translate h WoodpeckerStreakSub {एक पंक्ति में साफ़ करें}
+translate h WoodpeckerPointsSub {संभव का}
+translate h WoodpeckerDaysLeft {दिन शेष}
+translate h WoodpeckerExercise {व्यायाम %d का %d}
+translate h WoodpeckerWhiteToMove {हिलने के लिए सफेद}
+translate h WoodpeckerBlackToMove {चलने के लिए काला}
+translate h WoodpeckerYourMove {अपनी चाल।}
+translate h WoodpeckerSolved {हल!}
+translate h WoodpeckerFailed {असफल।}
+translate h WoodpeckerPoints {+%s / %s}
+translate h WoodpeckerNoMarks {(मूल्यांकन नहीं किया गया: नहीं ! /!! बोनस अभी तक)}
+translate h WoodpeckerQuotaDone {आज का लक्ष्य पूरा हो गया! आगे बढ़ें, या सत्र समाप्त करें।}
+translate h WoodpeckerSolutionShown {बोर्ड या कार्ड पर समाधान डालें, फिर Enter दबाएँ।}
+translate h WoodpeckerPaused {रुका हुआ.}
+translate h WoodpeckerAutoPaused {रुका हुआ: दो मिनट तक कोई हलचल नहीं। दूर का समय मायने नहीं रखता.}
+translate h WoodpeckerSessionOver {सत्र ख़त्म}
+translate h WoodpeckerCycleComplete {चक्र %d पूरा!}
+translate h WoodpeckerSumDate {तारीख}
+translate h WoodpeckerSumDuration {अवधि}
+translate h WoodpeckerSumExercises {अभ्यास पूरा हुआ}
+translate h WoodpeckerSumPoints {%s में से %s अंक}
+translate h WoodpeckerSumAvg {प्रति व्यायाम औसत}
+translate h WoodpeckerSumQuota {आज का लक्ष्य}
+translate h WoodpeckerSumCompare {पिछले चक्र की तुलना में: %d तेज़, %d धीमा, %d त्रुटियाँ ठीक की गईं, %d नई त्रुटियाँ।}
+translate h WoodpeckerSumReview {समीक्षा करने के लिए: व्यायाम %s}
+translate h WoodpeckerCyclesTitle {साइकिल}
+translate h WoodpeckerSessionsTitle {सत्र}
+translate h WoodpeckerStatsNote {अंक मूल्यांकन के अंकों का उपयोग करते हैं %d। पहले के सत्रों को समान अंकों के साथ पुनः प्राप्त किया जाता है, इसलिए चक्रों की तुलना निष्पक्ष रूप से की जाती है।}
+translate h WoodpeckerNoData {अभी तक कोई चक्र नहीं}
+translate h WoodpeckerChartLegend {बार: हल करने का समय धराशायी: लक्ष्य (पिछला चक्र आधा)}
+translate h WoodpeckerTagline {एक ही सेट को बार-बार, हर बार तेजी से हल करें।}
+translate h WoodpeckerExit {सत्र छोड़ें}
+translate h WoodpeckerMore {अधिक व्यायाम}
+translate h WoodpeckerToday {आज}
+translate h WoodpeckerCycleShort {साइकिल %d}
+translate h WoodpeckerDaysPlanned {%d दिनों की योजना बनाई गई}
+translate h WoodpeckerExercisesShort {अभ्यास}
+translate h WoodpeckerDeadline {समय सीमा %s}
+translate h WoodpeckerHidden {समाधान यहां दिखाई देगा.}
+translate h WoodpeckerSumCycle {चक्र}
+translate h WoodpeckerTokenSave {सहेजें और जांचें}
+translate h WoodpeckerTokenCreate {एक टोकन बनाएं (स्कोप पहेली: पढ़ें)}
+translate h WoodpeckerTokenOk {✓ टोकन कार्य: %s।}
+translate h WoodpeckerTokenRating {पहेली रेटिंग %s।}
+translate h WoodpeckerTokenNoScope {इस टोकन में पहेली का अभाव है: पढ़ने का दायरा: ऊपर दिए गए लिंक के साथ एक बनाएं।}
+translate h WoodpeckerTokenInvalid {Lichess इस टोकन को नहीं जानता।}
+translate h WoodpeckerTokenUnchecked {टोकन की जाँच नहीं की जा सकी (कोई कनेक्शन नहीं?)। जैसा है वैसा ही उपयोग किया जायेगा.}
+translate h WoodpeckerTokenChecking {टोकन की जाँच हो रही है...}
+translate h WoodpeckerTokenMissing {कोई टोकन नहीं? यह ऊपर दर्ज की गई पहेली रेटिंग (Lichess प्रोफ़ाइल, पहेलियाँ) के साथ भी काम करता है। डाउनलोड धीमा है और आपके द्वारा Lichess पर पहले ही हल की गई पहेलियां सामने आ सकती हैं; एक टोकन के साथ यह तेज़ है।}
+translate h WoodpeckerPreset_automatic {स्वचालित (आसान)}
+translate h WoodpeckerPreset_standard {मानक (अनुशंसित)}
+translate h WoodpeckerPreset_challenge {चुनौतीपूर्ण}
+translate h WoodpeckerPreset_tough {कठिन (ज्यादातर आपके स्तर से ऊपर)}
+translate h WoodpeckerPreset_custom {रिवाज़...}
+translate h WoodpeckerPresetHelp_automatic {अधिकतर सरल युक्तियाँ, उन्हें एक बार में देखना: पुस्तक का पहला उद्देश्य।}
+translate h WoodpeckerPresetHelp_standard {एक चौथाई आसान, अधिकांश आपके स्तर के आसपास, कुछ कठिन - पुस्तक के आसान और मध्यवर्ती अनुभागों का अनुपात।}
+translate h WoodpeckerPresetHelp_challenge {मजबूत खिलाड़ियों के लिए, आपके स्तर के आसपास और ऊपर (पुस्तक के उन्नत अनुभाग की तरह)।}
+translate h WoodpeckerPresetHelp_tough {अधिकतर आपके स्तर से काफी ऊपर, उन मजबूत खिलाड़ियों के लिए जो आगे बढ़ना चाहते हैं।}
+translate h WoodpeckerPresetHelp_custom {प्रत्येक Lichess स्तर का हिस्सा स्वयं चुनें।}
+translate h WoodpeckerPresetRating {स्तर आपकी Lichess पहेली रेटिंग (%s) से संबंधित हैं।}
+translate h WoodpeckerPresetNoRating {स्तर आपकी Lichess पहेली रेटिंग से संबंधित हैं।}
+translate h WoodpeckerRatingAsk {आपकी Lichess पहेली रेटिंग}
+translate h WoodpeckerBadRating {अपनी Lichess पहेली रेटिंग (400-3200) दर्ज करें: यह आपके Lichess प्रोफ़ाइल पर, पहेलियाँ के अंतर्गत है।}
+translate h WoodpeckerPresetStated {स्तर आपके द्वारा दर्ज की गई रेटिंग (%s) से संबंधित हैं।}
+translate h WoodpeckerDataDir {कठफोड़वा विधि डेटा फ़ोल्डर (खाली: स्किड का अपना)}
+translate h WoodpeckerNoDataDir {वुडपेकर डेटा फ़ोल्डर नहीं मिल सका:\n%s\n\nक्या ड्राइव कनेक्ट है? फ़ोल्डर विकल्प > संसाधन में सेट है।}
+translate h WoodpeckerDataDirMove {%d वुडपेकर सेट पिछले डेटा फ़ोल्डर में हैं:\n%s\n\nउन्हें नए में ले जाएं?\n%s\n\nनहीं: नया फ़ोल्डर खाली शुरू होता है और सेट वहीं रहते हैं जहां वे हैं।}
+translate h WoodpeckerDataDirHasSets {नए डेटा फ़ोल्डर में पहले से ही %d सेट हैं (किसी अन्य कंप्यूटर से सिंक्रनाइज़?):\n%s\n\nScid उनका उपयोग करता है। पिछले फ़ोल्डर के सेट यहां रहते हैं:\n%s}
+
+# Board screenshot
+menuText h ToolsScreenshot "बोर्ड स्क्रीनशॉट" 0 \
+  {वर्तमान बोर्ड स्थिति को पीएनजी छवि के रूप में सहेजें}
+translate h ScreenshotTitle {बोर्ड स्क्रीनशॉट}
+translate h ScreenshotFileType {पीएनजी छवियाँ}
+translate h ScreenshotOverwrite {उस नाम की एक फ़ाइल पहले से मौजूद है. इसे अधिलेखित करें?}
+translate h ScreenshotError {स्क्रीनशॉट सहेजा नहीं जा सका.}
+translate h ScreenshotSaved {बोर्ड स्क्रीनशॉट सहेजा गया:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -583,6 +817,9 @@ translate h Preview {पूर्व दर्शन}
 translate h Revert {फिर लौट आना}
 translate h Rename {नाम बदलें}
 translate h Save {सहेजें}
+translate h Presets {प्रीसेट}
+translate h SavePreset {खोज प्रीसेट सहेजें}
+translate h PresetName {पूर्व निर्धारित नाम:}
 translate h Search {खोजें}
 translate h Stop {रुकें}
 translate h Store {सहेजें}
@@ -637,6 +874,8 @@ translate h Deleted {हटाए गए}
 translate h SearchResults {खोज के परिणाम}
 translate h OpeningTheDatabase {डेटाबेस खुल रहा है}
 translate h Database {डेटाबेस}
+translate h MenuDatabaseSlot {आधार %d: %s}
+translate h MenuImportIntoSlot {%d में: %s}
 translate h Filter {फ़िल्टर}
 translate h noGames {कोई गेम नहीं}
 translate h allGames {सभी खेल}
@@ -653,6 +892,7 @@ translate h ImportStripComments {आयातित खेलों से ट�
 translate h Clipbase {क्लिपबेस}
 translate h NoWritableDatabases {कोई लिखने योग्य डेटाबेस खुला नहीं है. कृपया पहले एक डेटाबेस खोलें या बनाएं।}
 translate h Imported {आयातित}
+translate h Updated {अद्यतन}
 translate h Into {में}
 translate h Skipped {छोड़ा गया}
 translate h DuplicateGame {डुप्लिकेट गेम}
@@ -698,7 +938,7 @@ translate h PInfoMostWhite {सफेद के रूप में सबसे
 translate h PInfoMostBlack {ब्लैक के रूप में सबसे आम उद्घाटन}
 translate h PInfoRating {रेटिंग इतिहास}
 translate h PInfoBio {जीवनी}
-translate h PInfoEditRatings {रेटिंग संपादित करें}
+translate h PInfoEditInfo {जानकारी संपादित करें}
 translate h PInfoEloFile {फ़ाइल}
 
 # Tablebase information:
@@ -749,6 +989,8 @@ menuText h TreeOptFastmode "तेज़ मोड" 0 {अपडेट के �
 menuText h TreeOptFastAndSlowmode "तेज़ और धीमी मोड" 0 {अपडेट के लिए फास्ट मोड और फिर स्लो मोड}
 menuText h TreeOptStartStop "स्वतः ताज़ा होना" 0 {ट्री विंडो की स्वचालित रीफ़्रेशिंग को टॉगल करता है}
 menuText h TreeOptLock "ताला" 0 {ट्री को वर्तमान डेटाबेस में लॉक/अनलॉक करें}
+menuText h TreeOptAutoLoadMask "अंतिम मास्क को स्वतः लोड करें" 0 \
+  {ट्री विंडो खुलने पर सबसे हाल ही में उपयोग किया गया मास्क स्वचालित रूप से खोलें}
 menuText h TreeOptTraining "प्रशिक्षण" 0 {ट्री प्रशिक्षण मोड चालू/बंद करें}
 menuText h TreeOptDepth "गहराई ले जाएँ" 0 {पेड़ में प्रदर्शित करने के लिए आधी चालों की संख्या (1-4)}
 menuText h TreeOptAutosave "कैश फ़ाइल को स्वतः सहेजें" 0 \
@@ -768,6 +1010,8 @@ translate h TreeTrainingMoveNotInBase {यह कदम डेटाबेस �
 translate h LockTree {ताला}
 translate h TreeDepth {पेड़ की गहराई (आधी चाल):}
 translate h TreeLocked {बंद}
+translate h TreeTimingSearch {खोज}
+translate h TreeTimingStats {आँकड़े}
 translate h TreeBest {श्रेष्ठ}
 translate h TreeBestGames {सर्वश्रेष्ठ वृक्ष खेल}
 translate h TreeFindAnyAnn {कोई भी टिप्पणी}
@@ -899,33 +1143,24 @@ translate h PgnOptColumn "स्तंभ शैली (प्रति पं�
 translate h PgnOptSpace "चाल संख्या के बाद स्थान"
 translate h PgnOptStripMarks "रंगीन चौकोर/तीर कोड हटा दें"
 translate h PgnOptBoldMainLine "मेन लाइन मूव्स के लिए बोल्ड टेक्स्ट का उपयोग करें"
+translate h PgnOptCenter "केंद्र वर्तमान चाल"
 
 # Analysis window:
-translate h AddVariation {विविधता जोड़ें}
 translate h AddAllVariations {सभी विविधताएँ जोड़ें}
 translate h AddMove {स्थानांतरण जोड़ें}
+translate h RemoveMove {हटो हटाओ}
 translate h Annotate {एन्नोटेट}
-translate h ShowAnalysisBoard {विश्लेषण बोर्ड दिखाएँ}
-translate h ShowInfo {इंजन की जानकारी दिखाएँ}
 translate h FinishGame {खेल ख़त्म करो}
-translate h FinishGameSlot2Warning {इंजन स्लॉट 2 पहले से ही एक खुली विश्लेषण विंडो द्वारा उपयोग में है।\n\nफिनिश गेम इंजन स्लॉट 1 और 2 का उपयोग करता है और उस इंजन का नियंत्रण ले सकता है। जारी रखना?}
-translate h StopEngine {इंजन बंद करो}
 translate h StartEngine {इंजन प्रारंभ करें}
 translate h LockEngine {इंजन को वर्तमान स्थिति में लॉक करें}
 translate h AnalysisCommand {विश्लेषण आदेश}
 translate h PreviousChoices {पिछला विकल्प}
 translate h AnnotateTime {प्रति चाल समय सेकंड में.}
-translate h AnnotateWhich {विविधताएँ जोड़ें}
 translate h AnnotateAll {दोनों पक्षों की चाल के लिए}
-translate h AnnotateAllMoves {सभी चालों को एनोटेट करें}
 translate h AnnotateWhite {केवल सफेद चालों के लिए}
 translate h AnnotateBlack {केवल काली चालों के लिए}
-translate h AnnotateBlundersOnly {जब खेल चाल एक भूल है}
 translate h AnnotateBlundersOnlyScoreChange {विश्लेषण रिपोर्ट में त्रुटि, स्कोर में/से परिवर्तन के साथ:}
-translate h BlundersThreshold {सीमा}
-translate h ScoreAllMoves {सभी चालें स्कोर करें}
 translate h LowPriority {कम सीपीयू प्राथमिकता}
-translate h ClickHereToSeeMoves {चालें देखने के लिए यहां क्लिक करें}
 translate h ConfigureInformant {मुखबिर मूल्य}
 translate h Informant!? {दिलचस्प कदम}
 translate h Informant? {ख़राब चाल}
@@ -935,8 +1170,6 @@ translate h Informant+= {सफेद रंग का थोड़ा फाय
 translate h Informant+/- {सफेद रंग का स्पष्ट लाभ है}
 translate h Informant+- {सफेद को निर्णायक लाभ है}
 translate h Informant+-- {सफेद रंग का जबरदस्त फायदा है}
-translate h AutoComment {ऑटो टिप्पणी}
-translate h AutoCommentTooltip {वर्तमान स्थिति के लिए एआई कमेंट्री तैयार करें}
 translate h AnalysisAutoCommentTooltip {पूरे गेम के लिए AI कमेंट्री जेनरेट करें}
 translate h MoveLabelBest {सर्वश्रेष्ठ}
 translate h MoveLabelExcellent {उत्कृष्ट}
@@ -971,9 +1204,9 @@ translate h ReviewVarLines {लिखने के लिए वेरिएश�
 translate h ReviewVarCp {वेरिएशन अंतर (cp)}
 translate h ReviewMoveWait {समीक्षा गहराई की प्रतीक्षा करें}
 translate h ReviewMovetime {समय सीमा (ms)}
+translate h ReviewCloudEval {Cloud pre-pass}
+translate h ReviewEstimatedRating {प्रदर्शन रेटिंग (इस खेल से)}
 translate h ReviewOpeningMoves {खुलने की चाल}
-translate h StopNow {Stop now}
-translate h StopAfterThisGame {Stop after this game}
 translate h ReviewFromPreset {%s (इंजन प्रीसेट से)}
 translate h ReviewProgress {स्थिति %s / %s की समीक्षा हो रही है}
 translate h ReviewWaitForDepth {गहराई %s की प्रतीक्षा}
@@ -990,7 +1223,7 @@ translate h ReviewCoachLevelLabel {स्तर}
 translate h ReviewCoachOpeningLabel {प्रारंभिक}
 translate h ReviewCoachPhase {चाल %d-%d - सटीकता W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate h ReviewReportMarker {खेल समीक्षा}
-translate h ReviewReportSide {%s: %s%% सटीकता, ACPL %d, अनुमानित Elo %d}
+translate h ReviewReportSide {%s: %s%% सटीकता, ACPL %d}
 translate h ReviewReportLabels {%s लेबल: %s}
 translate h ReviewReportKeyMoments {मुख्य क्षण: %s}
 translate h ReviewReportPhases {चरण: %s}
@@ -1007,6 +1240,25 @@ translate h OtherBookMoves {विरोधी की किताब}
 translate h OtherBookMovesTooltip {ऐसी चालें जिनका प्रतिद्वंद्वी के पास उत्तर हो}
 translate h Alphabetical {वर्णानुक्रम}
 translate h BookCount {किताबें}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate h ObrBookMove {कदम}
+translate h ObrBookGames {खेल}
+translate h ObrBookFrequency {आवृत्ति}
+translate h ObrBookScore {अंक}
+translate h ObrBookWDB {डब्ल्यू/डी/बी%}
+translate h ObrBookElo {एलो}
+translate h ObrBookPerf {पर्फ़}
+translate h ObrBookNoStats {(कोई आँकड़े नहीं)}
+translate h ObrBookDetail {%s  %d खेल (आवृत्ति %.1f%%): +%d =%d -%d (सफ़ेद/ड्रा/काला) स्कोर %.1f%%  एलो %s  पर्फ़ %s  रंग %s  झंडे 0x%02X}
+translate h ObrColourRed {लाल}
+translate h ObrColourBlue {नीला}
+translate h ObrColourGreen {हरा}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate h CtgChooseSource {CTG पुस्तक (.ctg) चुनें: इसकी .cto और .ctb फ़ाइलें एक ही फ़ोल्डर में होनी चाहिए}
+translate h CtgChooseDest {चुनें कि ओबीआर पुस्तक को कहाँ सहेजना है (.obr)}
+translate h CtgConverting {परिवर्तित}
+translate h CtgConvertDone {पुस्तक सहेजी गई:}
 
 # Configure Engines dialog:
 translate h EngineList {इंजन कॉन्फ़िगर करें}
@@ -1033,6 +1285,17 @@ translate h EngineClone {वर्तमान इंजन की एक प्
 translate h EngineDuplicate {प्रतिलिपि बनाएँ}
 translate h EngineDelete {वर्तमान इंजन हटाएँ}
 translate h EngineOpenWindow {इंजन विंडो खोलें}
+translate h EngineShortcut {शॉर्टकट}
+translate h EngineShortcutNone {कोई नहीं}
+translate h EngineShortcutWindow {विंडो %s (%s)}
+translate h EngineShortcutKeys {शॉर्टकट कुंजियाँ}
+translate h EngineShortcutKeysHelp {वह कुंजी चुनें जो प्रत्येक इंजन विंडो को प्रारंभ करती है। परिवर्तन... दबाएँ, फिर वह कुंजी संयोजन जो आप चाहते हैं। किसी अन्य कमांड द्वारा पहले से ही उपयोग की गई कुंजी को अस्वीकार कर दिया गया है।}
+translate h EngineShortcutChange {परिवर्तन...}
+translate h EngineShortcutReset {F2 और F3 पर रीसेट करें}
+translate h EngineShortcutPress {इंजन विंडो %s के लिए नया कुंजी संयोजन दबाएँ।\nएस्केप रद्द।}
+translate h EngineShortcutInUse {कुंजी %s पहले से ही किसी अन्य कमांड द्वारा उपयोग की जाती है। दुसरे का चयन करें।}
+translate h EngineShortcutUnsafe {एक फ़ंक्शन कुंजी, या एक कुंजी संयोजन चुनें जिसमें Ctrl, Alt या Command शामिल हो।}
+translate h EngineShortcutReserved {वह कुंजी ऑपरेटिंग सिस्टम या टेक्स्ट संपादन द्वारा आरक्षित है। दुसरे का चयन करें।}
 
 # PGN window menus:
 menuText h PgnFile "फ़ाइल" 0
@@ -1049,6 +1312,7 @@ menuText h PgnOptColumn "स्तंभ शैली (प्रति पंक
 menuText h PgnOptSpace "चाल संख्या के बाद स्थान" 1
 menuText h PgnOptStripMarks "रंगीन चौकोर/तीर कोड हटा दें" 1
 menuText h PgnOptBoldMainLine "मेन लाइन मूव्स के लिए बोल्ड टेक्स्ट का उपयोग करें" 4
+menuText h PgnOptCenter "केंद्र वर्तमान चाल" 7
 menuText h PgnColor "रंग" 0
 menuText h PgnColorHeader "हेडर..." 0
 menuText h PgnColorAnno "टिप्पणियाँ..." 0
@@ -1132,7 +1396,6 @@ translate h GameLength {खेल की लंबाई}
 translate h FindGamesWith {झंडों वाले गेम ढूंढें}
 translate h StdStart {गैर-मानक शुरुआत}
 translate h Promotions {प्रचार}
-translate h Comments {टिप्पणियाँ}
 translate h Variations {बदलाव}
 translate h Annotations {एनोटेशन}
 translate h DeleteFlag {ध्वज हटाएँ}
@@ -1226,6 +1489,8 @@ translate h GsortStore {इकट्ठा करना}
 translate h GsortLoad {भार}
 
 # menu shown with right mouse button down on game list.
+translate h GlistRemoveSelectedFromFilter {चयनित गेम्स को फ़िल्टर से हटाएँ}
+translate h GlistExportSelected {चयनित गेम निर्यात करें...}
 translate h GlistRemoveThisGameFromFilter  {इस गेम को फ़िल्टर से हटाएँ}
 translate h GlistRemoveGameAndAboveFromFilter  {फ़िल्टर से गेम (और उसके ऊपर के सभी) को हटा दें}
 translate h GlistRemoveGameAndBelowFromFilter  {फ़िल्टर से गेम (और उसके नीचे के सभी) को हटा दें}
@@ -1350,6 +1615,9 @@ translate h Diagram {आरेख}
 # Board search:
 translate h BoardSearch {बोर्ड खोज}
 translate h FilterOperation {वर्तमान फ़िल्टर पर संचालन:}
+translate h SearchAllOpenDatabases {सभी खुले डेटाबेस}
+translate h SearchAllSkipped {एक त्रुटि के बाद खोज बंद हो गई. %d खुले डेटाबेस की खोज नहीं की गई।}
+translate h SearchResultGone {जिस बाज़ी से यह परिणाम आया है, वह अब उस डेटाबेस में नहीं है।}
 translate h FilterAnd {और (फ़िल्टर प्रतिबंधित करें)}
 translate h FilterOr {या (फ़िल्टर में जोड़ें)}
 translate h FilterIgnore {अनदेखा करें (फ़िल्टर रीसेट करें)}
@@ -1360,6 +1628,10 @@ translate h SearchBoardFiles {फ़ाइलें (एक ही सामग�
 translate h SearchBoardAny {कोई भी (समान सामग्री, प्यादे और टुकड़े कहीं भी)}
 translate h SearchInRefDatabase {संदर्भ डेटाबेस में खोजें}
 translate h LookInVars {विविधताओं में देखें}
+
+# Moves search:
+translate h MovesSearchHint {SAN क्रम में चलता है, उदा. e4 e5 Nf3. "?" किसी एक चाल से मेल खाता है।}
+translate h LastMoveIsMate {आखिरी चाल है दोस्त}
 
 # Material search:
 translate h MaterialSearch {सामग्री खोज}
@@ -1411,6 +1683,7 @@ translate h PatternDarkFian {डार्क-स्क्वायर फिय�
 translate h PatternFourFian {चार फियानचेतोस (बी2,जी2,बी7,जी7 पर बिशप)}
 
 # Game saving:
+translate h SaveExtraTagsHint {अतिरिक्त टैग: (उदाहरण प्रारूप: एनोटेटर "आनंद, वी")}
 translate h Today {आज}
 translate h ClassifyGame {खेल को वर्गीकृत करें}
 
@@ -1602,6 +1875,7 @@ translate h NameEditSelect {संपादित करने के लिए 
 translate h NameEditReplace {प्रतिस्थापित करें}
 translate h NameEditWith {साथ}
 translate h NameEditMatches {मिलान: चयन करने के लिए Ctrl+1 से Ctrl+9 दबाएँ}
+translate h NameEditWildcard {नामों के लिए वाइल्डकार्ड: * = कोई भी अक्षर (1* = 1 से शुरू होता है, *व्हेलन = व्हेलन पर समाप्त होता है)}
 
 # Check games window:
 translate h CheckGames {खेलों की जाँच करें}
@@ -1650,6 +1924,17 @@ translate h IndentVariations {इंडेंट विविधताएं}
 translate h ExportColumnStyle {स्तंभ शैली (प्रति पंक्ति एक चाल)}
 translate h ExportSymbolStyle {प्रतीकात्मक टिप्पणी शैली:}
 translate h ExportStripMarks {टिप्पणियों से वर्ग/तीर चिह्न\nकोड हटाएँ}
+translate h OptionsExportEol {पंक्ति अंत:}
+translate h OptionsExportEolNative {देशी}
+translate h OptionsPGNExport {पीजीएन निर्यात}
+translate h OptionsTagOrderIntro {गेम लिखते समय शेष पीजीएन टैग का क्रम। पीजीएन मानक के अनुसार सेवन टैग रोस्टर हमेशा पहले लिखा जाता है।}
+translate h OptionsTagOrderStr {सात टैग रोस्टर (निश्चित): घटना, साइट, तिथि, गोल, सफेद, काला, परिणाम}
+translate h OptionsTagOrderWhite {सफ़ेद रेटिंग}
+translate h OptionsTagOrderBlack {काली रेटिंग}
+translate h OptionsTagOrderOthers {अन्य टैग}
+translate h OptionsTagOrderSort {अन्य टैग को वर्णानुक्रम में क्रमबद्ध करें (अन्यथा मूल क्रम में)}
+translate h Up {ऊपर}
+translate h Down {नीचे}
 
 # Goto game/move dialogs:
 translate h LoadGameNumber {लोड करने के लिए गेम नंबर दर्ज करें:}
@@ -1836,12 +2121,19 @@ translate h ChooseTrainingBase {प्रशिक्षण आधार चु�
 translate h Thinking {सोच}
 translate h AnalyzeDone {विश्लेषण हो गया}
 translate h WinWonGame {जीतो खेल जीतो}
+translate h TacticsEngineStartFail {रणनीति इंजन शुरू नहीं हो सका: %s}
+translate h TacticsEngineGone {रणनीति इंजन रुक गया: %s}
+translate h TacticsNoAssessment {इंजन ने इस स्थिति के लिए कोई मूल्यांकन नहीं लौटाया}
 translate h Lines {पंक्तियां}
 translate h ConfigureUCIengine {यूसीआई इंजन कॉन्फ़िगर करें}
 translate h SpecificOpening {विशिष्ट उद्घाटन}
 translate h StartNewGame {नया खेल प्रारंभ करें}
 translate h Opening {प्रारंभिक}
 translate h StartFromCurrentPosition {वर्तमान स्थिति से प्रारंभ करें}
+translate h ShowDigitalClock {Show digital clock}
+translate h ClockFromGame {Start from the time recorded in the game}
+translate h ClocksContinued {Clocks continued from the game}
+translate h ClocksRestarted {Clocks restarted}
 translate h FixedDepth {निश्चित गहराई}
 translate h Nodes {नोड्स}
 translate h Depth {गहराई}
@@ -1853,9 +2145,6 @@ translate h TimeBonus {समय + बोनस}
 translate h TimeMin {मिन}
 translate h TimeSec {सेकंड}
 translate h AllExercisesDone {सारे व्यायाम हो गए}
-translate h MoveOutOfBook {किताब से बाहर हटो}
-translate h LastBookMove {आखिरी किताब चाल}
-translate h AnnotateSeveralGames {वास्तविक गेम से गेम तक:}
 translate h FindOpeningErrors {प्रारंभिक त्रुटियाँ ढूँढ़ें}
 translate h MarkTacticalExercises {सामरिक अभ्यासों को चिह्नित करें}
 translate h UseBook {पुस्तक का प्रयोग करें}
@@ -1863,16 +2152,10 @@ translate h MultiPV {एकाधिक विविधताएँ}
 translate h Hash {हैश मेमोरी}
 translate h OwnBook {इंजन बुक का प्रयोग करें}
 translate h BookFile {किताब खोलना}
-translate h AnnotateVariations {विविधताओं पर टिप्पणी करें}
-translate h AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate h ShortAnnotations {लघु टिप्पणियाँ}
-translate h addAnnotatorTag {एनोटेटर टैग जोड़ें}
 translate h AddScoreToShortAnnotations {एनोटेशन में स्कोर जोड़ें}
 translate h AddScoreToAllMoves {सभी चालों में स्कोर जोड़ें}
 translate h Export {निर्यात}
 translate h BookPartiallyLoaded {पुस्तक आंशिक रूप से भरी हुई है}
-translate h Calvar {विविधताओं की गणना}
-translate h ConfigureCalvar {विन्यास}
 # Opening names used in tacgame.tcl
 translate h Reti {रेती}
 translate h English {अंग्रेज़ी}
@@ -1977,25 +2260,6 @@ translate h FICSTerminalColor {टर्मिनल रंग}
 translate h FICSTextColor {पाठ का रंग}
 
 # Game review
-translate h GameReview {खेल समीक्षा}
-translate h GameReviewTimeExtended {समय बढ़ाया गया}
-translate h GameReviewMargin {त्रुटि मार्जिन}
-translate h GameReviewAutoContinue {चाल सही होने पर स्वतः जारी रखें}
-translate h GameReviewReCalculate {विस्तारित समय का उपयोग करें}
-translate h GameReviewAnalyzingMovePlayedDuringTheGame {खेल के दौरान खेले गए कदम का विश्लेषण करना}
-translate h GameReviewAnalyzingThePosition {स्थिति का विश्लेषण}
-translate h GameReviewEnterYourMove {अपनी चाल दर्ज करें}
-translate h GameReviewCheckingYourMove {आपकी चाल की जाँच हो रही है}
-translate h GameReviewYourMoveWasAnalyzed {आपके कदम का विश्लेषण किया गया}
-translate h GameReviewYouPlayedSameMove {आपने मैच की तरह ही चाल खेली}
-translate h GameReviewScoreOfYourMove {आपकी चाल का स्कोर}
-translate h GameReviewGameMoveScore {खेल चाल का स्कोर}
-translate h GameReviewEngineScore {इंजन का स्कोर}
-translate h GameReviewYouPlayedLikeTheEngine {आपने इंजन जितना अच्छा खेला}
-translate h GameReviewNotEngineMoveButGoodMove {इंजन चाल नहीं, बल्कि एक अच्छी चाल भी है}
-translate h GameReviewMoveNotGood {यह कदम अच्छा नहीं है, स्कोर है}
-translate h GameReviewMovesPlayedLike {चालें जैसे खेलीं}
-translate h GameReviewMovesPlayedEngine {चालें इंजन की तरह खेली गईं}
 
 # Correspondence Chess Dialogs:
 translate h CCDlgCGeneraloptions {आम विकल्प}
@@ -2021,9 +2285,6 @@ translate h IESending {चालें भेजी गईं}
 translate h IESynchronise {सिंक्रनाइज़}
 translate h IERotate  {घुमाएँ}
 translate h IEUnableToStart {इनपुट इंजन प्रारंभ करने में असमर्थ:}
-
-# Calculation of Variations
-translate h DoneWithPosition {पद से काम पूरा हो गया}
 
 translate h Board {तख़्ता}
 translate h showGameInfo {खेल की जानकारी दिखाएँ}
@@ -2073,6 +2334,23 @@ translate h ImportPGN {पीजीएन गेम आयात करें}
 translate h ImportingFiles {पीजीएन फ़ाइलें आयात करना}
 translate h ImportingFrom {से आयात किया जा रहा है}
 translate h ImportingIn {गेम आयात करें}
+translate h ChessBaseDatabases {चेसबेस डेटाबेस}
+translate h ConvertFolderTitle {किसी फ़ोल्डर को स्किड डेटाबेस में कनवर्ट करें}
+translate h SourceFolder {सोर्स फोल्डर:}
+translate h DestinationFolder {गंतव्य फ़ोल्डर:}
+translate h KeepFolderStructure {फ़ोल्डर संरचना रखें}
+translate h KeepFolderStructureHelp {स्रोत के प्रत्येक सबफ़ोल्डर को गंतव्य में समान सबफ़ोल्डर मिलता है।}
+translate h AllInOneFolder {सभी एक फ़ोल्डर में}
+translate h AllInOneFolderHelp {प्रत्येक डेटाबेस सीधे गंतव्य फ़ोल्डर में चला जाता है; बार-बार नाम रखने पर _2, _3 मिलते हैं...}
+translate h ConvertFolderNote {प्रत्येक .pgn, .2cbh और .cbh फ़ाइल, सबफ़ोल्डर शामिल, एक नया Scid डेटाबेस (.si5) बन जाता है। गंतव्य में पहले से मौजूद डेटाबेस अछूते रह गए हैं।}
+translate h Convert {बदलना}
+translate h ChooseBothFolders {एक मौजूदा स्रोत फ़ोल्डर और एक मौजूदा गंतव्य फ़ोल्डर चुनें।}
+translate h AlreadyExistsSkipped {छोड़ दिया गया, पहले से मौजूद है}
+translate h CannotRemoveFile {आंशिक डेटाबेस फ़ाइल को हटाया नहीं जा सका:}
+translate h ConvertFolderDone {बनाए गए डेटाबेस: %d, छोड़े गए: %d, विफल: %d।}
+translate h PgnAndChessBase {पीजीएन और चेसबेस फ़ाइलें}
+translate h ImportErrorsWarnings {त्रुटियाँ/चेतावनियाँ:}
+translate h NoImportErrorsWarnings {बिना किसी त्रुटि या चेतावनी के।}
 translate h UseLastTag {पिछले\nगेम के टैग का उपयोग करें}
 translate h Random {यादृच्छिक}
 translate h BackToMainline {मेनलाइन पर वापस जाएँ}
@@ -2105,7 +2383,6 @@ translate h BatchAnnotate {बैच एनोटेट}
 translate h BatchEngineSelection {इंजन चयन}
 translate h BatchChessEngine {शतरंज इंजन:}
 translate h BatchNumberOfInstances {उदाहरणों की संख्या:}
-translate h BatchGameReview {खेल समीक्षा}
 translate h BatchTimePerMove {प्रति चाल समय (सेकंड):}
 translate h BatchAnnotateBlunders {केवल भूलों पर टिप्पणी करें}
 translate h BatchBlunderThreshold {भूल सीमा:}
@@ -2149,6 +2426,10 @@ translate h ICCFConnect {जोड़ना}
 translate h ICCFClose {बंद करना}
 translate h ICCFUpdateGames {गेम अपडेट करें}
 translate h ICCFSendMoves {चालें भेजें}
+translate h ICCFEvaluate {मूल्यांकन करना}
+translate h ICCFEvaluating {खेल का मूल्यांकन %s का %s...}
+translate h ICCFEvaluated {मूल्यांकन किया गया: %s चालें जोड़ी गईं, %s छोड़ी गईं, %s विफल रहीं}
+translate h ICCFEvaluateNoEngine {कोई इंजन उपलब्ध नहीं है. पहले कॉन्फिगर इंजन में F2 शॉर्टकट के लिए एक इंजन असाइन करें।}
 translate h ICCFYourMessage {आपका संदेश}
 translate h ICCFGameID {खेल}
 translate h ICCFOpponent {प्रतिद्वंद्वी}
@@ -2185,6 +2466,10 @@ translate h LSSConnect {जोड़ना}
 translate h LSSClose {बंद करना}
 translate h LSSUpdateGames {गेम अपडेट करें}
 translate h LSSSendMoves {चालें भेजें}
+translate h LSSEvaluate {मूल्यांकन करना}
+translate h LSSEvaluating {खेल का मूल्यांकन %s का %s...}
+translate h LSSEvaluated {मूल्यांकन किया गया: %s चालें जोड़ी गईं, %s छोड़ी गईं, %s विफल रहीं}
+translate h LSSEvaluateNoEngine {कोई इंजन उपलब्ध नहीं है. पहले कॉन्फिगर इंजन में F2 शॉर्टकट के लिए एक इंजन असाइन करें।}
 translate h LSSGamesList {खेलों की सूची}
 translate h LSSOpponentMessage {विरोधी का संदेश}
 translate h LSSYourMessage {आपका संदेश}
@@ -2225,18 +2510,25 @@ translate h RtfImportError {आरटीएफ फ़ाइल आयात क�
 translate h RtfNotScidFile {यह फ़ाइल टिप्पणी स्वरूपण के साथ स्किडकम्युनिटी द्वारा निर्यात नहीं की गई थी, या दूषित है।}
 translate h RtfImportSuccess {गेम को क्लिपबोर्ड डेटाबेस में सफलतापूर्वक आयात किया गया।}
 translate h RtfImportSuccessMulti {%d गेम्स को क्लिपबोर्ड डेटाबेस में सफलतापूर्वक आयात किया गया।}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate h ReviewProgressTitle {प्रगति की समीक्षा करें}
 translate h ReviewProgressIdle {कोई समीक्षा नहीं चल रही है}
 translate h ReviewProgressGameOf {खेल %s का %s}
 translate h ReviewProgressEngineWindow {इंजन खिड़कियाँ %s}
-translate h ReviewProgressAnalysisPane {विश्लेषण पैनल %s}
 translate h ReviewProgressRapid {त्वरित व्याख्या}
 translate h FinishGameGameChanged {फ़िनिश गेम चलने के दौरान गेम बदल गया; कुछ भी नहीं लिखा गया}
 translate h FinishGameAtEnd {फ़िनिश गेम मुख्य पंक्ति के अंत से शुरू होता है; सबसे पहले खेल के अंत तक जाएँ}
+# CQL search:
+translate h CQLQuery {CQL क्वेरी}
+translate h CQLQueryHint {CQL क्वेरी, जैसे cql() mate या cql(:gamenumber 1 10) K। Ctrl+Enter खोजता है।}
+translate h CQLQueryEmpty {खोजने से पहले CQL क्वेरी दर्ज करें।}
+translate h CQLSearchFailed {CQL खोज विफल रही:}
+translate h CQLUnreadableGames {%d गेम पढ़े नहीं जा सके}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2354,7 +2646,7 @@ set tips(h) {
     किसी विशेष स्थिति के बारे में अधिक जानने के लिए एक <a OpReport> प्रारंभिक रिपोर्ट </a> बहुत अच्छी है। आप देख सकते हैं कि यह कितना अच्छा स्कोर करता है, क्या यह बार-बार छोटे ड्रा और सामान्य स्थितिगत विषयों की ओर ले जाता है।
   }
   {
-    आप <a Comment> टिप्पणी संपादक <a> का उपयोग किए बिना कीबोर्ड शॉर्टकट के साथ वर्तमान चाल या स्थिति में सबसे सामान्य एनोटेशन प्रतीकों (!, !?, +=, आदि) को जोड़ सकते हैं - उदाहरण के लिए, "!" टाइप करें। फिर "!" जोड़ने के लिए रिटर्न कुंजी एनोटेशन प्रतीक. विवरण के लिए <a Moves> शतरंज चालें दर्ज करना </a> सहायता पृष्ठ देखें।
+    आप <a Comment>टिप्पणी संपादक</a> का उपयोग किए बिना कीबोर्ड शॉर्टकट के साथ वर्तमान चाल या स्थिति में सबसे सामान्य एनोटेशन प्रतीकों (!, !?, +=, आदि) को जोड़ सकते हैं - उदाहरण के लिए, "!" टाइप करें। फिर "!" जोड़ने के लिए रिटर्न कुंजी एनोटेशन प्रतीक. विवरण के लिए <a Moves> शतरंज चालें दर्ज करना </a> सहायता पृष्ठ देखें।
   }
   {
     यदि आप <a Tree> ट्री </a> के साथ डेटाबेस में ओपनिंग ब्राउज़ कर रहे हैं, तो आप सांख्यिकी विंडो (शॉर्टकट: Ctrl + I) खोलकर हाल ही में और उच्च-रेटेड खिलाड़ियों के बीच वर्तमान ओपनिंग कितनी अच्छी तरह स्कोर कर रही है, इसका एक उपयोगी अवलोकन देख सकते हैं।

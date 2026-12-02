@@ -67,8 +67,6 @@ menuText K EditFirst "Convertir a primera variant" 0 \
   {Fa que una variant sigui la primera a la llista}
 menuText K EditMain "Variant a línia principal" 0 \
    {Promou una variant per a que sigui la línia principal}
-menuText K EditTrial "Prova la variació" 0 \
-  {Inicia/atura el mode de prova, per provar una idea a la pissarra}
 menuText K EditStrip "Eliminar" 2 \
   {Eliminar comentaris o variants d'aquesta partida}
 menuText K EditUndo "Desfés" 0 {Desfés l'últim canvi de la partida}
@@ -132,6 +130,7 @@ menuText K PlayTournament "Juga al torneig..." 0 \
 menuText K Search "Cercar" 0
 menuText K SearchReset "Netejar el filtre" 0 \
   {Retorna el filtre a l'estat per defecte per a incloure-hi totes les partides}
+menuText K SearchResetAll "Restableix els filtres a totes les bases de dades obertes" 0 {Inclou tots els jocs al filtre de cada base de dades oberta}
 menuText K SearchNegate "Invertir filtre" 0 \
   {Inverteix el filtre per incloure només les partides prèviament excloses}
 menuText K SearchCurrent "Posició actual..." 0 \
@@ -140,6 +139,8 @@ menuText K SearchHeader "Metadades..." 0 \
   {Cerca per les metadades de la capçalera (jugador, torneig, etc)}
 menuText K SearchMaterial "Material/Patró..." 0 \
   {Cerca posició per material o patró}
+menuText K SearchMoves "Es mou..." 0 {Cerca una seqüència de moviments a la línia principal}
+menuText K SearchCQL "CQL..." 0 {Cerca amb una consulta Chess Query Language}
 menuText K SearchComments "Cerca comentaris..." 0 {Cerca els comentaris dels jocs al filtre actual}
 menuText K SearchUsing "Fer servir arxiu de recerca..." 0 \
   {Cerca fent servir un arxiu d'opcions de recerca}
@@ -224,16 +225,15 @@ menuText K ToolsTracker "Rastrejador de peces"  14 {Obre la finestra del rastrej
 menuText K ToolsTraining "Entrenament"  0 {Entrenament (tàctica, obertures,...}
 menuText K ToolsPlayVsEngine "Juga contra el motor"  0 {Juga una partida contra un motor d'escacs}
 menuText K ToolsTrainOpenings "Obertures"  0 {Entrenament amb un repertori}
-menuText K ToolsTrainReviewGame "Revisar partida"  0 {Endevina les jugades realitzades en una partida}
 menuText K ToolsTrainTactics "Tàctica"  0 {Resoldre problemes de tàctica}
-menuText K ToolsTrainCalvar "Càlcul de variants"  0 {Càlcul de variants}
 menuText K ToolsTrainFindBestMove "Trobar la millor jugada"  0 {Cerca la millor jugada}
 menuText K ToolsTrainFics "Jugar a Internet"  0 {Jugar a freechess.org}
 menuText K ToolsEngineTournament "Torneig de motors"  0 {Comença un torneig entre motors}
 menuText K ToolsTimeAnalysis "Anàlisi del temps" 0 {Mostra el gràfic del temps del rellotge per al joc actual}
 menuText K ToolsBookTuning "Ajustar Llibre d'obertures" 0 {Ajustar Llibre (Book)}
+menuText K ToolsCtgConvert "Convertir CTG a OBR..." 0 {Converteix un llibre ChessBase CTG en un llibre OpenBook Rich (.obr).}
 menuText K ToolsRapidAnnotate "Anotar a partir del gràfic de puntuació" 0 {Escriu les avaluacions i anotacions del gràfic de puntuació del motor al joc actual (Ctrl+Maj+A)}
-menuText CA ToolsDownloadTWIC "Descarrega partides TWIC" 0 {Descarrega les partides mÃ©s recents The Week In Chess (TWIC)}
+menuText K ToolsDownloadTWIC "Descarrega partides TWIC" 0 {Descarrega les partides més recents The Week In Chess (TWIC)}
 menuText K ToolsConnectHardware "Connectar maquinari" 0 {Connectar maquinari extern}
 menuText K ToolsConnectHardwareConfigure "Configuració" 1 {Configuració}
 menuText K ToolsConnectHardwareNovagCitrineConnect "Connectar Novag" 0 {Connectar Novag}
@@ -267,6 +267,8 @@ menuText K ToolsImportOne "Importar una partida PGN..." 0 \
   {Importa una partida de un text PGN}
 menuText K ToolsImportFile "Importar un arxiu de partides PGN..." 2 \
   {Importa partides de un arxiu PGN}
+menuText K ToolsConvertFolder "Converteix una carpeta a bases de dades Scid..." 0 \
+  {Creeu una base de dades Scid a partir de cada fitxer PGN i ChessBase en una carpeta}
 menuText K FileImportRTF "Importa el joc RTF..." 0 \
   {Importa un joc des d'un fitxer RTF creat per scidCommunity}
 menuText K ToolsStartEngine1 "Iniciar motor 1" 0  {Iniciar motor 1}
@@ -276,6 +278,7 @@ menuText K ToolsCaptureBoard "Desa posició actual" 0  {Desa la posició del tau
 # Play menu
 menuText K Play "Jugar" 0
 menuText K LichessPuzzles "Trencaclosques de Lichess" 0 {Resoldre trencaclosques de Lichess de manera interactiva}
+menuText K Woodpecker "Mètode del picot" 0 {Tàctiques d'entrenament en cicles: el mateix conjunt, cada vegada més ràpid}
 
 # --- Correspondence Chess
 menuText K CCResign "Abandonar" 0 {Abandonar}
@@ -292,6 +295,8 @@ translate K OptionsBGW {Escollir textura per les caselles}
 translate K OptionsBoardGraphicsText {Escollir arxiu gràfic per a les caselles blanques i negres}
 menuText K OptionsBoardNames "Els meus noms..." 0 {Edita els noms amb els que pot aparèixer un jugador}
 menuText K OptionsExport "Exportació" 0 {Canvia les opcions d'exportació de text}
+menuText K OptionsExportPGNText "Text del fitxer PGN" 0
+menuText K OptionsExportHTMLText "Text del fitxer HTML" 0
 menuText K OptionsFonts "Fonts" 0 {Canvia les fonts}
 menuText K OptionsFontsRegular "Habitual" 0 {Canvia la font habitual}
 menuText K OptionsFontsMenu "Menú" 0 {Canvia la font del menú}
@@ -335,6 +340,7 @@ menuText K OptionsMovesGlossOfDanger "Marques de perill de colors" 0 {Activa o d
 translate K OptionsGlistWheelRows {Files per ranura de roda}
 translate K OptionsMovesTreeDepth {Profunditat de moviment de la finestra de l'arbre per defecte}
 translate K OptionsMovesEnginePvLength {Longitud de visualització del motor PV}
+translate K OptionsMovesEngineHistory {Mostra l'historial de cerca del motor}
 menuText K OptionsNumbers "Format de números" 11 {Selecciona el format de números}
 menuText K OptionsTheme "Tema" 0 {Canviar l'aspecte del programari}
 menuText K OptionsWindows "Finestres" 0 {Opcions de finestra}
@@ -343,6 +349,7 @@ menuText K OptionsResources "Recursos..." 0 {Tria carpetes i fitxers de recursos
 menuText K OptionsWindowsDock "Bloqueja finestres" 0 {Bloqueja i agrupa finestres}
 menuText K OptionsWindowsSaveLayout "Desar disposició" 0 {Desar disposició}
 menuText K OptionsWindowsRestoreLayout "Restaurar disposició" 0 {Restaurar disposició}
+menuText K OptionsLayoutDefault "1 (per defecte)" 0
 menuText K OptionsWindowsShowGameInfo "Mostrar informació de la partida" 0 {Mostrar informació de la partida}
 menuText K OptionsWindowsAutoLoadLayout "Auto carregar primera disposició" 0 {Autocarregar primera disposició en començar}
 menuText K OptionsECO "Cargar arxiu ECO..." 7 \
@@ -481,9 +488,9 @@ translate K LichessPuzzlesHintMsg {Mireu la peça a %s.}
 translate K LichessPuzzlesSolutionMsg {Solució:\n%s}
 translate K LichessPuzzlesDifficulty {Dificultat:}
 translate K LichessPuzzlesDiffEasiest {El més fàcil}
-translate K LichessPuzzlesDiffEasiestThenNormal {El més fàcil, després normal}
+translate K LichessPuzzlesDiffEasier {Més fàcil}
 translate K LichessPuzzlesDiffNormal {Normal}
-translate K LichessPuzzlesDiffNormalThenHardest {Normal, després més difícil}
+translate K LichessPuzzlesDiffHarder {Més difícil}
 translate K LichessPuzzlesDiffHardest {El més difícil}
 translate K LichessPuzzlesColor {Juga com:}
 translate K LichessPuzzlesNextColor {Color del trencaclosques següent:}
@@ -499,6 +506,233 @@ translate K LichessPuzzlesClock {Rellotge}
 translate K LichessPuzzlesRated {Valorat}
 translate K LichessPuzzlesGame {Joc}
 translate K LichessPuzzlesNoNew {No s'han trobat trencaclosques nous per a aquesta configuració.\n\nProva de canviar el tema, la dificultat o el color del trencaclosques.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate K WoodpeckerTitle {Mètode del picot}
+translate K WoodpeckerColName {Set}
+translate K WoodpeckerColExercises {Exercicis}
+translate K WoodpeckerColCycle {Cicle}
+translate K WoodpeckerColProgress {Aquest cicle}
+translate K WoodpeckerColLast {Última sessió}
+translate K WoodpeckerColDays {Dies}
+translate K WoodpeckerColTime {Temps de resolució}
+translate K WoodpeckerColResults {resolt/fallit}
+translate K WoodpeckerColPct {Puntuació}
+translate K WoodpeckerColDate {Data}
+translate K WoodpeckerColDuration {Durada}
+translate K WoodpeckerColPoints {Punts}
+translate K WoodpeckerNew {Nou conjunt...}
+translate K WoodpeckerOpenDatabase {Obre la base de dades de trencaclosques}
+translate K WoodpeckerTrain {Tren}
+translate K WoodpeckerEvaluate {Avaluar...}
+translate K WoodpeckerStats {Estadístiques}
+translate K WoodpeckerDelete {Suprimeix}
+translate K WoodpeckerContinue {Continuar (Entrar)}
+translate K WoodpeckerSessionOptions {Sessió}
+translate K WoodpeckerAutoPause {Pausa després de cada exercici}
+translate K WoodpeckerNoIdlePause {No facis una pausa quan estiguis inactiu (el rellotge continua funcionant)}
+translate K WoodpeckerPausedAfter {Pausa després de l'exercici. Passeu per la solució i, a continuació, premeu Continuar (Enter).}
+translate K WoodpeckerPause {Pausa}
+translate K WoodpeckerResume {Currículum}
+translate K WoodpeckerEnd {Finalització de la sessió}
+translate K WoodpeckerNoSets {Encara no està definit: premeu Conjunt nou per començar amb els trencaclosques inclosos amb Scid, per baixar-ne més de Lichess o per utilitzar un llibre PGN.}
+translate K WoodpeckerUnrated {%d de %d els exercicis no tenen! /!! notes: avalueu el conjunt per guanyar aquestes bonificacions (les sessions anteriors també es tornen a puntuar).}
+translate K WoodpeckerCycleOver {Cicle %d està completa. Descansa fins %s, llavors comença el següent cicle, amb la meitat dels dies.}
+translate K WoodpeckerCycleLine {Cicle %d: %d/%d fet, %d dies prevists, data límit %s.}
+translate K WoodpeckerQuotaLine {Avui: %d de %d exercicis.}
+translate K WoodpeckerQuotaRaised {Esteu una mica endarrerits: l'objectiu d'avui és %d en comptes de %d.}
+translate K WoodpeckerDeadlineMoved {Després del descans el termini es va avançar %d dies, a %s; l'objectiu diari és %d.}
+translate K WoodpeckerOverStretch {El cicle ha assolit el doble de la durada prevista: la data límit es manté a %s i l'objectiu diari és %d.}
+translate K WoodpeckerDeleteAsk {Vols suprimir el conjunt "%s" amb la seva base de dades i les seves estadístiques?}
+translate K WoodpeckerNewTitle {Nou joc de picot}
+translate K WoodpeckerName {Nom}
+translate K WoodpeckerFromLichess {Trencaclosques de Lichess}
+translate K WoodpeckerFromPuzzles {Trencaclosques inclosos amb Scid (puzles classificats Lichess)}
+translate K WoodpeckerAdvanced {Avançat}
+translate K WoodpeckerUseLichess {Obteniu trencaclosques de Lichess en comptes dels conjunts inclosos}
+translate K WoodpeckerPicking {Triant els trencaclosques...}
+translate K WoodpeckerShortAsk {Només %d de la %d els trencaclosques sol·licitats es deixen al vostre nivell entre els inclosos amb Scid.
+
+Descarrega l'altre %d de Lichess?
+
+No: el conjunt es crea amb els trencaclosques trobats.}
+translate K WoodpeckerNoPuzzles {No queda cap trencaclosques per a aquest nivell, tema i costat.}
+translate K WoodpeckerCount {Exercicis}
+translate K WoodpeckerDifficulty {Dificultat}
+translate K WoodpeckerTheme {Tema}
+translate K WoodpeckerThemeMix {Mixt (recomanat)}
+translate K WoodpeckerColor {lateral}
+translate K WoodpeckerColor_both {Tots dos}
+translate K WoodpeckerColor_white {Blanc}
+translate K WoodpeckerColor_black {Negre}
+translate K WoodpeckerToken {Fitxa de lichess}
+translate K WoodpeckerFromFile {Base de dades PGN o Scid (p. ex., un llibre)}
+translate K WoodpeckerFileHelp {Cada joc que parteix d'una posició de preparació es converteix en un exercici: la seva línia principal és la solució, les variacions s'ignoren. De l'autor! i!! es guarden.}
+translate K WoodpeckerDays1 {Primer cicle (dies)}
+translate K WoodpeckerRestDays {Descans entre cicles (dies)}
+translate K WoodpeckerDaysHelp {Cada cicle posterior aconsegueix la meitat dels dies de l'anterior: l'objectiu és reduir a la meitat el temps de resolució de cada cicle.}
+translate K WoodpeckerLoad {Sobre %d exercicis al dia per %d dies.}
+translate K WoodpeckerLoadOneDay {Tots %d exercicis en un dia.}
+translate K WoodpeckerLoadLeft {Sobre %d exercicis al dia per al %d queden dies.}
+translate K WoodpeckerCircle {Cercle interior...}
+translate K WoodpeckerCircleTitle {Cercle interior}
+translate K WoodpeckerCircleIntro {No hi ha prou temps per a tot el conjunt? Conserva només els seus primers exercicis: es converteixen en el teu cicle, per repetir tantes vegades com vulguis, amb els dies de descans i estadístiques habituals. No s'esborra res: els altres exercicis esperen fins que decideixis què fer amb ells.}
+translate K WoodpeckerCircleSize {Exercicis al cercle}
+translate K WoodpeckerCircleOf {de %d}
+translate K WoodpeckerCircleDaysLeft {Queden dies de cicle %d}
+translate K WoodpeckerCircleDaysNext {Dies del cicle %d}
+translate K WoodpeckerCircleRest {L'altre %d exercicis:}
+translate K WoodpeckerCircleKeep {Mantingueu-los tancats en aquest conjunt}
+translate K WoodpeckerCircleMove {Mou-los a un conjunt nou ara}
+translate K WoodpeckerCircleGive {Torneu-los als trencaclosques inclosos}
+translate K WoodpeckerCircleKeepHelp {Recomanat. Es queden al plató amb els seus! i!! i queden fora dels cicles. Obriu-los més tard amb Cercle interior...: després vénen després del cercle.}
+translate K WoodpeckerCircleMoveHelp {Es converteixen en un conjunt propi, entrenat en el seu propi horari; aquest conjunt només manté el cercle.}
+translate K WoodpeckerCircleGiveHelp {Deixen definitivament aquest conjunt i un nou conjunt els pot tornar a dibuixar. Les teves estadístiques sobre ells es mantenen.}
+translate K WoodpeckerCircleOpenNow {Aquest cicle acaba el cercle, després continua amb els %d exercicis oberts. Cada cicle posterior manté aquest ordre: primer el cercle, després els altres.}
+translate K WoodpeckerCircleOpenNext {Del cicle %d cada cicle té tots els exercicis %d: primer el cercle, després els oberts.}
+translate K WoodpeckerCircleNewName {Nom del nou conjunt}
+translate K WoodpeckerCircleStart {Comença el cercle}
+translate K WoodpeckerCircleState {Aquest conjunt forma un cercle interior: el primer %d exercicis. L'altre %d estan bloquejats. Què els hauria de passar?}
+translate K WoodpeckerCircleOpenHere {Obriu-los en aquest conjunt, després del cercle}
+translate K WoodpeckerCircleOpenMove {Mou-los a un conjunt nou}
+translate K WoodpeckerCircleOpenGive {Torneu-los als trencaclosques inclosos}
+translate K WoodpeckerCircleOpen {Obert}
+translate K WoodpeckerCircleGiveAsk {Donar %d exercicis de tornada als trencaclosques inclosos? Deixen definitivament aquest conjunt (les vostres estadístiques es mantenen) i un nou conjunt els pot tornar a dibuixar.}
+translate K WoodpeckerCirclePart {%s, part 2}
+translate K WoodpeckerCircleNote {Cercle interior: entrenes el primer %d exercicis; %d més estan bloquejats (Cercle interior... per obrir-los).}
+translate K WoodpeckerCircleNone {Aquest cicle té massa pocs exercicis per a un cercle intern.}
+translate K WoodpeckerCircleMoved {%d exercicis traslladats al nou conjunt "%s".}
+translate K WoodpeckerDanger {Zona de perill}
+translate K WoodpeckerReset {Restableix les estadístiques...}
+translate K WoodpeckerResetTitle {Restableix les estadístiques}
+translate K WoodpeckerResetAsk {Comença"%s" de nou del cicle 1, com si fos nou?
+
+Les teves estadístiques fins ara (%d exercicis jugats) s'arxiven a la carpeta del conjunt, no s'esborren: "Restaurar estadístiques" les torna. Els exercicis i els seus! i!! romandre com són. S'elimina un cercle interior, de manera que el cicle torna a ser tot el conjunt.}
+translate K WoodpeckerResetDo {Restableix}
+translate K WoodpeckerRestore {Restaura les estadístiques de %s...}
+translate K WoodpeckerRestoreAsk {Voleu recuperar les estadístiques deixades de banda a %s?}
+translate K WoodpeckerRestoreSwap {Els actuals (%d exercicis jugats) es deixen de banda al seu lloc, perquè pugueu tornar enrere.}
+translate K WoodpeckerCreate {Crear}
+translate K WoodpeckerBadNumber {No és un número vàlid: %s}
+translate K WoodpeckerNoDifficulty {Trieu almenys una dificultat i una sèrie d'exercicis.}
+translate K WoodpeckerDownloading {S'estan baixant trencaclosques de Lichess...}
+translate K WoodpeckerBuilding {Construint la base de dades del conjunt...}
+translate K WoodpeckerCreateFailed {No s'ha pogut crear el conjunt:
+%s}
+translate K WoodpeckerCreated {Conjunt creat: %d exercicis.}
+translate K WoodpeckerFewer {Lichess va donar %d dels %d trencaclosques demanats.}
+translate K WoodpeckerNoFile {No es pot llegir %s}
+translate K WoodpeckerSkipped {%d s'han omès jocs (sense posició de configuració o cap moviment).}
+translate K WoodpeckerMarksIncluded {La clau es mou! i!! ja estan marcats, així que podeu començar. Encara podeu avaluar el conjunt amb el vostre propi motor des del seu menú.}
+translate K WoodpeckerEvalRecommended {Ho avalueu ara amb la revisió? Molt recomanable: marca els moviments clau! i !!, que guanyen punts de bonificació. Es triga aproximadament un segon per exercici i també es pot fer més tard.}
+translate K WoodpeckerLevel_easiest {El més fàcil}
+translate K WoodpeckerLevel_easier {Més fàcil}
+translate K WoodpeckerLevel_normal {Normal}
+translate K WoodpeckerLevel_harder {Més difícil}
+translate K WoodpeckerLevel_hardest {El més difícil}
+translate K WoodpeckerEvalBusy {Ja està en marxa una avaluació.}
+translate K WoodpeckerSomeAnnotated {Ja hi ha anotacions a %d dels %d exercicis. Completar els altres amb la revisió o sobreescriure-ho tot?}
+translate K WoodpeckerComplete {Completa amb la revisió}
+translate K WoodpeckerOverwrite {Sobreescriu amb la ressenya}
+translate K WoodpeckerAllAnnotated {Tots els exercicis %d ja estan anotats, de manera que la revisió és opcional. Sobreescriu les notes de l'autor amb les de la ressenya?}
+translate K WoodpeckerKeep {Conserveu les anotacions}
+translate K WoodpeckerEvaluating {Avaluant el conjunt...}
+translate K WoodpeckerEvalPhase_deep {Revisió: cerca de solucions}
+translate K WoodpeckerEvalPhase_shallow {Revisió: quins moviments són evidents}
+translate K WoodpeckerEvalPhase_write {Escriure les marques}
+translate K WoodpeckerEvalDone {Avaluació feta: %d exercicis; %d moviments marcats! i %d marcat!!, fora de %d es mou per trobar.}
+translate K WoodpeckerNoEngine {No s'ha configurat cap motor UCI (Eines > Motors).}
+translate K WoodpeckerEvalAsk {Avaluar %d exercicis amb aquest motor:}
+translate K WoodpeckerOtherMode {Un altre entrenament o joc és utilitzar el tauler.}
+translate K WoodpeckerDatabaseBusy {La base de dades del conjunt no es pot llegir mentre un altre joc o entrenament està utilitzant el tauler. Acabeu-ho i torneu-ho a provar.}
+translate K WoodpeckerDatabaseUnsaved {La base de dades del conjunt té canvis no desats. Deseu-los o descarteu-los abans de continuar.}
+translate K WoodpeckerNoSlot {No hi ha espai de base de dades lliure per a la sessió: tanqueu una base de dades i torneu-ho a provar.
+(%s)}
+translate K WoodpeckerRestAsk {Els dies de descans s'acaben %s. Inici cicle %d de totes maneres?}
+translate K WoodpeckerUnratedShort {%d els exercicis no s'avaluen: allà només compta la línia.}
+translate K WoodpeckerRes1 {resolt}
+translate K WoodpeckerRes2 {fracassat}
+translate K WoodpeckerPacePer {per exercici}
+translate K WoodpeckerPaceTarget {objectiu %s s}
+translate K WoodpeckerCardStreak {Ratxa}
+translate K WoodpeckerCardPoints {Punts}
+translate K WoodpeckerCardDeadline {Data límit}
+translate K WoodpeckerStreakSub {netejar en fila}
+translate K WoodpeckerPointsSub {del possible}
+translate K WoodpeckerDaysLeft {queden dies}
+translate K WoodpeckerExercise {Exercici %d de %d}
+translate K WoodpeckerWhiteToMove {Blanc per moure's}
+translate K WoodpeckerBlackToMove {Negre per moure's}
+translate K WoodpeckerYourMove {El teu moviment.}
+translate K WoodpeckerSolved {Solucionat!}
+translate K WoodpeckerFailed {Ha fallat.}
+translate K WoodpeckerPoints {+%s / %s}
+translate K WoodpeckerNoMarks {(no avaluat: no! /!! bonificació encara)}
+translate K WoodpeckerQuotaDone {L'objectiu d'avui assolit! Continua o acaba la sessió.}
+translate K WoodpeckerSolutionShown {Passeu per la solució al tauler o a la targeta i, a continuació, premeu Intro.}
+translate K WoodpeckerPaused {En pausa.}
+translate K WoodpeckerAutoPaused {Pausa: sense moviment durant dos minuts. El temps fora no compta.}
+translate K WoodpeckerSessionOver {Sessió acabada}
+translate K WoodpeckerCycleComplete {Cicle %d completa!}
+translate K WoodpeckerSumDate {Data}
+translate K WoodpeckerSumDuration {Durada}
+translate K WoodpeckerSumExercises {Exercicis realitzats}
+translate K WoodpeckerSumPoints {%s de %s punts}
+translate K WoodpeckerSumAvg {Mitjana per exercici}
+translate K WoodpeckerSumQuota {L'objectiu d'avui}
+translate K WoodpeckerSumCompare {Contra el cicle anterior: %d més ràpid, %d més lent, %d errors corregits, %d errors nous.}
+translate K WoodpeckerSumReview {Per revisar: exercicis %s}
+translate K WoodpeckerCyclesTitle {Cicles}
+translate K WoodpeckerSessionsTitle {Sessions}
+translate K WoodpeckerStatsNote {Els punts utilitzen les notes d'avaluació %d. Les sessions anteriors es tornen a puntuar amb les mateixes notes, de manera que els cicles es comparen de manera justa.}
+translate K WoodpeckerNoData {Encara no hi ha cicle}
+translate K WoodpeckerChartLegend {barres: temps de resolució puntejat: objectiu (cicle anterior reduït a la meitat)}
+translate K WoodpeckerTagline {Resol el mateix conjunt una i altra vegada, cada vegada més ràpidament.}
+translate K WoodpeckerExit {Abandonar la sessió}
+translate K WoodpeckerMore {Més exercicis}
+translate K WoodpeckerToday {Avui}
+translate K WoodpeckerCycleShort {Cicle %d}
+translate K WoodpeckerDaysPlanned {%d dies previstos}
+translate K WoodpeckerExercisesShort {exercicis}
+translate K WoodpeckerDeadline {termini %s}
+translate K WoodpeckerHidden {La solució apareixerà aquí.}
+translate K WoodpeckerSumCycle {Cicle}
+translate K WoodpeckerTokenSave {Guardar i comprovar}
+translate K WoodpeckerTokenCreate {Crear un testimoni (enigma d'abast: llegir)}
+translate K WoodpeckerTokenOk {✓ Obres de testimoni: %s.}
+translate K WoodpeckerTokenRating {Valoració del trencaclosques %s.}
+translate K WoodpeckerTokenNoScope {Aquest testimoni no té el trencaclosques: llegiu l'abast: creeu-ne un amb l'enllaç anterior.}
+translate K WoodpeckerTokenInvalid {Lichess no coneix aquest testimoni.}
+translate K WoodpeckerTokenUnchecked {No s'ha pogut comprovar el testimoni (no hi ha connexió?). S'utilitzarà tal com està.}
+translate K WoodpeckerTokenChecking {S'està comprovant el testimoni...}
+translate K WoodpeckerTokenMissing {Sense testimoni? També funciona, amb la qualificació del trencaclosques introduïda més amunt (Lichess perfil, Trencaclosques). La descàrrega és més lenta i poden sorgir trencaclosques que ja heu resolt a Lichess; amb un testimoni és més ràpid.}
+translate K WoodpeckerPreset_automatic {Automàtic (més fàcil)}
+translate K WoodpeckerPreset_standard {Estàndard (recomanat)}
+translate K WoodpeckerPreset_challenge {Desafiant}
+translate K WoodpeckerPreset_tough {Dur (sobretot per sobre del vostre nivell)}
+translate K WoodpeckerPreset_custom {Personalitzat...}
+translate K WoodpeckerPresetHelp_automatic {Tàctiques majoritàriament senzilles, per veure-les alhora: el primer objectiu del llibre.}
+translate K WoodpeckerPresetHelp_standard {Una quarta part més fàcil, la majoria al voltant del vostre nivell, uns quants més difícils: la proporció de les seccions Fàcil i Intermedi del llibre.}
+translate K WoodpeckerPresetHelp_challenge {Al voltant i per sobre del vostre nivell, per a jugadors forts (com la secció Avançada del llibre).}
+translate K WoodpeckerPresetHelp_tough {Majoritàriament molt per sobre del teu nivell, per a jugadors forts que volen estirar-se.}
+translate K WoodpeckerPresetHelp_custom {Tria tu mateix la quota de cada Lichess nivell.}
+translate K WoodpeckerPresetRating {Els nivells són relatius a la teva puntuació del trencaclosques Lichess (%s).}
+translate K WoodpeckerPresetNoRating {Els nivells són relatius a la teva puntuació de trencaclosques Lichess.}
+translate K WoodpeckerRatingAsk {La teva puntuació de trencaclosques de Lichess}
+translate K WoodpeckerBadRating {Introduïu la vostra puntuació de trencaclosques Lichess (400-3200): es troba al vostre perfil Lichess, a Puzles.}
+translate K WoodpeckerPresetStated {Els nivells són relatius a la puntuació que heu introduït (%s).}
+translate K WoodpeckerDataDir {Carpeta de dades del mètode Woodpecker (buida: pròpia de Scid)}
+translate K WoodpeckerNoDataDir {No es pot trobar la carpeta de dades de Woodpecker:\n%s\n\nLa unitat està connectada? La carpeta està configurada a Opcions > Recursos.}
+translate K WoodpeckerDataDirMove {%d Els conjunts de picot es troben a la carpeta de dades anterior:\n%s\n\nEls moure a la nova?\n%s\n\nNo: la carpeta nova comença buida i els conjunts es queden on són.}
+translate K WoodpeckerDataDirHasSets {La nova carpeta de dades ja conté conjunts %d (sincronitzats des d'un altre ordinador?):\n%s\n\nScid els fa servir. Els conjunts de la carpeta anterior es mantenen a:\n%s}
+
+# Board screenshot
+menuText K ToolsScreenshot "Captura de pantalla del tauler" 0 \
+  {Deseu la posició actual del tauler com a imatge PNG}
+translate K ScreenshotTitle {Captura de pantalla del tauler}
+translate K ScreenshotFileType {Imatges PNG}
+translate K ScreenshotOverwrite {Ja existeix un fitxer amb aquest nom. Sobreescriure-ho?}
+translate K ScreenshotError {No s'ha pogut desar la captura de pantalla.}
+translate K ScreenshotSaved {S'ha desat la captura de pantalla del tauler:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -606,6 +840,9 @@ translate K Preview {Vista prèvia}
 translate K Revert {Retrocedir}
 translate K Rename {Canvia el nom}
 translate K Save {Desar}
+translate K Presets {Presets}
+translate K SavePreset {Desa el valor predefinit de cerca}
+translate K PresetName {Nom predefinit:}
 translate K Search {Cercar}
 translate K Stop {Aturar}
 translate K Store {Enregistrar}
@@ -660,6 +897,8 @@ translate K Deleted {Esborrar}
 translate K SearchResults {Cercar resultats}
 translate K OpeningTheDatabase {Obrint base de dades}
 translate K Database {Base de dades}
+translate K MenuDatabaseSlot {Base %d: %s}
+translate K MenuImportIntoSlot {a %d: %s}
 translate K Filter {Filtre}
 translate K noGames {no hi ha partides}
 translate K allGames {totes les partides}
@@ -676,6 +915,7 @@ translate K ImportStripComments {Elimina els comentaris dels jocs importats}
 translate K Clipbase {Clipbase}
 translate K NoWritableDatabases {No hi ha bases de dades escrites obertes. Obriu o creeu una base de dades primer.}
 translate K Imported {Importat}
+translate K Updated {Actualitzat}
 translate K Into {a}
 translate K Skipped {Saltat}
 translate K DuplicateGame {joc duplicat}
@@ -721,7 +961,7 @@ translate K PInfoMostWhite {Obertures més comuns amb Blanques}
 translate K PInfoMostBlack {Obertures més comuns amb Negres}
 translate K PInfoRating {Historial de classificació}
 translate K PInfoBio {Biografia}
-translate K PInfoEditRatings {Editar elos}
+translate K PInfoEditInfo {Edita la informació}
 translate K PInfoEloFile {Fitxer}
 
 # Tablebase information:
@@ -775,6 +1015,8 @@ menuText K TreeOptFastmode "Mode Ràpid" 0 {Jugada ràpida per actualitzacions (
 menuText K TreeOptFastAndSlowmode "Mode Ràpid i Lent" 0 {Jugada ràpida i mode lent per actualitzacions}
 menuText K TreeOptStartStop "Auto actualitzat" 0 {Actualizat automàtic de la finestra de l'arbre}
 menuText K TreeOptLock "Bloquejar" 1 {Bloqueja/desbloqueja l'arbre de la base de dades actual}
+menuText K TreeOptAutoLoadMask "Carrega automàticament l'última màscara" 0 \
+  {Obriu automàticament la màscara utilitzada més recentment quan s'obre una finestra d'arbre}
 menuText K TreeOptTraining "Entrenament" 2 {Activa/desactiva el mode d'entrenament de l'arbre}
 menuText K TreeOptDepth "Moure la profunditat" 0 {Nombre de mig moviments per mostrar a l'arbre (1-4)}
 menuText K TreeOptAutosave "Autoguardar arxiu memòria cau" 0 \
@@ -794,6 +1036,8 @@ translate K TreeTrainingMoveNotInBase {Aquest moviment no es troba a la base de 
 translate K LockTree {Bloquejar}
 translate K TreeDepth {Profunditat de l'arbre (meitat de moviments):}
 translate K TreeLocked {Bloquejat}
+translate K TreeTimingSearch {cerca}
+translate K TreeTimingStats {estadístiques}
 translate K TreeBest {Millor}
 translate K TreeBestGames {Millors partides de l'arbre}
 translate K TreeFindAnyAnn {qualsevol anotació}
@@ -925,33 +1169,24 @@ translate K PgnOptColumn "Estil de columna (un moviment per línia)"
 translate K PgnOptSpace "Espai després de Moure números"
 translate K PgnOptStripMarks "Elimina els codis quadrats/fletxes de colors"
 translate K PgnOptBoldMainLine "Utilitzeu text en negreta per als moviments de línia principal"
+translate K PgnOptCenter "Centre Moviment actual"
 
 # Analysis window:
-translate K AddVariation {Afegir variant}
 translate K AddAllVariations {Afegir totes les variants}
 translate K AddMove {Afegir jugada}
+translate K RemoveMove {Elimina el moviment}
 translate K Annotate {Anotar}
-translate K ShowAnalysisBoard {Mostrar escaquer d'análisi}
-translate K ShowInfo {Mostra info del motor}
 translate K FinishGame {Finalitzar partida}
-translate K FinishGameSlot2Warning {L'espai de motor 2 ja està en ús per una finestra d'anàlisi oberta.\n\nFinalitza el joc utilitza els espais de motor 1 i 2 i pot prendre el control d'aquest motor. Continuar?}
-translate K StopEngine {Parar motor}
 translate K StartEngine {Iniciar motor}
 translate K LockEngine {Bloqueja motor en la posició actual}
 translate K AnalysisCommand {Direcció d'anàlisi}
 translate K PreviousChoices {Eleccions prèvies}
 translate K AnnotateTime {Posar el temps entre jugades a segons}
-translate K AnnotateWhich {Afegir variants}
 translate K AnnotateAll {Per a jugades dels dos bàndols}
-translate K AnnotateAllMoves {Anotar totes les jugades}
 translate K AnnotateWhite {Només per jugades de les Blanques}
 translate K AnnotateBlack {Només per jugades de les Negres}
-translate K AnnotateBlundersOnly {Quan la jugada de la partida es un error}
 translate K AnnotateBlundersOnlyScoreChange {Anàlisi informant d'errors, amb canvi de puntuació des de: }
-translate K BlundersThreshold {Marge d'error }
-translate K ScoreAllMoves {Avalua totes les jugades}
 translate K LowPriority {Baixa prioritat del processador}
-translate K ClickHereToSeeMoves {Prem aquí per veure les jugades}
 translate K ConfigureInformant {Anotacions}
 translate K Informant!? {Jugada interesant}
 translate K Informant? {Jugada dolenta}
@@ -961,8 +1196,6 @@ translate K Informant+= {Les Blanques tenen un lleuger avantatge}
 translate K Informant+/- {Les Blanques tenen avantatge}
 translate K Informant+- {Les Blanques tenen un avantatge decisiu}
 translate K Informant+-- {La partida es considerada com guanyada}
-translate K AutoComment {Comentari automàtic}
-translate K AutoCommentTooltip {Genereu comentaris d'IA per a la posició actual}
 translate K AnalysisAutoCommentTooltip {Genera comentaris d'IA per a tot el joc}
 translate K MoveLabelBest {Millor}
 translate K MoveLabelExcellent {Excel·lent}
@@ -997,9 +1230,9 @@ translate K ReviewVarLines {Variants a escriure}
 translate K ReviewVarCp {Marge de variants (cp)}
 translate K ReviewMoveWait {Espera la profunditat de la revisió}
 translate K ReviewMovetime {Límit de temps (ms)}
+translate K ReviewCloudEval {Cloud pre-pass}
+translate K ReviewEstimatedRating {valoració de rendiment (d'aquesta partida)}
 translate K ReviewOpeningMoves {Moviments d'obertura}
-translate K StopNow {Stop now}
-translate K StopAfterThisGame {Stop after this game}
 translate K ReviewFromPreset {%s (del perfil del motor)}
 translate K ReviewProgress {S'està revisant la posició %s de %s}
 translate K ReviewWaitForDepth {S'està esperant la profunditat %s}
@@ -1016,7 +1249,7 @@ translate K ReviewCoachLevelLabel {Nivell}
 translate K ReviewCoachOpeningLabel {Obertura}
 translate K ReviewCoachPhase {moviments %d-%d - precisió W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate K ReviewReportMarker {Revisió del joc}
-translate K ReviewReportSide {%s: %s%% de precisió, ACPL %d, Elo estimat %d}
+translate K ReviewReportSide {%s: %s%% de precisió, ACPL %d}
 translate K ReviewReportLabels {%s etiquetes: %s}
 translate K ReviewReportKeyMoments {Moments clau: %s}
 translate K ReviewReportPhases {Fases: %s}
@@ -1033,6 +1266,25 @@ translate K OtherBookMoves {Altres jugades del llibre}
 translate K OtherBookMovesTooltip {Jugades a les que el contrari te una respuesta}
 translate K Alphabetical {Alfabètic}
 translate K BookCount {Llibres}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate K ObrBookMove {Mou-te}
+translate K ObrBookGames {Jocs}
+translate K ObrBookFrequency {Freqüència}
+translate K ObrBookScore {Puntuació}
+translate K ObrBookWDB {W/D/B%}
+translate K ObrBookElo {Elo}
+translate K ObrBookPerf {Perf}
+translate K ObrBookNoStats {(sense estadístiques)}
+translate K ObrBookDetail {%s  %d jocs (freqüència %.1f%%): +%d =%d -%d (Blanc/Empat/Negre) puntuació %.1f%%  Elo %s  Perf %s  color %s  banderes 0x%02X}
+translate K ObrColourRed {vermell}
+translate K ObrColourBlue {blau}
+translate K ObrColourGreen {verd}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate K CtgChooseSource {Trieu el llibre CTG (.ctg): els seus fitxers .cto i .ctb han d'estar a la mateixa carpeta}
+translate K CtgChooseDest {Trieu on desar el llibre OBR (.obr)}
+translate K CtgConverting {Convertint}
+translate K CtgConvertDone {Llibre desat:}
 
 # Configure Engines dialog:
 translate K EngineList {Configura motors}
@@ -1059,6 +1311,17 @@ translate K EngineClone {Crea una còpia del motor actual}
 translate K EngineDuplicate {Duplica}
 translate K EngineDelete {Esborra el motor actual}
 translate K EngineOpenWindow {Obre la finestra del motor}
+translate K EngineShortcut {Drecera}
+translate K EngineShortcutNone {Cap}
+translate K EngineShortcutWindow {Finestra %s (%s)}
+translate K EngineShortcutKeys {Tecles de drecera}
+translate K EngineShortcutKeysHelp {Trieu la clau que engega cada finestra del motor. Premeu Canvia... i després la combinació de tecles que vulgueu. Es rebutja una clau ja utilitzada per una altra ordre.}
+translate K EngineShortcutChange {Canvia...}
+translate K EngineShortcutReset {Restableix a F2 i F3}
+translate K EngineShortcutPress {Premeu la nova combinació de tecles per a la finestra del motor %s.\nEscape es cancel·la.}
+translate K EngineShortcutInUse {La clau %s ja l'utilitza una altra ordre. Trieu-ne un altre.}
+translate K EngineShortcutUnsafe {Trieu una tecla de funció o una combinació de tecles que inclogui Ctrl, Alt o Command.}
+translate K EngineShortcutReserved {Aquesta clau la reserva el sistema operatiu o l'edició de text. Trieu-ne un altre.}
 
 # PGN window menus:
 menuText K PgnFile "Arxiu" 0
@@ -1075,6 +1338,7 @@ menuText K PgnOptColumn "Estil de columna (un jugada per línia)" 1
 menuText K PgnOptSpace "Espai després del número del jugada" 0
 menuText K PgnOptStripMarks "Treure codis de color a cassella/fletxa" 3
 menuText K PgnOptBoldMainLine "Utilitzar text en negreta per les jugades principals" 4
+menuText K PgnOptCenter "Centre Moviment actual" 7
 menuText K PgnColor "Colors" 1
 menuText K PgnColorHeader "Encapçalament..." 0
 menuText K PgnColorAnno "Anotacions..." 0
@@ -1158,7 +1422,6 @@ translate K GameLength {Duració:}
 translate K FindGamesWith {Trobar partides amb}
 translate K StdStart {Inici estandar}
 translate K Promotions {Promocions}
-translate K Comments {Comentaris}
 translate K Variations {Variants}
 translate K Annotations {Anotacions}
 translate K DeleteFlag {Marques d'esborrat}
@@ -1252,6 +1515,8 @@ translate K GsortStore {Emmagatzema}
 translate K GsortLoad {Carrega}
 
 # menu shown with right mouse button down on game list.
+translate K GlistRemoveSelectedFromFilter {Elimina els jocs seleccionats del filtre}
+translate K GlistExportSelected {Exporta els jocs seleccionats...}
 translate K GlistRemoveThisGameFromFilter  {Treu aquesta partida del Filtre}
 translate K GlistRemoveGameAndAboveFromFilter  {Treu aquesta partida i totes les de sobre del Filtre}
 translate K GlistRemoveGameAndBelowFromFilter  {Treu aquesta partida i totes les de sota del Filtre}
@@ -1385,6 +1650,9 @@ translate K Diagram {Diagrama}
 # Board search:
 translate K BoardSearch {Escaquer de recerca}
 translate K FilterOperation {Operació al filtre actual:}
+translate K SearchAllOpenDatabases {Totes les bases de dades obertes}
+translate K SearchAllSkipped {La cerca es va aturar després d'un error. %d No s'han cercat bases de dades obertes.}
+translate K SearchResultGone {La partida d'on prové aquest resultat ja no és en aquesta base de dades.}
 translate K FilterAnd {Y (Restringir filtre)}
 translate K FilterOr {O (Afegir al filtre)}
 translate K FilterIgnore {IGNORAR (Posar a zero el filtre)}
@@ -1395,6 +1663,10 @@ translate K SearchBoardFiles {Columnes (igual material, tots els peons a les mat
 translate K SearchBoardAny {Qualsevol (igual material, peons i peces a qualsevol lloc)}
 translate K SearchInRefDatabase { Cerca a la base }
 translate K LookInVars {Mirar a les variants}
+
+# Moves search:
+translate K MovesSearchHint {SAN es mou en ordre, p. e4 e5 Nf3. "?" coincideix amb qualsevol moviment.}
+translate K LastMoveIsMate {L'últim moviment és company}
 
 # Material search:
 translate K MaterialSearch {Cerca per Material}
@@ -1446,6 +1718,7 @@ translate K PatternDarkFian {Fianchettos de caselles negres (Alfil-b2 vs. Alfil-
 translate K PatternFourFian {Quatre Fianchettos (Alfils a b2,g2,b7,g7)}
 
 # Game saving:
+translate K SaveExtraTagsHint {Etiquetes addicionals: (format d'exemple: Anotador "Anand, V")}
 translate K Today {Avui}
 translate K ClassifyGame {Classificar partida}
 
@@ -1638,6 +1911,7 @@ translate K NameEditSelect {Partides a editar}
 translate K NameEditReplace {Reemplaçar}
 translate K NameEditWith {amb}
 translate K NameEditMatches {Ja hi son: Presionar Ctrl+1 a Ctrl+9 per seleccionar-ne}
+translate K NameEditWildcard {Comodí per als noms: * = qualsevol caràcter (1* = comença amb 1, *Whelan = acaba amb Whelan)}
 
 # Check games window:
 translate K CheckGames {Veure partides}
@@ -1686,6 +1960,17 @@ translate K IndentVariations {Sangrar variants?}
 translate K ExportColumnStyle {Estil de columna (una jugada per línia)?}
 translate K ExportSymbolStyle {Estil d'anotació simbólica:}
 translate K ExportStripMarks {Treure marca de codis de cassella/fletxa dels comentaris?}
+translate K OptionsExportEol {Finals de línia:}
+translate K OptionsExportEolNative {Nadiu}
+translate K OptionsPGNExport {Exportació PGN}
+translate K OptionsTagOrderIntro {Ordre de les etiquetes PGN restants en escriure un joc. La llista de set etiquetes sempre s'escriu primer, segons l'estàndard PGN.}
+translate K OptionsTagOrderStr {Llista de set etiquetes (fixada): Esdeveniment, Lloc, Data, Ronda, Blanc, Negre, Resultat}
+translate K OptionsTagOrderWhite {Classificació blanca}
+translate K OptionsTagOrderBlack {Classificació negra}
+translate K OptionsTagOrderOthers {Altres etiquetes}
+translate K OptionsTagOrderSort {Ordena altres etiquetes alfabèticament (en cas contrari, ordre original)}
+translate K Up {Amunt}
+translate K Down {Avall}
 
 # Goto game/move dialogs:
 translate K LoadGameNumber {Entra el número de la partida a carregar:}
@@ -1880,12 +2165,19 @@ translate K ChooseTrainingBase {Escollir base d'entrenament}
 translate K Thinking {Pensant}
 translate K AnalyzeDone {Anàlisi fet}
 translate K WinWonGame {Guanya la partida guanyada}
+translate K TacticsEngineStartFail {No s'ha pogut iniciar el motor de tàctica: %s}
+translate K TacticsEngineGone {El motor de tàctica s'ha aturat: %s}
+translate K TacticsNoAssessment {El motor no ha retornat cap avaluació per a aquesta posició}
 translate K Lines {Línies}
 translate K ConfigureUCIengine {Configurar motor UCI}
 translate K SpecificOpening {Obertura específica}
 translate K StartNewGame {Iniciar nova partida}
 translate K Opening {Obrint}
 translate K StartFromCurrentPosition {Iniciar des de la posició actual}
+translate K ShowDigitalClock {Show digital clock}
+translate K ClockFromGame {Start from the time recorded in the game}
+translate K ClocksContinued {Clocks continued from the game}
+translate K ClocksRestarted {Clocks restarted}
 translate K FixedDepth {Profunditat fixe}
 translate K Nodes {Nodes} 
 translate K Depth {Profunditat}
@@ -1897,9 +2189,6 @@ translate K TimeBonus {Temps + bonus}
 translate K TimeMin {min}
 translate K TimeSec {seg}
 translate K AllExercisesDone {Tots els exercicis fets}
-translate K MoveOutOfBook {Jugada fora del llibre}
-translate K LastBookMove {Última jugada del llibre}
-translate K AnnotateSeveralGames {Anotar les partides\ndes de l'actual fins la partida: }
 translate K FindOpeningErrors {Trobar errors als primers }
 translate K MarkTacticalExercises {Marca exercicis tàctics}
 translate K UseBook {Utilitzar llibre d'obertures}
@@ -1907,16 +2196,10 @@ translate K MultiPV {Múltiples Variants}
 translate K Hash {Memòria Hash}
 translate K OwnBook {Utilitzar el llibre del motor}
 translate K BookFile {Llibre d'obertures}
-translate K AnnotateVariations {Anotar variants}
-translate K AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate K ShortAnnotations {Anotacions curtes}
-translate K addAnnotatorTag {Afegir etiqueta d'anotador}
 translate K AddScoreToShortAnnotations {Afegir puntuació per anotaciones curtes}
 translate K AddScoreToAllMoves {Afegiu puntuació a tots els moviments}
 translate K Export {Exportar}
 translate K BookPartiallyLoaded {Llibre carregat parcialment}
-translate K Calvar {Càlcul de variants}
-translate K ConfigureCalvar {Configuració}
 # Opening names used in tacgame.tcl
 translate K Reti {Obertura Reti}
 translate K English {Obertura Anglesa}
@@ -2021,25 +2304,6 @@ translate K FICSTerminalColor {Color terminal}
 translate K FICSTextColor {Color del text}
 
 # Game review
-translate K GameReview {Revisió de la partida}
-translate K GameReviewTimeExtended {Temps incrementat}
-translate K GameReviewMargin {Marge d'error}
-translate K GameReviewAutoContinue {Continua automàticament quan la jugada sigui correcta}
-translate K GameReviewReCalculate {Fes servir temps addicional}
-translate K GameReviewAnalyzingMovePlayedDuringTheGame {Analitzant jugada feta a la partida}
-translate K GameReviewAnalyzingThePosition {Analitzant la posició}
-translate K GameReviewEnterYourMove {Introdueix la teva jugada}
-translate K GameReviewCheckingYourMove {Analitzant la teva jugada}
-translate K GameReviewYourMoveWasAnalyzed {La teva jugada ha estat analitzada}
-translate K GameReviewYouPlayedSameMove {Has jugat la mateixa jugada que la partida}
-translate K GameReviewScoreOfYourMove {Valoració de la teva jugada}
-translate K GameReviewGameMoveScore {Valoració de la jugada de la partida}
-translate K GameReviewEngineScore {Valoració del motor}
-translate K GameReviewYouPlayedLikeTheEngine {Has jugat com el motor}
-translate K GameReviewNotEngineMoveButGoodMove {No és la jugada del motor, però també és bona}
-translate K GameReviewMoveNotGood {Aquesta jugada no és bona, però la valoració si}
-translate K GameReviewMovesPlayedLike {Jugades com}
-translate K GameReviewMovesPlayedEngine {Jugades del motor}
 
 # Correspondence Chess Dialogs:
 translate K CCDlgCGeneraloptions {Opcions Generals}
@@ -2065,9 +2329,6 @@ translate K IESending {Jugades enviades per}
 translate K IESynchronise {Sincronitzar}
 translate K IERotate  {Rotar}
 translate K IEUnableToStart {Impossible començar amb el motor d'entrada:}
-
-# Calculation of Variations
-translate K DoneWithPosition {Fet amb la posició}
 
 translate K Board {Escaquer}
 translate K showGameInfo {Mostrar informació de la partida}
@@ -2117,6 +2378,23 @@ translate K ImportPGN {Importa partida en PGN}
 translate K ImportingFiles {Important fitxers PGN a}
 translate K ImportingFrom {Important des de}
 translate K ImportingIn {Importa partides a}
+translate K ChessBaseDatabases {Bases de dades de ChessBase}
+translate K ConvertFolderTitle {Converteix una carpeta a bases de dades Scid}
+translate K SourceFolder {Carpeta d'origen:}
+translate K DestinationFolder {Carpeta de destinació:}
+translate K KeepFolderStructure {Manteniu l'estructura de carpetes}
+translate K KeepFolderStructureHelp {Cada subcarpeta de la font obté la mateixa subcarpeta a la destinació.}
+translate K AllInOneFolder {Tot en una carpeta}
+translate K AllInOneFolderHelp {Cada base de dades va directament a la carpeta de destinació; els noms repetits obtenen _2, _3...}
+translate K ConvertFolderNote {Cada fitxer .pgn, .2cbh i .cbh, subcarpetes incloses, es converteix en una nova base de dades Scid (.si5). Les bases de dades que ja estan a la destinació no es toquen.}
+translate K Convert {Converteix}
+translate K ChooseBothFolders {Trieu una carpeta d'origen existent i una carpeta de destinació existent.}
+translate K AlreadyExistsSkipped {saltat, ja existeix}
+translate K CannotRemoveFile {No s'ha pogut eliminar un fitxer de base de dades parcial:}
+translate K ConvertFolderDone {Bases de dades creades: %d, saltat: %d, ha fallat: %d.}
+translate K PgnAndChessBase {Fitxers PGN i ChessBase}
+translate K ImportErrorsWarnings {Errors/avisos:}
+translate K NoImportErrorsWarnings {sense errors ni advertències.}
 translate K UseLastTag {Fes servir etiquetes\nde la partida anterior}
 translate K Random {Aleatori}
 translate K BackToMainline {Ves a la línia principal}
@@ -2149,7 +2427,6 @@ translate K BatchAnnotate {Anotació per lots}
 translate K BatchEngineSelection {Selecció del motor}
 translate K BatchChessEngine {Motor d'escacs:}
 translate K BatchNumberOfInstances {Nombre d'instàncies:}
-translate K BatchGameReview {Revisió del joc}
 translate K BatchTimePerMove {Temps per moviment (s):}
 translate K BatchAnnotateBlunders {Anoteu només errors}
 translate K BatchBlunderThreshold {Llindar d'error:}
@@ -2193,6 +2470,10 @@ translate K ICCFConnect {Connecta't}
 translate K ICCFClose {Tancar}
 translate K ICCFUpdateGames {Actualitzar jocs}
 translate K ICCFSendMoves {Envia moviments}
+translate K ICCFEvaluate {Avaluar}
+translate K ICCFEvaluating {S'està avaluant el joc %s de %s...}
+translate K ICCFEvaluated {Avaluat: %s moviments afegits, %s saltat, %s fracassat}
+translate K ICCFEvaluateNoEngine {No hi ha cap motor disponible. Assigneu primer un motor a la drecera F2 a Configura motors.}
 translate K ICCFYourMessage {El teu missatge}
 translate K ICCFGameID {Joc}
 translate K ICCFOpponent {Oponent}
@@ -2229,6 +2510,10 @@ translate K LSSConnect {Connecta't}
 translate K LSSClose {Tancar}
 translate K LSSUpdateGames {Actualitzar jocs}
 translate K LSSSendMoves {Envia moviments}
+translate K LSSEvaluate {Avaluar}
+translate K LSSEvaluating {S'està avaluant el joc %s de %s...}
+translate K LSSEvaluated {Avaluat: %s moviments afegits, %s saltat, %s fracassat}
+translate K LSSEvaluateNoEngine {No hi ha cap motor disponible. Assigneu primer un motor a la drecera F2 a Configura motors.}
 translate K LSSGamesList {Llista de jocs}
 translate K LSSOpponentMessage {Missatge de l'oponent}
 translate K LSSYourMessage {El teu missatge}
@@ -2269,18 +2554,25 @@ translate K RtfImportError {S'ha produït un error en importar el fitxer RTF}
 translate K RtfNotScidFile {ScidCommunity no ha exportat aquest fitxer amb format de comentari o està malmès.}
 translate K RtfImportSuccess {El joc s'ha importat correctament a la base de dades del porta-retalls.}
 translate K RtfImportSuccessMulti {%d jocs importats a la base de dades del porta-retalls correctament.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate K ReviewProgressTitle {Revisa el progrés}
 translate K ReviewProgressIdle {No s'està executant cap revisió}
 translate K ReviewProgressGameOf {joc %s de %s}
 translate K ReviewProgressEngineWindow {Finestres del motor %s}
-translate K ReviewProgressAnalysisPane {Panels d'anàlisi %s}
 translate K ReviewProgressRapid {Anotació ràpida}
 translate K FinishGameGameChanged {el joc va canviar mentre s'executava Finalitzar el joc; no s'havia escrit res}
 translate K FinishGameAtEnd {Finalitzar el joc comença des del final de la línia principal; anar primer al final del joc}
+# CQL search:
+translate K CQLQuery {Consulta CQL}
+translate K CQLQueryHint {Consulta CQL, p. ex. cql() mate o cql(:gamenumber 1 10) K. Ctrl+Retorn cerca.}
+translate K CQLQueryEmpty {Introduïu una consulta CQL abans de cercar.}
+translate K CQLSearchFailed {La cerca CQL ha fallat:}
+translate K CQLUnreadableGames {%d partida/es no s'han pogut llegir}
+}
+# end of english.tcl
 
 
 ############################################################

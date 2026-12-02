@@ -2,7 +2,7 @@
 ### enginenowin.tcl: part of Scid.
 ### This file is part of Scid (Shane's Chess Information Database).
 ### Copyright (C) 2025 Uwe Klimmek
-### uses code from Fulvio Benini https://github.com/benini/chess_accuracy and analysis.tcl
+### uses code from Fulvio Benini https://github.com/benini/chess_accuracy and from Scid's retired analysis code
 ##########################################################################################
 ### procs for using engines without a engine window
 
@@ -26,18 +26,32 @@ proc ::engineNoWin::initEngine { id engine callback {options ""} } {
     }
     if {[info exists oldwdir]} { cd $oldwdir }
     # A caller with its own budget (the review pass's one-shot engines) supplies
-    # the options it may use. Everyone else keeps the preset's own.
+    # the options it may use. Everyone else keeps the preset's own. The review's
+    # rows in element 8 are not UCI options and are never sent.
+    #
+    # Filter before the emptiness test: a preset whose only stored row is the
+    # review switch filters down to nothing, and a SetOptions with an empty list
+    # reaches ::uci::sendOptions without its data argument.
+    set send {}
     if { $options ne "" } {
-        ::engine::send $id SetOptions $options
+        set send [::engine::uciOptions $options]
     } elseif { $presetOptions ne "" } {
-        ::engine::send $id SetOptions $presetOptions
+        set send [::engine::uciOptions $presetOptions]
+    }
+    if { [llength $send] } {
+        ::engine::send $id SetOptions $send
     }
     return 1
 }
 
 proc ::engineNoWin::closeEngine { id } {
-    ::engine::close $id
-     unset -nocomplain ::enginecfg::engConfig_$id
+    # The config is dropped FIRST. ::engine::close can throw on a connection
+    # whose channel is already gone (the engine died), and when it did, the
+    # unset below never ran: engConfig_$id survived, initEngine answered 1
+    # without connecting, and the next Play versus Engine game had no engine
+    # until a second attempt cleared it. A close must always leave no config.
+    unset -nocomplain ::enginecfg::engConfig_$id
+    catch { ::engine::close $id }
 }
 
 proc ::engineNoWin::changeEngine {id w enginevar callback} {
@@ -49,9 +63,30 @@ proc ::engineNoWin::changeEngine {id w enginevar callback} {
     ::engineNoWin::initEngine $id $engine [list $callback $id $w]
 }
 
+# ::engineNoWin::fitDialogToOptions
+#   Resize the dialog that holds an engine options frame to the size that
+#   frame now asks for.
+#   Tk follows a dialog's content on its own, but under Hyprland
+#   ::centerWindowHyprland positions dialogs with "wm geometry", which makes Tk
+#   treat the dialog's size as the user's choice. The dialog then keeps its
+#   old size when the options frame is gridded, so the frame opens outside the
+#   window and the settings button appears to do nothing.
+proc ::engineNoWin::fitDialogToOptions {w} {
+    if {![isHyprlandSession]} { return }
+    set top [winfo toplevel $w]
+    if {$top eq $w || ![winfo exists $top]} { return }
+    update idletasks
+    catch { wm geometry $top "[winfo reqwidth $top]x[winfo reqheight $top]" }
+}
+
 proc ::engineNoWin::showHideOptionsFrame {id w enginevar callback col} {
-    if { [winfo ismapped $w] } { grid forget $w ; return }
+    if { [winfo ismapped $w] } {
+        grid forget $w
+        ::engineNoWin::fitDialogToOptions $w
+        return
+    }
     grid $w -row 0 -column $col -rowspan 5 -sticky ne -padx 10
+    ::engineNoWin::fitDialogToOptions $w
     set engine [set $enginevar]
     ::engineNoWin::initEngine $id $engine [list $callback $id $w]
 }
@@ -93,15 +128,20 @@ proc ::engineNoWin::createEngineOptionsFrame {f id var col callback {engTyp "uci
 
 proc ::engineNoWin::initEngineOptions {id w options} {
     upvar ::enginecfg::engConfig_$id engConfig_
+    # The review's own switches live in element 8 beside the engine's options and
+    # are carried across the handshake, but they are not shown here: an engine used
+    # without a window (Tactics, an EPD pass) runs no review pass. What the panel
+    # renders is the engine's own list, so the two stay positionally aligned.
+    set options [::enginecfg::withReviewOptions $options [lindex $engConfig_ 8]]
     if { ! [winfo exists $w.text.reset] } {
         lset ::enginecfg::engConfig_$id 8 $options
-        ::enginecfg::createOptionWidgets $id $w $options
+        ::enginecfg::createOptionWidgets $id $w [::enginecfg::uciOptions $options]
         if {[winfo exists $w.text.reset]} {
             ::engine::replyInfoConfig $id
         }
     } else {
         lset ::enginecfg::engConfig_$id 8 $options
-        ::enginecfg::updateOptionWidgets $id $w $options {}
+        ::enginecfg::updateOptionWidgets $id $w [::enginecfg::uciOptions $options] {}
         $w.text configure -state disabled
     }
 }

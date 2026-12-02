@@ -188,6 +188,33 @@ proc ::file::openBaseAsTree { { fName "" } } {
   return $err
 }
 
+# Key under which a PGN file's icon is stored in ::pgnBaseType. Normalized so
+# the key does not depend on how the path was typed or reached (relative path,
+# "..", symlinked dir). Case is folded on Windows, and on other systems only
+# when the file's volume is case-insensitive: macOS volumes may be either
+# (case-sensitive APFS), so "Games.pgn" and "games.pgn" must stay distinct there.
+proc ::file::pgnIconKey {fname} {
+  set key [file normalize $fname]
+  if {$::tcl_platform(platform) eq "windows" || [::file::caseInsensitiveFile $key]} {
+    set key [string tolower $key]
+  }
+  return $key
+}
+
+# True if the existing file "path" is also reachable under a differently-cased
+# name, i.e. it lives on a case-insensitive file system. Probes the file name
+# with its case flipped and checks that it is the same file (device + inode).
+proc ::file::caseInsensitiveFile {path} {
+  set dir [file dirname $path]
+  set tail [file tail $path]
+  set alt [string toupper $tail]
+  if {$alt eq $tail} { set alt [string tolower $tail] }
+  if {$alt eq $tail} { return 0 }
+  set altPath [file join $dir $alt]
+  if {[catch {file stat $path a; file stat $altPath b}]} { return 0 }
+  return [expr {$a(dev) == $b(dev) && $a(ino) == $b(ino)}]
+}
+
 proc ::file::Open_ {fName } {
   if {$fName == ""} { return 2}
 
@@ -209,7 +236,13 @@ proc ::file::Open_ {fName } {
     if {$err} {
       ERROR::MessageBox "$fName\n"
     } else {
-      catch { sc_base extra $::file::lastOpened type 3 }
+      set pgnIcon 3
+      set pgnKey [::file::pgnIconKey "$fName"]
+      if {[info exists ::pgnBaseType($pgnKey)] && [string is integer -strict $::pgnBaseType($pgnKey)] \
+          && $::pgnBaseType($pgnKey) >= 0 && $::pgnBaseType($pgnKey) < $::numBaseTypeIcons} {
+        set pgnIcon $::pgnBaseType($pgnKey)
+      }
+      catch { sc_base extra $::file::lastOpened type $pgnIcon }
     }
   } elseif {"$ext" == ".epd"} {
     # EPD file: open in dedicated EPD editor window.

@@ -65,8 +65,6 @@ menuText W EditFirst "Skapa huvudvariant" 6 \
   {Gör en av varianterna till huvudvariant}
 menuText W EditMain "Skapa nytt textdrag" 11 \
   {Gör en av varianterna till partifortsättning}
-menuText W EditTrial "Prova Variation" 0 \
-  {Start/stopp testläge, för att testa en idé på tavlan}
 menuText W EditStrip "Ta bort" 3 {Avlägsna kommentarer eller varianter från partiet}
 menuText W EditUndo "Ångra" 0 {Ångra senaste ändring i parti}
 menuText W EditRedo "Göra om" 0 {Gör om senaste spelbyte}
@@ -129,10 +127,13 @@ menuText W PlayTournament "Spela turnering..." 0 \
 # Search Menu:
 menuText W Search "Sök" 0
 menuText W SearchReset "Återställ sökfilter" 0 {Återställ sökfiltret så att alla partiet ingår}
+menuText W SearchResetAll "Återställ filter i alla öppna databaser" 0 {Inkludera varje spel i varje öppen databas filter}
 menuText W SearchNegate "Omvänt filter" 0 {Ta med partier som utesluts av filtret}
 menuText W SearchCurrent "Aktuell position..." 8 {Sök partier med aktuell position på brädet}
 menuText W SearchHeader "I huvud..." 2 {Använd fast information (spelare, evenemang, plats, mm)}
 menuText W SearchMaterial "Material/ställning..." 0 {Sökning baserad på material eller ställning}
+menuText W SearchMoves "Rör sig..." 0 {Sök efter en sekvens av drag i huvudraden}
+menuText W SearchCQL "CQL..." 0 {Sök med en Chess Query Language-fråga}
 menuText W SearchComments "Sök kommentarer..." 0 {Sök igenom kommentarerna till spelen i det aktuella filtret}
 menuText W SearchUsing "Använd sökfil..." 10 {Använd en fil med lagrade sökvillkor}
 
@@ -214,14 +215,13 @@ menuText W ToolsTracker "Sök material"  0 {Öppnar dialog för att söka efter 
 menuText W ToolsTraining "Träning"  0 {Träningsverktyg (taktik, öppningar,...) }
 menuText W ToolsPlayVsEngine "Spela mot motor"  0 {Spela ett parti mot en schackmotor}
 menuText W ToolsTrainOpenings "Öppningar"  0 {Träna med en repetoar}
-menuText W ToolsTrainReviewGame "Granska parti"  0 {Gissa drag spelade i ett parti}
 menuText W ToolsTrainTactics "Taktik"  0 {Lösa taktik}
-menuText W ToolsTrainCalvar "Variantberäkning"  0 {Variantberäkningsträning}
 menuText W ToolsTrainFindBestMove "Hitta bäst drag"  0 {Hitta bästa draget}
 menuText W ToolsTrainFics "Spela på Internet"  0 {Spela på freechess.org}
 menuText W ToolsEngineTournament "Motorturnering"  0 {Starta en turnering mellan schackmotorer}
 menuText W ToolsTimeAnalysis "Tidsanalys" 0 {Visa klocktidsdiagram för det aktuella spelet}
 menuText W ToolsBookTuning "Bokfininställning" 0 {Bokfininställning}
+menuText W ToolsCtgConvert "Konvertera CTG till OBR..." 0 {Konvertera en ChessBase CTG-bok till en OpenBook Rich (.obr)-bok}
 menuText W ToolsRapidAnnotate "Annotera från poängdiagram" 0 {Skriv in motorpoängdiagrammets utvärderingar och kommentarer i det aktuella spelet (Ctrl+Skift+A)}
 menuText W ToolsDownloadTWIC "Ladda ner TWIC-spel" 0 {Ladda ner de senaste spelen The Week In Chess (TWIC).}
 menuText W ToolsConnectHardware "Anslut Hårdvara" 0 {Anslut extern hårdvara}
@@ -257,6 +257,8 @@ menuText W ToolsImportOne "Importera ett parti i PGN-format..." 0 \
   {Importera ett parti i PGN-format}
 menuText W ToolsImportFile "Importera flera partier i PGN-format..." 16 \
   {Importera flera partier i PGN-format från en fil}
+menuText W ToolsConvertFolder "Konvertera en mapp till Scid-databaser..." 0 \
+  {Skapa en Scid-databas från varje PGN- och ChessBase-fil i en mapp}
 menuText W FileImportRTF "Importera RTF-spel..." 0 \
   {Importera ett spel från en RTF-fil skapad av scidCommunity}
 menuText W ToolsStartEngine1 "Starta schackmotor 1" 0  {Starta schackmotor 1}
@@ -266,6 +268,7 @@ menuText W ToolsCaptureBoard "Spara aktuellt schackbräde..." 0  {Spara det aktu
 # Play menu
 menuText W Play "Spela" 0
 menuText W LichessPuzzles "Lichess pussel" 0 {Lös Lichess-pussel interaktivt}
+menuText W Woodpecker "Hackspettmetod" 0 {Träna taktik i cykler: samma set, snabbare varje gång}
 
 # --- Correspondence Chess
 menuText W CCResign "Ge upp" 0 {Ge upp (inte via eMail)}
@@ -282,6 +285,8 @@ translate W OptionsBGW {Välj textur för rutor}
 translate W OptionsBoardGraphicsText {Välj grafikfiler för vita och svarta rutor:}
 menuText W OptionsBoardNames "Spelarnamn..." 0 {Redigera spelares namn}
 menuText W OptionsExport "Export" 0 {Ändra exportalternativ}
+menuText W OptionsExportPGNText "PGN-filtext" 0
+menuText W OptionsExportHTMLText "HTML-filtext" 0
 menuText W OptionsFonts "Typsnitt" 0 {Ändra typsnitt}
 menuText W OptionsFontsRegular "Normal" 0 {Ändra det normala typsnittet}
 menuText W OptionsFontsMenu "Menu" 0 {Ändra menytypsnittet}
@@ -325,6 +330,7 @@ menuText W OptionsMovesGlossOfDanger "Färgkodad Gloss of Danger" 0 {Slå på/av
 translate W OptionsGlistWheelRows {Rader per hjulskåra}
 translate W OptionsMovesTreeDepth {Standard trädfönster Flytta djup}
 translate W OptionsMovesEnginePvLength {Motorns PV-displaylängd}
+translate W OptionsMovesEngineHistory {Visa sökhistorik för motorer}
 menuText W OptionsNumbers "Talformat" 3 {Välj hur tal visas}
 menuText W OptionsTheme "Tema" 0 {Ändra utseende på gränssnitt}
 menuText W OptionsWindows "Fönster" 1 {Fönsteralternativ}
@@ -333,6 +339,7 @@ menuText W OptionsResources "Resurser..." 0 {Välj resursfiler och mappar}
 menuText W OptionsWindowsDock "Dockningsfönster" 0 {Dockningsfönster}
 menuText W OptionsWindowsSaveLayout "Spara layout" 0 {Sparar layout}
 menuText W OptionsWindowsRestoreLayout "Återställ layout" 0 {Återställer layout}
+menuText W OptionsLayoutDefault "1 (standard)" 0
 menuText W OptionsWindowsShowGameInfo "Visa partiinformation" 0 {Visar partiinformation}
 menuText W OptionsWindowsAutoLoadLayout "Automatiskt öppna första layouten" 0 {Öppnar automatiskt första layouten vid uppstart}
 menuText W OptionsECO "Ladda ECO fil" 7 {Ladda ECO-klassificeringen vid start}
@@ -468,10 +475,10 @@ translate W LichessPuzzlesViewSolution {Visa lösning}
 translate W LichessPuzzlesHintMsg {Titta på stycket på %s.}
 translate W LichessPuzzlesSolutionMsg {Lösning:\n%s}
 translate W LichessPuzzlesDifficulty {Svårighet:}
-translate W LichessPuzzlesDiffEasiest {Enklast}
-translate W LichessPuzzlesDiffEasiestThenNormal {Enklast, sedan normalt}
+translate W LichessPuzzlesDiffEasiest {Lättast}
+translate W LichessPuzzlesDiffEasier {Lättare}
 translate W LichessPuzzlesDiffNormal {Normal}
-translate W LichessPuzzlesDiffNormalThenHardest {Normalt, sedan svårast}
+translate W LichessPuzzlesDiffHarder {Svårare}
 translate W LichessPuzzlesDiffHardest {Svårast}
 translate W LichessPuzzlesColor {Spela som:}
 translate W LichessPuzzlesNextColor {Nästa pusselfärg:}
@@ -487,6 +494,233 @@ translate W LichessPuzzlesClock {Klocka}
 translate W LichessPuzzlesRated {Betygsatt}
 translate W LichessPuzzlesGame {Spel}
 translate W LichessPuzzlesNoNew {Inga nya pussel hittades för dessa inställningar.\n\nFörsök att ändra tema, svårighetsgrad eller pusselfärg.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate W WoodpeckerTitle {Hackspettmetod}
+translate W WoodpeckerColName {Uppsättning}
+translate W WoodpeckerColExercises {Övningar}
+translate W WoodpeckerColCycle {Cykel}
+translate W WoodpeckerColProgress {Denna cykel}
+translate W WoodpeckerColLast {Sista sessionen}
+translate W WoodpeckerColDays {dagar}
+translate W WoodpeckerColTime {Lösningstid}
+translate W WoodpeckerColResults {löst/misslyckat}
+translate W WoodpeckerColPct {Göra}
+translate W WoodpeckerColDate {Datum}
+translate W WoodpeckerColDuration {Varaktighet}
+translate W WoodpeckerColPoints {Poäng}
+translate W WoodpeckerNew {Nytt set...}
+translate W WoodpeckerOpenDatabase {Öppna pusseldatabas}
+translate W WoodpeckerTrain {Tåg}
+translate W WoodpeckerEvaluate {Utvärdera...}
+translate W WoodpeckerStats {Statistik}
+translate W WoodpeckerDelete {Radera}
+translate W WoodpeckerContinue {Fortsätt (Enter)}
+translate W WoodpeckerSessionOptions {Session}
+translate W WoodpeckerAutoPause {Pausa efter varje övning}
+translate W WoodpeckerNoIdlePause {Pausa inte när den är inaktiv (klockan fortsätter att gå)}
+translate W WoodpeckerPausedAfter {Pausad efter träningen. Gå igenom lösningen och tryck sedan på Fortsätt (Enter).}
+translate W WoodpeckerPause {Paus}
+translate W WoodpeckerResume {Resume}
+translate W WoodpeckerEnd {Avsluta sessionen}
+translate W WoodpeckerNoSets {Inget set ännu: tryck på Ny uppsättning för att börja med pussel som ingår i Scid, för att ladda ner fler från Lichess, eller för att använda en PGN-bok.}
+translate W WoodpeckerUnrated {%d av %d övningar har inga ! /!! poäng: utvärdera setet för att tjäna dessa bonusar (tidigare sessioner tas också om).}
+translate W WoodpeckerCycleOver {Cykeln %d är klar. Vila tills %s, sedan startar nästa cykel, med halva dagarna.}
+translate W WoodpeckerCycleLine {Cykel %d: %d/%d klar, %d dagar planerade, deadline %s.}
+translate W WoodpeckerQuotaLine {Idag: %d av %d övningar.}
+translate W WoodpeckerQuotaRaised {Du ligger lite efter: dagens mål är %d istället för %d.}
+translate W WoodpeckerDeadlineMoved {Efter pausen flyttades deadline med %d dagar till %s; det dagliga målet är %d.}
+translate W WoodpeckerOverStretch {Cykeln har nått dubbla sin planerade längd: deadline är %s och det dagliga målet är %d.}
+translate W WoodpeckerDeleteAsk {Ta bort uppsättningen "%s" med dess databas och statistik?}
+translate W WoodpeckerNewTitle {Nytt hackspettset}
+translate W WoodpeckerName {Namn}
+translate W WoodpeckerFromLichess {Pussel från Lichess}
+translate W WoodpeckerFromPuzzles {Pussel som ingår i Scid (betygsatta Lichess pussel)}
+translate W WoodpeckerAdvanced {Avancerad}
+translate W WoodpeckerUseLichess {Få pussel från Lichess istället för de medföljande seten}
+translate W WoodpeckerPicking {Att välja pussel...}
+translate W WoodpeckerShortAsk {Endast %d av de %d pussel som efterfrågas finns kvar på din nivå bland de som ingår i Scid.
+
+Ladda ner den andra %d från Lichess?
+
+Nej: setet skapas med pussel som hittats.}
+translate W WoodpeckerNoPuzzles {Inget pussel finns kvar för denna nivå, tema och sida.}
+translate W WoodpeckerCount {Övningar}
+translate W WoodpeckerDifficulty {Svårighet}
+translate W WoodpeckerTheme {Tema}
+translate W WoodpeckerThemeMix {Blandat (rekommenderas)}
+translate W WoodpeckerColor {Sida}
+translate W WoodpeckerColor_both {Både}
+translate W WoodpeckerColor_white {Vit}
+translate W WoodpeckerColor_black {Svart}
+translate W WoodpeckerToken {Lichess token}
+translate W WoodpeckerFromFile {PGN- eller Scid-databas (t.ex. en bok)}
+translate W WoodpeckerFileHelp {Varje spel som startar från en uppställningsposition blir en övning: dess huvudlinje är lösningen, variationer ignoreras. Författarens! och!! hålls.}
+translate W WoodpeckerDays1 {Första cykeln (dagar)}
+translate W WoodpeckerRestDays {Vila mellan cyklerna (dagar)}
+translate W WoodpeckerDaysHelp {Varje senare cykel får hälften av dagarna av den föregående: målet är att halvera lösningstiden varje cykel.}
+translate W WoodpeckerLoad {Ungefär %d träningar per dag i %d dagar.}
+translate W WoodpeckerLoadOneDay {Alla %d övningar på en dag.}
+translate W WoodpeckerLoadLeft {Ungefär %d träningar om dagen under de återstående %d dagarna.}
+translate W WoodpeckerCircle {Inre cirkel...}
+translate W WoodpeckerCircleTitle {Inre cirkel}
+translate W WoodpeckerCircleIntro {Inte tillräckligt med tid för hela uppsättningen? Behåll bara de första övningarna: de blir din cykel, att upprepa så ofta du vill, med de vanliga vilodagarna och statistiken. Ingenting raderas: de andra övningarna väntar tills du bestämmer dig för vad du ska göra med dem.}
+translate W WoodpeckerCircleSize {Övningar i cirkeln}
+translate W WoodpeckerCircleOf {av %d}
+translate W WoodpeckerCircleDaysLeft {Dagar kvar av cykeln %d}
+translate W WoodpeckerCircleDaysNext {Dagar för cykel %d}
+translate W WoodpeckerCircleRest {De andra %d övningarna:}
+translate W WoodpeckerCircleKeep {Håll dem låsta i denna uppsättning}
+translate W WoodpeckerCircleMove {Flytta dem till en ny uppsättning nu}
+translate W WoodpeckerCircleGive {Ge dem tillbaka till de medföljande pusslen}
+translate W WoodpeckerCircleKeepHelp {Rekommenderad. De stannar i uppsättningen med sina ! och!! och lämnas utanför cyklerna. Öppna dem senare med Inner circle...: de kommer sedan efter cirkeln.}
+translate W WoodpeckerCircleMoveHelp {De blir en egen uppsättning, tränade enligt sitt eget schema; denna uppsättning håller bara cirkeln.}
+translate W WoodpeckerCircleGiveHelp {De lämnar denna uppsättning för gott, och en ny uppsättning kan rita dem igen. Din statistik över dem stannar.}
+translate W WoodpeckerCircleOpenNow {Denna cykel avslutar cirkeln och fortsätter sedan med de %d öppnade övningarna. Varje senare cykel håller den ordningen: cirkeln först, sedan de andra.}
+translate W WoodpeckerCircleOpenNext {Från cykel %d har varje cykel alla %d övningar: cirkeln först, sedan de öppnade.}
+translate W WoodpeckerCircleNewName {Namnet på den nya uppsättningen}
+translate W WoodpeckerCircleStart {Starta cirkeln}
+translate W WoodpeckerCircleState {Detta set tränar en inre cirkel: de första %d övningarna. De andra %d är låsta. Vad ska hända med dem?}
+translate W WoodpeckerCircleOpenHere {Öppna dem i denna uppsättning, efter cirkeln}
+translate W WoodpeckerCircleOpenMove {Flytta dem till en ny uppsättning}
+translate W WoodpeckerCircleOpenGive {Ge dem tillbaka till de medföljande pusslen}
+translate W WoodpeckerCircleOpen {Öppna}
+translate W WoodpeckerCircleGiveAsk {Ge %d övningar tillbaka till de inkluderade pusslen? De lämnar denna uppsättning för gott (din statistik stannar), och en ny uppsättning kan dra dem igen.}
+translate W WoodpeckerCirclePart {%s, del 2}
+translate W WoodpeckerCircleNote {Inre cirkel: du tränar de första %d övningarna; %d fler är låsta (Inre cirkel... för att öppna dem).}
+translate W WoodpeckerCircleNone {Denna cykel har för få övningar för en inre cirkel.}
+translate W WoodpeckerCircleMoved {%d övningar flyttade till den nya uppsättningen "%s".}
+translate W WoodpeckerDanger {Riskzon}
+translate W WoodpeckerReset {Återställ statistik...}
+translate W WoodpeckerResetTitle {Återställ statistik}
+translate W WoodpeckerResetAsk {Starta "%s" igen från cykel 1, som om det vore nytt?
+
+Din statistik hittills (%d spelade övningar) arkiveras i setets mapp, tas inte bort: "Återställ statistik" tar tillbaka dem. Övningarna och deras ! och!! stanna som de är. En inre cirkel tas bort, så cykeln är hela uppsättningen igen.}
+translate W WoodpeckerResetDo {Återställa}
+translate W WoodpeckerRestore {Återställ statistik för %s...}
+translate W WoodpeckerRestoreAsk {Ta tillbaka statistiken som lagts åt sidan om %s?}
+translate W WoodpeckerRestoreSwap {De nuvarande (%d övningarna som spelas) läggs åt sidan på deras plats, så att du kan byta tillbaka.}
+translate W WoodpeckerCreate {Skapa}
+translate W WoodpeckerBadNumber {Inte ett giltigt nummer: %s}
+translate W WoodpeckerNoDifficulty {Välj minst en svårighetsgrad och ett antal övningar.}
+translate W WoodpeckerDownloading {Laddar ner pussel från Lichess...}
+translate W WoodpeckerBuilding {Bygga uppsättningens databas...}
+translate W WoodpeckerCreateFailed {Uppsättningen kunde inte skapas:
+%s}
+translate W WoodpeckerCreated {Set skapat: %d övningar.}
+translate W WoodpeckerFewer {Lichess gav %d av de %d pussel som bad om.}
+translate W WoodpeckerNoFile {Kan inte läsa %s}
+translate W WoodpeckerSkipped {%d spel hoppades över (ingen uppställningsposition eller inga drag).}
+translate W WoodpeckerMarksIncluded {Nyckeln rör sig! och!! är redan markerade, så du kan börja. Du kan fortfarande utvärdera setet med din egen motor från dess meny.}
+translate W WoodpeckerEvalRecommended {Utvärdera det nu med recensionen? Rekommenderas starkt: det markerar nyckelrörelserna! och !!, som tjänar bonuspoäng. Det tar ungefär en sekund per övning och kan även göras senare.}
+translate W WoodpeckerLevel_easiest {Enklast}
+translate W WoodpeckerLevel_easier {Lättare}
+translate W WoodpeckerLevel_normal {Normal}
+translate W WoodpeckerLevel_harder {Hårdare}
+translate W WoodpeckerLevel_hardest {Svårast}
+translate W WoodpeckerEvalBusy {En utvärdering pågår redan.}
+translate W WoodpeckerSomeAnnotated {Anteckningar finns redan på %d av %d övningar. Komplettera de andra med recensionen, eller skriva över allt med recensionen?}
+translate W WoodpeckerComplete {Komplett med recensionen}
+translate W WoodpeckerOverwrite {Skriv över med recensionen}
+translate W WoodpeckerAllAnnotated {Alla %d övningarna är redan kommenterade, så granskningen är valfri. Skriva över författarens märken med recensionens?}
+translate W WoodpeckerKeep {Behåll anteckningarna}
+translate W WoodpeckerEvaluating {Utvärderar uppsättningen...}
+translate W WoodpeckerEvalPhase_deep {Recension: leta efter lösningarna}
+translate W WoodpeckerEvalPhase_shallow {Recension: vilka drag är uppenbara}
+translate W WoodpeckerEvalPhase_write {Skriver märkena}
+translate W WoodpeckerEvalDone {Utvärdering gjord: %d övningar; %d drag markerade ! och %d markerade !!, av %d flyttar för att hitta.}
+translate W WoodpeckerNoEngine {Ingen UCI-motor är konfigurerad (Verktyg > Motorer).}
+translate W WoodpeckerEvalAsk {Utvärdera %d övningar med denna motor:}
+translate W WoodpeckerOtherMode {En annan träning eller ett spel är att använda brädan.}
+translate W WoodpeckerDatabaseBusy {Setets databas kan inte läsas medan ett annat spel eller träning använder brädan. Avsluta det och försök sedan igen.}
+translate W WoodpeckerDatabaseUnsaved {Uppsättningens databas har osparade ändringar. Spara eller släng dem innan du fortsätter.}
+translate W WoodpeckerNoSlot {Ingen ledig databasplats för sessionen: stäng en databas och försök igen.
+(%s)}
+translate W WoodpeckerRestAsk {Vilodagarna slutar den %s. Starta cykeln %d ändå?}
+translate W WoodpeckerUnratedShort {%d övningar utvärderas inte: där räknas bara raden.}
+translate W WoodpeckerRes1 {löst}
+translate W WoodpeckerRes2 {misslyckades}
+translate W WoodpeckerPacePer {per övning}
+translate W WoodpeckerPaceTarget {mål %s s}
+translate W WoodpeckerCardStreak {Strimma}
+translate W WoodpeckerCardPoints {Poäng}
+translate W WoodpeckerCardDeadline {Tidsfrist}
+translate W WoodpeckerStreakSub {städa i rad}
+translate W WoodpeckerPointsSub {av det möjliga}
+translate W WoodpeckerDaysLeft {dagar kvar}
+translate W WoodpeckerExercise {Övning %d av %d}
+translate W WoodpeckerWhiteToMove {Vit att flytta}
+translate W WoodpeckerBlackToMove {Svart att flytta}
+translate W WoodpeckerYourMove {Ditt drag.}
+translate W WoodpeckerSolved {Löst!}
+translate W WoodpeckerFailed {Misslyckades.}
+translate W WoodpeckerPoints {+%s / %s}
+translate W WoodpeckerNoMarks {(ej utvärderad: nej! / !! bonus ännu)}
+translate W WoodpeckerQuotaDone {Dagens mål nått! Fortsätt eller avsluta sessionen.}
+translate W WoodpeckerSolutionShown {Gå igenom lösningen på tavlan eller på kortet och tryck sedan på Enter.}
+translate W WoodpeckerPaused {Pausad.}
+translate W WoodpeckerAutoPaused {Pausad: ingen rörelse på två minuter. Tiden borta räknas inte.}
+translate W WoodpeckerSessionOver {Session över}
+translate W WoodpeckerCycleComplete {Cykeln %d är klar!}
+translate W WoodpeckerSumDate {Datum}
+translate W WoodpeckerSumDuration {Varaktighet}
+translate W WoodpeckerSumExercises {Övningar genomförda}
+translate W WoodpeckerSumPoints {%s av %s poäng}
+translate W WoodpeckerSumAvg {Genomsnitt per övning}
+translate W WoodpeckerSumQuota {Dagens mål}
+translate W WoodpeckerSumCompare {Mot föregående cykel: %d snabbare, %d långsammare, %d fel fixade, %d nya fel.}
+translate W WoodpeckerSumReview {Att granska: övningar %s}
+translate W WoodpeckerCyclesTitle {Cyklar}
+translate W WoodpeckerSessionsTitle {Sessioner}
+translate W WoodpeckerStatsNote {Poäng använder betygen för utvärdering %d. Tidigare sessioner räknas om med samma poäng, så cyklerna jämförs ganska bra.}
+translate W WoodpeckerNoData {Ingen cykel ännu}
+translate W WoodpeckerChartLegend {staplar: lösa tid streckad: mål (föregående cykel halverad)}
+translate W WoodpeckerTagline {Lös samma uppsättning om och om igen, snabbare varje gång.}
+translate W WoodpeckerExit {Lämna sessionen}
+translate W WoodpeckerMore {Fler övningar}
+translate W WoodpeckerToday {I dag}
+translate W WoodpeckerCycleShort {Cykla %d}
+translate W WoodpeckerDaysPlanned {%d dagar planerade}
+translate W WoodpeckerExercisesShort {övningar}
+translate W WoodpeckerDeadline {deadline %s}
+translate W WoodpeckerHidden {Lösningen kommer att visas här.}
+translate W WoodpeckerSumCycle {Cykel}
+translate W WoodpeckerTokenSave {Spara och kontrollera}
+translate W WoodpeckerTokenCreate {Skapa en token (scope puzzle:read)}
+translate W WoodpeckerTokenOk {✓ Token fungerar: %s.}
+translate W WoodpeckerTokenRating {Pusselbetyg %s.}
+translate W WoodpeckerTokenNoScope {Denna token saknar pusslet:läs omfattning: skapa en med länken ovan.}
+translate W WoodpeckerTokenInvalid {Lichess känner inte till denna token.}
+translate W WoodpeckerTokenUnchecked {Token kunde inte kontrolleras (ingen anslutning?). Den kommer att användas som den är.}
+translate W WoodpeckerTokenChecking {Kontrollerar token...}
+translate W WoodpeckerTokenMissing {Ingen token? Det fungerar också, med pusselbetyget som anges ovan (Lichess profil, pussel). Nedladdningen går långsammare och pussel du redan löst på Lichess kan dyka upp; med en token går det snabbare.}
+translate W WoodpeckerPreset_automatic {Automatisk (enklare)}
+translate W WoodpeckerPreset_standard {Standard (rekommenderas)}
+translate W WoodpeckerPreset_challenge {Utmaning}
+translate W WoodpeckerPreset_tough {Tuff (för det mesta över din nivå)}
+translate W WoodpeckerPreset_custom {Beställnings...}
+translate W WoodpeckerPresetHelp_automatic {Mestadels enkel taktik, att se dem på en gång: bokens första mål.}
+translate W WoodpeckerPresetHelp_standard {En fjärdedel lättare, mest runt din nivå, några svårare - andelen av bokens Lätt- och Mellanliggande avsnitt.}
+translate W WoodpeckerPresetHelp_challenge {Runt och över din nivå, för starka spelare (som bokens avsnitt Avancerat).}
+translate W WoodpeckerPresetHelp_tough {Mestadels långt över din nivå, för starka spelare som vill stretcha.}
+translate W WoodpeckerPresetHelp_custom {Välj andelen för varje Lichess nivå själv.}
+translate W WoodpeckerPresetRating {Nivåerna är relativa till ditt Lichess pusselbetyg (%s).}
+translate W WoodpeckerPresetNoRating {Nivåerna är relativa till ditt Lichess pusselbetyg.}
+translate W WoodpeckerRatingAsk {Ditt Lichess pusselbetyg}
+translate W WoodpeckerBadRating {Ange ditt Lichess pusselbetyg (400-3200): det finns på din Lichess-profil, under Pussel.}
+translate W WoodpeckerPresetStated {Nivåerna är relativa till det betyg du angett (%s).}
+translate W WoodpeckerDataDir {Datamapp för hackspettmetod (tom: Scids egen)}
+translate W WoodpeckerNoDataDir {Det går inte att hitta hackspettens datamapp:\n%s\n\nÄr enheten ansluten? Mappen ställs in i Alternativ > Resurser.}
+translate W WoodpeckerDataDirMove {%d Hackspettuppsättningar finns i den tidigare datamappen:\n%s\n\nFlytta dem till den nya?\n%s\n\nNej: den nya mappen börjar tom och uppsättningarna stannar där de är.}
+translate W WoodpeckerDataDirHasSets {Den nya datamappen innehåller redan %d uppsättningar (synkroniserad från en annan dator?):\n%s\n\nScid använder dessa. Uppsättningarna från föregående mapp stannar i:\n%s}
+
+# Board screenshot
+menuText W ToolsScreenshot "Styrelsens skärmdump" 0 \
+  {Spara den aktuella brädpositionen som en PNG-bild}
+translate W ScreenshotTitle {Styrelsens skärmdump}
+translate W ScreenshotFileType {PNG-bilder}
+translate W ScreenshotOverwrite {En fil med det namnet finns redan. Vill du skriva över det?}
+translate W ScreenshotError {Det gick inte att spara skärmdumpen.}
+translate W ScreenshotSaved {Styrelsens skärmdump sparad:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -594,6 +828,9 @@ translate W Preview {Förhandsgranska}
 translate W Revert {Ångra inmatning}
 translate W Rename {Döpa om}
 translate W Save {Spara}
+translate W Presets {Förinställningar}
+translate W SavePreset {Spara sökförinställning}
+translate W PresetName {Förinställt namn:}
 translate W Search {Sök}
 translate W Stop {Stoppa}
 translate W Store {Spara}
@@ -648,6 +885,8 @@ translate W Deleted {Raderad}
 translate W SearchResults {Sökresultat}
 translate W OpeningTheDatabase {Öppnar databas}
 translate W Database {Databas}
+translate W MenuDatabaseSlot {Bas %d: %s}
+translate W MenuImportIntoSlot {till %d: %s}
 translate W Filter {Filter}
 translate W noGames {inga partier}
 translate W allGames {alla partier}
@@ -664,6 +903,7 @@ translate W ImportStripComments {Ta bort kommentarer från importerade spel}
 translate W Clipbase {Clipbase}
 translate W NoWritableDatabases {Det finns inga skrivbara databaser öppna. Öppna eller skapa en databas först.}
 translate W Imported {Importerad}
+translate W Updated {Uppdaterad}
 translate W Into {till}
 translate W Skipped {Hoppade över}
 translate W DuplicateGame {dubblettspel}
@@ -709,7 +949,7 @@ translate W PInfoMostWhite {De vanligaste öppningarna som vit}
 translate W PInfoMostBlack {De vanligaste öppningarna som svart}
 translate W PInfoRating {Ratinghistoria}
 translate W PInfoBio {Biografisk information}
-translate W PInfoEditRatings {Redigera rating} 
+translate W PInfoEditInfo {Redigera info}
 translate W PInfoEloFile {Fil}
 
 # Tablebase information:
@@ -760,6 +1000,8 @@ menuText W TreeOptFastmode "Snabb mod" 0 {Snabb mod för uppdateringar (ingen dr
 menuText W TreeOptFastAndSlowmode "Snabb och långsam mod" 0 {Snabb mod sedan långsam mod för uppdateringar}
 menuText W TreeOptStartStop "Automatisk uppdatering" 0 {Växlar automatisk uppdatering av trädfönstret}
 menuText W TreeOptLock "Lås" 0 {Lås/ lås upp trädet för den aktuella databasen}
+menuText W TreeOptAutoLoadMask "Ladda den sista masken automatiskt" 0 \
+  {Öppna den senast använda masken automatiskt när ett trädfönster öppnas}
 menuText W TreeOptTraining "Träna" 0 {Starta/ stäng av träningsläge}
 menuText W TreeOptDepth "Flytta djup" 0 {Antal halva drag som ska visas i trädet (1-4)}
 menuText W TreeOptAutosave "Spara cache filen automatiskt" 0 \
@@ -779,6 +1021,8 @@ translate W TreeTrainingMoveNotInBase {Denna flytt finns inte i databasen.}
 translate W LockTree {Lås}
 translate W TreeDepth {Träddjup (halva rörelser):}
 translate W TreeLocked {Låst}
+translate W TreeTimingSearch {söka}
+translate W TreeTimingStats {statistik}
 translate W TreeBest {Bäst}
 translate W TreeBestGames {Bästa partier i trädet}
 translate W TreeFindAnyAnn {valfri kommentar}
@@ -910,33 +1154,24 @@ translate W PgnOptColumn "Kolumnstil (ett drag per rad)"
 translate W PgnOptSpace "Mellanslag efter dragnummer"
 translate W PgnOptStripMarks "Ta bort färgade fyrkants-/pilkoder"
 translate W PgnOptBoldMainLine "Använd fet text för huvudlinjeförflyttningar"
+translate W PgnOptCenter "Centrera aktuellt drag"
 
 # Analysis window:
-translate W AddVariation {Lägg till variation}
 translate W AddAllVariations {Lägg till alla variationer}
 translate W AddMove {Lägg till drag}
+translate W RemoveMove {Ta bort Move}
 translate W Annotate {Kommentera}
-translate W ShowAnalysisBoard {Visa Analysbräde}
-translate W ShowInfo {Visa schackmotorinformation}
 translate W FinishGame {Avsluta parti}
-translate W FinishGameSlot2Warning {Motorplats 2 används redan av ett öppet analysfönster.\n\nFinish Game använder motorplats 1 och 2 och kan ta kontroll över den motorn. Fortsätta?}
-translate W StopEngine {Stoppa schackmotor}
 translate W StartEngine {Starta schackmotor}
 translate W LockEngine {Lås schackmotor vid nuvarande position}
 translate W AnalysisCommand {Analysera}
 translate W PreviousChoices {Föregående val}
 translate W AnnotateTime {Ange tid mellan drag i sekunder}
-translate W AnnotateWhich {Lägg till variationer}
 translate W AnnotateAll {För båda sidors drag}
-translate W AnnotateAllMoves {Kommentera alla drag}
 translate W AnnotateWhite {Endast vits drag}
 translate W AnnotateBlack {Endast svarts drag}
-translate W AnnotateBlundersOnly {När partidraget är en uppenbar blunder}
 translate W AnnotateBlundersOnlyScoreChange {Analysen rapporterar blunder, med värderingsförändringar från/till: }
-translate W BlundersThreshold {Tröskelvärde}
-translate W ScoreAllMoves {Score all moves}
 translate W LowPriority {Kör som lågprioriterad process} 
-translate W ClickHereToSeeMoves {Klicka här för att se drag}
 translate W ConfigureInformant {Informant-parametrar}
 translate W Informant!? {Intressant drag}
 translate W Informant? {Dåligt drag}
@@ -946,8 +1181,6 @@ translate W Informant+= {Vit har en mindre fördel}
 translate W Informant+/- {Vit har en liten fördel}
 translate W Informant+- {Vit har en avgörande fördel}
 translate W Informant+-- {Partiet anses vara vunnet}
-translate W AutoComment {Autokommentar}
-translate W AutoCommentTooltip {Generera AI-kommentarer för den aktuella positionen}
 translate W AnalysisAutoCommentTooltip {Generera AI-kommentarer för hela spelet}
 translate W MoveLabelBest {Bäst}
 translate W MoveLabelExcellent {Utmärkt}
@@ -982,9 +1215,9 @@ translate W ReviewVarLines {Varianter att skriva}
 translate W ReviewVarCp {Variantmarginal (cp)}
 translate W ReviewMoveWait {Vänta på granskningsdjupet}
 translate W ReviewMovetime {Tidsgräns (ms)}
+translate W ReviewCloudEval {Cloud pre-pass}
+translate W ReviewEstimatedRating {prestationsvärdering (från detta parti)}
 translate W ReviewOpeningMoves {Öppningsrörelser}
-translate W StopNow {Stop now}
-translate W StopAfterThisGame {Stop after this game}
 translate W ReviewFromPreset {%s (från motorprofilen)}
 translate W ReviewProgress {Granskar ställning %s av %s}
 translate W ReviewWaitForDepth {Väntar på djup %s}
@@ -1001,7 +1234,7 @@ translate W ReviewCoachLevelLabel {Nivå}
 translate W ReviewCoachOpeningLabel {Öppning}
 translate W ReviewCoachPhase {flyttar %d-%d - noggrannhet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate W ReviewReportMarker {Spelrecension}
-translate W ReviewReportSide {%s: %s%% noggrannhet, ACPL %d, uppskattad Elo %d}
+translate W ReviewReportSide {%s: %s%% noggrannhet, ACPL %d}
 translate W ReviewReportLabels {%s etiketter: %s}
 translate W ReviewReportKeyMoments {Viktiga ögonblick: %s}
 translate W ReviewReportPhases {Faser: %s}
@@ -1018,6 +1251,25 @@ translate W OtherBookMoves {Motståndarens bok}
 translate W OtherBookMovesTooltip {Drag som motståndaren har ett svar på}
 translate W Alphabetical {Alfabetisk}
 translate W BookCount {Böcker}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate W ObrBookMove {Flytta}
+translate W ObrBookGames {Spel}
+translate W ObrBookFrequency {Frekvens}
+translate W ObrBookScore {Göra}
+translate W ObrBookWDB {W/D/B %}
+translate W ObrBookElo {Elo}
+translate W ObrBookPerf {Perf}
+translate W ObrBookNoStats {(ingen statistik)}
+translate W ObrBookDetail {%s  %d spel (frekvens %.1f%%): +%d =%d -%d (Vit/Rit/Svart) poäng %.1f%%  Elo %s  Perf %s  färg %s  flaggor 0x%02X}
+translate W ObrColourRed {röd}
+translate W ObrColourBlue {blå}
+translate W ObrColourGreen {grön}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate W CtgChooseSource {Välj CTG-boken (.ctg): dess .cto- och .ctb-filer måste finnas i samma mapp}
+translate W CtgChooseDest {Välj var du vill spara OBR-boken (.obr)}
+translate W CtgConverting {Konverterar}
+translate W CtgConvertDone {Boken sparad:}
 
 # Configure Engines dialog:
 translate W EngineList {Konfigurera motorer}
@@ -1044,6 +1296,17 @@ translate W EngineClone {Skapa en kopia av den aktuella motorn}
 translate W EngineDuplicate {Duplicera}
 translate W EngineDelete {Ta bort den aktuella motorn}
 translate W EngineOpenWindow {Öppna motorfönstret}
+translate W EngineShortcut {Genväg}
+translate W EngineShortcutNone {Ingen}
+translate W EngineShortcutWindow {Fönster %s (%s)}
+translate W EngineShortcutKeys {Genvägstangenter}
+translate W EngineShortcutKeysHelp {Välj nyckeln som startar varje motorfönster. Tryck på Ändra... och sedan på tangentkombinationen du vill ha. En nyckel som redan används av ett annat kommando nekas.}
+translate W EngineShortcutChange {Ändra...}
+translate W EngineShortcutReset {Återställ till F2 och F3}
+translate W EngineShortcutPress {Tryck på den nya tangentkombinationen för Engine Window %s.\nEscape avbryts.}
+translate W EngineShortcutInUse {Nyckeln %s används redan av ett annat kommando. Välj en annan.}
+translate W EngineShortcutUnsafe {Välj en funktionstangent eller en tangentkombination som inkluderar Ctrl, Alt eller Kommando.}
+translate W EngineShortcutReserved {Den nyckeln är reserverad av operativsystemet eller genom textredigering. Välj en annan.}
 
 # PGN window menus:
 menuText W PgnFile "Fil" 0
@@ -1060,6 +1323,7 @@ menuText W PgnOptColumn "Spaltstil (ett drag per rad)" 1
 menuText W PgnOptSpace "Utrymme efter dragnummer" 1
 menuText W PgnOptStripMarks "Avlägsna koder för färgade fält och pilar" 1 
 menuText W PgnOptBoldMainLine "Använd Fet Text för Huvudvariationsdrag" 4
+menuText W PgnOptCenter "Centrera aktuellt drag" 7
 menuText W PgnColor "Färger" 0
 menuText W PgnColorHeader "Huvud..." 0
 menuText W PgnColorAnno "Noteringar..." 0
@@ -1143,7 +1407,6 @@ translate W GameLength {Partilängd}
 translate W FindGamesWith {Hitta flaggade partier}
 translate W StdStart {Normal utgångsställning}
 translate W Promotions {Förvandlingar}
-translate W Comments {Kommentarer}
 translate W Variations {Variationer}
 translate W Annotations {Noteringar}
 translate W DeleteFlag {Raderingsflagga}
@@ -1237,6 +1500,8 @@ translate W GsortStore {Spara}
 translate W GsortLoad {Öppna}
 
 # menu shown with right mouse button down on game list.
+translate W GlistRemoveSelectedFromFilter {Ta bort valda spel från filter}
+translate W GlistExportSelected {Exportera valda spel...}
 translate W GlistRemoveThisGameFromFilter  {Ta bort detta parti från Filter}
 translate W GlistRemoveGameAndAboveFromFilter  {Ta bort parti (och alla ovanför det) från Filter}
 translate W GlistRemoveGameAndBelowFromFilter  {Ta bort parti (och alla nedanför det) från Filter}
@@ -1368,6 +1633,9 @@ translate W Diagram {Diagram}
 # Board search:
 translate W BoardSearch {Positionssökningar}
 translate W FilterOperation {Hantering av aktuellt filter:}
+translate W SearchAllOpenDatabases {Alla öppna databaser}
+translate W SearchAllSkipped {Sökningen avbröts efter ett fel. %d öppna databas(er) söktes inte.}
+translate W SearchResultGone {Partiet som det här resultatet kommer från finns inte längre i den databasen.}
 translate W FilterAnd {AND (Restriktivt filter)}
 translate W FilterOr {OR (Ackumulativt filter)}
 translate W FilterIgnore {IGNORE (Använd ej filter)}
@@ -1378,6 +1646,10 @@ translate W SearchBoardFiles {Filer (samma material, alla bönder på samma file
 translate W SearchBoardAny {Obestämt (samma material, bönder och pjäser på valfria rutor)}
 translate W SearchInRefDatabase {Sök i databas}
 translate W LookInVars {Sök i variationer}
+
+# Moves search:
+translate W MovesSearchHint {SAN rör sig i ordning, t.ex. e4 e5 Nf3. "?" matchar varje enskilt drag.}
+translate W LastMoveIsMate {Sista draget är kompis}
 
 # Material search:
 translate W MaterialSearch {Materialsökning}
@@ -1429,6 +1701,7 @@ translate W PatternDarkFian {Mörk-Ruta Fianchetton (Löpare-b2 mot Löpare-g7)}
 translate W PatternFourFian {Fyra Fianchetton (Löpare på b2,g2,b7,g7)}
 
 # Game saving:
+translate W SaveExtraTagsHint {Extra Taggar: (exempelformat: Annotator "Anand, V")}
 translate W Today {Idag}
 translate W ClassifyGame {Klassificera parti}
 
@@ -1621,6 +1894,7 @@ translate W NameEditSelect {Partier att redigera}
 translate W NameEditReplace {Ersätt}
 translate W NameEditWith {med}
 translate W NameEditMatches {Matchar: Tryck Ctrl+1 till Ctrl+9 för att välja}
+translate W NameEditWildcard {Jokertecken för namn: * = alla tecken (1* = börjar med 1, *Whelan = slutar med Whelan)}
 
 # Check games window:
 translate W CheckGames {Kontrollera partier}
@@ -1669,6 +1943,17 @@ translate W IndentVariations {Dra in variationer?}
 translate W ExportColumnStyle {Kolumnstil (ett drag per rad)?}
 translate W ExportSymbolStyle {Symbolbaserade kommentarer:}
 translate W ExportStripMarks {Avlägsna koder för fält och pilar från kommentarerna?} 
+translate W OptionsExportEol {Radslut:}
+translate W OptionsExportEolNative {Inföding}
+translate W OptionsPGNExport {PGN-export}
+translate W OptionsTagOrderIntro {Ordning av de återstående PGN-taggarna när du skriver ett spel. Seven Tag Roster skrivs alltid först, enligt PGN-standarden.}
+translate W OptionsTagOrderStr {Seven Tag Roster (fast): Event, Site, Date, Round, White, Black, Result}
+translate W OptionsTagOrderWhite {Vitt betyg}
+translate W OptionsTagOrderBlack {Svart betyg}
+translate W OptionsTagOrderOthers {Andra taggar}
+translate W OptionsTagOrderSort {Sortera andra taggar i alfabetisk ordning (annars originalordning)}
+translate W Up {Upp}
+translate W Down {Ner}
 
 # Goto game/move dialogs:
 translate W LoadGameNumber {Ange partiets nummer:}
@@ -1864,12 +2149,19 @@ translate W ChooseTrainingBase {Välj träningsbas}
 translate W Thinking {Tänker}
 translate W AnalyzeDone {Analys klar}
 translate W WinWonGame {Vinn vunnet parti}
+translate W TacticsEngineStartFail {Kunde inte starta taktikmotorn: %s}
+translate W TacticsEngineGone {Taktikmotorn stannade: %s}
+translate W TacticsNoAssessment {Motorn gav ingen bedömning för den här ställningen}
 translate W Lines {Variationer}
 translate W ConfigureUCIengine {Konfigurera UCI-schackmotor}
 translate W SpecificOpening {Specifik öppning}
 translate W StartNewGame {Starta nytt parti}
 translate W Opening {Öppning}
 translate W StartFromCurrentPosition {Starta från den aktuella positionen}
+translate W ShowDigitalClock {Show digital clock}
+translate W ClockFromGame {Start from the time recorded in the game}
+translate W ClocksContinued {Clocks continued from the game}
+translate W ClocksRestarted {Clocks restarted}
 translate W FixedDepth {Fast sökdjup}
 translate W Nodes {Noder} 
 translate W Depth {Sökdjup}
@@ -1881,9 +2173,6 @@ translate W TimeBonus {Tid + bonus}
 translate W TimeMin {min}
 translate W TimeSec {sek}
 translate W AllExercisesDone {Alla övningar gjorda}
-translate W MoveOutOfBook {Drag utanför bok}
-translate W LastBookMove {Sista bokdrag}
-translate W AnnotateSeveralGames {Kommentera flera partier\nfrån aktuellt till :}
 translate W FindOpeningErrors {Hitta öppningsfel}
 translate W MarkTacticalExercises {Markera taktiska övningar}
 translate W UseBook {Använd bok}
@@ -1891,16 +2180,10 @@ translate W MultiPV {Flera variationer}
 translate W Hash {Hashminne}
 translate W OwnBook {Använd schackmotorbok}
 translate W BookFile {Öppningsbok}
-translate W AnnotateVariations {Kommentera variationer}
-translate W AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate W ShortAnnotations {Korta kommentarer}
-translate W addAnnotatorTag {Lägg till kommentator-tagg}
 translate W AddScoreToShortAnnotations {Lägg till värdering till korta kommentarer}
 translate W AddScoreToAllMoves {Lägg till poäng till alla drag}
 translate W Export {Exportera}
 translate W BookPartiallyLoaded {Bok delvis öppnad}
-translate W Calvar {Beräkning av variationer}
-translate W ConfigureCalvar {Konfiguration}
 # Opening names used in tacgame.tcl
 translate W Reti {Reti}
 translate W English {Engelsk}
@@ -2005,25 +2288,6 @@ translate W FICSTerminalColor {Terminalfärg}
 translate W FICSTextColor {Textfärg}
 
 # Game review
-translate W GameReview {Partiöversikt}
-translate W GameReviewTimeExtended {Utökad tid}
-translate W GameReviewMargin {Felmarginal}
-translate W GameReviewAutoContinue {Fortsätt automatiskt när drag är korrekt}
-translate W GameReviewReCalculate {Använd utökad tid}
-translate W GameReviewAnalyzingMovePlayedDuringTheGame {Analysera drag spelat under partiet}
-translate W GameReviewAnalyzingThePosition {Analysera positionen}
-translate W GameReviewEnterYourMove {Ange ditt drag}
-translate W GameReviewCheckingYourMove {Kontrollerar ditt drag}
-translate W GameReviewYourMoveWasAnalyzed {Ditt drag analyserades}
-translate W GameReviewYouPlayedSameMove {Du speladade samma drag som i partiet}
-translate W GameReviewScoreOfYourMove {Värdering av ditt drag}
-translate W GameReviewGameMoveScore {Partidragets värdering}
-translate W GameReviewEngineScore {Schackmotorns värdering}
-translate W GameReviewYouPlayedLikeTheEngine {Du spelade som schackmotorn}
-translate W GameReviewNotEngineMoveButGoodMove {Inte schackmotordraget, men det är också ett bra drag}
-translate W GameReviewMoveNotGood {Detta drag är inte bra, värderingen är}
-translate W GameReviewMovesPlayedLike {Drag spelade som}
-translate W GameReviewMovesPlayedEngine {Drag apelade som schackmotorn}
 
 # Correspondence Chess Dialogs:
 translate W CCDlgCGeneraloptions {Generella inställningar}
@@ -2049,9 +2313,6 @@ translate W IESending {Drag skickade för}
 translate W IESynchronise {Synkronisera}
 translate W IERotate  {Rotera}
 translate W IEUnableToStart {Kunde inste starta Inmatningsschackmotor:}
-
-# Calculation of Variations
-translate W DoneWithPosition {Klar med position}
 
 translate W Board {Bräde}
 translate W showGameInfo {Visa partiinformation}
@@ -2101,6 +2362,23 @@ translate W ImportPGN {Importera PGN-spel}
 translate W ImportingFiles {Importera PGN-filer till}
 translate W ImportingFrom {Importerar från}
 translate W ImportingIn {Importera spel till}
+translate W ChessBaseDatabases {ChessBase databaser}
+translate W ConvertFolderTitle {Konvertera en mapp till Scid-databaser}
+translate W SourceFolder {Källmapp:}
+translate W DestinationFolder {Destinationsmapp:}
+translate W KeepFolderStructure {Behåll mappstrukturen}
+translate W KeepFolderStructureHelp {Varje undermapp i källan får samma undermapp i destinationen.}
+translate W AllInOneFolder {Allt i en mapp}
+translate W AllInOneFolderHelp {Varje databas går direkt in i målmappen; upprepade namn får _2, _3...}
+translate W ConvertFolderNote {Varje .pgn-, .2cbh- och .cbh-fil, inklusive undermappar, blir en ny Scid-databas (.si5). Databaser som redan finns på destinationen lämnas orörda.}
+translate W Convert {Konvertera}
+translate W ChooseBothFolders {Välj en befintlig källmapp och en befintlig målmapp.}
+translate W AlreadyExistsSkipped {hoppade över, finns redan}
+translate W CannotRemoveFile {Kunde inte ta bort en partiell databasfil:}
+translate W ConvertFolderDone {Databaser skapade: %d, hoppade över: %d, misslyckades: %d.}
+translate W PgnAndChessBase {PGN- och ChessBase-filer}
+translate W ImportErrorsWarnings {Fel/varningar:}
+translate W NoImportErrorsWarnings {utan fel eller varningar.}
 translate W UseLastTag {Använd sista\nspelets taggar}
 translate W Random {Slumpmässig}
 translate W BackToMainline {Gå tillbaka till huvudlinjen}
@@ -2133,7 +2411,6 @@ translate W BatchAnnotate {Batchkommentar}
 translate W BatchEngineSelection {Motorval}
 translate W BatchChessEngine {Schackmotor:}
 translate W BatchNumberOfInstances {Antal instanser:}
-translate W BatchGameReview {Spelrecension}
 translate W BatchTimePerMove {Tid per drag (sek):}
 translate W BatchAnnotateBlunders {Anteckna bara misstag}
 translate W BatchBlunderThreshold {Blunder tröskel:}
@@ -2177,6 +2454,10 @@ translate W ICCFConnect {Ansluta}
 translate W ICCFClose {Stäng}
 translate W ICCFUpdateGames {Uppdatera spel}
 translate W ICCFSendMoves {Skicka drag}
+translate W ICCFEvaluate {Utvärdera}
+translate W ICCFEvaluating {Utvärderar spel %s av %s...}
+translate W ICCFEvaluated {Utvärderad: %s drag tillagda, %s hoppade över, %s misslyckades}
+translate W ICCFEvaluateNoEngine {Ingen motor finns tillgänglig. Tilldela en motor till F2-genvägen i Configure Engines först.}
 translate W ICCFYourMessage {Ditt meddelande}
 translate W ICCFGameID {Spel}
 translate W ICCFOpponent {Motståndare}
@@ -2213,6 +2494,10 @@ translate W LSSConnect {Ansluta}
 translate W LSSClose {Nära}
 translate W LSSUpdateGames {Uppdatera spel}
 translate W LSSSendMoves {Skicka drag}
+translate W LSSEvaluate {Utvärdera}
+translate W LSSEvaluating {Utvärderar spel %s av %s...}
+translate W LSSEvaluated {Utvärderad: %s drag tillagda, %s hoppade över, %s misslyckades}
+translate W LSSEvaluateNoEngine {Ingen motor finns tillgänglig. Tilldela en motor till F2-genvägen i Configure Engines först.}
 translate W LSSGamesList {Spellista}
 translate W LSSOpponentMessage {Motståndarens budskap}
 translate W LSSYourMessage {Ditt meddelande}
@@ -2253,18 +2538,25 @@ translate W RtfImportError {Fel vid import av RTF-fil}
 translate W RtfNotScidFile {Den här filen exporterades inte av scidCommunity med kommentarsformatering eller är skadad.}
 translate W RtfImportSuccess {Spelet har importerats till urklippsdatabasen.}
 translate W RtfImportSuccessMulti {%d spel har importerats till urklippsdatabasen.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate W ReviewProgressTitle {Granska framstegen}
 translate W ReviewProgressIdle {Ingen recension körs}
 translate W ReviewProgressGameOf {spel %s av %s}
 translate W ReviewProgressEngineWindow {Motorfönster %s}
-translate W ReviewProgressAnalysisPane {Analyspaneler %s}
 translate W ReviewProgressRapid {Snabbkommentar}
 translate W FinishGameGameChanged {spelet ändrades medan Finish Game kördes; ingenting skrevs}
 translate W FinishGameAtEnd {Avsluta Spelet börjar från slutet av huvudlinjen; gå till slutet av spelet först}
+# CQL search:
+translate W CQLQuery {CQL-fråga}
+translate W CQLQueryHint {CQL-fråga, t.ex. cql() mate eller cql(:gamenumber 1 10) K. Ctrl+Enter söker.}
+translate W CQLQueryEmpty {Ange en CQL-fråga innan du söker.}
+translate W CQLSearchFailed {CQL-sökningen misslyckades:}
+translate W CQLUnreadableGames {%d parti(er) kunde inte läsas}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2382,7 +2674,7 @@ set tips(W) {
     En <a OpReport>öppningsrapport</a> är bra för att lära dig mer om en viss position. Du kan se hur bra det får poäng, om det leder till frekventa korta dragningar och vanliga positionsteman.
   }
   {
-    Du kan lägga till de vanligaste anteckningssymbolerna (!, !?, +=, etc) till det aktuella draget eller positionen med kortkommandon utan att behöva använda <a Comment>kommentarredigeraren<a> -- skriv till exempel "!" sedan på returtangenten för att lägga till ett "!" anteckningssymbol. Se hjälpsidan <a Moves>Ange schackdrag</a> för detaljer.
+    Du kan lägga till de vanligaste anteckningssymbolerna (!, !?, +=, etc) till det aktuella draget eller positionen med kortkommandon utan att behöva använda <a Comment>kommentarredigeraren</a> -- skriv till exempel "!" sedan på returtangenten för att lägga till ett "!" anteckningssymbol. Se hjälpsidan <a Moves>Ange schackdrag</a> för detaljer.
   }
   {
     Om du bläddrar i öppningar i en databas med <a Tree>trädet</a>, kan du se en användbar översikt över hur bra den aktuella öppningen har gjort poäng nyligen och mellan högt rankade spelare genom att öppna statistikfönstret (genväg: Ctrl+I).

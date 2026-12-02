@@ -7,6 +7,7 @@ import glob
 # Language file to language code mapping
 LANGUAGE_CODE_MAP = {
     'czech.tcl': 'C',
+    'danish.tcl': 'd',
     'deutsch.tcl': 'D',
     'francais.tcl': 'F',
     'greek.tcl': 'G',
@@ -46,6 +47,7 @@ def get_encoding_for_file(filepath):
         'english.tcl': 'utf-8',
         'catalan.tcl': 'utf-8',
         'czech.tcl': 'utf-8',
+        'danish.tcl': 'utf-8',
         'deutsch.tcl': 'utf-8',
         'francais.tcl': 'utf-8',
         'greek.tcl': 'utf-8',

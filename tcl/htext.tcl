@@ -172,6 +172,39 @@ proc ::htext::isDarkColor {w color} {
   return [expr {$lum < 32768}]
 }
 
+# The image a <img NAME> or <button NAME> tag names. The toolbar buttons are
+# global images, but the newer icons exist only as ::icon::NAME (start.tcl loads
+# them per theme). A name that matches neither is returned as it is, and the
+# tag draws nothing: `ttk::button -image` used to raise on it, and the error
+# stopped the page at that tag, so the rest of the text was never shown.
+proc ::htext::iconName {name} {
+  if {![catch { image type $name }]} { return $name }
+  if {![catch { image type ::icon::$name }]} { return ::icon::$name }
+  return $name
+}
+
+# The colour of a hyperlink on this widget. X11 "blue" is very dark (about
+# 1.8:1 against the dark themes' backgrounds, cf. #531), so links switch to a
+# light blue on a dark background. The help window forces black-on-white text
+# and keeps the classic blue.
+proc ::htext::linkColor {w} {
+  if {[catch {set bg [$w cget -background]}]} { return "blue" }
+  if {$bg ne "" && [::htext::isDarkColor $w $bg]} { return "LightSkyBlue" }
+  return "blue"
+}
+
+# Hovering a link highlights it in yellow, so the foreground has to change with
+# the highlight: a light blue on yellow is unreadable (about 1.6:1).
+proc ::htext::linkEnter {w tag} {
+  $w tag configure $tag -background yellow -foreground blue
+  $w configure -cursor hand2
+}
+
+proc ::htext::linkLeave {w tag} {
+  $w tag configure $tag -background {} -foreground [::htext::linkColor $w]
+  $w configure -cursor {}
+}
+
 # Configure the htext tag colors that would otherwise be unreadable on a dark
 # background (e.g. "gray" used for the FEN line and "black"). The colors are
 # chosen based on the actual background of the widget, so the (light) help
@@ -190,11 +223,35 @@ proc ::htext::configureColors {w} {
   catch { $w tag configure gray -foreground $gray }
   catch { $w tag configure black -foreground $black }
 
+  # Link tags are created per displayed link ("link <page> <section>"), so they
+  # cannot be configured by name here. Recolour the ones already on the widget
+  # when the theme changes; new links take the colour in ::htext::display.
+  if {![catch {$w tag names} tags]} {
+    set linkColor [::htext::linkColor $w]
+    foreach tag $tags {
+      if {[string match "link *" $tag]} {
+        catch { $w tag configure $tag -foreground $linkColor }
+      }
+    }
+  }
+
   # applyThemeStyle rebinds <<ThemeChanged>> with a plain "bind" (which replaces
   # any appended scripts), so re-append this hook unless it is already present.
   set script [bind $w <<ThemeChanged>>]
   if {[string first "::htext::configureColors $w" $script] == -1} {
     bind $w <<ThemeChanged>> "+::htext::configureColors $w"
+  }
+}
+
+# The Game Info panel wraps comment text in <commenttext>. A span in the
+# comment carries its own colour; text the reader typed without one takes
+# ::pgnColor(Comment), the same colour the Comment Window and the PGN window
+# give it. Re-run after the reader chooses a new default colour.
+proc ::htext::setCommentColor {} {
+  if {![info exists ::pgnColor(Comment)]} { return }
+  foreach w [array names ::htext::updates] {
+    if {![winfo exists $w]} { continue }
+    catch { $w tag configure commenttext -foreground $::pgnColor(Comment) }
   }
 }
 
@@ -257,6 +314,9 @@ proc ::htext::init {w {colored 1}} {
       $w tag configure var -foreground $::pgnColor(Var)
     }
     $w tag configure nag -foreground $::pgnColor(Nag)
+    if {[info exists ::pgnColor(Comment)] && $::pgnColor(Comment) ne ""} {
+      $w tag configure commenttext -foreground $::pgnColor(Comment)
+    }
   } else {
     $w tag configure var -foreground {}
     $w tag configure nag -foreground {}
@@ -334,6 +394,9 @@ proc ::htext::spanTagFor {w tagName} {
       }
     }
   }
+  # A comment loaded from elsewhere can carry a colour Tk does not know.
+  # Drop it rather than aborting the whole display.
+  if {$color ne "" && [catch {winfo rgb $w $color}]} { set color "" }
   set spanTag "span_[incr ::htext::spanCounter]"
   set opts {}
   if {$color ne ""} { lappend opts -foreground $color }
@@ -487,15 +550,14 @@ set ::htext::baseId ""
         set sectionName [::htext::extractSectionName $tagName]
         set linkTag "link ${linkName} ${sectionName}"
         set tagName "a"
-        $w tag configure "$linkTag" -foreground blue -underline 1
+        $w tag configure "$linkTag" -foreground [::htext::linkColor $w] \
+            -underline 1
         $w tag bind "$linkTag" <ButtonRelease-1> \
             "helpWindow $linkName $sectionName"
         $w tag bind $linkTag <Any-Enter> \
-            "$w tag configure \"$linkTag\" -background yellow
-        $w configure -cursor hand2"
+            [list ::htext::linkEnter $w $linkTag]
         $w tag bind $linkTag <Any-Leave> \
-            "$w tag configure \"$linkTag\" -background {}
-        $w configure -cursor {}"
+            [list ::htext::linkLeave $w $linkTag]
       } elseif {[strIsPrefix "url " $tagName]} {
         # Check if it is a URL tag:
         set urlName [string range $tagName 4 end]
@@ -680,15 +742,16 @@ set ::htext::baseId ""
     
     # Check if it is an image or button tag:
     if {[strIsPrefix "img " $tagName]} {
-      set imgName [string range $tagName 4 end]
+      set imgName [::htext::iconName [string range $tagName 4 end]]
       #flags are not loaded on start, so check if a flag needs to load
       if { $imgName ne [info commands $imgName] && [string range $imgName 0 3] eq "flag" } {
         set imgName [getFlagImage [string range $imgName [expr [string length $imgName] - 3] end] yes]
       }
-      set winName $w.$imgName
+      set winName $w.[namespace tail $imgName]
       while {[winfo exists $winName]} { append winName a }
-      ttk::label $winName -image $imgName -relief flat -borderwidth 0 -background white
-      $w window create end -window $winName
+      if {![catch { ttk::label $winName -image $imgName -relief flat -borderwidth 0 -background white }]} {
+        $w window create end -window $winName
+      }
     }
     if {[strIsPrefix "button " $tagName]} {
       set idx [ string first "-command" $tagName]
@@ -699,10 +762,12 @@ set ::htext::baseId ""
         set imgName [string trim [string range $tagName 7 [expr $idx -1]]]
         set cmd [ string range $tagName [expr $idx +9] end ]
       }
-      set winName $w.$imgName
+      set imgName [::htext::iconName $imgName]
+      set winName $w.[namespace tail $imgName]
       while {[winfo exists $winName]} { append winName a }
-      ttk::button $winName -image $imgName -command $cmd
-      $w window create end -window $winName
+      if {![catch { ttk::button $winName -image $imgName -command $cmd }]} {
+        $w window create end -window $winName
+      }
     }
     if {[strIsPrefix "window " $tagName]} {
       set winName [string range $tagName 7 end]

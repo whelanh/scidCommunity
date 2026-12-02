@@ -89,7 +89,14 @@ int sc_var_list       (TCL_ARGS);
 
 errorT search_index(const scidBaseT* base, HFilter& filter, int argc, const char ** argv, const Progress& progress);
 int sc_search_board   (Tcl_Interp* ti, const scidBaseT* dbase, HFilter filter, int argc, const char** argv);
-int sc_search_material (TCL_ARGS);
+int sc_search_moves(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
+                    int argc, const char **argv);
+int sc_search_material(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
+                       int argc, const char **argv);
+int sc_search_cql(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
+                  int argc, const char **argv, bool legacyForm);
+int sc_search_comments(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
+                       int argc, const char **argv);
 int sc_search_header  (ClientData cd, Tcl_Interp * ti, scidBaseT* base, HFilter& filter, int argc, const char ** argv);
 
 int sc_book_load      (TCL_ARGS);
@@ -98,6 +105,8 @@ int sc_book_moves     (TCL_ARGS);
 int sc_book_positions (TCL_ARGS);
 int sc_book_update    (TCL_ARGS);
 int sc_book_movesupdate (TCL_ARGS);
+int sc_book_obrmoves  (TCL_ARGS);
+int sc_book_ctg2obr   (TCL_ARGS);
 //////////////////////////////////////////////////////////////////////
 /// END of tkscid.h
 //////////////////////////////////////////////////////////////////////

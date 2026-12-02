@@ -90,12 +90,17 @@ proc ::appupdate::stateWrite {state} {
 
 # Resolve a command-line tool to a full path, preferring PATH and falling back
 # to the directory of the executable (the Windows build bundles curl.exe there).
+#
+# Returns a one-element LIST (matching auto_execok, which also returns a list),
+# or "" when nothing was found. Callers must expand it with {*} when building a
+# command list, otherwise a path with spaces is nested into a sub-list and open
+# then sees the braces as part of the file name.
 proc ::appupdate::resolve {name} {
     set p [auto_execok $name]
     if {$p ne ""} { return $p }
     if {$::windowsOS} {
         set cand [file join $::scidExeDir "$name.exe"]
-        if {[file exists $cand]} { return $cand }
+        if {[file exists $cand]} { return [list $cand] }
     }
     return ""
 }
@@ -113,9 +118,9 @@ proc ::appupdate::fetchAsync {url callback} {
         # revocation check; disable it on Windows.
         if {$::windowsOS} { lappend args --ssl-no-revoke }
         lappend args $url
-        set cmd [list | $curl {*}$args]
+        set cmd [list | {*}$curl {*}$args]
     } elseif {$wget ne ""} {
-        set cmd [list | $wget -q -O - --timeout=20 $url]
+        set cmd [list | {*}$wget -q -O - --timeout=20 $url]
     } else {
         # No command-line client: fall back to a synchronous fetch on the next
         # event-loop turn so the callback is still asynchronous from the caller.
@@ -254,6 +259,16 @@ proc ::appupdate::hideChecking {} {
     if {[winfo exists .updateCheckWin]} { destroy .updateCheckWin }
 }
 
+# Size a dialog button with extra room: dialogbutton's width is the text length
+# in average-character units, which is too tight for wide glyphs, large font
+# sizes and longer translations.
+proc ::appupdate::roomyButton {w args} {
+    dialogbutton $w {*}$args
+    set len [expr {[string length [$w cget -text]] + 3}]
+    if {$len < 10} { set len 10 }
+    $w configure -width $len
+}
+
 # The "a new version is available" dialog. On Windows it offers a
 # "Download & Install" button; that button never appears on other platforms.
 proc ::appupdate::showUpdateDialog {version htmlUrl installer} {
@@ -272,18 +287,18 @@ proc ::appupdate::showUpdateDialog {version htmlUrl installer} {
 
     # Windows only: offer the one-click installer.
     if {$::windowsOS && $installer ne ""} {
-        dialogbutton $w.buttons.install -text [tr UpdateDownloadInstall] \
+        ::appupdate::roomyButton $w.buttons.install -text [tr UpdateDownloadInstall] \
             -command [list ::appupdate::downloadAndInstall $installer $version]
         pack $w.buttons.install -side right -padx 4
     }
 
     if {$htmlUrl ne ""} {
-        dialogbutton $w.buttons.release -text [tr UpdateViewRelease] \
+        ::appupdate::roomyButton $w.buttons.release -text [tr UpdateViewRelease] \
             -command [list openURL $htmlUrl]
         pack $w.buttons.release -side right -padx 4
     }
 
-    dialogbutton $w.buttons.later -text [tr UpdateNotNow] -command "destroy $w"
+    ::appupdate::roomyButton $w.buttons.later -text [tr UpdateNotNow] -command "destroy $w"
     pack $w.buttons.later -side right -padx 4
 
     bind $w <Escape> "destroy $w"
@@ -357,9 +372,9 @@ proc ::appupdate::downloadAsync {url dest callback {label ""}} {
         # redirects to); disable it on Windows.
         if {$::windowsOS} { lappend args --ssl-no-revoke }
         lappend args -o $dest $url
-        set cmd [list | $curl {*}$args]
+        set cmd [list | {*}$curl {*}$args]
     } elseif {$wget ne ""} {
-        set cmd [list | $wget -q -O $dest --timeout=900 $url]
+        set cmd [list | {*}$wget -q -O $dest --timeout=900 $url]
     } else {
         # No command-line client: do a blocking download on the next loop turn.
         after 0 [list ::appupdate::_downloadSync $url $dest $callback]

@@ -69,8 +69,6 @@ menuText S EditFirst "Convertir en primera variación" 0 \
   {Hace que una variación sea la primera en la lista}
 menuText S EditMain "Variación a línea principal" 0 \
    {Promover una variación para que sea la línea principal}
-menuText S EditTrial "Pruebe la variación" 0 \
-  {Modo de inicio/parada de prueba, para probar una idea en el tablero}
 menuText S EditStrip "Eliminar" 2 \
   {Elimina comentarios o variaciones de esta partida}
 menuText S EditUndo "Deshacer" 0 {Deshace el último cambio en la partida}
@@ -134,6 +132,7 @@ menuText S PlayTournament "Jugar Torneo..." 0 \
 menuText S Search "Buscar" 0
 menuText S SearchReset "Poner a cero el filtro" 0 \
   {Pone a cero el filtro para que todas la partidas estén incluidas}
+menuText S SearchResetAll "Restablecer filtros en todas las bases de datos abiertas" 0 {Incluir todos los juegos en el filtro de cada base de datos abierta.}
 menuText S SearchNegate "Invertir filtro" 0 \
   {Invierte el filtro para sólo incluir las partidas excluidas}
 menuText S SearchCurrent "Tablero actual..." 0 \
@@ -142,6 +141,8 @@ menuText S SearchHeader "Encabezamiento..." 0 \
   {Busca por información de encabezamiento (jugador, evento, etc.)}
 menuText S SearchMaterial "Material/Patrón..." 0 \
   {Busca por material o patrón del tablero}
+menuText S SearchMoves "Se mueve..." 0 {Buscar una secuencia de movimientos en la línea principal.}
+menuText S SearchCQL "CQL..." 0 {Buscar con una consulta de Chess Query Language}
 menuText S SearchComments "Buscar comentarios..." 0 {Busca los comentarios de los juegos en el filtro actual.}
 menuText S SearchUsing "Usar archivo de búsqueda..." 0 \
   {Busca usando un archivo de opciones de búsqueda}
@@ -226,14 +227,13 @@ menuText S ToolsTracker "Rastreador de piezas"  14 {Abre la ventana del rastread
 menuText S ToolsTraining "Entrenamiento"  0 {Entrenamiento (táctica, aperturas,...)}
 menuText S ToolsPlayVsEngine "Juego versus motor"  0 {Juega una partida contra un motor de ajedrez}
 menuText S ToolsTrainOpenings "Entrenamiento de aperturas"  0 {Entrenamiento con un repertorio}
-menuText S ToolsTrainReviewGame "Revisar partida"  0 {Adivina movimientos jugados en una partida}
 menuText S ToolsTrainTactics "Táctica (problemas)"  0 {Resuelve problemas de táctica}
-menuText S ToolsTrainCalvar "Cálculo de variaciones"  0 {Cálculo de variaciones}
 menuText S ToolsTrainFindBestMove "Encontrar la mejor jugada"  0 {Busca el movimiento mejor}
 menuText S ToolsTrainFics "Jugar en internet..."  0 {Conecta a freechess.org}
 menuText S ToolsEngineTournament "Torneo de motores"  0 {Iniciar un torneo entre motores de ajedrez}
 menuText S ToolsTimeAnalysis "Análisis de tiempo" 0 {Mostrar gráfico de tiempo del reloj del juego actual}
 menuText S ToolsBookTuning "Sintonizar libro de aperturas" 0 {Sintoniza el libro (Book)}
+menuText S ToolsCtgConvert "Convertir CTG a OBR..." 0 {Convierta un libro ChessBase CTG en un libro OpenBook Rich (.obr)}
 menuText S ToolsRapidAnnotate "Anotar desde el gráfico de puntuación" 0 {Escribe las evaluaciones y anotaciones del gráfico de puntuación del motor en el juego actual (Ctrl+Shift+A)}
 menuText S ToolsDownloadTWIC "Descargar juegos TWIC" 0 {Descargar los últimos juegos The Week In Chess (TWIC)}
 menuText S ToolsConnectHardware "Conectar hardware" 0 {Conecta hardware externo"}
@@ -271,6 +271,8 @@ menuText S ToolsImportOne "Importar una partida PGN..." 0 \
   {Importa una partida de un texto PGN}
 menuText S ToolsImportFile "Importar un archivo de partidas PGN..." 2 \
   {Importa partidas de un archivo PGN}
+menuText S ToolsConvertFolder "Convertir una carpeta a bases de datos Scid..." 0 \
+  {Cree una base de datos Scid a partir de cada archivo PGN y ChessBase en una carpeta}
 menuText S FileImportRTF "Importar juego RTF..." 0 \
   {Importar un juego desde un archivo RTF creado por scidCommunity}
 menuText S ToolsStartEngine1 "Empezar motor 1" 0  {Empieza el motor 1}
@@ -280,6 +282,7 @@ menuText S ToolsCaptureBoard "Capturar Tablero Actual..." 0  {Guardar el tablero
 # Play menu
 menuText S Play "Jugar" 0
 menuText S LichessPuzzles "Rompecabezas de Liches" 0 {Resuelve rompecabezas de Lichess de forma interactiva}
+menuText S Woodpecker "Método del pájaro carpintero" 0 {Entrena tácticas en ciclos: la misma serie, cada vez más rápido}
 
 # --- Correspondence Chess
 menuText S CCResign "Abandonar" 0 {Abandona}
@@ -297,6 +300,8 @@ translate S OptionsBGW {Elegir textura para escaques}
 translate S OptionsBoardGraphicsText {Elegir fichero gráfico para escaques blancos y negros}
 menuText S OptionsBoardNames "Nombres de jugador..." 0 {Edita lista de nombres de jugador}
 menuText S OptionsExport "Exportación" 0 {Cambia las opciones de exportación de texto}
+menuText S OptionsExportPGNText "Texto del archivo PGN" 0
+menuText S OptionsExportHTMLText "texto del archivo HTML" 0
 menuText S OptionsFonts "Fuentes" 0 {Cambia las fuentes}
 menuText S OptionsFontsRegular "Habitual" 0 {Cambia la fuente habitual}
 menuText S OptionsFontsMenu "Menú" 0 {Cambia la fuente del menú}
@@ -346,6 +351,7 @@ menuText S OptionsMovesGlossOfDanger "Brillo de peligro codificado por colores" 
 translate S OptionsGlistWheelRows {Filas por muesca de rueda}
 translate S OptionsMovesTreeDepth {Profundidad de movimiento de ventana de árbol predeterminada}
 translate S OptionsMovesEnginePvLength {Longitud de visualización del PV del motor}
+translate S OptionsMovesEngineHistory {Mostrar el historial de búsqueda del motor}
 menuText S OptionsNumbers "Formato de números" 11 \
   {Selecciona el formato de números}
 menuText S OptionsTheme "Tema" 0 {Cambia el aspecto del interfaz}
@@ -357,6 +363,7 @@ menuText S OptionsWindowsDock "Ventanas en dique" 0 {Ventanas en dique}
 menuText S OptionsWindowsSaveLayout "Salvar disposición" 0 {Salva la disposición}
 menuText S OptionsWindowsRestoreLayout "Restaurar disposición" 0 \
   {Restaura la disposición}
+menuText S OptionsLayoutDefault "1 (predeterminado)" 0
 menuText S OptionsWindowsShowGameInfo "Mostrar información de la partida" 0 \
   {Muestrar información de la partida}
 menuText S OptionsWindowsAutoLoadLayout "Auto cargar primera disposición" 0 \
@@ -498,11 +505,11 @@ translate S LichessPuzzlesViewSolution {Ver solución}
 translate S LichessPuzzlesHintMsg {Mira la pieza de %s.}
 translate S LichessPuzzlesSolutionMsg {Solución:\n%s}
 translate S LichessPuzzlesDifficulty {Dificultad:}
-translate S LichessPuzzlesDiffEasiest {mas facil}
-translate S LichessPuzzlesDiffEasiestThenNormal {Más fácil, luego normal}
+translate S LichessPuzzlesDiffEasiest {El más fácil}
+translate S LichessPuzzlesDiffEasier {Más fácil}
 translate S LichessPuzzlesDiffNormal {Normal}
-translate S LichessPuzzlesDiffNormalThenHardest {Normal, luego lo más difícil}
-translate S LichessPuzzlesDiffHardest {mas dificil}
+translate S LichessPuzzlesDiffHarder {Más difícil}
+translate S LichessPuzzlesDiffHardest {El más difícil}
 translate S LichessPuzzlesColor {Juega como:}
 translate S LichessPuzzlesNextColor {Siguiente color del rompecabezas:}
 translate S LichessPuzzlesSideToMove {Lado para moverse}
@@ -517,6 +524,233 @@ translate S LichessPuzzlesClock {Reloj}
 translate S LichessPuzzlesRated {Clasificado}
 translate S LichessPuzzlesGame {Juego}
 translate S LichessPuzzlesNoNew {No se encontraron nuevos rompecabezas para esta configuración.\n\nIntenta cambiar el tema, la dificultad o el color del rompecabezas.}
+# Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
+translate S WoodpeckerTitle {Método del pájaro carpintero}
+translate S WoodpeckerColName {Colocar}
+translate S WoodpeckerColExercises {Ceremonias}
+translate S WoodpeckerColCycle {Ciclo}
+translate S WoodpeckerColProgress {este ciclo}
+translate S WoodpeckerColLast {Última sesión}
+translate S WoodpeckerColDays {Días}
+translate S WoodpeckerColTime {tiempo de resolución}
+translate S WoodpeckerColResults {resuelto/fallido}
+translate S WoodpeckerColPct {Puntaje}
+translate S WoodpeckerColDate {Fecha}
+translate S WoodpeckerColDuration {Duración}
+translate S WoodpeckerColPoints {Agujas}
+translate S WoodpeckerNew {Nuevo conjunto...}
+translate S WoodpeckerOpenDatabase {Abrir base de datos de rompecabezas}
+translate S WoodpeckerTrain {Tren}
+translate S WoodpeckerEvaluate {Evaluar...}
+translate S WoodpeckerStats {Estadística}
+translate S WoodpeckerDelete {Borrar}
+translate S WoodpeckerContinue {Continuar (Entrar)}
+translate S WoodpeckerSessionOptions {Sesión}
+translate S WoodpeckerAutoPause {Pausa después de cada ejercicio.}
+translate S WoodpeckerNoIdlePause {No pausar cuando esté inactivo (el reloj sigue funcionando)}
+translate S WoodpeckerPausedAfter {En pausa después del ejercicio. Avance por la solución y luego presione Continuar (Entrar).}
+translate S WoodpeckerPause {Pausa}
+translate S WoodpeckerResume {Reanudar}
+translate S WoodpeckerEnd {Finalizar sesión}
+translate S WoodpeckerNoSets {Aún no hay conjunto: presione Nuevo conjunto para comenzar con los acertijos incluidos con Scid, para descargar más de Lichess o para usar un libro PGN.}
+translate S WoodpeckerUnrated {%d de %d ejercicios no tienen ! / !! marks: evaluate the set to earn those bonuses (earlier sessions are rescored too).}
+translate S WoodpeckerCycleOver {El ciclo %d está completo. Descansa hasta %s, luego comienza el siguiente ciclo, con la mitad de los días.}
+translate S WoodpeckerCycleLine {Ciclo %d: %d/%d realizado, %d días previstos, fecha límite %s.}
+translate S WoodpeckerQuotaLine {Hoy: %d de %d ejercicios.}
+translate S WoodpeckerQuotaRaised {Estás un poco atrasado: el objetivo de hoy es %d en lugar de %d.}
+translate S WoodpeckerDeadlineMoved {Después del receso el plazo se movió por %d días, a %s; el objetivo diario es %d.}
+translate S WoodpeckerOverStretch {El ciclo ha alcanzado el doble de su duración prevista: el plazo se mantiene en %s y el objetivo diario en %d.}
+translate S WoodpeckerDeleteAsk {¿Eliminar el conjunto "%s" con su base de datos y estadísticas?}
+translate S WoodpeckerNewTitle {Nuevo conjunto de pájaro carpintero}
+translate S WoodpeckerName {Nombre}
+translate S WoodpeckerFromLichess {Rompecabezas de Lichess}
+translate S WoodpeckerFromPuzzles {Rompecabezas incluidos con Scid (rompecabezas Lichess calificados)}
+translate S WoodpeckerAdvanced {Avanzado}
+translate S WoodpeckerUseLichess {Obtenga rompecabezas de Lichess en lugar de los conjuntos incluidos}
+translate S WoodpeckerPicking {Eligiendo los rompecabezas...}
+translate S WoodpeckerShortAsk {Solo %d de los %d rompecabezas solicitados quedan a tu nivel entre los incluidos con Scid.
+
+¿Descargar el otro %d de Lichess?
+
+No: el set se crea con los puzzles encontrados.}
+translate S WoodpeckerNoPuzzles {No queda ningún rompecabezas para este nivel, tema y lado.}
+translate S WoodpeckerCount {Ceremonias}
+translate S WoodpeckerDifficulty {Dificultad}
+translate S WoodpeckerTheme {Tema}
+translate S WoodpeckerThemeMix {Mixto (recomendado)}
+translate S WoodpeckerColor {Lado}
+translate S WoodpeckerColor_both {Ambos}
+translate S WoodpeckerColor_white {Blanco}
+translate S WoodpeckerColor_black {Negro}
+translate S WoodpeckerToken {Lichess token}
+translate S WoodpeckerFromFile {Base de datos PGN o Scid (por ejemplo, un libro)}
+translate S WoodpeckerFileHelp {Cada juego que parte de una posición de preparación se convierte en un ejercicio: su línea principal es la solución, las variaciones se ignoran. ¡El autor! y !! se mantienen.}
+translate S WoodpeckerDays1 {Primer ciclo (días)}
+translate S WoodpeckerRestDays {Descanso entre ciclos (días)}
+translate S WoodpeckerDaysHelp {Cada ciclo posterior tiene la mitad de días que el anterior: el objetivo es reducir a la mitad el tiempo de resolución en cada ciclo.}
+translate S WoodpeckerLoad {Aproximadamente %d ejercicios al día durante %d días.}
+translate S WoodpeckerLoadOneDay {Todos los ejercicios %d en un día.}
+translate S WoodpeckerLoadLeft {Aproximadamente %d ejercicios al día durante los %d días restantes.}
+translate S WoodpeckerCircle {Círculo interior...}
+translate S WoodpeckerCircleTitle {círculo interior}
+translate S WoodpeckerCircleIntro {¿No tienes tiempo suficiente para todo el set? Conserva sólo sus primeros ejercicios: se convierten en tu ciclo, para repetir tantas veces como quieras, con los días de descanso y estadísticas habituales. No se borra nada: los demás ejercicios esperan hasta que decidas qué hacer con ellos.}
+translate S WoodpeckerCircleSize {Ejercicios en el círculo.}
+translate S WoodpeckerCircleOf {de %d}
+translate S WoodpeckerCircleDaysLeft {Días restantes en el ciclo %d}
+translate S WoodpeckerCircleDaysNext {Días por ciclo %d}
+translate S WoodpeckerCircleRest {Los otros %d ejercicios:}
+translate S WoodpeckerCircleKeep {Manténgalos encerrados en este conjunto}
+translate S WoodpeckerCircleMove {Muévelos a un nuevo conjunto ahora}
+translate S WoodpeckerCircleGive {Devuélvelos a los rompecabezas incluidos.}
+translate S WoodpeckerCircleKeepHelp {Recomendado. ¡Permanecen en el set con su! y !! y quedan fuera de los ciclos. Ábrelos más tarde con Círculo interior...: luego vienen después del círculo.}
+translate S WoodpeckerCircleMoveHelp {Se convierten en un conjunto propio, entrenado según su propio horario; este conjunto mantiene sólo el círculo.}
+translate S WoodpeckerCircleGiveHelp {Dejan este conjunto para siempre y un nuevo conjunto puede atraerlos nuevamente. Tus estadísticas sobre ellos se mantienen.}
+translate S WoodpeckerCircleOpenNow {Este ciclo finaliza el círculo, luego continúa con los ejercicios abiertos %d. Cada ciclo posterior mantiene ese orden: primero el círculo, luego los demás.}
+translate S WoodpeckerCircleOpenNext {Del ciclo %d cada ciclo tiene todos los ejercicios %d: primero el círculo, luego los abiertos.}
+translate S WoodpeckerCircleNewName {Nombre del nuevo conjunto}
+translate S WoodpeckerCircleStart {empezar el circulo}
+translate S WoodpeckerCircleState {Este conjunto entrena un círculo interno: los primeros %d ejercicios. Los otros %d están bloqueados. ¿Qué debería pasar con ellos?}
+translate S WoodpeckerCircleOpenHere {Ábrelos en este conjunto, después del círculo.}
+translate S WoodpeckerCircleOpenMove {Muévelos a un nuevo conjunto}
+translate S WoodpeckerCircleOpenGive {Devuélvelos a los rompecabezas incluidos.}
+translate S WoodpeckerCircleOpen {Abierto}
+translate S WoodpeckerCircleGiveAsk {¿Devolver %d ejercicios a los acertijos incluidos? Dejan este conjunto para siempre (sus estadísticas permanecen) y un nuevo conjunto puede atraerlos nuevamente.}
+translate S WoodpeckerCirclePart {%s, parte 2}
+translate S WoodpeckerCircleNote {Círculo interior: entrenas los primeros %d ejercicios; %d más están bloqueados (círculo interior... para abrirlos).}
+translate S WoodpeckerCircleNone {Este ciclo tiene muy pocos ejercicios para un círculo interno.}
+translate S WoodpeckerCircleMoved {Los ejercicios de %d se trasladaron al nuevo conjunto "%s".}
+translate S WoodpeckerDanger {Zona de peligro}
+translate S WoodpeckerReset {Restablecer estadísticas...}
+translate S WoodpeckerResetTitle {Restablecer estadísticas}
+translate S WoodpeckerResetAsk {¿Iniciar "%s" nuevamente desde el ciclo 1, como si fuera nuevo?
+
+Tus estadísticas hasta el momento (%d ejercicios jugados) se archivan en la carpeta del conjunto, no se eliminan: "Restaurar estadísticas" las recupera. Los ejercicios y sus ! y !! quédense como están. Se elimina un círculo interior, por lo que el ciclo vuelve a ser el conjunto completo.}
+translate S WoodpeckerResetDo {Reiniciar}
+translate S WoodpeckerRestore {Restaurar estadísticas de %s...}
+translate S WoodpeckerRestoreAsk {¿Recuperar las estadísticas guardadas en %s?}
+translate S WoodpeckerRestoreSwap {Los actuales (%d ejercicios jugados) se dejan a un lado en su lugar, para que puedas volver atrás.}
+translate S WoodpeckerCreate {Crear}
+translate S WoodpeckerBadNumber {Número no válido: %s}
+translate S WoodpeckerNoDifficulty {Elija al menos una dificultad y una serie de ejercicios.}
+translate S WoodpeckerDownloading {Descargando rompecabezas de Lichess...}
+translate S WoodpeckerBuilding {Construyendo la base de datos del conjunto...}
+translate S WoodpeckerCreateFailed {No se pudo crear el conjunto:
+%s}
+translate S WoodpeckerCreated {Conjunto creado: %d ejercicios.}
+translate S WoodpeckerFewer {Lichess entregó %d de los %d acertijos solicitados.}
+translate S WoodpeckerNoFile {No se puede leer %s}
+translate S WoodpeckerSkipped {Se omitieron %d partidas (sin posición de preparación o sin movimientos).}
+translate S WoodpeckerMarksIncluded {¡La llave se mueve! y !! Ya están marcados, así que puedes empezar. Aún puedes evaluar el conjunto con tu propio motor desde su menú.}
+translate S WoodpeckerEvalRecommended {¿Evaluarlo ahora con la revisión? Muy recomendable: ¡marca los movimientos clave! y !!, que ganan puntos de bonificación. Se tarda aproximadamente un segundo por ejercicio y también se puede realizar más tarde.}
+translate S WoodpeckerLevel_easiest {mas facil}
+translate S WoodpeckerLevel_easier {Más fácil}
+translate S WoodpeckerLevel_normal {Normal}
+translate S WoodpeckerLevel_harder {Más difícil}
+translate S WoodpeckerLevel_hardest {mas dificil}
+translate S WoodpeckerEvalBusy {Ya se está realizando una evaluación.}
+translate S WoodpeckerSomeAnnotated {Las anotaciones ya están presentes en %d de %d ejercicios. ¿Completar los demás con la reseña o sobrescribir todo con la reseña?}
+translate S WoodpeckerComplete {Completa con la reseña.}
+translate S WoodpeckerOverwrite {Sobrescribir con la reseña}
+translate S WoodpeckerAllAnnotated {Todos los ejercicios %d ya están anotados, por lo que la revisión es opcional. ¿Sobrescribir las notas del autor con las de la reseña?}
+translate S WoodpeckerKeep {Mantener las anotaciones}
+translate S WoodpeckerEvaluating {Evaluando el conjunto...}
+translate S WoodpeckerEvalPhase_deep {Revisión: buscando las soluciones}
+translate S WoodpeckerEvalPhase_shallow {Revisión: qué movimientos son obvios}
+translate S WoodpeckerEvalPhase_write {Escribiendo las marcas}
+translate S WoodpeckerEvalDone {Evaluación realizada: %d ejercicios; %d movimientos marcados! y %d marcado!!, fuera de %d se mueve para encontrar.}
+translate S WoodpeckerNoEngine {No hay ningún motor UCI configurado (Herramientas > Motores).}
+translate S WoodpeckerEvalAsk {Evalúa %d ejercicios con este motor:}
+translate S WoodpeckerOtherMode {Otro entrenamiento o juego es utilizar el tablero.}
+translate S WoodpeckerDatabaseBusy {La base de datos del conjunto no se puede leer mientras otro juego o entrenamiento esté usando el tablero. Termínalo y vuelve a intentarlo.}
+translate S WoodpeckerDatabaseUnsaved {La base de datos del conjunto tiene cambios no guardados. Guárdalos o deséchalos antes de continuar.}
+translate S WoodpeckerNoSlot {No hay espacio libre en la base de datos para la sesión: cierre una base de datos e inténtelo de nuevo.
+(%s)}
+translate S WoodpeckerRestAsk {Los días de descanso finalizan el %s. ¿Iniciar el ciclo %d de todos modos?}
+translate S WoodpeckerUnratedShort {%d ejercicios no se evalúan: ahí solo cuenta la línea.}
+translate S WoodpeckerRes1 {resuelto}
+translate S WoodpeckerRes2 {fallido}
+translate S WoodpeckerPacePer {por ejercicio}
+translate S WoodpeckerPaceTarget {objetivo %s s}
+translate S WoodpeckerCardStreak {Racha}
+translate S WoodpeckerCardPoints {Agujas}
+translate S WoodpeckerCardDeadline {Fecha límite}
+translate S WoodpeckerStreakSub {limpiar en una fila}
+translate S WoodpeckerPointsSub {de lo posible}
+translate S WoodpeckerDaysLeft {quedan días}
+translate S WoodpeckerExercise {Ejercicio %d de %d}
+translate S WoodpeckerWhiteToMove {Blanco para moverse}
+translate S WoodpeckerBlackToMove {negro para moverse}
+translate S WoodpeckerYourMove {Tu movimiento.}
+translate S WoodpeckerSolved {¡Resuelto!}
+translate S WoodpeckerFailed {Fallido.}
+translate S WoodpeckerPoints {+%s / %s}
+translate S WoodpeckerNoMarks {(no evaluado: no ! / !! bonificación todavía)}
+translate S WoodpeckerQuotaDone {¡El objetivo de hoy alcanzado! Continúe o finalice la sesión.}
+translate S WoodpeckerSolutionShown {Recorra la solución en el tablero o en la tarjeta, luego presione Entrar.}
+translate S WoodpeckerPaused {En pausa.}
+translate S WoodpeckerAutoPaused {En pausa: sin movimiento durante dos minutos. El tiempo fuera no cuenta.}
+translate S WoodpeckerSessionOver {Sesión terminada}
+translate S WoodpeckerCycleComplete {¡Ciclo %d completo!}
+translate S WoodpeckerSumDate {Fecha}
+translate S WoodpeckerSumDuration {Duración}
+translate S WoodpeckerSumExercises {Ejercicios completados}
+translate S WoodpeckerSumPoints {%s de %s puntos}
+translate S WoodpeckerSumAvg {Promedio por ejercicio}
+translate S WoodpeckerSumQuota {El objetivo de hoy}
+translate S WoodpeckerSumCompare {Contra el ciclo anterior: %d más rápido, %d más lento, %d errores corregidos, %d nuevos errores.}
+translate S WoodpeckerSumReview {Para repasar: ejercicios %s}
+translate S WoodpeckerCyclesTitle {Ciclos}
+translate S WoodpeckerSessionsTitle {Sesiones}
+translate S WoodpeckerStatsNote {Los puntos utilizan las notas de evaluación %d. Las sesiones anteriores se vuelven a calificar con las mismas calificaciones, por lo que los ciclos se comparan de manera justa.}
+translate S WoodpeckerNoData {Aún no hay ciclo}
+translate S WoodpeckerChartLegend {barras: tiempo de resolución discontinuo: objetivo (ciclo anterior reducido a la mitad)}
+translate S WoodpeckerTagline {Resuelve el mismo conjunto una y otra vez, cada vez más rápido.}
+translate S WoodpeckerExit {abandonar la sesión}
+translate S WoodpeckerMore {Más ejercicios}
+translate S WoodpeckerToday {Hoy}
+translate S WoodpeckerCycleShort {Ciclo %d}
+translate S WoodpeckerDaysPlanned {%d días planificados}
+translate S WoodpeckerExercisesShort {ceremonias}
+translate S WoodpeckerDeadline {fecha límite %s}
+translate S WoodpeckerHidden {La solución aparecerá aquí.}
+translate S WoodpeckerSumCycle {Ciclo}
+translate S WoodpeckerTokenSave {Guardar y comprobar}
+translate S WoodpeckerTokenCreate {Crear un token (rompecabezas de alcance: leer)}
+translate S WoodpeckerTokenOk {✓ Token funciona: %s.}
+translate S WoodpeckerTokenRating {Clasificación de rompecabezas %s.}
+translate S WoodpeckerTokenNoScope {Este token carece del alcance del rompecabezas: leer: crear uno con el enlace de arriba.}
+translate S WoodpeckerTokenInvalid {Lichess no conoce este token.}
+translate S WoodpeckerTokenUnchecked {No se pudo verificar el token (¿no hay conexión?). Se utilizará tal como está.}
+translate S WoodpeckerTokenChecking {Comprobando la ficha...}
+translate S WoodpeckerTokenMissing {¿Ninguna ficha? También funciona, con la clasificación de rompecabezas ingresada arriba (Lichess perfil, Rompecabezas). La descarga es más lenta y es posible que aparezcan acertijos que ya resolviste en Lichess; con una ficha es más rápido.}
+translate S WoodpeckerPreset_automatic {Automático (más fácil)}
+translate S WoodpeckerPreset_standard {Estándar (recomendado)}
+translate S WoodpeckerPreset_challenge {Desafiante}
+translate S WoodpeckerPreset_tough {Difícil (principalmente por encima de tu nivel)}
+translate S WoodpeckerPreset_custom {Costumbre...}
+translate S WoodpeckerPresetHelp_automatic {Tácticas en su mayoría simples, para verlas de inmediato: el primer objetivo del libro.}
+translate S WoodpeckerPresetHelp_standard {Un cuarto más fácil, la mayoría de tu nivel, algunos más difíciles: la proporción de las secciones Fácil e Intermedia del libro.}
+translate S WoodpeckerPresetHelp_challenge {Alrededor y por encima de tu nivel, para jugadores fuertes (como la sección Avanzado del libro).}
+translate S WoodpeckerPresetHelp_tough {Principalmente muy por encima de tu nivel, para jugadores fuertes que quieren estirarse.}
+translate S WoodpeckerPresetHelp_custom {Elija usted mismo la proporción de cada nivel Lichess.}
+translate S WoodpeckerPresetRating {Los niveles son relativos a tu calificación de rompecabezas Lichess (%s).}
+translate S WoodpeckerPresetNoRating {Los niveles son relativos a tu calificación de rompecabezas Lichess.}
+translate S WoodpeckerRatingAsk {Tu calificación de rompecabezas Lichess}
+translate S WoodpeckerBadRating {Ingresa tu calificación de rompecabezas Lichess (400-3200): está en tu perfil Lichess, en Rompecabezas.}
+translate S WoodpeckerPresetStated {Los niveles son relativos a la calificación que ingresó (%s).}
+translate S WoodpeckerDataDir {Carpeta de datos del Método Woodpecker (vacía: propia de Scid)}
+translate S WoodpeckerNoDataDir {No se puede encontrar la carpeta de datos de Woodpecker:\n%s\n\n¿Está conectada la unidad? La carpeta está configurada en Opciones > Recursos.}
+translate S WoodpeckerDataDirMove {%d Los conjuntos de Woodpecker están en la carpeta de datos anterior:\n%s\n\n¿Moverlos a la nueva?\n%s\n\nNo: la nueva carpeta comienza vacía y los conjuntos permanecen donde están.}
+translate S WoodpeckerDataDirHasSets {La nueva carpeta de datos ya contiene conjuntos de %d (¿sincronizados desde otra computadora?):\n%s\n\nScid los usa. Los conjuntos de la carpeta anterior quedan en:\n%s}
+
+# Board screenshot
+menuText S ToolsScreenshot "Captura de pantalla del tablero" 0 \
+  {Guarde la posición actual del tablero como una imagen PNG}
+translate S ScreenshotTitle {Captura de pantalla del tablero}
+translate S ScreenshotFileType {Imágenes PNG}
+translate S ScreenshotOverwrite {Ya existe un archivo con ese nombre. ¿Sobrescribirlo?}
+translate S ScreenshotError {No se pudo guardar la captura de pantalla.}
+translate S ScreenshotSaved {Captura de pantalla del tablero guardada:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -624,6 +858,9 @@ translate S Preview {Vista previa}
 translate S Revert {Retroceder}
 translate S Rename {Rebautizar}
 translate S Save {Guardar}
+translate S Presets {Preajustes}
+translate S SavePreset {Guardar búsqueda preestablecida}
+translate S PresetName {Nombre preestablecido:}
 translate S Search {Buscar}
 translate S Stop {Parar}
 translate S Store {Almacenar}
@@ -678,6 +915,8 @@ translate S Deleted {Borrar}
 translate S SearchResults {Buscar resultados}
 translate S OpeningTheDatabase {Abriendo base de datos}
 translate S Database {Base de datos}
+translate S MenuDatabaseSlot {Base %d: %s}
+translate S MenuImportIntoSlot {en %d: %s}
 translate S Filter {Filtro}
 translate S noGames {no hay partidas}
 translate S allGames {todas las partidas}
@@ -694,6 +933,7 @@ translate S ImportStripComments {Eliminar comentarios de juegos importados}
 translate S Clipbase {Base de clips}
 translate S NoWritableDatabases {No hay bases de datos grabables abiertas. Primero abra o cree una base de datos.}
 translate S Imported {Importado}
+translate S Updated {Actualizado}
 translate S Into {en}
 translate S Skipped {Saltado}
 translate S DuplicateGame {juego duplicado}
@@ -739,7 +979,7 @@ translate S PInfoMostWhite {Aperturas más comunes con blancas}
 translate S PInfoMostBlack {Aperturas más comunes con negras}
 translate S PInfoRating {Historial de clasificación}
 translate S PInfoBio {Biografía}
-translate S PInfoEditRatings {Editar Elos}
+translate S PInfoEditInfo {Editar información}
 translate S PInfoEloFile {Archivo}
 
 # Tablebase information:
@@ -805,6 +1045,8 @@ menuText S TreeOptStartStop "Auto actualizado" 0 \
   {Actualizado automático de la ventana del árbol}
 menuText S TreeOptLock "Bloquear" 1 \
   {Bloquea/desbloquea el árbol de la base de datos actual}
+menuText S TreeOptAutoLoadMask "Cargar automáticamente la última máscara" 0 \
+  {Abra automáticamente la máscara utilizada más recientemente cuando se abra una ventana de árbol}
 menuText S TreeOptTraining "Entrenamiento" 2 \
   {Activa/desactiva el modo de entrenamiento de árbol}
 menuText S TreeOptDepth "Mover profundidad" 0 {Número de medios movimientos para mostrar en el árbol (1-4)}
@@ -825,6 +1067,8 @@ translate S TreeTrainingMoveNotInBase {Este movimiento no está en la base de da
 translate S LockTree {Bloquear}
 translate S TreeDepth {Profundidad del árbol (medios movimientos):}
 translate S TreeLocked {Bloqueado}
+translate S TreeTimingSearch {buscar}
+translate S TreeTimingStats {estadísticas}
 translate S TreeBest {Mejor}
 translate S TreeBestGames {Mejores partidas del árbol}
 translate S TreeFindAnyAnn {cualquier anotación}
@@ -956,33 +1200,24 @@ translate S PgnOptColumn "Estilo de columna (un movimiento por línea)"
 translate S PgnOptSpace "Espacio después de mover números"
 translate S PgnOptStripMarks "Elimina los códigos de cuadrados/flechas de colores"
 translate S PgnOptBoldMainLine "Utilice texto en negrita para los movimientos de la línea principal"
+translate S PgnOptCenter "Centrar movimiento actual"
 
 # Analysis window:
-translate S AddVariation {Añadir variación}
 translate S AddAllVariations {Añadir todas las variaciones}
 translate S AddMove {Añadir movimiento}
+translate S RemoveMove {Quitar Mover}
 translate S Annotate {Anotar}
-translate S ShowAnalysisBoard {Mostrar tablero de análisis}
-translate S ShowInfo {Muestra info del motor}
 translate S FinishGame {Finalizar partida}
-translate S FinishGameSlot2Warning {La ranura del motor 2 ya está en uso en una ventana de Análisis abierta.\n\nFinish Game utiliza las ranuras del motor 1 y 2 y puede tomar el control de ese motor. ¿Continuar?}
-translate S StopEngine {Parar motor}
 translate S StartEngine {Empezar motor}
 translate S LockEngine {Bloquea motor en posición actual}
 translate S AnalysisCommand {Dirección de análisis}
 translate S PreviousChoices {Elección previa}
 translate S AnnotateTime {Poner el tiempo entre movimientos en segundos}
-translate S AnnotateWhich {Añadir variaciones}
 translate S AnnotateAll {Para movimientos de ambos lados}
-translate S AnnotateAllMoves {Anotar todos los movimientos}
 translate S AnnotateWhite {Sólo para movimientos de las blancas}
 translate S AnnotateBlack {Sólo para movimientos de las negras}
-translate S AnnotateBlundersOnly {Cuando el movimiento de la partida es un error}
 translate S AnnotateBlundersOnlyScoreChange {Análisis reporta errores, con cambio de puntuación desde: }
-translate S BlundersThreshold {Umbral del error }
-translate S ScoreAllMoves {Puntuar todos los movimientos}
 translate S LowPriority {Baja prioridad del procesador}
-translate S ClickHereToSeeMoves {Pulsa aquí para ver movimientos}
 translate S ConfigureInformant {Informaciones}
 translate S Informant!? {Movimiento interesante}
 translate S Informant? {Movimiento malo}
@@ -992,8 +1227,6 @@ translate S Informant+= {Blancas tienen una ligera ventaja}
 translate S Informant+/- {Blancas tienen ventaja}
 translate S Informant+- {Blancas tienen una ventaja decisiva}
 translate S Informant+-- {La partida es considerada ganada}
-translate S AutoComment {Comentario automático}
-translate S AutoCommentTooltip {Genere comentarios de IA para la posición actual}
 translate S AnalysisAutoCommentTooltip {Genera comentarios de IA para todo el juego.}
 translate S MoveLabelBest {Mejor}
 translate S MoveLabelExcellent {Excelente}
@@ -1028,9 +1261,9 @@ translate S ReviewVarLines {Variantes que escribir}
 translate S ReviewVarCp {Margen de variantes (cp)}
 translate S ReviewMoveWait {Esperar la profundidad de la revisión}
 translate S ReviewMovetime {Límite de tiempo (ms)}
+translate S ReviewCloudEval {Cloud pre-pass}
+translate S ReviewEstimatedRating {valoración de rendimiento (de esta partida)}
 translate S ReviewOpeningMoves {Movimientos de apertura}
-translate S StopNow {Stop now}
-translate S StopAfterThisGame {Stop after this game}
 translate S ReviewFromPreset {%s (del perfil del motor)}
 translate S ReviewProgress {Revisando la posición %s de %s}
 translate S ReviewWaitForDepth {Esperando la profundidad %s}
@@ -1047,7 +1280,7 @@ translate S ReviewCoachLevelLabel {Nivel}
 translate S ReviewCoachOpeningLabel {Apertura}
 translate S ReviewCoachPhase {jugadas %d-%d - precisión B %.1f%% N %.1f%%, ACPL B %d N %d.}
 translate S ReviewReportMarker {Revisión de la partida}
-translate S ReviewReportSide {%s: %s%% de precisión, ACPL %d, Elo estimado %d}
+translate S ReviewReportSide {%s: %s%% de precisión, ACPL %d}
 translate S ReviewReportLabels {%s: %s}
 translate S ReviewReportKeyMoments {Momentos clave: %s}
 translate S ReviewReportPhases {Fases: %s}
@@ -1064,6 +1297,25 @@ translate S OtherBookMoves {Otros movimientos del libro}
 translate S OtherBookMovesTooltip {Movimientos para los que el oponente tiene una respuesta}
 translate S Alphabetical {Alfabético}
 translate S BookCount {Libros}
+
+# OpenBook Rich (.obr) book columns, shown in the Book window for a .obr book.
+translate S ObrBookMove {Mover}
+translate S ObrBookGames {Juegos}
+translate S ObrBookFrequency {Frecuencia}
+translate S ObrBookScore {Puntaje}
+translate S ObrBookWDB {W/D/B%}
+translate S ObrBookElo {elo}
+translate S ObrBookPerf {rendimiento}
+translate S ObrBookNoStats {(sin estadísticas)}
+translate S ObrBookDetail {%s %d juegos (frecuencia %.1f%%): +%d =%d -%d (Blanco/Draw/Negro) puntuación %.1f%% Elo %s Perf %s color %s banderas 0x%02X}
+translate S ObrColourRed {rojo}
+translate S ObrColourBlue {azul}
+translate S ObrColourGreen {verde}
+# Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
+translate S CtgChooseSource {Elija el libro CTG (.ctg): sus archivos .cto y .ctb deben estar en la misma carpeta}
+translate S CtgChooseDest {Elija dónde guardar el libro OBR (.obr)}
+translate S CtgConverting {Convirtiendo}
+translate S CtgConvertDone {Libro guardado:}
 
 # Configure Engines dialog:
 translate S EngineList {Configurar motores}
@@ -1090,6 +1342,17 @@ translate S EngineClone {Crear una copia del motor actual.}
 translate S EngineDuplicate {Duplicar}
 translate S EngineDelete {Eliminar el motor actual}
 translate S EngineOpenWindow {Abrir ventana del motor}
+translate S EngineShortcut {Atajo}
+translate S EngineShortcutNone {Ninguno}
+translate S EngineShortcutWindow {Ventana %s (%s)}
+translate S EngineShortcutKeys {Teclas de acceso directo}
+translate S EngineShortcutKeysHelp {Elija la tecla que inicia cada ventana del motor. Presione Cambiar..., luego la combinación de teclas que desee. Se rechaza una clave ya utilizada por otro comando.}
+translate S EngineShortcutChange {Cambiar...}
+translate S EngineShortcutReset {Restablecer a F2 y F3}
+translate S EngineShortcutPress {Presione la nueva combinación de teclas para la ventana del motor %s.\nEscape se cancela.}
+translate S EngineShortcutInUse {La clave %s ya está siendo utilizada por otro comando. Elige otro.}
+translate S EngineShortcutUnsafe {Elija una tecla de función o una combinación de teclas que incluya Ctrl, Alt o Comando.}
+translate S EngineShortcutReserved {Esa clave está reservada por el sistema operativo o por edición de texto. Elige otro.}
 
 # PGN window menus:
 menuText S PgnFile "Archivo" 0
@@ -1106,6 +1369,7 @@ menuText S PgnOptColumn "Estilo de columna (un movimiento por línea)" 1
 menuText S PgnOptSpace "Espacio después del número del movimiento" 0
 menuText S PgnOptStripMarks "Quitar códigos de color en casilla/flecha" 3
 menuText S PgnOptBoldMainLine "Usar texto en negrita para las jugadas principales" 4
+menuText S PgnOptCenter "Centrar movimiento actual" 7
 menuText S PgnColor "Colores" 1
 menuText S PgnColorHeader "Encabezamiento..." 0
 menuText S PgnColorAnno "Anotaciones..." 0
@@ -1189,7 +1453,6 @@ translate S GameLength {Duración:}
 translate S FindGamesWith {Encontrar partidas con}
 translate S StdStart {Inicio estándar}
 translate S Promotions {Promociones}
-translate S Comments {Comentarios}
 translate S Variations {Variaciones}
 translate S Annotations {Anotaciones}
 translate S DeleteFlag {Señal de borrado}
@@ -1283,6 +1546,8 @@ translate S GsortStore {Almacenar}
 translate S GsortLoad {Carga}
 
 # menu shown with right mouse button down on game list.
+translate S GlistRemoveSelectedFromFilter {Eliminar juegos seleccionados del filtro}
+translate S GlistExportSelected {Exportar juegos seleccionados...}
 translate S GlistRemoveThisGameFromFilter  {Quita esta partida del filtro}
 translate S GlistRemoveGameAndAboveFromFilter  {Quita esta partida y todas las de arriba del filtro}
 translate S GlistRemoveGameAndBelowFromFilter  {Quita esta partida y todas las de abajo del filtro}
@@ -1416,6 +1681,9 @@ translate S Diagram {Diagrama}
 # Board search:
 translate S BoardSearch {Tablero de búsqueda}
 translate S FilterOperation {Operación en filtro actual:}
+translate S SearchAllOpenDatabases {Todas las bases de datos abiertas}
+translate S SearchAllSkipped {La búsqueda se detuvo después de un error. No se realizaron búsquedas en %d bases de datos abiertas.}
+translate S SearchResultGone {La partida de la que procede este resultado ya no está en esa base de datos.}
 translate S FilterAnd {Y (Restringir filtro)}
 translate S FilterOr {O (Añadir al filtro)}
 translate S FilterIgnore {IGNORAR (Poner a cero el filtro)}
@@ -1426,6 +1694,10 @@ translate S SearchBoardFiles {Columnas (igual material, todos los peones en las 
 translate S SearchBoardAny {Cualquiera (igual material, peones y piezas en cualquier parte)}
 translate S SearchInRefDatabase {Búsqueda en la base de referencia}
 translate S LookInVars {Mirar en variaciones}
+
+# Moves search:
+translate S MovesSearchHint {SAN se mueve en orden, p.e. e4 e5 Cf3. "?" coincide con cualquier movimiento.}
+translate S LastMoveIsMate {El último movimiento es amigo.}
 
 # Material search:
 translate S MaterialSearch {Búsqueda de material}
@@ -1477,6 +1749,7 @@ translate S PatternDarkFian {Fianchettos de casillas oscuras (Alfil-b2 vs. Alfil
 translate S PatternFourFian {Cuatro Fianchettos (Alfiles en b2,g2,b7,g7)}
 
 # Game saving:
+translate S SaveExtraTagsHint {Etiquetas adicionales: (formato de ejemplo: anotador "Anand, V")}
 translate S Today {Hoy}
 translate S ClassifyGame {Clasificar partida}
 
@@ -1669,6 +1942,7 @@ translate S NameEditSelect {Partidas a editar}
 translate S NameEditReplace {Reemplazar}
 translate S NameEditWith {con}
 translate S NameEditMatches {Encuentros: Presionar Ctrl+1 a Ctrl+9 para seleccionarlo}
+translate S NameEditWildcard {Comodín para nombres: * = cualquier carácter (1* = comienza con 1, *Whelan = termina con Whelan)}
 
 # Check games window:
 translate S CheckGames {Revisar partidas}
@@ -1717,6 +1991,17 @@ translate S IndentVariations {¿Sangrar variaciones?}
 translate S ExportColumnStyle {¿Estilo de columna (un movimiento por línea)?}
 translate S ExportSymbolStyle {Estilo de anotación simbólico:}
 translate S ExportStripMarks {¿Quitar marca de códigos de casilla/flecha de los comentarios?}
+translate S OptionsExportEol {Finales de línea:}
+translate S OptionsExportEolNative {Nativo}
+translate S OptionsPGNExport {Exportación PGN}
+translate S OptionsTagOrderIntro {Orden de las etiquetas PGN restantes al escribir un juego. La lista de siete etiquetas siempre se escribe primero, según el estándar PGN.}
+translate S OptionsTagOrderStr {Lista de siete etiquetas (fija): evento, sitio, fecha, ronda, blanco, negro, resultado}
+translate S OptionsTagOrderWhite {Calificación blanca}
+translate S OptionsTagOrderBlack {Calificación negra}
+translate S OptionsTagOrderOthers {Otras etiquetas}
+translate S OptionsTagOrderSort {Ordene otras etiquetas alfabéticamente (de lo contrario, orden original)}
+translate S Up {Arriba}
+translate S Down {Abajo}
 
 # Goto game/move dialogs:
 translate S LoadGameNumber {Escribe el número de la partida a cargar:}
@@ -1911,12 +2196,19 @@ translate S ChooseTrainingBase {Elegir base de entrenamiento}
 translate S Thinking {Pensando}
 translate S AnalyzeDone {Análisis hecho}
 translate S WinWonGame {Gana la partida ganada}
+translate S TacticsEngineStartFail {No se pudo iniciar el motor de táctica: %s}
+translate S TacticsEngineGone {El motor de táctica se ha detenido: %s}
+translate S TacticsNoAssessment {El motor no dio ninguna evaluación para esta posición}
 translate S Lines {Líneas}
 translate S ConfigureUCIengine {Configurar motor UCI}
 translate S SpecificOpening {Apertura específica}
 translate S StartNewGame {Empezar partida nueva}
 translate S Opening {Abriendo}
 translate S StartFromCurrentPosition {Empezar desde la posición actual}
+translate S ShowDigitalClock {Show digital clock}
+translate S ClockFromGame {Start from the time recorded in the game}
+translate S ClocksContinued {Clocks continued from the game}
+translate S ClocksRestarted {Clocks restarted}
 translate S FixedDepth {Profundidad fija}
 translate S Nodes {Nodos} 
 translate S Depth {Profundidad}
@@ -1928,9 +2220,6 @@ translate S TimeBonus {Tiempo + bonus}
 translate S TimeMin {min}
 translate S TimeSec {seg}
 translate S AllExercisesDone {Todos los ejercicios hechos}
-translate S MoveOutOfBook {Movimiento fuera del libro}
-translate S LastBookMove {Último movimiento del libro}
-translate S AnnotateSeveralGames {Anotar las partidas\ndesde la actual hasta la partida: }
 translate S FindOpeningErrors {Encontrar errores en los primeros }
 translate S MarkTacticalExercises {Marca ejercicios tácticos}
 translate S UseBook {Usar libro de aperturas (Book)}
@@ -1938,16 +2227,10 @@ translate S MultiPV {Variantes múltiples}
 translate S Hash {Memoria Hash}
 translate S OwnBook {Usar libro (book) del motor}
 translate S BookFile {Libro de aperturas}
-translate S AnnotateVariations {Anotar variantes}
-translate S AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-translate S ShortAnnotations {Anotaciones cortas}
-translate S addAnnotatorTag {Añadir etiqueta de anotador}
 translate S AddScoreToShortAnnotations {Añadir puntuación para anotaciones cortas}
 translate S AddScoreToAllMoves {Añade puntuación a todos los movimientos.}
 translate S Export {Exportar}
 translate S BookPartiallyLoaded {Libro parcialmente cargado}
-translate S Calvar {Cálculo de variantes}
-translate S ConfigureCalvar {Configuración}
 # Opening names used in tacgame.tcl
 translate S Reti {Apertura Reti}
 translate S English {Apertura inglesa}
@@ -2052,25 +2335,6 @@ translate S FICSTerminalColor {Color de terminal}
 translate S FICSTextColor {Color del texto}
 
 # Game review
-translate S GameReview {Revisión de partida}
-translate S GameReviewTimeExtended {Tiempo extendido}
-translate S GameReviewMargin {Margen de error}
-translate S GameReviewAutoContinue {Autocontinuar cuando el movimiento es correcto}
-translate S GameReviewReCalculate {Usar tiempo extendido}
-translate S GameReviewAnalyzingMovePlayedDuringTheGame {Analizando movimiento jugado durante la partida}
-translate S GameReviewAnalyzingThePosition {Analizando la posición}
-translate S GameReviewEnterYourMove {Introduce tu movimiento}
-translate S GameReviewCheckingYourMove {Comprobando tu movimiento}
-translate S GameReviewYourMoveWasAnalyzed {Tu movimiento fue analizado}
-translate S GameReviewYouPlayedSameMove {Jugaste el mismo movimiento que en la partida}
-translate S GameReviewScoreOfYourMove {Puntuación de tu movimiento}
-translate S GameReviewGameMoveScore {Puntuación del movimiento de la partida}
-translate S GameReviewEngineScore {Puntuación del motor}
-translate S GameReviewYouPlayedLikeTheEngine {Tú jugaste como el motor}
-translate S GameReviewNotEngineMoveButGoodMove {No es el movimiento del motor, pero es también un buen movimiento}
-translate S GameReviewMoveNotGood {Este movimiento no es bueno, la puntuación es }
-translate S GameReviewMovesPlayedLike {Movimientos jugados como}
-translate S GameReviewMovesPlayedEngine {Movimientos jugados como motor}
 
 # Correspondence Chess Dialogs:
 translate S CCDlgCGeneraloptions {Opciones generales}
@@ -2096,9 +2360,6 @@ translate S IESending {Movimientos enviados por}
 translate S IESynchronise {Sincronizar}
 translate S IERotate  {Rotar}
 translate S IEUnableToStart {Imposible empezar con el motor de entrada:}
-
-# Calculation of Variations
-translate S DoneWithPosition {Terminado con la posición}
 
 translate S Board {Tablero}
 translate S showGameInfo {Mostrar información de la partida}
@@ -2148,6 +2409,23 @@ translate S ImportPGN {Importar juego PGN}
 translate S ImportingFiles {Importar archivos PGN en}
 translate S ImportingFrom {Importando desde}
 translate S ImportingIn {Importar juegos en}
+translate S ChessBaseDatabases {Bases de datos de ChessBase}
+translate S ConvertFolderTitle {Convertir una carpeta a bases de datos Scid}
+translate S SourceFolder {Carpeta de origen:}
+translate S DestinationFolder {Carpeta de destino:}
+translate S KeepFolderStructure {Mantenga la estructura de carpetas}
+translate S KeepFolderStructureHelp {Cada subcarpeta del origen obtiene la misma subcarpeta en el destino.}
+translate S AllInOneFolder {Todo en una carpeta}
+translate S AllInOneFolderHelp {Cada base de datos va directamente a la carpeta de destino; los nombres repetidos obtienen _2, _3...}
+translate S ConvertFolderNote {Cada archivo .pgn, .2cbh y .cbh, incluidas las subcarpetas, se convierte en una nueva base de datos Scid (.si5). Las bases de datos que ya se encuentran en el destino no se modifican.}
+translate S Convert {Convertir}
+translate S ChooseBothFolders {Elija una carpeta de origen existente y una carpeta de destino existente.}
+translate S AlreadyExistsSkipped {omitido, ya existe}
+translate S CannotRemoveFile {No se pudo eliminar un archivo de base de datos parcial:}
+translate S ConvertFolderDone {Bases de datos creadas: %d, omitidas: %d, fallidas: %d.}
+translate S PgnAndChessBase {Archivos PGN y ChessBase}
+translate S ImportErrorsWarnings {Errores/advertencias:}
+translate S NoImportErrorsWarnings {sin errores ni advertencias.}
 translate S UseLastTag {Usar las etiquetas del último\njuego}
 translate S Random {Aleatorio}
 translate S BackToMainline {Volver a la línea principal}
@@ -2180,7 +2458,6 @@ translate S BatchAnnotate {Anotar por lotes}
 translate S BatchEngineSelection {Selección de motor}
 translate S BatchChessEngine {Motor de ajedrez:}
 translate S BatchNumberOfInstances {Número de instancias:}
-translate S BatchGameReview {Revisión del juego}
 translate S BatchTimePerMove {Tiempo por movimiento (seg):}
 translate S BatchAnnotateBlunders {Anotar sólo errores}
 translate S BatchBlunderThreshold {Umbral de error:}
@@ -2224,6 +2501,10 @@ translate S ICCFConnect {Conectar}
 translate S ICCFClose {Cerrar}
 translate S ICCFUpdateGames {Actualizar juegos}
 translate S ICCFSendMoves {Enviar movimientos}
+translate S ICCFEvaluate {Evaluar}
+translate S ICCFEvaluating {Evaluando el juego %s de %s...}
+translate S ICCFEvaluated {Evaluado: %s movimientos agregados, %s omitidos, %s fallidos}
+translate S ICCFEvaluateNoEngine {No hay motor disponible. Primero asigne un motor al acceso directo F2 en Configurar motores.}
 translate S ICCFYourMessage {Tu mensaje}
 translate S ICCFGameID {Juego}
 translate S ICCFOpponent {Adversario}
@@ -2260,6 +2541,10 @@ translate S LSSConnect {Conectar}
 translate S LSSClose {Cerca}
 translate S LSSUpdateGames {Actualizar juegos}
 translate S LSSSendMoves {Enviar movimientos}
+translate S LSSEvaluate {Evaluar}
+translate S LSSEvaluating {Evaluando el juego %s de %s...}
+translate S LSSEvaluated {Evaluado: %s movimientos agregados, %s omitidos, %s fallidos}
+translate S LSSEvaluateNoEngine {No hay motor disponible. Primero asigne un motor al acceso directo F2 en Configurar motores.}
 translate S LSSGamesList {Lista de juegos}
 translate S LSSOpponentMessage {Mensaje del oponente}
 translate S LSSYourMessage {Tu mensaje}
@@ -2300,18 +2585,25 @@ translate S RtfImportError {Error al importar el archivo RTF}
 translate S RtfNotScidFile {Este archivo no fue exportado por scidCommunity con formato de comentario o está dañado.}
 translate S RtfImportSuccess {El juego se importó correctamente a la base de datos del portapapeles.}
 translate S RtfImportSuccessMulti {%d juegos importados correctamente a la base de datos del portapapeles.}
-}
-# end of english.tcl
 
 # Review progress pane (#422 item 3).
+# Keep this block before the CQL entries: the language files carry it there,
+# and tcl/lang/propagatelang.tcl compares entry positions.
 translate S ReviewProgressTitle {Revisar el progreso}
 translate S ReviewProgressIdle {No se está ejecutando ninguna revisión}
 translate S ReviewProgressGameOf {juego %s de %s}
 translate S ReviewProgressEngineWindow {Ventanas del motor %s}
-translate S ReviewProgressAnalysisPane {Paneles de análisis %s}
 translate S ReviewProgressRapid {Anotación rápida}
 translate S FinishGameGameChanged {el juego cambió mientras se ejecutaba Finalizar juego; no se escribió nada}
 translate S FinishGameAtEnd {Finalizar el juego comienza desde el final de la línea principal; ve primero al final del juego}
+# CQL search:
+translate S CQLQuery {Consulta CQL}
+translate S CQLQueryHint {Consulta CQL, p. ej. cql() mate o cql(:gamenumber 1 10) K. Ctrl+Intro busca.}
+translate S CQLQueryEmpty {Introduzca una consulta CQL antes de buscar.}
+translate S CQLSearchFailed {La búsqueda CQL ha fallado:}
+translate S CQLUnreadableGames {%d partida(s) no se pudieron leer}
+}
+# end of english.tcl
 
 
 ############################################################
@@ -2429,7 +2721,7 @@ set tips(S) {
     Un <a OpReport>informe de apertura</a> Es excelente para aprender más sobre una posición en particular. Puedes ver qué tan bien puntúa, si conduce a empates cortos frecuentes y temas posicionales comunes.
   }
   {
-    Puede agregar los símbolos de anotación más comunes (!, !?, +=, etc.) al movimiento o posición actual con atajos de teclado sin necesidad de usar el <a Comment>editor de comentarios <a>; por ejemplo, escriba "!" luego la tecla Retorno para agregar un "!" símbolo de anotación. Consulte la página de ayuda <a Moves>Introducción de movimientos de ajedrez </a> para obtener más detalles.
+    Puede agregar los símbolos de anotación más comunes (!, !?, +=, etc.) al movimiento o posición actual con atajos de teclado sin necesidad de usar el <a Comment>editor de comentarios</a>; por ejemplo, escriba "!" luego la tecla Retorno para agregar un "!" símbolo de anotación. Consulte la página de ayuda <a Moves>Introducción de movimientos de ajedrez </a> para obtener más detalles.
   }
   {
     Si está explorando vacantes en una base de datos con el <a Tree>árbol</a>, puedes ver una descripción general útil de qué tan bien está puntuando la apertura actual recientemente y entre los jugadores mejor calificados abriendo la ventana Estadísticas (atajo: Ctrl+I).

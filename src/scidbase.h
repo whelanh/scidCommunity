@@ -28,6 +28,7 @@
 #include "namebase.h"
 #include "tree.h"
 #include <array>
+#include <atomic>
 #include <map>
 #include <cassert>
 #include <filesystem>
@@ -173,13 +174,30 @@ struct scidBaseT {
 		return dest.Decode(ie, tagRoster(ie), getGame(ie));
 	}
 
+	/// Hint the expected access pattern of the next game reads. Base-wide
+	/// scans should call this with @e sequential = true for their duration
+	/// (see ScanModeGuard).
+	void setSequentialAccess(bool sequential) const {
+		if (codec_) codec_->setSequentialAccess(sequential);
+	}
+
+	/// True while a base-wide operation that pumps UI events is running.
+	/// Such an operation must not have the base closed underneath it.
+	bool isBusy() const {
+		return busy_.load(std::memory_order_relaxed) != 0;
+	}
+	void beginBusy() const { busy_.fetch_add(1, std::memory_order_relaxed); }
+	void endBusy() const { busy_.fetch_sub(1, std::memory_order_relaxed); }
+
 	errorT importGames(const scidBaseT* srcBase, const HFilter& filter,
 	                   const Progress& progress);
 	errorT importGames(ICodecDatabase::Codec dbtype, const char* filename,
 	                   const Progress& progress, std::string& errorMsg);
 	errorT importGamesNoDup(ICodecDatabase::Codec dbtype, const char* filename,
 	                        const Progress& progress, std::string& errorMsg,
-	                        gamenumT& nImported, gamenumT& nSkipped);
+	                        gamenumT& nImported, gamenumT& nSkipped,
+	                        gamenumT& nUpdated,
+	                        std::vector<gamenumT>& updatedGames);
 
 	/**
 	 * Add or replace a game into the database.
@@ -224,7 +242,21 @@ struct scidBaseT {
 	getFilterComponents(std::string_view filterId) const;
 
 	const Stats& getStats() const;
-	std::vector<TreeNode> getTreeStat(const HFilter& filter, int moveDepth = 1) const;
+
+	/// Timings of the last Tree-window refresh, for diagnostics.
+	struct TreeTiming {
+		long long search_ms = 0;
+		long long stats_ms = 0;
+		bool search_cache_hit = false;
+	};
+	TreeTiming treeTiming;
+
+	/// Compute the move statistics for the games included in @e filter.
+	/// The work is spread over several threads (see SCID_TREE_THREADS) and
+	/// can be cancelled through @e progress; @e cancelled reports that.
+	std::vector<TreeNode>
+	getTreeStat(const HFilter& filter, int moveDepth = 1,
+	            const Progress& progress = {}, bool* cancelled = nullptr) const;
 
 	struct TreeNAGEntry {
 		std::string moveSAN;
@@ -425,7 +457,18 @@ public:
 	int gameNumber;   // game number of active game.
 	bool gameAltered; // true if game is modified
 	UndoRedo<Game, 100> gameAlterations;
-	std::pair<Game*, bool> deprecated_push_pop;
+	// sc_game_push keeps the game it borrows over, and sc_game_pop puts it
+	// back. The number travels with it: gameNumber names game, so a pop that
+	// restored the game alone left every sc_game number caller reading a game
+	// that was no longer on the board. (The Evaluate pass writes its last
+	// ICCF/LSS game that way, and the window then looked the game's moves up in
+	// the reader's game instead.)
+	struct PushPop {
+		Game* game = nullptr;
+		bool altered = false;
+		int number = -1;
+	};
+	PushPop deprecated_push_pop;
 
 private:
 	std::unique_ptr<ICodecDatabase> codec_;
@@ -445,6 +488,8 @@ private:
 	// Declared by pointer so this widely included header stays free of the
 	// platform headers the lock needs.
 	std::unique_ptr<filelock::Lock> lock_;
+	// Number of base-wide operations pumping UI events (see BusyGuard).
+	mutable std::atomic<unsigned> busy_{0};
 
 private:
 	errorT openHelper(ICodecDatabase::Codec dbtype, fileModeT mode,
@@ -500,6 +545,37 @@ private:
 		}
 		return std::make_pair(OK, nCorrections);
 	}
+};
+
+/// Marks a base as busy for the duration of an operation that pumps UI
+/// events (tree search, move statistics). The UI refuses to close a busy
+/// base, because the callbacks can dispatch a close while workers still use
+/// the index and the game file.
+class BusyGuard {
+	const scidBaseT& base_;
+
+public:
+	explicit BusyGuard(const scidBaseT& base) : base_(base) {
+		base_.beginBusy();
+	}
+	~BusyGuard() { base_.endBusy(); }
+	BusyGuard(const BusyGuard&) = delete;
+	BusyGuard& operator=(const BusyGuard&) = delete;
+};
+
+/// Temporarily mark the game file as sequentially accessed for a base-wide
+/// scan (tree search, move statistics, NAG collection). Restores the random
+/// access hint used for single-game reads when it goes out of scope.
+class ScanModeGuard {
+	const scidBaseT& base_;
+
+public:
+	explicit ScanModeGuard(const scidBaseT& base) : base_(base) {
+		base_.setSequentialAccess(true);
+	}
+	~ScanModeGuard() { base_.setSequentialAccess(false); }
+	ScanModeGuard(const ScanModeGuard&) = delete;
+	ScanModeGuard& operator=(const ScanModeGuard&) = delete;
 };
 
 template <typename TInitFunc, typename TMapFunc>
