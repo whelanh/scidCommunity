@@ -991,6 +991,60 @@ proc ::review::marksNode {index at node} {
     return
 }
 
+# How many marks the move before `index` can still take, and whether it already
+# carries the diagram. D is not `index`'s own mark: it belongs on the move
+# before, where the mistake was played from, so it competes for that move's
+# slots - which that move's own verdict has also been writing into.
+#
+# MAX_NAGS is 8 with a NUL sentinel (src/movetree.h), and Game::AddNag appends
+# only while nagCount + 1 < MAX_NAGS (src/game.cpp): seven are usable, so a move
+# carrying six has exactly one slot left. The replacements AddNag does in place
+# (a move mark over a move mark, a position mark over a position mark) need no
+# slot of their own.
+#
+# `free` is 0 when the line cannot be walked back to index-1 and for index 1 -
+# a line's first move has no move before it to put D on.
+proc ::review::roomAt {map index} {
+    set none [dict create free 0 diagram 0]
+    if {![string is integer -strict $index] || $index < 2} { return $none }
+    variable roomResult
+    set roomResult $none
+    set r {}
+    catch { set r [visitLine $map [list [expr {$index - 1}]] [list ::review::roomAtNode]] }
+    if {![dict exists $r restored] || [dict get $r restored] != 1} { return $none }
+    return $roomResult
+}
+
+# The body roomAt's walk runs with the cursor on the move before the node.
+proc ::review::roomAtNode {node} {
+    variable roomResult
+    if {[catch { sc_pos location } loc] || $loc != [dict get $node ply]} { return }
+    set marks {}
+    catch { set marks [nags] }
+    set free [expr {7 - [llength $marks]}]
+    if {$free < 0} { set free 0 }
+    set roomResult [dict create free $free \
+        diagram [expr {[lsearch -exact $marks D] >= 0}]]
+    return
+}
+
+# Does the diagram take the last mark the move before can give? Yes for a
+# mistake/blunder with diagrams on, when that move is not already carrying D and
+# has exactly one slot free.
+#
+# The two marks are on different moves - the assessment stays on the verdict's
+# own move, whose slots are untouched - so this is a choice, not a capacity
+# squeeze: when the move before is down to one slot the review spends it on the
+# diagram, and leaves the assessment out. D is the mark the game cannot say in
+# words, while the assessment is the very score the [%eval] beside the verdict
+# already shows, so of the two the diagram is the one worth its slot.
+proc ::review::diagramTakesLastSlot {label diagram free hasD} {
+    if {!$diagram} { return 0 }
+    if {$label ne "mistake" && $label ne "blunder"} { return 0 }
+    if {$hasD} { return 0 }
+    return [expr {$free == 1}]
+}
+
 # When the Move Comment button may write.
 #
 # The current analysis may be shallower than a review, and a comment written
@@ -1472,11 +1526,26 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
     # once, walks, and restores it: this proc takes no save of its own, because
     # cursorSave leaves the board on the base ply and a save taken here would be
     # the wrong position for the walk to put back.
+    #
+    # Whether the diagram takes the move-before's last mark is decided here,
+    # before phase 1 writes the assessment: the marks are phase 1's (this node)
+    # and phase 2's (the move before), so the reservation has to be settled
+    # before phase 1 writes anything. `diagram` is read once and phase 2 reuses
+    # it.
+    set diagram 0
+    catch { set diagram [::review::get diagram] }
+    set reserve 0
+    if {$diagram && $index >= 2 &&
+            ($label eq "mistake" || $label eq "blunder")} {
+        set room [roomAt $map $index]
+        set reserve [diagramTakesLastSlot $label $diagram \
+            [dict get $room free] [dict get $room diagram]]
+    }
     set r {}
     set exact 1
     if {[catch {
         set r [visitLine $map [list $index] \
-            [list ::review::writeNodeVerdict $label $eval_cp]]
+            [list ::review::writeNodeVerdict $label $eval_cp $reserve]]
     } err]} {
         lappend out "index $index: $err"
         set exact 0
@@ -1488,8 +1557,6 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
     # what setDiagramAt answers for a diagram that is already there, so its
     # answer cannot tell a refusal from a mark that was ours already: it is not
     # read as one.
-    set diagram 0
-    catch { set diagram [::review::get diagram] }
     if {$exact && $diagram && $index >= 2 &&
             ($label eq "mistake" || $label eq "blunder")} {
         catch { setDiagramAt $map $index 1 }
@@ -1514,7 +1581,12 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
 # the main-line writer writes, then the marks the driver keeps beside it. A
 # refusal is a reason in ::review::nodeReasons, never an exception - an
 # exception aborts the walk.
-proc ::review::writeNodeVerdict {label eval_cp node} {
+#
+# `reserve` says the diagram has the move-before's last mark (::review::roomAt
+# and ::review::diagramTakesLastSlot decided it): the assessment then stays off
+# this node, and the reason says so in the driver's own words so a reader sees a
+# choice rather than a full move.
+proc ::review::writeNodeVerdict {label eval_cp reserve node} {
     variable nodeReasons
     # stripReviewTokens is the review's own strip: it takes our label, in the
     # language it was written in, and the [%eval] beside it, and keeps the
@@ -1537,10 +1609,16 @@ proc ::review::writeNodeVerdict {label eval_cp node} {
     }
     # The position assessment, from the same score the [%eval] shows. A quiet
     # verdict carries none, and one already on the move would contradict the
-    # score just written.
+    # score just written. When the diagram has taken the move-before's last
+    # mark, this node's assessment is the symbol that steps aside: it is the
+    # same score the comment already carries, and the reason says which.
     set assess ""
     if {$nag ne ""} { set assess [assessmentNag $eval_cp] }
-    if {$assess ne ""} {
+    if {$assess ne "" && $reserve} {
+        dropAssessment
+        lappend nodeReasons \
+            "index $i: the diagram took the last mark, $assess left out"
+    } elseif {$assess ne ""} {
         setAssessment $assess
         if {[lsearch -exact [nags] $assess] < 0} {
             lappend nodeReasons "index $i: no room for the $assess assessment"

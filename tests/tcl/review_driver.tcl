@@ -2167,6 +2167,99 @@ checkEq "the status line says nothing, not that the review failed" \
     [::reviewui::statusText $st] ""
 ::review::reset
 
+puts "\none free slot on the move before a blunder keeps the diagram, not the assessment"
+
+# The diagram is written on the move BEFORE the verdict (::review::setDiagram
+# addresses ply - 1) and the assessment on the verdict move itself. A
+# mistake/blunder with diagrams on has two marks to place, and when the
+# predecessor has exactly one slot left - MAX_NAGS is 8 with a NUL sentinel, so
+# seven fill it and six marks leave one - the diagram is the mark that must
+# survive: it is what a reader follows to the mistake, while the assessment can
+# be read back from the [%eval] the verdict comment carries. The assessment is
+# left out, and the omission is a warning rather than a failed move.
+proc slotBoard {nags} {
+    set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+    set ::fakeLen 4
+    set ::fakeLoc 2
+    set ::fakeLevel 0
+    set ::fakeNums {}
+    set ::fakeExit {}
+    set ::fakeVars {}
+    set ::fakeVarAt ""
+    set ::fakeVarFirst ""
+    set ::fakeComments {}
+    set ::events {}
+    set ::runProgress {}
+    set ::fakeNags [dict create]
+    if {[llength $nags]} { dict set ::fakeNags 3 $nags }
+}
+
+# The two engine answers a single move needs: the position before it (best line
+# +200 for Black, the move played -400, so the move is a blunder) and the
+# position after it (level, so the [%eval] is 0.00 and the assessment is "=").
+proc slotFeed {} {
+    feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+    feedEvent InfoPV {1 20 22 900 300 0 0 120 200 cp 0 e7e6}
+    feedEvent InfoPV {2 20 22 900 300 0 0 120 -400 cp 0 b8c6}
+    feedEvent InfoBestMove {}
+    feedEvent InfoPV {1 20 22 900 300 0 0 120 0 cp 0 g1f3}
+    feedEvent InfoBestMove {}
+    pump
+}
+
+::review::reset
+set ::EN(MoveLabelBlunder) blunder
+slotBoard {! !? ? !! ?? N}
+checkEq "the one-slot pass starts" [::reviewdriver::run $runcfg -plies {4}] ""
+slotFeed
+set st [::reviewdriver::status]
+checkEq "the one-slot run finishes" [dict get $st state] done
+checkEq "and its move is written" [dict get $st written] 1
+checkEq "with nothing failed" [dict get $st failed] 0
+checkEq "no error is reported" [dict get $st errors] {}
+check "the diagram kept the predecessor's last slot" \
+    [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
+checkEq "the six marks it arrived with are untouched" [llength [nagsAt 3]] 7
+checkEq "and the assessment gave the slot up" [lsearch -exact [nagsAt 4] =] -1
+check "the omission is a warning for the ply" \
+    [expr {[regexp {ply 4:.*(diagram|assessment|[Ll]eft out)} [warnText $st]] == 1}]
+check "and not the old assessment-full warning" \
+    [expr {[string first {no room for the = assessment} [warnText $st]] < 0}]
+checkEq "the status line does not say the review failed" \
+    [::reviewui::statusText $st] ""
+
+# The ordering guard: the reverse - the assessment written while the diagram is
+# refused - must never pass, so state it as an implication rather than as two
+# independent strings. In the one-slot case the assessment is the one that goes
+# without, and the diagram is there.
+set dKept [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
+set assessKept [expr {[lsearch -exact [nagsAt 4] =] >= 0}]
+check "the diagram is present whenever the assessment is" \
+    [expr {!$assessKept || $dKept}]
+checkEq "which in the one-slot case means the diagram and no assessment" \
+    [list $dKept $assessKept] [list 1 0]
+
+puts "\ntwo free slots on the move before a blunder keep both marks"
+
+# The normal case, untouched: with five marks on the predecessor there is room
+# for the diagram and for the assessment, so both are written and the pass has
+# nothing to warn about.
+::review::reset
+set ::EN(MoveLabelBlunder) blunder
+slotBoard {! !? ? !! ??}
+checkEq "the two-slot pass starts" [::reviewdriver::run $runcfg -plies {4}] ""
+slotFeed
+set st [::reviewdriver::status]
+checkEq "the two-slot run finishes" [dict get $st state] done
+checkEq "its move is written" [dict get $st written] 1
+checkEq "with nothing failed" [dict get $st failed] 0
+check "the diagram is on the move before" \
+    [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
+check "and the assessment is on the verdict move" \
+    [expr {[lsearch -exact [nagsAt 4] =] >= 0}]
+checkEq "with nothing left out" [warnText $st] ""
+::review::reset
+
 puts "\na verdict the game refused is still a failure"
 
 # The warning rule is about marks. A verdict the board would not take is not a

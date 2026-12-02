@@ -1318,6 +1318,38 @@ proc ::reviewdriver::clearMarks {ply} {
     return
 }
 
+# How many marks the move before `ply` can still take, and whether it already
+# carries the diagram. D belongs on the move before the verdict's - the position
+# the mistake was played from - so it competes for that move's slots, which that
+# move's own verdict has also been writing into.
+#
+# MAX_NAGS is 8 with a NUL sentinel (src/movetree.h), and Game::AddNag appends
+# only while nagCount + 1 < MAX_NAGS (src/game.cpp): seven are usable, so a move
+# carrying six has exactly one slot left. A first move has no predecessor -
+# ::review::setDiagram refuses ply < 2 - so nothing is reserved there and `free`
+# is 0.
+#
+# The cursor is put back on `ply`: the caller is about to write that move's
+# assessment, and ::review::setAssessment addresses the current move.
+proc ::reviewdriver::predecessorRoom {ply} {
+    set none [dict create free 0 diagram 0]
+    if {![string is integer -strict $ply] || $ply < 2} { return $none }
+    set prev [expr {$ply - 1}]
+    if {[catch { sc_move ply $prev }] ||
+        [catch { sc_pos location } loc] || $loc != $prev} {
+        catch { sc_move ply $ply }
+        return $none
+    }
+    set marks {}
+    catch { set marks [::review::nags] }
+    set free [expr {7 - [llength $marks]}]
+    if {$free < 0} { set free 0 }
+    set room [dict create free $free \
+        diagram [expr {[lsearch -exact $marks D] >= 0}]]
+    catch { sc_move ply $ply }
+    return $room
+}
+
 proc ::reviewdriver::writeResults {p results} {
     # A variation pass writes nodes, not the game. Everything below this line -
     # the loop, the deterministic report, the opening mark, the Annotator tag and
@@ -1411,18 +1443,35 @@ proc ::reviewdriver::writeResults {p results} {
             # it belongs to the score this verdict is replacing.
             set assess ""
             if {$nag ne ""} { set assess [::review::assessmentNag $eval_cp] }
-            if {$assess ne ""} {
+            # Which mark gets the last slot the move before can give? D is the
+            # one the game cannot say in words - the diagram's place is a
+            # position - while the assessment is the very score the [%eval]
+            # beside the verdict already shows, so when that move is down to one
+            # slot the diagram takes it and the assessment steps aside. Decided
+            # before anything is written, so the reverse (the assessment in, the
+            # diagram refused for want of the slot) cannot happen.
+            set diagramFirst 0
+            if {$assess ne "" && $diagram} {
+                set room [::reviewdriver::predecessorRoom $ply]
+                set diagramFirst [::review::diagramTakesLastSlot $label $diagram \
+                    [dict get $room free] [dict get $room diagram]]
+            }
+            if {$assess ne "" && !$diagramFirst} {
                 catch { ::review::setAssessment $assess }
                 if {[lsearch -exact [::review::nags] $assess] < 0} {
                     lappend markErr "ply $ply: no room for the $assess assessment"
                 }
             } else {
-                # A quiet verdict carries no assessment. One already on the move
-                # - a user's, or a mark whose label token has since gone - would
-                # contradict the [%eval] just written, and it would disappear on
+                # A quiet verdict carries no assessment, and a slot held for the
+                # diagram carries D instead. One already on the move - a user's,
+                # or a mark whose label token has since gone - would contradict
+                # the [%eval] just written, and it would disappear on
                 # the next run when the label is there to identify it. Take it
                 # off now so the first and second run agree.
                 catch { ::review::dropAssessment }
+                if {$assess ne ""} {
+                    lappend markErr "ply $ply: the diagram took the last mark, $assess left out"
+                }
             }
             # A first move has no predecessor to hang D on (::review::setDiagram
             # refuses ply < 2), so there is nothing to verify and nothing to
@@ -1526,10 +1575,13 @@ proc ::reviewdriver::writeResults {p results} {
 # variation move at that index and the main-line move at the same ply is not
 # touched. It also writes the marks beside the verdict - the label's NAG only
 # when the move has none, the assessment from the same score the [%eval] shows,
-# and D on the move before, at index-1 - all with the cursor on the node. They
-# are deliberately not written again from here: ::review::addNag,
-# ::review::setAssessment and ::review::setDiagram address a move with
-# sc_move ply, which walks the main line.
+# and D on the move before, at index-1 - all with the cursor on the node, and
+# with the diagram's claim on that move's last mark decided before the
+# assessment is written (::review::roomAt). They are deliberately not written
+# again from here: ::review::addNag, ::review::setAssessment and
+# ::review::setDiagram address a move with sc_move ply, which walks the main
+# line. What this writer does own is the classification of the reasons
+# writeNode returns, the reservation's own omission among them.
 #
 # There is no tactical write either. ::reviewannotate::writeTactical sets the
 # database game flag T and navigates by ply: it describes a whole game's
@@ -1585,12 +1637,17 @@ proc ::reviewdriver::writeLine {p results} {
         # entry (the same vocabulary writeResults reports in). A reason about a
         # mark that would not fit - "index 3: no room for the ?? mark", the
         # assessment or the diagram - is a warning: the node's verdict comment
-        # and its [%eval] are in the game, so the node was written. Anything
-        # else is a node this pass could not address, and it is counted failed.
+        # and its [%eval] are in the game, so the node was written.
+        # "the diagram took the last mark, = left out" is the same kind of miss,
+        # chosen rather than forced: writeNode writes the marks for a line node -
+        # including the diagram on the node before, and the reservation that
+        # keeps it - and reports the assessment it left out. Anything else is a
+        # node this pass could not address, and it is counted failed.
         set stale 0
         set refused 0
         foreach why $err {
-            if {[string first "no room for the" $why] >= 0} {
+            if {[string first "no room for the" $why] >= 0 ||
+                [string first "took the last mark" $why] >= 0} {
                 lappend warnings $why
                 continue
             }
