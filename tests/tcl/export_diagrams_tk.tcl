@@ -78,6 +78,8 @@ array set ::tr {
     ExportColumnStyle {Column style}
     ExportSymbolStyle {Symbol style}
     ConvertNullMove {Convert null moves}
+    OptionsExportEol {Line endings}
+    OptionsExportEolNative {Native}
 }
 namespace eval ::win {}
 proc ::win::createDialog {w} { toplevel $w }
@@ -102,7 +104,7 @@ set exportStartFile(HTML) {<html>}
 set exportEndFile(HTML) {</html>}
 array set exportFlags {
     append 0 comments 1 indentc 0 vars 1 indentv 0 column 0 symbols 0
-    htmldiag 0 stripMarks 0 convertNullMoves 0 diagrams 0
+    htmldiag 0 stripMarks 0 convertNullMoves 0 diagrams 0 eol native
 }
 
 # awaitDialog: run a script once a window exists. exportOptions blocks in tkwait,
@@ -180,8 +182,13 @@ checkEq "the PGN export runs once" [llength $::baseArgs] 1
 checkEq "-diagrams is passed" [lsearch -exact $pgnArgs -diagrams] \
     [expr {[llength $pgnArgs] - 2}]
 checkEq "with the switch's value" [lindex $pgnArgs end] 1
-checkEq "after -convertNullMoves, as the old tail was" \
-    [lrange $pgnArgs end-3 end] [list -convertNullMoves 0 -diagrams 1]
+# The release line's -eol rides between the null-move option and the tail; the
+# Diagrams switch is still the last thing the command line carries.
+checkEq "after -convertNullMoves and -eol" [lrange $pgnArgs end-3 end] \
+    [list -eol native -diagrams 1]
+checkEq "and -convertNullMoves comes before both" \
+    [lsearch -exact $pgnArgs -convertNullMoves] \
+    [expr {[lsearch -exact $pgnArgs -eol] - 2}]
 
 set ::baseArgs {}
 set exportFlags(diagrams) 0
@@ -190,17 +197,17 @@ set pgnOff [lindex $::baseArgs end]
 checkEq "switching it off passes -diagrams 0" [lrange $pgnOff end-1 end] \
     [list -diagrams 0]
 
-# HTML: the command line must be the one it was before this switch existed.
+# HTML: the command line must carry no -diagrams, and nothing the switch added.
 set ::baseArgs {}
 set exportFlags(diagrams) 1
 exportGames current HTML
 set htmlArgs [lindex $::baseArgs end]
 checkEq "-diagrams is not passed for HTML" [lsearch -exact $htmlArgs -diagrams] -1
-checkEq "the HTML command line is unchanged" $htmlArgs [list \
+checkEq "the HTML command line is unchanged by the switch" $htmlArgs [list \
     export current HTML [file join $::env(TMPDIR) "export-test.pgn"] \
     -append 0 -starttext {<html>} -endtext {</html>} \
     -comments 1 -variations 1 -space 0 -symbols 0 -indentC 0 -indentV 0 \
-    -column 0 -noMarkCodes 0 -convertNullMoves 0]
+    -column 0 -noMarkCodes 0 -convertNullMoves 0 -eol native]
 
 # A cancelled dialog exports nothing.
 set ::baseArgs {}
