@@ -4032,8 +4032,7 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
       "-format",  "-shortHeader", "-indentComments", "-indentVariations",
       "-symbols", "-tags",        "-variations",     "-width",
       "-space",   "-markCodes",   "-unicode",        "-showDiagram",
-      "-diagrams", nullptr};
-      "-english", nullptr};
+      "-diagrams", "-english", nullptr};
   enum {
     OPT_COLUMN,
     OPT_COMMENTS,
