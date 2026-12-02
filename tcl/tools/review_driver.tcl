@@ -1320,6 +1320,12 @@ proc ::reviewdriver::writeResults {p results} {
     set written 0
     set failed 0
     set errors {}
+    # A mark the review could not place - the move's NAG list is full - is not
+    # a move this pass failed to write: the verdict comment, its [%eval] and
+    # any variation are in the game. Kept apart from `errors` so a completed
+    # review is not reported as a failed one (::reviewui::statusText turns any
+    # failed move into "Review failed: <first error>").
+    set warnings {}
     set engineName ""
     catch { set engineName [lindex [dict get $p engine] 0] }
     set verdicts [::reviewdriver::verdicts $map $results]
@@ -1434,9 +1440,15 @@ proc ::reviewdriver::writeResults {p results} {
                     lappend markErr "ply $ply: $ex"
                 }
             }
-            foreach e $markErr { lappend errors $e }
-            if {$err ne ""} { lappend errors $err }
-            if {[llength $markErr] || $err ne ""} {
+            # A mark the move had no room for is a warning, not a refused move:
+            # AddNag has a fixed capacity (MAX_NAGS 8) and sc_pos ignores its
+            # refusal, so a move that arrived already annotated loses the
+            # symbol. The verdict comment, its [%eval] and any variation are in
+            # the game, which is what the review is for; reporting the pass as
+            # failed over a NAG it could not place was wrong.
+            foreach e $markErr { lappend warnings $e }
+            if {$err ne ""} {
+                lappend errors $err
                 incr failed
             } else {
                 incr written
@@ -1484,8 +1496,10 @@ proc ::reviewdriver::writeResults {p results} {
         catch { ::reviewreport::write $p $results }
     }
     # The counts, not the state: runDone owns the status dict, so a -writer that
-    # is not this proc reports in the same vocabulary.
-    return [dict create written $written failed $failed errors $errors]
+    # is not this proc reports in the same vocabulary - `warnings` included, so
+    # a caller can tell a mark that did not fit from a review that was not
+    # written.
+    return [dict create written $written failed $failed errors $errors warnings $warnings]
 }
 
 # Write a variation line, one node at a time, ascending, from the verdicts the
@@ -1523,6 +1537,10 @@ proc ::reviewdriver::writeLine {p results} {
     set written 0
     set failed 0
     set errors {}
+    # Mark-capacity refusals are warnings on a variation line too: the node's
+    # verdict comment and its [%eval] are in the game, only the symbol beside
+    # the move is missing.
+    set warnings {}
     set engineName ""
     catch { set engineName [lindex [dict get $p engine] 0] }
     set verdicts [::reviewdriver::verdicts $map $results]
@@ -1548,19 +1566,29 @@ proc ::reviewdriver::writeLine {p results} {
         }
         # writeNode answers with a list of reasons: one move's verdict can land
         # while its alternatives are refused, and each reason is kept as its own
-        # entry in the count (the same vocabulary writeResults reports in).
-        incr failed
+        # entry (the same vocabulary writeResults reports in). A reason about a
+        # mark that would not fit - "index 3: no room for the ?? mark", the
+        # assessment or the diagram - is a warning: the node's verdict comment
+        # and its [%eval] are in the game, so the node was written. Anything
+        # else is a node this pass could not address, and it is counted failed.
         set stale 0
+        set refused 0
         foreach why $err {
+            if {[string first "no room for the" $why] >= 0} {
+                lappend warnings $why
+                continue
+            }
             lappend errors $why
+            set refused 1
             # The line is not the one the map described - an anchor renumbered
             # under the write - so this node cannot be addressed, and neither can
             # any node after it on the same line: nothing further is written.
             if {[string first "is not on this line" $why] >= 0} { set stale 1 }
         }
+        if {$refused} { incr failed } else { incr written }
         if {$stale} { break }
     }
-    return [dict create written $written failed $failed errors $errors]
+    return [dict create written $written failed $failed errors $errors warnings $warnings]
 }
 
 # Put the cursor back and say whether it landed exactly. Never raises: a restore
