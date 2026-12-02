@@ -482,6 +482,7 @@ public:
   // PGN conversion
   void WriteComment(TextBuffer *tb, const char *preStr, const char *comment,
                     const char *postStr);
+  void WriteDiagram(TextBuffer *tb, bool inComment);
   errorT WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove, bool printMoveNum,
                        bool inComment);
   std::pair<const char *, unsigned> WriteToPGN(uint lineWidth = 0,

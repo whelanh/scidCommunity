@@ -2105,6 +2105,44 @@ void Game::WriteComment(TextBuffer *tb, const char *preStr, const char *comment,
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Game::WriteDiagram():
+//      Writes the diagram for the position after the current move. HTML and
+//      Color formats write the marker their renderer understands; plain PGN
+//      writes an ASCII board wrapped in a comment, so the game still
+//      re-imports. A plain diagram is skipped when the move is already inside
+//      an open comment: a nested "{" would end that comment at the first "}".
+//
+void Game::WriteDiagram(TextBuffer *tb, bool inComment) {
+  if (IsColorFormat()) {
+    tb->PrintString("<board>");
+    return;
+  }
+  MoveForward();
+  DString dstr;
+  bool keepNewlines = false;
+  if (IsHtmlFormat()) {
+    CurrentPos->DumpHtmlBoard(&dstr, HtmlStyle, nullptr);
+  } else if (IsPlainFormat() && !inComment &&
+             (PgnStyle & PGN_STYLE_DIAGRAM)) {
+    dstr.Append("{\n");
+    CurrentPos->DumpPlainBoard(&dstr);
+    dstr.Append("}\n");
+    keepNewlines = true;
+  }
+  MoveBackup();
+  if (!keepNewlines) {
+    tb->PrintString(dstr.Data());
+    return;
+  }
+  // The caller may have asked for newlines to become spaces (a text widget
+  // does its own wrapping); a board written that way is one unreadable line.
+  bool newlinesToSpaces = tb->GetNewlinesToSpaces();
+  tb->NewlinesToSpaces(false);
+  tb->PrintString(dstr.Data());
+  tb->NewlinesToSpaces(newlinesToSpaces);
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Game::WriteMoveList():
 //      Write the moves, variations and comments in PGN notation.
 //      Recursive; calls itself to write variations.
@@ -2134,6 +2172,11 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
   if (IsColorFormat()) {
     startTable = "<br>";
     endColumn = "<br>";
+    printDiagrams = PgnStyle & PGN_STYLE_DIAGRAM;
+  }
+  if (IsPlainFormat()) {
+    // HTML draws a diagram for every D (see above); plain PGN does so only
+    // when the export asks for it, since a board is not part of the notation.
     printDiagrams = PgnStyle & PGN_STYLE_DIAGRAM;
   }
 
@@ -2367,17 +2410,9 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
         if (IsHtmlFormat() && VarDepth == 0) {
           tb->PrintString("</b>");
         }
-        if (IsColorFormat()) {
-          tb->PrintString("<board>");
-        } else {
-          MoveForward();
-          std::unique_ptr<DString> dstr = std::make_unique<DString>();
-          if (IsHtmlFormat()) {
-            CurrentPos->DumpHtmlBoard(dstr.get(), HtmlStyle, nullptr);
-          }
-          MoveBackup();
-          tb->PrintString(dstr->Data());
-        }
+        // A D move: the diagram (if any) goes after the NAGs, before the
+        // move's own comment.
+        WriteDiagram(tb, inComment);
         if (IsHtmlFormat() && VarDepth == 0) {
           tb->PrintString("<b>");
         }
@@ -2444,18 +2479,8 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
           tb->PrintSpace();
         }
         if (printDiagrams && strIsPrefix("#", comment)) {
-          if (IsColorFormat()) {
-            tb->PrintString("<board>");
-          } else {
-            MoveForward();
-            DString *dstr = new DString;
-            if (IsHtmlFormat()) {
-              CurrentPos->DumpHtmlBoard(dstr, HtmlStyle, nullptr);
-            }
-            MoveBackup();
-            tb->PrintString(dstr->Data());
-            delete dstr;
-          }
+          // A comment that starts with "#" asks for the diagram here too.
+          WriteDiagram(tb, inComment);
         }
         if (IsHtmlFormat() && VarDepth == 0) {
           tb->PrintString("</dl><b>");

@@ -3818,13 +3818,17 @@ int sc_game_novelty(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //        active game.
 //      -unicode (0|1): use unicocde characters (e.g. U+2654 for king).
 //      Default=0.
+//      -showDiagram (0|1) / -diagrams (0|1): emit a diagram after a move
+//      marked with the D symbol. Plain PGN writes an ASCII board inside a
+//      comment; HTML always draws its own board. Both spellings are accepted
+//      and set the same style. Default=0.
 int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   static const char *options[] = {
       "-column",  "-comments",    "-base",           "-gameNumber",
       "-format",  "-shortHeader", "-indentComments", "-indentVariations",
       "-symbols", "-tags",        "-variations",     "-width",
       "-space",   "-markCodes",   "-unicode",        "-showDiagram",
-      nullptr};
+      "-diagrams", nullptr};
   enum {
     OPT_COLUMN,
     OPT_COMMENTS,
@@ -3842,6 +3846,7 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_NOMARKS,
     OPT_UNICODE,
     OPT_SHOWDIAGRAM,
+    OPT_DIAGRAMS,
   };
 
   const scidBaseT *base = db;
@@ -3945,6 +3950,10 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
         bitmask = PGN_STYLE_UNICODE;
         break;
       case OPT_SHOWDIAGRAM:
+        bitmask = PGN_STYLE_DIAGRAM;
+        break;
+      case OPT_DIAGRAMS:
+        // Plain-PGN spelling of -showDiagram; both set PGN_STYLE_DIAGRAM.
         bitmask = PGN_STYLE_DIAGRAM;
         break;
       default: // unreachable!
