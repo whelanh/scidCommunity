@@ -242,6 +242,30 @@ $w.options.query.text insert 1.0 "cql(:gamenumber 4 4) K"
 $w.buttons.search invoke
 check "CQL OR adds to each database's filter" [counts] {2 2 2}
 
+# A run that fails part way still reports the databases that finished.
+set ::searchCalls 0
+set dialogs {}
+proc failSecondSearch {command op} {
+    if {[lindex $command 1] eq "search"} {
+        incr ::searchCalls
+        if {$::searchCalls == 2} { error "simulated backend failure" }
+    }
+}
+set ::search::filterOp_($w) reset
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql(:gamenumber 1 2) K"
+trace add execution sc_filter enter failSecondSearch
+try {
+    $w.buttons.search invoke
+} finally {
+    trace remove execution sc_filter enter failSecondSearch
+}
+set statusText [$w.options.query.status cget -text]
+check "the finished database is reported" \
+    [expr {[string first [::search::databaseName_ $first] $statusText] >= 0}] 1
+check "and the failure is named with it" \
+    [expr {[string first "simulated backend failure" $statusText] >= 0}] 1
+
 # A query the engine rejects leaves every database's filter alone.
 set ::search::filterOp_($w) reset
 set dialogs {}
@@ -280,6 +304,48 @@ check "Material matches every game in every database" [counts] {5 5 5}
 check "Material leaves the current database alone" [sc_base current] $third
 destroy $w
 
+puts "\n== an OR search does not pre-mark the games it has not examined ==\n"
+# An OR search used to be staged as a negated AND over the complement, so every
+# unexamined game was marked as included before the scan began: a Stop in the
+# middle left the whole database looking like a match. The material backend
+# applies OR itself, so nothing is staged and a Stop keeps only what it saw.
+.menu.search invoke [tr SearchResetAll]
+sc_filter reset $first dbfilter empty
+::search::material
+set w .sm
+set ::search::dbase_($w) $first
+set ::search::filterOp_($w) or
+foreach p {wq bq wr br wb bb wn bn wm bm wp bp} {
+    set pMin($p) 0
+    set pMax($p) 9
+}
+set ignoreColors 0
+set minMoveNum 0
+set maxMoveNum 999
+set minHalfMoves 1
+set sameBishops 0
+set oppBishops 0
+set minMatDiff -40
+set maxMatDiff 40
+for {set i 1} {$i <= 10} {incr i} { set pattBool($i) 0 }
+# What the filter holds at the moment the backend is called.
+set ::duringSearch ""
+proc snapshotFilter {command op} {
+    if {[lindex $command 1] eq "search"} {
+        set ::duringSearch [sc_filter count $::first dbfilter]
+    }
+}
+trace add execution sc_filter enter snapshotFilter
+try {
+    $w.b3.search invoke
+} finally {
+    trace remove execution sc_filter enter snapshotFilter
+}
+check "the filter was not pre-marked before the scan" $::duringSearch 0
+check "the completed OR still finds every game" \
+    [sc_filter count $first dbfilter] [sc_base numGames $first]
+destroy $w
+
 puts "\n== Comments searches every open database ==\n"
 # The fixture games carry no comments, so give every database one commented
 # game: the search has to find the same comment once in each of them.
@@ -288,7 +354,7 @@ set cpg [file join [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) : "/tmp"}
 set fh [open $cpg w]
 puts $fh "\[Event \"Comment fixture\"\]\n\[White \"Ann\"\]\n\[Black \"Bob\"\]\n\[Result \"1-0\"\]\n\n1. e4 {the Sicilian is not played here} e5 2. Nf3 1-0"
 close $fh
-foreach db $databases { sc_base import $db $cpg }
+foreach db [lrange $databases 0 1] { sc_base import $db $cpg }
 file delete $cpg
 
 ::search::comments::Open
@@ -297,13 +363,33 @@ selectAll $w
 $w.top.text insert 0 "Sicilian"
 $w.top.search invoke
 set tv $w.results.tv
-check "one hit per database" [llength [$tv children {}]] 3
+check "one hit in each database that has the comment" \
+    [llength [$tv children {}]] 2
 check "the hits name their database" \
     [lsort -unique [lmap row [$tv children {}] { $tv set $row database }]] \
-    [lsort $databases]
+    [lsort [lrange $databases 0 1]]
 check "the status line counts each database" \
     [expr {[string first [::search::databaseName_ $first] \
         [$w.status cget -text]] >= 0}] 1
+# The third database was searched and held no match: saying nothing about it
+# would leave the user unable to tell it was looked at.
+check "a searched database with no match is still counted" \
+    [expr {[string first [::search::databaseName_ [lindex $databases 2]] \
+        [$w.status cget -text]] >= 0}] 1
+
+# A stopped search keeps the rows that are there instead of replacing them with
+# the databases that happened to finish.
+set rowsBefore [llength [$tv children {}]]
+rename ::progressCallBack ::saved_progress_
+proc ::progressCallBack {args} {
+    if {[lindex $args 0] eq "init"} { return 1 }
+    return -code break
+}
+$w.top.search invoke
+rename ::progressCallBack {}
+rename ::saved_progress_ ::progressCallBack
+check "a stopped comment search keeps its previous rows" \
+    [llength [$tv children {}]] $rowsBefore
 
 # A hit belongs to its own database: jumping to one loads it there.
 sc_base switch $third

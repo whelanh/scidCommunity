@@ -157,19 +157,10 @@ proc ::search::cqlRun_ {w {new_filter 0}} {
 	if {$new_filter} { lappend cmd -newFilter 1 }
 	set report [eval $cmd]
 
-	if {$::search::error_($w) ne ""} {
-		$status configure -text $::search::error_($w)
-		if {$::search::errorCode_($w) ne $::ERROR::UserCancel} {
-			tk_messageBox -parent $w -title [::tr SearchCQL] -type ok \
-				-icon warning \
-				-message "[::tr CQLSearchFailed]\n$::search::error_($w)"
-		}
-		return
-	}
-
 	# One statistics line per database: the count is per filter, and only the
 	# engine knows how many of the games it scanned could not be read. Name the
-	# database when more than one was searched.
+	# database when more than one was searched. A run that fails or is stopped
+	# still reports the databases it finished.
 	set lines {}
 	foreach entry $report {
 		lassign $entry db res
@@ -178,10 +169,25 @@ proc ::search::cqlRun_ {w {new_filter 0}} {
 		if {$skipped > 0} {
 			append line "  ([format [::tr CQLUnreadableGames] $skipped])"
 		}
-		if {[llength $report] > 1} {
+		# Name the database whenever the window is set to search more than one:
+		# a run that stops after the first still has to say which one it was.
+		if {$::search::dbase_($w) eq "all"} {
 			set line "[::search::databaseName_ $db]: $line"
 		}
 		lappend lines $line
+	}
+
+	if {$::search::error_($w) ne ""} {
+		# A Stop carries no message of its own; the databases that finished are
+		# still worth reporting.
+		if {$::search::error_($w) ne ""} { lappend lines $::search::error_($w) }
+		$status configure -text [join $lines "\n"]
+		if {$::search::errorCode_($w) ne $::ERROR::UserCancel} {
+			tk_messageBox -parent $w -title [::tr SearchCQL] -type ok \
+				-icon warning \
+				-message "[::tr CQLSearchFailed]\n$::search::error_($w)"
+		}
+		return
 	}
 	$status configure -text [join $lines "\n"]
 }

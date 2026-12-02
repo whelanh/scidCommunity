@@ -245,7 +245,9 @@ proc ::search::materialOptions {{cmd ""}} {
 #   bar keeps the last database's statistics line once the run is over.
 proc ::search::materialRun_ {w} {
   busyCursor .
-  set report [::search::runAll_ $w ::search::materialOptions]
+  # The material backend applies AND, OR and RESET itself. Letting it do so
+  # keeps a stopped OR search honest: only the games it examined are matches.
+  set report [::search::runAll_ $w ::search::materialOptions -nativeOp 1]
   unbusyCursor .
   if {[llength $report] > 0} {
     lassign [lindex $report end] db res

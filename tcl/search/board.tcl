@@ -194,7 +194,7 @@ proc ::search::use_dbfilter_ { unused1 w {unused2 ""} } {
 
 # search_one_ also returns the result string of the search backend (the
 # CQL statistics line, for instance), so a window can report it.
-proc ::search::search_one_ {w dbase src_filter src_op options ignore_color_hack invert_search new_filter} {
+proc ::search::search_one_ {w dbase src_filter src_op options ignore_color_hack invert_search new_filter {native_op 0}} {
 	if {$invert_search} {
 		set temp_filter [sc_filter new $dbase]
 		
@@ -258,7 +258,7 @@ proc ::search::search_one_ {w dbase src_filter src_op options ignore_color_hack 
 			sc_filter copy $dbase $filter_hack $dest_filter
 		}
 
-		set err [catch {::search::do_search_ $dbase $dest_filter $src_op $options $w} res]
+		set err [catch {::search::do_search_ $dbase $dest_filter $src_op $options $w $native_op} res]
 
 		if {!$err && $ignore_color_hack ne ""} {
 			set err [catch {::search::do_search_ $dbase $filter_hack $src_op $ignore_color_hack $w} hackres]
@@ -274,55 +274,61 @@ proc ::search::search_one_ {w dbase src_filter src_op options ignore_color_hack 
 	return [list $dest_filter $err $res [expr {$err ? $::errorCode : ""}]]
 }
 
-proc ::search::do_search_ {dbase filter filter_op options w} {
-	switch $filter_op {
-		reset {
-			sc_filter reset $dbase $filter full
-		}
-		and {
-		}
-		or {
-			set or_filter [sc_filter new $dbase]
-			sc_filter copy $dbase $or_filter $filter
-			sc_filter negate $dbase $filter
-		}
-	}
+proc ::search::do_search_ {dbase filter filter_op options w {native_op 0}} {
+  if {$native_op} {
+    # The backend applies the operation itself, so nothing is staged here: a
+    # search the user stops leaves only the games it actually examined.
+    set opArg $filter_op
+  } else {
+    switch $filter_op {
+      reset {
+        sc_filter reset $dbase $filter full
+      }
+      and {
+      }
+      or {
+        set or_filter [sc_filter new $dbase]
+        sc_filter copy $dbase $or_filter $filter
+        sc_filter negate $dbase $filter
+      }
+    }
+    set opArg AND
+  }
 
-	set tag_pairs [lsearch -all -inline -index 0 -exact $options "-tag_pair"]
-	set options [lsearch -all -inline -not -index 0 -exact $options "-tag_pair"]
-	set passes [list [list {*}$options -filter AND]]
-	foreach elem $tag_pairs {
-		lassign $elem -> tagName tagValue
-		lappend passes [list tags $tagName $tagValue]
-	}
-	try {
-		foreach pass $passes {
-			# Each backend call registers its own progress callback. Preserve Stop
-			# across passes, including backends that return success after a late Stop.
-			progressBarContinue $::search::barWidget_($w) \
-				$::search::barWidth_($w) 21 0
-			if {!$::progressCanvas(cancel)} {
-				set res [sc_filter search $dbase $filter {*}$pass]
-			}
-			if {$::progressCanvas(cancel) || ![winfo exists $w]} {
-				return -code error -errorcode $::ERROR::UserCancel ""
-			}
-		}
-	} finally {
-		# Restore the members the filter held before an OR search on every exit.
-		# A Stop raised after a late-successful pass would otherwise publish a
-		# partial filter that has lost them.
-		if {[info exists or_filter]} {
-			sc_filter or $dbase $filter $or_filter
-			sc_filter release $dbase $or_filter
-		}
-	}
-	# What the backend said about the search (the CQL statistics line, for
-	# instance), for a window that wants to report it.
-	if {![info exists res]} { set res "" }
-	return $res
+  set tag_pairs [lsearch -all -inline -index 0 -exact $options "-tag_pair"]
+  set options [lsearch -all -inline -not -index 0 -exact $options "-tag_pair"]
+  set passes [list [list {*}$options -filter $opArg]]
+  foreach elem $tag_pairs {
+    lassign $elem -> tagName tagValue
+    lappend passes [list tags $tagName $tagValue]
+  }
+  try {
+    foreach pass $passes {
+      # Each backend call registers its own progress callback. Preserve Stop
+      # across passes, including backends that return success after a late Stop.
+      progressBarContinue $::search::barWidget_($w) \
+          $::search::barWidth_($w) 21 0
+      if {!$::progressCanvas(cancel)} {
+        set res [sc_filter search $dbase $filter {*}$pass]
+      }
+      if {$::progressCanvas(cancel) || ![winfo exists $w]} {
+        return -code error -errorcode $::ERROR::UserCancel ""
+      }
+    }
+  } finally {
+    # Restore the members the filter held before an OR search on every exit.
+    # A Stop raised after a late-successful pass would otherwise publish a
+    # partial filter that has lost them.
+    if {[info exists or_filter]} {
+      sc_filter or $dbase $filter $or_filter
+      sc_filter release $dbase $or_filter
+    }
+  }
+  # What the backend said about the search (the CQL statistics line, for
+  # instance), for a window that wants to report it.
+  if {![info exists res]} { set res "" }
+  return $res
 }
-
 
 # ::search::board
 #   Opens the search window for the current board position.

@@ -94,7 +94,7 @@ int sc_search_moves(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
 int sc_search_material(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
                        int argc, const char **argv);
 int sc_search_cql(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
-                  int argc, const char **argv);
+                  int argc, const char **argv, bool legacyForm);
 int sc_search_comments(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
                        int argc, const char **argv);
 int sc_search_header  (ClientData cd, Tcl_Interp * ti, scidBaseT* base, HFilter& filter, int argc, const char ** argv);

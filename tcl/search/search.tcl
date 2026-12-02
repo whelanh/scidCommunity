@@ -244,6 +244,12 @@ proc ::search::eachDatabase_ {w dbVar body} {
   set total [llength $databases]
   set done 0
   foreach db $databases {
+    # Each backend scan registers its own progress handler when it starts, and
+    # the one a previous scan registered is gone by then: the handler runs
+    # "update", which fires the idle block that clears the registration. Without
+    # re-arming it here, only the first database of a run could be stopped.
+    if {$::progressCanvas(cancel)} { break }
+    progressBarContinue $::search::barWidget_($w) $::search::barWidth_($w) 21 0
     if {[winfo exists $label]} {
       $label configure -text [format "%d/%d \u2014 %s" \
           [expr {$done + 1}] $total [::file::BaseName $db]]
@@ -283,10 +289,14 @@ proc ::search::report_ {w msg code quiet} {
 #                       into dbfilter only if the search succeeded; otherwise
 #                       the search runs against the window's own filter, which
 #                       then also holds a partial result after a Stop
+#     -nativeOp 0|1     let the backend apply the operation itself. Without it
+#                       an OR is run as a negated AND over the complement, which
+#                       a Stop leaves half done: the games it never reached stay
+#                       in the filter.
 #     -quiet 0|1        do not report a failure in a dialog; the window reports
 #                       it itself (see ::search::error_)
 proc ::search::runAll_ {w optionsCmd args} {
-  array set o {-invert 0 -newFilter 0 -temp 0 -quiet 0}
+  array set o {-invert 0 -newFilter 0 -temp 0 -quiet 0 -nativeOp 0}
   array set o $args
   set ::search::error_($w) ""
   set ::search::errorCode_($w) ""
@@ -304,7 +314,7 @@ proc ::search::runAll_ {w optionsCmd args} {
       # published until that database's own search has finished.
       set skipped [::search::eachDatabase_ $w db {
         lassign [::search::search_one_ $w $db dbfilter $op $options \
-            $ignore_color_hack $o(-invert) 1] dest err res code
+            $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
         if {$dest ne ""} {
           if {$err} {
             sc_filter release $db $dest
@@ -332,7 +342,8 @@ proc ::search::runAll_ {w optionsCmd args} {
     } else {
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
       lassign [::search::search_one_ $w $dbase $src_filter $op $options \
-          $ignore_color_hack $o(-invert) $searchNew] dest err res code
+          $ignore_color_hack $o(-invert) $searchNew $o(-nativeOp)] \
+          dest err res code
       if {$err} { ::search::report_ $w $res $code $o(-quiet) }
       if {$err && $o(-temp) && $dest ne ""} {
         # A search that must not leave a partial result drops its filter,
@@ -404,10 +415,12 @@ proc ::search::chunk_ {items width} {
 }
 
 # ::search::runAllHits_
-#   Runs a read-only search over the database the window names and returns its
-#   hits, each prefixed with the database it came from. The search writes no
-#   filter, so there is nothing to publish and no temporary filter to make:
-#   it reads the filter the database already has.
+#   Runs a read-only search over the database the window names and returns
+#   {hits searched}: the hits, each prefixed with the database it came from,
+#   and the databases that were searched. A database that was searched and left
+#   no hit is in that list, so a window can say so. The search writes no filter,
+#   so there is nothing to publish and no temporary filter to make: it reads the
+#   filter the database already has.
 proc ::search::runAllHits_ {w optionsCmd args} {
   # The backend answers with one flat list; -width says how many fields make
   # one hit, so the database can be put in front of each of them.
@@ -418,6 +431,7 @@ proc ::search::runAllHits_ {w optionsCmd args} {
   set ::search::error_($w) ""
   set ::search::errorCode_($w) ""
   set hits {}
+  set searched {}
 
   ::search::progress_ $w show
   try {
@@ -427,12 +441,14 @@ proc ::search::runAllHits_ {w optionsCmd args} {
         foreach hit [::search::chunk_ $found $o(-width)] {
           lappend hits [list $db {*}$hit]
         }
+        lappend searched $db
       }]
     } else {
       set found [sc_filter search $dbase dbfilter {*}$options]
       foreach hit [::search::chunk_ $found $o(-width)] {
         lappend hits [list $dbase {*}$hit]
       }
+      set searched [list $dbase]
       set skipped 0
     }
     if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
@@ -447,7 +463,7 @@ proc ::search::runAllHits_ {w optionsCmd args} {
   } finally {
     if {[winfo exists $w]} { ::search::progress_ $w hide }
   }
-  return $hits
+  return [list $hits $searched]
 }
 
 

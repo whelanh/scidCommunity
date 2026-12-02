@@ -141,17 +141,20 @@ proc ::search::comments::Search {} {
     }
 
     busyCursor .
-    set found [::search::runAllHits_ $win \
-        [list ::search::comments::options $text] -width 8]
+    lassign [::search::runAllHits_ $win \
+        [list ::search::comments::options $text] -width 8] found searched
     unbusyCursor .
     # The dialog may have been closed while the search was running.
     if {![winfo exists $win]} { return }
-    if {$::search::error_($win) ne ""} { return }
+    # A failed or stopped search leaves the rows that are there: a Stop has no
+    # message of its own, so the error code is what tells them apart.
+    if {$::search::errorCode_($win) ne ""} { return }
 
     array unset hits
     set tv $win.results.tv
     $tv delete [$tv children {}]
     set counts {}
+    foreach db $searched { dict set counts $db 0 }
     foreach hit $found {
         lassign $hit db g offset ply counter white black move comment
         dict incr counts $db
@@ -225,16 +228,30 @@ proc ::search::comments::Jump {} {
     if {$iid eq "" || ![info exists hits($iid)]} { return }
     lassign $hits($iid) db g offset
 
-    if {[::game::ConfirmDiscard] == 0} { return }
-    if {[catch {
-        # The hit belongs to the database it was found in, which need not be
-        # the current one: switch first, then load the game there.
+    # The hit belongs to the database it was found in, which need not be the
+    # current one. Switch first: loading the game replaces that database's
+    # current game, so that is the one an unsaved-edit prompt has to be about.
+    set from [sc_base current]
+    if {$from ne $db} {
+        ::file::SwitchToBase $db 0
         if {[sc_base current] ne $db} {
-            ::file::SwitchToBase $db 0
-            if {[sc_base current] ne $db} {
-                error "The database of this result is no longer open."
-            }
+            tk_messageBox -parent $win -title "scidCommunity" -type ok \
+                -icon info \
+                -message "The database of this result is no longer open."
+            return
         }
+    }
+    if {[catch { ::game::ConfirmDiscard } answer]} {
+        set ::errorInfo $answer
+        ERROR::MessageBox
+        return
+    }
+    if {$answer == 0} {
+        # The user kept the game they were editing: leave them where they were.
+        if {$from ne $db} { ::file::SwitchToBase $from 0 }
+        return
+    }
+    if {[catch {
         sc_game load $g
         ::notify::GameChanged
         # PGN offsets address main-line and variation positions alike.
