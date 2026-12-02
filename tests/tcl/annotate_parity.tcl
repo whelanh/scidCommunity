@@ -162,7 +162,8 @@ proc classicLines {ply} {
 
 # Run the classic pipeline over the fixture exactly as annotate mode does: the
 # board walks forward one move at a time and addAnnotation is called once the
-# engine has answered for the position it reached.
+# engine has answered for the position it reached. Answers the marks the run
+# could not place - addAnnotation's warning list, empty when every symbol fit.
 proc classicAnnotate {} {
     set n [llength $::MOVES]
     settings
@@ -171,13 +172,25 @@ proc classicAnnotate {} {
     set ::initialAnalysis 1
     sc_move ply 0
     addAnnotation 1
+    set reasons {}
     for {set ply 1} {$ply <= $n} {incr ply} {
         sc_move ply $ply
         set ::analysis(score1) [expr {[lindex $::CPS $ply] / 100.0}]
         set ::analysis(multiPV1) [classicLines $ply]
-        addAnnotation 1
+        foreach why [addAnnotation 1] { lappend reasons $why }
     }
-    return
+    return $reasons
+}
+
+# The symbols each move carries, in any order: AddNag keeps a move mark at
+# nags[0] and appends the rest, so which slot a symbol sits in is not part of
+# what a writer promises - the set is.
+proc sortedNags {} {
+    set out [dict create]
+    foreach {ply nags} [::gamestub::nagsByPly] {
+        dict set out $ply [lsort $nags]
+    }
+    return $out
 }
 
 # Run the review's write phase over the same game, from the same evaluations:
@@ -231,12 +244,14 @@ proc artefact {} {
 queueAnalyze
 classicAnnotate
 set classic [artefact]
+set classicSorted [sortedNags]
 set classicComments [::gamestub::commentsByPly]
 
 ::gamestub::reset $::MOVES
 queueAnalyze
 set counts [reviewAnnotate]
 set review [artefact]
+set reviewSorted [sortedNags]
 set reviewComments [::gamestub::commentsByPly]
 
 checkEq "only the blunder carries the review's write" [dict get $counts written] 1
@@ -253,6 +268,12 @@ checkEq "the review export has it on the same move" [dict get $review diagrams] 
 #    position assessment beside it, nothing on the quiet moves.
 checkEq "the classic wrote the blunder's NAGs" [lindex [dict get $classic nags] 3] "?? +/-"
 checkEq "the review writes the same NAGs" [dict get $review nags] [dict get $classic nags]
+# Per move and order-insensitive: with room for every symbol the two writers
+# must leave the same set on the same moves, whichever slot AddNag stored it in.
+checkEq "the same symbols on the same moves, in any order" \
+    $reviewSorted $classicSorted
+check "and the blunder carries both of them" \
+    [expr {[dict get $classicSorted 4] eq {+/- ??}}]
 
 # 3. The exercise: the flag, the filter that selects it, and the comment.
 checkEq "the classic flagged the game T" [dict get $classic flags] "T"
@@ -333,6 +354,167 @@ checkEq "the gain is marked !? by the classic" [lindex [dict get $classic nags] 
 checkEq "the review marks it the same way" [dict get $review nags] [dict get $classic nags]
 checkEq "and no diagram is drawn for a gain" [dict get $review diagrams] ""
 checkEq "neither pipeline calls it an exercise" [dict get $review flags] ""
+
+########################################################################
+### Two slots free on the move before a blunder: the diagram still fits
+###
+### The re-sequenced writer must not change what a game with room looks like:
+### the diagram on the move before, and both marks on the blunder itself, the
+### same set the review writes for the same inputs.
+
+set ::MOVES {{e4 e2e4} {e5 e7e5} {Nf3 g1f3} {Nc6 b8c6} {Bb5 f1b5} {a6 a7a6}}
+set ::CPS {20 30 25 30 220 215 210}
+set ::BEST [dict create \
+    0 {e2e4 e7e5} \
+    1 {e7e5 g1f3} \
+    2 {g1f3 b8c6} \
+    3 {d7d5 e4d5} \
+    4 {d2d4 e7e5} \
+    5 {f1b5 a7a6} \
+    6 {a7a6}]
+
+::gamestub::reset $::MOVES
+# Five marks on the move before the blunder: two slots left, so the diagram and
+# the assessment both fit.
+sc_move ply 3
+::gamestub::setField nags {! !? ? !! ??}
+sc_move ply 0
+queueAnalyze
+set roomy [classicAnnotate]
+set roomySorted [sortedNags]
+
+::gamestub::reset $::MOVES
+sc_move ply 3
+::gamestub::setField nags {! !? ? !! ??}
+sc_move ply 0
+queueAnalyze
+reviewAnnotate
+set roomyReview [sortedNags]
+
+checkEq "with room to spare the classic writes the review's symbols" \
+    $roomyReview $roomySorted
+checkEq "the diagram joins the move before" [dict get $roomySorted 3] \
+    {! !! !? ? ?? D}
+checkEq "and the blunder carries its mark and its assessment" \
+    [dict get $roomySorted 4] {+/- ??}
+checkEq "nothing was refused" $roomy ""
+
+########################################################################
+### One free slot on the move before a blunder: the diagram takes it
+###
+### MAX_NAGS is 8 with a NUL sentinel and Game::AddNag appends only while
+### nagCount + 1 < MAX_NAGS (src/game.cpp), so a move carrying six marks has
+### exactly one slot left. Decided up front and written in order of importance,
+### the diagram takes that slot and the assessment steps aside: the diagram is the
+### mark the game cannot say in words, while the assessment is the score the
+### `[%eval]` beside the verdict already shows. The omission is a warning - the
+### comment, its score and the variation are in the game either way.
+###
+### Before, the writer appended D at the end without knowing how full the move
+### before was: on six marks both got placed and the score was said twice, and on
+### seven the diagram was refused in silence.
+
+# The board's own AddNag, which game_stub does not model: a second move mark
+# replaces the first in place, and the eighth symbol is refused.
+rename sc_pos sc_posUnbounded
+proc sc_pos {sub args} {
+    if {$sub ne "addNag"} { return [sc_posUnbounded $sub {*}$args] }
+    set nag [lindex $args 0]
+    set six {! ? !! ?? !? ?!}
+    set nags [::gamestub::field nags]
+    if {[lsearch -exact $six $nag] >= 0} {
+        set i 0
+        foreach n $nags {
+            if {[lsearch -exact $six $n] >= 0} {
+                ::gamestub::setField nags [lreplace $nags $i $i $nag]
+                return $nag
+            }
+            incr i
+        }
+    }
+    if {[llength $nags] + 1 >= 8} { return 0 }
+    return [sc_posUnbounded $sub {*}$args]
+}
+
+::gamestub::reset $::MOVES
+sc_move ply 3
+::gamestub::setField nags {! !? ? !! ?? N}
+sc_move ply 0
+queueAnalyze
+set tight [classicAnnotate]
+
+sc_move ply 3
+set beforeNags [::gamestub::field nags]
+sc_move ply 4
+set blunderNags [::gamestub::field nags]
+set blunderComment [::gamestub::field comment]
+
+checkEq "the move before keeps its six marks and takes the diagram" \
+    [llength $beforeNags] 7
+check "the diagram is on the move before the blunder" \
+    [expr {[lsearch -exact $beforeNags D] >= 0}]
+checkEq "the blunder keeps its mark" $blunderNags {??}
+check "the assessment is the mark that was left out" \
+    [expr {[lsearch -exact $blunderNags "+/-"] < 0}]
+checkEq "said as a warning, in the writers' own words" \
+    $tight [list "ply 4: the diagram took the last mark, +/- left out"]
+checkEq "the comment is in the game" $blunderComment \
+    "****D6 0.3->2.2  18:+2.20"
+checkEq "and the game is still marked an exercise" $::gamestub::flags "T"
+
+########################################################################
+### A move-before that is already full: the loss is said, not silent
+###
+### Seven marks fill a move. The diagram cannot be appended and nothing steps
+### aside for it - the assessment is on the move being annotated and its slots are
+### untouched - so the review is written without a board and the refusal comes back
+### as a warning instead of disappearing.
+
+::gamestub::reset $::MOVES
+sc_move ply 3
+::gamestub::setField nags {! !? ? !! ?? N RR}
+sc_move ply 0
+queueAnalyze
+set full [classicAnnotate]
+
+sc_move ply 3
+set fullBefore [::gamestub::field nags]
+sc_move ply 4
+set fullBlunder [::gamestub::field nags]
+
+checkEq "the full move before is untouched" [llength $fullBefore] 7
+check "no diagram was squeezed in" \
+    [expr {[lsearch -exact $fullBefore D] < 0}]
+checkEq "the blunder still gets both its marks" $fullBlunder {?? +/-}
+checkEq "and the refusal is a warning" $full \
+    [list "ply 4: no room for the diagram mark"]
+
+########################################################################
+### A move mark the user put there is theirs
+###
+### AddNag replaces the first move mark instead of adding beside it, so every
+### writer here asks ::review::hasMoveNag first - including the exercise, whose
+### own copy of the symbol would otherwise overwrite the user's.
+
+::gamestub::reset $::MOVES
+sc_move ply 4
+::gamestub::setField nags {!}
+sc_move ply 0
+queueAnalyze
+set kept [classicAnnotate]
+
+sc_move ply 4
+set keptNags [::gamestub::field nags]
+
+check "the user's ! is not replaced by the annotator's ??" \
+    [expr {[lsearch -exact $keptNags "!"] >= 0 && [lsearch -exact $keptNags "??"] < 0}]
+check "the assessment is written beside it" \
+    [expr {[lsearch -exact $keptNags "+/-"] >= 0}]
+checkEq "and the game is still marked an exercise" $::gamestub::flags "T"
+checkEq "nothing was refused" $kept ""
+
+rename sc_pos {}
+rename sc_posUnbounded sc_pos
 
 puts "checks $checks fails $fails"
 exit [expr {$fails ? 1 : 0}]

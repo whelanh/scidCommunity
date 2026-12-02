@@ -648,7 +648,13 @@ proc bookAnnotation { {n 1} } {
 ################################################################################
 proc markExercise { prevscore score nag} {
     
-    sc_pos addNag $nag
+    # The mark is the caller's: ::review::applyMarks places it before this runs,
+    # and AddNag replaces the first move mark rather than adding beside it, so a
+    # copy written here would overwrite the very mark it repeats - or a mark the
+    # user put there. Only a move that carries no mark of its own gets one.
+    if {![::review::hasMoveNag]} {
+        sc_pos addNag $nag
+    }
     
     if {!$::markTacticalExercises} { return 0 }
     
@@ -718,6 +724,69 @@ proc markExercise { prevscore score nag} {
     updateBoard
     
     return 1
+}
+################################################################################
+# The classic annotator's share of the one mark order (::review::applyMarks).
+#
+# It writes wherever the cursor stands - inside a variation as well as on the
+# main line - so the move before the annotated one is found by walking back from
+# here, not by ply as ::review::setDiagram does. All of them return with the
+# cursor on the move the marks belong to.
+################################################################################
+
+# Step onto the move before the annotated one. Answers 1 when there was one - the
+# cursor is then on it - and 0 at the start of the line, where the cursor does
+# not move. `sc_move back` cannot be trusted to say which happened: it answers
+# the number moved on the board and the position it stopped at in the tests'
+# game, and this walks wherever it is driven.
+proc annotateBackOntoMoveBefore {} {
+    set at ""
+    if {[catch { set at [sc_pos location] }]} { return 0 }
+    if {[catch { sc_move back }]} { return 0 }
+    set back ""
+    catch { set back [sc_pos location] }
+    return [expr { $back ne $at }]
+}
+
+# How much room the move before the annotated one still has, and whether it is
+# already carrying D: the diagram competes for that move's slots, and whether it
+# may spend the last of them is decided before anything is written.
+#
+# MAX_NAGS is 8 with a NUL sentinel (src/movetree.h) and Game::AddNag appends only
+# while nagCount + 1 < MAX_NAGS (src/game.cpp): seven are usable, so a move
+# carrying six has exactly one slot left. `before` is 0 at the start of a line,
+# where there is no move to hang a diagram on and so nothing to reserve.
+proc annotateRoomBefore {} {
+    set room [dict create before 0 free 0 diagram 0]
+    if {![annotateBackOntoMoveBefore]} { return $room }
+    set marks {}
+    catch { set marks [::review::nags] }
+    catch { sc_move forward }
+    set free [expr {7 - [llength $marks]}]
+    if { $free < 0 } { set free 0 }
+    return [dict create before 1 free $free \
+        diagram [expr {[lsearch -exact $marks D] >= 0}]]
+}
+
+# Put D on the move before the annotated one: the NAGs of a position belong to
+# the move that led to it, and the exporter draws the position after that move,
+# which is the position the move was played from. Append-only, and no double.
+proc annotatePlaceDiagram {} {
+    if {![annotateBackOntoMoveBefore]} { return }
+    catch { ::review::addNagIfAbsent D }
+    catch { sc_move forward }
+    return
+}
+
+# The read-back ::review::applyMarks makes after placing D: AddNag has a fixed
+# capacity and sc_pos ignores its refusal, so a diagram that was refused has to
+# be told from one that was already there.
+proc annotateDiagramOnBefore {} {
+    if {![annotateBackOntoMoveBefore]} { return 0 }
+    set on 0
+    catch { set on [expr {[lsearch -exact [::review::nags] D] >= 0}] }
+    catch { sc_move forward }
+    return $on
 }
 ################################################################################
 #
@@ -893,7 +962,7 @@ proc addAnnotation { {n 1} } {
     
     set absdeltamove [expr { abs($deltamove) } ]
     
-    set exerciseMarked 0
+    set annotateReasons {}
     
     # to parse scores if the engine's name contains - or + chars (see sc_game_scores)
     #
@@ -940,20 +1009,42 @@ proc addAnnotation { {n 1} } {
           && ($isBlunder > 1 || ($isBlunder > 0 && [expr abs($score)] >= 327.0))
           && ! $gameIsLost)
        || ($annotateBlunders == "allmoves") } {
+        # What this move deserves, decided whole before anything is written: the
+        # drop ladder's verdict word (::review::nagForLabel is the one mapping
+        # from a word to a symbol), the assessment the classic annotator writes
+        # beside every move it annotates, and whether this run puts a diagram on
+        # the move before. A move better than the engine's line - reachable only
+        # in all-moves mode, where no diagram is ever written - is the classic's
+        # "!?", a mark no review word implies.
+        set label ""
         if { $isBlunder > 0 } {
-            # Add move score nag, and possibly an exercise
-            #
             if {       $absdeltamove > $::informant(??) } {
-                set exerciseMarked [ markExercise $prevscore $score "??" ]
+                set label blunder
             } elseif { $absdeltamove > $::informant(?)  } {
-                set exerciseMarked [ markExercise $prevscore $score "?" ]
+                set label mistake
             } elseif { $absdeltamove > $::informant(?!) } {
-                sc_pos addNag "?!"
+                set label inaccuracy
             }
         } elseif { $absdeltamove > $::informant(!?) } {
-            sc_pos addNag "!?"
+            set label gain
         }
-            
+        set nag [::review::nagForLabel $label]
+        if { $label eq "gain" } { set nag "!?" }
+        set assess [scoreToNag $score]
+        set diagram [expr { $annotateBlunders == "blundersonly" && $skipEngineLine == 0 }]
+        # Does the diagram take the last mark the move before can give? A choice,
+        # not a capacity squeeze: the assessment stays on this move, whose own
+        # slots are untouched (::review::diagramTakesLastSlot).
+        set room [dict create before 0 free 0 diagram 0]
+        set reserve 0
+        if { $diagram } {
+            set room [annotateRoomBefore]
+            if { [dict get $room before] } {
+                set reserve [::review::diagramTakesLastSlot $label 1 \
+                    [dict get $room free] [dict get $room diagram]]
+            }
+        }
+
         # Add score comment and engine name if needed
         #
         if { ! $::isShortAnnotation } {
@@ -961,22 +1052,36 @@ proc addAnnotation { {n 1} } {
         } elseif { $::addScoreToShortAnnotations || $scoreAllMoves } {
             sc_pos setComment "[sc_pos getComment] $text"
         }
-            
-        # Add position score nag
-        #
-        sc_pos addNag [scoreToNag $score]
-            
+
+        # The marks, in the one order ::review::applyMarks keeps: D on the move
+        # before, then the move mark, then the assessment, then the exercise. A
+        # move whose predecessor is down to its last slot gives it to the diagram
+        # and leaves the assessment out; either way the comment, its score and
+        # the variation are in the game, so a mark that did not fit is a warning
+        # returned to the caller, never an error. The exercise is the classic's
+        # own writer, last, and finds the mark it repeats already placed.
+        set exercise {}
+        if { $nag eq "??" || $nag eq "?" } {
+            set exercise [list markExercise $prevscore $score $nag]
+        }
+        set placeDiagram {}
+        set checkDiagram {}
+        if { $diagram && [dict get $room before] } {
+            set placeDiagram annotatePlaceDiagram
+            set checkDiagram annotateDiagramOnBefore
+        }
+        foreach why [::review::applyMarks $label "" $diagram \
+            -marks [dict create nag $nag assess $assess] \
+            -reserve $reserve \
+            -where "ply [sc_pos location]" \
+            -diagram $placeDiagram -diagramCheck $checkDiagram \
+            -exercise $exercise] {
+            lappend annotateReasons $why
+        }
+
         # Add the variation
         #
         if { $skipEngineLine == 0 } {
-            sc_move back
-            if { $annotateBlunders == "blundersonly" } {
-                # Add a diagram tag, but avoid doubles
-                #
-                if { [string first "D" "[sc_pos getNags]"] == -1 } {
-                    sc_pos addNag "D"
-                }
-            }
             # Add variation if: both white and black annotations are enabled, OR
             # white annotations enabled and it's black to move (variation after white move), OR
             # black annotations enabled and it's white to move (variation after black move)
@@ -989,6 +1094,10 @@ proc addAnnotation { {n 1} } {
                 set addVariation 1
             }
             if { $prevmoves != "" && $addVariation } {
+                # The variation branches from the position before the move, so
+                # the walk back is the variation's own now that the diagram is
+                # placed by the mark order above.
+                sc_move back
                 sc_var create
                 # Add the starting move
                 sc_move_add [lrange $prevmoves 0 0] $n
@@ -1043,6 +1152,12 @@ proc addAnnotation { {n 1} } {
     set analysis(prevdepth$n)     $analysis(depth$n)
 
     updateBoard -pgn
+
+    # The marks this annotation could not place, in the review's own words ("ply
+    # 12: no room for the = assessment"). A warning and not an error: the move is
+    # annotated either way - its comment, its score and its variation are in the
+    # game - so the caller reads them here rather than catching an exception.
+    return $annotateReasons
 }
 
 # Informant index strings

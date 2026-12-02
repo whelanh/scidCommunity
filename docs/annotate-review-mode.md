@@ -204,6 +204,18 @@ word for the move is `[Mistake]`), and it assesses moves that carry no mark at
 all, which the engine window's review does not. The exercise's flag and its
 `****D` comment are written last, after the helper.
 
+The classic annotator in `analysis.tcl` — the pipeline the parity gate drives,
+kept until the Analysis window is deleted — writes through the same helper with
+the same kind of set: its verdict word from the drop ladder
+(`::review::nagForLabel`), the assessment it always wrote beside an annotated
+move, and the diagram reserved when the mode is blunders-only. It walks back to
+find the move before rather than addressing it by ply, because it writes inside a
+variation as well as on the main line, and it hands its exercise writer
+(`markExercise`) to the helper last. What it could not place comes back from
+`addAnnotation` as a list of warning strings — `ply 12: no room for the ?! mark`,
+`ply 4: the diagram took the last mark, +/- left out` — which the caller may log;
+a symbol the game refused is never an error, and the move is annotated either way.
+
 `D` hangs on the move before the annotated one, so it competes for *that* move's
 slots. Where that move is down to its last slot the diagram takes it and the
 assessment is left out, because the diagram is the mark the game cannot say in
@@ -229,7 +241,11 @@ exporter's own walk (`::rtf::collectGame`) with its NAG rendering and its
 diagram gate, the T flag, and the `****D<difficulty>` comment. The test asserts
 they are equal, and asserts the one intended difference — the review also writes
 its label and `[%eval]`, which the classic never did — so a reader does not have
-to diff two artefacts to find it.
+to diff two artefacts to find it. It also pins the order itself, per move and
+order-insensitive: with room for every symbol the two writers leave the same set
+on the same moves, and on a move whose predecessor is down to its last slot — six
+marks on a board that holds seven — the diagram takes that slot and the assessment
+steps aside, with the omission returned as a warning.
 
 Run it with:
 
