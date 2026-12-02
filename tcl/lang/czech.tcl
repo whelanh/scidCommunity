@@ -2388,3 +2388,6 @@ set tips(C) {
     Windows lze ukotvit zaškrtnutím příslušné položky v nabídce možností. Karty lze přetahovat a pouštět z jednoho poznámkového bloku do druhého a rozkládat kliknutím pravým tlačítkem na widget karet.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate C NagLimitReached {This move already carries the maximum number of annotation symbols}

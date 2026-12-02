@@ -2366,3 +2366,6 @@ set tips(h) {
     विकल्प मेनू में संबंधित प्रविष्टि की जाँच करके विंडोज़ को डॉक किया जा सकता है। टैब को एक नोटबुक से दूसरे नोटबुक में खींचा और छोड़ा जा सकता है और टैब विजेट पर राइट क्लिक करके लेआउट किया जा सकता है।
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate h NagLimitReached {This move already carries the maximum number of annotation symbols}

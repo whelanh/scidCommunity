@@ -3513,3 +3513,6 @@ translate Y ReviewProgressGameOf {game %s of %s}
 translate Y ReviewProgressEngineWindow {Engine window %s}
 translate Y ReviewProgressAnalysisPane {Analysis pane %s}
 translate Y ReviewProgressRapid {Rapid annotate}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate Y NagLimitReached {This move already carries the maximum number of annotation symbols}

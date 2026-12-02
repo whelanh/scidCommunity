@@ -2390,3 +2390,6 @@ set tips(R) {
     Windows можно закрепить, отметив соответствующий пункт в меню параметров. Вкладки можно перетаскивать из одного блокнота в другой и размещать их, щелкнув правой кнопкой мыши виджет вкладок.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate R NagLimitReached {This move already carries the maximum number of annotation symbols}

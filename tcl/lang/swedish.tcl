@@ -2394,3 +2394,6 @@ set tips(W) {
     Windows kan dockas genom att markera relevant post i alternativmenyn. Flikar kan dras och släppas från en anteckningsbok till en annan och läggas ut genom att högerklicka på flikwidgeten.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate W NagLimitReached {This move already carries the maximum number of annotation symbols}

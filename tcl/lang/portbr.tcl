@@ -2396,3 +2396,6 @@ set tips(B) {
     O Windows pode ser encaixado marcando a entrada relevante no menu de opções. As guias podem ser arrastadas e soltas de um bloco de notas para outro e dispostas clicando com o botão direito no widget da guia.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate B NagLimitReached {This move already carries the maximum number of annotation symbols}

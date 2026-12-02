@@ -2291,3 +2291,6 @@ translate E ReviewProgressAnalysisPane {Analysis pane %s}
 translate E ReviewProgressRapid {Rapid annotate}
 translate E FinishGameGameChanged {the game changed while Finish Game was running; nothing was written}
 translate E FinishGameAtEnd {Finish Game starts from the end of the main line; go to the end of the game first}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate E NagLimitReached {This move already carries the maximum number of annotation symbols}

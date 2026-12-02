@@ -2441,3 +2441,6 @@ set tips(S) {
     Windows se puede acoplar marcando la entrada correspondiente en el menú de opciones. Las pestañas se pueden arrastrar y soltar de un cuaderno a otro y diseñar haciendo clic derecho en el widget de pestaña.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate S NagLimitReached {This move already carries the maximum number of annotation symbols}

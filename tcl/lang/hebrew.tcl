@@ -2367,3 +2367,6 @@ set tips(V) {
     ניתן לעגן את Windows על ידי סימון הערך הרלוונטי בתפריט האפשרויות. ניתן לגרור ולשחרר כרטיסיות ממחברת אחת לאחרת ולפרוס אותן על ידי לחיצה ימנית על ווידג'ט הכרטיסיות.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate V NagLimitReached {This move already carries the maximum number of annotation symbols}

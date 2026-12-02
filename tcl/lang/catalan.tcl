@@ -2410,3 +2410,6 @@ set tips(K) {
     Windows es pot acoblar marcant l'entrada corresponent al menú d'opcions. Les pestanyes es poden arrossegar i deixar anar d'un quadern a un altre i disposar-les fent clic amb el botó dret al giny de la pestanya.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate K NagLimitReached {This move already carries the maximum number of annotation symbols}

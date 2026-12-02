@@ -2407,3 +2407,6 @@ set tips(L) {
     Windows poate fi andocat prin verificarea intrării relevante din meniul de opțiuni. Filele pot fi trase și plasate dintr-un blocnotes în altul și așezate făcând clic dreapta pe widgetul file.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate L NagLimitReached {This move already carries the maximum number of annotation symbols}

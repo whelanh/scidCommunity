@@ -2514,3 +2514,6 @@ set tips(P) {
     klikając prawym przyciskiem myszy na widżecie zakładek.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate P NagLimitReached {This move already carries the maximum number of annotation symbols}

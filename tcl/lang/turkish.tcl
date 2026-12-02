@@ -2370,3 +2370,6 @@ set tips(T) {
     Seçenek menüsündeki ilgili giriş kontrol edilerek Windows yerleştirilebilir. Sekmeler bir not defterinden diğerine sürüklenip bırakılabilir ve sekme widget'ına sağ tıklanarak düzenlenebilir.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate T NagLimitReached {This move already carries the maximum number of annotation symbols}

@@ -2438,3 +2438,6 @@ set tips(D) {
     Fenster können angedockt werden, indem der entsprechende Eintrag im Optionsmenü aktiviert wird. Registerkarten können per Drag-and-Drop von einem Notizbuch in ein anderes gezogen und durch Klicken mit der rechten Maustaste auf das Registerkarten-Widget angeordnet werden.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate D NagLimitReached {This move already carries the maximum number of annotation symbols}

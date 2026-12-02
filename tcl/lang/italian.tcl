@@ -2390,3 +2390,6 @@ set tips(I) {
     È possibile agganciare Windows controllando la voce pertinente nel menu delle opzioni. Le schede possono essere trascinate e rilasciate da un taccuino all'altro e disposte facendo clic con il pulsante destro del mouse sul widget della scheda.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate I NagLimitReached {This move already carries the maximum number of annotation symbols}

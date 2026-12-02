@@ -2366,3 +2366,6 @@ set tips(Z) {
     Windows inaweza kuunganishwa kwa kuangalia ingizo linalofaa kwenye menyu ya chaguo. Vichupo vinaweza kuburutwa na kudondoshwa kutoka daftari moja hadi nyingine na kuwekwa nje kwa kubofya kulia kwenye wijeti ya kichupo.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate Z NagLimitReached {This move already carries the maximum number of annotation symbols}

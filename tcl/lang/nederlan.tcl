@@ -2413,3 +2413,6 @@ set tips(N) {
     Windows kan worden gedockt door het relevante item in het optiemenu aan te vinken. Tabbladen kunnen van het ene notitieboekje naar het andere worden gesleept en neergezet en worden opgemaakt door met de rechtermuisknop op de tabbladwidget te klikken.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate N NagLimitReached {This move already carries the maximum number of annotation symbols}

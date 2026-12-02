@@ -2407,3 +2407,6 @@ set tips(g) {
     Windows може да бъде закачен чрез отметка на съответния запис в менюто с опции. Разделите могат да се плъзгат и пускат от един бележник в друг и да се оформят чрез щракване с десен бутон върху приспособлението за раздели.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate g NagLimitReached {This move already carries the maximum number of annotation symbols}

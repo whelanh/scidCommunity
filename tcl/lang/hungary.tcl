@@ -2389,3 +2389,6 @@ set tips(H) {
     A Windows az opciómenü megfelelő bejegyzésének ellenőrzésével dokkolható. A lapok áthúzhatók egyik jegyzetfüzetből a másikba, és a fül widgetre való jobb kattintással elhelyezhetők.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate H NagLimitReached {This move already carries the maximum number of annotation symbols}

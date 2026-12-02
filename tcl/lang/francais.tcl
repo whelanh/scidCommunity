@@ -2394,3 +2394,6 @@ set tips(F) {
     Windows peut être ancré en cochant l'entrée correspondante dans le menu d'options. Les onglets peuvent être glissés et déposés d'un bloc-notes à un autre et disposés en cliquant avec le bouton droit sur le widget d'onglets.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate F NagLimitReached {This move already carries the maximum number of annotation symbols}

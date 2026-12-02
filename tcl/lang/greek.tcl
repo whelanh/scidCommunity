@@ -2415,3 +2415,6 @@ set tips(G) {
     Τα Windows μπορούν να συνδεθούν ελέγχοντας τη σχετική καταχώρηση στο μενού επιλογών. Μπορείτε να σύρετε και να αποθέσετε τις καρτέλες από το ένα σημειωματάριο στο άλλο και να τις τοποθετήσετε κάνοντας δεξί κλικ στο γραφικό στοιχείο της καρτέλας.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate G NagLimitReached {This move already carries the maximum number of annotation symbols}

@@ -2343,3 +2343,6 @@ set tips(M) {
     通过检查选项菜单中的相关条目可以停靠 Windows。可以将选项卡从一个笔记本拖放到另一个笔记本上，并通过右键单击选项卡小部件来布局。
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate M NagLimitReached {This move already carries the maximum number of annotation symbols}

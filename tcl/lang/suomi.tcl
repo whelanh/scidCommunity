@@ -2419,3 +2419,6 @@ set tips(U) {
     Windows voidaan telakoida tarkistamalla vastaava merkintä asetusvalikosta. Välilehtiä voidaan vetää ja pudottaa yhdestä muistikirjasta toiseen ja asetella napsauttamalla hiiren kakkospainikkeella välilehtiwidgetiä.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate U NagLimitReached {This move already carries the maximum number of annotation symbols}

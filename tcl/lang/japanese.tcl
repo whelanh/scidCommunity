@@ -2407,3 +2407,6 @@ set tips(A) {
     オプション メニューの該当するエントリをチェックすると、Windows をドッキングできます。タブは、あるノートブックから別のノートブックにドラッグ アンド ドロップでき、タブ ウィジェットを右クリックしてレイアウトできます。
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate A NagLimitReached {This move already carries the maximum number of annotation symbols}

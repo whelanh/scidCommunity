@@ -2367,3 +2367,6 @@ set tips(Q) {
     Windows можна пристикувати, позначивши відповідний запис у меню параметрів. Вкладки можна перетягувати з одного блокнота в інший і розміщувати, клацнувши правою кнопкою миші віджет вкладки.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate Q NagLimitReached {This move already carries the maximum number of annotation symbols}

@@ -2388,3 +2388,6 @@ set tips(O) {
     Windows kan dokkes ved å sjekke den aktuelle oppføringen i alternativmenyen. Faner kan dras og slippes fra en notatbok til en annen og legges ut ved å høyreklikke på fanemodulen.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate O NagLimitReached {This move already carries the maximum number of annotation symbols}

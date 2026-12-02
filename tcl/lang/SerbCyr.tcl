@@ -2407,3 +2407,6 @@ set tips(J) {
     Виндовс се може усидрити тако што ћете проверити одговарајући унос у менију опција. Картице се могу превући и спустити из једне бележнице у другу и распоредити десним кликом на виџет картице.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate J NagLimitReached {This move already carries the maximum number of annotation symbols}
