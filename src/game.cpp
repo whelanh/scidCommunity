@@ -469,9 +469,6 @@ byte game_parseNag(std::pair<const char *, const char *> strview) {
 
 errorT Game::AddNag(byte nag) {
   moveT *m = CurrentMove->prev;
-  if (m->nagCount + 1 >= MAX_NAGS) {
-    return ERROR_GameFull;
-  }
   if (nag == 0) { /* Nags cannot be zero! */
     return OK;
   }
@@ -489,6 +486,10 @@ errorT Game::AddNag(byte nag) {
         m->nags[i] = nag;
         return OK;
       }
+  // Only an append needs a free slot; the replacements above do not.
+  if (m->nagCount + 1 >= MAX_NAGS) {
+    return ERROR_GameFull;
+  }
   if (nag >= 1 && nag <= 6) {
     // Put Move Nags at the beginning
     for (int i = m->nagCount; i > 0; i--)

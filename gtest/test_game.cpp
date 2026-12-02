@@ -878,6 +878,90 @@ TEST(Test_Game, nag_remove) {
 // Tests for Game::strip: removing variations, comments, NAGs
 // ================================================================
 
+// Number of NAGs actually stored in a move: AddNag keeps the array
+// NUL-terminated, so the count stops at the first zero entry.
+static int countNags(const byte *nags) {
+  int n = 0;
+  while (n < MAX_NAGS && nags[n] != 0)
+    ++n;
+  return n;
+}
+
+// Seven distinct symbols, one from each replaceable class (a move mark 1-6 and
+// a position mark 10-21) plus five that are only ever appended.
+static void fillToMax(Game &game) {
+  const byte fill[] = {NAG_ExcellentMove, NAG_Equal,          NAG_OnlyMove,
+                       NAG_ZugZwang,      NAG_BlackZugZwang,  NAG_MoreRoom,
+                       NAG_DevelopmentAdvantage};
+  for (byte nag : fill)
+    EXPECT_EQ(OK, game.AddNag(nag));
+}
+
+static Game *newGameAfterFirstMove(std::string_view pgn = "1.e4 e5") {
+  Game *game = new Game;
+  PgnParseLog pgnLog;
+  pgnParseGame(pgn.data(), pgn.size(), *game, pgnLog);
+  game->MoveToStart();
+  game->MoveForward();
+  return game;
+}
+
+// AddNag's capacity guard covers the append path only: a move already holding
+// MAX_NAGS-1 symbols must still accept the correction of an existing symbol,
+// which needs no free slot.
+TEST(Test_Game, nag_full_move_accepts_replacement) {
+  std::unique_ptr<Game> game(newGameAfterFirstMove());
+  fillToMax(*game);
+
+  byte *nags = game->GetNags();
+  ASSERT_EQ(7, countNags(nags));
+  ASSERT_EQ(byte{0}, nags[MAX_NAGS - 1]); // still NUL-terminated
+
+  // Correct the position assessment: "=" becomes "+-", in place.
+  EXPECT_EQ(OK, game->AddNag(NAG_BlackDecisive));
+  EXPECT_EQ(NAG_BlackDecisive, nags[1]);
+  EXPECT_EQ(7, countNags(nags));
+
+  // Correct the move mark: "!" becomes "?", in place.
+  EXPECT_EQ(OK, game->AddNag(NAG_Blunder));
+  EXPECT_EQ(NAG_Blunder, nags[0]);
+  EXPECT_EQ(7, countNags(nags));
+}
+
+// An eighth distinct symbol still has nowhere to go: the refusal must leave
+// the stored array byte-for-byte intact.
+TEST(Test_Game, nag_full_move_refuses_distinct_symbol) {
+  std::unique_ptr<Game> game(newGameAfterFirstMove());
+  fillToMax(*game);
+
+  byte *nags = game->GetNags();
+  ASSERT_EQ(7, countNags(nags));
+
+  byte before[MAX_NAGS];
+  std::memcpy(before, nags, sizeof(before));
+
+  EXPECT_EQ(ERROR_GameFull, game->AddNag(NAG_WithInitiative)); // 36: appended only
+  EXPECT_EQ(0, std::memcmp(before, nags, sizeof(before)));
+  EXPECT_EQ(7, countNags(nags));
+}
+
+// A zero NAG is a no-op regardless of how full the move is.
+TEST(Test_Game, nag_zero_is_a_noop) {
+  std::unique_ptr<Game> nonFull(newGameAfterFirstMove());
+  ASSERT_EQ(OK, nonFull->AddNag(NAG_Equal));
+  EXPECT_EQ(OK, nonFull->AddNag(0));
+  EXPECT_EQ(1, countNags(nonFull->GetNags()));
+
+  std::unique_ptr<Game> full(newGameAfterFirstMove());
+  fillToMax(*full);
+  ASSERT_EQ(7, countNags(full->GetNags()));
+
+  byte before[MAX_NAGS];
+  std::memcpy(before, full->GetNags(), sizeof(before));
+  EXPECT_EQ(OK, full->AddNag(0));
+  EXPECT_EQ(0, std::memcmp(before, full->GetNags(), sizeof(before)));
+}
+
 TEST(Test_Game, strip_variations) {
   std::string_view pgn = "1.e4 e5 (1...c5 2.Nf3) 2.Nf3 Nc6";
   Game game;
