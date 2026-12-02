@@ -346,7 +346,7 @@ proc ::reviewthreat::search {enginecfg fen onDone {game ""}} {
     if {[lindex $enginecfg 7] eq "" || [lindex $enginecfg 7] eq 0} {
         return "the threat probe needs a UCI engine"
     }
-    # A quick probe: depth 14 is enough for a tactic, and the review's time cap
+    # A quick probe: depth 14 is enough for a tactic, and the preset's time cap
     # bounds it. The pass's depth is deliberately not used - this is one answer
     # on demand, not a review.
     set eff ""

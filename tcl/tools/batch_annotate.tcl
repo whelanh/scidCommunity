@@ -182,10 +182,10 @@ proc ::batch_annotate::start_engines {num_instances} {
     lassign $cfg ename cmd args wdir elo time url uci options limits
     if {!$uci} { error "Batch annotate needs a UCI engine" }
 
-    # The figures a Game Review pass would use: the review's depth floor over
-    # the preset's, the review's time ceiling when it has one, MultiPV at least
-    # two, and the pass budget for Threads/Hash. ::review::effective is the only
-    # place either figure is decided, so the batch cannot invent a third rule.
+    # The figures a Game Review pass would use: the preset's depth and time cap
+    # (::review::passLimits), MultiPV at least two, and the pass budget for
+    # Threads/Hash. ::review::effective is the only place any of them is decided,
+    # so the batch cannot invent a second rule.
     set eff [::review::effective $cfg]
     set ::batch_annotate::mpv [dict get $eff mpv]
     set ::batch_annotate::depth [dict get $eff depth]
@@ -442,10 +442,10 @@ proc ::batch_annotate::feed_move {pipe} {
 
     puts $pipe $position
     # Both bounds in one Go, built by ::enginelimits::goLimits from the figures
-    # ::review::effective computed: the review's depth floor and (when Review
-    # Settings sets one) its time ceiling. The engine stops at whichever comes
-    # first. The pipe is a text channel, so the list is joined rather than
-    # handed to ::engine::send, which takes a list message.
+    # ::review::effective computed: the preset's depth, and its time cap when it
+    # states one. The engine stops at whichever comes first. The pipe is a text
+    # channel, so the list is joined rather than handed to ::engine::send, which
+    # takes a list message.
     set limits [::enginelimits::goLimits [dict create \
         depth $::batch_annotate::depth movetime $::batch_annotate::movetime]]
     puts $pipe "go [join $limits]"

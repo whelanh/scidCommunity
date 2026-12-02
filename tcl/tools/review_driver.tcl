@@ -374,8 +374,9 @@ proc ::reviewdriver::next {token} {
             dict set job($token) inflight ""
         }
         # Both bounds in one Go, built by ::enginelimits::goLimits from the dict
-        # ::review::passLimits decided: a depth floor and (when one is set) a time
-        # ceiling. The engine stops at whichever comes first.
+        # ::review::passLimits decided: the preset's depth (or the unconfigured
+        # one) and, when the preset sets one, its time cap. The engine stops at
+        # whichever comes first.
         ::engine::send $id Go [list $spec [::enginelimits::goLimits [dict get $j limits]]]
         return
     }
@@ -1224,9 +1225,8 @@ proc ::reviewdriver::status {} {
 #   -force 0|1      judge every node of the line, not just the unlabelled ones
 #                   (the driver half of the skip rule; no UI row sets it)
 #
-# There is no -movetime: the time cap is ::review::movetime or the preset's
-# Limits.movetime (::review::passLimits), so the pass and the settings dialog
-# cannot disagree about it.
+# There is no -movetime: the time cap is the preset's Limits.movetime
+# (::review::passLimits), and a pass has no cap of its own to disagree with it.
 proc ::reviewdriver::run {engine args} {
     variable pass
     variable state
@@ -1311,8 +1311,8 @@ proc ::reviewdriver::run {engine args} {
         return "engine 20 is already running a pass"
     }
     # What the pass may spend is ::review::effective's answer, not a second set of
-    # defaults here: the preset wins Threads/Hash, MultiPV is at least two, and
-    # ::review::passLimits owns the depth floor and the time ceiling.
+    # defaults here: Threads, Hash, MultiPV, depth and the time cap are all the
+    # engine preset's, and ::review::passLimits resolves the last two.
     set eff [::review::effective $engine]
     set mpv [dict get $eff mpv]
     set lim [dict create depth [dict get $eff depth] movetime [dict get $eff movetime]]

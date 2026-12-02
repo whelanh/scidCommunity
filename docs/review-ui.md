@@ -112,32 +112,37 @@ line is judged, and a prefix node already written `[Book]` counts as labelled.
 Move Comment ignores the book: it judges the move it was asked
 about, whichever opening it belongs to.
 
-Depth and MultiPV are **not** settings of the review dialog: they come from
-`::review::effective`, where the engine preset wins `Threads`, `Hash` and a
-higher `MultiPV`, and the review's own depth is a floor a shallower preset cannot
-lower. The Cloud pre-pass switch is the preset's too: `::review::effective` hands
-the pass the config's own answer, or the built-in default (on) for a config that
-says nothing.
+**Lines, depth and the time cap are the engine preset's.** They are not settings
+of the review dialog: `::review::effective` reads them from the preset the pass
+runs on — its `UCIoptions` `MultiPV` and its `Limits` — so the window's own
+searches and every pass ask the same engine for the same numbers, and a number
+the dialog shows cannot disagree with the number searched. `MultiPV` is floored
+at 2 (a verdict without a second line cannot tell a mistake from the only move
+available) and capped at 5, the widest the review's own controls go; `Threads` and
+`Hash` are the preset's, capped at `::review::MAX_PASS_THREADS` and
+`::review::MAX_PASS_HASH` because the pass is a second engine process beside the
+window's own. The Cloud pre-pass switch is the preset's too:
+`::review::effective` hands the pass the config's own answer, or the built-in
+default (on) for a config that says nothing.
 
-**The time cap** is the other way round. `::review::movetime` (milliseconds, 0 =
-none) is a ceiling on one position's search, and `::review::passLimits` decides
-which cap a pass runs under: the review's own value when it has one, otherwise
-the preset's `Limits.movetime`, otherwise none — never the smaller of the two.
-So a preset's cap reaches every pass, and setting one in Review Settings replaces
-it rather than tightening or loosening it by arithmetic nobody can predict. Both
-numbers go to the engine in one `go depth N movetime M` built by
-`::enginelimits::goLimits`, the same helper the engine window's own search uses.
+**What a pass searches when the preset states nothing.** A preset with no
+`Limits.depth` would be `go infinite`, so `::review::REVIEW_DEPTH` (18) is what
+an unconfigured preset gets — one answer for every caller, and still not a
+setting. A preset that states no `Limits.movetime` gets no time cap. The two
+numbers reach the engine in one `go depth N movetime M` built by
+`::enginelimits::goLimits`, the same helper the engine window's own search uses,
+and `::review::passLimits` is the one place the pair is resolved.
 
 **Under a time cap the depth is not a floor.** The engine stops at whichever
-comes first, so a capped pass can finish shallower than `::review::depth`, and a
-verdict then rests on a shallower search than the setting promised. That is the
-trade the cap asks for, and it is why the cap is off by default.
+comes first, so a capped pass can finish shallower than the preset's depth, and a
+verdict then rests on the shallower search. That is the trade the cap asks for.
 
-**One setting, one surface.** The time cap is set in Review Settings — the only
-surface that sets the review's *own* cap since #437 deleted the legacy annotate
-dialog; a preset that carries `Limits.movetime` still supplies the fallback when
-no cap is set. Every pass reads `::review::passLimits`, so a cap set here reaches
-Game Review, Move Comment and Batch annotate.
+**One owner, one surface.** Lines, depth and the time cap change where the preset
+is: `MultiPV` in the engine window's own controls and the preset's `Limits` in
+Configure Engines. Review Settings shows what the pass will use in one read-only
+note under its fields — `Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine
+preset)` — and has no row that could override it. Every pass (Game Review, Move
+Comment, Batch annotate, rapid annotate) reads the same `::review::effective`.
 
 **A bound never displaces a verdict.** A capped search can report a MultiPV slot
 as `lowerbound`/`upperbound` at the depth it had reached and only then finish the
@@ -167,9 +172,9 @@ When it may start is `::review::moveCommentPlan`:
 - with `move_comment_wait` on (the default) the comment has to be the one a
   review would have written, so a shallower analysis is not good enough: the pass
   searches at the review's depth instead. That depth is the *effective* one
-  (`::review::effective`): an engine preset with its own deeper limit raises it, so
-  a review and a one-move comment of the same position cannot disagree at two
-  depths;
+  (`::review::effective`) — the engine preset's `Limits.depth`, or
+  `::review::REVIEW_DEPTH` when the preset states none — so a review and a
+  one-move comment of the same position cannot disagree at two depths;
 - with `move_comment_wait` off, whatever the window's own analysis has already
   reached is good enough and is the depth searched — the depth shown in the bar's
   depth box is the depth used.
@@ -181,7 +186,7 @@ no entry, and that is "nothing yet", not "depth 0".
 
 The wait is **depth-based even when the pass is capped**: `movetime` bounds the
 pass, not what a comment has to reach. A capped comment therefore writes the
-verdict the capped search actually produced — shallower than `::review::depth` if
+verdict the capped search actually produced — shallower than the preset's depth if
 the cap bit — instead of waiting for a depth the cap will never allow.
 
 ## What's the threat? — the position, asked of the engine
@@ -197,7 +202,7 @@ the `<menu>What's the threat?</menu>` help page under **W**.
 The answer comes from the position, not from a model:
 
 - one short search on a connection of its own — `::engineNoWin` opens it, one
-  `Go` asks for `position fen …` with `MultiPV 1`, depth 14 and the review's time
+  `Go` asks for `position fen …` with `MultiPV 1`, depth 14 and the preset's time
   cap as the ceiling. The connection is given the review pass's thread and hash
   budget, not the preset's full reservation: it is a second engine process. A
   `NewGame` carries the game's variant before the `Go`, so a Chess960 position is
@@ -208,7 +213,7 @@ The answer comes from the position, not from a model:
   event turn later. That is the path #422 item 1 fixed (#423): `::engine::reply`
   captures its channel before it runs a callback and stops when the callback has
   closed it, so a one-shot connection can close where the answer arrives. A
-  timer (30 s, or the review's time cap plus 15 s when that is longer) and a
+  timer (30 s, or the preset's time cap plus 15 s when that is longer) and a
   disconnect close it the same way, and the job is cleared
   before the close, so exactly one close happens;
 - the move is named in **SAN** (`sc_pos coordToSAN`, the same command
@@ -251,14 +256,13 @@ did not mean.
 
 ## Review Settings
 
-**Review Settings** opens twelve rows and the verifier engine:
+**Review Settings** opens nine rows and the verifier engine. Lines, depth and the
+time cap are not among them: they are the engine preset's, and the note under the
+fields says which numbers the pass will use.
 
 | Row | Setting | Range |
 | --- | --- | --- |
-| Lines | `mpv` | 1–5 |
-| Depth | `depth` | 6–60 |
-| Time cap (ms) | `movetime` | 0–3600000 (0 = no cap of the review's own) |
-| Variations to write | `var_lines` | 0–`mpv` (default 1) |
+| Variations to write | `var_lines` | 0–5; never more than the preset's `MultiPV` (default 1) |
 | Variation margin (cp) | `var_cp` | 0–500 |
 | Wait for the review depth | `move_comment_wait` | 0–1 |
 | Diagram | `diagram` | 0–1 |
@@ -277,13 +281,14 @@ on). An `engines.dat` that says nothing about it needs no migration; a global
 `cloud_eval` saved by an older version is dropped, and the per-config default (on)
 governs from then on.
 
-The time cap sits beside Depth because it bounds the same thing. A value of 0
-means the review sets no cap of its own, and the row then shows the preset's, as
-`1500 ms (from engine preset)`. The note reads the preset's own
-`Limits.movetime` — never `::review::effective`, which keeps a review cap that is
-still saved: with 200 ms saved beside a preset's 900, a box at 0 is the edit that
-clears the saved cap, so the note says 900. The note disappears the moment a value
-of its own is typed.
+What the pass will spend is shown on one read-only note under the fields, from
+`::review::effective`: `Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine
+preset)`. The thread and hash figures are already the pass's share
+(`::review::MAX_PASS_THREADS`/`MAX_PASS_HASH`), so the note never promises a
+preset's full reservation to a second process; the depth is the preset's
+`Limits.depth`, or `::review::REVIEW_DEPTH` when the preset states none. Change
+any of them in the engine window's own controls (Lines) or in the preset's Limits
+in Configure Engines, and the note follows the next time the dialog opens.
 
 A variation is written only where the verdict says a better move existed —
 `mistake`, `blunder` and `miss` — so the default of 1 gives a game a handful of
