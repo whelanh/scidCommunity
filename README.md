@@ -172,10 +172,10 @@ with no X server should wrap it: `PGO_TRAIN="xvfb-run -a ./scidCommunity ..."`.
 
 - **[Hugh Whelan](https://github.com/whelanh)** — maintainer
 - **[Venkat Krishnamurthy](https://github.com/kayvee42)** — focuses on the macOS version (build, packaging and platform fixes) and redesigned the PGN Window buttons
-- **[David Crandall](https://github.com/Triquetra)** — AI provider channels for Game Comment (local, OpenAI-compatible and OpenCode models) and the game review feature.  He has also added other new features like CQL search, and he has taken the lead on simplifying scidCommunity to use one engine mode protocol. Along the way he has cleaned up a significant amount of obsolete and/or inconsistent code.
+- **[David Crandall](https://github.com/Triquetra)** — AI provider channels for Game Comment (local, OpenAI-compatible and OpenCode models) and the game review feature.  He has also added other new features like CQL search, and he has taken the lead on simplifying scidCommunity to use one engine mode protocol. He extended all-open-databases search to CQL, Material and Comments. Along the way he has cleaned up a significant amount of obsolete and/or inconsistent code.
 - **[Tommaso Bergamasco](https://github.com/TBergh98)** — designed the Lichess study publishing feature, the OpenBook Rich (.obr) opening-book reader, and the CTG to .obr converter. He is also the creator of the "Woodpecker" training module under the **Play** menu and has contributed to Tree View loading speedups.
 - **[Szustan](https://github.com/Szustan)** - Has faithfully maintained the Polish language translation file throughout the many changes in scidCommunity.
-- **[Ejner Borgbjerg](https://github.com/eborgbjerg)** — Danish interface translation.
+- **[Ejner Borgbjerg](https://github.com/eborgbjerg)** — Danish interface translation, and searching all open databases from the Header, Board and Moves searches.
 - **[daSilva65](https://github.com/daSilva65)** - Portuguese translation.
 - **[IttacusFc](https://github.com/IttacusFc)** - French translation
 
