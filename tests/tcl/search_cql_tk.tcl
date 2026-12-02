@@ -298,8 +298,10 @@ set ::searchCalls {}
 set ::filterCalls {}
 $w.buttons.search invoke
 checkEq "one search" [llength [searches]] 1
+# The operation travels to the engine as the window's radio says: the CQL
+# engine applies it itself, so nothing is staged around the call.
 checkEq "sc_filter search cql <query> -filter <operation>" \
-    [lindex [searches] 0] {search 1 newfilter cql mate -filter AND}
+    [lindex [searches] 0] {search 1 newfilter cql mate -filter reset}
 checkEq "the search never goes through sc_search" $::searchCalls {}
 checkEq "the database filter is the window's filter" \
     $::search::filter_($w) dbfilter
@@ -332,10 +334,10 @@ checkEq "the newline is kept, the outer blanks are not" \
 # The operation travels as the backend's -filter, and the temporary filter is
 # seeded with the database's own filter first, so AND narrows it.
 checkEq "the filter operation is the radio's" \
-    [lindex [lindex [searches] 0] end-1] -filter
+    [lrange [lindex [searches] 0] end-1 end] {-filter and}
 check "and it is carried in the backend argument" \
     [expr {[lindex [searches] 0] eq
-        [list search 1 newfilter cql "cql(:gamenumber 3 3)\n  qh4" -filter AND]}] \
+        [list search 1 newfilter cql "cql(:gamenumber 3 3)\n  qh4" -filter and]}] \
     [lindex [searches] 0]
 check "the temporary filter starts from the database's filter" \
     [expr {[lsearch -exact $::filterCalls {copy 1 newfilter dbfilter}] >= 0}] \
@@ -355,7 +357,7 @@ event generate $w.options.query.text <Control-Return> -when now
 update
 checkEq "the shortcut runs one search" [llength [searches]] 1
 checkEq "with the query as typed" [lindex [searches] 0] \
-    {search 1 newfilter cql {cql() mate} -filter AND}
+    {search 1 newfilter cql {cql() mate} -filter reset}
 checkEq "no background error (a break in a proc body would land here)" \
     $::bgerrors ""
 checkEq "and no newline left in the box" \
@@ -416,7 +418,7 @@ check "a filter was made for the new list" \
     [expr {[lsearch -exact [lindex $::filterCalls 0] new] >= 0}] \
     [lindex $::filterCalls 0]
 check "the search ran into it" \
-    [expr {[lindex [searches] 0] eq {search 1 newfilter cql mate -filter AND}}] \
+    [expr {[lindex [searches] 0] eq {search 1 newfilter cql mate -filter reset}}] \
     [lindex $::filterCalls end]
 check "the database's own filter was not rewritten" \
     [expr {[lsearch -exact $::filterCalls {copy 1 dbfilter newfilter}] == -1}] \

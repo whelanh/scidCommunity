@@ -148,7 +148,12 @@ proc ::search::comments::Search {} {
     if {![winfo exists $win]} { return }
     # A failed or stopped search leaves the rows that are there: a Stop has no
     # message of its own, so the error code is what tells them apart.
-    if {$::search::errorCode_($win) ne ""} { return }
+    if {$::search::errorCode_($win) ne ""} {
+        # The label still carries the progress text of the database the run had
+        # reached; put back the one that describes the selection.
+        ::search::comments::describe
+        return
+    }
 
     array unset hits
     set tv $win.results.tv
@@ -237,7 +242,7 @@ proc ::search::comments::Jump {} {
         if {[sc_base current] ne $db} {
             tk_messageBox -parent $win -title "scidCommunity" -type ok \
                 -icon info \
-                -message "The database of this result is no longer open."
+                -message [tr LichessStudyDbClosed]
             return
         }
     }
@@ -251,6 +256,10 @@ proc ::search::comments::Jump {} {
         if {$from ne $db} { ::file::SwitchToBase $from 0 }
         return
     }
+    # ConfirmDiscard saved the altered game, to this database or to the
+    # clipbase. ::game::Load announces that; loading the hit directly does not.
+    if {$answer == 1} { ::notify::DatabaseModified $::curr_db }
+    if {$answer == 2} { ::notify::DatabaseModified $::clipbase_db }
     if {[catch {
         sc_game load $g
         ::notify::GameChanged

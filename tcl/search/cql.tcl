@@ -153,7 +153,8 @@ proc ::search::cqlRun_ {w {new_filter 0}} {
 	# publishes a database's result only when its own query succeeded. The
 	# window keeps the reporting (-quiet): an engine message belongs in the
 	# status line, and the dialog repeats it rather than replacing it.
-	set cmd [list ::search::runAll_ $w ::search::cqlOptions -quiet 1 -temp 1]
+	set cmd [list ::search::runAll_ $w ::search::cqlOptions -quiet 1 -temp 1 \
+	    -nativeOp 1]
 	if {$new_filter} { lappend cmd -newFilter 1 }
 	set report [eval $cmd]
 

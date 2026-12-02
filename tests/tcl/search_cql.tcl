@@ -423,6 +423,30 @@ checkEq "and fills the filter with the matching games" \
 check "material still routes" \
     [expr {[catch {sc_search material} m] == 0 && [string first " / " $m] >= 0}] $m
 
+puts "\n== the generic form rejects what it cannot name ==\n"
+# strGetFilterOp() falls back to RESET, so an unknown operation used to reset
+# the filter silently. The generic form only accepts the names it documents.
+set f1 [sc_filter new $id]
+checkEq "an unknown operation is refused" \
+    [catch {sc_filter search $id $f1 cql {cql() K} -filter XOR} msg] 1
+check "and the message is the usage line" \
+    [expr {[string first "Usage: sc_search cql" $msg] >= 0}] $msg
+checkEq "a named operation is accepted" \
+    [catch {sc_filter search $id $f1 cql {cql() K} -filter reset}] 0
+sc_filter release $id $f1
+
+puts "\n== a query is text, not a Tcl list ==\n"
+# The run strips the header search's -tag_pair records from the options, and
+# doing that to a query containing an unmatched brace made Tcl reject it as a
+# list before the engine saw it. The engine's own answer for this text is no
+# match; what matters is that the answer is the engine's.
+set f2 [sc_filter new $id]
+set code [catch {sc_filter search $id $f2 cql "cql() ; \{\nqh4" -filter reset} msg]
+checkEq "a brace in the query does not break the run" $code 0
+check "the answer is the engine's, not Tcl's" \
+    [expr {[string first "unmatched open brace" $msg] < 0}] $msg
+sc_filter release $id $f2
+
 puts "\n== the search says how many games it could not read ==\n"
 # The result is the statistics line plus the count of games whose record could
 # not be read: the window words that count in the user's language, so the count

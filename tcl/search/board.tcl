@@ -295,8 +295,16 @@ proc ::search::do_search_ {dbase filter filter_op options w {native_op 0}} {
     set opArg AND
   }
 
-  set tag_pairs [lsearch -all -inline -index 0 -exact $options "-tag_pair"]
-  set options [lsearch -all -inline -not -index 0 -exact $options "-tag_pair"]
+  # Only the header search passes -tag_pair records, and the other searches
+  # pass free text: a CQL query may contain a brace that is not a Tcl list, so
+  # the extraction is attempted and left alone if the options are not lists.
+  set tag_pairs {}
+  if {![catch {lsearch -all -inline -index 0 -exact $options "-tag_pair"} found]} {
+    if {[llength $found] > 0} {
+      set tag_pairs $found
+      set options [lsearch -all -inline -not -index 0 -exact $options "-tag_pair"]
+    }
+  }
   set passes [list [list {*}$options -filter $opArg]]
   foreach elem $tag_pairs {
     lassign $elem -> tagName tagValue
@@ -312,7 +320,11 @@ proc ::search::do_search_ {dbase filter filter_op options w {native_op 0}} {
         set res [sc_filter search $dbase $filter {*}$pass]
       }
       if {$::progressCanvas(cancel) || ![winfo exists $w]} {
-        return -code error -errorcode $::ERROR::UserCancel ""
+        # Carry the backend's own report: it says the result it left behind is
+        # incomplete, which a window that keeps that result has to show.
+        set partial ""
+        if {[info exists res]} { set partial $res }
+        return -code error -errorcode $::ERROR::UserCancel $partial
       }
     }
   } finally {

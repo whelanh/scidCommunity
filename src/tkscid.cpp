@@ -9196,6 +9196,22 @@ int sc_search_moves(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
 //      sc_search cql <filterOp> <stripSwitch> <silentSwitch> <cql>
 //      sc_search cql <cql>
 //      sc_filter search <base> <filter> cql <cql> [-filter <operation>]
+// strGetFilterOp() reads the first letter only and falls back to RESET, so a
+// unknown word would silently reset the filter. The generic form accepts the
+// names it documents and nothing else.
+static bool isFilterOpName(const char *s) {
+  const auto same = [](const char *text, const char *name) {
+    for (; *text != '\0' && *name != '\0'; ++text, ++name) {
+      if (tolower(static_cast<unsigned char>(*text)) != *name)
+        return false;
+    }
+    return *text == '\0' && *name == '\0';
+  };
+  if (s[0] != '\0' && s[1] == '\0')
+    return s[0] == '0' || s[0] == '1' || s[0] == '2';
+  return same(s, "and") || same(s, "or") || same(s, "reset");
+}
+
 int sc_search_cql(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
                   int argc, const char **argv, bool legacyForm) {
   ASSERT(dbase != nullptr && filter != nullptr);
@@ -9238,10 +9254,9 @@ int sc_search_cql(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
     silentSwitch = (argv[4][0] != '1');
   } else {
     for (int i = 3; i + 1 < argc; i += 2) {
-      if (strcmp(argv[i], "-filter") == 0)
-        filterOp = strGetFilterOp(argv[i + 1]);
-      else
+      if (strcmp(argv[i], "-filter") != 0 || !isFilterOpName(argv[i + 1]))
         return errorResult(ti, usageStr);
+      filterOp = strGetFilterOp(argv[i + 1]);
     }
   }
   if (query[0] == '\0')
