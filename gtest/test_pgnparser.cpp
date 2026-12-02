@@ -503,3 +503,64 @@ TEST(Test_PgnParser, TagPairs) {
     test(tmp_s, tmp_e, false);
   }
 }
+
+TEST(Test_PgnParser, MoveFullOfAnnotationSymbols) {
+  // A move can carry at most MAX_NAGS annotation symbols. The extra ones are
+  // dropped with a message that names the move: they are not malformed, so the
+  // game must not spend its error budget nor lose the moves that follow.
+  const char *pgn =
+      "[Event \"Move full of symbols\"]\n"
+      "1. e4 $140 $141 $142 $143 $144 $145 $146 $147 $148 e5\n"
+      "2. Nf3 Nc6 3. Bb5 $150 $151 $152 $153 $154 $155 $156 $157 a6 4. Ba4 *\n";
+
+  Game game;
+  PgnParseLog parseLog;
+  ASSERT_TRUE(pgnParseGame(pgn, std::strlen(pgn), game, parseLog));
+
+  // One message per full move, naming the move and the first dropped symbol.
+  auto occurrences = [](const std::string &str, const std::string &sub) {
+    size_t n = 0;
+    for (auto pos = str.find(sub); pos != std::string::npos;
+         pos = str.find(sub, pos + sub.size()))
+      ++n;
+    return n;
+  };
+  EXPECT_EQ(2, occurrences(parseLog.log, "Too many annotation symbols"));
+  EXPECT_NE(std::string::npos, parseLog.log.find("on move 1: $147"));
+  EXPECT_NE(std::string::npos, parseLog.log.find("on move 3: $157"));
+  EXPECT_EQ(std::string::npos, parseLog.log.find("Invalid annotation symbol"));
+  EXPECT_EQ(std::string::npos, parseLog.log.find("ignored the part after"));
+
+  // The symbols that fit were kept.
+  game.MoveToPly(1);
+  auto nags = game.GetNags();
+  size_t nNags = 0;
+  while (nNags < MAX_NAGS && nags[nNags] != 0)
+    ++nNags;
+  EXPECT_EQ(MAX_NAGS - 1, nNags);
+
+  // The rest of the game is there.
+  game.MoveToStart();
+  game.SetPgnFormat(PGN_FORMAT_Plain);
+  game.ResetPgnStyle(PGN_STYLE_TAGS | PGN_STYLE_VARS | PGN_STYLE_COMMENTS);
+  std::string written = game.WriteToPGN(1024, true).first;
+  EXPECT_NE(std::string::npos, written.find("4.Ba4"));
+}
+
+TEST(Test_PgnParser, MalformedAnnotationSymbolSpendsTheErrorBudget) {
+  // A token that is not an annotation symbol keeps the "Invalid annotation
+  // symbol" message and still counts against the game's error budget.
+  const char *pgn = "[Event \"Malformed symbols\"]\n1. e4 $0 $256 $512 e5 2. Nf3 *\n";
+
+  Game game;
+  PgnParseLog parseLog;
+  ASSERT_FALSE(pgnParseGame(pgn, std::strlen(pgn), game, parseLog));
+
+  EXPECT_NE(std::string::npos, parseLog.log.find("Invalid annotation symbol: $0"));
+  EXPECT_NE(std::string::npos,
+            parseLog.log.find("Invalid annotation symbol: $256"));
+  EXPECT_NE(std::string::npos,
+            parseLog.log.find("ignored the part after the last error"));
+  EXPECT_EQ(std::string::npos,
+            parseLog.log.find("Too many annotation symbols"));
+}

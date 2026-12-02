@@ -28,6 +28,7 @@
 #include "pgn_lexer.h"
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 /**
@@ -41,6 +42,8 @@ class PgnVisitor {
 	std::vector<std::pair<size_t, std::string>> errors_;
 	size_t linenum_ = 0;
 	int nErrorsAllowed_ = 2;
+	/// Ply and variation depth of the last move reported as full of NAGs.
+	std::pair<unsigned, unsigned> nagCapacityReported_{~0u, ~0u};
 
 	using TView = std::pair<const char*, const char*>;
 	friend struct PgnParseLog;
@@ -101,10 +104,29 @@ public:
 			return true;
 
 		auto nag_code = game_parseNag(token);
-		if (nag_code == 0 || game.AddNag(nag_code) != OK)
+		if (nag_code == 0)
 			return logErr("Invalid annotation symbol: ", token);
 
-		return true;
+		if (game.AddNag(nag_code) != ERROR_GameFull)
+			return true;
+
+		// The move already carries the maximum number of annotation symbols.
+		// The token is not malformed, so report the first dropped symbol of
+		// each move through the non-fatal path and keep parsing: spending the
+		// error budget would discard the rest of an otherwise valid game.
+		auto ply = game.GetCurrentPly();
+		auto depth = game.GetVarLevel();
+		if (nagCapacityReported_.first == ply &&
+		    nagCapacityReported_.second == depth)
+			return true;
+		nagCapacityReported_ = {ply, depth};
+
+		std::string msg = "Too many annotation symbols on move ";
+		msg += std::to_string(ply ? (ply + 1) / 2
+		                          : game.currentPos()->GetFullMoveCount());
+		msg += ": ";
+		msg.append(token.first, token.second);
+		return logWarning(msg.c_str());
 	}
 
 	void visitPGN_ResultFinal(char resultCh) {
