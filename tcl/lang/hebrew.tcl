@@ -1636,7 +1636,7 @@ translate V DBColumnFile {File}
 # ====== TODO To be translated ======
 translate V DBColumnFolder {Folder}
 # ====== TODO To be translated ======
-translate V DBStatusOpen {Open — Database %s}
+translate V DBStatusOpen {Open #%s}
 # ====== TODO To be translated ======
 translate V DBStatusClosed {Not open}
 # ====== TODO To be translated ======

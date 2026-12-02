@@ -1636,7 +1636,7 @@ translate Q DBColumnFile {File}
 # ====== TODO To be translated ======
 translate Q DBColumnFolder {Folder}
 # ====== TODO To be translated ======
-translate Q DBStatusOpen {Open — Database %s}
+translate Q DBStatusOpen {Open #%s}
 # ====== TODO To be translated ======
 translate Q DBStatusClosed {Not open}
 # ====== TODO To be translated ======

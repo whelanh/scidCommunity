@@ -1650,7 +1650,7 @@ translate H DBColumnFile {File}
 # ====== TODO To be translated ======
 translate H DBColumnFolder {Folder}
 # ====== TODO To be translated ======
-translate H DBStatusOpen {Open — Database %s}
+translate H DBStatusOpen {Open #%s}
 # ====== TODO To be translated ======
 translate H DBStatusClosed {Not open}
 # ====== TODO To be translated ======

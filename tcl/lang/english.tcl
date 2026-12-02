@@ -1673,7 +1673,7 @@ translate E DBColumnGames {Games}
 translate E DBColumnMemory {Memory}
 translate E DBColumnFile {File}
 translate E DBColumnFolder {Folder}
-translate E DBStatusOpen {Open — Database %s}
+translate E DBStatusOpen {Open #%s}
 translate E DBStatusClosed {Not open}
 translate E DBSelectNone {No database selected}
 translate E DBSelectOne {%s (Database %s)}

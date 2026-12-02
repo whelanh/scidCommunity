@@ -27,19 +27,22 @@ file delete -force $dir
 file mkdir [file join $dir archive]
 set ::scidBasesDir $dir
 
-# Two databases in the folder, one of them also open, one in a subfolder.
+# Two databases in the folder, one of them also open, one in a subfolder, and a
+# PGN base: PGN files are databases too.
 sc_base create SCID5 [file join $dir alpha.si5]
 sc_base extra 1 description "Alpha Base"
 sc_base import 1 [file join $root tests tcl search_moves.pgn]
 sc_base create SCID5 [file join $dir archive beta.si5]
 sc_base close 2
+file copy [file join $root tests tcl search_moves.pgn] [file join $dir moves.pgn]
 
 set rows [::dbselect::Available]
 set alphaKey [::dbselect::CanonKey [file join $dir alpha.si5]]
 set betaKey [::dbselect::CanonKey [file join $dir archive beta.si5]]
+set pgnKey [::dbselect::CanonKey [file join $dir moves.pgn]]
 check "alpha is open" [expr {[dict get $rows $alphaKey open] > 0}] 1
 check "beta is not open" [dict get $rows $betaKey open] 0
-check "one row per file: the open alpha is not repeated" [dict size $rows] 3
+check "one row per file: the open alpha is not repeated" [dict size $rows] 4
 check "the description names the row" [dict get $rows $alphaKey name] "Alpha Base"
 check "a closed database is named by its file" [dict get $rows $betaKey name] beta
 check "its games come from the header" [dict get $rows $betaKey games] 0
@@ -48,6 +51,25 @@ check "an open database reports a measured footprint" [dict get $rows $alphaKey 
 check "a closed one reports an estimate" [dict get $rows $betaKey source] estimate
 check "a database with games estimates an index" \
     [expr {[dict get $rows $alphaKey memory] > 0}] 1
+
+# PGN bases: listed by the scan, formatted by the file name, and their counts
+# stay unknown until the search opens them - describe reads a header that a PGN
+# does not have.
+check "the PGN file is a row" [dict exists $rows $pgnKey] 1
+check "it is not open" [dict get $rows $pgnKey open] 0
+check "its format comes from the extension" [dict get $rows $pgnKey format] PGN
+check "its game count is unknown, not zero" [dict get $rows $pgnKey games] ""
+check "its memory is unknown" [dict get $rows $pgnKey memory] ""
+check "a PGN opens as the PGN base type" [::dbselect::FormatForFile [file join $dir moves.pgn]] PGN
+set pgnSelection [dict create kind databases paths [list [file join $dir moves.pgn]]]
+set wasCurrent [sc_base current]
+set resolved [::dbselect::Resolve $pgnSelection]
+check "a PGN selection resolves" [llength [dict get $resolved ids]] 1
+check "nothing failed" [llength [dict get $resolved failed]] 0
+check "the PGN base has its games" \
+    [expr {[sc_base numGames [lindex [dict get $resolved ids] 0]] > 0}] 1
+check "current database restored after opening it" [sc_base current] $wasCurrent
+sc_base close [lindex [dict get $resolved ids] 0]
 
 set one [dict create kind databases paths [list [file join $dir alpha.si5]]]
 check "summary of one" [::dbselect::Summary $one] "Alpha Base (Database 1)"

@@ -37,7 +37,7 @@ proc ::tr {tag args} {
         DBSelectMany { return "%s databases — %s not open" }
         DBSelectPicked { return "%s selected — %s not open" }
         SelectDatabases { return "Databases" }
-        DBStatusOpen { return "Open — Database %s" }
+        DBStatusOpen { return "Open #%s" }
         DBStatusClosed { return "Not open" }
         clipbase { return "Clipbase" }
         Database { return "Database" }
@@ -101,10 +101,10 @@ set tv $w.nb.databases.tree
 set openRow ""
 set fileRow ""
 foreach row [$tv children {}] {
-    if {[$tv set $row status] eq "Open — Database 1"} { set openRow $row }
+    if {[$tv set $row status] eq "Open #1"} { set openRow $row }
     if {[$tv set $row folder] eq "bases/"} { set fileRow $row }
 }
-check "an open row says which database" [expr {$openRow ne ""}]
+check "an open row says which slot it is" [expr {$openRow ne ""}]
 check "the clipbase is one row" [expr {[lsearch -exact [$tv children {}] "<clipbase>"] >= 0}]
 check "a file row is marked not open" \
     [expr {[$tv set $fileRow status] eq "Not open"}]
@@ -169,7 +169,37 @@ $combo set "Open pair"
 checkEq "delete asks first" [llength $::dialogs] 1
 checkEq "and the preset is gone" [llength [::dbselect::PresetNames]] 0
 
+puts "\n== the dialog belongs to the window that asked for it =="
+::dbselect::ClearSelection
+toplevel .owner
+wm geometry .owner 400x300+40+40
+set ownerSel [dict create kind databases paths [list "path1"]]
+set ::fired ""
+::dbselect::Open ownerSel -parent .owner -command {set ::fired 1}
+update idletasks
+checkEq "the dialog is a transient of the owner" [wm transient $w] .owner
+# Tick whatever is on the list and press OK: the callback is what redraws the
+# owner, so it must run after the selection, not when the dialog opened.
+checkEq "nothing has run yet" $::fired ""
+set firstRow [lindex [$tv children {}] 0]
+if {![llength [::dbselect::SelectedKeys]]} { ::dbselect::Toggle $firstRow }
+set wantPaths {}
+foreach k [::dbselect::SelectedKeys] { lappend wantPaths [dict get $::dbselect::rows $k path] }
+::dbselect::Accept
+update idletasks
+checkEq "OK runs the callback" $::fired 1
+checkEq "after the selection was written" [dict get $ownerSel paths] $wantPaths
+set ::fired ""
+::dbselect::Open ownerSel -parent .owner -command {set ::fired 1}
+update idletasks
+destroy $w
+update idletasks
+checkEq "a cancel runs no callback" $::fired ""
+destroy .owner
+
 puts "\n== OK writes the selection back =="
+::dbselect::Open selection
+update idletasks
 ::dbselect::ClearSelection
 set openKey [lindex [$tv children {}] 0]
 ::dbselect::Toggle $openKey

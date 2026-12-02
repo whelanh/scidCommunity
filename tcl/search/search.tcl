@@ -129,11 +129,12 @@ proc ::search::addTargetFrame {w args} {
 }
 
 # ::search::ChooseTarget_ w
-#   Opens the database selector on the window's current target and applies the
-#   result. The selector writes the selection itself, so a cancel changes nothing.
+#   Opens the database selector on the window's current target. The selector
+#   writes the selection itself and calls back when OK is pressed, so the window
+#   redraws after the choice, not before it - and a cancel changes nothing.
 proc ::search::ChooseTarget_ {w} {
-  ::dbselect::Open ::search::target_($w)
-  ::search::targetChanged_ $w
+  ::dbselect::Open ::search::target_($w) -parent $w \
+      -command [list ::search::targetChanged_ $w]
 }
 
 # ::search::targetPaths_ w

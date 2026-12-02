@@ -76,6 +76,8 @@ proc sc_filter {args} {
 
 # The search window builds its target with the shared selector.
 proc ::options.store {args} {}
+namespace eval ::utils {}
+proc ::utils::thousands {n args} { return $n }
 source [file join $root tcl dbselect.tcl]
 source [file join $root tcl search search.tcl]
 source [file join $root tcl search board.tcl]
@@ -110,6 +112,36 @@ set ::search::target_($w) [dict create kind databases \
 checkEq "two databases selected" [llength $::search::dbase_($w)] 2
 check "new-filter search is disabled for several databases" [$w.buttons.search_new instate disabled]
 check "ordinary search is enabled for several databases" [$w.buttons.search instate !disabled]
+
+puts "\n== the selector reports back to the window =="
+# The window used to be redrawn when the dialog opened, before anything was
+# chosen, so its summary was one choice stale and a cancel looked applied. The
+# selector now calls back on OK only.
+set summaryBefore [$w.refdb.summary cget -text]
+::search::ChooseTarget_ $w
+update idletasks
+check "the selector opens" [winfo exists .dbselect]
+checkEq "as a transient of the search window" [wm transient .dbselect] $w
+checkEq "the summary waits for OK" [$w.refdb.summary cget -text] $summaryBefore
+
+::dbselect::ClearSelection
+::dbselect::Toggle [::dbselect::CanonKey path1]
+::dbselect::Accept
+update idletasks
+checkEq "OK moves the window to the chosen database" $::search::dbase_($w) 1
+check "OK rewrites the summary" \
+    [expr {[$w.refdb.summary cget -text] ne $summaryBefore}]
+
+# A cancel leaves the window as it was.
+set summaryNow [$w.refdb.summary cget -text]
+::search::ChooseTarget_ $w
+update idletasks
+::dbselect::ClearSelection
+::dbselect::Toggle [::dbselect::CanonKey path12]
+destroy .dbselect
+update idletasks
+checkEq "a cancel changes nothing" $::search::dbase_($w) 1
+checkEq "and leaves the summary alone" [$w.refdb.summary cget -text] $summaryNow
 
 # Back to one database, which the rest of this harness searches.
 set ::search::target_($w) [dict create kind databases \

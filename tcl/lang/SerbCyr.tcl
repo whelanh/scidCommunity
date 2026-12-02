@@ -1676,7 +1676,7 @@ translate J DBColumnFile {File}
 # ====== TODO To be translated ======
 translate J DBColumnFolder {Folder}
 # ====== TODO To be translated ======
-translate J DBStatusOpen {Open — Database %s}
+translate J DBStatusOpen {Open #%s}
 # ====== TODO To be translated ======
 translate J DBStatusClosed {Not open}
 # ====== TODO To be translated ======

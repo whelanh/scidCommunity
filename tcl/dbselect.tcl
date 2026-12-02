@@ -18,6 +18,7 @@ namespace eval ::dbselect {
     variable rows {}
     variable selected
     variable targetVar ""
+    variable afterCommand ""
     variable win .dbselect
 }
 
@@ -75,6 +76,7 @@ proc ::dbselect::FormatForFile {path} {
     switch -- [string tolower [file extension $path]] {
         .si4 { return SCID4 }
         .si5 { return SCID5 }
+        .pgn { return PGN }
         ""   { return SCID5 }
     }
     return ""
@@ -85,7 +87,17 @@ proc ::dbselect::FormatLabel {path} {
     switch -- [string tolower [file extension $path]] {
         .si4 { return "Scid 4" }
         .si5 { return "Scid 5" }
+        .pgn { return "PGN" }
     }
+    return ""
+}
+
+# ::dbselect::BasesDir
+#   The folder the selector scans for databases, or "" when the program has no
+#   bases folder (a test harness, a stripped install): the open databases are
+#   still listed.
+proc ::dbselect::BasesDir {} {
+    if {[info exists ::scidBasesDir] && $::scidBasesDir ne ""} { return $::scidBasesDir }
     return ""
 }
 
@@ -93,7 +105,9 @@ proc ::dbselect::FormatLabel {path} {
 #   Where a database sits, relative to the bases folder when it is inside it.
 proc ::dbselect::Folder {path} {
     set dir [file dirname [file normalize $path]]
-    set base [file normalize $::scidBasesDir]
+    set base [::dbselect::BasesDir]
+    if {$base eq ""} { return $dir }
+    set base [file normalize $base]
     if {$dir eq $base} { return "bases/" }
     if {[string first "$base[file separator]" $dir] == 0} {
         return "bases/[string range $dir [expr {[string length $base] + 1}] end]/"
@@ -102,21 +116,26 @@ proc ::dbselect::Folder {path} {
 }
 
 # ::dbselect::Scan dir ?depth?
-#   Every Scid database under dir: this folder and, one level down, its
-#   subfolders. Hidden directories are skipped.
+#   Every Scid database and PGN database under dir: this folder and, one level
+#   down, its subfolders. Hidden directories are skipped. Rows are keyed by
+#   CanonKey, because a case-insensitive file system matches *.pgn and *.PGN
+#   with both patterns.
 proc ::dbselect::Scan {dir {depth 1}} {
     set found {}
     if {![file isdirectory $dir]} { return $found }
-    foreach pattern {*.si4 *.si5} {
-        lappend found {*}[lsort -dictionary [glob -nocomplain -directory $dir $pattern]]
+    foreach pattern {*.si4 *.si5 *.pgn *.PGN} {
+        foreach f [glob -nocomplain -directory $dir $pattern] {
+            dict set found [::dbselect::CanonKey $f] $f
+        }
     }
+    set out [lsort -dictionary [dict values $found]]
     if {$depth > 0} {
         foreach sub [lsort -dictionary [glob -nocomplain -directory $dir -types d *]] {
             if {[string index [file tail $sub] 0] eq "."} { continue }
-            lappend found {*}[::dbselect::Scan $sub [expr {$depth - 1}]]
+            set out [concat $out [::dbselect::Scan $sub [expr {$depth - 1}]]]
         }
     }
-    return $found
+    return $out
 }
 
 # ::dbselect::ExtraValue base tag
@@ -169,14 +188,16 @@ proc ::dbselect::Available {} {
     }
 
     # Then the bases folder: games and description come from the file itself.
-    foreach path [::dbselect::Scan $::scidBasesDir] {
+    foreach path [::dbselect::Scan [::dbselect::BasesDir]] {
         set key [::dbselect::CanonKey $path]
         if {[dict exists $rows $key]} { continue }
         if {[catch {sc_base describe $path} described]} {
+            # PGN bases carry no index to read before they are opened: the
+            # format comes from the file name, the game count is unknown.
             set fmt [::dbselect::FormatLabel $path]
-            set games 0
+            set games ""
             set desc ""
-            set memory 0
+            set memory ""
         } else {
             lassign $described fmt games desc
             set fmt [string map {Scid4 "Scid 4" Scid5 "Scid 5"} $fmt]
@@ -346,16 +367,22 @@ proc ::dbselect::CompareRows {a b} {
     return [string compare [dict get $::dbselect::rows $a file] [dict get $::dbselect::rows $b file]]
 }
 
-# ::dbselect::Open varName
+# ::dbselect::Open varName ?-parent window? ?-command script?
 #   The selector. On OK it writes a selection dict to varName:
 #       {kind databases paths {<path> ...}}
-proc ::dbselect::Open {varName} {
+#   and then runs -command, so the window that owns the target can redraw what
+#   it says. -parent makes the dialog a transient of that window: it stays in
+#   front of it instead of burying it, and hands the focus back when it closes.
+proc ::dbselect::Open {varName args} {
     variable win
     variable rows
     variable selected
+    array set o {-parent "" -command ""}
+    array set o $args
     if {[winfo exists $win]} { destroy $win }
 
     set ::dbselect::targetVar $varName
+    set ::dbselect::afterCommand $o(-command)
     set rows [::dbselect::Available]
     array unset selected
 
@@ -370,6 +397,9 @@ proc ::dbselect::Open {varName} {
     ::win::createDialog $win
     wm title $win "scidCommunity: [::tr DBSelectTitle]"
     wm minsize $win 720 380
+    if {$o(-parent) ne "" && [winfo exists $o(-parent)]} {
+        bind $win <Destroy> [list ::dbselect::AfterClose $o(-parent)]
+    }
 
     set nb [ttk::notebook $win.nb -padding 4]
     pack $nb -fill both -expand 1
@@ -440,9 +470,26 @@ proc ::dbselect::Open {varName} {
     }
 
     ::dbselect::Redraw
-    ::tk::PlaceWindow $win widget .
+    if {$o(-parent) ne "" && [winfo exists $o(-parent)]} {
+        # A transient dialog on its owner: it opens over the window that asked
+        # for it, and closing it does not leave that window buried.
+        wm transient $win $o(-parent)
+        ::tk::PlaceWindow $win widget $o(-parent)
+    } else {
+        ::tk::PlaceWindow $win widget .
+    }
     focus $tv
     grab $win
+}
+
+# ::dbselect::AfterClose parent
+#   The dialog went away - OK or Cancel. The window that owns the selection
+#   gets the focus back, whether or not the selection changed.
+proc ::dbselect::AfterClose {parent} {
+    if {[winfo exists $parent]} {
+        catch {raise $parent}
+        catch {focus -force $parent}
+    }
 }
 
 # ::dbselect::Redraw
@@ -467,18 +514,24 @@ proc ::dbselect::Redraw {} {
         set status [expr {$open
             ? [format [::tr DBStatusOpen] $open]
             : [::tr DBStatusClosed]}]
+        # A PGN base is not read before it is opened, so its game count and
+        # memory are unknown: an empty cell, not a zero that reads as empty.
         set games [dict get $rec games]
+        set gamesText [expr {$games eq "" ? "" : [::utils::thousands $games 100000]}]
+        set mem ""
+        if {[dict get $rec memory] ne ""} {
+            set mem [::dbselect::Bytes [dict get $rec memory]]
+            if {[dict get $rec source] eq "estimate"} { set mem "\u2248 $mem" }
+        }
         set file [dict get $rec file]
         if {[dict get $rec format] eq "memory"} {
             set file [expr {$file eq "<clipbase>" ? [::tr clipbase] : "-"}]
         } else {
             set file "[file tail $file]  ([dict get $rec format])"
         }
-        set mem [::dbselect::Bytes [dict get $rec memory]]
-        if {[dict get $rec source] eq "estimate"} { set mem "\u2248 $mem" }
         $tv insert {} end -id $key -image [expr {$on ? $::dbselect::imgOn : $::dbselect::imgOff}] \
             -values [list [dict get $rec name] $status \
-                        [::utils::thousands $games 100000] $mem $file [dict get $rec folder]]
+                        $gamesText $mem $file [dict get $rec folder]]
     }
 
     set text [expr {$selectedCount == 0
@@ -526,7 +579,8 @@ proc ::dbselect::ClearSelection {} {
 }
 
 # ::dbselect::Accept
-#   Write the selection to the caller's variable and remember it as the default.
+#   Write the selection to the caller's variable, remember it as the default,
+#   close, and tell the caller the selection changed.
 proc ::dbselect::Accept {} {
     variable win
     variable rows
@@ -538,7 +592,12 @@ proc ::dbselect::Accept {} {
     set selection [dict create kind databases paths $paths]
     set ::dbselect::lastSelection $selection
     uplevel #0 [list set $::dbselect::targetVar $selection]
+    # Read before the window is destroyed: the <Destroy> binding runs first.
+    set cmd $::dbselect::afterCommand
+    set ::dbselect::afterCommand ""
     destroy $win
+    if {$cmd ne ""} { uplevel #0 $cmd }
+    return
 }
 
 # ::dbselect::PromptSavePreset

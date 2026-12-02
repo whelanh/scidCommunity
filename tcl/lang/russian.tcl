@@ -1649,7 +1649,7 @@ translate R DBColumnFile {File}
 # ====== TODO To be translated ======
 translate R DBColumnFolder {Folder}
 # ====== TODO To be translated ======
-translate R DBStatusOpen {Open — Database %s}
+translate R DBStatusOpen {Open #%s}
 # ====== TODO To be translated ======
 translate R DBStatusClosed {Not open}
 # ====== TODO To be translated ======
