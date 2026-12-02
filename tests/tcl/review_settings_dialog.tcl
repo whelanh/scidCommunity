@@ -201,17 +201,49 @@ checkEq "its ceiling is the preset's MultiPV" [$w3.f.vvar_lines cget -to] 4
 destroy $w3
 set ::engineCfgAnswer {}
 
-# The time cap is the preset's now, with no row of its own: the read-only note
-# under the fields is where the pass's cap (with its depth and lines) appears.
+# The note is the pass's own numbers: threads, hash, lines, depth and cap, all
+# from ::review::effective, so a preset that reserves 64 threads and a 110000 MB
+# table is shown as the share the pass is allowed to take.
 puts "\nthe preset's numbers, read-only"
-set ::engineCfgAnswer {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{MultiPV 3 spin 1 1 10}} {depth 30 movetime 900}}
+set ::engineCfgAnswer {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+    {{Threads 64 integer 1 1 128} {Hash 110000 spin 16 1 4096} {MultiPV 3 spin 1 1 10}} \
+    {depth 30 movetime 900}}
 set w5 [::enginewin::reviewSettings 1]
 check "the read-only note is there" [winfo exists $w5.f.preset]
-checkEq "and names the pass's lines, depth and cap" \
+checkEq "and names the pass's threads, hash, lines, depth and cap" \
     [$w5.f.preset cget -text] \
-    {Lines 3, Depth 30, Time cap (ms): 900 (from engine preset)}
-checkEq "with no cap row to edit" [winfo exists $w5.f.vmovetime] 0
+    {Threads 8, Hash 512 MB, Lines 3, Depth 30, Time cap (ms): 900 (from engine preset)}
+check "it shows the cap, not the preset's full reservation" \
+    [expr {[string first {Threads 64} [$w5.f.preset cget -text]] < 0 &&
+           [string first 110000 [$w5.f.preset cget -text]] < 0}]
+check "and names the preset as where they come from" \
+    [string match {* \(from engine preset\)} [$w5.f.preset cget -text]]
+# No control on this dialog can override any of them: the note is a label, and
+# the dialog's own setting list does not name the three keys at all.
+foreach gone {mpv depth movetime} {
+    checkEq "there is no $gone row" [winfo exists $w5.f.v$gone] 0
+    checkEq "and $gone is not one of the dialog's settings" \
+        [lsearch -exact [::reviewui::settingKeys] $gone] -1
+}
+checkEq "the note is a label, not an entry" [winfo class $w5.f.preset] TLabel
 destroy $w5
+
+# What Configure Engines writes is what the next open shows: the note is resolved
+# from the preset when the dialog is built, not captured with the window.
+# ::enginelimits::saveFor is the writer the Limits editor uses, so this is the
+# path a save in Configure Engines takes.
+puts "\na save in Configure Engines reaches the next open"
+proc ::enginecfg::save {enginecfg {force_write false}} {
+    set ::engineCfgAnswer $enginecfg
+    return [lindex $enginecfg 0]
+}
+checkEq "the Limits editor saves a new depth" \
+    [::enginelimits::saveFor Stockfish [dict create depth 40]] 1
+set w8 [::enginewin::reviewSettings 1]
+checkEq "and the next open's note carries it" \
+    [$w8.f.preset cget -text] \
+    {Threads 8, Hash 512 MB, Lines 3, Depth 40, Time cap (ms): 900 (from engine preset)}
+destroy $w8
 set ::engineCfgAnswer {}
 
 # The coach row opens on what was stored, and turning it on is stored by OK like

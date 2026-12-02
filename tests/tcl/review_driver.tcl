@@ -41,6 +41,10 @@ source [file join $root tcl tools comment_colors.tcl]
 # A verdict is stored inside the review's colour span; the tests spell that out.
 proc verdict {text} { return [::commentcolors::wrapReview $text] }
 source [file join $root tcl tools game_review.tcl]
+# ::reviewui::presetNote is the read-only line Review Settings shows; the note it
+# prints has to be the numbers this harness sends to the engine, not a second
+# calculation, so the module is loaded here too.
+source [file join $root tcl tools review_ui.tcl]
 source [file join $root tcl tools review_driver.tcl]
 # The cloud pre-pass and its two dependencies: review_cloud names a position's
 # FEN through ::chessboard and asks ::lichess_eval for the transport. Sourced so
@@ -159,6 +163,52 @@ set modest {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{Threads 4} {Hash 128}}
 checkEq "and one below both keeps its hash" \
     [dict get [::review::effective $modest] hash] 128
 ::review::reset
+
+# The read-only note Review Settings shows is built from ::review::effective, the
+# same resolver configure() sends its SetOptions from, so its figures are the
+# pass's own rather than the preset's reservation. The dialog surface is
+# tests/tcl/review_settings_dialog.tcl; here the numbers the note prints are
+# pinned against the resolver the driver reads.
+#
+# The note's words come from the language files in the app, and ::reviewui::tr
+# answers the key itself when there are none. The two templates it needs are
+# supplied for this section so its text can be compared exactly, then removed so
+# the rest of the harness sees what an untranslated run sees.
+proc ::tr {key args} {
+    switch -- $key {
+        ReviewFromPreset { return {%s (from engine preset)} }
+        ReviewMovetime   { return {Time cap (ms)} }
+        default          { return $key }
+    }
+}
+puts "\nthe note the dialog shows is the pass's own"
+set noted {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+    {{Threads 8} {Hash 256} {MultiPV 3}}}
+checkEq "threads, hash, lines and the pass's depth, from the preset" \
+    [::reviewui::presetNote $noted] \
+    {Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine preset)}
+check "the note names the preset as the source" \
+    [string match {* (from engine preset)} [::reviewui::presetNote $noted]]
+checkEq "a preset sized for an interactive search is shown as the pass's share" \
+    [::reviewui::presetNote $huge] \
+    {Threads 8, Hash 512 MB, Lines 2, Depth 18 (from engine preset)}
+checkEq "a preset below both ceilings is shown as it is" \
+    [::reviewui::presetNote $modest] \
+    {Threads 4, Hash 128 MB, Lines 2, Depth 18 (from engine preset)}
+checkEq "the preset's Limits are the note's depth and cap" \
+    [::reviewui::presetNote {Deep /x {} {} 0 0 {} 1 {{MultiPV 3}} {depth 30 movetime 900}}] \
+    {Lines 3, Depth 30, Time cap (ms): 900 (from engine preset)}
+# There is no review-side number left for the note to disagree with: neither the
+# defaults nor the dialog's setting list carries a lines, depth or cap key.
+checkEq "the review's defaults hold no copy of the preset's numbers" \
+    [list [dict exists [::review::defaults] mpv] \
+          [dict exists [::review::defaults] depth] \
+          [dict exists [::review::defaults] movetime]] {0 0 0}
+checkEq "and the dialog's setting list names none of them" \
+    [list [lsearch -exact [::reviewui::settingKeys] mpv] \
+          [lsearch -exact [::reviewui::settingKeys] depth] \
+          [lsearch -exact [::reviewui::settingKeys] movetime]] {-1 -1 -1}
+rename ::tr {}
 
 puts "\nthe pre-pass switch is the engine's"
 
@@ -340,6 +390,14 @@ check "the pass takes only its share of the threads" [string match {*Threads 8*}
 check "and only a table it can use" [string match {*Hash 512*} $opt]
 check "the preset's own numbers never reach the second engine" \
     [expr {![string match {*Threads 64*} $opt] && ![string match {*Hash 110000*} $opt]}]
+# The note Review Settings shows prints the numbers configure() sent: the same
+# ::review::effective dict, so the dialog cannot promise a figure the pass does
+# not run with.
+set passEff [::review::effective $huge]
+check "the note's threads are the ones the pass was sent" \
+    [string match "*Threads [dict get $passEff threads]*" $opt]
+check "and the note's hash" \
+    [string match "*Hash [dict get $passEff hash]*" $opt]
 feed InfoBestMove {}
 pump
 
