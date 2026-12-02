@@ -4051,6 +4051,7 @@ puts "\na finished review notifies the board exactly once"
 # window back, so the count is the defect, not the redraw.
 fakeBoard {e2e4 e7e5 g1f3 b8c6}
 ::review::reset
+unset -nocomplain ::reviewopt(verifier)
 set ::notified {}
 set ::events {}
 checkEq "a full pass starts from the window" [pressReview 1] 1
