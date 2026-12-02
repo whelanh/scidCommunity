@@ -50,6 +50,9 @@ public:
 	explicit Filter(gamenumT size)
 	    : size_(size), nonzero_(size), capacity_(0) {}
 
+	/// Bytes held by the filter (one byte per game).
+	size_t memory() const { return capacity_; }
+
 	void Init(gamenumT size) {
 		data_ = nullptr;
 		nonzero_ = size_ = size;

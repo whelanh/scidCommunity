@@ -131,7 +131,9 @@ proc keyboardShortcuts {w} {
 		::showVars
 	}
 
-	# Change current database
+	# Change current database. The shortcuts address the first nine slots only
+	# (Control-Key-10 is not a key); databases opened beyond them are reached
+	# through the Switcher window and the Database menu.
 	set totalBaseSlots [sc_info limit bases]
 	for {set i 1} { $i <= $totalBaseSlots} {incr i} {
 		bind $w <Control-Key-$i> "::file::SwitchToBase $i"

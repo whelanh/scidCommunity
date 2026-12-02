@@ -109,6 +109,14 @@ public:
 	 */
 	void prepareForChanges() { th_interrupt(); }
 
+	/// Bytes held by the sort cache: the game map, plus the key cache when it
+	/// has been built.
+	size_t memory() const {
+		size_t res = fullMap_ ? nGames_ * sizeof(gamenumT) : 0;
+		if (key_) res += nGames_ * sizeof(uint64_t);
+		return res;
+	}
+
 	/**
 	 * Retrieve the sorted list of games' ids.
 	 * The behavior of this function is similar to the mySQL statement:

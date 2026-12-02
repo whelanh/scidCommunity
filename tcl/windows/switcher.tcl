@@ -517,7 +517,7 @@ proc ::windows::switcher::rememberPgnType {baseNum type} {
 
 proc changeBaseType {baseNum} {
   global temp_dbtype ::windows::switcher::base_types numBaseTypeIcons
-  if {$baseNum > [sc_info limit bases]} { return }
+  if {![sc_base inUse $baseNum]} { return }
   set temp_dbtype [getBaseType $baseNum]
   if {$temp_dbtype >= $numBaseTypeIcons} { set temp_dbtype 0 }
   set w .btypeWin
