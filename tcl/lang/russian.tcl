@@ -1630,6 +1630,48 @@ translate R BoardSearch {Поиск позиции}
 translate R FilterOperation {Действия над текущим фильтром:}
 translate R SearchAllOpenDatabases {Все открытые базы данных}
 translate R SearchAllSkipped {Поиск остановился после ошибки. %d открытые базы данных не были найдены.}
+# ====== TODO To be translated ======
+translate R SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate R DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate R SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate R DBColumnName {Name}
+# ====== TODO To be translated ======
+translate R DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate R DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate R DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate R DBColumnFile {File}
+# ====== TODO To be translated ======
+translate R DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate R DBStatusOpen {Open — Database %s}
+# ====== TODO To be translated ======
+translate R DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate R DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate R DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate R DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate R DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate R DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate R DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate R DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate R DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate R DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate R DBPresetDelete {Delete the preset "%s"?}
 translate R SearchResultGone {Партия, из которой получен этот результат, больше не находится в этой базе.}
 translate R FilterAnd {И (ограничивающий фильтр)}
 translate R FilterOr {ИЛИ (добавить к фильтру)}

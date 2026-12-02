@@ -1662,6 +1662,29 @@ translate E BoardSearch {Board Search}
 translate E FilterOperation {Operation on current filter:}
 translate E SearchAllOpenDatabases {All open databases}
 translate E SearchAllSkipped {The search stopped after an error. %d open database(s) were not searched.}
+
+# Choosing the databases a search runs on:
+translate E SelectDatabases {Databases}
+translate E DBSelectTitle {Databases to search}
+translate E SelectDBPreset {Preset:}
+translate E DBColumnName {Name}
+translate E DBColumnStatus {Status}
+translate E DBColumnGames {Games}
+translate E DBColumnMemory {Memory}
+translate E DBColumnFile {File}
+translate E DBColumnFolder {Folder}
+translate E DBStatusOpen {Open — Database %s}
+translate E DBStatusClosed {Not open}
+translate E DBSelectNone {No database selected}
+translate E DBSelectOne {%s (Database %s)}
+translate E DBSelectOneClosed {%s (not open)}
+translate E DBSelectMany {%s databases — %s not open}
+translate E DBSelectPicked {%s selected — %s not open}
+translate E DBSelectSearchMany {Searching %s databases' filters.}
+translate E DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+translate E DBPresetReplace {A preset with this name exists — Save replaces it.}
+translate E DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+translate E DBPresetDelete {Delete the preset "%s"?}
 translate E SearchResultGone {The game this result came from is no longer in that database.}
 translate E FilterAnd {AND (Restrict filter)}
 translate E FilterOr {OR (Add to filter)}

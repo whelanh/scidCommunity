@@ -1091,14 +1091,32 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is the exception: it also finds comments inside variations.
   </p>
   
-  <h3><name AllDatabases>Searching all open databases</name></h3>
+  <h3><name AllDatabases>Choosing the databases to search</name></h3>
   <p>
-  Every search window has a <b>database</b> selector at the top. It normally
-  names one open database, and the search runs on that database's filter.
-  Choose <b>All open databases</b> and the same search runs on every open
-  database instead: each one is searched against its own filter, and the
-  <b>AND</b>, <b>OR</b> or <b>IGNORE</b> choice applies to each of them
-  separately, so no search ever mixes one database's games into another's.
+  Every search window has a <b>Databases...</b> button at the top, with a line
+  saying what the window will search. The button opens the selector, which
+  lists every database in your bases folder - open or not - together with the
+  databases you already have open and the Clipbase. A database that is open is
+  marked with the number it has in the <b>Database</b> menu; one that is not
+  open says so, and is opened when you press <b>Search</b>, not while you are
+  looking at the list. The <b>File</b> column carries the format, so a Scid 4
+  and a Scid 5 copy of the same database are two rows; the <b>Folder</b> column
+  says where the file sits inside your bases folder.
+  </p>
+  <p>
+  Tick as many databases as you like. The search then runs on each of them,
+  against each one's own filter, and the <b>AND</b>, <b>OR</b> or
+  <b>IGNORE</b> choice applies to each of them separately, so no search ever
+  mixes one database's games into another's. <b>All open</b> ticks every
+  database that is already open; <b>Clear</b> unticks everything, and OK is
+  unavailable while nothing is ticked.
+  </p>
+  <p>
+  The <b>Preset</b> row above the list saves a selection under a name - the
+  name starts as the databases' names joined with " + " - and brings it back
+  later. Saving under a name that already exists replaces that preset, and
+  <b>Delete</b> removes one. The last selection you used comes back the next
+  time a search window opens, whether it named one database or several.
   </p>
   <p>
   A database's result is published only once that database's own search has
@@ -1106,16 +1124,27 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   searched keep their new filter and the rest keep the filter they had. The
   line above the buttons says which database is being searched, and a message
   reports how many databases were left unsearched when a search fails (not
-  when you press <b>Stop</b>).
+  when you press <b>Stop</b>) or could not be opened.
   </p>
   <p>
-  The database selector and the filter operation work the same way in the
-  board, header, moves, <a CQL>CQL</a> and material windows. The
-  <a Searches CommentsSearch>Comments</a> window has a database selector but no
-  filter operation, because a comment search reports the games it found instead
-  of changing a filter. Its results keep the database they were found in, and
+  The selector and the filter operation work the same way in the board,
+  header, moves, <a CQL>CQL</a> and material windows. The
+  <a Searches CommentsSearch>Comments</a> window has a selector but no filter
+  operation, because a comment search reports the games it found instead of
+  changing a filter. Its results keep the database they were found in, and
   jumping to one that a database has since renumbered says so rather than
   opening another game.
+  </p>
+
+  <h3><name DatabaseMemory>Memory used by open databases</name></h3>
+  <p>
+  There is no limit on how many databases can be open, so the
+  <a Switcher>Switcher</a> window (<b>Ctrl+D</b>) shows what each one costs, and
+  the selector shows the same figure beside every open database. An open
+  database keeps its whole index in memory - about 56 bytes per game, so three
+  million games are roughly 170 MB before names and filters - and every filter
+  takes another byte per game. Close the databases you are not working with if
+  memory runs short; the selector opens one again when a search needs it.
   </p>
 
   <h3><name Board>Search: Current Board</name></h3>
@@ -6003,9 +6032,9 @@ set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
   </p>
 
   <p>
-  The window's database selector names the database the query runs on, or
-  <b>All open databases</b> to run it on every open database: each query
-  result is published into the filter of the database it was run on. The
+  The window's <b>Databases...</b> button names the databases the query runs
+  on - see <a Searches AllDatabases>choosing the databases to search</a>: each
+  query result is published into the filter of the database it was run on. The
   <b>AND</b>, <b>OR</b> and <b>IGNORE</b> choice combines the result with that
   database's filter, exactly as it does in the other search windows - see
   <a Searches AllDatabases>searching all open databases</a>. The line under the

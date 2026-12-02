@@ -106,13 +106,18 @@ proc ::search::comments::Open {} {
 #   Says in the status line what the next search will run on.
 proc ::search::comments::describe {} {
     variable win
-    set db $::search::dbase_($win)
-    if {$db eq "all"} {
-        $win.status configure -text "Searching every open database's filter."
+    set dbs $::search::dbase_($win)
+    if {[llength $dbs] == 0} {
+        $win.status configure -text [::tr DBSelectNone]
         return
     }
+    if {[llength $dbs] > 1} {
+        $win.status configure -text [format [::tr DBSelectSearchMany] [llength $dbs]]
+        return
+    }
+    set db [lindex $dbs 0]
     if {[catch { lassign [sc_filter sizes $db dbfilter] n }]} {
-        $win.status configure -text "No database is open."
+        $win.status configure -text [::tr DBSelectNone]
         return
     }
     $win.status configure -text \

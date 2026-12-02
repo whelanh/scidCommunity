@@ -1620,6 +1620,48 @@ translate T BoardSearch {Pano Arama}
 translate T FilterOperation {Mevcut filtrede çalışma:}
 translate T SearchAllOpenDatabases {Tüm açık veritabanları}
 translate T SearchAllSkipped {Bir hatanın ardından arama durduruldu. %d açık veritabanları aranmadı.}
+# ====== TODO To be translated ======
+translate T SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate T DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate T SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate T DBColumnName {Name}
+# ====== TODO To be translated ======
+translate T DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate T DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate T DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate T DBColumnFile {File}
+# ====== TODO To be translated ======
+translate T DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate T DBStatusOpen {Open — Database %s}
+# ====== TODO To be translated ======
+translate T DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate T DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate T DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate T DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate T DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate T DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate T DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate T DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate T DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate T DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate T DBPresetDelete {Delete the preset "%s"?}
 translate T SearchResultGone {Bu sonucun geldiği oyun artık o veritabanında değil.}
 translate T FilterAnd {VE (Filtreyi kısıtla)}
 translate T FilterOr {VEYA (Filtreye ekle)}

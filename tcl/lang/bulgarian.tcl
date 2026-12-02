@@ -1657,6 +1657,48 @@ translate g BoardSearch {Търсене на борда}
 translate g FilterOperation {Операция на текущия филтър:}
 translate g SearchAllOpenDatabases {Всички отворени бази данни}
 translate g SearchAllSkipped {Търсенето спря след грешка. %d отворени бази данни не бяха търсени.}
+# ====== TODO To be translated ======
+translate g SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate g DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate g SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate g DBColumnName {Name}
+# ====== TODO To be translated ======
+translate g DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate g DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate g DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate g DBColumnFile {File}
+# ====== TODO To be translated ======
+translate g DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate g DBStatusOpen {Open — Database %s}
+# ====== TODO To be translated ======
+translate g DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate g DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate g DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate g DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate g DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate g DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate g DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate g DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate g DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate g DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate g DBPresetDelete {Delete the preset "%s"?}
 translate g SearchResultGone {Партията, от която идва този резултат, вече не е в тази база данни.}
 translate g FilterAnd {И (ограничен филтър)}
 translate g FilterOr {ИЛИ (Добавяне към филтъра)}

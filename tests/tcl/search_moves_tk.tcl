@@ -37,11 +37,17 @@ proc ::win::createDialog {w {y 10}} { toplevel $w }
 proc ::setTitle {w title} { wm title $w $title }
 namespace eval ::file {}
 proc ::file::BaseName {id} { return "Base $id" }
-proc sc_base {command} {
+proc sc_base {command args} {
     switch -- $command {
-        current { return 1 }
-        list { return {1 12} }
-        default { error "Unexpected sc_base call: $command" }
+        current  { return 1 }
+        list     { return {1 12} }
+        filename { return "path[lindex $args 0]" }
+        inUse    { return 1 }
+        numGames { return 0 }
+        extra    { return {} }
+        memory   { return {index 0 names 0 filters 0 sortCaches 0 total 0} }
+        describe { error "not a database file" }
+        default  { error "Unexpected sc_base call: $command" }
     }
 }
 proc autoscrollBars {axis parent canvas} {
@@ -68,6 +74,9 @@ proc sc_filter {args} {
     return ""
 }
 
+# The search window builds its target with the shared selector.
+proc ::options.store {args} {}
+source [file join $root tcl dbselect.tcl]
 source [file join $root tcl search search.tcl]
 source [file join $root tcl search board.tcl]
 
@@ -88,16 +97,25 @@ checkEq "mate not required by default" $::search::movesOptMate_ 0
 checkEq "the entry starts empty" $::search::movesOptText_ ""
 
 puts "\n== search target =="
-set box $w.refdb.lb
-checkEq "last database option is all open databases" [lindex [$box cget -values] end] SearchAllOpenDatabases
-$box current 2
-event generate $box <<ComboboxSelected>>
-checkEq "selecting all sets the search target" $::search::dbase_($w) all
-check "new-filter search is disabled for all databases" [$w.buttons.search_new instate disabled]
-check "ordinary search is enabled for all databases" [$w.buttons.search instate !disabled]
-$box current 1
-event generate $box <<ComboboxSelected>>
-checkEq "switching back selects the individual database" $::search::dbase_($w) 12
+check "the selector button is there" [winfo exists $w.refdb.choose]
+check "the summary says what the window searches" [expr {[$w.refdb.summary cget -text] ne ""}]
+checkEq "the window starts on one database" [llength $::search::dbase_($w)] 1
+check "new-filter search is enabled for one database" [$w.buttons.search_new instate !disabled]
+
+# Two databases: the target is a list, and "Search (new filter)" has no single
+# list to own the result.
+set ::search::target_($w) [dict create kind databases \
+    paths [list [::dbselect::PathOf 1] [::dbselect::PathOf 12]]]
+::search::targetChanged_ $w
+checkEq "two databases selected" [llength $::search::dbase_($w)] 2
+check "new-filter search is disabled for several databases" [$w.buttons.search_new instate disabled]
+check "ordinary search is enabled for several databases" [$w.buttons.search instate !disabled]
+
+# Back to one database, which the rest of this harness searches.
+set ::search::target_($w) [dict create kind databases \
+    paths [list [::dbselect::PathOf 12]]]
+::search::targetChanged_ $w
+checkEq "one database selected again" $::search::dbase_($w) 12
 check "new-filter search is re-enabled for one database" [$w.buttons.search_new instate !disabled]
 
 puts "\n== a pasted line of notation becomes a move list =="

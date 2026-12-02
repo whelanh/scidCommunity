@@ -12,11 +12,21 @@ proc check {label got expected} {
     puts "  ok   $label"
 }
 
+# The selector's "All open", applied without opening the dialog: the window's
+# target is the list of files every open database was opened from.
 proc selectAll {w} {
-    set box $w.refdb.lb
-    $box current [lsearch -exact [$box cget -values] [tr SearchAllOpenDatabases]]
-    event generate $box <<ComboboxSelected>>
-    check "all databases selected in $w" $::search::dbase_($w) all
+    set paths {}
+    foreach base [sc_base list] { lappend paths [::dbselect::PathOf $base] }
+    set ::search::target_($w) [dict create kind databases paths $paths]
+    ::search::targetChanged_ $w
+    check "every open database selected in $w" \
+        [llength $::search::dbase_($w)] [llength [sc_base list]]
+}
+
+proc selectOne {w base} {
+    set ::search::target_($w) [dict create kind databases \
+        paths [list [::dbselect::PathOf $base]]]
+    ::search::targetChanged_ $w
 }
 
 proc counts {} {
@@ -199,7 +209,7 @@ puts "\n== a failed invert search is reported ==\n"
 # the failure still has to reach the user.
 ::search::header
 set w .wnd_HeaderSearch
-set ::search::dbase_($w) $first
+selectOne $w $first
 set ::search::filterOp_($w) reset
 set ::sWhite Beta
 set ::sIgnoreCol Yes
@@ -313,7 +323,7 @@ puts "\n== an OR search does not pre-mark the games it has not examined ==\n"
 sc_filter reset $first dbfilter empty
 ::search::material
 set w .sm
-set ::search::dbase_($w) $first
+selectOne $w $first
 set ::search::filterOp_($w) or
 foreach p {wq bq wr br wb bb wn bn wm bm wp bp} {
     set pMin($p) 0
@@ -408,7 +418,7 @@ check "and loads the game it names" [sc_game number] [$tv set $target game]
 # with the window, or the next database change refreshes a window that is gone.
 # The search above selected every database; name a single one, because that is
 # the entry a database change looks for.
-set ::search::dbase_($w) $first
+selectOne $w $first
 destroy $w
 check "the closed window left nothing registered" \
     [info exists ::search::dbase_($w)] 0
@@ -459,12 +469,14 @@ destroy $w
 
 ::search::material
 set w .sm
-set ::search::dbase_($w) $first
+selectOne $w $first
 destroy $w
+set ::dbselect::lastSelection [dict create kind databases \
+    paths [list [::dbselect::PathOf $first]]]
 ::search::material
 set w .sm
-check "reopening the Material dialog starts from the current database" \
-    $::search::dbase_($w) [sc_base current]
+check "a new window starts from the remembered selection" \
+    $::search::dbase_($w) $first
 destroy $w
 
 check "no search errors" $dialogs {}

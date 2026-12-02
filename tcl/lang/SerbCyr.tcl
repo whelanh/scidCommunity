@@ -1657,6 +1657,48 @@ translate J BoardSearch {Боард Сеарцх}
 translate J FilterOperation {Рад на тренутном филтеру:}
 translate J SearchAllOpenDatabases {Све отворене базе података}
 translate J SearchAllSkipped {Претрага је прекинута након грешке. %d отворене базе података нису претражене.}
+# ====== TODO To be translated ======
+translate J SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate J DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate J SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate J DBColumnName {Name}
+# ====== TODO To be translated ======
+translate J DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate J DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate J DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate J DBColumnFile {File}
+# ====== TODO To be translated ======
+translate J DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate J DBStatusOpen {Open — Database %s}
+# ====== TODO To be translated ======
+translate J DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate J DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate J DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate J DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate J DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate J DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate J DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate J DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate J DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate J DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate J DBPresetDelete {Delete the preset "%s"?}
 translate J SearchResultGone {Партија из које потиче овај резултат више није у тој бази података.}
 translate J FilterAnd {И (Ограничи филтер)}
 translate J FilterOr {ИЛИ (Додај у филтер)}

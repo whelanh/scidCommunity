@@ -655,6 +655,36 @@ proc ::windows::switcher::Open {{w .baseWin}} {
   bind $w <F1> { helpWindow Switcher }
 }
 
+set ::windows::switcher::nTiles 0
+
+# One tile per open database. The pool grows past the nine slots the shortcuts
+# address, so a tile is made when a database first needs one.
+proc ::windows::switcher::CreateTile {w i} {
+  set f [ttk::frame $w.c.f$i]
+  $w.c create window 0 0 -window $w.c.f$i -anchor nw -tag tag$i
+  incr ::windows::switcher::nTiles
+
+  ttk::label $f.img -image dbt0 -style fieldbg.TLabel
+  ttk::label $f.name -width 12 -anchor w -font font_Small -style fieldbg.TLabel
+  ttk::label $f.ngames -text "0" -width 12 -anchor e -font font_Tiny -style fieldbg.TLabel
+  ttk::label $f.mem -text "" -width 12 -anchor e -font font_Tiny -style fieldbg.TLabel
+  grid $f.img -row 0 -column 0 -rowspan 3 -sticky news
+  grid $f.name -row 0 -column 1 -sticky news
+  grid $f.ngames -row 1 -column 1 -sticky news
+  grid $f.mem -row 2 -column 1 -sticky news
+  grid rowconfigure $f 0 -weight 1
+
+  foreach win {"" .img .name .ngames .mem} {
+    bind $f$win <ButtonPress-1> [list ::windows::switcher::pressMouseEvent $i $w]
+    bind $f$win <ButtonRelease-1> [list ::windows::switcher::releaseMouseEvent $i %X %Y $w]
+  }
+
+  menu $f.menu -tearoff 0
+  foreach win {"" .img .name .ngames .mem} {
+    bind $f$win <ButtonPress-$::MB3> "::windows::switcher::popupmenu $i $f %X %Y"
+  }
+}
+
 proc ::windows::switcher::Create {{w}} {
   ttk::frame $w.border
   grid $w.border -sticky news
@@ -665,27 +695,7 @@ proc ::windows::switcher::Create {{w}} {
   applyThemeStyle TLabel $w.c
 
   for {set i 1} {$i <= $::sw_nBases_} {incr i} {
-    set f [ttk::frame $w.c.f$i]
-    $w.c create window 0 0 -window $w.c.f$i -anchor nw -tag tag$i
-
-    set f $w.c.f$i
-    ttk::label $f.img -image dbt0 -style fieldbg.TLabel
-    ttk::label $f.name -width 12 -anchor w -font font_Small -style fieldbg.TLabel
-    ttk::label $f.ngames -text "0" -width 12 -anchor e -font font_Tiny -style fieldbg.TLabel
-    grid $f.img -row 0 -column 0 -rowspan 2 -sticky news
-    grid $f.name -row 0 -column 1 -sticky news
-    grid $f.ngames -row 1 -column 1 -sticky news
-    grid rowconfigure $f 0 -weight 1
-
-    foreach win {"" .img .name .ngames} {
-      bind $f$win <ButtonPress-1> [list ::windows::switcher::pressMouseEvent $i $w]
-      bind $f$win <ButtonRelease-1> [list ::windows::switcher::releaseMouseEvent $i %X %Y $w]
-    }
-
-    menu $f.menu -tearoff 0
-    foreach win {"" .img .name .ngames} {
-      bind $f$win <ButtonPress-$::MB3> "::windows::switcher::popupmenu $i $f %X %Y"
-    }
+    ::windows::switcher::CreateTile $w $i
   }
   bind $w <<NotifyFilter>> [list apply {{w} {
     lassign %d dbase filter
@@ -703,11 +713,12 @@ proc ::windows::switcher::Create {{w}} {
 proc ::windows::switcher::calcSpace {{w} {selected}} {
   global numBaseTypeIcons
 
-  for {set i 1} {$i <= $::sw_nBases_} {incr i} {
-      $w.c itemconfigure tag$i -state hidden
+  for {set i 1} {$i <= $::windows::switcher::nTiles} {incr i} {
+      if {[winfo exists $w.c.f$i]} { $w.c itemconfigure tag$i -state hidden }
   }
   set n_bases 0
   foreach i [sc_base list] {
+      if {![winfo exists $w.c.f$i]} { ::windows::switcher::CreateTile $w $i }
       incr n_bases
       set color {}
       if {$i == $selected} { set color steelBlue }
@@ -719,6 +730,8 @@ proc ::windows::switcher::calcSpace {{w} {selected}} {
       $w.c.f$i.name configure -background $color -text $name
       set txt [::windows::gamelist::filterText "" $i]
       $w.c.f$i.ngames configure -background $color -text "$txt"
+      array set baseMem [sc_base memory $i]
+      $w.c.f$i.mem configure -background $color -text [::dbselect::Bytes $baseMem(total)]
       $w.c itemconfigure tag$i -state normal
   }
 

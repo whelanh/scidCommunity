@@ -1657,6 +1657,48 @@ translate k BoardSearch {보드 검색}
 translate k FilterOperation {현재 핀에 대한 작업:}
 translate k SearchAllOpenDatabases {열려 있는 모든 데이터베이스}
 translate k SearchAllSkipped {오류가 발생하여 검색이 중지되었습니다. %d 열려 있는 데이터베이스가 검색되지 않았습니다.}
+# ====== TODO To be translated ======
+translate k SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate k DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate k SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate k DBColumnName {Name}
+# ====== TODO To be translated ======
+translate k DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate k DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate k DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate k DBColumnFile {File}
+# ====== TODO To be translated ======
+translate k DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate k DBStatusOpen {Open — Database %s}
+# ====== TODO To be translated ======
+translate k DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate k DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate k DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate k DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate k DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate k DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate k DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate k DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate k DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate k DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate k DBPresetDelete {Delete the preset "%s"?}
 translate k SearchResultGone {이 결과가 나온 대국은 더 이상 해당 데이터베이스에 없습니다.}
 translate k FilterAnd {AND(필터 제한)}
 translate k FilterOr {또는(필터에 추가)}

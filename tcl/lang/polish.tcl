@@ -410,6 +410,10 @@ translate P UpdateInstallConfirm "Wersja scidCommunity %s zostanie pobrana i zai
 translate P UpdateDownloading "Pobieranie scidCommunity %s..."
 translate P UpdateDownloaded "Pobrano %s"
 translate P UpdateDownloadFailed "Nie udało się pobrać aktualizacji. Spróbuj ponownie później."
+# ====== TODO To be translated ======
+menuText P RotateBoard "Rotate board" 0 {Rotate board}
+# ====== TODO To be translated ======
+menuText P GInfoHideNext "Hide Next Move" 0
 
 # Toolbar tooltips:
  menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
@@ -1662,6 +1666,48 @@ translate P BoardSearch {Wyszukiwanie pozycji}
 translate P FilterOperation {Działanie na bieżącym filtrze:}
 translate P SearchAllOpenDatabases {Wszystkie otwarte bazy danych}
 translate P SearchAllSkipped {Wyszukiwanie zostało zatrzymane po wystąpieniu błędu. %d otwarte bazy danych nie zostały przeszukane.}
+# ====== TODO To be translated ======
+translate P SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate P DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate P SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate P DBColumnName {Name}
+# ====== TODO To be translated ======
+translate P DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate P DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate P DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate P DBColumnFile {File}
+# ====== TODO To be translated ======
+translate P DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate P DBStatusOpen {Open — Database %s}
+# ====== TODO To be translated ======
+translate P DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate P DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate P DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate P DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate P DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate P DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate P DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate P DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate P DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate P DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate P DBPresetDelete {Delete the preset "%s"?}
 translate P SearchResultGone {Partia, z której pochodzi ten wynik, nie znajduje się już w tej bazie danych.}
 translate P FilterAnd {I (Ogranicz filtr)}
 translate P FilterOr {LUB (Dodaj do filtra)}

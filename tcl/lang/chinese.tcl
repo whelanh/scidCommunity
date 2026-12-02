@@ -1594,6 +1594,48 @@ translate M BoardSearch {董事会搜索}
 translate M FilterOperation {对当前过滤器的操作：}
 translate M SearchAllOpenDatabases {所有开放数据库}
 translate M SearchAllSkipped {搜索在出现错误后停止。未搜索%d打开的数据库。}
+# ====== TODO To be translated ======
+translate M SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate M DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate M SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate M DBColumnName {Name}
+# ====== TODO To be translated ======
+translate M DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate M DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate M DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate M DBColumnFile {File}
+# ====== TODO To be translated ======
+translate M DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate M DBStatusOpen {Open — Database %s}
+# ====== TODO To be translated ======
+translate M DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate M DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate M DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate M DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate M DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate M DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate M DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate M DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate M DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate M DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate M DBPresetDelete {Delete the preset "%s"?}
 translate M SearchResultGone {此结果所属的对局已不在该数据库中。}
 translate M FilterAnd {AND（限制过滤器）}
 translate M FilterOr {或（添加到过滤器）}

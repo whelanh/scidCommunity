@@ -1655,6 +1655,48 @@ translate G BoardSearch {Αναζήτηση σκακιέρας}
 translate G FilterOperation {Χειρισμός για το τρέχον φίλτρο:}
 translate G SearchAllOpenDatabases {Όλες οι ανοιχτές βάσεις δεδομένων}
 translate G SearchAllSkipped {Η αναζήτηση σταμάτησε μετά από σφάλμα. %d ανοιχτές βάσεις δεδομένων δεν αναζητήθηκαν.}
+# ====== TODO To be translated ======
+translate G SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate G DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate G SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate G DBColumnName {Name}
+# ====== TODO To be translated ======
+translate G DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate G DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate G DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate G DBColumnFile {File}
+# ====== TODO To be translated ======
+translate G DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate G DBStatusOpen {Open — Database %s}
+# ====== TODO To be translated ======
+translate G DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate G DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate G DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate G DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate G DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate G DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate G DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate G DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate G DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate G DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate G DBPresetDelete {Delete the preset "%s"?}
 translate G SearchResultGone {Η παρτίδα από την οποία προέρχεται αυτό το αποτέλεσμα δεν βρίσκεται πλέον σε αυτή τη βάση δεδομένων.}
 translate G FilterAnd {AND (Περιορισμός φίλτρου)}
 translate G FilterOr {OR (Προσθήκη στο φίλτρο)}

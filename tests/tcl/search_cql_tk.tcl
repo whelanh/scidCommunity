@@ -33,11 +33,8 @@ proc tr {tag args} { return $tag }
 namespace eval ::win {}
 proc ::win::createDialog {w {y 10}} { toplevel $w }
 proc ::setTitle {w title} { wm title $w $title }
-proc CreateSelectDBWidget {parent varname {refbase ""} {readOnly 1} {includeAll 0}} {
-    ttk::combobox $parent.lb
-    grid $parent.lb -sticky news
-    set $varname 1
-}
+# The search window builds its target with the shared selector.
+proc ::options.store {args} {}
 proc autoscrollBars {axis parent canvas} {
     grid $canvas -sticky news
     grid columnconfigure $parent 0 -weight 1
@@ -92,8 +89,14 @@ proc searches {} {
 }
 proc sc_base {args} {
     switch -- [lindex $args 0] {
-        current { return 1 }
-        inUse   { return 1 }
+        current  { return 1 }
+        list     { return {1} }
+        filename { return "path[ lindex $args 1]" }
+        inUse    { return 1 }
+        numGames { return 5 }
+        extra    { return {} }
+        memory   { return {index 0 names 0 filters 0 sortCaches 0 total 0} }
+        describe { error "not a database file" }
     }
     return ""
 }
@@ -112,6 +115,7 @@ proc tk_messageBox {args} {
 }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
+source [file join $root tcl dbselect.tcl]
 source [file join $root tcl search search.tcl]
 source [file join $root tcl search board.tcl]
 source [file join $root tcl search cql_kit.tcl]
