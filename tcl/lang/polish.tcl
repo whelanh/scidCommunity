@@ -1305,6 +1305,9 @@ translate P EngineList {Konfiguruj silniki}
 translate P EngineName {Nazwa}
 translate P EngineCmd {Polecenie}
 translate P EngineArgs {Parametry}
+translate P EngineLimits {Limity}
+translate P EngineLimitsHint {Puste pole oznacza brak limitu.}
+translate P EngineLimitsInvalid {Głębokość musi być 1-500, a limit czasu 1-3600000 ms; puste pole oznacza brak limitu.}
 translate P EngineDir {Katalog}
 translate P EngineElo {Ranking Elo}
 translate P EngineTime {Data}

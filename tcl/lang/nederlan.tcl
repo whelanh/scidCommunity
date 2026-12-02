@@ -1295,6 +1295,9 @@ translate N EngineList {Configureer motoren}
 translate N EngineName {Naam}
 translate N EngineCmd {Commando}
 translate N EngineArgs {Parameters}
+translate N EngineLimits {Limieten}
+translate N EngineLimitsHint {Laat een veld leeg voor geen limiet.}
+translate N EngineLimitsInvalid {De diepte moet 1-500 zijn en de tijdslimiet 1-3600000 ms; laat een veld leeg voor geen limiet.}
 translate N EngineDir {Folder}
 translate N EngineElo {Elo}
 translate N EngineTime {Datum}

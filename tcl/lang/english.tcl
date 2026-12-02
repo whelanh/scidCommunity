@@ -1305,6 +1305,9 @@ translate E EngineList {Configure Engines}
 translate E EngineName {Name}
 translate E EngineCmd {Command}
 translate E EngineArgs {Parameters}
+translate E EngineLimits {Limits}
+translate E EngineLimitsHint {Leave a field empty for no limit.}
+translate E EngineLimitsInvalid {Depth must be 1-500 and the time cap 1-3600000 ms; leave a field empty for no limit.}
 translate E EngineDir {Directory}
 translate E EngineElo {Elo}
 translate E EngineTime {Date}

@@ -1265,6 +1265,9 @@ translate b EngineList {ইঞ্জিন কনফিগার করুন}
 translate b EngineName {নাম}
 translate b EngineCmd {আদেশ}
 translate b EngineArgs {পরামিতি}
+translate b EngineLimits {সীমা}
+translate b EngineLimitsHint {খালি রাখলে কোনো সীমা নেই।}
+translate b EngineLimitsInvalid {গভীরতা ১-৫০০ এবং সময়সীমা ১-৩৬০০০০০ মি.সে. হতে হবে; খালি রাখলে কোনো সীমা নেই।}
 translate b EngineDir {ডিরেক্টরি}
 translate b EngineElo {এলো}
 translate b EngineTime {তারিখ}

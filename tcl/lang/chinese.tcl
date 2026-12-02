@@ -1243,6 +1243,9 @@ translate M EngineList {配置引擎}
 translate M EngineName {名称}
 translate M EngineCmd {Command}
 translate M EngineArgs {Parameters}
+translate M EngineLimits {限制}
+translate M EngineLimitsHint {留空表示不限制。}
+translate M EngineLimitsInvalid {深度必须为 1-500，时间上限为 1-3600000 毫秒；留空表示不限制。}
 translate M EngineDir {Directory}
 translate M EngineElo {Elo}
 translate M EngineTime {日期}

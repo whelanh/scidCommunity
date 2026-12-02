@@ -1278,6 +1278,9 @@ translate B EngineList {Configurar Motores}
 translate B EngineName {Nome}
 translate B EngineCmd {Comando}
 translate B EngineArgs {Parâmetros}
+translate B EngineLimits {Limites}
+translate B EngineLimitsHint {Deixe um campo vazio para não limitar.}
+translate B EngineLimitsInvalid {A profundidade deve ser 1-500 e o limite de tempo 1-3600000 ms; deixe um campo vazio para não limitar.}
 translate B EngineDir {Diretório}
 translate B EngineElo {Elo}
 translate B EngineTime {Data}

@@ -1266,6 +1266,9 @@ translate Q EngineList {Налаштувати двигуни}
 translate Q EngineName {Ім'я}
 translate Q EngineCmd {Команда}
 translate Q EngineArgs {Параметри}
+translate Q EngineLimits {Обмеження}
+translate Q EngineLimitsHint {Порожнє поле — без обмеження.}
+translate Q EngineLimitsInvalid {Глибина має бути 1-500, а обмеження часу 1-3600000 мс; порожнє поле — без обмеження.}
 translate Q EngineDir {Довідник}
 translate Q EngineElo {Ело}
 translate Q EngineTime {Дата}

@@ -1265,6 +1265,9 @@ translate Z EngineList {Sanidi Injini}
 translate Z EngineName {Jina}
 translate Z EngineCmd {Amri}
 translate Z EngineArgs {Vigezo}
+translate Z EngineLimits {Mipaka}
+translate Z EngineLimitsHint {Acha uwanja tupu maana hakuna kikomo.}
+translate Z EngineLimitsInvalid {Kina 1-500 na kikomo cha muda 1-3600000 ms; acha uwanja tupu maana hakuna kikomo.}
 translate Z EngineDir {Orodha}
 translate Z EngineElo {Elo}
 translate Z EngineTime {Tarehe}

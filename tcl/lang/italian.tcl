@@ -1276,6 +1276,9 @@ translate I EngineList {Configura i motori}
 translate I EngineName {Nome}
 translate I EngineCmd {Comando}
 translate I EngineArgs {Parametri}
+translate I EngineLimits {Limiti}
+translate I EngineLimitsHint {Lasciare un campo vuoto per nessun limite.}
+translate I EngineLimitsInvalid {La profondità deve essere 1-500 e il limite di tempo 1-3600000 ms; lasciare un campo vuoto per nessun limite.}
 translate I EngineDir {Directory}
 translate I EngineElo {Elo}
 translate I EngineTime {Data}

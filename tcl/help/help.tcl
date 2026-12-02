@@ -3747,6 +3747,14 @@ set helpText(Engine) {<h1>The Engine windows</h1>
   function keys are enabled, so a <b>Command</b> combination is often easier
   there.
   </p>
+  <p>
+  The configuration panel beside the engine list carries the preset's
+  <term>Limits</term>: a <term>Depth</term> and a <term>Time(ms)</term> field.
+  They belong to the preset, so every window - and every automatic pass - that
+  starts that engine uses them, and the same numbers appear in the Engine
+  Window's own toolbar. Leave a field empty for no limit; a preset whose two
+  fields are empty stores no limit at all.
+  </p>
 
   <h3>Buttons</h3>
   <ul>

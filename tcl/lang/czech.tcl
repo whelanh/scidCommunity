@@ -1270,6 +1270,9 @@ translate C EngineList {Konfigurace motor}
 translate C EngineName {Jmno}
 translate C EngineCmd {Pkaz}
 translate C EngineArgs {Parametry}
+translate C EngineLimits {Limity}
+translate C EngineLimitsHint {Prázdné pole znamená bez omezení.}
+translate C EngineLimitsInvalid {Hloubka musí být 1-500 a časový limit 1-3600000 ms; prázdné pole znamená bez omezení.}
 translate C EngineDir {Adres}
 translate C EngineElo {ELO}
 translate C EngineTime {Datum}

@@ -1297,6 +1297,9 @@ translate G EngineList {Διαμόρφωση μηχανών}
 translate G EngineName {Όνομα}
 translate G EngineCmd {Εντολή}
 translate G EngineArgs {Παράμετροι}
+translate G EngineLimits {Όρια}
+translate G EngineLimitsHint {Κενό πεδίο σημαίνει χωρίς όριο.}
+translate G EngineLimitsInvalid {Το βάθος πρέπει να είναι 1-500 και το χρονικό όριο 1-3600000 ms· κενό πεδίο σημαίνει χωρίς όριο.}
 translate G EngineDir {Κατάλογος}
 translate G EngineElo {Elo}
 translate G EngineTime {Ημερομηνία}

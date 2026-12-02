@@ -1306,6 +1306,9 @@ translate J EngineList {Конфигуришите моторе}
 translate J EngineName {Име}
 translate J EngineCmd {Цомманд}
 translate J EngineArgs {Параметерс}
+translate J EngineLimits {Ограничења}
+translate J EngineLimitsHint {Празно поље — без ограничења.}
+translate J EngineLimitsInvalid {Длабина мора бити 1-500, а ограничење времена 1-3600000 мс; празно поље — без ограничења.}
 translate J EngineDir {Именик}
 translate J EngineElo {Ело}
 translate J EngineTime {Датум}

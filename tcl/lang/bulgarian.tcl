@@ -1306,6 +1306,9 @@ translate g EngineList {Конфигуриране на двигатели}
 translate g EngineName {Име}
 translate g EngineCmd {командване}
 translate g EngineArgs {Параметри}
+translate g EngineLimits {Ограничения}
+translate g EngineLimitsHint {Празно поле — без ограничение.}
+translate g EngineLimitsInvalid {Дълбочината трябва да е 1-500, а ограничението по време 1-3600000 мс; празно поле — без ограничение.}
 translate g EngineDir {Справочник}
 translate g EngineElo {Ело}
 translate g EngineTime {Дата}

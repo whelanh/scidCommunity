@@ -1273,6 +1273,9 @@ translate H EngineList {Motorok konfigurálása}
 translate H EngineName {Név}
 translate H EngineCmd {Parancssor}
 translate H EngineArgs {Paraméterek}
+translate H EngineLimits {Korlátok}
+translate H EngineLimitsHint {Az üres mező azt jelenti, nincs korlát.}
+translate H EngineLimitsInvalid {A mélység 1-500, az időkorlát 1-3600000 ms kell legyen; az üres mező azt jelenti, nincs korlát.}
 translate H EngineDir {Könyvtár}
 translate H EngineElo {Élõ}
 translate H EngineTime {Dátum}

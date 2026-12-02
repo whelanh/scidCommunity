@@ -1269,6 +1269,9 @@ translate T EngineList {Motorları Yapılandırma}
 translate T EngineName {İsim}
 translate T EngineCmd {Emretmek}
 translate T EngineArgs {Parametreler}
+translate T EngineLimits {Sınırlar}
+translate T EngineLimitsHint {Boş alan sınır yok demektir.}
+translate T EngineLimitsInvalid {Derinlik 1-500 ve süre sınırı 1-3600000 ms olmalıdır; boş alan sınır yok demektir.}
 translate T EngineDir {Rehber}
 translate T EngineElo {elo}
 translate T EngineTime {Tarih}

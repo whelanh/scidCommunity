@@ -1275,6 +1275,9 @@ translate O EngineList {Konfigurer motorer}
 translate O EngineName {Navn}
 translate O EngineCmd {Kommandolinje}
 translate O EngineArgs {Parametre}
+translate O EngineLimits {Grenser}
+translate O EngineLimitsHint {Tomt felt betyr ingen grense.}
+translate O EngineLimitsInvalid {Dybden må være 1-500 og tidsgrensen 1-3600000 ms; et tomt felt betyr ingen grense.}
 translate O EngineDir {Katalog}
 translate O EngineElo {Elo}
 translate O EngineTime {Dato}

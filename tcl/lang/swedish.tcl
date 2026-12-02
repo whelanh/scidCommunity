@@ -1276,6 +1276,9 @@ translate W EngineList {Konfigurera motorer}
 translate W EngineName {Namn}
 translate W EngineCmd {Startkommando}
 translate W EngineArgs {Parametrar} 
+translate W EngineLimits {Gränser}
+translate W EngineLimitsHint {Tomt fält betyder ingen gräns.}
+translate W EngineLimitsInvalid {Djupet måste vara 1-500 och tidsgränsen 1-3600000 ms; ett tomt fält betyder ingen gräns.}
 translate W EngineDir {Katalog}
 translate W EngineElo {Elo}
 translate W EngineTime {Datum}

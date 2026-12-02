@@ -1356,6 +1356,9 @@ translate Y EngineName {Name}
 translate Y EngineCmd {Command}
 # ====== TODO To be translated ======
 translate Y EngineArgs {Parameters}
+translate Y EngineLimits {Limits}
+translate Y EngineLimitsHint {Leave a field empty for no limit.}
+translate Y EngineLimitsInvalid {Depth must be 1-500 and the time cap 1-3600000 ms; leave a field empty for no limit.}
 # ====== TODO To be translated ======
 translate Y EngineDir {Directory}
 # ====== TODO To be translated ======

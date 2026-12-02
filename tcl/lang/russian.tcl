@@ -1272,6 +1272,9 @@ translate R EngineList {Настройка движков}
 translate R EngineName {Название}
 translate R EngineCmd {Команда}
 translate R EngineArgs {Параметры}
+translate R EngineLimits {Ограничения}
+translate R EngineLimitsHint {Пустое поле — без ограничения.}
+translate R EngineLimitsInvalid {Глубина должна быть 1-500, а ограничение времени 1-3600000 мс; пустое поле — без ограничения.}
 translate R EngineDir {Директория}
 translate R EngineElo {Эло}
 translate R EngineTime {Дата}

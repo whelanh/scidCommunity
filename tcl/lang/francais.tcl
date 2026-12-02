@@ -1274,6 +1274,9 @@ translate F EngineList {Configurer les moteurs}
 translate F EngineName {Nom}
 translate F EngineCmd {Commande}
 translate F EngineArgs {Paramètres}
+translate F EngineLimits {Limites}
+translate F EngineLimitsHint {Laisser un champ vide pour ne pas limiter.}
+translate F EngineLimitsInvalid {La profondeur doit être 1-500 et le plafond de temps 1-3600000 ms ; laissez un champ vide pour ne pas limiter.}
 translate F EngineDir {Dossier}
 translate F EngineElo {Elo}
 translate F EngineTime {Date}

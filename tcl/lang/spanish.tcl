@@ -1322,6 +1322,9 @@ translate S EngineList {Configurar motores}
 translate S EngineName {Nombre}
 translate S EngineCmd {Orden}
 translate S EngineArgs {Parámetros}
+translate S EngineLimits {Límites}
+translate S EngineLimitsHint {Deje un campo vacío para no limitar.}
+translate S EngineLimitsInvalid {La profundidad debe ser 1-500 y el límite de tiempo 1-3600000 ms; deje un campo vacío para no limitar.}
 translate S EngineDir {Directorio}
 translate S EngineElo {Elo}
 translate S EngineTime {Fecha}

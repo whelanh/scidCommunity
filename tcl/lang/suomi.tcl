@@ -1304,6 +1304,9 @@ translate U EngineList {Konfiguroi moottorit}
 translate U EngineName {Nimi}
 translate U EngineCmd {Komento}
 translate U EngineArgs {Parametrit}
+translate U EngineLimits {Rajat}
+translate U EngineLimitsHint {Tyhjä kenttä tarkoittaa ei rajaa.}
+translate U EngineLimitsInvalid {Syvyyden on oltava 1-500 ja aikarajan 1-3600000 ms; tyhjä kenttä tarkoittaa ei rajaa.}
 translate U EngineDir {Hakemisto}
 translate U EngineElo {Elo}
 translate U EngineTime {Pvm}

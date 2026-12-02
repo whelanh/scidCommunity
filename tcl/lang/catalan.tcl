@@ -1291,6 +1291,9 @@ translate K EngineList {Configura motors}
 translate K EngineName {Nom}
 translate K EngineCmd {Ordre}
 translate K EngineArgs {Paràmetres}
+translate K EngineLimits {Límits}
+translate K EngineLimitsHint {Deixeu un camp buit per no limitar.}
+translate K EngineLimitsInvalid {La profunditat ha de ser 1-500 i el límit de temps 1-3600000 ms; deixeu un camp buit per no limitar.}
 translate K EngineDir {Directori}
 translate K EngineElo {Elo}
 translate K EngineTime {Data}

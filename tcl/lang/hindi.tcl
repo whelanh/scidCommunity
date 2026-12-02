@@ -1265,6 +1265,9 @@ translate h EngineList {इंजन कॉन्फ़िगर करें}
 translate h EngineName {नाम}
 translate h EngineCmd {आज्ञा}
 translate h EngineArgs {पैरामीटर}
+translate h EngineLimits {सीमाएँ}
+translate h EngineLimitsHint {खाली छोड़ने का अर्थ है कोई सीमा नहीं।}
+translate h EngineLimitsInvalid {गहराई 1-500 और समय सीमा 1-3600000 मि.से. होनी चाहिए; खाली छोड़ने का अर्थ है कोई सीमा नहीं।}
 translate h EngineDir {निर्देशिका}
 translate h EngineElo {एलो}
 translate h EngineTime {तारीख}

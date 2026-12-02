@@ -1266,6 +1266,9 @@ translate V EngineList {הגדר מנועים}
 translate V EngineName {שֵׁם}
 translate V EngineCmd {פְּקוּדָה}
 translate V EngineArgs {פרמטרים}
+translate V EngineLimits {גבולות}
+translate V EngineLimitsHint {שדה ריק פירושו ללא הגבלה.}
+translate V EngineLimitsInvalid {העומק חייב להיות 1-500 ומגבלת הזמן 1-3600000 מ״ש; שדה ריק פירושו ללא הגבלה.}
 translate V EngineDir {מַדרִיך}
 translate V EngineElo {אלו}
 translate V EngineTime {תַאֲרִיך}

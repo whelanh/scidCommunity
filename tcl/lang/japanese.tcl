@@ -1306,6 +1306,9 @@ translate A EngineList {エンジンの構成}
 translate A EngineName {名前}
 translate A EngineCmd {指示}
 translate A EngineArgs {パラメータ}
+translate A EngineLimits {制限}
+translate A EngineLimitsHint {空欄は制限なしを意味します。}
+translate A EngineLimitsInvalid {深さは 1-500、時間上限は 1-3600000 ミリ秒にしてください。空欄は制限なしを意味します。}
 translate A EngineDir {ディレクトリ}
 translate A EngineElo {エロ}
 translate A EngineTime {日付}

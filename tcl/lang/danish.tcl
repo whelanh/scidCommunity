@@ -1244,6 +1244,9 @@ translate d EngineList {Indstil skakmotorer}
 translate d EngineName {Navn}
 translate d EngineCmd {Kommando}
 translate d EngineArgs {Parametre}
+translate d EngineLimits {Grænser}
+translate d EngineLimitsHint {Tomt felt betyder ingen grænse.}
+translate d EngineLimitsInvalid {Dybden skal være 1-500 og tidsgrænsen 1-3600000 ms; et tomt felt betyder ingen grænse.}
 translate d EngineDir {Mappe}
 translate d EngineElo {Elo}
 translate d EngineTime {Dato}

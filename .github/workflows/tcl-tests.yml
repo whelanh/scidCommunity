@@ -148,6 +148,12 @@ jobs:
       - name: Engine preset limits
         run: tclsh tests/tcl/engine_limits.tcl
 
+      # The same two fields in Configure Engines' Edit dialog: the OK button
+      # stores them through ::enginelist::saveEdit, blank writes no Limits line
+      # for a preset that never had one, and a hand-edited value keeps its shape.
+      - name: Engine preset limits dialog
+        run: tclsh tests/tcl/engine_limits_dialog.tcl
+
       - name: Engine reply
         run: tclsh tests/tcl/engine_reply.tcl
 
@@ -311,6 +317,12 @@ jobs:
       # handshake keeps it, and ::review::engineDefaults reads it back.
       - name: Engine review pre-pass options
         run: xvfb-run -a wish tests/tcl/engine_review_options_tk.tcl
+
+      # The preset's Depth and Time cap fields in that same panel: blank means
+      # no limit, a blank panel creates no Limits line, and a hand-edited value
+      # is not rewritten by an untouched focus-out.
+      - name: Engine preset limits editor
+        run: xvfb-run -a wish tests/tcl/engine_limits_editor_tk.tcl
 
       # The Comment Window's own colour: the Format menu's entry, the saved
       # ::pgnColor(Comment), and the editor following it.

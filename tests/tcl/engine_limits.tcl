@@ -200,6 +200,136 @@ close $f
 check "a legacy entry writes no Limits line" \
     [expr {[string first "Limits" $written] < 0}]
 
+########################################################################
+# The configuration panel's two fields, through the path it saves with.
+#
+# Each case starts from what a preset looks like in memory and ends with what
+# engines.dat carries, because that file - not the dict - is what the next run
+# reads.
+proc written {} {
+    ::enginecfg::write
+    set fh [open $::tmp r]
+    set text [read $fh]
+    close $fh
+    return $text
+}
+
+puts "a panel left blank"
+# A preset from an older file has nine elements and no Limits field: the panel
+# must not create one, because an entry with no field falls back to the legacy
+# global limits while an empty field means "no limit". Those are different
+# promises, and the blank panel makes neither.
+set ::engines(list) [list [list Legacy /x {} {} 0 0 {} 1 {}]]
+::enginelimits::saveFor Legacy [list depth "" movetime ""]
+checkEq "a blank save leaves a legacy preset nine elements long" \
+    [llength [lindex $::engines(list) 0]] 9
+check "and the file gains no Limits line" \
+    [expr {[string first "Limits" [written]] < 0}]
+# A preset that already carries the field keeps it: clearing both fields says
+# "this preset has no limit", which is not the same as saying nothing.
+set ::engines(list) [list [list Cleared /x {} {} 0 0 {} 1 {} [dict create depth 66]]]
+::enginelimits::saveFor Cleared [list depth "" movetime ""]
+checkEq "a blank save keeps a preset's Limits field" \
+    [string match {*  Limits {}*} [written]] 1
+checkEq "and empties it" [dict size [lindex [lindex $::engines(list) 0] 9]] 0
+
+puts "one field at a time"
+set ::engines(list) [list [list Deep /x {} {} 0 0 {} 1 {}]]
+::enginelimits::saveFor Deep [list depth 20]
+checkEq "depth only writes only the depth key" \
+    [string match {*  Limits {depth 20}*} [written]] 1
+set ::engines(list) [list [list Timed /x {} {} 0 0 {} 1 {}]]
+::enginelimits::saveFor Timed [list movetime 1500]
+checkEq "movetime only writes only the movetime key" \
+    [string match {*  Limits {movetime 1500}*} [written]] 1
+set ::engines(list) [list [list Both /x {} {} 0 0 {} 1 {}]]
+::enginelimits::saveFor Both [list depth 18 movetime 250]
+checkEq "both values write both keys" \
+    [string match {*  Limits {depth 18 movetime 250}*} [written]] 1
+
+puts "what a limits save leaves alone"
+# The panel writes the preset's limits, not the preset: a UCI option and the
+# review's own switch come back exactly as they were, in the file too.
+set ::engines(list) [list [list Rev /x {} {} 0 0 {} 1 {{Threads 4} {cloud_eval false}} {}]]
+::enginelimits::saveFor Rev [list depth 22]
+checkEq "the UCI option survives a limits save" \
+    [lindex [lindex $::engines(list) 0] 8] {{Threads 4} {cloud_eval false}}
+checkEq "the depth is stored beside it" \
+    [dict get [::enginelimits::of [lindex $::engines(list) 0]] depth] 22
+set written [written]
+check "and the file keeps the UCI option" [string match {*Threads 4*} $written]
+check "and the review's switch" [string match {*cloud_eval false*} $written]
+check "and the depth it was asked to save" [string match {*  Limits {depth 22}*} $written]
+
+if {$haveLoader} {
+    puts "reloading the panel's own output"
+    set ::engines(list) [list \
+        [list Blank /x {} {} 0 0 {} 1 {}] \
+        [list Deep /x {} {} 0 0 {} 1 {}] \
+        [list Timed /x {} {} 0 0 {} 1 {}] \
+        [list Both /x {} {} 0 0 {} 1 {}]]
+    ::enginelimits::saveFor Blank [list depth "" movetime ""]
+    ::enginelimits::saveFor Deep [list depth 20]
+    ::enginelimits::saveFor Timed [list movetime 1500]
+    ::enginelimits::saveFor Both [list depth 18 movetime 250]
+    ::enginecfg::write
+    set ::engines(list) {}
+    source $::tmp
+    checkEq "a preset saved with no Limits reloads with nine elements" \
+        [llength [::enginecfg::get Blank]] 9
+    checkEq "and still falls back to the legacy global limits" \
+        [dict get [::enginelimits::forName Blank [list depth 7 movetime 1000]] depth] 7
+    checkEq "the depth-only preset reloads its depth" \
+        [dict get [::enginelimits::of [::enginecfg::get Deep]] depth] 20
+    checkEq "and carries no movetime" \
+        [dict get [::enginelimits::of [::enginecfg::get Deep]] movetime] {}
+    checkEq "the movetime-only preset reloads its movetime" \
+        [dict get [::enginelimits::of [::enginecfg::get Timed]] movetime] 1500
+    checkEq "and carries no depth" \
+        [dict get [::enginelimits::of [::enginecfg::get Timed]] depth] {}
+    checkEq "the preset with both reloads both" \
+        [::enginelimits::goLimits [::enginelimits::of [::enginecfg::get Both]]] \
+        {{depth 18} {movetime 250}}
+
+    ####################################################################
+    # A value typed into the file by hand, in an order and spelling
+    # ::enginecfg::write would not choose.
+    puts "a hand-edited Limits line"
+    set fh [open $::tmp w]
+    puts $fh "\# Analysis engines list file for Scid test with UCI support"
+    puts $fh ""
+    puts $fh "engine {"
+    puts $fh "  Name Hand"
+    puts $fh "  Cmd  /x"
+    puts $fh "  Dir  {}"
+    puts $fh "  Limits {movetime 500 depth 30}"
+    puts $fh "}"
+    close $fh
+    set ::engines(list) {}
+    source $::tmp
+    checkEq "the hand-edited depth is read" \
+        [dict get [::enginelimits::of [::enginecfg::get Hand]] depth] 30
+    checkEq "the hand-edited movetime is read" \
+        [dict get [::enginelimits::of [::enginecfg::get Hand]] movetime] 500
+    # Opening the panel shows these two numbers; focus-out then saves them
+    # unchanged, which must not rewrite the preset.
+    check "the unchanged fields are recognised as already stored" \
+        [::enginelimits::sameAs Hand 30 500]
+    check "and a changed number is not" [expr {![::enginelimits::sameAs Hand 30 501]}]
+    set before [lindex [lindex $::engines(list) 0] 9]
+    ::enginelimits::saveFor Hand [list depth 30 movetime 500]
+    checkEq "saving the values the panel shows keeps the stored shape" \
+        [lindex [lindex $::engines(list) 0] 9] $before
+    ::enginecfg::write
+    set written [read [set fh [open $::tmp r]]]
+    close $fh
+    checkEq "and the file still carries the value as it was written" \
+        [regexp -all {Limits \{movetime 500 depth 30\}} $written] 1
+} else {
+    puts "  FAIL the reload cases need the engine list loader"
+    incr fails
+}
+
 file delete -force $::tmp
 
 puts "\n$checks checks, $fails failures"

@@ -1306,6 +1306,9 @@ translate k EngineList {엔진 구성}
 translate k EngineName {이름}
 translate k EngineCmd {컴파운드}
 translate k EngineArgs {다양하게}
+translate k EngineLimits {제한}
+translate k EngineLimitsHint {비워 두면 제한 없음입니다.}
+translate k EngineLimitsInvalid {깊이는 1-500, 시간 제한은 1-3600000ms여야 합니다. 비워 두면 제한 없음입니다.}
 translate k EngineDir {가려서 규제하다}
 translate k EngineElo {엘로}
 translate k EngineTime {데이트}

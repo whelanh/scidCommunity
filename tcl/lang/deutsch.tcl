@@ -1305,6 +1305,9 @@ translate D EngineList {Engine konfigurieren}
 translate D EngineName {Name}
 translate D EngineCmd {Befehl}
 translate D EngineArgs {Parameter}
+translate D EngineLimits {Grenzen}
+translate D EngineLimitsHint {Feld leer lassen: keine Grenze.}
+translate D EngineLimitsInvalid {Die Tiefe muss 1-500 und das Zeitlimit 1-3600000 ms sein; ein leeres Feld bedeutet keine Grenze.}
 translate D EngineDir {Verzeichnis}
 translate D EngineElo {Elo}
 translate D EngineTime {Datum}

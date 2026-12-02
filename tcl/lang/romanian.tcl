@@ -1306,6 +1306,9 @@ translate L EngineList {Configurați motoarele}
 translate L EngineName {Nume}
 translate L EngineCmd {Comanda}
 translate L EngineArgs {Parametrii}
+translate L EngineLimits {Limite}
+translate L EngineLimitsHint {Lăsați un câmp gol pentru nicio limită.}
+translate L EngineLimitsInvalid {Adâncimea trebuie să fie 1-500 și limita de timp 1-3600000 ms; lăsați un câmp gol pentru nicio limită.}
 translate L EngineDir {Director}
 translate L EngineElo {Elo}
 translate L EngineTime {Data}

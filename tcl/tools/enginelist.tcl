@@ -431,15 +431,24 @@ proc ::enginelist::delete {index} {
 #   Stores the fields the edit dialog shows over the entry at index, and
 #   returns the stored entry.
 #   The dialog shows name, command, args, dir, elo, time, url, uci and options,
-#   which is nine elements. Element 9 (the search limits) is not in the dialog,
-#   so it is carried over unchanged - and only for an entry that had it, since a
-#   legacy nine-element entry must stay nine elements to keep falling back to
-#   the global limits. Without this, renaming a preset erased its limits.
-proc ::enginelist::applyEdit {index fields} {
+#   which is nine elements, and - when `limits` is given - the search limits as
+#   element 9. Without `limits` element 9 is carried over unchanged, and only
+#   for an entry that had it, since a legacy nine-element entry must stay nine
+#   elements to keep falling back to the global limits. Without that, renaming a
+#   preset erased its limits.
+proc ::enginelist::applyEdit {index fields {limits ""}} {
     global engines
     set e [lindex $engines(list) $index]
     if {$e eq ""} { return "" }
-    if {[llength $e] >= 10} {
+    if {$limits ne ""} {
+        # The dialog decides the limits: an empty one is written only for a
+        # preset that already carried the field, so a preset without one keeps
+        # saying nothing about limits rather than saying "no limit".
+        set out [::enginelimits::merged $e $limits]
+        if {[::enginelimits::needsField $e $out]} {
+            lappend fields $out
+        }
+    } elseif {[llength $e] >= 10} {
         lappend fields [lindex $e 9]
     }
     set engines(list) [lreplace $engines(list) $index $index $fields]
@@ -470,7 +479,7 @@ proc ::enginelist::nameTaken {index name} {
 #   one preset onto another's name is exactly how a duplicate becomes one. The
 #   dialog offers the name duplicating would have picked instead; declining
 #   leaves both the list and the file as they were.
-proc ::enginelist::saveEdit {index fields {shortcut ""}} {
+proc ::enginelist::saveEdit {index fields {shortcut ""} {limits ""}} {
     global engines
     # The list is read by name, and two names that differ only in surrounding
     # space read as one: store the trimmed form and check that.
@@ -497,8 +506,9 @@ proc ::enginelist::saveEdit {index fields {shortcut ""}} {
     if {$shortcut in {1 2}} {
         ::enginecfg::assignShortcut $shortcut $name
     }
-    # applyEdit adds back whatever the dialog does not show (element 9).
-    ::enginelist::applyEdit $index $fields
+    # applyEdit adds back whatever the dialog does not show (element 9) - or
+    # stores the limits the dialog does show.
+    ::enginelist::applyEdit $index $fields $limits
     # The earlier refreshes ran while ::engines(list) still held the old name.
     # Repaint once the renamed preset is actually stored so shortcutEngine can
     # resolve it and the Tools entry keeps the engine's name.
@@ -564,6 +574,11 @@ proc ::enginelist::edit {index} {
     set engines(newURL) [lindex $e 6]
     set engines(newUCI) [lindex $e 7]
     set engines(newOptions) [lindex $e 8]
+    # The preset's search limits, blank for "no limit". The dialog shows them so
+    # a preset can be given limits before any engine has ever run.
+    set lim [::enginelimits::of $e]
+    set engines(newDepth) [dict get $lim depth]
+    set engines(newMovetime) [dict get $lim movetime]
     # Which shortcut starts this preset. The value is the shortcut id, or
     # "none"; the association itself is kept by ::enginecfg and keyed by name.
     set engines(newShortcut) [::enginecfg::shortcutOf [lindex $e 0]]
@@ -656,6 +671,26 @@ proc ::enginelist::edit {index} {
     grid $f.cbUci -row $row -column 1 -sticky e
     incr row
 
+    # Search limits travel with the preset. A blank field is a preset that sets
+    # no limit there; nothing is written for one that never had a Limits field.
+    ttk::label $f.lLimits -text $::tr(EngineLimits)
+    ttk::frame $f.limits
+    ttk::label $f.limits.dlabel -text "$::tr(Depth):"
+    ttk::entry $f.limits.depth -textvariable engines(newDepth) \
+        -justify right -width 6 -validate key \
+        -validatecommand {expr {[string is integer %P] || [string length %P] == 0}}
+    ttk::label $f.limits.mlabel -text "$::tr(TimeMs):"
+    ttk::entry $f.limits.movetime -textvariable engines(newMovetime) \
+        -justify right -width 8 -validate key \
+        -validatecommand {expr {[string is integer %P] || [string length %P] == 0}}
+    pack $f.limits.dlabel $f.limits.depth $f.limits.mlabel $f.limits.movetime \
+        -side left -padx {0 6}
+    ::utils::tooltip::Set $f.limits.depth $::tr(EngineLimitsHint)
+    ::utils::tooltip::Set $f.limits.movetime $::tr(EngineLimitsHint)
+    grid $f.lLimits -row $row -column 0 -sticky w
+    grid $f.limits -row $row -column 1 -columnspan 3 -sticky w
+    incr row
+
     ttk::label $f.lShortcut -text $::tr(EngineShortcut)
     ttk::frame $f.shortcut
     ttk::radiobutton $f.shortcut.none -text $::tr(EngineShortcutNone) \
@@ -693,12 +728,20 @@ proc ::enginelist::edit {index} {
             [string trim $engines(newDir)] == ""} {
             tk_messageBox -title scidCommunity -icon info \
                     -message "The Name, Command and Directory fields must not be empty."
+        } elseif {![::enginelimits::valid depth $engines(newDepth)] ||
+                  ![::enginelimits::valid movetime $engines(newMovetime)]} {
+            # A half-typed or out-of-range limit is refused here, before
+            # anything is written; the dialog keeps both fields so it can be
+            # corrected without re-entering the preset.
+            tk_messageBox -title scidCommunity -icon info \
+                    -message $::tr(EngineLimitsInvalid)
         } elseif {[::enginelist::saveEdit $engines(newIndex) [list \
                 $engines(newName) $engines(newCmd) \
                 $engines(newArgs) $engines(newDir) \
                 $engines(newElo) $engines(newTime) \
                 $engines(newURL) $engines(newUCI) $engines(newOptions) ] \
-                $engines(newShortcut)]} {
+                $engines(newShortcut) [list \
+                depth $engines(newDepth) movetime $engines(newMovetime)]]} {
             destroy .engineEdit
         }
     }
