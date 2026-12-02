@@ -544,8 +544,9 @@ own annotator handling.
 A review runs on its own engine connection and never takes the board. The
 progress pane is the surface onto that work (#422 item 3): the header names the
 run's source and the engine it was started with, a read-only board shows the
-position being searched, a determinate bar shows how far the pass has got, and
-the button stops it.
+position being searched, the lines the engine is considering are shown beside or
+under it, a determinate bar shows how far the pass has got, and the button stops
+it.
 
 - **A docked pane, not a window.** It is registered with the app's docking layer
   (`::docking::create_window` in `tcl/utils/win.tcl`) and built into the frame
@@ -576,10 +577,37 @@ the button stops it.
   model, not the search, is what is still running. The coach row is hidden for a
   run with no model behind it. Autoscan's rapid job ends with its last answer or
   its commit, not at the next game.
+- **The board is as big as the pane allows, and the lines are beside or under
+  it.** A canvas in an unselected tab has no measured width to ask for, so the
+  board is *built* at an explicit `psize` (40); from the first `<Configure>` on,
+  `::reviewprogress::ui::layout` measures the stage - the space left after the
+  header, the counts, the bars and Cancel - and picks the largest piece size
+  from `::boardSizes` whose board fits. The sizes are the piece set's own, so a
+  board is never stretched between two steps. The engine's lines are reserved,
+  not pushed off: a wide pane has height to spend and puts them beside the
+  board, a tall narrow one puts them under it, and
+  `::reviewprogress::stagePlan` decides which by asking which arrangement
+  leaves the bigger board (a tie goes to the lines beside it). The pair is
+  aligned to the edge the arrangement reads from - the stage's left when the
+  lines are beside the board, its top when they are under it - with the slack on
+  the far side of the pair, because a pane is read from its top left. A pane too
+  small for any board keeps the one it has; resizing to nothing is not
+  maximising.
+- **The lines are the search's own, published while it runs.** An engine reports
+  one MultiPV set per ply, and the pane shows the set belonging to the position
+  on its board: `::reviewdriver::publishLines` sends `{multipv depth score
+  score_type pv}` entries in MultiPV order, at most once every
+  `::reviewdriver::LINE_TICK` (200 ms) - an Info line is not a paint - and
+  `::reviewdriver::clearLines` empties them when the pass moves on, because a
+  line from the position the pass has left is a claim about a position that is
+  no longer on the board. A line is drawn the way the engine window draws its
+  own: the widget is the same `ttk_text` with the `header` tag, the score text
+  and the UCI-to-SAN conversion are `::pvtext`'s (one rule for both surfaces),
+  and only the numbering is the pane's own - a line here starts mid-game, so its
+  first move carries the number and the side (`24.Nf3 d5 25.Nc3`).
 - **Hidden is not paused.** The job is published whether or not the tab is
   selected, and `<Map>` redraws from the current position, so a reader who comes
-  back sees where the run is now. The board is built at an explicit `psize`,
-  because a canvas in an unselected tab has no measured width to ask for.
+  back sees where the run is now.
 - **Closing cancels nothing; Cancel stops the run on screen.** The job carries
   its owner's stop command (`::reviewdriver::cancel` for review, Move Comment and
   annotate, `::batch_annotate::cancel`, `::enginewin::stop` for rapid annotate,

@@ -112,6 +112,7 @@ proc ::reviewdriver::stop {token {restore 1}} {
     variable job
     variable pass
     variable state
+    variable lineAt
     if {![info exists job($token)]} {
         return 0
     }
@@ -125,6 +126,7 @@ proc ::reviewdriver::stop {token {restore 1}} {
         }
     }
     unset job($token)
+    unset -nocomplain lineAt($token)
     catch { ::engine::send $id StopGo }
     ::reviewdriver::closeSoon $id
     # A run of ours that is stopped here writes nothing - the write phase only
@@ -297,6 +299,10 @@ proc ::reviewdriver::collect {token msgData} {
     }
     dict set lines $multipv [list $depth $score $score_type $pv]
     dict set job($token) lines $lines
+    # The pane follows the search, not the position boundaries: the reader is
+    # watching the lines being considered, and a line a ply old is not that.
+    # publishLines throttles, so an Info line is not a paint.
+    ::reviewdriver::publishLines $token
 }
 
 # Is the cloud pre-pass module in this tree? A harness that drives the driver
@@ -341,6 +347,9 @@ proc ::reviewdriver::next {token} {
         dict set job($token) index $index
         dict set job($token) lines {}
         lassign [lindex $positions $index] ply spec
+        # This position has reported no line yet: the pane keeps its board, which
+        # runProgress has already moved here, and drops the lines of the one before.
+        ::reviewdriver::clearLines $token $spec
         set id [dict get $j id]
         # The cloud first: a position it already covers at the depth the pass was
         # asked for is not searched again. ::reviewcloud decides, from the
@@ -566,6 +575,7 @@ proc ::reviewdriver::cloudTimedOut {token handle} {
 proc ::reviewdriver::finish {token} {
     variable job
     variable state
+    variable lineAt
     if {![info exists job($token)]} {
         return
     }
@@ -575,6 +585,7 @@ proc ::reviewdriver::finish {token} {
     set results [dict get $j results]
     set done [dict get $j ondone]
     unset job($token)
+    unset -nocomplain lineAt($token)
     # finish runs inside the last InfoBestMove reply, so the close is queued rather
     # than done here; ondone still sees the whole result.
     ::reviewdriver::closeSoon $id
@@ -624,6 +635,7 @@ proc ::reviewdriver::lost {token} {
     if {![dict size $state]} { set state [::reviewdriver::blankState] }
     dict set state sources $sources
     unset job($token)
+    unset -nocomplain lineAt($token)
     set done [dict get $j ondone]
     if {$done ne ""} {
         catch { {*}$done $results }
@@ -730,6 +742,29 @@ proc ::reviewdriver::lines {results ply mpv} {
         set pv [lindex $line 3]
         if {![llength $pv]} { continue }
         lappend out [list $cp $pv]
+    }
+    return $out
+}
+
+# A position's MultiPV set as ::reviewprogress draws it:
+# {multipv depth score score_type pv} in MultiPV order.
+#
+# The pane needs the slot's own score type as well as the score - a mate is not
+# a centipawn count - and index order is the only order that means anything: a
+# set sorted by score would renumber the lines while they are on screen. A slot
+# the engine never reported is absent rather than renumbered, exactly as
+# ::reviewdriver::lines has always treated it.
+proc ::reviewdriver::lineEntries {lines} {
+    set out {}
+    if {![dict size $lines]} { return $out }
+    set slots {}
+    foreach slot [dict keys $lines] {
+        if {[string is integer -strict $slot]} { lappend slots $slot }
+    }
+    foreach slot [lsort -integer $slots] {
+        lassign [dict get $lines $slot] depth score scoreType pv
+        if {![llength $pv]} { continue }
+        lappend out [list $slot $depth $score $scoreType $pv]
     }
     return $out
 }
@@ -1611,6 +1646,50 @@ proc ::reviewdriver::runProgress {done total ply lines} {
     }
     set cmd [dict get $pass progress]
     if {$cmd ne ""} { catch { {*}$cmd $done $total } }
+}
+
+# How often the pane's lines may be repainted, in milliseconds. An engine
+# reports a MultiPV set many times a second; the pane is decoration over a run,
+# and a run whose event loop serves the pane is a run that has stopped
+# searching.
+variable ::reviewdriver::LINE_TICK 200
+
+# Publish the lines the search in flight is considering, for the position the
+# pane's board is showing. Nothing is published for a pass that is not the
+# pane's run - the verifier starts a job of its own on the same array - and
+# nothing for a token the run has already finished with.
+proc ::reviewdriver::publishLines {token} {
+    variable job
+    variable pass
+    variable lineAt
+    if {![info exists job($token)]} { return 0 }
+    if {![dict size $pass] || [dict get $pass token] ne $token} { return 0 }
+    if {![dict exists $pass progressToken]} { return 0 }
+    set now [clock milliseconds]
+    if {[info exists lineAt($token)] \
+            && $now - $lineAt($token) < $::reviewdriver::LINE_TICK} {
+        return 0
+    }
+    set j $job($token)
+    set index [dict get $j index]
+    set positions [dict get $j positions]
+    if {$index < 0 || $index >= [llength $positions]} { return 0 }
+    lassign [lindex $positions $index] ply spec
+    set lineAt($token) $now
+    set entries [::reviewdriver::lineEntries [dict get $j lines]]
+    catch { ::reviewprogress::setLines [dict get $pass progressToken] $spec $entries }
+    return 1
+}
+
+# The pass has moved to another position: the lines of the one it left are not
+# this position's lines, and the pane shows its board alone until the search
+# reports something there.
+proc ::reviewdriver::clearLines {token spec} {
+    variable pass
+    if {![dict size $pass] || [dict get $pass token] ne $token} { return 0 }
+    if {![dict exists $pass progressToken]} { return 0 }
+    catch { ::reviewprogress::setLines [dict get $pass progressToken] $spec {} }
+    return 1
 }
 
 # Whether two presets are the same engine: the same executable with the same

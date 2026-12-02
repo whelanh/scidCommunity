@@ -22,6 +22,18 @@
 
 set fails 0
 set checks 0
+# A background error in this harness is a failure, not a dialog: Tk's default
+# bgerror opens a message box under xvfb and the run hangs with nothing on
+# screen to say why.
+proc bgerror {msg} {
+    incr ::fails
+    puts "  FAIL background error: $msg"
+    return
+}
+# The piece sizes a board may be drawn at (tcl/board.tcl builds this list from
+# the piece set). The pane picks one to fill the space it has, so the harness
+# needs the same ladder the app has.
+set ::boardSizes {25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 130 145 170 200}
 proc check {label cond {detail ""}} {
     incr ::checks
     if {$cond} {
@@ -77,7 +89,18 @@ proc ::reviewui::passFraction {done total} {
 }
 namespace eval ::reviewdriver {}
 proc ::utils::tooltip::Set args {}
-foreach f {font_Small font_SmallBold} { set ::$f TkDefaultFont }
+foreach f {font_Small font_SmallBold font_Fixed} { set ::$f TkDefaultFont }
+set ::font_Regular TkDefaultFont
+# The app's themed text widget (tcl/start.tcl:989): a classic text widget
+# painted with the theme's colours and given the `header` tag. Reproduced here
+# because the pane's lines are drawn with it, and a stub that dropped the tag
+# would hide a tag the pane inserts into.
+proc ttk_text {pathName args} {
+    set res [text $pathName -cursor arrow -highlightthickness 0 -font TkDefaultFont]
+    if {[llength $args] > 0} { $pathName configure {*}$args }
+    $pathName tag configure header -font TkDefaultFont
+    return $res
+}
 
 # The pane's current position, for the "no run in flight" path.
 proc sc_pos {args} { return {rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1} }
@@ -102,14 +125,30 @@ proc ::board::update {w board {animate 0}} {
     set ::board::animate($w.bd) $animate
     return
 }
+# ::board::size and ::board::resize, held to tcl/board.tcl:1119 and :1178: the
+# size is the piece size, resizing is only legal to a step the piece set has,
+# and the canvas follows. The pane resizes its board to the space the stage
+# gives it, so a stub without these would leave that path untested - and the
+# real path would raise inside a catch.
+proc ::board::size {w} { return $::board::size($w) }
+proc ::board::resize {w psize} {
+    set old $::board::size($w)
+    if {[lsearch -exact $::boardSizes $psize] < 0} { return $old }
+    lappend ::board::resizes [list $w $psize]
+    set ::board::size($w) $psize
+    catch { $w.bd configure -width [expr {8 * $psize}] -height [expr {8 * $psize}] }
+    return $psize
+}
 set ::board::newCalls {}
 set ::board::updates {}
+set ::board::resizes {}
 
 # The docking layer, unmodified: the seam the app uses for every pane.
 source [file join $root tcl utils win.tcl]
 set ::windowsDock 1
 set ::docking::prev_nb {}
 source [file join $root tcl utils chessboard.tcl]
+source [file join $root tcl tools pv_text.tcl]
 source [file join $root tcl tools review_progress.tcl]
 source [file join $root tcl tools review_progress_ui.tcl]
 # passFraction lives with the other review UI decisions; only it is needed here.
@@ -194,16 +233,23 @@ check "the saved layout names the pane" \
 puts "== the board is sized without a measured width, and is read-only =="
 
 check "the path handed to ::board::new did not exist yet" \
-    [expr {[info exists ::board::preExisted($win.board)] \
-        && !$::board::preExisted($win.board)}]
+    [expr {[info exists ::board::preExisted($win.stage.board)] \
+        && !$::board::preExisted($win.stage.board)}]
 check "::board::new made the Board frame, not a plain one" \
-    [expr {[winfo exists $win.board] && [winfo class $win.board] eq "Board"}]
+    [expr {[winfo exists $win.stage.board] && [winfo class $win.stage.board] eq "Board"}]
+# The board must be a CHILD of the stage. A board built under the pane and then
+# only `grid -in` the stage is managed by a master that is not its parent, and
+# draws nothing at all - which is how the pane came to show a bare grey stage.
+checkEq "and it belongs to the stage, not to the pane" \
+    [winfo parent $win.stage.board] $win.stage
+check "and it is managed by that same stage" \
+    [expr {[lindex [grid info $win.stage.board] 1] eq "$win.stage"}]
 
-set canvas $win.board.bd
+set canvas $win.stage.board.bd
 check "the canvas exists" [winfo exists $canvas]
 check "the board is built at the explicit psize, not a measured width" \
-    [expr {[info exists ::board::size($win.board)] \
-        && $::board::size($win.board) == 40}]
+    [expr {[info exists ::board::size($win.stage.board)] \
+        && $::board::size($win.stage.board) == 40}]
 check "the canvas is out of the focus order" \
     [expr {[string trim [$canvas cget -takefocus]] eq "0"}]
 check "no square bindings are installed" [expr {[bind $canvas] eq ""}]
@@ -312,11 +358,11 @@ check "and not Tk's classic grey" \
     [expr {[$win cget -background] ne "#d9d9d9"}]
 checkEq "the pane is docked again" [::docking::find_tbn $win] ".pw.nb"
 checkEq "the rebuilt board is at the explicit psize" \
-    $::board::size($win.board) 40
+    $::board::size($win.stage.board) 40
 checkEq "the rebuilt header is the run's own field" \
     [$win.header cget -text] {Game Review — Stockfish Deep (Engine window 2)}
 checkEq "the rebuilt board shows the run as it stands" \
-    $::board::drawn($win.board.bd) [::reviewprogress::positionToBoard $fen2]
+    $::board::drawn($win.stage.board.bd) [::reviewprogress::positionToBoard $fen2]
 
 ::reviewprogress::finish $token
 settle
@@ -347,7 +393,74 @@ checkEq "the board string is the second argument, not the animate slot" \
         {rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1}]
 check "the idle draw is not animated" [expr {[lindex $last 2] == 0}] \
     "got '[lindex $last 2]'"
-checkEq "the idle path draws the pane's own board" [lindex $last 0] $win.board
+checkEq "the idle path draws the pane's own board" [lindex $last 0] $win.stage.board
+
+puts "== the board fills the stage the dock gives the pane =="
+
+# The complaint this answers: a board fixed at the size the pane was built at,
+# in a pane three times as tall. The stage's space decides the size, from the
+# piece sizes the set actually has, and the lines are reserved rather than
+# pushed off the pane.
+wm geometry . 1200x700
+settle
+::reviewprogress::ui::layout
+settle
+check "the pane is measured, not still at the built size" \
+    [expr {[winfo width $win.stage] > 400}]
+check "the board grows into the stage" \
+    [expr {$::board::size($win.stage.board) > 40}]
+check "and it is a size the piece set has" \
+    [expr {[lsearch -exact $::boardSizes $::board::size($win.stage.board)] >= 0}]
+# A wide pane has height to spend: the lines go beside the board, in the column
+# after it, and the board is as tall as the stage allows. The slack goes outside
+# the pair - a stage that gave the board's cell all the spare width would leave
+# the lines against the far edge with a grey gulf between.
+checkEq "a wide pane puts the lines beside the board" \
+    [expr {[lindex [grid info $win.stage.lines] 3] == [lindex [grid info $win.stage.board] 3] + 1}] 1
+checkEq "and both sit in the same row" \
+    [lindex [grid info $win.stage.lines] 5] [lindex [grid info $win.stage.board] 5]
+# The pane is read from its top left: the board clings to the left edge, with the
+# slack on the far side of the lines, not around the pair.
+checkEq "the board is flush with the stage's left edge" \
+    [winfo x $win.stage.board] 0
+
+# A tall, narrow pane has the other trade to make: the lines go under the board,
+# because a column of them would leave no board at all.
+wm geometry . 460x900
+settle
+::reviewprogress::ui::layout
+settle
+checkEq "a tall pane puts the lines under the board" \
+    [expr {[lindex [grid info $win.stage.lines] 5] == [lindex [grid info $win.stage.board] 5] + 1}] 1
+checkEq "and the board is flush with the stage's top edge" \
+    [winfo y $win.stage.board] 0
+check "and the board is still a readable size" \
+    [expr {$::board::size($win.stage.board) >= 45}]
+
+# The engine's lines are drawn with the engine window's own recipe: depth, the
+# score in the `header` tag, then the line.
+wm geometry . 1200x700
+settle
+::reviewprogress::ui::layout
+settle
+set lineSpec {position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1}
+set lineToken [::reviewprogress::begin [dict create source review engine {E} \
+    origin {enginewin 1}]]
+::reviewprogress::setSpec $lineToken $lineSpec 0 40
+::reviewprogress::setLines $lineToken $lineSpec {{1 24 31 cp e7e5 g1f3 b8c6}}
+settle
+set written [string trim [$win.stage.lines get 1.0 end]]
+check "the lines are on the pane" \
+    [expr {[string first "+0.31" $written] >= 0}] "got '$written'"
+check "the score is in the header tag" \
+    [expr {[lsearch -exact [$win.stage.lines tag names 1.4] header] >= 0}]
+check "and the moves carry the moves tag" \
+    [expr {[string first "e7e5" $written] >= 0}]
+
+# A finished run leaves nothing of the old search on the pane.
+::reviewprogress::finish $lineToken
+settle
+checkEq "a finished run clears the lines" [string trim [$win.stage.lines get 1.0 end]] ""
 
 puts ""
 puts "$checks checks, $fails failures"

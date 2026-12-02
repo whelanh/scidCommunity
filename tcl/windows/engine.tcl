@@ -1950,7 +1950,10 @@ proc ::enginewin::inMainLine {main_line uci_pos ply_pos {acc {}}} {
 proc ::enginewin::formatPV {notation position pv} {
     set translated untranslated
     if {$notation > 0} {
-        set pv [sc_pos coordToSAN $position $pv]
+        # One conversion for the whole application: ::pvtext::moves is what the
+        # review's progress pane draws its lines with, so the same PV cannot
+        # read two ways in two places.
+        set pv [::pvtext::moves $position $pv]
     }
     if {$notation == 1 || $notation == -1} {
         set pv [::trans $pv]
@@ -2363,20 +2366,14 @@ if {[array exists ::enginewin::pvBestMove]} {
 
     set scoreStr $score
     if {$scoreStr ne ""} {
-        if {$scoreside eq "white" && $::enginewin::pv_(btm,$id)} {
-            set scoreStr [expr { - $scoreStr }]
-        }
-        if {$score_type eq "mate"} {
-            if {$scoreStr >= 0} {
-                set scoreStr "+M$scoreStr"
-            } else {
-                set scoreStr "-M[string range $scoreStr 1 end]"
-            }
-        } else {
-            set scoreStr [format "%+.2f" [expr {$scoreStr / 100.0}]]
-            if {$score_type eq "lowerbound" || $score_type eq "upperbound"} {
-                lappend extraInfo $score_type
-            }
+        # The score text is ::pvtext::score's, the same one the review's
+        # progress pane writes: a mate is +M3 on both surfaces, and a score the
+        # engine reported for White while Black is to move is flipped the same
+        # way on both.
+        set scoreStr [::pvtext::score $score $score_type \
+            [expr {$scoreside eq "white" && $::enginewin::pv_(btm,$id)}]]
+        if {$score_type eq "lowerbound" || $score_type eq "upperbound"} {
+            lappend extraInfo $score_type
         }
     }
     set depthStr $depth

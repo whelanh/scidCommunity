@@ -210,7 +210,7 @@ proc ::reviewprogress::begin {fields} {
         source [expr {[dict exists $fields source] ? [dict get $fields source] : ""}] \
         fields $fields cancel $cancel \
         board "" fen "" ply "" done "" total "" game $game totalGames $total \
-        coachDone "" coachTotal ""]
+        coachDone "" coachTotal "" lines {} lineFen ""]
     ::reviewprogress::paint
     return $token
 }
@@ -265,6 +265,10 @@ proc ::reviewprogress::setPosition {token fen {done ""} {total ""} {game ""}} {
     if {$board eq ""} { return 0 }
     dict set job fen $fen
     dict set job board $board
+    # A position is a new position: what was considered there is not this
+    # position's lines, and the lines carry their own FEN for numbering.
+    dict set job lineFen $fen
+    dict set job lines {}
     if {$done ne ""} { dict set job done $done }
     if {$total ne ""} { dict set job total $total }
     if {$game ne ""} { dict set job game $game }
@@ -284,12 +288,240 @@ proc ::reviewprogress::setSpec {token spec {done ""} {total ""} {game ""}} {
     dict set job fen [::reviewprogress::specFen $spec]
     dict set job board $board
     catch { dict set job spec $spec }
+    # The FEN the search actually starts from, with the spec's moves played: a
+    # line is numbered and converted from that position, not from the one the
+    # spec's FEN field names.
+    dict set job lineFen [::reviewprogress::specFenAt $spec]
+    dict set job lines {}
     if {$done ne ""} { dict set job done $done }
     if {$total ne ""} { dict set job total $total }
     if {$game ne ""} { dict set job game $game }
     set job [::reviewprogress::rehead $job]
     ::reviewprogress::paint
     return 1
+}
+
+# ---- the lines the search is considering -----------------------------------
+#
+# A search answers one MultiPV set per ply, and the pane shows the set that
+# belongs to the position on its board: the lines the engine has on the table
+# now, not the ones it had a ply ago. An entry is
+# {multipv depth score score_type pv} in MultiPV order - the shape
+# ::reviewdriver::lineEntries takes from the running pass - so what is drawn is
+# the line the review will judge the move by, not a second reading of the
+# engine's output.
+#
+# The lines travel with the spec they were searched from. A line drawn under
+# another position's board is worse than no line at all, and publishing the two
+# together is what makes that impossible.
+
+# The position a spec describes, on the pure board: "" when the spec names no
+# position or its moves cannot be played.
+proc ::reviewprogress::specPosition {spec} {
+    set spec [string trim $spec]
+    if {$spec eq ""} { return "" }
+    set words [regexp -all -inline {\S+} $spec]
+    set fen ""
+    set moves {}
+    set at [lsearch -exact $words fen]
+    if {$at >= 0} {
+        set rest [lrange $words [expr {$at + 1}] end]
+        set m [lsearch -exact $rest moves]
+        if {$m >= 0} {
+            set fen [join [lrange $rest 0 [expr {$m - 1}]] " "]
+            set moves [lrange $rest [expr {$m + 1}] end]
+        } else {
+            set fen [join $rest " "]
+        }
+    } elseif {[lindex $words 0] eq "position" && [lindex $words 1] eq "startpos"} {
+        set fen {rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1}
+        set m [lsearch -exact $words moves]
+        if {$m >= 0} { set moves [lrange $words [expr {$m + 1}] end] }
+    } else {
+        set fen $spec
+    }
+    set pos ""
+    if {[catch { set pos [::chessboard::fromFen $fen] }]} { return "" }
+    foreach uci $moves {
+        if {[catch { set pos [::chessboard::makeMove $pos $uci] }]} { return "" }
+    }
+    return $pos
+}
+
+# The FEN of the position a spec searches FROM: the spec's own FEN with its
+# moves played. A line starts mid-game, so this is what numbers its moves and
+# what sc_pos converts them from - a count from move one would number it wrong.
+proc ::reviewprogress::specFenAt {spec} {
+    set pos [::reviewprogress::specPosition $spec]
+    if {$pos eq ""} { return "" }
+    return [::chessboard::toFen $pos]
+}
+
+# The lines the engine is considering at the position on the board. `spec` is
+# the position they were searched from: when it is not the one the job holds,
+# the board follows it, because the lines belong to that position.
+#
+# An empty list clears them: the pass has moved on and has reported nothing
+# there yet, and a previous position's lines under a new board is a claim the
+# run never made.
+proc ::reviewprogress::setLines {token spec entries} {
+    variable job
+    if {![dict size $job] || [dict get $job token] ne $token} { return 0 }
+    set held ""
+    catch { set held [dict get $job spec] }
+    if {$spec ne "" && $spec ne $held} {
+        set board [::reviewprogress::specToBoard $spec]
+        if {$board ne ""} {
+            dict set job spec $spec
+            dict set job fen [::reviewprogress::specFen $spec]
+            dict set job board $board
+            dict set job lineFen [::reviewprogress::specFenAt $spec]
+        }
+    }
+    dict set job lines $entries
+    ::reviewprogress::paint
+    return 1
+}
+
+# The pane's lines, one entry each: {depth score moves}, in MultiPV order - the
+# shape the pane's text widget writes as "depth, score, moves".
+#
+# The score and the moves are ::pvtext's, which is what the engine window writes
+# its own MultiPV lines with, so a line cannot read two ways in two places. The
+# numbering is the pane's own: a line here starts mid-game, and a reader has
+# nothing else to place its first move by.
+proc ::reviewprogress::lineParts {job} {
+    set out {}
+    set entries {}
+    catch { set entries [dict get $job lines] }
+    if {![llength $entries]} { return $out }
+    set fen ""
+    catch { set fen [dict get $job lineFen] }
+    foreach entry $entries {
+        # pv is the rest of the entry, not its fifth element: lassign drops what
+        # is left over, and a line truncated to its first move is not the line
+        # the search is considering.
+        set depth [lindex $entry 1]
+        set score [lindex $entry 2]
+        set scoreType [lindex $entry 3]
+        set pv [lrange $entry 4 end]
+        if {![llength $pv]} { continue }
+        set moves [::reviewprogress::numberedPv $fen [::pvtext::moves $fen $pv]]
+        if {$moves eq ""} { continue }
+        lappend out [list $depth [::pvtext::score $score $scoreType] $moves]
+    }
+    return $out
+}
+
+# The same lines as text, one string each: "22  +0.24  e4 e5 2.Nf3". The pane
+# writes the parts into its own widget; a harness, and the pane's own width
+# measurement, want the line as a reader would read it.
+proc ::reviewprogress::lineText {job} {
+    set out {}
+    foreach part [::reviewprogress::lineParts $job] {
+        lassign $part depth score moves
+        set line ""
+        if {$depth ne ""} { append line "$depth  " }
+        if {$score ne ""} { append line "$score  " }
+        append line $moves
+        lappend out [string trim $line]
+    }
+    return $out
+}
+
+# "12.Nf3 d5 13.Nc3": the first move carries the number and the side, because a
+# line starts mid-game and a reader has nothing else to place it by. A FEN that
+# names no fullmove number leaves the moves unnumbered rather than numbered
+# from one.
+proc ::reviewprogress::numberedPv {fen sans} {
+    if {![llength $sans]} { return "" }
+    set words [split [string trim $fen]]
+    set side [lindex $words 1]
+    set num [lindex $words 5]
+    if {$fen eq "" || ![string is integer -strict $num] || $num < 1} {
+        return [join $sans " "]
+    }
+    if {$side ne "b"} { set side w }
+    set out {}
+    set first 1
+    foreach san $sans {
+        if {$side eq "w"} {
+            lappend out "$num.$san"
+            set side b
+        } elseif {$first} {
+            # Black moves first in this line, so the move number needs the side
+            # ("24...d5"). Once White has moved, the number is White's and
+            # Black's move follows it unnumbered.
+            lappend out "$num...$san"
+            incr num
+            set side w
+        } else {
+            lappend out $san
+            incr num
+            set side w
+        }
+        set first 0
+    }
+    return [join $out " "]
+}
+
+# ---- how big the board can be ----------------------------------------------
+#
+# The pane's job is the same at every size: a board big enough to read, and the
+# lines the search is considering beside it or under it. Which of the two
+# arrangements leaves the bigger board is arithmetic, not a taste - a wide pane
+# has height to spend and puts the lines beside the board, a tall one has width
+# and puts them under it - so it is decided here, where tclsh can hold it.
+#
+# Both take the panes's own numbers: the sizes the piece set actually has
+# ($::boardSizes, so a board is never stretched off its step), and the space the
+# board's frame adds around its canvas (rank and file labels, the headroom a
+# tall piece needs).
+
+# The largest piece size whose board fits the space a canvas may fill. 0 when
+# not even the smallest one does: the caller keeps what it has.
+proc ::reviewprogress::boardFit {availW availH sizes} {
+    set best 0
+    foreach size $sizes {
+        if {![string is integer -strict $size] || $size < 1} { continue }
+        if {$size * 8 > $availW || $size * 8 > $availH} { continue }
+        if {$size > $best} { set best $size }
+    }
+    return $best
+}
+
+# The arrangement for a stage of w by h, and the board size it allows.
+#
+#   pad     the gap between the board and the lines, and between them and the
+#           stage's edge
+#   linesW  the width the lines need beside the board
+#   linesH  the height they need under it
+#   sizes   the candidate piece sizes
+#   extraW  what the board's frame adds to its canvas, horizontally
+#   extraH  the same vertically
+#
+# Answers {orientation side|below psize}. A tie goes to `side`: with the same
+# board, the lines beside it are read without moving the eye off the board.
+proc ::reviewprogress::stagePlan {w h opts} {
+    set pad 8
+    set linesW 0
+    set linesH 0
+    set sizes {}
+    set extraW 0
+    set extraH 0
+    foreach key {pad linesW linesH sizes extraW extraH} {
+        if {[dict exists $opts $key]} { set $key [dict get $opts $key] }
+    }
+    set side [::reviewprogress::boardFit \
+        [expr {$w - $linesW - $pad - $extraW}] \
+        [expr {$h - $extraH}] $sizes]
+    set below [::reviewprogress::boardFit \
+        [expr {$w - $extraW}] \
+        [expr {$h - $linesH - $pad - $extraH}] $sizes]
+    if {$side >= $below} {
+        return [dict create orientation side psize $side]
+    }
+    return [dict create orientation below psize $below]
 }
 
 # The progress line under the board. A run that has not searched yet says so

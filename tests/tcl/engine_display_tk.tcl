@@ -53,6 +53,9 @@ proc autoscrollBars {args} {}
 font create font_Regular -family Helvetica -size 10
 
 set ::scidTclDir [file join $root tcl]
+# The PV text the display writes is ::pvtext's - the same formatter the review's
+# progress pane draws its lines with - so the display cannot be built without it.
+source [file join $root tcl tools pv_text.tcl]
 source [file join $root tcl windows engine.tcl]
 source [file join $root tcl tools accuracy.tcl]
 source [file join $root tcl tools epd_analysis.tcl]

@@ -3916,6 +3916,29 @@ checkEq "not the empty board a refusal would leave" \
 checkEq "and not the branch point it started from" \
     [expr {[dict get [::reviewprogress::job] board] ne [boardAfter {e2e4 e7e5 g1f3}]}] 1
 
+# The lines the search is considering reach the pane as it searches, not one
+# position later: an Info line is the engine still thinking, and the reader
+# watching the pane is watching that. The publish is throttled by time - an
+# Info line is not a paint - so the harness drops the window rather than
+# sleeping, and proves the throttle by leaving it alone once.
+unset -nocomplain ::reviewdriver::lineAt
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 c7c5}
+checkEq "the pane is given the lines of the position it is searching" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5}}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 90 cp 0 e7e6}
+checkEq "a second Info inside the window does not repaint the pane" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5}}
+unset -nocomplain ::reviewdriver::lineAt
+feedEvent InfoPV {2 20 22 900 300 0 0 120 90 cp 0 e7e6}
+checkEq "and the next window carries both of the engine's lines" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5} {2 20 90 cp e7e6}}
+
+# Moving to the next position clears them: a line from the position the pass has
+# left is a claim about a position that is no longer on the board.
+feedEvent InfoBestMove {}
+checkEq "and the next position starts with no lines" \
+    [dict get [::reviewprogress::job] lines] {}
+
 # To the end: three searches, two writes, and the job cleared.
 feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
 feedEvent InfoPV {2 20 22 900 300 0 0 120 -100 cp 0 g1f3}
