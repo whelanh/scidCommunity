@@ -495,5 +495,111 @@ check "annotate passes -coach 0" \
 rename ::reviewdriver::run {}
 rename ::reviewdriver::runSaved ::reviewdriver::run
 
+########################################################################
+### A mark the game had no room for is a note, not a failed move
+###
+### MAX_NAGS is 8 and Game::AddNag refuses once nagCount + 1 >= MAX_NAGS
+### (src/game.cpp), while sc_pos ignores the refusal. A move that arrives
+### already carrying seven marks therefore loses the assessment the verdict
+### wants - the verdict comment and its [%eval] are in the game, only the symbol
+### beside them is not. ::reviewannotate::writeResults keeps that miss in
+### `warnings` and still counts the move written, and ::reviewannotate::done
+### used to read none of it: a batch whose only miss was a mark reported nothing
+### at all. The miss is a note now: the run carries it in `notes`, not in
+### `problems`, no "move(s) could not be written" is reported, and the summary
+### box says which symbol was refused once the run ends.
+
+annotateSettings
+::gamestub::reset [list {e4 e2e4} {e5 e7e5}]
+set ::gamestub::number 3
+# Seven marks, none of them an assessment: the capacity the reported bug had.
+sc_move ply 1
+::gamestub::setField nags {?! ? ?? D N RR B}
+sc_move ply 0
+# The refusal the real board makes: AddNag takes no more once seven are there.
+rename sc_pos sc_posUnbounded
+proc sc_pos {sub args} {
+    if {$sub eq "addNag" && [llength [::gamestub::field nags]] >= 7} {
+        return [lindex $args 0]
+    }
+    return [sc_posUnbounded $sub {*}$args]
+}
+# The summary box, recorded rather than drawn: tclsh has no Tk.
+set ::messages {}
+proc tk_messageBox {args} {
+    lappend ::messages [dict get $args -message]
+    return ok
+}
+
+# One game first, where the driver keeps the finished state: the pass is done,
+# no move failed, and the summary says what the board could not hold.
+set plan [::reviewannotate::dialogPlan 1 Stockfish 1 \
+    [dict create game 3 blunders allmoves batch 0 batchEnd 3 bookEnd 0]]
+checkEq "the marked game runs" [::reviewannotate::run $plan] ""
+feed InfoConfig {}
+answer 20 {e2e4 e7e5}
+answer -20 {e7e5 g1f3}
+answer 20 {g1f3 b8c6}
+pump
+set st [::reviewdriver::status]
+checkEq "the pass with a refused mark finished" [dict get $st state] done
+checkEq "with no failed move" [dict get $st failed] 0
+checkEq "both moves still counted written" [dict get $st written] 2
+checkEq "nothing is an error" [dict get $st errors] {}
+check "the refused mark is the writer's warning" \
+    [expr {[string first "no room for the" [join [dict get $st warnings]]] >= 0}]
+checkEq "the run is over" [::reviewannotate::running] 0
+check "the summary says which mark was refused" \
+    [expr {[string first "no room for the" [join $::messages "\n"]] >= 0}]
+check "and does not call a move unwritten" \
+    [expr {[string first "could not be written" [join $::messages "\n"]] < 0}]
+checkEq "one note, no problem box" [llength $::messages] 1
+sc_move ply 1
+checkEq "the seven marks the move arrived with are untouched" \
+    [llength [::gamestub::field nags]] 7
+checkEq "and the assessment really was not placed" \
+    [lsearch -exact [::gamestub::field nags] =] -1
+
+# The batch is where the miss used to vanish: done ran on a clean pass and the
+# warning went nowhere. It is on the run's non-failure `notes` now, with no
+# problem beside it, and one summary for the whole range.
+annotateSettings
+::gamestub::reset [list {e4 e2e4} {e5 e7e5}]
+set ::gamestub::number 3
+sc_move ply 1
+::gamestub::setField nags {?! ? ?? D N RR B}
+sc_move ply 0
+set ::messages {}
+set plan [::reviewannotate::dialogPlan 1 Stockfish 1 \
+    [dict create game 3 blunders allmoves batch 1 batchEnd 4 bookEnd 0]]
+checkEq "the batch of two starts on the marked game" [::reviewannotate::run $plan] ""
+feed InfoConfig {}
+answer 20 {e2e4 e7e5}
+answer -20 {e7e5 g1f3}
+answer 20 {g1f3 b8c6}
+pump
+set batchNotes {}
+catch { set batchNotes [dict get $::reviewannotate::run notes] }
+check "the batch carries the miss as a note" \
+    [expr {[string first "no room for the" $batchNotes] >= 0}]
+check "and records no problem for it" [expr {
+    ![dict exists $::reviewannotate::run problems] ||
+    [dict get $::reviewannotate::run problems] eq ""
+}]
+checkEq "the run is still going, on the second game" [::reviewannotate::running] 1
+feed InfoConfig {}
+answer 20 {e2e4 e7e5}
+answer -20 {e7e5 g1f3}
+answer 20 {g1f3 b8c6}
+pump
+checkEq "the batch ends with the last game" [::reviewannotate::running] 0
+check "the summary says which mark was refused" \
+    [expr {[string first "no room for the" [join $::messages "\n"]] >= 0}]
+checkEq "with a note and no problem box" [llength $::messages] 1
+
+rename sc_pos {}
+rename sc_posUnbounded sc_pos
+rename tk_messageBox {}
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

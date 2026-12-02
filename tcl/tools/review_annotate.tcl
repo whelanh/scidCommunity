@@ -649,7 +649,9 @@ proc ::reviewannotate::clipLines {lines plies} {
 
 # Write one finished pass into the game. Same contract as
 # ::reviewdriver::writeResults - the pass dict and the results dict - and the
-# same {written failed errors} answer, plus the marks this file owns.
+# same {written failed errors warnings} answer, plus the marks this file owns.
+# A mark the move had no room for is in `warnings` and the move still counts as
+# written: the verdict is in the game, the symbol beside it is not.
 #
 # `tier` is the tier this run may write at. The dialog pins it to 1 (tier 2 -
 # AI prose - is a separate change), and a caller that does not name one gets
@@ -686,6 +688,12 @@ proc ::reviewannotate::writeResults {p results {tier ""} {opts ""}} {
     set skipped 0
     set failed 0
     set errors {}
+    # A mark the move had no room for is not a failed move: AddNag has a fixed
+    # capacity (MAX_NAGS 8) and sc_pos ignores its refusal, so the verdict is
+    # written and the symbol beside it is not. Those misses are warnings - the
+    # same vocabulary ::reviewdriver::writeResults answers in - and they travel
+    # beside the counts, never inside `failed`.
+    set warnings {}
     foreach ply [::review::plan [dict get $p plies] $bookEnd] {
         set verdict [::reviewdriver::judge $map $results $sides $ply]
         if {$verdict eq ""} { continue }
@@ -789,6 +797,7 @@ proc ::reviewannotate::writeResults {p results {tier ""} {opts ""}} {
             continue
         }
         set markFailed 0
+        set markErr {}
         set nag [::reviewannotate::nagForDrop $beforeMover $afterMover]
         if {[catch {
             sc_move ply $ply
@@ -799,10 +808,22 @@ proc ::reviewannotate::writeResults {p results {tier ""} {opts ""}} {
             # engine's.
             if {$nag ne "" && ![::review::hasMoveNag]} {
                 catch { ::review::addNagIfAbsent $nag }
+                # The mark is read back, not trusted: AddNag refuses once
+                # nagCount + 1 >= MAX_NAGS (src/game.cpp) and sc_pos ignores the
+                # refusal. A move that arrived already annotated loses the
+                # symbol; the verdict and its comment are in the game, which is
+                # what the pass is for, so the miss is a warning.
+                if {[lsearch -exact [::review::nags] $nag] < 0} {
+                    lappend markErr "ply $ply: no room for the $nag mark"
+                }
             }
             # The position assessment the classic put beside the verdict
             # (analysis.tcl:852-854), from White's score.
-            catch { sc_pos addNag [::reviewannotate::scoreToNag [expr {$afterWhite / 100.0}]] }
+            set assess [::reviewannotate::scoreToNag [expr {$afterWhite / 100.0}]]
+            catch { sc_pos addNag $assess }
+            if {$assess ne "" && [lsearch -exact [::review::nags] $assess] < 0} {
+                lappend markErr "ply $ply: no room for the $assess assessment"
+            }
             # The classic offers both of these to markExercise: it writes
             # the ?? or ? itself, then the gates decide whether the move is
             # a puzzle. The nag is already on the move here, so the caller's
@@ -822,6 +843,7 @@ proc ::reviewannotate::writeResults {p results {tier ""} {opts ""}} {
                 if {$text ne ""} { ::reviewannotate::prose $ply $text }
             }
         }
+        foreach e $markErr { lappend warnings $e }
         if {$markFailed} { incr failed } else { incr written }
     }
     # The book comments: the walk needs the cursor at the start of the game, so
@@ -843,7 +865,8 @@ proc ::reviewannotate::writeResults {p results {tier ""} {opts ""}} {
     # read the pass being written - the tag names the engine that wrote it - so
     # the pass goes with the call.
     catch { ::reviewannotate::tagGame $p }
-    return [dict create written $written skipped $skipped failed $failed errors $errors]
+    return [dict create written $written skipped $skipped failed $failed \
+        errors $errors warnings $warnings]
 }
 
 # The T-flag filter: the games in a range that carry the exercise flag. This is
@@ -1237,6 +1260,17 @@ proc ::reviewannotate::done {state} {
         if {[llength $errors]} { append msg ": [lindex $errors 0]" }
         dict lappend run problems $msg
     }
+    # A mark the game had no room for is a warning, not a failed move
+    # (::reviewannotate::writeResults keeps them in `warnings` and still counts
+    # the move written), so it is not a problem and never reaches
+    # `failed`. It is not nothing either: the warnings are the only record that
+    # the symbol beside a verdict was refused, so they go in the run's `notes` -
+    # a non-failure list ::reviewannotate::finish reports without a warning icon.
+    set warnings {}
+    catch { set warnings [dict get $state warnings] }
+    if {[llength $warnings]} {
+        dict lappend run notes {*}$warnings
+    }
     set games [dict get $run games]
     if {[llength $games] > 1} {
         set game [lindex $games [dict get $run index]]
@@ -1264,10 +1298,19 @@ proc ::reviewannotate::done {state} {
 # The run is over, however it ended. The progress line goes back to whatever the
 # board was saying, and the board is told the game changed - the comments land
 # across the whole line, so the PGN pane has to be regenerated.
+#
+# Two lists come out of the run: `problems`, the passes that did not do what they
+# were asked (a warning icon), and `notes`, what was written without its mark (an
+# information icon). A note is not a failure - ::reviewannotate::done puts a
+# refused mark there - so it must not read like one.
 proc ::reviewannotate::finish {} {
     variable run
     set problems {}
-    if {[dict size $run]} { catch { set problems [dict get $run problems] } }
+    set notes {}
+    if {[dict size $run]} {
+        catch { set problems [dict get $run problems] }
+        catch { set notes [dict get $run notes] }
+    }
     set run {}
     set ::reviewannotate::progressText ""
     # The annotate button was the Cancel for this run: put it back where the
@@ -1284,6 +1327,16 @@ proc ::reviewannotate::finish {} {
         catch {
             tk_messageBox -icon warning -title "scidCommunity: [::tr Annotate]" \
                 -message [join [lrange $problems 0 5] "\n"]
+        }
+    }
+    if {[llength $notes]} {
+        # The moves are in the game; only the symbols beside some of them are
+        # not. Said as an information box, in the writer's own words ("no room
+        # for the = assessment"), so a pass that lost a mark says which one
+        # instead of reporting nothing at all.
+        catch {
+            tk_messageBox -icon info -title "scidCommunity: [::tr Annotate]" \
+                -message [join [lrange $notes 0 5] "\n"]
         }
     }
     return ""
