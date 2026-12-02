@@ -1,10 +1,10 @@
 # Commit hash from github branch
 # (the macros must be defined before Release uses shortcommit)
-%global commit 447325d3768b315ec2643566b0e6d62d43755418
+%global commit fef0b60f18c762eb1b1744e2ac19486e335a2b84
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 Name:           scidcommunity
-Version:        5.1.4.80
+Version:        5.1.4.81
 Release:        3.git%{shortcommit}%{?dist}
 Summary:        Chess database application with play and training functionality
 
@@ -68,6 +68,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.whel
 %{_metainfodir}/io.github.whelanh.scidCommunity.appdata.xml
 
 %changelog
+* Wed Dec 02, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-81
+- "CQL search across multiple databases; PGN compliant export for columns; Edit Info button"
 * Mon Nov 30, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-80
 - "Header search across multiple DBs; Woodpecker refinements; Import from ChessBase files"
 * Sat Nov 28, 2026 Hugh Whelan <brickhousedevelopers@gmail.com. - 5.1.4-79
