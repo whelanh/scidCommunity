@@ -22,6 +22,14 @@ proc checkEq {name got want} {
     }
 }
 
+# The run state's warnings, whether or not the writer reports that key: a check
+# that reads a missing key has to fail, not abort the rest of the file.
+proc warnText {{st ""}} {
+    if {$st eq ""} { set st [::reviewdriver::status] }
+    if {![dict exists $st warnings]} { return "" }
+    return [dict get $st warnings]
+}
+
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl tools accuracy.tcl]
 source [file join $root tcl tools move_labels.tcl]
@@ -1293,11 +1301,14 @@ checkEq "and not reported as a failed diagram" [dict get $st failed] 0
 checkEq "the mark is on the first move" [nagsAt 1] "?? --+"
 ::review::reset
 
-puts "a full move cannot take the mark, and says so"
+puts "a full move cannot take the mark, and the run still completes"
 
 # AddNag has fixed capacity (MAX_NAGS 8) and sc_pos ignores its refusal. A move
-# already carrying seven NAGs gets the comment but not the mark; that is a
-# partial write and has to be reported, not counted as clean.
+# already carrying seven NAGs gets the comment but not every mark it promises.
+# What could not be placed is a WARNING: the move and its comment are in the game,
+# so the pass ends done and the status line is not "Review failed". A verdict the
+# board refused, or a line the map cannot address, is still an error (see "a
+# verdict the game refused is still a failure").
 ::review::reset
 set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
 set ::fakeLen 4
@@ -1320,12 +1331,13 @@ feedEvent InfoPV {1 20 22 900 300 0 0 120 800 cp 0 g8f6}
 feedEvent InfoBestMove {}
 pump
 set st [::reviewdriver::status]
-checkEq "the mark that did not fit is a failed move" [dict get $st failed] 1
-checkEq "and nothing is counted as written" [dict get $st written] 0
+checkEq "a mark that did not fit does not fail the move" [dict get $st failed] 0
+checkEq "and the move is still counted as written" [dict get $st written] 1
+checkEq "no error is reported" [dict get $st errors] {}
 check "the reason names the mark" \
-    [expr {[string first {no room for the ?? mark} [dict get $st errors]] >= 0}]
+    [expr {[string first {no room for the ?? mark} [warnText $st]] >= 0}]
 check "and the diagram's own failure is kept too" \
-    [expr {[string first {no room for the diagram mark} [dict get $st errors]] >= 0}]
+    [expr {[string first {no room for the diagram mark} [warnText $st]] >= 0}]
 check "the comment still landed" \
     [expr {[string first {[blunder]} [dict get $::fakeComments 4]] >= 0}]
 ::review::reset
@@ -2083,6 +2095,127 @@ checkEq "an engine that finishes below the requested depth still answers" \
     $::playedMove e7e5
 ::enginewin::playStop 1
 
+puts "\na move that arrives full keeps its verdict, and reports what did not fit"
+
+# The reported bug, end to end. A move reaches the review already carrying seven
+# usable NAGs - none of them an assessment - so the assessment the verdict wants
+# has nowhere to go: MAX_NAGS is 8 and Game::AddNag refuses once nagCount + 1 >=
+# MAX_NAGS (src/game.cpp), and sc_pos ignores the refusal. v5.1.4.80 answered
+# "Review failed: ply 23: no room for the = assessment" although the comment, its
+# [%eval] and the variation were all in the game. The move's write is a partial
+# one, and the part that did not land is a warning: the run is done, the warning
+# names the symbol, and the status line says nothing rather than "Review failed".
+#
+# The scores are chosen so the verdict is a blunder whose resulting position is
+# level: 500 for Black before the move, 0 after, so [%eval] is 0.00 and the
+# assessment is "=" - the exact symbol in the report.
+::review::reset
+# tclsh has no language file, and ::tr answers an unknown key with the key
+# itself: without this the verdict is written as [MoveLabelBlunder] and does not
+# read back as the word a reader sees.
+set ::EN(MoveLabelBlunder) blunder
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVarAt ""
+set ::fakeVarFirst ""
+set ::fakeComments {}
+set ::fakeVars {}
+set ::events {}
+set ::sent {}
+set ::fakeNags [dict create 4 {?! ? ?? D N RR B}]
+checkEq "the whole-game pass starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 20 cp 0 e7e5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 550 cp 0 g1f3 b8c6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 500 cp 0 g8f6}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -400 cp 0 b8c6 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 0 cp 0 g1f3}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+checkEq "the run finishes" [dict get $st state] done
+checkEq "with no failed move" [dict get $st failed] 0
+checkEq "and every move of the line written" [dict get $st written] 4
+checkEq "nothing is an error" [dict get $st errors] {}
+check "the assessment that did not fit is a warning" \
+    [expr {[string first {ply 4: no room for the = assessment} [warnText $st]] >= 0}]
+check "and the warning does not call it a failure" \
+    [expr {[string first "failed" [warnText $st]] < 0}]
+# The three things that were written, on the move itself: the verdict word, its
+# [%eval], and the variation the blunder justifies.
+set c4 ""
+catch { set c4 [dict get $::fakeComments 4] }
+check "the verdict comment is in the game" \
+    [expr {[string first {[blunder]} $c4] >= 0}]
+check "with the [%eval] the warning's score came from" \
+    [expr {[regexp {\[%eval [+-]?0\.00\]} $c4] == 1}]
+checkEq "and one variation was inserted" [dict size $::fakeVars] 1
+check "which is the engine's alternative, not the move played" \
+    [expr {[string first g8f6 [dict values $::fakeVars]] >= 0}]
+checkEq "the seven marks the move arrived with are untouched" [llength [nagsAt 4]] 7
+checkEq "and the assessment really was not placed" [lsearch -exact [nagsAt 4] =] -1
+checkEq "the status line says nothing, not that the review failed" \
+    [::reviewui::statusText $st] ""
+::review::reset
+
+puts "\na verdict the game refused is still a failure"
+
+# The warning rule is about marks. A verdict the board would not take is not a
+# "no room for the" mark miss: it fails the move, it is reported as an error, and
+# the status line carries it - the half of the rule that keeps a real failure
+# from being swallowed.
+::review::reset
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeComments {}
+set ::fakeVars {}
+set ::fakeNags {}
+set ::events {}
+rename ::review::writeMove ::review::writeMoveRefused
+proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
+    # Only the blunder is refused: the other moves are written for real, so the
+    # count says one failure and not four.
+    if {$ply == 4} { return "ply 4: the verdict was refused by the board" }
+    return [::review::writeMoveRefused $ply $label $eval_cp $lines $engine]
+}
+checkEq "the pass starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 20 cp 0 e7e5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 550 cp 0 g1f3 b8c6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 500 cp 0 g8f6}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -400 cp 0 b8c6 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 0 cp 0 g1f3}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+checkEq "a refused verdict still fails its move" [dict get $st failed] 1
+checkEq "and the move is not counted as written" [dict get $st written] 3
+checkEq "the refusal is an error, in the board's own words" [dict get $st errors] \
+    [list {ply 4: the verdict was refused by the board}]
+checkEq "and it is not filed as a warning" [warnText $st] ""
+checkEq "so the status line says the review failed" \
+    [::reviewui::statusText $st] \
+    {Review failed: ply 4: the verdict was refused by the board}
+rename ::review::writeMove {}
+rename ::review::writeMoveRefused ::review::writeMove
+::review::reset
+
 puts "\nthe line a variation pass reviews (::reviewdriver::run -line, writeLine)"
 
 # ── the tree board ──────────────────────────────────────────────────────────
@@ -2252,7 +2385,11 @@ proc sc_pos {args} {
             set nag [lindex $args 1]
             lappend ::calls [list nag add $nag]
             set nags [fakeGet $::fakeCur nags]
-            if {[lsearch -exact $nags $nag] < 0} { lappend nags $nag }
+            if {[lsearch -exact $nags $nag] >= 0} { return "" }
+            # MAX_NAGS is 8 and AddNag refuses once seven are there - the same
+            # capacity the flat stub above keeps, so a node can arrive full.
+            if {[llength $nags] + 1 >= 8} { return "" }
+            lappend nags $nag
             fakeSet $::fakeCur nags $nags
             return ""
         }
@@ -2675,6 +2812,94 @@ checkEq "nothing further is written" [setComments] {}
 checkEq "the restore falls back to the line's base ply" [dict get $st restored] 0
 checkEq "which is the prefix the line shares with the game" \
     [list [sc_pos location] [sc_var level]] {3 0}
+
+puts "\na line node that arrives full is a warning, not a failed node"
+
+# The node-local twin of the whole-game case above. writeNode reports
+# "index N: no room for the X assessment" when the node is already carrying
+# seven NAGs, and writeLine has to read a mark that did not fit as a warning: the
+# node is written, the run is done, the warning names the symbol. A reason that is
+# not a mark miss, and a line the map can no longer address, stay errors.
+set var [lineSetup]
+fakeSet [lindex $var 1] nags {?! ? ?? D N RR B}
+set map [::review::currentLineMap]
+set ::sent {}
+set ::events {}
+::review::setValue var_lines 0
+checkEq "a line pass starts" [::reviewdriver::run $runcfg -line $map] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 c7c5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -20 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -100 cp 0 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 300 cp 0 a7a6}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+set assess [::review::assessmentNag -300]
+checkEq "the line pass finished" [dict get $st state] done
+checkEq "no node failed" [dict get $st failed] 0
+checkEq "both judged nodes were written" [dict get $st written] 2
+checkEq "nothing is an error" [dict get $st errors] {}
+check "the assessment that did not fit is a warning" \
+    [expr {[string first "index 5: no room for the $assess assessment" \
+        [warnText $st]] >= 0}]
+checkEq "the node's verdict is in the game" \
+    [fakeGet [lindex $var 1] comment] [verdict {[mistake] [%eval -3.00]}]
+checkEq "the seven marks it arrived with are untouched" \
+    [llength [fakeGet [lindex $var 1] nags]] 7
+checkEq "and the assessment really was not placed" \
+    [lsearch -exact [fakeGet [lindex $var 1] nags] $assess] -1
+checkEq "the status line says nothing, not that the review failed" \
+    [::reviewui::statusText $st] ""
+
+# The contrasts, driven through writeLine itself so the rule is tested where it
+# lives rather than through a search: writeLine classifies writeNode's reasons.
+set var [lineSetup]
+set map [::review::currentLineMap]
+fakeCursorAt [fakeAtPly 2]
+set lres [dict create \
+    3 [dict create 1 {20 100 cp {c7c5}}] \
+    4 [dict create 1 {20 100 cp {b8c6}}] \
+    5 [dict create 1 {20 100 cp {d7d6}}]]
+set lp [dict create map $map plan {4 5} mpv 3 engine $runcfg lineKind variation]
+
+puts "\na line reason that is not a mark miss is a failed node"
+
+rename ::review::writeNode ::review::writeNodeReal
+proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
+    if {$index == 5} { return [list "index 5: the alternatives could not be written"] }
+    return ""
+}
+set counts [::reviewdriver::writeLine $lp $lres]
+checkEq "one node was written" [dict get $counts written] 1
+checkEq "and the other failed" [dict get $counts failed] 1
+checkEq "in the writer's own words" [dict get $counts errors] \
+    [list {index 5: the alternatives could not be written}]
+checkEq "and it is not filed as a warning" [warnText $counts] ""
+
+puts "\na line that is not on this line still stops the write"
+
+# A renumbered anchor is not a mark miss: the node cannot be addressed, so it
+# fails and nothing after it on the same line is written - five is never asked
+# for, which is what `stale` means here.
+set ::writeNodeSeen {}
+proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
+    lappend ::writeNodeSeen $index
+    if {$index == 4} { return [list "index 4 is not on this line"] }
+    return ""
+}
+set counts [::reviewdriver::writeLine $lp $lres]
+checkEq "the write stops at the node the map cannot address" $::writeNodeSeen {4}
+checkEq "which fails" [dict get $counts failed] 1
+checkEq "with the map's own words" [dict get $counts errors] \
+    [list {index 4 is not on this line}]
+checkEq "and is not a warning" [warnText $counts] ""
+rename ::review::writeNode {}
+rename ::review::writeNodeReal ::review::writeNode
+::review::reset
 
 puts "\nGame Review inside a variation (tcl/windows/engine.tcl, tcl/tools/review_ui.tcl)"
 
