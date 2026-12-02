@@ -62,6 +62,12 @@ assessment already on it is taken off, so a first and a second pass agree and th
 symbols point at the moves worth looking at. The same holds for a
 `D` on the move before a mistake or blunder: it is treated as the review's
 whether or not the review wrote it, because a NAG carries no owner.
+Game Review writes a move's marks in one order, most important first — the `D`
+diagram, the move mark, the assessment, then the exercise flag — so a move that
+arrives already full (Scid holds seven) loses the last mark it asked for rather
+than the one the rest of the verdict was planned around. What did not fit is
+reported as a warning beside the pass, never as a failed move: the label, the
+`[%eval]` and the variations are in the game either way.
 The board is back where the user left it when the pass ends.
 
 **The line the cursor is on.** On the main line the press is what it always was:

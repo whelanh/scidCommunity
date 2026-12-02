@@ -1350,6 +1350,20 @@ proc ::reviewdriver::predecessorRoom {ply} {
     return $room
 }
 
+# The tactical-exercise marks for one judged move, run last by
+# ::review::applyMarks. The verdict is the full judge record (::reviewdriver::
+# verdicts keeps only the written pair the comment needed), and the mover is
+# what the exercise's thresholds are measured from.
+proc ::reviewdriver::writeExercise {ply map results sides mpv nag} {
+    set verdict [::reviewdriver::judge $map $results $sides $ply]
+    if {$verdict eq ""} { return }
+    set mover ""
+    catch { set mover [dict get $sides [expr {$ply - 1}]] }
+    if {$mover eq ""} { set mover w }
+    ::reviewannotate::writeTactical $ply $verdict $mover $results $mpv $nag
+    return
+}
+
 proc ::reviewdriver::writeResults {p results} {
     # A variation pass writes nodes, not the game. Everything below this line -
     # the loop, the deterministic report, the opening mark, the Annotator tag and
@@ -1421,28 +1435,11 @@ proc ::reviewdriver::writeResults {p results} {
         if {$commentLanded} {
             # The mark beside the word, and a diagram where the mistake was
             # played. writeMove leaves the cursor where it found it, which is
-            # this move. AddNag has a fixed capacity and sc_pos ignores its
-            # refusal, so the mark is read back: a comment without the mark it
-            # promises is a partial write, not a clean one.
+            # this move. ::review::applyMarks owns the order - D first, then the
+            # mark, then the assessment, then the exercise - and the read-back of
+            # each: AddNag has a fixed capacity and sc_pos ignores its refusal,
+            # so a comment without the mark it promises is a partial write.
             catch { sc_move ply $ply }
-            set markErr {}
-            # A move mark the user put there is theirs: AddNag would replace
-            # it in place, so only write ours when the move has none (the one a
-            # previous review wrote has just been taken off by clearMarks).
-            set nag [::review::nagForLabel $label]
-            if {$nag ne "" && ![::review::hasMoveNag]} {
-                catch { ::review::addNagIfAbsent $nag }
-                if {[lsearch -exact [::review::nags] $nag] < 0} {
-                    lappend markErr "ply $ply: no room for the $nag mark"
-                }
-            }
-            # The position assessment, from the same score the [%eval] shows.
-            # It belongs beside a move the review marks, not on every move: it
-            # is the second symbol that says which side stands better, and on a
-            # quiet move it is noise. An assessment already there is replaced:
-            # it belongs to the score this verdict is replacing.
-            set assess ""
-            if {$nag ne ""} { set assess [::review::assessmentNag $eval_cp] }
             # Which mark gets the last slot the move before can give? D is the
             # one the game cannot say in words - the diagram's place is a
             # position - while the assessment is the very score the [%eval]
@@ -1450,61 +1447,44 @@ proc ::reviewdriver::writeResults {p results} {
             # slot the diagram takes it and the assessment steps aside. Decided
             # before anything is written, so the reverse (the assessment in, the
             # diagram refused for want of the slot) cannot happen.
+            set marks [::review::markSet $label $eval_cp]
+            set nag [dict get $marks nag]
+            set assess [dict get $marks assess]
             set diagramFirst 0
             if {$assess ne "" && $diagram} {
                 set room [::reviewdriver::predecessorRoom $ply]
                 set diagramFirst [::review::diagramTakesLastSlot $label $diagram \
                     [dict get $room free] [dict get $room diagram]]
             }
-            if {$assess ne "" && !$diagramFirst} {
-                catch { ::review::setAssessment $assess }
-                if {[lsearch -exact [::review::nags] $assess] < 0} {
-                    lappend markErr "ply $ply: no room for the $assess assessment"
-                }
-            } else {
-                # A quiet verdict carries no assessment, and a slot held for the
-                # diagram carries D instead. One already on the move - a user's,
-                # or a mark whose label token has since gone - would contradict
-                # the [%eval] just written, and it would disappear on
-                # the next run when the label is there to identify it. Take it
-                # off now so the first and second run agree.
-                catch { ::review::dropAssessment }
-                if {$assess ne ""} {
-                    lappend markErr "ply $ply: the diagram took the last mark, $assess left out"
-                }
-            }
             # A first move has no predecessor to hang D on (::review::setDiagram
-            # refuses ply < 2), so there is nothing to verify and nothing to
-            # report: it is not a capacity failure.
+            # refuses ply < 2), so there is nothing to place and nothing to
+            # verify: it is not a capacity failure.
+            set placeDiagram {}
+            set checkDiagram {}
             if {$diagram && $ply >= 2 && ($label eq "mistake" || $label eq "blunder")} {
-                catch { ::review::setDiagram $ply 1 }
-                if {[catch { sc_move ply [expr {$ply - 1}] }] ||
-                    [lsearch -exact [::review::nags] D] < 0} {
-                    lappend markErr "ply $ply: no room for the diagram mark"
-                }
+                set placeDiagram [list ::review::setDiagram $ply 1]
+                set checkDiagram [list ::review::hasDiagram $ply]
             }
             # The tactical-exercise marks are Review Settings' own, and the same
             # helper writes them for the annotate pass and the Game List batch.
-            # The D mark above may have left the cursor on the previous move, so
-            # put it back before the exercise reads the position. The verdict is
-            # the full judge record (verdicts keeps only the written pair), and
-            # it is needed only for a move the label already marks ? or ??.
+            # They go last, after the mark: the exercise's own nag is the symbol
+            # just placed, so it finds it there and writes only the flag and the
+            # difficulty comment. The verdict is the full judge record (verdicts
+            # keeps only the written pair), and it is needed only for a move the
+            # label already marks ? or ??.
+            set exercise {}
             if {($nag eq "?" || $nag eq "??")
                 && [llength [info commands ::reviewannotate::writeTactical]]} {
-                if {[catch {
-                    sc_move ply $ply
-                    set verdict [::reviewdriver::judge $map $results $sides $ply]
-                    if {$verdict ne ""} {
-                        set mover ""
-                        catch { set mover [dict get $sides [expr {$ply - 1}]] }
-                        if {$mover eq ""} { set mover w }
-                        ::reviewannotate::writeTactical $ply $verdict $mover \
-                            $results $mpv $nag
-                    }
-                } ex]} {
-                    lappend markErr "ply $ply: $ex"
-                }
+                set exercise [list ::reviewdriver::writeExercise $ply $map \
+                    $results $sides $mpv $nag]
             }
+            set markErr [::review::applyMarks $label $eval_cp $diagram \
+                -where "ply $ply" \
+                -reserve $diagramFirst \
+                -diagram $placeDiagram \
+                -diagramCheck $checkDiagram \
+                -onMove [list sc_move ply $ply] \
+                -exercise $exercise]
             # A mark the move had no room for is a warning, not a refused move:
             # AddNag has a fixed capacity (MAX_NAGS 8) and sc_pos ignores its
             # refusal, so a move that arrived already annotated loses the

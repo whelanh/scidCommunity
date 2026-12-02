@@ -1364,6 +1364,78 @@ checkEq "the diagram switch off writes no diagram" \
     [lsearch -exact [fakeGet [lindex $var 0] nags] D] -1
 ::review::setValue diagram 1
 
+# The write order is one helper's. ::review::applyMarks decides the whole set
+# before it writes anything and then applies it most important first: the
+# diagram, the move mark, the assessment, the exercise. The writers pass in the
+# acts that are mechanism (where D goes, how the cursor comes back, who writes
+# the exercise) and read back the reasons.
+namespace eval ::ord {
+    proc diagram {} { lappend ::calls {ord diagram} ; return 1 }
+    proc check {} { return 1 }
+    proc onMove {} { lappend ::calls {ord onMove} ; return }
+    proc exercise {} { lappend ::calls {ord exercise} ; return }
+}
+# Only the mark writes and the three ordered acts, so an unrelated navigation
+# call between them cannot hide a re-ordering.
+proc markOrder {} {
+    set out {}
+    foreach c $::calls {
+        if {[lindex $c 0] eq "ord" || [lindex $c 0] eq "nag"} { lappend out $c }
+    }
+    return $out
+}
+
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+set ::calls {}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" \
+    -diagram ::ord::diagram -diagramCheck ::ord::check \
+    -onMove ::ord::onMove -exercise ::ord::exercise]
+checkEq "the diagram is placed first, then the mark, then the assessment, then the exercise" \
+    [markOrder] {{ord diagram} {ord onMove} {nag add ??} {nag add =+} {ord exercise}}
+checkEq "the mark and the assessment are on the move" \
+    [fakeGet [fakeAtPly 4] nags] {?? =+}
+checkEq "nothing was refused" $reasons {}
+# The diagram was already checked by the caller's own command; a check that
+# answers 0 is the read-back saying the mark did not fit.
+namespace eval ::ord {
+    proc check {} { return 0 }
+}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" \
+    -diagram ::ord::diagram -diagramCheck ::ord::check]
+checkEq "a diagram that did not fit is a warning, not an error" \
+    [lindex $reasons 0] {ply 4: no room for the diagram mark}
+namespace eval ::ord {
+    proc check {} { return 1 }
+}
+# The move before is down to its last slot: the diagram has it, so the
+# assessment steps aside and says why.
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+set ::calls {}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" -reserve 1 \
+    -diagram ::ord::diagram -diagramCheck ::ord::check -onMove ::ord::onMove]
+checkEq "the reserved diagram keeps its place" \
+    [markOrder] {{ord diagram} {ord onMove} {nag add ??}}
+checkEq "and the assessment is the mark that stepped aside" \
+    [lindex $reasons 0] {ply 4: the diagram took the last mark, =+ left out}
+# A mark the user put on the move is theirs: AddNag would replace it in place,
+# so the helper writes the assessment beside it and leaves the mark alone.
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+fakeSet [fakeAtPly 4] nags {!?}
+set ::calls {}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" \
+    -diagram ::ord::diagram -diagramCheck ::ord::check -onMove ::ord::onMove]
+checkEq "a mark the user put there is not replaced" [markOrder] \
+    {{ord diagram} {ord onMove} {nag add =+}}
+checkEq "and the assessment is written beside it" \
+    [fakeGet [fakeAtPly 4] nags] {!? =+}
+checkEq "with nothing to report" $reasons {}
+
 # A variation of the game's first move: the position before index 1 is the root,
 # which no index of the map addresses and the walk never visits.
 ::review::reset

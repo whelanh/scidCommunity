@@ -1244,6 +1244,127 @@ proc ::review::setDiagram {ply on} {
     return [::review::dropNag D]
 }
 
+# Is the diagram on the move before `ply`? The read-back a writer makes after
+# ::review::setDiagram: D is append-only and AddNag has a fixed capacity, so a
+# refused diagram is told from one that was already there by reading it back.
+# The cursor is left on the move the mark belongs to, as setDiagram leaves it.
+proc ::review::hasDiagram {ply} {
+    if {![string is integer -strict $ply] || $ply < 2} { return 0 }
+    if {[catch { sc_move ply [expr {$ply - 1}] }]} { return 0 }
+    return [expr {[lsearch -exact [::review::nags] D] >= 0}]
+}
+
+# ── the write order, in one place ───────────────────────────────────────────
+#
+# The two marks a verdict carries, decided before either is written:
+#
+#   nag     the move mark the label implies ("" for best/good/excellent)
+#   assess  the position assessment, from the same score the [%eval] shows
+#           ("" when the pass had no score, so a mark cannot disagree with the
+#           number in the comment); a quiet verdict carries none
+#
+# A writer that has to plan around the marks - to know which slot the diagram
+# takes, or whether the exercise applies - asks this instead of re-deriving
+# them, so the mapping from verdict to marks exists once.
+proc ::review::markSet {label eval_cp} {
+    set nag [nagForLabel $label]
+    set assess ""
+    if {$nag ne ""} { set assess [assessmentNag $eval_cp] }
+    return [dict create nag $nag assess $assess]
+}
+
+# ::review::applyMarks is the single implementation of the order a review writes
+# a move's marks in, most important first:
+#
+#   1. D, the diagram request - reserved and placed first. It is append-only (it
+#      never replaces a mark) and it is the one the game cannot say in words,
+#      so where the move before can give only one slot the diagram takes it.
+#   2. The move mark (!!, ??, !?, ...) - only when the move carries none of its
+#      own: AddNag replaces the first move mark in place, so a mark the user put
+#      there is never overwritten (::review::hasMoveNag).
+#   3. The assessment (=, +-, ...) - or nothing, when the diagram has taken the
+#      move-before's last slot; an assessment already on the move is then taken
+#      off, so a second run agrees with the first.
+#   4. The exercise nag - last, and a no-op when it would repeat the move mark
+#      already placed: its own writer finds the symbol there and adds only the
+#      flag and the difficulty comment.
+#
+# The whole set is decided before anything is written - ::review::markSet for
+# the two marks, then the caller's reservation - so a move that arrives full
+# loses its least important mark and never the one the rest was planned around:
+# a writer cannot write, then discover that the move is full.
+#
+# `label` and `eval_cp` are the verdict (::review::markSet reads them); `diagram`
+# is the review's diagram setting, used only together with -diagram. The acts
+# that are mechanism rather than order are the caller's, as command prefixes:
+#
+#   -diagram CMD       places D on the move before the verdict's; run first.
+#   -diagramCheck CMD  answers 1 when D is on its move; "" trusts the placement.
+#   -onMove CMD        puts the cursor back on the move being marked, after the
+#                      diagram step and before the marks.
+#   -exercise CMD      the exercise's own writer, run last.
+#   -where PREFIX      "ply 12" / "index 3": what every reason starts with.
+#   -reserve 0|1       1 when the diagram has the move-before's last mark, so
+#                      the assessment steps aside - ::review::diagramTakesLastSlot
+#                      or ::review::roomAt decided it, before this call.
+#
+# Returns the reasons a mark did not fit, in the writers' own words ("ply 4: no
+# room for the = assessment"). A mark that did not fit is a warning, not a
+# refused move: the verdict comment and its [%eval] are in the game either way.
+# The cursor is left on the move being marked.
+proc ::review::applyMarks {label eval_cp diagram args} {
+    array set o {-where {} -reserve 0 -diagram {} -diagramCheck {} \
+        -onMove {} -exercise {}}
+    array set o $args
+    set where $o(-where)
+    set pre [expr {$where eq "" ? "" : "$where: "}]
+    set reasons {}
+    # Decide the whole set before writing anything. hasMoveNag reads the move the
+    # cursor stands on, which is why the caller leaves it on the verdict's move.
+    set marks [markSet $label $eval_cp]
+    set nag [dict get $marks nag]
+    set assess [dict get $marks assess]
+    set writeNag [expr {$nag ne "" && ![hasMoveNag]}]
+    set writeAssess [expr {$assess ne "" && !$o(-reserve)}]
+    # 1. The diagram, first and append-only.
+    if {$diagram && $o(-diagram) ne ""} {
+        catch { {*}$o(-diagram) }
+        if {$o(-diagramCheck) ne ""} {
+            if {[catch {{*}$o(-diagramCheck)} placed]} { set placed 0 }
+            if {!$placed} {
+                lappend reasons "${pre}no room for the diagram mark"
+            }
+        }
+    }
+    if {$o(-onMove) ne ""} { catch { {*}$o(-onMove) } }
+    # 2. The move mark.
+    if {$writeNag} {
+        catch { addNagIfAbsent $nag }
+        if {[lsearch -exact [nags] $nag] < 0} {
+            lappend reasons "${pre}no room for the $nag mark"
+        }
+    }
+    # 3. The assessment, or nothing where the diagram has the last slot.
+    if {$writeAssess} {
+        catch { setAssessment $assess }
+        if {[lsearch -exact [nags] $assess] < 0} {
+            lappend reasons "${pre}no room for the $assess assessment"
+        }
+    } else {
+        catch { dropAssessment }
+        if {$assess ne ""} {
+            lappend reasons "${pre}the diagram took the last mark, $assess left out"
+        }
+    }
+    # 4. The exercise, last.
+    if {$o(-exercise) ne ""} {
+        if {[catch { {*}$o(-exercise) } ex]} {
+            lappend reasons "${pre}$ex"
+        }
+    }
+    return $reasons
+}
+
 # The comment a move carries: our label, then the evaluation as [%eval] so the
 # graph and other tools read it back.
 proc ::review::commentText {label eval_cp} {
@@ -1597,34 +1718,19 @@ proc ::review::writeNodeVerdict {label eval_cp reserve node} {
         [stripReviewTokens [sc_pos getComment]] \
         [::commentcolors::wrapReview [commentText $label $eval_cp]]]
     set i [dict get $node index]
-    # A move mark the user put there is theirs: AddNag replaces it in place, so
-    # ours is written only when the move has none. AddNag has a fixed capacity
-    # and sc_pos ignores its refusal, so the mark is read back.
-    set nag [nagForLabel $label]
-    if {$nag ne "" && ![hasMoveNag]} {
-        addNagIfAbsent $nag
-        if {[lsearch -exact [nags] $nag] < 0} {
-            lappend nodeReasons "index $i: no room for the $nag mark"
-        }
-    }
-    # The position assessment, from the same score the [%eval] shows. A quiet
-    # verdict carries none, and one already on the move would contradict the
-    # score just written. When the diagram has taken the move-before's last
-    # mark, this node's assessment is the symbol that steps aside: it is the
-    # same score the comment already carries, and the reason says which.
-    set assess ""
-    if {$nag ne ""} { set assess [assessmentNag $eval_cp] }
-    if {$assess ne "" && $reserve} {
-        dropAssessment
-        lappend nodeReasons \
-            "index $i: the diagram took the last mark, $assess left out"
-    } elseif {$assess ne ""} {
-        setAssessment $assess
-        if {[lsearch -exact [nags] $assess] < 0} {
-            lappend nodeReasons "index $i: no room for the $assess assessment"
-        }
-    } else {
-        dropAssessment
+    # The marks the verdict promises, in ::review::applyMarks' one order: the
+    # move mark (a mark the user put there is theirs - AddNag replaces it in
+    # place), the assessment, and the reason when the diagram has taken the
+    # last slot the move before can give. A refusal is a reason here, never an
+    # exception: an exception aborts the walk.
+    #
+    # The diagram's own placement is phase 2's, not this one: it is addressed by
+    # the line map (::review::setDiagramAt) and only after the walk above has
+    # landed exactly where the map says. `reserve` says the reservation was made
+    # for it, which is what keeps the assessment off this node.
+    foreach why [applyMarks $label $eval_cp 0 \
+        -where "index $i" -reserve $reserve] {
+        lappend nodeReasons $why
     }
     return
 }
