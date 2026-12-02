@@ -154,6 +154,12 @@ jobs:
       - name: Engine preset limits dialog
         run: tclsh tests/tcl/engine_limits_dialog.tcl
 
+      # The ICCF/LSS windows' Evaluate button, without Tk: only Your Turn games
+      # at the server's move count, the preset's limits (or the fallback), and a
+      # cancel or lost engine ending the pass cleanly.
+      - name: XFCC evaluation
+        run: tclsh tests/tcl/xfcc_eval.tcl
+
       - name: Engine reply
         run: tclsh tests/tcl/engine_reply.tcl
 
