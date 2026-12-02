@@ -1350,6 +1350,7 @@ translate U NewSubmenu "Uusi alivalikko"
 
 # Comment editor:
 translate U AnnotationSymbols  {Annotaatiosymbolit:}
+translate U NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate U Comment {Kommentti:}
 translate U Format {Muoto}
 translate U Bold {Lihavoitu}

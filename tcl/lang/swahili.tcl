@@ -1306,6 +1306,7 @@ translate Z NewSubmenu "Menyu ndogo mpya"
 
 # Comment editor:
 translate Z AnnotationSymbols  {Alama za Ufafanuzi:}
+translate Z NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate Z Comment {Maoni:}
 translate Z Format {Umbizo}
 translate Z Bold {Ujasiri}

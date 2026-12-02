@@ -1350,6 +1350,7 @@ translate P NewSubmenu "Nowe podmenu"
 
 # Comment editor:
 translate P AnnotationSymbols {Symbole komentarzy:}
+translate P NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate P Comment {Komentarz:}
 translate P Format {Format}
 translate P Bold {Pogrubienie}

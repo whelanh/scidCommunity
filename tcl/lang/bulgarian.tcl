@@ -1347,6 +1347,7 @@ translate g NewSubmenu "Ново подменю"
 
 # Comment editor:
 translate g AnnotationSymbols  {Символи за анотации:}
+translate g NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate g Comment {коментар:}
 translate g Format {Форматиране}
 translate g Bold {Удебелен}

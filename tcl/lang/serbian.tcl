@@ -1906,6 +1906,7 @@ translate Y AddedRatings {Scid added $r Elo ratings in $g games.}
 translate Y NewSubmenu "New submenu"
 # ====== TODO To be translated ======
 translate Y AnnotationSymbols  {Annotation Symbols:}
+translate Y NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 # ====== TODO To be translated ======
 translate Y Comment {Comment:}
 # ====== TODO To be translated ======

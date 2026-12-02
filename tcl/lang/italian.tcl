@@ -1318,6 +1318,7 @@ translate I NewSubmenu "Nuovo sottomenu"
 
 # Comment editor:
 translate I AnnotationSymbols  {Simboli di annotazione:}
+translate I NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate I Comment {Commento:}
 translate I Format {Formato}
 translate I Bold {Grassetto}

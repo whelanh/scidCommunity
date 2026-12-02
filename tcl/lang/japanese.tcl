@@ -1347,6 +1347,7 @@ translate A NewSubmenu "新しいサブメニュー"
 
 # Comment editor:
 translate A AnnotationSymbols  {注釈記号:}
+translate A NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate A Comment {コメント：}
 translate A Format {形式}
 translate A Bold {大胆な}

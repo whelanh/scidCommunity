@@ -1307,6 +1307,7 @@ translate Q NewSubmenu "Нове підменю"
 
 # Comment editor:
 translate Q AnnotationSymbols  {Символи анотації:}
+translate Q NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate Q Comment {коментар:}
 translate Q Format {Формат}
 translate Q Bold {жирний}

@@ -1339,6 +1339,7 @@ translate K NewSubmenu "Nou submenú"
 
 # Comment editor:
 translate K AnnotationSymbols  {Símbols d'annotació:}
+translate K NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate K Comment {Comentari:}
 translate K Format {Format}
 translate K Bold {Atrevit}

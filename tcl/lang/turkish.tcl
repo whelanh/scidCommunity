@@ -1310,6 +1310,7 @@ translate T NewSubmenu "Yeni alt menü"
 
 # Comment editor:
 translate T AnnotationSymbols  {Ek Açıklama Sembolleri:}
+translate T NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate T Comment {Yorum:}
 translate T Format {Biçim}
 translate T Bold {Gözü pek}

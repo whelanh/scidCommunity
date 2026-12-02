@@ -1319,6 +1319,7 @@ translate H NewSubmenu "Új almenü"
 
 # Comment editor:
 translate H AnnotationSymbols  {Értékelõ szimbólumok:}
+translate H NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate H Comment {Megjegyzés:}
 translate H Format {Formátum}
 translate H Bold {Bátor}

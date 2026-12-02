@@ -1306,6 +1306,7 @@ translate b NewSubmenu "নতুন সাবমেনু"
 
 # Comment editor:
 translate b AnnotationSymbols  {টীকা চিহ্ন:}
+translate b NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate b Comment {মন্তব্য:}
 translate b Format {বিন্যাস}
 translate b Bold {সাহসী}

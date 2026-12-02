@@ -1347,6 +1347,7 @@ translate k NewSubmenu "새 하위 메뉴"
 
 # Comment editor:
 translate k AnnotationSymbols  {기호:}
+translate k NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate k Comment {평:}
 translate k Format {체재}
 translate k Bold {용감한}

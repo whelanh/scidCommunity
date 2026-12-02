@@ -1357,6 +1357,7 @@ translate D NewSubmenu "Neues Untermenü"
 
 # Comment editor:
 translate D AnnotationSymbols  {Kommentarzeichen:}
+translate D NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate D Comment {Kommentar:}
 translate D Format {Format}
 translate D Bold {Deutlich}

@@ -1307,6 +1307,7 @@ translate V NewSubmenu "תפריט משנה חדש"
 
 # Comment editor:
 translate V AnnotationSymbols  {סמלי הערות:}
+translate V NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate V Comment {הֶעָרָה:}
 translate V Format {פוּרמָט}
 translate V Bold {נוֹעָז}

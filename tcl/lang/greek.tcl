@@ -1343,6 +1343,7 @@ translate G NewSubmenu "Νέο υπομενού"
 
 # Comment editor:
 translate G AnnotationSymbols  {Σύμβολα υπομνηματισμούς:}
+translate G NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate G Comment {Σχόλιο:}
 translate G Format {Σχήμα και διάταξις βιβλίου}
 translate G Bold {Τολμηρός}

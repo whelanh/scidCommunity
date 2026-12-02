@@ -198,6 +198,12 @@ jobs:
       - name: Comment default colour
         run: xvfb-run -a wish tests/tcl/comment_default_color_tk.tcl
 
+      # The annotation-symbol field is reconciled against the game: only the
+      # difference is written, so a full move cannot lose a mark to a re-add,
+      # and what the game refused is said on the board's info line.
+      - name: Comment annotation symbols
+        run: xvfb-run -a wish tests/tcl/comment_nags_tk.tcl
+
       # The repetition banner must not grab or take focus, and a second one
       # replaces the first rather than stacking.
       - name: Repetition notice

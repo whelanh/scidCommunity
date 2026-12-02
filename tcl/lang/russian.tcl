@@ -1318,6 +1318,7 @@ translate R NewSubmenu "Новое вложенное меню"
 
 # Comment editor:
 translate R AnnotationSymbols  {Символы аннотации:}
+translate R NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate R Comment {Комментарии:}
 translate R Format {Формат}
 translate R Bold {Смелый}

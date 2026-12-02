@@ -1316,6 +1316,7 @@ translate C NewSubmenu "Nov podmenu"
 
 # Comment editor:
 translate C AnnotationSymbols  {Anotan symboly:}
+translate C NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate C Comment {Koment:}
 translate C Format {Formát}
 translate C Bold {Tučné}

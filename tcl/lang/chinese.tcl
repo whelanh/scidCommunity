@@ -1283,6 +1283,7 @@ translate M NewSubmenu "新子菜单"
 
 # Comment editor:
 translate M AnnotationSymbols  {注释符号：}
+translate M NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate M Comment {注释}
 translate M Format {格式}
 translate M Bold {大胆的}

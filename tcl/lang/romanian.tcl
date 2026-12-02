@@ -1347,6 +1347,7 @@ translate L NewSubmenu "Submeniu nou"
 
 # Comment editor:
 translate L AnnotationSymbols  {Simboluri de adnotare:}
+translate L NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate L Comment {Comentariu:}
 translate L Format {Format}
 translate L Bold {Îndrăzneţ}
