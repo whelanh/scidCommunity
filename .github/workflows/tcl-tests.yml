@@ -501,6 +501,12 @@ jobs:
       - name: Import updates an online game by Link
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/import_nodup_link.tcl
 
+      # Column-style ("one move per line") PGN export must stay within the
+      # export format: a single blank line after the last tag pair, no tab
+      # characters, and the termination marker on the last move's line.
+      - name: Column PGN export conforms to the export format
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/pgn_column_export.tcl
+
       # sc_base import of ChessBase databases built byte by byte (2CBH in the
       # 2027 layout, and classic CBH): the binary picks the reader by the
       # extension.

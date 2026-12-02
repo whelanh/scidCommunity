@@ -2206,12 +2206,25 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
     endColumn = "<br>";
     printDiagrams = PgnStyle & PGN_STYLE_DIAGRAM;
   }
+  if (IsPlainFormat()) {
+    // The PGN export format forbids tab characters (spec section 4.2), so
+    // the column style lines up its columns with spaces instead.
+    startColumn = "";
+    nextColumn = " ";
+  }
 
   if (IsHtmlFormat() && VarDepth == 0) {
     tb->PrintString("<b>");
   }
   if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
-    tb->PrintString(startTable);
+    // In plain PGN the tag pair section is already concluded with a single
+    // blank line by Game::WritePGN(), so startTable's leading newline here
+    // would leave a second blank line before the movetext -- against the
+    // export format's "single blank line after the last tag pair". HTML and
+    // color formats still need startTable to open their table/line.
+    if (!IsPlainFormat()) {
+      tb->PrintString(startTable);
+    }
   }
 
   if (IsPlainFormat() && inComment) {
@@ -2295,17 +2308,24 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
         tb->PrintInt(NumMovesPrinted);
         tb->PrintChar('>');
       }
+      bool moveNumPrinted = false;
       if (printMoveNum || (CurrentPos->GetToMove() == WHITE)) {
         if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
+          moveNumPrinted = true;
           tb->PrintString(startColumn);
           char temp[10];
-          sprintf(temp, "%4u.", CurrentPos->GetFullMoveCount());
+          // Plain PGN must not start a line with a space (export format),
+          // so its move number is unpadded; HTML and color keep the width.
+          sprintf(temp, IsPlainFormat() ? "%u." : "%4u.",
+                  CurrentPos->GetFullMoveCount());
           tb->PrintString(temp);
           if (CurrentPos->GetToMove() == BLACK) {
             tb->PauseTranslations();
             tb->PrintString(nextColumn);
             tb->PrintString("...");
-            if (IsPlainFormat() || IsColorFormat()) {
+            // Color format still pads with spaces to line up its tabbed
+            // columns; plain PGN uses a single space separator.
+            if (IsColorFormat()) {
               tb->PrintString("        ");
             }
             tb->ResumeTranslations();
@@ -2329,7 +2349,10 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
 
       // Now print the move: only regenerate the SAN string if necessary.
 
-      if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
+      // In plain PGN the space after the previous move already separates it
+      // from this one; only a move following its number needs the separator.
+      if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0 &&
+          (!IsPlainFormat() || moveNumPrinted)) {
         tb->PauseTranslations();
         tb->PrintString(nextColumn);
         tb->ResumeTranslations();
@@ -2414,7 +2437,9 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
       tb->PrintSpace();
       colWidth--;
       if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
-        if (IsPlainFormat() || IsColorFormat()) {
+        // Plain PGN separates adjacent tokens with a single space (export
+        // format), so only color format pads to line up its columns.
+        if (IsColorFormat()) {
           while (colWidth-- > 0) {
             tb->PrintSpace();
           }
@@ -2630,7 +2655,11 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
       if (endedColumn) {
         tb->PrintString(startTable);
       }
-      if (!endedColumn && CurrentPos->GetToMove() == BLACK) {
+      // Plain PGN leaves the final move's line open for the termination
+      // marker (Game::WritePGN appends it to that line). HTML and color
+      // still close every row/line here.
+      if (!endedColumn && CurrentPos->GetToMove() == BLACK &&
+          (!IsPlainFormat() || m->next->marker != END_MARKER)) {
         tb->PrintString(endColumn);
         endedColumn = true;
       }
@@ -2644,7 +2673,12 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
     tb->PrintString("</b>");
   }
   if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
-    tb->PrintString(endTable);
+    // Plain PGN leaves the last move's line open for the termination marker
+    // (Game::WritePGN appends it); HTML and color still close their
+    // table/line here.
+    if (!IsPlainFormat()) {
+      tb->PrintString(endTable);
+    }
   }
   return OK;
 }
