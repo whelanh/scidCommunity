@@ -134,14 +134,12 @@ proc ::reviewdriver::stop {token {restore 1}} {
         set p $pass
         set pass {}
         dict set state state cancelled
-        # A cancelled run is over too: the pane must not freeze on the last
-        # position of a pass that no longer exists.
-        if {[dict exists $p progressToken] \
-                && [llength [info commands ::reviewprogress::finish]]} {
-            catch { ::reviewprogress::finish [dict get $p progressToken] }
-        }
-        if {$restore} { ::reviewdriver::restoreRun $p }
-        ::reviewdriver::runDoneHook $p
+        # The run is over, so it ends the way every run ends: the pane stops
+        # drawing it, the reader goes back if the game is still there, and the
+        # board is told - which is the only signal ::enginewin gets to hand the
+        # window back (its status line and its Cancel button). A cancelled pass
+        # that ended any other way left the window live over a run that was gone.
+        ::reviewdriver::endRun $p $restore
     }
     return 1
 }
@@ -1496,12 +1494,7 @@ proc ::reviewdriver::cancel {{restore 1}} {
         set p $pass
         set pass {}
         dict set state state cancelled
-        if {[dict exists $p progressToken] \
-                && [llength [info commands ::reviewprogress::finish]]} {
-            catch { ::reviewprogress::finish [dict get $p progressToken] }
-        }
-        if {$restore} { ::reviewdriver::restoreRun $p }
-        ::reviewdriver::runDoneHook $p
+        ::reviewdriver::endRun $p $restore
         return 1
     }
     set verify ""
@@ -1511,12 +1504,7 @@ proc ::reviewdriver::cancel {{restore 1}} {
         set pass {}
         catch { ::reviewverify::stop $verify }
         dict set state state cancelled
-        if {[dict exists $p progressToken] \
-                && [llength [info commands ::reviewprogress::finish]]} {
-            catch { ::reviewprogress::finish [dict get $p progressToken] }
-        }
-        if {$restore} { ::reviewdriver::restoreRun $p }
-        ::reviewdriver::runDoneHook $p
+        ::reviewdriver::endRun $p $restore
         return 1
     }
     return [::reviewdriver::stop $token $restore]
@@ -1800,11 +1788,13 @@ proc ::reviewdriver::writeRun {p results {corrections ""}} {
             dict set state warnings [dict get $counts warnings]
         }
     }
-    # The labels and the report are in the game now. Put the reader back and
-    # redraw before the coach starts: prose can take minutes, and a review the
-    # user cannot see reads as one that never ran at all.
+    # The labels and the report are in the game now. Put the reader back before
+    # the coach starts: prose can take minutes, and a review the user cannot see
+    # reads as one that never ran at all. The redraw itself is announced once per
+    # end: endRun does it for a run that stops here, and the coach's own end does
+    # it when prose is still to come - so a finished review notifies exactly once
+    # and a coached one once per change the reader can see.
     ::reviewdriver::restoreRun $p
-    ::reviewdriver::notifyBoard $p
     # The coach is the last layer: it reads the written game and says nothing
     # about where the moves are. A switch with no provider behind it is a no-op,
     # not an error, and a queue that cannot start must not hold the run open.
@@ -1819,7 +1809,13 @@ proc ::reviewdriver::writeRun {p results {corrections ""}} {
                 [list ::reviewdriver::proseDone [dict get $p token]] \
                 ::reviewdriver::proseProgress]
         }
-        if {$started} { return }
+        if {$started} {
+            # The run stays open for the coach: redraw now, so the labels are on
+            # screen while the model works. ::reviewdriver::proseDone announces
+            # the prose through endRun when the queue is done.
+            ::reviewdriver::notifyBoard $p
+            return
+        }
         set proseJob {}
     }
     dict set state state done

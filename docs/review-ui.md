@@ -496,6 +496,17 @@ That keeps the search and the write apart for the reason they always were:
 writing mid-pass re-enters the engine window from an open engine, which makes the
 main-line snapshot non-authoritative.
 
+Every way a run ends — finished, failed, or cancelled at any of the three points
+Cancel can land (the search, the verifier wait, the verification in flight) —
+goes through `::reviewdriver::endRun`: the progress job is closed, the cursor
+comes back when the game is still the pass's, the board is told the game changed,
+and the caller's completion hook fires. That board notice is the app's one signal
+into `::enginewin::reviewRefreshAll`, so it is also what hands the engine window
+back when the pane's Cancel stops a review: the status line empties and the Cancel
+button goes disabled in that same turn, and a new review can be started from the
+window. A finished run announces exactly once — the write phase does not send a
+notice of its own.
+
 An engine variation carries the engine's name as a plain comment on its **first
 move** (`Stockfish 16`), so a variation the reader adds later can be told from
 the engine's. The engine window's **Add all variations** does the same for every
