@@ -1105,7 +1105,8 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   finished. If a search fails or you press <b>Stop</b>, the databases already
   searched keep their new filter and the rest keep the filter they had. The
   line above the buttons says which database is being searched, and a message
-  reports how many databases were left unsearched when a search fails.
+  reports how many databases were left unsearched when a search fails (not
+  when you press <b>Stop</b>).
   </p>
   <p>
   The database selector and the filter operation work the same way in the

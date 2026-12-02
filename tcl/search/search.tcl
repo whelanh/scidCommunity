@@ -217,15 +217,19 @@ proc ::search::progress_ {w action} {
   } else {
     catch { grab release $stop }
     $stop configure -state disabled
-    # Put the window's buttons back before the Stop button and the bar go:
-    # their recorded position names the Stop button as the sibling they sat
-    # before.
-    foreach widget $::search::hideWidgets_($w) {
-      ::search::replace_ $widget
-    }
-    if {![info exists ::search::atRest_($w)] || $::search::atRest_($w) ne "keep"} {
+    # A window whose Stop button is hidden at rest takes it out first, so its
+    # recorded position does not name a button that is about to come back (which
+    # would make Stop drift on every run). A window that keeps Stop on show
+    # restores its buttons first: their recorded position names Stop as the
+    # sibling they sat before.
+    set keep [expr {[info exists ::search::atRest_($w)] \
+        && $::search::atRest_($w) eq "keep"}]
+    if {!$keep} {
       ::search::unplace_ $stop
       ::search::unplace_ $bar
+    }
+    foreach widget $::search::hideWidgets_($w) {
+      ::search::replace_ $widget
     }
   }
 }
