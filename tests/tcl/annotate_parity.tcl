@@ -152,8 +152,12 @@ proc queueAnalyze {} {
 
 # The engine's lines at the position after each move, in the shape the classic
 # analysis window keeps them ({lineNumber score moves}), which is what
-# markExercise reads.
+# markExercise reads. A section that needs different figures - the conformance
+# matrix below searches a much larger blunder - sets ::CLASSIC_LINES.
 proc classicLines {ply} {
+    if {[info exists ::CLASSIC_LINES] && [dict exists $::CLASSIC_LINES $ply]} {
+        return [dict get $::CLASSIC_LINES $ply]
+    }
     if {$ply == 4} {
         return {{1 2.20 {d2d4 e7e5}} {2 0.50 {g1f3 d7d5}}}
     }
@@ -164,9 +168,11 @@ proc classicLines {ply} {
 # board walks forward one move at a time and addAnnotation is called once the
 # engine has answered for the position it reached. Answers the marks the run
 # could not place - addAnnotation's warning list, empty when every symbol fit.
-proc classicAnnotate {} {
+# `doSettings` is 0 for a caller that has already put the settings in place (the
+# conformance matrix runs it with the exercise switched off).
+proc classicAnnotate {{doSettings 1}} {
+    if {$doSettings} { settings }
     set n [llength $::MOVES]
-    settings
     set ::analysis(score1) [expr {[lindex $::CPS 0] / 100.0}]
     set ::analysis(prevscore1) [expr {[lindex $::CPS 0] / 100.0}]
     set ::initialAnalysis 1
@@ -515,6 +521,327 @@ checkEq "nothing was refused" $kept ""
 
 rename sc_pos {}
 rename sc_posUnbounded sc_pos
+
+########################################################################
+### The conformance matrix: four writers, four questions
+###
+### Every writer that puts a verdict's marks into a game asks the same
+### questions of ::review::applyMarks now, and the answers have to be the
+### same: where the diagram goes when the move before is nearly full, that
+### nothing is lost when there is room, that a mark the user put there is
+### theirs, and that the exercise spends no slot on the mark it repeats. The
+### parity sections above pin the two annotate writers against each other; this
+### one pins all four writers - ::reviewdriver::writeResults (the main-line
+### review pass), ::review::writeNode (the line/node writer),
+### ::reviewannotate::writeResults (the annotate pass) and the classic
+### annotator - against the same four answers on the same game.
+###
+### The fixture is the parity game with one change: the blunder costs four
+### pawns rather than two, so the review's label ladder and the classic's
+### Informant drop ladder agree that the move is a blunder ("??") and the four
+### writers can be compared on the same symbols. On the two-pawn game they do
+### not agree - the review's word is [Mistake] and marks "?", the classic's drop
+### ladder marks "??" - which is the difference ::review::applyMarks' -marks
+### override exists for, and which the parity sections above assert on purpose.
+###
+### Each writer is driven the way its caller drives it: the driver with a pass
+### dict whose plan is the blunder's ply, the node writer with the line map of
+### the whole main line, the annotate writer with the pass dict it is given, and
+### the classic annotator move by move through the real addAnnotation.
+
+set ::CON_MOVES {{e4 e2e4} {e5 e7e5} {Nf3 g1f3} {Nc6 b8c6} {Bb5 f1b5} {a6 a7a6}}
+set ::CON_CPS {20 30 25 30 600 590 580}
+set ::CON_BEST [dict create \
+    0 {e2e4 e7e5} \
+    1 {e7e5 g1f3} \
+    2 {g1f3 b8c6} \
+    3 {d7d5 e4d5} \
+    4 {d2d4 e7e5} \
+    5 {f1b5 a7a6} \
+    6 {a7a6}]
+set conWriters {driver node annotate classic}
+
+# Lay the conformance game out from scratch: the moves, the marks the move
+# before the blunder already carries, the user's own mark if any, and the
+# engine's answers. `exercises` is both the Review Settings switch and the
+# classic annotator's own copy of it.
+proc conSetup {preMarks exercises {userMark ""}} {
+    ::gamestub::reset $::CON_MOVES
+    ::review::reset
+    settings
+    ::review::setValue diagram 1
+    ::review::setValue tactical_exercises $exercises
+    set ::markTacticalExercises $exercises
+    set ::MOVES $::CON_MOVES
+    set ::CPS $::CON_CPS
+    set ::BEST $::CON_BEST
+    set ::CLASSIC_LINES [dict create 4 {{1 6.00 {d2d4 e7e5}} {2 0.50 {g1f3 d7d5}}}]
+    if {[llength $preMarks]} {
+        sc_move ply 3
+        ::gamestub::setField nags $preMarks
+    }
+    if {$userMark ne ""} {
+        sc_move ply 4
+        ::gamestub::setField nags [list $userMark]
+    }
+    sc_move ply 0
+    set ::conNagAttempts {}
+    queueAnalyze
+    return
+}
+
+# The pass's results for the conformance game, in ::reviewdriver's shape: every
+# position searched, and a second line at the blunder's successor so the
+# exercise gate has a puzzle to recognise and the shallow probes a move that is
+# not the engine's.
+proc conResults {} {
+    set results {}
+    set i 0
+    foreach cps $::CON_CPS {
+        set sign [expr {$i % 2 == 0 ? 1 : -1}]
+        set lines [dict create 1 [list 18 [expr {$sign * $cps}] cp [dict get $::CON_BEST $i]]]
+        if {$i == 4} {
+            dict set lines 2 [list 18 50 cp {g1f3 d7d5}]
+        }
+        dict set results $i $lines
+        incr i
+    }
+    return $results
+}
+
+# The four writers, each entered the way its own caller enters it. The node
+# writer is handed the verdict's own eval_cp, exactly as
+# ::reviewdriver::writeLine hands it one.
+proc conDriver {} {
+    set map [::review::mainLineMap [sc_game UCI_mainLine]]
+    set p [dict create map $map plies [dict get $map plies] bookEnd 0 \
+        mpv 3 plan {4} engine {Stockfish} report 0]
+    return [::reviewdriver::writeResults $p [conResults]]
+}
+proc conNode {} {
+    set map [::review::currentLineMap]
+    return [::review::writeNode $map 4 blunder 600 {}]
+}
+proc conAnnotate {} {
+    set map [::review::mainLineMap [sc_game UCI_mainLine]]
+    set p [dict create map $map plies [dict get $map plies] bookEnd 0 mpv 3]
+    return [::reviewannotate::writeResults $p [conResults]]
+}
+proc conClassic {} {
+    return [classicAnnotate 0]
+}
+proc conRun {writer} {
+    switch -- $writer {
+        driver   { return [conDriver] }
+        node     { return [conNode] }
+        annotate { return [conAnnotate] }
+        classic  { return [conClassic] }
+    }
+    return ""
+}
+
+# What each writer reports. The two review passes answer the {written failed
+# errors warnings} dict; the node writer and the classic annotator answer a list
+# of reasons, every one of which is a mark that did not fit - neither has a
+# failure vocabulary on this path.
+proc conWarnings {writer ret} {
+    if {$writer eq "driver" || $writer eq "annotate"} { return [dict get $ret warnings] }
+    return $ret
+}
+proc conErrors {writer ret} {
+    if {$writer eq "driver" || $writer eq "annotate"} { return [dict get $ret errors] }
+    return {}
+}
+
+# The whole game's marks as one comparison string: ply 1 upwards, each move's
+# symbols sorted, so which slot AddNag stored a symbol in is not compared.
+proc conCanon {} {
+    set parts {}
+    for {set ply 1} {$ply <= 6} {incr ply} {
+        lappend parts "$ply=[conAt $ply]"
+    }
+    return [join $parts " "]
+}
+
+# One move's marks, in any order, read back through sc_pos getNags - the same
+# read the exporters and the writers use, so the comparison is on what the game
+# carries rather than on the stub's own field.
+proc conAt {ply} {
+    sc_move ply $ply
+    return [lsort [::review::nags]]
+}
+
+# How many times a writer asked the game for `nag` on `ply`, from the stub's own
+# log of AddNag calls.
+proc conAttempts {ply nag} {
+    set n 0
+    foreach a $::conNagAttempts {
+        lassign $a at what
+        if {$at == $ply && $what eq $nag} { incr n }
+    }
+    return $n
+}
+
+# The board's own AddNag, which game_stub does not model: a second move mark
+# replaces the first in place, and the eighth symbol is refused. Every call is
+# logged, which is how the exercise's no-op is told from a second write.
+rename sc_pos sc_posUnbounded
+proc sc_pos {sub args} {
+    if {$sub ne "addNag"} { return [sc_posUnbounded $sub {*}$args] }
+    set nag [lindex $args 0]
+    lappend ::conNagAttempts [list $::gamestub::cursor $nag]
+    set six {! ? !! ?? !? ?!}
+    set nags [::gamestub::field nags]
+    if {[lsearch -exact $six $nag] >= 0} {
+        set i 0
+        foreach n $nags {
+            if {[lsearch -exact $six $n] >= 0} {
+                ::gamestub::setField nags [lreplace $nags $i $i $nag]
+                return $nag
+            }
+            incr i
+        }
+    }
+    if {[llength $nags] + 1 >= 8} { return 0 }
+    return [sc_posUnbounded $sub {*}$args]
+}
+
+# game_stub's sc_move answers the cursor after every move; the real command
+# answers the moves actually made, 0 at the end of the line - which is how
+# ::review::currentLineMap knows the line has run out.
+rename sc_move sc_movePlain
+proc sc_move {sub args} {
+    if {$sub eq "forward"} {
+        set before $::gamestub::cursor
+        sc_movePlain forward {*}$args
+        return [expr {$::gamestub::cursor - $before}]
+    }
+    return [sc_movePlain $sub {*}$args]
+}
+
+# sc_game's UCI_currentPos and previousMoveUCI, which game_stub leaves out: the
+# line map and ::review::writeNode read both.
+rename sc_game sc_gamePlain
+proc sc_game {sub args} {
+    if {$sub eq "UCI_currentPos"} {
+        set pos "position startpos moves"
+        set i 0
+        foreach node $::gamestub::moves {
+            if {$i >= $::gamestub::cursor} break
+            append pos " " [dict get $node uci]
+            incr i
+        }
+        return $pos
+    }
+    if {$sub eq "info" && [lindex $args 0] eq "previousMoveUCI"} {
+        set n [::gamestub::node $::gamestub::cursor]
+        if {$n eq ""} { return "" }
+        return [dict get $n uci]
+    }
+    return [sc_gamePlain $sub {*}$args]
+}
+
+# 1. One free slot on the move before: the diagram takes it and the assessment
+#    steps aside, the omission is a warning, and the move is written either way.
+foreach w $conWriters {
+    conSetup {! !? ? !! ?? N} 1
+    set ret [conRun $w]
+    checkEq "$w/one-slot: the move before keeps six marks and takes the diagram" \
+        [llength [conAt 3]] 7
+    check "$w/one-slot: the diagram is on the move before the blunder" \
+        [expr {[lsearch -exact [conAt 3] D] >= 0}]
+    checkEq "$w/one-slot: the blunder keeps its mark and no assessment" \
+        [conAt 4] {??}
+    checkHas "$w/one-slot: the omission is a warning" \
+        [join [conWarnings $w $ret] " | "] "took the last mark"
+    checkEq "$w/one-slot: and not an error" [conErrors $w $ret] ""
+    if {$w eq "driver" || $w eq "annotate"} {
+        checkEq "$w/one-slot: the move still counts written" [dict get $ret written] 1
+        checkEq "$w/one-slot: and not failed" [dict get $ret failed] 0
+    }
+}
+
+# 2. Room for everything: the four writers leave the same symbols on the same
+#    moves, and the three that own the exercise add its flag and comment
+#    without adding a NAG.
+set ::conRoom {}
+foreach w $conWriters {
+    conSetup {! !? ? !! ??} 1
+    set ret [conRun $w]
+    dict set ::conRoom $w [conCanon]
+    checkEq "$w/room: the diagram joins the move before" [conAt 3] {! !! !? ? ?? D}
+    checkEq "$w/room: the blunder carries its mark and its assessment" \
+        [conAt 4] {+-- ??}
+    checkEq "$w/room: nothing is reported as an error" [conErrors $w $ret] ""
+    checkEq "$w/room: and no mark was refused" [conWarnings $w $ret] ""
+}
+foreach w {node annotate classic} {
+    checkEq "$w/room: the review driver's marks on the same moves" \
+        [dict get $::conRoom $w] [dict get $::conRoom driver]
+}
+foreach w {driver annotate classic} {
+    conSetup {! !? ? !! ??} 1
+    conRun $w
+    check "$w/room: the game is marked an exercise" \
+        [expr {[lsearch -exact $::gamestub::flags T] >= 0}]
+    sc_move ply 4
+    checkHas "$w/room: with the difficulty comment" \
+        [sc_pos getComment] "****D6 0.3->6.0"
+    sc_move ply 0
+}
+
+# 3. A mark the user put there is theirs: AddNag replaces the first move mark in
+#    place, so no writer may write its own over it - the assessment goes beside
+#    it and the diagram still goes on the move before.
+foreach w $conWriters {
+    conSetup {! !? ? !! ??} 1 "!"
+    set ret [conRun $w]
+    checkEq "$w/user-mark: the user's ! is kept" [conAt 4] {! +--}
+    check "and the annotator's ?? is not written" \
+        [expr {[lsearch -exact [conAt 4] "??"] < 0}]
+    check "$w/user-mark: the diagram still goes on the move before" \
+        [expr {[lsearch -exact [conAt 3] D] >= 0}]
+    checkEq "$w/user-mark: nothing is reported as an error" [conErrors $w $ret] ""
+}
+
+# 4. The exercise writes no second copy of the mark it repeats: the mark is
+#    already on the move, so its own writer must find it there and add only the
+#    flag and the comment. Asserted from both sides - the nag set is the same
+#    with the exercise on and off, and the move mark is asked for exactly once -
+#    because a second write on a real board would replace whatever mark the
+#    move carried (which is what case 3 catches).
+foreach w $conWriters {
+    conSetup {! !? ? !! ??} 1
+    conRun $w
+    set on [conCanon]
+    set attemptsOn [conAttempts 4 "??"]
+    set flagOn [expr {[lsearch -exact $::gamestub::flags T] >= 0}]
+    conSetup {! !? ? !! ??} 0
+    conRun $w
+    set off [conCanon]
+    set attemptsOff [conAttempts 4 "??"]
+    set flagOff [expr {[lsearch -exact $::gamestub::flags T] >= 0}]
+    checkEq "$w/exercise: the nag set is the same with the exercise on and off" $on $off
+    checkEq "$w/exercise: the move mark is written once, so the exercise writes none" \
+        $attemptsOn 1
+    checkEq "$w/exercise: and the run without it writes it once too" $attemptsOff 1
+    checkEq "$w/exercise: one ?? and one +--, so no slot was spent on it" \
+        [conAt 4] {+-- ??}
+    if {$w eq "node"} {
+        checkEq "$w/exercise: the line writer runs no exercise at all" \
+            [list $flagOn $flagOff] {0 0}
+    } else {
+        checkEq "$w/exercise: the exercise is what the on run did" \
+            [list $flagOn $flagOff] {1 0}
+    }
+}
+
+rename sc_pos {}
+rename sc_posUnbounded sc_pos
+rename sc_move {}
+rename sc_movePlain sc_move
+rename sc_game {}
+rename sc_gamePlain sc_game
 
 puts "checks $checks fails $fails"
 exit [expr {$fails ? 1 : 0}]

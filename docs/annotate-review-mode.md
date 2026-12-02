@@ -247,6 +247,18 @@ on the same moves, and on a move whose predecessor is down to its last slot — 
 marks on a board that holds seven — the diagram takes that slot and the assessment
 steps aside, with the omission returned as a warning.
 
+The last section of the same file is a conformance matrix over all four writers
+that put a verdict's marks into a game: the review pass
+(`::reviewdriver::writeResults`), the line/node writer (`::review::writeNode`,
+driven from the line map of the whole main line), the annotate writer
+(`::reviewannotate::writeResults`) and the classic annotator. It asks each of
+them the same four questions on one game — a move before the verdict that is down
+to its last slot, a move with room to spare, a verdict move that already carries
+a mark the user put there, and the exercise whose own nag repeats the move mark —
+and requires the same answers. The one-slot and user-mark questions fail on the
+code before the re-sequencing, which is what makes the matrix a test rather than a
+description.
+
 Run it with:
 
 ```
