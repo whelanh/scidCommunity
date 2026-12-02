@@ -235,6 +235,12 @@ jobs:
       - name: Lichess study
         run: xvfb-run -a wish tests/tcl/lichess_study_tk.tcl
 
+      # The export dialog's Diagrams switch: offered for plain PGN only, off by
+      # default and persisted, and carried into the export command line as
+      # -diagrams while the HTML command line stays exactly as it was.
+      - name: Export dialog diagrams
+        run: xvfb-run -a wish tests/tcl/export_diagrams_tk.tcl
+
   startup-smoke:
     name: startup with a clean profile
     runs-on: ubuntu-latest

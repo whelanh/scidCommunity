@@ -515,6 +515,9 @@ set exportFlags(symbols) 0
 set exportFlags(htmldiag) 0
 set exportFlags(stripMarks) 0
 set exportFlags(convertNullMoves) 0
+# Plain-PGN diagrams: write the board of a move carrying a D symbol. Off by
+# default, because it changes the text of every exported game that has one.
+set exportFlags(diagrams) 0
 set default_exportStartFile(PGN) {}
 set default_exportEndFile(PGN) {}
 
@@ -721,6 +724,7 @@ proc options.write {} {
           exportFlags(indentc) exportFlags(indentv) \
           exportFlags(column) exportFlags(symbols) \
           exportFlags(htmldiag) exportFlags(convertNullMoves) \
+          exportFlags(diagrams) \
           gameInfo(photos) gameInfo(hideNextMove) gameInfo(wrap) \
           gameInfo(fullComment) gameInfo(showMarks) \
           gameInfo(showMaterial) gameInfo(showFEN) \

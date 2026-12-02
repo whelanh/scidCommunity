@@ -372,7 +372,7 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
                            "-comments", "-variations",     "-spaces",
                            "-symbols",  "-indentComments", "-indentVariations",
                            "-column",   "-noMarkCodes",    "-convertNullMoves",
-                           nullptr};
+                           "-diagrams", nullptr};
   enum {
     OPT_APPEND,
     OPT_STARTTEXT,
@@ -385,7 +385,8 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_INDENTV,
     OPT_COLUMN,
     OPT_NOMARKS,
-    OPT_CONVERTNULL
+    OPT_CONVERTNULL,
+    OPT_DIAGRAMS
   };
 
   if (argc < 5) {
@@ -483,6 +484,15 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     case OPT_CONVERTNULL:
       if (flag) {
         pgnStyle |= PGN_STYLE_NO_NULL_MOVES;
+      }
+      break;
+
+    case OPT_DIAGRAMS:
+      // Plain PGN only: the board of a move carrying a D symbol is written
+      // into the file. The HTML format draws its diagrams regardless of this
+      // bit, so the switch cannot take them away there.
+      if (flag) {
+        pgnStyle |= PGN_STYLE_DIAGRAM;
       }
       break;
 
