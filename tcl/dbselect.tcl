@@ -290,7 +290,7 @@ proc ::dbselect::LastOrDefault {} {
     if {[dict exists $last paths] && [llength [dict get $last paths]]} {
         return $last
     }
-    return [dict create kind databases paths [list [sc_base filename [sc_base current]]]]
+    return [dict create kind databases paths [list [::dbselect::PathOf [sc_base current]]]]
 }
 
 # ::dbselect::PresetNames
