@@ -3876,5 +3876,204 @@ checkEq "the stopped position settles and the next one searches" [lindex $::sent
     {send 20 Go {{position startpos moves e2e4} {{depth 18} {movetime 900}}}}
 checkEq "one position was settled" $::cprogress {{1 2}}
 
+# ---------------------------------------------------------------------------
+# A cancelled pass hands the engine window back (::reviewdriver::endRun)
+# ---------------------------------------------------------------------------
+#
+# ::enginewin learns that a run is over from one place only: the board
+# notification the driver sends when a run ends (::notify::PosChanged ->
+# ::enginewin::reviewRefreshAll -> ::enginewin::reviewStatus), which writes the
+# status line and lets go of ::reviewowner. The spy above swallows that
+# notification, so this section installs the handler the app has
+# (tcl/windows/engine.tcl) and counts the calls as it passes them on.
+#
+# Every cancelled exit has to reach it. The progress pane's Cancel calls
+# ::reviewdriver::cancel directly - it has no window to go through - so a cancel
+# that ends the run by hand leaves the window showing "Reviewing position N of
+# M" with a live Cancel button over a pass that no longer exists, and the
+# window's next press is refused because the run is still on the books.
+
+# The cloud section above leaves a pass in flight with no run waiting for it:
+# close it, and any job it still holds, or the first press below is refused with
+# "already running a pass".
+catch { ::reviewdriver::cancel 1 }
+foreach token [array names ::reviewdriver::job] {
+    catch { ::reviewdriver::stop $token 0 }
+}
+pump
+set ::reviewdriver::pass {}
+set ::reviewdriver::proseJob {}
+set ::reviewdriver::state [::reviewdriver::blankState]
+proc ::notify::PosChanged {args} {
+    lappend ::notified [lindex $args 0]
+    if {$::enginewin::reviewowner ne ""} {
+        catch { ::enginewin::reviewRefreshAll }
+    }
+}
+
+# The window's three facts, read the way ::enginewin::reviewRefresh reads them:
+# the status line (the label's -textvariable), who owns the pass, and Cancel.
+proc winCancelState {id} {
+    dict get [::reviewui::buttons [::enginewin::reviewState $id]] cancel
+}
+proc windowHandedBack {id} {
+    list $::enginewin::reviewstatus($id) $::enginewin::reviewowner \
+        [winCancelState $id]
+}
+proc pressReview {id} {
+    ::enginewin::reviewStart $id [::enginewin::reviewRunState $id]
+}
+# The first position of a five-ply game, answered: enough for a cancel to have
+# something to stop.
+proc searchOnce {} {
+    feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+    feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+    feedEvent InfoBestMove {}
+}
+# The whole search, answered: the pass leaves `searching` on its own when the
+# last position it queued has replied, which is where the write phase begins.
+proc searchAll {} {
+    feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+    for {set i 0} {$i < 12 && \
+            [dict get [::reviewdriver::status] state] eq "searching"} {incr i} {
+        feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+        feedEvent InfoPV {2 20 22 900 300 0 0 120 10 cp 0 d2d4 d7d5}
+        feedEvent InfoBestMove {}
+    }
+}
+
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+::review::reset
+set ::engines(list) [list \
+    [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {} {}] \
+    [list Verifier /usr/bin/verifier {} {} 0 0 {} 1 {} {}]]
+set ::enginewin::engState(1) 1
+set ::enginewin_lastengine(1) Stockfish
+set ::enginewin::reviewstatus(1) ""
+set ::enginewin::reviewowner ""
+
+puts "\ncancelling during the search hands the window back"
+
+set ::notified {}
+set ::events {}
+checkEq "the window starts a pass" [pressReview 1] 1
+checkEq "and owns it" $::enginewin::reviewowner 1
+searchOnce
+checkEq "its status line follows the search" \
+    [regexp {^Reviewing position 1 of [0-9]+$} $::enginewin::reviewstatus(1)] 1
+checkEq "and its Cancel is live" [winCancelState 1] normal
+set ::notified {}
+checkEq "the pane's Cancel stops the pass" [::reviewdriver::cancel] 1
+checkEq "the driver says it was cancelled" \
+    [dict get [::reviewdriver::status] state] cancelled
+checkEq "and nothing was written" [writesSoFar] {}
+checkEq "the board was told once" [llength $::notified] 1
+checkEq "the status line is empty" $::enginewin::reviewstatus(1) ""
+checkEq "the window owns nothing" $::enginewin::reviewowner ""
+checkEq "so its Cancel is disabled" [winCancelState 1] disabled
+checkEq "a new review starts from the same window" [pressReview 1] 1
+::enginewin::reviewCancel 1
+pump
+
+puts "\ncancelling while the verifier is pending hands the window back"
+
+# A run with a verifier waits one event turn after the last search for
+# ::reviewdriver::verifyAfterIdle, and Cancel has to see that wait: it is the
+# verifyPending key runDone sets before it queues the turn. The second engine is
+# a preset this session has, so the pass really carries the verifier.
+checkEq "the verifier is a preset this session has" \
+    [::review::setValue verifier Verifier] ""
+set ::notified {}
+set ::verifyStops {}
+checkEq "the window starts a pass that asks for a second opinion" \
+    [pressReview 1] 1
+searchAll
+checkEq "the pass is waiting on the verifier" \
+    [dict get [::reviewdriver::status] state] writing
+checkEq "and its Cancel is still live" [winCancelState 1] normal
+set ::notified {}
+checkEq "the pending-verify cancel is answered" [::reviewdriver::cancel] 1
+checkEq "the pass is cancelled" \
+    [dict get [::reviewdriver::status] state] cancelled
+checkEq "nothing was left to verify" $::verifyStops {}
+checkEq "the board was told once" [llength $::notified] 1
+checkEq "the window is handed back" [windowHandedBack 1] [list "" "" disabled]
+checkEq "and a new review starts from that window" [pressReview 1] 1
+::enginewin::reviewCancel 1
+pump
+
+puts "\ncancelling during the verification hands the window back"
+
+# The write phase's wait is the verifier's own search: the pass's job is gone,
+# verifyToken names the second engine's search, and the run stays open (state
+# writing) until ::reviewdriver::verifiedDone. The second engine is recorded, not
+# driven - it is the cancel's own exit this case is about.
+rename ::reviewverify::jobs ::reviewverify::jobsSaved
+proc ::reviewverify::jobs {map results labels bookEnd} {
+    return [list [list 2 1 [dict get $map positions 1] e2e4 great]]
+}
+rename ::reviewverify::stop ::reviewverify::stopSaved
+proc ::reviewverify::stop {{which ""}} {
+    lappend ::verifyStops $which
+    return [::reviewverify::stopSaved $which]
+}
+set ::verifyStops {}
+set ::notified {}
+checkEq "the window starts a pass that will be verified" [pressReview 1] 1
+searchAll
+pump
+checkEq "the pass is in its write phase" \
+    [dict get [::reviewdriver::status] state] writing
+checkEq "with a verification in flight" \
+    [dict get $::reviewdriver::pass verifyToken] vtok
+checkEq "and a Cancel still live" [winCancelState 1] normal
+set ::notified {}
+checkEq "the verify-cancel is answered" [::reviewdriver::cancel] 1
+checkEq "the pass is cancelled" \
+    [dict get [::reviewdriver::status] state] cancelled
+checkEq "the verification was stopped by its own token" $::verifyStops vtok
+checkEq "the board was told once" [llength $::notified] 1
+checkEq "the window is handed back" [windowHandedBack 1] [list "" "" disabled]
+checkEq "and a new review starts from that window" [pressReview 1] 1
+::enginewin::reviewCancel 1
+pump
+rename ::reviewverify::stop ::reviewverify::stopSaved2
+rename ::reviewverify::stopSaved ::reviewverify::stop
+rename ::reviewverify::stopSaved2 {}
+rename ::reviewverify::jobs ::reviewverify::jobsSaved2
+rename ::reviewverify::jobsSaved ::reviewverify::jobs
+rename ::reviewverify::jobsSaved2 {}
+
+puts "\na finished review notifies the board exactly once"
+
+# The write phase used to announce the labels and endRun announce again: one
+# finished run, two notifications. The board notification is what hands the
+# window back, so the count is the defect, not the redraw.
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+::review::reset
+set ::notified {}
+set ::events {}
+checkEq "a full pass starts from the window" [pressReview 1] 1
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 20 cp 0 d2d4 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 40 cp 0 c7c5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 25 cp 0 e7e5 g1f3}
+feedEvent InfoPV {3 20 22 900 300 0 0 120 10 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 50 cp 0 d2d4}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 40 cp 0 b1c3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -120 cp 0 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 800 cp 0 g8f6}
+feedEvent InfoBestMove {}
+pump
+checkEq "the pass finished" [dict get [::reviewdriver::status] state] done
+checkEq "and the board was told exactly once" [llength $::notified] 1
+checkEq "with the whole game's text regenerated" [lindex $::notified 0] -pgn
+checkEq "the window is handed back" [windowHandedBack 1] [list "" "" disabled]
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
