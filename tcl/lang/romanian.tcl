@@ -1657,6 +1657,7 @@ translate L BoardSearch {Căutare de bord}
 translate L FilterOperation {Funcționare pe filtrul curent:}
 translate L SearchAllOpenDatabases {Toate bazele de date deschise}
 translate L SearchAllSkipped {Căutarea s-a oprit după o eroare. %d baze de date deschise nu au fost căutate.}
+translate L SearchResultGone {Partida din care provine acest rezultat nu mai este în acea bază de date.}
 translate L FilterAnd {ȘI (filtru de restricționare)}
 translate L FilterOr {SAU (Adaugă la filtru)}
 translate L FilterIgnore {IGNORE (Resetați filtrul)}

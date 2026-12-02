@@ -1657,6 +1657,7 @@ translate g BoardSearch {Търсене на борда}
 translate g FilterOperation {Операция на текущия филтър:}
 translate g SearchAllOpenDatabases {Всички отворени бази данни}
 translate g SearchAllSkipped {Търсенето спря след грешка. %d отворени бази данни не бяха търсени.}
+translate g SearchResultGone {Партията, от която идва този резултат, вече не е в тази база данни.}
 translate g FilterAnd {И (ограничен филтър)}
 translate g FilterOr {ИЛИ (Добавяне към филтъра)}
 translate g FilterIgnore {ИГНОРИРАНЕ (Нулиране на филтъра)}

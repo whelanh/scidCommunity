@@ -2082,6 +2082,18 @@ int sc_filter_old(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
       if (subcmd == "moves")
         return sc_search_moves(ti, dbase, filter, argc - 4, argv + 4);
 
+      // sc_filter search baseId filter {cql|material|comments} ...
+      // These three take no base or filter of their own: the dispatcher
+      // supplies both, so any caller can run them against any open database.
+      if (subcmd == "cql")
+        return sc_search_cql(ti, dbase, filter, argc - 3, argv + 3, false);
+
+      if (subcmd == "material")
+        return sc_search_material(ti, dbase, filter, argc - 3, argv + 3);
+
+      if (subcmd == "comments")
+        return sc_search_comments(ti, dbase, filter, argc - 3, argv + 3);
+
       if (subcmd == "board") {
         if (argc == 5 || argc == 6) {
           // sc_filter search baseId filterTo board [filterFrom]
@@ -2118,7 +2130,8 @@ int sc_filter_old(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     }
     return errorResult(
         ti,
-        "Usage: sc_filter search baseId filterName <header|board|tags> [args]");
+        "Usage: sc_filter search baseId filterName "
+        "<header|moves|board|cql|material|comments> [args]");
 
   case FILTER_TREESTATS: {
     const auto stats = dbase->getTreeStat(filter);
@@ -8742,20 +8755,22 @@ static bool commentContains(const char *comment, const char *text) {
 // sc_search_comments:
 //    Searches the comments of the games in a filter, including variations.
 //    Usage: sc_search comments <text> ?filter?
+//           sc_filter search <base> <filter> comments <text>
 //    Returns a flat Tcl list: game pgnOffset ply white black move comment ...
-int sc_search_comments(Tcl_Interp *ti, scidBaseT *base, int argc,
-                       const char **argv) {
-  if (argc < 3) {
-    return errorResult(ti, "Usage: sc_search comments <text> [filter]");
+int sc_search_comments(Tcl_Interp *ti, const scidBaseT *base, HFilter filter,
+                       int argc, const char **argv) {
+  if (argc != 3 || filter == nullptr) {
+    return errorResult(ti,
+                       "Usage: sc_search comments <text> [filter]\n"
+                       "       sc_filter search <base> <filter> comments <text>");
   }
   const char *text = argv[2];
   if (text[0] == '\0') {
     return errorResult(ti, "Search text is empty.");
   }
-  HFilter filter = base->getFilter(argc > 3 ? argv[3] : "dbfilter");
-  if (filter == nullptr) {
-    return errorResult(ti, "Invalid filter.");
-  }
+  // The progress callback evaluates Tcl; a script it runs must not close the
+  // base this scan is reading.
+  BusyGuard busy(*base);
 
   struct Hit {
     gamenumT game;
@@ -8847,9 +8862,17 @@ int sc_search(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     ret = sc_search_board(ti, db, db->getFilter("dbfilter"), argc, argv);
     break;
 
-  case OPT_COMMENTS:
-    ret = sc_search_comments(ti, db, argc, argv);
+  case OPT_COMMENTS: {
+    // sc_search comments <text> ?filter? - the filter is resolved here, so the
+    // scan itself takes only the text.
+    if (argc != 3 && argc != 4)
+      return errorResult(ti, "Usage: sc_search comments <text> [filter]");
+    HFilter filter = db->getFilter(argc > 3 ? argv[3] : "dbfilter");
+    if (filter == nullptr)
+      return errorResult(ti, "Invalid filter.");
+    ret = sc_search_comments(ti, db, filter, 3, argv);
     break;
+  }
 
   case OPT_HEADER: {
     HFilter filter = db->getFilter("dbfilter");
@@ -8858,11 +8881,11 @@ int sc_search(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
   }
 
   case OPT_MATERIAL:
-    ret = sc_search_material(cd, ti, argc, argv);
+    ret = sc_search_material(ti, db, db->getFilter("dbfilter"), argc, argv);
     break;
 
   case OPT_CQL:
-    ret = sc_search_cql(ti, db, db->getFilter("dbfilter"), argc, argv);
+    ret = sc_search_cql(ti, db, db->getFilter("dbfilter"), argc, argv, true);
     break;
 
   default:
@@ -9169,11 +9192,28 @@ int sc_search_moves(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
 //    would only throw away.
 //
 //    Usage (the first form is Scid vs. PC's, so its Tcl search code ports
-//    unchanged; the second is the short form):
+//    unchanged; the second and third are the short and the generic forms):
 //      sc_search cql <filterOp> <stripSwitch> <silentSwitch> <cql>
 //      sc_search cql <cql>
+//      sc_filter search <base> <filter> cql <cql> [-filter <operation>]
+// strGetFilterOp() reads the first letter only and falls back to RESET, so a
+// unknown word would silently reset the filter. The generic form accepts the
+// names it documents and nothing else.
+static bool isFilterOpName(const char *s) {
+  const auto same = [](const char *text, const char *name) {
+    for (; *text != '\0' && *name != '\0'; ++text, ++name) {
+      if (tolower(static_cast<unsigned char>(*text)) != *name)
+        return false;
+    }
+    return *text == '\0' && *name == '\0';
+  };
+  if (s[0] != '\0' && s[1] == '\0')
+    return s[0] == '0' || s[0] == '1' || s[0] == '2';
+  return same(s, "and") || same(s, "or") || same(s, "reset");
+}
+
 int sc_search_cql(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
-                  int argc, const char **argv) {
+                  int argc, const char **argv, bool legacyForm) {
   ASSERT(dbase != nullptr && filter != nullptr);
 
   // The progress callback evaluates Tcl, and a script it runs could try to
@@ -9185,15 +9225,23 @@ int sc_search_cql(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
 
   const char *usageStr =
       "Usage: sc_search cql <filterOp> <stripSwitch> <silentSwitch> <cql>\n"
-      "       sc_search cql <cql>";
-  if (argc != 3 && argc != 6)
+      "       sc_search cql <cql>\n"
+      "       sc_filter search <base> <filter> cql <cql> [-filter <operation>]";
+  // The two grammars are chosen by the caller, never inferred from the
+  // argument count: a malformed generic call must not slip into the positional
+  // one. The generic form is <query> followed by option pairs.
+  if (legacyForm) {
+    if (argc != 3 && argc != 6)
+      return errorResult(ti, usageStr);
+  } else if (argc < 3 || ((argc - 3) % 2) != 0) {
     return errorResult(ti, usageStr);
+  }
 
   // argv[0] is "sc_search" and argv[1] is "cql".
   filterOpT filterOp = FILTEROP_AND;
   bool silentSwitch = true;
   const char *query = argv[2];
-  if (argc == 6) {
+  if (legacyForm && argc == 6) {
     filterOp = strGetFilterOp(argv[2]);
     // argv[3] (stripSwitch) removes the "MATCH" markers a previous CQL run
     // left in the games. Nothing is written back to the database here - the
@@ -9204,6 +9252,12 @@ int sc_search_cql(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
     // switch: "1" allows comments, so the engine runs non-silent. This
     // is upstream's silentSwitch, with upstream's polarity.
     silentSwitch = (argv[4][0] != '1');
+  } else {
+    for (int i = 3; i + 1 < argc; i += 2) {
+      if (strcmp(argv[i], "-filter") != 0 || !isFilterOpName(argv[i + 1]))
+        return errorResult(ti, usageStr);
+      filterOp = strGetFilterOp(argv[i + 1]);
+    }
   }
   if (query[0] == '\0')
     return errorResult(ti, "The CQL query is empty.");
@@ -9618,11 +9672,15 @@ errorT parsePattern(const char *str, patternT *patt) {
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_search_material:
 //    Searches by material and/or pattern.
-int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
-                       const char **argv) {
-  if (!db->inUse) {
+int sc_search_material(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
+                       int argc, const char **argv) {
+  if (!dbase->inUse) {
     return errorResult(ti, "Not an open database.");
   }
+  // As in the CQL scan: the progress callback evaluates Tcl, and a script it
+  // runs could close the base while this scan is still reading its index and
+  // game file.
+  BusyGuard busy(*dbase);
 
   uint minMoves = 0;
   uint minPly = 0;
@@ -9910,11 +9968,15 @@ int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
   msigFlipped = MATSIG_FlipColor(msig);
 
   Progress progress = UI_CreateProgress(ti);
+  // Creating the progress bar evaluates "::progressCallBack init" and leaves
+  // the error in the interpreter result when there is no such Tcl command (a
+  // headless run, the test harnesses), so the result is cleared before this
+  // command appends its own statistics to it.
+  Tcl_ResetResult(ti);
   Timer timer; // Start timing this search.
 
   char temp[250];
   Game *g = scratchGame;
-  HFilter filter = db->getFilter("dbfilter");
 
   // If filter operation is to reset the filter, reset it:
   if (filterOp == FILTEROP_RESET) {
@@ -9924,7 +9986,7 @@ int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
   size_t startFilterCount = filter->size();
 
   // Here is the loop that searches on each game:
-  gamenumT gameNum = 0, n = db->numGames();
+  gamenumT gameNum = 0, n = dbase->numGames();
   for (; gameNum < n; gameNum++) {
     if ((gameNum % 1000) == 0) { // Update the percentage done bar:
       if (!progress.report(gameNum, n))
@@ -9944,7 +10006,7 @@ int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
       filter.set(gameNum, 1);
     }
 
-    const IndexEntry *ie = db->getIndexEntry(gameNum);
+    const IndexEntry *ie = dbase->getIndexEntry(gameNum);
     if (ie->GetLength() == 0) { // Skip games with no gamefile record
       filter.set(gameNum, 0);
       continue;
@@ -9999,7 +10061,7 @@ int sc_search_material(ClientData, Tcl_Interp *ti, int argc,
     }
 
     // Now, the game must be loaded and searched:
-    auto bbuf = db->getGame(*ie);
+    auto bbuf = dbase->getGame(*ie);
     if (!bbuf) {
       continue;
     }

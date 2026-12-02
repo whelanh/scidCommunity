@@ -118,5 +118,5 @@ check "the status line is not an error" \
     [$w.options.query.status cget -text]
 check "the mate in the fixture is found" [expr {[sc_filter count $id dbfilter] > 0}]
 
-puts "\n[expr {$fails ? "FAILED $fails" : "all checks passed"}]"
+puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

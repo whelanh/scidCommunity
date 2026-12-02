@@ -117,6 +117,23 @@ checkEq "a two-game range" [run "cql(:gamenumber 1 2) K"] 2
 checkEq "a multi-line query is one query" \
     [run "cql(:gamenumber 4 4)\n   mate"] 1
 
+puts "\n== a new list does not become the window's filter ==\n"
+# Search (new filter) hands its result to a game list of its own. The window
+# must keep searching the database's filter, not the list's copy of it, or the
+# next AND/OR search would narrow the wrong one.
+checkEq "two games to stand on" [run "cql(:gamenumber 1 2) K"] 2
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql() mate"
+$w.buttons.search_new invoke
+checkEq "the database filter is untouched by the new list" \
+    [sc_filter count $id dbfilter] 2
+set ::search::filterOp_($w) and
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "cql(:gamenumber 1 2) K"
+$w.buttons.search invoke
+checkEq "the next AND narrows the database's filter" \
+    [sc_filter count $id dbfilter] 2
+
 puts "\n== the filter operation applies to the filter that was there ==\n"
 checkEq "two games to start from" [run "cql(:gamenumber 1 2) K"] 2
 checkEq "and the fool's mate do not meet" \
@@ -221,8 +238,8 @@ sc_base switch $manyId
 sc_base import $manyId $manyPgn
 file delete $manyPgn
 checkEq "the many-game base imported" [sc_base numGames $manyId] 2100
-# The window stays the one the harness already has; it is pointed at the new
-# base the way ::search::cqlRun_ leaves it after a search there.
+# The window stays the one the harness already has and is pointed at the new
+# base through its selector, which is what the user would do.
 set savedId $id
 set id $manyId
 set ::search::dbase_($w) $manyId
@@ -249,6 +266,9 @@ rename ::progressCallBack {}
 rename ::search_cql_progress_ ::progressCallBack
 set id $savedId
 sc_base switch $id
+# The window searches the database its selector names, not whatever database is
+# current: point it back before the next checks.
+set ::search::dbase_($w) $id
 
 # ---------------------------------------------------------------------------
 # A Stop clicked during the final progress report. A search over fewer than
@@ -402,6 +422,30 @@ checkEq "and fills the filter with the matching games" \
     [sc_filter count $idd dbfilter] 5
 check "material still routes" \
     [expr {[catch {sc_search material} m] == 0 && [string first " / " $m] >= 0}] $m
+
+puts "\n== the generic form rejects what it cannot name ==\n"
+# strGetFilterOp() falls back to RESET, so an unknown operation used to reset
+# the filter silently. The generic form only accepts the names it documents.
+set f1 [sc_filter new $id]
+checkEq "an unknown operation is refused" \
+    [catch {sc_filter search $id $f1 cql {cql() K} -filter XOR} msg] 1
+check "and the message is the usage line" \
+    [expr {[string first "Usage: sc_search cql" $msg] >= 0}] $msg
+checkEq "a named operation is accepted" \
+    [catch {sc_filter search $id $f1 cql {cql() K} -filter reset}] 0
+sc_filter release $id $f1
+
+puts "\n== a query is text, not a Tcl list ==\n"
+# The run strips the header search's -tag_pair records from the options, and
+# doing that to a query containing an unmatched brace made Tcl reject it as a
+# list before the engine saw it. The engine's own answer for this text is no
+# match; what matters is that the answer is the engine's.
+set f2 [sc_filter new $id]
+set code [catch {sc_filter search $id $f2 cql "cql() ; \{\nqh4" -filter reset} msg]
+checkEq "a brace in the query does not break the run" $code 0
+check "the answer is the engine's, not Tcl's" \
+    [expr {[string first "unmatched open brace" $msg] < 0}] $msg
+sc_filter release $id $f2
 
 puts "\n== the search says how many games it could not read ==\n"
 # The result is the statistics line plus the count of games whose record could

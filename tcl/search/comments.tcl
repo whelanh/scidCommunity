@@ -1,5 +1,6 @@
 ###
-### search/comments.tcl: Search the comments of games in the current filter.
+### search/comments.tcl: Search the comments of games in a filter, one
+### database's or every open database's.
 ###
 
 namespace eval ::search::comments {
@@ -35,22 +36,39 @@ proc ::search::comments::Open {} {
         -command ::search::comments::Copy
     ttk::button $win.top.close -text [tr Close] \
         -command [list destroy $win]
+    # The bar and the Stop button every search window shows while it runs.
+    ::search::addProgressFrame $win $win.progress $win.top.stop -width 400 \
+        -hide [list $win.top.search]
+
     pack $win.top.label -side left
     pack $win.top.text -side left -fill x -expand 1 -padx 4
     pack $win.top.search -side left
+    pack $win.top.stop -side left -padx 4
     pack $win.top.copy -side left -padx 2
     pack $win.top.close -side left -padx 4
     ::utils::tooltip::Set $win.top.copy \
         "Copy Game, White, Black and Move as tab-separated text"
+
+    # Which database to search: one, or all of them. A comment search reads a
+    # filter but writes none, so it has no AND/OR/IGNORE row.
+    ::search::addTargetFrame $win -all 1 -filterOp 0
+    pack $win.refdb -side top -fill x -padx 6 -pady "4 0"
+    set ::search::labelWidget_($win) $win.status
+    set ::search::describe_($win) ::search::comments::describe
+    pack $win.progress -side top -pady 4
+    ::search::progress_ $win hide
 
     ttk::label $win.status -text "" -anchor w -padding {6 0}
     pack $win.status -side top -fill x
 
     ttk::frame $win.results -padding 6
     pack $win.results -side top -fill both -expand 1
-    ttk::treeview $win.results.tv -columns {game white black move comment} \
+    ttk::treeview $win.results.tv \
+        -columns {database game white black move comment} \
         -show headings -selectmode browse
     set tv $win.results.tv
+    $tv heading database -text [tr Database]
+    $tv column database -width 110 -anchor w
     $tv heading game -text "Game"
     $tv column game -width 55 -anchor w
     $tv heading white -text [tr White]
@@ -80,17 +98,37 @@ proc ::search::comments::Open {} {
     bind $win.results.tv "<$::COMMAND-c>" ::search::comments::Copy
     bind $win <Escape> [list destroy $win]
 
-    if {[catch { lassign [sc_filter sizes [sc_base current] dbfilter] n }]} {
-        $win.status configure -text "No database is open."
-    } else {
-        $win.status configure -text "Searching in the current filter ($n games)."
-    }
+    ::search::comments::describe
     focus $win.top.text
 }
 
+# ::search::comments::describe
+#   Says in the status line what the next search will run on.
+proc ::search::comments::describe {} {
+    variable win
+    set db $::search::dbase_($win)
+    if {$db eq "all"} {
+        $win.status configure -text "Searching every open database's filter."
+        return
+    }
+    if {[catch { lassign [sc_filter sizes $db dbfilter] n }]} {
+        $win.status configure -text "No database is open."
+        return
+    }
+    $win.status configure -text \
+        "Searching in [::search::databaseName_ $db] ($n games in its filter)."
+}
+
+# ::search::comments::options
+#   The search as sc_filter search arguments, for the shared run.
+proc ::search::comments::options {text} {
+    return [list [list comments $text]]
+}
+
 # ::search::comments::Search
-#   Runs the comment search and fills the result list.
-#
+#   Runs the comment search and fills the result list. Each hit is prefixed
+#   with the database it came from, because the same game number may hold a
+#   different game in every database.
 proc ::search::comments::Search {} {
     variable win
     variable hits
@@ -103,25 +141,28 @@ proc ::search::comments::Search {} {
     }
 
     busyCursor .
-    $win.top.search configure -state disabled
-    progressWindow "scidCommunity" "Searching comments..." [tr Cancel]
-    set err [catch { sc_search comments $text dbfilter } raw]
-    closeProgressWindow
+    lassign [::search::runAllHits_ $win \
+        [list ::search::comments::options $text] -width 8] found searched
     unbusyCursor .
     # The dialog may have been closed while the search was running.
     if {![winfo exists $win]} { return }
-    $win.top.search configure -state normal
-    if {$err} {
-        if {$::errorCode ne $::ERROR::UserCancel} { ERROR::MessageBox }
+    # A failed or stopped search leaves the rows that are there: a Stop has no
+    # message of its own, so the error code is what tells them apart.
+    if {$::search::errorCode_($win) ne ""} {
+        # The label still carries the progress text of the database the run had
+        # reached; put back the one that describes the selection.
+        ::search::comments::describe
         return
     }
 
     array unset hits
     set tv $win.results.tv
     $tv delete [$tv children {}]
-    set n 0
-    foreach {g offset ply counter white black move comment} $raw {
-        incr n
+    set counts {}
+    foreach db $searched { dict set counts $db 0 }
+    foreach hit $found {
+        lassign $hit db g offset ply counter white black move comment
+        dict incr counts $db
         if {$ply == 0} {
             set movetxt "start"
         } else {
@@ -135,20 +176,31 @@ proc ::search::comments::Search {} {
         if {[string length $snippet] > 120} {
             set snippet "[string range $snippet 0 117]..."
         }
-        set iid [$tv insert {} end \
-            -values [list $g $white $black $movetxt $snippet]]
-        set hits($iid) [list $g $offset]
+        set iid [$tv insert {} end -values \
+            [list $db $g $white $black $movetxt $snippet]]
+        set hits($iid) [list $db $g $offset $white $black]
     }
 
-    $win.status configure -text \
-        "$n matching comment[expr {$n == 1 ? {} : {s}}]."
-    if {$n > 0} {
+    # One count per database searched: the filter is per database, so a single
+    # total would hide which one holds the matches.
+    if {[llength $counts] > 1} {
+        set lines {}
+        dict for {db n} $counts {
+            lappend lines "[::search::databaseName_ $db]: $n"
+        }
+        $win.status configure -text "Matching comments \u2014 [join $lines {, }]."
+    } else {
+        set n [llength $found]
+        $win.status configure -text "$n matching comment[expr {$n == 1 ? {} : {s}}]."
+    }
+    if {[llength $found] > 0} {
         set first [lindex [$tv children {}] 0]
         $tv selection set $first
         $tv focus $first
         $tv see $first
     }
 }
+
 
 # ::search::comments::Copy
 #   Copies the Game, White, Black and Move columns of the selected result,
@@ -163,7 +215,7 @@ proc ::search::comments::Copy {} {
     if {$iid eq ""} { set iid [lindex [$tv selection] 0] }
     if {$iid eq ""} { return }
 
-    lassign [$tv item $iid -values] game white black move
+    lassign [$tv item $iid -values] database game white black move
     ::utils::setClipboardText [join [list $game $white $black $move] \t]
     $win.status configure -text \
         "Copied Game, White, Black and Move to the clipboard."
@@ -179,11 +231,48 @@ proc ::search::comments::Jump {} {
     set tv $win.results.tv
     set iid [$tv focus]
     if {$iid eq "" || ![info exists hits($iid)]} { return }
-    lassign $hits($iid) g offset
+    lassign $hits($iid) db g offset white black
 
-    if {[::game::ConfirmDiscard] == 0} { return }
+    # The hit belongs to the database it was found in, which need not be the
+    # current one. Switch first: loading the game replaces that database's
+    # current game, so that is the one an unsaved-edit prompt has to be about.
+    set from [sc_base current]
+    if {$from ne $db} {
+        ::file::SwitchToBase $db 0
+        if {[sc_base current] ne $db} {
+            tk_messageBox -parent $win -title "scidCommunity" -type ok \
+                -icon info \
+                -message [tr LichessStudyDbClosed]
+            return
+        }
+    }
+    if {[catch { ::game::ConfirmDiscard } answer]} {
+        set ::errorInfo $answer
+        ERROR::MessageBox
+        return
+    }
+    if {$answer == 0} {
+        # The user kept the game they were editing: leave them where they were.
+        if {$from ne $db} { ::file::SwitchToBase $from 0 }
+        return
+    }
+    # ConfirmDiscard saved the altered game, to this database or to the
+    # clipbase. ::game::Load announces that; loading the hit directly does not.
+    if {$answer == 1} { ::notify::DatabaseModified $::curr_db }
+    if {$answer == 2} { ::notify::DatabaseModified $::clipbase_db }
+    # A database can renumber its games - clearing the clipbase and refilling
+    # it is the easy way - so the slot may hold another game by now, or none at
+    # all. Either way it is no longer what the search found there.
+    set previous 0
+    catch { set previous [sc_game number] }
+    if {[catch { sc_game load $g }]
+        || [sc_game info white] ne $white || [sc_game info black] ne $black} {
+        if {$previous > 0} { catch { sc_game load $previous } }
+        tk_messageBox -parent $win -title "scidCommunity" -type ok -icon info \
+            -message [tr SearchResultGone]
+        return
+    }
     if {[catch {
-        sc_game load $g
         ::notify::GameChanged
         # PGN offsets address main-line and variation positions alike.
         sc_move pgn $offset

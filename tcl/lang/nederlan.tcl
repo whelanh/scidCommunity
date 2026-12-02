@@ -1653,6 +1653,7 @@ translate N BoardSearch {Zoeken Bord}
 translate N FilterOperation {Toepassen op huidige selectie:}
 translate N SearchAllOpenDatabases {Alle geopende databases}
 translate N SearchAllSkipped {Het zoeken is gestopt na een fout. %d open database(s) zijn niet doorzocht.}
+translate N SearchResultGone {De partij waar dit resultaat vandaan komt, staat niet meer in die database.}
 translate N FilterAnd {AND (Selectie beperken)}
 translate N FilterOr {OR (Selectie uitbreiden)}
 translate N FilterIgnore {Selectie Ongedaan maken}

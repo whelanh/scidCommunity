@@ -1616,6 +1616,7 @@ translate b BoardSearch {বোর্ড অনুসন্ধান}
 translate b FilterOperation {বর্তমান ফিল্টার অপারেশন:}
 translate b SearchAllOpenDatabases {সমস্ত খোলা ডাটাবেস}
 translate b SearchAllSkipped {একটি ত্রুটি পরে অনুসন্ধান বন্ধ. %d খোলা ডাটাবেস(গুলি) অনুসন্ধান করা হয়নি।}
+translate b SearchResultGone {যে গেম থেকে এই ফলাফল এসেছে সেটি আর সেই ডাটাবেসে নেই।}
 translate b FilterAnd {এবং (ফিল্টার সীমাবদ্ধ)}
 translate b FilterOr {বা (ফিল্টারে যোগ করুন)}
 translate b FilterIgnore {উপেক্ষা করুন (ফিল্টার রিসেট করুন)}

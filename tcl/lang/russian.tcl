@@ -1630,6 +1630,7 @@ translate R BoardSearch {Поиск позиции}
 translate R FilterOperation {Действия над текущим фильтром:}
 translate R SearchAllOpenDatabases {Все открытые базы данных}
 translate R SearchAllSkipped {Поиск остановился после ошибки. %d открытые базы данных не были найдены.}
+translate R SearchResultGone {Партия, из которой получен этот результат, больше не находится в этой базе.}
 translate R FilterAnd {И (ограничивающий фильтр)}
 translate R FilterOr {ИЛИ (добавить к фильтру)}
 translate R FilterIgnore {ИГНОРИРОВАТЬ (сбросить фильтр)}

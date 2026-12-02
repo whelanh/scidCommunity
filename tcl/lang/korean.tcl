@@ -1657,6 +1657,7 @@ translate k BoardSearch {보드 검색}
 translate k FilterOperation {현재 핀에 대한 작업:}
 translate k SearchAllOpenDatabases {열려 있는 모든 데이터베이스}
 translate k SearchAllSkipped {오류가 발생하여 검색이 중지되었습니다. %d 열려 있는 데이터베이스가 검색되지 않았습니다.}
+translate k SearchResultGone {이 결과가 나온 대국은 더 이상 해당 데이터베이스에 없습니다.}
 translate k FilterAnd {AND(필터 제한)}
 translate k FilterOr {또는(필터에 추가)}
 translate k FilterIgnore {무시(필터링)}

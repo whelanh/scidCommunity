@@ -1630,6 +1630,7 @@ translate I BoardSearch {Ricerca posizione}
 translate I FilterOperation {Operazione sul filtro corrente:}
 translate I SearchAllOpenDatabases {Tutti i database aperti}
 translate I SearchAllSkipped {La ricerca si è interrotta dopo un errore. La ricerca nei database aperti %d non è stata eseguita.}
+translate I SearchResultGone {La partita da cui proviene questo risultato non è più in quel database.}
 translate I FilterAnd {AND (Restrizione del filtro)}
 translate I FilterOr {OR (Aggiunta al filtro)}
 translate I FilterIgnore {IGNORA (Annulla il filtro)}

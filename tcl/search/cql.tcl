@@ -24,38 +24,31 @@ set ::search::cqlTextWidget ""
 
 # ::search::cql
 #   Opens the search window for a Chess Query Language query: the query typed
-#   in the box is run by the CQL engine (sc_search cql, src/tkscid.cpp) and the
-#   games it matches become the filter the game list shows.
+#   in the box is run by the CQL engine (sc_filter search ... cql,
+#   src/tkscid.cpp) and the games it matches become the filter of the database
+#   the window names.
 #
 #   The window follows the Moves search window (::search::moves in board.tcl):
-#   it is built by ::search::Open, so it carries the same filter-operation
-#   radiobuttons, progress bar, Defaults and Search buttons. Two consequences of
-#   the engine's interface shape it:
+#   it is built by ::search::Open, so it carries the same database selector,
+#   filter-operation radiobuttons, progress bar, Defaults and Search buttons.
+#   The selector can name any open database, or all of them, and the query runs
+#   in each one against that database's own filter.
 #
-#   - sc_search cql takes neither a base nor a filter. It always searches the
-#     database that is current when the query runs, and it leaves its result in
-#     that database's own filter ("dbfilter", the one the game list displays),
-#     applying the chosen filter operation to it. The window therefore shows no
-#     database combobox - one that could be set to another database would
-#     silently search the wrong one - and it follows the current database even
-#     if that changes while the window is open.
-#   - the query is not an sc_filter option list, so the shared search path
-#     (::search::start_ and ::search::do_search_) does not apply. The Search
-#     buttons run ::search::cqlRun_ instead.
+#   The query is not an sc_filter option list, so the shared run
+#   (::search::runAll_) cannot evaluate it as one: the window passes it as
+#   "cql <query>" and the operation travels in the backend's -filter option,
+#   like every other search.
 #
 #   Defaults clears the building blocks and the query box and puts the filter
 #   operation back to reset, as the other search windows do.
 proc ::search::cql {{ref_base ""} {ref_filter "dbfilter"}} {
-	::search::Open $ref_base $ref_filter SearchCQL ::search::cqlCreateFrame
+	::search::Open $ref_base $ref_filter SearchCQL ::search::cqlCreateFrame 1
 
 	set w .wnd_SearchCQL
 
 	# The window is always built fresh, so it starts with no blocks ticked and
 	# an empty query even if the last window was closed with a query in it.
 	::search::cqlKitReset
-
-	# See the comment above: the query runs against the current database.
-	grid remove $w.refdb
 
 	# The shared frame's Invert would have to negate a CQL match, which the
 	# engine cannot do (it only ever adds the games a query matches), and its
@@ -156,59 +149,48 @@ proc ::search::cqlRun_ {w {new_filter 0}} {
 		return
 	}
 
-	# sc_search cql searches the current database and fills its filter.
-	set dbase [sc_base current]
-	set err [catch {
-		::search::progressbar_ $w show
-		set result [sc_search cql $::search::filterOp_($w) 0 0 $query]
-	} result]
-	catch { ::search::progressbar_ $w hide }
+	# The shared run applies the query to the database the window names and
+	# publishes a database's result only when its own query succeeded. The
+	# window keeps the reporting (-quiet): an engine message belongs in the
+	# status line, and the dialog repeats it rather than replacing it.
+	set cmd [list ::search::runAll_ $w ::search::cqlOptions -quiet 1 -temp 1 \
+	    -nativeOp 1]
+	if {$new_filter} { lappend cmd -newFilter 1 }
+	set report [eval $cmd]
 
-	if {$err} {
-		$status configure -text $result
-		# The database filter is what this window shows. Report it even when
-		# the search failed: sc_search cql leaves the filter untouched on a
-		# failed or cancelled query, but the window must follow the database
-		# wherever it ends up rather than keep showing the filter it had
-		# before the query ran.
-		set ::search::dbase_($w) $dbase
-		set ::search::filter_($w) dbfilter
-		::notify::filter $dbase dbfilter
-		::search::refresh_ $w
-		if {$::errorCode ne $::ERROR::UserCancel} {
+	# One statistics line per database: the count is per filter, and only the
+	# engine knows how many of the games it scanned could not be read. Name the
+	# database when more than one was searched. A run that fails or is stopped
+	# still reports the databases it finished.
+	set lines {}
+	foreach entry $report {
+		lassign $entry db res
+		lassign $res stats skipped
+		set line $stats
+		if {$skipped > 0} {
+			append line "  ([format [::tr CQLUnreadableGames] $skipped])"
+		}
+		# Name the database whenever the window is set to search more than one:
+		# a run that stops after the first still has to say which one it was.
+		if {$::search::dbase_($w) eq "all"} {
+			set line "[::search::databaseName_ $db]: $line"
+		}
+		lappend lines $line
+	}
+
+	if {$::search::error_($w) ne ""} {
+		# A Stop carries no message of its own; the databases that finished are
+		# still worth reporting.
+		if {$::search::error_($w) ne ""} { lappend lines $::search::error_($w) }
+		$status configure -text [join $lines "\n"]
+		if {$::search::errorCode_($w) ne $::ERROR::UserCancel} {
 			tk_messageBox -parent $w -title [::tr SearchCQL] -type ok \
 				-icon warning \
-				-message "[::tr CQLSearchFailed]\n$result"
+				-message "[::tr CQLSearchFailed]\n$::search::error_($w)"
 		}
 		return
 	}
-
-	# The result is in the database's own filter, so that is the filter this
-	# window searches and the one ::notify::filter hands to the game list.
-	# The current database may have changed since the window was opened.
-	set ::search::dbase_($w) $dbase
-	set ::search::filter_($w) dbfilter
-	::notify::filter $dbase dbfilter
-
-	if {$new_filter} {
-		# A list of its own, so the next query - which rewrites the database
-		# filter - leaves this result alone.
-		set dest [sc_filter new $dbase]
-		sc_filter copy $dbase $dest dbfilter
-		::windows::gamelist::Open $dbase $dest
-	}
-
-	# sc_search cql returns its statistics line and the number of games whose
-	# record could not be read. Say so rather than losing them silently: on a
-	# large database a few damaged games would otherwise just shrink the count.
-	lassign $result stats skipped
-	set result $stats
-	if {$skipped > 0} {
-		append result "  ([format [::tr CQLUnreadableGames] $skipped])"
-	}
-
-	$status configure -text $result
-	::search::refresh_ $w
+	$status configure -text [join $lines "\n"]
 }
 
 # ----------------------------------------------------------------------

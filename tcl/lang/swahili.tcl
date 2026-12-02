@@ -1616,6 +1616,7 @@ translate Z BoardSearch {Utafutaji wa Bodi}
 translate Z FilterOperation {Uendeshaji kwenye kichujio cha sasa:}
 translate Z SearchAllOpenDatabases {Hifadhidata zote wazi}
 translate Z SearchAllSkipped {Utafutaji ulisimamishwa baada ya hitilafu. %d hifadhidata huria haikutafutwa.}
+translate Z SearchResultGone {Mchezo ambao matokeo haya yametoka kuwa haupo tena katika hifadhidata hiyo.}
 translate Z FilterAnd {NA (Zuia kichujio)}
 translate Z FilterOr {AU (Ongeza kwenye kichujio)}
 translate Z FilterIgnore {IGNORE (Weka upya kichujio)}

@@ -3,11 +3,37 @@
 ###
 
 namespace eval ::search {}
+namespace eval ::search::filter {}
 
 # searchType: set to Header or Material in a SearchOptions file
 set searchType 0
 
-set ::search::filter::operation 2
+# Per-window search state. dbase_ and filter_ are the database and filter the
+# window applies its result to; filterOp_ is how the result combines with it.
+# The remaining arrays name the widgets a run drives, so the window builders
+# and the run helper agree on them without passing paths around.
+array set ::search::dbase_ {}
+array set ::search::filter_ {}
+array set ::search::filterOp_ {}
+array set ::search::labelWidget_ {}
+array set ::search::barWidget_ {}
+array set ::search::barWidth_ {}
+array set ::search::stopWidget_ {}
+array set ::search::hideWidgets_ {}
+array set ::search::atRest_ {}
+
+# The state a widget was in before a run hid it, so it can be put back where
+# and how it was (see ::search::unplace_ / ::search::replace_).
+array set ::search::placement_ {}
+
+# The message and error code of the last failed search in a window, for a window
+# that reports failures itself (::search::runAll_ -quiet).
+array set ::search::error_ {}
+array set ::search::errorCode_ {}
+
+# A window whose label says something other than the filter operation (the
+# Comments window) registers here the command that rewrites it.
+array set ::search::describe_ {}
 
 
 # search::filter::reset
@@ -22,31 +48,426 @@ proc ::search::filter::resetAll {} {
   }
 }
 
-# ::search::addFilterOpFrame
-#
-#   Adds a search filter operation selection frame to the window.
-#   Adds a frame of radiobuttons allowing the filter operation
-#   (AND with current filter, OR with current filter, or RESET filter)
-#   to be chosen.
-#   The default value for the first search is RESET:
-proc ::search::addFilterOpFrame {w {small 0}} {
-  ttk::labelframe $w.filterop -text $::tr(FilterOperation)
-  set f $w.filterop
-  pack $f -side top -fill x
-  
-  set regular TRadiobutton
-  set bold Bold.TRadiobutton
-  if {$small} {
-    set regular Small.TRadiobutton
-    set bold SmallBold.TRadiobutton
+# ::search::forget_ w
+#   Drops everything a window registered here, when the window is destroyed.
+#   Without it the arrays keep an entry for a window that no longer exists, and
+#   the next ::notify::DatabaseModified calls ::search::refresh_ on it.
+proc ::search::forget_ {w} {
+  foreach arr {dbase_ filter_ filterOp_ labelWidget_ barWidget_ barWidth_ \
+      stopWidget_ hideWidgets_ atRest_ describe_ error_ errorCode_} {
+    set name [format "::search::%s" $arr]
+    if {[array exists $name]} {
+      unset -nocomplain ${name}($w)
+    }
   }
-  
-  ttk::frame $f.b
-  ttk::radiobutton $f.b.and -textvar ::tr(FilterAnd) -variable ::search::filter::operation -value 0 -style $regular 
-  ttk::radiobutton $f.b.or -textvar ::tr(FilterOr) -variable ::search::filter::operation -value 1 -style $regular
-  ttk::radiobutton $f.b.ignore -textvar ::tr(FilterIgnore) -variable ::search::filter::operation -value 2 -style $regular
-  pack $f.b -anchor w -side top
-  pack $f.b.and $f.b.or $f.b.ignore -side left -padx 5
+}
+
+# ::search::addTargetFrame
+#
+#   Builds the two widgets that say what a search runs on: the database
+#   selector and the AND/OR/IGNORE row that combines the result with that
+#   database's filter. Every search dialog builds them here, so "which
+#   database" and "combined how" behave the same everywhere.
+#
+#   The widgets are created but not placed: the caller lays them out in its own
+#   window. Options:
+#     -base id      database the selector starts on (default: the current one)
+#     -all 0|1      offer "All open databases" in the selector
+#     -filterOp 0|1 build the filter operation row (a read-only search has no
+#                   result to combine, so it passes 0)
+#     -small 0|1    use the small button styles
+proc ::search::addTargetFrame {w args} {
+  array set o {-base "" -all 0 -filterOp 1 -small 0}
+  array set o $args
+
+  if {![info exists ::search::dbase_($w)]} {
+    set ::search::dbase_($w) \
+        [expr {$o(-base) eq "" ? [sc_base current] : $o(-base)}]
+  }
+  if {![info exists ::search::filterOp_($w)]} {
+    set ::search::filterOp_($w) reset
+  }
+
+  ttk::frame $w.refdb
+  CreateSelectDBWidget $w.refdb "::search::dbase_($w)" $::search::dbase_($w) \
+      1 $o(-all)
+  if {$o(-all)} {
+    # Append refresh so the filter label reflects the newly stored selection.
+    bind $w.refdb.lb <<ComboboxSelected>> +[list ::search::refresh_ $w]
+  }
+  trace add variable ::search::dbase_($w) write ::search::use_dbfilter_
+  set ::search::filter_($w) dbfilter
+  bind $w <Destroy> [list ::search::forget_ $w]
+
+  if {$o(-filterOp)} {
+    set regular TRadiobutton
+    set bold Bold.TRadiobutton
+    if {$o(-small)} {
+      set regular Small.TRadiobutton
+      set bold SmallBold.TRadiobutton
+    }
+
+    ttk::labelframe $w.filterOp -text [::tr FilterOperation]
+    ttk::radiobutton $w.filterOp.and -textvar ::tr(FilterAnd) \
+        -variable ::search::filterOp_($w) -value and -style $regular
+    ttk::radiobutton $w.filterOp.or -textvar ::tr(FilterOr) \
+        -variable ::search::filterOp_($w) -value or -style $regular
+    ttk::radiobutton $w.filterOp.reset -textvar ::tr(FilterIgnore) \
+        -variable ::search::filterOp_($w) -value reset -style $regular
+    grid $w.filterOp.and $w.filterOp.or $w.filterOp.reset -ipadx 8
+    # A search without a database selector still needs a label for progress
+    # and result text; the filter operation frame is the natural one.
+    set ::search::labelWidget_($w) $w.filterOp
+  }
+}
+
+# ::search::addProgressFrame
+#
+#   Builds the progress bar and the Stop button every search shows while it
+#   runs, and registers them with the window. Options:
+#     -width N     bar width in pixels (the default 300 fits a form dialog)
+#     -hide list   widgets hidden while a search runs
+#     -atRest keep|hide
+#                  keep leaves the bar in place at rest, with Stop disabled:
+#                  a dialog whose size must not change during a search does
+#                  that. hide takes both out of the window, as the form dialogs
+#                  do.
+#   The caller places both widgets in its own window.
+proc ::search::addProgressFrame {w bar stop args} {
+  array set o {-width 300 -hide {} -atRest hide}
+  array set o $args
+
+  canvas $bar -width $o(-width) -height 20 -bg white -relief solid \
+      -border 1 -highlightthickness 0
+  $bar create rectangle 0 0 0 0 -fill blue -outline blue -tags bar
+  $bar create text [expr {$o(-width) - 5}] 10 -anchor e -font font_Regular \
+      -tags time -text "0:00 / 0:00"
+  ttk::button $stop -text [::tr Stop] -command progressBarCancel
+
+  set ::search::barWidget_($w) $bar
+  set ::search::barWidth_($w) [expr {$o(-width) + 1}]
+  set ::search::stopWidget_($w) $stop
+  set ::search::hideWidgets_($w) $o(-hide)
+  set ::search::atRest_($w) $o(-atRest)
+}
+
+# ::search::unplace_ / ::search::replace_
+#
+#   Take a widget out of its geometry manager and put it back exactly where it
+#   was. The grid and pack managers both end up here because a search window
+#   may be laid out either way, and re-packing without -before would move the
+#   widget to the end of its row.
+proc ::search::unplace_ {widget} {
+  if {![winfo exists $widget]} { return }
+  switch -- [winfo manager $widget] {
+    grid {
+      grid remove $widget
+      set ::search::placement_($widget) {grid}
+    }
+    pack {
+      set slaves [pack slaves [winfo parent $widget]]
+      set idx [lsearch -exact $slaves $widget]
+      set before [lindex $slaves [expr {$idx + 1}]]
+      set ::search::placement_($widget) [list pack $before [pack info $widget]]
+      pack forget $widget
+    }
+    default {
+      set ::search::placement_($widget) {}
+    }
+  }
+}
+
+proc ::search::replace_ {widget} {
+  if {![winfo exists $widget]} { return }
+  if {![info exists ::search::placement_($widget)]} { return }
+  set how $::search::placement_($widget)
+  unset ::search::placement_($widget)
+  if {$how eq ""} { return }
+  if {$how eq "grid"} {
+    grid $widget
+    return
+  }
+  lassign $how manager before info
+  # -before names the sibling that was packed after this widget. It may have
+  # been taken out in the meantime; appending is better than failing.
+  if {$before ne "" && [winfo manager $before] eq "pack"} {
+    lappend info -before $before
+  }
+  eval [list pack $widget] $info
+}
+
+# ::search::progress_
+#
+#   Shows or hides a search's progress: the bar, the Stop button that owns the
+#   grab, and the window's own buttons that must not be pressed mid-run.
+proc ::search::progress_ {w action} {
+  set show [expr {$action eq "show" || $action == 1}]
+  set bar $::search::barWidget_($w)
+  set stop $::search::stopWidget_($w)
+
+  if {$show} {
+    foreach widget $::search::hideWidgets_($w) {
+      ::search::unplace_ $widget
+    }
+    ::search::replace_ $stop
+    ::search::replace_ $bar
+    progressBarSet $bar $::search::barWidth_($w) 21
+    $stop configure -state normal
+    grab $stop
+  } else {
+    catch { grab release $stop }
+    $stop configure -state disabled
+    # A window whose Stop button is hidden at rest takes it out first, so its
+    # recorded position does not name a button that is about to come back (which
+    # would make Stop drift on every run). A window that keeps Stop on show
+    # restores its buttons first: their recorded position names Stop as the
+    # sibling they sat before.
+    set keep [expr {[info exists ::search::atRest_($w)] \
+        && $::search::atRest_($w) eq "keep"}]
+    if {!$keep} {
+      ::search::unplace_ $stop
+      ::search::unplace_ $bar
+    }
+    foreach widget $::search::hideWidgets_($w) {
+      ::search::replace_ $widget
+    }
+  }
+}
+
+# ::search::eachDatabase_ w dbVar body
+#   Runs body once for every open database with dbVar set to its id, showing
+#   "n/total - name" in the window's label widget. Use this for any search that
+#   is offered over all open databases, so progress, Stop and the
+#   stop-on-failure policy stay the same everywhere. body ends the run with
+#   break (a failure or a Stop); an error it raises propagates. Returns how many
+#   databases were not searched, counting the one that ended the run.
+proc ::search::eachDatabase_ {w dbVar body} {
+  upvar 1 $dbVar db
+  set label $::search::labelWidget_($w)
+  set databases [sc_base list]
+  set total [llength $databases]
+  set done 0
+  foreach db $databases {
+    # Each backend scan registers its own progress handler when it starts, and
+    # the one a previous scan registered is gone by then: the handler runs
+    # "update", which fires the idle block that clears the registration. Without
+    # re-arming it here, only the first database of a run could be stopped.
+    if {$::progressCanvas(cancel)} { break }
+    progressBarContinue $::search::barWidget_($w) $::search::barWidth_($w) 21 0
+    if {[winfo exists $label]} {
+      $label configure -text [format "%d/%d \u2014 %s" \
+          [expr {$done + 1}] $total [::file::BaseName $db]]
+    }
+    set code [catch {uplevel 1 $body} result opts]
+    if {$code == 3} { break }
+    if {$code != 0 && $code != 4} { return -options $opts $result }
+    incr done
+  }
+  return [expr {$total - $done}]
+}
+
+# ::search::report_
+#   Records a failed search in a window and, unless the window reports it
+#   itself (-quiet), shows the failure the way the application does.
+proc ::search::report_ {w msg code quiet} {
+  set ::search::error_($w) $msg
+  set ::search::errorCode_($w) $code
+  if {!$quiet && $code ne $::ERROR::UserCancel} { ERROR::MessageBox }
+}
+
+# ::search::runAll_
+#   Applies one search to the database the window names - every open database
+#   when it names "all", the selected one otherwise - and publishes each
+#   database's result into that database's filter only after its own search
+#   succeeded. Returns a list of {database result} for the databases that were
+#   searched, so a window can report what each one returned.
+#
+#   optionsCmd evaluates to the search's sc_filter search arguments (after the
+#   base and filter), and may return a second list of options for a second pass
+#   that is ORed in (the header search's colour-insensitive pass).
+#
+#   Options:
+#     -invert 0|1       search for the games that do not match
+#     -newFilter 0|1    open the result in a new game list
+#     -temp 0|1         search into a filter of its own and copy the result
+#                       into dbfilter only if the search succeeded; otherwise
+#                       the search runs against the window's own filter, which
+#                       then also holds a partial result after a Stop
+#     -nativeOp 0|1     let the backend apply the operation itself. Without it
+#                       an OR is run as a negated AND over the complement, which
+#                       a Stop leaves half done: the games it never reached stay
+#                       in the filter.
+#     -quiet 0|1        do not report a failure in a dialog; the window reports
+#                       it itself (see ::search::error_)
+proc ::search::runAll_ {w optionsCmd args} {
+  array set o {-invert 0 -newFilter 0 -temp 0 -quiet 0 -nativeOp 0}
+  array set o $args
+  set ::search::error_($w) ""
+  set ::search::errorCode_($w) ""
+  set dbase $::search::dbase_($w)
+  set op $::search::filterOp_($w)
+  set src_filter $::search::filter_($w)
+  if {$src_filter eq ""} { set src_filter dbfilter }
+  lassign [eval $optionsCmd] options ignore_color_hack
+  set report {}
+
+  ::search::progress_ $w show
+  try {
+    if {$dbase eq "all"} {
+      # Every database is searched into a filter of its own: nothing is
+      # published until that database's own search has finished.
+      set skipped [::search::eachDatabase_ $w db {
+        lassign [::search::search_one_ $w $db dbfilter $op $options \
+            $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
+        if {$dest ne ""} {
+          if {$err} {
+            sc_filter release $db $dest
+          } else {
+            try {
+              sc_filter copy $db dbfilter $dest
+            } finally {
+              sc_filter release $db $dest
+            }
+            lappend report [list $db $res]
+            ::notify::filter $db dbfilter
+            continue
+          }
+        }
+        if {$err} {
+          ::search::report_ $w $res $code $o(-quiet)
+        }
+        break
+      }]
+      if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
+        tk_messageBox -parent $w -type ok -icon warning \
+            -title [::tr SearchAllOpenDatabases] \
+            -message [format [::tr SearchAllSkipped] $skipped]
+      }
+    } else {
+      set searchNew [expr {$o(-temp) || $o(-newFilter)}]
+      lassign [::search::search_one_ $w $dbase $src_filter $op $options \
+          $ignore_color_hack $o(-invert) $searchNew $o(-nativeOp)] \
+          dest err res code
+      if {$err} { ::search::report_ $w $res $code $o(-quiet) }
+      if {$err && $o(-temp) && $dest ne ""} {
+        # A search that must not leave a partial result drops its filter,
+        # leaving the database's filter exactly as it was.
+        sc_filter release $dbase $dest
+      } elseif {$dest ne "" && (!$err || !$o(-temp))} {
+        # A search into the window's own filter keeps what it found when the
+        # user stops it, as the other search windows do.
+        if {$o(-newFilter)} {
+          # The new list owns the filter it was given. The window keeps
+          # searching the filter it had, so its next AND/OR search narrows the
+          # database's filter rather than the result the list is showing.
+        } elseif {$o(-temp)} {
+          sc_filter copy $dbase dbfilter $dest
+          sc_filter release $dbase $dest
+          set ::search::filter_($w) dbfilter
+        } else {
+          set ::search::filter_($w) $dest
+        }
+        lappend report [list $dbase $res]
+        if {!($o(-temp) && $o(-newFilter))} {
+          ::notify::filter $dbase $::search::filter_($w)
+        }
+        if {$o(-newFilter)} {
+          # The list shows the search's own result, which is the filter it owns.
+          ::windows::gamelist::Open $dbase $dest
+        }
+      }
+    }
+  } on error {msg opts} {
+    set ::search::error_($w) $msg
+    set ::search::errorCode_($w) [dict get $opts -errorcode]
+    if {!$o(-quiet) && [dict get $opts -errorcode] ne $::ERROR::UserCancel} {
+      ERROR::MessageBox
+    }
+  } finally {
+    if {[winfo exists $w]} {
+      ::search::progress_ $w hide
+      # A single-database result is announced with ::notify::filter, which the
+      # windows already listen to; only the all-databases label needs rewriting
+      # here, because no one database's notification describes it.
+      if {$dbase eq "all"} { ::search::refresh_ $w }
+    }
+  }
+  return $report
+}
+
+# ::search::databaseName_ db
+#   How a result line names a database: its number and file name. The number is
+#   what makes the name unambiguous - every in-memory database answers to the
+#   same file name.
+proc ::search::databaseName_ {db} {
+  set name [::file::BaseName $db]
+  if {$name eq ""} { return [format "%s %d" [::tr Database] $db] }
+  return [format "%s %d: %s" [::tr Database] $db $name]
+}
+
+# ::search::chunk_ list width
+#   Splits a flat list into records of width fields (a backend's flat answer to
+#   a search that returns hits rather than a filter).
+proc ::search::chunk_ {items width} {
+  set out {}
+  if {$width < 1} { return $out }
+  set n [llength $items]
+  for {set i 0} {$i + $width <= $n} {incr i $width} {
+    lappend out [lrange $items $i [expr {$i + $width - 1}]]
+  }
+  return $out
+}
+
+# ::search::runAllHits_
+#   Runs a read-only search over the database the window names and returns
+#   {hits searched}: the hits, each prefixed with the database it came from,
+#   and the databases that were searched. A database that was searched and left
+#   no hit is in that list, so a window can say so. The search writes no filter,
+#   so there is nothing to publish and no temporary filter to make: it reads the
+#   filter the database already has.
+proc ::search::runAllHits_ {w optionsCmd args} {
+  # The backend answers with one flat list; -width says how many fields make
+  # one hit, so the database can be put in front of each of them.
+  array set o {-width 1}
+  array set o $args
+  set dbase $::search::dbase_($w)
+  lassign [eval $optionsCmd] options
+  set ::search::error_($w) ""
+  set ::search::errorCode_($w) ""
+  set hits {}
+  set searched {}
+
+  ::search::progress_ $w show
+  try {
+    if {$dbase eq "all"} {
+      set skipped [::search::eachDatabase_ $w db {
+        set found [sc_filter search $db dbfilter {*}$options]
+        foreach hit [::search::chunk_ $found $o(-width)] {
+          lappend hits [list $db {*}$hit]
+        }
+        lappend searched $db
+      }]
+    } else {
+      set found [sc_filter search $dbase dbfilter {*}$options]
+      foreach hit [::search::chunk_ $found $o(-width)] {
+        lappend hits [list $dbase {*}$hit]
+      }
+      set searched [list $dbase]
+      set skipped 0
+    }
+    if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
+      tk_messageBox -parent $w -type ok -icon warning \
+          -title [::tr SearchAllOpenDatabases] \
+          -message [format [::tr SearchAllSkipped] $skipped]
+    }
+  } on error {msg opts} {
+    set ::search::error_($w) $msg
+    set ::search::errorCode_($w) [dict get $opts -errorcode]
+    if {[dict get $opts -errorcode] ne $::ERROR::UserCancel} { ERROR::MessageBox }
+  } finally {
+    if {[winfo exists $w]} { ::search::progress_ $w hide }
+  }
+  return [list $hits $searched]
 }
 
 
@@ -63,6 +484,3 @@ proc ::search::Config {{state ""}} {
   catch {.sb.b.search configure -state $state }
   catch {.sm.b3.search configure -state $state }
 }
-
-
-

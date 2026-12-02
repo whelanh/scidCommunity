@@ -1662,6 +1662,7 @@ translate P BoardSearch {Wyszukiwanie pozycji}
 translate P FilterOperation {Działanie na bieżącym filtrze:}
 translate P SearchAllOpenDatabases {Wszystkie otwarte bazy danych}
 translate P SearchAllSkipped {Wyszukiwanie zostało zatrzymane po wystąpieniu błędu. %d otwarte bazy danych nie zostały przeszukane.}
+translate P SearchResultGone {Partia, z której pochodzi ten wynik, nie znajduje się już w tej bazie danych.}
 translate P FilterAnd {I (Ogranicz filtr)}
 translate P FilterOr {LUB (Dodaj do filtra)}
 translate P FilterIgnore {IGNORUJ (Wyczyść filtr)}

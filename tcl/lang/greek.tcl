@@ -1655,6 +1655,7 @@ translate G BoardSearch {Αναζήτηση σκακιέρας}
 translate G FilterOperation {Χειρισμός για το τρέχον φίλτρο:}
 translate G SearchAllOpenDatabases {Όλες οι ανοιχτές βάσεις δεδομένων}
 translate G SearchAllSkipped {Η αναζήτηση σταμάτησε μετά από σφάλμα. %d ανοιχτές βάσεις δεδομένων δεν αναζητήθηκαν.}
+translate G SearchResultGone {Η παρτίδα από την οποία προέρχεται αυτό το αποτέλεσμα δεν βρίσκεται πλέον σε αυτή τη βάση δεδομένων.}
 translate G FilterAnd {AND (Περιορισμός φίλτρου)}
 translate G FilterOr {OR (Προσθήκη στο φίλτρο)}
 translate G FilterIgnore {IGNORE (Επαναφορά φίλτρου)}

@@ -1622,6 +1622,7 @@ translate F BoardSearch {Rechercher la position actuelle}
 translate F FilterOperation {Opération sur le filtre en cours :}
 translate F SearchAllOpenDatabases {Toutes les bases de données ouvertes}
 translate F SearchAllSkipped {La recherche s'est arrêtée suite à une erreur. %d la ou les bases de données ouvertes n'ont pas été recherchées.}
+translate F SearchResultGone {La partie dont provient ce résultat ne se trouve plus dans cette base de données.}
 translate F FilterAnd {ET (Restreint le filtre)}
 translate F FilterOr {OU (Ajoute au filtre)}
 translate F FilterIgnore {IGNORER (Restaure le filtre initial)}

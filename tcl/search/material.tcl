@@ -208,6 +208,60 @@ proc set1Bishops { } {
 	set pMax(bb) 1
     }
 }
+# ::search::materialOptions
+#   The dialog's settings as sc_filter search arguments. The run appends the
+#   filter operation, so the result combines with each database's filter the
+#   same way every other search's does.
+proc ::search::materialOptions {{cmd ""}} {
+  global pMin pMax ignoreColors minMoveNum maxMoveNum minMatDiff maxMatDiff
+  global pattPiece pattFyle pattRank pattBool oppBishops sameBishops minHalfMoves
+
+  set bishops "Either"
+  if { $sameBishops } { set bishops "Same" }
+  if { $oppBishops } { set bishops "Opposite" }
+  if { $sameBishops && $oppBishops } { set bishops "Either" }
+
+  set options [list material \
+      -wq [list $pMin(wq) $pMax(wq)] -bq [list $pMin(bq) $pMax(bq)] \
+      -wr [list $pMin(wr) $pMax(wr)] -br [list $pMin(br) $pMax(br)] \
+      -wb [list $pMin(wb) $pMax(wb)] -bb [list $pMin(bb) $pMax(bb)] \
+      -wn [list $pMin(wn) $pMax(wn)] -bn [list $pMin(bn) $pMax(bn)] \
+      -wm [list $pMin(wm) $pMax(wm)] -bm [list $pMin(bm) $pMax(bm)] \
+      -wp [list $pMin(wp) $pMax(wp)] -bp [list $pMin(bp) $pMax(bp)] \
+      -flip $ignoreColors \
+      -range [list $minMoveNum $maxMoveNum] \
+      -length $minHalfMoves -bishops $bishops \
+      -diff [list $minMatDiff $maxMatDiff]]
+  for {set i 1} {$i <= 10} {incr i} {
+    lappend options -patt \
+        "$pattBool($i) $pattPiece($i) $pattFyle($i) $pattRank($i)"
+  }
+  return [list $options]
+}
+
+# ::search::materialRun_
+#   Runs the dialog's search through the shared path: every database the
+#   selector names, each result published into that database's own filter. The
+#   bar keeps the last database's statistics line once the run is over.
+proc ::search::materialRun_ {w} {
+  busyCursor .
+  # The material backend applies AND, OR and RESET itself. Letting it do so
+  # keeps a stopped OR search honest: only the games it examined are matches.
+  set report [::search::runAll_ $w ::search::materialOptions -nativeOp 1]
+  unbusyCursor .
+  if {[llength $report] > 0} {
+    lassign [lindex $report end] db res
+    if {[winfo exists $w.fprogress.progress]} {
+      $w.fprogress.progress itemconfigure time -text $res
+      $w.fprogress.progress coords bar 0 0 0 0
+    }
+  }
+  # This dialog has no <<NotifyFilter>> binding of its own, so it updates the
+  # filter-operation label itself.
+  ::search::refresh_ $w
+}
+
+
 # ::search::material
 #
 #   Opens the window for searching by material or patterns.
@@ -232,8 +286,8 @@ proc ::search::material {{ref_base ""}} {
   bind $w <Escape> "$w.b3.cancel invoke"
   bind $w <Return> "$w.b3.search invoke"
 
-  pack [ttk::frame $w.refdb] -side top -fill x
-  CreateSelectDBWidget $w.refdb refDatabaseM $ref_base 1 0
+  ::search::addTargetFrame $w -base $ref_base -all 1 -small 1
+  pack $w.refdb -side top -fill x
 
   ttk::frame $w.mp
   ttk::labelframe $w.mp.material -text $::tr(Material)
@@ -558,13 +612,11 @@ proc ::search::material {{ref_base ""}} {
   ttk::label $f.label2 -textvar ::tr(HalfMoves) -font font_Small
   pack $f.fromlab $f.from $f.tolab $f.to $f.space $f.label1 $f.hmoves $f.label2 -side left
 
-  ::search::addFilterOpFrame $w 1
+  pack $w.filterOp -side top -fill x
 
-  ### Progress bar:
+  ### Progress bar: the bar and the Stop button come from the shared builder
+  ### below, once the button row they sit in exists.
   ttk::frame $w.fprogress
-  canvas $w.fprogress.progress -height 20 -width 500 -bg white -relief solid -border 1
-  $w.fprogress.progress create rectangle 0 0 0 0 -outline blue -fill blue -tags bar
-  $w.fprogress.progress create text 495 10 -anchor e -font font_Regular -tags time -fill black -text "0:00 / 0:00"
 
   ### Last of all, the buttons frame:
 
@@ -572,60 +624,21 @@ proc ::search::material {{ref_base ""}} {
   pack [ttk::frame $f] -side top -ipady 5 -fill x
   ttk::checkbutton $f.ignorecol -textvar ::tr(IgnoreColors) -variable ignoreColors ;# -padx 4
 
-  dialogbutton $f.stop -textvar ::tr(Stop) -command progressBarCancel
-  $f.stop configure -state disabled
-
-  dialogbutton $f.search -textvar ::tr(Search) -command {
-    busyCursor .
-    set curr_base [sc_base current]
-    sc_base switch [lindex $refDatabaseM 0]
-    .sm.b3.stop configure -state normal
-    grab .sm.b3.stop
-    set bishops "Either"
-    if { $sameBishops } { set bishops "Same" }
-    if { $oppBishops } { set bishops "Opposite" }
-    if { $sameBishops && $oppBishops } { set bishops "Either" }
-    progressBarSet .sm.fprogress.progress 501 21
-    set str [sc_search material \
-        -wq [list $pMin(wq) $pMax(wq)] -bq [list $pMin(bq) $pMax(bq)] \
-        -wr [list $pMin(wr) $pMax(wr)] -br [list $pMin(br) $pMax(br)] \
-        -wb [list $pMin(wb) $pMax(wb)] -bb [list $pMin(bb) $pMax(bb)] \
-        -wn [list $pMin(wn) $pMax(wn)] -bn [list $pMin(bn) $pMax(bn)] \
-        -wm [list $pMin(wm) $pMax(wm)] -bm [list $pMin(bm) $pMax(bm)] \
-        -wp [list $pMin(wp) $pMax(wp)] -bp [list $pMin(bp) $pMax(bp)] \
-        -flip $ignoreColors -filter $::search::filter::operation \
-        -range [list $minMoveNum $maxMoveNum] \
-        -length $minHalfMoves -bishops $bishops \
-        -diff [list $minMatDiff $maxMatDiff] \
-        -patt "$pattBool(1) $pattPiece(1) $pattFyle(1) $pattRank(1)" \
-        -patt "$pattBool(2) $pattPiece(2) $pattFyle(2) $pattRank(2)" \
-        -patt "$pattBool(3) $pattPiece(3) $pattFyle(3) $pattRank(3)" \
-        -patt "$pattBool(4) $pattPiece(4) $pattFyle(4) $pattRank(4)" \
-        -patt "$pattBool(5) $pattPiece(5) $pattFyle(5) $pattRank(5)" \
-        -patt "$pattBool(6) $pattPiece(6) $pattFyle(6) $pattRank(6)" \
-        -patt "$pattBool(7) $pattPiece(7) $pattFyle(7) $pattRank(7)" \
-        -patt "$pattBool(8) $pattPiece(8) $pattFyle(8) $pattRank(8)" \
-        -patt "$pattBool(9) $pattPiece(9) $pattFyle(9) $pattRank(9)" \
-        -patt "$pattBool(10) $pattPiece(10) $pattFyle(10) $pattRank(10)" ]
-    grab release .sm.b3.stop
-    .sm.b3.stop configure -state disabled
-    sc_base switch $curr_base
-    .sm.fprogress.progress itemconfigure time -text $str
-    .sm.fprogress.progress coords bar 0 0 0 0
-    unbusyCursor .
-    ::notify::filter [sc_base current] dbfilter
-    foreach {filterSz gameSz mainSz} [sc_filter sizes $curr_base dbfilter] {}
-    set str [::windows::gamelist::formatFilterText $filterSz $gameSz]
-    .sm.filterop configure -text "$::tr(FilterOperation) ($str)"
-  }
+  dialogbutton $f.search -textvar ::tr(Search) \
+      -command [list ::search::materialRun_ $w]
 
   dialogbutton $f.cancel -textvar ::tr(Close) \
       -command { focus .; destroy .sm }
 
+  ::search::addProgressFrame $w $w.fprogress.progress $f.stop -width 500 \
+      -hide [list $f.search] -atRest keep
   pack $f.ignorecol -side left -pady 5 -padx 5
   pack $w.b3.cancel $w.b3.search $w.b3.stop -side right -pady 5 -padx 5
   pack $w.fprogress.progress -side top -pady 2
   pack $w.fprogress -expand 1 -fill both
+  # This dialog keeps its size: the bar stays in place and Stop is disabled
+  # until a search runs.
+  ::search::progress_ $w hide
 
   # update
   wm resizable $w 0 0

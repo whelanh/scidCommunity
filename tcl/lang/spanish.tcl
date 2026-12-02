@@ -1682,6 +1682,7 @@ translate S BoardSearch {Tablero de búsqueda}
 translate S FilterOperation {Operación en filtro actual:}
 translate S SearchAllOpenDatabases {Todas las bases de datos abiertas}
 translate S SearchAllSkipped {La búsqueda se detuvo después de un error. No se realizaron búsquedas en %d bases de datos abiertas.}
+translate S SearchResultGone {La partida de la que procede este resultado ya no está en esa base de datos.}
 translate S FilterAnd {Y (Restringir filtro)}
 translate S FilterOr {O (Añadir al filtro)}
 translate S FilterIgnore {IGNORAR (Poner a cero el filtro)}

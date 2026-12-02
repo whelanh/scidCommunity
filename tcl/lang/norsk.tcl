@@ -1633,6 +1633,7 @@ translate O BoardSearch {Stillingsøk}
 translate O FilterOperation {Operasjoner på gjeldende filter:}
 translate O SearchAllOpenDatabases {Alle åpne databaser}
 translate O SearchAllSkipped {Søket stoppet etter en feil. %d åpne database(r) ble ikke søkt.}
+translate O SearchResultGone {Partiet dette resultatet kommer fra, finnes ikke lenger i den databasen.}
 translate O FilterAnd {AND (Kun på filter)}
 translate O FilterOr {OR (Legg til filter)}
 translate O FilterIgnore {IGNORE (Nullstill filter)}
