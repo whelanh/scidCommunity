@@ -2308,11 +2308,16 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
         tb->PrintInt(NumMovesPrinted);
         tb->PrintChar('>');
       }
+      bool moveNumPrinted = false;
       if (printMoveNum || (CurrentPos->GetToMove() == WHITE)) {
         if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
+          moveNumPrinted = true;
           tb->PrintString(startColumn);
           char temp[10];
-          sprintf(temp, "%4u.", CurrentPos->GetFullMoveCount());
+          // Plain PGN must not start a line with a space (export format),
+          // so its move number is unpadded; HTML and color keep the width.
+          sprintf(temp, IsPlainFormat() ? "%u." : "%4u.",
+                  CurrentPos->GetFullMoveCount());
           tb->PrintString(temp);
           if (CurrentPos->GetToMove() == BLACK) {
             tb->PauseTranslations();
@@ -2344,7 +2349,10 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
 
       // Now print the move: only regenerate the SAN string if necessary.
 
-      if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
+      // In plain PGN the space after the previous move already separates it
+      // from this one; only a move following its number needs the separator.
+      if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0 &&
+          (!IsPlainFormat() || moveNumPrinted)) {
         tb->PauseTranslations();
         tb->PrintString(nextColumn);
         tb->ResumeTranslations();
@@ -2429,14 +2437,9 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
       tb->PrintSpace();
       colWidth--;
       if ((PgnStyle & PGN_STYLE_COLUMN) && VarDepth == 0) {
-        // Plain PGN pads the white move to line up the black move's column.
-        // A black move ends its line and the final move is followed by the
-        // termination marker, so padding either of them would leave trailing
-        // spaces or push the result away from the last move. Color format
-        // keeps its alignment padding for both columns.
-        if (IsColorFormat() ||
-            (IsPlainFormat() && CurrentPos->GetToMove() == WHITE &&
-             m->next->marker != END_MARKER)) {
+        // Plain PGN separates adjacent tokens with a single space (export
+        // format), so only color format pads to line up its columns.
+        if (IsColorFormat()) {
           while (colWidth-- > 0) {
             tb->PrintSpace();
           }

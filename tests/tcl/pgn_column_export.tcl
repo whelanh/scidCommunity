@@ -69,6 +69,18 @@ check "no tab characters in the column export" \
 check "the result concludes the last move's line" \
     [expr {[string first "a6 1-0" $col] >= 0}]
 
+# Export format: no movetext line starts with a space, and adjacent tokens are
+# separated by a single space.
+set movetext [lrange [split $col "\n"] end-6 end]
+set badStart 0
+set multiSpace 0
+foreach l $movetext {
+    if {[string index $l 0] eq " "} { incr badStart }
+    if {[string first "  " $l] >= 0} { incr multiSpace }
+}
+check "no column movetext line starts with a space" [expr {$badStart == 0}] "lines=$badStart"
+check "single space between column movetext tokens" [expr {$multiSpace == 0}] "lines=$multiSpace"
+
 # The reporter's exact recipe: comments and variations exported and indented.
 set rich [sc_game pgn -column 1 -comments 1 -variations 1 \
     -indentComments 1 -indentVariations 1]
