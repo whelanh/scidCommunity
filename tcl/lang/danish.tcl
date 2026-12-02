@@ -1605,6 +1605,7 @@ translate d FilterOperation {Ændring af det aktuelle filter:}
 translate d SearchAllOpenDatabases {All open databases}
 # ====== TODO To be translated ======
 translate d SearchAllSkipped {The search stopped after an error. %d open database(s) were not searched.}
+translate d SearchResultGone {Partiet, som dette resultat kommer fra, findes ikke længere i den database.}
 translate d FilterAnd {OG (indskrænk filteret)}
 translate d FilterOr {ELLER (udvid filteret)}
 translate d FilterIgnore {IGNORER (nulstil filteret)}

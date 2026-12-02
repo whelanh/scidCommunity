@@ -1631,6 +1631,7 @@ translate H BoardSearch {Állás keresése}
 translate H FilterOperation {Elvégzendõ mûvelet az aktuális szûrõn:}
 translate H SearchAllOpenDatabases {Minden nyitott adatbázis}
 translate H SearchAllSkipped {A keresés egy hiba után leállt. %d nyitott adatbázis(ok) keresése nem történt meg.}
+translate H SearchResultGone {A játszma, amelyből ez az eredmény származik, már nincs ebben az adatbázisban.}
 translate H FilterAnd {ÉS (Szûrõ szûkítése)}
 translate H FilterOr {VAGY (Szûrõ bõvítése)}
 translate H FilterIgnore {SEMMI (Szûrõ törlése)}

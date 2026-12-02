@@ -1112,7 +1112,9 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   board, header, moves, <a CQL>CQL</a> and material windows. The
   <a Searches CommentsSearch>Comments</a> window has a database selector but no
   filter operation, because a comment search reports the games it found instead
-  of changing a filter.
+  of changing a filter. Its results keep the database they were found in, and
+  jumping to one that a database has since renumbered says so rather than
+  opening another game.
   </p>
 
   <h3><name Board>Search: Current Board</name></h3>

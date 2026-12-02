@@ -1634,6 +1634,7 @@ translate W BoardSearch {Positionssökningar}
 translate W FilterOperation {Hantering av aktuellt filter:}
 translate W SearchAllOpenDatabases {Alla öppna databaser}
 translate W SearchAllSkipped {Sökningen avbröts efter ett fel. %d öppna databas(er) söktes inte.}
+translate W SearchResultGone {Partiet som det här resultatet kommer från finns inte längre i den databasen.}
 translate W FilterAnd {AND (Restriktivt filter)}
 translate W FilterOr {OR (Ackumulativt filter)}
 translate W FilterIgnore {IGNORE (Använd ej filter)}

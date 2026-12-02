@@ -1651,6 +1651,7 @@ translate K BoardSearch {Escaquer de recerca}
 translate K FilterOperation {Operació al filtre actual:}
 translate K SearchAllOpenDatabases {Totes les bases de dades obertes}
 translate K SearchAllSkipped {La cerca es va aturar després d'un error. %d No s'han cercat bases de dades obertes.}
+translate K SearchResultGone {La partida d'on prové aquest resultat ja no és en aquesta base de dades.}
 translate K FilterAnd {Y (Restringir filtre)}
 translate K FilterOr {O (Afegir al filtre)}
 translate K FilterIgnore {IGNORAR (Posar a zero el filtre)}

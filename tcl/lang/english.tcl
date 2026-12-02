@@ -1662,6 +1662,7 @@ translate E BoardSearch {Board Search}
 translate E FilterOperation {Operation on current filter:}
 translate E SearchAllOpenDatabases {All open databases}
 translate E SearchAllSkipped {The search stopped after an error. %d open database(s) were not searched.}
+translate E SearchResultGone {The game this result came from is no longer in that database.}
 translate E FilterAnd {AND (Restrict filter)}
 translate E FilterOr {OR (Add to filter)}
 translate E FilterIgnore {IGNORE (Reset filter)}

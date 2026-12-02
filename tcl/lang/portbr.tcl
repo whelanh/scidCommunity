@@ -1636,6 +1636,7 @@ translate B BoardSearch {Pesquisa Tabuleiro}
 translate B FilterOperation {Operação no filtro corrente:}
 translate B SearchAllOpenDatabases {Todos os bancos de dados abertos}
 translate B SearchAllSkipped {A pesquisa foi interrompida após um erro. %d bases de dados abertas não foram pesquisadas.}
+translate B SearchResultGone {A partida de onde veio este resultado não está mais nesse banco de dados.}
 translate B FilterAnd {E (Filtro restrito)}
 translate B FilterOr {OU (Adicionar ao filtro)}
 translate B FilterIgnore {IGNORAR (Limpar filtro)}

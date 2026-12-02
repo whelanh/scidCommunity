@@ -1657,6 +1657,7 @@ translate A BoardSearch {ボード検索}
 translate A FilterOperation {現在のフィルターの操作:}
 translate A SearchAllOpenDatabases {開いているすべてのデータベース}
 translate A SearchAllSkipped {エラーが発生したため検索が停止しました。 %d の開いているデータベースは検索されませんでした。}
+translate A SearchResultGone {この結果の元になった対局は、そのデータベースにもうありません。}
 translate A FilterAnd {AND (制限フィルター)}
 translate A FilterOr {OR (フィルターに追加)}
 translate A FilterIgnore {IGNORE (フィルターをリセット)}

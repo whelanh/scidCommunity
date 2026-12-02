@@ -415,6 +415,48 @@ check "the closed window left nothing registered" \
 check "a database change after closing it is harmless" \
     [catch {::notify::DatabaseModified $first} msg] 0
 
+puts "\n== a stale hit is refused, not jumped into another game ==\n"
+# The clipbase can be emptied and refilled, so a hit's game number can point at
+# a different game by the time the row is clicked. The jump says so instead of
+# loading that game and applying the hit's move offset to it.
+set cpg2 [file join [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) : "/tmp"}] \
+              "search_all_stale[pid].pgn"]
+set fh [open $cpg2 w]
+puts $fh "\[Event \"Stale fixture\"\]\n\[White \"Ann\"\]\n\[Black \"Bob\"\]\n\[Result \"1-0\"\]\n\n1. e4 {the Sicilian is not played here} e5 2. Nf3 1-0"
+close $fh
+sc_clipbase clear
+sc_base import $third $cpg2
+file delete $cpg2
+
+::search::comments::Open
+set w .searchCommentsWin
+selectAll $w
+$w.top.text insert 0 "Sicilian"
+$w.top.search invoke
+set tv $w.results.tv
+set staleRow ""
+foreach row [$tv children {}] {
+    if {[$tv set $row database] eq $third} { set staleRow $row; break }
+}
+check "the clipbase holds a hit" [expr {$staleRow ne ""}] 1
+
+# Slot 1 now holds another game: same count, different players.
+sc_clipbase clear
+sc_base import $third [file join $root tests tcl search_moves.pgn]
+set dialogs {}
+$tv selection set $staleRow
+$tv focus $staleRow
+::search::comments::Jump
+check "the jump reports one message" [llength $dialogs] 1
+check "and says the game it came from is gone" \
+    [expr {[string first [tr SearchResultGone] [lindex $dialogs 0]] >= 0}] 1
+# The hit's offset belongs to the game that is gone: it must not be applied to
+# whatever took its place.
+check "the hit's move is not played into the new game" \
+    [expr {[string first "(Start of game)" [sc_game info currentMove]] >= 0}] 1
+set dialogs {}
+destroy $w
+
 ::search::material
 set w .sm
 set ::search::dbase_($w) $first

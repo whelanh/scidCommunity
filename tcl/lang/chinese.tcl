@@ -1594,6 +1594,7 @@ translate M BoardSearch {董事会搜索}
 translate M FilterOperation {对当前过滤器的操作：}
 translate M SearchAllOpenDatabases {所有开放数据库}
 translate M SearchAllSkipped {搜索在出现错误后停止。未搜索%d打开的数据库。}
+translate M SearchResultGone {此结果所属的对局已不在该数据库中。}
 translate M FilterAnd {AND（限制过滤器）}
 translate M FilterOr {或（添加到过滤器）}
 translate M FilterIgnore {忽略（重置过滤器）}

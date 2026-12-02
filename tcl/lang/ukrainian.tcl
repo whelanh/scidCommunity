@@ -1617,6 +1617,7 @@ translate Q BoardSearch {Пошук дошки}
 translate Q FilterOperation {Операція з поточним фільтром:}
 translate Q SearchAllOpenDatabases {Всі відкриті бази даних}
 translate Q SearchAllSkipped {Пошук зупинено після помилки. %d відкритих баз даних не шукали.}
+translate Q SearchResultGone {Партія, з якої отримано цей результат, більше не міститься в цій базі.}
 translate Q FilterAnd {І (обмежити фільтр)}
 translate Q FilterOr {АБО (Додати до фільтра)}
 translate Q FilterIgnore {IGNORE (Скинути фільтр)}

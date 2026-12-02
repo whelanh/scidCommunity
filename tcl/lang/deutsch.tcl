@@ -1669,6 +1669,7 @@ translate D BoardSearch {Brettsuche}
 translate D FilterOperation {Suche im aktuellen Filter:}
 translate D SearchAllOpenDatabases {Alle offenen Datenbanken}
 translate D SearchAllSkipped {Die Suche wurde nach einem Fehler abgebrochen. %d offene Datenbank(en) wurden nicht durchsucht.}
+translate D SearchResultGone {Die Partie, aus der dieses Ergebnis stammt, ist nicht mehr in dieser Datenbank.}
 translate D FilterAnd {UND\nBeschränke Filter}
 translate D FilterOr {ODER\nZum Filter hinzufügen}
 translate D FilterIgnore {IGNORIEREN\nFilter zurücksetzen}

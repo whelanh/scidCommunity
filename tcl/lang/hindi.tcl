@@ -1616,6 +1616,7 @@ translate h BoardSearch {बोर्ड खोज}
 translate h FilterOperation {वर्तमान फ़िल्टर पर संचालन:}
 translate h SearchAllOpenDatabases {सभी खुले डेटाबेस}
 translate h SearchAllSkipped {एक त्रुटि के बाद खोज बंद हो गई. %d खुले डेटाबेस की खोज नहीं की गई।}
+translate h SearchResultGone {जिस बाज़ी से यह परिणाम आया है, वह अब उस डेटाबेस में नहीं है।}
 translate h FilterAnd {और (फ़िल्टर प्रतिबंधित करें)}
 translate h FilterOr {या (फ़िल्टर में जोड़ें)}
 translate h FilterIgnore {अनदेखा करें (फ़िल्टर रीसेट करें)}

@@ -1657,6 +1657,7 @@ translate J BoardSearch {Боард Сеарцх}
 translate J FilterOperation {Рад на тренутном филтеру:}
 translate J SearchAllOpenDatabases {Све отворене базе података}
 translate J SearchAllSkipped {Претрага је прекинута након грешке. %d отворене базе података нису претражене.}
+translate J SearchResultGone {Партија из које потиче овај резултат више није у тој бази података.}
 translate J FilterAnd {И (Ограничи филтер)}
 translate J FilterOr {ИЛИ (Додај у филтер)}
 translate J FilterIgnore {ИГНОРЕ (Ресетуј филтер)}

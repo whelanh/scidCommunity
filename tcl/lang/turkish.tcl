@@ -1620,6 +1620,7 @@ translate T BoardSearch {Pano Arama}
 translate T FilterOperation {Mevcut filtrede çalışma:}
 translate T SearchAllOpenDatabases {Tüm açık veritabanları}
 translate T SearchAllSkipped {Bir hatanın ardından arama durduruldu. %d açık veritabanları aranmadı.}
+translate T SearchResultGone {Bu sonucun geldiği oyun artık o veritabanında değil.}
 translate T FilterAnd {VE (Filtreyi kısıtla)}
 translate T FilterOr {VEYA (Filtreye ekle)}
 translate T FilterIgnore {IGNORE (Filtreyi sıfırla)}

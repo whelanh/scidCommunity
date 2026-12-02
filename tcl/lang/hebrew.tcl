@@ -1617,6 +1617,7 @@ translate V BoardSearch {חיפוש לוח}
 translate V FilterOperation {פעולה על המסנן הנוכחי:}
 translate V SearchAllOpenDatabases {כל מסדי הנתונים הפתוחים}
 translate V SearchAllSkipped {החיפוש הופסק לאחר שגיאה. %d מסדי נתונים פתוחים לא בוצעו חיפוש.}
+translate V SearchResultGone {המשחק שממנו הגיעה התוצאה הזו כבר אינו נמצא במסד הנתונים הזה.}
 translate V FilterAnd {AND (הגבלת מסנן)}
 translate V FilterOr {או (הוסף למסנן)}
 translate V FilterIgnore {התעלם (אפס מסנן)}

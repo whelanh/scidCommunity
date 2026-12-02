@@ -178,7 +178,7 @@ proc ::search::comments::Search {} {
         }
         set iid [$tv insert {} end -values \
             [list $db $g $white $black $movetxt $snippet]]
-        set hits($iid) [list $db $g $offset]
+        set hits($iid) [list $db $g $offset $white $black]
     }
 
     # One count per database searched: the filter is per database, so a single
@@ -231,7 +231,7 @@ proc ::search::comments::Jump {} {
     set tv $win.results.tv
     set iid [$tv focus]
     if {$iid eq "" || ![info exists hits($iid)]} { return }
-    lassign $hits($iid) db g offset
+    lassign $hits($iid) db g offset white black
 
     # The hit belongs to the database it was found in, which need not be the
     # current one. Switch first: loading the game replaces that database's
@@ -260,8 +260,19 @@ proc ::search::comments::Jump {} {
     # clipbase. ::game::Load announces that; loading the hit directly does not.
     if {$answer == 1} { ::notify::DatabaseModified $::curr_db }
     if {$answer == 2} { ::notify::DatabaseModified $::clipbase_db }
+    # A database can renumber its games - clearing the clipbase and refilling
+    # it is the easy way - so the slot may hold another game by now, or none at
+    # all. Either way it is no longer what the search found there.
+    set previous 0
+    catch { set previous [sc_game number] }
+    if {[catch { sc_game load $g }]
+        || [sc_game info white] ne $white || [sc_game info black] ne $black} {
+        if {$previous > 0} { catch { sc_game load $previous } }
+        tk_messageBox -parent $win -title "scidCommunity" -type ok -icon info \
+            -message [tr SearchResultGone]
+        return
+    }
     if {[catch {
-        sc_game load $g
         ::notify::GameChanged
         # PGN offsets address main-line and variation positions alike.
         sc_move pgn $offset

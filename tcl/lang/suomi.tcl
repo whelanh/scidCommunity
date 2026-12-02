@@ -1662,6 +1662,7 @@ translate U BoardSearch {Asemahaku}
 translate U FilterOperation {Operaatio nykyiselle suodattimelle:}
 translate U SearchAllOpenDatabases {Kaikki avoimet tietokannat}
 translate U SearchAllSkipped {Haku lopetettiin virheen jälkeen. %d avointa tietokantaa ei haettu.}
+translate U SearchResultGone {Peli, josta tämä tulos on peräisin, ei ole enää tässä tietokannassa.}
 translate U FilterAnd {AND (rajoita suodatinta)}
 translate U FilterOr {OR (Lisää suodattimeen)}
 translate U FilterIgnore {IGNORE (Alusta suodatin)}

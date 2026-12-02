@@ -1628,6 +1628,7 @@ translate C BoardSearch {Hledat pozici}
 translate C FilterOperation {Operace s aktulnm filtrem:}
 translate C SearchAllOpenDatabases {Všechny otevřené databáze}
 translate C SearchAllSkipped {Hledání se po chybě zastavilo. %d otevřené databáze nebyly prohledány.}
+translate C SearchResultGone {Partie, ze které tento výsledek pochází, už v této databázi není.}
 translate C FilterAnd {A (Omezit filtr)}
 translate C FilterOr {NEBO (Pidat k filtru)}
 translate C FilterIgnore {IGNOROVAT (Ignoruj filtr)}
