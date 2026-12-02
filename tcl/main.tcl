@@ -1886,14 +1886,27 @@ proc nagCodes {nags} {
 # addNag:
 #   add a Nag to the current position
 #
-#   sc_pos addNag always succeeds as a Tcl command: AddNag's refusal (the move
-#   already carries MAX_NAGS symbols) is discarded in tkscid.cpp, which is how a
-#   click on a symbol used to do nothing without a word. Read the move back and
-#   say so instead.
+#   A symbol the move cannot store must not dirty the game or spend an undo
+#   point. AddNag refuses a new symbol once the move already carries MAX_NAGS
+#   symbols, and a click on a full move used to mark the game altered and push
+#   an undo point that changed nothing. sc_pos addNag reports whether the symbol
+#   was stored, and with -check it writes nothing and answers whether the move
+#   could take it - so the undo point, which has to snapshot the move BEFORE the
+#   change, is only taken when the write is going to happen. The read-back then
+#   says whether the symbol is really on the move.
 proc addNag {nag} {
-    undoFeature save
-    sc_pos addNag "$nag"
     set code [nagCode $nag]
+    if {$nag eq "X" || $nag eq "Y"} {
+        # X and Y are the two Clear commands, not symbols the move can refuse.
+        undoFeature save
+        sc_pos addNag "$nag"
+        ::notify::PosChanged pgnonly
+        return
+    }
+    if {[sc_pos addNag "$nag" -check]} {
+        undoFeature save
+        sc_pos addNag "$nag"
+    }
     set applied [expr {$code eq "" || [lsearch -exact [nagCodes [sc_pos getNags]] $code] >= 0}]
     ::notify::PosChanged pgnonly
     if {!$applied} {

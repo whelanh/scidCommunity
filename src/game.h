@@ -357,6 +357,12 @@ public:
   // Notice: when location is at the start of the game or a variation,
   // infomation are stored into the START_MARKER.
   //
+  // CanAddNag: whether AddNag(nag) would store the symbol. A move keeps one
+  // mark of each class AddNag replaces in place (1-6 and 10-21), so a
+  // correction always fits; only a genuinely new symbol needs a free slot.
+  // Callers that have to know the outcome before they write - a Tcl undo point
+  // has to snapshot the move before the change - ask this first.
+  bool CanAddNag(byte nag) const;
   errorT AddNag(byte nag);
   errorT RemoveNag(bool isMoveNag);
   void ClearNags() {

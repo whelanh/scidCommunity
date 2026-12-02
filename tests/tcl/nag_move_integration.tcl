@@ -64,7 +64,11 @@ proc ::board::setInfoAlert {w header msg color cmd} {
     lappend ::alerts [list $msg $header]
 }
 proc ::notify::PosChanged {args} { lappend ::events notify }
-proc undoFeature {action} {}
+# The undo point is real here: sc_game undoPoint is the stack Ctrl+Z pops, so
+# the card can be checked on the same undo queue the app uses.
+proc undoFeature {action} {
+    if {$action eq "save"} { sc_game undoPoint }
+}
 proc tr {tag args} { return "T:$tag" }
 
 # Run the idle queue the way the app's event loop would: the message is put up
@@ -144,6 +148,70 @@ pump
 set codes [nagCodes [sc_pos getNags]]
 checkEq "no alert" [llength $::alerts] 0
 check "the move mark is gone" [expr {1 ni $codes}] $codes
+
+puts "\n== -check answers without writing =="
+# A correction of a mark the move carries fits; a new symbol does not. -check
+# stores nothing either way, which is what lets addNag decide about the undo
+# point before the write.
+resetMove $withMark
+set before [nagCodes [sc_pos getNags]]
+set beforeAltered [sc_game altered]
+checkEq "a correction fits" [sc_pos addNag "=" -check] 1
+checkEq "a new symbol has no room" [sc_pos addNag "+>" -check] 0
+checkEq "the move is untouched by -check" [join [nagCodes [sc_pos getNags]]] [join $before]
+checkEq "not even the dirty flag moved" [sc_game altered] $beforeAltered
+
+puts "\n== a refused click on a clean imported game: no dirty flag, no undo point =="
+# The card's own evidence: 'sc_game load 1' of an imported game reads altered 0,
+# and a click on a symbol that move cannot take has to leave it 0.
+set tmpdir [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) : "/tmp"}]
+set dir [file join $tmpdir "nagint_[pid]_[clock milliseconds]"]
+file mkdir $dir
+set pgn [file join $dir full.pgn]
+set fh [open $pgn w]
+puts $fh "\[Event \"full\"\]"
+puts $fh ""
+puts $fh "1. e4 ! N \$8 \$22 \$26 \$35 \$148 e5 *"
+close $fh
+set base [sc_base create SCID4 [file join $dir base]]
+sc_base switch $base
+sc_base import $base $pgn
+sc_game load 1
+sc_move start
+sc_move forward
+pump
+set ::alerts {}
+checkEq "the imported game is not altered" [sc_game altered] 0
+checkEq "and has no undo point" [sc_game undo size] 0
+
+addNag "+="
+pump
+checkEq "the refusal is reported" [llength $::alerts] 1
+checkEq "with the translatable message" [lindex $::alerts 0 0] T:NagLimitReached
+checkEq "the game is still not altered" [sc_game altered] 0
+checkEq "no undo point was spent" [sc_game undo size] 0
+checkEq "the move still holds its seven symbols" [llength [nagCodes [sc_pos getNags]]] 7
+
+puts "\n== an accepted correction on that game: one undo point, altered =="
+set ::alerts {}
+addNag "?"
+pump
+set codes [nagCodes [sc_pos getNags]]
+checkEq "no alert" [llength $::alerts] 0
+checkEq "the game is altered" [sc_game altered] 1
+checkEq "exactly one undo point" [sc_game undo size] 1
+check "the move mark was corrected" [expr {2 in $codes && 1 ni $codes}] $codes
+checkEq "the count did not change" [llength $codes] 7
+
+puts "\n== Ctrl+Z pops the correction, not an entry that changes nothing =="
+sc_game undo
+set codes [nagCodes [sc_pos getNags]]
+check "the old move mark is back" [expr {1 in $codes && 2 ni $codes}] $codes
+checkEq "still seven symbols" [llength $codes] 7
+sc_game redo
+set codes [nagCodes [sc_pos getNags]]
+check "redo restores the correction" [expr {2 in $codes}] $codes
+catch {file delete -force $dir}
 
 puts "\n== the context menu's own command strings =="
 # The two PGN submenus send these; each has to reach the move unchanged.

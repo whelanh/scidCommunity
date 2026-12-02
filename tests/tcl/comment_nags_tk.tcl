@@ -69,6 +69,26 @@ proc ::stub::removeClass {lo hi} {
     return 0
 }
 
+# Whether AddNag would store the token (src/game.cpp CanAddNag): a mark of a
+# class AddNag replaces in place (1-6, 10-21) fits, anything else needs a slot.
+proc ::stub::canAdd {token} {
+    variable nags
+    set code 0
+    if {[regexp {^\$?([0-9]+)$} $token -> num]} {
+        set code [expr {$num + 0}]
+    } elseif {[dict exists $::stub::symCodes $token]} {
+        set code [dict get $::stub::symCodes $token]
+    }
+    if {$code == 0} { return 0 }
+    if {$code >= 1 && $code <= 6} {
+        foreach old $nags { if {$old >= 1 && $old <= 6} { return 1 } }
+    }
+    if {$code >= 10 && $code <= 21} {
+        foreach old $nags { if {$old >= 10 && $old <= 21} { return 1 } }
+    }
+    return [expr {[llength $nags] + 1 < 8}]
+}
+
 proc ::stub::addNag {token} {
     variable nags
     if {$token eq "X"} { ::stub::removeClass 1 6; return }
@@ -129,8 +149,10 @@ proc sc_pos {what args} {
         }
         addNag {
             set token [lindex $args 0]
+            if {[lindex $args 1] eq "-check"} { return [::stub::canAdd $token] }
             lappend ::stub::added $token
             ::stub::addNag $token
+            return 1
         }
         default { return "" }
     }
@@ -219,6 +241,21 @@ checkCodes "the typed mark is stored" $::stub::nags {4}
 checkEq "no alert" [llength $::stub::alerts] 0
 checkEq "nothing was cleared" $::stub::clears 0
 checkEq "the field keeps the typed spelling" [fieldText] "??"
+checkEq "and the write cost one undo point" $::stub::undo 1
+
+puts "\nan edit that only adds a symbol the move has no room for writes nothing"
+
+# A full move holding no assessment mark: "+=" is a genuinely new symbol, so
+# AddNag refuses it and nothing is stored. The alert and the field reset stay
+# as they were, and an edit that writes nothing must not spend an undo point.
+resetStub {1 146 8 22 26 35 148}
+typeField "! \$146 \$8 \$22 \$26 \$35 \$148 +="
+reconcile
+checkCodes "the move is untouched" $::stub::nags {1 146 8 22 26 35 148}
+checkEq "nothing was written" $::stub::added {}
+checkEq "no undo point was spent" $::stub::undo 0
+checkEq "the overflow is reported once" [llength $::stub::alerts] 1
+checkEq "and the field shows what the game holds" [fieldText] [string trim [::stub::nagText]]
 
 puts "\na single symbol still clears"
 

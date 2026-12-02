@@ -962,6 +962,25 @@ TEST(Test_Game, nag_zero_is_a_noop) {
   EXPECT_EQ(0, std::memcmp(before, full->GetNags(), sizeof(before)));
 }
 
+// CanAddNag is the query the Tcl layer asks before it takes an undo point, so
+// it has to answer exactly what AddNag does: a mark of a replaced class fits
+// even on a full move, a genuinely new symbol needs a free slot.
+TEST(Test_Game, canAddNag_predicts_addNag) {
+  std::unique_ptr<Game> game(newGameAfterFirstMove());
+  EXPECT_TRUE(game->CanAddNag(NAG_Equal)); // appended on an empty move
+  EXPECT_FALSE(game->CanAddNag(0));        // a zero NAG is never stored
+
+  fillToMax(*game);
+  EXPECT_EQ(7, countNags(game->GetNags()));
+  EXPECT_TRUE(game->CanAddNag(NAG_BlackDecisive)); // 18: replaces the position mark
+  EXPECT_TRUE(game->CanAddNag(NAG_Blunder));       // 4: replaces the move mark
+  EXPECT_FALSE(game->CanAddNag(NAG_WithInitiative)); // 36: append, no slot left
+
+  // The prediction and the write agree.
+  EXPECT_EQ(ERROR_GameFull, game->AddNag(NAG_WithInitiative));
+  EXPECT_EQ(OK, game->AddNag(NAG_BlackDecisive));
+}
+
 TEST(Test_Game, strip_variations) {
   std::string_view pgn = "1.e4 e5 (1...c5 2.Nf3) 2.Nf3 Nc6";
   Game game;

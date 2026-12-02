@@ -5705,24 +5705,46 @@ int sc_pos(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_pos_addNag:
-//    Adds a NAG (annotation symbol) for the current move.
+//    Adds a NAG (annotation symbol) for the current move, or removes the move
+//    mark (X) or the position mark (Y).
+//    Returns 1 when the symbol was stored, 0 when the move has no room for it.
+//    With -check nothing is written and the answer is whether it would be, so a
+//    caller can decide whether to take an undo point before the change.
 int sc_pos_addNag(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  if (argc != 3) {
-    return errorResult(ti, "Usage: sc_pos addNag <nagvalue>");
+  const char *usage = "Usage: sc_pos addNag <nagvalue> ?-check?";
+  if (argc != 3 && argc != 4) {
+    return errorResult(ti, usage);
+  }
+  bool check = false;
+  if (argc == 4) {
+    if (strcmp(argv[3], "-check") != 0) {
+      return errorResult(ti, usage);
+    }
+    check = true;
   }
   const char *nagStr = argv[2];
-  if (strcmp(nagStr, "X") == 0)
+  if (strcmp(nagStr, "X") == 0) {
     db->game->RemoveNag(true);
-  else if (strcmp(nagStr, "Y") == 0)
-    db->game->RemoveNag(false);
-  else {
-    byte nag = game_parseNag({nagStr, nagStr + std::strlen(nagStr)});
-    if (nag != 0) {
-      db->game->AddNag((byte)nag);
-    }
-    db->gameAltered = true;
+    return TCL_OK;
   }
-  return TCL_OK;
+  if (strcmp(nagStr, "Y") == 0) {
+    db->game->RemoveNag(false);
+    return TCL_OK;
+  }
+  byte nag = game_parseNag({nagStr, nagStr + std::strlen(nagStr)});
+  if (nag == 0) {
+    return UI_Result(ti, OK, false);
+  }
+  if (check) {
+    return UI_Result(ti, OK, db->game->CanAddNag(nag));
+  }
+  if (db->game->AddNag(nag) != OK) {
+    // The move is full and the symbol is new: nothing was stored, so nothing
+    // was changed and no undo point is owed.
+    return UI_Result(ti, OK, false);
+  }
+  db->gameAltered = true;
+  return UI_Result(ti, OK, true);
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~

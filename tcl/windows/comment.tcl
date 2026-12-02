@@ -202,7 +202,19 @@ namespace eval ::windows::commenteditor {
 			lappend addCodes $code
 			lappend addTokens $token
 		}
-		if {$remove ne "" || $addTokens ne ""} {
+		# Only a write that is going to happen is worth an undo point. A
+		# removal always writes (the mark is known to be stored), but an
+		# addition can be one the move has no room for: asking first keeps an
+		# overflow-only edit from spending an undo point that changes nothing.
+		# The undo point has to snapshot the move BEFORE the change, so this
+		# cannot wait for the read-back.
+		set willWrite [expr {$remove ne ""}]
+		if {!$willWrite} {
+			foreach token $addTokens {
+				if {[sc_pos addNag $token -check]} { set willWrite 1 ; break }
+			}
+		}
+		if {$willWrite} {
 			variable undoNAGs_
 			if { $undoNAGs_ } {
 				set undoNAGs_ 0

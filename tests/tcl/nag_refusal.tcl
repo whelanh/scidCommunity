@@ -5,11 +5,11 @@
 #
 #   tclsh tests/tcl/nag_refusal.tcl
 #
-# sc_pos addNag is a Tcl command that always returns TCL_OK: AddNag's refusal
-# (the move already carries MAX_NAGS symbols) is discarded in tkscid.cpp, so a
-# click on a symbol for a full move used to change nothing and say nothing.
-# addNag now reads the move back with sc_pos getNags and puts a line in the
-# board's info bar when the symbol is not there.
+# sc_pos addNag reports whether the symbol was stored (0 for a new symbol a full
+# move had no room for) and only writes when it stores, so a refused click no
+# longer dirties the game or spends an undo point. addNag still reads the move
+# back with sc_pos getNags and puts a line in the board's info bar when the
+# symbol is not there.
 #
 # The stubbed sc_pos below is the contract the C++ fix in this series provides:
 # a replacement of an existing move mark (1-6) or position mark (10-21) is done
@@ -65,7 +65,10 @@ proc ::board::setInfoAlert {w header msg color cmd} {
     lappend ::alerts [list $w $header $msg $color $cmd]
 }
 proc ::notify::PosChanged {args} { lappend ::events notify }
-proc undoFeature {action} {}
+# The undo point is what Ctrl+Z pops: only a write that happens may cost one.
+proc undoFeature {action} {
+    if {$action eq "save"} { incr ::undoSaves }
+}
 proc tr {tag args} { return "T:$tag" }
 
 # What the move holds, as codes: the array AddNag keeps (MAX_NAGS 8, the last
@@ -73,6 +76,8 @@ proc tr {tag args} { return "T:$tag" }
 set ::nags {}
 set ::events {}
 set ::alerts {}
+set ::undoSaves 0
+set ::written 0
 
 # The inverse of game_parseNag for the symbols the UI sends; a code of 0 is what
 # the C++ parser answers for something that is not a NAG.
@@ -115,8 +120,24 @@ proc printNags {} {
     return $out
 }
 
+# Whether AddNag would store the code (src/game.cpp CanAddNag): a mark of a
+# class AddNag replaces in place (1-6 and 10-21) always fits, anything else
+# needs a free slot. This is what sc_pos addNag -check answers.
+proc canAddCode {code} {
+    if {$code == 0} { return 0 }
+    foreach {low high} {1 6 10 21} {
+        if {$code >= $low && $code <= $high} {
+            foreach n $::nags {
+                if {$n >= $low && $n <= $high} { return 1 }
+            }
+        }
+    }
+    return [expr {[llength $::nags] + 1 < 8}]
+}
+
 proc addNagCode {code} {
     if {$code == 0} { return OK }
+    if {![canAddCode $code]} { return ERROR_GameFull }
     foreach {low high} {1 6 10 21} {
         if {$code >= $low && $code <= $high} {
             for {set i 0} {$i < [llength $::nags]} {incr i} {
@@ -128,7 +149,6 @@ proc addNagCode {code} {
             }
         }
     }
-    if {[llength $::nags] + 1 >= 8} { return ERROR_GameFull }
     if {$code >= 1 && $code <= 6} {
         set ::nags [linsert $::nags 0 $code]
     } else {
@@ -137,11 +157,16 @@ proc addNagCode {code} {
     return OK
 }
 
+# The C++ command as tkscid.cpp now answers it: 1 when the symbol was stored, 0
+# when the move had no room, and with -check nothing is written and the answer
+# is whether it would be.
 proc sc_pos {sub args} {
     switch -- $sub {
         addNag {
             set sym [lindex $args 0]
+            set check [expr {[lindex $args 1] eq "-check"}]
             if {$sym eq "X" || $sym eq "Y"} {
+                if {$check} { return 1 }
                 set keep {}
                 foreach n $::nags {
                     set isMove [expr {$n >= 1 && $n <= 6}]
@@ -150,10 +175,15 @@ proc sc_pos {sub args} {
                     lappend keep $n
                 }
                 set ::nags $keep
+                set ::written 1
                 return
             }
-            addNagCode [parseNag $sym]
-            return
+            set code [parseNag $sym]
+            if {$code == 0} { return 0 }
+            if {$check} { return [canAddCode $code] }
+            if {[addNagCode $code] ne "OK"} { return 0 }
+            set ::written 1
+            return 1
         }
         getNags { return [printNags] }
     }
@@ -173,6 +203,8 @@ proc reset {nags} {
     set ::nags $nags
     set ::events {}
     set ::alerts {}
+    set ::undoSaves 0
+    set ::written 0
 }
 
 # Seven symbols is as many as a move can hold. `full` carries one mark of each
@@ -205,6 +237,8 @@ checkEq "the alert is the translatable message" \
 checkEq "the alert has no header, it appends to the info line" \
     [lindex $::alerts 0 1] ""
 check "the game is untouched" [expr {$::nags eq $fullNoMark}] $::nags
+checkEq "nothing was written" $::written 0
+checkEq "no undo point was spent" $::undoSaves 0
 checkEq "the status bar was refreshed" [lindex $::events 0] notify
 checkEq "the message comes after the refresh, or it would be overwritten" \
     [join $::events] {notify alert}
@@ -217,6 +251,8 @@ checkEq "no alert" [llength $::alerts] 0
 checkEq "the assessment is replaced, not added" [llength $::nags] 7
 check "the new assessment is on the move" [expr {10 in $::nags}] $::nags
 check "the old one is gone" [expr {14 ni $::nags}] $::nags
+checkEq "the correction was written" $::written 1
+checkEq "and cost exactly one undo point" $::undoSaves 1
 
 puts "\n== a full move corrects an existing move mark, silently =="
 reset $full
@@ -234,6 +270,8 @@ pump
 checkEq "no alert" [llength $::alerts] 0
 check "the symbol is stored" [expr {146 in $::nags}] $::nags
 checkEq "the count grew" [llength $::nags] 3
+checkEq "the write happened" $::written 1
+checkEq "and cost exactly one undo point" $::undoSaves 1
 
 puts "\n== Clear is not a NAG and never reports =="
 reset $full
@@ -242,6 +280,7 @@ pump
 checkEq "no alert" [llength $::alerts] 0
 check "the move marks are gone" [expr {1 ni $::nags}] $::nags
 checkEq "the position marks stay" [llength $::nags] 6
+checkEq "Clear keeps its undo point, as it always had" $::undoSaves 1
 
 puts "\n== every symbol the UI can send has a code =="
 # A menu entry whose symbol the table does not know would silently never
