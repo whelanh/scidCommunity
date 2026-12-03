@@ -1436,7 +1436,7 @@ proc ::review::markSet {label eval_cp} {
 # The cursor is left on the move being marked.
 proc ::review::applyMarks {label eval_cp diagram args} {
     array set o {-where {} -reserve 0 -diagram {} -diagramCheck {} \
-        -onMove {} -exercise {} -marks {}}
+        -onMove {} -exercise {} -marks {} -errorVar {}}
     array set o $args
     set where $o(-where)
     set pre [expr {$where eq "" ? "" : "$where: "}]
@@ -1479,10 +1479,18 @@ proc ::review::applyMarks {label eval_cp diagram args} {
             lappend reasons "${pre}the diagram took the last mark, $assess left out"
         }
     }
-    # 4. The exercise, last.
+    # 4. The exercise, last. A writer that throws is a failure, not a mark the
+    # move had no room for, so it goes to the caller's own error list when one
+    # was named: only the capacity misses above are warnings, and a pass that
+    # files a real write failure as a warning counts the move as written.
     if {$o(-exercise) ne ""} {
         if {[catch { {*}$o(-exercise) } ex]} {
-            lappend reasons "${pre}$ex"
+            if {$o(-errorVar) ne ""} {
+                upvar 1 $o(-errorVar) failedReasons
+                lappend failedReasons "${pre}$ex"
+            } else {
+                lappend reasons "${pre}$ex"
+            }
         }
     }
     return $reasons

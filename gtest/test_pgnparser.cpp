@@ -547,6 +547,28 @@ TEST(Test_PgnParser, MoveFullOfAnnotationSymbols) {
   EXPECT_NE(std::string::npos, written.find("4.Ba4"));
 }
 
+// Two sibling variations start at the same ply and depth, but they are two
+// moves: a warning suppressed for the second one is a dropped symbol nobody is
+// told about.
+TEST(Test_PgnParser, EachSiblingVariationsFullMoveIsReported) {
+  const char *pgn =
+      "[Event \"Sibling variations\"]\n"
+      "1. e4 $140 $141 $142 $143 $144 $145 $146 $147\n"
+      "(1. d4 $140 $141 $142 $143 $144 $145 $146 $147)\n"
+      "(1. c4 $140 $141 $142 $143 $144 $145 $146 $147) *\n";
+
+  Game game;
+  PgnParseLog parseLog;
+  ASSERT_TRUE(pgnParseGame(pgn, std::strlen(pgn), game, parseLog));
+
+  size_t n = 0;
+  const std::string sub = "Too many annotation symbols";
+  for (auto pos = parseLog.log.find(sub); pos != std::string::npos;
+       pos = parseLog.log.find(sub, pos + sub.size()))
+    ++n;
+  EXPECT_EQ(3, n); // the main line's move and both variations' first moves
+}
+
 TEST(Test_PgnParser, MalformedAnnotationSymbolSpendsTheErrorBudget) {
   // A token that is not an annotation symbol keeps the "Invalid annotation
   // symbol" message and still counts against the game's error budget.

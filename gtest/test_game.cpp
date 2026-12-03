@@ -944,7 +944,7 @@ TEST(Test_Game, nag_full_move_accepts_replacement) {
   ASSERT_EQ(7, countNags(nags));
   ASSERT_EQ(byte{0}, nags[MAX_NAGS - 1]); // still NUL-terminated
 
-  // Correct the position assessment: "=" becomes "+-", in place.
+  // Correct the position assessment: "=" becomes "-+", in place.
   EXPECT_EQ(OK, game->AddNag(NAG_BlackDecisive));
   EXPECT_EQ(NAG_BlackDecisive, nags[1]);
   EXPECT_EQ(7, countNags(nags));
@@ -999,7 +999,7 @@ TEST(Test_Game, canAddNag_predicts_addNag) {
 
   fillToMax(*game);
   EXPECT_EQ(7, countNags(game->GetNags()));
-  EXPECT_TRUE(game->CanAddNag(NAG_BlackDecisive)); // 18: replaces the position mark
+  EXPECT_TRUE(game->CanAddNag(NAG_BlackDecisive)); // 19: replaces the position mark
   EXPECT_TRUE(game->CanAddNag(NAG_Blunder));       // 4: replaces the move mark
   EXPECT_FALSE(game->CanAddNag(NAG_WithInitiative)); // 36: append, no slot left
 

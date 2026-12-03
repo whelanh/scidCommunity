@@ -252,7 +252,13 @@ proc ::reviewui::presetLimits {enginecfg} {
     # preset's now, so this is where the dialog says what the pass will use -
     # and a preset that states no depth uses ::review::REVIEW_DEPTH, which the
     # note reports as the depth it really is.
-    lappend parts "[::reviewui::tr Lines] [dict get $d mpv]"
+    set mpv [dict get $d mpv]
+    set rmpv [dict get $raw mpv]
+    # Lines is floored at 2 for a pass, so a preset configured with one line runs
+    # two: the pair says which number came from where, like Threads and Hash.
+    lappend parts [expr {[string is integer -strict $rmpv] && $rmpv != $mpv
+        ? "[::reviewui::tr Lines] $mpv/$rmpv"
+        : "[::reviewui::tr Lines] $mpv"}]
     lappend parts "[::reviewui::tr Depth] [dict get $d depth]"
     set ms [dict get $d movetime]
     if {$ms ne ""} { lappend parts "[::reviewui::tr ReviewMovetime]: $ms" }

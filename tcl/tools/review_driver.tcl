@@ -2044,7 +2044,9 @@ proc ::reviewdriver::writeResults {p results} {
                 set exercise [list ::reviewdriver::writeExercise $ply $map \
                     $results $sides $mpv $nag]
             }
+            set markFail {}
             set markErr [::review::applyMarks $label $eval_cp $diagram \
+                -errorVar markFail \
                 -where "ply $ply" \
                 -reserve $diagramFirst \
                 -diagram $placeDiagram \
@@ -2058,8 +2060,11 @@ proc ::reviewdriver::writeResults {p results} {
             # the game, which is what the review is for; reporting the pass as
             # failed over a NAG it could not place was wrong.
             foreach e $markErr { lappend warnings $e }
-            if {$err ne ""} {
-                lappend errors $err
+            if {$err ne "" || $markFail ne ""} {
+                # A mark the move had no room for is a warning; a writer that
+                # threw is a move this pass failed to annotate.
+                if {$err ne ""} { lappend errors $err }
+                foreach e $markFail { lappend errors $e }
                 incr failed
             } else {
                 incr written

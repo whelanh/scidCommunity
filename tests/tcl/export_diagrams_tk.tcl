@@ -167,7 +167,8 @@ proc exportOptions {exportType} { return 1 }
 proc sc_filter {args} { return 1 }
 proc sc_info {args} { lappend ::infoArgs $args }
 proc sc_base {args} { lappend ::baseArgs $args ; return {} }
-proc tk_getSaveFile {args} { return [file join $::env(TMPDIR) "export-test.pgn"] }
+set ::tmpdir [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) : "/tmp"}]
+proc tk_getSaveFile {args} { return [file join $::tmpdir "export-test.pgn"] }
 namespace eval ::html {}
 proc ::html::copyDirMerge {args} {}
 proc ::html::htmlSourceDir {} { return /nonexistent }
@@ -204,7 +205,7 @@ exportGames current HTML
 set htmlArgs [lindex $::baseArgs end]
 checkEq "-diagrams is not passed for HTML" [lsearch -exact $htmlArgs -diagrams] -1
 checkEq "the HTML command line is unchanged by the switch" $htmlArgs [list \
-    export current HTML [file join $::env(TMPDIR) "export-test.pgn"] \
+    export current HTML [file join $::tmpdir "export-test.pgn"] \
     -append 0 -starttext {<html>} -endtext {</html>} \
     -comments 1 -variations 1 -space 0 -symbols 0 -indentC 0 -indentV 0 \
     -column 0 -noMarkCodes 0 -convertNullMoves 0 -eol native]

@@ -106,7 +106,8 @@ namespace eval ::windows::commenteditor {
 	variable nagCodes_ {
 		!! 3  ! 1  !? 5  ?! 6  ? 2  ?? 4
 		N 146  D 201
-		+-- 20  +- 18  +/- 16  += 14  = 10  =+ 15  -+ 19  -/+ 17  --+ 21  ~ 13
+		+-- 20  +- 18  +/- 16  += 14  +/= 14  = 10  =+ 15  =/+ 15  -+ 19
+		-/+ 17  --+ 21  ~ 13  ~= 44  =/& 44  +> 40  -> 41
 	}
 
 	# The NAG code a token stands for, or 0 when it is not a symbol this
@@ -235,7 +236,14 @@ namespace eval ::windows::commenteditor {
 			if {$rewrite} {
 				sc_pos clearNags
 				foreach token [split $typed " 	"] {
-					if {$token eq "" || [nagCode_ $token] == 0} { continue }
+					if {$token eq ""} { continue }
+					set code [nagCode_ $token]
+					if {$code == 0} { continue }
+					# The same rule as the additions: write a typed mark when
+					# the game already held it or the clash check accepted it,
+					# so a rewrite cannot replace the mark the user kept.
+					if {[lsearch -exact $stored $code] < 0 &&
+					    [lsearch -exact $addCodes $code] < 0} { continue }
 					sc_pos addNag $token
 				}
 			} else {

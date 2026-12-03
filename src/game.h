@@ -335,6 +335,10 @@ public:
     auto ply = CurrentPos->GetPlyCounter();
     return StartPos ? ply - StartPos->GetPlyCounter() : ply;
   }
+  /// The move node the caller stands on. Two moves at the same ply in sibling
+  /// variations are different nodes, which is what a "once per move" report
+  /// needs in order to tell them apart.
+  const moveT *GetCurrentMoveNode() const { return CurrentMove; }
   uint GetNumVariations() const { return CurrentMove->numVariations; }
 
   // Each variation has a "level" and a "number".

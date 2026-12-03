@@ -173,8 +173,6 @@ still carried a verdict word on every move would not be sparse. A move that was
 not annotated in blunders-only mode could still carry `!?` when it was better
 than the engine's line, as the classic branch did.
 
-## Tier 2 (AI prose) left this file
-
 ## The order the marks are written in
 
 A move's marks are written by `::review::applyMarks`, the one implementation of
@@ -189,8 +187,8 @@ flag and its `****D` comment are written last, after the helper.
 
 The classic annotator in `analysis.tcl` — the pipeline the parity gate drove,
 deleted with the Analysis window in #437 §5 — wrote through the same helper with
-the same kind of set: its verdict word from the drop ladder
-(`::review::nagForLabel`), the assessment it always wrote beside an annotated
+the same kind of set: its verdict word from the Informant drop ladder
+(`::reviewannotate::nagForDrop`, deleted with it), the assessment it always wrote beside an annotated
 move, and the diagram reserved when the mode is blunders-only. It walked back to
 find the move before rather than addressing it by ply, because it wrote inside a
 variation as well as on the main line, and it handed its exercise writer
@@ -207,6 +205,8 @@ reported as a warning beside the pass, never as a failed move. Before this the
 annotator wrote `D` after everything else, so a full move-before lost the diagram
 silently. The review writer does the same today, and that is the behaviour
 `::review::applyMarks` exists to hold in one place.
+
+## Tier 2 (AI prose) left this file
 
 The dialog pinned tier 1, and tier 2 — one sentence of prose per judged move —
 was described here as "not wired yet, and synchronous when it is", because

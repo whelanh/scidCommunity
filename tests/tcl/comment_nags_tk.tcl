@@ -304,6 +304,29 @@ checkEq "no undo point was spent" $::stub::undo 0
 checkEq "the clash is reported" [llength $::stub::alerts] 1
 checkEq "and the field shows the mark that is stored" [fieldText] [string trim [::stub::nagText]]
 
+puts "\na spelling the parser knows is the same mark to the field"
+
+# $14 is shown by getNags as "+=", and "+/=" is what game_parseNag calls it too.
+# A field that only knew one spelling would read the other as an unknown token
+# and take the stored mark off.
+resetStub {14}
+typeField "+/="
+reconcile
+checkCodes "the stored mark is kept" $::stub::nags {14}
+checkEq "nothing was written" $::stub::added {}
+checkEq "no alert" [llength $::stub::alerts] 0
+
+puts "\na rewrite writes back only the marks the edit kept or added"
+
+# Removing the novelty forces the move cleared and written back from the field.
+# The typed "+-" clashes with the position mark the user kept, so it must not be
+# written: AddNag would let it replace $10.
+resetStub {1 146 10}
+typeField "! \$10 +-"
+reconcile
+checkCodes "the kept position mark survived the rewrite" $::stub::nags {1 10}
+checkEq "the clash is reported" [llength $::stub::alerts] 1
+
 puts "\ntwo marks of one class are one mark too many"
 
 resetStub {}
