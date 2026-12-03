@@ -533,11 +533,20 @@ insert it again but replaces its score; a reader's own variation with the same
 first move is left alone. The engine window's **Add all lines** does the same for
 every PV line it exports, with the depth in the token (`[%eval +0.85,24]`), and
 does not add a line whose moves are already there. A whole-game review also appends that name to the game's
-`Annotator` tag; when coach prose is on and a provider is configured, the tag
-names the provider and model too (`Stockfish 16; Google Gemini
-gemini-3.6-flash`). A re-review with the same record does not append it twice.
-Move Comment writes no Annotator tag, and the classic Annotate pass keeps its
-own annotator handling.
+`Annotator` tag, with the limits the pass actually ran with
+(`Stockfish 16 (depth 22 · movetime 5000 ms)`; a pass with no time ceiling
+records none: `Stockfish 16 (depth 22)`), and when coach prose is on and a
+provider is configured, the tag names the provider and model too (`Stockfish 16
+(depth 22); Google Gemini gemini-3.6-flash`). The limits are part of the record
+because they are what makes a second run comparable — the same engine at
+another depth has not measured the same game — and because a run that wants to
+lean on the evaluations already in the game has to be able to tell the two
+apart. The parts of one record are separated by ` · ` and not by a comma: an
+`Annotator` value is a comma-separated list of annotators, so a comma inside a
+record would cut it in two. A re-review of the same engine replaces that
+engine's entry rather than appending a second one, whatever limits the two runs
+used — one engine is one annotator. Move Comment writes no Annotator tag, and
+the classic Annotate pass keeps its own annotator handling.
 
 ## The progress pane
 

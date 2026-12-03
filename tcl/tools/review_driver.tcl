@@ -2230,8 +2230,15 @@ proc ::reviewdriver::writeResults {p results} {
     # the tag says what was used, not what answered.
     set coachOn 0
     catch { set coachOn [dict get $p coach] }
+    # The limits the pass ran with travel with the record: they are what a later
+    # run compares against before trusting the evaluations already in the game.
+    set passLimits {}
+    catch { set passLimits [dict get $p limits] }
     if {$engineName ne "" && $isReport && $written > 0} {
-        catch { ::review::appendAnnotator [::review::annotatorRecord $engineName $coachOn] }
+        catch {
+            ::review::appendAnnotator \
+                [::review::annotatorRecord $engineName $coachOn $passLimits]
+        }
     }
     # The deterministic report belongs to the pass, not to a caller: it is
     # written once, from the same results, after the moves are in the game.

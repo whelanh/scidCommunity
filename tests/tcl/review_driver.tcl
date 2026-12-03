@@ -1289,8 +1289,10 @@ checkEq "the verdicts are written once each, in ply order" $comments [list \
 # White's view, the same view as the verdicts' [%eval].
 checkEq "the variation's first move carries the engine name and its score" \
     $engineMarks {{Stockfish [%eval +1.20]}}
-check "the whole-game review records the engine in the Annotator tag" \
-    [expr {[string first {Annotator "Stockfish"} $::fakeExtra] >= 0}]
+# The record carries the limits the pass ran with, not just the engine: the same
+# engine at another depth has not measured the same game.
+check "the whole-game review records the engine and its depth in the Annotator tag" \
+    [expr {[string first {Annotator "Stockfish (depth 18)"} $::fakeExtra] >= 0}]
 checkEq {and the [%eval] token reads back as the score that was written} \
     [::seed::score [lindex $comments 2]] 120
 checkEq "a mate round-trips through the same token" \
@@ -2498,6 +2500,42 @@ checkEq "a whole-game review records the engine and the model" \
     {Stockfish; Google Gemini gemini-3.6-flash}
 checkEq "coach off records the engine alone" \
     [::review::annotatorRecord Stockfish 0] Stockfish
+# The limits the pass ran with are part of the record: a second run can only
+# trust the evaluations already in the game if it can tell that the game was
+# measured by this engine at this depth and this ceiling.
+checkEq "a pass's depth is recorded" \
+    [::review::annotatorRecord Stockfish 0 {depth 22}] {Stockfish (depth 22)}
+checkEq "a time ceiling is recorded with it, in the unit the settings use" \
+    [::review::annotatorRecord Stockfish 0 {depth 22 movetime 5000}] \
+    {Stockfish (depth 22 · movetime 5000 ms)}
+checkEq "no ceiling is no ceiling, not a ceiling of zero" \
+    [::review::annotatorRecord Stockfish 0 {depth 22 movetime ""}] \
+    {Stockfish (depth 22)}
+checkEq "a ceiling without a depth still records the ceiling" \
+    [::review::annotatorRecord Stockfish 0 {depth "" movetime 1500}] \
+    {Stockfish (movetime 1500 ms)}
+checkEq "no limits at all leaves the parenthesis off" \
+    [::review::annotatorRecord Stockfish 0 {}] Stockfish
+checkEq "and the model follows the limits, after the separator" \
+    [::review::annotatorRecord Stockfish 1 {depth 22}] \
+    {Stockfish (depth 22); Google Gemini gemini-3.6-flash}
+
+# One engine is one annotator whatever limits it ran at: the name is what the
+# tag keys on, so a record at another depth replaces the entry rather than
+# adding a second annotator that is the same annotator.
+checkEq "the name of a plain record is the whole text" \
+    [::review::annotatorName {Stockfish 16}] {Stockfish 16}
+checkEq "the limits are not part of the name" \
+    [::review::annotatorName {Stockfish 16 (depth 22 · movetime 5000 ms)}] \
+    {Stockfish 16}
+checkEq "and neither is the model" \
+    [::review::annotatorName {Stockfish 16 (depth 22); Google Gemini g}] \
+    {Stockfish 16}
+
+set ::fakeExtra {Annotator "Stockfish 16 (depth 18)"}
+::review::appendAnnotator {Stockfish 16 (depth 22)}
+checkEq "the same engine at a new depth replaces its entry" \
+    [string trim $::fakeExtra] {Annotator "Stockfish 16 (depth 22)"}
 
 set ::fakeExtra ""
 checkEq "the first review creates the tag" \

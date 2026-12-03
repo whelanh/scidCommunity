@@ -1607,17 +1607,58 @@ proc ::review::refreshVariation {n engine eval_cp} {
     sc_var exit
 }
 
-# What a whole-game review records: the engine, and the provider/model when the
-# coach was asked to write prose and a provider is configured. The tag says what
-# was used, not what answered.
-proc ::review::annotatorRecord {engine {coach 0}} {
+# What a whole-game review records: the engine, the limits the pass actually ran
+# with, and the provider/model when the coach was asked to write prose and a
+# provider is configured. The tag says what was used, not what answered.
+#
+# The limits are part of the record because they are what makes a second run
+# comparable: the same engine at a different depth has not measured the same
+# game, and a run that wants to lean on the evaluations already in the game has
+# to be able to tell the two apart. A pass with no time ceiling records none:
+# "no cap" is not a cap of zero, and the parenthesis is left out entirely rather
+# than written empty.
+#
+#   Stockfish 16 (depth 22 · movetime 5000 ms)
+#   Stockfish 16 (depth 22)
+#   Stockfish 16; Google Gemini gemini-3.6-flash
+#
+# ` · ` separates the parts, not `,`: an Annotator value is a comma-separated
+# list of annotators, so a comma inside one record would cut it in two.
+proc ::review::annotatorRecord {engine {coach 0} {limits ""}} {
     set tag $engine
+    set depth ""
+    set movetime ""
+    catch { set depth [dict get $limits depth] }
+    catch { set movetime [dict get $limits movetime] }
+    set parts {}
+    if {[string is integer -strict $depth] && $depth > 0} {
+        lappend parts "depth $depth"
+    }
+    if {[string is integer -strict $movetime] && $movetime > 0} {
+        lappend parts "movetime $movetime ms"
+    }
+    if {[llength $parts]} {
+        append tag " ([join $parts { · }])"
+    }
     if {$coach && [llength [info commands ::auto_comment::activeModelLabel]]} {
         set model ""
         catch { set model [::auto_comment::activeModelLabel] }
         if {$model ne ""} { append tag "; $model" }
     }
     return $tag
+}
+
+# The engine a record is about: the text before the model separator and before
+# the limits parenthesis. Two records of one engine at different depths are the
+# same annotator, so the tag replaces its entry instead of growing a second one -
+# a game reviewed at depth 18 and then at depth 22 must not claim two annotators.
+proc ::review::annotatorName {text} {
+    set name [string trim [lindex [split $text ";"] 0]]
+    set at [string first " (" $name]
+    if {$at > 0} {
+        set name [string trim [string range $name 0 [expr {$at - 1}]]]
+    }
+    return $name
 }
 
 # Append to the game's Annotator tag, keeping whatever is there. Unlike the
@@ -1630,10 +1671,11 @@ proc ::review::appendAnnotator {text} {
     # prose, so a straight apostrophe is a safe replacement.
     set text [string map {"\"" "'"} $text]
     if {[catch { set extra [sc_game tags get "Extra"] }]} { return 0 }
-    # The engine is the part before the model separator. Replacing an entry
-    # with the same engine rather than appending keeps a review that toggles
-    # coach prose from writing the engine twice.
-    set engine [string trim [lindex [split $text ";"] 0]]
+    # The engine is the part before the model separator and before the limits:
+    # replacing the entry for the same engine rather than appending keeps a
+    # review that toggles coach prose - or is re-run at another depth - from
+    # writing the engine twice.
+    set engine [::review::annotatorName $text]
     set nExtra {}
     set seen 0
     set other ""
@@ -1644,7 +1686,7 @@ proc ::review::appendAnnotator {text} {
             foreach entry [split $line ","] {
                 set entry [string trim $entry]
                 if {$entry eq ""} { continue }
-                set entryEngine [string trim [lindex [split $entry ";"] 0]]
+                set entryEngine [::review::annotatorName $entry]
                 if {$entryEngine eq $engine} {
                     lappend entries $text
                     set replaced 1
