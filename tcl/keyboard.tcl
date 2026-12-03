@@ -75,7 +75,9 @@ proc ::keyboard::bindEngineShortcuts {} {
 #   A keysym binding such as <Control-Key-1> depends on the keyboard layout: on
 #   French AZERTY the key labelled "1" produces "ampersand" unless Shift is
 #   held. On X11 the digit row is always keycodes 10..18 (digits 1..9) whatever
-#   the layout, so %k is read there; on Windows and macOS the keysym is used.
+#   the layout, so %k is read there. Windows and macOS report other keycodes,
+#   so there the keysym is used: it is the digit on QWERTY and when Shift is
+#   held on AZERTY, but an unshifted AZERTY digit key is not recognised.
 proc ::keyboard::digitKey {keycode keysym} {
   if {[tk windowingsystem] eq "x11" && $keycode >= 10 && $keycode <= 18} {
     return [expr {$keycode - 9}]
