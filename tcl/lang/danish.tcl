@@ -1641,6 +1641,7 @@ translate d DBSelectPicked {%s selected — %s not open}
 translate d DBSelectSearchMany {Searching %s databases' filters.}
 # ====== TODO To be translated ======
 translate d DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
 translate d DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
 # ====== TODO To be translated ======
 translate d DBPresetReplace {A preset with this name exists — Save replaces it.}

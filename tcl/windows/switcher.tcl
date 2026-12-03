@@ -733,7 +733,8 @@ proc ::windows::switcher::calcSpace {{w} {selected}} {
       set dbtype [getBaseType $i]
       if {$dbtype < 0 || $dbtype >= $numBaseTypeIcons} { set dbtype 0 }
       $w.c.f$i.img configure -image dbt$dbtype -background $color
-      grid $w.c.f$i.img -row 0 -column 0 -rowspan 2
+      # Three rows: the tile is name, games, memory (CreateTile builds it that way).
+      grid $w.c.f$i.img -row 0 -column 0 -rowspan 3
       set name [::file::BaseName $i]
       $w.c.f$i.name configure -background $color -text $name
       set txt [::windows::gamelist::filterText "" $i]

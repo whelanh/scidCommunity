@@ -531,6 +531,14 @@ proc ::search::runAllHits_ {w optionsCmd args} {
   set hits {}
   set searched {}
 
+  # Every selected file failed to open: there is no handle to read, and the
+  # failures are named here - an empty handle would raise the generic search
+  # error instead.
+  if {![llength $databases]} {
+    ::search::reportOpenFailures_ $w $failed
+    return [list $hits $searched]
+  }
+
   ::search::progress_ $w show
   try {
     if {[llength $databases] > 1} {

@@ -106,21 +106,25 @@ proc ::search::comments::Open {} {
 #   Says in the status line what the next search will run on.
 proc ::search::comments::describe {} {
     variable win
+    set paths [::search::targetPaths_ $win]
     set dbs $::search::dbase_($win)
-    if {[llength $dbs] == 0} {
-        # No open member is not the same as no selection: a target of closed
-        # files is opened when the search runs, so say what it names instead of
-        # claiming nothing is selected.
-        set paths [::search::targetPaths_ $win]
-        if {[llength $paths]} {
-            $win.status configure -text [::dbselect::Summary $::search::target_($win)]
+    if {[llength $paths] == 0} {
+        $win.status configure -text [::tr DBSelectNone]
+        return
+    }
+    if {[llength $paths] > 1} {
+        # One open plus one closed is still two databases: the search opens the
+        # second and searches both, whatever the open-member list says.
+        if {[llength $dbs] == [llength $paths]} {
+            $win.status configure -text [format [::tr DBSelectSearchMany] [llength $paths]]
         } else {
-            $win.status configure -text [::tr DBSelectNone]
+            $win.status configure -text [::dbselect::Summary $::search::target_($win)]
         }
         return
     }
-    if {[llength $dbs] > 1} {
-        $win.status configure -text [format [::tr DBSelectSearchMany] [llength $dbs]]
+    if {[llength $dbs] == 0} {
+        # A single closed database: it is opened when the search runs.
+        $win.status configure -text [::dbselect::Summary $::search::target_($win)]
         return
     }
     set db [lindex $dbs 0]

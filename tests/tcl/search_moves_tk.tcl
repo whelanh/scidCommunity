@@ -203,6 +203,26 @@ checkEq "mate unticked again" $::search::movesOptMate_ 0
 
 destroy $w
 
+puts "\n== the comments search describes the whole selection =="
+# dbase_ holds the members that are open, which is not the selection: one open
+# database plus one closed file is still two databases to search.
+source [file join $root tcl search comments.tcl]
+set cw .cstatus
+toplevel $cw
+label $cw.status -text ""
+set ::search::comments::win $cw
+set ::search::target_($cw) [dict create kind databases paths {path1 path3}]
+set ::search::dbase_($cw) {1}
+::search::comments::describe
+checkEq "a mixed selection is described as a whole" [$cw.status cget -text] \
+    [::dbselect::Summary $::search::target_($cw)]
+set ::search::target_($cw) [dict create kind databases paths {path3}]
+set ::search::dbase_($cw) {}
+::search::comments::describe
+checkEq "a single closed database is named, not called unselected" \
+    [$cw.status cget -text] [::dbselect::Summary $::search::target_($cw)]
+destroy $cw
+
 puts ""
 if {$fails} {
     puts "FAILED $fails of $checks checks"
