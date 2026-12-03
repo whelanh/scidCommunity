@@ -145,6 +145,47 @@ An English block that changes after a sheet was made is refused on import
 was made against other words. If the block only moved because another block
 was inserted above it, the importer finds it again by its hash and applies it.
 
+## The topic index, in your language's order
+
+The `Index` page lists every help topic alphabetically under letter headings
+(`A`, `B`, ...). That order is English's, so a translated index is out of
+order until it is sorted again. Do not sort it by hand: one command does it,
+and can be run again after every import.
+
+```
+# Latin, Greek and Cyrillic alphabets: accents are ignored when sorting
+python3 tcl/lang/helptool.py sort-index francais
+
+# a language with its own letter order: list the letters in order
+python3 tcl/lang/helptool.py sort-index swedish --alphabet "abcdefghijklmnopqrstuvwxyzåäö"
+
+# a letter written with two characters: separate the letters with spaces
+python3 tcl/lang/helptool.py sort-index czech --alphabet "a á b c č d ď e é ě f g h ch i í j k l m n ň o ó p q r ř s š t ť u ú ů v w x y ý z ž"
+
+# a script without A-Z style groups (Hebrew, Hindi, Bengali, Chinese,
+# Japanese, Korean...): one sorted list, no letter headings
+python3 tcl/lang/helptool.py sort-index hindi --flat
+
+# see what it would do first
+python3 tcl/lang/helptool.py sort-index francais --dry-run
+```
+
+It only reorders the entries of the `Index` page and rebuilds the letter
+headings from the first letter of each translated label; the text of every
+entry is untouched, so review state is not affected. An entry that does not
+start with a letter (a digit, for instance) goes first under `#`. Without
+`--alphabet`, letters are ordered by their Unicode value after case and
+accent folding, which is right for French, German, Spanish, Portuguese,
+Italian and the Cyrillic alphabets, and wrong for languages that sort
+`ä`, `ñ` or `ch` as letters of their own: give those an `--alphabet`.
+Running it twice changes nothing.
+
+A sorted index still imports cleanly. For this one page the importer pairs
+entries with English by the page each one links to, not by position, so a
+sheet made from a sorted index shows the same `missing` rows as before.
+Letter headings are produced by `sort-index`; there is nothing to translate
+in them.
+
 ## What the importer validates
 
 Before writing anything it checks the result can still be read: every page

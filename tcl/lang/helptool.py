@@ -13,6 +13,7 @@ page and block.
   python3 tcl/lang/helptool.py import francais help-francais-*.csv --apply
   python3 tcl/lang/helptool.py status francais
   python3 tcl/lang/helptool.py check francais
+  python3 tcl/lang/helptool.py sort-index francais
 
 The inline markup stays in the cell: ``<a PGN>PGN</a> files`` can become
 ``fichiers <a PGN>PGN</a>``. A translator may move a tag to where the
@@ -48,6 +49,7 @@ import re
 import stat
 import sys
 import tempfile
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date
@@ -423,6 +425,51 @@ def align(en: list[Seg], tr: list[Seg], ratio: float) -> list[Optional[int]]:
     return prune_weak(out, ef, tf)
 
 
+INDEX_PAGE = "Index"
+
+
+def align_index(en: list[Seg], tr: list[Seg], ratio: float) -> list[Optional[int]]:
+    """Pair the blocks of the topic index without regard to their order.
+
+    A translated index is normally re-sorted into its own alphabet (see
+    ``sort-index``), so the entries no longer stand in English's order and a
+    monotone alignment would lose most of them. Each entry is a link to one
+    help page, and the link target survives translation: pair entries by it.
+    What is left (the heading, the letter headings, the footer) goes through
+    the ordinary alignment.
+    """
+    pairs: list[Optional[int]] = [None] * len(en)
+    used: set[int] = set()
+    ea = [anchors(s.raw) for s in en]
+    ta = [anchors(s.raw) for s in tr]
+    for i, seg in enumerate(en):
+        if seg.kind != "li" or not ea[i]:
+            continue
+        for j, other in enumerate(tr):
+            if j not in used and other.kind == "li" and ta[j] == ea[i]:
+                pairs[i] = j
+                used.add(j)
+                break
+    # Letter headings are derived by sort-index; the same letter is the same
+    # heading.
+    for i, seg in enumerate(en):
+        if seg.kind != "h3":
+            continue
+        for j, other in enumerate(tr):
+            if j not in used and other.kind == "h3" and \
+                    plain(other.text).strip() == plain(seg.text).strip():
+                pairs[i] = j
+                used.add(j)
+                break
+    rest_en = [i for i in range(len(en)) if pairs[i] is None]
+    rest_tr = [j for j in range(len(tr)) if j not in used]
+    sub = align([en[i] for i in rest_en], [tr[j] for j in rest_tr], ratio)
+    for k, j in enumerate(sub):
+        if j is not None:
+            pairs[rest_en[k]] = rest_tr[j]
+    return pairs
+
+
 def has_evidence(e: Features, t: Features) -> bool:
     """Do the two blocks share links, buttons, numbers or names?"""
     if e.anchors and t.anchors and _jaccard(e.anchors, t.anchors) >= 0.5:
@@ -484,7 +531,8 @@ def view_pages(english: Doc, target: Doc) -> dict[str, PageView]:
         if tp is None or not target.has_body(key):
             views[key] = PageView(key, ep, tp, [None] * len(ep.segs), [])
             continue
-        pairs = align(ep.segs, tp.segs, ratio)
+        pairs = (align_index if key == INDEX_PAGE else align)(
+            ep.segs, tp.segs, ratio)
         used = {p for p in pairs if p is not None}
         extras = [j for j in range(len(tp.segs)) if j not in used]
         views[key] = PageView(key, ep, tp, pairs, extras)
@@ -1272,6 +1320,162 @@ def validate_candidate(candidate: str, path: Path, letter: str,
 # status and check
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# sort-index: put a translated topic index into the language's own order
+# --------------------------------------------------------------------------
+
+_FOLD_SCRIPTS = ("LATIN", "GREEK", "CYRILLIC")
+LI_RE = re.compile(r"<li>.*?</li>", re.DOTALL)
+
+
+def fold(text: str) -> str:
+    """Case-fold, and drop accents from Latin, Greek and Cyrillic letters.
+
+    Marks of other scripts (Devanagari vowel signs, Hebrew points) are part
+    of the letter and stay.
+    """
+    out = []
+    for ch in unicodedata.normalize("NFD", text):
+        if unicodedata.combining(ch) and out:
+            base = unicodedata.name(out[-1][0], "")
+            if base.split(" ")[0] in _FOLD_SCRIPTS:
+                continue
+        out.append(ch.casefold())
+    return unicodedata.normalize("NFC", "".join(out))
+
+
+def parse_alphabet(spec: str) -> list[str]:
+    """Letters of an alphabet. Whitespace-separated if it has any, so that
+    ``"a b c č ch d"`` can hold a two-character letter; else one per char."""
+    letters = spec.split() if any(c.isspace() for c in spec) else list(spec)
+    letters = [x.casefold() for x in letters if x]
+    if len(set(letters)) != len(letters) or not letters:
+        raise HelpError("--alphabet: empty, or a letter appears twice")
+    return letters
+
+
+def sort_key(label: str, alphabet: Optional[list[str]]):
+    """(sort key, heading letter) of an index label."""
+    label = ws(plain(label)).strip()
+    if alphabet:
+        rank = {x: i for i, x in enumerate(alphabet)}
+        longest = max(len(x) for x in alphabet)
+        text = label.casefold()
+    else:
+        rank, longest, text = {}, 1, fold(label)
+    key: list[tuple[int, int]] = []
+    heading = None
+    i = 0
+    while i < len(text):
+        for size in range(min(longest, len(text) - i), 0, -1):
+            piece = text[i:i + size]
+            if piece in rank:
+                key.append((1, rank[piece]))
+                if heading is None:
+                    heading = piece
+                i += size
+                break
+        else:
+            ch = text[i]
+            plainch = fold(ch) if alphabet else ""
+            if alphabet and plainch in rank:
+                # an accented form of a letter the alphabet lists unaccented
+                key.append((1, rank[plainch]))
+                if heading is None:
+                    heading = plainch
+            elif not alphabet and ch.isalpha():
+                key.append((1, ord(ch)))
+                if heading is None:
+                    heading = ch
+            else:
+                key.append((0, ord(ch)))
+            i += 1
+    # An entry that does not start with a letter goes first, under "#".
+    first_is_letter = bool(key) and key[0][0] == 1
+    return key, (heading.upper() if heading and first_is_letter else "#")
+
+
+def sorted_index_body(body: str, alphabet: Optional[list[str]],
+                      flat: bool) -> str:
+    """The Index page body with its entries sorted and regrouped."""
+    items = LI_RE.findall(body)
+    if not items:
+        raise HelpError("the Index page has no <li> entries")
+    if len(items) != len(re.findall(r"<li\b", body)):
+        raise HelpError("an Index entry has no closing </li>; fix it by hand first")
+    first = min(body.find("<h3"), body.find("<ul"), key=lambda i: len(body) if i < 0 else i)
+    last = body.rfind("</ul>") + len("</ul>")
+    head, tail = body[:first].rstrip(), body[last:]
+    if first < 0 or last < len("</ul>"):
+        raise HelpError("the Index page has no <ul> list")
+    keyed = []
+    for raw in items:
+        k, heading = sort_key(raw, alphabet)
+        keyed.append((k, heading, ws(raw)))
+    keyed.sort(key=lambda t: (t[0], t[2]))
+    if flat:
+        groups = [(None, [t[2] for t in keyed])]
+    else:
+        groups = []
+        for _, heading, raw in keyed:
+            if not groups or groups[-1][0] != heading:
+                groups.append((heading, []))
+            groups[-1][1].append(raw)
+    blocks = []
+    for heading, lis in groups:
+        lines = ([f"  <h3>{heading}</h3>"] if heading is not None else [])
+        lines.append("  <ul>")
+        lines += [f"  {wrap_text(li, '  ', 2)}" if len(li) > ONE_LINE_MAX else f"  {li}"
+                  for li in lis]
+        lines.append("  </ul>")
+        blocks.append("\n".join(lines))
+    return head + "\n  \n" + "\n  \n".join(blocks) + tail
+
+
+def sort_index(root: Path, name: str, *, alphabet: Optional[str] = None,
+               flat: bool = False, dry_run: bool = False) -> int:
+    stem, letter, path = resolve(root, name)
+    if not path.exists():
+        raise HelpError(f"no such help file: {path}")
+    doc = Doc(path, letter + ",")
+    page = doc.pages.get(INDEX_PAGE)
+    if page is None or not doc.has_body(INDEX_PAGE):
+        raise HelpError(f"{path.name} has no Index page")
+    letters = parse_alphabet(alphabet) if alphabet else None
+    old = doc.text[page.body_start:page.body_end]
+    new = sorted_index_body(old, letters, flat)
+    before = sorted(ws(x) for x in LI_RE.findall(old))
+    after = sorted(ws(x) for x in LI_RE.findall(new))
+    if before != after:
+        raise HelpError("internal error: the sorted index would change an entry")
+    if new == old:
+        print(f"{stem}: the Index is already in order.")
+        return 0
+    n = len(before)
+    print(f"{stem}: {n} Index entries sorted"
+          + (" into one flat list" if flat else " and regrouped under letter headings")
+          + (f" ({len(letters)}-letter alphabet)" if letters else ""))
+    if dry_run:
+        print("Dry run: nothing written.")
+        return 0
+    candidate = doc.text[:page.body_start] + new + doc.text[page.body_end:]
+    out = candidate.replace("\n", "\r\n") if doc.crlf else candidate
+    tmp_name = None
+    try:
+        with tempfile.NamedTemporaryFile("wb", delete=False,
+                                         dir=str(path.parent)) as fh:
+            tmp_name = fh.name
+            fh.write(out.encode("utf-8"))
+        os.chmod(tmp_name, stat.S_IMODE(path.stat().st_mode))
+        os.replace(tmp_name, path)
+    except BaseException:
+        if tmp_name and os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
+    print(f"wrote {path}")
+    return 0
+
+
 def status(root: Path, name: str) -> int:
     stem, letter, path = resolve(root, name)
     english = Doc(root / "tcl" / "help" / "help.tcl", "")
@@ -1821,6 +2025,72 @@ set helpText(X,Sigma) {<p>Court.</p>
         with contextlib.redirect_stdout(buf):
             rc = check(root, "xish", False)
         assert rc == 1 and "<a> is never closed" in buf.getvalue(), buf.getvalue()
+    # --- the topic index: pairing by link target, and sort-index ----------
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "tcl" / "help").mkdir(parents=True)
+        (root / "tcl" / "lang").mkdir(parents=True)
+        (root / "tcl" / "language.tcl").write_text(LANGUAGE_TCL, encoding="utf-8")
+        (root / "tcl" / "help" / "help.tcl").write_text(
+            'set helpTitle(Index) "Index"\n'
+            'set helpText(Index) {<h1>Index</h1>\n  \n'
+            '  <h3>A</h3>\n  <ul>\n  <li><a Apple>Apple</a></li>\n'
+            '  <li><a Avocado>Avocado</a></li>\n  </ul>\n  \n'
+            '  <h3>B</h3>\n  <ul>\n  <li><a Berry>Berry</a></li>\n  </ul>\n  \n'
+            '  <p><footer>Updated</footer></p>\n}\n', encoding="utf-8")
+        helpx = root / "tcl" / "help" / "helpX.tcl"
+        helpx.write_bytes((
+            'set helpTitle(X,Index) "Indice"\n'
+            'set helpText(X,Index) {<h1>Indice</h1>\n  \n'
+            '  <h3>A</h3>\n  <ul>\n  <li><a Apple>Manzana</a></li>\n'
+            '  <li><a Avocado>Árbol</a></li>\n  </ul>\n  \n'
+            '  <h3>B</h3>\n  <ul>\n  <li><a Berry>Zarzamora</a></li>\n  </ul>\n  \n'
+            '  <p><footer>Actualizado</footer></p>\n}\n').replace("\n", "\r\n").encode())
+        eng = Doc(root / "tcl" / "help" / "help.tcl", "")
+        # out of English's order: still paired, each by its link
+        tgt_text = ('set helpTitle(X,Index) "Indice"\nset helpText(X,Index) {<h1>Indice</h1>\n'
+                    '  <ul>\n  <li><a Berry>Zarzamora</a></li>\n  <li><a Avocado>Árbol</a></li>\n'
+                    '  <li><a Apple>Manzana</a></li>\n  </ul>\n'
+                    '  <p><footer>Actualizado</footer></p>\n}\n')
+        p = root / "tcl" / "help" / "reordered.tcl"
+        p.write_text(tgt_text, encoding="utf-8")
+        view = view_pages(eng, Doc(p, "X,"))["Index"]
+        li = [i for i, s in enumerate(eng.pages["Index"].segs) if s.kind == "li"]
+        got = {eng.pages["Index"].segs[i].text: Doc(p, "X,").pages["Index"].segs[view.pairs[i]].text
+               for i in li}
+        assert got["<a Apple>Apple</a>"] == "<a Apple>Manzana</a>", got
+        assert got["<a Berry>Berry</a>"] == "<a Berry>Zarzamora</a>", got
+        # default order folds accents: Manzana, Zarzamora, then Árbol sits with A
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            assert sort_index(root, "xish") == 0
+            assert sort_index(root, "xish") == 0
+        assert "already in order" in buf.getvalue(), buf.getvalue()
+        raw = helpx.read_bytes().decode()
+        assert "\r\n" in raw and "\n" not in raw.replace("\r\n", "")
+        body = raw.replace("\r\n", "\n")
+        order = [m for m in re.findall(r"<li><a (\w+)>", body)]
+        assert order == ["Avocado", "Apple", "Berry"], order
+        assert re.findall(r"<h3>(.)</h3>", body) == ["A", "M", "Z"], body
+        # a language that sorts "z" before "a"; headings follow the alphabet
+        with contextlib.redirect_stdout(io.StringIO()):
+            sort_index(root, "xish", alphabet="zyxwvutsrqponmlkjihgfedcba")
+        body = helpx.read_bytes().decode().replace("\r\n", "\n")
+        assert re.findall(r"<li><a (\w+)>", body) == ["Berry", "Apple", "Avocado"], body
+        assert re.findall(r"<h3>(.)</h3>", body) == ["Z", "M", "A"], body
+        # flat: no letter headings, still one list, entries untouched
+        with contextlib.redirect_stdout(io.StringIO()):
+            sort_index(root, "xish", flat=True)
+        body = helpx.read_bytes().decode().replace("\r\n", "\n")
+        assert "<h3>" not in body.split("<ul>")[0] and body.count("<ul>") == 1
+        assert body.count("<li>") == 3 and "Actualizado" in body
+        # and the flat page still pairs with English
+        view = view_pages(eng, Doc(helpx, "X,"))["Index"]
+        assert sum(1 for i in li if view.pairs[i] is not None) == 3
+        # multi-letter alphabets: "ch" after "h" as one letter
+        k1, h1 = sort_key("Chess", parse_alphabet("a b c d e h i ch s"))
+        k2, h2 = sort_key("Cat", parse_alphabet("a b c d e h i ch s"))
+        assert h1 == "CH" and h2 == "C" and k2 < k1, (k1, k2)
     print("selftest: ok")
     return 0
 
@@ -1856,6 +2126,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     stat_p = sub.add_parser("status", help="coverage and review progress")
     stat_p.add_argument("language")
 
+    srt = sub.add_parser("sort-index", help="sort a translated topic index")
+    srt.add_argument("language")
+    srt.add_argument("--alphabet", default=None,
+                     help='the language\'s letters in order, e.g. "abcdefghijklmnopqrstuvwxyzæøå"; '
+                          'separate with spaces to allow two-letter letters ("a b c č ch d")')
+    srt.add_argument("--flat", action="store_true",
+                     help="one sorted list, no letter headings (for scripts without A-Z groups)")
+    srt.add_argument("--dry-run", action="store_true")
+
     chk = sub.add_parser("check", help="lint a translated help file")
     chk.add_argument("language", nargs="?")
     chk.add_argument("--all", action="store_true", help="every language, summary only")
@@ -1875,6 +2154,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             return 0
         if args.command == "status":
             return status(root, args.language)
+        if args.command == "sort-index":
+            return sort_index(root, args.language, alphabet=args.alphabet,
+                              flat=args.flat, dry_run=args.dry_run)
         if args.command == "check":
             return check(root, args.language, args.all)
         if args.command == "import":
