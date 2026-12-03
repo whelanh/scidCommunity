@@ -550,6 +550,25 @@ TEST(Test_PgnParser, MoveFullOfAnnotationSymbols) {
   EXPECT_NE(std::string::npos, written.find("4.Ba4"));
 }
 
+// A game that starts from a FEN is reported with the move number the game
+// counts in, not the one the parser's ply counter happens to hold.
+TEST(Test_PgnParser, CapacityWarningNamesTheFenStartMoveNumber) {
+  const char *pgn =
+      "[Event \"FEN start\"]\n"
+      "[FEN \"8/8/8/8/8/8/8/K6k w - - 0 37\"]\n"
+      "[SetUp \"1\"]\n"
+      "37. Ka2 $140 $141 $142 $143 $144 $145 $146 $147 *\n";
+
+  Game game;
+  PgnParseLog parseLog;
+  ASSERT_TRUE(pgnParseGame(pgn, std::strlen(pgn), game, parseLog));
+
+  EXPECT_NE(std::string::npos,
+            parseLog.log.find("Too many annotation symbols on move 37: $147"));
+  EXPECT_EQ(std::string::npos,
+            parseLog.log.find("Too many annotation symbols on move 1:"));
+}
+
 // Two sibling variations start at the same ply and depth, but they are two
 // moves: a warning suppressed for the second one is a dropped symbol nobody is
 // told about.

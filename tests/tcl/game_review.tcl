@@ -368,6 +368,20 @@ proc fakeNew {} {
         prev "" next "" vars {} ply 0]
     return $id
 }
+# The class AddNag replaces in place: move marks 1-6 and position marks 10-21.
+# Everything else is appended and needs a slot of its own.
+proc fakeNagClass {nag} {
+    switch -- $nag {
+        ! - ? - !! - ?? - !? - ?! { return move }
+        = - ~ - += - +/= - =+ - =/+ - +/- - -/+ - +- - -+ - +-- - --+ { return pos }
+    }
+    if {[regexp {^\$?([0-9]+)$} $nag -> c]} {
+        if {$c >= 1 && $c <= 6} { return move }
+        if {$c >= 10 && $c <= 21} { return pos }
+    }
+    return ""
+}
+
 proc fakeGet {id key} {
     if {![dict exists $::fakeNodes $id]} { return "" }
     return [dict get [dict get $::fakeNodes $id] $key]
@@ -554,12 +568,23 @@ proc sc_pos {args} {
             set nag [lindex $args 1]
             lappend ::calls [list nag add $nag]
             set nags [fakeGet $::fakeCur nags]
-            # src/game.cpp: a move holds at most seven symbols, and an
-            # eighth is refused with nothing stored.
-            if {[lsearch -exact {X Y} $nag] < 0 && [llength $nags] >= 7} {
-                return 0
+            if {[lsearch -exact $nags $nag] >= 0} { return 1 }
+            # src/game.cpp: a move mark and a position mark replace a mark of
+            # their own class in place; every other symbol is appended, and a
+            # move holds at most seven.
+            set class [fakeNagClass $nag]
+            if {$class ne ""} {
+                foreach old $nags {
+                    if {[fakeNagClass $old] eq $class} {
+                        set nags [lsearch -all -inline -not -exact $nags $old]
+                        lappend nags $nag
+                        fakeSet $::fakeCur nags $nags
+                        return 1
+                    }
+                }
             }
-            if {[lsearch -exact $nags $nag] < 0} { lappend nags $nag }
+            if {[llength $nags] >= 7} { return 0 }
+            lappend nags $nag
             fakeSet $::fakeCur nags $nags
             return 1
         }
@@ -1316,6 +1341,21 @@ checkEq "and the refusal is recorded" [set ::review::atRefused] 1
 fakeSet [lindex $var 1] nags {D}
 checkEq "index 1 has no move before it" [::review::setDiagramAt $map 1 1] 0
 checkEq "and the diagram can be taken off again" [::review::setDiagramAt $map 6 0] 1
+
+# The stub's model is the native one: a mark of a class replaces the mark of
+# that class on a full move, and only a symbol with no class is refused.
+set keepCur $::fakeCur
+set keepNags [fakeGet [fakeAtPly 5] nags]
+fakeSet [fakeAtPly 5] nags {! N D ~ $146 $148 $149}
+set ::fakeCur [fakeAtPly 5]
+checkEq "a move mark replaces the move mark on a full move" [sc_pos addNag "?"] 1
+set after [fakeGet [fakeAtPly 5] nags]
+check "it replaced the class and appended nothing" \
+    [expr {[lsearch -exact $after ?] >= 0 && [lsearch -exact $after !] < 0
+        && [llength $after] == 7}] $after
+checkEq "a symbol with no class has no slot left" [sc_pos addNag {$158}] 0
+set ::fakeCur $keepCur
+fakeSet [fakeAtPly 5] nags $keepNags
 checkEq "leaving nothing" [fakeGet [lindex $var 1] nags] {}
 
 # clearMarksAt takes off what a previous verdict wrote on that node and nothing
