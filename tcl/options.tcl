@@ -884,9 +884,17 @@ proc options.write {} {
 
     # Save layouts
     ::docking::layout_save "auto"
+    # Slot 1 is the layout startup restores. Seeding it from the arrangement
+    # just recorded in "auto" stops an empty slot 1 following the last session;
+    # a slot 1 the user saved is left alone. The marker written below tells the
+    # user once, on the next start, which layout now starts.
+    if {[::docking::layout_seed_slot1]} {
+      set ::docking::layout_seed_notice 1
+    }
     foreach slot {1 2 3 auto} {
       puts $optionF "set ::docking::layout_list($slot) [list $::docking::layout_list($slot)]"
     }
+    puts $optionF "set ::docking::layout_seed_notice [expr {[info exists ::docking::layout_seed_notice] && $::docking::layout_seed_notice ? 1 : 0}]"
     foreach wnd [array names ::winGeometry] {
       if {[winfo exists $wnd]} {
         ::win::saveWinGeometry $wnd

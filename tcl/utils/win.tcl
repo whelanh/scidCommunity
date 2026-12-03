@@ -823,6 +823,43 @@ proc ::docking::layout_save { slot } {
     }
   }
 }
+
+################################################################################
+# Seeds layout slot 1, the layout startup restores, with the arrangement just
+# saved into "auto".
+#
+# An empty slot 1 makes ::docking::layout_restore fall back to "auto", and
+# "auto" is rewritten from whatever the session closed with, so a profile that
+# has never run Options -> Save layout follows the last session's arrangement
+# forever. Writing the same arrangement into slot 1 on the first clean exit ends
+# that drift without changing the restore path. A slot 1 that already holds a
+# layout is the user's own and is never touched.
+#
+# Returns 1 when slot 1 was seeded, so the caller can tell the user once.
+proc ::docking::layout_seed_slot1 {} {
+  if {[info exists ::docking::layout_list(1)] && $::docking::layout_list(1) ne ""} {
+    return 0
+  }
+  if {![info exists ::docking::layout_list(auto)] || $::docking::layout_list(auto) eq ""} {
+    return 0
+  }
+  set ::docking::layout_list(1) $::docking::layout_list(auto)
+  return 1
+}
+
+################################################################################
+# Answers 1 the first time it is called after a seed, and 0 afterwards.
+# The seed happens while the application exits, so the line belongs to the next
+# start; consuming the marker here is what keeps it from being repeated on every
+# later start.
+proc ::docking::layout_seed_notice_due {} {
+  if {![info exists ::docking::layout_seed_notice] || !$::docking::layout_seed_notice} {
+    return 0
+  }
+  set ::docking::layout_seed_notice 0
+  return 1
+}
+
 ################################################################################
 proc ::docking::layout_save_pw {pw} {
   set ret {}

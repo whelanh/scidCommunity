@@ -2397,6 +2397,7 @@ translate P UndeleteGame {Przywróć partię}
 translate P ResetSort {Zresetuj sortowanie}
 translate P LayoutExists {Układ '%s' już istnieje.}
 translate P ConfirmDeleteLayout {Czy na pewno chcesz usunąć układ '%s'?}
+translate P NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate P ConfirmStripGames {Usunąć adnotacje z %d wybranych partii?}
 
 translate P ConvertNullMove {Zamień posunięcia zerowe na komentarze}

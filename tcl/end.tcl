@@ -1196,6 +1196,19 @@ keyboardShortcuts .
 
 ::docking::layout_restore 1
 
+# An empty layout slot 1 is seeded at exit (::docking::layout_seed_slot1, called
+# from the options save), so slot 1 stops following whatever the last session
+# closed with. Say it once, on the first start that has a seeded slot 1.
+# Auto-loaded databases open from "after 1" and loading a game rewrites the info
+# bar, so wait for them to settle before writing the line.
+if {[::docking::layout_seed_notice_due]} {
+  after 1000 {
+    if {[winfo exists .main.board]} {
+      ::board::setInfoAlert .main.board "" [tr NoSavedLayout] "black" ""
+    }
+  }
+}
+
 proc initDragDrop {} {
   after idle { RegisterDropEvents .main.gameInfo }
   after idle { RegisterDropEvents .main.board }

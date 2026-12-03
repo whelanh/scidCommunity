@@ -3173,6 +3173,7 @@ translate Y ResetSort {Reset sort}
 translate Y LayoutExists {Layout '%s' already exists.}
 # ====== TODO To be translated ======
 translate Y ConfirmDeleteLayout {Are you sure you want to delete the layout '%s'?}
+translate Y NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 # ====== TODO To be translated ======
 translate Y ConfirmStripGames {Ukloniti napomene iz %d izabranih partija?}
 # ====== TODO To be translated ======

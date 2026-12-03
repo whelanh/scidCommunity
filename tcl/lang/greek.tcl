@@ -2392,6 +2392,7 @@ translate G UndeleteGame {Αναίρεση διαγραφής παιχνιδιο
 translate G ResetSort {Επαναφορά ταξινόμησης}
 translate G LayoutExists {Η διάταξη '%s' υπάρχει ήδη.}
 translate G ConfirmDeleteLayout {Είστε βέβαιοι ότι θέλετε να διαγράψετε τη διάταξη '%s';}
+translate G NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate G ConfirmStripGames {Αφαίρεση σχολιασμών από %d επιλεγμένα παιχνίδια;}
 
 translate G ConvertNullMove {Μετατροπή μηδενικών κινήσεων σε σχόλια}

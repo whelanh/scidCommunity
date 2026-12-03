@@ -82,5 +82,43 @@ puts "\nthe Engine Window arm still works"
 ::docking::create_window .engineWin3
 checkEq "the saved Engine Window is opened" $::engineOpened 3
 
+# Startup restores slot 1, and an empty slot 1 falls back to "auto" -- which
+# every exit rewrites. ::docking::layout_seed_slot1 gives an empty slot 1 the
+# arrangement the exit just recorded, so the profile stops following the last
+# session; a slot the user saved must never move.
+puts "\nan empty slot 1 is seeded from the saved arrangement"
+
+set arrangement {{MainWindowGeometry 800x600+0+0} {{.pw vertical {}} {TNotebook .nb .main}}}
+set ::docking::layout_list(1) {}
+set ::docking::layout_list(auto) $arrangement
+checkEq "the seed reports the write" [::docking::layout_seed_slot1] 1
+checkEq "slot 1 holds the arrangement" $::docking::layout_list(1) $arrangement
+checkEq "a second exit seeds nothing" [::docking::layout_seed_slot1] 0
+checkEq "and slot 1 is still the same arrangement" $::docking::layout_list(1) $arrangement
+
+puts "\na slot the user saved is never touched"
+
+set mine {{MainWindowGeometry 640x480+10+10} {{.pw horizontal {}} {TNotebook .nb .glistWin1}}}
+set ::docking::layout_list(1) $mine
+set ::docking::layout_list(auto) $arrangement
+checkEq "no seed is reported" [::docking::layout_seed_slot1] 0
+checkEq "the user's slot 1 is unchanged" $::docking::layout_list(1) $mine
+
+puts "\nnothing is seeded from an empty auto"
+
+set ::docking::layout_list(1) {}
+set ::docking::layout_list(auto) {}
+checkEq "no arrangement, no seed" [::docking::layout_seed_slot1] 0
+checkEq "slot 1 stays empty" $::docking::layout_list(1) {}
+
+puts "\nthe notice is due exactly once"
+
+unset -nocomplain ::docking::layout_seed_notice
+checkEq "no notice before any seed" [::docking::layout_seed_notice_due] 0
+set ::docking::layout_seed_notice 1
+checkEq "the start after the seed says it" [::docking::layout_seed_notice_due] 1
+checkEq "the next start does not" [::docking::layout_seed_notice_due] 0
+checkEq "the marker is left cleared" $::docking::layout_seed_notice 0
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
