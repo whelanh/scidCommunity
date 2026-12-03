@@ -35,6 +35,9 @@ sc_base import 1 [file join $root tests tcl search_moves.pgn]
 sc_base create SCID5 [file join $dir archive beta.si5]
 sc_base close 2
 file copy [file join $root tests tcl search_moves.pgn] [file join $dir moves.pgn]
+# The extension is what decides, whatever its case: a case-sensitive file system
+# has games.Pgn next to games.pgn.
+file copy [file join $root tests tcl search_moves.pgn] [file join $dir "mixed.Pgn"]
 
 set rows [::dbselect::Available]
 set alphaKey [::dbselect::CanonKey [file join $dir alpha.si5]]
@@ -42,7 +45,9 @@ set betaKey [::dbselect::CanonKey [file join $dir archive beta.si5]]
 set pgnKey [::dbselect::CanonKey [file join $dir moves.pgn]]
 check "alpha is open" [expr {[dict get $rows $alphaKey open] > 0}] 1
 check "beta is not open" [dict get $rows $betaKey open] 0
-check "one row per file: the open alpha is not repeated" [dict size $rows] 4
+check "one row per file: the open alpha is not repeated" [dict size $rows] 5
+check "a PGN with an upper-case extension is listed" \
+    [dict exists $rows [::dbselect::CanonKey [file join $dir "mixed.Pgn"]]] 1
 check "the description names the row" [dict get $rows $alphaKey name] "Alpha Base"
 check "a closed database is named by its file" [dict get $rows $betaKey name] beta
 check "its games come from the header" [dict get $rows $betaKey games] 0

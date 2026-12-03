@@ -118,14 +118,18 @@ proc ::dbselect::Folder {path} {
 # ::dbselect::Scan dir ?depth?
 #   Every Scid database and PGN database under dir: this folder and, one level
 #   down, its subfolders. Hidden directories are skipped. Rows are keyed by
-#   CanonKey, because a case-insensitive file system matches *.pgn and *.PGN
-#   with both patterns.
+#   CanonKey, because a case-insensitive file system finds the same file twice.
+#   The folder is read once and the extension compared folded: a case-sensitive
+#   file system has games.Pgn and GAMES.SI5 as well as games.pgn.
 proc ::dbselect::Scan {dir {depth 1}} {
     set found {}
     if {![file isdirectory $dir]} { return $found }
-    foreach pattern {*.si4 *.si5 *.pgn *.PGN} {
-        foreach f [glob -nocomplain -directory $dir $pattern] {
-            dict set found [::dbselect::CanonKey $f] $f
+    foreach f [glob -nocomplain -directory $dir *] {
+        if {![file isfile $f]} { continue }
+        switch -- [string tolower [file extension $f]] {
+            .si4 - .si5 - .pgn {
+                dict set found [::dbselect::CanonKey $f] $f
+            }
         }
     }
     set out [lsort -dictionary [dict values $found]]
