@@ -803,6 +803,7 @@ translate O LichessStudyNoChapters {Ingen kapitler ble opprettet.%s}
 translate O LichessStudyReports {Lichess rapporter: %s}
 
 translate O About {Om}
+translate O AboutConfigDir {Konfigurasjonskatalog: %s}
 translate O Back {Tilbake}
 translate O Apply {Bruk}
 translate O Browse {Browse} ;# ***

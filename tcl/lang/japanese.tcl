@@ -834,6 +834,7 @@ translate A LichessStudyNoChapters {章は作成されませんでした。%s}
 translate A LichessStudyReports {Lichess レポート: %s}
 
 translate A About {について}
+translate A AboutConfigDir {設定ディレクトリ：%s}
 translate A Back {戻る}
 translate A Apply {適用}
 translate A Browse {参照}

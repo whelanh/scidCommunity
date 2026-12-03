@@ -793,6 +793,7 @@ translate h LichessStudyNoChapters {कोई अध्याय नहीं �
 translate h LichessStudyReports {लाइकेस रिपोर्ट: %s}
 
 translate h About {के बारे में}
+translate h AboutConfigDir {कॉन्फ़िगरेशन निर्देशिका: %s}
 translate h Back {पीछे}
 translate h Apply {लागू करें}
 translate h Browse {ब्राउज़}

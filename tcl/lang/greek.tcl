@@ -825,6 +825,7 @@ translate G LichessStudyNoChapters {Δεν δημιουργήθηκε κανέν
 translate G LichessStudyReports {Η Lichess αναφέρει: %s}
 
 translate G About {Για}
+translate G AboutConfigDir {Κατάλογος διαμόρφωσης: %s}
 translate G Back {Πίσω}
 translate G Apply {Εφαρμογή}
 translate G Browse {Αναζήτηση}

@@ -1065,9 +1065,12 @@ proc gameReplace {} { gameSave [sc_game number] }
 
 
 # helpAbout:
-#    Displays information about Scid.
+#    Displays information about Scid, including the configuration directory
+#    the running process reads its settings from.
 #
 proc helpAbout {} {
+  set w .aboutWin
+  if {[winfo exists $w]} { raise $w; return }
   ::utils::sound::PlaySound sound_move
   set str {}
   append str "Scid Community\n\n"
@@ -1097,7 +1100,34 @@ proc helpAbout {} {
   }
   regsub ",  $" $str "." str
 
-  tk_messageBox -title [tr About] -message $str -type ok
+  # The profile in use, taken from the variable ::scid::setDirs populated so the
+  # dialog cannot disagree with the directory the app actually reads.
+  append str "\n\n[format [tr AboutConfigDir] $::scidConfigDir]"
+
+  ::win::createDialog $w
+  ::setTitle $w [tr About]
+  wm resizable $w 0 0
+
+  # A read-only text widget instead of a message box: the version and the
+  # directory can be selected and copied, and a long path wraps at the dialog
+  # width instead of stretching it (a native message box has neither).
+  ttk_text $w.text -wrap word -width 64 -height 1
+  $w.text insert end $str
+  $w.text configure -state disabled
+
+  ttk::frame $w.b
+  dialogbutton $w.b.close -text [tr Close] -command [list destroy $w]
+  packbuttons right $w.b.close
+  pack $w.b -side bottom -fill x
+  pack $w.text -fill both -expand yes
+
+  # Fit the dialog to the text as displayed, so nothing is cut off: wrapped
+  # lines (the directory) count too.
+  $w.text configure -height [$w.text count -displaylines -update 0.0 end]
+
+  focus $w.b.close
+  wm protocol $w WM_DELETE_WINDOW [list destroy $w]
+  bind $w <Escape> [list destroy $w]
 }
 
 #################

@@ -797,6 +797,7 @@ translate T LichessStudyNoChapters {Hiçbir bölüm oluşturulmadı.%s}
 translate T LichessStudyReports {Lichess şunu bildirir: %s}
 
 translate T About {Hakkında}
+translate T AboutConfigDir {Yapılandırma dizini: %s}
 translate T Back {Geri}
 translate T Apply {Uygula}
 translate T Browse {Göz at}

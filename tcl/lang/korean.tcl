@@ -834,6 +834,7 @@ translate k LichessStudyNoChapters {생성된 챕터가 없습니다.%s}
 translate k LichessStudyReports {Lichess 보고: %s}
 
 translate k About {에 대한}
+translate k AboutConfigDir {구성 디렉터리: %s}
 translate k Back {뒤로}
 translate k Apply {적용하다}
 translate k Browse {찾아보기}

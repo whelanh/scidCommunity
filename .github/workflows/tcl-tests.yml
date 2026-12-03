@@ -336,6 +336,12 @@ jobs:
       - name: Engine preset limits editor
         run: xvfb-run -a wish tests/tcl/engine_limits_editor_tk.tcl
 
+      # Help > About states the configuration directory in use, so a user or a
+      # probe can tell which profile is loaded; the path is selectable, and a
+      # long one wraps instead of being clipped.
+      - name: About dialog names the configuration directory
+        run: xvfb-run -a wish tests/tcl/about_dialog.tcl
+
       # The Comment Window's own colour: the Format menu's entry, the saved
       # ::pgnColor(Comment), and the editor following it.
       - name: Comment default colour

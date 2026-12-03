@@ -834,6 +834,7 @@ translate S LichessStudyNoChapters {No se creó ningún capítulo.%s}
 translate S LichessStudyReports {Lichess informa: %s}
 
 translate S About {Acerca de}
+translate S AboutConfigDir {Directorio de configuración: %s}
 translate S Back {Atrás}
 translate S Apply {Aplicar}
 translate S Browse {Hojear}

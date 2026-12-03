@@ -833,6 +833,7 @@ translate P LichessStudyNoChapters {Nie utworzono żadnego rozdziału.%s}
 translate P LichessStudyReports {Raporty Lichess: %s}
 
 translate P About {O programie}
+translate P AboutConfigDir {Katalog konfiguracyjny: %s}
 translate P Back {Wstecz}
 translate P Apply {Zastosuj}
 translate P Browse {Przeglądaj}

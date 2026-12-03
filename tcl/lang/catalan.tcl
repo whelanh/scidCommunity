@@ -816,6 +816,7 @@ translate K LichessStudyNoChapters {No s'ha creat cap capítol.%s}
 translate K LichessStudyReports {Informes de Lichess: %s}
 
 translate K About {Sobre}
+translate K AboutConfigDir {Directori de configuració: %s}
 translate K Back {Enrera}
 translate K Apply {Aplicar}
 translate K Browse {Mirar}

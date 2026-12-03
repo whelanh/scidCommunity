@@ -834,6 +834,7 @@ translate J LichessStudyNoChapters {Није направљено ниједно
 translate J LichessStudyReports {Лицхесс извештава: %s}
 
 translate J About {Абоут}
+translate J AboutConfigDir {Конфигурациони директоријум: %s}
 translate J Back {Назад}
 translate J Apply {Примени}
 translate J Browse {Прегледај}

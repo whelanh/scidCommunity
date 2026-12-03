@@ -832,6 +832,7 @@ translate U LichessStudyNoChapters {Lukua ei luotu.%s}
 translate U LichessStudyReports {Lichess raportoi: %s}
 
 translate U About {Noin}
+translate U AboutConfigDir {Asetushakemisto: %s}
 translate U Back {Palaa}
 translate U Apply {Käytä}
 translate U Browse {Selaa}

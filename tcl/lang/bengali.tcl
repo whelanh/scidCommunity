@@ -793,6 +793,7 @@ translate b LichessStudyNoChapters {কোনো অধ্যায় তৈর
 translate b LichessStudyReports {লিচেস রিপোর্ট: %s}
 
 translate b About {সম্পর্কে}
+translate b AboutConfigDir {কনফিগারেশন ডিরেক্টরি: %s}
 translate b Back {ফিরে}
 translate b Apply {প্রয়োগ করুন}
 translate b Browse {ব্রাউজ করুন}

@@ -802,6 +802,7 @@ translate B LichessStudyNoChapters {Nenhum capítulo foi criado.%s}
 translate B LichessStudyReports {Lichess relatórios: %s}
 
 translate B About {Sobre}
+translate B AboutConfigDir {Diretório de configuração: %s}
 translate B Back {Voltar}
 translate B Apply {Aplicar}
 translate B Browse {Navegar} 
