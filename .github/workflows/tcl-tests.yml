@@ -342,6 +342,12 @@ jobs:
       - name: Repetition notice
         run: xvfb-run -a wish tests/tcl/repetition_notice_tk.tcl
 
+      # The variation window: wheel steps on the board must not rebuild it,
+      # and choosing a line closes it and gives the focus back, on the X11
+      # and on the Windows bindings.
+      - name: Variation window
+        run: xvfb-run -a wish tests/tcl/var_popup_tk.tcl
+
       # #531: the tip window is an htext widget on the theme's own background,
       # so its links were X11 blue on cobalt2 (1.8:1). The colour now follows
       # the background, the yellow hover highlight takes the foreground with it,
