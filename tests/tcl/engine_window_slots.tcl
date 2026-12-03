@@ -226,9 +226,10 @@ puts "Ctrl+1..9 stay with the database switcher (#588)"
 for {set d 1} {$d <= 9} {incr d} {
     check "Control-$d is reserved" [::enginecfg::keyConflicts Control-$d]
     check "Control-Key-$d is reserved" [::enginecfg::keyConflicts Control-Key-$d]
+    check "Control-Shift-$d is reserved" [::enginecfg::keyConflicts Control-Shift-$d]
 }
+check "Control-Alt-1 is not reserved (a more specific key, as before)" [expr {![::enginecfg::keyConflicts Mod1-Control-1]}]
 check "Control-0 is not reserved here" [expr {![::enginecfg::keyConflicts Control-0]}]
-check "Control-Shift-1 is not reserved" [expr {![::enginecfg::keyConflicts Control-Shift-1]}]
 check "an unrelated key is not reserved" [expr {![::enginecfg::keyConflicts F7]}]
 
 puts "Windows uses Alt, not Num Lock"
