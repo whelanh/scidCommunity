@@ -1003,6 +1003,11 @@ proc ::enginewin::updateStoredEvalDisplay {id} {
     $w.stored_eval.text delete 1.0 end
     
     if {$storedData ne ""} {
+        # Nothing to ask for here, and a request still waiting out the debounce
+        # belongs to a position the reader has left: stepping from an unstored
+        # position onto a stored one never reaches the query branch below, so
+        # this is the only place that can drop it.
+        ::stored_eval::cancelPending $id
         lassign $storedData depth source pvlines
         if {[llength $pvlines] > 0} {
             lassign [lindex $pvlines 0] multipv score score_type pv_uci

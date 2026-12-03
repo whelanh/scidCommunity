@@ -130,6 +130,29 @@ check "after the delay the request has been sent" \
 set ::stored_eval::apiUrl $savedUrl
 
 
+puts "\nlanding on a stored position drops the request for the one left behind"
+::enginewin::Open 1
+update
+check "the engine pane is open for this check" \
+    [expr {[winfo exists .engineWin1.stored_eval]}] "[winfo children .]"
+if {[winfo exists .engineWin1.stored_eval]} {
+    set fen [sc_pos fen]
+    set fenKey [::stored_eval::fenKey $fen]
+    ::stored_eval::clear 1
+    ::stored_eval::queryLichessAsync 1 $fen {}
+    check "a request is waiting out the debounce" \
+        [expr {[info exists ::stored_eval::pendingAfter(1)]}]
+    # The reader steps onto a position that already has an evaluation: no
+    # request is needed, and the one scheduled for the previous position must
+    # not be sent for a board that is no longer on screen.
+    ::stored_eval::store 1 $fenKey 30 test {{1 30 cp e2e4}}
+    ::enginewin::updateStoredEvalDisplay 1
+    check "the stored position cancels the pending request" \
+        [expr {![info exists ::stored_eval::pendingAfter(1)]}]
+    ::stored_eval::clear 1
+    ::stored_eval::cancelQuery 1
+}
+
 puts "\nthe cloud-eval request runs off the Tcl thread"
 # The engine pane queries cloud eval on every position change; close it so this
 # section owns the worker's only request.

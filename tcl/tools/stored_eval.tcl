@@ -79,18 +79,24 @@ proc ::stored_eval::clearAll {} {
 }
 
 # Cancel any pending Lichess query for the given engine.
-proc ::stored_eval::cancelQuery {id} {
-    variable pendingFd
-    variable queryBuf
+# Drop a request that is still waiting out the debounce, and nothing else: a
+# request already sent may still come back with an evaluation worth storing.
+proc ::stored_eval::cancelPending {id} {
     variable pendingAfter
-    if {[info exists pendingFd($id)] && $pendingFd($id) ne ""} {
-        catch { close $pendingFd($id) }
-        unset pendingFd($id)
-    }
     if {[info exists pendingAfter($id)]} {
         catch { after cancel $pendingAfter($id) }
         unset pendingAfter($id)
     }
+}
+
+proc ::stored_eval::cancelQuery {id} {
+    variable pendingFd
+    variable queryBuf
+    if {[info exists pendingFd($id)] && $pendingFd($id) ne ""} {
+        catch { close $pendingFd($id) }
+        unset pendingFd($id)
+    }
+    cancelPending $id
     unset -nocomplain queryBuf($id)
 }
 
