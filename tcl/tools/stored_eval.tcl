@@ -23,6 +23,12 @@ namespace eval ::stored_eval {
 
     variable apiUrl "https://lichess.org/api/cloud-eval"
     variable multiPv 5
+
+    # How long the position has to stay still before a cloud-eval request is
+    # sent, and the pending debounce timers, per engine.
+    variable queryDelay 250
+    variable pendingAfter
+    array set pendingAfter {}
 }
 
 # Extract position-only key from a full FEN (board + side + castling + ep).
@@ -76,9 +82,14 @@ proc ::stored_eval::clearAll {} {
 proc ::stored_eval::cancelQuery {id} {
     variable pendingFd
     variable queryBuf
+    variable pendingAfter
     if {[info exists pendingFd($id)] && $pendingFd($id) ne ""} {
         catch { close $pendingFd($id) }
         unset pendingFd($id)
+    }
+    if {[info exists pendingAfter($id)]} {
+        catch { after cancel $pendingAfter($id) }
+        unset pendingAfter($id)
     }
     unset -nocomplain queryBuf($id)
 }
@@ -87,13 +98,30 @@ proc ::stored_eval::cancelQuery {id} {
 # On completion, invokes: callback $id $fen $result
 # where result is {depth pvlines} or "" on failure.
 proc ::stored_eval::queryLichessAsync {id fen callback} {
+    variable pendingAfter
+
+    # Cancel any previous query for this engine, and any request still waiting
+    # out the debounce below.
+    cancelQuery $id
+
+    # One request per position, not one per step through the game: a held arrow
+    # key changes the position many times a second, and each change used to
+    # spawn a curl process of its own, so the UI waited on process spawns and
+    # lichess saw a request per ply. The cloud-eval window debounces the same
+    # way; send once the position has been still for a moment.
+    set pendingAfter($id) [after $::stored_eval::queryDelay \
+        [list ::stored_eval::queryLichessNow_ $id $fen $callback]]
+}
+
+# The debounced request itself: the position has not changed for queryDelay.
+proc ::stored_eval::queryLichessNow_ {id fen callback} {
     variable pendingFd
     variable queryBuf
+    variable pendingAfter
     variable apiUrl
     variable multiPv
 
-    # Cancel any previous query for this engine
-    cancelQuery $id
+    unset -nocomplain pendingAfter($id)
 
     set gameVariant [sc_game variant]
     if {$gameVariant eq "chess960"} {

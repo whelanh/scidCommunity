@@ -1099,10 +1099,15 @@ proc ::windows::commenteditor::Refresh {} {
 		if {$side eq "black"} { set p "white" } else { set p "black" }
 		lassign $::windows::commenteditor::lastTime($p) ::windows::commenteditor::timeH ::windows::commenteditor::timeM ::windows::commenteditor::timeS ::windows::commenteditor::timeTotal
 	}
-	$w_.nf.clear configure -state $state
-	$w_.nf.text configure -state $state
-	foreach c [winfo children $w_.nf.b] {
-		$c configure -state $state
+	# Only touch a widget whose state actually changes. A ttk button re-resolves
+	# its style (and redraws) on every -state assignment, so re-applying the same
+	# state to the 18 NAG buttons cost ~130ms of idle work per position change:
+	# that was the lag when stepping through a game. Stepping inside a game keeps
+	# the state constant, so this loop now costs nothing until vstart/end.
+	foreach w [concat [list $w_.nf.clear $w_.nf.text] [winfo children $w_.nf.b]] {
+		if {[catch {$w cget -state} cur] || $cur ne $state} {
+			$w configure -state $state
+		}
 	}
 }
 

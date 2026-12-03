@@ -606,6 +606,12 @@ jobs:
       - name: Board screenshot from real game data
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/board_image_scid.tcl
 
+      # The per-ply refresh paths: stepping through a game must not re-apply the
+      # NAG buttons' state, rewrite a docked window's tab, or start a cloud-eval
+      # request for every position passed through.
+      - name: Per-ply refresh skips unchanged work
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/ply_refresh_guards.tcl
+
       # sc_search cql itself, headless: a script argument runs the binary with
       # no window and no menus, so this finishes in well under a second. It
       # still needs a display, because the binary initialises Tk, hence
