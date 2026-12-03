@@ -298,6 +298,12 @@ jobs:
       - name: Auto Comment dialogs
         run: xvfb-run -a wish tests/tcl/auto_comment_dialogs.tcl
 
+      # Ctrl+1..9 switches database on a non-QWERTY layout too (the physical
+      # digit row, not the keysym). The harness shipped with the fix for #588 and
+      # CI never ran it, so a regression here would have been invisible.
+      - name: Base switch keys
+        run: xvfb-run -a wish tests/tcl/base_switch_keys_tk.tcl
+
       # My Player Names: a fixed 440-high window cut off the OK row as soon as a
       # larger UI font or a HiDPI display wrapped the description onto another
       # line. The harness opens it at the default size and at 200% scaling and
