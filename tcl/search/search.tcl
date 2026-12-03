@@ -13,6 +13,7 @@ set searchType 0
 # The remaining arrays name the widgets a run drives, so the window builders
 # and the run helper agree on them without passing paths around.
 array set ::search::dbase_ {}
+array set ::search::target_ {}
 array set ::search::filter_ {}
 array set ::search::filterOp_ {}
 array set ::search::labelWidget_ {}
@@ -53,7 +54,7 @@ proc ::search::filter::resetAll {} {
 #   Without it the arrays keep an entry for a window that no longer exists, and
 #   the next ::notify::DatabaseModified calls ::search::refresh_ on it.
 proc ::search::forget_ {w} {
-  foreach arr {dbase_ filter_ filterOp_ labelWidget_ barWidget_ barWidth_ \
+  foreach arr {dbase_ target_ filter_ filterOp_ labelWidget_ barWidget_ barWidth_ \
       stopWidget_ hideWidgets_ atRest_ describe_ error_ errorCode_} {
     set name [format "::search::%s" $arr]
     if {[array exists $name]} {
@@ -80,24 +81,35 @@ proc ::search::addTargetFrame {w args} {
   array set o {-base "" -all 0 -filterOp 1 -small 0}
   array set o $args
 
-  if {![info exists ::search::dbase_($w)]} {
-    set ::search::dbase_($w) \
-        [expr {$o(-base) eq "" ? [sc_base current] : $o(-base)}]
+  if {![info exists ::search::target_($w)]} {
+    if {$o(-base) ne ""} {
+      set ::search::target_($w) [dict create kind databases \
+          paths [list [::dbselect::PathOf $o(-base)]]]
+    } else {
+      set ::search::target_($w) [::dbselect::LastOrDefault]
+    }
   }
   if {![info exists ::search::filterOp_($w)]} {
     set ::search::filterOp_($w) reset
   }
 
   ttk::frame $w.refdb
-  CreateSelectDBWidget $w.refdb "::search::dbase_($w)" $::search::dbase_($w) \
-      1 $o(-all)
-  if {$o(-all)} {
-    # Append refresh so the filter label reflects the newly stored selection.
-    bind $w.refdb.lb <<ComboboxSelected>> +[list ::search::refresh_ $w]
-  }
+  ttk::button $w.refdb.choose -text "[::tr SelectDatabases]\u2026" \
+      -command [list ::search::ChooseTarget_ $w]
+  ttk::label $w.refdb.summary -anchor w \
+      -text [::dbselect::Summary $::search::target_($w)]
+  grid $w.refdb.choose -row 0 -column 0 -sticky w
+  grid $w.refdb.summary -row 0 -column 1 -sticky w -padx {6 0}
+  grid columnconfigure $w.refdb 1 -weight 1
+  set ::search::dbase_($w) [::search::openMembers_ $w]
   trace add variable ::search::dbase_($w) write ::search::use_dbfilter_
   set ::search::filter_($w) dbfilter
   bind $w <Destroy> [list ::search::forget_ $w]
+  # That first assignment happens before the trace exists, and the window makes
+  # its "new filter" button after this frame: set that button once the window
+  # has finished building, or a window that opens on a remembered selection of
+  # several databases would offer a list it cannot fill.
+  after idle [list ::search::use_dbfilter_ "" $w]
 
   if {$o(-filterOp)} {
     set regular TRadiobutton
@@ -119,6 +131,75 @@ proc ::search::addTargetFrame {w args} {
     # and result text; the filter operation frame is the natural one.
     set ::search::labelWidget_($w) $w.filterOp
   }
+}
+
+# ::search::ChooseTarget_ w
+#   Opens the database selector on the window's current target. The selector
+#   writes the selection itself and calls back when OK is pressed, so the window
+#   redraws after the choice, not before it - and a cancel changes nothing.
+proc ::search::ChooseTarget_ {w} {
+  ::dbselect::Open ::search::target_($w) -parent $w \
+      -command [list ::search::targetChanged_ $w]
+}
+
+# ::search::targetPaths_ w
+#   The files the window would search: the selection, resolved to paths. A
+#   database that is not open is still in the list; the run opens it.
+proc ::search::targetPaths_ {w} {
+  if {[info exists ::search::target_($w)]} {
+    return [dict get $::search::target_($w) paths]
+  }
+  return {}
+}
+
+# ::search::openMembers_ w
+#   The handles of the target's databases that are open right now.
+proc ::search::openMembers_ {w} {
+  set ids {}
+  foreach path [::search::targetPaths_ $w] {
+    set base [::dbselect::HandleForPath $path]
+    if {$base > 0} { lappend ids $base }
+  }
+  return $ids
+}
+
+# ::search::targetChanged_ w
+#   After the selection changed: reopen the member list, say what it is, and
+#   refresh the filter label.
+proc ::search::targetChanged_ {w} {
+  set ::search::dbase_($w) [::search::openMembers_ $w]
+  if {[winfo exists $w.refdb.summary]} {
+    $w.refdb.summary configure -text [::dbselect::Summary $::search::target_($w)]
+  }
+  ::search::refresh_ $w
+}
+
+# ::search::resolveTarget_ w
+#   The handles to search, opening the databases of the target that are not open
+#   yet. Returns {ids failed}; opening changes the window's summary and member
+#   list, so both are refreshed first.
+proc ::search::resolveTarget_ {w} {
+  set before $::search::dbase_($w)
+  set resolved [::dbselect::Resolve $::search::target_($w)]
+  set ids [dict get $resolved ids]
+  set failed [dict get $resolved failed]
+  # Only when an open changed the member list: a run that opens nothing must not
+  # rewrite the window's label or re-read filters.
+  if {$ids ne $before} { ::search::targetChanged_ $w }
+  return [list $ids $failed]
+}
+
+# ::search::reportOpenFailures_ w failed
+#   Say which databases a run could not open. They are skipped, not fatal: the
+#   rest of the target is searched.
+proc ::search::reportOpenFailures_ {w failed} {
+  if {![llength $failed]} { return }
+  if {![winfo exists $w]} { return }
+  set names {}
+  foreach path $failed { lappend names [file tail $path] }
+  tk_messageBox -parent $w -type ok -icon warning \
+      -title [::tr Search] \
+      -message [format [::tr DBSelectFailedOpen] [llength $failed] [join $names ", "]]
 }
 
 # ::search::addProgressFrame
@@ -234,17 +315,16 @@ proc ::search::progress_ {w action} {
   }
 }
 
-# ::search::eachDatabase_ w dbVar body
-#   Runs body once for every open database with dbVar set to its id, showing
+# ::search::eachDatabase_ w databases dbVar body
+#   Runs body once for every database in the list with dbVar set to its id, showing
 #   "n/total - name" in the window's label widget. Use this for any search that
 #   is offered over all open databases, so progress, Stop and the
 #   stop-on-failure policy stay the same everywhere. body ends the run with
 #   break (a failure or a Stop); an error it raises propagates. Returns how many
 #   databases were not searched, counting the one that ended the run.
-proc ::search::eachDatabase_ {w dbVar body} {
+proc ::search::eachDatabase_ {w databases dbVar body} {
   upvar 1 $dbVar db
   set label $::search::labelWidget_($w)
-  set databases [sc_base list]
   set total [llength $databases]
   set done 0
   foreach db $databases {
@@ -304,19 +384,36 @@ proc ::search::runAll_ {w optionsCmd args} {
   array set o $args
   set ::search::error_($w) ""
   set ::search::errorCode_($w) ""
-  set dbase $::search::dbase_($w)
+  lassign [::search::resolveTarget_ $w] databases failed
   set op $::search::filterOp_($w)
   set src_filter $::search::filter_($w)
   if {$src_filter eq ""} { set src_filter dbfilter }
   lassign [eval $optionsCmd] options ignore_color_hack
   set report {}
 
+  # Nothing resolved: every database in the target failed to open. There is no
+  # handle to search, and the failures are named below - an empty handle would
+  # reach sc_filter as a raw error instead.
+  if {![llength $databases]} {
+    ::search::reportOpenFailures_ $w $failed
+    return $report
+  }
+
   ::search::progress_ $w show
   try {
-    if {$dbase eq "all"} {
+    if {[llength $databases] > 1} {
+      if {$o(-newFilter)} {
+        # One list cannot own the results of several databases, so the button
+        # is disabled for a multi-database target; a stale press must not
+        # publish one list per database.
+        tk_messageBox -parent $w -type ok -icon warning \
+            -title [::tr SearchAllOpenDatabases] \
+            -message [::tr DBSelectManyNewFilter]
+        return $report
+      }
       # Every database is searched into a filter of its own: nothing is
       # published until that database's own search has finished.
-      set skipped [::search::eachDatabase_ $w db {
+      set skipped [::search::eachDatabase_ $w $databases db {
         lassign [::search::search_one_ $w $db dbfilter $op $options \
             $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
         if {$dest ne ""} {
@@ -344,6 +441,7 @@ proc ::search::runAll_ {w optionsCmd args} {
             -message [format [::tr SearchAllSkipped] $skipped]
       }
     } else {
+      set dbase [lindex $databases 0]
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
       lassign [::search::search_one_ $w $dbase $src_filter $op $options \
           $ignore_color_hack $o(-invert) $searchNew $o(-nativeOp)] \
@@ -389,8 +487,9 @@ proc ::search::runAll_ {w optionsCmd args} {
       # A single-database result is announced with ::notify::filter, which the
       # windows already listen to; only the all-databases label needs rewriting
       # here, because no one database's notification describes it.
-      if {$dbase eq "all"} { ::search::refresh_ $w }
+      if {[llength $databases] > 1} { ::search::refresh_ $w }
     }
+    ::search::reportOpenFailures_ $w $failed
   }
   return $report
 }
@@ -420,8 +519,10 @@ proc ::search::chunk_ {items width} {
 
 # ::search::runAllHits_
 #   Runs a read-only search over the database the window names and returns
-#   {hits searched}: the hits, each prefixed with the database it came from,
-#   and the databases that were searched. A database that was searched and left
+#   {hits searched failed}: the hits, each prefixed with the database it came
+#   from, the databases that were searched, and the files that could not be
+#   opened. A run that searched nothing is told apart by `searched` being empty,
+#   so a caller does not report its empty hit list as "no matches". A database that was searched and left
 #   no hit is in that list, so a window can say so. The search writes no filter,
 #   so there is nothing to publish and no temporary filter to make: it reads the
 #   filter the database already has.
@@ -430,17 +531,25 @@ proc ::search::runAllHits_ {w optionsCmd args} {
   # one hit, so the database can be put in front of each of them.
   array set o {-width 1}
   array set o $args
-  set dbase $::search::dbase_($w)
+  lassign [::search::resolveTarget_ $w] databases failed
   lassign [eval $optionsCmd] options
   set ::search::error_($w) ""
   set ::search::errorCode_($w) ""
   set hits {}
   set searched {}
 
+  # Every selected file failed to open: there is no handle to read, and the
+  # failures are named here - an empty handle would raise the generic search
+  # error instead.
+  if {![llength $databases]} {
+    ::search::reportOpenFailures_ $w $failed
+    return [list $hits $searched $failed]
+  }
+
   ::search::progress_ $w show
   try {
-    if {$dbase eq "all"} {
-      set skipped [::search::eachDatabase_ $w db {
+    if {[llength $databases] > 1} {
+      set skipped [::search::eachDatabase_ $w $databases db {
         set found [sc_filter search $db dbfilter {*}$options]
         foreach hit [::search::chunk_ $found $o(-width)] {
           lappend hits [list $db {*}$hit]
@@ -448,6 +557,7 @@ proc ::search::runAllHits_ {w optionsCmd args} {
         lappend searched $db
       }]
     } else {
+      set dbase [lindex $databases 0]
       set found [sc_filter search $dbase dbfilter {*}$options]
       foreach hit [::search::chunk_ $found $o(-width)] {
         lappend hits [list $dbase {*}$hit]
@@ -466,8 +576,9 @@ proc ::search::runAllHits_ {w optionsCmd args} {
     if {[dict get $opts -errorcode] ne $::ERROR::UserCancel} { ERROR::MessageBox }
   } finally {
     if {[winfo exists $w]} { ::search::progress_ $w hide }
+    ::search::reportOpenFailures_ $w $failed
   }
-  return [list $hits $searched]
+  return [list $hits $searched $failed]
 }
 
 

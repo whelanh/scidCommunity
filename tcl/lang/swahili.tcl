@@ -1616,6 +1616,50 @@ translate Z BoardSearch {Utafutaji wa Bodi}
 translate Z FilterOperation {Uendeshaji kwenye kichujio cha sasa:}
 translate Z SearchAllOpenDatabases {Hifadhidata zote wazi}
 translate Z SearchAllSkipped {Utafutaji ulisimamishwa baada ya hitilafu. %d hifadhidata huria haikutafutwa.}
+# ====== TODO To be translated ======
+translate Z SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate Z DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate Z SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate Z DBColumnName {Name}
+# ====== TODO To be translated ======
+translate Z DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate Z DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate Z DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate Z DBColumnFile {File}
+# ====== TODO To be translated ======
+translate Z DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate Z DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate Z DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate Z DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate Z DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate Z DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate Z DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate Z DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate Z DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate Z DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate Z DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate Z DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate Z DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate Z DBPresetDelete {Delete the preset "%s"?}
 translate Z SearchResultGone {Mchezo ambao matokeo haya yametoka kuwa haupo tena katika hifadhidata hiyo.}
 translate Z FilterAnd {NA (Zuia kichujio)}
 translate Z FilterOr {AU (Ongeza kwenye kichujio)}

@@ -102,6 +102,18 @@ struct scidBaseT {
 	bool isReadOnly() const { return fileMode_ == FMODE_ReadOnly; }
 	gamenumT numGames() const { return idx->GetNumGames(); }
 
+	/// What an open database costs in memory: the index is loaded whole, the
+	/// namebase is held for the life of the base, and every filter is one byte
+	/// per game. Reported by "sc_base memory" for the selector and the Switcher.
+	struct MemoryFootprint {
+		size_t index = 0;
+		size_t names = 0;
+		size_t filters = 0;
+		size_t sortCaches = 0;
+		size_t total() const { return index + names + filters + sortCaches; }
+	};
+	MemoryFootprint memoryFootprint() const;
+
 	/// Returns a vector of tag pairs containing extra information about the
 	/// database (type, description, autoload, etc..)
 	std::vector<std::pair<const char*, std::string>> getExtraInfo() const {

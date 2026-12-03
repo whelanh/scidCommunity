@@ -18,6 +18,7 @@
 
 #include "common.h"
 #include "dbasepool.h"
+#include "filebuf.h"
 #include "misc.h"
 #include "scidbase.h"
 #include "searchtournaments.h"
@@ -25,6 +26,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <filesystem>
 #include <map>
 #include <string>
 #include <string_view>
@@ -1026,6 +1028,125 @@ UI_res_t sc_base_player_elo(const scidBaseT& dbase, UI_handle_t ti, int argc,
 	return UI_Result(ti, OK, res);
 }
 
+/**
+ * describe_closed_database() - read what a closed database says about itself.
+ *
+ * A .si4 index starts with a fixed 182-byte header (magic, version, baseType,
+ * numGames, autoLoad, description) - see CodecSCID4::readIndexHeader.
+ * A .si5 index has no header at all: the game count is the file size divided by
+ * the 56-byte record size, and the description is the last NAME_INFO entry of
+ * the namebase. Both are read without opening the database, so the selector can
+ * list a folder of databases without paying for their indexes.
+ */
+static std::string scid5_description(std::filesystem::path namebase) {
+	std::string desc;
+	Filebuf nb;
+	if (nb.open_path(namebase, FMODE_ReadOnly) != OK) return desc;
+
+	std::string entry;
+	for (;;) {
+		auto ch = nb.sbumpc();
+		if (ch == Filebuf::traits_type::eof()) break;
+
+		// varint: length << 3 | type, little-endian 7-bit groups
+		uint64_t val = 0;
+		for (unsigned shift = 0;; shift += 7) {
+			auto byte = static_cast<uint8_t>(ch);
+			val |= static_cast<uint64_t>(byte & 127) << shift;
+			if (byte < 128) break;
+			ch = nb.sbumpc();
+			if (ch == Filebuf::traits_type::eof()) return desc;
+			if (shift > 56) return desc; // corrupt
+		}
+		auto type = static_cast<unsigned>(val & 0b111);
+		auto len = val >> 3;
+		if (len > (1u << 20)) return desc; // corrupt
+
+		if (type == 4) {
+			entry.resize(len);
+			if (nb.sgetn(entry.data(), len) != static_cast<std::streamsize>(len))
+				return desc;
+			constexpr std::string_view key = "description";
+			if (entry.size() >= key.size() &&
+			    entry.compare(0, key.size(), key) == 0)
+				desc = entry.substr(key.size());
+		} else if (nb.pubseekoff(len, std::ios::cur) < 0) {
+			return desc;
+		}
+	}
+	return desc;
+}
+
+static UI_res_t describe_closed_database(UI_handle_t ti, const char* filename) {
+	namespace fs = std::filesystem;
+	fs::path file(filename);
+	std::string ext = file.extension().string();
+	for (auto& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+
+	UI_List res(3);
+	if (ext == ".si4") {
+		Filebuf idx;
+		if (auto err = idx.open_path(file, FMODE_ReadOnly); err != OK)
+			return UI_Result(ti, err);
+
+		char magic[8];
+		if (idx.sgetn(magic, sizeof magic) != static_cast<std::streamsize>(sizeof magic))
+			return UI_Result(ti, ERROR_FileRead);
+		if (std::memcmp(magic, "Scid.si", sizeof magic) != 0)
+			return UI_Result(ti, ERROR_BadMagic);
+
+		idx.ReadTwoBytes();                  // version
+		idx.ReadFourBytes();                 // baseType
+		auto numGames = idx.ReadThreeBytes();
+		idx.ReadThreeBytes();                // autoload
+		char desc[108] = {};
+		if (idx.sgetn(desc, sizeof desc) != static_cast<std::streamsize>(sizeof desc))
+			return UI_Result(ti, ERROR_FileRead);
+
+		res.push_back("Scid4");
+		res.push_back(static_cast<unsigned long long>(numGames));
+		res.push_back(std::string(desc, strnlen(desc, sizeof desc - 1)));
+		return UI_Result(ti, OK, res);
+	}
+
+	if (ext == ".si5") {
+		Filebuf idx;
+		if (auto err = idx.open_path(file, FMODE_ReadOnly); err != OK)
+			return UI_Result(ti, err);
+		auto size = idx.pubseekoff(0, std::ios::end);
+		if (size < 0) return UI_Result(ti, ERROR_FileRead);
+		constexpr std::streamoff entrySize = 56;
+		if (size % entrySize != 0) return UI_Result(ti, ERROR_Corrupt);
+
+		res.push_back("Scid5");
+		res.push_back(static_cast<unsigned long long>(size / entrySize));
+		res.push_back(scid5_description(file.parent_path() /
+		                                (file.stem().string() + ".sn5")));
+		return UI_Result(ti, OK, res);
+	}
+
+	return UI_Result(ti, ERROR_BadArg,
+	                 "Usage: sc_base describe <file.si4|file.si5>");
+}
+
+/// What an open database costs in memory, as tag/value pairs so the caller can
+/// show the parts or just the total.
+static UI_res_t base_memory(scidBaseT* dbase, UI_handle_t ti) {
+	auto mem = dbase->memoryFootprint();
+	UI_List res(10);
+	res.push_back("index");
+	res.push_back(static_cast<unsigned long long>(mem.index));
+	res.push_back("names");
+	res.push_back(static_cast<unsigned long long>(mem.names));
+	res.push_back("filters");
+	res.push_back(static_cast<unsigned long long>(mem.filters));
+	res.push_back("sortCaches");
+	res.push_back(static_cast<unsigned long long>(mem.sortCaches));
+	res.push_back("total");
+	res.push_back(static_cast<unsigned long long>(mem.total()));
+	return UI_Result(ti, OK, res);
+}
+
 } // End of anonymous namespace
 
 //TODO: move this function here from tkscid.cpp
@@ -1040,10 +1161,10 @@ UI_res_t sc_base (UI_extra_t cd, UI_handle_t ti, int argc, const char ** argv)
 {
 	static const char * options [] = {
 	    "close",           "compact",         "copygames",
-	    "create",          "current",         "duplicates",
+	    "create",          "current",         "describe",        "duplicates",
 	    "export",          "extra",           "filename",        "gameflag",
 	    "gamelocation",    "gameslist",       "getGame",         "import",
-	    "import_nodup",    "inUse",           "isReadOnly",      "list",            "numGames",        "open",
+	    "import_nodup",    "inUse",           "isReadOnly",      "list",            "memory",          "numGames",        "open",
 	    "piecetrack",      "player_elo",      "slot",            "sortcache",       "stats",
 	    "strip",           "switch",          "taglist",         "tournaments",     "type",
 	    "gamesummary",
@@ -1051,10 +1172,10 @@ UI_res_t sc_base (UI_extra_t cd, UI_handle_t ti, int argc, const char ** argv)
 	};
 	enum {
 	    BASE_CLOSE,        BASE_COMPACT,      BASE_COPYGAMES,
-	    BASE_CREATE,       BASE_CURRENT,      BASE_DUPLICATES,
+	    BASE_CREATE,       BASE_CURRENT,      BASE_DESCRIBE,     BASE_DUPLICATES,
 	    BASE_EXPORT,       BASE_EXTRA,        BASE_FILENAME,     BASE_GAMEFLAG,
 	    BASE_GAMELOCATION, BASE_GAMESLIST,    BASE_GETGAME,      BASE_IMPORT,
-	    BASE_IMPORT_NODUP, BASE_INUSE,        BASE_ISREADONLY,   BASE_LIST,         BASE_NUMGAMES,     BASE_OPEN,
+	    BASE_IMPORT_NODUP, BASE_INUSE,        BASE_ISREADONLY,   BASE_LIST,         BASE_MEMORY,       BASE_NUMGAMES,     BASE_OPEN,
 	    BASE_PTRACK,       BASE_PLAYER_ELO,   BASE_SLOT,         BASE_SORTCACHE,    BASE_STATS,
 	    BASE_STRIP,        BASE_SWITCH,       BASE_TAGLIST,      BASE_TOURNAMENTS,  BASE_TYPE,
 	    BASE_GAMESUMMARY
@@ -1069,6 +1190,11 @@ UI_res_t sc_base (UI_extra_t cd, UI_handle_t ti, int argc, const char ** argv)
 
 	case BASE_CURRENT:
 		return sc_base_switch(0, ti);
+
+	case BASE_DESCRIBE:
+		if (argc != 3) return UI_Result(ti, ERROR_BadArg,
+		                                "Usage: sc_base describe <file.si4|file.si5>");
+		return describe_closed_database(ti, argv[2]);
 
 	case BASE_EXPORT:
 		return sc_base_export (cd, ti, argc, argv);
@@ -1133,6 +1259,11 @@ UI_res_t sc_base (UI_extra_t cd, UI_handle_t ti, int argc, const char ** argv)
 
 	case BASE_ISREADONLY:
 		return UI_Result(ti, OK, dbase->isReadOnly());
+
+	case BASE_MEMORY:
+		if (argc != 3) return UI_Result(ti, ERROR_BadArg,
+		                                "Usage: sc_base memory baseId");
+		return base_memory(dbase, ti);
 
 	case BASE_NUMGAMES:
 		return sc_base_numGames (dbase, ti, argc, argv);

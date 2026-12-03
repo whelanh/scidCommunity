@@ -242,8 +242,10 @@ checkEq "the many-game base imported" [sc_base numGames $manyId] 2100
 # base through its selector, which is what the user would do.
 set savedId $id
 set id $manyId
-set ::search::dbase_($w) $manyId
-set ::search::filter_($w) dbfilter
+# Point the window at the new base the way its selector does.
+set ::search::target_($w) [dict create kind databases \
+    paths [list [::dbselect::PathOf $manyId]]]
+::search::targetChanged_ $w
 # Two games in the filter, then a reset query the user cancels.
 checkEq "a filter to lose" [run "cql(:gamenumber 1 2) K"] 2
 rename ::progressCallBack ::search_cql_progress_
@@ -268,7 +270,9 @@ set id $savedId
 sc_base switch $id
 # The window searches the database its selector names, not whatever database is
 # current: point it back before the next checks.
-set ::search::dbase_($w) $id
+set ::search::target_($w) [dict create kind databases \
+    paths [list [::dbselect::PathOf $id]]]
+::search::targetChanged_ $w
 
 # ---------------------------------------------------------------------------
 # A Stop clicked during the final progress report. A search over fewer than

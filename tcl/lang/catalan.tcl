@@ -1651,6 +1651,50 @@ translate K BoardSearch {Escaquer de recerca}
 translate K FilterOperation {Operació al filtre actual:}
 translate K SearchAllOpenDatabases {Totes les bases de dades obertes}
 translate K SearchAllSkipped {La cerca es va aturar després d'un error. %d No s'han cercat bases de dades obertes.}
+# ====== TODO To be translated ======
+translate K SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate K DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate K SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate K DBColumnName {Name}
+# ====== TODO To be translated ======
+translate K DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate K DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate K DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate K DBColumnFile {File}
+# ====== TODO To be translated ======
+translate K DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate K DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate K DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate K DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate K DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate K DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate K DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate K DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate K DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate K DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate K DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate K DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate K DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate K DBPresetDelete {Delete the preset "%s"?}
 translate K SearchResultGone {La partida d'on prové aquest resultat ja no és en aquesta base de dades.}
 translate K FilterAnd {Y (Restringir filtre)}
 translate K FilterOr {O (Afegir al filtre)}

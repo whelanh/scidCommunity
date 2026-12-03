@@ -1631,6 +1631,50 @@ translate H BoardSearch {Állás keresése}
 translate H FilterOperation {Elvégzendõ mûvelet az aktuális szûrõn:}
 translate H SearchAllOpenDatabases {Minden nyitott adatbázis}
 translate H SearchAllSkipped {A keresés egy hiba után leállt. %d nyitott adatbázis(ok) keresése nem történt meg.}
+# ====== TODO To be translated ======
+translate H SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate H DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate H SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate H DBColumnName {Name}
+# ====== TODO To be translated ======
+translate H DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate H DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate H DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate H DBColumnFile {File}
+# ====== TODO To be translated ======
+translate H DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate H DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate H DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate H DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate H DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate H DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate H DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate H DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate H DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate H DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate H DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate H DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate H DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate H DBPresetDelete {Delete the preset "%s"?}
 translate H SearchResultGone {A játszma, amelyből ez az eredmény származik, már nincs ebben az adatbázisban.}
 translate H FilterAnd {ÉS (Szûrõ szûkítése)}
 translate H FilterOr {VAGY (Szûrõ bõvítése)}

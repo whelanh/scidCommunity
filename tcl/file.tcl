@@ -201,6 +201,22 @@ proc ::file::pgnIconKey {fname} {
   return $key
 }
 
+# ::file::TagPgnBase base fname
+#   Gives a PGN base its type tag: the icon remembered for that file, else the
+#   PGN default. The icon is a `type` extra tag, so it has to be set by whoever
+#   opens the file - the File menu and a search that opens a PGN both call this,
+#   and the database looks the same however it got here.
+proc ::file::TagPgnBase {base fname} {
+  set pgnIcon 3
+  set pgnKey [::file::pgnIconKey $fname]
+  if {[info exists ::numBaseTypeIcons] && [info exists ::pgnBaseType($pgnKey)]
+      && [string is integer -strict $::pgnBaseType($pgnKey)]
+      && $::pgnBaseType($pgnKey) >= 0 && $::pgnBaseType($pgnKey) < $::numBaseTypeIcons} {
+    set pgnIcon $::pgnBaseType($pgnKey)
+  }
+  catch { sc_base extra $base type $pgnIcon }
+}
+
 # True if the existing file "path" is also reachable under a differently-cased
 # name, i.e. it lives on a case-insensitive file system. Probes the file name
 # with its case flipped and checks that it is the same file (device + inode).
@@ -236,13 +252,7 @@ proc ::file::Open_ {fName } {
     if {$err} {
       ERROR::MessageBox "$fName\n"
     } else {
-      set pgnIcon 3
-      set pgnKey [::file::pgnIconKey "$fName"]
-      if {[info exists ::pgnBaseType($pgnKey)] && [string is integer -strict $::pgnBaseType($pgnKey)] \
-          && $::pgnBaseType($pgnKey) >= 0 && $::pgnBaseType($pgnKey) < $::numBaseTypeIcons} {
-        set pgnIcon $::pgnBaseType($pgnKey)
-      }
-      catch { sc_base extra $::file::lastOpened type $pgnIcon }
+      ::file::TagPgnBase $::file::lastOpened "$fName"
     }
   } elseif {"$ext" == ".epd"} {
     # EPD file: open in dedicated EPD editor window.

@@ -1,0 +1,743 @@
+###
+### dbselect.tcl: choose the databases a search runs on.
+###
+### The selector lists every database the program can find - the ones already
+### open, whatever their location, plus every .si4/.si5 under the bases folder -
+### and lets one or more of them be chosen for a search. A database that is not
+### open is opened when the search runs, not while the list is being read, so
+### browsing the folder costs nothing.
+###
+
+namespace eval ::dbselect {
+    # The dialog's model while it is open: path -> record, and path -> 1.
+    variable rows {}
+    variable selected
+    variable targetVar ""
+    variable afterCommand ""
+    variable win .dbselect
+}
+
+# Saved selections and the last one used. These are restored from the options
+# file, which options.tcl loads before this file is sourced: a "variable
+# presets {}" here would overwrite what was restored, and every preset would
+# vanish on the next start. options.store sets the default only when nothing
+# was restored.
+::options.store ::dbselect::presets
+::options.store ::dbselect::lastSelection
+
+# The check column: two 13x13 PNGs, transparent around the box so they sit on
+# any theme's row colour.
+set ::dbselect::imgOff [image create photo -format png -data [binary decode base64 {
+iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAAIElEQVR42mNgIBc0NDT8JxajaCLW8FFNQ1ATySmCVAAASPNj2VXlqWEAAAAASUVORK5CYII=
+}]]
+set ::dbselect::imgOn [image create photo -format png -data [binary decode base64 {
+iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAYAAABy6+R8AAAANUlEQVR42mNgIBc49Jz4TywehJpAgCRNMIBTE7IkNg04NcEUYdOA03nIgKSAwKVhgOKJVAAAsd1LSXrQu7kAAAAASUVORK5CYII=
+}]]
+
+# ::dbselect::CanonKey path
+#   Identity of a database file. Open databases and folder entries are matched
+#   through it, so a database that is open *and* sits in the bases folder is one
+#   row, not two. Windows paths are case-insensitive.
+proc ::dbselect::CanonKey {path} {
+    if {$path eq ""} { return "<clipbase>" }
+    # "<clipbase>" and "<memory:N>" are identities, not files.
+    if {[string index $path 0] eq "<"} { return $path }
+    set key [file normalize $path]
+    # Fold where the file system folds: always on Windows, and on other systems
+    # only when the file's volume ignores case (macOS APFS can be either way).
+    if {$::tcl_platform(platform) eq "windows"
+            || ([llength [info commands ::file::caseInsensitiveFile]]
+                && [::file::caseInsensitiveFile $key])} {
+        set key [string tolower $key]
+    }
+    return $key
+}
+
+# ::dbselect::PathOf base
+#   The identity a selection uses for an open database: its file path,
+#   "<clipbase>" for the clipbase, or "<memory:N>" for any other in-memory
+#   database - the memory codec has no filename, so the handle is what tells
+#   them apart.
+proc ::dbselect::PathOf {base} {
+    set file [sc_base filename $base]
+    if {$file ne "<clipbase>"} { return $file }
+    if {$base == [sc_info clipbase]} { return "<clipbase>" }
+    return "<memory:$base>"
+}
+
+# ::dbselect::Bytes n
+#   A memory figure for a human: "0 B", "640 KB", "180 MB", "1.2 GB".
+proc ::dbselect::Bytes {n} {
+    if {$n < 1024} { return "$n B" }
+    if {$n < 1024 * 1024} { return "[expr {$n / 1024}] KB" }
+    if {$n < 1024 * 1024 * 1024} {
+        return "[format %.1f [expr {$n / (1024.0 * 1024)}]] MB"
+    }
+    return "[format %.1f [expr {$n / (1024.0 * 1024 * 1024)}]] GB"
+}
+
+# ::dbselect::FormatForFile path
+#   The sc_base type a file is opened with, or "" when the extension is unknown.
+proc ::dbselect::FormatForFile {path} {
+    switch -- [string tolower [file extension $path]] {
+        .si4 { return SCID4 }
+        .si5 { return SCID5 }
+        .pgn { return PGN }
+        ""   { return SCID5 }
+    }
+    return ""
+}
+
+# ::dbselect::FormatLabel path
+proc ::dbselect::FormatLabel {path} {
+    switch -- [string tolower [file extension $path]] {
+        .si4 { return "Scid 4" }
+        .si5 { return "Scid 5" }
+        .pgn { return "PGN" }
+    }
+    return ""
+}
+
+# ::dbselect::BasesDir
+#   The folder the selector scans for databases, or "" when the program has no
+#   bases folder (a test harness, a stripped install): the open databases are
+#   still listed.
+proc ::dbselect::BasesDir {} {
+    if {[info exists ::scidBasesDir] && $::scidBasesDir ne ""} { return $::scidBasesDir }
+    return ""
+}
+
+# ::dbselect::Folder path
+#   Where a database sits, relative to the bases folder when it is inside it.
+proc ::dbselect::Folder {path} {
+    set dir [file dirname [file normalize $path]]
+    set base [::dbselect::BasesDir]
+    if {$base eq ""} { return $dir }
+    set base [file normalize $base]
+    if {$dir eq $base} { return "bases/" }
+    if {[string first "$base[file separator]" $dir] == 0} {
+        return "bases/[string range $dir [expr {[string length $base] + 1}] end]/"
+    }
+    return $dir
+}
+
+# ::dbselect::Scan dir ?depth?
+#   Every Scid database and PGN database under dir: this folder and, one level
+#   down, its subfolders. Hidden directories are skipped. Rows are keyed by
+#   CanonKey, because a case-insensitive file system finds the same file twice.
+#   The folder is read once and the extension compared folded: a case-sensitive
+#   file system has games.Pgn and GAMES.SI5 as well as games.pgn.
+proc ::dbselect::Scan {dir {depth 1}} {
+    set found {}
+    if {![file isdirectory $dir]} { return $found }
+    foreach f [glob -nocomplain -directory $dir *] {
+        if {![file isfile $f]} { continue }
+        switch -- [string tolower [file extension $f]] {
+            .si4 - .si5 - .pgn {
+                dict set found [::dbselect::CanonKey $f] $f
+            }
+        }
+    }
+    set out [lsort -dictionary [dict values $found]]
+    if {$depth > 0} {
+        foreach sub [lsort -dictionary [glob -nocomplain -directory $dir -types d *]] {
+            if {[string index [file tail $sub] 0] eq "."} { continue }
+            set out [concat $out [::dbselect::Scan $sub [expr {$depth - 1}]]]
+        }
+    }
+    return $out
+}
+
+# ::dbselect::ExtraValue base tag
+#   A tag of an open database's extra info, or "".
+proc ::dbselect::ExtraValue {base tag} {
+    foreach {name value} [sc_base extra $base] {
+        if {$name eq $tag} { return $value }
+    }
+    return ""
+}
+
+# ::dbselect::Stem path
+proc ::dbselect::Stem {path} {
+    return [file rootname [file tail $path]]
+}
+
+# ::dbselect::Available
+#   Every row the selector can show, as a dict path -> record. The record holds
+#   name, file, folder, format, games, memory, open (base handle or 0) and mem
+#   ("measure" for an open database, "estimate" for a closed one).
+proc ::dbselect::Available {} {
+    variable rows
+    set rows {}
+
+    # Open databases first, so an open one is never shadowed by a folder row.
+    foreach base [sc_base list] {
+        set path [::dbselect::PathOf $base]
+        set key [::dbselect::CanonKey $path]
+        set file $path
+        if {$key eq "<clipbase>"} {
+            set name [::tr clipbase]
+            set fmt "memory"
+            set folder ""
+        } elseif {[string match "<memory:*>" $key]} {
+            set name [format "%s %s" [::tr Database] $base]
+            set fmt "memory"
+            set folder ""
+        } else {
+            set name [::dbselect::ExtraValue $base description]
+            if {$name eq ""} { set name [::dbselect::Stem $file] }
+            set fmt [::dbselect::FormatLabel $file]
+            set folder [::dbselect::Folder $file]
+        }
+        array set mem [sc_base memory $base]
+        dict set rows $key [dict create \
+            path [expr {$key eq "<clipbase>" ? "<clipbase>" : $file}] \
+            name $name file $file folder $folder format $fmt \
+            games [sc_base numGames $base] memory $mem(total) \
+            open $base source measure]
+    }
+
+    # Then the bases folder: games and description come from the file itself.
+    foreach path [::dbselect::Scan [::dbselect::BasesDir]] {
+        set key [::dbselect::CanonKey $path]
+        if {[dict exists $rows $key]} { continue }
+        if {[catch {sc_base describe $path} described]} {
+            # PGN bases carry no index to read before they are opened: the
+            # format comes from the file name, the game count is unknown.
+            set fmt [::dbselect::FormatLabel $path]
+            set games ""
+            set desc ""
+            set memory ""
+        } else {
+            lassign $described fmt games desc
+            set fmt [string map {Scid4 "Scid 4" Scid5 "Scid 5"} $fmt]
+            set memory [expr {$games * 56}]
+        }
+        set name [expr {$desc eq "" ? [::dbselect::Stem $path] : $desc}]
+        dict set rows $key [dict create \
+            path $path name $name file $path \
+            folder [::dbselect::Folder $path] format $fmt \
+            games $games memory $memory open 0 source estimate]
+    }
+    return $rows
+}
+
+# ::dbselect::Summary selection
+#   One line saying what a search will run on.
+proc ::dbselect::Summary {selection} {
+    set paths [expr {[dict exists $selection paths] ? [dict get $selection paths] : {}}]
+    set n [llength $paths]
+    if {$n == 0} { return [::tr DBSelectNone] }
+
+    set closed 0
+    foreach path $paths {
+        if {![::dbselect::IsOpen $path]} { incr closed }
+    }
+    if {$n == 1} {
+        set name [::dbselect::NameOf [lindex $paths 0]]
+        if {$closed} { return [format [::tr DBSelectOneClosed] $name] }
+        return [format [::tr DBSelectOne] $name [::dbselect::HandleForPath [lindex $paths 0]]]
+    }
+    return [format [::tr DBSelectMany] $n $closed]
+}
+
+# ::dbselect::NameOf path
+proc ::dbselect::NameOf {path} {
+    if {$path eq "<clipbase>"} { return [::tr clipbase] }
+    if {[string match "<memory:*>" $path]} {
+        return [format "%s %s" [::tr Database] [string range $path 8 end-1]]
+    }
+    if {[catch {sc_base describe $path} described]} {
+        return [::dbselect::Stem $path]
+    }
+    set desc [lindex $described 2]
+    return [expr {$desc eq "" ? [::dbselect::Stem $path] : $desc}]
+}
+
+# ::dbselect::HandleForPath path
+#   The open handle of a database, or 0. Matching goes through CanonKey so a
+#   path that differs only in spelling still finds its database.
+proc ::dbselect::HandleForPath {path} {
+    if {[string match "<memory:*>" $path]} {
+        set base [string range $path 8 end-1]
+        if {[string is integer -strict $base] && [sc_base inUse $base]} { return $base }
+        return 0
+    }
+    set key [::dbselect::CanonKey $path]
+    foreach base [sc_base list] {
+        if {[::dbselect::CanonKey [::dbselect::PathOf $base]] eq $key} { return $base }
+    }
+    return 0
+}
+
+proc ::dbselect::IsOpen {path} {
+    return [expr {[::dbselect::HandleForPath $path] > 0}]
+}
+
+# ::dbselect::Resolve selection
+#   The open handles a search needs, opening the databases that are not open.
+#   Returns {ids {...} failed {...}}. The current database is put back after the
+#   opens (sc_base open switches to what it opened) and the base menu refreshed.
+proc ::dbselect::Resolve {selection} {
+    set ids {}
+    set failed {}
+    set paths [expr {[dict exists $selection paths] ? [dict get $selection paths] : {}}]
+    if {![llength $paths]} { return [dict create ids $ids failed $failed] }
+
+    set current [sc_base current]
+    set opened 0
+    foreach path $paths {
+        set base [::dbselect::HandleForPath $path]
+        if {$base > 0} { lappend ids $base; continue }
+        if {$path eq "<clipbase>"} { lappend ids [sc_info clipbase]; continue }
+        set type [::dbselect::FormatForFile $path]
+        if {$type eq "" || ![file readable $path]} {
+            if {![file isdirectory $path]} { lappend failed $path; continue }
+            lappend failed $path
+            continue
+        }
+        if {[catch {sc_base open $type $path} result]} {
+            # A namebase that lost names opens anyway and reports the handle as
+            # the result of the error; the File menu treats that as a success,
+            # so a search must search that database rather than fail it.
+            if {$::errorCode eq $::ERROR::NameDataLoss
+                    && [string is integer -strict $result] && $result > 0} {
+                set base $result
+            } else {
+                lappend failed $path
+                continue
+            }
+        } else {
+            set base $result
+        }
+        if {$type eq "PGN" && [llength [info commands ::file::TagPgnBase]]} {
+            # A PGN opened here must look like one opened from the File menu:
+            # same type tag, same icon in the Switcher.
+            ::file::TagPgnBase $base $path
+        }
+        incr opened
+        lappend ids $base
+    }
+
+    if {$opened > 0} {
+        # Opening a database made it current; the user's place is where it was.
+        catch {sc_base switch $current}
+        catch {menuUpdateBases}
+        catch {::notify::DatabaseChanged}
+    }
+    return [dict create ids $ids failed $failed]
+}
+
+# ::dbselect::LastOrDefault
+#   The selection a new search window starts from: the last one used, or the
+#   current database.
+proc ::dbselect::LastOrDefault {} {
+    set last $::dbselect::lastSelection
+    if {[dict exists $last paths] && [llength [dict get $last paths]]} {
+        return $last
+    }
+    return [dict create kind databases paths [list [::dbselect::PathOf [sc_base current]]]]
+}
+
+# ::dbselect::DurablePaths paths
+#   The paths of a selection that still mean the same thing after a restart. An
+#   in-memory database is identified by its slot and nothing else, so a saved
+#   "<memory:5>" would name whatever database holds slot 5 in the next session.
+#   It is left out of what is remembered; the Clipbase has its own identity and
+#   stays.
+proc ::dbselect::DurablePaths {paths} {
+    set out {}
+    foreach path $paths {
+        if {[string match "<memory:*>" $path]} { continue }
+        lappend out $path
+    }
+    return $out
+}
+
+# ::dbselect::PresetNames
+proc ::dbselect::PresetNames {} {
+    return [lsort -dictionary [dict keys $::dbselect::presets]]
+}
+
+# ::dbselect::PresetApply name
+#   Tick the databases of a preset (paths that no longer exist are skipped).
+proc ::dbselect::PresetApply {name} {
+    variable selected
+    variable rows
+    if {![dict exists $::dbselect::presets $name]} { return }
+    array unset selected
+    foreach path [dict get $::dbselect::presets $name] {
+        set key [::dbselect::CanonKey $path]
+        if {[dict exists $rows $key]} { set selected($key) 1 }
+    }
+    ::dbselect::Redraw
+}
+
+# ::dbselect::DefaultPresetName paths
+#   The databases' names joined with " + ", in the order given: the name a new
+#   preset starts with.
+proc ::dbselect::DefaultPresetName {paths} {
+    set names {}
+    foreach path $paths { lappend names [::dbselect::NameOf $path] }
+    return [join $names " + "]
+}
+
+# ::dbselect::SelectedKeys
+#   Checked rows in display order.
+proc ::dbselect::SelectedKeys {} {
+    set keys {}
+    foreach key [::dbselect::RowKeys] {
+        if {[info exists ::dbselect::selected($key)]} { lappend keys $key }
+    }
+    return $keys
+}
+
+proc ::dbselect::RowKeys {} {
+    variable rows
+    set keys [dict keys $rows]
+    return [lsort -dictionary -command ::dbselect::CompareRows $keys]
+}
+
+proc ::dbselect::CompareRows {a b} {
+    set na [string tolower [dict get $::dbselect::rows $a name]]
+    set nb [string tolower [dict get $::dbselect::rows $b name]]
+    set cmp [string compare $na $nb]
+    if {$cmp != 0} { return $cmp }
+    # Same name: a Scid 4 and a Scid 5 of the same database are two files.
+    return [string compare [dict get $::dbselect::rows $a file] [dict get $::dbselect::rows $b file]]
+}
+
+# ::dbselect::Open varName ?-parent window? ?-command script?
+#   The selector. On OK it writes a selection dict to varName:
+#       {kind databases paths {<path> ...}}
+#   and then runs -command, so the window that owns the target can redraw what
+#   it says. -parent makes the dialog a transient of that window: it stays in
+#   front of it instead of burying it, and hands the focus back when it closes.
+proc ::dbselect::Open {varName args} {
+    variable win
+    variable rows
+    variable selected
+    array set o {-parent "" -command ""}
+    array set o $args
+    if {[winfo exists $win]} { destroy $win }
+
+    set ::dbselect::targetVar $varName
+    set ::dbselect::afterCommand $o(-command)
+    set rows [::dbselect::Available]
+    array unset selected
+
+    set current [uplevel #0 [list set $varName]]
+    if {[dict exists $current paths]} {
+        foreach path [dict get $current paths] {
+            set key [::dbselect::CanonKey $path]
+            if {[dict exists $rows $key]} { set selected($key) 1 }
+        }
+    }
+
+    ::win::createDialog $win
+    wm title $win "scidCommunity: [::tr DBSelectTitle]"
+    wm minsize $win 720 380
+    if {$o(-parent) ne "" && [winfo exists $o(-parent)]} {
+        bind $win <Destroy> [list ::dbselect::AfterClose $o(-parent)]
+    }
+
+    set nb [ttk::notebook $win.nb -padding 4]
+    pack $nb -fill both -expand 1
+
+    set tab [ttk::frame $nb.databases -padding 6]
+    $nb add $tab -text [::tr SelectDatabases]
+
+    # Presets of database selections -------------------------------------------------
+    ttk::frame $tab.preset
+    ttk::label $tab.preset.label -text [::tr SelectDBPreset]
+    ttk::combobox $tab.preset.combo -state readonly -width 32 \
+        -values [::dbselect::PresetNames]
+    ttk::button $tab.preset.save -text "[::tr Save]…" \
+        -command ::dbselect::PromptSavePreset
+    ttk::button $tab.preset.delete -text [::tr Delete] \
+        -command ::dbselect::PromptDeletePreset
+    pack $tab.preset.label -side left
+    pack $tab.preset.combo -side left -padx 4
+    pack $tab.preset.save -side left -padx 2
+    pack $tab.preset.delete -side left
+    grid $tab.preset -row 0 -column 0 -columnspan 2 -sticky ew -pady {0 6}
+
+    # One tree: open and not open together, keyed by file -----------------------------
+    ttk::treeview $tab.tree -show {tree headings} -selectmode none \
+        -columns {name status games memory file folder} -height 14
+    set tv $tab.tree
+    $tv heading #0 -text ""
+    $tv column #0 -width 26 -stretch 0
+    $tv heading name -text [::tr DBColumnName]
+    $tv column name -width 200 -stretch 1
+    $tv heading status -text [::tr DBColumnStatus]
+    $tv column status -width 150 -stretch 0
+    $tv heading games -text [::tr DBColumnGames]
+    $tv column games -width 90 -stretch 0 -anchor e
+    $tv heading memory -text [::tr DBColumnMemory]
+    $tv column memory -width 90 -stretch 0 -anchor e
+    $tv heading file -text [::tr DBColumnFile]
+    $tv column file -width 200 -stretch 0
+    $tv heading folder -text [::tr DBColumnFolder]
+    $tv column folder -width 110 -stretch 0
+    ttk::scrollbar $tab.ys -orient vertical -command [list $tv yview]
+    $tv configure -yscrollcommand [list $tab.ys set]
+    grid $tv -row 1 -column 0 -sticky nsew
+    grid $tab.ys -row 1 -column 1 -sticky ns
+    grid rowconfigure $tab 1 -weight 1
+    grid columnconfigure $tab 0 -weight 1
+
+    bind $tv <Button-1> { ::dbselect::Click %x %y }
+    bind $tv <space> { ::dbselect::ToggleFocus; break }
+    bind $tv <Return> { ::dbselect::Accept }
+
+    # Footer ---------------------------------------------------------------------------
+    set foot [ttk::frame $win.foot -padding {0 6 0 0}]
+    pack $foot -fill x
+    ttk::button $foot.allopen -text [::tr SearchAllOpenDatabases] \
+        -command ::dbselect::SelectAllOpen
+    ttk::button $foot.clear -text [::tr Clear] -command ::dbselect::ClearSelection
+    ttk::label $foot.count -text "" -anchor w
+    ttk::button $foot.cancel -text [::tr Cancel] -command [list destroy $win]
+    ttk::button $foot.ok -text OK -command ::dbselect::Accept
+    pack $foot.allopen $foot.clear -side left -padx {0 4}
+    pack $foot.count -side left -padx 8
+    pack $foot.ok $foot.cancel -side right -padx {4 0}
+
+    bind $win <Escape> [list destroy $win]
+    bind $tab.preset.combo <<ComboboxSelected>> {
+        ::dbselect::PresetApply [%W get]
+    }
+
+    ::dbselect::Redraw
+    if {$o(-parent) ne "" && [winfo exists $o(-parent)]} {
+        # A transient dialog on its owner: it opens over the window that asked
+        # for it, and closing it does not leave that window buried.
+        wm transient $win $o(-parent)
+        ::tk::PlaceWindow $win widget $o(-parent)
+    } else {
+        ::tk::PlaceWindow $win widget .
+    }
+    focus $tv
+    grab $win
+}
+
+# ::dbselect::AfterClose parent
+#   The dialog went away - OK or Cancel. The window that owns the selection
+#   gets the focus back, whether or not the selection changed.
+proc ::dbselect::AfterClose {parent} {
+    if {[winfo exists $parent]} {
+        catch {raise $parent}
+        catch {focus -force $parent}
+    }
+}
+
+# ::dbselect::Redraw
+#   Rebuild the rows from the model: checkbox image, then the columns.
+proc ::dbselect::Redraw {} {
+    variable win
+    variable rows
+    set tv $win.nb.databases.tree
+    if {![winfo exists $tv]} { return }
+    # A tick redraws the whole list. Keep the row the keyboard is on and the
+    # scroll position: otherwise Space ticks one row and the focus is gone.
+    set keepFocus [$tv focus]
+    set keepView {}
+    catch { set keepView [$tv yview] }
+    $tv delete [$tv children {}]
+
+    set selectedCount 0
+    set closedCount 0
+    foreach key [::dbselect::RowKeys] {
+        set rec [dict get $rows $key]
+        set on [info exists ::dbselect::selected($key)]
+        if {$on} {
+            incr selectedCount
+            if {![dict get $rec open]} { incr closedCount }
+        }
+        set open [dict get $rec open]
+        set status [expr {$open
+            ? [format [::tr DBStatusOpen] $open]
+            : [::tr DBStatusClosed]}]
+        # A PGN base is not read before it is opened, so its game count and
+        # memory are unknown: an empty cell, not a zero that reads as empty.
+        set games [dict get $rec games]
+        set gamesText [expr {$games eq "" ? "" : [::utils::thousands $games 100000]}]
+        set mem ""
+        if {[dict get $rec memory] ne ""} {
+            set mem [::dbselect::Bytes [dict get $rec memory]]
+            if {[dict get $rec source] eq "estimate"} { set mem "\u2248 $mem" }
+        }
+        set file [dict get $rec file]
+        if {[dict get $rec format] eq "memory"} {
+            set file [expr {$file eq "<clipbase>" ? [::tr clipbase] : "-"}]
+        } else {
+            set file "[file tail $file]  ([dict get $rec format])"
+        }
+        $tv insert {} end -id $key -image [expr {$on ? $::dbselect::imgOn : $::dbselect::imgOff}] \
+            -values [list [dict get $rec name] $status \
+                        $gamesText $mem $file [dict get $rec folder]]
+    }
+
+    set text [expr {$selectedCount == 0
+        ? [::tr DBSelectNone]
+        : [format [::tr DBSelectPicked] $selectedCount $closedCount]}]
+    $win.foot.count configure -text $text
+    $win.foot.ok configure -state [expr {$selectedCount ? "normal" : "disabled"}]
+    if {$keepFocus ne "" && [lsearch -exact [$tv children {}] $keepFocus] >= 0} {
+        $tv focus $keepFocus
+    }
+    if {[llength $keepView] == 2} {
+        catch { eval [list $tv yview] $keepView }
+    }
+}
+
+proc ::dbselect::Toggle {key} {
+    if {[info exists ::dbselect::selected($key)]} {
+        unset ::dbselect::selected($key)
+    } else {
+        set ::dbselect::selected($key) 1
+    }
+    ::dbselect::Redraw
+}
+
+proc ::dbselect::ToggleFocus {} {
+    set tv $::dbselect::win.nb.databases.tree
+    set key [$tv focus]
+    if {$key ne ""} { ::dbselect::Toggle $key }
+}
+
+proc ::dbselect::Click {x y} {
+    set tv $::dbselect::win.nb.databases.tree
+    set key [$tv identify row $x $y]
+    if {$key eq ""} { return }
+    ::dbselect::Toggle $key
+}
+
+proc ::dbselect::SelectAllOpen {} {
+    variable rows
+    variable selected
+    array unset selected
+    foreach key [dict keys $rows] {
+        if {[dict get $rows $key open]} { set selected($key) 1 }
+    }
+    ::dbselect::Redraw
+}
+
+proc ::dbselect::ClearSelection {} {
+    array unset ::dbselect::selected
+    ::dbselect::Redraw
+}
+
+# ::dbselect::Accept
+#   Write the selection to the caller's variable, remember it as the default,
+#   close, and tell the caller the selection changed.
+proc ::dbselect::Accept {} {
+    variable win
+    variable rows
+    set paths {}
+    foreach key [::dbselect::SelectedKeys] {
+        lappend paths [dict get $rows $key path]
+    }
+    if {![llength $paths]} { return }
+    set selection [dict create kind databases paths $paths]
+    # What is remembered is what still names the same databases next session.
+    set remembered [::dbselect::DurablePaths $paths]
+    set ::dbselect::lastSelection [expr {[llength $remembered]
+        ? [dict create kind databases paths $remembered]
+        : [dict create kind databases paths {}]}]
+    uplevel #0 [list set $::dbselect::targetVar $selection]
+    # Read before the window is destroyed: the <Destroy> binding runs first.
+    set cmd $::dbselect::afterCommand
+    set ::dbselect::afterCommand ""
+    destroy $win
+    if {$cmd ne ""} { uplevel #0 $cmd }
+    return
+}
+
+# ::dbselect::PromptSavePreset
+#   Ask for a name - prefilled with the selected databases - and store the
+#   selection under it. Saving under an existing name replaces it.
+proc ::dbselect::PromptSavePreset {} {
+    if {![llength [::dbselect::SelectedKeys]]} { return }
+
+    set d .dbselect_save
+    if {[winfo exists $d]} { destroy $d }
+    ::win::createDialog $d
+    wm resizable $d 0 0
+    ::setTitle $d [::tr SavePreset]
+
+    ttk::label $d.label -text [::tr PresetName] -anchor w
+    ttk::entry $d.entry -width 46
+    $d.entry insert 0 [::dbselect::DefaultPresetName [::dbselect::SelectedPaths]]
+    ttk::label $d.note -text "" -anchor w
+    ttk::label $d.hint -text [::tr DBPresetHint] -anchor w -justify left \
+        -wraplength 420
+
+    pack $d.label -fill x -padx 10 -pady {10 2}
+    pack $d.entry -fill x -padx 10
+    pack $d.note -fill x -padx 10 -pady {4 0}
+    pack $d.hint -fill x -padx 10 -pady {4 0}
+
+    # Say so while the name would replace a saved preset, before Save is pressed.
+    set note $d.note
+    proc ::dbselect::UpdateReplaceNote {entry note} {
+        if {[dict exists $::dbselect::presets [$entry get]]} {
+            $note configure -text [::tr DBPresetReplace]
+        } else {
+            $note configure -text ""
+        }
+    }
+    bind $d.entry <KeyRelease> [list ::dbselect::UpdateReplaceNote $d.entry $note]
+    ::dbselect::UpdateReplaceNote $d.entry $note
+
+    dialogbutton $d.cancel -text [::tr Cancel] -command [list destroy $d]
+    dialogbutton $d.ok -text [::tr Save] -command [list ::dbselect::SavePreset $d]
+    ::packdlgbuttons $d.ok $d.cancel
+
+    bind $d.entry <Return> [list $d.ok invoke]
+    bind $d <Escape> [list $d.cancel invoke]
+    focus $d.entry
+    grab $d
+    ::tk::PlaceWindow $d widget .
+}
+
+# ::dbselect::SavePreset dialog
+#   Store the current selection under the dialog's name and select it in the
+#   combo. An existing preset of that name is replaced.
+proc ::dbselect::SavePreset {d} {
+    set name [$d.entry get]
+    if {$name eq ""} { return }
+    # A preset is read back in another session: an in-memory member would name a
+    # different database there, so only durable paths are stored.
+    set paths [::dbselect::DurablePaths [::dbselect::SelectedPaths]]
+    if {![llength $paths]} { return }
+    dict set ::dbselect::presets $name $paths
+    set combo $::dbselect::win.nb.databases.preset.combo
+    $combo configure -values [::dbselect::PresetNames]
+    $combo set $name
+    destroy $d
+}
+
+# ::dbselect::SelectedPaths
+proc ::dbselect::SelectedPaths {} {
+    set paths {}
+    foreach key [::dbselect::SelectedKeys] {
+        lappend paths [dict get $::dbselect::rows $key path]
+    }
+    return $paths
+}
+
+# ::dbselect::PromptDeletePreset
+#   Delete the preset shown in the combo, after asking.
+proc ::dbselect::PromptDeletePreset {} {
+    set combo $::dbselect::win.nb.databases.preset.combo
+    set name [$combo get]
+    if {$name eq "" || ![dict exists $::dbselect::presets $name]} { return }
+    set answer [tk_messageBox -parent $::dbselect::win -type yesno -icon question \
+        -title [::tr Delete] -message [format [::tr DBPresetDelete] $name]]
+    if {$answer ne "yes"} { return }
+    dict unset ::dbselect::presets $name
+    $combo configure -values [::dbselect::PresetNames]
+    $combo set ""
+}

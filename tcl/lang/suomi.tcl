@@ -1662,6 +1662,50 @@ translate U BoardSearch {Asemahaku}
 translate U FilterOperation {Operaatio nykyiselle suodattimelle:}
 translate U SearchAllOpenDatabases {Kaikki avoimet tietokannat}
 translate U SearchAllSkipped {Haku lopetettiin virheen jälkeen. %d avointa tietokantaa ei haettu.}
+# ====== TODO To be translated ======
+translate U SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate U DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate U SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate U DBColumnName {Name}
+# ====== TODO To be translated ======
+translate U DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate U DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate U DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate U DBColumnFile {File}
+# ====== TODO To be translated ======
+translate U DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate U DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate U DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate U DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate U DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate U DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate U DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate U DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate U DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate U DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate U DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate U DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate U DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate U DBPresetDelete {Delete the preset "%s"?}
 translate U SearchResultGone {Peli, josta tämä tulos on peräisin, ei ole enää tässä tietokannassa.}
 translate U FilterAnd {AND (rajoita suodatinta)}
 translate U FilterOr {OR (Lisää suodattimeen)}

@@ -196,6 +196,18 @@ void scidBaseT::Close() {
 	lock_.reset();
 }
 
+scidBaseT::MemoryFootprint scidBaseT::memoryFootprint() const {
+	MemoryFootprint res;
+	if (!inUse) return res;
+
+	res.index = idx->memory();
+	res.names = nb_->memory();
+	res.filters = dbFilter->memory() + treeFilter->memory() + all_filter_.memory();
+	for (auto const& f : filters_) res.filters += f.second->memory();
+	for (auto const& sc : sortCaches_) res.sortCaches += sc.second->memory();
+	return res;
+}
+
 void scidBaseT::clear() {
 	if (stats_ != nullptr) {
 		delete stats_;

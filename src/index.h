@@ -72,6 +72,9 @@ public:
         return static_cast<gamenumT>(entries_.size());
     }
 
+    /// Bytes held by the in-memory index (the whole index is loaded).
+    size_t memory() const { return entries_.size() * sizeof(IndexEntry); }
+
     void addEntry(const IndexEntry& ie) {
         entries_.push_back(ie);
     }

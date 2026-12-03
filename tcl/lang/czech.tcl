@@ -1628,6 +1628,50 @@ translate C BoardSearch {Hledat pozici}
 translate C FilterOperation {Operace s aktulnm filtrem:}
 translate C SearchAllOpenDatabases {Všechny otevřené databáze}
 translate C SearchAllSkipped {Hledání se po chybě zastavilo. %d otevřené databáze nebyly prohledány.}
+# ====== TODO To be translated ======
+translate C SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate C DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate C SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate C DBColumnName {Name}
+# ====== TODO To be translated ======
+translate C DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate C DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate C DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate C DBColumnFile {File}
+# ====== TODO To be translated ======
+translate C DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate C DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate C DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate C DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate C DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate C DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate C DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate C DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate C DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate C DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate C DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate C DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate C DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate C DBPresetDelete {Delete the preset "%s"?}
 translate C SearchResultGone {Partie, ze které tento výsledek pochází, už v této databázi není.}
 translate C FilterAnd {A (Omezit filtr)}
 translate C FilterOr {NEBO (Pidat k filtru)}

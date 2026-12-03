@@ -99,7 +99,7 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	bind $w <Alt-s> "$w.buttons.search invoke"
 	bind $w <<NotifyFilter>> [list apply {{w} {
 		lassign %d dbase filter
-		if {$dbase eq $::search::dbase_($w) && $filter eq $::search::filter_($w)} {
+		if {[lsearch -exact $::search::dbase_($w) $dbase] != -1 && $filter eq $::search::filter_($w)} {
 			::search::refresh_ $w
 		}
 	}} $w]
@@ -155,7 +155,7 @@ proc ::search::CloseAll {} {
 
 proc ::search::DatabaseModified {dbase} {
 	foreach {w w_base} [array get ::search::dbase_] {
-		if {$dbase == $w_base} {
+		if {[lsearch -exact $w_base $dbase] != -1} {
 			::search::refresh_ $w
 		}
 	}
@@ -169,12 +169,12 @@ proc ::search::refresh_ {w} {
 	if {![info exists ::search::labelWidget_($w)]} { return }
 	set label $::search::labelWidget_($w)
 	if {![winfo exists $label]} { return }
-	if {$::search::dbase_($w) eq "all"} {
+	if {[llength $::search::dbase_($w)] != 1} {
 		$label configure -text [::tr FilterOperation]
 		return
 	}
 	if {[catch {
-		lassign [sc_filter sizes $::search::dbase_($w) $::search::filter_($w)] filterSz gameSz
+		lassign [sc_filter sizes [lindex $::search::dbase_($w) 0] $::search::filter_($w)] filterSz gameSz
 	}]} {
 		destroy $w
 		return
@@ -188,7 +188,12 @@ proc ::search::use_dbfilter_ { unused1 w {unused2 ""} } {
 	# A window without a "new filter" button (the Material and Comments
 	# dialogs) has nothing to disable here.
 	if {[winfo exists $w.buttons.search_new]} {
-		$w.buttons.search_new state [expr {$::search::dbase_($w) eq "all" ? "disabled" : "!disabled"}]
+		# The question is whether the window searches ONE database, not how
+		# many of them are open: a target of one closed file has no open
+		# members at all, and a target of one open plus one closed file has
+		# one - both must answer from the selection.
+		$w.buttons.search_new state [expr {
+			[llength [::search::targetPaths_ $w]] == 1 ? "!disabled" : "disabled"}]
 	}
 }
 

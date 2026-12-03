@@ -1617,6 +1617,50 @@ translate V BoardSearch {חיפוש לוח}
 translate V FilterOperation {פעולה על המסנן הנוכחי:}
 translate V SearchAllOpenDatabases {כל מסדי הנתונים הפתוחים}
 translate V SearchAllSkipped {החיפוש הופסק לאחר שגיאה. %d מסדי נתונים פתוחים לא בוצעו חיפוש.}
+# ====== TODO To be translated ======
+translate V SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate V DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate V SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate V DBColumnName {Name}
+# ====== TODO To be translated ======
+translate V DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate V DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate V DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate V DBColumnFile {File}
+# ====== TODO To be translated ======
+translate V DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate V DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate V DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate V DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate V DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate V DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate V DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate V DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate V DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate V DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate V DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate V DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate V DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate V DBPresetDelete {Delete the preset "%s"?}
 translate V SearchResultGone {המשחק שממנו הגיעה התוצאה הזו כבר אינו נמצא במסד הנתונים הזה.}
 translate V FilterAnd {AND (הגבלת מסנן)}
 translate V FilterOr {או (הוסף למסנן)}

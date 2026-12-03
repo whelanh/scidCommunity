@@ -1657,6 +1657,50 @@ translate A BoardSearch {ボード検索}
 translate A FilterOperation {現在のフィルターの操作:}
 translate A SearchAllOpenDatabases {開いているすべてのデータベース}
 translate A SearchAllSkipped {エラーが発生したため検索が停止しました。 %d の開いているデータベースは検索されませんでした。}
+# ====== TODO To be translated ======
+translate A SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate A DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate A SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate A DBColumnName {Name}
+# ====== TODO To be translated ======
+translate A DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate A DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate A DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate A DBColumnFile {File}
+# ====== TODO To be translated ======
+translate A DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate A DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate A DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate A DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate A DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate A DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate A DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate A DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate A DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate A DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate A DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate A DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate A DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate A DBPresetDelete {Delete the preset "%s"?}
 translate A SearchResultGone {この結果の元になった対局は、そのデータベースにもうありません。}
 translate A FilterAnd {AND (制限フィルター)}
 translate A FilterOr {OR (フィルターに追加)}
