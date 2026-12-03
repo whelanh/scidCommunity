@@ -1697,6 +1697,10 @@ translate E MergedNext {Next page}
 translate E MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate E Number {Number}
+# ====== TODO To be translated ======
+translate E MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate E MergedOneList {One list by default}
 translate E DBPresetReplace {A preset with this name exists — Save replaces it.}
 translate E DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
 translate E DBPresetDelete {Delete the preset "%s"?}

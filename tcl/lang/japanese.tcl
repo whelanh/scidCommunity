@@ -1692,6 +1692,10 @@ translate A MergedNext {Next page}
 translate A MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate A Number {Number}
+# ====== TODO To be translated ======
+translate A MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate A MergedOneList {One list by default}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じセットの上に 2 番目のプリセットを保存します。}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}

@@ -1669,6 +1669,10 @@ translate W MergedNext {Next page}
 translate W MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate W Number {Number}
+# ====== TODO To be translated ======
+translate W MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate W MergedOneList {One list by default}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
 translate W DBPresetHint {Förfylld från de valda databaserna; redigera namnet för att spara en andra förinställning över samma uppsättning.}
 translate W DBPresetDelete {Ta bort förinställningen "%s"?}

@@ -1651,6 +1651,10 @@ translate Z MergedNext {Next page}
 translate Z MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate Z Number {Number}
+# ====== TODO To be translated ======
+translate Z MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate Z MergedOneList {One list by default}
 translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
 translate Z DBPresetHint {Imejazwa awali kutoka kwa hifadhidata zilizochaguliwa; hariri jina ili kuhifadhi uwekaji awali wa pili juu ya seti sawa.}
 translate Z DBPresetDelete {Ungependa kufuta "%s" iliyowekwa mapema?}

@@ -1655,6 +1655,10 @@ translate T MergedNext {Next page}
 translate T MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate T Number {Number}
+# ====== TODO To be translated ======
+translate T MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate T MergedOneList {One list by default}
 translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
 translate T DBPresetHint {Seçilen veritabanlarından önceden doldurulmuş; aynı setin üzerine ikinci bir ön ayarı kaydetmek için adı düzenleyin.}
 translate T DBPresetDelete {"%s" ön ayarı silinsin mi?}

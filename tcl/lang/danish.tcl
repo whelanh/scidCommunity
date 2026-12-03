@@ -1590,6 +1590,10 @@ translate d MergedNext {Next page}
 translate d MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate d Number {Number}
+# ====== TODO To be translated ======
+translate d MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate d MergedOneList {One list by default}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Forudfyldt fra de valgte databaser; rediger navnet for at gemme en anden forudindstilling over det samme sæt.}
 translate d DBPresetDelete {Vil du slette forudindstillingen "%s"?}

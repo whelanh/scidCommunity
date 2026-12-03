@@ -1688,6 +1688,10 @@ translate N MergedNext {Next page}
 translate N MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate N Number {Number}
+# ====== TODO To be translated ======
+translate N MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate N MergedOneList {One list by default}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
 translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde set op te slaan.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}

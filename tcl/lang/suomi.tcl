@@ -1697,6 +1697,10 @@ translate U MergedNext {Next page}
 translate U MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate U Number {Number}
+# ====== TODO To be translated ======
+translate U MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate U MergedOneList {One list by default}
 translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
 translate U DBPresetHint {Esitäytetty valituista tietokannoista; muokkaa nimeä tallentaaksesi toisen esiasetuksen samaan joukkoon.}
 translate U DBPresetDelete {Poistetaanko esiasetus "%s"?}

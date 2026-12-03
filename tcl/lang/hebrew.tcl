@@ -1652,6 +1652,10 @@ translate V MergedNext {Next page}
 translate V MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate V Number {Number}
+# ====== TODO To be translated ======
+translate V MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate V MergedOneList {One list by default}
 translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
 translate V DBPresetHint {מילוי מראש ממאגרי המידע שנבחרו; ערוך את השם כדי לשמור הגדרה שנייה מראש על אותה קבוצה.}
 translate V DBPresetDelete {האם למחוק את הקביעה המוגדרת מראש "%s"?}

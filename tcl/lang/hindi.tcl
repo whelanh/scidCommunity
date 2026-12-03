@@ -1651,6 +1651,10 @@ translate h MergedNext {Next page}
 translate h MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate h Number {Number}
+# ====== TODO To be translated ======
+translate h MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate h MergedOneList {One list by default}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {चयनित डेटाबेस से पहले से भरा हुआ; उसी सेट पर दूसरा प्रीसेट सहेजने के लिए नाम संपादित करें।}
 translate h DBPresetDelete {प्रीसेट "%s" हटाएं?}

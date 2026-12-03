@@ -10,32 +10,35 @@
 
 namespace eval ::merged {
     variable win .mergedWin
-    # Row ids are "<base>:<index>", where index is "gamenum_ply".
+    # Row ids are "<base>:<gamenum>_<ply>".
     # Columns: tag -> {field sortchar heading width anchor}
     variable columns {
-        db    {db    "" Database  80  w}
-        num   {num   "" Number     60  e}
-        white {white w  White     150  w}
-        welo  {welo  W  Rating     55  e}
-        black {black b  Black     150  w}
-        belo  {belo  B  Rating     55  e}
-        result {result r Result    50  w}
-        moves {moves m  Moves      55  e}
-        date  {date  d  Date       85  w}
-        event {event e  Event     150  w}
+        db     {db     "" Database  80  w}
+        num    {num    "" Number     60  e}
+        white  {white  w  White     150  w}
+        welo   {welo   W  Rating     55  e}
+        black  {black  b  Black     150  w}
+        belo   {belo   B  Rating     55  e}
+        result {result r  Result     50  w}
+        moves  {moves  m  Moves      55  e}
+        date   {date   d  Date       85  w}
+        event  {event  e  Event     150  w}
     }
     variable sortCol date
     variable sortDesc 1
+    # A search that ran on several databases has no single list to show. The
+    # merged window is what shows it by default; with this off, each database
+    # gets its own game list, as a one-database search does.
+    variable openOnMultiSearch 1
 }
 
-# ::merged::Open ?selection?
-#   Opens the merged list over a database selection (the dict the selector
-#   writes). Without one, over the selection the last search used. Databases
-#   that are not open are opened first, as a search does.
+::options.store ::merged::openOnMultiSearch 1
+
+# ::merged::Open
+#   The menu entry: over the databases the last search used. Ones that are not
+#   open are opened first, as a search does.
 proc ::merged::Open {} {
     variable win
-    variable sortCol
-    variable sortDesc
 
     if {[winfo exists $win]} {
         catch { raise $win }
@@ -44,7 +47,7 @@ proc ::merged::Open {} {
 
     set selection [::dbselect::LastOrDefault]
     set paths [expr {[dict exists $selection paths] ? [dict get $selection paths] : {}}]
-    if {[llength $paths] < 1} {
+    if {![llength $paths]} {
         tk_messageBox -parent . -icon info -title scidCommunity \
             -message [::tr DBSelectNone]
         return
@@ -52,14 +55,29 @@ proc ::merged::Open {} {
     # Resolve answers a dict, not a list: lassign would take the keys.
     set resolved [::dbselect::Resolve $selection]
     set ids [dict get $resolved ids]
-    set failed [dict get $resolved failed]
-    ::search::reportOpenFailures_ $win $failed
-    if {[llength $ids] < 1} { return }
+    ::search::reportOpenFailures_ $win [dict get $resolved failed]
+    if {[llength $ids]} { ::merged::OpenBases $ids }
+}
 
+# ::merged::OpenOver bases
+#   What a search over several databases opens: the handles it already has.
+proc ::merged::OpenOver {bases} {
+    if {[llength $bases] > 1} { ::merged::OpenBases $bases }
+}
+
+# ::merged::OpenBases bases
+#   Builds the window - or rebuilds it over new databases - and shows the first
+#   page.
+proc ::merged::OpenBases {bases} {
+    variable win
+
+    if {[winfo exists $win]} { destroy $win }
     set sources {}
-    foreach base $ids { lappend sources [list $base dbfilter [sc_base numGames $base]] }
+    foreach base $bases {
+        lappend sources [list $base dbfilter [sc_base numGames $base]]
+    }
 
-    ::win::createWindow $win [::tr MergedListTitle] 640x320
+    ::win::createWindow $win [::tr MergedListTitle] 800x400
 
     set f [ttk::frame $win.body]
     pack $f -fill both -expand 1
@@ -94,16 +112,15 @@ proc ::merged::Open {} {
     set ::merged::page($win) 100
     set ::merged::state($win) \
         [::mergedlist::Create $sources [::merged::Criteria] $::merged::page($win)]
-    set ::merged::first($win) 0
 
     bind $win <Destroy> [list apply {{w} {
         if {$w eq $::merged::win} { ::merged::Close }
     }} $win]
-
     bind $f.list <Double-1> [list ::merged::LoadGame $win]
     bind $f.list <Return> [list ::merged::LoadGame $win]
     bind $f.list <Prior> [list ::merged::Step $win -1]
     bind $f.list <Next> [list ::merged::Step $win 1]
+    bind $f.list <Button-$::MB3> [list ::merged::Popup $win %X %Y]
 
     ::merged::Recreate $win
     focus $f.list
@@ -121,8 +138,7 @@ proc ::merged::Criteria {} {
 
 # ::merged::SortBy win tag
 #   Clicking a heading orders the list by it; clicking the same heading again
-#   reverses it. A heading whose field cannot be merged says so instead of
-#   ordering the list differently from the databases.
+#   reverses it.
 proc ::merged::SortBy {win tag} {
     variable sortCol
     variable sortDesc
@@ -142,34 +158,31 @@ proc ::merged::SortBy {win tag} {
 #   window closes. Then the first page.
 proc ::merged::Recreate {win} {
     set crit [::merged::Criteria]
-    if {![::mergedlist::Sortable $crit]} {
-        set crit "d-"
-    }
-    foreach base [::merged::Bases] {
+    if {![::mergedlist::Sortable $crit]} { set crit "d-" }
+    foreach base [::merged::Bases $win] {
         catch { sc_base sortcache $base create $crit }
     }
     set ::merged::crit($win) $crit
     set ::merged::state($win) \
         [::mergedlist::Create $::merged::sources($win) $crit $::merged::page($win)]
-    ::merged::Show $win {::mergedlist::Page}
+    ::merged::Show $win page
 }
 
 # ::merged::Step win dir
-#   Previous or next page.
 proc ::merged::Step {win dir} {
     if {$dir > 0} {
-        ::merged::Show $win {::mergedlist::Page}
+        ::merged::Show $win page
     } else {
-        ::merged::Show $win {::mergedlist::Previous}
+        ::merged::Show $win previous
     }
 }
 
 # ::merged::Show win op
-#   Runs a cursor operation and draws what it returned. "Previous" returns a
-#   cursor rather than rows, so the page is produced from it.
+#   Runs a cursor operation and draws what it returned. "previous" is a cursor
+#   rather than a page, so the page is produced from it.
 proc ::merged::Show {win op} {
     set state $::merged::state($win)
-    if {$op eq "::mergedlist::Page"} {
+    if {$op eq "page"} {
         lassign [::mergedlist::Page $state] rows state
     } else {
         set prev [::mergedlist::Previous $state]
@@ -185,6 +198,9 @@ proc ::merged::Show {win op} {
 # ::merged::Draw win rows
 proc ::merged::Draw {win rows} {
     set list $win.body.list
+    # Re-selecting what survives the redraw keeps the keyboard where it was: an
+    # action on a row must not also clear the selection the user just made.
+    set keep [$list selection]
     $list delete [$list children {}]
     foreach row $rows {
         lassign $row base idx ginfo deleted
@@ -198,30 +214,148 @@ proc ::merged::Draw {win rows} {
             [lindex $ginfo 7] [lindex $ginfo 8]]
         if {$deleted eq "D"} { $list item $id -tags deleted }
     }
+    set still {}
+    foreach id $keep {
+        if {[$list exists $id]} { lappend still $id }
+    }
+    if {[llength $still]} { $list selection set $still }
+
     set total 0
     foreach src $::merged::sources($win) { incr total [lindex $src 2] }
     $win.foot.status configure -text [format [::tr MergedStatus] \
         [llength $::merged::sources($win)] $total [llength $rows]]
 }
 
+# ::merged::Parts id
+#   A row id "<base>:<gamenum>_<ply>" as a {base gamenum ply} triple. Rows are
+#   passed around as ids on purpose: a list of one triple reads back as three
+#   scalars, so a triple-list cannot survive a Tcl round trip.
+proc ::merged::Parts {id} {
+    lassign [split $id ":"] base idx
+    lassign [split $idx "_"] gnum ply
+    return [list $base $gnum $ply]
+}
+
+# ::merged::Selection win
+#   The selected row ids.
+proc ::merged::Selection {win} {
+    return [$win.body.list selection]
+}
+
 # ::merged::LoadGame win
 #   Loads the game the selected row names, from the database the row names.
 proc ::merged::LoadGame {win} {
-    set list $win.body.list
-    set sel [$list selection]
+    set sel [$win.body.list selection]
     if {![llength $sel]} { return }
-    lassign [split [lindex $sel 0] ":"] base idx
-    lassign [split $idx "_"] gnum ply
+    lassign [::merged::Parts [lindex $sel 0]] base gnum ply
     ::file::SwitchToBase $base 0
     catch { ::game::Load $gnum $ply }
 }
 
-# ::merged::Bases
+# ::merged::PgnOf base gnum
+#   One game as PGN text. sc_game reads the current database, so that is set
+#   first; the caller puts it back.
+proc ::merged::PgnOf {base gnum} {
+    if {[sc_base current] != $base} { ::file::SwitchToBase $base 0 }
+    sc_game load $gnum
+    return [sc_game pgn -width 75 -symbols $::pgn::symbolicNags \
+        -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
+        -space $::pgn::moveNumberSpaces -format plain -column $::pgn::columnFormat \
+        -markCodes $::pgn::stripMarks]
+}
+
+# ::merged::Text rows
+#   The PGN text of several rows, in list order, with the current database and
+#   game put back afterwards: copying out of a merged list must not move the
+#   reader to another database.
+proc ::merged::Text {rows} {
+    set was [sc_base current]
+    set wasGame [sc_game number]
+    set out {}
+    try {
+        foreach id $rows {
+            lassign [::merged::Parts $id] base gnum ply
+            lappend out [::merged::PgnOf $base $gnum]
+        }
+    } finally {
+        catch { ::file::SwitchToBase $was 0 }
+        catch { if {$wasGame > 0} { sc_game load $wasGame } }
+    }
+    return $out
+}
+
+# ::merged::SetFlags win cmd
+#   Delete (cmd=set) or undelete (cmd=unset) the selected rows, each in its own
+#   database.
+proc ::merged::SetFlags {win cmd} {
+    set ids [::merged::Selection $win]
+    if {![llength $ids]} { return }
+    set touched {}
+    foreach id $ids {
+        lassign [::merged::Parts $id] base gnum ply
+        catch { sc_base gameflag $base $gnum $cmd del }
+        lappend touched $base
+    }
+    foreach base [lsort -unique $touched] { catch { ::notify::DatabaseModified $base } }
+    ::merged::Show $win page
+}
+
+# ::merged::Copy win
+#   The selected games to the clipboard as PGN text.
+proc ::merged::Copy {win} {
+    set rows [::merged::Selection $win]
+    if {![llength $rows]} { return }
+    clipboard clear
+    clipboard append [join [::merged::Text $rows] "\n"]
+}
+
+# ::merged::Export win
+#   The selected games to one PGN file, in the order the list shows them.
+proc ::merged::Export {win} {
+    set rows [::merged::Selection $win]
+    if {![llength $rows]} { return }
+    set fName [tk_getSaveFile -initialdir $::initialDir(base) \
+        -filetypes {{ {PGN} {.pgn} }} -title [::tr GlistExportSelected]]
+    if {$fName eq ""} { return }
+    if {[file extension $fName] eq ""} { append fName ".pgn" }
+    progressWindow scidCommunity [::tr GlistExportSelected] [::tr Cancel]
+    set err [catch {
+        set fp [open $fName w]
+        try {
+            foreach text [::merged::Text $rows] {
+                puts $fp $text
+                puts $fp ""
+            }
+        } finally {
+            close $fp
+        }
+    }]
+    closeProgressWindow
+    if {$err && $::errorCode ne $::ERROR::UserCancel} { ERROR::MessageBox }
+}
+
+# ::merged::Popup win absX absY
+proc ::merged::Popup {win absX absY} {
+    if {![llength [$win.body.list selection]]} { return }
+    set m $win.menu
+    if {![winfo exists $m]} {
+        menu $m -tearoff 0
+        $m add command -label [::tr LoadGame] -command [list ::merged::LoadGame $win]
+        $m add separator
+        $m add command -label [::tr MergedCopyPgn] -command [list ::merged::Copy $win]
+        $m add command -label [::tr GlistExportSelected] -command [list ::merged::Export $win]
+        $m add separator
+        $m add command -label [::tr DeleteGame] -command [list ::merged::SetFlags $win set]
+        $m add command -label [::tr UndeleteGame] -command [list ::merged::SetFlags $win unset]
+    }
+    tk_popup $m $absX $absY
+}
+
+# ::merged::Bases ?win?
 proc ::merged::Bases {{win ""}} {
     if {$win eq ""} { set win $::merged::win }
-    set out {}
-    foreach src $::merged::sources($win) { lappend out [lindex $src 0] }
-    return $out
+    if {![info exists ::merged::sources($win)]} { return {} }
+    return [lmap src $::merged::sources($win) {lindex $src 0}]
 }
 
 # ::merged::Close
@@ -229,7 +363,8 @@ proc ::merged::Bases {{win ""}} {
 proc ::merged::Close {} {
     variable win
     if {![info exists ::merged::crit($win)]} { return }
-    foreach base [::merged::Bases] {
+    foreach base [::merged::Bases $win] {
         catch { sc_base sortcache $base release $::merged::crit($win) }
     }
+    unset -nocomplain ::merged::crit($win)
 }

@@ -123,6 +123,60 @@ update idletasks
 set backPage [lmap id [$list children {}] {lindex [split $id ":"] 1}]
 check "Previous page returns the first page" $backPage $firstPage
 
+puts "\n== actions take their row's database =="
+# Delete the flag on a row that belongs to the other database, then read it back
+# from that database: a merged action that fell back to the current database
+# would flag the wrong game.
+set id [lindex [$list children {}] 0]
+lassign [::merged::Parts $id] targetBase targetGame targetPly
+# Make a DIFFERENT database current first: an action that fell back to "the
+# current database" would then flag the wrong game.
+foreach b [sc_base list] {
+    if {$b != $targetBase && [sc_base numGames $b] > 0} {
+        ::file::SwitchToBase $b 0
+        break
+    }
+}
+check "the current database is not the row's" [expr {[sc_base current] != $targetBase}] 1
+# A game loaded in the current database, so "came back to where I was" is
+# something the check below can actually see.
+catch { ::game::Load 1 0 }
+$list selection set $id
+::merged::SetFlags $win set
+update idletasks
+check "the row's own game is flagged deleted" \
+    [sc_base gameflag $targetBase $targetGame get del] 1
+check "and the action did not switch databases under the reader" \
+    [expr {[sc_base current] != $targetBase}] 1
+
+# Copying out of the list must not move the reader.
+set was [sc_base current]
+set wasGame [sc_game number]
+# The action re-paged the list, so select a row of the page now shown.
+$list selection set [lindex [$list children {}] 0]
+set text [::merged::Text [::merged::Selection $win]]
+check "the selected game came out as PGN" \
+    [expr {[string first "e4 e5" $text] >= 0}] 1
+check "the reader is still where they were" [sc_base current] $was
+check "and on the same game" [sc_game number] $wasGame
+
+# A search over several databases shows one merged list, or one list each.
+puts "\n== a multi-database search decides what to show =="
+set ::merged::openOnMultiSearch 1
+set bothBases [::merged::Bases $win]
+destroy $win
+::search::showResults_ .fakesearch $bothBases
+update idletasks
+check "the merged window is what opens" [winfo exists $win] 1
+
+set ::merged::openOnMultiSearch 0
+destroy $win
+set opened {}
+::search::showResults_ .fakesearch [list [lindex [sc_base list] 1] [lindex [sc_base list] 2]]
+update idletasks
+check "with the preference off the merged window stays shut" [winfo exists $win] 0
+set ::merged::openOnMultiSearch 1
+
 destroy $win
 file delete -force $dir
 puts "\n$::checks checks, 0 failures"

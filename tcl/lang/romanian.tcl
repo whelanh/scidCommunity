@@ -1692,6 +1692,10 @@ translate L MergedNext {Next page}
 translate L MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate L Number {Number}
+# ====== TODO To be translated ======
+translate L MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate L MergedOneList {One list by default}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
 translate L DBPresetHint {Precompletat din bazele de date selectate; editați numele pentru a salva oa doua presetare peste același set.}
 translate L DBPresetDelete {Ștergeți presetarea „%s”?}

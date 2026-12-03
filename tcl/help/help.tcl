@@ -1101,6 +1101,14 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   opens. Every heading the single-database list offers can order a merged list
   except country, which a merged row does not carry.
   </p>
+  <p>
+  A search that runs on more than one database shows its result here instead of
+  opening a game list for each of them. That is the default; turning off
+  <b>Windows &gt; One list by default</b> gets a game list per database again.
+  Right-clicking a row offers loading it, copying the selected games as PGN to
+  the clipboard, exporting them to a file, and deleting or undeleting them - each
+  in the database that row came from, never in whichever database is current.
+  </p>
 
   <h3><name AllDatabases>Choosing the databases to search</name></h3>
   <p>

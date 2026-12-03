@@ -1686,6 +1686,10 @@ translate K MergedNext {Next page}
 translate K MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate K Number {Number}
+# ====== TODO To be translated ======
+translate K MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate K MergedOneList {One list by default}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
 translate K DBPresetHint {Preemplenat de les bases de dades seleccionades; editeu el nom per desar un segon preajust al mateix conjunt.}
 translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}

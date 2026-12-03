@@ -1663,6 +1663,10 @@ translate C MergedNext {Next page}
 translate C MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate C Number {Number}
+# ====== TODO To be translated ======
+translate C MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate C MergedOneList {One list by default}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
 translate C DBPresetHint {Předvyplněno z vybraných databází; upravte název a uložte druhou předvolbu přes stejnou sadu.}
 translate C DBPresetDelete {Smazat předvolbu „%s“?}

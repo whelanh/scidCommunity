@@ -1692,6 +1692,10 @@ translate k MergedNext {Next page}
 translate k MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate k Number {Number}
+# ====== TODO To be translated ======
+translate k MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate k MergedOneList {One list by default}
 translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
 translate k DBPresetHint {선택한 데이터베이스에서 미리 채워집니다. 동일한 세트에 두 번째 사전 설정을 저장하려면 이름을 편집하세요.}
 translate k DBPresetDelete {사전 설정 삭제 "%s"?}

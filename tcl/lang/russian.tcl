@@ -1665,6 +1665,10 @@ translate R MergedNext {Next page}
 translate R MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate R Number {Number}
+# ====== TODO To be translated ======
+translate R MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate R MergedOneList {One list by default}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
 translate R DBPresetHint {Предварительно заполнено из выбранных баз данных; отредактируйте имя, чтобы сохранить второй пресет в том же наборе.}
 translate R DBPresetDelete {Удалить пресет "%s"?}

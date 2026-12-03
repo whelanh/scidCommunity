@@ -1666,6 +1666,10 @@ translate H MergedNext {Next page}
 translate H MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate H Number {Number}
+# ====== TODO To be translated ======
+translate H MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate H MergedOneList {One list by default}
 translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
 translate H DBPresetHint {Előre kitöltve a kiválasztott adatbázisokból; módosítsa a nevet, hogy elmentse egy második preset ugyanazon a készleten.}
 translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}

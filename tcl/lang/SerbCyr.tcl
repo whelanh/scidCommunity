@@ -1692,6 +1692,10 @@ translate J MergedNext {Next page}
 translate J MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate J Number {Number}
+# ====== TODO To be translated ======
+translate J MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate J MergedOneList {One list by default}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
 translate J DBPresetHint {Претходно попуњено из изабраних база података; уредите име да бисте сачували другу унапред подешену вредност преко истог скупа.}
 translate J DBPresetDelete {Избриши унапред подешену "%s"?}

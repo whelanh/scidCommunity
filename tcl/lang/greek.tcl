@@ -1690,6 +1690,10 @@ translate G MergedNext {Next page}
 translate G MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate G Number {Number}
+# ====== TODO To be translated ======
+translate G MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate G MergedOneList {One list by default}
 translate G DBPresetReplace {Υπάρχει μια προεπιλογή με αυτό το όνομα — την αντικαθιστά η Αποθήκευση.}
 translate G DBPresetHint {Προσυμπληρωμένο από τις επιλεγμένες βάσεις δεδομένων. επεξεργαστείτε το όνομα για να αποθηκεύσετε μια δεύτερη προεπιλογή στο ίδιο σύνολο.}
 translate G DBPresetDelete {Διαγραφή της προεπιλογής "%s";}

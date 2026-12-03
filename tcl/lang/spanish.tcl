@@ -1717,6 +1717,10 @@ translate S MergedNext {Next page}
 translate S MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate S Number {Number}
+# ====== TODO To be translated ======
+translate S MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate S MergedOneList {One list by default}
 translate S DBPresetReplace {Existe un ajuste preestablecido con este nombre; Guardar lo reemplaza.}
 translate S DBPresetHint {Precargado de las bases de datos seleccionadas; edite el nombre para guardar un segundo ajuste preestablecido sobre el mismo conjunto.}
 translate S DBPresetDelete {¿Eliminar el preajuste "%s"?}

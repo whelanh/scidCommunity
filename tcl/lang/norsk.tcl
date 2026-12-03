@@ -1668,6 +1668,10 @@ translate O MergedNext {Next page}
 translate O MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate O Number {Number}
+# ====== TODO To be translated ======
+translate O MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate O MergedOneList {One list by default}
 translate O DBPresetReplace {En forhåndsinnstilling med dette navnet finnes — Lagre erstatter den.}
 translate O DBPresetHint {Forhåndsutfylt fra de valgte databasene; rediger navnet for å lagre en andre forhåndsinnstilling over det samme settet.}
 translate O DBPresetDelete {Vil du slette forhåndsinnstillingen "%s"?}

@@ -1651,6 +1651,10 @@ translate b MergedNext {Next page}
 translate b MergedStatus {%s databases, %s games; showing %s}
 # ====== TODO To be translated ======
 translate b Number {Number}
+# ====== TODO To be translated ======
+translate b MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate b MergedOneList {One list by default}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
 translate b DBPresetHint {নির্বাচিত ডাটাবেস থেকে প্রিফিল করা হয়েছে; একই সেটে দ্বিতীয় প্রিসেট সংরক্ষণ করতে নাম সম্পাদনা করুন।}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}
