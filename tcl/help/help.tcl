@@ -1590,7 +1590,8 @@ set helpText(Comment) {<h1>The Comment Editor window</h1>
   the window; use the <menu>Windows</menu> menu or the window's close button
   for that. Press <b>Escape</b> in the comment to store it and go back to
   where you were, so that the arrow keys move through the game again; the
-  window stays open.
+  window stays open. Double-clicking a move in the PGN window goes to that
+  move and to its comment, as <b>Ctrl+E</b> does.
   </p>
   <p>
   <b>Hint:</b> To add a comment before the first move in a variation,

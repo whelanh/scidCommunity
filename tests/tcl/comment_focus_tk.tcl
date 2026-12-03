@@ -12,7 +12,8 @@
 # closes the window. Typing Ctrl+E inside the comment changes nothing, not even
 # the cursor position. Esc in the comment stores it and gives the focus back to
 # the widget that had it, so the arrow keys move through the game again. The
-# Windows menu entry still opens and closes the window.
+# Windows menu entry still opens and closes the window. A double click on a
+# move in the PGN window goes to the move and then to its comment, as Ctrl+E.
 #
 # The real docking code (tcl/utils/win.tcl), the real key bindings
 # (tcl/keyboard.tcl) and the real comment window (tcl/windows/comment.tcl) are
@@ -239,6 +240,87 @@ puts "\nundocked: the menu entry still closes it"
 ::makeCommentWin toggle
 settle
 checkEq "the menu entry closes the window" [winfo exists .commentWin] 0
+
+# ---------------------------------------------------------- double-click --
+# The PGN window's text as pgn.tcl builds it, filled by the real htext.tcl:
+# a main-line move and a move inside a variation.
+puts "\ndouble-click on a move goes to the move and to its comment"
+
+proc strIsPrefix {prefix str} { return [string equal -length [string length $prefix] $prefix $str] }
+set ::pgnMoves {}
+proc sc_move {cmd args} { if {$cmd eq "pgn"} { lappend ::pgnMoves [lindex $args 0] } }
+proc updateBoard {args} {}
+namespace eval ::pgn {}
+proc ::pgn::CheckRepetition {} {}
+proc ::pgn::ShowBoard {args} {}
+proc ::pgn::HideBoard {} {}
+set ::pgnContextMenus 0
+proc ::pgn::contextMenu {args} { incr ::pgnContextMenus }
+source [file join $root tcl htext.tcl]
+
+set ::windowsDock 1
+.pw.tb2 select .pgnWin
+text .pgnWin.text -width 40 -height 5 -takefocus 1
+pack .pgnWin.text -fill both -expand 1
+bind .pgnWin.text <ButtonPress-1> "focus %W"
+bind .pgnWin.text <ButtonPress-$::MB3> "::pgn::contextMenu .pgnWin.text %X %Y"
+::htext::display .pgnWin.text "<m_2>1.e4</m> <var>( <m_5>1.d4</m> )</var> <m_3>e5</m>"
+settle
+
+proc tagXY {tag} {
+    set i [lindex [.pgnWin.text tag ranges $tag] 0]
+    lassign [.pgnWin.text bbox "$i + 1c"] x y
+    return [list [expr {$x + 1}] [expr {$y + 2}]]
+}
+proc click {tag {button 1}} {
+    lassign [tagXY $tag] x y
+    event generate .pgnWin.text <Motion> -x $x -y $y
+    event generate .pgnWin.text <ButtonPress-$button> -x $x -y $y
+    event generate .pgnWin.text <ButtonRelease-$button> -x $x -y $y
+}
+proc doubleClick {tag} {
+    click $tag
+    click $tag
+    settle
+}
+
+checkEq "the comment window is closed" [winfo exists .commentWin] 0
+set ::pgnMoves {}
+click m_3
+settle
+checkEq "a single click goes to the move" [lindex $::pgnMoves end] 3
+checkEq "and does not open the comment" [winfo exists .commentWin] 0
+checkEq "the PGN text has the focus" [focus] .pgnWin.text
+
+set ::pgnMoves {}
+click m_3 3
+settle
+checkEq "a right click goes to the move" [lindex $::pgnMoves end] 3
+checkEq "and opens the context menu" $::pgnContextMenus 1
+checkEq "but not the comment" [winfo exists .commentWin] 0
+
+set ::pgnMoves {}
+doubleClick m_2
+checkEq "a double click goes to the move" [lsort -unique $::pgnMoves] 2
+checkEq "and opens the comment window" [winfo exists .commentWin] 1
+checkEq "the comment text has the focus" [focus] $txt
+pressPlain $txt Escape
+checkEq "Esc gives the focus back to the PGN text" [focus] .pgnWin.text
+checkEq "whose tab is shown again" [.pw.tb2 select] .pgnWin
+
+set ::pgnMoves {}
+click m_5
+settle
+checkEq "a single click on a variation move goes to it" [lindex $::pgnMoves end] 5
+checkEq "and leaves the focus in the PGN text" [focus] .pgnWin.text
+doubleClick m_5
+checkEq "a double click on a variation move goes to it" [lsort -unique $::pgnMoves] 5
+checkEq "shows the comment again" [.pw.tb2 select] .commentWin
+checkEq "with the focus in the comment text" [focus] $txt
+pressPlain $txt Escape
+
+::win::closeWindow .commentWin
+settle
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

@@ -1328,7 +1328,8 @@ set helpText(I,Comment) {<h1>La finestra dell'editor dei commenti</h1>
   finestra: per chiuderla usa il menu <menu>Finestre</menu> o il pulsante di
   chiusura della finestra. Premi <b>Esc</b> nel commento per memorizzarlo e
   tornare dove eri, così le frecce tornano a muoversi nella partita; la
-  finestra resta aperta.
+  finestra resta aperta. Un doppio clic su una mossa nella finestra PGN porta
+  a quella mossa e al suo commento, come <b>Ctrl+E</b>.
   </p>
   <p>
   <b>Suggerimento:</b> Per aggiungere un commento prima della prima mossa in una variazione,
