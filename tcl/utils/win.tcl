@@ -65,8 +65,17 @@ proc setTitle { w title } {
 		} elseif {[string equal -length 16 $title "ScidCommunity - "]} {
 			set title [string range $title 16 end]
 		}
+		# Writing the tab text is not free: the notebook re-measures the whole
+		# tab strip, ~20ms here. The position-change chain asks for the same
+		# title on every ply, so write it only when it would actually change.
+		if {![catch {$docked_nb tab $w -text} current] && $current eq $title} {
+			return
+		}
 		$docked_nb tab $w -text $title
 	} else {
+		if {![catch {wm title $w} current] && $current eq $title} {
+			return
+		}
 		wm title $w $title
 	}
 }

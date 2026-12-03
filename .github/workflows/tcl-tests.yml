@@ -513,7 +513,8 @@ jobs:
       - name: Install Tk headers and Xvfb
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends tcl8.6-dev tk8.6-dev xvfb
+          sudo apt-get install -y -qq --no-install-recommends \
+            tcl8.6-dev tk8.6-dev xvfb libcurl4-openssl-dev
 
       - name: Build and install
         # A release build always sets this (release.yml does). Without it the
@@ -606,6 +607,12 @@ jobs:
       - name: Board screenshot from real game data
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/board_image_scid.tcl
 
+      # The per-ply refresh paths: stepping through a game must not re-apply the
+      # NAG buttons' state, rewrite a docked window's tab, or start a cloud-eval
+      # request for every position passed through.
+      - name: Per-ply refresh skips unchanged work
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/ply_refresh_guards.tcl
+
       # sc_search cql itself, headless: a script argument runs the binary with
       # no window and no menus, so this finishes in well under a second. It
       # still needs a display, because the binary initialises Tk, hence
@@ -665,7 +672,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
             build-essential libx11-dev libxft-dev libfontconfig1-dev \
-            libcups2-dev xvfb
+            libcups2-dev xvfb libcurl4-openssl-dev
 
       # Pinned to the tag: a job that followed a branch would go red on someone
       # else's commit. Bump the tag when a new 9.0.x ships.

@@ -251,6 +251,7 @@ UI_impl::UI_res_t sc_epd         (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int
 UI_impl::UI_res_t sc_filter      (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_game        (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_info        (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
+UI_impl::UI_res_t sc_cloudEval   (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_move        (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_name        (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_report      (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
@@ -284,6 +285,7 @@ inline int UI_impl::initTclTk (UI_handle_t ti)
 	Tcl_CreateCommand(ti, "sc_filter"   , sc_filter     , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_game"     , sc_game       , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_info"     , sc_info       , 0, nullptr);
+	Tcl_CreateCommand(ti, "sc_cloudEval", sc_cloudEval  , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_move"     , sc_move       , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_name"     , sc_name       , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_report"   , sc_report     , 0, nullptr);

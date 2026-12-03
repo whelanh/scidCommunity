@@ -25,6 +25,7 @@
 
 #include "cql/cql_pgnparse_adapter.h"
 #include "crosstab.h"
+#include "cloudfetch.h"
 #include "dbasepool.h"
 #include "dstring.h"
 #include "engine.h"
@@ -46,12 +47,21 @@
 #include "ui.h"
 #include <algorithm>
 #include <atomic>
+#if defined(SCID_HAVE_CURL)
+#include <curl/curl.h>
+#endif
 #include <chrono>
+#include <condition_variable>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <deque>
 #include <filesystem>
 #include <future>
+#include <mutex>
 #include <numeric>
 #include <set>
+#include <string>
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
@@ -10837,6 +10847,197 @@ int sc_book_obrmoves(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   res.push_back(mlist);
   return UI_Result(ti, OK, res);
 }
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_cloudEval:
+//    Fetches a URL away from the Tcl thread.
+//
+//      sc_cloudEval <url> <callback>
+//
+//    Returns at once. One worker thread runs curl and queues a Tcl event; on
+//    the Tcl thread that event evaluates <callback> with the response body
+//    appended as its last word (empty when the request produced nothing).
+//    <callback> is a proper Tcl list.
+//
+//    Why a thread and not Tcl's http package: the shipped Tcl has no TLS
+//    module, so an https request has to go through curl, and starting curl is a
+//    process spawn. Paying that on the UI thread once per position made the
+//    board animation stutter while a reader stepped through a game.
+//
+//    The worker is created with Tcl_CreateThread, not std::thread: Tcl APIs may
+//    only be called from a thread Tcl knows about, and a std::thread calling
+//    Tcl_ThreadQueueEvent corrupts the allocator.
+namespace {
+
+struct CloudEvalJob {
+  std::string url;
+  std::string callback;
+};
+
+// Tcl frees the event itself when its proc returns 1, so the struct is plain
+// old data: std::string members would never see their destructors and the
+// double free corrupted the Tcl allocator.
+struct CloudEvalEvent {
+  Tcl_Event ev;  // must stay first: Tcl casts the pointer back to Tcl_Event
+  char *body;
+  char *callback;
+};
+
+std::mutex cloudEvalMutex;
+std::condition_variable cloudEvalWake;
+std::deque<CloudEvalJob> cloudEvalQueue;
+bool cloudEvalStop = false;
+bool cloudEvalStarted = false;
+Tcl_ThreadId cloudEvalThread = nullptr;
+Tcl_Interp *cloudEvalInterp = nullptr;
+std::atomic<bool> cloudEvalStopping{false};
+
+void cloudEvalExit(void *) {
+  {
+    // Under the mutex so the worker's stop check and its Tcl post (below)
+    // cannot straddle the start of shutdown.
+    std::lock_guard<std::mutex> lock(cloudEvalMutex);
+    cloudEvalStopping = true;
+    cloudEvalStop = true;
+  }
+  cloudEvalWake.notify_all();
+}
+
+int cloudEvalEventProc(Tcl_Event *evPtr, int) {
+  CloudEvalEvent *ev = reinterpret_cast<CloudEvalEvent *>(evPtr);
+  if (!cloudEvalStopping && cloudEvalInterp != nullptr) {
+    Tcl_Obj *cmd = Tcl_NewStringObj(ev->callback, -1);
+    Tcl_IncrRefCount(cmd);
+    // Tcl_ListObjAppendElement takes its own reference on the element.
+    Tcl_ListObjAppendElement(nullptr, cmd,
+                             Tcl_NewStringObj(ev->body, -1));
+    Tcl_EvalObjEx(cloudEvalInterp, cmd, TCL_EVAL_GLOBAL);
+    Tcl_DecrRefCount(cmd);
+    // The callback reports its own errors; do not leave one in the result.
+    Tcl_ResetResult(cloudEvalInterp);
+  }
+  Tcl_Free(ev->body);
+  Tcl_Free(ev->callback);
+  return 1;  // Tcl frees the event struct
+}
+
+#if defined(SCID_HAVE_CURL)
+namespace {
+size_t cloudEvalWrite(char *data, size_t size, size_t count, void *userdata) {
+  static_cast<std::string *>(userdata)->append(data, size * count);
+  return size * count;
+}
+}  // namespace
+
+// libcurl is the one implementation that behaves the same on every platform the
+// app is built for, and it is the fastest of the options: one library call, no
+// process, connection setup in C, and the TLS backend is the platform's own
+// (schannel / OpenSSL / Secure Transport) by virtue of how libcurl was built.
+std::string cloudEvalFetch(const std::string &url) {
+  std::string body;
+  CURL *handle = curl_easy_init();
+  if (handle == nullptr) {
+    return body;
+  }
+  curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
+  curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, cloudEvalWrite);
+  curl_easy_setopt(handle, CURLOPT_WRITEDATA, &body);
+  curl_easy_setopt(handle, CURLOPT_TIMEOUT, 10L);
+  curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 5L);
+  curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 1L);
+  curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");  // ask for gzip
+  curl_easy_setopt(handle, CURLOPT_USERAGENT, "scidCommunity");
+  const CURLcode result = curl_easy_perform(handle);
+  curl_easy_cleanup(handle);
+  if (result != CURLE_OK) {
+    body.clear();
+  }
+  return body;
+}
+#else
+// No libcurl in this build: the platform's own client, in cloudfetch_*.cpp.
+std::string cloudEvalFetch(const std::string &url) {
+  return cloudEvalFetchPlatform(url);
+}
+#endif
+
+Tcl_ThreadCreateType cloudEvalLoop(ClientData) {
+  for (;;) {
+    CloudEvalJob job;
+    {
+      std::unique_lock<std::mutex> lock(cloudEvalMutex);
+      cloudEvalWake.wait(
+          lock, [] { return cloudEvalStop || !cloudEvalQueue.empty(); });
+      if (cloudEvalQueue.empty()) {
+        if (cloudEvalStop) {
+          break;
+        }
+        continue;
+      }
+      job = std::move(cloudEvalQueue.front());
+      cloudEvalQueue.pop_front();
+    }
+
+    std::string body = cloudEvalFetch(job.url);
+    // Tcl_Alloc returns char* in 8.6 and void* in 9.0.
+    void *raw = Tcl_Alloc(sizeof(CloudEvalEvent));
+    CloudEvalEvent *ev = static_cast<CloudEvalEvent *>(raw);
+    ev->ev.proc = cloudEvalEventProc;
+    ev->ev.nextPtr = nullptr;
+    ev->body = static_cast<char *>(Tcl_Alloc(body.size() + 1));
+    std::memcpy(ev->body, body.c_str(), body.size() + 1);
+    ev->callback = static_cast<char *>(Tcl_Alloc(job.callback.size() + 1));
+    std::memcpy(ev->callback, job.callback.c_str(), job.callback.size() + 1);
+    {
+      std::lock_guard<std::mutex> lock(cloudEvalMutex);
+      if (cloudEvalStopping) {
+        Tcl_Free(ev->body);
+        Tcl_Free(ev->callback);
+        Tcl_Free(reinterpret_cast<char *>(ev));
+        break;
+      }
+      Tcl_ThreadQueueEvent(cloudEvalThread, &ev->ev, TCL_QUEUE_TAIL);
+      Tcl_ThreadAlert(cloudEvalThread);
+    }
+  }
+  TCL_THREAD_CREATE_RETURN;
+}
+
+}  // namespace
+
+int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  if (argc != 3) {
+    return errorResult(ti, "Usage: sc_cloudEval <url> <callback>");
+  }
+  if (!cloudEvalStarted) {
+    cloudEvalThread = Tcl_GetCurrentThread();
+    cloudEvalInterp = ti;
+    Tcl_CreateExitHandler(cloudEvalExit, nullptr);
+#if defined(SCID_HAVE_CURL)
+    curl_global_init(CURL_GLOBAL_DEFAULT);
+#endif
+    Tcl_ThreadId worker;
+    if (Tcl_CreateThread(&worker, cloudEvalLoop, nullptr,
+                         TCL_THREAD_STACK_DEFAULT, TCL_THREAD_NOFLAGS) !=
+        TCL_OK) {
+      return errorResult(ti, "sc_cloudEval: cannot start the worker thread");
+    }
+    cloudEvalStarted = true;
+  }
+  {
+    std::lock_guard<std::mutex> lock(cloudEvalMutex);
+    // Only the newest position is worth fetching: an unreachable server can
+    // hold the worker for curl's --max-time, and a queue of positions the
+    // reader has already left would then arrive long after they moved on.
+    cloudEvalQueue.clear();
+    cloudEvalQueue.push_back(CloudEvalJob{std::string(argv[1]),
+                                          std::string(argv[2])});
+  }
+  cloudEvalWake.notify_one();
+  Tcl_ResetResult(ti);
+  return TCL_OK;
+}
+
 //////////////////////////////////////////////////////////////////////
 /// END of tkscid.cpp
 //////////////////////////////////////////////////////////////////////

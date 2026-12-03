@@ -571,6 +571,9 @@ proc ::enginewin::onNewGame {id} {
     ::enginewin::playStop $id
     set ::enginewin::m_(newgame,$id) true
     ::stored_eval::clear $id
+    # A request still waiting out the debounce was scheduled for the old game's
+    # position; it would be sent with the new game's variant.
+    ::stored_eval::cancelPending $id
     ::rapid_annotate::onNewGame
     # A new game is a new main line: stop a pass over the old one, whichever
     # window started it. Its verdicts were being written into the game that is
@@ -1003,6 +1006,11 @@ proc ::enginewin::updateStoredEvalDisplay {id} {
     $w.stored_eval.text delete 1.0 end
     
     if {$storedData ne ""} {
+        # Nothing to ask for here, and a request still waiting out the debounce
+        # belongs to a position the reader has left: stepping from an unstored
+        # position onto a stored one never reaches the query branch below, so
+        # this is the only place that can drop it.
+        ::stored_eval::cancelPending $id
         lassign $storedData depth source pvlines
         if {[llength $pvlines] > 0} {
             lassign [lindex $pvlines 0] multipv score score_type pv_uci
