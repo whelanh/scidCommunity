@@ -149,11 +149,9 @@ if(MSVC)
   add_executable(scidCommunity WIN32 ${SCID_SRC} resources/win/scid.rc resources/win/scid.manifest
     src/tkdnd/win/TkDND_OleDND.cpp src/tkdnd/win/OleDND.h)
   target_link_options(scidCommunity PRIVATE /ENTRY:mainCRTStartup)
-  set(SCID_WIN_LIBS ole32 shell32)
-  if(NOT CURL_FOUND)
-    # WinHTTP is the no-setup fallback for the cloud-eval fetch.
-    list(APPEND SCID_WIN_LIBS winhttp)
-  endif()
+  # cloudfetch_win.cpp is compiled into every MSVC build (the src/*.cpp glob),
+  # so its WinHTTP calls need winhttp.lib whether or not libcurl is found.
+  set(SCID_WIN_LIBS ole32 shell32 winhttp)
   target_link_libraries(scidCommunity PRIVATE ${SCID_WIN_LIBS})
 elseif(APPLE)
   add_executable(scidCommunity ${SCID_SRC})

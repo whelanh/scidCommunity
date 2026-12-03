@@ -10893,9 +10893,11 @@ Tcl_Interp *cloudEvalInterp = nullptr;
 std::atomic<bool> cloudEvalStopping{false};
 
 void cloudEvalExit(void *) {
-  cloudEvalStopping = true;
   {
+    // Under the mutex so the worker's stop check and its Tcl post (below)
+    // cannot straddle the start of shutdown.
     std::lock_guard<std::mutex> lock(cloudEvalMutex);
+    cloudEvalStopping = true;
     cloudEvalStop = true;
   }
   cloudEvalWake.notify_all();
@@ -10977,9 +10979,6 @@ Tcl_ThreadCreateType cloudEvalLoop(ClientData) {
     }
 
     std::string body = cloudEvalFetch(job.url);
-    if (cloudEvalStopping) {
-      break;
-    }
     // Tcl_Alloc returns char* in 8.6 and void* in 9.0.
     void *raw = Tcl_Alloc(sizeof(CloudEvalEvent));
     CloudEvalEvent *ev = static_cast<CloudEvalEvent *>(raw);
@@ -10989,8 +10988,17 @@ Tcl_ThreadCreateType cloudEvalLoop(ClientData) {
     std::memcpy(ev->body, body.c_str(), body.size() + 1);
     ev->callback = static_cast<char *>(Tcl_Alloc(job.callback.size() + 1));
     std::memcpy(ev->callback, job.callback.c_str(), job.callback.size() + 1);
-    Tcl_ThreadQueueEvent(cloudEvalThread, &ev->ev, TCL_QUEUE_TAIL);
-    Tcl_ThreadAlert(cloudEvalThread);
+    {
+      std::lock_guard<std::mutex> lock(cloudEvalMutex);
+      if (cloudEvalStopping) {
+        Tcl_Free(ev->body);
+        Tcl_Free(ev->callback);
+        Tcl_Free(reinterpret_cast<char *>(ev));
+        break;
+      }
+      Tcl_ThreadQueueEvent(cloudEvalThread, &ev->ev, TCL_QUEUE_TAIL);
+      Tcl_ThreadAlert(cloudEvalThread);
+    }
   }
   TCL_THREAD_CREATE_RETURN;
 }

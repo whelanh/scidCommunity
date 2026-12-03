@@ -151,6 +151,13 @@ if {[winfo exists .engineWin1.stored_eval]} {
         [expr {![info exists ::stored_eval::pendingAfter(1)]}]
     ::stored_eval::clear 1
     ::stored_eval::cancelQuery 1
+
+    # A new game must drop a request still waiting out the debounce too.
+    ::stored_eval::queryLichessAsync 1 $fen {}
+    ::enginewin::onNewGame 1
+    check "a new game cancels the pending request" \
+        [expr {![info exists ::stored_eval::pendingAfter(1)]}]
+    ::stored_eval::cancelQuery 1
 }
 
 puts "\nthe cloud-eval request runs off the Tcl thread"

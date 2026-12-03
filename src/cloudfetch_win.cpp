@@ -92,19 +92,29 @@ std::string cloudEvalFetchPlatform(const std::string &url) {
         // 200 is an answer and 404 is "Lichess holds nothing for this FEN":
         // both carry the body the caller parses.
         if (status == 200 || status == 404) {
+          bool failed = false;
           for (;;) {
             DWORD available = 0;
-            if (!WinHttpQueryDataAvailable(request, &available) ||
-                available == 0) {
+            if (!WinHttpQueryDataAvailable(request, &available)) {
+              failed = true;
               break;
+            }
+            if (available == 0) {
+              break;  // end of the body
             }
             std::string chunk(available, '\0');
             DWORD received = 0;
-            if (!WinHttpReadData(request, &chunk[0], available, &received) ||
-                received == 0) {
+            if (!WinHttpReadData(request, &chunk[0], available, &received)) {
+              failed = true;
+              break;
+            }
+            if (received == 0) {
               break;
             }
             body.append(chunk.data(), received);
+          }
+          if (failed) {
+            body.clear();  // never parse a half-received document
           }
         }
       }

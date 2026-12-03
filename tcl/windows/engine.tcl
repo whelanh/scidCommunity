@@ -571,6 +571,9 @@ proc ::enginewin::onNewGame {id} {
     ::enginewin::playStop $id
     set ::enginewin::m_(newgame,$id) true
     ::stored_eval::clear $id
+    # A request still waiting out the debounce was scheduled for the old game's
+    # position; it would be sent with the new game's variant.
+    ::stored_eval::cancelPending $id
     ::rapid_annotate::onNewGame
     # A new game is a new main line: stop a pass over the old one, whichever
     # window started it. Its verdicts were being written into the game that is

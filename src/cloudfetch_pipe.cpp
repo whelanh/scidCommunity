@@ -33,7 +33,13 @@ std::string cloudEvalFetchPlatform(const std::string &url) {
     while ((got = fread(buf, 1, sizeof buf, pipe)) > 0) {
       body.append(buf, got);
     }
-    pclose(pipe);
+    const bool readFailed = ferror(pipe) != 0;
+    const int status = pclose(pipe);
+    // A transfer that timed out after a complete PV object is still a failed
+    // transfer: do not hand the caller a truncated document.
+    if (readFailed || status != 0) {
+      body.clear();
+    }
   }
   return body;
 }
