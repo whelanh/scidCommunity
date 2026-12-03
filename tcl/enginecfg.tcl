@@ -518,6 +518,12 @@ proc ::enginecfg::renameRefs {old new} {
             }
         }
     }
+    # Autoscan records the preset its scores came from; a rename before the
+    # commit must not leave that name pointing at nothing.
+    if {[info exists ::rapid_annotate::lastEngine] &&
+            $::rapid_annotate::lastEngine eq $old} {
+        set ::rapid_annotate::lastEngine $new
+    }
     if {$shortcut ne ""} { ::enginecfg::refreshShortcutMenus }
 }
 
@@ -789,8 +795,15 @@ proc ::enginecfg::save {enginecfg {force_write false}} {
         }
     }] $storedReview]
     if {$force_write || [lindex $::engines(list) $idx] ne $enginecfg} {
+        set previous [lindex $::engines(list) $idx]
         lset ::engines(list) $idx $enginecfg
-        ::enginecfg::write
+        # The file is what survives a restart. If it cannot be written the
+        # record goes back, so the same edit is offered again rather than
+        # reported as saved by the no-op path on the next Return.
+        if {[catch {::enginecfg::write} err]} {
+            lset ::engines(list) $idx $previous
+            return -code error $err
+        }
     }
     return $enginename
 }
@@ -1190,6 +1203,20 @@ proc ::enginecfg::onLimitEdit {id configFrame} {
         return 1
     }
     ::enginelimits::saveFor $name [list depth $depth movetime $movetime]
+    # A window whose engine is this preset runs its searches from
+    # ::enginewin::depth/$movetime, so the numbers saved here have to reach
+    # them: otherwise the next search uses the old depth and the toolbar's
+    # own FocusOut writes that old value back over this one. A window holding
+    # values for the search it is running (limitsHeld) is left alone.
+    foreach var [info vars ::enginewin::depth(*)] {
+        set id [string range $var [string length ::enginewin::depth(] end-1]
+        if {[info exists ::enginewin::m_(limitsHeld,$id)]} { continue }
+        set live ""
+        catch { set live [lindex [set ::enginecfg::engConfig_$id] 0] }
+        if {$live ne $name} { continue }
+        catch { set ::enginewin::depth($id) $depth }
+        catch { set ::enginewin::movetime($id) $movetime }
+    }
     return 1
 }
 

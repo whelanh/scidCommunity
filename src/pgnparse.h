@@ -124,10 +124,11 @@ public:
 		if (!nagCapacityReported_.insert(game.GetCurrentMoveNode()).second)
 			return true;
 
-		// The position's own full-move number: a game that starts from a FEN
-		// at move 37 must not report the overflow as move 1.
+		// The number of the move that was annotated: the ply count is absolute
+		// (it includes a FEN start's offset), and after Black's move the
+		// position's own full-move count has already moved on to the next one.
 		std::string msg = "Too many annotation symbols on move ";
-		msg += std::to_string(game.currentPos()->GetFullMoveCount());
+		msg += std::to_string((game.currentPos()->GetPlyCounter() + 1) / 2);
 		msg += ": ";
 		msg.append(token.first, token.second);
 		return logWarning(msg.c_str());

@@ -107,7 +107,7 @@ namespace eval ::windows::commenteditor {
 		!! 3  ! 1  !? 5  ?! 6  ? 2  ?? 4
 		N 146  D 201
 		+-- 20  +- 18  +/- 16  += 14  +/= 14  = 10  =+ 15  =/+ 15  -+ 19
-		-/+ 17  --+ 21  ~ 13  ~= 44  =/& 44  +> 40  -> 41
+		-/+ 17  --+ 21  ~ 13  ~= 44  =/& 44  +> 40  -> 41  x 147
 	}
 
 	# The NAG code a token stands for, or 0 when it is not a symbol this
@@ -235,15 +235,17 @@ namespace eval ::windows::commenteditor {
 			}
 			if {$rewrite} {
 				sc_pos clearNags
+				# What the game already held goes back first: a move has a fixed
+				# capacity, and a typed addition written first could spend the
+				# only freed slot and lose a mark the user kept.
 				foreach token [split $typed " 	"] {
-					if {$token eq ""} { continue }
 					set code [nagCode_ $token]
-					if {$code == 0} { continue }
-					# The same rule as the additions: write a typed mark when
-					# the game already held it or the clash check accepted it,
-					# so a rewrite cannot replace the mark the user kept.
-					if {[lsearch -exact $stored $code] < 0 &&
-					    [lsearch -exact $addCodes $code] < 0} { continue }
+					if {$code == 0 || [lsearch -exact $stored $code] < 0} { continue }
+					sc_pos addNag $token
+				}
+				foreach token [split $typed " 	"] {
+					set code [nagCode_ $token]
+					if {$code == 0 || [lsearch -exact $addCodes $code] < 0} { continue }
 					sc_pos addNag $token
 				}
 			} else {

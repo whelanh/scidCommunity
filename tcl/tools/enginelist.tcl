@@ -513,6 +513,19 @@ proc ::enginelist::saveEdit {index fields {shortcut ""} {limits ""}} {
     # Repaint once the renamed preset is actually stored so shortcutEngine can
     # resolve it and the Tools entry keeps the engine's name.
     ::enginecfg::refreshShortcutMenus
+    # The panel's snapshot was taken when it opened, so its Limits are older
+    # than the ones applyEdit just stored: take the stored entry's before the
+    # snapshot is written back.
+    if {[info exists ::enginecfg::engConfig_editEngine]} {
+        set snap [set ::enginecfg::engConfig_editEngine]
+        catch {
+            set stored [::enginecfg::get [lindex $snap 0]]
+            if {$stored ne "" && [llength $stored] >= 10 && [llength $snap] >= 10} {
+                lset snap 9 [lindex $stored 9]
+                set ::enginecfg::engConfig_editEngine $snap
+            }
+        }
+    }
     ::engineNoWin::saveEngineSetup editEngine
     ::enginelist::sort
     ::enginecfg::write

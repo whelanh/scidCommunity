@@ -569,6 +569,23 @@ TEST(Test_PgnParser, CapacityWarningNamesTheFenStartMoveNumber) {
             parseLog.log.find("Too many annotation symbols on move 1:"));
 }
 
+// After Black's move the position already counts the next full move, and the
+// warning must still name the move the symbols were on.
+TEST(Test_PgnParser, CapacityWarningOfABlackMoveNamesItsOwnMove) {
+  const char *pgn =
+      "[Event \"Black move\"]\n"
+      "1. e4 e5 $140 $141 $142 $143 $144 $145 $146 $147 *\n";
+
+  Game game;
+  PgnParseLog parseLog;
+  ASSERT_TRUE(pgnParseGame(pgn, std::strlen(pgn), game, parseLog));
+
+  EXPECT_NE(std::string::npos,
+            parseLog.log.find("Too many annotation symbols on move 1: $147"));
+  EXPECT_EQ(std::string::npos,
+            parseLog.log.find("Too many annotation symbols on move 2:"));
+}
+
 // Two sibling variations start at the same ply and depth, but they are two
 // moves: a warning suppressed for the second one is a dropped symbol nobody is
 // told about.

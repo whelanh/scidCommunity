@@ -316,6 +316,29 @@ checkCodes "the stored mark is kept" $::stub::nags {14}
 checkEq "nothing was written" $::stub::added {}
 checkEq "no alert" [llength $::stub::alerts] 0
 
+puts "\nx is the weak-point mark, not an unknown token"
+
+resetStub {147}
+typeField "x"
+reconcile
+checkCodes "the stored mark is kept" $::stub::nags {147}
+checkEq "nothing was written" $::stub::added {}
+
+puts "\na rewrite restores the retained marks before the new ones"
+
+# One slot is freed by dropping the novelty and the field asks for two new
+# marks: the retained ones go back first, or the move is full before they
+# are restored and one of them is lost.
+resetStub {1 10 8 22 26 35 146}
+typeField "! \$40 \$41 \$10 \$8 \$22 \$26 \$35"
+reconcile
+set after $::stub::nags
+checkEq "the move is full, not over" [llength $after] 7
+foreach kept {1 10 8 22 26 35} {
+    check "the retained mark $kept survived" \
+        [expr {[lsearch -exact $after $kept] >= 0}] $after
+}
+
 puts "\na rewrite writes back only the marks the edit kept or added"
 
 # Removing the novelty forces the move cleared and written back from the field.

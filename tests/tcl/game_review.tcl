@@ -574,10 +574,11 @@ proc sc_pos {args} {
             # move holds at most seven.
             set class [fakeNagClass $nag]
             if {$class ne ""} {
-                foreach old $nags {
-                    if {[fakeNagClass $old] eq $class} {
-                        set nags [lsearch -all -inline -not -exact $nags $old]
-                        lappend nags $nag
+                # In place, at the index the class mark holds: Game::AddNag
+                # overwrites that slot, it does not move the mark to the end.
+                for {set i 0} {$i < [llength $nags]} {incr i} {
+                    if {[fakeNagClass [lindex $nags $i]] eq $class} {
+                        set nags [lreplace $nags $i $i $nag]
                         fakeSet $::fakeCur nags $nags
                         return 1
                     }
