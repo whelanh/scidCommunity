@@ -105,6 +105,11 @@ proc ::search::addTargetFrame {w args} {
   trace add variable ::search::dbase_($w) write ::search::use_dbfilter_
   set ::search::filter_($w) dbfilter
   bind $w <Destroy> [list ::search::forget_ $w]
+  # That first assignment happens before the trace exists, and the window makes
+  # its "new filter" button after this frame: set that button once the window
+  # has finished building, or a window that opens on a remembered selection of
+  # several databases would offer a list it cannot fill.
+  after idle [list ::search::use_dbfilter_ "" $w]
 
   if {$o(-filterOp)} {
     set regular TRadiobutton

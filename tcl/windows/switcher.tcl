@@ -670,7 +670,9 @@ proc ::windows::switcher::CreateTile {w i} {
   set f [ttk::frame $w.c.f$i]
   $w.c create window 0 0 -window $w.c.f$i -anchor nw -tag tag$i
   incr ::windows::switcher::nTiles
-  lappend ::windows::switcher::tileHandles $i
+  if {[lsearch -exact $::windows::switcher::tileHandles $i] < 0} {
+    lappend ::windows::switcher::tileHandles $i
+  }
 
   ttk::label $f.img -image dbt0 -style fieldbg.TLabel
   ttk::label $f.name -width 12 -anchor w -font font_Small -style fieldbg.TLabel
@@ -698,6 +700,9 @@ proc ::windows::switcher::Create {{w}} {
   grid $w.border -sticky news
   grid rowconfigure $w 0 -weight 1
   grid columnconfigure $w 0 -weight 1
+  # This window's tiles, not the last window's: reopening the Switcher builds
+  # them again.
+  set ::windows::switcher::tileHandles {}
   canvas $w.c -highlightthickness 0
   autoscrollBars y $w.border $w.c
   applyThemeStyle TLabel $w.c

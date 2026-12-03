@@ -131,6 +131,19 @@ checkEq "one open member, two selected" [llength $::search::dbase_($w)] 1
 check "a second selected database disables the new list" \
     [$w.buttons.search_new instate disabled]
 
+# A window that OPENS on a multi-database selection sets that button when it
+# finishes building: the member list is assigned before the trace exists.
+set fw .mtarget
+toplevel $fw
+frame $fw.buttons
+ttk::button $fw.buttons.search_new -text "new"
+set ::search::target_($fw) [dict create kind databases paths {path1 path3}]
+::search::addTargetFrame $fw
+update idletasks
+check "a window opened on several databases starts with the list disabled" \
+    [$fw.buttons.search_new instate disabled]
+destroy $fw
+
 puts "\n== the selector reports back to the window =="
 # The window used to be redrawn when the dialog opened, before anything was
 # chosen, so its summary was one choice stale and a cancel looked applied. The

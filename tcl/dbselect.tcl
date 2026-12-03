@@ -286,9 +286,19 @@ proc ::dbselect::Resolve {selection} {
             lappend failed $path
             continue
         }
-        if {[catch {sc_base open $type $path} base]} {
-            lappend failed $path
-            continue
+        if {[catch {sc_base open $type $path} result]} {
+            # A namebase that lost names opens anyway and reports the handle as
+            # the result of the error; the File menu treats that as a success,
+            # so a search must search that database rather than fail it.
+            if {$::errorCode eq $::ERROR::NameDataLoss
+                    && [string is integer -strict $result] && $result > 0} {
+                set base $result
+            } else {
+                lappend failed $path
+                continue
+            }
+        } else {
+            set base $result
         }
         incr opened
         lappend ids $base
