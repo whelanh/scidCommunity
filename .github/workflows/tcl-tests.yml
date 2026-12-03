@@ -600,6 +600,13 @@ jobs:
       - name: Database selector (model)
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/dbselect.tcl
 
+      # The merged list's model: pages of the union of several databases, in the
+      # order the databases themselves use. The cursor has to advance by the
+      # rows a page took, not the rows it fetched - the first page looks right
+      # either way, and the failure is a lost or repeated row three pages in.
+      - name: Merged list (model)
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/mergedlist.tcl
+
       # The board screenshot again, against the binary's own game commands: the
       # marks must come out of a real comment and the badges out of the real
       # NAGs, which a plain PGN gives as $18 rather than +-. The wish harness
