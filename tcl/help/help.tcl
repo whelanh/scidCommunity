@@ -1095,21 +1095,28 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   Every search window has a <b>Databases...</b> button at the top, with a line
   saying what the window will search. The button opens the selector, which
-  lists every database in your bases folder - open or not - together with the
-  databases you already have open and the Clipbase. A database that is open is
-  marked with the number it has in the <b>Database</b> menu; one that is not
-  open says so, and is opened when you press <b>Search</b>, not while you are
-  looking at the list. The <b>File</b> column carries the format, so a Scid 4
-  and a Scid 5 copy of the same database are two rows; the <b>Folder</b> column
-  says where the file sits inside your bases folder.
+  lists every database in your bases folder - Scid 4, Scid 5 and PGN files -
+  open or not, together with the databases you already have open and the
+  Clipbase. The <b>Status</b> column reads <b>Open #3</b> for a database in
+  slot 3, the number the <b>Database</b> menu and <b>Ctrl+3</b> use, and
+  <b>Not open</b> for one that is not; a database that is not open is opened
+  when you press <b>Search</b>, not while you are looking at the list. The
+  <b>File</b> column carries the format, so a Scid 4 and a Scid 5 copy of the
+  same database are two rows, and a PGN file is a base like any other - it has
+  no index to read before it is opened, so its game count stays blank until a
+  search opens it. The <b>Folder</b> column says where the file sits inside
+  your bases folder. The selector opens over the window that asked for it, and
+  gives that window the focus back when it closes.
   </p>
   <p>
   Tick as many databases as you like. The search then runs on each of them,
   against each one's own filter, and the <b>AND</b>, <b>OR</b> or
   <b>IGNORE</b> choice applies to each of them separately, so no search ever
-  mixes one database's games into another's. <b>All open</b> ticks every
-  database that is already open; <b>Clear</b> unticks everything, and OK is
-  unavailable while nothing is ticked.
+  mixes one database's games into another's. <b>All open databases</b> ticks
+  every database that is already open; <b>Clear</b> unticks everything, and OK
+  is unavailable while nothing is ticked. A search on several databases has no
+  single game list to own, so <b>Search (new filter)</b> is available only when
+  the window searches one database.
   </p>
   <p>
   The <b>Preset</b> row above the list saves a selection under a name - the
@@ -6036,10 +6043,9 @@ set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
   on - see <a Searches AllDatabases>choosing the databases to search</a>: each
   query result is published into the filter of the database it was run on. The
   <b>AND</b>, <b>OR</b> and <b>IGNORE</b> choice combines the result with that
-  database's filter, exactly as it does in the other search windows - see
-  <a Searches AllDatabases>searching all open databases</a>. The line under the
-  query reports how the query ended for each database, including how many games
-  it could not read.
+  database's filter, exactly as it does in the other search windows. The line
+  under the query reports how the query ended for each database, including how
+  many games it could not read.
   </p>
 
   <h3>Building a Query from the Blocks</h3>
