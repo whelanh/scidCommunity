@@ -136,6 +136,11 @@ if {![winfo exists .engineWin1.stored_eval.text]} {
 }
 
 puts "\na theme switch reaches widgets created afterwards"
+# Windows make their own menubuttons (the engine window's thread and hash
+# pickers), and those menus are not cascades of .menu: they took their colours
+# from the option database when they were created, like everything else.
+catch { destroy .themeGuardMenu }
+menu .themeGuardMenu -tearoff 0
 # Prefer a registered dark theme, so the white-pane assertion is exercised on a
 # clean profile where the startup theme is light.
 set before [ttk::style theme use]
@@ -176,6 +181,20 @@ foreach candidate $ordered {
         checkColor "the menubar repaints with it as well" \
             [.menu cget -background] [ttk::style lookup . -background]
     }
+    if {[winfo exists .themeGuardMenu]} {
+        checkColor "a menu outside the menubar repaints too" \
+            [.themeGuardMenu cget -background] [ttk::style lookup . -background]
+    }
+    # A theme's own styleOption entries beat the derived colours on widgets made
+    # after the switch, so the repainted ones have to match them: one theme must
+    # not show an open pane and a fresh one with two different rings.
+    if {[winfo exists .engineWin1.stored_eval.text]} {
+        set pane .engineWin1.stored_eval.text
+        lassign [probeText] _nbg _nfg _nins nhlbg _nsel
+        check "an open text widget's ring matches a fresh one" \
+            [sameColor [$pane cget -highlightbackground] $nhlbg] \
+            "open '[$pane cget -highlightbackground]' fresh '$nhlbg'"
+    }
     if {[info exists ::darkThemes] && $candidate in $::darkThemes \
             && [winfo exists .engineWin1.stored_eval.text]} {
         set pane .engineWin1.stored_eval.text
@@ -188,6 +207,7 @@ foreach candidate $ordered {
 if {$switched eq ""} {
     puts "  skip (no other theme offers different colours)"
 }
+catch { destroy .themeGuardMenu }
 catch { ttk::style theme use $before }
 
 puts "\n$checks checks, $fails failures"

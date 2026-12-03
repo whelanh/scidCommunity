@@ -854,6 +854,17 @@ proc ::update_menu_colors {menuPath bg fg activeBg activeFg disabledFg} {
   }
 }
 
+# Repaint every menu under $w (and its submenus), wherever it was created.
+proc ::themeRepaintMenus {w bg fg activeBg activeFg disabledFg} {
+  foreach child [winfo children $w] {
+    if {[winfo class $child] eq "Menu"} {
+      ::update_menu_colors $child $bg $fg $activeBg $activeFg $disabledFg
+    } else {
+      catch { ::themeRepaintMenus $child $bg $fg $activeBg $activeFg $disabledFg }
+    }
+  }
+}
+
 proc configure_menus {} {
   option add *Menu*TearOff 0
   if {[llength $::fontOptions(Menu)] == 4} { option add *Menu*Font font_Menu }
@@ -876,9 +887,11 @@ proc configure_menus {} {
   }
 
   # The menus that already exist, on every platform: the option adds above only
-  # reach menus created afterwards.
-  if {[winfo exists .menu]} {
-    catch { ::update_menu_colors .menu $bg $fg $activeBg $activeFg $disabledFg }
+  # reach menus created afterwards. The menubar is not the only one — windows
+  # make their own menubuttons (the engine's thread and hash pickers, the book
+  # and crosstab menus), and those menus took the previous palette too.
+  foreach _top [concat [list .] [wm stackorder .]] {
+    catch { ::themeRepaintMenus $_top $bg $fg $activeBg $activeFg $disabledFg }
   }
 }
 
@@ -900,6 +913,18 @@ proc ::themeScoreColor {bg} {
   return "blue"
 }
 
+# What a widget created right now would take for a classic-widget option: the
+# option database is the authority, because a theme can set these through
+# styleOption (interactive priority, above the *Text.* defaults) or directly.
+# The repaint of a widget already on screen has to apply the same value, or one
+# theme shows an open pane and a fresh one with two different rings.
+proc ::themeOptionValue {w optName cls fallback} {
+  if {[catch {set v [option get $w $optName $cls]}] || $v eq ""} {
+    return $fallback
+  }
+  return $v
+}
+
 proc ::themeSameColor {a b} {
   if {[catch {winfo rgb . $a} ca] || [catch {winfo rgb . $b} cb]} {
     return [expr {$a eq $b}]
@@ -917,14 +942,24 @@ proc ::themeRepaintClassic {w old new} {
           && ![catch {set fg [$child cget -foreground]}]
           && [::themeSameColor $bg [dict get $old background]]
           && [::themeSameColor $fg [dict get $old foreground]]} {
-        set opts [list -background [dict get $new background] \
-                       -foreground [dict get $new foreground] \
-                       -selectbackground [dict get $new select] \
-                       -selectforeground [dict get $new selectfg] \
-                       -highlightbackground [dict get $new ring] \
-                       -highlightcolor [dict get $new ringcolor]]
+        # Ask the database per widget: a theme's own entries for this class win
+        # over the derived value, exactly as they would for a new widget.
+        set opts [list \
+            -background [::themeOptionValue $child background $cls \
+                             [dict get $new background]] \
+            -foreground [::themeOptionValue $child foreground $cls \
+                             [dict get $new foreground]] \
+            -selectbackground [::themeOptionValue $child selectBackground $cls \
+                                   [dict get $new select]] \
+            -selectforeground [::themeOptionValue $child selectForeground $cls \
+                                   [dict get $new selectfg]] \
+            -highlightbackground [::themeOptionValue $child highlightBackground $cls \
+                                      [dict get $new ring]] \
+            -highlightcolor [::themeOptionValue $child highlightColor $cls \
+                                 [dict get $new ringcolor]]]
         if {$cls eq "Text"} {
-          lappend opts -insertbackground [dict get $new insert]
+          lappend opts -insertbackground [::themeOptionValue $child insertBackground $cls \
+                                              [dict get $new insert]]
         }
         catch { $child configure {*}$opts }
         # A text widget may carry tag colours of its own; the score column of the
@@ -932,7 +967,8 @@ proc ::themeRepaintClassic {w old new} {
         if {$cls eq "Text" && [lsearch -exact [$child tag names] "score"] >= 0} {
           catch {
             $child tag configure score \
-              -foreground [::themeScoreColor [dict get $new background]]
+              -foreground [::themeScoreColor [::themeOptionValue $child background Text \
+                                                  [dict get $new background]]]
           }
         }
       }
