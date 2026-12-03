@@ -153,6 +153,23 @@ applyDialog Hand 31 500
 checkEq "a changed depth keeps the other key where it was" \
     [lindex [lindex $::engines(list) 0] 9] {movetime 500 depth 31}
 
+puts "a panel opened on a legacy preset"
+# The options panel snapshots the preset when it opens; for a nine-element
+# legacy entry the snapshot has no limits slot, and writing it back after the
+# dialog's save must not drop the limits just stored.
+set ::engines(list) [list [list Old /x {} {} 0 0 {} 1 {}]]
+set ::enginecfg::engConfig_editEngine [list Old /x {} {} 0 0 {} 1 {}]
+rename ::engineNoWin::saveEngineSetup ::engineNoWin::saveEngineSetup_orig
+proc ::engineNoWin::saveEngineSetup {args} {
+    set ::written [set ::enginecfg::engConfig_editEngine]
+    return 1
+}
+applyDialog Old 22 ""
+checkEq "the snapshot written back carries the new limits" \
+    [lindex $::written 9] {depth 22}
+rename ::engineNoWin::saveEngineSetup ""
+rename ::engineNoWin::saveEngineSetup_orig ::engineNoWin::saveEngineSetup
+
 puts "an out-of-range value"
 check "zero is refused before anything is written" \
     [expr {![::enginelimits::valid depth 0]}]

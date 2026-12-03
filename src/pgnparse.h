@@ -120,7 +120,6 @@ public:
 		// The token is not malformed, so report the first dropped symbol of
 		// each move through the non-fatal path and keep parsing: spending the
 		// error budget would discard the rest of an otherwise valid game.
-		auto ply = game.GetCurrentPly();
 		if (!nagCapacityReported_.insert(game.GetCurrentMoveNode()).second)
 			return true;
 

@@ -1208,6 +1208,15 @@ proc ::enginecfg::onLimitEdit {id configFrame} {
     # them: otherwise the next search uses the old depth and the toolbar's
     # own FocusOut writes that old value back over this one. A window holding
     # values for the search it is running (limitsHeld) is left alone.
+    ::enginecfg::syncWindowLimits $name $depth $movetime
+    return 1
+}
+
+# ::enginecfg::syncWindowLimits name depth movetime
+#   Hand the limits just saved for preset `name` to every engine window running
+#   it, so the toolbar's FocusOut does not write its old values back over them.
+#   A window holding values for a running search (limitsHeld) is left alone.
+proc ::enginecfg::syncWindowLimits {name depth movetime} {
     foreach var [info vars ::enginewin::depth(*)] {
         set id [string range $var [string length ::enginewin::depth(] end-1]
         if {[info exists ::enginewin::m_(limitsHeld,$id)]} { continue }
@@ -1217,7 +1226,6 @@ proc ::enginecfg::onLimitEdit {id configFrame} {
         catch { set ::enginewin::depth($id) $depth }
         catch { set ::enginewin::movetime($id) $movetime }
     }
-    return 1
 }
 
 # Creates the widgets for engine configuration, like the engine path, command

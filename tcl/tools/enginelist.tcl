@@ -509,6 +509,12 @@ proc ::enginelist::saveEdit {index fields {shortcut ""} {limits ""}} {
     # applyEdit adds back whatever the dialog does not show (element 9) - or
     # stores the limits the dialog does show.
     ::enginelist::applyEdit $index $fields $limits
+    # Windows running this preset hold their own copy of the numbers; without
+    # this the toolbar's next FocusOut writes the old ones back over the dialog's.
+    if {$limits ne "" && [catch {dict get $limits depth}] == 0} {
+        ::enginecfg::syncWindowLimits $name [dict get $limits depth] \
+            [expr {[dict exists $limits movetime] ? [dict get $limits movetime] : ""}]
+    }
     # The earlier refreshes ran while ::engines(list) still held the old name.
     # Repaint once the renamed preset is actually stored so shortcutEngine can
     # resolve it and the Tools entry keeps the engine's name.
@@ -520,8 +526,15 @@ proc ::enginelist::saveEdit {index fields {shortcut ""} {limits ""}} {
         set snap [set ::enginecfg::engConfig_editEngine]
         catch {
             set stored [::enginecfg::get [lindex $snap 0]]
-            if {$stored ne "" && [llength $stored] >= 10 && [llength $snap] >= 10} {
-                lset snap 9 [lindex $stored 9]
+            if {$stored ne "" && [llength $stored] >= 10} {
+                # A legacy preset opened as nine elements has no slot 9 yet;
+                # without one the stale snapshot would drop the stored limits.
+                while {[llength $snap] < 9} { lappend snap "" }
+                if {[llength $snap] >= 10} {
+                    lset snap 9 [lindex $stored 9]
+                } else {
+                    lappend snap [lindex $stored 9]
+                }
                 set ::enginecfg::engConfig_editEngine $snap
             }
         }

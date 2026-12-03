@@ -115,7 +115,7 @@ namespace eval ::windows::commenteditor {
 	# those, which is why 0 is skipped rather than reported.
 	proc nagCode_ {token} {
 		variable nagCodes_
-		if {[regexp {^\$?([0-9]+)$} $token -> code]} { return [expr {$code + 0}] }
+		if {[regexp {^\$?([0-9]+)$} $token -> code]} { scan $code %d code ; return $code }
 		if {[dict exists $nagCodes_ $token]} { return [dict get $nagCodes_ $token] }
 		return 0
 	}
