@@ -410,6 +410,13 @@ checkEq "the note shows the pass's share of a large preset" \
     [::reviewui::presetNote {X /x {} {} 0 0 {} 1 {{Threads 64} {Hash 110000}}}] \
     {Threads 8/64, Hash 2048/110000 MB, Lines 2, Depth 18 (from engine preset)}
 
+# engines.dat is a text file: a Limits value out of range must not reach the
+# pass, so ::review::presetLimits cleans what it reads (depth <= 500,
+# movetime <= 1 h) and the note falls back to the pass's own depth.
+checkEq "an out-of-range stored limit is dropped" \
+    [::reviewui::presetLimits {X /x {} {} 0 0 {} 1 {} {depth 100000 movetime 7200000}}] \
+    {Lines 2, Depth 18}
+
 # A pass runs at least two lines, so a preset that asks for one runs two: the
 # pair says which number is the preset's, as Threads and Hash do.
 checkEq "a one-line preset is shown as the pass's floor of two" \

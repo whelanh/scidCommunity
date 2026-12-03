@@ -381,6 +381,12 @@ proc ::review::presetLimits {enginecfg} {
     # harness), and its Limits are still what that engine was configured with.
     set lim {}
     catch { set lim [::enginelimits::of $enginecfg] }
+    # The stored dict is not trusted: engines.dat can be hand-edited, and a
+    # depth of 100000 or a two-hour movetime would start a pass nobody asked
+    # for. ::enginelimits::clean drops what ::enginelimits::valid rejects.
+    if {[info commands ::enginelimits::clean] ne ""} {
+        catch { set lim [::enginelimits::clean $lim] }
+    }
     return $lim
 }
 

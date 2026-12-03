@@ -28,6 +28,7 @@
 #include "pgn_lexer.h"
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -42,9 +43,10 @@ class PgnVisitor {
 	std::vector<std::pair<size_t, std::string>> errors_;
 	size_t linenum_ = 0;
 	int nErrorsAllowed_ = 2;
-	/// The move last reported as full of NAGs: one warning per move, and a
-	/// sibling variation's move at the same ply is a different move.
-	const moveT *nagCapacityReported_{nullptr};
+	/// The moves already reported as full of NAGs. A set, not the last one:
+	/// the parse returns to a main-line move after a variation's `)`, and that
+	/// move must not be reported a second time.
+	std::unordered_set<const moveT *> nagCapacityReported_;
 
 	using TView = std::pair<const char*, const char*>;
 	friend struct PgnParseLog;
@@ -116,9 +118,8 @@ public:
 		// each move through the non-fatal path and keep parsing: spending the
 		// error budget would discard the rest of an otherwise valid game.
 		auto ply = game.GetCurrentPly();
-		if (nagCapacityReported_ == game.GetCurrentMoveNode())
+		if (!nagCapacityReported_.insert(game.GetCurrentMoveNode()).second)
 			return true;
-		nagCapacityReported_ = game.GetCurrentMoveNode();
 
 		std::string msg = "Too many annotation symbols on move ";
 		msg += std::to_string(ply ? (ply + 1) / 2

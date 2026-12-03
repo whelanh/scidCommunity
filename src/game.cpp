@@ -526,7 +526,7 @@ errorT Game::AddNag(byte nag) {
   return OK;
 }
 
-errorT Game::RemoveNag(bool isMoveNag) {
+bool Game::RemoveNag(bool isMoveNag) {
   moveT *m = CurrentMove->prev;
   if (isMoveNag) {
     for (int i = 0; i < m->nagCount; i++)
@@ -535,7 +535,7 @@ errorT Game::RemoveNag(bool isMoveNag) {
         for (int j = i; j < m->nagCount; j++)
           m->nags[j] = m->nags[j + 1];
         m->nags[m->nagCount] = 0;
-        return OK;
+        return true;
       }
   } else {
     for (int i = 0; i < m->nagCount; i++)
@@ -544,10 +544,10 @@ errorT Game::RemoveNag(bool isMoveNag) {
         for (int j = i; j < m->nagCount; j++)
           m->nags[j] = m->nags[j + 1];
         m->nags[m->nagCount] = 0;
-        return OK;
+        return true;
       }
   }
-  return OK;
+  return false;
 }
 
 //////////////////////////////////////////////////////////////////////

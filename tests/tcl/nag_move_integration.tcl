@@ -211,6 +211,20 @@ checkEq "still seven symbols" [llength $codes] 7
 sc_game redo
 set codes [nagCodes [sc_pos getNags]]
 check "redo restores the correction" [expr {2 in $codes}] $codes
+puts "\n== a removal that takes a mark marks the game altered =="
+# The dialog's own path removes marks now instead of clearing and rewriting them,
+# and a removal has to dirty the game: otherwise ConfirmDiscard skips its save
+# prompt and the edit is lost on the next game switch.
+sc_game load 1
+sc_move start
+sc_move forward
+pump
+checkEq "a fresh load is not altered" [sc_game altered] 0
+sc_pos addNag Y
+checkEq "a removal that takes nothing leaves the game clean" [sc_game altered] 0
+sc_pos addNag X
+checkEq "a removal that takes the move mark alters the game" [sc_game altered] 1
+check "and the mark is gone" [expr {1 ni [nagCodes [sc_pos getNags]]}] [sc_pos getNags]
 catch {file delete -force $dir}
 
 puts "\n== the context menu's own command strings =="

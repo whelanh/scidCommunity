@@ -555,7 +555,8 @@ TEST(Test_PgnParser, EachSiblingVariationsFullMoveIsReported) {
       "[Event \"Sibling variations\"]\n"
       "1. e4 $140 $141 $142 $143 $144 $145 $146 $147\n"
       "(1. d4 $140 $141 $142 $143 $144 $145 $146 $147)\n"
-      "(1. c4 $140 $141 $142 $143 $144 $145 $146 $147) *\n";
+      "(1. c4 $140 $141 $142 $143 $144 $145 $146 $147)\n"
+      "$149 e5 *\n";
 
   Game game;
   PgnParseLog parseLog;
@@ -566,7 +567,9 @@ TEST(Test_PgnParser, EachSiblingVariationsFullMoveIsReported) {
   for (auto pos = parseLog.log.find(sub); pos != std::string::npos;
        pos = parseLog.log.find(sub, pos + sub.size()))
     ++n;
-  EXPECT_EQ(3, n); // the main line's move and both variations' first moves
+  // The main line's move, both variations' first moves, and not the $149 that
+  // comes back to the main-line move once the variations close.
+  EXPECT_EQ(3, n);
 }
 
 TEST(Test_PgnParser, MalformedAnnotationSymbolSpendsTheErrorBudget) {

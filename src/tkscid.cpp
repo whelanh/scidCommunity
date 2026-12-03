@@ -5953,12 +5953,18 @@ int sc_pos_addNag(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     check = true;
   }
   const char *nagStr = argv[2];
+  // A removal that takes a mark alters the game, exactly as an addition does:
+  // without that the edit is unsaved and a game switch or an exit loses it.
   if (strcmp(nagStr, "X") == 0) {
-    db->game->RemoveNag(true);
+    if (db->game->RemoveNag(true)) {
+      db->gameAltered = true;
+    }
     return TCL_OK;
   }
   if (strcmp(nagStr, "Y") == 0) {
-    db->game->RemoveNag(false);
+    if (db->game->RemoveNag(false)) {
+      db->gameAltered = true;
+    }
     return TCL_OK;
   }
   byte nag = game_parseNag({nagStr, nagStr + std::strlen(nagStr)});

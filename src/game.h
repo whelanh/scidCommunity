@@ -384,7 +384,9 @@ public:
   // has to snapshot the move before the change - ask this first.
   bool CanAddNag(byte nag) const;
   errorT AddNag(byte nag);
-  errorT RemoveNag(bool isMoveNag);
+  /// Removes the move mark (true) or the position mark (false). True when a
+  /// mark was taken, so a caller can mark the game altered only if one was.
+  bool RemoveNag(bool isMoveNag);
   void ClearNags() {
     CurrentMove->prev->nagCount = 0;
     CurrentMove->prev->nags[0] = 0;
