@@ -527,13 +527,7 @@ proc clearMatchList { tw } {
 #   already the digit on those platforms.
 proc ::matchSelectKey {keycode keysym var} {
   global nameMatches nameMatchCount
-  set digit 0
-  if {[tk windowingsystem] eq "x11"} {
-    if {$keycode >= 10 && $keycode <= 18} { set digit [expr {$keycode - 9}] }
-  }
-  if {$digit == 0 && $keysym in {1 2 3 4 5 6 7 8 9}} {
-    set digit $keysym
-  }
+  set digit [::keyboard::digitKey $keycode $keysym]
   if {$digit >= 1 && $digit <= 9} {
     if {$nameMatchCount >= $digit} {
       uplevel #0 [list set $var $nameMatches($digit)]

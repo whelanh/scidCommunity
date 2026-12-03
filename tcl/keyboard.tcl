@@ -70,6 +70,30 @@ proc ::keyboard::bindEngineShortcuts {} {
     ::keyboard::rebindEngineShortcuts
 }
 
+# ::keyboard::digitKey:
+#   The digit (1..9) of the digit-row key just pressed, or 0 if it is not one.
+#   A keysym binding such as <Control-Key-1> depends on the keyboard layout: on
+#   French AZERTY the key labelled "1" produces "ampersand" unless Shift is
+#   held. On X11 the digit row is always keycodes 10..18 (digits 1..9) whatever
+#   the layout, so %k is read there; on Windows and macOS the keysym is used.
+proc ::keyboard::digitKey {keycode keysym} {
+  if {[tk windowingsystem] eq "x11" && $keycode >= 10 && $keycode <= 18} {
+    return [expr {$keycode - 9}]
+  }
+  if {$keysym in {1 2 3 4 5 6 7 8 9}} { return $keysym }
+  return 0
+}
+
+# ::keyboard::switchBaseKey:
+#   <Control-KeyPress> handler: Ctrl+1..9 switches to that database slot.
+#   Any other Ctrl+key is left alone so that its own bindings run.
+proc ::keyboard::switchBaseKey {keycode keysym} {
+  set digit [digitKey $keycode $keysym]
+  if {$digit == 0} { return }
+  if {$digit <= [sc_info limit bases]} { ::file::SwitchToBase $digit }
+  return -code break
+}
+
 proc keyboardShortcuts {w} {
 	set ::keyboard::mainWindow $w
 	# Go back/forward
@@ -131,13 +155,14 @@ proc keyboardShortcuts {w} {
 		::showVars
 	}
 
-	# Change current database. The shortcuts address the first nine slots only
-	# (Control-Key-10 is not a key); databases opened beyond them are reached
-	# through the Switcher window and the Database menu.
-	set totalBaseSlots [sc_info limit bases]
-	for {set i 1} { $i <= $totalBaseSlots} {incr i} {
-		bind $w <Control-Key-$i> "::file::SwitchToBase $i"
-	}
+	# Change current database with Ctrl+1..9. The handler reads the physical
+	# digit-row key (see ::keyboard::digitKey), so it works on layouts such as
+	# French AZERTY where an unshifted digit key produces another symbol. Only
+	# the first nine slots are addressed; databases opened beyond them are
+	# reached through the Switcher window and the Database menu. A binding on
+	# <Control-KeyPress> is the least specific one, so every other Ctrl+key
+	# binding of the window still takes precedence over it.
+	bind $w <Control-KeyPress> {::keyboard::switchBaseKey %k %K}
 
 	# Open the help window
 	bind $w <F1> { helpWindowPertinent %W }
