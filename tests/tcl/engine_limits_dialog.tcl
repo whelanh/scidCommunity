@@ -170,6 +170,16 @@ checkEq "the snapshot written back carries the new limits" \
 rename ::engineNoWin::saveEngineSetup ""
 rename ::engineNoWin::saveEngineSetup_orig ::engineNoWin::saveEngineSetup
 
+puts "a ready engine window's live record"
+# Its configuration frame autosaves the record on close; element 9 there must
+# follow the dialog's save or the old limits are written back.
+set ::engines(list) [list [list Live /x {} {} 0 0 {} 1 {} {depth 18}]]
+set ::enginecfg::engConfig_7 [list Live /x {} {} 0 0 {} 1 {} {depth 18}]
+applyDialog Live 22 ""
+checkEq "the live record carries the new limits" \
+    [lindex $::enginecfg::engConfig_7 9] {depth 22}
+unset ::enginecfg::engConfig_7
+
 puts "an out-of-range value"
 check "zero is refused before anything is written" \
     [expr {![::enginelimits::valid depth 0]}]

@@ -1693,8 +1693,12 @@ proc ::enginewin::reviewSettings {id} {
     catch { set ::enginewin::reviewsetcfg($id) [::enginecfg::get $name] }
     # The pass's numbers are this preset's, so the dialog's one capping range and
     # its read-only note both read the same ::review::effective.
+    # With no preset there is nothing to cap the setting: effective {} would
+    # answer the built-in mpv 2 and lock the spinbox to 0-2.
     set presetMpv 5
-    catch { set presetMpv [dict get [::review::effective $::enginewin::reviewsetcfg($id)] mpv] }
+    if {$::enginewin::reviewsetcfg($id) ne ""} {
+        catch { set presetMpv [dict get [::review::effective $::enginewin::reviewsetcfg($id)] mpv] }
+    }
     toplevel $w
     # The ttk widgets inside follow the theme, but a toplevel keeps Tk's
     # classic background, and the button row does not cover the window's width:

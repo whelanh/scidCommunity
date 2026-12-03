@@ -509,6 +509,18 @@ proc ::enginelist::saveEdit {index fields {shortcut ""} {limits ""}} {
     # applyEdit adds back whatever the dialog does not show (element 9) - or
     # stores the limits the dialog does show.
     ::enginelist::applyEdit $index $fields $limits
+    # A ready engine window autosaves its live record when its configuration
+    # frame closes; a stale element 9 there would persist the old limits again.
+    set storedEntry [lindex $engines(list) $index]
+    if {[llength $storedEntry] >= 10} {
+        foreach var [info vars ::enginecfg::engConfig_*] {
+            set live [set $var]
+            if {[lindex $live 0] ne $name && [lindex $live 0] ne $oldName} { continue }
+            set live [::enginelimits::pad $live]
+            lset live 9 [lindex $storedEntry 9]
+            set $var $live
+        }
+    }
     # Windows running this preset hold their own copy of the numbers; without
     # this the toolbar's next FocusOut writes the old ones back over the dialog's.
     if {$limits ne "" && [catch {dict get $limits depth}] == 0} {
