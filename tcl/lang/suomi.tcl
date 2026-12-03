@@ -1687,6 +1687,16 @@ translate U DBSelectPicked {%s valittu - %s ei auki}
 translate U DBSelectSearchMany {Haetaan %s tietokantojen suodattimia.}
 translate U DBSelectFailedOpen {%s tietokantaa ei voitu avata eikä niistä haettu: %s}
 translate U DBSelectManyNewFilter {Haku useista tietokannoista ei voi täyttää yhtä pelilistaa: valitse yksi tietokanta uudelle listalle tai hae kunkin tietokannan omasta suodattimesta.}
+# ====== TODO To be translated ======
+translate U MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate U MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate U MergedNext {Next page}
+# ====== TODO To be translated ======
+translate U MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate U Number {Number}
 translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
 translate U DBPresetHint {Esitäytetty valituista tietokannoista; muokkaa nimeä tallentaaksesi toisen esiasetuksen samaan joukkoon.}
 translate U DBPresetDelete {Poistetaanko esiasetus "%s"?}

@@ -1676,6 +1676,16 @@ translate K DBSelectPicked {%s seleccionat - %s no obert}
 translate K DBSelectSearchMany {Buscant %s filtres de bases de dades.}
 translate K DBSelectFailedOpen {%s no s'han pogut obrir les bases de dades i no s'han cercat: %s}
 translate K DBSelectManyNewFilter {Una cerca en diverses bases de dades no pot omplir una llista de jocs: escolliu una base de dades per a una llista nova o cerqueu al filtre de cada base de dades.}
+# ====== TODO To be translated ======
+translate K MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate K MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate K MergedNext {Next page}
+# ====== TODO To be translated ======
+translate K MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate K Number {Number}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
 translate K DBPresetHint {Preemplenat de les bases de dades seleccionades; editeu el nom per desar un segon preajust al mateix conjunt.}
 translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}

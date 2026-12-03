@@ -1682,6 +1682,16 @@ translate A DBSelectPicked {%s が選択されました — %s は開いてい�
 translate A DBSelectSearchMany {%s データベースのフィルターを検索しています。}
 translate A DBSelectFailedOpen {%s データベースを開けなかったため、検索できませんでした: %s}
 translate A DBSelectManyNewFilter {複数のデータベースを検索しても 1 つのゲーム リストを満たすことはできません。新しいリストとして 1 つのデータベースを選択するか、各データベースの独自のフィルターで検索してください。}
+# ====== TODO To be translated ======
+translate A MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate A MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate A MergedNext {Next page}
+# ====== TODO To be translated ======
+translate A MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate A Number {Number}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じセットの上に 2 番目のプリセットを保存します。}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}

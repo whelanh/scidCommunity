@@ -1682,6 +1682,16 @@ translate L DBSelectPicked {%s selectat - %s nu deschis}
 translate L DBSelectSearchMany {Căutând %s filtrele bazelor de date.}
 translate L DBSelectFailedOpen {%s bazele de date nu au putut fi deschise și nu au fost căutate: %s}
 translate L DBSelectManyNewFilter {O căutare pe mai multe baze de date nu poate completa o singură listă de jocuri: alegeți o bază de date pentru o nouă listă sau căutați în filtrul propriu al fiecărei baze de date.}
+# ====== TODO To be translated ======
+translate L MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate L MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate L MergedNext {Next page}
+# ====== TODO To be translated ======
+translate L MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate L Number {Number}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
 translate L DBPresetHint {Precompletat din bazele de date selectate; editați numele pentru a salva oa doua presetare peste același set.}
 translate L DBPresetDelete {Ștergeți presetarea „%s”?}

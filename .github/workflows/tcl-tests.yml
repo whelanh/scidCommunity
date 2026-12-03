@@ -607,6 +607,12 @@ jobs:
       - name: Merged list (model)
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/mergedlist.tcl
 
+      # The merged list window over real databases: rows in the databases' own
+      # order, each row loading from its own database, the headings ordering the
+      # whole list, and paging forward and back.
+      - name: Merged list (window)
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/merged_window.tcl
+
       # The board screenshot again, against the binary's own game commands: the
       # marks must come out of a real comment and the badges out of the real
       # NAGs, which a plain PGN gives as $18 rather than +-. The wish harness

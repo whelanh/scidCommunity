@@ -1655,6 +1655,16 @@ translate R DBSelectPicked {%s выбран — %s не открыт}
 translate R DBSelectSearchMany {Поиск по фильтрам баз данных %s.}
 translate R DBSelectFailedOpen {%s база данных не может быть открыта и не выполняется поиск: %s}
 translate R DBSelectManyNewFilter {Поиск по нескольким базам данных не может заполнить один список игр: выберите одну базу данных для нового списка или выполните поиск по собственному фильтру каждой базы данных.}
+# ====== TODO To be translated ======
+translate R MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate R MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate R MergedNext {Next page}
+# ====== TODO To be translated ======
+translate R MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate R Number {Number}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
 translate R DBPresetHint {Предварительно заполнено из выбранных баз данных; отредактируйте имя, чтобы сохранить второй пресет в том же наборе.}
 translate R DBPresetDelete {Удалить пресет "%s"?}

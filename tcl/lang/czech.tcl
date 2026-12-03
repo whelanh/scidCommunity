@@ -1653,6 +1653,16 @@ translate C DBSelectPicked {%s vybráno — %s není otevřeno}
 translate C DBSelectSearchMany {Prohledávání filtrů %s databází.}
 translate C DBSelectFailedOpen {%s databáze nelze otevřít a nebyly prohledány: %s}
 translate C DBSelectManyNewFilter {Hledání v několika databázích nemůže naplnit jeden seznam her: vyberte jednu databázi pro nový seznam nebo prohledejte vlastní filtr každé databáze.}
+# ====== TODO To be translated ======
+translate C MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate C MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate C MergedNext {Next page}
+# ====== TODO To be translated ======
+translate C MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate C Number {Number}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
 translate C DBPresetHint {Předvyplněno z vybraných databází; upravte název a uložte druhou předvolbu přes stejnou sadu.}
 translate C DBPresetDelete {Smazat předvolbu „%s“?}

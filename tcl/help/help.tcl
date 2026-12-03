@@ -1086,6 +1086,22 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is the exception: it also finds comments inside variations.
   </p>
   
+  <h3><name MergedGameList>One list over several databases</name></h3>
+  <p>
+  <b>Windows &gt; Merged game list</b> opens a single list over the databases
+  your last search used. Each database keeps its own filter, and the list is one
+  ordered view of them: rows carry the database they come from, and opening a
+  game loads it from that database, not from whichever one happens to be
+  current. Clicking a heading orders the whole list by it, across databases.
+  </p>
+  <p>
+  The list is assembled a page at a time from each database's own sorted list,
+  so a page costs the same near the end of a large database as at its start, and
+  nothing is copied. Databases that are not open are opened when the window
+  opens. Every heading the single-database list offers can order a merged list
+  except country, which a merged row does not carry.
+  </p>
+
   <h3><name AllDatabases>Choosing the databases to search</name></h3>
   <p>
   Every search window has a <b>Databases...</b> button at the top, with a line

@@ -1682,6 +1682,16 @@ translate k DBSelectPicked {%s 선택됨 — %s 열리지 않음}
 translate k DBSelectSearchMany {%s 데이터베이스의 필터를 검색하는 중입니다.}
 translate k DBSelectFailedOpen {%s 데이터베이스를 열 수 없어 검색할 수 없습니다. %s}
 translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
+# ====== TODO To be translated ======
+translate k MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate k MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate k MergedNext {Next page}
+# ====== TODO To be translated ======
+translate k MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate k Number {Number}
 translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
 translate k DBPresetHint {선택한 데이터베이스에서 미리 채워집니다. 동일한 세트에 두 번째 사전 설정을 저장하려면 이름을 편집하세요.}
 translate k DBPresetDelete {사전 설정 삭제 "%s"?}

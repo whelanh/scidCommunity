@@ -1619,6 +1619,16 @@ translate M DBSelectPicked {已选择 %s — %s 未打开}
 translate M DBSelectSearchMany {搜索 %s 数据库的过滤器。}
 translate M DBSelectFailedOpen {%s 数据库无法打开且未搜索：%s}
 translate M DBSelectManyNewFilter {对多个数据库的搜索无法填满一个游戏列表：为新列表选择一个数据库，或搜索每个数据库自己的过滤器。}
+# ====== TODO To be translated ======
+translate M MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate M MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate M MergedNext {Next page}
+# ====== TODO To be translated ======
+translate M MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate M Number {Number}
 translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
 translate M DBPresetHint {从选定的数据库中预填充；编辑名称以保存同一组的第二个预设。}
 translate M DBPresetDelete {删除预设“%s”？}

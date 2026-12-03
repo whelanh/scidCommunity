@@ -1656,6 +1656,16 @@ translate H DBSelectPicked {%s kiválasztott - %s nincs nyitva}
 translate H DBSelectSearchMany {Keresés %s adatbázisok szűrőiben.}
 translate H DBSelectFailedOpen {%s adatbázis(ok) nem nyithatók meg, és nem keresték őket: %s}
 translate H DBSelectManyNewFilter {A több adatbázisban végzett keresés nem tölthet ki egy játéklistát: válasszon egy adatbázist egy új listához, vagy keressen az egyes adatbázisok saját szűrőjében.}
+# ====== TODO To be translated ======
+translate H MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate H MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate H MergedNext {Next page}
+# ====== TODO To be translated ======
+translate H MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate H Number {Number}
 translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
 translate H DBPresetHint {Előre kitöltve a kiválasztott adatbázisokból; módosítsa a nevet, hogy elmentse egy második preset ugyanazon a készleten.}
 translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}

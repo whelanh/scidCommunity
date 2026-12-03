@@ -1641,6 +1641,16 @@ translate Z DBSelectPicked {%s imechaguliwa — %s haijafunguliwa}
 translate Z DBSelectSearchMany {Inatafuta %s vichujio vya hifadhidata.}
 translate Z DBSelectFailedOpen {%s hifadhidata haikuweza kufunguliwa na haikutafutwa: %s}
 translate Z DBSelectManyNewFilter {Utafutaji kwenye hifadhidata kadhaa hauwezi kujaza orodha moja ya mchezo: chagua hifadhidata moja kwa orodha mpya, au tafuta kwenye kichujio cha kila hifadhidata.}
+# ====== TODO To be translated ======
+translate Z MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate Z MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate Z MergedNext {Next page}
+# ====== TODO To be translated ======
+translate Z MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate Z Number {Number}
 translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
 translate Z DBPresetHint {Imejazwa awali kutoka kwa hifadhidata zilizochaguliwa; hariri jina ili kuhifadhi uwekaji awali wa pili juu ya seti sawa.}
 translate Z DBPresetDelete {Ungependa kufuta "%s" iliyowekwa mapema?}

@@ -1661,6 +1661,16 @@ translate B DBSelectPicked {%s selecionado — %s não aberto}
 translate B DBSelectSearchMany {Pesquisando filtros de bancos de dados %s.}
 translate B DBSelectFailedOpen {%s banco(s) de dados não puderam ser abertos e não foram pesquisados: %s}
 translate B DBSelectManyNewFilter {Uma pesquisa em vários bancos de dados não pode preencher uma lista de jogos: escolha um banco de dados para uma nova lista ou pesquise no próprio filtro de cada banco de dados.}
+# ====== TODO To be translated ======
+translate B MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate B MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate B MergedNext {Next page}
+# ====== TODO To be translated ======
+translate B MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate B Number {Number}
 translate B DBPresetReplace {Existe uma predefinição com este nome — Salvar a substitui.}
 translate B DBPresetHint {Pré-preenchido a partir dos bancos de dados selecionados; edite o nome para salvar uma segunda predefinição no mesmo conjunto.}
 translate B DBPresetDelete {Excluir a predefinição "%s"?}

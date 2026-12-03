@@ -1642,6 +1642,16 @@ translate Q DBSelectPicked {%s вибрано — %s не відкрито}
 translate Q DBSelectSearchMany {Пошук %s фільтрів баз даних.}
 translate Q DBSelectFailedOpen {Базу даних %s не вдалося відкрити й не здійснювали пошук: %s}
 translate Q DBSelectManyNewFilter {Пошук у кількох базах даних не може заповнити один список ігор: виберіть одну базу даних для нового списку або шукайте у власному фільтрі кожної бази даних.}
+# ====== TODO To be translated ======
+translate Q MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate Q MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate Q MergedNext {Next page}
+# ====== TODO To be translated ======
+translate Q MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate Q Number {Number}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
 translate Q DBPresetHint {Попередньо заповнені з вибраних баз даних; відредагуйте ім’я, щоб зберегти другий стиль замість того самого набору.}
 translate Q DBPresetDelete {Видалити стиль "%s"?}

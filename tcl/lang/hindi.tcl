@@ -1641,6 +1641,16 @@ translate h DBSelectPicked {%s चयनित - %s खुला नहीं}
 translate h DBSelectSearchMany {%s डेटाबेस के फ़िल्टर खोज रहे हैं।}
 translate h DBSelectFailedOpen {%s डेटाबेस खोला नहीं जा सका और खोजा नहीं गया: %s}
 translate h DBSelectManyNewFilter {कई डेटाबेस पर खोज एक गेम सूची को नहीं भर सकती: एक नई सूची के लिए एक डेटाबेस चुनें, या प्रत्येक डेटाबेस के स्वयं के फ़िल्टर में खोजें।}
+# ====== TODO To be translated ======
+translate h MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate h MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate h MergedNext {Next page}
+# ====== TODO To be translated ======
+translate h MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate h Number {Number}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {चयनित डेटाबेस से पहले से भरा हुआ; उसी सेट पर दूसरा प्रीसेट सहेजने के लिए नाम संपादित करें।}
 translate h DBPresetDelete {प्रीसेट "%s" हटाएं?}

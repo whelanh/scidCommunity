@@ -1658,6 +1658,16 @@ translate O DBSelectPicked {%s valgt — %s ikke åpen}
 translate O DBSelectSearchMany {Søker i %s databasers filtre.}
 translate O DBSelectFailedOpen {%s database(r) kunne ikke åpnes og ble ikke søkt i: %s}
 translate O DBSelectManyNewFilter {Et søk på flere databaser kan ikke fylle én spillliste: velg én database for en ny liste, eller søk inn i hver databases eget filter.}
+# ====== TODO To be translated ======
+translate O MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate O MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate O MergedNext {Next page}
+# ====== TODO To be translated ======
+translate O MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate O Number {Number}
 translate O DBPresetReplace {En forhåndsinnstilling med dette navnet finnes — Lagre erstatter den.}
 translate O DBPresetHint {Forhåndsutfylt fra de valgte databasene; rediger navnet for å lagre en andre forhåndsinnstilling over det samme settet.}
 translate O DBPresetDelete {Vil du slette forhåndsinnstillingen "%s"?}

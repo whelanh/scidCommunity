@@ -1659,6 +1659,16 @@ translate W DBSelectPicked {%s vald — %s inte öppen}
 translate W DBSelectSearchMany {Söker i %s databasers filter.}
 translate W DBSelectFailedOpen {%s databas(er) kunde inte öppnas och söktes inte: %s}
 translate W DBSelectManyNewFilter {En sökning på flera databaser kan inte fylla en spellista: välj en databas för en ny lista, eller sök i varje databas eget filter.}
+# ====== TODO To be translated ======
+translate W MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate W MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate W MergedNext {Next page}
+# ====== TODO To be translated ======
+translate W MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate W Number {Number}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
 translate W DBPresetHint {Förfylld från de valda databaserna; redigera namnet för att spara en andra förinställning över samma uppsättning.}
 translate W DBPresetDelete {Ta bort förinställningen "%s"?}

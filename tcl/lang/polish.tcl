@@ -1687,6 +1687,16 @@ translate P DBSelectPicked {%s wybrane — %s nieotwarte}
 translate P DBSelectSearchMany {Przeszukiwanie filtrów baz danych %s.}
 translate P DBSelectFailedOpen {%s bazy danych nie można było otworzyć i nie zostały przeszukane: %s}
 translate P DBSelectManyNewFilter {Przeszukiwanie kilku baz danych nie może wypełnić jednej listy gier: wybierz jedną bazę danych dla nowej listy lub przeszukaj własny filtr każdej bazy danych.}
+# ====== TODO To be translated ======
+translate P MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate P MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate P MergedNext {Next page}
+# ====== TODO To be translated ======
+translate P MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate P Number {Number}
 translate P DBPresetReplace {Preset o tej nazwie istnieje — Zapisz go zastępuje.}
 translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; zmień nazwę, aby zapisać drugie ustawienie wstępne w tym samym zestawie.}
 translate P DBPresetDelete {Usuń ustawienie wstępne”%s„?}
