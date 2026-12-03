@@ -74,8 +74,14 @@ namespace eval ::review {
     # before the review is half done. A batch of short, fixed-depth searches
     # cannot use a TT that size anyway, so the pass has a ceiling. It is a
     # ceiling, not a setting: a preset that asks for less keeps what it asks for.
+    #
+    # The hash ceiling is 2048 MB so that a preset asking for a normal 1 GB (or
+    # 2 GB) table gets it - capping at 512 silently ran every review on a quarter
+    # of the configured TT, and the dialog then reported 512 as though the
+    # preset had said so. The ceiling still bounds the absurd case: 110000 MB
+    # becomes 2048, two passes stay inside 4 GB.
     variable MAX_PASS_THREADS 8
-    variable MAX_PASS_HASH 512
+    variable MAX_PASS_HASH 2048
 }
 
 proc ::review::defaults {} {

@@ -156,7 +156,7 @@ set huge {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{Threads 64} {Hash 110000
 checkEq "a pass takes at most its share of the preset's threads" \
     [dict get [::review::effective $huge] threads] 8
 checkEq "and at most a TT a batch search can use" \
-    [dict get [::review::effective $huge] hash] 512
+    [dict get [::review::effective $huge] hash] 2048
 checkEq "a preset below the thread ceiling keeps its threads" \
     [dict get [::review::effective $enginecfg] threads] 8
 set modest {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{Threads 4} {Hash 128}}}
@@ -191,7 +191,7 @@ check "the note names the preset as the source" \
     [string match {* (from engine preset)} [::reviewui::presetNote $noted]]
 checkEq "a preset sized for an interactive search is shown as the pass's share" \
     [::reviewui::presetNote $huge] \
-    {Threads 8, Hash 512 MB, Lines 2, Depth 18 (from engine preset)}
+    {Threads 8/64, Hash 2048/110000 MB, Lines 2, Depth 18 (from engine preset)}
 checkEq "a preset below both ceilings is shown as it is" \
     [::reviewui::presetNote $modest] \
     {Threads 4, Hash 128 MB, Lines 2, Depth 18 (from engine preset)}
@@ -387,7 +387,7 @@ set token [::reviewdriver::start $huge {{4 {fen A}}} 3 [dict create depth 18] ::
 feed InfoConfig {}
 set opt [lsearch -inline $::sent {send 20 SetOptions*}]
 check "the pass takes only its share of the threads" [string match {*Threads 8*} $opt]
-check "and only a table it can use" [string match {*Hash 512*} $opt]
+check "and only a table it can use" [string match {*Hash 2048*} $opt]
 check "the preset's own numbers never reach the second engine" \
     [expr {![string match {*Threads 64*} $opt] && ![string match {*Hash 110000*} $opt]}]
 # The note Review Settings shows prints the numbers configure() sent: the same

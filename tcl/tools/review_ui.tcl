@@ -224,13 +224,30 @@ proc ::reviewui::presetLimits {enginecfg} {
     # bounded (::review::MAX_PASS_THREADS/HASH), so the dialog should not promise
     # the preset's full reservation. "From engine preset" stays true - these are
     # its numbers, reduced to what a pass may take.
+    #
+    # When the ceiling bites, the note says both figures - "Threads 8/64",
+    # "Hash 2048/110000 MB" - the pass's share first and the preset's own second,
+    # so a reader who configured 64 threads or a 1 GB table can see where the
+    # number they see came from instead of reading it as the preset's statement.
     set d [::review::effective $enginecfg]
+    set raw [::review::engineDefaults $enginecfg]
     set parts {}
     # "Threads" has no translation key of its own (no language file carries one);
     # the other three read from the keys the dialog's own rows used, so the note
     # is translated wherever the window is.
-    if {[dict get $d threads] ne ""} { lappend parts "Threads [dict get $d threads]" }
-    if {[dict get $d hash] ne ""} { lappend parts "[::reviewui::tr Hash] [dict get $d hash] MB" }
+    if {[dict get $d threads] ne ""} {
+        set t [dict get $d threads]
+        set rt [dict get $raw threads]
+        lappend parts [expr {[string is integer -strict $rt] && $rt > $t
+            ? "Threads $t/$rt" : "Threads $t"}]
+    }
+    if {[dict get $d hash] ne ""} {
+        set h [dict get $d hash]
+        set rh [dict get $raw hash]
+        lappend parts [expr {[string is integer -strict $rh] && $rh > $h
+            ? "[::reviewui::tr Hash] $h/$rh MB"
+            : "[::reviewui::tr Hash] $h MB"}]
+    }
     # The three numbers a review used to keep its own copy of. They are the
     # preset's now, so this is where the dialog says what the pass will use -
     # and a preset that states no depth uses ::review::REVIEW_DEPTH, which the

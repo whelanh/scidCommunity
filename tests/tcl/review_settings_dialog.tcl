@@ -212,10 +212,9 @@ set w5 [::enginewin::reviewSettings 1]
 check "the read-only note is there" [winfo exists $w5.f.preset]
 checkEq "and names the pass's threads, hash, lines, depth and cap" \
     [$w5.f.preset cget -text] \
-    {Threads 8, Hash 512 MB, Lines 3, Depth 30, Time cap (ms): 900 (from engine preset)}
-check "it shows the cap, not the preset's full reservation" \
-    [expr {[string first {Threads 64} [$w5.f.preset cget -text]] < 0 &&
-           [string first 110000 [$w5.f.preset cget -text]] < 0}]
+    {Threads 8/64, Hash 2048/110000 MB, Lines 3, Depth 30, Time cap (ms): 900 (from engine preset)}
+check "it leads with the pass's share, the preset's own number after it" \
+    [string match {Threads 8/64, Hash 2048/110000 MB*} [$w5.f.preset cget -text]]
 check "and names the preset as where they come from" \
     [string match {* \(from engine preset\)} [$w5.f.preset cget -text]]
 # No control on this dialog can override any of them: the note is a label, and
@@ -242,7 +241,7 @@ checkEq "the Limits editor saves a new depth" \
 set w8 [::enginewin::reviewSettings 1]
 checkEq "and the next open's note carries it" \
     [$w8.f.preset cget -text] \
-    {Threads 8, Hash 512 MB, Lines 3, Depth 40, Time cap (ms): 900 (from engine preset)}
+    {Threads 8/64, Hash 2048/110000 MB, Lines 3, Depth 40, Time cap (ms): 900 (from engine preset)}
 destroy $w8
 set ::engineCfgAnswer {}
 

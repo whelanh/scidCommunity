@@ -48,8 +48,8 @@ if {![info exists ::enginewin::movetime_limit]} {
 if {![info exists ::enginewin::depth]} { array set ::enginewin::depth {} }
 if {![info exists ::enginewin::movetime]} { array set ::enginewin::movetime {} }
 
-# Flag to show save options reminder only once per session
-set ::enginewin::limits_reminder_shown false
+# Depth and time limits belong to the engine preset, so there is no per-session
+# reminder to keep: the save happens silently (see ::enginewin::applyLimits).
 
 # Engine states:
 # close.follow            -> No engine is open.
@@ -1815,11 +1815,12 @@ proc ::enginewin::applyLimits {id} {
     # and no longer need a separate "Save Options" step.
     set name $::enginewin_lastengine($id)
     set lim [list depth $::enginewin::depth($id) movetime $::enginewin::movetime($id)]
-    if {[::enginelimits::saveFor $name $lim] && !$::enginewin::limits_reminder_shown} {
-        set ::enginewin::limits_reminder_shown true
-        tk_messageBox -title "scidCommunity" -type ok -icon info \
-            -message "The depth and time limits are now saved with the engine preset \"$name\"."
-    }
+    # Limits belong to the preset, so this save is the whole of it. It used to
+    # announce itself with a one-time message box ("now saved with the engine
+    # preset"): a dialog on the first edit that told the reader something the
+    # window had just done, and which swallowed the click that opened Review
+    # Settings. Say it in the window, not in a box.
+    ::enginelimits::saveFor $name $lim
 
     # If engine is running, restart it with new limits
     set state $::enginewin::engState($id)
