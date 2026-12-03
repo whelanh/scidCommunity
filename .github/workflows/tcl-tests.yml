@@ -581,6 +581,12 @@ jobs:
       - name: Move sequence search
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_moves.tcl
 
+      # The game list's ply mapped to the PGN viewer's own position list,
+      # which counts variation positions too, so the viewer opens where Load
+      # Game would.
+      - name: PGN viewer opens at the game list ply
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/pgnviewer_ply.tcl
+
       - name: Search all open databases
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_all_databases.tcl
 
