@@ -13,7 +13,7 @@ While it maintains compatibility with the original Scid database formats, **scid
 *Most recent changes:*
 
 - Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now import `.2cbh` and classic `.cbh` ChessBase databases and convert folders of PGN or ChessBase files into Scid databases. ([PR #570](https://github.com/whelanh/scidCommunity/pull/570))
-- Thanks to [Erik Borgbjerg](https://github.com/eborgbjerg), Header, Board and Moves searches can now run across all open databases, with progress and cancellation. ([PR #571](https://github.com/whelanh/scidCommunity/pull/571))
+- Thanks to [Erik Borgbjerg](https://github.com/eborgbjerg), Header, Board and Moves searches can now run across all open databases, with progress and cancellation. ([PR #571](https://github.com/whelanh/scidCommunity/pull/571)) Thanks to [David Crandall](https://github.com/Triquetra), CQL, Material and Comments searches can now do the same, and Comments hits jump to the database they were found in. ([PR #580](https://github.com/whelanh/scidCommunity/pull/580))
 - Thanks to [Hugh Whelan](https://github.com/whelanh), the ICCF and LSS game windows now include an **Evaluate** action that generates engine-selected moves for eligible **Your Turn** games. ([PR #572](https://github.com/whelanh/scidCommunity/pull/572))
 - Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity now makes the "Woodpecker" chess training method available under the **Play** menu. See [Discussions](https://github.com/whelanh/scidCommunity/discussions/528) for details on this new feature. 
 - Thanks to [David Crandall](https://github.com/Triquetra), scidCommunity has adopted the CQL (Chess Query Language) for database searches starting with code from *Scid Vs. PC*. That includes *Scid Vs. PC*'s excellent interface with tabs for building CQL queries with checkboxes. The code has been modernized and significanlty sped up using parallel CPUs when available. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/527)
@@ -172,10 +172,10 @@ with no X server should wrap it: `PGO_TRAIN="xvfb-run -a ./scidCommunity ..."`.
 
 - **[Hugh Whelan](https://github.com/whelanh)** — maintainer
 - **[Venkat Krishnamurthy](https://github.com/kayvee42)** — focuses on the macOS version (build, packaging and platform fixes) and redesigned the PGN Window buttons
-- **[David Crandall](https://github.com/Triquetra)** — AI provider channels for Game Comment (local, OpenAI-compatible and OpenCode models) and the game review feature.  He has also added other new features like CQL search, and he has taken the lead on simplifying scidCommunity to use one engine mode protocol. Along the way he has cleaned up a significant amount of obsolete and/or inconsistent code.
+- **[David Crandall](https://github.com/Triquetra)** — AI provider channels for Game Comment (local, OpenAI-compatible and OpenCode models) and the game review feature.  He has also added other new features like CQL search, and he has taken the lead on simplifying scidCommunity to use one engine mode protocol. He extended all-open-databases search to CQL, Material and Comments. Along the way he has cleaned up a significant amount of obsolete and/or inconsistent code.
 - **[Tommaso Bergamasco](https://github.com/TBergh98)** — designed the Lichess study publishing feature, the OpenBook Rich (.obr) opening-book reader, and the CTG to .obr converter. He is also the creator of the "Woodpecker" training module under the **Play** menu and has contributed to Tree View loading speedups.
 - **[Szustan](https://github.com/Szustan)** - Has faithfully maintained the Polish language translation file throughout the many changes in scidCommunity.
-- **[Ejner Borgbjerg](https://github.com/eborgbjerg)** — Danish interface translation.
+- **[Ejner Borgbjerg](https://github.com/eborgbjerg)** — Danish interface translation, and searching all open databases from the Header, Board and Moves searches.
 - **[daSilva65](https://github.com/daSilva65)** - Portuguese translation.
 - **[IttacusFc](https://github.com/IttacusFc)** - French translation
 

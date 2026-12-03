@@ -12,6 +12,12 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
+## 5.1.4.81 - 02 December 2026
+- The CQL, Material and Comments searches can now search all open databases too, with a database selector, progress and Stop. Each database's result goes into its own filter, and Comments results show which database each hit came from and jump to it. — thanks to @Triquetra ([#580](https://github.com/whelanh/scidCommunity/pull/580)).
+- **PGN export** with the column style now follows the PGN standard: single spaces between moves and no leading space on lines. — thanks to @whelanh ([#581](https://github.com/whelanh/scidCommunity/pull/581)).
+- In **Player Information**, the *Edit Ratings* button is now *Edit Info* and opens the Name Editor on the Player tab. — thanks to @whelanh ([#578](https://github.com/whelanh/scidCommunity/pull/578)).
+- Improved French translations — thanks to @IttacusFc ([#576](https://github.com/whelanh/scidCommunity/pull/576)).
+
 ## 5.1.4.80 - 30 November 2026
 - *Choose database icon* in the **Database Switcher** window can now be used to assign icons to PGN files. If the user invokes *Options/Save Options*, those icon choices will persist. - thanks to a user request and @whelanh ([#575](https://github.com/whelanh/scidCommunity/pull/575))
 - **Search** can now search across all open databases from the Header, Board and Moves search windows, with progress and cancellation. **Search > Reset Search** clears search filters across all open databases. — thanks to @eborgbjerg ([#571](https://github.com/whelanh/scidCommunity/pull/571)).
