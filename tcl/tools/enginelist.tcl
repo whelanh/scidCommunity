@@ -523,9 +523,15 @@ proc ::enginelist::saveEdit {index fields {shortcut ""} {limits ""}} {
     }
     # Windows running this preset hold their own copy of the numbers; without
     # this the toolbar's next FocusOut writes the old ones back over the dialog's.
-    if {$limits ne "" && [catch {dict get $limits depth}] == 0} {
-        ::enginecfg::syncWindowLimits $name [dict get $limits depth] \
-            [expr {[dict exists $limits movetime] ? [dict get $limits movetime] : ""}]
+    # A legacy preset that still has no Limits element inherits the engine
+    # window's global caps: syncing blanks into it would clear them. A window's
+    # live record may still carry the name before a rename, so both are synced.
+    if {$limits ne "" && [catch {dict get $limits depth}] == 0 &&
+            [llength [lindex $engines(list) $index]] >= 10} {
+        set movetime [expr {[dict exists $limits movetime] ? [dict get $limits movetime] : ""}]
+        foreach n [lsort -unique [list $name $oldName]] {
+            ::enginecfg::syncWindowLimits $n [dict get $limits depth] $movetime
+        }
     }
     # The earlier refreshes ran while ::engines(list) still held the old name.
     # Repaint once the renamed preset is actually stored so shortcutEngine can
