@@ -297,6 +297,15 @@ proc ::enginecfg::keyCanonical {seq} {
 # are ignored here: they are ours and will be replaced, and a collision between
 # the two slots is checked separately by ::enginecfg::slotConflict.
 proc ::enginecfg::keyConflicts {seq} {
+    # Ctrl+1..9 switch database through one generic <Control-KeyPress> handler
+    # (::keyboard::switchBaseKey), which [bind] below cannot see, and an exact
+    # <Control-1> engine binding would outrank it. The handler also answers
+    # Ctrl+Shift+digit (the same physical key; on AZERTY that is the digit
+    # itself). Reserve both here so the configuration dialog and saved
+    # shortcuts at startup refuse them.
+    if {[regexp {^Control-(Shift-)?[1-9]$} [::enginecfg::keyCanonical $seq]]} {
+        return true
+    }
     if {[llength [info commands bind]] == 0 || ![winfo exists .]} {
         return false
     }

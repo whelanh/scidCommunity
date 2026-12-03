@@ -523,17 +523,11 @@ proc clearMatchList { tw } {
 #   the key labelled "1" produces keysym "ampersand" unless Shift is held, so
 #   <Control-Key-1> never matches and users had to press Ctrl+Shift+1. On X11
 #   the digit row is always keycodes 10..18 (digits 1..9) regardless of layout,
-#   so we read %k there; on Windows/macOS we fall back to the keysym, which is
-#   already the digit on those platforms.
+#   so we read %k there; on Windows/macOS we fall back to the keysym (see
+#   ::keyboard::digitKey for what that does and does not cover).
 proc ::matchSelectKey {keycode keysym var} {
   global nameMatches nameMatchCount
-  set digit 0
-  if {[tk windowingsystem] eq "x11"} {
-    if {$keycode >= 10 && $keycode <= 18} { set digit [expr {$keycode - 9}] }
-  }
-  if {$digit == 0 && $keysym in {1 2 3 4 5 6 7 8 9}} {
-    set digit $keysym
-  }
+  set digit [::keyboard::digitKey $keycode $keysym]
   if {$digit >= 1 && $digit <= 9} {
     if {$nameMatchCount >= $digit} {
       uplevel #0 [list set $var $nameMatches($digit)]

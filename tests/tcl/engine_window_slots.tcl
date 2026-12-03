@@ -178,8 +178,9 @@ checkEq "changing a key" [::enginecfg::setKey 1 F5] true
 checkEq "the sequence follows" [::enginecfg::keySequence 1] F5
 checkEq "the display follows" [::enginecfg::keyLabel 1] F5
 checkEq "and so does the list column" [::enginecfg::shortcutLabel 1] F5
-checkEq "a key written by hand is accepted" [::enginecfg::setKey 2 {Ctrl+2}] true
-checkEq "and normalised" [::enginecfg::keySequence 2] Control-2
+# Ctrl+1..9 are the database switcher's (see below), so use a function key.
+checkEq "a key written by hand is accepted" [::enginecfg::setKey 2 {Ctrl+F6}] true
+checkEq "and normalised" [::enginecfg::keySequence 2] Control-F6
 checkEq "an unknown window has no key" [::enginecfg::setKey 3 F6] false
 ::enginecfg::resetKeys
 checkEq "reset puts the first default back" [::enginecfg::keySequence 1] F2
@@ -218,6 +219,18 @@ checkEq "the shifted spellings canonicalise together" \
     [::enginecfg::keyCanonical Control-Shift-N] [::enginecfg::keyCanonical Control-N]
 check "plain and shifted canonicalise apart" \
     [expr {[::enginecfg::keyCanonical Control-n] ne [::enginecfg::keyCanonical Control-Shift-N]}]
+
+puts "Ctrl+1..9 stay with the database switcher (#588)"
+# They are handled by one generic <Control-KeyPress> binding that [bind] cannot
+# see, so keyConflicts reserves them itself, with or without a main window.
+for {set d 1} {$d <= 9} {incr d} {
+    check "Control-$d is reserved" [::enginecfg::keyConflicts Control-$d]
+    check "Control-Key-$d is reserved" [::enginecfg::keyConflicts Control-Key-$d]
+    check "Control-Shift-$d is reserved" [::enginecfg::keyConflicts Control-Shift-$d]
+}
+check "Control-Alt-1 is not reserved (a more specific key, as before)" [expr {![::enginecfg::keyConflicts Mod1-Control-1]}]
+check "Control-0 is not reserved here" [expr {![::enginecfg::keyConflicts Control-0]}]
+check "an unrelated key is not reserved" [expr {![::enginecfg::keyConflicts F7]}]
 
 puts "Windows uses Alt, not Num Lock"
 proc tk {args} { return win32 }
