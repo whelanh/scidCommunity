@@ -526,6 +526,9 @@ TEST(Test_PgnParser, MoveFullOfAnnotationSymbols) {
     return n;
   };
   EXPECT_EQ(2, occurrences(parseLog.log, "Too many annotation symbols"));
+  // A dropped symbol is a warning: the input is not bad, so a caller that
+  // accepts a game only when it parsed cleanly must still accept this one.
+  EXPECT_FALSE(parseLog.has_errors);
   EXPECT_NE(std::string::npos, parseLog.log.find("on move 1: $147"));
   EXPECT_NE(std::string::npos, parseLog.log.find("on move 3: $157"));
   EXPECT_EQ(std::string::npos, parseLog.log.find("Invalid annotation symbol"));
@@ -581,6 +584,7 @@ TEST(Test_PgnParser, MalformedAnnotationSymbolSpendsTheErrorBudget) {
   PgnParseLog parseLog;
   ASSERT_FALSE(pgnParseGame(pgn, std::strlen(pgn), game, parseLog));
 
+  EXPECT_TRUE(parseLog.has_errors);
   EXPECT_NE(std::string::npos, parseLog.log.find("Invalid annotation symbol: $0"));
   EXPECT_NE(std::string::npos,
             parseLog.log.find("Invalid annotation symbol: $256"));

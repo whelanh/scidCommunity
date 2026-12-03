@@ -1026,7 +1026,9 @@ proc ::review::visitLine {map indices body} {
 proc ::review::setDiagramAt {map index on} {
     if {![string is integer -strict $index] || $index < 2} { return 0 }
     variable atResult
+    variable atRefused
     set atResult 0
+    set atRefused 0
     set r {}
     catch {
         set r [visitLine $map [list [expr {$index - 1}]] [list ::review::diagramNode $on]]
@@ -1040,10 +1042,19 @@ proc ::review::setDiagramAt {map index on} {
 # ply.
 proc ::review::diagramNode {on node} {
     variable atResult
+    variable atRefused
     set atResult 0
     if {[catch { sc_pos location } loc] || $loc != [dict get $node ply]} { return }
     if {$on} {
         set atResult [addNagIfAbsent D]
+        # addNagIfAbsent answers 1 for a write and 0 for a mark that was
+        # there already; a move with no room answers 1 too, so the move is
+        # read back rather than trusted.
+        if {$atResult && [lsearch -exact [::review::nags] D] < 0} {
+            # The attempt happened; the mark is not there: a refusal.
+            set atResult 0
+            set atRefused 1
+        }
     } else {
         set atResult [dropNag D]
     }
@@ -1818,6 +1829,12 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
     if {$exact && $diagram && $index >= 2 &&
             ($label eq "mistake" || $label eq "blunder")} {
         catch { setDiagramAt $map $index 1 }
+        # A move before the verdict that is down to its last mark refuses the
+        # diagram, and a missing D nobody is told about is the defect this
+        # ordering exists to prevent.
+        if {[set ::review::atRefused]} {
+            lappend nodeReasons "index $index: no room for the diagram mark"
+        }
     }
     # 3. The alternatives, from the position before the move. Last, because an
     # insertion renumbers the siblings at that branch point and every walk to the

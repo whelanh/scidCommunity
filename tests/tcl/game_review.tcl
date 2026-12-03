@@ -554,9 +554,14 @@ proc sc_pos {args} {
             set nag [lindex $args 1]
             lappend ::calls [list nag add $nag]
             set nags [fakeGet $::fakeCur nags]
+            # src/game.cpp: a move holds at most seven symbols, and an
+            # eighth is refused with nothing stored.
+            if {[lsearch -exact {X Y} $nag] < 0 && [llength $nags] >= 7} {
+                return 0
+            }
             if {[lsearch -exact $nags $nag] < 0} { lappend nags $nag }
             fakeSet $::fakeCur nags $nags
-            return ""
+            return 1
         }
         clearNags { fakeSet $::fakeCur nags {} ; return "" }
     }
@@ -1303,6 +1308,12 @@ checkEq "a diagram is marked on the move before the node" [::review::setDiagramA
 checkEq "the diagram is on the variation's node" [fakeGet [lindex $var 1] nags] {D}
 checkEq "and not on the main-line move of the same ply" [fakeGet [fakeAtPly 5] nags] {}
 checkEq "with the cursor left where it was" [fakeWhere] $before
+# A move before that is down to its last mark refuses the diagram, and the
+# refusal is recorded: a missing D nobody is told about is the defect.
+fakeSet [lindex $var 1] nags {! ? !! ?? !? ?! N}
+checkEq "a diagram the full move before cannot take is reported" [::review::setDiagramAt $map 6 1] 0
+checkEq "and the refusal is recorded" [set ::review::atRefused] 1
+fakeSet [lindex $var 1] nags {D}
 checkEq "index 1 has no move before it" [::review::setDiagramAt $map 1 1] 0
 checkEq "and the diagram can be taken off again" [::review::setDiagramAt $map 6 0] 1
 checkEq "leaving nothing" [fakeGet [lindex $var 1] nags] {}

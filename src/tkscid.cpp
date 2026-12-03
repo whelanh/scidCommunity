@@ -5909,7 +5909,7 @@ int sc_pos(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
       if (pos.ReadFromFENorUCI(argv[2]) == OK &&
           (game.SetStartPos(pos), true) &&
           pgnParseGame(argv[3], std::strlen(argv[3]), game, log) &&
-          log.log.empty()) {
+          !log.has_errors) {
         std::string moves;
         for (auto m = game.movetree(); !m->endMarker(); m = m->Next()) {
           if (!m->startMarker()) {
@@ -5953,6 +5953,17 @@ int sc_pos_addNag(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     check = true;
   }
   const char *nagStr = argv[2];
+  // -check answers without writing, and the removals are no exception: X and
+  // Y report whether a mark of that class is on the move and leave it there.
+  if (check && (strcmp(nagStr, "X") == 0 || strcmp(nagStr, "Y") == 0)) {
+    const bool isMoveNag = strcmp(nagStr, "X") == 0;
+    for (auto nags = db->game->GetNags(); *nags != 0; ++nags) {
+      if (isMoveNag ? (*nags >= 1 && *nags <= 6) : (*nags >= 10 && *nags <= 21)) {
+        return UI_Result(ti, OK, true);
+      }
+    }
+    return UI_Result(ti, OK, false);
+  }
   // A removal that takes a mark alters the game, exactly as an addition does:
   // without that the edit is unsaved and a game switch or an exit loses it.
   if (strcmp(nagStr, "X") == 0) {

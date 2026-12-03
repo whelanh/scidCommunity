@@ -211,6 +211,21 @@ checkEq "still seven symbols" [llength $codes] 7
 sc_game redo
 set codes [nagCodes [sc_pos getNags]]
 check "redo restores the correction" [expr {2 in $codes}] $codes
+puts "\n== -check does not remove a mark either =="
+# The removal tokens are checked like any other: a caller asks before it
+# takes an undo point, so -check must leave the move exactly as it was.
+resetMove $withMark
+set before [nagCodes [sc_pos getNags]]
+checkEq "X has a move mark to report" [sc_pos addNag X -check] 1
+checkEq "and nothing was removed" [join [nagCodes [sc_pos getNags]]] [join $before]
+checkEq "Y has the assessment to report" [sc_pos addNag Y -check] 1
+checkEq "and still nothing was removed" [join [nagCodes [sc_pos getNags]]] [join $before]
+# A move with no position mark answers no, and is left alone as well.
+resetMove $noMark
+set before [nagCodes [sc_pos getNags]]
+checkEq "Y has nothing to report here" [sc_pos addNag Y -check] 0
+checkEq "the move is untouched" [join [nagCodes [sc_pos getNags]]] [join $before]
+
 puts "\n== a removal that takes a mark marks the game altered =="
 # The dialog's own path removes marks now instead of clearing and rewriting them,
 # and a removal has to dirty the game: otherwise ConfirmDiscard skips its save

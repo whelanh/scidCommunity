@@ -41,6 +41,9 @@
 class PgnVisitor {
 	Game& game;
 	std::vector<std::pair<size_t, std::string>> errors_;
+	/// True when a message was an error, not a warning: a full move's dropped
+	/// symbol is reported without making the input bad.
+	bool hasErrors_ = false;
 	size_t linenum_ = 0;
 	int nErrorsAllowed_ = 2;
 	/// The moves already reported as full of NAGs. A set, not the last one:
@@ -261,6 +264,7 @@ private:
 
 	bool logErr(const char* str1, TView str2 = {nullptr, nullptr}) {
 		--nErrorsAllowed_;
+		hasErrors_ = true;
 		return logWarning(str1, str2);
 	}
 
@@ -366,6 +370,8 @@ private:
  */
 struct PgnParseLog {
 	std::string log;
+	/// True when the log holds error messages, not only warnings.
+	bool has_errors = false;
 	unsigned long long n_bytes = 0;
 	unsigned long long n_lines = 0;
 	unsigned long long n_games = 0;
@@ -377,6 +383,7 @@ struct PgnParseLog {
 	 */
 	bool logGame(size_t nBytes, const PgnVisitor& visitor) {
 		++n_games;
+		has_errors = has_errors || visitor.hasErrors_;
 		for (auto& e : visitor.errors_) {
 			log += "(game " + std::to_string(n_games);
 			log += ", line " + std::to_string(n_lines + e.first) + ") ";
