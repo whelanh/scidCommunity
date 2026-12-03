@@ -43,7 +43,13 @@ proc ::dbselect::CanonKey {path} {
     # "<clipbase>" and "<memory:N>" are identities, not files.
     if {[string index $path 0] eq "<"} { return $path }
     set key [file normalize $path]
-    if {$::tcl_platform(platform) eq "windows"} { set key [string tolower $key] }
+    # Fold where the file system folds: always on Windows, and on other systems
+    # only when the file's volume ignores case (macOS APFS can be either way).
+    if {$::tcl_platform(platform) eq "windows"
+            || ([llength [info commands ::file::caseInsensitiveFile]]
+                && [::file::caseInsensitiveFile $key])} {
+        set key [string tolower $key]
+    }
     return $key
 }
 
@@ -303,6 +309,11 @@ proc ::dbselect::Resolve {selection} {
             }
         } else {
             set base $result
+        }
+        if {$type eq "PGN" && [llength [info commands ::file::TagPgnBase]]} {
+            # A PGN opened here must look like one opened from the File menu:
+            # same type tag, same icon in the Switcher.
+            ::file::TagPgnBase $base $path
         }
         incr opened
         lappend ids $base

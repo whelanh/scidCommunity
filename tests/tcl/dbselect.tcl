@@ -33,6 +33,7 @@ sc_base create SCID5 [file join $dir alpha.si5]
 sc_base extra 1 description "Alpha Base"
 sc_base import 1 [file join $root tests tcl search_moves.pgn]
 sc_base create SCID5 [file join $dir archive beta.si5]
+sc_base import 2 [file join $root tests tcl search_moves.pgn]
 sc_base close 2
 file copy [file join $root tests tcl search_moves.pgn] [file join $dir moves.pgn]
 # The extension is what decides, whatever its case: a case-sensitive file system
@@ -50,12 +51,15 @@ check "a PGN with an upper-case extension is listed" \
     [dict exists $rows [::dbselect::CanonKey [file join $dir "mixed.Pgn"]]] 1
 check "the description names the row" [dict get $rows $alphaKey name] "Alpha Base"
 check "a closed database is named by its file" [dict get $rows $betaKey name] beta
-check "its games come from the header" [dict get $rows $betaKey games] 0
+check "a closed database reads its game count from the file" \
+    [expr {[dict get $rows $betaKey games] > 0}] 1
 check "its folder is relative to the bases folder" [dict get $rows $betaKey folder] "bases/archive/"
 check "an open database reports a measured footprint" [dict get $rows $alphaKey source] measure
 check "a closed one reports an estimate" [dict get $rows $betaKey source] estimate
-check "a database with games estimates an index" \
+check "an open database measures its footprint" \
     [expr {[dict get $rows $alphaKey memory] > 0}] 1
+check "a closed database with games estimates one" \
+    [expr {[dict get $rows $betaKey memory] > 0}] 1
 
 # PGN bases: listed by the scan, formatted by the file name, and their counts
 # stay unknown until the search opens them - describe reads a header that a PGN
@@ -73,6 +77,10 @@ check "a PGN selection resolves" [llength [dict get $resolved ids]] 1
 check "nothing failed" [llength [dict get $resolved failed]] 0
 check "the PGN base has its games" \
     [expr {[sc_base numGames [lindex [dict get $resolved ids] 0]] > 0}] 1
+# The File menu tags a PGN with its icon; a search opening the same file must
+# leave it looking the same in the Switcher.
+check "the PGN carries the File menu's type tag" \
+    [::dbselect::ExtraValue [lindex [dict get $resolved ids] 0] type] 3
 check "current database restored after opening it" [sc_base current] $wasCurrent
 sc_base close [lindex [dict get $resolved ids] 0]
 
