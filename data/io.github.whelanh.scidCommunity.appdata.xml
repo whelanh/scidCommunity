@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.82" date="2026-12-03">
+      <description>
+        <p>Game Review refinements; new Database button for multiple DB searches</p>
+      </description>
+    </release>
  <release version="5.1.4.81" date="2026-12-02">
       <description>
         <p>CQL search multiple DBs; PGN compliant exports for columns; Edit Info button</p>
