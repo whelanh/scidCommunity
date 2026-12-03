@@ -829,18 +829,43 @@ option add *TSpinbox.font font_Regular
 
 # Set the menu options
 # This options are used when a menu is created and when the theme is changed.
+# Repaint one menu and every submenu it cascades to. A menu takes its colours
+# from the option database when it is created, so a theme switch left the
+# menubar in the previous theme; configure_style calls this on every change.
+proc ::update_menu_colors {menuPath bg fg activeBg activeFg disabledFg} {
+  if {![winfo exists $menuPath] || [winfo class $menuPath] ne "Menu"} {
+    return
+  }
+  catch {
+    $menuPath configure -background $bg -foreground $fg \
+      -activebackground $activeBg -activeforeground $activeFg \
+      -disabledforeground $disabledFg
+  }
+  set lastIndex [$menuPath index end]
+  if {$lastIndex ne "none"} {
+    for {set i 0} {$i <= $lastIndex} {incr i} {
+      if {[$menuPath type $i] eq "cascade"} {
+        set submenu [$menuPath entrycget $i -menu]
+        if {$submenu ne ""} {
+          ::update_menu_colors $submenu $bg $fg $activeBg $activeFg $disabledFg
+        }
+      }
+    }
+  }
+}
+
 proc configure_menus {} {
   option add *Menu*TearOff 0
   if {[llength $::fontOptions(Menu)] == 4} { option add *Menu*Font font_Menu }
 
+  set bg [ttk::style lookup . -background]
+  set fg [ttk::style lookup . -foreground]
+  set activeBg [ttk::style lookup . -background active $bg]
+  set activeFg [ttk::style lookup . -foreground active $fg]
+  set disabledFg [ttk::style lookup . -foreground disabled $fg]
+  set disabledBg [ttk::style lookup . -background disabled $bg]
+
   if {$::unixOS} {
-    set bg [ttk::style lookup . -background]
-    set activeBg [ttk::style lookup . -background active]
-    set disabledBg [ttk::style lookup . -background disabled]
-    set fg [ttk::style lookup . -foreground]
-    set activeFg [ttk::style lookup . -foreground active]
-    set disabledFg [ttk::style lookup . -foreground disabled]
-    
     option add *Menu.background $bg startupFile
     option add *Menu.activeBackground $activeBg startupFile
     option add *Menu.disabledBackground $disabledBg startupFile
@@ -848,42 +873,71 @@ proc configure_menus {} {
     option add *Menu.selectColor $fg startupFile
     option add *Menu.activeForeground $activeFg startupFile
     option add *Menu.disabledForeground $disabledFg startupFile
-    
-    # Also update existing menus (only if .menu exists)
-    if {[winfo exists .menu]} {
-      # Update the main menubar
-      catch {
-        .menu configure -background $bg -foreground $fg \
-          -activebackground $activeBg -activeforeground $activeFg
-      }
-      
-      # Update all menu widgets (recursively find all menus)
-      proc update_menu_colors {menuPath bg fg activeBg activeFg disabledFg} {
-        if {[winfo exists $menuPath] && [winfo class $menuPath] eq "Menu"} {
+  }
+
+  # The menus that already exist, on every platform: the option adds above only
+  # reach menus created afterwards.
+  if {[winfo exists .menu]} {
+    catch { ::update_menu_colors .menu $bg $fg $activeBg $activeFg $disabledFg }
+  }
+}
+
+# Classic-widget theme support: the colours the current theme applies to a plain
+# Tk text or listbox, and the repaint that keeps a pane already on screen from
+# staying in the previous theme. The option database is read once, when a widget
+# is created, so without this a theme switch repainted every ttk widget and left
+# the classic ones behind (a dark stored-evaluation pane on a light theme).
+set ::themeClassicColors {}
+
+# A fixed blue is unreadable on a dark pane, and the score column of the
+# stored-evaluation and cloud-evaluation panes used Tk's "blue". Pick the shade
+# from the pane's own background rather than from the theme's name, so a user
+# theme with an unusual palette is covered too.
+proc ::themeScoreColor {bg} {
+  if {[catch {winfo rgb . $bg} rgb]} { return "blue" }
+  lassign $rgb r g b
+  if {0.299 * $r + 0.587 * $g + 0.114 * $b < 32768} { return "#6cb6ff" }
+  return "blue"
+}
+
+proc ::themeSameColor {a b} {
+  if {[catch {winfo rgb . $a} ca] || [catch {winfo rgb . $b} cb]} {
+    return [expr {$a eq $b}]
+  }
+  return [expr {$ca eq $cb}]
+}
+
+# Repaint the classic widgets under $w that still carry $old, leaving the ones
+# that were given their own colours alone.
+proc ::themeRepaintClassic {w old new} {
+  foreach child [winfo children $w] {
+    set cls [winfo class $child]
+    if {$cls eq "Text" || $cls eq "Listbox"} {
+      if {![catch {set bg [$child cget -background]}]
+          && ![catch {set fg [$child cget -foreground]}]
+          && [::themeSameColor $bg [dict get $old background]]
+          && [::themeSameColor $fg [dict get $old foreground]]} {
+        set opts [list -background [dict get $new background] \
+                       -foreground [dict get $new foreground] \
+                       -selectbackground [dict get $new select] \
+                       -selectforeground [dict get $new selectfg] \
+                       -highlightbackground [dict get $new ring] \
+                       -highlightcolor [dict get $new ringcolor]]
+        if {$cls eq "Text"} {
+          lappend opts -insertbackground [dict get $new insert]
+        }
+        catch { $child configure {*}$opts }
+        # A text widget may carry tag colours of its own; the score column of the
+        # evaluation panes is the one hard-coded shade this app had.
+        if {$cls eq "Text" && [lsearch -exact [$child tag names] "score"] >= 0} {
           catch {
-            $menuPath configure -background $bg -foreground $fg \
-              -activebackground $activeBg -activeforeground $activeFg \
-              -disabledforeground $disabledFg
-          }
-          # Check for submenus by iterating through menu entries
-          set lastIndex [$menuPath index end]
-          if {$lastIndex ne "none"} {
-            for {set i 0} {$i <= $lastIndex} {incr i} {
-              set type [$menuPath type $i]
-              if {$type eq "cascade"} {
-                set submenu [$menuPath entrycget $i -menu]
-                if {$submenu ne ""} {
-                  update_menu_colors $submenu $bg $fg $activeBg $activeFg $disabledFg
-                }
-              }
-            }
+            $child tag configure score \
+              -foreground [::themeScoreColor [dict get $new background]]
           }
         }
       }
-      
-      # Start from .menu and recurse through all submenus
-      update_menu_colors .menu $bg $fg $activeBg $activeFg $disabledFg
     }
+    ::themeRepaintClassic $child $old $new
   }
 }
 
@@ -929,6 +983,48 @@ proc configure_style {} {
   option add *TCombobox*Listbox.selectBackground [ttk::style lookup . -selectbackground] startupFile
   option add *TCombobox*Listbox.selectForeground [ttk::style lookup . -selectforeground] startupFile
 
+  # Classic (non-ttk) text and listbox widgets take their colours from the
+  # option database, so they kept Tk's white default in a dark theme: the engine
+  # window's stored-evaluation pane stayed white in every dark theme. Drive them
+  # from the theme the same way the menus and the combobox popdown above are.
+  set fieldBg [ttk::style lookup . -fieldbackground "" white]
+  set textFg [ttk::style lookup . -foreground]
+  option add *Text.background $fieldBg startupFile
+  option add *Text.foreground $textFg startupFile
+  option add *Text.insertBackground $textFg startupFile
+  option add *Text.selectBackground [ttk::style lookup . -selectbackground] startupFile
+  option add *Text.selectForeground [ttk::style lookup . -selectforeground] startupFile
+  # The focus ring is drawn in -highlightbackground; Tk's #d9d9d9 reads as a
+  # light frame around a dark pane.
+  option add *Text.highlightBackground $fieldBg startupFile
+  option add *Text.highlightColor [ttk::style lookup . -selectbackground] startupFile
+  option add *Listbox.background $fieldBg startupFile
+  option add *Listbox.foreground $textFg startupFile
+  option add *Listbox.selectBackground [ttk::style lookup . -selectbackground] startupFile
+  option add *Listbox.selectForeground [ttk::style lookup . -selectforeground] startupFile
+  option add *Listbox.highlightBackground $fieldBg startupFile
+  option add *Listbox.highlightColor [ttk::style lookup . -selectbackground] startupFile
+
+  # Hand the same colours to the classic widgets that are already on screen, and
+  # remember them so the next theme change can recognise them again.
+  set classic [dict create \
+      background $fieldBg foreground $textFg insert $textFg \
+      select [ttk::style lookup . -selectbackground] \
+      selectfg [ttk::style lookup . -selectforeground] \
+      ring $fieldBg ringcolor [ttk::style lookup . -selectbackground]]
+  if {[dict size $::themeClassicColors] > 0 && $::themeClassicColors ne $classic} {
+    foreach _top [concat [list .] [wm stackorder .]] {
+      catch { ::themeRepaintClassic $_top $::themeClassicColors $classic }
+    }
+  }
+  set ::themeClassicColors $classic
+  unset fieldBg textFg classic
+
+  # Menus are theme-painted too. configure_menus is defined after the first call
+  # to this proc (at startup), which calls it directly.
+  if {[llength [info commands configure_menus]] > 0} {
+    catch { configure_menus }
+  }
   # Configure tooltips appearance
   ::tooltip::tooltip configure \
     -background [ttk::style lookup . -fieldbackground "" white] \

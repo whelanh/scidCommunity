@@ -613,6 +613,14 @@ jobs:
       - name: Per-ply refresh skips unchanged work
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/ply_refresh_guards.tcl
 
+      # configure_style drives the classic text and listbox widgets from the
+      # theme lookups. Without it they keep Tk's white defaults, which is how
+      # the engine's stored-evaluation pane stayed white inside every dark
+      # theme; the harness sources tcl/start.tcl, switches to a dark theme and
+      # checks the pane again.
+      - name: Classic text widgets follow the theme
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/theme_text_colors.tcl
+
       # sc_search cql itself, headless: a script argument runs the binary with
       # no window and no menus, so this finishes in well under a second. It
       # still needs a display, because the binary initialises Tk, hence
