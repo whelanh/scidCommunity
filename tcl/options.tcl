@@ -720,7 +720,7 @@ proc ConvertOldOptionVariables {} {
 }
 ConvertOldOptionVariables
 
-proc options.write {} {
+proc options.write {{atExit 0}} {
  uplevel #0 {
   set optionF ""
   # Write a temporary file and rename it over the options file once it is
@@ -888,7 +888,7 @@ proc options.write {} {
     # just recorded in "auto" stops an empty slot 1 following the last session;
     # a slot 1 the user saved is left alone. The marker written below tells the
     # user once, on the next start, which layout now starts.
-    if {[::docking::layout_seed_slot1]} {
+    if {[::docking::layout_seed_slot1 $atExit]} {
       set ::docking::layout_seed_notice 1
     }
     foreach slot {1 2 3 auto} {

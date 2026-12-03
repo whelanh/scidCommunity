@@ -96,6 +96,18 @@ checkEq "slot 1 holds the arrangement" $::docking::layout_list(1) $arrangement
 checkEq "a second exit seeds nothing" [::docking::layout_seed_slot1] 0
 checkEq "and slot 1 is still the same arrangement" $::docking::layout_list(1) $arrangement
 
+puts "\nonly the exit save seeds"
+
+# options.write also runs from Options -> Save options, the Lichess token
+# save and the ICCF connect. A mid-session save must not pin slot 1 to the
+# arrangement of that moment.
+set ::docking::layout_list(1) {}
+set ::docking::layout_list(auto) $arrangement
+checkEq "a mid-session save seeds nothing" [::docking::layout_seed_slot1 0] 0
+checkEq "and slot 1 stays empty" $::docking::layout_list(1) {}
+checkEq "the exit save seeds" [::docking::layout_seed_slot1 1] 1
+checkEq "into the arrangement it just saved" $::docking::layout_list(1) $arrangement
+
 puts "\na slot the user saved is never touched"
 
 set mine {{MainWindowGeometry 640x480+10+10} {{.pw horizontal {}} {TNotebook .nb .glistWin1}}}

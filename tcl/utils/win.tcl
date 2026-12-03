@@ -836,7 +836,14 @@ proc ::docking::layout_save { slot } {
 # layout is the user's own and is never touched.
 #
 # Returns 1 when slot 1 was seeded, so the caller can tell the user once.
-proc ::docking::layout_seed_slot1 {} {
+proc ::docking::layout_seed_slot1 {{exit 1}} {
+  # Only the exit path seeds: options.write also runs from Options -> Save
+  # options, the Lichess token save and the ICCF connect, and a mid-session
+  # save would pin slot 1 to the arrangement of that moment instead of the
+  # one the session closes with.
+  if {!$exit} {
+    return 0
+  }
   if {[info exists ::docking::layout_list(1)] && $::docking::layout_list(1) ne ""} {
     return 0
   }
