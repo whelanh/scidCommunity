@@ -143,6 +143,30 @@ set needPx [$t count -ypixels -update 0.0 "end - 1 char"]
 check "the dialog is tall enough for every displayed line" \
     [expr {$needPx <= [winfo height $t]}] "needs $needPx px, has [winfo height $t] px"
 
+# The check above cannot fail on an over-tall dialog: the widget is always at
+# least as tall as the count it was given, so a count taken before the dialog is
+# laid out (one character per line) satisfies it vacuously. Bound the dialog by
+# the screen it must fit on, pin its height to the settled display-line count,
+# and require the Close button to be on screen -- a dialog sized from an
+# unmapped widget fails all three.
+set screenH [winfo screenheight $w]
+set winH [winfo height $w]
+check "the dialog fits on the screen" \
+    [expr {$winH > 0 && $winH <= $screenH}] "$winH px window on a $screenH px screen"
+
+set settledLines [$t count -displaylines -update 0.0 end]
+set wantLines [expr {$settledLines > 40 ? 40 : ($settledLines < 1 ? 1 : $settledLines)}]
+checkEq "the text height is the settled display-line count, capped at 40" \
+    [$t cget -height] $wantLines
+
+set closeShown 0
+if {[winfo exists $w.b.close]} {
+    set closeBottom [expr {[winfo rooty $w.b.close] + [winfo height $w.b.close]}]
+    set closeShown [expr {[winfo ismapped $w.b.close]
+        && $closeBottom > 0 && $closeBottom <= $screenH}]
+}
+check "the Close button is inside the screen" $closeShown
+
 # ------------------------------------------------ open and close repeatedly --
 set errors {}
 for {set i 0} {$i < 3} {incr i} {

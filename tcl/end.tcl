@@ -1115,15 +1115,32 @@ proc helpAbout {} {
   $w.text insert end $str
   $w.text configure -state disabled
 
+  # The text is taller than the dialog only when it has more lines than fit;
+  # the scrollbar keeps the rest reachable.
+  ttk::scrollbar $w.sb -orient vertical -command [list $w.text yview]
+  $w.text configure -yscrollcommand [list $w.sb set]
+
   ttk::frame $w.b
   dialogbutton $w.b.close -text [tr Close] -command [list destroy $w]
   packbuttons right $w.b.close
   pack $w.b -side bottom -fill x
+  pack $w.sb -side right -fill y
   pack $w.text -fill both -expand yes
 
   # Fit the dialog to the text as displayed, so nothing is cut off: wrapped
-  # lines (the directory) count too.
-  $w.text configure -height [$w.text count -displaylines -update 0.0 end]
+  # lines (the directory) count too. The count is only meaningful once the
+  # widget has been laid out -- on an unmapped widget every character is its own
+  # display line, which sized this dialog to ~12,000 px on a 1,024 px screen and
+  # put Close off the bottom for good (the window is not resizable). Cap the
+  # height and let the scrollbar reach the rest, because a platform that will
+  # not report a wrapped count before the window is on screen (Windows Tk in a
+  # non-interactive session reports the per-character count even after
+  # update idletasks) must still get a dialog that fits.
+  update idletasks
+  set lines [$w.text count -displaylines -update 0.0 end]
+  if {$lines > 40} { set lines 40 }
+  if {$lines < 1} { set lines 1 }
+  $w.text configure -height $lines
 
   focus $w.b.close
   wm protocol $w WM_DELETE_WINDOW [list destroy $w]
