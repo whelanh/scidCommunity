@@ -276,11 +276,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a Menus Windows>Vensters-menu</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Xfcc-ondersteuning </a></li>
-  </ul>
-
   <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
 }
 

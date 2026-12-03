@@ -276,11 +276,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a Menus Windows> Windows menü </a> </li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li> <a CCXfcc> Xfcc támogatás </a> </li>
-  </ul>
-
   <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
 }
 

@@ -276,11 +276,6 @@ set helpText(Q,Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Menus Windows>Меню Windows</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Підтримка Xfcc</a></li>
-  </ul>
-
   <p><footer>(Оновлено: scidCommunity, квітень 2026 р.)</footer></p>
 }
 

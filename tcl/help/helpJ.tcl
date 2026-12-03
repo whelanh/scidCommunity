@@ -277,11 +277,6 @@ set helpText(J,Index) {<h1>Индекс тема помоћи сцидЦомму
   <li><a Menus Windows>Виндовс мени</a></li>
   </ul>
 
-  <h3>Кс</h3>
-  <ul>
-  <li><a CCXfcc>Ксфцц подршка</a></li>
-  </ul>
-
   <p><footer>(Ажурирано: сцидЦоммунити, април 2026.)</footer></p>
 
 }

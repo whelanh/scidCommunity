@@ -277,11 +277,6 @@ set helpText(K,Index) {<h1>Índex de temes d'ajuda de scidCommunity</h1>
   <li><a Menus Windows>Menú de Windows </a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Compatibilitat amb Xfcc</a></li>
-  </ul>
-
   <p><footer>(Actualitzat: scidCommunity, abril de 2026)</footer></p>
 }
 

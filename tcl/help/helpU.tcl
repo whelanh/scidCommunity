@@ -277,11 +277,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a Menus Windows>Windows-valikko </a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Xfcc-tuki</a></li>
-  </ul>
-
   <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
 }
 

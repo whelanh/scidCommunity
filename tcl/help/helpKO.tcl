@@ -277,11 +277,6 @@ set helpText(k,Index) {<h1>scid커뮤니티 도움말 항목 색인</h1>
   <li><a Menus Windows>윈도우 메뉴</a></li>
   </ul>
 
-  <h3>엑스</h3>
-  <ul>
-  <li><a CCXfcc>Xfcc 지원</a></li>
-  </ul>
-
   <p><footer>(업데이트: scidCommunity, 2026년 4월)</footer></p>
 }
 

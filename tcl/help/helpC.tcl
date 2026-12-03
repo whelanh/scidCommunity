@@ -276,11 +276,6 @@ set helpText(C,Index) {<h1>scidCommunity Rejstřík témat nápovědy </h1>
   <li><a Menus Windows>Nabídka Windows </a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li> <a CCXfcc> Podpora Xfcc </a> </li>
-  </ul>
-
   <p><footer>(Aktualizováno: scidCommunity, duben 2026)</footer></p>
 }
 

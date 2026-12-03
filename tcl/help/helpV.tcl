@@ -277,11 +277,6 @@ set helpText(V,Index) {<h1> אינדקס נושא העזרה של scidCommunity<
   <li><a Menus Windows>תפריט Windows</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>תמיכה ב-Xfcc</a></li>
-  </ul>
-
   <p><footer>(עודכן: scidCommunity, אפריל 2026)</footer></p>
 }
 

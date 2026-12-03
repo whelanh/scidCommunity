@@ -277,11 +277,6 @@ set helpText(R,Index) {<h1>scidУказатель тем справки сооб
   <li><a Menus Windows>Меню Windows</a></li>
   </ul>
 
-  <h3>Х</h3>
-  <ul>
-  <li><a CCXfcc>Поддержка Xfcc</a></li>
-  </ul>
-
   <p><footer>(Обновлено: scidCommunity, апрель 2026 г.)</footer></p>
 }
 

@@ -276,11 +276,6 @@ set helpText(Z,Index) {<h1>scidMada ya Msaada wa Jamii</h1>
   <li><a Menus Windows>Menyu ya Windows</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Msaada wa Xfcc</a></li>
-  </ul>
-
   <p><footer>(Ilisasishwa: Jumuiya ya scid, Aprili 2026)</footer></p>
 }
 

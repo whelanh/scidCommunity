@@ -277,11 +277,6 @@ set helpText(h,Index) {<h1>scidसामुदायिक सहायता �
   <li><a Menus Windows>विंडोज मेनू</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Xfcc सपोर्ट</a></li>
-  </ul>
-
   <p><footer>(अपडेट किया गया: स्किडकम्युनिटी, अप्रैल 2026)</footer></p>
 }
 

@@ -277,11 +277,6 @@ set helpText(A,Index) {<h1>scidコミュニティ ヘルプ トピック イン�
   <li><a Menus Windows>Windowsメニュー</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Xfcc サポート</a></li>
-  </ul>
-
   <p><footer>(更新日: scidCommunity、2026 年 4 月)</footer></p>
 }
 

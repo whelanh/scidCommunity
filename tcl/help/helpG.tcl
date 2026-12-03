@@ -277,11 +277,6 @@ set helpText(G,Index) {Ευρετήριο θέματος βοήθειας <h1>sc
   <li><a Menus Windows>Μενού Windows</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Υποστήριξη Xfcc</a></li>
-  </ul>
-
   <p><footer>(Ενημερώθηκε: scidCommunity, Απρίλιος 2026)</footer></p>
 }
 

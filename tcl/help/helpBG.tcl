@@ -277,11 +277,6 @@ set helpText(g,Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Menus Windows>Меню на Windows</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Xfcc поддръжка</a></li>
-  </ul>
-
   <p><footer>(Актуализирано: scidCommunity, април 2026 г.)</footer></p>
 }
 

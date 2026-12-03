@@ -277,11 +277,6 @@ set helpText(b,Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Menus Windows>Windows মেনু</a></li>
   </ul>
 
-  <h3>X</h3>
-  <ul>
-  <li><a CCXfcc>Xfcc সমর্থন</a></li>
-  </ul>
-
   <p><footer>(আপডেট করা হয়েছে: scidCommunity, এপ্রিল 2026)</footer></p>
 }
 
