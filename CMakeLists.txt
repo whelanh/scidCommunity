@@ -104,6 +104,10 @@ endif()
 
 find_package(Threads)
 find_package(TCL)
+# libcurl: the cloud-eval fetch. Optional: when it is missing the Windows build
+# falls back to WinHTTP and the others to the curl pipe, so an existing build
+# keeps working without the new dependency.
+find_package(CURL)
 
 # polyglot
 file(GLOB POLYGLOT_SRC src/polyglot/*.cpp)
@@ -117,7 +121,10 @@ if(NOT MSVC)
 endif()
 
 # scidCommunity
-file(GLOB SCID_SRC src/*.h src/*.cpp)
+# CONFIGURE_DEPENDS: a new source file must be picked up by the next build, not
+# by a manual re-configure (cmake --build only re-runs the glob when this list
+# is allowed to notice that it changed).
+file(GLOB SCID_SRC CONFIGURE_DEPENDS src/*.h src/*.cpp)
 
 # CQL (Chess Query Language) engine, imported from Scid vs. PC.
 # src/cql/ is a subdirectory, so the non-recursive glob above skips it.
@@ -142,7 +149,12 @@ if(MSVC)
   add_executable(scidCommunity WIN32 ${SCID_SRC} resources/win/scid.rc resources/win/scid.manifest
     src/tkdnd/win/TkDND_OleDND.cpp src/tkdnd/win/OleDND.h)
   target_link_options(scidCommunity PRIVATE /ENTRY:mainCRTStartup)
-  target_link_libraries(scidCommunity PRIVATE ole32 shell32)
+  set(SCID_WIN_LIBS ole32 shell32)
+  if(NOT CURL_FOUND)
+    # WinHTTP is the no-setup fallback for the cloud-eval fetch.
+    list(APPEND SCID_WIN_LIBS winhttp)
+  endif()
+  target_link_libraries(scidCommunity PRIVATE ${SCID_WIN_LIBS})
 elseif(APPLE)
   add_executable(scidCommunity ${SCID_SRC})
 else()
@@ -153,6 +165,10 @@ endif()
 set_property(TARGET scidCommunity PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE True)
 target_include_directories(scidCommunity PRIVATE ${TCL_INCLUDE_PATH} ${TK_INCLUDE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/src/external ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(scidCommunity PRIVATE polyglot ${CMAKE_THREAD_LIBS_INIT} ${TCL_LIBRARY} ${TK_LIBRARY})
+if(CURL_FOUND)
+  target_compile_definitions(scidCommunity PRIVATE SCID_HAVE_CURL)
+  target_link_libraries(scidCommunity PRIVATE CURL::libcurl)
+endif()
 
 option(SPELLCHKVALIDATE "Verify the integrity of spelling files" OFF)
 if(SPELLCHKVALIDATE)

@@ -133,6 +133,18 @@ proc ::stored_eval::queryLichessNow_ {id fen callback} {
     set urlFen [string map {" " "%20"} $fen]
     set url "$apiUrl?fen=$urlFen&multiPv=$multiPv&variant=$variant"
 
+    # sc_cloudEval runs curl on a worker thread and answers with an event, so
+    # the process spawn is not paid on the Tk thread - which is what made the
+    # board animation stutter. A build without the command falls through to the
+    # pipe below, which still reads its answer from the event loop.
+    if {[llength [info commands sc_cloudEval]] > 0} {
+        if {![catch {
+            sc_cloudEval $url [list ::stored_eval::onCloudEvalBody_ $id $fen $callback]
+        }]} {
+            return
+        }
+    }
+
     if {[catch {
         set fd [open [list | curl -s --max-time 10 -H {Accept: */*} $url] r]
         fconfigure $fd -blocking 0 -buffering full
@@ -141,6 +153,16 @@ proc ::stored_eval::queryLichessNow_ {id fen callback} {
         fileevent $fd readable [list ::stored_eval::onLichessData_ $id $fd $fen $callback]
     } err]} {
         # curl not available or error - silently skip
+    }
+}
+
+# Internal: the worker thread's answer. Same contract as the pipe path: parse
+# the JSON and hand {depth pvlines} to the caller, or do nothing at all.
+proc ::stored_eval::onCloudEvalBody_ {id fen callback body} {
+    if {$body eq ""} { return }
+    set result [parseLichessJson_ $body $fen]
+    if {$result ne ""} {
+        catch { {*}$callback $id $fen $result }
     }
 }
 

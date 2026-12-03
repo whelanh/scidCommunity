@@ -43,6 +43,14 @@ if {[catch {source -encoding utf-8 [file join $root tcl start.tcl]} err]} {
 }
 update idletasks
 
+# The app's own engine pane queries cloud eval when the position changes. Point
+# the API at a path curl cannot open for the duration of the test: those
+# requests then fail at once instead of holding the worker thread for up to
+# curl's --max-time and delaying the request this test makes.
+set ::plyGuardSavedApiUrl $::stored_eval::apiUrl
+set ::stored_eval::apiUrl "file:///nonexistent/cloud-eval"
+catch { ::stored_eval::cancelQuery 1 }
+
 puts "\nthe comment editor's NAG buttons follow the state they must show"
 set nag [concat [list .commentWin.nf.clear .commentWin.nf.text] [winfo children .commentWin.nf.b]]
 check "the pane has its NAG widgets" [expr {[llength $nag] > 2}] "[llength $nag] widgets"
@@ -94,7 +102,7 @@ if {![info exists ::stored_eval::queryDelay]} {
 }
 # Keep the test off the network: curl fails fast against a closed local port.
 set savedUrl $::stored_eval::apiUrl
-set ::stored_eval::apiUrl "http://127.0.0.1:9/cloud-eval"
+set ::stored_eval::apiUrl "file:///nonexistent/cloud-eval"
 set fen [sc_pos fen]
 ::stored_eval::queryLichessAsync 9 $fen {}
 set firstTimer $::stored_eval::pendingAfter(9)
@@ -120,6 +128,61 @@ check "after the delay the request has been sent" \
     [expr {![info exists ::stored_eval::pendingAfter(9)]}]
 ::stored_eval::cancelQuery 9
 set ::stored_eval::apiUrl $savedUrl
+
+
+puts "\nthe cloud-eval request runs off the Tcl thread"
+# The engine pane queries cloud eval on every position change; close it so this
+# section owns the worker's only request.
+catch { ::stored_eval::cancelQuery 1 }
+catch { destroy .engineWin1 }
+if {[llength [info commands sc_cloudEval]] == 0} {
+    puts "  skip (this build has no sc_cloudEval)"
+} elseif {[auto_execok curl] eq ""} {
+    puts "  skip (no curl on PATH)"
+} else {
+    proc ::plyGuardCallback {args} { set ::plyGuardGot $args }
+    # file:// keeps this off the network on the platforms whose fetch is curl;
+    # the Windows fetch is WinHTTP, which only speaks http(s).
+    if {$::windowsOS} {
+        puts "  skip the round trip (the Windows fetch is WinHTTP)"
+    } else {
+        # file:// keeps this off the network while still going through curl on the
+        # worker thread and back through the Tcl event.
+        set tmp [file join $::env(HOME) "ply_guard_cloud_eval.json"]
+        set fh [open $tmp w]
+        puts $fh {{"depth":29,"pvs":[{"moves":"e2e4 e7e5","cp":46},{"moves":"d2d4","cp":17}]}}
+        close $fh
+
+        set ::plyGuardGot ""
+        sc_cloudEval "file://$tmp" ::plyGuardCallback
+        after 6000 {set ::plyGuardGot timeout}
+        vwait ::plyGuardGot
+        file delete $tmp
+        set gotBody [lindex $::plyGuardGot 0]
+        check "the worker thread's answer reaches Tcl" \
+            [expr {[string match "*depth*29*" $gotBody]}] "got '$gotBody'"
+        set parsed [::stored_eval::parseLichessJson_ $gotBody [sc_pos fen]]
+        check "and parses into the stored-eval shape" \
+            [expr {[llength $parsed] == 2 && [lindex $parsed 0] eq 29
+                   && [llength [lindex $parsed 1]] == 2}] \
+            "parsed='$parsed'"
+
+    }
+
+    # The pane routes through the thread, not the curl pipe: on the pipe path an
+    # unreachable URL leaves a pending channel behind.
+    set savedUrl $::stored_eval::apiUrl
+    ::stored_eval::queryLichessAsync 7 [sc_pos fen] ::plyGuardCallback
+    set settled 0
+    after [expr {$::stored_eval::queryDelay + 250}] {set settled 1}
+    vwait settled
+    check "the request went to sc_cloudEval, not a curl pipe" \
+        [expr {![info exists ::stored_eval::pendingFd(7)]}]
+    check "and its debounce timer is gone once sent" \
+        [expr {![info exists ::stored_eval::pendingAfter(7)]}]
+    ::stored_eval::cancelQuery 7
+    set ::stored_eval::apiUrl $savedUrl
+}
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]
