@@ -57,7 +57,7 @@ set helpText(V,Contents) {<h1>תוכן עזרה של scidCommunity</h1>
   <li><a Flags>מִשְׂחָק <b>דגלים</b></a></li>
   <li><a Options><b>אפשרויות</b> והעדפות</a></li>
   <li><a Sorting><b>מִיוּן</b> מסד נתונים</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: המרה <a PGN>PGN</a> קבצים</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: המרה PGN קבצים</a></li>
   <li><a NAGs>תֶקֶן <b>לְנַדְנֵד</b> ערכי הערות</a></li>
   <li><a Formats>מסד נתונים של scidCommunity <b>פורמטים של קבצים</b></a></li>
   <li><a Author>פרטי התקשרות</a></li>

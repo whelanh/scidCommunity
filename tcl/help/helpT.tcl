@@ -57,7 +57,7 @@ set helpText(T,Contents) {<h1>scidTopluluk Yardımı İçerikleri</h1>
   <li><a Flags>Oyun <b>Bayraklar</b></a></li>
   <li><a Options><b>Seçenekler</b> ve tercihler</a></li>
   <li><a Sorting><b>Sıralama</b> bir veritabanı</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: dönüştürme <a PGN>PGN</a> dosyalar</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: dönüştürme PGN dosyalar</a></li>
   <li><a NAGs>Standart <b>NAG</b> ek açıklama değerleri</a></li>
   <li><a Formats>scidCommunity veritabanı <b>dosya formatları</b></a></li>
   <li><a Author>İletişim bilgileri</a></li>

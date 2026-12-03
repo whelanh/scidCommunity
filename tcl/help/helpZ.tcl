@@ -57,7 +57,7 @@ set helpText(Z,Contents) {<h1>scidCommunity Help Contents</h1>
   <li><a Flags>Mchezo <b>Bendera</b></a></li>
   <li><a Options><b>Chaguo</b> na mapendeleo</a></li>
   <li><a Sorting><b>Kupanga</b> hifadhidata</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: kubadilisha <a PGN>PGN</a> faili</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: kubadilisha PGN faili</a></li>
   <li><a NAGs>Vidokezo vya Kawaida <b>NAG</b> thamani za ufafanuzi</a></li>
   <li><a Formats>scidJumuiya hifadhidata <b>miundo ya faili</b></a></li>
   <li><a Author>Maelezo ya mawasiliano</a></li>

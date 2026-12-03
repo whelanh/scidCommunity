@@ -57,7 +57,7 @@ set helpText(R,Contents) {<h1>scidСодержание справки сообщ
   <li><a Flags>Игра <b>Флаги</b></a></li>
   <li><a Options><b>Параметры</b> и предпочтения</a></li>
   <li><a Sorting><b>Сортировка</b> база данных</a></li>
-  <li><a Pgnscid><b>Пгнсцид</b>: преобразование <a PGN>ПГН</a> файлы</a></li>
+  <li><a Pgnscid><b>Пгнсцид</b>: преобразование ПГН файлы</a></li>
   <li><a NAGs>Стандартный <b>НАГ</b> значения аннотаций</a></li>
   <li><a Formats>База данных scidCommunity <b>форматы файлов</b></a></li>
   <li><a Author>Контактная информация</a></li>

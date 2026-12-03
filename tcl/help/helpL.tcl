@@ -57,7 +57,7 @@ set helpText(L,Contents) {<h1>scidCommunity Ajutor Conținut</h1>
   <li><a Flags>Joc <b>Flags</b></a></li>
   <li><a Options><b>Opțiuni</b> și preferințe</a></li>
   <li><a Sorting><b>Sortarea</b> o bază de date</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: conversie <a PGN>PGN</a> fișiere</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: conversie PGN fișiere</a></li>
   <li><a NAGs>Standard <b>NAG</b> valori adnotări</a></li>
   <li><a Formats>baza de date scidCommunity <b>formate de fișiere</b></a></li>
   <li><a Author>Informații de contact</a></li>

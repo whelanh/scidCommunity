@@ -57,7 +57,7 @@ set helpText(C,Contents) {<h1>scidObsah nápovědy komunity </h1>
   <li><a Flags>Hra <b>Vlajky</b></a></li>
   <li><a Options><b>Možnosti</b> a preference</a></li>
   <li><a Sorting><b>Třídění </b> databáze </a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: převod souborů <a PGN>PGN</a></a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: převod souborů PGN</a></li>
   <li><a NAGs>Standardní <b>NAG</b> hodnoty anotací </a></li>
   <li><a Formats>scidCommunity databáze <b>formáty souborů</b></a></li>
   <li><a Author>Kontaktní údaje </a></li>

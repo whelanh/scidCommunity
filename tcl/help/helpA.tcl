@@ -57,7 +57,7 @@ set helpText(A,Contents) {<h1>scidコミュニティのヘルプコンテンツ<
   <li><a Flags>ゲーム <b>フラグ</b></a></li>
   <li><a Options><b>オプション</b> と好み</a></li>
   <li><a Sorting><b>仕分け</b> データベース</a></li>
-  <li><a Pgnscid><b>プグンシド</b>: 変換中 <a PGN>PGN</a> ファイル</a></li>
+  <li><a Pgnscid><b>プグンシド</b>: 変換中 PGN ファイル</a></li>
   <li><a NAGs>標準 <b>NAG</b> 注釈値</a></li>
   <li><a Formats>scidコミュニティデータベース <b>ファイル形式</b></a></li>
   <li><a Author>連絡先</a></li>

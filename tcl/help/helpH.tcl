@@ -57,7 +57,7 @@ set helpText(H,Contents) {<h1>scidCommunity súgótartalma </h1>
   <li> <a Flags> Játék <b> Zászlók </b> </a> </li>
   <li><a Options><b> Opciók </b> és beállítások </a> </li>
   <li><a Sorting><b>Adatbázis rendezése</b></a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: <a PGN>PGN</a> fájlok konvertálása</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: PGN fájlok konvertálása</a></li>
   <li><a NAGs> Normál <b>NAG</b> megjegyzésértékek </a> </li>
   <li><a Formats>scidCommunity adatbázis <b> fájlformátumok </b></a></li>
   <li><a Author>Kapcsolatfelvételi adatok </a></li>

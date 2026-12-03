@@ -57,7 +57,7 @@ set helpText(h,Contents) {<h1>स्किडसमुदाय सहायत�
   <li><a Flags>खेल <b>झंडे</b></a></li>
   <li><a Options><b>विकल्प</b> और प्राथमिकताएँ</a></li>
   <li><a Sorting><b>छंटाई</b> एक डेटाबेस</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: परिवर्तित करना <a PGN>पीजीएन</a> फ़ाइलें</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: परिवर्तित करना पीजीएन फ़ाइलें</a></li>
   <li><a NAGs>मानक <b>गुनगुन</b> एनोटेशन मान</a></li>
   <li><a Formats>स्किडकम्युनिटी डेटाबेस <b>फ़ाइल स्वरूप</b></a></li>
   <li><a Author>संपर्क जानकारी</a></li>

@@ -57,7 +57,7 @@ set helpText(M,Contents) {<h1>scid社区帮助内容</h1>
   <li><a Flags>游戏<b>旗帜</b></a></li>
   <li><a Options><b>选项</b>和首选项</a></li>
   <li><a Sorting><b>排序</b>数据库</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: 转换<a PGN>PGN</a>文件</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: 转换PGN文件</a></li>
   <li><a NAGs>标准<b>NAG</b>注释值</a></li>
   <li><a Formats>scid社区数据库 <b>文件格式</b></a></li>
   <li><a Author>联系方式</a></li>

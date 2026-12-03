@@ -57,7 +57,7 @@ set helpText(S,Contents) {<h1>Contenido de la ayuda de la comunidad scid</h1>
   <li><a Flags>Juego <b>Banderas</b></a></li>
   <li><a Options><b>Opciones</b> y preferencias</a></li>
   <li><a Sorting><b>Clasificación</b> una base de datos</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: convirtiendo <a PGN>PGN</a> archivos</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: convirtiendo PGN archivos</a></li>
   <li><a NAGs>Estándar <b>ROCÍN</b> valores de anotación</a></li>
   <li><a Formats>base de datos comunitaria scid <b>formatos de archivo</b></a></li>
   <li><a Author>Información del contacto</a></li>

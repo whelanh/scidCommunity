@@ -57,7 +57,7 @@ set helpText(b,Contents) {<h1>scidCommunity সাহায্য বিষয�
   <li><a Flags>খেলা <b>পতাকা</b></a></li>
   <li><a Options><b>অপশন</b> এবং পছন্দ</a></li>
   <li><a Sorting><b>বাছাই</b> একটি ডাটাবেস</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: রূপান্তর <a PGN>পিজিএন</a> ফাইল</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: রূপান্তর পিজিএন ফাইল</a></li>
   <li><a NAGs>স্ট্যান্ডার্ড <b>NAG</b> টীকা মান</a></li>
   <li><a Formats>scidCommunity ডাটাবেস <b>ফাইল ফরম্যাট</b></a></li>
   <li><a Author>যোগাযোগের তথ্য</a></li>

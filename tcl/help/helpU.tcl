@@ -57,7 +57,7 @@ set helpText(U,Contents) {<h1>scidCommunity Ohjeen sisältö</h1>
   <li><a Flags>Peli <b>Liput</b></a></li>
   <li><a Options><b>Vaihtoehdot</b> ja mieltymykset</a></li>
   <li><a Sorting><b>Lajittelu</b> tietokanta</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: muuntaminen <a PGN>PGN</a> tiedostot</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: muuntaminen PGN tiedostot</a></li>
   <li><a NAGs>Vakio <b>NAG</b> huomautusarvot</a></li>
   <li><a Formats>scidCommunity-tietokanta <b>tiedostomuotoja</b></a></li>
   <li><a Author>Yhteystiedot</a></li>

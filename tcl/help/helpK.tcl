@@ -57,7 +57,7 @@ set helpText(K,Contents) {<h1>Continguts d'ajuda de scidCommunity</h1>
   <li><a Flags>Joc <b>Banderes</b></a></li>
   <li><a Options><b>Opcions</b> i preferències</a></li>
   <li><a Sorting><b>Classificació</b> una base de dades</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: convertint <a PGN>PGN</a> fitxers</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: convertint PGN fitxers</a></li>
   <li><a NAGs>Estàndard <b>NAG</b> valors d'anotació</a></li>
   <li><a Formats>base de dades scidCommunity <b>formats de fitxer</b></a></li>
   <li><a Author>Informació de contacte</a></li>

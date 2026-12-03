@@ -57,7 +57,7 @@ set helpText(k,Contents) {<h1>scid커뮤니티 도움말 목차</h1>
   <li><a Flags>게임 <b>플래그</b></a></li>
   <li><a Options><b>옵션</b> 그리고 선호도</a></li>
   <li><a Sorting><b>정렬</b> 데이터베이스</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: 변환 중 <a PGN>PGN</a> 파일</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: 변환 중 PGN 파일</a></li>
   <li><a NAGs>기준 <b>성가신 잔소리</b> 주석 값</a></li>
   <li><a Formats>scid커뮤니티 데이터베이스 <b>파일 형식</b></a></li>
   <li><a Author>연락처 정보</a></li>

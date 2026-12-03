@@ -57,7 +57,7 @@ set helpText(O,Contents) {<h1>scidCommunity hjelpeinnhold </h1>
   <li><a Flags>Spill <b>Flagg</b></a></li>
   <li><a Options><b>Alternativer</b> og preferanser</a></li>
   <li><a Sorting><b>Sortering</b> en database</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: konvertere <a PGN>PGN</a> filer</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: konvertere PGN filer</a></li>
   <li><a NAGs>Standard <b>NAG</b> merknadsverdier</a></li>
   <li><a Formats>scidCommunity-database <b>filformater</b></a></li>
   <li><a Author>Kontaktinformasjon</a></li>

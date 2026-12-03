@@ -57,7 +57,7 @@ set helpText(Q,Contents) {<h1>ScidCommunity Help Contents</h1>
   <li><a Flags>Гра <b>Прапори</b></a></li>
   <li><a Options><b>Параметри</b> і налаштування</a></li>
   <li><a Sorting><b>Сортування</b> бази даних</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: конвертація файлів <a PGN>PGN</a></a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: конвертація файлів PGN</a></li>
   <li><a NAGs>Стандартні <b>NAG</b> значення анотації </a></li>
   <li><a Formats>база даних спільноти scid <b>формати файлів</b></a></li>
   <li><a Author>Контактна інформація</a></li>

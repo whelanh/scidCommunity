@@ -54,7 +54,7 @@ set helpText(Contents) {<h1>scidCommunity Help Contents</h1>
   <li><a Flags>Game <b>Flags</b></a></li>
   <li><a Options><b>Options</b> and preferences</a></li>
   <li><a Sorting><b>Sorting</b> a database</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: converting <a PGN>PGN</a> files</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: converting PGN files</a></li>
   <li><a NAGs>Standard <b>NAG</b> annotation values</a></li>
   <li><a Formats>scidCommunity database <b>file formats</b></a></li>
   <li><a Author>Contact information</a></li>

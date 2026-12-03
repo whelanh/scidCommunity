@@ -57,7 +57,7 @@ set helpText(G,Contents) {<h1>Περιεχόμενα βοήθειας scidCommun
   <li><a Flags>Παιχνίδι <b>Σημαίες</b></a></li>
   <li><a Options><b>Επιλογές</b> και προτιμήσεις</a></li>
   <li><a Sorting><b>Ταξινόμηση</b> μια βάση δεδομένων</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: μετατροπή <a PGN>PGN</a> αρχεία</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: μετατροπή PGN αρχεία</a></li>
   <li><a NAGs>Πρότυπο <b>ΑΛΟΓΑΚΙ</b> τιμές σχολιασμού</a></li>
   <li><a Formats>βάση δεδομένων scidCommunity <b>μορφές αρχείων</b></a></li>
   <li><a Author>Στοιχεία επικοινωνίας</a></li>
