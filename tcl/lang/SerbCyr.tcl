@@ -1306,6 +1306,9 @@ translate J EngineList {Конфигуришите моторе}
 translate J EngineName {Име}
 translate J EngineCmd {Цомманд}
 translate J EngineArgs {Параметерс}
+translate J EngineLimits {Ограничења}
+translate J EngineLimitsHint {Празно поље — без ограничења.}
+translate J EngineLimitsInvalid {Длабина мора бити 1-500, а ограничење времена 1-3600000 мс; празно поље — без ограничења.}
 translate J EngineDir {Именик}
 translate J EngineElo {Ело}
 translate J EngineTime {Датум}
@@ -1612,6 +1615,7 @@ translate J NewSubmenu "Нови подмени"
 
 # Comment editor:
 translate J AnnotationSymbols  {Симболи напомена:}
+translate J NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate J Comment {коментар:}
 translate J Format {Формат}
 translate J Bold {Болд}
@@ -2742,3 +2746,6 @@ set tips(J) {
     Виндовс се може усидрити тако што ћете проверити одговарајући унос у менију опција. Картице се могу превући и спустити из једне бележнице у другу и распоредити десним кликом на виџет картице.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate J NagLimitReached {This move already carries the maximum number of annotation symbols}

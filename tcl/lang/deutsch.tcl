@@ -1305,6 +1305,9 @@ translate D EngineList {Engine konfigurieren}
 translate D EngineName {Name}
 translate D EngineCmd {Befehl}
 translate D EngineArgs {Parameter}
+translate D EngineLimits {Grenzen}
+translate D EngineLimitsHint {Feld leer lassen: keine Grenze.}
+translate D EngineLimitsInvalid {Die Tiefe muss 1-500 und das Zeitlimit 1-3600000 ms sein; ein leeres Feld bedeutet keine Grenze.}
 translate D EngineDir {Verzeichnis}
 translate D EngineElo {Elo}
 translate D EngineTime {Datum}
@@ -1622,6 +1625,7 @@ translate D NewSubmenu "Neues Untermenü"
 
 # Comment editor:
 translate D AnnotationSymbols  {Kommentarzeichen:}
+translate D NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate D Comment {Kommentar:}
 translate D Format {Format}
 translate D Bold {Deutlich}
@@ -2773,3 +2777,6 @@ set tips(D) {
     Fenster können angedockt werden, indem der entsprechende Eintrag im Optionsmenü aktiviert wird. Registerkarten können per Drag-and-Drop von einem Notizbuch in ein anderes gezogen und durch Klicken mit der rechten Maustaste auf das Registerkarten-Widget angeordnet werden.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate D NagLimitReached {This move already carries the maximum number of annotation symbols}

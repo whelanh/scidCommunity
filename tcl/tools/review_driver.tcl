@@ -134,14 +134,12 @@ proc ::reviewdriver::stop {token {restore 1}} {
         set p $pass
         set pass {}
         dict set state state cancelled
-        # A cancelled run is over too: the pane must not freeze on the last
-        # position of a pass that no longer exists.
-        if {[dict exists $p progressToken] \
-                && [llength [info commands ::reviewprogress::finish]]} {
-            catch { ::reviewprogress::finish [dict get $p progressToken] }
-        }
-        if {$restore} { ::reviewdriver::restoreRun $p }
-        ::reviewdriver::runDoneHook $p
+        # The run is over, so it ends the way every run ends: the pane stops
+        # drawing it, the reader goes back if the game is still there, and the
+        # board is told - which is the only signal ::enginewin gets to hand the
+        # window back (its status line and its Cancel button). A cancelled pass
+        # that ended any other way left the window live over a run that was gone.
+        ::reviewdriver::endRun $p $restore
     }
     return 1
 }
@@ -376,8 +374,9 @@ proc ::reviewdriver::next {token} {
             dict set job($token) inflight ""
         }
         # Both bounds in one Go, built by ::enginelimits::goLimits from the dict
-        # ::review::passLimits decided: a depth floor and (when one is set) a time
-        # ceiling. The engine stops at whichever comes first.
+        # ::review::passLimits decided: the preset's depth (or the unconfigured
+        # one) and, when the preset sets one, its time cap. The engine stops at
+        # whichever comes first.
         ::engine::send $id Go [list $spec [::enginelimits::goLimits [dict get $j limits]]]
         return
     }
@@ -1185,9 +1184,15 @@ proc ::reviewdriver::verdicts {map results {bookEnd 0}} {
 # failed ("" otherwise) and `restored` is 1 when the cursor was verified back where
 # the pass found it - a restore that fell back to a known position is not a failed
 # review, because the comments landed.
+#
+# `warnings` is the marks the game had no room for: the writer places a refused
+# NAG here instead of in `errors`, so a pass whose only miss was a symbol still
+# closes `done`. It is a list, empty when nothing was refused, and it is part of
+# the blank state so a caller reading the state before any write finds a list
+# rather than a missing key.
 proc ::reviewdriver::blankState {{state idle}} {
     return [dict create state $state searched 0 total 0 written 0 failed 0 \
-        coachDone 0 coachTotal 0 errors {} reason "" restored 0 sources {}]
+        coachDone 0 coachTotal 0 errors {} warnings {} reason "" restored 0 sources {}]
 }
 
 proc ::reviewdriver::status {} {
@@ -1220,9 +1225,8 @@ proc ::reviewdriver::status {} {
 #   -force 0|1      judge every node of the line, not just the unlabelled ones
 #                   (the driver half of the skip rule; no UI row sets it)
 #
-# There is no -movetime: the time cap is ::review::movetime or the preset's
-# Limits.movetime (::review::passLimits), so the pass and the settings dialog
-# cannot disagree about it.
+# There is no -movetime: the time cap is the preset's Limits.movetime
+# (::review::passLimits), and a pass has no cap of its own to disagree with it.
 proc ::reviewdriver::run {engine args} {
     variable pass
     variable state
@@ -1247,7 +1251,7 @@ proc ::reviewdriver::run {engine args} {
     # (tcl/tools/review_annotate.tcl) writes the classic annotator's marks beside
     # the label, and it must not carry a second copy of the plan ::review::plan
     # already decided. Same contract as writeResults: called as
-    # {*}$writer <pass> <results>, returning {written failed errors}.
+    # {*}$writer <pass> <results>, returning {written failed errors warnings}.
     set writer ::reviewdriver::writeResults
     for {set i 0} {$i < [llength $args]} {incr i} {
         set opt [lindex $args $i]
@@ -1307,8 +1311,8 @@ proc ::reviewdriver::run {engine args} {
         return "engine 20 is already running a pass"
     }
     # What the pass may spend is ::review::effective's answer, not a second set of
-    # defaults here: the preset wins Threads/Hash, MultiPV is at least two, and
-    # ::review::passLimits owns the depth floor and the time ceiling.
+    # defaults here: Threads, Hash, MultiPV, depth and the time cap are all the
+    # engine preset's, and ::review::passLimits resolves the last two.
     set eff [::review::effective $engine]
     set mpv [dict get $eff mpv]
     set lim [dict create depth [dict get $eff depth] movetime [dict get $eff movetime]]
@@ -1490,12 +1494,7 @@ proc ::reviewdriver::cancel {{restore 1}} {
         set p $pass
         set pass {}
         dict set state state cancelled
-        if {[dict exists $p progressToken] \
-                && [llength [info commands ::reviewprogress::finish]]} {
-            catch { ::reviewprogress::finish [dict get $p progressToken] }
-        }
-        if {$restore} { ::reviewdriver::restoreRun $p }
-        ::reviewdriver::runDoneHook $p
+        ::reviewdriver::endRun $p $restore
         return 1
     }
     set verify ""
@@ -1505,12 +1504,7 @@ proc ::reviewdriver::cancel {{restore 1}} {
         set pass {}
         catch { ::reviewverify::stop $verify }
         dict set state state cancelled
-        if {[dict exists $p progressToken] \
-                && [llength [info commands ::reviewprogress::finish]]} {
-            catch { ::reviewprogress::finish [dict get $p progressToken] }
-        }
-        if {$restore} { ::reviewdriver::restoreRun $p }
-        ::reviewdriver::runDoneHook $p
+        ::reviewdriver::endRun $p $restore
         return 1
     }
     return [::reviewdriver::stop $token $restore]
@@ -1783,12 +1777,24 @@ proc ::reviewdriver::writeRun {p results {corrections ""}} {
         if {[dict exists $counts errors]} {
             dict set state errors [dict get $counts errors]
         }
+        # A mark the game had no room for is not a move this pass failed to
+        # write: the writer keeps those in `warnings` and still counts the move
+        # written. It travels beside the counts, not inside them, so the status
+        # line and any report can say a symbol was refused without calling a
+        # finished review a failed one. A writer that reports no `warnings` key
+        # (the annotate pass owns its own writer) leaves the empty list
+        # ::reviewdriver::blankState gave the state.
+        if {[dict exists $counts warnings]} {
+            dict set state warnings [dict get $counts warnings]
+        }
     }
-    # The labels and the report are in the game now. Put the reader back and
-    # redraw before the coach starts: prose can take minutes, and a review the
-    # user cannot see reads as one that never ran at all.
+    # The labels and the report are in the game now. Put the reader back before
+    # the coach starts: prose can take minutes, and a review the user cannot see
+    # reads as one that never ran at all. The redraw itself is announced once per
+    # end: endRun does it for a run that stops here, and the coach's own end does
+    # it when prose is still to come - so a finished review notifies exactly once
+    # and a coached one once per change the reader can see.
     ::reviewdriver::restoreRun $p
-    ::reviewdriver::notifyBoard $p
     # The coach is the last layer: it reads the written game and says nothing
     # about where the moves are. A switch with no provider behind it is a no-op,
     # not an error, and a queue that cannot start must not hold the run open.
@@ -1803,7 +1809,13 @@ proc ::reviewdriver::writeRun {p results {corrections ""}} {
                 [list ::reviewdriver::proseDone [dict get $p token]] \
                 ::reviewdriver::proseProgress]
         }
-        if {$started} { return }
+        if {$started} {
+            # The run stays open for the coach: redraw now, so the labels are on
+            # screen while the model works. ::reviewdriver::proseDone announces
+            # the prose through endRun when the queue is done.
+            ::reviewdriver::notifyBoard $p
+            return
+        }
         set proseJob {}
     }
     dict set state state done
@@ -1872,6 +1884,52 @@ proc ::reviewdriver::clearMarks {ply} {
     return
 }
 
+# How many marks the move before `ply` can still take, and whether it already
+# carries the diagram. D belongs on the move before the verdict's - the position
+# the mistake was played from - so it competes for that move's slots, which that
+# move's own verdict has also been writing into.
+#
+# MAX_NAGS is 8 with a NUL sentinel (src/movetree.h), and Game::AddNag appends
+# only while nagCount + 1 < MAX_NAGS (src/game.cpp): seven are usable, so a move
+# carrying six has exactly one slot left. A first move has no predecessor -
+# ::review::setDiagram refuses ply < 2 - so nothing is reserved there and `free`
+# is 0.
+#
+# The cursor is put back on `ply`: the caller is about to write that move's
+# assessment, and ::review::setAssessment addresses the current move.
+proc ::reviewdriver::predecessorRoom {ply} {
+    set none [dict create free 0 diagram 0]
+    if {![string is integer -strict $ply] || $ply < 2} { return $none }
+    set prev [expr {$ply - 1}]
+    if {[catch { sc_move ply $prev }] ||
+        [catch { sc_pos location } loc] || $loc != $prev} {
+        catch { sc_move ply $ply }
+        return $none
+    }
+    set marks {}
+    catch { set marks [::review::nags] }
+    set free [expr {7 - [llength $marks]}]
+    if {$free < 0} { set free 0 }
+    set room [dict create free $free \
+        diagram [expr {[lsearch -exact $marks D] >= 0}]]
+    catch { sc_move ply $ply }
+    return $room
+}
+
+# The tactical-exercise marks for one judged move, run last by
+# ::review::applyMarks. The verdict is the full judge record (::reviewdriver::
+# verdicts keeps only the written pair the comment needed), and the mover is
+# what the exercise's thresholds are measured from.
+proc ::reviewdriver::writeExercise {ply map results sides mpv nag} {
+    set verdict [::reviewdriver::judge $map $results $sides $ply]
+    if {$verdict eq ""} { return }
+    set mover ""
+    catch { set mover [dict get $sides [expr {$ply - 1}]] }
+    if {$mover eq ""} { set mover w }
+    ::reviewannotate::writeTactical $ply $verdict $mover $results $mpv $nag
+    return
+}
+
 proc ::reviewdriver::writeResults {p results} {
     # A variation pass writes nodes, not the game. Everything below this line -
     # the loop, the deterministic report, the opening mark, the Annotator tag and
@@ -1890,6 +1948,12 @@ proc ::reviewdriver::writeResults {p results} {
     set written 0
     set failed 0
     set errors {}
+    # A mark the review could not place - the move's NAG list is full - is not
+    # a move this pass failed to write: the verdict comment, its [%eval] and
+    # any variation are in the game. Kept apart from `errors` so a completed
+    # review is not reported as a failed one (::reviewui::statusText turns any
+    # failed move into "Review failed: <first error>").
+    set warnings {}
     set engineName ""
     catch { set engineName [lindex [dict get $p engine] 0] }
     set verdicts [::reviewdriver::verdicts $map $results $bookEnd]
@@ -1937,76 +2001,70 @@ proc ::reviewdriver::writeResults {p results} {
         if {$commentLanded} {
             # The mark beside the word, and a diagram where the mistake was
             # played. writeMove leaves the cursor where it found it, which is
-            # this move. AddNag has a fixed capacity and sc_pos ignores its
-            # refusal, so the mark is read back: a comment without the mark it
-            # promises is a partial write, not a clean one.
+            # this move. ::review::applyMarks owns the order - D first, then the
+            # mark, then the assessment, then the exercise - and the read-back of
+            # each: AddNag has a fixed capacity and sc_pos ignores its refusal,
+            # so a comment without the mark it promises is a partial write.
             catch { sc_move ply $ply }
-            set markErr {}
-            # A move mark the user put there is theirs: AddNag would replace
-            # it in place, so only write ours when the move has none (the one a
-            # previous review wrote has just been taken off by clearMarks).
-            set nag [::review::nagForLabel $label]
-            if {$nag ne "" && ![::review::hasMoveNag]} {
-                catch { ::review::addNagIfAbsent $nag }
-                if {[lsearch -exact [::review::nags] $nag] < 0} {
-                    lappend markErr "ply $ply: no room for the $nag mark"
-                }
-            }
-            # The position assessment, from the same score the [%eval] shows.
-            # It belongs beside a move the review marks, not on every move: it
-            # is the second symbol that says which side stands better, and on a
-            # quiet move it is noise. An assessment already there is replaced:
-            # it belongs to the score this verdict is replacing.
-            set assess ""
-            if {$nag ne ""} { set assess [::review::assessmentNag $eval_cp] }
-            if {$assess ne ""} {
-                catch { ::review::setAssessment $assess }
-                if {[lsearch -exact [::review::nags] $assess] < 0} {
-                    lappend markErr "ply $ply: no room for the $assess assessment"
-                }
-            } else {
-                # A quiet verdict carries no assessment. One already on the move
-                # - a user's, or a mark whose label token has since gone - would
-                # contradict the [%eval] just written, and it would disappear on
-                # the next run when the label is there to identify it. Take it
-                # off now so the first and second run agree.
-                catch { ::review::dropAssessment }
+            # Which mark gets the last slot the move before can give? D is the
+            # one the game cannot say in words - the diagram's place is a
+            # position - while the assessment is the very score the [%eval]
+            # beside the verdict already shows, so when that move is down to one
+            # slot the diagram takes it and the assessment steps aside. Decided
+            # before anything is written, so the reverse (the assessment in, the
+            # diagram refused for want of the slot) cannot happen.
+            set marks [::review::markSet $label $eval_cp]
+            set nag [dict get $marks nag]
+            set assess [dict get $marks assess]
+            set diagramFirst 0
+            if {$assess ne "" && $diagram} {
+                set room [::reviewdriver::predecessorRoom $ply]
+                set diagramFirst [::review::diagramTakesLastSlot $label $diagram \
+                    [dict get $room free] [dict get $room diagram]]
             }
             # A first move has no predecessor to hang D on (::review::setDiagram
-            # refuses ply < 2), so there is nothing to verify and nothing to
-            # report: it is not a capacity failure.
+            # refuses ply < 2), so there is nothing to place and nothing to
+            # verify: it is not a capacity failure.
+            set placeDiagram {}
+            set checkDiagram {}
             if {$diagram && $ply >= 2 && ($label eq "mistake" || $label eq "blunder")} {
-                catch { ::review::setDiagram $ply 1 }
-                if {[catch { sc_move ply [expr {$ply - 1}] }] ||
-                    [lsearch -exact [::review::nags] D] < 0} {
-                    lappend markErr "ply $ply: no room for the diagram mark"
-                }
+                set placeDiagram [list ::review::setDiagram $ply 1]
+                set checkDiagram [list ::review::hasDiagram $ply]
             }
             # The tactical-exercise marks are Review Settings' own, and the same
             # helper writes them for the annotate pass and the Game List batch.
-            # The D mark above may have left the cursor on the previous move, so
-            # put it back before the exercise reads the position. The verdict is
-            # the full judge record (verdicts keeps only the written pair), and
-            # it is needed only for a move the label already marks ? or ??.
+            # They go last, after the mark: the exercise's own nag is the symbol
+            # just placed, so it finds it there and writes only the flag and the
+            # difficulty comment. The verdict is the full judge record (verdicts
+            # keeps only the written pair), and it is needed only for a move the
+            # label already marks ? or ??.
+            set exercise {}
             if {($nag eq "?" || $nag eq "??")
                 && [llength [info commands ::reviewannotate::writeTactical]]} {
-                if {[catch {
-                    sc_move ply $ply
-                    set verdict [::reviewdriver::judge $map $results $sides $ply]
-                    if {$verdict ne ""} {
-                        set mover ""
-                        catch { set mover [dict get $sides [expr {$ply - 1}]] }
-                        if {$mover eq ""} { set mover w }
-                        ::reviewannotate::writeTactical $ply $verdict $mover \
-                            $results $mpv $nag
-                    }
-                } ex]} {
-                    lappend markErr "ply $ply: $ex"
-                }
+                set exercise [list ::reviewdriver::writeExercise $ply $map \
+                    $results $sides $mpv $nag]
             }
-            foreach e $markErr { lappend errors $e }
-            if {$err ne ""} { lappend errors $err }
-            if {[llength $markErr] || $err ne ""} {
+            set markFail {}
+            set markErr [::review::applyMarks $label $eval_cp $diagram \
+                -errorVar markFail \
+                -where "ply $ply" \
+                -reserve $diagramFirst \
+                -diagram $placeDiagram \
+                -diagramCheck $checkDiagram \
+                -onMove [list sc_move ply $ply] \
+                -exercise $exercise]
+            # A mark the move had no room for is a warning, not a refused move:
+            # AddNag has a fixed capacity (MAX_NAGS 8) and sc_pos ignores its
+            # refusal, so a move that arrived already annotated loses the
+            # symbol. The verdict comment, its [%eval] and any variation are in
+            # the game, which is what the review is for; reporting the pass as
+            # failed over a NAG it could not place was wrong.
+            foreach e $markErr { lappend warnings $e }
+            if {$err ne "" || $markFail ne ""} {
+                # A mark the move had no room for is a warning; a writer that
+                # threw is a move this pass failed to annotate.
+                if {$err ne ""} { lappend errors $err }
+                foreach e $markFail { lappend errors $e }
                 incr failed
             } else {
                 incr written
@@ -2054,8 +2112,10 @@ proc ::reviewdriver::writeResults {p results} {
         catch { ::reviewreport::write $p $results }
     }
     # The counts, not the state: runDone owns the status dict, so a -writer that
-    # is not this proc reports in the same vocabulary.
-    return [dict create written $written failed $failed errors $errors]
+    # is not this proc reports in the same vocabulary - `warnings` included, so
+    # a caller can tell a mark that did not fit from a review that was not
+    # written.
+    return [dict create written $written failed $failed errors $errors warnings $warnings]
 }
 
 # Write a variation line, one node at a time, ascending, from the verdicts the
@@ -2066,10 +2126,13 @@ proc ::reviewdriver::writeResults {p results} {
 # variation move at that index and the main-line move at the same ply is not
 # touched. It also writes the marks beside the verdict - the label's NAG only
 # when the move has none, the assessment from the same score the [%eval] shows,
-# and D on the move before, at index-1 - all with the cursor on the node. They
-# are deliberately not written again from here: ::review::addNag,
-# ::review::setAssessment and ::review::setDiagram address a move with
-# sc_move ply, which walks the main line.
+# and D on the move before, at index-1 - all with the cursor on the node, and
+# with the diagram's claim on that move's last mark decided before the
+# assessment is written (::review::roomAt). They are deliberately not written
+# again from here: ::review::addNag, ::review::setAssessment and
+# ::review::setDiagram address a move with sc_move ply, which walks the main
+# line. What this writer does own is the classification of the reasons
+# writeNode returns, the reservation's own omission among them.
 #
 # There is no tactical write either. ::reviewannotate::writeTactical sets the
 # database game flag T and navigates by ply: it describes a whole game's
@@ -2093,6 +2156,10 @@ proc ::reviewdriver::writeLine {p results} {
     set written 0
     set failed 0
     set errors {}
+    # Mark-capacity refusals are warnings on a variation line too: the node's
+    # verdict comment and its [%eval] are in the game, only the symbol beside
+    # the move is missing.
+    set warnings {}
     set engineName ""
     catch { set engineName [lindex [dict get $p engine] 0] }
     set verdicts [::reviewdriver::verdicts $map $results]
@@ -2118,19 +2185,34 @@ proc ::reviewdriver::writeLine {p results} {
         }
         # writeNode answers with a list of reasons: one move's verdict can land
         # while its alternatives are refused, and each reason is kept as its own
-        # entry in the count (the same vocabulary writeResults reports in).
-        incr failed
+        # entry (the same vocabulary writeResults reports in). A reason about a
+        # mark that would not fit - "index 3: no room for the ?? mark", the
+        # assessment or the diagram - is a warning: the node's verdict comment
+        # and its [%eval] are in the game, so the node was written.
+        # "the diagram took the last mark, = left out" is the same kind of miss,
+        # chosen rather than forced: writeNode writes the marks for a line node -
+        # including the diagram on the node before, and the reservation that
+        # keeps it - and reports the assessment it left out. Anything else is a
+        # node this pass could not address, and it is counted failed.
         set stale 0
+        set refused 0
         foreach why $err {
+            if {[string first "no room for the" $why] >= 0 ||
+                [string first "took the last mark" $why] >= 0} {
+                lappend warnings $why
+                continue
+            }
             lappend errors $why
+            set refused 1
             # The line is not the one the map described - an anchor renumbered
             # under the write - so this node cannot be addressed, and neither can
             # any node after it on the same line: nothing further is written.
             if {[string first "is not on this line" $why] >= 0} { set stale 1 }
         }
+        if {$refused} { incr failed } else { incr written }
         if {$stale} { break }
     }
-    return [dict create written $written failed $failed errors $errors]
+    return [dict create written $written failed $failed errors $errors warnings $warnings]
 }
 
 # Put the cursor back and say whether it landed exactly. Never raises: a restore

@@ -68,6 +68,7 @@ public:
     void     SetIndent (uint column) { IndentColumn = column; }
     char *   GetBuffer ()        { return Buffer; }
     void     NewlinesToSpaces (bool b) { ConvertNewlines = b; }
+    bool     GetNewlinesToSpaces () const { return ConvertNewlines; }
 
     void     AddTranslation (char ch, const char * str);
     // void     ClearTranslation (char ch) { Translation[ch] = nullptr; }

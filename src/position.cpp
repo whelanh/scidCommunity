@@ -2767,6 +2767,59 @@ void Position::DumpHtmlBoard(DString *dstr, uint style, const char *dir,
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Position::DumpPlainBoard():
+//      Appends a legible ASCII diagram of the position: an 8x8 grid of piece
+//      letters (capitals for White), the fyle letters underneath, and the side
+//      to move with its castling and en passant state. The text contains no
+//      brace, so it can be written inside a PGN comment without escaping.
+//
+void Position::DumpPlainBoard(DString *dstr) const {
+  for (uint iRank = 0; iRank < 8; iRank++) {
+    dstr->Append("+---+---+---+---+---+---+---+---+\n");
+    for (uint iFyle = 0; iFyle < 8; iFyle++) {
+      pieceT piece = Board[(7 - iRank) * 8 + iFyle];
+      dstr->Append("| ");
+      if (piece == EMPTY) {
+        dstr->AddChar(' ');
+      } else {
+        char ch = PIECE_CHAR[piece_Type(piece)];
+        dstr->AddChar(piece_Color(piece) == WHITE ? ch : (char)tolower(ch));
+      }
+      dstr->AddChar(' ');
+    }
+    dstr->AddChar('|');
+    dstr->AddChar(' ');
+    dstr->AddChar((char)('1' + (7 - iRank)));
+    dstr->AddChar('\n');
+  }
+  dstr->Append("+---+---+---+---+---+---+---+---+\n");
+  dstr->Append("  ");
+  for (uint iFyle = 0; iFyle < 8; iFyle++) {
+    if (iFyle > 0) {
+      dstr->Append("   ");
+    }
+    dstr->AddChar((char)('a' + iFyle));
+  }
+  dstr->AddChar('\n');
+
+  // The FEN's last three fields carry the state a reader needs and keep this
+  // line consistent with the FEN the rest of the program prints:
+  char fen[128];
+  PrintFEN(fen);
+  std::string state = fen;
+  state = state.substr(state.find(' '));
+  char side = 'w';
+  char castling[8] = "-";
+  char ep[8] = "-";
+  std::sscanf(state.c_str(), " %c %7s %7s", &side, castling, ep);
+  char status[96];
+  std::snprintf(status, sizeof(status),
+                "%s to move, castling %s, en passant %s.\n",
+                side == 'w' ? "White" : "Black", castling, ep);
+  dstr->Append(status);
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Position::Compare():
 //      Compare another position with this one.
 //

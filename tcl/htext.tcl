@@ -32,6 +32,8 @@ proc help_PushStack {name {heading ""}} {
 
 set ::htext::headingColor "\#990000"
 array set ::htext:updates {}
+array set ::htext::boards {}
+set ::htext::boardCounter 0
 
 proc help_PopStack {} {
   global helpWin helpText
@@ -429,6 +431,73 @@ proc ::htext::resetSpanTags {w} {
   set ::htext::spanCounter 0
 }
 
+# ::htext::clearBoards:
+#    Destroys the diagram boards embedded by an earlier display on $w, so a
+#    refresh does not leave orphaned widgets behind the new text.
+proc ::htext::clearBoards {w} {
+  if {[info exists ::htext::boards($w)]} {
+    foreach bw $::htext::boards($w) { catch {destroy $bw} }
+    unset -nocomplain ::htext::boards($w)
+  }
+  foreach child [winfo children $w] {
+    if {[string match "$w.board*" $child]} { catch {destroy $child} }
+  }
+}
+
+# ::htext::positionAfterMove:
+#    Returns the position after the move at PGN offset $offset, as the board
+#    string ::board::update understands (64 squares and the side to move).
+#    This is the same data ::pgn::ShowBoard reads; the game's own position is
+#    restored before returning, so drawing a diagram never moves the user.
+proc ::htext::positionAfterMove {offset} {
+  if {[catch {sc_pos pgnOffset} here]} { return "" }
+  if {[catch {sc_move pgn $offset}]} {
+    catch {sc_move pgn $here}
+    return ""
+  }
+  set failed [catch {sc_pos board} pos]
+  catch {sc_move pgn $here}
+  if {$failed} { return "" }
+  lassign $pos board side
+  if {$side eq ""} { set side w }
+  # Follow the main board's orientation, the way the board popup does.
+  if {![catch {::board::isFlipped .main.board} flipped] && $flipped} {
+    set board [string reverse $board]
+  }
+  return [list $board $side]
+}
+
+# ::htext::drawBoard:
+#    Embeds a board in the text widget at the insert mark, showing the
+#    position after the move at PGN offset $offset. ::htext::display calls
+#    this for the <board> marker of the color PGN format.
+proc ::htext::drawBoard {w offset} {
+  set pos [::htext::positionAfterMove $offset]
+  if {$pos eq ""} { return }
+  set bw $w.board[incr ::htext::boardCounter]
+  # Gloss of danger reads the game's current position, not this diagram's,
+  # so it would shade the wrong squares; the review panes disable it around
+  # an update for the same reason.
+  set haveGloss [info exists ::glossOfDanger]
+  if {$haveGloss} {
+    set gloss $::glossOfDanger
+    set ::glossOfDanger 0
+  }
+  set failed [catch {
+    ::board::new $bw 30
+    ::board::update $bw $pos
+    if {[$w get "end-1c" end] ne "\n"} { $w insert end "\n" }
+    $w window create end -window $bw -padx 6 -pady 6
+    $w insert end "\n"
+  } err]
+  if {$haveGloss} { set ::glossOfDanger $gloss }
+  if {$failed} {
+    catch {destroy $bw}
+    return
+  }
+  lappend ::htext::boards($w) $bw
+}
+
 proc ::htext::display {w helptext {section ""} {fixed 1} {showDiagramm 0} {m_callback "mTagProcess"} {c_callback "cTagProcess"}} {
   global helpWin
   # set start [clock clicks -milli]
@@ -438,6 +507,7 @@ set ::htext::baseId ""
   $w mark set insert 0.0
   $w configure -state normal
   ::htext::resetSpanTags $w
+  ::htext::clearBoards $w
   set linkName ""
   
   set count 0
@@ -452,6 +522,9 @@ set ::htext::baseId ""
   }
   set tagType ""
   set seePoint ""
+  # PGN offset of the last move tag seen; a <board> marker draws the
+  # position after that move.
+  set boardOffset ""
   
   if {! [info exists ::htext::updates($w)]} {
     set ::htext::updates($w) 100
@@ -565,6 +638,7 @@ set ::htext::baseId ""
         # Check if it is a move tag:
         set moveTag $tagName
         set tagName "m"
+        set boardOffset [string range $moveTag 2 end]
         if { $m_callback ne "mTagProcess" } {
           $m_callback $w $moveTag
         } else {
@@ -698,6 +772,15 @@ set ::htext::baseId ""
     if {[strIsPrefix "window " $tagName]} {
       set winName [string range $tagName 7 end]
       $w window create end -window $winName
+    }
+    # A <board> marker asks for the position after the move it follows. With
+    # the Diagram option off it is consumed silently, leaving the notation
+    # exactly as it is without the marker.
+    if {$tagName eq "board"} {
+      if {$showDiagramm} {
+        if {$boardOffset eq ""} { set boardOffset 0 }
+        ::htext::drawBoard $w $boardOffset
+      }
     }
     
     # Now eliminate the processed text from the string:

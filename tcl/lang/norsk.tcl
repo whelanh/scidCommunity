@@ -1275,6 +1275,9 @@ translate O EngineList {Konfigurer motorer}
 translate O EngineName {Navn}
 translate O EngineCmd {Kommandolinje}
 translate O EngineArgs {Parametre}
+translate O EngineLimits {Grenser}
+translate O EngineLimitsHint {Tomt felt betyr ingen grense.}
+translate O EngineLimitsInvalid {Dybden må være 1-500 og tidsgrensen 1-3600000 ms; et tomt felt betyr ingen grense.}
 translate O EngineDir {Katalog}
 translate O EngineElo {Elo}
 translate O EngineTime {Dato}
@@ -1586,6 +1589,7 @@ translate O NewSubmenu "Ny undermeny"
 
 # Comment editor:
 translate O AnnotationSymbols  {Notasjonssymboler:}
+translate O NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate O Comment {Kommentar:}
 translate O Format {Format}
 translate O Bold {Fet}
@@ -2723,3 +2727,6 @@ set tips(O) {
     Windows kan dokkes ved å sjekke den aktuelle oppføringen i alternativmenyen. Faner kan dras og slippes fra en notatbok til en annen og legges ut ved å høyreklikke på fanemodulen.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate O NagLimitReached {This move already carries the maximum number of annotation symbols}

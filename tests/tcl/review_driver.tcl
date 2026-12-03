@@ -22,6 +22,14 @@ proc checkEq {name got want} {
     }
 }
 
+# The run state's warnings, whether or not the writer reports that key: a check
+# that reads a missing key has to fail, not abort the rest of the file.
+proc warnText {{st ""}} {
+    if {$st eq ""} { set st [::reviewdriver::status] }
+    if {![dict exists $st warnings]} { return "" }
+    return [dict get $st warnings]
+}
+
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl tools accuracy.tcl]
 source [file join $root tcl tools move_labels.tcl]
@@ -33,6 +41,10 @@ source [file join $root tcl tools comment_colors.tcl]
 # A verdict is stored inside the review's colour span; the tests spell that out.
 proc verdict {text} { return [::commentcolors::wrapReview $text] }
 source [file join $root tcl tools game_review.tcl]
+# ::reviewui::presetNote is the read-only line Review Settings shows; the note it
+# prints has to be the numbers this harness sends to the engine, not a second
+# calculation, so the module is loaded here too.
+source [file join $root tcl tools review_ui.tcl]
 source [file join $root tcl tools review_driver.tcl]
 # The cloud pre-pass and its two dependencies: review_cloud names a position's
 # FEN through ::chessboard and asks ::lichess_eval for the transport. Sourced so
@@ -110,15 +122,22 @@ puts "what a pass runs with"
 ::review::reset
 checkEq "threads come from the engine's config" [dict get [::review::effective $enginecfg] threads] 8
 checkEq "and so does hash" [dict get [::review::effective $enginecfg] hash] 256
-checkEq "a review always asks for two lines" [dict get [::review::effective $enginecfg] mpv] 3
+# Lines is the preset's MultiPV now, floored at two: a verdict needs a second
+# line, so one line cannot be a review.
+checkEq "the preset's MultiPV is the pass's line count" \
+    [dict get [::review::effective $enginecfg] mpv] 2
 ::review::setValue threads 2
 checkEq "the preset still wins over a ::review value" \
     [dict get [::review::effective $enginecfg] threads] 8
-::review::setValue mpv 1
-checkEq "one line is raised to two" [dict get [::review::effective $enginecfg] mpv] 2
+set three {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{MultiPV 3 spin 1 1 10}}}
+checkEq "a preset asking for three lines gets three" \
+    [dict get [::review::effective $three] mpv] 3
 set wide {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{MultiPV 5 spin 1 1 10}}}
 checkEq "a preset asking for more lines is respected" \
     [dict get [::review::effective $wide] mpv] 5
+set enormous {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{MultiPV 60 spin 1 1 256}}}
+checkEq "and one asking for sixty is capped at what a review can use" \
+    [dict get [::review::effective $enormous] mpv] 5
 ::review::reset
 ::review::setValue threads 4
 ::review::setValue hash_mb 64
@@ -137,13 +156,59 @@ set huge {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{Threads 64} {Hash 110000
 checkEq "a pass takes at most its share of the preset's threads" \
     [dict get [::review::effective $huge] threads] 8
 checkEq "and at most a TT a batch search can use" \
-    [dict get [::review::effective $huge] hash] 512
+    [dict get [::review::effective $huge] hash] 2048
 checkEq "a preset below the thread ceiling keeps its threads" \
     [dict get [::review::effective $enginecfg] threads] 8
 set modest {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{Threads 4} {Hash 128}}}
 checkEq "and one below both keeps its hash" \
     [dict get [::review::effective $modest] hash] 128
 ::review::reset
+
+# The read-only note Review Settings shows is built from ::review::effective, the
+# same resolver configure() sends its SetOptions from, so its figures are the
+# pass's own rather than the preset's reservation. The dialog surface is
+# tests/tcl/review_settings_dialog.tcl; here the numbers the note prints are
+# pinned against the resolver the driver reads.
+#
+# The note's words come from the language files in the app, and ::reviewui::tr
+# answers the key itself when there are none. The two templates it needs are
+# supplied for this section so its text can be compared exactly, then removed so
+# the rest of the harness sees what an untranslated run sees.
+proc ::tr {key args} {
+    switch -- $key {
+        ReviewFromPreset { return {%s (from engine preset)} }
+        ReviewMovetime   { return {Time cap (ms)} }
+        default          { return $key }
+    }
+}
+puts "\nthe note the dialog shows is the pass's own"
+set noted {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+    {{Threads 8} {Hash 256} {MultiPV 3}}}
+checkEq "threads, hash, lines and the pass's depth, from the preset" \
+    [::reviewui::presetNote $noted] \
+    {Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine preset)}
+check "the note names the preset as the source" \
+    [string match {* (from engine preset)} [::reviewui::presetNote $noted]]
+checkEq "a preset sized for an interactive search is shown as the pass's share" \
+    [::reviewui::presetNote $huge] \
+    {Threads 8/64, Hash 2048/110000 MB, Lines 2, Depth 18 (from engine preset)}
+checkEq "a preset below both ceilings is shown as it is" \
+    [::reviewui::presetNote $modest] \
+    {Threads 4, Hash 128 MB, Lines 2, Depth 18 (from engine preset)}
+checkEq "the preset's Limits are the note's depth and cap" \
+    [::reviewui::presetNote {Deep /x {} {} 0 0 {} 1 {{MultiPV 3}} {depth 30 movetime 900}}] \
+    {Lines 3, Depth 30, Time cap (ms): 900 (from engine preset)}
+# There is no review-side number left for the note to disagree with: neither the
+# defaults nor the dialog's setting list carries a lines, depth or cap key.
+checkEq "the review's defaults hold no copy of the preset's numbers" \
+    [list [dict exists [::review::defaults] mpv] \
+          [dict exists [::review::defaults] depth] \
+          [dict exists [::review::defaults] movetime]] {0 0 0}
+checkEq "and the dialog's setting list names none of them" \
+    [list [lsearch -exact [::reviewui::settingKeys] mpv] \
+          [lsearch -exact [::reviewui::settingKeys] depth] \
+          [lsearch -exact [::reviewui::settingKeys] movetime]] {-1 -1 -1}
+rename ::tr {}
 
 puts "\nthe pre-pass switch is the engine's"
 
@@ -203,33 +268,33 @@ checkEq "so the setter refuses the retired name" \
 unset -nocomplain ::reviewopt(cloud_eval)
 ::review::reset
 
-puts "\nwhere the depth comes from"
-set ::engines(list) [list \
-    [list Plain /x {} {} 0 0 {} 1 {} {}] \
-    [list Deep /x {} {} 0 0 {} 1 {} [dict create depth 30 movetime 900]] \
-    [list Shallow /x {} {} 0 0 {} 1 {} [dict create depth 12]]]
+puts "\nwhere the depth and the cap come from"
+# The engine preset's Limits, and nothing else. A review used to hold a second
+# copy of both numbers and take the deeper of the two, so a depth-12 review
+# searched 30 (0.1 s a position against 80 s on Stockfish with three lines).
+set plain {Plain /x {} {} 0 0 {} 1 {} {}}
+set deep {Deep /x {} {} 0 0 {} 1 {} {depth 30 movetime 900}}
+set shallow {Shallow /x {} {} 0 0 {} 1 {} {depth 12}}
+set ::engines(list) [list $plain $deep $shallow]
 ::review::reset
-checkEq "a preset with no limits leaves the review depth alone" \
-    [dict get [::review::effective [::enginecfg::get Plain]] depth] 18
-checkEq "a deeper preset raises it" \
-    [dict get [::review::effective [::enginecfg::get Deep]] depth] 30
-checkEq "a shallower preset does not lower it" \
-    [dict get [::review::effective [::enginecfg::get Shallow]] depth] 18
-# And the time cap comes from the same place, in the other direction: a preset
-# with no cap leaves the pass uncapped, a preset with one caps it, and the
-# review's own value replaces the preset's rather than being combined with it.
+checkEq "a preset with no Limits: the unconfigured depth" \
+    [dict get [::review::effective $plain] depth] 18
+checkEq "a preset's depth is the pass's depth" \
+    [dict get [::review::effective $deep] depth] 30
+checkEq "a shallow one is the pass's depth too" \
+    [dict get [::review::effective $shallow] depth] 12
 checkEq "a preset with no cap leaves the pass uncapped" \
-    [dict get [::review::effective [::enginecfg::get Plain]] movetime] ""
+    [dict get [::review::effective $plain] movetime] ""
 checkEq "the preset's cap reaches the pass" \
-    [dict get [::review::effective [::enginecfg::get Deep]] movetime] 900
-::review::setValue movetime 2000
-checkEq "the review's own cap replaces the preset's" \
-    [dict get [::review::effective [::enginecfg::get Deep]] movetime] 2000
-checkEq "and the preset's depth is still a floor under it" \
-    [dict get [::review::effective [::enginecfg::get Deep]] depth] 30
-::review::reset
-checkEq "clearing the cap puts the preset's back" \
-    [dict get [::review::effective [::enginecfg::get Deep]] movetime] 900
+    [dict get [::review::effective $deep] movetime] 900
+# There is no review-side number left to override it with: the setter does not
+# know these keys at all.
+checkEq "a review cannot set a depth" [::review::setValue depth 18] \
+    {unknown setting: depth}
+checkEq "nor a cap" [::review::setValue movetime 2000] \
+    {unknown setting: movetime}
+checkEq "and the preset's answer stands" \
+    [dict get [::review::effective $deep] movetime] 900
 
 puts "a pass over three positions"
 set ::progress {}
@@ -282,22 +347,19 @@ checkEq "the deepest line is kept, not the last" [lindex [dict get $first 1] 0] 
 checkEq "and the second MultiPV slot too" [lindex [dict get $first 2] 0] 8
 checkEq "positions after the first are recorded" [lindex [dict get [dict get $::done 6] 1] 0] 11
 
-# The four shapes the precedence table can produce, as Go messages: the driver
-# hands ::enginelimits::goLimits the dict ::review::passLimits built, so neither
-# the pass nor a caller string-builds "go depth N movetime M".
+# The shapes the preset can produce, as Go messages: the driver hands
+# ::enginelimits::goLimits the dict ::review::passLimits built, so neither the
+# pass nor a caller string-builds "go depth N movetime M".
 puts "the go command a capped pass sends"
-checkEq "no cap either side: depth alone" \
-    [::enginelimits::goLimits [::review::passLimits {depth 18 movetime 0} {depth {} movetime {}}]] \
+checkEq "no cap: depth alone" \
+    [::enginelimits::goLimits [::review::passLimits {depth {} movetime {}}]] \
     {{depth 18}}
-checkEq "the preset's cap only" \
-    [::enginelimits::goLimits [::review::passLimits {depth 18 movetime 0} {depth {} movetime 900}]] \
+checkEq "a cap: both bounds in one message" \
+    [::enginelimits::goLimits [::review::passLimits {depth {} movetime 900}]] \
     {{depth 18} {movetime 900}}
-checkEq "the review's cap only" \
-    [::enginelimits::goLimits [::review::passLimits {depth 18 movetime 2000} {depth {} movetime {}}]] \
-    {{depth 18} {movetime 2000}}
-checkEq "both: the review's cap and the preset's deeper floor" \
-    [::enginelimits::goLimits [::review::passLimits {depth 18 movetime 2000} {depth 30 movetime 900}]] \
-    {{depth 30} {movetime 2000}}
+checkEq "the preset's own depth and cap" \
+    [::enginelimits::goLimits [::review::passLimits {depth 30 movetime 900}]] \
+    {{depth 30} {movetime 900}}
 
 set ::sent {}
 set cappedcfg {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {}}
@@ -325,9 +387,17 @@ set token [::reviewdriver::start $huge {{4 {fen A}}} 3 [dict create depth 18] ::
 feed InfoConfig {}
 set opt [lsearch -inline $::sent {send 20 SetOptions*}]
 check "the pass takes only its share of the threads" [string match {*Threads 8*} $opt]
-check "and only a table it can use" [string match {*Hash 512*} $opt]
+check "and only a table it can use" [string match {*Hash 2048*} $opt]
 check "the preset's own numbers never reach the second engine" \
     [expr {![string match {*Threads 64*} $opt] && ![string match {*Hash 110000*} $opt]}]
+# The note Review Settings shows prints the numbers configure() sent: the same
+# ::review::effective dict, so the dialog cannot promise a figure the pass does
+# not run with.
+set passEff [::review::effective $huge]
+check "the note's threads are the ones the pass was sent" \
+    [string match "*Threads [dict get $passEff threads]*" $opt]
+check "and the note's hash" \
+    [string match "*Hash [dict get $passEff hash]*" $opt]
 feed InfoBestMove {}
 pump
 
@@ -1350,30 +1420,30 @@ checkEq "a depth must be a whole number" \
     [::reviewdriver::run $runcfg -depth deep] {-depth must be a whole number}
 checkEq "and neither was that" $::sent {}
 
-# The cap is read from ::review::effective, exactly as the depth is, so a run
-# cannot pick a different cap from the one Review Settings shows. The Go carries
-# both when both are set: the engine stops at whichever comes first.
+# The cap is the engine preset's, read through ::review::effective exactly as the
+# depth is, so a run cannot search on a bound the reader never set anywhere. The
+# Go carries both when both are set: the engine stops at whichever comes first.
 puts "a capped run"
-set ::engines(list) [list \
-    [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {} [dict create movetime 900]]]
+set capped {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {} {movetime 900}}
+set ::engines(list) [list $capped]
 ::review::reset
-::review::setValue movetime 1500
 set ::events {}
 set ::sent {}
-checkEq "a capped run starts" [::reviewdriver::run $runcfg -plies {1}] ""
-feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
-checkEq "and its Go carries the review's cap, not the preset's" [lindex $::sent end] \
-    {send 20 Go {{position startpos moves} {{depth 18} {movetime 1500}}}}
-::reviewdriver::cancel
-pump
-# With no cap of its own the pass runs on the preset's.
-::review::setValue movetime 0
-set ::events {}
-set ::sent {}
-checkEq "an uncapped run starts" [::reviewdriver::run $runcfg -plies {1}] ""
+checkEq "a capped run starts" [::reviewdriver::run $capped -plies {1}] ""
 feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
 checkEq "and its Go carries the preset's cap" [lindex $::sent end] \
     {send 20 Go {{position startpos moves} {{depth 18} {movetime 900}}}}
+::reviewdriver::cancel
+pump
+# A preset with no cap leaves the pass uncapped: `go depth N` and no time bound.
+set uncapped {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {} {}}
+set ::engines(list) [list $uncapped]
+set ::events {}
+set ::sent {}
+checkEq "an uncapped run starts" [::reviewdriver::run $uncapped -plies {1}] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+checkEq "and its Go carries the depth alone" [lindex $::sent end] \
+    {send 20 Go {{position startpos moves} {{depth 18}}}}
 ::reviewdriver::cancel
 pump
 set ::engines(list) {}
@@ -1725,11 +1795,14 @@ checkEq "and not reported as a failed diagram" [dict get $st failed] 0
 checkEq "the mark is on the first move" [nagsAt 1] "?? --+"
 ::review::reset
 
-puts "a full move cannot take the mark, and says so"
+puts "a full move cannot take the mark, and the run still completes"
 
 # AddNag has fixed capacity (MAX_NAGS 8) and sc_pos ignores its refusal. A move
-# already carrying seven NAGs gets the comment but not the mark; that is a
-# partial write and has to be reported, not counted as clean.
+# already carrying seven NAGs gets the comment but not every mark it promises.
+# What could not be placed is a WARNING: the move and its comment are in the game,
+# so the pass ends done and the status line is not "Review failed". A verdict the
+# board refused, or a line the map cannot address, is still an error (see "a
+# verdict the game refused is still a failure").
 ::review::reset
 set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
 set ::fakeLen 4
@@ -1752,12 +1825,13 @@ feedEvent InfoPV {1 20 22 900 300 0 0 120 800 cp 0 g8f6}
 feedEvent InfoBestMove {}
 pump
 set st [::reviewdriver::status]
-checkEq "the mark that did not fit is a failed move" [dict get $st failed] 1
-checkEq "and nothing is counted as written" [dict get $st written] 0
+checkEq "a mark that did not fit does not fail the move" [dict get $st failed] 0
+checkEq "and the move is still counted as written" [dict get $st written] 1
+checkEq "no error is reported" [dict get $st errors] {}
 check "the reason names the mark" \
-    [expr {[string first {no room for the ?? mark} [dict get $st errors]] >= 0}]
+    [expr {[string first {no room for the ?? mark} [warnText $st]] >= 0}]
 check "and the diagram's own failure is kept too" \
-    [expr {[string first {no room for the diagram mark} [dict get $st errors]] >= 0}]
+    [expr {[string first {no room for the diagram mark} [warnText $st]] >= 0}]
 check "the comment still landed" \
     [expr {[string first {[blunder]} [dict get $::fakeComments 4]] >= 0}]
 ::review::reset
@@ -2531,6 +2605,223 @@ checkEq "an engine that finishes below the requested depth still answers" \
     $::playedMove e7e5
 ::enginewin::playStop 1
 
+puts "\na move that arrives full keeps its verdict, and reports what did not fit"
+
+# The reported bug, end to end. A move reaches the review already carrying seven
+# usable NAGs - none of them an assessment - so the assessment the verdict wants
+# has nowhere to go: MAX_NAGS is 8 and Game::AddNag refuses once nagCount + 1 >=
+# MAX_NAGS (src/game.cpp), and sc_pos ignores the refusal. v5.1.4.80 answered
+# "Review failed: ply 23: no room for the = assessment" although the comment, its
+# [%eval] and the variation were all in the game. The move's write is a partial
+# one, and the part that did not land is a warning: the run is done, the warning
+# names the symbol, and the status line says nothing rather than "Review failed".
+#
+# The scores are chosen so the verdict is a miss whose resulting position is
+# level: 500 for Black before the move, 0 after, so [%eval] is 0.00 and the
+# assessment is "=" - the exact symbol in the report. The release line's verdict
+# path calls that shape a miss rather than a blunder (a move from a big advantage
+# to an equal position gave up the win), and writes it as [miss].
+::review::reset
+# tclsh has no language file, and ::tr answers an unknown key with the key
+# itself: without this the verdict is written as [MoveLabelMiss] and does not
+# read back as the word a reader sees.
+set ::EN(MoveLabelMiss) miss
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVarAt ""
+set ::fakeVarFirst ""
+set ::fakeComments {}
+set ::fakeVars {}
+set ::events {}
+set ::sent {}
+set ::fakeNags [dict create 4 {?! ? ?? D N RR B}]
+checkEq "the whole-game pass starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 20 cp 0 e7e5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 550 cp 0 g1f3 b8c6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 500 cp 0 g8f6}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -400 cp 0 b8c6 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 0 cp 0 g1f3}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+checkEq "the run finishes" [dict get $st state] done
+checkEq "with no failed move" [dict get $st failed] 0
+checkEq "and every move of the line written" [dict get $st written] 4
+checkEq "nothing is an error" [dict get $st errors] {}
+check "the assessment that did not fit is a warning" \
+    [expr {[string first {ply 4: no room for the = assessment} [warnText $st]] >= 0}]
+check "and the warning does not call it a failure" \
+    [expr {[string first "failed" [warnText $st]] < 0}]
+# The three things that were written, on the move itself: the verdict word, its
+# [%eval], and the variation the blunder justifies.
+set c4 ""
+catch { set c4 [dict get $::fakeComments 4] }
+check "the verdict comment is in the game" \
+    [expr {[string first {[miss]} $c4] >= 0}]
+check "with the [%eval] the warning's score came from" \
+    [expr {[regexp {\[%eval [+-]?0\.00\]} $c4] == 1}]
+checkEq "and one variation was inserted" [dict size $::fakeVars] 1
+check "which is the engine's alternative, not the move played" \
+    [expr {[string first g8f6 [dict values $::fakeVars]] >= 0}]
+checkEq "the seven marks the move arrived with are untouched" [llength [nagsAt 4]] 7
+checkEq "and the assessment really was not placed" [lsearch -exact [nagsAt 4] =] -1
+checkEq "the status line says nothing, not that the review failed" \
+    [::reviewui::statusText $st] ""
+::review::reset
+
+puts "\none free slot on the move before a blunder keeps the diagram, not the assessment"
+
+# The diagram is written on the move BEFORE the verdict (::review::setDiagram
+# addresses ply - 1) and the assessment on the verdict move itself. A
+# mistake/blunder with diagrams on has two marks to place, and when the
+# predecessor has exactly one slot left - MAX_NAGS is 8 with a NUL sentinel, so
+# seven fill it and six marks leave one - the diagram is the mark that must
+# survive: it is what a reader follows to the mistake, while the assessment can
+# be read back from the [%eval] the verdict comment carries. The assessment is
+# left out, and the omission is a warning rather than a failed move.
+proc slotBoard {nags} {
+    set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+    set ::fakeLen 4
+    set ::fakeLoc 2
+    set ::fakeLevel 0
+    set ::fakeNums {}
+    set ::fakeExit {}
+    set ::fakeVars {}
+    set ::fakeVarAt ""
+    set ::fakeVarFirst ""
+    set ::fakeComments {}
+    set ::events {}
+    set ::runProgress {}
+    set ::fakeNags [dict create]
+    if {[llength $nags]} { dict set ::fakeNags 3 $nags }
+}
+
+# The two engine answers a single move needs: the position before it (best line
+# +100 for Black, the move played -400, so the move is a blunder - a bigger
+# advantage would make it a miss, which carries no diagram) and the position
+# after it (level, so the [%eval] is 0.00 and the assessment is "=").
+proc slotFeed {} {
+    feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+    feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 e7e6}
+    feedEvent InfoPV {2 20 22 900 300 0 0 120 -400 cp 0 b8c6}
+    feedEvent InfoBestMove {}
+    feedEvent InfoPV {1 20 22 900 300 0 0 120 0 cp 0 g1f3}
+    feedEvent InfoBestMove {}
+    pump
+}
+
+::review::reset
+set ::EN(MoveLabelBlunder) blunder
+slotBoard {! !? ? !! ?? N}
+checkEq "the one-slot pass starts" [::reviewdriver::run $runcfg -plies {4}] ""
+slotFeed
+set st [::reviewdriver::status]
+checkEq "the one-slot run finishes" [dict get $st state] done
+checkEq "and its move is written" [dict get $st written] 1
+checkEq "with nothing failed" [dict get $st failed] 0
+checkEq "no error is reported" [dict get $st errors] {}
+check "the diagram kept the predecessor's last slot" \
+    [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
+checkEq "the six marks it arrived with are untouched" [llength [nagsAt 3]] 7
+checkEq "and the assessment gave the slot up" [lsearch -exact [nagsAt 4] =] -1
+check "the omission is a warning for the ply" \
+    [expr {[regexp {ply 4:.*(diagram|assessment|[Ll]eft out)} [warnText $st]] == 1}]
+check "and not the old assessment-full warning" \
+    [expr {[string first {no room for the = assessment} [warnText $st]] < 0}]
+checkEq "the status line does not say the review failed" \
+    [::reviewui::statusText $st] ""
+
+# The ordering guard: the reverse - the assessment written while the diagram is
+# refused - must never pass, so state it as an implication rather than as two
+# independent strings. In the one-slot case the assessment is the one that goes
+# without, and the diagram is there.
+set dKept [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
+set assessKept [expr {[lsearch -exact [nagsAt 4] =] >= 0}]
+check "the diagram is present whenever the assessment is" \
+    [expr {!$assessKept || $dKept}]
+checkEq "which in the one-slot case means the diagram and no assessment" \
+    [list $dKept $assessKept] [list 1 0]
+
+puts "\ntwo free slots on the move before a blunder keep both marks"
+
+# The normal case, untouched: with five marks on the predecessor there is room
+# for the diagram and for the assessment, so both are written and the pass has
+# nothing to warn about.
+::review::reset
+set ::EN(MoveLabelBlunder) blunder
+slotBoard {! !? ? !! ??}
+checkEq "the two-slot pass starts" [::reviewdriver::run $runcfg -plies {4}] ""
+slotFeed
+set st [::reviewdriver::status]
+checkEq "the two-slot run finishes" [dict get $st state] done
+checkEq "its move is written" [dict get $st written] 1
+checkEq "with nothing failed" [dict get $st failed] 0
+check "the diagram is on the move before" \
+    [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
+check "and the assessment is on the verdict move" \
+    [expr {[lsearch -exact [nagsAt 4] =] >= 0}]
+checkEq "with nothing left out" [warnText $st] ""
+::review::reset
+
+puts "\na verdict the game refused is still a failure"
+
+# The warning rule is about marks. A verdict the board would not take is not a
+# "no room for the" mark miss: it fails the move, it is reported as an error, and
+# the status line carries it - the half of the rule that keeps a real failure
+# from being swallowed.
+::review::reset
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeComments {}
+set ::fakeVars {}
+set ::fakeNags {}
+set ::events {}
+rename ::review::writeMove ::review::writeMoveRefused
+proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
+    # Only the blunder is refused: the other moves are written for real, so the
+    # count says one failure and not four.
+    if {$ply == 4} { return "ply 4: the verdict was refused by the board" }
+    return [::review::writeMoveRefused $ply $label $eval_cp $lines $engine]
+}
+checkEq "the pass starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 20 cp 0 e7e5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 550 cp 0 g1f3 b8c6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 500 cp 0 g8f6}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -400 cp 0 b8c6 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 0 cp 0 g1f3}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+checkEq "a refused verdict still fails its move" [dict get $st failed] 1
+checkEq "and the move is not counted as written" [dict get $st written] 3
+checkEq "the refusal is an error, in the board's own words" [dict get $st errors] \
+    [list {ply 4: the verdict was refused by the board}]
+checkEq "and it is not filed as a warning" [warnText $st] ""
+checkEq "so the status line says the review failed" \
+    [::reviewui::statusText $st] \
+    {Review failed: ply 4: the verdict was refused by the board}
+rename ::review::writeMove {}
+rename ::review::writeMoveRefused ::review::writeMove
+::review::reset
+
 puts "\nthe line a variation pass reviews (::reviewdriver::run -line, writeLine)"
 
 # ── the tree board ──────────────────────────────────────────────────────────
@@ -2700,7 +2991,11 @@ proc sc_pos {args} {
             set nag [lindex $args 1]
             lappend ::calls [list nag add $nag]
             set nags [fakeGet $::fakeCur nags]
-            if {[lsearch -exact $nags $nag] < 0} { lappend nags $nag }
+            if {[lsearch -exact $nags $nag] >= 0} { return "" }
+            # MAX_NAGS is 8 and AddNag refuses once seven are there - the same
+            # capacity the flat stub above keeps, so a node can arrive full.
+            if {[llength $nags] + 1 >= 8} { return "" }
+            lappend nags $nag
             fakeSet $::fakeCur nags $nags
             return ""
         }
@@ -3124,6 +3419,94 @@ checkEq "nothing further is written" [setComments] {}
 checkEq "the restore falls back to the line's base ply" [dict get $st restored] 0
 checkEq "which is the prefix the line shares with the game" \
     [list [sc_pos location] [sc_var level]] {3 0}
+
+puts "\na line node that arrives full is a warning, not a failed node"
+
+# The node-local twin of the whole-game case above. writeNode reports
+# "index N: no room for the X assessment" when the node is already carrying
+# seven NAGs, and writeLine has to read a mark that did not fit as a warning: the
+# node is written, the run is done, the warning names the symbol. A reason that is
+# not a mark miss, and a line the map can no longer address, stay errors.
+set var [lineSetup]
+fakeSet [lindex $var 1] nags {?! ? ?? D N RR B}
+set map [::review::currentLineMap]
+set ::sent {}
+set ::events {}
+::review::setValue var_lines 0
+checkEq "a line pass starts" [::reviewdriver::run $runcfg -line $map] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 c7c5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -20 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -100 cp 0 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 300 cp 0 a7a6}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+set assess [::review::assessmentNag -300]
+checkEq "the line pass finished" [dict get $st state] done
+checkEq "no node failed" [dict get $st failed] 0
+checkEq "both judged nodes were written" [dict get $st written] 2
+checkEq "nothing is an error" [dict get $st errors] {}
+check "the assessment that did not fit is a warning" \
+    [expr {[string first "index 5: no room for the $assess assessment" \
+        [warnText $st]] >= 0}]
+checkEq "the node's verdict is in the game" \
+    [fakeGet [lindex $var 1] comment] [verdict {[mistake] [%eval -3.00]}]
+checkEq "the seven marks it arrived with are untouched" \
+    [llength [fakeGet [lindex $var 1] nags]] 7
+checkEq "and the assessment really was not placed" \
+    [lsearch -exact [fakeGet [lindex $var 1] nags] $assess] -1
+checkEq "the status line says nothing, not that the review failed" \
+    [::reviewui::statusText $st] ""
+
+# The contrasts, driven through writeLine itself so the rule is tested where it
+# lives rather than through a search: writeLine classifies writeNode's reasons.
+set var [lineSetup]
+set map [::review::currentLineMap]
+fakeCursorAt [fakeAtPly 2]
+set lres [dict create \
+    3 [dict create 1 {20 100 cp {c7c5}}] \
+    4 [dict create 1 {20 100 cp {b8c6}}] \
+    5 [dict create 1 {20 100 cp {d7d6}}]]
+set lp [dict create map $map plan {4 5} mpv 3 engine $runcfg lineKind variation]
+
+puts "\na line reason that is not a mark miss is a failed node"
+
+rename ::review::writeNode ::review::writeNodeReal
+proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
+    if {$index == 5} { return [list "index 5: the alternatives could not be written"] }
+    return ""
+}
+set counts [::reviewdriver::writeLine $lp $lres]
+checkEq "one node was written" [dict get $counts written] 1
+checkEq "and the other failed" [dict get $counts failed] 1
+checkEq "in the writer's own words" [dict get $counts errors] \
+    [list {index 5: the alternatives could not be written}]
+checkEq "and it is not filed as a warning" [warnText $counts] ""
+
+puts "\na line that is not on this line still stops the write"
+
+# A renumbered anchor is not a mark miss: the node cannot be addressed, so it
+# fails and nothing after it on the same line is written - five is never asked
+# for, which is what `stale` means here.
+set ::writeNodeSeen {}
+proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
+    lappend ::writeNodeSeen $index
+    if {$index == 4} { return [list "index 4 is not on this line"] }
+    return ""
+}
+set counts [::reviewdriver::writeLine $lp $lres]
+checkEq "the write stops at the node the map cannot address" $::writeNodeSeen {4}
+checkEq "which fails" [dict get $counts failed] 1
+checkEq "with the map's own words" [dict get $counts errors] \
+    [list {index 4 is not on this line}]
+checkEq "and is not a warning" [warnText $counts] ""
+rename ::review::writeNode {}
+rename ::review::writeNodeReal ::review::writeNode
+::review::reset
 
 puts "\nGame Review inside a variation (tcl/windows/engine.tcl, tcl/tools/review_ui.tcl)"
 
@@ -3554,6 +3937,206 @@ feed InfoReady {}
 checkEq "the stopped position settles and the next one searches" [lindex $::sent end] \
     {send 20 Go {{position startpos moves e2e4} {{depth 18} {movetime 900}}}}
 checkEq "one position was settled" $::cprogress {{1 2}}
+
+# ---------------------------------------------------------------------------
+# A cancelled pass hands the engine window back (::reviewdriver::endRun)
+# ---------------------------------------------------------------------------
+#
+# ::enginewin learns that a run is over from one place only: the board
+# notification the driver sends when a run ends (::notify::PosChanged ->
+# ::enginewin::reviewRefreshAll -> ::enginewin::reviewStatus), which writes the
+# status line and lets go of ::reviewowner. The spy above swallows that
+# notification, so this section installs the handler the app has
+# (tcl/windows/engine.tcl) and counts the calls as it passes them on.
+#
+# Every cancelled exit has to reach it. The progress pane's Cancel calls
+# ::reviewdriver::cancel directly - it has no window to go through - so a cancel
+# that ends the run by hand leaves the window showing "Reviewing position N of
+# M" with a live Cancel button over a pass that no longer exists, and the
+# window's next press is refused because the run is still on the books.
+
+# The cloud section above leaves a pass in flight with no run waiting for it:
+# close it, and any job it still holds, or the first press below is refused with
+# "already running a pass".
+catch { ::reviewdriver::cancel 1 }
+foreach token [array names ::reviewdriver::job] {
+    catch { ::reviewdriver::stop $token 0 }
+}
+pump
+set ::reviewdriver::pass {}
+set ::reviewdriver::proseJob {}
+set ::reviewdriver::state [::reviewdriver::blankState]
+proc ::notify::PosChanged {args} {
+    lappend ::notified [lindex $args 0]
+    if {$::enginewin::reviewowner ne ""} {
+        catch { ::enginewin::reviewRefreshAll }
+    }
+}
+
+# The window's three facts, read the way ::enginewin::reviewRefresh reads them:
+# the status line (the label's -textvariable), who owns the pass, and Cancel.
+proc winCancelState {id} {
+    dict get [::reviewui::buttons [::enginewin::reviewState $id]] cancel
+}
+proc windowHandedBack {id} {
+    list $::enginewin::reviewstatus($id) $::enginewin::reviewowner \
+        [winCancelState $id]
+}
+proc pressReview {id} {
+    ::enginewin::reviewStart $id [::enginewin::reviewRunState $id]
+}
+# The first position of a five-ply game, answered: enough for a cancel to have
+# something to stop.
+proc searchOnce {} {
+    feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+    feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+    feedEvent InfoBestMove {}
+}
+# The whole search, answered: the pass leaves `searching` on its own when the
+# last position it queued has replied, which is where the write phase begins.
+proc searchAll {} {
+    feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+    for {set i 0} {$i < 12 && \
+            [dict get [::reviewdriver::status] state] eq "searching"} {incr i} {
+        feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+        feedEvent InfoPV {2 20 22 900 300 0 0 120 10 cp 0 d2d4 d7d5}
+        feedEvent InfoBestMove {}
+    }
+}
+
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+::review::reset
+set ::engines(list) [list \
+    [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {} {}] \
+    [list Verifier /usr/bin/verifier {} {} 0 0 {} 1 {} {}]]
+set ::enginewin::engState(1) 1
+set ::enginewin_lastengine(1) Stockfish
+set ::enginewin::reviewstatus(1) ""
+set ::enginewin::reviewowner ""
+
+puts "\ncancelling during the search hands the window back"
+
+set ::notified {}
+set ::events {}
+checkEq "the window starts a pass" [pressReview 1] 1
+checkEq "and owns it" $::enginewin::reviewowner 1
+searchOnce
+checkEq "its status line follows the search" \
+    [regexp {^Reviewing position 1 of [0-9]+$} $::enginewin::reviewstatus(1)] 1
+checkEq "and its Cancel is live" [winCancelState 1] normal
+set ::notified {}
+checkEq "the pane's Cancel stops the pass" [::reviewdriver::cancel] 1
+checkEq "the driver says it was cancelled" \
+    [dict get [::reviewdriver::status] state] cancelled
+checkEq "and nothing was written" [writesSoFar] {}
+checkEq "the board was told once" [llength $::notified] 1
+checkEq "the status line is empty" $::enginewin::reviewstatus(1) ""
+checkEq "the window owns nothing" $::enginewin::reviewowner ""
+checkEq "so its Cancel is disabled" [winCancelState 1] disabled
+checkEq "a new review starts from the same window" [pressReview 1] 1
+::enginewin::reviewCancel 1
+pump
+
+puts "\ncancelling while the verifier is pending hands the window back"
+
+# A run with a verifier waits one event turn after the last search for
+# ::reviewdriver::verifyAfterIdle, and Cancel has to see that wait: it is the
+# verifyPending key runDone sets before it queues the turn. The second engine is
+# a preset this session has, so the pass really carries the verifier.
+checkEq "the verifier is a preset this session has" \
+    [::review::setValue verifier Verifier] ""
+set ::notified {}
+set ::verifyStops {}
+checkEq "the window starts a pass that asks for a second opinion" \
+    [pressReview 1] 1
+searchAll
+checkEq "the pass is waiting on the verifier" \
+    [dict get [::reviewdriver::status] state] writing
+checkEq "and its Cancel is still live" [winCancelState 1] normal
+set ::notified {}
+checkEq "the pending-verify cancel is answered" [::reviewdriver::cancel] 1
+checkEq "the pass is cancelled" \
+    [dict get [::reviewdriver::status] state] cancelled
+checkEq "nothing was left to verify" $::verifyStops {}
+checkEq "the board was told once" [llength $::notified] 1
+checkEq "the window is handed back" [windowHandedBack 1] [list "" "" disabled]
+checkEq "and a new review starts from that window" [pressReview 1] 1
+::enginewin::reviewCancel 1
+pump
+
+puts "\ncancelling during the verification hands the window back"
+
+# The write phase's wait is the verifier's own search: the pass's job is gone,
+# verifyToken names the second engine's search, and the run stays open (state
+# writing) until ::reviewdriver::verifiedDone. The second engine is recorded, not
+# driven - it is the cancel's own exit this case is about.
+rename ::reviewverify::jobs ::reviewverify::jobsSaved
+proc ::reviewverify::jobs {map results labels bookEnd} {
+    return [list [list 2 1 [dict get $map positions 1] e2e4 great]]
+}
+rename ::reviewverify::stop ::reviewverify::stopSaved
+proc ::reviewverify::stop {{which ""}} {
+    lappend ::verifyStops $which
+    return [::reviewverify::stopSaved $which]
+}
+set ::verifyStops {}
+set ::notified {}
+checkEq "the window starts a pass that will be verified" [pressReview 1] 1
+searchAll
+pump
+checkEq "the pass is in its write phase" \
+    [dict get [::reviewdriver::status] state] writing
+checkEq "with a verification in flight" \
+    [dict get $::reviewdriver::pass verifyToken] vtok
+checkEq "and a Cancel still live" [winCancelState 1] normal
+set ::notified {}
+checkEq "the verify-cancel is answered" [::reviewdriver::cancel] 1
+checkEq "the pass is cancelled" \
+    [dict get [::reviewdriver::status] state] cancelled
+checkEq "the verification was stopped by its own token" $::verifyStops vtok
+checkEq "the board was told once" [llength $::notified] 1
+checkEq "the window is handed back" [windowHandedBack 1] [list "" "" disabled]
+checkEq "and a new review starts from that window" [pressReview 1] 1
+::enginewin::reviewCancel 1
+pump
+rename ::reviewverify::stop ::reviewverify::stopSaved2
+rename ::reviewverify::stopSaved ::reviewverify::stop
+rename ::reviewverify::stopSaved2 {}
+rename ::reviewverify::jobs ::reviewverify::jobsSaved2
+rename ::reviewverify::jobsSaved ::reviewverify::jobs
+rename ::reviewverify::jobsSaved2 {}
+
+puts "\na finished review notifies the board exactly once"
+
+# The write phase used to announce the labels and endRun announce again: one
+# finished run, two notifications. The board notification is what hands the
+# window back, so the count is the defect, not the redraw.
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+::review::reset
+unset -nocomplain ::reviewopt(verifier)
+set ::notified {}
+set ::events {}
+checkEq "a full pass starts from the window" [pressReview 1] 1
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 20 cp 0 d2d4 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 40 cp 0 c7c5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 25 cp 0 e7e5 g1f3}
+feedEvent InfoPV {3 20 22 900 300 0 0 120 10 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 50 cp 0 d2d4}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 40 cp 0 b1c3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -120 cp 0 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 800 cp 0 g8f6}
+feedEvent InfoBestMove {}
+pump
+checkEq "the pass finished" [dict get [::reviewdriver::status] state] done
+checkEq "and the board was told exactly once" [llength $::notified] 1
+checkEq "with the whole game's text regenerated" [lindex $::notified 0] -pgn
+checkEq "the window is handed back" [windowHandedBack 1] [list "" "" disabled]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

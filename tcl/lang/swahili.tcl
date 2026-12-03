@@ -1265,6 +1265,9 @@ translate Z EngineList {Sanidi Injini}
 translate Z EngineName {Jina}
 translate Z EngineCmd {Amri}
 translate Z EngineArgs {Vigezo}
+translate Z EngineLimits {Mipaka}
+translate Z EngineLimitsHint {Acha uwanja tupu maana hakuna kikomo.}
+translate Z EngineLimitsInvalid {Kina 1-500 na kikomo cha muda 1-3600000 ms; acha uwanja tupu maana hakuna kikomo.}
 translate Z EngineDir {Orodha}
 translate Z EngineElo {Elo}
 translate Z EngineTime {Tarehe}
@@ -1571,6 +1574,7 @@ translate Z NewSubmenu "Menyu ndogo mpya"
 
 # Comment editor:
 translate Z AnnotationSymbols  {Alama za Ufafanuzi:}
+translate Z NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate Z Comment {Maoni:}
 translate Z Format {Umbizo}
 translate Z Bold {Ujasiri}
@@ -2701,3 +2705,6 @@ set tips(Z) {
     Windows inaweza kuunganishwa kwa kuangalia ingizo linalofaa kwenye menyu ya chaguo. Vichupo vinaweza kuburutwa na kudondoshwa kutoka daftari moja hadi nyingine na kuwekwa nje kwa kubofya kulia kwenye wijeti ya kichupo.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate Z NagLimitReached {This move already carries the maximum number of annotation symbols}

@@ -425,7 +425,7 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
                            "-comments", "-variations",     "-spaces",
                            "-symbols",  "-indentComments", "-indentVariations",
                            "-column",   "-noMarkCodes",    "-convertNullMoves",
-                           "-eol",      nullptr};
+                           "-diagrams", "-eol", nullptr};
   enum {
     OPT_APPEND,
     OPT_STARTTEXT,
@@ -439,6 +439,7 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_COLUMN,
     OPT_NOMARKS,
     OPT_CONVERTNULL,
+    OPT_DIAGRAMS,
     OPT_EOL
   };
 
@@ -537,6 +538,15 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     case OPT_CONVERTNULL:
       if (flag) {
         pgnStyle |= PGN_STYLE_NO_NULL_MOVES;
+      }
+      break;
+
+    case OPT_DIAGRAMS:
+      // Plain PGN only: the board of a move carrying a D symbol is written
+      // into the file. The HTML format draws its diagrams regardless of this
+      // bit, so the switch cannot take them away there.
+      if (flag) {
+        pgnStyle |= PGN_STYLE_DIAGRAM;
       }
       break;
 
@@ -4015,13 +4025,17 @@ int sc_game_novelty(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //        active game.
 //      -unicode (0|1): use unicocde characters (e.g. U+2654 for king).
 //      Default=0.
+//      -showDiagram (0|1) / -diagrams (0|1): emit a diagram after a move
+//      marked with the D symbol. Plain PGN writes an ASCII board inside a
+//      comment; HTML always draws its own board. Both spellings are accepted
+//      and set the same style. Default=0.
 int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   static const char *options[] = {
       "-column",  "-comments",    "-base",           "-gameNumber",
       "-format",  "-shortHeader", "-indentComments", "-indentVariations",
       "-symbols", "-tags",        "-variations",     "-width",
       "-space",   "-markCodes",   "-unicode",        "-showDiagram",
-      "-english", nullptr};
+      "-diagrams", "-english", nullptr};
   enum {
     OPT_COLUMN,
     OPT_COMMENTS,
@@ -4039,6 +4053,7 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_NOMARKS,
     OPT_UNICODE,
     OPT_SHOWDIAGRAM,
+    OPT_DIAGRAMS,
     OPT_ENGLISH,
   };
 
@@ -4149,6 +4164,10 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
         bitmask = PGN_STYLE_UNICODE;
         break;
       case OPT_SHOWDIAGRAM:
+        bitmask = PGN_STYLE_DIAGRAM;
+        break;
+      case OPT_DIAGRAMS:
+        // Plain-PGN spelling of -showDiagram; both set PGN_STYLE_DIAGRAM.
         bitmask = PGN_STYLE_DIAGRAM;
         break;
       default: // unreachable!
@@ -5895,7 +5914,7 @@ int sc_pos(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
       if (pos.ReadFromFENorUCI(argv[2]) == OK &&
           (game.SetStartPos(pos), true) &&
           pgnParseGame(argv[3], std::strlen(argv[3]), game, log) &&
-          log.log.empty()) {
+          !log.has_errors) {
         std::string moves;
         for (auto m = game.movetree(); !m->endMarker(); m = m->Next()) {
           if (!m->startMarker()) {
@@ -5921,24 +5940,63 @@ int sc_pos(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_pos_addNag:
-//    Adds a NAG (annotation symbol) for the current move.
+//    Adds a NAG (annotation symbol) for the current move, or removes the move
+//    mark (X) or the position mark (Y).
+//    Returns 1 when the symbol was stored, 0 when the move has no room for it.
+//    With -check nothing is written and the answer is whether it would be, so a
+//    caller can decide whether to take an undo point before the change.
 int sc_pos_addNag(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  if (argc != 3) {
-    return errorResult(ti, "Usage: sc_pos addNag <nagvalue>");
+  const char *usage = "Usage: sc_pos addNag <nagvalue> ?-check?";
+  if (argc != 3 && argc != 4) {
+    return errorResult(ti, usage);
+  }
+  bool check = false;
+  if (argc == 4) {
+    if (strcmp(argv[3], "-check") != 0) {
+      return errorResult(ti, usage);
+    }
+    check = true;
   }
   const char *nagStr = argv[2];
-  if (strcmp(nagStr, "X") == 0)
-    db->game->RemoveNag(true);
-  else if (strcmp(nagStr, "Y") == 0)
-    db->game->RemoveNag(false);
-  else {
-    byte nag = game_parseNag({nagStr, nagStr + std::strlen(nagStr)});
-    if (nag != 0) {
-      db->game->AddNag((byte)nag);
+  // -check answers without writing, and the removals are no exception: X and
+  // Y report whether a mark of that class is on the move and leave it there.
+  if (check && (strcmp(nagStr, "X") == 0 || strcmp(nagStr, "Y") == 0)) {
+    const bool isMoveNag = strcmp(nagStr, "X") == 0;
+    for (auto nags = db->game->GetNags(); *nags != 0; ++nags) {
+      if (isMoveNag ? (*nags >= 1 && *nags <= 6) : (*nags >= 10 && *nags <= 21)) {
+        return UI_Result(ti, OK, true);
+      }
     }
-    db->gameAltered = true;
+    return UI_Result(ti, OK, false);
   }
-  return TCL_OK;
+  // A removal that takes a mark alters the game, exactly as an addition does:
+  // without that the edit is unsaved and a game switch or an exit loses it.
+  if (strcmp(nagStr, "X") == 0) {
+    if (db->game->RemoveNag(true)) {
+      db->gameAltered = true;
+    }
+    return TCL_OK;
+  }
+  if (strcmp(nagStr, "Y") == 0) {
+    if (db->game->RemoveNag(false)) {
+      db->gameAltered = true;
+    }
+    return TCL_OK;
+  }
+  byte nag = game_parseNag({nagStr, nagStr + std::strlen(nagStr)});
+  if (nag == 0) {
+    return UI_Result(ti, OK, false);
+  }
+  if (check) {
+    return UI_Result(ti, OK, db->game->CanAddNag(nag));
+  }
+  if (db->game->AddNag(nag) != OK) {
+    // The move is full and the symbol is new: nothing was stored, so nothing
+    // was changed and no undo point is owed.
+    return UI_Result(ti, OK, false);
+  }
+  db->gameAltered = true;
+  return UI_Result(ti, OK, true);
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -55,6 +55,12 @@ jobs:
       - name: Move labels
         run: tclsh tests/tcl/move_labels.tcl
 
+      # A symbol the move had no room for is said in the info line: addNag reads
+      # the move back, and every menu and button that adds a symbol goes through
+      # it.
+      - name: Nag refusal
+        run: tclsh tests/tcl/nag_refusal.tcl
+
       # The catalogue files and addLanguage must agree: a language added to one
       # but not the other never appears in the Language menu, and the other
       # harnesses read this list instead of keeping their own copy of it.
@@ -147,6 +153,18 @@ jobs:
         run: tclsh tests/tcl/finish_game.tcl
       - name: Engine preset limits
         run: tclsh tests/tcl/engine_limits.tcl
+
+      # The same two fields in Configure Engines' Edit dialog: the OK button
+      # stores them through ::enginelist::saveEdit, blank writes no Limits line
+      # for a preset that never had one, and a hand-edited value keeps its shape.
+      - name: Engine preset limits dialog
+        run: tclsh tests/tcl/engine_limits_dialog.tcl
+
+      # The ICCF/LSS windows' Evaluate button, without Tk: only Your Turn games
+      # at the server's move count, the preset's limits (or the fallback), and a
+      # cancel or lost engine ending the pass cleanly.
+      - name: XFCC evaluation
+        run: tclsh tests/tcl/xfcc_eval.tcl
 
       - name: Engine reply
         run: tclsh tests/tcl/engine_reply.tcl
@@ -312,10 +330,22 @@ jobs:
       - name: Engine review pre-pass options
         run: xvfb-run -a wish tests/tcl/engine_review_options_tk.tcl
 
+      # The preset's Depth and Time cap fields in that same panel: blank means
+      # no limit, a blank panel creates no Limits line, and a hand-edited value
+      # is not rewritten by an untouched focus-out.
+      - name: Engine preset limits editor
+        run: xvfb-run -a wish tests/tcl/engine_limits_editor_tk.tcl
+
       # The Comment Window's own colour: the Format menu's entry, the saved
       # ::pgnColor(Comment), and the editor following it.
       - name: Comment default colour
         run: xvfb-run -a wish tests/tcl/comment_default_color_tk.tcl
+
+      # The annotation-symbol field is reconciled against the game: only the
+      # difference is written, so a full move cannot lose a mark to a re-add,
+      # and what the game refused is said on the board's info line.
+      - name: Comment annotation symbols
+        run: xvfb-run -a wish tests/tcl/comment_nags_tk.tcl
 
       # #542: the Format menu's colours are the board marker palette, shown as
       # squares, and the Info Bar prints a coloured comment rather than its
@@ -428,6 +458,12 @@ jobs:
       - name: Lichess study
         run: xvfb-run -a wish tests/tcl/lichess_study_tk.tcl
 
+      # The export dialog's Diagrams switch: offered for plain PGN only, off by
+      # default and persisted, and carried into the export command line as
+      # -diagrams while the HTML command line stays exactly as it was.
+      - name: Export dialog diagrams
+        run: xvfb-run -a wish tests/tcl/export_diagrams_tk.tcl
+
       # The Moves search window: the widgets build under real Tk and the Search
       # button hands sc_search_moves the move list, side and mate flag in order.
       - name: Moves search window
@@ -534,6 +570,12 @@ jobs:
       # count that ends a finished game must be the count the notice uses.
       - name: Repetition detection and notice
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/repetition_integration.tcl
+
+      # The binary's own AddNag behind the toolbar/menu read-back: a full move's
+      # correction is stored silently, a genuinely new symbol is refused and
+      # said on the info line.
+      - name: Annotation symbol refusal
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/nag_move_integration.tcl
 
       # sc_game push/pop is how a pass writes a game the reader is not looking
       # at. The game's number has to come back with the game, or the next

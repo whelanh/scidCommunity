@@ -1276,6 +1276,9 @@ translate W EngineList {Konfigurera motorer}
 translate W EngineName {Namn}
 translate W EngineCmd {Startkommando}
 translate W EngineArgs {Parametrar} 
+translate W EngineLimits {Gränser}
+translate W EngineLimitsHint {Tomt fält betyder ingen gräns.}
+translate W EngineLimitsInvalid {Djupet måste vara 1-500 och tidsgränsen 1-3600000 ms; ett tomt fält betyder ingen gräns.}
 translate W EngineDir {Katalog}
 translate W EngineElo {Elo}
 translate W EngineTime {Datum}
@@ -1587,6 +1590,7 @@ translate W NewSubmenu "Ny undermeny"
 
 # Comment editor:
 translate W AnnotationSymbols  {Symboler:}
+translate W NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate W Comment {Kommentar:}
 translate W Format {Formatera}
 translate W Bold {Djärv}
@@ -2729,3 +2733,6 @@ set tips(W) {
     Windows kan dockas genom att markera relevant post i alternativmenyn. Flikar kan dras och släppas från en anteckningsbok till en annan och läggas ut genom att högerklicka på flikwidgeten.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate W NagLimitReached {This move already carries the maximum number of annotation symbols}

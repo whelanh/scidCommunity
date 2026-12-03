@@ -518,6 +518,12 @@ proc ::enginecfg::renameRefs {old new} {
             }
         }
     }
+    # Autoscan records the preset its scores came from; a rename before the
+    # commit must not leave that name pointing at nothing.
+    if {[info exists ::rapid_annotate::lastEngine] &&
+            $::rapid_annotate::lastEngine eq $old} {
+        set ::rapid_annotate::lastEngine $new
+    }
     if {$shortcut ne ""} { ::enginecfg::refreshShortcutMenus }
 }
 
@@ -789,8 +795,15 @@ proc ::enginecfg::save {enginecfg {force_write false}} {
         }
     }] $storedReview]
     if {$force_write || [lindex $::engines(list) $idx] ne $enginecfg} {
+        set previous [lindex $::engines(list) $idx]
         lset ::engines(list) $idx $enginecfg
-        ::enginecfg::write
+        # The file is what survives a restart. If it cannot be written the
+        # record goes back, so the same edit is offered again rather than
+        # reported as saved by the no-op path on the next Return.
+        if {[catch {::enginecfg::write} err]} {
+            lset ::engines(list) $idx $previous
+            return -code error $err
+        }
     }
     return $enginename
 }
@@ -1120,6 +1133,101 @@ proc ::enginecfg::setOptionFromWidget {id idx widget} {
     return $res
 }
 
+# The preset's search limits as two fields of the engine configuration panel.
+#
+# Blank means "no limit", and it is a real value: a preset whose two fields are
+# empty stores no limit at all. The fields write through
+# ::enginelimits::saveFor - the path the engine window's toolbar uses - so the
+# value lands in engines.dat in the one format ::enginecfg::write emits,
+# "Limits {depth N movetime M}", and comes back the next time the panel opens.
+proc ::enginecfg::createLimitWidgets {id configFrame engCfg} {
+    set w $configFrame.text
+    set lim [::enginelimits::of $engCfg]
+
+    $w insert end "\n[tr EngineLimits]:\t"
+    ttk::label $w.depthlabel -text "[tr Depth]:"
+    $w window create end -window $w.depthlabel -pady 2 -padx 4
+    ttk::entry $w.limitdepth -width 6 -justify right \
+        -validate key -validatecommand {expr {[string is integer %P] || [string length %P] == 0}}
+    $w.limitdepth insert end [dict get $lim depth]
+    $w window create end -window $w.limitdepth -pady 2
+    ttk::label $w.timelabel -text "[tr TimeMs]:"
+    $w window create end -window $w.timelabel -pady 2 -padx 4
+    ttk::entry $w.limitmovetime -width 8 -justify right \
+        -validate key -validatecommand {expr {[string is integer %P] || [string length %P] == 0}}
+    $w.limitmovetime insert end [dict get $lim movetime]
+    $w window create end -window $w.limitmovetime -pady 2
+    $w insert end " ms"
+
+    foreach widget [list $w.limitdepth $w.limitmovetime] {
+        bind $widget <Return> [list ::enginecfg::onLimitEdit $id $configFrame]
+        bind $widget <FocusOut> [list ::enginecfg::onLimitEdit $id $configFrame]
+        ::utils::tooltip::Set $widget [tr EngineLimitsHint]
+    }
+}
+
+# Store the panel's two limit fields in the preset.
+#
+# Nothing is written while the fields still show what the preset holds: a
+# hand-edited engines.dat keeps its own value until the user changes a number,
+# and a preset that never had a Limits field does not gain one just because the
+# panel was drawn. Only the limits are written, through
+# ::enginelimits::saveFor, so the rest of the preset - the UCI options, the
+# review's own switches - is left exactly as it was.
+proc ::enginecfg::onLimitEdit {id configFrame} {
+    set w $configFrame.text
+    if {![winfo exists $w.limitdepth] || ![winfo exists $w.limitmovetime]} {
+        return 0
+    }
+    set depth [$w.limitdepth get]
+    set movetime [$w.limitmovetime get]
+    set ok 1
+    foreach {widget key value} [list $w.limitdepth depth $depth \
+                                    $w.limitmovetime movetime $movetime] {
+        $widget configure -style {}
+        if {![::enginelimits::valid $key $value]} {
+            # The number stays in the field, marked, so it can be corrected; the
+            # preset is not touched and no default is invented in its place.
+            $widget configure -style Error.[winfo class $widget]
+            set ok 0
+        }
+    }
+    if {!$ok} {
+        return 0
+    }
+    set name [lindex [set ::enginecfg::engConfig_$id] 0]
+    if {$name eq ""} {
+        return 0
+    }
+    if {[::enginelimits::sameAs $name $depth $movetime]} {
+        return 1
+    }
+    ::enginelimits::saveFor $name [list depth $depth movetime $movetime]
+    # A window whose engine is this preset runs its searches from
+    # ::enginewin::depth/$movetime, so the numbers saved here have to reach
+    # them: otherwise the next search uses the old depth and the toolbar's
+    # own FocusOut writes that old value back over this one. A window holding
+    # values for the search it is running (limitsHeld) is left alone.
+    ::enginecfg::syncWindowLimits $name $depth $movetime
+    return 1
+}
+
+# ::enginecfg::syncWindowLimits name depth movetime
+#   Hand the limits just saved for preset `name` to every engine window running
+#   it, so the toolbar's FocusOut does not write its old values back over them.
+#   A window holding values for a running search (limitsHeld) is left alone.
+proc ::enginecfg::syncWindowLimits {name depth movetime} {
+    foreach var [info vars ::enginewin::depth(*)] {
+        set id [string range $var [string length ::enginewin::depth(] end-1]
+        if {[info exists ::enginewin::m_(limitsHeld,$id)]} { continue }
+        set live ""
+        catch { set live [lindex [set ::enginecfg::engConfig_$id] 0] }
+        if {$live ne $name} { continue }
+        catch { set ::enginewin::depth($id) $depth }
+        catch { set ::enginewin::movetime($id) $movetime }
+    }
+}
+
 # Creates the widgets for engine configuration, like the engine path, command
 # line parameters, uci/xboard protocol, etc...
 proc ::enginecfg::createConfigWidgets {id configFrame engCfg} {
@@ -1133,7 +1241,8 @@ proc ::enginecfg::createConfigWidgets {id configFrame engCfg} {
     # Use the last element from the sorted list of the labels' width.
     $w configure -tabs [lindex [lsort -integer [lmap elem [list \
         EngineCmd EngineArgs EngineDir EngineProtocol EngineNotation \
-        EngineFlipEvaluation EngineShowLog LowPriority EngineNetworkd] {
+        EngineFlipEvaluation EngineShowLog LowPriority EngineNetworkd \
+        EngineLimits] {
              font measure font_Regular -displayof $w "[tr $elem]: "
         }]] end]
 
@@ -1212,6 +1321,10 @@ proc ::enginecfg::createConfigWidgets {id configFrame engCfg} {
         $w window create end -window $w.protocol -pady 2
         $w.protocol set [expr { $uci == 0 ? "xboard" : "uci" }]
     }
+
+    # The preset's search limits, beside the fields that describe the engine:
+    # they belong to the preset and follow it to every window and every pass.
+    ::enginecfg::createLimitWidgets $id $configFrame $engCfg
 
     $w insert end "\n[tr EngineNotation]:\t"
     ttk::combobox $w.notation -state readonly -width 12 -values [list engine SAN "English SAN" figurine]

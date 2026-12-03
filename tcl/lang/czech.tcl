@@ -1270,6 +1270,9 @@ translate C EngineList {Konfigurace motor}
 translate C EngineName {Jmno}
 translate C EngineCmd {Pkaz}
 translate C EngineArgs {Parametry}
+translate C EngineLimits {Limity}
+translate C EngineLimitsHint {Prázdné pole znamená bez omezení.}
+translate C EngineLimitsInvalid {Hloubka musí být 1-500 a časový limit 1-3600000 ms; prázdné pole znamená bez omezení.}
 translate C EngineDir {Adres}
 translate C EngineElo {ELO}
 translate C EngineTime {Datum}
@@ -1581,6 +1584,7 @@ translate C NewSubmenu "Nov podmenu"
 
 # Comment editor:
 translate C AnnotationSymbols  {Anotan symboly:}
+translate C NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate C Comment {Koment:}
 translate C Format {Formát}
 translate C Bold {Tučné}
@@ -2723,3 +2727,6 @@ set tips(C) {
     Windows lze ukotvit zaškrtnutím příslušné položky v nabídce možností. Karty lze přetahovat a pouštět z jednoho poznámkového bloku do druhého a rozkládat kliknutím pravým tlačítkem na widget karet.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate C NagLimitReached {This move already carries the maximum number of annotation symbols}

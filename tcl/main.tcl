@@ -1879,13 +1879,89 @@ proc selectMarker {} {
     grid $w_.colors $w_.markers -sticky nsew -pady 12 -padx 12
 }
 
+# nagCode:
+#   The numeric NAG code of an annotation symbol ("!", "+-", "N", ...) or of an
+#   already numeric form ("$18" or "18"). Returns "" for anything else,
+#   including X and Y: those are the two Clear commands, not NAGs.
+#
+#   sc_pos getNags prints the six standard move suffixes as symbols and every
+#   other NAG as "$<code>", so a read-back has to be compared by code: "!" is a
+#   substring of "!!", and "+-" comes back as "$18". The table is the inverse of
+#   game_parseNag for the symbols the annotation buttons and menus send; a symbol
+#   it does not know has no code and is never reported as refused.
+proc nagCode {nag} {
+    switch -- $nag {
+        !   { return 1 }
+        ?   { return 2 }
+        !!  { return 3 }
+        ??  { return 4 }
+        !?  { return 5 }
+        ?!  { return 6 }
+        =   { return 10 }
+        ~   { return 13 }
+        ~=  { return 44 }
+        +=  -
+        +/= { return 14 }
+        =+  -
+        =/+ { return 15 }
+        +/- { return 16 }
+        -/+ { return 17 }
+        +-  { return 18 }
+        -+  { return 19 }
+        +-- { return 20 }
+        --+ { return 21 }
+        N   { return 146 }
+        D   { return 201 }
+        x   { return 147 }
+    }
+    if {[regexp {^\$?([0-9]+)$} $nag -> code]} { return $code }
+    return ""
+}
+
+# nagCodes:
+#   The codes of a sc_pos getNags read-back, as a list of numbers. "0" (what
+#   getNags answers for a move with no NAGs) is not a code and is dropped.
+proc nagCodes {nags} {
+    set codes {}
+    foreach nag $nags {
+        set code [nagCode $nag]
+        if {$code ne "" && $code != 0} { lappend codes $code }
+    }
+    return $codes
+}
+
 # addNag:
 #   add a Nag to the current position
 #
+#   A symbol the move cannot store must not dirty the game or spend an undo
+#   point. AddNag refuses a new symbol once the move already carries MAX_NAGS
+#   symbols, and a click on a full move used to mark the game altered and push
+#   an undo point that changed nothing. sc_pos addNag reports whether the symbol
+#   was stored, and with -check it writes nothing and answers whether the move
+#   could take it - so the undo point, which has to snapshot the move BEFORE the
+#   change, is only taken when the write is going to happen. The read-back then
+#   says whether the symbol is really on the move.
 proc addNag {nag} {
-    undoFeature save
-    sc_pos addNag "$nag"
+    set code [nagCode $nag]
+    if {$nag eq "X" || $nag eq "Y"} {
+        # X and Y are the two Clear commands, not symbols the move can refuse.
+        undoFeature save
+        sc_pos addNag "$nag"
+        ::notify::PosChanged pgnonly
+        return
+    }
+    if {[sc_pos addNag "$nag" -check]} {
+        undoFeature save
+        sc_pos addNag "$nag"
+    }
+    set applied [expr {$code eq "" || [lsearch -exact [nagCodes [sc_pos getNags]] $code] >= 0}]
     ::notify::PosChanged pgnonly
+    if {!$applied} {
+        # updateStatusBar rebuilds the info line on the idle loop, so speak
+        # after it or the message is overwritten before it can be read.
+        after idle [list ::board::setInfoAlert .main.board "" \
+                        [tr NagLimitReached] red ""]
+    }
 }
 
 ################################################################################

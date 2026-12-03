@@ -335,6 +335,10 @@ public:
     auto ply = CurrentPos->GetPlyCounter();
     return StartPos ? ply - StartPos->GetPlyCounter() : ply;
   }
+  /// The move node the caller stands on. Two moves at the same ply in sibling
+  /// variations are different nodes, which is what a "once per move" report
+  /// needs in order to tell them apart.
+  const moveT *GetCurrentMoveNode() const { return CurrentMove; }
   uint GetNumVariations() const { return CurrentMove->numVariations; }
 
   // Each variation has a "level" and a "number".
@@ -373,8 +377,16 @@ public:
   // Notice: when location is at the start of the game or a variation,
   // infomation are stored into the START_MARKER.
   //
+  // CanAddNag: whether AddNag(nag) would store the symbol. A move keeps one
+  // mark of each class AddNag replaces in place (1-6 and 10-21), so a
+  // correction always fits; only a genuinely new symbol needs a free slot.
+  // Callers that have to know the outcome before they write - a Tcl undo point
+  // has to snapshot the move before the change - ask this first.
+  bool CanAddNag(byte nag) const;
   errorT AddNag(byte nag);
-  errorT RemoveNag(bool isMoveNag);
+  /// Removes the move mark (true) or the position mark (false). True when a
+  /// mark was taken, so a caller can mark the game altered only if one was.
+  bool RemoveNag(bool isMoveNag);
   void ClearNags() {
     CurrentMove->prev->nagCount = 0;
     CurrentMove->prev->nags[0] = 0;
@@ -496,6 +508,7 @@ public:
   // PGN conversion
   void WriteComment(TextBuffer *tb, const char *preStr, const char *comment,
                     const char *postStr);
+  void WriteDiagram(TextBuffer *tb, bool inComment);
   errorT WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove, bool printMoveNum,
                        bool inComment);
   std::pair<const char *, unsigned> WriteToPGN(uint lineWidth = 0,

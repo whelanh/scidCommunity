@@ -1356,6 +1356,9 @@ translate Y EngineName {Name}
 translate Y EngineCmd {Command}
 # ====== TODO To be translated ======
 translate Y EngineArgs {Parameters}
+translate Y EngineLimits {Limits}
+translate Y EngineLimitsHint {Leave a field empty for no limit.}
+translate Y EngineLimitsInvalid {Depth must be 1-500 and the time cap 1-3600000 ms; leave a field empty for no limit.}
 # ====== TODO To be translated ======
 translate Y EngineDir {Directory}
 # ====== TODO To be translated ======
@@ -1892,6 +1895,7 @@ translate Y AddedRatings {Scid added $r Elo ratings in $g games.}
 translate Y NewSubmenu "New submenu"
 # ====== TODO To be translated ======
 translate Y AnnotationSymbols  {Annotation Symbols:}
+translate Y NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 # ====== TODO To be translated ======
 translate Y Comment {Comment:}
 # ====== TODO To be translated ======
@@ -3467,3 +3471,6 @@ translate Y CQLQueryHint {CQL upit, npr. cql() mate ili cql(:gamenumber 1 10) K.
 translate Y CQLQueryEmpty {Unesite CQL upit pre pretrage.}
 translate Y CQLSearchFailed {CQL pretraga nije uspela:}
 translate Y CQLUnreadableGames {%d partija nije moguće pročitati}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate Y NagLimitReached {This move already carries the maximum number of annotation symbols}

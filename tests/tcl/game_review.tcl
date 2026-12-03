@@ -26,13 +26,23 @@ source [file join $root tcl tools accuracy.tcl]
 source [file join $root tcl tools move_labels.tcl]
 source [file join $root tcl tools score_seed.tcl]
 source [file join $root tcl tools comment_colors.tcl]
+# The preset's Limits are part of what a pass runs on, so the layer that holds
+# them is part of the harness.
+source [file join $root tcl tools engine_limits.tcl]
 source [file join $root tcl tools game_review.tcl]
 
 puts "settings"
 
 ::review::reset
-checkEq "mpv defaults to 3" [::review::get mpv] 3
-checkEq "depth defaults to 18" [::review::get depth] 18
+# Lines, depth and the time cap are the engine preset's, not the review's: one
+# copy of each number, so the pass cannot search at a depth the dialog never
+# showed. ::review::get answers for a review setting only.
+foreach gone {mpv depth movetime} {
+    check "::$gone is not a review setting any more" \
+        [expr {[catch {::review::get $gone}] == 1}]
+    checkEq "and cannot be set as one" [::review::setValue $gone 3] \
+        "unknown setting: $gone"
+}
 checkEq "a diagram is written at mistakes and blunders by default" \
     [::review::get diagram] 1
 # The coach is an extra layer over a review that works without it, so a fresh
@@ -41,89 +51,77 @@ checkEq "coach prose is off by default" [::review::get coach] 0
 checkEq "a variation shows the better move by default" [::review::get var_lines] 1
 checkEq "no threshold by default" [::review::get var_cp] 0
 
-checkEq "mpv can be raised" [::review::setValue mpv 4] ""
-checkEq "and is remembered" [::review::get mpv] 4
-checkEq "mpv above the cap is refused" [::review::setValue mpv 9] {mpv must be 1..5}
-checkEq "and keeps the old value" [::review::get mpv] 4
-checkEq "depth can be raised" [::review::setValue depth 24] ""
-checkEq "a shallow depth is refused" [::review::setValue depth 4] {depth must be 6..60}
-checkEq "a non-number is refused" [::review::setValue depth deep] {depth must be a whole number}
+checkEq "a variation count can be raised" [::review::setValue var_lines 5] ""
+checkEq "and is remembered" [::review::get var_lines] 5
+checkEq "beyond the widest the dialog offers is refused" \
+    [::review::setValue var_lines 6] {var_lines must be 0..5}
+checkEq "and keeps the old value" [::review::get var_lines] 5
+checkEq "a negative variation count is refused" \
+    [::review::setValue var_lines -1] {var_lines cannot be negative}
+checkEq "a non-number is refused" [::review::setValue var_lines many] \
+    {var_lines must be a whole number}
 checkEq "an unknown key is refused" [::review::setValue colour red] {unknown setting: colour}
-
-# var_lines cannot exceed mpv, and lowering mpv lowers it.
-checkEq "var_lines above mpv is refused" [::review::setValue var_lines 5] {var_lines cannot exceed mpv (4)}
-::review::setValue mpv 5
-checkEq "var_lines up to mpv is accepted" [::review::setValue var_lines 5] ""
-checkEq "it is remembered" [::review::get var_lines] 5
-::review::setValue mpv 2
-checkEq "lowering mpv lowers var_lines with it" [::review::get var_lines] 2
 checkEq "no problems reported" [::review::problems] {}
+::review::reset
+checkEq "the variation count goes back with the working copy" \
+    [::review::get var_lines] 1
 
-# mpv 1 means no alternatives at all, so var_lines goes to 0 rather than to 1:
-# ::review::problems refuses that combination, and the setter must too.
-checkEq "mpv 1 is allowed" [::review::setValue mpv 1] ""
-checkEq "mpv 1 turns variations off" [::review::get var_lines] 0
-checkEq "var_lines 1 is refused while mpv is 1" \
-    [::review::setValue var_lines 1] {var_lines needs mpv of at least 2}
-checkEq "and problems agrees with the setter" [::review::problems] {}
-
-# movetime is the pass's own ceiling on one position, in milliseconds. 0 means
-# the review has no cap of its own - the preset's Limits.movetime, or no bound at
-# all, decides (::review::passLimits) - so it is a value the setter takes rather
-# than a blank field.
-checkEq "the review sets no time cap of its own by default" [::review::get movetime] 0
-checkEq "a cap can be set" [::review::setValue movetime 1500] ""
-checkEq "and is remembered" [::review::get movetime] 1500
-checkEq "a negative cap is refused" [::review::setValue movetime -1] {movetime must be 0..3600000}
-checkEq "a cap beyond the preset layer's ceiling is refused" \
-    [::review::setValue movetime 3600001] {movetime must be 0..3600000}
-checkEq "and the old value is kept" [::review::get movetime] 1500
-checkEq "a non-number is refused" [::review::setValue movetime soon] {movetime must be a whole number}
-checkEq "0 is the way back to no cap" [::review::setValue movetime 0] ""
-# A hand-edited options file must not decide that a pass never gets a search.
-set ::reviewopt(movetime) -5
+# A file written by an older version still carries the three numbers; they are
+# ignored rather than read as settings the review still has.
+set ::reviewopt(mpv) 4
+set ::reviewopt(depth) 25
+set ::reviewopt(movetime) 900
 set ::review::S [dict create]
-checkEq "a negative value in the options file reads as no cap" [::review::get movetime] 0
+check "a stale mpv in the options file is not read" \
+    [expr {[catch {::review::get mpv}] == 1}]
+unset ::reviewopt(mpv)
+unset ::reviewopt(depth)
 unset ::reviewopt(movetime)
 ::review::reset
-checkEq "and the default is back with the working copy" [::review::get movetime] 0
 
 puts "the limits a pass searches under"
 
-# Depth is a floor and time is a ceiling. The preset may only deepen a pass, and
-# a time cap only ever shortens one. The cap has one owner at a time: the
-# review's own value when it has one, otherwise the preset's, otherwise none -
-# never the smaller of the two, which would search shallower than either setting
-# asked for. ::review::passLimits is that table, so every caller (Game Review,
-# Move Comment, the batch, annotate) reads the same answer.
+# The preset's Limits, and nothing else. A review used to keep its own copy of
+# both numbers and take the deeper of the two, which turned a depth-12 review
+# into the preset's depth-30 one - 0.1 s a position against 80 s on Stockfish
+# with three lines. ::review::passLimits is now the one place those two numbers
+# are resolved, so every caller (Game Review, Move Comment, the batch, annotate)
+# reads the same answer.
 ::review::reset
 set noPreset [dict create depth {} movetime {}]
-set presetOnly [dict create depth 30 movetime 900]
-set shallowPreset [dict create depth 12 movetime {}]
+set fullPreset [dict create depth 30 movetime 900]
+set depthOnly [dict create depth 12]
 
-checkEq "neither side caps: the review's depth alone" \
-    [::review::passLimits [::review::all] $noPreset] {depth 18 movetime {}}
-checkEq "the preset's cap applies when the review sets none" \
-    [::review::passLimits [::review::all] $presetOnly] {depth 30 movetime 900}
-checkEq "the preset's depth is still a floor under that cap" \
-    [dict get [::review::passLimits [::review::all] $presetOnly] depth] 30
+checkEq "a preset with a depth and a cap: both" \
+    [::review::passLimits $fullPreset] {depth 30 movetime 900}
+checkEq "a preset with a depth only: the depth, no cap" \
+    [::review::passLimits $depthOnly] {depth 12 movetime {}}
+checkEq "a preset with nothing: the unconfigured depth" \
+    [::review::passLimits $noPreset] {depth 18 movetime {}}
+checkEq "no preset at all is the same answer" [::review::passLimits {}] \
+    {depth 18 movetime {}}
+checkEq "a depth of zero states nothing" \
+    [::review::passLimits [dict create depth 0]] {depth 18 movetime {}}
+checkEq "a negative cap is no cap" \
+    [::review::passLimits [dict create movetime -5]] {depth 18 movetime {}}
 
-::review::setValue movetime 2000
-checkEq "the review's own cap wins over the preset's" \
-    [::review::passLimits [::review::all] $presetOnly] {depth 30 movetime 2000}
-checkEq "and is not the lesser of the two" \
-    [dict get [::review::passLimits [::review::all] $presetOnly] movetime] 2000
-checkEq "the review's cap with no preset cap" \
-    [::review::passLimits [::review::all] $noPreset] {depth 18 movetime 2000}
-checkEq "a shallower preset lowers neither the depth nor the cap" \
-    [::review::passLimits [::review::all] $shallowPreset] {depth 18 movetime 2000}
-checkEq "an empty preset leaves both as the review has them" \
-    [::review::passLimits [::review::all] {}] {depth 18 movetime 2000}
-::review::setValue movetime 0
-checkEq "clearing the cap falls back to the preset's" \
-    [::review::passLimits [::review::all] $presetOnly] {depth 30 movetime 900}
-checkEq "and to none when the preset has none" \
-    [::review::passLimits [::review::all] $noPreset] {depth 18 movetime {}}
+# ::review::effective is the whole picture for a pass, all of it the preset's.
+set plain [list Plain /x {} {} 0 0 {} 1 {{MultiPV 3}} {}]
+set deep [list Deep /x {} {} 0 0 {} 1 {{MultiPV 4} {Threads 8} {Hash 256}} \
+    [dict create depth 30 movetime 900]]
+set single [list Single /x {} {} 0 0 {} 1 {{MultiPV 1}} {}]
+set wide [list Wide /x {} {} 0 0 {} 1 {{MultiPV 200}} {}]
+set ::engines(list) [list $plain $deep $single $wide]
+checkEq "a preset with no Limits: the unconfigured depth, no cap" \
+    [dict get [::review::effective $plain] depth] 18
+checkEq "and its own MultiPV" [dict get [::review::effective $plain] mpv] 3
+checkEq "a deeper preset is the pass's depth" \
+    [dict get [::review::effective $deep] depth] 30
+checkEq "with its cap" [dict get [::review::effective $deep] movetime] 900
+checkEq "its MultiPV, but no wider than the review can use" \
+    [dict get [::review::effective $wide] mpv] 5
+checkEq "and never below two: a verdict needs a second line" \
+    [dict get [::review::effective $single] mpv] 2
 ::review::reset
 
 puts "where the pass starts"
@@ -370,6 +368,20 @@ proc fakeNew {} {
         prev "" next "" vars {} ply 0]
     return $id
 }
+# The class AddNag replaces in place: move marks 1-6 and position marks 10-21.
+# Everything else is appended and needs a slot of its own.
+proc fakeNagClass {nag} {
+    switch -- $nag {
+        ! - ? - !! - ?? - !? - ?! { return move }
+        = - ~ - += - +/= - =+ - =/+ - +/- - -/+ - +- - -+ - +-- - --+ { return pos }
+    }
+    if {[regexp {^\$?([0-9]+)$} $nag -> c]} {
+        if {$c >= 1 && $c <= 6} { return move }
+        if {$c >= 10 && $c <= 21} { return pos }
+    }
+    return ""
+}
+
 proc fakeGet {id key} {
     if {![dict exists $::fakeNodes $id]} { return "" }
     return [dict get [dict get $::fakeNodes $id] $key]
@@ -556,9 +568,26 @@ proc sc_pos {args} {
             set nag [lindex $args 1]
             lappend ::calls [list nag add $nag]
             set nags [fakeGet $::fakeCur nags]
-            if {[lsearch -exact $nags $nag] < 0} { lappend nags $nag }
+            if {[lsearch -exact $nags $nag] >= 0} { return 1 }
+            # src/game.cpp: a move mark and a position mark replace a mark of
+            # their own class in place; every other symbol is appended, and a
+            # move holds at most seven.
+            set class [fakeNagClass $nag]
+            if {$class ne ""} {
+                # In place, at the index the class mark holds: Game::AddNag
+                # overwrites that slot, it does not move the mark to the end.
+                for {set i 0} {$i < [llength $nags]} {incr i} {
+                    if {[fakeNagClass [lindex $nags $i]] eq $class} {
+                        set nags [lreplace $nags $i $i $nag]
+                        fakeSet $::fakeCur nags $nags
+                        return 1
+                    }
+                }
+            }
+            if {[llength $nags] >= 7} { return 0 }
+            lappend nags $nag
             fakeSet $::fakeCur nags $nags
-            return ""
+            return 1
         }
         clearNags { fakeSet $::fakeCur nags {} ; return "" }
     }
@@ -1305,8 +1334,29 @@ checkEq "a diagram is marked on the move before the node" [::review::setDiagramA
 checkEq "the diagram is on the variation's node" [fakeGet [lindex $var 1] nags] {D}
 checkEq "and not on the main-line move of the same ply" [fakeGet [fakeAtPly 5] nags] {}
 checkEq "with the cursor left where it was" [fakeWhere] $before
+# A move before that is down to its last mark refuses the diagram, and the
+# refusal is recorded: a missing D nobody is told about is the defect.
+fakeSet [lindex $var 1] nags {! ? !! ?? !? ?! N}
+checkEq "a diagram the full move before cannot take is reported" [::review::setDiagramAt $map 6 1] 0
+checkEq "and the refusal is recorded" [set ::review::atRefused] 1
+fakeSet [lindex $var 1] nags {D}
 checkEq "index 1 has no move before it" [::review::setDiagramAt $map 1 1] 0
 checkEq "and the diagram can be taken off again" [::review::setDiagramAt $map 6 0] 1
+
+# The stub's model is the native one: a mark of a class replaces the mark of
+# that class on a full move, and only a symbol with no class is refused.
+set keepCur $::fakeCur
+set keepNags [fakeGet [fakeAtPly 5] nags]
+fakeSet [fakeAtPly 5] nags {! N D ~ $146 $148 $149}
+set ::fakeCur [fakeAtPly 5]
+checkEq "a move mark replaces the move mark on a full move" [sc_pos addNag "?"] 1
+set after [fakeGet [fakeAtPly 5] nags]
+check "it replaced the class and appended nothing" \
+    [expr {[lsearch -exact $after ?] >= 0 && [lsearch -exact $after !] < 0
+        && [llength $after] == 7}] $after
+checkEq "a symbol with no class has no slot left" [sc_pos addNag {$158}] 0
+set ::fakeCur $keepCur
+fakeSet [fakeAtPly 5] nags $keepNags
 checkEq "leaving nothing" [fakeGet [lindex $var 1] nags] {}
 
 # clearMarksAt takes off what a previous verdict wrote on that node and nothing
@@ -1476,6 +1526,78 @@ checkEq "the diagram switch off writes no diagram" \
     [lsearch -exact [fakeGet [lindex $var 0] nags] D] -1
 ::review::setValue diagram 1
 
+# The write order is one helper's. ::review::applyMarks decides the whole set
+# before it writes anything and then applies it most important first: the
+# diagram, the move mark, the assessment, the exercise. The writers pass in the
+# acts that are mechanism (where D goes, how the cursor comes back, who writes
+# the exercise) and read back the reasons.
+namespace eval ::ord {
+    proc diagram {} { lappend ::calls {ord diagram} ; return 1 }
+    proc check {} { return 1 }
+    proc onMove {} { lappend ::calls {ord onMove} ; return }
+    proc exercise {} { lappend ::calls {ord exercise} ; return }
+}
+# Only the mark writes and the three ordered acts, so an unrelated navigation
+# call between them cannot hide a re-ordering.
+proc markOrder {} {
+    set out {}
+    foreach c $::calls {
+        if {[lindex $c 0] eq "ord" || [lindex $c 0] eq "nag"} { lappend out $c }
+    }
+    return $out
+}
+
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+set ::calls {}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" \
+    -diagram ::ord::diagram -diagramCheck ::ord::check \
+    -onMove ::ord::onMove -exercise ::ord::exercise]
+checkEq "the diagram is placed first, then the mark, then the assessment, then the exercise" \
+    [markOrder] {{ord diagram} {ord onMove} {nag add ??} {nag add =+} {ord exercise}}
+checkEq "the mark and the assessment are on the move" \
+    [fakeGet [fakeAtPly 4] nags] {?? =+}
+checkEq "nothing was refused" $reasons {}
+# The diagram was already checked by the caller's own command; a check that
+# answers 0 is the read-back saying the mark did not fit.
+namespace eval ::ord {
+    proc check {} { return 0 }
+}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" \
+    -diagram ::ord::diagram -diagramCheck ::ord::check]
+checkEq "a diagram that did not fit is a warning, not an error" \
+    [lindex $reasons 0] {ply 4: no room for the diagram mark}
+namespace eval ::ord {
+    proc check {} { return 1 }
+}
+# The move before is down to its last slot: the diagram has it, so the
+# assessment steps aside and says why.
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+set ::calls {}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" -reserve 1 \
+    -diagram ::ord::diagram -diagramCheck ::ord::check -onMove ::ord::onMove]
+checkEq "the reserved diagram keeps its place" \
+    [markOrder] {{ord diagram} {ord onMove} {nag add ??}}
+checkEq "and the assessment is the mark that stepped aside" \
+    [lindex $reasons 0] {ply 4: the diagram took the last mark, =+ left out}
+# A mark the user put on the move is theirs: AddNag would replace it in place,
+# so the helper writes the assessment beside it and leaves the mark alone.
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+fakeSet [fakeAtPly 4] nags {!?}
+set ::calls {}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" \
+    -diagram ::ord::diagram -diagramCheck ::ord::check -onMove ::ord::onMove]
+checkEq "a mark the user put there is not replaced" [markOrder] \
+    {{ord diagram} {ord onMove} {nag add =+}}
+checkEq "and the assessment is written beside it" \
+    [fakeGet [fakeAtPly 4] nags] {!? =+}
+checkEq "with nothing to report" $reasons {}
+
 # A variation of the game's first move: the position before index 1 is the root,
 # which no index of the map addresses and the walk never visits.
 ::review::reset
@@ -1518,35 +1640,38 @@ checkEq "the board is left on the base ply" [list [sc_pos location] [sc_var leve
 
 puts "\nsaved settings"
 # Review Settings is an ordinary preference: the values are option variables, and
-# the working copy starts from them. This is what a restart looks like.
+# the working copy starts from them. This is what a restart looks like. Lines,
+# depth and the time cap are not among them any more - a file that still carries
+# those three keys is read for the settings the review does have and the rest is
+# ignored, so an upgrade does not resurrect a second copy of the preset's numbers.
 ::review::reset
 set ::reviewopt(depth) 25
 set ::reviewopt(mpv) 2
+set ::reviewopt(movetime) 900
 set ::reviewopt(var_lines) 2
 set ::review::S [dict create]
-checkEq "a saved depth is the one in force" [::review::get depth] 25
-checkEq "and a saved mpv" [::review::get mpv] 2
-checkEq "and a saved variation count" [::review::get var_lines] 2
+checkEq "a saved variation count is the one in force" [::review::get var_lines] 2
+check "a saved depth is not a review setting any more" \
+    [expr {[catch {::review::get depth}] == 1}]
+check "nor a saved mpv" [expr {[catch {::review::get mpv}] == 1}]
+check "nor a saved cap" [expr {[catch {::review::get movetime}] == 1}]
 checkEq "the settings that were never saved keep their default" \
     [::review::get var_cp] 0
-::review::setValue depth 30
-checkEq "a change is written where the options file reads it" $::reviewopt(depth) 30
-::review::setValue depth 0
-checkEq "and a refused change is not written" $::reviewopt(depth) 30
+::review::setValue var_lines 3
+checkEq "a change is written where the options file reads it" $::reviewopt(var_lines) 3
+::review::setValue var_lines 9
+checkEq "and a refused change is not written" $::reviewopt(var_lines) 3
 # A hand-edited options file must not decide how the pass searches.
-set ::reviewopt(depth) 0
-set ::reviewopt(mpv) 99
 set ::reviewopt(var_lines) 40
 set ::review::S [dict create]
-checkEq "a saved depth below the floor is raised to it" [::review::get depth] 6
-checkEq "a saved mpv above the ceiling is lowered to it" [::review::get mpv] 5
-checkEq "and var_lines follows the mpv it was saved with" [::review::get var_lines] 5
-set ::reviewopt(mpv) 1
+checkEq "a saved variation count above the ceiling is lowered to it" \
+    [::review::get var_lines] 5
+set ::reviewopt(var_lines) -2
 set ::review::S [dict create]
-checkEq "one line means no variations at all" [::review::get var_lines] 0
-set ::reviewopt(depth) "deep"
+checkEq "and a negative one is raised to zero" [::review::get var_lines] 0
+set ::reviewopt(var_lines) nonsense
 set ::review::S [dict create]
-checkEq "a value that is not a number is ignored" [::review::get depth] 18
+checkEq "a value that is not a number is ignored" [::review::get var_lines] 1
 set ::reviewopt(move_comment_wait) 2
 set ::reviewopt(diagram) 3
 set ::review::S [dict create]

@@ -1291,6 +1291,9 @@ translate K EngineList {Configura motors}
 translate K EngineName {Nom}
 translate K EngineCmd {Ordre}
 translate K EngineArgs {Paràmetres}
+translate K EngineLimits {Límits}
+translate K EngineLimitsHint {Deixeu un camp buit per no limitar.}
+translate K EngineLimitsInvalid {La profunditat ha de ser 1-500 i el límit de temps 1-3600000 ms; deixeu un camp buit per no limitar.}
 translate K EngineDir {Directori}
 translate K EngineElo {Elo}
 translate K EngineTime {Data}
@@ -1604,6 +1607,7 @@ translate K NewSubmenu "Nou submenú"
 
 # Comment editor:
 translate K AnnotationSymbols  {Símbols d'annotació:}
+translate K NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate K Comment {Comentari:}
 translate K Format {Format}
 translate K Bold {Atrevit}
@@ -2745,3 +2749,6 @@ set tips(K) {
     Windows es pot acoblar marcant l'entrada corresponent al menú d'opcions. Les pestanyes es poden arrossegar i deixar anar d'un quadern a un altre i disposar-les fent clic amb el botó dret al giny de la pestanya.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate K NagLimitReached {This move already carries the maximum number of annotation symbols}

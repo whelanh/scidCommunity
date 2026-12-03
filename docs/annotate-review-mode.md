@@ -173,6 +173,39 @@ still carried a verdict word on every move would not be sparse. A move that was
 not annotated in blunders-only mode could still carry `!?` when it was better
 than the engine's line, as the classic branch did.
 
+## The order the marks are written in
+
+A move's marks are written by `::review::applyMarks`, the one implementation of
+the order the whole review uses — the `D` diagram first, then the move mark, then
+the assessment — so a move that has less room than the verdict wants loses the
+last mark it asked for, never the one the rest was planned around. The annotate
+pass, while it existed, handed it the two marks its own ladders decided rather than
+a label: its move mark was the Informant drop ladder (a two-pawn drop is `??` even
+where the review's word for the move is `[Mistake]`), and it assessed moves that
+carry no mark at all, which the engine window's review does not. The exercise's
+flag and its `****D` comment are written last, after the helper.
+
+The classic annotator in `analysis.tcl` — the pipeline the parity gate drove,
+deleted with the Analysis window in #437 §5 — wrote through the same helper with
+the same kind of set: its verdict word from the Informant drop ladder
+(`::reviewannotate::nagForDrop`, deleted with it), the assessment it always wrote beside an annotated
+move, and the diagram reserved when the mode is blunders-only. It walked back to
+find the move before rather than addressing it by ply, because it wrote inside a
+variation as well as on the main line, and it handed its exercise writer
+(`markExercise`) to the helper last. What it could not place came back from
+`addAnnotation` as a list of warning strings — `ply 12: no room for the ?! mark`,
+`ply 4: the diagram took the last mark, +/- left out` — which the caller may log;
+a symbol the game refused was never an error, and the move was annotated either way.
+
+`D` hangs on the move before the annotated one, so it competes for *that* move's
+slots. Where that move is down to its last slot the diagram takes it and the
+assessment is left out, because the diagram is the mark the game cannot say in
+words while the assessment is the score `[%eval]` already shows; the omission is
+reported as a warning beside the pass, never as a failed move. Before this the
+annotator wrote `D` after everything else, so a full move-before lost the diagram
+silently. The review writer does the same today, and that is the behaviour
+`::review::applyMarks` exists to hold in one place.
+
 ## Tier 2 (AI prose) left this file
 
 The dialog pinned tier 1, and tier 2 — one sentence of prose per judged move —
@@ -195,7 +228,15 @@ annotated twice, once by the classic pipeline and once by the review writer, wit
 both runs read back through the exporters that consume them (the RTF exporter's
 own walk, the `T` flag, the `****D<difficulty>` comment), asserting the
 artefacts were equal and that the one intended difference — the review also
-writes its label and `[%eval]` — was exactly that.
+writes its label and `[%eval]` — was exactly that. Its last section had grown into
+a conformance matrix over the four writers that put a verdict's marks into a game
+(the review pass, the line/node writer, the annotate writer and the classic
+annotator), asking each the same four questions on one game — a move before the
+verdict that is down to its last slot, a move with room to spare, a verdict move
+that already carries a mark the user put there, and the exercise whose own nag
+repeats the move mark — and requiring the same answers. The one-slot and user-mark
+questions failed on the code before the re-sequencing; that order is what
+`::review::applyMarks` holds for the two writers that remain.
 
 It never had to pass. The classic pipeline was deleted in #437 §5 for a
 different reason: the Analysis window was its only caller, and the marks that

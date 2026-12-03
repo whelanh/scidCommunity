@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <bytebuf.h>
 #include <cstring>
+#include <dstring.h>
 #include <gtest/gtest.h>
 #include <memory>
 #include <random>
@@ -904,6 +905,109 @@ TEST(Test_Game, nag_remove) {
 // Tests for Game::strip: removing variations, comments, NAGs
 // ================================================================
 
+// Number of NAGs actually stored in a move: AddNag keeps the array
+// NUL-terminated, so the count stops at the first zero entry.
+static int countNags(const byte *nags) {
+  int n = 0;
+  while (n < MAX_NAGS && nags[n] != 0)
+    ++n;
+  return n;
+}
+
+// Seven distinct symbols, one from each replaceable class (a move mark 1-6 and
+// a position mark 10-21) plus five that are only ever appended.
+static void fillToMax(Game &game) {
+  const byte fill[] = {NAG_ExcellentMove, NAG_Equal,          NAG_OnlyMove,
+                       NAG_ZugZwang,      NAG_BlackZugZwang,  NAG_MoreRoom,
+                       NAG_DevelopmentAdvantage};
+  for (byte nag : fill)
+    EXPECT_EQ(OK, game.AddNag(nag));
+}
+
+static Game *newGameAfterFirstMove(std::string_view pgn = "1.e4 e5") {
+  Game *game = new Game;
+  PgnParseLog pgnLog;
+  pgnParseGame(pgn.data(), pgn.size(), *game, pgnLog);
+  game->MoveToStart();
+  game->MoveForward();
+  return game;
+}
+
+// AddNag's capacity guard covers the append path only: a move already holding
+// MAX_NAGS-1 symbols must still accept the correction of an existing symbol,
+// which needs no free slot.
+TEST(Test_Game, nag_full_move_accepts_replacement) {
+  std::unique_ptr<Game> game(newGameAfterFirstMove());
+  fillToMax(*game);
+
+  byte *nags = game->GetNags();
+  ASSERT_EQ(7, countNags(nags));
+  ASSERT_EQ(byte{0}, nags[MAX_NAGS - 1]); // still NUL-terminated
+
+  // Correct the position assessment: "=" becomes "-+", in place.
+  EXPECT_EQ(OK, game->AddNag(NAG_BlackDecisive));
+  EXPECT_EQ(NAG_BlackDecisive, nags[1]);
+  EXPECT_EQ(7, countNags(nags));
+
+  // Correct the move mark: "!" becomes "?", in place.
+  EXPECT_EQ(OK, game->AddNag(NAG_Blunder));
+  EXPECT_EQ(NAG_Blunder, nags[0]);
+  EXPECT_EQ(7, countNags(nags));
+}
+
+// An eighth distinct symbol still has nowhere to go: the refusal must leave
+// the stored array byte-for-byte intact.
+TEST(Test_Game, nag_full_move_refuses_distinct_symbol) {
+  std::unique_ptr<Game> game(newGameAfterFirstMove());
+  fillToMax(*game);
+
+  byte *nags = game->GetNags();
+  ASSERT_EQ(7, countNags(nags));
+
+  byte before[MAX_NAGS];
+  std::memcpy(before, nags, sizeof(before));
+
+  EXPECT_EQ(ERROR_GameFull, game->AddNag(NAG_WithInitiative)); // 36: appended only
+  EXPECT_EQ(0, std::memcmp(before, nags, sizeof(before)));
+  EXPECT_EQ(7, countNags(nags));
+}
+
+// A zero NAG is a no-op regardless of how full the move is.
+TEST(Test_Game, nag_zero_is_a_noop) {
+  std::unique_ptr<Game> nonFull(newGameAfterFirstMove());
+  ASSERT_EQ(OK, nonFull->AddNag(NAG_Equal));
+  EXPECT_EQ(OK, nonFull->AddNag(0));
+  EXPECT_EQ(1, countNags(nonFull->GetNags()));
+
+  std::unique_ptr<Game> full(newGameAfterFirstMove());
+  fillToMax(*full);
+  ASSERT_EQ(7, countNags(full->GetNags()));
+
+  byte before[MAX_NAGS];
+  std::memcpy(before, full->GetNags(), sizeof(before));
+  EXPECT_EQ(OK, full->AddNag(0));
+  EXPECT_EQ(0, std::memcmp(before, full->GetNags(), sizeof(before)));
+}
+
+// CanAddNag is the query the Tcl layer asks before it takes an undo point, so
+// it has to answer exactly what AddNag does: a mark of a replaced class fits
+// even on a full move, a genuinely new symbol needs a free slot.
+TEST(Test_Game, canAddNag_predicts_addNag) {
+  std::unique_ptr<Game> game(newGameAfterFirstMove());
+  EXPECT_TRUE(game->CanAddNag(NAG_Equal)); // appended on an empty move
+  EXPECT_FALSE(game->CanAddNag(0));        // a zero NAG is never stored
+
+  fillToMax(*game);
+  EXPECT_EQ(7, countNags(game->GetNags()));
+  EXPECT_TRUE(game->CanAddNag(NAG_BlackDecisive)); // 19: replaces the position mark
+  EXPECT_TRUE(game->CanAddNag(NAG_Blunder));       // 4: replaces the move mark
+  EXPECT_FALSE(game->CanAddNag(NAG_WithInitiative)); // 36: append, no slot left
+
+  // The prediction and the write agree.
+  EXPECT_EQ(ERROR_GameFull, game->AddNag(NAG_WithInitiative));
+  EXPECT_EQ(OK, game->AddNag(NAG_BlackDecisive));
+}
+
 TEST(Test_Game, strip_variations) {
   std::string_view pgn = "1.e4 e5 (1...c5 2.Nf3) 2.Nf3 Nc6";
   Game game;
@@ -1023,6 +1127,144 @@ TEST(Test_Game, getResultStr) {
   game.SetResult(RESULT_Draw);
   EXPECT_EQ("1/2-1/2", game.GetResultStr());
 }
+
+// ================================================================
+// Tests for the plain-PGN diagram written after a D (NAG_Diagram) move
+// ================================================================
+
+namespace {
+
+// Writes the game the way a PGN export does: no line wrapping (the width is
+// far larger than any line) and newlines kept as they are.
+std::string pgnText(Game &game, gameFormatT format, uint style) {
+  game.SetPgnFormat(format);
+  game.ResetPgnStyle(style);
+  auto buf = game.WriteToPGN(99999, true, false);
+  return std::string(buf.first, buf.second);
+}
+
+const uint plainStyle = PGN_STYLE_TAGS | PGN_STYLE_COMMENTS | PGN_STYLE_VARS;
+
+} // namespace
+
+// The renderer on its own: an 8x8 grid of piece letters, the fyle letters,
+// and the side to move with its castling and en passant state. The exact
+// shape is pinned here because the board is meant to be read by a human in a
+// text file.
+TEST(Test_Game, plain_board_start_position) {
+  Game game;
+  DString dstr;
+  game.currentPos()->DumpPlainBoard(&dstr);
+
+  const std::string expected =
+      "+---+---+---+---+---+---+---+---+\n"
+      "| r | n | b | q | k | b | n | r | 8\n"
+      "+---+---+---+---+---+---+---+---+\n"
+      "| p | p | p | p | p | p | p | p | 7\n"
+      "+---+---+---+---+---+---+---+---+\n"
+      "|   |   |   |   |   |   |   |   | 6\n"
+      "+---+---+---+---+---+---+---+---+\n"
+      "|   |   |   |   |   |   |   |   | 5\n"
+      "+---+---+---+---+---+---+---+---+\n"
+      "|   |   |   |   |   |   |   |   | 4\n"
+      "+---+---+---+---+---+---+---+---+\n"
+      "|   |   |   |   |   |   |   |   | 3\n"
+      "+---+---+---+---+---+---+---+---+\n"
+      "| P | P | P | P | P | P | P | P | 2\n"
+      "+---+---+---+---+---+---+---+---+\n"
+      "| R | N | B | Q | K | B | N | R | 1\n"
+      "+---+---+---+---+---+---+---+---+\n"
+      "  a   b   c   d   e   f   g   h\n"
+      "White to move, castling KQkq, en passant -.\n";
+  EXPECT_EQ(expected, dstr.Data());
+}
+
+TEST(Test_Game, plain_diagram_board) {
+  std::string_view pgn = "1.e4 e5 2.Nf3";
+  Game game;
+  PgnParseLog pgnLog;
+  ASSERT_TRUE(pgnParseGame(pgn.data(), pgn.size(), game, pgnLog));
+  game.MoveToStart();
+  game.MoveForward(); // after 1.e4
+  ASSERT_EQ(OK, game.AddNag(NAG_Diagram));
+
+  auto out = pgnText(game, PGN_FORMAT_Plain, plainStyle | PGN_STYLE_DIAGRAM);
+
+  // The move keeps its $201, and the board follows it as one comment.
+  EXPECT_NE(std::string::npos, out.find("$201"));
+  EXPECT_NE(std::string::npos,
+            out.find("{\n+---+---+---+---+---+---+---+---+\n"));
+  EXPECT_NE(std::string::npos, out.find("| r | n | b | q | k | b | n | r | 8"));
+  EXPECT_NE(std::string::npos, out.find("| R | N | B | Q | K | B | N | R | 1"));
+  EXPECT_NE(std::string::npos, out.find("  a   b   c   d   e   f   g   h"));
+  // After 1.e4 it is Black to move and every castling right is still there.
+  EXPECT_NE(std::string::npos,
+            out.find("Black to move, castling KQkq, en passant -.\n}"));
+  // The pawn that moved is on e4, and the comment is closed again.
+  EXPECT_NE(std::string::npos,
+            out.find("|   |   |   |   | P |   |   |   | 4"));
+
+  // With the style off the very same game writes exactly what it did before
+  // the diagram feature existed: the D symbol and no board.
+  auto off = pgnText(game, PGN_FORMAT_Plain, plainStyle);
+  EXPECT_EQ(std::string::npos, off.find("+---"));
+  EXPECT_EQ(std::string::npos, off.find("{\n"));
+  EXPECT_NE(std::string::npos, off.find("1.e4 $201 e5 2.Nf3"));
+}
+
+TEST(Test_Game, plain_diagram_reimport) {
+  std::string_view pgn = "1.e4 {a comment} e5 2.Nf3";
+  Game game;
+  PgnParseLog pgnLog;
+  ASSERT_TRUE(pgnParseGame(pgn.data(), pgn.size(), game, pgnLog));
+  game.MoveToStart();
+  game.MoveForward(); // after 1.e4
+  ASSERT_EQ(OK, game.AddNag(NAG_Diagram));
+
+  auto out = pgnText(game, PGN_FORMAT_Plain, plainStyle | PGN_STYLE_DIAGRAM);
+  ASSERT_NE(std::string::npos, out.find("+---"));
+
+  Game imported;
+  PgnParseLog importLog;
+  ASSERT_TRUE(pgnParseGame(out.data(), out.size(), imported, importLog));
+  EXPECT_EQ("", importLog.log);
+
+  imported.MoveToStart();
+  EXPECT_STREQ("e4", imported.GetNextSAN());
+  imported.MoveForward();
+  // Moves, the D symbol and the author's own comment all came back.
+  EXPECT_STREQ("e5", imported.GetNextSAN());
+  imported.MoveForward();
+  EXPECT_STREQ("Nf3", imported.GetNextSAN());
+
+  imported.MoveToStart();
+  imported.MoveForward(); // after 1.e4 again
+  EXPECT_EQ(NAG_Diagram, imported.GetNags()[0]);
+  std::string comment = imported.GetMoveComment();
+  EXPECT_NE(std::string::npos, comment.find("a comment"));
+  EXPECT_NE(std::string::npos, comment.find("| r | n | b | q | k | b | n | r |"));
+}
+
+// HTML draws a board for every D move whatever the style says: adding the
+// plain-PGN diagram style must not change a single byte of it.
+TEST(Test_Game, plain_diagram_html_unchanged) {
+  std::string_view pgn = "1.e4 e5 2.Nf3";
+  Game game;
+  PgnParseLog pgnLog;
+  ASSERT_TRUE(pgnParseGame(pgn.data(), pgn.size(), game, pgnLog));
+  game.MoveToStart();
+  game.MoveForward();
+  ASSERT_EQ(OK, game.AddNag(NAG_Diagram));
+
+  auto html = pgnText(game, PGN_FORMAT_HTML, plainStyle);
+  auto htmlWithStyle =
+      pgnText(game, PGN_FORMAT_HTML, plainStyle | PGN_STYLE_DIAGRAM);
+
+  EXPECT_EQ(html, htmlWithStyle);
+  EXPECT_NE(std::string::npos, html.find("<table Border=1"));
+  EXPECT_NE(std::string::npos, html.find("src=\"bitmaps/bbq.gif\""));
+}
+
 
 TEST(Test_Game, VarExactMatch_lastPositionOfVariation) {
   const char *pgn =

@@ -98,23 +98,182 @@ namespace eval ::windows::commenteditor {
 		$w_.cf.txtframe.text edit modified false
 	}
 
+	# The annotation symbols this window offers and the NAG code each one
+	# stands for (game_parseNag in src/game.cpp). The codes are what the
+	# reconcile below compares: sc_pos getNags writes the six move marks as
+	# symbols and every other mark as "$<code>", so two spellings of one mark
+	# have to compare equal.
+	variable nagCodes_ {
+		!! 3  ! 1  !? 5  ?! 6  ? 2  ?? 4
+		N 146  D 201
+		+-- 20  +- 18  +/- 16  += 14  +/= 14  = 10  =+ 15  =/+ 15  -+ 19
+		-/+ 17  --+ 21  ~ 13  ~= 44  =/& 44  +> 40  -> 41  x 147
+	}
+
+	# The NAG code a token stands for, or 0 when it is not a symbol this
+	# window knows. A symbol being typed ("+" on the way to "+=") is one of
+	# those, which is why 0 is skipped rather than reported.
+	proc nagCode_ {token} {
+		variable nagCodes_
+		if {[regexp {^\$?([0-9]+)$} $token -> code]} { scan $code %d code ; return $code }
+		if {[dict exists $nagCodes_ $token]} { return [dict get $nagCodes_ $token] }
+		return 0
+	}
+
+	# The marks a NAG string holds, in order, duplicates dropped. Both the
+	# game's "!? $10 " and the field's own text go through here, so the two
+	# are compared as marks and not as spellings.
+	proc nagCodesOf_ {text} {
+		set out {}
+		foreach token [split $text " 	"] {
+			if {$token eq ""} { continue }
+			set code [nagCode_ $token]
+			if {$code == 0} { continue }
+			if {[lsearch -exact $out $code] < 0} { lappend out $code }
+		}
+		return $out
+	}
+
+	# Put the field back to what the game holds, so the editor never shows a
+	# mark that is not stored.
+	proc showStoredNags_ {} {
+		variable w_
+		set nag [string trim [sc_pos getNags]]
+		$w_.nf.text configure -state normal
+		$w_.nf.text delete 0 end
+		if {$nag ne "" && $nag ne "0"} { $w_.nf.text insert end $nag }
+	}
+
+	# The board's info line is where this app says why something did not
+	# happen. It is decoration: a session with no board (a headless run, a
+	# test) says nothing and the edit is unaffected.
+	proc alertNagOverflow_ {} {
+		if {[llength [info commands ::board::setInfoAlert]] == 0} { return }
+		if {![winfo exists .main.board]} { return }
+		catch {
+			::board::setInfoAlert .main.board [tr AnnotationSymbols] \
+				[tr NagSymbolsNotStored] red ""
+		}
+	}
+
+	# The class a NAG code belongs to. AddNag replaces a mark of the same
+	# class in place, so a move holds one move mark (1-6) and one position
+	# mark (10-21); every other code is appended and stands alone.
+	proc nagClassOf_ {code} {
+		if {$code >= 1 && $code <= 6} { return move }
+		if {$code >= 10 && $code <= 21} { return pos }
+		return ""
+	}
+
 	proc storeNAGs_ {} {
 		variable w_
-		set nag_stored [sc_pos getNags]
-		set nag_text [$w_.nf.text get]
-		#sc_pos getNags returns 0 when empty
-		if {$nag_text == ""} { set nag_text 0 }
-		if {"$nag_text" ne "$nag_stored"} {
+		set stored [nagCodesOf_ [sc_pos getNags]]
+		set typed [$w_.nf.text get]
+		set wanted [nagCodesOf_ $typed]
+
+		# Only the difference is written. A mark the field still holds is
+		# never taken off and put back: AddNag has a fixed capacity, so a
+		# re-add of a full move's symbols is what dropped them behind the
+		# user's back.
+		set remove {}
+		foreach code $stored {
+			if {[lsearch -exact $wanted $code] < 0} { lappend remove $code }
+		}
+		set addTokens {}
+		set addCodes {}
+		foreach token [split $typed " 	"] {
+			if {$token eq ""} { continue }
+			set code [nagCode_ $token]
+			if {$code == 0} { continue }
+			if {[lsearch -exact $stored $code] >= 0} { continue }
+			if {[lsearch -exact $addCodes $code] >= 0} { continue }
+			# A class holds one mark. Where the field keeps the mark the game
+			# has and a second one stands beside it, adding could only replace
+			# the mark the user is keeping: leave it for the read-back to
+			# report instead of changing a mark the edit did not name.
+			set class [nagClassOf_ $code]
+			if {$class ne ""} {
+				set clash 0
+				foreach kept $stored {
+					if {[nagClassOf_ $kept] eq $class && [lsearch -exact $wanted $kept] >= 0} {
+						set clash 1
+					}
+				}
+				if {$clash} { continue }
+			}
+			lappend addCodes $code
+			lappend addTokens $token
+		}
+		# Only a write that is going to happen is worth an undo point. A
+		# removal always writes (the mark is known to be stored), but an
+		# addition can be one the move has no room for: asking first keeps an
+		# overflow-only edit from spending an undo point that changes nothing.
+		# The undo point has to snapshot the move BEFORE the change, so this
+		# cannot wait for the read-back.
+		set willWrite [expr {$remove ne ""}]
+		if {!$willWrite} {
+			foreach token $addTokens {
+				if {[sc_pos addNag $token -check]} { set willWrite 1 ; break }
+			}
+		}
+		if {$willWrite} {
 			variable undoNAGs_
 			if { $undoNAGs_ } {
 				set undoNAGs_ 0
 				undoFeature save
 			}
-			sc_pos clearNags
-			foreach {nag} [split "$nag_text" " "] {
-				sc_pos addNag $nag
+
+			# A move holds one mark of each class AddNag replaces in place -
+			# the move marks (1-6) and the position marks (10-21) - and
+			# sc_pos takes each of those two off by class (X and Y). A mark
+			# of any other class (N, D, ...) has no removal of its own, so
+			# those are the ones that need the move cleared and written back
+			# from the field.
+			set rewrite 0
+			foreach code $remove {
+				if {[nagClassOf_ $code] eq ""} { set rewrite 1 }
+			}
+			if {$rewrite} {
+				sc_pos clearNags
+				# What the game already held goes back first: a move has a fixed
+				# capacity, and a typed addition written first could spend the
+				# only freed slot and lose a mark the user kept.
+				foreach token [split $typed " 	"] {
+					set code [nagCode_ $token]
+					if {$code == 0 || [lsearch -exact $stored $code] < 0} { continue }
+					sc_pos addNag $token
+				}
+				foreach token [split $typed " 	"] {
+					set code [nagCode_ $token]
+					if {$code == 0 || [lsearch -exact $addCodes $code] < 0} { continue }
+					sc_pos addNag $token
+				}
+			} else {
+				foreach code $remove {
+					if {[nagClassOf_ $code] eq "move"} { sc_pos addNag X } else { sc_pos addNag Y }
+				}
+				foreach token $addTokens {
+					sc_pos addNag $token
+				}
 			}
 			set ::windows::commenteditor::needNotify_ 1
+		}
+
+		# Read the marks back rather than trust the writes, whether or not
+		# anything was written: AddNag refuses a symbol once the move is full,
+		# and a field that still shows a mark the game does not hold is a lie
+		# about the game.
+		set now [nagCodesOf_ [sc_pos getNags]]
+		set unplaced {}
+		foreach token [split $typed " 	"] {
+			if {$token eq ""} { continue }
+			set code [nagCode_ $token]
+			if {$code == 0} { continue }
+			if {[lsearch -exact $now $code] < 0} { lappend unplaced $token }
+		}
+		if {$unplaced ne ""} {
+			showStoredNags_
+			alertNagOverflow_
 		}
 		notify_ 1500
 	}

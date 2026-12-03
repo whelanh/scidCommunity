@@ -1273,6 +1273,9 @@ translate H EngineList {Motorok konfigurálása}
 translate H EngineName {Név}
 translate H EngineCmd {Parancssor}
 translate H EngineArgs {Paraméterek}
+translate H EngineLimits {Korlátok}
+translate H EngineLimitsHint {Az üres mező azt jelenti, nincs korlát.}
+translate H EngineLimitsInvalid {A mélység 1-500, az időkorlát 1-3600000 ms kell legyen; az üres mező azt jelenti, nincs korlát.}
 translate H EngineDir {Könyvtár}
 translate H EngineElo {Élõ}
 translate H EngineTime {Dátum}
@@ -1584,6 +1587,7 @@ translate H NewSubmenu "Új almenü"
 
 # Comment editor:
 translate H AnnotationSymbols  {Értékelõ szimbólumok:}
+translate H NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate H Comment {Megjegyzés:}
 translate H Format {Formátum}
 translate H Bold {Bátor}
@@ -2724,3 +2728,6 @@ set tips(H) {
     A Windows az opciómenü megfelelő bejegyzésének ellenőrzésével dokkolható. A lapok áthúzhatók egyik jegyzetfüzetből a másikba, és a fül widgetre való jobb kattintással elhelyezhetők.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate H NagLimitReached {This move already carries the maximum number of annotation symbols}

@@ -1265,6 +1265,9 @@ translate h EngineList {इंजन कॉन्फ़िगर करें}
 translate h EngineName {नाम}
 translate h EngineCmd {आज्ञा}
 translate h EngineArgs {पैरामीटर}
+translate h EngineLimits {सीमाएँ}
+translate h EngineLimitsHint {खाली छोड़ने का अर्थ है कोई सीमा नहीं।}
+translate h EngineLimitsInvalid {गहराई 1-500 और समय सीमा 1-3600000 मि.से. होनी चाहिए; खाली छोड़ने का अर्थ है कोई सीमा नहीं।}
 translate h EngineDir {निर्देशिका}
 translate h EngineElo {एलो}
 translate h EngineTime {तारीख}
@@ -1571,6 +1574,7 @@ translate h NewSubmenu "नया सबमेनू"
 
 # Comment editor:
 translate h AnnotationSymbols  {एनोटेशन प्रतीक:}
+translate h NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate h Comment {टिप्पणी:}
 translate h Format {प्रारूप}
 translate h Bold {बोल्ड}
@@ -2701,3 +2705,6 @@ set tips(h) {
     विकल्प मेनू में संबंधित प्रविष्टि की जाँच करके विंडोज़ को डॉक किया जा सकता है। टैब को एक नोटबुक से दूसरे नोटबुक में खींचा और छोड़ा जा सकता है और टैब विजेट पर राइट क्लिक करके लेआउट किया जा सकता है।
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate h NagLimitReached {This move already carries the maximum number of annotation symbols}

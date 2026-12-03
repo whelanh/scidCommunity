@@ -1278,6 +1278,9 @@ translate B EngineList {Configurar Motores}
 translate B EngineName {Nome}
 translate B EngineCmd {Comando}
 translate B EngineArgs {Parâmetros}
+translate B EngineLimits {Limites}
+translate B EngineLimitsHint {Deixe um campo vazio para não limitar.}
+translate B EngineLimitsInvalid {A profundidade deve ser 1-500 e o limite de tempo 1-3600000 ms; deixe um campo vazio para não limitar.}
 translate B EngineDir {Diretório}
 translate B EngineElo {Elo}
 translate B EngineTime {Data}
@@ -1589,6 +1592,7 @@ translate B NewSubmenu "Novo Submenu"
 
 # Comment editor:
 translate B AnnotationSymbols  {Símbolos de Anotação:}
+translate B NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate B Comment {Comentário:}
 translate B Format {Formatar}
 translate B Bold {Audacioso}
@@ -2731,3 +2735,6 @@ set tips(B) {
     O Windows pode ser encaixado marcando a entrada relevante no menu de opções. As guias podem ser arrastadas e soltas de um bloco de notas para outro e dispostas clicando com o botão direito no widget da guia.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate B NagLimitReached {This move already carries the maximum number of annotation symbols}

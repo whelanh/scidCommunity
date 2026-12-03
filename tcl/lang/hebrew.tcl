@@ -1266,6 +1266,9 @@ translate V EngineList {הגדר מנועים}
 translate V EngineName {שֵׁם}
 translate V EngineCmd {פְּקוּדָה}
 translate V EngineArgs {פרמטרים}
+translate V EngineLimits {גבולות}
+translate V EngineLimitsHint {שדה ריק פירושו ללא הגבלה.}
+translate V EngineLimitsInvalid {העומק חייב להיות 1-500 ומגבלת הזמן 1-3600000 מ״ש; שדה ריק פירושו ללא הגבלה.}
 translate V EngineDir {מַדרִיך}
 translate V EngineElo {אלו}
 translate V EngineTime {תַאֲרִיך}
@@ -1572,6 +1575,7 @@ translate V NewSubmenu "תפריט משנה חדש"
 
 # Comment editor:
 translate V AnnotationSymbols  {סמלי הערות:}
+translate V NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate V Comment {הֶעָרָה:}
 translate V Format {פוּרמָט}
 translate V Bold {נוֹעָז}
@@ -2702,3 +2706,6 @@ set tips(V) {
     ניתן לעגן את Windows על ידי סימון הערך הרלוונטי בתפריט האפשרויות. ניתן לגרור ולשחרר כרטיסיות ממחברת אחת לאחרת ולפרוס אותן על ידי לחיצה ימנית על ווידג'ט הכרטיסיות.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate V NagLimitReached {This move already carries the maximum number of annotation symbols}

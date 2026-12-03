@@ -1269,6 +1269,9 @@ translate T EngineList {Motorları Yapılandırma}
 translate T EngineName {İsim}
 translate T EngineCmd {Emretmek}
 translate T EngineArgs {Parametreler}
+translate T EngineLimits {Sınırlar}
+translate T EngineLimitsHint {Boş alan sınır yok demektir.}
+translate T EngineLimitsInvalid {Derinlik 1-500 ve süre sınırı 1-3600000 ms olmalıdır; boş alan sınır yok demektir.}
 translate T EngineDir {Rehber}
 translate T EngineElo {elo}
 translate T EngineTime {Tarih}
@@ -1575,6 +1578,7 @@ translate T NewSubmenu "Yeni alt menü"
 
 # Comment editor:
 translate T AnnotationSymbols  {Ek Açıklama Sembolleri:}
+translate T NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate T Comment {Yorum:}
 translate T Format {Biçim}
 translate T Bold {Gözü pek}
@@ -2705,3 +2709,6 @@ set tips(T) {
     Seçenek menüsündeki ilgili giriş kontrol edilerek Windows yerleştirilebilir. Sekmeler bir not defterinden diğerine sürüklenip bırakılabilir ve sekme widget'ına sağ tıklanarak düzenlenebilir.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate T NagLimitReached {This move already carries the maximum number of annotation symbols}

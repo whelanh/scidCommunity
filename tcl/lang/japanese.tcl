@@ -1306,6 +1306,9 @@ translate A EngineList {エンジンの構成}
 translate A EngineName {名前}
 translate A EngineCmd {指示}
 translate A EngineArgs {パラメータ}
+translate A EngineLimits {制限}
+translate A EngineLimitsHint {空欄は制限なしを意味します。}
+translate A EngineLimitsInvalid {深さは 1-500、時間上限は 1-3600000 ミリ秒にしてください。空欄は制限なしを意味します。}
 translate A EngineDir {ディレクトリ}
 translate A EngineElo {エロ}
 translate A EngineTime {日付}
@@ -1612,6 +1615,7 @@ translate A NewSubmenu "新しいサブメニュー"
 
 # Comment editor:
 translate A AnnotationSymbols  {注釈記号:}
+translate A NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate A Comment {コメント：}
 translate A Format {形式}
 translate A Bold {大胆な}
@@ -2742,3 +2746,6 @@ set tips(A) {
     オプション メニューの該当するエントリをチェックすると、Windows をドッキングできます。タブは、あるノートブックから別のノートブックにドラッグ アンド ドロップでき、タブ ウィジェットを右クリックしてレイアウトできます。
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate A NagLimitReached {This move already carries the maximum number of annotation symbols}

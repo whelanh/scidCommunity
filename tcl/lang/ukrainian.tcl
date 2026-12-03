@@ -1266,6 +1266,9 @@ translate Q EngineList {Налаштувати двигуни}
 translate Q EngineName {Ім'я}
 translate Q EngineCmd {Команда}
 translate Q EngineArgs {Параметри}
+translate Q EngineLimits {Обмеження}
+translate Q EngineLimitsHint {Порожнє поле — без обмеження.}
+translate Q EngineLimitsInvalid {Глибина має бути 1-500, а обмеження часу 1-3600000 мс; порожнє поле — без обмеження.}
 translate Q EngineDir {Довідник}
 translate Q EngineElo {Ело}
 translate Q EngineTime {Дата}
@@ -1572,6 +1575,7 @@ translate Q NewSubmenu "Нове підменю"
 
 # Comment editor:
 translate Q AnnotationSymbols  {Символи анотації:}
+translate Q NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate Q Comment {коментар:}
 translate Q Format {Формат}
 translate Q Bold {жирний}
@@ -2702,3 +2706,6 @@ set tips(Q) {
     Windows можна пристикувати, позначивши відповідний запис у меню параметрів. Вкладки можна перетягувати з одного блокнота в інший і розміщувати, клацнувши правою кнопкою миші віджет вкладки.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate Q NagLimitReached {This move already carries the maximum number of annotation symbols}

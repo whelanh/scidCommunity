@@ -268,6 +268,7 @@ set ::pgn::stripMarks 0
 # last visible line, so the moves and comments around it stay in sight
 set ::pgn::centerMove 0
 set ::pgn::showPhoto 1
+set ::pgn::showDiagram 0
 set ::pgn::figurine 0
 # PGN tag order for export/display: the Seven Tag Roster is always emitted
 # first (per the PGN spec); this list orders the remaining tags. "Others" is
@@ -515,6 +516,9 @@ set exportFlags(symbols) 0
 set exportFlags(htmldiag) 0
 set exportFlags(stripMarks) 0
 set exportFlags(convertNullMoves) 0
+# Plain-PGN diagrams: write the board of a move carrying a D symbol. Off by
+# default, because it changes the text of every exported game that has one.
+set exportFlags(diagrams) 0
 set exportFlags(eol) native
 set default_exportStartFile(PGN) {}
 set default_exportEndFile(PGN) {}
@@ -745,6 +749,7 @@ proc options.write {} {
     puts $optionF ""
     foreach i {boardSize boardStyle language ::pgn::showColor \
           ::pgn::indentVars ::pgn::indentComments ::pgn::showPhoto \
+          ::pgn::showDiagram \
           ::pgn::shortHeader ::pgn::boldMainLine ::pgn::stripMarks ::pgn::centerMove ::pgn::figurine \
           ::pgn::symbolicNags ::pgn::moveNumberSpaces ::pgn::columnFormat \
           ::pgn::repetitionAlert \
@@ -762,6 +767,7 @@ proc options.write {} {
           exportFlags(indentc) exportFlags(indentv) \
           exportFlags(column) exportFlags(symbols) \
           exportFlags(htmldiag) exportFlags(convertNullMoves) \
+          exportFlags(diagrams) \
           exportFlags(eol) \
           gameInfo(photos) gameInfo(hideNextMove) gameInfo(wrap) \
           gameInfo(fullComment) gameInfo(showMarks) \

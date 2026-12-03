@@ -1304,6 +1304,9 @@ translate U EngineList {Konfiguroi moottorit}
 translate U EngineName {Nimi}
 translate U EngineCmd {Komento}
 translate U EngineArgs {Parametrit}
+translate U EngineLimits {Rajat}
+translate U EngineLimitsHint {Tyhjä kenttä tarkoittaa ei rajaa.}
+translate U EngineLimitsInvalid {Syvyyden on oltava 1-500 ja aikarajan 1-3600000 ms; tyhjä kenttä tarkoittaa ei rajaa.}
 translate U EngineDir {Hakemisto}
 translate U EngineElo {Elo}
 translate U EngineTime {Pvm}
@@ -1615,6 +1618,7 @@ translate U NewSubmenu "Uusi alivalikko"
 
 # Comment editor:
 translate U AnnotationSymbols  {Annotaatiosymbolit:}
+translate U NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate U Comment {Kommentti:}
 translate U Format {Muoto}
 translate U Bold {Lihavoitu}
@@ -2754,3 +2758,6 @@ set tips(U) {
     Windows voidaan telakoida tarkistamalla vastaava merkintä asetusvalikosta. Välilehtiä voidaan vetää ja pudottaa yhdestä muistikirjasta toiseen ja asetella napsauttamalla hiiren kakkospainikkeella välilehtiwidgetiä.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate U NagLimitReached {This move already carries the maximum number of annotation symbols}

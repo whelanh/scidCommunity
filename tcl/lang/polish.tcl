@@ -1309,6 +1309,9 @@ translate P EngineList {Konfiguruj silniki}
 translate P EngineName {Nazwa}
 translate P EngineCmd {Polecenie}
 translate P EngineArgs {Parametry}
+translate P EngineLimits {Limity}
+translate P EngineLimitsHint {Puste pole oznacza brak limitu.}
+translate P EngineLimitsInvalid {Głębokość musi być 1-500, a limit czasu 1-3600000 ms; puste pole oznacza brak limitu.}
 translate P EngineDir {Katalog}
 translate P EngineElo {Ranking Elo}
 translate P EngineTime {Data}
@@ -1619,6 +1622,7 @@ translate P NewSubmenu "Nowe podmenu"
 
 # Comment editor:
 translate P AnnotationSymbols {Symbole adnotacji:}
+translate P NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate P Comment {Komentarz:}
 translate P Format {Formatowanie}
 translate P Bold {Pogrubienie}
@@ -2628,6 +2632,9 @@ translate P CQLQueryHint {Zapytanie CQL, np. cql() mate lub cql(:gamenumber 1 10
 translate P CQLQueryEmpty {Przed rozpoczęciem wyszukiwania wpisz zapytanie CQL.}
 translate P CQLSearchFailed {Wyszukiwanie CQL nie powiodło się:}
 translate P CQLUnreadableGames {Nie udało się odczytać %d partii}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate P NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2853,3 +2860,4 @@ set tips(P) {
     za pomocą prawego przycisku myszy.
   }
 }
+

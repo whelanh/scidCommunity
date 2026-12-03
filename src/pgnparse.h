@@ -28,6 +28,8 @@
 #include "pgn_lexer.h"
 #include <string>
 #include <string_view>
+#include <unordered_set>
+#include <utility>
 #include <vector>
 
 /**
@@ -39,8 +41,15 @@
 class PgnVisitor {
 	Game& game;
 	std::vector<std::pair<size_t, std::string>> errors_;
+	/// True when a message was an error, not a warning: a full move's dropped
+	/// symbol is reported without making the input bad.
+	bool hasErrors_ = false;
 	size_t linenum_ = 0;
 	int nErrorsAllowed_ = 2;
+	/// The moves already reported as full of NAGs. A set, not the last one:
+	/// the parse returns to a main-line move after a variation's `)`, and that
+	/// move must not be reported a second time.
+	std::unordered_set<const moveT *> nagCapacityReported_;
 
 	using TView = std::pair<const char*, const char*>;
 	friend struct PgnParseLog;
@@ -101,10 +110,27 @@ public:
 			return true;
 
 		auto nag_code = game_parseNag(token);
-		if (nag_code == 0 || game.AddNag(nag_code) != OK)
+		if (nag_code == 0)
 			return logErr("Invalid annotation symbol: ", token);
 
-		return true;
+		if (game.AddNag(nag_code) != ERROR_GameFull)
+			return true;
+
+		// The move already carries the maximum number of annotation symbols.
+		// The token is not malformed, so report the first dropped symbol of
+		// each move through the non-fatal path and keep parsing: spending the
+		// error budget would discard the rest of an otherwise valid game.
+		if (!nagCapacityReported_.insert(game.GetCurrentMoveNode()).second)
+			return true;
+
+		// The number of the move that was annotated: the ply count is absolute
+		// (it includes a FEN start's offset), and after Black's move the
+		// position's own full-move count has already moved on to the next one.
+		std::string msg = "Too many annotation symbols on move ";
+		msg += std::to_string((game.currentPos()->GetPlyCounter() + 1) / 2);
+		msg += ": ";
+		msg.append(token.first, token.second);
+		return logWarning(msg.c_str());
 	}
 
 	void visitPGN_ResultFinal(char resultCh) {
@@ -239,6 +265,7 @@ private:
 
 	bool logErr(const char* str1, TView str2 = {nullptr, nullptr}) {
 		--nErrorsAllowed_;
+		hasErrors_ = true;
 		return logWarning(str1, str2);
 	}
 
@@ -344,6 +371,8 @@ private:
  */
 struct PgnParseLog {
 	std::string log;
+	/// True when the log holds error messages, not only warnings.
+	bool has_errors = false;
 	unsigned long long n_bytes = 0;
 	unsigned long long n_lines = 0;
 	unsigned long long n_games = 0;
@@ -355,6 +384,7 @@ struct PgnParseLog {
 	 */
 	bool logGame(size_t nBytes, const PgnVisitor& visitor) {
 		++n_games;
+		has_errors = has_errors || visitor.hasErrors_;
 		for (auto& e : visitor.errors_) {
 			log += "(game " + std::to_string(n_games);
 			log += ", line " + std::to_string(n_lines + e.first) + ") ";

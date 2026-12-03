@@ -1276,6 +1276,9 @@ translate I EngineList {Configura i motori}
 translate I EngineName {Nome}
 translate I EngineCmd {Comando}
 translate I EngineArgs {Parametri}
+translate I EngineLimits {Limiti}
+translate I EngineLimitsHint {Lasciare un campo vuoto per nessun limite.}
+translate I EngineLimitsInvalid {La profondità deve essere 1-500 e il limite di tempo 1-3600000 ms; lasciare un campo vuoto per nessun limite.}
 translate I EngineDir {Directory}
 translate I EngineElo {Elo}
 translate I EngineTime {Data}
@@ -1583,6 +1586,7 @@ translate I NewSubmenu "Nuovo sottomenu"
 
 # Comment editor:
 translate I AnnotationSymbols  {Simboli di annotazione:}
+translate I NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate I Comment {Commento:}
 translate I Format {Formato}
 translate I Bold {Grassetto}
@@ -2725,3 +2729,6 @@ set tips(I) {
     È possibile agganciare Windows controllando la voce pertinente nel menu delle opzioni. Le schede possono essere trascinate e rilasciate da un taccuino all'altro e disposte facendo clic con il pulsante destro del mouse sul widget della scheda.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate I NagLimitReached {This move already carries the maximum number of annotation symbols}

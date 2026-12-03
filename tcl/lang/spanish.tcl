@@ -1322,6 +1322,9 @@ translate S EngineList {Configurar motores}
 translate S EngineName {Nombre}
 translate S EngineCmd {Orden}
 translate S EngineArgs {Parámetros}
+translate S EngineLimits {Límites}
+translate S EngineLimitsHint {Deje un campo vacío para no limitar.}
+translate S EngineLimitsInvalid {La profundidad debe ser 1-500 y el límite de tiempo 1-3600000 ms; deje un campo vacío para no limitar.}
 translate S EngineDir {Directorio}
 translate S EngineElo {Elo}
 translate S EngineTime {Fecha}
@@ -1635,6 +1638,7 @@ translate S NewSubmenu "Nuevo submenu"
 
 # Comment editor:
 translate S AnnotationSymbols  {Símbolos de anotación:}
+translate S NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate S Comment {Comentario:}
 translate S Format {Formato}
 translate S Bold {Atrevido}
@@ -2776,3 +2780,6 @@ set tips(S) {
     Windows se puede acoplar marcando la entrada correspondiente en el menú de opciones. Las pestañas se pueden arrastrar y soltar de un cuaderno a otro y diseñar haciendo clic derecho en el widget de pestaña.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate S NagLimitReached {This move already carries the maximum number of annotation symbols}

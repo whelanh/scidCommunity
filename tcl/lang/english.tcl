@@ -1305,6 +1305,9 @@ translate E EngineList {Configure Engines}
 translate E EngineName {Name}
 translate E EngineCmd {Command}
 translate E EngineArgs {Parameters}
+translate E EngineLimits {Limits}
+translate E EngineLimitsHint {Leave a field empty for no limit.}
+translate E EngineLimitsInvalid {Depth must be 1-500 and the time cap 1-3600000 ms; leave a field empty for no limit.}
 translate E EngineDir {Directory}
 translate E EngineElo {Elo}
 translate E EngineTime {Date}
@@ -1615,6 +1618,7 @@ translate E NewSubmenu "New submenu"
 
 # Comment editor:
 translate E AnnotationSymbols  {Annotation Symbols:}
+translate E NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate E Comment {Comment:}
 translate E Format {Format}
 translate E Bold {Bold}
@@ -2604,5 +2608,8 @@ translate E CQLQueryHint {CQL query, e.g. cql() mate or cql(:gamenumber 1 10) K.
 translate E CQLQueryEmpty {Enter a CQL query before searching.}
 translate E CQLSearchFailed {The CQL search failed:}
 translate E CQLUnreadableGames {%d game(s) could not be read}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate E NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl

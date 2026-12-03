@@ -1306,6 +1306,9 @@ translate L EngineList {Configurați motoarele}
 translate L EngineName {Nume}
 translate L EngineCmd {Comanda}
 translate L EngineArgs {Parametrii}
+translate L EngineLimits {Limite}
+translate L EngineLimitsHint {Lăsați un câmp gol pentru nicio limită.}
+translate L EngineLimitsInvalid {Adâncimea trebuie să fie 1-500 și limita de timp 1-3600000 ms; lăsați un câmp gol pentru nicio limită.}
 translate L EngineDir {Director}
 translate L EngineElo {Elo}
 translate L EngineTime {Data}
@@ -1612,6 +1615,7 @@ translate L NewSubmenu "Submeniu nou"
 
 # Comment editor:
 translate L AnnotationSymbols  {Simboluri de adnotare:}
+translate L NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate L Comment {Comentariu:}
 translate L Format {Format}
 translate L Bold {Îndrăzneţ}
@@ -2742,3 +2746,6 @@ set tips(L) {
     Windows poate fi andocat prin verificarea intrării relevante din meniul de opțiuni. Filele pot fi trase și plasate dintr-un blocnotes în altul și așezate făcând clic dreapta pe widgetul file.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate L NagLimitReached {This move already carries the maximum number of annotation symbols}

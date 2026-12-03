@@ -1265,6 +1265,9 @@ translate b EngineList {ইঞ্জিন কনফিগার করুন}
 translate b EngineName {নাম}
 translate b EngineCmd {আদেশ}
 translate b EngineArgs {পরামিতি}
+translate b EngineLimits {সীমা}
+translate b EngineLimitsHint {খালি রাখলে কোনো সীমা নেই।}
+translate b EngineLimitsInvalid {গভীরতা ১-৫০০ এবং সময়সীমা ১-৩৬০০০০০ মি.সে. হতে হবে; খালি রাখলে কোনো সীমা নেই।}
 translate b EngineDir {ডিরেক্টরি}
 translate b EngineElo {এলো}
 translate b EngineTime {তারিখ}
@@ -1571,6 +1574,7 @@ translate b NewSubmenu "নতুন সাবমেনু"
 
 # Comment editor:
 translate b AnnotationSymbols  {টীকা চিহ্ন:}
+translate b NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate b Comment {মন্তব্য:}
 translate b Format {বিন্যাস}
 translate b Bold {সাহসী}
@@ -2701,3 +2705,6 @@ set tips(b) {
     বিকল্প মেনুতে প্রাসঙ্গিক এন্ট্রি চেক করে উইন্ডোজ ডক করা যেতে পারে। ট্যাবগুলিকে একটি নোটবুক থেকে অন্য নোটবুকে টেনে এনে ফেলে দেওয়া যেতে পারে এবং ট্যাব উইজেটে ডান ক্লিক করে বিন্যস্ত করা যেতে পারে।
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate b NagLimitReached {This move already carries the maximum number of annotation symbols}

@@ -7,8 +7,8 @@
 # Great from one engine's search. Those are the two labels a reader will look
 # at, and a label re-confirmed by the engine that produced it proves nothing: a
 # second engine re-searches only those candidate positions, under the pass's own
-# depth floor and time ceiling, so a capped review stays capped in its second
-# opinion too.
+# depth and time cap (the engine preset's, through ::review::effective), so a
+# capped review stays capped in its second opinion too.
 #
 # Where the verification plugs in matters more than what it computes. The
 # verifier feeds the verdicts; it does not run inside the write (issue #380).

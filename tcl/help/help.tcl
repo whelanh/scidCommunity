@@ -2370,6 +2370,13 @@ set helpText(PGN) {<h1>The <a PGN>PGN</a> window</h1>
   to display them indented on a separate line for greater visibility.
   </p>
   <p>
+  The <menu>Diagram</menu> option draws the position after a move marked with
+  the diagram annotation symbol (<term>D</term>), or after a comment that
+  begins with <b>#</b>, as a board inside the <a PGN>PGN</a> text. The board is
+  read-only and takes the main board's orientation. The option is off by
+  default; with it off the move text is laid out exactly as before.
+  </p>
+  <p>
   The <a PGN>PGN</a> display options, and the size of the <a PGN>PGN</a> window, are saved to the
   options file whenever you <b>Save Options</b> from the <menu>Options</menu>
   menu of the main window.
@@ -3775,6 +3782,14 @@ set helpText(Engine) {<h1>The Engine windows</h1>
   entry. On a Mac laptop the function keys may need <b>Fn</b> unless standard
   function keys are enabled, so a <b>Command</b> combination is often easier
   there.
+  </p>
+  <p>
+  The configuration panel beside the engine list carries the preset's
+  <term>Limits</term>: a <term>Depth</term> and a <term>Time(ms)</term> field.
+  They belong to the preset, so every window - and every automatic pass - that
+  starts that engine uses them, and the same numbers appear in the Engine
+  Window's own toolbar. Leave a field empty for no limit; a preset whose two
+  fields are empty stores no limit at all.
   </p>
 
   <h3>Buttons</h3>

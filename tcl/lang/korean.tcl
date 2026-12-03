@@ -1306,6 +1306,9 @@ translate k EngineList {엔진 구성}
 translate k EngineName {이름}
 translate k EngineCmd {컴파운드}
 translate k EngineArgs {다양하게}
+translate k EngineLimits {제한}
+translate k EngineLimitsHint {비워 두면 제한 없음입니다.}
+translate k EngineLimitsInvalid {깊이는 1-500, 시간 제한은 1-3600000ms여야 합니다. 비워 두면 제한 없음입니다.}
 translate k EngineDir {가려서 규제하다}
 translate k EngineElo {엘로}
 translate k EngineTime {데이트}
@@ -1612,6 +1615,7 @@ translate k NewSubmenu "새 하위 메뉴"
 
 # Comment editor:
 translate k AnnotationSymbols  {기호:}
+translate k NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate k Comment {평:}
 translate k Format {체재}
 translate k Bold {용감한}
@@ -2742,3 +2746,6 @@ set tips(k) {
     옵션 메뉴에서 해당 항목을 확인하여 Windows를 도킹할 수 있습니다. 탭은 한 노트북에서 다른 노트북으로 끌어서 놓을 수 있으며 탭 위젯을 마우스 오른쪽 버튼으로 클릭하여 배치할 수 있습니다.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate k NagLimitReached {This move already carries the maximum number of annotation symbols}

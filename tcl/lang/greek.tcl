@@ -1297,6 +1297,9 @@ translate G EngineList {Διαμόρφωση μηχανών}
 translate G EngineName {Όνομα}
 translate G EngineCmd {Εντολή}
 translate G EngineArgs {Παράμετροι}
+translate G EngineLimits {Όρια}
+translate G EngineLimitsHint {Κενό πεδίο σημαίνει χωρίς όριο.}
+translate G EngineLimitsInvalid {Το βάθος πρέπει να είναι 1-500 και το χρονικό όριο 1-3600000 ms· κενό πεδίο σημαίνει χωρίς όριο.}
 translate G EngineDir {Κατάλογος}
 translate G EngineElo {Elo}
 translate G EngineTime {Ημερομηνία}
@@ -1608,6 +1611,7 @@ translate G NewSubmenu "Νέο υπομενού"
 
 # Comment editor:
 translate G AnnotationSymbols  {Σύμβολα υπομνηματισμούς:}
+translate G NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate G Comment {Σχόλιο:}
 translate G Format {Σχήμα και διάταξις βιβλίου}
 translate G Bold {Τολμηρός}
@@ -2750,3 +2754,6 @@ set tips(G) {
     Τα Windows μπορούν να συνδεθούν ελέγχοντας τη σχετική καταχώρηση στο μενού επιλογών. Μπορείτε να σύρετε και να αποθέσετε τις καρτέλες από το ένα σημειωματάριο στο άλλο και να τις τοποθετήσετε κάνοντας δεξί κλικ στο γραφικό στοιχείο της καρτέλας.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate G NagLimitReached {This move already carries the maximum number of annotation symbols}

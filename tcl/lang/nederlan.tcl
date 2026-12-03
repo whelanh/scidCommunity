@@ -1295,6 +1295,9 @@ translate N EngineList {Configureer motoren}
 translate N EngineName {Naam}
 translate N EngineCmd {Commando}
 translate N EngineArgs {Parameters}
+translate N EngineLimits {Limieten}
+translate N EngineLimitsHint {Laat een veld leeg voor geen limiet.}
+translate N EngineLimitsInvalid {De diepte moet 1-500 zijn en de tijdslimiet 1-3600000 ms; laat een veld leeg voor geen limiet.}
 translate N EngineDir {Folder}
 translate N EngineElo {Elo}
 translate N EngineTime {Datum}
@@ -1606,6 +1609,7 @@ translate N NewSubmenu "Nieuw submenu"
 
 # Comment editor:
 translate N AnnotationSymbols  {Symbolen voor annotatie:}
+translate N NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate N Comment {Commentaar:}
 translate N Format {Formaat}
 translate N Bold {Vetgedrukt}
@@ -2748,3 +2752,6 @@ set tips(N) {
     Windows kan worden gedockt door het relevante item in het optiemenu aan te vinken. Tabbladen kunnen van het ene notitieboekje naar het andere worden gesleept en neergezet en worden opgemaakt door met de rechtermuisknop op de tabbladwidget te klikken.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate N NagLimitReached {This move already carries the maximum number of annotation symbols}

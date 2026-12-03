@@ -1306,6 +1306,9 @@ translate g EngineList {Конфигуриране на двигатели}
 translate g EngineName {Име}
 translate g EngineCmd {командване}
 translate g EngineArgs {Параметри}
+translate g EngineLimits {Ограничения}
+translate g EngineLimitsHint {Празно поле — без ограничение.}
+translate g EngineLimitsInvalid {Дълбочината трябва да е 1-500, а ограничението по време 1-3600000 мс; празно поле — без ограничение.}
 translate g EngineDir {Справочник}
 translate g EngineElo {Ело}
 translate g EngineTime {Дата}
@@ -1612,6 +1615,7 @@ translate g NewSubmenu "Ново подменю"
 
 # Comment editor:
 translate g AnnotationSymbols  {Символи за анотации:}
+translate g NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate g Comment {коментар:}
 translate g Format {Форматиране}
 translate g Bold {Удебелен}
@@ -2742,3 +2746,6 @@ set tips(g) {
     Windows може да бъде закачен чрез отметка на съответния запис в менюто с опции. Разделите могат да се плъзгат и пускат от един бележник в друг и да се оформят чрез щракване с десен бутон върху приспособлението за раздели.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate g NagLimitReached {This move already carries the maximum number of annotation symbols}

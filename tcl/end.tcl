@@ -336,10 +336,15 @@ proc exportOptions {exportType} {
   grid $w.o.column -row 6 -column 0 -sticky w
   grid $w.o.symbols -row 7 -column 0 -sticky w
 
-  # Extra option for PGN format: handling of null moves
+  # Extra options for the PGN format: handling of null moves, and whether a
+  # move carrying a D symbol also gets its board written into the file. HTML
+  # takes its diagrams from the format itself (exportGame() sets the style in
+  # src/tkscid.cpp), so neither switch is offered there.
   if {$exportType == "PGN"} {
     ttk::checkbutton $w.o.nullMoves -variable exportFlags(convertNullMoves) -offvalue 0 -onvalue 1 -textvar ::tr(ConvertNullMove)
     grid $w.o.nullMoves -row 8 -column 0 -sticky w
+    ttk::checkbutton $w.o.diagrams -variable exportFlags(diagrams) -offvalue 0 -onvalue 1 -textvar ::tr(Diagram)
+    grid $w.o.diagrams -row 9 -column 0 -sticky w
 
     # Line-ending choice for PGN export
     ttk::frame $w.o.eol
@@ -348,7 +353,7 @@ proc exportOptions {exportType} {
         -values [list [tr OptionsExportEolNative] "CRLF" "LF"] \
         -textvariable ::exportEolDisplay
     pack $w.o.eol.l $w.o.eol.c -side left -padx "0 5"
-    grid $w.o.eol -row 9 -column 0 -sticky w
+    grid $w.o.eol -row 10 -column 0 -sticky w
 
     # Initialize the display from the stored value and map the selection back.
     set ::exportEolValues {native crlf lf}
@@ -429,6 +434,12 @@ proc exportGames {selection exportType} {
   }
 
   progressWindow "scidCommunity" "Exporting games..." $::tr(Cancel)
+  # Plain PGN takes the Diagrams switch; the HTML format draws its diagrams
+  # from the format itself, so its command line is left as it always was.
+  set diagramArgs {}
+  if {$exportType == "PGN"} {
+    set diagramArgs [list -diagrams $exportFlags(diagrams)]
+  }
   if {[catch {
       sc_base export $selection $exportType $fName -append $exportFlags(append) \
       -starttext $exportStartFile($exportType) \
@@ -438,7 +449,7 @@ proc exportGames {selection exportType} {
       -indentC $exportFlags(indentc) -indentV $exportFlags(indentv) \
       -column $exportFlags(column) -noMarkCodes $exportFlags(stripMarks) \
       -convertNullMoves $exportFlags(convertNullMoves) \
-      -eol $exportFlags(eol)
+      -eol $exportFlags(eol) {*}$diagramArgs
   } err]} {
       closeProgressWindow
       tk_messageBox -title "Export Error" -icon error -message "Error exporting to $exportType: $err"

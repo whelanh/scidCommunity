@@ -1243,6 +1243,9 @@ translate M EngineList {配置引擎}
 translate M EngineName {名称}
 translate M EngineCmd {Command}
 translate M EngineArgs {Parameters}
+translate M EngineLimits {限制}
+translate M EngineLimitsHint {留空表示不限制。}
+translate M EngineLimitsInvalid {深度必须为 1-500，时间上限为 1-3600000 毫秒；留空表示不限制。}
 translate M EngineDir {Directory}
 translate M EngineElo {Elo}
 translate M EngineTime {日期}
@@ -1549,6 +1552,7 @@ translate M NewSubmenu "新子菜单"
 
 # Comment editor:
 translate M AnnotationSymbols  {注释符号：}
+translate M NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate M Comment {注释}
 translate M Format {格式}
 translate M Bold {大胆的}
@@ -2679,3 +2683,6 @@ set tips(M) {
     通过检查选项菜单中的相关条目可以停靠 Windows。可以将选项卡从一个笔记本拖放到另一个笔记本上，并通过右键单击选项卡小部件来布局。
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate M NagLimitReached {This move already carries the maximum number of annotation symbols}

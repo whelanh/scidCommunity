@@ -23,13 +23,20 @@ proc ::enginelimits::pad {enginecfg} {
     return $enginecfg
 }
 
-# The preset's limits as a dict, with the three keys always present.
-proc ::enginelimits::of {enginecfg} {
+# The preset's limits exactly as the file stores them: a dict in whatever order
+# the file had, with no default keys added. Empty when the entry is short or the
+# element is not a well-formed dict.
+proc ::enginelimits::stored {enginecfg} {
     set lim [lindex [::enginelimits::pad $enginecfg] 9]
     if {[catch {dict size $lim}]} {
-        set lim {}
+        return {}
     }
-    return [dict merge {depth {} movetime {} autorun {}} $lim]
+    return $lim
+}
+
+# The preset's limits as a dict, with the three keys always present.
+proc ::enginelimits::of {enginecfg} {
+    return [dict merge {depth {} movetime {} autorun {}} [::enginelimits::stored $enginecfg]]
 }
 
 # True if value is an acceptable setting for key. An empty value always is:
@@ -106,18 +113,29 @@ proc ::enginelimits::forName {name {fallback {}}} {
     return [dict merge $defaults $fallback]
 }
 
-# Store limits in the named engine's preset and save the engine list.
-# Only the keys present in `lim` are changed: the window's depth/time editor
-# does not touch autorun, and wiping a key it never showed would be data loss.
-# An empty value means "not set" and is dropped, so the file carries only the
-# limits the preset actually sets.
-# Return true if an engine by that name exists.
-proc ::enginelimits::saveFor {name lim} {
+# True if the named preset already holds exactly these two limits.
+#
+# The configuration panel reads the preset into two fields and saves them on
+# focus-out, which fires even when the user typed nothing. Comparing here lets
+# that save be a no-op, so a file edited by hand keeps its own value and
+# formatting until a number is actually changed.
+proc ::enginelimits::sameAs {name depth movetime} {
     set enginecfg [::enginecfg::get $name]
     if {$enginecfg eq ""} {
         return 0
     }
-    set current [::enginelimits::of $enginecfg]
+    set lim [::enginelimits::of $enginecfg]
+    return [expr {[dict get $lim depth] eq $depth && [dict get $lim movetime] eq $movetime}]
+}
+
+# The limits to store for an entry when `lim`'s keys are set: the entry's own
+# keys in its own order, with the named ones replaced and empty values dropped.
+#
+# Starting from the stored dict rather than from the three defaults is what lets
+# a file edited by hand keep the order it was given, and lets a key this build
+# does not know (a later version's, or an administrator's) survive an edit.
+proc ::enginelimits::merged {enginecfg lim} {
+    set current [::enginelimits::stored $enginecfg]
     foreach key {depth movetime autorun} {
         if {![dict exists $lim $key]} { continue }
         set value [dict get $lim $key]
@@ -130,6 +148,33 @@ proc ::enginelimits::saveFor {name lim} {
     dict for {key value} $current {
         if {$value ne ""} { dict set out $key $value }
     }
+    return $out
+}
+
+# True if a preset must carry a Limits field after storing `out`: anything left
+# to record, or a field it already had. A preset that never had one stays
+# without it while there is nothing to say, so it keeps falling back to the
+# legacy global limits - which is a different promise from "this preset says no
+# limit".
+proc ::enginelimits::needsField {enginecfg out} {
+    return [expr {[dict size $out] || [llength $enginecfg] >= 10}]
+}
+
+# Store limits in the named engine's preset and save the engine list.
+# Only the keys present in `lim` are changed: the window's depth/time editor
+# does not touch autorun, and wiping a key it never showed would be data loss.
+# An empty value means "not set" and is dropped, so the file carries only the
+# limits the preset actually sets.
+# Return true if an engine by that name exists.
+proc ::enginelimits::saveFor {name lim} {
+    set enginecfg [::enginecfg::get $name]
+    if {$enginecfg eq ""} {
+        return 0
+    }
+    set out [::enginelimits::merged $enginecfg $lim]
+    if {![::enginelimits::needsField $enginecfg $out]} {
+        return 1
+    }
     set enginecfg [::enginelimits::pad $enginecfg]
     lset enginecfg 9 $out
     ::enginecfg::save $enginecfg
@@ -139,7 +184,9 @@ proc ::enginelimits::saveFor {name lim} {
     foreach var [info vars ::enginecfg::engConfig_*] {
         set live [set $var]
         if {[lindex $live 0] eq $name} {
-            # A legacy engine's live record has nine elements too.
+            # A legacy engine's live record has nine elements too, and gains
+            # none while there is still nothing to record.
+            if {![::enginelimits::needsField $live $out]} { continue }
             set live [::enginelimits::pad $live]
             lset live 9 $out
             set $var $live

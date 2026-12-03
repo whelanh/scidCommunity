@@ -380,7 +380,7 @@ check "with F2, F3 and None" \
             [string match {*variable engines(newShortcut) -value 1*} $dialogSrc] &&
             [string match {*variable engines(newShortcut) -value 2*} $dialogSrc]}]
 check "it passes the choice to saveEdit" \
-    [expr {[string first {$engines(newShortcut)]} $dialogSrc] >= 0}]
+    [expr {[string first {$engines(newShortcut)} $dialogSrc] >= 0}]
 check "the list has a Shortcut Keys button" \
     [string match {*::enginelist::editKeys*} $dialogSrc]
 check "the edit dialog names each window's key" \

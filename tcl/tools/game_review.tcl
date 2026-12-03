@@ -7,7 +7,8 @@
 # decide what the pass does and what it writes back, so they can be tested
 # without an engine and without Tk:
 #
-#   * how deep and how many lines the pass searches (mpv, depth);
+#   * how many lines and variations the pass writes back (var_lines, var_cp):
+#     the search's own Lines, Depth and time cap are the engine preset's;
 #   * where the pass starts, given the opening book (bookEnd - 1, so the move
 #     that leaves the book has the reference position it needs);
 #   * which of the engine's lines become variations in the game, and how far
@@ -23,10 +24,13 @@
 # marks that go beside them.
 
 namespace eval ::review {
+    # Lines (MultiPV), depth and the time cap are NOT in DEFAULTS: they are the
+    # engine preset's (its UCIoptions MultiPV and its Limits), one source for both
+    # the window's own searches and a review. Two copies of the same number
+    # disagreed - the preset said 30, the review's table said 18, and
+    # ::review::effective had to pick - so the table kept only what a review
+    # decides for itself.
     variable DEFAULTS {
-        mpv 3
-        depth 18
-        movetime 0
         var_lines 1
         var_cp 0
         move_comment_wait 1
@@ -54,19 +58,15 @@ namespace eval ::review {
     variable RETIRED_GLOBALS {cloud_eval}
     variable S [dict create]
     variable MAX_MPV 5
-    variable MIN_DEPTH 6
-    variable MAX_DEPTH 60
+    # The depth a pass searches when the engine preset states none. Not a setting
+    # and not a second opinion: a preset with no Limits.depth would otherwise be
+    # `go infinite`, so this is what an unconfigured preset gets, and Review
+    # Settings says so on the row that shows the preset's numbers.
+    variable REVIEW_DEPTH 18
     # The old annotate dialog offered 10-20 moves for the opening-errors finder,
     # and 12 by default. A hand-edited options file is held to the same range.
     variable MIN_OPENING_WINDOW 10
     variable MAX_OPENING_WINDOW 20
-    # A pass's time ceiling is milliseconds per position, and 0 is the review
-    # saying "no ceiling of my own" - ::review::passLimits then takes the
-    # preset's. The upper bound is ::enginelimits' own ceiling for a preset's
-    # movetime, so a value the engine-layer spinbox could store is a value this
-    # one can, and neither layer can hand the pass a number the other refuses.
-    variable MIN_MOVETIME 0
-    variable MAX_MOVETIME 3600000
     # The pass is a second engine process, so every resource it is given is
     # allocated again beside the window's own engine. A preset sized for a long
     # interactive search - Threads 64 and Hash 110000 MB on a 128 GB machine -
@@ -74,8 +74,14 @@ namespace eval ::review {
     # before the review is half done. A batch of short, fixed-depth searches
     # cannot use a TT that size anyway, so the pass has a ceiling. It is a
     # ceiling, not a setting: a preset that asks for less keeps what it asks for.
+    #
+    # The hash ceiling is 2048 MB so that a preset asking for a normal 1 GB (or
+    # 2 GB) table gets it - capping at 512 silently ran every review on a quarter
+    # of the configured TT, and the dialog then reported 512 as though the
+    # preset had said so. The ceiling still bounds the absurd case: 110000 MB
+    # becomes 2048, two passes stay inside 4 GB.
     variable MAX_PASS_THREADS 8
-    variable MAX_PASS_HASH 512
+    variable MAX_PASS_HASH 2048
 }
 
 proc ::review::defaults {} {
@@ -102,10 +108,6 @@ proc ::review::reset {} {
 proc ::review::saved {} {
     variable DEFAULTS
     variable MAX_MPV
-    variable MIN_DEPTH
-    variable MAX_DEPTH
-    variable MIN_MOVETIME
-    variable MAX_MOVETIME
     variable MIN_OPENING_WINDOW
     variable MAX_OPENING_WINDOW
     set S $DEFAULTS
@@ -123,18 +125,11 @@ proc ::review::saved {} {
     set name ""
     if {[info exists ::reviewopt(verifier)]} { set name [string trim $::reviewopt(verifier)] }
     dict set S verifier $name
-    if {[dict get $S mpv] < 1} { dict set S mpv 1 }
-    if {[dict get $S mpv] > $MAX_MPV} { dict set S mpv $MAX_MPV }
-    if {[dict get $S depth] < $MIN_DEPTH} { dict set S depth $MIN_DEPTH }
-    if {[dict get $S depth] > $MAX_DEPTH} { dict set S depth $MAX_DEPTH }
-    if {[dict get $S movetime] < $MIN_MOVETIME} { dict set S movetime $MIN_MOVETIME }
-    if {[dict get $S movetime] > $MAX_MOVETIME} { dict set S movetime $MAX_MOVETIME }
+    # var_lines is capped by the engine preset's MultiPV, which is not known
+    # here (it is read at the point of use, ::review::effective), so the file can
+    # only be held to the widest value the dialog offers.
     if {[dict get $S var_lines] < 0} { dict set S var_lines 0 }
-    if {[dict get $S mpv] < 2} {
-        dict set S var_lines 0
-    } elseif {[dict get $S var_lines] > [dict get $S mpv]} {
-        dict set S var_lines [dict get $S mpv]
-    }
+    if {[dict get $S var_lines] > $MAX_MPV} { dict set S var_lines $MAX_MPV }
     if {[dict get $S var_cp] < 0} { dict set S var_cp 0 }
     if {[dict get $S opening_window] < $MIN_OPENING_WINDOW} {
         dict set S opening_window $MIN_OPENING_WINDOW
@@ -229,10 +224,6 @@ proc ::review::verifier {} {
 proc ::review::setValue {key value} {
     variable S
     variable MAX_MPV
-    variable MIN_DEPTH
-    variable MAX_DEPTH
-    variable MIN_MOVETIME
-    variable MAX_MOVETIME
     variable MIN_OPENING_WINDOW
     variable MAX_OPENING_WINDOW
     if {![dict size $S]} { reset }
@@ -257,25 +248,14 @@ proc ::review::setValue {key value} {
     if {![string is integer -strict $value]} { return "$key must be a whole number" }
     set previous [dict get $S $key]
     set value [expr {$value}]
+    # Lines, depth and the time cap are the engine preset's (its UCIoptions
+    # MultiPV and its Limits), so a review has no copy of them to set here: the
+    # dialog shows them read-only from the preset, and the engine window's own
+    # controls are where they change. An unknown key is refused below.
     switch -- $key {
-        mpv {
-            if {$value < 1 || $value > $MAX_MPV} { return "mpv must be 1..$MAX_MPV" }
-        }
-        depth {
-            if {$value < $MIN_DEPTH || $value > $MAX_DEPTH} {
-                return "depth must be $MIN_DEPTH..$MAX_DEPTH"
-            }
-        }
-        movetime {
-            if {$value < $MIN_MOVETIME || $value > $MAX_MOVETIME} {
-                return "movetime must be $MIN_MOVETIME..$MAX_MOVETIME"
-            }
-        }
         var_lines {
             if {$value < 0} { return "var_lines cannot be negative" }
-            if {$value > 0 && [dict get $S mpv] < 2} {
-                return "var_lines needs mpv of at least 2"
-            }
+            if {$value > $MAX_MPV} { return "var_lines must be 0..$MAX_MPV" }
         }
         var_cp {
             if {$value < 0} { return "var_cp cannot be negative" }
@@ -312,19 +292,11 @@ proc ::review::setValue {key value} {
         default { return "unknown setting: $key" }
     }
     dict set S $key $value
-    # var_lines is capped by mpv, and needs mpv of at least 2: lowering mpv to 1
-    # turns variations off rather than leaving a state ::review::problems would
-    # report against a setting the setter accepted.
-    if {[dict get $S mpv] < 2} {
-        dict set S var_lines 0
-    } elseif {[dict get $S var_lines] > [dict get $S mpv]} {
-        if {$key eq "mpv"} {
-            dict set S var_lines [dict get $S mpv]
-        } else {
-            dict set S $key $previous
-            return "var_lines cannot exceed mpv ([dict get $S mpv])"
-        }
-    }
+    # var_lines runs into the preset's MultiPV at the point of use
+    # (::reviewdriver's lines, which never yields more of them than the preset
+    # asks for, under ::review::selectLines): the preset can change under a saved
+    # setting, so the cap cannot be enforced against a number this table does not
+    # hold.
     ::review::save
     return ""
 }
@@ -366,53 +338,70 @@ proc ::review::flagValue {value} {
     return ""
 }
 
-# The limits one position of a pass is searched under, from the review's own
-# settings and from the engine preset's Limits.
+# The limits one position of a pass is searched under: the engine preset's own,
+# and nothing else.
 #
-# Depth and time point in opposite directions on purpose. The preset may only
-# DEEPEN a pass: a preset set up to browse at depth 12 must not shallow out a
-# verdict, so the deeper of the two wins. The time cap is a CEILING with one
-# owner: the review's value when it has one, otherwise the preset's, otherwise
-# none - never the smaller of the two, which would search shallower than either
-# setting asked for.
+# There used to be a second copy of both numbers in Review Settings, and the two
+# disagreed: a preset carrying `Limits {depth 30}` beside a review set to 12
+# searched 30 (0.1 s a position at 12, 80 s at 30 on Stockfish with three
+# lines), and the dialog's number was a claim the pass did not keep. Lines,
+# depth and the time cap are the preset's now - one source for the window's own
+# searches and for a review - and the dialog shows them read-only.
 #
-# `review` and `preset` are dicts carrying `depth` and `movetime`; "" is "not
-# set", and a review movetime of 0 says the same. Answers {depth N movetime M},
-# which is the shape ::enginelimits::goLimits turns into a Go message, so the
-# precedence is decided once instead of in each caller.
-proc ::review::passLimits {review preset} {
-    set depth [dict get $review depth]
+# A preset that states no depth would be `go infinite`, so ::review::REVIEW_DEPTH
+# is what an unconfigured preset gets; a preset that states no time cap gets
+# none. Answers {depth N movetime M}, the shape ::enginelimits::goLimits turns
+# into a Go message.
+proc ::review::passLimits {preset} {
+    variable REVIEW_DEPTH
+    set depth $REVIEW_DEPTH
     if {[dict exists $preset depth]} {
         set presetDepth [dict get $preset depth]
-        if {[string is integer -strict $presetDepth] && $presetDepth > $depth} {
+        if {[string is integer -strict $presetDepth] && $presetDepth > 0} {
             set depth $presetDepth
         }
     }
-    set movetime 0
-    if {[dict exists $review movetime]} { set movetime [dict get $review movetime] }
-    if {![string is integer -strict $movetime] || $movetime <= 0} {
-        set movetime ""
-        if {[dict exists $preset movetime]} {
-            set presetTime [dict get $preset movetime]
-            if {[string is integer -strict $presetTime] && $presetTime > 0} {
-                set movetime $presetTime
-            }
+    set movetime ""
+    if {[dict exists $preset movetime]} {
+        set presetTime [dict get $preset movetime]
+        if {[string is integer -strict $presetTime] && $presetTime > 0} {
+            set movetime $presetTime
         }
     }
     return [dict create depth $depth movetime $movetime]
 }
 
-# The settings a pass actually runs with. Threads and Hash are the engine's: the
-# preset wins whenever it advertises them, and a second place to set them is a
-# second place to get them wrong - the window's controls already write the preset.
-# An engine that advertises neither leaves them empty rather than borrowing
-# ::review's own values, because a pass can only set what the engine announced: a
-# setoption for an option the engine never sent is ignored at best. MultiPV is
-# raised to 2 regardless, because a verdict without a second line cannot tell a
-# mistake from the only move available.
+# The engine preset's Limits for this engine, or an empty dict when there is no
+# preset behind it (a harness, or a name that has since gone).
+proc ::review::presetLimits {enginecfg} {
+    if {[llength $enginecfg] < 10} { return {} }
+    if {[info commands ::enginelimits::of] eq ""} { return {} }
+    # The preset's own entry, not a lookup by name: a caller may hold the entry
+    # for an engine whose name the list no longer carries (a renamed preset, a
+    # harness), and its Limits are still what that engine was configured with.
+    set lim {}
+    catch { set lim [::enginelimits::of $enginecfg] }
+    # The stored dict is not trusted: engines.dat can be hand-edited, and a
+    # depth of 100000 or a two-hour movetime would start a pass nobody asked
+    # for. ::enginelimits::clean drops what ::enginelimits::valid rejects.
+    if {[info commands ::enginelimits::clean] ne ""} {
+        catch { set lim [::enginelimits::clean $lim] }
+    }
+    return $lim
+}
+
+# The settings a pass actually runs with, all of them the engine preset's.
+#
+# Threads and Hash: the preset's, capped as a pass's share (MAX_PASS_THREADS /
+# MAX_PASS_HASH) because the pass is a second process beside the window's engine.
+# MultiPV: the preset's, floored at 2 - a verdict without a second line cannot
+# tell a mistake from the only move available - and capped at MAX_MPV, the widest
+# the review's own controls and variations go. Depth and time: the preset's
+# Limits, through ::review::passLimits.
 proc ::review::effective {enginecfg} {
     variable MAX_PASS_THREADS
     variable MAX_PASS_HASH
+    variable MAX_MPV
     set defaults [::review::engineDefaults $enginecfg]
     set threads [dict get $defaults threads]
     set hash [dict get $defaults hash]
@@ -422,23 +411,10 @@ proc ::review::effective {enginecfg} {
     if {$hash ne "" && $hash > $MAX_PASS_HASH} {
         set hash $MAX_PASS_HASH
     }
-    set mpv [get mpv]
-    if {[dict get $defaults mpv] ne "" && [dict get $defaults mpv] > $mpv} {
-        set mpv [dict get $defaults mpv]
-    }
-    if {$mpv < 2} {
-        set mpv 2
-    }
-    # The preset's own search limits apply here too, and ::review::passLimits is
-    # the whole precedence: the depth is a floor, the time cap a ceiling with one
-    # owner. A preset that has no Limits element falls back to the review's
-    # values, which is what an engines.dat from an older version is.
-    set preset [dict create depth {} movetime {}]
-    if {[llength $enginecfg] >= 1 && [info exists ::engines(list)] &&
-        [info commands ::enginelimits::forName] ne ""} {
-        set preset [::enginelimits::forName [lindex $enginecfg 0]]
-    }
-    set lim [::review::passLimits [all] $preset]
+    set mpv [dict get $defaults mpv]
+    if {![string is integer -strict $mpv] || $mpv < 2} { set mpv 2 }
+    if {$mpv > $MAX_MPV} { set mpv $MAX_MPV }
+    set lim [::review::passLimits [::review::presetLimits $enginecfg]]
     # The pre-pass switch: config over the built-in default, and the config wins
     # even when the answer is "off". Nothing global is consulted - the row that
     # used to hold it is gone, so the only two answers are the preset's and the
@@ -458,17 +434,13 @@ proc ::review::switchValue {defaults key} {
     return $value
 }
 
-# Cross-field problems, for a dialog that wants to show them all at once.
+# Cross-field problems, for a dialog that wants to show them all at once. The
+# review no longer holds a MultiPV of its own, so there is no second column to
+# check var_lines against: ::reviewdriver::lines only ever yields as many lines
+# as the preset's MultiPV, and var_lines is the review's own ceiling under
+# them.
 proc ::review::problems {} {
-    set s [all]
-    set out {}
-    if {[dict get $s var_lines] > [dict get $s mpv]} {
-        lappend out "var_lines ([dict get $s var_lines]) exceeds mpv ([dict get $s mpv])"
-    }
-    if {[dict get $s var_lines] > 0 && [dict get $s mpv] < 2} {
-        lappend out "var_lines needs mpv of at least 2"
-    }
-    return $out
+    return {}
 }
 
 # Position index the engine pass starts at.
@@ -1054,7 +1026,9 @@ proc ::review::visitLine {map indices body} {
 proc ::review::setDiagramAt {map index on} {
     if {![string is integer -strict $index] || $index < 2} { return 0 }
     variable atResult
+    variable atRefused
     set atResult 0
+    set atRefused 0
     set r {}
     catch {
         set r [visitLine $map [list [expr {$index - 1}]] [list ::review::diagramNode $on]]
@@ -1068,10 +1042,19 @@ proc ::review::setDiagramAt {map index on} {
 # ply.
 proc ::review::diagramNode {on node} {
     variable atResult
+    variable atRefused
     set atResult 0
     if {[catch { sc_pos location } loc] || $loc != [dict get $node ply]} { return }
     if {$on} {
         set atResult [addNagIfAbsent D]
+        # addNagIfAbsent answers 1 for a write and 0 for a mark that was
+        # there already; a move with no room answers 1 too, so the move is
+        # read back rather than trusted.
+        if {$atResult && [lsearch -exact [::review::nags] D] < 0} {
+            # The attempt happened; the mark is not there: a refusal.
+            set atResult 0
+            set atRefused 1
+        }
     } else {
         set atResult [dropNag D]
     }
@@ -1125,6 +1108,60 @@ proc ::review::marksNode {index at node} {
     return
 }
 
+# How many marks the move before `index` can still take, and whether it already
+# carries the diagram. D is not `index`'s own mark: it belongs on the move
+# before, where the mistake was played from, so it competes for that move's
+# slots - which that move's own verdict has also been writing into.
+#
+# MAX_NAGS is 8 with a NUL sentinel (src/movetree.h), and Game::AddNag appends
+# only while nagCount + 1 < MAX_NAGS (src/game.cpp): seven are usable, so a move
+# carrying six has exactly one slot left. The replacements AddNag does in place
+# (a move mark over a move mark, a position mark over a position mark) need no
+# slot of their own.
+#
+# `free` is 0 when the line cannot be walked back to index-1 and for index 1 -
+# a line's first move has no move before it to put D on.
+proc ::review::roomAt {map index} {
+    set none [dict create free 0 diagram 0]
+    if {![string is integer -strict $index] || $index < 2} { return $none }
+    variable roomResult
+    set roomResult $none
+    set r {}
+    catch { set r [visitLine $map [list [expr {$index - 1}]] [list ::review::roomAtNode]] }
+    if {![dict exists $r restored] || [dict get $r restored] != 1} { return $none }
+    return $roomResult
+}
+
+# The body roomAt's walk runs with the cursor on the move before the node.
+proc ::review::roomAtNode {node} {
+    variable roomResult
+    if {[catch { sc_pos location } loc] || $loc != [dict get $node ply]} { return }
+    set marks {}
+    catch { set marks [nags] }
+    set free [expr {7 - [llength $marks]}]
+    if {$free < 0} { set free 0 }
+    set roomResult [dict create free $free \
+        diagram [expr {[lsearch -exact $marks D] >= 0}]]
+    return
+}
+
+# Does the diagram take the last mark the move before can give? Yes for a
+# mistake/blunder with diagrams on, when that move is not already carrying D and
+# has exactly one slot free.
+#
+# The two marks are on different moves - the assessment stays on the verdict's
+# own move, whose slots are untouched - so this is a choice, not a capacity
+# squeeze: when the move before is down to one slot the review spends it on the
+# diagram, and leaves the assessment out. D is the mark the game cannot say in
+# words, while the assessment is the very score the [%eval] beside the verdict
+# already shows, so of the two the diagram is the one worth its slot.
+proc ::review::diagramTakesLastSlot {label diagram free hasD} {
+    if {!$diagram} { return 0 }
+    if {$label ne "mistake" && $label ne "blunder"} { return 0 }
+    if {$hasD} { return 0 }
+    return [expr {$free == 1}]
+}
+
 # When the Move Comment button may write.
 #
 # The current analysis may be shallower than a review, and a comment written
@@ -1135,7 +1172,11 @@ proc ::review::marksNode {index at node} {
 proc ::review::moveCommentPlan {depth_now {depth ""}} {
     set s [all]
     set target $depth
-    if {$target eq ""} { set target [dict get $s depth] }
+    # The depth a comment has to agree with is the pass's, and the pass's is the
+    # engine preset's (::review::passLimits). A caller that knows the preset
+    # passes its depth in; one that does not gets the unconfigured depth, the same
+    # answer ::review::effective would give a preset with no Limits.
+    if {$target eq ""} { set target [dict get [::review::passLimits {}] depth] }
     if {![dict get $s move_comment_wait]} { return now }
     if {$depth_now ne "" && [string is integer -strict $depth_now] && $depth_now >= $target} {
         return now
@@ -1332,6 +1373,144 @@ proc ::review::setDiagram {ply on} {
         return [::review::addNagIfAbsent D]
     }
     return [::review::dropNag D]
+}
+
+# Is the diagram on the move before `ply`? The read-back a writer makes after
+# ::review::setDiagram: D is append-only and AddNag has a fixed capacity, so a
+# refused diagram is told from one that was already there by reading it back.
+# The cursor is left on the move the mark belongs to, as setDiagram leaves it.
+proc ::review::hasDiagram {ply} {
+    if {![string is integer -strict $ply] || $ply < 2} { return 0 }
+    if {[catch { sc_move ply [expr {$ply - 1}] }]} { return 0 }
+    return [expr {[lsearch -exact [::review::nags] D] >= 0}]
+}
+
+# ── the write order, in one place ───────────────────────────────────────────
+#
+# The two marks a verdict carries, decided before either is written:
+#
+#   nag     the move mark the label implies ("" for best/good/excellent)
+#   assess  the position assessment, from the same score the [%eval] shows
+#           ("" when the pass had no score, so a mark cannot disagree with the
+#           number in the comment); a quiet verdict carries none
+#
+# A writer that has to plan around the marks - to know which slot the diagram
+# takes, or whether the exercise applies - asks this instead of re-deriving
+# them, so the mapping from verdict to marks exists once.
+proc ::review::markSet {label eval_cp} {
+    set nag [nagForLabel $label]
+    set assess ""
+    if {$nag ne ""} { set assess [assessmentNag $eval_cp] }
+    return [dict create nag $nag assess $assess]
+}
+
+# ::review::applyMarks is the single implementation of the order a review writes
+# a move's marks in, most important first:
+#
+#   1. D, the diagram request - reserved and placed first. It is append-only (it
+#      never replaces a mark) and it is the one the game cannot say in words,
+#      so where the move before can give only one slot the diagram takes it.
+#   2. The move mark (!!, ??, !?, ...) - only when the move carries none of its
+#      own: AddNag replaces the first move mark in place, so a mark the user put
+#      there is never overwritten (::review::hasMoveNag).
+#   3. The assessment (=, +-, ...) - or nothing, when the diagram has taken the
+#      move-before's last slot; an assessment already on the move is then taken
+#      off, so a second run agrees with the first.
+#   4. The exercise nag - last, and a no-op when it would repeat the move mark
+#      already placed: its own writer finds the symbol there and adds only the
+#      flag and the difficulty comment.
+#
+# The whole set is decided before anything is written - ::review::markSet for
+# the two marks, then the caller's reservation - so a move that arrives full
+# loses its least important mark and never the one the rest was planned around:
+# a writer cannot write, then discover that the move is full.
+#
+# `label` and `eval_cp` are the verdict (::review::markSet reads them); `diagram`
+# is the review's diagram setting, used only together with -diagram. The acts
+# that are mechanism rather than order are the caller's, as command prefixes:
+#
+#   -diagram CMD       places D on the move before the verdict's; run first.
+#   -diagramCheck CMD  answers 1 when D is on its move; "" trusts the placement.
+#   -onMove CMD        puts the cursor back on the move being marked, after the
+#                      diagram step and before the marks.
+#   -exercise CMD      the exercise's own writer, run last.
+#   -where PREFIX      "ply 12" / "index 3": what every reason starts with.
+#   -reserve 0|1       1 when the diagram has the move-before's last mark, so
+#                      the assessment steps aside - ::review::diagramTakesLastSlot
+#                      or ::review::roomAt decided it, before this call.
+#   -marks DICT        the {nag ... assess ...} set the caller decided itself,
+#                      for a writer whose marks do not come from a label. The
+#                      classic annotate pass is that writer: its move mark is
+#                      the Informant drop ladder (::reviewannotate::nagForDrop),
+#                      which is not the label ladder on purpose - a two-pawn
+#                      drop is "??" even where the review's word is [Mistake] -
+#                      and it writes an assessment on moves that carry no mark.
+#                      Empty (the default) means ::review::markSet decides.
+#
+# Returns the reasons a mark did not fit, in the writers' own words ("ply 4: no
+# room for the = assessment"). A mark that did not fit is a warning, not a
+# refused move: the verdict comment and its [%eval] are in the game either way.
+# The cursor is left on the move being marked.
+proc ::review::applyMarks {label eval_cp diagram args} {
+    array set o {-where {} -reserve 0 -diagram {} -diagramCheck {} \
+        -onMove {} -exercise {} -marks {} -errorVar {}}
+    array set o $args
+    set where $o(-where)
+    set pre [expr {$where eq "" ? "" : "$where: "}]
+    set reasons {}
+    # Decide the whole set before writing anything. hasMoveNag reads the move the
+    # cursor stands on, which is why the caller leaves it on the verdict's move.
+    set marks $o(-marks)
+    if {![dict size $marks]} { set marks [markSet $label $eval_cp] }
+    set nag [dict get $marks nag]
+    set assess [dict get $marks assess]
+    set writeNag [expr {$nag ne "" && ![hasMoveNag]}]
+    set writeAssess [expr {$assess ne "" && !$o(-reserve)}]
+    # 1. The diagram, first and append-only.
+    if {$diagram && $o(-diagram) ne ""} {
+        catch { {*}$o(-diagram) }
+        if {$o(-diagramCheck) ne ""} {
+            if {[catch {{*}$o(-diagramCheck)} placed]} { set placed 0 }
+            if {!$placed} {
+                lappend reasons "${pre}no room for the diagram mark"
+            }
+        }
+    }
+    if {$o(-onMove) ne ""} { catch { {*}$o(-onMove) } }
+    # 2. The move mark.
+    if {$writeNag} {
+        catch { addNagIfAbsent $nag }
+        if {[lsearch -exact [nags] $nag] < 0} {
+            lappend reasons "${pre}no room for the $nag mark"
+        }
+    }
+    # 3. The assessment, or nothing where the diagram has the last slot.
+    if {$writeAssess} {
+        catch { setAssessment $assess }
+        if {[lsearch -exact [nags] $assess] < 0} {
+            lappend reasons "${pre}no room for the $assess assessment"
+        }
+    } else {
+        catch { dropAssessment }
+        if {$assess ne ""} {
+            lappend reasons "${pre}the diagram took the last mark, $assess left out"
+        }
+    }
+    # 4. The exercise, last. A writer that throws is a failure, not a mark the
+    # move had no room for, so it goes to the caller's own error list when one
+    # was named: only the capacity misses above are warnings, and a pass that
+    # files a real write failure as a warning counts the move as written.
+    if {$o(-exercise) ne ""} {
+        if {[catch { {*}$o(-exercise) } ex]} {
+            if {$o(-errorVar) ne ""} {
+                upvar 1 $o(-errorVar) failedReasons
+                lappend failedReasons "${pre}$ex"
+            } else {
+                lappend reasons "${pre}$ex"
+            }
+        }
+    }
+    return $reasons
 }
 
 # The comment a move carries: our label, then the evaluation as [%eval] so the
@@ -1616,11 +1795,26 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
     # once, walks, and restores it: this proc takes no save of its own, because
     # cursorSave leaves the board on the base ply and a save taken here would be
     # the wrong position for the walk to put back.
+    #
+    # Whether the diagram takes the move-before's last mark is decided here,
+    # before phase 1 writes the assessment: the marks are phase 1's (this node)
+    # and phase 2's (the move before), so the reservation has to be settled
+    # before phase 1 writes anything. `diagram` is read once and phase 2 reuses
+    # it.
+    set diagram 0
+    catch { set diagram [::review::get diagram] }
+    set reserve 0
+    if {$diagram && $index >= 2 &&
+            ($label eq "mistake" || $label eq "blunder")} {
+        set room [roomAt $map $index]
+        set reserve [diagramTakesLastSlot $label $diagram \
+            [dict get $room free] [dict get $room diagram]]
+    }
     set r {}
     set exact 1
     if {[catch {
         set r [visitLine $map [list $index] \
-            [list ::review::writeNodeVerdict $label $eval_cp]]
+            [list ::review::writeNodeVerdict $label $eval_cp $reserve]]
     } err]} {
         lappend out "index $index: $err"
         set exact 0
@@ -1632,11 +1826,15 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
     # what setDiagramAt answers for a diagram that is already there, so its
     # answer cannot tell a refusal from a mark that was ours already: it is not
     # read as one.
-    set diagram 0
-    catch { set diagram [::review::get diagram] }
     if {$exact && $diagram && $index >= 2 &&
             ($label eq "mistake" || $label eq "blunder")} {
         catch { setDiagramAt $map $index 1 }
+        # A move before the verdict that is down to its last mark refuses the
+        # diagram, and a missing D nobody is told about is the defect this
+        # ordering exists to prevent.
+        if {[set ::review::atRefused]} {
+            lappend nodeReasons "index $index: no room for the diagram mark"
+        }
     }
     # 3. The alternatives, from the position before the move. Last, because an
     # insertion renumbers the siblings at that branch point and every walk to the
@@ -1658,7 +1856,12 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
 # the main-line writer writes, then the marks the driver keeps beside it. A
 # refusal is a reason in ::review::nodeReasons, never an exception - an
 # exception aborts the walk.
-proc ::review::writeNodeVerdict {label eval_cp node} {
+#
+# `reserve` says the diagram has the move-before's last mark (::review::roomAt
+# and ::review::diagramTakesLastSlot decided it): the assessment then stays off
+# this node, and the reason says so in the driver's own words so a reader sees a
+# choice rather than a full move.
+proc ::review::writeNodeVerdict {label eval_cp reserve node} {
     variable nodeReasons
     # stripReviewTokens is the review's own strip: it takes our label, in the
     # language it was written in, and the [%eval] beside it, and keeps the
@@ -1669,28 +1872,19 @@ proc ::review::writeNodeVerdict {label eval_cp node} {
         [stripReviewTokens [sc_pos getComment]] \
         [::commentcolors::wrapReview [commentText $label $eval_cp]]]
     set i [dict get $node index]
-    # A move mark the user put there is theirs: AddNag replaces it in place, so
-    # ours is written only when the move has none. AddNag has a fixed capacity
-    # and sc_pos ignores its refusal, so the mark is read back.
-    set nag [nagForLabel $label]
-    if {$nag ne "" && ![hasMoveNag]} {
-        addNagIfAbsent $nag
-        if {[lsearch -exact [nags] $nag] < 0} {
-            lappend nodeReasons "index $i: no room for the $nag mark"
-        }
-    }
-    # The position assessment, from the same score the [%eval] shows. A quiet
-    # verdict carries none, and one already on the move would contradict the
-    # score just written.
-    set assess ""
-    if {$nag ne ""} { set assess [assessmentNag $eval_cp] }
-    if {$assess ne ""} {
-        setAssessment $assess
-        if {[lsearch -exact [nags] $assess] < 0} {
-            lappend nodeReasons "index $i: no room for the $assess assessment"
-        }
-    } else {
-        dropAssessment
+    # The marks the verdict promises, in ::review::applyMarks' one order: the
+    # move mark (a mark the user put there is theirs - AddNag replaces it in
+    # place), the assessment, and the reason when the diagram has taken the
+    # last slot the move before can give. A refusal is a reason here, never an
+    # exception: an exception aborts the walk.
+    #
+    # The diagram's own placement is phase 2's, not this one: it is addressed by
+    # the line map (::review::setDiagramAt) and only after the walk above has
+    # landed exactly where the map says. `reserve` says the reservation was made
+    # for it, which is what keeps the assessment off this node.
+    foreach why [applyMarks $label $eval_cp 0 \
+        -where "index $i" -reserve $reserve] {
+        lappend nodeReasons $why
     }
     return
 }

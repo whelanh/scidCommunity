@@ -469,13 +469,32 @@ byte game_parseNag(std::pair<const char *, const char *> strview) {
   return 0;
 }
 
+bool Game::CanAddNag(byte nag) const {
+  const moveT *m = CurrentMove->prev;
+  if (nag == 0) { /* Nags cannot be zero! */
+    return false;
+  }
+  if (nag >= 1 && nag <= 6)
+    for (int i = 0; i < m->nagCount; i++)
+      if (m->nags[i] >= 1 && m->nags[i] <= 6) {
+        return true;
+      }
+  if (nag >= 10 && nag <= 21)
+    for (int i = 0; i < m->nagCount; i++)
+      if (m->nags[i] >= 10 && m->nags[i] <= 21) {
+        return true;
+      }
+  // Only an append needs a free slot; the replacements above do not.
+  return m->nagCount + 1 < MAX_NAGS;
+}
+
 errorT Game::AddNag(byte nag) {
   moveT *m = CurrentMove->prev;
-  if (m->nagCount + 1 >= MAX_NAGS) {
-    return ERROR_GameFull;
-  }
   if (nag == 0) { /* Nags cannot be zero! */
     return OK;
+  }
+  if (!CanAddNag(nag)) {
+    return ERROR_GameFull;
   }
   // If it is a move nag replace an existing
   if (nag >= 1 && nag <= 6)
@@ -491,6 +510,10 @@ errorT Game::AddNag(byte nag) {
         m->nags[i] = nag;
         return OK;
       }
+  // Only an append needs a free slot; the replacements above do not.
+  if (m->nagCount + 1 >= MAX_NAGS) {
+    return ERROR_GameFull;
+  }
   if (nag >= 1 && nag <= 6) {
     // Put Move Nags at the beginning
     for (int i = m->nagCount; i > 0; i--)
@@ -503,7 +526,7 @@ errorT Game::AddNag(byte nag) {
   return OK;
 }
 
-errorT Game::RemoveNag(bool isMoveNag) {
+bool Game::RemoveNag(bool isMoveNag) {
   moveT *m = CurrentMove->prev;
   if (isMoveNag) {
     for (int i = 0; i < m->nagCount; i++)
@@ -512,7 +535,7 @@ errorT Game::RemoveNag(bool isMoveNag) {
         for (int j = i; j < m->nagCount; j++)
           m->nags[j] = m->nags[j + 1];
         m->nags[m->nagCount] = 0;
-        return OK;
+        return true;
       }
   } else {
     for (int i = 0; i < m->nagCount; i++)
@@ -521,10 +544,10 @@ errorT Game::RemoveNag(bool isMoveNag) {
         for (int j = i; j < m->nagCount; j++)
           m->nags[j] = m->nags[j + 1];
         m->nags[m->nagCount] = 0;
-        return OK;
+        return true;
       }
   }
-  return OK;
+  return false;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -2175,6 +2198,44 @@ void Game::WriteComment(TextBuffer *tb, const char *preStr, const char *comment,
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// Game::WriteDiagram():
+//      Writes the diagram for the position after the current move. HTML and
+//      Color formats write the marker their renderer understands; plain PGN
+//      writes an ASCII board wrapped in a comment, so the game still
+//      re-imports. A plain diagram is skipped when the move is already inside
+//      an open comment: a nested "{" would end that comment at the first "}".
+//
+void Game::WriteDiagram(TextBuffer *tb, bool inComment) {
+  if (IsColorFormat()) {
+    tb->PrintString("<board>");
+    return;
+  }
+  MoveForward();
+  DString dstr;
+  bool keepNewlines = false;
+  if (IsHtmlFormat()) {
+    CurrentPos->DumpHtmlBoard(&dstr, HtmlStyle, nullptr);
+  } else if (IsPlainFormat() && !inComment &&
+             (PgnStyle & PGN_STYLE_DIAGRAM)) {
+    dstr.Append("{\n");
+    CurrentPos->DumpPlainBoard(&dstr);
+    dstr.Append("}\n");
+    keepNewlines = true;
+  }
+  MoveBackup();
+  if (!keepNewlines) {
+    tb->PrintString(dstr.Data());
+    return;
+  }
+  // The caller may have asked for newlines to become spaces (a text widget
+  // does its own wrapping); a board written that way is one unreadable line.
+  bool newlinesToSpaces = tb->GetNewlinesToSpaces();
+  tb->NewlinesToSpaces(false);
+  tb->PrintString(dstr.Data());
+  tb->NewlinesToSpaces(newlinesToSpaces);
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Game::WriteMoveList():
 //      Write the moves, variations and comments in PGN notation.
 //      Recursive; calls itself to write variations.
@@ -2207,6 +2268,9 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
     printDiagrams = PgnStyle & PGN_STYLE_DIAGRAM;
   }
   if (IsPlainFormat()) {
+    // HTML draws a diagram for every D (see above); plain PGN does so only
+    // when the export asks for it, since a board is not part of the notation.
+    printDiagrams = PgnStyle & PGN_STYLE_DIAGRAM;
     // The PGN export format forbids tab characters (spec section 4.2), so
     // the column style lines up its columns with spaces instead.
     startColumn = "";
@@ -2462,17 +2526,9 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
         if (IsHtmlFormat() && VarDepth == 0) {
           tb->PrintString("</b>");
         }
-        if (IsColorFormat()) {
-          tb->PrintString("<board>");
-        } else {
-          MoveForward();
-          std::unique_ptr<DString> dstr = std::make_unique<DString>();
-          if (IsHtmlFormat()) {
-            CurrentPos->DumpHtmlBoard(dstr.get(), HtmlStyle, nullptr);
-          }
-          MoveBackup();
-          tb->PrintString(dstr->Data());
-        }
+        // A D move: the diagram (if any) goes after the NAGs, before the
+        // move's own comment.
+        WriteDiagram(tb, inComment);
         if (IsHtmlFormat() && VarDepth == 0) {
           tb->PrintString("<b>");
         }
@@ -2539,18 +2595,8 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
           tb->PrintSpace();
         }
         if (printDiagrams && strIsPrefix("#", comment)) {
-          if (IsColorFormat()) {
-            tb->PrintString("<board>");
-          } else {
-            MoveForward();
-            DString *dstr = new DString;
-            if (IsHtmlFormat()) {
-              CurrentPos->DumpHtmlBoard(dstr, HtmlStyle, nullptr);
-            }
-            MoveBackup();
-            tb->PrintString(dstr->Data());
-            delete dstr;
-          }
+          // A comment that starts with "#" asks for the diagram here too.
+          WriteDiagram(tb, inComment);
         }
         if (IsHtmlFormat() && VarDepth == 0) {
           tb->PrintString("</dl><b>");

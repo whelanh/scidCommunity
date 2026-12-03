@@ -40,12 +40,15 @@ Limits belong to the preset, not to the window and not to Scid globally, so the
 same engine can be browsed at `movetime 100` under one preset and searched to
 `depth 66` under another.
 
-A **review pass** reads the same two numbers, and reads them the other way round:
-the preset may only *deepen* a pass (the review's `depth` is a floor a shallower
-preset cannot lower), while its `movetime` is a *ceiling* that applies only when
-`::review::movetime` is unset (0). Setting a time cap in Review Settings replaces
-the preset's rather than being combined with it. `::review::passLimits` owns that
-table for every caller, so a pass cannot run on a bound the dialog never showed.
+A **review pass** reads the same two numbers, and reads them as the only source:
+the preset's `Limits.depth` is the depth a pass searches, and its `Limits.movetime`
+is the time cap, exactly as they are for the preset's own searches. The review
+keeps no copy of either — a depth of its own would be a second number for the same
+search, and a deeper preset used to silently deepen a shallow review. A preset
+that states no depth gets `::review::REVIEW_DEPTH` (18), because `go infinite` is
+not a review; one that states no cap is uncapped. `::review::passLimits` resolves
+the pair for every caller, so a pass cannot run on a bound nothing else shows, and
+Review Settings displays the answer read-only.
 
 The engine window's depth and time entries read and write the limits of the
 preset it is showing. Editing them saves `engines.dat` immediately; there is no

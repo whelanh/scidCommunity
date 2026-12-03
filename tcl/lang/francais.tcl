@@ -1274,6 +1274,9 @@ translate F EngineList {Configurer les moteurs}
 translate F EngineName {Nom}
 translate F EngineCmd {Commande}
 translate F EngineArgs {Paramètres}
+translate F EngineLimits {Limites}
+translate F EngineLimitsHint {Laisser un champ vide pour ne pas limiter.}
+translate F EngineLimitsInvalid {La profondeur doit être 1-500 et le plafond de temps 1-3600000 ms ; laissez un champ vide pour ne pas limiter.}
 translate F EngineDir {Dossier}
 translate F EngineElo {Elo}
 translate F EngineTime {Date}
@@ -1575,6 +1578,7 @@ translate F NewSubmenu "Nouveau sous-menu"
 
 # Comment editor:
 translate F AnnotationSymbols {Symboles d'annotation:}
+translate F NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate F Comment {Commentaire:}
 translate F Format {Format}
 translate F Bold {Gras}
@@ -2703,3 +2707,6 @@ set tips(F) {
     Les fenêtres peuvent être ancrées en cochant l'entrée correspondante dans le menu Options. Les onglets peuvent être glissés et déposés d'un bloc-notes à un autre et disposés en cliquant avec le bouton droit sur le widget d'onglets.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate F NagLimitReached {This move already carries the maximum number of annotation symbols}

@@ -62,6 +62,12 @@ assessment already on it is taken off, so a first and a second pass agree and th
 symbols point at the moves worth looking at. The same holds for a
 `D` on the move before a mistake or blunder: it is treated as the review's
 whether or not the review wrote it, because a NAG carries no owner.
+Game Review writes a move's marks in one order, most important first — the `D`
+diagram, the move mark, the assessment, then the exercise flag — so a move that
+arrives already full (Scid holds seven) loses the last mark it asked for rather
+than the one the rest of the verdict was planned around. What did not fit is
+reported as a warning beside the pass, never as a failed move: the label, the
+`[%eval]` and the variations are in the game either way.
 The board is back where the user left it when the pass ends.
 
 **The line the cursor is on.** On the main line the press is what it always was:
@@ -106,32 +112,37 @@ line is judged, and a prefix node already written `[Book]` counts as labelled.
 Move Comment ignores the book: it judges the move it was asked
 about, whichever opening it belongs to.
 
-Depth and MultiPV are **not** settings of the review dialog: they come from
-`::review::effective`, where the engine preset wins `Threads`, `Hash` and a
-higher `MultiPV`, and the review's own depth is a floor a shallower preset cannot
-lower. The Cloud pre-pass switch is the preset's too: `::review::effective` hands
-the pass the config's own answer, or the built-in default (on) for a config that
-says nothing.
+**Lines, depth and the time cap are the engine preset's.** They are not settings
+of the review dialog: `::review::effective` reads them from the preset the pass
+runs on — its `UCIoptions` `MultiPV` and its `Limits` — so the window's own
+searches and every pass ask the same engine for the same numbers, and a number
+the dialog shows cannot disagree with the number searched. `MultiPV` is floored
+at 2 (a verdict without a second line cannot tell a mistake from the only move
+available) and capped at 5, the widest the review's own controls go; `Threads` and
+`Hash` are the preset's, capped at `::review::MAX_PASS_THREADS` and
+`::review::MAX_PASS_HASH` because the pass is a second engine process beside the
+window's own. The Cloud pre-pass switch is the preset's too:
+`::review::effective` hands the pass the config's own answer, or the built-in
+default (on) for a config that says nothing.
 
-**The time cap** is the other way round. `::review::movetime` (milliseconds, 0 =
-none) is a ceiling on one position's search, and `::review::passLimits` decides
-which cap a pass runs under: the review's own value when it has one, otherwise
-the preset's `Limits.movetime`, otherwise none — never the smaller of the two.
-So a preset's cap reaches every pass, and setting one in Review Settings replaces
-it rather than tightening or loosening it by arithmetic nobody can predict. Both
-numbers go to the engine in one `go depth N movetime M` built by
-`::enginelimits::goLimits`, the same helper the engine window's own search uses.
+**What a pass searches when the preset states nothing.** A preset with no
+`Limits.depth` would be `go infinite`, so `::review::REVIEW_DEPTH` (18) is what
+an unconfigured preset gets — one answer for every caller, and still not a
+setting. A preset that states no `Limits.movetime` gets no time cap. The two
+numbers reach the engine in one `go depth N movetime M` built by
+`::enginelimits::goLimits`, the same helper the engine window's own search uses,
+and `::review::passLimits` is the one place the pair is resolved.
 
 **Under a time cap the depth is not a floor.** The engine stops at whichever
-comes first, so a capped pass can finish shallower than `::review::depth`, and a
-verdict then rests on a shallower search than the setting promised. That is the
-trade the cap asks for, and it is why the cap is off by default.
+comes first, so a capped pass can finish shallower than the preset's depth, and a
+verdict then rests on the shallower search. That is the trade the cap asks for.
 
-**One setting, one surface.** The time cap is set in Review Settings — the only
-surface that sets the review's *own* cap since #437 deleted the legacy annotate
-dialog; a preset that carries `Limits.movetime` still supplies the fallback when
-no cap is set. Every pass reads `::review::passLimits`, so a cap set here reaches
-Game Review, Move Comment and Batch annotate.
+**One owner, one surface.** Lines, depth and the time cap change where the preset
+is: `MultiPV` in the engine window's own controls and the preset's `Limits` in
+Configure Engines. Review Settings shows what the pass will use in one read-only
+note under its fields — `Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine
+preset)` — and has no row that could override it. Every pass (Game Review, Move
+Comment, Batch annotate, rapid annotate) reads the same `::review::effective`.
 
 **A bound never displaces a verdict.** A capped search can report a MultiPV slot
 as `lowerbound`/`upperbound` at the depth it had reached and only then finish the
@@ -161,9 +172,9 @@ When it may start is `::review::moveCommentPlan`:
 - with `move_comment_wait` on (the default) the comment has to be the one a
   review would have written, so a shallower analysis is not good enough: the pass
   searches at the review's depth instead. That depth is the *effective* one
-  (`::review::effective`): an engine preset with its own deeper limit raises it, so
-  a review and a one-move comment of the same position cannot disagree at two
-  depths;
+  (`::review::effective`) — the engine preset's `Limits.depth`, or
+  `::review::REVIEW_DEPTH` when the preset states none — so a review and a
+  one-move comment of the same position cannot disagree at two depths;
 - with `move_comment_wait` off, whatever the window's own analysis has already
   reached is good enough and is the depth searched — the depth shown in the bar's
   depth box is the depth used.
@@ -175,7 +186,7 @@ no entry, and that is "nothing yet", not "depth 0".
 
 The wait is **depth-based even when the pass is capped**: `movetime` bounds the
 pass, not what a comment has to reach. A capped comment therefore writes the
-verdict the capped search actually produced — shallower than `::review::depth` if
+verdict the capped search actually produced — shallower than the preset's depth if
 the cap bit — instead of waiting for a depth the cap will never allow.
 
 ## What's the threat? — the position, asked of the engine
@@ -191,7 +202,7 @@ the `<menu>What's the threat?</menu>` help page under **W**.
 The answer comes from the position, not from a model:
 
 - one short search on a connection of its own — `::engineNoWin` opens it, one
-  `Go` asks for `position fen …` with `MultiPV 1`, depth 14 and the review's time
+  `Go` asks for `position fen …` with `MultiPV 1`, depth 14 and the preset's time
   cap as the ceiling. The connection is given the review pass's thread and hash
   budget, not the preset's full reservation: it is a second engine process. A
   `NewGame` carries the game's variant before the `Go`, so a Chess960 position is
@@ -202,7 +213,7 @@ The answer comes from the position, not from a model:
   event turn later. That is the path #422 item 1 fixed (#423): `::engine::reply`
   captures its channel before it runs a callback and stops when the callback has
   closed it, so a one-shot connection can close where the answer arrives. A
-  timer (30 s, or the review's time cap plus 15 s when that is longer) and a
+  timer (30 s, or the preset's time cap plus 15 s when that is longer) and a
   disconnect close it the same way, and the job is cleared
   before the close, so exactly one close happens;
 - the move is named in **SAN** (`sc_pos coordToSAN`, the same command
@@ -245,14 +256,13 @@ did not mean.
 
 ## Review Settings
 
-**Review Settings** opens twelve rows and the verifier engine:
+**Review Settings** opens nine rows and the verifier engine. Lines, depth and the
+time cap are not among them: they are the engine preset's, and the note under the
+fields says which numbers the pass will use.
 
 | Row | Setting | Range |
 | --- | --- | --- |
-| Lines | `mpv` | 1–5 |
-| Depth | `depth` | 6–60 |
-| Time cap (ms) | `movetime` | 0–3600000 (0 = no cap of the review's own) |
-| Variations to write | `var_lines` | 0–`mpv` (default 1) |
+| Variations to write | `var_lines` | 0–5; never more than the preset's `MultiPV` (default 1) |
 | Variation margin (cp) | `var_cp` | 0–500 |
 | Wait for the review depth | `move_comment_wait` | 0–1 |
 | Diagram | `diagram` | 0–1 |
@@ -271,13 +281,14 @@ on). An `engines.dat` that says nothing about it needs no migration; a global
 `cloud_eval` saved by an older version is dropped, and the per-config default (on)
 governs from then on.
 
-The time cap sits beside Depth because it bounds the same thing. A value of 0
-means the review sets no cap of its own, and the row then shows the preset's, as
-`1500 ms (from engine preset)`. The note reads the preset's own
-`Limits.movetime` — never `::review::effective`, which keeps a review cap that is
-still saved: with 200 ms saved beside a preset's 900, a box at 0 is the edit that
-clears the saved cap, so the note says 900. The note disappears the moment a value
-of its own is typed.
+What the pass will spend is shown on one read-only note under the fields, from
+`::review::effective`: `Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine
+preset)`. The thread and hash figures are already the pass's share
+(`::review::MAX_PASS_THREADS`/`MAX_PASS_HASH`), so the note never promises a
+preset's full reservation to a second process; the depth is the preset's
+`Limits.depth`, or `::review::REVIEW_DEPTH` when the preset states none. Change
+any of them in the engine window's own controls (Lines) or in the preset's Limits
+in Configure Engines, and the note follows the next time the dialog opens.
 
 A variation is written only where the verdict says a better move existed —
 `mistake`, `blunder` and `miss` — so the default of 1 gives a game a handful of
@@ -364,7 +375,7 @@ read-only, under the rows, as `Threads 8, Hash 256 MB (from engine preset)`.
 A second place to set them is a second place to get them wrong, and the window's
 own controls already write the preset.
 
-The pass is bounded to at most 8 threads and 512 MB of hash
+The pass is bounded to at most 8 threads and 2048 MB of hash
 (`::review::MAX_PASS_THREADS`, `MAX_PASS_HASH`), and a preset asking for less
 keeps what it asks for. The reason is that the pass is a *second* engine process:
 the preset's reservation is allocated a second time beside the window's own
@@ -489,6 +500,17 @@ including while the verifier is searching, which counts as part of the run.
 That keeps the search and the write apart for the reason they always were:
 writing mid-pass re-enters the engine window from an open engine, which makes the
 main-line snapshot non-authoritative.
+
+Every way a run ends — finished, failed, or cancelled at any of the three points
+Cancel can land (the search, the verifier wait, the verification in flight) —
+goes through `::reviewdriver::endRun`: the progress job is closed, the cursor
+comes back when the game is still the pass's, the board is told the game changed,
+and the caller's completion hook fires. That board notice is the app's one signal
+into `::enginewin::reviewRefreshAll`, so it is also what hands the engine window
+back when the pane's Cancel stops a review: the status line empties and the Cancel
+button goes disabled in that same turn, and a new review can be started from the
+window. A finished run announces exactly once — the write phase does not send a
+notice of its own.
 
 An engine variation carries the engine's name as a plain comment on its **first
 move** (`Stockfish 16`), so a variation the reader adds later can be told from
@@ -845,12 +867,12 @@ plain-text form.
 | `tcl/tools/review_prose.tcl` | `::reviewprose` — the queue: one request at a time through `::auto_comment::queryAsync`, cache-keyed, with progress, cancel and a failed request dropped. Two callers: the review's coach prompts and the threat probe's one sentence |
 | `tcl/tools/review_threat.tcl` | `::reviewthreat` — "What's the threat?": `sideName`, `san`, `threatClauses`, `forcing`, `answer`, `factsBlock`, `prompt`, `search` (one shot, connection `reviewThreat`), `block`, `stripOwn`, `write` (the move comment, cursor restored), `prose`, `spoken`, `ready`, `ask`. Writes one line into the move's comment |
 | `tcl/windows/engine.tcl` | the review icons, the status line, the settings dialog (guarded glue), and `::enginewin::threat` (the window's preset) |
-| `tests/tcl/review_settings_dialog.tcl` | 71 checks: under Tk: the dialog builds, has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the time cap's row shows the preset's cap and drops the note, the on/off rows are checkboxes, the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20, `Coach settings…` opens a window of its own from a dialog that holds no grab, and both traces are removed when the dialog closes |
-| `tests/tcl/engine_review_options_tk.tcl` | 59 checks: under Tk, the engine options panel: the review's row is drawn after the engine's own options with its translated label, a handshake carries a config's value across instead of wiping it, ticking the switch stores it in element 8 and sends the engine nothing, `::enginecfg::save` writes `{cloud_eval false}` into engines.dat and writes nothing for a switch left on, a reopen with a fresh handshake still shows it off, two configs keep two answers, "Reset Options" puts it back on without a SetOptions for it and repaints the row — turning the Reset button off when nothing is left away from its default — and a click on the switch itself settles that button and the label's changed-mark both ways |
-| `tests/tcl/review_ui.tcl` | 258 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the time cap's note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
+| `tests/tcl/review_settings_dialog.tcl` | 72 checks: under Tk: the dialog builds, has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 8 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes, the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20, `Coach settings…` opens a window of its own from a dialog that holds no grab, and both traces are removed when the dialog closes |
+| `tests/tcl/engine_review_options_tk.tcl` | 68 checks: under Tk, the engine options panel: the review's row is drawn after the engine's own options with its translated label, a handshake carries a config's value across instead of wiping it, ticking the switch stores it in element 8 and sends the engine nothing, `::enginecfg::save` writes `{cloud_eval false}` into engines.dat and writes nothing for a switch left on, a reopen with a fresh handshake still shows it off, two configs keep two answers, "Reset Options" puts it back on without a SetOptions for it and repaints the row — turning the Reset button off when nothing is left away from its default — and a click on the switch itself settles that button and the label's changed-mark both ways |
+| `tests/tcl/review_ui.tcl` | 235 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
 | `tests/tcl/review_marks.tcl` | 54 checks: the two marks the review writer asks for - the T flag, the difficulty ladder and the "****D" comment on a puzzle's move, the Annotator tag's opening entry at the ply the book ended, the window Review Settings asks for, a quote escaping the tag, a re-run replacing rather than stacking, and a pass that never left the book writing nothing |
 | `tests/tcl/review_toolbar.tcl` | 43 checks: the five review icons use `::icon::` names and exist in icons_light and icons_dark at 24×24, the whole engine toolbar uses `::icon::` images, the labels are tooltips rather than text, the stop icon is gridded only while a pass runs, a visible divider separates the review group from Config, the dark-theme cache matches `::icon::` names, and the threat button exists only when its command does and not in an embedded PGN viewer |
-| `tests/tcl/review_driver.tcl` | 517 checks: the pass against a stub engine, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
+| `tests/tcl/review_driver.tcl` | 674 checks: the pass against a stub engine, the note Review Settings prints is `::review::effective`'s own numbers (a big preset shown as the pass's 8 / 2048 MB share, the source named) with no lines/depth/cap copy left in the review's defaults or the dialog's setting list and the threads and hash in the note being the ones `configure` sent, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
 | `tests/tcl/review_cloud.tcl` | 148 checks: the comparison table (depth-only, the tie, `D > C > L`, and the strictly-deeper rule that decides when a reply may stop a search), the FEN replay a spec needs, mover-relative score and mate normalisation, the reply the verdict cannot use, a depth-only position the cloud covers with no `go` at all, a capped position where the deeper evaluation wins either way, a reply at the bound that does not cancel the search (fresh and cached) and one past it that does, a reply that never lands, a transport failure that stops the pass asking (including the empty-body shape a real outage produces) and a transport that will not start at all, the latch ending with the pass rather than the session, the engine going away with a held evaluation still naming its source, a 404 for a position Lichess holds nothing for being remembered, the no-curl fallback to the Tcl http package, the FEN-keyed cache across move counters, the per-config pre-pass switch and the variant both leaving the pass local, and the verifier's own pass asking the cloud nothing |
 | `tests/tcl/review_verify.tcl` | 66 checks: only Brilliant and Great are jobs, book skips them but a named ply does not, the second engine agreeing or disagreeing about the move and about a Great move's gap, a correction only ever moving down to Best, a miss never becoming a candidate, fail-closed answers (nothing, an empty result, no second line, a bound), a mate score, and the callers that decide to write — `runDone`, `finalize_game` and `commit` — each reaching the seam with its verifier and bounds and writing its answer, with an all-flat run changing nothing, a cancelled batch not writing, a Rapid Annotate commit refusing another database, the verifier start waiting for the old connection to close, Cancel before that idle start dropping the run, that cancellation finishing the progress job, and an answer from a previous batch writing nothing |
 | `tests/tcl/review_verify_engine.tcl` | 56 checks: the verifier driven through the driver's own queue against a stub second engine at the pass's depth and cap, two lines asked for, the disagreement demoting both labels, the agreement correcting nothing, a silent answer correcting nothing, an engine lost mid-search writing as unverified, Cancel dropping the search, the engine closed after the reply rather than inside it, the seam handing the search the pass's own depth and cap, two callers taking turns on the one connection, the analysis engine refusing to verify itself, cancelling a queued token, and no `vwait` anywhere in the verifier path |

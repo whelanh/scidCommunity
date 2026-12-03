@@ -1244,6 +1244,9 @@ translate d EngineList {Indstil skakmotorer}
 translate d EngineName {Navn}
 translate d EngineCmd {Kommando}
 translate d EngineArgs {Parametre}
+translate d EngineLimits {Grænser}
+translate d EngineLimitsHint {Tomt felt betyder ingen grænse.}
+translate d EngineLimitsInvalid {Dybden skal være 1-500 og tidsgrænsen 1-3600000 ms; et tomt felt betyder ingen grænse.}
 translate d EngineDir {Mappe}
 translate d EngineElo {Elo}
 translate d EngineTime {Dato}
@@ -1556,6 +1559,7 @@ translate d NewSubmenu {Ny undermenu}
 
 # Comment editor:
 translate d AnnotationSymbols {Kommentarsymboler:}
+translate d NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate d Comment {Kommentar:}
 translate d Format {Format}
 translate d Bold {Fed}
@@ -2587,4 +2591,7 @@ translate d CQLQueryHint {CQL-forespørgsel, f.eks. cql() mate eller cql(:gamenu
 translate d CQLQueryEmpty {Indtast en CQL-forespørgsel før søgningen.}
 translate d CQLSearchFailed {CQL-søgningen mislykkedes:}
 translate d CQLUnreadableGames {%d parti(er) kunne ikke læses}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate d NagLimitReached {This move already carries the maximum number of annotation symbols}
 }

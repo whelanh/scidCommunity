@@ -1272,6 +1272,9 @@ translate R EngineList {Настройка движков}
 translate R EngineName {Название}
 translate R EngineCmd {Команда}
 translate R EngineArgs {Параметры}
+translate R EngineLimits {Ограничения}
+translate R EngineLimitsHint {Пустое поле — без ограничения.}
+translate R EngineLimitsInvalid {Глубина должна быть 1-500, а ограничение времени 1-3600000 мс; пустое поле — без ограничения.}
 translate R EngineDir {Директория}
 translate R EngineElo {Эло}
 translate R EngineTime {Дата}
@@ -1583,6 +1586,7 @@ translate R NewSubmenu "Новое вложенное меню"
 
 # Comment editor:
 translate R AnnotationSymbols  {Символы аннотации:}
+translate R NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
 translate R Comment {Комментарии:}
 translate R Format {Формат}
 translate R Bold {Смелый}
@@ -2725,3 +2729,6 @@ set tips(R) {
     Windows можно закрепить, отметив соответствующий пункт в меню параметров. Вкладки можно перетаскивать из одного блокнота в другой и размещать их, щелкнув правой кнопкой мыши виджет вкладок.
   }
 }
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate R NagLimitReached {This move already carries the maximum number of annotation symbols}

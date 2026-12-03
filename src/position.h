@@ -275,6 +275,7 @@ public:
   void DumpHtmlBoard(DString *dstr, uint style, const char *dir) {
     DumpHtmlBoard(dstr, style, dir, false);
   }
+  void DumpPlainBoard(DString *dstr) const;
 
   // Copy, compare positions
   int Compare(Position *p);
