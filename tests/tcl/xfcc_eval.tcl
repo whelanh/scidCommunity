@@ -164,5 +164,5 @@ set ::boxes {}
 ::xfcceval::run lss LSS .lss
 checkEq "refused with message" [lindex $::boxes 0 1] noengine 
 
-puts "\n$checks checks, $fails failures"
+puts "\n$::checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

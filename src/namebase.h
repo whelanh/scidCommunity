@@ -113,6 +113,19 @@ public:
 		return names_[nt].size();
 	}
 
+	/// Approximate bytes held: every string with its slot, plus a lookup node.
+	/// The node estimate (three pointers, a colour and the 32-bit id) is
+	/// deliberately rough - this feeds a memory figure shown to the user.
+	size_t memory() const {
+		size_t res = 0;
+		for (auto const& names : names_) {
+			for (auto const& name : names) {
+				res += std::strlen(name.get()) + 1 + sizeof(void*) + 40;
+			}
+		}
+		return res;
+	}
+
 	/// DEPRECATED
 	/// Add a name (string) and its associated id to the NameBase.
 	/// Return false if the name or the id already exists: the NameBase object

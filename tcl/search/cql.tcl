@@ -172,7 +172,7 @@ proc ::search::cqlRun_ {w {new_filter 0}} {
 		}
 		# Name the database whenever the window is set to search more than one:
 		# a run that stops after the first still has to say which one it was.
-		if {$::search::dbase_($w) eq "all"} {
+		if {[llength $::search::dbase_($w)] > 1} {
 			set line "[::search::databaseName_ $db]: $line"
 		}
 		lappend lines $line

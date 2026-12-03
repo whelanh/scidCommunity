@@ -371,6 +371,7 @@ foreach ns {
   ::bookmarks
   ::edit
   ::game
+  ::dbselect
   ::search
   ::search::filter ::search::board ::search::header ::search::material
   ::windows
@@ -1174,6 +1175,7 @@ windows/pfinder.tcl
 windows/tourney.tcl
 windows/switcher.tcl
 windows/pgnviewer.tcl
+dbselect.tcl
 search/search.tcl
 search/board.tcl
 search/cql_kit.tcl

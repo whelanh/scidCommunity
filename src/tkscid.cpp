@@ -69,7 +69,10 @@ typedef int Tcl_Size;
 
 // TODO: delete
 extern scidBaseT *db;
-const int MAX_BASES = 9;
+/// The number of databases the Ctrl+1..9 shortcuts can address. The pool itself
+/// is not bounded by it: databases opened beyond this can be reached through the
+/// Switcher window and the Database menu.
+const int BASE_SHORTCUT_SLOTS = 9;
 /////////////////
 
 static Game *scratchGame = nullptr;       // "scratch" game for searches, etc.
@@ -5244,7 +5247,9 @@ int sc_info_limit(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     break;
 
   case LIM_BASES:
-    result = MAX_BASES;
+    // How many databases the Ctrl+digit shortcuts address, not a cap on how
+    // many can be open (the pool grows; see dbasepool.cpp).
+    result = BASE_SHORTCUT_SLOTS;
     break;
 
   case LIM_EPD:

@@ -37,11 +37,17 @@ proc ::win::createDialog {w {y 10}} { toplevel $w }
 proc ::setTitle {w title} { wm title $w $title }
 namespace eval ::file {}
 proc ::file::BaseName {id} { return "Base $id" }
-proc sc_base {command} {
+proc sc_base {command args} {
     switch -- $command {
-        current { return 1 }
-        list { return {1 12} }
-        default { error "Unexpected sc_base call: $command" }
+        current  { return 1 }
+        list     { return {1 12} }
+        filename { return "path[lindex $args 0]" }
+        inUse    { return 1 }
+        numGames { return 0 }
+        extra    { return {} }
+        memory   { return {index 0 names 0 filters 0 sortCaches 0 total 0} }
+        describe { error "not a database file" }
+        default  { error "Unexpected sc_base call: $command" }
     }
 }
 proc autoscrollBars {axis parent canvas} {
@@ -68,6 +74,15 @@ proc sc_filter {args} {
     return ""
 }
 
+# The search window builds its target with the shared selector.
+# options.store sets a default ONLY when the variable is not there: startup has
+# already restored the saved value by the time a module registers its own.
+proc ::options.store {varname {default ""}} {
+    if {![info exists $varname]} { set $varname $default }
+}
+namespace eval ::utils {}
+proc ::utils::thousands {n args} { return $n }
+source [file join $root tcl dbselect.tcl]
 source [file join $root tcl search search.tcl]
 source [file join $root tcl search board.tcl]
 
@@ -88,16 +103,82 @@ checkEq "mate not required by default" $::search::movesOptMate_ 0
 checkEq "the entry starts empty" $::search::movesOptText_ ""
 
 puts "\n== search target =="
-set box $w.refdb.lb
-checkEq "last database option is all open databases" [lindex [$box cget -values] end] SearchAllOpenDatabases
-$box current 2
-event generate $box <<ComboboxSelected>>
-checkEq "selecting all sets the search target" $::search::dbase_($w) all
-check "new-filter search is disabled for all databases" [$w.buttons.search_new instate disabled]
-check "ordinary search is enabled for all databases" [$w.buttons.search instate !disabled]
-$box current 1
-event generate $box <<ComboboxSelected>>
-checkEq "switching back selects the individual database" $::search::dbase_($w) 12
+check "the selector button is there" [winfo exists $w.refdb.choose]
+check "the summary says what the window searches" [expr {[$w.refdb.summary cget -text] ne ""}]
+checkEq "the window starts on one database" [llength $::search::dbase_($w)] 1
+check "new-filter search is enabled for one database" [$w.buttons.search_new instate !disabled]
+
+# Two databases: the target is a list, and "Search (new filter)" has no single
+# list to own the result.
+set ::search::target_($w) [dict create kind databases \
+    paths [list [::dbselect::PathOf 1] [::dbselect::PathOf 12]]]
+::search::targetChanged_ $w
+checkEq "two databases selected" [llength $::search::dbase_($w)] 2
+check "new-filter search is disabled for several databases" [$w.buttons.search_new instate disabled]
+check "ordinary search is enabled for several databases" [$w.buttons.search instate !disabled]
+
+# The button asks whether the window searches ONE database, not how many of them
+# are open: a target of one closed file has no open member, and a target of one
+# open plus one closed file has one - both are single selections.
+set ::search::target_($w) [dict create kind databases paths {path3}]
+::search::targetChanged_ $w
+checkEq "a single closed database has no open member" $::search::dbase_($w) ""
+check "still offers a new list" [$w.buttons.search_new instate !disabled]
+
+set ::search::target_($w) [dict create kind databases paths {path1 path3}]
+::search::targetChanged_ $w
+checkEq "one open member, two selected" [llength $::search::dbase_($w)] 1
+check "a second selected database disables the new list" \
+    [$w.buttons.search_new instate disabled]
+
+# A window that OPENS on a multi-database selection sets that button when it
+# finishes building: the member list is assigned before the trace exists.
+set fw .mtarget
+toplevel $fw
+frame $fw.buttons
+ttk::button $fw.buttons.search_new -text "new"
+set ::search::target_($fw) [dict create kind databases paths {path1 path3}]
+::search::addTargetFrame $fw
+update idletasks
+check "a window opened on several databases starts with the list disabled" \
+    [$fw.buttons.search_new instate disabled]
+destroy $fw
+
+puts "\n== the selector reports back to the window =="
+# The window used to be redrawn when the dialog opened, before anything was
+# chosen, so its summary was one choice stale and a cancel looked applied. The
+# selector now calls back on OK only.
+set summaryBefore [$w.refdb.summary cget -text]
+::search::ChooseTarget_ $w
+update idletasks
+check "the selector opens" [winfo exists .dbselect]
+checkEq "as a transient of the search window" [wm transient .dbselect] $w
+checkEq "the summary waits for OK" [$w.refdb.summary cget -text] $summaryBefore
+
+::dbselect::ClearSelection
+::dbselect::Toggle [::dbselect::CanonKey path1]
+::dbselect::Accept
+update idletasks
+checkEq "OK moves the window to the chosen database" $::search::dbase_($w) 1
+check "OK rewrites the summary" \
+    [expr {[$w.refdb.summary cget -text] ne $summaryBefore}]
+
+# A cancel leaves the window as it was.
+set summaryNow [$w.refdb.summary cget -text]
+::search::ChooseTarget_ $w
+update idletasks
+::dbselect::ClearSelection
+::dbselect::Toggle [::dbselect::CanonKey path12]
+destroy .dbselect
+update idletasks
+checkEq "a cancel changes nothing" $::search::dbase_($w) 1
+checkEq "and leaves the summary alone" [$w.refdb.summary cget -text] $summaryNow
+
+# Back to one database, which the rest of this harness searches.
+set ::search::target_($w) [dict create kind databases \
+    paths [list [::dbselect::PathOf 12]]]
+::search::targetChanged_ $w
+checkEq "one database selected again" $::search::dbase_($w) 12
 check "new-filter search is re-enabled for one database" [$w.buttons.search_new instate !disabled]
 
 puts "\n== a pasted line of notation becomes a move list =="
@@ -134,6 +215,26 @@ checkEq "either side again" $::search::movesOptSide_ wb
 checkEq "mate unticked again" $::search::movesOptMate_ 0
 
 destroy $w
+
+puts "\n== the comments search describes the whole selection =="
+# dbase_ holds the members that are open, which is not the selection: one open
+# database plus one closed file is still two databases to search.
+source [file join $root tcl search comments.tcl]
+set cw .cstatus
+toplevel $cw
+label $cw.status -text ""
+set ::search::comments::win $cw
+set ::search::target_($cw) [dict create kind databases paths {path1 path3}]
+set ::search::dbase_($cw) {1}
+::search::comments::describe
+checkEq "a mixed selection is described as a whole" [$cw.status cget -text] \
+    [::dbselect::Summary $::search::target_($cw)]
+set ::search::target_($cw) [dict create kind databases paths {path3}]
+set ::search::dbase_($cw) {}
+::search::comments::describe
+checkEq "a single closed database is named, not called unselected" \
+    [$cw.status cget -text] [::dbselect::Summary $::search::target_($cw)]
+destroy $cw
 
 puts ""
 if {$fails} {

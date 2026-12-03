@@ -35,6 +35,12 @@ jobs:
       - name: Subcommand abbreviations
         run: tclsh tests/tcl/subcommand_prefix.tcl
 
+      # The ICCF/LSS Evaluate pass: which games are searched, the engine limits
+      # it hands over, and a cancel or a lost engine ending it cleanly. The
+      # engine and the database are stubbed, so it needs tclsh only.
+      - name: ICCF/LSS evaluate pass
+        run: tclsh tests/tcl/xfcc_eval.tcl
+
       - name: Review toolbar icons
         run: tclsh tests/tcl/review_toolbar.tcl
 
@@ -392,6 +398,12 @@ jobs:
       - name: Search presets menu
         run: xvfb-run -a wish tests/tcl/search_presets_tk.tcl
 
+      # The database selector window: the rows and their open/not-open status,
+      # ticking a row, the footer's disabled OK, presets (prefilled name,
+      # replace, apply, delete) and the selection it writes back.
+      - name: Database selector window
+        run: xvfb-run -a wish tests/tcl/dbselect_tk.tcl
+
       # The Engine Window's PV display keeps one block per depth in a MultiPV
       # run (discussion #461): a dashed rule between blocks, the best line in
       # blue, the newest block refreshed in place. The single-PV display is
@@ -580,6 +592,12 @@ jobs:
 
       - name: Search all open databases
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_all_databases.tcl
+
+      # The database selector's model: the bases folder listing with the
+      # descriptions and game counts of databases that are not open, one row
+      # per file, the summary line, opening what a search needs and the presets.
+      - name: Database selector (model)
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/dbselect.tcl
 
       # The board screenshot again, against the binary's own game commands: the
       # marks must come out of a real comment and the badges out of the real

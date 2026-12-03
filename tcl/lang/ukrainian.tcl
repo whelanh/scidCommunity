@@ -1621,6 +1621,50 @@ translate Q BoardSearch {Пошук дошки}
 translate Q FilterOperation {Операція з поточним фільтром:}
 translate Q SearchAllOpenDatabases {Всі відкриті бази даних}
 translate Q SearchAllSkipped {Пошук зупинено після помилки. %d відкритих баз даних не шукали.}
+# ====== TODO To be translated ======
+translate Q SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate Q DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate Q SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate Q DBColumnName {Name}
+# ====== TODO To be translated ======
+translate Q DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate Q DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate Q DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate Q DBColumnFile {File}
+# ====== TODO To be translated ======
+translate Q DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate Q DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate Q DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate Q DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate Q DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate Q DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate Q DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate Q DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate Q DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate Q DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate Q DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate Q DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate Q DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate Q DBPresetDelete {Delete the preset "%s"?}
 translate Q SearchResultGone {Партія, з якої отримано цей результат, більше не міститься в цій базі.}
 translate Q FilterAnd {І (обмежити фільтр)}
 translate Q FilterOr {АБО (Додати до фільтра)}

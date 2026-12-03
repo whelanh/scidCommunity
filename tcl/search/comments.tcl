@@ -106,13 +106,30 @@ proc ::search::comments::Open {} {
 #   Says in the status line what the next search will run on.
 proc ::search::comments::describe {} {
     variable win
-    set db $::search::dbase_($win)
-    if {$db eq "all"} {
-        $win.status configure -text "Searching every open database's filter."
+    set paths [::search::targetPaths_ $win]
+    set dbs $::search::dbase_($win)
+    if {[llength $paths] == 0} {
+        $win.status configure -text [::tr DBSelectNone]
         return
     }
+    if {[llength $paths] > 1} {
+        # One open plus one closed is still two databases: the search opens the
+        # second and searches both, whatever the open-member list says.
+        if {[llength $dbs] == [llength $paths]} {
+            $win.status configure -text [format [::tr DBSelectSearchMany] [llength $paths]]
+        } else {
+            $win.status configure -text [::dbselect::Summary $::search::target_($win)]
+        }
+        return
+    }
+    if {[llength $dbs] == 0} {
+        # A single closed database: it is opened when the search runs.
+        $win.status configure -text [::dbselect::Summary $::search::target_($win)]
+        return
+    }
+    set db [lindex $dbs 0]
     if {[catch { lassign [sc_filter sizes $db dbfilter] n }]} {
-        $win.status configure -text "No database is open."
+        $win.status configure -text [::tr DBSelectNone]
         return
     }
     $win.status configure -text \
@@ -142,10 +159,17 @@ proc ::search::comments::Search {} {
 
     busyCursor .
     lassign [::search::runAllHits_ $win \
-        [list ::search::comments::options $text] -width 8] found searched
+        [list ::search::comments::options $text] -width 8] found searched failed
     unbusyCursor .
     # The dialog may have been closed while the search was running.
     if {![winfo exists $win]} { return }
+    # Nothing was searched - every file in the selection failed to open, and the
+    # dialog already named them. Keeping the rows avoids claiming "0 matching
+    # comments" for a run that never looked.
+    if {[llength $searched] == 0 && [llength $failed]} {
+        ::search::comments::describe
+        return
+    }
     # A failed or stopped search leaves the rows that are there: a Stop has no
     # message of its own, so the error code is what tells them apart.
     if {$::search::errorCode_($win) ne ""} {

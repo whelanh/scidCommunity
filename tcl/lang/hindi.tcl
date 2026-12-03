@@ -1620,6 +1620,50 @@ translate h BoardSearch {बोर्ड खोज}
 translate h FilterOperation {वर्तमान फ़िल्टर पर संचालन:}
 translate h SearchAllOpenDatabases {सभी खुले डेटाबेस}
 translate h SearchAllSkipped {एक त्रुटि के बाद खोज बंद हो गई. %d खुले डेटाबेस की खोज नहीं की गई।}
+# ====== TODO To be translated ======
+translate h SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate h DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate h SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate h DBColumnName {Name}
+# ====== TODO To be translated ======
+translate h DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate h DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate h DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate h DBColumnFile {File}
+# ====== TODO To be translated ======
+translate h DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate h DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate h DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate h DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate h DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate h DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate h DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate h DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate h DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate h DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate h DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate h DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate h DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate h DBPresetDelete {Delete the preset "%s"?}
 translate h SearchResultGone {जिस बाज़ी से यह परिणाम आया है, वह अब उस डेटाबेस में नहीं है।}
 translate h FilterAnd {और (फ़िल्टर प्रतिबंधित करें)}
 translate h FilterOr {या (फ़िल्टर में जोड़ें)}

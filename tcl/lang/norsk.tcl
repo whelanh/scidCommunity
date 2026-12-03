@@ -1637,6 +1637,50 @@ translate O BoardSearch {Stillingsøk}
 translate O FilterOperation {Operasjoner på gjeldende filter:}
 translate O SearchAllOpenDatabases {Alle åpne databaser}
 translate O SearchAllSkipped {Søket stoppet etter en feil. %d åpne database(r) ble ikke søkt.}
+# ====== TODO To be translated ======
+translate O SelectDatabases {Databases}
+# ====== TODO To be translated ======
+translate O DBSelectTitle {Databases to search}
+# ====== TODO To be translated ======
+translate O SelectDBPreset {Preset:}
+# ====== TODO To be translated ======
+translate O DBColumnName {Name}
+# ====== TODO To be translated ======
+translate O DBColumnStatus {Status}
+# ====== TODO To be translated ======
+translate O DBColumnGames {Games}
+# ====== TODO To be translated ======
+translate O DBColumnMemory {Memory}
+# ====== TODO To be translated ======
+translate O DBColumnFile {File}
+# ====== TODO To be translated ======
+translate O DBColumnFolder {Folder}
+# ====== TODO To be translated ======
+translate O DBStatusOpen {Open #%s}
+# ====== TODO To be translated ======
+translate O DBStatusClosed {Not open}
+# ====== TODO To be translated ======
+translate O DBSelectNone {No database selected}
+# ====== TODO To be translated ======
+translate O DBSelectOne {%s (Database %s)}
+# ====== TODO To be translated ======
+translate O DBSelectOneClosed {%s (not open)}
+# ====== TODO To be translated ======
+translate O DBSelectMany {%s databases — %s not open}
+# ====== TODO To be translated ======
+translate O DBSelectPicked {%s selected — %s not open}
+# ====== TODO To be translated ======
+translate O DBSelectSearchMany {Searching %s databases' filters.}
+# ====== TODO To be translated ======
+translate O DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate O DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate O DBPresetReplace {A preset with this name exists — Save replaces it.}
+# ====== TODO To be translated ======
+translate O DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
+# ====== TODO To be translated ======
+translate O DBPresetDelete {Delete the preset "%s"?}
 translate O SearchResultGone {Partiet dette resultatet kommer fra, finnes ikke lenger i den databasen.}
 translate O FilterAnd {AND (Kun på filter)}
 translate O FilterOr {OR (Legg til filter)}
