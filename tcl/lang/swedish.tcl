@@ -1638,50 +1638,30 @@ translate W BoardSearch {Positionssökningar}
 translate W FilterOperation {Hantering av aktuellt filter:}
 translate W SearchAllOpenDatabases {Alla öppna databaser}
 translate W SearchAllSkipped {Sökningen avbröts efter ett fel. %d öppna databas(er) söktes inte.}
-# ====== TODO To be translated ======
-translate W SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate W DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate W SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate W DBColumnName {Name}
-# ====== TODO To be translated ======
+
+# Choosing the databases a search runs on:
+translate W SelectDatabases {Databaser}
+translate W DBSelectTitle {Databaser att söka i}
+translate W SelectDBPreset {Förinställa:}
+translate W DBColumnName {Namn}
 translate W DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate W DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate W DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate W DBColumnFile {File}
-# ====== TODO To be translated ======
-translate W DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate W DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate W DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate W DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate W DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate W DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate W DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate W DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate W DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate W DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate W DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate W DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate W DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate W DBPresetDelete {Delete the preset "%s"?}
+translate W DBColumnGames {Spel}
+translate W DBColumnMemory {Minne}
+translate W DBColumnFile {Fil}
+translate W DBColumnFolder {Mapp}
+translate W DBStatusOpen {Öppna #%s}
+translate W DBStatusClosed {Inte öppen}
+translate W DBSelectNone {Ingen databas har valts}
+translate W DBSelectOne {%s (Databas %s)}
+translate W DBSelectOneClosed {%s (ej öppen)}
+translate W DBSelectMany {%s databaser — %s inte öppna}
+translate W DBSelectPicked {%s vald — %s inte öppen}
+translate W DBSelectSearchMany {Söker i %s databasers filter.}
+translate W DBSelectFailedOpen {%s databas(er) kunde inte öppnas och söktes inte: %s}
+translate W DBSelectManyNewFilter {En sökning på flera databaser kan inte fylla en spellista: välj en databas för en ny lista, eller sök i varje databas eget filter.}
+translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
+translate W DBPresetHint {Förfylld från de valda databaserna; redigera namnet för att spara en andra förinställning över samma uppsättning.}
+translate W DBPresetDelete {Ta bort förinställningen "%s"?}
 translate W SearchResultGone {Partiet som det här resultatet kommer från finns inte längre i den databasen.}
 translate W FilterAnd {AND (Restriktivt filter)}
 translate W FilterOr {OR (Ackumulativt filter)}
@@ -2602,6 +2582,9 @@ translate W CQLQueryHint {CQL-fråga, t.ex. cql() mate eller cql(:gamenumber 1 1
 translate W CQLQueryEmpty {Ange en CQL-fråga innan du söker.}
 translate W CQLSearchFailed {CQL-sökningen misslyckades:}
 translate W CQLUnreadableGames {%d parti(er) kunde inte läsas}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate W NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2733,6 +2716,3 @@ set tips(W) {
     Windows kan dockas genom att markera relevant post i alternativmenyn. Flikar kan dras och släppas från en anteckningsbok till en annan och läggas ut genom att högerklicka på flikwidgeten.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate W NagLimitReached {This move already carries the maximum number of annotation symbols}

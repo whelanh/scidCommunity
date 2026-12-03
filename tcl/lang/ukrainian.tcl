@@ -1621,50 +1621,30 @@ translate Q BoardSearch {Пошук дошки}
 translate Q FilterOperation {Операція з поточним фільтром:}
 translate Q SearchAllOpenDatabases {Всі відкриті бази даних}
 translate Q SearchAllSkipped {Пошук зупинено після помилки. %d відкритих баз даних не шукали.}
-# ====== TODO To be translated ======
-translate Q SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate Q DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate Q SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate Q DBColumnName {Name}
-# ====== TODO To be translated ======
-translate Q DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate Q DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate Q DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate Q DBColumnFile {File}
-# ====== TODO To be translated ======
-translate Q DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate Q DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate Q DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate Q DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate Q DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate Q DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate Q DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate Q DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate Q DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate Q DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate Q DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate Q DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate Q DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate Q DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate Q SelectDatabases {Бази даних}
+translate Q DBSelectTitle {Бази даних для пошуку}
+translate Q SelectDBPreset {Попереднє налаштування:}
+translate Q DBColumnName {Ім'я}
+translate Q DBColumnStatus {Статус}
+translate Q DBColumnGames {Ігри}
+translate Q DBColumnMemory {Пам'ять}
+translate Q DBColumnFile {Файл}
+translate Q DBColumnFolder {Папка}
+translate Q DBStatusOpen {Відкрити #%s}
+translate Q DBStatusClosed {Не відкрито}
+translate Q DBSelectNone {Базу даних не вибрано}
+translate Q DBSelectOne {%s (База даних %s)}
+translate Q DBSelectOneClosed {%s (не відкрито)}
+translate Q DBSelectMany {Бази даних %s — %s не відкриті}
+translate Q DBSelectPicked {%s вибрано — %s не відкрито}
+translate Q DBSelectSearchMany {Пошук %s фільтрів баз даних.}
+translate Q DBSelectFailedOpen {Базу даних %s не вдалося відкрити й не здійснювали пошук: %s}
+translate Q DBSelectManyNewFilter {Пошук у кількох базах даних не може заповнити один список ігор: виберіть одну базу даних для нового списку або шукайте у власному фільтрі кожної бази даних.}
+translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
+translate Q DBPresetHint {Попередньо заповнені з вибраних баз даних; відредагуйте ім’я, щоб зберегти другий стиль замість того самого набору.}
+translate Q DBPresetDelete {Видалити стиль "%s"?}
 translate Q SearchResultGone {Партія, з якої отримано цей результат, більше не міститься в цій базі.}
 translate Q FilterAnd {І (обмежити фільтр)}
 translate Q FilterOr {АБО (Додати до фільтра)}
@@ -2575,6 +2555,9 @@ translate Q CQLQueryHint {Запит CQL, наприклад cql() mate або c
 translate Q CQLQueryEmpty {Введіть запит CQL перед пошуком.}
 translate Q CQLSearchFailed {Пошук CQL не вдався:}
 translate Q CQLUnreadableGames {не вдалося прочитати %d партій}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate Q NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2706,6 +2689,3 @@ set tips(Q) {
     Windows можна пристикувати, позначивши відповідний запис у меню параметрів. Вкладки можна перетягувати з одного блокнота в інший і розміщувати, клацнувши правою кнопкою миші віджет вкладки.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate Q NagLimitReached {This move already carries the maximum number of annotation symbols}

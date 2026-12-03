@@ -1673,50 +1673,30 @@ translate D BoardSearch {Brettsuche}
 translate D FilterOperation {Suche im aktuellen Filter:}
 translate D SearchAllOpenDatabases {Alle offenen Datenbanken}
 translate D SearchAllSkipped {Die Suche wurde nach einem Fehler abgebrochen. %d offene Datenbank(en) wurden nicht durchsucht.}
-# ====== TODO To be translated ======
-translate D SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate D DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate D SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
+
+# Choosing the databases a search runs on:
+translate D SelectDatabases {Datenbanken}
+translate D DBSelectTitle {Datenbanken zum Durchsuchen}
+translate D SelectDBPreset {Voreinstellung:}
 translate D DBColumnName {Name}
-# ====== TODO To be translated ======
 translate D DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate D DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate D DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate D DBColumnFile {File}
-# ====== TODO To be translated ======
-translate D DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate D DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate D DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate D DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate D DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate D DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate D DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate D DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate D DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate D DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate D DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate D DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate D DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate D DBPresetDelete {Delete the preset "%s"?}
+translate D DBColumnGames {Spiele}
+translate D DBColumnMemory {Erinnerung}
+translate D DBColumnFile {Datei}
+translate D DBColumnFolder {Ordner}
+translate D DBStatusOpen {Öffnen Sie #%s}
+translate D DBStatusClosed {Nicht geöffnet}
+translate D DBSelectNone {Keine Datenbank ausgewählt}
+translate D DBSelectOne {%s (Datenbank %s)}
+translate D DBSelectOneClosed {%s (nicht geöffnet)}
+translate D DBSelectMany {%s Datenbanken – %s nicht geöffnet}
+translate D DBSelectPicked {%s ausgewählt – %s nicht geöffnet}
+translate D DBSelectSearchMany {Durchsuchen der Filter von %s-Datenbanken.}
+translate D DBSelectFailedOpen {%s Datenbank(en) konnten nicht geöffnet werden und wurden nicht durchsucht: %s}
+translate D DBSelectManyNewFilter {Eine Suche in mehreren Datenbanken kann nicht eine Spieleliste füllen: Wählen Sie eine Datenbank für eine neue Liste aus oder durchsuchen Sie den eigenen Filter jeder Datenbank.}
+translate D DBPresetReplace {Es gibt eine Voreinstellung mit diesem Namen – „Speichern“ ersetzt sie.}
+translate D DBPresetHint {Aus den ausgewählten Datenbanken vorausgefüllt; Bearbeiten Sie den Namen, um eine zweite Voreinstellung über demselben Satz zu speichern.}
+translate D DBPresetDelete {Voreinstellung „%s“ löschen?}
 translate D SearchResultGone {Die Partie, aus der dieses Ergebnis stammt, ist nicht mehr in dieser Datenbank.}
 translate D FilterAnd {UND\nBeschränke Filter}
 translate D FilterOr {ODER\nZum Filter hinzufügen}
@@ -2646,6 +2626,9 @@ translate D CQLQueryHint {CQL-Abfrage, z. B. cql() mate oder cql(:gamenumber 1 1
 translate D CQLQueryEmpty {Geben Sie vor der Suche eine CQL-Abfrage ein.}
 translate D CQLSearchFailed {Die CQL-Suche ist fehlgeschlagen:}
 translate D CQLUnreadableGames {%d Partie(n) konnten nicht gelesen werden}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate D NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2777,6 +2760,3 @@ set tips(D) {
     Fenster können angedockt werden, indem der entsprechende Eintrag im Optionsmenü aktiviert wird. Registerkarten können per Drag-and-Drop von einem Notizbuch in ein anderes gezogen und durch Klicken mit der rechten Maustaste auf das Registerkarten-Widget angeordnet werden.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate D NagLimitReached {This move already carries the maximum number of annotation symbols}

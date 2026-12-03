@@ -1635,50 +1635,30 @@ translate H BoardSearch {Állás keresése}
 translate H FilterOperation {Elvégzendõ mûvelet az aktuális szûrõn:}
 translate H SearchAllOpenDatabases {Minden nyitott adatbázis}
 translate H SearchAllSkipped {A keresés egy hiba után leállt. %d nyitott adatbázis(ok) keresése nem történt meg.}
-# ====== TODO To be translated ======
-translate H SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate H DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate H SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate H DBColumnName {Name}
-# ====== TODO To be translated ======
-translate H DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate H DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate H DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate H DBColumnFile {File}
-# ====== TODO To be translated ======
-translate H DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate H DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate H DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate H DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate H DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate H DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate H DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate H DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate H DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate H DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate H DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate H DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate H DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate H DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate H SelectDatabases {Adatbázisok}
+translate H DBSelectTitle {Keresendő adatbázisok}
+translate H SelectDBPreset {Előre beállított:}
+translate H DBColumnName {Név}
+translate H DBColumnStatus {Állapot}
+translate H DBColumnGames {Játékok}
+translate H DBColumnMemory {Memória}
+translate H DBColumnFile {Fájl}
+translate H DBColumnFolder {Mappa}
+translate H DBStatusOpen {#%s megnyitása}
+translate H DBStatusClosed {Nincs nyitva}
+translate H DBSelectNone {Nincs kiválasztva adatbázis}
+translate H DBSelectOne {%s (Adatbázis %s)}
+translate H DBSelectOneClosed {%s (nincs nyitva)}
+translate H DBSelectMany {%s adatbázisok – %s nincs nyitva}
+translate H DBSelectPicked {%s kiválasztott - %s nincs nyitva}
+translate H DBSelectSearchMany {Keresés %s adatbázisok szűrőiben.}
+translate H DBSelectFailedOpen {%s adatbázis(ok) nem nyithatók meg, és nem keresték őket: %s}
+translate H DBSelectManyNewFilter {A több adatbázisban végzett keresés nem tölthet ki egy játéklistát: válasszon egy adatbázist egy új listához, vagy keressen az egyes adatbázisok saját szűrőjében.}
+translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
+translate H DBPresetHint {Előre kitöltve a kiválasztott adatbázisokból; módosítsa a nevet, hogy elmentse egy második preset ugyanazon a készleten.}
+translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}
 translate H SearchResultGone {A játszma, amelyből ez az eredmény származik, már nincs ebben az adatbázisban.}
 translate H FilterAnd {ÉS (Szûrõ szûkítése)}
 translate H FilterOr {VAGY (Szûrõ bõvítése)}
@@ -2597,6 +2577,9 @@ translate H CQLQueryHint {CQL-lekérdezés, pl. cql() mate vagy cql(:gamenumber 
 translate H CQLQueryEmpty {A keresés előtt adjon meg egy CQL-lekérdezést.}
 translate H CQLSearchFailed {A CQL-keresés sikertelen:}
 translate H CQLUnreadableGames {%d játszma nem olvasható}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate H NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2728,6 +2711,3 @@ set tips(H) {
     A Windows az opciómenü megfelelő bejegyzésének ellenőrzésével dokkolható. A lapok áthúzhatók egyik jegyzetfüzetből a másikba, és a fül widgetre való jobb kattintással elhelyezhetők.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate H NagLimitReached {This move already carries the maximum number of annotation symbols}

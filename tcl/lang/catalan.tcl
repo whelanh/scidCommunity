@@ -1655,50 +1655,30 @@ translate K BoardSearch {Escaquer de recerca}
 translate K FilterOperation {Operació al filtre actual:}
 translate K SearchAllOpenDatabases {Totes les bases de dades obertes}
 translate K SearchAllSkipped {La cerca es va aturar després d'un error. %d No s'han cercat bases de dades obertes.}
-# ====== TODO To be translated ======
-translate K SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate K DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate K SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate K DBColumnName {Name}
-# ====== TODO To be translated ======
-translate K DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate K DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate K DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate K DBColumnFile {File}
-# ====== TODO To be translated ======
-translate K DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate K DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate K DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate K DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate K DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate K DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate K DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate K DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate K DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate K DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate K DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate K DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate K DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate K DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate K SelectDatabases {Bases de dades}
+translate K DBSelectTitle {Bases de dades per buscar}
+translate K SelectDBPreset {Preestablert:}
+translate K DBColumnName {Nom}
+translate K DBColumnStatus {Estat}
+translate K DBColumnGames {Jocs}
+translate K DBColumnMemory {Memòria}
+translate K DBColumnFile {Fitxer}
+translate K DBColumnFolder {Carpeta}
+translate K DBStatusOpen {Obre #%s}
+translate K DBStatusClosed {No obert}
+translate K DBSelectNone {No s'ha seleccionat cap base de dades}
+translate K DBSelectOne {%s (base de dades %s)}
+translate K DBSelectOneClosed {%s (no obert)}
+translate K DBSelectMany {%s bases de dades - %s no obert}
+translate K DBSelectPicked {%s seleccionat - %s no obert}
+translate K DBSelectSearchMany {Buscant %s filtres de bases de dades.}
+translate K DBSelectFailedOpen {%s no s'han pogut obrir les bases de dades i no s'han cercat: %s}
+translate K DBSelectManyNewFilter {Una cerca en diverses bases de dades no pot omplir una llista de jocs: escolliu una base de dades per a una llista nova o cerqueu al filtre de cada base de dades.}
+translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
+translate K DBPresetHint {Preemplenat de les bases de dades seleccionades; editeu el nom per desar un segon preajust al mateix conjunt.}
+translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}
 translate K SearchResultGone {La partida d'on prové aquest resultat ja no és en aquesta base de dades.}
 translate K FilterAnd {Y (Restringir filtre)}
 translate K FilterOr {O (Afegir al filtre)}
@@ -2618,6 +2598,9 @@ translate K CQLQueryHint {Consulta CQL, p. ex. cql() mate o cql(:gamenumber 1 10
 translate K CQLQueryEmpty {Introduïu una consulta CQL abans de cercar.}
 translate K CQLSearchFailed {La cerca CQL ha fallat:}
 translate K CQLUnreadableGames {%d partida/es no s'han pogut llegir}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate K NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2749,6 +2732,3 @@ set tips(K) {
     Windows es pot acoblar marcant l'entrada corresponent al menú d'opcions. Les pestanyes es poden arrossegar i deixar anar d'un quadern a un altre i disposar-les fent clic amb el botó dret al giny de la pestanya.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate K NagLimitReached {This move already carries the maximum number of annotation symbols}

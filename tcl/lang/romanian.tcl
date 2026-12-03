@@ -1661,50 +1661,30 @@ translate L BoardSearch {Căutare de bord}
 translate L FilterOperation {Funcționare pe filtrul curent:}
 translate L SearchAllOpenDatabases {Toate bazele de date deschise}
 translate L SearchAllSkipped {Căutarea s-a oprit după o eroare. %d baze de date deschise nu au fost căutate.}
-# ====== TODO To be translated ======
-translate L SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate L DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate L SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate L DBColumnName {Name}
-# ====== TODO To be translated ======
-translate L DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate L DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate L DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate L DBColumnFile {File}
-# ====== TODO To be translated ======
-translate L DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate L DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate L DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate L DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate L DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate L DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate L DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate L DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate L DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate L DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate L DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate L DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate L DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate L DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate L SelectDatabases {Baze de date}
+translate L DBSelectTitle {Baze de date de căutat}
+translate L SelectDBPreset {Presetat:}
+translate L DBColumnName {Nume}
+translate L DBColumnStatus {Stare}
+translate L DBColumnGames {Jocuri}
+translate L DBColumnMemory {Memorie}
+translate L DBColumnFile {Fişier}
+translate L DBColumnFolder {Pliant}
+translate L DBStatusOpen {Deschide #%s}
+translate L DBStatusClosed {Nu este deschis}
+translate L DBSelectNone {Nicio bază de date selectată}
+translate L DBSelectOne {%s (Baza de date %s)}
+translate L DBSelectOneClosed {%s (nu deschis)}
+translate L DBSelectMany {%s baze de date - %s nu deschis}
+translate L DBSelectPicked {%s selectat - %s nu deschis}
+translate L DBSelectSearchMany {Căutând %s filtrele bazelor de date.}
+translate L DBSelectFailedOpen {%s bazele de date nu au putut fi deschise și nu au fost căutate: %s}
+translate L DBSelectManyNewFilter {O căutare pe mai multe baze de date nu poate completa o singură listă de jocuri: alegeți o bază de date pentru o nouă listă sau căutați în filtrul propriu al fiecărei baze de date.}
+translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
+translate L DBPresetHint {Precompletat din bazele de date selectate; editați numele pentru a salva oa doua presetare peste același set.}
+translate L DBPresetDelete {Ștergeți presetarea „%s”?}
 translate L SearchResultGone {Partida din care provine acest rezultat nu mai este în acea bază de date.}
 translate L FilterAnd {ȘI (filtru de restricționare)}
 translate L FilterOr {SAU (Adaugă la filtru)}
@@ -2615,6 +2595,9 @@ translate L CQLQueryHint {Interogare CQL, de ex. cql() mate sau cql(:gamenumber 
 translate L CQLQueryEmpty {Introduceți o interogare CQL înainte de a căuta.}
 translate L CQLSearchFailed {Căutarea CQL a eșuat:}
 translate L CQLUnreadableGames {%d partide nu au putut fi citite}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate L NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2746,6 +2729,3 @@ set tips(L) {
     Windows poate fi andocat prin verificarea intrării relevante din meniul de opțiuni. Filele pot fi trase și plasate dintr-un blocnotes în altul și așezate făcând clic dreapta pe widgetul file.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate L NagLimitReached {This move already carries the maximum number of annotation symbols}

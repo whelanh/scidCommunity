@@ -1624,50 +1624,30 @@ translate T BoardSearch {Pano Arama}
 translate T FilterOperation {Mevcut filtrede çalışma:}
 translate T SearchAllOpenDatabases {Tüm açık veritabanları}
 translate T SearchAllSkipped {Bir hatanın ardından arama durduruldu. %d açık veritabanları aranmadı.}
-# ====== TODO To be translated ======
-translate T SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate T DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate T SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate T DBColumnName {Name}
-# ====== TODO To be translated ======
-translate T DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate T DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate T DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate T DBColumnFile {File}
-# ====== TODO To be translated ======
-translate T DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate T DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate T DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate T DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate T DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate T DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate T DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate T DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate T DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate T DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate T DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate T DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate T DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate T DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate T SelectDatabases {Veritabanları}
+translate T DBSelectTitle {Aranacak veritabanları}
+translate T SelectDBPreset {Ön ayar:}
+translate T DBColumnName {İsim}
+translate T DBColumnStatus {Durum}
+translate T DBColumnGames {Oyunlar}
+translate T DBColumnMemory {Hafıza}
+translate T DBColumnFile {Dosya}
+translate T DBColumnFolder {Dosya}
+translate T DBStatusOpen {#%s'ı aç}
+translate T DBStatusClosed {Açık değil}
+translate T DBSelectNone {Veritabanı seçilmedi}
+translate T DBSelectOne {%s (Veritabanı %s)}
+translate T DBSelectOneClosed {%s (açık değil)}
+translate T DBSelectMany {%s veritabanları — %s açık değil}
+translate T DBSelectPicked {%s seçildi — %s açık değil}
+translate T DBSelectSearchMany {%s veritabanlarının filtreleri aranıyor.}
+translate T DBSelectFailedOpen {%s veritabanları açılamadı ve aranmadı: %s}
+translate T DBSelectManyNewFilter {Birkaç veritabanında yapılan arama, bir oyun listesini dolduramaz: yeni bir liste için bir veritabanı seçin veya her veritabanının kendi filtresinde arama yapın.}
+translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
+translate T DBPresetHint {Seçilen veritabanlarından önceden doldurulmuş; aynı setin üzerine ikinci bir ön ayarı kaydetmek için adı düzenleyin.}
+translate T DBPresetDelete {"%s" ön ayarı silinsin mi?}
 translate T SearchResultGone {Bu sonucun geldiği oyun artık o veritabanında değil.}
 translate T FilterAnd {VE (Filtreyi kısıtla)}
 translate T FilterOr {VEYA (Filtreye ekle)}
@@ -2578,6 +2558,9 @@ translate T CQLQueryHint {CQL sorgusu, ör. cql() mate veya cql(:gamenumber 1 10
 translate T CQLQueryEmpty {Aramadan önce bir CQL sorgusu girin.}
 translate T CQLSearchFailed {CQL araması başarısız oldu:}
 translate T CQLUnreadableGames {%d oyun okunamadı}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate T NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2709,6 +2692,3 @@ set tips(T) {
     Seçenek menüsündeki ilgili giriş kontrol edilerek Windows yerleştirilebilir. Sekmeler bir not defterinden diğerine sürüklenip bırakılabilir ve sekme widget'ına sağ tıklanarak düzenlenebilir.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate T NagLimitReached {This move already carries the maximum number of annotation symbols}

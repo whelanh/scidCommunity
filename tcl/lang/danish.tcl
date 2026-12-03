@@ -80,8 +80,7 @@ menuText d PlayTournament "Spil motorturnering..." 5 {Lad skakmotorer spille en 
 # Search Menu:
 menuText d Search "Søg" 0
 menuText d SearchReset "Nulstil filter" 0 {Vis alle partier igen}
-# ====== TODO To be translated ======
-menuText d SearchResetAll "Reset Filters in All Open Databases" 0 {Include every game in each open database's filter}
+menuText d SearchResetAll "Nulstil filtre i alle åbne databaser" 0 {Inkluder hvert spil i hver åbne databases filter}
 menuText d SearchNegate "Vend filteret om" 0 {Vis de partier, som filteret hidtil har udeladt}
 menuText d SearchCurrent "Aktuel stilling..." 0 {Søg efter den aktuelle brætstilling}
 menuText d SearchHeader "Partioplysninger..." 0 {Søg efter spillere, turnering, dato og andre partioplysninger}
@@ -192,9 +191,8 @@ menuText d ToolsExpFilterHTMLJS "Eksporter som HTML med JavaScript..." 23 {Gem p
 menuText d ToolsExpFilterRTF "Eksporter som RTF..." 10 {Gem partierne i filteret i RTF-format med formaterede kommentarer}
 menuText d ToolsImportOne {Importer ét PGN-parti...} 0 {Importer et parti fra PGN-tekst}
 menuText d ToolsImportFile "Importer partier fra PGN-filer..." 0 {Vælg en database til partierne fra en eller flere PGN-filer}
-# ====== TODO To be translated ======
-menuText d ToolsConvertFolder "Convert a Folder to Scid Databases..." 0 \
-  {Create a Scid database from each PGN and ChessBase file in a folder}
+menuText d ToolsConvertFolder "Konverter en mappe til Scid-databaser..." 0 \
+  {Opret en Scid-database fra hver PGN- og ChessBase-fil i en mappe}
 menuText d FileImportRTF "Importer RTF-parti..." 9 {Importer et parti fra en RTF-fil oprettet med Scid}
 menuText d ToolsStartEngine1 "Start motor 1" 12 {Start den første skakmotor}
 menuText d ToolsStartEngine2 "Start motor 2" 12 {Start den anden skakmotor}
@@ -438,21 +436,16 @@ translate d WoodpeckerColDate {Dato}
 translate d WoodpeckerColDuration {Varighed}
 translate d WoodpeckerColPoints {Point}
 translate d WoodpeckerNew {Nyt sæt...}
-# ====== TODO To be translated ======
-translate d WoodpeckerOpenDatabase {Open Puzzle Database}
+translate d WoodpeckerOpenDatabase {Åbn Puzzle Database}
 translate d WoodpeckerTrain {Træn}
 translate d WoodpeckerEvaluate {Vurder...}
 translate d WoodpeckerStats {Statistik}
 translate d WoodpeckerDelete {Slet}
 translate d WoodpeckerContinue {Fortsæt (Enter)}
-# ====== TODO To be translated ======
 translate d WoodpeckerSessionOptions {Session}
-# ====== TODO To be translated ======
-translate d WoodpeckerAutoPause {Pause after each exercise}
-# ====== TODO To be translated ======
-translate d WoodpeckerNoIdlePause {Don't pause when idle (the clock keeps running)}
-# ====== TODO To be translated ======
-translate d WoodpeckerPausedAfter {Paused after the exercise. Step through the solution, then press Continue (Enter).}
+translate d WoodpeckerAutoPause {Hold pause efter hver øvelse}
+translate d WoodpeckerNoIdlePause {Hold ikke pause, når den er inaktiv (uret fortsætter med at køre)}
+translate d WoodpeckerPausedAfter {Pause efter øvelsen. Gå gennem løsningen, og tryk derefter på Fortsæt (Enter).}
 translate d WoodpeckerPause {Pause}
 translate d WoodpeckerResume {Genoptag}
 translate d WoodpeckerEnd {Afslut træning}
@@ -492,86 +485,47 @@ translate d WoodpeckerFileHelp {Hvert parti med en opstillet startstilling blive
 translate d WoodpeckerDays1 {Første runde (dage)}
 translate d WoodpeckerRestDays {Pause mellem runder (dage)}
 translate d WoodpeckerDaysHelp {Hver runde varer halvt så mange dage som den foregående. Målet er at halvere løsningstiden hver gang.}
-# ====== TODO To be translated ======
-translate d WoodpeckerLoad {About %d exercises a day for %d days.}
-# ====== TODO To be translated ======
-translate d WoodpeckerLoadOneDay {All %d exercises in one day.}
-# ====== TODO To be translated ======
-translate d WoodpeckerLoadLeft {About %d exercises a day for the %d days left.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircle {Inner circle...}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleTitle {Inner circle}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleIntro {Not enough time for the whole set? Keep only its first exercises: they become your cycle, to repeat as often as you like, with the usual rest days and statistics. Nothing is deleted: the other exercises wait until you decide what to do with them.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleSize {Exercises in the circle}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleOf {of %d}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleDaysLeft {Days left in cycle %d}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleDaysNext {Days for cycle %d}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleRest {The other %d exercises:}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleKeep {Keep them locked in this set}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleMove {Move them to a new set now}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleGive {Give them back to the included puzzles}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleKeepHelp {Recommended. They stay in the set with their ! and !! and are left out of the cycles. Open them later with Inner circle...: they then come after the circle.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleMoveHelp {They become a set of their own, trained on its own schedule; this set keeps only the circle.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleGiveHelp {They leave this set for good, and a new set can draw them again. Your statistics on them stay.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleOpenNow {This cycle finishes the circle, then goes on with the %d opened exercises. Every later cycle keeps that order: the circle first, then the others.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleOpenNext {From cycle %d every cycle has all %d exercises: the circle first, then the opened ones.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleNewName {Name of the new set}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleStart {Start the circle}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleState {This set trains an inner circle: the first %d exercises. The other %d are locked. What should happen to them?}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleOpenHere {Open them in this set, after the circle}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleOpenMove {Move them to a new set}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleOpenGive {Give them back to the included puzzles}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleOpen {Open}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleGiveAsk {Give %d exercises back to the included puzzles? They leave this set for good (your statistics stay), and a new set can draw them again.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCirclePart {%s, part 2}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleNote {Inner circle: you train the first %d exercises; %d more are locked (Inner circle... to open them).}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleNone {This cycle has too few exercises for an inner circle.}
-# ====== TODO To be translated ======
-translate d WoodpeckerCircleMoved {%d exercises moved to the new set "%s".}
-# ====== TODO To be translated ======
-translate d WoodpeckerDanger {Danger zone}
-# ====== TODO To be translated ======
-translate d WoodpeckerReset {Reset statistics...}
-# ====== TODO To be translated ======
-translate d WoodpeckerResetTitle {Reset statistics}
-# ====== TODO To be translated ======
-translate d WoodpeckerResetAsk {Start "%s" again from cycle 1, as if it were new?
+translate d WoodpeckerLoad {Cirka %d træninger om dagen i %d dage.}
+translate d WoodpeckerLoadOneDay {Alle %d øvelser på én dag.}
+translate d WoodpeckerLoadLeft {Cirka %d øvelser om dagen i de resterende %d dage.}
+translate d WoodpeckerCircle {Indre cirkel...}
+translate d WoodpeckerCircleTitle {Indre cirkel}
+translate d WoodpeckerCircleIntro {Ikke nok tid til hele sættet? Behold kun de første øvelser: de bliver din cyklus, for at gentage så ofte du vil, med de sædvanlige hviledage og statistikker. Intet slettes: de andre øvelser venter, indtil du beslutter dig for, hvad du skal gøre med dem.}
+translate d WoodpeckerCircleSize {Øvelser i cirklen}
+translate d WoodpeckerCircleOf {af %d}
+translate d WoodpeckerCircleDaysLeft {Dage tilbage i cyklus %d}
+translate d WoodpeckerCircleDaysNext {Dage for cyklus %d}
+translate d WoodpeckerCircleRest {De andre %d øvelser:}
+translate d WoodpeckerCircleKeep {Hold dem låst i dette sæt}
+translate d WoodpeckerCircleMove {Flyt dem til et nyt sæt nu}
+translate d WoodpeckerCircleGive {Giv dem tilbage til de medfølgende puslespil}
+translate d WoodpeckerCircleKeepHelp {Anbefales. De bliver i sættet med deres ! og!! og er udeladt af cyklusserne. Åbn dem senere med Indre cirkel...: de kommer så efter cirklen.}
+translate d WoodpeckerCircleMoveHelp {De bliver et sæt for sig selv, trænet efter sit eget skema; dette sæt holder kun cirklen.}
+translate d WoodpeckerCircleGiveHelp {De forlader dette sæt for altid, og et nyt sæt kan tegne dem igen. Dine statistikker over dem bliver ved.}
+translate d WoodpeckerCircleOpenNow {Denne cyklus afslutter cirklen og fortsætter derefter med de %d åbne øvelser. Hver senere cyklus holder den rækkefølge: cirklen først, så de andre.}
+translate d WoodpeckerCircleOpenNext {Fra cyklus %d har hver cyklus alle %d øvelser: cirklen først, derefter de åbnede.}
+translate d WoodpeckerCircleNewName {Navn på det nye sæt}
+translate d WoodpeckerCircleStart {Start cirklen}
+translate d WoodpeckerCircleState {Dette sæt træner en indercirkel: de første %d øvelser. De andre %d er låst. Hvad skal der ske med dem?}
+translate d WoodpeckerCircleOpenHere {Åbn dem i dette sæt efter cirklen}
+translate d WoodpeckerCircleOpenMove {Flyt dem til et nyt sæt}
+translate d WoodpeckerCircleOpenGive {Giv dem tilbage til de medfølgende puslespil}
+translate d WoodpeckerCircleOpen {Åben}
+translate d WoodpeckerCircleGiveAsk {Give %d øvelser tilbage til de inkluderede puslespil? De forlader dette sæt for altid (din statistik forbliver), og et nyt sæt kan trække dem igen.}
+translate d WoodpeckerCirclePart {%s, del 2}
+translate d WoodpeckerCircleNote {Indre cirkel: du træner de første %d øvelser; %d flere er låst (indre cirkel... for at åbne dem).}
+translate d WoodpeckerCircleNone {Denne cyklus har for få øvelser til en inderkreds.}
+translate d WoodpeckerCircleMoved {%d øvelser flyttet til det nye sæt "%s".}
+translate d WoodpeckerDanger {Farezone}
+translate d WoodpeckerReset {Nulstil statistik...}
+translate d WoodpeckerResetTitle {Nulstil statistik}
+translate d WoodpeckerResetAsk {Start "%s" igen fra cyklus 1, som om det var nyt?
 
-Your statistics so far (%d exercises played) are archived in the set's folder, not deleted: "Restore statistics" brings them back. The exercises and their ! and !! stay as they are. An inner circle is removed, so the cycle is the whole set again.}
-# ====== TODO To be translated ======
-translate d WoodpeckerResetDo {Reset}
-# ====== TODO To be translated ======
-translate d WoodpeckerRestore {Restore statistics of %s...}
-# ====== TODO To be translated ======
-translate d WoodpeckerRestoreAsk {Bring back the statistics put aside on %s?}
-# ====== TODO To be translated ======
-translate d WoodpeckerRestoreSwap {The current ones (%d exercises played) are put aside in their place, so you can switch back.}
+Dine statistikker indtil videre (%d øvelser spillet) er arkiveret i sættets mappe, ikke slettet: "Gendan statistik" bringer dem tilbage. Øvelserne og deres ! og!! blive som de er. En indre cirkel fjernes, så cyklussen er hele sættet igen.}
+translate d WoodpeckerResetDo {Nulstil}
+translate d WoodpeckerRestore {Gendan statistik for %s...}
+translate d WoodpeckerRestoreAsk {Vil du bringe statistikken tilbage på %s?}
+translate d WoodpeckerRestoreSwap {De nuværende (%d øvelser, der spilles) lægges til side på deres plads, så du kan skifte tilbage.}
 translate d WoodpeckerCreate {Opret}
 translate d WoodpeckerBadNumber {Ugyldigt tal: %s}
 translate d WoodpeckerNoDifficulty {Vælg mindst én sværhedsgrad, og angiv antal opgaver.}
@@ -604,10 +558,8 @@ translate d WoodpeckerEvalDone {Vurdering færdig: %d opgaver. %d træk fik ! og
 translate d WoodpeckerNoEngine {Der er ikke konfigureret nogen UCI-motor (Værktøjer > Skakmotorer).}
 translate d WoodpeckerEvalAsk {Vurder %d opgaver med denne motor:}
 translate d WoodpeckerOtherMode {Brættet bruges allerede til træning eller spil.}
-# ====== TODO To be translated ======
-translate d WoodpeckerDatabaseBusy {The set's database cannot be read while another game or training is using the board. Finish it, then try again.}
-# ====== TODO To be translated ======
-translate d WoodpeckerDatabaseUnsaved {The set's database has unsaved changes. Save or discard them before continuing.}
+translate d WoodpeckerDatabaseBusy {Sættets database kan ikke læses, mens et andet spil eller træning bruger brættet. Afslut det, og prøv derefter igen.}
+translate d WoodpeckerDatabaseUnsaved {Sættets database har ikke-gemte ændringer. Gem eller kasser dem, før du fortsætter.}
 translate d WoodpeckerNoSlot {Der er ingen ledig databaseplads til træningen. Luk en database og prøv igen.
 (%s)}
 translate d WoodpeckerRestAsk {Pausen slutter %s. Start runde %d alligevel?}
@@ -1605,54 +1557,32 @@ translate d Diagram {Diagram}
 # Board search:
 translate d BoardSearch {Stillingssøgning}
 translate d FilterOperation {Ændring af det aktuelle filter:}
-# ====== TODO To be translated ======
-translate d SearchAllOpenDatabases {All open databases}
-# ====== TODO To be translated ======
-translate d SearchAllSkipped {The search stopped after an error. %d open database(s) were not searched.}
-# ====== TODO To be translated ======
-translate d SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate d DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate d SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate d DBColumnName {Name}
-# ====== TODO To be translated ======
+translate d SearchAllOpenDatabases {Alle åbne databaser}
+translate d SearchAllSkipped {Søgningen stoppede efter en fejl. %d åbne database(r) blev ikke søgt.}
+
+# Choosing the databases a search runs on:
+translate d SelectDatabases {Databaser}
+translate d DBSelectTitle {Databaser at søge i}
+translate d SelectDBPreset {Forudindstillet:}
+translate d DBColumnName {Navn}
 translate d DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate d DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate d DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate d DBColumnFile {File}
-# ====== TODO To be translated ======
+translate d DBColumnGames {Spil}
+translate d DBColumnMemory {Hukommelse}
+translate d DBColumnFile {Fil}
 translate d DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate d DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate d DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate d DBSelectNone {No database selected}
-# ====== TODO To be translated ======
+translate d DBStatusOpen {Åbn #%s}
+translate d DBStatusClosed {Ikke åben}
+translate d DBSelectNone {Der er ikke valgt nogen database}
 translate d DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate d DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate d DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate d DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate d DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate d DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate d DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate d DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate d DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate d DBPresetDelete {Delete the preset "%s"?}
+translate d DBSelectOneClosed {%s (ikke åben)}
+translate d DBSelectMany {%s databaser — %s ikke åben}
+translate d DBSelectPicked {%s valgt — %s ikke åben}
+translate d DBSelectSearchMany {Søger i %s databasers filtre.}
+translate d DBSelectFailedOpen {%s database(r) kunne ikke åbnes og blev ikke søgt i: %s}
+translate d DBSelectManyNewFilter {En søgning på flere databaser kan ikke fylde én spilliste: vælg én database til en ny liste, eller søg i hver databases eget filter.}
+translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
+translate d DBPresetHint {Forudfyldt fra de valgte databaser; rediger navnet for at gemme en anden forudindstilling over det samme sæt.}
+translate d DBPresetDelete {Vil du slette forudindstillingen "%s"?}
 translate d SearchResultGone {Partiet, som dette resultat kommer fra, findes ikke længere i den database.}
 translate d FilterAnd {OG (indskrænk filteret)}
 translate d FilterOr {ELLER (udvid filteret)}
@@ -2373,40 +2303,23 @@ translate d ImportPGN {Importer PGN-parti}
 translate d ImportingFiles {Importerer PGN-filer til}
 translate d ImportingFrom {Importerer fra}
 translate d ImportingIn {Importer partier til}
-# ====== TODO To be translated ======
-translate d ChessBaseDatabases {ChessBase databases}
-# ====== TODO To be translated ======
-translate d ConvertFolderTitle {Convert a Folder to Scid Databases}
-# ====== TODO To be translated ======
-translate d SourceFolder {Source folder:}
-# ====== TODO To be translated ======
-translate d DestinationFolder {Destination folder:}
-# ====== TODO To be translated ======
-translate d KeepFolderStructure {Keep the folder structure}
-# ====== TODO To be translated ======
-translate d KeepFolderStructureHelp {Each subfolder of the source gets the same subfolder in the destination.}
-# ====== TODO To be translated ======
-translate d AllInOneFolder {All in one folder}
-# ====== TODO To be translated ======
-translate d AllInOneFolderHelp {Every database goes straight into the destination folder; repeated names get _2, _3...}
-# ====== TODO To be translated ======
-translate d ConvertFolderNote {Every .pgn, .2cbh and .cbh file, subfolders included, becomes a new Scid database (.si5). Databases already in the destination are left untouched.}
-# ====== TODO To be translated ======
-translate d Convert {Convert}
-# ====== TODO To be translated ======
-translate d ChooseBothFolders {Choose an existing source folder and an existing destination folder.}
-# ====== TODO To be translated ======
-translate d AlreadyExistsSkipped {skipped, already exists}
-# ====== TODO To be translated ======
-translate d CannotRemoveFile {Could not remove a partial database file:}
-# ====== TODO To be translated ======
-translate d ConvertFolderDone {Databases created: %d, skipped: %d, failed: %d.}
-# ====== TODO To be translated ======
-translate d PgnAndChessBase {PGN and ChessBase files}
-# ====== TODO To be translated ======
-translate d ImportErrorsWarnings {Errors/warnings:}
-# ====== TODO To be translated ======
-translate d NoImportErrorsWarnings {with no errors or warnings.}
+translate d ChessBaseDatabases {ChessBase databaser}
+translate d ConvertFolderTitle {Konverter en mappe til Scid-databaser}
+translate d SourceFolder {Kilde mappe:}
+translate d DestinationFolder {Destinationsmappe:}
+translate d KeepFolderStructure {Behold mappestrukturen}
+translate d KeepFolderStructureHelp {Hver undermappe af kilden får den samme undermappe i destinationen.}
+translate d AllInOneFolder {Alt sammen i én mappe}
+translate d AllInOneFolderHelp {Hver database går direkte ind i destinationsmappen; gentagne navne får _2, _3...}
+translate d ConvertFolderNote {Hver .pgn-, .2cbh- og .cbh-fil, inklusive undermapper, bliver en ny Scid-database (.si5). Databaser, der allerede er på destinationen, efterlades uberørte.}
+translate d Convert {Konvertere}
+translate d ChooseBothFolders {Vælg en eksisterende kildemappe og en eksisterende destinationsmappe.}
+translate d AlreadyExistsSkipped {sprunget over, eksisterer allerede}
+translate d CannotRemoveFile {Kunne ikke fjerne en delvis databasefil:}
+translate d ConvertFolderDone {Databaser oprettet: %d, sprunget over: %d, mislykkedes: %d.}
+translate d PgnAndChessBase {PGN- og ChessBase-filer}
+translate d ImportErrorsWarnings {Fejl/advarsler:}
+translate d NoImportErrorsWarnings {uden fejl eller advarsler.}
 translate d UseLastTag {Brug felter fra\nseneste parti}
 translate d Random {Tilfældig}
 translate d BackToMainline {Tilbage til hovedvarianten}
@@ -2482,14 +2395,10 @@ translate d ICCFConnect {Opret forbindelse}
 translate d ICCFClose {Luk}
 translate d ICCFUpdateGames {Opdater partier}
 translate d ICCFSendMoves {Send træk}
-# ====== TODO To be translated ======
-translate d ICCFEvaluate {Evaluate}
-# ====== TODO To be translated ======
-translate d ICCFEvaluating {Evaluating game %s of %s...}
-# ====== TODO To be translated ======
-translate d ICCFEvaluated {Evaluated: %s moves added, %s skipped, %s failed}
-# ====== TODO To be translated ======
-translate d ICCFEvaluateNoEngine {No engine is available. Assign an engine to the F2 shortcut in Configure Engines first.}
+translate d ICCFEvaluate {Vurdere}
+translate d ICCFEvaluating {Evaluerer spil %s af %s...}
+translate d ICCFEvaluated {Evalueret: %s træk tilføjet, %s sprunget over, %s mislykkedes}
+translate d ICCFEvaluateNoEngine {Ingen motor er tilgængelig. Tildel en motor til F2-genvejen i Konfigurer motorer først.}
 translate d ICCFYourMessage {Din besked}
 translate d ICCFGameID {Parti}
 translate d ICCFOpponent {Modstander}
@@ -2526,14 +2435,10 @@ translate d LSSConnect {Opret forbindelse}
 translate d LSSClose {Luk}
 translate d LSSUpdateGames {Opdater partier}
 translate d LSSSendMoves {Send træk}
-# ====== TODO To be translated ======
-translate d LSSEvaluate {Evaluate}
-# ====== TODO To be translated ======
-translate d LSSEvaluating {Evaluating game %s of %s...}
-# ====== TODO To be translated ======
-translate d LSSEvaluated {Evaluated: %s moves added, %s skipped, %s failed}
-# ====== TODO To be translated ======
-translate d LSSEvaluateNoEngine {No engine is available. Assign an engine to the F2 shortcut in Configure Engines first.}
+translate d LSSEvaluate {Vurdere}
+translate d LSSEvaluating {Evaluerer spil %s af %s...}
+translate d LSSEvaluated {Evalueret: %s træk tilføjet, %s sprunget over, %s mislykkedes}
+translate d LSSEvaluateNoEngine {Ingen motor er tilgængelig. Tildel en motor til F2-genvejen i Konfigurer motorer først.}
 translate d LSSGamesList {Partiliste}
 translate d LSSOpponentMessage {Modstanderens besked}
 translate d LSSYourMessage {Din besked}
@@ -2595,3 +2500,4 @@ translate d CQLUnreadableGames {%d parti(er) kunne ikke læses}
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate d NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
+# end of english.tcl

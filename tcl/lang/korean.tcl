@@ -1661,50 +1661,30 @@ translate k BoardSearch {보드 검색}
 translate k FilterOperation {현재 핀에 대한 작업:}
 translate k SearchAllOpenDatabases {열려 있는 모든 데이터베이스}
 translate k SearchAllSkipped {오류가 발생하여 검색이 중지되었습니다. %d 열려 있는 데이터베이스가 검색되지 않았습니다.}
-# ====== TODO To be translated ======
-translate k SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate k DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate k SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate k DBColumnName {Name}
-# ====== TODO To be translated ======
-translate k DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate k DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate k DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate k DBColumnFile {File}
-# ====== TODO To be translated ======
-translate k DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate k DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate k DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate k DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate k DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate k DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate k DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate k DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate k DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate k DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate k DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate k DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate k DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate k DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate k SelectDatabases {데이터베이스}
+translate k DBSelectTitle {검색할 데이터베이스}
+translate k SelectDBPreset {사전 설정:}
+translate k DBColumnName {이름}
+translate k DBColumnStatus {상태}
+translate k DBColumnGames {계략}
+translate k DBColumnMemory {메모리}
+translate k DBColumnFile {파일}
+translate k DBColumnFolder {접는 사람}
+translate k DBStatusOpen {#%s 열기}
+translate k DBStatusClosed {열리지 않음}
+translate k DBSelectNone {선택한 데이터베이스가 없습니다.}
+translate k DBSelectOne {%s (데이터베이스 %s)}
+translate k DBSelectOneClosed {%s (열리지 않음)}
+translate k DBSelectMany {%s 데이터베이스 — %s 열리지 않음}
+translate k DBSelectPicked {%s 선택됨 — %s 열리지 않음}
+translate k DBSelectSearchMany {%s 데이터베이스의 필터를 검색하는 중입니다.}
+translate k DBSelectFailedOpen {%s 데이터베이스를 열 수 없어 검색할 수 없습니다. %s}
+translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
+translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
+translate k DBPresetHint {선택한 데이터베이스에서 미리 채워집니다. 동일한 세트에 두 번째 사전 설정을 저장하려면 이름을 편집하세요.}
+translate k DBPresetDelete {사전 설정 삭제 "%s"?}
 translate k SearchResultGone {이 결과가 나온 대국은 더 이상 해당 데이터베이스에 없습니다.}
 translate k FilterAnd {AND(필터 제한)}
 translate k FilterOr {또는(필터에 추가)}
@@ -2615,6 +2595,9 @@ translate k CQLQueryHint {CQL 쿼리(예: cql() mate, cql(:gamenumber 1 10) K). 
 translate k CQLQueryEmpty {검색하기 전에 CQL 쿼리를 입력하십시오.}
 translate k CQLSearchFailed {CQL 검색에 실패했습니다:}
 translate k CQLUnreadableGames {%d개 게임을 읽을 수 없습니다}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate k NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2746,6 +2729,3 @@ set tips(k) {
     옵션 메뉴에서 해당 항목을 확인하여 Windows를 도킹할 수 있습니다. 탭은 한 노트북에서 다른 노트북으로 끌어서 놓을 수 있으며 탭 위젯을 마우스 오른쪽 버튼으로 클릭하여 배치할 수 있습니다.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate k NagLimitReached {This move already carries the maximum number of annotation symbols}

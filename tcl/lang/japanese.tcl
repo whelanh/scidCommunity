@@ -1661,50 +1661,30 @@ translate A BoardSearch {ボード検索}
 translate A FilterOperation {現在のフィルターの操作:}
 translate A SearchAllOpenDatabases {開いているすべてのデータベース}
 translate A SearchAllSkipped {エラーが発生したため検索が停止しました。 %d の開いているデータベースは検索されませんでした。}
-# ====== TODO To be translated ======
-translate A SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate A DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate A SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate A DBColumnName {Name}
-# ====== TODO To be translated ======
-translate A DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate A DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate A DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate A DBColumnFile {File}
-# ====== TODO To be translated ======
-translate A DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate A DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate A DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate A DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate A DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate A DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate A DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate A DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate A DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate A DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate A DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate A DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate A DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate A DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate A SelectDatabases {データベース}
+translate A DBSelectTitle {検索するデータベース}
+translate A SelectDBPreset {プリセット：}
+translate A DBColumnName {名前}
+translate A DBColumnStatus {状態}
+translate A DBColumnGames {ゲーム}
+translate A DBColumnMemory {メモリ}
+translate A DBColumnFile {ファイル}
+translate A DBColumnFolder {フォルダ}
+translate A DBStatusOpen {#%s を開きます}
+translate A DBStatusClosed {開いていない}
+translate A DBSelectNone {データベースが選択されていません}
+translate A DBSelectOne {%s (データベース %s)}
+translate A DBSelectOneClosed {%s (開いていません)}
+translate A DBSelectMany {%s データベース — %s が開いていません}
+translate A DBSelectPicked {%s が選択されました — %s は開いていません}
+translate A DBSelectSearchMany {%s データベースのフィルターを検索しています。}
+translate A DBSelectFailedOpen {%s データベースを開けなかったため、検索できませんでした: %s}
+translate A DBSelectManyNewFilter {複数のデータベースを検索しても 1 つのゲーム リストを満たすことはできません。新しいリストとして 1 つのデータベースを選択するか、各データベースの独自のフィルターで検索してください。}
+translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
+translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じセットの上に 2 番目のプリセットを保存します。}
+translate A DBPresetDelete {プリセット「%s」を削除しますか?}
 translate A SearchResultGone {この結果の元になった対局は、そのデータベースにもうありません。}
 translate A FilterAnd {AND (制限フィルター)}
 translate A FilterOr {OR (フィルターに追加)}
@@ -2615,6 +2595,9 @@ translate A CQLQueryHint {CQL クエリ（例: cql() mate、cql(:gamenumber 1 10
 translate A CQLQueryEmpty {検索する前に CQL クエリを入力してください。}
 translate A CQLSearchFailed {CQL 検索に失敗しました:}
 translate A CQLUnreadableGames {%d 局を読み込めませんでした}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate A NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2746,6 +2729,3 @@ set tips(A) {
     オプション メニューの該当するエントリをチェックすると、Windows をドッキングできます。タブは、あるノートブックから別のノートブックにドラッグ アンド ドロップでき、タブ ウィジェットを右クリックしてレイアウトできます。
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate A NagLimitReached {This move already carries the maximum number of annotation symbols}

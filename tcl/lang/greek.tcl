@@ -1659,50 +1659,30 @@ translate G BoardSearch {Αναζήτηση σκακιέρας}
 translate G FilterOperation {Χειρισμός για το τρέχον φίλτρο:}
 translate G SearchAllOpenDatabases {Όλες οι ανοιχτές βάσεις δεδομένων}
 translate G SearchAllSkipped {Η αναζήτηση σταμάτησε μετά από σφάλμα. %d ανοιχτές βάσεις δεδομένων δεν αναζητήθηκαν.}
-# ====== TODO To be translated ======
-translate G SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate G DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate G SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate G DBColumnName {Name}
-# ====== TODO To be translated ======
-translate G DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate G DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate G DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate G DBColumnFile {File}
-# ====== TODO To be translated ======
-translate G DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate G DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate G DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate G DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate G DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate G DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate G DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate G DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate G DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate G DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate G DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate G DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate G DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate G DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate G SelectDatabases {Βάσεις δεδομένων}
+translate G DBSelectTitle {Βάσεις δεδομένων για αναζήτηση}
+translate G SelectDBPreset {Προεπιλογή:}
+translate G DBColumnName {Ονομα}
+translate G DBColumnStatus {Κατάσταση}
+translate G DBColumnGames {Παιχνίδια}
+translate G DBColumnMemory {Μνήμη}
+translate G DBColumnFile {Αρχείο}
+translate G DBColumnFolder {Ντοσιέ}
+translate G DBStatusOpen {Άνοιγμα #%s}
+translate G DBStatusClosed {Όχι ανοιχτό}
+translate G DBSelectNone {Δεν έχει επιλεγεί βάση δεδομένων}
+translate G DBSelectOne {%s (Βάση δεδομένων %s)}
+translate G DBSelectOneClosed {%s (δεν είναι ανοιχτό)}
+translate G DBSelectMany {%s βάσεις δεδομένων — %s δεν είναι ανοιχτή}
+translate G DBSelectPicked {%s επιλεγμένο — %s δεν είναι ανοιχτό}
+translate G DBSelectSearchMany {Ερευνητικός %s φίλτρα βάσεων δεδομένων.}
+translate G DBSelectFailedOpen {%s βάσεις δεδομένων δεν ήταν δυνατό να ανοίξουν και δεν αναζητήθηκαν: %s}
+translate G DBSelectManyNewFilter {Μια αναζήτηση σε πολλές βάσεις δεδομένων δεν μπορεί να γεμίσει μια λίστα παιχνιδιών: επιλέξτε μια βάση δεδομένων για μια νέα λίστα ή πραγματοποιήστε αναζήτηση στο φίλτρο κάθε βάσης δεδομένων.}
+translate G DBPresetReplace {Υπάρχει μια προεπιλογή με αυτό το όνομα — την αντικαθιστά η Αποθήκευση.}
+translate G DBPresetHint {Προσυμπληρωμένο από τις επιλεγμένες βάσεις δεδομένων. επεξεργαστείτε το όνομα για να αποθηκεύσετε μια δεύτερη προεπιλογή στο ίδιο σύνολο.}
+translate G DBPresetDelete {Διαγραφή της προεπιλογής "%s";}
 translate G SearchResultGone {Η παρτίδα από την οποία προέρχεται αυτό το αποτέλεσμα δεν βρίσκεται πλέον σε αυτή τη βάση δεδομένων.}
 translate G FilterAnd {AND (Περιορισμός φίλτρου)}
 translate G FilterOr {OR (Προσθήκη στο φίλτρο)}
@@ -2623,6 +2603,9 @@ translate G CQLQueryHint {Ερώτημα CQL, π.χ. cql() mate ή cql(:gamenumb
 translate G CQLQueryEmpty {Εισαγάγετε ένα ερώτημα CQL πριν από την αναζήτηση.}
 translate G CQLSearchFailed {Η αναζήτηση CQL απέτυχε:}
 translate G CQLUnreadableGames {%d παρτίδες δεν ήταν δυνατό να διαβαστούν}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate G NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2754,6 +2737,3 @@ set tips(G) {
     Τα Windows μπορούν να συνδεθούν ελέγχοντας τη σχετική καταχώρηση στο μενού επιλογών. Μπορείτε να σύρετε και να αποθέσετε τις καρτέλες από το ένα σημειωματάριο στο άλλο και να τις τοποθετήσετε κάνοντας δεξί κλικ στο γραφικό στοιχείο της καρτέλας.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate G NagLimitReached {This move already carries the maximum number of annotation symbols}

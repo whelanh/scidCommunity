@@ -1620,50 +1620,30 @@ translate b BoardSearch {বোর্ড অনুসন্ধান}
 translate b FilterOperation {বর্তমান ফিল্টার অপারেশন:}
 translate b SearchAllOpenDatabases {সমস্ত খোলা ডাটাবেস}
 translate b SearchAllSkipped {একটি ত্রুটি পরে অনুসন্ধান বন্ধ. %d খোলা ডাটাবেস(গুলি) অনুসন্ধান করা হয়নি।}
-# ====== TODO To be translated ======
-translate b SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate b DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate b SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate b DBColumnName {Name}
-# ====== TODO To be translated ======
-translate b DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate b DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate b DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate b DBColumnFile {File}
-# ====== TODO To be translated ======
-translate b DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate b DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate b DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate b DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate b DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate b DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate b DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate b DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate b DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate b DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate b DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate b DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate b DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate b DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate b SelectDatabases {ডাটাবেস}
+translate b DBSelectTitle {অনুসন্ধান করার জন্য ডাটাবেস}
+translate b SelectDBPreset {পূর্বনির্ধারিত:}
+translate b DBColumnName {নাম}
+translate b DBColumnStatus {স্ট্যাটাস}
+translate b DBColumnGames {গেমস}
+translate b DBColumnMemory {স্মৃতি}
+translate b DBColumnFile {ফাইল}
+translate b DBColumnFolder {ফোল্ডার}
+translate b DBStatusOpen {খুলুন #%s}
+translate b DBStatusClosed {খোলা নেই}
+translate b DBSelectNone {কোন ডাটাবেস নির্বাচন করা হয়নি}
+translate b DBSelectOne {%s (ডাটাবেস %s)}
+translate b DBSelectOneClosed {%s (খোলা নয়)}
+translate b DBSelectMany {%s ডেটাবেস — %s খোলা নেই}
+translate b DBSelectPicked {%s নির্বাচিত — %s খোলা নেই৷}
+translate b DBSelectSearchMany {%s ডেটাবেসের ফিল্টার অনুসন্ধান করা হচ্ছে।}
+translate b DBSelectFailedOpen {%s ডেটাবেস(গুলি) খোলা যায়নি এবং অনুসন্ধান করা হয়নি: %s}
+translate b DBSelectManyNewFilter {একাধিক ডাটাবেসের অনুসন্ধান একটি গেম তালিকা পূরণ করতে পারে না: একটি নতুন তালিকার জন্য একটি ডাটাবেস চয়ন করুন বা প্রতিটি ডাটাবেসের নিজস্ব ফিল্টারে অনুসন্ধান করুন।}
+translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
+translate b DBPresetHint {নির্বাচিত ডাটাবেস থেকে প্রিফিল করা হয়েছে; একই সেটে দ্বিতীয় প্রিসেট সংরক্ষণ করতে নাম সম্পাদনা করুন।}
+translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}
 translate b SearchResultGone {যে গেম থেকে এই ফলাফল এসেছে সেটি আর সেই ডাটাবেসে নেই।}
 translate b FilterAnd {এবং (ফিল্টার সীমাবদ্ধ)}
 translate b FilterOr {বা (ফিল্টারে যোগ করুন)}
@@ -2574,6 +2554,9 @@ translate b CQLQueryHint {CQL কোয়েরি, যেমন cql() mate ব
 translate b CQLQueryEmpty {অনুসন্ধানের আগে একটি CQL কোয়েরি লিখুন।}
 translate b CQLSearchFailed {CQL অনুসন্ধান ব্যর্থ হয়েছে:}
 translate b CQLUnreadableGames {%d টি গেম পড়া যায়নি}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate b NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2705,6 +2688,3 @@ set tips(b) {
     বিকল্প মেনুতে প্রাসঙ্গিক এন্ট্রি চেক করে উইন্ডোজ ডক করা যেতে পারে। ট্যাবগুলিকে একটি নোটবুক থেকে অন্য নোটবুকে টেনে এনে ফেলে দেওয়া যেতে পারে এবং ট্যাব উইজেটে ডান ক্লিক করে বিন্যস্ত করা যেতে পারে।
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate b NagLimitReached {This move already carries the maximum number of annotation symbols}

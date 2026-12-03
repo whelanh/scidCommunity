@@ -1634,50 +1634,30 @@ translate R BoardSearch {Поиск позиции}
 translate R FilterOperation {Действия над текущим фильтром:}
 translate R SearchAllOpenDatabases {Все открытые базы данных}
 translate R SearchAllSkipped {Поиск остановился после ошибки. %d открытые базы данных не были найдены.}
-# ====== TODO To be translated ======
-translate R SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate R DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate R SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate R DBColumnName {Name}
-# ====== TODO To be translated ======
-translate R DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate R DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate R DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate R DBColumnFile {File}
-# ====== TODO To be translated ======
-translate R DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate R DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate R DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate R DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate R DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate R DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate R DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate R DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate R DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate R DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate R DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate R DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate R DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate R DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate R SelectDatabases {Базы данных}
+translate R DBSelectTitle {Базы данных для поиска}
+translate R SelectDBPreset {Предустановка:}
+translate R DBColumnName {Имя}
+translate R DBColumnStatus {Статус}
+translate R DBColumnGames {Игры}
+translate R DBColumnMemory {Память}
+translate R DBColumnFile {Файл}
+translate R DBColumnFolder {Папка}
+translate R DBStatusOpen {Открыть #%s}
+translate R DBStatusClosed {Не открыто}
+translate R DBSelectNone {База данных не выбрана}
+translate R DBSelectOne {%s (База данных %s)}
+translate R DBSelectOneClosed {%s (не открыто)}
+translate R DBSelectMany {Базы данных %s — %s не открыт}
+translate R DBSelectPicked {%s выбран — %s не открыт}
+translate R DBSelectSearchMany {Поиск по фильтрам баз данных %s.}
+translate R DBSelectFailedOpen {%s база данных не может быть открыта и не выполняется поиск: %s}
+translate R DBSelectManyNewFilter {Поиск по нескольким базам данных не может заполнить один список игр: выберите одну базу данных для нового списка или выполните поиск по собственному фильтру каждой базы данных.}
+translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
+translate R DBPresetHint {Предварительно заполнено из выбранных баз данных; отредактируйте имя, чтобы сохранить второй пресет в том же наборе.}
+translate R DBPresetDelete {Удалить пресет "%s"?}
 translate R SearchResultGone {Партия, из которой получен этот результат, больше не находится в этой базе.}
 translate R FilterAnd {И (ограничивающий фильтр)}
 translate R FilterOr {ИЛИ (добавить к фильтру)}
@@ -2598,6 +2578,9 @@ translate R CQLQueryHint {Запрос CQL, например cql() mate или c
 translate R CQLQueryEmpty {Введите запрос CQL перед поиском.}
 translate R CQLSearchFailed {Поиск CQL не удался:}
 translate R CQLUnreadableGames {%d партий не удалось прочитать}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate R NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2729,6 +2712,3 @@ set tips(R) {
     Windows можно закрепить, отметив соответствующий пункт в меню параметров. Вкладки можно перетаскивать из одного блокнота в другой и размещать их, щелкнув правой кнопкой мыши виджет вкладок.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate R NagLimitReached {This move already carries the maximum number of annotation symbols}

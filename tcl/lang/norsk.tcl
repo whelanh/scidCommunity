@@ -1637,50 +1637,30 @@ translate O BoardSearch {Stillingsøk}
 translate O FilterOperation {Operasjoner på gjeldende filter:}
 translate O SearchAllOpenDatabases {Alle åpne databaser}
 translate O SearchAllSkipped {Søket stoppet etter en feil. %d åpne database(r) ble ikke søkt.}
-# ====== TODO To be translated ======
-translate O SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate O DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate O SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate O DBColumnName {Name}
-# ====== TODO To be translated ======
+
+# Choosing the databases a search runs on:
+translate O SelectDatabases {Databaser}
+translate O DBSelectTitle {Databaser å søke i}
+translate O SelectDBPreset {Forhåndsinnstilling:}
+translate O DBColumnName {Navn}
 translate O DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate O DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate O DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate O DBColumnFile {File}
-# ====== TODO To be translated ======
-translate O DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate O DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate O DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate O DBSelectNone {No database selected}
-# ====== TODO To be translated ======
+translate O DBColumnGames {Spill}
+translate O DBColumnMemory {Hukommelse}
+translate O DBColumnFile {Fil}
+translate O DBColumnFolder {Mappe}
+translate O DBStatusOpen {Åpne #%s}
+translate O DBStatusClosed {Ikke åpen}
+translate O DBSelectNone {Ingen database er valgt}
 translate O DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate O DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate O DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate O DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate O DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate O DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate O DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate O DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate O DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate O DBPresetDelete {Delete the preset "%s"?}
+translate O DBSelectOneClosed {%s (ikke åpen)}
+translate O DBSelectMany {%s databaser — %s ikke åpne}
+translate O DBSelectPicked {%s valgt — %s ikke åpen}
+translate O DBSelectSearchMany {Søker i %s databasers filtre.}
+translate O DBSelectFailedOpen {%s database(r) kunne ikke åpnes og ble ikke søkt i: %s}
+translate O DBSelectManyNewFilter {Et søk på flere databaser kan ikke fylle én spillliste: velg én database for en ny liste, eller søk inn i hver databases eget filter.}
+translate O DBPresetReplace {En forhåndsinnstilling med dette navnet finnes — Lagre erstatter den.}
+translate O DBPresetHint {Forhåndsutfylt fra de valgte databasene; rediger navnet for å lagre en andre forhåndsinnstilling over det samme settet.}
+translate O DBPresetDelete {Vil du slette forhåndsinnstillingen "%s"?}
 translate O SearchResultGone {Partiet dette resultatet kommer fra, finnes ikke lenger i den databasen.}
 translate O FilterAnd {AND (Kun på filter)}
 translate O FilterOr {OR (Legg til filter)}
@@ -2596,6 +2576,9 @@ translate O CQLQueryHint {CQL-spørring, f.eks. cql() mate eller cql(:gamenumber
 translate O CQLQueryEmpty {Skriv inn en CQL-spørring før du søker.}
 translate O CQLSearchFailed {CQL-søket mislyktes:}
 translate O CQLUnreadableGames {%d parti(er) kunne ikke leses}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate O NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2727,6 +2710,3 @@ set tips(O) {
     Windows kan dokkes ved å sjekke den aktuelle oppføringen i alternativmenyen. Faner kan dras og slippes fra en notatbok til en annen og legges ut ved å høyreklikke på fanemodulen.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate O NagLimitReached {This move already carries the maximum number of annotation symbols}

@@ -1620,50 +1620,30 @@ translate Z BoardSearch {Utafutaji wa Bodi}
 translate Z FilterOperation {Uendeshaji kwenye kichujio cha sasa:}
 translate Z SearchAllOpenDatabases {Hifadhidata zote wazi}
 translate Z SearchAllSkipped {Utafutaji ulisimamishwa baada ya hitilafu. %d hifadhidata huria haikutafutwa.}
-# ====== TODO To be translated ======
-translate Z SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate Z DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate Z SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate Z DBColumnName {Name}
-# ====== TODO To be translated ======
-translate Z DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate Z DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate Z DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate Z DBColumnFile {File}
-# ====== TODO To be translated ======
-translate Z DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate Z DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate Z DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate Z DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate Z DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate Z DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate Z DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate Z DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate Z DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate Z DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate Z DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate Z DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate Z DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate Z DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate Z SelectDatabases {Hifadhidata}
+translate Z DBSelectTitle {Hifadhidata za kutafuta}
+translate Z SelectDBPreset {Weka mapema:}
+translate Z DBColumnName {Jina}
+translate Z DBColumnStatus {Hali}
+translate Z DBColumnGames {Michezo}
+translate Z DBColumnMemory {Kumbukumbu}
+translate Z DBColumnFile {Faili}
+translate Z DBColumnFolder {Folda}
+translate Z DBStatusOpen {Fungua #%s}
+translate Z DBStatusClosed {Haijafunguliwa}
+translate Z DBSelectNone {Hakuna hifadhidata iliyochaguliwa}
+translate Z DBSelectOne {%s (Hifadhi %s)}
+translate Z DBSelectOneClosed {%s (haijafunguliwa)}
+translate Z DBSelectMany {%s hifadhidata — %s haijafunguliwa}
+translate Z DBSelectPicked {%s imechaguliwa — %s haijafunguliwa}
+translate Z DBSelectSearchMany {Inatafuta %s vichujio vya hifadhidata.}
+translate Z DBSelectFailedOpen {%s hifadhidata haikuweza kufunguliwa na haikutafutwa: %s}
+translate Z DBSelectManyNewFilter {Utafutaji kwenye hifadhidata kadhaa hauwezi kujaza orodha moja ya mchezo: chagua hifadhidata moja kwa orodha mpya, au tafuta kwenye kichujio cha kila hifadhidata.}
+translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
+translate Z DBPresetHint {Imejazwa awali kutoka kwa hifadhidata zilizochaguliwa; hariri jina ili kuhifadhi uwekaji awali wa pili juu ya seti sawa.}
+translate Z DBPresetDelete {Ungependa kufuta "%s" iliyowekwa mapema?}
 translate Z SearchResultGone {Mchezo ambao matokeo haya yametoka kuwa haupo tena katika hifadhidata hiyo.}
 translate Z FilterAnd {NA (Zuia kichujio)}
 translate Z FilterOr {AU (Ongeza kwenye kichujio)}
@@ -2574,6 +2554,9 @@ translate Z CQLQueryHint {Hoja ya CQL, k.m. cql() mate au cql(:gamenumber 1 10) 
 translate Z CQLQueryEmpty {Weka hoja ya CQL kabla ya kutafuta.}
 translate Z CQLSearchFailed {Utafutaji wa CQL umeshindikana:}
 translate Z CQLUnreadableGames {michezo %d haikuweza kusomwa}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate Z NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2705,6 +2688,3 @@ set tips(Z) {
     Windows inaweza kuunganishwa kwa kuangalia ingizo linalofaa kwenye menyu ya chaguo. Vichupo vinaweza kuburutwa na kudondoshwa kutoka daftari moja hadi nyingine na kuwekwa nje kwa kubofya kulia kwenye wijeti ya kichupo.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate Z NagLimitReached {This move already carries the maximum number of annotation symbols}

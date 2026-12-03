@@ -1666,50 +1666,30 @@ translate U BoardSearch {Asemahaku}
 translate U FilterOperation {Operaatio nykyiselle suodattimelle:}
 translate U SearchAllOpenDatabases {Kaikki avoimet tietokannat}
 translate U SearchAllSkipped {Haku lopetettiin virheen jälkeen. %d avointa tietokantaa ei haettu.}
-# ====== TODO To be translated ======
-translate U SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate U DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate U SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate U DBColumnName {Name}
-# ====== TODO To be translated ======
+
+# Choosing the databases a search runs on:
+translate U SelectDatabases {Tietokannat}
+translate U DBSelectTitle {Haettavat tietokannat}
+translate U SelectDBPreset {Esiasetus:}
+translate U DBColumnName {Nimi}
 translate U DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate U DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate U DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate U DBColumnFile {File}
-# ====== TODO To be translated ======
-translate U DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate U DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate U DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate U DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate U DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate U DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate U DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate U DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate U DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate U DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate U DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate U DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate U DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate U DBPresetDelete {Delete the preset "%s"?}
+translate U DBColumnGames {Pelit}
+translate U DBColumnMemory {Muisti}
+translate U DBColumnFile {Tiedosto}
+translate U DBColumnFolder {Kansio}
+translate U DBStatusOpen {Avaa #%s}
+translate U DBStatusClosed {Ei auki}
+translate U DBSelectNone {Tietokantaa ei ole valittu}
+translate U DBSelectOne {%s (Tietokanta %s)}
+translate U DBSelectOneClosed {%s (ei auki)}
+translate U DBSelectMany {%s tietokannat - %s ei auki}
+translate U DBSelectPicked {%s valittu - %s ei auki}
+translate U DBSelectSearchMany {Haetaan %s tietokantojen suodattimia.}
+translate U DBSelectFailedOpen {%s tietokantaa ei voitu avata eikä niistä haettu: %s}
+translate U DBSelectManyNewFilter {Haku useista tietokannoista ei voi täyttää yhtä pelilistaa: valitse yksi tietokanta uudelle listalle tai hae kunkin tietokannan omasta suodattimesta.}
+translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
+translate U DBPresetHint {Esitäytetty valituista tietokannoista; muokkaa nimeä tallentaaksesi toisen esiasetuksen samaan joukkoon.}
+translate U DBPresetDelete {Poistetaanko esiasetus "%s"?}
 translate U SearchResultGone {Peli, josta tämä tulos on peräisin, ei ole enää tässä tietokannassa.}
 translate U FilterAnd {AND (rajoita suodatinta)}
 translate U FilterOr {OR (Lisää suodattimeen)}
@@ -2627,6 +2607,9 @@ translate U CQLQueryHint {CQL-kysely, esim. cql() mate tai cql(:gamenumber 1 10)
 translate U CQLQueryEmpty {Anna CQL-kysely ennen hakua.}
 translate U CQLSearchFailed {CQL-haku epäonnistui:}
 translate U CQLUnreadableGames {%d peliä ei voitu lukea}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate U NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2758,6 +2741,3 @@ set tips(U) {
     Windows voidaan telakoida tarkistamalla vastaava merkintä asetusvalikosta. Välilehtiä voidaan vetää ja pudottaa yhdestä muistikirjasta toiseen ja asetella napsauttamalla hiiren kakkospainikkeella välilehtiwidgetiä.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate U NagLimitReached {This move already carries the maximum number of annotation symbols}

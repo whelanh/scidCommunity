@@ -1598,50 +1598,30 @@ translate M BoardSearch {董事会搜索}
 translate M FilterOperation {对当前过滤器的操作：}
 translate M SearchAllOpenDatabases {所有开放数据库}
 translate M SearchAllSkipped {搜索在出现错误后停止。未搜索%d打开的数据库。}
-# ====== TODO To be translated ======
-translate M SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate M DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate M SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate M DBColumnName {Name}
-# ====== TODO To be translated ======
-translate M DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate M DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate M DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate M DBColumnFile {File}
-# ====== TODO To be translated ======
-translate M DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate M DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate M DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate M DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate M DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate M DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate M DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate M DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate M DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate M DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate M DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate M DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate M DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate M DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate M SelectDatabases {数据库}
+translate M DBSelectTitle {要搜索的数据库}
+translate M SelectDBPreset {预设：}
+translate M DBColumnName {姓名}
+translate M DBColumnStatus {地位}
+translate M DBColumnGames {游戏}
+translate M DBColumnMemory {记忆}
+translate M DBColumnFile {文件}
+translate M DBColumnFolder {文件夹}
+translate M DBStatusOpen {打开#%s}
+translate M DBStatusClosed {未开放}
+translate M DBSelectNone {未选择数据库}
+translate M DBSelectOne {%s（数据库%s）}
+translate M DBSelectOneClosed {%s（未打开）}
+translate M DBSelectMany {%s 数据库 — %s 未打开}
+translate M DBSelectPicked {已选择 %s — %s 未打开}
+translate M DBSelectSearchMany {搜索 %s 数据库的过滤器。}
+translate M DBSelectFailedOpen {%s 数据库无法打开且未搜索：%s}
+translate M DBSelectManyNewFilter {对多个数据库的搜索无法填满一个游戏列表：为新列表选择一个数据库，或搜索每个数据库自己的过滤器。}
+translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
+translate M DBPresetHint {从选定的数据库中预填充；编辑名称以保存同一组的第二个预设。}
+translate M DBPresetDelete {删除预设“%s”？}
 translate M SearchResultGone {此结果所属的对局已不在该数据库中。}
 translate M FilterAnd {AND（限制过滤器）}
 translate M FilterOr {或（添加到过滤器）}
@@ -2552,6 +2532,9 @@ translate M CQLQueryHint {CQL 查询，例如 cql() mate 或 cql(:gamenumber 1 1
 translate M CQLQueryEmpty {搜索前请输入 CQL 查询。}
 translate M CQLSearchFailed {CQL 搜索失败：}
 translate M CQLUnreadableGames {%d 局棋无法读取}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate M NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2683,6 +2666,3 @@ set tips(M) {
     通过检查选项菜单中的相关条目可以停靠 Windows。可以将选项卡从一个笔记本拖放到另一个笔记本上，并通过右键单击选项卡小部件来布局。
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate M NagLimitReached {This move already carries the maximum number of annotation symbols}

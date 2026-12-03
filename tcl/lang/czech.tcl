@@ -1632,50 +1632,30 @@ translate C BoardSearch {Hledat pozici}
 translate C FilterOperation {Operace s aktulnm filtrem:}
 translate C SearchAllOpenDatabases {Všechny otevřené databáze}
 translate C SearchAllSkipped {Hledání se po chybě zastavilo. %d otevřené databáze nebyly prohledány.}
-# ====== TODO To be translated ======
-translate C SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate C DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate C SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate C DBColumnName {Name}
-# ====== TODO To be translated ======
-translate C DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate C DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate C DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate C DBColumnFile {File}
-# ====== TODO To be translated ======
-translate C DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate C DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate C DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate C DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate C DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate C DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate C DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate C DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate C DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate C DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate C DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate C DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate C DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate C DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate C SelectDatabases {Databáze}
+translate C DBSelectTitle {Databáze k vyhledávání}
+translate C SelectDBPreset {Přednastaveno:}
+translate C DBColumnName {Jméno}
+translate C DBColumnStatus {Postavení}
+translate C DBColumnGames {Hry}
+translate C DBColumnMemory {Paměť}
+translate C DBColumnFile {Soubor}
+translate C DBColumnFolder {Složka}
+translate C DBStatusOpen {Otevřít #%s}
+translate C DBStatusClosed {Neotevřeno}
+translate C DBSelectNone {Není vybrána žádná databáze}
+translate C DBSelectOne {%s (Databáze %s)}
+translate C DBSelectOneClosed {%s (neotevřeno)}
+translate C DBSelectMany {Databáze %s — %s neotevřené}
+translate C DBSelectPicked {%s vybráno — %s není otevřeno}
+translate C DBSelectSearchMany {Prohledávání filtrů %s databází.}
+translate C DBSelectFailedOpen {%s databáze nelze otevřít a nebyly prohledány: %s}
+translate C DBSelectManyNewFilter {Hledání v několika databázích nemůže naplnit jeden seznam her: vyberte jednu databázi pro nový seznam nebo prohledejte vlastní filtr každé databáze.}
+translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
+translate C DBPresetHint {Předvyplněno z vybraných databází; upravte název a uložte druhou předvolbu přes stejnou sadu.}
+translate C DBPresetDelete {Smazat předvolbu „%s“?}
 translate C SearchResultGone {Partie, ze které tento výsledek pochází, už v této databázi není.}
 translate C FilterAnd {A (Omezit filtr)}
 translate C FilterOr {NEBO (Pidat k filtru)}
@@ -2596,6 +2576,9 @@ translate C CQLQueryHint {Dotaz CQL, např. cql() mate nebo cql(:gamenumber 1 10
 translate C CQLQueryEmpty {Před hledáním zadejte dotaz CQL.}
 translate C CQLSearchFailed {Hledání CQL selhalo:}
 translate C CQLUnreadableGames {%d partií nešlo načíst}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate C NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2727,6 +2710,3 @@ set tips(C) {
     Windows lze ukotvit zaškrtnutím příslušné položky v nabídce možností. Karty lze přetahovat a pouštět z jednoho poznámkového bloku do druhého a rozkládat kliknutím pravým tlačítkem na widget karet.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate C NagLimitReached {This move already carries the maximum number of annotation symbols}

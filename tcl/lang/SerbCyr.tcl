@@ -1661,50 +1661,30 @@ translate J BoardSearch {Боард Сеарцх}
 translate J FilterOperation {Рад на тренутном филтеру:}
 translate J SearchAllOpenDatabases {Све отворене базе података}
 translate J SearchAllSkipped {Претрага је прекинута након грешке. %d отворене базе података нису претражене.}
-# ====== TODO To be translated ======
-translate J SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate J DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate J SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate J DBColumnName {Name}
-# ====== TODO To be translated ======
-translate J DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate J DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate J DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate J DBColumnFile {File}
-# ====== TODO To be translated ======
-translate J DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate J DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate J DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate J DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate J DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate J DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate J DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate J DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate J DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate J DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate J DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate J DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate J DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate J DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate J SelectDatabases {Базе података}
+translate J DBSelectTitle {Базе података за претрагу}
+translate J SelectDBPreset {Унапред подешено:}
+translate J DBColumnName {Име}
+translate J DBColumnStatus {Статус}
+translate J DBColumnGames {Игре}
+translate J DBColumnMemory {Меморија}
+translate J DBColumnFile {Филе}
+translate J DBColumnFolder {Фолдер}
+translate J DBStatusOpen {Отвори #%s}
+translate J DBStatusClosed {Није отворено}
+translate J DBSelectNone {Није изабрана база података}
+translate J DBSelectOne {%s (База података %s)}
+translate J DBSelectOneClosed {%s (није отворено)}
+translate J DBSelectMany {%s базе података — %s није отворен}
+translate J DBSelectPicked {%s изабрано — %s није отворен}
+translate J DBSelectSearchMany {Тражим %s филтери база података.}
+translate J DBSelectFailedOpen {%s базе података нису могле да се отворе и нису претражене: %s}
+translate J DBSelectManyNewFilter {Претраживање на неколико база података не може попунити једну листу игара: изаберите једну базу података за нову листу или претражите сопствени филтер сваке базе података.}
+translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
+translate J DBPresetHint {Претходно попуњено из изабраних база података; уредите име да бисте сачували другу унапред подешену вредност преко истог скупа.}
+translate J DBPresetDelete {Избриши унапред подешену "%s"?}
 translate J SearchResultGone {Партија из које потиче овај резултат више није у тој бази података.}
 translate J FilterAnd {И (Ограничи филтер)}
 translate J FilterOr {ИЛИ (Додај у филтер)}
@@ -2615,6 +2595,9 @@ translate J CQLQueryHint {CQL упит, нпр. cql() mate или cql(:gamenumbe
 translate J CQLQueryEmpty {Унесите CQL упит пре претраге.}
 translate J CQLSearchFailed {CQL претрага није успела:}
 translate J CQLUnreadableGames {%d партија није могуће прочитати}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate J NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2746,6 +2729,3 @@ set tips(J) {
     Виндовс се може усидрити тако што ћете проверити одговарајући унос у менију опција. Картице се могу превући и спустити из једне бележнице у другу и распоредити десним кликом на виџет картице.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate J NagLimitReached {This move already carries the maximum number of annotation symbols}

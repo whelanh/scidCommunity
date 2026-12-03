@@ -1661,50 +1661,30 @@ translate g BoardSearch {Търсене на борда}
 translate g FilterOperation {Операция на текущия филтър:}
 translate g SearchAllOpenDatabases {Всички отворени бази данни}
 translate g SearchAllSkipped {Търсенето спря след грешка. %d отворени бази данни не бяха търсени.}
-# ====== TODO To be translated ======
-translate g SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate g DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate g SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate g DBColumnName {Name}
-# ====== TODO To be translated ======
-translate g DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate g DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate g DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate g DBColumnFile {File}
-# ====== TODO To be translated ======
-translate g DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate g DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate g DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate g DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate g DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate g DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate g DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate g DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate g DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate g DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate g DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate g DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate g DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate g DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate g SelectDatabases {Бази данни}
+translate g DBSelectTitle {Бази данни за търсене}
+translate g SelectDBPreset {Предварителна настройка:}
+translate g DBColumnName {Име}
+translate g DBColumnStatus {Статус}
+translate g DBColumnGames {игри}
+translate g DBColumnMemory {памет}
+translate g DBColumnFile {Файл}
+translate g DBColumnFolder {Папка}
+translate g DBStatusOpen {Отворете #%s}
+translate g DBStatusClosed {Не е отворено}
+translate g DBSelectNone {Няма избрана база данни}
+translate g DBSelectOne {%s (База данни %s)}
+translate g DBSelectOneClosed {%s (не е отворен)}
+translate g DBSelectMany {%s бази данни — %s не са отворени}
+translate g DBSelectPicked {%s избран — %s не е отворен}
+translate g DBSelectSearchMany {Търсене във филтрите на %s бази данни.}
+translate g DBSelectFailedOpen {%s база данни не можаха да бъдат отворени и не бяха търсени: %s}
+translate g DBSelectManyNewFilter {Търсенето в няколко бази данни не може да запълни един списък с игри: изберете една база данни за нов списък или потърсете в собствения филтър на всяка база данни.}
+translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
+translate g DBPresetHint {Предварително попълнени от избраните бази данни; редактирайте името, за да запазите втора предварителна настройка върху същия набор.}
+translate g DBPresetDelete {Изтриване на предварително зададеното „%s“?}
 translate g SearchResultGone {Партията, от която идва този резултат, вече не е в тази база данни.}
 translate g FilterAnd {И (ограничен филтър)}
 translate g FilterOr {ИЛИ (Добавяне към филтъра)}
@@ -2615,6 +2595,9 @@ translate g CQLQueryHint {Заявка CQL, напр. cql() mate или cql(:gam
 translate g CQLQueryEmpty {Въведете заявка CQL преди търсенето.}
 translate g CQLSearchFailed {Търсенето с CQL се провали:}
 translate g CQLUnreadableGames {%d партии не можаха да бъдат прочетени}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate g NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2746,6 +2729,3 @@ set tips(g) {
     Windows може да бъде закачен чрез отметка на съответния запис в менюто с опции. Разделите могат да се плъзгат и пускат от един бележник в друг и да се оформят чрез щракване с десен бутон върху приспособлението за раздели.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate g NagLimitReached {This move already carries the maximum number of annotation symbols}

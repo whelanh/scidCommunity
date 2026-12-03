@@ -1657,50 +1657,30 @@ translate N BoardSearch {Zoeken Bord}
 translate N FilterOperation {Toepassen op huidige selectie:}
 translate N SearchAllOpenDatabases {Alle geopende databases}
 translate N SearchAllSkipped {Het zoeken is gestopt na een fout. %d open database(s) zijn niet doorzocht.}
-# ====== TODO To be translated ======
+
+# Choosing the databases a search runs on:
 translate N SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate N DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate N SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate N DBColumnName {Name}
-# ====== TODO To be translated ======
+translate N DBSelectTitle {Databases om te doorzoeken}
+translate N SelectDBPreset {Voorinstelling:}
+translate N DBColumnName {Naam}
 translate N DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate N DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate N DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate N DBColumnFile {File}
-# ====== TODO To be translated ======
-translate N DBColumnFolder {Folder}
-# ====== TODO To be translated ======
+translate N DBColumnGames {Spellen}
+translate N DBColumnMemory {Geheugen}
+translate N DBColumnFile {Bestand}
+translate N DBColumnFolder {Map}
 translate N DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate N DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate N DBSelectNone {No database selected}
-# ====== TODO To be translated ======
+translate N DBStatusClosed {Niet geopend}
+translate N DBSelectNone {Geen database geselecteerd}
 translate N DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate N DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate N DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate N DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate N DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate N DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate N DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate N DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate N DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate N DBPresetDelete {Delete the preset "%s"?}
+translate N DBSelectOneClosed {%s (niet geopend)}
+translate N DBSelectMany {%s databases — %s niet geopend}
+translate N DBSelectPicked {%s geselecteerd — %s niet geopend}
+translate N DBSelectSearchMany {Zoeken in de filters van %s-databases.}
+translate N DBSelectFailedOpen {%s database(s) konden niet worden geopend en werden niet doorzocht: %s}
+translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
+translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
+translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde set op te slaan.}
+translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}
 translate N SearchResultGone {De partij waar dit resultaat vandaan komt, staat niet meer in die database.}
 translate N FilterAnd {AND (Selectie beperken)}
 translate N FilterOr {OR (Selectie uitbreiden)}
@@ -2621,6 +2601,9 @@ translate N CQLQueryHint {CQL-query, bijv. cql() mate of cql(:gamenumber 1 10) K
 translate N CQLQueryEmpty {Voer een CQL-query in voordat u gaat zoeken.}
 translate N CQLSearchFailed {De CQL-zoekopdracht is mislukt:}
 translate N CQLUnreadableGames {%d partij(en) konden niet worden gelezen}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate N NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2752,6 +2735,3 @@ set tips(N) {
     Windows kan worden gedockt door het relevante item in het optiemenu aan te vinken. Tabbladen kunnen van het ene notitieboekje naar het andere worden gesleept en neergezet en worden opgemaakt door met de rechtermuisknop op de tabbladwidget te klikken.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate N NagLimitReached {This move already carries the maximum number of annotation symbols}

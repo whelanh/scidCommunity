@@ -1621,50 +1621,30 @@ translate V BoardSearch {חיפוש לוח}
 translate V FilterOperation {פעולה על המסנן הנוכחי:}
 translate V SearchAllOpenDatabases {כל מסדי הנתונים הפתוחים}
 translate V SearchAllSkipped {החיפוש הופסק לאחר שגיאה. %d מסדי נתונים פתוחים לא בוצעו חיפוש.}
-# ====== TODO To be translated ======
-translate V SelectDatabases {Databases}
-# ====== TODO To be translated ======
-translate V DBSelectTitle {Databases to search}
-# ====== TODO To be translated ======
-translate V SelectDBPreset {Preset:}
-# ====== TODO To be translated ======
-translate V DBColumnName {Name}
-# ====== TODO To be translated ======
-translate V DBColumnStatus {Status}
-# ====== TODO To be translated ======
-translate V DBColumnGames {Games}
-# ====== TODO To be translated ======
-translate V DBColumnMemory {Memory}
-# ====== TODO To be translated ======
-translate V DBColumnFile {File}
-# ====== TODO To be translated ======
-translate V DBColumnFolder {Folder}
-# ====== TODO To be translated ======
-translate V DBStatusOpen {Open #%s}
-# ====== TODO To be translated ======
-translate V DBStatusClosed {Not open}
-# ====== TODO To be translated ======
-translate V DBSelectNone {No database selected}
-# ====== TODO To be translated ======
-translate V DBSelectOne {%s (Database %s)}
-# ====== TODO To be translated ======
-translate V DBSelectOneClosed {%s (not open)}
-# ====== TODO To be translated ======
-translate V DBSelectMany {%s databases — %s not open}
-# ====== TODO To be translated ======
-translate V DBSelectPicked {%s selected — %s not open}
-# ====== TODO To be translated ======
-translate V DBSelectSearchMany {Searching %s databases' filters.}
-# ====== TODO To be translated ======
-translate V DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
-# ====== TODO To be translated ======
-translate V DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
-# ====== TODO To be translated ======
-translate V DBPresetReplace {A preset with this name exists — Save replaces it.}
-# ====== TODO To be translated ======
-translate V DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
-# ====== TODO To be translated ======
-translate V DBPresetDelete {Delete the preset "%s"?}
+
+# Choosing the databases a search runs on:
+translate V SelectDatabases {מאגרי מידע}
+translate V DBSelectTitle {מאגרי מידע לחיפוש}
+translate V SelectDBPreset {מוגדר מראש:}
+translate V DBColumnName {שֵׁם}
+translate V DBColumnStatus {סטָטוּס}
+translate V DBColumnGames {משחקים}
+translate V DBColumnMemory {זֵכֶר}
+translate V DBColumnFile {קוֹבֶץ}
+translate V DBColumnFolder {תיקיה}
+translate V DBStatusOpen {פתח את #%s}
+translate V DBStatusClosed {לא פתוח}
+translate V DBSelectNone {לא נבחר מסד נתונים}
+translate V DBSelectOne {%s (מסד נתונים %s)}
+translate V DBSelectOneClosed {%s (לא פתוח)}
+translate V DBSelectMany {%s מסדי נתונים - %s לא פתוחים}
+translate V DBSelectPicked {%s נבחר - %s לא פתוח}
+translate V DBSelectSearchMany {מחפש מסננים של %s מסדי נתונים.}
+translate V DBSelectFailedOpen {לא ניתן היה לפתוח %s מסדי נתונים ולא חיפשו אותם: %s}
+translate V DBSelectManyNewFilter {חיפוש במספר מסדי נתונים לא יכול למלא רשימת משחק אחת: בחר מסד נתונים אחד לרשימה חדשה, או חפש במסנן משלו של כל מסד נתונים.}
+translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
+translate V DBPresetHint {מילוי מראש ממאגרי המידע שנבחרו; ערוך את השם כדי לשמור הגדרה שנייה מראש על אותה קבוצה.}
+translate V DBPresetDelete {האם למחוק את הקביעה המוגדרת מראש "%s"?}
 translate V SearchResultGone {המשחק שממנו הגיעה התוצאה הזו כבר אינו נמצא במסד הנתונים הזה.}
 translate V FilterAnd {AND (הגבלת מסנן)}
 translate V FilterOr {או (הוסף למסנן)}
@@ -2575,6 +2555,9 @@ translate V CQLQueryHint {שאילתת CQL, למשל cql() mate או cql(:gamenu
 translate V CQLQueryEmpty {יש להזין שאילתת CQL לפני החיפוש.}
 translate V CQLSearchFailed {חיפוש CQL נכשל:}
 translate V CQLUnreadableGames {לא ניתן לקרוא %d משחקים}
+
+# A refused annotation symbol on a full move (addNag says so in the info line).
+translate V NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
 
@@ -2706,6 +2689,3 @@ set tips(V) {
     ניתן לעגן את Windows על ידי סימון הערך הרלוונטי בתפריט האפשרויות. ניתן לגרור ולשחרר כרטיסיות ממחברת אחת לאחרת ולפרוס אותן על ידי לחיצה ימנית על ווידג'ט הכרטיסיות.
   }
 }
-
-# A refused annotation symbol on a full move (addNag says so in the info line).
-translate V NagLimitReached {This move already carries the maximum number of annotation symbols}
