@@ -401,6 +401,21 @@ rename ::saved_progress_ ::progressCallBack
 check "a stopped comment search keeps its previous rows" \
     [llength [$tv children {}]] $rowsBefore
 
+# Every file in the selection failed to open: the run searched nothing, so the
+# rows it had must stay - an empty hit list is not "0 matching comments".
+rename tk_messageBox ::saved_tkmb
+proc tk_messageBox {args} { return ok }
+set ::search::target_($w) [dict create kind databases \
+    paths [list [file join $::scidBasesDir "not-here.si5"]]]
+::search::targetChanged_ $w
+$w.top.search invoke
+rename tk_messageBox {}
+rename ::saved_tkmb ::tk_messageBox
+check "a run that opened nothing keeps the previous rows" \
+    [llength [$tv children {}]] $rowsBefore
+selectAll $w
+::search::targetChanged_ $w
+
 # A hit belongs to its own database: jumping to one loads it there.
 sc_base switch $third
 set target ""

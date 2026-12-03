@@ -514,8 +514,10 @@ proc ::search::chunk_ {items width} {
 
 # ::search::runAllHits_
 #   Runs a read-only search over the database the window names and returns
-#   {hits searched}: the hits, each prefixed with the database it came from,
-#   and the databases that were searched. A database that was searched and left
+#   {hits searched failed}: the hits, each prefixed with the database it came
+#   from, the databases that were searched, and the files that could not be
+#   opened. A run that searched nothing is told apart by `searched` being empty,
+#   so a caller does not report its empty hit list as "no matches". A database that was searched and left
 #   no hit is in that list, so a window can say so. The search writes no filter,
 #   so there is nothing to publish and no temporary filter to make: it reads the
 #   filter the database already has.
@@ -536,7 +538,7 @@ proc ::search::runAllHits_ {w optionsCmd args} {
   # error instead.
   if {![llength $databases]} {
     ::search::reportOpenFailures_ $w $failed
-    return [list $hits $searched]
+    return [list $hits $searched $failed]
   }
 
   ::search::progress_ $w show
@@ -571,7 +573,7 @@ proc ::search::runAllHits_ {w optionsCmd args} {
     if {[winfo exists $w]} { ::search::progress_ $w hide }
     ::search::reportOpenFailures_ $w $failed
   }
-  return [list $hits $searched]
+  return [list $hits $searched $failed]
 }
 
 

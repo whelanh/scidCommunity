@@ -159,10 +159,17 @@ proc ::search::comments::Search {} {
 
     busyCursor .
     lassign [::search::runAllHits_ $win \
-        [list ::search::comments::options $text] -width 8] found searched
+        [list ::search::comments::options $text] -width 8] found searched failed
     unbusyCursor .
     # The dialog may have been closed while the search was running.
     if {![winfo exists $win]} { return }
+    # Nothing was searched - every file in the selection failed to open, and the
+    # dialog already named them. Keeping the rows avoids claiming "0 matching
+    # comments" for a run that never looked.
+    if {[llength $searched] == 0 && [llength $failed]} {
+        ::search::comments::describe
+        return
+    }
     # A failed or stopped search leaves the rows that are there: a Stop has no
     # message of its own, so the error code is what tells them apart.
     if {$::search::errorCode_($win) ne ""} {

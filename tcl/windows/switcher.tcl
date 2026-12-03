@@ -574,14 +574,14 @@ proc changeBaseType {baseNum} {
 
 proc ::windows::switcher::pressMouseEvent {i {w .baseWin}} {
   if {! [winfo exists $w]} {return}
-  foreach win {"" .img .name .ngames} {
+  foreach win {"" .img .name .ngames .mem} {
     $w.c.f$i$win configure -cursor exchange
   }
 }
 
 proc ::windows::switcher::releaseMouseEvent {fromBase x y {w .baseWin}} {
   if {! [winfo exists $w]} {return}
-  foreach win {"" .img .name .ngames} {
+  foreach win {"" .img .name .ngames .mem} {
     $w.c.f$fromBase$win configure -cursor {}
   }
   set dropPoint [winfo containing $x $y]
