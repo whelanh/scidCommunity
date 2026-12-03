@@ -34,7 +34,11 @@ namespace eval ::win {}
 proc ::win::createDialog {w {y 10}} { toplevel $w }
 proc ::setTitle {w title} { wm title $w $title }
 # The search window builds its target with the shared selector.
-proc ::options.store {args} {}
+# options.store sets a default ONLY when the variable is not there: startup has
+# already restored the saved value by the time a module registers its own.
+proc ::options.store {varname {default ""}} {
+    if {![info exists $varname]} { set $varname $default }
+}
 proc autoscrollBars {axis parent canvas} {
     grid $canvas -sticky news
     grid columnconfigure $parent 0 -weight 1

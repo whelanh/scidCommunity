@@ -108,7 +108,15 @@ proc ::search::comments::describe {} {
     variable win
     set dbs $::search::dbase_($win)
     if {[llength $dbs] == 0} {
-        $win.status configure -text [::tr DBSelectNone]
+        # No open member is not the same as no selection: a target of closed
+        # files is opened when the search runs, so say what it names instead of
+        # claiming nothing is selected.
+        set paths [::search::targetPaths_ $win]
+        if {[llength $paths]} {
+            $win.status configure -text [::dbselect::Summary $::search::target_($win)]
+        } else {
+            $win.status configure -text [::tr DBSelectNone]
+        }
         return
     }
     if {[llength $dbs] > 1} {

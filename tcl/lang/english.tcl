@@ -1682,6 +1682,7 @@ translate E DBSelectMany {%s databases — %s not open}
 translate E DBSelectPicked {%s selected — %s not open}
 translate E DBSelectSearchMany {Searching %s databases' filters.}
 translate E DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+translate E DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
 translate E DBPresetReplace {A preset with this name exists — Save replaces it.}
 translate E DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
 translate E DBPresetDelete {Delete the preset "%s"?}

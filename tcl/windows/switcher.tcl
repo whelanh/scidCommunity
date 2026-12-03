@@ -586,7 +586,10 @@ proc ::windows::switcher::releaseMouseEvent {fromBase x y {w .baseWin}} {
   }
   set dropPoint [winfo containing $x $y]
   if {! [string match "$w.c.f*" $dropPoint]} {return}
-  regexp -all {[0-9]} $dropPoint toBase
+  # The tile's number is a database handle, which is 10 or more once the pool
+  # has grown; "\d+" would collect the digits of every part of the widget path
+  # as a list ("1 2") and copy the games to no database at all.
+  if {![regexp {\.f([0-9]+)(\.|$)} $dropPoint -> toBase]} {return}
   if {$toBase == $fromBase} {
     ::file::SwitchToBase $toBase
     if {[sc_base numGames $toBase] > 0} {
@@ -656,6 +659,10 @@ proc ::windows::switcher::Open {{w .baseWin}} {
 }
 
 set ::windows::switcher::nTiles 0
+# The handles that have a tile. A handle is not a position: once the pool grows
+# past nine, the tiles in use are 12, 20, 31 - so the tiles to hide are the ones
+# that were made, not tags 1..n.
+set ::windows::switcher::tileHandles {}
 
 # One tile per open database. The pool grows past the nine slots the shortcuts
 # address, so a tile is made when a database first needs one.
@@ -663,6 +670,7 @@ proc ::windows::switcher::CreateTile {w i} {
   set f [ttk::frame $w.c.f$i]
   $w.c create window 0 0 -window $w.c.f$i -anchor nw -tag tag$i
   incr ::windows::switcher::nTiles
+  lappend ::windows::switcher::tileHandles $i
 
   ttk::label $f.img -image dbt0 -style fieldbg.TLabel
   ttk::label $f.name -width 12 -anchor w -font font_Small -style fieldbg.TLabel
@@ -713,7 +721,7 @@ proc ::windows::switcher::Create {{w}} {
 proc ::windows::switcher::calcSpace {{w} {selected}} {
   global numBaseTypeIcons
 
-  for {set i 1} {$i <= $::windows::switcher::nTiles} {incr i} {
+  foreach i $::windows::switcher::tileHandles {
       if {[winfo exists $w.c.f$i]} { $w.c itemconfigure tag$i -state hidden }
   }
   set n_bases 0

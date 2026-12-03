@@ -386,9 +386,26 @@ proc ::search::runAll_ {w optionsCmd args} {
   lassign [eval $optionsCmd] options ignore_color_hack
   set report {}
 
+  # Nothing resolved: every database in the target failed to open. There is no
+  # handle to search, and the failures are named below - an empty handle would
+  # reach sc_filter as a raw error instead.
+  if {![llength $databases]} {
+    ::search::reportOpenFailures_ $w $failed
+    return $report
+  }
+
   ::search::progress_ $w show
   try {
     if {[llength $databases] > 1} {
+      if {$o(-newFilter)} {
+        # One list cannot own the results of several databases, so the button
+        # is disabled for a multi-database target; a stale press must not
+        # publish one list per database.
+        tk_messageBox -parent $w -type ok -icon warning \
+            -title [::tr SearchAllOpenDatabases] \
+            -message [::tr DBSelectManyNewFilter]
+        return $report
+      }
       # Every database is searched into a filter of its own: nothing is
       # published until that database's own search has finished.
       set skipped [::search::eachDatabase_ $w $databases db {

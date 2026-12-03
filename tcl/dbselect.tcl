@@ -9,11 +9,6 @@
 ###
 
 namespace eval ::dbselect {
-    # Saved selections: name -> list of database paths.
-    variable presets {}
-    # What the last search used. New search windows start from it, whether it
-    # names one database, several, or (later) a search set.
-    variable lastSelection {}
     # The dialog's model while it is open: path -> record, and path -> 1.
     variable rows {}
     variable selected
@@ -22,6 +17,11 @@ namespace eval ::dbselect {
     variable win .dbselect
 }
 
+# Saved selections and the last one used. These are restored from the options
+# file, which options.tcl loads before this file is sourced: a "variable
+# presets {}" here would overwrite what was restored, and every preset would
+# vanish on the next start. options.store sets the default only when nothing
+# was restored.
 ::options.store ::dbselect::presets
 ::options.store ::dbselect::lastSelection
 
@@ -314,6 +314,21 @@ proc ::dbselect::LastOrDefault {} {
     return [dict create kind databases paths [list [::dbselect::PathOf [sc_base current]]]]
 }
 
+# ::dbselect::DurablePaths paths
+#   The paths of a selection that still mean the same thing after a restart. An
+#   in-memory database is identified by its slot and nothing else, so a saved
+#   "<memory:5>" would name whatever database holds slot 5 in the next session.
+#   It is left out of what is remembered; the Clipbase has its own identity and
+#   stays.
+proc ::dbselect::DurablePaths {paths} {
+    set out {}
+    foreach path $paths {
+        if {[string match "<memory:*>" $path]} { continue }
+        lappend out $path
+    }
+    return $out
+}
+
 # ::dbselect::PresetNames
 proc ::dbselect::PresetNames {} {
     return [lsort -dictionary [dict keys $::dbselect::presets]]
@@ -499,6 +514,11 @@ proc ::dbselect::Redraw {} {
     variable rows
     set tv $win.nb.databases.tree
     if {![winfo exists $tv]} { return }
+    # A tick redraws the whole list. Keep the row the keyboard is on and the
+    # scroll position: otherwise Space ticks one row and the focus is gone.
+    set keepFocus [$tv focus]
+    set keepView {}
+    catch { set keepView [$tv yview] }
     $tv delete [$tv children {}]
 
     set selectedCount 0
@@ -539,6 +559,12 @@ proc ::dbselect::Redraw {} {
         : [format [::tr DBSelectPicked] $selectedCount $closedCount]}]
     $win.foot.count configure -text $text
     $win.foot.ok configure -state [expr {$selectedCount ? "normal" : "disabled"}]
+    if {$keepFocus ne "" && [lsearch -exact [$tv children {}] $keepFocus] >= 0} {
+        $tv focus $keepFocus
+    }
+    if {[llength $keepView] == 2} {
+        catch { eval [list $tv yview] $keepView }
+    }
 }
 
 proc ::dbselect::Toggle {key} {
@@ -590,7 +616,11 @@ proc ::dbselect::Accept {} {
     }
     if {![llength $paths]} { return }
     set selection [dict create kind databases paths $paths]
-    set ::dbselect::lastSelection $selection
+    # What is remembered is what still names the same databases next session.
+    set remembered [::dbselect::DurablePaths $paths]
+    set ::dbselect::lastSelection [expr {[llength $remembered]
+        ? [dict create kind databases paths $remembered]
+        : [dict create kind databases paths {}]}]
     uplevel #0 [list set $::dbselect::targetVar $selection]
     # Read before the window is destroyed: the <Destroy> binding runs first.
     set cmd $::dbselect::afterCommand
@@ -653,7 +683,11 @@ proc ::dbselect::PromptSavePreset {} {
 proc ::dbselect::SavePreset {d} {
     set name [$d.entry get]
     if {$name eq ""} { return }
-    dict set ::dbselect::presets $name [::dbselect::SelectedPaths]
+    # A preset is read back in another session: an in-memory member would name a
+    # different database there, so only durable paths are stored.
+    set paths [::dbselect::DurablePaths [::dbselect::SelectedPaths]]
+    if {![llength $paths]} { return }
+    dict set ::dbselect::presets $name $paths
     set combo $::dbselect::win.nb.databases.preset.combo
     $combo configure -values [::dbselect::PresetNames]
     $combo set $name

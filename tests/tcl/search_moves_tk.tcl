@@ -75,7 +75,11 @@ proc sc_filter {args} {
 }
 
 # The search window builds its target with the shared selector.
-proc ::options.store {args} {}
+# options.store sets a default ONLY when the variable is not there: startup has
+# already restored the saved value by the time a module registers its own.
+proc ::options.store {varname {default ""}} {
+    if {![info exists $varname]} { set $varname $default }
+}
 namespace eval ::utils {}
 proc ::utils::thousands {n args} { return $n }
 source [file join $root tcl dbselect.tcl]
@@ -112,6 +116,20 @@ set ::search::target_($w) [dict create kind databases \
 checkEq "two databases selected" [llength $::search::dbase_($w)] 2
 check "new-filter search is disabled for several databases" [$w.buttons.search_new instate disabled]
 check "ordinary search is enabled for several databases" [$w.buttons.search instate !disabled]
+
+# The button asks whether the window searches ONE database, not how many of them
+# are open: a target of one closed file has no open member, and a target of one
+# open plus one closed file has one - both are single selections.
+set ::search::target_($w) [dict create kind databases paths {path3}]
+::search::targetChanged_ $w
+checkEq "a single closed database has no open member" $::search::dbase_($w) ""
+check "still offers a new list" [$w.buttons.search_new instate !disabled]
+
+set ::search::target_($w) [dict create kind databases paths {path1 path3}]
+::search::targetChanged_ $w
+checkEq "one open member, two selected" [llength $::search::dbase_($w)] 1
+check "a second selected database disables the new list" \
+    [$w.buttons.search_new instate disabled]
 
 puts "\n== the selector reports back to the window =="
 # The window used to be redrawn when the dialog opened, before anything was

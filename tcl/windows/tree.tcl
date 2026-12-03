@@ -247,7 +247,9 @@ proc ::tree::closeTree {baseNumber} {
 proc ::tree::toggleTraining { baseNumber } {
   global tree
 
-  for {set i 1 } {$i <= [sc_info limit bases]} {incr i} {
+  # Training is exclusive: turning it on for one tree turns it off everywhere
+  # else. Every open database is a tree, not just the first nine shortcut slots.
+  foreach i [sc_base list] {
     if {! [winfo exists .treeWin$baseNumber] || $i == $baseNumber } { continue }
     set tree(training$i) 0
   }

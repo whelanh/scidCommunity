@@ -27,7 +27,11 @@ proc checkEq {label got want} {
 }
 
 # --------------------------------------------------------------- environment --
-proc ::options.store {args} {}
+# options.store sets a default ONLY when the variable is not there: startup has
+# already restored the saved value by the time a module registers its own.
+proc ::options.store {varname {default ""}} {
+    if {![info exists $varname]} { set $varname $default }
+}
 proc ::tr {tag args} {
     # The real catalogue is checked by dbselect.tcl's run; here the keys are
     # enough, except the ones whose text the checks read.
@@ -126,6 +130,14 @@ checkEq "the foot counts the selection" [$w.foot.count cget -text] "1 selected â
 
 ::dbselect::Click [expr {$fx + 5}] [expr {$fy + $fh / 2}]
 checkEq "a second click unticks it" [llength [::dbselect::SelectedKeys]] 0
+
+# The keyboard ticks through the list: redrawing must not throw the focus away,
+# or Space works once and then nothing.
+$tv focus $fileRow
+::dbselect::ToggleFocus
+update idletasks
+checkEq "Space ticks the focused row" [llength [::dbselect::SelectedKeys]] 1
+checkEq "and the focus stays on it" [$tv focus] $fileRow
 
 puts "\n== All open =="
 ::dbselect::SelectAllOpen

@@ -96,6 +96,24 @@ check "a missing file resolves to nothing" [llength [dict get $resolved ids]] 0
 check "default preset name" [::dbselect::DefaultPresetName \
     [list [file join $dir alpha.si5] [file join $dir archive beta.si5]]] \
     "Alpha Base + beta"
+
+# A preset is read back in another session, so only identities that survive one
+# are stored: an in-memory database's slot can belong to something else by then.
+check "an in-memory member is not durable" \
+    [::dbselect::DurablePaths [list "<memory:5>" "<clipbase>" [file join $dir alpha.si5]]] \
+    [list "<clipbase>" [file join $dir alpha.si5]]
+check "the clipbase is durable" [::dbselect::DurablePaths {<clipbase>}] {<clipbase>}
+
+# Startup loads the options file before this module, so the module must not
+# overwrite what was restored (a "variable presets {}" did).
+set ::dbselect::presets {Restored {/x/a.si5}}
+::options.store ::dbselect::presets
+check "options.store keeps a restored preset" \
+    [dict get $::dbselect::presets Restored] {/x/a.si5}
+unset ::dbselect::presets
+::options.store ::dbselect::presets
+check "and supplies the default when nothing was restored" \
+    [expr {[dict size $::dbselect::presets] == 0}] 1
 dict set ::dbselect::presets "My set" [list [file join $dir alpha.si5] \
                                             [file join $dir archive beta.si5]]
 check "the preset is listed" [lindex [::dbselect::PresetNames] 0] "My set"

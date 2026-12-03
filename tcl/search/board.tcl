@@ -188,7 +188,12 @@ proc ::search::use_dbfilter_ { unused1 w {unused2 ""} } {
 	# A window without a "new filter" button (the Material and Comments
 	# dialogs) has nothing to disable here.
 	if {[winfo exists $w.buttons.search_new]} {
-		$w.buttons.search_new state [expr {[llength $::search::dbase_($w)] == 1 ? "!disabled" : "disabled"}]
+		# The question is whether the window searches ONE database, not how
+		# many of them are open: a target of one closed file has no open
+		# members at all, and a target of one open plus one closed file has
+		# one - both must answer from the selection.
+		$w.buttons.search_new state [expr {
+			[llength [::search::targetPaths_ $w]] == 1 ? "!disabled" : "disabled"}]
 	}
 }
 
