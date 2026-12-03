@@ -189,7 +189,11 @@ proc keyboardShortcuts {w} {
 	bind $w <Control-Shift-W> ::windows::present::toggle
 	bind $w <Control-Shift-F> ::windows::present::toggleFreeze
 	bind $w <Control-d> ::windows::switcher::Open
-	bind $w <Control-e> "::makeCommentWin toggle"
+	# Go to the comment of the current move: open the Comment Editor, or show
+	# it if it is open but hidden, and put the cursor in its text. It never
+	# closes the window (the Windows menu entry and the X still do); Esc in
+	# the text gives the focus back.
+	bind $w <Control-e> ::makeCommentWin
 	bind $w <Control-i> ::windows::stats::Open
 	bind $w <Control-l> ::windows::gamelist::Open
 	bind $w <Control-m> ::maint::OpenClose

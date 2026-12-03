@@ -83,6 +83,7 @@ tk-dialogs	wish	tests/tcl/about_dialog.tcl	About dialog names the configuration 
 tk-dialogs	wish	tests/tcl/comment_default_color_tk.tcl	Comment default colour		
 tk-dialogs	wish	tests/tcl/comment_nags_tk.tcl	Comment annotation symbols		
 tk-dialogs	wish	tests/tcl/comment_infobar_tk.tcl	Comment Info Bar and palette		
+tk-dialogs	wish	tests/tcl/comment_focus_tk.tcl	Comment editor focus keys		
 tk-dialogs	wish	tests/tcl/repetition_notice_tk.tcl	Repetition notice		
 tk-dialogs	wish	tests/tcl/var_popup_tk.tcl	Variation window		
 tk-dialogs	wish	tests/tcl/htext_link_colors.tcl	Help text link colours		

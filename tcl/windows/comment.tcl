@@ -915,6 +915,53 @@ namespace eval ::windows::commenteditor {
 		}
 	}
 
+	# The widget that had the keyboard focus before the editor took it, so
+	# that Esc can give it back (see leave_).
+	variable prevFocus_ ""
+
+	proc isInside_ {win} {
+		variable w_
+		return [expr {$win eq $w_ || [string match "$w_.*" $win]}]
+	}
+
+	# Called whenever the editor is about to take the focus. A focus already
+	# inside the editor is not remembered: Esc must leave the window, not
+	# move inside it.
+	proc rememberFocus_ {} {
+		variable prevFocus_
+		set f [focus]
+		if {$f ne "" && ![isInside_ $f]} {
+			set prevFocus_ $f
+		}
+	}
+
+	# Esc in the comment text (or the symbols field): store what was typed,
+	# tell the other windows now instead of after the typing delay, and give
+	# the focus back to the widget that had it, so the arrow keys move
+	# through the game again. The window stays open. A widget whose docked
+	# tab the editor covered (the PGN window shares a notebook with it in
+	# the default layout) has its tab shown again. When that widget is gone
+	# or cannot be shown, the board gets the focus.
+	proc leave_ {} {
+		variable prevFocus_
+		storeComment_
+		notify_ idle
+		set target $prevFocus_
+		if {$target ne "" && [winfo exists $target] && ![isInside_ $target]
+		    && ![winfo viewable $target]} {
+			catch { ::win::makeVisible $target }
+			update idletasks
+		}
+		if {$target eq "" || ![winfo exists $target] || ![winfo viewable $target]
+		    || [isInside_ $target]} {
+			set target .
+			if {[winfo exists .main] && [winfo viewable .main]} {
+				set target .main
+			}
+		}
+		focus $target
+	}
+
 	proc markupToHtml {comment} {
 		set out ""
 		foreach run [parseMarkup_ $comment] {
@@ -932,6 +979,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 
 	if {! [::win::createWindow $w_ [tr {WindowsComment}] 530x220]} {
 		if { $focus_if_exists } {
+			rememberFocus_
 			::win::makeVisible $w_
 			focus $w_.cf.txtframe.text
 		} else {
@@ -939,6 +987,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 		}
 		return
 	}
+	rememberFocus_
 
 	# NAGs frame:
 	ttk::frame $w_.nf
@@ -1045,6 +1094,12 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 	bind $w_.cf.txtframe.text <Control-u> "::windows::commenteditor::toggleStyle_ u; break"
 	bind $w_.cf.txtframe.text <Control-r> "::windows::commenteditor::chooseColor_; break"
 	bind $w_.cf.txtframe.text <Control-f> "::windows::commenteditor::chooseFont_; break"
+	# Ctrl+E is "go to the comment" (keyboard.tcl). While typing here the
+	# reader is already there, so the key does nothing: it neither reaches
+	# the main window's binding nor the Text class's move to the end of line.
+	bind $w_.cf.txtframe.text <Control-e> "break"
+	bind $w_.cf.txtframe.text <Escape> "::windows::commenteditor::leave_; break"
+	bind $w_.nf.text <Escape> "::windows::commenteditor::leave_; break"
 
 	set ::windows::commenteditor::isOpen 1
 	$w_.cf.txtframe.text edit modified false
