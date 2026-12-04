@@ -792,6 +792,35 @@ rename ::reviewcloud::parseReal ::reviewcloud::parse
 rename ::lichess_eval::cloudEvalAsync ""
 rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
 
+puts "\na 404 and a rate limit are not the same answer"
+
+# Lichess answers "no cloud evaluation for this position" as a 404 with an
+# error body, and that is an answer: the position really has no evaluation.
+# An error body that says something else - a rate limit, a server error - is
+# not: nothing is remembered about the FEN, and the pass stops asking.
+::reviewcloud::reset
+set probeKey [::reviewcloud::cacheKey $probeFen 3]
+if {[llength [info commands ::lichess_eval::cloudEvalAsyncReal]] == 0} {
+    rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
+}
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} { return pipe1 }
+::reviewcloud::begin h2 {} {} 3 standard {}
+::reviewcloud::query h2 $probeFen standard 3 {}
+::reviewcloud::arrived h2 1 {{"error":"No cloud evaluation available for the given position"}}
+checkEq "a 404 body is cached as no evaluation" \
+    [expr {[info exists ::reviewcloud::cache($probeKey)] ? $::reviewcloud::cache($probeKey) : "unset"}] none
+checkEq "and the pass keeps asking" $::reviewcloud::unusable 0
+
+::reviewcloud::reset
+::reviewcloud::begin h3 {} {} 3 standard {}
+::reviewcloud::query h3 $probeFen standard 3 {}
+::reviewcloud::arrived h3 1 {{"error":"Too many requests"}}
+checkEq "a rate limit is not remembered as no evaluation" \
+    [info exists ::reviewcloud::cache($probeKey)] 0
+checkEq "and the pass stops asking" $::reviewcloud::unusable 1
+rename ::lichess_eval::cloudEvalAsync ""
+rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
+
 puts "\nthe pre-pass takes the shared worker-thread transport first"
 
 # sc_cloudEval is the path the navigation and stored evaluations use: a worker

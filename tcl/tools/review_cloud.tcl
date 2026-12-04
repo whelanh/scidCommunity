@@ -160,6 +160,22 @@ proc ::reviewcloud::fenForSpec {spec} {
 # The reply's score is White's point of view and its mate distance is White's;
 # both are turned to the mover's when the lines are built (::reviewcloud::lines),
 # which is the convention ::reviewdriver's own lines use.
+# How a reply body reads:
+#   eval  an evaluation (it carries the pvs and a depth)
+#   none  Lichess' own "no cloud evaluation for this position" body - a 404,
+#         which is an answer: the FEN really has no evaluation
+#   bad   anything else: an error body (429, 500) or a body this code cannot
+#         read. Not an answer, and nothing to remember about the position.
+#
+# The worker thread hands over a body and no status, so the body is what the
+# classification is made from; the pipe reads the status but reports the same
+# two answers, which is why one rule serves both.
+proc ::reviewcloud::classify {json} {
+    if {[string first {"pvs"} $json] >= 0} { return eval }
+    if {[regexp {"error"\s*:\s*"[^"]*[Nn]o cloud evaluation} $json]} { return none }
+    return bad
+}
+
 proc ::reviewcloud::parse {json fen} {
     if {[string first {"pvs"} $json] < 0} { return "" }
     if {![regexp {"depth"\s*:\s*(\d+)} $json -> depth]} { return "" }
@@ -399,11 +415,22 @@ proc ::reviewcloud::arrived {handle ok data {err ""}} {
     # that would make an offline pass re-ask for every position.
     if {$ok && [string trim $data] eq ""} { set ok 0 }
     set entry ""
-    if {$ok && [catch { set entry [::reviewcloud::parse $data [dict get $req fen]] }]} {
-        # Parsing a body this code has never seen must not strand the pass, and
-        # it must not be remembered as an answer either: a 200 carrying HTML or
-        # a truncated body is no reply, not "Lichess holds nothing here".
-        set ok 0
+    set noneAnswer 0
+    if {$ok} {
+        # A body is an answer only if it reads as one. A 200 carrying HTML, an
+        # error body from a rate limit, or an evaluation that will not parse is
+        # no answer: it must not be remembered as "Lichess holds nothing here",
+        # which is what the cache would then tell every later position.
+        switch -- [::reviewcloud::classify $data] {
+            eval {
+                # An evaluation that will not read leaves `entry` empty, which the
+                # cache below records as "nothing here" - the reading this code has
+                # always given a pvs-bearing body it cannot use.
+                catch { set entry [::reviewcloud::parse $data [dict get $req fen]] }
+            }
+            none { set noneAnswer 1 }
+            default { set ok 0 }
+        }
     }
     if {!$ok} {
         # No curl, no network, a timeout, an unreadable body: the whole pass
@@ -412,7 +439,7 @@ proc ::reviewcloud::arrived {handle ok data {err ""}} {
     }
     set k [::reviewcloud::cacheKey [dict get $req fen] [dict get $req mpv]]
     if {$ok} {
-        if {$entry eq ""} {
+        if {$noneAnswer} {
             set ::reviewcloud::cache($k) none
         } else {
             set ::reviewcloud::cache($k) $entry
