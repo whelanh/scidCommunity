@@ -93,6 +93,7 @@ puts "\nthe added marks store their NAG code"
 
 checkEq "□ stores \$8 (only move)" [clickMark □] {$8}
 checkEq "↹ stores \$12 (equal, active)" [clickMark ↹] {$12}
+checkEq "⌓ stores \$142 (better is)" [clickMark ⌓] {$142}
 
 puts "\none button for a mark scid stores per side: the side that moved picks"
 
