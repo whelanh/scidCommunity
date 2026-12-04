@@ -572,16 +572,27 @@ proc changeBaseType {baseNum} {
 
 
 
+# ::windows::switcher::Tile id
+#   The tile record for an id, or "" when the id is stale.
+proc ::windows::switcher::Tile {id} {
+  foreach t $::windows::switcher::tiles {
+    if {[dict get $t id] == $id} { return $t }
+  }
+  return ""
+}
+
 proc ::windows::switcher::pressMouseEvent {i {w .baseWin}} {
   if {! [winfo exists $w]} {return}
-  foreach win {"" .img .name .ngames .mem} {
+  set t [::windows::switcher::Tile $i]
+  if {$t eq "" || [dict get $t kind] ne "open"} { return }
+  foreach win {"" .img .body .body.name .body.meta .mark} {
     $w.c.f$i$win configure -cursor exchange
   }
 }
 
 proc ::windows::switcher::releaseMouseEvent {fromBase x y {w .baseWin}} {
   if {! [winfo exists $w]} {return}
-  foreach win {"" .img .name .ngames .mem} {
+  foreach win {"" .img .body .body.name .body.meta .mark} {
     $w.c.f$fromBase$win configure -cursor {}
   }
   set dropPoint [winfo containing $x $y]
@@ -590,20 +601,60 @@ proc ::windows::switcher::releaseMouseEvent {fromBase x y {w .baseWin}} {
   # has grown; "\d+" would collect the digits of every part of the widget path
   # as a list ("1 2") and copy the games to no database at all.
   if {![regexp {\.f([0-9]+)(\.|$)} $dropPoint -> toBase]} {return}
-  if {$toBase == $fromBase} {
-    ::file::SwitchToBase $toBase
+
+  set fromTile [::windows::switcher::Tile $fromBase]
+  set toTile [::windows::switcher::Tile $toBase]
+  if {$fromTile eq "" || $toTile eq ""} { return }
+
+  # A closed card is not a copy target, and a drag that ends on one is not a
+  # click on it: only a press and release on the same card opens it, so dragging
+  # an open database's card over a closed one does not open it under the pointer.
+  if {[dict get $toTile kind] ne "open"} {
+    if {$fromBase == $toBase} { ::windows::switcher::OpenTile $toBase }
+    return
+  }
+  if {$fromBase == $toBase} {
+    ::file::SwitchToBase [dict get $fromTile base]
     if {[sc_base numGames $toBase] > 0} {
       ::game::Load 1
     }
-  } else {
-    ::windows::gamelist::CopyGames "" $fromBase $toBase
+  } elseif {[dict get $fromTile kind] eq "open"} {
+    ::windows::gamelist::CopyGames "" [dict get $fromTile base] $toBase
   }
+}
+
+# ::windows::switcher::OpenTile id
+#   A closed tile's click: open that database and show it, without going through
+#   the File menu.
+proc ::windows::switcher::OpenTile {id} {
+  set t [::windows::switcher::Tile $id]
+  if {$t eq "" || [dict get $t kind] ne "closed"} { return }
+  # The File menu's own open path: the type, the PGN tag, the error message and
+  # the game it lands on are decided in one place, not a second time here.
+  ::file::Open [dict get $t path]
+  ::windows::switcher::Refresh
 }
 
 proc ::windows::switcher::popupmenu {baseIdx w {abs_x ""} {abs_y ""} } {
   if {$abs_x eq ""} { lassign [winfo pointerxy $w] abs_x abs_y }
 
+  set t [::windows::switcher::Tile $baseIdx]
+  if {$t eq ""} { return }
+
   $w.menu delete 0 end
+  if {[dict get $t kind] eq "closed"} {
+    # A database the switcher is offering but has not opened: the operations
+    # that make sense before it is open.
+    set path [dict get $t path]
+    $w.menu add command -label [tr FileOpen] \
+      -command [list ::windows::switcher::OpenTile $baseIdx]
+    $w.menu add command -label [tr ToolsOpenBaseAsTree] \
+      -command [list ::file::openBaseAsTree $path]
+    tk_popup $w.menu $abs_x $abs_y
+    return
+  }
+
+  set baseIdx [dict get $t base]
   $w.menu add command -label "[tr NewGameListWindow]" -command "::windows::gamelist::Open $baseIdx"
   $w.menu add separator
   $w.menu add command -label [tr FileOpen] -command ::file::Open
@@ -627,12 +678,11 @@ proc ::windows::switcher::popupmenu {baseIdx w {abs_x ""} {abs_y ""} } {
       lassign [sc_base stats $base dates] y_min y_max y_mean
       lassign [sc_base stats $base ratings] r_min r_max r_mean
       lassign [sc_base stats $base results] w d b no
+      set msg ""
       if {[sc_base isReadOnly $base]} { append msg "\n[tr readonly]" }
       append msg "\n[tr YearRange] $y_min-$y_max ($y_mean)"
       append msg "\n[tr RatingRange] $r_min-$r_max ($r_mean)"
-      append msg "\n[tr OprepWWins] $w"
-      append msg "\n[tr OprepDraws] $d"
-      append msg "\n[tr OprepBWins] $b"
+      append msg "\n[tr OprepWWins] $w [tr OprepDraws] $d [tr OprepBWins] $b"
       tk_messageBox -message $name -detail $msg -icon info
     }} $baseIdx]
   } else {
@@ -663,35 +713,204 @@ set ::windows::switcher::nTiles 0
 # past nine, the tiles in use are 12, 20, 31 - so the tiles to hide are the ones
 # that were made, not tags 1..n.
 set ::windows::switcher::tileHandles {}
+set ::windows::switcher::tiles {}
 
-# One tile per open database. The pool grows past the nine slots the shortcuts
-# address, so a tile is made when a database first needs one.
-proc ::windows::switcher::CreateTile {w i} {
-  set f [ttk::frame $w.c.f$i]
-  $w.c create window 0 0 -window $w.c.f$i -anchor nw -tag tag$i
-  incr ::windows::switcher::nTiles
-  if {[lsearch -exact $::windows::switcher::tileHandles $i] < 0} {
-    lappend ::windows::switcher::tileHandles $i
+# One tile per database the switcher can offer: every open one, then every
+# database in the bases folder that is not open. A closed tile is a database
+# operation waiting to happen - opening it where the user is looking, instead of
+# going through File > Open.
+#
+# Tile ids are the base handle for an open database, and CLOSED_ID + index for a
+# closed one, so the canvas tags stay unique without a second registry.
+set ::windows::switcher::closedBase 100000
+
+# ::windows::switcher::FormatOf path
+#   The format a file holds, as the window spells it.
+proc ::windows::switcher::FormatOf {path} {
+  switch -- [string tolower [file extension $path]] {
+    .si4 { return SI4 }
+    .si5 { return SI5 }
+    .pgn { return PGN }
+  }
+  return ""
+}
+
+# ::windows::switcher::ClosedInfo path
+#   What a database says about itself before it is opened: its own name, its
+#   game count and the icon it was given. Read once per file version, because a
+#   .si5 keeps its description at the end of the namebase and finding it walks
+#   the whole file.
+proc ::windows::switcher::ClosedInfo {path} {
+  variable closedInfo
+  set stamp ""
+  catch { set stamp "[file mtime $path] [file size $path]" }
+  # A .si5 keeps its description and icon in the sibling namebase, which can
+  # change while the index file does not.
+  if {[string tolower [file extension $path]] eq ".si5"} {
+    set nb "[file rootname $path].sn5"
+    catch { append stamp " [file mtime $nb] [file size $nb]" }
+  }
+  if {[info exists closedInfo($path)] && [dict get $closedInfo($path) stamp] eq $stamp} {
+    return $closedInfo($path)
+  }
+  set info [dict create stamp $stamp \
+    name [file rootname [file tail $path]] games -1 icon -1]
+  if {![catch {sc_base describe $path} described] && [llength $described] >= 3} {
+    if {[lindex $described 2] ne ""} { dict set info name [lindex $described 2] }
+    dict set info games [lindex $described 1]
+    if {[llength $described] >= 4} { dict set info icon [lindex $described 3] }
+  }
+  set closedInfo($path) $info
+  return $info
+}
+
+# ::windows::switcher::OpenName base
+#   An open database names itself the same way a closed one does, so the card
+#   reads the same before and after it is opened.
+proc ::windows::switcher::OpenName {base} {
+  foreach {tagname tagvalue} [sc_base extra $base] {
+    if {$tagname eq "description" && $tagvalue ne ""} { return $tagvalue }
+  }
+  # No description: the stem, as ClosedInfo falls back to, so the card does not
+  # gain an extension (foo -> foo.si4) when its database is opened.
+  set fname [::file::BaseName $base]
+  if {[string tolower [file extension $fname]] in {.si4 .si5 .pgn}} {
+    return [file rootname $fname]
+  }
+  return $fname
+}
+
+proc ::windows::switcher::Tiles {} {
+  variable closedBase
+  variable tiles
+  set tiles {}
+  foreach base [sc_base list] {
+    set path ""
+    catch { set path [sc_base filename $base] }
+    lappend tiles [dict create id $base kind open base $base path $path \
+      name [::windows::switcher::OpenName $base] \
+      format [::windows::switcher::FormatOf $path] games -1 icon -1]
+  }
+  set i 0
+  foreach path [::dbselect::Scan [::dbselect::BasesDir]] {
+    if {[::dbselect::IsOpen $path]} { continue }
+    set info [::windows::switcher::ClosedInfo $path]
+    lappend tiles [dict create id [expr {$closedBase + $i}] kind closed base 0 \
+      path $path name [dict get $info name] \
+      format [::windows::switcher::FormatOf $path] \
+      games [dict get $info games] icon [dict get $info icon]]
+    incr i
+  }
+  return $tiles
+}
+
+# ::windows::switcher::Ellipsis text font width
+#   text cut to width pixels with an ellipsis, measured with the tile's own
+#   font: a character count overflows as soon as the font or the DPI changes.
+proc ::windows::switcher::Ellipsis {text font width} {
+  if {[font measure $font $text] <= $width} { return $text }
+  set s $text
+  while {[string length $s] > 1 && [font measure $font "$s\u2026"] > $width} {
+    set s [string range $s 0 end-1]
+  }
+  return "$s\u2026"
+}
+
+# ::windows::switcher::Shade colour factor
+#   colour scaled towards black, as the 16-bit #rrrrggggbbbb a widget takes. The
+#   card's edge is derived this way so it is visible on a light theme and on a
+#   dark one without a second colour to keep in step.
+proc ::windows::switcher::Shade {colour factor} {
+  lassign [winfo rgb . $colour] r g b
+  # A channel cannot go past white: lightening a saturated colour by 1.35 would
+  # otherwise format a five-digit component, which is not a colour Tk accepts.
+  return [format "#%04x%04x%04x" \
+    [expr {min(65535, int($r * $factor))}] \
+    [expr {min(65535, int($g * $factor))}] \
+    [expr {min(65535, int($b * $factor))}]]
+}
+
+# ::windows::switcher::Mix a b fraction
+#   fraction of a, the rest of b: the status line is the text colour eased
+#   towards its card, so it reads as secondary without a second theme colour.
+proc ::windows::switcher::Mix {a b fraction} {
+  lassign [winfo rgb . $a] r1 g1 b1
+  lassign [winfo rgb . $b] r2 g2 b2
+  return [format "#%04x%04x%04x" \
+    [expr {int($r1 * $fraction + $r2 * (1 - $fraction))}] \
+    [expr {int($g1 * $fraction + $g2 * (1 - $fraction))}] \
+    [expr {int($b1 * $fraction + $b2 * (1 - $fraction))}]]
+}
+
+# ::windows::switcher::CardColors
+#   card, text, edge, selected card, selected text - read from the theme on
+#   every refresh, so a theme switch does not leave tiles in the old colours.
+proc ::windows::switcher::CardColors {} {
+  set bg [ttk::style lookup . -fieldbackground "" [ttk::style lookup . -background "" #d9d9d9]]
+  set fg [ttk::style lookup . -foreground "" black]
+  set sel [ttk::style lookup Treeview -selectbackground "" steelBlue]
+  set selFg [ttk::style lookup Treeview -selectforeground "" white]
+  # The edge goes away from the card: darker on a light theme, lighter on a dark
+  # one, because a shade of a dark grey is another dark grey.
+  lassign [winfo rgb . $bg] r g b
+  set luma [expr {($r + $g + $b) / 3.0 / 65535.0}]
+  set edge [::windows::switcher::Shade $bg [expr {$luma > 0.5 ? 0.86 : 1.35}]]
+  return [list $bg $fg $edge $sel $selFg]
+}
+
+# ::windows::switcher::hoverTile f on
+#   The pointer is over a card: show its edge, unless it is already the current
+#   database's card.
+proc ::windows::switcher::hoverTile {f on} {
+  if {![winfo exists $f]} { return }
+  set t [::windows::switcher::Tile [string range $f [expr {[string last .f $f] + 2}] end]]
+  if {$t eq "" || ([dict get $t kind] eq "open" && [dict get $t base] == $::curr_db)} { return }
+  lassign [::windows::switcher::CardColors] bg fg edge sel selFg
+  $f configure -highlightbackground [expr {$on ? $sel : $edge}]
+}
+
+proc ::windows::switcher::CreateTile {w id} {
+  set f $w.c.f$id
+  # A tile is a card, not an icon with text next to it: a filled box with a
+  # one-pixel edge, the icon inside it at the left and two lines of text at its
+  # right. Plain widgets, not ttk ones, so the fill follows the theme colour the
+  # tile is given on every refresh.
+  frame $f -borderwidth 0 -relief flat -highlightthickness 1 -padx 0 -pady 0
+  $w.c create window 0 0 -window $f -anchor nw -tag tag$id
+  if {[lsearch -exact $::windows::switcher::tileHandles $id] < 0} {
+    lappend ::windows::switcher::tileHandles $id
   }
 
-  ttk::label $f.img -image dbt0 -style fieldbg.TLabel
-  ttk::label $f.name -width 12 -anchor w -font font_Small -style fieldbg.TLabel
-  ttk::label $f.ngames -text "0" -width 12 -anchor e -font font_Tiny -style fieldbg.TLabel
-  ttk::label $f.mem -text "" -width 12 -anchor e -font font_Tiny -style fieldbg.TLabel
-  grid $f.img -row 0 -column 0 -rowspan 3 -sticky news
-  grid $f.name -row 0 -column 1 -sticky news
-  grid $f.ngames -row 1 -column 1 -sticky news
-  grid $f.mem -row 2 -column 1 -sticky news
+  if {[lsearch -exact [font names] switcher_mark] < 0} {
+    # The format mark is set in the window's own face, at twice the text size
+    # and bold, so it reads as a watermark on the card rather than as a label.
+    font create switcher_mark -family [font actual font_Small -family] \
+      -size [expr {abs([font actual font_Small -size]) * 2}] -weight bold
+  }
+  label $f.img -image dbt0 -borderwidth 0 -padx 0 -pady 0
+  label $f.mark -anchor e -font switcher_mark -borderwidth 0
+  # The two text lines live in one container, so the card centres that block as
+  # a whole instead of spreading the lines apart to fill the height.
+  frame $f.body -borderwidth 0 -padx 0 -pady 0
+  label $f.body.name -anchor w -justify left -font font_SmallBold -borderwidth 0
+  label $f.body.meta -anchor w -justify left -font font_Tiny -borderwidth 0
+  grid $f.body.name -row 0 -column 0 -sticky w
+  grid $f.body.meta -row 1 -column 0 -sticky w
+  grid $f.img -row 0 -column 0 -padx {8 9} -sticky w
+  grid $f.body -row 0 -column 1 -sticky w
+  grid $f.mark -row 0 -column 2 -padx {6 8} -sticky e
+  grid columnconfigure $f 1 -weight 1
   grid rowconfigure $f 0 -weight 1
 
-  foreach win {"" .img .name .ngames .mem} {
-    bind $f$win <ButtonPress-1> [list ::windows::switcher::pressMouseEvent $i $w]
-    bind $f$win <ButtonRelease-1> [list ::windows::switcher::releaseMouseEvent $i %X %Y $w]
+  foreach win {"" .img .body .body.name .body.meta .mark} {
+    bind $f$win <ButtonPress-1> [list ::windows::switcher::pressMouseEvent $id $w]
+    bind $f$win <ButtonRelease-1> [list ::windows::switcher::releaseMouseEvent $id %X %Y $w]
+    bind $f$win <Enter> [list ::windows::switcher::hoverTile $f 1]
+    bind $f$win <Leave> [list ::windows::switcher::hoverTile $f 0]
   }
-
   menu $f.menu -tearoff 0
-  foreach win {"" .img .name .ngames .mem} {
-    bind $f$win <ButtonPress-$::MB3> "::windows::switcher::popupmenu $i $f %X %Y"
+  foreach win {"" .img .body .body.name .body.meta .mark} {
+    bind $f$win <ButtonPress-$::MB3> "::windows::switcher::popupmenu $id $f %X %Y"
   }
 }
 
@@ -703,7 +922,7 @@ proc ::windows::switcher::Create {{w}} {
   # This window's tiles, not the last window's: reopening the Switcher builds
   # them again.
   set ::windows::switcher::tileHandles {}
-  canvas $w.c -highlightthickness 0
+  canvas $w.c -highlightthickness 0 -borderwidth 4 -relief flat
   autoscrollBars y $w.border $w.c
   applyThemeStyle TLabel $w.c
 
@@ -717,6 +936,19 @@ proc ::windows::switcher::Create {{w}} {
   bind $w <Configure> "+if {\"%W\" eq \"$w\"} {
     ::windows::switcher::Update_ %W
   }"
+  # The canvas is the widget whose width decides the number of columns, and it
+  # gets that width a moment after the window is mapped.
+  bind $w.c <Configure> [list apply {{w} {
+    set c $w.c
+    if {[info exists ::windows::switcher::canvasWidth($c)]
+        && $::windows::switcher::canvasWidth($c) == [winfo width $c]} { return }
+    set ::windows::switcher::canvasWidth($c) [winfo width $c]
+    if {$::windows::switcher::canvasWidth($c) > 1} { ::windows::switcher::Update_ $w }
+  }} $w]
+  # A theme switch recolours every card. Tk sends the event once per toplevel,
+  # but the restyle that follows sends Configure events of its own, so the
+  # refresh is put off until the window is idle: one relayout, not a storm.
+  catch { bind [winfo toplevel $w] <<ThemeChanged>> "+::windows::switcher::ThemeChanged" }
   bind $w <Destroy> { set idx [lsearch $::windows::switcher::wins %W]; set ::windows::switcher::wins [lreplace $::windows::switcher::wins $idx $idx] }
   lappend ::windows::switcher::wins $w
 
@@ -726,59 +958,158 @@ proc ::windows::switcher::Create {{w}} {
 proc ::windows::switcher::calcSpace {{w} {selected}} {
   global numBaseTypeIcons
 
-  foreach i $::windows::switcher::tileHandles {
-      if {[winfo exists $w.c.f$i]} { $w.c itemconfigure tag$i -state hidden }
-  }
-  set n_bases 0
-  foreach i [sc_base list] {
-      if {![winfo exists $w.c.f$i]} { ::windows::switcher::CreateTile $w $i }
-      incr n_bases
-      set color {}
-      if {$i == $selected} { set color steelBlue }
-      set dbtype [getBaseType $i]
-      if {$dbtype < 0 || $dbtype >= $numBaseTypeIcons} { set dbtype 0 }
-      $w.c.f$i.img configure -image dbt$dbtype -background $color
-      # Three rows: the tile is name, games, memory (CreateTile builds it that way).
-      grid $w.c.f$i.img -row 0 -column 0 -rowspan 3
-      set name [::file::BaseName $i]
-      $w.c.f$i.name configure -background $color -text $name
-      set txt [::windows::gamelist::filterText "" $i]
-      $w.c.f$i.ngames configure -background $color -text "$txt"
-      array set baseMem [sc_base memory $i]
-      $w.c.f$i.mem configure -background $color -text [::dbselect::Bytes $baseMem(total)]
-      $w.c itemconfigure tag$i -state normal
+  variable tiles
+  set tiles [::windows::switcher::Tiles]
+
+  foreach id $::windows::switcher::tileHandles {
+    if {[winfo exists $w.c.f$id]} { $w.c itemconfigure tag$id -state hidden }
   }
 
-  set iconWidth [winfo width $w.c.f$::clipbase_db]
-  incr iconWidth 5
-  set iconHeight [winfo height $w.c.f$::clipbase_db]
-  incr iconHeight 5
+  # The tile is as wide as the longest name needs, capped: measured, not
+  # counted, so a bigger font or a HiDPI screen does not push names into the
+  # neighbouring tile.
+  set nameWidth 0
+  foreach t $tiles {
+    set label [::windows::switcher::TileName $t]
+    set px [font measure font_SmallBold $label]
+    if {$px > $nameWidth} { set nameWidth $px }
+  }
+  if {$nameWidth > 190} { set nameWidth 190 }
+  if {$nameWidth < 80} { set nameWidth 80 }
+  # The format mark is as wide as the widest one at the watermark size, and the
+  # name gets its own measured width beside it.
+  set markWidth 0
+  foreach t $tiles {
+    set mark [dict get $t format]
+    if {$mark eq ""} { continue }
+    set px [font measure switcher_mark $mark]
+    if {$px > $markWidth} { set markWidth $px }
+  }
+  # name + the icon column (icon, its two margins) + the mark + the card's edge
+  # and the few pixels grid keeps for itself; measured, so the name is never cut
+  # for space the tile does not actually need.
+  set tileWidth [expr {$nameWidth + 70 + ($markWidth > 0 ? $markWidth + 8 : 0)}]
 
-  return [list $n_bases $iconWidth $iconHeight]
+  lassign [::windows::switcher::CardColors] card fgColor edge selBg selFg
+
+  foreach t $tiles {
+    set id [dict get $t id]
+    if {![winfo exists $w.c.f$id]} { ::windows::switcher::CreateTile $w $id }
+    set f $w.c.f$id
+    set open [expr {[dict get $t kind] eq "open"}]
+    set color $card
+    set textColor $fgColor
+    set tileEdge $edge
+    if {$open && [dict get $t base] == $selected} {
+      set color $selBg
+      set textColor $selFg
+      set tileEdge $selBg
+    }
+
+    set dbtype [::windows::switcher::TileIcon $t]
+    $f.img configure -image dbt$dbtype
+    if {$open} {
+      set txt [::windows::gamelist::filterText "" [dict get $t base]]
+      array set baseMem [sc_base memory [dict get $t base]]
+      set meta "$txt \u00B7 [::dbselect::Bytes $baseMem(total)]"
+    } else {
+      set meta [::tr DBStatusClosed]
+    }
+    $f.mark configure -background $color -text [dict get $t format] \
+      -foreground [::windows::switcher::Mix $textColor $color 0.30]
+
+    $f configure -background $color
+    $f.body configure -background $color
+    $f.body.name configure -background $color -foreground $textColor \
+      -text [::windows::switcher::Ellipsis [::windows::switcher::TileName $t] \
+                 font_SmallBold $nameWidth]
+    $f.body.meta configure -background $color -text $meta \
+      -foreground [::windows::switcher::Mix $textColor $color 0.72]
+    $f.img configure -background $color
+    grid propagate $f 0
+    if {[$f cget -width] != $tileWidth || [$f cget -height] != 52} {
+      $f configure -width $tileWidth -height 52
+    }
+    if {[$f cget -highlightbackground] ne $tileEdge} {
+      $f configure -highlightbackground $tileEdge
+    }
+    $w.c itemconfigure tag$id -state normal
+  }
+
+  return [list [llength $tiles] [expr {$tileWidth + 10}] 62]
+}
+
+# ::windows::switcher::TileName tile
+#   What a tile calls its database: the file name for an open one, the file name
+#   for a folder one, and the description when the folder row has one.
+proc ::windows::switcher::TileName {tile} {
+  return [dict get $tile name]
+}
+
+# ::windows::switcher::TileIcon tile
+#   The icon the database was given. A closed one carries it in its own header
+#   or namebase, so the card can show it before the database is opened; a PGN
+#   has nowhere to keep one, so it takes the icon remembered for that file and
+#   the PGN icon when it has none.
+proc ::windows::switcher::TileIcon {tile} {
+  global numBaseTypeIcons
+  set icon -1
+  if {[dict get $tile kind] eq "open"} {
+    set icon [getBaseType [dict get $tile base]]
+  } else {
+    set icon [dict get $tile icon]
+    set path [dict get $tile path]
+    if {[dict get $tile format] eq "PGN"} {
+      set remembered -1
+      set key [::file::pgnIconKey $path]
+      if {[info exists ::pgnBaseType($key)]
+          && [string is integer -strict $::pgnBaseType($key)]} {
+        set remembered $::pgnBaseType($key)
+      }
+      if {$icon < 0 || $icon >= $numBaseTypeIcons} { set icon $remembered }
+      # 3 is the "PGN format file" icon in the switcher's own icon list
+      if {$icon < 0 || $icon >= $numBaseTypeIcons} { set icon 3 }
+    }
+  }
+  if {$icon < 0 || $icon >= $numBaseTypeIcons} { set icon 0 }
+  return $icon
 }
 
 proc ::windows::switcher::Draw {{w} {numColumns} {iconWidth} {iconHeight} } {
+  variable tiles
   set numRows 0
   set column 0
   set x 0
   set y 0
-  foreach i [sc_base list] {
-      $w.c coords tag$i [expr $x + 2] [expr $y + 2]
-      incr column
-      if { $x == 0} { incr numRows }
-      if {$column == $numColumns} {
-        set column 0
-        set x 0
-        incr y $iconHeight
-      } else {
-        incr x $iconWidth
-      }
+  foreach t $tiles {
+    set id [dict get $t id]
+    $w.c coords tag$id [expr {$x + 5}] [expr {$y + 5}]
+    incr column
+    if {$x == 0} { incr numRows }
+    if {$column == $numColumns} {
+      set column 0
+      set x 0
+      incr y $iconHeight
+    } else {
+      incr x $iconWidth
+    }
   }
 
   if {$numRows < 1} { set numRows 1 }
   set right [expr {$numColumns * $iconWidth}]
   set bottom [expr {$numRows * $iconHeight}]
-  $w.c configure -scrollregion [list 0 0 $right $bottom] -borderwidth 4 -relief flat
+  set region [list 0 0 $right $bottom]
+  if {[$w.c cget -scrollregion] ne $region} { $w.c configure -scrollregion $region }
+}
+
+proc ::windows::switcher::ThemeChanged {} {
+  variable themePending
+  if {[info exists themePending]} { return }
+  set themePending 1
+  after idle {
+    unset -nocomplain ::windows::switcher::themePending
+    ::windows::switcher::Refresh
+  }
 }
 
 proc ::windows::switcher::Refresh {{base ""}} {
@@ -788,13 +1119,32 @@ proc ::windows::switcher::Refresh {{base ""}} {
 }
 
 proc ::windows::switcher::Update_ {w} {
+  variable updating
+  # Sizing the cards makes the docked pane ask for a new size, which comes back
+  # as a Configure and would call this again: an unguarded pass is a relayout
+  # storm (measured: 279 relayouts for one theme switch).
+  if {[info exists updating($w)]} { return }
+  set updating($w) 1
+  try {
+    ::windows::switcher::Layout_ $w
+  } finally {
+    unset -nocomplain updating($w)
+  }
+}
+
+proc ::windows::switcher::Layout_ {w} {
   set curr_base $::curr_db
   set space [::windows::switcher::calcSpace $w $curr_base]
   set n_bases [lindex $space 0]
   set iconWidth [lindex $space 1]
   set iconHeight [lindex $space 2]
 
+  # The first refresh runs before the canvas has been mapped and is one pixel
+  # wide, which laid every tile out in a single column until a database was
+  # opened. Take the window's width then, and let the canvas's own Configure
+  # re-run this once it has its real width.
   set canvasWidth [winfo width $w.c]
+  if {$canvasWidth <= 1} { set canvasWidth [winfo width $w] }
   set numColumns [expr {int($canvasWidth / $iconWidth)}]
   if {$numColumns < 1} { set numColumns 1 }
   ::windows::switcher::Draw $w $numColumns $iconWidth $iconHeight

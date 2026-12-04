@@ -65,6 +65,8 @@ tcl-harnesses	tclsh	tests/tcl/updatecheck_download.tcl	Update download
 tcl-harnesses	tclsh	tests/tcl/tree_cancel_training.tcl	Tree cancel clears a pending training move	
 tcl-harnesses	tclsh	tests/tcl/lichess_puzzles.tcl	Lichess puzzles requests	
 tk-dialogs	wish	tests/tcl/auto_comment_dialogs.tcl	Auto Comment dialogs	
+tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles	
+tk-dialogs	wish	tests/tcl/about_dialog.tcl	About dialog names the configuration directory	
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog	
 tk-dialogs	wish	tests/tcl/review_settings_dialog.tcl	Review Settings dialog	
 tk-dialogs	wish	tests/tcl/pgn_export_prefs_tk.tcl	PGN export preferences	
@@ -115,3 +117,4 @@ startup-smoke	app	tests/tcl/search_cql.tcl	CQL search
 startup-smoke	app	tests/tcl/search_cql_kit.tcl	CQL building blocks	
 startup-smoke	app	tests/tcl/search_cql_unreadable.tcl	CQL search over an unreadable game	
 startup-smoke	app	tests/tcl/help_cql_examples.tcl	CQL help page examples	
+startup-smoke	app	tests/tcl/theme_text_colors.tcl	Classic text widgets follow the theme	
