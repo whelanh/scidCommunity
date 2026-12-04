@@ -287,8 +287,9 @@ menuText U ToolsExpFilterRTF "Vie suodatin RTF-tiedostoon..." 17 \
 menuText U ToolsImportOne "Tuo yksi PGN-peli" 0 \
   {Tuo yksittäinen peli PGN-tekstistä}
 menuText U ToolsImportFile "Tuo PGN pelitiedosto" 0 {Tuo yksi tai useampia pelejä sisältävä PGN-tiedosto}
-menuText U ToolsConvertFolder "Muunna kansio Scid-tietokantoiksi..." 0 \
-  {Luo Scid-tietokanta jokaisesta kansion PGN- ja ChessBase-tiedostosta}
+# ====== TODO To be translated ======
+menuText U ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText U FileImportRTF "Tuo RTF-peli..." 0 \
   {Tuo peli scidCommunityn luomasta RTF-tiedostosta}
 menuText U ToolsStartEngine1 "Käynnistä moottori 1" 19  {Käynnistä moottori 1}
@@ -2441,7 +2442,8 @@ translate U ImportingFiles {PGN-tiedostojen tuonti sisään}
 translate U ImportingFrom {Tuodaan kohteesta}
 translate U ImportingIn {Tuo pelit sisään}
 translate U ChessBaseDatabases {ChessBase-tietokannat}
-translate U ConvertFolderTitle {Muunna kansio Scid-tietokantoiksi}
+# ====== TODO To be translated ======
+translate U ImportExportFolderTitle {Import or Export Databases}
 translate U SourceFolder {Lähdekansio:}
 translate U DestinationFolder {Kohdekansio:}
 translate U KeepFolderStructure {Säilytä kansiorakenne}

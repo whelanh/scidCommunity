@@ -110,10 +110,12 @@ menu $m.exportfilter
       -command {::html::exportCurrentFilter}
   $m.exportfilter add command -label ToolsExpFilterRTF \
       -command {::rtf::exportFilterGames}
+  $m.exportfilter add command -label ToolsExpFilterCB \
+      -command {exportChessBase}
 $m add cascade -label ToolsExpFilter -menu $m.exportfilter
 menu $m.importfile
 $m add cascade -label ToolsImportFile -menu $m.importfile
-$m add command -label ToolsConvertFolder -command importFolder
+$m add command -label ToolsImportExportFolder -command importFolder
 $m add separator
 menu $m.utils
   $m.utils add checkbutton -label FileMaintWin -accelerator "Ctrl+M" -variable maintWin -command ::maint::OpenClose

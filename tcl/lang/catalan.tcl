@@ -267,8 +267,9 @@ menuText K ToolsImportOne "Importar una partida PGN..." 0 \
   {Importa una partida de un text PGN}
 menuText K ToolsImportFile "Importar un arxiu de partides PGN..." 2 \
   {Importa partides de un arxiu PGN}
-menuText K ToolsConvertFolder "Converteix una carpeta a bases de dades Scid..." 0 \
-  {Creeu una base de dades Scid a partir de cada fitxer PGN i ChessBase en una carpeta}
+# ====== TODO To be translated ======
+menuText K ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText K FileImportRTF "Importa el joc RTF..." 0 \
   {Importa un joc des d'un fitxer RTF creat per scidCommunity}
 menuText K ToolsStartEngine1 "Iniciar motor 1" 0  {Iniciar motor 1}
@@ -2432,7 +2433,8 @@ translate K ImportingFiles {Important fitxers PGN a}
 translate K ImportingFrom {Important des de}
 translate K ImportingIn {Importa partides a}
 translate K ChessBaseDatabases {Bases de dades de ChessBase}
-translate K ConvertFolderTitle {Converteix una carpeta a bases de dades Scid}
+# ====== TODO To be translated ======
+translate K ImportExportFolderTitle {Import or Export Databases}
 translate K SourceFolder {Carpeta d'origen:}
 translate K DestinationFolder {Carpeta de destinació:}
 translate K KeepFolderStructure {Manteniu l'estructura de carpetes}

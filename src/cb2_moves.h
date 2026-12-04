@@ -88,6 +88,15 @@ struct SetupPiece {
 /// Decodes a set-up piece word (0xc02d to 0xc30c).
 bool decodePieceWord(uint16_t word, SetupPiece& out);
 
+/// The word of move @p m, the inverse of decodeMove() for normal moves,
+/// castling in standard chess and the null move; 0 when no word names it
+/// (a pawn on its first or last rank, for one).
+uint16_t encodeMove(const MoveWord& m);
+
+/// The set-up word of @p p, the inverse of decodePieceWord(); 0 for a pawn
+/// on the first or last rank.
+uint16_t encodePieceWord(const SetupPiece& p);
+
 /// Where a game starts.
 struct Start {
 	enum Kind { Standard, Chess960, Setup };

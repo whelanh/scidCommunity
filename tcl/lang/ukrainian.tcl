@@ -249,8 +249,9 @@ menuText Q ToolsExpFilterRTF "Експортувати фільтр у файл 
 menuText Q ToolsImportOne "Імпортувати одну гру PGN..." 0 \
   {Імпортувати гру з тексту PGN}
 menuText Q ToolsImportFile "Імпортувати ігри з файлів PGN..." 7 {Імпортувати ігри з файлів PGN}
-menuText Q ToolsConvertFolder "Перетворення папки на бази даних Scid..." 0 \
-  {Створіть базу даних Scid з кожного файлу PGN і ChessBase у папці}
+# ====== TODO To be translated ======
+menuText Q ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText Q FileImportRTF "Імпорт гри RTF..." 0 \
   {Імпортуйте гру з файлу RTF, створеного scidCommunity}
 menuText Q ToolsStartEngine1 "Запустіть двигун 1" 13  {Запустіть двигун 1}
@@ -2389,7 +2390,8 @@ translate Q ImportingFiles {Імпорт файлів PGN}
 translate Q ImportingFrom {Імпорт з}
 translate Q ImportingIn {Імпортувати ігри в}
 translate Q ChessBaseDatabases {Бази даних ChessBase}
-translate Q ConvertFolderTitle {Перетворення папки на бази даних Scid}
+# ====== TODO To be translated ======
+translate Q ImportExportFolderTitle {Import or Export Databases}
 translate Q SourceFolder {Вихідна папка:}
 translate Q DestinationFolder {Папка призначення:}
 translate Q KeepFolderStructure {Зберігайте структуру папок}

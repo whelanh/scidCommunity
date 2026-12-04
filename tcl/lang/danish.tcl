@@ -191,8 +191,9 @@ menuText d ToolsExpFilterHTMLJS "Eksporter som HTML med JavaScript..." 23 {Gem p
 menuText d ToolsExpFilterRTF "Eksporter som RTF..." 10 {Gem partierne i filteret i RTF-format med formaterede kommentarer}
 menuText d ToolsImportOne {Importer ét PGN-parti...} 0 {Importer et parti fra PGN-tekst}
 menuText d ToolsImportFile "Importer partier fra PGN-filer..." 0 {Vælg en database til partierne fra en eller flere PGN-filer}
-menuText d ToolsConvertFolder "Konverter en mappe til Scid-databaser..." 0 \
-  {Opret en Scid-database fra hver PGN- og ChessBase-fil i en mappe}
+# ====== TODO To be translated ======
+menuText d ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText d FileImportRTF "Importer RTF-parti..." 9 {Importer et parti fra en RTF-fil oprettet med Scid}
 menuText d ToolsStartEngine1 "Start motor 1" 12 {Start den første skakmotor}
 menuText d ToolsStartEngine2 "Start motor 2" 12 {Start den anden skakmotor}
@@ -2330,7 +2331,8 @@ translate d ImportingFiles {Importerer PGN-filer til}
 translate d ImportingFrom {Importerer fra}
 translate d ImportingIn {Importer partier til}
 translate d ChessBaseDatabases {ChessBase databaser}
-translate d ConvertFolderTitle {Konverter en mappe til Scid-databaser}
+# ====== TODO To be translated ======
+translate d ImportExportFolderTitle {Import or Export Databases}
 translate d SourceFolder {Kilde mappe:}
 translate d DestinationFolder {Destinationsmappe:}
 translate d KeepFolderStructure {Behold mappestrukturen}

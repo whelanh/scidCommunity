@@ -661,6 +661,7 @@ proc ::windows::switcher::popupmenu {baseIdx w {abs_x ""} {abs_y ""} } {
   if {![sc_base isReadOnly $baseIdx]} {
     $w.menu add command -label [tr ToolsImportFile] -command "importPgnFile $baseIdx"
   }
+  $w.menu add command -label "[tr ExportToChessBase]..." -command [list exportChessBase $baseIdx]
   if { $baseIdx != $::clipbase_db } {
     $w.menu add command -label [tr FileClose] -command [list ::file::Close $baseIdx]
     $w.menu add command -label $::tr(CompactDatabase) -command "compactDB $baseIdx"

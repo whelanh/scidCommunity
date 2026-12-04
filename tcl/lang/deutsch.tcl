@@ -280,8 +280,9 @@ menuText D ToolsImportOne "Eine PGN-Partie importieren..." 16 \
   {Eine Partie im PGN-Format eingeben oder einfügen}
 menuText D ToolsImportFile "PGN-Partien importieren..." 0 \
   {Partien aus einer PGN-Datei lesen}
-menuText D ToolsConvertFolder "Konvertieren Sie einen Ordner in Scid-Datenbanken ..." 0 \
-  {Erstellen Sie eine Scid-Datenbank aus jeder PGN- und ChessBase-Datei in einem Ordner}
+# ====== TODO To be translated ======
+menuText D ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText D FileImportRTF "RTF-Spiel importieren..." 0 \
   {Importieren Sie ein Spiel aus einer von scidCommunity erstellten RTF-Datei}
 menuText D ToolsStartEngine1 "Starte Engine1" 0  {Starte Analyse von Analyse-Engine1}
@@ -2460,7 +2461,8 @@ translate D ImportingFiles {Importiere PGN Dateien nach}
 translate D ImportingFrom {Importiere von}
 translate D ImportingIn {Importiere Partien nach}
 translate D ChessBaseDatabases {ChessBase-Datenbanken}
-translate D ConvertFolderTitle {Konvertieren Sie einen Ordner in Scid-Datenbanken}
+# ====== TODO To be translated ======
+translate D ImportExportFolderTitle {Import or Export Databases}
 translate D SourceFolder {Quellordner:}
 translate D DestinationFolder {Zielordner:}
 translate D KeepFolderStructure {Behalten Sie die Ordnerstruktur bei}

@@ -252,8 +252,9 @@ menuText T ToolsExpFilterRTF "Filtreyi RTF Dosyasına Aktar..." 17 \
 menuText T ToolsImportOne "Bir PGN Oyununu İçe Aktar..." 0 \
   {PGN metninden bir oyunu içe aktarın}
 menuText T ToolsImportFile "Oyunları PGN Dosyalarından İçe Aktar..." 7 {Oyunları PGN dosyalarından içe aktarın}
-menuText T ToolsConvertFolder "Bir Klasörü Scid Veritabanlarına Dönüştürün..." 0 \
-  {Bir klasördeki her PGN ve ChessBase dosyasından bir Scid veritabanı oluşturun}
+# ====== TODO To be translated ======
+menuText T ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText T FileImportRTF "RTF Oyununu İçe Aktar..." 0 \
   {ScidCommunity tarafından oluşturulan bir RTF dosyasından oyunu içe aktarın}
 menuText T ToolsStartEngine1 "Motor 1'i çalıştırın" 13  {Motor 1'i çalıştırın}
@@ -2392,7 +2393,8 @@ translate T ImportingFiles {PGN dosyalarını içe aktarma}
 translate T ImportingFrom {Şuradan içe aktarılıyor:}
 translate T ImportingIn {Oyunları içe aktar}
 translate T ChessBaseDatabases {ChessBase veritabanları}
-translate T ConvertFolderTitle {Bir Klasörü Scid Veritabanlarına Dönüştürme}
+# ====== TODO To be translated ======
+translate T ImportExportFolderTitle {Import or Export Databases}
 translate T SourceFolder {Kaynak klasörü:}
 translate T DestinationFolder {Hedef klasör:}
 translate T KeepFolderStructure {Klasör yapısını koru}

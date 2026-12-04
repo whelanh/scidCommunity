@@ -257,8 +257,9 @@ menuText W ToolsImportOne "Importera ett parti i PGN-format..." 0 \
   {Importera ett parti i PGN-format}
 menuText W ToolsImportFile "Importera flera partier i PGN-format..." 16 \
   {Importera flera partier i PGN-format från en fil}
-menuText W ToolsConvertFolder "Konvertera en mapp till Scid-databaser..." 0 \
-  {Skapa en Scid-databas från varje PGN- och ChessBase-fil i en mapp}
+# ====== TODO To be translated ======
+menuText W ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText W FileImportRTF "Importera RTF-spel..." 0 \
   {Importera ett spel från en RTF-fil skapad av scidCommunity}
 menuText W ToolsStartEngine1 "Starta schackmotor 1" 0  {Starta schackmotor 1}
@@ -2416,7 +2417,8 @@ translate W ImportingFiles {Importera PGN-filer till}
 translate W ImportingFrom {Importerar från}
 translate W ImportingIn {Importera spel till}
 translate W ChessBaseDatabases {ChessBase databaser}
-translate W ConvertFolderTitle {Konvertera en mapp till Scid-databaser}
+# ====== TODO To be translated ======
+translate W ImportExportFolderTitle {Import or Export Databases}
 translate W SourceFolder {Källmapp:}
 translate W DestinationFolder {Destinationsmapp:}
 translate W KeepFolderStructure {Behåll mappstrukturen}

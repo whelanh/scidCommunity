@@ -193,12 +193,54 @@ MoveWord decodeMove(uint16_t word) {
 	return m;
 }
 
+namespace {
+constexpr uint16_t whitePieces = kFirstPieceWord;
+constexpr uint16_t blackPieces = whitePieces + 5 * 64;
+constexpr uint16_t whitePawns = blackPieces + 5 * 64;
+constexpr uint16_t blackPawns = whitePawns + 48;
+static_assert(blackPawns + 48 - 1 == kLastPieceWord);
+} // namespace
+
+uint16_t encodeMove(const MoveWord& m) {
+	if (m.kind == MoveWord::Null)
+		return kNullMove;
+	if (m.kind == MoveWord::Castle)
+		return uint16_t(kFirstCastle + (m.black ? 2 : 0) + (m.kingside ? 1 : 0));
+	if (m.kind != MoveWord::Normal)
+		return 0;
+	auto key = [](const MoveWord& w) {
+		return uint32_t(w.black) | uint32_t(w.piece) << 1 | uint32_t(w.from) << 4 |
+		       uint32_t(w.to) << 10 | uint32_t(w.captured) << 16 |
+		       uint32_t(w.promotes) << 19 | uint32_t(w.promotion) << 20;
+	};
+	static const std::vector<std::pair<uint32_t, uint16_t>> words = [&] {
+		std::vector<std::pair<uint32_t, uint16_t>> res;
+		const auto& t = table();
+		for (size_t w = 1; w < kFirstCastle; ++w)
+			res.emplace_back(key(t[w]), uint16_t(w));
+		std::sort(res.begin(), res.end());
+		return res;
+	}();
+	MoveWord norm = m; // the promotion piece counts only in a promotion
+	if (!norm.promotes)
+		norm.promotion = Piece::Queen;
+	const auto k = key(norm);
+	auto it = std::lower_bound(words.begin(), words.end(),
+	                           std::pair<uint32_t, uint16_t>(k, 0));
+	return (it != words.end() && it->first == k) ? it->second : 0;
+}
+
+uint16_t encodePieceWord(const SetupPiece& p) {
+	const unsigned file = p.square % 8, rank = p.square / 8;
+	if (p.piece != Piece::Pawn)
+		return uint16_t((p.black ? blackPieces : whitePieces) +
+		                64 * unsigned(p.piece) + file * 8 + rank);
+	if (rank < 1 || rank > 6)
+		return 0;
+	return uint16_t((p.black ? blackPawns : whitePawns) + file * 6 + rank - 1);
+}
+
 bool decodePieceWord(uint16_t word, SetupPiece& out) {
-	constexpr uint16_t whitePieces = kFirstPieceWord;
-	constexpr uint16_t blackPieces = whitePieces + 5 * 64;
-	constexpr uint16_t whitePawns = blackPieces + 5 * 64;
-	constexpr uint16_t blackPawns = whitePawns + 48;
-	static_assert(blackPawns + 48 - 1 == kLastPieceWord);
 	constexpr Piece order[] = {Piece::King, Piece::Queen, Piece::Knight,
 	                           Piece::Bishop, Piece::Rook};
 	if (word < whitePieces || word > kLastPieceWord)

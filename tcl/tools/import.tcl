@@ -141,6 +141,13 @@ proc importMoveListTrans {line} {
 }
 
 
+# The log lines of an error: the message for ::errorCode, then the Tcl
+# message unless it is blank (a refused sc_base open gives only spaces).
+proc importErrorText {msg} {
+  set msg [string trim $msg]
+  return "[ERROR::getErrorMsg]\n[expr {$msg eq "" ? "" : "$msg\n"}]\n"
+}
+
 ### The log window of a file import: a progress bar, Stop and Close, and the
 ### text widget $w.text. It stays busy until importLogDone.
 proc importLogWindow {w title} {
@@ -171,8 +178,19 @@ proc importLogWindow {w title} {
   grid columnconfigure $w 0 -weight 1
 
   grab $w.buttons.stop
+  # Closing the window while the work runs is Stop: destroying it would leave
+  # the work writing to a window that is gone.
+  wm protocol $w WM_DELETE_WINDOW [list importLogClose $w]
 
   busyCursor .
+}
+
+proc importLogClose {w} {
+  if {[$w.buttons.close cget -state] eq "normal"} {
+    $w.buttons.close invoke
+  } else {
+    progressBarCancel
+  }
 }
 
 proc importLogDone {w} {
@@ -210,7 +228,7 @@ proc importFileToBase {w base fname} {
     return {3 0}
   }
   if {$err == 1} {
-    $w.text insert end "[ERROR::getErrorMsg]\n$result\n\n"
+    $w.text insert end [importErrorText $result]
     return {1 0}
   }
   lassign $result nImported nSkipped nUpdated warnings
@@ -267,18 +285,108 @@ proc importPgnFile {{base} {fnames ""}} {
   if { $autoclose } { destroy $w }
 }
 
-### Convert a folder of PGN and ChessBase files into Scid databases.
+### Export the filter of an open database to a new ChessBase database.
 
-# The .pgn, .2cbh and .cbh files under <dir>, each as {path relativeDir}.
-# A .cbh beside a .2cbh of the same name is the same database in the older
-# format: only the .2cbh is taken.
-proc importFolderFiles {dir {rel ""}} {
+### Write the filter of <base> into the new 2CBH database <fname>, writing
+#   the outcome to the log window <w>. Returns {code clean} as
+#   importFileToBase does.
+proc exportBaseToFile {w base fname} {
+  $w.text configure -state normal
+  $w.text insert end "[tr ExportingTo] [file tail $fname]...\n"
+  $w.text configure -state disabled
+  progressBarSet $w.progress 401 21
+  # sc_base export works on the current database.
+  set prev [sc_base current]
+  sc_base switch $base
+  set err [catch {sc_base export filter 2CBH $fname} result]
+  set code $::errorCode
+  catch { sc_base switch $prev }
+  $w.text configure -state normal
+  # Stop has removed the partial database.
+  if {$err && $code == $::ERROR::UserCancel} {
+    $w.text insert end "INTERRUPTED\n\n"
+    return {3 0}
+  }
+  if {$err} {
+    $w.text insert end [importErrorText $result]
+    return {1 0}
+  }
+  lassign $result nExported warnings losses
+  set str "[tr Exported] $nExported [tr [expr {$nExported == 1 ? "game" : "games"}]]."
+  set clean [expr {$warnings eq ""}]
+  if {[dict get $losses tags] || [dict get $losses nags] || [dict get $losses colours]} {
+    set clean 0
+    append str "\n" [format [tr ExportLeftOut] [dict get $losses tags] \
+      [dict get $losses nags] [dict get $losses colours]]
+  }
+  if {$warnings ne ""} {
+    append str "\n[tr ImportErrorsWarnings]\n$warnings"
+  }
+  $w.text insert end "$str\n\n"
+  return [list 0 $clean]
+}
+
+# The window choosing the ChessBase format, then the file.
+proc exportChessBase {{base ""}} {
+  if {$base eq ""} { set base [sc_base current] }
+  set name [file tail [sc_base filename $base]]
+  set count [sc_filter count $base dbfilter]
+  if {$count == 0} {
+    tk_messageBox -title "scidCommunity" -type ok -icon info \
+      -message "$name [tr CopyErrNoGames]"
+    return
+  }
+  set w .exportChessBaseWin
+  if {[winfo exists $w]} { destroy $w }
+  win::createDialog $w
+  wm title $w "scidCommunity: [tr ExportToChessBase]"
+
+  ttk::frame $w.f -padding 10
+  pack $w.f -side top -fill both -expand 1
+  ttk::label $w.f.what -text "$name: $count [tr [expr {$count == 1 ? "game" : "games"}]]"
+  # Which ChessBase opens the result, before the user exports.
+  ttk::label $w.f.note -text [tr ChessBaseExportNote] -wraplength 420
+  grid $w.f.what -sticky w
+  grid $w.f.note -sticky w -pady {8 0}
+
+  ttk::frame $w.buttons
+  pack $w.buttons -side bottom -fill x
+  ttk::button $w.buttons.ok -text [tr Export] -default active \
+    -command [list exportChessBaseStart $w $base]
+  ttk::button $w.buttons.cancel -text [tr Cancel] -command [list destroy $w]
+  packdlgbuttons $w.buttons.cancel $w.buttons.ok
+  bind $w <Return> [list $w.buttons.ok invoke]
+  bind $w <Escape> [list $w.buttons.cancel invoke]
+  focus $w.buttons.ok
+}
+
+proc exportChessBaseStart {w base} {
+  # No overwrite question: an existing database is refused, never replaced.
+  set fname [tk_getSaveFile -parent $w -initialdir $::initialDir(base) \
+    -initialfile [file rootname [file tail [sc_base filename $base]]] \
+    -filetypes [list [list [tr ChessBaseDatabases] {.2cbh}]] \
+    -defaultextension .2cbh -confirmoverwrite 0 -title [tr ExportToChessBase]]
+  if {$fname eq ""} { return }
+  destroy $w
+  set log .ipgnWin
+  importLogWindow $log [tr ExportToChessBase]
+  exportBaseToFile $log $base $fname
+  importLogDone $log
+}
+
+### Convert a folder of PGN and ChessBase files into Scid databases, or a
+### folder of Scid databases into ChessBase databases.
+
+# The files under <dir> with one of the extensions <exts>, each as {path
+# relativeDir}. A .cbh beside a .2cbh of the same name is the same database
+# in the older format: only the .2cbh is taken.
+proc importFolderFiles {dir exts {rel ""}} {
   set found {}
   set files [glob -nocomplain -directory $dir -types f *]
   set lower [lmap f $files { string tolower $f }]
   foreach f $files {
     set ext [string tolower [file extension $f]]
-    if {$ext ni {.pgn .2cbh .cbh}} { continue }
+    if {$ext ni $exts} { continue }
     if {$ext eq ".cbh" && "[string tolower [file rootname $f]].2cbh" in $lower} {
       continue
     }
@@ -287,7 +395,7 @@ proc importFolderFiles {dir {rel ""}} {
   foreach d [glob -nocomplain -directory $dir -types d *] {
     # A link to a parent folder would recurse for ever.
     if {[file type $d] eq "link"} { continue }
-    lappend found {*}[importFolderFiles $d [file join $rel [file tail $d]]]
+    lappend found {*}[importFolderFiles $d $exts [file join $rel [file tail $d]]]
   }
   return $found
 }
@@ -296,10 +404,10 @@ proc importFolderFiles {dir {rel ""}} {
 # With <flatten> every database goes into <dest>, otherwise into the same
 # subfolder as its source. A name already taken gets _2, _3...; names are
 # compared ignoring case, as Windows and macOS do.
-proc importFolderPlan {src dest flatten} {
+proc importFolderPlan {src dest flatten {exts {.pgn .2cbh .cbh}}} {
   set plan {}
   set taken [dict create]
-  foreach item [lsort -index 0 [importFolderFiles $src]] {
+  foreach item [lsort -index 0 [importFolderFiles $src $exts]] {
     lassign $item f rel
     if {$flatten} { set rel "" }
     set stem [file join $dest $rel [file rootname [file tail $f]]]
@@ -324,18 +432,56 @@ proc importRemoveFiles {w files} {
   }
 }
 
-# Create one SCID5 database for each planned file. A database that is already
-# there is left alone, so converting again after Stop resumes the work.
-proc importFolderRun {src dest flatten} {
-  set plan [importFolderPlan $src $dest $flatten]
+# Export the SCID5 database <si5> to the new 2CBH database <out>, writing to
+# the log window <w>. Returns the code of exportBaseToFile.
+proc importFolderExportOne {w si5 out} {
+  $w.text configure -state normal
+  # shortcut: sc_base open has no read-only mode from Tcl; the export writes
+  # nothing to the database, add the mode if a user's .si5 ever changes.
+  if {[catch {
+    file mkdir [file dirname $out]
+    set base [sc_base open SCID5 $si5]
+  } msg]} {
+    # FileInUse when the database is open: close it and convert again.
+    $w.text insert end "$si5\n[importErrorText $msg]"
+    return 1
+  }
+  set err [lindex [exportBaseToFile $w $base $out] 0]
+  sc_base close $base
+  return $err
+}
+
+# Create one database for each planned file: SCID5 from PGN and ChessBase
+# files, or with <export> 2CBH from SCID5 databases. A database that is
+# already there is left alone, so converting again after Stop resumes the
+# work.
+proc importFolderRun {src dest flatten {export 0}} {
+  set plan [importFolderPlan $src $dest $flatten \
+    [expr {$export ? {.si5} : {.pgn .2cbh .cbh}}]]
   set prev [sc_base current]
   set w .ipgnWin
-  importLogWindow $w [tr ConvertFolderTitle]
+  importLogWindow $w [tr ImportExportFolderTitle]
   set created 0
   set skipped 0
   set failed 0
   foreach item $plan {
     lassign $item f target
+    if {$export} {
+      set out "$target.2cbh"
+      if {[file exists $out]} {
+        incr skipped
+        $w.text configure -state normal
+        $w.text insert end "[file tail $out]: [tr AlreadyExistsSkipped]\n\n"
+        continue
+      }
+      set ::progressCanvas(cancel) 0
+      # A failed or stopped export has removed what it wrote.
+      set err [importFolderExportOne $w $f $out]
+      if {$err == 0} { incr created } elseif {$err == 1} { incr failed }
+      update
+      if {$err == 3 || $::progressCanvas(cancel)} { break }
+      continue
+    }
     # The extension is explicit: sc_base would take the ".v2" of a name
     # like "games.v2" as the index file's own extension.
     set si5 "$target.si5"
@@ -359,7 +505,7 @@ proc importFolderRun {src dest flatten} {
       # and a file that appeared meanwhile belongs to someone else.
       set code $::errorCode
       incr failed
-      $w.text insert end "$si5\n[ERROR::getErrorMsg]\n$msg\n\n"
+      $w.text insert end "$si5\n[importErrorText $msg]"
       if {$code ni [list $::ERROR::Exists $::ERROR::FileInUse]} {
         importRemoveFiles $w $new
       }
@@ -394,14 +540,23 @@ proc importFolder {} {
   set w .convertFolderWin
   if {[winfo exists $w]} { raise $w; return }
   win::createDialog $w
-  wm title $w "scidCommunity: [tr ConvertFolderTitle]"
+  wm title $w "scidCommunity: [tr ImportExportFolderTitle]"
   if {![info exists ::importFolderOpt(src)]} {
     array set ::importFolderOpt [list src "" dest "" flatten 0]
   }
+  if {![info exists ::importFolderOpt(export)]} { set ::importFolderOpt(export) 0 }
 
   ttk::frame $w.f -padding 10
   pack $w.f -side top -fill both -expand 1
   set row 0
+  # shortcut: export writes 2CBH only; a CBH choice comes with its writer.
+  foreach {value label} {0 FolderImport 1 FolderExport} {
+    ttk::radiobutton $w.f.d$value -text [tr $label] \
+      -variable ::importFolderOpt(export) -value $value \
+      -command [list importFolderNote $w]
+    grid $w.f.d$value -row $row -columnspan 3 -sticky w -pady {0 4}
+    incr row
+  }
   foreach {key label initial} {src SourceFolder pgn dest DestinationFolder base} {
     ttk::label $w.f.l$key -text [tr $label]
     ttk::entry $w.f.e$key -textvariable ::importFolderOpt($key) -width 50
@@ -418,7 +573,8 @@ proc importFolder {} {
     grid $w.f.h$value -row [incr row] -columnspan 3 -sticky w -padx {24 0}
     incr row
   }
-  ttk::label $w.f.note -text [tr ConvertFolderNote] -wraplength 480
+  ttk::label $w.f.note -wraplength 480
+  importFolderNote $w
   grid $w.f.note -row $row -columnspan 3 -sticky w -pady {12 0}
   grid columnconfigure $w.f 1 -weight 1
 
@@ -431,6 +587,11 @@ proc importFolder {} {
   bind $w <Return> [list $w.buttons.ok invoke]
   bind $w <Escape> [list $w.buttons.cancel invoke]
   focus $w.f.esrc
+}
+
+proc importFolderNote {w} {
+  $w.f.note configure -text \
+    [tr [expr {$::importFolderOpt(export) ? "ExportFolderNote" : "ConvertFolderNote"}]]
 }
 
 proc importFolderBrowse {w key initial} {
@@ -446,11 +607,11 @@ proc importFolderStart {w} {
   # "file isdirectory" is false for an empty name.
   if {![file isdirectory $src] || ![file isdirectory $dest]} {
     tk_messageBox -parent $w -icon warning -type ok \
-      -title [tr ConvertFolderTitle] -message [tr ChooseBothFolders]
+      -title [tr ImportExportFolderTitle] -message [tr ChooseBothFolders]
     return
   }
   destroy $w
-  importFolderRun $src $dest $::importFolderOpt(flatten)
+  importFolderRun $src $dest $::importFolderOpt(flatten) $::importFolderOpt(export)
 }
 
 ### Import a PGN file into a chosen database, skipping duplicate games.

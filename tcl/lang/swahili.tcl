@@ -248,8 +248,9 @@ menuText Z ToolsExpFilterRTF "Hamisha Kichujio hadi Faili ya RTF..." 17 \
 menuText Z ToolsImportOne "Ingiza Mchezo Mmoja wa PGN..." 0 \
   {Ingiza mchezo kutoka kwa maandishi ya PGN}
 menuText Z ToolsImportFile "Ingiza Michezo kutoka kwa Faili za PGN..." 7 {Ingiza michezo kutoka kwa faili za PGN}
-menuText Z ToolsConvertFolder "Badilisha Folda kuwa Hifadhidata za Scid..." 0 \
-  {Unda hifadhidata ya Scid kutoka kwa kila faili ya PGN na ChessBase kwenye folda}
+# ====== TODO To be translated ======
+menuText Z ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText Z FileImportRTF "Ingiza Mchezo wa RTF..." 0 \
   {Ingiza mchezo kutoka kwa faili ya RTF iliyoundwa na scidCommunity}
 menuText Z ToolsStartEngine1 "Anza injini 1" 13  {Anza injini 1}
@@ -2388,7 +2389,8 @@ translate Z ImportingFiles {Inaleta faili za PGN ndani}
 translate Z ImportingFrom {Inaleta kutoka}
 translate Z ImportingIn {Ingiza michezo ndani}
 translate Z ChessBaseDatabases {Hifadhidata za ChessBase}
-translate Z ConvertFolderTitle {Badilisha Folda kuwa Hifadhidata za Scid}
+# ====== TODO To be translated ======
+translate Z ImportExportFolderTitle {Import or Export Databases}
 translate Z SourceFolder {Folda ya chanzo:}
 translate Z DestinationFolder {Folda lengwa:}
 translate Z KeepFolderStructure {Weka muundo wa folda}

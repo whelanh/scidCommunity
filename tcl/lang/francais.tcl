@@ -262,8 +262,9 @@ menuText F ToolsImportOne "Importer une partie en PGN..." 0 \
   {Importer une partie à partir d'un fichier PGN}
 menuText F ToolsImportFile "Importer des fichiers PGN..." 0 \
   {Importer des parties à partir d'un ou plusieurs fichiers PGN}
-menuText F ToolsConvertFolder "Convertir un dossier en bases de données Scid..." 0 \
-  {Créez une base de données Scid à ​​partir de chaque fichier PGN et ChessBase dans un dossier}
+# ====== TODO To be translated ======
+menuText F ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText F FileImportRTF "Importer une partie en RTF..." 0 \
   {Importer une partie à partir d’un fichier RTF}
 menuText F ToolsStartEngine1 "Démarrer moteur 1" 16  {Démarrer moteur 1}
@@ -2390,7 +2391,8 @@ translate F ImportingFiles {Importer des fichiers PGN dans}
 translate F ImportingFrom {Importation de}
 translate F ImportingIn {Importer des parties dans}
 translate F ChessBaseDatabases {Bases de données ChessBase}
-translate F ConvertFolderTitle {Convertir un dossier en bases de données Scid}
+# ====== TODO To be translated ======
+translate F ImportExportFolderTitle {Import or Export Databases}
 translate F SourceFolder {Dossier source :}
 translate F DestinationFolder {Dossier de destination :}
 translate F KeepFolderStructure {Conserver la structure des dossiers}

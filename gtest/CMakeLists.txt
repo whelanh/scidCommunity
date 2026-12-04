@@ -45,7 +45,9 @@ add_subdirectory(${GTEST_SRC} ${CMAKE_BINARY_DIR}/googletest-build EXCLUDE_FROM_
 set(SCID_BASE
   ../src/cb2_annotations.cpp
   ../src/cb2_format.cpp
+  ../src/cb2_index.cpp
   ../src/cb2_moves.cpp
+  ../src/cb2_writer.cpp
   ../src/cbh_annotations.cpp
   ../src/cbh_format.cpp
   ../src/cbh_moves.cpp

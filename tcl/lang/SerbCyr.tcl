@@ -289,8 +289,9 @@ menuText J ToolsExpFilterRTF "Извези филтер у РТФ датотек
 menuText J ToolsImportOne "Увези једну ПГН игру..." 0 \
   {Увезите игру из ПГН текста}
 menuText J ToolsImportFile "Увезите игре из ПГН датотека..." 7 {Увезите игре из ПГН датотека}
-menuText J ToolsConvertFolder "Претворите фасциклу у Сцид базе података..." 0 \
-  {Креирајте Сцид базу података од сваке ПГН и ЦхессБасе датотеке у фасцикли}
+# ====== TODO To be translated ======
+menuText J ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText J FileImportRTF "Увези РТФ игру..." 0 \
   {Увезите игру из РТФ датотеке коју је креирао сцидЦоммунити}
 menuText J ToolsStartEngine1 "Покрените мотор 1" 13  {Покрените мотор 1}
@@ -2429,7 +2430,8 @@ translate J ImportingFiles {Увоз ПГН датотека у}
 translate J ImportingFrom {Увоз из}
 translate J ImportingIn {Увезите игре у}
 translate J ChessBaseDatabases {ЦхессБасе базе података}
-translate J ConvertFolderTitle {Претворите фасциклу у Сцид базе података}
+# ====== TODO To be translated ======
+translate J ImportExportFolderTitle {Import or Export Databases}
 translate J SourceFolder {Изворни фолдер:}
 translate J DestinationFolder {Одредишни директоријум:}
 translate J KeepFolderStructure {Задржите структуру фолдера}
