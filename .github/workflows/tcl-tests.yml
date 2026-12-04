@@ -32,6 +32,11 @@ jobs:
         run: |
           set -u
           fail=0
+          awk -F'\t' '!/^#/ && NF && (NF < 4 || NF > 6) {
+              printf "::error file=tests/ci/harnesses.tsv::line %d has %d fields; a row is job, interpreter, path, label and optionally env and screen\n", NR, NF
+              bad = 1
+            }
+            END { exit (bad ? 1 : 0) }' tests/ci/harnesses.tsv || fail=1
           awk -F'\t' '!/^#/ && NF >= 3 { print $3 }' tests/ci/harnesses.tsv \
             | sort -u > "$RUNNER_TEMP/listed.txt"
           for f in tests/tcl/*.tcl; do
@@ -54,7 +59,10 @@ jobs:
         run: |
           set -u
           fail=0
-          while IFS=$'\t' read -r job interp path label env; do
+          # Tab is IFS whitespace, so `read` would collapse an empty field
+          # between two tabs; awk pads each row to six fields and joins them
+          # with a delimiter that is not whitespace.
+          while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             [ "$job" = tcl-harnesses ] || continue
             if [ "$interp" != tclsh ]; then
@@ -82,7 +90,7 @@ jobs:
               tclsh "$path" || { echo "::error file=$path::$label failed"; fail=1; }
             fi
             echo "::endgroup::"
-          done < tests/ci/harnesses.tsv
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
           exit $fail
 
       # The two CSV workbenches are Python, not harnesses, so they keep a step.
@@ -263,7 +271,10 @@ jobs:
         run: |
           set -u
           fail=0
-          while IFS=$'\t' read -r job interp path label env screen; do
+          # Tab is IFS whitespace, so `read` would collapse an empty field
+          # between two tabs; awk pads each row to six fields and joins them
+          # with a delimiter that is not whitespace.
+          while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             [ "$job" = tk-dialogs ] || continue
             if [ "$interp" != wish ]; then
@@ -297,7 +308,7 @@ jobs:
             echo "::group::$label ($path)"
             "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
             echo "::endgroup::"
-          done < tests/ci/harnesses.tsv
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
           exit $fail
 
       # ---- what each tk-dialogs harness guards ----
@@ -534,7 +545,10 @@ jobs:
           set -u
           BIN="$PWD/AppDir/usr/bin/scidCommunity"
           fail=0
-          while IFS=$'\t' read -r job interp path label env screen; do
+          # Tab is IFS whitespace, so `read` would collapse an empty field
+          # between two tabs; awk pads each row to six fields and joins them
+          # with a delimiter that is not whitespace.
+          while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             [ "$job" = startup-smoke ] || continue
             case "$interp" in
@@ -566,7 +580,7 @@ jobs:
               "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
             fi
             echo "::endgroup::"
-          done < tests/ci/harnesses.tsv
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
           exit $fail
 
       # ---- what each startup-smoke harness guards ----
@@ -788,7 +802,10 @@ jobs:
           export TK_LIBRARY="$TCL9/inst/lib/tk9.0"
           fail=0
           ran=0
-          while IFS=$'	' read -r job interp path label env screen; do
+          # Tab is IFS whitespace, so `read` would collapse an empty field
+          # between two tabs; awk pads each row to six fields and joins them
+          # with a delimiter that is not whitespace.
+          while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             [ "$interp" = wish ] || continue
             ran=$((ran + 1))
@@ -801,7 +818,7 @@ jobs:
             "${cmd[@]}" \
               || { echo "::error file=$path::$label fails under Tk 9.0"; fail=1; }
             echo "::endgroup::"
-          done < tests/ci/harnesses.tsv
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
           test "$ran" -gt 0 || { echo "::error::no wish rows in tests/ci/harnesses.tsv"; fail=1; }
           exit $fail
 
@@ -818,7 +835,10 @@ jobs:
           BIN="$PWD/AppDir/usr/bin/scidCommunity"
           fail=0
           ran=0
-          while IFS=$'	' read -r job interp path label env; do
+          # Tab is IFS whitespace, so `read` would collapse an empty field
+          # between two tabs; awk pads each row to six fields and joins them
+          # with a delimiter that is not whitespace.
+          while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             case "$interp" in
               smoke) cmd=(xvfb-run -a tests/startup_smoke.sh "$BIN") ;;
@@ -835,6 +855,6 @@ jobs:
                 || { echo "::error file=$path::$label fails against a Tcl 9.0 build"; fail=1; }
             fi
             echo "::endgroup::"
-          done < tests/ci/harnesses.tsv
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
           test "$ran" -gt 0 || { echo "::error::no boot or binary rows in tests/ci/harnesses.tsv"; fail=1; }
           exit $fail
