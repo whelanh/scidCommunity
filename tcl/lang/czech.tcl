@@ -2366,6 +2366,7 @@ translate C UndeleteGame {Obnovit hru}
 translate C ResetSort {Obnovit azen}
 translate C LayoutExists {Rozložení '%s' již existuje.}
 translate C ConfirmDeleteLayout {Opravdu chcete smazat rozvržení '%s'?}
+translate C NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate C ConfirmStripGames {Odebrat anotace z %d vybraných her?}
 
 translate C ConvertNullMove {Pevst nulov pohyby na komente}

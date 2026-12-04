@@ -2388,6 +2388,7 @@ translate K UndeleteGame {Desfés esborrar partida}
 translate K ResetSort {Neteja criteri d'ordre}
 translate K LayoutExists {El disseny '%s' ja existeix.}
 translate K ConfirmDeleteLayout {Esteu segur que voleu suprimir el disseny '%s'?}
+translate K NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate K ConfirmStripGames {Eliminar les anotacions de %d jocs seleccionats?}
 
 translate K ConvertNullMove {Converteix jugades nul·les en comentaris}

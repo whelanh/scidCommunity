@@ -2286,6 +2286,7 @@ translate d UndeleteGame {Fjern slettemarkering}
 translate d ResetSort {Nulstil sortering}
 translate d LayoutExists {Layoutet '%s' findes allerede.}
 translate d ConfirmDeleteLayout {Vil du slette layoutet '%s'?}
+translate d NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate d ConfirmStripGames {Fjern kommentarer og træksymboler fra %d valgte parti(er)?}
 
 translate d ConvertNullMove {Konverter nultræk til kommentarer}

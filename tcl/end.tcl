@@ -1243,6 +1243,43 @@ keyboardShortcuts .
 
 ::docking::layout_restore 1
 
+# An empty layout slot 1 is seeded at exit (::docking::layout_seed_slot1, called
+# from the options save), so slot 1 stops following whatever the last session
+# closed with. Say it once, on the first start that has a seeded slot 1.
+# Auto-loaded databases open from "after 1" and loading a game rewrites the info
+# bar, so wait for them to settle before writing the line.
+# The seed's one line.
+proc ::showSeedNotice {} {
+  set ::docking::seedNoticeTries 0
+  ::docking::seedNoticeStep
+}
+# The line lives in the board's info bar, which a status refresh rewrites: an
+# auto-loaded database landing a few seconds in runs updateStatusBar, and that
+# takes the notice away. It is therefore held for a bounded window - re-asserted
+# every couple of seconds until the startup loads have settled - and the marker is
+# consumed only at the end of that window, and only if the bar is on screen (in
+# compact mode ::board::InfoBarSmall takes it out of the grid, where a line is
+# invisible: the notice then stays pending for the next start).
+proc ::docking::seedNoticeStep {} {
+  incr ::docking::seedNoticeTries
+  set bar .main.board.bar.info
+  set info $bar.t
+  set visible [expr {[winfo exists $info] && [winfo ismapped $bar]}]
+  if {$visible &&
+          [string first $::docking::seedNoticeText [$info get 1.0 end]] < 0} {
+    ::board::setInfoAlert .main.board "" $::docking::seedNoticeText "black" ""
+  }
+  if {$::docking::seedNoticeTries >= 15} {
+    if {$visible} { ::docking::layout_seed_notice_shown }
+    return
+  }
+  after 2000 ::docking::seedNoticeStep
+}
+if {[::docking::layout_seed_notice_due]} {
+  set ::docking::seedNoticeText [tr NoSavedLayout]
+  after 1000 ::showSeedNotice
+}
+
 proc initDragDrop {} {
   after idle { RegisterDropEvents .main.gameInfo }
   after idle { RegisterDropEvents .main.board }

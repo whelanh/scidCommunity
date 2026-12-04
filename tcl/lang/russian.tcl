@@ -2368,6 +2368,7 @@ translate R UndeleteGame {Отменить удаление игры}
 translate R ResetSort {Сбросить сортировку}
 translate R LayoutExists {Макет «%s» уже существует.}
 translate R ConfirmDeleteLayout {Вы уверены, что хотите удалить макет «%s»?}
+translate R NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate R ConfirmStripGames {Удалить аннотации из %d выбранных игр?}
 
 translate R ConvertNullMove {Преобразовать пустые ходы в комментарии}
