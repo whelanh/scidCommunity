@@ -593,6 +593,7 @@ jobs:
               case "$env" in
                 STARTUP_SMOKE_SECONDS=[0-9]*) ;;
                 *)
+                  echo "::endgroup::"
                   echo "::error file=tests/ci/harnesses.tsv::$path sets env '${env%%=*}', which this job does not allow"
                   fail=1
                   continue
@@ -600,6 +601,7 @@ jobs:
               esac
               seconds=${env#STARTUP_SMOKE_SECONDS=}
               if [ "${seconds:-x}" = x ] || [ "$seconds" -lt 5 ] || [ "$seconds" -gt 600 ]; then
+                echo "::endgroup::"
                 echo "::error file=tests/ci/harnesses.tsv::$path sets a boot timeout of '$seconds' seconds; it must be 5-600, because startup_smoke.sh reads timeout's 124 as a successful boot"
                 fail=1
                 continue
@@ -810,15 +812,39 @@ jobs:
         run: |
           set -u
           TCL9="$RUNNER_TEMP/tcl9"
-          files=$(awk -F'\t' '!/^#/ && $2 == "tclsh" { print $3 }' tests/ci/harnesses.tsv)
-          test -n "$files"
           fail=0
-          for f in $files; do
-            echo "::group::$f"
-            "$TCL9/inst/bin/tclsh9.0" "$f" \
-              || { echo "::error file=$f::fails under Tcl 9.0"; fail=1; }
+          ran=0
+          # Tab is IFS whitespace, so `read` would collapse an empty field
+          # between two tabs; awk pads each row to six fields and joins them
+          # with a delimiter that is not whitespace.
+          while IFS=$'\x01' read -r job interp path label env screen; do
+            case "$job" in '#'*|'') continue ;; esac
+            [ "$interp" = tclsh ] || continue
+            case "$path" in
+              /*|*..*)
+                echo "::error file=tests/ci/harnesses.tsv::$path must be a relative path with no .. component"
+                fail=1
+                continue
+                ;;
+              tests/tcl/*.tcl|tests/cql/*.tcl) ;;
+              *)
+                echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/ and tests/cql/"
+                fail=1
+                continue
+                ;;
+            esac
+            ran=$((ran + 1))
+            echo "::group::$label ($path)"
+            if [ -n "${env:-}" ]; then
+              env "$env" "$TCL9/inst/bin/tclsh9.0" "$path" \
+                || { echo "::error file=$path::$label fails under Tcl 9.0"; fail=1; }
+            else
+              "$TCL9/inst/bin/tclsh9.0" "$path" \
+                || { echo "::error file=$path::$label fails under Tcl 9.0"; fail=1; }
+            fi
             echo "::endgroup::"
-          done
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = NF < 6 ? 6 : NF; print }' tests/ci/harnesses.tsv)
+          test "$ran" -gt 0 || { echo "::error::no tclsh rows in tests/ci/harnesses.tsv"; fail=1; }
           exit $fail
 
       - name: Dialog harnesses under Tk 9.0
@@ -918,6 +944,7 @@ jobs:
               case "$env" in
                 STARTUP_SMOKE_SECONDS=[0-9]*) ;;
                 *)
+                  echo "::endgroup::"
                   echo "::error file=tests/ci/harnesses.tsv::$path sets env '${env%%=*}', which this job does not allow"
                   fail=1
                   continue
@@ -925,6 +952,7 @@ jobs:
               esac
               seconds=${env#STARTUP_SMOKE_SECONDS=}
               if [ "${seconds:-x}" = x ] || [ "$seconds" -lt 5 ] || [ "$seconds" -gt 600 ]; then
+                echo "::endgroup::"
                 echo "::error file=tests/ci/harnesses.tsv::$path sets a boot timeout of '$seconds' seconds; it must be 5-600, because startup_smoke.sh reads timeout's 124 as a successful boot"
                 fail=1
                 continue

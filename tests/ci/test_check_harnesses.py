@@ -95,15 +95,15 @@ class CheckHarnessManifest(unittest.TestCase):
 
     def test_path_outside_the_trees(self):
         t = self.tree("tcl-harnesses\ttclsh\ttcl/alpha.tcl\tX\t\t\n")
-        self.assertProblem(t.check(), "a row runs a .tcl under tests/tcl or tests/cql")
+        self.assertProblem(t.check(), "runs a .tcl under tests/tcl or tests/cql")
 
     def test_path_traversal(self):
         t = self.tree("tcl-harnesses\ttclsh\ttests/tcl/../alpha.tcl\tX\t\t\n")
-        self.assertProblem(t.check(), "a row runs a .tcl under tests/tcl or tests/cql")
+        self.assertProblem(t.check(), "runs a .tcl under tests/tcl or tests/cql")
 
     def test_absolute_path(self):
         t = self.tree("tcl-harnesses\ttclsh\t/etc/alpha.tcl\tX\t\t\n")
-        self.assertProblem(t.check(), "a row runs a .tcl under tests/tcl or tests/cql")
+        self.assertProblem(t.check(), "runs a .tcl under tests/tcl or tests/cql")
 
     def test_control_character(self):
         t = self.tree(f"tcl-harnesses\ttclsh\ttests/tcl/alpha.tcl\tA\x01-- /bin/sh\t\t\n")
@@ -113,6 +113,29 @@ class CheckHarnessManifest(unittest.TestCase):
         t = self.tree("startup-smoke\tsmoke\ttests/startup_smoke.sh\tX\tPATH=.\n",
                       files=("tests/startup_smoke.sh",))
         self.assertProblem(t.check(), "the only env a row may set is STARTUP_SMOKE_SECONDS")
+
+    def test_cql_row_under_the_tk_job(self):
+        t = self.tree("tk-dialogs\twish\ttests/cql/thing.tcl\tX\t\t\n",
+                      files=("tests/tcl/alpha.tcl", "tests/cql/thing.tcl"))
+        self.assertProblem(t.check(), "tk-dialogs runs a .tcl under tests/tcl")
+
+    def test_boot_script_under_the_tclsh_job(self):
+        t = self.tree("tcl-harnesses\ttclsh\ttests/startup_smoke.sh\tX\t\t\n",
+                      files=("tests/tcl/alpha.tcl", "tests/startup_smoke.sh"))
+        self.assertProblem(t.check(), "tcl-harnesses runs a .tcl under tests/tcl or tests/cql")
+
+    def test_smoke_row_must_name_the_boot_script(self):
+        t = self.tree("startup-smoke\tsmoke\ttests/tcl/alpha.tcl\tX\t\t\n")
+        self.assertProblem(t.check(), "a smoke row always boots")
+
+    def test_app_row_must_not_name_the_boot_script(self):
+        t = self.tree("startup-smoke\tapp\ttests/startup_smoke.sh\tX\t\t\n",
+                      files=("tests/tcl/alpha.tcl", "tests/startup_smoke.sh"))
+        self.assertProblem(t.check(), "must be marked smoke, not app")
+
+    def test_screen_on_a_row_whose_runner_ignores_it(self):
+        t = self.tree("startup-smoke\tapp\ttests/tcl/alpha.tcl\tX\t\t800x480x24\n")
+        self.assertProblem(t.check(), "only the wish rows set the display geometry")
 
     def test_extra_columns_are_rejected(self):
         t = self.tree(

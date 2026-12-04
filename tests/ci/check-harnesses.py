@@ -40,8 +40,17 @@ JOBS = {
     "startup-smoke": {"app", "smoke"},
 }
 
-PATH_RE = re.compile(r"^tests/(?:tcl|cql)/[A-Za-z0-9_]+\.tcl$")
+HARNESS_RE = re.compile(r"^tests/(?:tcl|cql)/[A-Za-z0-9_]+\.tcl$")
+TK_RE = re.compile(r"^tests/tcl/[A-Za-z0-9_]+\.tcl$")
 BOOT = "tests/startup_smoke.sh"
+
+# What each job's loop will actually accept, so this check cannot call a row
+# valid that the job would then refuse.
+JOB_PATH = {
+    "tcl-harnesses": HARNESS_RE,
+    "tk-dialogs": TK_RE,
+    "startup-smoke": HARNESS_RE,
+}
 ENV_RE = re.compile(r"^STARTUP_SMOKE_SECONDS=([0-9]+)$")
 # startup_smoke.sh treats timeout(1)'s 124 as "the app was still alive", so a
 # near-zero timeout would kill the app at once and still read as a green boot.
@@ -125,10 +134,21 @@ def check(root: str = ".") -> list[str]:
                 "run it"
             )
             continue
-        if not (PATH_RE.match(path) or path == BOOT):
+        if interp == "smoke" and path != BOOT:
             problems.append(
-                f'{number}: names path "{path}"; a row runs a .tcl under '
-                "tests/tcl or tests/cql, or tests/startup_smoke.sh"
+                f'{number}: {path} is marked smoke, but a smoke row always '
+                f"boots {BOOT}"
+            )
+            continue
+        if interp == "app" and path == BOOT:
+            problems.append(
+                f"{number}: {BOOT} must be marked smoke, not app"
+            )
+            continue
+        if not (JOB_PATH[job].match(path) or (job == "startup-smoke" and path == BOOT)):
+            where = "tests/tcl" if job == "tk-dialogs" else "tests/tcl or tests/cql"
+            problems.append(
+                f'{number}: names path "{path}"; {job} runs a .tcl under {where}'
             )
             continue
         if env:
@@ -144,10 +164,18 @@ def check(root: str = ".") -> list[str]:
                     f"{MIN_SMOKE_SECONDS}-{MAX_SMOKE_SECONDS} seconds, because "
                     "startup_smoke.sh reads timeout's 124 as a successful boot"
                 )
-        if screen and not SCREEN_RE.match(screen):
-            problems.append(
-                f'{number}: has screen "{screen}"; screen is WIDTHxHEIGHTxDEPTH'
-            )
+        if screen:
+            if not SCREEN_RE.match(screen):
+                problems.append(
+                    f'{number}: has screen "{screen}"; screen is WIDTHxHEIGHTxDEPTH'
+                )
+            elif interp != "wish":
+                # only the wish loops pass -s to xvfb-run; on any other runner
+                # the value would be read and then silently ignored
+                problems.append(
+                    f'{number}: has screen "{screen}" on a {interp} row; only '
+                    "the wish rows set the display geometry"
+                )
         if not os.path.isfile(os.path.join(root, path)):
             problems.append(
                 f'{number}: names path "{path}", which does not exist'
