@@ -946,32 +946,44 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 	ttk::button $w_.nf.clear -text [tr Clear] -command "::windows::commenteditor::clearNAGs_"
 	ttk::entry $w_.nf.text
 	ttk::frame $w_.nf.b
+	# One row per kind of mark: the move, who stands better, the rest. Each
+	# mark is its label, the token ::addNag stores and the tooltip key.
 	set i 0
-	foreach {nag description} {
-		!! ExcellentMove
-		! GoodMove
-		!? InterestingMove
-		?! DubiousMove
-		? PoorMove
-		?? Blunder
-		N Novelty
-		+-- WhiteCrushing
-		+- WhiteDecisiveAdvantage
-		+/- WhiteClearAdvantage
-		+= WhiteSlightAdvantage
-		= Equality
-		D Diagram
-		--+ BlackCrushing
-		-+ BlackDecisiveAdvantage
-		-/+ BlackClearAdvantage
-		=+ BlackSlightAdvantage
-		~ Unclear
+	set row 0
+	foreach marks {
+		{
+			!! !! ExcellentMove
+			! ! GoodMove
+			!? !? InterestingMove
+			?! ?! DubiousMove
+			? ? PoorMove
+			?? ?? Blunder
+		} {
+			+-- +-- WhiteCrushing
+			+- +- WhiteDecisiveAdvantage
+			+/- +/- WhiteClearAdvantage
+			+= += WhiteSlightAdvantage
+			= = Equality
+			=+ =+ BlackSlightAdvantage
+			-/+ -/+ BlackClearAdvantage
+			-+ -+ BlackDecisiveAdvantage
+			--+ --+ BlackCrushing
+			~ ~ Unclear
+		} {
+			N N Novelty
+			D D Diagram
+		}
 	} {
-		# The themes pad a button 6px a side; a 3-character symbol needs less.
-		ttk::button $w_.nf.b.b$i -text "$nag" -width 3 -padding {2 2} -command "::addNag $nag"
-		::utils::tooltip::Set $w_.nf.b.b$i [tr $description]
-		grid $w_.nf.b.b$i -column [expr {$i % 6}] -row [expr {int($i / 6)}] -padx 1 -pady 1
-		incr i
+		set col 0
+		foreach {label nag description} $marks {
+			# The themes pad a button 6px a side; a 3-character symbol needs less.
+			ttk::button $w_.nf.b.b$i -text $label -width 3 -padding {2 2} -command [list ::addNag $nag]
+			::utils::tooltip::Set $w_.nf.b.b$i [tr $description]
+			grid $w_.nf.b.b$i -column $col -row $row -padx 1 -pady 1
+			incr i
+			incr col
+		}
+		incr row
 	}
 	grid columnconfig $w_.nf 0 -weight 1
 	grid columnconfig $w_.nf 2 -weight 1
