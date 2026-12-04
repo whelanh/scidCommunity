@@ -199,9 +199,11 @@ foreach candidate $ordered {
     if {[winfo exists .themeGuardMenu]} {
         checkColor "a menu outside the menubar repaints too" \
             [.themeGuardMenu cget -background] [menuBg .themeGuardMenu]
-        set selClass [lindex [.themeGuardMenu configure -selectcolor] 2]
+        # option get takes the resource name as Tk spells it (selectColor), which
+        # a lower-cased literal never matches.
+        lassign [.themeGuardMenu configure -selectcolor] _o selName selClass
         set wantSel ""
-        catch { set wantSel [option get .themeGuardMenu selectcolor $selClass] }
+        catch { set wantSel [option get .themeGuardMenu $selName $selClass] }
         if {$wantSel ne ""} {
             checkColor "its checkbutton indicator is repainted too" \
                 [.themeGuardMenu cget -selectcolor] $wantSel
