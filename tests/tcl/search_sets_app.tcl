@@ -186,6 +186,8 @@ check "a set whose database went reads as no set" [::searchsets::Get $direct] ""
 check "and it is off the list" \
     [expr {[lsearch -exact [::searchsets::List] $direct] < 0}] 1
 
+# cdb is still open: its files are locked on Windows, and the delete would fail.
+catch { sc_base close $cdb }
 file delete -force $fixtures
 puts "\n$::checks checks, 0 failures"
 exit 0

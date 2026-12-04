@@ -164,7 +164,7 @@ puts "\n== a set whose handle no longer names its database is gone =="
 # a handle is reused by whoever opens next, so a set checks what its handles mean
 # where it is used rather than trusting the close to have told it.
 set live [::searchsets::Create [list [list 5 f9]] {<memory:5>}]
-check "the set is there while its database is" [::searchsets::Bases $live] 5
+checkEq "the set is there while its database is" [::searchsets::Bases $live] 5
 set ::released {}
 lappend ::closedPaths "<memory:5>"
 checkEq "a set whose slot was taken over reads as no set" [::searchsets::Get $live] ""
