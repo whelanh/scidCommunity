@@ -1686,6 +1686,16 @@ translate P DBSelectMany {%s bazy danych — %s nie są otwarte}
 translate P DBSelectPicked {%s wybrane — %s nieotwarte}
 translate P DBSelectSearchMany {Przeszukiwanie filtrów baz danych %s.}
 translate P DBSelectFailedOpen {%s bazy danych nie można było otworzyć i nie zostały przeszukane: %s}
+# ====== TODO To be translated ======
+translate P DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate P DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate P DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate P DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate P DBSelectSetClose {Close set}
 translate P DBSelectManyNewFilter {Przeszukiwanie kilku baz danych nie może wypełnić jednej listy gier: wybierz jedną bazę danych dla nowej listy lub przeszukaj własny filtr każdej bazy danych.}
 translate P DBPresetReplace {Preset o tej nazwie istnieje — Zapisz go zastępuje.}
 translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; zmień nazwę, aby zapisać drugie ustawienie wstępne w tym samym zestawie.}

@@ -1644,6 +1644,16 @@ translate T DBSelectMany {%s veritabanları — %s açık değil}
 translate T DBSelectPicked {%s seçildi — %s açık değil}
 translate T DBSelectSearchMany {%s veritabanlarının filtreleri aranıyor.}
 translate T DBSelectFailedOpen {%s veritabanları açılamadı ve aranmadı: %s}
+# ====== TODO To be translated ======
+translate T DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate T DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate T DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate T DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate T DBSelectSetClose {Close set}
 translate T DBSelectManyNewFilter {Birkaç veritabanında yapılan arama, bir oyun listesini dolduramaz: yeni bir liste için bir veritabanı seçin veya her veritabanının kendi filtresinde arama yapın.}
 translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
 translate T DBPresetHint {Seçilen veritabanlarından önceden doldurulmuş; aynı setin üzerine ikinci bir ön ayarı kaydetmek için adı düzenleyin.}

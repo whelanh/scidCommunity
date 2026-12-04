@@ -1681,6 +1681,16 @@ translate L DBSelectMany {%s baze de date - %s nu deschis}
 translate L DBSelectPicked {%s selectat - %s nu deschis}
 translate L DBSelectSearchMany {Căutând %s filtrele bazelor de date.}
 translate L DBSelectFailedOpen {%s bazele de date nu au putut fi deschise și nu au fost căutate: %s}
+# ====== TODO To be translated ======
+translate L DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate L DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate L DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate L DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate L DBSelectSetClose {Close set}
 translate L DBSelectManyNewFilter {O căutare pe mai multe baze de date nu poate completa o singură listă de jocuri: alegeți o bază de date pentru o nouă listă sau căutați în filtrul propriu al fiecărei baze de date.}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
 translate L DBPresetHint {Precompletat din bazele de date selectate; editați numele pentru a salva oa doua presetare peste același set.}

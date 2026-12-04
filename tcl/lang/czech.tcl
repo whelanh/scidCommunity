@@ -1652,6 +1652,16 @@ translate C DBSelectMany {Databáze %s — %s neotevřené}
 translate C DBSelectPicked {%s vybráno — %s není otevřeno}
 translate C DBSelectSearchMany {Prohledávání filtrů %s databází.}
 translate C DBSelectFailedOpen {%s databáze nelze otevřít a nebyly prohledány: %s}
+# ====== TODO To be translated ======
+translate C DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate C DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate C DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate C DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate C DBSelectSetClose {Close set}
 translate C DBSelectManyNewFilter {Hledání v několika databázích nemůže naplnit jeden seznam her: vyberte jednu databázi pro nový seznam nebo prohledejte vlastní filtr každé databáze.}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
 translate C DBPresetHint {Předvyplněno z vybraných databází; upravte název a uložte druhou předvolbu přes stejnou sadu.}

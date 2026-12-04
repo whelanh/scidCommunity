@@ -491,6 +491,42 @@ proc ::dbselect::Open {varName args} {
     bind $tv <space> { ::dbselect::ToggleFocus; break }
     bind $tv <Return> { ::dbselect::Accept }
 
+    # Sets: what searches over several databases found, still open -------------------
+    #   A set is a search result with no database of its own to live in, so it is
+    #   chosen here the way a database is: picking one makes the next search run
+    #   inside it, and closing one gives its filters back.
+    #   The module may not be loaded at all - a program built without it, or a
+    #   harness that drives this dialog alone - and then there is nothing to list.
+    set stab $nb.sets
+    if {[llength [info commands ::searchsets::List]]} {
+    ttk::frame $stab -padding 6
+    $nb add $stab -text [::tr DBSelectSets]
+    ttk::label $stab.hint -text [::tr DBSelectSetsHint] -anchor w
+    ttk::treeview $stab.tree -show headings -selectmode browse \
+        -columns {set games} -height 8
+    set st $stab.tree
+    $st heading set -text [::tr DBSelectSet]
+    $st column set -width 340 -stretch 1
+    $st heading games -text [::tr DBColumnGames]
+    $st column games -width 90 -stretch 0 -anchor e
+    ttk::scrollbar $stab.ys -orient vertical -command [list $st yview]
+    $st configure -yscrollcommand [list $stab.ys set]
+    ttk::frame $stab.buttons
+    ttk::button $stab.buttons.use -text [::tr DBSelectSetUse] \
+        -command ::dbselect::UseSet
+    ttk::button $stab.buttons.close -text [::tr DBSelectSetClose] \
+        -command ::dbselect::CloseSet
+    pack $stab.buttons.use $stab.buttons.close -side left -padx {0 4}
+    grid $stab.hint -row 0 -column 0 -columnspan 2 -sticky w -pady {0 6}
+    grid $st -row 1 -column 0 -sticky nsew
+    grid $stab.ys -row 1 -column 1 -sticky ns
+    grid $stab.buttons -row 2 -column 0 -columnspan 2 -sticky w -pady {6 0}
+    grid rowconfigure $stab 1 -weight 1
+    grid columnconfigure $stab 0 -weight 1
+    bind $st <Double-1> { ::dbselect::UseSet }
+    bind $st <Return> { ::dbselect::UseSet }
+    }
+
     # Footer ---------------------------------------------------------------------------
     set foot [ttk::frame $win.foot -padding {0 6 0 0}]
     pack $foot -fill x
@@ -510,6 +546,10 @@ proc ::dbselect::Open {varName args} {
     }
 
     ::dbselect::Redraw
+    ::dbselect::RedrawSets
+    if {[llength [info commands ::searchsets::List]]} {
+        bind $win <<NotifySearchSets>> ::dbselect::RedrawSets
+    }
     if {$o(-parent) ne "" && [winfo exists $o(-parent)]} {
         # A transient dialog on its owner: it opens over the window that asked
         # for it, and closing it does not leave that window buried.
@@ -627,6 +667,61 @@ proc ::dbselect::SelectAllOpen {} {
 proc ::dbselect::ClearSelection {} {
     array unset ::dbselect::selected
     ::dbselect::Redraw
+}
+
+# ::dbselect::RedrawSets
+#   The sets tab, from ::searchsets: one row per open set, its selection and the
+#   games it holds. A set has no file to point at, so the row is its whole
+#   identity here.
+proc ::dbselect::RedrawSets {} {
+    variable win
+    if {[llength [info commands ::searchsets::List]] == 0} { return }
+    if {![winfo exists $win.nb.sets.tree]} { return }
+    set st $win.nb.sets.tree
+    $st delete [$st children {}]
+    foreach id [::searchsets::List] {
+        set rec [::searchsets::Get $id]
+        if {$rec eq ""} { continue }
+        $st insert {} end -id $id -values [list \
+            "[::searchsets::Number $id] \u00B7 [::searchsets::Summary $id]" \
+            [::utils::thousands [::searchsets::Games $id] 100000]]
+    }
+}
+
+# ::dbselect::SetId
+#   The set the sets tab has selected, or "".
+proc ::dbselect::SetId {} {
+    variable win
+    if {![winfo exists $win.nb.sets.tree]} { return "" }
+    return [lindex [$win.nb.sets.tree selection] 0]
+}
+
+# ::dbselect::UseSet
+#   Make the next search run inside the selected set: the selection it was made
+#   over, and the set itself, so the search starts from the set's own filters.
+proc ::dbselect::UseSet {} {
+    variable win
+    set id [::dbselect::SetId]
+    if {$id eq ""} { return }
+    set rec [::searchsets::Get $id]
+    if {$rec eq ""} { return }
+    set selection [dict create kind databases paths [dict get $rec paths] set $id]
+    uplevel #0 [list set $::dbselect::targetVar $selection]
+    set cmd $::dbselect::afterCommand
+    set ::dbselect::afterCommand ""
+    destroy $win
+    if {$cmd ne ""} { uplevel #0 $cmd }
+    return
+}
+
+# ::dbselect::CloseSet
+#   Give the selected set's filters back and drop it from the list.
+proc ::dbselect::CloseSet {} {
+    set id [::dbselect::SetId]
+    if {$id eq ""} { return }
+    ::searchsets::Close $id
+    ::dbselect::RedrawSets
+    return
 }
 
 # ::dbselect::Accept

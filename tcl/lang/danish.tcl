@@ -1579,6 +1579,16 @@ translate d DBSelectMany {%s databaser — %s ikke åben}
 translate d DBSelectPicked {%s valgt — %s ikke åben}
 translate d DBSelectSearchMany {Søger i %s databasers filtre.}
 translate d DBSelectFailedOpen {%s database(r) kunne ikke åbnes og blev ikke søgt i: %s}
+# ====== TODO To be translated ======
+translate d DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate d DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate d DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate d DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate d DBSelectSetClose {Close set}
 translate d DBSelectManyNewFilter {En søgning på flere databaser kan ikke fylde én spilliste: vælg én database til en ny liste, eller søg i hver databases eget filter.}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Forudfyldt fra de valgte databaser; rediger navnet for at gemme en anden forudindstilling over det samme sæt.}

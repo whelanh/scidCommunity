@@ -1681,6 +1681,16 @@ translate A DBSelectMany {%s データベース — %s が開いていません}
 translate A DBSelectPicked {%s が選択されました — %s は開いていません}
 translate A DBSelectSearchMany {%s データベースのフィルターを検索しています。}
 translate A DBSelectFailedOpen {%s データベースを開けなかったため、検索できませんでした: %s}
+# ====== TODO To be translated ======
+translate A DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate A DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate A DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate A DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate A DBSelectSetClose {Close set}
 translate A DBSelectManyNewFilter {複数のデータベースを検索しても 1 つのゲーム リストを満たすことはできません。新しいリストとして 1 つのデータベースを選択するか、各データベースの独自のフィルターで検索してください。}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じセットの上に 2 番目のプリセットを保存します。}

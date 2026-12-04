@@ -1086,6 +1086,30 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is the exception: it also finds comments inside variations.
   </p>
   
+  <h3><name SearchSets>Sets: a search over several databases</name></h3>
+  <p>
+  A search on one database leaves its result in that database's filter, and
+  there is one such filter per database. A search on several databases has no
+  such home, so its result is kept as a <term>set</term>: one filter per source
+  database, held by the set, with the selection it was searched over. The
+  <b>Sets</b> tab of the <b>Databases...</b> dialog lists the sets that are open,
+  each with the selection it came from and how many games it holds.
+  </p>
+  <p>
+  Choosing a set and pressing <b>Search this set</b> makes the window's next
+  search run inside it: the search starts from the set's own filters, so it
+  refines what that search found rather than what the databases hold now, and
+  the result is a new set that records the one it refined. Pressing
+  <b>Close set</b> gives the set's filters back; the games stay in the
+  databases' own filters, which the search also filled.
+  </p>
+  <p>
+  Sets are never saved. They last as long as the session and cost one byte per
+  game per source database while they are open - closing one is how that memory
+  is returned. What is saved for another session is a preset: a selection, and a
+  search stack, stored under a name and applicable to any databases.
+  </p>
+
   <h3><name AllDatabases>Choosing the databases to search</name></h3>
   <p>
   Every search window has a <b>Databases...</b> button at the top, with a line

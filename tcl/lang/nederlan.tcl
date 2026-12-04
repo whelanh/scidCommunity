@@ -1677,6 +1677,16 @@ translate N DBSelectMany {%s databases — %s niet geopend}
 translate N DBSelectPicked {%s geselecteerd — %s niet geopend}
 translate N DBSelectSearchMany {Zoeken in de filters van %s-databases.}
 translate N DBSelectFailedOpen {%s database(s) konden niet worden geopend en werden niet doorzocht: %s}
+# ====== TODO To be translated ======
+translate N DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate N DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate N DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate N DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate N DBSelectSetClose {Close set}
 translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
 translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde set op te slaan.}

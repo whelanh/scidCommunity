@@ -1686,6 +1686,16 @@ translate U DBSelectMany {%s tietokannat - %s ei auki}
 translate U DBSelectPicked {%s valittu - %s ei auki}
 translate U DBSelectSearchMany {Haetaan %s tietokantojen suodattimia.}
 translate U DBSelectFailedOpen {%s tietokantaa ei voitu avata eikä niistä haettu: %s}
+# ====== TODO To be translated ======
+translate U DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate U DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate U DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate U DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate U DBSelectSetClose {Close set}
 translate U DBSelectManyNewFilter {Haku useista tietokannoista ei voi täyttää yhtä pelilistaa: valitse yksi tietokanta uudelle listalle tai hae kunkin tietokannan omasta suodattimesta.}
 translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
 translate U DBPresetHint {Esitäytetty valituista tietokannoista; muokkaa nimeä tallentaaksesi toisen esiasetuksen samaan joukkoon.}

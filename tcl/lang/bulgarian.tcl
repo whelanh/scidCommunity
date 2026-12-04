@@ -1681,6 +1681,16 @@ translate g DBSelectMany {%s бази данни — %s не са отворен
 translate g DBSelectPicked {%s избран — %s не е отворен}
 translate g DBSelectSearchMany {Търсене във филтрите на %s бази данни.}
 translate g DBSelectFailedOpen {%s база данни не можаха да бъдат отворени и не бяха търсени: %s}
+# ====== TODO To be translated ======
+translate g DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate g DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate g DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate g DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate g DBSelectSetClose {Close set}
 translate g DBSelectManyNewFilter {Търсенето в няколко бази данни не може да запълни един списък с игри: изберете една база данни за нов списък или потърсете в собствения филтър на всяка база данни.}
 translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
 translate g DBPresetHint {Предварително попълнени от избраните бази данни; редактирайте името, за да запазите втора предварителна настройка върху същия набор.}
