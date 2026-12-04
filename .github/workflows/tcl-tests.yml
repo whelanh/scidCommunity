@@ -254,222 +254,234 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq tcl tk xvfb
 
-      - name: Auto Comment dialogs
-        run: xvfb-run -a wish tests/tcl/auto_comment_dialogs.tcl
+      # The dialogs, in the order tests/ci/harnesses.tsv gives them. Each one runs
+      # even when an earlier one failed, so a broken dialog does not hide the
+      # rest; the step fails at the end if any did. A row names a fixed
+      # interpreter and a path, plus an optional screen size for the harnesses
+      # that need a display shorter than the dialog's own content.
+      - name: Dialog harnesses
+        run: |
+          set -u
+          fail=0
+          while IFS=$'\t' read -r job interp path label env screen; do
+            case "$job" in '#'*|'') continue ;; esac
+            [ "$job" = tk-dialogs ] || continue
+            if [ "$interp" != wish ]; then
+              echo "::error file=tests/ci/harnesses.tsv::$path is listed for $job with interpreter '$interp'; this job runs wish only"
+              fail=1
+              continue
+            fi
+            case "$path" in
+              tests/tcl/*.tcl) ;;
+              *)
+                echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/"
+                fail=1
+                continue
+                ;;
+            esac
+            if [ -n "${screen:-}" ] && ! printf '%s' "$screen" | grep -qE '^[0-9]+x[0-9]+x[0-9]+$'; then
+              echo "::error file=tests/ci/harnesses.tsv::$path has screen '$screen', which is not WIDTHxHEIGHTxDEPTH"
+              fail=1
+              continue
+            fi
+            if [ ! -f "$path" ]; then
+              echo "::error file=$path::tests/ci/harnesses.tsv lists $path, which does not exist"
+              fail=1
+              continue
+            fi
+            cmd=(xvfb-run -a)
+            if [ -n "${screen:-}" ]; then
+              cmd+=(-s "-screen 0 $screen")
+            fi
+            cmd+=(wish "$path")
+            echo "::group::$label ($path)"
+            "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
+            echo "::endgroup::"
+          done < tests/ci/harnesses.tsv
+          exit $fail
 
-      # Ctrl+1..9 switches database on a non-QWERTY layout too (the physical
-      # digit row, not the keysym). The harness shipped with the fix for #588 and
-      # CI never ran it, so a regression here would have been invisible.
-      - name: Base switch keys
-        run: xvfb-run -a wish tests/tcl/base_switch_keys_tk.tcl
-
-      # The Switcher lists the whole bases folder, not just the open databases,
-      # so it is now the window a database is opened from. The harness checks a
-      # tile per database, one tile when a folder file is already open, that a
-      # closed tile's click opens it, and that a long name is cut to fit.
-      - name: Switcher tiles
-        run: xvfb-run -a wish tests/tcl/switcher_tk.tcl
-
-      # The Sets tab itself: a row per open set, the tab following a set that
-      # closes, and "Search this set" handing the window a selection that names
-      # both the databases and the set.
-      - name: Search sets tab
-        run: xvfb-run -a wish tests/tcl/searchsets_tk.tcl
-
-      # My Player Names: a fixed 440-high window cut off the OK row as soon as a
-      # larger UI font or a HiDPI display wrapped the description onto another
-      # line. The harness opens it at the default size and at 200% scaling and
-      # checks every button is inside the window.
-      - name: My Player Names dialog
-        run: xvfb-run -a wish tests/tcl/player_names_dialog_tk.tcl
-
-      # The same harness on a display shorter than the dialog's own content. There
-      # the window opens clamped, and the minimum size is what keeps the button row
-      # inside once the window is dragged smaller.
-      - name: My Player Names dialog on a short display
-        run: xvfb-run -a -s "-screen 0 800x480x24" wish tests/tcl/player_names_dialog_tk.tcl
-
-      # The Review Settings dialog: the tclsh harnesses decide what it stores,
-      # but only building it shows that the proc holding the widgets compiles
-      # and that the OK button is there to press.
-      - name: Review Settings dialog
-        run: xvfb-run -a wish tests/tcl/review_settings_dialog.tcl
-
-      # The PGN Export preferences page: the tag-order list, and the
-      # line-ending choice added for #534 so a compacted PGN database follows
-      # the same preferences as an export. A tclsh harness cannot build the
-      # widgets; this one does, and picks each combobox entry.
-      - name: PGN export preferences
-        run: xvfb-run -a wish tests/tcl/pgn_export_prefs_tk.tcl
-
-      # The cloud pre-pass switch as engine configuration: the engine options
-      # panel draws it, ::enginecfg::save writes it into engines.dat, a second
-      # handshake keeps it, and ::review::engineDefaults reads it back.
-      - name: Engine review pre-pass options
-        run: xvfb-run -a wish tests/tcl/engine_review_options_tk.tcl
-
-      # The preset's Depth and Time cap fields in that same panel: blank means
-      # no limit, a blank panel creates no Limits line, and a hand-edited value
-      # is not rewritten by an untouched focus-out.
-      - name: Engine preset limits editor
-        run: xvfb-run -a wish tests/tcl/engine_limits_editor_tk.tcl
-
-      # Help > About states the configuration directory in use, so a user or a
-      # probe can tell which profile is loaded; the path is selectable, and a
-      # long one wraps instead of being clipped.
-      - name: About dialog names the configuration directory
-        run: xvfb-run -a wish tests/tcl/about_dialog.tcl
-
-      # The Comment Window's own colour: the Format menu's entry, the saved
-      # ::pgnColor(Comment), and the editor following it.
-      - name: Comment default colour
-        run: xvfb-run -a wish tests/tcl/comment_default_color_tk.tcl
-
-      # The annotation-symbol field is reconciled against the game: only the
-      # difference is written, so a full move cannot lose a mark to a re-add,
-      # and what the game refused is said on the board's info line.
-      - name: Comment annotation symbols
-        run: xvfb-run -a wish tests/tcl/comment_nags_tk.tcl
-
-      # #542: the Format menu's colours are the board marker palette, shown as
-      # squares, and the Info Bar prints a coloured comment rather than its
-      # span tags.
-      - name: Comment Info Bar and palette
-        run: xvfb-run -a wish tests/tcl/comment_infobar_tk.tcl
-
-      # The repetition banner must not grab or take focus, and a second one
-      # replaces the first rather than stacking.
-      - name: Repetition notice
-        run: xvfb-run -a wish tests/tcl/repetition_notice_tk.tcl
-
-      # #531: the tip window is an htext widget on the theme's own background,
-      # so its links were X11 blue on cobalt2 (1.8:1). The colour now follows
-      # the background, the yellow hover highlight takes the foreground with it,
-      # and a theme change recolours the links already drawn.
-      - name: Help text link colours
-        run: xvfb-run -a wish tests/tcl/htext_link_colors.tcl
-
-      # A help page named <button tb_review_threat>, an icon that exists only as
-      # ::icon::tb_review_threat: the error ended "What's the threat?" at that
-      # tag. A bare icon name now falls back to ::icon::, and a name that exists
-      # nowhere no longer ends the page.
-      - name: Help text icons
-        run: xvfb-run -a wish tests/tcl/htext_icons.tcl
-
-      # #568: the Tree window and both report windows lay their tables out by
-      # padding each field with spaces, so font_Fixed has to be one cell per
-      # character. A fontconfig substitution can answer "monospace" with a
-      # proportional face, and then every column drifts. The guard measures
-      # the font the app actually got and swaps in a family that measures
-      # fixed; the harness hands it a proportional font and checks the repair.
-      - name: Fixed-width font guard
-        run: xvfb-run -a wish tests/tcl/fixed_font.tcl
-
-      # An old layout naming .analysisWin1 must draw nothing now that the
-      # Analysis window has no restore door (#436 item 3).
-      - name: Window layout
-        run: xvfb-run -a wish tests/tcl/layout_windows.tcl
-
-      # Hyprland on a floating workspace resizes and recentres every window
-      # that opens, Tk's menu windows included, so menus come up as large
-      # squares that cover each other. The harness plays the compositor and
-      # checks every menu returns to the geometry Tk posted it with.
-      - name: Menus under Hyprland
-        run: xvfb-run -a wish tests/tcl/hyprland_menus_tk.tcl
-
-      # The Header search's Presets menu: rebuilding it twice, two names that
-      # used to share a submenu, and the Load and Delete entries a user clicks.
-      - name: Search presets menu
-        run: xvfb-run -a wish tests/tcl/search_presets_tk.tcl
-
-      # The database selector window: the rows and their open/not-open status,
-      # ticking a row, the footer's disabled OK, presets (prefilled name,
-      # replace, apply, delete) and the selection it writes back.
-      - name: Database selector window
-        run: xvfb-run -a wish tests/tcl/dbselect_tk.tcl
-
-      # The Engine Window's PV display keeps one block per depth in a MultiPV
-      # run (discussion #461): a dashed rule between blocks, the best line in
-      # blue, the newest block refreshed in place. The single-PV display is
-      # unchanged.
-      - name: Engine PV display
-        run: xvfb-run -a wish tests/tcl/engine_display_tk.tcl
-
-      # The engine options panel beside the Name field: a Hyprland-centered
-      # dialog keeps the width it had when it was mapped, so the panel used to
-      # be gridded outside it and the settings button looked dead.
-      - name: Engine options dialog
-        run: xvfb-run -a wish tests/tcl/engine_options_dialog_tk.tcl
-
-      # The tclsh Training-menu harness checks the menu statically; it cannot
-      # run the Tactics trainer's own loop. This does, on a window built the
-      # way the menu builds it - start against a preset, one puzzle, a right
-      # and a wrong answer, the analysis timer expiring, and stop (#437 §3a).
-      - name: Tactics trainer
-        run: xvfb-run -a wish tests/tcl/tactics_trainer.tcl
-
-      # Play versus Engine's own engine connections (#437 §4a): the transport
-      # is ::enginecomm for real over a socket pair, the engine on the far end
-      # is fake, and the scenarios are a go answered by a reply, a search
-      # replaced by a second go, a cancel and a dead engine - none of them
-      # leaving a wait behind - plus the coach on its own connection.
-      # The behaviour half (#437 §4b) rides on the same fake: the clock each
-      # search is given, a takeback, the coach's thresholds and its dialog,
-      # ponder, the [%eval] written on a move, the four ways a game ends, and a
-      # second session after an abnormal one.
-      - name: Play versus Engine engine layer
-        run: xvfb-run -a wish tests/tcl/sergame_engine.tcl
-
-      # The window's reader-facing choices: the two clock faces in one row with
-      # a minimum size that holds them, the face the preference asks for, and
-      # where a mid-game Play takes its clocks from. Separate from the engine
-      # harness because this one runs ::gameclock for real.
-      - name: Play versus Engine window
-        run: xvfb-run -a wish tests/tcl/sergame_ui.tcl
-
-      - name: Finish Game dialog
-        run: xvfb-run -a wish tests/tcl/finish_game_dialog.tcl
-
-      # The progress pane's widgets (#422 item 3): built through the real
-      # docking layer, an explicit psize, no bindings, and a hidden tab that
-      # draws the current position when it comes back.
-      - name: Review progress pane
-        run: xvfb-run -a wish tests/tcl/review_progress_pane_tk.tcl
-
-      # The Lichess study feature against a fake Lichess: games into an
-      # existing or a new study, the 64-chapter limit, the "study is full"
-      # question, API errors, and how curl is called.
-      - name: Lichess study
-        run: xvfb-run -a wish tests/tcl/lichess_study_tk.tcl
-
-      # The export dialog's Diagrams switch: offered for plain PGN only, off by
-      # default and persisted, and carried into the export command line as
-      # -diagrams while the HTML command line stays exactly as it was.
-      - name: Export dialog diagrams
-        run: xvfb-run -a wish tests/tcl/export_diagrams_tk.tcl
-
-      # The Moves search window: the widgets build under real Tk and the Search
-      # button hands sc_search_moves the move list, side and mate flag in order.
-      - name: Moves search window
-        run: xvfb-run -a wish tests/tcl/search_moves_tk.tcl
-
-      # The two redraw promises the game-over dialogs rely on: waitForAnimation
-      # must force Tk's own update (not ::board::update), and a cancelled
-      # animation must not leave the moving flag set.
-      - name: Board animation and redraw
-        run: xvfb-run -a wish tests/tcl/board_animation_tk.tcl
-
-      # The board screenshot composes the board's own piece and square photos,
-      # so it must make a valid PNG without TkImg, in both orientations, with
-      # coordinates, and number the files automatically.
-      - name: Board screenshot
-        run: xvfb-run -a wish tests/tcl/board_image_tk.tcl
-
-      # The CQL search window: the box, the filter operation the button carries
-      # to sc_search cql, the empty-query dialog, a failed query reported rather
-      # than raised, and every catalogue carrying the window's strings.
-      - name: CQL search window
-        run: xvfb-run -a wish tests/tcl/search_cql_tk.tcl
+      # ---- what each tk-dialogs harness guards ----
+      # The one-line label lives in the manifest; the longer notes stay
+      # here, keyed by file, in the order the manifest runs them.
+      #
+      # tests/tcl/base_switch_keys_tk.tcl
+      #   Ctrl+1..9 switches database on a non-QWERTY layout too (the physical
+      #   digit row, not the keysym). The harness shipped with the fix for #588 and
+      #   CI never ran it, so a regression here would have been invisible.
+      #
+      # tests/tcl/switcher_tk.tcl
+      #   The Switcher lists the whole bases folder, not just the open databases,
+      #   so it is now the window a database is opened from. The harness checks a
+      #   tile per database, one tile when a folder file is already open, that a
+      #   closed tile's click opens it, and that a long name is cut to fit.
+      #
+      # tests/tcl/searchsets_tk.tcl
+      #   The Sets tab itself: a row per open set, the tab following a set that
+      #   closes, and "Search this set" handing the window a selection that names
+      #   both the databases and the set.
+      #
+      # tests/tcl/player_names_dialog_tk.tcl
+      #   My Player Names: a fixed 440-high window cut off the OK row as soon as a
+      #   larger UI font or a HiDPI display wrapped the description onto another
+      #   line. The harness opens it at the default size and at 200% scaling and
+      #   checks every button is inside the window.
+      #
+      # tests/tcl/player_names_dialog_tk.tcl
+      #   The same harness on a display shorter than the dialog's own content. There
+      #   the window opens clamped, and the minimum size is what keeps the button row
+      #   inside once the window is dragged smaller.
+      #
+      # tests/tcl/review_settings_dialog.tcl
+      #   The Review Settings dialog: the tclsh harnesses decide what it stores,
+      #   but only building it shows that the proc holding the widgets compiles
+      #   and that the OK button is there to press.
+      #
+      # tests/tcl/pgn_export_prefs_tk.tcl
+      #   The PGN Export preferences page: the tag-order list, and the
+      #   line-ending choice added for #534 so a compacted PGN database follows
+      #   the same preferences as an export. A tclsh harness cannot build the
+      #   widgets; this one does, and picks each combobox entry.
+      #
+      # tests/tcl/engine_review_options_tk.tcl
+      #   The cloud pre-pass switch as engine configuration: the engine options
+      #   panel draws it, ::enginecfg::save writes it into engines.dat, a second
+      #   handshake keeps it, and ::review::engineDefaults reads it back.
+      #
+      # tests/tcl/engine_limits_editor_tk.tcl
+      #   The preset's Depth and Time cap fields in that same panel: blank means
+      #   no limit, a blank panel creates no Limits line, and a hand-edited value
+      #   is not rewritten by an untouched focus-out.
+      #
+      # tests/tcl/about_dialog.tcl
+      #   Help > About states the configuration directory in use, so a user or a
+      #   probe can tell which profile is loaded; the path is selectable, and a
+      #   long one wraps instead of being clipped.
+      #
+      # tests/tcl/comment_default_color_tk.tcl
+      #   The Comment Window's own colour: the Format menu's entry, the saved
+      #   ::pgnColor(Comment), and the editor following it.
+      #
+      # tests/tcl/comment_nags_tk.tcl
+      #   The annotation-symbol field is reconciled against the game: only the
+      #   difference is written, so a full move cannot lose a mark to a re-add,
+      #   and what the game refused is said on the board's info line.
+      #
+      # tests/tcl/comment_infobar_tk.tcl
+      #   #542: the Format menu's colours are the board marker palette, shown as
+      #   squares, and the Info Bar prints a coloured comment rather than its
+      #   span tags.
+      #
+      # tests/tcl/repetition_notice_tk.tcl
+      #   The repetition banner must not grab or take focus, and a second one
+      #   replaces the first rather than stacking.
+      #
+      # tests/tcl/htext_link_colors.tcl
+      #   #531: the tip window is an htext widget on the theme's own background,
+      #   so its links were X11 blue on cobalt2 (1.8:1). The colour now follows
+      #   the background, the yellow hover highlight takes the foreground with it,
+      #   and a theme change recolours the links already drawn.
+      #
+      # tests/tcl/htext_icons.tcl
+      #   A help page named <button tb_review_threat>, an icon that exists only as
+      #   ::icon::tb_review_threat: the error ended "What's the threat?" at that
+      #   tag. A bare icon name now falls back to ::icon::, and a name that exists
+      #   nowhere no longer ends the page.
+      #
+      # tests/tcl/fixed_font.tcl
+      #   #568: the Tree window and both report windows lay their tables out by
+      #   padding each field with spaces, so font_Fixed has to be one cell per
+      #   character. A fontconfig substitution can answer "monospace" with a
+      #   proportional face, and then every column drifts. The guard measures
+      #   the font the app actually got and swaps in a family that measures
+      #   fixed; the harness hands it a proportional font and checks the repair.
+      #
+      # tests/tcl/layout_windows.tcl
+      #   An old layout naming .analysisWin1 must draw nothing now that the
+      #   Analysis window has no restore door (#436 item 3).
+      #
+      # tests/tcl/hyprland_menus_tk.tcl
+      #   Hyprland on a floating workspace resizes and recentres every window
+      #   that opens, Tk's menu windows included, so menus come up as large
+      #   squares that cover each other. The harness plays the compositor and
+      #   checks every menu returns to the geometry Tk posted it with.
+      #
+      # tests/tcl/search_presets_tk.tcl
+      #   The Header search's Presets menu: rebuilding it twice, two names that
+      #   used to share a submenu, and the Load and Delete entries a user clicks.
+      #
+      # tests/tcl/dbselect_tk.tcl
+      #   The database selector window: the rows and their open/not-open status,
+      #   ticking a row, the footer's disabled OK, presets (prefilled name,
+      #   replace, apply, delete) and the selection it writes back.
+      #
+      # tests/tcl/engine_display_tk.tcl
+      #   The Engine Window's PV display keeps one block per depth in a MultiPV
+      #   run (discussion #461): a dashed rule between blocks, the best line in
+      #   blue, the newest block refreshed in place. The single-PV display is
+      #   unchanged.
+      #
+      # tests/tcl/engine_options_dialog_tk.tcl
+      #   The engine options panel beside the Name field: a Hyprland-centered
+      #   dialog keeps the width it had when it was mapped, so the panel used to
+      #   be gridded outside it and the settings button looked dead.
+      #
+      # tests/tcl/tactics_trainer.tcl
+      #   The tclsh Training-menu harness checks the menu statically; it cannot
+      #   run the Tactics trainer's own loop. This does, on a window built the
+      #   way the menu builds it - start against a preset, one puzzle, a right
+      #   and a wrong answer, the analysis timer expiring, and stop (#437 §3a).
+      #
+      # tests/tcl/sergame_engine.tcl
+      #   Play versus Engine's own engine connections (#437 §4a): the transport
+      #   is ::enginecomm for real over a socket pair, the engine on the far end
+      #   is fake, and the scenarios are a go answered by a reply, a search
+      #   replaced by a second go, a cancel and a dead engine - none of them
+      #   leaving a wait behind - plus the coach on its own connection.
+      #   The behaviour half (#437 §4b) rides on the same fake: the clock each
+      #   search is given, a takeback, the coach's thresholds and its dialog,
+      #   ponder, the [%eval] written on a move, the four ways a game ends, and a
+      #   second session after an abnormal one.
+      #
+      # tests/tcl/sergame_ui.tcl
+      #   The window's reader-facing choices: the two clock faces in one row with
+      #   a minimum size that holds them, the face the preference asks for, and
+      #   where a mid-game Play takes its clocks from. Separate from the engine
+      #   harness because this one runs ::gameclock for real.
+      #
+      # tests/tcl/review_progress_pane_tk.tcl
+      #   The progress pane's widgets (#422 item 3): built through the real
+      #   docking layer, an explicit psize, no bindings, and a hidden tab that
+      #   draws the current position when it comes back.
+      #
+      # tests/tcl/lichess_study_tk.tcl
+      #   The Lichess study feature against a fake Lichess: games into an
+      #   existing or a new study, the 64-chapter limit, the "study is full"
+      #   question, API errors, and how curl is called.
+      #
+      # tests/tcl/export_diagrams_tk.tcl
+      #   The export dialog's Diagrams switch: offered for plain PGN only, off by
+      #   default and persisted, and carried into the export command line as
+      #   -diagrams while the HTML command line stays exactly as it was.
+      #
+      # tests/tcl/search_moves_tk.tcl
+      #   The Moves search window: the widgets build under real Tk and the Search
+      #   button hands sc_search_moves the move list, side and mate flag in order.
+      #
+      # tests/tcl/board_animation_tk.tcl
+      #   The two redraw promises the game-over dialogs rely on: waitForAnimation
+      #   must force Tk's own update (not ::board::update), and a cancelled
+      #   animation must not leave the moving flag set.
+      #
+      # tests/tcl/board_image_tk.tcl
+      #   The board screenshot composes the board's own piece and square photos,
+      #   so it must make a valid PNG without TkImg, in both orientations, with
+      #   coordinates, and number the files automatically.
+      #
+      # tests/tcl/search_cql_tk.tcl
+      #   The CQL search window: the box, the filter operation the button carries
+      #   to sc_search cql, the empty-query dialog, a failed query reported rather
+      #   than raised, and every catalogue carrying the window's strings.
+      #
 
   startup-smoke:
     name: startup with a clean profile
@@ -513,166 +525,172 @@ jobs:
           cmake --build build -j"$(nproc)"
           DESTDIR="$PWD/AppDir" cmake --install build
 
-      - name: Start with a clean profile
-        env:
-          STARTUP_SMOKE_SECONDS: 10
-        run: xvfb-run -a tests/startup_smoke.sh "$PWD/AppDir/usr/bin/scidCommunity"
+      # The boot and the app harnesses, in the order tests/ci/harnesses.tsv gives
+      # them: the boot row first, then the harnesses that need the built binary.
+      # Each one runs even when an earlier one failed, so one red harness does not
+      # hide the rest; the step fails at the end if any did.
+      - name: Startup and app harnesses
+        run: |
+          set -u
+          BIN="$PWD/AppDir/usr/bin/scidCommunity"
+          fail=0
+          while IFS=$'\t' read -r job interp path label env screen; do
+            case "$job" in '#'*|'') continue ;; esac
+            [ "$job" = startup-smoke ] || continue
+            case "$interp" in
+              smoke) cmd=(xvfb-run -a tests/startup_smoke.sh "$BIN") ;;
+              app)   cmd=(xvfb-run -a "$BIN" "$path") ;;
+              *)
+                echo "::error file=tests/ci/harnesses.tsv::$path is listed for $job with interpreter '$interp', which this job cannot run"
+                fail=1
+                continue
+                ;;
+            esac
+            case "$path" in
+              tests/tcl/*.tcl|tests/cql/*.tcl|tests/startup_smoke.sh) ;;
+              *)
+                echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/, tests/cql/ and the boot script"
+                fail=1
+                continue
+                ;;
+            esac
+            if [ ! -f "$path" ]; then
+              echo "::error file=$path::tests/ci/harnesses.tsv lists $path, which does not exist"
+              fail=1
+              continue
+            fi
+            echo "::group::$label ($path)"
+            if [ -n "${env:-}" ]; then
+              env $env "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
+            else
+              "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
+            fi
+            echo "::endgroup::"
+          done < tests/ci/harnesses.tsv
+          exit $fail
 
-      # The built binary's own sc_game info: the Game Info panel must show
-      # comment text, not the comment editor's colour markup.
-      - name: Game Info comment markup
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/game_info_comment.tcl
+      # ---- what each startup-smoke harness guards ----
+      # The one-line label lives in the manifest; the longer notes stay
+      # here, keyed by file, in the order the manifest runs them.
+      #
+      # tests/tcl/game_info_comment.tcl
+      #   The built binary's own sc_game info: the Game Info panel must show
+      #   comment text, not the comment editor's colour markup.
+      #
+      # tests/tcl/name_editor_wildcard.tcl
+      #   The Name Editor's '*' wildcard through the built binary's sc_name
+      #   commands: prefix/suffix/substring patterns, the filter selection, and
+      #   the player-name match on the Rating tab.
+      #
+      # tests/tcl/import_nodup_link.tcl
+      #   An in-progress online game is updated in place when its finished PGN
+      #   arrives, rather than adding a second copy.
+      #
+      # tests/tcl/pgn_column_export.tcl
+      #   Column-style ("one move per line") PGN export must stay within the
+      #   export format: a single blank line after the last tag pair, no tab
+      #   characters, and the termination marker on the last move's line.
+      #
+      # tests/tcl/cb2_import.tcl
+      #   sc_base import of ChessBase databases built byte by byte (2CBH in the
+      #   2027 layout, and classic CBH): the binary picks the reader by the
+      #   extension.
+      #
+      # tests/tcl/book_remove_play.tcl
+      #   Book Tuning's Remove Move + Save: the move must be gone from the book
+      #   after a save and a re-read, not rewritten at full weight.
+      #
+      # tests/tcl/repetition_integration.tcl
+      #   The binary's own repetition counter driving each presentation: the
+      #   count that ends a finished game must be the count the notice uses.
+      #
+      # tests/tcl/nag_move_integration.tcl
+      #   The binary's own AddNag behind the toolbar/menu read-back: a full move's
+      #   correction is stored silently, a genuinely new symbol is refused and
+      #   said on the info line.
+      #
+      # tests/tcl/game_push_pop.tcl
+      #   sc_game push/pop is how a pass writes a game the reader is not looking
+      #   at. The game's number has to come back with the game, or the next
+      #   sc_game number caller (the ICCF/LSS list, deciding whose moves are on
+      #   the board) reads the wrong game - which is why Evaluate's last game did
+      #   not show its new move until it was double-clicked.
+      #
+      # tests/tcl/search_moves.tcl
+      #   The binary's own move-sequence search: the filter it leaves behind is
+      #   what the game list opens at, so the ply is checked through sc_game.
+      #
+      # tests/tcl/search_sets_app.tcl
+      #   A refine over a set whose other sources would not open resolves to one
+      #   database: it must still be a refine - the set's own filter, and a child
+      #   set - not a single-database search of that database's own filter.
+      #
+      # tests/tcl/dbselect.tcl
+      #   The database selector's model: the bases folder listing with the
+      #   descriptions and game counts of databases that are not open, one row
+      #   per file, the summary line, opening what a search needs and the presets.
+      #
+      # tests/tcl/mergedlist.tcl
+      #   The merged list's model: pages of the union of several databases, in the
+      #   order the databases themselves use. The cursor has to advance by the
+      #   rows a page took, not the rows it fetched - the first page looks right
+      #   either way, and the failure is a lost or repeated row three pages in.
+      #
+      # tests/tcl/merged_window.tcl
+      #   The merged list window over real databases: rows in the databases' own
+      #   order, each row loading from its own database, the headings ordering the
+      #   whole list, and paging forward and back.
+      #
+      # tests/tcl/board_image_scid.tcl
+      #   The board screenshot again, against the binary's own game commands: the
+      #   marks must come out of a real comment and the badges out of the real
+      #   NAGs, which a plain PGN gives as $18 rather than +-. The wish harness
+      #   stubs both, so it cannot see that difference.
+      #
+      # tests/tcl/ply_refresh_guards.tcl
+      #   The per-ply refresh paths: stepping through a game must not re-apply the
+      #   NAG buttons' state, rewrite a docked window's tab, or start a cloud-eval
+      #   request for every position passed through.
+      #
+      # tests/tcl/theme_text_colors.tcl
+      #   configure_style drives the classic text and listbox widgets from the
+      #   theme lookups. Without it they keep Tk's white defaults, which is how
+      #   the engine's stored-evaluation pane stayed white inside every dark
+      #   theme; the harness sources tcl/start.tcl, switches to a dark theme and
+      #   checks the pane again.
+      #
+      # tests/cql/check.tcl
+      #   sc_search cql itself, headless: a script argument runs the binary with
+      #   no window and no menus, so this finishes in well under a second. It
+      #   still needs a display, because the binary initialises Tk, hence
+      #   xvfb-run. It checks the index pre-filters, the filter operations and a
+      #   3000-game base big enough to take the multi-threaded path, which the
+      #   window harness cannot reach as cheaply.
+      #
+      # tests/tcl/search_cql.tcl
+      #   The binary's own CQL search through the window the Search menu opens:
+      #   the query in the box, the filter operation, the result in the database
+      #   filter, and the empty and rejected queries reported rather than raised.
+      #
+      # tests/tcl/search_cql_kit.tcl
+      #   Every query the CQL building blocks can write, for every value in every
+      #   spinbox, through the real engine. A block that writes a query the
+      #   parser rejects would otherwise only be found by a user clicking it.
+      #
+      # tests/tcl/search_cql_unreadable.tcl
+      #   The CQL search over a base holding a game whose .sg4 record cannot be
+      #   decoded: the search must skip that game and still fill the filter,
+      #   which is the path 6e7b52ca fixed for a 4.45M-game database with one bad
+      #   record in it. The harness damages the record itself, so it needs a
+      #   file-based base rather than a MEMORY one, and nothing else in CI
+      #   reaches that path.
+      #
+      # tests/tcl/help_cql_examples.tcl
+      #   Every query printed on the CQL help page, through the same engine: the
+      #   page's samples cannot drift away from what the parser accepts without
+      #   this failing, which is the point of the page.
+      #
 
-      # The Name Editor's '*' wildcard through the built binary's sc_name
-      # commands: prefix/suffix/substring patterns, the filter selection, and
-      # the player-name match on the Rating tab.
-      - name: Name Editor wildcards
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/name_editor_wildcard.tcl
-
-      # An in-progress online game is updated in place when its finished PGN
-      # arrives, rather than adding a second copy.
-      - name: Import updates an online game by Link
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/import_nodup_link.tcl
-
-      # Column-style ("one move per line") PGN export must stay within the
-      # export format: a single blank line after the last tag pair, no tab
-      # characters, and the termination marker on the last move's line.
-      - name: Column PGN export conforms to the export format
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/pgn_column_export.tcl
-
-      # sc_base import of ChessBase databases built byte by byte (2CBH in the
-      # 2027 layout, and classic CBH): the binary picks the reader by the
-      # extension.
-      - name: Import ChessBase databases
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/cb2_import.tcl
-
-      # sc_base export ... 2CBH: the games read back with the ChessBase
-      # reader, the loss counts, no overwrite of an existing database, and
-      # Stop leaving no partial files.
-      - name: Export to a ChessBase database
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/cb2_export.tcl
-
-      # Book Tuning's Remove Move + Save: the move must be gone from the book
-      # after a save and a re-read, not rewritten at full weight.
-      - name: Remove Move deletes the move
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/book_remove_play.tcl
-
-      # The binary's own repetition counter driving each presentation: the
-      # count that ends a finished game must be the count the notice uses.
-      - name: Repetition detection and notice
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/repetition_integration.tcl
-
-      # The binary's own AddNag behind the toolbar/menu read-back: a full move's
-      # correction is stored silently, a genuinely new symbol is refused and
-      # said on the info line.
-      - name: Annotation symbol refusal
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/nag_move_integration.tcl
-
-      # sc_game push/pop is how a pass writes a game the reader is not looking
-      # at. The game's number has to come back with the game, or the next
-      # sc_game number caller (the ICCF/LSS list, deciding whose moves are on
-      # the board) reads the wrong game - which is why Evaluate's last game did
-      # not show its new move until it was double-clicked.
-      - name: Push and pop a borrowed game
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/game_push_pop.tcl
-
-      # The binary's own move-sequence search: the filter it leaves behind is
-      # what the game list opens at, so the ply is checked through sc_game.
-      - name: Move sequence search
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_moves.tcl
-
-      - name: Search all open databases
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_all_databases.tcl
-
-      # A refine over a set whose other sources would not open resolves to one
-      # database: it must still be a refine - the set's own filter, and a child
-      # set - not a single-database search of that database's own filter.
-      - name: Refining a set that resolved to one database
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_sets_app.tcl
-
-      # The database selector's model: the bases folder listing with the
-      # descriptions and game counts of databases that are not open, one row
-      # per file, the summary line, opening what a search needs and the presets.
-      - name: Database selector (model)
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/dbselect.tcl
-
-      # The merged list's model: pages of the union of several databases, in the
-      # order the databases themselves use. The cursor has to advance by the
-      # rows a page took, not the rows it fetched - the first page looks right
-      # either way, and the failure is a lost or repeated row three pages in.
-      - name: Merged list (model)
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/mergedlist.tcl
-
-      # The merged list window over real databases: rows in the databases' own
-      # order, each row loading from its own database, the headings ordering the
-      # whole list, and paging forward and back.
-      - name: Merged list (window)
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/merged_window.tcl
-
-      # The board screenshot again, against the binary's own game commands: the
-      # marks must come out of a real comment and the badges out of the real
-      # NAGs, which a plain PGN gives as $18 rather than +-. The wish harness
-      # stubs both, so it cannot see that difference.
-      - name: Board screenshot from real game data
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/board_image_scid.tcl
-
-      # The per-ply refresh paths: stepping through a game must not re-apply the
-      # NAG buttons' state, rewrite a docked window's tab, or start a cloud-eval
-      # request for every position passed through.
-      - name: Per-ply refresh skips unchanged work
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/ply_refresh_guards.tcl
-
-      # configure_style drives the classic text and listbox widgets from the
-      # theme lookups. Without it they keep Tk's white defaults, which is how
-      # the engine's stored-evaluation pane stayed white inside every dark
-      # theme; the harness sources tcl/start.tcl, switches to a dark theme and
-      # checks the pane again.
-      - name: Classic text widgets follow the theme
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/theme_text_colors.tcl
-
-      # sc_search cql itself, headless: a script argument runs the binary with
-      # no window and no menus, so this finishes in well under a second. It
-      # still needs a display, because the binary initialises Tk, hence
-      # xvfb-run. It checks the index pre-filters, the filter operations and a
-      # 3000-game base big enough to take the multi-threaded path, which the
-      # window harness cannot reach as cheaply.
-      - name: CQL engine checks
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/cql/check.tcl
-
-      # The binary's own CQL search through the window the Search menu opens:
-      # the query in the box, the filter operation, the result in the database
-      # filter, and the empty and rejected queries reported rather than raised.
-      - name: CQL search
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_cql.tcl
-
-      # Every query the CQL building blocks can write, for every value in every
-      # spinbox, through the real engine. A block that writes a query the
-      # parser rejects would otherwise only be found by a user clicking it.
-      - name: CQL building blocks
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_cql_kit.tcl
-
-      # The CQL search over a base holding a game whose .sg4 record cannot be
-      # decoded: the search must skip that game and still fill the filter,
-      # which is the path 6e7b52ca fixed for a 4.45M-game database with one bad
-      # record in it. The harness damages the record itself, so it needs a
-      # file-based base rather than a MEMORY one, and nothing else in CI
-      # reaches that path.
-      - name: CQL search over an unreadable game
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_cql_unreadable.tcl
-
-      # Every query printed on the CQL help page, through the same engine: the
-      # page's samples cannot drift away from what the parser accepts without
-      # this failing, which is the point of the page.
-      - name: CQL help page examples
-        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/help_cql_examples.tcl
-
-  # Tcl 9.0: what current Ubuntu and Kubuntu install, and what broke v5.1.4.68.
-  # sc_search_moves handed Tcl_SplitList an int count behind a CONST84 cast; 9.0
-  # made the count a Tcl_Size and dropped CONST84, and the app did not compile.
-  # Every other job here installs 8.6, so nothing else in this file can see that
-  # class of break. This job builds 9.0 from the release tag, compiles the app
-  # against it, and then runs the whole suite - the other two jobs' own command
-  # lists, the boot smoke, and the binary harnesses - under 9.0.
   tcl9:
     name: Tcl 9.0
     runs-on: ubuntu-latest
@@ -768,15 +786,23 @@ jobs:
           # pointed at the source library tree and at Tk's installed one.
           export TCL_LIBRARY="$TCL9/src/tcl/library"
           export TK_LIBRARY="$TCL9/inst/lib/tk9.0"
-          files=$(awk -F'\t' '!/^#/ && $2 == "wish" { print $3 }' tests/ci/harnesses.tsv)
-          test -n "$files"
           fail=0
-          for f in $files; do
-            echo "::group::$f"
-            xvfb-run -a "$TCL9/inst/bin/wish9.0" "$f" \
-              || { echo "::error file=$f::fails under Tk 9.0"; fail=1; }
+          ran=0
+          while IFS=$'	' read -r job interp path label env screen; do
+            case "$job" in '#'*|'') continue ;; esac
+            [ "$interp" = wish ] || continue
+            ran=$((ran + 1))
+            cmd=(xvfb-run -a)
+            if [ -n "${screen:-}" ]; then
+              cmd+=(-s "-screen 0 $screen")
+            fi
+            cmd+=("$TCL9/inst/bin/wish9.0" "$path")
+            echo "::group::$label ($path)"
+            "${cmd[@]}" \
+              || { echo "::error file=$path::$label fails under Tk 9.0"; fail=1; }
             echo "::endgroup::"
-          done
+          done < tests/ci/harnesses.tsv
+          test "$ran" -gt 0 || { echo "::error::no wish rows in tests/ci/harnesses.tsv"; fail=1; }
           exit $fail
 
       # The built binary and the boot: the C++ commands behind sc_* are what 9.0
