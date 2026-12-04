@@ -120,6 +120,17 @@ checkEq "which is the database's own filter" [::search::srcFilter_ .v 1] dbfilte
 checkEq "closing the last set leaves the list empty" [::searchsets::List] {}
 checkEq "and released both of its filters" [llength $::released] 3
 
+puts "\n== a set closed under a search window stops naming one =="
+# A window that still points at a closed set would search nothing at all: the
+# set has no filters, so every database would be filtered out of the run.
+set ::search::target_(.stale) [dict create paths {/db/one.si5} set setGone]
+checkEq "a set that no longer exists is not a target" \
+    [::search::targetSet_ .stale] ""
+checkEq "and the window goes back to its own selection" \
+    [expr {[dict exists $::search::target_(.stale) set] ? "still there" : "cleared"}] cleared
+checkEq "so its search covers the databases it was given" \
+    [::search::withinSet_ .stale {1 2}] {1 2}
+
 puts "\n== a refine stays inside the databases the set reached =="
 # A database the set never reached - the run was stopped, or it would not open -
 # must contribute nothing to a refine: its own filter holds games the set never

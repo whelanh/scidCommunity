@@ -399,9 +399,20 @@ proc ::search::runAll_ {w optionsCmd args} {
     return $report
   }
 
+  # A set holds a filter in the databases its own search reached. A refine must
+  # not run in a database the set never reached - the run was stopped, or the
+  # database would not open - because that database's own filter holds games the
+  # set never found.
+  set setId [::search::targetSet_ $w]
+  set databases [::search::withinSet_ $w $databases]
+  if {![llength $databases]} { return $report }
+
   ::search::progress_ $w show
   try {
-    if {[llength $databases] > 1} {
+    # A refine is a search inside a set: it takes the set's filters and creates
+    # the child set even when only one database of the set resolved, which is
+    # what a search whose other databases would not open looks like.
+    if {[llength $databases] > 1 || $setId ne ""} {
       if {$o(-newFilter)} {
         # One list cannot own the results of several databases, so the button
         # is disabled for a multi-database target; a stale press must not
@@ -411,13 +422,6 @@ proc ::search::runAll_ {w optionsCmd args} {
             -message [::tr DBSelectManyNewFilter]
         return $report
       }
-      # A set holds a filter in the databases its own search reached. A refine
-      # must not run in a database the set never reached - the run was stopped,
-      # or the database would not open - because that database's own filter holds
-      # games the set never found.
-      set setId [::search::targetSet_ $w]
-      set databases [::search::withinSet_ $w $databases]
-
       # Every database is searched into a filter of its own: nothing is
       # published until that database's own search has finished. The filters are
       # kept rather than released, because a search over several databases has no
@@ -561,6 +565,15 @@ proc ::search::srcFilter_ {w db} {
 proc ::search::targetSet_ {w} {
   set id ""
   catch { set id [dict get $::search::target_($w) set] }
+  if {$id eq ""} { return "" }
+  # A set can be closed in the selector while this window still points at it.
+  # Keeping the stale id would make every search in this window empty, so the
+  # window goes back to searching its own selection.
+  if {[llength [info commands ::searchsets::Get]] &&
+      [::searchsets::Get $id] eq ""} {
+    catch { dict unset ::search::target_($w) set }
+    return ""
+  }
   return $id
 }
 
