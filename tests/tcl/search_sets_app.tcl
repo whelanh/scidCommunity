@@ -33,6 +33,13 @@ proc checkTrue {label cond {detail ""}} {
 proc tk_messageBox {args} { lappend ::dialogs $args; return ok }
 set ::dialogs {}
 
+# A directory of the harness's own: a path that cannot be opened must not be a
+# name that could hold a real database.
+set fixtures [file normalize [file join [pwd] sets-app-fixture]]
+file delete -force $fixtures
+file mkdir $fixtures
+set missing [file join $fixtures no-such-database.si5]
+
 set db [sc_base create MEMORY sets_first]
 sc_base switch $db
 sc_base import $db [file join $root tests tcl search_moves.pgn]
@@ -53,8 +60,6 @@ check "the set's own filter holds every game" $wide 5
 
 # A set with one source that resolves and one that cannot: the unresolvable path
 # is what makes the original run look like a single-database search.
-set missing [file join $root tests tcl no-such-database.si5]
-file delete -force $missing
 set paths [list [::dbselect::PathOf $db] $missing]
 set setId [::searchsets::Create [list [list $db $own]] $paths]
 check "the set holds one source" [llength [::searchsets::Sources $setId]] 1
@@ -105,5 +110,26 @@ checkTrue "closing the child gives its filter back" \
     "filter $childFilter still exists"
 check "and leaves the set it refined alone" [sc_filter count $db $own] $wide
 
+puts "\n== a set whose database is closed behind its back is gone =="
+# Not every close goes through File > Close: tools that open a database of their
+# own close it directly, and the slot is reused. A set checks what its handles
+# still mean, so it cannot act on a database that inherited one. (An in-memory
+# database cannot be closed at all - it answers to the clipbase's name - so this
+# needs a database in a file.)
+set tempPath [file join $fixtures reusable.si4]
+set tempdb [sc_base create SCID4 $tempPath]
+sc_base import $tempdb [file join $root tests tcl search_moves.pgn]
+check "the second database holds the five games" [sc_base numGames $tempdb] 5
+set tempFilter [sc_filter new $tempdb]
+sc_filter reset $tempdb $tempFilter full
+set direct [::searchsets::Create [list [list $tempdb $tempFilter]] [list $tempPath]]
+check "the set is there while its database is" \
+    [::searchsets::Bases $direct] [list $tempdb]
+sc_base close $tempdb
+check "a set whose database went reads as no set" [::searchsets::Get $direct] ""
+check "and it is off the list" \
+    [expr {[lsearch -exact [::searchsets::List] $direct] < 0}] 1
+
+file delete -force $fixtures
 puts "\n$::checks checks, 0 failures"
 exit 0

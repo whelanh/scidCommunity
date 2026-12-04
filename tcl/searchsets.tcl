@@ -36,8 +36,17 @@ proc ::searchsets::Create {sources {paths {}} {parent ""}} {
     variable next
     incr next
     set id "set$next"
+    # The handle a filter lives under is a pool slot, not an identity: the same
+    # slot is handed to the next database opened. What each slot meant when the
+    # set was made is recorded with it, so a set can tell whether its handles
+    # still name the databases it was searched over.
+    set ids [dict create]
+    foreach src $sources {
+        lassign $src base
+        catch { dict set ids $base [::dbselect::PathOf $base] }
+    }
     dict set sets $id [dict create sources $sources paths $paths parent $parent \
-        created [clock seconds]]
+        ids $ids created [clock seconds]]
     ::notify::SearchSetsChanged
     return $id
 }
@@ -67,11 +76,28 @@ proc ::searchsets::List {} {
 }
 
 # ::searchsets::Get id
-#   The record, or "" when the set has been closed.
+#   The record, or "" when the set has been closed or has gone stale.
 proc ::searchsets::Get {id} {
     variable sets
     if {![dict exists $sets $id]} { return "" }
-    return [dict get $sets $id]
+    set rec [dict get $sets $id]
+    if {![::searchsets::Alive [dict get $rec ids]]} {
+        ::searchsets::Close $id
+        return ""
+    }
+    return $rec
+}
+
+# ::searchsets::Alive ids
+#   Whether every handle still names the database it did when the set was made.
+#   A closed database hands its slot to the next one opened, and a search window
+#   can hold a set across that, so this is checked wherever a set is used rather
+#   than trusted to the paths that close a database.
+proc ::searchsets::Alive {ids} {
+    foreach {base path} $ids {
+        if {[::dbselect::HandleForPath $path] != $base} { return 0 }
+    }
+    return 1
 }
 
 # ::searchsets::Sources id
@@ -104,7 +130,8 @@ proc ::searchsets::Games {id} {
 #   means the database the filter belongs to.
 proc ::searchsets::Close {id {skipBase ""}} {
     variable sets
-    set sources [::searchsets::Sources $id]
+    if {![dict exists $sets $id]} { return }
+    set sources [dict get $sets $id sources]
     dict unset sets $id
     foreach src $sources {
         lassign $src base filter

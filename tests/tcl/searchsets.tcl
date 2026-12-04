@@ -34,6 +34,16 @@ proc checkEq {label got want} {
 namespace eval ::notify {}
 proc ::notify::SearchSetsChanged {} { incr ::notifyCount }
 namespace eval ::dbselect {}
+# A handle is a slot the next database opened inherits, so a set records the
+# identity each slot had. These stubs make a path name that identity, and let a
+# test close one.
+set ::closedPaths {}
+proc ::dbselect::PathOf {base} { return "<memory:$base>" }
+proc ::dbselect::HandleForPath {path} {
+    if {[lsearch -exact $::closedPaths $path] >= 0} { return 0 }
+    if {[string match "<memory:*>" $path]} { return [string range $path 8 end-1] }
+    return 0
+}
 proc ::dbselect::Summary {selection} {
     return "[llength [dict get $selection paths]] databases"
 }
@@ -108,8 +118,8 @@ set ::search::target_(.w) [dict create paths {/db/one.si5 /db/two.si5} set set1]
 checkEq "the window knows which set it refines" [::search::targetSet_ .w] set1
 checkEq "and searches inside the set's filter" [::search::srcFilter_ .w 1] $a
 checkEq "for every database of the set" [::search::srcFilter_ .w 2] $b
-checkEq "and one outside it starts from the database's own" \
-    [::search::srcFilter_ .w 7] dbfilter
+checkEq "a database outside the set contributes nothing" \
+    [::search::srcFilter_ .w 7] ""
 
 set ::search::target_(.v) [dict create paths {/db/one.si5}]
 checkEq "a window with no set searches its databases' filters" \
@@ -148,6 +158,19 @@ set ::search::target_(.p) [dict create paths {/db/one.si5 /db/two.si5}]
 checkEq "a window with no set searches every database it was given" \
     [::search::withinSet_ .p {1 2 7}] {1 2 7}
 ::searchsets::Close $refineSet
+
+puts "\n== a set whose handle no longer names its database is gone =="
+# The close hook covers the paths that close a database through the program, but
+# a handle is reused by whoever opens next, so a set checks what its handles mean
+# where it is used rather than trusting the close to have told it.
+set live [::searchsets::Create [list [list 5 f9]] {<memory:5>}]
+check "the set is there while its database is" [::searchsets::Bases $live] 5
+lappend ::closedPaths "<memory:5>"
+checkEq "a set whose slot was taken over reads as no set" [::searchsets::Get $live] ""
+check "and it is dropped from the list" \
+    [expr {[lsearch -exact [::searchsets::List] $live] < 0}] 1
+checkEq "its filters are not counted against another database" \
+    [::searchsets::Games $live] 0
 
 puts "\n== a set goes when a database it holds goes =="
 # A handle is a slot: the pool hands it to the next database opened, so a set

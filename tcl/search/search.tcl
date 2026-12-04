@@ -435,7 +435,9 @@ proc ::search::runAll_ {w optionsCmd args} {
       set created 0
       try {
         set skipped [::search::eachDatabase_ $w $databases db {
-          lassign [::search::search_one_ $w $db [::search::srcFilter_ $w $db] $op \
+          set src [::search::srcFilter_ $w $db]
+          if {$src eq ""} { continue }
+          lassign [::search::search_one_ $w $db $src $op \
               $options $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
           if {$dest ne ""} {
             if {$err} {
@@ -555,6 +557,10 @@ proc ::search::srcFilter_ {w db} {
     foreach src [::searchsets::Sources $id] {
       if {[lindex $src 0] == $db} { return [lindex $src 1] }
     }
+    # The set holds no filter in this database. It contributes nothing, and the
+    # database's own filter is not a stand-in: that filter holds games the set
+    # never found.
+    return ""
   }
   return dbfilter
 }
