@@ -64,6 +64,9 @@ namespace eval ::searchsets {
                   parent set1 created 0]]
     variable next 2
 }
+# The registry is faked here, so its handles are too: what this harness checks
+# is the tab, not whether the databases behind it are still open.
+proc ::searchsets::Alive {ids} { return 1 }
 proc ::searchsets::Games {id} { return [expr {$id eq "set1" ? 1234 : 7}] }
 proc ::searchsets::Summary {id} {
     return [expr {$id eq "set1" ? "2 databases" : "1 database"}]

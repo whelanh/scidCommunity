@@ -81,7 +81,7 @@ proc ::searchsets::Get {id} {
     variable sets
     if {![dict exists $sets $id]} { return "" }
     set rec [dict get $sets $id]
-    if {![::searchsets::Alive [dict get $rec ids]]} {
+    if {[dict exists $rec ids] && ![::searchsets::Alive [dict get $rec ids]]} {
         ::searchsets::Close $id
         return ""
     }
