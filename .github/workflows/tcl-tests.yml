@@ -43,8 +43,8 @@ jobs:
                 err(NR, sprintf("names interpreter \"%s\"; the interpreters are tclsh, wish, app and smoke", $2))
               if ($3 !~ /^tests\/(tcl|cql)\/[A-Za-z0-9_]+\.tcl$/ && $3 != "tests/startup_smoke.sh")
                 err(NR, sprintf("names path \"%s\"; a row runs a .tcl under tests/tcl or tests/cql, or tests/startup_smoke.sh", $3))
-              if ($5 != "" && $5 !~ /^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]+$/)
-                err(NR, sprintf("has env \"%s\"; env is one NAME=VALUE assignment", $5))
+              if ($5 != "" && $5 !~ /^STARTUP_SMOKE_SECONDS=[^[:space:]]+$/)
+                err(NR, sprintf("has env \"%s\"; the only env a row may set is STARTUP_SMOKE_SECONDS=<seconds>", $5))
               if ($6 != "" && $6 !~ /^[0-9]+x[0-9]+x[0-9]+$/)
                 err(NR, sprintf("has screen \"%s\"; screen is WIDTHxHEIGHTxDEPTH", $6))
             }
@@ -616,6 +616,14 @@ jobs:
             fi
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
+              case "$env" in
+                STARTUP_SMOKE_SECONDS=*) ;;
+                *)
+                  echo "::error file=tests/ci/harnesses.tsv::$path sets env '${env%%=*}', which this job does not allow"
+                  fail=1
+                  continue
+                  ;;
+              esac
               env "$env" "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
             else
               "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
@@ -927,6 +935,14 @@ jobs:
             ran=$((ran + 1))
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
+              case "$env" in
+                STARTUP_SMOKE_SECONDS=*) ;;
+                *)
+                  echo "::error file=tests/ci/harnesses.tsv::$path sets env '${env%%=*}', which this job does not allow"
+                  fail=1
+                  continue
+                  ;;
+              esac
               env "$env" "${cmd[@]}" \
                 || { echo "::error file=$path::$label fails against a Tcl 9.0 build"; fail=1; }
             else
