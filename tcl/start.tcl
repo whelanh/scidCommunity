@@ -917,13 +917,15 @@ proc ::themeScoreColor {bg} {
 # The repaint of a widget already on screen has to apply the same value, or one
 # theme shows an open pane and a fresh one with two different rings.
 proc ::themeOptionValue {w optName fallback} {
-  # option get wants the option's resource class (HighlightBackground,
-  # Background, Foreground …), not the widget class, or a theme's class-pattern
-  # entry — sciddark registers *HighlightBackground — never matches.
+  # option get matches patterns on the resource NAME as the theme spells it
+  # (selectBackground, highlightBackground …) and on the resource CLASS, neither
+  # of which is the widget class. Both come from the widget's own metadata; a
+  # lower-cased name silently matches nothing.
   set opt [string tolower $optName]
   if {[catch {set spec [$w configure -$opt]}]} { return $fallback }
+  set dbName [lindex $spec 1]
   set rclass [lindex $spec 2]
-  if {[catch {set v [option get $w $opt $rclass]}] || $v eq ""} {
+  if {[catch {set v [option get $w $dbName $rclass]}] || $v eq ""} {
     return $fallback
   }
   return $v
@@ -944,6 +946,12 @@ proc ::themeSameColor {a b} {
 # from a light theme's field colour.
 proc ::themeExemptWidget {w} {
   set ::themeExempt($w) 1
+}
+
+# A pane drawn in the frame's own colour (the table base FEN reads as part of its
+# frame) follows ttk::style TFrame across a switch instead of being exempted.
+proc ::themeFollowsFrame {w} {
+  set ::themeFramePane($w) 1
 }
 
 # Repaint one classic widget. Every option is replaced only while it still holds
@@ -967,12 +975,23 @@ proc ::themeRepaintWidget {child cls old new} {
   }
   if {[info exists ::themeManaged($child)]} {
     set own $::themeManaged($child)
-  } elseif {[dict exists $cur background] && [dict exists $cur foreground]
-            && [::themeSameColor [dict get $cur background] [dict get $old background]]
-            && [::themeSameColor [dict get $cur foreground] [dict get $old foreground]]} {
-    set own $cur
   } else {
-    return
+    # First sight: adopt it when it still looks like the outgoing theme. The
+    # comparison is against what such a widget actually looked like, captured
+    # before the new entries went in, not against the derived colours: a theme
+    # may override *Text.background and its widgets still have to be tracked.
+    set obg [dict get $old background]
+    set ofg [dict get $old foreground]
+    if {[dict exists $old outgoing $cls]} {
+      lassign [dict get $old outgoing $cls] obg ofg
+    }
+    if {[dict exists $cur background] && [dict exists $cur foreground]
+        && [::themeSameColor [dict get $cur background] $obg]
+        && [::themeSameColor [dict get $cur foreground] $ofg]} {
+      set own $cur
+    } else {
+      return
+    }
   }
 
   set opts {}
@@ -1012,12 +1031,26 @@ proc ::themeRepaintClassic {w old new} {
 
 # Forget the widgets that no longer exist, so the record does not accumulate.
 proc ::themePruneManaged {} {
+  if {![info exists ::themeManaged]} { return }
   foreach w [array names ::themeManaged] {
     if {![winfo exists $w]} { unset ::themeManaged($w) }
   }
 }
 
 proc configure_style {} {
+  # Snapshot what a classic widget looks like under the outgoing theme before the
+  # new entries reach the database; the repaint adopts first-seen widgets against
+  # these values.
+  set outgoing {}
+  foreach _cls {Text Listbox} {
+    set _p .__theme_outgoing_probe
+    catch { destroy $_p }
+    if {![catch {if {$_cls eq "Listbox"} { listbox $_p } else { text $_p }}]} {
+      dict set outgoing $_cls [list [$_p cget -background] [$_p cget -foreground]]
+      destroy $_p
+    }
+  }
+
   # Use default font everywhere
   ttk::style configure . -font font_Regular
   ttk::style configure Heading -font font_Regular
@@ -1117,7 +1150,7 @@ proc configure_style {} {
       select [ttk::style lookup . -selectbackground] \
       selectfg [ttk::style lookup . -selectforeground] \
       ring $fieldBg ringcolor [ttk::style lookup . -selectbackground] \
-      themeopts $themeOpts]
+      themeopts $themeOpts outgoing $outgoing]
   if {[dict size $::themeClassicColors] > 0 && $::themeClassicColors ne $classic} {
     ::themePruneManaged
     foreach _top [concat [list .] [wm stackorder .]] {
@@ -1125,7 +1158,19 @@ proc configure_style {} {
     }
   }
   set ::themeClassicColors $classic
-  unset fieldBg textFg selectBg selectFg classic themeOpts
+  if {[info exists ::themeFramePane]} {
+    set frameBg [ttk::style lookup TFrame -background]
+    if {$frameBg ne ""} {
+      foreach _w [array names ::themeFramePane] {
+        if {[winfo exists $_w]} {
+          catch { $_w configure -background $frameBg -foreground [ttk::style lookup TFrame -foreground] }
+        } else {
+          unset ::themeFramePane($_w)
+        }
+      }
+    }
+  }
+  unset fieldBg textFg selectBg selectFg classic themeOpts outgoing
 
   # Menus are theme-painted too. configure_menus is defined after the first call
   # to this proc (at startup), which calls it directly.

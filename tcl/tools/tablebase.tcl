@@ -435,9 +435,9 @@ proc ::tablebase::displayResult {w jsonData fen} {
     ttk::label $w.result.fenlabel -text "Position:" -font font_Bold
     pack $w.result.fenlabel -anchor w
     text $w.result.fen -height 2 -width 60 -wrap word -relief flat -background [ttk::style lookup TFrame -background] -font font_Regular
-    # It is drawn in the frame's own colour so it does not look like a field:
-    # the theme repaint must leave it alone.
-    ::themeExemptWidget $w.result.fen
+    # It is drawn in the frame's own colour so it does not look like a field;
+    # it follows TFrame when the theme changes.
+    ::themeFollowsFrame $w.result.fen
     $w.result.fen insert 1.0 $fen
     $w.result.fen configure -state disabled
     pack $w.result.fen -fill x -pady {0 10}
