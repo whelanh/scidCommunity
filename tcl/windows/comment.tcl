@@ -970,23 +970,23 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			?! ?! DubiousMove
 			? ? PoorMove
 			?? ?? Blunder
-			□ $8 OnlyMove
 		} {
 			+- +- WhiteDecisiveAdvantage
 			+/- +/- WhiteClearAdvantage
 			+= += WhiteSlightAdvantage
-			= = Equality
 			=+ =+ BlackSlightAdvantage
 			-/+ -/+ BlackClearAdvantage
 			-+ -+ BlackDecisiveAdvantage
+			= = Equality
+			\u21B9 $12 ActiveEquality
 			~ ~ Unclear
-			↹ $12 ActiveEquality
 		} {
-			N N Novelty
-			↑ {36 37} Initiative
-			→ {40 41} Attack
-			⌓ $142 BetterIs
+			\u2191 {36 37} Initiative
+			\u2192 {40 41} Attack
+			\u25A1 $8 OnlyMove
 			R $144 EquivalentMove
+			\u2313 $142 BetterIs
+			N N Novelty
 			D D Diagram
 		}
 	}] {

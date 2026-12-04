@@ -88,24 +88,41 @@ proc clickMark {label} {
     return "no button '$label'"
 }
 
+# The labels of one row of buttons, left to right.
+proc rowLabels {row} {
+    set byCol {}
+    foreach b [grid slaves .commentWin.nf.b -row $row] {
+        dict set byCol [dict get [grid info $b] -column] [$b cget -text]
+    }
+    set out {}
+    foreach col [lsort -integer [dict keys $byCol]] { lappend out [dict get $byCol $col] }
+    return [join $out]
+}
+
 # ----------------------------------------------------------------- checks --
+puts "\none row per kind of mark, in annotators' order"
+
+checkEq "row 1: the move marks" [rowLabels 0] {!! ! !? ?! ? ??}
+checkEq "row 2: the evaluations, the level ones last" [rowLabels 1] \
+    "+- +/- += =+ -/+ -+ = \u21B9 ~"
+checkEq "row 3: the other marks" [rowLabels 2] "\u2191 \u2192 \u25A1 R \u2313 N D"
 puts "\nthe added marks store their NAG code"
 
-checkEq "□ stores \$8 (only move)" [clickMark □] {$8}
-checkEq "↹ stores \$12 (equal, active)" [clickMark ↹] {$12}
-checkEq "⌓ stores \$142 (better is)" [clickMark ⌓] {$142}
+checkEq "\u25A1 stores \$8 (only move)" [clickMark \u25A1] {$8}
+checkEq "\u21B9 stores \$12 (equal, active)" [clickMark \u21B9] {$12}
+checkEq "\u2313 stores \$142 (better is)" [clickMark \u2313] {$142}
 checkEq "R stores \$144 (equivalent move)" [clickMark R] {$144}
 
 puts "\none button for a mark scid stores per side: the side that moved picks"
 
 set ::side black
-checkEq "↑ after a White move stores \$36" [clickMark ↑] {$36}
+checkEq "\u2191 after a White move stores \$36" [clickMark \u2191] {$36}
 set ::side white
-checkEq "↑ after a Black move stores \$37" [clickMark ↑] {$37}
+checkEq "\u2191 after a Black move stores \$37" [clickMark \u2191] {$37}
 set ::side black
-checkEq "→ after a White move stores \$40" [clickMark →] {$40}
+checkEq "\u2192 after a White move stores \$40" [clickMark \u2192] {$40}
 set ::side white
-checkEq "→ after a Black move stores \$41" [clickMark →] {$41}
+checkEq "\u2192 after a Black move stores \$41" [clickMark \u2192] {$41}
 
 puts "\nthe existing marks still store their symbol"
 
