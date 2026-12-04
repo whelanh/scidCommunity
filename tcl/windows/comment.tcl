@@ -967,7 +967,8 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 		=+ BlackSlightAdvantage
 		~ Unclear
 	} {
-		ttk::button $w_.nf.b.b$i -text "$nag" -width 3 -command "::addNag $nag"
+		# The themes pad a button 6px a side; a 3-character symbol needs less.
+		ttk::button $w_.nf.b.b$i -text "$nag" -width 3 -padding {2 2} -command "::addNag $nag"
 		::utils::tooltip::Set $w_.nf.b.b$i [tr $description]
 		grid $w_.nf.b.b$i -column [expr {$i % 6}] -row [expr {int($i / 6)}] -padx 1 -pady 1
 		incr i
