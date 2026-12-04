@@ -280,8 +280,9 @@ menuText G ToolsExpFilterRTF "Εξαγωγή φίλτρου σε αρχείο RT
 menuText G ToolsImportOne "Εισαγωγή παρτίδας PGN..." 0 \
   {Εισάγετε μια παρτίδα από ένα κείμενο PGN}
 menuText G ToolsImportFile "Εισαγωγή αρχείου παρτίδων PGN..." 7 {Εισάγετε παρτίδες από ένα αρχείο PGN}
-menuText G ToolsConvertFolder "Μετατροπή φακέλου σε βάσεις δεδομένων Scid..." 0 \
-  {Δημιουργήστε μια βάση δεδομένων Scid από κάθε αρχείο PGN και ChessBase σε έναν φάκελο}
+# ====== TODO To be translated ======
+menuText G ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText G FileImportRTF "Εισαγωγή παιχνιδιού RTF..." 0 \
   {Εισαγάγετε ένα παιχνίδι από ένα αρχείο RTF που δημιουργήθηκε από το scidCommunity}
 menuText G ToolsStartEngine1 "Εκκίνηση μηχανής 1" 13  {Εκκινήστε την μηχανή 1}
@@ -2437,7 +2438,8 @@ translate G ImportingFiles {Εισαγωγή αρχείων PGN σε}
 translate G ImportingFrom {Εισαγωγή από}
 translate G ImportingIn {Εισαγωγή παιχνιδιών}
 translate G ChessBaseDatabases {Βάσεις δεδομένων ChessBase}
-translate G ConvertFolderTitle {Μετατροπή φακέλου σε βάσεις δεδομένων Scid}
+# ====== TODO To be translated ======
+translate G ImportExportFolderTitle {Import or Export Databases}
 translate G SourceFolder {Φάκελος πηγής:}
 translate G DestinationFolder {Φάκελος προορισμού:}
 translate G KeepFolderStructure {Διατηρήστε τη δομή του φακέλου}

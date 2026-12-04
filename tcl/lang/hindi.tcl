@@ -248,8 +248,9 @@ menuText h ToolsExpFilterRTF "आरटीएफ फ़ाइल में फ�
 menuText h ToolsImportOne "एक पीजीएन गेम आयात करें..." 0 \
   {पीजीएन टेक्स्ट से गेम आयात करें}
 menuText h ToolsImportFile "पीजीएन फ़ाइलों से गेम आयात करें..." 7 {पीजीएन फ़ाइल(फ़ाइलों) से गेम आयात करें}
-menuText h ToolsConvertFolder "किसी फ़ोल्डर को स्किड डेटाबेस में कनवर्ट करें..." 0 \
-  {एक फ़ोल्डर में प्रत्येक पीजीएन और चेसबेस फ़ाइल से एक स्किड डेटाबेस बनाएं}
+# ====== TODO To be translated ======
+menuText h ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText h FileImportRTF "आरटीएफ गेम आयात करें..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText h ToolsStartEngine1 "इंजन प्रारंभ करें 1" 13  {इंजन प्रारंभ करें 1}
@@ -2388,7 +2389,8 @@ translate h ImportingFiles {पीजीएन फ़ाइलें आया�
 translate h ImportingFrom {से आयात किया जा रहा है}
 translate h ImportingIn {गेम आयात करें}
 translate h ChessBaseDatabases {चेसबेस डेटाबेस}
-translate h ConvertFolderTitle {किसी फ़ोल्डर को स्किड डेटाबेस में कनवर्ट करें}
+# ====== TODO To be translated ======
+translate h ImportExportFolderTitle {Import or Export Databases}
 translate h SourceFolder {सोर्स फोल्डर:}
 translate h DestinationFolder {गंतव्य फ़ोल्डर:}
 translate h KeepFolderStructure {फ़ोल्डर संरचना रखें}

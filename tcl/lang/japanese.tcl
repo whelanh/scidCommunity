@@ -289,8 +289,9 @@ menuText A ToolsExpFilterRTF "フィルターを RTF ファイルにエクスポ
 menuText A ToolsImportOne "1 つの PGN ゲームをインポート..." 0 \
   {PGN テキストからゲームをインポートする}
 menuText A ToolsImportFile "PGN ファイルからゲームをインポート..." 7 {PGN ファイルからゲームをインポートする}
-menuText A ToolsConvertFolder "フォルダーを Scid データベースに変換..." 0 \
-  {フォルダー内の各 PGN および ChessBase ファイルから Scid データベースを作成します}
+# ====== TODO To be translated ======
+menuText A ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText A FileImportRTF "RTF ゲームをインポート..." 0 \
   {scidCommunity によって作成された RTF ファイルからゲームをインポートする}
 menuText A ToolsStartEngine1 "エンジン1を開始" 13  {エンジン1を始動します}
@@ -2429,7 +2430,8 @@ translate A ImportingFiles {PGN ファイルをインポートする}
 translate A ImportingFrom {からのインポート}
 translate A ImportingIn {ゲームをインポートする}
 translate A ChessBaseDatabases {ChessBase データベース}
-translate A ConvertFolderTitle {フォルダーを Scid データベースに変換する}
+# ====== TODO To be translated ======
+translate A ImportExportFolderTitle {Import or Export Databases}
 translate A SourceFolder {ソースフォルダー:}
 translate A DestinationFolder {保存先フォルダー:}
 translate A KeepFolderStructure {フォルダー構造を維持する}

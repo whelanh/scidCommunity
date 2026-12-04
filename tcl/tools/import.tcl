@@ -361,18 +361,19 @@ proc exportChessBaseStart {w base} {
   importLogDone $log
 }
 
-### Convert a folder of PGN and ChessBase files into Scid databases.
+### Convert a folder of PGN and ChessBase files into Scid databases, or a
+### folder of Scid databases into ChessBase databases.
 
-# The .pgn, .2cbh and .cbh files under <dir>, each as {path relativeDir}.
-# A .cbh beside a .2cbh of the same name is the same database in the older
-# format: only the .2cbh is taken.
-proc importFolderFiles {dir {rel ""}} {
+# The files under <dir> with one of the extensions <exts>, each as {path
+# relativeDir}. A .cbh beside a .2cbh of the same name is the same database
+# in the older format: only the .2cbh is taken.
+proc importFolderFiles {dir exts {rel ""}} {
   set found {}
   set files [glob -nocomplain -directory $dir -types f *]
   set lower [lmap f $files { string tolower $f }]
   foreach f $files {
     set ext [string tolower [file extension $f]]
-    if {$ext ni {.pgn .2cbh .cbh}} { continue }
+    if {$ext ni $exts} { continue }
     if {$ext eq ".cbh" && "[string tolower [file rootname $f]].2cbh" in $lower} {
       continue
     }
@@ -381,7 +382,7 @@ proc importFolderFiles {dir {rel ""}} {
   foreach d [glob -nocomplain -directory $dir -types d *] {
     # A link to a parent folder would recurse for ever.
     if {[file type $d] eq "link"} { continue }
-    lappend found {*}[importFolderFiles $d [file join $rel [file tail $d]]]
+    lappend found {*}[importFolderFiles $d $exts [file join $rel [file tail $d]]]
   }
   return $found
 }
@@ -390,10 +391,10 @@ proc importFolderFiles {dir {rel ""}} {
 # With <flatten> every database goes into <dest>, otherwise into the same
 # subfolder as its source. A name already taken gets _2, _3...; names are
 # compared ignoring case, as Windows and macOS do.
-proc importFolderPlan {src dest flatten} {
+proc importFolderPlan {src dest flatten {exts {.pgn .2cbh .cbh}}} {
   set plan {}
   set taken [dict create]
-  foreach item [lsort -index 0 [importFolderFiles $src]] {
+  foreach item [lsort -index 0 [importFolderFiles $src $exts]] {
     lassign $item f rel
     if {$flatten} { set rel "" }
     set stem [file join $dest $rel [file rootname [file tail $f]]]
@@ -418,18 +419,56 @@ proc importRemoveFiles {w files} {
   }
 }
 
-# Create one SCID5 database for each planned file. A database that is already
-# there is left alone, so converting again after Stop resumes the work.
-proc importFolderRun {src dest flatten} {
-  set plan [importFolderPlan $src $dest $flatten]
+# Export the SCID5 database <si5> to the new 2CBH database <out>, writing to
+# the log window <w>. Returns the code of exportBaseToFile.
+proc importFolderExportOne {w si5 out} {
+  $w.text configure -state normal
+  # shortcut: sc_base open has no read-only mode from Tcl; the export writes
+  # nothing to the database, add the mode if a user's .si5 ever changes.
+  if {[catch {
+    file mkdir [file dirname $out]
+    set base [sc_base open SCID5 $si5]
+  } msg]} {
+    # FileInUse when the database is open: close it and convert again.
+    $w.text insert end "$si5\n[ERROR::getErrorMsg]\n$msg\n\n"
+    return 1
+  }
+  set err [lindex [exportBaseToFile $w $base $out] 0]
+  sc_base close $base
+  return $err
+}
+
+# Create one database for each planned file: SCID5 from PGN and ChessBase
+# files, or with <export> 2CBH from SCID5 databases. A database that is
+# already there is left alone, so converting again after Stop resumes the
+# work.
+proc importFolderRun {src dest flatten {export 0}} {
+  set plan [importFolderPlan $src $dest $flatten \
+    [expr {$export ? {.si5} : {.pgn .2cbh .cbh}}]]
   set prev [sc_base current]
   set w .ipgnWin
-  importLogWindow $w [tr ConvertFolderTitle]
+  importLogWindow $w [tr ImportExportFolderTitle]
   set created 0
   set skipped 0
   set failed 0
   foreach item $plan {
     lassign $item f target
+    if {$export} {
+      set out "$target.2cbh"
+      if {[file exists $out]} {
+        incr skipped
+        $w.text configure -state normal
+        $w.text insert end "[file tail $out]: [tr AlreadyExistsSkipped]\n\n"
+        continue
+      }
+      set ::progressCanvas(cancel) 0
+      # A failed or stopped export has removed what it wrote.
+      set err [importFolderExportOne $w $f $out]
+      if {$err == 0} { incr created } elseif {$err == 1} { incr failed }
+      update
+      if {$err == 3 || $::progressCanvas(cancel)} { break }
+      continue
+    }
     # The extension is explicit: sc_base would take the ".v2" of a name
     # like "games.v2" as the index file's own extension.
     set si5 "$target.si5"
@@ -488,14 +527,23 @@ proc importFolder {} {
   set w .convertFolderWin
   if {[winfo exists $w]} { raise $w; return }
   win::createDialog $w
-  wm title $w "scidCommunity: [tr ConvertFolderTitle]"
+  wm title $w "scidCommunity: [tr ImportExportFolderTitle]"
   if {![info exists ::importFolderOpt(src)]} {
     array set ::importFolderOpt [list src "" dest "" flatten 0]
   }
+  if {![info exists ::importFolderOpt(export)]} { set ::importFolderOpt(export) 0 }
 
   ttk::frame $w.f -padding 10
   pack $w.f -side top -fill both -expand 1
   set row 0
+  # shortcut: export writes 2CBH only; a CBH choice comes with its writer.
+  foreach {value label} {0 FolderImport 1 FolderExport} {
+    ttk::radiobutton $w.f.d$value -text [tr $label] \
+      -variable ::importFolderOpt(export) -value $value \
+      -command [list importFolderNote $w]
+    grid $w.f.d$value -row $row -columnspan 3 -sticky w -pady {0 4}
+    incr row
+  }
   foreach {key label initial} {src SourceFolder pgn dest DestinationFolder base} {
     ttk::label $w.f.l$key -text [tr $label]
     ttk::entry $w.f.e$key -textvariable ::importFolderOpt($key) -width 50
@@ -512,7 +560,8 @@ proc importFolder {} {
     grid $w.f.h$value -row [incr row] -columnspan 3 -sticky w -padx {24 0}
     incr row
   }
-  ttk::label $w.f.note -text [tr ConvertFolderNote] -wraplength 480
+  ttk::label $w.f.note -wraplength 480
+  importFolderNote $w
   grid $w.f.note -row $row -columnspan 3 -sticky w -pady {12 0}
   grid columnconfigure $w.f 1 -weight 1
 
@@ -525,6 +574,11 @@ proc importFolder {} {
   bind $w <Return> [list $w.buttons.ok invoke]
   bind $w <Escape> [list $w.buttons.cancel invoke]
   focus $w.f.esrc
+}
+
+proc importFolderNote {w} {
+  $w.f.note configure -text \
+    [tr [expr {$::importFolderOpt(export) ? "ExportFolderNote" : "ConvertFolderNote"}]]
 }
 
 proc importFolderBrowse {w key initial} {
@@ -540,11 +594,11 @@ proc importFolderStart {w} {
   # "file isdirectory" is false for an empty name.
   if {![file isdirectory $src] || ![file isdirectory $dest]} {
     tk_messageBox -parent $w -icon warning -type ok \
-      -title [tr ConvertFolderTitle] -message [tr ChooseBothFolders]
+      -title [tr ImportExportFolderTitle] -message [tr ChooseBothFolders]
     return
   }
   destroy $w
-  importFolderRun $src $dest $::importFolderOpt(flatten)
+  importFolderRun $src $dest $::importFolderOpt(flatten) $::importFolderOpt(export)
 }
 
 ### Import a PGN file into a chosen database, skipping duplicate games.

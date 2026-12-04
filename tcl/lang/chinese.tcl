@@ -226,8 +226,9 @@ menuText M ToolsExpFilterRTF "将过滤器导出到 RTF 文件..." 17 \
 menuText M ToolsImportOne "导入一个PGN对局..." 0 \
   {从PGN文本导入对局}
 menuText M ToolsImportFile "从PGN文件导入对局..." 7 {从PGN文件导入对局}
-menuText M ToolsConvertFolder "将文件夹转换为 Scid 数据库..." 0 \
-  {从文件夹中的每个 PGN 和 ChessBase 文件创建 Scid 数据库}
+# ====== TODO To be translated ======
+menuText M ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText M FileImportRTF "导入 RTF 游戏..." 0 \
   {从 scidCommunity 创建的 RTF 文件导入游戏}
 menuText M ToolsStartEngine1 "启动引擎1" 13  {启动引擎1}
@@ -2366,7 +2367,8 @@ translate M ImportingFiles {将 PGN 文件导入}
 translate M ImportingFrom {导入自}
 translate M ImportingIn {导入游戏}
 translate M ChessBaseDatabases {ChesBase 数据库}
-translate M ConvertFolderTitle {将文件夹转换为 Scid 数据库}
+# ====== TODO To be translated ======
+translate M ImportExportFolderTitle {Import or Export Databases}
 translate M SourceFolder {源文件夹：}
 translate M DestinationFolder {目标文件夹：}
 translate M KeepFolderStructure {保留文件夹结构}

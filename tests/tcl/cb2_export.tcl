@@ -10,7 +10,8 @@
 # database with the ChessBase reader and compares the games. Checks the
 # counts the command returns (written games, skipped Chess960 game, lost
 # tags and colours), that an existing database is never overwritten, the
-# export of the current game, and that Stop removes the partial files.
+# export of the current game, the export of a folder of databases, and
+# that Stop removes the partial files.
 # The byte layout is covered by gtest/test_cb2_writer.cpp.
 
 set fails 0
@@ -165,6 +166,47 @@ check "the window reports an existing database as an error" \
 importLogDone .ipgnWin
 destroy .ipgnWin
 sc_base close $other
+
+# A folder of Scid databases (Tools > Import/Export a Folder of Databases,
+# direction Export): each .si5 becomes a .2cbh in the same subfolder, other
+# files are ignored, a second run skips what is there, and a database open
+# in the app is reported and left open.
+proc progressBarCancel {} {}
+set ::progressCanvas(cancel) 0
+set root ${stem}_root
+set out ${stem}_out
+file mkdir [file join $root sub]
+foreach rel {a sub/b} {
+    set h [sc_base create SCID5 [file join $root $rel.si5]]
+    sc_base import $h $stem.pgn
+    sc_base close $h
+}
+file copy $stem.pgn [file join $root c.pgn]
+sc_base switch $src
+set before [sc_base current]
+importFolderRun $root $out 0 1
+set made [lsort [glob -nocomplain -directory $out -tails *.2cbh sub/*.2cbh]]
+check "each Scid database becomes a 2CBH database in its subfolder" \
+    [expr {$made eq {a.2cbh sub/b.2cbh}}] "$made\n[.ipgnWin.text get 1.0 end]"
+check "the current database is put back after a folder export" \
+    [expr {[sc_base current] == $before}]
+set back [sc_base create SCID5 ${stem}_folderback]
+lassign [sc_base import $back [file join $out sub b.2cbh]] n
+check "the exported database reads back with its games" [expr {$n == 2}] $n
+sc_base close $back
+importFolderRun $root $out 0 1
+set log [.ipgnWin.text get 1.0 end]
+check "a second folder export skips every database" \
+    [expr {[regexp -all {<AlreadyExistsSkipped>} $log] == 2}] $log
+foreach f [glob -directory $out a.*] { file delete $f }
+set open [sc_base open SCID5 [file join $root a.si5]]
+importFolderRun $root $out 0 1
+set log [.ipgnWin.text get 1.0 end]
+check "a database open in the app is reported and stays open" \
+    [expr {![file exists [file join $out a.2cbh]] && [string match "*a.si5\nerror\n*" $log]
+           && [sc_base slot [file join $root a.si5]] == $open}] $log
+sc_base close $open
+destroy .ipgnWin
 
 # Stop: the callback refuses after "init", so the export ends with
 # UserCancel and leaves no files. Reports reach Tcl only every 1024 games

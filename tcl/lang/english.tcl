@@ -290,8 +290,8 @@ menuText E ToolsExpFilterCB "Export Filter to ChessBase..." 17 \
 menuText E ToolsImportOne "Import One PGN Game..." 0 \
   {Import a game from PGN text}
 menuText E ToolsImportFile "Import Games from PGN/ChessBase Files..." 7 {Import games from PGN files or ChessBase databases}
-menuText E ToolsConvertFolder "Convert a Folder to Scid Databases..." 0 \
-  {Create a Scid database from each PGN and ChessBase file in a folder}
+menuText E ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText E FileImportRTF "Import RTF Game..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText E ToolsStartEngine1 "Start engine 1" 13  {Start engine 1}
@@ -2450,7 +2450,7 @@ translate E ChessBaseFormatCBH {For every ChessBase version and Fritz. Not avail
 translate E ExportingTo {Exporting to}
 translate E Exported {Exported}
 translate E ExportLeftOut {Left out, ChessBase cannot store them: %d tags, %d extra NAGs, %d squares or arrows not green, yellow or red.}
-translate E ConvertFolderTitle {Convert a Folder to Scid Databases}
+translate E ImportExportFolderTitle {Import or Export Databases}
 translate E SourceFolder {Source folder:}
 translate E DestinationFolder {Destination folder:}
 translate E KeepFolderStructure {Keep the folder structure}
@@ -2458,6 +2458,9 @@ translate E KeepFolderStructureHelp {Each subfolder of the source gets the same 
 translate E AllInOneFolder {All in one folder}
 translate E AllInOneFolderHelp {Every database goes straight into the destination folder; repeated names get _2, _3...}
 translate E ConvertFolderNote {Every .pgn, .2cbh and .cbh file, subfolders included, becomes a new Scid database (.si5). Databases already in the destination are left untouched.}
+translate E FolderImport {Import: PGN and ChessBase files become Scid databases}
+translate E FolderExport {Export: Scid databases become ChessBase databases (2CBH)}
+translate E ExportFolderNote {Every Scid database (.si5), subfolders included, becomes a new ChessBase database (.2cbh). Databases already in the destination are left untouched.}
 translate E Convert {Convert}
 translate E ChooseBothFolders {Choose an existing source folder and an existing destination folder.}
 translate E AlreadyExistsSkipped {skipped, already exists}

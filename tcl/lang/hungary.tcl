@@ -254,8 +254,9 @@ menuText H ToolsImportOne "PGN-játszma importálása..." 0 \
   {PGN-formátumú játszma importálása}
 menuText H ToolsImportFile "PGN-fájl importálása..." 2 \
   {PGN-fájl összes játszmájának importálása}
-menuText H ToolsConvertFolder "Mappa konvertálása Scid adatbázisokká..." 0 \
-  {Hozzon létre egy Scid adatbázist egy mappában lévő minden PGN és ChessBase fájlból}
+# ====== TODO To be translated ======
+menuText H ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText H FileImportRTF "RTF játék importálása..." 0 \
   {Játék importálása a scidCommunity által létrehozott RTF-fájlból}
 menuText H ToolsStartEngine1 "Az 1. motor elindítása" 3  {Elindítja az 1. motort.}
@@ -2411,7 +2412,8 @@ translate H ImportingFiles {PGN fájlok importálása}
 translate H ImportingFrom {Importálás innen}
 translate H ImportingIn {Játékok importálása}
 translate H ChessBaseDatabases {ChessBase adatbázisok}
-translate H ConvertFolderTitle {Mappák konvertálása Scid-adatbázisokká}
+# ====== TODO To be translated ======
+translate H ImportExportFolderTitle {Import or Export Databases}
 translate H SourceFolder {Forrás mappa:}
 translate H DestinationFolder {Cél mappa:}
 translate H KeepFolderStructure {Tartsa meg a mappaszerkezetet}

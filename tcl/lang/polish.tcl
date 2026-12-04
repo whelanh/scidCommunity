@@ -288,8 +288,9 @@ menuText P ToolsExpFilterRTF "Eksportuj filtr do pliku RTF..." 17 \
 menuText P ToolsImportOne "Importuj partię PGN..." 0 \
   {Importuj partię z tekstu w formacie PGN}
 menuText P ToolsImportFile "Importuj partie z pliku PGN..." 7 {Importuj partie z pliku lub plików PGN}
-menuText P ToolsConvertFolder "Konwertuj folder na bazy danych Scid..." 0 \
-  {Utwórz bazę danych Scid z każdego pliku PGN i ChessBase w folderze}
+# ====== TODO To be translated ======
+menuText P ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText P FileImportRTF "Importuj partię RTF..." 0 \
   {Importuj partię z pliku RTF utworzonego przez scidCommunity}
 menuText P ToolsStartEngine1 "Uruchom silnik 1" 13  {Uruchom silnik 1}
@@ -2442,7 +2443,8 @@ translate P ImportingFiles {Importowanie plików PGN w}
 translate P ImportingFrom {Importowanie z}
 translate P ImportingIn {Importowanie partii do}
 translate P ChessBaseDatabases {Bazy danych ChessBase}
-translate P ConvertFolderTitle {Konwertuj folder na bazy danych Scid}
+# ====== TODO To be translated ======
+translate P ImportExportFolderTitle {Import or Export Databases}
 translate P SourceFolder {Folder źródłowy:}
 translate P DestinationFolder {Folder docelowy:}
 translate P KeepFolderStructure {Zachowaj strukturę folderów}

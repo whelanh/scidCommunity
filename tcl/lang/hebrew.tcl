@@ -249,8 +249,9 @@ menuText V ToolsExpFilterRTF "ייצוא מסנן לקובץ RTF..." 17 \
 menuText V ToolsImportOne "ייבוא משחק PGN אחד..." 0 \
   {ייבא משחק מטקסט PGN}
 menuText V ToolsImportFile "ייבוא משחקים מקבצי PGN..." 7 {ייבוא משחקים מקבצי PGN}
-menuText V ToolsConvertFolder "המרת תיקיה למסדי נתונים של Scid..." 0 \
-  {צור מסד נתונים Scid מכל קובץ PGN ו-ChessBase בתיקייה}
+# ====== TODO To be translated ======
+menuText V ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText V FileImportRTF "ייבוא ​​משחק RTF..." 0 \
   {ייבא משחק מקובץ RTF שנוצר על ידי scidCommunity}
 menuText V ToolsStartEngine1 "הפעל מנוע 1" 13  {הפעל מנוע 1}
@@ -2389,7 +2390,8 @@ translate V ImportingFiles {ייבוא קבצי PGN פנימה}
 translate V ImportingFrom {מייבא מ}
 translate V ImportingIn {ייבא משחקים פנימה}
 translate V ChessBaseDatabases {מסדי נתונים של ChessBase}
-translate V ConvertFolderTitle {המרת תיקיה לבסיסי נתונים של Scid}
+# ====== TODO To be translated ======
+translate V ImportExportFolderTitle {Import or Export Databases}
 translate V SourceFolder {תיקיית מקור:}
 translate V DestinationFolder {תיקיית יעד:}
 translate V KeepFolderStructure {שמור על מבנה התיקיות}

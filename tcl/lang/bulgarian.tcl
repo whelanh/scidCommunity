@@ -289,8 +289,9 @@ menuText g ToolsExpFilterRTF "Експортиране на филтър към 
 menuText g ToolsImportOne "Импортиране на една PGN игра..." 0 \
   {Импортирайте игра от PGN текст}
 menuText g ToolsImportFile "Импортиране на игри от PGN файлове..." 7 {Импортиране на игри от PGN файл(ове)}
-menuText g ToolsConvertFolder "Преобразуване на папка в Scid бази данни..." 0 \
-  {Създайте Scid база данни от всеки PGN и ChessBase файл в папка}
+# ====== TODO To be translated ======
+menuText g ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText g FileImportRTF "Импортиране на RTF игра..." 0 \
   {Импортирайте игра от RTF файл, създаден от scidCommunity}
 menuText g ToolsStartEngine1 "Стартирайте двигател 1" 13  {Стартирайте двигател 1}
@@ -2429,7 +2430,8 @@ translate g ImportingFiles {Импортиране на PGN файлове}
 translate g ImportingFrom {Импортиране от}
 translate g ImportingIn {Импортиране на игри в}
 translate g ChessBaseDatabases {Бази данни на ChessBase}
-translate g ConvertFolderTitle {Преобразуване на папка в Scid бази данни}
+# ====== TODO To be translated ======
+translate g ImportExportFolderTitle {Import or Export Databases}
 translate g SourceFolder {Папка източник:}
 translate g DestinationFolder {Целева папка:}
 translate g KeepFolderStructure {Запазете структурата на папките}

@@ -256,8 +256,9 @@ menuText O ToolsImportOne "Importer ett PGN-parti..." 0 \
   {Importer ett parti fra en PGN-fil}
 menuText O ToolsImportFile "Importer fil med PGN-partier..." 0 \
   {Importer partier fra en PGN-fil}
-menuText O ToolsConvertFolder "Konverter en mappe til Scid-databaser..." 0 \
-  {Lag en Scid-database fra hver PGN- og ChessBase-fil i en mappe}
+# ====== TODO To be translated ======
+menuText O ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText O FileImportRTF "Importer RTF-spill..." 0 \
   {Importer et spill fra en RTF-fil opprettet av scidCommunity}
 menuText O ToolsStartEngine1 "Start motoren 1" 0  {Start motoren 1}
@@ -2410,7 +2411,8 @@ translate O ImportingFiles {Importerer PGN-filer inn}
 translate O ImportingFrom {Importerer fra}
 translate O ImportingIn {Importer spill inn}
 translate O ChessBaseDatabases {ChessBase databaser}
-translate O ConvertFolderTitle {Konverter en mappe til Scid-databaser}
+# ====== TODO To be translated ======
+translate O ImportExportFolderTitle {Import or Export Databases}
 translate O SourceFolder {Kilde mappe:}
 translate O DestinationFolder {Destinasjonsmappe:}
 translate O KeepFolderStructure {Behold mappestrukturen}

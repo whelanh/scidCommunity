@@ -289,8 +289,9 @@ menuText L ToolsExpFilterRTF "Exportați filtrul în fișierul RTF..." 17 \
 menuText L ToolsImportOne "Importă un joc PGN..." 0 \
   {Importați un joc din text PGN}
 menuText L ToolsImportFile "Importați jocuri din fișiere PGN..." 7 {Importați jocuri din fișiere PGN}
-menuText L ToolsConvertFolder "Convertiți un folder în baze de date Scid..." 0 \
-  {Creați o bază de date Scid din fiecare fișier PGN și ChessBase dintr-un folder}
+# ====== TODO To be translated ======
+menuText L ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText L FileImportRTF "Import joc RTF..." 0 \
   {Importați un joc dintr-un fișier RTF creat de scidCommunity}
 menuText L ToolsStartEngine1 "Porniți motorul 1" 13  {Porniți motorul 1}
@@ -2429,7 +2430,8 @@ translate L ImportingFiles {Importul fișierelor PGN în}
 translate L ImportingFrom {Import de la}
 translate L ImportingIn {Importă jocuri în}
 translate L ChessBaseDatabases {baze de date ChessBase}
-translate L ConvertFolderTitle {Convertiți un folder în baze de date Scid}
+# ====== TODO To be translated ======
+translate L ImportExportFolderTitle {Import or Export Databases}
 translate L SourceFolder {Dosar sursă:}
 translate L DestinationFolder {Dosarul de destinație:}
 translate L KeepFolderStructure {Păstrați structura folderului}

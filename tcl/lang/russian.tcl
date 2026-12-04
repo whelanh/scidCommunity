@@ -255,8 +255,9 @@ menuText R ToolsExpFilterRTF "Экспортировать фильтр в фа�
 menuText R ToolsImportOne "Импорт одной партии PGN..." 0 \
   {Импорт партии из текстового файла PGN}
 menuText R ToolsImportFile "Импорт файла партий PGN..." 9 {Импорт партий из файла PGN}
-menuText R ToolsConvertFolder "Преобразование папки в базы данных Scid..." 0 \
-  {Создайте базу данных Scid из каждого файла PGN и ChessBase в папке.}
+# ====== TODO To be translated ======
+menuText R ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText R FileImportRTF "Импортировать игру в формате RTF..." 0 \
   {Импортируйте игру из файла RTF, созданного scidCommunity.}
 menuText R ToolsStartEngine1 "Запустить движок 1" 0  {Запускает движок 1}
@@ -2412,7 +2413,8 @@ translate R ImportingFiles {Импортировать файлы PGN в}
 translate R ImportingFrom {Импортировать из}
 translate R ImportingIn {Импортировать игры в}
 translate R ChessBaseDatabases {Базы данных ChessBase}
-translate R ConvertFolderTitle {Преобразование папки в базы данных Scid}
+# ====== TODO To be translated ======
+translate R ImportExportFolderTitle {Import or Export Databases}
 translate R SourceFolder {Исходная папка:}
 translate R DestinationFolder {Папка назначения:}
 translate R KeepFolderStructure {Сохраняйте структуру папок}

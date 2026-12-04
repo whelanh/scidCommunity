@@ -250,8 +250,9 @@ menuText C ToolsImportOne "Import jedn PGN partie..." 7 \
   {Importovat partii z PGN zpisu}
 menuText C ToolsImportFile "Import souboru PGN parti..." 10 \
   {Importovat partie z PGN souboru}
-menuText C ToolsConvertFolder "Převést složku na databáze Scid..." 0 \
-  {Vytvořte databázi Scid z každého souboru PGN a ChessBase ve složce}
+# ====== TODO To be translated ======
+menuText C ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText C FileImportRTF "Importovat hru RTF..." 0 \
   {Importujte hru ze souboru RTF vytvořeného společností scidCommunity}
 menuText C ToolsStartEngine1 "Spustit hern program 1" 0  {Spustit hern program 1}
@@ -2410,7 +2411,8 @@ translate C ImportingFiles {Import soubor PGN do}
 translate C ImportingFrom {Import z}
 translate C ImportingIn {Importovat hry do}
 translate C ChessBaseDatabases {databáze ChessBase}
-translate C ConvertFolderTitle {Převeďte složku na databáze Scid}
+# ====== TODO To be translated ======
+translate C ImportExportFolderTitle {Import or Export Databases}
 translate C SourceFolder {Zdrojová složka:}
 translate C DestinationFolder {Cílová složka:}
 translate C KeepFolderStructure {Udržujte strukturu složek}

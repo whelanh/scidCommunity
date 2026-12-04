@@ -273,8 +273,9 @@ menuText N ToolsImportOne "Een PGN partij importeren..." 4 \
   {Importeer PGN partij}
 menuText N ToolsImportFile "PGN database importeren..." 4 \
   {Importeer PGN bestand}
-menuText N ToolsConvertFolder "Converteer een map naar Scid-databases..." 0 \
-  {Creëer een Scid-database van elk PGN- en ChessBase-bestand in een map}
+# ====== TODO To be translated ======
+menuText N ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText N FileImportRTF "RTF-game importeren..." 0 \
   {Importeer een game vanuit een RTF-bestand gemaakt door scidCommunity}
 menuText N ToolsStartEngine1 "Start engine 1" 0  {Start engine 1}
@@ -2435,7 +2436,8 @@ translate N ImportingFiles {PGN-bestanden importeren in}
 translate N ImportingFrom {Importeren van}
 translate N ImportingIn {Games importeren}
 translate N ChessBaseDatabases {ChessBase-databases}
-translate N ConvertFolderTitle {Converteer een map naar Scid-databases}
+# ====== TODO To be translated ======
+translate N ImportExportFolderTitle {Import or Export Databases}
 translate N SourceFolder {Bronmap:}
 translate N DestinationFolder {Bestemmingsmap:}
 translate N KeepFolderStructure {Behoud de mappenstructuur}

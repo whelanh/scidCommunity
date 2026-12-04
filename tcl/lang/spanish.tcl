@@ -271,8 +271,9 @@ menuText S ToolsImportOne "Importar una partida PGN..." 0 \
   {Importa una partida de un texto PGN}
 menuText S ToolsImportFile "Importar un archivo de partidas PGN..." 2 \
   {Importa partidas de un archivo PGN}
-menuText S ToolsConvertFolder "Convertir una carpeta a bases de datos Scid..." 0 \
-  {Cree una base de datos Scid a partir de cada archivo PGN y ChessBase en una carpeta}
+# ====== TODO To be translated ======
+menuText S ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText S FileImportRTF "Importar juego RTF..." 0 \
   {Importar un juego desde un archivo RTF creado por scidCommunity}
 menuText S ToolsStartEngine1 "Empezar motor 1" 0  {Empieza el motor 1}
@@ -2463,7 +2464,8 @@ translate S ImportingFiles {Importar archivos PGN en}
 translate S ImportingFrom {Importando desde}
 translate S ImportingIn {Importar juegos en}
 translate S ChessBaseDatabases {Bases de datos de ChessBase}
-translate S ConvertFolderTitle {Convertir una carpeta a bases de datos Scid}
+# ====== TODO To be translated ======
+translate S ImportExportFolderTitle {Import or Export Databases}
 translate S SourceFolder {Carpeta de origen:}
 translate S DestinationFolder {Carpeta de destino:}
 translate S KeepFolderStructure {Mantenga la estructura de carpetas}

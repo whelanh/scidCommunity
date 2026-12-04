@@ -289,8 +289,9 @@ menuText k ToolsExpFilterRTF "필터를 RTF 파일로 내보내기..." 17 \
 menuText k ToolsImportOne "하나의 PGN 게임 가져오기..." 0 \
   {PGN 텍스트에서 게임을 가져오기}
 menuText k ToolsImportFile "PGN 파일을 가져오려면..." 7 {PGN 파일을 가져오기}
-menuText k ToolsConvertFolder "폴더를 Scid 데이터베이스로 변환..." 0 \
-  {폴더의 각 PGN 및 ChessBase 파일에서 Scid 데이터베이스 생성}
+# ====== TODO To be translated ======
+menuText k ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
+  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
 menuText k FileImportRTF "RTF 게임 가져오기..." 0 \
   {scidCommunity에서 생성된 RTF 파일에서 게임 가져오기}
 menuText k ToolsStartEngine1 "엔진 1 시동" 13  {엔진 1}
@@ -2429,7 +2430,8 @@ translate k ImportingFiles {PGN 파일 가져오기}
 translate k ImportingFrom {다음에서 가져오기}
 translate k ImportingIn {게임 가져오기}
 translate k ChessBaseDatabases {체스베이스 데이터베이스}
-translate k ConvertFolderTitle {폴더를 Scid 데이터베이스로 변환}
+# ====== TODO To be translated ======
+translate k ImportExportFolderTitle {Import or Export Databases}
 translate k SourceFolder {소스 폴더:}
 translate k DestinationFolder {대상 폴더:}
 translate k KeepFolderStructure {폴더 구조 유지}
