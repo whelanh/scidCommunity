@@ -423,10 +423,14 @@ proc ::reviewcloud::arrived {handle ok data {err ""}} {
         # which is what the cache would then tell every later position.
         switch -- [::reviewcloud::classify $data] {
             eval {
-                # An evaluation that will not read leaves `entry` empty, which the
-                # cache below records as "nothing here" - the reading this code has
-                # always given a pvs-bearing body it cannot use.
-                catch { set entry [::reviewcloud::parse $data [dict get $req fen]] }
+                # pvs and a depth but no line this code can read is a body that did
+                # not survive the trip, not an answer: it is not remembered as
+                # "nothing here" either.
+                if {[catch { set entry [::reviewcloud::parse $data [dict get $req fen]] }]} {
+                    set ok 0
+                } elseif {$entry eq ""} {
+                    set ok 0
+                }
             }
             none { set noneAnswer 1 }
             default { set ok 0 }
