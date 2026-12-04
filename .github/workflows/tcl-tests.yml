@@ -32,11 +32,21 @@ jobs:
         run: |
           set -u
           fail=0
-          awk -F'\t' '!/^#/ && NF && (NF < 4 || NF > 6) {
-              printf "::error file=tests/ci/harnesses.tsv::line %d has %d fields; a row is job, interpreter, path, label and optionally env and screen\n", NR, NF
-              bad = 1
+          awk -F'\t' '!/^#/ && NF {
+              if (NF < 4 || NF > 6) {
+                err(NR, sprintf("has %d fields; a row is job, interpreter, path, label and optionally env and screen", NF))
+                next
+              }
+              if ($1 !~ /^(tcl-harnesses|tk-dialogs|startup-smoke)$/)
+                err(NR, sprintf("names job \"%s\"; the jobs are tcl-harnesses, tk-dialogs and startup-smoke", $1))
+              if ($2 !~ /^(tclsh|wish|app|smoke)$/)
+                err(NR, sprintf("names interpreter \"%s\"; the interpreters are tclsh, wish, app and smoke", $2))
+              if ($3 !~ /^tests\/(tcl|cql)\/[A-Za-z0-9_]+\.tcl$/ && $3 != "tests/startup_smoke.sh")
+                err(NR, sprintf("names path \"%s\"; a row runs a .tcl under tests/tcl or tests/cql, or tests/startup_smoke.sh", $3))
             }
-            END { exit (bad ? 1 : 0) }' tests/ci/harnesses.tsv || fail=1
+            END { exit (bad ? 1 : 0) }
+            function err(n, msg) { printf "::error file=tests/ci/harnesses.tsv::line %d %s\n", n, msg; bad = 1 }' \
+            tests/ci/harnesses.tsv || fail=1
           awk -F'\t' '!/^#/ && NF >= 3 { print $3 }' tests/ci/harnesses.tsv \
             | sort -u > "$RUNNER_TEMP/listed.txt"
           for f in tests/tcl/*.tcl; do
@@ -71,6 +81,11 @@ jobs:
               continue
             fi
             case "$path" in
+              /*|*..*)
+                echo "::error file=tests/ci/harnesses.tsv::$path must be a relative path with no .. component"
+                fail=1
+                continue
+                ;;
               tests/tcl/*.tcl|tests/cql/*.tcl) ;;
               *)
                 echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/ and tests/cql/"
@@ -283,6 +298,11 @@ jobs:
               continue
             fi
             case "$path" in
+              /*|*..*)
+                echo "::error file=tests/ci/harnesses.tsv::$path must be a relative path with no .. component"
+                fail=1
+                continue
+                ;;
               tests/tcl/*.tcl) ;;
               *)
                 echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/"
@@ -552,8 +572,20 @@ jobs:
             case "$job" in '#'*|'') continue ;; esac
             [ "$job" = startup-smoke ] || continue
             case "$interp" in
-              smoke) cmd=(xvfb-run -a tests/startup_smoke.sh "$BIN") ;;
-              app)   cmd=(xvfb-run -a "$BIN" "$path") ;;
+              smoke)
+                if [ "$path" != tests/startup_smoke.sh ]; then
+                  echo "::error file=tests/ci/harnesses.tsv::$path is marked smoke, but a smoke row always boots tests/startup_smoke.sh"
+                  fail=1
+                  continue
+                fi
+                cmd=(xvfb-run -a tests/startup_smoke.sh "$BIN") ;;
+              app)
+                if [ "$path" = tests/startup_smoke.sh ]; then
+                  echo "::error file=tests/ci/harnesses.tsv::the boot script must be marked smoke, not app"
+                  fail=1
+                  continue
+                fi
+                cmd=(xvfb-run -a "$BIN" "$path") ;;
               *)
                 echo "::error file=tests/ci/harnesses.tsv::$path is listed for $job with interpreter '$interp', which this job cannot run"
                 fail=1
@@ -561,6 +593,11 @@ jobs:
                 ;;
             esac
             case "$path" in
+              /*|*..*)
+                echo "::error file=tests/ci/harnesses.tsv::$path must be a relative path with no .. component"
+                fail=1
+                continue
+                ;;
               tests/tcl/*.tcl|tests/cql/*.tcl|tests/startup_smoke.sh) ;;
               *)
                 echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/, tests/cql/ and the boot script"
@@ -841,8 +878,20 @@ jobs:
           while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             case "$interp" in
-              smoke) cmd=(xvfb-run -a tests/startup_smoke.sh "$BIN") ;;
-              app)   cmd=(xvfb-run -a "$BIN" "$path") ;;
+              smoke)
+                if [ "$path" != tests/startup_smoke.sh ]; then
+                  echo "::error file=tests/ci/harnesses.tsv::$path is marked smoke, but a smoke row always boots tests/startup_smoke.sh"
+                  fail=1
+                  continue
+                fi
+                cmd=(xvfb-run -a tests/startup_smoke.sh "$BIN") ;;
+              app)
+                if [ "$path" = tests/startup_smoke.sh ]; then
+                  echo "::error file=tests/ci/harnesses.tsv::the boot script must be marked smoke, not app"
+                  fail=1
+                  continue
+                fi
+                cmd=(xvfb-run -a "$BIN" "$path") ;;
               *)     continue ;;
             esac
             ran=$((ran + 1))
