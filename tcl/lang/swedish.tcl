@@ -1660,30 +1660,30 @@ translate W DBSelectPicked {%s vald — %s inte öppen}
 translate W DBSelectSearchMany {Söker i %s databasers filter.}
 translate W DBSelectFailedOpen {%s databas(er) kunde inte öppnas och söktes inte: %s}
 # ====== TODO To be translated ======
-translate W DBSelectSets {Sets}
+translate W DBSelectSets {Uppsättningar}
 # ====== TODO To be translated ======
-translate W DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate W DBSelectSetsHint {En uppsättning är resultatet av en sökning i flera databaser. Sök igen inuti en för att förfina den.}
 # ====== TODO To be translated ======
-translate W DBSelectSet {Set}
+translate W DBSelectSet {Uppsättning}
 # ====== TODO To be translated ======
-translate W DBSelectSetUse {Search this set}
+translate W DBSelectSetUse {Sök i denna uppsättning}
 # ====== TODO To be translated ======
-translate W DBSelectSetClose {Close set}
+translate W DBSelectSetClose {Stäng set}
 translate W DBSelectManyNewFilter {En sökning på flera databaser kan inte fylla en spellista: välj en databas för en ny lista, eller sök i varje databas eget filter.}
 # ====== TODO To be translated ======
-translate W MergedListTitle {Merged game list}
+translate W MergedListTitle {Sammanslagen spellista}
 # ====== TODO To be translated ======
-translate W MergedPrev {Previous page}
+translate W MergedPrev {Föregående sida}
 # ====== TODO To be translated ======
-translate W MergedNext {Next page}
+translate W MergedNext {Nästa sida}
 # ====== TODO To be translated ======
-translate W MergedStatus {%s databases, %s games; showing %s}
+translate W MergedStatus {%s databaser, %s spel; visar %s}
 # ====== TODO To be translated ======
-translate W Number {Number}
+translate W Number {Antal}
 # ====== TODO To be translated ======
-translate W MergedCopyPgn {Copy games as PGN}
+translate W MergedCopyPgn {Kopiera spel som PGN}
 # ====== TODO To be translated ======
-translate W MergedOneList {One list by default}
+translate W MergedOneList {En lista som standard}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
 translate W DBPresetHint {Förfylld från de valda databaserna; redigera namnet för att spara en andra förinställning över samma uppsättning.}
 translate W DBPresetDelete {Ta bort förinställningen "%s"?}

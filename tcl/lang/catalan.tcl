@@ -1677,30 +1677,30 @@ translate K DBSelectPicked {%s seleccionat - %s no obert}
 translate K DBSelectSearchMany {Buscant %s filtres de bases de dades.}
 translate K DBSelectFailedOpen {%s no s'han pogut obrir les bases de dades i no s'han cercat: %s}
 # ====== TODO To be translated ======
-translate K DBSelectSets {Sets}
+translate K DBSelectSets {Conjunts}
 # ====== TODO To be translated ======
-translate K DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate K DBSelectSetsHint {Un conjunt és el resultat d'una cerca en diverses bases de dades. Torneu a buscar dins d'un per refinar-lo.}
 # ====== TODO To be translated ======
 translate K DBSelectSet {Set}
 # ====== TODO To be translated ======
-translate K DBSelectSetUse {Search this set}
+translate K DBSelectSetUse {Cerca en aquest conjunt}
 # ====== TODO To be translated ======
-translate K DBSelectSetClose {Close set}
+translate K DBSelectSetClose {Tanca el conjunt}
 translate K DBSelectManyNewFilter {Una cerca en diverses bases de dades no pot omplir una llista de jocs: escolliu una base de dades per a una llista nova o cerqueu al filtre de cada base de dades.}
 # ====== TODO To be translated ======
-translate K MergedListTitle {Merged game list}
+translate K MergedListTitle {Llista de jocs combinada}
 # ====== TODO To be translated ======
-translate K MergedPrev {Previous page}
+translate K MergedPrev {Pàgina anterior}
 # ====== TODO To be translated ======
-translate K MergedNext {Next page}
+translate K MergedNext {Pàgina següent}
 # ====== TODO To be translated ======
-translate K MergedStatus {%s databases, %s games; showing %s}
+translate K MergedStatus {%s bases de dades, %s jocs; mostrant %s}
 # ====== TODO To be translated ======
-translate K Number {Number}
+translate K Number {Número}
 # ====== TODO To be translated ======
-translate K MergedCopyPgn {Copy games as PGN}
+translate K MergedCopyPgn {Copia els jocs com a PGN}
 # ====== TODO To be translated ======
-translate K MergedOneList {One list by default}
+translate K MergedOneList {Una llista per defecte}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
 translate K DBPresetHint {Preemplenat de les bases de dades seleccionades; editeu el nom per desar un segon preajust al mateix conjunt.}
 translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}

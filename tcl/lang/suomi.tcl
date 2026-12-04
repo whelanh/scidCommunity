@@ -1688,30 +1688,30 @@ translate U DBSelectPicked {%s valittu - %s ei auki}
 translate U DBSelectSearchMany {Haetaan %s tietokantojen suodattimia.}
 translate U DBSelectFailedOpen {%s tietokantaa ei voitu avata eikä niistä haettu: %s}
 # ====== TODO To be translated ======
-translate U DBSelectSets {Sets}
+translate U DBSelectSets {Sarjat}
 # ====== TODO To be translated ======
-translate U DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate U DBSelectSetsHint {Joukko on useiden tietokantojen haun tulos. Tarkenna sitä etsimällä uudelleen yhden sisällä.}
 # ====== TODO To be translated ======
-translate U DBSelectSet {Set}
+translate U DBSelectSet {Sarja}
 # ====== TODO To be translated ======
-translate U DBSelectSetUse {Search this set}
+translate U DBSelectSetUse {Hae tästä sarjasta}
 # ====== TODO To be translated ======
-translate U DBSelectSetClose {Close set}
+translate U DBSelectSetClose {Sulje sarja}
 translate U DBSelectManyNewFilter {Haku useista tietokannoista ei voi täyttää yhtä pelilistaa: valitse yksi tietokanta uudelle listalle tai hae kunkin tietokannan omasta suodattimesta.}
 # ====== TODO To be translated ======
-translate U MergedListTitle {Merged game list}
+translate U MergedListTitle {Yhdistetty pelilista}
 # ====== TODO To be translated ======
-translate U MergedPrev {Previous page}
+translate U MergedPrev {Edellinen sivu}
 # ====== TODO To be translated ======
-translate U MergedNext {Next page}
+translate U MergedNext {Seuraava sivu}
 # ====== TODO To be translated ======
-translate U MergedStatus {%s databases, %s games; showing %s}
+translate U MergedStatus {%s tietokannat, %s pelit; näytetään %s}
 # ====== TODO To be translated ======
-translate U Number {Number}
+translate U Number {Määrä}
 # ====== TODO To be translated ======
-translate U MergedCopyPgn {Copy games as PGN}
+translate U MergedCopyPgn {Kopioi pelejä PGN-muodossa}
 # ====== TODO To be translated ======
-translate U MergedOneList {One list by default}
+translate U MergedOneList {Yksi lista oletuksena}
 translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
 translate U DBPresetHint {Esitäytetty valituista tietokannoista; muokkaa nimeä tallentaaksesi toisen esiasetuksen samaan joukkoon.}
 translate U DBPresetDelete {Poistetaanko esiasetus "%s"?}

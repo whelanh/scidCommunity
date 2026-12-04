@@ -1683,30 +1683,30 @@ translate J DBSelectPicked {%s изабрано — %s није отворен}
 translate J DBSelectSearchMany {Тражим %s филтери база података.}
 translate J DBSelectFailedOpen {%s базе података нису могле да се отворе и нису претражене: %s}
 # ====== TODO To be translated ======
-translate J DBSelectSets {Sets}
+translate J DBSelectSets {Сетови}
 # ====== TODO To be translated ======
-translate J DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate J DBSelectSetsHint {Скуп је резултат претраге у неколико база података. Поново потражите унутар једног да бисте га прецизирали.}
 # ====== TODO To be translated ======
-translate J DBSelectSet {Set}
+translate J DBSelectSet {Сет}
 # ====== TODO To be translated ======
-translate J DBSelectSetUse {Search this set}
+translate J DBSelectSetUse {Претражите овај скуп}
 # ====== TODO To be translated ======
-translate J DBSelectSetClose {Close set}
+translate J DBSelectSetClose {Затвори сет}
 translate J DBSelectManyNewFilter {Претраживање на неколико база података не може попунити једну листу игара: изаберите једну базу података за нову листу или претражите сопствени филтер сваке базе података.}
 # ====== TODO To be translated ======
-translate J MergedListTitle {Merged game list}
+translate J MergedListTitle {Спојена листа игара}
 # ====== TODO To be translated ======
-translate J MergedPrev {Previous page}
+translate J MergedPrev {Претходна страница}
 # ====== TODO To be translated ======
-translate J MergedNext {Next page}
+translate J MergedNext {Следећа страница}
 # ====== TODO To be translated ======
-translate J MergedStatus {%s databases, %s games; showing %s}
+translate J MergedStatus {%s базе података, %s игре; показујући %s}
 # ====== TODO To be translated ======
-translate J Number {Number}
+translate J Number {Број}
 # ====== TODO To be translated ======
-translate J MergedCopyPgn {Copy games as PGN}
+translate J MergedCopyPgn {Копирајте игре као ПГН}
 # ====== TODO To be translated ======
-translate J MergedOneList {One list by default}
+translate J MergedOneList {Једна листа подразумевано}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
 translate J DBPresetHint {Претходно попуњено из изабраних база података; уредите име да бисте сачували другу унапред подешену вредност преко истог скупа.}
 translate J DBPresetDelete {Избриши унапред подешену "%s"?}

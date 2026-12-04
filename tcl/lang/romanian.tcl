@@ -1683,30 +1683,30 @@ translate L DBSelectPicked {%s selectat - %s nu deschis}
 translate L DBSelectSearchMany {Căutând %s filtrele bazelor de date.}
 translate L DBSelectFailedOpen {%s bazele de date nu au putut fi deschise și nu au fost căutate: %s}
 # ====== TODO To be translated ======
-translate L DBSelectSets {Sets}
+translate L DBSelectSets {Seturi}
 # ====== TODO To be translated ======
-translate L DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate L DBSelectSetsHint {Un set este rezultatul unei căutări în mai multe baze de date. Căutați din nou în interiorul unuia pentru a o rafina.}
 # ====== TODO To be translated ======
 translate L DBSelectSet {Set}
 # ====== TODO To be translated ======
-translate L DBSelectSetUse {Search this set}
+translate L DBSelectSetUse {Căutați acest set}
 # ====== TODO To be translated ======
-translate L DBSelectSetClose {Close set}
+translate L DBSelectSetClose {Închideți setul}
 translate L DBSelectManyNewFilter {O căutare pe mai multe baze de date nu poate completa o singură listă de jocuri: alegeți o bază de date pentru o nouă listă sau căutați în filtrul propriu al fiecărei baze de date.}
 # ====== TODO To be translated ======
-translate L MergedListTitle {Merged game list}
+translate L MergedListTitle {Lista de jocuri îmbinată}
 # ====== TODO To be translated ======
-translate L MergedPrev {Previous page}
+translate L MergedPrev {Pagina anterioară}
 # ====== TODO To be translated ======
-translate L MergedNext {Next page}
+translate L MergedNext {Pagina următoare}
 # ====== TODO To be translated ======
-translate L MergedStatus {%s databases, %s games; showing %s}
+translate L MergedStatus {%s baze de date, %s jocuri; arătând %s}
 # ====== TODO To be translated ======
-translate L Number {Number}
+translate L Number {Număr}
 # ====== TODO To be translated ======
-translate L MergedCopyPgn {Copy games as PGN}
+translate L MergedCopyPgn {Copiați jocurile ca PGN}
 # ====== TODO To be translated ======
-translate L MergedOneList {One list by default}
+translate L MergedOneList {O singură listă în mod implicit}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
 translate L DBPresetHint {Precompletat din bazele de date selectate; editați numele pentru a salva oa doua presetare peste același set.}
 translate L DBPresetDelete {Ștergeți presetarea „%s”?}

@@ -1642,30 +1642,30 @@ translate Z DBSelectPicked {%s imechaguliwa — %s haijafunguliwa}
 translate Z DBSelectSearchMany {Inatafuta %s vichujio vya hifadhidata.}
 translate Z DBSelectFailedOpen {%s hifadhidata haikuweza kufunguliwa na haikutafutwa: %s}
 # ====== TODO To be translated ======
-translate Z DBSelectSets {Sets}
+translate Z DBSelectSets {Seti}
 # ====== TODO To be translated ======
-translate Z DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate Z DBSelectSetsHint {Seti ni matokeo ya utafutaji juu ya hifadhidata kadhaa. Tafuta tena ndani ya moja ili kuiboresha.}
 # ====== TODO To be translated ======
-translate Z DBSelectSet {Set}
+translate Z DBSelectSet {Weka}
 # ====== TODO To be translated ======
-translate Z DBSelectSetUse {Search this set}
+translate Z DBSelectSetUse {Tafuta seti hii}
 # ====== TODO To be translated ======
-translate Z DBSelectSetClose {Close set}
+translate Z DBSelectSetClose {Funga seti}
 translate Z DBSelectManyNewFilter {Utafutaji kwenye hifadhidata kadhaa hauwezi kujaza orodha moja ya mchezo: chagua hifadhidata moja kwa orodha mpya, au tafuta kwenye kichujio cha kila hifadhidata.}
 # ====== TODO To be translated ======
-translate Z MergedListTitle {Merged game list}
+translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
 # ====== TODO To be translated ======
-translate Z MergedPrev {Previous page}
+translate Z MergedPrev {Ukurasa uliotangulia}
 # ====== TODO To be translated ======
-translate Z MergedNext {Next page}
+translate Z MergedNext {Ukurasa unaofuata}
 # ====== TODO To be translated ======
-translate Z MergedStatus {%s databases, %s games; showing %s}
+translate Z MergedStatus {%s hifadhidata, michezo %s; inaonyesha %s}
 # ====== TODO To be translated ======
-translate Z Number {Number}
+translate Z Number {Nambari}
 # ====== TODO To be translated ======
-translate Z MergedCopyPgn {Copy games as PGN}
+translate Z MergedCopyPgn {Nakili michezo kama PGN}
 # ====== TODO To be translated ======
-translate Z MergedOneList {One list by default}
+translate Z MergedOneList {Orodha moja kwa chaguo-msingi}
 translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
 translate Z DBPresetHint {Imejazwa awali kutoka kwa hifadhidata zilizochaguliwa; hariri jina ili kuhifadhi uwekaji awali wa pili juu ya seti sawa.}
 translate Z DBPresetDelete {Ungependa kufuta "%s" iliyowekwa mapema?}

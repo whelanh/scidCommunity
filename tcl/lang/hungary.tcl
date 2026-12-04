@@ -1657,30 +1657,30 @@ translate H DBSelectPicked {%s kiválasztott - %s nincs nyitva}
 translate H DBSelectSearchMany {Keresés %s adatbázisok szűrőiben.}
 translate H DBSelectFailedOpen {%s adatbázis(ok) nem nyithatók meg, és nem keresték őket: %s}
 # ====== TODO To be translated ======
-translate H DBSelectSets {Sets}
+translate H DBSelectSets {Készletek}
 # ====== TODO To be translated ======
-translate H DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate H DBSelectSetsHint {Egy halmaz több adatbázisban végzett keresés eredménye. Keressen újra az egyik belsejében a finomításhoz.}
 # ====== TODO To be translated ======
-translate H DBSelectSet {Set}
+translate H DBSelectSet {Készlet}
 # ====== TODO To be translated ======
-translate H DBSelectSetUse {Search this set}
+translate H DBSelectSetUse {Keresse meg ezt a készletet}
 # ====== TODO To be translated ======
-translate H DBSelectSetClose {Close set}
+translate H DBSelectSetClose {Zárja be a készletet}
 translate H DBSelectManyNewFilter {A több adatbázisban végzett keresés nem tölthet ki egy játéklistát: válasszon egy adatbázist egy új listához, vagy keressen az egyes adatbázisok saját szűrőjében.}
 # ====== TODO To be translated ======
-translate H MergedListTitle {Merged game list}
+translate H MergedListTitle {Összevont játéklista}
 # ====== TODO To be translated ======
-translate H MergedPrev {Previous page}
+translate H MergedPrev {Előző oldal}
 # ====== TODO To be translated ======
-translate H MergedNext {Next page}
+translate H MergedNext {Következő oldal}
 # ====== TODO To be translated ======
-translate H MergedStatus {%s databases, %s games; showing %s}
+translate H MergedStatus {%s adatbázisok, %s játékok; mutatja %s}
 # ====== TODO To be translated ======
-translate H Number {Number}
+translate H Number {Szám}
 # ====== TODO To be translated ======
-translate H MergedCopyPgn {Copy games as PGN}
+translate H MergedCopyPgn {Másolja a játékokat PGN-ként}
 # ====== TODO To be translated ======
-translate H MergedOneList {One list by default}
+translate H MergedOneList {Alapértelmezés szerint egy lista}
 translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
 translate H DBPresetHint {Előre kitöltve a kiválasztott adatbázisokból; módosítsa a nevet, hogy elmentse egy második preset ugyanazon a készleten.}
 translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}

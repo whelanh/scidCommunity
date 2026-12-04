@@ -1656,30 +1656,30 @@ translate I DBSelectPicked {%s selezionato — %s non aperto}
 translate I DBSelectSearchMany {Ricerca dei filtri dei database %s}
 translate I DBSelectFailedOpen {Impossibile aprire i database %s e non sono stati cercati: %s}
 # ====== TODO To be translated ======
-translate I DBSelectSets {Sets}
+translate I DBSelectSets {Imposta}
 # ====== TODO To be translated ======
-translate I DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate I DBSelectSetsHint {Un insieme è il risultato di una ricerca su più database. Cerca di nuovo all'interno di uno per perfezionarlo.}
 # ====== TODO To be translated ======
-translate I DBSelectSet {Set}
+translate I DBSelectSet {Impostato}
 # ====== TODO To be translated ======
-translate I DBSelectSetUse {Search this set}
+translate I DBSelectSetUse {Cerca questo set}
 # ====== TODO To be translated ======
-translate I DBSelectSetClose {Close set}
+translate I DBSelectSetClose {Insieme vicino}
 translate I DBSelectManyNewFilter {Una ricerca su più database non può riempire un elenco di giochi: scegli un database per un nuovo elenco o cerca nel filtro di ciascun database.}
 # ====== TODO To be translated ======
-translate I MergedListTitle {Merged game list}
+translate I MergedListTitle {Elenco dei giochi uniti}
 # ====== TODO To be translated ======
-translate I MergedPrev {Previous page}
+translate I MergedPrev {Pagina precedente}
 # ====== TODO To be translated ======
-translate I MergedNext {Next page}
+translate I MergedNext {Pagina successiva}
 # ====== TODO To be translated ======
-translate I MergedStatus {%s databases, %s games; showing %s}
+translate I MergedStatus {%s database, %s giochi; mostra %s}
 # ====== TODO To be translated ======
-translate I Number {Number}
+translate I Number {Numero}
 # ====== TODO To be translated ======
-translate I MergedCopyPgn {Copy games as PGN}
+translate I MergedCopyPgn {Copia i giochi come PGN}
 # ====== TODO To be translated ======
-translate I MergedOneList {One list by default}
+translate I MergedOneList {Un elenco per impostazione predefinita}
 translate I DBPresetReplace {Esiste una preimpostazione con questo nome: Salva la sostituisce.}
 translate I DBPresetHint {Precompilato dai database selezionati; modificare il nome per salvare un secondo preset sullo stesso set.}
 translate I DBPresetDelete {Eliminare la preimpostazione "%s"?}

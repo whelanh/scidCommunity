@@ -1656,30 +1656,30 @@ translate R DBSelectPicked {%s выбран — %s не открыт}
 translate R DBSelectSearchMany {Поиск по фильтрам баз данных %s.}
 translate R DBSelectFailedOpen {%s база данных не может быть открыта и не выполняется поиск: %s}
 # ====== TODO To be translated ======
-translate R DBSelectSets {Sets}
+translate R DBSelectSets {Наборы}
 # ====== TODO To be translated ======
-translate R DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate R DBSelectSetsHint {Набор — это результат поиска по нескольким базам данных. Снова выполните поиск внутри одного из них, чтобы уточнить его.}
 # ====== TODO To be translated ======
-translate R DBSelectSet {Set}
+translate R DBSelectSet {Набор}
 # ====== TODO To be translated ======
-translate R DBSelectSetUse {Search this set}
+translate R DBSelectSetUse {Искать этот набор}
 # ====== TODO To be translated ======
-translate R DBSelectSetClose {Close set}
+translate R DBSelectSetClose {Закрыть набор}
 translate R DBSelectManyNewFilter {Поиск по нескольким базам данных не может заполнить один список игр: выберите одну базу данных для нового списка или выполните поиск по собственному фильтру каждой базы данных.}
 # ====== TODO To be translated ======
-translate R MergedListTitle {Merged game list}
+translate R MergedListTitle {Объединенный список игр}
 # ====== TODO To be translated ======
-translate R MergedPrev {Previous page}
+translate R MergedPrev {Предыдущая страница}
 # ====== TODO To be translated ======
-translate R MergedNext {Next page}
+translate R MergedNext {Следующая страница}
 # ====== TODO To be translated ======
-translate R MergedStatus {%s databases, %s games; showing %s}
+translate R MergedStatus {%s базы данных, %s игры; показываю %s}
 # ====== TODO To be translated ======
-translate R Number {Number}
+translate R Number {Число}
 # ====== TODO To be translated ======
-translate R MergedCopyPgn {Copy games as PGN}
+translate R MergedCopyPgn {Копирование игр в формате PGN}
 # ====== TODO To be translated ======
-translate R MergedOneList {One list by default}
+translate R MergedOneList {Один список по умолчанию}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
 translate R DBPresetHint {Предварительно заполнено из выбранных баз данных; отредактируйте имя, чтобы сохранить второй пресет в том же наборе.}
 translate R DBPresetDelete {Удалить пресет "%s"?}

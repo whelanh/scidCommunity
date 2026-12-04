@@ -1643,30 +1643,30 @@ translate V DBSelectPicked {%s נבחר - %s לא פתוח}
 translate V DBSelectSearchMany {מחפש מסננים של %s מסדי נתונים.}
 translate V DBSelectFailedOpen {לא ניתן היה לפתוח %s מסדי נתונים ולא חיפשו אותם: %s}
 # ====== TODO To be translated ======
-translate V DBSelectSets {Sets}
+translate V DBSelectSets {סטים}
 # ====== TODO To be translated ======
-translate V DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate V DBSelectSetsHint {קבוצה היא תוצאה של חיפוש במספר מסדי נתונים. חפש שוב בתוך אחד כדי לחדד אותו.}
 # ====== TODO To be translated ======
-translate V DBSelectSet {Set}
+translate V DBSelectSet {מַעֲרֶכֶת}
 # ====== TODO To be translated ======
-translate V DBSelectSetUse {Search this set}
+translate V DBSelectSetUse {חפש בסט הזה}
 # ====== TODO To be translated ======
-translate V DBSelectSetClose {Close set}
+translate V DBSelectSetClose {סט סגור}
 translate V DBSelectManyNewFilter {חיפוש במספר מסדי נתונים לא יכול למלא רשימת משחק אחת: בחר מסד נתונים אחד לרשימה חדשה, או חפש במסנן משלו של כל מסד נתונים.}
 # ====== TODO To be translated ======
-translate V MergedListTitle {Merged game list}
+translate V MergedListTitle {רשימת משחקים ממוזגת}
 # ====== TODO To be translated ======
-translate V MergedPrev {Previous page}
+translate V MergedPrev {העמוד הקודם}
 # ====== TODO To be translated ======
-translate V MergedNext {Next page}
+translate V MergedNext {העמוד הבא}
 # ====== TODO To be translated ======
-translate V MergedStatus {%s databases, %s games; showing %s}
+translate V MergedStatus {%s מסדי נתונים, %s משחקים; מציג %s}
 # ====== TODO To be translated ======
-translate V Number {Number}
+translate V Number {מִספָּר}
 # ====== TODO To be translated ======
-translate V MergedCopyPgn {Copy games as PGN}
+translate V MergedCopyPgn {העתק משחקים בתור PGN}
 # ====== TODO To be translated ======
-translate V MergedOneList {One list by default}
+translate V MergedOneList {רשימה אחת כברירת מחדל}
 translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
 translate V DBPresetHint {מילוי מראש ממאגרי המידע שנבחרו; ערוך את השם כדי לשמור הגדרה שנייה מראש על אותה קבוצה.}
 translate V DBPresetDelete {האם למחוק את הקביעה המוגדרת מראש "%s"?}

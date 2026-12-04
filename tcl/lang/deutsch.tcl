@@ -1697,28 +1697,28 @@ translate D DBSelectFailedOpen {%s Datenbank(en) konnten nicht geöffnet werden 
 # ====== TODO To be translated ======
 translate D DBSelectSets {Sets}
 # ====== TODO To be translated ======
-translate D DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate D DBSelectSetsHint {Ein Set ist das Ergebnis einer Suche über mehrere Datenbanken. Suchen Sie erneut in einem, um es zu verfeinern.}
 # ====== TODO To be translated ======
-translate D DBSelectSet {Set}
+translate D DBSelectSet {Satz}
 # ====== TODO To be translated ======
-translate D DBSelectSetUse {Search this set}
+translate D DBSelectSetUse {Durchsuchen Sie dieses Set}
 # ====== TODO To be translated ======
-translate D DBSelectSetClose {Close set}
+translate D DBSelectSetClose {Enges Set}
 translate D DBSelectManyNewFilter {Eine Suche in mehreren Datenbanken kann nicht eine Spieleliste füllen: Wählen Sie eine Datenbank für eine neue Liste aus oder durchsuchen Sie den eigenen Filter jeder Datenbank.}
 # ====== TODO To be translated ======
-translate D MergedListTitle {Merged game list}
+translate D MergedListTitle {Zusammengeführte Spieleliste}
 # ====== TODO To be translated ======
-translate D MergedPrev {Previous page}
+translate D MergedPrev {Vorherige Seite}
 # ====== TODO To be translated ======
-translate D MergedNext {Next page}
+translate D MergedNext {Nächste Seite}
 # ====== TODO To be translated ======
-translate D MergedStatus {%s databases, %s games; showing %s}
+translate D MergedStatus {%s Datenbanken, %s Spiele; zeigt %s}
 # ====== TODO To be translated ======
-translate D Number {Number}
+translate D Number {Nummer}
 # ====== TODO To be translated ======
-translate D MergedCopyPgn {Copy games as PGN}
+translate D MergedCopyPgn {Spiele als PGN kopieren}
 # ====== TODO To be translated ======
-translate D MergedOneList {One list by default}
+translate D MergedOneList {Standardmäßig eine Liste}
 translate D DBPresetReplace {Es gibt eine Voreinstellung mit diesem Namen – „Speichern“ ersetzt sie.}
 translate D DBPresetHint {Aus den ausgewählten Datenbanken vorausgefüllt; Bearbeiten Sie den Namen, um eine zweite Voreinstellung über demselben Satz zu speichern.}
 translate D DBPresetDelete {Voreinstellung „%s“ löschen?}

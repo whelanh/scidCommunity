@@ -1620,30 +1620,30 @@ translate M DBSelectPicked {已选择 %s — %s 未打开}
 translate M DBSelectSearchMany {搜索 %s 数据库的过滤器。}
 translate M DBSelectFailedOpen {%s 数据库无法打开且未搜索：%s}
 # ====== TODO To be translated ======
-translate M DBSelectSets {Sets}
+translate M DBSelectSets {套}
 # ====== TODO To be translated ======
-translate M DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate M DBSelectSetsHint {集合是对多个数据库进行搜索的结果。在其中再次搜索以完善它。}
 # ====== TODO To be translated ======
-translate M DBSelectSet {Set}
+translate M DBSelectSet {放}
 # ====== TODO To be translated ======
-translate M DBSelectSetUse {Search this set}
+translate M DBSelectSetUse {搜索这组}
 # ====== TODO To be translated ======
-translate M DBSelectSetClose {Close set}
+translate M DBSelectSetClose {关闭集}
 translate M DBSelectManyNewFilter {对多个数据库的搜索无法填满一个游戏列表：为新列表选择一个数据库，或搜索每个数据库自己的过滤器。}
 # ====== TODO To be translated ======
-translate M MergedListTitle {Merged game list}
+translate M MergedListTitle {合并游戏列表}
 # ====== TODO To be translated ======
-translate M MergedPrev {Previous page}
+translate M MergedPrev {上一页}
 # ====== TODO To be translated ======
-translate M MergedNext {Next page}
+translate M MergedNext {下一页}
 # ====== TODO To be translated ======
-translate M MergedStatus {%s databases, %s games; showing %s}
+translate M MergedStatus {%s 数据库、%s 游戏；显示 %s}
 # ====== TODO To be translated ======
-translate M Number {Number}
+translate M Number {数字}
 # ====== TODO To be translated ======
-translate M MergedCopyPgn {Copy games as PGN}
+translate M MergedCopyPgn {将游戏复制为 PGN}
 # ====== TODO To be translated ======
-translate M MergedOneList {One list by default}
+translate M MergedOneList {默认一个列表}
 translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
 translate M DBPresetHint {从选定的数据库中预填充；编辑名称以保存同一组的第二个预设。}
 translate M DBPresetDelete {删除预设“%s”？}

@@ -1643,30 +1643,30 @@ translate Q DBSelectPicked {%s вибрано — %s не відкрито}
 translate Q DBSelectSearchMany {Пошук %s фільтрів баз даних.}
 translate Q DBSelectFailedOpen {Базу даних %s не вдалося відкрити й не здійснювали пошук: %s}
 # ====== TODO To be translated ======
-translate Q DBSelectSets {Sets}
+translate Q DBSelectSets {Набори}
 # ====== TODO To be translated ======
-translate Q DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate Q DBSelectSetsHint {A set is the result of a search over several databases. Виконайте пошук знову всередині одного, щоб уточнити його.}
 # ====== TODO To be translated ======
-translate Q DBSelectSet {Set}
+translate Q DBSelectSet {встановити}
 # ====== TODO To be translated ======
-translate Q DBSelectSetUse {Search this set}
+translate Q DBSelectSetUse {Пошук у цьому наборі}
 # ====== TODO To be translated ======
-translate Q DBSelectSetClose {Close set}
+translate Q DBSelectSetClose {Закрити набір}
 translate Q DBSelectManyNewFilter {Пошук у кількох базах даних не може заповнити один список ігор: виберіть одну базу даних для нового списку або шукайте у власному фільтрі кожної бази даних.}
 # ====== TODO To be translated ======
-translate Q MergedListTitle {Merged game list}
+translate Q MergedListTitle {Об’єднаний список ігор}
 # ====== TODO To be translated ======
-translate Q MergedPrev {Previous page}
+translate Q MergedPrev {Попередня сторінка}
 # ====== TODO To be translated ======
-translate Q MergedNext {Next page}
+translate Q MergedNext {Наступна сторінка}
 # ====== TODO To be translated ======
-translate Q MergedStatus {%s databases, %s games; showing %s}
+translate Q MergedStatus {%s бази даних, %s ігри; показ %s}
 # ====== TODO To be translated ======
-translate Q Number {Number}
+translate Q Number {Номер}
 # ====== TODO To be translated ======
-translate Q MergedCopyPgn {Copy games as PGN}
+translate Q MergedCopyPgn {Копіювати ігри як PGN}
 # ====== TODO To be translated ======
-translate Q MergedOneList {One list by default}
+translate Q MergedOneList {Один список за замовчуванням}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
 translate Q DBPresetHint {Попередньо заповнені з вибраних баз даних; відредагуйте ім’я, щоб зберегти другий стиль замість того самого набору.}
 translate Q DBPresetDelete {Видалити стиль "%s"?}

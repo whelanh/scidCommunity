@@ -1642,30 +1642,30 @@ translate b DBSelectPicked {%s নির্বাচিত — %s খোলা �
 translate b DBSelectSearchMany {%s ডেটাবেসের ফিল্টার অনুসন্ধান করা হচ্ছে।}
 translate b DBSelectFailedOpen {%s ডেটাবেস(গুলি) খোলা যায়নি এবং অনুসন্ধান করা হয়নি: %s}
 # ====== TODO To be translated ======
-translate b DBSelectSets {Sets}
+translate b DBSelectSets {সেট}
 # ====== TODO To be translated ======
-translate b DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate b DBSelectSetsHint {একটি সেট হল বিভিন্ন ডাটাবেসের উপর অনুসন্ধানের ফলাফল। এটি পরিমার্জিত করতে একটি ভিতরে আবার অনুসন্ধান করুন.}
 # ====== TODO To be translated ======
-translate b DBSelectSet {Set}
+translate b DBSelectSet {সেট}
 # ====== TODO To be translated ======
-translate b DBSelectSetUse {Search this set}
+translate b DBSelectSetUse {এই সেট অনুসন্ধান করুন}
 # ====== TODO To be translated ======
-translate b DBSelectSetClose {Close set}
+translate b DBSelectSetClose {বন্ধ সেট}
 translate b DBSelectManyNewFilter {একাধিক ডাটাবেসের অনুসন্ধান একটি গেম তালিকা পূরণ করতে পারে না: একটি নতুন তালিকার জন্য একটি ডাটাবেস চয়ন করুন বা প্রতিটি ডাটাবেসের নিজস্ব ফিল্টারে অনুসন্ধান করুন।}
 # ====== TODO To be translated ======
-translate b MergedListTitle {Merged game list}
+translate b MergedListTitle {একত্রিত খেলা তালিকা}
 # ====== TODO To be translated ======
-translate b MergedPrev {Previous page}
+translate b MergedPrev {আগের পৃষ্ঠা}
 # ====== TODO To be translated ======
-translate b MergedNext {Next page}
+translate b MergedNext {পরবর্তী পৃষ্ঠা}
 # ====== TODO To be translated ======
-translate b MergedStatus {%s databases, %s games; showing %s}
+translate b MergedStatus {%s ডাটাবেস, %s গেমস; দেখাচ্ছে %s}
 # ====== TODO To be translated ======
-translate b Number {Number}
+translate b Number {সংখ্যা}
 # ====== TODO To be translated ======
-translate b MergedCopyPgn {Copy games as PGN}
+translate b MergedCopyPgn {PGN হিসেবে গেম কপি করুন}
 # ====== TODO To be translated ======
-translate b MergedOneList {One list by default}
+translate b MergedOneList {ডিফল্টরূপে একটি তালিকা}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
 translate b DBPresetHint {নির্বাচিত ডাটাবেস থেকে প্রিফিল করা হয়েছে; একই সেটে দ্বিতীয় প্রিসেট সংরক্ষণ করতে নাম সম্পাদনা করুন।}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}

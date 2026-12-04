@@ -1648,30 +1648,30 @@ translate F DBSelectPicked {%s sélectionné — %s non ouvert}
 translate F DBSelectSearchMany {Recherche des filtres des bases de données %s.}
 translate F DBSelectFailedOpen {La ou les bases de données %s n'ont pas pu être ouvertes et n'ont pas été recherchées : %s}
 # ====== TODO To be translated ======
-translate F DBSelectSets {Sets}
+translate F DBSelectSets {Ensembles}
 # ====== TODO To be translated ======
-translate F DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate F DBSelectSetsHint {Un ensemble est le résultat d’une recherche sur plusieurs bases de données. Recherchez à nouveau à l'intérieur d'un pour l'affiner.}
 # ====== TODO To be translated ======
-translate F DBSelectSet {Set}
+translate F DBSelectSet {Ensemble}
 # ====== TODO To be translated ======
-translate F DBSelectSetUse {Search this set}
+translate F DBSelectSetUse {Rechercher cet ensemble}
 # ====== TODO To be translated ======
-translate F DBSelectSetClose {Close set}
+translate F DBSelectSetClose {Fermer l'ensemble}
 translate F DBSelectManyNewFilter {Une recherche sur plusieurs bases de données ne peut pas remplir une seule liste de jeux : choisissez une base de données pour une nouvelle liste, ou effectuez une recherche dans le filtre propre à chaque base de données.}
 # ====== TODO To be translated ======
-translate F MergedListTitle {Merged game list}
+translate F MergedListTitle {Liste de jeux fusionnée}
 # ====== TODO To be translated ======
-translate F MergedPrev {Previous page}
+translate F MergedPrev {Page précédente}
 # ====== TODO To be translated ======
-translate F MergedNext {Next page}
+translate F MergedNext {Page suivante}
 # ====== TODO To be translated ======
-translate F MergedStatus {%s databases, %s games; showing %s}
+translate F MergedStatus {bases de données %s, jeux %s ; affichant %s}
 # ====== TODO To be translated ======
-translate F Number {Number}
+translate F Number {Nombre}
 # ====== TODO To be translated ======
-translate F MergedCopyPgn {Copy games as PGN}
+translate F MergedCopyPgn {Copier des jeux au format PGN}
 # ====== TODO To be translated ======
-translate F MergedOneList {One list by default}
+translate F MergedOneList {Une liste par défaut}
 translate F DBPresetReplace {Un préréglage portant ce nom existe — Enregistrer le remplace.}
 translate F DBPresetHint {Pré-rempli à partir des bases de données sélectionnées ; modifiez le nom pour enregistrer un deuxième préréglage sur le même ensemble.}
 translate F DBPresetDelete {Supprimer le préréglage "%s" ?}

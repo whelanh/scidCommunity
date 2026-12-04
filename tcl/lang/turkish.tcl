@@ -1646,30 +1646,30 @@ translate T DBSelectPicked {%s seçildi — %s açık değil}
 translate T DBSelectSearchMany {%s veritabanlarının filtreleri aranıyor.}
 translate T DBSelectFailedOpen {%s veritabanları açılamadı ve aranmadı: %s}
 # ====== TODO To be translated ======
-translate T DBSelectSets {Sets}
+translate T DBSelectSets {Setler}
 # ====== TODO To be translated ======
-translate T DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate T DBSelectSetsHint {Bir küme, çeşitli veritabanları üzerinde yapılan bir araştırmanın sonucudur. Hassaslaştırmak için birinin içinde tekrar arama yapın.}
 # ====== TODO To be translated ======
-translate T DBSelectSet {Set}
+translate T DBSelectSet {Ayarlamak}
 # ====== TODO To be translated ======
-translate T DBSelectSetUse {Search this set}
+translate T DBSelectSetUse {Bu seti arayın}
 # ====== TODO To be translated ======
-translate T DBSelectSetClose {Close set}
+translate T DBSelectSetClose {Seti kapat}
 translate T DBSelectManyNewFilter {Birkaç veritabanında yapılan arama, bir oyun listesini dolduramaz: yeni bir liste için bir veritabanı seçin veya her veritabanının kendi filtresinde arama yapın.}
 # ====== TODO To be translated ======
-translate T MergedListTitle {Merged game list}
+translate T MergedListTitle {Birleştirilmiş oyun listesi}
 # ====== TODO To be translated ======
-translate T MergedPrev {Previous page}
+translate T MergedPrev {Önceki sayfa}
 # ====== TODO To be translated ======
-translate T MergedNext {Next page}
+translate T MergedNext {Sonraki sayfa}
 # ====== TODO To be translated ======
-translate T MergedStatus {%s databases, %s games; showing %s}
+translate T MergedStatus {%s veritabanları, %s oyunlar; %s gösteriliyor}
 # ====== TODO To be translated ======
-translate T Number {Number}
+translate T Number {Sayı}
 # ====== TODO To be translated ======
-translate T MergedCopyPgn {Copy games as PGN}
+translate T MergedCopyPgn {Oyunları PGN olarak kopyala}
 # ====== TODO To be translated ======
-translate T MergedOneList {One list by default}
+translate T MergedOneList {Varsayılan olarak tek liste}
 translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
 translate T DBPresetHint {Seçilen veritabanlarından önceden doldurulmuş; aynı setin üzerine ikinci bir ön ayarı kaydetmek için adı düzenleyin.}
 translate T DBPresetDelete {"%s" ön ayarı silinsin mi?}

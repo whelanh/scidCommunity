@@ -1683,30 +1683,30 @@ translate k DBSelectPicked {%s 선택됨 — %s 열리지 않음}
 translate k DBSelectSearchMany {%s 데이터베이스의 필터를 검색하는 중입니다.}
 translate k DBSelectFailedOpen {%s 데이터베이스를 열 수 없어 검색할 수 없습니다. %s}
 # ====== TODO To be translated ======
-translate k DBSelectSets {Sets}
+translate k DBSelectSets {세트}
 # ====== TODO To be translated ======
-translate k DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate k DBSelectSetsHint {세트는 여러 데이터베이스에 대한 검색 결과입니다. 구체화하려면 내부를 다시 검색하세요.}
 # ====== TODO To be translated ======
-translate k DBSelectSet {Set}
+translate k DBSelectSet {세트}
 # ====== TODO To be translated ======
-translate k DBSelectSetUse {Search this set}
+translate k DBSelectSetUse {이 세트 검색}
 # ====== TODO To be translated ======
-translate k DBSelectSetClose {Close set}
+translate k DBSelectSetClose {세트 닫기}
 translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
 # ====== TODO To be translated ======
-translate k MergedListTitle {Merged game list}
+translate k MergedListTitle {병합된 게임 목록}
 # ====== TODO To be translated ======
-translate k MergedPrev {Previous page}
+translate k MergedPrev {이전 페이지}
 # ====== TODO To be translated ======
-translate k MergedNext {Next page}
+translate k MergedNext {다음 페이지}
 # ====== TODO To be translated ======
-translate k MergedStatus {%s databases, %s games; showing %s}
+translate k MergedStatus {%s 데이터베이스, %s 게임; %s 표시 중}
 # ====== TODO To be translated ======
-translate k Number {Number}
+translate k Number {숫자}
 # ====== TODO To be translated ======
-translate k MergedCopyPgn {Copy games as PGN}
+translate k MergedCopyPgn {게임을 PGN으로 복사}
 # ====== TODO To be translated ======
-translate k MergedOneList {One list by default}
+translate k MergedOneList {기본적으로 하나의 목록}
 translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
 translate k DBPresetHint {선택한 데이터베이스에서 미리 채워집니다. 동일한 세트에 두 번째 사전 설정을 저장하려면 이름을 편집하세요.}
 translate k DBPresetDelete {사전 설정 삭제 "%s"?}

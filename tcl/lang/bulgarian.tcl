@@ -1683,30 +1683,30 @@ translate g DBSelectPicked {%s избран — %s не е отворен}
 translate g DBSelectSearchMany {Търсене във филтрите на %s бази данни.}
 translate g DBSelectFailedOpen {%s база данни не можаха да бъдат отворени и не бяха търсени: %s}
 # ====== TODO To be translated ======
-translate g DBSelectSets {Sets}
+translate g DBSelectSets {Комплекти}
 # ====== TODO To be translated ======
-translate g DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate g DBSelectSetsHint {Наборът е резултат от търсене в няколко бази данни. Потърсете отново в един, за да го прецизирате.}
 # ====== TODO To be translated ======
-translate g DBSelectSet {Set}
+translate g DBSelectSet {Комплект}
 # ====== TODO To be translated ======
-translate g DBSelectSetUse {Search this set}
+translate g DBSelectSetUse {Търсете в този комплект}
 # ====== TODO To be translated ======
-translate g DBSelectSetClose {Close set}
+translate g DBSelectSetClose {Затворете комплекта}
 translate g DBSelectManyNewFilter {Търсенето в няколко бази данни не може да запълни един списък с игри: изберете една база данни за нов списък или потърсете в собствения филтър на всяка база данни.}
 # ====== TODO To be translated ======
-translate g MergedListTitle {Merged game list}
+translate g MergedListTitle {Обединен списък с игри}
 # ====== TODO To be translated ======
-translate g MergedPrev {Previous page}
+translate g MergedPrev {Предишна страница}
 # ====== TODO To be translated ======
-translate g MergedNext {Next page}
+translate g MergedNext {Следваща страница}
 # ====== TODO To be translated ======
-translate g MergedStatus {%s databases, %s games; showing %s}
+translate g MergedStatus {%s бази данни, %s игри; показва %s}
 # ====== TODO To be translated ======
-translate g Number {Number}
+translate g Number {Номер}
 # ====== TODO To be translated ======
-translate g MergedCopyPgn {Copy games as PGN}
+translate g MergedCopyPgn {Копирайте игри като PGN}
 # ====== TODO To be translated ======
-translate g MergedOneList {One list by default}
+translate g MergedOneList {Един списък по подразбиране}
 translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
 translate g DBPresetHint {Предварително попълнени от избраните бази данни; редактирайте името, за да запазите втора предварителна настройка върху същия набор.}
 translate g DBPresetDelete {Изтриване на предварително зададеното „%s“?}

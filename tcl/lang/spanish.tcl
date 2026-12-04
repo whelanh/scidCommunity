@@ -1708,30 +1708,30 @@ translate S DBSelectPicked {%s seleccionado — %s no abierto}
 translate S DBSelectSearchMany {Buscando filtros de bases de datos %s.}
 translate S DBSelectFailedOpen {%s bases de datos no se pudieron abrir y no se buscaron: %s}
 # ====== TODO To be translated ======
-translate S DBSelectSets {Sets}
+translate S DBSelectSets {Conjuntos}
 # ====== TODO To be translated ======
-translate S DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate S DBSelectSetsHint {Un conjunto es el resultado de una búsqueda en varias bases de datos. Busque nuevamente dentro de uno para refinarlo.}
 # ====== TODO To be translated ======
-translate S DBSelectSet {Set}
+translate S DBSelectSet {Colocar}
 # ====== TODO To be translated ======
-translate S DBSelectSetUse {Search this set}
+translate S DBSelectSetUse {Buscar este conjunto}
 # ====== TODO To be translated ======
-translate S DBSelectSetClose {Close set}
+translate S DBSelectSetClose {Cerrar conjunto}
 translate S DBSelectManyNewFilter {Una búsqueda en varias bases de datos no puede llenar una lista de juegos: elija una base de datos para una nueva lista o busque en el filtro propio de cada base de datos.}
 # ====== TODO To be translated ======
-translate S MergedListTitle {Merged game list}
+translate S MergedListTitle {Lista de juegos fusionada}
 # ====== TODO To be translated ======
-translate S MergedPrev {Previous page}
+translate S MergedPrev {Pagina anterior}
 # ====== TODO To be translated ======
-translate S MergedNext {Next page}
+translate S MergedNext {Página siguiente}
 # ====== TODO To be translated ======
-translate S MergedStatus {%s databases, %s games; showing %s}
+translate S MergedStatus {%s bases de datos, %s juegos; mostrando %s}
 # ====== TODO To be translated ======
-translate S Number {Number}
+translate S Number {Número}
 # ====== TODO To be translated ======
-translate S MergedCopyPgn {Copy games as PGN}
+translate S MergedCopyPgn {Copiar juegos como PGN}
 # ====== TODO To be translated ======
-translate S MergedOneList {One list by default}
+translate S MergedOneList {Una lista por defecto}
 translate S DBPresetReplace {Existe un ajuste preestablecido con este nombre; Guardar lo reemplaza.}
 translate S DBPresetHint {Precargado de las bases de datos seleccionadas; edite el nombre para guardar un segundo ajuste preestablecido sobre el mismo conjunto.}
 translate S DBPresetDelete {¿Eliminar el preajuste "%s"?}

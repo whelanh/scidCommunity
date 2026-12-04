@@ -1662,30 +1662,30 @@ translate B DBSelectPicked {%s selecionado — %s não aberto}
 translate B DBSelectSearchMany {Pesquisando filtros de bancos de dados %s.}
 translate B DBSelectFailedOpen {%s banco(s) de dados não puderam ser abertos e não foram pesquisados: %s}
 # ====== TODO To be translated ======
-translate B DBSelectSets {Sets}
+translate B DBSelectSets {Conjuntos}
 # ====== TODO To be translated ======
-translate B DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate B DBSelectSetsHint {Um conjunto é o resultado de uma pesquisa em diversas bases de dados. Pesquise novamente dentro de um para refiná-lo.}
 # ====== TODO To be translated ======
-translate B DBSelectSet {Set}
+translate B DBSelectSet {Definir}
 # ====== TODO To be translated ======
-translate B DBSelectSetUse {Search this set}
+translate B DBSelectSetUse {Pesquisar este conjunto}
 # ====== TODO To be translated ======
-translate B DBSelectSetClose {Close set}
+translate B DBSelectSetClose {Fechar conjunto}
 translate B DBSelectManyNewFilter {Uma pesquisa em vários bancos de dados não pode preencher uma lista de jogos: escolha um banco de dados para uma nova lista ou pesquise no próprio filtro de cada banco de dados.}
 # ====== TODO To be translated ======
-translate B MergedListTitle {Merged game list}
+translate B MergedListTitle {Lista de jogos mesclada}
 # ====== TODO To be translated ======
-translate B MergedPrev {Previous page}
+translate B MergedPrev {Página anterior}
 # ====== TODO To be translated ======
-translate B MergedNext {Next page}
+translate B MergedNext {Próxima página}
 # ====== TODO To be translated ======
-translate B MergedStatus {%s databases, %s games; showing %s}
+translate B MergedStatus {%s bancos de dados, %s jogos; mostrando %s}
 # ====== TODO To be translated ======
-translate B Number {Number}
+translate B Number {Número}
 # ====== TODO To be translated ======
-translate B MergedCopyPgn {Copy games as PGN}
+translate B MergedCopyPgn {Copie jogos como PGN}
 # ====== TODO To be translated ======
-translate B MergedOneList {One list by default}
+translate B MergedOneList {Uma lista por padrão}
 translate B DBPresetReplace {Existe uma predefinição com este nome — Salvar a substitui.}
 translate B DBPresetHint {Pré-preenchido a partir dos bancos de dados selecionados; edite o nome para salvar uma segunda predefinição no mesmo conjunto.}
 translate B DBPresetDelete {Excluir a predefinição "%s"?}

@@ -1581,30 +1581,30 @@ translate d DBSelectPicked {%s valgt — %s ikke åben}
 translate d DBSelectSearchMany {Søger i %s databasers filtre.}
 translate d DBSelectFailedOpen {%s database(r) kunne ikke åbnes og blev ikke søgt i: %s}
 # ====== TODO To be translated ======
-translate d DBSelectSets {Sets}
+translate d DBSelectSets {Sæt}
 # ====== TODO To be translated ======
-translate d DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate d DBSelectSetsHint {Et sæt er resultatet af en søgning i flere databaser. Søg igen inde i en for at forfine den.}
 # ====== TODO To be translated ======
-translate d DBSelectSet {Set}
+translate d DBSelectSet {Sæt}
 # ====== TODO To be translated ======
-translate d DBSelectSetUse {Search this set}
+translate d DBSelectSetUse {Søg i dette sæt}
 # ====== TODO To be translated ======
-translate d DBSelectSetClose {Close set}
+translate d DBSelectSetClose {Luk sæt}
 translate d DBSelectManyNewFilter {En søgning på flere databaser kan ikke fylde én spilliste: vælg én database til en ny liste, eller søg i hver databases eget filter.}
 # ====== TODO To be translated ======
-translate d MergedListTitle {Merged game list}
+translate d MergedListTitle {Sammenlagt spilliste}
 # ====== TODO To be translated ======
-translate d MergedPrev {Previous page}
+translate d MergedPrev {Forrige side}
 # ====== TODO To be translated ======
-translate d MergedNext {Next page}
+translate d MergedNext {Næste side}
 # ====== TODO To be translated ======
-translate d MergedStatus {%s databases, %s games; showing %s}
+translate d MergedStatus {%s databaser, %s spil; viser %s}
 # ====== TODO To be translated ======
-translate d Number {Number}
+translate d Number {Antal}
 # ====== TODO To be translated ======
-translate d MergedCopyPgn {Copy games as PGN}
+translate d MergedCopyPgn {Kopier spil som PGN}
 # ====== TODO To be translated ======
-translate d MergedOneList {One list by default}
+translate d MergedOneList {Én liste som standard}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Forudfyldt fra de valgte databaser; rediger navnet for at gemme en anden forudindstilling over det samme sæt.}
 translate d DBPresetDelete {Vil du slette forudindstillingen "%s"?}

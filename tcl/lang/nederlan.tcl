@@ -1679,30 +1679,30 @@ translate N DBSelectPicked {%s geselecteerd — %s niet geopend}
 translate N DBSelectSearchMany {Zoeken in de filters van %s-databases.}
 translate N DBSelectFailedOpen {%s database(s) konden niet worden geopend en werden niet doorzocht: %s}
 # ====== TODO To be translated ======
-translate N DBSelectSets {Sets}
+translate N DBSelectSets {Stelt in}
 # ====== TODO To be translated ======
-translate N DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate N DBSelectSetsHint {Een set is het resultaat van een zoektocht in meerdere databases. Zoek opnieuw in één om het te verfijnen.}
 # ====== TODO To be translated ======
 translate N DBSelectSet {Set}
 # ====== TODO To be translated ======
-translate N DBSelectSetUse {Search this set}
+translate N DBSelectSetUse {Zoek deze set}
 # ====== TODO To be translated ======
-translate N DBSelectSetClose {Close set}
+translate N DBSelectSetClose {Sluit set}
 translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
 # ====== TODO To be translated ======
-translate N MergedListTitle {Merged game list}
+translate N MergedListTitle {Samengevoegde spellijst}
 # ====== TODO To be translated ======
-translate N MergedPrev {Previous page}
+translate N MergedPrev {Vorige pagina}
 # ====== TODO To be translated ======
-translate N MergedNext {Next page}
+translate N MergedNext {Volgende pagina}
 # ====== TODO To be translated ======
-translate N MergedStatus {%s databases, %s games; showing %s}
+translate N MergedStatus {%s databases, %s spellen; toont %s}
 # ====== TODO To be translated ======
-translate N Number {Number}
+translate N Number {Nummer}
 # ====== TODO To be translated ======
-translate N MergedCopyPgn {Copy games as PGN}
+translate N MergedCopyPgn {Kopieer games als PGN}
 # ====== TODO To be translated ======
-translate N MergedOneList {One list by default}
+translate N MergedOneList {Standaard één lijst}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
 translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde set op te slaan.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}

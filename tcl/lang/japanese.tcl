@@ -1683,30 +1683,30 @@ translate A DBSelectPicked {%s が選択されました — %s は開いてい�
 translate A DBSelectSearchMany {%s データベースのフィルターを検索しています。}
 translate A DBSelectFailedOpen {%s データベースを開けなかったため、検索できませんでした: %s}
 # ====== TODO To be translated ======
-translate A DBSelectSets {Sets}
+translate A DBSelectSets {セット}
 # ====== TODO To be translated ======
-translate A DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate A DBSelectSetsHint {セットは、複数のデータベースにわたる検索の結果です。内部を再度検索して絞り込みます。}
 # ====== TODO To be translated ======
-translate A DBSelectSet {Set}
+translate A DBSelectSet {セット}
 # ====== TODO To be translated ======
-translate A DBSelectSetUse {Search this set}
+translate A DBSelectSetUse {このセットを検索}
 # ====== TODO To be translated ======
-translate A DBSelectSetClose {Close set}
+translate A DBSelectSetClose {セットを閉じる}
 translate A DBSelectManyNewFilter {複数のデータベースを検索しても 1 つのゲーム リストを満たすことはできません。新しいリストとして 1 つのデータベースを選択するか、各データベースの独自のフィルターで検索してください。}
 # ====== TODO To be translated ======
-translate A MergedListTitle {Merged game list}
+translate A MergedListTitle {統合されたゲームリスト}
 # ====== TODO To be translated ======
-translate A MergedPrev {Previous page}
+translate A MergedPrev {前のページへ}
 # ====== TODO To be translated ======
-translate A MergedNext {Next page}
+translate A MergedNext {次のページ}
 # ====== TODO To be translated ======
-translate A MergedStatus {%s databases, %s games; showing %s}
+translate A MergedStatus {%s データベース、%s ゲーム。 %sを表示中}
 # ====== TODO To be translated ======
-translate A Number {Number}
+translate A Number {番号}
 # ====== TODO To be translated ======
-translate A MergedCopyPgn {Copy games as PGN}
+translate A MergedCopyPgn {ゲームを PGN としてコピーする}
 # ====== TODO To be translated ======
-translate A MergedOneList {One list by default}
+translate A MergedOneList {デフォルトで 1 つのリスト}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じセットの上に 2 番目のプリセットを保存します。}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}

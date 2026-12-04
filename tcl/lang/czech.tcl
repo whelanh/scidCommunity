@@ -1654,30 +1654,30 @@ translate C DBSelectPicked {%s vybráno — %s není otevřeno}
 translate C DBSelectSearchMany {Prohledávání filtrů %s databází.}
 translate C DBSelectFailedOpen {%s databáze nelze otevřít a nebyly prohledány: %s}
 # ====== TODO To be translated ======
-translate C DBSelectSets {Sets}
+translate C DBSelectSets {Sady}
 # ====== TODO To be translated ======
-translate C DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate C DBSelectSetsHint {Sada je výsledkem vyhledávání v několika databázích. Chcete-li jej upřesnit, prohledejte jej znovu.}
 # ====== TODO To be translated ======
-translate C DBSelectSet {Set}
+translate C DBSelectSet {Soubor}
 # ====== TODO To be translated ======
-translate C DBSelectSetUse {Search this set}
+translate C DBSelectSetUse {Prohledejte tuto sadu}
 # ====== TODO To be translated ======
-translate C DBSelectSetClose {Close set}
+translate C DBSelectSetClose {Zavřít sadu}
 translate C DBSelectManyNewFilter {Hledání v několika databázích nemůže naplnit jeden seznam her: vyberte jednu databázi pro nový seznam nebo prohledejte vlastní filtr každé databáze.}
 # ====== TODO To be translated ======
-translate C MergedListTitle {Merged game list}
+translate C MergedListTitle {Sloučený seznam her}
 # ====== TODO To be translated ======
-translate C MergedPrev {Previous page}
+translate C MergedPrev {Předchozí stránka}
 # ====== TODO To be translated ======
-translate C MergedNext {Next page}
+translate C MergedNext {Další stránka}
 # ====== TODO To be translated ======
-translate C MergedStatus {%s databases, %s games; showing %s}
+translate C MergedStatus {%s databáze, %s hry; zobrazeno %s}
 # ====== TODO To be translated ======
-translate C Number {Number}
+translate C Number {Číslo}
 # ====== TODO To be translated ======
-translate C MergedCopyPgn {Copy games as PGN}
+translate C MergedCopyPgn {Kopírovat hry jako PGN}
 # ====== TODO To be translated ======
-translate C MergedOneList {One list by default}
+translate C MergedOneList {Ve výchozím nastavení jeden seznam}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
 translate C DBPresetHint {Předvyplněno z vybraných databází; upravte název a uložte druhou předvolbu přes stejnou sadu.}
 translate C DBPresetDelete {Smazat předvolbu „%s“?}

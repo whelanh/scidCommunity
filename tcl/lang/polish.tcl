@@ -1688,30 +1688,30 @@ translate P DBSelectPicked {%s wybrane — %s nieotwarte}
 translate P DBSelectSearchMany {Przeszukiwanie filtrów baz danych %s.}
 translate P DBSelectFailedOpen {%s bazy danych nie można było otworzyć i nie zostały przeszukane: %s}
 # ====== TODO To be translated ======
-translate P DBSelectSets {Sets}
+translate P DBSelectSets {Zestawy}
 # ====== TODO To be translated ======
-translate P DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate P DBSelectSetsHint {Zestaw jest wynikiem przeszukania kilku baz danych. Wyszukaj ponownie w jednym, aby go udoskonalić.}
 # ====== TODO To be translated ======
-translate P DBSelectSet {Set}
+translate P DBSelectSet {Ustawić}
 # ====== TODO To be translated ======
-translate P DBSelectSetUse {Search this set}
+translate P DBSelectSetUse {Wyszukaj ten zestaw}
 # ====== TODO To be translated ======
-translate P DBSelectSetClose {Close set}
+translate P DBSelectSetClose {Zamknij zestaw}
 translate P DBSelectManyNewFilter {Przeszukiwanie kilku baz danych nie może wypełnić jednej listy gier: wybierz jedną bazę danych dla nowej listy lub przeszukaj własny filtr każdej bazy danych.}
 # ====== TODO To be translated ======
-translate P MergedListTitle {Merged game list}
+translate P MergedListTitle {Połączona lista gier}
 # ====== TODO To be translated ======
-translate P MergedPrev {Previous page}
+translate P MergedPrev {Poprzednia strona}
 # ====== TODO To be translated ======
-translate P MergedNext {Next page}
+translate P MergedNext {Następna strona}
 # ====== TODO To be translated ======
-translate P MergedStatus {%s databases, %s games; showing %s}
+translate P MergedStatus {%s bazy danych, %s gry; wyświetlanie %s}
 # ====== TODO To be translated ======
-translate P Number {Number}
+translate P Number {Numer}
 # ====== TODO To be translated ======
-translate P MergedCopyPgn {Copy games as PGN}
+translate P MergedCopyPgn {Kopiuj gry jako PGN}
 # ====== TODO To be translated ======
-translate P MergedOneList {One list by default}
+translate P MergedOneList {Domyślnie jedna lista}
 translate P DBPresetReplace {Preset o tej nazwie istnieje — Zapisz go zastępuje.}
 translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; zmień nazwę, aby zapisać drugie ustawienie wstępne w tym samym zestawie.}
 translate P DBPresetDelete {Usuń ustawienie wstępne”%s„?}

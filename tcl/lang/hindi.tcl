@@ -1642,30 +1642,30 @@ translate h DBSelectPicked {%s चयनित - %s खुला नहीं}
 translate h DBSelectSearchMany {%s डेटाबेस के फ़िल्टर खोज रहे हैं।}
 translate h DBSelectFailedOpen {%s डेटाबेस खोला नहीं जा सका और खोजा नहीं गया: %s}
 # ====== TODO To be translated ======
-translate h DBSelectSets {Sets}
+translate h DBSelectSets {सेट}
 # ====== TODO To be translated ======
-translate h DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+translate h DBSelectSetsHint {एक सेट कई डेटाबेस पर खोज का परिणाम है। इसे निखारने के लिए एक के अंदर फिर से खोजें।}
 # ====== TODO To be translated ======
-translate h DBSelectSet {Set}
+translate h DBSelectSet {तय करना}
 # ====== TODO To be translated ======
-translate h DBSelectSetUse {Search this set}
+translate h DBSelectSetUse {यह सेट खोजें}
 # ====== TODO To be translated ======
-translate h DBSelectSetClose {Close set}
+translate h DBSelectSetClose {सेट बंद करें}
 translate h DBSelectManyNewFilter {कई डेटाबेस पर खोज एक गेम सूची को नहीं भर सकती: एक नई सूची के लिए एक डेटाबेस चुनें, या प्रत्येक डेटाबेस के स्वयं के फ़िल्टर में खोजें।}
 # ====== TODO To be translated ======
-translate h MergedListTitle {Merged game list}
+translate h MergedListTitle {मर्ज की गई गेम सूची}
 # ====== TODO To be translated ======
-translate h MergedPrev {Previous page}
+translate h MergedPrev {पिछला पृष्ठ}
 # ====== TODO To be translated ======
-translate h MergedNext {Next page}
+translate h MergedNext {अगला पृष्ठ}
 # ====== TODO To be translated ======
-translate h MergedStatus {%s databases, %s games; showing %s}
+translate h MergedStatus {%s डेटाबेस, %s गेम; %s दिखा रहा है}
 # ====== TODO To be translated ======
-translate h Number {Number}
+translate h Number {संख्या}
 # ====== TODO To be translated ======
-translate h MergedCopyPgn {Copy games as PGN}
+translate h MergedCopyPgn {गेम्स को पीजीएन के रूप में कॉपी करें}
 # ====== TODO To be translated ======
-translate h MergedOneList {One list by default}
+translate h MergedOneList {डिफ़ॉल्ट रूप से एक सूची}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {चयनित डेटाबेस से पहले से भरा हुआ; उसी सेट पर दूसरा प्रीसेट सहेजने के लिए नाम संपादित करें।}
 translate h DBPresetDelete {प्रीसेट "%s" हटाएं?}
