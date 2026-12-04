@@ -567,7 +567,8 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
         -borderwidth 1 -font font_Regular -spacing1 4 -spacing3 4 \
         -cursor hand2
     $w.result.lines tag configure pvnum -font font_Bold
-    $w.result.lines tag configure score -font font_Bold -foreground "blue"
+    $w.result.lines tag configure score -font font_Bold \
+        -foreground [::themeScoreColor [$w.result.lines cget -background]]
     $w.result.lines tag configure moves -font font_Regular
     pack $w.result.lines -fill both -expand 1 -pady {0 10}
 

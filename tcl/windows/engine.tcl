@@ -980,7 +980,8 @@ proc ::enginewin::createStoredEvalFrame {id frame} {
     text $frame.text -exportselection true -padx 4 -state disabled -height 12 -wrap word
     $frame.text tag configure header -font font_Bold
     $frame.text tag configure pvnum -font font_Bold
-    $frame.text tag configure score -font font_Bold -foreground "blue"
+    $frame.text tag configure score -font font_Bold \
+        -foreground [::themeScoreColor [$frame.text cget -background]]
     $frame.text tag configure moves -font font_Regular
     autoscrollBars y $frame $frame.text
     
