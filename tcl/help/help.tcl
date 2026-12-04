@@ -1753,6 +1753,18 @@ set helpText(Switcher) {<h1>The Database Switcher window</h1>
   with a yellow background.
   </p>
   <p>
+  The window has a tile for every database you can reach: the open ones,
+  then every database file in the databases folder that is not open yet. A tile
+  is a card that names the database as the database names itself, shows the
+  icon it was given, and carries the format it is stored in at its right edge -
+  <b>SI4</b>, <b>SI5</b> or <b>PGN</b> - so two databases with the same name can
+  be told apart even before either is open. A database that is not open shows
+  the word <b>Not open</b> instead of the game count, and a single click on it
+  opens that database and makes it current, so a database can be opened without
+  going through the <menu>File</menu> menu. A database that is open is not
+  repeated as a folder tile.
+  </p>
+  <p>
   You can open the database switcher window from the <menu>Windows</menu> menu,
   or by its shortcut key: <b>Control+D</b>.
   </p>
@@ -1770,6 +1782,8 @@ set helpText(Switcher) {<h1>The Database Switcher window</h1>
   reset its <a Searches Filter>filter</a>. You can also use this menu to
   change the orientation of the window (to arrange the database slots
   vertically or horizontally) which is useful for smaller screens.
+  On a tile of a database that is not open the menu offers to open it, as a
+  database or directly as a <a Tree>tree window</a>.
   </p>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>

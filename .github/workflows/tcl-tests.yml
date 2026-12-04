@@ -263,6 +263,13 @@ jobs:
       - name: Base switch keys
         run: xvfb-run -a wish tests/tcl/base_switch_keys_tk.tcl
 
+      # The Switcher lists the whole bases folder, not just the open databases,
+      # so it is now the window a database is opened from. The harness checks a
+      # tile per database, one tile when a folder file is already open, that a
+      # closed tile's click opens it, and that a long name is cut to fit.
+      - name: Switcher tiles
+        run: xvfb-run -a wish tests/tcl/switcher_tk.tcl
+
       # My Player Names: a fixed 440-high window cut off the OK row as soon as a
       # larger UI font or a HiDPI display wrapped the description onto another
       # line. The harness opens it at the default size and at 200% scaling and
