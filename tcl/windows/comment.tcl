@@ -961,6 +961,9 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			?! ?! DubiousMove
 			? ? PoorMove
 			?? ?? Blunder
+			\u25A1 $8 OnlyMove
+			\u2313 $142 BetterIs
+			< $143 WorseMove
 		} {
 			+- +- WhiteDecisiveAdvantage
 			+/- +/- WhiteClearAdvantage
@@ -976,10 +979,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			\u2193 $37 BlackInitiative
 			\u2192 $40 WhiteAttack
 			\u2190 $41 BlackAttack
-			\u25A1 $8 OnlyMove
 			R $144 EquivalentMove
-			\u2313 $142 BetterIs
-			< $143 WorseMove
 			N N Novelty
 			D D Diagram
 		}

@@ -100,10 +100,10 @@ proc rowLabels {row} {
 # ----------------------------------------------------------------- checks --
 puts "\none row per kind of mark, in annotators' order"
 
-checkEq "row 1: the move marks" [rowLabels 0] {!! ! !? ?! ? ??}
+checkEq "row 1: the move marks" [rowLabels 0] "!! ! !? ?! ? ?? \u25A1 \u2313 <"
 checkEq "row 2: the evaluations, the level ones last" [rowLabels 1] \
     "+- +/- += =+ -/+ -+ = \u21B9 ~"
-checkEq "row 3: the other marks" [rowLabels 2] "\u2191 \u2193 \u2192 \u2190 \u25A1 R \u2313 < N D"
+checkEq "row 3: the other marks" [rowLabels 2] "\u2191 \u2193 \u2192 \u2190 R N D"
 puts "\nthe added marks store their NAG code"
 
 checkEq "\u25A1 stores \$8 (only move)" [clickMark \u25A1] {$8}
