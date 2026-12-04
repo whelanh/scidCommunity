@@ -91,9 +91,19 @@ check "it holds the games the set held, not the database's own filter's" \
 checkTrue "which is not what the database's filter would have answered" \
     [expr {[::searchsets::Games $child] != $narrow}] "child=$wide narrow=$narrow"
 
-# Closing the set closes the child with it: a child holds its own filters.
-set released [sc_filter count $db $own]
-check "the child holds filters of its own" [expr {$released == 5}] 1
+# The child owns a filter of its own: reusing the parent's would mean a later
+# search of the parent changed its result, which is what a set exists to keep.
+lassign [lindex [::searchsets::Sources $child] 0] childBase childFilter
+check "the child's database is the one that resolved" $childBase $db
+checkTrue "the child's filter is not the set's own" \
+    [expr {$childFilter ne $own}] "child=$childFilter own=$own"
+check "and it holds the refined games" [sc_filter count $db $childFilter] $wide
+
+::searchsets::Close $child
+checkTrue "closing the child gives its filter back" \
+    [expr {[catch {sc_filter count $db $childFilter}] != 0}] \
+    "filter $childFilter still exists"
+check "and leaves the set it refined alone" [sc_filter count $db $own] $wide
 
 puts "\n$::checks checks, 0 failures"
 exit 0
