@@ -1641,6 +1641,16 @@ translate Z DBSelectMany {%s hifadhidata — %s haijafunguliwa}
 translate Z DBSelectPicked {%s imechaguliwa — %s haijafunguliwa}
 translate Z DBSelectSearchMany {Inatafuta %s vichujio vya hifadhidata.}
 translate Z DBSelectFailedOpen {%s hifadhidata haikuweza kufunguliwa na haikutafutwa: %s}
+# ====== TODO To be translated ======
+translate Z DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate Z DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate Z DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate Z DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate Z DBSelectSetClose {Close set}
 translate Z DBSelectManyNewFilter {Utafutaji kwenye hifadhidata kadhaa hauwezi kujaza orodha moja ya mchezo: chagua hifadhidata moja kwa orodha mpya, au tafuta kwenye kichujio cha kila hifadhidata.}
 # ====== TODO To be translated ======
 translate Z MergedListTitle {Merged game list}

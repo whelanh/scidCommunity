@@ -1680,6 +1680,16 @@ translate G DBSelectMany {%s βάσεις δεδομένων — %s δεν εί�
 translate G DBSelectPicked {%s επιλεγμένο — %s δεν είναι ανοιχτό}
 translate G DBSelectSearchMany {Ερευνητικός %s φίλτρα βάσεων δεδομένων.}
 translate G DBSelectFailedOpen {%s βάσεις δεδομένων δεν ήταν δυνατό να ανοίξουν και δεν αναζητήθηκαν: %s}
+# ====== TODO To be translated ======
+translate G DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate G DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate G DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate G DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate G DBSelectSetClose {Close set}
 translate G DBSelectManyNewFilter {Μια αναζήτηση σε πολλές βάσεις δεδομένων δεν μπορεί να γεμίσει μια λίστα παιχνιδιών: επιλέξτε μια βάση δεδομένων για μια νέα λίστα ή πραγματοποιήστε αναζήτηση στο φίλτρο κάθε βάσης δεδομένων.}
 # ====== TODO To be translated ======
 translate G MergedListTitle {Merged game list}

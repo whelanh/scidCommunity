@@ -1659,6 +1659,16 @@ translate W DBSelectMany {%s databaser — %s inte öppna}
 translate W DBSelectPicked {%s vald — %s inte öppen}
 translate W DBSelectSearchMany {Söker i %s databasers filter.}
 translate W DBSelectFailedOpen {%s databas(er) kunde inte öppnas och söktes inte: %s}
+# ====== TODO To be translated ======
+translate W DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate W DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate W DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate W DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate W DBSelectSetClose {Close set}
 translate W DBSelectManyNewFilter {En sökning på flera databaser kan inte fylla en spellista: välj en databas för en ny lista, eller sök i varje databas eget filter.}
 # ====== TODO To be translated ======
 translate W MergedListTitle {Merged game list}

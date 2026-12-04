@@ -1682,6 +1682,16 @@ translate k DBSelectMany {%s 데이터베이스 — %s 열리지 않음}
 translate k DBSelectPicked {%s 선택됨 — %s 열리지 않음}
 translate k DBSelectSearchMany {%s 데이터베이스의 필터를 검색하는 중입니다.}
 translate k DBSelectFailedOpen {%s 데이터베이스를 열 수 없어 검색할 수 없습니다. %s}
+# ====== TODO To be translated ======
+translate k DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate k DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate k DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate k DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate k DBSelectSetClose {Close set}
 translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
 # ====== TODO To be translated ======
 translate k MergedListTitle {Merged game list}

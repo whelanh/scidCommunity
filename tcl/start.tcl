@@ -1426,6 +1426,7 @@ windows/switcher.tcl
 windows/pgnviewer.tcl
 windows/merged.tcl
 dbselect.tcl
+searchsets.tcl
 mergedlist.tcl
 search/search.tcl
 search/board.tcl

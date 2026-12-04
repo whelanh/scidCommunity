@@ -1658,6 +1658,16 @@ translate O DBSelectMany {%s databaser — %s ikke åpne}
 translate O DBSelectPicked {%s valgt — %s ikke åpen}
 translate O DBSelectSearchMany {Søker i %s databasers filtre.}
 translate O DBSelectFailedOpen {%s database(r) kunne ikke åpnes og ble ikke søkt i: %s}
+# ====== TODO To be translated ======
+translate O DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate O DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate O DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate O DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate O DBSelectSetClose {Close set}
 translate O DBSelectManyNewFilter {Et søk på flere databaser kan ikke fylle én spillliste: velg én database for en ny liste, eller søk inn i hver databases eget filter.}
 # ====== TODO To be translated ======
 translate O MergedListTitle {Merged game list}

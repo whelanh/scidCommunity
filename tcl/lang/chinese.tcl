@@ -1619,6 +1619,16 @@ translate M DBSelectMany {%s 数据库 — %s 未打开}
 translate M DBSelectPicked {已选择 %s — %s 未打开}
 translate M DBSelectSearchMany {搜索 %s 数据库的过滤器。}
 translate M DBSelectFailedOpen {%s 数据库无法打开且未搜索：%s}
+# ====== TODO To be translated ======
+translate M DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate M DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate M DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate M DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate M DBSelectSetClose {Close set}
 translate M DBSelectManyNewFilter {对多个数据库的搜索无法填满一个游戏列表：为新列表选择一个数据库，或搜索每个数据库自己的过滤器。}
 # ====== TODO To be translated ======
 translate M MergedListTitle {Merged game list}

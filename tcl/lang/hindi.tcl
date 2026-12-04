@@ -1641,6 +1641,16 @@ translate h DBSelectMany {%s डेटाबेस - %s खुला नही�
 translate h DBSelectPicked {%s चयनित - %s खुला नहीं}
 translate h DBSelectSearchMany {%s डेटाबेस के फ़िल्टर खोज रहे हैं।}
 translate h DBSelectFailedOpen {%s डेटाबेस खोला नहीं जा सका और खोजा नहीं गया: %s}
+# ====== TODO To be translated ======
+translate h DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate h DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate h DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate h DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate h DBSelectSetClose {Close set}
 translate h DBSelectManyNewFilter {कई डेटाबेस पर खोज एक गेम सूची को नहीं भर सकती: एक नई सूची के लिए एक डेटाबेस चुनें, या प्रत्येक डेटाबेस के स्वयं के फ़िल्टर में खोजें।}
 # ====== TODO To be translated ======
 translate h MergedListTitle {Merged game list}

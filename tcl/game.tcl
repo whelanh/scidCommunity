@@ -555,6 +555,14 @@ namespace eval ::notify {
     if {[winfo exists .lss]} { ::lss::populateGameList }
   }
 
+  # The open sets changed: one was made, refined, revised or closed. A window
+  # that lists them redraws from ::searchsets::List.
+  proc SearchSetsChanged {} {
+    foreach wnd [concat [::win::getWindows] [array names ::search::dbase_]] {
+      catch { event generate $wnd <<NotifySearchSets>> -when tail }
+    }
+  }
+
   # To be called when the filter of a database is changed (searches)
   proc filter {dbase filter} {
     # TODO: Avoid direct access to ::search::dbase_

@@ -1682,6 +1682,16 @@ translate J DBSelectMany {%s базе података — %s није отво�
 translate J DBSelectPicked {%s изабрано — %s није отворен}
 translate J DBSelectSearchMany {Тражим %s филтери база података.}
 translate J DBSelectFailedOpen {%s базе података нису могле да се отворе и нису претражене: %s}
+# ====== TODO To be translated ======
+translate J DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate J DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate J DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate J DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate J DBSelectSetClose {Close set}
 translate J DBSelectManyNewFilter {Претраживање на неколико база података не може попунити једну листу игара: изаберите једну базу података за нову листу или претражите сопствени филтер сваке базе података.}
 # ====== TODO To be translated ======
 translate J MergedListTitle {Merged game list}

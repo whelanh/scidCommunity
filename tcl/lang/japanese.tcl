@@ -1682,6 +1682,16 @@ translate A DBSelectMany {%s データベース — %s が開いていません}
 translate A DBSelectPicked {%s が選択されました — %s は開いていません}
 translate A DBSelectSearchMany {%s データベースのフィルターを検索しています。}
 translate A DBSelectFailedOpen {%s データベースを開けなかったため、検索できませんでした: %s}
+# ====== TODO To be translated ======
+translate A DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate A DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate A DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate A DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate A DBSelectSetClose {Close set}
 translate A DBSelectManyNewFilter {複数のデータベースを検索しても 1 つのゲーム リストを満たすことはできません。新しいリストとして 1 つのデータベースを選択するか、各データベースの独自のフィルターで検索してください。}
 # ====== TODO To be translated ======
 translate A MergedListTitle {Merged game list}

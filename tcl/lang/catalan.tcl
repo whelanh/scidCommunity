@@ -1676,6 +1676,16 @@ translate K DBSelectMany {%s bases de dades - %s no obert}
 translate K DBSelectPicked {%s seleccionat - %s no obert}
 translate K DBSelectSearchMany {Buscant %s filtres de bases de dades.}
 translate K DBSelectFailedOpen {%s no s'han pogut obrir les bases de dades i no s'han cercat: %s}
+# ====== TODO To be translated ======
+translate K DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate K DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate K DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate K DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate K DBSelectSetClose {Close set}
 translate K DBSelectManyNewFilter {Una cerca en diverses bases de dades no pot omplir una llista de jocs: escolliu una base de dades per a una llista nova o cerqueu al filtre de cada base de dades.}
 # ====== TODO To be translated ======
 translate K MergedListTitle {Merged game list}

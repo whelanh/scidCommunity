@@ -61,11 +61,13 @@ tcl-harnesses	tclsh	tests/tcl/options_write.tcl	Options file save
 tcl-harnesses	tclsh	tests/tcl/pgn_format_prefs.tcl	PGN format preferences reach the writer	
 tcl-harnesses	tclsh	tests/tcl/mask_autoload.tcl	Tree mask auto-load	
 tcl-harnesses	tclsh	tests/tcl/search_presets.tcl	Search presets	
+tcl-harnesses	tclsh	tests/tcl/searchsets.tcl	Search sets	
 tcl-harnesses	tclsh	tests/tcl/updatecheck_download.tcl	Update download	
 tcl-harnesses	tclsh	tests/tcl/tree_cancel_training.tcl	Tree cancel clears a pending training move	
 tcl-harnesses	tclsh	tests/tcl/lichess_puzzles.tcl	Lichess puzzles requests	
 tk-dialogs	wish	tests/tcl/auto_comment_dialogs.tcl	Auto Comment dialogs	
 tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles	
+tk-dialogs	wish	tests/tcl/searchsets_tk.tcl	Search sets tab	
 tk-dialogs	wish	tests/tcl/about_dialog.tcl	About dialog names the configuration directory	
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog	
 tk-dialogs	wish	tests/tcl/review_settings_dialog.tcl	Review Settings dialog	
@@ -119,4 +121,5 @@ startup-smoke	app	tests/tcl/search_cql_unreadable.tcl	CQL search over an unreada
 startup-smoke	app	tests/tcl/help_cql_examples.tcl	CQL help page examples	
 startup-smoke	app	tests/tcl/mergedlist.tcl	Merged list (model)	
 startup-smoke	app	tests/tcl/merged_window.tcl	Merged list (window)	
+startup-smoke	app	tests/tcl/search_sets_app.tcl	Search sets (app)	
 startup-smoke	app	tests/tcl/theme_text_colors.tcl	Classic text widgets follow the theme	

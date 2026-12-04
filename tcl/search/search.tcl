@@ -399,9 +399,20 @@ proc ::search::runAll_ {w optionsCmd args} {
     return $report
   }
 
+  # A set holds a filter in the databases its own search reached. A refine must
+  # not run in a database the set never reached - the run was stopped, or the
+  # database would not open - because that database's own filter holds games the
+  # set never found.
+  set setId [::search::targetSet_ $w]
+  set databases [::search::withinSet_ $w $databases]
+  if {![llength $databases]} { return $report }
+
   ::search::progress_ $w show
   try {
-    if {[llength $databases] > 1} {
+    # A refine is a search inside a set: it takes the set's filters and creates
+    # the child set even when only one database of the set resolved, which is
+    # what a search whose other databases would not open looks like.
+    if {[llength $databases] > 1 || $setId ne ""} {
       if {$o(-newFilter)} {
         # One list cannot own the results of several databases, so the button
         # is disabled for a multi-database target; a stale press must not
@@ -412,29 +423,53 @@ proc ::search::runAll_ {w optionsCmd args} {
         return $report
       }
       # Every database is searched into a filter of its own: nothing is
-      # published until that database's own search has finished.
-      set skipped [::search::eachDatabase_ $w $databases db {
-        lassign [::search::search_one_ $w $db dbfilter $op $options \
-            $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
-        if {$dest ne ""} {
-          if {$err} {
-            sc_filter release $db $dest
-          } else {
-            try {
-              sc_filter copy $db dbfilter $dest
-            } finally {
+      # published until that database's own search has finished. The filters are
+      # kept rather than released, because a search over several databases has no
+      # other home for its result: they become a set. The database's own filter
+      # still gets a copy, so its game list shows the search too.
+      #
+      # Ownership is all-or-nothing: until the set exists, this run owns `kept`,
+      # and an error out of the loop (a raising copy, a raising notification)
+      # must not leave those filters with no owner.
+      set kept {}
+      set created 0
+      try {
+        set skipped [::search::eachDatabase_ $w $databases db {
+          set src [::search::srcFilter_ $w $db]
+          if {$src eq ""} { continue }
+          lassign [::search::search_one_ $w $db $src $op \
+              $options $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
+          if {$dest ne ""} {
+            if {$err} {
               sc_filter release $db $dest
+            } else {
+              # Kept before the copy: the copy is what may fail, and the filter
+              # is this run's whatever happens next.
+              lappend kept [list $db $dest]
+              sc_filter copy $db dbfilter $dest
+              lappend report [list $db $res]
+              ::notify::filter $db dbfilter
+              continue
             }
-            lappend report [list $db $res]
-            ::notify::filter $db dbfilter
-            continue
+          }
+          if {$err} {
+            ::search::report_ $w $res $code $o(-quiet)
+          }
+          break
+        }]
+        if {[llength $kept]} {
+          set paths {}
+          catch { set paths [dict get $::search::target_($w) paths] }
+          ::searchsets::Create $kept $paths $setId
+          set created 1
+        }
+      } finally {
+        if {!$created} {
+          foreach src $kept {
+            catch { sc_filter release [lindex $src 0] [lindex $src 1] }
           }
         }
-        if {$err} {
-          ::search::report_ $w $res $code $o(-quiet)
-        }
-        break
-      }]
+      }
       if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
         tk_messageBox -parent $w -type ok -icon warning \
             -title [::tr SearchAllOpenDatabases] \
@@ -493,6 +528,60 @@ proc ::search::runAll_ {w optionsCmd args} {
     ::search::reportOpenFailures_ $w $failed
   }
   return $report
+}
+
+# ::search::withinSet_ w databases
+#   The databases of a run: all of them, or - when the window refines a set -
+#   only those the set holds a filter in. A database the set never reached (the
+#   run was stopped, or it would not open) has no place in a refine, and using
+#   its own filter would add games the set never found.
+proc ::search::withinSet_ {w databases} {
+  set id ""
+  catch { set id [::search::targetSet_ $w] }
+  if {$id eq ""} { return $databases }
+  set members [::searchsets::Bases $id]
+  set within {}
+  foreach db $databases {
+    if {[lsearch -exact $members $db] >= 0} { lappend within $db }
+  }
+  return $within
+}
+
+# ::search::srcFilter_ w db
+#   The filter a multi-database search starts from in one database: the
+#   database's own filter, or the filter a set holds there when the window is
+#   refining that set.
+proc ::search::srcFilter_ {w db} {
+  set id ""
+  catch { set id [::search::targetSet_ $w] }
+  if {$id ne ""} {
+    foreach src [::searchsets::Sources $id] {
+      if {[lindex $src 0] == $db} { return [lindex $src 1] }
+    }
+    # The set holds no filter in this database. It contributes nothing, and the
+    # database's own filter is not a stand-in: that filter holds games the set
+    # never found.
+    return ""
+  }
+  return dbfilter
+}
+
+# ::search::targetSet_ w
+#   The id of the set this window searches inside, or "" for a search of the
+#   selection's own databases.
+proc ::search::targetSet_ {w} {
+  set id ""
+  catch { set id [dict get $::search::target_($w) set] }
+  if {$id eq ""} { return "" }
+  # A set can be closed in the selector while this window still points at it.
+  # Keeping the stale id would make every search in this window empty, so the
+  # window goes back to searching its own selection.
+  if {[llength [info commands ::searchsets::Get]] &&
+      [::searchsets::Get $id] eq ""} {
+    catch { dict unset ::search::target_($w) set }
+    return ""
+  }
+  return $id
 }
 
 # ::search::showResults_ w databases
@@ -562,11 +651,23 @@ proc ::search::runAllHits_ {w optionsCmd args} {
     return [list $hits $searched $failed]
   }
 
+  # A read-only search scans the games of a filter, so a window refining a set
+  # scans the set's own filters, in the set's own databases - the same rule the
+  # filter-writing searches follow, and for the same reason: the database's
+  # filter holds games the set never found.
+  set setId [::search::targetSet_ $w]
+  set databases [::search::withinSet_ $w $databases]
+  if {![llength $databases]} {
+    return [list $hits $searched $failed]
+  }
+
   ::search::progress_ $w show
   try {
     if {[llength $databases] > 1} {
       set skipped [::search::eachDatabase_ $w $databases db {
-        set found [sc_filter search $db dbfilter {*}$options]
+        set src [::search::srcFilter_ $w $db]
+        if {$src eq ""} { continue }
+        set found [sc_filter search $db $src {*}$options]
         foreach hit [::search::chunk_ $found $o(-width)] {
           lappend hits [list $db {*}$hit]
         }
@@ -574,7 +675,8 @@ proc ::search::runAllHits_ {w optionsCmd args} {
       }]
     } else {
       set dbase [lindex $databases 0]
-      set found [sc_filter search $dbase dbfilter {*}$options]
+      set src [::search::srcFilter_ $w $dbase]
+      set found [sc_filter search $dbase $src {*}$options]
       foreach hit [::search::chunk_ $found $o(-width)] {
         lappend hits [list $dbase {*}$hit]
       }

@@ -1687,6 +1687,16 @@ translate E DBSelectMany {%s databases — %s not open}
 translate E DBSelectPicked {%s selected — %s not open}
 translate E DBSelectSearchMany {Searching %s databases' filters.}
 translate E DBSelectFailedOpen {%s database(s) could not be opened and were not searched: %s}
+# ====== TODO To be translated ======
+translate E DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate E DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate E DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate E DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate E DBSelectSetClose {Close set}
 translate E DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
 # ====== TODO To be translated ======
 translate E MergedListTitle {Merged game list}

@@ -1655,6 +1655,16 @@ translate R DBSelectMany {Базы данных %s — %s не открыт}
 translate R DBSelectPicked {%s выбран — %s не открыт}
 translate R DBSelectSearchMany {Поиск по фильтрам баз данных %s.}
 translate R DBSelectFailedOpen {%s база данных не может быть открыта и не выполняется поиск: %s}
+# ====== TODO To be translated ======
+translate R DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate R DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate R DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate R DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate R DBSelectSetClose {Close set}
 translate R DBSelectManyNewFilter {Поиск по нескольким базам данных не может заполнить один список игр: выберите одну базу данных для нового списка или выполните поиск по собственному фильтру каждой базы данных.}
 # ====== TODO To be translated ======
 translate R MergedListTitle {Merged game list}

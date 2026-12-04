@@ -352,8 +352,12 @@ proc ::file::Close {{base -1}} {
   # If base to close was the current one, reset to clipbase
   if { $current == $base } { set current 9 }
 
-  if {[catch {sc_base close $base}]} {
+  if {[catch {sc_base close $base} closeErr]} {
     ERROR::MessageBox
+  } else {
+    # The close happened, so this handle is now free for the next database
+    # opened: a set that holds it can no longer name its own filters.
+    catch { ::searchsets::BaseClosed $base }
   }
 
   if {$confirm == 2} { ::notify::DatabaseModified $::clipbase_db }

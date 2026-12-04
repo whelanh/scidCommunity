@@ -1642,6 +1642,16 @@ translate Q DBSelectMany {Бази даних %s — %s не відкриті}
 translate Q DBSelectPicked {%s вибрано — %s не відкрито}
 translate Q DBSelectSearchMany {Пошук %s фільтрів баз даних.}
 translate Q DBSelectFailedOpen {Базу даних %s не вдалося відкрити й не здійснювали пошук: %s}
+# ====== TODO To be translated ======
+translate Q DBSelectSets {Sets}
+# ====== TODO To be translated ======
+translate Q DBSelectSetsHint {A set is the result of a search over several databases. Search again inside one to refine it.}
+# ====== TODO To be translated ======
+translate Q DBSelectSet {Set}
+# ====== TODO To be translated ======
+translate Q DBSelectSetUse {Search this set}
+# ====== TODO To be translated ======
+translate Q DBSelectSetClose {Close set}
 translate Q DBSelectManyNewFilter {Пошук у кількох базах даних не може заповнити один список ігор: виберіть одну базу даних для нового списку або шукайте у власному фільтрі кожної бази даних.}
 # ====== TODO To be translated ======
 translate Q MergedListTitle {Merged game list}
