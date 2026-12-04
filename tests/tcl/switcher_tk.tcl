@@ -166,8 +166,23 @@ set closedId [dict get [lindex $tiles 3] id]
 ::windows::switcher::pressMouseEvent $closedId $w
 checkEq "no exchange cursor on a closed tile" [$w.c.f$closedId.body.name cget -cursor] ""
 set ::curr_db_before $::curr_db
-::windows::switcher::releaseMouseEvent $closedId 1 1 $w
-checkEq "a click on it switches nothing" $::curr_db $::curr_db_before
+# Real screen coordinates inside the card: a release at (1,1) is on the main
+# window, not on this card, and releaseMouseEvent returns before the branch the
+# check is about.
+set ::openedPath ""
+proc ::file::Open {{fName ""}} { set ::openedPath $fName; return 0 }
+set cx [expr {[winfo rootx $w.c.f$closedId] + 8}]
+set cy [expr {[winfo rooty $w.c.f$closedId] + 8}]
+::windows::switcher::releaseMouseEvent $closedId $cx $cy $w
+checkEq "a click on a closed card opens that database" $::openedPath \
+    [dict get [lindex $tiles 3] path]
+checkEq "and does not switch under the reader" $::curr_db $::curr_db_before
+
+# The same release, but the press began on an open card: a drag, not a click.
+set ::openedPath ""
+set openId [dict get [lindex $tiles 0] id]
+::windows::switcher::releaseMouseEvent $openId $cx $cy $w
+checkEq "a drag over a closed card opens nothing" $::openedPath ""
 
 puts "\n== the closed tile's menu opens it =="
 proc ::file::openBaseAsTree {args} { set ::treePath [lindex $args 0] }
@@ -229,6 +244,13 @@ set ::layouts 0
 event generate [winfo toplevel $w] <<ThemeChanged>>
 update
 check "one theme event re-lays the window once" [expr {$::layouts == 1}] "layouts=$::layouts"
+
+puts "\n== a saturated colour is lightened without overflowing =="
+# A dark theme whose card colour is saturated: multiplying a channel by more
+# than one can pass white, and a five-digit component is not a colour.
+set shaded [::windows::switcher::Shade "#c00000" 1.35]
+checkEq "every channel stays inside 16 bits" [string length $shaded] 13
+check "and Tk takes it as a colour" [expr {![catch {winfo rgb . $shaded}]}] 1
 
 puts "\n== the clipbase keeps its tile =="
 set ids [lmap t $tiles {dict get $t id}]

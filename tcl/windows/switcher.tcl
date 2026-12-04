@@ -606,9 +606,11 @@ proc ::windows::switcher::releaseMouseEvent {fromBase x y {w .baseWin}} {
   set toTile [::windows::switcher::Tile $toBase]
   if {$fromTile eq "" || $toTile eq ""} { return }
 
-  # A closed tile is not a copy target: opening it is what a click means.
+  # A closed card is not a copy target, and a drag that ends on one is not a
+  # click on it: only a press and release on the same card opens it, so dragging
+  # an open database's card over a closed one does not open it under the pointer.
   if {[dict get $toTile kind] ne "open"} {
-    ::windows::switcher::OpenTile $toBase
+    if {$fromBase == $toBase} { ::windows::switcher::OpenTile $toBase }
     return
   }
   if {$fromBase == $toBase} {
@@ -808,8 +810,12 @@ proc ::windows::switcher::Ellipsis {text font width} {
 #   dark one without a second colour to keep in step.
 proc ::windows::switcher::Shade {colour factor} {
   lassign [winfo rgb . $colour] r g b
+  # A channel cannot go past white: lightening a saturated colour by 1.35 would
+  # otherwise format a five-digit component, which is not a colour Tk accepts.
   return [format "#%04x%04x%04x" \
-    [expr {int($r * $factor)}] [expr {int($g * $factor)}] [expr {int($b * $factor)}]]
+    [expr {min(65535, int($r * $factor))}] \
+    [expr {min(65535, int($g * $factor))}] \
+    [expr {min(65535, int($b * $factor))}]]
 }
 
 # ::windows::switcher::Mix a b fraction
