@@ -177,8 +177,8 @@ foreach candidate $ordered {
     if {[winfo exists .engineWin1.stored_eval.text]} {
         set pane .engineWin1.stored_eval.text
         check "the pane already on screen repaints with it" \
-            [sameColor [$pane cget -background] $nextField] \
-            "bg='[$pane cget -background]' want '$nextField'"
+            [sameColor [$pane cget -background] $wsbg] \
+            "bg='[$pane cget -background]' want '$wsbg'"
         if {[lsearch -exact [$pane tag names] "score"] >= 0} {
             checkColor "its score colour still matches the helper" \
                 [$pane tag cget score -foreground] \
