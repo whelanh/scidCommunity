@@ -178,8 +178,19 @@ proc importLogWindow {w title} {
   grid columnconfigure $w 0 -weight 1
 
   grab $w.buttons.stop
+  # Closing the window while the work runs is Stop: destroying it would leave
+  # the work writing to a window that is gone.
+  wm protocol $w WM_DELETE_WINDOW [list importLogClose $w]
 
   busyCursor .
+}
+
+proc importLogClose {w} {
+  if {[$w.buttons.close cget -state] eq "normal"} {
+    $w.buttons.close invoke
+  } else {
+    progressBarCancel
+  }
 }
 
 proc importLogDone {w} {

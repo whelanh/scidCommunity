@@ -164,8 +164,15 @@ check "the current database is the same after" [expr {[sc_base current] == $othe
 set res [exportBaseToFile .ipgnWin $src ${stem}_gui.2cbh]
 check "the window reports an existing database as an error" \
     [expr {$res eq {1 0} && [string match "*already exists*" [.ipgnWin.text get 1.0 end]]}] $res
+# The WM close button: Stop while the work runs, Close once it is done.
+proc progressBarCancel {} { set ::progressCanvas(cancel) 1 }
+set ::progressCanvas(cancel) 0
+uplevel #0 [wm protocol .ipgnWin WM_DELETE_WINDOW]
+check "closing the window while it works is Stop" \
+    [expr {$::progressCanvas(cancel) == 1 && [winfo exists .ipgnWin]}]
 importLogDone .ipgnWin
-destroy .ipgnWin
+uplevel #0 [wm protocol .ipgnWin WM_DELETE_WINDOW]
+check "closing the window when done closes it" [expr {![winfo exists .ipgnWin]}]
 sc_base close $other
 
 # A folder of Scid databases (Tools > Import/Export a Folder of Databases,
