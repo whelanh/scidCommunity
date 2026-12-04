@@ -33,6 +33,10 @@ jobs:
           set -u
           fail=0
           awk -F'\t' '!/^#/ && NF {
+              if ($0 ~ "[\001-\010\013-\037\177]") {
+                err(NR, "contains a control character; a row is plain text")
+                next
+              }
               if (NF < 4 || NF > 6) {
                 err(NR, sprintf("has %d fields; a row is job, interpreter, path, label and optionally env and screen", NF))
                 next
@@ -104,7 +108,7 @@ jobs:
             fi
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
-              env $env tclsh "$path" || { echo "::error file=$path::$label failed"; fail=1; }
+              env "$env" tclsh "$path" || { echo "::error file=$path::$label failed"; fail=1; }
             else
               tclsh "$path" || { echo "::error file=$path::$label failed"; fail=1; }
             fi
