@@ -396,6 +396,25 @@ struct Tree {
 		return nullptr;
 	}
 
+	/// Why the reader (CodecCB2::treeLimits) would refuse this tree: a game
+	/// the writer must not write, or it could not be read back.
+	const char* limits() const {
+		constexpr size_t kMaxMainLinePlies = 1023, kMaxVariationsPerMove = 255;
+		size_t plies = 0;
+		for (auto n = nodes[0].firstChild; n != kNone; n = nodes[n].firstChild)
+			++plies;
+		if (plies > kMaxMainLinePlies)
+			return "main line longer than 1023 half-moves";
+		for (const auto& parent : nodes) {
+			size_t children = 0;
+			for (auto n = parent.firstChild; n != kNone; n = nodes[n].nextSibling)
+				++children;
+			if (children > kMaxVariationsPerMove + 1)
+				return "more than 255 variations on a move";
+		}
+		return nullptr;
+	}
+
 	/// The move words: each move, 0xfffd when an alternative to it
 	/// follows, its line to a 0xffff, then the alternative.
 	std::string words() const {
@@ -595,6 +614,8 @@ const char* Writer::add(const Game& game) {
 	}
 	Tree tree;
 	if (auto why = tree.addLine(0, game.movetree(), start, 0))
+		return why;
+	if (auto why = tree.limits())
 		return why;
 
 	// moves

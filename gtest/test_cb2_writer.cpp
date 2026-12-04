@@ -140,6 +140,25 @@ TEST(Test_CB2Writer, what_cannot_be_written_is_counted) {
 	EXPECT_NE(back[0].find("[%csl Ge4]"), std::string::npos);
 }
 
+TEST(Test_CB2Writer, a_game_the_reader_would_refuse_is_skipped) {
+	auto knights = [](int rounds) {
+		std::string pgn = "[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n\n";
+		for (int i = 1; i <= rounds; ++i)
+			pgn += std::to_string(i) + ".Nf3 Nf6 " + std::to_string(i + 1) + ".Ng1 Ng8 ";
+		return pgn + "*\n";
+	};
+	TempDir dir;
+	cb2::Writer w;
+	std::string why;
+	ASSERT_EQ(w.open(dir.file("out.2cbh"), why), OK) << why;
+	Game ok, tooLong;
+	parse(knights(255), ok); // 1020 plies
+	parse(knights(256), tooLong); // 1024 plies
+	EXPECT_EQ(w.add(ok), nullptr);
+	EXPECT_NE(w.add(tooLong), nullptr);
+	EXPECT_EQ(w.count(), 1u);
+}
+
 TEST(Test_CB2Writer, chess960_games_are_skipped) {
 	TempDir dir;
 	cb2::Writer w;
