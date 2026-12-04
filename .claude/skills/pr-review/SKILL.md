@@ -35,8 +35,9 @@ author to do work. Do not merge unless asked.
 4. Do your own pass over the riskiest parts of the diff, beyond the bots.
 5. Fix, adding a regression test to the matching harness in `tests/tcl/` when
    the logic is testable there; confirm the test fails without the fix.
-6. Run the relevant tests: commands are in `.github/workflows/tcl-tests.yml`
-   (`tclsh tests/tcl/<name>.tcl`). App/GUI harnesses (e.g.
+6. Run the relevant tests: the `tclsh` commands are the rows in
+   `tests/ci/harnesses.tsv`, and the Tk and app commands are the steps in
+   `.github/workflows/tcl-tests.yml`. App/GUI harnesses (e.g.
    `tests/woodpecker_gui.sh build/scidCommunity`) need a build:
    `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j`.
    CI's Tcl workflow may not run on fork PRs, so local runs matter.
