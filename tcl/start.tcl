@@ -840,13 +840,13 @@ proc ::update_menu_colors {menuPath bg fg activeBg activeFg disabledFg} {
   # a shade darker than the ttk root — and a menu created after the switch takes
   # those. Ask the database so an existing menu lands on the same colours.
   set opts [list \
-      -background [::themeOptionValue $menuPath background Menu $bg] \
-      -foreground [::themeOptionValue $menuPath foreground Menu $fg] \
-      -activebackground [::themeOptionValue $menuPath activeBackground Menu $activeBg] \
-      -activeforeground [::themeOptionValue $menuPath activeForeground Menu $activeFg] \
-      -disabledforeground [::themeOptionValue $menuPath disabledForeground Menu $disabledFg]]
+      -background [::themeOptionValue $menuPath background $bg] \
+      -foreground [::themeOptionValue $menuPath foreground $fg] \
+      -activebackground [::themeOptionValue $menuPath activeBackground $activeBg] \
+      -activeforeground [::themeOptionValue $menuPath activeForeground $activeFg] \
+      -disabledforeground [::themeOptionValue $menuPath disabledForeground $disabledFg]]
   # The indicator of a checkbutton or radiobutton entry is a colour of its own.
-  set selectColor [::themeOptionValue $menuPath selectColor Menu ""]
+  set selectColor [::themeOptionValue $menuPath selectColor ""]
   if {$selectColor ne ""} { lappend opts -selectcolor $selectColor }
   catch { $menuPath configure {*}$opts }
   set lastIndex [$menuPath index end]
@@ -916,8 +916,14 @@ proc ::themeScoreColor {bg} {
 # styleOption (interactive priority, above the *Text.* defaults) or directly.
 # The repaint of a widget already on screen has to apply the same value, or one
 # theme shows an open pane and a fresh one with two different rings.
-proc ::themeOptionValue {w optName cls fallback} {
-  if {[catch {set v [option get $w $optName $cls]}] || $v eq ""} {
+proc ::themeOptionValue {w optName fallback} {
+  # option get wants the option's resource class (HighlightBackground,
+  # Background, Foreground …), not the widget class, or a theme's class-pattern
+  # entry — sciddark registers *HighlightBackground — never matches.
+  set opt [string tolower $optName]
+  if {[catch {set spec [$w configure -$opt]}]} { return $fallback }
+  set rclass [lindex $spec 2]
+  if {[catch {set v [option get $w $opt $rclass]}] || $v eq ""} {
     return $fallback
   }
   return $v
@@ -976,7 +982,7 @@ proc ::themeRepaintWidget {child cls old new} {
         && [::themeSameColor [dict get $cur $tkOpt] [dict get $own $tkOpt]]} {
       # Ask the database: a theme's own entry for this class wins over the
       # derived colour, exactly as it would for a widget created now.
-      set v [::themeOptionValue $child $dbOpt $cls [dict get $new $dictKey]]
+      set v [::themeOptionValue $child $dbOpt [dict get $new $dictKey]]
       lappend opts -$tkOpt $v
       dict set record $tkOpt $v
     }

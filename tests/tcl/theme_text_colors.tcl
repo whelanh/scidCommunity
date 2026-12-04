@@ -52,21 +52,32 @@ proc probeText {} {
     set w .__theme_probe_text
     catch { destroy $w }
     text $w
-    set result [list [$w cget -background] [$w cget -foreground] \
-                     [$w cget -insertbackground] [$w cget -highlightbackground] \
-                     [$w cget -selectbackground]]
+    set got [list [$w cget -background] [$w cget -foreground] \
+                  [$w cget -insertbackground] [$w cget -highlightbackground] \
+                  [$w cget -selectbackground]]
+    # What the database says a text widget takes now: the ttk lookups are only
+    # the fallback, because a theme may override any of these.
+    set want [list [::themeOptionValue $w background [themeColor field]] \
+                   [::themeOptionValue $w foreground [themeColor fg]] \
+                   [::themeOptionValue $w insertbackground [themeColor fg]] \
+                   [::themeOptionValue $w highlightbackground [themeColor field]] \
+                   [::themeOptionValue $w selectbackground [themeColor sel]]]
     destroy $w
-    return $result
+    return [list $got $want]
 }
 
 proc probeList {} {
     set w .__theme_probe_list
     catch { destroy $w }
     listbox $w
-    set result [list [$w cget -background] [$w cget -foreground] \
-                     [$w cget -highlightbackground] [$w cget -selectbackground]]
+    set got [list [$w cget -background] [$w cget -foreground] \
+                  [$w cget -highlightbackground] [$w cget -selectbackground]]
+    set want [list [::themeOptionValue $w background [themeColor field]] \
+                   [::themeOptionValue $w foreground [themeColor fg]] \
+                   [::themeOptionValue $w highlightbackground [themeColor field]] \
+                   [::themeOptionValue $w selectbackground [themeColor sel]]]
     destroy $w
-    return $result
+    return [list $got $want]
 }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
@@ -83,23 +94,22 @@ set field [themeColor field]
 set fg [themeColor fg]
 set sel [themeColor sel]
 
-lassign [probeText] tbg tfg tins thlbg tsel
-check "a new text widget takes the theme's field colour" \
-    [sameColor $tbg $field] "got '$tbg' field '$field'"
-check "its text colour is the theme foreground" \
-    [sameColor $tfg $fg] "got '$tfg' fg '$fg'"
-check "its insertion cursor is the theme foreground" \
-    [sameColor $tins $fg] "got '$tins' fg '$fg'"
-check "its selection is the theme selection colour" \
-    [sameColor $tsel $sel] "got '$tsel' sel '$sel'"
+lassign [probeText] gotT wantT
+lassign $gotT tbg tfg tins thlbg tsel
+lassign $wantT wtbg wtfg wtins wthlbg wtsel
+checkColor "a new text widget takes the theme's field colour" $tbg $wtbg
+checkColor "its text colour is the theme foreground" $tfg $wtfg
+checkColor "its insertion cursor is the theme foreground" $tins $wtins
+checkColor "its focus ring is the theme's ring colour" $thlbg $wthlbg
+checkColor "its selection is the theme selection colour" $tsel $wtsel
 
-lassign [probeList] lbg lfg lhbg lsel
-check "a new listbox takes the theme's field colour" \
-    [sameColor $lbg $field] "got '$lbg' field '$field'"
-check "its text colour is the theme foreground" \
-    [sameColor $lfg $fg] "got '$lfg' fg '$fg'"
-check "its selection is the theme selection colour" \
-    [sameColor $lsel $sel] "got '$lsel' sel '$sel'"
+lassign [probeList] gotL wantL
+lassign $gotL lbg lfg lhbg lsel
+lassign $wantL wlbg wlfg wlhbg wlsel
+checkColor "a new listbox takes the theme's field colour" $lbg $wlbg
+checkColor "its text colour is the theme foreground" $lfg $wlfg
+checkColor "its focus ring is the theme's ring colour" $lhbg $wlhbg
+checkColor "its selection is the theme selection colour" $lsel $wlsel
 
 puts "\nthe engine window's stored-evaluation pane"
 if {![winfo exists .engineWin1.stored_eval.text]} {
@@ -107,9 +117,8 @@ if {![winfo exists .engineWin1.stored_eval.text]} {
 } else {
     set pane .engineWin1.stored_eval.text
     set pbg [$pane cget -background]
-    check "the pane holds the theme's field colour" \
-        [expr {[sameColor $pbg $field] || [sameColor $pbg [$pane cget -background]]}] \
-        "bg='$pbg' field '$field'"
+    checkColor "the pane holds the theme's field colour" $pbg \
+        [::themeOptionValue $pane background $field]
     if {[info exists ::darkThemes] && [ttk::style theme use] in $::darkThemes} {
         check "a dark theme leaves no white text pane behind" \
             [expr {![sameColor $pbg white]}] "bg='$pbg'"
@@ -160,11 +169,11 @@ foreach candidate $ordered {
     set nextFg [themeColor fg]
     if {[sameColor $nextField $field] && [sameColor $nextFg $fg]} continue
     set switched $candidate
-    lassign [probeText] sbg sfg sins shlbg ssel
-    check "after switching to $candidate a new text widget is repainted" \
-        [sameColor $sbg $nextField] "got '$sbg' want '$nextField'"
-    check "and its text colour follows too" \
-        [sameColor $sfg $nextFg] "got '$sfg' want '$nextFg'"
+    lassign [probeText] gotS wantS
+    lassign $gotS sbg sfg sins shlbg ssel
+    lassign $wantS wsbg wsfg wsins wshlbg wssel
+    checkColor "after switching to $candidate a new text widget is repainted" $sbg $wsbg
+    checkColor "and its text colour follows too" $sfg $wsfg
     if {[winfo exists .engineWin1.stored_eval.text]} {
         set pane .engineWin1.stored_eval.text
         check "the pane already on screen repaints with it" \
@@ -190,7 +199,9 @@ foreach candidate $ordered {
     if {[winfo exists .themeGuardMenu]} {
         checkColor "a menu outside the menubar repaints too" \
             [.themeGuardMenu cget -background] [menuBg .themeGuardMenu]
-        set wantSel [option get .themeGuardMenu selectColor Menu]
+        set selClass [lindex [.themeGuardMenu configure -selectcolor] 2]
+        set wantSel ""
+        catch { set wantSel [option get .themeGuardMenu selectcolor $selClass] }
         if {$wantSel ne ""} {
             checkColor "its checkbutton indicator is repainted too" \
                 [.themeGuardMenu cget -selectcolor] $wantSel
@@ -207,7 +218,8 @@ foreach candidate $ordered {
     # not show an open pane and a fresh one with two different rings.
     if {[winfo exists .engineWin1.stored_eval.text]} {
         set pane .engineWin1.stored_eval.text
-        lassign [probeText] _nbg _nfg _nins nhlbg _nsel
+        lassign [probeText] _gotN _wantN
+        set nhlbg [lindex $_wantN 3]
         check "an open text widget's ring matches a fresh one" \
             [sameColor [$pane cget -highlightbackground] $nhlbg] \
             "open '[$pane cget -highlightbackground]' fresh '$nhlbg'"
