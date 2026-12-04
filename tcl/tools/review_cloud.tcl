@@ -371,14 +371,17 @@ proc ::reviewcloud::query {handle fen variant mpv arrive} {
     set ::reviewcloud::pending($handle) [dict create \
         fen $fen mpv $mpv arrive $arrive]
     if {[catch {
-        ::lichess_eval::cloudEvalAsync $fen $variant $mpv \
-            [list ::reviewcloud::arrived $handle]
+        set th [::lichess_eval::cloudEvalAsync $fen $variant $mpv \
+            [list ::reviewcloud::arrived $handle]]
     } err]} {
         # The transport could not even be started: no cloud for this pass.
         unset -nocomplain ::reviewcloud::pending($handle)
         set ::reviewcloud::unusable 1
         return 0
     }
+    # What the transport handed back - a channel, or the handle of a
+    # worker-thread request - is kept so that giving up can release it.
+    dict set ::reviewcloud::pending($handle) transport $th
     return 1
 }
 
@@ -455,11 +458,14 @@ proc ::reviewcloud::giveUp {handle} {
     variable entries
     variable unusable
     set unusable 1
-    # A pipe that never reported back is still an open channel: closing it is
-    # what frees it, since the transport only cleans up on EOF or a read error
-    # that will not come. A handle that is already gone is left alone.
+    # The transport the request went out on: a pipe that never reported back is
+    # still an open channel, and a worker-thread request still holds its
+    # callback, so either way it is released here rather than left for an EOF
+    # that will not come.
     if {[info commands ::lichess_eval::cancel] ne ""} {
-        catch { ::lichess_eval::cancel $handle }
+        set th $handle
+        catch { set th [dict get $pending($handle) transport] }
+        catch { ::lichess_eval::cancel $th }
     }
     unset -nocomplain pending($handle)
     unset -nocomplain entries($handle)

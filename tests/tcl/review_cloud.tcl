@@ -789,6 +789,48 @@ checkEq "nothing is cached for it" [info exists ::reviewcloud::cache($probeKey)]
 checkEq "and the pass stops asking" $::reviewcloud::unusable 1
 rename ::reviewcloud::parse ""
 rename ::reviewcloud::parseReal ::reviewcloud::parse
+rename ::lichess_eval::cloudEvalAsync ""
+rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
+
+puts "\nthe pre-pass takes the shared worker-thread transport first"
+
+# sc_cloudEval is the path the navigation and stored evaluations use: a worker
+# thread, libcurl when the build has it, the platform client otherwise. When the
+# command is there the async query must go through it, not open a pipe. A stub
+# stands in for it here; the real one answers on the thread and posts the body
+# back as an event, which is what the callback below mirrors.
+set ::threadUrl ""
+set ::threadCb ""
+set ::threadReply ""
+proc ::testCloudReply {ok data err} { set ::threadReply [list $ok $data $err] }
+proc sc_cloudEval {url callback} {
+    set ::threadUrl $url
+    set ::threadCb $callback
+    return ""
+}
+set h [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
+checkEq "the worker thread was asked" [string match "cloud*" $h] 1
+checkEq "with the request url" [string match "*multiPv=3*" $::threadUrl] 1
+# The thread answers with the body only.
+set threadBody {{"pvs":[{"moves":"e2e4 e7e5"}]}}
+{*}$::threadCb $threadBody
+checkEq "the body arrives as the answer" [lindex $::threadReply 0] 1
+checkEq "and is handed on whole" [lindex $::threadReply 1] $threadBody
+
+# A request the pass walked away from is not delivered.
+set ::threadReply "untouched"
+set h2 [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
+set cb2 $::threadCb
+::lichess_eval::cancel $h2
+{*}$cb2 $threadBody
+checkEq "a late answer to an abandoned request is dropped" $::threadReply untouched
+
+# An empty body is the fetch failing, not an evaluation.
+set ::threadReply ""
+set h3 [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
+{*}$::threadCb ""
+checkEq "an empty body is a failure" [lindex $::threadReply 0] 0
+rename sc_cloudEval ""
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

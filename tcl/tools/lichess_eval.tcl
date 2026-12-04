@@ -15,6 +15,12 @@ namespace eval ::lichess_eval {
     variable refreshPending ""
     variable pendingFd ""
     variable queryBuf ""
+    # The worker-thread requests (sc_cloudEval): one callback per handle, so a
+    # reply for a request the pass walked away from is dropped rather than
+    # delivered to a position that has moved on.
+    variable threadSeq 0
+    variable threadReq
+    array set threadReq {}
     # The general async transport (cloudEvalAsync): one buffer and one callback
     # per channel, so a request from the review pass and one from the eval
     # window cannot overwrite each other.
@@ -156,8 +162,26 @@ proc ::lichess_eval::queryCloudEval {fen variant} {
 proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
     variable asyncBuf
     variable asyncReq
+    variable threadSeq
+    variable threadReq
     set urlFen [string map {" " "%20" "/" "%2F" "+" "%2B" "?" "%3F" "&" "%26" "=" "%3D" "#" "%23" "%" "%25"} $fen]
     set url "$::lichess_eval::apiUrl?fen=$urlFen&multiPv=$mpv&variant=$variant"
+
+    # The shared transport first: sc_cloudEval runs the fetch on a worker
+    # thread - libcurl when the build has it, the platform's own client
+    # otherwise - and posts the body back as an event. That is the same path
+    # the navigation and stored evaluations take, so the pre-pass pays no
+    # process spawn on the Tk thread and cannot be left waiting on a pipe
+    # that never answers. A build without the command takes the pipe below.
+    if {[llength [info commands sc_cloudEval]] > 0} {
+        incr threadSeq
+        set handle "cloud$threadSeq"
+        set threadReq($handle) [list $callback]
+        if {![catch {sc_cloudEval $url [list ::lichess_eval::onCloudEvalThread $handle]}]} {
+            return $handle
+        }
+        unset -nocomplain threadReq($handle)
+    }
 
     # Resolve curl before opening the pipe. A pipe to a program that is not
     # there is not reliably an error: on Windows Tcl a failed program leaves a
@@ -233,6 +257,23 @@ proc ::lichess_eval::onCloudEvalHttp {callback token} {
 # ::lichess_eval::onCloudEvalData
 #   Internal: accumulates one async cloud-eval reply and hands it to the caller's
 #   callback at EOF.
+# The worker thread's answer. It carries the body and not the status, so an
+# empty body is the fetch failing and anything else is the answer - the same
+# <ok> <data> <err> contract the pipe reports. An answer for a handle that was
+# abandoned is dropped: nobody is waiting for it.
+proc ::lichess_eval::onCloudEvalThread {handle body} {
+    variable threadReq
+    if {![info exists threadReq($handle)]} { return }
+    set callback $threadReq($handle)
+    unset threadReq($handle)
+    if {[string trim $body] eq ""} {
+        catch { {*}$callback 0 "" "the cloud eval reply did not arrive" }
+    } else {
+        catch { {*}$callback 1 $body "" }
+    }
+    return
+}
+
 # ::lichess_eval::cancel:
 #    Drops a request and its transport. A pipe whose program never answered has
 #    no EOF coming, so the readable-event path cannot clean it up: this is the
@@ -242,9 +283,17 @@ proc ::lichess_eval::onCloudEvalHttp {callback token} {
 #    close waits for the child, so a curl that is still running is released
 #    when its own --max-time expires; a program that never started is released
 #    at once.
-proc ::lichess_eval::cancel {fd} {
+proc ::lichess_eval::cancel {handle} {
     variable asyncBuf
     variable asyncReq
+    variable threadReq
+    # A worker-thread request has no channel to close: dropping its callback is
+    # what makes a late answer a reply nobody waits for.
+    if {[info exists threadReq($handle)]} {
+        unset threadReq($handle)
+        return
+    }
+    set fd $handle
     catch { fileevent $fd readable {} }
     unset -nocomplain asyncReq($fd)
     unset -nocomplain asyncBuf($fd)
