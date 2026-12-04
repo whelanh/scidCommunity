@@ -834,6 +834,7 @@ translate L LichessStudyNoChapters {Nu a fost creat niciun capitol.%s}
 translate L LichessStudyReports {Rapoarte Lichess: %s}
 
 translate L About {Despre}
+translate L AboutConfigDir {Directorul de configurare: %s}
 translate L Back {Înapoi}
 translate L Apply {Aplicați}
 translate L Browse {Răsfoiește}
@@ -1692,6 +1693,20 @@ translate L DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate L DBSelectSetClose {Close set}
 translate L DBSelectManyNewFilter {O căutare pe mai multe baze de date nu poate completa o singură listă de jocuri: alegeți o bază de date pentru o nouă listă sau căutați în filtrul propriu al fiecărei baze de date.}
+# ====== TODO To be translated ======
+translate L MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate L MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate L MergedNext {Next page}
+# ====== TODO To be translated ======
+translate L MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate L Number {Number}
+# ====== TODO To be translated ======
+translate L MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate L MergedOneList {One list by default}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
 translate L DBPresetHint {Precompletat din bazele de date selectate; editați numele pentru a salva oa doua presetare peste același set.}
 translate L DBPresetDelete {Ștergeți presetarea „%s”?}
@@ -2394,6 +2409,7 @@ translate L UndeleteGame {Anulați ștergerea jocului}
 translate L ResetSort {Resetează sortarea}
 translate L LayoutExists {Aspectul „%s” există deja.}
 translate L ConfirmDeleteLayout {Sigur doriți să ștergeți aspectul „%s”?}
+translate L NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate L ConfirmStripGames {Eliminați adnotările din %d jocuri selectate?}
 
 translate L ConvertNullMove {Convertiți mișcările nule în comentarii}

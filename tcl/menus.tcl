@@ -252,6 +252,12 @@ $m add checkbutton -label WindowsPGN -variable pgnWin -command ::pgn::OpenClose 
 $m add checkbutton -label OptionsWindowsShowGameInfo -variable showGameInfo -command ::toggleGameInfo
 $m add separator
 $m add command -label WindowsGList -command ::windows::gamelist::Open  -accelerator "Ctrl+L"
+# One list over the databases the last search used: the selection the selector
+# remembers, opened as a single ordered list.
+$m add command -label MergedListTitle -command ::merged::Open  -accelerator "Ctrl+Shift+L"
+# A search on several databases shows one merged list; this is the switch back
+# to a game list per database.
+$m add checkbutton -label MergedOneList -variable ::merged::openOnMultiSearch
 $m add checkbutton -label WindowsSwitcher -variable baseWin -accelerator "Ctrl+D" -command ::windows::switcher::Open
 $m add command -label ToolsCross -accelerator "Ctrl+Shift+X" -command ::crosstab::Open
 $m add checkbutton -label WindowsECO -accelerator "Ctrl+Shift+E" -variable ::windows::eco::isOpen -command {::windows::eco::OpenClose}

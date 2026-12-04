@@ -1034,11 +1034,11 @@ UI_res_t sc_base_player_elo(const scidBaseT& dbase, UI_handle_t ti, int argc,
  * A .si4 index starts with a fixed 182-byte header (magic, version, baseType,
  * numGames, autoLoad, description) - see CodecSCID4::readIndexHeader.
  * A .si5 index has no header at all: the game count is the file size divided by
- * the 56-byte record size, and the description is the last NAME_INFO entry of
- * the namebase. Both are read without opening the database, so the selector can
- * list a folder of databases without paying for their indexes.
+ * the 56-byte record size, and its extras (description, type) are NAME_INFO
+ * entries of the namebase. Both are read without opening the database, so the
+ * selector can list a folder of databases without paying for their indexes.
  */
-static std::string scid5_description(std::filesystem::path namebase) {
+static std::string scid5_info(std::filesystem::path namebase, std::string_view key) {
 	std::string desc;
 	Filebuf nb;
 	if (nb.open_path(namebase, FMODE_ReadOnly) != OK) return desc;
@@ -1066,7 +1066,6 @@ static std::string scid5_description(std::filesystem::path namebase) {
 			entry.resize(len);
 			if (nb.sgetn(entry.data(), len) != static_cast<std::streamsize>(len))
 				return desc;
-			constexpr std::string_view key = "description";
 			if (entry.size() >= key.size() &&
 			    entry.compare(0, key.size(), key) == 0)
 				desc = entry.substr(key.size());
@@ -1083,7 +1082,11 @@ static UI_res_t describe_closed_database(UI_handle_t ti, const char* filename) {
 	std::string ext = file.extension().string();
 	for (auto& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
 
-	UI_List res(3);
+	// type, games, description, icon: what the window needs to show a tile for a
+	// database it has not opened. The icon is the stored "type" extra - the icon
+	// the reader gave the database - or -1 when nothing is stored, so the caller
+	// can choose the default for the file's format.
+	UI_List res(4);
 	if (ext == ".si4") {
 		Filebuf idx;
 		if (auto err = idx.open_path(file, FMODE_ReadOnly); err != OK)
@@ -1096,7 +1099,7 @@ static UI_res_t describe_closed_database(UI_handle_t ti, const char* filename) {
 			return UI_Result(ti, ERROR_BadMagic);
 
 		idx.ReadTwoBytes();                  // version
-		idx.ReadFourBytes();                 // baseType
+		auto baseType = idx.ReadFourBytes();  // icon
 		auto numGames = idx.ReadThreeBytes();
 		idx.ReadThreeBytes();                // autoload
 		char desc[108] = {};
@@ -1106,6 +1109,7 @@ static UI_res_t describe_closed_database(UI_handle_t ti, const char* filename) {
 		res.push_back("Scid4");
 		res.push_back(static_cast<unsigned long long>(numGames));
 		res.push_back(std::string(desc, strnlen(desc, sizeof desc - 1)));
+		res.push_back(static_cast<long long>(baseType));
 		return UI_Result(ti, OK, res);
 	}
 
@@ -1118,10 +1122,12 @@ static UI_res_t describe_closed_database(UI_handle_t ti, const char* filename) {
 		constexpr std::streamoff entrySize = 56;
 		if (size % entrySize != 0) return UI_Result(ti, ERROR_Corrupt);
 
+		auto namebase = file.parent_path() / (file.stem().string() + ".sn5");
 		res.push_back("Scid5");
 		res.push_back(static_cast<unsigned long long>(size / entrySize));
-		res.push_back(scid5_description(file.parent_path() /
-		                                (file.stem().string() + ".sn5")));
+		res.push_back(scid5_info(namebase, "description"));
+		auto type = scid5_info(namebase, "type");
+		res.push_back(type.empty() ? -1LL : static_cast<long long>(strGetUnsigned(type.c_str())));
 		return UI_Result(ti, OK, res);
 	}
 

@@ -1,0 +1,125 @@
+# Harness inventory for the Tcl test jobs.
+#
+# Columns: job, interpreter, path, label, env (optional, NAME=VALUE).
+# The workflow validates this: a row may pick a fixed interpreter
+# (tclsh, wish, app, smoke) and a path under tests/, and nothing else, so
+# editing this file cannot introduce a command the job does not know.
+#   tclsh  -- tclsh <path>
+#   wish   -- xvfb-run -a wish <path>
+#   app    -- xvfb-run -a $PWD/AppDir/usr/bin/scidCommunity <path>
+#   smoke  -- xvfb-run -a tests/startup_smoke.sh $PWD/AppDir/usr/bin/scidCommunity
+#
+# Order matters: the jobs run their rows in this order.
+tcl-harnesses	tclsh	tests/tcl/startup_order.tcl	Startup source order	
+tcl-harnesses	tclsh	tests/tcl/subcommand_prefix.tcl	Subcommand abbreviations	
+tcl-harnesses	tclsh	tests/tcl/xfcc_eval.tcl	ICCF/LSS evaluate pass	
+tcl-harnesses	tclsh	tests/tcl/review_toolbar.tcl	Review toolbar icons	
+tcl-harnesses	tclsh	tests/tcl/comment_facts.tcl	Comment facts	
+tcl-harnesses	tclsh	tests/tcl/comment_colors.tcl	Comment colours	
+tcl-harnesses	tclsh	tests/tcl/move_labels.tcl	Move labels	
+tcl-harnesses	tclsh	tests/tcl/nag_refusal.tcl	Nag refusal	
+tcl-harnesses	tclsh	tests/tcl/language_catalogues.tcl	Language catalogues	
+tcl-harnesses	tclsh	tests/tcl/woodpecker_core.tcl	Woodpecker core	
+tcl-harnesses	tclsh	tests/tcl/woodpecker_eval.tcl	Woodpecker evaluation	
+tcl-harnesses	tclsh	tests/tcl/woodpecker_set.tcl	Woodpecker sets on disk	
+tcl-harnesses	tclsh	tests/tcl/repetition_alert.tcl	Repetition alert	
+tcl-harnesses	tclsh	tests/tcl/score_seed.tcl	Score seed	
+tcl-harnesses	tclsh	tests/tcl/game_review.tcl	Game review settings	
+tcl-harnesses	tclsh	tests/tcl/review_report.tcl	Review report	
+tcl-harnesses	tclsh	tests/tcl/perf_rating.tcl	Performance rating	
+tcl-harnesses	tclsh	tests/tcl/review_coach.tcl	Review coach facts	
+tcl-harnesses	tclsh	tests/tcl/review_prose.tcl	Review prose queue	
+tcl-harnesses	tclsh	tests/tcl/review_threat.tcl	Review threat probe	
+tcl-harnesses	tclsh	tests/tcl/review_transport.tcl	Review transport	
+tcl-harnesses	tclsh	tests/tcl/review_loop.tcl	Review loop	
+tcl-harnesses	tclsh	tests/tcl/epd_analysis.tcl	EPD result record	
+tcl-harnesses	tclsh	tests/tcl/epd_analysis_window.tcl	EPD analysis window	
+tcl-harnesses	tclsh	tests/tcl/batch_annotate.tcl	Batch annotate	
+tcl-harnesses	tclsh	tests/tcl/rapid_annotate.tcl	Rapid annotate	
+tcl-harnesses	tclsh	tests/tcl/finish_game.tcl	Finish game	
+tcl-harnesses	tclsh	tests/tcl/engine_limits.tcl	Engine preset limits	
+tcl-harnesses	tclsh	tests/tcl/engine_limits_dialog.tcl	Engine preset limits dialog	
+tcl-harnesses	tclsh	tests/tcl/xfcc_eval.tcl	XFCC evaluation	
+tcl-harnesses	tclsh	tests/tcl/engine_reply.tcl	Engine reply	
+tcl-harnesses	tclsh	tests/tcl/multicomp.tcl	Computer tournament	
+tcl-harnesses	tclsh	tests/tcl/review_driver.tcl	Review driver	
+tcl-harnesses	tclsh	tests/tcl/review_cloud.tcl	Review cloud pre-pass	
+tcl-harnesses	tclsh	tests/tcl/review_verify.tcl	Review verifier	
+tcl-harnesses	tclsh	tests/tcl/review_verify_engine.tcl	Review verifier engine	
+tcl-harnesses	tclsh	tests/tcl/review_marks.tcl	Review marks	
+tcl-harnesses	tclsh	tests/tcl/review_ui.tcl	Review UI	
+tcl-harnesses	tclsh	tests/tcl/review_progress_pane.tcl	Review progress pane	
+tcl-harnesses	tclsh	tests/tcl/licensing.tcl	Licensing	
+tcl-harnesses	tclsh	tests/tcl/engine_duplicate.tcl	Engine preset duplicate	
+tcl-harnesses	tclsh	tests/tcl/engine_window_slots.tcl	Engine window shortcuts	
+tcl-harnesses	tclsh	tests/tcl/analysis_doors.tcl	Analysis UI doors	
+tcl-harnesses	tclsh	tests/tcl/help_keys.tcl	Help keys	
+tcl-harnesses	tclsh	tests/tcl/training_menu.tcl	Training menu after the retirement	
+tcl-harnesses	tclsh	tests/tcl/engine_seed.tcl	Engine seed	
+tcl-harnesses	tclsh	tests/tcl/auto_comment_provider.tcl	Provider layer	
+tcl-harnesses	tclsh	tests/tcl/options_write.tcl	Options file save	
+tcl-harnesses	tclsh	tests/tcl/pgn_format_prefs.tcl	PGN format preferences reach the writer	
+tcl-harnesses	tclsh	tests/tcl/mask_autoload.tcl	Tree mask auto-load	
+tcl-harnesses	tclsh	tests/tcl/search_presets.tcl	Search presets	
+tcl-harnesses	tclsh	tests/tcl/searchsets.tcl	Search sets	
+tcl-harnesses	tclsh	tests/tcl/updatecheck_download.tcl	Update download	
+tcl-harnesses	tclsh	tests/tcl/tree_cancel_training.tcl	Tree cancel clears a pending training move	
+tcl-harnesses	tclsh	tests/tcl/lichess_puzzles.tcl	Lichess puzzles requests	
+tk-dialogs	wish	tests/tcl/auto_comment_dialogs.tcl	Auto Comment dialogs	
+tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles	
+tk-dialogs	wish	tests/tcl/searchsets_tk.tcl	Search sets tab	
+tk-dialogs	wish	tests/tcl/about_dialog.tcl	About dialog names the configuration directory	
+tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog	
+tk-dialogs	wish	tests/tcl/review_settings_dialog.tcl	Review Settings dialog	
+tk-dialogs	wish	tests/tcl/pgn_export_prefs_tk.tcl	PGN export preferences	
+tk-dialogs	wish	tests/tcl/engine_review_options_tk.tcl	Engine review pre-pass options	
+tk-dialogs	wish	tests/tcl/engine_limits_editor_tk.tcl	Engine preset limits editor	
+tk-dialogs	wish	tests/tcl/comment_default_color_tk.tcl	Comment default colour	
+tk-dialogs	wish	tests/tcl/comment_nags_tk.tcl	Comment annotation symbols	
+tk-dialogs	wish	tests/tcl/comment_infobar_tk.tcl	Comment Info Bar and palette	
+tk-dialogs	wish	tests/tcl/repetition_notice_tk.tcl	Repetition notice	
+tk-dialogs	wish	tests/tcl/htext_link_colors.tcl	Help text link colours	
+tk-dialogs	wish	tests/tcl/htext_icons.tcl	Help text icons	
+tk-dialogs	wish	tests/tcl/fixed_font.tcl	Fixed-width font guard	
+tk-dialogs	wish	tests/tcl/layout_windows.tcl	Window layout	
+tk-dialogs	wish	tests/tcl/hyprland_menus_tk.tcl	Menus under Hyprland	
+tk-dialogs	wish	tests/tcl/search_presets_tk.tcl	Search presets menu	
+tk-dialogs	wish	tests/tcl/dbselect_tk.tcl	Database selector window	
+tk-dialogs	wish	tests/tcl/engine_display_tk.tcl	Engine PV display	
+tk-dialogs	wish	tests/tcl/engine_options_dialog_tk.tcl	Engine options dialog	
+tk-dialogs	wish	tests/tcl/tactics_trainer.tcl	Tactics trainer	
+tk-dialogs	wish	tests/tcl/sergame_engine.tcl	Play versus Engine engine layer	
+tk-dialogs	wish	tests/tcl/sergame_ui.tcl	Play versus Engine window	
+tk-dialogs	wish	tests/tcl/finish_game_dialog.tcl	Finish Game dialog	
+tk-dialogs	wish	tests/tcl/review_progress_pane_tk.tcl	Review progress pane	
+tk-dialogs	wish	tests/tcl/lichess_study_tk.tcl	Lichess study	
+tk-dialogs	wish	tests/tcl/export_diagrams_tk.tcl	Export dialog diagrams	
+tk-dialogs	wish	tests/tcl/search_moves_tk.tcl	Moves search window	
+tk-dialogs	wish	tests/tcl/board_animation_tk.tcl	Board animation and redraw	
+tk-dialogs	wish	tests/tcl/board_image_tk.tcl	Board screenshot	
+tk-dialogs	wish	tests/tcl/search_cql_tk.tcl	CQL search window	
+tk-dialogs	wish	tests/tcl/base_switch_keys_tk.tcl	Ctrl+1..9 base switch on any key layout	
+startup-smoke	smoke	tests/startup_smoke.sh	Start with a clean profile	STARTUP_SMOKE_SECONDS=10
+startup-smoke	app	tests/tcl/game_info_comment.tcl	Game Info comment markup	
+startup-smoke	app	tests/tcl/name_editor_wildcard.tcl	Name Editor wildcards	
+startup-smoke	app	tests/tcl/import_nodup_link.tcl	Import updates an online game by Link	
+startup-smoke	app	tests/tcl/pgn_column_export.tcl	Column PGN export conforms to the export format	
+startup-smoke	app	tests/tcl/cb2_import.tcl	Import ChessBase databases	
+startup-smoke	app	tests/tcl/book_remove_play.tcl	Remove Move deletes the move	
+startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and notice	
+startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal	
+startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game	
+startup-smoke	app	tests/tcl/search_moves.tcl	Move sequence search	
+startup-smoke	app	tests/tcl/search_all_databases.tcl	Search all open databases	
+startup-smoke	app	tests/tcl/dbselect.tcl	Database selector (model)	
+startup-smoke	app	tests/tcl/board_image_scid.tcl	Board screenshot from real game data	
+startup-smoke	app	tests/tcl/ply_refresh_guards.tcl	Per-ply refresh skips unchanged work	
+startup-smoke	app	tests/cql/check.tcl	CQL engine checks	
+startup-smoke	app	tests/tcl/search_cql.tcl	CQL search	
+startup-smoke	app	tests/tcl/search_cql_kit.tcl	CQL building blocks	
+startup-smoke	app	tests/tcl/search_cql_unreadable.tcl	CQL search over an unreadable game	
+startup-smoke	app	tests/tcl/help_cql_examples.tcl	CQL help page examples	
+startup-smoke	app	tests/tcl/mergedlist.tcl	Merged list (model)	
+startup-smoke	app	tests/tcl/merged_window.tcl	Merged list (window)	
+startup-smoke	app	tests/tcl/search_sets_app.tcl	Search sets (app)	
+startup-smoke	app	tests/tcl/theme_text_colors.tcl	Classic text widgets follow the theme	

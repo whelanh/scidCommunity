@@ -793,6 +793,7 @@ translate Z LichessStudyNoChapters {Hakuna sura iliyoundwa.%s}
 translate Z LichessStudyReports {Lichess anaripoti: %s}
 
 translate Z About {Kuhusu}
+translate Z AboutConfigDir {Saraka ya usanidi: %s}
 translate Z Back {Nyuma}
 translate Z Apply {Tumia}
 translate Z Browse {Vinjari}
@@ -1651,6 +1652,20 @@ translate Z DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate Z DBSelectSetClose {Close set}
 translate Z DBSelectManyNewFilter {Utafutaji kwenye hifadhidata kadhaa hauwezi kujaza orodha moja ya mchezo: chagua hifadhidata moja kwa orodha mpya, au tafuta kwenye kichujio cha kila hifadhidata.}
+# ====== TODO To be translated ======
+translate Z MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate Z MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate Z MergedNext {Next page}
+# ====== TODO To be translated ======
+translate Z MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate Z Number {Number}
+# ====== TODO To be translated ======
+translate Z MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate Z MergedOneList {One list by default}
 translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
 translate Z DBPresetHint {Imejazwa awali kutoka kwa hifadhidata zilizochaguliwa; hariri jina ili kuhifadhi uwekaji awali wa pili juu ya seti sawa.}
 translate Z DBPresetDelete {Ungependa kufuta "%s" iliyowekwa mapema?}
@@ -2353,6 +2368,7 @@ translate Z UndeleteGame {Ondoa mchezo}
 translate Z ResetSort {Weka upya kupanga}
 translate Z LayoutExists {Muundo '%s' tayari upo.}
 translate Z ConfirmDeleteLayout {Je, una uhakika unataka kufuta mpangilio wa '%s'?}
+translate Z NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate Z ConfirmStripGames {Ungependa kufuta vidokezo kutoka michezo %d iliyochaguliwa?}
 
 translate Z ConvertNullMove {Badilisha miondoko batili kuwa maoni}

@@ -794,6 +794,7 @@ translate V LichessStudyNoChapters {לא נוצר פרק.%s}
 translate V LichessStudyReports {דיווחי ליצ'ס: %s}
 
 translate V About {אוֹדוֹת}
+translate V AboutConfigDir {תיקיית הגדרות: %s}
 translate V Back {בְּחֲזָרָה}
 translate V Apply {לִפְנוֹת}
 translate V Browse {לְדַפדֵף}
@@ -1652,6 +1653,20 @@ translate V DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate V DBSelectSetClose {Close set}
 translate V DBSelectManyNewFilter {חיפוש במספר מסדי נתונים לא יכול למלא רשימת משחק אחת: בחר מסד נתונים אחד לרשימה חדשה, או חפש במסנן משלו של כל מסד נתונים.}
+# ====== TODO To be translated ======
+translate V MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate V MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate V MergedNext {Next page}
+# ====== TODO To be translated ======
+translate V MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate V Number {Number}
+# ====== TODO To be translated ======
+translate V MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate V MergedOneList {One list by default}
 translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
 translate V DBPresetHint {מילוי מראש ממאגרי המידע שנבחרו; ערוך את השם כדי לשמור הגדרה שנייה מראש על אותה קבוצה.}
 translate V DBPresetDelete {האם למחוק את הקביעה המוגדרת מראש "%s"?}
@@ -2354,6 +2369,7 @@ translate V UndeleteGame {בטל מחיקת משחק}
 translate V ResetSort {אפס מיון}
 translate V LayoutExists {הפריסה '%s' כבר קיימת.}
 translate V ConfirmDeleteLayout {האם אתה בטוח שברצונך למחוק את הפריסה '%s'?}
+translate V NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate V ConfirmStripGames {להסיר הערות מ-%d משחקים נבחרים?}
 
 translate V ConvertNullMove {המר מהלכים אפסים להערות}

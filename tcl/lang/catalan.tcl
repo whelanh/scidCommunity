@@ -816,6 +816,7 @@ translate K LichessStudyNoChapters {No s'ha creat cap capítol.%s}
 translate K LichessStudyReports {Informes de Lichess: %s}
 
 translate K About {Sobre}
+translate K AboutConfigDir {Directori de configuració: %s}
 translate K Back {Enrera}
 translate K Apply {Aplicar}
 translate K Browse {Mirar}
@@ -1686,6 +1687,20 @@ translate K DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate K DBSelectSetClose {Close set}
 translate K DBSelectManyNewFilter {Una cerca en diverses bases de dades no pot omplir una llista de jocs: escolliu una base de dades per a una llista nova o cerqueu al filtre de cada base de dades.}
+# ====== TODO To be translated ======
+translate K MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate K MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate K MergedNext {Next page}
+# ====== TODO To be translated ======
+translate K MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate K Number {Number}
+# ====== TODO To be translated ======
+translate K MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate K MergedOneList {One list by default}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
 translate K DBPresetHint {Preemplenat de les bases de dades seleccionades; editeu el nom per desar un segon preajust al mateix conjunt.}
 translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}
@@ -2397,6 +2412,7 @@ translate K UndeleteGame {Desfés esborrar partida}
 translate K ResetSort {Neteja criteri d'ordre}
 translate K LayoutExists {El disseny '%s' ja existeix.}
 translate K ConfirmDeleteLayout {Esteu segur que voleu suprimir el disseny '%s'?}
+translate K NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate K ConfirmStripGames {Eliminar les anotacions de %d jocs seleccionats?}
 
 translate K ConvertNullMove {Converteix jugades nul·les en comentaris}

@@ -833,6 +833,7 @@ translate E LichessStudyNoChapters {No chapter was created.%s}
 translate E LichessStudyReports {Lichess reports: %s}
 
 translate E About {About}
+translate E AboutConfigDir {Configuration directory: %s}
 translate E Back {Back}
 translate E Apply {Apply}
 translate E Browse {Browse}
@@ -1697,6 +1698,20 @@ translate E DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate E DBSelectSetClose {Close set}
 translate E DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
+# ====== TODO To be translated ======
+translate E MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate E MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate E MergedNext {Next page}
+# ====== TODO To be translated ======
+translate E MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate E Number {Number}
+# ====== TODO To be translated ======
+translate E MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate E MergedOneList {One list by default}
 translate E DBPresetReplace {A preset with this name exists — Save replaces it.}
 translate E DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
 translate E DBPresetDelete {Delete the preset "%s"?}
@@ -2407,6 +2422,7 @@ translate E UndeleteGame {Undelete game}
 translate E ResetSort {Reset sort}
 translate E LayoutExists {Layout '%s' already exists.}
 translate E ConfirmDeleteLayout {Are you sure you want to delete the layout '%s'?}
+translate E NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate E ConfirmStripGames {Strip annotations from %d selected game(s)?}
 
 translate E ConvertNullMove {Convert null moves to comments}

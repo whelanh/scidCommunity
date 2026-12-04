@@ -797,6 +797,7 @@ translate T LichessStudyNoChapters {Hiçbir bölüm oluşturulmadı.%s}
 translate T LichessStudyReports {Lichess şunu bildirir: %s}
 
 translate T About {Hakkında}
+translate T AboutConfigDir {Yapılandırma dizini: %s}
 translate T Back {Geri}
 translate T Apply {Uygula}
 translate T Browse {Göz at}
@@ -1655,6 +1656,20 @@ translate T DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate T DBSelectSetClose {Close set}
 translate T DBSelectManyNewFilter {Birkaç veritabanında yapılan arama, bir oyun listesini dolduramaz: yeni bir liste için bir veritabanı seçin veya her veritabanının kendi filtresinde arama yapın.}
+# ====== TODO To be translated ======
+translate T MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate T MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate T MergedNext {Next page}
+# ====== TODO To be translated ======
+translate T MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate T Number {Number}
+# ====== TODO To be translated ======
+translate T MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate T MergedOneList {One list by default}
 translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
 translate T DBPresetHint {Seçilen veritabanlarından önceden doldurulmuş; aynı setin üzerine ikinci bir ön ayarı kaydetmek için adı düzenleyin.}
 translate T DBPresetDelete {"%s" ön ayarı silinsin mi?}
@@ -2357,6 +2372,7 @@ translate T UndeleteGame {Oyunun silinmesini geri al}
 translate T ResetSort {Sıralamayı sıfırla}
 translate T LayoutExists {'%s' düzeni zaten mevcut.}
 translate T ConfirmDeleteLayout {'%s' düzenini silmek istediğinizden emin misiniz?}
+translate T NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate T ConfirmStripGames {Seçili %d oyundaki ek açıklamalar kaldırılsın mı?}
 
 translate T ConvertNullMove {Boş hareketleri yorumlara dönüştürün}

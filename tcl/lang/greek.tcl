@@ -825,6 +825,7 @@ translate G LichessStudyNoChapters {Δεν δημιουργήθηκε κανέν
 translate G LichessStudyReports {Η Lichess αναφέρει: %s}
 
 translate G About {Για}
+translate G AboutConfigDir {Κατάλογος διαμόρφωσης: %s}
 translate G Back {Πίσω}
 translate G Apply {Εφαρμογή}
 translate G Browse {Αναζήτηση}
@@ -1690,6 +1691,20 @@ translate G DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate G DBSelectSetClose {Close set}
 translate G DBSelectManyNewFilter {Μια αναζήτηση σε πολλές βάσεις δεδομένων δεν μπορεί να γεμίσει μια λίστα παιχνιδιών: επιλέξτε μια βάση δεδομένων για μια νέα λίστα ή πραγματοποιήστε αναζήτηση στο φίλτρο κάθε βάσης δεδομένων.}
+# ====== TODO To be translated ======
+translate G MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate G MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate G MergedNext {Next page}
+# ====== TODO To be translated ======
+translate G MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate G Number {Number}
+# ====== TODO To be translated ======
+translate G MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate G MergedOneList {One list by default}
 translate G DBPresetReplace {Υπάρχει μια προεπιλογή με αυτό το όνομα — την αντικαθιστά η Αποθήκευση.}
 translate G DBPresetHint {Προσυμπληρωμένο από τις επιλεγμένες βάσεις δεδομένων. επεξεργαστείτε το όνομα για να αποθηκεύσετε μια δεύτερη προεπιλογή στο ίδιο σύνολο.}
 translate G DBPresetDelete {Διαγραφή της προεπιλογής "%s";}
@@ -2402,6 +2417,7 @@ translate G UndeleteGame {Αναίρεση διαγραφής παιχνιδιο
 translate G ResetSort {Επαναφορά ταξινόμησης}
 translate G LayoutExists {Η διάταξη '%s' υπάρχει ήδη.}
 translate G ConfirmDeleteLayout {Είστε βέβαιοι ότι θέλετε να διαγράψετε τη διάταξη '%s';}
+translate G NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate G ConfirmStripGames {Αφαίρεση σχολιασμών από %d επιλεγμένα παιχνίδια;}
 
 translate G ConvertNullMove {Μετατροπή μηδενικών κινήσεων σε σχόλια}

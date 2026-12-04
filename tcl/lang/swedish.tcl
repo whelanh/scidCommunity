@@ -804,6 +804,7 @@ translate W LichessStudyNoChapters {Inget kapitel skapades.%s}
 translate W LichessStudyReports {Lichess rapporter: %s}
 
 translate W About {Om}
+translate W AboutConfigDir {Konfigurationskatalog: %s}
 translate W Back {Tillbaka}
 translate W Apply {Tillämpa}
 translate W Browse {Bläddra}
@@ -1669,6 +1670,20 @@ translate W DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate W DBSelectSetClose {Close set}
 translate W DBSelectManyNewFilter {En sökning på flera databaser kan inte fylla en spellista: välj en databas för en ny lista, eller sök i varje databas eget filter.}
+# ====== TODO To be translated ======
+translate W MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate W MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate W MergedNext {Next page}
+# ====== TODO To be translated ======
+translate W MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate W Number {Number}
+# ====== TODO To be translated ======
+translate W MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate W MergedOneList {One list by default}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
 translate W DBPresetHint {Förfylld från de valda databaserna; redigera namnet för att spara en andra förinställning över samma uppsättning.}
 translate W DBPresetDelete {Ta bort förinställningen "%s"?}
@@ -2381,6 +2396,7 @@ translate W UndeleteGame {Återställ spel}
 translate W ResetSort {Återställ sortering}
 translate W LayoutExists {Layouten '%s' finns redan.}
 translate W ConfirmDeleteLayout {Är du säker på att du vill ta bort layouten '%s'?}
+translate W NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate W ConfirmStripGames {Vill du ta bort kommentarer och varianter från %d valda spel?}
 
 translate W ConvertNullMove {Konvertera null-drag till kommentarer}

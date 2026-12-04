@@ -802,6 +802,7 @@ translate B LichessStudyNoChapters {Nenhum capítulo foi criado.%s}
 translate B LichessStudyReports {Lichess relatórios: %s}
 
 translate B About {Sobre}
+translate B AboutConfigDir {Diretório de configuração: %s}
 translate B Back {Voltar}
 translate B Apply {Aplicar}
 translate B Browse {Navegar} 
@@ -1671,6 +1672,20 @@ translate B DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate B DBSelectSetClose {Close set}
 translate B DBSelectManyNewFilter {Uma pesquisa em vários bancos de dados não pode preencher uma lista de jogos: escolha um banco de dados para uma nova lista ou pesquise no próprio filtro de cada banco de dados.}
+# ====== TODO To be translated ======
+translate B MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate B MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate B MergedNext {Next page}
+# ====== TODO To be translated ======
+translate B MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate B Number {Number}
+# ====== TODO To be translated ======
+translate B MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate B MergedOneList {One list by default}
 translate B DBPresetReplace {Existe uma predefinição com este nome — Salvar a substitui.}
 translate B DBPresetHint {Pré-preenchido a partir dos bancos de dados selecionados; edite o nome para salvar uma segunda predefinição no mesmo conjunto.}
 translate B DBPresetDelete {Excluir a predefinição "%s"?}
@@ -2383,6 +2398,7 @@ translate B UndeleteGame {Recuperar jogo deletado}
 translate B ResetSort {Reiniciar ordenação}
 translate B LayoutExists {O layout '%s' já existe.}
 translate B ConfirmDeleteLayout {Tem certeza de que deseja excluir o layout '%s'?}
+translate B NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate B ConfirmStripGames {Remover anotações de %d jogos selecionados?}
 
 translate B ConvertNullMove {Converter movimentos nulos para comentários}

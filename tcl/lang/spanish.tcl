@@ -834,6 +834,7 @@ translate S LichessStudyNoChapters {No se creó ningún capítulo.%s}
 translate S LichessStudyReports {Lichess informa: %s}
 
 translate S About {Acerca de}
+translate S AboutConfigDir {Directorio de configuración: %s}
 translate S Back {Atrás}
 translate S Apply {Aplicar}
 translate S Browse {Hojear}
@@ -1717,6 +1718,20 @@ translate S DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate S DBSelectSetClose {Close set}
 translate S DBSelectManyNewFilter {Una búsqueda en varias bases de datos no puede llenar una lista de juegos: elija una base de datos para una nueva lista o busque en el filtro propio de cada base de datos.}
+# ====== TODO To be translated ======
+translate S MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate S MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate S MergedNext {Next page}
+# ====== TODO To be translated ======
+translate S MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate S Number {Number}
+# ====== TODO To be translated ======
+translate S MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate S MergedOneList {One list by default}
 translate S DBPresetReplace {Existe un ajuste preestablecido con este nombre; Guardar lo reemplaza.}
 translate S DBPresetHint {Precargado de las bases de datos seleccionadas; edite el nombre para guardar un segundo ajuste preestablecido sobre el mismo conjunto.}
 translate S DBPresetDelete {¿Eliminar el preajuste "%s"?}
@@ -2428,6 +2443,7 @@ translate S UndeleteGame {Recuperar juego}
 translate S ResetSort {Restablecer clasificación}
 translate S LayoutExists {El diseño '%s' ya existe.}
 translate S ConfirmDeleteLayout {¿Está seguro de que desea eliminar el diseño '%s'?}
+translate S NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate S ConfirmStripGames {¿Quitar anotaciones de %d partidas seleccionadas?}
 
 translate S ConvertNullMove {Convertir movimientos nulos en comentarios}

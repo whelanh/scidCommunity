@@ -793,6 +793,7 @@ translate b LichessStudyNoChapters {কোনো অধ্যায় তৈর
 translate b LichessStudyReports {লিচেস রিপোর্ট: %s}
 
 translate b About {সম্পর্কে}
+translate b AboutConfigDir {কনফিগারেশন ডিরেক্টরি: %s}
 translate b Back {ফিরে}
 translate b Apply {প্রয়োগ করুন}
 translate b Browse {ব্রাউজ করুন}
@@ -1651,6 +1652,20 @@ translate b DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate b DBSelectSetClose {Close set}
 translate b DBSelectManyNewFilter {একাধিক ডাটাবেসের অনুসন্ধান একটি গেম তালিকা পূরণ করতে পারে না: একটি নতুন তালিকার জন্য একটি ডাটাবেস চয়ন করুন বা প্রতিটি ডাটাবেসের নিজস্ব ফিল্টারে অনুসন্ধান করুন।}
+# ====== TODO To be translated ======
+translate b MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate b MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate b MergedNext {Next page}
+# ====== TODO To be translated ======
+translate b MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate b Number {Number}
+# ====== TODO To be translated ======
+translate b MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate b MergedOneList {One list by default}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
 translate b DBPresetHint {নির্বাচিত ডাটাবেস থেকে প্রিফিল করা হয়েছে; একই সেটে দ্বিতীয় প্রিসেট সংরক্ষণ করতে নাম সম্পাদনা করুন।}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}
@@ -2353,6 +2368,7 @@ translate b UndeleteGame {খেলা অপসারণ}
 translate b ResetSort {সাজানোর রিসেট করুন}
 translate b LayoutExists {লেআউট '%s' ইতিমধ্যেই বিদ্যমান।}
 translate b ConfirmDeleteLayout {আপনি কি '%s' লেআউট মুছে ফেলার বিষয়ে নিশ্চিত?}
+translate b NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate b ConfirmStripGames {%dটি নির্বাচিত গেমগুলি থেকে স্ট্রিপ টীকা?}
 
 translate b ConvertNullMove {নাল চালগুলিকে মন্তব্যে রূপান্তর করুন}

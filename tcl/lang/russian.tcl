@@ -800,6 +800,7 @@ translate R LichessStudyNoChapters {Глава не была создана.%s}
 translate R LichessStudyReports {Lichess сообщает: %s}
 
 translate R About {О}
+translate R AboutConfigDir {Каталог конфигурации: %s}
 translate R Back {Назад}
 translate R Apply {Применять}
 translate R Browse {Просмотр}
@@ -1665,6 +1666,20 @@ translate R DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate R DBSelectSetClose {Close set}
 translate R DBSelectManyNewFilter {Поиск по нескольким базам данных не может заполнить один список игр: выберите одну базу данных для нового списка или выполните поиск по собственному фильтру каждой базы данных.}
+# ====== TODO To be translated ======
+translate R MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate R MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate R MergedNext {Next page}
+# ====== TODO To be translated ======
+translate R MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate R Number {Number}
+# ====== TODO To be translated ======
+translate R MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate R MergedOneList {One list by default}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
 translate R DBPresetHint {Предварительно заполнено из выбранных баз данных; отредактируйте имя, чтобы сохранить второй пресет в том же наборе.}
 translate R DBPresetDelete {Удалить пресет "%s"?}
@@ -2377,6 +2392,7 @@ translate R UndeleteGame {Отменить удаление игры}
 translate R ResetSort {Сбросить сортировку}
 translate R LayoutExists {Макет «%s» уже существует.}
 translate R ConfirmDeleteLayout {Вы уверены, что хотите удалить макет «%s»?}
+translate R NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate R ConfirmStripGames {Удалить аннотации из %d выбранных игр?}
 
 translate R ConvertNullMove {Преобразовать пустые ходы в комментарии}

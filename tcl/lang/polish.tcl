@@ -833,6 +833,7 @@ translate P LichessStudyNoChapters {Nie utworzono żadnego rozdziału.%s}
 translate P LichessStudyReports {Raporty Lichess: %s}
 
 translate P About {O programie}
+translate P AboutConfigDir {Katalog konfiguracyjny: %s}
 translate P Back {Wstecz}
 translate P Apply {Zastosuj}
 translate P Browse {Przeglądaj}
@@ -1697,6 +1698,20 @@ translate P DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate P DBSelectSetClose {Close set}
 translate P DBSelectManyNewFilter {Przeszukiwanie kilku baz danych nie może wypełnić jednej listy gier: wybierz jedną bazę danych dla nowej listy lub przeszukaj własny filtr każdej bazy danych.}
+# ====== TODO To be translated ======
+translate P MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate P MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate P MergedNext {Next page}
+# ====== TODO To be translated ======
+translate P MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate P Number {Number}
+# ====== TODO To be translated ======
+translate P MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate P MergedOneList {One list by default}
 translate P DBPresetReplace {Preset o tej nazwie istnieje — Zapisz go zastępuje.}
 translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; zmień nazwę, aby zapisać drugie ustawienie wstępne w tym samym zestawie.}
 translate P DBPresetDelete {Usuń ustawienie wstępne”%s„?}
@@ -2407,6 +2422,7 @@ translate P UndeleteGame {Przywróć partię}
 translate P ResetSort {Zresetuj sortowanie}
 translate P LayoutExists {Układ '%s' już istnieje.}
 translate P ConfirmDeleteLayout {Czy na pewno chcesz usunąć układ '%s'?}
+translate P NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate P ConfirmStripGames {Usunąć adnotacje z %d wybranych partii?}
 
 translate P ConvertNullMove {Zamień posunięcia zerowe na komentarze}

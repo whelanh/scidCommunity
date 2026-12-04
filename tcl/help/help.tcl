@@ -858,7 +858,8 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>Hints</menu>: Opens the hints page.</li>
   <li><menu>Contact</menu>: Opens the contact information page.</li>
   <li><menu>Tip of the Day</menu>: Shows the tip of the day window.</li>
-  <li><menu>About</menu>: Shows information about scidCommunity.</li>
+  <li><menu>About</menu>: Shows information about scidCommunity, including
+  the configuration directory it is running from.</li>
   </ul>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
@@ -1108,6 +1109,30 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   game per source database while they are open - closing one is how that memory
   is returned. What is saved for another session is a preset: a selection, and a
   search stack, stored under a name and applicable to any databases.
+
+  <h3><name MergedGameList>One list over several databases</name></h3>
+  <p>
+  <b>Windows &gt; Merged game list</b> opens a single list over the databases
+  your last search used. Each database keeps its own filter, and the list is one
+  ordered view of them: rows carry the database they come from, and opening a
+  game loads it from that database, not from whichever one happens to be
+  current. Clicking a sortable heading (White, Black, either Rating, Result,
+  Moves, Date or Event) orders the whole list by it, across databases.
+  </p>
+  <p>
+  The list is assembled a page at a time from each database's own sorted list,
+  so a page costs the same near the end of a large database as at its start, and
+  nothing is copied. Databases that are not open are opened when the window
+  opens. The Database and Number headings do not sort, and neither does country,
+  which a merged row does not carry.
+  </p>
+  <p>
+  A search that runs on more than one database shows its result here instead of
+  opening a game list for each of them. That is the default; turning off
+  <b>Windows &gt; One list by default</b> gets a game list per database again.
+  Right-clicking a row offers loading it, copying the selected games as PGN to
+  the clipboard, exporting them to a file, and deleting or undeleting them - each
+  in the database that row came from, never in whichever database is current.
   </p>
 
   <h3><name AllDatabases>Choosing the databases to search</name></h3>
@@ -1752,6 +1777,18 @@ set helpText(Switcher) {<h1>The Database Switcher window</h1>
   with a yellow background.
   </p>
   <p>
+  The window has a tile for every database you can reach: the open ones,
+  then every database file in the databases folder that is not open yet. A tile
+  is a card that names the database as the database names itself, shows the
+  icon it was given, and carries the format it is stored in at its right edge -
+  <b>SI4</b>, <b>SI5</b> or <b>PGN</b> - so two databases with the same name can
+  be told apart even before either is open. A database that is not open shows
+  the word <b>Not open</b> instead of the game count, and a single click on it
+  opens that database and makes it current, so a database can be opened without
+  going through the <menu>File</menu> menu. A database that is open is not
+  repeated as a folder tile.
+  </p>
+  <p>
   You can open the database switcher window from the <menu>Windows</menu> menu,
   or by its shortcut key: <b>Control+D</b>.
   </p>
@@ -1769,6 +1806,8 @@ set helpText(Switcher) {<h1>The Database Switcher window</h1>
   reset its <a Searches Filter>filter</a>. You can also use this menu to
   change the orientation of the window (to arrange the database slots
   vertically or horizontally) which is useful for smaller screens.
+  On a tile of a database that is not open the menu offers to open it, as a
+  database or directly as a <a Tree>tree window</a>.
   </p>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>

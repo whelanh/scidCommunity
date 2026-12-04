@@ -805,6 +805,7 @@ translate F LichessStudyNoChapters {Aucun chapitre n'a été créé.%s}
 translate F LichessStudyReports {Rapports de lichess : %s}
 
 translate F About {À propos}
+translate F AboutConfigDir {Répertoire de configuration: %s}
 translate F Back {Retour}
 translate F Apply {Appliquer}
 translate F Browse {Parcourir}
@@ -1657,6 +1658,20 @@ translate F DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate F DBSelectSetClose {Close set}
 translate F DBSelectManyNewFilter {Une recherche sur plusieurs bases de données ne peut pas remplir une seule liste de jeux : choisissez une base de données pour une nouvelle liste, ou effectuez une recherche dans le filtre propre à chaque base de données.}
+# ====== TODO To be translated ======
+translate F MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate F MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate F MergedNext {Next page}
+# ====== TODO To be translated ======
+translate F MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate F Number {Number}
+# ====== TODO To be translated ======
+translate F MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate F MergedOneList {One list by default}
 translate F DBPresetReplace {Un préréglage portant ce nom existe — Enregistrer le remplace.}
 translate F DBPresetHint {Pré-rempli à partir des bases de données sélectionnées ; modifiez le nom pour enregistrer un deuxième préréglage sur le même ensemble.}
 translate F DBPresetDelete {Supprimer le préréglage "%s" ?}
@@ -2355,6 +2370,7 @@ translate F UndeleteGame {Restaurer la partie}
 translate F ResetSort {Réinitialiser le tri}
 translate F LayoutExists {La mise en page '%s' existe déjà.}
 translate F ConfirmDeleteLayout {Êtes-vous sûr de vouloir supprimer la mise en page '%s' ?}
+translate F NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate F ConfirmStripGames {Supprimer les annotations de %d partie(s) sélectionnée(s) ?}
 
 translate F ConvertNullMove {Convertir les coups nuls en commentaires}

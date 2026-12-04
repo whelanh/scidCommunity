@@ -794,6 +794,7 @@ translate Q LichessStudyNoChapters {Жоден розділ не створен�
 translate Q LichessStudyReports {Lichess повідомляє: %s}
 
 translate Q About {про}
+translate Q AboutConfigDir {Каталог конфігурації: %s}
 translate Q Back {Назад}
 translate Q Apply {Застосувати}
 translate Q Browse {Огляд}
@@ -1652,6 +1653,20 @@ translate Q DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate Q DBSelectSetClose {Close set}
 translate Q DBSelectManyNewFilter {Пошук у кількох базах даних не може заповнити один список ігор: виберіть одну базу даних для нового списку або шукайте у власному фільтрі кожної бази даних.}
+# ====== TODO To be translated ======
+translate Q MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate Q MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate Q MergedNext {Next page}
+# ====== TODO To be translated ======
+translate Q MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate Q Number {Number}
+# ====== TODO To be translated ======
+translate Q MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate Q MergedOneList {One list by default}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
 translate Q DBPresetHint {Попередньо заповнені з вибраних баз даних; відредагуйте ім’я, щоб зберегти другий стиль замість того самого набору.}
 translate Q DBPresetDelete {Видалити стиль "%s"?}
@@ -2354,6 +2369,7 @@ translate Q UndeleteGame {Відновити гру}
 translate Q ResetSort {Скинути сортування}
 translate Q LayoutExists {Макет "%s" вже існує.}
 translate Q ConfirmDeleteLayout {Ви впевнені, що бажаєте видалити макет «%s»?}
+translate Q NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate Q ConfirmStripGames {Видалити анотації з %d вибраних ігор?}
 
 translate Q ConvertNullMove {Перетворення нульових ходів на коментарі}

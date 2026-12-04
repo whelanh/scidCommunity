@@ -834,6 +834,7 @@ translate J LichessStudyNoChapters {Није направљено ниједно
 translate J LichessStudyReports {Лицхесс извештава: %s}
 
 translate J About {Абоут}
+translate J AboutConfigDir {Конфигурациони директоријум: %s}
 translate J Back {Назад}
 translate J Apply {Примени}
 translate J Browse {Прегледај}
@@ -1692,6 +1693,20 @@ translate J DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate J DBSelectSetClose {Close set}
 translate J DBSelectManyNewFilter {Претраживање на неколико база података не може попунити једну листу игара: изаберите једну базу података за нову листу или претражите сопствени филтер сваке базе података.}
+# ====== TODO To be translated ======
+translate J MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate J MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate J MergedNext {Next page}
+# ====== TODO To be translated ======
+translate J MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate J Number {Number}
+# ====== TODO To be translated ======
+translate J MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate J MergedOneList {One list by default}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
 translate J DBPresetHint {Претходно попуњено из изабраних база података; уредите име да бисте сачували другу унапред подешену вредност преко истог скупа.}
 translate J DBPresetDelete {Избриши унапред подешену "%s"?}
@@ -2394,6 +2409,7 @@ translate J UndeleteGame {Поништи брисање игре}
 translate J ResetSort {Ресетуј сортирање}
 translate J LayoutExists {Распоред '%s' већ постоји.}
 translate J ConfirmDeleteLayout {Да ли сте сигурни да желите да избришете изглед „%s"?}
+translate J NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate J ConfirmStripGames {Уклонити напомене из %d изабраних игара?}
 
 translate J ConvertNullMove {Претворите нулте потезе у коментаре}

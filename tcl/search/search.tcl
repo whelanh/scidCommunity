@@ -475,6 +475,7 @@ proc ::search::runAll_ {w optionsCmd args} {
             -title [::tr SearchAllOpenDatabases] \
             -message [format [::tr SearchAllSkipped] $skipped]
       }
+      if {!$o(-temp)} { ::search::showResults_ $w $databases }
     } else {
       set dbase [lindex $databases 0]
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
@@ -581,6 +582,21 @@ proc ::search::targetSet_ {w} {
     return ""
   }
   return $id
+}
+
+# ::search::showResults_ w databases
+#   A search that ran on several databases has no single list to show. The
+#   merged window is what shows the union by default; with the preference off,
+#   each database gets a game list of its own, as a one-database search does.
+proc ::search::showResults_ {w databases} {
+  if {[llength $databases] < 2} { return }
+  if {$::merged::openOnMultiSearch} {
+    ::merged::OpenOver $databases
+    return
+  }
+  foreach db $databases {
+    catch { ::windows::gamelist::Open $db dbfilter }
+  }
 }
 
 # ::search::databaseName_ db

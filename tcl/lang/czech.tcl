@@ -797,6 +797,7 @@ translate C LichessStudyNoChapters {Nebyla vytvořena žádná kapitola.%s}
 translate C LichessStudyReports {Zprávy Lichess: %s}
 
 translate C About {O}
+translate C AboutConfigDir {Konfigurační adresář: %s}
 translate C Back {Zpt}
 translate C Apply {Použít}
 translate C Browse {Prohlet}
@@ -1663,6 +1664,20 @@ translate C DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate C DBSelectSetClose {Close set}
 translate C DBSelectManyNewFilter {Hledání v několika databázích nemůže naplnit jeden seznam her: vyberte jednu databázi pro nový seznam nebo prohledejte vlastní filtr každé databáze.}
+# ====== TODO To be translated ======
+translate C MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate C MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate C MergedNext {Next page}
+# ====== TODO To be translated ======
+translate C MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate C Number {Number}
+# ====== TODO To be translated ======
+translate C MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate C MergedOneList {One list by default}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
 translate C DBPresetHint {Předvyplněno z vybraných databází; upravte název a uložte druhou předvolbu přes stejnou sadu.}
 translate C DBPresetDelete {Smazat předvolbu „%s“?}
@@ -2375,6 +2390,7 @@ translate C UndeleteGame {Obnovit hru}
 translate C ResetSort {Obnovit azen}
 translate C LayoutExists {Rozložení '%s' již existuje.}
 translate C ConfirmDeleteLayout {Opravdu chcete smazat rozvržení '%s'?}
+translate C NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate C ConfirmStripGames {Odebrat anotace z %d vybraných her?}
 
 translate C ConvertNullMove {Pevst nulov pohyby na komente}

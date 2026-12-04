@@ -801,6 +801,7 @@ translate I LichessStudyNoChapters {Nessun capitolo è stato creato.%s}
 translate I LichessStudyReports {Rapporti Lichess: %s}
 
 translate I About {Di}
+translate I AboutConfigDir {Directory di configurazione: %s}
 translate I Back {Indietro}
 translate I Apply {Applica}
 translate I Browse {Sfoglia}
@@ -1665,6 +1666,20 @@ translate I DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate I DBSelectSetClose {Close set}
 translate I DBSelectManyNewFilter {Una ricerca su più database non può riempire un elenco di giochi: scegli un database per un nuovo elenco o cerca nel filtro di ciascun database.}
+# ====== TODO To be translated ======
+translate I MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate I MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate I MergedNext {Next page}
+# ====== TODO To be translated ======
+translate I MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate I Number {Number}
+# ====== TODO To be translated ======
+translate I MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate I MergedOneList {One list by default}
 translate I DBPresetReplace {Esiste una preimpostazione con questo nome: Salva la sostituisce.}
 translate I DBPresetHint {Precompilato dai database selezionati; modificare il nome per salvare un secondo preset sullo stesso set.}
 translate I DBPresetDelete {Eliminare la preimpostazione "%s"?}
@@ -2377,6 +2392,7 @@ translate I UndeleteGame {Annulla l'eliminazione del gioco}
 translate I ResetSort {Reimposta ordinamento}
 translate I LayoutExists {Il layout '%s' esiste già.}
 translate I ConfirmDeleteLayout {Sei sicuro di voler eliminare il layout '%s'?}
+translate I NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate I ConfirmStripGames {Rimuovere le annotazioni da %d giochi selezionati?}
 
 translate I ConvertNullMove {Converti mosse nulle in commenti}

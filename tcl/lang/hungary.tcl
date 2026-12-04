@@ -801,6 +801,7 @@ translate H LichessStudyNoChapters {Nem készült fejezet.%s}
 translate H LichessStudyReports {Lichess jelentések: %s}
 
 translate H About {Körülbelül}
+translate H AboutConfigDir {Konfigurációs könyvtár: %s}
 translate H Back {Vissza}
 translate H Apply {Alkalmazni}
 translate H Browse {Tallóz}
@@ -1666,6 +1667,20 @@ translate H DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate H DBSelectSetClose {Close set}
 translate H DBSelectManyNewFilter {A több adatbázisban végzett keresés nem tölthet ki egy játéklistát: válasszon egy adatbázist egy új listához, vagy keressen az egyes adatbázisok saját szűrőjében.}
+# ====== TODO To be translated ======
+translate H MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate H MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate H MergedNext {Next page}
+# ====== TODO To be translated ======
+translate H MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate H Number {Number}
+# ====== TODO To be translated ======
+translate H MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate H MergedOneList {One list by default}
 translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
 translate H DBPresetHint {Előre kitöltve a kiválasztott adatbázisokból; módosítsa a nevet, hogy elmentse egy második preset ugyanazon a készleten.}
 translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}
@@ -2376,6 +2391,7 @@ translate H UndeleteGame {Játék törlésének visszavonása}
 translate H ResetSort {Rendezés visszaállítása}
 translate H LayoutExists {A „%s” elrendezés már létezik.}
 translate H ConfirmDeleteLayout {Biztos, hogy törölni szeretné a(z) '%s' elrendezést?}
+translate H NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate H ConfirmStripGames {Töröljük %d kiválasztott játék megjegyzéseit és változatait?}
 
 translate H ConvertNullMove {Konvertálja a null mozgásokat megjegyzésekké}

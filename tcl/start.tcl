@@ -829,65 +829,228 @@ option add *TSpinbox.font font_Regular
 
 # Set the menu options
 # This options are used when a menu is created and when the theme is changed.
-proc configure_menus {} {
-  option add *Menu*TearOff 0
-  if {[llength $::fontOptions(Menu)] == 4} { option add *Menu*Font font_Menu }
-
-  if {$::unixOS} {
-    set bg [ttk::style lookup . -background]
-    set activeBg [ttk::style lookup . -background active]
-    set disabledBg [ttk::style lookup . -background disabled]
-    set fg [ttk::style lookup . -foreground]
-    set activeFg [ttk::style lookup . -foreground active]
-    set disabledFg [ttk::style lookup . -foreground disabled]
-    
-    option add *Menu.background $bg startupFile
-    option add *Menu.activeBackground $activeBg startupFile
-    option add *Menu.disabledBackground $disabledBg startupFile
-    option add *Menu.foreground $fg startupFile
-    option add *Menu.selectColor $fg startupFile
-    option add *Menu.activeForeground $activeFg startupFile
-    option add *Menu.disabledForeground $disabledFg startupFile
-    
-    # Also update existing menus (only if .menu exists)
-    if {[winfo exists .menu]} {
-      # Update the main menubar
-      catch {
-        .menu configure -background $bg -foreground $fg \
-          -activebackground $activeBg -activeforeground $activeFg
-      }
-      
-      # Update all menu widgets (recursively find all menus)
-      proc update_menu_colors {menuPath bg fg activeBg activeFg disabledFg} {
-        if {[winfo exists $menuPath] && [winfo class $menuPath] eq "Menu"} {
-          catch {
-            $menuPath configure -background $bg -foreground $fg \
-              -activebackground $activeBg -activeforeground $activeFg \
-              -disabledforeground $disabledFg
-          }
-          # Check for submenus by iterating through menu entries
-          set lastIndex [$menuPath index end]
-          if {$lastIndex ne "none"} {
-            for {set i 0} {$i <= $lastIndex} {incr i} {
-              set type [$menuPath type $i]
-              if {$type eq "cascade"} {
-                set submenu [$menuPath entrycget $i -menu]
-                if {$submenu ne ""} {
-                  update_menu_colors $submenu $bg $fg $activeBg $activeFg $disabledFg
-                }
-              }
-            }
-          }
+# Repaint one menu and every submenu it cascades to. A menu takes its colours
+# from the option database when it is created, so a theme switch left the
+# menubar in the previous theme; configure_style calls this on every change.
+proc ::update_menu_colors {menuPath bg fg activeBg activeFg disabledFg} {
+  if {![winfo exists $menuPath] || [winfo class $menuPath] ne "Menu"} {
+    return
+  }
+  # A theme may register menu colours of its own — sciddark gives *Menu.background
+  # a shade darker than the ttk root — and a menu created after the switch takes
+  # those. Ask the database so an existing menu lands on the same colours.
+  set opts [list \
+      -background [::themeOptionValue $menuPath background $bg] \
+      -foreground [::themeOptionValue $menuPath foreground $fg] \
+      -activebackground [::themeOptionValue $menuPath activeBackground $activeBg] \
+      -activeforeground [::themeOptionValue $menuPath activeForeground $activeFg] \
+      -disabledforeground [::themeOptionValue $menuPath disabledForeground $disabledFg]]
+  # The indicator of a checkbutton or radiobutton entry is a colour of its own.
+  set selectColor [::themeOptionValue $menuPath selectColor ""]
+  if {$selectColor ne ""} { lappend opts -selectcolor $selectColor }
+  catch { $menuPath configure {*}$opts }
+  set lastIndex [$menuPath index end]
+  if {$lastIndex ne "none"} {
+    for {set i 0} {$i <= $lastIndex} {incr i} {
+      if {[$menuPath type $i] eq "cascade"} {
+        set submenu [$menuPath entrycget $i -menu]
+        if {$submenu ne ""} {
+          ::update_menu_colors $submenu $bg $fg $activeBg $activeFg $disabledFg
         }
       }
-      
-      # Start from .menu and recurse through all submenus
-      update_menu_colors .menu $bg $fg $activeBg $activeFg $disabledFg
     }
   }
 }
 
+# Repaint every menu under $w (and its submenus), wherever it was created.
+proc ::themeRepaintMenus {w bg fg activeBg activeFg disabledFg} {
+  foreach child [winfo children $w] {
+    if {[winfo class $child] eq "Menu"} {
+      ::update_menu_colors $child $bg $fg $activeBg $activeFg $disabledFg
+    } else {
+      catch { ::themeRepaintMenus $child $bg $fg $activeBg $activeFg $disabledFg }
+    }
+  }
+}
+
+proc configure_menus {} {
+  option add *Menu*TearOff 0
+  if {[llength $::fontOptions(Menu)] == 4} { option add *Menu*Font font_Menu }
+
+  set bg [ttk::style lookup . -background]
+  set fg [ttk::style lookup . -foreground]
+  set activeBg [ttk::style lookup . -background active $bg]
+  set activeFg [ttk::style lookup . -foreground active $fg]
+  set disabledFg [ttk::style lookup . -foreground disabled $fg]
+  set disabledBg [ttk::style lookup . -background disabled $bg]
+
+  # The menus that already exist, on every platform: the option adds above only
+  # reach menus created afterwards. The menubar is not the only one — windows
+  # make their own menubuttons (the engine's thread and hash pickers, the book
+  # and crosstab menus), and those menus took the previous palette too.
+  foreach _top [concat [list .] [wm stackorder .]] {
+    catch { ::themeRepaintMenus $_top $bg $fg $activeBg $activeFg $disabledFg }
+  }
+}
+
+# Classic-widget theme support: the colours the current theme applies to a plain
+# Tk text or listbox, and the repaint that keeps a pane already on screen from
+# staying in the previous theme. The option database is read once, when a widget
+# is created, so without this a theme switch repainted every ttk widget and left
+# the classic ones behind (a dark stored-evaluation pane on a light theme).
+set ::themeClassicColors {}
+
+# A fixed blue is unreadable on a dark pane, and the score column of the
+# stored-evaluation and cloud-evaluation panes used Tk's "blue". Pick the shade
+# from the pane's own background rather than from the theme's name, so a user
+# theme with an unusual palette is covered too.
+proc ::themeScoreColor {bg} {
+  if {[catch {winfo rgb . $bg} rgb]} { return "blue" }
+  lassign $rgb r g b
+  if {0.299 * $r + 0.587 * $g + 0.114 * $b < 32768} { return "#6cb6ff" }
+  return "blue"
+}
+
+# What a widget created right now would take for a classic-widget option: the
+# option database is the authority, because a theme can set these through
+# styleOption (interactive priority, above the *Text.* defaults) or directly.
+# The repaint of a widget already on screen has to apply the same value, or one
+# theme shows an open pane and a fresh one with two different rings.
+proc ::themeOptionValue {w optName fallback} {
+  # option get matches patterns on the resource NAME as the theme spells it
+  # (selectBackground, highlightBackground …) and on the resource CLASS, neither
+  # of which is the widget class. Both come from the widget's own metadata; a
+  # lower-cased name silently matches nothing.
+  set opt [string tolower $optName]
+  if {[catch {set spec [$w configure -$opt]}]} { return $fallback }
+  set dbName [lindex $spec 1]
+  set rclass [lindex $spec 2]
+  if {[catch {set v [option get $w $dbName $rclass]}] || $v eq ""} {
+    return $fallback
+  }
+  return $v
+}
+
+proc ::themeSameColor {a b} {
+  if {[catch {winfo rgb . $a} ca] || [catch {winfo rgb . $b} cb]} {
+    return [expr {$a eq $b}]
+  }
+  return [expr {$ca eq $cb}]
+}
+
+# Repaint the classic widgets under $w that still carry $old, leaving the ones
+# that were given their own colours alone.
+# Widgets that carry a palette of their own on purpose — the printed-report panes
+# are black on white in every theme — say so, and the repaint leaves them alone.
+# Comparing values cannot tell them apart: an explicit white is indistinguishable
+# from a light theme's field colour.
+proc ::themeExemptWidget {w} {
+  set ::themeExempt($w) 1
+}
+
+# A pane drawn in the frame's own colour (the table base FEN reads as part of its
+# frame) follows ttk::style TFrame across a switch instead of being exempted.
+proc ::themeFollowsFrame {w} {
+  set ::themeFramePane($w) 1
+}
+
+# Repaint one classic widget. Every option is replaced only while it still holds
+# the value this code last gave it: a widget that set a colour for itself keeps
+# it. A widget seen for the first time is adopted when it still looks like the
+# outgoing theme, which is how a pane created since the last switch gets in.
+proc ::themeRepaintWidget {child cls old new} {
+  # Tk widget options are lower case; the option-database names are the
+  # camelCase spelling the themes use.
+  set pairs {background background background
+             foreground foreground foreground
+             selectbackground select selectBackground
+             selectforeground selectfg selectForeground
+             highlightbackground ring highlightBackground
+             highlightcolor ringcolor highlightColor}
+  if {$cls eq "Text"} { lappend pairs insertbackground insert insertBackground }
+
+  set cur {}
+  foreach {tkOpt _ _} $pairs {
+    if {![catch {set v [$child cget -$tkOpt]}]} { dict set cur $tkOpt $v }
+  }
+  if {[info exists ::themeManaged($child)]} {
+    set own $::themeManaged($child)
+  } else {
+    # First sight: adopt it when it still looks like the outgoing theme. The
+    # comparison is against what such a widget actually looked like, captured
+    # before the new entries went in, not against the derived colours: a theme
+    # may override *Text.background and its widgets still have to be tracked.
+    set obg [dict get $old background]
+    set ofg [dict get $old foreground]
+    if {[dict exists $old outgoing $cls]} {
+      lassign [dict get $old outgoing $cls] obg ofg
+    }
+    if {[dict exists $cur background] && [dict exists $cur foreground]
+        && [::themeSameColor [dict get $cur background] $obg]
+        && [::themeSameColor [dict get $cur foreground] $ofg]} {
+      set own $cur
+    } else {
+      return
+    }
+  }
+
+  set opts {}
+  set record {}
+  foreach {tkOpt dictKey dbOpt} $pairs {
+    if {[dict exists $own $tkOpt] && [dict exists $cur $tkOpt]
+        && [::themeSameColor [dict get $cur $tkOpt] [dict get $own $tkOpt]]} {
+      # Ask the database: a theme's own entry for this class wins over the
+      # derived colour, exactly as it would for a widget created now.
+      set v [::themeOptionValue $child $dbOpt [dict get $new $dictKey]]
+      lappend opts -$tkOpt $v
+      dict set record $tkOpt $v
+    }
+  }
+  if {[llength $opts]} { catch { $child configure {*}$opts } }
+  set ::themeManaged($child) $record
+
+  # A text widget may carry tag colours of its own; the score column of the
+  # evaluation panes is the one hard-coded shade this app had.
+  if {$cls eq "Text" && [lsearch -exact [$child tag names] "score"] >= 0} {
+    set bg [dict get $new background]
+    if {[dict exists $record background]} { set bg [dict get $record background] }
+    catch { $child tag configure score -foreground [::themeScoreColor $bg] }
+  }
+}
+
+proc ::themeRepaintClassic {w old new} {
+  foreach child [winfo children $w] {
+    set cls [winfo class $child]
+    if {($cls eq "Text" || $cls eq "Listbox")
+        && ![info exists ::themeExempt($child)]} {
+      ::themeRepaintWidget $child $cls $old $new
+    }
+    ::themeRepaintClassic $child $old $new
+  }
+}
+
+# Forget the widgets that no longer exist, so the record does not accumulate.
+proc ::themePruneManaged {} {
+  if {![info exists ::themeManaged]} { return }
+  foreach w [array names ::themeManaged] {
+    if {![winfo exists $w]} { unset ::themeManaged($w) }
+  }
+}
+
 proc configure_style {} {
+  # Snapshot what a classic widget looks like under the outgoing theme before the
+  # new entries reach the database; the repaint adopts first-seen widgets against
+  # these values.
+  set outgoing {}
+  foreach _cls {Text Listbox} {
+    set _p .__theme_outgoing_probe
+    catch { destroy $_p }
+    if {![catch {if {$_cls eq "Listbox"} { listbox $_p } else { text $_p }}]} {
+      dict set outgoing $_cls [list [$_p cget -background] [$_p cget -foreground]]
+      destroy $_p
+    }
+  }
+
   # Use default font everywhere
   ttk::style configure . -font font_Regular
   ttk::style configure Heading -font font_Regular
@@ -929,15 +1092,101 @@ proc configure_style {} {
   option add *TCombobox*Listbox.selectBackground [ttk::style lookup . -selectbackground] startupFile
   option add *TCombobox*Listbox.selectForeground [ttk::style lookup . -selectforeground] startupFile
 
+  # Classic (non-ttk) text and listbox widgets take their colours from the
+  # option database, so they kept Tk's white default in a dark theme: the engine
+  # window's stored-evaluation pane stayed white in every dark theme. Drive them
+  # from the theme the same way the menus and the combobox popdown above are.
+  set fieldBg [ttk::style lookup . -fieldbackground "" white]
+  set textFg [ttk::style lookup . -foreground]
+  set selectBg [ttk::style lookup . -selectbackground]
+  set selectFg [ttk::style lookup . -selectforeground]
+
+  # These go in at interactive priority, and *before* the selected theme's own
+  # entries: the option database cannot drop an entry, so without a later entry
+  # of the same priority a theme that set *Text.highlightBackground would keep
+  # winning after switching away from it. Within a priority the most recent add
+  # wins, so a theme's own value still takes precedence where it has one.
+  option add *Text.background $fieldBg interactive
+  option add *Text.foreground $textFg interactive
+  option add *Text.insertBackground $textFg interactive
+  option add *Text.selectBackground $selectBg interactive
+  option add *Text.selectForeground $selectFg interactive
+  # The focus ring is drawn in -highlightbackground; Tk's #d9d9d9 reads as a
+  # light frame around a dark pane.
+  option add *Text.highlightBackground $fieldBg interactive
+  option add *Text.highlightColor $selectBg interactive
+  option add *Listbox.background $fieldBg interactive
+  option add *Listbox.foreground $textFg interactive
+  option add *Listbox.selectBackground $selectBg interactive
+  option add *Listbox.selectForeground $selectFg interactive
+  option add *Listbox.highlightBackground $fieldBg interactive
+  option add *Listbox.highlightColor $selectBg interactive
+
+  # Menu colours, on the platforms whose menus are drawn by Tk. Same reasoning,
+  # same order: the theme's own entries come next and win where they exist.
+  if {$::unixOS} {
+    set menuBg [ttk::style lookup . -background]
+    option add *Menu.background $menuBg interactive
+    option add *Menu.activeBackground [ttk::style lookup . -background active $menuBg] interactive
+    option add *Menu.disabledBackground [ttk::style lookup . -background disabled $menuBg] interactive
+    option add *Menu.foreground $textFg interactive
+    option add *Menu.selectColor $textFg interactive
+    option add *Menu.activeForeground [ttk::style lookup . -foreground active $textFg] interactive
+    option add *Menu.disabledForeground [ttk::style lookup . -foreground disabled $textFg] interactive
+  }
+
+  # The selected theme's own option entries. Everything below — the colours
+  # applied to existing widgets, and the test for whether they changed — asks the
+  # option database what a widget created now would get.
+  set themeOpts [lsearch -all -inline -exact -index 0 $::themeOptions [ttk::style theme use]]
+  foreach elem $themeOpts {
+    option add [lindex $elem 1] [lindex $elem 2]
+  }
+
+  # Hand the same colours to the classic widgets that are already on screen, and
+  # remember them so the next theme change can recognise them again.
+  set classic [dict create \
+      background $fieldBg foreground $textFg insert $textFg \
+      select [ttk::style lookup . -selectbackground] \
+      selectfg [ttk::style lookup . -selectforeground] \
+      ring $fieldBg ringcolor [ttk::style lookup . -selectbackground] \
+      themeopts $themeOpts outgoing $outgoing]
+  if {[dict size $::themeClassicColors] > 0 && $::themeClassicColors ne $classic} {
+    ::themePruneManaged
+    # Adoption compares a first-seen widget against the palette that is on screen
+    # right now, which is today's snapshot — not the one recorded before the
+    # previous call, or a widget created since then is judged against a theme
+    # that is already gone.
+    set adoptAgainst [dict merge $::themeClassicColors [dict create outgoing $outgoing]]
+    foreach _top [concat [list .] [wm stackorder .]] {
+      catch { ::themeRepaintClassic $_top $adoptAgainst $classic }
+    }
+    unset adoptAgainst
+  }
+  set ::themeClassicColors $classic
+  if {[info exists ::themeFramePane]} {
+    set frameBg [ttk::style lookup TFrame -background]
+    if {$frameBg ne ""} {
+      foreach _w [array names ::themeFramePane] {
+        if {[winfo exists $_w]} {
+          catch { $_w configure -background $frameBg -foreground [ttk::style lookup TFrame -foreground] }
+        } else {
+          unset ::themeFramePane($_w)
+        }
+      }
+    }
+  }
+  unset fieldBg textFg selectBg selectFg classic themeOpts outgoing
+
+  # Menus are theme-painted too. configure_menus is defined after the first call
+  # to this proc (at startup), which calls it directly.
+  if {[llength [info commands configure_menus]] > 0} {
+    catch { configure_menus }
+  }
   # Configure tooltips appearance
   ::tooltip::tooltip configure \
     -background [ttk::style lookup . -fieldbackground "" white] \
     -foreground [ttk::style lookup . -foreground]
-
-  # Add the theme's specific options
-  foreach elem [lsearch -all -inline -exact -index 0 $::themeOptions [ttk::style theme use]] {
-    option add [lindex $elem 1] [lindex $elem 2]
-  }
 
   #Load light or dark icons based on the dynamic dark theme registry
   # Skip if icons are already loaded (avoids re-creating on theme switch)
@@ -1175,8 +1424,10 @@ windows/pfinder.tcl
 windows/tourney.tcl
 windows/switcher.tcl
 windows/pgnviewer.tcl
+windows/merged.tcl
 dbselect.tcl
 searchsets.tcl
+mergedlist.tcl
 search/search.tcl
 search/board.tcl
 search/cql_kit.tcl

@@ -803,6 +803,7 @@ translate O LichessStudyNoChapters {Ingen kapitler ble opprettet.%s}
 translate O LichessStudyReports {Lichess rapporter: %s}
 
 translate O About {Om}
+translate O AboutConfigDir {Konfigurasjonskatalog: %s}
 translate O Back {Tilbake}
 translate O Apply {Bruk}
 translate O Browse {Browse} ;# ***
@@ -1668,6 +1669,20 @@ translate O DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate O DBSelectSetClose {Close set}
 translate O DBSelectManyNewFilter {Et søk på flere databaser kan ikke fylle én spillliste: velg én database for en ny liste, eller søk inn i hver databases eget filter.}
+# ====== TODO To be translated ======
+translate O MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate O MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate O MergedNext {Next page}
+# ====== TODO To be translated ======
+translate O MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate O Number {Number}
+# ====== TODO To be translated ======
+translate O MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate O MergedOneList {One list by default}
 translate O DBPresetReplace {En forhåndsinnstilling med dette navnet finnes — Lagre erstatter den.}
 translate O DBPresetHint {Forhåndsutfylt fra de valgte databasene; rediger navnet for å lagre en andre forhåndsinnstilling over det samme settet.}
 translate O DBPresetDelete {Vil du slette forhåndsinnstillingen "%s"?}
@@ -2375,6 +2390,7 @@ translate O UndeleteGame {Angre sletting av spill}
 translate O ResetSort {Tilbakestill sortering}
 translate O LayoutExists {Layout '%s' eksisterer allerede.}
 translate O ConfirmDeleteLayout {Er du sikker på at du vil slette layouten '%s'?}
+translate O NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate O ConfirmStripGames {Vil du fjerne kommentarer og varianter fra %d valgte spill?}
 
 translate O ConvertNullMove {Konverter null-trekk til kommentarer}

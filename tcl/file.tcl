@@ -52,7 +52,8 @@ proc ::file::Exit_ {}  {
     if {$answer != "yes"} { return }
   }
   if {$::optionsAutoSave} {
-    options.write
+    # 1: this is the exit save, the only one that may seed layout slot 1.
+    options.write 1
   }
   ::recentFiles::save
   ::utils::history::Save

@@ -834,6 +834,7 @@ translate A LichessStudyNoChapters {章は作成されませんでした。%s}
 translate A LichessStudyReports {Lichess レポート: %s}
 
 translate A About {について}
+translate A AboutConfigDir {設定ディレクトリ：%s}
 translate A Back {戻る}
 translate A Apply {適用}
 translate A Browse {参照}
@@ -1692,6 +1693,20 @@ translate A DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate A DBSelectSetClose {Close set}
 translate A DBSelectManyNewFilter {複数のデータベースを検索しても 1 つのゲーム リストを満たすことはできません。新しいリストとして 1 つのデータベースを選択するか、各データベースの独自のフィルターで検索してください。}
+# ====== TODO To be translated ======
+translate A MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate A MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate A MergedNext {Next page}
+# ====== TODO To be translated ======
+translate A MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate A Number {Number}
+# ====== TODO To be translated ======
+translate A MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate A MergedOneList {One list by default}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じセットの上に 2 番目のプリセットを保存します。}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}
@@ -2394,6 +2409,7 @@ translate A UndeleteGame {ゲームの削除を取り消す}
 translate A ResetSort {並べ替えをリセット}
 translate A LayoutExists {レイアウト '%s' はすでに存在します。}
 translate A ConfirmDeleteLayout {レイアウト '%s' を削除してもよろしいですか?}
+translate A NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate A ConfirmStripGames {選択した %d ゲームから注釈を削除します?}
 
 translate A ConvertNullMove {null 移動をコメントに変換する}

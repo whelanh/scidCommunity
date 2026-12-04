@@ -771,6 +771,7 @@ translate M LichessStudyNoChapters {未创建章节。%s}
 translate M LichessStudyReports {Lichess报告：%s}
 
 translate M About {关于}
+translate M AboutConfigDir {配置目录：%s}
 translate M Back {Back}
 translate M Apply {应用}
 translate M Browse {浏览}
@@ -1629,6 +1630,20 @@ translate M DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate M DBSelectSetClose {Close set}
 translate M DBSelectManyNewFilter {对多个数据库的搜索无法填满一个游戏列表：为新列表选择一个数据库，或搜索每个数据库自己的过滤器。}
+# ====== TODO To be translated ======
+translate M MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate M MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate M MergedNext {Next page}
+# ====== TODO To be translated ======
+translate M MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate M Number {Number}
+# ====== TODO To be translated ======
+translate M MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate M MergedOneList {One list by default}
 translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
 translate M DBPresetHint {从选定的数据库中预填充；编辑名称以保存同一组的第二个预设。}
 translate M DBPresetDelete {删除预设“%s”？}
@@ -2331,6 +2346,7 @@ translate M UndeleteGame {恢复删除游戏}
 translate M ResetSort {重置排序}
 translate M LayoutExists {布局“%s”已存在。}
 translate M ConfirmDeleteLayout {您确定要删除布局“%s”吗？}
+translate M NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate M ConfirmStripGames {从 %d 个选定的游戏中删除注释？}
 
 translate M ConvertNullMove {将空动作转换为评论}

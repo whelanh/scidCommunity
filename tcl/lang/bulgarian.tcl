@@ -834,6 +834,7 @@ translate g LichessStudyNoChapters {Не е създадена глава.%s}
 translate g LichessStudyReports {Доклади за Lichess: %s}
 
 translate g About {За}
+translate g AboutConfigDir {Конфигурационна директория: %s}
 translate g Back {Назад}
 translate g Apply {Приложи}
 translate g Browse {Прегледайте}
@@ -1692,6 +1693,20 @@ translate g DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate g DBSelectSetClose {Close set}
 translate g DBSelectManyNewFilter {Търсенето в няколко бази данни не може да запълни един списък с игри: изберете една база данни за нов списък или потърсете в собствения филтър на всяка база данни.}
+# ====== TODO To be translated ======
+translate g MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate g MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate g MergedNext {Next page}
+# ====== TODO To be translated ======
+translate g MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate g Number {Number}
+# ====== TODO To be translated ======
+translate g MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate g MergedOneList {One list by default}
 translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
 translate g DBPresetHint {Предварително попълнени от избраните бази данни; редактирайте името, за да запазите втора предварителна настройка върху същия набор.}
 translate g DBPresetDelete {Изтриване на предварително зададеното „%s“?}
@@ -2394,6 +2409,7 @@ translate g UndeleteGame {Отмяна на изтритата игра}
 translate g ResetSort {Нулиране на сортирането}
 translate g LayoutExists {Оформлението „%s“ вече съществува.}
 translate g ConfirmDeleteLayout {Сигурни ли сте, че искате да изтриете оформлението „%s“?}
+translate g NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate g ConfirmStripGames {Премахване на анотации от %d избрани игри?}
 
 translate g ConvertNullMove {Преобразуване на нулеви ходове в коментари}

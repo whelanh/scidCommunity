@@ -827,6 +827,7 @@ translate D LichessStudyNoChapters {Es wurde kein Kapitel erstellt.%s}
 translate D LichessStudyReports {Lichess-Berichte: %s}
 
 translate D About {Über}
+translate D AboutConfigDir {Konfigurationsverzeichnis: %s}
 translate D Back {Zurück}
 translate D Apply {Anwenden}
 translate D Browse {Auswählen}
@@ -1704,6 +1705,20 @@ translate D DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate D DBSelectSetClose {Close set}
 translate D DBSelectManyNewFilter {Eine Suche in mehreren Datenbanken kann nicht eine Spieleliste füllen: Wählen Sie eine Datenbank für eine neue Liste aus oder durchsuchen Sie den eigenen Filter jeder Datenbank.}
+# ====== TODO To be translated ======
+translate D MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate D MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate D MergedNext {Next page}
+# ====== TODO To be translated ======
+translate D MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate D Number {Number}
+# ====== TODO To be translated ======
+translate D MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate D MergedOneList {One list by default}
 translate D DBPresetReplace {Es gibt eine Voreinstellung mit diesem Namen – „Speichern“ ersetzt sie.}
 translate D DBPresetHint {Aus den ausgewählten Datenbanken vorausgefüllt; Bearbeiten Sie den Namen, um eine zweite Voreinstellung über demselben Satz zu speichern.}
 translate D DBPresetDelete {Voreinstellung „%s“ löschen?}
@@ -2425,6 +2440,7 @@ translate D UndeleteGame {Partie wiederherstellen}
 translate D ResetSort {Sortierung zurücksetzten}
 translate D LayoutExists {Layout „%s“ existiert bereits.}
 translate D ConfirmDeleteLayout {Sind Sie sicher, dass Sie das Layout „%s“ löschen möchten?}
+translate D NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate D ConfirmStripGames {Anmerkungen von %d ausgewählten Spielen entfernen?}
 
 translate D ConvertNullMove {Null-Züge in Kommentare umwandeln}

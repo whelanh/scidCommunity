@@ -822,6 +822,7 @@ translate N LichessStudyNoChapters {Er is geen hoofdstuk gemaakt.%s}
 translate N LichessStudyReports {Lichess rapporteert: %s}
 
 translate N About {Over}
+translate N AboutConfigDir {Configuratiemap: %s}
 translate N Back {Terug}
 translate N Apply {Toepassen}
 translate N Browse {Bladeren} ;
@@ -1688,6 +1689,20 @@ translate N DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate N DBSelectSetClose {Close set}
 translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
+# ====== TODO To be translated ======
+translate N MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate N MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate N MergedNext {Next page}
+# ====== TODO To be translated ======
+translate N MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate N Number {Number}
+# ====== TODO To be translated ======
+translate N MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate N MergedOneList {One list by default}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
 translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde set op te slaan.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}
@@ -2400,6 +2415,7 @@ translate N UndeleteGame {Spel ongedaan maken}
 translate N ResetSort {Sortering opnieuw instellen}
 translate N LayoutExists {Lay-out '%s' bestaat al.}
 translate N ConfirmDeleteLayout {Weet u zeker dat u de lay-out '%s' wilt verwijderen?}
+translate N NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate N ConfirmStripGames {Annotaties van %d geselecteerde games verwijderen?}
 
 translate N ConvertNullMove {Converteer nulbewegingen naar opmerkingen}

@@ -793,6 +793,7 @@ translate h LichessStudyNoChapters {कोई अध्याय नहीं �
 translate h LichessStudyReports {लाइकेस रिपोर्ट: %s}
 
 translate h About {के बारे में}
+translate h AboutConfigDir {कॉन्फ़िगरेशन निर्देशिका: %s}
 translate h Back {पीछे}
 translate h Apply {लागू करें}
 translate h Browse {ब्राउज़}
@@ -1651,6 +1652,20 @@ translate h DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate h DBSelectSetClose {Close set}
 translate h DBSelectManyNewFilter {कई डेटाबेस पर खोज एक गेम सूची को नहीं भर सकती: एक नई सूची के लिए एक डेटाबेस चुनें, या प्रत्येक डेटाबेस के स्वयं के फ़िल्टर में खोजें।}
+# ====== TODO To be translated ======
+translate h MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate h MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate h MergedNext {Next page}
+# ====== TODO To be translated ======
+translate h MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate h Number {Number}
+# ====== TODO To be translated ======
+translate h MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate h MergedOneList {One list by default}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {चयनित डेटाबेस से पहले से भरा हुआ; उसी सेट पर दूसरा प्रीसेट सहेजने के लिए नाम संपादित करें।}
 translate h DBPresetDelete {प्रीसेट "%s" हटाएं?}
@@ -2353,6 +2368,7 @@ translate h UndeleteGame {गेम को अनडिलीट करें}
 translate h ResetSort {सॉर्ट रीसेट करें}
 translate h LayoutExists {लेआउट '%s' पहले से मौजूद है.}
 translate h ConfirmDeleteLayout {क्या आप वाकई '%s' लेआउट को हटाना चाहते हैं?}
+translate h NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate h ConfirmStripGames {%d चयनित गेम से एनोटेशन स्ट्रिप करें?}
 
 translate h ConvertNullMove {शून्य चालों को टिप्पणियों में बदलें}

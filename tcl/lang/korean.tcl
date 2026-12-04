@@ -834,6 +834,7 @@ translate k LichessStudyNoChapters {생성된 챕터가 없습니다.%s}
 translate k LichessStudyReports {Lichess 보고: %s}
 
 translate k About {에 대한}
+translate k AboutConfigDir {구성 디렉터리: %s}
 translate k Back {뒤로}
 translate k Apply {적용하다}
 translate k Browse {찾아보기}
@@ -1692,6 +1693,20 @@ translate k DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate k DBSelectSetClose {Close set}
 translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
+# ====== TODO To be translated ======
+translate k MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate k MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate k MergedNext {Next page}
+# ====== TODO To be translated ======
+translate k MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate k Number {Number}
+# ====== TODO To be translated ======
+translate k MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate k MergedOneList {One list by default}
 translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
 translate k DBPresetHint {선택한 데이터베이스에서 미리 채워집니다. 동일한 세트에 두 번째 사전 설정을 저장하려면 이름을 편집하세요.}
 translate k DBPresetDelete {사전 설정 삭제 "%s"?}
@@ -2394,6 +2409,7 @@ translate k UndeleteGame {게임 삭제 취소}
 translate k ResetSort {대신에}
 translate k LayoutExists {'%s'이(가) 이미 존재합니다.}
 translate k ConfirmDeleteLayout {정말 '%s' 입력을 삭제하시겠습니까?}
+translate k NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate k ConfirmStripGames {선택한 %d개의 게임에서 주석과 변형을 제거하시겠습니까?}
 
 translate k ConvertNullMove {null 이동을 댓글로 변환}

@@ -160,6 +160,22 @@ proc ::reviewcloud::fenForSpec {spec} {
 # The reply's score is White's point of view and its mate distance is White's;
 # both are turned to the mover's when the lines are built (::reviewcloud::lines),
 # which is the convention ::reviewdriver's own lines use.
+# How a reply body reads:
+#   eval  an evaluation (it carries the pvs and a depth)
+#   none  Lichess' own "no cloud evaluation for this position" body - a 404,
+#         which is an answer: the FEN really has no evaluation
+#   bad   anything else: an error body (429, 500) or a body this code cannot
+#         read. Not an answer, and nothing to remember about the position.
+#
+# The worker thread hands over a body and no status, so the body is what the
+# classification is made from; the pipe reads the status but reports the same
+# two answers, which is why one rule serves both.
+proc ::reviewcloud::classify {json} {
+    if {[string first {"pvs"} $json] >= 0} { return eval }
+    if {[regexp {"error"\s*:\s*"[^"]*[Nn]o cloud evaluation} $json]} { return none }
+    return bad
+}
+
 proc ::reviewcloud::parse {json fen} {
     if {[string first {"pvs"} $json] < 0} { return "" }
     if {![regexp {"depth"\s*:\s*(\d+)} $json -> depth]} { return "" }
@@ -371,14 +387,17 @@ proc ::reviewcloud::query {handle fen variant mpv arrive} {
     set ::reviewcloud::pending($handle) [dict create \
         fen $fen mpv $mpv arrive $arrive]
     if {[catch {
-        ::lichess_eval::cloudEvalAsync $fen $variant $mpv \
-            [list ::reviewcloud::arrived $handle]
+        set th [::lichess_eval::cloudEvalAsync $fen $variant $mpv \
+            [list ::reviewcloud::arrived $handle]]
     } err]} {
         # The transport could not even be started: no cloud for this pass.
         unset -nocomplain ::reviewcloud::pending($handle)
         set ::reviewcloud::unusable 1
         return 0
     }
+    # What the transport handed back - a channel, or the handle of a
+    # worker-thread request - is kept so that giving up can release it.
+    dict set ::reviewcloud::pending($handle) transport $th
     return 1
 }
 
@@ -396,16 +415,35 @@ proc ::reviewcloud::arrived {handle ok data {err ""}} {
     # that would make an offline pass re-ask for every position.
     if {$ok && [string trim $data] eq ""} { set ok 0 }
     set entry ""
+    set noneAnswer 0
     if {$ok} {
-        set entry [::reviewcloud::parse $data [dict get $req fen]]
-    } else {
-        # No curl, no network, a timeout: the whole pass stops asking rather
-        # than paying the same wait at every position.
+        # A body is an answer only if it reads as one. A 200 carrying HTML, an
+        # error body from a rate limit, or an evaluation that will not parse is
+        # no answer: it must not be remembered as "Lichess holds nothing here",
+        # which is what the cache would then tell every later position.
+        switch -- [::reviewcloud::classify $data] {
+            eval {
+                # pvs and a depth but no line this code can read is a body that did
+                # not survive the trip, not an answer: it is not remembered as
+                # "nothing here" either.
+                if {[catch { set entry [::reviewcloud::parse $data [dict get $req fen]] }]} {
+                    set ok 0
+                } elseif {$entry eq ""} {
+                    set ok 0
+                }
+            }
+            none { set noneAnswer 1 }
+            default { set ok 0 }
+        }
+    }
+    if {!$ok} {
+        # No curl, no network, a timeout, an unreadable body: the whole pass
+        # stops asking rather than paying the same wait at every position.
         set ::reviewcloud::unusable 1
     }
     set k [::reviewcloud::cacheKey [dict get $req fen] [dict get $req mpv]]
     if {$ok} {
-        if {$entry eq ""} {
+        if {$noneAnswer} {
             set ::reviewcloud::cache($k) none
         } else {
             set ::reviewcloud::cache($k) $entry
@@ -432,5 +470,35 @@ proc ::reviewcloud::drop {handle} {
     variable pending
     unset -nocomplain entries($handle)
     unset -nocomplain pending($handle)
+    return
+}
+
+# This pass stops asking: the transport did not answer inside the pass's own
+# deadline, so the position is searched locally and the rest of the pass does not
+# pay the same wait. The handle is dropped, so a reply that lands after the
+# deadline is a reply to a question nobody is waiting on any more.
+#
+# The deadline exists because a transport failure is not always reported. A
+# curl that never answers, or a Windows Tcl handed a program it could not start
+# (the channel exists, the readable event never comes), leaves a depth-only pass
+# waiting on a reply that is not coming: the review sits on its first position
+# for ever. Whatever the cause, a pass that waits for ever is worse than a pass
+# that searches the position itself.
+proc ::reviewcloud::giveUp {handle} {
+    variable pending
+    variable entries
+    variable unusable
+    set unusable 1
+    # The transport the request went out on: a pipe that never reported back is
+    # still an open channel, and a worker-thread request still holds its
+    # callback, so either way it is released here rather than left for an EOF
+    # that will not come.
+    if {[info commands ::lichess_eval::cancel] ne ""} {
+        set th $handle
+        catch { set th [dict get $pending($handle) transport] }
+        catch { ::lichess_eval::cancel $th }
+    }
+    unset -nocomplain pending($handle)
+    unset -nocomplain entries($handle)
     return
 }

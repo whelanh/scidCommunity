@@ -729,6 +729,7 @@ translate d LichessStudyNoChapters {Der blev ikke oprettet nogen kapitler.%s}
 translate d LichessStudyReports {Lichess melder: %s}
 
 translate d About {Om Scid Community}
+translate d AboutConfigDir {Konfigurationsmappe: %s}
 translate d Back {Tilbage}
 translate d Apply {Anvend}
 translate d Browse {Gennemse}
@@ -1590,6 +1591,20 @@ translate d DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate d DBSelectSetClose {Close set}
 translate d DBSelectManyNewFilter {En søgning på flere databaser kan ikke fylde én spilliste: vælg én database til en ny liste, eller søg i hver databases eget filter.}
+# ====== TODO To be translated ======
+translate d MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate d MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate d MergedNext {Next page}
+# ====== TODO To be translated ======
+translate d MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate d Number {Number}
+# ====== TODO To be translated ======
+translate d MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate d MergedOneList {One list by default}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Forudfyldt fra de valgte databaser; rediger navnet for at gemme en anden forudindstilling over det samme sæt.}
 translate d DBPresetDelete {Vil du slette forudindstillingen "%s"?}
@@ -2295,6 +2310,7 @@ translate d UndeleteGame {Fjern slettemarkering}
 translate d ResetSort {Nulstil sortering}
 translate d LayoutExists {Layoutet '%s' findes allerede.}
 translate d ConfirmDeleteLayout {Vil du slette layoutet '%s'?}
+translate d NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate d ConfirmStripGames {Fjern kommentarer og træksymboler fra %d valgte parti(er)?}
 
 translate d ConvertNullMove {Konverter nultræk til kommentarer}
