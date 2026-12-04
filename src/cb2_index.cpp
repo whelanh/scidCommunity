@@ -410,6 +410,10 @@ const char* buildLcd(const Games& games, const Lid& lid,
 				seen[k][size_t(v)] = true;
 				ids[k].push_back(v);
 				const auto lp = size_t(v / kSlots);
+				if (lp >= kPage / 4) { // the page table is one page
+					err = "too many names for the ChessBase index";
+					return;
+				}
 				if (lp >= data[k].size())
 					data[k].resize(lp + 1, 0);
 				if (!data[k][lp]) {

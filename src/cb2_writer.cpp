@@ -19,8 +19,10 @@
 #include "game.h"
 #include "misc.h"
 #include <array>
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
+#include <thread>
 
 namespace cb2 {
 
@@ -53,11 +55,13 @@ void putAt(std::vector<unsigned char>& b, size_t at, uint64_t v, int bytes) {
 /// character boundary.
 std::string counted(std::string_view s, size_t max) {
 	if (s.size() > max) {
-		s = s.substr(0, max);
-		while (!s.empty() && (static_cast<unsigned char>(s.back()) & 0xC0) == 0x80)
-			s.remove_suffix(1);
-		if (!s.empty() && static_cast<unsigned char>(s.back()) >= 0xC0)
-			s.remove_suffix(1);
+		// Cut at @p max, backing up to the lead byte only when the cut
+		// falls inside a character (the first byte left out is a
+		// continuation byte).
+		size_t cut = max;
+		while (cut > 0 && (static_cast<unsigned char>(s[cut]) & 0xC0) == 0x80)
+			--cut;
+		s = s.substr(0, cut);
 	}
 	std::string res;
 	put(res, s.size(), 4);
@@ -266,7 +270,12 @@ int annotationItems(std::string& out, const Notes* before, const moveT* move,
 			out.append(reinterpret_cast<const char*>(a.data()), 3);
 		++n;
 	}
-	for (auto m : after.medals) {
+	// Medals of a comment before a variation's first move have no slot of
+	// their own: write them with the ones after the move.
+	std::vector<uint32_t> medals = after.medals;
+	if (before)
+		medals.insert(medals.end(), before->medals.begin(), before->medals.end());
+	for (auto m : medals) {
 		put(out, 0x22, 2);
 		put(out, m, 4);
 		++n;
@@ -279,7 +288,7 @@ int annotationItems(std::string& out, const Notes* before, const moveT* move,
 		put(out, 2 + 4 * after.profile.size(), 4);
 		put(out, after.profile.size(), 2);
 		for (int v : after.profile) {
-			const int flag = v == 32767 ? 2 : (v > 29000 || v < -29000) ? 1 : 0;
+			const int flag = v == 32767 ? 2 : (v > 29000 && v < 30000) || (v < -29000 && v > -30000) ? 1 : 0;
 			const int value = flag == 2   ? 0
 			                  : flag == 0 ? v
 			                  : v > 0     ? 30000 - v
@@ -768,8 +777,14 @@ void Writer::abort() {
 	moves_.file.close();
 	annotations_.file.close();
 	for (auto ext : kExtensions) {
-		std::error_code ec;
-		std::filesystem::remove(fsPath(path(ext)), ec);
+		// Antivirus or cloud sync may hold a file for a moment.
+		for (int attempt = 0; attempt < 5; ++attempt) {
+			std::error_code ec;
+			std::filesystem::remove(fsPath(path(ext)), ec);
+			if (!ec)
+				break;
+			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		}
 	}
 }
 

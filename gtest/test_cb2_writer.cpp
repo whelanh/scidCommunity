@@ -111,6 +111,10 @@ TEST(Test_CB2Writer, games_read_back_as_written) {
 	    // names keep their spaces
 	    "[White \"Neri , Luca \"]\n[Black \"Gialli,L\"]\n[Result \"*\"]\n\n"
 	    "{[%evp 0,3,25,-30,29990,32767] [%csl Rd4] Profile} 1.e4 e5 *\n",
+	    // an evaluation of exactly 30000 is a centipawn value, not a mate; a
+	    // medal in front of a variation's first move
+	    "[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n\n"
+	    "{[%evp 0,1,30000,-30000]} 1.e4 (1.d4 {[%mdl 2]} d5) e5 *\n",
 	    // a null move, a game without moves
 	    "[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n\n1.e4 -- 2.d4 *\n",
 	    "[White \"?\"]\n[Black \"?\"]\n[Result \"*\"]\n\n*\n",

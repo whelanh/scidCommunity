@@ -84,6 +84,9 @@ public:
 	/// Closes and removes the files of a database not closed yet.
 	void abort();
 
+	/// True once a write to the database files has failed; close() reports it.
+	bool failed() const { return !moves_.file || !annotations_.file; }
+
 	uint32_t count() const { return nGames_; }
 	const Losses& losses() const { return losses_; }
 

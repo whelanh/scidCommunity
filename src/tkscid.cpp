@@ -453,8 +453,12 @@ static int exportCB2(Tcl_Interp *ti, bool exportFilter, const char *path) {
         continue;
       }
       add(*g, i);
+      // A full disk: stop here, close() reports it and removes the files.
+      if (writer.failed())
+        break;
     }
-    progress.report(1, 1);
+    if (!progress.report(1, 1))
+      return UI_Result(ti, ERROR_UserCancel);
   }
   if (auto err = writer.close(why))
     return UI_Result(ti, err, why);
