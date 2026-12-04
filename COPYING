@@ -66,12 +66,16 @@ tcl/search/board.tcl.
 
 The ChessBase readers (src/cb2_*.h, src/cb2_*.cpp, src/cbh_*.h,
 src/cbh_*.cpp, src/codec_cb2.h and src/codec_cb2.cpp) are
-GPL-2.0-or-later. Their 2CBH and CBH layouts are derived from
+GPL-2.0-or-later. The reader's 2CBH and CBH layouts, and the layout the
+writer (src/cb2_writer.*) writes, are derived from
 oschess-cb-bridge v1.0.3 (https://github.com/asavis/oschess-cb-bridge,
 commit bffebfc4), which is MIT-licensed, Copyright (c) 2026 the
 oschess-cb-bridge contributors. The MIT notice is reproduced in
 third-party-notices.md (in docs/ in the source tree, installed beside
-this file).
+this file). The name and game index builder (src/cb2_index.*) and the
+collation table (src/cb2_collation_table.h) are not derived from it: they
+come from measurements of ChessBase 26's output, as third-party-notices.md
+describes.
 
 The only files in scidCommunity NOT distributed under the GPL (since
 they have a different author and copyright, but they are freely 

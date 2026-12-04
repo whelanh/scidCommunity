@@ -2,6 +2,9 @@
  * Copyright (C) 2026 Tommaso Bergamasco
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
+ * 2CBH layout derived from oschess-cb-bridge v1.0.3 (MIT), commit bffebfc4.
+ * See docs/third-party-notices.md.
+ *
  * This file is part of scidCommunity.
  *
  * scidCommunity is free software: you can redistribute it and/or modify it

@@ -5,6 +5,10 @@
 // A row with no primary weight and a diacritic weight is a nonspacing mark.
 // Left out (1, keys beyond the model): 0385
 // SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Numbers reported by Windows (LCMapStringEx), recorded so that the writer sorts
+// player names as ChessBase does on every platform. Contains no code. See
+// docs/third-party-notices.md.
 
 #pragma once
 

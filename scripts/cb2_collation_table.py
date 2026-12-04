@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Tommaso Bergamasco
 # SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Not from oschess-cb-bridge: written here. See docs/third-party-notices.md.
 """Generate the name collation table of the 2CBH writer (Windows only).
 
 ChessBase sorts the name trees of `.2lcd` with the Windows word sort,

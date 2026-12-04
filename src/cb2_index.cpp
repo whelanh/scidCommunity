@@ -2,6 +2,10 @@
  * Copyright (C) 2026 Tommaso Bergamasco
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
+ * The .2lcd and .2lgd layouts are not from oschess-cb-bridge (v1.0.3 has no
+ * code for them): they were decoded here from ChessBase 26's own integrity
+ * repairs. See docs/third-party-notices.md.
+ *
  * This file is part of scidCommunity.
  *
  * scidCommunity is free software: you can redistribute it and/or modify it
