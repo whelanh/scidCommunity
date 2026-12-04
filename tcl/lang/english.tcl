@@ -285,6 +285,8 @@ menuText E ToolsExpFilterHTML "Export Filter to HTML File..." 17 \
 menuText E ToolsExpFilterHTMLJS "Export Filter to HTML and JavaScript File..." 17 {Write all filtered games to a HTML and JavaScript file}
 menuText E ToolsExpFilterRTF "Export Filter to RTF File..." 17 \
   {Write all filtered games to an RTF file preserving comment formatting}
+menuText E ToolsExpFilterCB "Export Filter to ChessBase..." 17 \
+  {Write all filtered games to a new ChessBase database}
 menuText E ToolsImportOne "Import One PGN Game..." 0 \
   {Import a game from PGN text}
 menuText E ToolsImportFile "Import Games from PGN/ChessBase Files..." 7 {Import games from PGN files or ChessBase databases}
@@ -2442,6 +2444,12 @@ translate E ImportingFiles {Importing PGN files in}
 translate E ImportingFrom {Importing from}
 translate E ImportingIn {Import games in}
 translate E ChessBaseDatabases {ChessBase databases}
+translate E ExportToChessBase {Export to ChessBase}
+translate E ChessBaseFormat2CBH {For ChessBase 17 or later (2022 onwards). No size limits.}
+translate E ChessBaseFormatCBH {For every ChessBase version and Fritz. Not available yet: open the 2CBH database in ChessBase and convert it to CBH there.}
+translate E ExportingTo {Exporting to}
+translate E Exported {Exported}
+translate E ExportLeftOut {Left out, ChessBase cannot store them: %d tags, %d extra NAGs, %d squares or arrows not green, yellow or red.}
 translate E ConvertFolderTitle {Convert a Folder to Scid Databases}
 translate E SourceFolder {Source folder:}
 translate E DestinationFolder {Destination folder:}

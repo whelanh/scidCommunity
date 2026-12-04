@@ -110,6 +110,8 @@ menu $m.exportfilter
       -command {::html::exportCurrentFilter}
   $m.exportfilter add command -label ToolsExpFilterRTF \
       -command {::rtf::exportFilterGames}
+  $m.exportfilter add command -label ToolsExpFilterCB \
+      -command {exportChessBase}
 $m add cascade -label ToolsExpFilter -menu $m.exportfilter
 menu $m.importfile
 $m add cascade -label ToolsImportFile -menu $m.importfile

@@ -130,6 +130,42 @@ sc_game load 2
 lassign [sc_base export current 2CBH ${stem}_one.2cbh] written
 check "the current game is written alone" [expr {$written == 1}]
 
+# The export window's exportBaseToFile (Database > Export Filter to
+# ChessBase, the switcher's menu), with the GUI helpers it calls stubbed:
+# the log names the counts, and the current database is the same after.
+package require Tk
+wm withdraw .
+namespace eval win { proc createDialog {w} { toplevel $w } }
+namespace eval ERROR {
+    variable UserCancel 2
+    proc getErrorMsg {} { return "error" }
+}
+proc autoscrollText {bars frame text style} { ttk::frame $frame; text $text; pack $text -in $frame }
+proc progressBarSet {args} {}
+proc busyCursor {args} {}
+proc unbusyCursor {args} {}
+proc tr {key} {
+    if {$key eq "ExportLeftOut"} { return "<ExportLeftOut %d %d %d>" }
+    return "<$key>"
+}
+array set ::tr {Stop Stop Close Close}
+source [file join [file dirname [info script]] .. .. tcl tools import.tcl]
+
+set other [sc_base create SCID5 ${stem}_other]
+sc_base switch $other
+importLogWindow .ipgnWin title
+set res [exportBaseToFile .ipgnWin $src ${stem}_gui.2cbh]
+set log [.ipgnWin.text get 1.0 end]
+check "the window exports the filter of the chosen database" \
+    [expr {$res eq {0 0} && [string match "*<Exported> 2 <games>.\n<ExportLeftOut 1 0 1>\n<ImportErrorsWarnings>\nGame 3: Chess960 game\n*" $log]}] "$res $log"
+check "the current database is the same after" [expr {[sc_base current] == $other}]
+set res [exportBaseToFile .ipgnWin $src ${stem}_gui.2cbh]
+check "the window reports an existing database as an error" \
+    [expr {$res eq {1 0} && [string match "*already exists*" [.ipgnWin.text get 1.0 end]]}] $res
+importLogDone .ipgnWin
+destroy .ipgnWin
+sc_base close $other
+
 # Stop: the callback refuses after "init", so the export ends with
 # UserCancel and leaves no files. Reports reach Tcl only every 1024 games
 # and 30 ms, hence the many games.

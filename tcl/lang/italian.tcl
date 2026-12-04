@@ -250,6 +250,8 @@ menuText I ToolsExpFilterHTML "Esporta filtro in file HTML..." 1 \
 menuText I ToolsExpFilterHTMLJS "Esporta filtro in file HTML con JavaScript..." 12 {Scrive tutte le partite filtrate in un file HTML con JavaScript}
 menuText I ToolsExpFilterRTF "Esporta filtro in file RTF..." 17 \
   {Scrivi tutti i giochi filtrati in un file RTF preservando la formattazione dei commenti}
+menuText I ToolsExpFilterCB "Esporta filtro in ChessBase..." 18 \
+  {Scrive tutte le partite filtrate in un nuovo database ChessBase}
 menuText I ToolsImportOne "Importa una partita in formato PGN..." 0 \
   {Importa una partita da testo PGN}
 menuText I ToolsImportFile "Importa partite da file PGN/ChessBase..." 26 \
@@ -2412,6 +2414,12 @@ translate I ImportingFiles {Importazione di file PGN in}
 translate I ImportingFrom {Importazione da}
 translate I ImportingIn {Importa giochi in}
 translate I ChessBaseDatabases {Database ChessBase}
+translate I ExportToChessBase {Esporta in ChessBase}
+translate I ChessBaseFormat2CBH {Per ChessBase 17 o successivi (dal 2022). Nessun limite di dimensione.}
+translate I ChessBaseFormatCBH {Per tutte le versioni di ChessBase e per Fritz. Non ancora disponibile: apri il database 2CBH in ChessBase e convertilo lì in CBH.}
+translate I ExportingTo {Esportazione in}
+translate I Exported {Esportate}
+translate I ExportLeftOut {Esclusi, ChessBase non può memorizzarli: %d tag, %d NAG in più, %d caselle o frecce non verdi, gialle o rosse.}
 translate I ConvertFolderTitle {Converti una cartella in database Scid}
 translate I SourceFolder {Cartella di origine:}
 translate I DestinationFolder {Cartella di destinazione:}

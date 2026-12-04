@@ -267,6 +267,100 @@ proc importPgnFile {{base} {fnames ""}} {
   if { $autoclose } { destroy $w }
 }
 
+### Export the filter of an open database to a new ChessBase database.
+
+### Write the filter of <base> into the new 2CBH database <fname>, writing
+#   the outcome to the log window <w>. Returns {code clean} as
+#   importFileToBase does.
+proc exportBaseToFile {w base fname} {
+  $w.text insert end "[tr ExportingTo] [file tail $fname]...\n"
+  $w.text configure -state disabled
+  progressBarSet $w.progress 401 21
+  # sc_base export works on the current database.
+  set prev [sc_base current]
+  sc_base switch $base
+  set err [catch {sc_base export filter 2CBH $fname} result]
+  set code $::errorCode
+  catch { sc_base switch $prev }
+  $w.text configure -state normal
+  # Stop has removed the partial database.
+  if {$err && $code == $::ERROR::UserCancel} {
+    $w.text insert end "INTERRUPTED\n\n"
+    return {3 0}
+  }
+  if {$err} {
+    $w.text insert end "[ERROR::getErrorMsg]\n$result\n\n"
+    return {1 0}
+  }
+  lassign $result nExported warnings losses
+  set str "[tr Exported] $nExported [tr [expr {$nExported == 1 ? "game" : "games"}]]."
+  set clean [expr {$warnings eq ""}]
+  if {[dict get $losses tags] || [dict get $losses nags] || [dict get $losses colours]} {
+    set clean 0
+    append str "\n" [format [tr ExportLeftOut] [dict get $losses tags] \
+      [dict get $losses nags] [dict get $losses colours]]
+  }
+  if {$warnings ne ""} {
+    append str "\n[tr ImportErrorsWarnings]\n$warnings"
+  }
+  $w.text insert end "$str\n\n"
+  return [list 0 $clean]
+}
+
+# The window choosing the ChessBase format, then the file.
+proc exportChessBase {{base ""}} {
+  if {$base eq ""} { set base [sc_base current] }
+  set name [file tail [sc_base filename $base]]
+  set count [sc_filter count $base dbfilter]
+  if {$count == 0} {
+    tk_messageBox -title "scidCommunity" -type ok -icon info \
+      -message "$name [tr CopyErrNoGames]"
+    return
+  }
+  set w .exportChessBaseWin
+  if {[winfo exists $w]} { destroy $w }
+  win::createDialog $w
+  wm title $w "scidCommunity: [tr ExportToChessBase]"
+  set ::exportChessBaseFormat 2CBH
+
+  ttk::frame $w.f -padding 10
+  pack $w.f -side top -fill both -expand 1
+  ttk::label $w.f.what -text "$name: $count [tr [expr {$count == 1 ? "game" : "games"}]]"
+  grid $w.f.what -sticky w
+  # shortcut: CBH stays disabled until its writer exists (the next PR).
+  foreach {value state} {2CBH normal CBH disabled} {
+    ttk::radiobutton $w.f.r$value -text $value -state $state \
+      -variable ::exportChessBaseFormat -value $value
+    ttk::label $w.f.h$value -text [tr ChessBaseFormat$value] -wraplength 420
+    grid $w.f.r$value -sticky w -pady {8 0}
+    grid $w.f.h$value -sticky w -padx {24 0}
+  }
+
+  ttk::frame $w.buttons
+  pack $w.buttons -side bottom -fill x
+  ttk::button $w.buttons.ok -text [tr Export] -default active \
+    -command [list exportChessBaseStart $w $base]
+  ttk::button $w.buttons.cancel -text [tr Cancel] -command [list destroy $w]
+  packdlgbuttons $w.buttons.cancel $w.buttons.ok
+  bind $w <Return> [list $w.buttons.ok invoke]
+  bind $w <Escape> [list $w.buttons.cancel invoke]
+  focus $w.buttons.ok
+}
+
+proc exportChessBaseStart {w base} {
+  # No overwrite question: an existing database is refused, never replaced.
+  set fname [tk_getSaveFile -parent $w -initialdir $::initialDir(base) \
+    -initialfile [file rootname [file tail [sc_base filename $base]]] \
+    -filetypes [list [list [tr ChessBaseDatabases] {.2cbh}]] \
+    -defaultextension .2cbh -confirmoverwrite 0 -title [tr ExportToChessBase]]
+  if {$fname eq ""} { return }
+  destroy $w
+  set log .ipgnWin
+  importLogWindow $log [tr ExportToChessBase]
+  exportBaseToFile $log $base $fname
+  importLogDone $log
+}
+
 ### Convert a folder of PGN and ChessBase files into Scid databases.
 
 # The .pgn, .2cbh and .cbh files under <dir>, each as {path relativeDir}.
