@@ -213,7 +213,10 @@ class CommandLine(unittest.TestCase):
     def run_checker(self, root, env=None):
         proc = subprocess.run(
             [sys.executable, CHECKER, "--root", root],
-            capture_output=True, text=True, env={**os.environ, **(env or {})},
+            capture_output=True, text=True,
+            # GitHub sets GITHUB_ACTIONS=true on its runners, which switches the
+            # checker to annotation output; a test asks for that explicitly.
+            env={**os.environ, "GITHUB_ACTIONS": "", **(env or {})},
         )
         return proc
 
