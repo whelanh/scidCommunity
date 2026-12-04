@@ -102,6 +102,19 @@ proc ::mergedlist::Page {state {count ""}} {
     return [list $rows $new]
 }
 
+# ::mergedlist::Rewind state
+#   The state of the page that is on screen. Page() has already moved the cursor
+#   past the rows it returned, so redrawing needs the cursor put back to where
+#   that page started; without this a redraw shows the page after the one the
+#   reader is looking at, and an action that redraws loses their place.
+proc ::mergedlist::Rewind {state} {
+    set back [dict get $state back]
+    if {![llength $back]} { return $state }
+    return [dict create sources [dict get $state sources] \
+                crit [dict get $state crit] page [dict get $state page] \
+                pos [lindex $back 0] back [lrange $back 1 end]]
+}
+
 # ::mergedlist::Previous state
 #   The cursor of the page before this one, or {} at the first page.
 proc ::mergedlist::Previous {state} {

@@ -184,6 +184,10 @@ proc ::merged::Show {win op} {
     set state $::merged::state($win)
     if {$op eq "page"} {
         lassign [::mergedlist::Page $state] rows state
+    } elseif {$op eq "redraw"} {
+        # The page on screen again, from where it started: what an action that
+        # changed the data under the list needs, so it does not jump a page on.
+        lassign [::mergedlist::Page [::mergedlist::Rewind $state]] rows state
     } else {
         set prev [::mergedlist::Previous $state]
         if {![llength $prev]} { return }
@@ -207,7 +211,7 @@ proc ::merged::Draw {win rows} {
         set id "$base:$idx"
         $list insert {} end -id $id -values [list \
             [::file::BaseName $base] \
-            [lindex $idx 0] \
+            [lindex [split $idx "_"] 0] \
             [lindex $ginfo 3] [lindex $ginfo 4] \
             [lindex $ginfo 5] [lindex $ginfo 6] \
             [lindex $ginfo 1] [lindex $ginfo 2] \
@@ -297,7 +301,7 @@ proc ::merged::SetFlags {win cmd} {
         lappend touched $base
     }
     foreach base [lsort -unique $touched] { catch { ::notify::DatabaseModified $base } }
-    ::merged::Show $win page
+    ::merged::Show $win redraw
 }
 
 # ::merged::Copy win

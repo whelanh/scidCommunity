@@ -160,6 +160,24 @@ check "the selected game came out as PGN" \
 check "the reader is still where they were" [sc_base current] $was
 check "and on the same game" [sc_game number] $wasGame
 
+puts "\n== a row shows its game number, not the position in it =="
+# sc_base gameslist answers "12_0", so the Number column has to take the
+# number out of the token rather than show the token itself.
+set any [lindex [$list children {}] 0]
+lassign [::merged::Parts $any] nb ng np
+check "the Number column is the game's number" [$list set $any num] $ng
+
+puts "\n== an action redraws the page on screen =="
+# The cursor lives past the page that was drawn, so a plain Show page fetches the
+# next one: the reader would lose their place on every delete.
+set page [lrange [$list children {}] 0 3]
+set keep [lindex $page 1]
+$list selection set $keep
+::merged::SetFlags $win unset
+check "the same page is drawn again" [lrange [$list children {}] 0 3] $page
+check "and the row the reader had selected is still selected" \
+    [expr {[lsearch -exact [$list selection] $keep] >= 0}] 1
+
 # A search over several databases shows one merged list, or one list each.
 puts "\n== a multi-database search decides what to show =="
 set ::merged::openOnMultiSearch 1
