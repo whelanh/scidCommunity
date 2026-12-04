@@ -206,6 +206,7 @@ set log [.ipgnWin.text get 1.0 end]
 check "a database open in the app is reported and stays open" \
     [expr {![file exists [file join $out a.2cbh]] && [string match "*a.si5\nerror\n*" $log]
            && [sc_base slot [file join $root a.si5]] == $open}] $log
+check "the refusal adds no blank lines" [string match "*a.si5\nerror\n\nb.2cbh: *" $log] $log
 sc_base close $open
 # Flattened: every database lands in the output folder, a clash gets _2.
 set h [sc_base create SCID5 [file join $root sub a.si5]]

@@ -141,6 +141,13 @@ proc importMoveListTrans {line} {
 }
 
 
+# The log lines of an error: the message for ::errorCode, then the Tcl
+# message unless it is blank (a refused sc_base open gives only spaces).
+proc importErrorText {msg} {
+  set msg [string trim $msg]
+  return "[ERROR::getErrorMsg]\n[expr {$msg eq "" ? "" : "$msg\n"}]\n"
+}
+
 ### The log window of a file import: a progress bar, Stop and Close, and the
 ### text widget $w.text. It stays busy until importLogDone.
 proc importLogWindow {w title} {
@@ -210,7 +217,7 @@ proc importFileToBase {w base fname} {
     return {3 0}
   }
   if {$err == 1} {
-    $w.text insert end "[ERROR::getErrorMsg]\n$result\n\n"
+    $w.text insert end [importErrorText $result]
     return {1 0}
   }
   lassign $result nImported nSkipped nUpdated warnings
@@ -290,7 +297,7 @@ proc exportBaseToFile {w base fname} {
     return {3 0}
   }
   if {$err} {
-    $w.text insert end "[ERROR::getErrorMsg]\n$result\n\n"
+    $w.text insert end [importErrorText $result]
     return {1 0}
   }
   lassign $result nExported warnings losses
@@ -431,7 +438,7 @@ proc importFolderExportOne {w si5 out} {
     set base [sc_base open SCID5 $si5]
   } msg]} {
     # FileInUse when the database is open: close it and convert again.
-    $w.text insert end "$si5\n[ERROR::getErrorMsg]\n$msg\n\n"
+    $w.text insert end "$si5\n[importErrorText $msg]"
     return 1
   }
   set err [lindex [exportBaseToFile $w $base $out] 0]
@@ -493,7 +500,7 @@ proc importFolderRun {src dest flatten {export 0}} {
       # and a file that appeared meanwhile belongs to someone else.
       set code $::errorCode
       incr failed
-      $w.text insert end "$si5\n[ERROR::getErrorMsg]\n$msg\n\n"
+      $w.text insert end "$si5\n[importErrorText $msg]"
       if {$code ni [list $::ERROR::Exists $::ERROR::FileInUse]} {
         importRemoveFiles $w $new
       }
