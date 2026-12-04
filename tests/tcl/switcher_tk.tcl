@@ -98,8 +98,13 @@ proc sc_info {what args} {
     return 9
 }
 
-set ::basesDir [file normalize [file join [pwd] switcher-fixture]]
-file delete -force $::basesDir
+# A directory of its own, made fresh: never one that already exists, because the
+# end of the run deletes it.
+foreach _d {TMPDIR TEMP TMP} {
+    if {[info exists ::env($_d)] && [file isdirectory $::env($_d)]} { set _tmp $::env($_d); break }
+}
+if {![info exists _tmp]} { set _tmp [expr {[file isdirectory /tmp] ? "/tmp" : [pwd]}] }
+set ::basesDir [file normalize [file join $_tmp switcher-fixture-[pid]-[clock milliseconds]]]
 file mkdir $::basesDir
 foreach name {folderbase.si5 other.Pgn} { close [open [file join $::basesDir $name] w] }
 

@@ -771,7 +771,13 @@ proc ::windows::switcher::OpenName {base} {
   foreach {tagname tagvalue} [sc_base extra $base] {
     if {$tagname eq "description" && $tagvalue ne ""} { return $tagvalue }
   }
-  return [::file::BaseName $base]
+  # No description: the stem, as ClosedInfo falls back to, so the card does not
+  # gain an extension (foo -> foo.si4) when its database is opened.
+  set fname [::file::BaseName $base]
+  if {[string tolower [file extension $fname]] in {.si4 .si5 .pgn}} {
+    return [file rootname $fname]
+  }
+  return $fname
 }
 
 proc ::windows::switcher::Tiles {} {
