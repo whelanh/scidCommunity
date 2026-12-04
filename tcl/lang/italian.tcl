@@ -1656,6 +1656,20 @@ translate I DBSelectPicked {%s selezionato — %s non aperto}
 translate I DBSelectSearchMany {Ricerca dei filtri dei database %s}
 translate I DBSelectFailedOpen {Impossibile aprire i database %s e non sono stati cercati: %s}
 translate I DBSelectManyNewFilter {Una ricerca su più database non può riempire un elenco di giochi: scegli un database per un nuovo elenco o cerca nel filtro di ciascun database.}
+# ====== TODO To be translated ======
+translate I MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate I MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate I MergedNext {Next page}
+# ====== TODO To be translated ======
+translate I MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate I Number {Number}
+# ====== TODO To be translated ======
+translate I MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate I MergedOneList {One list by default}
 translate I DBPresetReplace {Esiste una preimpostazione con questo nome: Salva la sostituisce.}
 translate I DBPresetHint {Precompilato dai database selezionati; modificare il nome per salvare un secondo preset sullo stesso set.}
 translate I DBPresetDelete {Eliminare la preimpostazione "%s"?}

@@ -1424,7 +1424,9 @@ windows/pfinder.tcl
 windows/tourney.tcl
 windows/switcher.tcl
 windows/pgnviewer.tcl
+windows/merged.tcl
 dbselect.tcl
+mergedlist.tcl
 search/search.tcl
 search/board.tcl
 search/cql_kit.tcl

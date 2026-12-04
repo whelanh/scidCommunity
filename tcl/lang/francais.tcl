@@ -1648,6 +1648,20 @@ translate F DBSelectPicked {%s sélectionné — %s non ouvert}
 translate F DBSelectSearchMany {Recherche des filtres des bases de données %s.}
 translate F DBSelectFailedOpen {La ou les bases de données %s n'ont pas pu être ouvertes et n'ont pas été recherchées : %s}
 translate F DBSelectManyNewFilter {Une recherche sur plusieurs bases de données ne peut pas remplir une seule liste de jeux : choisissez une base de données pour une nouvelle liste, ou effectuez une recherche dans le filtre propre à chaque base de données.}
+# ====== TODO To be translated ======
+translate F MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate F MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate F MergedNext {Next page}
+# ====== TODO To be translated ======
+translate F MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate F Number {Number}
+# ====== TODO To be translated ======
+translate F MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate F MergedOneList {One list by default}
 translate F DBPresetReplace {Un préréglage portant ce nom existe — Enregistrer le remplace.}
 translate F DBPresetHint {Pré-rempli à partir des bases de données sélectionnées ; modifiez le nom pour enregistrer un deuxième préréglage sur le même ensemble.}
 translate F DBPresetDelete {Supprimer le préréglage "%s" ?}

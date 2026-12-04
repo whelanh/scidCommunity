@@ -117,4 +117,6 @@ startup-smoke	app	tests/tcl/search_cql.tcl	CQL search
 startup-smoke	app	tests/tcl/search_cql_kit.tcl	CQL building blocks	
 startup-smoke	app	tests/tcl/search_cql_unreadable.tcl	CQL search over an unreadable game	
 startup-smoke	app	tests/tcl/help_cql_examples.tcl	CQL help page examples	
+startup-smoke	app	tests/tcl/mergedlist.tcl	Merged list (model)	
+startup-smoke	app	tests/tcl/merged_window.tcl	Merged list (window)	
 startup-smoke	app	tests/tcl/theme_text_colors.tcl	Classic text widgets follow the theme	

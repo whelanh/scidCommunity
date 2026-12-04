@@ -1683,6 +1683,20 @@ translate J DBSelectPicked {%s изабрано — %s није отворен}
 translate J DBSelectSearchMany {Тражим %s филтери база података.}
 translate J DBSelectFailedOpen {%s базе података нису могле да се отворе и нису претражене: %s}
 translate J DBSelectManyNewFilter {Претраживање на неколико база података не може попунити једну листу игара: изаберите једну базу података за нову листу или претражите сопствени филтер сваке базе података.}
+# ====== TODO To be translated ======
+translate J MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate J MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate J MergedNext {Next page}
+# ====== TODO To be translated ======
+translate J MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate J Number {Number}
+# ====== TODO To be translated ======
+translate J MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate J MergedOneList {One list by default}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
 translate J DBPresetHint {Претходно попуњено из изабраних база података; уредите име да бисте сачували другу унапред подешену вредност преко истог скупа.}
 translate J DBPresetDelete {Избриши унапред подешену "%s"?}

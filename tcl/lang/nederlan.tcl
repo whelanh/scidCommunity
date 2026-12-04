@@ -1679,6 +1679,20 @@ translate N DBSelectPicked {%s geselecteerd — %s niet geopend}
 translate N DBSelectSearchMany {Zoeken in de filters van %s-databases.}
 translate N DBSelectFailedOpen {%s database(s) konden niet worden geopend en werden niet doorzocht: %s}
 translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
+# ====== TODO To be translated ======
+translate N MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate N MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate N MergedNext {Next page}
+# ====== TODO To be translated ======
+translate N MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate N Number {Number}
+# ====== TODO To be translated ======
+translate N MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate N MergedOneList {One list by default}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
 translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde set op te slaan.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}

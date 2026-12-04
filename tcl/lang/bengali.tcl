@@ -1642,6 +1642,20 @@ translate b DBSelectPicked {%s নির্বাচিত — %s খোলা �
 translate b DBSelectSearchMany {%s ডেটাবেসের ফিল্টার অনুসন্ধান করা হচ্ছে।}
 translate b DBSelectFailedOpen {%s ডেটাবেস(গুলি) খোলা যায়নি এবং অনুসন্ধান করা হয়নি: %s}
 translate b DBSelectManyNewFilter {একাধিক ডাটাবেসের অনুসন্ধান একটি গেম তালিকা পূরণ করতে পারে না: একটি নতুন তালিকার জন্য একটি ডাটাবেস চয়ন করুন বা প্রতিটি ডাটাবেসের নিজস্ব ফিল্টারে অনুসন্ধান করুন।}
+# ====== TODO To be translated ======
+translate b MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate b MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate b MergedNext {Next page}
+# ====== TODO To be translated ======
+translate b MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate b Number {Number}
+# ====== TODO To be translated ======
+translate b MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate b MergedOneList {One list by default}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
 translate b DBPresetHint {নির্বাচিত ডাটাবেস থেকে প্রিফিল করা হয়েছে; একই সেটে দ্বিতীয় প্রিসেট সংরক্ষণ করতে নাম সম্পাদনা করুন।}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}

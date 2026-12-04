@@ -1695,6 +1695,20 @@ translate D DBSelectPicked {%s ausgewählt – %s nicht geöffnet}
 translate D DBSelectSearchMany {Durchsuchen der Filter von %s-Datenbanken.}
 translate D DBSelectFailedOpen {%s Datenbank(en) konnten nicht geöffnet werden und wurden nicht durchsucht: %s}
 translate D DBSelectManyNewFilter {Eine Suche in mehreren Datenbanken kann nicht eine Spieleliste füllen: Wählen Sie eine Datenbank für eine neue Liste aus oder durchsuchen Sie den eigenen Filter jeder Datenbank.}
+# ====== TODO To be translated ======
+translate D MergedListTitle {Merged game list}
+# ====== TODO To be translated ======
+translate D MergedPrev {Previous page}
+# ====== TODO To be translated ======
+translate D MergedNext {Next page}
+# ====== TODO To be translated ======
+translate D MergedStatus {%s databases, %s games; showing %s}
+# ====== TODO To be translated ======
+translate D Number {Number}
+# ====== TODO To be translated ======
+translate D MergedCopyPgn {Copy games as PGN}
+# ====== TODO To be translated ======
+translate D MergedOneList {One list by default}
 translate D DBPresetReplace {Es gibt eine Voreinstellung mit diesem Namen – „Speichern“ ersetzt sie.}
 translate D DBPresetHint {Aus den ausgewählten Datenbanken vorausgefüllt; Bearbeiten Sie den Namen, um eine zweite Voreinstellung über demselben Satz zu speichern.}
 translate D DBPresetDelete {Voreinstellung „%s“ löschen?}

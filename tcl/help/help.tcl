@@ -1087,6 +1087,31 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is the exception: it also finds comments inside variations.
   </p>
   
+  <h3><name MergedGameList>One list over several databases</name></h3>
+  <p>
+  <b>Windows &gt; Merged game list</b> opens a single list over the databases
+  your last search used. Each database keeps its own filter, and the list is one
+  ordered view of them: rows carry the database they come from, and opening a
+  game loads it from that database, not from whichever one happens to be
+  current. Clicking a sortable heading (White, Black, either Rating, Result,
+  Moves, Date or Event) orders the whole list by it, across databases.
+  </p>
+  <p>
+  The list is assembled a page at a time from each database's own sorted list,
+  so a page costs the same near the end of a large database as at its start, and
+  nothing is copied. Databases that are not open are opened when the window
+  opens. The Database and Number headings do not sort, and neither does country,
+  which a merged row does not carry.
+  </p>
+  <p>
+  A search that runs on more than one database shows its result here instead of
+  opening a game list for each of them. That is the default; turning off
+  <b>Windows &gt; One list by default</b> gets a game list per database again.
+  Right-clicking a row offers loading it, copying the selected games as PGN to
+  the clipboard, exporting them to a file, and deleting or undeleting them - each
+  in the database that row came from, never in whichever database is current.
+  </p>
+
   <h3><name AllDatabases>Choosing the databases to search</name></h3>
   <p>
   Every search window has a <b>Databases...</b> button at the top, with a line
