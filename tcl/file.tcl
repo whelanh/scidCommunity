@@ -347,6 +347,9 @@ proc ::file::Close {{base -1}} {
   if {[winfo exists .treeWin$base]} { destroy .treeWin$base }
 
   ::search::CloseAll
+  # A set holds filters by database handle, and this handle is about to be
+  # handed to whatever is opened next: drop the sets that used it.
+  catch { ::searchsets::BaseClosed $base }
 
   # If base to close was the current one, reset to clipbase
   if { $current == $base } { set current 9 }

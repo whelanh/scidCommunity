@@ -19,7 +19,11 @@ proc check {label cond {detail ""}} {
         puts "  ok   $label"
     } else {
         incr ::fails
-        puts "  FAIL $label[expr {$detail eq {} ? {} : \" -- $detail\"}]"
+        if {$detail eq {}} {
+            puts "  FAIL $label"
+        } else {
+            puts "  FAIL $label -- $detail"
+        }
     }
 }
 proc checkEq {label got want} {
@@ -115,6 +119,26 @@ checkEq "which is the database's own filter" [::search::srcFilter_ .v 1] dbfilte
 ::searchsets::Close set1
 checkEq "closing the last set leaves the list empty" [::searchsets::List] {}
 checkEq "and released both of its filters" [llength $::released] 3
+
+puts "\n== a set goes when a database it holds goes =="
+# A handle is a slot: the pool hands it to the next database opened, so a set
+# that kept one would later release another database's filter.
+set a2 [sc_filter new 3]
+set b2 [sc_filter new 4]
+set c2 [sc_filter new 4]
+set keep [::searchsets::Create [list [list 4 $c2]] {/db/four.si5}]
+set doomed [::searchsets::Create [list [list 3 $a2] [list 4 $b2]] \
+    {/db/three.si5 /db/four.si5}]
+set ::released {}
+::searchsets::BaseClosed 3
+checkEq "the set that used the closed database is gone" \
+    [::searchsets::List] $keep
+checkEq "and its other filter was given back while it was still that database" \
+    $::released [list [list 4 $b2]]
+checkEq "a set that did not use it is untouched" \
+    [::searchsets::Bases $keep] 4
+::searchsets::Close $keep
+checkEq "closing the survivor releases only its own" [llength $::released] 2
 
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

@@ -98,17 +98,37 @@ proc ::searchsets::Games {id} {
     return $n
 }
 
-# ::searchsets::Close id
-#   Forget the set and give its filters back.
-proc ::searchsets::Close {id} {
+# ::searchsets::Close id ?skipBase?
+#   Forget the set and give its filters back. `skipBase` names a database whose
+#   filter must not be released: it has been closed, so the handle no longer
+#   means the database the filter belongs to.
+proc ::searchsets::Close {id {skipBase ""}} {
     variable sets
     set sources [::searchsets::Sources $id]
     dict unset sets $id
     foreach src $sources {
         lassign $src base filter
+        if {$skipBase ne "" && $base == $skipBase} { continue }
         catch { sc_filter release $base $filter }
     }
     ::notify::SearchSetsChanged
+    return
+}
+
+# ::searchsets::BaseClosed base
+#   A source database was closed. Its handle is a slot the pool hands to the next
+#   database opened, so a set that holds one can no longer name its own filters:
+#   it is dropped, and the filters it still holds in the other databases are
+#   released now, while those handles are still the databases they belong to.
+proc ::searchsets::BaseClosed {base} {
+    foreach id [::searchsets::List] {
+        foreach src [::searchsets::Sources $id] {
+            if {[lindex $src 0] == $base} {
+                ::searchsets::Close $id $base
+                break
+            }
+        }
+    }
     return
 }
 
