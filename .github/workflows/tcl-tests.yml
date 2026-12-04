@@ -605,6 +605,12 @@ jobs:
       - name: Search all open databases
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_all_databases.tcl
 
+      # A refine over a set whose other sources would not open resolves to one
+      # database: it must still be a refine - the set's own filter, and a child
+      # set - not a single-database search of that database's own filter.
+      - name: Refining a set that resolved to one database
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_sets_app.tcl
+
       # The database selector's model: the bases folder listing with the
       # descriptions and game counts of databases that are not open, one row
       # per file, the summary line, opening what a search needs and the presets.

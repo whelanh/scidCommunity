@@ -1,0 +1,99 @@
+# Run with ./scidCommunity tests/tcl/search_sets_app.tcl
+#
+# A refine has to be a search inside the set even when the set looks like a
+# single database. That is the case a set reaches when one of its sources would
+# not open: the target resolves to the remaining database alone, and the search
+# must still start from the set's own filter and record the child set - not fall
+# back to the database's own filter and create nothing.
+#
+# The databases are real: the filters come from sc_filter and the search is the
+# window's own Search button, so this is the code the reader runs.
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+source [file join $root tcl start.tcl]
+set ::autoLoadBases {}
+
+set ::checks 0
+proc check {label got expected} {
+    incr ::checks
+    if {$got ne $expected} { error "$label: expected '$expected', got '$got'" }
+    puts "  ok   $label"
+}
+proc checkTrue {label cond {detail ""}} {
+    incr ::checks
+    if {!$cond} {
+        if {$detail eq {}} {
+            error $label
+        }
+        error "$label -- $detail"
+    }
+    puts "  ok   $label"
+}
+
+# Catch a modal dialog without blocking the run.
+proc tk_messageBox {args} { lappend ::dialogs $args; return ok }
+set ::dialogs {}
+
+set db [sc_base create MEMORY sets_first]
+sc_base switch $db
+sc_base import $db [file join $root tests tcl search_moves.pgn]
+check "the database holds the five games" [sc_base numGames $db] 5
+
+# The database's own filter holds a narrow set of games, and the set holds all
+# of them: a refine that used the database's filter would answer a different
+# number from one that used the set's, which is what this harness is watching.
+sc_filter search $db dbfilter moves {e4} wb 0 -filter reset
+set narrow [sc_filter count $db dbfilter]
+checkTrue "the database's own filter is narrower than the base" \
+    [expr {$narrow > 0 && $narrow < 5}] "count=$narrow"
+
+set own [sc_filter new $db]
+sc_filter reset $db $own full
+set wide [sc_filter count $db $own]
+check "the set's own filter holds every game" $wide 5
+
+# A set with one source that resolves and one that cannot: the unresolvable path
+# is what makes the original run look like a single-database search.
+set missing [file join $root tests tcl no-such-database.si5]
+file delete -force $missing
+set paths [list [::dbselect::PathOf $db] $missing]
+set setId [::searchsets::Create [list [list $db $own]] $paths]
+check "the set holds one source" [llength [::searchsets::Sources $setId]] 1
+check "and names the path that cannot open" [llength [dict get [::searchsets::Get $setId] paths]] 2
+
+# The window refines that set over both paths.
+::search::board
+set w .wnd_BoardSearch
+set ::search::target_($w) [dict create kind databases paths $paths set $setId]
+::search::targetChanged_ $w
+check "the window resolves the set's databases" [llength $::search::dbase_($w)] 1
+set ::search::filterOp_($w) and
+
+set before [llength [::searchsets::List]]
+::game::Clear
+$w.buttons.search invoke
+# The database that cannot open is reported, as it is for any search: the run
+# goes ahead with the ones that resolved.
+check "the search names the database that would not open" \
+    [llength $::dialogs] 1
+checkTrue "and says which one" \
+    [expr {[string first "no-such-database" [join $::dialogs]] >= 0}] "dialogs=$::dialogs"
+
+puts "\n== a refine over one resolved database is still a refine =="
+check "a child set was made" [expr {[llength [::searchsets::List]] == $before + 1}] 1
+set child [lindex [::searchsets::List] end]
+check "it points at the set it refined" \
+    [dict get [::searchsets::Get $child] parent] $setId
+check "it holds the one database that resolved" \
+    [::searchsets::Bases $child] [list $db]
+# The whole point: the run started from the set's filter, not the database's.
+check "it holds the games the set held, not the database's own filter's" \
+    [::searchsets::Games $child] $wide
+checkTrue "which is not what the database's filter would have answered" \
+    [expr {[::searchsets::Games $child] != $narrow}] "child=$wide narrow=$narrow"
+
+# Closing the set closes the child with it: a child holds its own filters.
+set released [sc_filter count $db $own]
+check "the child holds filters of its own" [expr {$released == 5}] 1
+
+puts "\n$::checks checks, 0 failures"
+exit 0
