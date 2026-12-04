@@ -855,16 +855,19 @@ proc ::docking::layout_seed_slot1 {{exit 1}} {
 }
 
 ################################################################################
-# Answers 1 the first time it is called after a seed, and 0 afterwards.
-# The seed happens while the application exits, so the line belongs to the next
-# start; consuming the marker here is what keeps it from being repeated on every
-# later start.
+# True while a seed's notice has not been shown yet. It is read at startup and
+# the marker is cleared by ::docking::layout_seed_notice_shown once the line is
+# on screen: clearing it here would lose the notice when the application exits
+# inside the delay before the line is drawn, because the exit save would then
+# persist a marker that says "already shown".
 proc ::docking::layout_seed_notice_due {} {
-  if {![info exists ::docking::layout_seed_notice] || !$::docking::layout_seed_notice} {
-    return 0
-  }
+  return [expr {[info exists ::docking::layout_seed_notice]
+      && $::docking::layout_seed_notice ? 1 : 0}]
+}
+
+# The notice has been drawn: the next start has nothing to say.
+proc ::docking::layout_seed_notice_shown {} {
   set ::docking::layout_seed_notice 0
-  return 1
 }
 
 ################################################################################

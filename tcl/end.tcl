@@ -1206,6 +1206,9 @@ if {[::docking::layout_seed_notice_due]} {
     if {[winfo exists .main.board]} {
       ::board::setInfoAlert .main.board "" [tr NoSavedLayout] "black" ""
     }
+    # Cleared only once the line is on screen, so an exit inside this delay
+    # leaves the marker for the next start.
+    ::docking::layout_seed_notice_shown
   }
 }
 

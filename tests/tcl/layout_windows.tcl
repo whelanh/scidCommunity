@@ -129,8 +129,13 @@ unset -nocomplain ::docking::layout_seed_notice
 checkEq "no notice before any seed" [::docking::layout_seed_notice_due] 0
 set ::docking::layout_seed_notice 1
 checkEq "the start after the seed says it" [::docking::layout_seed_notice_due] 1
-checkEq "the next start does not" [::docking::layout_seed_notice_due] 0
-checkEq "the marker is left cleared" $::docking::layout_seed_notice 0
+# Asking again before it is drawn still says it: a start that exits inside the
+# delay must not lose the notice.
+checkEq "and still says it until it is shown" [::docking::layout_seed_notice_due] 1
+checkEq "and the marker is still pending" $::docking::layout_seed_notice 1
+::docking::layout_seed_notice_shown
+checkEq "shown: the next start says nothing" [::docking::layout_seed_notice_due] 0
+checkEq "and the marker is cleared" $::docking::layout_seed_notice 0
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
