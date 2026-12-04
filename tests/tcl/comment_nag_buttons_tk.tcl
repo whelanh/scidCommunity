@@ -105,13 +105,14 @@ puts "\none row per kind of mark, in annotators' order"
 checkEq "row 1: the move marks" [rowLabels 0] {!! ! !? ?! ? ??}
 checkEq "row 2: the evaluations, the level ones last" [rowLabels 1] \
     "+- +/- += =+ -/+ -+ = \u21B9 ~"
-checkEq "row 3: the other marks" [rowLabels 2] "\u2191 \u2192 \u25A1 R \u2313 N D"
+checkEq "row 3: the other marks" [rowLabels 2] "\u2191 \u2192 \u25A1 R \u2313 < N D"
 puts "\nthe added marks store their NAG code"
 
 checkEq "\u25A1 stores \$8 (only move)" [clickMark \u25A1] {$8}
 checkEq "\u21B9 stores \$12 (equal, active)" [clickMark \u21B9] {$12}
 checkEq "\u2313 stores \$142 (better is)" [clickMark \u2313] {$142}
 checkEq "R stores \$144 (equivalent move)" [clickMark R] {$144}
+checkEq "< stores \$143 (worse move)" [clickMark <] {$143}
 
 puts "\none button for a mark scid stores per side: the side that moved picks"
 

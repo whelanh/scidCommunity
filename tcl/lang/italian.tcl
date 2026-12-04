@@ -1636,6 +1636,7 @@ translate I ActiveEquality {Equilibrio dinamico}
 translate I Initiative {Iniziativa (per chi ha mosso)}
 translate I Attack {Attacco (per chi ha mosso)}
 translate I BetterIs {Era meglio}
+translate I WorseMove {Mossa peggiore}
 translate I EquivalentMove {Mossa equivalente}
 
 # Board search:

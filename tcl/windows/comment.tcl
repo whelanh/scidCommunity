@@ -986,6 +986,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			\u25A1 $8 OnlyMove
 			R $144 EquivalentMove
 			\u2313 $142 BetterIs
+			< $143 WorseMove
 			N N Novelty
 			D D Diagram
 		}

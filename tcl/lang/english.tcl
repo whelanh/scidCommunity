@@ -1668,6 +1668,7 @@ translate E ActiveEquality {Equal chances, active position}
 translate E Initiative {Initiative (for the side that moved)}
 translate E Attack {Attack (for the side that moved)}
 translate E BetterIs {Better is}
+translate E WorseMove {Worse move}
 translate E EquivalentMove {Equivalent move}
 
 # Board search:
