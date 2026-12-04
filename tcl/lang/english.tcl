@@ -2445,8 +2445,7 @@ translate E ImportingFrom {Importing from}
 translate E ImportingIn {Import games in}
 translate E ChessBaseDatabases {ChessBase databases}
 translate E ExportToChessBase {Export to ChessBase}
-translate E ChessBaseFormat2CBH {For ChessBase 17 or later (2022 onwards). No size limits.}
-translate E ChessBaseFormatCBH {For every ChessBase version and Fritz. Not available yet: open the 2CBH database in ChessBase and convert it to CBH there.}
+translate E ChessBaseExportNote {Creates a ChessBase database in the 2CBH format, which opens in ChessBase 17 (2022) and later.}
 translate E ExportingTo {Exporting to}
 translate E Exported {Exported}
 translate E ExportLeftOut {Left out, ChessBase cannot store them: %d tags, %d extra NAGs, %d squares or arrows not green, yellow or red.}

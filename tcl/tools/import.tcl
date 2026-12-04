@@ -340,20 +340,14 @@ proc exportChessBase {{base ""}} {
   if {[winfo exists $w]} { destroy $w }
   win::createDialog $w
   wm title $w "scidCommunity: [tr ExportToChessBase]"
-  set ::exportChessBaseFormat 2CBH
 
   ttk::frame $w.f -padding 10
   pack $w.f -side top -fill both -expand 1
   ttk::label $w.f.what -text "$name: $count [tr [expr {$count == 1 ? "game" : "games"}]]"
+  # Which ChessBase opens the result, before the user exports.
+  ttk::label $w.f.note -text [tr ChessBaseExportNote] -wraplength 420
   grid $w.f.what -sticky w
-  # shortcut: CBH stays disabled until its writer exists (the next PR).
-  foreach {value state} {2CBH normal CBH disabled} {
-    ttk::radiobutton $w.f.r$value -text $value -state $state \
-      -variable ::exportChessBaseFormat -value $value
-    ttk::label $w.f.h$value -text [tr ChessBaseFormat$value] -wraplength 420
-    grid $w.f.r$value -sticky w -pady {8 0}
-    grid $w.f.h$value -sticky w -padx {24 0}
-  }
+  grid $w.f.note -sticky w -pady {8 0}
 
   ttk::frame $w.buttons
   pack $w.buttons -side bottom -fill x
