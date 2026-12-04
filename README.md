@@ -170,6 +170,10 @@ and code layout. `PGO_TRAIN` overrides the training run, for example
 The training run opens no window but the binary initialises Tk, so a machine
 with no X server should wrap it: `PGO_TRAIN="xvfb-run -a ./scidCommunity ..."`.
 
+## Tests
+
+Adding or running a test harness, and what CI needs for a new one, is described in [docs/TESTING.md](docs/TESTING.md).
+
 ## Contributors
 
 - **[Hugh Whelan](https://github.com/whelanh)** — maintainer
