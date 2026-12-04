@@ -1668,6 +1668,7 @@ translate E ActiveEquality {Equal chances, active position}
 translate E Initiative {Initiative (for the side that moved)}
 translate E Attack {Attack (for the side that moved)}
 translate E BetterIs {Better is}
+translate E VariousMoves {Various moves}
 
 # Board search:
 translate E BoardSearch {Board Search}

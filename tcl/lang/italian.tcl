@@ -1636,6 +1636,7 @@ translate I ActiveEquality {Equilibrio dinamico}
 translate I Initiative {Iniziativa (per chi ha mosso)}
 translate I Attack {Attacco (per chi ha mosso)}
 translate I BetterIs {Meglio era}
+translate I VariousMoves {Varie mosse}
 
 # Board search:
 translate I BoardSearch {Ricerca posizione}
