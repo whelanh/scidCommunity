@@ -797,6 +797,7 @@ translate T LichessStudyNoChapters {Hiçbir bölüm oluşturulmadı.%s}
 translate T LichessStudyReports {Lichess şunu bildirir: %s}
 
 translate T About {Hakkında}
+translate T AboutConfigDir {Yapılandırma dizini: %s}
 translate T Back {Geri}
 translate T Apply {Uygula}
 translate T Browse {Göz at}
@@ -2347,6 +2348,7 @@ translate T UndeleteGame {Oyunun silinmesini geri al}
 translate T ResetSort {Sıralamayı sıfırla}
 translate T LayoutExists {'%s' düzeni zaten mevcut.}
 translate T ConfirmDeleteLayout {'%s' düzenini silmek istediğinizden emin misiniz?}
+translate T NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate T ConfirmStripGames {Seçili %d oyundaki ek açıklamalar kaldırılsın mı?}
 
 translate T ConvertNullMove {Boş hareketleri yorumlara dönüştürün}

@@ -794,6 +794,7 @@ translate Q LichessStudyNoChapters {Жоден розділ не створен�
 translate Q LichessStudyReports {Lichess повідомляє: %s}
 
 translate Q About {про}
+translate Q AboutConfigDir {Каталог конфігурації: %s}
 translate Q Back {Назад}
 translate Q Apply {Застосувати}
 translate Q Browse {Огляд}
@@ -2344,6 +2345,7 @@ translate Q UndeleteGame {Відновити гру}
 translate Q ResetSort {Скинути сортування}
 translate Q LayoutExists {Макет "%s" вже існує.}
 translate Q ConfirmDeleteLayout {Ви впевнені, що бажаєте видалити макет «%s»?}
+translate Q NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate Q ConfirmStripGames {Видалити анотації з %d вибраних ігор?}
 
 translate Q ConvertNullMove {Перетворення нульових ходів на коментарі}

@@ -793,6 +793,7 @@ translate b LichessStudyNoChapters {কোনো অধ্যায় তৈর
 translate b LichessStudyReports {লিচেস রিপোর্ট: %s}
 
 translate b About {সম্পর্কে}
+translate b AboutConfigDir {কনফিগারেশন ডিরেক্টরি: %s}
 translate b Back {ফিরে}
 translate b Apply {প্রয়োগ করুন}
 translate b Browse {ব্রাউজ করুন}
@@ -2343,6 +2344,7 @@ translate b UndeleteGame {খেলা অপসারণ}
 translate b ResetSort {সাজানোর রিসেট করুন}
 translate b LayoutExists {লেআউট '%s' ইতিমধ্যেই বিদ্যমান।}
 translate b ConfirmDeleteLayout {আপনি কি '%s' লেআউট মুছে ফেলার বিষয়ে নিশ্চিত?}
+translate b NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate b ConfirmStripGames {%dটি নির্বাচিত গেমগুলি থেকে স্ট্রিপ টীকা?}
 
 translate b ConvertNullMove {নাল চালগুলিকে মন্তব্যে রূপান্তর করুন}

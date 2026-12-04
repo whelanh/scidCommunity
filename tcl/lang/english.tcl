@@ -833,6 +833,7 @@ translate E LichessStudyNoChapters {No chapter was created.%s}
 translate E LichessStudyReports {Lichess reports: %s}
 
 translate E About {About}
+translate E AboutConfigDir {Configuration directory: %s}
 translate E Back {Back}
 translate E Apply {Apply}
 translate E Browse {Browse}
@@ -2397,6 +2398,7 @@ translate E UndeleteGame {Undelete game}
 translate E ResetSort {Reset sort}
 translate E LayoutExists {Layout '%s' already exists.}
 translate E ConfirmDeleteLayout {Are you sure you want to delete the layout '%s'?}
+translate E NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate E ConfirmStripGames {Strip annotations from %d selected game(s)?}
 
 translate E ConvertNullMove {Convert null moves to comments}

@@ -834,6 +834,7 @@ translate A LichessStudyNoChapters {章は作成されませんでした。%s}
 translate A LichessStudyReports {Lichess レポート: %s}
 
 translate A About {について}
+translate A AboutConfigDir {設定ディレクトリ：%s}
 translate A Back {戻る}
 translate A Apply {適用}
 translate A Browse {参照}
@@ -2384,6 +2385,7 @@ translate A UndeleteGame {ゲームの削除を取り消す}
 translate A ResetSort {並べ替えをリセット}
 translate A LayoutExists {レイアウト '%s' はすでに存在します。}
 translate A ConfirmDeleteLayout {レイアウト '%s' を削除してもよろしいですか?}
+translate A NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate A ConfirmStripGames {選択した %d ゲームから注釈を削除します?}
 
 translate A ConvertNullMove {null 移動をコメントに変換する}

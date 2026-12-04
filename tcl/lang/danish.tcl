@@ -729,6 +729,7 @@ translate d LichessStudyNoChapters {Der blev ikke oprettet nogen kapitler.%s}
 translate d LichessStudyReports {Lichess melder: %s}
 
 translate d About {Om Scid Community}
+translate d AboutConfigDir {Konfigurationsmappe: %s}
 translate d Back {Tilbage}
 translate d Apply {Anvend}
 translate d Browse {Gennemse}
@@ -2285,6 +2286,7 @@ translate d UndeleteGame {Fjern slettemarkering}
 translate d ResetSort {Nulstil sortering}
 translate d LayoutExists {Layoutet '%s' findes allerede.}
 translate d ConfirmDeleteLayout {Vil du slette layoutet '%s'?}
+translate d NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate d ConfirmStripGames {Fjern kommentarer og træksymboler fra %d valgte parti(er)?}
 
 translate d ConvertNullMove {Konverter nultræk til kommentarer}

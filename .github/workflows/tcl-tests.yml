@@ -25,261 +25,220 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq tcl
 
-      - name: Startup source order
-        run: tclsh tests/tcl/startup_order.tcl
+      # Every harness file under tests/tcl/ is either run from a row in the
+      # manifest or named in the ignore list, so a harness nobody wired up
+      # fails here rather than reading as green forever.
+      - name: Every harness is wired
+        run: |
+          set -u
+          fail=0
+          awk -F'\t' '!/^#/ && NF >= 3 { print $3 }' tests/ci/harnesses.tsv \
+            | sort -u > "$RUNNER_TEMP/listed.txt"
+          for f in tests/tcl/*.tcl; do
+            grep -qxF "$f" "$RUNNER_TEMP/listed.txt" && continue
+            if [ -f tests/ci/unwired-harnesses.txt ] \
+               && grep -qxF "$f" tests/ci/unwired-harnesses.txt; then
+              continue
+            fi
+            echo "::error file=$f::$f is not run by CI: add a row to tests/ci/harnesses.tsv, or list it in tests/ci/unwired-harnesses.txt"
+            fail=1
+          done
+          exit $fail
 
-      # No sc_* dispatch subcommand's abbreviation may be ambiguous: the Tcl
-      # calls "sc_game tag" as an abbreviation of "tags", so a second
-      # subcommand sharing that prefix (as "tagorder" once did) breaks every
-      # such call. This fails if any Tcl abbreviation resolves to two entries.
-      - name: Subcommand abbreviations
-        run: tclsh tests/tcl/subcommand_prefix.tcl
+      # The harnesses, in the order tests/ci/harnesses.tsv gives them. Each one
+      # runs even when an earlier one failed, so a single red harness does not
+      # hide the rest; the step fails at the end if any did. A row may name only
+      # a fixed interpreter and a path under tests/, which is why this loop maps
+      # the interpreter to a command itself instead of trusting the row with one.
+      - name: Tcl harnesses
+        run: |
+          set -u
+          fail=0
+          while IFS=$'\t' read -r job interp path label env; do
+            case "$job" in '#'*|'') continue ;; esac
+            [ "$job" = tcl-harnesses ] || continue
+            if [ "$interp" != tclsh ]; then
+              echo "::error file=tests/ci/harnesses.tsv::$path is listed for $job with interpreter '$interp'; this job runs tclsh only"
+              fail=1
+              continue
+            fi
+            case "$path" in
+              tests/tcl/*.tcl|tests/cql/*.tcl) ;;
+              *)
+                echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/ and tests/cql/"
+                fail=1
+                continue
+                ;;
+            esac
+            if [ ! -f "$path" ]; then
+              echo "::error file=$path::tests/ci/harnesses.tsv lists $path, which does not exist"
+              fail=1
+              continue
+            fi
+            echo "::group::$label ($path)"
+            if [ -n "${env:-}" ]; then
+              env $env tclsh "$path" || { echo "::error file=$path::$label failed"; fail=1; }
+            else
+              tclsh "$path" || { echo "::error file=$path::$label failed"; fail=1; }
+            fi
+            echo "::endgroup::"
+          done < tests/ci/harnesses.tsv
+          exit $fail
 
-      # The ICCF/LSS Evaluate pass: which games are searched, the engine limits
-      # it hands over, and a cancel or a lost engine ending it cleanly. The
-      # engine and the database are stubbed, so it needs tclsh only.
-      - name: ICCF/LSS evaluate pass
-        run: tclsh tests/tcl/xfcc_eval.tcl
-
-      - name: Review toolbar icons
-        run: tclsh tests/tcl/review_toolbar.tcl
-
-      - name: Comment facts
-        run: tclsh tests/tcl/comment_facts.tcl
-
-      # The provenance spans: Game Review's green verdicts, the coach's blue
-      # prose, and the strip that has to take a wrapper with its text.
-      - name: Comment colours
-        run: tclsh tests/tcl/comment_colors.tcl
-
-      - name: Move labels
-        run: tclsh tests/tcl/move_labels.tcl
-
-      # A symbol the move had no room for is said in the info line: addNag reads
-      # the move back, and every menu and button that adds a symbol goes through
-      # it.
-      - name: Nag refusal
-        run: tclsh tests/tcl/nag_refusal.tcl
-
-      # The catalogue files and addLanguage must agree: a language added to one
-      # but not the other never appears in the Language menu, and the other
-      # harnesses read this list instead of keeping their own copy of it.
-      - name: Language catalogues
-        run: tclsh tests/tcl/language_catalogues.tcl
-
-      # The CSV workbench used by native translators. Its self-test builds a
-      # small catalogue, exports it, imports a partial sheet and checks the
-      # validation, so the parser and serializer stay honest.
+      # The two CSV workbenches are Python, not harnesses, so they keep a step.
       - name: Translation workbench
         run: python3 tcl/lang/langtool.py selftest
 
-      # The same for the help pages: blocks are cut and paired with English,
-      # a link can move inside a sentence, a drifted page keeps its pairing,
-      # and the file's line endings survive an import.
       - name: Help translation workbench
         run: python3 tcl/lang/helptool.py selftest
 
-      # Woodpecker trainer: scoring, the single attempt, the puzzle marks, the cycle
-      # schedule (quota, moved deadline) and the record files.
-      - name: Woodpecker core
-        run: tclsh tests/tcl/woodpecker_core.tcl
-
-      - name: Woodpecker evaluation
-        run: tclsh tests/tcl/woodpecker_eval.tcl
-
-      - name: Woodpecker sets on disk
-        run: tclsh tests/tcl/woodpecker_set.tcl
-
-      # Repetition presentation: off/banner/dialog must not change the count,
-      # and the Finish Game and autoplay passes must stay silent.
-      - name: Repetition alert
-        run: tclsh tests/tcl/repetition_alert.tcl
-
-      - name: Score seed
-        run: tclsh tests/tcl/score_seed.tcl
-
-      - name: Game review settings
-        run: tclsh tests/tcl/game_review.tcl
-
-      - name: Review report
-        run: tclsh tests/tcl/review_report.tcl
-
-      - name: Performance rating
-        run: tclsh tests/tcl/perf_rating.tcl
-
-      - name: Review coach facts
-        run: tclsh tests/tcl/review_coach.tcl
-
-      # The queue and its transport without a board or a model: the stub curl on
-      # PATH sleeps, so the async caller's timing is measured rather than assumed.
-      - name: Review prose queue
-        run: tclsh tests/tcl/review_prose.tcl
-
-      # The threat probe (#422 item 4): one short search on its own connection,
-      # closed in the reply that delivered the move, and the deterministic
-      # answer the probe gives with no model configured.
-      - name: Review threat probe
-        run: tclsh tests/tcl/review_threat.tcl
-
-      - name: Review transport
-        run: tclsh tests/tcl/review_transport.tcl
-
-      # The transport and the queue together, with a slow child on PATH: an
-      # `after` fires while a request is in flight, twenty questions leave the
-      # loop never stalled for longer than a heartbeat (the blocking entry point
-      # is measured alongside as the control), and Cancel mid-flight closes the
-      # run at once.
-      - name: Review loop
-        run: tclsh tests/tcl/review_loop.tcl
-
-      # The Engine Window's messages as an EPD result record, without Tk: the
-      # deepest-line rule, the answer-at-bestmove rule, SAN and ce encoding.
-      - name: EPD result record
-        run: tclsh tests/tcl/epd_analysis.tcl
-
-      # Analyze Positions drives the Engine Window: the pass loads each position
-      # on the board and reads the window's answer back, on the window's engine,
-      # options and limits.
-      - name: EPD analysis window
-        run: tclsh tests/tcl/epd_analysis_window.tcl
-
-      - name: Batch annotate
-        run: tclsh tests/tcl/batch_annotate.tcl
-
-      - name: Rapid annotate
-        run: tclsh tests/tcl/rapid_annotate.tcl
-
-      - name: Finish game
-        run: tclsh tests/tcl/finish_game.tcl
-      - name: Engine preset limits
-        run: tclsh tests/tcl/engine_limits.tcl
-
-      # The same two fields in Configure Engines' Edit dialog: the OK button
-      # stores them through ::enginelist::saveEdit, blank writes no Limits line
-      # for a preset that never had one, and a hand-edited value keeps its shape.
-      - name: Engine preset limits dialog
-        run: tclsh tests/tcl/engine_limits_dialog.tcl
-
-      # The ICCF/LSS windows' Evaluate button, without Tk: only Your Turn games
-      # at the server's move count, the preset's limits (or the fallback), and a
-      # cancel or lost engine ending the pass cleanly.
-      - name: XFCC evaluation
-        run: tclsh tests/tcl/xfcc_eval.tcl
-
-      - name: Engine reply
-        run: tclsh tests/tcl/engine_reply.tcl
-
-      # Computer tournament: the PGN time control it writes, the repetition key
-      # that decides a draw (castling rights and en passant included), and the
-      # time-per-move deadline with its grace.
-      - name: Computer tournament
-        run: tclsh tests/tcl/multicomp.tcl
-
-      - name: Review driver
-        run: tclsh tests/tcl/review_driver.tcl
-
-      # The cloud pre-pass: the comparison, the normalisation, the cache, and the
-      # pass driven against a stubbed transport (no network in CI).
-      - name: Review cloud pre-pass
-        run: tclsh tests/tcl/review_cloud.tcl
-
-      # The Brilliant/Great second opinion, without an engine: the pure decision
-      # and the three writers that call the shared transform before they write.
-      - name: Review verifier
-        run: tclsh tests/tcl/review_verify.tcl
-
-      # The verifier's search through the driver's own queue against a stub
-      # second engine: the disagreement, the silent answer, an engine lost and
-      # Cancel.
-      - name: Review verifier engine
-        run: tclsh tests/tcl/review_verify_engine.tcl
-
-      # The two marks ::reviewannotate still owns for the review writer:
-      # MarkTacticalExercises (the T flag and its difficulty comment) and
-      # FindOpeningErrors (the Annotator tag's opening entry). The legacy
-      # annotate pass and the tests that gated it went with the Analysis window
-      # (#437 §5).
-      - name: Review marks
-        run: tclsh tests/tcl/review_marks.tcl
-
-      - name: Review UI
-        run: tclsh tests/tcl/review_ui.tcl
-
-      # The progress pane (#422 item 3): the feed, the header for every source,
-      # the bar's fraction from ::reviewui::passFraction, and the docking arm
-      # that makes the surface a pane of the app rather than a window of its own.
-      - name: Review progress pane
-        run: tclsh tests/tcl/review_progress_pane.tcl
-
-      # The notices this repository claims are the notices it keeps (#422).
-      - name: Licensing
-        run: tclsh tests/tcl/licensing.tcl
-
-      - name: Engine preset duplicate
-        run: tclsh tests/tcl/engine_duplicate.tcl
-
-      # Discussion #535: F2/F3 start an explicitly assigned preset, by name, so
-      # editing or sorting the engine list cannot change which one they open.
-      - name: Engine window shortcuts
-        run: tclsh tests/tcl/engine_window_slots.tcl
-
-      # Item 3 of #436 and §5 of #437: no UI path reaches makeAnalysisWin, the
-      # engine chooser opens an Engine Window, and the module itself is gone.
-      - name: Analysis UI doors
-        run: tclsh tests/tcl/analysis_doors.tcl
-
-      - name: Help keys
-        run: tclsh tests/tcl/help_keys.tcl
-
-      # #437 §3a: Review game and Calvar are retired. The Training menu keeps
-      # Openings and Tactics, and no file, key or help page survives them.
-      - name: Training menu after the retirement
-        run: tclsh tests/tcl/training_menu.tcl
-
-      - name: Engine seed
-        run: tclsh tests/tcl/engine_seed.tcl
-
-      - name: Provider layer
-        run: tclsh tests/tcl/auto_comment_provider.tcl
-
-      - name: Options file save
-        run: tclsh tests/tcl/options_write.tcl
-
-      # Discussion #460: the PGN format preferences must reach the C++ writers,
-      # not just the exporters. Each value travels via a small proc in
-      # options.tcl and a variable trace, which is what makes compacting a PGN
-      # database keep the move-number spacing (#534), the tag order and the
-      # line endings.
-      - name: PGN format preferences reach the writer
-        run: tclsh tests/tcl/pgn_format_prefs.tcl
-
-      # Discussion #486: the Tree Options checkbutton, the last used mask
-      # opening with the tree, and no modal error when that mask has gone.
-      - name: Tree mask auto-load
-        run: tclsh tests/tcl/mask_autoload.tcl
-
-      # The Header search's presets: a save stores every field and both array
-      # fields, a load clears a field the preset does not carry, a delete takes
-      # the name out of the menu, and the dead Save button is gone.
-      - name: Search presets
-        run: tclsh tests/tcl/search_presets.tcl
-
-      # The downloader's failure and cancel paths: a failed curl/wget must not
-      # install a truncated file, and cancel must kill the child, not wait on it.
-      - name: Update download
-        run: tclsh tests/tcl/updatecheck_download.tcl
-
-      # Cancelling a Tree refresh clears a pending training move on the
-      # training base, but not when a different base is cancelled.
-      - name: Tree cancel clears a pending training move
-        run: tclsh tests/tcl/tree_cancel_training.tcl
-
-      # Lichess Puzzles against a fake Lichess: each Difficulty entry sends
-      # its own value of the five the API accepts (old saved values mapped),
-      # only puzzles of the asked side are queued or shown, and all three
-      # transports (curl, Tcl http, PowerShell) send a User-Agent.
-      - name: Lichess puzzles requests
-        run: tclsh tests/tcl/lichess_puzzles.tcl
+      # ---- what each tclsh harness guards ----
+      # The one-line label lives in the manifest; the longer notes stay here,
+      # keyed by file, in the order the manifest runs them.
+      #
+      # tests/tcl/subcommand_prefix.tcl
+      #   No sc_* dispatch subcommand's abbreviation may be ambiguous: the Tcl
+      #   calls "sc_game tag" as an abbreviation of "tags", so a second
+      #   subcommand sharing that prefix (as "tagorder" once did) breaks every
+      #   such call. This fails if any Tcl abbreviation resolves to two entries.
+      #
+      # tests/tcl/xfcc_eval.tcl
+      #   The ICCF/LSS Evaluate pass: which games are searched, the engine limits
+      #   it hands over, and a cancel or a lost engine ending it cleanly. The
+      #   engine and the database are stubbed, so it needs tclsh only.
+      #
+      # tests/tcl/comment_colors.tcl
+      #   The provenance spans: Game Review's green verdicts, the coach's blue
+      #   prose, and the strip that has to take a wrapper with its text.
+      #
+      # tests/tcl/nag_refusal.tcl
+      #   A symbol the move had no room for is said in the info line: addNag reads
+      #   the move back, and every menu and button that adds a symbol goes through
+      #   it.
+      #
+      # tests/tcl/language_catalogues.tcl
+      #   The catalogue files and addLanguage must agree: a language added to one
+      #   but not the other never appears in the Language menu, and the other
+      #   harnesses read this list instead of keeping their own copy of it.
+      #
+      # tests/tcl/woodpecker_core.tcl
+      #   Woodpecker trainer: scoring, the single attempt, the puzzle marks, the cycle
+      #   schedule (quota, moved deadline) and the record files.
+      #
+      # tests/tcl/repetition_alert.tcl
+      #   Repetition presentation: off/banner/dialog must not change the count,
+      #   and the Finish Game and autoplay passes must stay silent.
+      #
+      # tests/tcl/review_prose.tcl
+      #   The queue and its transport without a board or a model: the stub curl on
+      #   PATH sleeps, so the async caller's timing is measured rather than assumed.
+      #
+      # tests/tcl/review_threat.tcl
+      #   The threat probe (#422 item 4): one short search on its own connection,
+      #   closed in the reply that delivered the move, and the deterministic
+      #   answer the probe gives with no model configured.
+      #
+      # tests/tcl/review_loop.tcl
+      #   The transport and the queue together, with a slow child on PATH: an
+      #   `after` fires while a request is in flight, twenty questions leave the
+      #   loop never stalled for longer than a heartbeat (the blocking entry point
+      #   is measured alongside as the control), and Cancel mid-flight closes the
+      #   run at once.
+      #
+      # tests/tcl/epd_analysis.tcl
+      #   The Engine Window's messages as an EPD result record, without Tk: the
+      #   deepest-line rule, the answer-at-bestmove rule, SAN and ce encoding.
+      #
+      # tests/tcl/epd_analysis_window.tcl
+      #   Analyze Positions drives the Engine Window: the pass loads each position
+      #   on the board and reads the window's answer back, on the window's engine,
+      #   options and limits.
+      #
+      # tests/tcl/engine_limits_dialog.tcl
+      #   The same two fields in Configure Engines' Edit dialog: the OK button
+      #   stores them through ::enginelist::saveEdit, blank writes no Limits line
+      #   for a preset that never had one, and a hand-edited value keeps its shape.
+      #
+      # tests/tcl/xfcc_eval.tcl
+      #   The ICCF/LSS windows' Evaluate button, without Tk: only Your Turn games
+      #   at the server's move count, the preset's limits (or the fallback), and a
+      #   cancel or lost engine ending the pass cleanly.
+      #
+      # tests/tcl/multicomp.tcl
+      #   Computer tournament: the PGN time control it writes, the repetition key
+      #   that decides a draw (castling rights and en passant included), and the
+      #   time-per-move deadline with its grace.
+      #
+      # tests/tcl/review_cloud.tcl
+      #   The cloud pre-pass: the comparison, the normalisation, the cache, and the
+      #   pass driven against a stubbed transport (no network in CI).
+      #
+      # tests/tcl/review_verify.tcl
+      #   The Brilliant/Great second opinion, without an engine: the pure decision
+      #   and the three writers that call the shared transform before they write.
+      #
+      # tests/tcl/review_verify_engine.tcl
+      #   The verifier's search through the driver's own queue against a stub
+      #   second engine: the disagreement, the silent answer, an engine lost and
+      #   Cancel.
+      #
+      # tests/tcl/review_marks.tcl
+      #   The two marks ::reviewannotate still owns for the review writer:
+      #   MarkTacticalExercises (the T flag and its difficulty comment) and
+      #   FindOpeningErrors (the Annotator tag's opening entry). The legacy
+      #   annotate pass and the tests that gated it went with the Analysis window
+      #   (#437 §5).
+      #
+      # tests/tcl/review_progress_pane.tcl
+      #   The progress pane (#422 item 3): the feed, the header for every source,
+      #   the bar's fraction from ::reviewui::passFraction, and the docking arm
+      #   that makes the surface a pane of the app rather than a window of its own.
+      #
+      # tests/tcl/licensing.tcl
+      #   The notices this repository claims are the notices it keeps (#422).
+      #
+      # tests/tcl/engine_window_slots.tcl
+      #   Discussion #535: F2/F3 start an explicitly assigned preset, by name, so
+      #   editing or sorting the engine list cannot change which one they open.
+      #
+      # tests/tcl/analysis_doors.tcl
+      #   Item 3 of #436 and §5 of #437: no UI path reaches makeAnalysisWin, the
+      #   engine chooser opens an Engine Window, and the module itself is gone.
+      #
+      # tests/tcl/training_menu.tcl
+      #   #437 §3a: Review game and Calvar are retired. The Training menu keeps
+      #   Openings and Tactics, and no file, key or help page survives them.
+      #
+      # tests/tcl/pgn_format_prefs.tcl
+      #   Discussion #460: the PGN format preferences must reach the C++ writers,
+      #   not just the exporters. Each value travels via a small proc in
+      #   options.tcl and a variable trace, which is what makes compacting a PGN
+      #   database keep the move-number spacing (#534), the tag order and the
+      #   line endings.
+      #
+      # tests/tcl/mask_autoload.tcl
+      #   Discussion #486: the Tree Options checkbutton, the last used mask
+      #   opening with the tree, and no modal error when that mask has gone.
+      #
+      # tests/tcl/search_presets.tcl
+      #   The Header search's presets: a save stores every field and both array
+      #   fields, a load clears a field the preset does not carry, a delete takes
+      #   the name out of the menu, and the dead Save button is gone.
+      #
+      # tests/tcl/updatecheck_download.tcl
+      #   The downloader's failure and cancel paths: a failed curl/wget must not
+      #   install a truncated file, and cancel must kill the child, not wait on it.
+      #
+      # tests/tcl/tree_cancel_training.tcl
+      #   Cancelling a Tree refresh clears a pending training move on the
+      #   training base, but not when a different base is cancelled.
+      #
+      # tests/tcl/lichess_puzzles.tcl
+      #   Lichess Puzzles against a fake Lichess: each Difficulty entry sends
+      #   its own value of the five the API accepts (old saved values mapped),
+      #   only puzzles of the asked side are queued or shown, and all three
+      #   transports (curl, Tcl http, PowerShell) send a User-Agent.
+      #
 
   tk-dialogs:
     name: dialogs under Tk
@@ -342,6 +301,12 @@ jobs:
       # is not rewritten by an untouched focus-out.
       - name: Engine preset limits editor
         run: xvfb-run -a wish tests/tcl/engine_limits_editor_tk.tcl
+
+      # Help > About states the configuration directory in use, so a user or a
+      # probe can tell which profile is loaded; the path is selectable, and a
+      # long one wraps instead of being clipped.
+      - name: About dialog names the configuration directory
+        run: xvfb-run -a wish tests/tcl/about_dialog.tcl
 
       # The Comment Window's own colour: the Format menu's entry, the saved
       # ::pgnColor(Comment), and the editor following it.
@@ -620,6 +585,14 @@ jobs:
       - name: Per-ply refresh skips unchanged work
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/ply_refresh_guards.tcl
 
+      # configure_style drives the classic text and listbox widgets from the
+      # theme lookups. Without it they keep Tk's white defaults, which is how
+      # the engine's stored-evaluation pane stayed white inside every dark
+      # theme; the harness sources tcl/start.tcl, switches to a dark theme and
+      # checks the pane again.
+      - name: Classic text widgets follow the theme
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/theme_text_colors.tcl
+
       # sc_search cql itself, headless: a script argument runs the binary with
       # no window and no menus, so this finishes in well under a second. It
       # still needs a display, because the binary initialises Tk, hence
@@ -732,15 +705,14 @@ jobs:
           cmake --build build-tcl9 -j"$(nproc)"
           DESTDIR="$PWD/AppDir" cmake --install build-tcl9
 
-      # Each list below is read out of the job that owns it, so a harness added
-      # above is covered here without a second list to keep in step - and an
-      # empty list fails rather than reading as a green run.
+      # Each list below is read from tests/ci/harnesses.tsv by interpreter, so a
+      # harness the workflows run is covered here without a second list to keep
+      # in step - and an empty list fails rather than reading as a green run.
       - name: Tcl harnesses under 9.0
         run: |
           set -u
           TCL9="$RUNNER_TEMP/tcl9"
-          files=$(grep -oE 'run: tclsh tests/tcl/[a-z_0-9]+\.tcl' .github/workflows/tcl-tests.yml \
-                  | sed 's|run: tclsh ||')
+          files=$(awk -F'\t' '!/^#/ && $2 == "tclsh" { print $3 }' tests/ci/harnesses.tsv)
           test -n "$files"
           fail=0
           for f in $files; do
@@ -759,8 +731,7 @@ jobs:
           # pointed at the source library tree and at Tk's installed one.
           export TCL_LIBRARY="$TCL9/src/tcl/library"
           export TK_LIBRARY="$TCL9/inst/lib/tk9.0"
-          files=$(grep -oE 'run: xvfb-run -a wish tests/tcl/[a-z_0-9]+\.tcl' .github/workflows/tcl-tests.yml \
-                  | sed 's|run: xvfb-run -a wish ||')
+          files=$(awk -F'\t' '!/^#/ && $2 == "wish" { print $3 }' tests/ci/harnesses.tsv)
           test -n "$files"
           fail=0
           for f in $files; do
@@ -771,27 +742,36 @@ jobs:
           done
           exit $fail
 
-      # The built binary, not a harness: the C++ commands behind sc_* are what
-      # 9.0 changed, and only booting the thing exercises them through the new
-      # Tcl's own list and object handling.
+      # The built binary and the boot: the C++ commands behind sc_* are what 9.0
+      # changed, and only booting the thing exercises them through the new Tcl's
+      # own list and object handling. Both the boot row and the binary rows come
+      # from the manifest, so the env they need travels with the row.
       - name: Boot and binary harnesses under 9.0
-        env:
-          STARTUP_SMOKE_SECONDS: 10
         run: |
           set -u
           TCL9="$RUNNER_TEMP/tcl9"
           export TCL_LIBRARY="$TCL9/src/tcl/library"
           export TK_LIBRARY="$TCL9/inst/lib/tk9.0"
+          BIN="$PWD/AppDir/usr/bin/scidCommunity"
           fail=0
-          xvfb-run -a tests/startup_smoke.sh "$PWD/AppDir/usr/bin/scidCommunity" \
-            || { echo "::error::the app does not boot on Tcl 9.0"; fail=1; }
-          files=$(grep -oE 'AppDir/usr/bin/scidCommunity"? tests/(tcl|cql)/[a-z_0-9]+\.tcl' \
-                    .github/workflows/tcl-tests.yml | sed 's|^.*\(tests/\)|\1|')
-          test -n "$files"
-          for f in $files; do
-            echo "::group::$f"
-            xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" "$f" \
-              || { echo "::error file=$f::fails against a Tcl 9.0 build"; fail=1; }
+          ran=0
+          while IFS=$'	' read -r job interp path label env; do
+            case "$job" in '#'*|'') continue ;; esac
+            case "$interp" in
+              smoke) cmd=(xvfb-run -a tests/startup_smoke.sh "$BIN") ;;
+              app)   cmd=(xvfb-run -a "$BIN" "$path") ;;
+              *)     continue ;;
+            esac
+            ran=$((ran + 1))
+            echo "::group::$label ($path)"
+            if [ -n "${env:-}" ]; then
+              env $env "${cmd[@]}" \
+                || { echo "::error file=$path::$label fails against a Tcl 9.0 build"; fail=1; }
+            else
+              "${cmd[@]}" \
+                || { echo "::error file=$path::$label fails against a Tcl 9.0 build"; fail=1; }
+            fi
             echo "::endgroup::"
-          done
+          done < tests/ci/harnesses.tsv
+          test "$ran" -gt 0 || { echo "::error::no boot or binary rows in tests/ci/harnesses.tsv"; fail=1; }
           exit $fail
