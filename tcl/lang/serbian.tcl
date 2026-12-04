@@ -617,7 +617,6 @@ translate Y LichessPuzzlesGame {Game}
 translate Y LichessPuzzlesNoNew {No new puzzles found for these settings.\n\nTry changing the theme, difficulty, or puzzle color.}
 # ====== TODO To be translated ======
 translate Y About {About}
-translate Y AboutConfigDir {Direktorijum konfiguracije: %s}
 # ====== TODO To be translated ======
 translate Y Back {Back}
 # ====== TODO To be translated ======
