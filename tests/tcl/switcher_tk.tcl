@@ -129,7 +129,7 @@ set kinds [lmap t $tiles {dict get $t kind}]
 checkEq "the open ones come first" [lrange $kinds 0 2] {open open open}
 checkEq "the folder ones after them" [lrange $kinds 3 end] {closed closed}
 check "every tile has a widget" \
-    [expr {[llength [lmap t $tiles {winfo exists $w.c.f[dict get $t id]}]] == 5}] 1
+    [expr {[tcl::mathop::+ {*}[lmap t $tiles {winfo exists $w.c.f[dict get $t id]}]] == 5}] 1
 
 puts "\n== a closed database is named and drawn as itself =="
 # The tile reads the name, the icon and the format out of the file, so a

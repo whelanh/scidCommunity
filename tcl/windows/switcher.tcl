@@ -744,6 +744,12 @@ proc ::windows::switcher::ClosedInfo {path} {
   variable closedInfo
   set stamp ""
   catch { set stamp "[file mtime $path] [file size $path]" }
+  # A .si5 keeps its description and icon in the sibling namebase, which can
+  # change while the index file does not.
+  if {[string tolower [file extension $path]] eq ".si5"} {
+    set nb "[file rootname $path].sn5"
+    catch { append stamp " [file mtime $nb] [file size $nb]" }
+  }
   if {[info exists closedInfo($path)] && [dict get $closedInfo($path) stamp] eq $stamp} {
     return $closedInfo($path)
   }
