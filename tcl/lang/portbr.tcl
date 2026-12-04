@@ -1697,6 +1697,44 @@ translate B Number {Número}
 translate B MergedCopyPgn {Copiar jogos como PGN}
 # ====== TODO To be translated ======
 translate B MergedOneList {Uma lista por padrão}
+# ====== TODO To be translated ======
+translate B MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate B MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate B MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate B MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate B MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate B MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate B MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate B MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate B MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate B MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate B MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate B MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate B MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate B MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate B MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate B MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate B MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate B MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate B SearchSetName {%s · set %s}
 translate B DBPresetReplace {Existe uma predefinição com este nome — Salvar a substitui.}
 translate B DBPresetHint {Pré-preenchido a partir dos bancos de dados selecionados; edite o nome para salvar uma segunda predefinição no mesmo conjunto.}
 translate B DBPresetDelete {Excluir a predefinição "%s"?}

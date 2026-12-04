@@ -1712,6 +1712,44 @@ translate K Number {Número}
 translate K MergedCopyPgn {Copia els jocs com a PGN}
 # ====== TODO To be translated ======
 translate K MergedOneList {Una llista per defecte}
+# ====== TODO To be translated ======
+translate K MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate K MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate K MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate K MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate K MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate K MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate K MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate K MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate K MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate K MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate K MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate K MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate K MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate K MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate K MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate K MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate K MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate K MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate K SearchSetName {%s · set %s}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
 translate K DBPresetHint {Preemplenat de les bases de dades seleccionades; editeu el nom per desar un segon preajust al mateix conjunt.}
 translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}

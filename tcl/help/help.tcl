@@ -1110,21 +1110,41 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is returned. What is saved for another session is a preset: a selection, and a
   search stack, stored under a name and applicable to any databases.
 
-  <h3><name MergedGameList>One list over several databases</name></h3>
+  <h3><name MergedGameList>One list per set</name></h3>
   <p>
-  <b>Windows &gt; Merged game list</b> opens a single list over the databases
-  your last search used. Each database keeps its own filter, and the list is one
-  ordered view of them: rows carry the database they come from, and opening a
-  game loads it from that database, not from whichever one happens to be
-  current. Clicking a sortable heading (White, Black, either Rating, Result,
-  Moves, Date or Event) orders the whole list by it, across databases.
+  <b>Windows &gt; Merged game list</b> opens a list over the databases your last
+  search used. Each database keeps its own filter, and the list is one ordered
+  view of them: rows carry the database they come from, and opening a game loads
+  it from that database, not from whichever one happens to be current. Clicking
+  a sortable heading (Database, White, Black, either Rating, Result, Moves, Date
+  or Event) orders the whole list by it, across databases. Number does not sort:
+  a game's number means nothing outside its own database.
+  </p>
+  <p>
+  A view belongs to a set - the result of a search over several databases - and
+  a set has one window. A second search therefore opens a second window, and two
+  results can be compared side by side; a search that refines a set with a window
+  already open raises that window instead of opening another. The title says
+  which databases the set holds and its number, as in <i>megabase +3 · set 7</i>.
+  Every search presents its result this way, whichever window ran it, so a CQL
+  query moves the list exactly as a material refinement does.
+  </p>
+  <p>
+  <b>Databases</b> shows the set's members and adds or removes them. A database
+  added to the set has the set's searches run on it, so it joins at the same
+  result rather than contributing all its games. Closing a database takes it out
+  of every set that held it, and the views keep listing the rest; the last member
+  closing closes the set and its window.
   </p>
   <p>
   The list is assembled a page at a time from each database's own sorted list,
   so a page costs the same near the end of a large database as at its start, and
-  nothing is copied. Databases that are not open are opened when the window
-  opens. The Database and Number headings do not sort, and neither does country,
-  which a merged row does not carry.
+  nothing is copied. The pager beside Previous and Next chooses how many games a
+  page holds: <b>Auto</b> fits the list as it is now and follows the window
+  resized, <b>All games</b> puts the whole result on one page, and <b>Custom</b>
+  takes a number. The mode is remembered for every window and every start.
+  Columns are as wide as their widest value on the page, never narrower than
+  their heading; dragging one holds that width until the next search.
   </p>
   <p>
   A search that runs on more than one database shows its result here instead of

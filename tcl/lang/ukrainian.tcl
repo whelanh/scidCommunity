@@ -1678,6 +1678,44 @@ translate Q Number {Номер}
 translate Q MergedCopyPgn {Копіювати ігри як PGN}
 # ====== TODO To be translated ======
 translate Q MergedOneList {Один список замовчуванням}
+# ====== TODO To be translated ======
+translate Q MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate Q MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate Q MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate Q MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate Q MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate Q MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate Q MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate Q MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate Q MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate Q MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate Q MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate Q MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate Q MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate Q MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate Q MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate Q MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate Q MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate Q MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate Q SearchSetName {%s · set %s}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
 translate Q DBPresetHint {Попередньо заповнені з вибраних баз даних; відредагуйте ім’я, щоб зберегти другий стиль замість того самого набору.}
 translate Q DBPresetDelete {Видалити стиль "%s"?}

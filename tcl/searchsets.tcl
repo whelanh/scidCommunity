@@ -19,19 +19,22 @@
 ### whatever those databases hold now.
 
 namespace eval ::searchsets {
-    # id -> {sources paths parent created}, sources being {{base filter} ...} and
-    # paths the selection it was searched over, kept so the list can name it the
-    # way the selector names a selection.
+    # id -> {sources paths parent step ids created}, sources being
+    # {{base filter} ...}, paths the selection it was searched over, kept so a
+    # list can name it the way the selector names a selection, and step the
+    # operation that made it ({op options hack invert native}, or "" for a set
+    # made by something that is not a search). The step is what lets a database
+    # added to the set later be brought up to the same result.
     variable sets [dict create]
     variable next 0
 }
 
-# ::searchsets::Create sources ?paths? ?parent?
+# ::searchsets::Create sources ?paths? ?parent? ?step?
 #   A new set over `sources` ({{base filter} ...}). The filters belong to the set
 #   from here on: it releases them when it closes, and nothing else may. `paths`
 #   is the selection the search ran over, for naming it; `parent` is the set it
-#   refines, or "". Returns the id.
-proc ::searchsets::Create {sources {paths {}} {parent ""}} {
+#   refines, or ""; `step` is the operation that produced it. Returns the id.
+proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
     variable sets
     variable next
     incr next
@@ -46,9 +49,35 @@ proc ::searchsets::Create {sources {paths {}} {parent ""}} {
         catch { dict set ids $base [::dbselect::PathOf $base] }
     }
     dict set sets $id [dict create sources $sources paths $paths parent $parent \
-        ids $ids created [clock seconds]]
+        step $step ids $ids created [clock seconds]]
     ::notify::SearchSetsChanged
     return $id
+}
+
+# ::searchsets::Step id
+#   The operation that made the set, or "" when it was not made by a search.
+proc ::searchsets::Step {id} {
+    variable sets
+    if {![dict exists $sets $id]} { return "" }
+    set rec [dict get $sets $id]
+    if {![dict exists $rec step]} { return "" }
+    return [dict get $rec step]
+}
+
+# ::searchsets::Name id
+#   How the set names itself now: its member databases and its number, because
+#   two sets may hold the same databases and the first step can be removed while
+#   the databases stay. "megabase +3 · set 7".
+proc ::searchsets::Name {id} {
+    set bases [::searchsets::Bases $id]
+    if {![llength $bases]} { return "" }
+    set head [lindex $bases 0]
+    set name ""
+    catch { set name [::file::BaseName $head] }
+    if {$name eq ""} { set name [format "%s %s" [::tr Database] $head] }
+    set rest [expr {[llength $bases] - 1}]
+    if {$rest > 0} { append name " +$rest" }
+    return [format [::tr SearchSetName] $name [::searchsets::Number $id]]
 }
 
 # ::searchsets::Number id
@@ -156,16 +185,82 @@ proc ::searchsets::Close {id {skipBases {}}} {
     return
 }
 
+# ::searchsets::AddSource id base filter
+#   A database joins the set with a filter of its own in it. Replaces the pair
+#   when the base is already a member, so a repeat add cannot list it twice.
+#   Returns 1 when the set changed.
+proc ::searchsets::AddSource {id base filter} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    set sources [dict get $sets $id sources]
+    set out {}
+    set replaced 0
+    foreach src $sources {
+        if {[lindex $src 0] == $base} {
+            lappend out [list $base $filter]
+            set replaced 1
+        } else {
+            lappend out $src
+        }
+    }
+    if {!$replaced} { lappend out [list $base $filter] }
+    dict set sets $id sources $out
+    catch { dict set sets $id ids $base [::dbselect::PathOf $base] }
+    ::notify::SearchSetsChanged
+    return 1
+}
+
+# ::searchsets::PruneSource id base ?release?
+#   One database leaves the set. `release` says whether its filter is the set's
+#   to give back: it is when the database is still open (the user removed it),
+#   and it is not when the database closed - the handle then names nothing, and
+#   a slot the pool has already handed to another database would release that
+#   one's filter. A set that loses its last source closes. Returns 1 when the
+#   set held that database.
+proc ::searchsets::PruneSource {id base {release 1}} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    set out {}
+    set dropped ""
+    foreach src [dict get $sets $id sources] {
+        if {[lindex $src 0] == $base} {
+            set dropped $src
+        } else {
+            lappend out $src
+        }
+    }
+    if {$dropped eq ""} { return 0 }
+    if {$release} {
+        catch { sc_filter release [lindex $dropped 0] [lindex $dropped 1] }
+    }
+    dict set sets $id sources $out
+    catch { dict unset sets $id ids $base }
+    # The last source going takes the set with it: a set with no databases has
+    # no filters, no games and nothing left to name.
+    if {![llength $out]} {
+        ::searchsets::Close $id
+    } else {
+        ::notify::SearchSetsChanged
+    }
+    return 1
+}
+
 # ::searchsets::BaseClosed base
 #   A source database was closed. Its handle is a slot the pool hands to the next
-#   database opened, so a set that holds one can no longer name its own filters:
-#   it is dropped, and the filters it still holds in the other databases are
-#   released now, while those handles are still the databases they belong to.
+#   database opened, so that member can no longer be named: it is pruned, and the
+#   filters the set still holds in the other databases stay right where they are.
+#   The set closes only when it has no sources left.
+#
+#   This reads the stored record rather than ::searchsets::Get on purpose: the
+#   close hook runs after the handle is gone, so the staleness check would read
+#   every set holding it as wholly stale - the bug this replaces, where one
+#   database closing closed the whole set.
 proc ::searchsets::BaseClosed {base} {
-    foreach id [::searchsets::List] {
-        foreach src [::searchsets::Sources $id] {
+    variable sets
+    foreach id [lsort -dictionary [dict keys $sets]] {
+        foreach src [dict get $sets $id sources] {
             if {[lindex $src 0] == $base} {
-                ::searchsets::Close $id [list $base]
+                ::searchsets::PruneSource $id $base 0
                 break
             }
         }

@@ -433,6 +433,7 @@ proc ::search::runAll_ {w optionsCmd args} {
       # must not leave those filters with no owner.
       set kept {}
       set created 0
+      set newSet ""
       try {
         set skipped [::search::eachDatabase_ $w $databases db {
           set src [::search::srcFilter_ $w $db]
@@ -460,7 +461,10 @@ proc ::search::runAll_ {w optionsCmd args} {
         if {[llength $kept]} {
           set paths {}
           catch { set paths [dict get $::search::target_($w) paths] }
-          ::searchsets::Create $kept $paths $setId
+          # The operation is recorded with the set: it is what lets a database
+          # added to the set later be brought to the same result.
+          set newSet [::searchsets::Create $kept $paths $setId \
+              [list $op $options $ignore_color_hack $o(-invert) $o(-nativeOp)]]
           set created 1
         }
       } finally {
@@ -475,7 +479,11 @@ proc ::search::runAll_ {w optionsCmd args} {
             -title [::tr SearchAllOpenDatabases] \
             -message [format [::tr SearchAllSkipped] $skipped]
       }
-      if {!$o(-temp)} { ::search::showResults_ $w $databases }
+      # One place presents a result, whichever dialog ran it. -temp says where a
+      # result is stored, not whether it is shown: gating the view on it is what
+      # left the merged list frozen for every CQL search (which passes -temp 1)
+      # while a Material refinement moved it.
+      if {$newSet ne ""} { ::search::presentSet_ $w $newSet }
     } else {
       set dbase [lindex $databases 0]
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
@@ -597,6 +605,105 @@ proc ::search::showResults_ {w databases} {
   foreach db $databases {
     catch { ::windows::gamelist::Open $db dbfilter }
   }
+}
+
+# ::search::presentSet_ w setId
+#   A search that produced a set presents it. The view of that set is opened, or
+#   raised when it already has one, so a second search on the same set does not
+#   open it twice. With the one-list preference off the result is shown the other
+#   way: one game list per database, as a one-database search does.
+proc ::search::presentSet_ {w setId} {
+  if {$setId eq ""} { return }
+  if {$::merged::openOnMultiSearch} {
+    ::merged::Present $setId
+    return
+  }
+  foreach db [::searchsets::Bases $setId] {
+    catch { ::windows::gamelist::Open $db dbfilter }
+  }
+}
+
+# ::search::chainOf_ setId
+#   The operations that produced a set, oldest first: its own step and the steps
+#   of the sets it refines. "" when a set in the chain has gone - replaying a
+#   chain that starts in the middle would produce something the set does not
+#   hold, so the caller refuses instead.
+proc ::search::chainOf_ {setId} {
+  set chain {}
+  set id $setId
+  set seen {}
+  while {$id ne ""} {
+    if {[lsearch -exact $seen $id] >= 0} { return "" }
+    lappend seen $id
+    set rec [::searchsets::Get $id]
+    if {$rec eq ""} { return "" }
+    lappend chain [::searchsets::Step $id]
+    set id [dict get $rec parent]
+  }
+  return $chain
+}
+
+# ::search::MemberFilter_ setId base
+#   A filter in `base` holding what the set's databases hold: the set's searches
+#   are re-run there, step by step, from that database's own filter. Returns the
+#   filter, which the set owns from then on, or "" when nothing was made.
+#
+#   A set whose searches recorded no operation (made by something other than a
+#   search) contributes every game of the database, which is what an empty stack
+#   means.
+proc ::search::MemberFilter_ {setId base} {
+  set chain [::search::chainOf_ $setId]
+  if {$chain eq ""} {
+    tk_messageBox -parent . -icon warning -type ok -title [::tr MergedMembersAdd] \
+        -message [::tr MergedChainGone]
+    return ""
+  }
+  set steps {}
+  foreach step $chain {
+    if {$step ne ""} { lappend steps $step }
+  }
+  if {![llength $steps]} {
+    set filter [sc_filter new $base]
+    sc_filter reset $base $filter full
+    return $filter
+  }
+
+  # A search reports through the window it runs in, so the replay gets one: a
+  # progress bar, a Stop button that has the grab, and a window that exists for
+  # the backend's callback to test.
+  progressWindow scidCommunity \
+      [format [::tr MergedReplay] [::file::BaseName $base]] [::tr Stop]
+  set w .progressWin
+  set ::search::barWidget_($w) $w.f.c
+  set ::search::barWidth_($w) 401
+  set cur dbfilter
+  set owned 0
+  set ok 1
+  try {
+    foreach step $steps {
+      lassign $step sop options hack invert native
+      lassign [::search::search_one_ $w $base $cur $sop $options $hack $invert 1 $native] \
+          dest err res code
+      if {$err || $dest eq ""} {
+        set ok 0
+        break
+      }
+      # Each step started from a fresh filter, so the one it replaced is this
+      # replay's to give back.
+      if {$owned} { catch { sc_filter release $base $cur } }
+      set cur $dest
+      set owned 1
+    }
+  } finally {
+    catch { unset ::search::barWidget_($w) }
+    catch { unset ::search::barWidth_($w) }
+    closeProgressWindow
+  }
+  if {!$ok} {
+    if {$owned} { catch { sc_filter release $base $cur } }
+    return ""
+  }
+  return $cur
 }
 
 # ::search::databaseName_ db

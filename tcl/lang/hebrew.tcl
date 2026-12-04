@@ -1678,6 +1678,44 @@ translate V Number {מִספָּר}
 translate V MergedCopyPgn {העתק משחקים בתור PGN}
 # ====== TODO To be translated ======
 translate V MergedOneList {רשימה אחת כברירת מחדל}
+# ====== TODO To be translated ======
+translate V MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate V MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate V MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate V MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate V MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate V MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate V MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate V MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate V MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate V MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate V MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate V MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate V MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate V MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate V MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate V MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate V MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate V MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate V SearchSetName {%s · set %s}
 translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
 translate V DBPresetHint {מילוי מראש ממאגרי המידע שנבחרו; ערוך את השם כדי לשמור הגדרה שנייה מראש על אותה קבוצה.}
 translate V DBPresetDelete {האם למחוק את הקביעה המוגדרת מראש "%s"?}

@@ -1681,6 +1681,44 @@ translate T Number {Sayı}
 translate T MergedCopyPgn {Oyunları PGN olarak kopyala}
 # ====== TODO To be translated ======
 translate T MergedOneList {Varsayılan olarak tek liste}
+# ====== TODO To be translated ======
+translate T MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate T MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate T MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate T MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate T MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate T MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate T MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate T MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate T MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate T MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate T MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate T MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate T MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate T MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate T MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate T MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate T MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate T MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate T SearchSetName {%s · set %s}
 translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
 translate T DBPresetHint {Seçilen veritabanlarından önceden doldurulmuş; aynı setin üzerine ikinci bir ön ayarı kaydetmek için adı düzenleyin.}
 translate T DBPresetDelete {"%s" ön ayarı silinsin mi?}

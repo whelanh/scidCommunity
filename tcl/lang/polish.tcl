@@ -1726,6 +1726,26 @@ translate P MergedOneList {Domyślnie jedna lista}
 translate P DBPresetReplace {Istnieje już zapisane wyszukiwanie o tej nazwie — zapisanie zastąpi je.}
 translate P DBPresetHint {Nazwa została wstępnie uzupełniona na podstawie wybranych baz danych. Zmień ją, aby zapisać drugi zestaw tych samych baz.}
 translate P DBPresetDelete {Usunąć zapisane wyszukiwanie „%s”?}
+# ====== TODO To be translated ======
+translate P MergedDatabases {Databases (%s)}
+translate P MergedPagerAuto {Auto (%s rows)}
+translate P MergedPagerAll {All games}
+translate P MergedPagerCustom {Custom… %s}
+translate P MergedPagerCustomAsk {Custom…}
+translate P MergedPagerRows {Games per page:}
+translate P MergedPagerPage {Page %s of %s}
+translate P MergedMembersTitle {Databases in this set}
+translate P MergedMembersAdd {Add database…}
+translate P MergedMembersRemove {Remove}
+translate P MergedMembersNone {Every open database is already in this set.}
+translate P MergedMembersPick {Add which database?}
+translate P MergedMemberGames {%s games}
+translate P MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate P MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate P MergedReplay {Applying the searches to %s}
+translate P MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate P MergedFlagFailed {%s of %s games could not be changed: %s}
+translate P SearchSetName {%s · set %s}
 translate P SearchResultGone {Partia, z której pochodzi ten wynik, nie znajduje się już w tej bazie danych.}
 translate P FilterAnd {I (Ogranicz filtr)}
 translate P FilterOr {LUB (Dodaj do filtra)}

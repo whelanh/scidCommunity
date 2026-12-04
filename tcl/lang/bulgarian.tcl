@@ -1718,6 +1718,44 @@ translate g Number {Номер}
 translate g MergedCopyPgn {Копирайте игри като PGN}
 # ====== TODO To be translated ======
 translate g MergedOneList {Един списък по подразбиране}
+# ====== TODO To be translated ======
+translate g MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate g MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate g MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate g MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate g MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate g MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate g MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate g MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate g MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate g MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate g MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate g MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate g MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate g MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate g MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate g MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate g MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate g MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate g SearchSetName {%s · set %s}
 translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
 translate g DBPresetHint {Предварително попълнени от избраните бази данни; редактирайте името, за да запазите втора предварителна настройка върху същия набор.}
 translate g DBPresetDelete {Изтриване на предварително зададеното „%s“?}

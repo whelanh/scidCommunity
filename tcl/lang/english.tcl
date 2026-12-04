@@ -1723,6 +1723,44 @@ translate E Number {Number}
 translate E MergedCopyPgn {Copy games as PGN}
 # ====== TODO To be translated ======
 translate E MergedOneList {One list by default}
+# ====== TODO To be translated ======
+translate E MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate E MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate E MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate E MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate E MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate E MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate E MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate E MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate E MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate E MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate E MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate E MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate E MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate E MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate E MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate E MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate E MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate E MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate E SearchSetName {%s · set %s}
 translate E DBPresetReplace {A preset with this name exists — Save replaces it.}
 translate E DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same set.}
 translate E DBPresetDelete {Delete the preset "%s"?}

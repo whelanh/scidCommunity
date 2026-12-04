@@ -1677,6 +1677,44 @@ translate h Number {संख्या}
 translate h MergedCopyPgn {गेम्स को पिज्जाएन के रूप में कॉपी करें}
 # ====== TODO To be translated ======
 translate h MergedOneList {उद्धरण रूप से एक सूची}
+# ====== TODO To be translated ======
+translate h MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate h MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate h MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate h MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate h MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate h MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate h MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate h MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate h MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate h MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate h MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate h MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate h MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate h MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate h MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate h MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate h MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate h MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate h SearchSetName {%s · set %s}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {चयनित डेटाबेस से पहले से भरा हुआ; उसी सेट पर दूसरा प्रीसेट सहेजने के लिए नाम संपादित करें।}
 translate h DBPresetDelete {प्रीसेट "%s" हटाएं?}

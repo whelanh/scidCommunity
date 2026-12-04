@@ -1718,6 +1718,44 @@ translate k Number {숫자}
 translate k MergedCopyPgn {게임을 PGN으로 복사}
 # ====== TODO To be translated ======
 translate k MergedOneList {기본적으로 하나의 목록}
+# ====== TODO To be translated ======
+translate k MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate k MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate k MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate k MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate k MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate k MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate k MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate k MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate k MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate k MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate k MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate k MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate k MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate k MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate k MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate k MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate k MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate k MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate k SearchSetName {%s · set %s}
 translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
 translate k DBPresetHint {선택한 데이터베이스에서 미리 채워집니다. 동일한 세트에 두 번째 사전 설정을 저장하려면 이름을 편집하세요.}
 translate k DBPresetDelete {사전 설정 삭제 "%s"?}

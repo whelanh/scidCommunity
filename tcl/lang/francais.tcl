@@ -1683,6 +1683,44 @@ translate F Number {Nombre}
 translate F MergedCopyPgn {Copier des jeux au format PGN}
 # ====== TODO To be translated ======
 translate F MergedOneList {Une liste par défaut}
+# ====== TODO To be translated ======
+translate F MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate F MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate F MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate F MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate F MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate F MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate F MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate F MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate F MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate F MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate F MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate F MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate F MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate F MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate F MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate F MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate F MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate F MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate F SearchSetName {%s · set %s}
 translate F DBPresetReplace {Un préréglage portant ce nom existe — Enregistrer le remplace.}
 translate F DBPresetHint {Pré-rempli à partir des bases de données sélectionnées ; modifiez le nom pour enregistrer un deuxième préréglage sur le même ensemble.}
 translate F DBPresetDelete {Supprimer le préréglage "%s" ?}

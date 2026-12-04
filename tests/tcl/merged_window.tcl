@@ -9,11 +9,17 @@
 # mergedlist.tcl (the model) proves the paging. This one proves the window
 # built on it: that it opens over a selection, shows the union newest first,
 # pages forward and back, and that a row loads from ITS OWN database rather
-# than from whichever database happens to be current.
+# than from whichever database happens to be current. It also proves the view
+# model: every search presents a set's own window, two sets give two windows,
+# a closed database is pruned rather than closing the set, and the pager and
+# the columns follow the list.
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl start.tcl]
 set ::autoLoadBases {}
+# The window's own title and geometry are part of what is tested here, and a
+# docked window has neither: it is a tab in the main window.
+set ::windowsDock 0
 
 set ::checks 0
 proc check {label got expected} {
@@ -27,30 +33,34 @@ file delete -force $dir
 file mkdir $dir
 set ::scidBasesDir $dir
 
+# Each game carries its own opening, so two searches can find different games.
 proc writePgn {path games} {
     set fh [open $path w]
     set n 0
-    foreach {date white black} $games {
+    foreach game $games {
         incr n
+        lassign $game date white black moves
         puts $fh "\[Event \"Fixture $n\"\]\n\[Site \"Nowhere\"\]\n\[Date \"$date\"\]\n\[Round \"$n\"\]"
-        puts $fh "\[White \"$white\"\]\n\[Black \"$black\"\]\n\[Result \"1-0\"\]\n\n1. e4 e5 2. Nf3 Nc6 1-0\n"
+        puts $fh "\[White \"$white\"\]\n\[Black \"$black\"\]\n\[Result \"1-0\"\]\n"
+        puts $fh "$moves 1-0\n"
     }
     close $fh
 }
 writePgn [file join $dir one.pgn] {
-    2020.05.01 Anderssen Adolf
-    2018.07.04 Carlsen Magnus
+    {2020.05.01 Anderssen Adolf {1. e4 e5 2. Nf3 Nc6}}
+    {2018.07.04 Carlsen Magnus {1. d4 d5 2. c4 e6}}
 }
 writePgn [file join $dir two.pgn] {
-    2019.06.20 Fischer Robert
-    2017.03.09 Ding Liren
+    {2019.06.20 Fischer Robert {1. d4 d5 2. c4 c6}}
+    {2017.03.09 Ding Liren {1. e4 e5 2. Bc4 Nf6}}
 }
 
 # The selection the window opens over: both files, neither open yet.
 set sel [dict create kind databases paths \
     [list [file join $dir one.pgn] [file join $dir two.pgn]]]
+set ::merged::pagerMode auto
+set ::merged::pagerCustom 100
 set ::dbselect::lastSelection $sel
-set ::search::dbase_(.fake) {}
 
 puts "\n== the window opens over the selection =="
 ::merged::Open
@@ -90,10 +100,6 @@ check "the switched-to database is the row's" [sc_base current] $wantBase
 check "the loaded game is the row's" [sc_game number] $wantGame
 
 puts "\n== sorting by another heading =="
-set sortCol ""
-foreach tag {white date result} {
-    if {[catch { $list heading $tag -command }]} { continue }
-}
 set before [$list set [lindex [$list children {}] 0] white]
 ::merged::SortBy $win white
 update idletasks
@@ -109,8 +115,9 @@ check "the criteria followed the heading" [::merged::Criteria] "w-"
 check "clicking again reverses it" [::merged::Criteria] "w+"
 
 puts "\n== paging =="
-set ::merged::page($win) 2
-::merged::Recreate $win
+set ::merged::pagerMode custom
+set ::merged::pagerCustom 2
+::merged::PagerMode $win custom
 update idletasks
 set firstPage [lmap id [$list children {}] {lindex [split $id ":"] 1}]
 check "a page holds two rows" [llength $firstPage] 2
@@ -123,10 +130,77 @@ update idletasks
 set backPage [lmap id [$list children {}] {lindex [split $id ":"] 1}]
 check "Previous page returns the first page" $backPage $firstPage
 
+puts "\n== the pager says which page this is =="
+check "the first page is page 1 of 2" [$win.foot.pos cget -text] "Page 1 of 2"
+::merged::Step $win 1
+update idletasks
+check "the second page says so" [$win.foot.pos cget -text] "Page 2 of 2"
+::merged::Step $win -1
+update idletasks
+check "and going back says so too" [$win.foot.pos cget -text] "Page 1 of 2"
+
+puts "\n== the pager mode is an application option =="
+# Sticky across views and across a restart: the mode is registered with the
+# options writer, which is what carries it to the next start.
+check "the mode is written to the options file" \
+    [expr {[lsearch -exact $::autosave_opt ::merged::pagerMode] >= 0}] 1
+check "and so is the custom size" \
+    [expr {[lsearch -exact $::autosave_opt ::merged::pagerCustom] >= 0}] 1
+::merged::PagerMode $win all
+update idletasks
+check "All games puts the whole result on one page" [::merged::PageSize $win] 4
+check "and the list shows it" [llength [$list children {}]] 4
+::merged::PagerMode $win custom
+update idletasks
+check "Custom returns to the chosen size" [::merged::PageSize $win] 2
+
+puts "\n== Auto fits the list and follows a resize =="
+set ::merged::pagerMode auto
+wm geometry $win 700x240
+update
+set small [::merged::PageSize $win]
+check "Auto is the rows that fit" [expr {$small > 1}] 1
+wm geometry $win 700x520
+update
+set tall [::merged::PageSize $win]
+check "a taller list fits more rows" [expr {$tall > $small}] 1
+
+puts "\n== the columns are as wide as their content =="
+set body [::merged::FontOf $list]
+set head [::merged::FontOf $list 1]
+set want [font measure $head White]
+foreach id [$list children {}] {
+    set n [font measure $body [$list set $id white]]
+    if {$n > $want} { set want $n }
+}
+incr want 14
+check "the White column fits its widest name" [$list column white -width] $want
+check "Result is right-justified" [$list column result -anchor] e
+# A width the reader gave a column is theirs until the next search.
+dict set ::merged::over($win) white 1
+$list column white -width 300
+::merged::FitColumns $win
+check "a dragged column keeps its width" [$list column white -width] 300
+
+puts "\n== Database sorts, Number does not =="
+::merged::SortBy $win db
+check "the Database heading orders the list" [::merged::Criteria] "x-"
+update idletasks
+set seen {}
+foreach id [$list children {}] {
+    set b [lindex [split $id ":"] 0]
+    if {[llength $seen] == 0 || [lindex $seen end] ne $b} { lappend seen $b }
+}
+check "every database is one run of rows" [llength $seen] [llength [lsort -unique $seen]]
+::merged::SortBy $win num
+check "the Number heading does not sort" [::merged::Criteria] "x-"
+
 puts "\n== actions take their row's database =="
 # Delete the flag on a row that belongs to the other database, then read it back
 # from that database: a merged action that fell back to the current database
 # would flag the wrong game.
+::merged::SortBy $win date
+update idletasks
 set id [lindex [$list children {}] 0]
 lassign [::merged::Parts $id] targetBase targetGame targetPly
 # Make a DIFFERENT database current first: an action that fell back to "the
@@ -138,8 +212,6 @@ foreach b [sc_base list] {
     }
 }
 check "the current database is not the row's" [expr {[sc_base current] != $targetBase}] 1
-# A game loaded in the current database, so "came back to where I was" is
-# something the check below can actually see.
 catch { ::game::Load 1 0 }
 $list selection set $id
 ::merged::SetFlags $win set
@@ -152,7 +224,6 @@ check "and the action did not switch databases under the reader" \
 # Copying out of the list must not move the reader.
 set was [sc_base current]
 set wasGame [sc_game number]
-# The action re-paged the list, so select a row of the page now shown.
 $list selection set [lindex [$list children {}] 0]
 set text [::merged::Text [::merged::Selection $win]]
 check "the selected game came out as PGN" \
@@ -161,15 +232,11 @@ check "the reader is still where they were" [sc_base current] $was
 check "and on the same game" [sc_game number] $wasGame
 
 puts "\n== a row shows its game number, not the position in it =="
-# sc_base gameslist answers "12_0", so the Number column has to take the
-# number out of the token rather than show the token itself.
 set any [lindex [$list children {}] 0]
 lassign [::merged::Parts $any] nb ng np
 check "the Number column is the game's number" [$list set $any num] $ng
 
 puts "\n== an action redraws the page on screen =="
-# The cursor lives past the page that was drawn, so a plain Show page fetches the
-# next one: the reader would lose their place on every delete.
 set page [lrange [$list children {}] 0 3]
 set keep [lindex $page 1]
 $list selection set $keep
@@ -184,21 +251,20 @@ set ::merged::openOnMultiSearch 1
 set bothBases [::merged::Bases $win]
 destroy $win
 ::search::showResults_ .fakesearch $bothBases
-update idletasks
+update
 check "the merged window is what opens" [winfo exists $win] 1
 
 set ::merged::openOnMultiSearch 0
 destroy $win
-set opened {}
 ::search::showResults_ .fakesearch [list [lindex [sc_base list] 1] [lindex [sc_base list] 2]]
-update idletasks
+update
 check "with the preference off the merged window stays shut" [winfo exists $win] 0
 set ::merged::openOnMultiSearch 1
 
 # The status counts the games the filters hold, not the databases' games.
 puts "\n== the status counts results =="
 ::search::showResults_ .fakesearch $bothBases
-update idletasks
+update
 set sb [lindex [::merged::Bases $win] 0]
 set allGames 0
 foreach b [::merged::Bases $win] { incr allGames [sc_base numGames $b] }
@@ -208,7 +274,8 @@ set shown 0
 foreach b [::merged::Bases $win] { incr shown [sc_filter count $b dbfilter] }
 check "the filters hold fewer games than the databases" [expr {$shown < $allGames}] 1
 check "and the status says so" \
-    [string first "$shown games" [$win.foot.status cget -text]] [string first "$shown games" "[llength [::merged::Bases $win]] databases, $shown games"]
+    [string first "$shown games" [$win.foot.status cget -text]] \
+    [string first "$shown games" "[llength [::merged::Bases $win]] databases, $shown games"]
 sc_filter reset $sb dbfilter full
 
 # A handle names whatever opened after its database closed: a row action must not
@@ -216,7 +283,7 @@ sc_filter reset $sb dbfilter full
 puts "\n== a row whose database changed is not acted on =="
 destroy $win
 ::search::showResults_ .fakesearch $bothBases
-update idletasks
+update
 set sl $win.body.list
 set rowIds [$sl children {}]
 $sl selection set [lindex $rowIds 0]
@@ -231,7 +298,116 @@ check "and the reader is told" $::staleWarned 1
 rename tk_messageBox {}
 rename _tk_messageBox_real tk_messageBox
 
+puts "\n== every search presents a set, -temp or not =="
+# The CQL window passes -temp 1 (its result lives in a temporary filter until the
+# query succeeds). Gating the view on that flag left the merged list frozen for
+# every CQL search; this drives the same flag through the shared run.
 destroy $win
+set w .fakesearch
+set ::search::dbase_($w) $bothBases
+set ::search::filter_($w) dbfilter
+set ::search::filterOp_($w) reset
+set ::search::target_($w) [dict create kind databases paths \
+    [list [file join $dir one.pgn] [file join $dir two.pgn]]]
+set ::search::labelWidget_($w) ""
+set ::search::barWidget_($w) .progbar
+set ::search::barWidth_($w) 301
+set ::search::hideWidgets_($w) {}
+set ::search::atRest_($w) keep
+set ::search::stopWidget_($w) .progstop
+canvas .progbar -width 300 -height 20
+ttk::button .progstop -text Stop
+progressBarSet .progbar 301 21
+# The shared run reports through the window it is given and stops a search when
+# that window is gone: the fake search window has to exist for a run to finish.
+toplevel $w
+wm withdraw $w
+rename ::search::progress_ ::search::progress_real
+proc ::search::progress_ {w action} {}
+proc ::search::testMovesA {} { return [list [list moves {e4 e5} wb 0]] }
+proc ::search::testMovesB {} { return [list [list moves {d4 d5} wb 0]] }
+
+for {set i 0} {$i < 2} {incr i} {
+    if {$i == 0} { set cmd ::search::testMovesA } else { set cmd ::search::testMovesB }
+    ::search::runAll_ $w $cmd -temp 1
+    update
+}
+set sets [::searchsets::List]
+check "the two searches made two sets" [llength $sets] 2
+set firstSet [lindex $sets 0]
+set secondSet [lindex $sets 1]
+set w1 [::merged::WinFor $firstSet]
+set w2 [::merged::WinFor $secondSet]
+check "each set has a window" [expr {$w1 ne "" && $w2 ne ""}] 1
+check "and they are different windows" [expr {$w1 ne $w2}] 1
+set rows1 [$w1.body.list children {}]
+set rows2 [$w2.body.list children {}]
+check "the first search's view shows its own games" [llength $rows1] 2
+check "the second search's view shows its own games" [llength $rows2] 2
+check "the two views show different games" [expr {$rows1 ne $rows2}] 1
+check "and neither is the older default list" [winfo exists $win] 0
+
+puts "\n== a view is named by its databases and its number =="
+set title [wm title $w2]
+set setName [::searchsets::Name $secondSet]
+check "the title names the set as the set names itself" \
+    [expr {[string first $setName $title] >= 0}] 1
+check "which is its databases and its number" $setName \
+    "[::file::BaseName [lindex [::searchsets::Bases $secondSet] 0]] +1 \u00b7 set [::searchsets::Number $secondSet]"
+
+puts "\n== two views at the same time =="
+# Presenting a set that already has a window raises it instead of duplicating it.
+set mergedWins [lsearch -all [winfo children .] .mergedWin*]
+::merged::Present $firstSet
+update
+check "presenting it again did not open a second window" \
+    [lsearch -all [winfo children .] .mergedWin*] $mergedWins
+check "the first view kept its window" [::merged::WinFor $firstSet] $w1
+check "and the second is still open" [winfo exists $w2] 1
+
+puts "\n== closing a member database prunes it =="
+set victim [lindex [::searchsets::Bases $secondSet] 0]
+set survivor [lindex [::searchsets::Bases $secondSet] 1]
+sc_base close $victim
+::searchsets::BaseClosed $victim
+update
+check "the set is still there" \
+    [expr {[lsearch -exact [::searchsets::List] $secondSet] >= 0}] 1
+check "with the other database" [::searchsets::Bases $secondSet] $survivor
+check "the view is still open" [winfo exists $w2] 1
+set left {}
+foreach id [$w2.body.list children {}] { lappend left [lindex [split $id ":"] 0] }
+check "and lists only the database that is left" [lsort -unique $left] $survivor
+check "its rows are that database's games" [llength [$w2.body.list children {}]] 1
+# Both searches ran over both databases, so both sets held it: the prune is
+# applied to every set that did, and every view of them stays open.
+check "the set of the other view lost it too" [::searchsets::Bases $firstSet] $survivor
+check "and its view is still open" [winfo exists $w1] 1
+
+puts "\n== closing the last member closes the view =="
+sc_base close $survivor
+::searchsets::BaseClosed $survivor
+update
+check "the sets are gone" [::searchsets::List] {}
+check "and their windows with them" \
+    [expr {![winfo exists $w1] && ![winfo exists $w2]}] 1
+
+puts "\n== a window's geometry is clamped to the screen =="
+set sw [winfo screenwidth .]
+set sh [winfo screenheight .]
+set g [::win::clampGeometry "800x400+20000+20000"]
+check "a window saved off the screen is brought back on it" \
+    [expr {[regexp {^(\d+)x(\d+)\+(\d+)\+(\d+)$} $g -> gw gh gx gy]
+        && $gx + $gw <= $sw && $gy + $gh <= $sh}] 1
+set g [::win::clampGeometry "20000x20000+0+0"]
+check "a window larger than the screen is cut to it" \
+    [expr {[regexp {^(\d+)x(\d+)\+(\d+)\+(\d+)$} $g -> gw gh gx gy]
+        && $gw <= $sw && $gh <= $sh}] 1
+check "a geometry with no position is left alone" \
+    [::win::clampGeometry "800x400"] "800x400"
+
+foreach win [list $w1] { catch { destroy $win } }
+destroy .progbar .progstop
 file delete -force $dir
 puts "\n$::checks checks, 0 failures"
 exit 0

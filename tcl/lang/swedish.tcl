@@ -1695,6 +1695,44 @@ translate W Number {Antal}
 translate W MergedCopyPgn {Kopiera spel som PGN}
 # ====== TODO To be translated ======
 translate W MergedOneList {En lista som standard}
+# ====== TODO To be translated ======
+translate W MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate W MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate W MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate W MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate W MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate W MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate W MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate W MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate W MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate W MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate W MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate W MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate W MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate W MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate W MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate W MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate W MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate W MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate W SearchSetName {%s · set %s}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
 translate W DBPresetHint {Förfylld från de valda databaserna; redigera namnet för att spara en andra förinställning över samma uppsättning.}
 translate W DBPresetDelete {Ta bort förinställningen "%s"?}

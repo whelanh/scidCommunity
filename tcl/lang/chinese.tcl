@@ -1655,6 +1655,44 @@ translate M Number {数字}
 translate M MergedCopyPgn {将游戏复制为PGN}
 # ====== TODO To be translated ======
 translate M MergedOneList {默认一个列表}
+# ====== TODO To be translated ======
+translate M MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate M MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate M MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate M MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate M MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate M MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate M MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate M MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate M MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate M MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate M MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate M MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate M MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate M MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate M MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate M MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate M MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate M MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate M SearchSetName {%s · set %s}
 translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
 translate M DBPresetHint {从选定的数据库中预填充；编辑名称以保存同一组的第二个预设。}
 translate M DBPresetDelete {删除预设“%s”？}

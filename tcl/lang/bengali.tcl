@@ -1677,6 +1677,44 @@ translate b Number {সংখ্যা}
 translate b MergedCopyPgn {PGN হিসাবে গেম কপি করুন}
 # ====== TODO To be translated ======
 translate b MergedOneList {ডিফল্ট একটি তালিকা}
+# ====== TODO To be translated ======
+translate b MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate b MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate b MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate b MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate b MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate b MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate b MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate b MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate b MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate b MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate b MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate b MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate b MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate b MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate b MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate b MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate b MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate b MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate b SearchSetName {%s · set %s}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
 translate b DBPresetHint {নির্বাচিত ডাটাবেস থেকে প্রিফিল করা হয়েছে; একই সেটে দ্বিতীয় প্রিসেট সংরক্ষণ করতে নাম সম্পাদনা করুন।}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}

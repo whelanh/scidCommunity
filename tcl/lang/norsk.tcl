@@ -1694,6 +1694,44 @@ translate O Number {Høy}
 translate O MergedCopyPgn {Kopier spill som PGN}
 # ====== TODO To be translated ======
 translate O MergedOneList {En liste som standard}
+# ====== TODO To be translated ======
+translate O MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate O MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate O MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate O MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate O MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate O MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate O MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate O MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate O MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate O MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate O MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate O MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate O MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate O MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate O MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate O MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate O MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate O MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate O SearchSetName {%s · set %s}
 translate O DBPresetReplace {En forhåndsinnstilling med dette navnet finnes — Lagre erstatter den.}
 translate O DBPresetHint {Forhåndsutfylt fra de valgte databasene; rediger navnet for å lagre en andre forhåndsinnstilling over det samme settet.}
 translate O DBPresetDelete {Vil du slette forhåndsinnstillingen "%s"?}

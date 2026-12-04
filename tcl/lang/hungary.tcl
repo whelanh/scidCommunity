@@ -1692,6 +1692,44 @@ translate H Number {Szám}
 translate H MergedCopyPgn {Másolja a játékokat PGN-ként}
 # ====== TODO To be translated ======
 translate H MergedOneList {Alapértelmezés szerint egy lista}
+# ====== TODO To be translated ======
+translate H MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate H MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate H MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate H MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate H MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate H MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate H MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate H MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate H MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate H MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate H MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate H MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate H MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate H MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate H MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate H MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate H MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate H MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate H SearchSetName {%s · set %s}
 translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
 translate H DBPresetHint {Előre kitöltve a kiválasztott adatbázisokból; módosítsa a nevet, hogy elmentse egy második preset ugyanazon a készleten.}
 translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}

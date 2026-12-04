@@ -1718,6 +1718,44 @@ translate L Number {Număr}
 translate L MergedCopyPgn {Copiați jocurile ca PGN}
 # ====== TODO To be translated ======
 translate L MergedOneList {O singură listă în mod implicit}
+# ====== TODO To be translated ======
+translate L MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate L MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate L MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate L MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate L MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate L MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate L MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate L MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate L MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate L MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate L MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate L MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate L MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate L MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate L MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate L MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate L MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate L MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate L SearchSetName {%s · set %s}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
 translate L DBPresetHint {Precompletat din bazele de date selectate; editați numele pentru a salva oa doua presetare peste același set.}
 translate L DBPresetDelete {Ștergeți presetarea „%s”?}

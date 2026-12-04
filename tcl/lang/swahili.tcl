@@ -1677,6 +1677,44 @@ translate Z Number {Nambari}
 translate Z MergedCopyPgn {Nakili michezo kama PGN}
 # ====== TODO To be translated ======
 translate Z MergedOneList {Orodha moja kwa chaguo-msingi}
+# ====== TODO To be translated ======
+translate Z MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate Z MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate Z MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate Z MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate Z MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate Z MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate Z MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate Z MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate Z MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate Z MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate Z MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate Z MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate Z MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate Z MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate Z MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate Z MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate Z MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate Z MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate Z SearchSetName {%s · set %s}
 translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
 translate Z DBPresetHint {Imejazwa awali kutoka kwa hifadhidata zilizochaguliwa; hariri jina ili kuhifadhi uwekaji awali wa pili juu ya seti sawa.}
 translate Z DBPresetDelete {Ungependa kufuta "%s" iliyowekwa mapema?}

@@ -1723,6 +1723,44 @@ translate U Number {määrätä}
 translate U MergedCopyPgn {Kopioi pelejä PGN-muodossa}
 # ====== TODO To be translated ======
 translate U MergedOneList {Yksi lista oletuksena}
+# ====== TODO To be translated ======
+translate U MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate U MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate U MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate U MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate U MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate U MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate U MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate U MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate U MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate U MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate U MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate U MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate U MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate U MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate U MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate U MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate U MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate U MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate U SearchSetName {%s · set %s}
 translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
 translate U DBPresetHint {Esitäytetty valituista tietokannoista; muokkaa nimeä tallentaaksesi toisen esiasetuksen samaan joukkoon.}
 translate U DBPresetDelete {Poistetaanko esiasetus "%s"?}

@@ -1718,6 +1718,44 @@ translate A Number {番号}
 translate A MergedCopyPgn {ゲームをPGNとしてコピーする}
 # ====== TODO To be translated ======
 translate A MergedOneList {大丈夫で 1 つのリスト}
+# ====== TODO To be translated ======
+translate A MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate A MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate A MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate A MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate A MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate A MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate A MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate A MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate A MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate A MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate A MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate A MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate A MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate A MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate A MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate A MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate A MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate A MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate A SearchSetName {%s · set %s}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じセットの上に 2 番目のプリセットを保存します。}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}

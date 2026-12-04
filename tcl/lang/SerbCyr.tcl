@@ -1718,6 +1718,44 @@ translate J Number {Број}
 translate J MergedCopyPgn {Копирајте игре као ПГН}
 # ====== TODO To be translated ======
 translate J MergedOneList {Једна листа подразумевано}
+# ====== TODO To be translated ======
+translate J MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate J MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate J MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate J MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate J MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate J MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate J MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate J MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate J MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate J MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate J MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate J MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate J MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate J MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate J MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate J MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate J MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate J MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate J SearchSetName {%s · set %s}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
 translate J DBPresetHint {Претходно попуњено из изабраних база података; уредите име да бисте сачували другу унапред подешену вредност преко истог скупа.}
 translate J DBPresetDelete {Избриши унапред подешену "%s"?}

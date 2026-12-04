@@ -32,7 +32,53 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 	frame $w
 	::win::manageWindow $w $title
 
+	# Remember where the window is while it is open, so it comes back there
+	# whether it is closed from its own close button, destroyed by the program or
+	# simply still open when the options are written at exit. Only an undocked
+	# window has a position of its own; a docked one is a tab.
+	bind $w <Configure> [list ::win::rememberGeometry $w]
+
 	return 1
+}
+
+# ::win::rememberGeometry w
+#   Records the window's current geometry in memory. The options file is written
+#   at exit (or by Options -> Save options), which is what makes the position
+#   survive a restart without a disk write per resize.
+proc ::win::rememberGeometry {w} {
+	if {![winfo exists $w]} { return }
+	if {[::win::isDocked $w] ne ""} { return }
+	if {[catch {wm geometry $w} geom]} { return }
+	if {$geom eq ""} { return }
+	set ::winGeometry($w) $geom
+}
+
+# ::win::clampGeometry geom
+#   A stored geometry clamped to the screen: a size no larger than it, and a
+#   position that keeps the whole window on it. A window saved at a place the
+#   screen no longer reaches - a monitor that has been unplugged, a desktop that
+#   is now smaller - must not open somewhere it cannot be seen or grabbed.
+#
+#   Tk 8.6 has no query for the virtual desktop, so a second monitor's negative
+#   coordinates are clamped onto the primary screen as well.
+proc ::win::clampGeometry {geom} {
+	if {![regexp {^([0-9]+)x([0-9]+)([+-][0-9]+)([+-][0-9]+)$} $geom -> w h xs ys]} {
+		return $geom
+	}
+	set sw [winfo screenwidth .]
+	set sh [winfo screenheight .]
+	if {$sw < 1 || $sh < 1} { return $geom }
+	set w [expr {$w > $sw ? $sw : $w}]
+	set h [expr {$h > $sh ? $sh : $h}]
+	set x [scan $xs %d]
+	set y [scan $ys %d]
+	set maxx [expr {$sw - $w}]
+	set maxy [expr {$sh - $h}]
+	if {$x > $maxx} { set x $maxx }
+	if {$y > $maxy} { set y $maxy }
+	if {$x < 0} { set x 0 }
+	if {$y < 0} { set y 0 }
+	return "${w}x${h}+$x+$y"
 }
 
 # Close a window, independently of its docked state.
@@ -132,7 +178,7 @@ proc ::win::restoreWinGeometry {w} {
 				wm attributes $w -zoomed
 			}
 		} else {
-			wm geometry $w $::winGeometry($w)
+			wm geometry $w [::win::clampGeometry $::winGeometry($w)]
 		}
 		return 1
 	}

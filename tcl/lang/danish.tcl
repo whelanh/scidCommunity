@@ -1616,6 +1616,44 @@ translate d Number {Antal}
 translate d MergedCopyPgn {Kopier spil som PGN}
 # ====== TODO To be translated ======
 translate d MergedOneList {En liste som standard}
+# ====== TODO To be translated ======
+translate d MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate d MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate d MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate d MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate d MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate d MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate d MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate d MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate d MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate d MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate d MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate d MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate d MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate d MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate d MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate d MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate d MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate d MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate d SearchSetName {%s · set %s}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Forudfyldt fra de valgte databaser; rediger navnet for at gemme en anden forudindstilling over det samme sæt.}
 translate d DBPresetDelete {Vil du slette forudindstillingen "%s"?}

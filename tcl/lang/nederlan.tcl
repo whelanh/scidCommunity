@@ -1714,6 +1714,44 @@ translate N Number {Nummer}
 translate N MergedCopyPgn {Kopieerspellen als PGN}
 # ====== TODO To be translated ======
 translate N MergedOneList {Standaard één lijst}
+# ====== TODO To be translated ======
+translate N MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate N MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate N MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate N MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate N MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate N MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate N MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate N MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate N MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate N MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate N MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate N MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate N MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate N MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate N MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate N MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate N MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate N MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate N SearchSetName {%s · set %s}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
 translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde set op te slaan.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}
