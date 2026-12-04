@@ -546,6 +546,12 @@ jobs:
       - name: Import ChessBase databases
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/cb2_import.tcl
 
+      # sc_base export ... 2CBH: the games read back with the ChessBase
+      # reader, the loss counts, no overwrite of an existing database, and
+      # Stop leaving no partial files.
+      - name: Export to a ChessBase database
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/cb2_export.tcl
+
       # Book Tuning's Remove Move + Save: the move must be gone from the book
       # after a save and a re-read, not rewritten at full weight.
       - name: Remove Move deletes the move

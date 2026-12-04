@@ -23,6 +23,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+#include "cb2_writer.h"
 #include "cql/cql_pgnparse_adapter.h"
 #include "crosstab.h"
 #include "cloudfetch.h"
@@ -417,16 +418,75 @@ void exportGame(Game *g, FILE *exportFile, gameFormatT format, uint pgnStyle,
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// exportCB2:
+//    Called by sc_base_export() to write the current game or the filter
+//    games into a new ChessBase 2CBH database. Returns
+//    {nExported warnings {tags n nags n colours n chess960 n}}: the
+//    warnings name the skipped games, the counts what was not written.
+//    Stop removes the partial database and ends with ERROR_UserCancel.
+static int exportCB2(Tcl_Interp *ti, bool exportFilter, const char *path) {
+  cb2::Writer writer;
+  std::string why;
+  if (auto err = writer.open(path, why))
+    return UI_Result(ti, err, why);
+
+  std::string warnings;
+  auto add = [&](const Game &g, gamenumT gnum) {
+    if (auto skipped = writer.add(g))
+      warnings += "Game " + std::to_string(gnum + 1) + ": " + skipped + "\n";
+  };
+  if (!exportFilter) {
+    add(*db->game, db->gameNumber);
+  } else {
+    Progress progress = UI_CreateProgress(ti);
+    uint numSeen = 0;
+    uint numToExport = db->dbFilter->Count();
+    Game *g = scratchGame;
+    for (gamenumT i = 0, n = db->numGames(); i < n; i++) {
+      if (!db->dbFilter->Get(i))
+        continue;
+      if (++numSeen % 1024 == 0 && !progress.report(numSeen, numToExport))
+        return UI_Result(ti, ERROR_UserCancel); // ~Writer removes the files
+      const IndexEntry *ie = db->getIndexEntry(i);
+      if (ie->GetLength() == 0 || db->getGame(*ie, *g) != OK) {
+        warnings += "Game " + std::to_string(i + 1) + ": cannot be read\n";
+        continue;
+      }
+      add(*g, i);
+    }
+    progress.report(1, 1);
+  }
+  if (auto err = writer.close(why))
+    return UI_Result(ti, err, why);
+
+  const auto &lost = writer.losses();
+  UI_List losses(8);
+  losses.push_back("tags");
+  losses.push_back(static_cast<long long>(lost.tags));
+  losses.push_back("nags");
+  losses.push_back(static_cast<long long>(lost.nags));
+  losses.push_back("colours");
+  losses.push_back(static_cast<long long>(lost.colours));
+  losses.push_back("chess960");
+  losses.push_back(static_cast<long long>(lost.chess960));
+  UI_List res(3);
+  res.push_back(writer.count());
+  res.push_back(warnings);
+  res.push_back(losses);
+  return UI_Result(ti, OK, res);
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_base_export:
 //    Exports the current game or all filter games in the database
-//    to a PGN, HTML or LaTeX file.
+//    to a PGN, HTML or LaTeX file, or to a new ChessBase 2CBH database.
 int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   bool exportFilter = false;
   bool appendToFile = false;
   gameFormatT outputFormat = PGN_FORMAT_Plain;
   const char *startText = "";
   const char *endText = "";
-  const char *usage = "Usage: sc_base export current|filter PGN|HTML "
+  const char *usage = "Usage: sc_base export current|filter PGN|HTML|2CBH "
                       "<pgn_filename> options...";
   uint pgnStyle = PGN_STYLE_TAGS;
   int eolMode = PGN_EOL_NATIVE;
@@ -463,6 +523,17 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     exportFilter = true;
   } else {
     return errorResult(ti, usage);
+  }
+
+  if (strCaseCompare(argv[3], "2CBH") == 0) {
+    if (argc != 5) {
+      return errorResult(ti, "Usage: sc_base export current|filter 2CBH "
+                             "<file.2cbh>");
+    }
+    if (!db->inUse) {
+      return errorResult(ti, errMsgNotOpen(ti));
+    }
+    return exportCB2(ti, exportFilter, argv[4]);
   }
 
   if (!Game::PgnFormatFromString(argv[3], &outputFormat)) {
