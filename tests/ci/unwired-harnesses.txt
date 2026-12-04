@@ -1,8 +1,8 @@
-# Harness files under tests/tcl/ that CI must not run, one path per line.
+# Files under tests/tcl/ and tests/cql/ that CI must not run, one path per line.
 #
-# These are libraries that other harnesses source, not harnesses themselves:
-# a harness that needs one sources it, and the guard in tcl-tests.yml accepts a
-# file here as an alternative to a manifest row.
+# A file here is accepted by tests/ci/check-harnesses.py as an alternative to a
+# manifest row. Most are libraries that other harnesses source; the last entry
+# is a benchmark.
 tests/tcl/game_stub.tcl
 tests/tcl/lang_registry.tcl
 #

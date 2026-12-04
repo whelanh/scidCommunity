@@ -83,7 +83,7 @@ jobs:
               tclsh "$path" || { echo "::error file=$path::$label failed"; fail=1; }
             fi
             echo "::endgroup::"
-          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = NF < 6 ? 6 : NF; print }' tests/ci/harnesses.tsv)
           exit $fail
 
       # The two CSV workbenches are Python, not harnesses, so they keep a step.
@@ -306,7 +306,7 @@ jobs:
             echo "::group::$label ($path)"
             "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
             echo "::endgroup::"
-          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = NF < 6 ? 6 : NF; print }' tests/ci/harnesses.tsv)
           exit $fail
 
       # ---- what each tk-dialogs harness guards ----
@@ -591,19 +591,25 @@ jobs:
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
               case "$env" in
-                STARTUP_SMOKE_SECONDS=*) ;;
+                STARTUP_SMOKE_SECONDS=[0-9]*) ;;
                 *)
                   echo "::error file=tests/ci/harnesses.tsv::$path sets env '${env%%=*}', which this job does not allow"
                   fail=1
                   continue
                   ;;
               esac
+              seconds=${env#STARTUP_SMOKE_SECONDS=}
+              if [ "${seconds:-x}" = x ] || [ "$seconds" -lt 5 ] || [ "$seconds" -gt 600 ]; then
+                echo "::error file=tests/ci/harnesses.tsv::$path sets a boot timeout of '$seconds' seconds; it must be 5-600, because startup_smoke.sh reads timeout's 124 as a successful boot"
+                fail=1
+                continue
+              fi
               env "$env" "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
             else
               "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
             fi
             echo "::endgroup::"
-          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = NF < 6 ? 6 : NF; print }' tests/ci/harnesses.tsv)
           exit $fail
 
       # ---- what each startup-smoke harness guards ----
@@ -854,7 +860,7 @@ jobs:
             "${cmd[@]}" \
               || { echo "::error file=$path::$label fails under Tk 9.0"; fail=1; }
             echo "::endgroup::"
-          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = NF < 6 ? 6 : NF; print }' tests/ci/harnesses.tsv)
           test "$ran" -gt 0 || { echo "::error::no wish rows in tests/ci/harnesses.tsv"; fail=1; }
           exit $fail
 
@@ -910,13 +916,19 @@ jobs:
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
               case "$env" in
-                STARTUP_SMOKE_SECONDS=*) ;;
+                STARTUP_SMOKE_SECONDS=[0-9]*) ;;
                 *)
                   echo "::error file=tests/ci/harnesses.tsv::$path sets env '${env%%=*}', which this job does not allow"
                   fail=1
                   continue
                   ;;
               esac
+              seconds=${env#STARTUP_SMOKE_SECONDS=}
+              if [ "${seconds:-x}" = x ] || [ "$seconds" -lt 5 ] || [ "$seconds" -gt 600 ]; then
+                echo "::error file=tests/ci/harnesses.tsv::$path sets a boot timeout of '$seconds' seconds; it must be 5-600, because startup_smoke.sh reads timeout's 124 as a successful boot"
+                fail=1
+                continue
+              fi
               env "$env" "${cmd[@]}" \
                 || { echo "::error file=$path::$label fails against a Tcl 9.0 build"; fail=1; }
             else
@@ -924,6 +936,6 @@ jobs:
                 || { echo "::error file=$path::$label fails against a Tcl 9.0 build"; fail=1; }
             fi
             echo "::endgroup::"
-          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = 6; print }' tests/ci/harnesses.tsv)
+          done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = NF < 6 ? 6 : NF; print }' tests/ci/harnesses.tsv)
           test "$ran" -gt 0 || { echo "::error::no boot or binary rows in tests/ci/harnesses.tsv"; fail=1; }
           exit $fail

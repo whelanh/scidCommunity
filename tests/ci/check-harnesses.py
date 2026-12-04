@@ -42,7 +42,10 @@ JOBS = {
 
 PATH_RE = re.compile(r"^tests/(?:tcl|cql)/[A-Za-z0-9_]+\.tcl$")
 BOOT = "tests/startup_smoke.sh"
-ENV_RE = re.compile(r"^STARTUP_SMOKE_SECONDS=[^\s]+$")
+ENV_RE = re.compile(r"^STARTUP_SMOKE_SECONDS=([0-9]+)$")
+# startup_smoke.sh treats timeout(1)'s 124 as "the app was still alive", so a
+# near-zero timeout would kill the app at once and still read as a green boot.
+MIN_SMOKE_SECONDS, MAX_SMOKE_SECONDS = 5, 600
 SCREEN_RE = re.compile(r"^[0-9]+x[0-9]+x[0-9]+$")
 
 
@@ -57,9 +60,7 @@ def read_manifest(path: str) -> list[tuple[int, list[str]]]:
             line = raw.rstrip("\n")
             if not line.strip() or line.startswith("#"):
                 continue
-            fields = line.split("\t")
-            fields += [""] * (6 - len(fields))
-            rows.append((number, fields[:6]))
+            rows.append((number, line.split("\t")))
     return rows
 
 
@@ -84,6 +85,13 @@ def check(root: str = ".") -> list[str]:
     listed: set[str] = set()
 
     for number, fields in rows:
+        if len(fields) > 6:
+            problems.append(
+                f"{number}: has {len(fields)} fields; a row is job, interpreter, "
+                "path, label and optionally env and screen"
+            )
+            continue
+        fields = fields + [""] * (6 - len(fields))
         job, interp, path, label, env, screen = fields
 
         bad = control_chars("\t".join(fields))
@@ -123,11 +131,19 @@ def check(root: str = ".") -> list[str]:
                 "tests/tcl or tests/cql, or tests/startup_smoke.sh"
             )
             continue
-        if env and not ENV_RE.match(env):
-            problems.append(
-                f'{number}: has env "{env}"; the only env a row may set is '
-                "STARTUP_SMOKE_SECONDS=<seconds>"
-            )
+        if env:
+            match = ENV_RE.match(env)
+            if not match:
+                problems.append(
+                    f'{number}: has env "{env}"; the only env a row may set is '
+                    f"STARTUP_SMOKE_SECONDS=<{MIN_SMOKE_SECONDS}-{MAX_SMOKE_SECONDS}>"
+                )
+            elif not MIN_SMOKE_SECONDS <= int(match.group(1)) <= MAX_SMOKE_SECONDS:
+                problems.append(
+                    f'{number}: has env "{env}"; the boot must be given '
+                    f"{MIN_SMOKE_SECONDS}-{MAX_SMOKE_SECONDS} seconds, because "
+                    "startup_smoke.sh reads timeout's 124 as a successful boot"
+                )
         if screen and not SCREEN_RE.match(screen):
             problems.append(
                 f'{number}: has screen "{screen}"; screen is WIDTHxHEIGHTxDEPTH'

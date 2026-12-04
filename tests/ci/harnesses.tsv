@@ -1,6 +1,10 @@
 # Harness inventory for the Tcl test jobs.
 #
-# Columns: job, interpreter, path, label, env (optional, NAME=VALUE).
+# Columns: job, interpreter, path, label, env (optional), screen (optional).
+#   env    -- NAME=VALUE; the only name a row may set is STARTUP_SMOKE_SECONDS,
+#             the boot timeout in whole seconds (5-600).
+#   screen -- WIDTHxHEIGHTxDEPTH for the Xvfb display, e.g. 800x480x24; empty
+#             means the default geometry.
 # The workflow validates this: a row may pick a fixed interpreter
 # (tclsh, wish, app, smoke) and a path under tests/, and nothing else, so
 # editing this file cannot introduce a command the job does not know.

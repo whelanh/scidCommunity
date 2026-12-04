@@ -114,6 +114,26 @@ class CheckHarnessManifest(unittest.TestCase):
                       files=("tests/startup_smoke.sh",))
         self.assertProblem(t.check(), "the only env a row may set is STARTUP_SMOKE_SECONDS")
 
+    def test_extra_columns_are_rejected(self):
+        t = self.tree(
+            "tk-dialogs\twish\ttests/tcl/beta_tk.tcl\tX\t\t800x480x24\textra\n")
+        self.assertProblem(t.check(), "has 7 fields")
+
+    def test_smoke_timeout_below_the_floor(self):
+        t = self.tree("startup-smoke\tsmoke\ttests/startup_smoke.sh\tX\tSTARTUP_SMOKE_SECONDS=1\n",
+                      files=("tests/startup_smoke.sh",))
+        self.assertProblem(t.check(), "must be given 5-600 seconds")
+
+    def test_smoke_timeout_above_the_cap(self):
+        t = self.tree("startup-smoke\tsmoke\ttests/startup_smoke.sh\tX\tSTARTUP_SMOKE_SECONDS=9999\n",
+                      files=("tests/startup_smoke.sh",))
+        self.assertProblem(t.check(), "must be given 5-600 seconds")
+
+    def test_smoke_timeout_must_be_whole_seconds(self):
+        t = self.tree("startup-smoke\tsmoke\ttests/startup_smoke.sh\tX\tSTARTUP_SMOKE_SECONDS=0.001s\n",
+                      files=("tests/startup_smoke.sh",))
+        self.assertProblem(t.check(), "the only env a row may set is")
+
     def test_env_without_a_value(self):
         t = self.tree("startup-smoke\tsmoke\ttests/startup_smoke.sh\tX\tSTARTUP_SMOKE_SECONDS=\n",
                       files=("tests/startup_smoke.sh",))
