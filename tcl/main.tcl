@@ -651,6 +651,14 @@ proc toggleShowMaterial {} {
 # MouseWheel in main window:
 proc main_mousewheelHandler {direction} {
     if {$direction < 0} {
+        # The window lists the alternatives of the position being left: close
+        # it, giving the focus back as a choice does.
+        if {[winfo exists .variations]} {
+            if {[info exists ::varPopupPrevFocus] && [winfo exists $::varPopupPrevFocus]} {
+                focus $::varPopupPrevFocus
+            }
+            destroy .variations
+        }
         ::move::Back
     } elseif {![winfo exists .variations]} {
         # While the variation window is open the next move is chosen there:

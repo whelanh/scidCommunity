@@ -125,6 +125,12 @@ foreach os {x11 windows} {
     checkEq "  the focus to give back is the board" [giveBack] .main.board
     main_mousewheelHandler -1
     checkEq "the wheel still steps back" $::entered back
+    check "  and closes the window, which listed the position left" [expr {![winfo exists .variations]}]
+    checkEq "  giving the focus back to the board" [focus] .main.board
+    main_mousewheelHandler +1
+    settle
+    check "  a wheel step forward opens it again" [winfo exists .variations]
+    checkEq "  built anew" $::shown 2
 
     puts "-- a move chosen with the mouse"
     reset
