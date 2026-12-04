@@ -1153,9 +1153,15 @@ proc configure_style {} {
       themeopts $themeOpts outgoing $outgoing]
   if {[dict size $::themeClassicColors] > 0 && $::themeClassicColors ne $classic} {
     ::themePruneManaged
+    # Adoption compares a first-seen widget against the palette that is on screen
+    # right now, which is today's snapshot — not the one recorded before the
+    # previous call, or a widget created since then is judged against a theme
+    # that is already gone.
+    set adoptAgainst [dict merge $::themeClassicColors [dict create outgoing $outgoing]]
     foreach _top [concat [list .] [wm stackorder .]] {
-      catch { ::themeRepaintClassic $_top $::themeClassicColors $classic }
+      catch { ::themeRepaintClassic $_top $adoptAgainst $classic }
     }
+    unset adoptAgainst
   }
   set ::themeClassicColors $classic
   if {[info exists ::themeFramePane]} {
