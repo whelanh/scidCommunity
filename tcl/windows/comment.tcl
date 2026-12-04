@@ -984,6 +984,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 		} {
 			N N Novelty
 			↑ {36 37} Initiative
+			→ {40 41} Attack
 			D D Diagram
 		}
 	}] {

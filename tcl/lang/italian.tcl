@@ -1634,6 +1634,7 @@ translate I Diagram {Diagramma}
 translate I OnlyMove {Unica mossa}
 translate I ActiveEquality {Equilibrio dinamico}
 translate I Initiative {Iniziativa (per chi ha mosso)}
+translate I Attack {Attacco (per chi ha mosso)}
 
 # Board search:
 translate I BoardSearch {Ricerca posizione}

@@ -100,6 +100,10 @@ set ::side black
 checkEq "↑ after a White move stores \$36" [clickMark ↑] {$36}
 set ::side white
 checkEq "↑ after a Black move stores \$37" [clickMark ↑] {$37}
+set ::side black
+checkEq "→ after a White move stores \$40" [clickMark →] {$40}
+set ::side white
+checkEq "→ after a Black move stores \$41" [clickMark →] {$41}
 
 puts "\nthe existing marks still store their symbol"
 
