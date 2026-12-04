@@ -151,6 +151,31 @@ TEST(Test_CB2Writer, chess960_games_are_skipped) {
 	EXPECT_EQ(w.close(why), OK) << why;
 }
 
+TEST(Test_CB2Writer, each_name_is_written_once) {
+	// The same players (also as each other's opponent), event, site and
+	// annotator in every game: the .2lid does not grow with the games.
+	auto lidSize = [](int nGames) {
+		TempDir dir;
+		cb2::Writer w;
+		std::string why;
+		EXPECT_EQ(w.open(dir.file("x.2cbh"), why), OK) << why;
+		for (int i = 0; i < nGames; ++i) {
+			Game g;
+			parse(i % 2 ? "[Event \"E\"]\n[Site \"S\"]\n[White \"Rossi, Mario\"]\n"
+			              "[Black \"Bianchi\"]\n[Annotator \"Verdi\"]\n"
+			              "[Result \"*\"]\n\n1.e4 *\n"
+			            : "[Event \"E\"]\n[Site \"S\"]\n[White \"Bianchi\"]\n"
+			              "[Black \"Rossi, Mario\"]\n[Annotator \"Verdi\"]\n"
+			              "[Result \"*\"]\n\n1.d4 *\n",
+			      g);
+			EXPECT_EQ(w.add(g), nullptr);
+		}
+		EXPECT_EQ(w.close(why), OK) << why;
+		return std::filesystem::file_size(dir.file("x.2lid"));
+	};
+	EXPECT_EQ(lidSize(2), lidSize(5));
+}
+
 TEST(Test_CB2Writer, an_existing_database_is_not_touched) {
 	TempDir dir;
 	const auto lid = dir.file("x.2lid");

@@ -206,6 +206,14 @@ check "a database open in the app is reported and stays open" \
     [expr {![file exists [file join $out a.2cbh]] && [string match "*a.si5\nerror\n*" $log]
            && [sc_base slot [file join $root a.si5]] == $open}] $log
 sc_base close $open
+# Flattened: every database lands in the output folder, a clash gets _2.
+set h [sc_base create SCID5 [file join $root sub a.si5]]
+sc_base import $h $stem.pgn
+sc_base close $h
+importFolderRun $root ${stem}_flat 1 1
+set made [lsort [glob -nocomplain -directory ${stem}_flat -tails *.2cbh]]
+check "a flattened folder export puts every database in one folder" \
+    [expr {$made eq {a.2cbh a_2.2cbh b.2cbh}}] "$made\n[.ipgnWin.text get 1.0 end]"
 destroy .ipgnWin
 
 # Stop: the callback refuses after "init", so the export ends with
