@@ -771,6 +771,7 @@ translate M LichessStudyNoChapters {未创建章节。%s}
 translate M LichessStudyReports {Lichess报告：%s}
 
 translate M About {关于}
+translate M AboutConfigDir {配置目录：%s}
 translate M Back {Back}
 translate M Apply {应用}
 translate M Browse {浏览}

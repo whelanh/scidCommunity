@@ -794,6 +794,7 @@ translate V LichessStudyNoChapters {לא נוצר פרק.%s}
 translate V LichessStudyReports {דיווחי ליצ'ס: %s}
 
 translate V About {אוֹדוֹת}
+translate V AboutConfigDir {תיקיית הגדרות: %s}
 translate V Back {בְּחֲזָרָה}
 translate V Apply {לִפְנוֹת}
 translate V Browse {לְדַפדֵף}

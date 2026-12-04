@@ -793,6 +793,7 @@ translate Z LichessStudyNoChapters {Hakuna sura iliyoundwa.%s}
 translate Z LichessStudyReports {Lichess anaripoti: %s}
 
 translate Z About {Kuhusu}
+translate Z AboutConfigDir {Saraka ya usanidi: %s}
 translate Z Back {Nyuma}
 translate Z Apply {Tumia}
 translate Z Browse {Vinjari}

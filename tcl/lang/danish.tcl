@@ -729,6 +729,7 @@ translate d LichessStudyNoChapters {Der blev ikke oprettet nogen kapitler.%s}
 translate d LichessStudyReports {Lichess melder: %s}
 
 translate d About {Om Scid Community}
+translate d AboutConfigDir {Konfigurationsmappe: %s}
 translate d Back {Tilbage}
 translate d Apply {Anvend}
 translate d Browse {Gennemse}

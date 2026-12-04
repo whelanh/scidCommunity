@@ -801,6 +801,7 @@ translate H LichessStudyNoChapters {Nem készült fejezet.%s}
 translate H LichessStudyReports {Lichess jelentések: %s}
 
 translate H About {Körülbelül}
+translate H AboutConfigDir {Konfigurációs könyvtár: %s}
 translate H Back {Vissza}
 translate H Apply {Alkalmazni}
 translate H Browse {Tallóz}

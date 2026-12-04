@@ -834,6 +834,7 @@ translate g LichessStudyNoChapters {Не е създадена глава.%s}
 translate g LichessStudyReports {Доклади за Lichess: %s}
 
 translate g About {За}
+translate g AboutConfigDir {Конфигурационна директория: %s}
 translate g Back {Назад}
 translate g Apply {Приложи}
 translate g Browse {Прегледайте}

@@ -804,6 +804,7 @@ translate W LichessStudyNoChapters {Inget kapitel skapades.%s}
 translate W LichessStudyReports {Lichess rapporter: %s}
 
 translate W About {Om}
+translate W AboutConfigDir {Konfigurationskatalog: %s}
 translate W Back {Tillbaka}
 translate W Apply {Tillämpa}
 translate W Browse {Bläddra}

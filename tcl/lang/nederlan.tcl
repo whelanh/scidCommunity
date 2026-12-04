@@ -822,6 +822,7 @@ translate N LichessStudyNoChapters {Er is geen hoofdstuk gemaakt.%s}
 translate N LichessStudyReports {Lichess rapporteert: %s}
 
 translate N About {Over}
+translate N AboutConfigDir {Configuratiemap: %s}
 translate N Back {Terug}
 translate N Apply {Toepassen}
 translate N Browse {Bladeren} ;

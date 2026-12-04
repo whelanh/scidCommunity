@@ -797,6 +797,7 @@ translate C LichessStudyNoChapters {Nebyla vytvořena žádná kapitola.%s}
 translate C LichessStudyReports {Zprávy Lichess: %s}
 
 translate C About {O}
+translate C AboutConfigDir {Konfigurační adresář: %s}
 translate C Back {Zpt}
 translate C Apply {Použít}
 translate C Browse {Prohlet}

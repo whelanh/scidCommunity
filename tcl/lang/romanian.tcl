@@ -834,6 +834,7 @@ translate L LichessStudyNoChapters {Nu a fost creat niciun capitol.%s}
 translate L LichessStudyReports {Rapoarte Lichess: %s}
 
 translate L About {Despre}
+translate L AboutConfigDir {Directorul de configurare: %s}
 translate L Back {Înapoi}
 translate L Apply {Aplicați}
 translate L Browse {Răsfoiește}

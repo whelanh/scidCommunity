@@ -801,6 +801,7 @@ translate I LichessStudyNoChapters {Nessun capitolo è stato creato.%s}
 translate I LichessStudyReports {Rapporti Lichess: %s}
 
 translate I About {Di}
+translate I AboutConfigDir {Directory di configurazione: %s}
 translate I Back {Indietro}
 translate I Apply {Applica}
 translate I Browse {Sfoglia}

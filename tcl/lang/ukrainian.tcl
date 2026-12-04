@@ -794,6 +794,7 @@ translate Q LichessStudyNoChapters {Жоден розділ не створен�
 translate Q LichessStudyReports {Lichess повідомляє: %s}
 
 translate Q About {про}
+translate Q AboutConfigDir {Каталог конфігурації: %s}
 translate Q Back {Назад}
 translate Q Apply {Застосувати}
 translate Q Browse {Огляд}

@@ -800,6 +800,7 @@ translate R LichessStudyNoChapters {Глава не была создана.%s}
 translate R LichessStudyReports {Lichess сообщает: %s}
 
 translate R About {О}
+translate R AboutConfigDir {Каталог конфигурации: %s}
 translate R Back {Назад}
 translate R Apply {Применять}
 translate R Browse {Просмотр}

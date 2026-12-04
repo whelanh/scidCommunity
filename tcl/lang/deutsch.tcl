@@ -827,6 +827,7 @@ translate D LichessStudyNoChapters {Es wurde kein Kapitel erstellt.%s}
 translate D LichessStudyReports {Lichess-Berichte: %s}
 
 translate D About {Über}
+translate D AboutConfigDir {Konfigurationsverzeichnis: %s}
 translate D Back {Zurück}
 translate D Apply {Anwenden}
 translate D Browse {Auswählen}

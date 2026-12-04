@@ -805,6 +805,7 @@ translate F LichessStudyNoChapters {Aucun chapitre n'a été créé.%s}
 translate F LichessStudyReports {Rapports de lichess : %s}
 
 translate F About {À propos}
+translate F AboutConfigDir {Répertoire de configuration: %s}
 translate F Back {Retour}
 translate F Apply {Appliquer}
 translate F Browse {Parcourir}
