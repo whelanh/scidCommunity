@@ -411,37 +411,58 @@ proc ::search::runAll_ {w optionsCmd args} {
             -message [::tr DBSelectManyNewFilter]
         return $report
       }
+      # A set holds a filter in the databases its own search reached. A refine
+      # must not run in a database the set never reached - the run was stopped,
+      # or the database would not open - because that database's own filter holds
+      # games the set never found.
+      set setId [::search::targetSet_ $w]
+      set databases [::search::withinSet_ $w $databases]
+
       # Every database is searched into a filter of its own: nothing is
       # published until that database's own search has finished. The filters are
       # kept rather than released, because a search over several databases has no
       # other home for its result: they become a set. The database's own filter
       # still gets a copy, so its game list shows the search too.
+      #
+      # Ownership is all-or-nothing: until the set exists, this run owns `kept`,
+      # and an error out of the loop (a raising copy, a raising notification)
+      # must not leave those filters with no owner.
       set kept {}
-      set skipped [::search::eachDatabase_ $w $databases db {
-        lassign [::search::search_one_ $w $db [::search::srcFilter_ $w $db] $op \
-            $options $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
-        if {$dest ne ""} {
+      set created 0
+      try {
+        set skipped [::search::eachDatabase_ $w $databases db {
+          lassign [::search::search_one_ $w $db [::search::srcFilter_ $w $db] $op \
+              $options $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
+          if {$dest ne ""} {
+            if {$err} {
+              sc_filter release $db $dest
+            } else {
+              # Kept before the copy: the copy is what may fail, and the filter
+              # is this run's whatever happens next.
+              lappend kept [list $db $dest]
+              sc_filter copy $db dbfilter $dest
+              lappend report [list $db $res]
+              ::notify::filter $db dbfilter
+              continue
+            }
+          }
           if {$err} {
-            sc_filter release $db $dest
-          } else {
-            sc_filter copy $db dbfilter $dest
-            lappend kept [list $db $dest]
-            lappend report [list $db $res]
-            ::notify::filter $db dbfilter
-            continue
+            ::search::report_ $w $res $code $o(-quiet)
+          }
+          break
+        }]
+        if {[llength $kept]} {
+          set paths {}
+          catch { set paths [dict get $::search::target_($w) paths] }
+          ::searchsets::Create $kept $paths $setId
+          set created 1
+        }
+      } finally {
+        if {!$created} {
+          foreach src $kept {
+            catch { sc_filter release [lindex $src 0] [lindex $src 1] }
           }
         }
-        if {$err} {
-          ::search::report_ $w $res $code $o(-quiet)
-        }
-        foreach src $kept { sc_filter release [lindex $src 0] [lindex $src 1] }
-        set kept {}
-        break
-      }]
-      if {[llength $kept]} {
-        set paths {}
-        catch { set paths [dict get $::search::target_($w) paths] }
-        ::searchsets::Create $kept $paths [::search::targetSet_ $w]
       }
       if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
         tk_messageBox -parent $w -type ok -icon warning \
@@ -500,6 +521,23 @@ proc ::search::runAll_ {w optionsCmd args} {
     ::search::reportOpenFailures_ $w $failed
   }
   return $report
+}
+
+# ::search::withinSet_ w databases
+#   The databases of a run: all of them, or - when the window refines a set -
+#   only those the set holds a filter in. A database the set never reached (the
+#   run was stopped, or it would not open) has no place in a refine, and using
+#   its own filter would add games the set never found.
+proc ::search::withinSet_ {w databases} {
+  set id ""
+  catch { set id [::search::targetSet_ $w] }
+  if {$id eq ""} { return $databases }
+  set members [::searchsets::Bases $id]
+  set within {}
+  foreach db $databases {
+    if {[lsearch -exact $members $db] >= 0} { lappend within $db }
+  }
+  return $within
 }
 
 # ::search::srcFilter_ w db

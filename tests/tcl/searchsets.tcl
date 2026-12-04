@@ -120,6 +120,24 @@ checkEq "which is the database's own filter" [::search::srcFilter_ .v 1] dbfilte
 checkEq "closing the last set leaves the list empty" [::searchsets::List] {}
 checkEq "and released both of its filters" [llength $::released] 3
 
+puts "\n== a refine stays inside the databases the set reached =="
+# A database the set never reached - the run was stopped, or it would not open -
+# must contribute nothing to a refine: its own filter holds games the set never
+# found, and a search there would add them to the result.
+set f1 [sc_filter new 1]
+set f2 [sc_filter new 2]
+set refineSet [::searchsets::Create [list [list 1 $f1] [list 2 $f2]] \
+    {/db/one.si5 /db/two.si5}]
+set ::search::target_(.r) [dict create paths {/db/one.si5 /db/two.si5} set $refineSet]
+checkEq "only the set's own databases are searched" \
+    [::search::withinSet_ .r {1 2 7}] {1 2}
+checkEq "a database the set does not hold is left out" \
+    [::search::withinSet_ .r {7}] {}
+set ::search::target_(.p) [dict create paths {/db/one.si5 /db/two.si5}]
+checkEq "a window with no set searches every database it was given" \
+    [::search::withinSet_ .p {1 2 7}] {1 2 7}
+::searchsets::Close $refineSet
+
 puts "\n== a set goes when a database it holds goes =="
 # A handle is a slot: the pool hands it to the next database opened, so a set
 # that kept one would later release another database's filter.
