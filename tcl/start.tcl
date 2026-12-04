@@ -839,14 +839,16 @@ proc ::update_menu_colors {menuPath bg fg activeBg activeFg disabledFg} {
   # A theme may register menu colours of its own — sciddark gives *Menu.background
   # a shade darker than the ttk root — and a menu created after the switch takes
   # those. Ask the database so an existing menu lands on the same colours.
-  catch {
-    $menuPath configure \
+  set opts [list \
       -background [::themeOptionValue $menuPath background Menu $bg] \
       -foreground [::themeOptionValue $menuPath foreground Menu $fg] \
       -activebackground [::themeOptionValue $menuPath activeBackground Menu $activeBg] \
       -activeforeground [::themeOptionValue $menuPath activeForeground Menu $activeFg] \
-      -disabledforeground [::themeOptionValue $menuPath disabledForeground Menu $disabledFg]
-  }
+      -disabledforeground [::themeOptionValue $menuPath disabledForeground Menu $disabledFg]]
+  # The indicator of a checkbutton or radiobutton entry is a colour of its own.
+  set selectColor [::themeOptionValue $menuPath selectColor Menu ""]
+  if {$selectColor ne ""} { lappend opts -selectcolor $selectColor }
+  catch { $menuPath configure {*}$opts }
   set lastIndex [$menuPath index end]
   if {$lastIndex ne "none"} {
     for {set i 0} {$i <= $lastIndex} {incr i} {
@@ -881,16 +883,6 @@ proc configure_menus {} {
   set activeFg [ttk::style lookup . -foreground active $fg]
   set disabledFg [ttk::style lookup . -foreground disabled $fg]
   set disabledBg [ttk::style lookup . -background disabled $bg]
-
-  if {$::unixOS} {
-    option add *Menu.background $bg startupFile
-    option add *Menu.activeBackground $activeBg startupFile
-    option add *Menu.disabledBackground $disabledBg startupFile
-    option add *Menu.foreground $fg startupFile
-    option add *Menu.selectColor $fg startupFile
-    option add *Menu.activeForeground $activeFg startupFile
-    option add *Menu.disabledForeground $disabledFg startupFile
-  }
 
   # The menus that already exist, on every platform: the option adds above only
   # reach menus created afterwards. The menubar is not the only one — windows
@@ -1065,31 +1057,52 @@ proc configure_style {} {
   # option database, so they kept Tk's white default in a dark theme: the engine
   # window's stored-evaluation pane stayed white in every dark theme. Drive them
   # from the theme the same way the menus and the combobox popdown above are.
-  # The selected theme's own option entries go in first: everything below —
-  # the colours applied to existing widgets, and the test for whether they
-  # changed — asks the option database what a widget created now would get.
+  set fieldBg [ttk::style lookup . -fieldbackground "" white]
+  set textFg [ttk::style lookup . -foreground]
+  set selectBg [ttk::style lookup . -selectbackground]
+  set selectFg [ttk::style lookup . -selectforeground]
+
+  # These go in at interactive priority, and *before* the selected theme's own
+  # entries: the option database cannot drop an entry, so without a later entry
+  # of the same priority a theme that set *Text.highlightBackground would keep
+  # winning after switching away from it. Within a priority the most recent add
+  # wins, so a theme's own value still takes precedence where it has one.
+  option add *Text.background $fieldBg interactive
+  option add *Text.foreground $textFg interactive
+  option add *Text.insertBackground $textFg interactive
+  option add *Text.selectBackground $selectBg interactive
+  option add *Text.selectForeground $selectFg interactive
+  # The focus ring is drawn in -highlightbackground; Tk's #d9d9d9 reads as a
+  # light frame around a dark pane.
+  option add *Text.highlightBackground $fieldBg interactive
+  option add *Text.highlightColor $selectBg interactive
+  option add *Listbox.background $fieldBg interactive
+  option add *Listbox.foreground $textFg interactive
+  option add *Listbox.selectBackground $selectBg interactive
+  option add *Listbox.selectForeground $selectFg interactive
+  option add *Listbox.highlightBackground $fieldBg interactive
+  option add *Listbox.highlightColor $selectBg interactive
+
+  # Menu colours, on the platforms whose menus are drawn by Tk. Same reasoning,
+  # same order: the theme's own entries come next and win where they exist.
+  if {$::unixOS} {
+    set menuBg [ttk::style lookup . -background]
+    option add *Menu.background $menuBg interactive
+    option add *Menu.activeBackground [ttk::style lookup . -background active $menuBg] interactive
+    option add *Menu.disabledBackground [ttk::style lookup . -background disabled $menuBg] interactive
+    option add *Menu.foreground $textFg interactive
+    option add *Menu.selectColor $textFg interactive
+    option add *Menu.activeForeground [ttk::style lookup . -foreground active $textFg] interactive
+    option add *Menu.disabledForeground [ttk::style lookup . -foreground disabled $textFg] interactive
+  }
+
+  # The selected theme's own option entries. Everything below — the colours
+  # applied to existing widgets, and the test for whether they changed — asks the
+  # option database what a widget created now would get.
   set themeOpts [lsearch -all -inline -exact -index 0 $::themeOptions [ttk::style theme use]]
   foreach elem $themeOpts {
     option add [lindex $elem 1] [lindex $elem 2]
   }
-
-  set fieldBg [ttk::style lookup . -fieldbackground "" white]
-  set textFg [ttk::style lookup . -foreground]
-  option add *Text.background $fieldBg startupFile
-  option add *Text.foreground $textFg startupFile
-  option add *Text.insertBackground $textFg startupFile
-  option add *Text.selectBackground [ttk::style lookup . -selectbackground] startupFile
-  option add *Text.selectForeground [ttk::style lookup . -selectforeground] startupFile
-  # The focus ring is drawn in -highlightbackground; Tk's #d9d9d9 reads as a
-  # light frame around a dark pane.
-  option add *Text.highlightBackground $fieldBg startupFile
-  option add *Text.highlightColor [ttk::style lookup . -selectbackground] startupFile
-  option add *Listbox.background $fieldBg startupFile
-  option add *Listbox.foreground $textFg startupFile
-  option add *Listbox.selectBackground [ttk::style lookup . -selectbackground] startupFile
-  option add *Listbox.selectForeground [ttk::style lookup . -selectforeground] startupFile
-  option add *Listbox.highlightBackground $fieldBg startupFile
-  option add *Listbox.highlightColor [ttk::style lookup . -selectbackground] startupFile
 
   # Hand the same colours to the classic widgets that are already on screen, and
   # remember them so the next theme change can recognise them again.
@@ -1106,7 +1119,7 @@ proc configure_style {} {
     }
   }
   set ::themeClassicColors $classic
-  unset fieldBg textFg classic themeOpts
+  unset fieldBg textFg selectBg selectFg classic themeOpts
 
   # Menus are theme-painted too. configure_menus is defined after the first call
   # to this proc (at startup), which calls it directly.

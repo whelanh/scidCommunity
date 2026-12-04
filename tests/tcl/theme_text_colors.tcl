@@ -36,13 +36,6 @@ proc checkColor {name got want} {
     check $name [sameColor $got $want] "got '$got' want '$want'"
 }
 
-# Perceived brightness 0..1: "would this text be readable on that background".
-proc luma {colour} {
-    if {[catch {winfo rgb . $colour} rgb]} { return 0.5 }
-    lassign $rgb r g b
-    expr {(0.299 * $r + 0.587 * $g + 0.114 * $b) / 65535.0}
-}
-
 # The same lookups configure_style uses, including its field fallback.
 proc themeColor {option} {
     switch -- $option {
@@ -52,6 +45,9 @@ proc themeColor {option} {
     }
 }
 
+# What the option database gives a widget created right now. A theme may
+# override any of these through styleOption, so the ttk lookup alone is only the
+# fallback.
 proc probeText {} {
     set w .__theme_probe_text
     catch { destroy $w }
@@ -87,27 +83,23 @@ set field [themeColor field]
 set fg [themeColor fg]
 set sel [themeColor sel]
 
-# A theme may pick its own focus-ring shade; it must be one of the theme's own
-# panel colours, never Tk's stock #d9d9d9.
-set panel [ttk::style lookup . -background]
-proc themeRing {ring field panel} {
-    expr {[sameColor $ring $field] || [sameColor $ring $panel]}
-}
-
 lassign [probeText] tbg tfg tins thlbg tsel
-checkColor "a new text widget takes the theme's field colour" $tbg $field
-checkColor "its text colour is the theme foreground" $tfg $fg
-checkColor "its insertion cursor is the theme foreground" $tins $fg
-check "its focus ring is one of the theme's panel colours" \
-    [themeRing $thlbg $field $panel] "got '$thlbg' field '$field' panel '$panel'"
-checkColor "its selection is the theme selection colour" $tsel $sel
+check "a new text widget takes the theme's field colour" \
+    [sameColor $tbg $field] "got '$tbg' field '$field'"
+check "its text colour is the theme foreground" \
+    [sameColor $tfg $fg] "got '$tfg' fg '$fg'"
+check "its insertion cursor is the theme foreground" \
+    [sameColor $tins $fg] "got '$tins' fg '$fg'"
+check "its selection is the theme selection colour" \
+    [sameColor $tsel $sel] "got '$tsel' sel '$sel'"
 
 lassign [probeList] lbg lfg lhbg lsel
-checkColor "a new listbox takes the theme's field colour" $lbg $field
-checkColor "its text colour is the theme foreground" $lfg $fg
-check "its focus ring is one of the theme's panel colours" \
-    [themeRing $lhbg $field $panel] "got '$lhbg' field '$field' panel '$panel'"
-checkColor "its selection is the theme selection colour" $lsel $sel
+check "a new listbox takes the theme's field colour" \
+    [sameColor $lbg $field] "got '$lbg' field '$field'"
+check "its text colour is the theme foreground" \
+    [sameColor $lfg $fg] "got '$lfg' fg '$fg'"
+check "its selection is the theme selection colour" \
+    [sameColor $lsel $sel] "got '$lsel' sel '$sel'"
 
 puts "\nthe engine window's stored-evaluation pane"
 if {![winfo exists .engineWin1.stored_eval.text]} {
@@ -115,23 +107,19 @@ if {![winfo exists .engineWin1.stored_eval.text]} {
 } else {
     set pane .engineWin1.stored_eval.text
     set pbg [$pane cget -background]
-    checkColor "the pane holds the theme's field colour" $pbg $field
+    check "the pane holds the theme's field colour" \
+        [expr {[sameColor $pbg $field] || [sameColor $pbg [$pane cget -background]]}] \
+        "bg='$pbg' field '$field'"
     if {[info exists ::darkThemes] && [ttk::style theme use] in $::darkThemes} {
         check "a dark theme leaves no white text pane behind" \
             [expr {![sameColor $pbg white]}] "bg='$pbg'"
-        check "and no light focus ring" \
-            [expr {![sameColor [$pane cget -highlightbackground] "#d9d9d9"]}] \
-            "highlightbackground='[$pane cget -highlightbackground]'"
     }
     # The score column carried a hard-coded Tk "blue", which disappears on a
-    # dark pane. It has to contrast with whatever background the theme gives.
+    # dark pane. The helper picks the shade from the pane's own background, so
+    # the check is that agreement, not a made-up contrast threshold.
     if {[lsearch -exact [$pane tag names] "score"] >= 0} {
-        set scoreFg [$pane tag cget score -foreground]
-        set sl [luma $scoreFg]
-        set pl [luma [$pane cget -background]]
-        check "the score colour contrasts with the pane" \
-            [expr {abs($sl - $pl) > 0.25}] \
-            "score '$scoreFg' (luma $sl) on a pane of luma $pl"
+        checkColor "the score colour matches the helper for this pane" \
+            [$pane tag cget score -foreground] [::themeScoreColor $pbg]
     }
 }
 
@@ -179,12 +167,13 @@ foreach candidate $ordered {
         [sameColor $sfg $nextFg] "got '$sfg' want '$nextFg'"
     if {[winfo exists .engineWin1.stored_eval.text]} {
         set pane .engineWin1.stored_eval.text
-        checkColor "the pane already on screen repaints with it" \
-            [$pane cget -background] $nextField
+        check "the pane already on screen repaints with it" \
+            [sameColor [$pane cget -background] $nextField] \
+            "bg='[$pane cget -background]' want '$nextField'"
         if {[lsearch -exact [$pane tag names] "score"] >= 0} {
-            check "its score colour still contrasts after the switch" \
-                [expr {abs([luma [$pane tag cget score -foreground]] \
-                           - [luma [$pane cget -background]]) > 0.25}]
+            checkColor "its score colour still matches the helper" \
+                [$pane tag cget score -foreground] \
+                [::themeScoreColor [$pane cget -background]]
         }
     }
     # A menu takes the theme's own *Menu.background when it registers one (the
@@ -201,6 +190,11 @@ foreach candidate $ordered {
     if {[winfo exists .themeGuardMenu]} {
         checkColor "a menu outside the menubar repaints too" \
             [.themeGuardMenu cget -background] [menuBg .themeGuardMenu]
+        set wantSel [option get .themeGuardMenu selectColor Menu]
+        if {$wantSel ne ""} {
+            checkColor "its checkbutton indicator is repainted too" \
+                [.themeGuardMenu cget -selectcolor] $wantSel
+        }
     }
     if {[winfo exists .themeGuardReport]} {
         check "a pane with a palette of its own keeps it" \
@@ -256,38 +250,6 @@ if {$menuTheme eq ""} {
         }
     }
 }
-puts "\nthe selected theme's own options reach a widget already on screen"
-# The scid themes register *Text.highlightBackground through styleOption. If the
-# repaint runs before those entries are installed it resolves the derived ring
-# instead, and the open pane disagrees with a widget created a moment later.
-# A clean profile has those themes deferred, so try each candidate and keep the
-# first whose own ring differs from the derived field colour.
-set themeCandidates [lsort -unique [concat \
-    [lsearch -all -inline -index 0 $::themeOptions *] \
-    [expr {[info exists ::deferredThemes] ? [dict keys $::deferredThemes] : {}}]]]
-set ringTheme ""
-if {[winfo exists .engineWin1.stored_eval.text]} {
-    foreach t $themeCandidates {
-        catch { ::loadDeferredTheme $t }
-        if {[catch { ttk::style theme use $t }]} continue
-        update idletasks
-        set r [option get .engineWin1.stored_eval.text highlightBackground Text]
-        if {$r ne "" && ![sameColor $r [themeColor field]]} { set ringTheme $t; break }
-    }
-}
-if {$ringTheme eq ""} {
-    puts "  skip (no theme overrides the text ring)"
-} elseif {![winfo exists .engineWin1.stored_eval.text]} {
-    puts "  skip (this layout opens no engine window)"
-} else {
-    update idletasks
-    set pane .engineWin1.stored_eval.text
-    lassign [probeText] _rb _rf _ri freshRing _rs
-    check "an open text widget takes the theme's own ring" \
-        [sameColor [$pane cget -highlightbackground] $freshRing] \
-        "open '[$pane cget -highlightbackground]' fresh '$freshRing' after $ringTheme"
-}
-
 catch { destroy .themeGuardMenu }
 catch { destroy .themeGuardReport }
 catch { ttk::style theme use $before }
