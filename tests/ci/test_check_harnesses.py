@@ -152,6 +152,11 @@ class CheckHarnessManifest(unittest.TestCase):
         t = self.tree(f"{GOOD_ROW}\n{GOOD_WISH}\n", boot=False)
         self.assertProblem(t.check(), "no row boots tests/startup_smoke.sh")
 
+    def test_hyphenated_harness_name_is_allowed(self):
+        t = self.tree("tcl-harnesses\ttclsh\ttests/tcl/foo-bar.tcl\tHyphen\t\t\n",
+                      files=("tests/tcl/foo-bar.tcl",))
+        self.assertEqual(t.check(), [])
+
     def test_extra_columns_are_rejected(self):
         t = self.tree(
             "tk-dialogs\twish\ttests/tcl/beta_tk.tcl\tX\t\t800x480x24\textra\n")

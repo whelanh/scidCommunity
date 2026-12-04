@@ -40,8 +40,8 @@ JOBS = {
     "startup-smoke": {"app", "smoke"},
 }
 
-HARNESS_RE = re.compile(r"^tests/(?:tcl|cql)/[A-Za-z0-9_]+\.tcl$")
-TK_RE = re.compile(r"^tests/tcl/[A-Za-z0-9_]+\.tcl$")
+HARNESS_RE = re.compile(r"^tests/(?:tcl|cql)/[A-Za-z0-9_-]+\.tcl$")
+TK_RE = re.compile(r"^tests/tcl/[A-Za-z0-9_-]+\.tcl$")
 BOOT = "tests/startup_smoke.sh"
 
 # What each job's loop will actually accept, so this check cannot call a row

@@ -595,7 +595,7 @@ jobs:
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
               case "$env" in
-                STARTUP_SMOKE_SECONDS=[0-9]*) ;;
+                STARTUP_SMOKE_SECONDS=*) ;;
                 *)
                   echo "::endgroup::"
                   echo "::error file=tests/ci/harnesses.tsv::$path sets env '${env%%=*}', which this job does not allow"
@@ -604,7 +604,17 @@ jobs:
                   ;;
               esac
               seconds=${env#STARTUP_SMOKE_SECONDS=}
-              if [ "${seconds:-x}" = x ] || [ "$seconds" -lt 5 ] || [ "$seconds" -gt 600 ]; then
+              # timeout(1) takes 0.001s, and startup_smoke.sh reads its 124 as a
+              # successful boot, so a fragmentary value has to be refused here too.
+              case "$seconds" in
+                ''|*[!0-9]*)
+                  echo "::endgroup::"
+                  echo "::error file=tests/ci/harnesses.tsv::$path sets a boot timeout of '$seconds', which is not whole seconds"
+                  fail=1
+                  continue
+                  ;;
+              esac
+              if [ "$seconds" -lt 5 ] || [ "$seconds" -gt 600 ]; then
                 echo "::endgroup::"
                 echo "::error file=tests/ci/harnesses.tsv::$path sets a boot timeout of '$seconds' seconds; it must be 5-600, because startup_smoke.sh reads timeout's 124 as a successful boot"
                 fail=1
@@ -957,7 +967,7 @@ jobs:
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
               case "$env" in
-                STARTUP_SMOKE_SECONDS=[0-9]*) ;;
+                STARTUP_SMOKE_SECONDS=*) ;;
                 *)
                   echo "::endgroup::"
                   echo "::error file=tests/ci/harnesses.tsv::$path sets env '${env%%=*}', which this job does not allow"
@@ -966,7 +976,17 @@ jobs:
                   ;;
               esac
               seconds=${env#STARTUP_SMOKE_SECONDS=}
-              if [ "${seconds:-x}" = x ] || [ "$seconds" -lt 5 ] || [ "$seconds" -gt 600 ]; then
+              # timeout(1) takes 0.001s, and startup_smoke.sh reads its 124 as a
+              # successful boot, so a fragmentary value has to be refused here too.
+              case "$seconds" in
+                ''|*[!0-9]*)
+                  echo "::endgroup::"
+                  echo "::error file=tests/ci/harnesses.tsv::$path sets a boot timeout of '$seconds', which is not whole seconds"
+                  fail=1
+                  continue
+                  ;;
+              esac
+              if [ "$seconds" -lt 5 ] || [ "$seconds" -gt 600 ]; then
                 echo "::endgroup::"
                 echo "::error file=tests/ci/harnesses.tsv::$path sets a boot timeout of '$seconds' seconds; it must be 5-600, because startup_smoke.sh reads timeout's 124 as a successful boot"
                 fail=1
