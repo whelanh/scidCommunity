@@ -836,10 +836,16 @@ proc ::update_menu_colors {menuPath bg fg activeBg activeFg disabledFg} {
   if {![winfo exists $menuPath] || [winfo class $menuPath] ne "Menu"} {
     return
   }
+  # A theme may register menu colours of its own — sciddark gives *Menu.background
+  # a shade darker than the ttk root — and a menu created after the switch takes
+  # those. Ask the database so an existing menu lands on the same colours.
   catch {
-    $menuPath configure -background $bg -foreground $fg \
-      -activebackground $activeBg -activeforeground $activeFg \
-      -disabledforeground $disabledFg
+    $menuPath configure \
+      -background [::themeOptionValue $menuPath background Menu $bg] \
+      -foreground [::themeOptionValue $menuPath foreground Menu $fg] \
+      -activebackground [::themeOptionValue $menuPath activeBackground Menu $activeBg] \
+      -activeforeground [::themeOptionValue $menuPath activeForeground Menu $activeFg] \
+      -disabledforeground [::themeOptionValue $menuPath disabledForeground Menu $disabledFg]
   }
   set lastIndex [$menuPath index end]
   if {$lastIndex ne "none"} {
@@ -934,46 +940,82 @@ proc ::themeSameColor {a b} {
 
 # Repaint the classic widgets under $w that still carry $old, leaving the ones
 # that were given their own colours alone.
+# Widgets that carry a palette of their own on purpose — the printed-report panes
+# are black on white in every theme — say so, and the repaint leaves them alone.
+# Comparing values cannot tell them apart: an explicit white is indistinguishable
+# from a light theme's field colour.
+proc ::themeExemptWidget {w} {
+  set ::themeExempt($w) 1
+}
+
+# Repaint one classic widget. Every option is replaced only while it still holds
+# the value this code last gave it: a widget that set a colour for itself keeps
+# it. A widget seen for the first time is adopted when it still looks like the
+# outgoing theme, which is how a pane created since the last switch gets in.
+proc ::themeRepaintWidget {child cls old new} {
+  # Tk widget options are lower case; the option-database names are the
+  # camelCase spelling the themes use.
+  set pairs {background background background
+             foreground foreground foreground
+             selectbackground select selectBackground
+             selectforeground selectfg selectForeground
+             highlightbackground ring highlightBackground
+             highlightcolor ringcolor highlightColor}
+  if {$cls eq "Text"} { lappend pairs insertbackground insert insertBackground }
+
+  set cur {}
+  foreach {tkOpt _ _} $pairs {
+    if {![catch {set v [$child cget -$tkOpt]}]} { dict set cur $tkOpt $v }
+  }
+  if {[info exists ::themeManaged($child)]} {
+    set own $::themeManaged($child)
+  } elseif {[dict exists $cur background] && [dict exists $cur foreground]
+            && [::themeSameColor [dict get $cur background] [dict get $old background]]
+            && [::themeSameColor [dict get $cur foreground] [dict get $old foreground]]} {
+    set own $cur
+  } else {
+    return
+  }
+
+  set opts {}
+  set record {}
+  foreach {tkOpt dictKey dbOpt} $pairs {
+    if {[dict exists $own $tkOpt] && [dict exists $cur $tkOpt]
+        && [::themeSameColor [dict get $cur $tkOpt] [dict get $own $tkOpt]]} {
+      # Ask the database: a theme's own entry for this class wins over the
+      # derived colour, exactly as it would for a widget created now.
+      set v [::themeOptionValue $child $dbOpt $cls [dict get $new $dictKey]]
+      lappend opts -$tkOpt $v
+      dict set record $tkOpt $v
+    }
+  }
+  if {[llength $opts]} { catch { $child configure {*}$opts } }
+  set ::themeManaged($child) $record
+
+  # A text widget may carry tag colours of its own; the score column of the
+  # evaluation panes is the one hard-coded shade this app had.
+  if {$cls eq "Text" && [lsearch -exact [$child tag names] "score"] >= 0} {
+    set bg [dict get $new background]
+    if {[dict exists $record background]} { set bg [dict get $record background] }
+    catch { $child tag configure score -foreground [::themeScoreColor $bg] }
+  }
+}
+
 proc ::themeRepaintClassic {w old new} {
   foreach child [winfo children $w] {
     set cls [winfo class $child]
-    if {$cls eq "Text" || $cls eq "Listbox"} {
-      if {![catch {set bg [$child cget -background]}]
-          && ![catch {set fg [$child cget -foreground]}]
-          && [::themeSameColor $bg [dict get $old background]]
-          && [::themeSameColor $fg [dict get $old foreground]]} {
-        # Ask the database per widget: a theme's own entries for this class win
-        # over the derived value, exactly as they would for a new widget.
-        set opts [list \
-            -background [::themeOptionValue $child background $cls \
-                             [dict get $new background]] \
-            -foreground [::themeOptionValue $child foreground $cls \
-                             [dict get $new foreground]] \
-            -selectbackground [::themeOptionValue $child selectBackground $cls \
-                                   [dict get $new select]] \
-            -selectforeground [::themeOptionValue $child selectForeground $cls \
-                                   [dict get $new selectfg]] \
-            -highlightbackground [::themeOptionValue $child highlightBackground $cls \
-                                      [dict get $new ring]] \
-            -highlightcolor [::themeOptionValue $child highlightColor $cls \
-                                 [dict get $new ringcolor]]]
-        if {$cls eq "Text"} {
-          lappend opts -insertbackground [::themeOptionValue $child insertBackground $cls \
-                                              [dict get $new insert]]
-        }
-        catch { $child configure {*}$opts }
-        # A text widget may carry tag colours of its own; the score column of the
-        # evaluation panes is the one hard-coded shade this app had.
-        if {$cls eq "Text" && [lsearch -exact [$child tag names] "score"] >= 0} {
-          catch {
-            $child tag configure score \
-              -foreground [::themeScoreColor [::themeOptionValue $child background Text \
-                                                  [dict get $new background]]]
-          }
-        }
-      }
+    if {($cls eq "Text" || $cls eq "Listbox")
+        && ![info exists ::themeExempt($child)]} {
+      ::themeRepaintWidget $child $cls $old $new
     }
     ::themeRepaintClassic $child $old $new
+  }
+}
+
+# Forget the widgets that no longer exist, so the record does not accumulate.
+proc ::themePruneManaged {} {
+  foreach w [array names ::themeManaged] {
+    if {![winfo exists $w]} { unset ::themeManaged($w) }
   }
 }
 
@@ -1049,6 +1091,7 @@ proc configure_style {} {
       selectfg [ttk::style lookup . -selectforeground] \
       ring $fieldBg ringcolor [ttk::style lookup . -selectbackground]]
   if {[dict size $::themeClassicColors] > 0 && $::themeClassicColors ne $classic} {
+    ::themePruneManaged
     foreach _top [concat [list .] [wm stackorder .]] {
       catch { ::themeRepaintClassic $_top $::themeClassicColors $classic }
     }

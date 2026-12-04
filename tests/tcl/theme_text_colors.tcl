@@ -141,6 +141,16 @@ puts "\na theme switch reaches widgets created afterwards"
 # from the option database when they were created, like everything else.
 catch { destroy .themeGuardMenu }
 menu .themeGuardMenu -tearoff 0
+# A pane that carries its own palette on purpose (the printed report is black on
+# white in every theme) must survive a switch untouched. catch: the marker is
+# what a fix introduces, so this file still runs against the code before it.
+catch { destroy .themeGuardReport }
+# Explicitly the current theme's colours, so value comparison alone cannot tell
+# this pane from a theme-managed one: only the marker can.
+text .themeGuardReport -background [themeColor field] -foreground [themeColor fg]
+set reportBg [.themeGuardReport cget -background]
+set reportFg [.themeGuardReport cget -foreground]
+catch { ::themeExemptWidget .themeGuardReport }
 # Prefer a registered dark theme, so the white-pane assertion is exercised on a
 # clean profile where the startup theme is light.
 set before [ttk::style theme use]
@@ -177,13 +187,26 @@ foreach candidate $ordered {
                            - [luma [$pane cget -background]]) > 0.25}]
         }
     }
+    # A menu takes the theme's own *Menu.background when it registers one (the
+    # scid themes do), not the ttk root colour.
+    proc menuBg {w} {
+        set v [option get $w background Menu]
+        if {$v eq ""} { return [ttk::style lookup . -background] }
+        return $v
+    }
     if {[winfo exists .menu]} {
         checkColor "the menubar repaints with it as well" \
-            [.menu cget -background] [ttk::style lookup . -background]
+            [.menu cget -background] [menuBg .menu]
     }
     if {[winfo exists .themeGuardMenu]} {
         checkColor "a menu outside the menubar repaints too" \
-            [.themeGuardMenu cget -background] [ttk::style lookup . -background]
+            [.themeGuardMenu cget -background] [menuBg .themeGuardMenu]
+    }
+    if {[winfo exists .themeGuardReport]} {
+        check "a pane with a palette of its own keeps it" \
+            [expr {[sameColor [.themeGuardReport cget -background] $reportBg]
+                   && [sameColor [.themeGuardReport cget -foreground] $reportFg]}] \
+            "bg='[.themeGuardReport cget -background]' was '$reportBg'"
     }
     # A theme's own styleOption entries beat the derived colours on widgets made
     # after the switch, so the repainted ones have to match them: one theme must
@@ -207,7 +230,34 @@ foreach candidate $ordered {
 if {$switched eq ""} {
     puts "  skip (no other theme offers different colours)"
 }
+puts "\na theme's own menu colours reach a menu already on screen"
+# sciddark registers *Menu.background one shade darker than the ttk root, so a
+# repaint that uses the root colour lands somewhere a new menu never would.
+set menuTheme ""
+foreach elem $::themeOptions {
+    lassign $elem t pat val
+    if {[string match -nocase "*Menu.background" $pat]} { set menuTheme $t; break }
+}
+if {$menuTheme eq ""} {
+    puts "  skip (no registered theme overrides the menu background)"
+} else {
+    catch { ::loadDeferredTheme $menuTheme }
+    if {[catch { ttk::style theme use $menuTheme }]} {
+        puts "  skip (cannot select $menuTheme)"
+    } else {
+        update idletasks
+        set wantMenuBg [option get .themeGuardMenu background Menu]
+        set rootBg [ttk::style lookup . -background]
+        if {$wantMenuBg eq "" || [sameColor $wantMenuBg $rootBg]} {
+            puts "  skip ($menuTheme's menu background equals the root colour)"
+        } else {
+            checkColor "an existing menu takes the theme's menu background" \
+                [.themeGuardMenu cget -background] $wantMenuBg
+        }
+    }
+}
 catch { destroy .themeGuardMenu }
+catch { destroy .themeGuardReport }
 catch { ttk::style theme use $before }
 
 puts "\n$checks checks, $fails failures"
