@@ -94,5 +94,17 @@ puts "\nthe added marks store their NAG code"
 checkEq "□ stores \$8 (only move)" [clickMark □] {$8}
 checkEq "↹ stores \$12 (equal, active)" [clickMark ↹] {$12}
 
+puts "\none button for a mark scid stores per side: the side that moved picks"
+
+set ::side black
+checkEq "↑ after a White move stores \$36" [clickMark ↑] {$36}
+set ::side white
+checkEq "↑ after a Black move stores \$37" [clickMark ↑] {$37}
+
+puts "\nthe existing marks still store their symbol"
+
+checkEq "!! stores !!" [clickMark !!] !!
+checkEq "+/- stores +/-" [clickMark +/-] +/-
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]

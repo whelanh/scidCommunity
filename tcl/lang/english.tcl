@@ -1665,6 +1665,7 @@ translate E Unclear {Unclear}
 translate E Diagram {Diagram}
 translate E OnlyMove {Only move}
 translate E ActiveEquality {Equal chances, active position}
+translate E Initiative {Initiative (for the side that moved)}
 
 # Board search:
 translate E BoardSearch {Board Search}
