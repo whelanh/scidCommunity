@@ -1631,11 +1631,11 @@ translate I BlackCrushing {Il Nero ha un enorme vantaggio}
 translate I Equality {Parità}
 translate I Unclear {Posizione incerta}
 translate I Diagram {Diagramma}
-translate I OnlyMove {Unica mossa}
+translate I OnlyMove {Mossa unica}
 translate I ActiveEquality {Equilibrio dinamico}
 translate I Initiative {Iniziativa (per chi ha mosso)}
 translate I Attack {Attacco (per chi ha mosso)}
-translate I BetterIs {Meglio era}
+translate I BetterIs {Era meglio}
 translate I VariousMoves {Varie mosse}
 
 # Board search:
