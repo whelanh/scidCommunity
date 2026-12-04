@@ -1,0 +1,165 @@
+name: macOS catch-up
+
+# Self-healing retry for the macOS release asset. The hosted macOS pools are
+# frequently starved (see release.yml), and a queued job that never gets a
+# runner fails the macOS build without blocking the rest of the release. This
+# workflow runs on a schedule and, whenever the newest release is still missing
+# its macOS zip, builds it and attaches it. It alternates runner labels: a
+# catch-up build that has sat queued for STALE_MINUTES is cancelled and the
+# next attempt uses the other label. Once the asset exists it does nothing.
+#
+# Run it by hand from the Actions tab to force an attempt on a given tag.
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to fix (e.g. v5.1.3.48). Empty = newest release.'
+        required: false
+        default: ''
+      runner:
+        description: 'Force a runner label. Auto = macos-26, or the other one after a stale attempt.'
+        type: choice
+        default: 'auto'
+        options:
+          - auto
+          - macos-26
+          - macos-15
+
+permissions:
+  contents: read
+
+env:
+  ASSET_NAME: scidCommunity-macos.zip
+  # Only repair releases newer than this; an old release that never got a macOS
+  # zip should be a conscious decision, not a cron-driven surprise.
+  MAX_AGE_DAYS: '14'
+  # A catch-up macOS job still queued after this long is cancelled and retried
+  # on the other label.
+  STALE_MINUTES: '25'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write   # to cancel a stale queued catch-up run
+    # Serialise the decision step; the build itself runs outside this group.
+    concurrency:
+      group: macos-catchup-check
+      cancel-in-progress: false
+    outputs:
+      need: ${{ steps.decide.outputs.need }}
+      tag: ${{ steps.decide.outputs.tag }}
+      runner: ${{ steps.decide.outputs.runner }}
+    steps:
+      - name: Decide whether a macOS build is needed
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_RUNNER: ${{ inputs.runner }}
+        run: |
+          set -euo pipefail
+          skip() { echo "Skip: $1"; echo "need=false" >> "$GITHUB_OUTPUT"; exit 0; }
+
+          tag="$INPUT_TAG"
+          if [ -z "$tag" ]; then
+            tag=$(gh release list --limit 20 --json tagName,isDraft,publishedAt \
+              --jq '[.[] | select(.isDraft | not)] | sort_by(.publishedAt) | reverse | .[0].tagName // ""')
+          fi
+          [ -n "$tag" ] || skip "no release found"
+
+          published=$(gh release view "$tag" --json publishedAt --jq .publishedAt)
+          age_days=$(( ( $(date +%s) - $(date -d "$published" +%s) ) / 86400 ))
+          if [ -z "$INPUT_TAG" ] && [ "$age_days" -gt "$MAX_AGE_DAYS" ]; then
+            skip "$tag is $age_days days old (limit $MAX_AGE_DAYS); pass tag by hand to override"
+          fi
+
+          have=$(gh release view "$tag" --json assets --jq "[.assets[].name | select(. == \"$ASSET_NAME\")] | length")
+          [ "$have" = "0" ] || skip "$tag already has $ASSET_NAME"
+
+          # Is a macOS build already in flight? Look at the tag's release run
+          # and at earlier catch-up runs. A running build is left alone; a
+          # catch-up build stuck in the queue is cancelled and its label noted.
+          touch "$RUNNER_TEMP/state"
+          now=$(date +%s)
+          for wf in release.yml macos-catchup.yml; do
+            for st in in_progress queued; do
+              gh api "repos/$GH_REPO/actions/workflows/$wf/runs?status=$st&per_page=20" \
+                --jq '.workflow_runs[] | [.id, .created_at, .head_branch] | @tsv' |
+              while IFS=$'\t' read -r id created branch; do
+                [ "$id" = "$GITHUB_RUN_ID" ] && continue
+                # Release runs: only the run for this tag matters.
+                if [ "$wf" = release.yml ] && [ "$branch" != "$tag" ]; then continue; fi
+                jobs=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" \
+                  --jq '.jobs[] | select(.name | test("build-macos-app")) | [.status, .labels[0]] | @tsv')
+                [ -n "$jobs" ] || continue
+                jstatus=${jobs%%$'\t'*}; jlabel=${jobs##*$'\t'}
+                if [ "$jstatus" = in_progress ]; then
+                  echo "BUSY $id" >> "$RUNNER_TEMP/state"
+                elif [ "$jstatus" = queued ] && [ "$wf" = macos-catchup.yml ]; then
+                  age_min=$(( ( now - $(date -d "$created" +%s) ) / 60 ))
+                  if [ "$age_min" -ge "$STALE_MINUTES" ]; then
+                    echo "Cancelling stale catch-up run $id (queued ${age_min}m on $jlabel)"
+                    gh run cancel "$id" || true
+                    echo "STALE $jlabel" >> "$RUNNER_TEMP/state"
+                  else
+                    echo "BUSY $id" >> "$RUNNER_TEMP/state"
+                  fi
+                fi
+              done
+            done
+          done
+          if grep -q '^BUSY' "$RUNNER_TEMP/state"; then
+            skip "a macOS build for $tag is already running or recently queued"
+          fi
+
+          runner="macos-26"
+          stale=$(grep '^STALE' "$RUNNER_TEMP/state" | tail -1 | cut -d' ' -f2 || true)
+          if [ -n "$INPUT_RUNNER" ] && [ "$INPUT_RUNNER" != auto ]; then
+            runner="$INPUT_RUNNER"
+          elif [ "$stale" = macos-26 ]; then
+            runner=macos-15
+          fi
+          echo "Building $tag on $runner"
+          {
+            echo "need=true"
+            echo "tag=$tag"
+            echo "runner=$runner"
+          } >> "$GITHUB_OUTPUT"
+
+  build-macos-app:
+    needs: check
+    if: needs.check.outputs.need == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      runner: ${{ needs.check.outputs.runner }}
+      version: ${{ needs.check.outputs.tag }}
+      ref: refs/tags/${{ needs.check.outputs.tag }}
+
+  attach-macos:
+    needs: [check, build-macos-app]
+    if: needs.check.outputs.need == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: scidCommunity-macos
+          path: artifacts/scidCommunity-macos
+
+      - name: Upload macOS asset to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ needs.check.outputs.tag }}" \
+            artifacts/scidCommunity-macos/*.zip \
+            --repo "${{ github.repository }}" --clobber

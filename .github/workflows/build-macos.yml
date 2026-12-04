@@ -1,0 +1,89 @@
+name: Build macOS app (reusable)
+
+# The macOS app build, shared by release.yml (tag pushes / manual releases) and
+# macos-catchup.yml (the scheduled retry). Keeping one copy means the bundle
+# fix-ups below cannot drift between the two callers.
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: 'macOS runner label (macos-26 or macos-15; both arm64)'
+        type: string
+        default: 'macos-26'
+      version:
+        description: 'Version without the leading v; empty = derive from the caller tag ref'
+        type: string
+        default: ''
+      ref:
+        description: 'Git ref to check out; empty = the caller ref'
+        type: string
+        default: ''
+
+jobs:
+  build-macos-app:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          ref: ${{ inputs.ref }}
+
+      - name: Get version from tag
+        id: get_version
+        run: |
+          if [[ -n "${{ inputs.version }}" ]]; then
+            VERSION="${{ inputs.version }}"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            VERSION=${GITHUB_REF#refs/tags/v}
+          else
+            VERSION="5.1.1"
+          fi
+          VERSION="${VERSION#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Export version to env
+        run: |
+          echo "SCIDCOMMUNITY_VERSION=${{ steps.get_version.outputs.version }}" >> "$GITHUB_ENV"
+
+      - name: Build macOS app bundle
+        run: |
+          bash build_app.sh
+          make install
+
+      - name: Fix macOS app bundle
+        run: |
+          APPDIR="ScidCommunity.app/Contents"
+          REAL_BIN="$APPDIR/scid/scidCommunity"
+          MACOS_BIN="$APPDIR/MacOS/scidCommunity"
+
+          # 1. Fix the hardcoded absolute libtk8.6.dylib path in the real binary
+          OLD_TK=$(otool -L "$REAL_BIN" | awk '/libtk8\.6/ {print $1}')
+          if [ -n "$OLD_TK" ]; then
+            install_name_tool -change "$OLD_TK" "@executable_path/../lib/libtk8.6.dylib" "$REAL_BIN"
+          fi
+
+          # 2. Replace the broken symlink with a wrapper script that sets the
+          #    working directory to Contents/scid (where start.tcl is located)
+          rm -f "$MACOS_BIN"
+          printf '%s\n' \
+            '#!/bin/bash' \
+            'SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"' \
+            'cd "$SCRIPT_DIR/../scid"' \
+            'exec "$SCRIPT_DIR/../scid/scidCommunity" "$@"' \
+            > "$MACOS_BIN"
+          chmod +x "$MACOS_BIN"
+
+          # 3. Ad-hoc re-sign the bundle after modifying its contents
+          codesign --force --deep -s - ScidCommunity.app
+
+      - name: Create macOS ZIP
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent ScidCommunity.app scidCommunity-macos.zip
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: scidCommunity-macos
+          path: scidCommunity-macos.zip
