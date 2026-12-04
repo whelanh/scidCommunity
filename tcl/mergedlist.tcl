@@ -181,9 +181,15 @@ proc ::mergedlist::FieldCompare {field a b} {
             return [expr {[::mergedlist::Number $va] - [::mergedlist::Number $vb]}]
         }
         r {
-            # The sort cache orders results 1-0, 1/2, 0-1, unknown.
-            set order {1-0 1 1/2 2 0-1 3 * 0}
-            return [expr {[dict get $order $va] - [dict get $order $vb]}]
+            # sc_base gameslist spells results "1-0", "0-1", "=-=" and "*". The
+            # sort cache ranks them unknown, 0-1, draw, 1-0 (RESULT_SORT in
+            # src/sortcache.cpp), so ascending is that order, not the score's.
+            set order {* 0 0-1 1 =-= 2 1-0 3}
+            set ra 0
+            set rb 0
+            if {[dict exists $order $va]} { set ra [dict get $order $va] }
+            if {[dict exists $order $vb]} { set rb [dict get $order $vb] }
+            return [expr {$ra - $rb}]
         }
         n {
             # Rounds compare by their number, then by name.
@@ -206,7 +212,12 @@ proc ::mergedlist::FieldCompare {field a b} {
 #   zero: an unknown date sorts before every real one, which under a descending
 #   sort puts it last, as the sort cache does.
 proc ::mergedlist::Date {str} {
-    if {![regexp {^([0-9]{4})\.([0-9]{2})\.([0-9]{2})$} $str -> y m d]} { return 0 }
+    # A partial date is "2020.??.??" or "2020.05.??": an unknown part is zero, as
+    # in the packed value, so it sorts before the known parts.
+    if {![regexp {^([0-9?]{4})\.([0-9?]{2})\.([0-9?]{2})$} $str -> y m d]} { return 0 }
+    foreach _v {y m d} {
+        if {[string first ? [set $_v]] >= 0} { set $_v 0 }
+    }
     # scan, not expr: "05" would be read as an octal literal.
     return [expr {[scan $y %d] * 65536 + [scan $m %d] * 256 + [scan $d %d]}]
 }

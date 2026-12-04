@@ -159,6 +159,13 @@ proc ::merged::SortBy {win tag} {
 proc ::merged::Recreate {win} {
     set crit [::merged::Criteria]
     if {![::mergedlist::Sortable $crit]} { set crit "d-" }
+    # The caches of the criteria being replaced are released, or every heading
+    # clicked would leave a full sort cache per database until the window closes.
+    if {[info exists ::merged::crit($win)] && $::merged::crit($win) ne $crit} {
+        foreach base [::merged::Bases $win] {
+            catch { sc_base sortcache $base release $::merged::crit($win) }
+        }
+    }
     foreach base [::merged::Bases $win] {
         catch { sc_base sortcache $base create $crit }
     }
@@ -261,11 +268,18 @@ proc ::merged::LoadGame {win} {
 #   first; the caller puts it back.
 proc ::merged::PgnOf {base gnum} {
     if {[sc_base current] != $base} { ::file::SwitchToBase $base 0 }
-    sc_game load $gnum
-    return [sc_game pgn -width 75 -symbols $::pgn::symbolicNags \
-        -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
-        -space $::pgn::moveNumberSpaces -format plain -column $::pgn::columnFormat \
-        -markCodes $::pgn::stripMarks]
+    # push/pop keep the base's current game, its unsaved edits and its number:
+    # a bare load would replace the reader's game with the row's.
+    sc_game push
+    try {
+        sc_game load $gnum
+        return [sc_game pgn -width 75 -symbols $::pgn::symbolicNags \
+            -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
+            -space $::pgn::moveNumberSpaces -format plain -column $::pgn::columnFormat \
+            -markCodes $::pgn::stripMarks]
+    } finally {
+        sc_game pop
+    }
 }
 
 # ::merged::Text rows
@@ -274,7 +288,6 @@ proc ::merged::PgnOf {base gnum} {
 #   reader to another database.
 proc ::merged::Text {rows} {
     set was [sc_base current]
-    set wasGame [sc_game number]
     set out {}
     try {
         foreach id $rows {
@@ -283,7 +296,6 @@ proc ::merged::Text {rows} {
         }
     } finally {
         catch { ::file::SwitchToBase $was 0 }
-        catch { if {$wasGame > 0} { sc_game load $wasGame } }
     }
     return $out
 }

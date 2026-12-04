@@ -168,6 +168,24 @@ set sorted [lsort -nocase $names]
 check "names come out in order" $names $sorted
 check "every game appears once, in name order" [llength $byName] $total
 
+puts "\n== results and partial dates, as the sort cache ranks them =="
+# sc_base gameslist spells a draw "=-=", and the cache ranks results unknown,
+# 0-1, draw, 1-0 (RESULT_SORT in src/sortcache.cpp).
+proc cmpRes {a b} {
+    set ix [dict get $::mergedlist::index r]
+    set ga [lrepeat 20 {}]; set gb [lrepeat 20 {}]
+    lset ga $ix $a; lset gb $ix $b
+    return [::mergedlist::FieldCompare r $ga $gb]
+}
+set ranked [lsort -command cmpRes {1-0 =-= 0-1 *}]
+check "results ascend unknown, 0-1, draw, 1-0" $ranked {* 0-1 =-= 1-0}
+check "a draw compares without an error" [expr {[cmpRes =-= =-=] == 0}] 1
+check "a year alone is a date" [expr {[::mergedlist::Date 2020.??.??] > 0}] 1
+check "a known month sorts after an unknown one" \
+    [expr {[::mergedlist::Date 2020.05.??] > [::mergedlist::Date 2020.??.??]}] 1
+check "and an unknown year sorts first of all" \
+    [expr {[::mergedlist::Date ????.??.??] < [::mergedlist::Date 2020.??.??]}] 1
+
 puts "\n== country cannot be merged =="
 check "c is not sortable" [::mergedlist::Sortable "c+"] 0
 check "an unknown field is not sortable" [::mergedlist::Sortable "z+"] 0
