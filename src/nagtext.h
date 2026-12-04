@@ -161,7 +161,7 @@ const char * evalNagsRegular [] =
    "△",               // $140 with the idea of
    "$141",            // $141
    "⌓",               // $142 better is
-   "$143",            // $143
+   "<",               // $143 worse move
    "R",               // $144 various moves
    "RR",              // $145 editorial comment
    "N",               // $146 Novelty

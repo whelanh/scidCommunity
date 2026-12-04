@@ -782,6 +782,15 @@ TEST(Test_Game, printNag_symbolic) {
 
   game_printNag(NAG_Diagram, buf, true, PGN_FORMAT_HTML);
   EXPECT_STREQ("<i>(D)</i>", buf);
+
+  // $143 (worse move) shows as "<", escaped for each display format's
+  // markup; plain PGN keeps "$143", since "<" there reads as $60.
+  game_printNag(143, buf, true, PGN_FORMAT_Color);
+  EXPECT_STREQ("<lt>", buf);
+  game_printNag(143, buf, true, PGN_FORMAT_HTML);
+  EXPECT_STREQ("&lt;", buf);
+  game_printNag(143, buf, true, PGN_FORMAT_Plain);
+  EXPECT_STREQ("$143", buf);
 }
 
 // ================================================================
