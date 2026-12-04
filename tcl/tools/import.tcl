@@ -273,6 +273,7 @@ proc importPgnFile {{base} {fnames ""}} {
 #   the outcome to the log window <w>. Returns {code clean} as
 #   importFileToBase does.
 proc exportBaseToFile {w base fname} {
+  $w.text configure -state normal
   $w.text insert end "[tr ExportingTo] [file tail $fname]...\n"
   $w.text configure -state disabled
   progressBarSet $w.progress 401 21
