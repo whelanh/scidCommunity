@@ -205,6 +205,7 @@ proc ::move::Forward {{count 1}} {
 		if {$bArrows} { ::move::showVarArrows }
 		if {$bVarPopup} {
 			if {$::windowsOS} {
+				after cancel showVars
 				after idle showVars
 			} else {
 				showVars

@@ -651,8 +651,21 @@ proc toggleShowMaterial {} {
 # MouseWheel in main window:
 proc main_mousewheelHandler {direction} {
     if {$direction < 0} {
+        # On Windows a forward step queues the window for idle: that one lists
+        # the position being left too.
+        after cancel showVars
+        # The window lists the alternatives of the position being left: close
+        # it, giving the focus back as a choice does.
+        if {[winfo exists .variations]} {
+            if {[info exists ::varPopupPrevFocus] && [winfo exists $::varPopupPrevFocus]} {
+                focus $::varPopupPrevFocus
+            }
+            destroy .variations
+        }
         ::move::Back
-    } else {
+    } elseif {![winfo exists .variations]} {
+        # While the variation window is open the next move is chosen there:
+        # another wheel step would only rebuild the window.
         ::move::Forward
     }
 }
@@ -688,6 +701,12 @@ proc showVars {} {
 
     set prev_focus [focus]
     set w .variations
+    # Shown again while it is open: the focus to give back is still the one
+    # it was first opened from, not its own list.
+    if {[winfo exists $w] && [info exists ::varPopupPrevFocus]} {
+        set prev_focus $::varPopupPrevFocus
+    }
+    set ::varPopupPrevFocus $prev_focus
     destroy $w
 
     # Present a non-blocking popup of the possible variations
@@ -761,6 +780,7 @@ proc showVars {} {
         bind $w <Left>            [list focus $prev_focus]
         bind $w <Return>          [list focus $prev_focus]
         bind $w <Return>          {+::move::EnterVar [%W selection]}
+        bind $w <Return>          [list +destroy $w]
         bind $w <Right>           {event generate %W <Return> -when tail}
 
         set ::varWinClicked 0
@@ -774,6 +794,8 @@ proc showVars {} {
                 if {$sel ne ""} {
                     focus $prev_focus
                     ::move::EnterVar $sel
+                    # The treeview's own release binding still runs.
+                    after idle [list destroy $w]
                 }
             }
         }} $w $prev_focus]
@@ -790,6 +812,7 @@ proc showVars {} {
         bind $w <Left>            [list focus $prev_focus]
         bind $w <Return>          [list focus $prev_focus]
         bind $w <Return>          {+::move::EnterVar [%W selection]}
+        bind $w <Return>          [list +destroy $w]
         bind $w <Right>           {event generate %W <Return> -when tail}
         bind $w <ButtonRelease-1> {event generate %W <Return> -when tail}
     }

@@ -24,9 +24,13 @@ namespace eval ::pgnviewer {
         }
         return [list "position fen $board moves $uci" $ply]
     }
+    # Show the position after main-line half-move $ply (0 = start), the ply
+    # a game list filter or sc_move ply uses. A ply the main line does not
+    # reach leaves the viewer where it is.
     proc ::pgnviewer::goPositionMainLine { n ply } {
-        set ply [lsearch $::pgnviewer::_mainMove($n) $ply]
-        update .pv$n $n $ply
+        set idx [lsearch -exact -integer $::pgnviewer::_mainMove($n) $ply]
+        if {$idx < 0} { return }
+        update .pv$n $n $idx
     }
     proc ::pgnviewer::getMainline { n } {
         lassign [lindex $::pgnviewer::_game($n) 0] rav depth board
@@ -538,6 +542,9 @@ namespace eval ::pgnviewer {
         ::htext::updateRate $w.t.text 0
         ::pgnviewer::Refresh $w $n
         ::pgnviewer::GetScore $n
+        if {[string is integer -strict $ply] && $ply > 0} {
+            ::pgnviewer::goPositionMainLine $n $ply
+        }
         ::board::updateFlag $w.bd [set ::pgnviewer::_players($n)(nameW)] w
         ::board::updateFlag $w.bd [set ::pgnviewer::_players($n)(nameB)] b
     }

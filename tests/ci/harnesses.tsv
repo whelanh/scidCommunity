@@ -84,6 +84,7 @@ tk-dialogs	wish	tests/tcl/comment_default_color_tk.tcl	Comment default colour
 tk-dialogs	wish	tests/tcl/comment_nags_tk.tcl	Comment annotation symbols		
 tk-dialogs	wish	tests/tcl/comment_infobar_tk.tcl	Comment Info Bar and palette		
 tk-dialogs	wish	tests/tcl/repetition_notice_tk.tcl	Repetition notice		
+tk-dialogs	wish	tests/tcl/var_popup_tk.tcl	Variation window		
 tk-dialogs	wish	tests/tcl/htext_link_colors.tcl	Help text link colours		
 tk-dialogs	wish	tests/tcl/htext_icons.tcl	Help text icons		
 tk-dialogs	wish	tests/tcl/fixed_font.tcl	Fixed-width font guard		
@@ -116,6 +117,7 @@ startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and 
 startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal		
 startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game		
 startup-smoke	app	tests/tcl/search_moves.tcl	Move sequence search		
+startup-smoke	app	tests/tcl/pgnviewer_ply.tcl	PGN viewer opens at the game list ply		
 startup-smoke	app	tests/tcl/search_all_databases.tcl	Search all open databases		
 startup-smoke	app	tests/tcl/search_sets_app.tcl	Refining a set that resolved to one database		
 startup-smoke	app	tests/tcl/dbselect.tcl	Database selector (model)		
