@@ -1679,7 +1679,6 @@ translate O DBSelectSet {Sett}
 translate O DBSelectSetUse {Søk i dette settet}
 # ====== TODO To be translated ======
 translate O DBSelectSetClose {Lukk sett}
-translate O DBSelectManyNewFilter {Et søk på flere databaser kan ikke fylle én spillliste: velg én database for en ny liste, eller søk inn i hver databases eget filter.}
 # ====== TODO To be translated ======
 translate O MergedListTitle {Sammenslått spillliste}
 # ====== TODO To be translated ======

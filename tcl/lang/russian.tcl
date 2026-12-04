@@ -1676,7 +1676,6 @@ translate R DBSelectSet {Набор}
 translate R DBSelectSetUse {Искать этот набор}
 # ====== TODO To be translated ======
 translate R DBSelectSetClose {Закрыть набор}
-translate R DBSelectManyNewFilter {Поиск по нескольким базам данных не может заполнить один список игр: выберите одну базу данных для нового списка или выполните поиск по собственному фильтру каждой базы данных.}
 # ====== TODO To be translated ======
 translate R MergedListTitle {Единый список игр}
 # ====== TODO To be translated ======

@@ -1703,7 +1703,6 @@ translate J DBSelectSet {Сет}
 translate J DBSelectSetUse {Тражите овај скуп}
 # ====== TODO To be translated ======
 translate J DBSelectSetClose {Затвори сет}
-translate J DBSelectManyNewFilter {Претраживање на неколико база података не може попунити једну листу игара: изаберите једну базу података за нову листу или претражите сопствени филтер сваке базе података.}
 # ====== TODO To be translated ======
 translate J MergedListTitle {Спојена листа игара}
 # ====== TODO To be translated ======

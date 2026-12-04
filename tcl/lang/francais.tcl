@@ -1668,7 +1668,6 @@ translate F DBSelectSet {Ensemble}
 translate F DBSelectSetUse {Rechercher cet ensemble}
 # ====== TODO To be translated ======
 translate F DBSelectSetClose {Fermer l'ensemble}
-translate F DBSelectManyNewFilter {Une recherche sur plusieurs bases de données ne peut pas remplir une seule liste de jeux : choisissez une base de données pour une nouvelle liste, ou effectuez une recherche dans le filtre propre à chaque base de données.}
 # ====== TODO To be translated ======
 translate F MergedListTitle {Liste de jeux fusionnés}
 # ====== TODO To be translated ======

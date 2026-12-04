@@ -1682,7 +1682,6 @@ translate B DBSelectSet {Definir}
 translate B DBSelectSetUse {Pesquisar este conjunto}
 # ====== TODO To be translated ======
 translate B DBSelectSetClose {Fechar conjunto}
-translate B DBSelectManyNewFilter {Uma pesquisa em vários bancos de dados não pode preencher uma lista de jogos: escolha um banco de dados para uma nova lista ou pesquise no próprio filtro de cada banco de dados.}
 # ====== TODO To be translated ======
 translate B MergedListTitle {Lista de jogos mesclada}
 # ====== TODO To be translated ======

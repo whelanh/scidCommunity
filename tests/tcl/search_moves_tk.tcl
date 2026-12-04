@@ -108,18 +108,19 @@ check "the summary says what the window searches" [expr {[$w.refdb.summary cget 
 checkEq "the window starts on one database" [llength $::search::dbase_($w)] 1
 check "new-filter search is enabled for one database" [$w.buttons.search_new instate !disabled]
 
-# Two databases: the target is a list, and "Search (new filter)" has no single
-# list to own the result.
+# Two databases: the target is a list, and the result is a set, which has a
+# view of its own - a new-filter search has somewhere to put it.
 set ::search::target_($w) [dict create kind databases \
     paths [list [::dbselect::PathOf 1] [::dbselect::PathOf 12]]]
 ::search::targetChanged_ $w
 checkEq "two databases selected" [llength $::search::dbase_($w)] 2
-check "new-filter search is disabled for several databases" [$w.buttons.search_new instate disabled]
+check "a new list is offered for several databases too" \
+    [$w.buttons.search_new instate !disabled]
 check "ordinary search is enabled for several databases" [$w.buttons.search instate !disabled]
 
-# The button asks whether the window searches ONE database, not how many of them
-# are open: a target of one closed file has no open member, and a target of one
-# open plus one closed file has one - both are single selections.
+# What the button asks is whether there is a selection to search at all, not how
+# many databases are open: a target of one closed file has no open member, and a
+# target of one open plus one closed file has one.
 set ::search::target_($w) [dict create kind databases paths {path3}]
 ::search::targetChanged_ $w
 checkEq "a single closed database has no open member" $::search::dbase_($w) ""
@@ -128,8 +129,8 @@ check "still offers a new list" [$w.buttons.search_new instate !disabled]
 set ::search::target_($w) [dict create kind databases paths {path1 path3}]
 ::search::targetChanged_ $w
 checkEq "one open member, two selected" [llength $::search::dbase_($w)] 1
-check "a second selected database disables the new list" \
-    [$w.buttons.search_new instate disabled]
+check "a second selected database keeps the new list" \
+    [$w.buttons.search_new instate !disabled]
 
 # A window that OPENS on a multi-database selection sets that button when it
 # finishes building: the member list is assigned before the trace exists.
@@ -140,8 +141,8 @@ ttk::button $fw.buttons.search_new -text "new"
 set ::search::target_($fw) [dict create kind databases paths {path1 path3}]
 ::search::addTargetFrame $fw
 update idletasks
-check "a window opened on several databases starts with the list disabled" \
-    [$fw.buttons.search_new instate disabled]
+check "a window opened on several databases starts with the list enabled" \
+    [$fw.buttons.search_new instate !disabled]
 destroy $fw
 
 puts "\n== the selector reports back to the window =="

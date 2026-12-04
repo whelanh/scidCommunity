@@ -119,12 +119,6 @@ proc ::merged::Open {} {
     if {[llength $ids]} { ::merged::OpenBases $ids }
 }
 
-# ::merged::OpenOver bases
-#   The default view over handles that are already open.
-proc ::merged::OpenOver {bases} {
-    if {[llength $bases] > 1} { ::merged::OpenBases $bases }
-}
-
 # ::merged::OpenBases bases
 #   Builds the default view - or rebuilds it over new databases - and shows the
 #   first page. Its sources are each database's own filter, because there is no

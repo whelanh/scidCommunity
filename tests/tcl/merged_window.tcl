@@ -245,25 +245,65 @@ check "the same page is drawn again" [lrange [$list children {}] 0 3] $page
 check "and the row the reader had selected is still selected" \
     [expr {[lsearch -exact [$list selection] $keep] >= 0}] 1
 
-# A search over several databases shows one merged list, or one list each.
+# A search over several databases decides what to show, and it is the search
+# that decides it: the presentation point is inside the run, so this drives the
+# real run rather than a helper of its own.
 puts "\n== a multi-database search decides what to show =="
-set ::merged::openOnMultiSearch 1
 set bothBases [::merged::Bases $win]
 destroy $win
-::search::showResults_ .fakesearch $bothBases
-update
-check "the merged window is what opens" [winfo exists $win] 1
+set fw .fakesearch
+set ::search::dbase_($fw) $bothBases
+set ::search::filter_($fw) dbfilter
+set ::search::filterOp_($fw) reset
+set ::search::target_($fw) [dict create kind databases paths \
+    [list [file join $dir one.pgn] [file join $dir two.pgn]]]
+set ::search::labelWidget_($fw) ""
+set ::search::barWidget_($fw) .progbar
+set ::search::barWidth_($fw) 301
+set ::search::hideWidgets_($fw) {}
+set ::search::atRest_($fw) keep
+set ::search::stopWidget_($fw) .progstop
+canvas .progbar -width 300 -height 20
+ttk::button .progstop -text Stop
+progressBarSet .progbar 301 21
+# The shared run reports through the window it is given and stops a search when
+# that window is gone: the fake search window has to exist for a run to finish.
+toplevel $fw
+wm withdraw $fw
+rename ::search::progress_ ::search::progress_real
+proc ::search::progress_ {w action} {}
+proc ::search::testMovesA {} { return [list [list moves {e4 e5} wb 0]] }
+proc ::search::testMovesB {} { return [list [list moves {d4 d5} wb 0]] }
 
+set views [lsearch -all [winfo children .] .mergedWin*]
 set ::merged::openOnMultiSearch 0
-destroy $win
-::search::showResults_ .fakesearch [list [lindex [sc_base list] 1] [lindex [sc_base list] 2]]
+::search::runAll_ $fw ::search::testMovesA -temp 1
 update
-check "with the preference off the merged window stays shut" [winfo exists $win] 0
+check "with the preference off the merged window stays shut" \
+    [lsearch -all [winfo children .] .mergedWin*] $views
+# The result is a set either way: the preference only decides how it is shown.
+check "the search still made its set" \
+    [expr {[llength [::searchsets::List]] == 1}] 1
+foreach s [::searchsets::List] { ::searchsets::Close $s }
+update
 set ::merged::openOnMultiSearch 1
+::search::runAll_ $fw ::search::testMovesA -temp 1
+update
+check "the merged window is what opens" \
+    [expr {[llength [lsearch -all [winfo children .] .mergedWin*]] == 1}] 1
+# The default view is what the menu opens, and the sections below use it: the
+# set views are the ones this harness goes on to test.
+foreach s [::searchsets::List] { ::searchsets::Close $s }
+update
+::merged::Open
+update
+set win .mergedWin
+check "the menu opens the default view" [winfo exists $win] 1
+
 
 # The status counts the games the filters hold, not the databases' games.
 puts "\n== the status counts results =="
-::search::showResults_ .fakesearch $bothBases
+::merged::Open
 update
 set sb [lindex [::merged::Bases $win] 0]
 set allGames 0
@@ -282,7 +322,7 @@ sc_filter reset $sb dbfilter full
 # land in that other database.
 puts "\n== a row whose database changed is not acted on =="
 destroy $win
-::search::showResults_ .fakesearch $bothBases
+::merged::Open
 update
 set sl $win.body.list
 set rowIds [$sl children {}]
@@ -303,29 +343,9 @@ puts "\n== every search presents a set, -temp or not =="
 # query succeeds). Gating the view on that flag left the merged list frozen for
 # every CQL search; this drives the same flag through the shared run.
 destroy $win
-set w .fakesearch
-set ::search::dbase_($w) $bothBases
-set ::search::filter_($w) dbfilter
-set ::search::filterOp_($w) reset
-set ::search::target_($w) [dict create kind databases paths \
-    [list [file join $dir one.pgn] [file join $dir two.pgn]]]
-set ::search::labelWidget_($w) ""
-set ::search::barWidget_($w) .progbar
-set ::search::barWidth_($w) 301
-set ::search::hideWidgets_($w) {}
-set ::search::atRest_($w) keep
-set ::search::stopWidget_($w) .progstop
-canvas .progbar -width 300 -height 20
-ttk::button .progstop -text Stop
-progressBarSet .progbar 301 21
-# The shared run reports through the window it is given and stops a search when
-# that window is gone: the fake search window has to exist for a run to finish.
-toplevel $w
-wm withdraw $w
-rename ::search::progress_ ::search::progress_real
-proc ::search::progress_ {w action} {}
-proc ::search::testMovesA {} { return [list [list moves {e4 e5} wb 0]] }
-proc ::search::testMovesB {} { return [list [list moves {d4 d5} wb 0]] }
+# The fake search window was built above, with the progress bar the shared run
+# drives; these searches go through it too.
+set w $fw
 
 for {set i 0} {$i < 2} {incr i} {
     if {$i == 0} { set cmd ::search::testMovesA } else { set cmd ::search::testMovesB }
@@ -346,6 +366,55 @@ check "the first search's view shows its own games" [llength $rows1] 2
 check "the second search's view shows its own games" [llength $rows2] 2
 check "the two views show different games" [expr {$rows1 ne $rows2}] 1
 check "and neither is the older default list" [winfo exists $win] 0
+
+puts "\n== a new-filter search over several databases ==="
+# The result of a search over several databases is a set whatever the button
+# says; what -newFilter changes is that the databases' own filters are left as
+# they were. Both are emptied first, so a copy would show up as games.
+set b1 [lindex $bothBases 0]
+set b2 [lindex $bothBases 1]
+sc_filter reset $b1 dbfilter empty
+sc_filter reset $b2 dbfilter empty
+set before [::searchsets::List]
+::search::runAll_ $w ::search::testMovesA -newFilter 1
+update
+set newSet ""
+foreach s [::searchsets::List] {
+    if {[lsearch -exact $before $s] < 0} { set newSet $s }
+}
+check "the new-filter search made a set of its own" [expr {$newSet ne ""}] 1
+check "holding what each database found" [::searchsets::Games $newSet] 2
+check "and it did not touch the databases' own filters" \
+    [list [sc_filter count $b1 dbfilter] [sc_filter count $b2 dbfilter]] {0 0}
+set nv [::merged::WinFor $newSet]
+check "the set's view is open" [expr {$nv ne ""}] 1
+::merged::PagerMode $nv all
+update
+check "and lists the result" [llength [$nv.body.list children {}]] 2
+
+puts "\n== a database added to a set joins at the set's own result =="
+# setA is one search (moves e4 e5); setB refines it (AND moves d4 d5), so it
+# holds nothing. Bringing another database to setB replays both searches there,
+# in the order they were made: replayed newest first, setA's reset would run
+# last and replace the intersection with setA's games.
+sc_filter reset $b1 dbfilter full
+sc_filter reset $b2 dbfilter full
+set setA [::searchsets::Create [list [list $b2 [sc_filter new $b2]]] {} "" \
+    {reset {moves {e4 e5} wb 0} {} 0 0}]
+set setB [::searchsets::Create [list [list $b2 [sc_filter new $b2]]] {} $setA \
+    {and {moves {d4 d5} wb 0} {} 0 0}]
+check "the chain replays the searches oldest first" \
+    [lindex [::search::chainOf_ $setB] 0] {reset {moves {e4 e5} wb 0} {} 0 0}
+set fa [::search::MemberFilter_ $setA $b1]
+check "the added database holds the set's games" [sc_filter count $b1 $fa] 1
+sc_filter release $b1 $fa
+set fb [::search::MemberFilter_ $setB $b1]
+check "and the refinement's, not the games the refinement excluded" \
+    [sc_filter count $b1 $fb] 0
+sc_filter release $b1 $fb
+::searchsets::Close $setB
+::searchsets::Close $setA
+update
 
 puts "\n== a view is named by its databases and its number =="
 set title [wm title $w2]

@@ -1703,7 +1703,6 @@ translate L DBSelectSet {Set}
 translate L DBSelectSetUse {Căutați acest set}
 # ====== TODO To be translated ======
 translate L DBSelectSetClose {Închideți setul}
-translate L DBSelectManyNewFilter {O căutare pe mai multe baze de date nu poate completa o singură listă de jocuri: alegeți o bază de date pentru o nouă listă sau căutați în filtrul propriu al fiecărei baze de date.}
 # ====== TODO To be translated ======
 translate L MergedListTitle {Lista de jocuri îmbinată}
 # ====== TODO To be translated ======

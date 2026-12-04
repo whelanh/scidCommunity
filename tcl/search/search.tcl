@@ -368,7 +368,10 @@ proc ::search::report_ {w msg code quiet} {
 #
 #   Options:
 #     -invert 0|1       search for the games that do not match
-#     -newFilter 0|1    open the result in a new game list
+#     -newFilter 0|1    open the result in a list of its own: a new game list
+#                       for one database, a new set and its view for several.
+#                       The filters the search started from are left as they
+#                       were.
 #     -temp 0|1         search into a filter of its own and copy the result
 #                       into dbfilter only if the search succeeded; otherwise
 #                       the search runs against the window's own filter, which
@@ -413,20 +416,16 @@ proc ::search::runAll_ {w optionsCmd args} {
     # the child set even when only one database of the set resolved, which is
     # what a search whose other databases would not open looks like.
     if {[llength $databases] > 1 || $setId ne ""} {
-      if {$o(-newFilter)} {
-        # One list cannot own the results of several databases, so the button
-        # is disabled for a multi-database target; a stale press must not
-        # publish one list per database.
-        tk_messageBox -parent $w -type ok -icon warning \
-            -title [::tr SearchAllOpenDatabases] \
-            -message [::tr DBSelectManyNewFilter]
-        return $report
-      }
       # Every database is searched into a filter of its own: nothing is
       # published until that database's own search has finished. The filters are
       # kept rather than released, because a search over several databases has no
-      # other home for its result: they become a set. The database's own filter
-      # still gets a copy, so its game list shows the search too.
+      # other home for its result: they become a set.
+      #
+      # A new-filter search makes a set of its own here, as a one-database
+      # new-filter search makes a list of its own: the set's view is that list.
+      # What it changes is what happens to the databases' own filters - a plain
+      # search copies its result into each one, so their game lists show it, and
+      # a new-filter search leaves them exactly as they were.
       #
       # Ownership is all-or-nothing: until the set exists, this run owns `kept`,
       # and an error out of the loop (a raising copy, a raising notification)
@@ -447,9 +446,11 @@ proc ::search::runAll_ {w optionsCmd args} {
               # Kept before the copy: the copy is what may fail, and the filter
               # is this run's whatever happens next.
               lappend kept [list $db $dest]
-              sc_filter copy $db dbfilter $dest
               lappend report [list $db $res]
-              ::notify::filter $db dbfilter
+              if {!$o(-newFilter)} {
+                sc_filter copy $db dbfilter $dest
+                ::notify::filter $db dbfilter
+              }
               continue
             }
           }
@@ -592,21 +593,6 @@ proc ::search::targetSet_ {w} {
   return $id
 }
 
-# ::search::showResults_ w databases
-#   A search that ran on several databases has no single list to show. The
-#   merged window is what shows the union by default; with the preference off,
-#   each database gets a game list of its own, as a one-database search does.
-proc ::search::showResults_ {w databases} {
-  if {[llength $databases] < 2} { return }
-  if {$::merged::openOnMultiSearch} {
-    ::merged::OpenOver $databases
-    return
-  }
-  foreach db $databases {
-    catch { ::windows::gamelist::Open $db dbfilter }
-  }
-}
-
 # ::search::presentSet_ w setId
 #   A search that produced a set presents it. The view of that set is opened, or
 #   raised when it already has one, so a second search on the same set does not
@@ -624,10 +610,13 @@ proc ::search::presentSet_ {w setId} {
 }
 
 # ::search::chainOf_ setId
-#   The operations that produced a set, oldest first: its own step and the steps
-#   of the sets it refines. "" when a set in the chain has gone - replaying a
-#   chain that starts in the middle would produce something the set does not
-#   hold, so the caller refuses instead.
+#   The operations that produced a set, oldest first: the steps of the sets it
+#   refines, then its own. A replay applies them in that order because that is
+#   the order the searches were made in - a reset step replaces the filter
+#   outright, so replaying a reset before the steps that preceded it would throw
+#   away everything the set holds. "": when a set in the chain has gone, because
+#   replaying a chain that starts in the middle would produce something the set
+#   does not hold, so the caller refuses instead.
 proc ::search::chainOf_ {setId} {
   set chain {}
   set id $setId
@@ -640,7 +629,9 @@ proc ::search::chainOf_ {setId} {
     lappend chain [::searchsets::Step $id]
     set id [dict get $rec parent]
   }
-  return $chain
+  # The walk climbs from the set to its oldest ancestor, so each step was
+  # lappended newest first; the replay needs the reverse.
+  return [lreverse $chain]
 }
 
 # ::search::MemberFilter_ setId base

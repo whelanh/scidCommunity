@@ -1662,7 +1662,6 @@ translate b DBSelectSet {সেট}
 translate b DBSelectSetUse {এই অনুসন্ধান করুন}
 # ====== TODO To be translated ======
 translate b DBSelectSetClose {বন্ধ সেট}
-translate b DBSelectManyNewFilter {একাধিক ডাটাবেসের অনুসন্ধান একটি গেম তালিকা পূরণ করতে পারে না: একটি নতুন তালিকার জন্য একটি ডাটাবেস চয়ন করুন বা প্রতিটি ডাটাবেসের নিজস্ব ফিল্টারে অনুসন্ধান করুন।}
 # ====== TODO To be translated ======
 translate b MergedListTitle {একত্রিত খেলা}
 # ====== TODO To be translated ======

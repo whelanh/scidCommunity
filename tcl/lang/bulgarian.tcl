@@ -1703,7 +1703,6 @@ translate g DBSelectSet {Комплект}
 translate g DBSelectSetUse {Търсете в този комплект}
 # ====== TODO To be translated ======
 translate g DBSelectSetClose {Затворете комплекта}
-translate g DBSelectManyNewFilter {Търсенето в няколко бази данни не може да запълни един списък с игри: изберете една база данни за нов списък или потърсете в собствения филтър на всяка база данни.}
 # ====== TODO To be translated ======
 translate g MergedListTitle {Обединен списък с игри}
 # ====== TODO To be translated ======

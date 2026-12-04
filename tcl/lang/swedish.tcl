@@ -1680,7 +1680,6 @@ translate W DBSelectSet {Uppsättning}
 translate W DBSelectSetUse {Sök i denna uppsättning}
 # ====== TODO To be translated ======
 translate W DBSelectSetClose {Stäng set}
-translate W DBSelectManyNewFilter {En sökning på flera databaser kan inte fylla en spellista: välj en databas för en ny lista, eller sök i varje databas eget filter.}
 # ====== TODO To be translated ======
 translate W MergedListTitle {Sammanslagen spellista}
 # ====== TODO To be translated ======

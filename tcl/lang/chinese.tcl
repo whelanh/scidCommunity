@@ -1640,7 +1640,6 @@ translate M DBSelectSet {放}
 translate M DBSelectSetUse {搜索这组}
 # ====== TODO To be translated ======
 translate M DBSelectSetClose {关闭集}
-translate M DBSelectManyNewFilter {对多个数据库的搜索无法填满一个游戏列表：为新列表选择一个数据库，或搜索每个数据库自己的过滤器。}
 # ====== TODO To be translated ======
 translate M MergedListTitle {合并游戏列表}
 # ====== TODO To be translated ======

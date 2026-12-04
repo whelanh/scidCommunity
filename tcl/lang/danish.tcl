@@ -1601,7 +1601,6 @@ translate d DBSelectSet {Sæt}
 translate d DBSelectSetUse {Søg i dette sæt}
 # ====== TODO To be translated ======
 translate d DBSelectSetClose {Luk sæt}
-translate d DBSelectManyNewFilter {En søgning på flere databaser kan ikke fylde én spilliste: vælg én database til en ny liste, eller søg i hver databases eget filter.}
 # ====== TODO To be translated ======
 translate d MergedListTitle {Sammenlagt spilliste}
 # ====== TODO To be translated ======

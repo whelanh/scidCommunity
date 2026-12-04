@@ -1677,7 +1677,6 @@ translate H DBSelectSet {Készlet}
 translate H DBSelectSetUse {Keresse meg ezt a készletet}
 # ====== TODO To be translated ======
 translate H DBSelectSetClose {Zárja be a készletet}
-translate H DBSelectManyNewFilter {A több adatbázisban végzett keresés nem tölthet ki egy játéklistát: válasszon egy adatbázist egy új listához, vagy keressen az egyes adatbázisok saját szűrőjében.}
 # ====== TODO To be translated ======
 translate H MergedListTitle {Összevont játéklista}
 # ====== TODO To be translated ======

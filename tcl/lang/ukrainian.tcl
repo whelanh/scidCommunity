@@ -1663,7 +1663,6 @@ translate Q DBSelectSet {встановити}
 translate Q DBSelectSetUse {Пошук у цьому наборі}
 # ====== TODO To be translated ======
 translate Q DBSelectSetClose {Закрити набір}
-translate Q DBSelectManyNewFilter {Пошук у кількох базах даних не може заповнити один список ігор: виберіть одну базу даних для нового списку або шукайте у власному фільтрі кожної бази даних.}
 # ====== TODO To be translated ======
 translate Q MergedListTitle {Об’єднаний список ігор}
 # ====== TODO To be translated ======

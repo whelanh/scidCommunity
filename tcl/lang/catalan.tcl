@@ -1697,7 +1697,6 @@ translate K DBSelectSet {Set}
 translate K DBSelectSetUse {Cerca en aquest conjunt}
 # ====== TODO To be translated ======
 translate K DBSelectSetClose {Tanca el conjunt}
-translate K DBSelectManyNewFilter {Una cerca en diverses bases de dades no pot omplir una llista de jocs: escolliu una base de dades per a una llista nova o cerqueu al filtre de cada base de dades.}
 # ====== TODO To be translated ======
 translate K MergedListTitle {Llista de jocs combinada}
 # ====== TODO To be translated ======

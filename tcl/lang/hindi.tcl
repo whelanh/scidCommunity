@@ -1662,7 +1662,6 @@ translate h DBSelectSet {तय करना}
 translate h DBSelectSetUse {यह सूची सेट}
 # ====== TODO To be translated ======
 translate h DBSelectSetClose {सेट बंद करें}
-translate h DBSelectManyNewFilter {कई डेटाबेस पर खोज एक गेम सूची को नहीं भर सकती: एक नई सूची के लिए एक डेटाबेस चुनें, या प्रत्येक डेटाबेस के स्वयं के फ़िल्टर में खोजें।}
 # ====== TODO To be translated ======
 translate h MergedListTitle {मर्ज की गेम सूची}
 # ====== TODO To be translated ======

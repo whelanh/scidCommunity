@@ -1663,7 +1663,6 @@ translate V DBSelectSet {מַעֲרֶכֶת}
 translate V DBSelectSetUse {חפש בסט הזה}
 # ====== TODO To be translated ======
 translate V DBSelectSetClose {סט סגור}
-translate V DBSelectManyNewFilter {חיפוש במספר מסדי נתונים לא יכול למלא רשימת משחק אחת: בחר מסד נתונים אחד לרשימה חדשה, או חפש במסנן משלו של כל מסד נתונים.}
 # ====== TODO To be translated ======
 translate V MergedListTitle {רשימת משחקים מתחם}
 # ====== TODO To be translated ======

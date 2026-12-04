@@ -1703,7 +1703,6 @@ translate A DBSelectSet {セット}
 translate A DBSelectSetUse {このセットを検索}
 # ====== TODO To be translated ======
 translate A DBSelectSetClose {セットを閉じる}
-translate A DBSelectManyNewFilter {複数のデータベースを検索しても 1 つのゲーム リストを満たすことはできません。新しいリストとして 1 つのデータベースを選択するか、各データベースの独自のフィルターで検索してください。}
 # ====== TODO To be translated ======
 translate A MergedListTitle {統合されたゲームリスト}
 # ====== TODO To be translated ======

@@ -1708,7 +1708,6 @@ translate E DBSelectSet {Set}
 translate E DBSelectSetUse {Search this set}
 # ====== TODO To be translated ======
 translate E DBSelectSetClose {Close set}
-translate E DBSelectManyNewFilter {A search on several databases cannot fill one game list: choose one database for a new list, or search into each database's own filter.}
 # ====== TODO To be translated ======
 translate E MergedListTitle {Merged game list}
 # ====== TODO To be translated ======

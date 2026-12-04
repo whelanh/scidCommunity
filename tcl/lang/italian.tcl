@@ -1676,7 +1676,6 @@ translate I DBSelectSet {Impostato}
 translate I DBSelectSetUse {Cerca questo set}
 # ====== TODO To be translated ======
 translate I DBSelectSetClose {Insieme vicino}
-translate I DBSelectManyNewFilter {Una ricerca su più database non può riempire un elenco di giochi: scegli un database per un nuovo elenco o cerca nel filtro di ciascun database.}
 # ====== TODO To be translated ======
 translate I MergedListTitle {Elenco dei giochi uniti}
 # ====== TODO To be translated ======

@@ -1674,7 +1674,6 @@ translate C DBSelectSet {Soubor}
 translate C DBSelectSetUse {Prohledejte tuto sadu}
 # ====== TODO To be translated ======
 translate C DBSelectSetClose {Zavřít sadu}
-translate C DBSelectManyNewFilter {Hledání v několika databázích nemůže naplnit jeden seznam her: vyberte jednu databázi pro nový seznam nebo prohledejte vlastní filtr každé databáze.}
 # ====== TODO To be translated ======
 translate C MergedListTitle {Sloučený seznam her}
 # ====== TODO To be translated ======

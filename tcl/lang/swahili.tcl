@@ -1662,7 +1662,6 @@ translate Z DBSelectSet {Weka}
 translate Z DBSelectSetUse {Tafuta seti hii}
 # ====== TODO To be translated ======
 translate Z DBSelectSetClose {Funga seti}
-translate Z DBSelectManyNewFilter {Utafutaji kwenye hifadhidata kadhaa hauwezi kujaza orodha moja ya mchezo: chagua hifadhidata moja kwa orodha mpya, au tafuta kwenye kichujio cha kila hifadhidata.}
 # ====== TODO To be translated ======
 translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
 # ====== TODO To be translated ======

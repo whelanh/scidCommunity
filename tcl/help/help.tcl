@@ -1179,8 +1179,10 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   mixes one database's games into another's. <b>All open databases</b> ticks
   every database that is already open; <b>Clear</b> unticks everything, and OK
   is unavailable while nothing is ticked. A search on several databases has no
-  single game list to own, so <b>Search (new filter)</b> is available only when
-  the window searches one database.
+  single game list to own, so its result is a set with a list of its own:
+  <b>Search (new filter)</b> makes one of those and leaves every database's own
+  filter exactly as it was, where the plain button copies the result into each
+  database's filter so its game list shows it.
   </p>
   <p>
   The <b>Preset</b> row above the list saves a selection under a name - the

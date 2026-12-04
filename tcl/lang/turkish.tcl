@@ -1666,7 +1666,6 @@ translate T DBSelectSet {Ayarlamak}
 translate T DBSelectSetUse {Bu seti arayın}
 # ====== TODO To be translated ======
 translate T DBSelectSetClose {Seti kapat}
-translate T DBSelectManyNewFilter {Birkaç veritabanında yapılan arama, bir oyun listesini dolduramaz: yeni bir liste için bir veritabanı seçin veya her veritabanının kendi filtresinde arama yapın.}
 # ====== TODO To be translated ======
 translate T MergedListTitle {Birleştirilmiş oyun listesi}
 # ====== TODO To be translated ======

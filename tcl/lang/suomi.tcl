@@ -1708,7 +1708,6 @@ translate U DBSelectSet {Sarja}
 translate U DBSelectSetUse {Hae tästä sarjasta}
 # ====== TODO To be translated ======
 translate U DBSelectSetClose {Sulje sarja}
-translate U DBSelectManyNewFilter {Haku useista tietokannoista ei voi täyttää yhtä pelilistaa: valitse yksi tietokanta uudelle listalle tai hae kunkin tietokannan omasta suodattimesta.}
 # ====== TODO To be translated ======
 translate U MergedListTitle {Yhdistetty pelilista}
 # ====== TODO To be translated ======

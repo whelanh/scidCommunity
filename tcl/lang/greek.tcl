@@ -1701,7 +1701,6 @@ translate G DBSelectSet {Σειρά}
 translate G DBSelectSetUse {Αναζητήστε αυτό το σύνολο}
 # ====== TODO To be translated ======
 translate G DBSelectSetClose {Κοντά το ένα στο άλλο}
-translate G DBSelectManyNewFilter {Μια αναζήτηση σε πολλές βάσεις δεδομένων δεν μπορεί να γεμίσει μια λίστα παιχνιδιών: επιλέξτε μια βάση δεδομένων για μια νέα λίστα ή πραγματοποιήστε αναζήτηση στο φίλτρο κάθε βάσης δεδομένων.}
 # ====== TODO To be translated ======
 translate G MergedListTitle {Συγχωνευμένη λίστα παιχνιδιών}
 # ====== TODO To be translated ======
