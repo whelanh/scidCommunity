@@ -1201,30 +1201,32 @@ keyboardShortcuts .
 # closed with. Say it once, on the first start that has a seeded slot 1.
 # Auto-loaded databases open from "after 1" and loading a game rewrites the info
 # bar, so wait for them to settle before writing the line.
-# The seed's one line. A database opened at startup refreshes the status line
-# when its load lands, and that refresh can take the line away before it has
-# been read: it is said again four seconds later if it went, and only then is
-# the marker cleared - so a start that exits inside the delay, or a refresh
-# that swallowed the line, still leaves the notice for the next start.
+# The seed's one line.
 proc ::showSeedNotice {} {
-  if {![winfo exists .main.board]} { return }
-  ::board::setInfoAlert .main.board "" $::docking::seedNoticeText "black" ""
-  after 4000 ::reassertSeedNotice
+  set ::docking::seedNoticeTries 0
+  ::docking::seedNoticeStep
 }
-proc ::reassertSeedNotice {} {
+# The line lives in the board's info bar, which a status refresh rewrites: an
+# auto-loaded database landing a few seconds in runs updateStatusBar, and that
+# takes the notice away. It is therefore held for a bounded window - re-asserted
+# every couple of seconds until the startup loads have settled - and the marker is
+# consumed only at the end of that window, and only if the bar is on screen (in
+# compact mode ::board::InfoBarSmall takes it out of the grid, where a line is
+# invisible: the notice then stays pending for the next start).
+proc ::docking::seedNoticeStep {} {
+  incr ::docking::seedNoticeTries
   set bar .main.board.bar.info
   set info $bar.t
-  # The line lives in the info bar, which ::board::InfoBarSmall takes out of the
-  # grid when the reader keeps the compact bar: writing into it then shows
-  # nothing, so the notice is not marked as seen and the next start tries again
-  # (the marker stays pending until it can be read).
-  if {![winfo exists $info] || ![winfo ismapped $bar]} {
-    return
-  }
-  if {[string first $::docking::seedNoticeText [$info get 1.0 end]] < 0} {
+  set visible [expr {[winfo exists $info] && [winfo ismapped $bar]}]
+  if {$visible &&
+          [string first $::docking::seedNoticeText [$info get 1.0 end]] < 0} {
     ::board::setInfoAlert .main.board "" $::docking::seedNoticeText "black" ""
   }
-  ::docking::layout_seed_notice_shown
+  if {$::docking::seedNoticeTries >= 15} {
+    if {$visible} { ::docking::layout_seed_notice_shown }
+    return
+  }
+  after 2000 ::docking::seedNoticeStep
 }
 if {[::docking::layout_seed_notice_due]} {
   set ::docking::seedNoticeText [tr NoSavedLayout]
