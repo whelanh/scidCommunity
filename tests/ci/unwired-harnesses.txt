@@ -5,3 +5,7 @@
 # file here as an alternative to a manifest row.
 tests/tcl/game_stub.tcl
 tests/tcl/lang_registry.tcl
+#
+# A benchmark, not a harness: it times CQL search on a synthetic base and has no
+# pass/fail assertion, so CI would only be paying for the timing.
+tests/cql/bench.tcl

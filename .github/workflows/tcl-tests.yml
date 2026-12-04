@@ -25,48 +25,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq tcl
 
-      # Every harness file under tests/tcl/ is either run from a row in the
-      # manifest or named in the ignore list, so a harness nobody wired up
-      # fails here rather than reading as green forever.
-      - name: Every harness is wired
-        run: |
-          set -u
-          fail=0
-          awk -F'\t' '!/^#/ && NF {
-              if ($0 ~ "[\001-\010\013-\037\177]") {
-                err(NR, "contains a control character; a row is plain text")
-                next
-              }
-              if (NF < 4 || NF > 6) {
-                err(NR, sprintf("has %d fields; a row is job, interpreter, path, label and optionally env and screen", NF))
-                next
-              }
-              if ($1 !~ /^(tcl-harnesses|tk-dialogs|startup-smoke)$/)
-                err(NR, sprintf("names job \"%s\"; the jobs are tcl-harnesses, tk-dialogs and startup-smoke", $1))
-              if ($2 !~ /^(tclsh|wish|app|smoke)$/)
-                err(NR, sprintf("names interpreter \"%s\"; the interpreters are tclsh, wish, app and smoke", $2))
-              if ($3 !~ /^tests\/(tcl|cql)\/[A-Za-z0-9_]+\.tcl$/ && $3 != "tests/startup_smoke.sh")
-                err(NR, sprintf("names path \"%s\"; a row runs a .tcl under tests/tcl or tests/cql, or tests/startup_smoke.sh", $3))
-              if ($5 != "" && $5 !~ /^STARTUP_SMOKE_SECONDS=[^[:space:]]+$/)
-                err(NR, sprintf("has env \"%s\"; the only env a row may set is STARTUP_SMOKE_SECONDS=<seconds>", $5))
-              if ($6 != "" && $6 !~ /^[0-9]+x[0-9]+x[0-9]+$/)
-                err(NR, sprintf("has screen \"%s\"; screen is WIDTHxHEIGHTxDEPTH", $6))
-            }
-            END { exit (bad ? 1 : 0) }
-            function err(n, msg) { printf "::error file=tests/ci/harnesses.tsv::line %d %s\n", n, msg; bad = 1 }' \
-            tests/ci/harnesses.tsv || fail=1
-          awk -F'\t' '!/^#/ && NF >= 3 { print $3 }' tests/ci/harnesses.tsv \
-            | sort -u > "$RUNNER_TEMP/listed.txt"
-          for f in tests/tcl/*.tcl; do
-            grep -qxF "$f" "$RUNNER_TEMP/listed.txt" && continue
-            if [ -f tests/ci/unwired-harnesses.txt ] \
-               && grep -qxF "$f" tests/ci/unwired-harnesses.txt; then
-              continue
-            fi
-            echo "::error file=$f::$f is not run by CI: add a row to tests/ci/harnesses.tsv, or list it in tests/ci/unwired-harnesses.txt"
-            fail=1
-          done
-          exit $fail
+      # The manifest is the registry: a harness file that no row names, a row no
+      # job would run, or a field of the wrong shape fails here, with the line
+      # number, instead of showing up later as a harness that quietly stopped
+      # running. The rules live in tests/ci/check-harnesses.py so they can be
+      # tested and run before a push; each job's loop still validates a row again
+      # before it runs anything, and that is the check that decides execution.
+      - name: Manifest is valid
+        run: python3 tests/ci/check-harnesses.py
+
+      # The validator's own rules, one case each: a weakened rule fails here.
+      - name: Manifest validator self-test
+        run: python3 tests/ci/test_check_harnesses.py
 
       # The harnesses, in the order tests/ci/harnesses.tsv gives them. Each one
       # runs even when an earlier one failed, so a single red harness does not
