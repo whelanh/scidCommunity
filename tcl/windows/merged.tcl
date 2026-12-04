@@ -109,6 +109,13 @@ proc ::merged::OpenBases {bases} {
     pack $win.foot.next $win.foot.prev -side right -padx 4
 
     set ::merged::sources($win) $sources
+    # What each handle named when the window opened: a handle is reused by
+    # whoever opens next, so a row action checks it still names that file.
+    set ::merged::names($win) {}
+    foreach src $sources {
+        set b [lindex $src 0]
+        dict set ::merged::names($win) $b [::merged::NameOf $b]
+    }
     set ::merged::page($win) 100
     set ::merged::state($win) \
         [::mergedlist::Create $sources [::merged::Criteria] $::merged::page($win)]
@@ -247,16 +254,40 @@ proc ::merged::Parts {id} {
     return [list $base $gnum $ply]
 }
 
+# ::merged::NameOf base
+#   The file a database handle names now, or "" when it names nothing.
+proc ::merged::NameOf {base} {
+    if {[catch {sc_base filename $base} f]} { return "" }
+    return $f
+}
+
 # ::merged::Selection win
-#   The selected row ids.
+#   The selected row ids, less the rows whose database was closed (and its handle
+#   perhaps given to another) since the window opened: an action on those would
+#   land in the wrong database.
 proc ::merged::Selection {win} {
-    return [$win.body.list selection]
+    set keep {}
+    set stale 0
+    foreach id [$win.body.list selection] {
+        set base [lindex [::merged::Parts $id] 0]
+        if {[info exists ::merged::names($win)] && [dict exists $::merged::names($win) $base]
+                && [dict get $::merged::names($win) $base] eq [::merged::NameOf $base]} {
+            lappend keep $id
+        } else {
+            set stale 1
+        }
+    }
+    if {$stale} {
+        tk_messageBox -parent $win -icon warning -type ok -title scidCommunity \
+            -message "A database in this list was closed. Search again to refresh the list."
+    }
+    return $keep
 }
 
 # ::merged::LoadGame win
 #   Loads the game the selected row names, from the database the row names.
 proc ::merged::LoadGame {win} {
-    set sel [$win.body.list selection]
+    set sel [::merged::Selection $win]
     if {![llength $sel]} { return }
     lassign [::merged::Parts [lindex $sel 0]] base gnum ply
     ::file::SwitchToBase $base 0
@@ -307,10 +338,21 @@ proc ::merged::SetFlags {win cmd} {
     set ids [::merged::Selection $win]
     if {![llength $ids]} { return }
     set touched {}
+    set failed 0
+    set why ""
     foreach id $ids {
         lassign [::merged::Parts $id] base gnum ply
-        catch { sc_base gameflag $base $gnum $cmd del }
+        if {[catch { sc_base gameflag $base $gnum $cmd del } err]} {
+            # A read-only database refuses the flag: say so rather than redraw as
+            # though it had worked.
+            incr failed
+            set why $err
+        }
         lappend touched $base
+    }
+    if {$failed} {
+        tk_messageBox -parent $win -icon warning -type ok -title scidCommunity \
+            -message "$failed of [llength $ids] games could not be changed: $why"
     }
     foreach base [lsort -unique $touched] { catch { ::notify::DatabaseModified $base } }
     ::merged::Show $win redraw

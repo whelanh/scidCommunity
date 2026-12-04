@@ -1093,14 +1093,15 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   your last search used. Each database keeps its own filter, and the list is one
   ordered view of them: rows carry the database they come from, and opening a
   game loads it from that database, not from whichever one happens to be
-  current. Clicking a heading orders the whole list by it, across databases.
+  current. Clicking a sortable heading (White, Black, either Rating, Result,
+  Moves, Date or Event) orders the whole list by it, across databases.
   </p>
   <p>
   The list is assembled a page at a time from each database's own sorted list,
   so a page costs the same near the end of a large database as at its start, and
   nothing is copied. Databases that are not open are opened when the window
-  opens. Every heading the single-database list offers can order a merged list
-  except country, which a merged row does not carry.
+  opens. The Database and Number headings do not sort, and neither does country,
+  which a merged row does not carry.
   </p>
   <p>
   A search that runs on more than one database shows its result here instead of

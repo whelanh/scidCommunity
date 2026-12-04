@@ -195,6 +195,26 @@ update idletasks
 check "with the preference off the merged window stays shut" [winfo exists $win] 0
 set ::merged::openOnMultiSearch 1
 
+# A handle names whatever opened after its database closed: a row action must not
+# land in that other database.
+puts "\n== a row whose database changed is not acted on =="
+destroy $win
+::search::showResults_ .fakesearch $bothBases
+update idletasks
+set sl $win.body.list
+set rowIds [$sl children {}]
+$sl selection set [lindex $rowIds 0]
+set ::staleWarned 0
+rename tk_messageBox _tk_messageBox_real
+proc tk_messageBox {args} { incr ::staleWarned; return ok }
+check "a row of an unchanged database is acted on" [llength [::merged::Selection $win]] 1
+set b0 [lindex [::merged::Parts [lindex $rowIds 0]] 0]
+dict set ::merged::names($win) $b0 "/somewhere/else.si4"
+check "a row whose handle names another file is dropped" [llength [::merged::Selection $win]] 0
+check "and the reader is told" $::staleWarned 1
+rename tk_messageBox {}
+rename _tk_messageBox_real tk_messageBox
+
 destroy $win
 file delete -force $dir
 puts "\n$::checks checks, 0 failures"
