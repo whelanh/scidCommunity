@@ -51,14 +51,12 @@ proc ::addNag {nag} { lappend ::added $nag }
 namespace eval ::notify {}
 proc ::notify::PosChanged {args} {}
 
-# The side to move after the annotated move.
-set ::side white
 proc sc_pos {cmd args} {
     switch -- $cmd {
         getComment { return "" }
         getNags    { return 0 }
         isAt       { return 0 }
-        side       { return $::side }
+        side       { return white }
         default    { return "" }
     }
 }
@@ -105,7 +103,7 @@ puts "\none row per kind of mark, in annotators' order"
 checkEq "row 1: the move marks" [rowLabels 0] {!! ! !? ?! ? ??}
 checkEq "row 2: the evaluations, the level ones last" [rowLabels 1] \
     "+- +/- += =+ -/+ -+ = \u21B9 ~"
-checkEq "row 3: the other marks" [rowLabels 2] "\u2191 \u2192 \u25A1 R \u2313 < N D"
+checkEq "row 3: the other marks" [rowLabels 2] "\u2191 \u2193 \u2192 \u2190 \u25A1 R \u2313 < N D"
 puts "\nthe added marks store their NAG code"
 
 checkEq "\u25A1 stores \$8 (only move)" [clickMark \u25A1] {$8}
@@ -114,16 +112,12 @@ checkEq "\u2313 stores \$142 (better is)" [clickMark \u2313] {$142}
 checkEq "R stores \$144 (equivalent move)" [clickMark R] {$144}
 checkEq "< stores \$143 (worse move)" [clickMark <] {$143}
 
-puts "\none button for a mark scid stores per side: the side that moved picks"
+puts "\nthe initiative and the attack have a button per side"
 
-set ::side black
-checkEq "\u2191 after a White move stores \$36" [clickMark \u2191] {$36}
-set ::side white
-checkEq "\u2191 after a Black move stores \$37" [clickMark \u2191] {$37}
-set ::side black
-checkEq "\u2192 after a White move stores \$40" [clickMark \u2192] {$40}
-set ::side white
-checkEq "\u2192 after a Black move stores \$41" [clickMark \u2192] {$41}
+checkEq "\u2191 stores \$36 (White's initiative)" [clickMark \u2191] {$36}
+checkEq "\u2193 stores \$37 (Black's initiative)" [clickMark \u2193] {$37}
+checkEq "\u2192 stores \$40 (White's attack)" [clickMark \u2192] {$40}
+checkEq "\u2190 stores \$41 (Black's attack)" [clickMark \u2190] {$41}
 
 puts "\nthe existing marks still store their symbol"
 

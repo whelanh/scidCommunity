@@ -1633,8 +1633,10 @@ translate I Unclear {Posizione incerta}
 translate I Diagram {Diagramma}
 translate I OnlyMove {Mossa unica}
 translate I ActiveEquality {Equilibrio dinamico}
-translate I Initiative {Iniziativa (per chi ha mosso)}
-translate I Attack {Attacco (per chi ha mosso)}
+translate I WhiteInitiative {Il Bianco ha l'iniziativa}
+translate I BlackInitiative {Il Nero ha l'iniziativa}
+translate I WhiteAttack {Il Bianco ha l'attacco}
+translate I BlackAttack {Il Nero ha l'attacco}
 translate I BetterIs {Era meglio}
 translate I WorseMove {Mossa peggiore}
 translate I EquivalentMove {Mossa equivalente}

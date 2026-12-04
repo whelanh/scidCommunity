@@ -165,15 +165,6 @@ namespace eval ::windows::commenteditor {
 		return ""
 	}
 
-	# Store the mark a symbol button stands for. A pair is White's and Black's
-	# code of one mark, as scid stores them: the side that made the move picks.
-	proc addMark_ {nag} {
-		if {[llength $nag] == 2} {
-			# sc_pos side is the side to move, so the move was the other side's.
-			set nag "\$[lindex $nag [expr {[sc_pos side] eq "white"}]]"
-		}
-		::addNag $nag
-	}
 
 	proc storeNAGs_ {} {
 		variable w_
@@ -957,7 +948,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 	ttk::entry $w_.nf.text
 	ttk::frame $w_.nf.b
 	# One row per kind of mark: the move, who stands better, the rest. Each
-	# mark is its label, the token addMark_ stores and the tooltip key. The
+	# mark is its label, the token ::addNag stores and the tooltip key. The
 	# glyphs are the ones src/nagtext.h gives the PGN window, as escapes: the
 	# harnesses source this file in the system encoding.
 	set i 0
@@ -981,8 +972,10 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			\u21B9 $12 ActiveEquality
 			~ ~ Unclear
 		} {
-			\u2191 {36 37} Initiative
-			\u2192 {40 41} Attack
+			\u2191 $36 WhiteInitiative
+			\u2193 $37 BlackInitiative
+			\u2192 $40 WhiteAttack
+			\u2190 $41 BlackAttack
 			\u25A1 $8 OnlyMove
 			R $144 EquivalentMove
 			\u2313 $142 BetterIs
@@ -994,7 +987,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 		set col 0
 		foreach {label nag description} $marks {
 			# The themes pad a button 6px a side; a 3-character symbol needs less.
-			ttk::button $w_.nf.b.b$i -text $label -width 3 -padding {2 2} -command [list ::windows::commenteditor::addMark_ $nag]
+			ttk::button $w_.nf.b.b$i -text $label -width 3 -padding {2 2} -command [list ::addNag $nag]
 			::utils::tooltip::Set $w_.nf.b.b$i [tr $description]
 			grid $w_.nf.b.b$i -column $col -row $row -padx 1 -pady 1
 			incr i

@@ -1665,8 +1665,10 @@ translate E Unclear {Unclear}
 translate E Diagram {Diagram}
 translate E OnlyMove {Only move}
 translate E ActiveEquality {Equal chances, active position}
-translate E Initiative {Initiative (for the side that moved)}
-translate E Attack {Attack (for the side that moved)}
+translate E WhiteInitiative {White has the initiative}
+translate E BlackInitiative {Black has the initiative}
+translate E WhiteAttack {White has the attack}
+translate E BlackAttack {Black has the attack}
 translate E BetterIs {Better is}
 translate E WorseMove {Worse move}
 translate E EquivalentMove {Equivalent move}
