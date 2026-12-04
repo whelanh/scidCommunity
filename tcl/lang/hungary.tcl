@@ -801,6 +801,7 @@ translate H LichessStudyNoChapters {Nem készült fejezet.%s}
 translate H LichessStudyReports {Lichess jelentések: %s}
 
 translate H About {Körülbelül}
+translate H AboutConfigDir {Konfigurációs könyvtár: %s}
 translate H Back {Vissza}
 translate H Apply {Alkalmazni}
 translate H Browse {Tallóz}
@@ -2380,6 +2381,7 @@ translate H UndeleteGame {Játék törlésének visszavonása}
 translate H ResetSort {Rendezés visszaállítása}
 translate H LayoutExists {A „%s” elrendezés már létezik.}
 translate H ConfirmDeleteLayout {Biztos, hogy törölni szeretné a(z) '%s' elrendezést?}
+translate H NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate H ConfirmStripGames {Töröljük %d kiválasztott játék megjegyzéseit és változatait?}
 
 translate H ConvertNullMove {Konvertálja a null mozgásokat megjegyzésekké}

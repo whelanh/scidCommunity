@@ -793,6 +793,7 @@ translate h LichessStudyNoChapters {कोई अध्याय नहीं �
 translate h LichessStudyReports {लाइकेस रिपोर्ट: %s}
 
 translate h About {के बारे में}
+translate h AboutConfigDir {कॉन्फ़िगरेशन निर्देशिका: %s}
 translate h Back {पीछे}
 translate h Apply {लागू करें}
 translate h Browse {ब्राउज़}
@@ -2357,6 +2358,7 @@ translate h UndeleteGame {गेम को अनडिलीट करें}
 translate h ResetSort {सॉर्ट रीसेट करें}
 translate h LayoutExists {लेआउट '%s' पहले से मौजूद है.}
 translate h ConfirmDeleteLayout {क्या आप वाकई '%s' लेआउट को हटाना चाहते हैं?}
+translate h NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate h ConfirmStripGames {%d चयनित गेम से एनोटेशन स्ट्रिप करें?}
 
 translate h ConvertNullMove {शून्य चालों को टिप्पणियों में बदलें}

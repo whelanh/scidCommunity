@@ -40,7 +40,7 @@ This skill adds what the first real import (French, 2026-11) taught.
 6. Check: `tclsh tcl/lang/checklangs.tcl <stem>`: compare with its output
    before the import (missing keys from new English strings are expected
    and pre-existing). Run `python3 tcl/lang/langtool.py selftest` and the
-   `tclsh` harnesses in `.github/workflows/tcl-tests.yml`. The importer
+   `tclsh` harnesses listed in `tests/ci/harnesses.tsv`. The importer
    rewrites multi-line values onto one line with `\n`; `translate` expands
    `\n` at runtime (`tcl/language.tcl`), so that is expected.
 7. Commit the catalogue and `tcl/lang/reviews/<stem>.json` together, with the

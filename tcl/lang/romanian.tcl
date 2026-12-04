@@ -834,6 +834,7 @@ translate L LichessStudyNoChapters {Nu a fost creat niciun capitol.%s}
 translate L LichessStudyReports {Rapoarte Lichess: %s}
 
 translate L About {Despre}
+translate L AboutConfigDir {Directorul de configurare: %s}
 translate L Back {Înapoi}
 translate L Apply {Aplicați}
 translate L Browse {Răsfoiește}
@@ -2398,6 +2399,7 @@ translate L UndeleteGame {Anulați ștergerea jocului}
 translate L ResetSort {Resetează sortarea}
 translate L LayoutExists {Aspectul „%s” există deja.}
 translate L ConfirmDeleteLayout {Sigur doriți să ștergeți aspectul „%s”?}
+translate L NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate L ConfirmStripGames {Eliminați adnotările din %d jocuri selectate?}
 
 translate L ConvertNullMove {Convertiți mișcările nule în comentarii}

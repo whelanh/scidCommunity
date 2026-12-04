@@ -834,6 +834,7 @@ translate k LichessStudyNoChapters {생성된 챕터가 없습니다.%s}
 translate k LichessStudyReports {Lichess 보고: %s}
 
 translate k About {에 대한}
+translate k AboutConfigDir {구성 디렉터리: %s}
 translate k Back {뒤로}
 translate k Apply {적용하다}
 translate k Browse {찾아보기}
@@ -2398,6 +2399,7 @@ translate k UndeleteGame {게임 삭제 취소}
 translate k ResetSort {대신에}
 translate k LayoutExists {'%s'이(가) 이미 존재합니다.}
 translate k ConfirmDeleteLayout {정말 '%s' 입력을 삭제하시겠습니까?}
+translate k NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate k ConfirmStripGames {선택한 %d개의 게임에서 주석과 변형을 제거하시겠습니까?}
 
 translate k ConvertNullMove {null 이동을 댓글로 변환}

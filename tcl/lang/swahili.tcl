@@ -793,6 +793,7 @@ translate Z LichessStudyNoChapters {Hakuna sura iliyoundwa.%s}
 translate Z LichessStudyReports {Lichess anaripoti: %s}
 
 translate Z About {Kuhusu}
+translate Z AboutConfigDir {Saraka ya usanidi: %s}
 translate Z Back {Nyuma}
 translate Z Apply {Tumia}
 translate Z Browse {Vinjari}
@@ -2357,6 +2358,7 @@ translate Z UndeleteGame {Ondoa mchezo}
 translate Z ResetSort {Weka upya kupanga}
 translate Z LayoutExists {Muundo '%s' tayari upo.}
 translate Z ConfirmDeleteLayout {Je, una uhakika unataka kufuta mpangilio wa '%s'?}
+translate Z NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate Z ConfirmStripGames {Ungependa kufuta vidokezo kutoka michezo %d iliyochaguliwa?}
 
 translate Z ConvertNullMove {Badilisha miondoko batili kuwa maoni}

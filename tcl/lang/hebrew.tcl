@@ -794,6 +794,7 @@ translate V LichessStudyNoChapters {לא נוצר פרק.%s}
 translate V LichessStudyReports {דיווחי ליצ'ס: %s}
 
 translate V About {אוֹדוֹת}
+translate V AboutConfigDir {תיקיית הגדרות: %s}
 translate V Back {בְּחֲזָרָה}
 translate V Apply {לִפְנוֹת}
 translate V Browse {לְדַפדֵף}
@@ -2358,6 +2359,7 @@ translate V UndeleteGame {בטל מחיקת משחק}
 translate V ResetSort {אפס מיון}
 translate V LayoutExists {הפריסה '%s' כבר קיימת.}
 translate V ConfirmDeleteLayout {האם אתה בטוח שברצונך למחוק את הפריסה '%s'?}
+translate V NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate V ConfirmStripGames {להסיר הערות מ-%d משחקים נבחרים?}
 
 translate V ConvertNullMove {המר מהלכים אפסים להערות}

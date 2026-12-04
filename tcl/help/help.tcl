@@ -858,7 +858,8 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>Hints</menu>: Opens the hints page.</li>
   <li><menu>Contact</menu>: Opens the contact information page.</li>
   <li><menu>Tip of the Day</menu>: Shows the tip of the day window.</li>
-  <li><menu>About</menu>: Shows information about scidCommunity.</li>
+  <li><menu>About</menu>: Shows information about scidCommunity, including
+  the configuration directory it is running from.</li>
   </ul>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>

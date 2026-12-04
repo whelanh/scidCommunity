@@ -1065,9 +1065,12 @@ proc gameReplace {} { gameSave [sc_game number] }
 
 
 # helpAbout:
-#    Displays information about Scid.
+#    Displays information about Scid, including the configuration directory
+#    the running process reads its settings from.
 #
 proc helpAbout {} {
+  set w .aboutWin
+  if {[winfo exists $w]} { raise $w; return }
   ::utils::sound::PlaySound sound_move
   set str {}
   append str "Scid Community\n\n"
@@ -1097,7 +1100,51 @@ proc helpAbout {} {
   }
   regsub ",  $" $str "." str
 
-  tk_messageBox -title [tr About] -message $str -type ok
+  # The profile in use, taken from the variable ::scid::setDirs populated so the
+  # dialog cannot disagree with the directory the app actually reads.
+  append str "\n\n[format [tr AboutConfigDir] $::scidConfigDir]"
+
+  ::win::createDialog $w
+  ::setTitle $w [tr About]
+  wm resizable $w 0 0
+
+  # A read-only text widget instead of a message box: the version and the
+  # directory can be selected and copied, and a long path wraps at the dialog
+  # width instead of stretching it (a native message box has neither).
+  ttk_text $w.text -wrap word -width 64 -height 1
+  $w.text insert end $str
+  $w.text configure -state disabled
+
+  # The text is taller than the dialog only when it has more lines than fit;
+  # the scrollbar keeps the rest reachable.
+  ttk::scrollbar $w.sb -orient vertical -command [list $w.text yview]
+  $w.text configure -yscrollcommand [list $w.sb set]
+
+  ttk::frame $w.b
+  dialogbutton $w.b.close -text [tr Close] -command [list destroy $w]
+  packbuttons right $w.b.close
+  pack $w.b -side bottom -fill x
+  pack $w.sb -side right -fill y
+  pack $w.text -fill both -expand yes
+
+  # Fit the dialog to the text as displayed, so nothing is cut off: wrapped
+  # lines (the directory) count too. The count is only meaningful once the
+  # widget has been laid out -- on an unmapped widget every character is its own
+  # display line, which sized this dialog to ~12,000 px on a 1,024 px screen and
+  # put Close off the bottom for good (the window is not resizable). Cap the
+  # height and let the scrollbar reach the rest, because a platform that will
+  # not report a wrapped count before the window is on screen (Windows Tk in a
+  # non-interactive session reports the per-character count even after
+  # update idletasks) must still get a dialog that fits.
+  update idletasks
+  set lines [$w.text count -displaylines -update 0.0 end]
+  if {$lines > 40} { set lines 40 }
+  if {$lines < 1} { set lines 1 }
+  $w.text configure -height $lines
+
+  focus $w.b.close
+  wm protocol $w WM_DELETE_WINDOW [list destroy $w]
+  bind $w <Escape> [list destroy $w]
 }
 
 #################
@@ -1195,6 +1242,43 @@ setMenu . .menu
 keyboardShortcuts .
 
 ::docking::layout_restore 1
+
+# An empty layout slot 1 is seeded at exit (::docking::layout_seed_slot1, called
+# from the options save), so slot 1 stops following whatever the last session
+# closed with. Say it once, on the first start that has a seeded slot 1.
+# Auto-loaded databases open from "after 1" and loading a game rewrites the info
+# bar, so wait for them to settle before writing the line.
+# The seed's one line.
+proc ::showSeedNotice {} {
+  set ::docking::seedNoticeTries 0
+  ::docking::seedNoticeStep
+}
+# The line lives in the board's info bar, which a status refresh rewrites: an
+# auto-loaded database landing a few seconds in runs updateStatusBar, and that
+# takes the notice away. It is therefore held for a bounded window - re-asserted
+# every couple of seconds until the startup loads have settled - and the marker is
+# consumed only at the end of that window, and only if the bar is on screen (in
+# compact mode ::board::InfoBarSmall takes it out of the grid, where a line is
+# invisible: the notice then stays pending for the next start).
+proc ::docking::seedNoticeStep {} {
+  incr ::docking::seedNoticeTries
+  set bar .main.board.bar.info
+  set info $bar.t
+  set visible [expr {[winfo exists $info] && [winfo ismapped $bar]}]
+  if {$visible &&
+          [string first $::docking::seedNoticeText [$info get 1.0 end]] < 0} {
+    ::board::setInfoAlert .main.board "" $::docking::seedNoticeText "black" ""
+  }
+  if {$::docking::seedNoticeTries >= 15} {
+    if {$visible} { ::docking::layout_seed_notice_shown }
+    return
+  }
+  after 2000 ::docking::seedNoticeStep
+}
+if {[::docking::layout_seed_notice_due]} {
+  set ::docking::seedNoticeText [tr NoSavedLayout]
+  after 1000 ::showSeedNotice
+}
 
 proc initDragDrop {} {
   after idle { RegisterDropEvents .main.gameInfo }

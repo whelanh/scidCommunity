@@ -832,6 +832,59 @@ proc ::docking::layout_save { slot } {
     }
   }
 }
+
+################################################################################
+# Seeds layout slot 1, the layout startup restores, with the arrangement just
+# saved into "auto".
+#
+# An empty slot 1 makes ::docking::layout_restore fall back to "auto", and
+# "auto" is rewritten from whatever the session closed with, so a profile that
+# has never run Options -> Save layout follows the last session's arrangement
+# forever. Writing the same arrangement into slot 1 on the first clean exit ends
+# that drift without changing the restore path. A slot 1 that already holds a
+# layout is the user's own and is never touched.
+#
+# Returns 1 when slot 1 was seeded, so the caller can tell the user once.
+proc ::docking::layout_seed_slot1 {{exit 1}} {
+  # Only the exit path seeds: options.write also runs from Options -> Save
+  # options, the Lichess token save and the ICCF connect, and a mid-session
+  # save would pin slot 1 to the arrangement of that moment instead of the
+  # one the session closes with.
+  if {!$exit} {
+    return 0
+  }
+  if {[info exists ::docking::layout_list(1)] && $::docking::layout_list(1) ne ""} {
+    return 0
+  }
+  if {![info exists ::docking::layout_list(auto)] || $::docking::layout_list(auto) eq ""} {
+    return 0
+  }
+  set ::docking::layout_list(1) $::docking::layout_list(auto)
+  return 1
+}
+
+################################################################################
+# True while a seed's notice has not been shown yet. It is read at startup and
+# the marker is cleared by ::docking::layout_seed_notice_shown once the line is
+# on screen: clearing it here would lose the notice when the application exits
+# inside the delay before the line is drawn, because the exit save would then
+# persist a marker that says "already shown".
+proc ::docking::layout_seed_notice_due {} {
+  return [expr {[info exists ::docking::layout_seed_notice]
+      && $::docking::layout_seed_notice ? 1 : 0}]
+}
+
+# The notice has been drawn: the next start has nothing to say. The marker is
+# written to the options file here rather than left for the exit save, which
+# Options -> Auto Save can turn off: an exit that skips it would otherwise
+# leave "say it" on disk and repeat the line at every start.
+proc ::docking::layout_seed_notice_shown {} {
+  set ::docking::layout_seed_notice 0
+  if {[llength [info commands options.writeVar]]} {
+    catch { options.writeVar ::docking::layout_seed_notice }
+  }
+}
+
 ################################################################################
 proc ::docking::layout_save_pw {pw} {
   set ret {}

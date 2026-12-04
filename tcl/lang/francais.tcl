@@ -805,6 +805,7 @@ translate F LichessStudyNoChapters {Aucun chapitre n'a été créé.%s}
 translate F LichessStudyReports {Rapports de lichess : %s}
 
 translate F About {À propos}
+translate F AboutConfigDir {Répertoire de configuration: %s}
 translate F Back {Retour}
 translate F Apply {Appliquer}
 translate F Browse {Parcourir}
@@ -2359,6 +2360,7 @@ translate F UndeleteGame {Restaurer la partie}
 translate F ResetSort {Réinitialiser le tri}
 translate F LayoutExists {La mise en page '%s' existe déjà.}
 translate F ConfirmDeleteLayout {Êtes-vous sûr de vouloir supprimer la mise en page '%s' ?}
+translate F NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate F ConfirmStripGames {Supprimer les annotations de %d partie(s) sélectionnée(s) ?}
 
 translate F ConvertNullMove {Convertir les coups nuls en commentaires}

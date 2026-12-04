@@ -827,6 +827,7 @@ translate D LichessStudyNoChapters {Es wurde kein Kapitel erstellt.%s}
 translate D LichessStudyReports {Lichess-Berichte: %s}
 
 translate D About {Über}
+translate D AboutConfigDir {Konfigurationsverzeichnis: %s}
 translate D Back {Zurück}
 translate D Apply {Anwenden}
 translate D Browse {Auswählen}
@@ -2429,6 +2430,7 @@ translate D UndeleteGame {Partie wiederherstellen}
 translate D ResetSort {Sortierung zurücksetzten}
 translate D LayoutExists {Layout „%s“ existiert bereits.}
 translate D ConfirmDeleteLayout {Sind Sie sicher, dass Sie das Layout „%s“ löschen möchten?}
+translate D NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate D ConfirmStripGames {Anmerkungen von %d ausgewählten Spielen entfernen?}
 
 translate D ConvertNullMove {Null-Züge in Kommentare umwandeln}

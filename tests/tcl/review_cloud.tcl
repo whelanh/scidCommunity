@@ -768,5 +768,98 @@ set ::env(PATH) $savedPath
 set ::lichess_eval::apiUrl $savedUrl
 catch { close $server }
 
+puts "\na body that will not parse is no answer"
+
+# A 200 whose body this code cannot read must not be remembered as "nothing
+# stored here": the cache would be lying, and a later position would be told
+# that Lichess has no evaluation for it. ::reviewcloud::parse is total today,
+# so the throw is injected - the contract is what the cache writes must obey.
+::reviewcloud::reset
+set probeKey [::reviewcloud::cacheKey $probeFen 3]
+# A transport that hands back a handle without asking anybody.
+rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} { return pipe1 }
+rename ::reviewcloud::parse ::reviewcloud::parseReal
+proc ::reviewcloud::parse {json fen} { error "not a body this code knows" }
+::reviewcloud::begin h1 {} {} 3 standard {}
+checkEq "the position was asked" \
+    [::reviewcloud::query h1 $probeFen standard 3 {}] 1
+::reviewcloud::arrived h1 1 "<html>not json</html>"
+checkEq "nothing is cached for it" [info exists ::reviewcloud::cache($probeKey)] 0
+checkEq "and the pass stops asking" $::reviewcloud::unusable 1
+rename ::reviewcloud::parse ""
+rename ::reviewcloud::parseReal ::reviewcloud::parse
+rename ::lichess_eval::cloudEvalAsync ""
+rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
+
+puts "\na 404 and a rate limit are not the same answer"
+
+# Lichess answers "no cloud evaluation for this position" as a 404 with an
+# error body, and that is an answer: the position really has no evaluation.
+# An error body that says something else - a rate limit, a server error - is
+# not: nothing is remembered about the FEN, and the pass stops asking.
+::reviewcloud::reset
+set probeKey [::reviewcloud::cacheKey $probeFen 3]
+if {[llength [info commands ::lichess_eval::cloudEvalAsyncReal]] == 0} {
+    rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
+}
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} { return pipe1 }
+::reviewcloud::begin h2 {} {} 3 standard {}
+::reviewcloud::query h2 $probeFen standard 3 {}
+::reviewcloud::arrived h2 1 {{"error":"No cloud evaluation available for the given position"}}
+checkEq "a 404 body is cached as no evaluation" \
+    [expr {[info exists ::reviewcloud::cache($probeKey)] ? $::reviewcloud::cache($probeKey) : "unset"}] none
+checkEq "and the pass keeps asking" $::reviewcloud::unusable 0
+
+::reviewcloud::reset
+::reviewcloud::begin h3 {} {} 3 standard {}
+::reviewcloud::query h3 $probeFen standard 3 {}
+::reviewcloud::arrived h3 1 {{"error":"Too many requests"}}
+checkEq "a rate limit is not remembered as no evaluation" \
+    [info exists ::reviewcloud::cache($probeKey)] 0
+checkEq "and the pass stops asking" $::reviewcloud::unusable 1
+rename ::lichess_eval::cloudEvalAsync ""
+rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
+
+puts "\nthe pre-pass takes the shared worker-thread transport first"
+
+# sc_cloudEval is the path the navigation and stored evaluations use: a worker
+# thread, libcurl when the build has it, the platform client otherwise. When the
+# command is there the async query must go through it, not open a pipe. A stub
+# stands in for it here; the real one answers on the thread and posts the body
+# back as an event, which is what the callback below mirrors.
+set ::threadUrl ""
+set ::threadCb ""
+set ::threadReply ""
+proc ::testCloudReply {ok data err} { set ::threadReply [list $ok $data $err] }
+proc sc_cloudEval {url callback} {
+    set ::threadUrl $url
+    set ::threadCb $callback
+    return ""
+}
+set h [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
+checkEq "the worker thread was asked" [string match "cloud*" $h] 1
+checkEq "with the request url" [string match "*multiPv=3*" $::threadUrl] 1
+# The thread answers with the body only.
+set threadBody {{"pvs":[{"moves":"e2e4 e7e5"}]}}
+{*}$::threadCb $threadBody
+checkEq "the body arrives as the answer" [lindex $::threadReply 0] 1
+checkEq "and is handed on whole" [lindex $::threadReply 1] $threadBody
+
+# A request the pass walked away from is not delivered.
+set ::threadReply "untouched"
+set h2 [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
+set cb2 $::threadCb
+::lichess_eval::cancel $h2
+{*}$cb2 $threadBody
+checkEq "a late answer to an abandoned request is dropped" $::threadReply untouched
+
+# An empty body is the fetch failing, not an evaluation.
+set ::threadReply ""
+set h3 [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
+{*}$::threadCb ""
+checkEq "an empty body is a failure" [lindex $::threadReply 0] 0
+rename sc_cloudEval ""
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

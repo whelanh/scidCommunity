@@ -832,6 +832,7 @@ translate U LichessStudyNoChapters {Lukua ei luotu.%s}
 translate U LichessStudyReports {Lichess raportoi: %s}
 
 translate U About {Noin}
+translate U AboutConfigDir {Asetushakemisto: %s}
 translate U Back {Palaa}
 translate U Apply {Käytä}
 translate U Browse {Selaa}
@@ -2410,6 +2411,7 @@ translate U UndeleteGame {Peru pelin poisto}
 translate U ResetSort {Nollaa lajittelu}
 translate U LayoutExists {Asettelu '%s' on jo olemassa.}
 translate U ConfirmDeleteLayout {Haluatko varmasti poistaa asettelun '%s'?}
+translate U NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate U ConfirmStripGames {Poistetaanko huomautukset %d valitusta pelistä?}
 
 translate U ConvertNullMove {Muunna nollasiirrot kommenteiksi}

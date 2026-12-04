@@ -123,6 +123,8 @@ proc updateHelpWindow {name {heading ""}} {
     pack $w.text -fill both -expand 1 -padx 1
     
     $w.text configure -font font_Regular -foreground black -background white
+    # Black on white in every theme: a printed-report palette, not the theme's.
+    ::themeExemptWidget $w.text
     ::htext::init $w.text
     bind $w <Configure> "recordWinSize $w"
   }
