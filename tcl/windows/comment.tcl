@@ -986,7 +986,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			↑ {36 37} Initiative
 			→ {40 41} Attack
 			⌓ $142 BetterIs
-			R $144 VariousMoves
+			R $144 EquivalentMove
 			D D Diagram
 		}
 	}] {
