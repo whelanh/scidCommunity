@@ -1212,9 +1212,16 @@ proc ::showSeedNotice {} {
   after 4000 ::reassertSeedNotice
 }
 proc ::reassertSeedNotice {} {
-  set info .main.board.bar.info.t
-  if {[winfo exists $info] &&
-          [string first $::docking::seedNoticeText [$info get 1.0 end]] < 0} {
+  set bar .main.board.bar.info
+  set info $bar.t
+  # The line lives in the info bar, which ::board::InfoBarSmall takes out of the
+  # grid when the reader keeps the compact bar: writing into it then shows
+  # nothing, so the notice is not marked as seen and the next start tries again
+  # (the marker stays pending until it can be read).
+  if {![winfo exists $info] || ![winfo ismapped $bar]} {
+    return
+  }
+  if {[string first $::docking::seedNoticeText [$info get 1.0 end]] < 0} {
     ::board::setInfoAlert .main.board "" $::docking::seedNoticeText "black" ""
   }
   ::docking::layout_seed_notice_shown
