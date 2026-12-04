@@ -43,6 +43,10 @@ jobs:
                 err(NR, sprintf("names interpreter \"%s\"; the interpreters are tclsh, wish, app and smoke", $2))
               if ($3 !~ /^tests\/(tcl|cql)\/[A-Za-z0-9_]+\.tcl$/ && $3 != "tests/startup_smoke.sh")
                 err(NR, sprintf("names path \"%s\"; a row runs a .tcl under tests/tcl or tests/cql, or tests/startup_smoke.sh", $3))
+              if ($5 != "" && $5 !~ /^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]+$/)
+                err(NR, sprintf("has env \"%s\"; env is one NAME=VALUE assignment", $5))
+              if ($6 != "" && $6 !~ /^[0-9]+x[0-9]+x[0-9]+$/)
+                err(NR, sprintf("has screen \"%s\"; screen is WIDTHxHEIGHTxDEPTH", $6))
             }
             END { exit (bad ? 1 : 0) }
             function err(n, msg) { printf "::error file=tests/ci/harnesses.tsv::line %d %s\n", n, msg; bad = 1 }' \
@@ -612,7 +616,7 @@ jobs:
             fi
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
-              env $env "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
+              env "$env" "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
             else
               "${cmd[@]}" || { echo "::error file=$path::$label failed"; fail=1; }
             fi
@@ -845,6 +849,19 @@ jobs:
           while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             [ "$interp" = wish ] || continue
+            case "$path" in
+              /*|*..*)
+                echo "::error file=tests/ci/harnesses.tsv::$path must be a relative path with no .. component"
+                fail=1
+                continue
+                ;;
+              tests/tcl/*.tcl) ;;
+              *)
+                echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/"
+                fail=1
+                continue
+                ;;
+            esac
             ran=$((ran + 1))
             cmd=(xvfb-run -a)
             if [ -n "${screen:-}" ]; then
@@ -894,10 +911,23 @@ jobs:
                 cmd=(xvfb-run -a "$BIN" "$path") ;;
               *)     continue ;;
             esac
+            case "$path" in
+              /*|*..*)
+                echo "::error file=tests/ci/harnesses.tsv::$path must be a relative path with no .. component"
+                fail=1
+                continue
+                ;;
+              tests/tcl/*.tcl|tests/cql/*.tcl|tests/startup_smoke.sh) ;;
+              *)
+                echo "::error file=tests/ci/harnesses.tsv::$path is outside tests/tcl/, tests/cql/ and the boot script"
+                fail=1
+                continue
+                ;;
+            esac
             ran=$((ran + 1))
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
-              env $env "${cmd[@]}" \
+              env "$env" "${cmd[@]}" \
                 || { echo "::error file=$path::$label fails against a Tcl 9.0 build"; fail=1; }
             else
               "${cmd[@]}" \
