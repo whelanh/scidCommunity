@@ -1241,7 +1241,8 @@ proc ::reviewdriver::verdicts {map results {bookEnd 0}} {
 # rather than a missing key.
 proc ::reviewdriver::blankState {{state idle}} {
     return [dict create state $state searched 0 total 0 written 0 failed 0 \
-        coachDone 0 coachTotal 0 errors {} warnings {} reason "" restored 0 sources {}]
+        coachDone 0 coachTotal 0 errors {} warnings {} reason "" restored 0 sources {} \
+        cloudTimeouts 0]
 }
 
 proc ::reviewdriver::status {} {

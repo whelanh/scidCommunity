@@ -168,7 +168,10 @@ proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
     set err "curl is not on PATH"
     if {$curl ne ""} {
         if {![catch {
-            set fd [open [list | $curl -s --max-time 10 -H {Accept: */*} \
+            # auto_execok answers with an argument list, not a bare path: a
+            # curl.exe under a directory with a space stays one word only when
+            # the list is expanded into the pipeline.
+            set fd [open [list | {*}$curl -s --max-time 10 -H {Accept: */*} \
                 -w {|HTTP%{http_code}} $url] r]
         } err]} {
             fconfigure $fd -blocking 0 -buffering full
@@ -230,6 +233,25 @@ proc ::lichess_eval::onCloudEvalHttp {callback token} {
 # ::lichess_eval::onCloudEvalData
 #   Internal: accumulates one async cloud-eval reply and hands it to the caller's
 #   callback at EOF.
+# ::lichess_eval::cancel:
+#    Drops a request and its transport. A pipe whose program never answered has
+#    no EOF coming, so the readable-event path cannot clean it up: this is the
+#    cleanup for a caller that has stopped caring about the reply (the pass's
+#    deadline, a window closing, a new game).
+#
+#    close waits for the child, so a curl that is still running is released
+#    when its own --max-time expires; a program that never started is released
+#    at once.
+proc ::lichess_eval::cancel {fd} {
+    variable asyncBuf
+    variable asyncReq
+    catch { fileevent $fd readable {} }
+    unset -nocomplain asyncReq($fd)
+    unset -nocomplain asyncBuf($fd)
+    catch { close $fd }
+    return
+}
+
 proc ::lichess_eval::onCloudEvalData {fd} {
     variable asyncBuf
     variable asyncReq

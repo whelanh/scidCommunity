@@ -396,15 +396,15 @@ proc ::reviewcloud::arrived {handle ok data {err ""}} {
     # that would make an offline pass re-ask for every position.
     if {$ok && [string trim $data] eq ""} { set ok 0 }
     set entry ""
-    if {$ok} {
-        # Parsing a body this code has never seen must not be able to strand the
-        # pass: the handle is already out of `pending`, so an exception here
-        # would be a reply nobody hears and a position nobody searches. A body
-        # that will not parse is no reply.
-        catch { set entry [::reviewcloud::parse $data [dict get $req fen]] }
-    } else {
-        # No curl, no network, a timeout: the whole pass stops asking rather
-        # than paying the same wait at every position.
+    if {$ok && [catch { set entry [::reviewcloud::parse $data [dict get $req fen]] }]} {
+        # Parsing a body this code has never seen must not strand the pass, and
+        # it must not be remembered as an answer either: a 200 carrying HTML or
+        # a truncated body is no reply, not "Lichess holds nothing here".
+        set ok 0
+    }
+    if {!$ok} {
+        # No curl, no network, a timeout, an unreadable body: the whole pass
+        # stops asking rather than paying the same wait at every position.
         set ::reviewcloud::unusable 1
     }
     set k [::reviewcloud::cacheKey [dict get $req fen] [dict get $req mpv]]
@@ -455,6 +455,12 @@ proc ::reviewcloud::giveUp {handle} {
     variable entries
     variable unusable
     set unusable 1
+    # A pipe that never reported back is still an open channel: closing it is
+    # what frees it, since the transport only cleans up on EOF or a read error
+    # that will not come. A handle that is already gone is left alone.
+    if {[info commands ::lichess_eval::cancel] ne ""} {
+        catch { ::lichess_eval::cancel $handle }
+    }
     unset -nocomplain pending($handle)
     unset -nocomplain entries($handle)
     return

@@ -118,6 +118,14 @@ set enginecfg {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {
     {MultiPV 1 spin 1 1 10}
 }}
 
+puts "a run that never timed out still counts its timeouts"
+
+# The docs promise cloudTimeouts on the run's status; a key that only appears
+# after the first give-up is missing on every healthy run.
+checkEq "blankState carries the give-up count" \
+    [dict exists [::reviewdriver::blankState] cloudTimeouts] 1
+checkEq "at zero" [dict get [::reviewdriver::blankState] cloudTimeouts] 0
+
 puts "what a pass runs with"
 ::review::reset
 checkEq "threads come from the engine's config" [dict get [::review::effective $enginecfg] threads] 8

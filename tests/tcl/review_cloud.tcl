@@ -768,5 +768,27 @@ set ::env(PATH) $savedPath
 set ::lichess_eval::apiUrl $savedUrl
 catch { close $server }
 
+puts "\na body that will not parse is no answer"
+
+# A 200 whose body this code cannot read must not be remembered as "nothing
+# stored here": the cache would be lying, and a later position would be told
+# that Lichess has no evaluation for it. ::reviewcloud::parse is total today,
+# so the throw is injected - the contract is what the cache writes must obey.
+::reviewcloud::reset
+set probeKey [::reviewcloud::cacheKey $probeFen 3]
+# A transport that hands back a handle without asking anybody.
+rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} { return pipe1 }
+rename ::reviewcloud::parse ::reviewcloud::parseReal
+proc ::reviewcloud::parse {json fen} { error "not a body this code knows" }
+::reviewcloud::begin h1 {} {} 3 standard {}
+checkEq "the position was asked" \
+    [::reviewcloud::query h1 $probeFen standard 3 {}] 1
+::reviewcloud::arrived h1 1 "<html>not json</html>"
+checkEq "nothing is cached for it" [info exists ::reviewcloud::cache($probeKey)] 0
+checkEq "and the pass stops asking" $::reviewcloud::unusable 1
+rename ::reviewcloud::parse ""
+rename ::reviewcloud::parseReal ::reviewcloud::parse
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
