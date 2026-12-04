@@ -412,19 +412,20 @@ proc ::search::runAll_ {w optionsCmd args} {
         return $report
       }
       # Every database is searched into a filter of its own: nothing is
-      # published until that database's own search has finished.
+      # published until that database's own search has finished. The filters are
+      # kept rather than released, because a search over several databases has no
+      # other home for its result: they become a set. The database's own filter
+      # still gets a copy, so its game list shows the search too.
+      set kept {}
       set skipped [::search::eachDatabase_ $w $databases db {
-        lassign [::search::search_one_ $w $db dbfilter $op $options \
-            $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
+        lassign [::search::search_one_ $w $db [::search::srcFilter_ $w $db] $op \
+            $options $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
         if {$dest ne ""} {
           if {$err} {
             sc_filter release $db $dest
           } else {
-            try {
-              sc_filter copy $db dbfilter $dest
-            } finally {
-              sc_filter release $db $dest
-            }
+            sc_filter copy $db dbfilter $dest
+            lappend kept [list $db $dest]
             lappend report [list $db $res]
             ::notify::filter $db dbfilter
             continue
@@ -433,8 +434,15 @@ proc ::search::runAll_ {w optionsCmd args} {
         if {$err} {
           ::search::report_ $w $res $code $o(-quiet)
         }
+        foreach src $kept { sc_filter release [lindex $src 0] [lindex $src 1] }
+        set kept {}
         break
       }]
+      if {[llength $kept]} {
+        set paths {}
+        catch { set paths [dict get $::search::target_($w) paths] }
+        ::searchsets::Create $kept $paths [::search::targetSet_ $w]
+      }
       if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
         tk_messageBox -parent $w -type ok -icon warning \
             -title [::tr SearchAllOpenDatabases] \
@@ -492,6 +500,30 @@ proc ::search::runAll_ {w optionsCmd args} {
     ::search::reportOpenFailures_ $w $failed
   }
   return $report
+}
+
+# ::search::srcFilter_ w db
+#   The filter a multi-database search starts from in one database: the
+#   database's own filter, or the filter a set holds there when the window is
+#   refining that set.
+proc ::search::srcFilter_ {w db} {
+  set id ""
+  catch { set id [::search::targetSet_ $w] }
+  if {$id ne ""} {
+    foreach src [::searchsets::Sources $id] {
+      if {[lindex $src 0] == $db} { return [lindex $src 1] }
+    }
+  }
+  return dbfilter
+}
+
+# ::search::targetSet_ w
+#   The id of the set this window searches inside, or "" for a search of the
+#   selection's own databases.
+proc ::search::targetSet_ {w} {
+  set id ""
+  catch { set id [dict get $::search::target_($w) set] }
+  return $id
 }
 
 # ::search::databaseName_ db
