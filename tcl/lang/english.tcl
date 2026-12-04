@@ -1664,6 +1664,7 @@ translate E Equality {Equality}
 translate E Unclear {Unclear}
 translate E Diagram {Diagram}
 translate E OnlyMove {Only move}
+translate E ActiveEquality {Equal chances, active position}
 
 # Board search:
 translate E BoardSearch {Board Search}

@@ -970,6 +970,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			-/+ -/+ BlackClearAdvantage
 			-+ -+ BlackDecisiveAdvantage
 			~ ~ Unclear
+			↹ $12 ActiveEquality
 		} {
 			N N Novelty
 			D D Diagram

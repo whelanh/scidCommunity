@@ -92,6 +92,7 @@ proc clickMark {label} {
 puts "\nthe added marks store their NAG code"
 
 checkEq "□ stores \$8 (only move)" [clickMark □] {$8}
+checkEq "↹ stores \$12 (equal, active)" [clickMark ↹] {$12}
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]

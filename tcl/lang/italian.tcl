@@ -1632,6 +1632,7 @@ translate I Equality {Parità}
 translate I Unclear {Posizione incerta}
 translate I Diagram {Diagramma}
 translate I OnlyMove {Unica mossa}
+translate I ActiveEquality {Equilibrio dinamico}
 
 # Board search:
 translate I BoardSearch {Ricerca posizione}
