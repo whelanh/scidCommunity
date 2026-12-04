@@ -651,6 +651,9 @@ proc toggleShowMaterial {} {
 # MouseWheel in main window:
 proc main_mousewheelHandler {direction} {
     if {$direction < 0} {
+        # On Windows a forward step queues the window for idle: that one lists
+        # the position being left too.
+        after cancel showVars
         # The window lists the alternatives of the position being left: close
         # it, giving the focus back as a choice does.
         if {[winfo exists .variations]} {

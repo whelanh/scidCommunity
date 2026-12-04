@@ -185,6 +185,15 @@ settle
 checkEq "the window is built once" $::shown 1
 checkEq "  and gives the focus back to the board" [giveBack] .main.board
 
+puts "\n== Windows: a step back before the queued window is built =="
+set ::windowsOS 1
+reset
+::move::Forward
+main_mousewheelHandler -1
+settle
+check "the queued window is not built after the step back" [expr {![winfo exists .variations]}]
+checkEq "  and the step back was made" $::entered back
+
 checkEq "no background errors" $::bgerrors 0
 
 puts "\n$checks checks, $fails failures"
