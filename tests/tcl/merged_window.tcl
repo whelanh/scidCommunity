@@ -195,6 +195,22 @@ update idletasks
 check "with the preference off the merged window stays shut" [winfo exists $win] 0
 set ::merged::openOnMultiSearch 1
 
+# The status counts the games the filters hold, not the databases' games.
+puts "\n== the status counts results =="
+::search::showResults_ .fakesearch $bothBases
+update idletasks
+set sb [lindex [::merged::Bases $win] 0]
+set allGames 0
+foreach b [::merged::Bases $win] { incr allGames [sc_base numGames $b] }
+sc_filter reset $sb dbfilter empty
+::merged::Show $win redraw
+set shown 0
+foreach b [::merged::Bases $win] { incr shown [sc_filter count $b dbfilter] }
+check "the filters hold fewer games than the databases" [expr {$shown < $allGames}] 1
+check "and the status says so" \
+    [string first "$shown games" [$win.foot.status cget -text]] [string first "$shown games" "[llength [::merged::Bases $win]] databases, $shown games"]
+sc_filter reset $sb dbfilter full
+
 # A handle names whatever opened after its database closed: a row action must not
 # land in that other database.
 puts "\n== a row whose database changed is not acted on =="

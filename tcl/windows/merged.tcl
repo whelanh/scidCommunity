@@ -238,8 +238,16 @@ proc ::merged::Draw {win rows} {
     }
     if {[llength $still]} { $list selection set $still }
 
+    # The games the list holds are the filters' games, not the databases': a
+    # search that matched a subset must say so. (The source's own total stays the
+    # database size - it only bounds a page - so a filter that grows while the
+    # window is open is still paged in full.)
     set total 0
-    foreach src $::merged::sources($win) { incr total [lindex $src 2] }
+    foreach src $::merged::sources($win) {
+        lassign $src b f _t
+        if {[catch { sc_filter count $b $f } n]} { set n [lindex $src 2] }
+        incr total $n
+    }
     $win.foot.status configure -text [format [::tr MergedStatus] \
         [llength $::merged::sources($win)] $total [llength $rows]]
 }
