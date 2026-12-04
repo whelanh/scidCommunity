@@ -1201,15 +1201,27 @@ keyboardShortcuts .
 # closed with. Say it once, on the first start that has a seeded slot 1.
 # Auto-loaded databases open from "after 1" and loading a game rewrites the info
 # bar, so wait for them to settle before writing the line.
-if {[::docking::layout_seed_notice_due]} {
-  after 1000 {
-    if {[winfo exists .main.board]} {
-      ::board::setInfoAlert .main.board "" [tr NoSavedLayout] "black" ""
-    }
-    # Cleared only once the line is on screen, so an exit inside this delay
-    # leaves the marker for the next start.
-    ::docking::layout_seed_notice_shown
+# The seed's one line. A database opened at startup refreshes the status line
+# when its load lands, and that refresh can take the line away before it has
+# been read: it is said again four seconds later if it went, and only then is
+# the marker cleared - so a start that exits inside the delay, or a refresh
+# that swallowed the line, still leaves the notice for the next start.
+proc ::showSeedNotice {} {
+  if {![winfo exists .main.board]} { return }
+  ::board::setInfoAlert .main.board "" $::docking::seedNoticeText "black" ""
+  after 4000 ::reassertSeedNotice
+}
+proc ::reassertSeedNotice {} {
+  set info .main.board.bar.info.t
+  if {[winfo exists $info] &&
+          [string first $::docking::seedNoticeText [$info get 1.0 end]] < 0} {
+    ::board::setInfoAlert .main.board "" $::docking::seedNoticeText "black" ""
   }
+  ::docking::layout_seed_notice_shown
+}
+if {[::docking::layout_seed_notice_due]} {
+  set ::docking::seedNoticeText [tr NoSavedLayout]
+  after 1000 ::showSeedNotice
 }
 
 proc initDragDrop {} {

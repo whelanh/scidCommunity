@@ -865,9 +865,15 @@ proc ::docking::layout_seed_notice_due {} {
       && $::docking::layout_seed_notice ? 1 : 0}]
 }
 
-# The notice has been drawn: the next start has nothing to say.
+# The notice has been drawn: the next start has nothing to say. The marker is
+# written to the options file here rather than left for the exit save, which
+# Options -> Auto Save can turn off: an exit that skips it would otherwise
+# leave "say it" on disk and repeat the line at every start.
 proc ::docking::layout_seed_notice_shown {} {
   set ::docking::layout_seed_notice 0
+  if {[llength [info commands options.writeVar]]} {
+    catch { options.writeVar ::docking::layout_seed_notice }
+  }
 }
 
 ################################################################################
