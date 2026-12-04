@@ -165,8 +165,12 @@ puts "\n== a set whose handle no longer names its database is gone =="
 # where it is used rather than trusting the close to have told it.
 set live [::searchsets::Create [list [list 5 f9]] {<memory:5>}]
 check "the set is there while its database is" [::searchsets::Bases $live] 5
+set ::released {}
 lappend ::closedPaths "<memory:5>"
 checkEq "a set whose slot was taken over reads as no set" [::searchsets::Get $live] ""
+checkEq "and its filter in the slot that was taken over is not released there" \
+    $::released {}
+
 check "and it is dropped from the list" \
     [expr {[lsearch -exact [::searchsets::List] $live] < 0}] 1
 checkEq "its filters are not counted against another database" \

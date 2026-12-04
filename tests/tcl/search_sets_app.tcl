@@ -35,9 +35,19 @@ set ::dialogs {}
 
 # A directory of the harness's own: a path that cannot be opened must not be a
 # name that could hold a real database.
-set fixtures [file normalize [file join [pwd] sets-app-fixture]]
-file delete -force $fixtures
+# A directory only this run can own: the name carries the process id, and only
+# that directory is removed, so a directory that happened to exist first is never
+# touched.
+set fixtures [file normalize [file join [pwd] "sets-app-fixture-[pid]"]]
 file mkdir $fixtures
+# The directory goes even when a check ends the run early: it was made here, so
+# nothing but this run's own files can be in it.
+rename exit _exit_
+proc exit {{code 0}} {
+    global fixtures
+    catch { file delete -force $fixtures }
+    _exit_ $code
+}
 set missing [file join $fixtures no-such-database.si5]
 
 set db [sc_base create MEMORY sets_first]
@@ -109,6 +119,52 @@ checkTrue "closing the child gives its filter back" \
     [expr {[catch {sc_filter count $db $childFilter}] != 0}] \
     "filter $childFilter still exists"
 check "and leaves the set it refined alone" [sc_filter count $db $own] $wide
+
+puts "\n== a read-only search scans the set, not the database's filter =="
+# The Comments window reads a filter and reports what it finds. Given a set, it
+# must read the set's filters: reading the database's own would report a comment
+# in a game the set never found.
+set pgn [file join $fixtures commented.pgn]
+set fh [open $pgn w]
+puts $fh {[Event "One"] [Site "?"] [Date "2026.01.02"] [Round "1"]
+[White "Epsilon"] [Black "Zeta"] [Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 {unique-word here} 1-0
+
+[Event "Two"] [Site "?"] [Date "2026.01.02"] [Round "2"]
+[White "Eta"] [Black "Theta"] [Result "0-1"]
+
+1. d4 d5 2. c4 e6 0-1}
+close $fh
+set cdb [sc_base create SCID4 [file join $fixtures commented.si4]]
+sc_base import $cdb $pgn
+check "the commented database holds both games" [sc_base numGames $cdb] 2
+sc_filter reset $cdb dbfilter full
+
+# The set holds only the game without the comment.
+set only [sc_filter new $cdb]
+sc_filter search $cdb $only moves {d4} wb 0 -filter reset
+check "the set holds the game without the comment" [sc_filter count $cdb $only] 1
+set cset [::searchsets::Create [list [list $cdb $only]] [list [file join $fixtures commented.si4]]]
+
+::search::comments::Open
+set cw .searchCommentsWin
+set ::search::target_($cw) [dict create kind databases \
+    paths [list [file join $fixtures commented.si4]] set $cset]
+::search::targetChanged_ $cw
+$cw.top.text delete 0 end
+$cw.top.text insert 0 "unique-word"
+::search::comments::Search
+check "the set's filter has no such comment" [array size ::search::comments::hits] 0
+
+# The same search without the set finds it, so the check above is about the set.
+set ::search::target_($cw) [dict create kind databases \
+    paths [list [file join $fixtures commented.si4]]]
+::search::targetChanged_ $cw
+::search::comments::Search
+check "and the database's own filter does" \
+    [expr {[array size ::search::comments::hits] == 1}] 1
+catch { destroy $cw }
 
 puts "\n== a set whose database is closed behind its back is gone =="
 # Not every close goes through File > Close: tools that open a database of their

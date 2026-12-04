@@ -81,9 +81,14 @@ proc ::searchsets::Get {id} {
     variable sets
     if {![dict exists $sets $id]} { return "" }
     set rec [dict get $sets $id]
-    if {[dict exists $rec ids] && ![::searchsets::Alive [dict get $rec ids]]} {
-        ::searchsets::Close $id
-        return ""
+    if {[dict exists $rec ids]} {
+        set stale [::searchsets::Stale [dict get $rec ids]]
+        if {[llength $stale]} {
+            # The stale slots may already belong to other databases: their
+            # filters are not ours to release. The rest still are.
+            ::searchsets::Close $id $stale
+            return ""
+        }
     }
     return $rec
 }
@@ -94,10 +99,19 @@ proc ::searchsets::Get {id} {
 #   can hold a set across that, so this is checked wherever a set is used rather
 #   than trusted to the paths that close a database.
 proc ::searchsets::Alive {ids} {
+    return [expr {![llength [::searchsets::Stale $ids]]}]
+}
+
+# ::searchsets::Stale ids
+#   The handles that no longer name the database they did when the set was made:
+#   their slot has been handed to something else, so the set cannot act on them.
+proc ::searchsets::Stale {ids} {
+    set stale {}
     foreach {base path} $ids {
-        if {[::dbselect::HandleForPath $path] != $base} { return 0 }
+        if {[catch {::dbselect::HandleForPath $path} now]} { continue }
+        if {$now != $base} { lappend stale $base }
     }
-    return 1
+    return $stale
 }
 
 # ::searchsets::Sources id
@@ -128,14 +142,14 @@ proc ::searchsets::Games {id} {
 #   Forget the set and give its filters back. `skipBase` names a database whose
 #   filter must not be released: it has been closed, so the handle no longer
 #   means the database the filter belongs to.
-proc ::searchsets::Close {id {skipBase ""}} {
+proc ::searchsets::Close {id {skipBases {}}} {
     variable sets
     if {![dict exists $sets $id]} { return }
     set sources [dict get $sets $id sources]
     dict unset sets $id
     foreach src $sources {
         lassign $src base filter
-        if {$skipBase ne "" && $base == $skipBase} { continue }
+        if {[lsearch -exact $skipBases $base] >= 0} { continue }
         catch { sc_filter release $base $filter }
     }
     ::notify::SearchSetsChanged
@@ -151,7 +165,7 @@ proc ::searchsets::BaseClosed {base} {
     foreach id [::searchsets::List] {
         foreach src [::searchsets::Sources $id] {
             if {[lindex $src 0] == $base} {
-                ::searchsets::Close $id $base
+                ::searchsets::Close $id [list $base]
                 break
             }
         }

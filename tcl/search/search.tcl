@@ -635,11 +635,23 @@ proc ::search::runAllHits_ {w optionsCmd args} {
     return [list $hits $searched $failed]
   }
 
+  # A read-only search scans the games of a filter, so a window refining a set
+  # scans the set's own filters, in the set's own databases - the same rule the
+  # filter-writing searches follow, and for the same reason: the database's
+  # filter holds games the set never found.
+  set setId [::search::targetSet_ $w]
+  set databases [::search::withinSet_ $w $databases]
+  if {![llength $databases]} {
+    return [list $hits $searched $failed]
+  }
+
   ::search::progress_ $w show
   try {
     if {[llength $databases] > 1} {
       set skipped [::search::eachDatabase_ $w $databases db {
-        set found [sc_filter search $db dbfilter {*}$options]
+        set src [::search::srcFilter_ $w $db]
+        if {$src eq ""} { continue }
+        set found [sc_filter search $db $src {*}$options]
         foreach hit [::search::chunk_ $found $o(-width)] {
           lappend hits [list $db {*}$hit]
         }
@@ -647,7 +659,8 @@ proc ::search::runAllHits_ {w optionsCmd args} {
       }]
     } else {
       set dbase [lindex $databases 0]
-      set found [sc_filter search $dbase dbfilter {*}$options]
+      set src [::search::srcFilter_ $w $dbase]
+      set found [sc_filter search $dbase $src {*}$options]
       foreach hit [::search::chunk_ $found $o(-width)] {
         lappend hits [list $dbase {*}$hit]
       }
