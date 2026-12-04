@@ -1065,6 +1065,14 @@ proc configure_style {} {
   # option database, so they kept Tk's white default in a dark theme: the engine
   # window's stored-evaluation pane stayed white in every dark theme. Drive them
   # from the theme the same way the menus and the combobox popdown above are.
+  # The selected theme's own option entries go in first: everything below —
+  # the colours applied to existing widgets, and the test for whether they
+  # changed — asks the option database what a widget created now would get.
+  set themeOpts [lsearch -all -inline -exact -index 0 $::themeOptions [ttk::style theme use]]
+  foreach elem $themeOpts {
+    option add [lindex $elem 1] [lindex $elem 2]
+  }
+
   set fieldBg [ttk::style lookup . -fieldbackground "" white]
   set textFg [ttk::style lookup . -foreground]
   option add *Text.background $fieldBg startupFile
@@ -1089,7 +1097,8 @@ proc configure_style {} {
       background $fieldBg foreground $textFg insert $textFg \
       select [ttk::style lookup . -selectbackground] \
       selectfg [ttk::style lookup . -selectforeground] \
-      ring $fieldBg ringcolor [ttk::style lookup . -selectbackground]]
+      ring $fieldBg ringcolor [ttk::style lookup . -selectbackground] \
+      themeopts $themeOpts]
   if {[dict size $::themeClassicColors] > 0 && $::themeClassicColors ne $classic} {
     ::themePruneManaged
     foreach _top [concat [list .] [wm stackorder .]] {
@@ -1097,7 +1106,7 @@ proc configure_style {} {
     }
   }
   set ::themeClassicColors $classic
-  unset fieldBg textFg classic
+  unset fieldBg textFg classic themeOpts
 
   # Menus are theme-painted too. configure_menus is defined after the first call
   # to this proc (at startup), which calls it directly.
@@ -1108,11 +1117,6 @@ proc configure_style {} {
   ::tooltip::tooltip configure \
     -background [ttk::style lookup . -fieldbackground "" white] \
     -foreground [ttk::style lookup . -foreground]
-
-  # Add the theme's specific options
-  foreach elem [lsearch -all -inline -exact -index 0 $::themeOptions [ttk::style theme use]] {
-    option add [lindex $elem 1] [lindex $elem 2]
-  }
 
   #Load light or dark icons based on the dynamic dark theme registry
   # Skip if icons are already loaded (avoids re-creating on theme switch)

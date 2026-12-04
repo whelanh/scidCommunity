@@ -256,6 +256,38 @@ if {$menuTheme eq ""} {
         }
     }
 }
+puts "\nthe selected theme's own options reach a widget already on screen"
+# The scid themes register *Text.highlightBackground through styleOption. If the
+# repaint runs before those entries are installed it resolves the derived ring
+# instead, and the open pane disagrees with a widget created a moment later.
+# A clean profile has those themes deferred, so try each candidate and keep the
+# first whose own ring differs from the derived field colour.
+set themeCandidates [lsort -unique [concat \
+    [lsearch -all -inline -index 0 $::themeOptions *] \
+    [expr {[info exists ::deferredThemes] ? [dict keys $::deferredThemes] : {}}]]]
+set ringTheme ""
+if {[winfo exists .engineWin1.stored_eval.text]} {
+    foreach t $themeCandidates {
+        catch { ::loadDeferredTheme $t }
+        if {[catch { ttk::style theme use $t }]} continue
+        update idletasks
+        set r [option get .engineWin1.stored_eval.text highlightBackground Text]
+        if {$r ne "" && ![sameColor $r [themeColor field]]} { set ringTheme $t; break }
+    }
+}
+if {$ringTheme eq ""} {
+    puts "  skip (no theme overrides the text ring)"
+} elseif {![winfo exists .engineWin1.stored_eval.text]} {
+    puts "  skip (this layout opens no engine window)"
+} else {
+    update idletasks
+    set pane .engineWin1.stored_eval.text
+    lassign [probeText] _rb _rf _ri freshRing _rs
+    check "an open text widget takes the theme's own ring" \
+        [sameColor [$pane cget -highlightbackground] $freshRing] \
+        "open '[$pane cget -highlightbackground]' fresh '$freshRing' after $ringTheme"
+}
+
 catch { destroy .themeGuardMenu }
 catch { destroy .themeGuardReport }
 catch { ttk::style theme use $before }

@@ -697,6 +697,8 @@ namespace eval opening {
     
     ttk::frame $w.ft
     text $w.ft.text -height 10 -width 40 -wrap word -background white
+    # The report is a printed page: white in every theme, not the theme's field.
+    ::themeExemptWidget $w.ft.text
     pack $w.ft.text
     pack $w.ft
     
