@@ -34,12 +34,18 @@ ch = load_checker()
 
 GOOD_ROW = "tcl-harnesses\ttclsh\ttests/tcl/alpha.tcl\tAlpha\t\t"
 GOOD_WISH = "tk-dialogs\twish\ttests/tcl/beta_tk.tcl\tBeta\t\t"
+GOOD_BOOT = "startup-smoke\tsmoke\ttests/startup_smoke.sh\tBoot\tSTARTUP_SMOKE_SECONDS=10"
 
 
 class Tree:
     """A throwaway checkout with a manifest, an ignore list and harness files."""
 
-    def __init__(self, rows, files=("tests/tcl/alpha.tcl", "tests/tcl/beta_tk.tcl"), ignore=""):
+    def __init__(self, rows, files=("tests/tcl/alpha.tcl", "tests/tcl/beta_tk.tcl"), ignore="", boot=True):
+        # a manifest with no boot row is itself a problem, so every fixture gets
+        # one unless the case is about its absence
+        if boot and "startup-smoke\t" not in rows:
+            rows = rows.rstrip("\n") + "\n" + GOOD_BOOT + "\n"
+            files = tuple(files) + ("tests/startup_smoke.sh",)
         self.dir = tempfile.TemporaryDirectory()
         root = self.dir.name
         for path in files:
@@ -78,7 +84,8 @@ class CheckHarnessManifest(unittest.TestCase):
             # a comment, ignored
             {GOOD_ROW}
             {GOOD_WISH}
-        """)
+            startup-smoke\tsmoke\ttests/startup_smoke.sh\tBoot\tSTARTUP_SMOKE_SECONDS=10
+        """, files=("tests/tcl/alpha.tcl", "tests/tcl/beta_tk.tcl", "tests/startup_smoke.sh"))
         self.assertEqual(t.check(), [])
 
     def test_unknown_job(self):
@@ -136,6 +143,14 @@ class CheckHarnessManifest(unittest.TestCase):
     def test_screen_on_a_row_whose_runner_ignores_it(self):
         t = self.tree("startup-smoke\tapp\ttests/tcl/alpha.tcl\tX\t\t800x480x24\n")
         self.assertProblem(t.check(), "only the wish rows set the display geometry")
+
+    def test_env_on_a_row_whose_runner_ignores_it(self):
+        t = self.tree("tk-dialogs\twish\ttests/tcl/beta_tk.tcl\tX\tSTARTUP_SMOKE_SECONDS=10\n")
+        self.assertProblem(t.check(), "only the smoke row sets STARTUP_SMOKE_SECONDS")
+
+    def test_missing_boot_row(self):
+        t = self.tree(f"{GOOD_ROW}\n{GOOD_WISH}\n", boot=False)
+        self.assertProblem(t.check(), "no row boots tests/startup_smoke.sh")
 
     def test_extra_columns_are_rejected(self):
         t = self.tree(

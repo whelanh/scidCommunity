@@ -543,6 +543,7 @@ jobs:
           set -u
           BIN="$PWD/AppDir/usr/bin/scidCommunity"
           fail=0
+          boot_ran=0
           # Tab is IFS whitespace, so `read` would collapse an empty field
           # between two tabs; awk pads each row to six fields and joins them
           # with a delimiter that is not whitespace.
@@ -588,6 +589,9 @@ jobs:
               fail=1
               continue
             fi
+            if [ "$interp" = smoke ]; then
+              boot_ran=1
+            fi
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
               case "$env" in
@@ -612,6 +616,10 @@ jobs:
             fi
             echo "::endgroup::"
           done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = NF < 6 ? 6 : NF; print }' tests/ci/harnesses.tsv)
+          if [ "$boot_ran" != 1 ]; then
+            echo "::error file=tests/ci/harnesses.tsv::no smoke row ran, so the app boot is not tested"
+            fail=1
+          fi
           exit $fail
 
       # ---- what each startup-smoke harness guards ----
@@ -820,6 +828,7 @@ jobs:
           while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             [ "$interp" = tclsh ] || continue
+            [ "$job" = tcl-harnesses ] || continue
             case "$path" in
               /*|*..*)
                 echo "::error file=tests/ci/harnesses.tsv::$path must be a relative path with no .. component"
@@ -863,6 +872,7 @@ jobs:
           while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
             [ "$interp" = wish ] || continue
+            [ "$job" = tk-dialogs ] || continue
             case "$path" in
               /*|*..*)
                 echo "::error file=tests/ci/harnesses.tsv::$path must be a relative path with no .. component"
@@ -903,11 +913,13 @@ jobs:
           BIN="$PWD/AppDir/usr/bin/scidCommunity"
           fail=0
           ran=0
+          boot_ran=0
           # Tab is IFS whitespace, so `read` would collapse an empty field
           # between two tabs; awk pads each row to six fields and joins them
           # with a delimiter that is not whitespace.
           while IFS=$'\x01' read -r job interp path label env screen; do
             case "$job" in '#'*|'') continue ;; esac
+            [ "$job" = startup-smoke ] || continue
             case "$interp" in
               smoke)
                 if [ "$path" != tests/startup_smoke.sh ]; then
@@ -939,6 +951,9 @@ jobs:
                 ;;
             esac
             ran=$((ran + 1))
+            if [ "$interp" = smoke ]; then
+              boot_ran=1
+            fi
             echo "::group::$label ($path)"
             if [ -n "${env:-}" ]; then
               case "$env" in
@@ -966,4 +981,8 @@ jobs:
             echo "::endgroup::"
           done < <(awk -F'\t' 'BEGIN { OFS = "\x01" } /^#/ || NF == 0 { next } { NF = NF < 6 ? 6 : NF; print }' tests/ci/harnesses.tsv)
           test "$ran" -gt 0 || { echo "::error::no boot or binary rows in tests/ci/harnesses.tsv"; fail=1; }
+          if [ "$boot_ran" != 1 ]; then
+            echo "::error file=tests/ci/harnesses.tsv::no smoke row ran, so the app boot is not tested"
+            fail=1
+          fi
           exit $fail

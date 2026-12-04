@@ -151,7 +151,12 @@ def check(root: str = ".") -> list[str]:
                 f'{number}: names path "{path}"; {job} runs a .tcl under {where}'
             )
             continue
-        if env:
+        if env and interp != "smoke":
+            problems.append(
+                f'{number}: has env "{env}" on a {interp} row; only the smoke '
+                "row sets STARTUP_SMOKE_SECONDS"
+            )
+        elif env:
             match = ENV_RE.match(env)
             if not match:
                 problems.append(
@@ -181,6 +186,11 @@ def check(root: str = ".") -> list[str]:
                 f'{number}: names path "{path}", which does not exist'
             )
         listed.add(path)
+
+    if BOOT not in listed:
+        problems.append(
+            f"no row boots {BOOT}: without it nothing checks that the app starts"
+        )
 
     for tree in TREES:
         directory = os.path.join(root, tree)
