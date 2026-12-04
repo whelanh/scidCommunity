@@ -245,12 +245,13 @@ menuText b ToolsExpFilterHTML "HTML ফাইলে ফিল্টার রপ
 menuText b ToolsExpFilterHTMLJS "HTML এবং JavaScript ফাইলে ফিল্টার রপ্তানি করুন..." 17 {একটি HTML এবং JavaScript ফাইলে সমস্ত ফিল্টার করা গেম লিখুন}
 menuText b ToolsExpFilterRTF "RTF ফাইলে ফিল্টার রপ্তানি করুন..." 17 \
   {সমস্ত ফিল্টার করা গেমগুলিকে মন্তব্য বিন্যাস সংরক্ষণ করে একটি RTF ফাইলে লিখুন}
+menuText b ToolsExpFilterCB "চেসবেসে ফিল্টার রপ্তানি করুন..." 17 \
+  {একটি নতুন চেসবেস ডাটাবেসে সমস্ত ফিল্টার করা গেমগুলি লিখুন৷}
 menuText b ToolsImportOne "একটি PGN গেম আমদানি করুন..." 0 \
   {PGN পাঠ্য থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsImportFile "PGN ফাইল থেকে গেম ইম্পোর্ট করুন..." 7 {PGN ফাইল(গুলি) থেকে গেম ইম্পোর্ট করুন}
-# ====== TODO To be translated ======
-menuText b ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText b ToolsImportExportFolder "ডাটাবেসের একটি ফোল্ডার আমদানি/রপ্তানি..." 0 \
+  {একটি ফোল্ডারের প্রতিটি PGN এবং ChessBase ফাইলকে একটি Scid ডাটাবেসে পরিণত করুন, অথবা প্রতিটি Scid ডাটাবেসকে একটি ChessBase এ পরিণত করুন}
 menuText b FileImportRTF "RTF গেম আমদানি করুন..." 0 \
   {scidCommunity দ্বারা তৈরি একটি RTF ফাইল থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsStartEngine1 "স্টার্ট ইঞ্জিন ১" 13  {স্টার্ট ইঞ্জিন ১}
@@ -1645,18 +1646,18 @@ translate b DBSelectFailedOpen {%s ডেটাবেস(গুলি) খোল
 # ====== TODO To be translated ======
 translate b DBSelectSets {সেট}
 # ====== TODO To be translated ======
-translate b DBSelectSetsHint {একটি সেট হল বিভিন্ন ডাটাবেসের উপর অনুসন্ধানের ফলাফল। এটি পরিমার্জিত করতে একটি ভিতরে আবার অনুসন্ধান করুন.}
+translate b DBSelectSetsHint {একটি সেট হল বিভিন্ন ডাটাবেসের উপর অনুসন্ধানের ফলাফল। এটি পরিমার্জিত করতে একটি ভিতরে আবার অনুসন্ধান করুন।}
 # ====== TODO To be translated ======
 translate b DBSelectSet {সেট}
 # ====== TODO To be translated ======
-translate b DBSelectSetUse {এই সেট অনুসন্ধান করুন}
+translate b DBSelectSetUse {এই অনুসন্ধান করুন}
 # ====== TODO To be translated ======
 translate b DBSelectSetClose {বন্ধ সেট}
 translate b DBSelectManyNewFilter {একাধিক ডাটাবেসের অনুসন্ধান একটি গেম তালিকা পূরণ করতে পারে না: একটি নতুন তালিকার জন্য একটি ডাটাবেস চয়ন করুন বা প্রতিটি ডাটাবেসের নিজস্ব ফিল্টারে অনুসন্ধান করুন।}
 # ====== TODO To be translated ======
-translate b MergedListTitle {একত্রিত খেলা তালিকা}
+translate b MergedListTitle {একত্রিত খেলা}
 # ====== TODO To be translated ======
-translate b MergedPrev {আগের পৃষ্ঠা}
+translate b MergedPrev {তৃতীয় পাতা}
 # ====== TODO To be translated ======
 translate b MergedNext {পরবর্তী পৃষ্ঠা}
 # ====== TODO To be translated ======
@@ -1664,9 +1665,9 @@ translate b MergedStatus {%s ডাটাবেস, %s গেমস; দেখ�
 # ====== TODO To be translated ======
 translate b Number {সংখ্যা}
 # ====== TODO To be translated ======
-translate b MergedCopyPgn {PGN হিসেবে গেম কপি করুন}
+translate b MergedCopyPgn {PGN হিসাবে গেম কপি করুন}
 # ====== TODO To be translated ======
-translate b MergedOneList {ডিফল্টরূপে একটি তালিকা}
+translate b MergedOneList {ডিফল্ট একটি তালিকা}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
 translate b DBPresetHint {নির্বাচিত ডাটাবেস থেকে প্রিফিল করা হয়েছে; একই সেটে দ্বিতীয় প্রিসেট সংরক্ষণ করতে নাম সম্পাদনা করুন।}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}
@@ -2389,8 +2390,12 @@ translate b ImportingFiles {PGN ফাইল আমদানি করা হচ
 translate b ImportingFrom {থেকে আমদানি করা হচ্ছে}
 translate b ImportingIn {গেম ইম্পোর্ট করুন}
 translate b ChessBaseDatabases {চেসবেস ডাটাবেস}
-# ====== TODO To be translated ======
-translate b ImportExportFolderTitle {Import or Export Databases}
+translate b ExportToChessBase {ChessBase এ রপ্তানি করুন}
+translate b ChessBaseExportNote {2CBH বিন্যাসে একটি ChessBase ডাটাবেস তৈরি করে, যা ChessBase 17 (2022) এবং পরবর্তীতে খোলে।}
+translate b ExportingTo {রপ্তানি করা হচ্ছে}
+translate b Exported {রপ্তানি হয়েছে}
+translate b ExportLeftOut {বাদ দিলে, ChessBase এগুলি সংরক্ষণ করতে পারে না: %d ট্যাগ, %d অতিরিক্ত NAG, %d বর্গক্ষেত্র বা তীরগুলি সবুজ, হলুদ বা লাল নয়।}
+translate b ImportExportFolderTitle {ডাটাবেস আমদানি বা রপ্তানি করুন}
 translate b SourceFolder {উৎস ফোল্ডার:}
 translate b DestinationFolder {গন্তব্য ফোল্ডার:}
 translate b KeepFolderStructure {ফোল্ডার গঠন রাখুন}
@@ -2398,6 +2403,9 @@ translate b KeepFolderStructureHelp {উৎসের প্রতিটি স�
 translate b AllInOneFolder {সব এক ফোল্ডারে}
 translate b AllInOneFolderHelp {প্রতিটি ডাটাবেস সরাসরি গন্তব্য ফোল্ডারে যায়; বারবার নাম পাওয়া যায় _2, _3...}
 translate b ConvertFolderNote {প্রতিটি .pgn, .2cbh এবং .cbh ফাইল, সাবফোল্ডার অন্তর্ভুক্ত, একটি নতুন Scid ডাটাবেসে পরিণত হয় (.si5)৷ ইতিমধ্যেই গন্তব্যে থাকা ডাটাবেসগুলি অপরিবর্তিত রয়েছে৷}
+translate b FolderImport {আমদানি: PGN এবং ChessBase ফাইলগুলি Scid ডাটাবেসে পরিণত হয়}
+translate b FolderExport {রপ্তানি: Scid ডাটাবেস চেসবেস ডাটাবেসে পরিণত হয় (2CBH)}
+translate b ExportFolderNote {প্রতিটি Scid ডাটাবেস (.si5), সাবফোল্ডার অন্তর্ভুক্ত, একটি নতুন ChessBase ডাটাবেস (.2cbh) হয়ে যায়। ইতিমধ্যেই গন্তব্যে থাকা ডাটাবেসগুলি অপরিবর্তিত রয়েছে৷}
 translate b Convert {রূপান্তর করুন}
 translate b ChooseBothFolders {একটি বিদ্যমান উত্স ফোল্ডার এবং একটি বিদ্যমান গন্তব্য ফোল্ডার চয়ন করুন৷}
 translate b AlreadyExistsSkipped {বাদ দেওয়া হয়েছে, ইতিমধ্যেই আছে}

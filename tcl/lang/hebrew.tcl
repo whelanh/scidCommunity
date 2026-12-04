@@ -246,12 +246,13 @@ menuText V ToolsExpFilterHTML "ייצוא מסנן לקובץ HTML..." 17 \
 menuText V ToolsExpFilterHTMLJS "ייצוא מסנן לקובץ HTML ו-JavaScript..." 17 {כתוב את כל המשחקים המסוננים לקובץ HTML ו-JavaScript}
 menuText V ToolsExpFilterRTF "ייצוא מסנן לקובץ RTF..." 17 \
   {כתוב את כל המשחקים המסוננים לקובץ RTF המשמר את עיצוב ההערות}
+menuText V ToolsExpFilterCB "ייצוא מסנן ל-ChessBase..." 17 \
+  {כתוב את כל המשחקים המסוננים למסד נתונים חדש של ChessBase}
 menuText V ToolsImportOne "ייבוא משחק PGN אחד..." 0 \
   {ייבא משחק מטקסט PGN}
 menuText V ToolsImportFile "ייבוא משחקים מקבצי PGN..." 7 {ייבוא משחקים מקבצי PGN}
-# ====== TODO To be translated ======
-menuText V ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText V ToolsImportExportFolder "ייבוא/ייצוא תיקיית מסדי נתונים..." 0 \
+  {הפוך כל קובץ PGN ו-ChessBase בתיקייה למסד נתונים של Scid, או כל מסד נתונים של Scid ל-ChessBase}
 menuText V FileImportRTF "ייבוא ​​משחק RTF..." 0 \
   {ייבא משחק מקובץ RTF שנוצר על ידי scidCommunity}
 menuText V ToolsStartEngine1 "הפעל מנוע 1" 13  {הפעל מנוע 1}
@@ -1646,7 +1647,7 @@ translate V DBSelectFailedOpen {לא ניתן היה לפתוח %s מסדי נת
 # ====== TODO To be translated ======
 translate V DBSelectSets {סטים}
 # ====== TODO To be translated ======
-translate V DBSelectSetsHint {קבוצה היא תוצאה של חיפוש במספר מסדי נתונים. חפש שוב בתוך אחד כדי לחדד אותו.}
+translate V DBSelectSetsHint {היא תוצאה של מסדי נתונים. חפש שוב בתוך אחד כדי לחדד אותו.}
 # ====== TODO To be translated ======
 translate V DBSelectSet {מַעֲרֶכֶת}
 # ====== TODO To be translated ======
@@ -1655,7 +1656,7 @@ translate V DBSelectSetUse {חפש בסט הזה}
 translate V DBSelectSetClose {סט סגור}
 translate V DBSelectManyNewFilter {חיפוש במספר מסדי נתונים לא יכול למלא רשימת משחק אחת: בחר מסד נתונים אחד לרשימה חדשה, או חפש במסנן משלו של כל מסד נתונים.}
 # ====== TODO To be translated ======
-translate V MergedListTitle {רשימת משחקים ממוזגת}
+translate V MergedListTitle {רשימת משחקים מתחם}
 # ====== TODO To be translated ======
 translate V MergedPrev {העמוד הקודם}
 # ====== TODO To be translated ======
@@ -1663,7 +1664,7 @@ translate V MergedNext {העמוד הבא}
 # ====== TODO To be translated ======
 translate V MergedStatus {%s מסדי נתונים, %s משחקים; מציג %s}
 # ====== TODO To be translated ======
-translate V Number {מִספָּר}
+translate V Number {מִספָּר}
 # ====== TODO To be translated ======
 translate V MergedCopyPgn {העתק משחקים בתור PGN}
 # ====== TODO To be translated ======
@@ -2390,8 +2391,12 @@ translate V ImportingFiles {ייבוא קבצי PGN פנימה}
 translate V ImportingFrom {מייבא מ}
 translate V ImportingIn {ייבא משחקים פנימה}
 translate V ChessBaseDatabases {מסדי נתונים של ChessBase}
-# ====== TODO To be translated ======
-translate V ImportExportFolderTitle {Import or Export Databases}
+translate V ExportToChessBase {ייצוא ל-ChessBase}
+translate V ChessBaseExportNote {יוצר מסד נתונים של ChessBase בפורמט 2CBH, שנפתח ב-ChessBase 17 (2022) ואילך.}
+translate V ExportingTo {מייצא ל}
+translate V Exported {מְיוּצָא}
+translate V ExportLeftOut {בחוץ, ChessBase לא יכולה לאחסן אותם: %d תגים, %d NAGs מיותרים, %d ריבועים או חיצים שאינם ירוקים, צהובים או אדומים.}
+translate V ImportExportFolderTitle {ייבוא ​​או ייצוא מסדי נתונים}
 translate V SourceFolder {תיקיית מקור:}
 translate V DestinationFolder {תיקיית יעד:}
 translate V KeepFolderStructure {שמור על מבנה התיקיות}
@@ -2399,6 +2404,9 @@ translate V KeepFolderStructureHelp {כל תיקיית משנה של המקור 
 translate V AllInOneFolder {הכל בתיקייה אחת}
 translate V AllInOneFolderHelp {כל מסד נתונים נכנס ישירות לתיקיית היעד; שמות חוזרים ונשנים מקבלים _2, _3...}
 translate V ConvertFolderNote {כל קובץ .pgn, .2cbh ו-.cbh, כולל תיקיות משנה, הופך למסד נתונים חדש של Scid (.si5). מסדי נתונים שכבר נמצאים ביעד נותרים ללא נגיעה.}
+translate V FolderImport {ייבוא: קבצי PGN ו-ChessBase הופכים לבסיסי נתונים Scid}
+translate V FolderExport {ייצוא: מסדי נתונים של Scid הופכים למסד נתונים של ChessBase (2CBH)}
+translate V ExportFolderNote {כל מסד נתונים של Scid (.si5), כולל תיקיות משנה, הופך למסד נתונים חדש של ChessBase (.2cbh). מסדי נתונים שכבר נמצאים ביעד נותרים ללא נגיעה.}
 translate V Convert {לְהַמִיר}
 translate V ChooseBothFolders {בחר תיקיית מקור קיימת ותיקיית יעד קיימת.}
 translate V AlreadyExistsSkipped {דילג, כבר קיים}

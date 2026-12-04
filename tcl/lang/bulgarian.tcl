@@ -286,12 +286,13 @@ menuText g ToolsExpFilterHTML "Експортиране на филтър в HTM
 menuText g ToolsExpFilterHTMLJS "Експортиране на филтър в HTML и JavaScript файл..." 17 {Запишете всички филтрирани игри в HTML и JavaScript файл}
 menuText g ToolsExpFilterRTF "Експортиране на филтър към RTF файл..." 17 \
   {Запишете всички филтрирани игри в RTF файл, запазвайки форматирането на коментарите}
+menuText g ToolsExpFilterCB "Експортиране на филтър към ChessBase..." 17 \
+  {Запишете всички филтрирани игри в нова база данни на ChessBase}
 menuText g ToolsImportOne "Импортиране на една PGN игра..." 0 \
   {Импортирайте игра от PGN текст}
 menuText g ToolsImportFile "Импортиране на игри от PGN файлове..." 7 {Импортиране на игри от PGN файл(ове)}
-# ====== TODO To be translated ======
-menuText g ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText g ToolsImportExportFolder "Импортиране/експортиране на папка с бази данни..." 0 \
+  {Превърнете всеки PGN и ChessBase файл в папка в Scid база данни или всяка Scid база данни в ChessBase}
 menuText g FileImportRTF "Импортиране на RTF игра..." 0 \
   {Импортирайте игра от RTF файл, създаден от scidCommunity}
 menuText g ToolsStartEngine1 "Стартирайте двигател 1" 13  {Стартирайте двигател 1}
@@ -2430,8 +2431,12 @@ translate g ImportingFiles {Импортиране на PGN файлове}
 translate g ImportingFrom {Импортиране от}
 translate g ImportingIn {Импортиране на игри в}
 translate g ChessBaseDatabases {Бази данни на ChessBase}
-# ====== TODO To be translated ======
-translate g ImportExportFolderTitle {Import or Export Databases}
+translate g ExportToChessBase {Експортиране към ChessBase}
+translate g ChessBaseExportNote {Създава база данни на ChessBase във формат 2CBH, която се отваря в ChessBase 17 (2022) и по-нови версии.}
+translate g ExportingTo {Експортиране към}
+translate g Exported {Изнесени}
+translate g ExportLeftOut {Изоставени, ChessBase не може да ги съхранява: %d етикети, %d допълнителни NAG, %d квадратчета или стрелки, които не са зелени, жълти или червени.}
+translate g ImportExportFolderTitle {Импортиране или експортиране на бази данни}
 translate g SourceFolder {Папка източник:}
 translate g DestinationFolder {Целева папка:}
 translate g KeepFolderStructure {Запазете структурата на папките}
@@ -2439,6 +2444,9 @@ translate g KeepFolderStructureHelp {Всяка подпапка на източ
 translate g AllInOneFolder {Всичко в една папка}
 translate g AllInOneFolderHelp {Всяка база данни отива направо в целевата папка; повтарящите се имена получават _2, _3...}
 translate g ConvertFolderNote {Всеки файл .pgn, .2cbh и .cbh, включително подпапки, се превръща в нова база данни Scid (.si5). Базите данни, които вече са в дестинацията, остават недокоснати.}
+translate g FolderImport {Импортиране: PGN и ChessBase файловете стават Scid бази данни}
+translate g FolderExport {Експортиране: базите данни Scid стават бази данни ChessBase (2CBH)}
+translate g ExportFolderNote {Всяка база данни на Scid (.si5), включително подпапки, се превръща в нова база данни на ChessBase (.2cbh). Базите данни, които вече са в дестинацията, остават недокоснати.}
 translate g Convert {Преобразуване}
 translate g ChooseBothFolders {Изберете съществуваща изходна папка и съществуваща целева папка.}
 translate g AlreadyExistsSkipped {пропуснато, вече съществува}

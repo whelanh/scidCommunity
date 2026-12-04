@@ -263,13 +263,14 @@ menuText K ToolsExpFilterHTML "Exportar filtre a un arxiu HTML..." 29 \
 menuText K ToolsExpFilterHTMLJS "Exportar filtre a un arxiu HTML i JavaScript..." 17 {Escriu totes les partides filtrades a un arxiu HTML i JavaScript}  
 menuText K ToolsExpFilterRTF "Exporta el filtre a un fitxer RTF..." 17 \
   {Escriu tots els jocs filtrats en un fitxer RTF conservant el format dels comentaris}
+menuText K ToolsExpFilterCB "Exporta el filtre a ChessBase..." 17 \
+  {Escriu tots els jocs filtrats en una nova base de dades de ChessBase}
 menuText K ToolsImportOne "Importar una partida PGN..." 0 \
   {Importa una partida de un text PGN}
 menuText K ToolsImportFile "Importar un arxiu de partides PGN..." 2 \
   {Importa partides de un arxiu PGN}
-# ====== TODO To be translated ======
-menuText K ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText K ToolsImportExportFolder "Importa/exporta una carpeta de bases de dades..." 0 \
+  {Converteix cada fitxer PGN i ChessBase d'una carpeta en una base de dades Scid, o cada base de dades Scid en una de ChessBase}
 menuText K FileImportRTF "Importa el joc RTF..." 0 \
   {Importa un joc des d'un fitxer RTF creat per scidCommunity}
 menuText K ToolsStartEngine1 "Iniciar motor 1" 0  {Iniciar motor 1}
@@ -1678,7 +1679,7 @@ translate K DBSelectPicked {%s seleccionat - %s no obert}
 translate K DBSelectSearchMany {Buscant %s filtres de bases de dades.}
 translate K DBSelectFailedOpen {%s no s'han pogut obrir les bases de dades i no s'han cercat: %s}
 # ====== TODO To be translated ======
-translate K DBSelectSets {Conjunts}
+translate K DBSelectSets {Conjuncions}
 # ====== TODO To be translated ======
 translate K DBSelectSetsHint {Un conjunt és el resultat d'una cerca en diverses bases de dades. Torneu a buscar dins d'un per refinar-lo.}
 # ====== TODO To be translated ======
@@ -2433,8 +2434,12 @@ translate K ImportingFiles {Important fitxers PGN a}
 translate K ImportingFrom {Important des de}
 translate K ImportingIn {Importa partides a}
 translate K ChessBaseDatabases {Bases de dades de ChessBase}
-# ====== TODO To be translated ======
-translate K ImportExportFolderTitle {Import or Export Databases}
+translate K ExportToChessBase {Exporta a ChessBase}
+translate K ChessBaseExportNote {Crea una base de dades ChessBase en el format 2CBH, que s'obre a ChessBase 17 (2022) i posteriors.}
+translate K ExportingTo {S'està exportant a}
+translate K Exported {Exportat}
+translate K ExportLeftOut {Deixats de banda, ChessBase no els pot emmagatzemar: etiquetes %d, %d NAG addicionals, %d quadrats o fletxes no verdes, grogues o vermelles.}
+translate K ImportExportFolderTitle {Importa o exporta bases de dades}
 translate K SourceFolder {Carpeta d'origen:}
 translate K DestinationFolder {Carpeta de destinació:}
 translate K KeepFolderStructure {Manteniu l'estructura de carpetes}
@@ -2442,6 +2447,9 @@ translate K KeepFolderStructureHelp {Cada subcarpeta de la font obté la mateixa
 translate K AllInOneFolder {Tot en una carpeta}
 translate K AllInOneFolderHelp {Cada base de dades va directament a la carpeta de destinació; els noms repetits obtenen _2, _3...}
 translate K ConvertFolderNote {Cada fitxer .pgn, .2cbh i .cbh, subcarpetes incloses, es converteix en una nova base de dades Scid (.si5). Les bases de dades que ja estan a la destinació no es toquen.}
+translate K FolderImport {Importació: els fitxers PGN i ChessBase es converteixen en bases de dades Scid}
+translate K FolderExport {Exportació: les bases de dades Scid es converteixen en bases de dades ChessBase (2CBH)}
+translate K ExportFolderNote {Cada base de dades Scid (.si5), subcarpetes incloses, es converteix en una nova base de dades ChessBase (.2cbh). Les bases de dades que ja estan a la destinació no es toquen.}
 translate K Convert {Converteix}
 translate K ChooseBothFolders {Trieu una carpeta d'origen existent i una carpeta de destinació existent.}
 translate K AlreadyExistsSkipped {saltat, ja existeix}

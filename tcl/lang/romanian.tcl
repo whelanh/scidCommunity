@@ -286,12 +286,13 @@ menuText L ToolsExpFilterHTML "Exportați filtrul în fișierul HTML..." 17 \
 menuText L ToolsExpFilterHTMLJS "Exportați filtrul în fișierul HTML și JavaScript..." 17 {Scrieți toate jocurile filtrate într-un fișier HTML și JavaScript}
 menuText L ToolsExpFilterRTF "Exportați filtrul în fișierul RTF..." 17 \
   {Scrieți toate jocurile filtrate într-un fișier RTF, păstrând formatarea comentariilor}
+menuText L ToolsExpFilterCB "Exportați filtrul în ChessBase..." 17 \
+  {Scrieți toate jocurile filtrate într-o nouă bază de date ChessBase}
 menuText L ToolsImportOne "Importă un joc PGN..." 0 \
   {Importați un joc din text PGN}
 menuText L ToolsImportFile "Importați jocuri din fișiere PGN..." 7 {Importați jocuri din fișiere PGN}
-# ====== TODO To be translated ======
-menuText L ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText L ToolsImportExportFolder "Importați/Exportați un folder de baze de date..." 0 \
+  {Transformați fiecare fișier PGN și ChessBase dintr-un folder într-o bază de date Scid sau fiecare bază de date Scid într-una ChessBase}
 menuText L FileImportRTF "Import joc RTF..." 0 \
   {Importați un joc dintr-un fișier RTF creat de scidCommunity}
 menuText L ToolsStartEngine1 "Porniți motorul 1" 13  {Porniți motorul 1}
@@ -1686,7 +1687,7 @@ translate L DBSelectFailedOpen {%s bazele de date nu au putut fi deschise și nu
 # ====== TODO To be translated ======
 translate L DBSelectSets {Seturi}
 # ====== TODO To be translated ======
-translate L DBSelectSetsHint {Un set este rezultatul unei căutări în mai multe baze de date. Căutați din nou în interiorul unuia pentru a o rafina.}
+translate L DBSelectSetsHint {Un set este rezultatul unei căutări în mai multe baze de date. Căutați din nou în interiorul uneia pentru a o rafina.}
 # ====== TODO To be translated ======
 translate L DBSelectSet {Set}
 # ====== TODO To be translated ======
@@ -2430,8 +2431,12 @@ translate L ImportingFiles {Importul fișierelor PGN în}
 translate L ImportingFrom {Import de la}
 translate L ImportingIn {Importă jocuri în}
 translate L ChessBaseDatabases {baze de date ChessBase}
-# ====== TODO To be translated ======
-translate L ImportExportFolderTitle {Import or Export Databases}
+translate L ExportToChessBase {Exportați în ChessBase}
+translate L ChessBaseExportNote {Creează o bază de date ChessBase în formatul 2CBH, care se deschide în ChessBase 17 (2022) și mai târziu.}
+translate L ExportingTo {Se exportă către}
+translate L Exported {Exportat}
+translate L ExportLeftOut {Lăsat afară, ChessBase nu le poate stoca: etichete %d, %d NAG-uri suplimentare, %d pătrate sau săgeți care nu sunt verzi, galbene sau roșii.}
+translate L ImportExportFolderTitle {Importă sau exportă baze de date}
 translate L SourceFolder {Dosar sursă:}
 translate L DestinationFolder {Dosarul de destinație:}
 translate L KeepFolderStructure {Păstrați structura folderului}
@@ -2439,6 +2444,9 @@ translate L KeepFolderStructureHelp {Fiecare subfolder al sursei primește acela
 translate L AllInOneFolder {Toate într-un singur folder}
 translate L AllInOneFolderHelp {Fiecare bază de date merge direct în folderul de destinație; numele repetate primesc _2, _3...}
 translate L ConvertFolderNote {Fiecare fișier .pgn, .2cbh și .cbh, inclusiv subfolderele, devine o nouă bază de date Scid (.si5). Bazele de date aflate deja în destinație sunt lăsate neatinse.}
+translate L FolderImport {Import: fișierele PGN și ChessBase devin baze de date Scid}
+translate L FolderExport {Export: bazele de date Scid devin baze de date ChessBase (2CBH)}
+translate L ExportFolderNote {Fiecare bază de date Scid (.si5), inclusiv subfolderele, devine o nouă bază de date ChessBase (.2cbh). Bazele de date aflate deja în destinație sunt lăsate neatinse.}
 translate L Convert {Convertit}
 translate L ChooseBothFolders {Alegeți un folder sursă existent și un folder de destinație existent.}
 translate L AlreadyExistsSkipped {omis, există deja}

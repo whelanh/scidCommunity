@@ -1681,7 +1681,7 @@ translate I Number {Numero}
 # ====== TODO To be translated ======
 translate I MergedCopyPgn {Copia i giochi come PGN}
 # ====== TODO To be translated ======
-translate I MergedOneList {Un elenco per impostazione predefinita}
+translate I MergedOneList {Un elenco per l'impostazione predefinita}
 translate I DBPresetReplace {Esiste una preimpostazione con questo nome: Salva la sostituisce.}
 translate I DBPresetHint {Precompilato dai database selezionati; modificare il nome per salvare un secondo preset sullo stesso set.}
 translate I DBPresetDelete {Eliminare la preimpostazione "%s"?}

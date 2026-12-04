@@ -223,12 +223,13 @@ menuText M ToolsExpFilterHTML "导出筛选到HTML文件..." 17 \
 menuText M ToolsExpFilterHTMLJS "导出筛选到HTML和JavaScript文件..." 17 {将所有筛选的对局写入HTML和JavaScript文件}
 menuText M ToolsExpFilterRTF "将过滤器导出到 RTF 文件..." 17 \
   {将所有过滤的游戏写入保留评论格式的 RTF 文件}
+menuText M ToolsExpFilterCB "将过滤器导出到 ChessBase..." 17 \
+  {将所有过滤的游戏写入新的 ChessBase 数据库}
 menuText M ToolsImportOne "导入一个PGN对局..." 0 \
   {从PGN文本导入对局}
 menuText M ToolsImportFile "从PGN文件导入对局..." 7 {从PGN文件导入对局}
-# ====== TODO To be translated ======
-menuText M ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText M ToolsImportExportFolder "导入/导出数据库文件夹..." 0 \
+  {将文件夹中的每个 PGN 和 ChessBase 文件转换为 Scid 数据库，或将每个 Scid 数据库转换为 ChessBase}
 menuText M FileImportRTF "导入 RTF 游戏..." 0 \
   {从 scidCommunity 创建的 RTF 文件导入游戏}
 menuText M ToolsStartEngine1 "启动引擎1" 13  {启动引擎1}
@@ -1623,7 +1624,7 @@ translate M DBSelectFailedOpen {%s 数据库无法打开且未搜索：%s}
 # ====== TODO To be translated ======
 translate M DBSelectSets {套}
 # ====== TODO To be translated ======
-translate M DBSelectSetsHint {集合是对多个数据库进行搜索的结果。在其中再次搜索以完善它。}
+translate M DBSelectSetsHint {集合是对多个数据库进行搜索的结果。在其中再次搜索完善它。}
 # ====== TODO To be translated ======
 translate M DBSelectSet {放}
 # ====== TODO To be translated ======
@@ -1642,7 +1643,7 @@ translate M MergedStatus {%s 数据库、%s 游戏；显示 %s}
 # ====== TODO To be translated ======
 translate M Number {数字}
 # ====== TODO To be translated ======
-translate M MergedCopyPgn {将游戏复制为 PGN}
+translate M MergedCopyPgn {将游戏复制为PGN}
 # ====== TODO To be translated ======
 translate M MergedOneList {默认一个列表}
 translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
@@ -2367,8 +2368,12 @@ translate M ImportingFiles {将 PGN 文件导入}
 translate M ImportingFrom {导入自}
 translate M ImportingIn {导入游戏}
 translate M ChessBaseDatabases {ChesBase 数据库}
-# ====== TODO To be translated ======
-translate M ImportExportFolderTitle {Import or Export Databases}
+translate M ExportToChessBase {导出到 ChessBase}
+translate M ChessBaseExportNote {创建 2CBH 格式的 ChessBase 数据库，该数据库在 ChessBase 17 (2022) 及更高版本中打开。}
+translate M ExportingTo {导出至}
+translate M Exported {出口}
+translate M ExportLeftOut {排除在外，ChessBase 无法存储它们：%d 标签、%d 额外 NAG、%d 非绿色、黄色或红色的方块或箭头。}
+translate M ImportExportFolderTitle {导入或导出数据库}
 translate M SourceFolder {源文件夹：}
 translate M DestinationFolder {目标文件夹：}
 translate M KeepFolderStructure {保留文件夹结构}
@@ -2376,6 +2381,9 @@ translate M KeepFolderStructureHelp {源的每个子文件夹在目标中都具�
 translate M AllInOneFolder {全部在一个文件夹中}
 translate M AllInOneFolderHelp {每个数据库都直接进入目标文件夹；重复的名字得到 _2, _3...}
 translate M ConvertFolderNote {每个 .pgn、.2cbh 和 .cbh 文件（包括子文件夹）都会成为一个新的 Scid 数据库 (.si5)。目标中已存在的数据库保持不变。}
+translate M FolderImport {导入：PGN 和 ChessBase 文件成为 Scid 数据库}
+translate M FolderExport {导出：Scid 数据库成为 ChessBase 数据库 (2CBH)}
+translate M ExportFolderNote {每个 Scid 数据库 (.si5)（包括子文件夹）都会成为一个新的 ChessBase 数据库 (.2cbh)。目标中已存在的数据库保持不变。}
 translate M Convert {转变}
 translate M ChooseBothFolders {选择现有的源文件夹和现有的目标文件夹。}
 translate M AlreadyExistsSkipped {已跳过，已存在}

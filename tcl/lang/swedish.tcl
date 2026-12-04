@@ -253,13 +253,14 @@ menuText W ToolsExpFilterHTML "Exportera till HTML..." 15 \
 menuText W ToolsExpFilterHTMLJS "Exportera filtrerade till HTML och JavaScript-fil..." 17 {Spara alla filtrerade partier till en HTML och JavaScript-fil}  
 menuText W ToolsExpFilterRTF "Exportera filter till RTF-fil..." 17 \
   {Skriv alla filtrerade spel till en RTF-fil som bevarar kommentarsformateringen}
+menuText W ToolsExpFilterCB "Exportera filter till ChessBase..." 17 \
+  {Skriv alla filtrerade spel till en ny ChessBase-databas}
 menuText W ToolsImportOne "Importera ett parti i PGN-format..." 0 \
   {Importera ett parti i PGN-format}
 menuText W ToolsImportFile "Importera flera partier i PGN-format..." 16 \
   {Importera flera partier i PGN-format från en fil}
-# ====== TODO To be translated ======
-menuText W ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText W ToolsImportExportFolder "Importera/exportera en mapp med databaser..." 0 \
+  {Förvandla varje PGN- och ChessBase-fil i en mapp till en Scid-databas, eller varje Scid-databas till en ChessBase-fil}
 menuText W FileImportRTF "Importera RTF-spel..." 0 \
   {Importera ett spel från en RTF-fil skapad av scidCommunity}
 menuText W ToolsStartEngine1 "Starta schackmotor 1" 0  {Starta schackmotor 1}
@@ -1678,7 +1679,7 @@ translate W MergedPrev {Föregående sida}
 # ====== TODO To be translated ======
 translate W MergedNext {Nästa sida}
 # ====== TODO To be translated ======
-translate W MergedStatus {%s databaser, %s spel; visar %s}
+translate W MergedStatus {%s databas, %s spel; visar %s}
 # ====== TODO To be translated ======
 translate W Number {Antal}
 # ====== TODO To be translated ======
@@ -2417,8 +2418,12 @@ translate W ImportingFiles {Importera PGN-filer till}
 translate W ImportingFrom {Importerar från}
 translate W ImportingIn {Importera spel till}
 translate W ChessBaseDatabases {ChessBase databaser}
-# ====== TODO To be translated ======
-translate W ImportExportFolderTitle {Import or Export Databases}
+translate W ExportToChessBase {Exportera till ChessBase}
+translate W ChessBaseExportNote {Skapar en ChessBase-databas i 2CBH-formatet, som öppnas i ChessBase 17 (2022) och senare.}
+translate W ExportingTo {Exporterar till}
+translate W Exported {Exporterad}
+translate W ExportLeftOut {Utelämnad kan ChessBase inte lagra dem: %d taggar, %d extra NAGs, %d rutor eller pilar som inte är gröna, gula eller röda.}
+translate W ImportExportFolderTitle {Importera eller exportera databaser}
 translate W SourceFolder {Källmapp:}
 translate W DestinationFolder {Destinationsmapp:}
 translate W KeepFolderStructure {Behåll mappstrukturen}
@@ -2426,6 +2431,9 @@ translate W KeepFolderStructureHelp {Varje undermapp i källan får samma underm
 translate W AllInOneFolder {Allt i en mapp}
 translate W AllInOneFolderHelp {Varje databas går direkt in i målmappen; upprepade namn får _2, _3...}
 translate W ConvertFolderNote {Varje .pgn-, .2cbh- och .cbh-fil, inklusive undermappar, blir en ny Scid-databas (.si5). Databaser som redan finns på destinationen lämnas orörda.}
+translate W FolderImport {Import: PGN- och ChessBase-filer blir Scid-databaser}
+translate W FolderExport {Export: Scid-databaser blir ChessBase-databaser (2CBH)}
+translate W ExportFolderNote {Varje Scid-databas (.si5), inklusive undermappar, blir en ny ChessBase-databas (.2cbh). Databaser som redan finns på destinationen lämnas orörda.}
 translate W Convert {Konvertera}
 translate W ChooseBothFolders {Välj en befintlig källmapp och en befintlig målmapp.}
 translate W AlreadyExistsSkipped {hoppade över, finns redan}

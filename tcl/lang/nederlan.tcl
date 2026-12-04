@@ -269,13 +269,14 @@ menuText N ToolsExpFilterHTML "Filter in HTML-formaat exporteren..." 10 \
 menuText N ToolsExpFilterHTMLJS "Exporteer Filter naar HTML en JavaScript Bestand..." 17 {Schrijf alle gefilterde partijen naar een HTML en JavaScript bestand}  
 menuText N ToolsExpFilterRTF "Filter exporteren naar RTF-bestand..." 17 \
   {Schrijf alle gefilterde games naar een RTF-bestand met behoud van de commentaaropmaak}
+menuText N ToolsExpFilterCB "Filter exporteren naar ChessBase..." 17 \
+  {Schrijf alle gefilterde partijen naar een nieuwe ChessBase-database}
 menuText N ToolsImportOne "Een PGN partij importeren..." 4 \
   {Importeer PGN partij}
 menuText N ToolsImportFile "PGN database importeren..." 4 \
   {Importeer PGN bestand}
-# ====== TODO To be translated ======
-menuText N ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText N ToolsImportExportFolder "Een map met databases importeren/exporteren..." 0 \
+  {Verander elk PGN- en ChessBase-bestand in een map in een Scid-database, of elke Scid-database in een ChessBase-database}
 menuText N FileImportRTF "RTF-game importeren..." 0 \
   {Importeer een game vanuit een RTF-bestand gemaakt door scidCommunity}
 menuText N ToolsStartEngine1 "Start engine 1" 0  {Start engine 1}
@@ -1680,7 +1681,7 @@ translate N DBSelectPicked {%s geselecteerd — %s niet geopend}
 translate N DBSelectSearchMany {Zoeken in de filters van %s-databases.}
 translate N DBSelectFailedOpen {%s database(s) konden niet worden geopend en werden niet doorzocht: %s}
 # ====== TODO To be translated ======
-translate N DBSelectSets {Stelt in}
+translate N DBSelectSets {Stel in}
 # ====== TODO To be translated ======
 translate N DBSelectSetsHint {Een set is het resultaat van een zoektocht in meerdere databases. Zoek opnieuw in één om het te verfijnen.}
 # ====== TODO To be translated ======
@@ -1688,7 +1689,7 @@ translate N DBSelectSet {Set}
 # ====== TODO To be translated ======
 translate N DBSelectSetUse {Zoek deze set}
 # ====== TODO To be translated ======
-translate N DBSelectSetClose {Sluit set}
+translate N DBSelectSetClose {Sluitset}
 translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
 # ====== TODO To be translated ======
 translate N MergedListTitle {Samengevoegde spellijst}
@@ -1701,7 +1702,7 @@ translate N MergedStatus {%s databases, %s spellen; toont %s}
 # ====== TODO To be translated ======
 translate N Number {Nummer}
 # ====== TODO To be translated ======
-translate N MergedCopyPgn {Kopieer games als PGN}
+translate N MergedCopyPgn {Kopieerspellen als PGN}
 # ====== TODO To be translated ======
 translate N MergedOneList {Standaard één lijst}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
@@ -2436,8 +2437,12 @@ translate N ImportingFiles {PGN-bestanden importeren in}
 translate N ImportingFrom {Importeren van}
 translate N ImportingIn {Games importeren}
 translate N ChessBaseDatabases {ChessBase-databases}
-# ====== TODO To be translated ======
-translate N ImportExportFolderTitle {Import or Export Databases}
+translate N ExportToChessBase {Exporteren naar ChessBase}
+translate N ChessBaseExportNote {Creëert een ChessBase-database in het 2CBH-formaat, die wordt geopend in ChessBase 17 (2022) en later.}
+translate N ExportingTo {Exporteren naar}
+translate N Exported {Geëxporteerd}
+translate N ExportLeftOut {Als we dit buiten beschouwing laten, kan ChessBase ze niet opslaan: %d tags, %d extra NAGs, %d vierkanten of pijlen die niet groen, geel of rood zijn.}
+translate N ImportExportFolderTitle {Databases importeren of exporteren}
 translate N SourceFolder {Bronmap:}
 translate N DestinationFolder {Bestemmingsmap:}
 translate N KeepFolderStructure {Behoud de mappenstructuur}
@@ -2445,6 +2450,9 @@ translate N KeepFolderStructureHelp {Elke submap van de bron krijgt dezelfde sub
 translate N AllInOneFolder {Alles in één map}
 translate N AllInOneFolderHelp {Elke database gaat rechtstreeks naar de doelmap; herhaalde namen krijgen _2, _3...}
 translate N ConvertFolderNote {Elk .pgn-, .2cbh- en .cbh-bestand, inclusief submappen, wordt een nieuwe Scid-database (.si5). Databases die zich al op de bestemming bevinden, blijven onaangeroerd.}
+translate N FolderImport {Importeren: PGN- en ChessBase-bestanden worden Scid-databases}
+translate N FolderExport {Exporteren: Scid-databases worden ChessBase-databases (2CBH)}
+translate N ExportFolderNote {Elke Scid-database (.si5), inclusief submappen, wordt een nieuwe ChessBase-database (.2cbh). Databases die zich al op de bestemming bevinden, blijven onaangeroerd.}
 translate N Convert {Overzetten}
 translate N ChooseBothFolders {Kies een bestaande bronmap en een bestaande doelmap.}
 translate N AlreadyExistsSkipped {overgeslagen, bestaat al}

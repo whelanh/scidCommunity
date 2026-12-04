@@ -251,13 +251,14 @@ menuText B ToolsExpFilterHTML "Exporta jogos filtrados - HTML..." 17 \
 menuText B ToolsExpFilterHTMLJS "Exporta filtro para arquivo HTML e JavaScript..." 17 {Escreve todos os jogos filtrados para um arquivo HTML e JavaScript}  
 menuText B ToolsExpFilterRTF "Exportar filtro para arquivo RTF..." 17 \
   {Grave todos os jogos filtrados em um arquivo RTF preservando a formatação dos comentários}
+menuText B ToolsExpFilterCB "Exportar filtro para ChessBase..." 17 \
+  {Grave todos os jogos filtrados em um novo banco de dados ChessBase}
 menuText B ToolsImportOne "Importa PGN texto..." 0 \
   {Importa jogo de um texto em PGN}
 menuText B ToolsImportFile "Importa arquivo de jogos PGN..." 7 \
   {Importa jogos de um arquivo PGN}
-# ====== TODO To be translated ======
-menuText B ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText B ToolsImportExportFolder "Importar/Exportar uma pasta de bancos de dados..." 0 \
+  {Transforme cada arquivo PGN e ChessBase em uma pasta em um banco de dados Scid, ou cada banco de dados Scid em um ChessBase}
 menuText B FileImportRTF "Importar jogo RTF..." 0 \
   {Importe um jogo de um arquivo RTF criado por scidCommunity}
 menuText B ToolsStartEngine1 "Iniciar motor 1" 0  {Inicia engine 1}
@@ -1665,7 +1666,7 @@ translate B DBSelectFailedOpen {%s banco(s) de dados não puderam ser abertos e 
 # ====== TODO To be translated ======
 translate B DBSelectSets {Conjuntos}
 # ====== TODO To be translated ======
-translate B DBSelectSetsHint {Um conjunto é o resultado de uma pesquisa em diversas bases de dados. Pesquise novamente dentro de um para refiná-lo.}
+translate B DBSelectSetsHint {Um conjunto é o resultado de uma pesquisa em diversas bases de dados. Execute novamente dentro de um para refina-lo.}
 # ====== TODO To be translated ======
 translate B DBSelectSet {Definir}
 # ====== TODO To be translated ======
@@ -1684,7 +1685,7 @@ translate B MergedStatus {%s bancos de dados, %s jogos; mostrando %s}
 # ====== TODO To be translated ======
 translate B Number {Número}
 # ====== TODO To be translated ======
-translate B MergedCopyPgn {Copie jogos como PGN}
+translate B MergedCopyPgn {Copiar jogos como PGN}
 # ====== TODO To be translated ======
 translate B MergedOneList {Uma lista por padrão}
 translate B DBPresetReplace {Existe uma predefinição com este nome — Salvar a substitui.}
@@ -2419,8 +2420,12 @@ translate B ImportingFiles {Importar arquivos PGN para}
 translate B ImportingFrom {Importando de}
 translate B ImportingIn {Importar jogos para}
 translate B ChessBaseDatabases {Bancos de dados ChessBase}
-# ====== TODO To be translated ======
-translate B ImportExportFolderTitle {Import or Export Databases}
+translate B ExportToChessBase {Exportar para ChessBase}
+translate B ChessBaseExportNote {Cria um banco de dados ChessBase no formato 2CBH, que abre no ChessBase 17 (2022) e posterior.}
+translate B ExportingTo {Exportando para}
+translate B Exported {Exportado}
+translate B ExportLeftOut {Deixados de fora, o ChessBase não pode armazená-los: tags %d, %d NAGs extras, %d quadrados ou setas que não sejam verdes, amarelas ou vermelhas.}
+translate B ImportExportFolderTitle {Importar ou exportar bancos de dados}
 translate B SourceFolder {Pasta de origem:}
 translate B DestinationFolder {Pasta de destino:}
 translate B KeepFolderStructure {Mantenha a estrutura de pastas}
@@ -2428,6 +2433,9 @@ translate B KeepFolderStructureHelp {Cada subpasta da origem obtém a mesma subp
 translate B AllInOneFolder {Tudo em uma pasta}
 translate B AllInOneFolderHelp {Cada banco de dados vai direto para a pasta de destino; nomes repetidos recebem _2, _3...}
 translate B ConvertFolderNote {Cada arquivo .pgn, .2cbh e .cbh, incluindo subpastas, torna-se um novo banco de dados Scid (.si5). Os bancos de dados já no destino permanecem intactos.}
+translate B FolderImport {Importação: arquivos PGN e ChessBase tornam-se bancos de dados Scid}
+translate B FolderExport {Exportação: bancos de dados Scid tornam-se bancos de dados ChessBase (2CBH)}
+translate B ExportFolderNote {Cada banco de dados Scid (.si5), incluindo subpastas, torna-se um novo banco de dados ChessBase (.2cbh). Os bancos de dados já no destino permanecem intactos.}
 translate B Convert {Converter}
 translate B ChooseBothFolders {Escolha uma pasta de origem existente e uma pasta de destino existente.}
 translate B AlreadyExistsSkipped {ignorado, já existe}

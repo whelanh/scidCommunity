@@ -246,12 +246,13 @@ menuText Q ToolsExpFilterHTML "Експортувати фільтр у файл
 menuText Q ToolsExpFilterHTMLJS "Експортувати фільтр у файл HTML і JavaScript..." 17 {Запишіть усі відфільтровані ігри у файл HTML і JavaScript}
 menuText Q ToolsExpFilterRTF "Експортувати фільтр у файл RTF..." 17 \
   {Запишіть усі відфільтровані ігри у файл RTF із збереженням форматування коментарів}
+menuText Q ToolsExpFilterCB "Експортувати фільтр до ChessBase..." 17 \
+  {Записати всі відфільтровані ігри в нову базу даних ChessBase}
 menuText Q ToolsImportOne "Імпортувати одну гру PGN..." 0 \
   {Імпортувати гру з тексту PGN}
 menuText Q ToolsImportFile "Імпортувати ігри з файлів PGN..." 7 {Імпортувати ігри з файлів PGN}
-# ====== TODO To be translated ======
-menuText Q ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText Q ToolsImportExportFolder "Імпорт/експорт папки баз даних..." 0 \
+  {Перетворіть кожен файл PGN і ChessBase у папці на базу даних Scid або кожну базу даних Scid на базу даних ChessBase}
 menuText Q FileImportRTF "Імпорт гри RTF..." 0 \
   {Імпортуйте гру з файлу RTF, створеного scidCommunity}
 menuText Q ToolsStartEngine1 "Запустіть двигун 1" 13  {Запустіть двигун 1}
@@ -1646,7 +1647,7 @@ translate Q DBSelectFailedOpen {Базу даних %s не вдалося ві�
 # ====== TODO To be translated ======
 translate Q DBSelectSets {Набори}
 # ====== TODO To be translated ======
-translate Q DBSelectSetsHint {A set is the result of a search over several databases. Виконайте пошук знову всередині одного, щоб уточнити його.}
+translate Q DBSelectSetsHint {Набір є результатом пошуку в кількох базах даних. Виконайте пошук знову в середині одного, щоб уточнити його.}
 # ====== TODO To be translated ======
 translate Q DBSelectSet {встановити}
 # ====== TODO To be translated ======
@@ -1661,13 +1662,13 @@ translate Q MergedPrev {Попередня сторінка}
 # ====== TODO To be translated ======
 translate Q MergedNext {Наступна сторінка}
 # ====== TODO To be translated ======
-translate Q MergedStatus {%s бази даних, %s ігри; показ %s}
+translate Q MergedStatus {%s база даних, %s ігри; показ %s}
 # ====== TODO To be translated ======
 translate Q Number {Номер}
 # ====== TODO To be translated ======
 translate Q MergedCopyPgn {Копіювати ігри як PGN}
 # ====== TODO To be translated ======
-translate Q MergedOneList {Один список за замовчуванням}
+translate Q MergedOneList {Один список замовчуванням}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
 translate Q DBPresetHint {Попередньо заповнені з вибраних баз даних; відредагуйте ім’я, щоб зберегти другий стиль замість того самого набору.}
 translate Q DBPresetDelete {Видалити стиль "%s"?}
@@ -2390,8 +2391,12 @@ translate Q ImportingFiles {Імпорт файлів PGN}
 translate Q ImportingFrom {Імпорт з}
 translate Q ImportingIn {Імпортувати ігри в}
 translate Q ChessBaseDatabases {Бази даних ChessBase}
-# ====== TODO To be translated ======
-translate Q ImportExportFolderTitle {Import or Export Databases}
+translate Q ExportToChessBase {Експорт до ChessBase}
+translate Q ChessBaseExportNote {Створює базу даних ChessBase у форматі 2CBH, яка відкривається в ChessBase 17 (2022) і новіших версіях.}
+translate Q ExportingTo {Експорт до}
+translate Q Exported {Експортовано}
+translate Q ExportLeftOut {Залишені, ChessBase не може зберігати їх: %d теги, %d додаткові NAG, %d квадрати чи стрілки не зелені, жовті чи червоні.}
+translate Q ImportExportFolderTitle {Імпорт або експорт баз даних}
 translate Q SourceFolder {Вихідна папка:}
 translate Q DestinationFolder {Папка призначення:}
 translate Q KeepFolderStructure {Зберігайте структуру папок}
@@ -2399,6 +2404,9 @@ translate Q KeepFolderStructureHelp {Кожна вкладена папка дж
 translate Q AllInOneFolder {Все в одній папці}
 translate Q AllInOneFolderHelp {Кожна база даних потрапляє прямо в папку призначення; повторювані імена отримують _2, _3...}
 translate Q ConvertFolderNote {Кожен файл .pgn, .2cbh і .cbh разом із вкладеними папками стає новою базою даних Scid (.si5). Бази даних, які вже знаходяться в пункті призначення, залишаються недоторканими.}
+translate Q FolderImport {Імпорт: файли PGN і ChessBase стають базами даних Scid}
+translate Q FolderExport {Експорт: бази даних Scid стають базами даних ChessBase (2CBH)}
+translate Q ExportFolderNote {Кожна база даних Scid (.si5), включаючи вкладені папки, стає новою базою даних ChessBase (.2cbh). Бази даних, які вже знаходяться в пункті призначення, залишаються недоторканими.}
 translate Q Convert {конвертувати}
 translate Q ChooseBothFolders {Виберіть існуючу вихідну папку та існуючу папку призначення.}
 translate Q AlreadyExistsSkipped {пропущено, вже існує}

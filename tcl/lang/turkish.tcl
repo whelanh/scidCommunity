@@ -249,12 +249,13 @@ menuText T ToolsExpFilterHTML "Filtreyi HTML Dosyasına Aktar..." 17 \
 menuText T ToolsExpFilterHTMLJS "Filtreyi HTML ve JavaScript Dosyasına Dışa Aktar..." 17 {Filtrelenen tüm oyunları bir HTML ve JavaScript dosyasına yazın}
 menuText T ToolsExpFilterRTF "Filtreyi RTF Dosyasına Aktar..." 17 \
   {Filtrelenen tüm oyunları, yorum formatını koruyarak bir RTF dosyasına yazın}
+menuText T ToolsExpFilterCB "Filtreyi ChessBase'e Aktar..." 17 \
+  {Filtrelenen tüm oyunları yeni bir ChessBase veritabanına yazın}
 menuText T ToolsImportOne "Bir PGN Oyununu İçe Aktar..." 0 \
   {PGN metninden bir oyunu içe aktarın}
 menuText T ToolsImportFile "Oyunları PGN Dosyalarından İçe Aktar..." 7 {Oyunları PGN dosyalarından içe aktarın}
-# ====== TODO To be translated ======
-menuText T ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText T ToolsImportExportFolder "Bir Veritabanları Klasörünü İçe/Dışa Aktar..." 0 \
+  {Bir klasördeki her PGN ve ChessBase dosyasını bir Scid veritabanına veya her Scid veritabanını bir ChessBase veritabanına dönüştürün}
 menuText T FileImportRTF "RTF Oyununu İçe Aktar..." 0 \
   {ScidCommunity tarafından oluşturulan bir RTF dosyasından oyunu içe aktarın}
 menuText T ToolsStartEngine1 "Motor 1'i çalıştırın" 13  {Motor 1'i çalıştırın}
@@ -1647,9 +1648,9 @@ translate T DBSelectPicked {%s seçildi — %s açık değil}
 translate T DBSelectSearchMany {%s veritabanlarının filtreleri aranıyor.}
 translate T DBSelectFailedOpen {%s veritabanları açılamadı ve aranmadı: %s}
 # ====== TODO To be translated ======
-translate T DBSelectSets {Setler}
+translate T DBSelectSets {Yerleşimci}
 # ====== TODO To be translated ======
-translate T DBSelectSetsHint {Bir küme, çeşitli veritabanları üzerinde yapılan bir araştırmanın sonucudur. Hassaslaştırmak için birinin içinde tekrar arama yapın.}
+translate T DBSelectSetsHint {Bir küme, çeşitli veritabanları üzerinde yapılan bir modül bağlantıları. Birini hassaslaştırmak için tekrar arama yapın.}
 # ====== TODO To be translated ======
 translate T DBSelectSet {Ayarlamak}
 # ====== TODO To be translated ======
@@ -1664,7 +1665,7 @@ translate T MergedPrev {Önceki sayfa}
 # ====== TODO To be translated ======
 translate T MergedNext {Sonraki sayfa}
 # ====== TODO To be translated ======
-translate T MergedStatus {%s veritabanları, %s oyunlar; %s gösteriliyor}
+translate T MergedStatus {%s veritabanları, %s oyunları; %s gösteriliyor}
 # ====== TODO To be translated ======
 translate T Number {Sayı}
 # ====== TODO To be translated ======
@@ -2393,8 +2394,12 @@ translate T ImportingFiles {PGN dosyalarını içe aktarma}
 translate T ImportingFrom {Şuradan içe aktarılıyor:}
 translate T ImportingIn {Oyunları içe aktar}
 translate T ChessBaseDatabases {ChessBase veritabanları}
-# ====== TODO To be translated ======
-translate T ImportExportFolderTitle {Import or Export Databases}
+translate T ExportToChessBase {ChessBase'e aktar}
+translate T ChessBaseExportNote {ChessBase 17 (2022) ve sonrasında açılan, 2CBH formatında bir ChessBase veritabanı oluşturur.}
+translate T ExportingTo {Şuraya aktarılıyor:}
+translate T Exported {Dışa aktarıldı}
+translate T ExportLeftOut {Dışarıda bırakıldığında, ChessBase bunları depolayamaz: %d etiketleri, %d ekstra NAG'ler, yeşil, sarı veya kırmızı olmayan %d kareler veya oklar.}
+translate T ImportExportFolderTitle {Veritabanlarını İçe veya Dışa Aktarma}
 translate T SourceFolder {Kaynak klasörü:}
 translate T DestinationFolder {Hedef klasör:}
 translate T KeepFolderStructure {Klasör yapısını koru}
@@ -2402,6 +2407,9 @@ translate T KeepFolderStructureHelp {Kaynağın her alt klasörü, hedefteki ayn
 translate T AllInOneFolder {Hepsi tek bir klasörde}
 translate T AllInOneFolderHelp {Her veritabanı doğrudan hedef klasöre gider; tekrarlanan isimler _2, _3 alır...}
 translate T ConvertFolderNote {Alt klasörler dahil her .pgn, .2cbh ve .cbh dosyası yeni bir Scid veritabanı (.si5) haline gelir. Zaten hedefte bulunan veritabanlarına dokunulmaz.}
+translate T FolderImport {İçe Aktarma: PGN ve ChessBase dosyaları Scid veritabanları haline gelir}
+translate T FolderExport {Dışa aktarma: Scid veritabanları ChessBase veritabanlarına (2CBH) dönüşür}
+translate T ExportFolderNote {Alt klasörler dahil her Scid veritabanı (.si5), yeni bir ChessBase veritabanı (.2cbh) haline gelir. Zaten hedefte bulunan veritabanlarına dokunulmaz.}
 translate T Convert {Dönüştürmek}
 translate T ChooseBothFolders {Mevcut bir kaynak klasörü ve mevcut bir hedef klasörü seçin.}
 translate T AlreadyExistsSkipped {atlandı, zaten var}

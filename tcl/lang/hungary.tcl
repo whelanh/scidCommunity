@@ -250,13 +250,14 @@ menuText H ToolsExpFilterHTML "Szûrõ exportálása HTML-fájlba..." 18 \
 menuText H ToolsExpFilterHTMLJS "Szûrõ exportálása HTML és JavaScript fájlba" 30 {Az összes kiszûrt játszmát HTML és JavaScript fájlba írja.}  
 menuText H ToolsExpFilterRTF "Szűrő exportálása RTF fájlba..." 17 \
   {Írja az összes szűrt játékot RTF-fájlba, megőrizve a megjegyzések formázását}
+menuText H ToolsExpFilterCB "Szűrő exportálása a ChessBase-be..." 17 \
+  {Írja be az összes szűrt játékot egy új ChessBase adatbázisba}
 menuText H ToolsImportOne "PGN-játszma importálása..." 0 \
   {PGN-formátumú játszma importálása}
 menuText H ToolsImportFile "PGN-fájl importálása..." 2 \
   {PGN-fájl összes játszmájának importálása}
-# ====== TODO To be translated ======
-menuText H ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText H ToolsImportExportFolder "Adatbázismappák importálása/exportálása..." 0 \
+  {Minden egyes mappában lévő PGN és ChessBase fájlt alakítson Scid adatbázissá, vagy minden Scid adatbázist ChessBase adatbázissá}
 menuText H FileImportRTF "RTF játék importálása..." 0 \
   {Játék importálása a scidCommunity által létrehozott RTF-fájlból}
 menuText H ToolsStartEngine1 "Az 1. motor elindítása" 3  {Elindítja az 1. motort.}
@@ -1660,7 +1661,7 @@ translate H DBSelectFailedOpen {%s adatbázis(ok) nem nyithatók meg, és nem ke
 # ====== TODO To be translated ======
 translate H DBSelectSets {Készletek}
 # ====== TODO To be translated ======
-translate H DBSelectSetsHint {Egy halmaz több adatbázisban végzett keresés eredménye. Keressen újra az egyik belsejében a finomításhoz.}
+translate H DBSelectSetsHint {Egy halmaz több adatbázisban végzett keresési eredmény. Keressen újra az egyik belsejében a finomításhoz.}
 # ====== TODO To be translated ======
 translate H DBSelectSet {Készlet}
 # ====== TODO To be translated ======
@@ -2412,8 +2413,12 @@ translate H ImportingFiles {PGN fájlok importálása}
 translate H ImportingFrom {Importálás innen}
 translate H ImportingIn {Játékok importálása}
 translate H ChessBaseDatabases {ChessBase adatbázisok}
-# ====== TODO To be translated ======
-translate H ImportExportFolderTitle {Import or Export Databases}
+translate H ExportToChessBase {Exportálás a ChessBase-be}
+translate H ChessBaseExportNote {Létrehoz egy ChessBase adatbázist 2CBH formátumban, amely a ChessBase 17 (2022) és újabb verziókban nyílik meg.}
+translate H ExportingTo {Exportálás ide}
+translate H Exported {Exportált}
+translate H ExportLeftOut {Kihagyva a ChessBase nem tudja tárolni őket: %d címkék, %d extra NAG-ok, %d négyzetek vagy nyilak nem zöld, sárga vagy piros.}
+translate H ImportExportFolderTitle {Adatbázisok importálása vagy exportálása}
 translate H SourceFolder {Forrás mappa:}
 translate H DestinationFolder {Cél mappa:}
 translate H KeepFolderStructure {Tartsa meg a mappaszerkezetet}
@@ -2421,6 +2426,9 @@ translate H KeepFolderStructureHelp {A forrás minden almappája ugyanazt az alm
 translate H AllInOneFolder {Minden egy mappában}
 translate H AllInOneFolderHelp {Minden adatbázis egyenesen a célmappába kerül; az ismétlődő nevek _2, _3...}
 translate H ConvertFolderNote {Minden .pgn, .2cbh és .cbh fájl, beleértve az almappákat is, új Scid adatbázis (.si5) lesz. A célhelyen már található adatbázisok érintetlenek maradnak.}
+translate H FolderImport {Importálás: A PGN és a ChessBase fájlok Scid adatbázisokká válnak}
+translate H FolderExport {Exportálás: A Scid adatbázisok ChessBase adatbázisokká (2CBH) válnak}
+translate H ExportFolderNote {Minden Scid adatbázis (.si5), beleértve az almappákat is, új ChessBase adatbázis (.2cbh) lesz. A célállomáson már meglévő adatbázisok érintetlenek maradnak.}
 translate H Convert {Megtérít}
 translate H ChooseBothFolders {Válasszon egy meglévő forrásmappát és egy meglévő célmappát.}
 translate H AlreadyExistsSkipped {kihagyva, már létezik}

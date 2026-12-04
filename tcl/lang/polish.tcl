@@ -285,12 +285,13 @@ menuText P ToolsExpFilterHTML "Eksportuj filtr do pliku HTML..." 17 \
 menuText P ToolsExpFilterHTMLJS "Eksportuj filtr do pliku HTML i JavaScript..." 17 {Zapisz wszystkie partie z filtra w pliku HTML i JavaScript}
 menuText P ToolsExpFilterRTF "Eksportuj filtr do pliku RTF..." 17 \
   {Zapisz wszystkie partie z filtra w pliku RTF, zachowując formatowanie komentarzy}
+menuText P ToolsExpFilterCB "Eksportuj filtr do ChessBase..." 17 \
+  {Zapisz wszystkie przefiltrowane partie w nowej bazie danych ChessBase}
 menuText P ToolsImportOne "Importuj partię PGN..." 0 \
   {Importuj partię z tekstu w formacie PGN}
 menuText P ToolsImportFile "Importuj partie z pliku PGN..." 7 {Importuj partie z pliku lub plików PGN}
-# ====== TODO To be translated ======
-menuText P ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText P ToolsImportExportFolder "Importuj/eksportuj folder baz danych..." 0 \
+  {Zamień każdy plik PGN i ChessBase w folderze w bazę danych Scid lub każdą bazę danych Scid w bazę ChessBase}
 menuText P FileImportRTF "Importuj partię RTF..." 0 \
   {Importuj partię z pliku RTF utworzonego przez scidCommunity}
 menuText P ToolsStartEngine1 "Uruchom silnik 1" 13  {Uruchom silnik 1}
@@ -1691,22 +1692,22 @@ translate P DBSelectFailedOpen {%s bazy danych nie można było otworzyć i nie 
 # ====== TODO To be translated ======
 translate P DBSelectSets {Zestawy}
 # ====== TODO To be translated ======
-translate P DBSelectSetsHint {Zestaw jest wynikiem przeszukania kilku baz danych. Wyszukaj ponownie w jednym, aby go udoskonalić.}
+translate P DBSelectSetsHint {Zestaw jest źródłem przeszukania kilku baz danych. Szukaj ponownie w jednym, aby udoskonalić.}
 # ====== TODO To be translated ======
 translate P DBSelectSet {Ustawić}
 # ====== TODO To be translated ======
-translate P DBSelectSetUse {Wyszukaj ten zestaw}
+translate P DBSelectSetUse {Znajdź dziesięć zestawów}
 # ====== TODO To be translated ======
 translate P DBSelectSetClose {Zamknij zestaw}
 translate P DBSelectManyNewFilter {Przeszukiwanie kilku baz danych nie może wypełnić jednej listy gier: wybierz jedną bazę danych dla nowej listy lub przeszukaj własny filtr każdej bazy danych.}
 # ====== TODO To be translated ======
-translate P MergedListTitle {Połączona lista gier}
+translate P MergedListTitle {Dołączona lista gier}
 # ====== TODO To be translated ======
 translate P MergedPrev {Poprzednia strona}
 # ====== TODO To be translated ======
 translate P MergedNext {Następna strona}
 # ====== TODO To be translated ======
-translate P MergedStatus {%s bazy danych, %s gry; wyświetlanie %s}
+translate P MergedStatus {%s baza danych, %s gry; wyświetlanie %s}
 # ====== TODO To be translated ======
 translate P Number {Numer}
 # ====== TODO To be translated ======
@@ -2443,8 +2444,12 @@ translate P ImportingFiles {Importowanie plików PGN w}
 translate P ImportingFrom {Importowanie z}
 translate P ImportingIn {Importowanie partii do}
 translate P ChessBaseDatabases {Bazy danych ChessBase}
-# ====== TODO To be translated ======
-translate P ImportExportFolderTitle {Import or Export Databases}
+translate P ExportToChessBase {Eksportuj do ChessBase}
+translate P ChessBaseExportNote {Tworzy bazę danych ChessBase w formacie 2CBH, która otwiera się w ChessBase 17 (2022) i nowszych.}
+translate P ExportingTo {Eksport do}
+translate P Exported {Eksportowane}
+translate P ExportLeftOut {Pominięte, ChessBase nie może przechowywać ich: %d tagów, %d dodatkowych NAG, %d kwadratów lub strzałek, które nie są zielone, żółte ani czerwone.}
+translate P ImportExportFolderTitle {Importuj lub eksportuj bazy danych}
 translate P SourceFolder {Folder źródłowy:}
 translate P DestinationFolder {Folder docelowy:}
 translate P KeepFolderStructure {Zachowaj strukturę folderów}
@@ -2452,6 +2457,9 @@ translate P KeepFolderStructureHelp {Każdy podfolder źródła otrzymuje ten sa
 translate P AllInOneFolder {Wszystko w jednym folderze}
 translate P AllInOneFolderHelp {Każda baza danych trafia bezpośrednio do folderu docelowego; powtarzające się nazwy otrzymują _2, _3...}
 translate P ConvertFolderNote {Każdy plik .pgn, .2cbh i .cbh, łącznie z podfolderami, staje się nową bazą danych Scid (.si5). Bazy danych znajdujące się już w miejscu docelowym pozostają nietknięte.}
+translate P FolderImport {Import: pliki PGN i ChessBase stają się bazami danych Scid}
+translate P FolderExport {Eksport: bazy danych Scid stają się bazami danych ChessBase (2CBH)}
+translate P ExportFolderNote {Każda baza danych Scid (.si5), łącznie z podfolderami, staje się nową bazą danych ChessBase (.2cbh). Bazy danych znajdujące się już w miejscu docelowym pozostają nietknięte.}
 translate P Convert {Konwertować}
 translate P ChooseBothFolders {Wybierz istniejący folder źródłowy i istniejący folder docelowy.}
 translate P AlreadyExistsSkipped {pominięty, już istnieje}

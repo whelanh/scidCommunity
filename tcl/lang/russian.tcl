@@ -252,12 +252,13 @@ menuText R ToolsExpFilterHTML "Экспорт фильтрованных пар�
 menuText R ToolsExpFilterHTMLJS "Экспорт фильтрованных партий в HTML и JavaScript файл..." 17 {Записывает все фильтрованные партии в HTML и JavaScript файл}
 menuText R ToolsExpFilterRTF "Экспортировать фильтр в файл RTF..." 17 \
   {Запишите все отфильтрованные игры в файл RTF, сохраняя формат комментариев.}
+menuText R ToolsExpFilterCB "Экспортировать фильтр в ChessBase..." 17 \
+  {Запишите все отфильтрованные игры в новую базу данных ChessBase.}
 menuText R ToolsImportOne "Импорт одной партии PGN..." 0 \
   {Импорт партии из текстового файла PGN}
 menuText R ToolsImportFile "Импорт файла партий PGN..." 9 {Импорт партий из файла PGN}
-# ====== TODO To be translated ======
-menuText R ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText R ToolsImportExportFolder "Импортировать/экспортировать папку баз данных..." 0 \
+  {Превратите каждый файл PGN и ChessBase в папке в базу данных Scid или каждую базу данных Scid в базу данных ChessBase.}
 menuText R FileImportRTF "Импортировать игру в формате RTF..." 0 \
   {Импортируйте игру из файла RTF, созданного scidCommunity.}
 menuText R ToolsStartEngine1 "Запустить движок 1" 0  {Запускает движок 1}
@@ -1659,7 +1660,7 @@ translate R DBSelectFailedOpen {%s база данных не может быт�
 # ====== TODO To be translated ======
 translate R DBSelectSets {Наборы}
 # ====== TODO To be translated ======
-translate R DBSelectSetsHint {Набор — это результат поиска по нескольким базам данных. Снова выполните поиск внутри одного из них, чтобы уточнить его.}
+translate R DBSelectSetsHint {Набор — это результат поиска по исходным базам данных. Снова выполните поиск внутри одного из них, чтобы уточнить его.}
 # ====== TODO To be translated ======
 translate R DBSelectSet {Набор}
 # ====== TODO To be translated ======
@@ -1668,7 +1669,7 @@ translate R DBSelectSetUse {Искать этот набор}
 translate R DBSelectSetClose {Закрыть набор}
 translate R DBSelectManyNewFilter {Поиск по нескольким базам данных не может заполнить один список игр: выберите одну базу данных для нового списка или выполните поиск по собственному фильтру каждой базы данных.}
 # ====== TODO To be translated ======
-translate R MergedListTitle {Объединенный список игр}
+translate R MergedListTitle {Единый список игр}
 # ====== TODO To be translated ======
 translate R MergedPrev {Предыдущая страница}
 # ====== TODO To be translated ======
@@ -2413,8 +2414,12 @@ translate R ImportingFiles {Импортировать файлы PGN в}
 translate R ImportingFrom {Импортировать из}
 translate R ImportingIn {Импортировать игры в}
 translate R ChessBaseDatabases {Базы данных ChessBase}
-# ====== TODO To be translated ======
-translate R ImportExportFolderTitle {Import or Export Databases}
+translate R ExportToChessBase {Экспорт в ChessBase}
+translate R ChessBaseExportNote {Создает базу данных ChessBase в формате 2CBH, которая открывается в ChessBase 17 (2022) и более поздних версиях.}
+translate R ExportingTo {Экспорт в}
+translate R Exported {Экспортировано}
+translate R ExportLeftOut {Если их не учитывать, ChessBase не сможет их сохранить: теги %d, %d дополнительные NAG, %d квадраты или стрелки не зеленого, желтого или красного цвета.}
+translate R ImportExportFolderTitle {Импорт или экспорт баз данных}
 translate R SourceFolder {Исходная папка:}
 translate R DestinationFolder {Папка назначения:}
 translate R KeepFolderStructure {Сохраняйте структуру папок}
@@ -2422,6 +2427,9 @@ translate R KeepFolderStructureHelp {Каждая подпапка источн�
 translate R AllInOneFolder {Все в одной папке}
 translate R AllInOneFolderHelp {Каждая база данных попадает прямо в папку назначения; повторяющиеся имена получают _2, _3...}
 translate R ConvertFolderNote {Каждый файл .pgn, .2cbh и .cbh, включая подпапки, становится новой базой данных Scid (.si5). Базы данных, уже находящиеся в месте назначения, остаются нетронутыми.}
+translate R FolderImport {Импорт: файлы PGN и ChessBase становятся базами данных Scid.}
+translate R FolderExport {Экспорт: базы данных Scid становятся базами данных ChessBase (2CBH).}
+translate R ExportFolderNote {Каждая база данных Scid (.si5), включая подпапки, становится новой базой данных ChessBase (.2cbh). Базы данных, уже находящиеся в месте назначения, остаются нетронутыми.}
 translate R Convert {Конвертировать}
 translate R ChooseBothFolders {Выберите существующую исходную папку и существующую папку назначения.}
 translate R AlreadyExistsSkipped {пропущено, уже существует}

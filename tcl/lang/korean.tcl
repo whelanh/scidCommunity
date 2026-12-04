@@ -286,12 +286,13 @@ menuText k ToolsExpFilterHTML "HTML 파일로 검색..." 17 \
 menuText k ToolsExpFilterHTMLJS "필터링을 HTML 및 JavaScript 파일로 포함..." 17 {모든 게임을 HTML 및 JavaScript 파일에 작성했습니다.}
 menuText k ToolsExpFilterRTF "필터를 RTF 파일로 내보내기..." 17 \
   {댓글 형식을 유지하면서 필터링된 모든 게임을 RTF 파일에 기록합니다.}
+menuText k ToolsExpFilterCB "ChessBase로 필터 내보내기..." 17 \
+  {필터링된 모든 게임을 새로운 ChessBase 데이터베이스에 기록합니다.}
 menuText k ToolsImportOne "하나의 PGN 게임 가져오기..." 0 \
   {PGN 텍스트에서 게임을 가져오기}
 menuText k ToolsImportFile "PGN 파일을 가져오려면..." 7 {PGN 파일을 가져오기}
-# ====== TODO To be translated ======
-menuText k ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText k ToolsImportExportFolder "데이터베이스 폴더 가져오기/내보내기..." 0 \
+  {폴더의 각 PGN 및 ChessBase 파일을 Scid 데이터베이스로 변환하거나 각 Scid 데이터베이스를 ChessBase 파일로 변환합니다.}
 menuText k FileImportRTF "RTF 게임 가져오기..." 0 \
   {scidCommunity에서 생성된 RTF 파일에서 게임 가져오기}
 menuText k ToolsStartEngine1 "엔진 1 시동" 13  {엔진 1}
@@ -1686,22 +1687,22 @@ translate k DBSelectFailedOpen {%s 데이터베이스를 열 수 없어 검색�
 # ====== TODO To be translated ======
 translate k DBSelectSets {세트}
 # ====== TODO To be translated ======
-translate k DBSelectSetsHint {세트는 여러 데이터베이스에 대한 검색 결과입니다. 구체화하려면 내부를 다시 검색하세요.}
+translate k DBSelectSetsHint {set은 여러 데이터베이스에 대한 검색 결과입니다. 당신이 내부를 다시 검색하세요.}
 # ====== TODO To be translated ======
 translate k DBSelectSet {세트}
 # ====== TODO To be translated ======
-translate k DBSelectSetUse {이 세트 검색}
+translate k DBSelectSetUse {이 설정 검색}
 # ====== TODO To be translated ======
-translate k DBSelectSetClose {세트 닫기}
+translate k DBSelectSetClose {설정 닫기}
 translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
 # ====== TODO To be translated ======
-translate k MergedListTitle {병합된 게임 목록}
+translate k MergedListTitle {긴장된 게임 목록}
 # ====== TODO To be translated ======
 translate k MergedPrev {이전 페이지}
 # ====== TODO To be translated ======
 translate k MergedNext {다음 페이지}
 # ====== TODO To be translated ======
-translate k MergedStatus {%s 데이터베이스, %s 게임; %s 표시 중}
+translate k MergedStatus {%s 데이터베이스, %s 게임; %s표시 중}
 # ====== TODO To be translated ======
 translate k Number {숫자}
 # ====== TODO To be translated ======
@@ -2430,8 +2431,12 @@ translate k ImportingFiles {PGN 파일 가져오기}
 translate k ImportingFrom {다음에서 가져오기}
 translate k ImportingIn {게임 가져오기}
 translate k ChessBaseDatabases {체스베이스 데이터베이스}
-# ====== TODO To be translated ======
-translate k ImportExportFolderTitle {Import or Export Databases}
+translate k ExportToChessBase {체스베이스로 내보내기}
+translate k ChessBaseExportNote {ChessBase 17(2022) 이상에서 열리는 2CBH 형식의 ChessBase 데이터베이스를 생성합니다.}
+translate k ExportingTo {다음으로 내보내기}
+translate k Exported {수출됨}
+translate k ExportLeftOut {제외하면 ChessBase는 다음 항목을 저장할 수 없습니다: %d 태그, %d 추가 NAG, %d 녹색, 노란색 또는 빨간색이 아닌 사각형 또는 화살표.}
+translate k ImportExportFolderTitle {데이터베이스 가져오기 또는 내보내기}
 translate k SourceFolder {소스 폴더:}
 translate k DestinationFolder {대상 폴더:}
 translate k KeepFolderStructure {폴더 구조 유지}
@@ -2439,6 +2444,9 @@ translate k KeepFolderStructureHelp {소스의 각 하위 폴더는 대상에서
 translate k AllInOneFolder {하나의 폴더에 모두 포함}
 translate k AllInOneFolderHelp {모든 데이터베이스는 대상 폴더로 바로 이동됩니다. 반복되는 이름은 _2, _3...을 얻습니다.}
 translate k ConvertFolderNote {하위 폴더를 포함한 모든 .pgn, .2cbh 및 .cbh 파일은 새로운 Scid 데이터베이스(.si5)가 됩니다. 이미 대상에 있는 데이터베이스는 그대로 유지됩니다.}
+translate k FolderImport {가져오기: PGN 및 ChessBase 파일이 Scid 데이터베이스가 됩니다.}
+translate k FolderExport {내보내기: Scid 데이터베이스는 ChessBase 데이터베이스(2CBH)가 됩니다.}
+translate k ExportFolderNote {하위 폴더를 포함한 모든 Scid 데이터베이스(.si5)는 새로운 ChessBase 데이터베이스(.2cbh)가 됩니다. 이미 대상에 있는 데이터베이스는 그대로 유지됩니다.}
 translate k Convert {전환하다}
 translate k ChooseBothFolders {기존 소스 폴더와 기존 대상 폴더를 선택합니다.}
 translate k AlreadyExistsSkipped {건너뛰었습니다. 이미 존재합니다.}

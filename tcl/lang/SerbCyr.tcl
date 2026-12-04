@@ -286,12 +286,13 @@ menuText J ToolsExpFilterHTML "Извези филтер у ХТМЛ датот�
 menuText J ToolsExpFilterHTMLJS "Извези филтер у ХТМЛ и ЈаваСцрипт датотеку..." 17 {Запишите све филтриране игре у ХТМЛ и ЈаваСцрипт датотеку}
 menuText J ToolsExpFilterRTF "Извези филтер у РТФ датотеку..." 17 \
   {Запишите све филтриране игре у РТФ датотеку чувајући форматирање коментара}
+menuText J ToolsExpFilterCB "Извези филтер у ЦхессБасе..." 17 \
+  {Запишите све филтриране игре у нову ЦхессБасе базу података}
 menuText J ToolsImportOne "Увези једну ПГН игру..." 0 \
   {Увезите игру из ПГН текста}
 menuText J ToolsImportFile "Увезите игре из ПГН датотека..." 7 {Увезите игре из ПГН датотека}
-# ====== TODO To be translated ======
-menuText J ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText J ToolsImportExportFolder "Увезите/извезите фасциклу база података..." 0 \
+  {Претворите сваку ПГН и ЦхессБасе датотеку у фасцикли у Сцид базу података, или сваку Сцид базу података у ЦхессБасе}
 menuText J FileImportRTF "Увези РТФ игру..." 0 \
   {Увезите игру из РТФ датотеке коју је креирао сцидЦоммунити}
 menuText J ToolsStartEngine1 "Покрените мотор 1" 13  {Покрените мотор 1}
@@ -1686,11 +1687,11 @@ translate J DBSelectFailedOpen {%s базе података нису могле
 # ====== TODO To be translated ======
 translate J DBSelectSets {Сетови}
 # ====== TODO To be translated ======
-translate J DBSelectSetsHint {Скуп је резултат претраге у неколико база података. Поново потражите унутар једног да бисте га прецизирали.}
+translate J DBSelectSetsHint {Скуп је резултат претраге у неколико база података. Поново тражите унутар једног да бисте га прецизно одредили.}
 # ====== TODO To be translated ======
 translate J DBSelectSet {Сет}
 # ====== TODO To be translated ======
-translate J DBSelectSetUse {Претражите овај скуп}
+translate J DBSelectSetUse {Тражите овај скуп}
 # ====== TODO To be translated ======
 translate J DBSelectSetClose {Затвори сет}
 translate J DBSelectManyNewFilter {Претраживање на неколико база података не може попунити једну листу игара: изаберите једну базу података за нову листу или претражите сопствени филтер сваке базе података.}
@@ -2430,8 +2431,12 @@ translate J ImportingFiles {Увоз ПГН датотека у}
 translate J ImportingFrom {Увоз из}
 translate J ImportingIn {Увезите игре у}
 translate J ChessBaseDatabases {ЦхессБасе базе података}
-# ====== TODO To be translated ======
-translate J ImportExportFolderTitle {Import or Export Databases}
+translate J ExportToChessBase {Извези у ЦхессБасе}
+translate J ChessBaseExportNote {Креира ЦхессБасе базу података у 2ЦБХ формату, која се отвара у ЦхессБасе 17 (2022) и новијим верзијама.}
+translate J ExportingTo {Извоз у}
+translate J Exported {Извезено}
+translate J ExportLeftOut {Изостављен, ЦхессБасе не може да их сачува: %d ознаке, %d додатни НАГ, %d квадрати или стрелице нису зелене, жуте или црвене.}
+translate J ImportExportFolderTitle {Увоз или извоз база података}
 translate J SourceFolder {Изворни фолдер:}
 translate J DestinationFolder {Одредишни директоријум:}
 translate J KeepFolderStructure {Задржите структуру фолдера}
@@ -2439,6 +2444,9 @@ translate J KeepFolderStructureHelp {Сваки поддиректоријум �
 translate J AllInOneFolder {Све у једном фолдеру}
 translate J AllInOneFolderHelp {Свака база података иде директно у одредишни фолдер; поновљена имена добијају _2, _3...}
 translate J ConvertFolderNote {Свака .пгн, .2цбх и .цбх датотека, укључујући потфасцикле, постаје нова Сцид база података (.си5). Базе података које су већ на одредишту остају нетакнуте.}
+translate J FolderImport {Увоз: ПГН и ЦхессБасе датотеке постају Сцид базе података}
+translate J FolderExport {Извоз: Сцид базе података постају ЦхессБасе базе података (2ЦБХ)}
+translate J ExportFolderNote {Свака Сцид база података (.си5), укључујући потфасцикле, постаје нова ЦхессБасе база података (.2цбх). Базе података које су већ на одредишту остају нетакнуте.}
 translate J Convert {Цонверт}
 translate J ChooseBothFolders {Изаберите постојећу изворну фасциклу и постојећу одредишну фасциклу.}
 translate J AlreadyExistsSkipped {прескочено, већ постоји}

@@ -277,12 +277,13 @@ menuText G ToolsExpFilterHTML "Εξαγωγή φίλτρου σε αρχείο H
 menuText G ToolsExpFilterHTMLJS "Εξαγωγή φίλτρου σε αρχεία HTML και JavaScript..." 17 {Γράψτε όλες τις φιλτραρισμένες παρτίδες σε αρχεία HTML και JavaScript}  
 menuText G ToolsExpFilterRTF "Εξαγωγή φίλτρου σε αρχείο RTF..." 17 \
   {Γράψτε όλα τα φιλτραρισμένα παιχνίδια σε ένα αρχείο RTF διατηρώντας τη μορφοποίηση σχολίων}
+menuText G ToolsExpFilterCB "Εξαγωγή φίλτρου στο ChessBase..." 17 \
+  {Γράψτε όλα τα φιλτραρισμένα παιχνίδια σε μια νέα βάση δεδομένων ChessBase}
 menuText G ToolsImportOne "Εισαγωγή παρτίδας PGN..." 0 \
   {Εισάγετε μια παρτίδα από ένα κείμενο PGN}
 menuText G ToolsImportFile "Εισαγωγή αρχείου παρτίδων PGN..." 7 {Εισάγετε παρτίδες από ένα αρχείο PGN}
-# ====== TODO To be translated ======
-menuText G ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText G ToolsImportExportFolder "Εισαγωγή/Εξαγωγή φακέλου βάσεων δεδομένων..." 0 \
+  {Μετατρέψτε κάθε αρχείο PGN και ChessBase σε έναν φάκελο σε βάση δεδομένων Scid ή κάθε βάση δεδομένων Scid σε ChessBase}
 menuText G FileImportRTF "Εισαγωγή παιχνιδιού RTF..." 0 \
   {Εισαγάγετε ένα παιχνίδι από ένα αρχείο RTF που δημιουργήθηκε από το scidCommunity}
 menuText G ToolsStartEngine1 "Εκκίνηση μηχανής 1" 13  {Εκκινήστε την μηχανή 1}
@@ -1684,7 +1685,7 @@ translate G DBSelectFailedOpen {%s βάσεις δεδομένων δεν ήτα
 # ====== TODO To be translated ======
 translate G DBSelectSets {Σκηνικά}
 # ====== TODO To be translated ======
-translate G DBSelectSetsHint {Ένα σύνολο είναι το αποτέλεσμα μιας αναζήτησης σε πολλές βάσεις δεδομένων. Αναζητήστε ξανά μέσα σε ένα για να το βελτιώσετε.}
+translate G DBSelectSetsHint {Ένα σύνολο είναι το αποτέλεσμα μιας αναζήτησης σε πολλές βάσεις δεδομένων. Αναζητήστε ξανά μέσα σε ένα για να βελτιώσετε.}
 # ====== TODO To be translated ======
 translate G DBSelectSet {Σειρά}
 # ====== TODO To be translated ======
@@ -2438,8 +2439,12 @@ translate G ImportingFiles {Εισαγωγή αρχείων PGN σε}
 translate G ImportingFrom {Εισαγωγή από}
 translate G ImportingIn {Εισαγωγή παιχνιδιών}
 translate G ChessBaseDatabases {Βάσεις δεδομένων ChessBase}
-# ====== TODO To be translated ======
-translate G ImportExportFolderTitle {Import or Export Databases}
+translate G ExportToChessBase {Εξαγωγή στο ChessBase}
+translate G ChessBaseExportNote {Δημιουργεί μια βάση δεδομένων ChessBase σε μορφή 2CBH, η οποία ανοίγει στο ChessBase 17 (2022) και μεταγενέστερα.}
+translate G ExportingTo {Εξαγωγή σε}
+translate G Exported {Εξάγονται}
+translate G ExportLeftOut {Το ChessBase δεν μπορεί να τα αποθηκεύσει: %d ετικέτες, %d επιπλέον NAG, %d τετράγωνα ή βέλη όχι πράσινα, κίτρινα ή κόκκινα.}
+translate G ImportExportFolderTitle {Εισαγωγή ή εξαγωγή βάσεων δεδομένων}
 translate G SourceFolder {Φάκελος πηγής:}
 translate G DestinationFolder {Φάκελος προορισμού:}
 translate G KeepFolderStructure {Διατηρήστε τη δομή του φακέλου}
@@ -2447,6 +2452,9 @@ translate G KeepFolderStructureHelp {Κάθε υποφάκελος της πηγ
 translate G AllInOneFolder {Όλα σε έναν φάκελο}
 translate G AllInOneFolderHelp {Κάθε βάση δεδομένων πηγαίνει κατευθείαν στον φάκελο προορισμού. επαναλαμβανόμενα ονόματα παίρνουν _2, _3...}
 translate G ConvertFolderNote {Κάθε αρχείο .pgn, .2cbh και .cbh, συμπεριλαμβανομένων των υποφακέλων, γίνεται μια νέα βάση δεδομένων Scid (.si5). Οι βάσεις δεδομένων που βρίσκονται ήδη στον προορισμό παραμένουν ανέγγιχτες.}
+translate G FolderImport {Εισαγωγή: Τα αρχεία PGN και ChessBase γίνονται βάσεις δεδομένων Scid}
+translate G FolderExport {Εξαγωγή: Οι βάσεις δεδομένων Scid γίνονται βάσεις δεδομένων ChessBase (2CBH)}
+translate G ExportFolderNote {Κάθε βάση δεδομένων Scid (.si5), συμπεριλαμβανομένων των υποφακέλων, γίνεται μια νέα βάση δεδομένων ChessBase (.2cbh). Οι βάσεις δεδομένων που βρίσκονται ήδη στον προορισμό παραμένουν ανέγγιχτες.}
 translate G Convert {Μετατρέπω}
 translate G ChooseBothFolders {Επιλέξτε έναν υπάρχοντα φάκελο προέλευσης και έναν υπάρχοντα φάκελο προορισμού.}
 translate G AlreadyExistsSkipped {παραβλέφθηκε, υπάρχει ήδη}

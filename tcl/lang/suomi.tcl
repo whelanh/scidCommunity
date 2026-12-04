@@ -284,12 +284,13 @@ menuText U ToolsExpFilterHTML "Vie suodatetut pelit HTML-tiedostoon" 0 \
 menuText U ToolsExpFilterHTMLJS "Vie suodatetut pelit HTML- ja JavaScript-tiedostoihin" 0 {Kirjoita kaikki suodatetut pelit HTML- ja JavaScript-tiedostoihin}  
 menuText U ToolsExpFilterRTF "Vie suodatin RTF-tiedostoon..." 17 \
   {Kirjoita kaikki suodatetut pelit RTF-tiedostoon säilyttäen kommenttien muotoilun}
+menuText U ToolsExpFilterCB "Vie suodatin ChessBaseen..." 17 \
+  {Kirjoita kaikki suodatetut pelit uuteen ChessBase-tietokantaan}
 menuText U ToolsImportOne "Tuo yksi PGN-peli" 0 \
   {Tuo yksittäinen peli PGN-tekstistä}
 menuText U ToolsImportFile "Tuo PGN pelitiedosto" 0 {Tuo yksi tai useampia pelejä sisältävä PGN-tiedosto}
-# ====== TODO To be translated ======
-menuText U ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText U ToolsImportExportFolder "Tuo/vie tietokantakansio..." 0 \
+  {Muuta jokainen kansiossa oleva PGN- ja ChessBase-tiedosto Scid-tietokannaksi tai jokainen Scid-tietokanta ChessBase-tiedostoksi}
 menuText U FileImportRTF "Tuo RTF-peli..." 0 \
   {Tuo peli scidCommunityn luomasta RTF-tiedostosta}
 menuText U ToolsStartEngine1 "Käynnistä moottori 1" 19  {Käynnistä moottori 1}
@@ -1706,9 +1707,9 @@ translate U MergedPrev {Edellinen sivu}
 # ====== TODO To be translated ======
 translate U MergedNext {Seuraava sivu}
 # ====== TODO To be translated ======
-translate U MergedStatus {%s tietokannat, %s pelit; näytetään %s}
+translate U MergedStatus {%s tietokannat, %s pelit; näytti %s}
 # ====== TODO To be translated ======
-translate U Number {Määrä}
+translate U Number {määrätä}
 # ====== TODO To be translated ======
 translate U MergedCopyPgn {Kopioi pelejä PGN-muodossa}
 # ====== TODO To be translated ======
@@ -2442,8 +2443,12 @@ translate U ImportingFiles {PGN-tiedostojen tuonti sisään}
 translate U ImportingFrom {Tuodaan kohteesta}
 translate U ImportingIn {Tuo pelit sisään}
 translate U ChessBaseDatabases {ChessBase-tietokannat}
-# ====== TODO To be translated ======
-translate U ImportExportFolderTitle {Import or Export Databases}
+translate U ExportToChessBase {Vie ChessBaseen}
+translate U ChessBaseExportNote {Luo ChessBase-tietokannan 2CBH-muodossa, joka avautuu ChessBase 17:ssä (2022) ja uudemmissa.}
+translate U ExportingTo {Vienti kohteeseen}
+translate U Exported {Vietiin}
+translate U ExportLeftOut {ChessBase ei voi tallentaa niitä: %d tunnisteita, %d ylimääräisiä NAG:ita, %d neliöitä tai nuolia, jotka eivät ole vihreitä, keltaisia ​​tai punaisia.}
+translate U ImportExportFolderTitle {Tuo tai vie tietokannat}
 translate U SourceFolder {Lähdekansio:}
 translate U DestinationFolder {Kohdekansio:}
 translate U KeepFolderStructure {Säilytä kansiorakenne}
@@ -2451,6 +2456,9 @@ translate U KeepFolderStructureHelp {Jokainen lähteen alikansio saa määränp�
 translate U AllInOneFolder {Kaikki yhdessä kansiossa}
 translate U AllInOneFolderHelp {Jokainen tietokanta menee suoraan kohdekansioon; toistuvat nimet saavat _2, _3...}
 translate U ConvertFolderNote {Jokaisesta .pgn-, .2cbh- ja .cbh-tiedostosta, mukaan lukien alikansiot, tulee uusi Scid-tietokanta (.si5). Kohteessa jo olevat tietokannat jätetään koskemattomiksi.}
+translate U FolderImport {Tuo: PGN- ja ChessBase-tiedostoista tulee Scid-tietokantoja}
+translate U FolderExport {Vienti: Scid-tietokannoista tulee ChessBase-tietokantoja (2CBH)}
+translate U ExportFolderNote {Jokaisesta Scid-tietokannasta (.si5), alikansiot mukaan lukien, tulee uusi ChessBase-tietokanta (.2cbh). Kohteessa jo olevat tietokannat jätetään koskemattomiksi.}
 translate U Convert {Muuntaa}
 translate U ChooseBothFolders {Valitse olemassa oleva lähdekansio ja olemassa oleva kohdekansio.}
 translate U AlreadyExistsSkipped {ohitettu, on jo olemassa}

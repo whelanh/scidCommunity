@@ -252,13 +252,14 @@ menuText O ToolsExpFilterHTML "Eksporter filter til HTML-fil..." 0 \
 menuText O ToolsExpFilterHTMLJS "Eksporter filter til HTML- og JavaScript-fil..." 17 {Skriv alle filtrerte spill til en HTML- og JavaScript-fil}  
 menuText O ToolsExpFilterRTF "Eksporter filter til RTF-fil..." 17 \
   {Skriv alle filtrerte spill til en RTF-fil som bevarer kommentarformateringen}
+menuText O ToolsExpFilterCB "Eksporter filter til ChessBase..." 17 \
+  {Skriv alle filtrerte spill til en ny ChessBase-database}
 menuText O ToolsImportOne "Importer ett PGN-parti..." 0 \
   {Importer ett parti fra en PGN-fil}
 menuText O ToolsImportFile "Importer fil med PGN-partier..." 0 \
   {Importer partier fra en PGN-fil}
-# ====== TODO To be translated ======
-menuText O ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText O ToolsImportExportFolder "Importer/eksporter en mappe med databaser..." 0 \
+  {Gjør hver PGN- og ChessBase-fil i en mappe til en Scid-database, eller hver Scid-database til en ChessBase-fil}
 menuText O FileImportRTF "Importer RTF-spill..." 0 \
   {Importer et spill fra en RTF-fil opprettet av scidCommunity}
 menuText O ToolsStartEngine1 "Start motoren 1" 0  {Start motoren 1}
@@ -1679,11 +1680,11 @@ translate O MergedNext {Neste side}
 # ====== TODO To be translated ======
 translate O MergedStatus {%s databaser, %s spill; viser %s}
 # ====== TODO To be translated ======
-translate O Number {Tall}
+translate O Number {Høy}
 # ====== TODO To be translated ======
 translate O MergedCopyPgn {Kopier spill som PGN}
 # ====== TODO To be translated ======
-translate O MergedOneList {Én liste som standard}
+translate O MergedOneList {En liste som standard}
 translate O DBPresetReplace {En forhåndsinnstilling med dette navnet finnes — Lagre erstatter den.}
 translate O DBPresetHint {Forhåndsutfylt fra de valgte databasene; rediger navnet for å lagre en andre forhåndsinnstilling over det samme settet.}
 translate O DBPresetDelete {Vil du slette forhåndsinnstillingen "%s"?}
@@ -2411,8 +2412,12 @@ translate O ImportingFiles {Importerer PGN-filer inn}
 translate O ImportingFrom {Importerer fra}
 translate O ImportingIn {Importer spill inn}
 translate O ChessBaseDatabases {ChessBase databaser}
-# ====== TODO To be translated ======
-translate O ImportExportFolderTitle {Import or Export Databases}
+translate O ExportToChessBase {Eksporter til ChessBase}
+translate O ChessBaseExportNote {Oppretter en ChessBase-database i 2CBH-formatet, som åpnes i ChessBase 17 (2022) og senere.}
+translate O ExportingTo {Eksporterer til}
+translate O Exported {Eksportert}
+translate O ExportLeftOut {Utelatt kan ikke ChessBase lagre dem: %d-tagger, %d ekstra NAG-er, %d firkanter eller piler som ikke er grønne, gule eller røde.}
+translate O ImportExportFolderTitle {Importer eller eksporter databaser}
 translate O SourceFolder {Kilde mappe:}
 translate O DestinationFolder {Destinasjonsmappe:}
 translate O KeepFolderStructure {Behold mappestrukturen}
@@ -2420,6 +2425,9 @@ translate O KeepFolderStructureHelp {Hver undermappe av kilden får samme underm
 translate O AllInOneFolder {Alt i én mappe}
 translate O AllInOneFolderHelp {Hver database går rett inn i målmappen; gjentatte navn får _2, _3...}
 translate O ConvertFolderNote {Hver .pgn-, .2cbh- og .cbh-fil, inkludert undermapper, blir en ny Scid-database (.si5). Databaser som allerede er i destinasjonen blir stående urørt.}
+translate O FolderImport {Import: PGN- og ChessBase-filer blir Scid-databaser}
+translate O FolderExport {Eksport: Scid-databaser blir ChessBase-databaser (2CBH)}
+translate O ExportFolderNote {Hver Scid-database (.si5), inkludert undermapper, blir en ny ChessBase-database (.2cbh). Databaser som allerede er i destinasjonen blir stående urørt.}
 translate O Convert {Konvertere}
 translate O ChooseBothFolders {Velg en eksisterende kildemappe og en eksisterende målmappe.}
 translate O AlreadyExistsSkipped {hoppet over, eksisterer allerede}

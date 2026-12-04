@@ -245,12 +245,13 @@ menuText Z ToolsExpFilterHTML "Hamisha Kichujio hadi Faili ya HTML..." 17 \
 menuText Z ToolsExpFilterHTMLJS "Hamisha Kichujio kwa HTML na Faili ya JavaScript..." 17 {Andika michezo yote iliyochujwa kwenye faili ya HTML na JavaScript}
 menuText Z ToolsExpFilterRTF "Hamisha Kichujio hadi Faili ya RTF..." 17 \
   {Andika michezo yote iliyochujwa kwenye faili ya RTF inayohifadhi umbizo la maoni}
+menuText Z ToolsExpFilterCB "Hamisha Kichujio kwa ChessBase..." 17 \
+  {Andika michezo yote iliyochujwa kwenye hifadhidata mpya ya ChessBase}
 menuText Z ToolsImportOne "Ingiza Mchezo Mmoja wa PGN..." 0 \
   {Ingiza mchezo kutoka kwa maandishi ya PGN}
 menuText Z ToolsImportFile "Ingiza Michezo kutoka kwa Faili za PGN..." 7 {Ingiza michezo kutoka kwa faili za PGN}
-# ====== TODO To be translated ======
-menuText Z ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText Z ToolsImportExportFolder "Ingiza/Hamisha Folda ya Hifadhidata..." 0 \
+  {Badili kila faili ya PGN na ChessBase kwenye folda kuwa hifadhidata ya Scid, au kila hifadhidata ya Scid kuwa ChessBase moja.}
 menuText Z FileImportRTF "Ingiza Mchezo wa RTF..." 0 \
   {Ingiza mchezo kutoka kwa faili ya RTF iliyoundwa na scidCommunity}
 menuText Z ToolsStartEngine1 "Anza injini 1" 13  {Anza injini 1}
@@ -1645,7 +1646,7 @@ translate Z DBSelectFailedOpen {%s hifadhidata haikuweza kufunguliwa na haikutaf
 # ====== TODO To be translated ======
 translate Z DBSelectSets {Seti}
 # ====== TODO To be translated ======
-translate Z DBSelectSetsHint {Seti ni matokeo ya utafutaji juu ya hifadhidata kadhaa. Tafuta tena ndani ya moja ili kuiboresha.}
+translate Z DBSelectSetsHint {Seti ni matokeo ya utafutaji juu ya hifadhidata. Tafuta tena ndani ya moja ili kuboresha.}
 # ====== TODO To be translated ======
 translate Z DBSelectSet {Weka}
 # ====== TODO To be translated ======
@@ -1658,9 +1659,9 @@ translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
 # ====== TODO To be translated ======
 translate Z MergedPrev {Ukurasa uliotangulia}
 # ====== TODO To be translated ======
-translate Z MergedNext {Ukurasa unaofuata}
+translate Z MergedNext {Tukio unaofuata}
 # ====== TODO To be translated ======
-translate Z MergedStatus {%s hifadhidata, michezo %s; inaonyesha %s}
+translate Z MergedStatus {%s hifadhidata, michezo %s; wewe %s}
 # ====== TODO To be translated ======
 translate Z Number {Nambari}
 # ====== TODO To be translated ======
@@ -2389,8 +2390,12 @@ translate Z ImportingFiles {Inaleta faili za PGN ndani}
 translate Z ImportingFrom {Inaleta kutoka}
 translate Z ImportingIn {Ingiza michezo ndani}
 translate Z ChessBaseDatabases {Hifadhidata za ChessBase}
-# ====== TODO To be translated ======
-translate Z ImportExportFolderTitle {Import or Export Databases}
+translate Z ExportToChessBase {Hamisha kwa ChessBase}
+translate Z ChessBaseExportNote {Huunda hifadhidata ya ChessBase katika umbizo la 2CBH, ambalo hufunguliwa katika ChessBase 17 (2022) na baadaye.}
+translate Z ExportingTo {Inasafirisha kwa}
+translate Z Exported {Imesafirishwa}
+translate Z ExportLeftOut {Ikiachwa, ChessBase haiwezi kuzihifadhi: %d vitambulisho, %d NAG za ziada, %d mraba au mishale si ya kijani, njano au nyekundu.}
+translate Z ImportExportFolderTitle {Ingiza au Hamisha Hifadhidata}
 translate Z SourceFolder {Folda ya chanzo:}
 translate Z DestinationFolder {Folda lengwa:}
 translate Z KeepFolderStructure {Weka muundo wa folda}
@@ -2398,6 +2403,9 @@ translate Z KeepFolderStructureHelp {Kila folda ndogo ya chanzo hupata folda ndo
 translate Z AllInOneFolder {Yote kwenye folda moja}
 translate Z AllInOneFolderHelp {Kila hifadhidata huenda moja kwa moja kwenye kabrasha lengwa; majina yanayorudiwa pata _2, _3...}
 translate Z ConvertFolderNote {Kila faili ya .pgn, .2cbh na .cbh, folda ndogo zinajumuishwa, huwa hifadhidata mpya ya Scid (.si5). Hifadhidata zilizo tayari kwenye lengwa zimeachwa bila kuguswa.}
+translate Z FolderImport {Ingiza: Faili za PGN na ChessBase huwa hifadhidata za Scid}
+translate Z FolderExport {Hamisha: Hifadhidata za Scid zinakuwa hifadhidata za ChessBase (2CBH)}
+translate Z ExportFolderNote {Kila hifadhidata ya Scid (.si5), folda ndogo zilizojumuishwa, huwa hifadhidata mpya ya ChessBase (.2cbh). Hifadhidata zilizo tayari kwenye lengwa zimeachwa bila kuguswa.}
 translate Z Convert {Geuza}
 translate Z ChooseBothFolders {Chagua folda ya chanzo iliyopo na folda ya lengwa iliyopo.}
 translate Z AlreadyExistsSkipped {ruka, tayari ipo}

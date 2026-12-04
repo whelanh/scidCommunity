@@ -276,13 +276,14 @@ menuText D ToolsExpFilterHTML "Filter in HTML-Datei exportieren..." 10 \
 menuText D ToolsExpFilterHTMLJS "Filter in HTML/JavaScript exportieren..." 17 {Alle Partien im Filter werden in eine HTML und JavaScript Datei exportiert.}  
 menuText D ToolsExpFilterRTF "Filter in RTF-Datei exportieren..." 17 \
   {Schreiben Sie alle gefilterten Spiele in eine RTF-Datei, wobei die Kommentarformatierung erhalten bleibt}
+menuText D ToolsExpFilterCB "Filter nach ChessBase exportieren..." 17 \
+  {Schreiben Sie alle gefilterten Partien in eine neue ChessBase-Datenbank}
 menuText D ToolsImportOne "Eine PGN-Partie importieren..." 16 \
   {Eine Partie im PGN-Format eingeben oder einfügen}
 menuText D ToolsImportFile "PGN-Partien importieren..." 0 \
   {Partien aus einer PGN-Datei lesen}
-# ====== TODO To be translated ======
-menuText D ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText D ToolsImportExportFolder "Einen Ordner mit Datenbanken importieren/exportieren..." 0 \
+  {Verwandeln Sie jede PGN- und ChessBase-Datei in einem Ordner in eine Scid-Datenbank oder jede Scid-Datenbank in eine ChessBase-Datenbank}
 menuText D FileImportRTF "RTF-Spiel importieren..." 0 \
   {Importieren Sie ein Spiel aus einer von scidCommunity erstellten RTF-Datei}
 menuText D ToolsStartEngine1 "Starte Engine1" 0  {Starte Analyse von Analyse-Engine1}
@@ -1704,7 +1705,7 @@ translate D DBSelectSet {Satz}
 # ====== TODO To be translated ======
 translate D DBSelectSetUse {Durchsuchen Sie dieses Set}
 # ====== TODO To be translated ======
-translate D DBSelectSetClose {Enges Set}
+translate D DBSelectSetClose {Enges-Set}
 translate D DBSelectManyNewFilter {Eine Suche in mehreren Datenbanken kann nicht eine Spieleliste füllen: Wählen Sie eine Datenbank für eine neue Liste aus oder durchsuchen Sie den eigenen Filter jeder Datenbank.}
 # ====== TODO To be translated ======
 translate D MergedListTitle {Zusammengeführte Spieleliste}
@@ -2461,8 +2462,12 @@ translate D ImportingFiles {Importiere PGN Dateien nach}
 translate D ImportingFrom {Importiere von}
 translate D ImportingIn {Importiere Partien nach}
 translate D ChessBaseDatabases {ChessBase-Datenbanken}
-# ====== TODO To be translated ======
-translate D ImportExportFolderTitle {Import or Export Databases}
+translate D ExportToChessBase {Export nach ChessBase}
+translate D ChessBaseExportNote {Erstellt eine ChessBase-Datenbank im 2CBH-Format, die in ChessBase 17 (2022) und höher geöffnet wird.}
+translate D ExportingTo {Exportieren nach}
+translate D Exported {Exportiert}
+translate D ExportLeftOut {Wenn sie weggelassen werden, kann ChessBase sie nicht speichern: %d Tags, %d zusätzliche NAGs, %d Quadrate oder Pfeile, die nicht grün, gelb oder rot sind.}
+translate D ImportExportFolderTitle {Datenbanken importieren oder exportieren}
 translate D SourceFolder {Quellordner:}
 translate D DestinationFolder {Zielordner:}
 translate D KeepFolderStructure {Behalten Sie die Ordnerstruktur bei}
@@ -2470,6 +2475,9 @@ translate D KeepFolderStructureHelp {Jeder Unterordner der Quelle erhält densel
 translate D AllInOneFolder {Alles in einem Ordner}
 translate D AllInOneFolderHelp {Jede Datenbank wird direkt in den Zielordner verschoben. Wiederholte Namen erhalten _2, _3...}
 translate D ConvertFolderNote {Jede .pgn-, .2cbh- und .cbh-Datei, einschließlich Unterordnern, wird zu einer neuen Scid-Datenbank (.si5). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unberührt.}
+translate D FolderImport {Import: PGN- und ChessBase-Dateien werden zu Scid-Datenbanken}
+translate D FolderExport {Export: Scid-Datenbanken werden zu ChessBase-Datenbanken (2CBH)}
+translate D ExportFolderNote {Jede Scid-Datenbank (.si5), inklusive Unterordner, wird zu einer neuen ChessBase-Datenbank (.2cbh). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unberührt.}
 translate D Convert {Konvertieren}
 translate D ChooseBothFolders {Wählen Sie einen vorhandenen Quellordner und einen vorhandenen Zielordner.}
 translate D AlreadyExistsSkipped {übersprungen, existiert bereits}

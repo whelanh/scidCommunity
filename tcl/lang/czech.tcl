@@ -246,13 +246,14 @@ menuText C ToolsExpFilterHTML "Export filtrovanch parti do HTML souboru..." 30 \
 menuText C ToolsExpFilterHTMLJS "Exportovat filtr do souboru HTML s JavaScriptem..." 17 {Uloit vechny vyfiltrovan partie do souboru HTML s JavaScriptem}  
 menuText C ToolsExpFilterRTF "Exportovat filtr do souboru RTF..." 17 \
   {Zapište všechny filtrované hry do souboru RTF se zachováním formátování komentářů}
+menuText C ToolsExpFilterCB "Exportovat filtr do ChessBase..." 17 \
+  {Zapište všechny filtrované hry do nové databáze ChessBase}
 menuText C ToolsImportOne "Import jedn PGN partie..." 7 \
   {Importovat partii z PGN zpisu}
 menuText C ToolsImportFile "Import souboru PGN parti..." 10 \
   {Importovat partie z PGN souboru}
-# ====== TODO To be translated ======
-menuText C ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
-  {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText C ToolsImportExportFolder "Importovat/exportovat složku databází..." 0 \
+  {Proměňte každý soubor PGN a ChessBase ve složce na databázi Scid nebo každou databázi Scid na ChessBase}
 menuText C FileImportRTF "Importovat hru RTF..." 0 \
   {Importujte hru ze souboru RTF vytvořeného společností scidCommunity}
 menuText C ToolsStartEngine1 "Spustit hern program 1" 0  {Spustit hern program 1}
@@ -1657,7 +1658,7 @@ translate C DBSelectFailedOpen {%s databáze nelze otevřít a nebyly prohledán
 # ====== TODO To be translated ======
 translate C DBSelectSets {Sady}
 # ====== TODO To be translated ======
-translate C DBSelectSetsHint {Sada je výsledkem vyhledávání v několika databázích. Chcete-li jej upřesnit, prohledejte jej znovu.}
+translate C DBSelectSetsHint {Sada jezích výsledků vyhledávání v několika databázích Chcete-li jej upřesnit, prohledejte jej znovu.}
 # ====== TODO To be translated ======
 translate C DBSelectSet {Soubor}
 # ====== TODO To be translated ======
@@ -2411,8 +2412,12 @@ translate C ImportingFiles {Import soubor PGN do}
 translate C ImportingFrom {Import z}
 translate C ImportingIn {Importovat hry do}
 translate C ChessBaseDatabases {databáze ChessBase}
-# ====== TODO To be translated ======
-translate C ImportExportFolderTitle {Import or Export Databases}
+translate C ExportToChessBase {Export do ChessBase}
+translate C ChessBaseExportNote {Vytvoří databázi ChessBase ve formátu 2CBH, která se otevře v ChessBase 17 (2022) a novějších.}
+translate C ExportingTo {Export do}
+translate C Exported {Exportováno}
+translate C ExportLeftOut {Vynechané, ChessBase je nemůže uložit: %d tagy, %d extra NAG, %d čtverce nebo šipky, které nejsou zelené, žluté nebo červené.}
+translate C ImportExportFolderTitle {Import nebo export databází}
 translate C SourceFolder {Zdrojová složka:}
 translate C DestinationFolder {Cílová složka:}
 translate C KeepFolderStructure {Udržujte strukturu složek}
@@ -2420,6 +2425,9 @@ translate C KeepFolderStructureHelp {Každá podsložka zdroje dostane stejnou p
 translate C AllInOneFolder {Vše v jedné složce}
 translate C AllInOneFolderHelp {Každá databáze jde přímo do cílové složky; opakovaná jména získávají _2, _3...}
 translate C ConvertFolderNote {Každý soubor .pgn, .2cbh a .cbh, včetně podsložek, se stává novou databází Scid (.si5). Databáze již v cíli zůstanou nedotčeny.}
+translate C FolderImport {Import: Soubory PGN a ChessBase se stanou databázemi Scid}
+translate C FolderExport {Export: Databáze Scid se stanou databázemi ChessBase (2CBH)}
+translate C ExportFolderNote {Každá databáze Scid (.si5), včetně podsložek, se stává novou databází ChessBase (.2cbh). Databáze již v cíli zůstanou nedotčeny.}
 translate C Convert {Konvertovat}
 translate C ChooseBothFolders {Vyberte existující zdrojovou složku a existující cílovou složku.}
 translate C AlreadyExistsSkipped {přeskočeno, již existuje}
