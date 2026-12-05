@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.84" date="2026-12-05">
+      <description>
+        <p>Export .scid DB to ChessBase .2cbh; misc. improvements</p>
+      </description>
+    </release>
  <release version="5.1.4.83" date="2026-12-04">
       <description>
         <p>Multiple DB search enhacements; theme display improvemetns etc.</p>
