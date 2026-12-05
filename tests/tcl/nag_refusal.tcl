@@ -304,13 +304,14 @@ checkEq "the context menu only sends symbols with a code" $unknown {}
 set fh [open [file join $root tcl windows comment.tcl] r]
 set commentText [read $fh]
 close $fh
-# The buttons are built from `foreach {nag description} { ... } { ... }`, so the
-# symbols are the odd words of that block.
+# The buttons are built from rows of "label token tooltip" triples inside
+# `foreach marks [subst ... { {row} {row} {row} }]`; the token is what a click
+# sends to ::addNag, so those are the symbols.
 set buttonSyms {}
-if {[regexp {foreach \{nag description\} \{(.*?)\} \{} $commentText -> block]} {
-    set words [regexp -all -inline {\S+} $block]
-    foreach {sym description} $words {
-        if {![string match "#*" $sym]} { lappend buttonSyms $sym }
+if {[regexp {foreach marks \[subst -nocommands -novariables \{(.*?)\}\] \{} $commentText -> block]} {
+    set words [regexp -all -inline {[^\s{}]+} $block]
+    foreach {label sym description} $words {
+        lappend buttonSyms $sym
     }
 }
 set unknown {}
@@ -329,7 +330,7 @@ check "no submenu item calls sc_pos addNag directly" \
 check "the submenus call ::addNag" \
     [expr {[regexp -all -- $menuPattern $pgnText] >= 20}]
 check "the symbol buttons call ::addNag" \
-    [expr {[regexp -all -- {-command "::addNag \$nag"} $commentText] == 1}]
+    [expr {[regexp -all -- {-command \[list ::addNag \$nag\]} $commentText] == 1}]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
