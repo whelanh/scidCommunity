@@ -1658,6 +1658,15 @@ translate g BlackCrushing {Черните имат смазващо предим
 translate g Equality {Равенство}
 translate g Unclear {Неясно}
 translate g Diagram {Диаграма}
+translate g OnlyMove {Само се движи}
+translate g ActiveEquality {Равни шансове, активна позиция}
+translate g WhiteInitiative {Белите имат инициативата}
+translate g BlackInitiative {Черните имат инициативата}
+translate g WhiteAttack {Уайт има атаката}
+translate g BlackAttack {Черните имат атаката}
+translate g BetterIs {По-добре е}
+translate g WorseMove {По-лош ход}
+translate g EquivalentMove {Еквивалентен ход}
 
 # Board search:
 translate g BoardSearch {Търсене на борда}

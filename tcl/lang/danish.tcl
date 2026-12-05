@@ -1556,6 +1556,15 @@ translate d BlackCrushing {Sort har overvældende fordel}
 translate d Equality {Lige spil}
 translate d Unclear {Uklart}
 translate d Diagram {Diagram}
+translate d OnlyMove {Bevæg dig kun}
+translate d ActiveEquality {Lige chancer, aktiv position}
+translate d WhiteInitiative {Hvid har initiativet}
+translate d BlackInitiative {Sort har initiativet}
+translate d WhiteAttack {Hvid har angrebet}
+translate d BlackAttack {Sort har angrebet}
+translate d BetterIs {Bedre er}
+translate d WorseMove {Værre træk}
+translate d EquivalentMove {Tilsvarende træk}
 
 # Board search:
 translate d BoardSearch {Stillingssøgning}

@@ -1637,6 +1637,15 @@ translate B BlackCrushing {Pretas têm enorme vantagem}
 translate B Equality {Igualdade} 
 translate B Unclear {Não claro} 
 translate B Diagram {Diagrama} 
+translate B OnlyMove {Apenas mova}
+translate B ActiveEquality {Chances iguais, posição ativa}
+translate B WhiteInitiative {Branco tem a iniciativa}
+translate B BlackInitiative {As pretas têm a iniciativa}
+translate B WhiteAttack {As brancas têm o ataque}
+translate B BlackAttack {As pretas têm o ataque}
+translate B BetterIs {Melhor é}
+translate B WorseMove {Pior movimento}
+translate B EquivalentMove {Movimento equivalente}
 
 # Board search:
 translate B BoardSearch {Pesquisa Tabuleiro}

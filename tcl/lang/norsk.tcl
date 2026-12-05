@@ -1634,6 +1634,15 @@ translate O BlackCrushing {Svart har en knusende fordel}
 translate O Equality {Equality} ;# ***
 translate O Unclear {Unclear} ;# ***
 translate O Diagram {Diagram} ;# ***
+translate O OnlyMove {Bare flytt}
+translate O ActiveEquality {Like sjanser, aktiv stilling}
+translate O WhiteInitiative {White har initiativet}
+translate O BlackInitiative {Svart har initiativet}
+translate O WhiteAttack {Hvit har angrepet}
+translate O BlackAttack {Svart har angrepet}
+translate O BetterIs {Bedre er}
+translate O WorseMove {Verre trekk}
+translate O EquivalentMove {Tilsvarende trekk}
 
 # Board search:
 translate O BoardSearch {Stillingsøk}

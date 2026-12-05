@@ -1658,6 +1658,15 @@ translate A BlackCrushing {黒には圧倒的な優位性がある}
 translate A Equality {平等}
 translate A Unclear {不明瞭}
 translate A Diagram {ダイアグラム}
+translate A OnlyMove {移動するだけ}
+translate A ActiveEquality {平等なチャンス、アクティブなポジション}
+translate A WhiteInitiative {白が主導権を握っている}
+translate A BlackInitiative {黒が主導権を握っている}
+translate A WhiteAttack {白は攻撃を持っています}
+translate A BlackAttack {黒は攻撃力がある}
+translate A BetterIs {より良いのは}
+translate A WorseMove {もっと悪い動き}
+translate A EquivalentMove {同等の動き}
 
 # Board search:
 translate A BoardSearch {ボード検索}

@@ -1618,6 +1618,15 @@ translate Q BlackCrushing {Чорні мають нищівну перевагу
 translate Q Equality {Рівність}
 translate Q Unclear {Незрозуміло}
 translate Q Diagram {Діаграма}
+translate Q OnlyMove {Тільки рухатися}
+translate Q ActiveEquality {Рівні шанси, активна позиція}
+translate Q WhiteInitiative {Білі володіють ініціативою}
+translate Q BlackInitiative {Чорні володіють ініціативою}
+translate Q WhiteAttack {Білі мають атаку}
+translate Q BlackAttack {Чорні атакують}
+translate Q BetterIs {Краще}
+translate Q WorseMove {Гірший хід}
+translate Q EquivalentMove {Рівнозначний хід}
 
 # Board search:
 translate Q BoardSearch {Пошук дошки}
@@ -1647,7 +1656,7 @@ translate Q DBSelectFailedOpen {Базу даних %s не вдалося ві�
 # ====== TODO To be translated ======
 translate Q DBSelectSets {Набори}
 # ====== TODO To be translated ======
-translate Q DBSelectSetsHint {Набір є результатом пошуку в кількох базах даних. Виконайте пошук знову в середині одного, щоб уточнити його.}
+translate Q DBSelectSetsHint {Набирає результатом пошуку в декількох базах даних. Виконайте пошук знову в середині одного, щоб уточнити його.}
 # ====== TODO To be translated ======
 translate Q DBSelectSet {встановити}
 # ====== TODO To be translated ======

@@ -1635,6 +1635,15 @@ translate W BlackCrushing {Svart har en förkrossande fördel}
 translate W Equality {Jämnvikt}
 translate W Unclear {Oklar}
 translate W Diagram {Diagram}
+translate W OnlyMove {Bara flytta}
+translate W ActiveEquality {Lika chanser, aktiv position}
+translate W WhiteInitiative {Vit har initiativet}
+translate W BlackInitiative {Svart har initiativet}
+translate W WhiteAttack {Vit har attacken}
+translate W BlackAttack {Svart har attacken}
+translate W BetterIs {Bättre är}
+translate W WorseMove {Sämre drag}
+translate W EquivalentMove {Motsvarande drag}
 
 # Board search:
 translate W BoardSearch {Positionssökningar}

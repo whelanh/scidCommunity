@@ -1617,6 +1617,15 @@ translate b BlackCrushing {কালো একটি নিষ্পেষণ �
 translate b Equality {সমতা}
 translate b Unclear {অস্পষ্ট}
 translate b Diagram {ডায়াগ্রাম}
+translate b OnlyMove {শুধু সরানো}
+translate b ActiveEquality {সমান সম্ভাবনা, সক্রিয় অবস্থান}
+translate b WhiteInitiative {শুভ্র উদ্যোগ আছে}
+translate b BlackInitiative {কালোর উদ্যোগ আছে}
+translate b WhiteAttack {সাদা আক্রমণ করেছে}
+translate b BlackAttack {কালো আক্রমণ করেছে}
+translate b BetterIs {আরও ভালো হয়}
+translate b WorseMove {আরও খারাপ পদক্ষেপ}
+translate b EquivalentMove {সমতুল্য পদক্ষেপ}
 
 # Board search:
 translate b BoardSearch {বোর্ড অনুসন্ধান}

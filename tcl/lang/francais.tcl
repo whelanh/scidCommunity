@@ -1623,6 +1623,15 @@ translate F BlackCrushing {Les noirs ont un avantage écrasant}
 translate F Equality {Égalité}
 translate F Unclear {Peu clair}
 translate F Diagram {Diagramme}
+translate F OnlyMove {Bougez seulement}
+translate F ActiveEquality {Egalité des chances, position active}
+translate F WhiteInitiative {Les blancs ont l'initiative}
+translate F BlackInitiative {Les noirs ont l'initiative}
+translate F WhiteAttack {Les blancs ont l'attaque}
+translate F BlackAttack {Les noirs ont l'attaque}
+translate F BetterIs {Mieux vaut}
+translate F WorseMove {Pire mouvement}
+translate F EquivalentMove {Mouvement équivalent}
 
 # Board search:
 translate F BoardSearch {Rechercher la position actuelle}

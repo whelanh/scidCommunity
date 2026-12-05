@@ -1663,6 +1663,15 @@ translate U BlackCrushing {Mustalla on murskaava etu}
 translate U Equality {Tasa-asema}
 translate U Unclear {Epäselvä}
 translate U Diagram {Kaavio}
+translate U OnlyMove {Vain liikkua}
+translate U ActiveEquality {Samat mahdollisuudet, aktiivinen asema}
+translate U WhiteInitiative {Valkoisella on aloite}
+translate U BlackInitiative {Mustalla on aloite}
+translate U WhiteAttack {Valkoinen hyökkää}
+translate U BlackAttack {Musta hyökkää}
+translate U BetterIs {Parempi on}
+translate U WorseMove {Huonompi liike}
+translate U EquivalentMove {Vastaava liike}
 
 # Board search:
 translate U BoardSearch {Asemahaku}
@@ -1707,7 +1716,7 @@ translate U MergedPrev {Edellinen sivu}
 # ====== TODO To be translated ======
 translate U MergedNext {Seuraava sivu}
 # ====== TODO To be translated ======
-translate U MergedStatus {%s tietokannat, %s pelit; näytti %s}
+translate U MergedStatus {%s tietokannat, %s pelit; mieli %s}
 # ====== TODO To be translated ======
 translate U Number {määrätä}
 # ====== TODO To be translated ======

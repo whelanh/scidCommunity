@@ -1663,6 +1663,15 @@ translate P BlackCrushing {Czarne mają przytłaczającą przewagę}
 translate P Equality {Równa pozycja}
 translate P Unclear {Niejasna pozycja}
 translate P Diagram {Diagram}
+translate P OnlyMove {Tylko się ruszaj}
+translate P ActiveEquality {Równe szanse, aktywna pozycja}
+translate P WhiteInitiative {Białe mają inicjatywę}
+translate P BlackInitiative {Czarne mają inicjatywę}
+translate P WhiteAttack {Białe mają atak}
+translate P BlackAttack {Czarne mają atak}
+translate P BetterIs {Lepiej jest}
+translate P WorseMove {Gorszy ruch}
+translate P EquivalentMove {Równoważny ruch}
 
 # Board search:
 translate P BoardSearch {Wyszukiwanie pozycji}
@@ -1692,11 +1701,11 @@ translate P DBSelectFailedOpen {%s bazy danych nie można było otworzyć i nie 
 # ====== TODO To be translated ======
 translate P DBSelectSets {Zestawy}
 # ====== TODO To be translated ======
-translate P DBSelectSetsHint {Zestaw jest źródłem przeszukania kilku baz danych. Szukaj ponownie w jednym, aby udoskonalić.}
+translate P DBSelectSetsHint {Zestaw jest niezbędny do przeszukania kilku baz danych. Szukaj nowych w jednym, aby udoskonalić.}
 # ====== TODO To be translated ======
 translate P DBSelectSet {Ustawić}
 # ====== TODO To be translated ======
-translate P DBSelectSetUse {Znajdź dziesięć zestawów}
+translate P DBSelectSetUse {gotowe zestawy zestawów}
 # ====== TODO To be translated ======
 translate P DBSelectSetClose {Zamknij zestaw}
 translate P DBSelectManyNewFilter {Przeszukiwanie kilku baz danych nie może wypełnić jednej listy gier: wybierz jedną bazę danych dla nowej listy lub przeszukaj własny filtr każdej bazy danych.}

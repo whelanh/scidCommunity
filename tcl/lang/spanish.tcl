@@ -1683,6 +1683,15 @@ translate S BlackCrushing {Las negras tienen una ventaja aplastante}
 translate S Equality {Igualdad}
 translate S Unclear {Incierto}
 translate S Diagram {Diagrama}
+translate S OnlyMove {solo muévete}
+translate S ActiveEquality {Igualdad de oportunidades, posición activa}
+translate S WhiteInitiative {Las blancas tienen la iniciativa.}
+translate S BlackInitiative {Las negras tienen la iniciativa.}
+translate S WhiteAttack {Las blancas tienen el ataque.}
+translate S BlackAttack {Las negras tienen el ataque.}
+translate S BetterIs {mejor es}
+translate S WorseMove {Peor movimiento}
+translate S EquivalentMove {movimiento equivalente}
 
 # Board search:
 translate S BoardSearch {Tablero de búsqueda}

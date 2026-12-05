@@ -1629,6 +1629,15 @@ translate C BlackCrushing {ern m drtivou vhodu}
 translate C Equality {Rovn ance}
 translate C Unclear {Nejasn pozice}
 translate C Diagram {Diagram}
+translate C OnlyMove {Pouze se hýbejte}
+translate C ActiveEquality {Rovné šance, aktivní postavení}
+translate C WhiteInitiative {Bílý má iniciativu}
+translate C BlackInitiative {Černý má iniciativu}
+translate C WhiteAttack {Bílý má útok}
+translate C BlackAttack {Černý má útok}
+translate C BetterIs {Lepší je}
+translate C WorseMove {Horší tah}
+translate C EquivalentMove {Ekvivalentní pohyb}
 
 # Board search:
 translate C BoardSearch {Hledat pozici}
@@ -1658,7 +1667,7 @@ translate C DBSelectFailedOpen {%s databáze nelze otevřít a nebyly prohledán
 # ====== TODO To be translated ======
 translate C DBSelectSets {Sady}
 # ====== TODO To be translated ======
-translate C DBSelectSetsHint {Sada jezích výsledků vyhledávání v několika databázích Chcete-li jej upřesnit, prohledejte jej znovu.}
+translate C DBSelectSetsHint {Sada jezích výsledků vyhledávání v několika databázích Chcete-li jej upřesnit, prohlédněte si jej znovu.}
 # ====== TODO To be translated ======
 translate C DBSelectSet {Soubor}
 # ====== TODO To be translated ======

@@ -1617,6 +1617,15 @@ translate Z BlackCrushing {Nyeusi ina faida ya kuponda}
 translate Z Equality {Usawa}
 translate Z Unclear {Si wazi}
 translate Z Diagram {Mchoro}
+translate Z OnlyMove {Sogeza tu}
+translate Z ActiveEquality {Nafasi sawa, nafasi ya kazi}
+translate Z WhiteInitiative {Nyeupe ina mpango}
+translate Z BlackInitiative {Black ina mpango}
+translate Z WhiteAttack {Nyeupe ina shambulio}
+translate Z BlackAttack {Black ina mashambulizi}
+translate Z BetterIs {Bora ni}
+translate Z WorseMove {Hoja mbaya zaidi}
+translate Z EquivalentMove {Hoja sawa}
 
 # Board search:
 translate Z BoardSearch {Utafutaji wa Bodi}

@@ -1670,6 +1670,15 @@ translate D BlackCrushing {Schwarz hat erdrückenden Vorteil}
 translate D Equality {Gleiche Chancen}
 translate D Unclear {Unklar}
 translate D Diagram {Diagramm}
+translate D OnlyMove {Nur bewegen}
+translate D ActiveEquality {Gleiche Chancen, aktive Position}
+translate D WhiteInitiative {Weiß hat die Initiative}
+translate D BlackInitiative {Schwarz hat die Initiative}
+translate D WhiteAttack {Weiß hat den Angriff}
+translate D BlackAttack {Schwarz hat den Angriff}
+translate D BetterIs {Besser ist}
+translate D WorseMove {Schlimmer noch}
+translate D EquivalentMove {Gleichwertiger Umzug}
 
 # Board search:
 translate D BoardSearch {Brettsuche}

@@ -1617,6 +1617,15 @@ translate h BlackCrushing {काले रंग का जबरदस्त �
 translate h Equality {समानता}
 translate h Unclear {अस्पष्ट}
 translate h Diagram {आरेख}
+translate h OnlyMove {केवल हिलो}
+translate h ActiveEquality {समान अवसर, सक्रिय स्थिति}
+translate h WhiteInitiative {व्हाइट के पास पहल है}
+translate h BlackInitiative {ब्लैक के पास पहल है}
+translate h WhiteAttack {व्हाइट पर हमला है}
+translate h BlackAttack {ब्लैक पर आक्रमण है}
+translate h BetterIs {बेहतर है}
+translate h WorseMove {इससे भी बदतर कदम}
+translate h EquivalentMove {समतुल्य चाल}
 
 # Board search:
 translate h BoardSearch {बोर्ड खोज}
@@ -1646,11 +1655,11 @@ translate h DBSelectFailedOpen {%s डेटाबेस खोला नही�
 # ====== TODO To be translated ======
 translate h DBSelectSets {सेट}
 # ====== TODO To be translated ======
-translate h DBSelectSetsHint {खोज परिणामों का एक सेट कई विक्रयकर्ताओं पर है। इसे नया बनाने के लिए एक के अंदर फिर से देखें।}
+translate h DBSelectSetsHint {सर्च इन्वॉल्व का एक सेट कई वैल्युएट पोर्टफोलियो पर है। इसे नया बनाने के लिए एक बार फिर से देखें।}
 # ====== TODO To be translated ======
 translate h DBSelectSet {तय करना}
 # ====== TODO To be translated ======
-translate h DBSelectSetUse {यह सेट सूची}
+translate h DBSelectSetUse {यह सूची सेट}
 # ====== TODO To be translated ======
 translate h DBSelectSetClose {सेट बंद करें}
 translate h DBSelectManyNewFilter {कई डेटाबेस पर खोज एक गेम सूची को नहीं भर सकती: एक नई सूची के लिए एक डेटाबेस चुनें, या प्रत्येक डेटाबेस के स्वयं के फ़िल्टर में खोजें।}

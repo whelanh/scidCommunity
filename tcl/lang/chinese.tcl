@@ -1595,6 +1595,15 @@ translate M BlackCrushing {黑方具有压倒性优势}
 translate M Equality {平等}
 translate M Unclear {不清楚}
 translate M Diagram {图表}
+translate M OnlyMove {只动}
+translate M ActiveEquality {机会均等，立场主动}
+translate M WhiteInitiative {白棋占据主动}
+translate M BlackInitiative {黑方占据主动}
+translate M WhiteAttack {白棋有进攻}
+translate M BlackAttack {黑方有进攻}
+translate M BetterIs {更好的是}
+translate M WorseMove {更糟糕的举动}
+translate M EquivalentMove {等效移动}
 
 # Board search:
 translate M BoardSearch {董事会搜索}

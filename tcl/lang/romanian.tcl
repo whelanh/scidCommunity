@@ -1658,6 +1658,15 @@ translate L BlackCrushing {Negrul are un avantaj zdrobitor}
 translate L Equality {Egalitatea}
 translate L Unclear {Neclar}
 translate L Diagram {Diagramă}
+translate L OnlyMove {Doar muta}
+translate L ActiveEquality {Șanse egale, poziție activă}
+translate L WhiteInitiative {Albul are inițiativa}
+translate L BlackInitiative {Negrul are inițiativa}
+translate L WhiteAttack {Albul are atacul}
+translate L BlackAttack {Negrul are atacul}
+translate L BetterIs {Mai bine este}
+translate L WorseMove {Mișcare mai proastă}
+translate L EquivalentMove {Mișcare echivalentă}
 
 # Board search:
 translate L BoardSearch {Căutare de bord}

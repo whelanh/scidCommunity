@@ -1631,6 +1631,15 @@ translate R BlackCrushing {У черных сокрушительное преи
 translate R Equality {Равенство}
 translate R Unclear {Непонятно}
 translate R Diagram {Диаграмма}
+translate R OnlyMove {Только двигаться}
+translate R ActiveEquality {Равные шансы, активная позиция}
+translate R WhiteInitiative {У белых инициатива}
+translate R BlackInitiative {черные имеют инициативу}
+translate R WhiteAttack {У белых есть атака}
+translate R BlackAttack {У черных есть атака}
+translate R BetterIs {Лучше}
+translate R WorseMove {Худший ход}
+translate R EquivalentMove {Эквивалентный ход}
 
 # Board search:
 translate R BoardSearch {Поиск позиции}

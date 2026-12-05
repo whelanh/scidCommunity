@@ -1632,6 +1632,15 @@ translate H BlackCrushing {A feketének zúzós elõnye van}
 translate H Equality {Egyenlõ állás}
 translate H Unclear {Tisztázatlan állás}
 translate H Diagram {Diagram}
+translate H OnlyMove {Csak mozogj}
+translate H ActiveEquality {Esélyegyenlőség, aktív pozíció}
+translate H WhiteInitiative {White kezében van a kezdeményezés}
+translate H BlackInitiative {Fekete kezében van a kezdeményezés}
+translate H WhiteAttack {White támad}
+translate H BlackAttack {Fekete támad}
+translate H BetterIs {Jobb is}
+translate H WorseMove {Rosszabb lépés}
+translate H EquivalentMove {Egyenértékű lépés}
 
 # Board search:
 translate H BoardSearch {Állás keresése}

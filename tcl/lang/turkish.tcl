@@ -1621,6 +1621,15 @@ translate T BlackCrushing {Siyahın ezici bir avantajı var}
 translate T Equality {Eşitlik}
 translate T Unclear {Belirsiz}
 translate T Diagram {Diyagram}
+translate T OnlyMove {Sadece hareket et}
+translate T ActiveEquality {Eşit şans, aktif pozisyon}
+translate T WhiteInitiative {Beyazın inisiyatifi var}
+translate T BlackInitiative {Siyahın inisiyatifi var}
+translate T WhiteAttack {Beyazın atağı var}
+translate T BlackAttack {Siyahın atağı var}
+translate T BetterIs {Daha iyi}
+translate T WorseMove {Daha kötü hamle}
+translate T EquivalentMove {Eşdeğer hareket}
 
 # Board search:
 translate T BoardSearch {Pano Arama}

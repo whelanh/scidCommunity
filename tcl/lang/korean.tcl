@@ -1658,6 +1658,15 @@ translate k BlackCrushing {검은색이 악마는 점하고 존재하지 않습�
 translate k Equality {부품}
 translate k Unclear {불명확}
 translate k Diagram {그렇지}
+translate k OnlyMove {이동만 하세요}
+translate k ActiveEquality {기회 균등, 활동적 위치}
+translate k WhiteInitiative {화이트가 주도권을 갖고 있다}
+translate k BlackInitiative {흑이 주도권을 갖고 있다}
+translate k WhiteAttack {백이 공격한다}
+translate k BlackAttack {흑이 공격한다}
+translate k BetterIs {더 나은 것은}
+translate k WorseMove {더 나쁜 움직임}
+translate k EquivalentMove {등가 이동}
 
 # Board search:
 translate k BoardSearch {보드 검색}
@@ -1687,7 +1696,7 @@ translate k DBSelectFailedOpen {%s 데이터베이스를 열 수 없어 검색�
 # ====== TODO To be translated ======
 translate k DBSelectSets {세트}
 # ====== TODO To be translated ======
-translate k DBSelectSetsHint {set은 여러 데이터베이스에 대한 검색 결과입니다. 당신이 내부를 다시 검색하세요.}
+translate k DBSelectSetsHint {set은 여러 데이터베이스에 대한 검색 결과입니다. 당신은 내부를 다시 검색하세요.}
 # ====== TODO To be translated ======
 translate k DBSelectSet {세트}
 # ====== TODO To be translated ======

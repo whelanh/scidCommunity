@@ -1618,6 +1618,15 @@ translate V BlackCrushing {לשחור יש יתרון מוחץ}
 translate V Equality {שִׁויוֹן}
 translate V Unclear {לֹא בָּרוּר}
 translate V Diagram {תַרשִׁים}
+translate V OnlyMove {רק לזוז}
+translate V ActiveEquality {סיכוי שווה, עמדה פעילה}
+translate V WhiteInitiative {ללבן יש את היוזמה}
+translate V BlackInitiative {לשחור יש את היוזמה}
+translate V WhiteAttack {לבן יש את ההתקפה}
+translate V BlackAttack {לשחור יש את ההתקפה}
+translate V BetterIs {עדיף}
+translate V WorseMove {מהלך גרוע יותר}
+translate V EquivalentMove {מהלך שווה ערך}
 
 # Board search:
 translate V BoardSearch {חיפוש לוח}
@@ -1647,7 +1656,7 @@ translate V DBSelectFailedOpen {לא ניתן היה לפתוח %s מסדי נת
 # ====== TODO To be translated ======
 translate V DBSelectSets {סטים}
 # ====== TODO To be translated ======
-translate V DBSelectSetsHint {היא תוצאה של מסדי נתונים. חפש שוב בתוך אחד כדי לחדד אותו.}
+translate V DBSelectSetsHint {היא התוצאה של מסדי נתונים. חפש שוב בתוך אחד כדי לחדד אותו.}
 # ====== TODO To be translated ======
 translate V DBSelectSet {מַעֲרֶכֶת}
 # ====== TODO To be translated ======

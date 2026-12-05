@@ -1652,6 +1652,15 @@ translate K BlackCrushing {Les negres tenen un avantatge aclaparador}
 translate K Equality {Igualtat}
 translate K Unclear {Poc clar}
 translate K Diagram {Diagrama}
+translate K OnlyMove {Només moure's}
+translate K ActiveEquality {Igualtat d'oportunitats, posició activa}
+translate K WhiteInitiative {Les blanques tenen la iniciativa}
+translate K BlackInitiative {Les negres tenen la iniciativa}
+translate K WhiteAttack {Les blanques tenen l'atac}
+translate K BlackAttack {Les negres tenen l'atac}
+translate K BetterIs {Millor és}
+translate K WorseMove {Pitjor moviment}
+translate K EquivalentMove {Moviment equivalent}
 
 # Board search:
 translate K BoardSearch {Escaquer de recerca}

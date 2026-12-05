@@ -1654,6 +1654,15 @@ translate N BlackCrushing {Zwart heeft een verpletterend voordeel}
 translate N Equality {Gelijk} ;
 translate N Unclear {Onduidelijk} ;
 translate N Diagram {Diagram} ;
+translate N OnlyMove {Alleen bewegen}
+translate N ActiveEquality {Gelijke kansen, actieve positie}
+translate N WhiteInitiative {Wit heeft het initiatief}
+translate N BlackInitiative {Zwart heeft het initiatief}
+translate N WhiteAttack {Wit heeft de aanval}
+translate N BlackAttack {Zwart heeft de aanval}
+translate N BetterIs {Beter wel}
+translate N WorseMove {Slechtere zet}
+translate N EquivalentMove {Gelijkwaardige beweging}
 
 # Board search:
 translate N BoardSearch {Zoeken Bord}

@@ -1656,6 +1656,15 @@ translate G BlackCrushing {Το μαύρο έχει ένα πλεονέκτημ�
 translate G Equality {Ισότητα}
 translate G Unclear {Ασαφής}
 translate G Diagram {Διάγραμμα}
+translate G OnlyMove {Μόνο κίνηση}
+translate G ActiveEquality {Ίσες πιθανότητες, ενεργή θέση}
+translate G WhiteInitiative {Ο White έχει την πρωτοβουλία}
+translate G BlackInitiative {Ο μαύρος έχει την πρωτοβουλία}
+translate G WhiteAttack {Ο Λευκός έχει την επίθεση}
+translate G BlackAttack {Ο μαύρος έχει την επίθεση}
+translate G BetterIs {Καλύτερα είναι}
+translate G WorseMove {Χειρότερη κίνηση}
+translate G EquivalentMove {Αντίστοιχη κίνηση}
 
 # Board search:
 translate G BoardSearch {Αναζήτηση σκακιέρας}

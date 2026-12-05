@@ -1658,6 +1658,15 @@ translate J BlackCrushing {Црни има поразну предност}
 translate J Equality {Једнакост}
 translate J Unclear {Нејасно}
 translate J Diagram {Дијаграм}
+translate J OnlyMove {Само се помери}
+translate J ActiveEquality {Подједнаке шансе, активна позиција}
+translate J WhiteInitiative {Бели има иницијативу}
+translate J BlackInitiative {Црни има иницијативу}
+translate J WhiteAttack {Бели имају напад}
+translate J BlackAttack {Црни има напад}
+translate J BetterIs {Боље је}
+translate J WorseMove {Још гори потез}
+translate J EquivalentMove {Еквивалентан потез}
 
 # Board search:
 translate J BoardSearch {Боард Сеарцх}
