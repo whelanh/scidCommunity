@@ -153,6 +153,27 @@ std::string decodeText(Bytes b) {
 	return res;
 }
 
+// Measured on Mega Database 2027: its analysis titles ("12.b4 Kh8", "Qc2",
+// "Re1", "Bd3", "Nf3") and about 400,000 figurines in its comments ("with
+// Nb4", "the a7-P"). In UTF-8 they are EE 80 A4-A9.
+std::string figurineLetters(std::string_view s) {
+	std::string res;
+	res.reserve(s.size());
+	for (size_t i = 0; i < s.size(); ++i) {
+		const bool figurine = i + 2 < s.size() && s[i] == '\xEE' &&
+		                      s[i + 1] == '\x80' &&
+		                      uint8_t(s[i + 2]) >= 0xA4 &&
+		                      uint8_t(s[i + 2]) <= 0xA9;
+		if (figurine) {
+			res += "KQRBNP"[uint8_t(s[i + 2]) - 0xA4];
+			i += 2;
+		} else {
+			res += s[i];
+		}
+	}
+	return res;
+}
+
 errorT Entities::open(std::string_view path, std::string& why) {
 	close();
 	types_.clear();
@@ -290,21 +311,7 @@ bool Entities::title(int64_t id, std::string& out) const {
 			return false;
 		if (s.empty())
 			continue;
-		// The figurines, measured on the 363 analysis titles of Mega Database
-		// 2027 ("12.b4 Kh8", "Qc2", "Re1", "Bd3", "Nf3"): EE 80 A4-A9 in UTF-8.
-		out.clear();
-		for (size_t i = 0; i < s.size(); ++i) {
-			const bool figurine = i + 2 < s.size() && s[i] == '\xEE' &&
-			                      s[i + 1] == '\x80' &&
-			                      uint8_t(s[i + 2]) >= 0xA4 &&
-			                      uint8_t(s[i + 2]) <= 0xA9;
-			if (figurine) {
-				out += "KQRBNP"[uint8_t(s[i + 2]) - 0xA4];
-				i += 2;
-			} else {
-				out += s[i];
-			}
-		}
+		out = figurineLetters(s);
 		return true;
 	}
 	return false;

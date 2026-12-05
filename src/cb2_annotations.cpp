@@ -321,7 +321,7 @@ int annotation(Reader& r, uint16_t t, Annotation& a) {
 		a.kind = Annotation::Text;
 		a.before = t == 0x82;
 		a.language = language;
-		a.text = decodeText(text);
+		a.text = figurineLetters(decodeText(text));
 		return 1;
 	}
 	case 0x03: {

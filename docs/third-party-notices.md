@@ -117,7 +117,7 @@ another licence, and nothing from them is used here.
 
 Not taken from it: the variable header-record size (192 or 208 bytes), the
 game-quotation strings that ChessBase 2027 databases fill, the long-name form
-of a quotation and the figurines of analysis titles. Those come from our
+of a quotation and ChessBase's figurines in titles and comments. Those come from our
 own measurements of real databases and are written as format facts in the code.
 
 The classic CBH reader (`src/cbh_*.h`, `src/cbh_*.cpp`, and the part of

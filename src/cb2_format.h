@@ -234,6 +234,11 @@ const char* readFrame(const File& file, int64_t offset, Frame& out);
 /// control), so no byte is lost and the result is always valid UTF-8.
 std::string decodeText(Bytes b);
 
+/// UTF-8 text @p s with ChessBase's figurines, the private-use characters
+/// U+E024-U+E029, written as the letters KQRBNP, as PGN writes pieces.
+/// ChessBase's other private-use symbols are kept.
+std::string figurineLetters(std::string_view s);
+
 /// A tournament of `.2lid`.
 struct Tournament {
 	std::string title;
@@ -268,8 +273,7 @@ public:
 	bool player(int64_t id, std::string& name) const;
 	bool tournament(int64_t id, Tournament& t) const;
 	/// The first non-empty title of game tag @p id (a tag holds one per
-	/// language), with ChessBase's figurines U+E024-U+E029 written as the
-	/// letters KQRBNP; false when there is none.
+	/// language), with its figurines as letters; false when there is none.
 	bool title(int64_t id, std::string& out) const;
 	/// An annotator is a player in 2CBH.
 	bool annotatorName(int64_t id, std::string& name) const {

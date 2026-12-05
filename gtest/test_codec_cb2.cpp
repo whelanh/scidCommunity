@@ -1037,6 +1037,23 @@ TEST(Test_CB2Codec, an_analysis_is_read_as_a_game) {
 	EXPECT_EQ(0u, codec.counts().incomplete);
 }
 
+// Comments write pieces as figurines too ("with Nb4", "the a7-P" in Mega
+// Database 2027); other private-use symbols of ChessBase are kept.
+TEST(Test_CB2Annotations, figurines_in_comments_become_letters) {
+	Fixture fx;
+	auto& g = fx.game();
+	g.moves = moveContent({W("e2", "e4"), END});
+	g.annotations = annRecord({annBlock(
+	    0, {annText("with \xEE\x80\xA8"
+	                "b4 or \xEE\x80\xA4\xEE\x80\xA5\xEE\x80\xA6\xEE\x80\xA7, "
+	                "the a7-\xEE\x80\xA9 \xEE\x80\x8D")})});
+	CodecCB2 codec;
+	auto games = readAll(fx.write(), codec);
+	ASSERT_EQ(1u, games.size());
+	EXPECT_EQ("1.e4 {with Nb4 or KQRB, the a7-P \xEE\x80\x8D} 1-0",
+	          pgnOf(games[0]));
+}
+
 // Issue #609: a black first name longer than the header's 21 bytes is
 // stored again in full after the start; the annotations after it were lost.
 TEST(Test_CB2Annotations, quotation_with_a_long_black_first_name) {
