@@ -100,6 +100,15 @@ if {$child ne ""} {
     checkEq "its parent is the picked set" \
         [dict get [::searchsets::Get $child] parent] $setId
     checkEq "its chain has both steps" [llength [::search::chainOf_ $child]] 2
+    # One view, showing the new result: a refinement must not open a second
+    # window beside the one the reader is looking at.
+    set viewW [::merged::WinFor $child]
+    check "the view shows the refined result" [expr {$viewW ne ""}]
+    set wins 0
+    foreach path [winfo children .] {
+        if {[string match ".mergedWin*" $path]} { incr wins }
+    }
+    checkEq "no second merged window was opened" $wins 1
 }
 
 puts "\n$::checks checks, 0 failures"

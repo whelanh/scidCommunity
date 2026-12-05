@@ -52,6 +52,24 @@ namespace eval ::merged {
 ::options.store ::merged::pagerMode auto
 ::options.store ::merged::pagerCustom 100
 
+# ::merged::Retarget w setId
+#   Points an open view at the set that refines the one it shows. The window, its
+#   geometry and its sort order stay; the sources, the title and the rows come
+#   from the new set.
+proc ::merged::Retarget {w setId} {
+    variable views
+    set old [::merged::KeyOf $w]
+    if {$old eq ""} { return "" }
+    if {$old eq $setId} { return $w }
+    dict unset views $old
+    dict set views $setId $w
+    # A new result is where the column widths are measured from scratch.
+    unset -nocomplain ::merged::over($w)
+    ::merged::Sync $w
+    ::win::makeVisible $w
+    return $w
+}
+
 # ::merged::PathFor key
 #   The widget path a view uses. The default view keeps the name the menu and
 #   the tests know; a set's window carries the set's number, so it is the same
@@ -147,6 +165,18 @@ proc ::merged::OpenBases {bases} {
 proc ::merged::Present {setId} {
     if {[::searchsets::Get $setId] eq ""} { return "" }
     set w [::merged::WinFor $setId]
+    if {$w eq ""} {
+        # A refinement belongs to the view that shows the set it refines. The
+        # chain behind a view grows with every step; the view is what the reader
+        # is looking at, so it stays and shows the new result rather than being
+        # left behind while a second window opens beside it.
+        set parent ""
+        catch { set parent [dict get [::searchsets::Get $setId] parent] }
+        if {$parent ne ""} {
+            set pw [::merged::WinFor $parent]
+            if {$pw ne ""} { set w [::merged::Retarget $pw $setId] }
+        }
+    }
     if {$w eq ""} { set w [::merged::Build $setId] }
     if {$w eq ""} { return "" }
     # A new result is where the column widths are measured from scratch: a drag
