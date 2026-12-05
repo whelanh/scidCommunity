@@ -108,6 +108,7 @@ tk-dialogs	wish	tests/tcl/search_moves_tk.tcl	Moves search window
 tk-dialogs	wish	tests/tcl/board_animation_tk.tcl	Board animation and redraw		
 tk-dialogs	wish	tests/tcl/board_image_tk.tcl	Board screenshot		
 tk-dialogs	wish	tests/tcl/search_cql_tk.tcl	CQL search window		
+tk-dialogs	wish	tests/tcl/book_obr_columns_tk.tcl	Book window .obr games column		
 startup-smoke	smoke	tests/startup_smoke.sh	Start with a clean profile	STARTUP_SMOKE_SECONDS=10	
 startup-smoke	app	tests/tcl/game_info_comment.tcl	Game Info comment markup		
 startup-smoke	app	tests/tcl/name_editor_wildcard.tcl	Name Editor wildcards		

@@ -577,19 +577,25 @@ namespace eval book {
     $w.$b.label configure -text [file rootname [set ::book::currentBook$b]]
 
     # share of each move = its games / games of all listed moves (sums to 100%,
-    # unlike the position total, which transpositions can make smaller)
+    # unlike the position total, which transpositions can make smaller);
+    # the games column is as wide as the largest count or as its header plus
+    # the sort arrow's padding space
     set sumGames 0
+    set gw [expr {[string length [tr ObrBookGames]] + 1}]
     foreach row $rows {
-      if {[llength $row] && [lindex $row 3 3]} { incr sumGames [lindex $row 3 5] }
+      if {[llength $row] && [lindex $row 3 3]} {
+        incr sumGames [lindex $row 3 5]
+        set gw [expr {max($gw, [string length [lindex $row 3 5]])}]
+      }
     }
 
     # deleting the text also destroys the previous W/D/B bar canvases
-    $txt configure -state normal -width 64
+    $txt configure -state normal -width [expr {56 + $gw}]
     $txt delete 1.0 end
     # clickable sort headers; the arrow takes a padding space, keeping columns aligned
     $txt insert end [format "%-9s" [tr ObrBookMove]] obrHeader
     foreach {key fmt label} [list \
-        games %9s [tr ObrBookGames] \
+        games "%[expr {$gw + 1}]s" [tr ObrBookGames] \
         freq %10s [tr ObrBookFrequency] \
         score %7s [tr ObrBookScore] \
         wdb "  %10s    " [tr ObrBookWDB] \
@@ -615,13 +621,13 @@ namespace eval book {
         set perfTxt [expr {$perf > 0 ? $perf : "-"}]
         set freq [expr {$sumGames > 0 ? 100.0 * $games / $sumGames : 0}]
         set colourKey [obrColour $rec $nag]
-        set text [format "%-9s %8d %8.1f%% %5.1f%%  " $label $games $freq $score]
+        set text [format "%-9s %*d %8.1f%% %5.1f%%  " $label $gw $games $freq $score]
         set tail [format " %5s %5s" $eloTxt $perfTxt]
         set detail [format [tr ObrBookDetail] \
                       $label $games $freq $ww $dd $bw $score $eloTxt $perfTxt \
                       [obrColourText $colourKey] $flags]
       } else {
-        set text [format "%-9s %8s" $label "-"]
+        set text [format "%-9s %*s" $label $gw "-"]
         set detail "$label  [tr ObrBookNoStats]"
       }
       set tags [list bookMove$line mv$san]

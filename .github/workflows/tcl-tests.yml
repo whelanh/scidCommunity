@@ -499,6 +499,11 @@ jobs:
       #   to sc_search cql, the empty-query dialog, a failed query reported rather
       #   than raised, and every catalogue carrying the window's strings.
       #
+      # tests/tcl/book_obr_columns_tk.tcl
+      #   The Book window's .obr games column (#607): as wide as the largest
+      #   count or its header, the counts ending under the header with the sort
+      #   arrow on or off, for counts of up to 9 digits and a long translation.
+      #
 
   startup-smoke:
     name: startup with a clean profile
