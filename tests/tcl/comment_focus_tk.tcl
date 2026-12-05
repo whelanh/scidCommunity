@@ -232,7 +232,10 @@ focusOn .main.board
 press .main.board e
 checkEq "the window is open" [winfo exists .commentWin] 1
 checkEq "it is a window of its own" [winfo toplevel .commentWin] .commentWin
-checkEq "the comment text has the focus" [focus] $txt
+# CI's bare Xvfb has no window manager, which is what gives a new toplevel the
+# X focus: [focus] then stays on the board. -lastfor is the widget the window
+# takes the focus to, with or without a window manager.
+checkEq "the comment text has the focus" [focus -lastfor .commentWin] $txt
 checkEq "the comment it opens with is selected" [selected] xy
 
 puts "\nundocked: Ctrl+E on a window behind the main one keeps it open"
@@ -343,6 +346,27 @@ checkEq "shows the comment again" [.pw.tb2 select] .commentWin
 checkEq "with the focus in the comment text" [focus] $txt
 pressPlain $txt Escape
 
+::win::closeWindow .commentWin
+settle
+
+puts "\nthe selection survives the position refresh"
+
+# Another move's comment arrives after the editor selected the old one, and an
+# imported comment that serializes differently ("&" vs "&amp;") is re-rendered
+# by the refresh that follows a double click's second release.
+foreach {label cmt} {{another move's comment} "other comment" {imported comment with &} "A & B"} {
+    set ::stubComment "first"
+    ::makeCommentWin
+    settle
+    focusOn $txt
+    $txt tag add sel 1.0 end-1c
+    set ::stubComment $cmt
+    ::windows::commenteditor::Refresh
+    settle
+    checkEq "$label: the comment is shown" [$txt get 1.0 end-1c] $cmt
+    checkEq "$label: and selected, so typing replaces it" [selected] $cmt
+    checkEq "$label: with the cursor at its end" [$txt index insert] [$txt index end-1c]
+}
 ::win::closeWindow .commentWin
 settle
 

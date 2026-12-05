@@ -1143,7 +1143,18 @@ proc ::windows::commenteditor::Refresh {} {
 
 	set comment [sc_pos getComment]
 	if {$comment != [::windows::commenteditor::serializeComment_ $w_.cf.txtframe.text]} {
-		::windows::commenteditor::renderComment_ $w_.cf.txtframe.text $comment
+		# Ctrl+E / double click select the whole comment so typing replaces
+		# it. A re-render (another move's comment, or an imported comment
+		# that serializes differently) deletes that selection: restore it.
+		set t $w_.cf.txtframe.text
+		set reselect [expr {[focus] eq $t && [$t tag ranges sel] eq
+			[list [$t index 1.0] [$t index end-1c]]}]
+		::windows::commenteditor::renderComment_ $t $comment
+		if {$reselect} {
+			$t tag add sel 1.0 end-1c
+			$t mark set insert end-1c
+			$t see insert
+		}
 	}
 	$w_.cf.txtframe.text edit modified false
 
