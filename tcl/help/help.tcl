@@ -4839,7 +4839,7 @@ set helpText(NAGs) {<h1>Standard NAG values</h1>
   <li>140     With the idea ...           : △  </li>
   <li>141     Aimed against ...           :    </li>
   <li>142     Better move                 : ⌓  </li>
-  <li>143     Worse move                  :    </li>
+  <li>143     Worse move                  : <lt>  </li>
   <li>144     Equivalent move             : R  </li>
   <li>145     Editor's Remark             : RR </li>
   <li>146     Novelty                     : N  </li>

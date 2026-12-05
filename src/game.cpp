@@ -146,6 +146,10 @@ void game_printNag(byte nag, char *str, bool asSymbol, gameFormatT format) {
         str[1] = 0;
       }
     }
+    // "<" ($143) would open a tag in both display formats.
+    if (str[0] == '<' && str[1] == 0) {
+      strcpy(str, format == PGN_FORMAT_HTML ? "&lt;" : "<lt>");
+    }
     return;
   }
 
