@@ -12,7 +12,11 @@
 #   draws and win (src/tkscid.cpp sc_tree_stats)
 #
 # and reads values back from fixed columns of it: ::tree::getLineValues for
-# the score colour. These checks feed it rows recorded from a real
+# the score colour, the colour range itself and the graph. A move string
+# longer than 25 characters, a three-digit row number or an eight-digit game
+# count pushes the rest of a row right; ::tree::rowShift
+# (tcl/windows/tree_columns.tcl) says by how much. These checks feed them rows
+# recorded from a real
 # sc_tree stats run (1 and 4 plies, a 300-game synthetic base) and rows built
 # here with the C++ format for the cases a small base does not produce.
 
@@ -32,6 +36,7 @@ proc checkEq {label got want} {
 }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
+source [file join $root tcl windows tree_columns.tcl]
 # tree.tcl only defines procs at load time, so tclsh can source it.
 source [file join $root tcl windows tree.tcl]
 
@@ -91,6 +96,39 @@ checkEq "no average length reads as 0" \
 checkEq "no Elo: not parsed" [::tree::getLineValues [row 1 e4 B00a 50 500 520 0 0]] {}
 checkEq "no perf (under 10 rated games): not parsed" \
     [::tree::getLineValues [row 1 e4 B00a 50 500 520 2300 0]] {}
+
+# ---------------------------------------------------- rows pushed right --
+puts "\nrows pushed right"
+# 27 characters, from the position rn6/1PP5/7k/8/7K/8/1pp5/RN6 w at 4 plies.
+set long [row 1 "bxa8=Q bxa1=Q cxb8=Q cxb1=Q" "" 20 555 1000 2250 2400 4 2010 0 10000]
+set row100 [row 100 "d4" A40a 10 25 400 2150 2100 3 2005 20 1000]
+set big [row 1 "e4" B00a 12345678 540 506 2220 2202 3 2009 29 3580]
+checkEq "a recorded row is not pushed" [::tree::rowShift [lindex $ply4 5]] 0
+checkEq "a 27-character move string pushes its row 2 right" [::tree::rowShift $long] 2
+checkEq "row 100 is pushed 1 right" [::tree::rowShift $row100] 1
+checkEq "eight-digit games push the rest 1 right" [::tree::rowShift $big] 1
+foreach line [list $title $rule $total "" "Error: the file is not open."] {
+    checkEq "not a move row: '[string range $line 0 11]'" [::tree::rowShift $line] ""
+}
+checkEq "getLineValues reads a row pushed right by its move string" \
+    [::tree::getLineValues $long] {20 55.5 100.0 2250 2400 4 100.00}
+checkEq "getLineValues reads row 100" \
+    [::tree::getLineValues $row100] {10 2.5 40.0 2150 2100 3 10.00}
+checkEq "getLineValues reads eight-digit games" \
+    [::tree::getLineValues $big] {12345678 54.0 50.6 2220 2202 3 35.80}
+checkEq "getLineValues does not read the title" [::tree::getLineValues $title] {}
+# The score colour range of displayLines and the graph's score, from the row's
+# own columns.
+set o [::tree::rowShift $long]
+checkEq "the colour range of a pushed row is its score" \
+    [string range $long [expr {51 + $o}] [expr {57 + $o}]] " 100.0%"
+checkEq "the graph's move of a pushed row is the whole move string" \
+    [string trim [string range $long 4 [expr {28 + $o}]]] "bxa8=Q bxa1=Q cxb8=Q cxb1=Q"
+checkEq "the graph's games of a pushed row" \
+    [string trim [string range $long [expr {35 + $o}] [expr {42 + $o}]]] 20
+set o [::tree::rowShift $big]
+checkEq "the graph's games of an eight-digit count" \
+    [string trim [string range $big [expr {35 + $o}] [expr {42 + $o}]]] 12345678
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

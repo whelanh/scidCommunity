@@ -236,7 +236,8 @@ jobs:
       #
       # tests/tcl/tree_columns.tcl
       #   The Tree window reads values back from the columns sc_tree stats
-      #   prints: ::tree::getLineValues on recorded and generated rows.
+      #   prints: ::tree::getLineValues on recorded and generated rows, and
+      #   ::tree::rowShift for rows a long move string pushes right.
       #
       # tests/tcl/lichess_puzzles.tcl
       #   Lichess Puzzles against a fake Lichess: each Difficulty entry sends
@@ -756,6 +757,11 @@ jobs:
       #   Every query printed on the CQL help page, through the same engine: the
       #   page's samples cannot drift away from what the parser accepts without
       #   this failing, which is the point of the page.
+      #
+      # tests/tcl/tree_columns_app.tcl
+      #   The Tree window over the binary's own sc_tree stats: a move string
+      #   longer than 25 characters pushes its row right, and that row's score
+      #   is still the one coloured and the graph still reads it.
       #
 
   tcl9:

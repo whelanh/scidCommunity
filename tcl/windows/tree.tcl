@@ -982,10 +982,13 @@ proc ::tree::displayLines { baseNumber moves } {
     $w.f.tl insert end "$line" [list $tagfg tagtooltip$i]
     set lineEnd [$w.f.tl index "end - 1 chars"]
     # Calculate character positions within the line for coloring
-    # Score is at positions 51-58 (7 chars: "  53.6%") in the line string for 94-char lines
+    # Score is at positions 51-58 (7 chars: "  53.6%") in the line string,
+    # further right in a row pushed right by a long move string
     if {$colorScore != ""} {
-      set scoreStart [$w.f.tl index "$lineStart + 51 chars"]
-      set scoreEnd [$w.f.tl index "$lineStart + 58 chars"]
+      set o [::tree::rowShift $line]
+      if {$o eq ""} { set o 0 }
+      set scoreStart [$w.f.tl index "$lineStart + [expr {51 + $o}] chars"]
+      set scoreEnd [$w.f.tl index "$lineStart + [expr {58 + $o}] chars"]
       $w.f.tl tag add $colorScore $scoreStart $scoreEnd
     }
     if {$move != "" && $move != "---" && $move != "\[end\]" && $i != [expr $len -2] && $i != 0} {
@@ -1093,41 +1096,44 @@ proc ::tree::displayLines { baseNumber moves } {
 # {} if there was a problem during parsing
 # The columns are those of sc_tree stats (src/tkscid.cpp sc_tree_stats):
 #  1: e4                        B00a      162: 54.0%   50.6%  2220  2202     3  2009   29%      35.80%
-# games 36-42, freq 44-49, score 51-56, Elo 60-63, perf 66-69, avLen 72-75
+# games 36-42, freq 44-49, score 51-56, Elo 60-63, perf 66-69, avLen 72-75,
+# all of them ::tree::rowShift columns further right in a row pushed right
 ################################################################################
 proc ::tree::getLineValues { l } {
   set ret {}
-  if {[scan [string range $l 36 43] "%d:" ngames] != 1} {
+  set o [::tree::rowShift $l]
+  if {$o eq ""} { return {} }
+  if {[scan [string range $l [expr {35 + $o}] [expr {43 + $o}]] "%d:" ngames] != 1} {
     return {}
   } else  {
     lappend ret $ngames
   }
 
-  if {[scan [string range $l 44 49] "%f%%" freq] != 1} {
+  if {[scan [string range $l [expr {44 + $o}] [expr {49 + $o}]] "%f%%" freq] != 1} {
     return {}
   } else  {
     lappend ret $freq
   }
 
-  if {[scan [string range $l 51 56] "%f%%" success] != 1} {
+  if {[scan [string range $l [expr {51 + $o}] [expr {56 + $o}]] "%f%%" success] != 1} {
     return {}
   } else  {
     lappend ret $success
   }
 
-  if {[scan [string range $l 58 63] "%d" eloavg] != 1} {
+  if {[scan [string range $l [expr {58 + $o}] [expr {63 + $o}]] "%d" eloavg] != 1} {
     return {}
   } else  {
     lappend ret $eloavg
   }
 
-  if {[scan [string range $l 64 69] "%d" perf] != 1} {
+  if {[scan [string range $l [expr {64 + $o}] [expr {69 + $o}]] "%d" perf] != 1} {
     return {}
   } else  {
     lappend ret $perf
   }
 
-  if {[scan [string range $l 70 75] "%d" avLen] != 1} {
+  if {[scan [string range $l [expr {70 + $o}] [expr {75 + $o}]] "%d" avLen] != 1} {
     set avLen 0
   }
   lappend ret $avLen
@@ -1445,13 +1451,16 @@ proc ::tree::graph { baseNumber {bpress 0}} {
     # Extract info from each line of the tree window:
     # Note we convert "," decimal char back to "." where necessary.
     set line [lindex $treeData $i]
+    # columns are further right in a row pushed right by a long move string
+    set o [::tree::rowShift $line]
+    if {$o eq ""} { set o 0 }
     set mNum [string trim [string range $line  0  1]]
-    set freq [string trim [string range $line 36 42]]
-    set fpct [string trim [string range $line 44 49]]
+    set freq [string trim [string range $line [expr {35 + $o}] [expr {42 + $o}]]]
+    set fpct [string trim [string range $line [expr {44 + $o}] [expr {49 + $o}]]]
     regsub -all {%} $fpct "" fpct
     regsub -all {,} $fpct . fpct
-    set move [string trim [string range $line  4 28]]
-    set score [string trim [string range $line 52 57]]
+    set move [string trim [string range $line  4 [expr {28 + $o}]]]
+    set score [string trim [string range $line [expr {52 + $o}] [expr {57 + $o}]]]
     regsub -all {%} $score "" score
     regsub -all {,} $score . score
     if {$score > 99.9} { set score 99.9 }
