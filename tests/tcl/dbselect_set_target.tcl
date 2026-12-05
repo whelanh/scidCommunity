@@ -111,5 +111,32 @@ if {$child ne ""} {
     checkEq "no second merged window was opened" $wins 1
 }
 
+# And the exception: asking for a new filter asks for the new result beside the
+# old one, so the view that showed the parent stays on the parent.
+if {$child ne ""} {
+    set firstView [::merged::WinFor $child]
+    set ::search::filterOp_($w) and
+    set ::search::movesOptText_ {d4}
+    catch { ::search::runAll_ $w ::search::movesOptions -newFilter 1 }
+    update
+    set fork ""
+    foreach id [::searchsets::List] {
+        if {[lsearch -exact [list $setId $child] $id] < 0} { set fork $id }
+    }
+    check "Search (new filter) made a set of its own" [expr {$fork ne ""}]
+    if {$fork ne ""} {
+        set forkView [::merged::WinFor $fork]
+        check "and a view of its own" \
+            [expr {$forkView ne "" && $forkView ne $firstView}]
+        checkEq "the view of the parent still shows the parent" \
+            [::merged::SetOf $firstView] $child
+        set wins 0
+        foreach path [winfo children .] {
+            if {[string match ".mergedWin*" $path]} { incr wins }
+        }
+        checkEq "so two views are open now" $wins 2
+    }
+}
+
 puts "\n$::checks checks, 0 failures"
 exit 0

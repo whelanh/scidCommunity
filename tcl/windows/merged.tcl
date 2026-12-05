@@ -158,14 +158,17 @@ proc ::merged::OpenBases {bases} {
     ::merged::Recreate $w
 }
 
-# ::merged::Present setId
+# ::merged::Present setId ?newView?
 #   The one place a search's result reaches the list, whichever dialog ran it.
 #   A set without a view gets one; a set that already has one is raised rather
-#   than opened twice.
-proc ::merged::Present {setId} {
+#   than opened twice. With `newView` the result is a list of its own even when
+#   it refines a set that has a view open: asking for a new filter is asking for
+#   the old result to stay where it is and the new one to show beside it.
+proc ::merged::Present {setId {newView 0}} {
     if {[::searchsets::Get $setId] eq ""} { return "" }
-    set w [::merged::WinFor $setId]
-    if {$w eq ""} {
+    set w ""
+    if {!$newView} { set w [::merged::WinFor $setId] }
+    if {$w eq "" && !$newView} {
         # A refinement belongs to the view that shows the set it refines. The
         # chain behind a view grows with every step; the view is what the reader
         # is looking at, so it stays and shows the new result rather than being

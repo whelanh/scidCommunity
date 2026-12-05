@@ -498,7 +498,7 @@ proc ::search::runAll_ {w optionsCmd args} {
       # result is stored, not whether it is shown: gating the view on it is what
       # left the merged list frozen for every CQL search (which passes -temp 1)
       # while a Material refinement moved it.
-      if {$newSet ne ""} { ::search::presentSet_ $w $newSet }
+      if {$newSet ne ""} { ::search::presentSet_ $w $newSet $o(-newFilter) }
     } else {
       set dbase [lindex $databases 0]
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
@@ -620,11 +620,11 @@ proc ::search::targetSet_ {w} {
 #   already has one, so a second search on the same set does not open it twice.
 #   With the one-list preference off the result is shown the other way: one game
 #   list per database, as a one-database search does.
-proc ::search::presentSet_ {w setId} {
+proc ::search::presentSet_ {w setId {newView 0}} {
   if {$setId eq ""} { return }
   ::search::adoptSet_ $w $setId
   if {$::merged::openOnMultiSearch} {
-    ::merged::Present $setId
+    ::merged::Present $setId $newView
     return
   }
   foreach db [::searchsets::Bases $setId] {
