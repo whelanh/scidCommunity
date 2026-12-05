@@ -234,6 +234,10 @@ jobs:
       #   Cancelling a Tree refresh clears a pending training move on the
       #   training base, but not when a different base is cancelled.
       #
+      # tests/tcl/tree_columns.tcl
+      #   The Tree window reads values back from the columns sc_tree stats
+      #   prints: ::tree::getLineValues on recorded and generated rows.
+      #
       # tests/tcl/lichess_puzzles.tcl
       #   Lichess Puzzles against a fake Lichess: each Difficulty entry sends
       #   its own value of the five the API accepts (old saved values mapped),

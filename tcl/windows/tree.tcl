@@ -1089,9 +1089,11 @@ proc ::tree::displayLines { baseNumber moves } {
   # $w.f.tl configure -state disabled
 }
 ################################################################################
-# returns a list with (ngames freq success eloavg perf avLen) or
+# returns a list with (ngames freq success eloavg perf avLen win) or
 # {} if there was a problem during parsing
-# 1: e4     B00     37752: 47.1%   54.7%  2474  2513  42  2002   37%
+# The columns are those of sc_tree stats (src/tkscid.cpp sc_tree_stats):
+#  1: e4                        B00a      162: 54.0%   50.6%  2220  2202     3  2009   29%      35.80%
+# games 36-42, freq 44-49, score 51-56, Elo 60-63, perf 66-69, avLen 72-75
 ################################################################################
 proc ::tree::getLineValues { l } {
   set ret {}
@@ -1113,19 +1115,19 @@ proc ::tree::getLineValues { l } {
     lappend ret $success
   }
 
-  if {[scan [string range $l 62 66] "%d" eloavg] != 1} {
+  if {[scan [string range $l 58 63] "%d" eloavg] != 1} {
     return {}
   } else  {
     lappend ret $eloavg
   }
 
-  if {[scan [string range $l 68 72] "%d" perf] != 1} {
+  if {[scan [string range $l 64 69] "%d" perf] != 1} {
     return {}
   } else  {
     lappend ret $perf
   }
 
-  if {[scan [string range $l 74 78] "%d" avLen] != 1} {
+  if {[scan [string range $l 70 75] "%d" avLen] != 1} {
     set avLen 0
   }
   lappend ret $avLen
