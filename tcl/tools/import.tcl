@@ -244,6 +244,9 @@ proc importFileToBase {w base fname} {
   }
   if {$warnings == ""} {
     append str " [tr [expr {$cb2 ? "NoImportErrorsWarnings" : "NoPgnErrorsWarnings"}]]"
+  } elseif {$cb2} {
+    # A ChessBase report always comes, with its own section titles.
+    append str ".\n$warnings"
   } else {
     append str ".\n[tr [expr {$cb2 ? "ImportErrorsWarnings" : "PgnErrorsWarnings"}]]\n$warnings"
   }

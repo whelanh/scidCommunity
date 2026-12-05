@@ -137,7 +137,7 @@ TEST(Test_CBHCodec, game_tags) {
 	EXPECT_EQ(nullptr, b.FindExtraTag("Annotator"));
 	EXPECT_NE(std::string::npos,
 	          std::string(codec.parseErrors())
-	              .find("ChessBase CBH database: 2 records, 2 games read."));
+	              .find("ChessBase CBH database: 2 entries, 2 games imported."));
 }
 
 TEST(Test_CBHCodec, texts_deleted_and_unused_records_are_skipped) {
@@ -291,7 +291,7 @@ TEST(Test_CBHMoves, setup_positions_and_missing_castling_rights) {
 	EXPECT_EQ("1.O-O O-O-O 1-0", pgnOf(games[2]));
 	EXPECT_NE(std::string::npos,
 	          std::string(codec.parseErrors())
-	              .find("(record 4) moves: castling without the right"));
+	              .find("game 4, moves: castling without the right"));
 }
 
 TEST(Test_CBHMoves, chess960_games) {
@@ -358,8 +358,8 @@ TEST(Test_CBHMoves, damaged_moves_skip_the_game_only) {
 	ASSERT_EQ(2u, games.size()) << codec.parseErrors();
 	const std::string log = codec.parseErrors();
 	for (size_t i = 0; i + 1 < bad.size(); ++i) {
-		const auto line = "(record " + std::to_string(i + 1) +
-		                  ") moves: " + bad[i].why + "\n";
+		const auto line = "game " + std::to_string(i + 1) +
+		                  ", moves: " + bad[i].why + "\n";
 		EXPECT_NE(std::string::npos, log.find(line)) << line << log;
 	}
 	EXPECT_NE(std::string::npos, log.find(bad.back().why)) << log;

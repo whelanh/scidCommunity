@@ -146,9 +146,9 @@ errorT CodecCB2::open(const char* filename, fileModeT fmode) {
 void CodecCB2::logRecord(uint32_t id, std::string_view what) {
 	if (++nLogged_ > kMaxLogLines)
 		return;
-	log_ += "(record ";
+	log_ += "  game ";
 	log_ += std::to_string(id);
-	log_ += ") ";
+	log_ += ", ";
 	log_ += what;
 	log_ += '\n';
 }
@@ -840,22 +840,48 @@ errorT CodecCB2::parseNextIn(const Db& db, Game& game) {
 }
 
 const char* CodecCB2::parseErrors() {
-	summary_ = std::string("ChessBase ") + (classic_ ? "CBH" : "2CBH") +
-	           " database: " + std::to_string(recordCount()) + " records, " +
-	           std::to_string(counts_.games) + " games read.\n";
-	auto skipped = [&](uint64_t n, const char* what) {
-		if (n)
-			summary_ += "Skipped " + std::to_string(n) + ' ' + what + ".\n";
+	auto count = [](uint64_t n, const char* one, const char* many) {
+		return std::to_string(n) + ' ' + (n == 1 ? one : many);
 	};
-	skipped(counts_.deleted, "deleted record(s)");
-	skipped(counts_.texts, "guiding text(s)");
-	skipped(counts_.analyses, "analysis record(s)");
-	skipped(counts_.unknown, "record(s) of an unknown kind");
-	skipped(counts_.damaged, "game(s) whose moves are damaged");
-	skipped(counts_.unfit, "game(s) with more moves or variations than Scid holds");
-	if (counts_.incomplete)
-		summary_ += std::to_string(counts_.incomplete) +
-		            " game(s) imported without some of their annotations.\n";
+	summary_ = std::string("ChessBase ") + (classic_ ? "CBH" : "2CBH") +
+	           " database: " + count(recordCount(), "entry", "entries") +
+	           ", " + count(counts_.games, "game", "games") + " imported.\n";
+	// One section per outcome, each line saying what the entries are.
+	auto section = [&](const char* title,
+	                   std::initializer_list<std::pair<uint64_t, std::string>>
+	                       lines) {
+		std::string body;
+		for (auto& [n, line] : lines)
+			if (n)
+				body += "  " + line + ".\n";
+		if (!body.empty())
+			summary_ += std::string(title) + '\n' + body;
+	};
+	const auto& c = counts_;
+	section("Left out on purpose, as they are not games:",
+	        {{c.analyses, count(c.analyses, "analysis", "analyses") +
+	                          " (ChessBase analysis entries, with a title and "
+	                          "an author instead of two players)"},
+	         {c.texts, count(c.texts, "guiding text", "guiding texts") +
+	                       " (ChessBase text pages)"},
+	         {c.deleted, count(c.deleted, "deleted game", "deleted games") +
+	                         " (marked as deleted in ChessBase)"}});
+	section("Not imported, because of a problem:",
+	        {{c.damaged, count(c.damaged, "game", "games") +
+	                         " whose moves cannot be read"},
+	         {c.unfit, count(c.unfit, "game", "games") +
+	                       " with more moves or variations than a Scid game "
+	                       "can hold"},
+	         {c.unknown, count(c.unknown, "entry", "entries") +
+	                         " of a kind this version does not know"}});
+	section("Imported, but incomplete:",
+	        {{c.incomplete,
+	          count(c.incomplete, "game", "games") +
+	              " without part of their comments and symbols: the moves "
+	              "are complete, but the annotations from the first one that "
+	              "cannot be read to the end of the game are missing"}});
+	if (nLogged_)
+		summary_ += "Details, by game number in ChessBase:\n";
 	summary_ += log_;
 	if (nLogged_ > kMaxLogLines)
 		summary_ += "... " + std::to_string(nLogged_ - kMaxLogLines) +

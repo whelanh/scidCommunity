@@ -324,9 +324,15 @@ TEST(Test_CB2Codec, texts_analyses_and_deleted_records_are_skipped) {
 	EXPECT_EQ(1u, c.texts);
 	EXPECT_EQ(1u, c.analyses);
 	EXPECT_EQ(1u, c.unknown);
-	std::string log = codec.parseErrors();
-	EXPECT_NE(std::string::npos, log.find("5 records, 1 games read"));
-	EXPECT_NE(std::string::npos, log.find("Skipped 1 guiding text"));
+	EXPECT_EQ("ChessBase 2CBH database: 5 entries, 1 game imported.\n"
+	          "Left out on purpose, as they are not games:\n"
+	          "  1 analysis (ChessBase analysis entries, with a title and an "
+	          "author instead of two players).\n"
+	          "  1 guiding text (ChessBase text pages).\n"
+	          "  1 deleted game (marked as deleted in ChessBase).\n"
+	          "Not imported, because of a problem:\n"
+	          "  1 entry of a kind this version does not know.\n",
+	          std::string(codec.parseErrors()));
 }
 
 TEST(Test_CB2Codec, open_needs_all_files) {
@@ -633,7 +639,7 @@ TEST(Test_CB2Moves, damaged_moves_skip_the_game_only) {
 	EXPECT_EQ(bad.size() + 4, codec.counts().damaged);
 	std::string log = codec.parseErrors();
 	for (size_t i = 0; i < bad.size(); ++i) {
-		auto line = "(record " + std::to_string(i + 1) + ") moves: " +
+		auto line = "game " + std::to_string(i + 1) + ", moves: " +
 		            bad[i].why + "\n";
 		EXPECT_NE(std::string::npos, log.find(line)) << line << log;
 	}
@@ -868,12 +874,12 @@ TEST(Test_CB2Annotations, known_types_are_skipped_unknown_ones_stop) {
 	EXPECT_EQ(2u, codec.counts().incomplete);
 	std::string log = codec.parseErrors();
 	EXPECT_NE(std::string::npos,
-	          log.find("(record 2) annotations: annotation of unknown layout "
+	          log.find("game 2, annotations: annotation of unknown layout "
 	                   "(type 0x77); imported with those before it"))
 	    << log;
-	EXPECT_NE(std::string::npos, log.find("(record 3) annotations: "));
+	EXPECT_NE(std::string::npos, log.find("game 3, annotations: "));
 	EXPECT_NE(std::string::npos,
-	          log.find("2 game(s) imported without some of their annotations"));
+	          log.find("Imported, but incomplete:\n  2 games without part"));
 }
 
 TEST(Test_CB2Annotations, mutated_annotation_records_never_crash) {
@@ -1109,12 +1115,12 @@ TEST(Test_CB2Moves, trees_a_scid_game_cannot_hold_are_skipped) {
 	EXPECT_EQ(0u, codec.counts().damaged);
 	const std::string log = codec.parseErrors();
 	EXPECT_NE(std::string::npos,
-	          log.find("(record 2) moves: main line longer than 1023"))
+	          log.find("game 2, moves: main line longer than 1023"))
 	    << log;
 	EXPECT_NE(std::string::npos,
-	          log.find("(record 4) moves: more than 255 variations"))
+	          log.find("game 4, moves: more than 255 variations"))
 	    << log;
-	EXPECT_NE(std::string::npos, log.find("Skipped 2 game(s) with more moves"))
+	EXPECT_NE(std::string::npos, log.find("  2 games with more moves"))
 	    << log;
 }
 
@@ -1140,11 +1146,11 @@ TEST(Test_CB2Import, games_are_imported_and_counted) {
 		ASSERT_EQ(OK, dbase.importGames(ICodecDatabase::CB2, name.c_str(), {},
 		                                msg));
 		EXPECT_EQ(2u, dbase.numGames()) << msg;
-		EXPECT_NE(std::string::npos, msg.find("4 records, 2 games read"))
+		EXPECT_NE(std::string::npos, msg.find("4 entries, 2 games imported"))
 		    << msg;
-		EXPECT_NE(std::string::npos, msg.find("Skipped 1 guiding text"));
+		EXPECT_NE(std::string::npos, msg.find("  1 guiding text (ChessBase text pages)"));
 		EXPECT_NE(std::string::npos,
-		          msg.find("(record 3) moves: move out of turn"));
+		          msg.find("game 3, moves: move out of turn"));
 		Game g;
 		ASSERT_EQ(OK, dbase.getGame(*dbase.getIndexEntry(1), g));
 		EXPECT_EQ("1.d4 {Solid.} 1-0", pgnOf(g));
