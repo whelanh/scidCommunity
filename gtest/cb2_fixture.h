@@ -189,6 +189,10 @@ struct QuoteSpec {
 	std::array<std::string, 5> inner;
 	uint8_t startMarker = 1; ///< 1 standard, 0 set-up
 	std::vector<std::array<uint8_t, 5>> moves;
+	/// Black's first name of 21 bytes or more: the header holds its first
+	/// 21 bytes, unterminated, and a tail of kind 00 02 the whole name.
+	std::string blackFirstLong;
+	uint8_t tailKind = 0; ///< the second byte of the tail's kind
 };
 inline void counted(Buf& b, const std::string& s) {
 	b.push_back(uint8_t(s.size() + 1));
@@ -200,8 +204,15 @@ inline Buf annQuote(const QuoteSpec& q) {
 	addLE(b, 0x13, 2);
 	b.insert(b.end(), {1, 2, 0, 0, 0, 1, 0, 0, 0, 0});
 	for (auto* s : {&q.whiteLast, &q.whiteFirst, &q.blackLast, &q.blackFirst,
-	                &q.site, &q.event})
-		counted(b, *s);
+	                &q.site, &q.event}) {
+		if (s == &q.blackFirst && !q.blackFirstLong.empty()) {
+			b.push_back(21);
+			b.insert(b.end(), q.blackFirstLong.begin(),
+			         q.blackFirstLong.begin() + 21);
+		} else {
+			counted(b, *s);
+		}
+	}
 	Buf run12(12, 0);
 	putLE(run12, 0, uint32_t(q.date), 4);
 	run12[4] = q.kind;
@@ -233,7 +244,14 @@ inline Buf annQuote(const QuoteSpec& q) {
 	b.push_back(q.startMarker);
 	if (q.startMarker == 0)
 		addBytes(b, Buf(64 + 11, 0));
-	addBytes(b, Buf(2, 0));
+	if (!q.blackFirstLong.empty()) { // as in the database of issue #609
+		b.insert(b.end(), {0, 2});
+		addLE(b, q.blackFirstLong.size(), 4);
+		b.insert(b.end(), q.blackFirstLong.begin(), q.blackFirstLong.end());
+		b.insert(b.end(), {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+		return b;
+	}
+	b.insert(b.end(), {0, q.tailKind});
 	addLE(b, q.moves.size(), 4);
 	for (auto& m : q.moves)
 		b.insert(b.end(), m.begin(), m.end());

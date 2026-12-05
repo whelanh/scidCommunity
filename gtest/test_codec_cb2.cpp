@@ -996,6 +996,53 @@ TEST(Test_CB2Annotations, quotation_of_unknown_start_stops_the_decoding) {
 	EXPECT_EQ(1u, codec.counts().incomplete);
 }
 
+// Issue #609: a black first name longer than the header's 21 bytes is
+// stored again in full after the start; the annotations after it were lost.
+TEST(Test_CB2Annotations, quotation_with_a_long_black_first_name) {
+	Fixture fx;
+	auto& g = fx.game();
+	g.moves = moveContent({W("e2", "e4"), B("e7", "e5"), END});
+	QuoteSpec q;
+	q.whiteLast = "Ungureanu";
+	q.whiteFirst = "Emil";
+	q.blackLast = "Omar";
+	q.blackFirstLong = "Ibrahim Hussain Al Anssary";
+	q.event = "Albania";
+	QuoteSpec exact = q; // exactly 21 bytes, as in the second game
+	exact.blackLast = "Pinto";
+	exact.blackFirstLong = "Pedro Jorge de Moraes";
+	g.annotations = annRecord({annBlock(0, {annQuote(q), annText("Kept."),
+	                                        annQuote(exact)}),
+	                           annBlock(1, {annText("Also kept.")})});
+	CodecCB2 codec;
+	auto games = readAll(fx.write(), codec);
+	ASSERT_EQ(1u, games.size());
+	EXPECT_EQ(0u, codec.counts().incomplete) << codec.parseErrors();
+	EXPECT_EQ("1.e4 {Kept. 1-0 Ungureanu,E-Omar,I Albania 1-0 "
+	          "Ungureanu,E-Pinto,P Albania} 1...e5 {Also kept.} 1-0",
+	          pgnOf(games[0]));
+}
+
+TEST(Test_CB2Annotations, quotation_tail_of_unknown_kind_stops_the_decoding) {
+	Fixture fx;
+	auto& g = fx.game();
+	g.moves = moveContent({W("e2", "e4"), END});
+	QuoteSpec q;
+	q.whiteLast = "A";
+	q.blackLast = "B";
+	q.tailKind = 1;
+	g.annotations = annRecord(
+	    {annBlock(0, {annText("Kept."), annQuote(q), annText("Lost.")})});
+	CodecCB2 codec;
+	auto games = readAll(fx.write(), codec);
+	ASSERT_EQ(1u, games.size());
+	EXPECT_EQ("1.e4 {Kept.} 1-0", pgnOf(games[0]));
+	EXPECT_EQ(1u, codec.counts().incomplete);
+	EXPECT_NE(std::string::npos,
+	          std::string(codec.parseErrors()).find("unknown layout (type 0x13)"))
+	    << codec.parseErrors();
+}
+
 TEST(Test_CB2Annotations, a_quote_cut_after_its_move_count_is_reported) {
 	// One quoted move announced and four bytes left, the end marker: read as
 	// the next block, they would end the record as if nothing were missing.
