@@ -1659,15 +1659,15 @@ translate F DBSelectPicked {%s sélectionné — %s non ouvert}
 translate F DBSelectSearchMany {Recherche des filtres des bases de données %s.}
 translate F DBSelectFailedOpen {La ou les bases de données %s n'ont pas pu être ouvertes et n'ont pas été recherchées : %s}
 # ====== TODO To be translated ======
-translate F DBSelectSets {Ensembles}
+translate F DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate F DBSelectSetsHint {Un ensemble est le résultat d’une recherche sur plusieurs bases de données. Recherchez à nouveau à l'intérieur d'un pour l'affiner.}
+translate F DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate F DBSelectSet {Ensemble}
+translate F DBSelectSet {View}
 # ====== TODO To be translated ======
-translate F DBSelectSetUse {Rechercher cet ensemble}
+translate F DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate F DBSelectSetClose {Fermer l'ensemble}
+translate F DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate F MergedListTitle {Liste de jeux fusionnés}
 # ====== TODO To be translated ======
@@ -1697,21 +1697,21 @@ translate F MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate F MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate F MergedMembersTitle {Databases in this set}
+translate F MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate F MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate F MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate F MergedMembersNone {Every open database is already in this set.}
+translate F MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate F MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate F MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate F MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate F MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate F MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate F MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate F MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -1719,9 +1719,9 @@ translate F MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate F MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate F SearchSetName {%s · set %s}
+translate F SearchSetName {%s · view %s}
 translate F DBPresetReplace {Un préréglage portant ce nom existe — Enregistrer le remplace.}
-translate F DBPresetHint {Pré-rempli à partir des bases de données sélectionnées ; modifiez le nom pour enregistrer un deuxième préréglage sur le même ensemble.}
+translate F DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate F DBPresetDelete {Supprimer le préréglage "%s" ?}
 translate F SearchResultGone {La partie dont provient ce résultat ne se trouve plus dans cette base de données.}
 translate F FilterAnd {ET (Restreint le filtre)}

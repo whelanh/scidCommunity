@@ -1694,15 +1694,15 @@ translate g DBSelectPicked {%s избран — %s не е отворен}
 translate g DBSelectSearchMany {Търсене във филтрите на %s бази данни.}
 translate g DBSelectFailedOpen {%s база данни не можаха да бъдат отворени и не бяха търсени: %s}
 # ====== TODO To be translated ======
-translate g DBSelectSets {Комплекти}
+translate g DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate g DBSelectSetsHint {Наборът е резултат от търсене в няколко бази данни. Потърсете отново в един, за да го прецизирате.}
+translate g DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate g DBSelectSet {Комплект}
+translate g DBSelectSet {View}
 # ====== TODO To be translated ======
-translate g DBSelectSetUse {Търсете в този комплект}
+translate g DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate g DBSelectSetClose {Затворете комплекта}
+translate g DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate g MergedListTitle {Обединен списък с игри}
 # ====== TODO To be translated ======
@@ -1732,21 +1732,21 @@ translate g MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate g MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate g MergedMembersTitle {Databases in this set}
+translate g MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate g MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate g MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate g MergedMembersNone {Every open database is already in this set.}
+translate g MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate g MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate g MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate g MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate g MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate g MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate g MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate g MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -1754,9 +1754,9 @@ translate g MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate g MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate g SearchSetName {%s · set %s}
+translate g SearchSetName {%s · view %s}
 translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
-translate g DBPresetHint {Предварително попълнени от избраните бази данни; редактирайте името, за да запазите втора предварителна настройка върху същия набор.}
+translate g DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate g DBPresetDelete {Изтриване на предварително зададеното „%s“?}
 translate g SearchResultGone {Партията, от която идва този резултат, вече не е в тази база данни.}
 translate g FilterAnd {И (ограничен филтър)}

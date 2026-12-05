@@ -1654,15 +1654,15 @@ translate V DBSelectPicked {%s נבחר - %s לא פתוח}
 translate V DBSelectSearchMany {מחפש מסננים של %s מסדי נתונים.}
 translate V DBSelectFailedOpen {לא ניתן היה לפתוח %s מסדי נתונים ולא חיפשו אותם: %s}
 # ====== TODO To be translated ======
-translate V DBSelectSets {סטים}
+translate V DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate V DBSelectSetsHint {היא התוצאה של מסדי נתונים. חפש שוב בתוך אחד כדי לחדד אותו.}
+translate V DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate V DBSelectSet {מַעֲרֶכֶת}
+translate V DBSelectSet {View}
 # ====== TODO To be translated ======
-translate V DBSelectSetUse {חפש בסט הזה}
+translate V DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate V DBSelectSetClose {סט סגור}
+translate V DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate V MergedListTitle {רשימת משחקים מתחם}
 # ====== TODO To be translated ======
@@ -1692,21 +1692,21 @@ translate V MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate V MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate V MergedMembersTitle {Databases in this set}
+translate V MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate V MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate V MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate V MergedMembersNone {Every open database is already in this set.}
+translate V MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate V MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate V MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate V MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate V MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate V MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate V MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate V MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -1714,9 +1714,9 @@ translate V MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate V MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate V SearchSetName {%s · set %s}
+translate V SearchSetName {%s · view %s}
 translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
-translate V DBPresetHint {מילוי מראש ממאגרי המידע שנבחרו; ערוך את השם כדי לשמור הגדרה שנייה מראש על אותה קבוצה.}
+translate V DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate V DBPresetDelete {האם למחוק את הקביעה המוגדרת מראש "%s"?}
 translate V SearchResultGone {המשחק שממנו הגיעה התוצאה הזו כבר אינו נמצא במסד הנתונים הזה.}
 translate V FilterAnd {AND (הגבלת מסנן)}

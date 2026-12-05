@@ -1667,15 +1667,15 @@ translate R DBSelectPicked {%s выбран — %s не открыт}
 translate R DBSelectSearchMany {Поиск по фильтрам баз данных %s.}
 translate R DBSelectFailedOpen {%s база данных не может быть открыта и не выполняется поиск: %s}
 # ====== TODO To be translated ======
-translate R DBSelectSets {Наборы}
+translate R DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate R DBSelectSetsHint {Набор — это результат поиска по исходным базам данных. Снова выполните поиск внутри одного из них, чтобы уточнить его.}
+translate R DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate R DBSelectSet {Набор}
+translate R DBSelectSet {View}
 # ====== TODO To be translated ======
-translate R DBSelectSetUse {Искать этот набор}
+translate R DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate R DBSelectSetClose {Закрыть набор}
+translate R DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate R MergedListTitle {Единый список игр}
 # ====== TODO To be translated ======
@@ -1705,21 +1705,21 @@ translate R MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate R MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate R MergedMembersTitle {Databases in this set}
+translate R MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate R MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate R MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate R MergedMembersNone {Every open database is already in this set.}
+translate R MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate R MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate R MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate R MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate R MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate R MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate R MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate R MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -1727,9 +1727,9 @@ translate R MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate R MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate R SearchSetName {%s · set %s}
+translate R SearchSetName {%s · view %s}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
-translate R DBPresetHint {Предварительно заполнено из выбранных баз данных; отредактируйте имя, чтобы сохранить второй пресет в том же наборе.}
+translate R DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate R DBPresetDelete {Удалить пресет "%s"?}
 translate R SearchResultGone {Партия, из которой получен этот результат, больше не находится в этой базе.}
 translate R FilterAnd {И (ограничивающий фильтр)}

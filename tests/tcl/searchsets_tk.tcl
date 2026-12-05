@@ -42,7 +42,7 @@ proc ::win::createDialog {w} { toplevel $w }
 proc ::win::isDocked {w} { return {} }
 proc tr {key args} { 
     switch -- $key {
-        SearchSetName { return "%s \u00b7 set %s" }
+        SearchSetName { return "%s \u00b7 view %s" }
     }
     return $key
 }
@@ -102,7 +102,7 @@ check "the selector has a Sets tab" [expr {[winfo exists $st] ? 1 : 0}] 1
 checkEq "one row per set, in the order they were made" \
     [$st children {}] {set1 set2}
 checkEq "a row names the set the way its view does" \
-    [$st set set1 set] "MyGames.si5 +1 \u00b7 set 1"
+    [$st set set1 set] "MyGames.si5 +1 \u00b7 view 1"
 checkEq "and how many games it holds" [$st set set1 games] 1234
 
 puts "\n== the tab follows a set that closes =="

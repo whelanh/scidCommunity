@@ -1694,15 +1694,15 @@ translate A DBSelectPicked {%s が選択されました — %s は開いてい�
 translate A DBSelectSearchMany {%s データベースのフィルターを検索しています。}
 translate A DBSelectFailedOpen {%s データベースを開けなかったため、検索できませんでした: %s}
 # ====== TODO To be translated ======
-translate A DBSelectSets {セット}
+translate A DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate A DBSelectSetsHint {セットは、複数のデータベース全体検索の結果です。内部をもう一度検索して絞り込みます。}
+translate A DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate A DBSelectSet {セット}
+translate A DBSelectSet {View}
 # ====== TODO To be translated ======
-translate A DBSelectSetUse {このセットを検索}
+translate A DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate A DBSelectSetClose {セットを閉じる}
+translate A DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate A MergedListTitle {統合されたゲームリスト}
 # ====== TODO To be translated ======
@@ -1732,21 +1732,21 @@ translate A MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate A MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate A MergedMembersTitle {Databases in this set}
+translate A MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate A MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate A MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate A MergedMembersNone {Every open database is already in this set.}
+translate A MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate A MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate A MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate A MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate A MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate A MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate A MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate A MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -1754,9 +1754,9 @@ translate A MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate A MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate A SearchSetName {%s · set %s}
+translate A SearchSetName {%s · view %s}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
-translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じセットの上に 2 番目のプリセットを保存します。}
+translate A DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}
 translate A SearchResultGone {この結果の元になった対局は、そのデータベースにもうありません。}
 translate A FilterAnd {AND (制限フィルター)}

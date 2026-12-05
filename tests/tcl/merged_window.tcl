@@ -565,7 +565,7 @@ set setName [::searchsets::Name $secondSet]
 check "the title names the set as the set names itself" \
     [expr {[string first $setName $title] >= 0}] 1
 check "which is its databases and its number" $setName \
-    "[::file::BaseName [lindex [::searchsets::Bases $secondSet] 0]] +1 \u00b7 set [::searchsets::Number $secondSet]"
+    "[::file::BaseName [lindex [::searchsets::Bases $secondSet] 0]] +1 \u00b7 view [::searchsets::Number $secondSet]"
 
 puts "\n== two views at the same time =="
 # Presenting a set that already has a window raises it instead of duplicating it.

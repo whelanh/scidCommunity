@@ -1631,15 +1631,15 @@ translate M DBSelectPicked {已选择 %s — %s 未打开}
 translate M DBSelectSearchMany {搜索 %s 数据库的过滤器。}
 translate M DBSelectFailedOpen {%s 数据库无法打开且未搜索：%s}
 # ====== TODO To be translated ======
-translate M DBSelectSets {套}
+translate M DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate M DBSelectSetsHint {集合是对多个数据库进行搜索的结果。在其中再次搜索完善它。}
+translate M DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate M DBSelectSet {放}
+translate M DBSelectSet {View}
 # ====== TODO To be translated ======
-translate M DBSelectSetUse {搜索这组}
+translate M DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate M DBSelectSetClose {关闭集}
+translate M DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate M MergedListTitle {合并游戏列表}
 # ====== TODO To be translated ======
@@ -1669,21 +1669,21 @@ translate M MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate M MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate M MergedMembersTitle {Databases in this set}
+translate M MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate M MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate M MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate M MergedMembersNone {Every open database is already in this set.}
+translate M MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate M MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate M MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate M MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate M MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate M MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate M MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate M MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -1691,9 +1691,9 @@ translate M MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate M MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate M SearchSetName {%s · set %s}
+translate M SearchSetName {%s · view %s}
 translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
-translate M DBPresetHint {从选定的数据库中预填充；编辑名称以保存同一组的第二个预设。}
+translate M DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate M DBPresetDelete {删除预设“%s”？}
 translate M SearchResultGone {此结果所属的对局已不在该数据库中。}
 translate M FilterAnd {AND（限制过滤器）}

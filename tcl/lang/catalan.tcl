@@ -1688,15 +1688,15 @@ translate K DBSelectPicked {%s seleccionat - %s no obert}
 translate K DBSelectSearchMany {Buscant %s filtres de bases de dades.}
 translate K DBSelectFailedOpen {%s no s'han pogut obrir les bases de dades i no s'han cercat: %s}
 # ====== TODO To be translated ======
-translate K DBSelectSets {Conjuncions}
+translate K DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate K DBSelectSetsHint {Un conjunt és el resultat d'una cerca en diverses bases de dades. Torneu a buscar dins d'un per refinar-lo.}
+translate K DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate K DBSelectSet {Set}
+translate K DBSelectSet {View}
 # ====== TODO To be translated ======
-translate K DBSelectSetUse {Cerca en aquest conjunt}
+translate K DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate K DBSelectSetClose {Tanca el conjunt}
+translate K DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate K MergedListTitle {Llista de jocs combinada}
 # ====== TODO To be translated ======
@@ -1726,21 +1726,21 @@ translate K MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate K MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate K MergedMembersTitle {Databases in this set}
+translate K MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate K MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate K MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate K MergedMembersNone {Every open database is already in this set.}
+translate K MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate K MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate K MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate K MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate K MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate K MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate K MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate K MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -1748,9 +1748,9 @@ translate K MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate K MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate K SearchSetName {%s · set %s}
+translate K SearchSetName {%s · view %s}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
-translate K DBPresetHint {Preemplenat de les bases de dades seleccionades; editeu el nom per desar un segon preajust al mateix conjunt.}
+translate K DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}
 translate K SearchResultGone {La partida d'on prové aquest resultat ja no és en aquesta base de dades.}
 translate K FilterAnd {Y (Restringir filtre)}

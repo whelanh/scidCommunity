@@ -1087,30 +1087,31 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is the exception: it also finds comments inside variations.
   </p>
   
-  <h3><name SearchSets>Sets: a search over several databases</name></h3>
+  <h3><name SearchSets>Views: a search over several databases</name></h3>
   <p>
   A search on one database leaves its result in that database's filter, and
   there is one such filter per database. A search on several databases has no
-  such home, so its result is kept as a <term>set</term>: one filter per source
-  database, held by the set, with the selection it was searched over. The
-  <b>Sets</b> tab of the <b>Databases...</b> dialog lists the sets that are open,
-  each with the selection it came from and how many games it holds.
+  such home, so its result is kept as a <term>view</term>: one filter per source
+  database, held by the view, with the selection it was searched over and the
+  stack of searches that built it. The <b>Views</b> tab of the <b>Databases...</b>
+  dialog lists the views that are open, each with the selection it came from and
+  how many games it holds.
   </p>
   <p>
-  Choosing a set and pressing <b>Search this set</b> makes the window's next
-  search run inside it: the search starts from the set's own filters, so it
+  Choosing a view and pressing <b>Search this view</b> makes the window's next
+  search run inside it: the search starts from the view's own filters, so it
   refines what that search found rather than what the databases hold now, and
-  the result is a new set that records the one it refined. Pressing
-  <b>Close set</b> gives the set's filters back; the games stay in the
+  the result is a new view that records the one it refined. Pressing
+  <b>Close view</b> gives the view's filters back; the games stay in the
   databases' own filters, which the search also filled.
   </p>
   <p>
-  Sets are never saved. They last as long as the session and cost one byte per
+  Views are never saved. They last as long as the session and cost one byte per
   game per source database while they are open - closing one is how that memory
   is returned. What is saved for another session is a preset: a selection, and a
   search stack, stored under a name and applicable to any databases.
 
-  <h3><name MergedGameList>One list per set</name></h3>
+  <h3><name MergedGameList>One list per view</name></h3>
   <p>
   <b>Windows &gt; Merged game list</b> opens a list over the databases your last
   search used. Each database keeps its own filter, and the list is one ordered
@@ -1121,20 +1122,21 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   a game's number means nothing outside its own database.
   </p>
   <p>
-  A view belongs to a set - the result of a search over several databases - and
-  a set has one window. A second search therefore opens a second window, and two
-  results can be compared side by side; a search that refines a set with a window
-  already open raises that window instead of opening another. The title says
-  which databases the set holds and its number, as in <i>megabase +3 · set 7</i>.
+  A view is one window over one result: a search stack applied to the databases
+  it was searched over, and one window per result. A second search therefore
+  opens a second window, and two results can be compared side by side; a search
+  that refines a view whose window is already open raises that window instead of
+  opening another. The title says which databases the view holds and its number,
+  as in <i>megabase +3 · view 7</i>.
   Every search presents its result this way, whichever window ran it, so a CQL
   query moves the list exactly as a material refinement does.
   </p>
   <p>
-  <b>Databases</b> shows the set's members and adds or removes them. A database
-  added to the set has the set's searches run on it, so it joins at the same
+  <b>Databases</b> shows the view's members and adds or removes them. A database
+  added to the view has the view's searches run on it, so it joins at the same
   result rather than contributing all its games. Closing a database takes it out
-  of every set that held it, and the views keep listing the rest; the last member
-  closing closes the set and its window.
+  of every view that held it, and the views keep listing the rest; the last member
+  closing closes the view and its window.
   </p>
   <p>
   The list is assembled a page at a time from each database's own sorted list,
@@ -1179,7 +1181,7 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   mixes one database's games into another's. <b>All open databases</b> ticks
   every database that is already open; <b>Clear</b> unticks everything, and OK
   is unavailable while nothing is ticked. A search on several databases has no
-  single game list to own, so its result is a set with a list of its own:
+  single game list to own, so its result is a view with a list of its own:
   <b>Search (new filter)</b> makes one of those and leaves every database's own
   filter exactly as it was, where the plain button copies the result into each
   database's filter so its game list shows it.

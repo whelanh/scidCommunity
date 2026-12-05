@@ -3491,21 +3491,21 @@ translate Y MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate Y MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate Y MergedMembersTitle {Databases in this set}
+translate Y MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate Y MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate Y MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate Y MergedMembersNone {Every open database is already in this set.}
+translate Y MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate Y MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate Y MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate Y MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate Y MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate Y MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate Y MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate Y MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -3513,4 +3513,4 @@ translate Y MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate Y MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate Y SearchSetName {%s · set %s}
+translate Y SearchSetName {%s · view %s}

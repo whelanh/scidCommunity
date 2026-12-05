@@ -67,7 +67,7 @@ proc ::searchsets::Step {id} {
 # ::searchsets::Name id
 #   How the set names itself now: its member databases and its number, because
 #   two sets may hold the same databases and the first step can be removed while
-#   the databases stay. "megabase +3 · set 7".
+#   the databases stay. "megabase +3 · view 7".
 proc ::searchsets::Name {id} {
     set bases [::searchsets::Bases $id]
     if {![llength $bases]} { return "" }

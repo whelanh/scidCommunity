@@ -1668,15 +1668,15 @@ translate H DBSelectPicked {%s kiválasztott - %s nincs nyitva}
 translate H DBSelectSearchMany {Keresés %s adatbázisok szűrőiben.}
 translate H DBSelectFailedOpen {%s adatbázis(ok) nem nyithatók meg, és nem keresték őket: %s}
 # ====== TODO To be translated ======
-translate H DBSelectSets {Készletek}
+translate H DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate H DBSelectSetsHint {Egy halmaz több adatbázisban végzett keresési eredmény. Keressen újra az egyik belsejében a finomításhoz.}
+translate H DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate H DBSelectSet {Készlet}
+translate H DBSelectSet {View}
 # ====== TODO To be translated ======
-translate H DBSelectSetUse {Keresse meg ezt a készletet}
+translate H DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate H DBSelectSetClose {Zárja be a készletet}
+translate H DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate H MergedListTitle {Összevont játéklista}
 # ====== TODO To be translated ======
@@ -1706,21 +1706,21 @@ translate H MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate H MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate H MergedMembersTitle {Databases in this set}
+translate H MergedMembersTitle {Databases in this view}
 # ====== TODO To be translated ======
 translate H MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate H MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
-translate H MergedMembersNone {Every open database is already in this set.}
+translate H MergedMembersNone {Every open database is already in this view.}
 # ====== TODO To be translated ======
 translate H MergedMembersPick {Add which database?}
 # ====== TODO To be translated ======
 translate H MergedMemberGames {%s games}
 # ====== TODO To be translated ======
-translate H MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+translate H MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======
-translate H MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+translate H MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate H MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
@@ -1728,9 +1728,9 @@ translate H MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate H MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate H SearchSetName {%s · set %s}
+translate H SearchSetName {%s · view %s}
 translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
-translate H DBPresetHint {Előre kitöltve a kiválasztott adatbázisokból; módosítsa a nevet, hogy elmentse egy második preset ugyanazon a készleten.}
+translate H DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}
 translate H SearchResultGone {A játszma, amelyből ez az eredmény származik, már nincs ebben az adatbázisban.}
 translate H FilterAnd {ÉS (Szûrõ szûkítése)}
