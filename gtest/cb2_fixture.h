@@ -189,6 +189,10 @@ struct QuoteSpec {
 	std::array<std::string, 5> inner;
 	uint8_t startMarker = 1; ///< 1 standard, 0 set-up
 	std::vector<std::array<uint8_t, 5>> moves;
+	/// Black's first name of 21 bytes or more: the header holds its first
+	/// 21 bytes, unterminated, and a tail of kind 00 02 the whole name.
+	std::string blackFirstLong;
+	uint8_t tailKind = 0; ///< the second byte of the tail's kind
 };
 inline void counted(Buf& b, const std::string& s) {
 	b.push_back(uint8_t(s.size() + 1));
@@ -200,8 +204,15 @@ inline Buf annQuote(const QuoteSpec& q) {
 	addLE(b, 0x13, 2);
 	b.insert(b.end(), {1, 2, 0, 0, 0, 1, 0, 0, 0, 0});
 	for (auto* s : {&q.whiteLast, &q.whiteFirst, &q.blackLast, &q.blackFirst,
-	                &q.site, &q.event})
-		counted(b, *s);
+	                &q.site, &q.event}) {
+		if (s == &q.blackFirst && !q.blackFirstLong.empty()) {
+			b.push_back(21);
+			b.insert(b.end(), q.blackFirstLong.begin(),
+			         q.blackFirstLong.begin() + 21);
+		} else {
+			counted(b, *s);
+		}
+	}
 	Buf run12(12, 0);
 	putLE(run12, 0, uint32_t(q.date), 4);
 	run12[4] = q.kind;
@@ -233,7 +244,14 @@ inline Buf annQuote(const QuoteSpec& q) {
 	b.push_back(q.startMarker);
 	if (q.startMarker == 0)
 		addBytes(b, Buf(64 + 11, 0));
-	addBytes(b, Buf(2, 0));
+	if (!q.blackFirstLong.empty()) { // as in the database of issue #609
+		b.insert(b.end(), {0, 2});
+		addLE(b, q.blackFirstLong.size(), 4);
+		b.insert(b.end(), q.blackFirstLong.begin(), q.blackFirstLong.end());
+		b.insert(b.end(), {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+		return b;
+	}
+	b.insert(b.end(), {0, q.tailKind});
 	addLE(b, q.moves.size(), 4);
 	for (auto& m : q.moves)
 		b.insert(b.end(), m.begin(), m.end());
@@ -282,6 +300,8 @@ struct Builder {
 		int32_t date;
 	};
 	std::vector<T> tournaments;
+	/// Game tags: the titles of analyses and guiding texts, one language.
+	std::vector<std::string> titles;
 	std::vector<GameSpec> games;
 
 	int64_t player(const std::string& last, const std::string& first = "") {
@@ -293,9 +313,13 @@ struct Builder {
 		tournaments.push_back({title, place, date});
 		return int64_t(tournaments.size()) - 1;
 	}
+	int64_t title(const std::string& text) {
+		titles.push_back(text);
+		return int64_t(titles.size()) - 1;
+	}
 
 	static constexpr size_t kPlayerSize = 96, kTournamentSize = 160,
-	                        kOtherSize = 16;
+	                        kOtherSize = 16, kTitleSize = 80;
 
 	static void str(Buf& b, const std::string& s) {
 		addLE(b, s.size(), 4);
@@ -309,16 +333,17 @@ struct Builder {
 		addBE(b, header, 4);
 		addBE(b, ntypes, 4);
 		const size_t sizes[ntypes] = {kPlayerSize, kTournamentSize, kOtherSize,
-		                              kOtherSize,  kOtherSize,      kOtherSize};
+		                              kOtherSize,  kOtherSize,      kTitleSize};
 		const size_t counts[ntypes] = {players.size(), tournaments.size(), 0,
-		                               0, 0, 0};
+		                               0, 0, titles.size()};
 		for (int i = 0; i < ntypes; ++i) {
 			addBE(b, sizes[i], 4);
 			addBE(b, counts[i], 8);
 			addBE(b, uint64_t(-1), 8);
 		}
 		b.resize(header, 0);
-		const size_t n = std::max(players.size(), tournaments.size());
+		const size_t n =
+		    std::max({players.size(), tournaments.size(), titles.size()});
 		for (size_t id = 0; id < n; ++id) {
 			for (int t = 0; t < ntypes; ++t) {
 				Buf rec;
@@ -329,6 +354,10 @@ struct Builder {
 					str(rec, tournaments[id].place);
 					str(rec, tournaments[id].title);
 					addLE(rec, uint32_t(tournaments[id].date), 4);
+				} else if (t == 5 && id < titles.size()) {
+					addLE(rec, 1, 4);  // one language
+					addLE(rec, 42, 4); // as in Mega Database 2027
+					str(rec, titles[id]);
 				}
 				Buf c;
 				addLE(c, rec.size(), 4);

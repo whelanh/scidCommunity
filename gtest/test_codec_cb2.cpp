@@ -305,7 +305,7 @@ TEST(Test_CB2Codec, game_tags) {
 	}
 }
 
-TEST(Test_CB2Codec, texts_analyses_and_deleted_records_are_skipped) {
+TEST(Test_CB2Codec, texts_and_deleted_records_are_skipped_analyses_read) {
 	Fixture fx;
 	fx.game().byte0 = 0x80;           // deleted
 	fx.game().byte0 = 0x02;           // guiding text
@@ -314,19 +314,28 @@ TEST(Test_CB2Codec, texts_analyses_and_deleted_records_are_skipped) {
 	fx.game().round = 3;              // the one game
 	CodecCB2 codec;
 	auto games = readAll(fx.write(), codec);
-	ASSERT_EQ(1u, games.size());
-	EXPECT_STREQ("3", games[0].GetRoundStr());
+	ASSERT_EQ(2u, games.size());
+	EXPECT_STREQ("3", games[1].GetRoundStr());
 	EXPECT_EQ(5u, codec.parseProgress().first);
 	EXPECT_EQ(5u, codec.parseProgress().second);
 	auto& c = codec.counts();
-	EXPECT_EQ(1u, c.games);
+	EXPECT_EQ(2u, c.games);
 	EXPECT_EQ(1u, c.deleted);
 	EXPECT_EQ(1u, c.texts);
 	EXPECT_EQ(1u, c.analyses);
 	EXPECT_EQ(1u, c.unknown);
-	std::string log = codec.parseErrors();
-	EXPECT_NE(std::string::npos, log.find("5 records, 1 games read"));
-	EXPECT_NE(std::string::npos, log.find("Skipped 1 guiding text"));
+	EXPECT_EQ("ChessBase 2CBH database: 5 entries, 2 games imported.\n"
+	          "Imported as games:\n"
+	          "  1 analysis (ChessBase entries such as opening surveys, with a "
+	          "title and an author instead of two players): the title is the "
+	          "Event and the author the Annotator.\n"
+	          "Left out on purpose, as they are not games:\n"
+	          "  1 guiding text (ChessBase text pages, written in HTML: a Scid "
+	          "database has no place for them).\n"
+	          "  1 deleted game (marked as deleted in ChessBase).\n"
+	          "Not imported, because of a problem:\n"
+	          "  1 entry of a kind this version does not know.\n",
+	          std::string(codec.parseErrors()));
 }
 
 TEST(Test_CB2Codec, open_needs_all_files) {
@@ -633,7 +642,7 @@ TEST(Test_CB2Moves, damaged_moves_skip_the_game_only) {
 	EXPECT_EQ(bad.size() + 4, codec.counts().damaged);
 	std::string log = codec.parseErrors();
 	for (size_t i = 0; i < bad.size(); ++i) {
-		auto line = "(record " + std::to_string(i + 1) + ") moves: " +
+		auto line = "game " + std::to_string(i + 1) + ", moves: " +
 		            bad[i].why + "\n";
 		EXPECT_NE(std::string::npos, log.find(line)) << line << log;
 	}
@@ -868,12 +877,12 @@ TEST(Test_CB2Annotations, known_types_are_skipped_unknown_ones_stop) {
 	EXPECT_EQ(2u, codec.counts().incomplete);
 	std::string log = codec.parseErrors();
 	EXPECT_NE(std::string::npos,
-	          log.find("(record 2) annotations: annotation of unknown layout "
+	          log.find("game 2, annotations: annotation of unknown layout "
 	                   "(type 0x77); imported with those before it"))
 	    << log;
-	EXPECT_NE(std::string::npos, log.find("(record 3) annotations: "));
+	EXPECT_NE(std::string::npos, log.find("game 3, annotations: "));
 	EXPECT_NE(std::string::npos,
-	          log.find("2 game(s) imported without some of their annotations"));
+	          log.find("Imported, but incomplete:\n  2 games without part"));
 }
 
 TEST(Test_CB2Annotations, mutated_annotation_records_never_crash) {
@@ -996,6 +1005,102 @@ TEST(Test_CB2Annotations, quotation_of_unknown_start_stops_the_decoding) {
 	EXPECT_EQ(1u, codec.counts().incomplete);
 }
 
+// An analysis (Mega Database 2027 has 363, such as "Alekhine's Defence 2.e5
+// Nd5 3.c4 Nb6 4.a4" by Kuzubov) keeps its moves and annotations; its title
+// writes pieces as ChessBase's figurines U+E024-U+E029.
+TEST(Test_CB2Codec, an_analysis_is_read_as_a_game) {
+	Fixture fx;
+	auto& a = fx.game();
+	a.kind = 2;
+	a.white = fx.b.title("5.\xEE\x80\xA7"
+	                     "d3 0-0 6.\xEE\x80\xA8"
+	                     "ge2 \xEE\x80\xA4h8 \xEE\x80\xA5"
+	                     "c2 \xEE\x80\xA6"
+	                     "e1 \xEE\x80\xA9");
+	a.black = -1;
+	a.tournament = fx.b.player("Knaak", "Rainer"); // the author
+	a.result = 0; // what ChessBase stores: not a result
+	a.moves = moveContent({W("e2", "e4"), B("e7", "e5"), END});
+	a.annotations = annRecord({annBlock(1, {annText("A survey.")})});
+	CodecCB2 codec;
+	auto games = readAll(fx.write(), codec);
+	ASSERT_EQ(1u, games.size()) << codec.parseErrors();
+	auto& g = games[0];
+	EXPECT_STREQ("5.Bd3 0-0 6.Nge2 Kh8 Qc2 Re1 P", g.GetEventStr());
+	EXPECT_STREQ("?", g.GetWhiteStr());
+	EXPECT_STREQ("?", g.GetBlackStr());
+	EXPECT_STREQ("?", g.GetSiteStr());
+	ASSERT_NE(nullptr, g.FindExtraTag("Annotator"));
+	EXPECT_STREQ("Knaak, Rainer", g.FindExtraTag("Annotator"));
+	EXPECT_EQ("1.e4 e5 {A survey.} *", pgnOf(g));
+	EXPECT_EQ(1u, codec.counts().analyses);
+	EXPECT_EQ(0u, codec.counts().incomplete);
+}
+
+// Comments write pieces as figurines too ("with Nb4", "the a7-P" in Mega
+// Database 2027); other private-use symbols of ChessBase are kept.
+TEST(Test_CB2Annotations, figurines_in_comments_become_letters) {
+	Fixture fx;
+	auto& g = fx.game();
+	g.moves = moveContent({W("e2", "e4"), END});
+	g.annotations = annRecord({annBlock(
+	    0, {annText("with \xEE\x80\xA8"
+	                "b4 or \xEE\x80\xA4\xEE\x80\xA5\xEE\x80\xA6\xEE\x80\xA7, "
+	                "the a7-\xEE\x80\xA9 \xEE\x80\x8D")})});
+	CodecCB2 codec;
+	auto games = readAll(fx.write(), codec);
+	ASSERT_EQ(1u, games.size());
+	EXPECT_EQ("1.e4 {with Nb4 or KQRB, the a7-P \xEE\x80\x8D} 1-0",
+	          pgnOf(games[0]));
+}
+
+// Issue #609: a black first name longer than the header's 21 bytes is
+// stored again in full after the start; the annotations after it were lost.
+TEST(Test_CB2Annotations, quotation_with_a_long_black_first_name) {
+	Fixture fx;
+	auto& g = fx.game();
+	g.moves = moveContent({W("e2", "e4"), B("e7", "e5"), END});
+	QuoteSpec q;
+	q.whiteLast = "Ungureanu";
+	q.whiteFirst = "Emil";
+	q.blackLast = "Omar";
+	q.blackFirstLong = "Ibrahim Hussain Al Anssary";
+	q.event = "Albania";
+	QuoteSpec exact = q; // exactly 21 bytes, as in the second game
+	exact.blackLast = "Pinto";
+	exact.blackFirstLong = "Pedro Jorge de Moraes";
+	g.annotations = annRecord({annBlock(0, {annQuote(q), annText("Kept."),
+	                                        annQuote(exact)}),
+	                           annBlock(1, {annText("Also kept.")})});
+	CodecCB2 codec;
+	auto games = readAll(fx.write(), codec);
+	ASSERT_EQ(1u, games.size());
+	EXPECT_EQ(0u, codec.counts().incomplete) << codec.parseErrors();
+	EXPECT_EQ("1.e4 {Kept. 1-0 Ungureanu,E-Omar,I Albania 1-0 "
+	          "Ungureanu,E-Pinto,P Albania} 1...e5 {Also kept.} 1-0",
+	          pgnOf(games[0]));
+}
+
+TEST(Test_CB2Annotations, quotation_tail_of_unknown_kind_stops_the_decoding) {
+	Fixture fx;
+	auto& g = fx.game();
+	g.moves = moveContent({W("e2", "e4"), END});
+	QuoteSpec q;
+	q.whiteLast = "A";
+	q.blackLast = "B";
+	q.tailKind = 1;
+	g.annotations = annRecord(
+	    {annBlock(0, {annText("Kept."), annQuote(q), annText("Lost.")})});
+	CodecCB2 codec;
+	auto games = readAll(fx.write(), codec);
+	ASSERT_EQ(1u, games.size());
+	EXPECT_EQ("1.e4 {Kept.} 1-0", pgnOf(games[0]));
+	EXPECT_EQ(1u, codec.counts().incomplete);
+	EXPECT_NE(std::string::npos,
+	          std::string(codec.parseErrors()).find("unknown layout (type 0x13)"))
+	    << codec.parseErrors();
+}
+
 TEST(Test_CB2Annotations, a_quote_cut_after_its_move_count_is_reported) {
 	// One quoted move announced and four bytes left, the end marker: read as
 	// the next block, they would end the record as if nothing were missing.
@@ -1062,12 +1167,12 @@ TEST(Test_CB2Moves, trees_a_scid_game_cannot_hold_are_skipped) {
 	EXPECT_EQ(0u, codec.counts().damaged);
 	const std::string log = codec.parseErrors();
 	EXPECT_NE(std::string::npos,
-	          log.find("(record 2) moves: main line longer than 1023"))
+	          log.find("game 2, moves: main line longer than 1023"))
 	    << log;
 	EXPECT_NE(std::string::npos,
-	          log.find("(record 4) moves: more than 255 variations"))
+	          log.find("game 4, moves: more than 255 variations"))
 	    << log;
-	EXPECT_NE(std::string::npos, log.find("Skipped 2 game(s) with more moves"))
+	EXPECT_NE(std::string::npos, log.find("  2 games with more moves"))
 	    << log;
 }
 
@@ -1093,11 +1198,11 @@ TEST(Test_CB2Import, games_are_imported_and_counted) {
 		ASSERT_EQ(OK, dbase.importGames(ICodecDatabase::CB2, name.c_str(), {},
 		                                msg));
 		EXPECT_EQ(2u, dbase.numGames()) << msg;
-		EXPECT_NE(std::string::npos, msg.find("4 records, 2 games read"))
+		EXPECT_NE(std::string::npos, msg.find("4 entries, 2 games imported"))
 		    << msg;
-		EXPECT_NE(std::string::npos, msg.find("Skipped 1 guiding text"));
+		EXPECT_NE(std::string::npos, msg.find("  1 guiding text (ChessBase text pages, written in HTML"));
 		EXPECT_NE(std::string::npos,
-		          msg.find("(record 3) moves: move out of turn"));
+		          msg.find("game 3, moves: move out of turn"));
 		Game g;
 		ASSERT_EQ(OK, dbase.getGame(*dbase.getIndexEntry(1), g));
 		EXPECT_EQ("1.d4 {Solid.} 1-0", pgnOf(g));

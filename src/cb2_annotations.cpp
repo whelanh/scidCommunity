@@ -231,10 +231,25 @@ int quotation(Reader& r, std::string& text) {
 	} else if (startMarker != 1) {
 		return 0;
 	}
-	size_t moves;
-	if (!r.skip(2) || !r.len(moves) || moves > r.left() / 5 ||
-	    !r.skip(5 * moves) || !r.skip(4))
+	// 00 00: the quoted moves follow. 00 02: black's first name in full
+	// follows (the header holds its first 21 bytes, unterminated), then 11
+	// bytes. Seen only with no quoted moves (issue #609).
+	// shortcut: other values and 00 02 with quoted moves are unknown; they
+	// stop the decoding until a database shows their layout.
+	Bytes tail;
+	if (!r.take(2, tail))
 		return -1;
+	if (tail[0] != 0 || (tail[1] != 0 && tail[1] != 2))
+		return 0;
+	if (tail[1] == 2) {
+		if (!r.skipCounted() || !r.skip(11))
+			return -1;
+	} else {
+		size_t moves;
+		if (!r.len(moves) || moves > r.left() / 5 || !r.skip(5 * moves) ||
+		    !r.skip(4))
+			return -1;
+	}
 
 	const Bytes b(block, sizeof block);
 	const int32_t date = le_i32(b, 0);
@@ -306,7 +321,7 @@ int annotation(Reader& r, uint16_t t, Annotation& a) {
 		a.kind = Annotation::Text;
 		a.before = t == 0x82;
 		a.language = language;
-		a.text = decodeText(text);
+		a.text = figurineLetters(decodeText(text));
 		return 1;
 	}
 	case 0x03: {

@@ -148,6 +148,12 @@ public:
 	int64_t annotator() const { return le_i64(b_, 0x30); }
 	int64_t source() const { return le_i64(b_, 0x38); }
 	///@}
+	/// @name An analysis has a title (a game tag id, see Entities::title) and
+	/// an author (a player id) where a game has white and the tournament.
+	///@{
+	int64_t analysisTitle() const { return le_i64(b_, 0x18); }
+	int64_t analysisAuthor() const { return le_i64(b_, 0x28); }
+	///@}
 	/// 0 black won, 1 draw, 2 white won, 3 line, 4-6 the same by forfeit,
 	/// 7 both lost.
 	unsigned result() const { return b_[0x58]; }
@@ -228,6 +234,11 @@ const char* readFrame(const File& file, int64_t offset, Frame& out);
 /// control), so no byte is lost and the result is always valid UTF-8.
 std::string decodeText(Bytes b);
 
+/// UTF-8 text @p s with ChessBase's figurines, the private-use characters
+/// U+E024-U+E029, written as the letters KQRBNP, as PGN writes pieces.
+/// ChessBase's other private-use symbols are kept.
+std::string figurineLetters(std::string_view s);
+
 /// A tournament of `.2lid`.
 struct Tournament {
 	std::string title;
@@ -249,7 +260,7 @@ class Entities {
 	std::vector<Type> types_;
 
 public:
-	enum { PLAYER = 0, TOURNAMENT = 1 };
+	enum { PLAYER = 0, TOURNAMENT = 1, GAME_TAG = 5 };
 
 	errorT open(std::string_view path, std::string& why);
 	void close() { file_.close(); }
@@ -261,6 +272,9 @@ public:
 	/// Player @p id as "Last, First" (or "Last"); false when there is none.
 	bool player(int64_t id, std::string& name) const;
 	bool tournament(int64_t id, Tournament& t) const;
+	/// The first non-empty title of game tag @p id (a tag holds one per
+	/// language), with its figurines as letters; false when there is none.
+	bool title(int64_t id, std::string& out) const;
 	/// An annotator is a player in 2CBH.
 	bool annotatorName(int64_t id, std::string& name) const {
 		return player(id, name);

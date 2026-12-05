@@ -23,6 +23,7 @@
 #include <cctype>
 #include <cstdio>
 #include <optional>
+#include <type_traits>
 
 namespace {
 
@@ -109,6 +110,26 @@ void readTags(const Db& db, const Record& r, Game& game) {
 		game.addTag("Annotator", name);
 }
 
+/// The header tags of analysis @p r: ChessBase stores a title and an author
+/// instead of the players, the tournament, the date and the result (all 0 in
+/// the 363 analyses of Mega Database 2027), so the title is the Event and the
+/// author the Annotator.
+void readAnalysisTags(const cb2::Database& db, const cb2::Record& r,
+                      Game& game) {
+	std::string s;
+	game.SetWhiteStr("?");
+	game.SetBlackStr("?");
+	game.SetEventStr(db.entities.title(r.analysisTitle(), s) && !s.empty()
+	                     ? s.c_str()
+	                     : "?");
+	game.SetSiteStr("?");
+	game.SetRoundStr("?");
+	game.SetResult(RESULT_None);
+	s.clear();
+	if (db.entities.player(r.analysisAuthor(), s) && !s.empty())
+		game.addTag("Annotator", s);
+}
+
 } // namespace
 
 errorT CodecCB2::open(const char* filename, fileModeT fmode) {
@@ -146,9 +167,9 @@ errorT CodecCB2::open(const char* filename, fileModeT fmode) {
 void CodecCB2::logRecord(uint32_t id, std::string_view what) {
 	if (++nLogged_ > kMaxLogLines)
 		return;
-	log_ += "(record ";
+	log_ += "  game ";
 	log_ += std::to_string(id);
-	log_ += ") ";
+	log_ += ", ";
 	log_ += what;
 	log_ += '\n';
 }
@@ -816,9 +837,8 @@ errorT CodecCB2::parseNextIn(const Db& db, Game& game) {
 		case cb2::RecordKind::Text:
 			++counts_.texts;
 			continue;
-		case cb2::RecordKind::Analysis:
-			++counts_.analyses;
-			continue;
+		case cb2::RecordKind::Analysis: // moves and annotations as a game's
+			break;
 		case cb2::RecordKind::Unknown:
 			++counts_.unknown;
 			continue;
@@ -832,30 +852,67 @@ errorT CodecCB2::parseNextIn(const Db& db, Game& game) {
 			logRecord(id, std::string("moves: ") + why);
 			continue;
 		}
-		readTags(db, r, game);
 		++counts_.games;
+		if constexpr (std::is_same_v<Db, cb2::Database>) {
+			if (r.kind() == cb2::RecordKind::Analysis) {
+				readAnalysisTags(db, r, game);
+				++counts_.analyses;
+				return OK;
+			}
+		}
+		readTags(db, r, game);
 		return OK;
 	}
 	return ERROR_NotFound;
 }
 
 const char* CodecCB2::parseErrors() {
-	summary_ = std::string("ChessBase ") + (classic_ ? "CBH" : "2CBH") +
-	           " database: " + std::to_string(recordCount()) + " records, " +
-	           std::to_string(counts_.games) + " games read.\n";
-	auto skipped = [&](uint64_t n, const char* what) {
-		if (n)
-			summary_ += "Skipped " + std::to_string(n) + ' ' + what + ".\n";
+	auto count = [](uint64_t n, const char* one, const char* many) {
+		return std::to_string(n) + ' ' + (n == 1 ? one : many);
 	};
-	skipped(counts_.deleted, "deleted record(s)");
-	skipped(counts_.texts, "guiding text(s)");
-	skipped(counts_.analyses, "analysis record(s)");
-	skipped(counts_.unknown, "record(s) of an unknown kind");
-	skipped(counts_.damaged, "game(s) whose moves are damaged");
-	skipped(counts_.unfit, "game(s) with more moves or variations than Scid holds");
-	if (counts_.incomplete)
-		summary_ += std::to_string(counts_.incomplete) +
-		            " game(s) imported without some of their annotations.\n";
+	summary_ = std::string("ChessBase ") + (classic_ ? "CBH" : "2CBH") +
+	           " database: " + count(recordCount(), "entry", "entries") +
+	           ", " + count(counts_.games, "game", "games") + " imported.\n";
+	// One section per outcome, each line saying what the entries are.
+	auto section = [&](const char* title,
+	                   std::initializer_list<std::pair<uint64_t, std::string>>
+	                       lines) {
+		std::string body;
+		for (auto& [n, line] : lines)
+			if (n)
+				body += "  " + line + ".\n";
+		if (!body.empty())
+			summary_ += std::string(title) + '\n' + body;
+	};
+	const auto& c = counts_;
+	section("Imported as games:",
+	        {{c.analyses,
+	          count(c.analyses, "analysis", "analyses") +
+	              " (ChessBase entries such as opening surveys, with a title "
+	              "and an author instead of two players): the title is the "
+	              "Event and the author the Annotator"}});
+	section("Left out on purpose, as they are not games:",
+	        {{c.texts, count(c.texts, "guiding text", "guiding texts") +
+	                       " (ChessBase text pages, written in HTML: a Scid "
+	                       "database has no place for them)"},
+	         {c.deleted, count(c.deleted, "deleted game", "deleted games") +
+	                         " (marked as deleted in ChessBase)"}});
+	section("Not imported, because of a problem:",
+	        {{c.damaged, count(c.damaged, "game", "games") +
+	                         " whose moves cannot be read"},
+	         {c.unfit, count(c.unfit, "game", "games") +
+	                       " with more moves or variations than a Scid game "
+	                       "can hold"},
+	         {c.unknown, count(c.unknown, "entry", "entries") +
+	                         " of a kind this version does not know"}});
+	section("Imported, but incomplete:",
+	        {{c.incomplete,
+	          count(c.incomplete, "game", "games") +
+	              " without part of their comments and symbols: the moves "
+	              "are complete, but the annotations from the first one that "
+	              "cannot be read to the end of the game are missing"}});
+	if (nLogged_)
+		summary_ += "Details, by game number in ChessBase:\n";
 	summary_ += log_;
 	if (nLogged_ > kMaxLogLines)
 		summary_ += "... " + std::to_string(nLogged_ - kMaxLogLines) +

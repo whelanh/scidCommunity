@@ -70,7 +70,7 @@ class CodecCB2 {
 	struct Counts {
 		uint64_t games = 0;     ///< Games produced.
 		uint64_t texts = 0;     ///< Guiding texts, skipped.
-		uint64_t analyses = 0;  ///< Analyses, skipped.
+		uint64_t analyses = 0;  ///< Analyses, imported as games.
 		uint64_t deleted = 0;   ///< Deleted records, skipped.
 		uint64_t unknown = 0;   ///< Records of an unknown kind, skipped.
 		uint64_t damaged = 0;   ///< Games skipped: their moves are damaged.
@@ -96,7 +96,7 @@ public:
 
 	/**
 	 * Reads the next game record into @p game, skipping deleted records,
-	 * guiding texts, analyses and games that cannot be read.
+	 * guiding texts and games that cannot be read; analyses are read as games.
 	 * @returns ERROR_NotFound when there are no more games, OK otherwise.
 	 */
 	errorT parseNext(Game& game);

@@ -138,8 +138,8 @@ set h [sc_base create SCID5 "${stem}_db"]
 set res [sc_base import $h "${stem}.2cbh"]
 lassign $res count messages
 check "one game is imported, the deleted record is skipped" [expr {$count == 1}] $res
-check "the summary counts the records" [string match "*2 records, 1 games read*" $messages] $messages
-check "the summary names the skipped record" [string match "*Skipped 1 deleted record*" $messages] $messages
+check "the summary counts the records" [string match "*2 entries, 1 game imported*" $messages] $messages
+check "the summary names the skipped record" [string match "*  1 deleted game (marked as deleted in ChessBase)*" $messages] $messages
 check "the database holds the game" [expr {[sc_base numGames $h] == 1}]
 
 sc_game load 1
@@ -195,7 +195,7 @@ sc_game load 1
 check "the import window imports the ChessBase game" \
     [expr {[sc_base numGames $h3] == 1 && [sc_game tags get White] eq "Anand, Viswanathan"}] $log
 check "the import window reports it without the PGN wording" \
-    [expr {[string match "*<Imported> 1 <game>.\n<ImportErrorsWarnings>\n*2 records*" $log]
+    [expr {[string match "*<Imported> 1 <game>.\nChessBase 2CBH database: 2 entries*" $log]
            && ![string match "*Pgn*" $log]}] $log
 sc_base close $h3
 
