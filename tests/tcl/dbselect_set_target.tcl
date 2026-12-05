@@ -75,6 +75,17 @@ check "the label names the set" \
     [string match "[::searchsets::Name $setId]*" [$w.refdb.summary cget -text]]
 checkEq "the sticky remembers the set" [dict get [::dbselect::LastOrDefault] id] $setId
 
+# Re-opened on the set and closed with the databases tab's OK (Accept, Return from
+# that tab): the tab on screen decides, so the set is not demoted to its members.
+::dbselect::Open ::search::target_($w) -parent $w \
+    -command [list ::search::targetChanged_ $w]
+update
+checkEq "re-opened on the set, the Sets tab is active" [$dw.nb select] $dw.nb.sets
+$dw.nb select $dw.nb.databases
+::dbselect::Accept
+update
+checkEq "OK from the databases tab keeps the set" [::search::targetSet_ $w] $setId
+
 # The consequence: an AND search here adds a step to the set's chain.
 set before [::searchsets::List]
 set ::search::filterOp_($w) and

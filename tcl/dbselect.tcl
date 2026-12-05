@@ -453,7 +453,16 @@ proc ::dbselect::Open {varName args} {
     array unset selected
 
     set current [uplevel #0 [list set $varName]]
-    if {[dict exists $current paths]} {
+    # A set target opens on the Sets tab with the set selected and the databases
+    # tab left empty: pre-ticking the set's members would make the databases tab
+    # read as the current selection, and its OK button would quietly turn the set
+    # back into the databases it was searched over.
+    set curSet ""
+    catch { set curSet [dict get $current id] }
+    if {$curSet ne "" && [llength [info commands ::searchsets::Get]]} {
+        if {[catch {::searchsets::Get $curSet} rec] || $rec eq ""} { set curSet "" }
+    }
+    if {$curSet eq "" && [dict exists $current paths]} {
         foreach path [dict get $current paths] {
             set key [::dbselect::CanonKey $path]
             if {[dict exists $rows $key]} { set selected($key) 1 }
@@ -575,6 +584,19 @@ proc ::dbselect::Open {varName args} {
     ::dbselect::RedrawSets
     if {[llength [info commands ::searchsets::List]]} {
         bind $win <<NotifySearchSets>> ::dbselect::RedrawSets
+    }
+    # Opened on a set, the picker shows that set: on the Sets tab, with its row
+    # selected. Landing on the databases tab with the set's members ticked would
+    # read as "the selection is these databases", and pressing OK there would
+    # demote a set target to the databases it was searched over.
+    set curId $curSet
+    if {$curId ne "" && [winfo exists $stab.tree]} {
+        if {[llength [$stab.tree children {}]] &&
+                [$stab.tree exists $curId]} {
+            $stab.tree selection set $curId
+            $stab.tree see $curId
+            $nb select $stab
+        }
     }
     if {$o(-parent) ne "" && [winfo exists $o(-parent)]} {
         # A transient dialog on its owner: it opens over the window that asked
@@ -719,7 +741,19 @@ proc ::dbselect::RedrawSets {} {
 proc ::dbselect::SetId {} {
     variable win
     if {![winfo exists $win.nb.sets.tree]} { return "" }
-    return [lindex [$win.nb.sets.tree selection] 0]
+    set id [lindex [$win.nb.sets.tree selection] 0]
+    if {$id ne ""} { return $id }
+    # Nothing highlighted: a picker opened on a set is still about that set, so
+    # Use keeps it rather than doing nothing.
+    set cur ""
+    catch { set cur [uplevel #0 [list set $::dbselect::targetVar]] }
+    set id ""
+    catch { set id [dict get $cur id] }
+    if {$id ne "" && [llength [info commands ::searchsets::Get]] &&
+            [::searchsets::Get $id] ne ""} {
+        return $id
+    }
+    return ""
 }
 
 # ::dbselect::UseSet
@@ -758,6 +792,17 @@ proc ::dbselect::CloseSet {} {
 proc ::dbselect::Accept {} {
     variable win
     variable rows
+    # The tab decides what is being chosen. Accept from the Sets tab is Use; the
+    # databases tab cannot demote a set target by being the one on screen.
+    set setsTab "${win}.nb.sets"
+    set active ""
+    if {[winfo exists $setsTab]} {
+        catch { set active [${win}.nb select] }
+        if {$active eq $setsTab} {
+            ::dbselect::UseSet
+            return
+        }
+    }
     set paths {}
     foreach key [::dbselect::SelectedKeys] {
         lappend paths [dict get $rows $key path]
