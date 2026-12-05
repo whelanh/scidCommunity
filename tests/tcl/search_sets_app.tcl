@@ -78,7 +78,7 @@ check "and names the path that cannot open" [llength [dict get [::searchsets::Ge
 # The window refines that set over both paths.
 ::search::board
 set w .wnd_BoardSearch
-set ::search::target_($w) [dict create kind databases paths $paths set $setId]
+set ::search::target_($w) [dict create kind set id $setId paths $paths]
 ::search::targetChanged_ $w
 check "the window resolves the set's databases" [llength $::search::dbase_($w)] 1
 set ::search::filterOp_($w) and
@@ -149,8 +149,8 @@ set cset [::searchsets::Create [list [list $cdb $only]] [list [file join $fixtur
 
 ::search::comments::Open
 set cw .searchCommentsWin
-set ::search::target_($cw) [dict create kind databases \
-    paths [list [file join $fixtures commented.si4]] set $cset]
+set ::search::target_($cw) [dict create kind set id $cset \
+    paths [list [file join $fixtures commented.si4]]]
 ::search::targetChanged_ $cw
 $cw.top.text delete 0 end
 $cw.top.text insert 0 "unique-word"

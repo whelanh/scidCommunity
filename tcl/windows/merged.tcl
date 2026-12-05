@@ -534,17 +534,35 @@ proc ::merged::PageSize {win} {
 }
 
 # ::merged::AutoRows win
-#   The rows that fit the list as it is now. Before the window is mapped there
-#   is no height to read, and the old default is used until the first resize.
+#   The rows that fit the list as it is now. The list's height includes the
+#   heading row, which holds no game: a page counted from the whole height asks
+#   for one row more than fits and the last of them is clipped. Before the window
+#   is mapped there is no height to read, and the old default is used until the
+#   first resize.
 proc ::merged::AutoRows {win} {
     set list $win.body.list
     set h 0
     catch { set h [winfo height $list] }
     if {$h <= 1} { return 100 }
     set rh [::merged::RowHeight $list]
-    set n [expr {$h / $rh}]
+    set n [expr {int(floor(($h - [::merged::HeadingHeight $list]) / double($rh)))}]
     if {$n < 1} { set n 1 }
     return $n
+}
+
+# ::merged::HeadingHeight list
+#   How much of the list's height the heading takes. The first row is drawn
+#   immediately below it, so the y of that row's box is the heading's height.
+#   A list with no row in it gives nothing to measure, and then no page is
+#   clipped anyway: only the rows that are there can be cut off.
+proc ::merged::HeadingHeight {list} {
+    set first [lindex [$list children {}] 0]
+    if {$first eq ""} { return 0 }
+    set box {}
+    catch { set box [$list bbox $first] }
+    if {[llength $box] != 4} { return 0 }
+    set y [lindex $box 1]
+    return [expr {$y > 0 ? $y : 0}]
 }
 
 # ::merged::RowHeight list
@@ -910,8 +928,14 @@ proc ::merged::Popup {win absX absY} {
 }
 
 # ::merged::Membership win
-#   The set's databases: what the view lists, one row each, with Add and Remove.
-#   A change is made to the set, and the view follows it like any other change.
+#   The set's databases: what the view lists, a row each with its game count, and
+#   Add and Remove. A change is made to the set, and the view follows it like any
+#   other change.
+#
+#   The rows are a treeview with columns of their own, so a database and its
+#   count each have a place: a name that is longer than the dialog has no way to
+#   push the buttons out of it, and the buttons sit in a row of their own rather
+#   than sharing the list's column.
 proc ::merged::Membership {win} {
     set id [::merged::SetOf $win]
     if {$id eq ""} {
@@ -924,18 +948,25 @@ proc ::merged::Membership {win} {
     ::win::createDialog $d
     wm title $d "scidCommunity: [::tr MergedMembersTitle]"
     ttk::label $d.head -text [::searchsets::Name $id] -anchor w
-    listbox $d.list -height 8 -width 42 -exportselection 0 \
-        -yscrollcommand [list $d.ys set]
+    ttk::treeview $d.list -show headings -selectmode extended \
+        -columns {db games} -height 8
+    $d.list heading db -text [::tr Database]
+    $d.list column db -width 240 -stretch 1 -anchor w
+    $d.list heading games -text [::tr DBColumnGames]
+    $d.list column games -width 90 -stretch 0 -anchor e
     ttk::scrollbar $d.ys -orient vertical -command [list $d.list yview]
+    $d.list configure -yscrollcommand [list $d.ys set]
+    ttk::frame $d.buttons
     ttk::button $d.add -text [::tr MergedMembersAdd] -command [list ::merged::MemberAdd $win $d]
     ttk::button $d.remove -text [::tr MergedMembersRemove] \
         -command [list ::merged::MemberRemove $win $d]
     ttk::button $d.close -text [::tr Close] -command [list destroy $d]
+    pack $d.add -in $d.buttons -side left
+    pack $d.close $d.remove -in $d.buttons -side right -padx {4 0}
     grid $d.head -row 0 -column 0 -columnspan 2 -sticky we -pady {0 6}
     grid $d.list -row 1 -column 0 -sticky nsew
     grid $d.ys -row 1 -column 1 -sticky ns
-    grid $d.add -row 2 -column 0 -sticky w -pady {8 0}
-    grid $d.remove $d.close -row 2 -column 1 -sticky e -pady {8 0}
+    grid $d.buttons -row 2 -column 0 -columnspan 2 -sticky we -pady {8 0}
     grid rowconfigure $d 1 -weight 1
     grid columnconfigure $d 0 -weight 1
     set ::merged::memberList($d) $id
@@ -945,21 +976,34 @@ proc ::merged::Membership {win} {
 }
 
 # ::merged::DrawMembers win dialog
+#   The set's databases, a row each, and the dialog sized to what it holds: the
+#   name column grows to its longest database, and the minimum size is the size
+#   the whole dialog needs, so a button is never cut off.
 proc ::merged::DrawMembers {win d} {
     if {![winfo exists $d.list]} { return }
     set id $::merged::memberList($d)
-    $d.list delete 0 end
+    $d.list delete [$d.list children {}]
     set ::merged::memberBases($d) {}
+    set widest [font measure [::merged::FontOf $d.list 1] [::tr Database]]
+    set body [::merged::FontOf $d.list]
     foreach src [::searchsets::Sources $id] {
         lassign $src base filter
         set games 0
         catch { set games [sc_filter count $base $filter] }
         set name [::merged::BasesName [list $base]]
-        $d.list insert end [format "%s  \u2014  %s" $name \
-            [format [::tr MergedMemberGames] [::utils::thousands $games 100000]]]
+        set n [font measure $body $name]
+        if {$n > $widest} { set widest $n }
+        $d.list insert {} end -id $base -values [list $name \
+            [::utils::thousands $games 100000]]
         lappend ::merged::memberBases($d) $base
     }
+    incr widest 20
+    if {$widest > 160} { $d.list column db -width $widest }
     if {[winfo exists $d.head]} { $d.head configure -text [::searchsets::Name $id] }
+    # Measured after the rows are in: the minimum is the size that holds every
+    # control, so the reader cannot shrink the dialog onto its own buttons.
+    update idletasks
+    catch { wm minsize $d [winfo reqwidth $d] [winfo reqheight $d] }
 }
 
 # ::merged::MemberRemove win dialog
@@ -967,29 +1011,43 @@ proc ::merged::DrawMembers {win d} {
 #   they are given back as each row goes.
 proc ::merged::MemberRemove {win d} {
     set id $::merged::memberList($d)
-    set chosen [$d.list curselection]
+    set chosen [$d.list selection]
     if {![llength $chosen]} { return }
-    foreach i [lsort -integer -decreasing $chosen] {
-        set base [lindex $::merged::memberBases($d) $i]
+    foreach base $chosen {
         ::searchsets::PruneSource $id $base 1
     }
     ::merged::DrawMembers $win $d
 }
 
+# ::merged::MemberAddChoices_ id
+#   What can still join the set: the databases its view could list and it does
+#   not hold yet - the ones that are open and the files the selector finds, which
+#   is the choice a search offers. {{path name open} ...}, where open is the
+#   database's handle or 0 for a file that is not open yet.
+proc ::merged::MemberAddChoices_ {id} {
+    set choices {}
+    if {![llength [info commands ::dbselect::Available]]} { return $choices }
+    set held {}
+    foreach base [::searchsets::Bases $id] {
+        catch { lappend held [::dbselect::CanonKey [::dbselect::PathOf $base]] }
+    }
+    set rows [::dbselect::Available]
+    foreach key [::dbselect::RowKeys] {
+        if {[lsearch -exact $held $key] >= 0} { continue }
+        set rec [dict get $rows $key]
+        lappend choices [list [dict get $rec path] [dict get $rec name] \
+            [dict get $rec open]]
+    }
+    return $choices
+}
+
 # ::merged::MemberAdd win dialog
-#   Adds one open database the set does not hold yet, brought to the same result
-#   as the rest: the set's searches are re-run there.
+#   Adds one database the set does not hold yet, brought to the same result as
+#   the rest: the set's searches are re-run there. A database that is not open is
+#   opened first, because there is no filter to replay the chain into otherwise.
 proc ::merged::MemberAdd {win d} {
     set id $::merged::memberList($d)
-    set members [::searchsets::Bases $id]
-    set choices {}
-    foreach base [sc_base list] {
-        if {$base == 0 || [lsearch -exact $members $base] >= 0} { continue }
-        set name ""
-        catch { set name [::file::BaseName $base] }
-        if {$name eq ""} { set name [format [::tr Database] $base] }
-        lappend choices [list $base $name]
-    }
+    set choices [::merged::MemberAddChoices_ $id]
     if {![llength $choices]} {
         tk_messageBox -parent $d -icon info -title scidCommunity \
             -message [::tr MergedMembersNone]
@@ -1020,7 +1078,19 @@ proc ::merged::MemberAddDone {win d pick choices} {
     set chosen [$pick.list curselection]
     destroy $pick
     if {![llength $chosen]} { return }
-    set base [lindex [lindex $choices [lindex $chosen 0]] 0]
+    lassign [lindex $choices [lindex $chosen 0]] path name open
+    set base $open
+    if {$base == 0} {
+        # A file that is not open: it is opened here, as a search opens it, and
+        # the chain is replayed into the database it turned out to be.
+        set resolved [::dbselect::Resolve [dict create kind databases paths [list $path]]]
+        set ids [dict get $resolved ids]
+        if {![llength $ids]} {
+            ::search::reportOpenFailures_ $d [dict get $resolved failed]
+            return
+        }
+        set base [lindex $ids 0]
+    }
     set id $::merged::memberList($d)
     set filter [::search::MemberFilter_ $id $base]
     if {$filter eq ""} { return }

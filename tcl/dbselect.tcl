@@ -330,13 +330,39 @@ proc ::dbselect::Resolve {selection} {
 
 # ::dbselect::LastOrDefault
 #   The selection a new search window starts from: the last one used, or the
-#   current database.
+#   current database. A selection that was remembered with a set returns the set
+#   while it is still open, so the next search refines what is on screen instead
+#   of searching the same databases again. A set does not survive a restart: the
+#   selection then falls back to the databases it was searched over.
 proc ::dbselect::LastOrDefault {} {
     set last $::dbselect::lastSelection
-    if {[dict exists $last paths] && [llength [dict get $last paths]]} {
-        return $last
+    set paths [expr {[dict exists $last paths] ? [dict get $last paths] : {}}]
+    set id ""
+    catch { set id [dict get $last id] }
+    if {$id ne "" && [llength [info commands ::searchsets::Get]]
+            && [::searchsets::Get $id] ne ""} {
+        return [dict create kind set id $id paths $paths]
+    }
+    if {[llength $paths]} {
+        return [dict create kind databases paths $paths]
     }
     return [dict create kind databases paths [list [::dbselect::PathOf [sc_base current]]]]
+}
+
+# ::dbselect::Remember selection
+#   Records the selection the next search starts from. The set, when the
+#   selection names one, travels with the databases it was searched over: a set
+#   lives in this session, and the paths are what a later session can still use.
+proc ::dbselect::Remember {selection} {
+    set paths [expr {[dict exists $selection paths] ? [dict get $selection paths] : {}}]
+    set durable [::dbselect::DurablePaths $paths]
+    set id ""
+    catch { set id [dict get $selection id] }
+    if {$id ne ""} {
+        set ::dbselect::lastSelection [dict create kind set id $id paths $durable]
+    } else {
+        set ::dbselect::lastSelection [dict create kind databases paths $durable]
+    }
 }
 
 # ::dbselect::DurablePaths paths
@@ -670,9 +696,9 @@ proc ::dbselect::ClearSelection {} {
 }
 
 # ::dbselect::RedrawSets
-#   The sets tab, from ::searchsets: one row per open set, its selection and the
-#   games it holds. A set has no file to point at, so the row is its whole
-#   identity here.
+#   The sets tab, from ::searchsets: one row per open set, named the way its view
+#   names it - its databases and its number - and how many games it holds. A set
+#   has no file to point at, so the row is its whole identity here.
 proc ::dbselect::RedrawSets {} {
     variable win
     if {[llength [info commands ::searchsets::List]] == 0} { return }
@@ -683,7 +709,7 @@ proc ::dbselect::RedrawSets {} {
         set rec [::searchsets::Get $id]
         if {$rec eq ""} { continue }
         $st insert {} end -id $id -values [list \
-            "[::searchsets::Number $id] \u00B7 [::searchsets::Summary $id]" \
+            [::searchsets::Name $id] \
             [::utils::thousands [::searchsets::Games $id] 100000]]
     }
 }
@@ -705,7 +731,9 @@ proc ::dbselect::UseSet {} {
     if {$id eq ""} { return }
     set rec [::searchsets::Get $id]
     if {$rec eq ""} { return }
-    set selection [dict create kind databases paths [dict get $rec paths] set $id]
+    set selection [dict create kind set id $id paths [dict get $rec paths]]
+    # The set is what the next search refines - here and in the next window.
+    ::dbselect::Remember $selection
     uplevel #0 [list set $::dbselect::targetVar $selection]
     set cmd $::dbselect::afterCommand
     set ::dbselect::afterCommand ""
@@ -736,11 +764,9 @@ proc ::dbselect::Accept {} {
     }
     if {![llength $paths]} { return }
     set selection [dict create kind databases paths $paths]
-    # What is remembered is what still names the same databases next session.
-    set remembered [::dbselect::DurablePaths $paths]
-    set ::dbselect::lastSelection [expr {[llength $remembered]
-        ? [dict create kind databases paths $remembered]
-        : [dict create kind databases paths {}]}]
+    # Picking databases means "a new set": whatever set the last search made is
+    # not what this selection refines.
+    ::dbselect::Remember $selection
     uplevel #0 [list set $::dbselect::targetVar $selection]
     # Read before the window is destroyed: the <Destroy> binding runs first.
     set cmd $::dbselect::afterCommand

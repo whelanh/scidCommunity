@@ -33,7 +33,7 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl misc.tcl]
 proc tr {tag args} { return $tag }
 namespace eval ::win {}
-proc ::win::createDialog {w {y 10}} { toplevel $w }
+proc ::win::createDialog {w args} { toplevel $w }
 proc ::setTitle {w title} { wm title $w $title }
 namespace eval ::file {}
 proc ::file::BaseName {id} { return "Base $id" }

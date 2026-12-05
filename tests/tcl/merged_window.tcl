@@ -155,15 +155,36 @@ update idletasks
 check "Custom returns to the chosen size" [::merged::PageSize $win] 2
 
 puts "\n== Auto fits the list and follows a resize =="
+# A page is as tall as the room under the heading: the heading holds no game, so
+# counting it in asks for a row that is then clipped. The check is the arithmetic
+# of it - the page fits, and one row more would not.
+proc fitsPage {list rows} {
+    set rh [::merged::RowHeight $list]
+    set head [::merged::HeadingHeight $list]
+    set h [winfo height $list]
+    return [expr {$rows * $rh + $head <= $h && ($rows + 1) * $rh + $head > $h}]
+}
+
+# The widget a packed widget is laid out in: a geometry master is not a parent,
+# and "the buttons have a row of their own" is a question about the master.
+proc packMaster {w} {
+    set info [pack info $w]
+    set i [lsearch -exact $info -in]
+    if {$i < 0 || $i + 1 >= [llength $info]} { return [winfo parent $w] }
+    return [lindex $info [expr {$i + 1}]]
+}
 set ::merged::pagerMode auto
 wm geometry $win 700x240
 update
 set small [::merged::PageSize $win]
 check "Auto is the rows that fit" [expr {$small > 1}] 1
+check "and the last row of the page is not clipped" \
+    [fitsPage $list $small] 1
 wm geometry $win 700x520
 update
 set tall [::merged::PageSize $win]
 check "a taller list fits more rows" [expr {$tall > $small}] 1
+check "and its page is not clipped either" [fitsPage $list $tall] 1
 
 puts "\n== the columns are as wide as their content =="
 set body [::merged::FontOf $list]
@@ -251,27 +272,43 @@ check "and the row the reader had selected is still selected" \
 puts "\n== a multi-database search decides what to show =="
 set bothBases [::merged::Bases $win]
 destroy $win
-set fw .fakesearch
-set ::search::dbase_($fw) $bothBases
-set ::search::filter_($fw) dbfilter
-set ::search::filterOp_($fw) reset
-set ::search::target_($fw) [dict create kind databases paths \
-    [list [file join $dir one.pgn] [file join $dir two.pgn]]]
-set ::search::labelWidget_($fw) ""
-set ::search::barWidget_($fw) .progbar
-set ::search::barWidth_($fw) 301
-set ::search::hideWidgets_($fw) {}
-set ::search::atRest_($fw) keep
-set ::search::stopWidget_($fw) .progstop
+
+# The windows below drive the shared run, which reports through the window it is
+# given and stops a search when that window is gone: each fake search window has
+# to exist for a run to finish. It carries the two widgets the run writes to -
+# the target frame's label, which says what the window searches, and the label
+# that reports progress - because those are part of what a search does.
 canvas .progbar -width 300 -height 20
 ttk::button .progstop -text Stop
 progressBarSet .progbar 301 21
-# The shared run reports through the window it is given and stops a search when
-# that window is gone: the fake search window has to exist for a run to finish.
-toplevel $fw
-wm withdraw $fw
 rename ::search::progress_ ::search::progress_real
 proc ::search::progress_ {w action} {}
+
+proc ::search::fakeWindow {w selection} {
+    if {![winfo exists $w]} {
+        toplevel $w
+        wm withdraw $w
+        ttk::label $w.label -anchor w
+        ttk::frame $w.refdb
+        ttk::label $w.refdb.summary -anchor w
+    }
+    set ::search::target_($w) $selection
+    set ::search::dbase_($w) [::search::openMembers_ $w]
+    set ::search::filter_($w) dbfilter
+    set ::search::filterOp_($w) reset
+    set ::search::barWidget_($w) .progbar
+    set ::search::barWidth_($w) 301
+    set ::search::hideWidgets_($w) {}
+    set ::search::atRest_($w) keep
+    set ::search::stopWidget_($w) .progstop
+    set ::search::labelWidget_($w) $w.label
+    $w.refdb.summary configure -text [::search::targetDescription_ $w]
+}
+
+set bothPaths [list [file join $dir one.pgn] [file join $dir two.pgn]]
+set dbSelection [dict create kind databases paths $bothPaths]
+set fw .fakesearch
+::search::fakeWindow $fw $dbSelection
 proc ::search::testMovesA {} { return [list [list moves {e4 e5} wb 0]] }
 proc ::search::testMovesB {} { return [list [list moves {d4 d5} wb 0]] }
 
@@ -299,6 +336,43 @@ update
 update
 set win .mergedWin
 check "the menu opens the default view" [winfo exists $win] 1
+
+# A search's result is a set, and the window adopts it: the next search refines
+# what is on screen instead of searching the same databases again, and the next
+# window starts there too.
+puts "\n== the set a search makes becomes the window's target =="
+foreach s [::searchsets::List] { ::searchsets::Close $s }
+::search::fakeWindow $fw $dbSelection
+::search::runAll_ $fw ::search::testMovesA -temp 1
+update
+set adopted [lindex [::searchsets::List] 0]
+check "the search made a set" [expr {$adopted ne ""}] 1
+check "the window now searches inside it" [::search::targetSet_ $fw] $adopted
+check "and its label names the set the way the view does" \
+    [$fw.refdb.summary cget -text] [::searchsets::Name $adopted]
+check "the selection the next window starts from is the set" \
+    [dict get [::dbselect::LastOrDefault] id] $adopted
+check "and it still carries the databases" \
+    [llength [dict get [::dbselect::LastOrDefault] paths]] 2
+
+# The "Search (new filter)" button is the same run with -newFilter: the child it
+# makes is a refinement of the set on screen, so it knows the set it came from.
+# The operation is AND: a reset search starts a chain of its own (that is what
+# IGNORE means), and a chain is what this section is about.
+set child ""
+set ::search::filterOp_($fw) and
+::search::runAll_ $fw ::search::testMovesB -newFilter 1
+update
+foreach s [::searchsets::List] {
+    if {$s ne $adopted} { set child $s }
+}
+check "the new-filter search made a child set" [expr {$child ne ""}] 1
+check "whose parent is the set it refined" \
+    [dict get [::searchsets::Get $child] parent] $adopted
+check "and whose chain has both steps" [llength [::search::chainOf_ $child]] 2
+check "the window targets the child it just made" [::search::targetSet_ $fw] $child
+foreach s [::searchsets::List] { ::searchsets::Close $s }
+update
 
 
 # The status counts the games the filters hold, not the databases' games.
@@ -343,13 +417,16 @@ puts "\n== every search presents a set, -temp or not =="
 # query succeeds). Gating the view on that flag left the merged list frozen for
 # every CQL search; this drives the same flag through the shared run.
 destroy $win
-# The fake search window was built above, with the progress bar the shared run
-# drives; these searches go through it too.
+# The fake search windows were built above, with the progress bar the shared run
+# drives. Each search starts from the databases, so each makes a set of its own:
+# a second search in the same window would refine the first one's set.
 set w $fw
-
-for {set i 0} {$i < 2} {incr i} {
-    if {$i == 0} { set cmd ::search::testMovesA } else { set cmd ::search::testMovesB }
-    ::search::runAll_ $w $cmd -temp 1
+set cmdA ::search::testMovesA
+set cmdB ::search::testMovesB
+foreach pair [list [list .fakesearchA $cmdA] [list .fakesearchB $cmdB]] {
+    lassign $pair fw2 cmd
+    ::search::fakeWindow $fw2 $dbSelection
+    ::search::runAll_ $fw2 $cmd -temp 1
     update
 }
 set sets [::searchsets::List]
@@ -375,6 +452,9 @@ set b1 [lindex $bothBases 0]
 set b2 [lindex $bothBases 1]
 sc_filter reset $b1 dbfilter empty
 sc_filter reset $b2 dbfilter empty
+# This window starts over from the databases, not from a set a previous section
+# left behind.
+::search::fakeWindow $w $dbSelection
 set before [::searchsets::List]
 ::search::runAll_ $w ::search::testMovesA -newFilter 1
 update
@@ -391,6 +471,69 @@ check "the set's view is open" [expr {$nv ne ""}] 1
 ::merged::PagerMode $nv all
 update
 check "and lists the result" [llength [$nv.body.list children {}]] 2
+
+# The members dialog is where a set is edited. It has to show its own controls at
+# its minimum size - a database name long enough used to push Remove out of the
+# dialog - and it offers what a search offers: the files the selector finds, not
+# only the ones already open.
+puts "\n== the members dialog =="
+writePgn [file join $dir three.pgn] {
+    {2021.01.01 Tal Mikhail {1. e4 e5 2. Nf3 Nf6}}
+    {2016.02.02 Karpov Anatoly {1. d4 Nf6 2. c4 e6}}
+}
+set third [file join $dir three.pgn]
+check "the third file is not open" [::dbselect::IsOpen $third] 0
+set choices [::merged::MemberAddChoices_ $newSet]
+set picked -1
+set i 0
+foreach c $choices {
+    if {[::dbselect::CanonKey [lindex $c 0]] eq [::dbselect::CanonKey $third]} { set picked $i }
+    incr i
+}
+check "the Add list offers a database that is not open" [expr {$picked >= 0}] 1
+check "and says that it is not open" [lindex [lindex $choices $picked] 2] 0
+
+::merged::Membership $nv
+update
+set md .mergedMembers
+check "the dialog lists the set's databases" [llength [$md.list children {}]] 2
+lassign [wm minsize $md] mw mh
+wm geometry $md ${mw}x${mh}
+update
+foreach b {add remove close} {
+    check "the $b button is not clipped" \
+        [expr {[winfo width $md.$b] >= [winfo reqwidth $md.$b]}] 1
+}
+check "the buttons are inside the dialog" \
+    [expr {[winfo rootx $md.close] + [winfo width $md.close] \
+        <= [winfo rootx $md] + [winfo width $md] + 2}] 1
+set addParent [packMaster $md.add]
+set removeParent [packMaster $md.remove]
+set buttonRow $md.buttons
+check "and have a row of their own" \
+    [expr {$addParent eq $buttonRow && $removeParent eq $buttonRow}] 1
+
+::merged::MemberAdd $nv $md
+update
+set pick .mergedMemberPick
+check "Add asks which database" [winfo exists $pick] 1
+$pick.list selection clear 0 end
+$pick.list selection set $picked
+$pick.ok invoke
+update
+check "the file that was not open is open now" [::dbselect::IsOpen $third] 1
+check "and joined the set" [llength [::searchsets::Bases $newSet]] 3
+set newBase [::dbselect::HandleForPath $third]
+set src [lindex [lsort -integer -index 0 [::searchsets::Sources $newSet]] end]
+check "brought to the set's own result" [sc_filter count [lindex $src 0] [lindex $src 1]] 1
+check "the dialog follows the change" [llength [$md.list children {}]] 3
+$md.list selection set $newBase
+::merged::MemberRemove $nv $md
+update
+check "removing a row takes the database out again" \
+    [llength [::searchsets::Bases $newSet]] 2
+destroy $md
+update
 
 puts "\n== a database added to a set joins at the set's own result =="
 # setA is one search (moves e4 e5); setB refines it (AND moves d4 d5), so it
@@ -474,6 +617,51 @@ check "a window larger than the screen is cut to it" \
         && $gw <= $sw && $gh <= $sh}] 1
 check "a geometry with no position is left alone" \
     [::win::clampGeometry "800x400"] "800x400"
+
+puts "\n== the dialog that has just been built keeps its own size =="
+# The first <Configure> a toplevel reports can arrive before it has been laid
+# out, as 1x1. Remembering that would restore the window as a dot the next time
+# it opened, so a window that is not sized yet is not remembered.
+set rd2 .rememberDialog2
+if {[winfo exists $rd2]} { destroy $rd2 }
+::win::createDialog $rd2 10 -remember 1
+ttk::label $rd2.body -text [::tr Search]
+grid $rd2.body
+update
+check "the dialog is as big as what it holds, not a dot" \
+    [expr {[winfo width $rd2] == [winfo reqwidth $rd2] \
+        && [winfo width $rd2] > 1}] 1
+destroy $rd2
+update
+
+# A search window is a dialog that remembers where it was: closed and opened
+# again, it comes back at the size and place it had. A docked tab has no place of
+# its own, so neither remembering nor restoring may move it.
+puts "\n== a search window comes back where it was left =="
+set rd .rememberDialog
+::win::createDialog $rd 10 -remember 1
+wm geometry $rd 640x300+120+90
+update
+check "the dialog's geometry is remembered while it is open" \
+    $::winGeometry($rd) "640x300+120+90"
+destroy $rd
+update
+::win::createDialog $rd 10 -remember 1
+update
+check "so it reopens at the size and place it had" [wm geometry $rd] "640x300+120+90"
+
+set ::winGeometry($rd) "500x200+10+10"
+rename ::win::isDocked ::win::isDocked_real
+proc ::win::isDocked {w} { return [list .fdock_tab $w] }
+wm geometry $rd 700x400+200+200
+update
+check "a docked window is not remembered" $::winGeometry($rd) "500x200+10+10"
+check "and its stored geometry is not restored" [::win::restoreWinGeometry $rd] 0
+check "which leaves it where it is" [wm geometry $rd] "700x400+200+200"
+rename ::win::isDocked {}
+rename ::win::isDocked_real ::win::isDocked
+destroy $rd
+update
 
 foreach win [list $w1] { catch { destroy $win } }
 destroy .progbar .progstop

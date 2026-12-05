@@ -49,7 +49,7 @@ proc ::tr {tag args} {
     return $tag
 }
 namespace eval ::win {}
-proc ::win::createDialog {w {y 10}} { toplevel $w }
+proc ::win::createDialog {w args} { toplevel $w }
 proc ::setTitle {w title} { wm title $w $title }
 proc dialogbutton {w args} { return [eval [list ttk::button $w] $args] }
 proc ::packdlgbuttons {args} {}

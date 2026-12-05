@@ -97,7 +97,7 @@ proc ::search::addTargetFrame {w args} {
   ttk::button $w.refdb.choose -text "[::tr SelectDatabases]\u2026" \
       -command [list ::search::ChooseTarget_ $w]
   ttk::label $w.refdb.summary -anchor w \
-      -text [::dbselect::Summary $::search::target_($w)]
+      -text [::search::targetDescription_ $w]
   grid $w.refdb.choose -row 0 -column 0 -sticky w
   grid $w.refdb.summary -row 0 -column 1 -sticky w -padx {6 0}
   grid columnconfigure $w.refdb 1 -weight 1
@@ -169,9 +169,23 @@ proc ::search::openMembers_ {w} {
 proc ::search::targetChanged_ {w} {
   set ::search::dbase_($w) [::search::openMembers_ $w]
   if {[winfo exists $w.refdb.summary]} {
-    $w.refdb.summary configure -text [::dbselect::Summary $::search::target_($w)]
+    $w.refdb.summary configure -text [::search::targetDescription_ $w]
   }
   ::search::refresh_ $w
+}
+
+# ::search::targetDescription_ w
+#   What the window searches, in words: a set names itself the way its view
+#   does, a selection is described by the databases it holds.
+proc ::search::targetDescription_ {w} {
+  if {![info exists ::search::target_($w)]} { return "" }
+  set id [::search::targetSet_ $w]
+  if {$id ne ""} {
+    set name ""
+    catch { set name [::searchsets::Name $id] }
+    if {$name ne ""} { return $name }
+  }
+  return [::dbselect::Summary $::search::target_($w)]
 }
 
 # ::search::resolveTarget_ w
@@ -579,27 +593,36 @@ proc ::search::srcFilter_ {w db} {
 #   The id of the set this window searches inside, or "" for a search of the
 #   selection's own databases.
 proc ::search::targetSet_ {w} {
-  set id ""
-  catch { set id [dict get $::search::target_($w) set] }
+  if {![info exists ::search::target_($w)]} { return "" }
+  if {![dict exists $::search::target_($w) id]} { return "" }
+  set id [dict get $::search::target_($w) id]
   if {$id eq ""} { return "" }
   # A set can be closed in the selector while this window still points at it.
   # Keeping the stale id would make every search in this window empty, so the
-  # window goes back to searching its own selection.
+  # window goes back to searching its own selection - and says so, because the
+  # label cannot name a set that is gone.
   if {[llength [info commands ::searchsets::Get]] &&
       [::searchsets::Get $id] eq ""} {
-    catch { dict unset ::search::target_($w) set }
+    dict unset ::search::target_($w) id
+    dict set ::search::target_($w) kind databases
+    if {[llength [info commands winfo]] && [winfo exists $w.refdb.summary]} {
+      $w.refdb.summary configure -text [::search::targetDescription_ $w]
+    }
     return ""
   }
   return $id
 }
 
 # ::search::presentSet_ w setId
-#   A search that produced a set presents it. The view of that set is opened, or
-#   raised when it already has one, so a second search on the same set does not
-#   open it twice. With the one-list preference off the result is shown the other
-#   way: one game list per database, as a one-database search does.
+#   A search that produced a set presents it, and adopts it: the set becomes the
+#   window's target, so the next search refines it rather than starting over
+#   from the databases. The view of that set is opened, or raised when it
+#   already has one, so a second search on the same set does not open it twice.
+#   With the one-list preference off the result is shown the other way: one game
+#   list per database, as a one-database search does.
 proc ::search::presentSet_ {w setId} {
   if {$setId eq ""} { return }
+  ::search::adoptSet_ $w $setId
   if {$::merged::openOnMultiSearch} {
     ::merged::Present $setId
     return
@@ -607,6 +630,22 @@ proc ::search::presentSet_ {w setId} {
   foreach db [::searchsets::Bases $setId] {
     catch { ::windows::gamelist::Open $db dbfilter }
   }
+}
+
+# ::search::adoptSet_ w setId
+#   Makes the set a search just produced the window's target. A refine is a
+#   search inside a set: the next run starts from this set's filters and records
+#   the result as its child, which is what gives a chain its steps. The
+#   databases the set was searched over travel with the selection, so a set that
+#   is gone by the next session still means those databases.
+proc ::search::adoptSet_ {w setId} {
+  set paths {}
+  catch { set paths [dict get $::search::target_($w) paths] }
+  set ::search::target_($w) [dict create kind set id $setId paths $paths]
+  # The sticky selection follows the window, so the next search window starts on
+  # this set, and the search that made it is not re-made from the databases.
+  catch { ::dbselect::Remember $::search::target_($w) }
+  ::search::targetChanged_ $w
 }
 
 # ::search::chainOf_ setId

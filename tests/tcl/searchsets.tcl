@@ -119,7 +119,7 @@ checkEq "the set it refined still holds its own" \
 checkEq "closing it twice releases nothing more" [llength $::released] 1
 
 puts "\n== a search starts from the set's filter in that database =="
-set ::search::target_(.w) [dict create paths {/db/one.si5 /db/two.si5} set set1]
+set ::search::target_(.w) [dict create kind set id set1 paths {/db/one.si5 /db/two.si5}]
 checkEq "the window knows which set it refines" [::search::targetSet_ .w] set1
 checkEq "and searches inside the set's filter" [::search::srcFilter_ .w 1] $a
 checkEq "for every database of the set" [::search::srcFilter_ .w 2] $b
@@ -138,11 +138,11 @@ checkEq "and released both of its filters" [llength $::released] 3
 puts "\n== a set closed under a search window stops naming one =="
 # A window that still points at a closed set would search nothing at all: the
 # set has no filters, so every database would be filtered out of the run.
-set ::search::target_(.stale) [dict create paths {/db/one.si5} set setGone]
+set ::search::target_(.stale) [dict create kind set id setGone paths {/db/one.si5}]
 checkEq "a set that no longer exists is not a target" \
     [::search::targetSet_ .stale] ""
 checkEq "and the window goes back to its own selection" \
-    [expr {[dict exists $::search::target_(.stale) set] ? "still there" : "cleared"}] cleared
+    [expr {[dict exists $::search::target_(.stale) id] ? "still there" : "cleared"}] cleared
 checkEq "so its search covers the databases it was given" \
     [::search::withinSet_ .stale {1 2}] {1 2}
 
@@ -154,7 +154,7 @@ set f1 [sc_filter new 1]
 set f2 [sc_filter new 2]
 set refineSet [::searchsets::Create [list [list 1 $f1] [list 2 $f2]] \
     {/db/one.si5 /db/two.si5}]
-set ::search::target_(.r) [dict create paths {/db/one.si5 /db/two.si5} set $refineSet]
+set ::search::target_(.r) [dict create kind set id $refineSet paths {/db/one.si5 /db/two.si5}]
 checkEq "only the set's own databases are searched" \
     [::search::withinSet_ .r {1 2 7}] {1 2}
 checkEq "a database the set does not hold is left out" \

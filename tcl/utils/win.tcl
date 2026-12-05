@@ -47,10 +47,21 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 #   survive a restart without a disk write per resize.
 proc ::win::rememberGeometry {w} {
 	if {![winfo exists $w]} { return }
-	if {[::win::isDocked $w] ne ""} { return }
+	# isDocked answers a list, and any list is not "": the notebook it names is
+	# the first element, and only an empty one means the window is not a tab.
+	if {[lindex [::win::isDocked $w] 0] ne ""} { return }
 	if {[catch {wm geometry $w} geom]} { return }
 	if {$geom eq ""} { return }
+	if {![::win::saneGeometry $geom]} { return }
 	set ::winGeometry($w) $geom
+}
+
+# ::win::saneGeometry geom
+#   Whether a geometry is worth remembering: a window reports one before it has
+#   been laid out (1x1), and remembering that would bring it back as a dot.
+proc ::win::saneGeometry {geom} {
+	if {![regexp {^([0-9]+)x([0-9]+)} $geom -> gw gh]} { return 1 }
+	return [expr {$gw > 1 && $gh > 1}]
 }
 
 # ::win::clampGeometry geom
@@ -170,7 +181,13 @@ proc ::win::saveWinGeometry {w} {
 # Restore the geometry of an undocked toplevel window.
 # return true if a stored geometry was available.
 proc ::win::restoreWinGeometry {w} {
+	# A dialog's restore is scheduled, and the dialog may be gone by then.
+	if {![winfo exists $w]} { return 0 }
+	# A docked window is a tab of the main window and has no place of its own.
+	lassign [::win::isDocked $w] docked_nb w
+	if {$docked_nb ne ""} { return 0 }
 	if {[info exists ::winGeometry($w)]} {
+		if {![::win::saneGeometry $::winGeometry($w)]} { return 0 }
 		if {$::winGeometry($w) == "zoomed"} {
 			if { $::windowsOS || $::macOS } {
 				wm state $w zoomed
@@ -327,7 +344,14 @@ proc ::win::manageWindow {wnd title} {
 # createDialog
 #   Standard initialize a toplevel window with unique attributes
 #   y is used for windows with menu. They do not need a border on the top and call with y=0
-proc ::win::createDialog {w {y 10}} {
+#
+#   -remember 1 gives the dialog the geometry memory a window has: it comes back
+#   where and at the size it was left. A dialog that sizes itself after its
+#   content (most of them) does not ask for it - a size that was right for one
+#   question is not right for the next - so it is off unless the caller says so.
+proc ::win::createDialog {w {y 10} args} {
+	array set o {-remember 0}
+	array set o $args
 	toplevel $w -padx 10 -pady $y
 	::applyThemeColor_background $w
 
@@ -336,6 +360,14 @@ proc ::win::createDialog {w {y 10}} {
 	catch { wm transient $w . }
 	catch { wm group $w . }
 	catch { wm attributes $w -type dialog }
+
+	if {$o(-remember)} {
+		# The dialog is where it is left, like a window: remembered as it is
+		# moved and restored clamped to the screen, so a position from a
+		# monitor that is gone does not hide it.
+		bind $w <Configure> [list ::win::rememberGeometry $w]
+		after idle [list ::win::restoreWinGeometry $w]
+	}
 
 	if {[isHyprlandSession]} {
 		after idle [list centerWindowHyprland $w]
