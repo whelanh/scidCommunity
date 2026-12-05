@@ -8,7 +8,8 @@
 #
 # Ctrl+E opens the Comment Editor when it is closed and, when it is open but
 # hidden (a docked tab not shown, an undocked window behind another), shows
-# it. Either way the cursor lands in the comment text, and the key never
+# it. Either way the cursor lands at the end of the comment text with the old
+# comment selected, so typing replaces it and Right appends; the key never
 # closes the window. Typing Ctrl+E inside the comment changes nothing, not even
 # the cursor position. Esc in the comment stores it and gives the focus back to
 # the widget that had it, so the arrow keys move through the game again. The
@@ -116,6 +117,10 @@ proc pressPlain {w key} {
     event generate $w <KeyPress> -keysym $key
     settle
 }
+proc selected {} {
+    if {[$::txt tag ranges sel] eq ""} { return "" }
+    return [$::txt get sel.first sel.last]
+}
 proc focusOn {w} {
     focus -force $w
     settle
@@ -198,6 +203,24 @@ pressPlain $txt Escape
 checkEq "the board gets the focus" [focus] .main
 checkEq "the window stays open" [winfo exists .commentWin] 1
 
+puts "\nCtrl+E selects an old comment: typing replaces it, Right appends"
+
+focusOn .main.board
+press .main.board e
+checkEq "the whole comment is selected" [selected] "first line\nsecond"
+checkEq "the cursor is at its end" [$txt index insert] [$txt index end-1c]
+pressPlain $txt x
+checkEq "typing replaces it" [$txt get 1.0 end-1c] x
+checkEq "the typed text starts where the selection did" $::windows::commenteditor::typingStart_ 1.0
+pressPlain $txt Escape
+checkEq "the new comment is stored" $::stubComment x
+press .main.board e
+pressPlain $txt Right
+checkEq "Right drops the selection" [$txt tag ranges sel] ""
+pressPlain $txt y
+checkEq "and typing appends" [$txt get 1.0 end-1c] xy
+pressPlain $txt Escape
+
 ::win::closeWindow .commentWin
 settle
 
@@ -210,6 +233,7 @@ press .main.board e
 checkEq "the window is open" [winfo exists .commentWin] 1
 checkEq "it is a window of its own" [winfo toplevel .commentWin] .commentWin
 checkEq "the comment text has the focus" [focus] $txt
+checkEq "the comment it opens with is selected" [selected] xy
 
 puts "\nundocked: Ctrl+E on a window behind the main one keeps it open"
 

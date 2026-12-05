@@ -1324,7 +1324,9 @@ set helpText(I,Comment) {<h1>La finestra dell'editor dei commenti</h1>
   <p>
   <b>Ctrl+E</b> porta al commento della mossa corrente: apre l'editor dei
   commenti se è chiuso, lo mostra se è nascosto dietro un'altra scheda o
-  finestra e mette il cursore nel testo del commento. Non chiude la
+  finestra e mette il cursore nel testo del commento. Un commento già presente
+  viene selezionato, così scrivendo lo sostituisci; premi prima <b>Freccia
+  destra</b> per aggiungere testo in coda. Non chiude la
   finestra: per chiuderla usa il menu <menu>Finestre</menu> o il pulsante di
   chiusura della finestra. Premi <b>Esc</b> nel commento per memorizzarlo e
   tornare dove eri, così le frecce tornano a muoversi nella partita; la

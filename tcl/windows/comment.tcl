@@ -911,6 +911,11 @@ namespace eval ::windows::commenteditor {
 		set typingPending_ 0
 		if {$char ne ""} {
 			set typingStart_ [$t index insert]
+			# Typing over a selection replaces it: the new text starts where it began.
+			if {[$t tag ranges sel] ne "" && [$t compare sel.first <= insert]
+			    && [$t compare sel.last >= insert]} {
+				set typingStart_ [$t index sel.first]
+			}
 			set typingPending_ 1
 		}
 	}
@@ -933,6 +938,18 @@ namespace eval ::windows::commenteditor {
 		if {$f ne "" && ![isInside_ $f]} {
 			set prevFocus_ $f
 		}
+	}
+
+	# Puts the cursor in the comment with the whole text selected, so typing
+	# replaces an old comment and Right (cursor at the end) appends to it.
+	proc focusComment_ {} {
+		variable w_
+		set t $w_.cf.txtframe.text
+		focus $t
+		$t tag remove sel 1.0 end
+		$t tag add sel 1.0 end-1c
+		$t mark set insert end-1c
+		$t see insert
 	}
 
 	# Esc in the comment text (or the symbols field): store what was typed,
@@ -981,7 +998,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 		if { $focus_if_exists } {
 			rememberFocus_
 			::win::makeVisible $w_
-			focus $w_.cf.txtframe.text
+			focusComment_
 		} else {
 			::win::closeWindow $w_
 		}
@@ -1103,7 +1120,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 
 	set ::windows::commenteditor::isOpen 1
 	$w_.cf.txtframe.text edit modified false
-	after idle focus $w_.cf.txtframe.text
+	after idle ::windows::commenteditor::focusComment_
 }
 
 # Gets the comment and NAGs for the current position and updates the
