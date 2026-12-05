@@ -262,6 +262,22 @@ checkEq "the comment is stored" $::stubComment "abc def"
 checkEq "the window stays open" [winfo exists .commentWin] 1
 checkEq "the board has the focus back" [focus] .main.board
 
+puts "\nundocked: Esc raises a game window the editor covers"
+
+# The board is mapped, so it counts as viewable although the editor may sit on
+# top of it: Esc must still raise it, not only move the focus.
+set ::raised {}
+rename ::win::makeVisible ::win::makeVisible_orig
+proc ::win::makeVisible {wnd} { lappend ::raised $wnd; ::win::makeVisible_orig $wnd }
+focusOn .main.board
+press .main.board e
+check "the board is viewable" [winfo viewable .main.board]
+set ::raised {}
+pressPlain $txt Escape
+check "the board is raised although viewable" [expr {[lsearch $::raised .main.board] >= 0}] $::raised
+rename ::win::makeVisible ""
+rename ::win::makeVisible_orig ::win::makeVisible
+
 puts "\nundocked: the menu entry still closes it"
 
 ::makeCommentWin toggle

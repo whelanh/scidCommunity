@@ -964,9 +964,13 @@ namespace eval ::windows::commenteditor {
 		storeComment_
 		notify_ idle
 		set target $prevFocus_
-		if {$target ne "" && [winfo exists $target] && ![isInside_ $target]
-		    && ![winfo viewable $target]} {
-			catch { ::win::makeVisible $target }
+		if {$target ne "" && [winfo exists $target] && ![isInside_ $target]} {
+			# Also when the target is mapped: an undocked game window the
+			# editor covers is viewable but behind it, and focus alone does
+			# not raise it.
+			if {[catch { ::win::makeVisible $target }]} {
+				catch { raise [winfo toplevel $target] }
+			}
 			update idletasks
 		}
 		if {$target eq "" || ![winfo exists $target] || ![winfo viewable $target]
