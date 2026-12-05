@@ -144,7 +144,7 @@ jobs:
     with:
       runner: ${{ needs.check.outputs.runner }}
       version: ${{ needs.check.outputs.tag }}
-      ref: refs/tags/${{ needs.check.outputs.tag }}
+      tag: ${{ needs.check.outputs.tag }}
 
   attach-macos:
     needs: [check, build-macos-app]

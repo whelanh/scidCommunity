@@ -15,8 +15,8 @@ on:
         description: 'Version without the leading v; empty = derive from the caller tag ref'
         type: string
         default: ''
-      ref:
-        description: 'Git ref to check out; empty = the caller ref'
+      tag:
+        description: 'Release tag (vX.Y.Z) to build; empty = the caller ref'
         type: string
         default: ''
 
@@ -30,11 +30,11 @@ jobs:
       # keeps both values out of shell interpolation.
       - name: Validate inputs
         env:
-          IN_REF: ${{ inputs.ref }}
+          IN_TAG: ${{ inputs.tag }}
           IN_VERSION: ${{ inputs.version }}
         run: |
-          if [[ -n "$IN_REF" && ! "$IN_REF" =~ ^refs/tags/v[0-9]+(\.[0-9]+)*$ ]]; then
-            echo "::error::ref '$IN_REF' is not a release tag (refs/tags/vX.Y.Z)"; exit 1
+          if [[ -n "$IN_TAG" && ! "$IN_TAG" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::tag '$IN_TAG' is not a release tag (vX.Y.Z)"; exit 1
           fi
           if [[ -n "$IN_VERSION" && ! "$IN_VERSION" =~ ^v?[0-9]+(\.[0-9]+)*$ ]]; then
             echo "::error::version '$IN_VERSION' is not a release version"; exit 1
@@ -44,7 +44,18 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
-          ref: ${{ inputs.ref }}
+
+      # Check out the default branch above, then move to the requested release
+      # tag here, so no caller-supplied ref reaches actions/checkout. The tag
+      # has already been validated as vX.Y.Z; --detach keeps it from being
+      # read as a branch.
+      - name: Switch to release tag
+        if: inputs.tag != ''
+        env:
+          IN_TAG: ${{ inputs.tag }}
+        run: |
+          git fetch --depth=1 origin "refs/tags/$IN_TAG:refs/tags/$IN_TAG"
+          git checkout --detach "refs/tags/$IN_TAG"
 
       - name: Get version from tag
         id: get_version
