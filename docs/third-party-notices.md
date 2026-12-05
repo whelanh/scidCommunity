@@ -115,8 +115,9 @@ another licence, and nothing from them is used here.
 | quotation text, as ChessBase writes it | `game/annotations/quote.rs` |
 | Windows-1252 decoding of non-UTF-8 text | `codepage.rs` |
 
-Not taken from it: the variable header-record size (192 or 208 bytes) and the
-game-quotation strings that ChessBase 2027 databases fill. Those come from our
+Not taken from it: the variable header-record size (192 or 208 bytes), the
+game-quotation strings that ChessBase 2027 databases fill, the long-name form
+of a quotation and the figurines of analysis titles. Those come from our
 own measurements of real databases and are written as format facts in the code.
 
 The classic CBH reader (`src/cbh_*.h`, `src/cbh_*.cpp`, and the part of

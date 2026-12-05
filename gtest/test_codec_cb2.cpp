@@ -305,7 +305,7 @@ TEST(Test_CB2Codec, game_tags) {
 	}
 }
 
-TEST(Test_CB2Codec, texts_analyses_and_deleted_records_are_skipped) {
+TEST(Test_CB2Codec, texts_and_deleted_records_are_skipped_analyses_read) {
 	Fixture fx;
 	fx.game().byte0 = 0x80;           // deleted
 	fx.game().byte0 = 0x02;           // guiding text
@@ -314,21 +314,24 @@ TEST(Test_CB2Codec, texts_analyses_and_deleted_records_are_skipped) {
 	fx.game().round = 3;              // the one game
 	CodecCB2 codec;
 	auto games = readAll(fx.write(), codec);
-	ASSERT_EQ(1u, games.size());
-	EXPECT_STREQ("3", games[0].GetRoundStr());
+	ASSERT_EQ(2u, games.size());
+	EXPECT_STREQ("3", games[1].GetRoundStr());
 	EXPECT_EQ(5u, codec.parseProgress().first);
 	EXPECT_EQ(5u, codec.parseProgress().second);
 	auto& c = codec.counts();
-	EXPECT_EQ(1u, c.games);
+	EXPECT_EQ(2u, c.games);
 	EXPECT_EQ(1u, c.deleted);
 	EXPECT_EQ(1u, c.texts);
 	EXPECT_EQ(1u, c.analyses);
 	EXPECT_EQ(1u, c.unknown);
-	EXPECT_EQ("ChessBase 2CBH database: 5 entries, 1 game imported.\n"
+	EXPECT_EQ("ChessBase 2CBH database: 5 entries, 2 games imported.\n"
+	          "Imported as games:\n"
+	          "  1 analysis (ChessBase entries such as opening surveys, with a "
+	          "title and an author instead of two players): the title is the "
+	          "Event and the author the Annotator.\n"
 	          "Left out on purpose, as they are not games:\n"
-	          "  1 analysis (ChessBase analysis entries, with a title and an "
-	          "author instead of two players).\n"
-	          "  1 guiding text (ChessBase text pages).\n"
+	          "  1 guiding text (ChessBase text pages, written in HTML: a Scid "
+	          "database has no place for them).\n"
 	          "  1 deleted game (marked as deleted in ChessBase).\n"
 	          "Not imported, because of a problem:\n"
 	          "  1 entry of a kind this version does not know.\n",
@@ -1002,6 +1005,38 @@ TEST(Test_CB2Annotations, quotation_of_unknown_start_stops_the_decoding) {
 	EXPECT_EQ(1u, codec.counts().incomplete);
 }
 
+// An analysis (Mega Database 2027 has 363, such as "Alekhine's Defence 2.e5
+// Nd5 3.c4 Nb6 4.a4" by Kuzubov) keeps its moves and annotations; its title
+// writes pieces as ChessBase's figurines U+E024-U+E029.
+TEST(Test_CB2Codec, an_analysis_is_read_as_a_game) {
+	Fixture fx;
+	auto& a = fx.game();
+	a.kind = 2;
+	a.white = fx.b.title("5.\xEE\x80\xA7"
+	                     "d3 0-0 6.\xEE\x80\xA8"
+	                     "ge2 \xEE\x80\xA4h8 \xEE\x80\xA5"
+	                     "c2 \xEE\x80\xA6"
+	                     "e1 \xEE\x80\xA9");
+	a.black = -1;
+	a.tournament = fx.b.player("Knaak", "Rainer"); // the author
+	a.result = 0; // what ChessBase stores: not a result
+	a.moves = moveContent({W("e2", "e4"), B("e7", "e5"), END});
+	a.annotations = annRecord({annBlock(1, {annText("A survey.")})});
+	CodecCB2 codec;
+	auto games = readAll(fx.write(), codec);
+	ASSERT_EQ(1u, games.size()) << codec.parseErrors();
+	auto& g = games[0];
+	EXPECT_STREQ("5.Bd3 0-0 6.Nge2 Kh8 Qc2 Re1 P", g.GetEventStr());
+	EXPECT_STREQ("?", g.GetWhiteStr());
+	EXPECT_STREQ("?", g.GetBlackStr());
+	EXPECT_STREQ("?", g.GetSiteStr());
+	ASSERT_NE(nullptr, g.FindExtraTag("Annotator"));
+	EXPECT_STREQ("Knaak, Rainer", g.FindExtraTag("Annotator"));
+	EXPECT_EQ("1.e4 e5 {A survey.} *", pgnOf(g));
+	EXPECT_EQ(1u, codec.counts().analyses);
+	EXPECT_EQ(0u, codec.counts().incomplete);
+}
+
 // Issue #609: a black first name longer than the header's 21 bytes is
 // stored again in full after the start; the annotations after it were lost.
 TEST(Test_CB2Annotations, quotation_with_a_long_black_first_name) {
@@ -1148,7 +1183,7 @@ TEST(Test_CB2Import, games_are_imported_and_counted) {
 		EXPECT_EQ(2u, dbase.numGames()) << msg;
 		EXPECT_NE(std::string::npos, msg.find("4 entries, 2 games imported"))
 		    << msg;
-		EXPECT_NE(std::string::npos, msg.find("  1 guiding text (ChessBase text pages)"));
+		EXPECT_NE(std::string::npos, msg.find("  1 guiding text (ChessBase text pages, written in HTML"));
 		EXPECT_NE(std::string::npos,
 		          msg.find("game 3, moves: move out of turn"));
 		Game g;

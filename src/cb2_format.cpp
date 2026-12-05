@@ -279,6 +279,37 @@ bool Entities::tournament(int64_t id, Tournament& t) const {
 	       c.i32(t.start);
 }
 
+bool Entities::title(int64_t id, std::string& out) const {
+	Cursor c{raw(GAME_TAG, id)};
+	int32_t n, language;
+	if (c.b.empty() || !c.i32(n))
+		return false;
+	for (int32_t k = 0; k < n; ++k) {
+		std::string s;
+		if (!c.i32(language) || !c.string(s))
+			return false;
+		if (s.empty())
+			continue;
+		// The figurines, measured on the 363 analysis titles of Mega Database
+		// 2027 ("12.b4 Kh8", "Qc2", "Re1", "Bd3", "Nf3"): EE 80 A4-A9 in UTF-8.
+		out.clear();
+		for (size_t i = 0; i < s.size(); ++i) {
+			const bool figurine = i + 2 < s.size() && s[i] == '\xEE' &&
+			                      s[i + 1] == '\x80' &&
+			                      uint8_t(s[i + 2]) >= 0xA4 &&
+			                      uint8_t(s[i + 2]) <= 0xA9;
+			if (figurine) {
+				out += "KQRBNP"[uint8_t(s[i + 2]) - 0xA4];
+				i += 2;
+			} else {
+				out += s[i];
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
 errorT Database::open(std::string_view path, std::string& why) {
 	close();
 	// The header is the file named: only a name without the extension gets it.

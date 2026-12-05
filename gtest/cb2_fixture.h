@@ -300,6 +300,8 @@ struct Builder {
 		int32_t date;
 	};
 	std::vector<T> tournaments;
+	/// Game tags: the titles of analyses and guiding texts, one language.
+	std::vector<std::string> titles;
 	std::vector<GameSpec> games;
 
 	int64_t player(const std::string& last, const std::string& first = "") {
@@ -311,9 +313,13 @@ struct Builder {
 		tournaments.push_back({title, place, date});
 		return int64_t(tournaments.size()) - 1;
 	}
+	int64_t title(const std::string& text) {
+		titles.push_back(text);
+		return int64_t(titles.size()) - 1;
+	}
 
 	static constexpr size_t kPlayerSize = 96, kTournamentSize = 160,
-	                        kOtherSize = 16;
+	                        kOtherSize = 16, kTitleSize = 80;
 
 	static void str(Buf& b, const std::string& s) {
 		addLE(b, s.size(), 4);
@@ -327,16 +333,17 @@ struct Builder {
 		addBE(b, header, 4);
 		addBE(b, ntypes, 4);
 		const size_t sizes[ntypes] = {kPlayerSize, kTournamentSize, kOtherSize,
-		                              kOtherSize,  kOtherSize,      kOtherSize};
+		                              kOtherSize,  kOtherSize,      kTitleSize};
 		const size_t counts[ntypes] = {players.size(), tournaments.size(), 0,
-		                               0, 0, 0};
+		                               0, 0, titles.size()};
 		for (int i = 0; i < ntypes; ++i) {
 			addBE(b, sizes[i], 4);
 			addBE(b, counts[i], 8);
 			addBE(b, uint64_t(-1), 8);
 		}
 		b.resize(header, 0);
-		const size_t n = std::max(players.size(), tournaments.size());
+		const size_t n =
+		    std::max({players.size(), tournaments.size(), titles.size()});
 		for (size_t id = 0; id < n; ++id) {
 			for (int t = 0; t < ntypes; ++t) {
 				Buf rec;
@@ -347,6 +354,10 @@ struct Builder {
 					str(rec, tournaments[id].place);
 					str(rec, tournaments[id].title);
 					addLE(rec, uint32_t(tournaments[id].date), 4);
+				} else if (t == 5 && id < titles.size()) {
+					addLE(rec, 1, 4);  // one language
+					addLE(rec, 42, 4); // as in Mega Database 2027
+					str(rec, titles[id]);
 				}
 				Buf c;
 				addLE(c, rec.size(), 4);
