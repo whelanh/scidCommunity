@@ -24,6 +24,22 @@ jobs:
   build-macos-app:
     runs-on: ${{ inputs.runner }}
     steps:
+      # The ref and version arrive from callers that can be started by hand
+      # (macos-catchup.yml takes a free-text tag) and then run build_app.sh from
+      # the checked-out tree, so only release-tag shapes are accepted. This also
+      # keeps both values out of shell interpolation.
+      - name: Validate inputs
+        env:
+          IN_REF: ${{ inputs.ref }}
+          IN_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ -n "$IN_REF" && ! "$IN_REF" =~ ^refs/tags/v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::ref '$IN_REF' is not a release tag (refs/tags/vX.Y.Z)"; exit 1
+          fi
+          if [[ -n "$IN_VERSION" && ! "$IN_VERSION" =~ ^v?[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::version '$IN_VERSION' is not a release version"; exit 1
+          fi
+
       - name: Checkout code
         uses: actions/checkout@v7
         with:
@@ -32,9 +48,11 @@ jobs:
 
       - name: Get version from tag
         id: get_version
+        env:
+          IN_VERSION: ${{ inputs.version }}
         run: |
-          if [[ -n "${{ inputs.version }}" ]]; then
-            VERSION="${{ inputs.version }}"
+          if [[ -n "$IN_VERSION" ]]; then
+            VERSION="$IN_VERSION"
           elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
             VERSION=${GITHUB_REF#refs/tags/v}
           else
@@ -44,8 +62,10 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Export version to env
+        env:
+          STEP_VERSION: ${{ steps.get_version.outputs.version }}
         run: |
-          echo "SCIDCOMMUNITY_VERSION=${{ steps.get_version.outputs.version }}" >> "$GITHUB_ENV"
+          echo "SCIDCOMMUNITY_VERSION=$STEP_VERSION" >> "$GITHUB_ENV"
 
       - name: Build macOS app bundle
         run: |

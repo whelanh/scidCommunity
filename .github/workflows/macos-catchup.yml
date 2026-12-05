@@ -67,6 +67,9 @@ jobs:
           skip() { echo "Skip: $1"; echo "need=false" >> "$GITHUB_OUTPUT"; exit 0; }
 
           tag="$INPUT_TAG"
+          if [ -n "$tag" ] && ! [[ "$tag" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::tag '$tag' is not a release tag like v5.1.3.48"; exit 1
+          fi
           if [ -z "$tag" ]; then
             tag=$(gh release list --limit 20 --json tagName,isDraft,publishedAt \
               --jq '[.[] | select(.isDraft | not)] | sort_by(.publishedAt) | reverse | .[0].tagName // ""')
