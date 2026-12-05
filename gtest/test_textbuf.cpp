@@ -117,6 +117,20 @@ TEST(Test_TextBuffer, PrintString_Simple) {
     EXPECT_NE(std::string::npos, buf.find("world"));
 }
 
+// A word longer than the 1024 characters the old fixed buffer held used to
+// overflow it (a long [%csl] list in a comment crashed WriteToPGN).
+TEST(Test_TextBuffer, PrintString_WordLongerThan1024) {
+    for (size_t n : {1023, 1024, 1025, 5000, 100000}) {
+        TextBuffer tb;
+        tb.SetWrapColumn(75);
+        const std::string word(n, 'x');
+        EXPECT_EQ(OK, tb.PrintString(("a " + word + " b").c_str())) << n;
+        const std::string buf(tb.GetBuffer());
+        EXPECT_NE(std::string::npos, buf.find(word)) << n;  // whole, unbroken
+        EXPECT_NE(std::string::npos, buf.find('b', buf.find(word))) << n;
+    }
+}
+
 TEST(Test_TextBuffer, PrintString_Empty) {
     TextBuffer tb;
     EXPECT_EQ(OK, tb.PrintString(""));

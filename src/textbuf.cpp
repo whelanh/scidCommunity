@@ -14,6 +14,7 @@
 
 #include "textbuf.h"
 #include "misc.h"
+#include <string>
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //### TextBuffer::Init(): Initialise the textbuffer.
@@ -191,17 +192,17 @@ errorT
 TextBuffer::PrintString (const char * str)
 {
     errorT err;
-    char currentWord[1024];  // should be long enough for a word
+    // A word has no length limit (a comment can hold a long [%csl] list with
+    // no space in it), so it cannot live in a fixed buffer.
+    std::string currentWord;
     while (*str != 0) {
-        char * b = currentWord;
-        *b = 0;
+        currentWord.clear();
         // get next word and print it:
         while (*str != ' '  && *str != '\n'  &&  *str != '\0') {
-            *b = *str; b++; str++;
+            currentWord += *str; str++;
         }
         // end of word/line/text reached
-        *b = 0;
-        err = PrintWord (currentWord);
+        err = PrintWord (currentWord.c_str());
         if (err != OK) { return err; }
         if (*str == 0) { return OK; }
         if (*str == '\n'  &&  !ConvertNewlines) {
