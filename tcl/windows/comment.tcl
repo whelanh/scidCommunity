@@ -911,8 +911,76 @@ namespace eval ::windows::commenteditor {
 		set typingPending_ 0
 		if {$char ne ""} {
 			set typingStart_ [$t index insert]
+			# Typing over a selection replaces it: the new text starts where it began.
+			if {[$t tag ranges sel] ne "" && [$t compare sel.first <= insert]
+			    && [$t compare sel.last >= insert]} {
+				set typingStart_ [$t index sel.first]
+			}
 			set typingPending_ 1
 		}
+	}
+
+	# The widget that had the keyboard focus before the editor took it, so
+	# that Esc can give it back (see leave_).
+	variable prevFocus_ ""
+
+	proc isInside_ {win} {
+		variable w_
+		return [expr {$win eq $w_ || [string match "$w_.*" $win]}]
+	}
+
+	# Called whenever the editor is about to take the focus. A focus already
+	# inside the editor is not remembered: Esc must leave the window, not
+	# move inside it.
+	proc rememberFocus_ {} {
+		variable prevFocus_
+		set f [focus]
+		if {$f ne "" && ![isInside_ $f]} {
+			set prevFocus_ $f
+		}
+	}
+
+	# Puts the cursor in the comment with the whole text selected, so typing
+	# replaces an old comment and Right (cursor at the end) appends to it.
+	proc focusComment_ {} {
+		variable w_
+		set t $w_.cf.txtframe.text
+		focus $t
+		$t tag remove sel 1.0 end
+		$t tag add sel 1.0 end-1c
+		$t mark set insert end-1c
+		$t see insert
+	}
+
+	# Esc in the comment text (or the symbols field): store what was typed,
+	# tell the other windows now instead of after the typing delay, and give
+	# the focus back to the widget that had it, so the arrow keys move
+	# through the game again. The window stays open. A widget whose docked
+	# tab the editor covered (the PGN window shares a notebook with it in
+	# the default layout) has its tab shown again. When that widget is gone
+	# or cannot be shown, the board gets the focus.
+	proc leave_ {} {
+		variable prevFocus_
+		storeComment_
+		notify_ idle
+		set target $prevFocus_
+		if {$target ne "" && [winfo exists $target] && ![isInside_ $target]} {
+			# Also when the target is mapped: an undocked game window the
+			# editor covers is viewable but behind it, and focus alone does
+			# not raise it.
+			if {[catch { ::win::makeVisible $target }]} {
+				catch { raise [winfo toplevel $target] }
+			}
+			update idletasks
+		}
+		if {$target eq "" || ![winfo exists $target] || ![winfo viewable $target]
+		    || [isInside_ $target]} {
+			set target .
+			if {[winfo exists .main] && [winfo viewable .main]} {
+				set target .main
+			}
+		}
+		focus $target
 	}
 
 	proc markupToHtml {comment} {
@@ -932,13 +1000,15 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 
 	if {! [::win::createWindow $w_ [tr {WindowsComment}] 530x220]} {
 		if { $focus_if_exists } {
+			rememberFocus_
 			::win::makeVisible $w_
-			focus $w_.cf.txtframe.text
+			focusComment_
 		} else {
 			::win::closeWindow $w_
 		}
 		return
 	}
+	rememberFocus_
 
 	# NAGs frame:
 	ttk::frame $w_.nf
@@ -1045,10 +1115,16 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 	bind $w_.cf.txtframe.text <Control-u> "::windows::commenteditor::toggleStyle_ u; break"
 	bind $w_.cf.txtframe.text <Control-r> "::windows::commenteditor::chooseColor_; break"
 	bind $w_.cf.txtframe.text <Control-f> "::windows::commenteditor::chooseFont_; break"
+	# Ctrl+E is "go to the comment" (keyboard.tcl). While typing here the
+	# reader is already there, so the key does nothing: it neither reaches
+	# the main window's binding nor the Text class's move to the end of line.
+	bind $w_.cf.txtframe.text <Control-e> "break"
+	bind $w_.cf.txtframe.text <Escape> "::windows::commenteditor::leave_; break"
+	bind $w_.nf.text <Escape> "::windows::commenteditor::leave_; break"
 
 	set ::windows::commenteditor::isOpen 1
 	$w_.cf.txtframe.text edit modified false
-	after idle focus $w_.cf.txtframe.text
+	after idle ::windows::commenteditor::focusComment_
 }
 
 # Gets the comment and NAGs for the current position and updates the
@@ -1071,7 +1147,18 @@ proc ::windows::commenteditor::Refresh {} {
 
 	set comment [sc_pos getComment]
 	if {$comment != [::windows::commenteditor::serializeComment_ $w_.cf.txtframe.text]} {
-		::windows::commenteditor::renderComment_ $w_.cf.txtframe.text $comment
+		# Ctrl+E / double click select the whole comment so typing replaces
+		# it. A re-render (another move's comment, or an imported comment
+		# that serializes differently) deletes that selection: restore it.
+		set t $w_.cf.txtframe.text
+		set reselect [expr {[focus] eq $t && [$t tag ranges sel] eq
+			[list [$t index 1.0] [$t index end-1c]]}]
+		::windows::commenteditor::renderComment_ $t $comment
+		if {$reselect} {
+			$t tag add sel 1.0 end-1c
+			$t mark set insert end-1c
+			$t see insert
+		}
 	}
 	$w_.cf.txtframe.text edit modified false
 

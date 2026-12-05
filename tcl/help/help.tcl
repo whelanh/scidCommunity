@@ -1584,6 +1584,18 @@ set helpText(Comment) {<h1>The Comment Editor window</h1>
   for speedy navigation.
   </p>
   <p>
+  <b>Ctrl+E</b> goes to the comment of the current move: it opens the
+  Comment Editor if it is closed, shows it if it is hidden behind another
+  tab or window, and puts the cursor in the comment text. An existing comment
+  is selected, so typing replaces it; press <b>Right</b> first to add to it
+  instead. It does not close
+  the window; use the <menu>Windows</menu> menu or the window's close button
+  for that. Press <b>Escape</b> in the comment to store it and go back to
+  where you were, so that the arrow keys move through the game again; the
+  window stays open. Double-clicking a move in the PGN window goes to that
+  move and to its comment, as <b>Ctrl+E</b> does.
+  </p>
+  <p>
   <b>Hint:</b> To add a comment before the first move in a variation,
   go to the first move and hit the left arrow key once and then insert
   the comment. Also note that by pressing Ctrl-A a variation can be

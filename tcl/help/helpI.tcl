@@ -1322,6 +1322,18 @@ set helpText(I,Comment) {<h1>La finestra dell'editor dei commenti</h1>
   per una navigazione veloce.
   </p>
   <p>
+  <b>Ctrl+E</b> porta al commento della mossa corrente: apre l'editor dei
+  commenti se è chiuso, lo mostra se è nascosto dietro un'altra scheda o
+  finestra e mette il cursore nel testo del commento. Un commento già presente
+  viene selezionato, così scrivendo lo sostituisci; premi prima <b>Freccia
+  destra</b> per aggiungere testo in coda. Non chiude la
+  finestra: per chiuderla usa il menu <menu>Finestre</menu> o il pulsante di
+  chiusura della finestra. Premi <b>Esc</b> nel commento per memorizzarlo e
+  tornare dove eri, così le frecce tornano a muoversi nella partita; la
+  finestra resta aperta. Un doppio clic su una mossa nella finestra PGN porta
+  a quella mossa e al suo commento, come <b>Ctrl+E</b>.
+  </p>
+  <p>
   <b>Suggerimento:</b> Per aggiungere un commento prima della prima mossa in una variazione,
   vai alla prima mossa e premi una volta il tasto freccia sinistra, quindi inserisci
   il commento. Si noti inoltre che premendo Ctrl-A è possibile ottenere una variazione
