@@ -1665,6 +1665,7 @@ translate V DBSelectSetUse {Search this view}
 translate V DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate V MergedListTitle {רשימת משחקים מתחם}
+translate V MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate V MergedPrev {העמוד הקודם}
 # ====== TODO To be translated ======
@@ -1714,7 +1715,7 @@ translate V MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate V MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate V SearchSetName {%s · view %s}
+translate V SearchSetName {View %s · %s}
 translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
 translate V DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate V DBPresetDelete {האם למחוק את הקביעה המוגדרת מראש "%s"?}

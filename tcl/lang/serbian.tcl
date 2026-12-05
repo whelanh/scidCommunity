@@ -3513,4 +3513,4 @@ translate Y MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate Y MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate Y SearchSetName {%s · view %s}
+translate Y SearchSetName {View %s · %s}

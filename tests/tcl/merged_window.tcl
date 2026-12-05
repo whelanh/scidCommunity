@@ -562,10 +562,10 @@ update
 puts "\n== a view is named by its databases and its number =="
 set title [wm title $w2]
 set setName [::searchsets::Name $secondSet]
-check "the title names the set as the set names itself" \
-    [expr {[string first $setName $title] >= 0}] 1
-check "which is its databases and its number" $setName \
-    "[::file::BaseName [lindex [::searchsets::Bases $secondSet] 0]] +1 \u00b7 view [::searchsets::Number $secondSet]"
+check "the tab is titled by the view alone" $title \
+    "scidCommunity: View [::searchsets::Number $secondSet]"
+check "and the view names its databases before its number" $setName \
+    "View [::searchsets::Number $secondSet] \u00b7 [::file::BaseName [lindex [::searchsets::Bases $secondSet] 0]] +1"
 
 puts "\n== two views at the same time =="
 # Presenting a set that already has a window raises it instead of duplicating it.

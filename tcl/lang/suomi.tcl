@@ -1710,6 +1710,7 @@ translate U DBSelectSetUse {Search this view}
 translate U DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate U MergedListTitle {Yhdistetty pelilista}
+translate U MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate U MergedPrev {Edellinen sivu}
 # ====== TODO To be translated ======
@@ -1759,7 +1760,7 @@ translate U MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate U MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate U SearchSetName {%s · view %s}
+translate U SearchSetName {View %s · %s}
 translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
 translate U DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate U DBPresetDelete {Poistetaanko esiasetus "%s"?}

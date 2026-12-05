@@ -1731,6 +1731,7 @@ translate S DBSelectSetClose {Close view}
 translate S DBSelectManyNewFilter {Una búsqueda en varias bases de datos no puede llenar una lista de juegos: elija una base de datos para una nueva lista o busque en el filtro propio de cada base de datos.}
 # ====== TODO To be translated ======
 translate S MergedListTitle {Lista de juegos fusionados}
+translate S MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate S MergedPrev {página anterior}
 # ====== TODO To be translated ======
@@ -1780,7 +1781,7 @@ translate S MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate S MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate S SearchSetName {%s · view %s}
+translate S SearchSetName {View %s · %s}
 translate S DBPresetReplace {Existe un ajuste preestablecido con este nombre; Guardar lo reemplaza.}
 translate S DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate S DBPresetDelete {¿Eliminar el preajuste "%s"?}

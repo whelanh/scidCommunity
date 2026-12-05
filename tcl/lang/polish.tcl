@@ -1711,6 +1711,7 @@ translate P DBSelectSetClose {Close view}
 translate P DBSelectManyNewFilter {Wyszukiwanie w kilku bazach danych nie może utworzyć jednej listy partii. Aby utworzyć nową listę, wybierz jedną bazę danych lub wyszukuj w filtrze każdej bazy osobno.}
 # ====== TODO To be translated ======
 translate P MergedListTitle {Połączona lista partii}
+translate P MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate P MergedPrev {Poprzednia strona}
 # ====== TODO To be translated ======
@@ -1745,7 +1746,7 @@ translate P MergedChainGone {The searches that made this view are no longer avai
 translate P MergedReplay {Applying the searches to %s}
 translate P MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
 translate P MergedFlagFailed {%s of %s games could not be changed: %s}
-translate P SearchSetName {%s · view %s}
+translate P SearchSetName {View %s · %s}
 translate P SearchResultGone {Partia, z której pochodzi ten wynik, nie znajduje się już w tej bazie danych.}
 translate P FilterAnd {I (Ogranicz filtr)}
 translate P FilterOr {LUB (Dodaj do filtra)}

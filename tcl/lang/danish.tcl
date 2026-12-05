@@ -1603,6 +1603,7 @@ translate d DBSelectSetUse {Search this view}
 translate d DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate d MergedListTitle {Sammenlagt spilliste}
+translate d MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate d MergedPrev {Forrige side}
 # ====== TODO To be translated ======
@@ -1652,7 +1653,7 @@ translate d MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate d MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate d SearchSetName {%s · view %s}
+translate d SearchSetName {View %s · %s}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate d DBPresetDelete {Vil du slette forudindstillingen "%s"?}

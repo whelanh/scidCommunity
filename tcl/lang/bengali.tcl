@@ -1664,6 +1664,7 @@ translate b DBSelectSetUse {Search this view}
 translate b DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate b MergedListTitle {একত্রিত খেলা}
+translate b MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate b MergedPrev {তৃতীয় পাতা}
 # ====== TODO To be translated ======
@@ -1713,7 +1714,7 @@ translate b MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate b MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate b SearchSetName {%s · view %s}
+translate b SearchSetName {View %s · %s}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
 translate b DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}

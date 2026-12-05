@@ -1682,6 +1682,7 @@ translate W DBSelectSetUse {Search this view}
 translate W DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate W MergedListTitle {Sammanslagen spellista}
+translate W MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate W MergedPrev {Föregående sida}
 # ====== TODO To be translated ======
@@ -1731,7 +1732,7 @@ translate W MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate W MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate W SearchSetName {%s · view %s}
+translate W SearchSetName {View %s · %s}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
 translate W DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate W DBPresetDelete {Ta bort förinställningen "%s"?}

@@ -48,7 +48,7 @@ proc ::dbselect::Summary {selection} {
     return "[llength [dict get $selection paths]] databases"
 }
 proc tr {key args} {
-    if {$key eq "SearchSetName"} { return "%s \u00b7 view %s" }
+    if {$key eq "SearchSetName"} { return "View %s \u00b7 %s" }
     return $key
 }
 namespace eval ::file {}
@@ -185,11 +185,11 @@ puts "\n== a set names itself by its databases and its number =="
 # The number is what tells two sets over the same databases apart, and the first
 # database plus a count is what says which databases they are.
 set n1 [::searchsets::Create [list [list 1 f20] [list 2 f21]] {<memory:1> <memory:2>}]
-checkEq "the name is the databases and the number" [::searchsets::Name $n1] \
-    "db1 +1 \u00b7 view [::searchsets::Number $n1]"
+checkEq "the name is the view and its databases" [::searchsets::Name $n1] \
+    "View [::searchsets::Number $n1] \u00b7 db1 +1"
 set n2 [::searchsets::Create [list [list 2 f22]] {<memory:2>}]
 checkEq "a single database is named alone" [::searchsets::Name $n2] \
-    "db2 \u00b7 view [::searchsets::Number $n2]"
+    "View [::searchsets::Number $n2] \u00b7 db2"
 check "two sets over the same databases have different names" \
     [expr {[::searchsets::Name $n1] ne [::searchsets::Name $n2]}] 1
 ::searchsets::Close $n1
@@ -201,8 +201,8 @@ set ::released {}
 check "a database can be added" [::searchsets::AddSource $join 2 f31] 1
 checkEq "and it is a source of the set" [::searchsets::Sources $join] \
     [list [list 1 f30] [list 2 f31]]
-checkEq "the set's name counts it" [::searchsets::Name $join] \
-    "db1 +1 \u00b7 view [::searchsets::Number $join]"
+checkEq "the view's name counts it" [::searchsets::Name $join] \
+    "View [::searchsets::Number $join] \u00b7 db1 +1"
 check "adding it again replaces rather than duplicates" \
     [expr {[llength [::searchsets::Sources $join]]}] 2
 ::searchsets::AddSource $join 2 f32

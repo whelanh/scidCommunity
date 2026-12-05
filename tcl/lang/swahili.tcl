@@ -1664,6 +1664,7 @@ translate Z DBSelectSetUse {Search this view}
 translate Z DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
+translate Z MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate Z MergedPrev {Ukurasa uliotangulia}
 # ====== TODO To be translated ======
@@ -1713,7 +1714,7 @@ translate Z MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate Z MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate Z SearchSetName {%s · view %s}
+translate Z SearchSetName {View %s · %s}
 translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
 translate Z DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate Z DBPresetDelete {Ungependa kufuta "%s" iliyowekwa mapema?}

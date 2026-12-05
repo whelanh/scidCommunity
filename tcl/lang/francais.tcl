@@ -1670,6 +1670,7 @@ translate F DBSelectSetUse {Search this view}
 translate F DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate F MergedListTitle {Liste de jeux fusionnés}
+translate F MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate F MergedPrev {Page précédente}
 # ====== TODO To be translated ======
@@ -1719,7 +1720,7 @@ translate F MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate F MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate F SearchSetName {%s · view %s}
+translate F SearchSetName {View %s · %s}
 translate F DBPresetReplace {Un préréglage portant ce nom existe — Enregistrer le remplace.}
 translate F DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate F DBPresetDelete {Supprimer le préréglage "%s" ?}

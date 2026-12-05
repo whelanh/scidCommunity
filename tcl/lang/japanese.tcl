@@ -1705,6 +1705,7 @@ translate A DBSelectSetUse {Search this view}
 translate A DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate A MergedListTitle {統合されたゲームリスト}
+translate A MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate A MergedPrev {前のページへ}
 # ====== TODO To be translated ======
@@ -1754,7 +1755,7 @@ translate A MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate A MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate A SearchSetName {%s · view %s}
+translate A SearchSetName {View %s · %s}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}

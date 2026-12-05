@@ -1705,6 +1705,7 @@ translate g DBSelectSetUse {Search this view}
 translate g DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate g MergedListTitle {Обединен списък с игри}
+translate g MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate g MergedPrev {Предишна страница}
 # ====== TODO To be translated ======
@@ -1754,7 +1755,7 @@ translate g MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate g MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate g SearchSetName {%s · view %s}
+translate g SearchSetName {View %s · %s}
 translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
 translate g DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate g DBPresetDelete {Изтриване на предварително зададеното „%s“?}

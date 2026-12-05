@@ -1668,6 +1668,7 @@ translate T DBSelectSetUse {Search this view}
 translate T DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate T MergedListTitle {Birleştirilmiş oyun listesi}
+translate T MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate T MergedPrev {Önceki sayfa}
 # ====== TODO To be translated ======
@@ -1717,7 +1718,7 @@ translate T MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate T MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate T SearchSetName {%s · view %s}
+translate T SearchSetName {View %s · %s}
 translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
 translate T DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate T DBPresetDelete {"%s" ön ayarı silinsin mi?}

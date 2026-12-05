@@ -1706,6 +1706,7 @@ translate k DBSelectSetClose {Close view}
 translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
 # ====== TODO To be translated ======
 translate k MergedListTitle {긴장된 게임 목록}
+translate k MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate k MergedPrev {이전 페이지}
 # ====== TODO To be translated ======
@@ -1755,7 +1756,7 @@ translate k MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate k MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate k SearchSetName {%s · view %s}
+translate k SearchSetName {View %s · %s}
 translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
 translate k DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate k DBPresetDelete {사전 설정 삭제 "%s"?}

@@ -1678,6 +1678,7 @@ translate R DBSelectSetUse {Search this view}
 translate R DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate R MergedListTitle {Единый список игр}
+translate R MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate R MergedPrev {Предыдущая страница}
 # ====== TODO To be translated ======
@@ -1727,7 +1728,7 @@ translate R MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate R MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate R SearchSetName {%s · view %s}
+translate R SearchSetName {View %s · %s}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
 translate R DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate R DBPresetDelete {Удалить пресет "%s"?}

@@ -1665,6 +1665,7 @@ translate Q DBSelectSetUse {Search this view}
 translate Q DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate Q MergedListTitle {Об’єднаний список ігор}
+translate Q MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate Q MergedPrev {Попередня сторінка}
 # ====== TODO To be translated ======
@@ -1714,7 +1715,7 @@ translate Q MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate Q MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate Q SearchSetName {%s · view %s}
+translate Q SearchSetName {View %s · %s}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
 translate Q DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate Q DBPresetDelete {Видалити стиль "%s"?}

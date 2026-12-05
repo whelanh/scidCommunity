@@ -1642,6 +1642,7 @@ translate M DBSelectSetUse {Search this view}
 translate M DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate M MergedListTitle {合并游戏列表}
+translate M MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate M MergedPrev {上一页}
 # ====== TODO To be translated ======
@@ -1691,7 +1692,7 @@ translate M MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate M MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate M SearchSetName {%s · view %s}
+translate M SearchSetName {View %s · %s}
 translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
 translate M DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate M DBPresetDelete {删除预设“%s”？}

@@ -1705,6 +1705,7 @@ translate J DBSelectSetUse {Search this view}
 translate J DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate J MergedListTitle {Спојена листа игара}
+translate J MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate J MergedPrev {Претходна страница}
 # ====== TODO To be translated ======
@@ -1754,7 +1755,7 @@ translate J MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate J MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate J SearchSetName {%s · view %s}
+translate J SearchSetName {View %s · %s}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
 translate J DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate J DBPresetDelete {Избриши унапред подешену "%s"?}

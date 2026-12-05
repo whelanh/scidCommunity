@@ -1679,6 +1679,7 @@ translate H DBSelectSetUse {Search this view}
 translate H DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate H MergedListTitle {Összevont játéklista}
+translate H MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate H MergedPrev {Előző oldal}
 # ====== TODO To be translated ======
@@ -1728,7 +1729,7 @@ translate H MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate H MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate H SearchSetName {%s · view %s}
+translate H SearchSetName {View %s · %s}
 translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
 translate H DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}

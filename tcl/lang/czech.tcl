@@ -1676,6 +1676,7 @@ translate C DBSelectSetUse {Search this view}
 translate C DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate C MergedListTitle {Sloučený seznam her}
+translate C MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate C MergedPrev {Předchozí stránka}
 # ====== TODO To be translated ======
@@ -1725,7 +1726,7 @@ translate C MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate C MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate C SearchSetName {%s · view %s}
+translate C SearchSetName {View %s · %s}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
 translate C DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate C DBPresetDelete {Smazat předvolbu „%s“?}

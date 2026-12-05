@@ -1699,6 +1699,7 @@ translate K DBSelectSetUse {Search this view}
 translate K DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate K MergedListTitle {Llista de jocs combinada}
+translate K MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate K MergedPrev {Pàgina anterior}
 # ====== TODO To be translated ======
@@ -1748,7 +1749,7 @@ translate K MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate K MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate K SearchSetName {%s · view %s}
+translate K SearchSetName {View %s · %s}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
 translate K DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}

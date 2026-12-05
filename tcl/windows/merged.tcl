@@ -250,17 +250,23 @@ proc ::merged::SyncViews {} {
 proc ::merged::Retitle {key} {
     set w [::merged::WinFor $key]
     if {$w eq ""} { return }
+    # A view is titled by itself - "View 7" - because that is what a tab has room
+    # for and what the picker and the target line show in full ("View 7 ·
+    # megabase +3"). The default list is not a search result, so it keeps its
+    # name.
     if {$key eq "default"} {
         set bases [lmap src $::merged::sources($w) {lindex $src 0}]
         set name [::merged::BasesName $bases]
         set hint [::tr MergedListTitle]
     } else {
-        set name [::searchsets::Name $key]
-        set hint [::tr MergedListTitle]
+        set name [format [::tr MergedViewTitle] [::searchsets::Number $key]]
+        set hint ""
     }
-    if {$name ne ""} {
+    if {$hint ne "" && $name ne ""} {
         ::setTitle $w "scidCommunity: $hint \u2014 $name"
-    } else {
+    } elseif {$name ne ""} {
+        ::setTitle $w "scidCommunity: $name"
+    } elseif {$hint ne ""} {
         ::setTitle $w "scidCommunity: $hint"
     }
     if {[winfo exists $w.bar.dbs]} {

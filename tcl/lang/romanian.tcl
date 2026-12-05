@@ -1705,6 +1705,7 @@ translate L DBSelectSetUse {Search this view}
 translate L DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate L MergedListTitle {Lista de jocuri îmbinată}
+translate L MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate L MergedPrev {Pagina anterioară}
 # ====== TODO To be translated ======
@@ -1754,7 +1755,7 @@ translate L MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate L MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate L SearchSetName {%s · view %s}
+translate L SearchSetName {View %s · %s}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
 translate L DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate L DBPresetDelete {Ștergeți presetarea „%s”?}

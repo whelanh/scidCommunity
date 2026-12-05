@@ -1703,6 +1703,7 @@ translate G DBSelectSetUse {Search this view}
 translate G DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate G MergedListTitle {Συγχωνευμένη λίστα παιχνιδιών}
+translate G MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate G MergedPrev {Προηγούμενη σελίδα}
 # ====== TODO To be translated ======
@@ -1752,7 +1753,7 @@ translate G MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate G MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate G SearchSetName {%s · view %s}
+translate G SearchSetName {View %s · %s}
 translate G DBPresetReplace {Υπάρχει μια προεπιλογή με αυτό το όνομα — την αντικαθιστά η Αποθήκευση.}
 translate G DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate G DBPresetDelete {Διαγραφή της προεπιλογής "%s";}

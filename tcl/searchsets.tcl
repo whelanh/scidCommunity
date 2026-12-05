@@ -77,7 +77,7 @@ proc ::searchsets::Name {id} {
     if {$name eq ""} { set name [format "%s %s" [::tr Database] $head] }
     set rest [expr {[llength $bases] - 1}]
     if {$rest > 0} { append name " +$rest" }
-    return [format [::tr SearchSetName] $name [::searchsets::Number $id]]
+    return [format [::tr SearchSetName] [::searchsets::Number $id] $name]
 }
 
 # ::searchsets::Number id
