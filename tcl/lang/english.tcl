@@ -1663,6 +1663,7 @@ translate E BlackCrushing {Black has a crushing advantage}
 translate E Equality {Equality}
 translate E Unclear {Unclear}
 translate E Diagram {Diagram}
+translate E OnlyMove {Only move}
 
 # Board search:
 translate E BoardSearch {Board Search}

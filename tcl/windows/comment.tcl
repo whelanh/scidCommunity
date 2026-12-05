@@ -947,10 +947,12 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 	ttk::entry $w_.nf.text
 	ttk::frame $w_.nf.b
 	# One row per kind of mark: the move, who stands better, the rest. Each
-	# mark is its label, the token ::addNag stores and the tooltip key.
+	# mark is its label, the token ::addNag stores and the tooltip key. The
+	# glyphs are the ones src/nagtext.h gives the PGN window, as escapes: the
+	# harnesses source this file in the system encoding.
 	set i 0
 	set row 0
-	foreach marks {
+	foreach marks [subst -nocommands -novariables {
 		{
 			!! !! ExcellentMove
 			! ! GoodMove
@@ -958,6 +960,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			?! ?! DubiousMove
 			? ? PoorMove
 			?? ?? Blunder
+			□ $8 OnlyMove
 		} {
 			+- +- WhiteDecisiveAdvantage
 			+/- +/- WhiteClearAdvantage
@@ -971,7 +974,7 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			N N Novelty
 			D D Diagram
 		}
-	} {
+	}] {
 		set col 0
 		foreach {label nag description} $marks {
 			# The themes pad a button 6px a side; a 3-character symbol needs less.
