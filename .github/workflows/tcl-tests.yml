@@ -237,7 +237,10 @@ jobs:
       # tests/tcl/tree_columns.tcl
       #   The Tree window reads values back from the columns sc_tree stats
       #   prints: ::tree::getLineValues on recorded and generated rows, and
-      #   ::tree::rowShift for rows a long move string pushes right.
+      #   ::tree::rowShift for rows a long move string pushes right. And the
+      #   compacted move column (#607): only blanks go, ECO stays over the ECO
+      #   codes in every catalogue's title, no title loses a letter or has two
+      #   words joined, and a pushed row lines up with the others.
       #
       # tests/tcl/lichess_puzzles.tcl
       #   Lichess Puzzles against a fake Lichess: each Difficulty entry sends
@@ -759,9 +762,10 @@ jobs:
       #   this failing, which is the point of the page.
       #
       # tests/tcl/tree_columns_app.tcl
-      #   The Tree window over the binary's own sc_tree stats: a move string
-      #   longer than 25 characters pushes its row right, and that row's score
-      #   is still the one coloured and the graph still reads it.
+      #   The Tree window over the binary's own sc_tree stats: the compacted
+      #   move column at 1 and 4 plies (rows shown, score colour, graph, Copy),
+      #   and a move string longer than 25 characters, whose row is still
+      #   coloured on its score, graphed and lined up with the others.
       #
 
   tcl9:

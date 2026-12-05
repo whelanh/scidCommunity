@@ -11,10 +11,16 @@
 # prints today, in the real window. It builds a MEMORY base from a small
 # synthetic PGN written at run time and opens its Tree window:
 #
+#   * at 1 and 4 plies from the start, where the window shows the move column
+#     compacted (#607): the rows are the compacted sc_tree stats rows, ECO is
+#     over the ECO codes, the score colour lands on the scores, the graph
+#     (which reads the raw rows) still finds the moves, and File > Copy copies
+#     the text shown;
 #   * at 4 plies from rn6/1PP5/7k/8/7K/8/1pp5/RN6 w, where one move string,
 #     "bxa8=Q bxa1=Q cxb8=Q cxb1=Q", is 27 characters and pushes its row two
-#     columns right: that row's score is still the one coloured, and the
-#     graph still shows its whole move string and its score.
+#     columns right: that row's score is still the one coloured, the graph
+#     still shows its whole move string and its score, and in the window the
+#     row lines up with the others.
 
 set fails 0
 set checks 0
@@ -116,6 +122,34 @@ sc_game new
 update
 check "the Tree window opens" [winfo exists .treeWin$base.f.tl]
 
+foreach plies {1 4} {
+    puts "\n$plies ply from the start"
+    lassign [showTree $plies] w shown raw
+    lassign [::tree::compactLines $raw] want shift
+    check "sc_tree stats printed move rows" [expr {[llength $raw] > 4}] "[llength $raw] lines"
+    check "the move column was compacted" [expr {$shift > 0}] "shift $shift"
+    checkEq "the window shows the compacted lines" $shown [lrange $want 0 end-1]
+    checkEq "the title is narrower by the shift" \
+        [string length [lindex $shown 0]] [expr {[string length [lindex $raw 0]] - $shift}]
+    set eco [string first ECO [lindex $shown 0]]
+    set row [lindex $shown 1]
+    checkEq "ECO is over the ECO codes" \
+        [list [string index $row [expr {$eco - 1}]] [regexp {^[A-E]\d\d} [string range $row $eco end]]] \
+        [list " " 1]
+    set hits [coloured $w]
+    check "some scores are coloured" [expr {[llength $hits] >= 2}] "hits: $hits"
+    set bad [lsearch -all -inline -not -regexp [lmap h $hits {lindex $h 1}] {^\s*\d+[.,]\d%$}]
+    checkEq "every coloured range is a score" $bad {}
+    set labels [graphLabels]
+    set moves [lmap l $labels {lindex [split $l " "] 0}]
+    check "the graph finds the moves" [expr {"e4" in $moves && "d4" in $moves}] \
+        "labels: $labels"
+    clipboard clear
+    ::tree::menuCopyToSelection $base
+    checkEq "Copy copies the text shown" \
+        [string trimright [clipboard get] "\n"] [join $shown "\n"]
+}
+
 puts "\na move string of 27 characters"
 sc_game startBoard $promoFen
 lassign [showTree 4] w shown raw
@@ -130,6 +164,10 @@ checkEq "every coloured range is a score" $bad {}
 set labels [graphLabels]
 check "the graph shows the whole move string and its score" \
     [expr {"bxa8=Q bxa1=Q cxb8=Q cxb1=Q (100%)\n20: 56%" in $labels}] "labels: $labels"
+set colons [lsort -unique [lmap l [lrange $shown 1 2] {string first ":" $l 4}]]
+checkEq "in the window the long row lines up with the other" [llength $colons] 1
+checkEq "  and the title's ECO with both" [string first ECO [lindex $shown 0]] \
+    [expr {[lindex $colons 0] - 13}]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

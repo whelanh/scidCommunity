@@ -15,8 +15,16 @@
 # the score colour, the colour range itself and the graph. A move string
 # longer than 25 characters, a three-digit row number or an eight-digit game
 # count pushes the rest of a row right; ::tree::rowShift
-# (tcl/windows/tree_columns.tcl) says by how much. These checks feed them rows
-# recorded from a real
+# (tcl/windows/tree_columns.tcl) says by how much.
+#
+# For display, ::tree::compactLines narrows the 25-character move column to
+# the longest move string (#607). The checks below make sure that only blanks
+# go, that ECO stays under ECO in every catalogue's title, that no title loses
+# a letter or has two words joined, that the parsed fields are where
+# ::tree::rowShift says in the compacted rows, and that a row pushed right
+# lines up with the others.
+#
+# These checks feed them rows recorded from a real
 # sc_tree stats run (1 and 4 plies, a 300-game synthetic base) and rows built
 # here with the C++ format for the cases a small base does not produce.
 
@@ -39,6 +47,7 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl windows tree_columns.tcl]
 # tree.tcl only defines procs at load time, so tclsh can source it.
 source [file join $root tcl windows tree.tcl]
+source [file join $root tests tcl lang_registry.tcl]
 
 # --------------------------------------------------------------- fixtures --
 # Recorded from sc_tree stats (english title, scid.eco loaded) on a synthetic
@@ -129,6 +138,198 @@ checkEq "the graph's games of a pushed row" \
 set o [::tree::rowShift $big]
 checkEq "the graph's games of an eight-digit count" \
     [string trim [string range $big [expr {35 + $o}] [expr {42 + $o}]]] 12345678
+
+# ------------------------------------------------------------ compaction --
+# The lines displayLines receives: title, rows, rule, totals, and the empty
+# string after the last "\n".
+proc treeLines {title rows} {
+    return [list $title {*}$rows $::rule $::total ""]
+}
+
+# The title row of every catalogue, read the way the program defines it.
+proc titleRows {} {
+    set out {}
+    foreach pair [languageCatalogues $::root] {
+        lassign $pair letter file
+        set fh [open [file join $::root tcl lang $file] r]
+        fconfigure $fh -encoding utf-8
+        set text [read $fh]
+        close $fh
+        if {[regexp "translate $letter TreeTitleRow\\s*(?:\\\\\\n\\s*)?\\{(\[^\\n\]*)\\}" $text -> t]} {
+            dict set out [file rootname $file] $t
+        }
+    }
+    return $out
+}
+
+# The fields the window reads from a row, at the columns ::tree::rowShift
+# gives: getLineValues's games, freq, score, Elo, perf, avLen and win, the
+# colour range of displayLines, the graph's games, freq and score, and the
+# move string.
+proc fields {line} {
+    set o [::tree::rowShift $line]
+    set f {}
+    foreach {a b} {35 43  44 49  51 56  58 63  64 69  70 75  51 57  52 57} {
+        lappend f [string trim [string range $line [expr {$a + $o}] [expr {$b + $o}]]]
+    }
+    lappend f [string range $line end-8 end]
+    lappend f [string trim [string range $line 4 [expr {28 + $o}]]]
+    return $f
+}
+
+# A non-row line with the blanks put back: removed at 29 - shift, or the
+# inserted ones taken out again.
+proc restore {line shift} {
+    set pad [expr {[regexp {^_+$} $line] ? "_" : " "}]
+    set at [expr {29 - $shift}]
+    if {$shift == 0 || [string length $line] <= min($at, 29)} { return $line }
+    if {$shift > 0} {
+        return "[string range $line 0 [expr {$at - 1}]][string repeat $pad $shift][string range $line $at end]"
+    }
+    set i [string first [string repeat $pad [expr {-$shift}]] $line 29]
+    return [string replace $line $i [expr {$i - $shift - 1}]]
+}
+
+# Every line: only blanks moved, same words, parsed fields unchanged, rows
+# lined up. Returns {compactedLines shift}.
+proc checkLines {label raw} {
+    lassign [::tree::compactLines $raw] out shift
+    checkEq "$label: one line out per line in" [llength $out] [llength $raw]
+    set blanks 1
+    set words 1
+    set same 1
+    set lined 1
+    set bad ""
+    foreach r $raw o $out {
+        if {[::tree::rowShift $r] eq ""} {
+            if {[restore $o $shift] ne $r} { set blanks 0; set bad "'$o'" }
+        } else {
+            if {[fields $r] ne [fields $o]} { set same 0; set bad "[fields $r] / [fields $o]" }
+            # The colon of the games column, less what the games take over 7.
+            regexp {(\d*):} [string range $o 4 end] -> digits
+            set colon [expr {[string first ":" $o 4] - max(0, [string length $digits] - 7)}]
+            if {$colon != 43 - $shift} { set lined 0; set bad "'$o'" }
+        }
+        if {![regexp {^_+$} $r]
+            && [regexp -all -inline {\S+} $r] ne [regexp -all -inline {\S+} $o]} {
+            set words 0; set bad "'$r' -> '$o'"
+        }
+    }
+    check "$label: other lines only lose (or gain) blanks" $blanks $bad
+    check "$label: every line keeps its words" $words $bad
+    check "$label: the parsed fields read the same values" $same $bad
+    check "$label: the games colons line up" $lined $bad
+    return [list $out $shift]
+}
+
+puts "\ncompaction at 1 ply, english title"
+lassign [checkLines "1 ply" [treeLines $title $ply1]] out shift
+# The title's "Move(s)" ends at column 10: the column keeps columns 4-10.
+checkEq "the move column loses 18 blanks" $shift 18
+checkEq "the title keeps its first label" [string range [lindex $out 0] 0 10] "    Move(s)"
+checkEq "ECO starts at column 12 in the title" [string first ECO [lindex $out 0]] 12
+checkEq "a row reads move, then ECO" [lindex $out 1] \
+    { 1: e4      B00a      162: 54.0%   50.6%  2220  2202     3  2009   29%      35.80%}
+checkEq "the rule line is shorter by the same amount" \
+    [string length [lindex $out 7]] [expr {104 - 18}]
+checkEq "the totals' games are under the rows' games" \
+    [string first ":" [lindex $out 8] 6] [string first ":" [lindex $out 1] 4]
+checkEq "rowShift of a compacted row" [::tree::rowShift [lindex $out 1]] -18
+checkEq "getLineValues reads a compacted row as the raw one" \
+    [::tree::getLineValues [lindex $out 1]] [::tree::getLineValues [lindex $ply1 0]]
+set o [::tree::rowShift [lindex $out 1]]
+checkEq "the colour range of a compacted row is its score" \
+    [string range [lindex $out 1] [expr {51 + $o}] [expr {57 + $o}]] "  50.6%"
+
+puts "\ncompaction at 4 plies, english title"
+lassign [checkLines "4 plies" [treeLines $title $ply4]] out shift
+# The longest move string, "e4 d5 exd5 Qxd5", is 15 characters: columns 4-18.
+checkEq "the move column loses 10 blanks" $shift 10
+checkEq "ECO starts at column 20 in the title" [string first ECO [lindex $out 0]] 20
+checkEq "... and in the longest row" [string range [lindex $out 6] 19 23] " B01b"
+
+puts "\nthe title row of every catalogue"
+set titles [titleRows]
+check "every catalogue has a title row" \
+    [expr {[dict size $titles] == [llength [languageCatalogues $root]]}] \
+    "[dict size $titles] titles"
+foreach {lang want1} {english 18 hungary 22 nederlan 22 czech 22} {
+    set t [dict get $titles $lang]
+    lassign [::tree::compactLines [treeLines $t $ply1]] out shift
+    checkEq "$lang: 1 ply loses $want1" $shift $want1
+    checkEq "$lang: ECO over the ECO codes" [string first ECO [lindex $out 0]] [expr {30 - $shift}]
+    checkEq "$lang: the title is as long as before less the shift" \
+        [string length [lindex $out 0]] [expr {[string length $t] - $shift}]
+}
+checkEq "hungarian is 105 characters" [string length [dict get $titles hungary]] 105
+checkEq "czech is 97 characters" [string length [dict get $titles czech]] 97
+set long27 [row 3 "bxa8=Q bxa1=Q cxb8=Q cxb1=Q" "" 20 555 1000 2250 2400 4 2010 0 10000]
+set kept 1
+set eco 1
+set bad ""
+dict for {lang t} $titles {
+    foreach case {1 4 long} rows [list $ply1 $ply4 [list {*}$ply4 $long27]] {
+        lassign [::tree::compactLines [treeLines $t $rows]] out shift
+        foreach r [treeLines $t $rows] o $out {
+            if {([::tree::rowShift $r] eq "" && [restore $o $shift] ne $r)
+                || (![regexp {^_+$} $r]
+                    && [regexp -all -inline {\S+} $r] ne [regexp -all -inline {\S+} $o])} {
+                set kept 0
+                append bad " $lang/$case"
+            }
+        }
+        # A title padded to the columns stays over them.
+        if {[string first ECO $t] == 30 && [string first ECO [lindex $out 0]] != 30 - $shift} {
+            set eco 0
+            append bad " $lang/$case/eco"
+        }
+    }
+}
+check "no catalogue's title loses a letter or has two words joined" $kept $bad
+check "a title with ECO at column 30 keeps it over the ECO codes" $eco $bad
+# Single-spaced titles have words across the move column: nothing to remove.
+foreach lang {korean swahili} {
+    lassign [::tree::compactLines [treeLines [dict get $titles $lang] $ply1]] out shift
+    checkEq "$lang (single-spaced title): nothing removed" $shift 0
+}
+
+# A title padded one blank short: ECO on column 29, right after the blanks
+# that go. One blank stays, so "Move(s)" and "ECO" are not joined.
+set short "    Move(s)[string repeat { } 18][string range $title 30 end]"
+lassign [checkLines "a title with ECO on column 29" [treeLines $short $ply1]] out shift
+checkEq "  one blank stays between its labels" [string range [lindex $out 0] 0 14] "    Move(s) ECO"
+
+puts "\ncompaction of rows the small base does not produce"
+lassign [checkLines "a 27-character move string" [treeLines $title [list {*}$ply4 $long27]]] out shift
+checkEq "  the move column grows by 2" $shift -2
+checkEq "  ECO moves right by 2 in the title" [string first ECO [lindex $out 0]] 32
+checkEq "  the long row keeps its move string whole" \
+    [string trim [string range [lindex $out end-3] 4 30]] "bxa8=Q bxa1=Q cxb8=Q cxb1=Q"
+checkEq "  the rule line grows by 2" [string length [lindex $out end-2]] 106
+set long31 [row 3 "exf8=Q+ exf1=Q+ gxh8=Q+ gxh1=Q+" "" 20 555]
+lassign [checkLines "a 31-character move string at 1-ply widths" \
+    [treeLines $title [list {*}$ply1 $long31]]] out shift
+checkEq "  the move column grows by 6" $shift -6
+
+set hidden [row 1 "---" "" 162 540]
+lassign [checkLines "training hides the moves" [treeLines $title [list $hidden]]] out shift
+checkEq "  '---' compacts like a move" $shift 18
+
+set rows100 [list [row 99 "e4" B00a 20 50] $row100]
+lassign [checkLines "row 100" [treeLines $title $rows100]] out shift
+checkEq "  row 100 lines up with row 99" \
+    [string first ":" [lindex $out 2] 4] [string first ":" [lindex $out 1] 4]
+lassign [checkLines "eight-digit games" [treeLines $title [list $big [lindex $ply1 1]]]] out shift
+checkEq "  the eight-digit row still compacts" $shift 18
+
+foreach {label raw} [list \
+        "an empty tree (title only)" [list $title] \
+        "an error message" [list "Error: the file is not open."] \
+        "no lines" {}] {
+    lassign [::tree::compactLines $raw] out shift
+    checkEq "$label: nothing removed" $shift 0
+    checkEq "$label: returned as given" $out $raw
+}
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

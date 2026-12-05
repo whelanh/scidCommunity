@@ -869,6 +869,9 @@ proc ::tree::displayLines { baseNumber moves } {
 
   # for the graph display
   set ::tree::treeData$baseNumber $moves
+  # The text shows the move column only as wide as the longest move; the
+  # parsing below (score colour, clicked move) keeps reading the raw lines.
+  set shown [lindex [::tree::compactLines $moves] 0]
 
   set len [llength $moves]
   $w.f.tl delete 1.0 end
@@ -925,7 +928,7 @@ proc ::tree::displayLines { baseNumber moves } {
       $w.f.tl insert end "     "
     }
   }
-  $w.f.tl insert end "[lindex $moves 0]\n" tagclick0
+  $w.f.tl insert end "[lindex $shown 0]\n" tagclick0
 
   for { set i 1 } { $i < [expr $len - 3 ] } { incr i } {
     set line [lindex $moves $i]
@@ -979,13 +982,13 @@ proc ::tree::displayLines { baseNumber moves } {
     }
     # Move and stats
     set lineStart [$w.f.tl index "end - 1 chars"]
-    $w.f.tl insert end "$line" [list $tagfg tagtooltip$i]
+    $w.f.tl insert end [lindex $shown $i] [list $tagfg tagtooltip$i]
     set lineEnd [$w.f.tl index "end - 1 chars"]
     # Calculate character positions within the line for coloring
-    # Score is at positions 51-58 (7 chars: "  53.6%") in the line string,
-    # further right in a row pushed right by a long move string
+    # Score is at positions 51-58 (7 chars: "  53.6%") of a line as sc_tree
+    # prints it, as far right or left as the line shown has its games colon
     if {$colorScore != ""} {
-      set o [::tree::rowShift $line]
+      set o [::tree::rowShift [lindex $shown $i]]
       if {$o eq ""} { set o 0 }
       set scoreStart [$w.f.tl index "$lineStart + [expr {51 + $o}] chars"]
       set scoreEnd [$w.f.tl index "$lineStart + [expr {58 + $o}] chars"]
@@ -1034,7 +1037,7 @@ proc ::tree::displayLines { baseNumber moves } {
         $w.f.tl insert end "     "
       }
     }
-    $w.f.tl insert end "[lindex $moves $i]\n"
+    $w.f.tl insert end "[lindex $shown $i]\n"
   }
 
   # Add moves present in Mask and not in Tree
