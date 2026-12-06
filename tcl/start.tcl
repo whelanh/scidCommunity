@@ -1391,6 +1391,7 @@ utils/pane.tcl
 utils/sound.tcl
 utils/string.tcl
 utils/chessboard.tcl
+utils/chess960.tcl
 utils/validate.tcl
 utils/win.tcl
 utils/colorpicker.tcl

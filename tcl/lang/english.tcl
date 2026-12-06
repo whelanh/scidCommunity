@@ -1799,6 +1799,7 @@ translate E ClassifyGame {Classify game}
 # Setup position:
 translate E EmptyBoard {Empty board}
 translate E InitialBoard {Initial board}
+translate E Chess960Position: {Chess960 position (0-959):}
 translate E SideToMove {Side to move}
 translate E MoveNumber {Move number}
 translate E Castling {Castling}
