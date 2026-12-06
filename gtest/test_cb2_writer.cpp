@@ -159,15 +159,61 @@ TEST(Test_CB2Writer, a_game_the_reader_would_refuse_is_skipped) {
 	EXPECT_EQ(w.count(), 1u);
 }
 
-TEST(Test_CB2Writer, chess960_games_are_skipped) {
+TEST(Test_CB2Writer, chess960_start_numbers_match_the_reader) {
+	// Positions of a ChessBase database (the games of a user's file).
+	const std::pair<unsigned, const char*> known[] = {
+	    {30, "nqnrkbbr"}, {412, "rbqnnkbr"}, {72, "nbnrbkqr"},
+	    {662, "rnbkrbnq"}, {958, "rkrnnbbq"}};
+	for (const auto& [n, rank] : known) {
+		const auto r = cb2::chess960Rank(n);
+		for (int f = 0; f < 8; ++f) {
+			static const char name[] = "KQNBRP";
+			EXPECT_EQ(char(name[int(r[f])] - 'A' + 'a'), rank[f]) << n;
+		}
+	}
+}
+
+TEST(Test_CB2Writer, chess960_games_read_back_as_written) {
+	// 1.O-O O-O castles by swapping king and rook; the second game
+	// castles queenside after a bishop steps aside.
+	const std::vector<std::string> pgns = {
+	    "[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n[Variant \"chess960\"]\n"
+	    "[FEN \"nqnrkbbr/pppppppp/8/8/8/8/PPPPPPPP/NQNRKBBR w HDhd - 0 1\"]\n"
+	    "[SetUp \"1\"]\n\n*\n",
+	    "[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n[Variant \"chess960\"]\n"
+	    "[FEN \"rbbqnkrn/pppppppp/8/8/8/8/PPPPPPPP/RBBQNKRN w GAga - 0 1\"]\n"
+	    "[SetUp \"1\"]\n\n1.O-O O-O 2.e4 e5 *\n",
+	    "[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n[Variant \"chess960\"]\n"
+	    "[FEN \"nrkbbqnr/pppppppp/8/8/8/8/PPPPPPPP/NRKBBQNR w HBhb - 0 1\"]\n"
+	    "[SetUp \"1\"]\n\n1.c3 c6 2.Bc2 Bc7 3.O-O-O O-O-O *\n",
+	};
+	cb2::Writer::Losses losses;
+	const auto back = roundTrip(pgns, &losses);
+	EXPECT_EQ(losses.chess960, 0u);
+	ASSERT_EQ(back.size(), pgns.size());
+	// The Variant tag is not kept: the start position tells the variant.
+	for (size_t i = 0; i < pgns.size(); ++i) {
+		Game g;
+		parse(pgns[i], g);
+		g.RemoveExtraTag("Variant");
+		g.RemoveExtraTag("SetUp");
+		g.SetEventStr("?");
+		g.SetSiteStr("?");
+		g.SetRoundStr("?");
+		EXPECT_EQ(back[i], toPgn(g)) << "game " << i;
+	}
+}
+
+TEST(Test_CB2Writer, chess960_games_from_other_positions_are_skipped) {
 	TempDir dir;
 	cb2::Writer w;
 	std::string why;
 	ASSERT_EQ(w.open(dir.file("x.2cbh"), why), OK);
 	Game g;
+	// a numbered position, but with move 1.e4 already played
 	parse("[Variant \"chess960\"]\n"
-	      "[FEN \"bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1\"]\n"
-	      "[SetUp \"1\"]\n\n1.e4 *\n",
+	      "[FEN \"bbqnnrkr/pppppppp/8/8/4P3/8/PPPP1PPP/BBQNNRKR b HFhf e3 0 1\"]\n"
+	      "[SetUp \"1\"]\n\n1...e5 *\n",
 	      g);
 	EXPECT_NE(w.add(g), nullptr);
 	EXPECT_EQ(w.losses().chess960, 1u);

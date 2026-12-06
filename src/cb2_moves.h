@@ -27,6 +27,7 @@
 #pragma once
 
 #include "cb2_format.h"
+#include <array>
 #include <string>
 #include <vector>
 
@@ -89,9 +90,15 @@ struct SetupPiece {
 bool decodePieceWord(uint16_t word, SetupPiece& out);
 
 /// The word of move @p m, the inverse of decodeMove() for normal moves,
-/// castling in standard chess and the null move; 0 when no word names it
-/// (a pawn on its first or last rank, for one).
-uint16_t encodeMove(const MoveWord& m);
+/// castling and the null move; 0 when no word names it (a pawn on its first
+/// or last rank, for one). @p chess960 is the number 0-959 of the start
+/// position of a Chess960 game, whose castling has four words of its own
+/// per start position; -1 for standard chess.
+uint16_t encodeMove(const MoveWord& m, int chess960 = -1);
+
+/// The back rank, file a to h, of Chess960 start position @p n (Scharnagl's
+/// numbering; 518 is the standard position).
+std::array<Piece, 8> chess960Rank(unsigned n);
 
 /// The set-up word of @p p, the inverse of decodePieceWord(); 0 for a pawn
 /// on the first or last rank.

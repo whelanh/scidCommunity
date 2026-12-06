@@ -322,7 +322,7 @@ Piece cbPiece(pieceT type) {
 }
 
 /// The word of move @p sm, played from @p pos.
-uint16_t moveWord(const Position& pos, const simpleMoveT& sm) {
+uint16_t moveWord(const Position& pos, const simpleMoveT& sm, int chess960) {
 	MoveWord m;
 	if (sm.isNullMove()) {
 		m.kind = MoveWord::Null;
@@ -349,7 +349,36 @@ uint16_t moveWord(const Position& pos, const simpleMoveT& sm) {
 			m.promotion = cbPiece(piece_Type(sm.promote));
 		}
 	}
-	return encodeMove(m);
+	return encodeMove(m, chess960);
+}
+
+/// The number 0-959 of the Chess960 start position @p pos is, or -1 when it
+/// is not one: the pieces on their first ranks, white to move, move 1, every
+/// castling right and no en passant square.
+int chess960StartNumber(const Position& pos) {
+	if (pos.GetToMove() != WHITE || pos.GetFullMoveCount() != 1 ||
+	    pos.GetEPTarget() != NULL_SQUARE || pos.GetCount(WHITE) != 16 ||
+	    pos.GetCount(BLACK) != 16)
+		return -1;
+	for (colorT c : {WHITE, BLACK})
+		for (castleDirT d : {QSIDE, KSIDE})
+			if (!pos.GetCastling(c, d))
+				return -1;
+	for (unsigned n = 0; n < 960; ++n) {
+		const auto rank = chess960Rank(n);
+		bool same = true;
+		for (int f = 0; same && f < 8; ++f) {
+			const auto w = pos.GetPiece(f), b = pos.GetPiece(56 + f);
+			same = w != EMPTY && b != EMPTY && piece_Color(w) == WHITE &&
+			       piece_Color(b) == BLACK && cbPiece(piece_Type(w)) == rank[f] &&
+			       cbPiece(piece_Type(b)) == rank[f] &&
+			       pos.GetPiece(8 + f) == piece_Make(WHITE, PAWN) &&
+			       pos.GetPiece(48 + f) == piece_Make(BLACK, PAWN);
+		}
+		if (same)
+			return int(n);
+	}
+	return -1;
 }
 
 /// A game's moves as a first-child/next-sibling tree, as ChessBase holds
@@ -362,6 +391,7 @@ struct Tree {
 		const moveT* lineStart = nullptr; ///< A variation's first move only.
 	};
 	std::vector<Node> nodes{Node{}};
+	int chess960 = -1; ///< The start position number of a Chess960 game.
 
 	uint32_t add(uint32_t parent, const Node& n) {
 		const auto id = uint32_t(nodes.size());
@@ -383,7 +413,7 @@ struct Tree {
 			return "variations nested too deeply";
 		for (auto m = start->next; m && !m->endMarker(); m = m->next) {
 			Node n;
-			n.word = moveWord(pos, m->moveData);
+			n.word = moveWord(pos, m->moveData, chess960);
 			if (!n.word)
 				return "a move ChessBase cannot store";
 			n.move = m;
@@ -611,21 +641,35 @@ const char* Writer::add(const Game& game) {
 	const bool setup = game.HasNonStandardStart(fen);
 	if (setup && start.ReadFromFEN(fen) != OK)
 		return "start position not valid";
+	// A Chess960 game is stored by the number of its start position, which
+	// ChessBase also uses for the castling words; a start that is none of
+	// the 960 is not written.
+	int chess960 = -1;
 	if (start.isChess960()) {
-		++losses_.chess960;
-		return "Chess960 game";
+		chess960 = chess960StartNumber(start);
+		if (chess960 < 0) {
+			++losses_.chess960;
+			return "Chess960 game from a position that is not one of the 960";
+		}
 	}
 	Tree tree;
+	tree.chess960 = chess960;
 	if (auto why = tree.addLine(0, game.movetree(), start, 0))
 		return why;
 	if (auto why = tree.limits())
 		return why;
 
 	// moves
-	std::string moves = setup ? setupWords(start) : std::string();
+	std::string moves;
+	if (chess960 >= 0) {
+		put(moves, kStartPosition, 2);
+		put(moves, uint64_t(chess960), 2);
+	} else if (setup) {
+		moves = setupWords(start);
+	}
 	moves += tree.words();
 	const auto movesOffset = moves_.size;
-	if (append(moves_, frame(1, moves)) != OK)
+	if (append(moves_, frame(chess960 >= 0 ? 2 : 1, moves)) != OK)
 		return "cannot write the .2cbg file";
 
 	// annotations
@@ -706,7 +750,9 @@ const char* Writer::add(const Game& game) {
 	putAt(r, 0x5c, uint16_t(sub > 0 && sub < 32768 ? sub : 0), 2);
 	putAt(r, 0x60, game.GetWhiteElo(), 2);
 	putAt(r, 0x70, game.GetBlackElo(), 2);
-	if (const auto eco = game.GetEco(); eco != ECO_None)
+	if (chess960 >= 0)
+		putAt(r, 0x80, 64576 + chess960, 2); // as ChessBase stores them
+	else if (const auto eco = game.GetEco(); eco != ECO_None)
 		putAt(r, 0x80, ((eco - 1) / 131 + 1) * 128, 2);
 	putAt(r, 0x8a, (tree.mainLinePlies() + 1) / 2, 2);
 	putAt(r, 0xbc, cbDate(game.GetDate()), 4);

@@ -201,11 +201,16 @@ constexpr uint16_t blackPawns = whitePawns + 48;
 static_assert(blackPawns + 48 - 1 == kLastPieceWord);
 } // namespace
 
-uint16_t encodeMove(const MoveWord& m) {
+uint16_t encodeMove(const MoveWord& m, int chess960) {
 	if (m.kind == MoveWord::Null)
 		return kNullMove;
-	if (m.kind == MoveWord::Castle)
-		return uint16_t(kFirstCastle + (m.black ? 2 : 0) + (m.kingside ? 1 : 0));
+	if (m.kind == MoveWord::Castle) {
+		// White O-O-O, white O-O, black O-O-O, black O-O.
+		const unsigned wing = (m.black ? 2 : 0) + (m.kingside ? 1 : 0);
+		if (chess960 >= 0)
+			return uint16_t(kFirstCastle960 + 4 * unsigned(chess960) + wing);
+		return uint16_t(kFirstCastle + wing);
+	}
 	if (m.kind != MoveWord::Normal)
 		return 0;
 	auto key = [](const MoveWord& w) {
@@ -325,8 +330,31 @@ char pieceChar(Piece p, bool black) {
 	return black ? char(c - 'A' + 'a') : c;
 }
 
-/// The back rank of Chess960 start position @p n (Scharnagl's numbering;
-/// 518 is the standard position).
+std::string boardFen(const std::array<char, 64>& board) {
+	std::string fen;
+	for (int rank = 7; rank >= 0; --rank) {
+		int empty = 0;
+		for (int file = 0; file < 8; ++file) {
+			const char c = board[rank * 8 + file];
+			if (c == 0) {
+				++empty;
+				continue;
+			}
+			if (empty)
+				fen += char('0' + empty);
+			empty = 0;
+			fen += c;
+		}
+		if (empty)
+			fen += char('0' + empty);
+		if (rank)
+			fen += '/';
+	}
+	return fen;
+}
+
+} // namespace
+
 std::array<Piece, 8> chess960Rank(unsigned n) {
 	std::array<Piece, 8> r;
 	std::array<bool, 8> used{};
@@ -358,31 +386,6 @@ std::array<Piece, 8> chess960Rank(unsigned n) {
 	place(nthFree(0), Piece::Rook);
 	return r;
 }
-
-std::string boardFen(const std::array<char, 64>& board) {
-	std::string fen;
-	for (int rank = 7; rank >= 0; --rank) {
-		int empty = 0;
-		for (int file = 0; file < 8; ++file) {
-			const char c = board[rank * 8 + file];
-			if (c == 0) {
-				++empty;
-				continue;
-			}
-			if (empty)
-				fen += char('0' + empty);
-			empty = 0;
-			fen += c;
-		}
-		if (empty)
-			fen += char('0' + empty);
-		if (rank)
-			fen += '/';
-	}
-	return fen;
-}
-
-} // namespace
 
 std::string startFen(const Start& s) {
 	std::array<char, 64> board{};
