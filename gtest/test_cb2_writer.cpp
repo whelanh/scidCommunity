@@ -204,6 +204,32 @@ TEST(Test_CB2Writer, chess960_games_read_back_as_written) {
 	}
 }
 
+TEST(Test_CB2Writer, chess960_start_with_king_e1_and_rooks_a1_h1_is_found_by_its_variant_tag) {
+	// Scid takes the position for ordinary chess (KQkq); ChessBase files
+	// of Chess960 games hold it as number 414.
+	TempDir dir;
+	const auto path = dir.file("k.2cbh");
+	cb2::Writer w;
+	std::string why;
+	ASSERT_EQ(w.open(path, why), OK);
+	Game g;
+	parse("[Variant \"Chess960\"]\n"
+	      "[FEN \"rqnnkbbr/pppppppp/8/8/8/8/PPPPPPPP/RQNNKBBR w KQkq - 0 1\"]\n"
+	      "[SetUp \"1\"]\n\n1.e4 e5 *\n",
+	      g);
+	EXPECT_EQ(w.add(g), nullptr);
+	Game plain; // the same without the tag stays a set-up game
+	parse("[FEN \"rqnnkbbr/pppppppp/8/8/8/8/PPPPPPPP/RQNNKBBR w KQkq - 0 1\"]\n"
+	      "[SetUp \"1\"]\n\n1.e4 e5 *\n",
+	      plain);
+	EXPECT_EQ(w.add(plain), nullptr);
+	EXPECT_EQ(w.close(why), OK) << why;
+	cb2::HeaderTable table;
+	ASSERT_EQ(table.open(path, why), OK) << why;
+	EXPECT_EQ(table.record(1).eco(), 64576 + 414);
+	EXPECT_NE(table.record(2).eco(), 64576 + 414);
+}
+
 TEST(Test_CB2Writer, chess960_games_from_other_positions_are_skipped) {
 	TempDir dir;
 	cb2::Writer w;

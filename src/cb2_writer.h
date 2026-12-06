@@ -35,8 +35,10 @@
  * taken, squares and arrows of other colours. A Chess960 game is written
  * when it starts from one of the 960 numbered positions (as the rules
  * give them: move 1, all castling rights); one from any other position is
- * skipped. Its castling words (four per start position) are inferred from
- * the reader and not yet checked against a ChessBase file that castles.
+ * skipped. Its castling words are four per start position, as in a
+ * ChessBase file of 1,114 Chess960 games. A start with the king on e1 and
+ * the rooks on a1 and h1 looks like ordinary chess to Scid, so such a game
+ * is written as Chess960 only when its Variant tag says so.
  *
  * Bytes of a header record that the reader does not use are 0, which
  * ChessBase 26 accepts; the game list then shows no flags for

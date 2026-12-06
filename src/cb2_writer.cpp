@@ -22,6 +22,7 @@
 #include "game.h"
 #include "misc.h"
 #include <array>
+#include <cctype>
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
@@ -381,6 +382,16 @@ int chess960StartNumber(const Position& pos) {
 	return -1;
 }
 
+/// True when a Variant tag value names Chess960.
+bool isChess960Variant(const char* v) {
+	if (!v)
+		return false;
+	std::string s(v);
+	for (auto& c : s)
+		c = char(std::tolower(static_cast<unsigned char>(c)));
+	return s == "chess960" || s == "fischerandom" || s == "fischer random";
+}
+
 /// A game's moves as a first-child/next-sibling tree, as ChessBase holds
 /// them. Node 0 is the start.
 struct Tree {
@@ -644,8 +655,10 @@ const char* Writer::add(const Game& game) {
 	// A Chess960 game is stored by the number of its start position, which
 	// ChessBase also uses for the castling words; a start that is none of
 	// the 960 is not written.
+	// Scid sees the king on e1 with the rooks on a1 and h1 as ordinary chess,
+	// so the game's Variant tag is taken as well.
 	int chess960 = -1;
-	if (start.isChess960()) {
+	if (start.isChess960() || isChess960Variant(game.FindExtraTag("Variant"))) {
 		chess960 = chess960StartNumber(start);
 		if (chess960 < 0) {
 			++losses_.chess960;
