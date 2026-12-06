@@ -1652,62 +1652,34 @@ translate h DBSelectMany {%s डेटाबेस - %s खुला नही�
 translate h DBSelectPicked {%s चयनित - %s खुला नहीं}
 translate h DBSelectSearchMany {%s डेटाबेस के फ़िल्टर खोज रहे हैं।}
 translate h DBSelectFailedOpen {%s डेटाबेस खोला नहीं जा सका और खोजा नहीं गया: %s}
-# ====== TODO To be translated ======
 translate h DBSelectSets {दृश्य}
-# ====== TODO To be translated ======
-translate h DBSelectSetsHint {एक दृश्य कई डेटाबेस पर एक खोज का परिणाम दिखाता है। इसे निखारने के लिए इसके अंदर दोबारा खोजें।}
-# ====== TODO To be translated ======
+translate h DBSelectSetsHint {एक खोज पर कई रिसर्चरों का एक दृश्य प्रकाशित हुआ है। इसे नए सिरे से तैयार करें।}
 translate h DBSelectSet {देखना}
-# ====== TODO To be translated ======
-translate h DBSelectSetUse {यह दृश्य खोजें}
-# ====== TODO To be translated ======
+translate h DBSelectSetUse {यह दृश्य अवलोकन}
 translate h DBSelectSetClose {निकट का दृश्य}
-# ====== TODO To be translated ======
 translate h MergedListTitle {मर्ज की गेम सूची}
 translate h MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate h MergedPrev {पिछला पृष्ठ}
-# ====== TODO To be translated ======
 translate h MergedNext {अगला पृष्ठ}
-# ====== TODO To be translated ======
 translate h MergedStatus {%s विवरण, %s खेल; %s दिख रहा है}
-# ====== TODO To be translated ======
 translate h Number {संख्या}
-# ====== TODO To be translated ======
 translate h MergedCopyPgn {गेम्स को पिज्जाएन के रूप में कॉपी करें}
-# ====== TODO To be translated ======
 translate h MergedOneList {उद्धरण रूप से एक सूची}
-# ====== TODO To be translated ======
-translate h MergedDatabases {डेटाबेस (%s)}
-# ====== TODO To be translated ======
+translate h MergedDatabases {(%s)}
 translate h MergedPagerAuto {ऑटो (%s पंक्तियाँ)}
-# ====== TODO To be translated ======
 translate h MergedPagerAll {सभी खेल}
-# ====== TODO To be translated ======
 translate h MergedPagerCustom {कस्टम… %s}
-# ====== TODO To be translated ======
-translate h MergedPagerCustomAsk {रिवाज़…}
-# ====== TODO To be translated ======
+translate h MergedPagerCustomAsk {रीति…}
 translate h MergedPagerRows {प्रति पृष्ठ खेल:}
-# ====== TODO To be translated ======
 translate h MergedPagerPage {पृष्ठ %s में से %s}
-# ====== TODO To be translated ======
-translate h MergedMembersTitle {डेटाबेस}
-# ====== TODO To be translated ======
-translate h MergedMembersAdd {डेटाबेस जोड़ें...}
-# ====== TODO To be translated ======
-translate h MergedMembersRemove {निकालना}
-# ====== TODO To be translated ======
-translate h MergedNoSet {यह दृश्य किसी खोज का परिणाम नहीं है, इसलिए इसमें संपादित करने के लिए कोई डेटाबेस नहीं है।}
-# ====== TODO To be translated ======
-translate h MergedChainGone {जिन खोजों से यह दृश्य बना, वे अब उपलब्ध नहीं हैं, इसलिए किसी डेटाबेस को उसी परिणाम पर नहीं लाया जा सकता।}
-# ====== TODO To be translated ======
+translate h MergedMembersTitle {उत्तर}
+translate h MergedMembersAdd {अंतिम तिथि...}
+translate h MergedMembersRemove {न}
+translate h MergedNoSet {यह दृश्य किसी भी खोज का परिणाम नहीं है, इसमें शामिल होने के लिए कोई आधार नहीं है।}
+translate h MergedChainGone {जिन खोजों से यह दृश्य बना, वे अब उपलब्ध नहीं हैं, इसलिए किसी भी तरह की खोजों से संबंधित परिणाम पर नहीं लाया जा सकता है।}
 translate h MergedReplay {खोजों को %s पर लागू करना}
-# ====== TODO To be translated ======
-translate h MergedStaleDatabase {इस सूची में एक डेटाबेस बंद कर दिया गया था. सूची को ताज़ा करने के लिए फिर से खोजें।}
-# ====== TODO To be translated ======
-translate h MergedFlagFailed {%s का %s गेम नहीं बदले जा सके: %s}
-# ====== TODO To be translated ======
+translate h MergedStaleDatabase {इस सूची में एक स्टॉक बंद कर दिया गया था। सूची को ताज़ा करने के लिए फिर से देखें।}
+translate h MergedFlagFailed {%s का %s गेम नहीं बदला जा सकता: %s}
 translate h SearchSetName {देखें %s · %s}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {चयनित डेटाबेस से पहले से भरा हुआ; समान डेटाबेस पर दूसरा प्रीसेट सहेजने के लिए नाम संपादित करें।}

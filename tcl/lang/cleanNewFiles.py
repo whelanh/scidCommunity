@@ -280,11 +280,15 @@ def clean_and_reorder(target_file, reference_file, lang_code):
                             line = ref_lines[i]
                             ref_lines_to_skip.append(line)
 
+                elif '# ====== TODO To be translated ======' in line:
+                    # The reference may carry stray TODO markers (e.g. committed
+                    # in english.tcl); never copy them into the cleaned output.
+                    pass
                 else:
                     out.write(line)
-                
+
                 i += 1
-            
+
             # Re-append any top-level trailing content (e.g. the
             # "set tips(<letter>) { ... }" Tip of the Day block) that lives
             # outside the setLanguage proc. english.tcl has no such block, so

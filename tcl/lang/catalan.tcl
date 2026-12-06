@@ -1687,62 +1687,34 @@ translate K DBSelectMany {%s bases de dades - %s no obert}
 translate K DBSelectPicked {%s seleccionat - %s no obert}
 translate K DBSelectSearchMany {Buscant %s filtres de bases de dades.}
 translate K DBSelectFailedOpen {%s no s'han pogut obrir les bases de dades i no s'han cercat: %s}
-# ====== TODO To be translated ======
 translate K DBSelectSets {Vistes}
-# ====== TODO To be translated ======
 translate K DBSelectSetsHint {Una vista mostra el resultat d'una cerca en diverses bases de dades. Torneu a buscar-hi dins per refinar-lo.}
-# ====== TODO To be translated ======
 translate K DBSelectSet {Veure}
-# ====== TODO To be translated ======
 translate K DBSelectSetUse {Cerca en aquesta vista}
-# ====== TODO To be translated ======
 translate K DBSelectSetClose {Vista tancada}
-# ====== TODO To be translated ======
 translate K MergedListTitle {Llista de jocs combinada}
 translate K MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate K MergedPrev {Pàgina anterior}
-# ====== TODO To be translated ======
 translate K MergedNext {Pàgina següent}
-# ====== TODO To be translated ======
 translate K MergedStatus {%s bases de dades, %s jocs; mostrant %s}
-# ====== TODO To be translated ======
 translate K Number {Número}
-# ====== TODO To be translated ======
 translate K MergedCopyPgn {Copia els jocs com a PGN}
-# ====== TODO To be translated ======
 translate K MergedOneList {Una llista per defecte}
-# ====== TODO To be translated ======
 translate K MergedDatabases {Bases de dades (%s)}
-# ====== TODO To be translated ======
-translate K MergedPagerAuto {Automàtic (%s files)}
-# ====== TODO To be translated ======
+translate K MergedPagerAuto {Automàtic (%s fitxers)}
 translate K MergedPagerAll {Tots els jocs}
-# ====== TODO To be translated ======
 translate K MergedPagerCustom {Personalitzat… %s}
-# ====== TODO To be translated ======
 translate K MergedPagerCustomAsk {Personalitzat…}
-# ====== TODO To be translated ======
 translate K MergedPagerRows {Jocs per pàgina:}
-# ====== TODO To be translated ======
 translate K MergedPagerPage {Pàgina %s de %s}
-# ====== TODO To be translated ======
 translate K MergedMembersTitle {Bases de dades}
-# ====== TODO To be translated ======
 translate K MergedMembersAdd {Afegeix una base de dades...}
-# ====== TODO To be translated ======
 translate K MergedMembersRemove {Eliminar}
-# ====== TODO To be translated ======
 translate K MergedNoSet {Aquesta vista no és el resultat d'una cerca, de manera que no té bases de dades per editar.}
-# ====== TODO To be translated ======
 translate K MergedChainGone {Les cerques que van fer aquesta vista ja no estan disponibles, de manera que no es pot portar una base de dades al mateix resultat.}
-# ====== TODO To be translated ======
 translate K MergedReplay {Aplicant les cerques a %s}
-# ====== TODO To be translated ======
 translate K MergedStaleDatabase {Es va tancar una base de dades d'aquesta llista. Torneu a cercar per actualitzar la llista.}
-# ====== TODO To be translated ======
 translate K MergedFlagFailed {%s dels %s jocs no s'han pogut canviar: %s}
-# ====== TODO To be translated ======
 translate K SearchSetName {Veure %s · %s}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
 translate K DBPresetHint {Preemplenat de les bases de dades seleccionades; editeu el nom per desar un segon valor predefinit a les mateixes bases de dades.}

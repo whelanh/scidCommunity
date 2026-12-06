@@ -1630,62 +1630,34 @@ translate M DBSelectMany {%s 数据库 — %s 未打开}
 translate M DBSelectPicked {已选择 %s — %s 未打开}
 translate M DBSelectSearchMany {搜索 %s 数据库的过滤器。}
 translate M DBSelectFailedOpen {%s 数据库无法打开且未搜索：%s}
-# ====== TODO To be translated ======
 translate M DBSelectSets {意见}
-# ====== TODO To be translated ======
-translate M DBSelectSetsHint {视图显示多个数据库中的一次搜索结果。再次在其中搜索以完善它。}
-# ====== TODO To be translated ======
-translate M DBSelectSet {看法}
-# ====== TODO To be translated ======
+translate M DBSelectSetsHint {视图显示多个数据库中的一次搜索结果。再次在其中搜索完善它。}
+translate M DBSelectSet {观点}
 translate M DBSelectSetUse {搜索此视图}
-# ====== TODO To be translated ======
 translate M DBSelectSetClose {近景}
-# ====== TODO To be translated ======
 translate M MergedListTitle {合并游戏列表}
 translate M MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate M MergedPrev {上一页}
-# ====== TODO To be translated ======
 translate M MergedNext {下一页}
-# ====== TODO To be translated ======
 translate M MergedStatus {%s 数据库、%s 游戏；显示 %s}
-# ====== TODO To be translated ======
 translate M Number {数字}
-# ====== TODO To be translated ======
 translate M MergedCopyPgn {将游戏复制为PGN}
-# ====== TODO To be translated ======
 translate M MergedOneList {默认一个列表}
-# ====== TODO To be translated ======
 translate M MergedDatabases {数据库（%s）}
-# ====== TODO To be translated ======
-translate M MergedPagerAuto {自动（%s 行）}
-# ====== TODO To be translated ======
+translate M MergedPagerAuto {自动（%s行）}
 translate M MergedPagerAll {所有游戏}
-# ====== TODO To be translated ======
 translate M MergedPagerCustom {自定义... %s}
-# ====== TODO To be translated ======
 translate M MergedPagerCustomAsk {风俗…}
-# ====== TODO To be translated ======
 translate M MergedPagerRows {每页游戏数：}
-# ====== TODO To be translated ======
 translate M MergedPagerPage {页 %s 的 %s}
-# ====== TODO To be translated ======
 translate M MergedMembersTitle {数据库}
-# ====== TODO To be translated ======
-translate M MergedMembersAdd {添加数据库...}
-# ====== TODO To be translated ======
-translate M MergedMembersRemove {消除}
-# ====== TODO To be translated ======
+translate M MergedMembersAdd {正在添加数据库...}
+translate M MergedMembersRemove {除去}
 translate M MergedNoSet {该视图不是搜索结果，因此没有可编辑的数据库。}
-# ====== TODO To be translated ======
-translate M MergedChainGone {生成此视图的搜索不再可用，因此数据库无法得出相同的结果。}
-# ====== TODO To be translated ======
-translate M MergedReplay {将搜索应用于 %s}
-# ====== TODO To be translated ======
-translate M MergedStaleDatabase {此列表中的数据库已关闭。再次搜索以刷新列表。}
-# ====== TODO To be translated ======
-translate M MergedFlagFailed {%s 的 %s 游戏无法更改： %s}
-# ====== TODO To be translated ======
+translate M MergedChainGone {此生成视图的搜索不再可用，因此数据库无法获得相同的结果。}
+translate M MergedReplay {将搜索评分 %s}
+translate M MergedStaleDatabase {此列表中的数据库已关闭。再次搜索刷新列表。}
+translate M MergedFlagFailed {%s 的 %s 游戏无法更改：%s}
 translate M SearchSetName {查看%s·%s}
 translate M DBPresetReplace {存在具有此名称的预设 —“保存”将替换它。}
 translate M DBPresetHint {从选定的数据库中预填充；编辑名称以在同一数据库中保存第二个预设。}

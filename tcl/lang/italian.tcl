@@ -1666,62 +1666,34 @@ translate I DBSelectMany {Database %s — %s non aperto}
 translate I DBSelectPicked {%s selezionato — %s non aperto}
 translate I DBSelectSearchMany {Ricerca dei filtri dei database %s}
 translate I DBSelectFailedOpen {Impossibile aprire i database %s e non sono stati cercati: %s}
-# ====== TODO To be translated ======
 translate I DBSelectSets {Viste}
-# ====== TODO To be translated ======
 translate I DBSelectSetsHint {Una vista mostra il risultato di una ricerca su diversi database. Cerca ancora al suo interno per perfezionarlo.}
-# ====== TODO To be translated ======
 translate I DBSelectSet {Visualizzazione}
-# ====== TODO To be translated ======
 translate I DBSelectSetUse {Cerca in questa visualizzazione}
-# ====== TODO To be translated ======
 translate I DBSelectSetClose {Chiudi vista}
-# ====== TODO To be translated ======
 translate I MergedListTitle {Elenco dei giochi uniti}
 translate I MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate I MergedPrev {Pagina precedente}
-# ====== TODO To be translated ======
 translate I MergedNext {Pagina successiva}
-# ====== TODO To be translated ======
 translate I MergedStatus {%s database, %s giochi; mostra %s}
-# ====== TODO To be translated ======
 translate I Number {Numero}
-# ====== TODO To be translated ======
 translate I MergedCopyPgn {Copia i giochi come PGN}
-# ====== TODO To be translated ======
 translate I MergedOneList {Un elenco per l'impostazione predefinita}
-# ====== TODO To be translated ======
-translate I MergedDatabases {Database (%s)}
-# ====== TODO To be translated ======
+translate I MergedDatabases {Banca dati (%s)}
 translate I MergedPagerAuto {Automatico (%s righe)}
-# ====== TODO To be translated ======
 translate I MergedPagerAll {Tutti i giochi}
-# ====== TODO To be translated ======
 translate I MergedPagerCustom {Personalizzato… %s}
-# ====== TODO To be translated ======
 translate I MergedPagerCustomAsk {Costume…}
-# ====== TODO To be translated ======
 translate I MergedPagerRows {Giochi per pagina:}
-# ====== TODO To be translated ======
 translate I MergedPagerPage {Pagina %s di %s}
-# ====== TODO To be translated ======
-translate I MergedMembersTitle {Database}
-# ====== TODO To be translated ======
+translate I MergedMembersTitle {Banca dati}
 translate I MergedMembersAdd {Aggiungi banca dati...}
-# ====== TODO To be translated ======
 translate I MergedMembersRemove {Rimuovere}
-# ====== TODO To be translated ======
 translate I MergedNoSet {Questa vista non è il risultato di una ricerca, quindi non ha database da modificare.}
-# ====== TODO To be translated ======
 translate I MergedChainGone {Le ricerche che hanno effettuato questa visualizzazione non sono più disponibili, quindi non è possibile portare un database allo stesso risultato.}
-# ====== TODO To be translated ======
 translate I MergedReplay {Applicazione delle ricerche a %s}
-# ====== TODO To be translated ======
 translate I MergedStaleDatabase {Un database in questo elenco è stato chiuso. Cerca di nuovo per aggiornare l'elenco.}
-# ====== TODO To be translated ======
 translate I MergedFlagFailed {Impossibile modificare %s dei %s giochi: %s}
-# ====== TODO To be translated ======
 translate I SearchSetName {Visualizza %s · %s}
 translate I DBPresetReplace {Esiste una preimpostazione con questo nome: Salva la sostituisce.}
 translate I DBPresetHint {Precompilato dai database selezionati; modificare il nome per salvare un secondo preset sugli stessi database.}

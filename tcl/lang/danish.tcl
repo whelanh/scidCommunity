@@ -1591,62 +1591,34 @@ translate d DBSelectMany {%s databaser — %s ikke åben}
 translate d DBSelectPicked {%s valgt — %s ikke åben}
 translate d DBSelectSearchMany {Søger i %s databasers filtre.}
 translate d DBSelectFailedOpen {%s database(r) kunne ikke åbnes og blev ikke søgt i: %s}
-# ====== TODO To be translated ======
 translate d DBSelectSets {Visninger}
-# ====== TODO To be translated ======
-translate d DBSelectSetsHint {En visning viser en søgnings resultat over flere databaser. Søg igen inde i det for at forfine det.}
-# ====== TODO To be translated ======
+translate d DBSelectSetsHint {En visning viser en søgningsresultat over flere databaser. Søg igen inde i det for at forfine det.}
 translate d DBSelectSet {Udsigt}
-# ====== TODO To be translated ======
 translate d DBSelectSetUse {Søg i denne visning}
-# ====== TODO To be translated ======
 translate d DBSelectSetClose {Luk visning}
-# ====== TODO To be translated ======
 translate d MergedListTitle {Sammenlagt spilliste}
 translate d MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate d MergedPrev {Forrige side}
-# ====== TODO To be translated ======
 translate d MergedNext {Næste side}
-# ====== TODO To be translated ======
 translate d MergedStatus {%s databaser, %s spil; viser %s}
-# ====== TODO To be translated ======
 translate d Number {Antal}
-# ====== TODO To be translated ======
 translate d MergedCopyPgn {Kopier spil som PGN}
-# ====== TODO To be translated ======
 translate d MergedOneList {En liste som standard}
-# ====== TODO To be translated ======
-translate d MergedDatabases {Databaser (%s)}
-# ====== TODO To be translated ======
+translate d MergedDatabases {Database (%s)}
 translate d MergedPagerAuto {Auto (%s rækker)}
-# ====== TODO To be translated ======
 translate d MergedPagerAll {Alle spil}
-# ====== TODO To be translated ======
 translate d MergedPagerCustom {Tilpasset... %s}
-# ====== TODO To be translated ======
 translate d MergedPagerCustomAsk {Skik…}
-# ====== TODO To be translated ======
 translate d MergedPagerRows {Spil pr. side:}
-# ====== TODO To be translated ======
 translate d MergedPagerPage {Side %s af %s}
-# ====== TODO To be translated ======
 translate d MergedMembersTitle {Databaser}
-# ====== TODO To be translated ======
 translate d MergedMembersAdd {Tilføj database...}
-# ====== TODO To be translated ======
 translate d MergedMembersRemove {Fjerne}
-# ====== TODO To be translated ======
 translate d MergedNoSet {Denne visning er ikke resultatet af en søgning, så den har ingen databaser at redigere.}
-# ====== TODO To be translated ======
-translate d MergedChainGone {De søgninger, der lavede denne visning, er ikke længere tilgængelige, så en database kan ikke bringes til det samme resultat.}
-# ====== TODO To be translated ======
+translate d MergedChainGone {De søgninger, der lavede denne visning, er ikke længere tilgængelig, så en database kan ikke bringes til det samme resultat.}
 translate d MergedReplay {Anvender søgningerne på %s}
-# ====== TODO To be translated ======
-translate d MergedStaleDatabase {En database på denne liste blev lukket. Søg igen for at opdatere listen.}
-# ====== TODO To be translated ======
+translate d MergedStaleDatabase {En database på denne liste blev lukket. Søg igen for at opdatere lyt.}
 translate d MergedFlagFailed {%s af %s spil kunne ikke ændres: %s}
-# ====== TODO To be translated ======
 translate d SearchSetName {Se %s · %s}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Forudfyldt fra de valgte databaser; rediger navnet for at gemme en anden forudindstilling over de samme databaser.}

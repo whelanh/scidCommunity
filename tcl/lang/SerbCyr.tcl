@@ -1693,62 +1693,34 @@ translate J DBSelectMany {%s базе података — %s није отво�
 translate J DBSelectPicked {%s изабрано — %s није отворен}
 translate J DBSelectSearchMany {Тражим %s филтери база података.}
 translate J DBSelectFailedOpen {%s базе података нису могле да се отворе и нису претражене: %s}
-# ====== TODO To be translated ======
 translate J DBSelectSets {Погледи}
-# ====== TODO To be translated ======
-translate J DBSelectSetsHint {Приказ приказује резултат једне претраге у више база података. Поново претражите унутар њега да бисте га прецизирали.}
-# ====== TODO To be translated ======
+translate J DBSelectSetsHint {Приказ приказује резултат једне претраге у више базе података. Поново тражите унутар њега да бисте га прецизно одредили.}
 translate J DBSelectSet {Виев}
-# ====== TODO To be translated ======
-translate J DBSelectSetUse {Претражите овај приказ}
-# ====== TODO To be translated ======
+translate J DBSelectSetUse {Тражите овај приказ}
 translate J DBSelectSetClose {Цлосе виев}
-# ====== TODO To be translated ======
 translate J MergedListTitle {Спојена листа игара}
 translate J MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate J MergedPrev {Претходна страница}
-# ====== TODO To be translated ======
 translate J MergedNext {Следећа страница}
-# ====== TODO To be translated ======
 translate J MergedStatus {%s базе података, %s игре; показујући %s}
-# ====== TODO To be translated ======
 translate J Number {Број}
-# ====== TODO To be translated ======
 translate J MergedCopyPgn {Копирајте игре као ПГН}
-# ====== TODO To be translated ======
 translate J MergedOneList {Једна листа подразумевано}
-# ====== TODO To be translated ======
 translate J MergedDatabases {базе података (%s)}
-# ====== TODO To be translated ======
 translate J MergedPagerAuto {аутоматски (%s редови)}
-# ====== TODO To be translated ======
 translate J MergedPagerAll {Све игре}
-# ====== TODO To be translated ======
 translate J MergedPagerCustom {Прилагођено… %s}
-# ====== TODO To be translated ======
 translate J MergedPagerCustomAsk {Прилагођено…}
-# ====== TODO To be translated ======
 translate J MergedPagerRows {Игре по страници:}
-# ====== TODO To be translated ======
 translate J MergedPagerPage {Страница %s оф %s}
-# ====== TODO To be translated ======
-translate J MergedMembersTitle {Базе података}
-# ====== TODO To be translated ======
+translate J MergedMembersTitle {База података}
 translate J MergedMembersAdd {Додај базу података…}
-# ====== TODO To be translated ======
 translate J MergedMembersRemove {Уклони}
-# ====== TODO To be translated ======
 translate J MergedNoSet {Овај приказ није резултат претраге, тако да нема базе података за уређивање.}
-# ====== TODO To be translated ======
 translate J MergedChainGone {Претраге које су омогућиле овај приказ више нису доступне, тако да база података не може да се доведе до истог резултата.}
-# ====== TODO To be translated ======
-translate J MergedReplay {Примена претрага на %s}
-# ====== TODO To be translated ======
-translate J MergedStaleDatabase {База података на овој листи је затворена. Претражите поново да бисте освежили листу.}
-# ====== TODO To be translated ======
+translate J MergedReplay {Примена трага на %s}
+translate J MergedStaleDatabase {База података на овој листи је затворена. Тражите поново да бисте освежили листу.}
 translate J MergedFlagFailed {%s оф %s игре нису могле да се промене: %s}
-# ====== TODO To be translated ======
 translate J SearchSetName {Виев %s · %s}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
 translate J DBPresetHint {Претходно попуњено из изабраних база података; уредите име да бисте сачували другу унапред подешену вредност у истим базама података.}

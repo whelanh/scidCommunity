@@ -1693,62 +1693,34 @@ translate L DBSelectMany {%s baze de date - %s nu deschis}
 translate L DBSelectPicked {%s selectat - %s nu deschis}
 translate L DBSelectSearchMany {Căutând %s filtrele bazelor de date.}
 translate L DBSelectFailedOpen {%s bazele de date nu au putut fi deschise și nu au fost căutate: %s}
-# ====== TODO To be translated ======
 translate L DBSelectSets {Vizualizări}
-# ====== TODO To be translated ======
 translate L DBSelectSetsHint {O vizualizare arată rezultatul unei căutări în mai multe baze de date. Căutați din nou în interiorul lui pentru a o rafina.}
-# ====== TODO To be translated ======
 translate L DBSelectSet {Vedere}
-# ====== TODO To be translated ======
 translate L DBSelectSetUse {Căutați această vizualizare}
-# ====== TODO To be translated ======
 translate L DBSelectSetClose {Vedere aproape}
-# ====== TODO To be translated ======
 translate L MergedListTitle {Lista de jocuri îmbinată}
 translate L MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate L MergedPrev {Pagina anterioară}
-# ====== TODO To be translated ======
 translate L MergedNext {Pagina următoare}
-# ====== TODO To be translated ======
 translate L MergedStatus {%s baze de date, %s jocuri; arătând %s}
-# ====== TODO To be translated ======
 translate L Number {Număr}
-# ====== TODO To be translated ======
 translate L MergedCopyPgn {Copiați jocurile ca PGN}
-# ====== TODO To be translated ======
 translate L MergedOneList {O singură listă în mod implicit}
-# ====== TODO To be translated ======
 translate L MergedDatabases {Baze de date (%s)}
-# ====== TODO To be translated ======
 translate L MergedPagerAuto {Auto (%s rânduri)}
-# ====== TODO To be translated ======
 translate L MergedPagerAll {Toate jocurile}
-# ====== TODO To be translated ======
 translate L MergedPagerCustom {Personalizat... %s}
-# ====== TODO To be translated ======
 translate L MergedPagerCustomAsk {Personalizat...}
-# ====== TODO To be translated ======
-translate L MergedPagerRows {Jocuri pe pagină:}
-# ====== TODO To be translated ======
+translate L MergedPagerRows {Jocuri pe pagina:}
 translate L MergedPagerPage {Pagină %s de %s}
-# ====== TODO To be translated ======
 translate L MergedMembersTitle {Baze de date}
-# ====== TODO To be translated ======
-translate L MergedMembersAdd {Adăugați baza de date...}
-# ====== TODO To be translated ======
+translate L MergedMembersAdd {Adaugati baza de date...}
 translate L MergedMembersRemove {Elimina}
-# ====== TODO To be translated ======
 translate L MergedNoSet {Această vizualizare nu este rezultatul unei căutări, deci nu are baze de date de editat.}
-# ====== TODO To be translated ======
 translate L MergedChainGone {Căutările care au făcut această vizualizare nu mai sunt disponibile, așa că o bază de date nu poate fi adusă la același rezultat.}
-# ====== TODO To be translated ======
 translate L MergedReplay {Se aplică căutările la %s}
-# ====== TODO To be translated ======
 translate L MergedStaleDatabase {O bază de date din această listă a fost închisă. Căutați din nou pentru a reîmprospăta lista.}
-# ====== TODO To be translated ======
 translate L MergedFlagFailed {%s dintre %s jocuri nu au putut fi modificate: [%s}
-# ====== TODO To be translated ======
 translate L SearchSetName {Vedere %s · %s}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
 translate L DBPresetHint {Precompletat din bazele de date selectate; editați numele pentru a salva oa doua presetare peste aceleași baze de date.}

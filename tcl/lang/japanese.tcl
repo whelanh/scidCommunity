@@ -1693,62 +1693,34 @@ translate A DBSelectMany {%s データベース — %s が開いていません}
 translate A DBSelectPicked {%s が選択されました — %s は開いていません}
 translate A DBSelectSearchMany {%s データベースのフィルターを検索しています。}
 translate A DBSelectFailedOpen {%s データベースを開けなかったため、検索できませんでした: %s}
-# ====== TODO To be translated ======
-translate A DBSelectSets {ビュー}
-# ====== TODO To be translated ======
-translate A DBSelectSetsHint {ビューには、複数のデータベースにわたる 1 つの検索結果が表示されます。その中を再度検索して絞り込みます。}
-# ====== TODO To be translated ======
-translate A DBSelectSet {ビュー}
-# ====== TODO To be translated ======
+translate A DBSelectSets {見る}
+translate A DBSelectSetsHint {ビューには、複数のデータベースがない 1 つの検索結果が表示されます。その中をもう一度検索して絞り込みます。}
+translate A DBSelectSet {見る}
 translate A DBSelectSetUse {このビューを検索}
-# ====== TODO To be translated ======
 translate A DBSelectSetClose {ビューを閉じる}
-# ====== TODO To be translated ======
 translate A MergedListTitle {統合されたゲームリスト}
 translate A MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate A MergedPrev {前のページへ}
-# ====== TODO To be translated ======
 translate A MergedNext {次のページ}
-# ====== TODO To be translated ======
 translate A MergedStatus {%s データベース、%s ゲーム。 %s を表示中}
-# ====== TODO To be translated ======
 translate A Number {番号}
-# ====== TODO To be translated ======
 translate A MergedCopyPgn {ゲームをPGNとしてコピーする}
-# ====== TODO To be translated ======
 translate A MergedOneList {大丈夫で 1 つのリスト}
-# ====== TODO To be translated ======
 translate A MergedDatabases {データベース (%s)}
-# ====== TODO To be translated ======
 translate A MergedPagerAuto {自動 (%s 行)}
-# ====== TODO To be translated ======
-translate A MergedPagerAll {すべてのゲーム}
-# ====== TODO To be translated ======
+translate A MergedPagerAll {全てのゲーム}
 translate A MergedPagerCustom {カスタム… %s}
-# ====== TODO To be translated ======
 translate A MergedPagerCustomAsk {カスタム…}
-# ====== TODO To be translated ======
 translate A MergedPagerRows {ページごとのゲーム:}
-# ====== TODO To be translated ======
 translate A MergedPagerPage {ページ %s/%s}
-# ====== TODO To be translated ======
 translate A MergedMembersTitle {データベース}
-# ====== TODO To be translated ======
 translate A MergedMembersAdd {データベースを追加…}
-# ====== TODO To be translated ======
-translate A MergedMembersRemove {取り除く}
-# ====== TODO To be translated ======
+translate A MergedMembersRemove {安心}
 translate A MergedNoSet {このビューは検索の結果ではないため、編集するデータベースはありません。}
-# ====== TODO To be translated ======
-translate A MergedChainGone {このビューを作成した検索は利用できなくなったため、データベースで同じ結果を得ることができません。}
-# ====== TODO To be translated ======
+translate A MergedChainGone {このビューを作成した検索は利用でき削除でき、データベースで同じ結果を得ることができません。}
 translate A MergedReplay {検索を %s に適用する}
-# ====== TODO To be translated ======
-translate A MergedStaleDatabase {このリストのデータベースは閉じられました。再度検索してリストを更新します。}
-# ====== TODO To be translated ======
+translate A MergedStaleDatabase {このリストのデータベースは閉じられました。もう一度検索してリストを更新します。}
 translate A MergedFlagFailed {%s の %s ゲームを変更できませんでした: %s}
-# ====== TODO To be translated ======
 translate A SearchSetName {%s · %s を表示します}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じデータベース上に 2 番目のプリセットを保存します。}

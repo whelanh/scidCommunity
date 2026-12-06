@@ -1670,62 +1670,34 @@ translate W DBSelectMany {%s databaser — %s inte öppna}
 translate W DBSelectPicked {%s vald — %s inte öppen}
 translate W DBSelectSearchMany {Söker i %s databasers filter.}
 translate W DBSelectFailedOpen {%s databas(er) kunde inte öppnas och söktes inte: %s}
-# ====== TODO To be translated ======
 translate W DBSelectSets {Visningar}
-# ====== TODO To be translated ======
-translate W DBSelectSetsHint {En vy visar en söknings resultat över flera databaser. Sök igen inuti den för att förfina den.}
-# ====== TODO To be translated ======
+translate W DBSelectSetsHint {En vy visar och sökningsresultat över flera databaser. Sök igen inuti den för att förfina den.}
 translate W DBSelectSet {Se}
-# ====== TODO To be translated ======
 translate W DBSelectSetUse {Sök i den här vyn}
-# ====== TODO To be translated ======
 translate W DBSelectSetClose {Närbild}
-# ====== TODO To be translated ======
 translate W MergedListTitle {Sammanslagen spellista}
 translate W MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate W MergedPrev {Föregående sida}
-# ====== TODO To be translated ======
 translate W MergedNext {Nästa sida}
-# ====== TODO To be translated ======
 translate W MergedStatus {%s databas, %s spel; visar %s}
-# ====== TODO To be translated ======
 translate W Number {Antal}
-# ====== TODO To be translated ======
 translate W MergedCopyPgn {Kopiera spel som PGN}
-# ====== TODO To be translated ======
 translate W MergedOneList {En lista som standard}
-# ====== TODO To be translated ======
 translate W MergedDatabases {Databaser (%s)}
-# ====== TODO To be translated ======
 translate W MergedPagerAuto {Auto (%s rader)}
-# ====== TODO To be translated ======
 translate W MergedPagerAll {Alla spel}
-# ====== TODO To be translated ======
 translate W MergedPagerCustom {Anpassad... %s}
-# ====== TODO To be translated ======
-translate W MergedPagerCustomAsk {Beställnings…}
-# ====== TODO To be translated ======
+translate W MergedPagerCustomAsk {Beställnings...}
 translate W MergedPagerRows {Spel per sida:}
-# ====== TODO To be translated ======
 translate W MergedPagerPage {Sida %s av %s}
-# ====== TODO To be translated ======
 translate W MergedMembersTitle {Databaser}
-# ====== TODO To be translated ======
 translate W MergedMembersAdd {Lägg till databas...}
-# ====== TODO To be translated ======
 translate W MergedMembersRemove {Ta bort}
-# ====== TODO To be translated ======
 translate W MergedNoSet {Den här vyn är inte resultatet av en sökning, så den har inga databaser att redigera.}
-# ====== TODO To be translated ======
-translate W MergedChainGone {Sökningarna som gjorde denna vy är inte längre tillgängliga, så en databas kan inte bringas till samma resultat.}
-# ====== TODO To be translated ======
+translate W MergedChainGone {Sökningarna som gjorde detta vy är inte längre tillgängliga, så en databas kan inte bringas till samma resultat.}
 translate W MergedReplay {Tillämpar sökningarna på %s}
-# ====== TODO To be translated ======
 translate W MergedStaleDatabase {En databas i denna lista stängdes. Sök igen för att uppdatera listan.}
-# ====== TODO To be translated ======
 translate W MergedFlagFailed {%s av %s spel kunde inte ändras: %s}
-# ====== TODO To be translated ======
 translate W SearchSetName {Visa %s · %s}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
 translate W DBPresetHint {Förfylld från de valda databaserna; redigera namnet för att spara en andra förinställning över samma databaser.}

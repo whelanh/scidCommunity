@@ -1691,62 +1691,34 @@ translate G DBSelectMany {%s βάσεις δεδομένων — %s δεν εί�
 translate G DBSelectPicked {%s επιλεγμένο — %s δεν είναι ανοιχτό}
 translate G DBSelectSearchMany {Ερευνητικός %s φίλτρα βάσεων δεδομένων.}
 translate G DBSelectFailedOpen {%s βάσεις δεδομένων δεν ήταν δυνατό να ανοίξουν και δεν αναζητήθηκαν: %s}
-# ====== TODO To be translated ======
 translate G DBSelectSets {Απόψεις}
-# ====== TODO To be translated ======
-translate G DBSelectSetsHint {Μια προβολή δείχνει το αποτέλεσμα μιας αναζήτησης σε πολλές βάσεις δεδομένων. Ψάξτε ξανά μέσα του για να το βελτιώσετε.}
-# ====== TODO To be translated ======
+translate G DBSelectSetsHint {Μια προβολή δείχνει το αποτέλεσμα μιας αναζήτησης σε πολλές βάσεις δεδομένων. Ψάξτε ξανά μέσα του για να βελτιώσετε.}
 translate G DBSelectSet {Θέα}
-# ====== TODO To be translated ======
-translate G DBSelectSetUse {Αναζητήστε αυτήν την προβολή}
-# ====== TODO To be translated ======
+translate G DBSelectSetUse {Αναζητείστε αυτήν την προβολή}
 translate G DBSelectSetClose {Κοντινή προβολή}
-# ====== TODO To be translated ======
 translate G MergedListTitle {Συγχωνευμένη λίστα παιχνιδιών}
 translate G MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate G MergedPrev {Προηγούμενη σελίδα}
-# ====== TODO To be translated ======
 translate G MergedNext {Επόμενη σελίδα}
-# ====== TODO To be translated ======
 translate G MergedStatus {%s βάσεις δεδομένων, %s παιχνίδια. εμφανίζει %s}
-# ====== TODO To be translated ======
 translate G Number {Αριθμός}
-# ====== TODO To be translated ======
 translate G MergedCopyPgn {Αντιγράψτε παιχνίδια ως PGN}
-# ====== TODO To be translated ======
 translate G MergedOneList {Μία λίστα από προεπιλογή}
-# ====== TODO To be translated ======
 translate G MergedDatabases {Βάσεις δεδομένων (%s)}
-# ====== TODO To be translated ======
 translate G MergedPagerAuto {Αυτόματη (%s σειρές)}
-# ====== TODO To be translated ======
 translate G MergedPagerAll {Όλα τα παιχνίδια}
-# ====== TODO To be translated ======
 translate G MergedPagerCustom {Προσαρμοσμένο… %s}
-# ====== TODO To be translated ======
-translate G MergedPagerCustomAsk {Εθιμο…}
-# ====== TODO To be translated ======
+translate G MergedPagerCustomAsk {Έθιμο…}
 translate G MergedPagerRows {Παιχνίδια ανά σελίδα:}
-# ====== TODO To be translated ======
 translate G MergedPagerPage {Σελίδα %s από %s}
-# ====== TODO To be translated ======
 translate G MergedMembersTitle {Βάσεις δεδομένων}
-# ====== TODO To be translated ======
 translate G MergedMembersAdd {Προσθήκη βάσης δεδομένων…}
-# ====== TODO To be translated ======
 translate G MergedMembersRemove {Αφαιρώ}
-# ====== TODO To be translated ======
 translate G MergedNoSet {Αυτή η προβολή δεν είναι αποτέλεσμα αναζήτησης, επομένως δεν έχει βάσεις δεδομένων για επεξεργασία.}
-# ====== TODO To be translated ======
 translate G MergedChainGone {Οι αναζητήσεις που έκαναν αυτήν την προβολή δεν είναι πλέον διαθέσιμες, επομένως μια βάση δεδομένων δεν μπορεί να φτάσει στο ίδιο αποτέλεσμα.}
-# ====== TODO To be translated ======
 translate G MergedReplay {Εφαρμογή των αναζητήσεων σε %s}
-# ====== TODO To be translated ======
 translate G MergedStaleDatabase {Μια βάση δεδομένων σε αυτήν τη λίστα έκλεισε. Αναζητήστε ξανά για να ανανεώσετε τη λίστα.}
-# ====== TODO To be translated ======
 translate G MergedFlagFailed {Δεν ήταν δυνατή η αλλαγή %s από %s παιχνίδια: %s}
-# ====== TODO To be translated ======
 translate G SearchSetName {Προβολή %s · %s}
 translate G DBPresetReplace {Υπάρχει μια προεπιλογή με αυτό το όνομα — την αντικαθιστά η Αποθήκευση.}
 translate G DBPresetHint {Προσυμπληρωμένο από τις επιλεγμένες βάσεις δεδομένων. επεξεργαστείτε το όνομα για να αποθηκεύσετε μια δεύτερη προεπιλογή στις ίδιες βάσεις δεδομένων.}

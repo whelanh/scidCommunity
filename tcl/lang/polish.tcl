@@ -1698,63 +1698,35 @@ translate P DBSelectMany {%s baz danych — %s nieotwartych}
 translate P DBSelectPicked {Wybrano %s — %s nieotwartych}
 translate P DBSelectSearchMany {Wyszukiwanie w filtrach %s baz danych.}
 translate P DBSelectFailedOpen {Nie udało się otworzyć %s baz danych i nie zostały one przeszukane: %s}
-# ====== TODO To be translated ======
 translate P DBSelectSets {Widoki}
-# ====== TODO To be translated ======
-translate P DBSelectSetsHint {Widok przedstawia wynik jednego wyszukiwania w kilku bazach danych. Wyszukaj w nim ponownie, aby go udoskonalić.}
-# ====== TODO To be translated ======
+translate P DBSelectSetsHint {Widok przedstawia jeden wynik wyszukiwania w kilku bazach danych. Wyszukaj w nim ponownie, aby go udoskonalić.}
 translate P DBSelectSet {Pogląd}
-# ====== TODO To be translated ======
-translate P DBSelectSetUse {Wyszukaj ten widok}
-# ====== TODO To be translated ======
+translate P DBSelectSetUse {Wyszukaj dziesięć widoków}
 translate P DBSelectSetClose {Zamknij widok}
-# ====== TODO To be translated ======
 translate P MergedListTitle {Połączona lista partii}
 translate P MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate P MergedPrev {Poprzednia strona}
-# ====== TODO To be translated ======
 translate P MergedNext {Następna strona}
-# ====== TODO To be translated ======
 translate P MergedStatus {%s baza danych, %s część; wyświetlane: %s}
-# ====== TODO To be translated ======
 translate P Number {Numer}
-# ====== TODO To be translated ======
 translate P MergedCopyPgn {Kopiuj partię jako PGN}
-# ====== TODO To be translated ======
 translate P MergedOneList {Domyślnie jedna lista}
-# ====== TODO To be translated ======
 translate P MergedDatabases {Bazy danych (%s)}
-# ====== TODO To be translated ======
-translate P MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
-translate P MergedPagerAll {All games}
-# ====== TODO To be translated ======
-translate P MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
-translate P MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
-translate P MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
-translate P MergedPagerPage {Page %s of %s}
-# ====== TODO To be translated ======
-translate P MergedMembersTitle {Databases}
-# ====== TODO To be translated ======
-translate P MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
-translate P MergedMembersRemove {Remove}
-# ====== TODO To be translated ======
-translate P MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
-translate P MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
-translate P MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
-translate P MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
-translate P MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
-translate P SearchSetName {View %s · %s}
+translate P MergedPagerAuto {Automatyczny (%s wydziwianie)}
+translate P MergedPagerAll {Wszystkie gry}
+translate P MergedPagerCustom {Niestandardowe… %s}
+translate P MergedPagerCustomAsk {Zwyczaj…}
+translate P MergedPagerRows {Gry na stronę:}
+translate P MergedPagerPage {Strona %s z %s}
+translate P MergedMembersTitle {Bazy danych}
+translate P MergedMembersAdd {Dodaj bazę danych…}
+translate P MergedMembersRemove {Usunąć}
+translate P MergedNoSet {Ten widok nie jest wynikiem wyszukiwania, więc nie ma baz danych do edycji.}
+translate P MergedChainGone {Wyszukiwania, które utworzyły ten widok, nie są już dostępne, więc baza danych nie może uzyskać tego samego wyniku.}
+translate P MergedReplay {Stosowanie wyszukiwań do %s}
+translate P MergedStaleDatabase {Baza danych na tej liście została zamknięta. Wyszukaj ponownie, aby odświeżyć listę.}
+translate P MergedFlagFailed {Nie można zmienić %s z %s gier: %s}
+translate P SearchSetName {Wyświetl %s · %s}
 translate P DBPresetReplace {Istnieje już zapisane wyszukiwanie o tej nazwie — zapisanie zastąpi je.}
 translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; edytuj nazwę, aby zapisać drugie ustawienie wstępne w tych samych bazach danych.}
 translate P DBPresetDelete {Usunąć zapisane wyszukiwanie „%s”?}

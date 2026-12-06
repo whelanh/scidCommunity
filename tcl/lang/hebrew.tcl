@@ -1653,62 +1653,34 @@ translate V DBSelectMany {%s מסדי נתונים - %s לא פתוחים}
 translate V DBSelectPicked {%s נבחר - %s לא פתוח}
 translate V DBSelectSearchMany {מחפש מסננים של %s מסדי נתונים.}
 translate V DBSelectFailedOpen {לא ניתן היה לפתוח %s מסדי נתונים ולא חיפשו אותם: %s}
-# ====== TODO To be translated ======
 translate V DBSelectSets {צפיות}
-# ====== TODO To be translated ======
 translate V DBSelectSetsHint {תצוגה מציגה תוצאת חיפוש אחת על פני מספר מסדי נתונים. חפש שוב בתוכו כדי לחדד אותו.}
-# ====== TODO To be translated ======
 translate V DBSelectSet {נוֹף}
-# ====== TODO To be translated ======
 translate V DBSelectSetUse {חפש בתצוגה זו}
-# ====== TODO To be translated ======
 translate V DBSelectSetClose {תצוגה מקרוב}
-# ====== TODO To be translated ======
 translate V MergedListTitle {רשימת משחקים מתחם}
 translate V MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate V MergedPrev {העמוד הקודם}
-# ====== TODO To be translated ======
 translate V MergedNext {העמוד הבא}
-# ====== TODO To be translated ======
 translate V MergedStatus {%s מסדי נתונים, %s משחקים; מציג %s}
-# ====== TODO To be translated ======
 translate V Number {מִספָּר}
-# ====== TODO To be translated ======
 translate V MergedCopyPgn {העתק משחקים בתור PGN}
-# ====== TODO To be translated ======
 translate V MergedOneList {רשימה אחת כברירת מחדל}
-# ====== TODO To be translated ======
 translate V MergedDatabases {מסדי נתונים (%s)}
-# ====== TODO To be translated ======
-translate V MergedPagerAuto {אוטומטי (%s שורות)}
-# ====== TODO To be translated ======
+translate V MergedPagerAuto {אוטומטי (%s שרל)}
 translate V MergedPagerAll {כל המשחקים}
-# ====== TODO To be translated ======
 translate V MergedPagerCustom {מותאם אישית... %s}
-# ====== TODO To be translated ======
 translate V MergedPagerCustomAsk {מִנְהָג…}
-# ====== TODO To be translated ======
 translate V MergedPagerRows {משחקים לכל עמוד:}
-# ====== TODO To be translated ======
 translate V MergedPagerPage {עמוד %s מתוך %s}
-# ====== TODO To be translated ======
 translate V MergedMembersTitle {מאגרי מידע}
-# ====== TODO To be translated ======
 translate V MergedMembersAdd {הוסף מסד נתונים...}
-# ====== TODO To be translated ======
 translate V MergedMembersRemove {לְהַסִיר}
-# ====== TODO To be translated ======
-translate V MergedNoSet {תצוגה זו אינה תוצאה של חיפוש, ולכן אין לה מסדי נתונים לעריכה.}
-# ====== TODO To be translated ======
+translate V MergedNoSet {תצוגה זו אינה תוצאה של חיפוש, אין לה מסדי נתונים לעריכה.}
 translate V MergedChainGone {החיפושים שעשו תצוגה זו אינם זמינים יותר, כך שלא ניתן להביא מסד נתונים לאותה תוצאה.}
-# ====== TODO To be translated ======
-translate V MergedReplay {החלת החיפושים על %s}
-# ====== TODO To be translated ======
+translate V MergedReplay {החלת חיפושים על %s}
 translate V MergedStaleDatabase {מסד נתונים ברשימה זו נסגר. חפש שוב כדי לרענן את הרשימה.}
-# ====== TODO To be translated ======
 translate V MergedFlagFailed {%s מתוך %s משחקים לא ניתן לשנות: %s}
-# ====== TODO To be translated ======
 translate V SearchSetName {הצג %s · %s}
 translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
 translate V DBPresetHint {מילוי מראש ממאגרי המידע הנבחרים; ערוך את השם כדי לשמור הגדרה שנייה מראש על אותם מסדי נתונים.}

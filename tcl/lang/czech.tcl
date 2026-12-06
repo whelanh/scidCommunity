@@ -1664,62 +1664,34 @@ translate C DBSelectMany {Databáze %s — %s neotevřené}
 translate C DBSelectPicked {%s vybráno — %s není otevřeno}
 translate C DBSelectSearchMany {Prohledávání filtrů %s databází.}
 translate C DBSelectFailedOpen {%s databáze nelze otevřít a nebyly prohledány: %s}
-# ====== TODO To be translated ======
 translate C DBSelectSets {Pohledy}
-# ====== TODO To be translated ======
 translate C DBSelectSetsHint {Pohled ukazuje jeden výsledek hledání v několika databázích. Prohledejte jej znovu a upřesněte jej.}
-# ====== TODO To be translated ======
 translate C DBSelectSet {Pohled}
-# ====== TODO To be translated ======
 translate C DBSelectSetUse {Prohledejte tento pohled}
-# ====== TODO To be translated ======
 translate C DBSelectSetClose {Zavřít pohled}
-# ====== TODO To be translated ======
 translate C MergedListTitle {Sloučený seznam her}
 translate C MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate C MergedPrev {Předchozí stránka}
-# ====== TODO To be translated ======
 translate C MergedNext {Další stránka}
-# ====== TODO To be translated ======
 translate C MergedStatus {%s databáze, %s hry; zobrazeno %s}
-# ====== TODO To be translated ======
 translate C Number {Číslo}
-# ====== TODO To be translated ======
 translate C MergedCopyPgn {Kopírovat hry jako PGN}
-# ====== TODO To be translated ======
 translate C MergedOneList {Ve výchozím nastavení jeden seznam}
-# ====== TODO To be translated ======
 translate C MergedDatabases {Databáze (%s)}
-# ====== TODO To be translated ======
 translate C MergedPagerAuto {Automaticky (%s řádků)}
-# ====== TODO To be translated ======
 translate C MergedPagerAll {Všechny hry}
-# ====== TODO To be translated ======
 translate C MergedPagerCustom {Vlastní… %s}
-# ====== TODO To be translated ======
 translate C MergedPagerCustomAsk {Zvyk…}
-# ====== TODO To be translated ======
 translate C MergedPagerRows {Hry na stránku:}
-# ====== TODO To be translated ======
 translate C MergedPagerPage {Strana %s z %s}
-# ====== TODO To be translated ======
 translate C MergedMembersTitle {Databáze}
-# ====== TODO To be translated ======
 translate C MergedMembersAdd {Přidat databázi…}
-# ====== TODO To be translated ======
 translate C MergedMembersRemove {Odstranit}
-# ====== TODO To be translated ======
-translate C MergedNoSet {Toto zobrazení není výsledkem vyhledávání, takže nemá žádné databáze k úpravě.}
-# ====== TODO To be translated ======
-translate C MergedChainGone {Vyhledávání, která vytvořila toto zobrazení, již nejsou dostupná, takže databázi nelze přivést ke stejnému výsledku.}
-# ====== TODO To be translated ======
+translate C MergedNoSet {Toto zobrazení není výsledkem vyhledávání, takže nemá žádnou databázi k úpravě.}
+translate C MergedChainGone {Vyhledávání, která vytvořila tato zobrazení, již nejsou dostupná, takže databázi nelze přivést ke stejnému výsledku.}
 translate C MergedReplay {Použití vyhledávání na %s}
-# ====== TODO To be translated ======
-translate C MergedStaleDatabase {Databáze v tomto seznamu byla uzavřena. Pro obnovení seznamu znovu vyhledejte.}
-# ====== TODO To be translated ======
+translate C MergedStaleDatabase {Databáze v tomto seznamu byla uzavřena. Pro obnovení seznamu znovu nalezen.}
 translate C MergedFlagFailed {%s z %s her nelze změnit: %s}
-# ====== TODO To be translated ======
 translate C SearchSetName {Zobrazit %s · %s}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
 translate C DBPresetHint {Předvyplněno z vybraných databází; upravte název a uložte druhou předvolbu do stejných databází.}

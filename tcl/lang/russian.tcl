@@ -1666,62 +1666,34 @@ translate R DBSelectMany {Базы данных %s — %s не открыт}
 translate R DBSelectPicked {%s выбран — %s не открыт}
 translate R DBSelectSearchMany {Поиск по фильтрам баз данных %s.}
 translate R DBSelectFailedOpen {%s база данных не может быть открыта и не выполняется поиск: %s}
-# ====== TODO To be translated ======
 translate R DBSelectSets {Просмотры}
-# ====== TODO To be translated ======
-translate R DBSelectSetsHint {Представление показывает результаты одного поиска по нескольким базам данных. Снова выполните поиск внутри него, чтобы уточнить его.}
-# ====== TODO To be translated ======
+translate R DBSelectSetsHint {Представление результатов одного поиска по стандартным базам данных. Снова выполните поиск внутри него, чтобы уточнить его.}
 translate R DBSelectSet {Вид}
-# ====== TODO To be translated ======
 translate R DBSelectSetUse {Искать это представление}
-# ====== TODO To be translated ======
 translate R DBSelectSetClose {Закрыть вид}
-# ====== TODO To be translated ======
 translate R MergedListTitle {Единый список игр}
 translate R MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate R MergedPrev {Предыдущая страница}
-# ====== TODO To be translated ======
 translate R MergedNext {Следующая страница}
-# ====== TODO To be translated ======
 translate R MergedStatus {%s базы данных, %s игры; показываю %s}
-# ====== TODO To be translated ======
 translate R Number {Число}
-# ====== TODO To be translated ======
 translate R MergedCopyPgn {Копирование игр в формате PGN}
-# ====== TODO To be translated ======
 translate R MergedOneList {Один список по умолчанию}
-# ====== TODO To be translated ======
 translate R MergedDatabases {Базы данных (%s)}
-# ====== TODO To be translated ======
-translate R MergedPagerAuto {Авто (%s строк)}
-# ====== TODO To be translated ======
+translate R MergedPagerAuto {Авто (%s строка)}
 translate R MergedPagerAll {Все игры}
-# ====== TODO To be translated ======
 translate R MergedPagerCustom {Пользовательский… %s}
-# ====== TODO To be translated ======
 translate R MergedPagerCustomAsk {Обычай…}
-# ====== TODO To be translated ======
-translate R MergedPagerRows {Игр на странице:}
-# ====== TODO To be translated ======
+translate R MergedPagerRows {Игра на странице:}
 translate R MergedPagerPage {Страница %s из %s}
-# ====== TODO To be translated ======
 translate R MergedMembersTitle {Базы данных}
-# ====== TODO To be translated ======
-translate R MergedMembersAdd {Добавить базу данных…}
-# ====== TODO To be translated ======
+translate R MergedMembersAdd {Добавить исходные данные…}
 translate R MergedMembersRemove {Удалять}
-# ====== TODO To be translated ======
-translate R MergedNoSet {Это представление не является результатом поиска, поэтому в нем нет баз данных для редактирования.}
-# ====== TODO To be translated ======
-translate R MergedChainGone {Поиски, создавшие это представление, больше не доступны, поэтому базу данных невозможно привести к тому же результату.}
-# ====== TODO To be translated ======
-translate R MergedReplay {Применение поиска к %s}
-# ====== TODO To be translated ======
+translate R MergedNoSet {Данное представление не является результатом поиска, поэтому в нем нет базы данных для редактирования.}
+translate R MergedChainGone {Поиски, создавшие это представление, недоступны, поэтому ресурсы данных невозможны и приводят к такому же результату.}
+translate R MergedReplay {Применение определения к %s}
 translate R MergedStaleDatabase {База данных в этом списке была закрыта. Выполните поиск еще раз, чтобы обновить список.}
-# ====== TODO To be translated ======
-translate R MergedFlagFailed {Не удалось изменить %s из %s игр: %s}
-# ====== TODO To be translated ======
+translate R MergedFlagFailed {Не удалось изменить %s из %s игры: %s}
 translate R SearchSetName {Посмотреть %s · %s}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
 translate R DBPresetHint {Предварительно заполнено из выбранных баз данных; отредактируйте имя, чтобы сохранить второй пресет в той же базе данных.}

@@ -1652,62 +1652,34 @@ translate Z DBSelectMany {%s hifadhidata — %s haijafunguliwa}
 translate Z DBSelectPicked {%s imechaguliwa — %s haijafunguliwa}
 translate Z DBSelectSearchMany {Inatafuta %s vichujio vya hifadhidata.}
 translate Z DBSelectFailedOpen {%s hifadhidata haikuweza kufunguliwa na haikutafutwa: %s}
-# ====== TODO To be translated ======
 translate Z DBSelectSets {Maoni}
-# ====== TODO To be translated ======
-translate Z DBSelectSetsHint {Mwonekano unaonyesha matokeo ya utafutaji mmoja juu ya hifadhidata kadhaa. Tafuta tena ndani yake ili kuiboresha.}
-# ====== TODO To be translated ======
+translate Z DBSelectSetsHint {Mwonekano u matokeo ya utafutaji mmoja juu ya hifadhidata. Tafuta tena ndani yake ili kuboresha.}
 translate Z DBSelectSet {Tazama}
-# ====== TODO To be translated ======
 translate Z DBSelectSetUse {Tafuta mwonekano huu}
-# ====== TODO To be translated ======
 translate Z DBSelectSetClose {Mwonekano wa karibu}
-# ====== TODO To be translated ======
 translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
 translate Z MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate Z MergedPrev {Ukurasa uliotangulia}
-# ====== TODO To be translated ======
 translate Z MergedNext {Tukio unaofuata}
-# ====== TODO To be translated ======
 translate Z MergedStatus {%s hifadhidata, michezo %s; wewe %s}
-# ====== TODO To be translated ======
 translate Z Number {Nambari}
-# ====== TODO To be translated ======
 translate Z MergedCopyPgn {Nakili michezo kama PGN}
-# ====== TODO To be translated ======
 translate Z MergedOneList {Orodha moja kwa chaguo-msingi}
-# ====== TODO To be translated ======
 translate Z MergedDatabases {Hifadhidata (%s)}
-# ====== TODO To be translated ======
 translate Z MergedPagerAuto {Safu mlalo (%s otomatiki)}
-# ====== TODO To be translated ======
 translate Z MergedPagerAll {Michezo yote}
-# ====== TODO To be translated ======
 translate Z MergedPagerCustom {Maalum... %s}
-# ====== TODO To be translated ======
 translate Z MergedPagerCustomAsk {Maalum...}
-# ====== TODO To be translated ======
 translate Z MergedPagerRows {Michezo kwa kila ukurasa:}
-# ====== TODO To be translated ======
-translate Z MergedPagerPage {Ukurasa %s wa %s}
-# ====== TODO To be translated ======
+translate Z MergedPagerPage {Tengeneza %s wa %s}
 translate Z MergedMembersTitle {Hifadhidata}
-# ====== TODO To be translated ======
 translate Z MergedMembersAdd {Ongeza hifadhidata...}
-# ====== TODO To be translated ======
 translate Z MergedMembersRemove {Ondoa}
-# ====== TODO To be translated ======
-translate Z MergedNoSet {Mwonekano huu sio matokeo ya utafutaji, kwa hivyo hauna hifadhidata za kuhariri.}
-# ====== TODO To be translated ======
-translate Z MergedChainGone {Utafutaji ambao ulifanya mtazamo huu haupatikani tena, kwa hivyo hifadhidata haiwezi kuletwa kwa matokeo sawa.}
-# ====== TODO To be translated ======
-translate Z MergedReplay {Kutumia utafutaji kwenye %s}
-# ====== TODO To be translated ======
+translate Z MergedNoSet {Mwonekano huu sio matokeo ya utafutaji, kwa hivyo hifadhidata za kuhariri.}
+translate Z MergedChainGone {Utafutaji ambao ulifanya mtazamo huu haupatikani tena, kwa hifadhidata haiwezi kuletwa kwa matokeo sawa.}
+translate Z MergedReplay {Utafutaji kwenye %s}
 translate Z MergedStaleDatabase {Hifadhidata katika orodha hii ilifungwa. Tafuta tena ili kuonyesha upya orodha.}
-# ====== TODO To be translated ======
 translate Z MergedFlagFailed {%s kati ya michezo %s haikuweza kubadilishwa: %s}
-# ====== TODO To be translated ======
 translate Z SearchSetName {Tazama %s · %s}
 translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
 translate Z DBPresetHint {Imejazwa awali kutoka kwa hifadhidata zilizochaguliwa; hariri jina ili kuhifadhi uwekaji awali wa pili juu ya hifadhidata zilezile.}

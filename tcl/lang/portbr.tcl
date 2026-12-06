@@ -1672,63 +1672,35 @@ translate B DBSelectMany {Bancos de dados %s — %s não abertos}
 translate B DBSelectPicked {%s selecionado — %s não aberto}
 translate B DBSelectSearchMany {Pesquisando filtros de bancos de dados %s.}
 translate B DBSelectFailedOpen {%s banco(s) de dados não puderam ser abertos e não foram pesquisados: %s}
-# ====== TODO To be translated ======
 translate B DBSelectSets {Visualizações}
-# ====== TODO To be translated ======
-translate B DBSelectSetsHint {Uma visualização mostra o resultado de uma pesquisa em vários bancos de dados. Pesquise novamente dentro dele para refiná-lo.}
-# ====== TODO To be translated ======
+translate B DBSelectSetsHint {Uma visualização mostra o resultado de uma pesquisa em vários bancos de dados. Execute novamente dentro dele para refiná-lo.}
 translate B DBSelectSet {Visualizar}
-# ====== TODO To be translated ======
 translate B DBSelectSetUse {Pesquisar esta visualização}
-# ====== TODO To be translated ======
 translate B DBSelectSetClose {Fechar visualização}
-# ====== TODO To be translated ======
 translate B MergedListTitle {Lista de jogos mesclada}
 translate B MergedViewTitle {View %s}
-# ====== TODO To be translated ======
 translate B MergedPrev {Página anterior}
-# ====== TODO To be translated ======
 translate B MergedNext {Próxima página}
-# ====== TODO To be translated ======
 translate B MergedStatus {%s bancos de dados, %s jogos; mostrando %s}
-# ====== TODO To be translated ======
 translate B Number {Número}
-# ====== TODO To be translated ======
 translate B MergedCopyPgn {Copiar jogos como PGN}
-# ====== TODO To be translated ======
 translate B MergedOneList {Uma lista por padrão}
-# ====== TODO To be translated ======
 translate B MergedDatabases {Bancos de dados (%s)}
-# ====== TODO To be translated ======
 translate B MergedPagerAuto {Automático (%s linhas)}
-# ====== TODO To be translated ======
 translate B MergedPagerAll {Todos os jogos}
-# ====== TODO To be translated ======
 translate B MergedPagerCustom {Personalizado… %s}
-# ====== TODO To be translated ======
 translate B MergedPagerCustomAsk {Personalizado…}
-# ====== TODO To be translated ======
 translate B MergedPagerRows {Jogos por página:}
-# ====== TODO To be translated ======
 translate B MergedPagerPage {Página %s de %s}
-# ====== TODO To be translated ======
 translate B MergedMembersTitle {Bancos de dados}
-# ====== TODO To be translated ======
 translate B MergedMembersAdd {Adicionar banco de dados…}
-# ====== TODO To be translated ======
-translate B MergedMembersRemove {Remover}
-# ====== TODO To be translated ======
+translate B MergedMembersRemove {Removedor}
 translate B MergedNoSet {Esta visualização não é o resultado de uma pesquisa, portanto não possui bancos de dados para editar.}
-# ====== TODO To be translated ======
 translate B MergedChainGone {As pesquisas que geraram essa visualização não estão mais disponíveis, portanto, um banco de dados não pode chegar ao mesmo resultado.}
-# ====== TODO To be translated ======
 translate B MergedReplay {Aplicando as pesquisas a %s}
-# ====== TODO To be translated ======
-translate B MergedStaleDatabase {Um banco de dados nesta lista foi fechado. Pesquise novamente para atualizar a lista.}
-# ====== TODO To be translated ======
-translate B MergedFlagFailed {%s de %s jogos não puderam ser alterados: %s}
-# ====== TODO To be translated ======
-translate B SearchSetName {Ver %s · %s}
+translate B MergedStaleDatabase {Um banco de dados nesta lista foi fechado. Encontre novamente para atualizar a lista.}
+translate B MergedFlagFailed {%s de %s jogos não poderão ser alterados: %s}
+translate B SearchSetName {Versão %s · %s}
 translate B DBPresetReplace {Existe uma predefinição com este nome — Salvar a substitui.}
 translate B DBPresetHint {Pré-preenchido a partir dos bancos de dados selecionados; edite o nome para salvar uma segunda predefinição nos mesmos bancos de dados.}
 translate B DBPresetDelete {Excluir a predefinição "%s"?}
