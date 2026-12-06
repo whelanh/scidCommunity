@@ -2787,3 +2787,35 @@ set tips(G) {
     Τα Windows μπορούν να συνδεθούν ελέγχοντας τη σχετική καταχώρηση στο μενού επιλογών. Μπορείτε να σύρετε και να αποθέσετε τις καρτέλες από το ένα σημειωματάριο στο άλλο και να τις τοποθετήσετε κάνοντας δεξί κλικ στο γραφικό στοιχείο της καρτέλας.
   }
 }
+
+translate G StackTitle {Edit stack}
+translate G StackEdit {Edit stack}
+translate G StackChain {Chain}
+translate G StackWholeChain {Applied to the whole chain}
+translate G StackEvaluates {Evaluates as}
+translate G StackStep {Step}
+translate G StackOperator {Operator}
+translate G StackGroup {Group}
+translate G StackUngroup {Ungroup}
+translate G StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate G StackMatchInverted {Match inverted}
+translate G StackApply {Apply and re-run}
+translate G StackInvert {Invert}
+translate G StackInvertHint {complement of the result above}
+translate G StackRemoved {%s games removed}
+translate G StackRemove {Remove}
+translate G StackNone {Nothing is applied to the whole chain.}
+translate G StackNothing {Nothing to re-run.}
+translate G StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate G StackRerun {Re-runs %s of %s steps in %s databases.}
+translate G StackReplaying {Re-applying the stack}
+translate G StackReplayingBase {Re-applying the stack to %s}
+translate G StackReapplying {Re-applying step %s of %s: %s}
+translate G StackEarlier {… %s earlier}
+translate G StackInvertLine {invert that whole result}
+translate G StackRemoveLine {then remove %s games}
+translate G StackHeader {Header search}
+translate G StackPosition {Position}
+translate G StackCQL {CQL}
+translate G StackTags {Tags}
+translate G MergedRemoveFromFilter {Remove from filter}

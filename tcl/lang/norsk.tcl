@@ -2760,3 +2760,35 @@ set tips(O) {
     Windows kan dokkes ved å sjekke den aktuelle oppføringen i alternativmenyen. Faner kan dras og slippes fra en notatbok til en annen og legges ut ved å høyreklikke på fanemodulen.
   }
 }
+
+translate O StackTitle {Edit stack}
+translate O StackEdit {Edit stack}
+translate O StackChain {Chain}
+translate O StackWholeChain {Applied to the whole chain}
+translate O StackEvaluates {Evaluates as}
+translate O StackStep {Step}
+translate O StackOperator {Operator}
+translate O StackGroup {Group}
+translate O StackUngroup {Ungroup}
+translate O StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate O StackMatchInverted {Match inverted}
+translate O StackApply {Apply and re-run}
+translate O StackInvert {Invert}
+translate O StackInvertHint {complement of the result above}
+translate O StackRemoved {%s games removed}
+translate O StackRemove {Remove}
+translate O StackNone {Nothing is applied to the whole chain.}
+translate O StackNothing {Nothing to re-run.}
+translate O StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate O StackRerun {Re-runs %s of %s steps in %s databases.}
+translate O StackReplaying {Re-applying the stack}
+translate O StackReplayingBase {Re-applying the stack to %s}
+translate O StackReapplying {Re-applying step %s of %s: %s}
+translate O StackEarlier {… %s earlier}
+translate O StackInvertLine {invert that whole result}
+translate O StackRemoveLine {then remove %s games}
+translate O StackHeader {Header search}
+translate O StackPosition {Position}
+translate O StackCQL {CQL}
+translate O StackTags {Tags}
+translate O MergedRemoveFromFilter {Remove from filter}

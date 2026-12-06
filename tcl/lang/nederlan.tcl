@@ -2785,3 +2785,35 @@ set tips(N) {
     Windows kan worden gedockt door het relevante item in het optiemenu aan te vinken. Tabbladen kunnen van het ene notitieboekje naar het andere worden gesleept en neergezet en worden opgemaakt door met de rechtermuisknop op de tabbladwidget te klikken.
   }
 }
+
+translate N StackTitle {Edit stack}
+translate N StackEdit {Edit stack}
+translate N StackChain {Chain}
+translate N StackWholeChain {Applied to the whole chain}
+translate N StackEvaluates {Evaluates as}
+translate N StackStep {Step}
+translate N StackOperator {Operator}
+translate N StackGroup {Group}
+translate N StackUngroup {Ungroup}
+translate N StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate N StackMatchInverted {Match inverted}
+translate N StackApply {Apply and re-run}
+translate N StackInvert {Invert}
+translate N StackInvertHint {complement of the result above}
+translate N StackRemoved {%s games removed}
+translate N StackRemove {Remove}
+translate N StackNone {Nothing is applied to the whole chain.}
+translate N StackNothing {Nothing to re-run.}
+translate N StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate N StackRerun {Re-runs %s of %s steps in %s databases.}
+translate N StackReplaying {Re-applying the stack}
+translate N StackReplayingBase {Re-applying the stack to %s}
+translate N StackReapplying {Re-applying step %s of %s: %s}
+translate N StackEarlier {… %s earlier}
+translate N StackInvertLine {invert that whole result}
+translate N StackRemoveLine {then remove %s games}
+translate N StackHeader {Header search}
+translate N StackPosition {Position}
+translate N StackCQL {CQL}
+translate N StackTags {Tags}
+translate N MergedRemoveFromFilter {Remove from filter}

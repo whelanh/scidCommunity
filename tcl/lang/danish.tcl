@@ -2551,3 +2551,35 @@ translate d CQLUnreadableGames {%d parti(er) kunne ikke læses}
 translate d NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
+
+translate d StackTitle {Edit stack}
+translate d StackEdit {Edit stack}
+translate d StackChain {Chain}
+translate d StackWholeChain {Applied to the whole chain}
+translate d StackEvaluates {Evaluates as}
+translate d StackStep {Step}
+translate d StackOperator {Operator}
+translate d StackGroup {Group}
+translate d StackUngroup {Ungroup}
+translate d StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate d StackMatchInverted {Match inverted}
+translate d StackApply {Apply and re-run}
+translate d StackInvert {Invert}
+translate d StackInvertHint {complement of the result above}
+translate d StackRemoved {%s games removed}
+translate d StackRemove {Remove}
+translate d StackNone {Nothing is applied to the whole chain.}
+translate d StackNothing {Nothing to re-run.}
+translate d StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate d StackRerun {Re-runs %s of %s steps in %s databases.}
+translate d StackReplaying {Re-applying the stack}
+translate d StackReplayingBase {Re-applying the stack to %s}
+translate d StackReapplying {Re-applying step %s of %s: %s}
+translate d StackEarlier {… %s earlier}
+translate d StackInvertLine {invert that whole result}
+translate d StackRemoveLine {then remove %s games}
+translate d StackHeader {Header search}
+translate d StackPosition {Position}
+translate d StackCQL {CQL}
+translate d StackTags {Tags}
+translate d MergedRemoveFromFilter {Remove from filter}

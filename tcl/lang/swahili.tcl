@@ -2738,3 +2738,35 @@ set tips(Z) {
     Windows inaweza kuunganishwa kwa kuangalia ingizo linalofaa kwenye menyu ya chaguo. Vichupo vinaweza kuburutwa na kudondoshwa kutoka daftari moja hadi nyingine na kuwekwa nje kwa kubofya kulia kwenye wijeti ya kichupo.
   }
 }
+
+translate Z StackTitle {Edit stack}
+translate Z StackEdit {Edit stack}
+translate Z StackChain {Chain}
+translate Z StackWholeChain {Applied to the whole chain}
+translate Z StackEvaluates {Evaluates as}
+translate Z StackStep {Step}
+translate Z StackOperator {Operator}
+translate Z StackGroup {Group}
+translate Z StackUngroup {Ungroup}
+translate Z StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate Z StackMatchInverted {Match inverted}
+translate Z StackApply {Apply and re-run}
+translate Z StackInvert {Invert}
+translate Z StackInvertHint {complement of the result above}
+translate Z StackRemoved {%s games removed}
+translate Z StackRemove {Remove}
+translate Z StackNone {Nothing is applied to the whole chain.}
+translate Z StackNothing {Nothing to re-run.}
+translate Z StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate Z StackRerun {Re-runs %s of %s steps in %s databases.}
+translate Z StackReplaying {Re-applying the stack}
+translate Z StackReplayingBase {Re-applying the stack to %s}
+translate Z StackReapplying {Re-applying step %s of %s: %s}
+translate Z StackEarlier {… %s earlier}
+translate Z StackInvertLine {invert that whole result}
+translate Z StackRemoveLine {then remove %s games}
+translate Z StackHeader {Header search}
+translate Z StackPosition {Position}
+translate Z StackCQL {CQL}
+translate Z StackTags {Tags}
+translate Z MergedRemoveFromFilter {Remove from filter}

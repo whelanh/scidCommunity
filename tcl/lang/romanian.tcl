@@ -2779,3 +2779,35 @@ set tips(L) {
     Windows poate fi andocat prin verificarea intrării relevante din meniul de opțiuni. Filele pot fi trase și plasate dintr-un blocnotes în altul și așezate făcând clic dreapta pe widgetul file.
   }
 }
+
+translate L StackTitle {Edit stack}
+translate L StackEdit {Edit stack}
+translate L StackChain {Chain}
+translate L StackWholeChain {Applied to the whole chain}
+translate L StackEvaluates {Evaluates as}
+translate L StackStep {Step}
+translate L StackOperator {Operator}
+translate L StackGroup {Group}
+translate L StackUngroup {Ungroup}
+translate L StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate L StackMatchInverted {Match inverted}
+translate L StackApply {Apply and re-run}
+translate L StackInvert {Invert}
+translate L StackInvertHint {complement of the result above}
+translate L StackRemoved {%s games removed}
+translate L StackRemove {Remove}
+translate L StackNone {Nothing is applied to the whole chain.}
+translate L StackNothing {Nothing to re-run.}
+translate L StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate L StackRerun {Re-runs %s of %s steps in %s databases.}
+translate L StackReplaying {Re-applying the stack}
+translate L StackReplayingBase {Re-applying the stack to %s}
+translate L StackReapplying {Re-applying step %s of %s: %s}
+translate L StackEarlier {… %s earlier}
+translate L StackInvertLine {invert that whole result}
+translate L StackRemoveLine {then remove %s games}
+translate L StackHeader {Header search}
+translate L StackPosition {Position}
+translate L StackCQL {CQL}
+translate L StackTags {Tags}
+translate L MergedRemoveFromFilter {Remove from filter}

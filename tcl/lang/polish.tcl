@@ -2886,3 +2886,35 @@ set tips(P) {
     za pomocą prawego przycisku myszy.
   }
 }
+
+translate P StackTitle {Edit stack}
+translate P StackEdit {Edit stack}
+translate P StackChain {Chain}
+translate P StackWholeChain {Applied to the whole chain}
+translate P StackEvaluates {Evaluates as}
+translate P StackStep {Step}
+translate P StackOperator {Operator}
+translate P StackGroup {Group}
+translate P StackUngroup {Ungroup}
+translate P StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate P StackMatchInverted {Match inverted}
+translate P StackApply {Apply and re-run}
+translate P StackInvert {Invert}
+translate P StackInvertHint {complement of the result above}
+translate P StackRemoved {%s games removed}
+translate P StackRemove {Remove}
+translate P StackNone {Nothing is applied to the whole chain.}
+translate P StackNothing {Nothing to re-run.}
+translate P StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate P StackRerun {Re-runs %s of %s steps in %s databases.}
+translate P StackReplaying {Re-applying the stack}
+translate P StackReplayingBase {Re-applying the stack to %s}
+translate P StackReapplying {Re-applying step %s of %s: %s}
+translate P StackEarlier {… %s earlier}
+translate P StackInvertLine {invert that whole result}
+translate P StackRemoveLine {then remove %s games}
+translate P StackHeader {Header search}
+translate P StackPosition {Position}
+translate P StackCQL {CQL}
+translate P StackTags {Tags}
+translate P MergedRemoveFromFilter {Remove from filter}

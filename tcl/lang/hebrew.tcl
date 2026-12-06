@@ -2739,3 +2739,35 @@ set tips(V) {
     ניתן לעגן את Windows על ידי סימון הערך הרלוונטי בתפריט האפשרויות. ניתן לגרור ולשחרר כרטיסיות ממחברת אחת לאחרת ולפרוס אותן על ידי לחיצה ימנית על ווידג'ט הכרטיסיות.
   }
 }
+
+translate V StackTitle {Edit stack}
+translate V StackEdit {Edit stack}
+translate V StackChain {Chain}
+translate V StackWholeChain {Applied to the whole chain}
+translate V StackEvaluates {Evaluates as}
+translate V StackStep {Step}
+translate V StackOperator {Operator}
+translate V StackGroup {Group}
+translate V StackUngroup {Ungroup}
+translate V StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate V StackMatchInverted {Match inverted}
+translate V StackApply {Apply and re-run}
+translate V StackInvert {Invert}
+translate V StackInvertHint {complement of the result above}
+translate V StackRemoved {%s games removed}
+translate V StackRemove {Remove}
+translate V StackNone {Nothing is applied to the whole chain.}
+translate V StackNothing {Nothing to re-run.}
+translate V StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate V StackRerun {Re-runs %s of %s steps in %s databases.}
+translate V StackReplaying {Re-applying the stack}
+translate V StackReplayingBase {Re-applying the stack to %s}
+translate V StackReapplying {Re-applying step %s of %s: %s}
+translate V StackEarlier {… %s earlier}
+translate V StackInvertLine {invert that whole result}
+translate V StackRemoveLine {then remove %s games}
+translate V StackHeader {Header search}
+translate V StackPosition {Position}
+translate V StackCQL {CQL}
+translate V StackTags {Tags}
+translate V MergedRemoveFromFilter {Remove from filter}

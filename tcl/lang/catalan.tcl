@@ -2782,3 +2782,35 @@ set tips(K) {
     Windows es pot acoblar marcant l'entrada corresponent al menú d'opcions. Les pestanyes es poden arrossegar i deixar anar d'un quadern a un altre i disposar-les fent clic amb el botó dret al giny de la pestanya.
   }
 }
+
+translate K StackTitle {Edit stack}
+translate K StackEdit {Edit stack}
+translate K StackChain {Chain}
+translate K StackWholeChain {Applied to the whole chain}
+translate K StackEvaluates {Evaluates as}
+translate K StackStep {Step}
+translate K StackOperator {Operator}
+translate K StackGroup {Group}
+translate K StackUngroup {Ungroup}
+translate K StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate K StackMatchInverted {Match inverted}
+translate K StackApply {Apply and re-run}
+translate K StackInvert {Invert}
+translate K StackInvertHint {complement of the result above}
+translate K StackRemoved {%s games removed}
+translate K StackRemove {Remove}
+translate K StackNone {Nothing is applied to the whole chain.}
+translate K StackNothing {Nothing to re-run.}
+translate K StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate K StackRerun {Re-runs %s of %s steps in %s databases.}
+translate K StackReplaying {Re-applying the stack}
+translate K StackReplayingBase {Re-applying the stack to %s}
+translate K StackReapplying {Re-applying step %s of %s: %s}
+translate K StackEarlier {… %s earlier}
+translate K StackInvertLine {invert that whole result}
+translate K StackRemoveLine {then remove %s games}
+translate K StackHeader {Header search}
+translate K StackPosition {Position}
+translate K StackCQL {CQL}
+translate K StackTags {Tags}
+translate K MergedRemoveFromFilter {Remove from filter}

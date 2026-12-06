@@ -2738,3 +2738,35 @@ set tips(b) {
     বিকল্প মেনুতে প্রাসঙ্গিক এন্ট্রি চেক করে উইন্ডোজ ডক করা যেতে পারে। ট্যাবগুলিকে একটি নোটবুক থেকে অন্য নোটবুকে টেনে এনে ফেলে দেওয়া যেতে পারে এবং ট্যাব উইজেটে ডান ক্লিক করে বিন্যস্ত করা যেতে পারে।
   }
 }
+
+translate b StackTitle {Edit stack}
+translate b StackEdit {Edit stack}
+translate b StackChain {Chain}
+translate b StackWholeChain {Applied to the whole chain}
+translate b StackEvaluates {Evaluates as}
+translate b StackStep {Step}
+translate b StackOperator {Operator}
+translate b StackGroup {Group}
+translate b StackUngroup {Ungroup}
+translate b StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate b StackMatchInverted {Match inverted}
+translate b StackApply {Apply and re-run}
+translate b StackInvert {Invert}
+translate b StackInvertHint {complement of the result above}
+translate b StackRemoved {%s games removed}
+translate b StackRemove {Remove}
+translate b StackNone {Nothing is applied to the whole chain.}
+translate b StackNothing {Nothing to re-run.}
+translate b StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate b StackRerun {Re-runs %s of %s steps in %s databases.}
+translate b StackReplaying {Re-applying the stack}
+translate b StackReplayingBase {Re-applying the stack to %s}
+translate b StackReapplying {Re-applying step %s of %s: %s}
+translate b StackEarlier {… %s earlier}
+translate b StackInvertLine {invert that whole result}
+translate b StackRemoveLine {then remove %s games}
+translate b StackHeader {Header search}
+translate b StackPosition {Position}
+translate b StackCQL {CQL}
+translate b StackTags {Tags}
+translate b MergedRemoveFromFilter {Remove from filter}

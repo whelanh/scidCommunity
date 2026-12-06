@@ -2779,3 +2779,35 @@ set tips(J) {
     Виндовс се може усидрити тако што ћете проверити одговарајући унос у менију опција. Картице се могу превући и спустити из једне бележнице у другу и распоредити десним кликом на виџет картице.
   }
 }
+
+translate J StackTitle {Edit stack}
+translate J StackEdit {Edit stack}
+translate J StackChain {Chain}
+translate J StackWholeChain {Applied to the whole chain}
+translate J StackEvaluates {Evaluates as}
+translate J StackStep {Step}
+translate J StackOperator {Operator}
+translate J StackGroup {Group}
+translate J StackUngroup {Ungroup}
+translate J StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate J StackMatchInverted {Match inverted}
+translate J StackApply {Apply and re-run}
+translate J StackInvert {Invert}
+translate J StackInvertHint {complement of the result above}
+translate J StackRemoved {%s games removed}
+translate J StackRemove {Remove}
+translate J StackNone {Nothing is applied to the whole chain.}
+translate J StackNothing {Nothing to re-run.}
+translate J StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate J StackRerun {Re-runs %s of %s steps in %s databases.}
+translate J StackReplaying {Re-applying the stack}
+translate J StackReplayingBase {Re-applying the stack to %s}
+translate J StackReapplying {Re-applying step %s of %s: %s}
+translate J StackEarlier {… %s earlier}
+translate J StackInvertLine {invert that whole result}
+translate J StackRemoveLine {then remove %s games}
+translate J StackHeader {Header search}
+translate J StackPosition {Position}
+translate J StackCQL {CQL}
+translate J StackTags {Tags}
+translate J MergedRemoveFromFilter {Remove from filter}

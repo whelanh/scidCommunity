@@ -2791,3 +2791,35 @@ set tips(U) {
     Windows voidaan telakoida tarkistamalla vastaava merkintä asetusvalikosta. Välilehtiä voidaan vetää ja pudottaa yhdestä muistikirjasta toiseen ja asetella napsauttamalla hiiren kakkospainikkeella välilehtiwidgetiä.
   }
 }
+
+translate U StackTitle {Edit stack}
+translate U StackEdit {Edit stack}
+translate U StackChain {Chain}
+translate U StackWholeChain {Applied to the whole chain}
+translate U StackEvaluates {Evaluates as}
+translate U StackStep {Step}
+translate U StackOperator {Operator}
+translate U StackGroup {Group}
+translate U StackUngroup {Ungroup}
+translate U StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate U StackMatchInverted {Match inverted}
+translate U StackApply {Apply and re-run}
+translate U StackInvert {Invert}
+translate U StackInvertHint {complement of the result above}
+translate U StackRemoved {%s games removed}
+translate U StackRemove {Remove}
+translate U StackNone {Nothing is applied to the whole chain.}
+translate U StackNothing {Nothing to re-run.}
+translate U StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate U StackRerun {Re-runs %s of %s steps in %s databases.}
+translate U StackReplaying {Re-applying the stack}
+translate U StackReplayingBase {Re-applying the stack to %s}
+translate U StackReapplying {Re-applying step %s of %s: %s}
+translate U StackEarlier {… %s earlier}
+translate U StackInvertLine {invert that whole result}
+translate U StackRemoveLine {then remove %s games}
+translate U StackHeader {Header search}
+translate U StackPosition {Position}
+translate U StackCQL {CQL}
+translate U StackTags {Tags}
+translate U MergedRemoveFromFilter {Remove from filter}

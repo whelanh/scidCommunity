@@ -3508,3 +3508,34 @@ translate Y MergedStaleDatabase {A database in this list was closed. Search agai
 translate Y MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate Y SearchSetName {View %s · %s}
+translate Y StackTitle {Edit stack}
+translate Y StackEdit {Edit stack}
+translate Y StackChain {Chain}
+translate Y StackWholeChain {Applied to the whole chain}
+translate Y StackEvaluates {Evaluates as}
+translate Y StackStep {Step}
+translate Y StackOperator {Operator}
+translate Y StackGroup {Group}
+translate Y StackUngroup {Ungroup}
+translate Y StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate Y StackMatchInverted {Match inverted}
+translate Y StackApply {Apply and re-run}
+translate Y StackInvert {Invert}
+translate Y StackInvertHint {complement of the result above}
+translate Y StackRemoved {%s games removed}
+translate Y StackRemove {Remove}
+translate Y StackNone {Nothing is applied to the whole chain.}
+translate Y StackNothing {Nothing to re-run.}
+translate Y StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate Y StackRerun {Re-runs %s of %s steps in %s databases.}
+translate Y StackReplaying {Re-applying the stack}
+translate Y StackReplayingBase {Re-applying the stack to %s}
+translate Y StackReapplying {Re-applying step %s of %s: %s}
+translate Y StackEarlier {… %s earlier}
+translate Y StackInvertLine {invert that whole result}
+translate Y StackRemoveLine {then remove %s games}
+translate Y StackHeader {Header search}
+translate Y StackPosition {Position}
+translate Y StackCQL {CQL}
+translate Y StackTags {Tags}
+translate Y MergedRemoveFromFilter {Remove from filter}

@@ -2738,3 +2738,35 @@ set tips(h) {
     विकल्प मेनू में संबंधित प्रविष्टि की जाँच करके विंडोज़ को डॉक किया जा सकता है। टैब को एक नोटबुक से दूसरे नोटबुक में खींचा और छोड़ा जा सकता है और टैब विजेट पर राइट क्लिक करके लेआउट किया जा सकता है।
   }
 }
+
+translate h StackTitle {Edit stack}
+translate h StackEdit {Edit stack}
+translate h StackChain {Chain}
+translate h StackWholeChain {Applied to the whole chain}
+translate h StackEvaluates {Evaluates as}
+translate h StackStep {Step}
+translate h StackOperator {Operator}
+translate h StackGroup {Group}
+translate h StackUngroup {Ungroup}
+translate h StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate h StackMatchInverted {Match inverted}
+translate h StackApply {Apply and re-run}
+translate h StackInvert {Invert}
+translate h StackInvertHint {complement of the result above}
+translate h StackRemoved {%s games removed}
+translate h StackRemove {Remove}
+translate h StackNone {Nothing is applied to the whole chain.}
+translate h StackNothing {Nothing to re-run.}
+translate h StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate h StackRerun {Re-runs %s of %s steps in %s databases.}
+translate h StackReplaying {Re-applying the stack}
+translate h StackReplayingBase {Re-applying the stack to %s}
+translate h StackReapplying {Re-applying step %s of %s: %s}
+translate h StackEarlier {… %s earlier}
+translate h StackInvertLine {invert that whole result}
+translate h StackRemoveLine {then remove %s games}
+translate h StackHeader {Header search}
+translate h StackPosition {Position}
+translate h StackCQL {CQL}
+translate h StackTags {Tags}
+translate h MergedRemoveFromFilter {Remove from filter}

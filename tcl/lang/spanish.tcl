@@ -2813,3 +2813,35 @@ set tips(S) {
     Windows se puede acoplar marcando la entrada correspondiente en el menú de opciones. Las pestañas se pueden arrastrar y soltar de un cuaderno a otro y diseñar haciendo clic derecho en el widget de pestaña.
   }
 }
+
+translate S StackTitle {Edit stack}
+translate S StackEdit {Edit stack}
+translate S StackChain {Chain}
+translate S StackWholeChain {Applied to the whole chain}
+translate S StackEvaluates {Evaluates as}
+translate S StackStep {Step}
+translate S StackOperator {Operator}
+translate S StackGroup {Group}
+translate S StackUngroup {Ungroup}
+translate S StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate S StackMatchInverted {Match inverted}
+translate S StackApply {Apply and re-run}
+translate S StackInvert {Invert}
+translate S StackInvertHint {complement of the result above}
+translate S StackRemoved {%s games removed}
+translate S StackRemove {Remove}
+translate S StackNone {Nothing is applied to the whole chain.}
+translate S StackNothing {Nothing to re-run.}
+translate S StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate S StackRerun {Re-runs %s of %s steps in %s databases.}
+translate S StackReplaying {Re-applying the stack}
+translate S StackReplayingBase {Re-applying the stack to %s}
+translate S StackReapplying {Re-applying step %s of %s: %s}
+translate S StackEarlier {… %s earlier}
+translate S StackInvertLine {invert that whole result}
+translate S StackRemoveLine {then remove %s games}
+translate S StackHeader {Header search}
+translate S StackPosition {Position}
+translate S StackCQL {CQL}
+translate S StackTags {Tags}
+translate S MergedRemoveFromFilter {Remove from filter}

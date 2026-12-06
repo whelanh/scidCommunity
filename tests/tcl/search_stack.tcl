@@ -1,0 +1,275 @@
+# Run with ./scidCommunity tests/tcl/search_stack.tcl
+#   or xvfb-run -a ./scidCommunity tests/tcl/search_stack.tcl
+#
+# search_stack.tcl -- the stack a set's view shows: what an edit re-runs.
+#
+# The databases are real and so are the searches: every count below is a filter
+# the backend produced, and the number of searches a change ran is counted at
+# the seam the replay uses (::search::search_one_). A check that says a change
+# was free does not take the code's word for it - it counts.
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+source [file join $root tcl start.tcl]
+set ::autoLoadBases {}
+
+set ::checks 0
+proc check {label got expected} {
+    incr ::checks
+    if {$got ne $expected} { error "$label: expected '$expected', got '$got'" }
+    puts "  ok   $label"
+}
+proc checkTrue {label cond {detail ""}} {
+    incr ::checks
+    if {!$cond} {
+        if {$detail eq {}} { error $label }
+        error "$label -- $detail"
+    }
+    puts "  ok   $label"
+}
+
+# A search is counted, not assumed. The wrapper records the operation of every
+# pass so a check can say WHICH step re-ran.
+rename ::search::search_one_ ::search::search_one_real
+set ::searches {}
+proc ::search::search_one_ {args} {
+    lappend ::searches [lindex $args 4]
+    return [::search::search_one_real {*}$args]
+}
+proc resetSearches {} { set ::searches {} }
+proc searchedSteps {} { return $::searches }
+
+# ------------------------------------------------------------------ fixture --
+set fixtures [file normalize [file join [pwd] "stack-fixture-[pid]"]]
+file mkdir $fixtures
+rename exit _exit_
+proc exit {{code 0}} {
+    global fixtures
+    catch { file delete -force $fixtures }
+    _exit_ $code
+}
+
+set pgn [file join $fixtures games.pgn]
+set fh [open $pgn w]
+set n 0
+foreach moves {
+    {1. e4 e5 2. Nf3 Nc6}
+    {1. d4 d5 2. c4 e6}
+    {1. e4 e5 2. Bc4 Nf6}
+    {1. d4 d5 2. c4 c6}
+    {1. e4 e5 2. Nc3 Nf6}
+} {
+    incr n
+    puts $fh "\[Event \"Stack $n\"\]\n\[Site \"Nowhere\"\]\n\[Date \"2024.01.0$n\"\]\n\[Round \"$n\"\]"
+    puts $fh "\[White \"W$n\"\]\n\[Black \"B$n\"\]\n\[Result \"1-0\"\]\n"
+    puts $fh "$moves 1-0\n"
+}
+close $fh
+
+set db [sc_base create MEMORY stack_games]
+sc_base switch $db
+sc_base import $db $pgn
+check "the database holds the five games" [sc_base numGames $db] 5
+sc_filter reset $db dbfilter full
+
+# The steps, as a search window records them: {kind options hack invert native}.
+set SA [list moves {e4} wb 0]
+set SB [list moves {Bc4} wb 0]
+set SC [list moves {d4} wb 0]
+set SD [list moves {Nf6} wb 0]
+
+proc stepNode {op options {inverted 0}} {
+    # A step is {filter-op options hack invert native}; the element's operator
+    # and its ¬ are its own, and the replay takes the operator from them.
+    return [::stack::Step $op [list $op $options {} $inverted 0] $inverted]
+}
+
+# A set whose chain is `nodes` and whose tail is `tail`, replayed from the
+# content. This is the path a view takes when its stack is edited.
+proc makeSet {db nodes {tail {}}} {
+    set f [sc_filter new $db]
+    sc_filter copy $db $f dbfilter
+    set id [::searchsets::Create [list [list $db $f]]]
+    ::searchsets::SetStack $id $nodes $tail
+    ::stack::ApplyEdits $id $nodes $tail 1
+    return $id
+}
+proc countOf {id} { return [::searchsets::Games $id] }
+proc stackOf {id} { return [::searchsets::Stack $id] }
+
+# ------------------------------------------------------------------- basics --
+puts "\n== a chain is drawn with its operators and evaluated left to right =="
+set s1 [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+check "A and B is the one game they share" [countOf $s1] 1
+set s2 [makeSet $db [list [stepNode "" $SA] [stepNode or $SB]]]
+check "A or B is A, B being inside it" [countOf $s2] 3
+::searchsets::Close $s1
+::searchsets::Close $s2
+
+puts "\n== removing the tip is free =="
+# A AND B, then remove B: the level under B is the filter A left, still held.
+set s3 [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+resetSearches
+::stack::ApplyEdits $s3 [list [stepNode "" $SA]] {}
+check "the tip is gone and A is the result" [countOf $s3] 3
+check "no search ran to drop it" [llength [searchedSteps]] 0
+::searchsets::Close $s3
+
+puts "\n== removing a middle step re-runs the tail from it =="
+# A AND B AND C: dropping B must replay C, not A and not B.
+set s4 [makeSet $db [list [stepNode "" $SA] [stepNode and $SB] [stepNode and $SC]]]
+check "the whole chain holds nothing" [countOf $s4] 0
+resetSearches
+::stack::ApplyEdits $s4 [list [stepNode "" $SA] [stepNode and $SC]] {}
+check "A and C is the answer" [countOf $s4] 0
+check "exactly one search ran" [llength [searchedSteps]] 1
+check "and it was C" [lindex [searchedSteps] 0] "moves d4 wb 0"
+::searchsets::Close $s4
+
+puts "\n== flipping an operator re-runs from that step =="
+set s5 [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+check "A and B holds one game" [countOf $s5] 1
+resetSearches
+set flipped [list [stepNode "" $SA] [stepNode or $SB]]
+::stack::ApplyEdits $s5 $flipped {}
+check "A or B holds A's three games" [countOf $s5] 3
+check "only the flipped step ran" [llength [searchedSteps]] 1
+
+puts "\n== a group is brackets, and grouping changes the meaning =="
+# A AND (B OR C) is not (A AND B) OR C: the group is evaluated as a unit.
+set plain [list [stepNode "" $SA] [stepNode and $SB] [stepNode or $SC]]
+set s6 [makeSet $db $plain]
+check "the flat chain is (A and B) or C" [countOf $s6] 3
+set grouped [list [stepNode "" $SA] [::stack::Group [list [stepNode and $SB] [stepNode or $SC]]]]
+checkTrue "the grouping is accepted" \
+    [expr {[lindex [::stack::GroupAt $plain {1 2}] 1] == 1}]
+set made [lindex [::stack::GroupAt $plain {1 2}] 0]
+check "the grouped stack is what was drawn" $made $grouped
+resetSearches
+::stack::ApplyEdits $s6 $grouped {}
+check "A and (B or C) is A's game that B or C covers" [countOf $s6] 1
+check "the replay started at B, inside the group" [llength [searchedSteps]] 2
+check "the expression shows the bracket" \
+    [expr {[string first "(" [::stack::Expr $grouped]] >= 0}] 1
+checkTrue "and it is a different expression from the flat one" \
+    [expr {[::stack::Expr $grouped] ne [::stack::Expr $plain]}]
+
+puts "\n== ungrouping flattens, and the expression says so before Apply =="
+set flattened [lindex [::stack::UngroupAt $grouped {1}] 0]
+check "the flattened stack is the chain without brackets" $flattened $plain
+check "the flattened expression is the flat one" [::stack::Expr $flattened] [::stack::Expr $plain]
+resetSearches
+::stack::ApplyEdits $s6 $flattened {}
+check "flattening brings the third game back" [countOf $s6] 3
+check "re-running the flattened chain ran B and C" [llength [searchedSteps]] 2
+::searchsets::Close $s6
+
+puts "\n== an OR step at the top runs as AND, and keeps its OR =="
+# The first element carries no operator: it is ANDed with the set's content.
+# Moving it down restores the operator it was given.
+set top [list [stepNode or $SB] [stepNode and $SA]]
+set s7 [makeSet $db $top]
+check "an OR step at the top is ANDed, so the chain is B and A" [countOf $s7] 1
+check "its stored operator is still OR" [::stack::Op [lindex [stackOf $s7] 0]] or
+set moved [::stack::Move $top {0} {} 1]
+check "the element carries its OR down" [::stack::Op [lindex $moved 1]] or
+check "the OR now joins it with A" [::stack::JoinOp [lindex $moved 1]] or
+::stack::ApplyEdits $s7 $moved {}
+check "A or B is A's three games" [countOf $s7] 3
+::searchsets::Close $s7
+
+puts "\n== a step's own invert rides with it =="
+set s8 [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+check "A and B is one game" [countOf $s8] 1
+set inverted [list [stepNode "" $SA] [stepNode and $SB 1]]
+resetSearches
+::stack::ApplyEdits $s8 $inverted {}
+check "A and not B is A's games that are not B" [countOf $s8] 2
+check "the inverted step is what ran" [llength [searchedSteps]] 1
+set chipText ""
+foreach token [::merged::StripTokens $s8] {
+    if {[string first "\u00ac" [lindex $token 1]] == 0} { set chipText [lindex $token 1] }
+}
+check "the chip marks it" [expr {$chipText ne ""}] 1
+::searchsets::Close $s8
+
+puts "\n== the tail Invert complements the whole chain =="
+set s9 [makeSet $db [list [stepNode "" $SA]]]
+check "A holds three games" [countOf $s9] 3
+set tail [::stack::ToggleInvert {}]
+check "the toggle adds the complement" $tail {invert}
+::stack::ApplyEdits $s9 [list [stepNode "" $SA]] $tail [expr {1}]
+check "inverted, it holds the other two" [countOf $s9] 2
+# The toggle takes it off again, and the result is rebuilt from the chain.
+set off [::stack::ToggleInvert $tail]
+check "the toggle takes it off" $off {}
+::stack::ApplyEdits $s9 [list [stepNode "" $SA]] $off [expr {1}]
+check "and the three come back" [countOf $s9] 3
+::searchsets::Close $s9
+
+puts "\n== Exclude is a tail step that removes games =="
+set s10 [makeSet $db [list [stepNode "" $SA]]]
+# The games A holds, one by one, removed from the result.
+set removed {}
+foreach gnum {1 3 5} {
+    if {[sc_filter count $db dbfilter] > 0} { lappend removed [list $db $gnum] }
+}
+set tail [::stack::AddRemoved {} $removed]
+check "the tail names the games it removes" [llength [::stack::TailRemoved $tail]] 3
+::stack::ApplyEdits $s10 [list [stepNode "" $SA]] $tail [expr {1}]
+check "removing three of A's games leaves none" [countOf $s10] 0
+::searchsets::Close $s10
+
+puts "\n== a tail step cannot be grouped or reordered =="
+set chain [list [stepNode "" $SA] [stepNode and $SB]]
+set pastEnd [list [::stack::Count $chain]]
+check "a path past the chain names no node" [::stack::Get $chain $pastEnd] ""
+check "so it cannot be grouped" [lindex [::stack::GroupAt $chain [list {0} $pastEnd]] 1] 0
+check "nor replaced" [::stack::Replace $chain $pastEnd [stepNode and $SB]] $chain
+check "nor moved into the chain" [::stack::Move $chain $pastEnd {} 0] ""
+checkTrue "a group only wraps siblings that follow each other" \
+    [expr {[lindex [::stack::GroupAt $chain {0 999}] 1] == 0}]
+
+puts "\n== a fork keeps its recipe when the parent view closes =="
+set sParent [makeSet $db [list [stepNode "" $SA]]]
+set fchild [sc_filter new $db]
+sc_filter copy $db $fchild dbfilter
+set child [::searchsets::Create [list [list $db $fchild]] {} $sParent [list and $SB {} 0 0]]
+check "the fork carries the parent's chain and its own step" [llength [stackOf $child]] 2
+::searchsets::Close $sParent
+check "the set the fork was made from is closed" \
+    [expr {[dict exists [::searchsets::Get $sParent] sources] ? 1 : 0}] 0
+resetSearches
+::stack::ApplyEdits $child [stackOf $child] [::searchsets::Tail $child] 1
+check "and the fork still replays to the games A and B share" [countOf $child] 1
+checkTrue "it ran the chain to get there" [expr {[llength [searchedSteps]] >= 1}]
+::searchsets::Close $child
+
+puts "\n== a board step searches the position it records =="
+# A board search reads the position off the main window when it runs. A view
+# that replays the step later must find what the step found, so the position
+# goes into the step and the backend searches that instead of the board the
+# window happens to show.
+proc boardCount {db options} {
+    set f [sc_filter new $db]
+    sc_filter reset $db $f full
+    sc_filter search $db $f {*}$options -filter and
+    set n [sc_filter count $db $f]
+    sc_filter release $db $f
+    return $n
+}
+sc_game load 1
+sc_move ply 2
+set optsAfterE5 [lindex [::search::boardOptions] 0]
+check "the step names the position it was made on" \
+    [expr {[llength $optsAfterE5] == 5 && [lindex $optsAfterE5 4] ne ""}] 1
+check "searching the position after 1...e5 finds the three games that reach it" \
+    [boardCount $db $optsAfterE5] 3
+sc_game load 3
+sc_move ply 4
+check "the same step, replayed from another game, still finds those three" \
+    [boardCount $db $optsAfterE5] 3
+set optsHere [lindex [::search::boardOptions] 0]
+check "while a search made on this game finds only this game" \
+    [boardCount $db $optsHere] 1
+
+puts "\n$::checks checks, 0 failures"
+exit 0

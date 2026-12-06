@@ -2740,3 +2740,35 @@ set tips(F) {
     Les fenêtres peuvent être ancrées en cochant l'entrée correspondante dans le menu Options. Les onglets peuvent être glissés et déposés d'un bloc-notes à un autre et disposés en cliquant avec le bouton droit sur le widget d'onglets.
   }
 }
+
+translate F StackTitle {Edit stack}
+translate F StackEdit {Edit stack}
+translate F StackChain {Chain}
+translate F StackWholeChain {Applied to the whole chain}
+translate F StackEvaluates {Evaluates as}
+translate F StackStep {Step}
+translate F StackOperator {Operator}
+translate F StackGroup {Group}
+translate F StackUngroup {Ungroup}
+translate F StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate F StackMatchInverted {Match inverted}
+translate F StackApply {Apply and re-run}
+translate F StackInvert {Invert}
+translate F StackInvertHint {complement of the result above}
+translate F StackRemoved {%s games removed}
+translate F StackRemove {Remove}
+translate F StackNone {Nothing is applied to the whole chain.}
+translate F StackNothing {Nothing to re-run.}
+translate F StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate F StackRerun {Re-runs %s of %s steps in %s databases.}
+translate F StackReplaying {Re-applying the stack}
+translate F StackReplayingBase {Re-applying the stack to %s}
+translate F StackReapplying {Re-applying step %s of %s: %s}
+translate F StackEarlier {… %s earlier}
+translate F StackInvertLine {invert that whole result}
+translate F StackRemoveLine {then remove %s games}
+translate F StackHeader {Header search}
+translate F StackPosition {Position}
+translate F StackCQL {CQL}
+translate F StackTags {Tags}
+translate F MergedRemoveFromFilter {Remove from filter}

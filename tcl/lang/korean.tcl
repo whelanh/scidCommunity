@@ -2779,3 +2779,35 @@ set tips(k) {
     옵션 메뉴에서 해당 항목을 확인하여 Windows를 도킹할 수 있습니다. 탭은 한 노트북에서 다른 노트북으로 끌어서 놓을 수 있으며 탭 위젯을 마우스 오른쪽 버튼으로 클릭하여 배치할 수 있습니다.
   }
 }
+
+translate k StackTitle {Edit stack}
+translate k StackEdit {Edit stack}
+translate k StackChain {Chain}
+translate k StackWholeChain {Applied to the whole chain}
+translate k StackEvaluates {Evaluates as}
+translate k StackStep {Step}
+translate k StackOperator {Operator}
+translate k StackGroup {Group}
+translate k StackUngroup {Ungroup}
+translate k StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate k StackMatchInverted {Match inverted}
+translate k StackApply {Apply and re-run}
+translate k StackInvert {Invert}
+translate k StackInvertHint {complement of the result above}
+translate k StackRemoved {%s games removed}
+translate k StackRemove {Remove}
+translate k StackNone {Nothing is applied to the whole chain.}
+translate k StackNothing {Nothing to re-run.}
+translate k StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate k StackRerun {Re-runs %s of %s steps in %s databases.}
+translate k StackReplaying {Re-applying the stack}
+translate k StackReplayingBase {Re-applying the stack to %s}
+translate k StackReapplying {Re-applying step %s of %s: %s}
+translate k StackEarlier {… %s earlier}
+translate k StackInvertLine {invert that whole result}
+translate k StackRemoveLine {then remove %s games}
+translate k StackHeader {Header search}
+translate k StackPosition {Position}
+translate k StackCQL {CQL}
+translate k StackTags {Tags}
+translate k MergedRemoveFromFilter {Remove from filter}

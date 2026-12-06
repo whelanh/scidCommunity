@@ -676,6 +676,14 @@ proc ::search::adoptSet_ {w setId} {
 #   replaying a chain that starts in the middle would produce something the set
 #   does not hold, so the caller refuses instead.
 proc ::search::chainOf_ {setId} {
+  set rec [::searchsets::Get $setId]
+  if {$rec eq ""} { return "" }
+  # A set carries its chain: the steps, with their operators and brackets, in
+  # evaluation order. Old sets are walked through their parents.
+  set stack [::searchsets::Stack $setId]
+  if {[llength $stack]} {
+    return [lmap node [::stack::Leaves $stack] {::stack::StepOf $node}]
+  }
   set chain {}
   set id $setId
   set seen {}
@@ -684,7 +692,12 @@ proc ::search::chainOf_ {setId} {
     lappend seen $id
     set rec [::searchsets::Get $id]
     if {$rec eq ""} { return "" }
-    lappend chain [::searchsets::Step $id]
+    # A set made by something other than a search records no step. It is the
+    # starting point of the chain, not a step of it, so it contributes nothing:
+    # a chain counts the searches, and the caller replays them over the
+    # database's own filter.
+    set step [::searchsets::Step $id]
+    if {$step ne ""} { lappend chain $step }
     set id [dict get $rec parent]
   }
   # The walk climbs from the set to its oldest ancestor, so each step was
@@ -701,17 +714,18 @@ proc ::search::chainOf_ {setId} {
 #   search) contributes every game of the database, which is what an empty stack
 #   means.
 proc ::search::MemberFilter_ {setId base} {
-  set chain [::search::chainOf_ $setId]
-  if {$chain eq ""} {
+  set rec [::searchsets::Get $setId]
+  if {$rec eq ""} {
     tk_messageBox -parent . -icon warning -type ok -title [::tr MergedMembersAdd] \
         -message [::tr MergedChainGone]
     return ""
   }
-  set steps {}
-  foreach step $chain {
-    if {$step ne ""} { lappend steps $step }
-  }
-  if {![llength $steps]} {
+  set stack [::searchsets::Stack $setId]
+  set tail [::searchsets::Tail $setId]
+  # A set whose searches recorded no operation (made by something other than a
+  # search) contributes every game of the database, which is what an empty stack
+  # means.
+  if {![llength $stack] && ![llength $tail]} {
     set filter [sc_filter new $base]
     sc_filter reset $base $filter full
     return $filter
@@ -725,50 +739,18 @@ proc ::search::MemberFilter_ {setId base} {
   set w .progressWin
   set ::search::barWidget_($w) $w.f.c
   set ::search::barWidth_($w) 401
-  set cur dbfilter
-  set owned 0
-  set ok 1
-  set done 0
-  set failMsg ""
-  set failCode ""
+  set filter ""
   try {
-    foreach step $steps {
-      lassign $step sop options hack invert native
-      lassign [::search::search_one_ $w $base $cur $sop $options $hack $invert 1 $native] \
-          dest err res code
-      if {$err || $dest eq ""} {
-        # The step that failed still returned a filter when the search was
-        # stopped by the user: it is this replay's, and nothing else will give it
-        # back.
-        if {$dest ne ""} { catch { sc_filter release $base $dest } }
-        set failMsg $res
-        set failCode $code
-        set ok 0
-        break
-      }
-      # Each step started from a fresh filter, so the one it replaced is this
-      # replay's to give back.
-      if {$owned} { catch { sc_filter release $base $cur } }
-      set cur $dest
-      set owned 1
-    }
-    set done 1
+    set filter [::stack::Run $setId $base 1 $w]
+  } on error {msg opts} {
+    # A Stop leaves a partial filter behind: it is this replay's, not the set's.
+    set filter ""
   } finally {
-    # A search that raised leaves the replay's own filter behind; one that
-    # failed or finished is settled below.
-    if {!$done && $ok && $owned} { catch { sc_filter release $base $cur } }
     catch { unset ::search::barWidget_($w) }
     catch { unset ::search::barWidth_($w) }
     closeProgressWindow
   }
-  if {!$ok} {
-    if {$owned} { catch { sc_filter release $base $cur } }
-    # A stop is the reader's own doing; any other failure is told, or the
-    # database silently does not join.
-    if {$err && $failCode ne $::ERROR::UserCancel} { ERROR::MessageBox $failMsg }
-    return ""
-  }
-  return $cur
+  return $filter
 }
 
 # ::search::databaseName_ db

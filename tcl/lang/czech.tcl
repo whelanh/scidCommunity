@@ -2760,3 +2760,35 @@ set tips(C) {
     Windows lze ukotvit zaškrtnutím příslušné položky v nabídce možností. Karty lze přetahovat a pouštět z jednoho poznámkového bloku do druhého a rozkládat kliknutím pravým tlačítkem na widget karet.
   }
 }
+
+translate C StackTitle {Edit stack}
+translate C StackEdit {Edit stack}
+translate C StackChain {Chain}
+translate C StackWholeChain {Applied to the whole chain}
+translate C StackEvaluates {Evaluates as}
+translate C StackStep {Step}
+translate C StackOperator {Operator}
+translate C StackGroup {Group}
+translate C StackUngroup {Ungroup}
+translate C StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate C StackMatchInverted {Match inverted}
+translate C StackApply {Apply and re-run}
+translate C StackInvert {Invert}
+translate C StackInvertHint {complement of the result above}
+translate C StackRemoved {%s games removed}
+translate C StackRemove {Remove}
+translate C StackNone {Nothing is applied to the whole chain.}
+translate C StackNothing {Nothing to re-run.}
+translate C StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate C StackRerun {Re-runs %s of %s steps in %s databases.}
+translate C StackReplaying {Re-applying the stack}
+translate C StackReplayingBase {Re-applying the stack to %s}
+translate C StackReapplying {Re-applying step %s of %s: %s}
+translate C StackEarlier {… %s earlier}
+translate C StackInvertLine {invert that whole result}
+translate C StackRemoveLine {then remove %s games}
+translate C StackHeader {Header search}
+translate C StackPosition {Position}
+translate C StackCQL {CQL}
+translate C StackTags {Tags}
+translate C MergedRemoveFromFilter {Remove from filter}

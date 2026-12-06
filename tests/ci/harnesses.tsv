@@ -74,6 +74,7 @@ tk-dialogs	wish	tests/tcl/auto_comment_dialogs.tcl	Auto Comment dialogs
 tk-dialogs	wish	tests/tcl/base_switch_keys_tk.tcl	Base switch keys		
 tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles		
 tk-dialogs	wish	tests/tcl/searchsets_tk.tcl	Search sets tab		
+tk-dialogs	wish	tests/tcl/search_stack_tk.tcl	Stack strip and Edit stack dialog		
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog		
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog on a short display		800x480x24
 tk-dialogs	wish	tests/tcl/review_settings_dialog.tcl	Review Settings dialog		
@@ -129,6 +130,7 @@ startup-smoke	app	tests/tcl/dbselect.tcl	Database selector (model)
 startup-smoke	app	tests/tcl/mergedlist.tcl	Merged list (model)		
 startup-smoke	app	tests/tcl/setup_chess960.tcl	Set Up Start Board Chess960 number	
 startup-smoke	app	tests/tcl/merged_window.tcl	Merged list (window)		
+startup-smoke	app	tests/tcl/search_stack.tcl	Search stack (app)		
 startup-smoke	app	tests/tcl/board_image_scid.tcl	Board screenshot from real game data		
 startup-smoke	app	tests/tcl/ply_refresh_guards.tcl	Per-ply refresh skips unchanged work		
 startup-smoke	app	tests/tcl/theme_text_colors.tcl	Classic text widgets follow the theme		

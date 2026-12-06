@@ -2779,3 +2779,35 @@ set tips(g) {
     Windows може да бъде закачен чрез отметка на съответния запис в менюто с опции. Разделите могат да се плъзгат и пускат от един бележник в друг и да се оформят чрез щракване с десен бутон върху приспособлението за раздели.
   }
 }
+
+translate g StackTitle {Edit stack}
+translate g StackEdit {Edit stack}
+translate g StackChain {Chain}
+translate g StackWholeChain {Applied to the whole chain}
+translate g StackEvaluates {Evaluates as}
+translate g StackStep {Step}
+translate g StackOperator {Operator}
+translate g StackGroup {Group}
+translate g StackUngroup {Ungroup}
+translate g StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate g StackMatchInverted {Match inverted}
+translate g StackApply {Apply and re-run}
+translate g StackInvert {Invert}
+translate g StackInvertHint {complement of the result above}
+translate g StackRemoved {%s games removed}
+translate g StackRemove {Remove}
+translate g StackNone {Nothing is applied to the whole chain.}
+translate g StackNothing {Nothing to re-run.}
+translate g StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate g StackRerun {Re-runs %s of %s steps in %s databases.}
+translate g StackReplaying {Re-applying the stack}
+translate g StackReplayingBase {Re-applying the stack to %s}
+translate g StackReapplying {Re-applying step %s of %s: %s}
+translate g StackEarlier {… %s earlier}
+translate g StackInvertLine {invert that whole result}
+translate g StackRemoveLine {then remove %s games}
+translate g StackHeader {Header search}
+translate g StackPosition {Position}
+translate g StackCQL {CQL}
+translate g StackTags {Tags}
+translate g MergedRemoveFromFilter {Remove from filter}

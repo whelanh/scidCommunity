@@ -2762,3 +2762,35 @@ set tips(I) {
     È possibile agganciare Windows controllando la voce pertinente nel menu delle opzioni. Le schede possono essere trascinate e rilasciate da un taccuino all'altro e disposte facendo clic con il pulsante destro del mouse sul widget della scheda.
   }
 }
+
+translate I StackTitle {Edit stack}
+translate I StackEdit {Edit stack}
+translate I StackChain {Chain}
+translate I StackWholeChain {Applied to the whole chain}
+translate I StackEvaluates {Evaluates as}
+translate I StackStep {Step}
+translate I StackOperator {Operator}
+translate I StackGroup {Group}
+translate I StackUngroup {Ungroup}
+translate I StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate I StackMatchInverted {Match inverted}
+translate I StackApply {Apply and re-run}
+translate I StackInvert {Invert}
+translate I StackInvertHint {complement of the result above}
+translate I StackRemoved {%s games removed}
+translate I StackRemove {Remove}
+translate I StackNone {Nothing is applied to the whole chain.}
+translate I StackNothing {Nothing to re-run.}
+translate I StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate I StackRerun {Re-runs %s of %s steps in %s databases.}
+translate I StackReplaying {Re-applying the stack}
+translate I StackReplayingBase {Re-applying the stack to %s}
+translate I StackReapplying {Re-applying step %s of %s: %s}
+translate I StackEarlier {… %s earlier}
+translate I StackInvertLine {invert that whole result}
+translate I StackRemoveLine {then remove %s games}
+translate I StackHeader {Header search}
+translate I StackPosition {Position}
+translate I StackCQL {CQL}
+translate I StackTags {Tags}
+translate I MergedRemoveFromFilter {Remove from filter}

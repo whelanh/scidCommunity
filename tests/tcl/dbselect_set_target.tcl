@@ -99,7 +99,13 @@ check "the AND search made a child set" [expr {$child ne ""}]
 if {$child ne ""} {
     checkEq "its parent is the picked set" \
         [dict get [::searchsets::Get $child] parent] $setId
-    checkEq "its chain has both steps" [llength [::search::chainOf_ $child]] 2
+    # The refinement adds its step to the chain the picked set already had. The
+    # picked set here carries no step of its own - its databases hold different
+    # searches, so no one operation describes it - and a chain counts steps, not
+    # the sets behind them: the child's chain is the parent's plus this step.
+    checkEq "its chain is the picked set's chain plus the refinement" \
+        [llength [::search::chainOf_ $child]] \
+        [expr {[llength [::search::chainOf_ $setId]] + 1}]
     # One view, showing the new result: a refinement must not open a second
     # window beside the one the reader is looking at.
     set viewW [::merged::WinFor $child]

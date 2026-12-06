@@ -2766,3 +2766,35 @@ set tips(W) {
     Windows kan dockas genom att markera relevant post i alternativmenyn. Flikar kan dras och släppas från en anteckningsbok till en annan och läggas ut genom att högerklicka på flikwidgeten.
   }
 }
+
+translate W StackTitle {Edit stack}
+translate W StackEdit {Edit stack}
+translate W StackChain {Chain}
+translate W StackWholeChain {Applied to the whole chain}
+translate W StackEvaluates {Evaluates as}
+translate W StackStep {Step}
+translate W StackOperator {Operator}
+translate W StackGroup {Group}
+translate W StackUngroup {Ungroup}
+translate W StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate W StackMatchInverted {Match inverted}
+translate W StackApply {Apply and re-run}
+translate W StackInvert {Invert}
+translate W StackInvertHint {complement of the result above}
+translate W StackRemoved {%s games removed}
+translate W StackRemove {Remove}
+translate W StackNone {Nothing is applied to the whole chain.}
+translate W StackNothing {Nothing to re-run.}
+translate W StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate W StackRerun {Re-runs %s of %s steps in %s databases.}
+translate W StackReplaying {Re-applying the stack}
+translate W StackReplayingBase {Re-applying the stack to %s}
+translate W StackReapplying {Re-applying step %s of %s: %s}
+translate W StackEarlier {… %s earlier}
+translate W StackInvertLine {invert that whole result}
+translate W StackRemoveLine {then remove %s games}
+translate W StackHeader {Header search}
+translate W StackPosition {Position}
+translate W StackCQL {CQL}
+translate W StackTags {Tags}
+translate W MergedRemoveFromFilter {Remove from filter}

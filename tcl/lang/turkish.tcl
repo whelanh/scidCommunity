@@ -2742,3 +2742,35 @@ set tips(T) {
     Seçenek menüsündeki ilgili giriş kontrol edilerek Windows yerleştirilebilir. Sekmeler bir not defterinden diğerine sürüklenip bırakılabilir ve sekme widget'ına sağ tıklanarak düzenlenebilir.
   }
 }
+
+translate T StackTitle {Edit stack}
+translate T StackEdit {Edit stack}
+translate T StackChain {Chain}
+translate T StackWholeChain {Applied to the whole chain}
+translate T StackEvaluates {Evaluates as}
+translate T StackStep {Step}
+translate T StackOperator {Operator}
+translate T StackGroup {Group}
+translate T StackUngroup {Ungroup}
+translate T StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate T StackMatchInverted {Match inverted}
+translate T StackApply {Apply and re-run}
+translate T StackInvert {Invert}
+translate T StackInvertHint {complement of the result above}
+translate T StackRemoved {%s games removed}
+translate T StackRemove {Remove}
+translate T StackNone {Nothing is applied to the whole chain.}
+translate T StackNothing {Nothing to re-run.}
+translate T StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate T StackRerun {Re-runs %s of %s steps in %s databases.}
+translate T StackReplaying {Re-applying the stack}
+translate T StackReplayingBase {Re-applying the stack to %s}
+translate T StackReapplying {Re-applying step %s of %s: %s}
+translate T StackEarlier {… %s earlier}
+translate T StackInvertLine {invert that whole result}
+translate T StackRemoveLine {then remove %s games}
+translate T StackHeader {Header search}
+translate T StackPosition {Position}
+translate T StackCQL {CQL}
+translate T StackTags {Tags}
+translate T MergedRemoveFromFilter {Remove from filter}

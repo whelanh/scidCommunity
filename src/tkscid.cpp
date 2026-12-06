@@ -2219,10 +2219,16 @@ int sc_filter_old(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
           return UI_Result(ti, OK);
         }
 
-        if (argc == 10) {
-          const char *args[6] = {argv[3], argv[4], argv[9],
-                                 argv[5], argv[6], argv[7]};
-          return sc_search_board(ti, dbase, filter, 6, args);
+        if (argc == 10 || argc == 11) {
+          // A board search from a search window names the position it was made
+          // on, so replaying the step searches that position and not whatever
+          // the main window shows by then. Without it, the current position.
+          const bool withFen = (argc == 11);
+          const char *args[7] = {argv[3], argv[4],
+                                 withFen ? argv[10] : argv[9],
+                                 argv[5], argv[6], argv[7],
+                                 withFen ? argv[8] : nullptr};
+          return sc_search_board(ti, dbase, filter, withFen ? 7 : 6, args);
         }
       }
     }
@@ -9053,9 +9059,10 @@ int sc_search_board(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
   ASSERT(dbase != nullptr && filter != nullptr);
 
   const char *usageStr =
-      "Usage: sc_search board <filterOp> <searchType> <searchInVars> <flip>";
+      "Usage: sc_search board <filterOp> <searchType> <searchInVars> <flip> "
+      "[<fen>]";
 
-  if (argc != 6)
+  if (argc != 6 && argc != 7)
     return errorResult(ti, usageStr);
 
   filterOpT filterOp = strGetFilterOp(argv[2]);
@@ -9109,7 +9116,18 @@ int sc_search_board(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
   }
 
   Timer timer; // Start timing this search.
-  std::vector<Position> positions(1, *db->game->GetCurrentPos());
+  std::vector<Position> positions;
+  if (argc == 7) {
+    // A step a view replays names the position it was searched on. The main
+    // window may well show another one by the time the chain is replayed, and
+    // the answer has to stay what it was.
+    Position pos;
+    if (pos.ReadFromFEN(argv[6]) != OK)
+      return errorResult(ti, usageStr);
+    positions.push_back(pos);
+  } else {
+    positions.push_back(*db->game->GetCurrentPos());
+  }
   BoardSearchResult result = boardSearch(*dbase, candidates, positions,
                                          searchOptions, UI_CreateProgress(ti));
   if (result.status == BoardSearchStatus::Cancelled) {

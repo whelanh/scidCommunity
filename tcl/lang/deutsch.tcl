@@ -2810,3 +2810,35 @@ set tips(D) {
     Fenster können angedockt werden, indem der entsprechende Eintrag im Optionsmenü aktiviert wird. Registerkarten können per Drag-and-Drop von einem Notizbuch in ein anderes gezogen und durch Klicken mit der rechten Maustaste auf das Registerkarten-Widget angeordnet werden.
   }
 }
+
+translate D StackTitle {Edit stack}
+translate D StackEdit {Edit stack}
+translate D StackChain {Chain}
+translate D StackWholeChain {Applied to the whole chain}
+translate D StackEvaluates {Evaluates as}
+translate D StackStep {Step}
+translate D StackOperator {Operator}
+translate D StackGroup {Group}
+translate D StackUngroup {Ungroup}
+translate D StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate D StackMatchInverted {Match inverted}
+translate D StackApply {Apply and re-run}
+translate D StackInvert {Invert}
+translate D StackInvertHint {complement of the result above}
+translate D StackRemoved {%s games removed}
+translate D StackRemove {Remove}
+translate D StackNone {Nothing is applied to the whole chain.}
+translate D StackNothing {Nothing to re-run.}
+translate D StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate D StackRerun {Re-runs %s of %s steps in %s databases.}
+translate D StackReplaying {Re-applying the stack}
+translate D StackReplayingBase {Re-applying the stack to %s}
+translate D StackReapplying {Re-applying step %s of %s: %s}
+translate D StackEarlier {… %s earlier}
+translate D StackInvertLine {invert that whole result}
+translate D StackRemoveLine {then remove %s games}
+translate D StackHeader {Header search}
+translate D StackPosition {Position}
+translate D StackCQL {CQL}
+translate D StackTags {Tags}
+translate D MergedRemoveFromFilter {Remove from filter}

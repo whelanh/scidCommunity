@@ -2739,3 +2739,35 @@ set tips(Q) {
     Windows можна пристикувати, позначивши відповідний запис у меню параметрів. Вкладки можна перетягувати з одного блокнота в інший і розміщувати, клацнувши правою кнопкою миші віджет вкладки.
   }
 }
+
+translate Q StackTitle {Edit stack}
+translate Q StackEdit {Edit stack}
+translate Q StackChain {Chain}
+translate Q StackWholeChain {Applied to the whole chain}
+translate Q StackEvaluates {Evaluates as}
+translate Q StackStep {Step}
+translate Q StackOperator {Operator}
+translate Q StackGroup {Group}
+translate Q StackUngroup {Ungroup}
+translate Q StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate Q StackMatchInverted {Match inverted}
+translate Q StackApply {Apply and re-run}
+translate Q StackInvert {Invert}
+translate Q StackInvertHint {complement of the result above}
+translate Q StackRemoved {%s games removed}
+translate Q StackRemove {Remove}
+translate Q StackNone {Nothing is applied to the whole chain.}
+translate Q StackNothing {Nothing to re-run.}
+translate Q StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate Q StackRerun {Re-runs %s of %s steps in %s databases.}
+translate Q StackReplaying {Re-applying the stack}
+translate Q StackReplayingBase {Re-applying the stack to %s}
+translate Q StackReapplying {Re-applying step %s of %s: %s}
+translate Q StackEarlier {… %s earlier}
+translate Q StackInvertLine {invert that whole result}
+translate Q StackRemoveLine {then remove %s games}
+translate Q StackHeader {Header search}
+translate Q StackPosition {Position}
+translate Q StackCQL {CQL}
+translate Q StackTags {Tags}
+translate Q MergedRemoveFromFilter {Remove from filter}

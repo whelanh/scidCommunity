@@ -2761,3 +2761,35 @@ set tips(H) {
     A Windows az opciómenü megfelelő bejegyzésének ellenőrzésével dokkolható. A lapok áthúzhatók egyik jegyzetfüzetből a másikba, és a fül widgetre való jobb kattintással elhelyezhetők.
   }
 }
+
+translate H StackTitle {Edit stack}
+translate H StackEdit {Edit stack}
+translate H StackChain {Chain}
+translate H StackWholeChain {Applied to the whole chain}
+translate H StackEvaluates {Evaluates as}
+translate H StackStep {Step}
+translate H StackOperator {Operator}
+translate H StackGroup {Group}
+translate H StackUngroup {Ungroup}
+translate H StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate H StackMatchInverted {Match inverted}
+translate H StackApply {Apply and re-run}
+translate H StackInvert {Invert}
+translate H StackInvertHint {complement of the result above}
+translate H StackRemoved {%s games removed}
+translate H StackRemove {Remove}
+translate H StackNone {Nothing is applied to the whole chain.}
+translate H StackNothing {Nothing to re-run.}
+translate H StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate H StackRerun {Re-runs %s of %s steps in %s databases.}
+translate H StackReplaying {Re-applying the stack}
+translate H StackReplayingBase {Re-applying the stack to %s}
+translate H StackReapplying {Re-applying step %s of %s: %s}
+translate H StackEarlier {… %s earlier}
+translate H StackInvertLine {invert that whole result}
+translate H StackRemoveLine {then remove %s games}
+translate H StackHeader {Header search}
+translate H StackPosition {Position}
+translate H StackCQL {CQL}
+translate H StackTags {Tags}
+translate H MergedRemoveFromFilter {Remove from filter}

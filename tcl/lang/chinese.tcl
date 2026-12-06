@@ -2716,3 +2716,35 @@ set tips(M) {
     通过检查选项菜单中的相关条目可以停靠 Windows。可以将选项卡从一个笔记本拖放到另一个笔记本上，并通过右键单击选项卡小部件来布局。
   }
 }
+
+translate M StackTitle {Edit stack}
+translate M StackEdit {Edit stack}
+translate M StackChain {Chain}
+translate M StackWholeChain {Applied to the whole chain}
+translate M StackEvaluates {Evaluates as}
+translate M StackStep {Step}
+translate M StackOperator {Operator}
+translate M StackGroup {Group}
+translate M StackUngroup {Ungroup}
+translate M StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate M StackMatchInverted {Match inverted}
+translate M StackApply {Apply and re-run}
+translate M StackInvert {Invert}
+translate M StackInvertHint {complement of the result above}
+translate M StackRemoved {%s games removed}
+translate M StackRemove {Remove}
+translate M StackNone {Nothing is applied to the whole chain.}
+translate M StackNothing {Nothing to re-run.}
+translate M StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate M StackRerun {Re-runs %s of %s steps in %s databases.}
+translate M StackReplaying {Re-applying the stack}
+translate M StackReplayingBase {Re-applying the stack to %s}
+translate M StackReapplying {Re-applying step %s of %s: %s}
+translate M StackEarlier {… %s earlier}
+translate M StackInvertLine {invert that whole result}
+translate M StackRemoveLine {then remove %s games}
+translate M StackHeader {Header search}
+translate M StackPosition {Position}
+translate M StackCQL {CQL}
+translate M StackTags {Tags}
+translate M MergedRemoveFromFilter {Remove from filter}

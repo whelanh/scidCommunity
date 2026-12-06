@@ -2779,3 +2779,35 @@ set tips(A) {
     オプション メニューの該当するエントリをチェックすると、Windows をドッキングできます。タブは、あるノートブックから別のノートブックにドラッグ アンド ドロップでき、タブ ウィジェットを右クリックしてレイアウトできます。
   }
 }
+
+translate A StackTitle {Edit stack}
+translate A StackEdit {Edit stack}
+translate A StackChain {Chain}
+translate A StackWholeChain {Applied to the whole chain}
+translate A StackEvaluates {Evaluates as}
+translate A StackStep {Step}
+translate A StackOperator {Operator}
+translate A StackGroup {Group}
+translate A StackUngroup {Ungroup}
+translate A StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate A StackMatchInverted {Match inverted}
+translate A StackApply {Apply and re-run}
+translate A StackInvert {Invert}
+translate A StackInvertHint {complement of the result above}
+translate A StackRemoved {%s games removed}
+translate A StackRemove {Remove}
+translate A StackNone {Nothing is applied to the whole chain.}
+translate A StackNothing {Nothing to re-run.}
+translate A StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate A StackRerun {Re-runs %s of %s steps in %s databases.}
+translate A StackReplaying {Re-applying the stack}
+translate A StackReplayingBase {Re-applying the stack to %s}
+translate A StackReapplying {Re-applying step %s of %s: %s}
+translate A StackEarlier {… %s earlier}
+translate A StackInvertLine {invert that whole result}
+translate A StackRemoveLine {then remove %s games}
+translate A StackHeader {Header search}
+translate A StackPosition {Position}
+translate A StackCQL {CQL}
+translate A StackTags {Tags}
+translate A MergedRemoveFromFilter {Remove from filter}

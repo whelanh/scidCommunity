@@ -2762,3 +2762,35 @@ set tips(R) {
     Windows можно закрепить, отметив соответствующий пункт в меню параметров. Вкладки можно перетаскивать из одного блокнота в другой и размещать их, щелкнув правой кнопкой мыши виджет вкладок.
   }
 }
+
+translate R StackTitle {Edit stack}
+translate R StackEdit {Edit stack}
+translate R StackChain {Chain}
+translate R StackWholeChain {Applied to the whole chain}
+translate R StackEvaluates {Evaluates as}
+translate R StackStep {Step}
+translate R StackOperator {Operator}
+translate R StackGroup {Group}
+translate R StackUngroup {Ungroup}
+translate R StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate R StackMatchInverted {Match inverted}
+translate R StackApply {Apply and re-run}
+translate R StackInvert {Invert}
+translate R StackInvertHint {complement of the result above}
+translate R StackRemoved {%s games removed}
+translate R StackRemove {Remove}
+translate R StackNone {Nothing is applied to the whole chain.}
+translate R StackNothing {Nothing to re-run.}
+translate R StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate R StackRerun {Re-runs %s of %s steps in %s databases.}
+translate R StackReplaying {Re-applying the stack}
+translate R StackReplayingBase {Re-applying the stack to %s}
+translate R StackReapplying {Re-applying step %s of %s: %s}
+translate R StackEarlier {… %s earlier}
+translate R StackInvertLine {invert that whole result}
+translate R StackRemoveLine {then remove %s games}
+translate R StackHeader {Header search}
+translate R StackPosition {Position}
+translate R StackCQL {CQL}
+translate R StackTags {Tags}
+translate R MergedRemoveFromFilter {Remove from filter}

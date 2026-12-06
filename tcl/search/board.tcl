@@ -391,10 +391,22 @@ proc ::search::boardOptions {{cmd ""}} {
 		return
 	}
 
+	# The three choices belong to the Board window, which may not have been
+	# built yet: a caller with no window searches exact, main line, colours as
+	# they are.
+	if {![info exists ::search::boardOptType_]} { ::search::boardOptions reset }
+
 	set options {board}
 	lappend options $::search::boardOptType_
 	lappend options $::search::boardOptInVars_
 	lappend options $::search::boardOptIgnoreCol_
+	# The position this search is made on, recorded with the step so that a
+	# view replaying it searches the same position even after the main window
+	# has moved on to another game. Empty when no game is loaded: the backend
+	# then falls back to the current position.
+	set fen ""
+	catch { set fen [sc_pos fen] }
+	lappend options $fen
 	return [list $options]
 }
 
