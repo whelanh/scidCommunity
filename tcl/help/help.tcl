@@ -1186,13 +1186,15 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <img help_edit-stack>
   </p>
   <p>
-  Drag a search to move it; select two next to each other and press
-  <b>Group</b> to put brackets around them, or <b>Ungroup</b> to take the
-  brackets off. <b>Operator</b> gives the selected search its AND or OR, and
-  <b>¬ Match inverted</b> turns its own match around. <b>Evaluates as</b>
-  shows the chain read as one expression, then what pressing <b>Apply and
-  re-run</b> would search again: the last search alone costs nothing to remove,
-  and any other change re-runs from the point that changed.
+  A search is selected with a click. <b>Operator</b> then gives the selection
+  its AND or OR and <b>¬ Match inverted</b> turns its own match around, while
+  <b>Remove</b> or the Delete key takes it out of the chain; the arrows move it
+  a place up or down among the searches it stands with, which is what dragging
+  it does. Select two searches next to each other and press <b>Group</b> to put
+  brackets around them, or <b>Ungroup</b> to take the brackets off.
+  <b>Evaluates as</b> shows the chain read as one expression, then what pressing
+  <b>Apply and re-run</b> would search again: the last search alone costs
+  nothing to remove, and any other change re-runs from the point that changed.
   </p>
 
   <h3><name AllDatabases>Choosing the databases to search</name></h3>

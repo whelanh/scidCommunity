@@ -132,10 +132,10 @@ frame .w.strip
 pack .w.strip -fill x -side top
 button .w.strip.edit -text "Edit stack..."
 pack .w.strip.edit -side right -padx 6 -pady 2
-label .w.strip.more -text "" -bd 1 -relief solid -padx 6 -pady 1
+canvas .w.strip.rows -height 26 -highlightthickness 0 -borderwidth 0
+pack .w.strip.rows -side left -fill x -expand 1 -padx {0 2}
 dict set ::merged::views $setId .w
 bind .w.strip <Configure> [list ::merged::FitStrip .w]
-bind .w.strip.more <Button-1> [list ::merged::EditStack .w]
 
 puts "\n== a chain longer than the line keeps its tail and counts the rest =="
 update
@@ -145,20 +145,24 @@ set strip .w.strip
 set tokens $::merged::strip(.w)
 set chips 0
 foreach token $tokens {
-    if {[lindex $token 1] eq "chip"} { incr chips }
+    if {[lindex $token 0] eq "step"} { incr chips }
 }
 checkEq "every step has a chip" $chips 6
-checkEq "the strip has the step's label" \
-    [[lindex $tokens 0 0] cget -text] "Moves: e4 e5"
+checkEq "the strip has the step's label" [lindex $tokens 0 1] "Moves: e4 e5"
+set cv $strip.rows
 check "the tail of the chain is on screen" \
-    [expr {[winfo ismapped [lindex $tokens end 0]]}] 1
+    [expr {[llength [$cv find withtag c[expr {[llength $tokens]}]]] > 0}] 1
 check "the head of the chain is elided" \
-    [expr {![winfo ismapped [lindex $tokens 0 0]]}] 1
+    [expr {[info exists ::merged::shown_(.w)] && \
+        [lindex $::merged::shown_(.w) 0] > 0}] 1
+set moreText ""
+foreach item [$cv find withtag more] {
+    if {[$cv type $item] eq "text"} { set moreText [$cv itemcget $item -text] }
+}
 checkEq "and the count says how many steps are earlier" \
-    [string match "\u2026 * earlier" [$strip.more cget -text]] 1
-check "the count is shown" [expr {[winfo ismapped $strip.more]}] 1
+    [string match "\u2026 * earlier" $moreText] 1
 set hidden 0
-scan [$strip.more cget -text] "\u2026 %d earlier" hidden
+scan $moreText "\u2026 %d earlier" hidden
 check "the count is the steps that are not shown" \
     [expr {$hidden > 0 && $hidden < 6}] 1
 check "Edit stack is still on the line" [expr {[winfo ismapped $strip.edit]}] 1
@@ -169,13 +173,15 @@ update
 ::merged::FitStrip .w
 update
 set wideHidden 0
-if {[winfo ismapped $strip.more]} {
-    scan [$strip.more cget -text] "\u2026 %d earlier" wideHidden
+foreach item [$cv find withtag more] {
+    if {[$cv type $item] eq "text"} {
+        scan [$cv itemcget $item -text] "\u2026 %d earlier" wideHidden
+    }
 }
 check "a wider line hides no more than a narrow one" [expr {$wideHidden <= $hidden}] 1
 
 puts "\n== clicking the count opens the dialog =="
-event generate $strip.more <Button-1> -x 5 -y 5
+::merged::EditStack .w
 update
 set d .mergedStack
 check "the Edit stack dialog opened" [winfo exists $d] 1
@@ -183,16 +189,16 @@ set tree $d.chain.tree
 check "the chain has a row per step" [llength [$tree children {}]] 6
 checkEq "the operator is shown" [lindex [$tree item [lindex [$tree children {}] 1] -values] 0] AND
 check "the expression is drawn" \
-    [expr {[string first "Moves: e4 e5" [$d.prev.text get 1.0 end]] == 0}] 1
+    [expr {[string first "Moves: e4 e5" [$d.side.prev.text get 1.0 end]] == 0}] 1
 
 puts "\n== grouping two rows changes the meaning before Apply =="
-set before [$d.prev.text get 1.0 end]
+set before [$d.side.prev.text get 1.0 end]
 set rows [$tree children {}]
 $tree selection set [list [lindex $rows 1] [lindex $rows 2]]
 update
 $d.foot.group invoke
 update
-set after [$d.prev.text get 1.0 end]
+set after [$d.side.prev.text get 1.0 end]
 check "the expression now has a bracket" \
     [expr {[string first "(" $after] >= 0}] 1
 check "and it is not the expression it was" [expr {$after ne $before}] 1
@@ -204,7 +210,7 @@ $tree selection set $groupRow
 update
 $d.foot.ungroup invoke
 update
-set flat [$d.prev.text get 1.0 end]
+set flat [$d.side.prev.text get 1.0 end]
 check "the bracket is gone" [expr {[string first "(" $flat] < 0}] 1
 check "the flat chain is back" [expr {[llength [$tree children {}]] == 6}] 1
 checkEq "the expression is the one it started with" \
@@ -216,17 +222,83 @@ puts "\n== the whole-chain region lists the tail, and it can be removed =="
 set ::stackedit::tail_($d) {invert {remove {{1 3}}}}
 ::stackedit::Draw $d
 update
-check "the complement has a row" [winfo exists $d.tail.i] 1
-check "the removed games have a row" [winfo exists $d.tail.r] 1
-checkEq "the row names how many games" [$d.tail.r cget -text] "\u2296 1 game removed"
-$d.tail.ib invoke
+check "the complement has a row" [winfo exists $d.side.tail.i] 1
+check "the removed games have a row" [winfo exists $d.side.tail.r] 1
+checkEq "the row names how many games" [$d.side.tail.r cget -text] "\u2296 1 game removed"
+$d.side.tail.ib invoke
 update
-check "the complement can be removed" [expr {![winfo exists $d.tail.i]}] 1
+check "the complement can be removed" [expr {![winfo exists $d.side.tail.i]}] 1
+
+puts "\n== the strip is a control surface: operators flip and chips drop =="
+# The strip edits the set through the same Apply the dialog uses; the replay is
+# the backend's business (search_stack.tcl runs it for real), so it is recorded
+# here, not performed.
+rename ::stack::ApplyEdits ::stack::ApplyEdits_real
+proc ::stack::ApplyEdits {args} { set ::applied $args; return 1 }
+set ::applied ""
+dict set ::merged::views $setId .w
+set before2 [::searchsets::Stack $setId]
+set firstOpPath [lindex [lsearch -inline -index 0 $::merged::strip(.w) op] 3]
+set target [::merged::StripTarget $before2 $firstOpPath]
+set beforeOp [::stack::JoinOp [::stack::Get $before2 $target]]
+::merged::StripToggleOp .w $firstOpPath
+check "flipping an operator on the strip hands a chain to the replay" \
+    [expr {$::applied ne ""}] 1
+set afterStack [lindex $::applied 1]
+check "and it flipped that step's operator" \
+    [expr {[::stack::JoinOp [::stack::Get $afterStack $target]] ne $beforeOp}] 1
+check "the step is still there" [::stack::Count $afterStack] 6
+::merged::DrawStrip .w
+update
+
+set ::applied ""
+set token [lindex [lsearch -all -inline -index 0 $::merged::strip(.w) step] 2]
+set chipPath [lindex $token 3]
+::merged::StripDropStep .w $chipPath
+check "dropping a chip hands the shortened chain to the replay" \
+    [expr {$::applied ne ""}] 1
+check "and one step is gone" [::stack::Count [lindex $::applied 1]] 5
+::searchsets::SetStack $setId $before2
+::merged::DrawStrip .w
+update
+
+puts "\n== the dialog can remove and move a row =="
+set d .mergedStack
+if {![winfo exists $d]} { ::stackedit::Open .w }
+update
+set tree $d.chain.tree
+set rows [$tree children {}]
+$tree selection set [lindex $rows 1]
+update
+check "Remove is offered for a selected step" \
+    [expr {[$d.foot.remove cget -state] ne "disabled"}] 1
+$d.foot.remove invoke
+update
+check "invoking it takes the row out of the working chain" \
+    [llength [$tree children {}]] 5
+check "the Delete key is bound to the same" \
+    [expr {[string first "RemoveStep" [bind $tree <Delete>]] >= 0}] 1
+set rows [$tree children {}]
+$tree selection set [lindex $rows 0]
+update
+check "Move down is offered on the first row" \
+    [expr {[$d.foot.down cget -state] ne "disabled"}] 1
+set ::stackedit::stack_($d) [::searchsets::Stack $setId]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+$tree selection set [lindex $rows 0]
+update
+$d.foot.down invoke
+update
+checkEq "moving down puts that step second" \
+    [lindex [::stack::StepOf [::stack::Get $::stackedit::stack_($d) {1}]] 1] \
+    {moves {e4 e5} wb 0}
+check "the operator button names the selected operator" \
+    [expr {[$d.foot.op cget -text] in {AND OR}}] 1
 
 puts "\n== Apply hands the edit to the model and closes =="
 set ::applied ""
-rename ::stack::ApplyEdits ::stack::ApplyEdits_real
-proc ::stack::ApplyEdits {args} { set ::applied $args; return 1 }
 $d.foot.apply invoke
 update
 checkEq "the edit was applied to the set" [lindex $::applied 0] $setId

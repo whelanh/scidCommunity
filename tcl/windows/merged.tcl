@@ -370,6 +370,78 @@ proc ::merged::StripSized {name font delta} {
     return $name
 }
 
+# ::merged::StripColors
+#   The strip is drawn, not styled, so its colours come from the theme it is
+#   drawn in: the frame's background for the line, the tree's for the chips, and
+#   a shade between both for the edges. A theme that answers none of them gets
+#   the plain widget colours.
+proc ::merged::StripColors {} {
+    set bg ""
+    foreach cls {TFrame TLabel} {
+        if {$bg ne ""} break
+        catch { set bg [ttk::style lookup $cls -background] }
+    }
+    if {$bg eq ""} { catch { set bg [. cget -background] } }
+    if {$bg eq ""} { set bg white }
+    set fg ""
+    foreach cls {TLabel Treeview TButton} {
+        if {$fg ne ""} break
+        catch { set fg [ttk::style lookup $cls -foreground] }
+    }
+    if {$fg eq ""} { set fg black }
+    set chip ""
+    catch { set chip [ttk::style lookup Treeview -background] }
+    if {$chip eq "" || $chip eq $bg} {
+        set chip [::merged::Shade $bg [expr {[::merged::IsDark $bg] ? 18 : -10}]]
+    }
+    set edge [::merged::Shade $chip [expr {[::merged::IsDark $chip] ? 30 : -35}]]
+    set mute [::merged::Shade $fg [expr {[::merged::IsDark $bg] ? -60 : 70}]]
+    set accent ""
+    catch { set accent [ttk::style lookup Treeview -selectbackground] }
+    if {$accent eq ""} { set accent $edge }
+    return [list $bg $fg $chip $edge $mute $accent]
+}
+
+# ::merged::IsDark colour
+proc ::merged::IsDark {colour} {
+    if {![regexp {^\#(..)(..)(..)$} $colour -> r g b]} { return 0 }
+    return [expr {0.299 * [expr {"0x$r"}] + 0.587 * [expr {"0x$g"}] \
+        + 0.114 * [expr {"0x$b"}] < 128}]
+}
+
+# ::merged::Shade colour delta
+#   `colour` moved `delta` steps toward white (positive) or black (negative).
+proc ::merged::Shade {colour delta} {
+    if {![regexp {^\#(..)(..)(..)$} $colour -> r g b]} { return $colour }
+    set out "#"
+    foreach part [list $r $g $b] {
+        set v [expr {"0x$part" + $delta}]
+        if {$v < 0} { set v 0 }
+        if {$v > 255} { set v 255 }
+        append out [format %02x $v]
+    }
+    return $out
+}
+
+# ::merged::StripRound cv x1 y1 x2 y2 r args
+#   A rounded rectangle as one canvas item, so a chip is a single hit target.
+#   A smoothed polygon is what a canvas has for this: its corners come out
+#   round and it takes a fill and an outline like any other shape.
+proc ::merged::StripRound {cv x1 y1 x2 y2 r args} {
+    set pts {}
+    foreach {x y} [list \
+        [expr {$x1 + $r}] $y1 [expr {$x2 - $r}] $y1 \
+        $x2 [expr {$y1 + $r}] \
+        $x2 [expr {$y2 - $r}] \
+        [expr {$x2 - $r}] $y2 [expr {$x1 + $r}] $y2 \
+        $x1 [expr {$y2 - $r}] \
+        $x1 [expr {$y1 + $r}]] {
+        lappend pts $x $y
+    }
+    return [eval [list $cv create polygon] $pts \
+        [list -smooth 1 -splinesteps 12 -width 1] $args]
+}
+
 # ::merged::StripCounts id
 #   How many games the set held after each step, summed over its databases. A
 #   position whose filter cannot be read has no count, and its chip shows none.
@@ -402,9 +474,14 @@ proc ::merged::StripCounts {id} {
 }
 
 # ::merged::StripTokens id
-#   The strip as tokens: {chip text leaf} for a step, {op text ""} for an
-#   operator pill, {paren text ""}, {sep "" ""}. The `leaf` field is the step's
-#   evaluation position, which a narrow window counts when it hides some.
+#   The strip as tokens, each {kind text leaf path count}:
+#     step <text> <leaf> <path> <count>   a search, clickable, with an x to drop it
+#     op   <text> ""     <path> ""        the operator the step joins with
+#     paren <text> ""    ""     ""        a bracket
+#     sep  ""     ""     ""     ""
+#     tail <text> ""     <kind> ""        a whole-chain step: invert / remove
+#   The `leaf` field is the step's evaluation position, which a narrow window
+#   counts when it hides some; the path is what an edit needs to name the node.
 proc ::merged::StripTokens {id} {
     set stack [::searchsets::Stack $id]
     set tail [::searchsets::Tail $id]
@@ -412,7 +489,7 @@ proc ::merged::StripTokens {id} {
     set ::merged::stripLeaf_($id) 0
     set out [::merged::StripNodes $id $stack $counts]
     if {[llength $tail]} {
-        lappend out [list sep "" ""]
+        lappend out [list sep "" "" "" ""]
     }
     if {[::stack::HasInvert $tail]} {
         set n 0
@@ -421,157 +498,349 @@ proc ::merged::StripTokens {id} {
         }
         set text "\u00ac [::tr StackInvert]"
         if {$n > 0} { append text " [::utils::thousands $n 100000]" }
-        lappend out [list chip $text 0]
+        lappend out [list tail $text "" invert ""]
     }
     set removed [::stack::TailRemoved $tail]
     if {[llength $removed]} {
-        lappend out [list chip [format "\u2296 %s" \
-            [::stack::RemovedText [llength $removed]]] 0]
+        lappend out [list tail [format "\u2296 %s" \
+            [::stack::RemovedText [llength $removed]]] "" remove ""]
     }
     return $out
 }
 
-# ::merged::StripNodes id nodes counts
+# ::merged::StripNodes id nodes counts ?prefix?
 #   The tokens of one node list. A step's operator is drawn before it unless it
 #   starts its list; a group's is its first member's, drawn before the bracket.
-proc ::merged::StripNodes {id nodes counts} {
+proc ::merged::StripNodes {id nodes counts {prefix {}}} {
     set out {}
     set i 0
     foreach node $nodes {
         set first [expr {$i == 0}]
+        set path [concat $prefix [list $i]]
         if {[::stack::IsGroup $node]} {
             if {!$first} {
-                lappend out [list op [string toupper [::stack::JoinOp $node]] ""]
+                lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
             }
-            lappend out [list paren "(" ""]
+            lappend out [list paren "(" "" "" ""]
             lappend out {*}[::merged::StripNodes $id \
-                [::stack::Members $node] $counts]
-            lappend out [list paren ")" ""]
+                [::stack::Members $node] $counts $path]
+            lappend out [list paren ")" "" "" ""]
         } else {
             if {!$first} {
-                lappend out [list op [string toupper [::stack::JoinOp $node]] ""]
+                lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
             }
             incr ::merged::stripLeaf_($id)
             set leaf $::merged::stripLeaf_($id)
             set count [lindex $counts [expr {$leaf - 1}]]
             set text [::stack::Label [::stack::StepOf $node]]
             if {[::stack::Inverted $node]} { set text "\u00ac $text" }
-            if {$count ne ""} {
-                append text " [::utils::thousands $count 100000]"
-            }
-            lappend out [list chip $text $leaf]
+            lappend out [list step $text $leaf $path $count]
         }
         incr i
     }
     return $out
 }
 
+# ::merged::StripTarget stack path
+#   The path an operator edit on this node has to reach: a group has no operator
+#   of its own, so its join operator is its first member's, recursively.
+proc ::merged::StripTarget {stack path} {
+    set node [::stack::Get $stack $path]
+    if {$node eq "" || ![::stack::IsGroup $node]} { return $path }
+    return [::merged::StripTarget $stack [concat $path {0}]]
+}
+
+# ::merged::StripToggleOp win path
+#   Flips the operator the step at `path` joins with, and replays from there.
+proc ::merged::StripToggleOp {win path} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set stack [::searchsets::Stack $id]
+    set path [::merged::StripTarget $stack $path]
+    set node [::stack::Get $stack $path]
+    if {$node eq ""} { return }
+    set op [::stack::JoinOp $node]
+    set op [expr {$op eq "or" ? "and" : "or"}]
+    ::merged::StripEdit $win [::stack::Replace $stack $path \
+        [::stack::WithOp $node $op]] [::searchsets::Tail $id]
+}
+
+# ::merged::StripDropStep win path
+#   Takes the step at `path` out of the chain and replays what is left of it.
+proc ::merged::StripDropStep {win path} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set stack [::searchsets::Stack $id]
+    set out [::stack::Delete $stack $path]
+    if {$out eq $stack} { return }
+    ::merged::StripEdit $win $out [::searchsets::Tail $id]
+}
+
+# ::merged::StripDropTail win kind
+#   Takes one of the whole-chain steps out again: the complement, or the games
+#   the selection edit removed.
+proc ::merged::StripDropTail {win kind} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set tail [::searchsets::Tail $id]
+    ::merged::StripEdit $win [::searchsets::Stack $id] \
+        [::stack::RemoveTailNode $tail $kind]
+}
+
+# ::merged::StripEdit win stack tail
+#   Writes an edit made on the strip and replays from the step that changed. A
+#   Stop keeps the chain the reader asked for, with the databases it managed to
+#   bring to it, exactly as the dialog's Apply does.
+proc ::merged::StripEdit {win stack tail} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    if {[catch {::stack::ApplyEdits $id $stack $tail} msg opts]} {
+        if {[dict exists $opts -errorcode] &&
+            [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
+            ::merged::DrawStrip $win
+            return
+        }
+        ERROR::MessageBox $msg
+    }
+    ::merged::DrawStrip $win
+    return
+}
+
 # ::merged::DrawStrip win
-#   Draws the one-line chain of the view: operator pills, chips, brackets, then
-#   the whole-chain steps after a separator. The default view is not the result
-#   of a search and has no chain, so it has no strip.
+#   Draws the chain of the view on one line: chips for the searches with the
+#   operator each joins with in front of it, brackets around a group, and after
+#   a separator the whole-chain steps. Everything on the line is a control: the
+#   operator flips on a click, the x on a chip drops that step, the x on a
+#   whole-chain step drops that, and the chip itself opens the chain for more.
+#   The default view is not the result of a search and has no chain, so it has
+#   no strip.
 proc ::merged::DrawStrip {win} {
     if {![winfo exists $win.strip]} { return }
     set strip $win.strip
-    foreach child [winfo children $strip] {
-        if {$child eq "$strip.edit" || $child eq "$strip.more"} { continue }
-        destroy $child
-    }
-    set ::merged::strip($win) {}
-    unset -nocomplain ::merged::shown_($win)
-    pack forget $strip.more
     set id [::merged::SetOf $win]
     if {$id eq "" || [::searchsets::Get $id] eq ""} {
         pack forget $strip
         return
     }
     pack $strip -fill x -side top
-    set font [::merged::StripFont $strip]
+    set ::merged::strip($win) [::merged::StripTokens $id]
+    unset -nocomplain ::merged::shown_($win)
+    # Fit decides what the line holds, and draws it: a strip that has not been
+    # given a width yet shows all of it, and the Configure that follows fits it.
+    ::merged::FitStrip $win
+}
+
+# ::merged::DrawStripNow win
+#   The drawing half: lays out the tokens that FitStrip says are visible.
+proc ::merged::DrawStripNow {win} {
+    set strip $win.strip
+    set cv $strip.rows
+    if {![winfo exists $cv]} { return }
+    $cv delete all
+    set ::merged::stripHits($win) {}
+    set tokens $::merged::strip($win)
+    if {![llength $tokens]} { return }
+    lassign [::merged::StripColors] bg fg chipBg edge mute accent
+    $cv configure -background $bg
+    set font [::merged::StripFont $cv]
     set small [::merged::StripSized ::mergedStripSmall $font -1]
-    set big [::merged::StripSized ::mergedStripParen $font 3]
-    set tokens {}
+    set bold [::merged::StripSized ::mergedStripBold $font 0]
+    catch { font configure $bold -weight bold }
+    if {![info exists ::merged::stripBoldDone]} {
+        set ::merged::stripBoldDone 1
+    }
+    set lead 0
+    if {[info exists ::merged::shown_($win)]} {
+        set lead [lindex $::merged::shown_($win) 0]
+        if {$lead eq ""} { set lead 0 }
+    }
+    set hidden 0
+    for {set i 0} {$i < $lead} {incr i} {
+        if {[lindex $tokens $i 0] eq "step"} { incr hidden }
+    }
+    set pad 4
+    set x 6
+    set hgt [winfo height $cv]
+    if {$hgt <= 1} { set hgt 26 }
+    set mid [expr {$hgt / 2}]
+    set h 20
+    set top [expr {$mid - $h / 2}]
+    set bottom [expr {$top + $h}]
+    if {$hidden > 0} {
+        set text [format [::tr StackEarlier] $hidden]
+        set tw [font measure $small $text]
+        set tag "more"
+        ::merged::StripRound $cv $x $top [expr {$x + $tw + 10}] $bottom 6 \
+            -fill $chipBg -outline $edge -tags [list $tag more]
+        $cv create text [expr {$x + 5}] $mid -text $text -anchor w \
+            -font $small -fill $fg -tags [list $tag more]
+        lappend ::merged::stripHits($win) [list $tag open {}]
+        incr x [expr {$tw + 10 + 6}]
+    }
     set i 0
-    foreach token [::merged::StripTokens $id] {
-        lassign $token kind text leaf
+    foreach token $tokens {
         incr i
-        set path $strip.t$i
-        switch -- $kind {
-            op {
-                label $path -text $text -bd 1 -relief solid -padx 4 -pady 0 \
-                    -font $small
-            }
-            paren {
-                label $path -text $text -font $big -padx 1 -pady 0
-            }
-            sep {
-                frame $path -width 1 -height 16 -bd 0 -relief sunken
-            }
-            chip {
-                label $path -text $text -bd 1 -relief solid -padx 6 -pady 1 \
-                    -font $font
-            }
+        if {$i <= $lead} { continue }
+        lassign $token kind text leaf path count
+        if {$kind eq "sep"} {
+            $cv create line $x $top $x $bottom -fill $edge -width 1
+            incr x 10
+            continue
         }
-        lappend tokens [list $path $kind $leaf]
-        if {$kind eq "chip"} {
-            bind $path <Button-1> [list ::merged::EditStack $win]
-            $path configure -cursor hand2
+        if {$kind eq "paren"} {
+            $cv create text $x $mid -text $text -anchor w \
+                -font $bold -fill $mute
+            incr x [expr {[font measure $bold $text] + 4}]
+            continue
+        }
+        if {$kind eq "op"} {
+            set tag "op$i"
+            set tw [font measure $small $text]
+            ::merged::StripRound $cv $x $top [expr {$x + $tw + 8}] $bottom 6 \
+                -fill $bg -outline $edge -tags [list $tag op]
+            $cv create text [expr {$x + 4}] $mid -text $text -anchor w \
+                -font $small -fill $fg -tags [list $tag op]
+            lappend ::merged::stripHits($win) [list $tag op $path]
+            incr x [expr {$tw + 8 + 6}]
+            continue
+        }
+        # A step or a whole-chain step: a chip, and an x of its own.
+        set ctext $text
+        set tw [font measure $font $ctext]
+        set cw 0
+        set hasCount [expr {$kind eq "step" && $count ne ""}]
+        if {$hasCount} { set cw [font measure $small [::utils::thousands $count 100000]] }
+        set width [expr {$tw + 14 + 16}]
+        if {$hasCount} { set width [expr {$width + 6 + $cw}] }
+        set tag "c$i"
+        ::merged::StripRound $cv $x $top [expr {$x + $width}] $bottom 7 \
+            -fill $chipBg -outline $edge -tags [list $tag chip]
+        $cv create text [expr {$x + 7}] $mid -text $ctext -anchor w \
+            -font $font -fill $fg -tags [list $tag chip]
+        if {$hasCount} {
+            $cv create text [expr {$x + 7 + $tw + 6}] $mid \
+                -text [::utils::thousands $count 100000] -anchor w \
+                -font $small -fill $mute -tags [list $tag chip]
+        }
+        set xm [expr {$x + $width - 12}]
+        $cv create text $xm $mid -text "\u00d7" -anchor c -font $small \
+            -fill $mute -tags [list ${tag}x x]
+        if {$kind eq "step"} {
+            lappend ::merged::stripHits($win) [list $tag open {}] \
+                [list ${tag}x dropstep $path]
+        } else {
+            lappend ::merged::stripHits($win) [list $tag open {}] \
+                [list ${tag}x droptail $path]
+        }
+        incr x [expr {$width + 6}]
+    }
+    if {![info exists ::merged::stripBound($win)]} {
+        set ::merged::stripBound($win) 1
+        bind $cv <Button-1> [list ::merged::StripClick $win %x %y]
+        bind $cv <Motion> [list ::merged::StripHover $win %x %y]
+        bind $cv <Leave> [list ::merged::StripHover $win -1 -1]
+    }
+    return
+}
+
+# ::merged::StripHitAt win x y
+#   The hit under a point, as {tag action arg}, or "" for the line itself. The
+#   x of a chip is drawn over the chip, so it is the item that is found first.
+proc ::merged::StripHitAt {win x y} {
+    set cv $win.strip.rows
+    set hits {}
+    if {[info exists ::merged::stripHits($win)]} { set hits $::merged::stripHits($win) }
+    foreach item [$cv find overlapping $x $y $x $y] {
+        foreach tag [$cv gettags $item] {
+            foreach hit $hits {
+                if {[lindex $hit 0] eq $tag} { return $hit }
+            }
         }
     }
-    set ::merged::strip($win) $tokens
-    ::merged::FitStrip $win
+    return {}
+}
+
+# ::merged::StripClick win x y
+proc ::merged::StripClick {win x y} {
+    lassign [::merged::StripHitAt $win $x $y] tag action arg
+    if {$tag eq ""} { return }
+    switch -- $action {
+        open     { ::merged::EditStack $win }
+        op       { ::merged::StripToggleOp $win $arg }
+        dropstep { ::merged::StripDropStep $win $arg }
+        droptail { ::merged::StripDropTail $win $arg }
+    }
+}
+
+# ::merged::StripHover win x y
+#   The pointer says what a click would do: a hand over anything that acts.
+proc ::merged::StripHover {win x y} {
+    set cv $win.strip.rows
+    if {![winfo exists $cv]} { return }
+    if {$x < 0} {
+        $cv configure -cursor ""
+        return
+    }
+    lassign [::merged::StripHitAt $win $x $y] tag action arg
+    if {$tag eq ""} {
+        $cv configure -cursor ""
+    } else {
+        $cv configure -cursor hand2
+    }
 }
 
 # ::merged::FitStrip win
 #   A strip longer than the line shows the tail that fits, preceded by
 #   "… N earlier": the count opens the dialog, and the visible window always
-#   ends at the step the view is showing.
+#   ends at the step the view is showing. Widths are measured, not requested -
+#   the line is drawn - so this is the one place that decides what fits.
 proc ::merged::FitStrip {win} {
     if {![info exists ::merged::strip($win)]} { return }
     set strip $win.strip
-    if {![winfo exists $strip]} { return }
-    set width [winfo width $strip]
-    if {$width <= 1} { return }
+    if {![winfo exists $strip.rows]} { return }
     set tokens $::merged::strip($win)
     if {![llength $tokens]} { return }
-    set editW [expr {[winfo reqwidth $strip.edit] + 10}]
-    set avail [expr {$width - $editW - 6}]
+    set width [winfo width $strip]
+    if {$width <= 1} {
+        if {![info exists ::merged::shown_($win)]} {
+            set ::merged::shown_($win) {0}
+            ::merged::DrawStripNow $win
+        }
+        return
+    }
+    set editW [expr {[winfo reqwidth $strip.edit] + 12}]
+    set avail [expr {$width - $editW - 10}]
+    set font [::merged::StripFont $strip]
+    set small [::merged::StripSized ::mergedStripSmall $font -1]
     set used 0
     set first [llength $tokens]
     for {set i [expr {[llength $tokens] - 1}]} {$i >= 0} {incr i -1} {
-        lassign [lindex $tokens $i] path kind leaf
-        set w [expr {[winfo reqwidth $path] + 5}]
-        if {$used + $w > $avail} { break }
+        lassign [lindex $tokens $i] kind text leaf path count
+        switch -- $kind {
+            step {
+                set w [expr {[font measure $font $text] + 30}]
+                if {$count ne ""} {
+                    incr w [expr {[font measure $small \
+                        [::utils::thousands $count 100000]] + 6}]
+                }
+            }
+            tail {
+                set w [expr {[font measure $font $text] + 30}]
+            }
+            op   { set w [expr {[font measure $small $text] + 14}] }
+            sep  { set w 10 }
+            default { set w [expr {[font measure $font $text] + 10}] }
+        }
+        if {$used + $w > $avail && $first < [llength $tokens]} { break }
         incr used $w
         set first $i
     }
-    set hidden 0
-    for {set i 0} {$i < $first} {incr i} {
-        if {[lindex $tokens $i 1] eq "chip"} { incr hidden }
-    }
-    # Repacking changes the strip's own geometry, which brings another
-    # <Configure>: only a different visible window is worth drawing again.
     if {[info exists ::merged::shown_($win)] &&
-        $::merged::shown_($win) eq [list $first $hidden]} {
+        [lindex $::merged::shown_($win) 0] eq $first} {
         return
     }
-    set ::merged::shown_($win) [list $first $hidden]
-    foreach token $tokens {
-        lassign $token path kind leaf
-        pack forget $path
-    }
-    pack forget $strip.more
-    if {$hidden > 0} {
-        $strip.more configure -text [format [::tr StackEarlier] $hidden]
-        pack $strip.more -side left -padx {4 2} -pady 2
-    }
-    for {set i $first} {$i < [llength $tokens]} {incr i} {
-        lassign [lindex $tokens $i] path kind leaf
-        if {$kind eq "sep"} {
-            pack $path -side left -padx 3 -pady 3 -fill y
-        } else {
-            pack $path -side left -padx 2 -pady 2
-        }
-    }
+    set ::merged::shown_($win) [list $first]
+    ::merged::DrawStripNow $win
 }
 
 # ::merged::Build key
@@ -601,16 +870,17 @@ proc ::merged::Build {key} {
         -command [list ::merged::Membership $w]
     pack $b.dbs -side left -padx 6 -pady 4
 
-    # The stack strip: one line, never wrapped. It is drawn by DrawStrip and is
-    # empty for the default view, which is not the result of a search.
+    # The stack strip: one line, never wrapped. It is drawn on a canvas by
+    # DrawStrip and is empty for the default view, which is not the result of a
+    # search.
     set strip [ttk::frame $w.strip]
     pack $strip -fill x -side top
     ttk::button $strip.edit -text "[::tr StackEdit]\u2026" \
         -command [list ::merged::EditStack $w]
     pack $strip.edit -side right -padx {6 4} -pady 2
-    label $strip.more -text "" -bd 1 -relief solid -padx 6 -pady 1 \
-        -cursor hand2 -font [::merged::StripFont $strip]
-    bind $strip.more <Button-1> [list ::merged::EditStack $w]
+    canvas $strip.rows -height 26 -highlightthickness 0 -borderwidth 0 \
+        -yscrollincrement 1
+    pack $strip.rows -side left -fill x -expand 1 -padx {0 2}
     bind $strip <Configure> [list ::merged::FitStrip $w]
 
     set f [ttk::frame $w.body]

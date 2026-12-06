@@ -40,17 +40,17 @@ proc ::stackedit::Open {win} {
     set ::stackedit::next_($d) 0
 
     ttk::label $d.head -text [::searchsets::Name $id] -anchor w
-    grid $d.head -row 0 -column 0 -columnspan 2 -sticky we -padx 8 -pady {6 2}
+    grid $d.head -row 0 -column 0 -columnspan 2 -sticky we -padx 10 -pady {8 2}
 
     ttk::labelframe $d.chain -text [::tr StackChain]
     ttk::treeview $d.chain.tree -show "tree headings" -selectmode extended \
-        -height 9 -columns {op inv}
+        -height 8 -columns {op inv}
     $d.chain.tree heading #0 -text [::tr StackStep]
     $d.chain.tree heading op -text [::tr StackOperator]
     $d.chain.tree heading inv -text "\u00ac"
-    $d.chain.tree column #0 -width 280 -stretch 1
-    $d.chain.tree column op -width 60 -anchor center -stretch 0
-    $d.chain.tree column inv -width 34 -anchor center -stretch 0
+    $d.chain.tree column #0 -width 300 -minwidth 160 -stretch 1
+    $d.chain.tree column op -width 72 -minwidth 64 -stretch 0 -anchor center
+    $d.chain.tree column inv -width 42 -minwidth 34 -stretch 0 -anchor center
     ttk::scrollbar $d.chain.ys -orient vertical -command [list $d.chain.tree yview]
     $d.chain.tree configure -yscrollcommand [list $d.chain.ys set]
     grid $d.chain.tree -row 0 -column 0 -sticky nsew
@@ -58,22 +58,33 @@ proc ::stackedit::Open {win} {
     grid rowconfigure $d.chain 0 -weight 1
     grid columnconfigure $d.chain 0 -weight 1
 
-    ttk::labelframe $d.tail -text [::tr StackWholeChain]
-    grid $d.tail -row 0 -column 1 -rowspan 2 -sticky nsew -padx {0 8}
+    # The right column holds the two things that are read, not edited: what is
+    # applied to the whole chain, and how the chain evaluates.
+    ttk::frame $d.side
+    ttk::labelframe $d.side.tail -text [::tr StackWholeChain]
+    pack $d.side.tail -side top -fill x
+    ttk::labelframe $d.side.prev -text [::tr StackEvaluates]
+    pack $d.side.prev -side top -fill both -expand 1 -pady {6 0}
+    set ::stackedit::tailFrame_($d) $d.side.tail
 
-    ttk::labelframe $d.prev -text [::tr StackEvaluates]
-    text $d.prev.text -width 40 -height 14 -wrap word -bd 0 \
-        -state disabled -font font_Fixed -background white
-    grid $d.prev.text -row 0 -column 0 -sticky nsew -padx 4 -pady 4
-    grid rowconfigure $d.prev 0 -weight 1
-    grid columnconfigure $d.prev 0 -weight 1
-    grid $d.prev -row 2 -column 1 -sticky nsew -padx {0 8}
+    # The expression is text, not a widget with a look of its own: it is drawn
+    # in the colours of the theme the dialog is in.
+    lassign [::merged::StripColors] sbg sfg schip sedge smute saccent
+    set fixed font_Fixed
+    if {[catch {font actual $fixed}]} { set fixed TkFixedFont }
+    text $d.side.prev.text -width 34 -height 7 -wrap word -bd 0 \
+        -state disabled -font $fixed -background $schip -foreground $sfg \
+        -selectbackground $saccent -padx 6 -pady 4
+    grid $d.side.prev.text -row 0 -column 0 -sticky nsew -padx 4 -pady 4
+    grid rowconfigure $d.side.prev 0 -weight 1
+    grid columnconfigure $d.side.prev 0 -weight 1
 
     ttk::frame $d.foot
     ttk::button $d.foot.group -text [::tr StackGroup] -command [list ::stackedit::Group $d]
     ttk::button $d.foot.ungroup -text [::tr StackUngroup] \
         -command [list ::stackedit::Ungroup $d]
-    ttk::menubutton $d.foot.op -text [::tr StackOperator] -direction above
+    ttk::menubutton $d.foot.op -text [::tr StackOperator] -direction above \
+        -width 9
     menu $d.foot.op.menu -tearoff 0
     $d.foot.op configure -menu $d.foot.op.menu
     foreach op {and or} {
@@ -82,23 +93,35 @@ proc ::stackedit::Open {win} {
     }
     ttk::checkbutton $d.foot.inv -text "\u00ac [::tr StackMatchInverted]" \
         -variable ::stackedit::inv_($d) -command [list ::stackedit::ToggleInvert $d]
+    ttk::button $d.foot.up -text "\u2191" -width 3 \
+        -command [list ::stackedit::MoveStep $d -1]
+    ttk::button $d.foot.down -text "\u2193" -width 3 \
+        -command [list ::stackedit::MoveStep $d 1]
+    ttk::button $d.foot.remove -text [::tr StackRemove] \
+        -command [list ::stackedit::RemoveStep $d]
     ttk::button $d.foot.cancel -text [::tr Cancel] -command [list destroy $d]
     ttk::button $d.foot.apply -text [::tr StackApply] \
         -command [list ::stackedit::Apply $d]
-    pack $d.foot.group $d.foot.ungroup $d.foot.op $d.foot.inv -side left -padx 3
-    pack $d.foot.apply $d.foot.cancel -side right -padx 3
+    pack $d.foot.group $d.foot.ungroup $d.foot.op $d.foot.inv \
+        $d.foot.up $d.foot.down $d.foot.remove -side left -padx 2 -pady 2
+    pack $d.foot.apply $d.foot.cancel -side right -padx 3 -pady 2
 
-    grid $d.chain -row 1 -column 0 -sticky nsew -padx {8 4}
-    grid $d.foot -row 3 -column 0 -columnspan 2 -sticky we -padx 8 -pady 6
+    grid $d.chain -row 1 -column 0 -sticky nsew -padx {10 5}
+    grid $d.side -row 1 -column 1 -sticky nsew -padx {0 10}
+    grid $d.foot -row 2 -column 0 -columnspan 2 -sticky we -padx 8 -pady {4 6}
     grid rowconfigure $d 1 -weight 1
-    grid columnconfigure $d 0 -weight 1
-    grid columnconfigure $d 1 -weight 1
+    grid columnconfigure $d 0 -weight 3
+    grid columnconfigure $d 1 -weight 2 -minsize 260
 
+    wm geometry $d 860x560
+    wm minsize $d 640 380
     bind $d <Escape> [list destroy $d]
     bind $d.chain.tree <ButtonPress-1> [list ::stackedit::Press $d %y]
     bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::Release $d %y]
     bind $d.chain.tree <<TreeviewSelect>> [list ::stackedit::Selected $d]
-    $d.chain.tree tag configure group -foreground #007070
+    bind $d.chain.tree <Delete> [list ::stackedit::RemoveStep $d]
+    bind $d.chain.tree <BackSpace> [list ::stackedit::RemoveStep $d]
+    $d.chain.tree tag configure group -foreground #2f9e9e
 
     ::stackedit::Draw $d
     grab $d
@@ -157,41 +180,42 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
 # ::stackedit::DrawTail d
 #   The fixed region: what is applied to the whole chain, each row removable.
 proc ::stackedit::DrawTail {d} {
-    foreach child [winfo children $d.tail] { destroy $child }
+    set frame $d.side.tail
+    foreach child [winfo children $frame] { destroy $child }
     set r 0
     set tail $::stackedit::tail_($d)
     if {[::stack::HasInvert $tail]} {
-        ttk::label $d.tail.i -text [format "\u00ac %s" [::tr StackInvert]] -anchor w
-        ttk::label $d.tail.ih -text [::tr StackInvertHint] -anchor w
-        ttk::button $d.tail.ib -text [::tr StackRemove] \
+        ttk::label $frame.i -text [format "\u00ac %s" [::tr StackInvert]] -anchor w
+        ttk::label $frame.ih -text [::tr StackInvertHint] -anchor w
+        ttk::button $frame.ib -text [::tr StackRemove] \
             -command [list ::stackedit::RemoveTail $d invert]
-        grid $d.tail.i -row $r -column 0 -sticky w -padx 4
-        grid $d.tail.ih -row [expr {$r + 1}] -column 0 -sticky w -padx 4
-        grid $d.tail.ib -row $r -column 1 -sticky e -padx 4
+        grid $frame.i -row $r -column 0 -sticky w -padx 4
+        grid $frame.ih -row [expr {$r + 1}] -column 0 -sticky w -padx 4
+        grid $frame.ib -row $r -column 1 -sticky e -padx 4
         incr r 2
     }
     set removed [::stack::TailRemoved $tail]
     if {[llength $removed]} {
-        ttk::label $d.tail.r -anchor w \
+        ttk::label $frame.r -anchor w \
             -text [format "\u2296 %s" [::stack::RemovedText [llength $removed]]]
-        ttk::button $d.tail.rb -text [::tr StackRemove] \
+        ttk::button $frame.rb -text [::tr StackRemove] \
             -command [list ::stackedit::RemoveTail $d remove]
-        grid $d.tail.r -row $r -column 0 -sticky w -padx 4 -pady {4 0}
-        grid $d.tail.rb -row $r -column 1 -sticky e -padx 4 -pady {4 0}
+        grid $frame.r -row $r -column 0 -sticky w -padx 4 -pady {4 0}
+        grid $frame.rb -row $r -column 1 -sticky e -padx 4 -pady {4 0}
         incr r
     }
     if {$r == 0} {
-        ttk::label $d.tail.none -text [::tr StackNone] -anchor w
-        grid $d.tail.none -row 0 -column 0 -columnspan 2 -sticky w -padx 4
+        ttk::label $frame.none -text [::tr StackNone] -anchor w
+        grid $frame.none -row 0 -column 0 -columnspan 2 -sticky w -padx 4
     }
-    grid columnconfigure $d.tail 0 -weight 1
+    grid columnconfigure $frame 0 -weight 1
     return
 }
 
 # ::stackedit::DrawPreview d
 #   The expression as it will be evaluated, then what Apply would re-run.
 proc ::stackedit::DrawPreview {d} {
-    set w $d.prev.text
+    set w $d.side.prev.text
     set text [::stack::Expr $::stackedit::stack_($d) $::stackedit::tail_($d)]
     append text "\n\n[::stackedit::Cost $d]"
     $w configure -state normal
@@ -222,24 +246,57 @@ proc ::stackedit::Cost {d} {
 
 # ::stackedit::DrawFoot d
 #   The footer follows what is selected: Group wants two consecutive rows,
-#   Ungroup a group, and the operator and ¬ only steps.
+#   Ungroup a group, and the operator, ¬, Remove and the arrows only steps. The
+#   operator button names what the selected steps join with, so the footer says
+#   the state rather than the vocabulary.
 proc ::stackedit::DrawFoot {d} {
     if {![winfo exists $d.foot]} { return }
     set paths [::stackedit::SelectedPaths $d]
     set groups 0
     set steps 0
+    set ops {}
+    set invs {}
     foreach path $paths {
         set node [::stack::Get $::stackedit::stack_($d) $path]
         if {[::stack::IsGroup $node]} {
             incr groups
         } elseif {$node ne ""} {
             incr steps
+            if {[llength $path]} {
+                lappend ops [::stack::JoinOp $node]
+                lappend invs [::stack::Inverted $node]
+            }
         }
     }
     $d.foot.group configure -state [expr {[llength $paths] >= 2 ? "normal" : "disabled"}]
     $d.foot.ungroup configure -state [expr {$groups ? "normal" : "disabled"}]
     $d.foot.op configure -state [expr {$steps ? "normal" : "disabled"}]
     $d.foot.inv configure -state [expr {$steps ? "normal" : "disabled"}]
+    $d.foot.remove configure -state [expr {[llength $paths] ? "normal" : "disabled"}]
+    set one [expr {[llength $paths] == 1}]
+    set up 1
+    set down 1
+    if {$one} {
+        set path [lindex $paths 0]
+        set parent [::stack::ParentPath $path]
+        set idx [lindex $path end]
+        set siblings [expr {[llength $parent] ? [::stack::Members \
+            [::stack::Get $::stackedit::stack_($d) $parent]] \
+            : $::stackedit::stack_($d)}]
+        set up [expr {$idx > 0}]
+        set down [expr {$idx < [llength $siblings] - 1}]
+    }
+    $d.foot.up configure -state [expr {$one && $up ? "normal" : "disabled"}]
+    $d.foot.down configure -state [expr {$one && $down ? "normal" : "disabled"}]
+    set label [::tr StackOperator]
+    if {$steps && [llength [lsort -unique $ops]] == 1 && $ops ne {}} {
+        set label [string toupper [lindex $ops 0]]
+    }
+    $d.foot.op configure -text $label
+    if {$steps && [llength [lsort -unique $invs]] == 1} {
+        set ::stackedit::inv_($d) [lindex $invs 0]
+    }
+    return
 }
 
 # ::stackedit::Selected d
@@ -333,6 +390,61 @@ proc ::stackedit::Ungroup {d} {
     if {!$changed} { return }
     set ::stackedit::stack_($d) $stack
     ::stackedit::Draw $d
+}
+
+# ::stackedit::RemoveStep d
+#   Takes the selected rows out of the working chain. Deepest and last first,
+#   so a path stays valid while the ones before it are removed.
+proc ::stackedit::RemoveStep {d} {
+    set paths [::stackedit::SelectedPaths $d]
+    if {![llength $paths]} { return }
+    set stack $::stackedit::stack_($d)
+    foreach path [lsort -command ::stackedit::ComparePathsDown $paths] {
+        set node [::stack::Get $stack $path]
+        if {$node eq ""} { continue }
+        set out [::stack::Delete $stack $path]
+        if {$out ne $stack} { set stack $out }
+    }
+    set ::stackedit::stack_($d) $stack
+    ::stackedit::Draw $d
+    return
+}
+
+# ::stackedit::ComparePathsDown a b
+#   Chain order, last first.
+proc ::stackedit::ComparePathsDown {a b} {
+    return [expr {-[::stackedit::ComparePaths $a $b]}]
+}
+
+# ::stackedit::MoveStep d delta
+#   Moves the selected step one place among its siblings, carrying its operator
+#   and its ¬ with it, and keeps it selected where it lands.
+proc ::stackedit::MoveStep {d delta} {
+    set paths [::stackedit::SelectedPaths $d]
+    if {[llength $paths] != 1} { return }
+    set path [lindex $paths 0]
+    set stack $::stackedit::stack_($d)
+    set node [::stack::Get $stack $path]
+    if {$node eq ""} { return }
+    set parent [::stack::ParentPath $path]
+    set idx [lindex $path end]
+    set target [expr {$idx + $delta}]
+    set siblings [expr {[llength $parent] ? [::stack::Members \
+        [::stack::Get $stack $parent]] : $stack}]
+    if {$target < 0 || $target >= [llength $siblings]} { return }
+    set out [::stack::Move $stack $path $parent $target]
+    if {$out eq ""} { return }
+    set ::stackedit::stack_($d) $out
+    set want [lreplace $path end end $target]
+    ::stackedit::Draw $d
+    dict for {item p} $::stackedit::path_($d) {
+        if {$p eq $want} {
+            $d.chain.tree selection set [list $item]
+            $d.chain.tree see $item
+            break
+        }
+    }
+    return
 }
 
 # ::stackedit::SetOp d op
