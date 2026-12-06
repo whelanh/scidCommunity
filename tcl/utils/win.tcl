@@ -47,6 +47,10 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 #   survive a restart without a disk write per resize.
 proc ::win::rememberGeometry {w} {
 	if {![winfo exists $w]} { return }
+	# A restore is on its way: what the window measures now is its natural size,
+	# and remembering that would replace the default or saved geometry the restore
+	# is about to apply.
+	if {[info exists ::win::restorePending($w)]} { return }
 	# isDocked answers a list, and any list is not "": the notebook it names is
 	# the first element, and only an empty one means the window is not a tab.
 	if {[lindex [::win::isDocked $w] 0] ne ""} { return }
@@ -181,6 +185,7 @@ proc ::win::saveWinGeometry {w} {
 # Restore the geometry of an undocked toplevel window.
 # return true if a stored geometry was available.
 proc ::win::restoreWinGeometry {w} {
+	unset -nocomplain ::win::restorePending($w)
 	# A dialog's restore is scheduled, and the dialog may be gone by then.
 	if {![winfo exists $w]} { return 0 }
 	# A docked window is a tab of the main window and has no place of its own.
@@ -255,6 +260,7 @@ proc ::win::undockWindow { wnd srctab {title ""} } {
 
 	#HACK: In Linux (tk8.6.8) without "after idle after 1"
 	#      sometimes the geometry is not restored correctly.
+	set ::win::restorePending($wnd) 1
 	after idle after 1 "::win::restoreWinGeometry $wnd"
 }
 
@@ -365,6 +371,7 @@ proc ::win::createDialog {w {y 10} args} {
 		# The dialog is where it is left, like a window: remembered as it is
 		# moved and restored clamped to the screen, so a position from a
 		# monitor that is gone does not hide it.
+		set ::win::restorePending($w) 1
 		bind $w <Configure> [list ::win::rememberGeometry $w]
 		after idle [list ::win::restoreWinGeometry $w]
 	}
