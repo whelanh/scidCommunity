@@ -676,7 +676,8 @@ proc ::merged::HeadingHeight {list} {
     if {$first eq ""} { return [::merged::RowHeight $list] }
     set box {}
     catch { set box [$list bbox $first] }
-    if {[llength $box] != 4} { return 0 }
+    # A row scrolled out of view has no box: the heading is about a row tall.
+    if {[llength $box] != 4} { return [::merged::RowHeight $list] }
     set y [lindex $box 1]
     return [expr {$y > 0 ? $y : 0}]
 }
