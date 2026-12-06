@@ -186,6 +186,21 @@ check "a set whose database went reads as no set" [::searchsets::Get $direct] ""
 check "and it is off the list" \
     [expr {[lsearch -exact [::searchsets::List] $direct] < 0}] 1
 
+# The dialog that ran the search is still the window in front: the result opens
+# behind it, not over it, so a second search does not mean digging the dialog out
+# of the pile.
+puts "\n== the search dialog stays in front =="
+rename ::win::makeVisible ::win::makeVisible_real
+proc ::win::makeVisible {wnd} { lappend ::raised $wnd; ::win::makeVisible_real $wnd }
+set ::raised {}
+set ::search::filterOp_($w) reset
+$w.buttons.search invoke
+update
+check "the window that ran the search is the last one raised" \
+    [lindex $::raised end] $w
+rename ::win::makeVisible {}
+rename ::win::makeVisible_real ::win::makeVisible
+
 # cdb is still open: its files are locked on Windows, and the delete would fail.
 catch { sc_base close $cdb }
 file delete -force $fixtures

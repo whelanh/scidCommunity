@@ -82,17 +82,27 @@ proc ::merged::NoOf {key} {
 }
 
 # ::merged::FreeNo key
-#   The number a new view takes: the number of the chain it shows, unless a view
-#   already answers to it - then the next one up.
+#   The number a new view takes: the lowest one no open view answers to. Views
+#   are counted as views, not as searches - a refine adds a step to a view
+#   without making another one, and a search that does make one opens View 2, not
+#   View 3 - so a reader counting windows never meets a gap.
 proc ::merged::FreeNo {key} {
     variable views
     set used {}
+    # Every number a live set already answers to, and every one an open window
+    # shows: a number is never given twice while its view is still around.
+    if {[llength [info commands ::searchsets::Carried]]} {
+        foreach id [::searchsets::List] {
+            set n [::searchsets::Carried $id]
+            if {$n ne ""} { lappend used $n }
+        }
+    }
     foreach k [dict keys $views] {
         set w [dict get $views $k]
+        if {![winfo exists $w]} { continue }
         if {[info exists ::merged::no($w)]} { lappend used $::merged::no($w) }
     }
-    set n [::searchsets::Number $key]
-    if {![string is integer -strict $n]} { set n [expr {[llength $used] + 1}] }
+    set n 1
     while {[lsearch -exact $used $n] >= 0 || [winfo exists .mergedWin$n]} { incr n }
     return $n
 }
@@ -333,6 +343,9 @@ proc ::merged::Build {key} {
     } else {
         set w .mergedWin[::merged::FreeNo $key]
         set ::merged::no($w) [string range $w 10 end]
+        # The number is the view's, and it is written on the set so that the
+        # window keeps its name across a refine, a close and a reopen.
+        catch { ::searchsets::SetNumber $key $::merged::no($w) }
     }
     if {[winfo exists $w]} { destroy $w }
 

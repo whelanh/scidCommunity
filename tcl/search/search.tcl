@@ -542,6 +542,10 @@ proc ::search::runAll_ {w optionsCmd args} {
     }
   } finally {
     if {[winfo exists $w]} {
+      # The dialog that ran the search stays where the user left it. The result
+      # opens behind it: a search window that drops to the back of the pile after
+      # every run is one the user has to dig out again.
+      catch { ::win::makeVisible $w }
       ::search::progress_ $w hide
       # A single-database result is announced with ::notify::filter, which the
       # windows already listen to; only the all-databases label needs rewriting
@@ -625,6 +629,11 @@ proc ::search::presentSet_ {w setId {newView 0}} {
   ::search::adoptSet_ $w $setId
   if {$::merged::openOnMultiSearch} {
     ::merged::Present $setId $newView
+    # A set is named by the view it is shown in, and the view takes its number as
+    # it opens: say what the target is again, now that it has one.
+    if {[winfo exists $w.refdb.summary]} {
+      $w.refdb.summary configure -text [::search::targetDescription_ $w]
+    }
     return
   }
   foreach db [::searchsets::Bases $setId] {

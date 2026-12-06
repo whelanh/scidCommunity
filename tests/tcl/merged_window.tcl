@@ -560,6 +560,11 @@ check "presenting it again did not open a second window" \
     [lsearch -all [winfo children .] .mergedWin*] $mergedWins
 check "the first view kept its window" [::merged::WinFor $firstSet] $w1
 check "and the second is still open" [winfo exists $w2] 1
+# Views are numbered as views, not as searches: a refine adds a step to the view
+# it is in, so the next view to open takes the next free number and the reader
+# counting windows never meets a gap.
+check "two open views are numbered 1 and 2" \
+    [lsort -integer [list $::merged::no($w1) $::merged::no($w2)]] {1 2}
 
 puts "\n== closing a member database prunes it =="
 set victim [lindex [::searchsets::Bases $secondSet] 0]

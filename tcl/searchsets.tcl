@@ -81,27 +81,45 @@ proc ::searchsets::Name {id} {
 }
 
 # ::searchsets::Number id
-#   The number of the view a set belongs to. A refine adds a step to a view
-#   rather than making a second one, so every set in a chain answers with the
-#   number of the set the chain began with and a window keeps its name while it
-#   shows newer results. A chain that is on screen answers with its window's own
-#   number instead: a new-filter search forks a chain into a second view, and the
-#   two views must not claim the same name.
+#   The number shown for a set: the number of the view it is shown in, or - for a
+#   set no view has opened - its own place in the session, so the picker always
+#   has something to name it by.
 proc ::searchsets::Number {id} {
-    if {[llength [info commands ::merged::NoOf]]} {
-        set shown ""
-        catch { set shown [::merged::NoOf $id] }
-        if {$shown ne ""} { return $shown }
-    }
-    set seen [list $id]
+    set n [::searchsets::Carried $id]
+    if {$n ne ""} { return $n }
+    return [string range $id 3 end]
+}
+
+# ::searchsets::Carried id
+#   The number of the view this set belongs to, carried by the nearest set in its
+#   chain - itself, or the one it refines - that a view was opened for. A refine
+#   therefore keeps its view's number and shows newer results under the same
+#   name, and a view keeps the name when it is closed and opened again. "" means
+#   no view has ever shown this chain.
+proc ::searchsets::Carried {id} {
+    variable sets
+    set seen {}
     while {1} {
+        set rec [::searchsets::Get $id]
+        if {$rec eq ""} { break }
+        if {[dict exists $rec no]} { return [dict get $rec no] }
         set parent ""
-        catch { set parent [dict get [::searchsets::Get $id] parent] }
+        catch { set parent [dict get $rec parent] }
         if {$parent eq "" || [lsearch -exact $seen $parent] >= 0} { break }
         lappend seen $parent
         set id $parent
     }
-    return [string range $id 3 end]
+    return ""
+}
+
+# ::searchsets::SetNumber id n
+#   Says which view a set is shown in. Numbers belong to views, not to searches:
+#   a refine adds a step to a view without taking a number of its own.
+proc ::searchsets::SetNumber {id n} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    dict set sets $id no $n
+    return 1
 }
 
 # ::searchsets::Summary id

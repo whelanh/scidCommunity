@@ -193,10 +193,11 @@ checkEq "a single database is named alone" [::searchsets::Name $n2] \
 check "two sets over the same databases have different names" \
     [expr {[::searchsets::Name $n1] ne [::searchsets::Name $n2]}] 1
 # A refine adds a step to a view, so the step answers with the view's number and
-# a window showing it keeps the name the reader learned.
+# a window showing it keeps the name the reader learned. The number is written on
+# the set when a view opens for it; a step never takes one of its own.
+::searchsets::SetNumber $n1 3
 set n3 [::searchsets::Create [list [list 1 f23]] {<memory:1>} $n1]
-checkEq "a step answers with its view's number" \
-    [::searchsets::Number $n3] [::searchsets::Number $n1]
+checkEq "a step answers with its view's number" [::searchsets::Number $n3] 3
 set deeper [::searchsets::Create [list [list 1 f24]] {<memory:1>} $n3]
 checkEq "and so does a step of a step" \
     [::searchsets::Number $deeper] [::searchsets::Number $n1]
