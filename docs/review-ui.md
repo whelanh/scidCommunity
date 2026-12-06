@@ -846,7 +846,7 @@ Placement, each block on a line of its own:
 | Answer | Where it goes |
 | --- | --- |
 | `summary` | the three labelled lines at the start of the game's comment (ply 0): `Summary:`, `Level:`, `Opening:` — the labels are written in the window's language, English shown here |
-| `phase` | a line at the phase's last move: `[Phase opening] moves 1-10 - accuracy W 84.0% B 79.1%, ACPL W 34 B 41.` and then the prose. The `[Phase …]` tag stays English as a marker; the phase word and the figures follow the language |
+| `phase` | a line at the phase's last move: `[Opening phase] moves 1-10 - accuracy W 84.0% B 79.1%, ACPL W 34 B 41.` and then the prose. The phase's name and the figures both follow the language, in the order that language puts them: `Opening phase`, `Eröffnungsphase`, `Phase d'ouverture`; a block written before that order was used (`[Phase …]`) is still replaced on a re-review |
 | `moment` | `[Coach] …` at the move the prompt was about, after the label and the score |
 
 **Replacement, not stacking.** Before the writer runs, a whole-game review takes
@@ -883,7 +883,7 @@ provenance colour, chosen by the writer and not by the shape of the text:
 | Writer | Colour | What it writes |
 | --- | --- | --- |
 | `::review` | green `#008000` | the move verdicts (`[Best] [%eval …]`, `[Book]`) and the `[Game review]` report block |
-| `::reviewcoach` | blue `#3B82F6` | the coach's `Summary:`/`Level:`/`Opening:` block, `[Phase …]` lines and `[Coach] …` moments |
+| `::reviewcoach` | blue `#3B82F6` | the coach's `Summary:`/`Level:`/`Opening:` block, `[Opening phase]` / `[Middlegame phase]` / `[Endgame phase]` lines and `[Coach] …` moments |
 | the reader | `::pgnColor(Comment)` (default green `#008b00`) | text typed without a formatting span |
 
 `tcl/tools/comment_colors.tcl` writes the colour as the comment editor's own

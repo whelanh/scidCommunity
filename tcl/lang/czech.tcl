@@ -1230,6 +1230,9 @@ translate C ReviewCoachSummaryLabel {Shrnutí}
 translate C ReviewCoachLevelLabel {Úroveň}
 translate C ReviewCoachOpeningLabel {Otevírací}
 translate C ReviewCoachPhase {pohyby %d-%d - přesnost W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate C ReviewCoachOpeningPhase {Fáze zahájení}
+translate C ReviewCoachMiddlegamePhase {Fáze střední hry}
+translate C ReviewCoachEndgamePhase {Fáze koncovky}
 translate C ReviewReportMarker {Recenze hry}
 translate C ReviewReportSide {%s: %s%% přesnost, ACPL %d}
 translate C ReviewReportLabels {%s štítky: %s}

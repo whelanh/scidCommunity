@@ -1232,6 +1232,9 @@ translate R ReviewCoachSummaryLabel {Краткое содержание}
 translate R ReviewCoachLevelLabel {Уровень}
 translate R ReviewCoachOpeningLabel {Открытие}
 translate R ReviewCoachPhase {ходы %d-%d - точность W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate R ReviewCoachOpeningPhase {Фаза дебюта}
+translate R ReviewCoachMiddlegamePhase {Фаза миттельшпиля}
+translate R ReviewCoachEndgamePhase {Фаза эндшпиля}
 translate R ReviewReportMarker {Обзор игры}
 translate R ReviewReportSide {%s: точность %s%%, ACPL %d}
 translate R ReviewReportLabels {Ярлыки %s: %s}

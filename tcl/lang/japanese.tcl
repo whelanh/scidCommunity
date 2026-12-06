@@ -1266,6 +1266,9 @@ translate A ReviewCoachSummaryLabel {まとめ}
 translate A ReviewCoachLevelLabel {レベル}
 translate A ReviewCoachOpeningLabel {オープニング}
 translate A ReviewCoachPhase {移動 %d-%d - 精度 W %.1f%% B %.1f%%、ACPL W %d B %d。}
+translate A ReviewCoachOpeningPhase {序盤}
+translate A ReviewCoachMiddlegamePhase {中盤}
+translate A ReviewCoachEndgamePhase {終盤}
 translate A ReviewReportMarker {ゲームレビュー}
 translate A ReviewReportSide {%s: %s%% 精度、ACPL %d}
 translate A ReviewReportLabels {%s ラベル: %s}

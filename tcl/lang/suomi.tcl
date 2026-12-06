@@ -1264,6 +1264,9 @@ translate U ReviewCoachSummaryLabel {Yhteenveto}
 translate U ReviewCoachLevelLabel {Taso}
 translate U ReviewCoachOpeningLabel {Avaus}
 translate U ReviewCoachPhase {siirrot %d-%d - tarkkuus W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate U ReviewCoachOpeningPhase {Avausvaihe}
+translate U ReviewCoachMiddlegamePhase {Keskipelivaihe}
+translate U ReviewCoachEndgamePhase {Loppupelivaihe}
 translate U ReviewReportMarker {Pelin tarkastus}
 translate U ReviewReportSide {%s: tarkkuus %s%%, ACPL %d}
 translate U ReviewReportLabels {%s: tunnisteet %s}

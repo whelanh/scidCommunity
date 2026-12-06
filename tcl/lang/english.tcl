@@ -1265,6 +1265,9 @@ translate E ReviewCoachSummaryLabel {Summary}
 translate E ReviewCoachLevelLabel {Level}
 translate E ReviewCoachOpeningLabel {Opening}
 translate E ReviewCoachPhase {moves %d-%d - accuracy W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate E ReviewCoachOpeningPhase {Opening phase}
+translate E ReviewCoachMiddlegamePhase {Middlegame phase}
+translate E ReviewCoachEndgamePhase {Endgame phase}
 translate E ReviewReportMarker {Game review}
 translate E ReviewReportSide {%s: %s%% accuracy, ACPL %d}
 translate E ReviewReportLabels {%s labels: %s}

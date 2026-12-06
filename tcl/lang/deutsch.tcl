@@ -1265,6 +1265,9 @@ translate D ReviewCoachSummaryLabel {Zusammenfassung}
 translate D ReviewCoachLevelLabel {Ebene}
 translate D ReviewCoachOpeningLabel {Öffnung}
 translate D ReviewCoachPhase {bewegt sich %d-%d - Genauigkeit W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate D ReviewCoachOpeningPhase {Eröffnungsphase}
+translate D ReviewCoachMiddlegamePhase {Mittelspielphase}
+translate D ReviewCoachEndgamePhase {Endspielphase}
 translate D ReviewReportMarker {Spielrezension}
 translate D ReviewReportSide {%s: %s%% Genauigkeit, ACPL %d}
 translate D ReviewReportLabels {%s Labels: %s}

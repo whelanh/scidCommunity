@@ -1236,6 +1236,9 @@ translate W ReviewCoachSummaryLabel {Sammanfattning}
 translate W ReviewCoachLevelLabel {Nivå}
 translate W ReviewCoachOpeningLabel {Öppning}
 translate W ReviewCoachPhase {flyttar %d-%d - noggrannhet W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate W ReviewCoachOpeningPhase {Öppningsfas}
+translate W ReviewCoachMiddlegamePhase {Mellanspelsfas}
+translate W ReviewCoachEndgamePhase {Slutspelsfas}
 translate W ReviewReportMarker {Spelrecension}
 translate W ReviewReportSide {%s: %s%% noggrannhet, ACPL %d}
 translate W ReviewReportLabels {%s etiketter: %s}

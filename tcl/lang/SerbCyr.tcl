@@ -1266,6 +1266,9 @@ translate J ReviewCoachSummaryLabel {Резиме}
 translate J ReviewCoachLevelLabel {Ниво}
 translate J ReviewCoachOpeningLabel {Отварање}
 translate J ReviewCoachPhase {потези %d-%d - тачност В %.1f%% Б %.1f%%, АЦПЛ В %d Б %d.}
+translate J ReviewCoachOpeningPhase {Фаза отварања}
+translate J ReviewCoachMiddlegamePhase {Фаза средње игре}
+translate J ReviewCoachEndgamePhase {Фаза ендгамеа}
 translate J ReviewReportMarker {Преглед игре}
 translate J ReviewReportSide {%s: %s%% тачност, АЦПЛ %d}
 translate J ReviewReportLabels {%s ознаке: %s}

@@ -1257,6 +1257,9 @@ translate G ReviewCoachSummaryLabel {Περίληψη}
 translate G ReviewCoachLevelLabel {Επίπεδο}
 translate G ReviewCoachOpeningLabel {Ανοιγμα}
 translate G ReviewCoachPhase {μετακινείται %d-%d - ακρίβεια W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate G ReviewCoachOpeningPhase {Φάση ανοίγματος}
+translate G ReviewCoachMiddlegamePhase {Φάση μέσου παιχνιδιού}
+translate G ReviewCoachEndgamePhase {Φάση τελικού}
 translate G ReviewReportMarker {Κριτική παιχνιδιού}
 translate G ReviewReportSide {%s: %s%% ακρίβεια, ACPL %d}
 translate G ReviewReportLabels {%s ετικέτες: %s}

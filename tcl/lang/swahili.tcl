@@ -1225,6 +1225,9 @@ translate Z ReviewCoachSummaryLabel {Muhtasari}
 translate Z ReviewCoachLevelLabel {Kiwango}
 translate Z ReviewCoachOpeningLabel {Ufunguzi}
 translate Z ReviewCoachPhase {husogeza %d-%d - usahihi W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate Z ReviewCoachOpeningPhase {Awamu ya ufunguzi}
+translate Z ReviewCoachMiddlegamePhase {Awamu ya mchezo wa kati}
+translate Z ReviewCoachEndgamePhase {Awamu ya mwisho wa mchezo}
 translate Z ReviewReportMarker {Tathmini ya mchezo}
 translate Z ReviewReportSide {%s: %s%% usahihi, ACPL %d}
 translate Z ReviewReportLabels {%s lebo: %s}

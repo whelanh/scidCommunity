@@ -1251,6 +1251,9 @@ translate K ReviewCoachSummaryLabel {Resum}
 translate K ReviewCoachLevelLabel {Nivell}
 translate K ReviewCoachOpeningLabel {Obertura}
 translate K ReviewCoachPhase {moviments %d-%d - precisió W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate K ReviewCoachOpeningPhase {Fase d'obertura}
+translate K ReviewCoachMiddlegamePhase {Fase de joc mitjà}
+translate K ReviewCoachEndgamePhase {Fase final}
 translate K ReviewReportMarker {Revisió del joc}
 translate K ReviewReportSide {%s: %s%% de precisió, ACPL %d}
 translate K ReviewReportLabels {%s etiquetes: %s}

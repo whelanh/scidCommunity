@@ -1229,6 +1229,9 @@ translate T ReviewCoachSummaryLabel {Özet}
 translate T ReviewCoachLevelLabel {Seviye}
 translate T ReviewCoachOpeningLabel {Açılış}
 translate T ReviewCoachPhase {%d-%d hareket eder - doğruluk W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate T ReviewCoachOpeningPhase {Açılış evresi}
+translate T ReviewCoachMiddlegamePhase {Oyun ortası evresi}
+translate T ReviewCoachEndgamePhase {Oyun sonu evresi}
 translate T ReviewReportMarker {Oyun incelemesi}
 translate T ReviewReportSide {%s: %s%% doğruluk, ACPL %d}
 translate T ReviewReportLabels {%s etiketleri: %s}

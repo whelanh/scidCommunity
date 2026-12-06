@@ -1238,6 +1238,9 @@ translate B ReviewCoachSummaryLabel {Resumo}
 translate B ReviewCoachLevelLabel {Nível}
 translate B ReviewCoachOpeningLabel {Abertura}
 translate B ReviewCoachPhase {move %d-%d - precisão W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate B ReviewCoachOpeningPhase {Fase de abertura}
+translate B ReviewCoachMiddlegamePhase {Fase de meio-jogo}
+translate B ReviewCoachEndgamePhase {Fase final}
 translate B ReviewReportMarker {Revisão do jogo}
 translate B ReviewReportSide {%s: %s%% precisão, ACPL %d}
 translate B ReviewReportLabels {%s rótulos: %s}

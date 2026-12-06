@@ -1236,6 +1236,9 @@ translate I ReviewCoachSummaryLabel {Riepilogo}
 translate I ReviewCoachLevelLabel {Livello}
 translate I ReviewCoachOpeningLabel {Apertura}
 translate I ReviewCoachPhase {mosse %d-%d - precisione W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate I ReviewCoachOpeningPhase {Fase di apertura}
+translate I ReviewCoachMiddlegamePhase {Fase di mediogioco}
+translate I ReviewCoachEndgamePhase {Fase finale}
 translate I ReviewReportMarker {Revisione della partita}
 translate I ReviewReportSide {%s: precisione %s%%, ACPL %d}
 translate I ReviewReportLabels {Etichette %s: %s}

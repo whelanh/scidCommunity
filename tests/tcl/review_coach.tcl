@@ -425,7 +425,7 @@ checkEq "an empty comment stays empty" [::reviewcoach::strip ""] ""
 checkEq "a wrapped coach note goes with its span" \
     [::reviewcoach::strip [coachSpan {[Coach] A note.}]] ""
 checkEq "a wrapped phase block goes with its span" \
-    [::reviewcoach::strip [coachSpan {[Phase opening] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40.}]] ""
+    [::reviewcoach::strip [coachSpan {[Opening phase] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40.}]] ""
 checkEq "a wrapped header line is stripped" \
     [::reviewcoach::stripHeader [coachSpan {Summary: A story.}]] ""
 checkEq "the wrapped header's neighbours survive" \
@@ -509,10 +509,10 @@ check "the summary block carries the coach's colour" \
     [expr {[string first $::commentcolors::coachColor [dict get $::fakeComments 0]] >= 0}]
 checkEq "the opening phase block sits at the phase's last move" \
     [string map {"\n" " | "} [dict get $::fakeComments 4]] \
-    [coachSpan {[Phase opening] moves 1-2 - accuracy W 83.2% B 79.1%, ACPL W 34 B 41. Both sides developed.}]
+    [coachSpan {[Opening phase] moves 1-2 - accuracy W 83.2% B 79.1%, ACPL W 34 B 41. Both sides developed.}]
 checkEq "the middlegame fits on one line at its own last move" \
     [string map {"\n" " | "} [dict get $::fakeComments 8]] \
-    [coachSpan {[Phase middlegame] moves 3-4 - accuracy W 71.0% B 66.5%, ACPL W 55 B 62. Black lost the thread.}]
+    [coachSpan {[Middlegame phase] moves 3-4 - accuracy W 71.0% B 66.5%, ACPL W 55 B 62. Black lost the thread.}]
 checkEq "the coach note lands on the move it is about, after the label" \
     [string map {"\n" " | "} [dict get $::fakeComments 5]] \
     "\[Mistake\] \[%eval -2.10\] |  | [coachSpan {[Coach] The bishop was never developed.}]"
@@ -537,7 +537,7 @@ check "the old opening sentence is gone" \
 # And the phase that answered nothing this time still shows its figures.
 checkEq "a phase with no new prose keeps its figures only" \
     [string map {"\n" " | "} [dict get $::fakeComments 4]] \
-    [coachSpan {[Phase opening] moves 1-2 - accuracy W 83.2% B 79.1%, ACPL W 34 B 41.}]
+    [coachSpan {[Opening phase] moves 1-2 - accuracy W 83.2% B 79.1%, ACPL W 34 B 41.}]
 check "the middlegame's old sentence went with the old run" \
     [expr {[string first "Black lost the thread" [dict get $::fakeComments 8]] < 0}]
 
@@ -582,6 +582,16 @@ proc tr {tag} {
         ReviewCoachLevelLabel { return "Nivel" }
         ReviewCoachOpeningLabel { return "Apertura" }
         ReviewReportOpening { return "apertura" }
+        default {
+            # The window's language decides the phase label's words and order;
+            # this stub carries what the Spanish catalogue says for two of them.
+            if {[info exists ::language] && $::language eq "S"} {
+                switch -- $tag {
+                    ReviewCoachOpeningPhase { return "Fase de apertura" }
+                    ReviewCoachMiddlegamePhase { return "Fase de medio juego" }
+                }
+            }
+        }
     }
     return $tag
 }
@@ -655,6 +665,10 @@ puts "\nthe language the window shows"
 # shows. English is the prompts' own language and needs no directive.
 set ::language E
 checkEq "English adds no directive" [::reviewcoach::languageDirective] ""
+# The label reads as a phrase a reader would write, not an English tag with the
+# translated noun behind it ("Phase opening").
+checkEq "the phase label puts the words in the reader's order" \
+    [::reviewcoach::phaseLabel opening] "Opening phase"
 set ::language S
 check "Spanish is named in the directive" \
     [expr {[string first "Spanish" [::reviewcoach::languageDirective]] >= 0}]
@@ -672,6 +686,15 @@ checkEq "the header block is stripped in the window's language" \
     [::reviewcoach::stripHeader "Resumen: una historia.\nNivel: club.\nApertura: la italiana"] ""
 checkEq "and the English one still is" \
     [::reviewcoach::stripHeader "Summary: a story.\nLevel: club.\nOpening: the Italian"] ""
+# The phase block's label follows the same rule in every language.
+checkEq "a phase block is labelled in the window's language" \
+    [::reviewcoach::phaseLabel middlegame] "Fase de medio juego"
+checkEq "and a block written in that label is stripped, not left beside the new one" \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Fase de apertura\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
+    "\[Best\] \[%eval +0.20\]"
+checkEq "the label this layer wrote before the reorder is still stripped" \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Phase apertura\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
+    "\[Best\] \[%eval +0.20\]"
 unset -nocomplain ::language
 
 puts "\n$checks checks, $fails failures"

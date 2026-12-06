@@ -1255,6 +1255,9 @@ translate N ReviewCoachSummaryLabel {Samenvatting}
 translate N ReviewCoachLevelLabel {Niveau}
 translate N ReviewCoachOpeningLabel {Opening}
 translate N ReviewCoachPhase {beweegt %d-%d - nauwkeurigheid W %.1f%% B %.1f%%, ACPL W %d B %d.}
+translate N ReviewCoachOpeningPhase {Openingsfase}
+translate N ReviewCoachMiddlegamePhase {Middenspelfase}
+translate N ReviewCoachEndgamePhase {Eindspelfase}
 translate N ReviewReportMarker {Spelrecensie}
 translate N ReviewReportSide {%s: %s%% nauwkeurigheid, ACPL %d}
 translate N ReviewReportLabels {%s labels: %s}

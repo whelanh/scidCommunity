@@ -486,6 +486,38 @@ proc ::reviewcoach::phaseWord {name} {
     return [phrase "ReviewReport[string totitle $name]" $name]
 }
 
+# The label a phase block opens with: the words a reader needs, in the order
+# the window's language puts them - "Opening phase", "Eröffnungsphase",
+# "Phase d'ouverture". It used to be the English tag "Phase" followed by the
+# translated noun, which reads backwards in English: "Phase opening".
+proc ::reviewcoach::phaseLabel {name} {
+    set word "[string totitle $name] phase"
+    return [phrase "ReviewCoach[string totitle $name]Phase" $word]
+}
+
+# Every label a phase block can carry: the English ones, the current
+# language's, and every other language's. A game reviewed before the language
+# changed still has to lose the block it was written with.
+proc ::reviewcoach::phaseLabels {} {
+    set out {Opening phase Middlegame phase Endgame phase}
+    foreach phase {Opening Middlegame Endgame} {
+        set word [phaseLabel [string tolower $phase]]
+        if {$word ne "" && $word ni $out} { lappend out $word }
+    }
+    if {[info exists ::languages] && [info exists ::translations]} {
+        foreach lang $::languages {
+            foreach phase {Opening Middlegame Endgame} {
+                set key ReviewCoach${phase}Phase
+                if {[info exists ::translations($lang,$key)]} {
+                    set word $::translations($lang,$key)
+                    if {$word ne "" && $word ni $out} { lappend out $word }
+                }
+            }
+        }
+    }
+    return $out
+}
+
 # A move label in the window's language, through the same table the scoresheet
 # uses: a banned word has to be banned in the language the answer is written in.
 proc ::reviewcoach::labelWord {label} {
@@ -610,7 +642,7 @@ Rules:
 [summaryLanguageDirective]- Answer in exactly three labelled lines, each starting at the beginning of a line:
 SUMMARY: at most three sentences, sixty words total, and preferably two. The FIRST sentence must name the move the game turned on AND its consequence in outcome terms - what it cost on the board, such as a queen for a rook or a lost piece - in that same sentence. Never spend a sentence on the mechanism; the reader has the scoresheet. Shape: the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook. Do not mention an error that did not change the result.
 LEVEL: one sentence on the strength of play this game shows. Start from FACTS marked \"measured level\", naming each side's level in words; then name the single thing that would most have improved the weaker side's play in THIS game, stated concretely (for example, checking that a piece is defended before committing it). One game cannot show a habit or a pattern, so never use those words and never describe one. Do not retell the game and do not repeat the turning point.
-OPENING: at most two sentences on the opening. If FACTS gives no opening name, write exactly NONE and say nothing else about it.
+OPENING: the opening's name, written the way a player writes it, and nothing else - no judgement of the phase, no moves, no events: the phase block itself says what happened in it. If FACTS gives no opening name, write exactly NONE and say nothing else about it.
 FACTS:
 $facts"
 }
@@ -714,10 +746,15 @@ proc ::reviewcoach::buildPrompts {moves game} {
 # (The previous rule ran to the next "[" or the end of the comment, which ate
 # everything the reader had added underneath.)
 proc ::reviewcoach::strip {comment} {
-    # The phase word is in the window's language; the tag in front of it is not,
-    # so the line is matched by the tag and taken whole. The line may carry the
-    # coach's colour span; stripLine takes the wrapper with it.
-    set comment [::commentcolors::stripLine $comment {\[Phase [^\]]*\][^\n]*}]
+    # The line may carry the coach's colour span; stripLine takes the wrapper
+    # with it. The label is the reader's words, not a fixed tag, so every
+    # language's label is matched; the blocks this layer wrote before the
+    # words were put in the reader's order began with the English "Phase" and
+    # are matched too, or a re-review would leave the old one beside the new.
+    set alts {}
+    foreach word [phaseLabels] { lappend alts [escape $word] }
+    set pattern [format {\[(?:%s|Phase [^\]]*)\][^\n]*} [join $alts |]]
+    set comment [::commentcolors::stripLine $comment $pattern]
     set comment [::commentcolors::stripLine $comment {\[Coach\][^\n]*}]
     # The removed line leaves its separator behind; a block at the end leaves one
     # trailing blank. Neither is prose, so neither is kept.
@@ -862,14 +899,14 @@ proc ::reviewcoach::place {p moves prompts results} {
             if {[catch { sc_move ply $anchor }] || [sc_pos location] != $anchor} { continue }
             set fromMove [expr {([dict get $st from] + 1) / 2}]
             set toMove [expr {([dict get $st to] + 1) / 2}]
-            # The tag is a machine marker and stays English, like [Coach]; the
-            # phase word and the figures follow the window's language.
+            # The label is the reader's words and the figures follow them, both
+            # in the window's language.
             set figures [format [phrase ReviewCoachPhase \
                     {moves %d-%d - accuracy W %.1f%% B %.1f%%, ACPL W %d B %d.}] \
                 $fromMove $toMove \
                 [dict get $st accW] [dict get $st accB] \
                 [dict get $st acplW] [dict get $st acplB]]
-            set block "\[Phase [phaseWord $key]\] $figures"
+            set block "\[[phaseLabel $key]\] $figures"
             if {$text ne ""} {
                 append block " " [string trim [regsub -all {\s+} $text " "]]
             }
