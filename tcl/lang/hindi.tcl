@@ -1225,9 +1225,6 @@ translate h ReviewCoachSummaryLabel {सारांश}
 translate h ReviewCoachLevelLabel {स्तर}
 translate h ReviewCoachOpeningLabel {प्रारंभिक}
 translate h ReviewCoachPhase {चाल %d-%d - सटीकता W %.1f%% B %.1f%%, ACPL W %d B %d।}
-translate h ReviewCoachOpeningPhase {उद्घाटन चरण}
-translate h ReviewCoachMiddlegamePhase {मध्य खेल चरण}
-translate h ReviewCoachEndgamePhase {अंतिम चरण}
 translate h ReviewReportMarker {खेल समीक्षा}
 translate h ReviewReportSide {%s: %s%% सटीकता, ACPL %d}
 translate h ReviewReportLabels {%s लेबल: %s}

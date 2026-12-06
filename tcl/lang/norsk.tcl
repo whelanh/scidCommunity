@@ -1235,9 +1235,6 @@ translate O ReviewCoachSummaryLabel {Sammendrag}
 translate O ReviewCoachLevelLabel {Nivå}
 translate O ReviewCoachOpeningLabel {Åpning}
 translate O ReviewCoachPhase {beveger seg %d-%d - nøyaktighet W %.1f%% B %.1f%%, ACPL W %d B %d.}
-translate O ReviewCoachOpeningPhase {Åpningsfase}
-translate O ReviewCoachMiddlegamePhase {Mellomspillsfase}
-translate O ReviewCoachEndgamePhase {Sluttspillsfase}
 translate O ReviewReportMarker {Spillanmeldelse}
 translate O ReviewReportSide {%s: %s%% nøyaktighet, ACPL %d}
 translate O ReviewReportLabels {%s etiketter: %s}

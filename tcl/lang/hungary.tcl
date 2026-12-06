@@ -1233,9 +1233,6 @@ translate H ReviewCoachSummaryLabel {Összegzés}
 translate H ReviewCoachLevelLabel {Szint}
 translate H ReviewCoachOpeningLabel {Nyílás}
 translate H ReviewCoachPhase {mozog %d-%d - pontosság W %.1f%% B %.1f%%, ACPL W %d B %d.}
-translate H ReviewCoachOpeningPhase {Megnyitási szakasz}
-translate H ReviewCoachMiddlegamePhase {Középjáték-szakasz}
-translate H ReviewCoachEndgamePhase {Végjáték-szakasz}
 translate H ReviewReportMarker {Játék ismertető}
 translate H ReviewReportSide {%s: %s%% pontosság, ACPL %d}
 translate H ReviewReportLabels {%s címkék: %s}

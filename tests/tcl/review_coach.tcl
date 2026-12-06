@@ -609,8 +609,9 @@ proc tr {tag} {
         ReviewCoachOpeningLabel { return "Apertura" }
         ReviewReportOpening { return "apertura" }
         default {
-            # The window's language decides the phase label's words and order;
-            # this stub carries what the Spanish catalogue says for two of them.
+            # The phase label is English in every catalogue for now; the
+            # mechanism that would use a translated one is still there, so the
+            # stub carries what a Spanish catalogue entry would say.
             if {[info exists ::language] && $::language eq "S"} {
                 switch -- $tag {
                     ReviewCoachOpeningPhase { return "Fase de apertura" }
@@ -712,11 +713,13 @@ checkEq "the header block is stripped in the window's language" \
     [::reviewcoach::stripHeader "Resumen: una historia.\nNivel: club.\nApertura: la italiana"] ""
 checkEq "and the English one still is" \
     [::reviewcoach::stripHeader "Summary: a story.\nLevel: club.\nOpening: the Italian"] ""
-# The phase block's label follows the same rule in every language.
-checkEq "a phase block is labelled in the window's language" \
+# The label is English in every catalogue for now: a non-English window shows
+# the English label beside translated figures until the keys are translated.
+# The mechanism that would use a catalogue entry is exercised by the stub.
+checkEq "a catalogue entry, when one exists, is what the label uses" \
     [::reviewcoach::phaseLabel middlegame] "Fase de medio juego"
-checkEq "and a block written in that label is stripped, not left beside the new one" \
-    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Fase de apertura\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
+checkEq "and a block written in the label is stripped, not left beside the new one" \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Middlegame phase\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
     "\[Best\] \[%eval +0.20\]"
 checkEq "the label this layer wrote before the reorder is still stripped" \
     [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Phase apertura\] moves 1-2 - accuracy W 80.0% B 70.0%."] \

@@ -1226,9 +1226,6 @@ translate Q ReviewCoachSummaryLabel {Резюме}
 translate Q ReviewCoachLevelLabel {Рівень}
 translate Q ReviewCoachOpeningLabel {відкриття}
 translate Q ReviewCoachPhase {рухи %d-%d - точність W %.1f%% B %.1f%%, ACPL W %d B %d.}
-translate Q ReviewCoachOpeningPhase {Фаза дебюту}
-translate Q ReviewCoachMiddlegamePhase {Фаза мітельшпілю}
-translate Q ReviewCoachEndgamePhase {Фаза ендшпілю}
 translate Q ReviewReportMarker {Огляд гри}
 translate Q ReviewReportSide {%s: точність %s%%, ACPL %d}
 translate Q ReviewReportLabels {%s міток: %s}

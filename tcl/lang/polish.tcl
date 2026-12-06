@@ -1265,9 +1265,6 @@ translate P ReviewCoachSummaryLabel {Podsumowanie}
 translate P ReviewCoachLevelLabel {Poziom}
 translate P ReviewCoachOpeningLabel {Debiut}
 translate P ReviewCoachPhase {posunięcia %d-%d — dokładność Białych %.1f%%, Czarnych %.1f%%, ACPL Białych %d, Czarnych %d.}
-translate P ReviewCoachOpeningPhase {Faza debiutu}
-translate P ReviewCoachMiddlegamePhase {Faza gry środkowej}
-translate P ReviewCoachEndgamePhase {Faza końcówki}
 translate P ReviewReportMarker {Analiza partii}
 translate P ReviewReportSide {%s: dokładność %s%%, ACPL %d}
 translate P ReviewReportLabels {Oceny %s: %s}

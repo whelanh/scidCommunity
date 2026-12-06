@@ -1203,9 +1203,6 @@ translate M ReviewCoachSummaryLabel {概括}
 translate M ReviewCoachLevelLabel {等级}
 translate M ReviewCoachOpeningLabel {开幕}
 translate M ReviewCoachPhase {移动 %d-%d - 精度 W %.1f%% B %.1f%%，ACPL W %d B %d。}
-translate M ReviewCoachOpeningPhase {开局阶段}
-translate M ReviewCoachMiddlegamePhase {中局阶段}
-translate M ReviewCoachEndgamePhase {残局阶段}
 translate M ReviewReportMarker {游戏回顾}
 translate M ReviewReportSide {%s：%s%% 准确度，ACPL %d}
 translate M ReviewReportLabels {%s 标签：%s}

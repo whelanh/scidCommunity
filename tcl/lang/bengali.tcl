@@ -1225,9 +1225,6 @@ translate b ReviewCoachSummaryLabel {সারাংশ}
 translate b ReviewCoachLevelLabel {স্তর}
 translate b ReviewCoachOpeningLabel {খোলা হচ্ছে}
 translate b ReviewCoachPhase {মুভ %d-%d - সঠিকতা W %.1f%% B %.1f%%, ACPL W %d B %d।}
-translate b ReviewCoachOpeningPhase {খোলা পর্যায়}
-translate b ReviewCoachMiddlegamePhase {মধ্য খেলা পর্যায়}
-translate b ReviewCoachEndgamePhase {শেষ খেলা পর্যায়}
 translate b ReviewReportMarker {খেলা পর্যালোচনা}
 translate b ReviewReportSide {%s: %s%% নির্ভুলতা, ACPL %d}
 translate b ReviewReportLabels {%s লেবেল: %s}

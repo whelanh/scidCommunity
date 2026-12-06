@@ -1266,9 +1266,6 @@ translate L ReviewCoachSummaryLabel {Rezumat}
 translate L ReviewCoachLevelLabel {Nivel}
 translate L ReviewCoachOpeningLabel {Deschidere}
 translate L ReviewCoachPhase {se mișcă %d-%d - precizie W %.1f%% B %.1f%%, ACPL W %d B %d.}
-translate L ReviewCoachOpeningPhase {Faza de deschidere}
-translate L ReviewCoachMiddlegamePhase {Faza de mijloc}
-translate L ReviewCoachEndgamePhase {Faza finală}
 translate L ReviewReportMarker {Revizuirea jocului}
 translate L ReviewReportSide {%s: precizie %s%%, ACPL %d}
 translate L ReviewReportLabels {%s etichete: %s}

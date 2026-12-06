@@ -1156,9 +1156,6 @@ translate d ReviewCoachSummaryLabel {Resumé}
 translate d ReviewCoachLevelLabel {Niveau}
 translate d ReviewCoachOpeningLabel {Åbning}
 translate d ReviewCoachPhase {træk %d–%d – nøjagtighed: hvid %.1f%%, sort %.1f%%. Gns. tab i centibønder: hvid %d, sort %d.}
-translate d ReviewCoachOpeningPhase {Åbningsfase}
-translate d ReviewCoachMiddlegamePhase {Midtspilsfase}
-translate d ReviewCoachEndgamePhase {Slutspilsfase}
 translate d ReviewReportMarker {Partigennemgang}
 translate d ReviewReportSide {%s: %s%% nøjagtighed, gns. tab i centibønder %d}
 translate d ReviewReportLabels {Bedømmelser for %s: %s}

@@ -1266,9 +1266,6 @@ translate k ReviewCoachSummaryLabel {요약}
 translate k ReviewCoachLevelLabel {수준}
 translate k ReviewCoachOpeningLabel {열기}
 translate k ReviewCoachPhase {%d-%d 이동 - 정확도 W %.1f%% B %.1f%%, ACPL W %d B %d.}
-translate k ReviewCoachOpeningPhase {오프닝 단계}
-translate k ReviewCoachMiddlegamePhase {미들게임 단계}
-translate k ReviewCoachEndgamePhase {엔드게임 단계}
 translate k ReviewReportMarker {게임 리뷰}
 translate k ReviewReportSide {%s: %s%% 정확도, ACPL %d}
 translate k ReviewReportLabels {%s 레이블: %s}

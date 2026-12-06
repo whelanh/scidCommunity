@@ -1266,9 +1266,6 @@ translate g ReviewCoachSummaryLabel {Резюме}
 translate g ReviewCoachLevelLabel {Ниво}
 translate g ReviewCoachOpeningLabel {Отваряне}
 translate g ReviewCoachPhase {движи %d-%d - точност W %.1f%% B %.1f%%, ACPL W %d B %d.}
-translate g ReviewCoachOpeningPhase {Фаза на отварянето}
-translate g ReviewCoachMiddlegamePhase {Фаза на мителшпила}
-translate g ReviewCoachEndgamePhase {Фаза на ендшпила}
 translate g ReviewReportMarker {Преглед на играта}
 translate g ReviewReportSide {%s: %s%% точност, ACPL %d}
 translate g ReviewReportLabels {%s етикети: %s}
