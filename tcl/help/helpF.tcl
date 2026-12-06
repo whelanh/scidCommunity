@@ -72,9 +72,7 @@ set helpText(F,Contents) {<h1>Contenu de l'aide de scidCommunity</h1>
 
 
 set helpTitle(F,Index) "Index des rubriques d'aide scidCommunity"
-set helpText(F,Index) {<h1>index des rubriques d'aide de la communauté scid</h1>
-  
-  <h1>Index des rubriques d'aide scidCommunity</h1>
+set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   
   <h3>A</h3>
   <ul>
@@ -385,17 +383,12 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <h4>Je m'entraîne en regardant une partie, donc je ne veux pas que scidCommunity
   montre le coup suivant dans la zone d’informations du jeu sous l’échiquier. Puis-je le
   cacher ?</h4>
-  <p>Vous pouvez cacher le coup suibant en faisant un <b>clic-droit</b> sur la zone
+  <p>Vous pouvez cacher le coup suivant en faisant un <b>clic-droit</b> sur la zone
   d’informations sur la partie puis en sélectionnant <b>Cacher le coup suivant</b>.
   Quand cette option est sélectionnée, ni le prochain coup ni les variantes possibles ne
   sont montrées. Pour montrer quels coups sont possibles, ouvrir la fenêtre
   <term>variantes</term>, elle montre les coups proposés aux choix, mais pas les coups
   qui les suivent.</p>
-  <p>
-  Vous pouvez masquer le prochain mouvement en appuyant sur la touche <b>droite</b> bouton de la souris dans le
-  zone d'informations sur le jeu, et en sélectionnant <b>Masquer le prochain mouvement</b> de la
-  menu qui apparaît.
-  </p>
   
   <h4>Comment puis-je voir le code d'ouverture ECO pour la position actuelle ?</h4>
   <p>
@@ -1069,6 +1062,57 @@ set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   nécessaire pour une recherche en définissant intelligemment les restrictions. Par exemple,
   si vous fixez le nombre minimum de coups à 20 pour une fin, tous les jeux qui
   se terminer en moins de 20 coups peut être ignoré.
+  </p>
+  
+  <h3><name Moves>Rechercher : Coups</name></h3>
+  <p>
+  Cette recherche trouve les parties dont la ligne principale contient une séquence de
+  coups, dans l'ordre. Saisissez les coups en notation SAN, séparés par des espaces :
+  <b>e4 e5 Nf3</b> trouve toutes les parties qui commencent par ces trois coups. Une ligne
+  de notation collée fonctionne aussi : les numéros de coups sont ignorés, donc
+  <b>1. e4 e5 2. Nf3</b> donne la même recherche.
+  </p>
+  <p>
+  La séquence peut commencer n'importe où dans la partie, pas seulement au premier coup.
+  Utilisez <b>?</b> pour un coup qui vous est indifférent : <b>d4 ? c4</b> trouve toute
+  partie dont les trois premiers coups sont un coup de pion dame, une réponse quelconque,
+  puis c4.
+  </p>
+  <p>
+  Les marques d'échec et de mat sont facultatives, et la casse n'a pas d'importance :
+  <b>Qh4</b>, <b>qh4</b> et <b>Qh4+</b> correspondent tous au coup <b>Qh4#</b>. Cochez
+  <b>Le dernier coup est mat</b> pour ne garder que les parties où le dernier coup de la
+  séquence donne échec et mat.
+  </p>
+  <p>
+  <b>Côté qui a le trait</b> sélectionne qui joue le premier coup de la séquence : les
+  blancs, les noirs, ou l'un ou l'autre. Les parties trouvées sont affichées dans la liste
+  des parties ouverte à la position d'où est joué le premier coup trouvé.
+  </p>
+  
+  <h3><name CommentsSearch>Rechercher : Commentaires</name></h3>
+  <p>
+  Cette recherche trouve les parties qui ont un commentaire de position contenant le
+  texte saisi. Elle parcourt les commentaires des parties du filtre de la base nommée par
+  la fenêtre - une base, ou toutes les bases ouvertes, selon le sélecteur de base - y
+  compris les commentaires situés dans les variantes.
+  </p>
+  <p>
+  Les résultats montrent la base, le numéro de partie, les joueurs, le coup et un extrait
+  du commentaire ; un double-clic sur un résultat bascule vers la base où il a été trouvé
+  si nécessaire. Double-cliquez sur un résultat (ou sélectionnez-le et appuyez sur
+  Entrée) pour charger la partie et afficher la position correspondante, prête à être
+  comparée à une image ou un diagramme.
+  </p>
+  <p>
+  Utilisez le bouton <b>Copier</b> (ou le raccourci de copie habituel) pour copier les
+  colonnes <b>Partie</b>, <b>Blancs</b>, <b>Noirs</b> et <b>Coup</b> du résultat
+  sélectionné sous forme de texte séparé par des tabulations, prêt à être collé dans un
+  tableur ou un autre programme.
+  </p>
+  <p>
+  La recherche ne tient pas compte de la casse pour les lettres ASCII. Les lettres
+  accentuées, comme les trémas allemands, sont comparées telles qu'elles sont stockées.
   </p>
   
   <h3><name Header>Rechercher : en-tête</name></h3>

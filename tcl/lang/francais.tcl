@@ -212,7 +212,7 @@ menuText F ToolsConfigureEngines "Configurer les moteurs" 10 {Gérer la configur
 menuText F ToolsEngineWindow "Fenêtre moteur...." 0 {Ouvrir une fenêtre de moteur d'échecs}
 menuText F ToolsCross "Table de tournoi" 9 \
   {Montrer la table du tournoi}
-menuText F ToolsFilterGraph "Graphique de position (pourcentage)" 6 {Ouvrir/Fermer la fenêtre du graphique de position (en valeur absolue)}
+menuText F ToolsFilterGraph "Graphique de position (pourcentage)" 6 {Ouvrir/Fermer la fenêtre du graphique de position (en pourcentage)}
 menuText F ToolsAbsFilterGraph "Graphique de position (valeur absolue)" 7 {Ouvrir/Fermer la fenêtre du graphique de position (en valeur absolue)}
 menuText F ToolsOpReport "Rapport d'ouverture" 0 {Générer un rapport d'ouvertures à partir de la position courante}
 menuText F ToolsOpenBaseAsTree "Ouvrir une base comme arbre" 11 {Ouvrir une base dans la fenêtre d'arbre}
