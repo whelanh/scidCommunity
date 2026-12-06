@@ -159,7 +159,7 @@ importLogWindow .ipgnWin title
 set res [exportBaseToFile .ipgnWin $src ${stem}_gui.2cbh]
 set log [.ipgnWin.text get 1.0 end]
 check "the window exports the filter of the chosen database" \
-    [expr {$res eq {0 0} && [string match "<ExportingTo> [file tail ${stem}_gui.2cbh]...\n<Exported> 2 <games>.\n<ExportLeftOut 1 0 1>\n<ImportErrorsWarnings>\nGame 3: Chess960 game\n*" $log]}] "$res $log"
+    [expr {$res eq {0 0} && [string match "<ExportingTo> [file tail ${stem}_gui.2cbh]...\n<Exported> 2 <games>.\n<ExportLeftOut 1 0 1>\n<ImportErrorsWarnings>\nGame 3: Chess960 game from a position that is not one of the 960\n*" $log]}] "$res $log"
 check "the current database is the same after" [expr {[sc_base current] == $other}]
 set res [exportBaseToFile .ipgnWin $src ${stem}_gui.2cbh]
 check "the window reports an existing database as an error" \
