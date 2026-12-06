@@ -1116,9 +1116,7 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <b>Windows &gt; Merged game list</b> opens a list over the databases your last
   search used. Each database keeps its own filter, and the list is one ordered
   view of them: rows carry the database they come from, and opening a game loads
-  it from that database, not from whichever one happens to be current. The
-  Database column names each database as the database names itself, and falls back
-  to its file name without the extension. Clicking
+  it from that database, not from whichever one happens to be current. Clicking
   a sortable heading (Database, White, Black, either Rating, Result, Moves, Date
   or Event) orders the whole list by it, across databases. Number does not sort:
   a game's number means nothing outside its own database.
@@ -1129,10 +1127,8 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   opens a second window, and two results can be compared side by side; a search
   that refines a view whose window is already open raises that window instead of
   opening another. The window is titled by its own number, <i>View 7</i> — a refine
-  moves a view on to a newer result without renaming it, and views are numbered in
-  the order they open, without gaps — and where there is room the label names the
-  databases it holds after it, <i>View 7 · megabase +3</i>. A search leaves its own
-  dialog in front and opens the result behind it.
+  moves a view on to a newer result without renaming it — and where there is room
+  the label names the databases it holds after it, <i>View 7 · megabase +3</i>.
   Every search presents its result this way, whichever window ran it, so a CQL
   query moves the list exactly as a material refinement does.
   </p>
@@ -1142,9 +1138,8 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   databases this view holds already ticked. Ticking one adds it and unticking one
   takes it out; a database added to the view has the view's searches run on it, so
   it joins at the same result rather than contributing all its games. Pressing
-  <b>OK</b> applies the ticks, and it stays greyed out until they mean a different
-  set of databases than the one the view already has — the same membership again
-  would only recompute the result on screen. Closing a database takes it out of
+  <b>OK</b> applies the ticks; it is greyed out until they differ from what the
+  view already holds. Closing a database takes it out of
   every view that held it, and the views keep listing the rest; the last member
   closing closes the view and its window.
   </p>
