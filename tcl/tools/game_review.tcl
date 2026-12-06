@@ -411,8 +411,22 @@ proc ::review::effective {enginecfg} {
     if {$hash ne "" && $hash > $MAX_PASS_HASH} {
         set hash $MAX_PASS_HASH
     }
+    # The preset's MultiPV is the pass's, and the engine window's own control is
+    # where it is set - but a preset that says nothing is not a preset that asked
+    # for one line. The review's stored Lines value (from before the setting moved
+    # to the preset) is the next answer, and only then the old floor of two.
     set mpv [dict get $defaults mpv]
-    if {![string is integer -strict $mpv] || $mpv < 2} { set mpv 2 }
+    if {![string is integer -strict $mpv] || $mpv < 1} {
+        # The preset says nothing about MultiPV. That is not a request for one
+        # line: the review's stored Lines value (from before the setting moved to
+        # the preset) is the next answer, and two is the last.
+        set mpv 0
+        catch { set mpv [dict get $::reviewopt(mpv)] }
+        if {![string is integer -strict $mpv] || $mpv < 1} { set mpv 2 }
+    }
+    # A preset that does say one line still gets two: a verdict needs a second
+    # line to be a verdict.
+    if {$mpv < 2} { set mpv 2 }
     if {$mpv > $MAX_MPV} { set mpv $MAX_MPV }
     set lim [::review::passLimits [::review::presetLimits $enginecfg]]
     # The pre-pass switch: config over the built-in default, and the config wins

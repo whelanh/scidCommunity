@@ -1284,7 +1284,6 @@ translate S ReviewCoachOpeningLabel {Apertura}
 translate S ReviewCoachPhase {jugadas %d-%d - precisión B %.1f%% N %.1f%%, ACPL B %d N %d.}
 translate S ReviewReportMarker {Revisión de la partida}
 translate S ReviewReportSide {%s: %s%% de precisión, ACPL %d}
-translate S ReviewReportLabels {%s: %s}
 translate S ReviewReportKeyMoments {Momentos clave: %s}
 translate S ReviewReportPhases {Fases: %s}
 translate S ReviewReportPhase {%s: jugadas %d-%d (%s %.1f / %s %.1f)}

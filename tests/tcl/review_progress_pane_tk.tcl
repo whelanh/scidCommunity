@@ -447,7 +447,8 @@ set lineSpec {position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq 
 set lineToken [::reviewprogress::begin [dict create source review engine {E} \
     origin {enginewin 1}]]
 ::reviewprogress::setSpec $lineToken $lineSpec 0 40
-::reviewprogress::setLines $lineToken $lineSpec {{1 24 31 cp e7e5 g1f3 b8c6}}
+::reviewprogress::setLines $lineToken $lineSpec \
+    {{1 24 31 cp e7e5 g1f3 b8c6} {2 23 18 cp c7c5 g1f3 d7d6}}
 settle
 set written [string trim [$win.stage.lines get 1.0 end]]
 check "the lines are on the pane" \
@@ -456,6 +457,24 @@ check "the score is in the header tag" \
     [expr {[lsearch -exact [$win.stage.lines tag names 1.4] header] >= 0}]
 check "and the moves carry the moves tag" \
     [expr {[string first "e7e5" $written] >= 0}]
+
+# Moving on to the next ply clears the old search before the new one has
+# answered. That is a paint of the lines, not an arrangement of the pane: the
+# lines area keeps the height it has and the board under it is not resized, so a
+# ply updates in place instead of the pane redrawing itself twice a ply.
+checkEq "two lines are two rows of pane" [$win.stage.lines cget -height] 2
+set beforeH [$win.stage.lines cget -height]
+set beforeBoard [winfo width $win.stage.board]
+set beforeCell [grid info $win.stage.lines]
+::reviewprogress::setLines $lineToken $lineSpec {}
+settle
+checkEq "a ply with no answer yet keeps the lines area's height" \
+    [$win.stage.lines cget -height] $beforeH
+checkEq "and the arrangement it had" [grid info $win.stage.lines] $beforeCell
+checkEq "so the board is not resized under it" \
+    [winfo width $win.stage.board] $beforeBoard
+checkEq "and the lines are empty meanwhile" \
+    [string trim [$win.stage.lines get 1.0 end]] ""
 
 # A finished run leaves nothing of the old search on the pane.
 ::reviewprogress::finish $lineToken

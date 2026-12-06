@@ -665,7 +665,7 @@ proc ::tr {tag} {
         ReviewReportMarker     { return "Revisión de la partida" }
         ReviewReportSide       { return "%s: %s%% de precisión, ACPL %d" }
         ReviewEstimatedRating  { return "valoración de rendimiento (de esta partida)" }
-        ReviewReportLabels     { return "Etiquetas de %s: %s" }
+        moves                  { return "jugadas" }
         ReviewReportKeyMoments { return "Momentos clave: %s" }
         ReviewReportPhases     { return "Fases: %s" }
         ReviewReportPhase      { return "%s: jugadas %d-%d (%s %.1f / %s %.1f)" }
@@ -683,6 +683,10 @@ check "the marker follows the language" \
 check "the tally uses the label words the scoresheet uses" \
     [expr {[string first "Buena" $spanish] >= 0 \
         && [string first "Error grave" $spanish] >= 0}]
+# The line counts what was played, so it says so in the catalogue's own word for
+# moves - not a review-only "labels" that has to be translated a second time.
+check "the tally is of moves, in the reader's word for them" \
+    [expr {[string first "Blancas jugadas:" $spanish] >= 0}] $spanish
 check "and the key moments and phases are translated" \
     [expr {[string first "Momentos clave" $spanish] >= 0 \
         && [string first "apertura: jugadas" $spanish] >= 0}]

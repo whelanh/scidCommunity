@@ -602,6 +602,7 @@ puts "\ncancelling says what was kept"
 proc tr {tag} {
     switch -- $tag {
         ReviewCoachKept { return "Review cancelled: %s of %s coach notes were kept." }
+        ReviewCoachFailed { return "Coach prose: %s of %s answers failed, so this review has no prose for them. The first failure was: %s" }
         ReviewCoachNoModel { return "Coach prose is on, but no model is configured." }
         ReviewCoachDiscarded { return "The review is complete, but the coach prose was discarded." }
         ReviewCoachSummaryLabel { return "Resumen" }
@@ -639,6 +640,23 @@ set ::boxes {}
 set ::reviewcoach::game 7
 ::reviewcoach::finish {} {} {} "" {} {} 0
 check "an ordinary finish says nothing" [expr {[llength $::boxes] == 0}]
+
+# A question that failed is prose the game does not get, and a review that
+# quietly writes none reads as "the coach had nothing to say". Say it once, with
+# the count and the first reason, so a model that answered nothing is
+# diagnosable rather than guessed at.
+set ::boxes {}
+set ::prompts [list [dict create kind moment key 5 prompt p max 0] \
+                    [dict create kind moment key 6 prompt q max 0]]
+::reviewcoach::finish {} {} $::prompts "" {} \
+    [dict create "moment 6 q" "no content in the completion"] 0
+check "a failed question is reported, not silent" [expr {[llength $::boxes] == 1}]
+set ::msg [lindex [lindex $::boxes 0] end]
+check "in a sentence with both counts" \
+    [expr {[string first "1 of 2" $::msg] >= 0}] $::msg
+check "and the reason the model gave" \
+    [expr {[string first "no content in the completion" $::msg] >= 0}] $::msg
+set ::boxes {}
 
 # The callback that closes the run is told which of the two endings it got:
 # a cancelled queue is not a finished one, and the driver states it as such.

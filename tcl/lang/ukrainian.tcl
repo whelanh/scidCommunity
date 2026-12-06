@@ -1228,7 +1228,6 @@ translate Q ReviewCoachOpeningLabel {відкриття}
 translate Q ReviewCoachPhase {рухи %d-%d - точність W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Q ReviewReportMarker {Огляд гри}
 translate Q ReviewReportSide {%s: точність %s%%, ACPL %d}
-translate Q ReviewReportLabels {%s міток: %s}
 translate Q ReviewReportKeyMoments {Ключові моменти: %s}
 translate Q ReviewReportPhases {Фази: %s}
 translate Q ReviewReportPhase {%s ходить %d-%d (%s %.1f / %s %.1f)}

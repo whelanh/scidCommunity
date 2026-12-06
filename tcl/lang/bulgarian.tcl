@@ -1268,7 +1268,6 @@ translate g ReviewCoachOpeningLabel {Отваряне}
 translate g ReviewCoachPhase {движи %d-%d - точност W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate g ReviewReportMarker {Преглед на играта}
 translate g ReviewReportSide {%s: %s%% точност, ACPL %d}
-translate g ReviewReportLabels {%s етикети: %s}
 translate g ReviewReportKeyMoments {Ключови моменти: %s}
 translate g ReviewReportPhases {Фази: %s}
 translate g ReviewReportPhase {%s ходове %d-%d (%s %.1f / %s %.1f)}

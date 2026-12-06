@@ -1253,7 +1253,6 @@ translate K ReviewCoachOpeningLabel {Obertura}
 translate K ReviewCoachPhase {moviments %d-%d - precisió W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate K ReviewReportMarker {Revisió del joc}
 translate K ReviewReportSide {%s: %s%% de precisió, ACPL %d}
-translate K ReviewReportLabels {%s etiquetes: %s}
 translate K ReviewReportKeyMoments {Moments clau: %s}
 translate K ReviewReportPhases {Fases: %s}
 translate K ReviewReportPhase {%s mou %d-%d (%s %.1f / %s %.1f)}

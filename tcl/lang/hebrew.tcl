@@ -1228,7 +1228,6 @@ translate V ReviewCoachOpeningLabel {פְּתִיחָה}
 translate V ReviewCoachPhase {מהלכים %d-%d - דיוק W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate V ReviewReportMarker {סקירת משחק}
 translate V ReviewReportSide {%s: דיוק %s%%, ACPL %d}
-translate V ReviewReportLabels {%s תוויות: %s}
 translate V ReviewReportKeyMoments {רגעי מפתח: %s}
 translate V ReviewReportPhases {שלבים: %s}
 translate V ReviewReportPhase {%s מהלכים %d-%d (%s %.1f / %s %.1f)}

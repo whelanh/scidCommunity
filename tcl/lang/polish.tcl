@@ -1267,7 +1267,6 @@ translate P ReviewCoachOpeningLabel {Debiut}
 translate P ReviewCoachPhase {posunięcia %d-%d — dokładność Białych %.1f%%, Czarnych %.1f%%, ACPL Białych %d, Czarnych %d.}
 translate P ReviewReportMarker {Analiza partii}
 translate P ReviewReportSide {%s: dokładność %s%%, ACPL %d}
-translate P ReviewReportLabels {Oceny %s: %s}
 translate P ReviewReportKeyMoments {Kluczowe momenty: %s}
 translate P ReviewReportPhases {Fazy partii: %s}
 translate P ReviewReportPhase {%s, posunięcia %d-%d (%s %.1f / %s %.1f)}

@@ -652,7 +652,10 @@ proc ::reviewreport::headerText {moves} {
         if {$rating eq ""} { continue }
         append out "\n  $name $ratingLabel: ≈$rating"
     }
-    set labelsFmt [phrase ReviewReportLabels {%s labels: %s}]
+    # The tally is of what was played, so the line reads "White moves:" - and the
+    # noun is the catalogue's own "moves", which every language already has,
+    # rather than a review-only word that would have to be translated again.
+    set tallyWord [phrase moves {moves}]
     foreach {side tally} [list $white $w $black $b] {
         set parts {}
         foreach cls {brilliant great best excellent good book forced inaccuracy mistake miss blunder} {
@@ -661,7 +664,7 @@ proc ::reviewreport::headerText {moves} {
             if {$n > 0} { lappend parts "$n [labelWord $cls]" }
         }
         if {[llength $parts]} {
-            append out "\n  " [format $labelsFmt $side [join $parts {, }]]
+            append out "\n  " [format {%s %s: %s} $side $tallyWord [join $parts {, }]]
         }
     }
     set keys [keyMoments $moves 5]

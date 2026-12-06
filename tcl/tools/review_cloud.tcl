@@ -260,6 +260,43 @@ proc ::reviewcloud::lines {entry mpv} {
     return $out
 }
 
+# A stored evaluation, in this module's shape, from the engine window's own
+# record of a Lichess reply: {depth source pvlines}, each line
+# {multipv score score_type pv_uci}. The score is Lichess's, White-relative, so
+# it needs no conversion - `lines` applies the side to move exactly as it does
+# to a fresh reply. "" when the record cannot serve a comparison.
+proc ::reviewcloud::fromStored {stored fen} {
+    if {[llength $stored] < 3} { return "" }
+    lassign $stored depth source pvlines
+    if {![string is integer -strict $depth]} { return "" }
+    set stm [lindex [split [string trim $fen]] 1]
+    if {$stm ne "w" && $stm ne "b"} { return "" }
+    set pvs {}
+    foreach line $pvlines {
+        lassign $line multipv score score_type pv_uci
+        if {$pv_uci eq ""} { continue }
+        if {$score_type eq "mate" && [string is integer -strict $score]} {
+            lappend pvs [list $pv_uci "" $score]
+        } elseif {$score_type eq "cp" && [string is integer -strict $score]} {
+            lappend pvs [list $pv_uci $score ""]
+        }
+    }
+    if {![llength $pvs]} { return "" }
+    return [dict create depth $depth stm $stm pvs $pvs source $source]
+}
+
+# The evaluation the engine window already holds for this position, or "".
+# The window asks Lichess the same question the review does, and its Stored
+# Evaluations pane is that answer; a review of a game the window has looked at
+# must not spend its whole pre-pass re-asking for positions it already has.
+proc ::reviewcloud::held {fen} {
+    if {[llength [info commands ::stored_eval::find]] == 0} { return "" }
+    set stored ""
+    catch { set stored [::stored_eval::find [::reviewcloud::key $fen]] }
+    if {$stored eq ""} { return "" }
+    return [::reviewcloud::fromStored $stored $fen]
+}
+
 # The cloud evaluation as a usable line dict, or "" when it cannot be used.
 proc ::reviewcloud::usable {entry mpv} {
     return [::reviewcloud::lines $entry $mpv]
@@ -338,6 +375,17 @@ proc ::reviewcloud::begin {handle spec limits mpv variant arrive} {
     if {[info exists ::reviewcloud::cache($k)]} {
         set known 1
         set entry $::reviewcloud::cache($k)
+    }
+    if {!$known} {
+        # What the engine window already asked, if it asked: same endpoint,
+        # same key, one answer for both. Only a record the pass could actually
+        # use is taken - a MultiPV-1 record cannot serve a MultiPV-3 verdict.
+        set stored [::reviewcloud::held $fen]
+        if {$stored ne "" && [::reviewcloud::lines $stored $mpv] ne ""} {
+            set ::reviewcloud::cache($k) $stored
+            set known 1
+            set entry $stored
+        }
     }
     if {!$known} {
         # A depth-only pass has nothing else to do while the lookup runs, and

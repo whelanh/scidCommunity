@@ -1238,7 +1238,6 @@ translate W ReviewCoachOpeningLabel {Öppning}
 translate W ReviewCoachPhase {flyttar %d-%d - noggrannhet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate W ReviewReportMarker {Spelrecension}
 translate W ReviewReportSide {%s: %s%% noggrannhet, ACPL %d}
-translate W ReviewReportLabels {%s etiketter: %s}
 translate W ReviewReportKeyMoments {Viktiga ögonblick: %s}
 translate W ReviewReportPhases {Faser: %s}
 translate W ReviewReportPhase {%s flyttar %d-%d (%s %.1f / %s %.1f)}

@@ -171,10 +171,10 @@ proc ::auto_comment::providerLabel {provider} {
 }
 
 # ::auto_comment::activeModelLabel
-#   The provider and model an answer would come from, for a record of what was
-#   used, or "" when no ready provider is configured. The provider label is the
-#   one the settings dialog shows, so "Ollama - local server" says which of the
-#   two Ollama channels was meant.
+#   The model an answer would come from, for a record of what was used, or ""
+#   when no ready provider is configured. The model alone: the record says which
+#   model wrote the prose, and the provider is an implementation detail of how it
+#   was reached - "glm-5.3", not "OpenAI-compatible endpoint glm-5.3".
 proc ::auto_comment::activeModelLabel {} {
     if {[providerReady] ne ""} { return "" }
     # providerReady checks the URL and the model, but a key over plain http to
@@ -195,7 +195,7 @@ proc ::auto_comment::activeModelLabel {} {
         default  { return "" }
     }
     if {$model eq ""} { return "" }
-    return "[providerLabel $::auto_comment::provider] $model"
+    return $model
 }
 
 # ::auto_comment::providerLabels
@@ -403,19 +403,34 @@ proc ::auto_comment::providerModel {} {
 #   The request body for the selected provider. Ollama's native API takes
 #   "options num_predict"; OpenAI-compatible ones take "max_tokens". Both take a
 #   single user message.
+#
+#   A budget of 0 (or an empty one) sends no cap at all: the key is left out, so
+#   the endpoint answers with whatever it means to answer. A reasoning model
+#   spends a token budget on the reasoning before it writes anything, so a cap
+#   sized for the answer silently turns into a shorter answer or into none -
+#   `max_tokens` is a limit on the whole completion, thinking included. The
+#   answer's length is bounded where it belongs, in the prompt's own
+#   instructions, and the stored text is capped by ::reviewprose.
 proc ::auto_comment::chatBody {prompt {maxTokens 300}} {
     set esc [::auto_comment::escapeJson $prompt]
+    set capped [expr {[string is integer -strict $maxTokens] && $maxTokens > 0}]
     switch -- $::auto_comment::provider {
         local -
         ollama {
             # the native shape: Ollama's own /api/chat, which both the local
             # server and the hosted service answer
             set model [::auto_comment::escapeJson [::auto_comment::providerModel]]
+            if {!$capped} {
+                return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":false}"
+            }
             return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":false,\"options\":{\"num_predict\":$maxTokens}}"
         }
         openai -
         opencode {
             set model [::auto_comment::escapeJson [::auto_comment::providerModel]]
+            if {!$capped} {
+                return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":false}"
+            }
             return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":false,\"max_tokens\":$maxTokens}"
         }
     }

@@ -1236,7 +1236,6 @@ translate F ReviewCoachOpeningLabel {Ouverture}
 translate F ReviewCoachPhase {mouvements %d-%d - précision W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate F ReviewReportMarker {Analyse de la partie}
 translate F ReviewReportSide {%s : précision %s%%, ACPL %d}
-translate F ReviewReportLabels {%s étiquettes : %s}
 translate F ReviewReportKeyMoments {Moments clés : %s}
 translate F ReviewReportPhases {Phases : %s}
 translate F ReviewReportPhase {%s se déplace de %d à %d (%s %.1f / %s %.1f)}

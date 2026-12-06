@@ -1257,7 +1257,6 @@ translate N ReviewCoachOpeningLabel {Opening}
 translate N ReviewCoachPhase {beweegt %d-%d - nauwkeurigheid W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate N ReviewReportMarker {Spelrecensie}
 translate N ReviewReportSide {%s: %s%% nauwkeurigheid, ACPL %d}
-translate N ReviewReportLabels {%s labels: %s}
 translate N ReviewReportKeyMoments {Belangrijke momenten: %s}
 translate N ReviewReportPhases {Fasen: %s}
 translate N ReviewReportPhase {%s beweegt %d-%d (%s %.1f / %s %.1f)}

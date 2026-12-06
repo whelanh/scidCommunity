@@ -1259,7 +1259,6 @@ translate G ReviewCoachOpeningLabel {Ανοιγμα}
 translate G ReviewCoachPhase {μετακινείται %d-%d - ακρίβεια W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate G ReviewReportMarker {Κριτική παιχνιδιού}
 translate G ReviewReportSide {%s: %s%% ακρίβεια, ACPL %d}
-translate G ReviewReportLabels {%s ετικέτες: %s}
 translate G ReviewReportKeyMoments {Βασικές στιγμές: %s}
 translate G ReviewReportPhases {Φάσεις: %s}
 translate G ReviewReportPhase {Το %s μετακινεί %d-%d (%s %.1f / %s %.1f)}

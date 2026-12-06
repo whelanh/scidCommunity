@@ -861,5 +861,54 @@ set h3 [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
 checkEq "an empty body is a failure" [lindex $::threadReply 0] 0
 rename sc_cloudEval ""
 
+puts "\nthe engine window's own answers are read, not re-asked"
+
+# The window asks Lichess the same question and keeps the answer in
+# ::stored_eval, per engine. A review of a game the window has looked at must
+# read that record: re-asking for positions it already holds is what made one
+# run fetch 15 of its 16 positions from the network.
+source [file join $root tcl tools stored_eval.tcl]
+# The spec is turned into a FEN by ::chessboard, the pure-Tcl board: without it
+# ::reviewcloud::fenForSpec answers "" and every position is searched locally,
+# which is what the sections above only ever saw because they passed no spec.
+source [file join $root tcl utils chessboard.tcl]
+::reviewcloud::reset
+::stored_eval::clearAll
+set heldFen {rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1}
+::stored_eval::store 1 [::stored_eval::fenKey $heldFen] 30 lichess \
+    {{1 24 cp e7e5 g1f3 b8c6} {2 18 cp c7c5}} 
+checkEq "the window's record is found whichever engine asked" \
+    [llength [::stored_eval::find [::reviewcloud::key $heldFen]]] 3
+
+set limits [dict create depth 20 movetime 0]
+set ::asked {}
+if {[llength [info commands ::lichess_eval::cloudEvalAsyncReal]] == 0} {
+    rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
+}
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+    lappend ::asked $fen
+    return pipe1
+}
+# A spec is the string the driver sends the engine, not a Tcl list: a list
+# stringifies the FEN inside braces and ::chessboard cannot read it.
+set heldSpec "position fen $heldFen"
+set answer [::reviewcloud::begin hs $heldSpec $limits 2 standard {}]
+checkEq "a position the window holds is answered from its record" \
+    [dict get $answer action] cloud
+checkEq "at the window's depth" [dict get $answer depth] 30
+checkEq "and nothing was asked of the network" $::asked {}
+checkEq "the lines come with it" [dict size [dict get $answer lines]] 2
+
+# A record the pass cannot use is not an answer: a MultiPV-1 record cannot serve
+# a verdict that needs the alternatives, and the position is asked as usual.
+::reviewcloud::reset
+set narrow [::reviewcloud::begin hn $heldSpec $limits 3 standard {}]
+checkEq "a narrower record than the verdict needs is not taken" \
+    [dict get $narrow action] wait
+checkEq "so the position is asked" [llength $::asked] 1
+rename ::lichess_eval::cloudEvalAsync ""
+rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
+::stored_eval::clearAll
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

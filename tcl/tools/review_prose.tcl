@@ -131,13 +131,15 @@ proc ::reviewprose::next {} {
     return
 }
 
-# Ask one question, with the budget it was given. A retry passes a bigger one:
-# the prompt's `max` is what the answer needs, and a model that thinks before it
-# writes spends the same budget on the thinking.
+# Ask one question, with the budget it was given. The budget is 0 unless the item
+# carries one, and 0 means "send no cap": a cap is on the model's thinking as well
+# as on its answer, and how long the answer should be is asked for in the prompt.
+# Nothing this layer writes carries one any more.
 proc ::reviewprose::ask {id item {max ""}} {
     variable job
     if {$max eq ""} {
-        set max [expr {[dict exists $item max] ? [dict get $item max] : 300}]
+        set max 0
+        catch { if {[dict exists $item max]} { set max [dict get $item max] } }
     }
     # The callback is bound to the run and to the item it was asked for: a reply
     # for the wrong question, or for a run that is over, is not recorded.
@@ -170,10 +172,14 @@ proc ::reviewprose::reply {id item args} {
         # difference between a paragraph and a stump; after that the whole
         # sentences that did arrive are kept, and a reply that never reached a
         # full stop is reported rather than written.
-        if {![dict get $job retried]} {
+        # A retry passes a bigger budget, which only means anything when one was
+        # asked for: with no cap sent, the endpoint's own limit cut the reply and
+        # asking again would buy the same cut.
+        set budget 0
+        catch { if {[dict exists $item max]} { set budget [dict get $item max] } }
+        if {$budget > 0 && ![dict get $job retried]} {
             dict set job retried 1
-            set max [expr {[dict exists $item max] ? [dict get $item max] : 300}]
-            ::reviewprose::ask $id $item [expr {min($max * 2, 4000)}]
+            ::reviewprose::ask $id $item [expr {min($budget * 2, 4000)}]
             return
         }
         set text [wholeSentences $text]

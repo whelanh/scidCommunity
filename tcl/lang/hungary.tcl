@@ -1235,7 +1235,6 @@ translate H ReviewCoachOpeningLabel {Nyílás}
 translate H ReviewCoachPhase {mozog %d-%d - pontosság W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate H ReviewReportMarker {Játék ismertető}
 translate H ReviewReportSide {%s: %s%% pontosság, ACPL %d}
-translate H ReviewReportLabels {%s címkék: %s}
 translate H ReviewReportKeyMoments {Legfontosabb pillanatok: %s}
 translate H ReviewReportPhases {Fázisok: %s}
 translate H ReviewReportPhase {%s lépés: %d-%d (%s %.1f / %s %.1f)}

@@ -64,6 +64,31 @@ proc ::stored_eval::store {id fenKey depth source pvlines} {
 }
 
 # Clear the stored eval DB for a specific engine window.
+# The deepest evaluation any engine holds for a position key, or "" when none
+# does. The store is per engine, but the question "has Lichess already answered
+# this position" is not: a review should not re-ask what the engine window has
+# asked, whichever engine asked it.
+proc ::stored_eval::find {fenKey} {
+    variable db
+    if {$fenKey eq ""} { return "" }
+    set best ""
+    set bestDepth -1
+    foreach name [array names db] {
+        # db($id,$fenKey): an engine id never contains a comma.
+        set comma [string first , $name]
+        if {$comma < 0} { continue }
+        if {[string range $name [expr {$comma + 1}] end] ne $fenKey} { continue }
+        set entry $db($name)
+        set depth [lindex $entry 0]
+        if {![string is integer -strict $depth]} { continue }
+        if {$depth > $bestDepth} {
+            set bestDepth $depth
+            set best $entry
+        }
+    }
+    return $best
+}
+
 proc ::stored_eval::clear {id} {
     variable db
     foreach key [array names db "$id,*"] {

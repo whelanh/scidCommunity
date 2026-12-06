@@ -1237,7 +1237,6 @@ translate O ReviewCoachOpeningLabel {Åpning}
 translate O ReviewCoachPhase {beveger seg %d-%d - nøyaktighet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate O ReviewReportMarker {Spillanmeldelse}
 translate O ReviewReportSide {%s: %s%% nøyaktighet, ACPL %d}
-translate O ReviewReportLabels {%s etiketter: %s}
 translate O ReviewReportKeyMoments {Viktige øyeblikk: %s}
 translate O ReviewReportPhases {Faser: %s}
 translate O ReviewReportPhase {%s flytter %d-%d (%s %.1f / %s %.1f)}

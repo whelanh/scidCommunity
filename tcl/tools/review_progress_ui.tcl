@@ -448,13 +448,19 @@ proc ::reviewprogress::ui::draw {job} {
         }
         # The widget asks for what the lines need and no more: a text widget
         # left at its default 80 columns would take the width from the board.
-        $win.stage.lines configure -width $chars \
-            -height [expr {[llength $parts] > 0 ? [llength $parts] : 1}]
+        # A position that has not answered yet leaves the height alone: the
+        # pane moves on to the next ply before the search has said anything, and
+        # shrinking the lines area to one row and growing it again would resize
+        # the board twice per ply. In place means in place.
+        if {[llength $parts] > 0} {
+            $win.stage.lines configure -width $chars -height [llength $parts]
+        }
         $win.stage.lines configure -state disabled
     }
-    # The lines area is as tall as the lines in it, so a run whose MultiPV count
-    # changes gets a new arrangement - once, not on every paint.
-    if {[llength $parts] != $lineRows} {
+    # The lines area is as tall as the lines in it. A run that needs more rows
+    # than it has is the one arrangement change worth a re-layout; a ply with no
+    # answer yet, or one fewer line than the last, is not.
+    if {[llength $parts] > $lineRows} {
         set lineRows [llength $parts]
         ::reviewprogress::ui::layout
     }

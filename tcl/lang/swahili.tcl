@@ -1227,7 +1227,6 @@ translate Z ReviewCoachOpeningLabel {Ufunguzi}
 translate Z ReviewCoachPhase {husogeza %d-%d - usahihi W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Z ReviewReportMarker {Tathmini ya mchezo}
 translate Z ReviewReportSide {%s: %s%% usahihi, ACPL %d}
-translate Z ReviewReportLabels {%s lebo: %s}
 translate Z ReviewReportKeyMoments {Matukio muhimu: %s}
 translate Z ReviewReportPhases {Awamu: %s}
 translate Z ReviewReportPhase {%s husogeza %d-%d (%s %.1f / %s %.1f)}

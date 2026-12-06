@@ -1231,7 +1231,6 @@ translate T ReviewCoachOpeningLabel {Açılış}
 translate T ReviewCoachPhase {%d-%d hareket eder - doğruluk W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate T ReviewReportMarker {Oyun incelemesi}
 translate T ReviewReportSide {%s: %s%% doğruluk, ACPL %d}
-translate T ReviewReportLabels {%s etiketleri: %s}
 translate T ReviewReportKeyMoments {Önemli anlar: %s}
 translate T ReviewReportPhases {Aşamalar: %s}
 translate T ReviewReportPhase {%s %d-%d hareket eder (%s %.1f / %s %.1f)}

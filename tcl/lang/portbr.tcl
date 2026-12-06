@@ -1240,7 +1240,6 @@ translate B ReviewCoachOpeningLabel {Abertura}
 translate B ReviewCoachPhase {move %d-%d - precisão W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate B ReviewReportMarker {Revisão do jogo}
 translate B ReviewReportSide {%s: %s%% precisão, ACPL %d}
-translate B ReviewReportLabels {%s rótulos: %s}
 translate B ReviewReportKeyMoments {Momentos-chave: %s}
 translate B ReviewReportPhases {Fases: %s}
 translate B ReviewReportPhase {%s move %d-%d (%s %.1f / %s %.1f)}

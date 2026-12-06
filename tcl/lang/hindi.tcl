@@ -1227,7 +1227,6 @@ translate h ReviewCoachOpeningLabel {प्रारंभिक}
 translate h ReviewCoachPhase {चाल %d-%d - सटीकता W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate h ReviewReportMarker {खेल समीक्षा}
 translate h ReviewReportSide {%s: %s%% सटीकता, ACPL %d}
-translate h ReviewReportLabels {%s लेबल: %s}
 translate h ReviewReportKeyMoments {मुख्य क्षण: %s}
 translate h ReviewReportPhases {चरण: %s}
 translate h ReviewReportPhase {%s चलता है %d-%d (%s %.1f / %s %.1f)}

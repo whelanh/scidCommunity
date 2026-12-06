@@ -1158,7 +1158,6 @@ translate d ReviewCoachOpeningLabel {Åbning}
 translate d ReviewCoachPhase {træk %d–%d – nøjagtighed: hvid %.1f%%, sort %.1f%%. Gns. tab i centibønder: hvid %d, sort %d.}
 translate d ReviewReportMarker {Partigennemgang}
 translate d ReviewReportSide {%s: %s%% nøjagtighed, gns. tab i centibønder %d}
-translate d ReviewReportLabels {Bedømmelser for %s: %s}
 translate d ReviewReportKeyMoments {Afgørende øjeblikke: %s}
 translate d ReviewReportPhases {Faser: %s}
 translate d ReviewReportPhase {%s, træk %d–%d (%s %.1f / %s %.1f)}

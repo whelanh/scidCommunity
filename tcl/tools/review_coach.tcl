@@ -712,22 +712,22 @@ proc ::reviewcoach::gameMeta {} {
 # one for each mistake, miss or blunder, capped at ten moves. A key moment that
 # is a good move gets no prompt: the move prompt asks what the move failed to
 # do, which is the wrong question there, and tier 2 is mistakes only.
-# What each question is worth spending on its OUTPUT - the number the transport
-# passes as max_tokens. It is not the answer's length: a model that reasons
-# before it writes spends the same budget on the reasoning, and one that spent
-# all of it answers with nothing (or with half a sentence), which is exactly how
-# a phase came out with figures and no prose. The prompts ask for two to four
-# sentences and three labelled lines; four times the text covers the thinking.
+# No token cap. A cap is on the whole completion, and a model that reasons before
+# it writes spends it on the reasoning: a budget sized for the answer turns into
+# a shorter answer, or - when the thinking eats all of it - into none at all,
+# which is how a phase came out with figures and no prose. The length is asked
+# for in the prompt instead, where the model can see it, and the stored text is
+# capped by ::reviewprose.
 proc ::reviewcoach::buildPrompts {moves game} {
     set prompts {}
     set gf [gameFacts $moves $game]
     if {$gf ne ""} {
-        lappend prompts [dict create kind summary key 0 prompt [summaryPrompt $gf] max 2400]
+        lappend prompts [dict create kind summary key 0 prompt [summaryPrompt $gf]]
     }
     foreach ph {opening middlegame endgame} {
         set pf [phaseFacts $moves $ph]
         if {$pf eq ""} { continue }
-        lappend prompts [dict create kind phase key $ph prompt [phasePrompt $ph $pf] max 1200]
+        lappend prompts [dict create kind phase key $ph prompt [phasePrompt $ph $pf]]
     }
 
     set plies {}
@@ -753,8 +753,7 @@ proc ::reviewcoach::buildPrompts {moves game} {
                 break
             }
         }
-        lappend prompts [dict create kind moment key $ply \
-            prompt [momentPrompt $m] max 800]
+        lappend prompts [dict create kind moment key $ply prompt [momentPrompt $m]]
     }
     return $prompts
 }
@@ -955,6 +954,19 @@ proc ::reviewcoach::finish {p moves prompts cb results errors cancelled} {
         # place already refused; say so once rather than finishing a review that
         # looks like the coach simply had nothing to add.
         ::reviewcoach::say ReviewCoachDiscarded
+    }
+    # A question that failed is prose the review does not have, and a review that
+    # quietly writes none reads as "the coach had nothing to say". Say it once,
+    # with the count and the first reason: a model that answered nothing (an
+    # endpoint that spent its completion on reasoning, a wrong model name, a
+    # refused request) is then diagnosable instead of guessed at.
+    set nErr [dict size $errors]
+    if {$nErr > 0 && !$cancelled} {
+        set first ""
+        catch {
+            foreach k [dict keys $errors] { set first [dict get $errors $k] ; break }
+        }
+        ::reviewcoach::say ReviewCoachFailed $nErr [llength $prompts] $first
     }
     # Cancel keeps the prose that had already been written - it is part of a game
     # that was written - so say what that was.

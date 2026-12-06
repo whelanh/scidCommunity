@@ -1227,7 +1227,6 @@ translate b ReviewCoachOpeningLabel {খোলা হচ্ছে}
 translate b ReviewCoachPhase {মুভ %d-%d - সঠিকতা W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate b ReviewReportMarker {খেলা পর্যালোচনা}
 translate b ReviewReportSide {%s: %s%% নির্ভুলতা, ACPL %d}
-translate b ReviewReportLabels {%s লেবেল: %s}
 translate b ReviewReportKeyMoments {গুরুত্বপূর্ণ মুহূর্ত: %s}
 translate b ReviewReportPhases {পর্যায়: %s}
 translate b ReviewReportPhase {%s সরানো %d-%d (%s %.1f / %s %.1f)}
