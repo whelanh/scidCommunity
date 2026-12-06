@@ -70,6 +70,33 @@ proc ::merged::Retarget {w setId} {
     return $w
 }
 
+# ::merged::NoOf key
+#   The number of the view showing a set, or "" when none is. A view's number is
+#   its own: a refine keeps it, and a new-filter search that forks the chain
+#   takes the next free one, so the name a reader learned stays on the window.
+proc ::merged::NoOf {key} {
+    set w [::merged::WinFor $key]
+    if {$w eq ""} { return "" }
+    if {![info exists ::merged::no($w)]} { return "" }
+    return $::merged::no($w)
+}
+
+# ::merged::FreeNo key
+#   The number a new view takes: the number of the chain it shows, unless a view
+#   already answers to it - then the next one up.
+proc ::merged::FreeNo {key} {
+    variable views
+    set used {}
+    foreach k [dict keys $views] {
+        set w [dict get $views $k]
+        if {[info exists ::merged::no($w)]} { lappend used $::merged::no($w) }
+    }
+    set n [::searchsets::Number $key]
+    if {![string is integer -strict $n]} { set n [expr {[llength $used] + 1}] }
+    while {[lsearch -exact $used $n] >= 0 || [winfo exists .mergedWin$n]} { incr n }
+    return $n
+}
+
 # ::merged::PathFor key
 #   The widget path a view uses. The default view keeps the name the menu and
 #   the tests know; a set's window carries the set's number, so it is the same
@@ -262,7 +289,11 @@ proc ::merged::Retitle {key} {
         set name [::merged::BasesName $bases]
         set hint [::tr MergedListTitle]
     } else {
-        set name [format [::tr MergedViewTitle] [::searchsets::Number $key]]
+        # The window's own number, not the number the set would answer with: a
+        # refine keeps the one it has.
+        set n [::searchsets::Number $key]
+        if {[info exists ::merged::no($w)]} { set n $::merged::no($w) }
+        set name [format [::tr MergedViewTitle] $n]
         set hint ""
     }
     if {$hint ne "" && $name ne ""} {
@@ -297,7 +328,12 @@ proc ::merged::Build {key} {
     variable columns
     variable win
 
-    set w [::merged::PathFor $key]
+    if {$key eq "default"} {
+        set w [::merged::PathFor $key]
+    } else {
+        set w .mergedWin[::merged::FreeNo $key]
+        set ::merged::no($w) [string range $w 10 end]
+    }
     if {[winfo exists $w]} { destroy $w }
 
     ::win::createWindow $w [::tr MergedListTitle] 800x400
@@ -382,7 +418,7 @@ proc ::merged::Drop {w} {
     dict unset views $key
     set ::merged::detached($w) 1
     ::merged::ReleaseCaches $w
-    foreach arr {sources names state page rows over crit size} {
+    foreach arr {sources names state page rows over crit size no} {
         unset -nocomplain ::merged::${arr}($w)
     }
     catch { destroy $w }
@@ -397,7 +433,7 @@ proc ::merged::Forgot {w} {
     if {$key eq ""} { return }
     dict unset views $key
     ::merged::ReleaseCaches $w
-    foreach arr {sources names state page rows over crit size} {
+    foreach arr {sources names state page rows over crit size no} {
         unset -nocomplain ::merged::${arr}($w)
     }
     if {$key ne "default" && ![info exists ::merged::detached($w)]} {

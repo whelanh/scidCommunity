@@ -104,6 +104,12 @@ if {$child ne ""} {
     # window beside the one the reader is looking at.
     set viewW [::merged::WinFor $child]
     check "the view shows the refined result" [expr {$viewW ne ""}]
+    # The window keeps its name: a refine moves the view on to the new result,
+    # it does not make a second view that would answer to the next number.
+    checkEq "the refined result answers with the view's number" \
+        [::searchsets::Number $child] [string range $setId 3 end]
+    checkEq "and the window is still that view" \
+        [::merged::NoOf $child] [string range $setId 3 end]
     set wins 0
     foreach path [winfo children .] {
         if {[string match ".mergedWin*" $path]} { incr wins }

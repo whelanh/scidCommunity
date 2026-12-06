@@ -81,8 +81,26 @@ proc ::searchsets::Name {id} {
 }
 
 # ::searchsets::Number id
-#   The set's place in the session, for a list that must name it: set3 is 3.
+#   The number of the view a set belongs to. A refine adds a step to a view
+#   rather than making a second one, so every set in a chain answers with the
+#   number of the set the chain began with and a window keeps its name while it
+#   shows newer results. A chain that is on screen answers with its window's own
+#   number instead: a new-filter search forks a chain into a second view, and the
+#   two views must not claim the same name.
 proc ::searchsets::Number {id} {
+    if {[llength [info commands ::merged::NoOf]]} {
+        set shown ""
+        catch { set shown [::merged::NoOf $id] }
+        if {$shown ne ""} { return $shown }
+    }
+    set seen [list $id]
+    while {1} {
+        set parent ""
+        catch { set parent [dict get [::searchsets::Get $id] parent] }
+        if {$parent eq "" || [lsearch -exact $seen $parent] >= 0} { break }
+        lappend seen $parent
+        set id $parent
+    }
     return [string range $id 3 end]
 }
 
