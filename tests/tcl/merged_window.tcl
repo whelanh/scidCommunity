@@ -647,6 +647,20 @@ rename ::win::isDocked_real ::win::isDocked
 destroy $rd
 update
 
+puts "\n== a row says which database, not what kind of file =="
+# The column shows the database's name; with none stored, its file name without
+# the extension. Two files, one named by its extra description.
+set named [sc_base create SCID4 [file join $dir caissabase_2022_12_24-13_26_31.si4]]
+check "a database with no name shows its file name without the extension" \
+    [::merged::NameOf $named] "caissabase_2022_12_24-13_26_31"
+sc_base extra $named description {ChessBase 2022}
+check "a database with a name shows the name" \
+    [::merged::NameOf $named] "ChessBase 2022"
+check "and the view's label names it too" \
+    [string match "*ChessBase 2022*" \
+        [::searchsets::Name [::searchsets::Create [list [list $named [sc_filter new $named]]] {}]]] 1
+sc_base close $named
+
 foreach win [list $w1] { catch { destroy $win } }
 destroy .progbar .progstop
 file delete -force $dir

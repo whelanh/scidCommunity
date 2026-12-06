@@ -381,12 +381,27 @@ proc ::file::SwitchToBase {{b} {saveHistory 1}} {
 }
 
 proc ::file::BaseName {baseIdx} {
-  set fname [file tail [sc_base filename $baseIdx]]
-  set ext [string tolower [file extension $fname] ]
-  if {$ext == ".si5"} {
-    return [file rootname $fname]
+  set fname ""
+  catch { set fname [sc_base filename $baseIdx] }
+  # A database may carry a name of its own, and that is what it is called. The
+  # file name is the fallback, and then only its stem: the extension says what
+  # kind of file it is, not what the database is called.
+  set name ""
+  catch {
+    foreach {tag value} [sc_base extra $baseIdx] {
+      if {$tag eq "description" && $value ne ""} { set name $value; break }
+    }
   }
-  return $fname
+  if {$name ne ""} { return $name }
+  if {$fname eq ""} { return "" }
+  if {$fname eq "<clipbase>"} {
+    # Every in-memory database answers with this: only the clipbase is itself.
+    set isClip 0
+    catch { set isClip [expr {$baseIdx == [sc_info clipbase]}] }
+    if {$isClip} { return [::tr clipbase] }
+    return [format "%s %s" [::tr Database] $baseIdx]
+  }
+  return [file rootname [file tail $fname]]
 }
 
 # Databases that will be automatically loaded ad startup

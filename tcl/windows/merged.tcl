@@ -850,8 +850,10 @@ proc ::merged::Parts {id} {
 # ::merged::NameOf base
 #   The file a database handle names now, or "" when it names nothing.
 proc ::merged::NameOf {base} {
-    if {[catch {sc_base filename $base} f]} { return "" }
-    return $f
+    # The database's own name, or its file name without the extension: a row
+    # says which database a game came from, not what kind of file that is.
+    if {[catch {::file::BaseName $base} name]} { return "" }
+    return $name
 }
 
 # ::merged::Selection win
