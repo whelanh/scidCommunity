@@ -729,6 +729,8 @@ proc ::search::MemberFilter_ {setId base} {
   set owned 0
   set ok 1
   set done 0
+  set failMsg ""
+  set failCode ""
   try {
     foreach step $steps {
       lassign $step sop options hack invert native
@@ -739,6 +741,8 @@ proc ::search::MemberFilter_ {setId base} {
         # stopped by the user: it is this replay's, and nothing else will give it
         # back.
         if {$dest ne ""} { catch { sc_filter release $base $dest } }
+        set failMsg $res
+        set failCode $code
         set ok 0
         break
       }
@@ -759,6 +763,9 @@ proc ::search::MemberFilter_ {setId base} {
   }
   if {!$ok} {
     if {$owned} { catch { sc_filter release $base $cur } }
+    # A stop is the reader's own doing; any other failure is told, or the
+    # database silently does not join.
+    if {$err && $failCode ne $::ERROR::UserCancel} { ERROR::MessageBox $failMsg }
     return ""
   }
   return $cur

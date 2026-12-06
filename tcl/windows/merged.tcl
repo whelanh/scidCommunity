@@ -668,11 +668,12 @@ proc ::merged::AutoRows {win} {
 # ::merged::HeadingHeight list
 #   How much of the list's height the heading takes. The first row is drawn
 #   immediately below it, so the y of that row's box is the heading's height.
-#   A list with no row in it gives nothing to measure, and then no page is
-#   clipped anyway: only the rows that are there can be cut off.
+#   A list with no row in it gives nothing to measure, and the heading is about
+#   as tall as a row: a page sized now (a view that opened empty and is refined
+#   to a result) must not count the heading as one of its rows.
 proc ::merged::HeadingHeight {list} {
     set first [lindex [$list children {}] 0]
-    if {$first eq ""} { return 0 }
+    if {$first eq ""} { return [::merged::RowHeight $list] }
     set box {}
     catch { set box [$list bbox $first] }
     if {[llength $box] != 4} { return 0 }
@@ -1088,8 +1089,12 @@ proc ::merged::Membership {win} {
 
 # ::merged::MembershipApply win id
 #   What the picker's OK means here: the ticks it left behind are the view's
-#   databases. Departures first, because a departure changes the sources an
-#   arrival is replayed into; the notification each one sends redraws the view.
+#   databases. Arrivals first, because a departure can empty the set, and with it
+#   the stack an arrival has to replay; the notification each one sends redraws
+#   the view. An arrival that cannot join (a file that will not open, a replay
+#   that fails or is stopped) is reported where it fails and holds the departures
+#   back; arrivals that had already joined stay, so the view may end up with
+#   some of what was asked for.
 proc ::merged::MembershipApply {win id} {
     if {[::searchsets::Get $id] eq ""} { return }
     set chosen {}
@@ -1130,8 +1135,8 @@ proc ::merged::MembershipApply {win id} {
     }
     # What the ticks did not keep goes now, with the stack already replayed into
     # what they added.
-    # A member that could not join leaves the view as it was: its departures
-    # would otherwise take the last database, and the view with it, for nothing.
+    # A member that could not join holds the departures back: they would
+    # otherwise take the last database, and the view with it, for nothing.
     if {!$failed && [::searchsets::Get $id] ne ""} {
         foreach {base path} $held {
             if {[lsearch -exact $chosen [::dbselect::CanonKey $path]] < 0} {

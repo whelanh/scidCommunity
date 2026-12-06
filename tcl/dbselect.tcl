@@ -784,6 +784,9 @@ proc ::dbselect::RedrawSets {} {
     if {[llength [info commands ::searchsets::List]] == 0} { return }
     if {![winfo exists $win.nb.sets.tree]} { return }
     set st $win.nb.sets.tree
+    # The rows are drawn again, and the reader's choice with them: a search run
+    # elsewhere must not leave Close pointing at nothing - or at something else.
+    set keep [lindex [$st selection] 0]
     $st delete [$st children {}]
     foreach id [::searchsets::List] {
         set rec [::searchsets::Get $id]
@@ -792,6 +795,8 @@ proc ::dbselect::RedrawSets {} {
             [::searchsets::Name $id] \
             [::utils::thousands [::searchsets::Games $id] 100000]]
     }
+    if {$keep ne "" && [$st exists $keep]} { $st selection set $keep }
+    ::dbselect::UpdateOk
 }
 
 # ::dbselect::UpdateOk
@@ -852,7 +857,12 @@ proc ::dbselect::UseSet {} {
 # ::dbselect::CloseSet
 #   Give the selected set's filters back and drop it from the list.
 proc ::dbselect::CloseSet {} {
-    set id [::dbselect::SetId]
+    # Only a row the reader has selected: the set the picker was opened on is
+    # the fallback of Use, not something Close may act on unasked.
+    set id ""
+    if {[winfo exists $::dbselect::win.nb.sets.tree]} {
+        set id [lindex [$::dbselect::win.nb.sets.tree selection] 0]
+    }
     if {$id eq ""} { return }
     ::searchsets::Close $id
     ::dbselect::RedrawSets
