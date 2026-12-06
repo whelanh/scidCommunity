@@ -271,11 +271,13 @@ proc ::reviewcoach::summaryFacts {moves game} {
     set w [::reviewreport::sideSummary $moves white]
     set b [::reviewreport::sideSummary $moves black]
     set lines {}
-    set bw [levelBand [dict get $w elo]]
-    set bb [levelBand [dict get $b elo]]
+    # `rating` is the figure the report prints: the level named here and the
+    # number printed in the header are one estimate, not two.
+    set bw [levelBand [dict get $w rating]]
+    set bb [levelBand [dict get $b rating]]
     if {$bw ne "" && $bb ne ""} {
         lappend lines "measured level: White $bw, Black $bb"
-        lappend lines "the weaker side: [expr {[dict get $w elo] >= [dict get $b elo] ? "Black" : "White"}]"
+        lappend lines "the weaker side: [expr {[dict get $w rating] >= [dict get $b rating] ? "Black" : "White"}]"
     }
     set res ""
     catch { set res [string trim [dict get $game result]] }

@@ -55,11 +55,19 @@ with its own meaning and is not computed from ESL.)
 
 ## Display
 
-The rating is read off the calibration table, clamped at the table's ends and
-rounded to the table's own bin width (25). It is never a raw fit output, never
-carries a band, and never appears beside a second rating: it replaces the
-`estimated Elo` the report printed from accuracy and ACPL, which remains only as
-a baseline in this study and as the level the coach's facts name.
+**Not shipped yet.** The report prints one rating per side and the coach's level
+band names the level from that same number, so the two cannot contradict each
+other — and that number is the accuracy+ACPL estimate, not a row of this table.
+The table's corpus is 500 games with both players rated 2001–2855: it has no
+measured row below about 2100, so a club-level game reads off its last row and
+printed `≈2475` for a 1887 player, beside "club player" from the curve. Showing
+it needs either a corpus that reaches club level or a tail that says it is
+extrapolating; until then the table is the study's result, not the app's figure.
+
+When it does ship, the rule is the one this study was built to keep: the rating
+is read off the table, clamped at the table's ends and rounded to its own bin
+width (25), never a raw fit output, never with a band, and never beside a second
+rating.
 
 The statistic is computed the way the calibration computed it: for each move, the
 evaluation before it and an independent evaluation of the position it reaches —

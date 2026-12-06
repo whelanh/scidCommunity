@@ -43,18 +43,9 @@ if {[llength [info commands ::accuracy::winPercent]] == 0} {
         if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
     }
 }
-# The performance rating's table and lookup: the report prints the number, the
-# module owns the calibration.
-if {[llength [info commands ::perfrating::estimate]] == 0} {
-    set dirs {}
-    if {[info exists ::scidTclDir]} {
-        lappend dirs [file join $::scidTclDir tools perf_rating.tcl]
-    }
-    lappend dirs [file join [file dirname [info script]] perf_rating.tcl]
-    foreach f $dirs {
-        if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
-    }
-}
+# tcl/tools/perf_rating.tcl is not loaded here: its table is the calibration
+# study's result and no longer what the report prints (see `rating` in
+# ::reviewreport::sideSummary). Its own harness loads it.
 if {[llength [info commands ::chessboard::fromFen]] == 0} {
     foreach f [list [file join $::scidTclDir utils chessboard.tcl] \
                    [file join [file dirname [info script]] .. utils chessboard.tcl]] {
@@ -593,13 +584,17 @@ proc ::reviewreport::sideSummary {moves side} {
         set sum 0 ; foreach x $cps { set sum [expr {$sum + $x}] }
         set acpl [expr {round($sum / [llength $cps])}]
     }
-    # `elo` is the report's former accuracy+ACPL estimate: no longer printed,
-    # still the level the coach's facts name (review_coach.tcl), and the
-    # baseline the calibration study measures itself against. `rating` is the
-    # calibrated estimate from the moves alone, and it is what the report shows.
-    return [dict create accuracy $acc acpl $acpl \
-        elo [estimateElo $acc $acpl] tally $tally \
-        rating [::perfrating::estimateFor $moves $side]]
+    # One figure, under one name: `rating` is what the report prints and what the
+    # coach's level band reads (`::reviewcoach::summaryFacts`), so a report cannot
+    # show an estimate beside a level a different estimate named. It is the
+    # accuracy+ACPL curve for now - the same number the level bands were drawn
+    # on - because ::perfrating's table has no measured row below about 2100:
+    # its corpus is 500 games with both players rated 2001-2855, so a game at
+    # club level extrapolates to that floor and printed ≈2400 beside "club
+    # player". Recalibrating the table is its own piece of work, and until it
+    # lands the table is not what a reader is shown.
+    return [dict create accuracy $acc acpl $acpl tally $tally \
+        rating [estimateElo $acc $acpl]]
 }
 
 proc ::reviewreport::moveNumber {ply} {
@@ -647,10 +642,10 @@ proc ::reviewreport::headerText {moves} {
         [dict get $w accuracy] [dict get $w acpl]]
     append out "\n  " [format $sideFmt $black \
         [dict get $b accuracy] [dict get $b acpl]]
-    # The performance rating: one line per side, from the moves alone. A side
-    # the pass measured no moves for has no line at all, which is the truth
-    # about it -- and the block is otherwise the same whatever rating the PGN
-    # header carries, because nothing here reads one.
+    # The performance rating: one line per side, from the moves and their
+    # evaluations, never from the PGN's own rating tags. A side the pass measured
+    # no moves for has no line at all, which is the truth about it -- and the
+    # block is otherwise the same whatever rating the header carries.
     set ratingLabel [phrase ReviewEstimatedRating {performance rating (from this game)}]
     foreach {name key} [list $white $w $black $b] {
         set rating [dict get $key rating]

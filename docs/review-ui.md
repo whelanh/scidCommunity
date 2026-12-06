@@ -678,24 +678,31 @@ separate command; a Move Comment pass names its plies and writes no report, and
 a review of a variation line writes none either: the figures describe the whole
 game, so only a review of the main line produces them.
 
-**The performance rating.** The report's rating used to be an estimate read off
-accuracy and ACPL through a hand-drawn ladder (`estimateElo`, still in this file
-and still the level the coach's facts name). It is now a number fitted on what
-the moves cost — the expected score given away per move, read off the monotone
-table in `tcl/tools/perf_rating.tcl` (rows only, no coefficients) and printed at
-the table's own 25 as one line per side:
+**The performance rating — one figure, and the whole of it.** The report prints
+one line per side, and it is the **same estimate the coach's level band reads**:
+`sideSummary` returns a single `rating`, the header prints it, and
+`::reviewcoach::summaryFacts` names the level from it. That is the invariant; a
+review that printed ≈2400 beside "club player" was reading two numbers for one
+player.
+
+It is the accuracy+ACPL estimate (`estimateElo`) for now. The calibrated table
+in `tcl/tools/perf_rating.tcl` — expected-score loss per move, rows only, no
+coefficients — is the study's result and is not what a reader is shown: its
+corpus is 500 games with **both players rated 2001–2855**, so it has no measured
+row below about 2100, and a club-level game extrapolates to that floor. Printing
+it produced `≈2475` for a 1887 player in a game whose own level band said
+"club player" for the other side. Recalibrating the table (a corpus that reaches
+club level, or an honest tail instead of a clamp) is its own piece of work; until
+it lands, the table answers nothing the header prints.
 
 ```
-  White performance rating (from this game): ≈2375
+  White performance rating (from this game): ≈2048
 ```
 
 Ratings are **not a runtime input**. The line is the same whether the PGN
 carries neither rating, one, or both, because the estimate is a function of the
-moves alone: `estimateElo` survives as the calibration's baseline and as the
-level the coach's facts name, it is never printed beside the rating, and it is
-no longer part of the side line (`ReviewReportSide` lost its Elo field in all 29
-language files). The corpus, the folds and the held-out error of every candidate
-are in [`performance-rating.md`](performance-rating.md).
+moves alone. The corpus, the folds and the held-out error of every candidate are
+in [`performance-rating.md`](performance-rating.md).
 
 **It reads in the window's language.** The marker, the side names, the figures,
 the phase names and every move label in the tally and the key moments go through
@@ -943,7 +950,7 @@ plain-text form.
 | `tests/tcl/review_cloud.tcl` | 148 checks: the comparison table (depth-only, the tie, `D > C > L`, and the strictly-deeper rule that decides when a reply may stop a search), the FEN replay a spec needs, mover-relative score and mate normalisation, the reply the verdict cannot use, a depth-only position the cloud covers with no `go` at all, a capped position where the deeper evaluation wins either way, a reply at the bound that does not cancel the search (fresh and cached) and one past it that does, a reply that never lands, a transport failure that stops the pass asking (including the empty-body shape a real outage produces) and a transport that will not start at all, the latch ending with the pass rather than the session, the engine going away with a held evaluation still naming its source, a 404 for a position Lichess holds nothing for being remembered, the no-curl fallback to the Tcl http package, the FEN-keyed cache across move counters, the per-config pre-pass switch and the variant both leaving the pass local, and the verifier's own pass asking the cloud nothing |
 | `tests/tcl/review_verify.tcl` | 66 checks: only Brilliant and Great are jobs, book skips them but a named ply does not, the second engine agreeing or disagreeing about the move and about a Great move's gap, a correction only ever moving down to Best, a miss never becoming a candidate, fail-closed answers (nothing, an empty result, no second line, a bound), a mate score, and the callers that decide to write — `runDone`, `finalize_game` and `commit` — each reaching the seam with its verifier and bounds and writing its answer, with an all-flat run changing nothing, a cancelled batch not writing, a Rapid Annotate commit refusing another database, the verifier start waiting for the old connection to close, Cancel before that idle start dropping the run, that cancellation finishing the progress job, and an answer from a previous batch writing nothing |
 | `tests/tcl/review_verify_engine.tcl` | 56 checks: the verifier driven through the driver's own queue against a stub second engine at the pass's depth and cap, two lines asked for, the disagreement demoting both labels, the agreement correcting nothing, a silent answer correcting nothing, an engine lost mid-search writing as unverified, Cancel dropping the search, the engine closed after the reply rather than inside it, the seam handing the search the pass's own depth and cap, two callers taking turns on the one connection, the analysis engine refusing to verify itself, cancelling a queued token, and no `vwait` anywhere in the verifier path |
-| `tests/tcl/review_report.tcl` | 123 checks: accuracy as the app's own figure and the parity a phase starting on Black's move needs, Elo, key moments, the endgame rule — one material total, with the six-piece net rejected at 38 points — the opening boundary — Smyrnov met and half met, rook-less and file/rank connectivity, mixedness at 150 and 161, the material net at ten and eleven, the first-firing signal at 17/21/25, no ply floor — the performance rating line (one per side, the table's own bins, no `estimated Elo` beside it, no band, no expected-score figure, a block that cannot see a rating in the PGN: neither rating, one, both) — and the block removal, two writes deep |
+| `tests/tcl/review_report.tcl` | 124 checks: accuracy as the app's own figure and the parity a phase starting on Black's move needs, Elo, key moments, the endgame rule — one material total, with the six-piece net rejected at 38 points — the opening boundary — Smyrnov met and half met, rook-less and file/rank connectivity, mixedness at 150 and 161, the material net at ten and eleven, the first-firing signal at 17/21/25, no ply floor — the performance rating line (one per side, each side's own accuracy+ACPL estimate - the figure the coach's level band reads, so no band, no expected-score figure, a block that cannot see a rating in the PGN: neither rating, one, both) — and the block removal, two writes deep |
 | `tests/tcl/perf_rating.tcl` | 23 checks: the table's shape, monotonicity and bin grid, the lookup's interpolation, clamping and rounding at both ends, the two games' ESL and accuracy arithmetic (95.60 for 0.40 given away, 80.39 for 0.89), the `0.05 → 0.03` case as 0.02 rather than a ratio, the ratio of sums against the mean of ratios on a set with a zero-`E_best` move, side attribution across holes and book plies, and a side with no judged move getting no estimate |
 | `tests/tcl/comment_colors.tcl` | 14 checks: the two writer colours, the wrapper's escaping and per-line form, the empty-wrapper cleanup, and a strip that takes a wrapper with its line while a reader's note beside it stays |
 | `tests/tcl/comment_default_color_tk.tcl` | 8 checks: under Tk: unspanned text takes `::pgnColor(Comment)`, the Format menu carries the entry, and choosing a colour saves it, repaints the editor and tells the PGN window |

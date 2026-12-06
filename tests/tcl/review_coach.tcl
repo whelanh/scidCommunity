@@ -75,6 +75,14 @@ foreach want {{result: White won} {opening: Test Opening} {measured level:} {the
 }
 check "and the moves that changed the result" \
     [expr {[string first "errors by" $gf] >= 0 || [string first "chances offered" $gf] >= 0}]
+# The level named here and the number the report prints are one estimate: the
+# band is read from the report's own `rating`, so a review cannot print "≈2400"
+# and then write "club player" from a different curve.
+set wsum [::reviewreport::sideSummary $moves white]
+set bsum [::reviewreport::sideSummary $moves black]
+set want "measured level: White [::reviewcoach::levelBand [dict get $wsum rating]], Black [::reviewcoach::levelBand [dict get $bsum rating]]"
+check "the level band reads the report's rating, not another figure" \
+    [expr {[string first $want $gf] >= 0}] $gf
 
 # The turning point is the error that began the collapse, not the later move
 # that crossed a threshold. The shape is a real game: the queen blunder leaves
