@@ -512,7 +512,7 @@ proc ::reviewcoach::phaseLabel {name} {
 # language's, and every other language's. A game reviewed before the language
 # changed still has to lose the block it was written with.
 proc ::reviewcoach::phaseLabels {} {
-    set out {Opening phase Middlegame phase Endgame phase}
+    set out [list "Opening phase" "Middlegame phase" "Endgame phase"]
     foreach phase {Opening Middlegame Endgame} {
         set word [phaseLabel [string tolower $phase]]
         if {$word ne "" && $word ni $out} { lappend out $word }
