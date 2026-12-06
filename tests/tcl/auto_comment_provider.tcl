@@ -649,6 +649,21 @@ checkEq "no status at all is its own case" \
     [::auto_comment::emptyReplyError "" ""] \
     "the endpoint answered nothing (no HTTP status): check the endpoint URL"
 
+# A reply cut at the limit is not always empty: content that stopped mid-way
+# reads like a short answer, so the transport records the fact for the caller
+# that wrote the question (the review's prose queue) instead of guessing from
+# the punctuation.
+check "a reply cut at the limit is recorded as cut" \
+    [::auto_comment::noteCut {{"choices":[{"message":{"content":"White stood better"},"finish_reason":"length"}]}}]
+check "the ollama shape says it too" \
+    [::auto_comment::noteCut {{"message":{"content":"White stood"},"done_reason":"length"}}]
+check "gemini's limit is the same stop" \
+    [::auto_comment::noteCut {{"candidates":[{"content":{"parts":[{"text":"White"}]},"finishReason":"MAX_TOKENS"}]}}]
+check "a whole answer is not a cut" \
+    [expr {![::auto_comment::noteCut {{"choices":[{"message":{"content":"White stood better."},"finish_reason":"stop"}]}}]}]
+check "and the flag follows the last reply" \
+    [expr {$::auto_comment::cutOff == 0}] $::auto_comment::cutOff
+
 checkEq "an unauthorised reply with no key says so" \
     [::auto_comment::replyFailure 401 {{"error":{"message":"Unauthorized"}}} 0] \
     "ERROR: Unauthorized (no API key was sent)"

@@ -699,16 +699,22 @@ proc ::reviewcoach::gameMeta {} {
 # one for each mistake, miss or blunder, capped at ten moves. A key moment that
 # is a good move gets no prompt: the move prompt asks what the move failed to
 # do, which is the wrong question there, and tier 2 is mistakes only.
+# What each question is worth spending on its OUTPUT - the number the transport
+# passes as max_tokens. It is not the answer's length: a model that reasons
+# before it writes spends the same budget on the reasoning, and one that spent
+# all of it answers with nothing (or with half a sentence), which is exactly how
+# a phase came out with figures and no prose. The prompts ask for two to four
+# sentences and three labelled lines; four times the text covers the thinking.
 proc ::reviewcoach::buildPrompts {moves game} {
     set prompts {}
     set gf [gameFacts $moves $game]
     if {$gf ne ""} {
-        lappend prompts [dict create kind summary key 0 prompt [summaryPrompt $gf] max 800]
+        lappend prompts [dict create kind summary key 0 prompt [summaryPrompt $gf] max 2400]
     }
     foreach ph {opening middlegame endgame} {
         set pf [phaseFacts $moves $ph]
         if {$pf eq ""} { continue }
-        lappend prompts [dict create kind phase key $ph prompt [phasePrompt $ph $pf] max 500]
+        lappend prompts [dict create kind phase key $ph prompt [phasePrompt $ph $pf] max 1200]
     }
 
     set plies {}
@@ -735,7 +741,7 @@ proc ::reviewcoach::buildPrompts {moves game} {
             }
         }
         lappend prompts [dict create kind moment key $ply \
-            prompt [momentPrompt $m] max 320]
+            prompt [momentPrompt $m] max 800]
     }
     return $prompts
 }

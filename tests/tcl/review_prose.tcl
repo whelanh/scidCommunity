@@ -125,6 +125,54 @@ settle
 checkEq "the summary asks for its own budget" [lindex $::asked 0 1] 800
 checkEq "and a move for its own" [lindex $::asked 1 1] 320
 
+puts "\na reply the transport reports as cut is asked once more"
+
+# A model can spend its whole budget on its answer and stop mid-sentence; the
+# transport knows (finish_reason "length") and says so, and the queue asks the
+# same question once more with twice the budget before it writes anything.
+proc answerCut {text} {
+    set ask [lindex $::asks 0]
+    set ::asks [lrange $::asks 1 end]
+    set ::auto_comment::cutOff 1
+    {*}[lindex $ask 2] $text
+    set ::auto_comment::cutOff 0
+}
+set ::asked {}
+runIt [list [item phase opening "cut prompt one" 500]]
+answerCut "White stood better when the phase began. Black could not"
+settle
+checkEq "the same question is asked again, not the next one" [llength $::asked] 2
+checkEq "with twice the budget" [lindex $::asked 1 1] 1000
+checkEq "and the queue has not advanced" [dict get [::reviewprose::status] done] 0
+answer "White stood better when the phase began. Black could not hold."
+settle
+checkEq "the whole answer is what is kept" \
+    [dict get $::results [list phase opening "cut prompt one"]] \
+    "White stood better when the phase began. Black could not hold."
+# A second cut ends the retrying: the sentences that arrived are kept, and a
+# reply that never reached a full stop is an error rather than a stump in the
+# scoresheet.
+set ::asked {}
+runIt [list [item phase opening "cut prompt two" 500]]
+answerCut "White stood better. Black could not"
+settle
+answerCut "The first sentence. And then it sto"
+settle
+checkEq "one retry only" [llength $::asked] 2
+checkEq "and the whole sentences are kept" \
+    [dict get $::results [list phase opening "cut prompt two"]] "The first sentence."
+set ::asked {}
+runIt [list [item phase opening "cut prompt three" 500]]
+answerCut "White sto"
+settle
+answerCut "Black cou"
+settle
+check "a reply with no full stop is reported, not written" \
+    [expr {![dict exists $::results [list phase opening "cut prompt three"]]}]
+check "and the reason is recorded" \
+    [expr {[string first "cut off" \
+        [dict get $::errors [list phase opening "cut prompt three"]]] >= 0}] $::errors
+
 puts "\nthe cache answers the second run"
 
 ::reviewprose::clearCache
@@ -254,8 +302,20 @@ checkEq "brackets cannot open a token of ours" \
     [::reviewprose::clean "text \[Coach\] more"] "text Coach more"
 checkEq "surrounding quotes come off" \
     [::reviewprose::clean "\"a note\""] "a note"
-check "a runaway answer is cut" \
-    [expr {[string length [::reviewprose::clean [string repeat "x" 900]]] == 600}]
+# The cap takes whole sentences, not the middle of a word: an answer over 1200
+# characters keeps everything up to a full stop inside it.
+set long ""
+for {set i 0} {$i < 40} {incr i} {
+    append long "Sentence number [expr {$i + 1}] is here. "
+}
+set cut [::reviewprose::clean $long]
+check "a runaway answer is cut" [expr {[string length $cut] <= 1200}] $cut
+check "and at a sentence end, not mid-word" \
+    [expr {[string length $cut] > 900 && [string index $cut end] eq "."}] $cut
+checkEq "the whole sentences are what is kept" \
+    [::reviewprose::wholeSentences "One. Two. Three was still bei"] "One. Two."
+checkEq "a reply with no full stop keeps nothing" \
+    [::reviewprose::wholeSentences "One two three"] ""
 checkEq "an empty answer stays empty" [::reviewprose::clean "   "] ""
 
 puts "\nthe status a caller can ask for"

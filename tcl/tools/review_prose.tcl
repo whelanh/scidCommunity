@@ -49,7 +49,33 @@ proc ::reviewprose::clean {text} {
     # open a token of its own.
     regsub -all {[\[\]]} $text "" text
     set text [string trim $text]
-    if {[string length $text] > 600} { set text [string range $text 0 599] }
+    # A cap, not a target: a model that ignores the prompt's length must not
+    # put a page into the scoresheet, but a sentence cut in the middle of a
+    # word reads as a bug in the review, so the cap takes whole sentences.
+    if {[string length $text] > 1200} {
+        set text [wholeSentences [string range $text 0 1200]]
+    }
+    return $text
+}
+
+# Whether the transport's last reply was cut off at its token limit. The answer
+# text cannot say so - a model that runs out of budget mid-sentence returns text
+# like any other - so the transport is asked, and the prose queue reads this
+# from inside the callback it has just received.
+proc ::reviewprose::wasCut {} {
+    if {[info exists ::auto_comment::cutOff]} { return $::auto_comment::cutOff }
+    return 0
+}
+
+# The answer's whole sentences: everything up to the last full stop that is
+# followed by more text. The sentence the model was still writing is dropped,
+# because half of it is not what it meant to say.
+proc ::reviewprose::wholeSentences {text} {
+    set text [string trim $text]
+    if {[regexp {^(.*[.!?\u2026]["'\u201d\u2019)\]]*)\s} $text -> keep]} {
+        return [string trim $keep]
+    }
+    if {![regexp {[.!?\u2026]["'\u201d\u2019)\]]*$} $text]} { return "" }
     return $text
 }
 
@@ -73,7 +99,7 @@ proc ::reviewprose::run {prompts onProgress onDone} {
     if {[dict size $job] && [dict get $job active]} { return 0 }
     incr seq
     set job [dict create id $seq prompts $prompts index 0 results {} errors {} \
-        active 1 cancelled 0 token "" onProgress $onProgress onDone $onDone]
+        active 1 cancelled 0 token "" retried 0 onProgress $onProgress onDone $onDone]
     if {$onProgress ne ""} {
         catch { {*}$onProgress 0 [llength $prompts] {} {} {} {} }
     }
@@ -100,11 +126,25 @@ proc ::reviewprose::next {} {
     }
     # The callback is bound to the run and to the item it was asked for: a reply
     # for the wrong question, or for a run that is over, is not recorded.
+    dict set job retried 0
+    ::reviewprose::ask $id $item
+    return
+}
+
+# Ask one question, with the budget it was given. A retry passes a bigger one:
+# the prompt's `max` is what the answer needs, and a model that thinks before it
+# writes spends the same budget on the thinking.
+proc ::reviewprose::ask {id item {max ""}} {
+    variable job
+    if {$max eq ""} {
+        set max [expr {[dict exists $item max] ? [dict get $item max] : 300}]
+    }
+    # The callback is bound to the run and to the item it was asked for: a reply
+    # for the wrong question, or for a run that is over, is not recorded.
     set cb [list apply {{id item args} {
         ::reviewprose::reply $id $item {*}$args
     }} $id $item]
-    set token [::auto_comment::queryAsync [dict get $item prompt] \
-        [expr {[dict exists $item max] ? [dict get $item max] : 300}] $cb]
+    set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb]
     dict set job token $token
     return
 }
@@ -123,7 +163,27 @@ proc ::reviewprose::reply {id item args} {
         ::reviewprose::record $id $item "" [string range $text 6 end]
         return
     }
-    ::reviewprose::record $id $item [clean $text] ""
+    set text [clean $text]
+    if {[::reviewprose::wasCut]} {
+        # The transport says the reply ran out of budget: the model was still
+        # writing when it stopped. Asking once more with a bigger budget is the
+        # difference between a paragraph and a stump; after that the whole
+        # sentences that did arrive are kept, and a reply that never reached a
+        # full stop is reported rather than written.
+        if {![dict get $job retried]} {
+            dict set job retried 1
+            set max [expr {[dict exists $item max] ? [dict get $item max] : 300}]
+            ::reviewprose::ask $id $item [expr {min($max * 2, 4000)}]
+            return
+        }
+        set text [wholeSentences $text]
+        if {$text eq ""} {
+            ::reviewprose::record $id $item "" \
+                "the answer was cut off before its first full stop"
+            return
+        }
+    }
+    ::reviewprose::record $id $item $text ""
     return
 }
 

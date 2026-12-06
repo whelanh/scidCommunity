@@ -801,8 +801,21 @@ the answer the prompt asks for when there is no opening name. The reply is also
 cleaned before it is stored (`::reviewprose::clean`): typographic dashes and
 quotes become ASCII, because scid reads comments in the host codepage and a
 UTF-8 em dash arrives as mojibake; square brackets are removed, so a model cannot
-close the block it is writing in or open a token of its own; the text is trimmed
-and cut at 600 characters.
+close the block it is writing in or open a token of its own; the text is trimmed,
+and an answer past 1200 characters is cut — at a full stop, never mid-word,
+because half a sentence reads as a defect in the review.
+
+**A budget is spent on the model's thinking too.** Each item carries a `max`
+that is the request's `max_tokens` — 2400 for the summary's three labelled
+lines, 1200 for a phase paragraph, 800 for a move's note. It is not the answer's
+length: a model that reasons before it writes spends the same budget on the
+reasoning, and one that spends all of it answers with nothing (an empty reply at
+`finish_reason: "length"`) or with half a sentence. That is how a phase came out
+with its figures and no prose. The transport records that stop
+(`::auto_comment::noteCut`), and the queue asks the same question **once** more
+at twice the budget before it writes anything; a reply still cut at that point
+keeps only its whole sentences, and one that never reached a full stop is
+reported instead of written.
 
 There is no per-sentence check against the FACTS block. A reply that names a
 move, a number or a phase outside its block is placed as written — the facts
@@ -938,7 +951,7 @@ plain-text form.
 | `tests/tcl/game_info_comment.tcl` | 12 checks: the Game Info panel keeps the comment's spans for htext, normalizes a bare span, keeps the words after a width cut, decodes entities, and leaves a literal angle bracket to htext |
 | `tests/tcl/comment_facts.tcl` | 107 checks: the position core against the published perft counts, the exact block for a mating move, each rule line stated positively and negatively, the fifty-move clock stated in moves, the engine's line as SAN numbered from the position's own fullmove — one conversion per line, the five-ply clip, a setup game at move 30, a line that starts on Black, a mate score surviving it, the "no bare UCI" and "one number per move" invariants — and a punishment line that ends in mate |
 | `tests/tcl/review_coach.tcl` | 123 checks: the move facts, the game-level facts, the turning move, the phase facts, the prose markers, that the header block comes off without taking the report's header with it, what a prompt may name and what it may not, which prompts a results set has and in what order, that a brilliant key moment gets no prompt, that the same set gives the same prompts, the summary reply, the game's identifying facts, and the prose layer: what a strip takes off and what a reader's own note keeps, where each answer lands, a second review replacing the first, a failed answer leaving no block, the coach off taking only its own prose, what a cancelled run reports, and the queue being wired to the prompts (including a queue that refuses to start) |
-| `tests/tcl/review_prose.tcl` | 52 checks: one prompt at a time in order, each item's own token budget, the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, the cleaning of what a model writes, and the status a caller asks for |
+| `tests/tcl/review_prose.tcl` | 63 checks: one prompt at a time in order, each item's own token budget, a reply the transport reports as cut asked once more at twice the budget and then trimmed to whole sentences (or reported when it has none), the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, the cleaning of what a model writes, and the status a caller asks for |
 | `tests/tcl/review_threat.tcl` | 121 checks: the SAN and the words of a mating threat, a fork naming the piece it wins and not calling a defended piece hanging, a quiet move answered as "no immediate threat", the FACTS block and the prompt, the one short `Go` (depth 14, the review's cap, `MultiPV 1`) after a `NewGame` that carries the game's variant, the watchdog derived from that cap, the review's thread and hash budget on the probe's second process while the preset's non-resource options are kept, the connection closed exactly once in the reply and a late reply after it harmless, a non-UCI preset refused, the facts line landing in the move's comment with the reader's note and the cursor kept and a re-press replacing it, the comment window refreshed after a write, the coach's note on the same move surviving the strip, a late answer landing on the move it was asked about, a game that changed being refused, a different game at the same ply and FEN being refused, a terminal `(none)` reply, an illegal engine move and an unverifiable legal-move list each reported without a write, one sentence through the real prose queue appended to that line (and absent, failed, cancelled, busy and queue-less runs each leaving the facts line exactly as written), and the four refusals `ask` makes plus the whole press end to end |
 | `tests/tcl/review_transport.tcl` | 37 checks: a stub `curl` on PATH sleeps for a second, `queryAsync` returns in under 500 ms and its callback then arrives with the text, the blocking path holds the caller for the whole sleep (the control), two requests in flight do not cross, a refused provider starts no process, a failed request is an `ERROR:` string, Cancel kills the child and drops its reply (with the Windows `taskkill` fallback pinned), and no request or reply file is left behind |
 

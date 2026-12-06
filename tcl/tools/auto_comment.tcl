@@ -731,10 +731,35 @@ proc ::auto_comment::queryChat {prompt {maxTokens 300}} {
     set failure [::auto_comment::replyFailure $status $raw [expr {[dict get $spec authfile] ne ""}]]
     if {$failure ne ""} { return $failure }
     set text [::auto_comment::finishReply $raw]
+    ::auto_comment::noteCut $raw
     if {$text eq ""} {
         return "ERROR: [::auto_comment::emptyReplyError $status $raw]"
     }
     return $text
+}
+
+# Whether the last reply this transport delivered was cut off at its token
+# limit. The text alone cannot say so: a model that runs out of budget in the
+# middle of a sentence still returns a choice with a content string, and it
+# reads exactly like a short answer. A caller that asks one question at a time -
+# the review's prose queue - reads this from inside the callback it has just
+# been handed; anything else must not rely on it, because a later request
+# overwrites it.
+variable ::auto_comment::cutOff 0
+
+# Note, from a raw response, whether it announced that it stopped at the limit:
+# OpenAI-compatible channels say finish_reason "length", Ollama done_reason
+# "length", Gemini finishReason "MAX_TOKENS".
+proc ::auto_comment::noteCut {raw} {
+    variable ::auto_comment::cutOff
+    set cutOff 0
+    if {[regexp {"(?:done_reason|finish_reason)"\s*:\s*"length"} $raw]} {
+        set cutOff 1
+    }
+    if {[regexp {"finishReason"\s*:\s*"MAX_TOKENS"} $raw]} {
+        set cutOff 1
+    }
+    return $cutOff
 }
 
 # ::auto_comment::finishReply
@@ -832,6 +857,7 @@ proc ::auto_comment::asyncRead {token} {
     unset ::auto_comment::async($token)
 
     if {$parser ne ""} {
+        ::auto_comment::noteCut ""
         {*}$cb [{*}$parser $raw]
         return
     }
@@ -847,6 +873,7 @@ proc ::auto_comment::asyncRead {token} {
         return
     }
     set text [::auto_comment::finishReply $raw]
+    ::auto_comment::noteCut $raw
     if {$text eq ""} {
         set text "ERROR: [::auto_comment::emptyReplyError $status $raw]"
     }
