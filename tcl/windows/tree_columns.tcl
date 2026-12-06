@@ -32,10 +32,11 @@ namespace eval ::tree {}
 #   string for a line that is not a move row (the title, the rule, the totals
 #   line).
 #   Neither the move string nor the ECO code contains a colon, so the first
-#   colon after the row number is the games colon.
+#   colon after the row number is the games colon. From row 1000 on the row
+#   number's own colon is at column 4 or further right.
 proc ::tree::rowShift {line} {
-  if {![regexp {^ *\d+: } $line]} { return "" }
-  set c [string first ":" $line 4]
+  if {![regexp -indices {^ *\d+: } $line r]} { return "" }
+  set c [string first ":" $line [lindex $r 1]]
   if {$c < 0} { return "" }
   return [expr {$c - 43}]
 }
@@ -74,7 +75,7 @@ proc ::tree::compactLines {lines} {
   set rows {}
   foreach line $lines {
     if {[::tree::rowShift $line] eq ""} { lappend rows {} ; continue }
-    set colon [string first ":" $line $first]
+    set colon [expr {43 + [::tree::rowShift $line]}]
     regexp {(\d*)$} [string range $line 0 [expr {$colon - 1}]] -> digits
     set tail [expr {$colon - 14 - max(0, [string length $digits] - 7)}]
     if {$tail <= $first} { return [list $lines 0] }

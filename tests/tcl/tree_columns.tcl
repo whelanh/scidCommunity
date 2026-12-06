@@ -112,10 +112,14 @@ puts "\nrows pushed right"
 # 27 characters, from the position rn6/1PP5/7k/8/7K/8/1pp5/RN6 w at 4 plies.
 set long [row 1 "bxa8=Q bxa1=Q cxb8=Q cxb1=Q" "" 20 555 1000 2250 2400 4 2010 0 10000]
 set row100 [row 100 "d4" A40a 10 25 400 2150 2100 3 2005 20 1000]
+# From row 1000 on the row number's colon is at column 4, where the games
+# colon used to be looked for from: the whole tree came back uncompacted.
+set row1000 [row 1000 "d4 d5 c4" D06a 10 25 400 2150 2100 3 2005 20 1000]
 set big [row 1 "e4" B00a 12345678 540 506 2220 2202 3 2009 29 3580]
 checkEq "a recorded row is not pushed" [::tree::rowShift [lindex $ply4 5]] 0
 checkEq "a 27-character move string pushes its row 2 right" [::tree::rowShift $long] 2
 checkEq "row 100 is pushed 1 right" [::tree::rowShift $row100] 1
+checkEq "row 1000 is pushed 2 right" [::tree::rowShift $row1000] 2
 checkEq "eight-digit games push the rest 1 right" [::tree::rowShift $big] 1
 foreach line [list $title $rule $total "" "Error: the file is not open."] {
     checkEq "not a move row: '[string range $line 0 11]'" [::tree::rowShift $line] ""
@@ -124,6 +128,7 @@ checkEq "getLineValues reads a row pushed right by its move string" \
     [::tree::getLineValues $long] {20 55.5 100.0 2250 2400 4 100.00}
 checkEq "getLineValues reads row 100" \
     [::tree::getLineValues $row100] {10 2.5 40.0 2150 2100 3 10.00}
+checkEq "getLineValues reads row 1000"     [::tree::getLineValues $row1000] {10 2.5 40.0 2150 2100 3 10.00}
 checkEq "getLineValues reads eight-digit games" \
     [::tree::getLineValues $big] {12345678 54.0 50.6 2220 2202 3 35.80}
 checkEq "getLineValues does not read the title" [::tree::getLineValues $title] {}
@@ -161,6 +166,11 @@ proc titleRows {} {
         }
     }
     return $out
+}
+
+# The colon of the games column: the first after the row number's.
+proc gamesColon {line} {
+    return [string first ":" $line [expr {[string first ":" $line] + 1}]]
 }
 
 # The fields the window reads from a row, at the columns ::tree::rowShift
@@ -207,8 +217,9 @@ proc checkLines {label raw} {
         } else {
             if {[fields $r] ne [fields $o]} { set same 0; set bad "[fields $r] / [fields $o]" }
             # The colon of the games column, less what the games take over 7.
-            regexp {(\d*):} [string range $o 4 end] -> digits
-            set colon [expr {[string first ":" $o 4] - max(0, [string length $digits] - 7)}]
+            set colon [gamesColon $o]
+            regexp {(\d*):$} [string range $o 0 $colon] -> digits
+            set colon [expr {$colon - max(0, [string length $digits] - 7)}]
             if {$colon != 43 - $shift} { set lined 0; set bad "'$o'" }
         }
         if {![regexp {^_+$} $r]
@@ -319,7 +330,11 @@ checkEq "  '---' compacts like a move" $shift 18
 set rows100 [list [row 99 "e4" B00a 20 50] $row100]
 lassign [checkLines "row 100" [treeLines $title $rows100]] out shift
 checkEq "  row 100 lines up with row 99" \
-    [string first ":" [lindex $out 2] 4] [string first ":" [lindex $out 1] 4]
+    [gamesColon [lindex $out 2]] [gamesColon [lindex $out 1]]
+set rows1000 [list [row 999 "e4 e5 Nf3" C40a 20 50] $row1000]
+lassign [checkLines "row 1000" [treeLines $title $rows1000]] out shift
+checkEq "  row 1000 still compacts" [expr {$shift > 0}] 1
+checkEq "  row 1000 lines up with row 999"     [gamesColon [lindex $out 2]] [gamesColon [lindex $out 1]]
 lassign [checkLines "eight-digit games" [treeLines $title [list $big [lindex $ply1 1]]]] out shift
 checkEq "  the eight-digit row still compacts" $shift 18
 
