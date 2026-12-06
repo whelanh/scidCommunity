@@ -2,7 +2,7 @@
 ### Polskie menu i komunikaty dla ScidCommunity.
 
 # Contributed by Michal Rudolf and Adam Umiastowski.(Scid)
-# Aktualizacja ScidCommunity v5.1.4.77  by Szustan 
+# Aktualizacja ScidCommunity v5.1.4.83  by Szustan 
 
 # addLanguage P Polish 0 utf-8
 # Tekst nazw menu i komunikatów pomocy na pasku stanu w języku polskim.
@@ -70,8 +70,8 @@ menuText P FileMaintSort "Sortuj bazę danych..." 0 \
   {Sortuj wszystkie partie w bazie danych}
 menuText P FileMaintDelete "Usuń duplikaty partii..." 0 \
   {Znajdź identyczne partie i oznacz je do usunięcia}
-menuText P FileMaintTwin "Okno wyszukiwania duplikatów" 0 \
-  {Otwórz/zaktualizuj okno wyszukiwania duplikatów}
+menuText P FileMaintTwin "Okno sprawdzania duplikatów" 0 \
+  {Otwórz/zaktualizuj okno sprawdzania duplikatów}
 menuText P FileMaintName "Pisownia nazw" 0 {Narzędzia do edycji i sprawdzania pisowni nazw}
 menuText P FileMaintNameEditor "Edytor nazw" 0 \
   {Otwórz lub zamknij okno edytora nazw}
@@ -161,7 +161,7 @@ menuText P PlayTournament "Rozegraj turniej silników..." 0 \
 # Search Menu:
 menuText P Search "Szukaj" 0
 menuText P SearchReset "Wyczyść filtr" 0 {Wyczyść filtr, aby uwzględnić wszystkie partie}
-menuText P SearchResetAll "Zresetuj filtry we wszystkich otwartych bazach danych" 0 {Uwzględnij każdą grę w filtrze każdej otwartej bazy danych}
+menuText P SearchResetAll "Zresetuj filtry we wszystkich otwartych bazach danych" 0 {Uwzględnij wszystkie partie w filtrze każdej otwartej bazy danych}
 menuText P SearchNegate "Odwróć filtr" 0 {Odwróć filtr, aby uwzględnić tylko wykluczone partie}
 menuText P SearchCurrent "Bieżąca pozycja..." 0 {Wyszukaj bieżącą pozycję na szachownicy}
 menuText P SearchHeader "Nagłówek..." 0 {Wyszukaj według informacji z nagłówka partii (gracz, turniej itp.)}
@@ -206,8 +206,8 @@ translate P EpdStripOpcodes {Usuń kody operacyjne...}
 translate P EpdAnnotateTime {Sekund na pozycję}
 translate P EpdCountBestMoves {Zlicz najlepsze posunięcia}
 translate P EpdSaveLog {Zapisz wyniki do pliku}
-# EPD headless analysis: status text and the reasons the session reports.
-# The EpdEngine* strings are fragments shown after the "%s" above them.
+# Analiza EPD bez interfejsu graficznego: tekst statusu i przyczyny zgłaszane przez sesję.
+# Ciągi EpdEngine* to fragmenty wyświetlane po znajdującym się nad nimi "%s".
 translate P EpdAnalysisTitle {Analiza EPD}
 translate P EpdAnalysisRunning {Inna analiza EPD jest już uruchomiona.}
 translate P EpdAnalysisMinTime {Czas analizy musi wynosić co najmniej 1 sekundę.}
@@ -286,12 +286,12 @@ menuText P ToolsExpFilterHTMLJS "Eksportuj filtr do pliku HTML i JavaScript..." 
 menuText P ToolsExpFilterRTF "Eksportuj filtr do pliku RTF..." 17 \
   {Zapisz wszystkie partie z filtra w pliku RTF, zachowując formatowanie komentarzy}
 menuText P ToolsExpFilterCB "Eksportuj filtr do ChessBase..." 17 \
-  {Zapisz wszystkie przefiltrowane partie w nowej bazie danych ChessBase}
+  {Zapisz wszystkie partie z filtra w nowej bazie danych ChessBase}  
 menuText P ToolsImportOne "Importuj partię PGN..." 0 \
   {Importuj partię z tekstu w formacie PGN}
-menuText P ToolsImportFile "Importuj partie z pliku PGN..." 7 {Importuj partie z pliku lub plików PGN}
-menuText P ToolsImportExportFolder "Importuj/eksportuj folder baz danych..." 0 \
-  {Zamień każdy plik PGN i ChessBase w folderze w bazę danych Scid lub każdą bazę danych Scid w bazę ChessBase}
+menuText P ToolsImportFile "Importuj partie z plików PGN/ChessBase..." 7 {Importuj partie z plików PGN lub baz danych ChessBase}
+menuText P ToolsImportExportFolder "Importuj/Eksportuj folder baz danych..." 0 \
+  {Konwertuj wszystkie pliki PGN i ChessBase w folderze na bazy danych Scid lub wszystkie bazy Scid na bazy ChessBase}
 menuText P FileImportRTF "Importuj partię RTF..." 0 \
   {Importuj partię z pliku RTF utworzonego przez scidCommunity}
 menuText P ToolsStartEngine1 "Uruchom silnik 1" 13  {Uruchom silnik 1}
@@ -389,7 +389,7 @@ translate P OptionsThemeOmarchy {Użyj motywu Omarchy}
 menuText P OptionsSave "Zapisz opcje" 0 "Zapisz wszystkie ustawienia do pliku $::optionsFile"
 menuText P OptionsAutoSave "Zapisz opcje przy zamykaniu" 0 \
   {Automatycznie zapisuj wszystkie opcje przy zamykaniu Scid}
-
+  
 # Help menu:
 menuText P Help "Pomoc" 0
 menuText P HelpContents "Spis treści" 0 {Pokaż stronę ze spisem treści pomocy}
@@ -415,7 +415,7 @@ translate P UpdateDownloadFailed "Nie udało się pobrać aktualizacji. Spróbuj
 
 # Toolbar tooltips:
  menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
-
+ 
 # Game info box popup menu:
  menuText P GInfoHideNext "Ukryj następne posunięcie" 0
 menuText P GInfoMaterial "Pokaż wartości materialne" 0
@@ -589,47 +589,47 @@ translate P WoodpeckerFileHelp {Każda partia rozpoczynająca się od ustawionej
 translate P WoodpeckerDays1 {Pierwszy cykl (dni)}
 translate P WoodpeckerRestDays {Przerwa między cyklami (dni)}
 translate P WoodpeckerDaysHelp {Każdy kolejny cykl trwa o połowę krócej od poprzedniego. Celem jest skrócenie czasu rozwiązywania o połowę w każdym cyklu.}
-translate P WoodpeckerLoad {Około %d ćwiczeń dziennie przez %d dni.}
-translate P WoodpeckerLoadOneDay {Wszystkie %d ćwiczenia w ciągu jednego dnia.}
-translate P WoodpeckerLoadLeft {Około %d ćwiczeń dziennie przez pozostałe %d dni.}
-translate P WoodpeckerCircle {Wewnętrzne koło...}
-translate P WoodpeckerCircleTitle {Wewnętrzne koło}
-translate P WoodpeckerCircleIntro {Za mało czasu na cały zestaw? Zachowaj tylko pierwsze ćwiczenia: stają się one Twoim cyklem, który możesz powtarzać tak często, jak chcesz, ze zwykłymi dniami odpoczynku i statystykami. Nic nie jest usuwane: pozostałe ćwiczenia czekają, aż zdecydujesz, co z nimi zrobić.}
-translate P WoodpeckerCircleSize {Ćwiczenia w kręgu}
+translate P WoodpeckerLoad {Około %d zadań dziennie przez %d dni.}
+translate P WoodpeckerLoadOneDay {Wszystkie %d zadań w jeden dzień.}
+translate P WoodpeckerLoadLeft {Około %d zadań dziennie przez pozostałe %d dni.}
+translate P WoodpeckerCircle {Krąg wewnętrzny...}
+translate P WoodpeckerCircleTitle {Krąg wewnętrzny}
+translate P WoodpeckerCircleIntro {Nie masz czasu na cały zestaw? Zostaw tylko pierwsze zadania: utworzą one krąg, który możesz powtarzać dowolną liczbę razy, z zachowaniem zwykłych dni odpoczynku i statystyk. Nic nie zostanie usunięte — pozostałe zadania poczekają, aż zdecydujesz, co z nimi zrobić.}
+translate P WoodpeckerCircleSize {Liczba zadań w kręgu}
 translate P WoodpeckerCircleOf {z %d}
-translate P WoodpeckerCircleDaysLeft {Pozostała liczba dni cyklu %d}
+translate P WoodpeckerCircleDaysLeft {Pozostałe dni cyklu %d}
 translate P WoodpeckerCircleDaysNext {Dni cyklu %d}
-translate P WoodpeckerCircleRest {Pozostałe %d ćwiczenia:}
-translate P WoodpeckerCircleKeep {Trzymaj je zamknięte w tym zestawie}
+translate P WoodpeckerCircleRest {Pozostałe %d zadań:}
+translate P WoodpeckerCircleKeep {Pozostaw je zablokowane w tym zestawie}
 translate P WoodpeckerCircleMove {Przenieś je teraz do nowego zestawu}
-translate P WoodpeckerCircleGive {Oddaj je dołączonym łamigłówkom}
-translate P WoodpeckerCircleKeepHelp {Zalecony. Pozostają w zestawie ze swoimi ! I !! i pozostają poza cyklami. Otwórz je później za pomocą Wewnętrznego kręgu...: następnie przyjdą po kręgu.}
-translate P WoodpeckerCircleMoveHelp {Stają się odrębną grupą, trenowaną według własnego harmonogramu; ten zestaw zachowuje tylko okrąg.}
-translate P WoodpeckerCircleGiveHelp {Opuszczają ten zestaw na dobre, a nowy zestaw może ich ponownie przyciągnąć. Twoje statystyki na ich temat pozostają.}
-translate P WoodpeckerCircleOpenNow {Cykl ten kończy okrąg, po czym przechodzi do ćwiczeń otwartych %d. Każdy kolejny cykl zachowuje tę kolejność: najpierw okrąg, potem pozostałe.}
-translate P WoodpeckerCircleOpenNext {Z cyklu %d każdy cykl zawiera wszystkie %d ćwiczenia: najpierw okrąg, potem otwarte.}
+translate P WoodpeckerCircleGive {Zwróć je do puli zadań}
+translate P WoodpeckerCircleKeepHelp {Zalecane. Pozostaną w zestawie wraz z oznaczeniami ! i !!, ale nie będą uwzględniane w cyklach. Możesz je później odblokować za pomocą opcji „Krąg wewnętrzny...”. Będą wtedy rozwiązywane po zadaniach z kręgu.}
+translate P WoodpeckerCircleMoveHelp {Utworzą osobny zestaw, trenowany według własnego harmonogramu. W tym zestawie pozostanie tylko krąg.}
+translate P WoodpeckerCircleGiveHelp {Na stałe opuszczą ten zestaw i będą mogły zostać ponownie wylosowane do nowego zestawu. Ich statystyki pozostaną zachowane.}
+translate P WoodpeckerCircleOpenNow {W tym cyklu najpierw zostanie ukończony krąg, a następnie pojawi się %d odblokowanych zadań. W każdym kolejnym cyklu kolejność będzie taka sama: najpierw krąg, potem pozostałe zadania.}
+translate P WoodpeckerCircleOpenNext {Od cyklu %d każdy cykl będzie obejmował wszystkie %d zadań: najpierw krąg, potem odblokowane zadania.}
 translate P WoodpeckerCircleNewName {Nazwa nowego zestawu}
-translate P WoodpeckerCircleStart {Rozpocznij okrąg}
-translate P WoodpeckerCircleState {Ten zestaw trenuje wewnętrzny krąg: pierwsze ćwiczenia %d. Pozostałe %d są zablokowane. Co powinno się z nimi stać?}
-translate P WoodpeckerCircleOpenHere {Otwórz je w tym zestawie, po okręgu}
+translate P WoodpeckerCircleStart {Rozpocznij krąg}
+translate P WoodpeckerCircleState {W tym zestawie trenujesz krąg wewnętrzny obejmujący pierwsze %d zadań. Pozostałe %d jest zablokowanych. Co chcesz z nimi zrobić?}
+translate P WoodpeckerCircleOpenHere {Odblokuj je w tym zestawie, po kręgu}
 translate P WoodpeckerCircleOpenMove {Przenieś je do nowego zestawu}
-translate P WoodpeckerCircleOpenGive {Oddaj je dołączonym łamigłówkom}
-translate P WoodpeckerCircleOpen {Otwarte}
-translate P WoodpeckerCircleGiveAsk {Oddać %d ćwiczenia do dołączonych łamigłówek? Opuszczają ten zestaw na dobre (twoje statystyki pozostają), a nowy zestaw może ich ponownie dobrać.}
+translate P WoodpeckerCircleOpenGive {Zwróć je do puli zadań}
+translate P WoodpeckerCircleOpen {Odblokuj}
+translate P WoodpeckerCircleGiveAsk {Zwrócić %d zadań do puli? Na stałe opuszczą ten zestaw (ich statystyki zostaną zachowane) i będą mogły zostać ponownie wylosowane do nowego zestawu.}
 translate P WoodpeckerCirclePart {%s, część 2}
-translate P WoodpeckerCircleNote {Wewnętrzny krąg: trenujesz pierwsze %d ćwiczenia; %d więcej jest zamkniętych (wewnętrzny krąg... aby je otworzyć).}
-translate P WoodpeckerCircleNone {W tym cyklu jest za mało ćwiczeń na wewnętrzny krąg.}
-translate P WoodpeckerCircleMoved {%d ćwiczenia przeniesione do nowego zestawu”%s„.}
-translate P WoodpeckerDanger {Strefa niebezpieczeństwa}
+translate P WoodpeckerCircleNote {Krąg wewnętrzny: trenujesz pierwsze %d zadań; kolejne %d jest zablokowanych (odblokuj je za pomocą opcji „Krąg wewnętrzny...”).}
+translate P WoodpeckerCircleNone {Ten cykl zawiera zbyt mało zadań, aby utworzyć krąg wewnętrzny.}
+translate P WoodpeckerCircleMoved {Przeniesiono %d zadań do nowego zestawu „%s”.}
+translate P WoodpeckerDanger {Strefa niebezpieczna}
 translate P WoodpeckerReset {Zresetuj statystyki...}
-translate P WoodpeckerResetTitle {Zresetuj statystyki}
-translate P WoodpeckerResetAsk {Zacznij”%s"znowu z cyklu 1, jakby był nowy?
+translate P WoodpeckerResetTitle {Resetowanie statystyk}
+translate P WoodpeckerResetAsk {Rozpocząć zestaw „%s” od nowa, od cyklu 1, tak jak nowy zestaw?
 
-Twoje dotychczasowe statystyki (%d rozegrane ćwiczenia) są archiwizowane w folderze zestawu, a nie usuwane: „Przywróć statystyki” przywraca je. Ćwiczenia i ich! I !! zostańcie takimi, jakimi są. Wewnętrzny okrąg jest usuwany, więc cykl jest ponownie kompletny.}
-translate P WoodpeckerResetDo {Nastawić}
-translate P WoodpeckerRestore {Przywróć statystyki %s...}
-translate P WoodpeckerRestoreAsk {Przywrócić statystyki odłożone na %s?}
-translate P WoodpeckerRestoreSwap {Bieżące (%d wykonywane ćwiczenia) są odkładane na swoje miejsce, dzięki czemu możesz wrócić do nich.}
+Dotychczasowe statystyki (%d wykonanych zadań) zostaną zarchiwizowane w folderze zestawu, a nie usunięte. Można je przywrócić za pomocą opcji „Przywróć statystyki”. Zadania i ich oznaczenia ! i !! pozostaną bez zmian. Krąg wewnętrzny zostanie usunięty, a cykl znów będzie obejmował cały zestaw.}
+translate P WoodpeckerResetDo {Resetuj}
+translate P WoodpeckerRestore {Przywróć statystyki zestawu %s...}
+translate P WoodpeckerRestoreAsk {Przywrócić odłożone statystyki z dnia %s?}
+translate P WoodpeckerRestoreSwap {Bieżące statystyki (%d wykonanych zadań) zostaną odłożone w ich miejsce, aby można było później do nich wrócić.}
 translate P WoodpeckerCreate {Utwórz}
 translate P WoodpeckerBadNumber {Nieprawidłowa liczba: %s}
 translate P WoodpeckerNoDifficulty {Wybierz co najmniej jeden poziom trudności i liczbę zadań.}
@@ -835,7 +835,7 @@ translate P LichessStudyNoChapters {Nie utworzono żadnego rozdziału.%s}
 translate P LichessStudyReports {Raporty Lichess: %s}
 
 translate P About {O programie}
-translate P AboutConfigDir {Katalog konfiguracyjny: %s}
+translate P AboutConfigDir {Katalog konfiguracji: %s}
 translate P Back {Wstecz}
 translate P Apply {Zastosuj}
 translate P Browse {Przeglądaj}
@@ -1019,7 +1019,7 @@ menuText P TreeMaskClose "Zamknij" 0 {Zamknij maskę}
 menuText P TreeMaskFillWithGame "Wypełnij partią" 0 {Wypełnij maskę partią}
 menuText P TreeMaskFillWithBase "Wypełnij bazą" 0 {Wypełnij maskę wszystkimi partiami z bazy}
 menuText P TreeMaskInfo "Informacje" 0 {Pokaż statystyki bieżącej maski}
-menuText P TreeMaskDisplay "Pokaż mapę maski" 0 {Pokaż dane maski w postaci drzewa wariantów}
+menuText P TreeMaskDisplay "Wyświetl maskę" 0 {Pokaż dane maski w postaci drzewa wariantów}
 menuText P TreeMaskSearch "Szukaj" 0 {Szukaj w bieżącej masce}
 menuText P TreeSort "Sortuj" 0
 menuText P TreeSortAlpha "Alfabetycznie" 0
@@ -1079,7 +1079,7 @@ translate P Bookmark {Zakładka}
 translate P NewLine {Nowy wariant}
 translate P ToBeVerified {Do sprawdzenia}
 translate P ToTrain {Do treningu}
-translate P Dubious {Wątpliwe}
+translate P Dubious {Wątpliwy}
 translate P ToRemove {Do usunięcia}
 translate P NoMarker {Bez znacznika}
 translate P ColorMarker {Kolor}
@@ -1309,8 +1309,8 @@ translate P EngineName {Nazwa}
 translate P EngineCmd {Polecenie}
 translate P EngineArgs {Parametry}
 translate P EngineLimits {Limity}
-translate P EngineLimitsHint {Puste pole oznacza brak limitu.}
-translate P EngineLimitsInvalid {Głębokość musi być 1-500, a limit czasu 1-3600000 ms; puste pole oznacza brak limitu.}
+translate P EngineLimitsHint {Pozostaw pole puste, aby nie ustawiać limitu.}
+translate P EngineLimitsInvalid {Głębokość musi wynosić od 1 do 500, a limit czasu od 1 do 3600000 ms. Pozostaw pole puste, aby nie ustawiać limitu.}
 translate P EngineDir {Katalog}
 translate P EngineElo {Ranking Elo}
 translate P EngineTime {Data}
@@ -1607,7 +1607,7 @@ translate P TwinCheckFound1 {SCID znalazł $result duplikatów partii}
 translate P TwinCheckFound2 { i oznaczył je do usunięcia}
 translate P TwinCheckNoDelete {W tej bazie danych nie ma partii do usunięcia.}
 translate P TwinCriteria1 { Twoje ustawienia wyszukiwania duplikatów partii mogą spowodować,\nże partie, które nie są identyczne, ale mają podobne posunięcia, zostaną uznane za duplikaty.}
-translate P TwinCriteria2 {Jeśli wybierzesz „Nie” dla opcji „te same posunięcia”, zaleca się wybranie „Tak” dla kolorów, turnieju, miejsca, rundy, roku i miesiąca.\nCzy mimo to chcesz kontynuować i usunąć duplikaty partii?}
+translate P TwinCriteria2 {Jeśli wybierzesz „Nie” dla opcji „takie same posunięcia”, zaleca się wybranie „Tak” dla kolorów, turnieju, miejsca, rundy, roku i miesiąca.\nCzy mimo to chcesz kontynuować i usunąć duplikaty partii?}
 translate P TwinCriteria3 {Zaleca się wybranie „Tak” dla co najmniej dwóch ustawień: „to samo miejsce”, „ta sama runda” i „ten sam rok”.\nCzy mimo to chcesz kontynuować i usunąć duplikaty partii?}
 translate P TwinCriteriaConfirm {scidCommunity: Potwierdź ustawienia wyszukiwania duplikatów partii}
 translate P TwinChangeTag "Zmień następujące znaczniki partii:\n\n"
@@ -1621,7 +1621,7 @@ translate P NewSubmenu "Nowe podmenu"
 
 # Comment editor:
 translate P AnnotationSymbols {Symbole adnotacji:}
-translate P NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
+translate P NagSymbolsNotStored {Nie wszystkie symbole komentarza można było zapisać przy tym posunięciu; pole pokazuje symbole zapisane w partii.}
 translate P Comment {Komentarz:}
 translate P Format {Formatowanie}
 translate P Bold {Pogrubienie}
@@ -1663,69 +1663,69 @@ translate P BlackCrushing {Czarne mają przytłaczającą przewagę}
 translate P Equality {Równa pozycja}
 translate P Unclear {Niejasna pozycja}
 translate P Diagram {Diagram}
-translate P OnlyMove {Tylko się ruszaj}
+translate P OnlyMove {Jedyna możliwość}
 translate P ActiveEquality {Równe szanse, aktywna pozycja}
 translate P WhiteInitiative {Białe mają inicjatywę}
 translate P BlackInitiative {Czarne mają inicjatywę}
-translate P WhiteAttack {Białe mają atak}
-translate P BlackAttack {Czarne mają atak}
-translate P BetterIs {Lepiej jest}
-translate P WorseMove {Gorszy ruch}
-translate P EquivalentMove {Równoważny ruch}
+translate P WhiteAttack {Białe atakują}
+translate P BlackAttack {Czarne atakują}
+translate P BetterIs {Lepsze jest}
+translate P WorseMove {Gorsze posunięcie}
+translate P EquivalentMove {Równoważne posunięcie}
 
 # Board search:
 translate P BoardSearch {Wyszukiwanie pozycji}
 translate P FilterOperation {Działanie na bieżącym filtrze:}
 translate P SearchAllOpenDatabases {Wszystkie otwarte bazy danych}
-translate P SearchAllSkipped {Wyszukiwanie zostało zatrzymane po wystąpieniu błędu. %d otwarte bazy danych nie zostały przeszukane.}
+translate P SearchAllSkipped {Wyszukiwanie przerwano z powodu błędu. Nie przeszukano %d otwartych baz danych.}
 
 # Choosing the databases a search runs on:
 translate P SelectDatabases {Bazy danych}
 translate P DBSelectTitle {Bazy danych do przeszukania}
-translate P SelectDBPreset {Ustawienie wstępne:}
+translate P SelectDBPreset {Zapisane wyszukiwanie:}
 translate P DBColumnName {Nazwa}
 translate P DBColumnStatus {Status}
-translate P DBColumnGames {Zawody sportowe}
+translate P DBColumnGames {Partie}
 translate P DBColumnMemory {Pamięć}
 translate P DBColumnFile {Plik}
-translate P DBColumnFolder {Falcówka}
-translate P DBStatusOpen {Otwórz #%s}
-translate P DBStatusClosed {Nieotwarte}
+translate P DBColumnFolder {Folder}
+translate P DBStatusOpen {Otwarta #%s}
+translate P DBStatusClosed {Zamknięta}
 translate P DBSelectNone {Nie wybrano bazy danych}
-translate P DBSelectOne {%s (Baza danych %s)}
-translate P DBSelectOneClosed {%s (nieotwarte)}
-translate P DBSelectMany {%s bazy danych — %s nie są otwarte}
-translate P DBSelectPicked {%s wybrane — %s nieotwarte}
-translate P DBSelectSearchMany {Przeszukiwanie filtrów baz danych %s.}
-translate P DBSelectFailedOpen {%s bazy danych nie można było otworzyć i nie zostały przeszukane: %s}
+translate P DBSelectOne {%s (baza danych %s)}
+translate P DBSelectOneClosed {%s (nieotwarta)}
+translate P DBSelectMany {%s baz danych — %s nieotwartych}
+translate P DBSelectPicked {Wybrano %s — %s nieotwartych}
+translate P DBSelectSearchMany {Wyszukiwanie w filtrach %s baz danych.}
+translate P DBSelectFailedOpen {Nie udało się otworzyć %s baz danych i nie zostały one przeszukane: %s}
 # ====== TODO To be translated ======
 translate P DBSelectSets {Zestawy}
 # ====== TODO To be translated ======
-translate P DBSelectSetsHint {Zestaw jest niezbędny do przeszukania kilku baz danych. Szukaj nowych w jednym, aby udoskonalić.}
+translate P DBSelectSetsHint {Zestaw to wynik wyszukiwania w kilku bazach danych. Możesz ponownie wyszukać w jego obrębie, aby zawęzić wyniki.}
 # ====== TODO To be translated ======
-translate P DBSelectSet {Ustawić}
+translate P DBSelectSet {Zestaw}
 # ====== TODO To be translated ======
-translate P DBSelectSetUse {gotowe zestawy zestawów}
+translate P DBSelectSetUse {Szukaj w tym zestawie}
 # ====== TODO To be translated ======
 translate P DBSelectSetClose {Zamknij zestaw}
-translate P DBSelectManyNewFilter {Przeszukiwanie kilku baz danych nie może wypełnić jednej listy gier: wybierz jedną bazę danych dla nowej listy lub przeszukaj własny filtr każdej bazy danych.}
+translate P DBSelectManyNewFilter {Wyszukiwanie w kilku bazach danych nie może utworzyć jednej listy partii. Aby utworzyć nową listę, wybierz jedną bazę danych lub wyszukuj w filtrze każdej bazy osobno.}
 # ====== TODO To be translated ======
-translate P MergedListTitle {Dołączona lista gier}
+translate P MergedListTitle {Połączona lista partii}
 # ====== TODO To be translated ======
 translate P MergedPrev {Poprzednia strona}
 # ====== TODO To be translated ======
 translate P MergedNext {Następna strona}
 # ====== TODO To be translated ======
-translate P MergedStatus {%s baza danych, %s gry; wyświetlanie %s}
+translate P MergedStatus {%s baz danych, %s partii; wyświetlane: %s}
 # ====== TODO To be translated ======
 translate P Number {Numer}
 # ====== TODO To be translated ======
-translate P MergedCopyPgn {Kopiuj gry jako PGN}
+translate P MergedCopyPgn {Kopiuj partie jako PGN}
 # ====== TODO To be translated ======
 translate P MergedOneList {Domyślnie jedna lista}
-translate P DBPresetReplace {Preset o tej nazwie istnieje — Zapisz go zastępuje.}
-translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; zmień nazwę, aby zapisać drugie ustawienie wstępne w tym samym zestawie.}
-translate P DBPresetDelete {Usuń ustawienie wstępne”%s„?}
+translate P DBPresetReplace {Istnieje już zapisane wyszukiwanie o tej nazwie — zapisanie zastąpi je.}
+translate P DBPresetHint {Nazwa została wstępnie uzupełniona na podstawie wybranych baz danych. Zmień ją, aby zapisać drugi zestaw tych samych baz.}
+translate P DBPresetDelete {Usunąć zapisane wyszukiwanie „%s”?}
 translate P SearchResultGone {Partia, z której pochodzi ten wynik, nie znajduje się już w tej bazie danych.}
 translate P FilterAnd {I (Ogranicz filtr)}
 translate P FilterOr {LUB (Dodaj do filtra)}
@@ -1922,7 +1922,7 @@ translate P OprepTableComment {Wygenerowano na podstawie %u partii z najwyższym
 translate P OprepExtraMoves {Dodatkowe posunięcia w uwagach tabeli teorii}
 translate P OprepMaxGames {Maksymalna liczba partii w tabeli teorii}
 translate P OprepMergeMoves {Limit posunięć przy scalaniu partii}
-translate P OprepMergeUnique {Scalaj tylko unikatowe partie}
+translate P OprepMergeUnique {Scal tylko unikatowe partie}
 translate P OprepViewHTML {Wyświetl HTML}
 
 # Player Report:
@@ -1963,7 +1963,7 @@ translate P TwinsMonth {Ten sam miesiąc}
 translate P TwinsDay {Ten sam dzień}
 translate P TwinsResult {Ten sam wynik}
 translate P TwinsECO {Ten sam kod ECO}
-translate P TwinsMoves {Te same posunięcia}
+translate P TwinsMoves {Takie same posunięcia}
 translate P TwinsPlayers {Porównywanie nazwisk graczy}
 translate P TwinsPlayersExact {Dokładna zgodność}
 translate P TwinsPlayersPrefix {Tylko pierwsze 4 litery}
@@ -2032,7 +2032,7 @@ translate P ExportVariations {Eksportuj warianty}
 translate P IndentComments {Wcięcia komentarzy}
 translate P IndentVariations {Wcięcia wariantów}
 translate P ExportColumnStyle {Układ kolumnowy (jedno posunięcie w wierszu)}
-translate P ExportSymbolStyle {Styl adnotacji symbolicznych:}
+translate P ExportSymbolStyle {Symbole adnotacji NAG:}
 translate P ExportStripMarks {Usuń z komentarzy kody kolorowych pól i strzałek}
 translate P OptionsExportEol {Zakończenia wierszy:}
 translate P OptionsExportEolNative {Systemowe}
@@ -2241,7 +2241,7 @@ translate P WinWonGame {Wygraj wygraną partię}
 translate P TacticsEngineStartFail {Nie udało się uruchomić silnika do treningu taktycznego: %s}
 translate P TacticsEngineGone {Silnik do treningu taktycznego został zatrzymany: %s}
 translate P TacticsNoAssessment {Silnik nie ocenił tej pozycji}
-translate P Lines {Warianty}
+translate P Lines {linie MultiPV}
 translate P ConfigureUCIengine {Konfiguracja silnika UCI}
 translate P SpecificOpening {Wybrany debiut}
 translate P StartNewGame {Rozpocznij nową partię}
@@ -2433,7 +2433,7 @@ translate P UndeleteGame {Przywróć partię}
 translate P ResetSort {Zresetuj sortowanie}
 translate P LayoutExists {Układ '%s' już istnieje.}
 translate P ConfirmDeleteLayout {Czy na pewno chcesz usunąć układ '%s'?}
-translate P NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
+translate P NoSavedLayout {Nie zapisano jeszcze układu — pozostawiono bieżące rozmieszczenie. Możesz je zmienić w Opcje -> Zapisz układ.}
 translate P ConfirmStripGames {Usunąć adnotacje z %d wybranych partii?}
 
 translate P ConvertNullMove {Zamień posunięcia zerowe na komentarze}
@@ -2454,26 +2454,26 @@ translate P ImportingFrom {Importowanie z}
 translate P ImportingIn {Importowanie partii do}
 translate P ChessBaseDatabases {Bazy danych ChessBase}
 translate P ExportToChessBase {Eksportuj do ChessBase}
-translate P ChessBaseExportNote {Tworzy bazę danych ChessBase w formacie 2CBH, która otwiera się w ChessBase 17 (2022) i nowszych.}
-translate P ExportingTo {Eksport do}
-translate P Exported {Eksportowane}
-translate P ExportLeftOut {Pominięte, ChessBase nie może przechowywać ich: %d tagów, %d dodatkowych NAG, %d kwadratów lub strzałek, które nie są zielone, żółte ani czerwone.}
-translate P ImportExportFolderTitle {Importuj lub eksportuj bazy danych}
-translate P SourceFolder {Folder źródłowy:}
-translate P DestinationFolder {Folder docelowy:}
-translate P KeepFolderStructure {Zachowaj strukturę folderów}
-translate P KeepFolderStructureHelp {Każdy podfolder źródła otrzymuje ten sam podfolder w miejscu docelowym.}
-translate P AllInOneFolder {Wszystko w jednym folderze}
-translate P AllInOneFolderHelp {Każda baza danych trafia bezpośrednio do folderu docelowego; powtarzające się nazwy otrzymują _2, _3...}
-translate P ConvertFolderNote {Każdy plik .pgn, .2cbh i .cbh, łącznie z podfolderami, staje się nową bazą danych Scid (.si5). Bazy danych znajdujące się już w miejscu docelowym pozostają nietknięte.}
-translate P FolderImport {Import: pliki PGN i ChessBase stają się bazami danych Scid}
-translate P FolderExport {Eksport: bazy danych Scid stają się bazami danych ChessBase (2CBH)}
-translate P ExportFolderNote {Każda baza danych Scid (.si5), łącznie z podfolderami, staje się nową bazą danych ChessBase (.2cbh). Bazy danych znajdujące się już w miejscu docelowym pozostają nietknięte.}
-translate P Convert {Konwertować}
-translate P ChooseBothFolders {Wybierz istniejący folder źródłowy i istniejący folder docelowy.}
-translate P AlreadyExistsSkipped {pominięty, już istnieje}
+translate P ChessBaseExportNote {Tworzy bazę danych ChessBase w formacie 2CBH, który jest obsługiwany przez ChessBase 17 (2022) i nowsze wersje.}
+translate P ExportingTo {Eksportowanie do}
+translate P Exported {Wyeksportowano}
+translate P ExportLeftOut {Pominięto, ChessBase nie może ich zapisać: %d tagów, %d dodatkowych symboli NAG, %d pól lub strzałek w kolorach innych niż zielony, żółty lub czerwony.}
+translate P ImportExportFolderTitle {Importowanie i eksportowanie baz danych}
+translate P SourceFolder {Katalog źródłowy:}
+translate P DestinationFolder {Katalog docelowy:}
+translate P KeepFolderStructure {Zachowaj strukturę katalogów}
+translate P KeepFolderStructureHelp {Każdy podkatalog źródłowy zostanie odwzorowany w katalogu docelowym.}
+translate P AllInOneFolder {Wszystko w jednym katalogu}
+translate P AllInOneFolderHelp {Każda baza danych zostanie zapisana bezpośrednio w katalogu docelowym. Powtarzające się nazwy otrzymają końcówki _2, _3...}
+translate P ConvertFolderNote {Każdy plik .pgn, .2cbh i .cbh, także w podkatalogach, zostanie przekonwertowany na nową bazę danych Scid (.si5). Istniejące bazy danych w katalogu docelowym pozostaną bez zmian.}
+translate P FolderImport {Importowanie: pliki PGN i ChessBase są konwertowane na bazy danych Scid}
+translate P FolderExport {Eksportowanie: bazy danych Scid są konwertowane na bazy danych ChessBase (2CBH)}
+translate P ExportFolderNote {Każda baza danych Scid (.si5), również w podfolderach, zostanie zapisana jako nowa baza danych ChessBase (.2cbh). Bazy danych znajdujące się już w folderze docelowym pozostaną bez zmian.}
+translate P Convert {Konwertuj}
+translate P ChooseBothFolders {Wybierz istniejący katalog źródłowy i istniejący katalog docelowy.}
+translate P AlreadyExistsSkipped {pominięto — już istnieje}
 translate P CannotRemoveFile {Nie można usunąć częściowego pliku bazy danych:}
-translate P ConvertFolderDone {Bazy danych utworzone: %d, pominięte: %d, nie powiodło się: %d.}
+translate P ConvertFolderDone {Utworzono baz danych: %d, pominięto: %d, nie powiodło się: %d.}
 translate P PgnAndChessBase {Pliki PGN i ChessBase}
 translate P ImportErrorsWarnings {Błędy/ostrzeżenia:}
 translate P NoImportErrorsWarnings {bez błędów i ostrzeżeń.}
@@ -2552,10 +2552,10 @@ translate P ICCFConnect {Połącz}
 translate P ICCFClose {Zamknij}
 translate P ICCFUpdateGames {Aktualizuj partie}
 translate P ICCFSendMoves {Wyślij posunięcia}
-translate P ICCFEvaluate {Oceniać}
-translate P ICCFEvaluating {Oceniam grę %s z %s...}
-translate P ICCFEvaluated {Oceniono: %s dodano ruchy, %s pominięto, %s nie powiodło się}
-translate P ICCFEvaluateNoEngine {Żaden silnik nie jest dostępny. Najpierw przypisz silnik do skrótu F2 w obszarze Konfiguruj silniki.}
+translate P ICCFEvaluate {Analizuj}
+translate P ICCFEvaluating {Analizowanie partii %s z %s...}
+translate P ICCFEvaluated {Analiza zakończona: dodano %s posunięć, pominięto %s, nie powiodło się: %s}
+translate P ICCFEvaluateNoEngine {Brak dostępnego silnika. Najpierw przypisz silnik do skrótu F2 w oknie „Konfiguruj silniki”.}
 translate P ICCFYourMessage {Twoja wiadomość}
 translate P ICCFGameID {Partia}
 translate P ICCFOpponent {Przeciwnik}
@@ -2592,10 +2592,10 @@ translate P LSSConnect {Połącz}
 translate P LSSClose {Zamknij}
 translate P LSSUpdateGames {Aktualizuj partie}
 translate P LSSSendMoves {Wyślij posunięcia}
-translate P LSSEvaluate {Oceniać}
-translate P LSSEvaluating {Oceniam grę %s z %s...}
-translate P LSSEvaluated {Oceniono: %s dodano ruchy, %s pominięto, %s nie powiodło się}
-translate P LSSEvaluateNoEngine {Żaden silnik nie jest dostępny. Najpierw przypisz silnik do skrótu F2 w obszarze Konfiguruj silniki.}
+translate P LSSEvaluate {Analizuj}
+translate P LSSEvaluating {Analizowanie partii %s z %s...}
+translate P LSSEvaluated {Analiza zakończona: dodano %s posunięć, pominięto %s, nie powiodło się: %s}
+translate P LSSEvaluateNoEngine {Brak dostępnego silnika. Najpierw przypisz silnik do skrótu F2 w oknie „Konfiguruj silniki”.}
 translate P LSSGamesList {Lista partii}
 translate P LSSOpponentMessage {Wiadomość od przeciwnika}
 translate P LSSYourMessage {Twoja wiadomość}
@@ -2655,9 +2655,11 @@ translate P CQLSearchFailed {Wyszukiwanie CQL nie powiodło się:}
 translate P CQLUnreadableGames {Nie udało się odczytać %d partii}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
-translate P NagLimitReached {This move already carries the maximum number of annotation symbols}
+translate P NagLimitReached {To posunięcie ma już maksymalną liczbę symboli komentarza.}
 }
-# end of english.tcl
+# end of polish.tcl
+
+
 
 
 ############################################################
