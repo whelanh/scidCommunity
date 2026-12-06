@@ -210,10 +210,10 @@ translate F EpdPasteRecord {Coller l'enregistrement}
 menuText F Tools "Outils" 2
 menuText F ToolsConfigureEngines "Configurer les moteurs" 10 {Gérer la configuration des moteurs}
 menuText F ToolsEngineWindow "Fenêtre moteur...." 0 {Ouvrir une fenêtre de moteur d'échecs}
-menuText F ToolsCross "Classement du tournoi" 9 \
-  {Montrer le classement du tournoi}
-menuText F ToolsFilterGraph "Graphique (pourcentage)" 6 {Ouvrir/Fermer la fenêtre du graphique de filtre (en valeur absolue)}
-menuText F ToolsAbsFilterGraph "Graphique (valeur absolue)" 7 {Ouvrir/Fermer la fenêtre du graphique de filtre (en valeur absolue)}
+menuText F ToolsCross "Table de tournoi" 9 \
+  {Montrer la table du tournoi}
+menuText F ToolsFilterGraph "Graphique de position (pourcentage)" 6 {Ouvrir/Fermer la fenêtre du graphique de position (en valeur absolue)}
+menuText F ToolsAbsFilterGraph "Graphique de position (valeur absolue)" 7 {Ouvrir/Fermer la fenêtre du graphique de position (en valeur absolue)}
 menuText F ToolsOpReport "Rapport d'ouverture" 0 {Générer un rapport d'ouvertures à partir de la position courante}
 menuText F ToolsOpenBaseAsTree "Ouvrir une base comme arbre" 11 {Ouvrir une base dans la fenêtre d'arbre}
 menuText F ToolsOpenRecentBaseAsTree "Ouvrir une base récente comme arbre" 3 {Ouvrir une base récente dans la fenêtre d'arbre}
@@ -1355,7 +1355,7 @@ translate F LucasChessNoMacOS {Les moteurs Lucas Chess ne sont pas disponibles p
 menuText F CrosstabFile "Fichier" 0
 menuText F CrosstabFileText "Écrire dans un fichier texte..." 23
 menuText F CrosstabFileHtml "Écrire dans un fichier HTML..." 23
-menuText F CrosstabFileClose "Fermer la fenêtre de classement du tournoi" 0
+menuText F CrosstabFileClose "Fermer la fenêtre de table du tournoi" 0
 menuText F CrosstabEdit "Éditer" 0
 menuText F CrosstabEditEvent "Événement" 0
 menuText F CrosstabEditSite "Lieu" 0
@@ -1382,7 +1382,7 @@ menuText F CrosstabColor "Couleur" 0
 menuText F CrosstabColorPlain "Texte normal" 0
 menuText F CrosstabColorHyper "Hypertexte" 0
 menuText F CrosstabHelp "Aide" 0
-menuText F CrosstabHelpCross "Aide résultat tournoi" 0
+menuText F CrosstabHelpCross "Aide table de tournoi" 0
 menuText F CrosstabHelpIndex "Index de l’aide" 0
 translate F SetFilter {Activer le filtre}
 translate F AddToFilter {Ajouter au filtre}

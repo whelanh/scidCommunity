@@ -9,58 +9,61 @@
 
 
 set helpTitle(F,Contents) "Contenu"
-set helpText(F,Contents) {<h1>Contenu de l'aide de la communauté scid</h1>
+set helpText(F,Contents) {<h1>Contenu de l'aide de scidCommunity</h1>
   
   <h4>Démarrage et aide générale</h4>
   <ul>
-  <li><a Guide><b>Guide rapide</b> utiliser scidCommunity</a> <red>(Lisez ceci en premier)</red></li>
+  <li><a Guide><b>Guide rapide</b> pour utiliser scidCommunity</a> <red>(à lire en premier)</red></li>
   <li><a Hints><b>Conseils</b> pour tirer le meilleur parti de scidCommunity</a></li>
-  <li><a MainWindow>La communauté scid <b>fenêtre principale</b></a></li>
-  <li><a Menus>communauté scid <b>menus</b></a></li>
-  <li><a Moves>Entrer <b>mouvements d'échecs</b></a></li>
-  <li><a Searches><b>Recherches</b> dans la communauté scid</a></li>
-  <li><a Clipbase>En utilisant le <b>Base de clip</b> base de données</a></li>
-  <li><a Annotating><b>Annoter des jeux</b></a></li>
+  <li><a MainWindow> <b>Fenêtre principale</b> de scidCommunity </a></li>
+  <li><a Menus> <b>Menus de scidCommunity</b></a></li>
+  <li><a Moves>Entrer des <b>coups d'échecs</b></a></li>
+  <li><a Searches><b>Recherches</b> dans scidCommunity </a></li>
+  <li><a CQL><b>Chess Query Language (CQL)</b></a></li>
+  <li><a Clipbase> Utiliser la base de donnée<b>clipbase</b> </a></li>
+  <li><a Annotating><b>Annoter des parties</b></a></li>
   </ul>
   
   <h4>Autres fenêtres scidCommunity</h4>
   <ul>
-  <li><a Engine><b>Moteur</b> fenêtres</a></li>
-  <li><a Book><b>Livre</b> fenêtre</a></li>
-  <li><a Comment><b>Éditeur de commentaires</b> fenêtre</a></li>
-  <li><a Crosstable><b>Tableau croisé</b> fenêtre</a></li>
+  <li><a Engine>Fenêtre <b>moteurs</b></a></li>
+  <li><a Book>Fenêtre <b>livres</b></a></li>
+  <li><a Comment>Fenêtre <b>éditeur de commentaires</b> </a></li>
+  <li><a Crosstable>Fenêtre <b>table de tournoi</b></a></li>
   <li><a Switcher><b>Sélecteur de base de données</b> fenêtre</a></li>
   <li><a Finder><b>Recherche de fichiers</b> fenêtre</a></li>
-  <li><a GameList><b>Liste des jeux</b> fenêtre</a></li>
-  <li><a Import><b>Importer un jeu</b> fenêtre</a></li>
-  <li><a OpeningTrainer><b>Formateur d'ouverture</b> fenêtre </a></li>
+  <li><a GameList>Fenêtre <b>liste des parties</b></a></li>
+  <li><a Import>Fenêtre <b>importer une partie</b></a></li>
+  <li><a OpeningTrainer>Fenêtre <b>entraînement des ouvertures</b> fenêtre </a></li>
   <li><a Reports><b>Rapports</b></a></li>
-  <li><a PGN><b>PGN</b> (texte du jeu) fenêtre</a></li>
+  <li><a PGN>Fenêtre <b>PGN</b> (texte de la partie)</a></li>
   <li><a PTracker><b>Suivi des pièces</b></a></li>
-  <li><a PList><b>Recherche de joueur</b> fenêtre</a></li>
-  <li><a PInfo><b>Informations sur le joueur</b> fenêtre</a></li>
-  <li><a PlayVsEngine><b>Jouer contre Engine</b> fenêtre</a></li>
-  <li><a Tmt><b>Recherche de tournoi</b> fenêtre</a></li>
-  <li><a Tree><b>Arbre</b> fenêtre</a></li>
-  <li><a Graphs><b>Graphique</b> fenêtres</a></li>
+  <li><a PList>Fenêtre <b>Recherche de joueurs</b></a></li>
+  <li><a PInfo>Fenêtre <b>informations sur le joueur</b></a></li>
+  <li><a PlayVsEngine>Fenêtre <b>jouer contre un moteur</b></a></li>
+  <li><a Presentation>Fenêtre<b>Échiquier de présentation</b></a></li>
+  <li><a Tmt>Fenêtre <b>recherche de tournoi</b></a></li>
+  <li><a Tree>Fenêtre d’<b>arbre</b></a></li>
+  <li><a Graphs>Fenêtre <b>graphique</b></a></li>
   </ul>
   
   <h4>Autres utilitaires et informations</h4>
   <ul>
   <li><a Bookmarks><b>Signets</b></a></li>
+  <li><a Ctg2Obr>Convertir un livre ChessBase <b>CTG</b> vers <b>OBR</b></a></li>
   <li><a Cmdline>Options de ligne de commande</a></li>
-  <li><a Compact><b>Compactage</b> une base de données</a></li>
-  <li><a Maintenance><b>Maintenance de la base de données</b> outils</a></li>
-  <li><a ECO><b>ÉCO</b> classement des ouvertures</a></li>
-  <li><a EPD><b>ÉPD</b> fichiers</a></li>
-  <li><a Export><b>Exportation</b> jeux en fichiers texte</a></li>
-  <li><a Flags>Jeu <b>Drapeaux</b></a></li>
-  <li><a Options><b>Possibilités</b> et préférences</a></li>
-  <li><a Sorting><b>Tri</b> une base de données</a></li>
-  <li><a Pgnscid><b>Pgnscid</b>: conversion PGN fichiers</a></li>
-  <li><a NAGs>Standard <b>HARCELER</b> valeurs d'annotation</a></li>
-  <li><a Formats>base de données scidCommunity <b>formats de fichiers</b></a></li>
-  <li><a Author>Coordonnées</a></li>
+  <li><a Compact><b>Compacter</b> une base de données</a></li>
+  <li><a Maintenance>Outils de <b>maintenance de la base de données</b></a></li>
+  <li><a ECO> Classement <b>ECO</b> des ouvertures</a></li>
+  <li><a EPD>Fichier <b>EPD</b></a></li>
+  <li><a Export><b>Exportation</b> de parties en fichiers texte</a></li>
+  <li><a Flags> <b>Drapeaux</b> de parties</a></li>
+  <li><a Options><b>Options</b> et préférences</a></li>
+  <li><a Sorting><b>Trier</b> une base de données</a></li>
+  <li><a Pgnscid><b>Pgnscid</b>: convertir un fichier PGN</a></li>
+  <li><a NAGs> Valeurs d'annotation <b>NAG</b> standards</a></li>
+  <li><a Formats> <b>Formats de fichier</b> des bases scidCommunity</a></li>
+  <li><a Author>Informations de contact</a></li>
   </ul>
   
   <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
@@ -71,210 +74,220 @@ set helpText(F,Contents) {<h1>Contenu de l'aide de la communauté scid</h1>
 set helpTitle(F,Index) "Index des rubriques d'aide scidCommunity"
 set helpText(F,Index) {<h1>index des rubriques d'aide de la communauté scid</h1>
   
+  <h1>Index des rubriques d'aide scidCommunity</h1>
+  
   <h3>A</h3>
   <ul>
-  <li><a Annotating>Annotation de jeux</a></li>
-  <li><a NAGs>Symboles d'annotation</a></li>
-  <li><a Author>Auteur, contactant</a></li>
-  <li><a MainWindow Autoplay>Mode de lecture automatique</a></li>
+  <li><a PGNChessCom>Analyse Chess.com (bouton Fenêtre PGN)</a></li>
+  <li><a ReviewGameButton><b>Analyse de partie</b></a> (bouton fenêtre moteur)</li>
+  <li><a PGNLichess>Analyse Lichess (bouton fenêtre PGN)</a></li>
+  <li><a Annotating>Annotation de parties</a></li>
+  <li><a BatchAnnotate>Annotation en lots</a> (une sélection de parties)</li>
+  <li><a PGNChessDB>Arbre de ChessDB (bouton fenêtre PGN)</a></li>
+  <li><a Author>Auteur, contact</a></li>
   </ul>
   
   <h3>B</h3>
   <ul>
-  <li><a Tree Best>Fenêtre Meilleurs jeux</a></li>
-  <li><a Searches Board>Recherches de cartes</a></li>
-  <li><a Book>Fenêtre de livre</a></li>
-  <li><a BookTuning>Réglage du livre</a></li>
-  <li><a Bookmarks>signets</a></li>
-  <li><a GameList Browsing>Chargement et fusion de jeux</a></li>
+  <li><a PGNTablebase>Base de finales (bouton fenêtre PGN)</a></li>
   </ul>
   
   <h3>C</h3>
   <ul>
-  <li><a PGNChessCom>Analyse Chess.com (bouton Fenêtre PGN)</a></li>
+  <li><a CQL>Chess Query Language (CQL)</a></li>
   <li><a ImportChessCom>Chess.com, importation de jeux depuis </a></li>
-  <li><a PGNChessDB>Arborescence du moteur ChessDB (bouton fenêtre PGN)</a></li>
-  <li><a Maintenance Cleaner>Nettoyant </a></li>
-  <li><a Clipbase>Base à clipser</a></li>
-  <li><a Cmdline>Options de ligne de commande</a></li>
-  <li><a Comment>Éditeur de commentaires</a></li>
+  <li><a ECO>Classification d'ouverture (ECO)</a></li>
+  <li><a ECO>Classification des ouvertures ECO</a></li>
+  <li><a Clipbase>Clipbase</a></li>
+  <li><a ReviewMoveButton><b>Commenatire de coups</b></a> (bouton fenêtre moteur)</li>
   <li><a Compact>Compactage d'une base de données</a></li>
-  <li><a Author>Coordonnées </a></li>
+  <li><a Compact>Compactage de base de données</a></li>
+  <li><a Hints>Conseils</a></li>
+  <li><a Author>Contact (informations de )</a></li>
   <li><a Contents>Contenu</a></li>
-  <li><a Crosstable>Fenêtre croisée </a> </li>
+  <li><a Ctg2Obr>Convertir un livre ChessBase CTG vers OBR</a></li>
+  <li><a Annotating Null>Coups nuls</a></li>
+  <li><a Moves>Coups, entrer des</a></li>
   </ul>
   
   <h3>D</h3>
   <ul>
-  <li><a Compact>Compactage de base de données</a></li>
-  <li><a DownloadTWIC>Télécharger les jeux TWIC </a></li>
-  <li><a Formats>Formats de fichiers de base de données</a></li>
-  <li><a Metadata>Informations de base de données (métadonnées)</a></li>
-  <li><a Maintenance>Maintenance de base de données</a></li>
-  <li><a Menus Database>Menu Base de données</a></li>
-  <li><a Sorting>Tri de base de données</a></li>
-  <li><a Switcher>Fenêtre du commutateur de base de données </a> </li>
-  <li><a Maintenance Twins>Suppression de jeux jumeaux</a></li>
-  <li><a HardwareConfig>Échiquier électronique DGT </a></li>
-  <li><a InputEngine>Utilisation DGT</a></li>
-  <li><a Metadata>Métadonnées Dublin Core</a></li>
+  <li><a LichessTournament>Diffusions de tournois Lichess</a></li>
+  <li><a Flags>Drapeaux</a></li>
+  <li><a Flags>Drapeaux de parties</a></li>
   </ul>
   
   <h3>E</h3>
   <ul>
-  <li><a ECO Browser>Fenêtre du navigateur ECO </a> </li>
-  <li><a ECO Codes>Système de code ECO</a></li>
-  <li><a ECO>Classification des ouvertures ECO</a></li>
-  <li><a Menus Edit>Menu Édition </a></li>
-  <li><a Engine Configure>Liste des moteurs </a></li>
-  <li><a Engine>Fenêtres moteur</a></li>
-  <li><a Moves>Saisie des mouvements d'échecs</a></li>
-  <li><a EPD>Fichiers EPD</a></li>
-  <li><a Export>Exportation de jeux vers des fichiers texte</a></li>
-  <li><a HardwareConfig>Matériel externe (Novag, DGT...)</a></li>
+  <li><a HardwareConfig>Échiquier électronique DGT </a></li>
+  <li><a HardwareConfig>Échiquier électronique Novag Citrine </a></li>
+  <li><a Comment>Éditeur de commentaires</a></li>
+  <li><a FICS Training>Entraînement : cours FICS</a></li>
+  <li><a OpeningTrainer>Entraînement : ouvertures</a></li>
+  <li><a OpeningTrainer>Entraînement : ouvertures</a></li>
+  <li><a TacticsTrainer>Entraînement : Tactiques</a></li>
+  <li><a FindBestMove>Entraînement : Trouver le meilleur coup</a></li>
+  <li><a FindBestMove>Entraînement : Trouver le meilleur coup</a></li>
+  <li><a Export>Exportation de parties vers des fichiers texte</a></li>
   </ul>
   
   <h3>F</h3>
   <ul>
-  <li><a FICSLogin>Connexion FICS</a></li>
-  <li><a FICSfindOpp>FICS Trouver un adversaire </a></li>
-  <li><a FICS>Jouer sur Internet (FICS)</a></li>
-  <li><a FICS Training>Conférences FICS</a></li>
-  <li><a Finder>Recherche de fichiers</a></li>
-  <li><a FindBestMove>Entraînement : Trouver le meilleur coup</a></li>
-  <li><a Formats>Formats de fichiers</a></li>
-  <li><a Menus File>Menu Fichier</a></li>
+  <li><a Tree>Fenêtre arbre</a></li>
+  <li><a Switcher>Fenêtre changer de base </a> </li>
+  <li><a Switcher>Fenêtre changer de base de données </a> </li>
+  <li><a PInfo>Fenêtre d'informations sur le joueur </a> </li>
+  <li><a Reports Player>Fenêtre de rapport du joueur </a> </li>
+  <li> <a PList> Fenêtre de recherche de joueur </a> </li>
+  <li><a PTracker>Fenêtre de suivi des pièces </a> </li>
+  <li><a ECO Browser>Fenêtre du navigateur ECO </a> </li>
+  <li><a PGN>Fenêtre PGN</a></li>
+  <li><a PGNChessCom>Fenêtre PGN : bouton chess.com</a></li>
+  <li><a PGNChessDB>Fenêtre PGN : bouton de l’arbre chessdb </a></li>
+  <li><a PGNLichess>Fenêtre PGN : bouton lichess.org</a></li>
+  <li><a PGNTablebase>Fenêtre PGN : bouton table de finales</a></li>
+  <li><a MainWindow>Fenêtre principale</a></li>
+  <li><a Engine>Fenêtres moteur</a></li>
+  <li><a EPD>Fichiers EPD</a></li>
+  <li><a FICSLogin>FICS, connexion</a></li>
+  <li><a FICS Training>FICS, cours</a></li>
+  <li><a FICS>FICS, jouer sur Internet</a></li>
+  <li><a FICSfindOpp>FICS, trouver un adversaire </a></li>
   <li><a Searches Filter>Filtre </a></li>
+  <li><a Searches Filter>Filtre de recherche</a></li>
   <li><a Export>Filtre, exportation</a></li>
-  <li><a Graphs Filter>Graphique de filtre</a></li>
-  <li><a Flags>Drapeaux</a></li>
-  <li><a Options Fonts>Polices</a></li>
+  <li><a Formats>Formats de fichiers</a></li>
+  <li><a Formats>Formats de fichiers de base de données</a></li>
+  <li><a GameList Browsing>Fusion de parties</a></li>
   </ul>
   
   <h3>G</h3>
   <ul>
-  <li><a Flags>Drapeaux de jeu</a></li>
-  <li><a GameList>Fenêtre Liste des jeux </a> </li>
-  <li><a Menus Game>Menu de jeu</a></li>
-  <li><a Graphs>Fenêtres graphiques</a></li>
+  <li><a Graphs Rating>Graphique de classement </a></li>
+  <li><a Graphs Filter>Graphique de position</a></li>
+  <li><a Graphs>Graphiques</a></li>
+  <li><a Guide>Guide rapide d'utilisation de scidCommunity</a></li>
   </ul>
   
-  <h3>H</h3>
+  <h3>I</h3>
   <ul>
-  <li><a Searches Header>Recherches d'en-tête</a></li>
-  <li><a Menus Help>Menu Aide</a></li>
-  <li><a Hints>Conseils</a></li>
-  <li><a HardwareConfig>Utilisation du matériel (Novag, DGT)</a></li>
-  </ul>
-  
-  <h3>Je</h3>
-  <ul>
-  <li><a Import>Fenêtre d'importation</a></li>
+  <li><a Import>Importation, fenêtre</a></li>
   <li><a ImportChessCom>Importer des jeux Chess.com</a></li>
   <li><a ImportLichess>Importer des jeux Lichess</a></li>
-  <li><a Moves Informant>Symboles d'informateur</a></li>
-  <li><a InputEngine> Pilotes de moteur d'entrée </a></li>
+  <li><a Metadata>Informations des bases de données (métadonnées)</a></li>
   </ul>
   
+  <h3>J</h3>
+  <ul>
+  <li><a PlayVsEngine>Jouer contre un moteur</a></li>
+  <li><a FICS>Jouer sur Internet (FICS)</a></li>
+  </ul>
   
   <h3>L</h3>
   <ul>
-  <li><a PGNLichess>Analyse Lichess (bouton fenêtre PGN)</a></li>
+  <li><a MainWindow Autoplay>Lecture automatique</a></li>
   <li><a ImportLichess>Lichess, importation de jeux depuis</a></li>
-  <li><a LichessTournament>Diffusions de tournois Lichess</a></li>
+  <li><a GameList>Liste de parties (fenêtre)</a> </li>
+  <li><a Engine Configure>Liste des moteurs </a></li>
+  <li><a Book>Livres</a></li>
+  <li><a BookTuning>Livres (réglage)</a></li>
   </ul>
   
   <h3>M</h3>
   <ul>
-  <li><a MainWindow>Fenêtre principale</a></li>
-  <li><a Maintenance>Outils d'entretien</a></li>
+  <li><a Maintenance>Maintenance de base de données</a></li>
   <li><a TreeMasks>Masques pour arbres</a></li>
-  <li><a Searches Material>Recherches de matériaux/motifs</a></li>
+  <li><a TreeMasks>Masques pour l’arbre</a></li>
+  <li><a HardwareConfig>Matériel externe (Novag, DGT...)</a></li>
+  <li><a Tree Best> Meilleures parties</a></li>
+  <li><a Menus Help>Menu Aide</a></li>
+  <li><a Menus Database>Menu Base de données</a></li>
+  <li><a Menus Search>Menu de recherche</a></li>
+  <li><a Menus Edit>Menu Édition </a></li>
+  <li><a Menus File>Menu Fichier</a></li>
+  <li><a Menus Play>Menu Jouer</a></li>
+  <li><a Menus Tools>Menu Outils </a></li>
+  <li><a Menus Game>Menu partie</a></li>
+  <li><a Menus Windows>Menu Windows</a></li>
   <li><a Menus>Menus</a></li>
-  <li><a GameList Browsing>Fusion de jeux</a></li>
   <li><a Metadata>Métadonnées</a></li>
-  <li><a Moves>Déplacer l'entrée</a></li>
+  <li><a Metadata>Métadonnées Dublin Core</a></li>
   </ul>
   
   <h3>N</h3>
   <ul>
+  <li><a Maintenance Cleaner>Nettoyage </a></li>
   <li><a Maintenance Editing>Noms, modification</a></li>
   <li><a Maintenance Spellcheck>Noms, vérification orthographique</a></li>
-  <li><a NAGs>Valeurs d'annotation NAG</a></li>
-  <li><a Annotating Null>Mouvements nuls</a></li>
-  <li><a HardwareConfig>Échiquier électronique Novag Citrine </a></li>
-  <li><a Novag>Utilisation de la citrine Novag </a></li>
   </ul>
   
   <h3>O</h3>
   <ul>
-  <li><a ECO>Classification d'ouverture (ECO)</a></li>
-  <li><a Reports Opening>ouverture de la fenêtre du rapport </a> </li>
-  <li><a OpeningTrainer>Formation : ouvertures</a></li>
   <li><a Options>Options</a></li>
+  <li><a ReviewSettings><b>Options d’analyse</b></a> (bouton fenêtre moteur)</li>
+  <li><a Cmdline>Options de ligne de commande</a></li>
+  <li><a Maintenance>Outils de maintenance</a></li>
   </ul>
   
   <h3>P</h3>
   <ul>
-  <li><a PGN>Fenêtre PGN</a></li>
-  <li><a PGNTablebase>Fenêtre PGN : Bouton Base de table</a></li>
-  <li><a PGNChessCom>Fenêtre PGN : bouton chess.com</a></li>
-  <li><a PGNLichess>Fenêtre PGN : bouton lichess.org</a></li>
-  <li><a PGNChessDB>Fenêtre PGN : bouton de l'arborescence du moteur chessdb </a></li>
+  <li><a Maintenance Twins>Parties en doublon</a></li>
   <li><a Pgnscid>Pgnscid</a></li>
-  <li><a FICS>Jouer sur Internet (FICS)</a></li>
-  <li><a Menus Play>Menu Lecture</a></li>
-  <li><a PTracker>Fenêtre de suivi des pièces </a> </li>
-  <li> <a PList> Fenêtre de recherche de lecteur </a> </li>
-  <li><a PInfo>Fenêtre d'informations sur le lecteur </a> </li>
-  <li><a Reports Player>Fenêtre de rapport du joueur </a> </li>
-  <li><a PlayVsEngine>Jouer contre Engine</a></li>
+  <li><a InputEngine> Pilotes de moteur d'entrée </a></li>
+  <li><a Options Fonts>Polices</a></li>
   </ul>
   
   <h3>Q</h3>
   <ul>
-  <li><a Guide>Guide rapide d'utilisation de scidCommunity</a></li>
+  <li><a ToolsWhatThreat><b>Quelle est la menace ?</b></a> (bouton fenêtre moteur et menu option)</li>
   </ul>
   
   <h3>R</h3>
   <ul>
-  <li><a Graphs Rating>Graphique de notation </a></li>
+  <li><a Reports Opening>Rapport d’ouverture</a> </li>
+  <li><a Searches Header>Recherche dans les en-têtes</a></li>
+  <li><a Searches CommentsSearch>Recherche de commentaires</a></li>
+  <li><a Finder>Recherche de fichiers</a></li>
+  <li><a Searches Moves>Recherche de séquences de coups</a></li>
+  <li><a Tmt>Recherche de tournoi</a></li>
+  <li><a Searches>Recherches</a></li>
+  <li><a Searches Material>Recherches de matériaux/motifs</a></li>
+  <li><a Searches Board>Recherches de parties</a></li>
   </ul>
   
   <h3>S</h3>
   <ul>
-  <li><a Searches Filter>Filtre de recherche</a></li>
-  <li><a Menus Search>Menu de recherche</a></li>
-  <li><a Searches>Recherches</a></li>
-  <li><a Sorting>Tri d'une base de données</a></li>
-  <li><a Maintenance Spellcheck>Vérification orthographique des noms</a></li>
-  <li><a Switcher>Fenêtre de commutateur </a> </li>
+  <li><a Moves>Saisie des coups d'échecs</a></li>
+  <li><a Bookmarks>Signets</a></li>
+  <li><a Maintenance Twins>Suppression de parties en double</a></li>
+  <li><a NAGs>Symboles d'annotation</a></li>
+  <li><a Moves Informant>Symboles d'informateur</a></li>
+  <li><a ECO Codes>Système de code ECO</a></li>
   </ul>
   
   <h3>T</h3>
   <ul>
-  <li><a PGNTablebase>Base de table (bouton fenêtre PGN)</a></li>
-  <li><a Menus Tools>Menu Outils </a></li>
-  <li><a Tmt>Recherche de tournoi</a></li>
-  <li><a LichessTournament>Diffusions de tournois (Lichess)</a></li>
+  <li><a Crosstable>Table de tournoi </a> </li>
   <li><a DownloadTWIC>Téléchargements TWIC (La semaine des échecs) </a></li>
-  <li><a FindBestMove>Entraînement : Trouver le meilleur coup</a></li>
-  <li><a OpeningTrainer>Formation : ouvertures</a></li>
-  <li><a TacticsTrainer>Formation : Tactiques</a></li>
-  <li><a FICS Training>Formation : conférences FICS</a></li>
-  <li><a Tree>Fenêtre arborescente</a></li>
-  <li><a TreeMasks>Masques pour arbres</a></li>
-  <li><a Maintenance Twins>Jeux jumeaux (en double) </a></li>
+  <li><a GameList Browsing>Télécharger et fusionner des parties</a></li>
+  <li><a DownloadTWIC>Télécharger les jeux TWIC </a></li>
+  <li><a LichessTournament>Tournois Lichess, diffusion</a></li>
+  <li><a Sorting>Tri d'une base de données</a></li>
+  <li><a Sorting>Tri de base de données</a></li>
+  </ul>
+  
+  <h3>U</h3>
+  <ul>
+  <li><a Novag>Utilisation de Novag Citrine</a></li>
+  <li><a InputEngine>Utilisation DGT</a></li>
+  <li><a HardwareConfig>Utilisation du matériel (Novag, DGT)</a></li>
   </ul>
   
   <h3>V</h3>
   <ul>
+  <li><a NAGs>Valeurs d'annotation NAG</a></li>
   <li><a Annotating Vars>Variantes</a></li>
-  </ul>
-  
-  <h3>W</h3>
-  <ul>
-  <li><a Menus Windows>Menu Windows</a></li>
+  <li><a Maintenance Spellcheck>Vérification orthographique des noms</a></li>
   </ul>
 
   <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
@@ -284,58 +297,55 @@ set helpText(F,Index) {<h1>index des rubriques d'aide de la communauté scid</h1
 set helpTitle(F,Guide) "Guide rapide d'utilisation de scidCommunity"
 set helpText(F,Guide) {<h1>Guide rapide d'utilisation de scidCommunity</h1>
   <p>
-  scidCommunity est une application de base de données d'échecs ; avec lui, vous pouvez parcourir
-  bases de données de jeux d'échecs, éditer des jeux et <a Searches>recherche</a>
-  pour les jeux selon divers critères.
+  scidCommunity est une application de base de données d'échecs ; avec elle, vous pouvez
+  lire bases de données de jeux d'échecs, éditer des parties et
+  <a Searches>rechercher</a> des parties selon divers critères.
   </p>
   <p>
-  scidCommunity utilise ses propres trois fichiers spéciaux <a Formats>format de base de données</a>
-  qui est très compact et rapide, mais il peut convertir vers et depuis
-  la norme <a PGN>PGN</a> (Portable Game Notation).
-  scidCommunauté <a PGN>Fenêtre PGN</a> affiche le texte du jeu en cours dans
-  <a PGN>PGN</a> format.
+  scidCommunity utilise son propre <a Formats>format de base de données</a> qui est très
+  compact et rapide, mais il peut convertir vers et depuis la norme <a PGN>PGN</a>
+  (Portable Game Notation). La <a PGN>Fenêtre PGN</a> affiche le texte de la partie en
+  cours en format <a PGN>PGN</a>.
   </p>
   <p>
-  Vous pouvez utiliser scidCommunity pour ajouter des parties d'échecs à une base de données, en utilisant le clavier ou
-  souris pour entrer des mouvements. Voir la page d'aide sur <a Moves>entrer des coups d'échecs</a>
-  pour plus de détails.
+  Vous pouvez utiliser scidCommunity pour ajouter des parties d'échecs à une base de
+  données, en utilisant le clavier ou la souris pour entrer des coups. Voir la page
+  d'aide sur <a Moves>entrer des coups d'échecs</a> pour plus de détails.
   </p>
   <p>
-  Vous pouvez également utiliser scidCommunity comme <a PGN>PGN</a> navigateur de fichiers, en collant
-  <a PGN>PGN</a> envoyer du texte dans scidCommunity <a Import>Importer</a> fenêtre ou par
-  ouvrir un <a PGN>PGN</a> fichier dans scidCommunity.  Cependant, <a PGN>PGN</a>
-  les fichiers ne peuvent pas être modifiés par scidCommunity (il les ouvre en lecture seule) et ils
-  utilisent plus de mémoire et sont plus lents à charger, donc pour les gros <a PGN>PGN</a>
-  fichiers, il est recommandé de créer une base de données scidCommunity à partir d'eux
-  d'abord avec le <a Pgnscid>pgnscid</a> utilitaire.
+  Vous pouvez également utiliser scidCommunity comme navigateur de fichiers
+  <a PGN>PGN</a>, en collant du texte <a PGN>PGN</a> dans <a Import>la fenêtre
+  d’import</a> ou en ouvrant un fichier <a PGN>PGN</a> dans scidCommunity. Cependant,
+  les fichiers <a PGN>PGN</a> ne peuvent pas être modifiés par scidCommunity (il les
+  ouvre en lecture seule) et ils utilisent plus de mémoire et sont plus lents à charger,
+  donc pour les gros fichier <a PGN>PGN</a>, il est recommandé de créer une base de
+  données scidCommunity à partir d'eux d'abord avec l’utilitaire <a Pgnscid>pgnscid</a>.
   </p>
   <p>
-  Les fenêtres peuvent être utilisées en mode ancré ou comme fenêtres indépendantes (voir
-  drapeau dans le menu options).  En mode ancré, le plus important
-  les fenêtres sont intégrées dans une fenêtre principale. Les fenêtres peuvent être réorganisées
-  en faisant un clic droit sur l'onglet (là où se trouve le titre de la fenêtre) et
-  en faisant glisser les onglets d'un bloc-notes à un autre. Le menu pour chacun
-  fenêtre qui en possède un (marquée d'un triangle à gauche de l'onglet)
-  s'ouvre en cliquant gauche sur l'onglet.
+  Les fenêtres peuvent être utilisées en mode ancré ou comme fenêtres indépendantes
+  (option à cocher dans le menu options). En mode ancré, les fenêtres les plus
+  importantes sont intégrées dans une fenêtre principale. Les fenêtres peuvent être
+  réorganisées en faisant un clic droit sur l'onglet (là où se trouve le titre de la
+  fenêtre) et en faisant glisser les onglets d'un bloc à un autre. Le menu pour chacun
+  fenêtre qui en possède un (marquée d'un triangle à gauche de l'onglet) s'ouvre en
+  faisant un clic gauche sur l'onglet.
   </p>
   <p>
-  Le <a MainWindow>fenêtre principale</a>
-  de scidCommunity (avec l'échiquier graphique) montre les détails de
-  le jeu actif et la base de données. A tout moment, vous pouvez avoir jusqu'à neuf
-  bases de données ouvertes (y compris les <a Clipbase>base de clip</a>),
-  et chacun aura son propre jeu actif.
-  (Un jeu numéroté 0 indique un jeu de grattage qui ne fait pas partie du
-  base de données réelle).
+  La <a MainWindow>fenêtre principale</a> de scidCommunity (avec l'échiquier graphique)
+  montre les détails de la partie et de la base de donnée active. À tout moment, vous
+  pouvez avoir jusqu'à neuf bases de données ouvertes (y compris les
+  <a Clipbase>clipbase</a>), et chacun aura sa propre partie active. (Une partie
+  numérotée 0 indique une partie qui ne fait pas partie d’une base de données actuelle).
   Vous pouvez basculer entre les bases de données ouvertes avec le
-  <a Menus Database>Menu Base de données</a>.
+  <a Menus Database>menu Base de données</a>.
   </p>
   <p>
-  Pour plus d'informations, veuillez lire les autres pages d'aide répertoriées dans le
-  <a Index>Index de l'aide</a>.
+  Pour plus d'informations, veuillez lire les autres pages d'aide répertoriées dans
+  l’<a Index>Index de l'aide</a>.
   </p>
   <p>
-  Voir le <a Author>coordonnées</a> page si vous devez contacter le
-  auteur de scidCommunity.
+  Voir la page <a Author>coordonnées</a> si vous avez besoin de contacter l’auteur de
+  scidCommunity.
   </p>
   
   <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
@@ -343,121 +353,128 @@ set helpText(F,Guide) {<h1>Guide rapide d'utilisation de scidCommunity</h1>
 }
 
 
-set helpTitle(F,Hints) "Conseils de la communauté scid"
-set helpText(F,Hints) {<h1>Conseils de la communauté scid</h1>
+set helpTitle(F,Hints) "Conseils scidCommunity"
+set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <p>
-  Cette page contient des conseils utiles sous forme de questions et réponses pour
-  vous aider à mieux utiliser scidCommunity. Si vous êtes nouveau sur scidCommunity, veuillez lire le <a
-  Guide>guide rapide</a> d'abord.  La plupart des informations sur cette page
-  est disponible plus en détail sur les autres pages d'aide répertoriées dans le <a
-  Index>indice</a>.  Si vous pensez à un indice utile à ajouter à cette page,
-  veuillez l'envoyer au <a Author>auteur de scidCommunity</a>.
+  Cette page contient des conseils utiles sous forme de questions et réponses pour vous
+  aider à mieux utiliser scidCommunity. Si vous êtes nouveau sur scidCommunity, veuillez
+  lire le <a Guide>guide rapide</a> d'abord. La plupart des informations sur cette page
+  sont disponibles plus en détail sur les autres pages d'aide répertoriées dans
+  <a Index>l’index</a>. Si vous pensez à un conseil utile à ajouter à cette page,
+  veuillez l'envoyer à l’<a Author>auteur de scidCommunity</a>.
   </p>
   
   <h4>Puis-je demander à scidCommunity de charger une base de données au démarrage ?</h4>
   <p>
-  Oui, vous pouvez ajouter des bases de données, <a PGN>PGN</a> des fichiers ou <a EPD>Fichiers EPD</a>
-  à la ligne de commande. Par exemple:
+  Oui, vous pouvez ajouter des bases de données, des fichiers <a PGN>PGN</a> ou des
+  fichiers <a EPD>EPD</a> via la la ligne de commande. Par exemple:
   <ul>
   <li> <b>scid mybase games.pgn.gz</b> </li>
   </ul>
-  va charger la base de données scidCommunity <b>mabase</b> et chargez également le
-  Compressé avec Gzip <a PGN>PGN</a> déposer <b>jeux.pgn.gz</b>.
+  va charger la base de données scidCommunity <b>mybase</b> et charger également le
+  fichier <a PGN>PGN</a> compressé <b>games.pgn.gz</b>.
   </p>
   
-  <h4>Existe-t-il un moyen plus simple de modifier la taille du tableau que d'utiliser le
-  menu d'options ?</h4>
+  <h4>Existe-t-il un moyen plus simple de modifier la taille de l’échiquier que
+  d'utiliser le menu options ?</h4>
   <p>
   Oui, vous pouvez utiliser les touches de raccourci <b>Ctrl+Maj+Flèche Gauche</b> et
-  <b>Ctrl+Maj+Flèche Droite</b> pour diminuer ou augmenter la taille du tableau.
+  <b>Ctrl+Maj+Flèche Droite</b> pour diminuer ou augmenter la taille de l’échiquier.
   </p>
   
-  <h4>Je m'entraîne en jouant à un jeu, donc je ne veux pas que scidCommunity
-  imprimez le coup suivant dans la zone d’informations du jeu sous l’échiquier.
-  Puis-je le cacher ?</h4>
+  <h4>Je m'entraîne en regardant une partie, donc je ne veux pas que scidCommunity
+  montre le coup suivant dans la zone d’informations du jeu sous l’échiquier. Puis-je le
+  cacher ?</h4>
+  <p>Vous pouvez cacher le coup suibant en faisant un <b>clic-droit</b> sur la zone
+  d’informations sur la partie puis en sélectionnant <b>Cacher le coup suivant</b>.
+  Quand cette option est sélectionnée, ni le prochain coup ni les variantes possibles ne
+  sont montrées. Pour montrer quels coups sont possibles, ouvrir la fenêtre
+  <term>variantes</term>, elle montre les coups proposés aux choix, mais pas les coups
+  qui les suivent.</p>
   <p>
   Vous pouvez masquer le prochain mouvement en appuyant sur la touche <b>droite</b> bouton de la souris dans le
   zone d'informations sur le jeu, et en sélectionnant <b>Masquer le prochain mouvement</b> de la
   menu qui apparaît.
   </p>
   
-  <h4>Comment puis-je voir le code d'ouverture ECO pour le poste actuel ?</h4>
+  <h4>Comment puis-je voir le code d'ouverture ECO pour la position actuelle ?</h4>
   <p>
-  Le code ECO est affiché sur la ligne inférieure du jeu
-  boîte d'information, sous l'échiquier dans le <a MainWindow>fenêtre principale</a>,
-  si vous disposez du dossier de classement ECO (<b>scid.eco</b>) chargé. <br>
-  Le <a ECO>Codes ÉCO</a> la page d'aide explique comment charger la classification ECO
-  fichier et enregistrez les options afin qu'il soit chargé à chaque démarrage de scidCommunity.
+  Le code ECO est affiché sur la ligne inférieure de la zone d’information sur la
+  partie, sous l'échiquier dans le <a MainWindow>fenêtre principale</a>, si le fichier
+  de classement ECO (<b>scid.eco</b>) est chargé. <br> La page d’aide <a ECO>codes
+  ECO</a> explique comment charger un fichier de classification ECO et choisir les
+  options afin qu'il soit chargé à chaque démarrage de scidCommunity.
   </p>
   
-  <h4>J'entre dans une partie et je dois faire le 30e coup, mais je viens de voir ce coup
-  10 était faux. Comment puis-je le corriger et conserver tous les mouvements qui suivent ?</h4>
+  <h4>Je rentre une partie et je dois faire le 30e coup, mais je viens de voir que le
+  coup 10 était faux. Comment puis-je le corriger et conserver tous les coups qui
+  suivent ?</h4>
   <p>
-  Vous pouvez utiliser le <a Import>Importer</a> fenêtre; voir le
-  <a Moves Mistakes>entrer des mouvements</a> page d'aide pour plus d'informations.
+  Vous pouvez utiliser la fenêtre <a Import>Importer</a>; voir la page d’aide
+  <a Moves Mistakes>entrer des coups</a> pour plus d'informations.
   </p>
   
-  <h4>Comment copier des jeux d’une base de données à une autre ?</h4>
+  <h4>Comment copier des parties d’une base de données à une autre ?</h4>
   <p>
-  Utilisez le <a Switcher>fenêtre du sélecteur de base de données</a>: faites glisser depuis la source
-  base de données vers la base de données cible pour copier tous les jeux de la base de données source
-  <a Searches Filter>filtre</a>.
+  Utilisez la <a Switcher>fenêtre Changer de base</a>: faites glisser depuis la base de
+  données source vers la base de données cible pour copier tous les jeux dans le
+  <a Searches Filter>filtre</a> de la base de données source.
   </p>
   
-  <h4>Chaque fois que j'entre dans un mouvement où il en existe déjà un, j'obtiens un
-  "Remplacer le mouvement ?" boîte de dialogue. Comment puis-je éviter cela ?</h4>
+  <h4>Chaque fois que j'entre un coup quand il en existe déjà un autre, une boit de
+  dialogue "Remplacer le coup ?" apparaît. Comment puis-je éviter cela ?</h4>
   <p>
-  Éteignez-le avec le <b>Demander avant de remplacer les mouvements</b> possibilité dans le
-  <menu>Options : déplacements</menu> menu.
-  Ou bien, prenez l'habitude de reprendre vos mouvements en utilisant le bouton droit de la souris,
-  ce qui supprime en fait le coup du jeu si vous êtes au dernier coup de
-  le jeu.
+  Désactiver l’option <b>Demander avant de remplacer les coups</b> dans le <menu>Options
+  : coups</menu>. Ou bien, prenez l'habitude de reprendre vos coups en utilisant un
+  clic-droit, ce qui supprime le coup du jeu si vous êtes au dernier coup du jeu.
   </p>
   
-  <h4>Comment puis-je modifier la largeur des colonnes dans la fenêtre Liste des jeux ?</h4>
+  <h4>Comment puis-je modifier la largeur des colonnes dans la fenêtre Liste des parties ?</h4>
   <p>
   Cliquez avec le bouton gauche ou droit de la souris sur chaque titre de colonne.
   </p>
   
-  <h4>Comment puis-je utiliser l'arborescence sur une sélection de jeux et non sur l'ensemble de mon
-  base de données ?</h4>
+  <h4>Comment puis-je utiliser l’arbre sur une sélection de parties et non sur
+  l'ensemble de ma base de données ?</h4>
   <p>
-  Utilisez le <a Clipbase>base de clip</a>. Définissez le filtre de votre base de données pour qu'il contienne le
-  jeux sur lesquels vous souhaitez utiliser l'arborescence, puis copiez-les dans la base de clips à l'aide du
-  <a Switcher>commutateur de base de données</a>. Ensuite, ouvrez simplement la fenêtre de l'arborescence dans le
-  base de clip.
+  Utilisez la <a Clipbase>Clipbase</a>. Définissez le filtre de votre base de données
+  pour qu'il contienne les parties sur lesquels vous souhaitez utiliser l'arbre, puis
+  copiez-les dans la Clipbase à l'aide de la fenêtre <a Switcher>Changer de base</a>.
+  Ensuite, ouvrez simplement la fenêtre de l’arbre dans la clipbase.
   </p>
   
   <h4>L'arborescence est lente pour les grandes bases de données. Comment puis-je l'accélérer ?</h4>
   <p>
-  Augmentez la taille du cache d'arborescence en mémoire avec <menu>Fichier: Taille du cache</menu> dans la fenêtre de l'arborescence.
-  Voir la section de mise en cache du <a Tree>Arbre</a> page d'aide pour plus de détails.
+  Augmentez la taille du cache d'arborescence en mémoire avec <menu>Fichier: Taille du
+  cache</menu> dans la fenêtre de l'arborescence. Voir la section de mise en cache de
+  l’<a Tree>Arbre</a> de la page d'aide pour plus de détails.
   </p>
   
-  <h4>Comment puis-je modifier le <a PGN>PGN</a> représentation du jeu directement ?</h4>
+  <h4>Comment puis-je modifier le fichier <a PGN>PGN</a> de la partie directement ?</h4>
   <p>
-  Vous ne pouvez pas utiliser le <a PGN>PGN</a> fenêtre pour modifier le jeu en cours, mais vous pouvez
-  je modifie toujours son <a PGN>PGN</a> représentation utilisant le <a Import>Importer un jeu</a> fenêtre.
-  Ouvrez-le simplement (touche de raccourci : <b>Ctrl+Maj+I</b>), puis appuyez sur la touche
-  <b>Coller le jeu actuel</b> bouton, puis modifiez le jeu, puis appuyez sur <b>Importer</b>.
+  Vous ne pouvez pas utiliser la fenêtre <a PGN>PGN</a> pour modifier la partie en
+  cours, mais vous pouvez toujours modifier sa représentation <a PGN>PGN</a> en
+  utilisant la fenêtre <a Import>Importer une partie</a>. Ouvrez-le simplement (touche
+  de raccourci : <b>Ctrl+Maj+I</b>), puis appuyez sur le bouton <b>Coller la partie
+  actuelle</b>, modifiez la partie, puis appuyez sur <b>Importer</b>.
   </p>
   
-  <h4>Ma base de données contient plusieurs orthographes pour certains noms de joueurs. Comment puis-je
-  corrigez-les tous ?</h4>
+  <h4>Ma base de données contient plusieurs orthographes pour certains noms de joueurs.
+  Comment puis-je tous les corrigez ?</h4>
   <p>
-  Vous pouvez modifier des noms individuels ou vérifier l'orthographe de tous les noms dans une base de données
-  avec les commandes dans le <menu>Base de données : maintenance des noms</menu> menu.
-  Voir le <a Maintenance Editing>entretien</a> page.
+  Vous pouvez modifier des noms individuels ou vérifier l'orthographe de tous les noms
+  dans une base de données avec les commandes dans le <menu>Base de données :
+  maintenance des noms</menu>. Voir la page <a Maintenance Editing>maintenance</a>.
   </p>
   
-  <h4>J'ai deux bases de données ouvertes : une avec mes propres jeux et une grande base de données de
-  jeux de grand maître. Comment comparer un de mes jeux à ceux du grand
-  base de données ?</h4>
+  <h4>J'ai deux bases de données ouvertes : une avec mes propres parties et une grande
+  base de données de parties de grand maîtres. Comment comparer une de mes parties à
+  celles de la grande base de données ?</h4>
   <p>
-  Il suffit d'ouvrir le <a Tree>Arbre</a> fenêtre pour la base de données de référence et
-  revenir au jeu pour comparer au moyen de la base de données
-  commutateur. Alternativement, une base peut être ouverte directement sous forme d'arbre via
-  le <term>Déposer</term> menu.
+  Il suffit d'ouvrir la fenêtre <a Tree>Arbre</a> pour la base de données de référence
+  et revenir à la partie pour comparer au moyen de la fenêtre Changer de base.
+  Alternativement, une base peut être ouverte directement sous forme d'arbre via le menu
+  <term>Fichier</term>.
   </p>
   
   <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>

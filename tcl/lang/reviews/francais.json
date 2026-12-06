@@ -603,21 +603,21 @@
     },
     "menuText:ToolsCross": {
       "english": "c21b31cf19203c9fe0bb667272a4d92986f666b9",
-      "translation": "3cf5ee389e7f138b7702323c6cc4b8dcb11923ac",
+      "translation": "85c2331dddfa53430359bc674081cc034fbca48c",
       "reviewer": "H. B.",
-      "date": "2026-11-23"
+      "date": "2026-12-06"
     },
     "menuText:ToolsFilterGraph": {
       "english": "fd2b1cea561b27433a7d6b640152381a83d8f9ea",
-      "translation": "bc85d78aa75f75244eb36a1a39c0098f33297b4e",
+      "translation": "9ae8d2289e70b9f4ea478502a3f56dcb295a1af4",
       "reviewer": "H. B.",
-      "date": "2026-11-23"
+      "date": "2026-12-06"
     },
     "menuText:ToolsAbsFilterGraph": {
       "english": "0ad00909ab8a8b8ea36b76ac11a3ad412ea6129b",
-      "translation": "a1bd843ea9a0d02697875f6be14f4ed9cade5f2a",
+      "translation": "7fafa7e88c3c08db10a61a2e2c6b6b3fccad562a",
       "reviewer": "H. B.",
-      "date": "2026-11-23"
+      "date": "2026-12-06"
     },
     "menuText:ToolsOpReport": {
       "english": "8c8b37b162a4e65aac9fcd9ad5e8da65bdfdd67c",
@@ -6615,9 +6615,9 @@
     },
     "menuText:CrosstabFileClose": {
       "english": "e3c3f28da88e4e33ea498503ac84daed4ed6c875",
-      "translation": "e49889ecc4ea34276a1c282e84b8a45cce0f1036",
+      "translation": "65a95a17a1366475a3e012eb19d22075aaad4bb8",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-06"
     },
     "menuText:CrosstabEdit": {
       "english": "4bb00c1d832b203eade2fa644d13ce821cdcc842",
@@ -6777,9 +6777,9 @@
     },
     "menuText:CrosstabHelpCross": {
       "english": "fc941ff9c53c01f9607f355ad21b8abcaf88140c",
-      "translation": "2f8befec39962ab0b2b776e894e5fe3de88762f6",
+      "translation": "f9f3ce5f9ec2ec1ff2bd32128a28036419506a34",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-06"
     },
     "menuText:CrosstabHelpIndex": {
       "english": "facfb074edfb12a99229cd1a6b0143a7d0cfd17a",
