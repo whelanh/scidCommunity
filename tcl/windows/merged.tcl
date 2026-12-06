@@ -65,7 +65,7 @@ proc ::merged::Retarget {w setId} {
     dict set views $setId $w
     # A new result is where the column widths are measured from scratch.
     unset -nocomplain ::merged::over($w)
-    ::merged::Sync $w
+    ::merged::Sync $w 1
     ::win::makeVisible $w
     return $w
 }
@@ -228,7 +228,7 @@ proc ::merged::Present {setId {newView 0}} {
     # A new result is where the column widths are measured from scratch: a drag
     # override was the reader's answer to the previous result, not to this one.
     unset -nocomplain ::merged::over($w)
-    ::merged::Sync $w
+    ::merged::Sync $w 1
     ::win::makeVisible $w
     return $w
 }
@@ -250,7 +250,7 @@ proc ::merged::Alive {win} {
 #   Re-reads the view's sources from its set and redraws. A set that has gone -
 #   its last database closed, or it was closed under the window - takes its view
 #   with it.
-proc ::merged::Sync {w} {
+proc ::merged::Sync {w {force 0}} {
     set id [::merged::SetOf $w]
     if {$id eq ""} { return }
     if {[::searchsets::Get $id] eq ""} {
@@ -268,6 +268,10 @@ proc ::merged::Sync {w} {
         ::merged::Drop $w
         return
     }
+    # Nothing changed for this view - another window's search, or a notification
+    # for another view: the reader keeps their page.
+    set same [expr {!$force && [info exists ::merged::sources($w)]
+                    && $::merged::sources($w) eq $sources}]
     set ::merged::sources($w) $sources
     set ::merged::names($w) [dict create]
     set ::merged::paths($w) [dict create]
@@ -277,6 +281,7 @@ proc ::merged::Sync {w} {
         catch { dict set ::merged::paths($w) $b [::dbselect::PathOf $b] }
     }
     ::merged::Retitle $id
+    if {$same} { return }
     ::merged::Recreate $w
 }
 
@@ -284,7 +289,14 @@ proc ::merged::Sync {w} {
 #   What a set changing means to the views: the sources are re-read, and a set
 #   that has gone lets its window go. Bound to <<NotifySearchSets>>.
 proc ::merged::SyncViews {} {
+    # Every window gets the notification and each has this bound: once per burst.
+    if {[info exists ::merged::syncPending]} { return }
+    set ::merged::syncPending [after idle ::merged::SyncViewsNow]
+}
+
+proc ::merged::SyncViewsNow {} {
     variable views
+    unset -nocomplain ::merged::syncPending
     foreach key [dict keys $views] {
         if {$key eq "default"} { continue }
         set w [::merged::WinFor $key]
@@ -501,11 +513,23 @@ proc ::merged::Recreate {win} {
     set crit [::merged::Criteria]
     if {![::mergedlist::Sortable $crit]} { set crit "d-" }
     set fetch [::mergedlist::FetchCriteria $crit]
-    # Every reference the window holds is given back before it takes new ones: a
-    # redraw with an unchanged criterion would otherwise add a reference per
-    # database that nothing releases, and so would a database that left the view.
-    ::merged::ReleaseCaches $win
-    foreach base [::merged::Bases $win] {
+    # A reference is kept while its database and criterion are unchanged - taking
+    # it again would be a leak, and giving it up would rebuild the whole cache on
+    # every refresh. Entries for databases that left or a criterion that changed
+    # are released; only the missing ones are created.
+    set want [::merged::Bases $win]
+    if {[info exists ::merged::held($win)]} {
+        dict for {base held} $::merged::held($win) {
+            if {[lsearch -exact $want $base] < 0 || $held ne $fetch} {
+                catch { sc_base sortcache $base release $held }
+                dict unset ::merged::held($win) $base
+            }
+        }
+    }
+    foreach base $want {
+        if {[info exists ::merged::held($win)] && [dict exists $::merged::held($win) $base]} {
+            continue
+        }
         if {![catch { sc_base sortcache $base create $fetch }]} {
             dict set ::merged::held($win) $base $fetch
         }
@@ -668,7 +692,7 @@ proc ::merged::RowHeight {list} {
     set rh 0
     catch { set rh [ttk::style lookup Treeview -rowheight] }
     if {$rh < 1} {
-        set rh [expr {[font metrics [::merged::FontOf $list]] + 2}]
+        set rh [expr {[font metrics [::merged::FontOf $list] -linespace] + 2}]
     }
     return [expr {$rh > 0 ? $rh : 20}]
 }
@@ -1080,6 +1104,7 @@ proc ::merged::MembershipApply {win id} {
     }
     # Arrivals first. A database leaving can be the set's last one, and the set
     # going takes with it the stack an arrival has to replay.
+    set failed 0
     foreach path [dict get $::merged::memberTarget paths] {
         set key [::dbselect::CanonKey $path]
         set member 0
@@ -1093,18 +1118,21 @@ proc ::merged::MembershipApply {win id} {
         set ids [dict get $resolved ids]
         if {![llength $ids]} {
             ::search::reportOpenFailures_ $win [dict get $resolved failed]
+            set failed 1
             continue
         }
         set base [lindex $ids 0]
         set filter [::search::MemberFilter_ $id $base]
-        if {$filter eq ""} { continue }
+        if {$filter eq ""} { set failed 1; continue }
         if {![::searchsets::AddSource $id $base $filter]} {
             catch { sc_filter release $base $filter }
         }
     }
     # What the ticks did not keep goes now, with the stack already replayed into
     # what they added.
-    if {[::searchsets::Get $id] ne ""} {
+    # A member that could not join leaves the view as it was: its departures
+    # would otherwise take the last database, and the view with it, for nothing.
+    if {!$failed && [::searchsets::Get $id] ne ""} {
         foreach {base path} $held {
             if {[lsearch -exact $chosen [::dbselect::CanonKey $path]] < 0} {
                 ::searchsets::PruneSource $id $base 1

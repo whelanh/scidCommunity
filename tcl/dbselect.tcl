@@ -39,6 +39,9 @@ namespace eval ::dbselect {
 ::options.store ::dbselect::presets
 ::options.store ::dbselect::lastSelection
 
+# Names this run of the program: what a saved set id was made in.
+set ::dbselect::session [clock milliseconds]
+
 # The check column: two 13x13 PNGs, transparent around the box so they sit on
 # any theme's row colour.
 set ::dbselect::imgOff [image create photo -format png -data [binary decode base64 {
@@ -353,6 +356,11 @@ proc ::dbselect::LastOrDefault {} {
     set paths [expr {[dict exists $last paths] ? [dict get $last paths] : {}}]
     set id ""
     catch { set id [dict get $last id] }
+    # Set ids start again at set1 in every session, so an id saved by an earlier
+    # one can name an unrelated set now: only this session's ids are believed.
+    set session $::dbselect::session
+    catch { set session [dict get $last session] }
+    if {$session ne $::dbselect::session} { set id "" }
     if {$id ne "" && [llength [info commands ::searchsets::Get]]
             && [::searchsets::Get $id] ne ""} {
         return [dict create kind set id $id paths $paths]
@@ -373,7 +381,8 @@ proc ::dbselect::Remember {selection} {
     set id ""
     catch { set id [dict get $selection id] }
     if {$id ne ""} {
-        set ::dbselect::lastSelection [dict create kind set id $id paths $durable]
+        set ::dbselect::lastSelection [dict create kind set id $id \
+            session $::dbselect::session paths $durable]
     } else {
         set ::dbselect::lastSelection [dict create kind databases paths $durable]
     }

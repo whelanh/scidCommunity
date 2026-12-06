@@ -643,8 +643,9 @@ proc ::search::presentSet_ {w setId {newView 0}} {
   foreach pair [::searchsets::Sources $setId] {
     lassign $pair db filter
     set copy ""
-    catch { set copy [sc_filter new $db]; sc_filter copy $db $copy $filter }
-    if {$copy eq "" || [catch { ::windows::gamelist::Open $db $copy }]} {
+    set made 0
+    catch { set copy [sc_filter new $db]; sc_filter copy $db $copy $filter; set made 1 }
+    if {!$made || [catch { ::windows::gamelist::Open $db $copy }]} {
       catch { sc_filter release $db $copy }
     }
   }

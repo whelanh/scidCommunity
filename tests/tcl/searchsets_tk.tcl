@@ -126,6 +126,13 @@ checkEq "so the next window starts from it" [dict get [::dbselect::LastOrDefault
 checkEq "with the databases still named" \
     [dict get [::dbselect::LastOrDefault] paths] {/g/MyGames.si5 /g/Caro.si4}
 
+# A set id saved by an earlier run can name an unrelated set in this one.
+set saved $::dbselect::lastSelection
+dict set ::dbselect::lastSelection session other-run
+checkEq "an id from another run is not believed" \
+    [dict get [::dbselect::LastOrDefault] kind] databases
+set ::dbselect::lastSelection $saved
+
 # Picking databases is the way to start a new set, so it drops the set.
 ::dbselect::Remember [dict create kind databases paths {/g/Other.si5}]
 checkEq "picking databases forgets the set" \
