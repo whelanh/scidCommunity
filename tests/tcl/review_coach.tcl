@@ -83,6 +83,24 @@ set bsum [::reviewreport::sideSummary $moves black]
 set want "measured level: White [::reviewcoach::levelBand [dict get $wsum rating]], Black [::reviewcoach::levelBand [dict get $bsum rating]]"
 check "the level band reads the report's rating, not another figure" \
     [expr {[string first $want $gf] >= 0}] $gf
+# The ladder itself, band by band, on the boundaries: the words a reader sees
+# are drawn from the performance rating, so their edges are part of the
+# contract, not an implementation detail.
+foreach {lo hi word} {
+    1       799     {beginner}
+    800     1199    {improver}
+    1200    1599    {club player}
+    1600    1999    {advanced club player}
+    2000    2199    {expert}
+    2200    2400    {master}
+    2401    2900    {grandmaster}
+} {
+    check "a $lo-$hi performance rating reads \"$word\"" \
+        [expr {[::reviewcoach::levelBand $lo] eq $word \
+            && [::reviewcoach::levelBand $hi] eq $word}] \
+        "[::reviewcoach::levelBand $lo] / [::reviewcoach::levelBand $hi]"
+}
+checkEq "no rating, no words" [::reviewcoach::levelBand 0] ""
 
 # The turning point is the error that began the collapse, not the later move
 # that crossed a threshold. The shape is a real game: the queen blunder leaves

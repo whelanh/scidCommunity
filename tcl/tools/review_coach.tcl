@@ -68,14 +68,25 @@ proc ::reviewcoach::balanceWord {cpWhite} {
     return "$who completely winning"
 }
 
+# The words a game's play is described by. The argument is the PERFORMANCE
+# rating - what this game's moves suggest - never the rating the PGN carries:
+# repeating a player's own rating back at him is not a description of his play.
+# (::reviewreport::sideSummary's `rating` is exactly that number, and it is the
+# same one the report prints, so the prose and the header cannot disagree.)
+#
+# The bands are the review's vocabulary, not measured strata: they are round
+# numbers on the rating scale, seven of them, and the calibration study samples
+# its corpus by these same bands so that a table fitted on it speaks about the
+# population the words name.
 proc ::reviewcoach::levelBand {elo} {
     if {$elo <= 0} { return "" }
     if {$elo < 800}  { return "beginner" }
-    if {$elo < 1100} { return "improver" }
-    if {$elo < 1400} { return "club player" }
-    if {$elo < 1700} { return "strong club player" }
-    if {$elo < 2000} { return "tournament player" }
-    return "expert"
+    if {$elo < 1200} { return "improver" }
+    if {$elo < 1600} { return "club player" }
+    if {$elo < 2000} { return "advanced club player" }
+    if {$elo < 2200} { return "expert" }
+    if {$elo <= 2400} { return "master" }
+    return "grandmaster"
 }
 
 # The coaching figures, from the mover's point of view. The model never sees
