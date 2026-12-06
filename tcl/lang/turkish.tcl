@@ -1714,6 +1714,7 @@ translate T MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate T SearchSetName {View %s · %s}
 translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
+# ====== TODO To be translated ======
 translate T DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate T DBPresetDelete {"%s" ön ayarı silinsin mi?}
 translate T SearchResultGone {Bu sonucun geldiği oyun artık o veritabanında değil.}

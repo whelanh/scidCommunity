@@ -1725,6 +1725,7 @@ translate H MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate H SearchSetName {View %s · %s}
 translate H DBPresetReplace {Létezik egy ilyen nevű előre beállított beállítás – a Mentés helyettesíti.}
+# ====== TODO To be translated ======
 translate H DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate H DBPresetDelete {Törli a "%s" előre beállított értéket?}
 translate H SearchResultGone {A játszma, amelyből ez az eredmény származik, már nincs ebben az adatbázisban.}

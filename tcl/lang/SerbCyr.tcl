@@ -1751,6 +1751,7 @@ translate J MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate J SearchSetName {View %s · %s}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
+# ====== TODO To be translated ======
 translate J DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate J DBPresetDelete {Избриши унапред подешену "%s"?}
 translate J SearchResultGone {Партија из које потиче овај резултат више није у тој бази података.}

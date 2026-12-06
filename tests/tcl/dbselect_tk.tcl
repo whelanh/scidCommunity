@@ -218,6 +218,29 @@ update idletasks
 checkEq "OK applies a changed selection" $::applied 1
 checkEq "the ticked pair is the selection" [llength [dict get $memberSel paths]] 2
 
+puts "\n== a membership edit is not a choice the next window starts from =="
+# OK in the picker remembers the databases as the next window's start. Editing a
+# view's membership is a change to that view, so the remembered selection stays
+# what the last pick of databases was.
+set ::dbselect::lastSelection [dict create kind databases paths {path1}]
+set ::applied ""
+set memberSel [dict create kind databases paths {path1}]
+::dbselect::Open memberSel -tabs databases -select {path1} -requirechange 1 \
+    -remember 0 -command {set ::applied 1}
+update idletasks
+set otherRow ""
+foreach row [$w.databases.tree children {}] {
+    if {$row ne [::dbselect::CanonKey path1]} { set otherRow $row; break }
+}
+::dbselect::Toggle $otherRow
+update idletasks
+::dbselect::Accept
+update idletasks
+checkEq "the edit was applied" $::applied 1
+checkEq "the selection it produced is the ticks" [llength [dict get $memberSel paths]] 2
+checkEq "and what the next window starts from is untouched" \
+    [dict get $::dbselect::lastSelection paths] {path1}
+
 puts "\n== the dialog belongs to the window that asked for it =="
 ::dbselect::ClearSelection
 toplevel .owner

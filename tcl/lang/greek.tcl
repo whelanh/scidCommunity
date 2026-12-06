@@ -1749,6 +1749,7 @@ translate G MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate G SearchSetName {View %s · %s}
 translate G DBPresetReplace {Υπάρχει μια προεπιλογή με αυτό το όνομα — την αντικαθιστά η Αποθήκευση.}
+# ====== TODO To be translated ======
 translate G DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate G DBPresetDelete {Διαγραφή της προεπιλογής "%s";}
 translate G SearchResultGone {Η παρτίδα από την οποία προέρχεται αυτό το αποτέλεσμα δεν βρίσκεται πλέον σε αυτή τη βάση δεδομένων.}

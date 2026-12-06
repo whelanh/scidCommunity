@@ -1708,7 +1708,6 @@ translate P DBSelectSet {View}
 translate P DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
 translate P DBSelectSetClose {Close view}
-translate P DBSelectManyNewFilter {Wyszukiwanie w kilku bazach danych nie może utworzyć jednej listy partii. Aby utworzyć nową listę, wybierz jedną bazę danych lub wyszukuj w filtrze każdej bazy osobno.}
 # ====== TODO To be translated ======
 translate P MergedListTitle {Połączona lista partii}
 translate P MergedViewTitle {View %s}
@@ -1725,7 +1724,8 @@ translate P MergedCopyPgn {Kopiuj partie jako PGN}
 # ====== TODO To be translated ======
 translate P MergedOneList {Domyślnie jedna lista}
 translate P DBPresetReplace {Istnieje już zapisane wyszukiwanie o tej nazwie — zapisanie zastąpi je.}
-translate P DBPresetHint {Nazwa została wstępnie uzupełniona na podstawie wybranych baz danych. Zmień ją, aby zapisać drugi zestaw tych samych baz.}
+# ====== TODO To be translated ======
+translate P DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate P DBPresetDelete {Usunąć zapisane wyszukiwanie „%s”?}
 # ====== TODO To be translated ======
 translate P MergedDatabases {Databases (%s)}

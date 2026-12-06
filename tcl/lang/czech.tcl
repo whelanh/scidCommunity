@@ -1722,6 +1722,7 @@ translate C MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate C SearchSetName {View %s · %s}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
+# ====== TODO To be translated ======
 translate C DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate C DBPresetDelete {Smazat předvolbu „%s“?}
 translate C SearchResultGone {Partie, ze které tento výsledek pochází, už v této databázi není.}

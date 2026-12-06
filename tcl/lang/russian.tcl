@@ -1724,6 +1724,7 @@ translate R MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate R SearchSetName {View %s · %s}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
+# ====== TODO To be translated ======
 translate R DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate R DBPresetDelete {Удалить пресет "%s"?}
 translate R SearchResultGone {Партия, из которой получен этот результат, больше не находится в этой базе.}

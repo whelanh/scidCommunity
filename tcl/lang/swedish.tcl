@@ -1728,6 +1728,7 @@ translate W MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate W SearchSetName {View %s · %s}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
+# ====== TODO To be translated ======
 translate W DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate W DBPresetDelete {Ta bort förinställningen "%s"?}
 translate W SearchResultGone {Partiet som det här resultatet kommer från finns inte längre i den databasen.}

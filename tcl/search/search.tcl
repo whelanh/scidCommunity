@@ -636,8 +636,17 @@ proc ::search::presentSet_ {w setId {newView 0}} {
     }
     return
   }
-  foreach db [::searchsets::Bases $setId] {
-    catch { ::windows::gamelist::Open $db dbfilter }
+  # Each list shows what this search found in that database. The database's own
+  # filter is not that result: a new-filter search deliberately leaves it alone.
+  # The copy is the list's own, so closing the view later cannot release the
+  # filter a list is showing.
+  foreach pair [::searchsets::Sources $setId] {
+    lassign $pair db filter
+    set copy ""
+    catch { set copy [sc_filter new $db]; sc_filter copy $db $copy $filter }
+    if {$copy eq "" || [catch { ::windows::gamelist::Open $db $copy }]} {
+      catch { sc_filter release $db $copy }
+    }
   }
 }
 
@@ -724,6 +733,10 @@ proc ::search::MemberFilter_ {setId base} {
       lassign [::search::search_one_ $w $base $cur $sop $options $hack $invert 1 $native] \
           dest err res code
       if {$err || $dest eq ""} {
+        # The step that failed still returned a filter when the search was
+        # stopped by the user: it is this replay's, and nothing else will give it
+        # back.
+        if {$dest ne ""} { catch { sc_filter release $base $dest } }
         set ok 0
         break
       }

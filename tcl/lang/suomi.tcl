@@ -1756,6 +1756,7 @@ translate U MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate U SearchSetName {View %s · %s}
 translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
+# ====== TODO To be translated ======
 translate U DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate U DBPresetDelete {Poistetaanko esiasetus "%s"?}
 translate U SearchResultGone {Peli, josta tämä tulos on peräisin, ei ole enää tässä tietokannassa.}

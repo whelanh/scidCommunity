@@ -29,6 +29,17 @@ namespace eval ::searchsets {
     variable next 0
 }
 
+# ::searchsets::SamePath a b
+#   Whether two recorded paths name the same database. Identity is the selector's
+#   rule where the selector is loaded - it folds case the way the file system does
+#   - and plain equality for a caller that drives the registry alone.
+proc ::searchsets::SamePath {a b} {
+    if {[llength [info commands ::dbselect::CanonKey]]} {
+        return [expr {[::dbselect::CanonKey $a] eq [::dbselect::CanonKey $b]}]
+    }
+    return [expr {$a eq $b}]
+}
+
 # ::searchsets::Create sources ?paths? ?parent? ?step?
 #   A new set over `sources` ({{base filter} ...}). The filters belong to the set
 #   from here on: it releases them when it closes, and nothing else may. `paths`
@@ -231,8 +242,10 @@ proc ::searchsets::AddSource {id base filter} {
     set sources [dict get $sets $id sources]
     set out {}
     set replaced 0
+    set old ""
     foreach src $sources {
         if {[lindex $src 0] == $base} {
+            set old [lindex $src 1]
             lappend out [list $base $filter]
             set replaced 1
         } else {
@@ -240,8 +253,29 @@ proc ::searchsets::AddSource {id base filter} {
         }
     }
     if {!$replaced} { lappend out [list $base $filter] }
+    # The filter this source held is nobody's once it is replaced, unless it is
+    # the one being handed back in.
+    if {$replaced && $old ne "" && $old ne $filter} {
+        catch { sc_filter release $base $old }
+    }
     dict set sets $id sources $out
     catch { dict set sets $id ids $base [::dbselect::PathOf $base] }
+    # The selection the set was searched over travels with it: a later refinement
+    # resolves the set from these paths, and a database that joined later is not
+    # in the ones the search started from.
+    set path ""
+    catch { set path [::dbselect::PathOf $base] }
+    if {$path ne ""} {
+        set paths [dict get $sets $id paths]
+        set known 0
+        foreach p $paths {
+            if {[::searchsets::SamePath $p $path]} { set known 1; break }
+        }
+        if {!$known} {
+            lappend paths $path
+            dict set sets $id paths $paths
+        }
+    }
     ::notify::SearchSetsChanged
     return 1
 }
@@ -270,7 +304,18 @@ proc ::searchsets::PruneSource {id base {release 1}} {
         catch { sc_filter release [lindex $dropped 0] [lindex $dropped 1] }
     }
     dict set sets $id sources $out
+    # The path this database was searched as leaves the selection with it, so a
+    # later refinement does not try to resolve it again.
+    set gone ""
+    catch { set gone [dict get $sets $id ids $base] }
     catch { dict unset sets $id ids $base }
+    if {$gone ne ""} {
+        set paths {}
+        foreach p [dict get $sets $id paths] {
+            if {![::searchsets::SamePath $p $gone]} { lappend paths $p }
+        }
+        dict set sets $id paths $paths
+    }
     # The last source going takes the set with it: a set with no databases has
     # no filters, no games and nothing left to name.
     if {![llength $out]} {

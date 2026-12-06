@@ -1711,6 +1711,7 @@ translate Q MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate Q SearchSetName {View %s · %s}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
+# ====== TODO To be translated ======
 translate Q DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate Q DBPresetDelete {Видалити стиль "%s"?}
 translate Q SearchResultGone {Партія, з якої отримано цей результат, більше не міститься в цій базі.}

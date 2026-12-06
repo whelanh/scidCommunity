@@ -1699,7 +1699,6 @@ translate N DBSelectSet {View}
 translate N DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
 translate N DBSelectSetClose {Close view}
-translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
 # ====== TODO To be translated ======
 translate N MergedListTitle {Samengevoegde spellijst}
 translate N MergedViewTitle {View %s}
@@ -1748,6 +1747,7 @@ translate N MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate N SearchSetName {View %s · %s}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
+# ====== TODO To be translated ======
 translate N DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}
 translate N SearchResultGone {De partij waar dit resultaat vandaan komt, staat niet meer in die database.}

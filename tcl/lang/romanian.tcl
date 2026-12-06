@@ -1751,6 +1751,7 @@ translate L MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate L SearchSetName {View %s · %s}
 translate L DBPresetReplace {Există o presetare cu acest nume — Salvare o înlocuiește.}
+# ====== TODO To be translated ======
 translate L DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate L DBPresetDelete {Ștergeți presetarea „%s”?}
 translate L SearchResultGone {Partida din care provine acest rezultat nu mai este în acea bază de date.}

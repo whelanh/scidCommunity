@@ -1751,6 +1751,7 @@ translate A MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate A SearchSetName {View %s · %s}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
+# ====== TODO To be translated ======
 translate A DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}
 translate A SearchResultGone {この結果の元になった対局は、そのデータベースにもうありません。}

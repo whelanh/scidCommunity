@@ -185,11 +185,21 @@ proc ::merged::OpenBases {bases} {
     }
     set w [::merged::WinFor default]
     if {$w eq ""} { set w [::merged::Build default] }
+    # The sort caches belong to the databases the list held, not to the ones it
+    # is about to hold: released here, because the criteria may not change and
+    # Recreate reads the new list by then.
+    if {[info exists ::merged::crit($w)]} {
+        foreach base [::merged::Bases $w] {
+            catch { sc_base sortcache $base release $::merged::crit($w) }
+        }
+    }
     set ::merged::sources($w) $sources
     set ::merged::names($w) [dict create]
+    set ::merged::paths($w) [dict create]
     foreach src $sources {
         set b [lindex $src 0]
         catch { dict set ::merged::names($w) $b [::merged::NameOf $b] }
+        catch { dict set ::merged::paths($w) $b [::dbselect::PathOf $b] }
     }
     ::merged::Retitle default
     ::merged::Recreate $w
@@ -264,9 +274,11 @@ proc ::merged::Sync {w} {
     }
     set ::merged::sources($w) $sources
     set ::merged::names($w) [dict create]
+    set ::merged::paths($w) [dict create]
     foreach src $sources {
         set b [lindex $src 0]
         catch { dict set ::merged::names($w) $b [::merged::NameOf $b] }
+        catch { dict set ::merged::paths($w) $b [::dbselect::PathOf $b] }
     }
     ::merged::Retitle $id
     ::merged::Recreate $w
@@ -878,8 +890,14 @@ proc ::merged::Selection {win} {
     set stale 0
     foreach id [$win.body.list selection] {
         set base [lindex [::merged::Parts $id] 0]
-        if {[info exists ::merged::names($win)] && [dict exists $::merged::names($win) $base]
-                && [dict get $::merged::names($win) $base] eq [::merged::NameOf $base]} {
+        # The database's file, not its displayed name: two databases can carry
+        # the same name, and a handle that was closed can be given to another.
+        set same 0
+        if {[info exists ::merged::paths($win)] && [dict exists $::merged::paths($win) $base]} {
+            set was [dict get $::merged::paths($win) $base]
+            catch { set same [expr {[::dbselect::PathOf $base] eq $was}] }
+        }
+        if {$same} {
             lappend keep $id
         } else {
             set stale 1
@@ -1036,7 +1054,7 @@ proc ::merged::Membership {win} {
     }
     set ::merged::memberTarget [dict create kind databases paths $paths]
     ::dbselect::Open ::merged::memberTarget -parent $win -tabs databases \
-        -select $paths -requirechange 1 \
+        -select $paths -requirechange 1 -remember 0 \
         -title [format "%s \u00b7 %s" [::tr MergedMembersTitle] \
                     [format [::tr MergedViewTitle] [::searchsets::Number $id]]] \
         -command [list ::merged::MembershipApply $win $id]
@@ -1058,11 +1076,8 @@ proc ::merged::MembershipApply {win id} {
         catch { set path [::dbselect::PathOf $base] }
         lappend held $base $path
     }
-    foreach {base path} $held {
-        if {[lsearch -exact $chosen [::dbselect::CanonKey $path]] < 0} {
-            ::searchsets::PruneSource $id $base 1
-        }
-    }
+    # Arrivals first. A database leaving can be the set's last one, and the set
+    # going takes with it the stack an arrival has to replay.
     foreach path [dict get $::merged::memberTarget paths] {
         set key [::dbselect::CanonKey $path]
         set member 0
@@ -1083,6 +1098,15 @@ proc ::merged::MembershipApply {win id} {
         if {$filter eq ""} { continue }
         if {![::searchsets::AddSource $id $base $filter]} {
             catch { sc_filter release $base $filter }
+        }
+    }
+    # What the ticks did not keep goes now, with the stack already replayed into
+    # what they added.
+    if {[::searchsets::Get $id] ne ""} {
+        foreach {base path} $held {
+            if {[lsearch -exact $chosen [::dbselect::CanonKey $path]] < 0} {
+                ::searchsets::PruneSource $id $base 1
+            }
         }
     }
 }

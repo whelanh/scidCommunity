@@ -1710,6 +1710,7 @@ translate b MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate b SearchSetName {View %s · %s}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
+# ====== TODO To be translated ======
 translate b DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}
 translate b SearchResultGone {যে গেম থেকে এই ফলাফল এসেছে সেটি আর সেই ডাটাবেসে নেই।}

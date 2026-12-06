@@ -1730,6 +1730,7 @@ translate B MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate B SearchSetName {View %s · %s}
 translate B DBPresetReplace {Existe uma predefinição com este nome — Salvar a substitui.}
+# ====== TODO To be translated ======
 translate B DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate B DBPresetDelete {Excluir a predefinição "%s"?}
 translate B SearchResultGone {A partida de onde veio este resultado não está mais nesse banco de dados.}

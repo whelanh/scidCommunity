@@ -1710,6 +1710,7 @@ translate Z MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate Z SearchSetName {View %s · %s}
 translate Z DBPresetReplace {Seti ya awali yenye jina hili ipo - Hifadhi itaibadilisha.}
+# ====== TODO To be translated ======
 translate Z DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate Z DBPresetDelete {Ungependa kufuta "%s" iliyowekwa mapema?}
 translate Z SearchResultGone {Mchezo ambao matokeo haya yametoka kuwa haupo tena katika hifadhidata hiyo.}

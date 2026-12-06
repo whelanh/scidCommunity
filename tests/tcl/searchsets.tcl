@@ -227,7 +227,9 @@ checkEq "the second add is the source now" [lindex [::searchsets::Sources $join]
 # back - unlike one whose database has closed.
 check "removing a member says it did" [::searchsets::PruneSource $join 2 1] 1
 checkEq "the member is gone" [::searchsets::Sources $join] [list [list 1 f30]]
-checkEq "and its filter came back" $::released [list [list 2 f32]]
+# The filter the replaced source held is released when it is replaced, and the
+# one it holds now when the source leaves: f31 then f32, in that order.
+checkEq "and its filters came back" $::released [list [list 2 f31] [list 2 f32]]
 check "removing a member the set does not hold does nothing" \
     [expr {[::searchsets::PruneSource $join 2 1] == 0}] 1
 check "removing the last member closes the set" \

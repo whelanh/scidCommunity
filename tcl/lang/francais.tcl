@@ -1716,6 +1716,7 @@ translate F MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate F SearchSetName {View %s · %s}
 translate F DBPresetReplace {Un préréglage portant ce nom existe — Enregistrer le remplace.}
+# ====== TODO To be translated ======
 translate F DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate F DBPresetDelete {Supprimer le préréglage "%s" ?}
 translate F SearchResultGone {La partie dont provient ce résultat ne se trouve plus dans cette base de données.}

@@ -1745,6 +1745,7 @@ translate K MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate K SearchSetName {View %s · %s}
 translate K DBPresetReplace {Existeix un valor predefinit amb aquest nom — Desa el substitueix.}
+# ====== TODO To be translated ======
 translate K DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate K DBPresetDelete {Vols suprimir el valor predefinit "%s"?}
 translate K SearchResultGone {La partida d'on prové aquest resultat ja no és en aquesta base de dades.}

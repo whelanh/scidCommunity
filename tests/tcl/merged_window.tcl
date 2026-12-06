@@ -406,7 +406,8 @@ rename tk_messageBox _tk_messageBox_real
 proc tk_messageBox {args} { incr ::staleWarned; return ok }
 check "a row of an unchanged database is acted on" [llength [::merged::Selection $win]] 1
 set b0 [lindex [::merged::Parts [lindex $rowIds 0]] 0]
-dict set ::merged::names($win) $b0 "/somewhere/else.si4"
+# The row's database is identified by its file, not by the name it shows.
+dict set ::merged::paths($win) $b0 "/somewhere/else.si4"
 check "a row whose handle names another file is dropped" [llength [::merged::Selection $win]] 0
 check "and the reader is told" $::staleWarned 1
 rename tk_messageBox {}

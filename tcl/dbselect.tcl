@@ -25,6 +25,10 @@ namespace eval ::dbselect {
     # throw away the result on screen and compute it again.
     variable initialKeys {}
     variable requireChange 0
+    # Whether OK is a choice the next window starts from. It is for the picker a
+    # search opens; editing a view's membership is a change to that view, not a
+    # new selection.
+    variable remember 1
 }
 
 # Saved selections and the last one used. These are restored from the options
@@ -454,7 +458,7 @@ proc ::dbselect::Open {varName args} {
     variable rows
     variable selected
     array set o {-parent "" -command "" -tabs both -select "" -title "" \
-                -requirechange 0}
+                -requirechange 0 -remember 1}
     array set o $args
     if {[winfo exists $win]} { destroy $win }
 
@@ -613,6 +617,7 @@ proc ::dbselect::Open {varName args} {
     }
 
     set ::dbselect::requireChange $o(-requirechange)
+    set ::dbselect::remember $o(-remember)
     set ::dbselect::initialKeys [lsort [::dbselect::SelectedKeys]]
     ::dbselect::Redraw
     ::dbselect::RedrawSets
@@ -855,8 +860,10 @@ proc ::dbselect::Accept {} {
     }
     set selection [dict create kind databases paths $paths]
     # Picking databases means "a new set": whatever set the last search made is
-    # not what this selection refines.
-    ::dbselect::Remember $selection
+    # not what this selection refines. A membership edit is not a pick of
+    # databases to search - it changes the view - so it leaves the remembered
+    # selection alone.
+    if {$::dbselect::remember} { ::dbselect::Remember $selection }
     uplevel #0 [list set $::dbselect::targetVar $selection]
     # Read before the window is destroyed: the <Destroy> binding runs first.
     set cmd $::dbselect::afterCommand

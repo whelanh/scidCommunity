@@ -1724,6 +1724,7 @@ translate I MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate I SearchSetName {View %s · %s}
 translate I DBPresetReplace {Esiste una preimpostazione con questo nome: Salva la sostituisce.}
+# ====== TODO To be translated ======
 translate I DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate I DBPresetDelete {Eliminare la preimpostazione "%s"?}
 translate I SearchResultGone {La partita da cui proviene questo risultato non è più in quel database.}

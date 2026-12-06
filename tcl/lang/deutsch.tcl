@@ -1715,7 +1715,6 @@ translate D DBSelectSet {View}
 translate D DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
 translate D DBSelectSetClose {Close view}
-translate D DBSelectManyNewFilter {Eine Suche in mehreren Datenbanken kann nicht eine Spieleliste füllen: Wählen Sie eine Datenbank für eine neue Liste aus oder durchsuchen Sie den eigenen Filter jeder Datenbank.}
 # ====== TODO To be translated ======
 translate D MergedListTitle {Zusammengeführte Spieleliste}
 translate D MergedViewTitle {View %s}
@@ -1764,6 +1763,7 @@ translate D MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate D SearchSetName {View %s · %s}
 translate D DBPresetReplace {Es gibt eine Voreinstellung mit diesem Namen – „Speichern“ ersetzt sie.}
+# ====== TODO To be translated ======
 translate D DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate D DBPresetDelete {Voreinstellung „%s“ löschen?}
 translate D SearchResultGone {Die Partie, aus der dieses Ergebnis stammt, ist nicht mehr in dieser Datenbank.}

@@ -1751,6 +1751,7 @@ translate g MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate g SearchSetName {View %s · %s}
 translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
+# ====== TODO To be translated ======
 translate g DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate g DBPresetDelete {Изтриване на предварително зададеното „%s“?}
 translate g SearchResultGone {Партията, от която идва този резултат, вече не е в тази база данни.}

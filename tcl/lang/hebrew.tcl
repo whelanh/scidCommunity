@@ -1711,6 +1711,7 @@ translate V MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate V SearchSetName {View %s · %s}
 translate V DBPresetReplace {קיימת הגדרה קבועה מראש בשם זה - שמור מחליפה אותה.}
+# ====== TODO To be translated ======
 translate V DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate V DBPresetDelete {האם למחוק את הקביעה המוגדרת מראש "%s"?}
 translate V SearchResultGone {המשחק שממנו הגיעה התוצאה הזו כבר אינו נמצא במסד הנתונים הזה.}
