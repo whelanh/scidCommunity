@@ -151,7 +151,10 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   canvas $w.progress -height 0 -bg white -relief solid -border 1
   $w.progress create rectangle 0 0 0 0 -fill blue -outline blue -tags bar
 
-  pack [ttk::frame $w.buttons -relief sunken] -side bottom -fill x
+  # The bar scrolls when the window is narrow; a thin scrollbar below it shows
+  # that something is cut.
+  set bar [scrollPanel $w.buttons $w.buttonssb horizontal]
+  pack $w.buttons -side bottom -fill x
   pack $w.f -side top -expand 1 -fill both
 
   ttk::button $w.buttons.best -image tb_list -style Pad0.Small.TButton -command "::tree::best $baseNumber"
@@ -178,10 +181,10 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
 
   pack $w.buttons.best $w.buttons.graph $w.buttons.bStartStop $w.buttons.allgames $w.buttons.training \
       $w.buttons.annotations \
-      -side left -padx 3 -pady 2
-  pack $w.buttons.depthlabel -side left -padx "15 3" -pady 2
-  pack $w.buttons.depth -side left -padx "0 3" -pady 2
-  packbuttons right $w.buttons.close $w.buttons.stop
+      -in $bar -side left -padx 3 -pady 2
+  pack $w.buttons.depthlabel -in $bar -side left -padx "15 3" -pady 2
+  pack $w.buttons.depth -in $bar -side left -padx "0 3" -pady 2
+  packbuttons right $w.buttons.close $w.buttons.stop -in $bar
   $w.buttons.stop configure -state disabled
 
   wm minsize $w 40 5
