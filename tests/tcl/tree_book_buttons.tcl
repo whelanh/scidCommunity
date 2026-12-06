@@ -2,29 +2,31 @@
 # Copyright (C) 2026 Tommaso Bergamasco
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# tree_book_buttons.tcl -- the Tree button bar scrolls, with a thin
-# scrollbar, when the window is too small for it.
+# tree_book_buttons.tcl -- the Tree button bar and the Book side panel
+# scroll, with a thin scrollbar, when the window is too small for them.
 #
 #   xvfb-run -a ./scidCommunity tests/tcl/tree_book_buttons.tcl
 #
 # Runs through the app binary: it sources tcl/start.tcl and opens the real
-# Tree window. A window too narrow for the bar used to cut Stop, Close and
-# Plies without a sign (whelanh/scidCommunity#606). Now the bar scrolls
-# (scrollPanel in tcl/misc.tcl) and a thin scrollbar shows that something is
-# hidden.
+# Tree and Book windows. A window too small for its controls used to cut the
+# last ones without a sign: Stop, Close and Plies in the Tree, Help and Close
+# in the Book (whelanh/scidCommunity#606). Now the panel scrolls (scrollPanel
+# in tcl/misc.tcl) and a thin scrollbar shows that something is hidden.
 #
 # Each window is sized with "wm geometry" (undocked) or by shrinking the main
 # window (docked), under four themes. Checked:
 #
 #   large enough  no scrollbar; the controls in their old order; Close at the
-#                 right end of the bar.
+#                 right end of the Tree bar and at the bottom of the Book
+#                 panel.
 #   too small     the scrollbar is shown, at most 10 px thick, with a thumb
 #                 that stands out from its trough; Close starts out of view
 #                 and scrolling to the end brings it whole into view.
 #   any size      either the scrollbar is shown, or every control is whole in
 #                 view: nothing is cut without a sign.
-#   wheel         the wheel and Shift+wheel scroll the bar, and leave the
-#                 Plies spinbox under the pointer alone.
+#   wheel         the wheel scrolls the panel (in the Tree also Shift+wheel)
+#                 and leaves a combobox or spinbox under the pointer alone;
+#                 while all fits, the spinbox takes the wheel as before.
 
 set fails 0
 set checks 0
@@ -144,6 +146,7 @@ set base [sc_base current]
 set tw .treeWin$base
 set treeFrame .fdocktreeWin$base
 set treeOrder {best graph bStartStop allgames training annotations depthlabel depth stop close}
+set bookOrder {combo1 combo2 combo3 countf alpha showother help close}
 set themes {default clam sand modern-dark}
 
 foreach theme $themes {
@@ -209,6 +212,71 @@ foreach theme $themes {
     check "$theme, Tree docked, main window 800x500: Close can be scrolled into view" \
         {[inView $cv.close $cv]}
     ::tree::closeTree $base
+    settle
+
+    # ---- Book, undocked ---------------------------------------------------
+    set cv .bookWin.main
+    set sb .bookWin.mainsb
+    set bookCtl [under $cv $bookOrder]
+    ::book::open
+    settle
+    undock .fdockbookWin
+    wm geometry .fdockbookWin 300x700
+    settle
+    check "$theme, Book 700 high: no scrollbar" {![shown $sb]}
+    checkOrder "$theme, Book 700 high" y $bookCtl
+    set gap [expr {[winfo rooty $cv] + [winfo height $cv]
+                   - [winfo rooty $cv.close] - [winfo height $cv.close]}]
+    check "$theme, Book 700 high: Close at the bottom" {$gap >= 0 && $gap <= 10} "$gap px"
+
+    for {set height 640} {$height >= 160} {incr height -60} {
+        wm geometry .fdockbookWin 300x$height
+        settle
+        checkNoSilentCut "$theme, Book $height high" $cv $sb $bookCtl
+    }
+
+    wm geometry .fdockbookWin 300x160
+    settle
+    checkThinScrollbar "$theme, Book 160 high" $sb
+    check "$theme, Book 160 high: Close starts out of view" {![inView $cv.close $cv]}
+    set book2 [$cv.combo2 get]
+    set count $::book::bookCount
+    set before [firstView $cv $sb]
+    event generate $cv.combo2 <MouseWheel> -delta -120
+    update
+    check "$theme, Book 160 high: the wheel over a book chooser scrolls the panel" \
+        {[firstView $cv $sb] > $before} "$before -> [firstView $cv $sb]"
+    event generate $cv.countf.sp <MouseWheel> -delta 120
+    update
+    check "$theme, Book 160 high: the wheel leaves the choosers and the count alone" \
+        {[$cv.combo2 get] eq $book2 && $::book::bookCount == $count} \
+        "[$cv.combo2 get] count $::book::bookCount"
+    catch {$cv yview moveto 1}
+    update
+    check "$theme, Book 160 high: scrolled to the end, Close is in view" {[inView $cv.close $cv]}
+
+    wm geometry .fdockbookWin 300x700
+    settle
+    check "$theme, Book high again: no scrollbar" {![shown $sb]}
+    check "$theme, Book high again: the panel is back at its top" {[firstView $cv $sb] == 0}
+    set ::book::bookCount 1
+    event generate $cv.countf.sp <MouseWheel> -delta 120
+    update
+    check "$theme, Book high again: the count spinbox takes the wheel" \
+        {$::book::bookCount == 2} "count $::book::bookCount"
+    set ::book::bookCount $count
+    ::book::setBookCount
+    ::win::closeWindow .fdockbookWin
+    settle
+
+    # ---- Book, docked in a small main window ------------------------------
+    ::book::open
+    settle
+    dock .fdockbookWin
+    wm geometry . 800x500
+    settle
+    checkNoSilentCut "$theme, Book docked, main window 800x500" $cv $sb $bookCtl
+    ::win::closeWindow .fdockbookWin
     settle
 }
 
