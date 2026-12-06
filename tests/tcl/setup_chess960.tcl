@@ -3,10 +3,12 @@
 #
 # setup_chess960.tcl -- Chess960 position number in the Set Up Start Board dialog.
 #
-#   echo 'after 5000 {source tests/tcl/setup_chess960.tcl}; source tcl/start.tcl' > run.tcl
-#   timeout 60 xvfb-run -a ./scidCommunity run.tcl
+#   xvfb-run -a ./scidCommunity tests/tcl/setup_chess960.tcl
 #
-# Needs the running app (the dialog), so it is sourced once startup is done.
+# Needs the app (the dialog), so it boots tcl/start.tcl itself.
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+source [file join $root tcl start.tcl]
+set ::autoLoadBases {}
 
 set fails 0
 proc check {label cond} {
