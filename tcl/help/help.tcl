@@ -1129,8 +1129,10 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   opens a second window, and two results can be compared side by side; a search
   that refines a view whose window is already open raises that window instead of
   opening another. The window is titled by its own number, <i>View 7</i> — a refine
-  moves a view on to a newer result without renaming it — and where there is room
-  the label names the databases it holds after it, <i>View 7 · megabase +3</i>.
+  moves a view on to a newer result without renaming it, and views are numbered in
+  the order they open, without gaps — and where there is room the label names the
+  databases it holds after it, <i>View 7 · megabase +3</i>. A search leaves its own
+  dialog in front and opens the result behind it.
   Every search presents its result this way, whichever window ran it, so a CQL
   query moves the list exactly as a material refinement does.
   </p>
