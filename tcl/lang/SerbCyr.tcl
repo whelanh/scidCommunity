@@ -1694,15 +1694,15 @@ translate J DBSelectPicked {%s изабрано — %s није отворен}
 translate J DBSelectSearchMany {Тражим %s филтери база података.}
 translate J DBSelectFailedOpen {%s базе података нису могле да се отворе и нису претражене: %s}
 # ====== TODO To be translated ======
-translate J DBSelectSets {Views}
+translate J DBSelectSets {Погледи}
 # ====== TODO To be translated ======
-translate J DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate J DBSelectSetsHint {Приказ приказује резултат једне претраге у више база података. Поново претражите унутар њега да бисте га прецизирали.}
 # ====== TODO To be translated ======
-translate J DBSelectSet {View}
+translate J DBSelectSet {Виев}
 # ====== TODO To be translated ======
-translate J DBSelectSetUse {Search this view}
+translate J DBSelectSetUse {Претражите овај приказ}
 # ====== TODO To be translated ======
-translate J DBSelectSetClose {Close view}
+translate J DBSelectSetClose {Цлосе виев}
 # ====== TODO To be translated ======
 translate J MergedListTitle {Спојена листа игара}
 translate J MergedViewTitle {View %s}
@@ -1719,40 +1719,39 @@ translate J MergedCopyPgn {Копирајте игре као ПГН}
 # ====== TODO To be translated ======
 translate J MergedOneList {Једна листа подразумевано}
 # ====== TODO To be translated ======
-translate J MergedDatabases {Databases (%s)}
+translate J MergedDatabases {базе података (%s)}
 # ====== TODO To be translated ======
-translate J MergedPagerAuto {Auto (%s rows)}
+translate J MergedPagerAuto {аутоматски (%s редови)}
 # ====== TODO To be translated ======
-translate J MergedPagerAll {All games}
+translate J MergedPagerAll {Све игре}
 # ====== TODO To be translated ======
-translate J MergedPagerCustom {Custom… %s}
+translate J MergedPagerCustom {Прилагођено… %s}
 # ====== TODO To be translated ======
-translate J MergedPagerCustomAsk {Custom…}
+translate J MergedPagerCustomAsk {Прилагођено…}
 # ====== TODO To be translated ======
-translate J MergedPagerRows {Games per page:}
+translate J MergedPagerRows {Игре по страници:}
 # ====== TODO To be translated ======
-translate J MergedPagerPage {Page %s of %s}
+translate J MergedPagerPage {Страница %s оф %s}
 # ====== TODO To be translated ======
-translate J MergedMembersTitle {Databases}
+translate J MergedMembersTitle {Базе података}
 # ====== TODO To be translated ======
-translate J MergedMembersAdd {Add database…}
+translate J MergedMembersAdd {Додај базу података…}
 # ====== TODO To be translated ======
-translate J MergedMembersRemove {Remove}
+translate J MergedMembersRemove {Уклони}
 # ====== TODO To be translated ======
-translate J MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate J MergedNoSet {Овај приказ није резултат претраге, тако да нема базе података за уређивање.}
 # ====== TODO To be translated ======
-translate J MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate J MergedChainGone {Претраге које су омогућиле овај приказ више нису доступне, тако да база података не може да се доведе до истог резултата.}
 # ====== TODO To be translated ======
-translate J MergedReplay {Applying the searches to %s}
+translate J MergedReplay {Примена претрага на %s}
 # ====== TODO To be translated ======
-translate J MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate J MergedStaleDatabase {База података на овој листи је затворена. Претражите поново да бисте освежили листу.}
 # ====== TODO To be translated ======
-translate J MergedFlagFailed {%s of %s games could not be changed: %s}
+translate J MergedFlagFailed {%s оф %s игре нису могле да се промене: %s}
 # ====== TODO To be translated ======
-translate J SearchSetName {View %s · %s}
+translate J SearchSetName {Виев %s · %s}
 translate J DBPresetReplace {Претпоставка са овим именом постоји — Сачувај је замењује.}
-# ====== TODO To be translated ======
-translate J DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate J DBPresetHint {Претходно попуњено из изабраних база података; уредите име да бисте сачували другу унапред подешену вредност у истим базама података.}
 translate J DBPresetDelete {Избриши унапред подешену "%s"?}
 translate J SearchResultGone {Партија из које потиче овај резултат више није у тој бази података.}
 translate J FilterAnd {И (Ограничи филтер)}
@@ -1827,6 +1826,7 @@ translate J ClassifyGame {Класификујте игру}
 # Setup position:
 translate J EmptyBoard {Празна табла}
 translate J InitialBoard {Почетна табла}
+translate J Chess960Position: {Цхесс960 позиција (0-959):}
 translate J SideToMove {Страна за кретање}
 translate J MoveNumber {Помери број}
 translate J Castling {Цастлинг}

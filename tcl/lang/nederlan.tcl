@@ -1690,15 +1690,15 @@ translate N DBSelectPicked {%s geselecteerd — %s niet geopend}
 translate N DBSelectSearchMany {Zoeken in de filters van %s-databases.}
 translate N DBSelectFailedOpen {%s database(s) konden niet worden geopend en werden niet doorzocht: %s}
 # ====== TODO To be translated ======
-translate N DBSelectSets {Views}
+translate N DBSelectSets {Bekeken}
 # ====== TODO To be translated ======
-translate N DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate N DBSelectSetsHint {Een weergave toont het resultaat van één zoekopdracht over verschillende databases. Zoek er opnieuw in om het te verfijnen.}
 # ====== TODO To be translated ======
-translate N DBSelectSet {View}
+translate N DBSelectSet {Weergave}
 # ====== TODO To be translated ======
-translate N DBSelectSetUse {Search this view}
+translate N DBSelectSetUse {Doorzoek deze weergave}
 # ====== TODO To be translated ======
-translate N DBSelectSetClose {Close view}
+translate N DBSelectSetClose {Weergave dichtbij}
 # ====== TODO To be translated ======
 translate N MergedListTitle {Samengevoegde spellijst}
 translate N MergedViewTitle {View %s}
@@ -1717,38 +1717,37 @@ translate N MergedOneList {Standaard één lijst}
 # ====== TODO To be translated ======
 translate N MergedDatabases {Databases (%s)}
 # ====== TODO To be translated ======
-translate N MergedPagerAuto {Auto (%s rows)}
+translate N MergedPagerAuto {Automatisch (%s rijen)}
 # ====== TODO To be translated ======
-translate N MergedPagerAll {All games}
+translate N MergedPagerAll {Alle spellen}
 # ====== TODO To be translated ======
-translate N MergedPagerCustom {Custom… %s}
+translate N MergedPagerCustom {Aangepast... %s}
 # ====== TODO To be translated ======
-translate N MergedPagerCustomAsk {Custom…}
+translate N MergedPagerCustomAsk {Aangepast…}
 # ====== TODO To be translated ======
-translate N MergedPagerRows {Games per page:}
+translate N MergedPagerRows {Spellen per pagina:}
 # ====== TODO To be translated ======
-translate N MergedPagerPage {Page %s of %s}
+translate N MergedPagerPage {Pagina %s van %s}
 # ====== TODO To be translated ======
 translate N MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
-translate N MergedMembersAdd {Add database…}
+translate N MergedMembersAdd {Database toevoegen…}
 # ====== TODO To be translated ======
-translate N MergedMembersRemove {Remove}
+translate N MergedMembersRemove {Verwijderen}
 # ====== TODO To be translated ======
-translate N MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate N MergedNoSet {Deze weergave is niet het resultaat van een zoekopdracht en hoeft dus geen databases te bewerken.}
 # ====== TODO To be translated ======
-translate N MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate N MergedChainGone {De zoekopdrachten die deze weergave hebben opgeleverd, zijn niet meer beschikbaar, dus een database kan niet tot hetzelfde resultaat worden gebracht.}
 # ====== TODO To be translated ======
-translate N MergedReplay {Applying the searches to %s}
+translate N MergedReplay {De zoekopdrachten toepassen op %s}
 # ====== TODO To be translated ======
-translate N MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate N MergedStaleDatabase {Een database in deze lijst is gesloten. Zoek opnieuw om de lijst te vernieuwen.}
 # ====== TODO To be translated ======
-translate N MergedFlagFailed {%s of %s games could not be changed: %s}
+translate N MergedFlagFailed {%s van %s games konden niet worden gewijzigd: %s}
 # ====== TODO To be translated ======
-translate N SearchSetName {View %s · %s}
+translate N SearchSetName {Bekijk %s · %s}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
-# ====== TODO To be translated ======
-translate N DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde databases op te slaan.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}
 translate N SearchResultGone {De partij waar dit resultaat vandaan komt, staat niet meer in die database.}
 translate N FilterAnd {AND (Selectie beperken)}
@@ -1823,6 +1822,7 @@ translate N ClassifyGame {Partij classificeren}
 # Setup position:
 translate N EmptyBoard {Bord leegmaken}
 translate N InitialBoard {Beginstelling}
+translate N Chess960Position: {Schaak960-positie (0-959):}
 translate N SideToMove {Aan zet:}
 translate N MoveNumber {Zetnummer}
 translate N Castling {Rokade}

@@ -1694,15 +1694,15 @@ translate g DBSelectPicked {%s избран — %s не е отворен}
 translate g DBSelectSearchMany {Търсене във филтрите на %s бази данни.}
 translate g DBSelectFailedOpen {%s база данни не можаха да бъдат отворени и не бяха търсени: %s}
 # ====== TODO To be translated ======
-translate g DBSelectSets {Views}
+translate g DBSelectSets {Изгледи}
 # ====== TODO To be translated ======
-translate g DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate g DBSelectSetsHint {Един изглед показва резултат от едно търсене в няколко бази данни. Потърсете отново в него, за да го прецизирате.}
 # ====== TODO To be translated ======
-translate g DBSelectSet {View}
+translate g DBSelectSet {Преглед}
 # ====== TODO To be translated ======
-translate g DBSelectSetUse {Search this view}
+translate g DBSelectSetUse {Търсене в този изглед}
 # ====== TODO To be translated ======
-translate g DBSelectSetClose {Close view}
+translate g DBSelectSetClose {Изглед отблизо}
 # ====== TODO To be translated ======
 translate g MergedListTitle {Обединен списък с игри}
 translate g MergedViewTitle {View %s}
@@ -1719,40 +1719,39 @@ translate g MergedCopyPgn {Копирайте игри като PGN}
 # ====== TODO To be translated ======
 translate g MergedOneList {Един списък по подразбиране}
 # ====== TODO To be translated ======
-translate g MergedDatabases {Databases (%s)}
+translate g MergedDatabases {Бази данни (%s)}
 # ====== TODO To be translated ======
-translate g MergedPagerAuto {Auto (%s rows)}
+translate g MergedPagerAuto {Автоматично (%s редове)}
 # ====== TODO To be translated ======
-translate g MergedPagerAll {All games}
+translate g MergedPagerAll {Всички игри}
 # ====== TODO To be translated ======
-translate g MergedPagerCustom {Custom… %s}
+translate g MergedPagerCustom {По избор… %s}
 # ====== TODO To be translated ======
-translate g MergedPagerCustomAsk {Custom…}
+translate g MergedPagerCustomAsk {Персонализирано...}
 # ====== TODO To be translated ======
-translate g MergedPagerRows {Games per page:}
+translate g MergedPagerRows {Игри на страница:}
 # ====== TODO To be translated ======
-translate g MergedPagerPage {Page %s of %s}
+translate g MergedPagerPage {Страница %s от %s}
 # ====== TODO To be translated ======
-translate g MergedMembersTitle {Databases}
+translate g MergedMembersTitle {Бази данни}
 # ====== TODO To be translated ======
-translate g MergedMembersAdd {Add database…}
+translate g MergedMembersAdd {Добавяне на база данни...}
 # ====== TODO To be translated ======
-translate g MergedMembersRemove {Remove}
+translate g MergedMembersRemove {Премахнете}
 # ====== TODO To be translated ======
-translate g MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate g MergedNoSet {Този изглед не е резултат от търсене, така че няма бази данни за редактиране.}
 # ====== TODO To be translated ======
-translate g MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate g MergedChainGone {Търсенията, които направиха този изглед, вече не са налични, така че база данни не може да бъде доведена до същия резултат.}
 # ====== TODO To be translated ======
-translate g MergedReplay {Applying the searches to %s}
+translate g MergedReplay {Прилагане на търсенията към %s}
 # ====== TODO To be translated ======
-translate g MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate g MergedStaleDatabase {База данни в този списък беше затворена. Потърсете отново, за да опресните списъка.}
 # ====== TODO To be translated ======
-translate g MergedFlagFailed {%s of %s games could not be changed: %s}
+translate g MergedFlagFailed {%s от %s игри не можаха да бъдат променени: %s}
 # ====== TODO To be translated ======
-translate g SearchSetName {View %s · %s}
+translate g SearchSetName {Преглед на %s · %s}
 translate g DBPresetReplace {Предварителна настройка с това име съществува — Запазването я замества.}
-# ====== TODO To be translated ======
-translate g DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate g DBPresetHint {Предварително попълнени от избраните бази данни; редактирайте името, за да запазите втора предварителна настройка върху същите бази данни.}
 translate g DBPresetDelete {Изтриване на предварително зададеното „%s“?}
 translate g SearchResultGone {Партията, от която идва този резултат, вече не е в тази база данни.}
 translate g FilterAnd {И (ограничен филтър)}
@@ -1827,6 +1826,7 @@ translate g ClassifyGame {Игра за класифициране}
 # Setup position:
 translate g EmptyBoard {Празна дъска}
 translate g InitialBoard {Първоначална дъска}
+translate g Chess960Position: {Позиция Chess960 (0-959):}
 translate g SideToMove {Страна за движение}
 translate g MoveNumber {Преместване на номер}
 translate g Castling {Рокада}

@@ -1673,15 +1673,15 @@ translate B DBSelectPicked {%s selecionado — %s não aberto}
 translate B DBSelectSearchMany {Pesquisando filtros de bancos de dados %s.}
 translate B DBSelectFailedOpen {%s banco(s) de dados não puderam ser abertos e não foram pesquisados: %s}
 # ====== TODO To be translated ======
-translate B DBSelectSets {Views}
+translate B DBSelectSets {Visualizações}
 # ====== TODO To be translated ======
-translate B DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate B DBSelectSetsHint {Uma visualização mostra o resultado de uma pesquisa em vários bancos de dados. Pesquise novamente dentro dele para refiná-lo.}
 # ====== TODO To be translated ======
-translate B DBSelectSet {View}
+translate B DBSelectSet {Visualizar}
 # ====== TODO To be translated ======
-translate B DBSelectSetUse {Search this view}
+translate B DBSelectSetUse {Pesquisar esta visualização}
 # ====== TODO To be translated ======
-translate B DBSelectSetClose {Close view}
+translate B DBSelectSetClose {Fechar visualização}
 # ====== TODO To be translated ======
 translate B MergedListTitle {Lista de jogos mesclada}
 translate B MergedViewTitle {View %s}
@@ -1698,40 +1698,39 @@ translate B MergedCopyPgn {Copiar jogos como PGN}
 # ====== TODO To be translated ======
 translate B MergedOneList {Uma lista por padrão}
 # ====== TODO To be translated ======
-translate B MergedDatabases {Databases (%s)}
+translate B MergedDatabases {Bancos de dados (%s)}
 # ====== TODO To be translated ======
-translate B MergedPagerAuto {Auto (%s rows)}
+translate B MergedPagerAuto {Automático (%s linhas)}
 # ====== TODO To be translated ======
-translate B MergedPagerAll {All games}
+translate B MergedPagerAll {Todos os jogos}
 # ====== TODO To be translated ======
-translate B MergedPagerCustom {Custom… %s}
+translate B MergedPagerCustom {Personalizado… %s}
 # ====== TODO To be translated ======
-translate B MergedPagerCustomAsk {Custom…}
+translate B MergedPagerCustomAsk {Personalizado…}
 # ====== TODO To be translated ======
-translate B MergedPagerRows {Games per page:}
+translate B MergedPagerRows {Jogos por página:}
 # ====== TODO To be translated ======
-translate B MergedPagerPage {Page %s of %s}
+translate B MergedPagerPage {Página %s de %s}
 # ====== TODO To be translated ======
-translate B MergedMembersTitle {Databases}
+translate B MergedMembersTitle {Bancos de dados}
 # ====== TODO To be translated ======
-translate B MergedMembersAdd {Add database…}
+translate B MergedMembersAdd {Adicionar banco de dados…}
 # ====== TODO To be translated ======
-translate B MergedMembersRemove {Remove}
+translate B MergedMembersRemove {Remover}
 # ====== TODO To be translated ======
-translate B MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate B MergedNoSet {Esta visualização não é o resultado de uma pesquisa, portanto não possui bancos de dados para editar.}
 # ====== TODO To be translated ======
-translate B MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate B MergedChainGone {As pesquisas que geraram essa visualização não estão mais disponíveis, portanto, um banco de dados não pode chegar ao mesmo resultado.}
 # ====== TODO To be translated ======
-translate B MergedReplay {Applying the searches to %s}
+translate B MergedReplay {Aplicando as pesquisas a %s}
 # ====== TODO To be translated ======
-translate B MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate B MergedStaleDatabase {Um banco de dados nesta lista foi fechado. Pesquise novamente para atualizar a lista.}
 # ====== TODO To be translated ======
-translate B MergedFlagFailed {%s of %s games could not be changed: %s}
+translate B MergedFlagFailed {%s de %s jogos não puderam ser alterados: %s}
 # ====== TODO To be translated ======
-translate B SearchSetName {View %s · %s}
+translate B SearchSetName {Ver %s · %s}
 translate B DBPresetReplace {Existe uma predefinição com este nome — Salvar a substitui.}
-# ====== TODO To be translated ======
-translate B DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate B DBPresetHint {Pré-preenchido a partir dos bancos de dados selecionados; edite o nome para salvar uma segunda predefinição nos mesmos bancos de dados.}
 translate B DBPresetDelete {Excluir a predefinição "%s"?}
 translate B SearchResultGone {A partida de onde veio este resultado não está mais nesse banco de dados.}
 translate B FilterAnd {E (Filtro restrito)}
@@ -1806,6 +1805,7 @@ translate B ClassifyGame {Classificar Jogo}
 # Setup position:
 translate B EmptyBoard {Tabuleiro vazio}
 translate B InitialBoard {Tabuleiro Inicial}
+translate B Chess960Position: {Posição Xadrez960 (0-959):}
 translate B SideToMove {Lado que move}
 translate B MoveNumber {N.º do Movimento}
 translate B Castling {Roque}

@@ -206,8 +206,8 @@ translate P EpdStripOpcodes {Usuń kody operacyjne...}
 translate P EpdAnnotateTime {Sekund na pozycję}
 translate P EpdCountBestMoves {Zlicz najlepsze posunięcia}
 translate P EpdSaveLog {Zapisz wyniki do pliku}
-# Analiza EPD bez interfejsu graficznego: tekst statusu i przyczyny zgłaszane przez sesję.
-# Ciągi EpdEngine* to fragmenty wyświetlane po znajdującym się nad nimi "%s".
+# EPD headless analysis: status text and the reasons the session reports.
+# The EpdEngine* strings are fragments shown after the "%s" above them.
 translate P EpdAnalysisTitle {Analiza EPD}
 translate P EpdAnalysisRunning {Inna analiza EPD jest już uruchomiona.}
 translate P EpdAnalysisMinTime {Czas analizy musi wynosić co najmniej 1 sekundę.}
@@ -389,7 +389,7 @@ translate P OptionsThemeOmarchy {Użyj motywu Omarchy}
 menuText P OptionsSave "Zapisz opcje" 0 "Zapisz wszystkie ustawienia do pliku $::optionsFile"
 menuText P OptionsAutoSave "Zapisz opcje przy zamykaniu" 0 \
   {Automatycznie zapisuj wszystkie opcje przy zamykaniu Scid}
-  
+
 # Help menu:
 menuText P Help "Pomoc" 0
 menuText P HelpContents "Spis treści" 0 {Pokaż stronę ze spisem treści pomocy}
@@ -415,7 +415,7 @@ translate P UpdateDownloadFailed "Nie udało się pobrać aktualizacji. Spróbuj
 
 # Toolbar tooltips:
  menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
- 
+
 # Game info box popup menu:
  menuText P GInfoHideNext "Ukryj następne posunięcie" 0
 menuText P GInfoMaterial "Pokaż wartości materialne" 0
@@ -1699,15 +1699,15 @@ translate P DBSelectPicked {Wybrano %s — %s nieotwartych}
 translate P DBSelectSearchMany {Wyszukiwanie w filtrach %s baz danych.}
 translate P DBSelectFailedOpen {Nie udało się otworzyć %s baz danych i nie zostały one przeszukane: %s}
 # ====== TODO To be translated ======
-translate P DBSelectSets {Views}
+translate P DBSelectSets {Widoki}
 # ====== TODO To be translated ======
-translate P DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate P DBSelectSetsHint {Widok przedstawia wynik jednego wyszukiwania w kilku bazach danych. Wyszukaj w nim ponownie, aby go udoskonalić.}
 # ====== TODO To be translated ======
-translate P DBSelectSet {View}
+translate P DBSelectSet {Pogląd}
 # ====== TODO To be translated ======
-translate P DBSelectSetUse {Search this view}
+translate P DBSelectSetUse {Wyszukaj ten widok}
 # ====== TODO To be translated ======
-translate P DBSelectSetClose {Close view}
+translate P DBSelectSetClose {Zamknij widok}
 # ====== TODO To be translated ======
 translate P MergedListTitle {Połączona lista partii}
 translate P MergedViewTitle {View %s}
@@ -1716,37 +1716,48 @@ translate P MergedPrev {Poprzednia strona}
 # ====== TODO To be translated ======
 translate P MergedNext {Następna strona}
 # ====== TODO To be translated ======
-translate P MergedStatus {%s baz danych, %s partii; wyświetlane: %s}
+translate P MergedStatus {%s baza danych, %s część; wyświetlane: %s}
 # ====== TODO To be translated ======
 translate P Number {Numer}
 # ====== TODO To be translated ======
-translate P MergedCopyPgn {Kopiuj partie jako PGN}
+translate P MergedCopyPgn {Kopiuj partię jako PGN}
 # ====== TODO To be translated ======
 translate P MergedOneList {Domyślnie jedna lista}
-translate P DBPresetReplace {Istnieje już zapisane wyszukiwanie o tej nazwie — zapisanie zastąpi je.}
 # ====== TODO To be translated ======
-translate P DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
-translate P DBPresetDelete {Usunąć zapisane wyszukiwanie „%s”?}
+translate P MergedDatabases {Bazy danych (%s)}
 # ====== TODO To be translated ======
-translate P MergedDatabases {Databases (%s)}
 translate P MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
 translate P MergedPagerAll {All games}
+# ====== TODO To be translated ======
 translate P MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
 translate P MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
 translate P MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
 translate P MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
 translate P MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
 translate P MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
 translate P MergedMembersRemove {Remove}
-translate P MergedMembersNone {Every open database is already in this view.}
-translate P MergedMembersPick {Add which database?}
-translate P MergedMemberGames {%s games}
+# ====== TODO To be translated ======
 translate P MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
 translate P MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
 translate P MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
 translate P MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
 translate P MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
 translate P SearchSetName {View %s · %s}
+translate P DBPresetReplace {Istnieje już zapisane wyszukiwanie o tej nazwie — zapisanie zastąpi je.}
+translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; edytuj nazwę, aby zapisać drugie ustawienie wstępne w tych samych bazach danych.}
+translate P DBPresetDelete {Usunąć zapisane wyszukiwanie „%s”?}
 translate P SearchResultGone {Partia, z której pochodzi ten wynik, nie znajduje się już w tej bazie danych.}
 translate P FilterAnd {I (Ogranicz filtr)}
 translate P FilterOr {LUB (Dodaj do filtra)}
@@ -1820,6 +1831,7 @@ translate P ClassifyGame {Przypisz kod ECO partii}
 # Setup position:
 translate P EmptyBoard {Pusta szachownica}
 translate P InitialBoard {Pozycja początkowa}
+translate P Chess960Position: {Pozycja szachowa 960 (0-959):}
 translate P SideToMove {Strona na posunięciu}
 translate P MoveNumber {Nr posunięcia}
 translate P Castling {Roszada}
@@ -2678,9 +2690,7 @@ translate P CQLUnreadableGames {Nie udało się odczytać %d partii}
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate P NagLimitReached {To posunięcie ma już maksymalną liczbę symboli komentarza.}
 }
-# end of polish.tcl
-
-
+# end of english.tcl
 
 
 ############################################################

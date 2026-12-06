@@ -1694,15 +1694,15 @@ translate A DBSelectPicked {%s が選択されました — %s は開いてい�
 translate A DBSelectSearchMany {%s データベースのフィルターを検索しています。}
 translate A DBSelectFailedOpen {%s データベースを開けなかったため、検索できませんでした: %s}
 # ====== TODO To be translated ======
-translate A DBSelectSets {Views}
+translate A DBSelectSets {ビュー}
 # ====== TODO To be translated ======
-translate A DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate A DBSelectSetsHint {ビューには、複数のデータベースにわたる 1 つの検索結果が表示されます。その中を再度検索して絞り込みます。}
 # ====== TODO To be translated ======
-translate A DBSelectSet {View}
+translate A DBSelectSet {ビュー}
 # ====== TODO To be translated ======
-translate A DBSelectSetUse {Search this view}
+translate A DBSelectSetUse {このビューを検索}
 # ====== TODO To be translated ======
-translate A DBSelectSetClose {Close view}
+translate A DBSelectSetClose {ビューを閉じる}
 # ====== TODO To be translated ======
 translate A MergedListTitle {統合されたゲームリスト}
 translate A MergedViewTitle {View %s}
@@ -1719,40 +1719,39 @@ translate A MergedCopyPgn {ゲームをPGNとしてコピーする}
 # ====== TODO To be translated ======
 translate A MergedOneList {大丈夫で 1 つのリスト}
 # ====== TODO To be translated ======
-translate A MergedDatabases {Databases (%s)}
+translate A MergedDatabases {データベース (%s)}
 # ====== TODO To be translated ======
-translate A MergedPagerAuto {Auto (%s rows)}
+translate A MergedPagerAuto {自動 (%s 行)}
 # ====== TODO To be translated ======
-translate A MergedPagerAll {All games}
+translate A MergedPagerAll {すべてのゲーム}
 # ====== TODO To be translated ======
-translate A MergedPagerCustom {Custom… %s}
+translate A MergedPagerCustom {カスタム… %s}
 # ====== TODO To be translated ======
-translate A MergedPagerCustomAsk {Custom…}
+translate A MergedPagerCustomAsk {カスタム…}
 # ====== TODO To be translated ======
-translate A MergedPagerRows {Games per page:}
+translate A MergedPagerRows {ページごとのゲーム:}
 # ====== TODO To be translated ======
-translate A MergedPagerPage {Page %s of %s}
+translate A MergedPagerPage {ページ %s/%s}
 # ====== TODO To be translated ======
-translate A MergedMembersTitle {Databases}
+translate A MergedMembersTitle {データベース}
 # ====== TODO To be translated ======
-translate A MergedMembersAdd {Add database…}
+translate A MergedMembersAdd {データベースを追加…}
 # ====== TODO To be translated ======
-translate A MergedMembersRemove {Remove}
+translate A MergedMembersRemove {取り除く}
 # ====== TODO To be translated ======
-translate A MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate A MergedNoSet {このビューは検索の結果ではないため、編集するデータベースはありません。}
 # ====== TODO To be translated ======
-translate A MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate A MergedChainGone {このビューを作成した検索は利用できなくなったため、データベースで同じ結果を得ることができません。}
 # ====== TODO To be translated ======
-translate A MergedReplay {Applying the searches to %s}
+translate A MergedReplay {検索を %s に適用する}
 # ====== TODO To be translated ======
-translate A MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate A MergedStaleDatabase {このリストのデータベースは閉じられました。再度検索してリストを更新します。}
 # ====== TODO To be translated ======
-translate A MergedFlagFailed {%s of %s games could not be changed: %s}
+translate A MergedFlagFailed {%s の %s ゲームを変更できませんでした: %s}
 # ====== TODO To be translated ======
-translate A SearchSetName {View %s · %s}
+translate A SearchSetName {%s · %s を表示します}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
-# ====== TODO To be translated ======
-translate A DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate A DBPresetHint {選択したデータベースから事前に入力されます。名前を編集して、同じデータベース上に 2 番目のプリセットを保存します。}
 translate A DBPresetDelete {プリセット「%s」を削除しますか?}
 translate A SearchResultGone {この結果の元になった対局は、そのデータベースにもうありません。}
 translate A FilterAnd {AND (制限フィルター)}
@@ -1827,6 +1826,7 @@ translate A ClassifyGame {ゲームの分類}
 # Setup position:
 translate A EmptyBoard {空のボード}
 translate A InitialBoard {初期ボード}
+translate A Chess960Position: {Chess960 ポジション (0-959):}
 translate A SideToMove {移動する側}
 translate A MoveNumber {移動番号}
 translate A Castling {キャスリング}

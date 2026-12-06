@@ -1653,15 +1653,15 @@ translate b DBSelectPicked {%s নির্বাচিত — %s খোলা �
 translate b DBSelectSearchMany {%s ডেটাবেসের ফিল্টার অনুসন্ধান করা হচ্ছে।}
 translate b DBSelectFailedOpen {%s ডেটাবেস(গুলি) খোলা যায়নি এবং অনুসন্ধান করা হয়নি: %s}
 # ====== TODO To be translated ======
-translate b DBSelectSets {Views}
+translate b DBSelectSets {ভিউ}
 # ====== TODO To be translated ======
-translate b DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate b DBSelectSetsHint {একটি ভিউ বিভিন্ন ডাটাবেসের উপর একটি অনুসন্ধানের ফলাফল দেখায়। এটি পরিমার্জিত করার জন্য এটির ভিতরে আবার অনুসন্ধান করুন।}
 # ====== TODO To be translated ======
-translate b DBSelectSet {View}
+translate b DBSelectSet {দেখুন}
 # ====== TODO To be translated ======
-translate b DBSelectSetUse {Search this view}
+translate b DBSelectSetUse {এই দৃশ্য অনুসন্ধান করুন}
 # ====== TODO To be translated ======
-translate b DBSelectSetClose {Close view}
+translate b DBSelectSetClose {ক্লোজ ভিউ}
 # ====== TODO To be translated ======
 translate b MergedListTitle {একত্রিত খেলা}
 translate b MergedViewTitle {View %s}
@@ -1678,40 +1678,39 @@ translate b MergedCopyPgn {PGN হিসাবে গেম কপি করু�
 # ====== TODO To be translated ======
 translate b MergedOneList {ডিফল্ট একটি তালিকা}
 # ====== TODO To be translated ======
-translate b MergedDatabases {Databases (%s)}
+translate b MergedDatabases {ডাটাবেস (%s)}
 # ====== TODO To be translated ======
-translate b MergedPagerAuto {Auto (%s rows)}
+translate b MergedPagerAuto {স্বয়ংক্রিয় (%s সারি)}
 # ====== TODO To be translated ======
-translate b MergedPagerAll {All games}
+translate b MergedPagerAll {সব খেলা}
 # ====== TODO To be translated ======
-translate b MergedPagerCustom {Custom… %s}
+translate b MergedPagerCustom {কাস্টম... %s}
 # ====== TODO To be translated ======
-translate b MergedPagerCustomAsk {Custom…}
+translate b MergedPagerCustomAsk {কাস্টম…}
 # ====== TODO To be translated ======
-translate b MergedPagerRows {Games per page:}
+translate b MergedPagerRows {প্রতি পৃষ্ঠায় গেম:}
 # ====== TODO To be translated ======
-translate b MergedPagerPage {Page %s of %s}
+translate b MergedPagerPage {পাতা %s এর %s}
 # ====== TODO To be translated ======
-translate b MergedMembersTitle {Databases}
+translate b MergedMembersTitle {ডাটাবেস}
 # ====== TODO To be translated ======
-translate b MergedMembersAdd {Add database…}
+translate b MergedMembersAdd {ডাটাবেস যোগ করুন...}
 # ====== TODO To be translated ======
-translate b MergedMembersRemove {Remove}
+translate b MergedMembersRemove {সরান}
 # ====== TODO To be translated ======
-translate b MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate b MergedNoSet {এই দৃশ্যটি অনুসন্ধানের ফলাফল নয়, তাই এটি সম্পাদনা করার জন্য কোন ডেটাবেস নেই৷}
 # ====== TODO To be translated ======
-translate b MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate b MergedChainGone {এই দৃশ্য তৈরি করা অনুসন্ধানগুলি আর উপলব্ধ নেই, তাই একটি ডাটাবেস একই ফলাফলে আনা যাবে না।}
 # ====== TODO To be translated ======
-translate b MergedReplay {Applying the searches to %s}
+translate b MergedReplay {অনুসন্ধানগুলি %s এ প্রয়োগ করা হচ্ছে}
 # ====== TODO To be translated ======
-translate b MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate b MergedStaleDatabase {এই তালিকার একটি ডাটাবেস বন্ধ করা হয়েছে। তালিকা রিফ্রেশ করতে আবার অনুসন্ধান করুন.}
 # ====== TODO To be translated ======
-translate b MergedFlagFailed {%s of %s games could not be changed: %s}
+translate b MergedFlagFailed {%s এর %s গেম পরিবর্তন করা যাবে না: %s}
 # ====== TODO To be translated ======
-translate b SearchSetName {View %s · %s}
+translate b SearchSetName {দেখুন %s · %s}
 translate b DBPresetReplace {এই নামের একটি প্রিসেট বিদ্যমান — সংরক্ষণ এটি প্রতিস্থাপন করে।}
-# ====== TODO To be translated ======
-translate b DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate b DBPresetHint {নির্বাচিত ডাটাবেস থেকে প্রিফিল করা হয়েছে; একই ডাটাবেসের উপর দ্বিতীয় প্রিসেট সংরক্ষণ করতে নাম সম্পাদনা করুন।}
 translate b DBPresetDelete {প্রিসেট "%s" মুছবেন?}
 translate b SearchResultGone {যে গেম থেকে এই ফলাফল এসেছে সেটি আর সেই ডাটাবেসে নেই।}
 translate b FilterAnd {এবং (ফিল্টার সীমাবদ্ধ)}
@@ -1786,6 +1785,7 @@ translate b ClassifyGame {খেলা শ্রেণীবদ্ধ করু�
 # Setup position:
 translate b EmptyBoard {খালি বোর্ড}
 translate b InitialBoard {প্রাথমিক বোর্ড}
+translate b Chess960Position: {দাবা 960 অবস্থান (0-959):}
 translate b SideToMove {পাশ সরানো}
 translate b MoveNumber {নম্বর সরান}
 translate b Castling {কাসলিং}

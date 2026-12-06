@@ -1719,15 +1719,15 @@ translate S DBSelectPicked {%s seleccionado — %s no abierto}
 translate S DBSelectSearchMany {Buscando filtros de bases de datos %s.}
 translate S DBSelectFailedOpen {%s bases de datos no se pudieron abrir y no se buscaron: %s}
 # ====== TODO To be translated ======
-translate S DBSelectSets {Views}
+translate S DBSelectSets {Vistas}
 # ====== TODO To be translated ======
-translate S DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate S DBSelectSetsHint {Una vista muestra el resultado de una búsqueda en varias bases de datos. Busque nuevamente en su interior para refinarlo.}
 # ====== TODO To be translated ======
-translate S DBSelectSet {View}
+translate S DBSelectSet {Vista}
 # ====== TODO To be translated ======
-translate S DBSelectSetUse {Search this view}
+translate S DBSelectSetUse {Buscar esta vista}
 # ====== TODO To be translated ======
-translate S DBSelectSetClose {Close view}
+translate S DBSelectSetClose {Cerrar vista}
 # ====== TODO To be translated ======
 translate S MergedListTitle {Lista de juegos fusionados}
 translate S MergedViewTitle {View %s}
@@ -1744,40 +1744,39 @@ translate S MergedCopyPgn {Copiar juegos como PGN}
 # ====== TODO To be translated ======
 translate S MergedOneList {Una lista por defecto}
 # ====== TODO To be translated ======
-translate S MergedDatabases {Databases (%s)}
+translate S MergedDatabases {Bases de datos (%s)}
 # ====== TODO To be translated ======
-translate S MergedPagerAuto {Auto (%s rows)}
+translate S MergedPagerAuto {Auto (%s filas)}
 # ====== TODO To be translated ======
-translate S MergedPagerAll {All games}
+translate S MergedPagerAll {Todos los juegos}
 # ====== TODO To be translated ======
-translate S MergedPagerCustom {Custom… %s}
+translate S MergedPagerCustom {Personalizado… %s}
 # ====== TODO To be translated ======
-translate S MergedPagerCustomAsk {Custom…}
+translate S MergedPagerCustomAsk {Costumbre…}
 # ====== TODO To be translated ======
-translate S MergedPagerRows {Games per page:}
+translate S MergedPagerRows {Juegos por página:}
 # ====== TODO To be translated ======
-translate S MergedPagerPage {Page %s of %s}
+translate S MergedPagerPage {Página %s de %s}
 # ====== TODO To be translated ======
-translate S MergedMembersTitle {Databases}
+translate S MergedMembersTitle {Bases de datos}
 # ====== TODO To be translated ======
-translate S MergedMembersAdd {Add database…}
+translate S MergedMembersAdd {Agregar base de datos…}
 # ====== TODO To be translated ======
-translate S MergedMembersRemove {Remove}
+translate S MergedMembersRemove {Eliminar}
 # ====== TODO To be translated ======
-translate S MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate S MergedNoSet {Esta vista no es el resultado de una búsqueda, por lo que no tiene bases de datos para editar.}
 # ====== TODO To be translated ======
-translate S MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate S MergedChainGone {Las búsquedas que realizaron esta vista ya no están disponibles, por lo que una base de datos no puede obtener el mismo resultado.}
 # ====== TODO To be translated ======
-translate S MergedReplay {Applying the searches to %s}
+translate S MergedReplay {Aplicando las búsquedas a %s}
 # ====== TODO To be translated ======
-translate S MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate S MergedStaleDatabase {Se cerró una base de datos en esta lista. Busque nuevamente para actualizar la lista.}
 # ====== TODO To be translated ======
-translate S MergedFlagFailed {%s of %s games could not be changed: %s}
+translate S MergedFlagFailed {%s de %s juegos no se pudo cambiar: %s}
 # ====== TODO To be translated ======
-translate S SearchSetName {View %s · %s}
+translate S SearchSetName {Ver %s · %s}
 translate S DBPresetReplace {Existe un ajuste preestablecido con este nombre; Guardar lo reemplaza.}
-# ====== TODO To be translated ======
-translate S DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate S DBPresetHint {Precargado de las bases de datos seleccionadas; edite el nombre para guardar un segundo ajuste preestablecido en las mismas bases de datos.}
 translate S DBPresetDelete {¿Eliminar el preajuste "%s"?}
 translate S SearchResultGone {La partida de la que procede este resultado ya no está en esa base de datos.}
 translate S FilterAnd {Y (Restringir filtro)}
@@ -1852,6 +1851,7 @@ translate S ClassifyGame {Clasificar partida}
 # Setup position:
 translate S EmptyBoard {Tablero vacío}
 translate S InitialBoard {Tablero inicial}
+translate S Chess960Position: {Posición Ajedrez960 (0-959):}
 translate S SideToMove {Lado que mueve}
 translate S MoveNumber {Movimiento número}
 translate S Castling {Enroque}

@@ -1667,15 +1667,15 @@ translate R DBSelectPicked {%s выбран — %s не открыт}
 translate R DBSelectSearchMany {Поиск по фильтрам баз данных %s.}
 translate R DBSelectFailedOpen {%s база данных не может быть открыта и не выполняется поиск: %s}
 # ====== TODO To be translated ======
-translate R DBSelectSets {Views}
+translate R DBSelectSets {Просмотры}
 # ====== TODO To be translated ======
-translate R DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate R DBSelectSetsHint {Представление показывает результаты одного поиска по нескольким базам данных. Снова выполните поиск внутри него, чтобы уточнить его.}
 # ====== TODO To be translated ======
-translate R DBSelectSet {View}
+translate R DBSelectSet {Вид}
 # ====== TODO To be translated ======
-translate R DBSelectSetUse {Search this view}
+translate R DBSelectSetUse {Искать это представление}
 # ====== TODO To be translated ======
-translate R DBSelectSetClose {Close view}
+translate R DBSelectSetClose {Закрыть вид}
 # ====== TODO To be translated ======
 translate R MergedListTitle {Единый список игр}
 translate R MergedViewTitle {View %s}
@@ -1692,40 +1692,39 @@ translate R MergedCopyPgn {Копирование игр в формате PGN}
 # ====== TODO To be translated ======
 translate R MergedOneList {Один список по умолчанию}
 # ====== TODO To be translated ======
-translate R MergedDatabases {Databases (%s)}
+translate R MergedDatabases {Базы данных (%s)}
 # ====== TODO To be translated ======
-translate R MergedPagerAuto {Auto (%s rows)}
+translate R MergedPagerAuto {Авто (%s строк)}
 # ====== TODO To be translated ======
-translate R MergedPagerAll {All games}
+translate R MergedPagerAll {Все игры}
 # ====== TODO To be translated ======
-translate R MergedPagerCustom {Custom… %s}
+translate R MergedPagerCustom {Пользовательский… %s}
 # ====== TODO To be translated ======
-translate R MergedPagerCustomAsk {Custom…}
+translate R MergedPagerCustomAsk {Обычай…}
 # ====== TODO To be translated ======
-translate R MergedPagerRows {Games per page:}
+translate R MergedPagerRows {Игр на странице:}
 # ====== TODO To be translated ======
-translate R MergedPagerPage {Page %s of %s}
+translate R MergedPagerPage {Страница %s из %s}
 # ====== TODO To be translated ======
-translate R MergedMembersTitle {Databases}
+translate R MergedMembersTitle {Базы данных}
 # ====== TODO To be translated ======
-translate R MergedMembersAdd {Add database…}
+translate R MergedMembersAdd {Добавить базу данных…}
 # ====== TODO To be translated ======
-translate R MergedMembersRemove {Remove}
+translate R MergedMembersRemove {Удалять}
 # ====== TODO To be translated ======
-translate R MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate R MergedNoSet {Это представление не является результатом поиска, поэтому в нем нет баз данных для редактирования.}
 # ====== TODO To be translated ======
-translate R MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate R MergedChainGone {Поиски, создавшие это представление, больше не доступны, поэтому базу данных невозможно привести к тому же результату.}
 # ====== TODO To be translated ======
-translate R MergedReplay {Applying the searches to %s}
+translate R MergedReplay {Применение поиска к %s}
 # ====== TODO To be translated ======
-translate R MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate R MergedStaleDatabase {База данных в этом списке была закрыта. Выполните поиск еще раз, чтобы обновить список.}
 # ====== TODO To be translated ======
-translate R MergedFlagFailed {%s of %s games could not be changed: %s}
+translate R MergedFlagFailed {Не удалось изменить %s из %s игр: %s}
 # ====== TODO To be translated ======
-translate R SearchSetName {View %s · %s}
+translate R SearchSetName {Посмотреть %s · %s}
 translate R DBPresetReplace {Пресет с таким названием существует — его заменит сохранение.}
-# ====== TODO To be translated ======
-translate R DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate R DBPresetHint {Предварительно заполнено из выбранных баз данных; отредактируйте имя, чтобы сохранить второй пресет в той же базе данных.}
 translate R DBPresetDelete {Удалить пресет "%s"?}
 translate R SearchResultGone {Партия, из которой получен этот результат, больше не находится в этой базе.}
 translate R FilterAnd {И (ограничивающий фильтр)}
@@ -1800,6 +1799,7 @@ translate R ClassifyGame {Классификационная игра}
 # Setup position:
 translate R EmptyBoard {Пустая доска}
 translate R InitialBoard {Начальная позиция}
+translate R Chess960Position: {Позиция Chess960 (0-959):}
 translate R SideToMove {Очередь хода}
 translate R MoveNumber {Номер хода}
 translate R Castling {Рокировка}

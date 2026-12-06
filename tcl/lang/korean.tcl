@@ -1694,15 +1694,15 @@ translate k DBSelectPicked {%s 선택됨 — %s 열리지 않음}
 translate k DBSelectSearchMany {%s 데이터베이스의 필터를 검색하는 중입니다.}
 translate k DBSelectFailedOpen {%s 데이터베이스를 열 수 없어 검색할 수 없습니다. %s}
 # ====== TODO To be translated ======
-translate k DBSelectSets {Views}
+translate k DBSelectSets {조회수}
 # ====== TODO To be translated ======
-translate k DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate k DBSelectSetsHint {보기는 여러 데이터베이스에 대한 하나의 검색 결과를 표시합니다. 내부를 다시 검색하여 구체화하세요.}
 # ====== TODO To be translated ======
-translate k DBSelectSet {View}
+translate k DBSelectSet {보다}
 # ====== TODO To be translated ======
-translate k DBSelectSetUse {Search this view}
+translate k DBSelectSetUse {이 보기 검색}
 # ====== TODO To be translated ======
-translate k DBSelectSetClose {Close view}
+translate k DBSelectSetClose {보기 닫기}
 # ====== TODO To be translated ======
 translate k MergedListTitle {긴장된 게임 목록}
 translate k MergedViewTitle {View %s}
@@ -1719,40 +1719,39 @@ translate k MergedCopyPgn {게임을 PGN으로 복사}
 # ====== TODO To be translated ======
 translate k MergedOneList {기본적으로 하나의 목록}
 # ====== TODO To be translated ======
-translate k MergedDatabases {Databases (%s)}
+translate k MergedDatabases {데이터베이스(%s)}
 # ====== TODO To be translated ======
-translate k MergedPagerAuto {Auto (%s rows)}
+translate k MergedPagerAuto {자동(%s 행)}
 # ====== TODO To be translated ======
-translate k MergedPagerAll {All games}
+translate k MergedPagerAll {모든 게임}
 # ====== TODO To be translated ======
-translate k MergedPagerCustom {Custom… %s}
+translate k MergedPagerCustom {맞춤… %s}
 # ====== TODO To be translated ======
-translate k MergedPagerCustomAsk {Custom…}
+translate k MergedPagerCustomAsk {관습…}
 # ====== TODO To be translated ======
-translate k MergedPagerRows {Games per page:}
+translate k MergedPagerRows {페이지당 게임 수:}
 # ====== TODO To be translated ======
-translate k MergedPagerPage {Page %s of %s}
+translate k MergedPagerPage {페이지 %s ~의 %s}
 # ====== TODO To be translated ======
-translate k MergedMembersTitle {Databases}
+translate k MergedMembersTitle {데이터베이스}
 # ====== TODO To be translated ======
-translate k MergedMembersAdd {Add database…}
+translate k MergedMembersAdd {데이터베이스 추가…}
 # ====== TODO To be translated ======
-translate k MergedMembersRemove {Remove}
+translate k MergedMembersRemove {제거하다}
 # ====== TODO To be translated ======
-translate k MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate k MergedNoSet {이 보기는 검색 결과가 아니므로 편집할 데이터베이스가 없습니다.}
 # ====== TODO To be translated ======
-translate k MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate k MergedChainGone {이 보기를 만든 검색은 더 이상 사용할 수 없으므로 데이터베이스에서 동일한 결과를 가져올 수 없습니다.}
 # ====== TODO To be translated ======
-translate k MergedReplay {Applying the searches to %s}
+translate k MergedReplay {%s에 검색 적용}
 # ====== TODO To be translated ======
-translate k MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate k MergedStaleDatabase {이 목록의 데이터베이스가 닫혔습니다. 목록을 새로 고치려면 다시 검색하세요.}
 # ====== TODO To be translated ======
-translate k MergedFlagFailed {%s of %s games could not be changed: %s}
+translate k MergedFlagFailed {%s 중 %s 게임을 변경할 수 없습니다: %s}
 # ====== TODO To be translated ======
-translate k SearchSetName {View %s · %s}
+translate k SearchSetName {%s · %s 보기}
 translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
-# ====== TODO To be translated ======
-translate k DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate k DBPresetHint {선택한 데이터베이스에서 미리 채워집니다. 동일한 데이터베이스에 두 번째 사전 설정을 저장하려면 이름을 편집하세요.}
 translate k DBPresetDelete {사전 설정 삭제 "%s"?}
 translate k SearchResultGone {이 결과가 나온 대국은 더 이상 해당 데이터베이스에 없습니다.}
 translate k FilterAnd {AND(필터 제한)}
@@ -1827,6 +1826,7 @@ translate k ClassifyGame {게임을 구분하다}
 # Setup position:
 translate k EmptyBoard {빈 보드}
 translate k InitialBoard {초기 보드}
+translate k Chess960Position: {Chess960 위치(0-959):}
 translate k SideToMove {이동면책}
 translate k MoveNumber {번호 이동}
 translate k Castling {캐슬링}

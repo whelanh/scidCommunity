@@ -1671,15 +1671,15 @@ translate W DBSelectPicked {%s vald — %s inte öppen}
 translate W DBSelectSearchMany {Söker i %s databasers filter.}
 translate W DBSelectFailedOpen {%s databas(er) kunde inte öppnas och söktes inte: %s}
 # ====== TODO To be translated ======
-translate W DBSelectSets {Views}
+translate W DBSelectSets {Visningar}
 # ====== TODO To be translated ======
-translate W DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
+translate W DBSelectSetsHint {En vy visar en söknings resultat över flera databaser. Sök igen inuti den för att förfina den.}
 # ====== TODO To be translated ======
-translate W DBSelectSet {View}
+translate W DBSelectSet {Se}
 # ====== TODO To be translated ======
-translate W DBSelectSetUse {Search this view}
+translate W DBSelectSetUse {Sök i den här vyn}
 # ====== TODO To be translated ======
-translate W DBSelectSetClose {Close view}
+translate W DBSelectSetClose {Närbild}
 # ====== TODO To be translated ======
 translate W MergedListTitle {Sammanslagen spellista}
 translate W MergedViewTitle {View %s}
@@ -1696,40 +1696,39 @@ translate W MergedCopyPgn {Kopiera spel som PGN}
 # ====== TODO To be translated ======
 translate W MergedOneList {En lista som standard}
 # ====== TODO To be translated ======
-translate W MergedDatabases {Databases (%s)}
+translate W MergedDatabases {Databaser (%s)}
 # ====== TODO To be translated ======
-translate W MergedPagerAuto {Auto (%s rows)}
+translate W MergedPagerAuto {Auto (%s rader)}
 # ====== TODO To be translated ======
-translate W MergedPagerAll {All games}
+translate W MergedPagerAll {Alla spel}
 # ====== TODO To be translated ======
-translate W MergedPagerCustom {Custom… %s}
+translate W MergedPagerCustom {Anpassad... %s}
 # ====== TODO To be translated ======
-translate W MergedPagerCustomAsk {Custom…}
+translate W MergedPagerCustomAsk {Beställnings…}
 # ====== TODO To be translated ======
-translate W MergedPagerRows {Games per page:}
+translate W MergedPagerRows {Spel per sida:}
 # ====== TODO To be translated ======
-translate W MergedPagerPage {Page %s of %s}
+translate W MergedPagerPage {Sida %s av %s}
 # ====== TODO To be translated ======
-translate W MergedMembersTitle {Databases}
+translate W MergedMembersTitle {Databaser}
 # ====== TODO To be translated ======
-translate W MergedMembersAdd {Add database…}
+translate W MergedMembersAdd {Lägg till databas...}
 # ====== TODO To be translated ======
-translate W MergedMembersRemove {Remove}
+translate W MergedMembersRemove {Ta bort}
 # ====== TODO To be translated ======
-translate W MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+translate W MergedNoSet {Den här vyn är inte resultatet av en sökning, så den har inga databaser att redigera.}
 # ====== TODO To be translated ======
-translate W MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+translate W MergedChainGone {Sökningarna som gjorde denna vy är inte längre tillgängliga, så en databas kan inte bringas till samma resultat.}
 # ====== TODO To be translated ======
-translate W MergedReplay {Applying the searches to %s}
+translate W MergedReplay {Tillämpar sökningarna på %s}
 # ====== TODO To be translated ======
-translate W MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+translate W MergedStaleDatabase {En databas i denna lista stängdes. Sök igen för att uppdatera listan.}
 # ====== TODO To be translated ======
-translate W MergedFlagFailed {%s of %s games could not be changed: %s}
+translate W MergedFlagFailed {%s av %s spel kunde inte ändras: %s}
 # ====== TODO To be translated ======
-translate W SearchSetName {View %s · %s}
+translate W SearchSetName {Visa %s · %s}
 translate W DBPresetReplace {En förinställning med detta namn finns — Spara ersätter den.}
-# ====== TODO To be translated ======
-translate W DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
+translate W DBPresetHint {Förfylld från de valda databaserna; redigera namnet för att spara en andra förinställning över samma databaser.}
 translate W DBPresetDelete {Ta bort förinställningen "%s"?}
 translate W SearchResultGone {Partiet som det här resultatet kommer från finns inte längre i den databasen.}
 translate W FilterAnd {AND (Restriktivt filter)}
@@ -1804,6 +1803,7 @@ translate W ClassifyGame {Klassificera parti}
 # Setup position:
 translate W EmptyBoard {Töm brädet}
 translate W InitialBoard {Utgångsställning}
+translate W Chess960Position: {Chess960 position (0-959):}
 translate W SideToMove {Färg vid draget}
 translate W MoveNumber {Antal drag}
 translate W Castling {Rockad}
