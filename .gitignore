@@ -75,3 +75,9 @@ translations-*.csv
 # Editor symbol indexes (etags/ctags)
 /TAGS
 /tags
+
+# Scid 5 databases (game, index, names) that Scid or the tests build next to
+# a source .pgn. They are derived data; the .pgn is what is tracked.
+*.sg5
+*.si5
+*.sn5
