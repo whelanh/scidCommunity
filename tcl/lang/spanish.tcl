@@ -1759,17 +1759,11 @@ translate S MergedPagerRows {Games per page:}
 # ====== TODO To be translated ======
 translate S MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
-translate S MergedMembersTitle {Databases in this view}
+translate S MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate S MergedMembersAdd {Add database…}
 # ====== TODO To be translated ======
 translate S MergedMembersRemove {Remove}
-# ====== TODO To be translated ======
-translate S MergedMembersNone {Every open database is already in this view.}
-# ====== TODO To be translated ======
-translate S MergedMembersPick {Add which database?}
-# ====== TODO To be translated ======
-translate S MergedMemberGames {%s games}
 # ====== TODO To be translated ======
 translate S MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
 # ====== TODO To be translated ======

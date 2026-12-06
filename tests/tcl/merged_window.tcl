@@ -472,68 +472,52 @@ check "the set's view is open" [expr {$nv ne ""}] 1
 update
 check "and lists the result" [llength [$nv.body.list children {}]] 2
 
-# The members dialog is where a set is edited. It has to show its own controls at
-# its minimum size - a database name long enough used to push Remove out of the
-# dialog - and it offers what a search offers: the files the selector finds, not
-# only the ones already open.
-puts "\n== the members dialog =="
+# The view's databases are edited in the database picker itself: the same list a
+# search uses, offered without the views tab, with the databases this view holds
+# already ticked - and OK is off until the ticks stand for a different set,
+# because editing a membership re-runs the view's stack in every member.
+puts "\n== the databases dialog is the picker =="
 writePgn [file join $dir three.pgn] {
     {2021.01.01 Tal Mikhail {1. e4 e5 2. Nf3 Nf6}}
     {2016.02.02 Karpov Anatoly {1. d4 Nf6 2. c4 e6}}
 }
 set third [file join $dir three.pgn]
 check "the third file is not open" [::dbselect::IsOpen $third] 0
-set choices [::merged::MemberAddChoices_ $newSet]
-set picked -1
-set i 0
-foreach c $choices {
-    if {[::dbselect::CanonKey [lindex $c 0]] eq [::dbselect::CanonKey $third]} { set picked $i }
-    incr i
-}
-check "the Add list offers a database that is not open" [expr {$picked >= 0}] 1
-check "and says that it is not open" [lindex [lindex $choices $picked] 2] 0
 
 ::merged::Membership $nv
 update
-set md .mergedMembers
-check "the dialog lists the set's databases" [llength [$md.list children {}]] 2
-lassign [wm minsize $md] mw mh
-wm geometry $md ${mw}x${mh}
-update
-foreach b {add remove close} {
-    check "the $b button is not clipped" \
-        [expr {[winfo width $md.$b] >= [winfo reqwidth $md.$b]}] 1
-}
-check "the buttons are inside the dialog" \
-    [expr {[winfo rootx $md.close] + [winfo width $md.close] \
-        <= [winfo rootx $md] + [winfo width $md] + 2}] 1
-set addParent [packMaster $md.add]
-set removeParent [packMaster $md.remove]
-set buttonRow $md.buttons
-check "and have a row of their own" \
-    [expr {$addParent eq $buttonRow && $removeParent eq $buttonRow}] 1
+set dw .dbselect
+check "the dialog is the picker" [winfo exists $dw] 1
+check "with no tab strip" [expr {![winfo exists $dw.nb]}] 1
+set tv $dw.databases.tree
+check "the list is the dialog's own" [winfo exists $tv] 1
+check "the view's databases are ticked" [llength [::dbselect::SelectedKeys]] 2
+check "and OK waits for a change" [$dw.foot.ok cget -state] disabled
 
-::merged::MemberAdd $nv $md
+set thirdKey [::dbselect::CanonKey $third]
+check "the list offers a database that is not open" \
+    [expr {[$tv exists $thirdKey] ? 1 : 0}] 1
+::dbselect::Toggle $thirdKey
 update
-set pick .mergedMemberPick
-check "Add asks which database" [winfo exists $pick] 1
-$pick.list selection clear 0 end
-$pick.list selection set $picked
-$pick.ok invoke
+check "ticking one turns OK on" [$dw.foot.ok cget -state] normal
+$dw.foot.ok invoke
 update
 check "the file that was not open is open now" [::dbselect::IsOpen $third] 1
-check "and joined the set" [llength [::searchsets::Bases $newSet]] 3
+check "and joined the view" [llength [::searchsets::Bases $newSet]] 3
 set newBase [::dbselect::HandleForPath $third]
 set src [lindex [lsort -integer -index 0 [::searchsets::Sources $newSet]] end]
-check "brought to the set's own result" [sc_filter count [lindex $src 0] [lindex $src 1]] 1
-check "the dialog follows the change" [llength [$md.list children {}]] 3
-$md.list selection set $newBase
-::merged::MemberRemove $nv $md
+check "brought to the view's own result" [sc_filter count [lindex $src 0] [lindex $src 1]] 1
+
+::merged::Membership $nv
 update
-check "removing a row takes the database out again" \
+check "re-opened, it shows all three" [llength [::dbselect::SelectedKeys]] 3
+::dbselect::Toggle $thirdKey
+update
+$dw.foot.ok invoke
+update
+check "unticking takes the database out again" \
     [llength [::searchsets::Bases $newSet]] 2
-destroy $md
-update
+unset -nocomplain newBase
 
 puts "\n== a database added to a set joins at the set's own result =="
 # setA is one search (moves e4 e5); setB refines it (AND moves d4 d5), so it

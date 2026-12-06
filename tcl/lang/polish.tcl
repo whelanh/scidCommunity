@@ -1735,7 +1735,7 @@ translate P MergedPagerCustom {Custom… %s}
 translate P MergedPagerCustomAsk {Custom…}
 translate P MergedPagerRows {Games per page:}
 translate P MergedPagerPage {Page %s of %s}
-translate P MergedMembersTitle {Databases in this view}
+translate P MergedMembersTitle {Databases}
 translate P MergedMembersAdd {Add database…}
 translate P MergedMembersRemove {Remove}
 translate P MergedMembersNone {Every open database is already in this view.}

@@ -181,6 +181,43 @@ $combo set "Open pair"
 checkEq "delete asks first" [llength $::dialogs] 1
 checkEq "and the preset is gone" [llength [::dbselect::PresetNames]] 0
 
+puts "\n== asked for the databases alone, for a view that has them already =="
+# What editing a view's membership asks for: one list, no strip, the view's own
+# databases ticked to begin with, and OK only once the ticks mean something else.
+set memberSel [dict create kind databases paths {path1}]
+set ::applied ""
+::dbselect::Open memberSel -tabs databases -select {path1} -requirechange 1 \
+    -title "Databases · View 4" -command {set ::applied 1}
+update idletasks
+check "the window is open" [winfo exists $w]
+check "with no notebook" [expr {![winfo exists $w.nb]}]
+check "the list is the window's own" [winfo exists $w.databases.tree]
+checkEq "and the title names the view it edits" [wm title $w] \
+    "scidCommunity: Databases · View 4"
+checkEq "what the caller named is ticked" [llength [::dbselect::SelectedKeys]] 1
+checkEq "the presets row is kept" [expr {[winfo exists $w.databases.preset.combo] ? 1 : 0}] 1
+checkEq "OK is off while nothing has changed" [$w.foot.ok cget -state] disabled
+# Return reaches Accept where the button is greyed out: the rule holds there too.
+::dbselect::Accept
+update idletasks
+check "Return on an unchanged selection applies nothing" [expr {[winfo exists $w]}]
+checkEq "and runs no callback" $::applied ""
+set otherRow ""
+foreach row [$w.databases.tree children {}] {
+    if {$row ne [::dbselect::CanonKey path1]} { set otherRow $row; break }
+}
+::dbselect::Toggle $otherRow
+update idletasks
+checkEq "a change turns OK on" [$w.foot.ok cget -state] normal
+::dbselect::Toggle $otherRow
+update idletasks
+checkEq "and taking it back turns OK off again" [$w.foot.ok cget -state] disabled
+::dbselect::Toggle $otherRow
+::dbselect::Accept
+update idletasks
+checkEq "OK applies a changed selection" $::applied 1
+checkEq "the ticked pair is the selection" [llength [dict get $memberSel paths]] 2
+
 puts "\n== the dialog belongs to the window that asked for it =="
 ::dbselect::ClearSelection
 toplevel .owner

@@ -1003,14 +1003,11 @@ proc ::merged::Popup {win absX absY} {
 }
 
 # ::merged::Membership win
-#   The set's databases: what the view lists, a row each with its game count, and
-#   Add and Remove. A change is made to the set, and the view follows it like any
-#   other change.
-#
-#   The rows are a treeview with columns of their own, so a database and its
-#   count each have a place: a name that is longer than the dialog has no way to
-#   push the buttons out of it, and the buttons sit in a row of their own rather
-#   than sharing the list's column.
+#   The view's databases, edited in the database picker itself: the same list,
+#   the same rows, offered without the views tab, with the databases the view
+#   already holds ticked. OK makes the ticked set the view's membership: a
+#   database that is new to the view joins and has the view's stack applied
+#   inside it, an unticked one leaves and its filters go back.
 proc ::merged::Membership {win} {
     set id [::merged::SetOf $win]
     if {$id eq ""} {
@@ -1018,161 +1015,59 @@ proc ::merged::Membership {win} {
             -message [::tr MergedNoSet]
         return
     }
-    set d .mergedMembers
-    if {[winfo exists $d]} { destroy $d }
-    ::win::createDialog $d
-    wm title $d "scidCommunity: [::tr MergedMembersTitle]"
-    ttk::label $d.head -text [::searchsets::Name $id] -anchor w
-    ttk::treeview $d.list -show headings -selectmode extended \
-        -columns {db games} -height 8
-    $d.list heading db -text [::tr Database]
-    $d.list column db -width 240 -stretch 1 -anchor w
-    $d.list heading games -text [::tr DBColumnGames]
-    $d.list column games -width 90 -stretch 0 -anchor e
-    ttk::scrollbar $d.ys -orient vertical -command [list $d.list yview]
-    $d.list configure -yscrollcommand [list $d.ys set]
-    ttk::frame $d.buttons
-    ttk::button $d.add -text [::tr MergedMembersAdd] -command [list ::merged::MemberAdd $win $d]
-    ttk::button $d.remove -text [::tr MergedMembersRemove] \
-        -command [list ::merged::MemberRemove $win $d]
-    ttk::button $d.close -text [::tr Close] -command [list destroy $d]
-    pack $d.add -in $d.buttons -side left
-    pack $d.close $d.remove -in $d.buttons -side right -padx {4 0}
-    grid $d.head -row 0 -column 0 -columnspan 2 -sticky we -pady {0 6}
-    grid $d.list -row 1 -column 0 -sticky nsew
-    grid $d.ys -row 1 -column 1 -sticky ns
-    grid $d.buttons -row 2 -column 0 -columnspan 2 -sticky we -pady {8 0}
-    grid rowconfigure $d 1 -weight 1
-    grid columnconfigure $d 0 -weight 1
-    set ::merged::memberList($d) $id
-    ::merged::DrawMembers $win $d
-    bind $d <Escape> [list destroy $d]
-    grab $d
-}
-
-# ::merged::DrawMembers win dialog
-#   The set's databases, a row each, and the dialog sized to what it holds: the
-#   name column grows to its longest database, and the minimum size is the size
-#   the whole dialog needs, so a button is never cut off.
-proc ::merged::DrawMembers {win d} {
-    if {![winfo exists $d.list]} { return }
-    set id $::merged::memberList($d)
-    $d.list delete [$d.list children {}]
-    set ::merged::memberBases($d) {}
-    set widest [font measure [::merged::FontOf $d.list 1] [::tr Database]]
-    set body [::merged::FontOf $d.list]
-    foreach src [::searchsets::Sources $id] {
-        lassign $src base filter
-        set games 0
-        catch { set games [sc_filter count $base $filter] }
-        set name [::merged::BasesName [list $base]]
-        set n [font measure $body $name]
-        if {$n > $widest} { set widest $n }
-        $d.list insert {} end -id $base -values [list $name \
-            [::utils::thousands $games 100000]]
-        lappend ::merged::memberBases($d) $base
+    set paths {}
+    foreach base [::searchsets::Bases $id] {
+        catch { lappend paths [::dbselect::PathOf $base] }
     }
-    incr widest 20
-    if {$widest > 160} { $d.list column db -width $widest }
-    if {[winfo exists $d.head]} { $d.head configure -text [::searchsets::Name $id] }
-    # Measured after the rows are in: the minimum is the size that holds every
-    # control, so the reader cannot shrink the dialog onto its own buttons.
-    update idletasks
-    catch { wm minsize $d [winfo reqwidth $d] [winfo reqheight $d] }
+    set ::merged::memberTarget [dict create kind databases paths $paths]
+    ::dbselect::Open ::merged::memberTarget -parent $win -tabs databases \
+        -select $paths -requirechange 1 \
+        -title [format "%s \u00b7 %s" [::tr MergedMembersTitle] \
+                    [format [::tr MergedViewTitle] [::searchsets::Number $id]]] \
+        -command [list ::merged::MembershipApply $win $id]
 }
 
-# ::merged::MemberRemove win dialog
-#   Removes the selected databases from the set. The filters are the set's, so
-#   they are given back as each row goes.
-proc ::merged::MemberRemove {win d} {
-    set id $::merged::memberList($d)
-    set chosen [$d.list selection]
-    if {![llength $chosen]} { return }
-    foreach base $chosen {
-        ::searchsets::PruneSource $id $base 1
+# ::merged::MembershipApply win id
+#   What the picker's OK means here: the ticks it left behind are the view's
+#   databases. Departures first, because a departure changes the sources an
+#   arrival is replayed into; the notification each one sends redraws the view.
+proc ::merged::MembershipApply {win id} {
+    if {[::searchsets::Get $id] eq ""} { return }
+    set chosen {}
+    foreach path [dict get $::merged::memberTarget paths] {
+        lappend chosen [::dbselect::CanonKey $path]
     }
-    ::merged::DrawMembers $win $d
-}
-
-# ::merged::MemberAddChoices_ id
-#   What can still join the set: the databases its view could list and it does
-#   not hold yet - the ones that are open and the files the selector finds, which
-#   is the choice a search offers. {{path name open} ...}, where open is the
-#   database's handle or 0 for a file that is not open yet.
-proc ::merged::MemberAddChoices_ {id} {
-    set choices {}
-    if {![llength [info commands ::dbselect::Available]]} { return $choices }
     set held {}
     foreach base [::searchsets::Bases $id] {
-        catch { lappend held [::dbselect::CanonKey [::dbselect::PathOf $base]] }
+        set path ""
+        catch { set path [::dbselect::PathOf $base] }
+        lappend held $base $path
     }
-    set rows [::dbselect::Available]
-    foreach key [::dbselect::RowKeys] {
-        if {[lsearch -exact $held $key] >= 0} { continue }
-        set rec [dict get $rows $key]
-        lappend choices [list [dict get $rec path] [dict get $rec name] \
-            [dict get $rec open]]
+    foreach {base path} $held {
+        if {[lsearch -exact $chosen [::dbselect::CanonKey $path]] < 0} {
+            ::searchsets::PruneSource $id $base 1
+        }
     }
-    return $choices
-}
-
-# ::merged::MemberAdd win dialog
-#   Adds one database the set does not hold yet, brought to the same result as
-#   the rest: the set's searches are re-run there. A database that is not open is
-#   opened first, because there is no filter to replay the chain into otherwise.
-proc ::merged::MemberAdd {win d} {
-    set id $::merged::memberList($d)
-    set choices [::merged::MemberAddChoices_ $id]
-    if {![llength $choices]} {
-        tk_messageBox -parent $d -icon info -title scidCommunity \
-            -message [::tr MergedMembersNone]
-        return
-    }
-    set pick .mergedMemberPick
-    if {[winfo exists $pick]} { destroy $pick }
-    ::win::createDialog $pick
-    wm title $pick "scidCommunity: [::tr MergedMembersAdd]"
-    ttk::label $pick.label -text [::tr MergedMembersPick] -anchor w
-    listbox $pick.list -height 8 -width 36 -exportselection 0
-    foreach c $choices { $pick.list insert end [lindex $c 1] }
-    $pick.list selection set 0
-    ttk::button $pick.ok -text OK \
-        -command [list ::merged::MemberAddDone $win $d $pick $choices]
-    ttk::button $pick.cancel -text [::tr Cancel] -command [list destroy $pick]
-    grid $pick.label -row 0 -column 0 -sticky we -pady {0 6}
-    grid $pick.list -row 1 -column 0 -sticky nsew
-    grid $pick.ok $pick.cancel -row 2 -column 0 -sticky e -pady {8 0}
-    grid rowconfigure $pick 1 -weight 1
-    grid columnconfigure $pick 0 -weight 1
-    focus $pick.list
-    grab $pick
-}
-
-# ::merged::MemberAddDone win dialog pick choices
-proc ::merged::MemberAddDone {win d pick choices} {
-    set chosen [$pick.list curselection]
-    destroy $pick
-    if {![llength $chosen]} { return }
-    lassign [lindex $choices [lindex $chosen 0]] path name open
-    set base $open
-    if {$base == 0} {
-        # A file that is not open: it is opened here, as a search opens it, and
-        # the chain is replayed into the database it turned out to be.
+    foreach path [dict get $::merged::memberTarget paths] {
+        set key [::dbselect::CanonKey $path]
+        set member 0
+        foreach {base was} $held {
+            if {[::dbselect::CanonKey $was] eq $key} { set member 1; break }
+        }
+        if {$member} { continue }
+        # A file that is not open is opened here, as a search opens one, and the
+        # stack is replayed into the database it turned out to be.
         set resolved [::dbselect::Resolve [dict create kind databases paths [list $path]]]
         set ids [dict get $resolved ids]
         if {![llength $ids]} {
-            ::search::reportOpenFailures_ $d [dict get $resolved failed]
-            return
+            ::search::reportOpenFailures_ $win [dict get $resolved failed]
+            continue
         }
         set base [lindex $ids 0]
-    }
-    set id $::merged::memberList($d)
-    set filter [::search::MemberFilter_ $id $base]
-    if {$filter eq ""} { return }
-    if {[::searchsets::AddSource $id $base $filter]} {
-        # The view follows the set; the membership list follows it too.
-        ::merged::DrawMembers $win $d
-    } else {
-        catch { sc_filter release $base $filter }
+        set filter [::search::MemberFilter_ $id $base]
+        if {$filter eq ""} { continue }
+        if {![::searchsets::AddSource $id $base $filter]} {
+            catch { sc_filter release $base $filter }
+        }
     }
 }

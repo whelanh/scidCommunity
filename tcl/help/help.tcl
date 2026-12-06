@@ -1126,16 +1126,22 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   it was searched over, and one window per result. A second search therefore
   opens a second window, and two results can be compared side by side; a search
   that refines a view whose window is already open raises that window instead of
-  opening another. The title says which databases the view holds and its number,
-  as in <i>megabase +3 · view 7</i>.
+  opening another. The window is titled by its own number, <i>View 7</i> — a refine
+  moves a view on to a newer result without renaming it — and where there is room
+  the label names the databases it holds after it, <i>View 7 · megabase +3</i>.
   Every search presents its result this way, whichever window ran it, so a CQL
   query moves the list exactly as a material refinement does.
   </p>
   <p>
-  <b>Databases</b> shows the view's members and adds or removes them. A database
-  added to the view has the view's searches run on it, so it joins at the same
-  result rather than contributing all its games. Closing a database takes it out
-  of every view that held it, and the views keep listing the rest; the last member
+  <b>Databases</b> opens the database list on the view's membership: the same
+  dialog a search uses for its databases, without the Views tab, with the
+  databases this view holds already ticked. Ticking one adds it and unticking one
+  takes it out; a database added to the view has the view's searches run on it, so
+  it joins at the same result rather than contributing all its games. Pressing
+  <b>OK</b> applies the ticks, and it stays greyed out until they mean a different
+  set of databases than the one the view already has — the same membership again
+  would only recompute the result on screen. Closing a database takes it out of
+  every view that held it, and the views keep listing the rest; the last member
   closing closes the view and its window.
   </p>
   <p>

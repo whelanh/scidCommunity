@@ -15,6 +15,16 @@ namespace eval ::dbselect {
     variable targetVar ""
     variable afterCommand ""
     variable win .dbselect
+    # The frame the database list lives in. It is a notebook page when the
+    # dialog also offers the views, and the window's own frame when it does not:
+    # one list, two shapes, so the code that draws and reads it is written once.
+    variable tabPath ""
+    # What was ticked when the dialog opened, and whether OK is only worth
+    # pressing when that changed. Editing a view's databases is a re-run of the
+    # view's stack in every member: asking for the same membership again would
+    # throw away the result on screen and compute it again.
+    variable initialKeys {}
+    variable requireChange 0
 }
 
 # Saved selections and the last one used. These are restored from the options
@@ -443,7 +453,8 @@ proc ::dbselect::Open {varName args} {
     variable win
     variable rows
     variable selected
-    array set o {-parent "" -command ""}
+    array set o {-parent "" -command "" -tabs both -select "" -title "" \
+                -requirechange 0}
     array set o $args
     if {[winfo exists $win]} { destroy $win }
 
@@ -462,7 +473,14 @@ proc ::dbselect::Open {varName args} {
     if {$curSet ne "" && [llength [info commands ::searchsets::Get]]} {
         if {[catch {::searchsets::Get $curSet} rec] || $rec eq ""} { set curSet "" }
     }
-    if {$curSet eq "" && [dict exists $current paths]} {
+    if {[llength $o(-select)]} {
+        # The caller knows what is selected better than the target does: a view's
+        # databases arrive this way, and so does a selection the caller built.
+        foreach path $o(-select) {
+            set key [::dbselect::CanonKey $path]
+            if {[dict exists $rows $key]} { set selected($key) 1 }
+        }
+    } elseif {$curSet eq "" && [dict exists $current paths]} {
         foreach path [dict get $current paths] {
             set key [::dbselect::CanonKey $path]
             if {[dict exists $rows $key]} { set selected($key) 1 }
@@ -470,17 +488,31 @@ proc ::dbselect::Open {varName args} {
     }
 
     ::win::createDialog $win
-    wm title $win "scidCommunity: [::tr DBSelectTitle]"
+    if {$o(-title) ne ""} {
+        wm title $win "scidCommunity: $o(-title)"
+    } else {
+        wm title $win "scidCommunity: [::tr DBSelectTitle]"
+    }
     wm minsize $win 720 380
     if {$o(-parent) ne "" && [winfo exists $o(-parent)]} {
         bind $win <Destroy> [list ::dbselect::AfterClose $o(-parent)]
     }
 
-    set nb [ttk::notebook $win.nb -padding 4]
-    pack $nb -fill both -expand 1
-
-    set tab [ttk::frame $nb.databases -padding 6]
-    $nb add $tab -text [::tr SelectDatabases]
+    # One list, two shapes. The views tab is only built when the dialog offers
+    # both, and then it is a notebook; asked for the databases alone - which is
+    # what editing a view's membership asks for - the list is the window's own
+    # frame and there is no strip to suggest there is somewhere else to go.
+    if {$o(-tabs) eq "databases"} {
+        set nb ""
+        set tab [ttk::frame $win.databases -padding 6]
+        pack $tab -fill both -expand 1
+    } else {
+        set nb [ttk::notebook $win.nb -padding 4]
+        pack $nb -fill both -expand 1
+        set tab [ttk::frame $nb.databases -padding 6]
+        $nb add $tab -text [::tr SelectDatabases]
+    }
+    set ::dbselect::tabPath $tab
 
     # Presets of database selections -------------------------------------------------
     ttk::frame $tab.preset
@@ -533,7 +565,7 @@ proc ::dbselect::Open {varName args} {
     #   The module may not be loaded at all - a program built without it, or a
     #   harness that drives this dialog alone - and then there is nothing to list.
     set stab $nb.sets
-    if {[llength [info commands ::searchsets::List]]} {
+    if {$nb ne "" && [llength [info commands ::searchsets::List]]} {
     ttk::frame $stab -padding 6
     $nb add $stab -text [::tr DBSelectSets]
     ttk::label $stab.hint -text [::tr DBSelectSetsHint] -anchor w
@@ -580,6 +612,8 @@ proc ::dbselect::Open {varName args} {
         ::dbselect::PresetApply [%W get]
     }
 
+    set ::dbselect::requireChange $o(-requirechange)
+    set ::dbselect::initialKeys [lsort [::dbselect::SelectedKeys]]
     ::dbselect::Redraw
     ::dbselect::RedrawSets
     if {[llength [info commands ::searchsets::List]]} {
@@ -625,7 +659,7 @@ proc ::dbselect::AfterClose {parent} {
 proc ::dbselect::Redraw {} {
     variable win
     variable rows
-    set tv $win.nb.databases.tree
+    set tv $::dbselect::tabPath.tree
     if {![winfo exists $tv]} { return }
     # A tick redraws the whole list. Keep the row the keyboard is on and the
     # scroll position: otherwise Space ticks one row and the focus is gone.
@@ -671,7 +705,12 @@ proc ::dbselect::Redraw {} {
         ? [::tr DBSelectNone]
         : [format [::tr DBSelectPicked] $selectedCount $closedCount]}]
     $win.foot.count configure -text $text
-    $win.foot.ok configure -state [expr {$selectedCount ? "normal" : "disabled"}]
+    set changed 1
+    if {$::dbselect::requireChange} {
+        set changed [expr {[lsort [::dbselect::SelectedKeys]] ne $::dbselect::initialKeys}]
+    }
+    $win.foot.ok configure -state \
+        [expr {$selectedCount && $changed ? "normal" : "disabled"}]
     if {$keepFocus ne "" && [lsearch -exact [$tv children {}] $keepFocus] >= 0} {
         $tv focus $keepFocus
     }
@@ -690,13 +729,13 @@ proc ::dbselect::Toggle {key} {
 }
 
 proc ::dbselect::ToggleFocus {} {
-    set tv $::dbselect::win.nb.databases.tree
+    set tv $::dbselect::tabPath.tree
     set key [$tv focus]
     if {$key ne ""} { ::dbselect::Toggle $key }
 }
 
 proc ::dbselect::Click {x y} {
-    set tv $::dbselect::win.nb.databases.tree
+    set tv $::dbselect::tabPath.tree
     set key [$tv identify row $x $y]
     if {$key eq ""} { return }
     ::dbselect::Toggle $key
@@ -808,6 +847,12 @@ proc ::dbselect::Accept {} {
         lappend paths [dict get $rows $key path]
     }
     if {![llength $paths]} { return }
+    # Return reaches Accept where the OK button is greyed out: the same rule has
+    # to hold here, or a keystroke recomputes a result nobody changed.
+    if {$::dbselect::requireChange &&
+            [lsort [::dbselect::SelectedKeys]] eq $::dbselect::initialKeys} {
+        return
+    }
     set selection [dict create kind databases paths $paths]
     # Picking databases means "a new set": whatever set the last search made is
     # not what this selection refines.
@@ -879,7 +924,7 @@ proc ::dbselect::SavePreset {d} {
     set paths [::dbselect::DurablePaths [::dbselect::SelectedPaths]]
     if {![llength $paths]} { return }
     dict set ::dbselect::presets $name $paths
-    set combo $::dbselect::win.nb.databases.preset.combo
+    set combo $::dbselect::tabPath.preset.combo
     $combo configure -values [::dbselect::PresetNames]
     $combo set $name
     destroy $d
@@ -897,7 +942,7 @@ proc ::dbselect::SelectedPaths {} {
 # ::dbselect::PromptDeletePreset
 #   Delete the preset shown in the combo, after asking.
 proc ::dbselect::PromptDeletePreset {} {
-    set combo $::dbselect::win.nb.databases.preset.combo
+    set combo $::dbselect::tabPath.preset.combo
     set name [$combo get]
     if {$name eq "" || ![dict exists $::dbselect::presets $name]} { return }
     set answer [tk_messageBox -parent $::dbselect::win -type yesno -icon question \
