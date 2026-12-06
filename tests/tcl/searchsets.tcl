@@ -47,7 +47,12 @@ proc ::dbselect::HandleForPath {path} {
 proc ::dbselect::Summary {selection} {
     return "[llength [dict get $selection paths]] databases"
 }
-proc tr {key args} { return $key }
+proc tr {key args} {
+    if {$key eq "SearchSetName"} { return "View %s \u00b7 %s" }
+    return $key
+}
+namespace eval ::file {}
+proc ::file::BaseName {base} { return "db$base" }
 
 # A filter store: new hands out ids per base, count is what a set holds.
 set ::filters [dict create]
@@ -114,7 +119,7 @@ checkEq "the set it refined still holds its own" \
 checkEq "closing it twice releases nothing more" [llength $::released] 1
 
 puts "\n== a search starts from the set's filter in that database =="
-set ::search::target_(.w) [dict create paths {/db/one.si5 /db/two.si5} set set1]
+set ::search::target_(.w) [dict create kind set id set1 paths {/db/one.si5 /db/two.si5}]
 checkEq "the window knows which set it refines" [::search::targetSet_ .w] set1
 checkEq "and searches inside the set's filter" [::search::srcFilter_ .w 1] $a
 checkEq "for every database of the set" [::search::srcFilter_ .w 2] $b
@@ -133,11 +138,11 @@ checkEq "and released both of its filters" [llength $::released] 3
 puts "\n== a set closed under a search window stops naming one =="
 # A window that still points at a closed set would search nothing at all: the
 # set has no filters, so every database would be filtered out of the run.
-set ::search::target_(.stale) [dict create paths {/db/one.si5} set setGone]
+set ::search::target_(.stale) [dict create kind set id setGone paths {/db/one.si5}]
 checkEq "a set that no longer exists is not a target" \
     [::search::targetSet_ .stale] ""
 checkEq "and the window goes back to its own selection" \
-    [expr {[dict exists $::search::target_(.stale) set] ? "still there" : "cleared"}] cleared
+    [expr {[dict exists $::search::target_(.stale) id] ? "still there" : "cleared"}] cleared
 checkEq "so its search covers the databases it was given" \
     [::search::withinSet_ .stale {1 2}] {1 2}
 
@@ -149,7 +154,7 @@ set f1 [sc_filter new 1]
 set f2 [sc_filter new 2]
 set refineSet [::searchsets::Create [list [list 1 $f1] [list 2 $f2]] \
     {/db/one.si5 /db/two.si5}]
-set ::search::target_(.r) [dict create paths {/db/one.si5 /db/two.si5} set $refineSet]
+set ::search::target_(.r) [dict create kind set id $refineSet paths {/db/one.si5 /db/two.si5}]
 checkEq "only the set's own databases are searched" \
     [::search::withinSet_ .r {1 2 7}] {1 2}
 checkEq "a database the set does not hold is left out" \
@@ -176,25 +181,84 @@ check "and it is dropped from the list" \
 checkEq "its filters are not counted against another database" \
     [::searchsets::Games $live] 0
 
-puts "\n== a set goes when a database it holds goes =="
-# A handle is a slot: the pool hands it to the next database opened, so a set
-# that kept one would later release another database's filter.
+puts "\n== a set names itself by its databases and its number =="
+# The number is what tells two sets over the same databases apart, and the first
+# database plus a count is what says which databases they are.
+set n1 [::searchsets::Create [list [list 1 f20] [list 2 f21]] {<memory:1> <memory:2>}]
+checkEq "the name is the view and its databases" [::searchsets::Name $n1] \
+    "View [::searchsets::Number $n1] \u00b7 db1 +1"
+set n2 [::searchsets::Create [list [list 2 f22]] {<memory:2>}]
+checkEq "a single database is named alone" [::searchsets::Name $n2] \
+    "View [::searchsets::Number $n2] \u00b7 db2"
+check "two sets over the same databases have different names" \
+    [expr {[::searchsets::Name $n1] ne [::searchsets::Name $n2]}] 1
+# A refine adds a step to a view, so the step answers with the view's number and
+# a window showing it keeps the name the reader learned. The number is written on
+# the set when a view opens for it; a step never takes one of its own.
+::searchsets::SetNumber $n1 3
+set n3 [::searchsets::Create [list [list 1 f23]] {<memory:1>} $n1]
+checkEq "a step answers with its view's number" [::searchsets::Number $n3] 3
+set deeper [::searchsets::Create [list [list 1 f24]] {<memory:1>} $n3]
+checkEq "and so does a step of a step" \
+    [::searchsets::Number $deeper] [::searchsets::Number $n1]
+checkEq "the description still follows the databases" \
+    [lrange [split [::searchsets::Name $deeper] "\u00b7"] 0 0] \
+    [lrange [split [::searchsets::Name $n1] "\u00b7"] 0 0]
+::searchsets::Close $n3
+::searchsets::Close $deeper
+
+::searchsets::Close $n1
+::searchsets::Close $n2
+
+puts "\n== a database joins and leaves the set =="
+set join [::searchsets::Create [list [list 1 f30]] {<memory:1>}]
+set ::released {}
+check "a database can be added" [::searchsets::AddSource $join 2 f31] 1
+checkEq "and it is a source of the set" [::searchsets::Sources $join] \
+    [list [list 1 f30] [list 2 f31]]
+checkEq "the view's name counts it" [::searchsets::Name $join] \
+    "View [::searchsets::Number $join] \u00b7 db1 +1"
+check "adding it again replaces rather than duplicates" \
+    [expr {[llength [::searchsets::Sources $join]]}] 2
+::searchsets::AddSource $join 2 f32
+checkEq "the second add is the source now" [lindex [::searchsets::Sources $join] 1] \
+    [list 2 f32]
+# A member the reader removes is still open, so its filter is the set's to give
+# back - unlike one whose database has closed.
+check "removing a member says it did" [::searchsets::PruneSource $join 2 1] 1
+checkEq "the member is gone" [::searchsets::Sources $join] [list [list 1 f30]]
+# The filter the replaced source held is released when it is replaced, and the
+# one it holds now when the source leaves: f31 then f32, in that order.
+checkEq "and its filters came back" $::released [list [list 2 f31] [list 2 f32]]
+check "removing a member the set does not hold does nothing" \
+    [expr {[::searchsets::PruneSource $join 2 1] == 0}] 1
+check "removing the last member closes the set" \
+    [expr {[::searchsets::PruneSource $join 1 1] == 1 && [llength [::searchsets::List]] == 0}] 1
+checkEq "and gives its filter back" [lindex $::released end] [list 1 f30]
+
+puts "\n== a closed database is pruned, not a reason to close the set =="
+# A handle is a slot the pool hands to the next database opened, so the member
+# whose database closed cannot be named any more - but the set's other filters
+# are still the databases they were taken from.
 set a2 [sc_filter new 3]
 set b2 [sc_filter new 4]
 set c2 [sc_filter new 4]
-set keep [::searchsets::Create [list [list 4 $c2]] {/db/four.si5}]
-set doomed [::searchsets::Create [list [list 3 $a2] [list 4 $b2]] \
-    {/db/three.si5 /db/four.si5}]
+set keep [::searchsets::Create [list [list 4 $c2]] {<memory:4>}]
+set pruned [::searchsets::Create [list [list 3 $a2] [list 4 $b2]] \
+    {<memory:3> <memory:4>}]
 set ::released {}
 ::searchsets::BaseClosed 3
-checkEq "the set that used the closed database is gone" \
-    [::searchsets::List] $keep
-checkEq "and its other filter was given back while it was still that database" \
-    $::released [list [list 4 $b2]]
-checkEq "a set that did not use it is untouched" \
-    [::searchsets::Bases $keep] 4
-::searchsets::Close $keep
-checkEq "closing the survivor releases only its own" [llength $::released] 2
+checkEq "the set keeps the database that is still open" [::searchsets::Bases $pruned] 4
+checkEq "and only that one is left" [::searchsets::Sources $pruned] [list [list 4 $b2]]
+checkEq "nothing is released into a handle that now means nothing" $::released {}
+check "the set is still listed" \
+    [expr {[lsearch -exact [::searchsets::List] $pruned] >= 0}] 1
+checkEq "a set that did not use it is untouched" [::searchsets::Bases $keep] 4
+# Its last database going takes the set with it, and the filter that was in it
+# is not released: the handle no longer names that database.
+::searchsets::BaseClosed 4
+checkEq "the set with no databases left is gone" [::searchsets::List] {}
+checkEq "and nothing was released for a database that closed" $::released {}
 
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

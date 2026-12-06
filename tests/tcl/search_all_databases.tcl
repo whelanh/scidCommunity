@@ -55,14 +55,18 @@ set ::search::movesOptText_ e4
 $w.buttons.search invoke
 check "Moves finds both e4 games in each database" [counts] {2 2 2}
 
-# Each database starts AND and OR with its own previous results.
+# Each database starts AND and OR with its own previous results. Picking the
+# databases again is how a reader starts a set over: the search the section above
+# made is a set now, and every window that targets it searches inside it.
 sc_filter reset $first dbfilter empty
 sc_filter reset $third dbfilter full
 set ::search::filterOp_($w) and
+selectAll $w
 set ::search::movesOptText_ Nf3
 $w.buttons.search invoke
 check "AND uses each database's filter" [counts] {0 2 3}
 set ::search::filterOp_($w) or
+selectAll $w
 set ::search::movesOptText_ d4
 $w.buttons.search invoke
 check "OR uses each database's filter" [counts] {1 3 4}
@@ -104,6 +108,10 @@ check "Search is enabled after Stop" [$w.buttons.search instate !disabled] 1
 check "Stop is hidden after cancellation" [winfo ismapped $w.buttons.stop] 0
 
 # Retry the same e4 query in this dialog and compare with the uninterrupted run.
+# The stopped run made a set of the database it did finish and the window now
+# searches inside it, so the reader starts over from the databases - the same
+# choice the picker offers - to search all of them again.
+selectAll $w
 $w.buttons.search invoke
 check "retry after Stop finds both e4 games in every database" [counts] {2 2 2}
 destroy $w
@@ -252,7 +260,10 @@ $w.options.query.text insert 1.0 "cql(:gamenumber 4 4) K"
 $w.buttons.search invoke
 check "CQL OR adds to each database's filter" [counts] {2 2 2}
 
-# A run that fails part way still reports the databases that finished.
+# A run that fails part way still reports the databases that finished. It starts
+# over from the databases: the window searches inside the set the last run made,
+# and this checks what three databases do.
+selectAll $w
 set ::searchCalls 0
 set dialogs {}
 proc failSecondSearch {command op} {
@@ -277,6 +288,7 @@ check "and the failure is named with it" \
     [expr {[string first "simulated backend failure" $statusText] >= 0}] 1
 
 # A query the engine rejects leaves every database's filter alone.
+selectAll $w
 set ::search::filterOp_($w) reset
 set dialogs {}
 $w.options.query.text delete 1.0 end

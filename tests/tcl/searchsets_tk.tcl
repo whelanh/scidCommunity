@@ -40,7 +40,18 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 namespace eval ::win {}
 proc ::win::createDialog {w} { toplevel $w }
 proc ::win::isDocked {w} { return {} }
-proc tr {key args} { return $key }
+proc tr {key args} { 
+    switch -- $key {
+        SearchSetName { return "View %s \u00b7 %s" }
+    }
+    return $key
+}
+# The set names itself by its databases' file names, which the program answers
+# for a database handle.
+namespace eval ::file {}
+proc ::file::BaseName {base} {
+    return [expr {$base == 1 ? "MyGames.si5" : "Caro.si4"}]
+}
 proc menuUpdateBases {} {}
 namespace eval ::notify {}
 proc ::notify::SearchSetsChanged {} {}
@@ -79,7 +90,6 @@ source [file join $root tcl dbselect.tcl]
 proc ::dbselect::Available {} { return {} }
 proc ::dbselect::Scan {dir {depth 1}} { return {} }
 proc ::dbselect::PresetNames {} { return {} }
-proc ::dbselect::LastOrDefault {} { return [dict create kind databases paths {}] }
 
 # ------------------------------------------------------------------ tests --
 puts "\n== a row for every open set =="
@@ -91,8 +101,8 @@ set st .dbselect.nb.sets.tree
 check "the selector has a Sets tab" [expr {[winfo exists $st] ? 1 : 0}] 1
 checkEq "one row per set, in the order they were made" \
     [$st children {}] {set1 set2}
-checkEq "a row names the set and the selection it came from" \
-    [$st set set1 set] "1 · 2 databases"
+checkEq "a row names the view, then its databases" \
+    [$st set set1 set] "View 1 \u00b7 MyGames.si5 +1"
 checkEq "and how many games it holds" [$st set set1 games] 1234
 
 puts "\n== the tab follows a set that closes =="
@@ -103,11 +113,25 @@ checkEq "the closed set is gone" [$st children {}] set1
 puts "\n== Search this set hands over the set and its databases =="
 $st selection set set1
 ::dbselect::UseSet
-checkEq "the window's selection names the set" [dict get $::sel set] set1
+checkEq "the window's selection names the set" [dict get $::sel id] set1
 checkEq "and the databases it was searched over" \
     [dict get $::sel paths] {/g/MyGames.si5 /g/Caro.si4}
 checkEq "the window is told to search again" $::ran 1
 checkEq "and the dialog is gone" [winfo exists .dbselect] 0
+
+# What is chosen here is what the next search starts from: the set, not the
+# databases it was searched over.
+checkEq "the last selection is the set" [dict get $::dbselect::lastSelection id] set1
+checkEq "so the next window starts from it" [dict get [::dbselect::LastOrDefault] id] set1
+checkEq "with the databases still named" \
+    [dict get [::dbselect::LastOrDefault] paths] {/g/MyGames.si5 /g/Caro.si4}
+
+# Picking databases is the way to start a new set, so it drops the set.
+::dbselect::Remember [dict create kind databases paths {/g/Other.si5}]
+checkEq "picking databases forgets the set" \
+    [dict exists $::dbselect::lastSelection id] 0
+checkEq "and the next window starts from them" \
+    [dict get [::dbselect::LastOrDefault] paths] /g/Other.si5
 
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

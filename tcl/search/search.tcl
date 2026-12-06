@@ -97,7 +97,7 @@ proc ::search::addTargetFrame {w args} {
   ttk::button $w.refdb.choose -text "[::tr SelectDatabases]\u2026" \
       -command [list ::search::ChooseTarget_ $w]
   ttk::label $w.refdb.summary -anchor w \
-      -text [::dbselect::Summary $::search::target_($w)]
+      -text [::search::targetDescription_ $w]
   grid $w.refdb.choose -row 0 -column 0 -sticky w
   grid $w.refdb.summary -row 0 -column 1 -sticky w -padx {6 0}
   grid columnconfigure $w.refdb 1 -weight 1
@@ -169,9 +169,23 @@ proc ::search::openMembers_ {w} {
 proc ::search::targetChanged_ {w} {
   set ::search::dbase_($w) [::search::openMembers_ $w]
   if {[winfo exists $w.refdb.summary]} {
-    $w.refdb.summary configure -text [::dbselect::Summary $::search::target_($w)]
+    $w.refdb.summary configure -text [::search::targetDescription_ $w]
   }
   ::search::refresh_ $w
+}
+
+# ::search::targetDescription_ w
+#   What the window searches, in words: a set names itself the way its view
+#   does, a selection is described by the databases it holds.
+proc ::search::targetDescription_ {w} {
+  if {![info exists ::search::target_($w)]} { return "" }
+  set id [::search::targetSet_ $w]
+  if {$id ne ""} {
+    set name ""
+    catch { set name [::searchsets::Name $id] }
+    if {$name ne ""} { return $name }
+  }
+  return [::dbselect::Summary $::search::target_($w)]
 }
 
 # ::search::resolveTarget_ w
@@ -368,7 +382,10 @@ proc ::search::report_ {w msg code quiet} {
 #
 #   Options:
 #     -invert 0|1       search for the games that do not match
-#     -newFilter 0|1    open the result in a new game list
+#     -newFilter 0|1    open the result in a list of its own: a new game list
+#                       for one database, a new set and its view for several.
+#                       The filters the search started from are left as they
+#                       were.
 #     -temp 0|1         search into a filter of its own and copy the result
 #                       into dbfilter only if the search succeeded; otherwise
 #                       the search runs against the window's own filter, which
@@ -413,26 +430,23 @@ proc ::search::runAll_ {w optionsCmd args} {
     # the child set even when only one database of the set resolved, which is
     # what a search whose other databases would not open looks like.
     if {[llength $databases] > 1 || $setId ne ""} {
-      if {$o(-newFilter)} {
-        # One list cannot own the results of several databases, so the button
-        # is disabled for a multi-database target; a stale press must not
-        # publish one list per database.
-        tk_messageBox -parent $w -type ok -icon warning \
-            -title [::tr SearchAllOpenDatabases] \
-            -message [::tr DBSelectManyNewFilter]
-        return $report
-      }
       # Every database is searched into a filter of its own: nothing is
       # published until that database's own search has finished. The filters are
       # kept rather than released, because a search over several databases has no
-      # other home for its result: they become a set. The database's own filter
-      # still gets a copy, so its game list shows the search too.
+      # other home for its result: they become a set.
+      #
+      # A new-filter search makes a set of its own here, as a one-database
+      # new-filter search makes a list of its own: the set's view is that list.
+      # What it changes is what happens to the databases' own filters - a plain
+      # search copies its result into each one, so their game lists show it, and
+      # a new-filter search leaves them exactly as they were.
       #
       # Ownership is all-or-nothing: until the set exists, this run owns `kept`,
       # and an error out of the loop (a raising copy, a raising notification)
       # must not leave those filters with no owner.
       set kept {}
       set created 0
+      set newSet ""
       try {
         set skipped [::search::eachDatabase_ $w $databases db {
           set src [::search::srcFilter_ $w $db]
@@ -446,9 +460,11 @@ proc ::search::runAll_ {w optionsCmd args} {
               # Kept before the copy: the copy is what may fail, and the filter
               # is this run's whatever happens next.
               lappend kept [list $db $dest]
-              sc_filter copy $db dbfilter $dest
               lappend report [list $db $res]
-              ::notify::filter $db dbfilter
+              if {!$o(-newFilter)} {
+                sc_filter copy $db dbfilter $dest
+                ::notify::filter $db dbfilter
+              }
               continue
             }
           }
@@ -460,7 +476,10 @@ proc ::search::runAll_ {w optionsCmd args} {
         if {[llength $kept]} {
           set paths {}
           catch { set paths [dict get $::search::target_($w) paths] }
-          ::searchsets::Create $kept $paths $setId
+          # The operation is recorded with the set: it is what lets a database
+          # added to the set later be brought to the same result.
+          set newSet [::searchsets::Create $kept $paths $setId \
+              [list $op $options $ignore_color_hack $o(-invert) $o(-nativeOp)]]
           set created 1
         }
       } finally {
@@ -475,7 +494,11 @@ proc ::search::runAll_ {w optionsCmd args} {
             -title [::tr SearchAllOpenDatabases] \
             -message [format [::tr SearchAllSkipped] $skipped]
       }
-      if {!$o(-temp)} { ::search::showResults_ $w $databases }
+      # One place presents a result, whichever dialog ran it. -temp says where a
+      # result is stored, not whether it is shown: gating the view on it is what
+      # left the merged list frozen for every CQL search (which passes -temp 1)
+      # while a Material refinement moved it.
+      if {$newSet ne ""} { ::search::presentSet_ $w $newSet $o(-newFilter) }
     } else {
       set dbase [lindex $databases 0]
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
@@ -519,6 +542,10 @@ proc ::search::runAll_ {w optionsCmd args} {
     }
   } finally {
     if {[winfo exists $w]} {
+      # The dialog that ran the search stays where the user left it. The result
+      # opens behind it: a search window that drops to the back of the pile after
+      # every run is one the user has to dig out again.
+      catch { ::win::makeVisible $w }
       ::search::progress_ $w hide
       # A single-database result is announced with ::notify::filter, which the
       # windows already listen to; only the all-databases label needs rewriting
@@ -570,33 +597,165 @@ proc ::search::srcFilter_ {w db} {
 #   The id of the set this window searches inside, or "" for a search of the
 #   selection's own databases.
 proc ::search::targetSet_ {w} {
-  set id ""
-  catch { set id [dict get $::search::target_($w) set] }
+  if {![info exists ::search::target_($w)]} { return "" }
+  if {![dict exists $::search::target_($w) id]} { return "" }
+  set id [dict get $::search::target_($w) id]
   if {$id eq ""} { return "" }
   # A set can be closed in the selector while this window still points at it.
   # Keeping the stale id would make every search in this window empty, so the
-  # window goes back to searching its own selection.
+  # window goes back to searching its own selection - and says so, because the
+  # label cannot name a set that is gone.
   if {[llength [info commands ::searchsets::Get]] &&
       [::searchsets::Get $id] eq ""} {
-    catch { dict unset ::search::target_($w) set }
+    dict unset ::search::target_($w) id
+    dict set ::search::target_($w) kind databases
+    if {[llength [info commands winfo]] && [winfo exists $w.refdb.summary]} {
+      $w.refdb.summary configure -text [::search::targetDescription_ $w]
+    }
     return ""
   }
   return $id
 }
 
-# ::search::showResults_ w databases
-#   A search that ran on several databases has no single list to show. The
-#   merged window is what shows the union by default; with the preference off,
-#   each database gets a game list of its own, as a one-database search does.
-proc ::search::showResults_ {w databases} {
-  if {[llength $databases] < 2} { return }
+# ::search::presentSet_ w setId
+#   A search that produced a set presents it, and adopts it: the set becomes the
+#   window's target, so the next search refines it rather than starting over
+#   from the databases. The view of that set is opened, or raised when it
+#   already has one, so a second search on the same set does not open it twice.
+#   With the one-list preference off the result is shown the other way: one game
+#   list per database, as a one-database search does.
+proc ::search::presentSet_ {w setId {newView 0}} {
+  if {$setId eq ""} { return }
+  ::search::adoptSet_ $w $setId
   if {$::merged::openOnMultiSearch} {
-    ::merged::OpenOver $databases
+    ::merged::Present $setId $newView
+    # A set is named by the view it is shown in, and the view takes its number as
+    # it opens: say what the target is again, now that it has one.
+    if {[winfo exists $w.refdb.summary]} {
+      $w.refdb.summary configure -text [::search::targetDescription_ $w]
+    }
     return
   }
-  foreach db $databases {
-    catch { ::windows::gamelist::Open $db dbfilter }
+  # Each list shows what this search found in that database. The database's own
+  # filter is not that result: a new-filter search deliberately leaves it alone.
+  # The copy is the list's own, so closing the view later cannot release the
+  # filter a list is showing.
+  foreach pair [::searchsets::Sources $setId] {
+    lassign $pair db filter
+    set copy ""
+    catch { set copy [sc_filter new $db]; sc_filter copy $db $copy $filter }
+    if {$copy eq "" || [catch { ::windows::gamelist::Open $db $copy }]} {
+      catch { sc_filter release $db $copy }
+    }
   }
+}
+
+# ::search::adoptSet_ w setId
+#   Makes the set a search just produced the window's target. A refine is a
+#   search inside a set: the next run starts from this set's filters and records
+#   the result as its child, which is what gives a chain its steps. The
+#   databases the set was searched over travel with the selection, so a set that
+#   is gone by the next session still means those databases.
+proc ::search::adoptSet_ {w setId} {
+  set paths {}
+  catch { set paths [dict get $::search::target_($w) paths] }
+  set ::search::target_($w) [dict create kind set id $setId paths $paths]
+  # The sticky selection follows the window, so the next search window starts on
+  # this set, and the search that made it is not re-made from the databases.
+  catch { ::dbselect::Remember $::search::target_($w) }
+  ::search::targetChanged_ $w
+}
+
+# ::search::chainOf_ setId
+#   The operations that produced a set, oldest first: the steps of the sets it
+#   refines, then its own. A replay applies them in that order because that is
+#   the order the searches were made in - a reset step replaces the filter
+#   outright, so replaying a reset before the steps that preceded it would throw
+#   away everything the set holds. "": when a set in the chain has gone, because
+#   replaying a chain that starts in the middle would produce something the set
+#   does not hold, so the caller refuses instead.
+proc ::search::chainOf_ {setId} {
+  set chain {}
+  set id $setId
+  set seen {}
+  while {$id ne ""} {
+    if {[lsearch -exact $seen $id] >= 0} { return "" }
+    lappend seen $id
+    set rec [::searchsets::Get $id]
+    if {$rec eq ""} { return "" }
+    lappend chain [::searchsets::Step $id]
+    set id [dict get $rec parent]
+  }
+  # The walk climbs from the set to its oldest ancestor, so each step was
+  # lappended newest first; the replay needs the reverse.
+  return [lreverse $chain]
+}
+
+# ::search::MemberFilter_ setId base
+#   A filter in `base` holding what the set's databases hold: the set's searches
+#   are re-run there, step by step, from that database's own filter. Returns the
+#   filter, which the set owns from then on, or "" when nothing was made.
+#
+#   A set whose searches recorded no operation (made by something other than a
+#   search) contributes every game of the database, which is what an empty stack
+#   means.
+proc ::search::MemberFilter_ {setId base} {
+  set chain [::search::chainOf_ $setId]
+  if {$chain eq ""} {
+    tk_messageBox -parent . -icon warning -type ok -title [::tr MergedMembersAdd] \
+        -message [::tr MergedChainGone]
+    return ""
+  }
+  set steps {}
+  foreach step $chain {
+    if {$step ne ""} { lappend steps $step }
+  }
+  if {![llength $steps]} {
+    set filter [sc_filter new $base]
+    sc_filter reset $base $filter full
+    return $filter
+  }
+
+  # A search reports through the window it runs in, so the replay gets one: a
+  # progress bar, a Stop button that has the grab, and a window that exists for
+  # the backend's callback to test.
+  progressWindow scidCommunity \
+      [format [::tr MergedReplay] [::file::BaseName $base]] [::tr Stop]
+  set w .progressWin
+  set ::search::barWidget_($w) $w.f.c
+  set ::search::barWidth_($w) 401
+  set cur dbfilter
+  set owned 0
+  set ok 1
+  try {
+    foreach step $steps {
+      lassign $step sop options hack invert native
+      lassign [::search::search_one_ $w $base $cur $sop $options $hack $invert 1 $native] \
+          dest err res code
+      if {$err || $dest eq ""} {
+        # The step that failed still returned a filter when the search was
+        # stopped by the user: it is this replay's, and nothing else will give it
+        # back.
+        if {$dest ne ""} { catch { sc_filter release $base $dest } }
+        set ok 0
+        break
+      }
+      # Each step started from a fresh filter, so the one it replaced is this
+      # replay's to give back.
+      if {$owned} { catch { sc_filter release $base $cur } }
+      set cur $dest
+      set owned 1
+    }
+  } finally {
+    catch { unset ::search::barWidget_($w) }
+    catch { unset ::search::barWidth_($w) }
+    closeProgressWindow
+  }
+  if {!$ok} {
+    if {$owned} { catch { sc_filter release $base $cur } }
+    return ""
+  }
+  return $cur
 }
 
 # ::search::databaseName_ db

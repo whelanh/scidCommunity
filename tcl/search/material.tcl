@@ -279,7 +279,7 @@ proc ::search::material {{ref_base ""}} {
   }
   set small font_Small
 
-  win::createDialog $w
+  win::createDialog $w 10 -remember 1
   wm title $w "scidCommunity: $::tr(MaterialSearch)"
 
   bind $w <F1> { helpWindow Searches Material }

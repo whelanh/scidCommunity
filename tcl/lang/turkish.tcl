@@ -1657,18 +1657,18 @@ translate T DBSelectPicked {%s seçildi — %s açık değil}
 translate T DBSelectSearchMany {%s veritabanlarının filtreleri aranıyor.}
 translate T DBSelectFailedOpen {%s veritabanları açılamadı ve aranmadı: %s}
 # ====== TODO To be translated ======
-translate T DBSelectSets {Yerleşimci}
+translate T DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate T DBSelectSetsHint {Bir küme, çeşitli veritabanları üzerinde yapılan bir modül bağlantıları. Birini hassaslaştırmak için tekrar arama yapın.}
+translate T DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate T DBSelectSet {Ayarlamak}
+translate T DBSelectSet {View}
 # ====== TODO To be translated ======
-translate T DBSelectSetUse {Bu seti arayın}
+translate T DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate T DBSelectSetClose {Seti kapat}
-translate T DBSelectManyNewFilter {Birkaç veritabanında yapılan arama, bir oyun listesini dolduramaz: yeni bir liste için bir veritabanı seçin veya her veritabanının kendi filtresinde arama yapın.}
+translate T DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate T MergedListTitle {Birleştirilmiş oyun listesi}
+translate T MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate T MergedPrev {Önceki sayfa}
 # ====== TODO To be translated ======
@@ -1681,8 +1681,41 @@ translate T Number {Sayı}
 translate T MergedCopyPgn {Oyunları PGN olarak kopyala}
 # ====== TODO To be translated ======
 translate T MergedOneList {Varsayılan olarak tek liste}
+# ====== TODO To be translated ======
+translate T MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate T MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate T MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate T MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate T MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate T MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate T MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate T MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
+translate T MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate T MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate T MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate T MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate T MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate T MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate T MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate T SearchSetName {View %s · %s}
 translate T DBPresetReplace {Bu ada sahip bir ön ayar mevcuttur; Kaydet onun yerini alır.}
-translate T DBPresetHint {Seçilen veritabanlarından önceden doldurulmuş; aynı setin üzerine ikinci bir ön ayarı kaydetmek için adı düzenleyin.}
+# ====== TODO To be translated ======
+translate T DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate T DBPresetDelete {"%s" ön ayarı silinsin mi?}
 translate T SearchResultGone {Bu sonucun geldiği oyun artık o veritabanında değil.}
 translate T FilterAnd {VE (Filtreyi kısıtla)}

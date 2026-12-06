@@ -32,7 +32,64 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 	frame $w
 	::win::manageWindow $w $title
 
+	# Remember where the window is while it is open, so it comes back there
+	# whether it is closed from its own close button, destroyed by the program or
+	# simply still open when the options are written at exit. Only an undocked
+	# window has a position of its own; a docked one is a tab.
+	bind $w <Configure> [list ::win::rememberGeometry $w]
+
 	return 1
+}
+
+# ::win::rememberGeometry w
+#   Records the window's current geometry in memory. The options file is written
+#   at exit (or by Options -> Save options), which is what makes the position
+#   survive a restart without a disk write per resize.
+proc ::win::rememberGeometry {w} {
+	if {![winfo exists $w]} { return }
+	# isDocked answers a list, and any list is not "": the notebook it names is
+	# the first element, and only an empty one means the window is not a tab.
+	if {[lindex [::win::isDocked $w] 0] ne ""} { return }
+	if {[catch {wm geometry $w} geom]} { return }
+	if {$geom eq ""} { return }
+	if {![::win::saneGeometry $geom]} { return }
+	set ::winGeometry($w) $geom
+}
+
+# ::win::saneGeometry geom
+#   Whether a geometry is worth remembering: a window reports one before it has
+#   been laid out (1x1), and remembering that would bring it back as a dot.
+proc ::win::saneGeometry {geom} {
+	if {![regexp {^([0-9]+)x([0-9]+)} $geom -> gw gh]} { return 1 }
+	return [expr {$gw > 1 && $gh > 1}]
+}
+
+# ::win::clampGeometry geom
+#   A stored geometry clamped to the screen: a size no larger than it, and a
+#   position that keeps the whole window on it. A window saved at a place the
+#   screen no longer reaches - a monitor that has been unplugged, a desktop that
+#   is now smaller - must not open somewhere it cannot be seen or grabbed.
+#
+#   Tk 8.6 has no query for the virtual desktop, so a second monitor's negative
+#   coordinates are clamped onto the primary screen as well.
+proc ::win::clampGeometry {geom} {
+	if {![regexp {^([0-9]+)x([0-9]+)([+-][0-9]+)([+-][0-9]+)$} $geom -> w h xs ys]} {
+		return $geom
+	}
+	set sw [winfo screenwidth .]
+	set sh [winfo screenheight .]
+	if {$sw < 1 || $sh < 1} { return $geom }
+	set w [expr {$w > $sw ? $sw : $w}]
+	set h [expr {$h > $sh ? $sh : $h}]
+	set x [scan $xs %d]
+	set y [scan $ys %d]
+	set maxx [expr {$sw - $w}]
+	set maxy [expr {$sh - $h}]
+	if {$x > $maxx} { set x $maxx }
+	if {$y > $maxy} { set y $maxy }
+	if {$x < 0} { set x 0 }
+	if {$y < 0} { set y 0 }
+	return "${w}x${h}+$x+$y"
 }
 
 # Close a window, independently of its docked state.
@@ -124,7 +181,13 @@ proc ::win::saveWinGeometry {w} {
 # Restore the geometry of an undocked toplevel window.
 # return true if a stored geometry was available.
 proc ::win::restoreWinGeometry {w} {
+	# A dialog's restore is scheduled, and the dialog may be gone by then.
+	if {![winfo exists $w]} { return 0 }
+	# A docked window is a tab of the main window and has no place of its own.
+	lassign [::win::isDocked $w] docked_nb w
+	if {$docked_nb ne ""} { return 0 }
 	if {[info exists ::winGeometry($w)]} {
+		if {![::win::saneGeometry $::winGeometry($w)]} { return 0 }
 		if {$::winGeometry($w) == "zoomed"} {
 			if { $::windowsOS || $::macOS } {
 				wm state $w zoomed
@@ -132,7 +195,7 @@ proc ::win::restoreWinGeometry {w} {
 				wm attributes $w -zoomed
 			}
 		} else {
-			wm geometry $w $::winGeometry($w)
+			wm geometry $w [::win::clampGeometry $::winGeometry($w)]
 		}
 		return 1
 	}
@@ -281,7 +344,14 @@ proc ::win::manageWindow {wnd title} {
 # createDialog
 #   Standard initialize a toplevel window with unique attributes
 #   y is used for windows with menu. They do not need a border on the top and call with y=0
-proc ::win::createDialog {w {y 10}} {
+#
+#   -remember 1 gives the dialog the geometry memory a window has: it comes back
+#   where and at the size it was left. A dialog that sizes itself after its
+#   content (most of them) does not ask for it - a size that was right for one
+#   question is not right for the next - so it is off unless the caller says so.
+proc ::win::createDialog {w {y 10} args} {
+	array set o {-remember 0}
+	array set o $args
 	toplevel $w -padx 10 -pady $y
 	::applyThemeColor_background $w
 
@@ -290,6 +360,14 @@ proc ::win::createDialog {w {y 10}} {
 	catch { wm transient $w . }
 	catch { wm group $w . }
 	catch { wm attributes $w -type dialog }
+
+	if {$o(-remember)} {
+		# The dialog is where it is left, like a window: remembered as it is
+		# moved and restored clamped to the screen, so a position from a
+		# monitor that is gone does not hide it.
+		bind $w <Configure> [list ::win::rememberGeometry $w]
+		after idle [list ::win::restoreWinGeometry $w]
+	}
 
 	if {[isHyprlandSession]} {
 		after idle [list centerWindowHyprland $w]

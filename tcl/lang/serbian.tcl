@@ -3474,3 +3474,37 @@ translate Y CQLUnreadableGames {%d partija nije moguće pročitati}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate Y NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+# Merged list views: one window per set, its pager and its membership.
+# ====== TODO To be translated ======
+translate Y MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate Y MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate Y MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate Y MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate Y MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate Y MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate Y MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate Y MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
+translate Y MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate Y MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate Y MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate Y MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate Y MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate Y MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate Y MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate Y SearchSetName {View %s · %s}
