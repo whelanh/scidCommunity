@@ -1116,7 +1116,9 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <b>Windows &gt; Merged game list</b> opens a list over the databases your last
   search used. Each database keeps its own filter, and the list is one ordered
   view of them: rows carry the database they come from, and opening a game loads
-  it from that database, not from whichever one happens to be current. Clicking
+  it from that database, not from whichever one happens to be current. The
+  Database column names each database as the database names itself, and falls back
+  to its file name without the extension. Clicking
   a sortable heading (Database, White, Black, either Rating, Result, Moves, Date
   or Event) orders the whole list by it, across databases. Number does not sort:
   a game's number means nothing outside its own database.
