@@ -316,6 +316,19 @@ check "the engine's line is included, starting after the better move" \
 check "the better move is not repeated in its own continuation" \
     [expr {![string match {*runs b1c3*} $alt]}]
 
+# A quiet better move has nothing to add beyond itself: the fact is the move, and
+# the block says nothing about why the block is thin. It used to say "the facts
+# here give no reason for the engine's preference", which reached the game as
+# "the engine simply preferred h3 here without giving a reason in the facts" - a
+# sentence about the machinery, which the reader has never seen.
+set quiet [::facts::forMove [moveDict {4k3/8/8/8/8/8/PPPPPPPP/4K3 w - - 0 1} a2a4 \
+    best_uci h2h3 best_san h3]]
+check "a quiet better move is stated, and nothing is said about why" \
+    [string match {*better was h3 - White's pawn on h2 moves to h3*} $quiet]
+check "the block never refers to itself" \
+    [expr {[string first {the facts} $quiet] < 0 \
+        && [string first {engine's preference} $quiet] < 0}]
+
 set dis [::facts::forMove [moveDict \
     {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} f3e5 \
     best_uci c3d5 best_san Nd5 best_pv {c3d5} eval_after_cp -250]]

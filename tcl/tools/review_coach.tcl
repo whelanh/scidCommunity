@@ -556,7 +556,8 @@ Rules:
 - Do not describe what a line shows beyond the moves printed in it, and do not claim a move left something untouched or unprotected unless FACTS says so.
 - Never mention castling, en passant, repetition or the fifty-move rule beyond what the corresponding FACTS lines say.
 - FACTS includes the engine's line; you may refer to moves in that line (and only those) to show what the better move achieves.
-- If FACTS says it gives no reason for the engine's preference, or that the move played achieves the same thing, do not supply a reason of your own: say only that the engine preferred the better move.
+- The reader never sees FACTS. Never mention FACTS, the facts, the analysis or the engine's output, and never say that a reason is missing, not given or not captured: a comment that talks about its own sources is a comment about the machinery.
+- A better move is a judgement about the position, not about a machine: state it and what it achieves, or state it alone when there is nothing to say. Never write that the engine preferred, liked or wanted a move, and never explain what is missing.
 - Do NOT mention centipawns, evaluations, win percentages, accuracy, or any number at all. The reader already sees the score next to the move.
 - Do not repeat the move number and do not use the words [banWords $label].
 - No lists, no headings, no preamble. At most two sentences, plain prose.
@@ -598,7 +599,7 @@ Rules:
 - Use only the FACTS below. Never name a piece, square or move that is not in FACTS.
 - Never quote accuracy, Elo, centipawn or percentage figures, and never list move tallies. The reader sees those beside the moves.
 - Never call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what the move did or allowed.
-- Never name a better move without saying what it would have achieved: when FACTS says what the better move achieves, or gives the engine line, use it. If FACTS says it gives no reason for the engine's preference, or that the move played achieves the same thing, do not supply a reason of your own - say only that the engine preferred it.
+- Never name a better move without saying what it would have achieved: when FACTS says what the better move achieves, or gives the engine line, use it. When there is nothing to give, name the move and stop - and never mention FACTS, the analysis or a missing reason, and never say the engine preferred it: the move was better or it was not.
 - Never invent an opening name, never quote an ECO code, and never remark that a name is missing: the header already carries the code.
 - The game turned on the move in FACTS marked \"the game turned here\". Name it in your first sentence and do not say that any other move turned the game.
 - Do not describe what a line or variation shows beyond the moves in it. If FACTS does not say what a move achieved, say less rather than guessing.

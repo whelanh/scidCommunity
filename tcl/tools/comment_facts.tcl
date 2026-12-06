@@ -1221,19 +1221,21 @@ proc ::facts::forMove {m} {
         foreach g [lrange $bg 0 2] {
             if {[lsearch -exact $pg $g] >= 0} { lappend shared $g } else { lappend extra $g }
         }
-        # The tail must not leave the model to invent a reason. Two cases give
-        # it nothing to work with, and both used to produce one: "failed to
-        # develop as Nc6 would have" was written for a move that develops, and
-        # "would have prevented Ng5" for a pawn push whose own line plays Ng5.
+        # The tail must not leave the model to invent a reason, and must not
+        # report on itself. Two cases used to write "the facts here give no
+        # reason for the engine's preference" and "the engine's preference is
+        # positional and not captured by these facts", which reached the game as
+        # sentences like "the engine simply preferred h3 here without giving a
+        # reason in the facts": a statement about the machinery, which the reader
+        # has never seen and cannot act on. FACTS is what the model is told; it is
+        # not something the reader is told about. When nothing more can be said
+        # about the better move, nothing more is said: "better was h3 - White's
+        # pawn on h2 moves to h3" is the whole fact.
         set tail ""
         if {[llength $shared] && [llength $extra]} {
             set tail ": it also [join $shared { and }], and unlike the move played it [join $extra { and }]"
-        } elseif {![llength $bg]} {
-            set tail ": the facts here give no reason for the engine's preference"
-        } elseif {![llength $extra]} {
-            set tail ": it [join [lrange $bg 0 2] {, }], which the move played also does, so the engine's preference is positional and not captured by these facts"
-        } else {
-            set tail ": it [join [lrange $bg 0 2] {, }]"
+        } elseif {[llength $extra]} {
+            set tail ": it [join [lrange $extra 0 2] {, }]"
         }
         if {$bsan ne ""} {
             lappend lines "better was $bsan - $bwhat$tail"
