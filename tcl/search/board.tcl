@@ -30,7 +30,8 @@ namespace eval ::search {}
 proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	set w ".wnd_$title"
 	if {[winfo exists $w]} { destroy $w }
-	::win::createDialog $w
+	# A search window is where the reader left it: same size, same place.
+	::win::createDialog $w 10 -remember 1
 	# Remove the transient/dialog hints so that tiling window managers (e.g. Niri)
 	# treat this as a normal peer window: no forced float above the main window,
 	# and a full title bar with close button is shown.
@@ -186,14 +187,15 @@ proc ::search::refresh_ {w} {
 proc ::search::use_dbfilter_ { unused1 w {unused2 ""} } {
 	set ::search::filter_($w) dbfilter
 	# A window without a "new filter" button (the Material and Comments
-	# dialogs) has nothing to disable here.
+	# dialogs) has nothing to enable here.
 	if {[winfo exists $w.buttons.search_new]} {
-		# The question is whether the window searches ONE database, not how
-		# many of them are open: a target of one closed file has no open
-		# members at all, and a target of one open plus one closed file has
-		# one - both must answer from the selection.
+		# A new-filter search never needs a single database to go to: on one it
+		# opens a game list of its own, on several it makes a set, and a set has
+		# a view of its own. Only a target with nothing in it has no result to
+		# show. The question is the selection, not the open databases: a target
+		# of one closed file has no open members at all.
 		$w.buttons.search_new state [expr {
-			[llength [::search::targetPaths_ $w]] == 1 ? "!disabled" : "disabled"}]
+			[llength [::search::targetPaths_ $w]] ? "!disabled" : "disabled"}]
 	}
 }
 

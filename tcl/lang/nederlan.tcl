@@ -1690,18 +1690,18 @@ translate N DBSelectPicked {%s geselecteerd — %s niet geopend}
 translate N DBSelectSearchMany {Zoeken in de filters van %s-databases.}
 translate N DBSelectFailedOpen {%s database(s) konden niet worden geopend en werden niet doorzocht: %s}
 # ====== TODO To be translated ======
-translate N DBSelectSets {Stel in}
+translate N DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate N DBSelectSetsHint {Een set is het resultaat van een zoektocht in meerdere databases. Zoek opnieuw in één om het te verfijnen.}
+translate N DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate N DBSelectSet {Set}
+translate N DBSelectSet {View}
 # ====== TODO To be translated ======
-translate N DBSelectSetUse {Zoek deze set}
+translate N DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate N DBSelectSetClose {Sluitset}
-translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
+translate N DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate N MergedListTitle {Samengevoegde spellijst}
+translate N MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate N MergedPrev {Vorige pagina}
 # ====== TODO To be translated ======
@@ -1714,8 +1714,41 @@ translate N Number {Nummer}
 translate N MergedCopyPgn {Kopieerspellen als PGN}
 # ====== TODO To be translated ======
 translate N MergedOneList {Standaard één lijst}
+# ====== TODO To be translated ======
+translate N MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate N MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate N MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate N MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate N MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate N MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate N MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate N MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
+translate N MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate N MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate N MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate N MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate N MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate N MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate N MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate N SearchSetName {View %s · %s}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
-translate N DBPresetHint {Vooraf ingevuld vanuit de geselecteerde databases; bewerk de naam om een ​​tweede voorinstelling over dezelfde set op te slaan.}
+# ====== TODO To be translated ======
+translate N DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}
 translate N SearchResultGone {De partij waar dit resultaat vandaan komt, staat niet meer in die database.}
 translate N FilterAnd {AND (Selectie beperken)}

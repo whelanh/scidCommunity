@@ -1592,18 +1592,18 @@ translate d DBSelectPicked {%s valgt — %s ikke åben}
 translate d DBSelectSearchMany {Søger i %s databasers filtre.}
 translate d DBSelectFailedOpen {%s database(r) kunne ikke åbnes og blev ikke søgt i: %s}
 # ====== TODO To be translated ======
-translate d DBSelectSets {Sæt}
+translate d DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate d DBSelectSetsHint {Et sæt er resultatet af en søgning i flere databaser. Søg igen inde i en for at forfine den.}
+translate d DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate d DBSelectSet {Sæt}
+translate d DBSelectSet {View}
 # ====== TODO To be translated ======
-translate d DBSelectSetUse {Søg i dette sæt}
+translate d DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate d DBSelectSetClose {Luk sæt}
-translate d DBSelectManyNewFilter {En søgning på flere databaser kan ikke fylde én spilliste: vælg én database til en ny liste, eller søg i hver databases eget filter.}
+translate d DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate d MergedListTitle {Sammenlagt spilliste}
+translate d MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate d MergedPrev {Forrige side}
 # ====== TODO To be translated ======
@@ -1616,8 +1616,41 @@ translate d Number {Antal}
 translate d MergedCopyPgn {Kopier spil som PGN}
 # ====== TODO To be translated ======
 translate d MergedOneList {En liste som standard}
+# ====== TODO To be translated ======
+translate d MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate d MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate d MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate d MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate d MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate d MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate d MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate d MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
+translate d MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate d MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate d MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate d MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate d MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate d MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate d MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate d SearchSetName {View %s · %s}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
-translate d DBPresetHint {Forudfyldt fra de valgte databaser; rediger navnet for at gemme en anden forudindstilling over det samme sæt.}
+# ====== TODO To be translated ======
+translate d DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate d DBPresetDelete {Vil du slette forudindstillingen "%s"?}
 translate d SearchResultGone {Partiet, som dette resultat kommer fra, findes ikke længere i den database.}
 translate d FilterAnd {OG (indskrænk filteret)}

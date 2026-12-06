@@ -1694,18 +1694,18 @@ translate k DBSelectPicked {%s 선택됨 — %s 열리지 않음}
 translate k DBSelectSearchMany {%s 데이터베이스의 필터를 검색하는 중입니다.}
 translate k DBSelectFailedOpen {%s 데이터베이스를 열 수 없어 검색할 수 없습니다. %s}
 # ====== TODO To be translated ======
-translate k DBSelectSets {세트}
+translate k DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate k DBSelectSetsHint {set은 여러 데이터베이스에 대한 검색 결과입니다. 당신은 내부를 다시 검색하세요.}
+translate k DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate k DBSelectSet {세트}
+translate k DBSelectSet {View}
 # ====== TODO To be translated ======
-translate k DBSelectSetUse {이 설정 검색}
+translate k DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate k DBSelectSetClose {설정 닫기}
-translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
+translate k DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate k MergedListTitle {긴장된 게임 목록}
+translate k MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate k MergedPrev {이전 페이지}
 # ====== TODO To be translated ======
@@ -1718,8 +1718,41 @@ translate k Number {숫자}
 translate k MergedCopyPgn {게임을 PGN으로 복사}
 # ====== TODO To be translated ======
 translate k MergedOneList {기본적으로 하나의 목록}
+# ====== TODO To be translated ======
+translate k MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate k MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate k MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate k MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate k MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate k MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate k MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate k MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
+translate k MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate k MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate k MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate k MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate k MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate k MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate k MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate k SearchSetName {View %s · %s}
 translate k DBPresetReplace {이 이름을 가진 사전 설정이 존재합니다. 저장하면 해당 사전 설정이 대체됩니다.}
-translate k DBPresetHint {선택한 데이터베이스에서 미리 채워집니다. 동일한 세트에 두 번째 사전 설정을 저장하려면 이름을 편집하세요.}
+# ====== TODO To be translated ======
+translate k DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate k DBPresetDelete {사전 설정 삭제 "%s"?}
 translate k SearchResultGone {이 결과가 나온 대국은 더 이상 해당 데이터베이스에 없습니다.}
 translate k FilterAnd {AND(필터 제한)}

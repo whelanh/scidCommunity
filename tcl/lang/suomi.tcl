@@ -1699,18 +1699,18 @@ translate U DBSelectPicked {%s valittu - %s ei auki}
 translate U DBSelectSearchMany {Haetaan %s tietokantojen suodattimia.}
 translate U DBSelectFailedOpen {%s tietokantaa ei voitu avata eikä niistä haettu: %s}
 # ====== TODO To be translated ======
-translate U DBSelectSets {Sarjat}
+translate U DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate U DBSelectSetsHint {Joukko on useiden tietokantojen haun tulos. Tarkenna sitä etsimällä uudelleen yhden sisällä.}
+translate U DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate U DBSelectSet {Sarja}
+translate U DBSelectSet {View}
 # ====== TODO To be translated ======
-translate U DBSelectSetUse {Hae tästä sarjasta}
+translate U DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate U DBSelectSetClose {Sulje sarja}
-translate U DBSelectManyNewFilter {Haku useista tietokannoista ei voi täyttää yhtä pelilistaa: valitse yksi tietokanta uudelle listalle tai hae kunkin tietokannan omasta suodattimesta.}
+translate U DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate U MergedListTitle {Yhdistetty pelilista}
+translate U MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate U MergedPrev {Edellinen sivu}
 # ====== TODO To be translated ======
@@ -1723,8 +1723,41 @@ translate U Number {määrätä}
 translate U MergedCopyPgn {Kopioi pelejä PGN-muodossa}
 # ====== TODO To be translated ======
 translate U MergedOneList {Yksi lista oletuksena}
+# ====== TODO To be translated ======
+translate U MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate U MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate U MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate U MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate U MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate U MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate U MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate U MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
+translate U MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate U MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate U MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate U MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate U MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate U MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate U MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate U SearchSetName {View %s · %s}
 translate U DBPresetReplace {Tämänniminen esiasetus on olemassa – Tallenna korvaa sen.}
-translate U DBPresetHint {Esitäytetty valituista tietokannoista; muokkaa nimeä tallentaaksesi toisen esiasetuksen samaan joukkoon.}
+# ====== TODO To be translated ======
+translate U DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate U DBPresetDelete {Poistetaanko esiasetus "%s"?}
 translate U SearchResultGone {Peli, josta tämä tulos on peräisin, ei ole enää tässä tietokannassa.}
 translate U FilterAnd {AND (rajoita suodatinta)}

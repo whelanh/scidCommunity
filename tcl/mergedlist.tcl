@@ -23,17 +23,21 @@ namespace eval ::mergedlist {
     # 11 nags, 12 comments, 13 variations, 14 deleted, 15 flags, 16 eco,
     # 17 end material, 18 start flag, 19 eventdate, 20 year, 21 avgElo,
     # 22 rating, 23 SAN.
+    #
+    # The Database column has no field of its own: the merge orders it by the
+    # name each row's database is displayed under (see Compare). The -1 is never
+    # read - it only tells Criteria that "x" is a field it may accept.
     variable index {
         d 7   y 20  W 4   B 6   R 21   m 2   i 22   N 0
         w 3   b 5   e 8   s 10  n 9    o 16  r 1   D 14
         C 12  V 13  A 11
+        x -1
     }
 }
 
 # ::mergedlist::Criteria crit
 #   The criteria as {{field sign} ...}, or {} when a field cannot be merged.
-#   Every field the game list offers is comparable except `c` (country), which
-#   sc_base gameslist does not return.
+#   Every field the game list offers is comparable.
 proc ::mergedlist::Criteria {crit} {
     variable index
     if {[string length $crit] % 2} { return {} }
@@ -42,6 +46,20 @@ proc ::mergedlist::Criteria {crit} {
         if {$sign ne "+" && $sign ne "-"} { return {} }
         if {![dict exists $index $f]} { return {} }
         lappend out [list $f $sign]
+    }
+    return $out
+}
+
+# ::mergedlist::FetchCriteria crit
+#   The criteria string each database is asked to sort by. The Database column is
+#   ours to order, so it is fetched under a criterion every database can answer
+#   (its game number) instead of the letter that means nothing to the backend.
+proc ::mergedlist::FetchCriteria {crit} {
+    if {[string length $crit] % 2} { return $crit }
+    set out ""
+    foreach {f sign} [split $crit ""] {
+        if {$f eq "x"} { set f N }
+        append out $f $sign
     }
     return $out
 }
@@ -70,6 +88,11 @@ proc ::mergedlist::Page {state {count ""}} {
     set n [expr {$count ne "" ? $count : [dict get $state page]}]
     set crit [dict get $state crit]
     set rules [::mergedlist::Criteria $crit]
+    # The backend is asked to sort by something it knows; the merge orders what
+    # it is given by the display names, read once per page rather than per
+    # comparison.
+    set fetch [::mergedlist::FetchCriteria $crit]
+    set names [dict create]
 
     # One call per database, n rows each: enough to fill the page however
     # unevenly the databases contribute to it.
@@ -79,16 +102,21 @@ proc ::mergedlist::Page {state {count ""}} {
         set want [expr {$n < $total - $off ? $n : $total - $off}]
         set games {}
         if {$want > 0} {
-            set flat [sc_base gameslist $base $off $want $filter $crit]
+            set flat [sc_base gameslist $base $off $want $filter $fetch]
             # gameslist answers flat: index, ginfo, deleted - a triple per game.
             foreach {idx ginfo deleted} $flat {
                 lappend games [list $base $idx $ginfo $deleted]
             }
         }
+        if {![dict exists $names $base]} {
+            set name ""
+            catch { set name [::file::BaseName $base] }
+            dict set names $base $name
+        }
         lappend chunks $games
     }
 
-    lassign [::mergedlist::Merge $chunks $rules $n] rows taken
+    lassign [::mergedlist::Merge $chunks $rules $n $names] rows taken
 
     # The cursor moves by the rows the merge took, never by the rows fetched: a
     # page that took 50 rows from one database and none from another must leave
@@ -126,11 +154,12 @@ proc ::mergedlist::Previous {state} {
                 page [dict get $state page] pos [lindex $back 1] back [lrange $back 2 end]]
 }
 
-# ::mergedlist::Merge chunks rules n
+# ::mergedlist::Merge chunks rules n ?names?
 #   {rows taken}: a stable k-way merge of the already-sorted chunks. Ties keep
 #   database order and, because a page advances only by what it took, a tie run
-#   that spans a page boundary continues correctly on the next page.
-proc ::mergedlist::Merge {chunks rules n} {
+#   that spans a page boundary continues correctly on the next page. `names` maps
+#   a base to the name it is displayed under, for the Database criterion.
+proc ::mergedlist::Merge {chunks rules n {names {}}} {
     set heads {}
     set taken {}
     foreach c $chunks { lappend heads 0; lappend taken 0 }
@@ -141,7 +170,7 @@ proc ::mergedlist::Merge {chunks rules n} {
         foreach c $chunks {
             set pos [lindex $heads $k]
             if {$pos < [llength $c]} {
-                if {$best < 0 || [::mergedlist::Compare $rules \
+                if {$best < 0 || [::mergedlist::Compare $rules $names \
                         [lindex $c $pos] [lindex [lindex $chunks $best] [lindex $heads $best]]] < 0} {
                     set best $k
                 }
@@ -156,15 +185,27 @@ proc ::mergedlist::Merge {chunks rules n} {
     return [list $rows $taken]
 }
 
-# ::mergedlist::Compare rules a b
-#   <0 when a sorts before b; a and b are {base index ginfo deleted}.
-proc ::mergedlist::Compare {rules a b} {
+# ::mergedlist::Compare rules names a b
+#   <0 when row a sorts before row b; a and b are {base index ginfo deleted}.
+proc ::mergedlist::Compare {rules names a b} {
     foreach rule $rules {
         lassign $rule field sign
-        set c [::mergedlist::FieldCompare $field [lindex $a 2] [lindex $b 2]]
+        if {$field eq "x"} {
+            set c [string compare [string tolower [::mergedlist::NameOf $names [lindex $a 0]]] \
+                                  [string tolower [::mergedlist::NameOf $names [lindex $b 0]]]]
+        } else {
+            set c [::mergedlist::FieldCompare $field [lindex $a 2] [lindex $b 2]]
+        }
         if {$c != 0} { return [expr {$sign eq "+" ? $c : -$c}] }
     }
     return 0
+}
+
+# ::mergedlist::NameOf names base
+#   The name a database is displayed under, from a page's name map.
+proc ::mergedlist::NameOf {names base} {
+    if {[dict exists $names $base]} { return [dict get $names $base] }
+    return ""
 }
 
 # ::mergedlist::FieldCompare field ginfoA ginfoB

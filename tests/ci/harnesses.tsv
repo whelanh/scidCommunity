@@ -130,6 +130,7 @@ startup-smoke	app	tests/tcl/board_image_scid.tcl	Board screenshot from real game
 startup-smoke	app	tests/tcl/ply_refresh_guards.tcl	Per-ply refresh skips unchanged work		
 startup-smoke	app	tests/tcl/theme_text_colors.tcl	Classic text widgets follow the theme		
 startup-smoke	app	tests/cql/check.tcl	CQL engine checks		
+startup-smoke	app	tests/tcl/dbselect_set_target.tcl	Picker set reaches the window	
 startup-smoke	app	tests/tcl/search_cql.tcl	CQL search		
 startup-smoke	app	tests/tcl/search_cql_kit.tcl	CQL building blocks		
 startup-smoke	app	tests/tcl/search_cql_unreadable.tcl	CQL search over an unreadable game		

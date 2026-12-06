@@ -78,7 +78,7 @@ check "and names the path that cannot open" [llength [dict get [::searchsets::Ge
 # The window refines that set over both paths.
 ::search::board
 set w .wnd_BoardSearch
-set ::search::target_($w) [dict create kind databases paths $paths set $setId]
+set ::search::target_($w) [dict create kind set id $setId paths $paths]
 ::search::targetChanged_ $w
 check "the window resolves the set's databases" [llength $::search::dbase_($w)] 1
 set ::search::filterOp_($w) and
@@ -149,8 +149,8 @@ set cset [::searchsets::Create [list [list $cdb $only]] [list [file join $fixtur
 
 ::search::comments::Open
 set cw .searchCommentsWin
-set ::search::target_($cw) [dict create kind databases \
-    paths [list [file join $fixtures commented.si4]] set $cset]
+set ::search::target_($cw) [dict create kind set id $cset \
+    paths [list [file join $fixtures commented.si4]]]
 ::search::targetChanged_ $cw
 $cw.top.text delete 0 end
 $cw.top.text insert 0 "unique-word"
@@ -185,6 +185,21 @@ sc_base close $tempdb
 check "a set whose database went reads as no set" [::searchsets::Get $direct] ""
 check "and it is off the list" \
     [expr {[lsearch -exact [::searchsets::List] $direct] < 0}] 1
+
+# The dialog that ran the search is still the window in front: the result opens
+# behind it, not over it, so a second search does not mean digging the dialog out
+# of the pile.
+puts "\n== the search dialog stays in front =="
+rename ::win::makeVisible ::win::makeVisible_real
+proc ::win::makeVisible {wnd} { lappend ::raised $wnd; ::win::makeVisible_real $wnd }
+set ::raised {}
+set ::search::filterOp_($w) reset
+$w.buttons.search invoke
+update
+check "the window that ran the search is the last one raised" \
+    [lindex $::raised end] $w
+rename ::win::makeVisible {}
+rename ::win::makeVisible_real ::win::makeVisible
 
 # cdb is still open: its files are locked on Windows, and the delete would fail.
 catch { sc_base close $cdb }

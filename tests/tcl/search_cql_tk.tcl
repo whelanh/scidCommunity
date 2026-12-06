@@ -31,7 +31,7 @@ proc checkEq {label got want} {
 # --------------------------------------------------------------- environment --
 proc tr {tag args} { return $tag }
 namespace eval ::win {}
-proc ::win::createDialog {w {y 10}} { toplevel $w }
+proc ::win::createDialog {w args} { toplevel $w }
 proc ::setTitle {w title} { wm title $w $title }
 # The search window builds its target with the shared selector.
 # options.store sets a default ONLY when the variable is not there: startup has

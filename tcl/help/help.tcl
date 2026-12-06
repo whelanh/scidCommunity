@@ -1087,44 +1087,71 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   is the exception: it also finds comments inside variations.
   </p>
   
-  <h3><name SearchSets>Sets: a search over several databases</name></h3>
+  <h3><name SearchSets>Views: a search over several databases</name></h3>
   <p>
   A search on one database leaves its result in that database's filter, and
   there is one such filter per database. A search on several databases has no
-  such home, so its result is kept as a <term>set</term>: one filter per source
-  database, held by the set, with the selection it was searched over. The
-  <b>Sets</b> tab of the <b>Databases...</b> dialog lists the sets that are open,
-  each with the selection it came from and how many games it holds.
+  such home, so its result is kept as a <term>view</term>: one filter per source
+  database, held by the view, with the selection it was searched over and the
+  stack of searches that built it. The <b>Views</b> tab of the <b>Databases...</b>
+  dialog lists the views that are open, each with the selection it came from and
+  how many games it holds.
   </p>
   <p>
-  Choosing a set and pressing <b>Search this set</b> makes the window's next
-  search run inside it: the search starts from the set's own filters, so it
+  Choosing a view and pressing <b>Search this view</b> makes the window's next
+  search run inside it: the search starts from the view's own filters, so it
   refines what that search found rather than what the databases hold now, and
-  the result is a new set that records the one it refined. Pressing
-  <b>Close set</b> gives the set's filters back; the games stay in the
+  the result is a new view that records the one it refined. Pressing
+  <b>Close view</b> gives the view's filters back; the games stay in the
   databases' own filters, which the search also filled.
   </p>
   <p>
-  Sets are never saved. They last as long as the session and cost one byte per
+  Views are never saved. They last as long as the session and cost one byte per
   game per source database while they are open - closing one is how that memory
   is returned. What is saved for another session is a preset: a selection, and a
   search stack, stored under a name and applicable to any databases.
 
-  <h3><name MergedGameList>One list over several databases</name></h3>
+  <h3><name MergedGameList>One list per view</name></h3>
   <p>
-  <b>Windows &gt; Merged game list</b> opens a single list over the databases
-  your last search used. Each database keeps its own filter, and the list is one
-  ordered view of them: rows carry the database they come from, and opening a
-  game loads it from that database, not from whichever one happens to be
-  current. Clicking a sortable heading (White, Black, either Rating, Result,
-  Moves, Date or Event) orders the whole list by it, across databases.
+  <b>Windows &gt; Merged game list</b> opens a list over the databases your last
+  search used. Each database keeps its own filter, and the list is one ordered
+  view of them: rows carry the database they come from, and opening a game loads
+  it from that database, not from whichever one happens to be current. Clicking
+  a sortable heading (Database, White, Black, either Rating, Result, Moves, Date
+  or Event) orders the whole list by it, across databases. Number does not sort:
+  a game's number means nothing outside its own database.
+  </p>
+  <p>
+  A view is one window over one result: a search stack applied to the databases
+  it was searched over, and one window per result. A second search therefore
+  opens a second window, and two results can be compared side by side; a search
+  that refines a view whose window is already open raises that window instead of
+  opening another. The window is titled by its own number, <i>View 7</i> — a refine
+  moves a view on to a newer result without renaming it — and where there is room
+  the label names the databases it holds after it, <i>View 7 · megabase +3</i>.
+  Every search presents its result this way, whichever window ran it, so a CQL
+  query moves the list exactly as a material refinement does.
+  </p>
+  <p>
+  <b>Databases</b> opens the database list on the view's membership: the same
+  dialog a search uses for its databases, without the Views tab, with the
+  databases this view holds already ticked. Ticking one adds it and unticking one
+  takes it out; a database added to the view has the view's searches run on it, so
+  it joins at the same result rather than contributing all its games. Pressing
+  <b>OK</b> applies the ticks; it is greyed out until they differ from what the
+  view already holds. Closing a database takes it out of
+  every view that held it, and the views keep listing the rest; the last member
+  closing closes the view and its window.
   </p>
   <p>
   The list is assembled a page at a time from each database's own sorted list,
   so a page costs the same near the end of a large database as at its start, and
-  nothing is copied. Databases that are not open are opened when the window
-  opens. The Database and Number headings do not sort, and neither does country,
-  which a merged row does not carry.
+  nothing is copied. The pager beside Previous and Next chooses how many games a
+  page holds: <b>Auto</b> fits the list as it is now and follows the window
+  resized, <b>All games</b> puts the whole result on one page, and <b>Custom</b>
+  takes a number. The mode is remembered for every window and every start.
+  Columns are as wide as their widest value on the page, never narrower than
+  their heading; dragging one holds that width until the next search.
   </p>
   <p>
   A search that runs on more than one database shows its result here instead of
@@ -1159,8 +1186,10 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   mixes one database's games into another's. <b>All open databases</b> ticks
   every database that is already open; <b>Clear</b> unticks everything, and OK
   is unavailable while nothing is ticked. A search on several databases has no
-  single game list to own, so <b>Search (new filter)</b> is available only when
-  the window searches one database.
+  single game list to own, so its result is a view with a list of its own:
+  <b>Search (new filter)</b> makes one of those and leaves every database's own
+  filter exactly as it was, where the plain button copies the result into each
+  database's filter so its game list shows it.
   </p>
   <p>
   The <b>Preset</b> row above the list saves a selection under a name - the

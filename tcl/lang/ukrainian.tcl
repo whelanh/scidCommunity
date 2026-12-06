@@ -1654,18 +1654,18 @@ translate Q DBSelectPicked {%s вибрано — %s не відкрито}
 translate Q DBSelectSearchMany {Пошук %s фільтрів баз даних.}
 translate Q DBSelectFailedOpen {Базу даних %s не вдалося відкрити й не здійснювали пошук: %s}
 # ====== TODO To be translated ======
-translate Q DBSelectSets {Набори}
+translate Q DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate Q DBSelectSetsHint {Набирає результатом пошуку в декількох базах даних. Виконайте пошук знову в середині одного, щоб уточнити його.}
+translate Q DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate Q DBSelectSet {встановити}
+translate Q DBSelectSet {View}
 # ====== TODO To be translated ======
-translate Q DBSelectSetUse {Пошук у цьому наборі}
+translate Q DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate Q DBSelectSetClose {Закрити набір}
-translate Q DBSelectManyNewFilter {Пошук у кількох базах даних не може заповнити один список ігор: виберіть одну базу даних для нового списку або шукайте у власному фільтрі кожної бази даних.}
+translate Q DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate Q MergedListTitle {Об’єднаний список ігор}
+translate Q MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate Q MergedPrev {Попередня сторінка}
 # ====== TODO To be translated ======
@@ -1678,8 +1678,41 @@ translate Q Number {Номер}
 translate Q MergedCopyPgn {Копіювати ігри як PGN}
 # ====== TODO To be translated ======
 translate Q MergedOneList {Один список замовчуванням}
+# ====== TODO To be translated ======
+translate Q MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate Q MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate Q MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate Q MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate Q MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate Q MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate Q MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate Q MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
+translate Q MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate Q MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate Q MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate Q MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate Q MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate Q MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate Q MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate Q SearchSetName {View %s · %s}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
-translate Q DBPresetHint {Попередньо заповнені з вибраних баз даних; відредагуйте ім’я, щоб зберегти другий стиль замість того самого набору.}
+# ====== TODO To be translated ======
+translate Q DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate Q DBPresetDelete {Видалити стиль "%s"?}
 translate Q SearchResultGone {Партія, з якої отримано цей результат, більше не міститься в цій базі.}
 translate Q FilterAnd {І (обмежити фільтр)}

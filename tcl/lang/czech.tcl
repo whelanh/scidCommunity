@@ -1665,18 +1665,18 @@ translate C DBSelectPicked {%s vybráno — %s není otevřeno}
 translate C DBSelectSearchMany {Prohledávání filtrů %s databází.}
 translate C DBSelectFailedOpen {%s databáze nelze otevřít a nebyly prohledány: %s}
 # ====== TODO To be translated ======
-translate C DBSelectSets {Sady}
+translate C DBSelectSets {Views}
 # ====== TODO To be translated ======
-translate C DBSelectSetsHint {Sada jezích výsledků vyhledávání v několika databázích Chcete-li jej upřesnit, prohlédněte si jej znovu.}
+translate C DBSelectSetsHint {A view shows one search's result over several databases. Search again inside it to refine it.}
 # ====== TODO To be translated ======
-translate C DBSelectSet {Soubor}
+translate C DBSelectSet {View}
 # ====== TODO To be translated ======
-translate C DBSelectSetUse {Prohledejte tuto sadu}
+translate C DBSelectSetUse {Search this view}
 # ====== TODO To be translated ======
-translate C DBSelectSetClose {Zavřít sadu}
-translate C DBSelectManyNewFilter {Hledání v několika databázích nemůže naplnit jeden seznam her: vyberte jednu databázi pro nový seznam nebo prohledejte vlastní filtr každé databáze.}
+translate C DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate C MergedListTitle {Sloučený seznam her}
+translate C MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate C MergedPrev {Předchozí stránka}
 # ====== TODO To be translated ======
@@ -1689,8 +1689,41 @@ translate C Number {Číslo}
 translate C MergedCopyPgn {Kopírovat hry jako PGN}
 # ====== TODO To be translated ======
 translate C MergedOneList {Ve výchozím nastavení jeden seznam}
+# ====== TODO To be translated ======
+translate C MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate C MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate C MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate C MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate C MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate C MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate C MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate C MergedMembersTitle {Databases}
+# ====== TODO To be translated ======
+translate C MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate C MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate C MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate C MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate C MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate C MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate C MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate C SearchSetName {View %s · %s}
 translate C DBPresetReplace {Předvolba s tímto názvem existuje – Uložit ji nahradí.}
-translate C DBPresetHint {Předvyplněno z vybraných databází; upravte název a uložte druhou předvolbu přes stejnou sadu.}
+# ====== TODO To be translated ======
+translate C DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate C DBPresetDelete {Smazat předvolbu „%s“?}
 translate C SearchResultGone {Partie, ze které tento výsledek pochází, už v této databázi není.}
 translate C FilterAnd {A (Omezit filtr)}
