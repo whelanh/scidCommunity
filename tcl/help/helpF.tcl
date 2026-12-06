@@ -97,11 +97,11 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a ECO>Classification d'ouverture (ECO)</a></li>
   <li><a ECO>Classification des ouvertures ECO</a></li>
   <li><a Clipbase>Clipbase</a></li>
-  <li><a ReviewMoveButton><b>Commenatire de coups</b></a> (bouton fenêtre moteur)</li>
+  <li><a ReviewMoveButton><b>Commentaire de coups</b></a> (bouton fenêtre moteur)</li>
   <li><a Compact>Compactage d'une base de données</a></li>
   <li><a Compact>Compactage de base de données</a></li>
   <li><a Hints>Conseils</a></li>
-  <li><a Author>Contact (informations de )</a></li>
+  <li><a Author>Contact (coordonnées de l’auteur)</a></li>
   <li><a Contents>Contenu</a></li>
   <li><a Ctg2Obr>Convertir un livre ChessBase CTG vers OBR</a></li>
   <li><a Annotating Null>Coups nuls</a></li>
@@ -122,9 +122,7 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a Comment>Éditeur de commentaires</a></li>
   <li><a FICS Training>Entraînement : cours FICS</a></li>
   <li><a OpeningTrainer>Entraînement : ouvertures</a></li>
-  <li><a OpeningTrainer>Entraînement : ouvertures</a></li>
   <li><a TacticsTrainer>Entraînement : Tactiques</a></li>
-  <li><a FindBestMove>Entraînement : Trouver le meilleur coup</a></li>
   <li><a FindBestMove>Entraînement : Trouver le meilleur coup</a></li>
   <li><a Export>Exportation de parties vers des fichiers texte</a></li>
   </ul>
@@ -1081,7 +1079,7 @@ set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   <p>
   Les marques d'échec et de mat sont facultatives, et la casse n'a pas d'importance :
   <b>Qh4</b>, <b>qh4</b> et <b>Qh4+</b> correspondent tous au coup <b>Qh4#</b>. Cochez
-  <b>Le dernier coup est mat</b> pour ne garder que les parties où le dernier coup de la
+  <b>Le dernier coup mate</b> pour ne garder que les parties où le dernier coup de la
   séquence donne échec et mat.
   </p>
   <p>
