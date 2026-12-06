@@ -51,7 +51,8 @@ source [file join $root tests tcl lang_registry.tcl]
 
 # --------------------------------------------------------------- fixtures --
 # Recorded from sc_tree stats (english title, scid.eco loaded) on a synthetic
-# 300-game base; the rule line is 104 underscores.
+# 300-game base; the rule line is 104 underscores. The title is the english
+# one from before it said "Move": a label wider than the 1-ply moves.
 set title    {    Move(s)                   ECO       Frequency    Score  AvElo Perf avLen AvYear %Draws     %Win}
 set rule     [string repeat _ 104]
 set total    {TOTAL:                                  300:100.0%   51.6%  2208  2222     2  2007   30%      33.00%}
@@ -253,7 +254,7 @@ set titles [titleRows]
 check "every catalogue has a title row" \
     [expr {[dict size $titles] == [llength [languageCatalogues $root]]}] \
     "[dict size $titles] titles"
-foreach {lang want1} {english 18 hungary 22 nederlan 22 czech 22} {
+foreach {lang want1} {english 21 hungary 22 nederlan 22 czech 22} {
     set t [dict get $titles $lang]
     lassign [::tree::compactLines [treeLines $t $ply1]] out shift
     checkEq "$lang: 1 ply loses $want1" $shift $want1
