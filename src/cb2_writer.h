@@ -32,9 +32,13 @@
  *    evaluation profile (without its depths); other `[%...]` commands
  *    stay in the text.
  * Lost, and counted in Writer::Losses: other tags, a NAG whose slot is
- * taken, squares and arrows of other colours. Chess960 games are skipped.
- * shortcut: Chess960 needs its castling words and start record; add them
- * when a user asks.
+ * taken, squares and arrows of other colours. A Chess960 game is written
+ * when it starts from one of the 960 numbered positions (as the rules
+ * give them: move 1, all castling rights); one from any other position is
+ * skipped. Its castling words are four per start position, as in a
+ * ChessBase file of 1,114 Chess960 games. A start with the king on e1 and
+ * the rooks on a1 and h1 looks like ordinary chess to Scid, so such a game
+ * is written as Chess960 only when its Variant tag says so.
  *
  * Bytes of a header record that the reader does not use are 0, which
  * ChessBase 26 accepts; the game list then shows no flags for
@@ -62,7 +66,7 @@ public:
 		uint64_t tags = 0;    ///< Tags other than the ones written.
 		uint64_t nags = 0;    ///< NAGs whose slot was taken or out of range.
 		uint64_t colours = 0; ///< Squares and arrows of other colours.
-		uint64_t chess960 = 0; ///< Chess960 games, skipped.
+		uint64_t chess960 = 0; ///< Chess960 games from other starts, skipped.
 	};
 
 	Writer() = default;

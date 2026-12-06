@@ -11,6 +11,7 @@ set pastePiece K       ;# Piece being pasted, "K", "k", "Q", "q", etc.
 
 set setupBd {}
 set setupFen {}
+set setup960 {}         ;# Chess960 start position number shown in the dialog.
 
 # setupBoard:
 #   The main procedure for creating the dialog for setting the start board.
@@ -163,6 +164,18 @@ proc setupBoard {} {
     set ::setupBoardFlipped [::board::isFlipped .setup.l.bd]
   }
 
+  ### Chess960 start position number (0-959), kept in step with the FEN.
+  ttk::frame $w.r.c960
+  ttk::label $w.r.c960.label -textvar ::tr(Chess960Position:)
+  ttk::spinbox $w.r.c960.e -width 4 -from 0 -to 959 -textvariable ::setup960 \
+    -validate key -validatecommand [list ::validate::integer %P 0 959] \
+    -command setSetupBoardTo960
+  bind $w.r.c960.e <Return> setSetupBoardTo960
+  trace add variable ::setupFen write ::setupSync960
+  bind $w.r.c960 <Destroy> {trace remove variable ::setupFen write ::setupSync960}
+  pack $w.r.c960 -side bottom -pady 10
+  pack $w.r.c960.label $w.r.c960.e -side left -padx 3
+
   pack $w.r.b -side top -pady 15
   pack $w.r.b.clear -side top -padx 5 -pady 5 -fill x
   pack $w.r.b.initial -side top -padx 5 -pady 5 -fill x
@@ -197,6 +210,23 @@ proc setupBoard {} {
   ::win::restoreWinGeometry $w
 
   set setupFen [makeSetupFen]
+}
+
+# setSetupBoardTo960:
+#   Puts the Chess960 start position numbered ::setup960 on the board.
+#
+proc setSetupBoardTo960 {} {
+  set fen [::chess960::fen $::setup960]
+  if {$fen eq ""} { bell; return }
+  setSetupBoardToFen .setup $fen
+}
+
+# setupSync960:
+#   Variable trace on ::setupFen: show the Chess960 number of the position, or
+#   nothing when the board is not a Chess960 start position.
+#
+proc setupSync960 {args} {
+  set ::setup960 [::chess960::number $::setupFen]
 }
 
 proc setSetupBoardToFen {w setupFen} {
