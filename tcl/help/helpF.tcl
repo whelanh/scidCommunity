@@ -363,7 +363,7 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <h4>Puis-je demander à scidCommunity de charger une base de données au démarrage ?</h4>
   <p>
   Oui, vous pouvez ajouter des bases de données, des fichiers <a PGN>PGN</a> ou des
-  fichiers <a EPD>EPD</a> via la la ligne de commande. Par exemple:
+  fichiers <a EPD>EPD</a> via la ligne de commande. Par exemple:
   <ul>
   <li> <b>scid mybase games.pgn.gz</b> </li>
   </ul>
@@ -412,7 +412,7 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <a Searches Filter>filtre</a> de la base de données source.
   </p>
   
-  <h4>Chaque fois que j'entre un coup quand il en existe déjà un autre, une boit de
+  <h4>Chaque fois que j'entre un coup quand il en existe déjà un autre, une boîte de
   dialogue "Remplacer le coup ?" apparaît. Comment puis-je éviter cela ?</h4>
   <p>
   Désactiver l’option <b>Demander avant de remplacer les coups</b> dans le <menu>Options
