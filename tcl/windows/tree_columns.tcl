@@ -45,7 +45,8 @@ proc ::tree::rowShift {line} {
 #   The lines of sc_tree stats (split at "\n": title, move rows, rule line,
 #   totals line) with the move column only as wide as it needs to be.
 #
-#   The move column becomes as wide as the longest move string, or as the text
+#   The move column becomes as wide as the longest move string and two blanks
+#   (at most 25 columns, as sc_tree prints it), or as the text
 #   another line (a translated title) has there, whichever is wider. Every move
 #   row is rebuilt with that width, so a row pushed right by a long move string
 #   or a three-digit row number lines up with the others. The other lines lose
@@ -84,6 +85,11 @@ proc ::tree::compactLines {lines} {
     set width [expr {max($width, [string length $move])}]
   }
   if {[lsearch -not -exact $rows {}] < 0} { return [list $lines 0] }
+  # Two more blanks after the longest move, so short moves do not run into
+  # the ECO code; never wider than the 25 columns sc_tree gives the moves.
+  if {$width < $last - $first + 1} {
+    set width [expr {min($width + 2, $last - $first + 1)}]
+  }
 
   # The other lines' text in the move column (a title label) keeps its room,
   # and one blank stays between it and text on column 29.

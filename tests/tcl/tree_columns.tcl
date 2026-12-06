@@ -255,17 +255,18 @@ checkEq "the colour range of a compacted row is its score" \
 
 puts "\ncompaction at 4 plies, english title"
 lassign [checkLines "4 plies" [treeLines $title $ply4]] out shift
-# The longest move string, "e4 d5 exd5 Qxd5", is 15 characters: columns 4-18.
-checkEq "the move column loses 10 blanks" $shift 10
-checkEq "ECO starts at column 20 in the title" [string first ECO [lindex $out 0]] 20
-checkEq "... and in the longest row" [string range [lindex $out 6] 19 23] " B01b"
+# The longest move string, "e4 d5 exd5 Qxd5", is 15 characters: columns 4-18,
+# then two blanks.
+checkEq "the move column loses 8 blanks" $shift 8
+checkEq "ECO starts at column 22 in the title" [string first ECO [lindex $out 0]] 22
+checkEq "... and in the longest row" [string range [lindex $out 6] 19 25] "   B01b"
 
 puts "\nthe title row of every catalogue"
 set titles [titleRows]
 check "every catalogue has a title row" \
     [expr {[dict size $titles] == [llength [languageCatalogues $root]]}] \
     "[dict size $titles] titles"
-foreach {lang want1} {english 21 hungary 22 nederlan 22 czech 22} {
+foreach {lang want1} {english 20 hungary 20 nederlan 20 czech 20} {
     set t [dict get $titles $lang]
     lassign [::tree::compactLines [treeLines $t $ply1]] out shift
     checkEq "$lang: 1 ply loses $want1" $shift $want1
