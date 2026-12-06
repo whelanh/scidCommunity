@@ -234,6 +234,14 @@ jobs:
       #   Cancelling a Tree refresh clears a pending training move on the
       #   training base, but not when a different base is cancelled.
       #
+      # tests/tcl/tree_columns.tcl
+      #   The Tree window reads values back from the columns sc_tree stats
+      #   prints: ::tree::getLineValues on recorded and generated rows, and
+      #   ::tree::rowShift for rows a long move string pushes right. And the
+      #   compacted move column (#607): only blanks go, ECO stays over the ECO
+      #   codes in every catalogue's title, no title loses a letter or has two
+      #   words joined, and a pushed row lines up with the others.
+      #
       # tests/tcl/lichess_puzzles.tcl
       #   Lichess Puzzles against a fake Lichess: each Difficulty entry sends
       #   its own value of the five the API accepts (old saved values mapped),
@@ -490,6 +498,11 @@ jobs:
       #   The CQL search window: the box, the filter operation the button carries
       #   to sc_search cql, the empty-query dialog, a failed query reported rather
       #   than raised, and every catalogue carrying the window's strings.
+      #
+      # tests/tcl/book_obr_columns_tk.tcl
+      #   The Book window's .obr games column (#607): as wide as the largest
+      #   count or its header, the counts ending under the header with the sort
+      #   arrow on or off, for counts of up to 9 digits and a long translation.
       #
 
   startup-smoke:
@@ -752,6 +765,12 @@ jobs:
       #   Every query printed on the CQL help page, through the same engine: the
       #   page's samples cannot drift away from what the parser accepts without
       #   this failing, which is the point of the page.
+      #
+      # tests/tcl/tree_columns_app.tcl
+      #   The Tree window over the binary's own sc_tree stats: the compacted
+      #   move column at 1 and 4 plies (rows shown, score colour, graph, Copy),
+      #   and a move string longer than 25 characters, whose row is still
+      #   coloured on its score, graphed and lined up with the others.
       #
 
   tcl9:
