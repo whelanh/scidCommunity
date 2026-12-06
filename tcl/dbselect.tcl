@@ -637,6 +637,11 @@ proc ::dbselect::Open {varName args} {
             $nb select $stab
         }
     }
+    bind $nb <<NotebookTabChanged>> ::dbselect::UpdateOk
+    if {[winfo exists $stab.tree]} {
+        bind $stab.tree <<TreeviewSelect>> +::dbselect::UpdateOk
+    }
+    ::dbselect::UpdateOk
     if {$o(-parent) ne "" && [winfo exists $o(-parent)]} {
         # A transient dialog on its owner: it opens over the window that asked
         # for it, and closing it does not leave that window buried.
@@ -714,8 +719,8 @@ proc ::dbselect::Redraw {} {
     if {$::dbselect::requireChange} {
         set changed [expr {[lsort [::dbselect::SelectedKeys]] ne $::dbselect::initialKeys}]
     }
-    $win.foot.ok configure -state \
-        [expr {$selectedCount && $changed ? "normal" : "disabled"}]
+    set ::dbselect::okDatabases [expr {$selectedCount && $changed}]
+    ::dbselect::UpdateOk
     if {$keepFocus ne "" && [lsearch -exact [$tv children {}] $keepFocus] >= 0} {
         $tv focus $keepFocus
     }
@@ -780,6 +785,21 @@ proc ::dbselect::RedrawSets {} {
     }
 }
 
+# ::dbselect::UpdateOk
+#   OK follows the tab in front: on the Sets tab it is Use, and is available for
+#   a set; on the databases tab it needs a changed, non-empty selection.
+proc ::dbselect::UpdateOk {} {
+    variable win
+    if {![winfo exists $win.foot.ok]} { return }
+    set on [expr {[info exists ::dbselect::okDatabases] && $::dbselect::okDatabases}]
+    set active ""
+    catch { set active [$win.nb select] }
+    if {$active ne "" && $active eq "$win.nb.sets"} {
+        set on [expr {[::dbselect::SetId] ne ""}]
+    }
+    $win.foot.ok configure -state [expr {$on ? "normal" : "disabled"}]
+}
+
 # ::dbselect::SetId
 #   The set the sets tab has selected, or "".
 proc ::dbselect::SetId {} {
@@ -811,7 +831,7 @@ proc ::dbselect::UseSet {} {
     if {$rec eq ""} { return }
     set selection [dict create kind set id $id paths [dict get $rec paths]]
     # The set is what the next search refines - here and in the next window.
-    ::dbselect::Remember $selection
+    if {$::dbselect::remember} { ::dbselect::Remember $selection }
     uplevel #0 [list set $::dbselect::targetVar $selection]
     set cmd $::dbselect::afterCommand
     set ::dbselect::afterCommand ""

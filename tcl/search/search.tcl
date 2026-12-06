@@ -727,6 +727,7 @@ proc ::search::MemberFilter_ {setId base} {
   set cur dbfilter
   set owned 0
   set ok 1
+  set done 0
   try {
     foreach step $steps {
       lassign $step sop options hack invert native
@@ -746,7 +747,11 @@ proc ::search::MemberFilter_ {setId base} {
       set cur $dest
       set owned 1
     }
+    set done 1
   } finally {
+    # A search that raised leaves the replay's own filter behind; one that
+    # failed or finished is settled below.
+    if {!$done && $ok && $owned} { catch { sc_filter release $base $cur } }
     catch { unset ::search::barWidget_($w) }
     catch { unset ::search::barWidth_($w) }
     closeProgressWindow

@@ -202,12 +202,24 @@ set deeper [::searchsets::Create [list [list 1 f24]] {<memory:1>} $n3]
 checkEq "and so does a step of a step" \
     [::searchsets::Number $deeper] [::searchsets::Number $n1]
 checkEq "the description still follows the databases" \
-    [lrange [split [::searchsets::Name $deeper] "\u00b7"] 0 0] \
-    [lrange [split [::searchsets::Name $n1] "\u00b7"] 0 0]
+    [lindex [split [::searchsets::Name $deeper] "\u00b7"] 1] " db1"
+checkEq "of each step, not of the view's first" \
+    [lindex [split [::searchsets::Name $n1] "\u00b7"] 1] " db1 +1"
 ::searchsets::Close $n3
 ::searchsets::Close $deeper
 
 ::searchsets::Close $n1
+
+puts "\n== closing a view gives back the sets it refined =="
+set p1 [::searchsets::Create [list [list 1 f40]] {<memory:1>}]
+set c1 [::searchsets::Create [list [list 1 f41]] {<memory:1>} $p1]
+set c2 [::searchsets::Create [list [list 1 f42]] {<memory:1>} $p1]
+::searchsets::CloseChain $c1
+check "a parent another set still refines stays" \
+    [expr {[lsearch -exact [::searchsets::List] $p1] >= 0}] 1
+::searchsets::CloseChain $c2
+check "and goes with the last one that needed it" \
+    [expr {[lsearch -exact [::searchsets::List] $p1] < 0}] 1
 ::searchsets::Close $n2
 
 puts "\n== a database joins and leaves the set =="

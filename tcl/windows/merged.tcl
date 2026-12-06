@@ -188,11 +188,7 @@ proc ::merged::OpenBases {bases} {
     # The sort caches belong to the databases the list held, not to the ones it
     # is about to hold: released here, because the criteria may not change and
     # Recreate reads the new list by then.
-    if {[info exists ::merged::crit($w)]} {
-        foreach base [::merged::Bases $w] {
-            catch { sc_base sortcache $base release $::merged::crit($w) }
-        }
-    }
+    ::merged::ReleaseCaches $w
     set ::merged::sources($w) $sources
     set ::merged::names($w) [dict create]
     set ::merged::paths($w) [dict create]
@@ -441,9 +437,8 @@ proc ::merged::Drop {w} {
     set key [::merged::KeyOf $w]
     if {$key eq ""} { return }
     dict unset views $key
-    set ::merged::detached($w) 1
     ::merged::ReleaseCaches $w
-    foreach arr {sources names state page rows over crit size no} {
+    foreach arr {sources names state page rows over crit held size no} {
         unset -nocomplain ::merged::${arr}($w)
     }
     catch { destroy $w }
@@ -458,13 +453,10 @@ proc ::merged::Forgot {w} {
     if {$key eq ""} { return }
     dict unset views $key
     ::merged::ReleaseCaches $w
-    foreach arr {sources names state page rows over crit size no} {
+    foreach arr {sources names state page rows over crit held size no} {
         unset -nocomplain ::merged::${arr}($w)
     }
-    if {$key ne "default" && ![info exists ::merged::detached($w)]} {
-        catch { ::searchsets::Close $key }
-    }
-    unset -nocomplain ::merged::detached($w)
+    if {$key ne "default"} { catch { ::searchsets::CloseChain $key } }
 }
 
 # ::merged::closeView w
@@ -509,15 +501,14 @@ proc ::merged::Recreate {win} {
     set crit [::merged::Criteria]
     if {![::mergedlist::Sortable $crit]} { set crit "d-" }
     set fetch [::mergedlist::FetchCriteria $crit]
-    # The caches of the criteria being replaced are released, or every heading
-    # clicked would leave a full sort cache per database until the window closes.
-    if {[info exists ::merged::crit($win)] && $::merged::crit($win) ne $fetch} {
-        foreach base [::merged::Bases $win] {
-            catch { sc_base sortcache $base release $::merged::crit($win) }
-        }
-    }
+    # Every reference the window holds is given back before it takes new ones: a
+    # redraw with an unchanged criterion would otherwise add a reference per
+    # database that nothing releases, and so would a database that left the view.
+    ::merged::ReleaseCaches $win
     foreach base [::merged::Bases $win] {
-        catch { sc_base sortcache $base create $fetch }
+        if {![catch { sc_base sortcache $base create $fetch }]} {
+            dict set ::merged::held($win) $base $fetch
+        }
     }
     set ::merged::crit($win) $fetch
     set ::merged::page($win) [::merged::PageSize $win]
@@ -687,8 +678,14 @@ proc ::merged::RowHeight {list} {
 #   the next start use it too.
 proc ::merged::PagerMode {win mode} {
     set ::merged::pagerMode $mode
-    if {[info exists ::merged::state($win)]} {
-        ::merged::Repage $win
+    # Every view uses the mode, so every open one is paged by it.
+    set wins $win
+    foreach key [dict keys $::merged::views] {
+        set w [dict get $::merged::views $key]
+        if {$w ne $win && [winfo exists $w]} { lappend wins $w }
+    }
+    foreach w $wins {
+        if {[info exists ::merged::state($w)]} { ::merged::Repage $w }
     }
 }
 
@@ -817,6 +814,9 @@ proc ::merged::Release {win x y} {
     set region $::merged::pressRegion($win)
     set tag $::merged::pressColumn($win)
     if {$region eq "separator" && $tag ne ""} {
+        # `identify column` answers with a position (#2); the override is kept
+        # by the column's own name, which is what FitColumns looks for.
+        catch { set tag [$win.body.list column $tag -id] }
         dict set ::merged::over($win) $tag 1
     }
     unset -nocomplain ::merged::pressRegion($win)
@@ -855,10 +855,12 @@ proc ::merged::FitColumns {win} {
 # ::merged::ReleaseCaches win
 #   Releases the sort caches the window created for its databases.
 proc ::merged::ReleaseCaches {win} {
-    if {![info exists ::merged::crit($win)]} { return }
-    foreach base [::merged::Bases $win] {
-        catch { sc_base sortcache $base release $::merged::crit($win) }
+    if {[info exists ::merged::held($win)]} {
+        dict for {base crit} $::merged::held($win) {
+            catch { sc_base sortcache $base release $crit }
+        }
     }
+    unset -nocomplain ::merged::held($win)
     unset -nocomplain ::merged::crit($win)
 }
 
