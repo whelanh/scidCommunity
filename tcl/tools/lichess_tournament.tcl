@@ -662,6 +662,12 @@ proc ::lichess_tournament::downloadGameMoves {pgnUrl gameUrl outFile} {
       error "the reply is not a PGN"
     }
     set game [::lichess_tournament::extractGameFromPgn $content $gameUrl]
+    # The export does not hold this chapter (yet). That is a failed lookup,
+    # not a game with no moves: handing back an empty list would be read as a
+    # real baseline of 0, and on resume as a game that was reset.
+    if {$game eq ""} {
+      error "the round export does not hold this game"
+    }
     set moves [::lichess_tournament::extractMovesFromPgnText $game]
   } err]} {
     ::lichess_tournament::vlog "Could not fetch the moves: $err"
@@ -821,8 +827,12 @@ proc ::lichess_tournament::updateGameFromPgn {pgnUrl lastMoveCount gameUrl} {
     # puts "DEBUG: No new moves (totalMoveCount=$totalMoveCount, lastMoveCount=$lastMoveCount)"
   }
   
-  # puts "DEBUG: Returning totalMoveCount=$totalMoveCount"
-  return $totalMoveCount
+  # The move count this game is known to have on the server cannot go
+  # backwards here: a matched game that is still empty (or shorter than what
+  # the game already holds, because the user analysed ahead) must not lower
+  # the baseline, or the next poll appends from too early a ply and fails on
+  # the first move.
+  return [expr {max($totalMoveCount, $lastMoveCount)}]
 }
 
 # lichess_tournament::startGamePolling
@@ -1050,7 +1060,9 @@ proc ::lichess_tournament::togglePause {} {
       set tempFile [file join $::lichess_tournament::tempDir "resume_[clock seconds].pgn"]
       set realMoves [::lichess_tournament::downloadGameMoves $pgnUrl $gameUrl $tempFile]
       
-      if {![string equal $realMoves "-1"]} {
+      if {[string equal $realMoves "-1"]} {
+        ::lichess_tournament::vlog "Could not download PGN on resume, will retry on next poll"
+      } else {
         
         # Find where the real game and current game diverge
         set divergencePly [::lichess_tournament::findLastCommonMove $realMoves]
@@ -1166,8 +1178,6 @@ proc ::lichess_tournament::togglePause {} {
         ::lichess_tournament::vlog "Set lastMoveCount to $realMoveCount after resume"
         
         catch {file delete $tempFile}
-      } else {
-        ::lichess_tournament::vlog "Could not download PGN on resume, will retry on next poll"
       }
       
       # Schedule the next poll to continue regular monitoring

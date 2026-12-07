@@ -185,6 +185,61 @@ checkEq "a non-PGN body is an error" \
     [::lichess_tournament::downloadGameMoves "https://example.invalid/r.pgn" \
         $chapterA [file join $dir body.pgn]] -1
 
+# --------------------------------------------- no chapter in the export ----
+# A chapter the export does not hold (the game has not been published there
+# yet) is a failed lookup, not a game with zero moves. Read as zero moves it
+# becomes a baseline of 0, so the next poll appends from ply 0 and fails on
+# the first move forever; on resume it reads as a game that was reset, and
+# every move is demoted to a comment.
+puts "\na chapter the export does not hold"
+proc ::lichess_tournament::downloadUrl {url file} {
+    writeFile $file $::roundPgn
+    return $file
+}
+checkEq "an absent chapter is a failed lookup" \
+    [::lichess_tournament::downloadGameMoves "https://example.invalid/r.pgn" \
+        "https://lichess.org/broadcast/test-open/round-1/ROUND01/NOPE" \
+        [file join $dir absent.pgn]] -1
+
+# A matched game that has no moves yet is a real game of zero moves, so the
+# lookup succeeds; the baseline still must not go backwards.
+puts "\na matched game with no moves"
+proc ::lichess_tournament::downloadGameMoves {pgnUrl gameUrl outFile} {
+    return {}
+}
+proc ::lichess_tournament::getGameMoves {} {
+    return {{e4 {}} {e5 {}}}
+}
+set ::lichess_tournament::tempDir $dir
+checkEq "the move baseline does not go backwards" \
+    [::lichess_tournament::updateGameFromPgn "https://example.invalid/r.pgn" 2 \
+        $chapterA] 2
+
+# Pausing, adding moves, then resuming must not demote them when the lookup
+# failed.
+puts "\na resume with a failed lookup"
+proc ::lichess_tournament::downloadGameMoves {pgnUrl gameUrl outFile} {
+    return -1
+}
+set ::demotions {}
+proc ::lichess_tournament::demoteUserMovesToVariation {ply} {
+    lappend ::demotions $ply
+    # 0 = the demotion failed, so the branch stops here: the check is whether
+    # it was attempted at all, and the rest of that path needs the whole game
+    # engine stubbed out.
+    return 0
+}
+proc sc_game {args} { return 1 }
+proc sc_base {args} { return 0 }
+proc winfo {args} { return 0 }
+set ::lichess_tournament::isPaused 1
+set ::lichess_tournament::gamePollingData \
+    [dict create pgnUrl "https://example.invalid/r.pgn" gameUrl $chapterA \
+        lastMoveCount 2]
+::lichess_tournament::togglePause
+checkEq "a failed lookup demotes nothing" $::demotions {}
+::lichess_tournament::stopGamePolling
+
 file delete -force $dir
 
 puts "\n$checks checks, $fails failures"

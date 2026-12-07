@@ -54,6 +54,11 @@ A complete feature to monitor and display live tournament games from Lichess bro
   - Appends new moves using `sc_move add` to preserve user annotations
   - Checks game result; stops if finished
   - Reschedules next poll via `scheduleNextPoll()`
+  - A chapter the export does not hold yet is a failed lookup, handled like a
+    download failure; a matched game with no moves is a real game of zero
+    moves, and the move baseline never goes backwards. Read as an empty game,
+    the open game would be appended from ply 0 forever, or demoted whole on
+    resume
 
 #### 4. Polling Control
 - `scheduleNextPoll()` - Reschedules the next poll
