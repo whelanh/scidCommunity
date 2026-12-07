@@ -50,3 +50,22 @@ author to do work. Do not merge unless asked.
    decision. Do not post PR comments unless the maintainer asks.
 9. Report to the maintainer: per finding, agree/disagree, fixed/skipped and why;
    test results; anything not verified; whether the PR is ready to merge.
+
+## Writing tests: report how many checks ran
+
+Principle: a test run must say how many checks it made, not only how many
+failed. "0 failures" is also what a run that executed nothing prints, so
+failures alone cannot tell a pass from a run that never happened. (Origin: PR
+#620; the preflight gate reads each harness's last line.)
+
+Applies to every test you add, whether a new harness in `tests/tcl/` or new
+checks added to an existing one:
+
+- New checks must go through the harness's counting `check` proc, so they are
+  included in the total. Never print `ok`/`FAIL` by hand around it.
+- If a harness has no counter yet, add one (`incr ::checks` in `check`).
+- The last line is `N checks, M failures` (`puts "$::checks checks, $fails failures"`),
+  and the exit status is still non-zero when anything failed.
+- A new harness gets a row in `tests/ci/harnesses.tsv`, or an entry in
+  `tests/ci/unwired-harnesses.txt` if it is a library or benchmark
+  (`tests/ci/check-harnesses.py` enforces this).
