@@ -1,0 +1,40 @@
+# Mutants judged equivalent: no input can tell them from the original code.
+# mutate_tcl.py does not run them. Columns: file, op, the source line (spaces
+# collapsed; copy the `code` column of the run's TSV), why it is equivalent.
+# shortcut: a row covers every mutant with that op on an identical line of the
+# file, so a second copy of the line is suppressed too; add the line number if
+# that ever hides a real gap.
+# A row stops matching when its line changes: judge the new line again.
+tcl/tools/woodpecker_core.tcl	return->empty	|| ![string is integer -strict $days1] || $days1 < 1} { return $out }	$out is still {} there
+tcl/tools/woodpecker_core.tcl	delete-cmd	set b ""	b is read only once a is set, and both are set together
+tcl/tools/woodpecker_core.tcl	delete-cmd	if {$from eq ""} { set from $cycle }	only matters when from is empty, and readLog turns an empty from into the cycle
+tcl/tools/woodpecker_core.tcl	1->0	foreach i $retired { dict set gone $i 1 }	dict value never read, only dict exists / dict size
+tcl/tools/woodpecker_core.tcl	1->0	foreach i $exs { dict set here $i 1 }	dict value never read, only dict exists / dict size
+tcl/tools/woodpecker_core.tcl	1->0	dict set in $i 1	dict value never read, only dict exists / dict size
+tcl/tools/woodpecker_core.tcl	1->0	if {$n eq ""} { set n 1 }	only the order of n matters, and the suffixes start at 2
+tcl/tools/woodpecker_core.tcl	delete-cmd	if {![file exists $log]} { return "" }	readLog of a missing file is empty, so the log is 'deleted' and '' returned anyway
+tcl/tools/woodpecker_core.tcl	1->0	if {[string is integer -strict $days1] && $days1 >= 1 && $days1 ne $setDays1} {	a days1 of 0 is written, and readLog turns it into ''
+tcl/tools/woodpecker_core.tcl	gt->ge	foreach x $xs { if {[dict get $x cycle] > $cycle} { set cycle [dict get $x cycle] } }	an equal cycle sets the same value
+tcl/tools/woodpecker_core.tcl	1->0	foreach i [dict get $scope order] { dict set inScope $i 1 }	dict value never read, only dict exists / dict size
+tcl/tools/woodpecker_core.tcl	1->0	dict set done $ex 1	dict value never read, only dict exists / dict size
+tcl/tools/woodpecker_core.tcl	0->1	return [dict merge $out [dict create next 0 pos 0 complete 1]]	on a complete cycle the caller replaces next and pos (woodpecker_ui.tcl:786)
+tcl/tools/woodpecker_core.tcl	delete-cmd	set next 0	not complete means some exercise of the order is not done, so the loop sets next
+tcl/tools/woodpecker_core.tcl	0->1	set next 0	same: the loop always sets next
+tcl/tools/woodpecker_core.tcl	delete-cmd	set pos 0	incr creates the variable at 0
+tcl/tools/woodpecker_core.tcl	delete-cmd	set done [dict create]	started means some exercise of the cycle exists, so the loop creates done
+tcl/tools/woodpecker_core.tcl	1->0	foreach x $xs { if {[dict get $x cycle] == $cycle} { dict set done [dict get $x ex] 1 } }	dict value never read, only dict exists / dict size
+tcl/tools/woodpecker_core.tcl	incr->decr	foreach i $order { if {![dict exists $done $i]} { incr left } }	left is only tested for zero
+tcl/tools/xfcc_eval.tcl	0->1	variable cancel 0	run sets cancel to 0 (line 146) before anything reads it
+tcl/tools/xfcc_eval.tcl	delete-cmd	if {$id ne $::xfcceval::waitId || !$::xfcceval::active} { return }	outside a pass it only writes best and signal, which one resets (228-229) before the next wait
+tcl/tools/xfcc_eval.tcl	or->and	if {$id ne $::xfcceval::waitId || !$::xfcceval::active} { return }	same: the id never differs (one engine id), so only the inactive case is affected
+tcl/tools/xfcc_eval.tcl	delete-cmd	set ::xfcceval::best ""	after 'gone' one returns lost before reading best
+tcl/tools/xfcc_eval.tcl	delete-cmd	set state {}	both branches set state (95 or 97)
+tcl/tools/xfcc_eval.tcl	1->0	set pushed 1	only info exists is tested
+tcl/tools/xfcc_eval.tcl	delete-cmd	set n 0	incr creates n at 0
+tcl/tools/xfcc_eval.tcl	delete-cmd	cancel { break }	the next iteration breaks at line 166, nothing in between
+tcl/tools/xfcc_eval.tcl	delete-cmd	default { dict incr count failed }	one returns only the listed values, and an error leaves outcome 'failed'
+tcl/tools/xfcc_eval.tcl	delete-cmd	if {![llength $state]} { return skipped }	an empty state gives fen '', skipped at line 223
+tcl/tools/xfcc_eval.tcl	delete-cmd	set ::xfcceval::signal ""	vwait waits for a write, whatever the old value
+tcl/tools/xfcc_eval.tcl	return->empty	if {$move eq "" || $move eq "(none)"} { return failed }	{} falls into the default branch, counted failed as before
+tcl/tools/xfcc_eval.tcl	return->empty	return failed	{} falls into the default branch, counted failed as before
+tcl/tools/xfcc_eval.tcl	delete-cmd	if {!$::xfcceval::active} { return }	closeWindow calls stop when idle (lss.tcl:1439); what it sets is reset at lines 146 and 229

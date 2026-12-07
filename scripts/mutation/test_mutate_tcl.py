@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Tommaso Bergamasco
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Self-test of mutate_tcl.py's parser: which changes it makes, and where it
-must not make any. No tclsh needed.  python scripts/mutation/test_mutate_tcl.py
+"""Self-test of mutate_tcl.py: which changes its parser makes and where it must
+not make any, and equivalent.tsv against the code. No tclsh needed.  python scripts/mutation/test_mutate_tcl.py
 """
 import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from mutate_tcl import mutants
+from mutate_tcl import equivalent, line_of, mutants, norm
 
 def ops(tcl):
     """The (operator, original text) pairs for a snippet."""
@@ -55,6 +55,19 @@ check("no command deleted outside a proc", "delete-cmd" not in names("set a 1\np
 got = names("proc p {n} { set i 0; while {$i <= $n} { incr i }; return [expr {$n > 2 ? 1 : 0}] }")
 for op in ("le->lt", "incr->decr", "gt->ge"):
     check(f"loops and nested brackets get {op}", op in got)
+
+# A verdict matches its line whatever the spacing.
+check("equivalent.tsv keys ignore spacing", norm("  if {$a  <\t1} {") == "if {$a < 1} {")
+
+# A recorded verdict whose line has changed is listed.
+root = pathlib.Path(__file__).resolve().parents[2]
+texts = {}
+for f, op, code in equivalent():
+    if f not in texts:
+        t = (root / f).read_text(encoding="utf-8")
+        texts[f] = {(m[3], line_of(t, m[4])) for m in mutants(t)}
+    if (op, code) not in texts[f]:  # its line changed: a note, so one stale row does not stop the check
+        print(f"  NOTE equivalent.tsv row matches no mutant now, judge the line again: {f} {op} {code[:50]}")
 
 print(f"{checks} checks, {fails} failures")
 sys.exit(1 if fails else 0)

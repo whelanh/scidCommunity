@@ -16,11 +16,14 @@ Run from the repository root; needs tclsh 8.6+ on PATH (or TCLSH=path):
   python scripts/mutation/mutate_tcl.py run FILE HARNESS[,HARNESS...] [--lines a-b,c-d] [--jobs N] [--out tsv]
 e.g.
   python scripts/mutation/mutate_tcl.py run tcl/tools/woodpecker_core.tcl woodpecker_core
+
+Mutants recorded in equivalent.tsv are not run, in any mode.
 """
 import argparse, concurrent.futures as cf, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 TCLSH = os.environ.get("TCLSH") or shutil.which("tclsh") or "tclsh"
 WORK = pathlib.Path(tempfile.mkdtemp(prefix="mutate_tcl_"))  # redirect script and mutants
+HERE = pathlib.Path(__file__).parent
 
 # ------------------------------------------------------------------ parser --
 class Word:
@@ -268,6 +271,23 @@ def mutants(text):
         out.append((s, e, rep, op, text.count("\n", 0, s) + 1))
     return out
 
+# ---------------------------------------------------------------- verdicts --
+def norm(code):
+    """A source line as equivalent.tsv keys it: whitespace runs collapsed."""
+    return " ".join(code.split())
+
+def read_tsv(path):
+    """Rows of a tab-separated file, without blank and # lines."""
+    return [l.split("\t") for l in path.read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.startswith("#")]
+
+def equivalent():
+    """equivalent.tsv: the (file, op, line) of mutants judged equivalent."""
+    return {(r[0], r[1], norm(r[2])) for r in read_tsv(HERE / "equivalent.tsv")}
+
+def line_of(text, ln):
+    return norm(text.split("\n")[ln - 1])
+
 # ------------------------------------------------------------------ runner --
 REDIRECT = r'''
 lassign $argv target mutant harness
@@ -304,42 +324,24 @@ def run_one(repo, target, harness, path, timeout):
         rc, out = "T", ""
     return rc, out, time.perf_counter() - t0
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("cmd"); ap.add_argument("file"); ap.add_argument("harness", nargs="?")
-    ap.add_argument("--repo", default=".")
-    ap.add_argument("--lines", default=""); ap.add_argument("--jobs", type=int, default=os.cpu_count())
-    ap.add_argument("--out", default="")
-    a = ap.parse_args()
-    repo = pathlib.Path(a.repo)
-    text = (repo / a.file).read_bytes().decode("utf-8", "surrogateescape")
-    ms = mutants(text)
-    if a.lines:
-        keep = [tuple(map(int, r.split("-"))) if "-" in r else (int(r), int(r)) for r in a.lines.split(",")]
-        ms = [m for m in ms if any(lo <= m[4] <= hi for lo, hi in keep)]
-    if a.cmd == "list":
-        for s, e, rep, op, ln in ms:
-            print(f"{ln}\t{op}\t{text[s:e][:40]!r}\t{rep[:40]!r}")
-        print(f"# {len(ms)} mutants", file=sys.stderr)
-        shutil.rmtree(WORK, ignore_errors=True); return
-    (WORK / "redirect.tcl").write_text(REDIRECT)
-    base = []  # per harness: (name, rc, last, fails, timeout); fastest first
-    for h in a.harness.split(","):
+def run_file(repo, file, harnesses, text, ms, jobs):
+    """Run the mutants ms of file; one (status, how, seconds, detail) each."""
+    base = []  # per harness: (name, rc, last, fails, timeout, clean time); fastest first
+    for h in harnesses:
         h = h if "/" in h else f"tests/tcl/{h}.tcl"
-        rc, out, t = run_one(repo, a.file, h, repo / a.file, 300)
+        rc, out, t = run_one(repo, file, h, repo / file, 300)
         last, fails = summary(out)
         base.append((h, rc, last, fails, max(5.0, 10 * t), t))
         print(f"baseline {h} rc={rc} t={t:.2f}s last={last!r}", flush=True)
     base.sort(key=lambda b: b[5])
-    timeout = sum(b[4] for b in base)
-    tmp = WORK
+    stem = pathlib.Path(file).stem
     def job(idx):
         s, e, rep, op, ln = ms[idx]
-        p = tmp / f"m{idx}.tcl"
+        p = WORK / f"{stem}_m{idx}.tcl"
         p.write_bytes((text[:s] + rep + text[e:]).encode("utf-8", "surrogateescape"))
         st, how, msg, total = "survived", "", "", 0.0
         for h, brc, blast, bfails, tmo, _ in base:  # stop at the first harness that kills
-            rc, out, dt = run_one(repo, a.file, h, p, tmo)
+            rc, out, dt = run_one(repo, file, h, p, tmo)
             total += dt
             last, fails = summary(out)
             if rc == "T": st, msg = "timeout", h; break
@@ -350,25 +352,58 @@ def main():
                 msg = pathlib.Path(h).stem + ": " + ((sorted(set(fails) - set(bfails))[:1] or [last])[0])[:90]
                 break
         p.unlink()
-        return idx, st, how, total, msg
+        return st, how, total, msg
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        return list(ex.map(job, range(len(ms))))
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("list", "run"))
+    ap.add_argument("file", help="the Tcl file")
+    ap.add_argument("harness", nargs="?")
+    ap.add_argument("--repo", default=".")
+    ap.add_argument("--lines", default=""); ap.add_argument("--jobs", type=int, default=os.cpu_count())
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+    repo = pathlib.Path(a.repo)
+    keep = [tuple(map(int, r.split("-"))) if "-" in r else (int(r), int(r)) for r in a.lines.split(",") if r]
+    work = [(a.file, (a.harness or "").split(","), keep or [(1, 10**9)])]
+    eq = equivalent()
+    if a.cmd != "list":
+        (WORK / "redirect.tcl").write_text(REDIRECT)
     t0 = time.perf_counter(); cpu = 0.0
-    res = [None] * len(ms)
-    with cf.ThreadPoolExecutor(a.jobs) as ex:
-        for idx, st, how, dt, msg in ex.map(job, range(len(ms))):
-            res[idx] = (st, how, dt, msg); cpu += dt
+    rows, total = [], {}
+    for f, harnesses, rng in work:
+        text = (repo / f).read_bytes().decode("utf-8", "surrogateescape")
+        ms = [m for m in mutants(text) if any(lo <= m[4] <= hi for lo, hi in rng)]
+        if a.cmd == "list":
+            for s, e, rep, op, ln in ms:
+                print(f"{ln}\t{op}\t{text[s:e][:40]!r}\t{rep[:40]!r}")
+            print(f"# {len(ms)} mutants", file=sys.stderr)
+            continue
+        if not ms:
+            continue
+        skip = [(f, m[3], line_of(text, m[4])) in eq for m in ms]
+        res = run_file(repo, f, harnesses, text, [m for m, k in zip(ms, skip) if not k], a.jobs)
+        res.reverse()
+        counts = {}
+        for (s, e, rep, op, ln), k in zip(ms, skip):
+            st, how, dt, msg = ("equivalent", "", 0.0, "equivalent.tsv") if k else res.pop()
+            counts[st] = counts.get(st, 0) + 1; total[st] = total.get(st, 0) + 1; cpu += dt
+            rows.append((f, ln, op, text[s:e][:60], rep[:60], st, how, dt, msg, line_of(text, ln)))
+    if a.cmd == "list":
+        shutil.rmtree(WORK, ignore_errors=True); return
     wall = time.perf_counter() - t0
-    out = open(a.out or (pathlib.Path(a.file).stem + ".mut.tsv"), "w", encoding="utf-8")
-    out.write("line\top\tfrom\tto\tstatus\thow\tseconds\tdetail\n")
-    counts = {}
-    for (s, e, rep, op, ln), (st, how, dt, msg) in zip(ms, res):
-        counts[st] = counts.get(st, 0) + 1
-        out.write(f"{ln}\t{op}\t{text[s:e][:60]!r}\t{rep[:60]!r}\t{st}\t{how}\t{dt:.2f}\t{msg}\n")
+    name = a.out or (pathlib.Path(a.file).stem + ".mut.tsv")
+    with open(name, "w", encoding="utf-8") as out:
+        out.write("file\tline\top\tfrom\tto\tstatus\thow\tseconds\tdetail\tcode\n")
+        for f, ln, op, frm, to, st, how, dt, msg, code in rows:
+            out.write(f"{f}\t{ln}\t{op}\t{frm!r}\t{to!r}\t{st}\t{how}\t{dt:.2f}\t{msg}\t{code}\n")
     # a timeout counts as caught, as in PIT and Stryker: the limit is 10x the clean run, at least 5 s
-    k, sv = counts.get("killed", 0) + counts.get("timeout", 0), counts.get("survived", 0)
+    k, sv = total.get("killed", 0) + total.get("timeout", 0), total.get("survived", 0)
     score = k / (k + sv) if k + sv else 0
-    print(f"generated={len(ms)} {counts} score={score:.3f} ((killed+timeout)/(killed+timeout+survived)) "
-          f"wall={wall:.1f}s cpu_sum={cpu:.1f}s jobs={a.jobs} timeout={timeout:.1f}s")
-    out.close()
+    print(f"generated={len(rows)} {total} score={score:.3f} ((killed+timeout)/(killed+timeout+survived)) "
+          f"wall={wall:.1f}s cpu_sum={cpu:.1f}s jobs={a.jobs} out={name}")
     shutil.rmtree(WORK, ignore_errors=True)
 
 if __name__ == "__main__":
