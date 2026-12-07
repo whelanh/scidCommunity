@@ -107,6 +107,12 @@ check "read from Black's move, the flawless side is Black" \
 check "and a naive call hands it to White" \
     [expr {[lindex $lopsidedNaive 0] > 99 && [lindex $lopsidedNaive 0] != [lindex $lopsidedFrom 0]}] \
     "got '$lopsidedNaive'"
+# The mirror: White flawless, Black losing on every move. Black's loss is
+# measured from Black's side, so its number must fall too.
+set blackLoses [::accuracy::calculate {0 0 250 250 500 500 800 800 1000 1000 1000}]
+check "a Black that loses on every move scores below a flawless White" \
+    [expr {[lindex $blackLoses 0] > 99 && [lindex $blackLoses 1] < [lindex $blackLoses 0] - 10}] \
+    "got '$blackLoses'"
 
 # A phase that begins on Black's move: plies 2..20 of the same game.
 set ph ""
