@@ -449,11 +449,22 @@ checkEq "the lines keep the engine's own order" \
 21  +0.80  24...d2d4
 18  +0.00  24...g1f3}
 
-# A new position has no lines yet. The pass clears them when it moves on, and an
-# empty list is what the pane draws under the new board.
+# A new position has no lines yet, and the pane does not blank for it: the lines
+# of the position before stay until this one reports its own, as the engine
+# window's MultiPV display behaves. Blanking at every ply is the blink the reader
+# sees.
 ::reviewprogress::setLines $lineToken $lineSpec {}
-checkEq "an empty list draws no lines" \
-    [::reviewprogress::lineText [::reviewprogress::job]] {}
+checkEq "an empty list keeps the lines of the position before it" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
+    {22  -0.50  24...e2e4
+21  +0.80  24...d2d4
+18  +0.00  24...g1f3}
+# The next position's lines replace them whole, and they are numbered from the
+# position they were searched from - not from the ply the board has moved to.
+set nextSpec {position fen 4k3/8/8/8/8/8/7R/4K3 b - - 1 30}
+::reviewprogress::setLines $lineToken $nextSpec {{1 19 -20 cp e8d8}}
+checkEq "the new position's line replaces the old ones and is numbered from it" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] {19  -0.20  30...e8d8}
 
 checkEq "a line for a run the pane has moved on from is ignored" \
     [::reviewprogress::setLines otherrun $lineSpec {{1 20 0 cp e2e4}}] 0

@@ -34,6 +34,10 @@ namespace eval ::reviewprogress::ui {
     # How many lines the pane last drew. Only a change re-runs the layout: the
     # lines area is as tall as the lines in it.
     variable lineRows -1
+    # The rows last written into the lines widget, as lineParts answered them.
+    # A search that repeats a line is not a repaint, and a widget rewritten every
+    # tick is a widget that flickers.
+    variable shownLines {}
     # The pending layout, so a burst of <Configure> events runs one layout.
     variable layoutTimer ""
 }
@@ -309,6 +313,7 @@ proc ::reviewprogress::ui::idle {} {
     variable win
     variable board
     variable lineRows
+    variable shownLines
     if {![::reviewprogress::ui::exists]} { return }
     catch { $win.header configure -text [tr ReviewProgressTitle] }
     catch { $win.progress configure -text [tr ReviewProgressIdle] }
@@ -319,6 +324,7 @@ proc ::reviewprogress::ui::idle {} {
     catch { $win.cancel configure -state disabled }
     # No run, no lines: the pane shows the position it is on and nothing about a
     # search that is not happening.
+    set shownLines {}
     catch {
         $win.stage.lines configure -state normal
         $win.stage.lines delete 1.0 end
@@ -362,6 +368,7 @@ proc ::reviewprogress::ui::draw {job} {
     variable win
     variable board
     variable lineRows
+    variable shownLines
     if {![::reviewprogress::ui::exists]} { return }
     # A finished run leaves no job. The painter is called with it, so this is
     # where the pane falls back to saying so rather than freezing on the last
@@ -428,34 +435,46 @@ proc ::reviewprogress::ui::draw {job} {
 
     # The lines the engine is considering, from the job alone, written the way
     # the engine window writes its own: depth, the score in the header tag, then
-    # the line. A run that has not answered yet shows none - an empty widget is
-    # the honest picture of a search that has said nothing, and the board is
-    # still there to look at.
+    # the line. The rows stay on the pane until the position the search has moved
+    # to reports its own, so a ply is a new board with the last lines still under
+    # it rather than a blank box - the engine window's own MultiPV display does
+    # exactly this, and a pane that empties at every ply is the blink the reader
+    # sees.
     set parts {}
     catch { set parts [::reviewprogress::lineParts $job] }
-    catch {
-        $win.stage.lines configure -state normal
-        $win.stage.lines delete 1.0 end
-        set chars 1
-        foreach part $parts {
-            lassign $part depth score moves
-            $win.stage.lines insert end "$depth  "
-            $win.stage.lines insert end $score header
-            $win.stage.lines insert end "  $moves\n" moves
-            set len [expr {[string length $depth] + [string length $score] \
-                + [string length $moves] + 5}]
-            if {$len > $chars} { set chars $len }
+    # Rewriting rows that have not changed is a repaint nobody asked for: the
+    # search repeats a line as it deepens, and a widget rewritten on every tick
+    # is a widget that flickers.
+    if {$parts ne $shownLines} {
+        set shownLines $parts
+        catch {
+            $win.stage.lines configure -state normal
+            $win.stage.lines delete 1.0 end
+            set chars 1
+            foreach part $parts {
+                lassign $part depth score moves
+                $win.stage.lines insert end "$depth  "
+                $win.stage.lines insert end $score header
+                $win.stage.lines insert end "  $moves\n" moves
+                set len [expr {[string length $depth] + [string length $score] \
+                    + [string length $moves] + 5}]
+                if {$len > $chars} { set chars $len }
+            }
+            # The widget asks for what the lines need and no more: a text widget
+            # left at its default 80 columns would take the width from the board.
+            # It only ever grows - a shallower answer with a shorter line is not
+            # a reason to resize the pane, and resizing it twice a ply is what the
+            # reader sees as the display moving under the board.
+            if {[llength $parts] > 0} {
+                if {$chars > [$win.stage.lines cget -width]} {
+                    $win.stage.lines configure -width $chars
+                }
+                if {[llength $parts] > [$win.stage.lines cget -height]} {
+                    $win.stage.lines configure -height [llength $parts]
+                }
+            }
+            $win.stage.lines configure -state disabled
         }
-        # The widget asks for what the lines need and no more: a text widget
-        # left at its default 80 columns would take the width from the board.
-        # A position that has not answered yet leaves the height alone: the
-        # pane moves on to the next ply before the search has said anything, and
-        # shrinking the lines area to one row and growing it again would resize
-        # the board twice per ply. In place means in place.
-        if {[llength $parts] > 0} {
-            $win.stage.lines configure -width $chars -height [llength $parts]
-        }
-        $win.stage.lines configure -state disabled
     }
     # The lines area is as tall as the lines in it. A run that needs more rows
     # than it has is the one arrangement change worth a re-layout; a ply with no

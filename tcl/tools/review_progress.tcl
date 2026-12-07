@@ -288,11 +288,11 @@ proc ::reviewprogress::setSpec {token spec {done ""} {total ""} {game ""}} {
     dict set job fen [::reviewprogress::specFen $spec]
     dict set job board $board
     catch { dict set job spec $spec }
-    # The FEN the search actually starts from, with the spec's moves played: a
-    # line is numbered and converted from that position, not from the one the
-    # spec's FEN field names.
-    dict set job lineFen [::reviewprogress::specFenAt $spec]
-    dict set job lines {}
+    # The lines stay where they are until this position reports its own, and so
+    # does the fen they are numbered from: setLines moves both together. Clearing
+    # them here blanked the pane at every ply, which is the blink a reader
+    # watching the lines sees, and the engine window - the display this one is
+    # meant to match - does not do it.
     if {$done ne ""} { dict set job done $done }
     if {$total ne ""} { dict set job total $total }
     if {$game ne ""} { dict set job game $game }
@@ -361,25 +361,37 @@ proc ::reviewprogress::specFenAt {spec} {
 # the position they were searched from: when it is not the one the job holds,
 # the board follows it, because the lines belong to that position.
 #
-# An empty list clears them: the pass has moved on and has reported nothing
-# there yet, and a previous position's lines under a new board is a claim the
-# run never made.
+# An empty list is a position that has not answered yet, not an erasure: the
+# pane keeps the lines of the position before it, which is what the engine
+# window does while following a game. Blanking the pane at every ply is a display
+# that blinks at the reader and says nothing a new board does not already say;
+# the lines are replaced whole when the new position reports its own.
 proc ::reviewprogress::setLines {token spec entries} {
     variable job
     if {![dict size $job] || [dict get $job token] ne $token} { return 0 }
     set held ""
     catch { set held [dict get $job spec] }
+    set moved 0
     if {$spec ne "" && $spec ne $held} {
         set board [::reviewprogress::specToBoard $spec]
         if {$board ne ""} {
             dict set job spec $spec
             dict set job fen [::reviewprogress::specFen $spec]
             dict set job board $board
-            dict set job lineFen [::reviewprogress::specFenAt $spec]
+            set moved 1
         }
     }
-    dict set job lines $entries
-    ::reviewprogress::paint
+    if {[llength $entries]} {
+        # The numbering is the position's the lines were searched from, kept
+        # beside them: the next ply's fen is already on the job, and a line
+        # renumbered from the wrong position is a claim the run never made.
+        if {$spec ne ""} {
+            dict set job lineFen [::reviewprogress::specFenAt $spec]
+        }
+        dict set job lines $entries
+        set moved 1
+    }
+    if {$moved} { ::reviewprogress::paint }
     return 1
 }
 

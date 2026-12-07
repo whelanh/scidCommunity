@@ -458,14 +458,16 @@ check "the score is in the header tag" \
 check "and the moves carry the moves tag" \
     [expr {[string first "e7e5" $written] >= 0}]
 
-# Moving on to the next ply clears the old search before the new one has
-# answered. That is a paint of the lines, not an arrangement of the pane: the
-# lines area keeps the height it has and the board under it is not resized, so a
-# ply updates in place instead of the pane redrawing itself twice a ply.
+# Moving on to the next ply keeps the last search's lines on the pane until the
+# new one answers - the engine window's own MultiPV list behaves the same way, and
+# a pane that blanks at every ply is the blink the reader sees. Nothing is
+# rearranged for it: the lines area keeps the height it has and the board is not
+# resized.
 checkEq "two lines are two rows of pane" [$win.stage.lines cget -height] 2
 set beforeH [$win.stage.lines cget -height]
 set beforeBoard [winfo width $win.stage.board]
 set beforeCell [grid info $win.stage.lines]
+set beforeText [string trim [$win.stage.lines get 1.0 end]]
 ::reviewprogress::setLines $lineToken $lineSpec {}
 settle
 checkEq "a ply with no answer yet keeps the lines area's height" \
@@ -473,8 +475,8 @@ checkEq "a ply with no answer yet keeps the lines area's height" \
 checkEq "and the arrangement it had" [grid info $win.stage.lines] $beforeCell
 checkEq "so the board is not resized under it" \
     [winfo width $win.stage.board] $beforeBoard
-checkEq "and the lines are empty meanwhile" \
-    [string trim [$win.stage.lines get 1.0 end]] ""
+checkEq "and the last lines stay on the pane" \
+    [string trim [$win.stage.lines get 1.0 end]] $beforeText
 
 # A finished run leaves nothing of the old search on the pane.
 ::reviewprogress::finish $lineToken

@@ -3971,11 +3971,17 @@ feedEvent InfoPV {2 20 22 900 300 0 0 120 90 cp 0 e7e6}
 checkEq "and the next window carries both of the engine's lines" \
     [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5} {2 20 90 cp e7e6}}
 
-# Moving to the next position clears them: a line from the position the pass has
-# left is a claim about a position that is no longer on the board.
+# Moving on to the next position does not blank the pane: the last lines stay
+# under the new board until this position's search reports its own, which is what
+# the engine window's own MultiPV display does. A pane that empties at every ply
+# is the blink a reader sees. The pass's own collection still starts empty, so no
+# verdict can be taken from the previous position's line.
 feedEvent InfoBestMove {}
-checkEq "and the next position starts with no lines" \
-    [dict get [::reviewprogress::job] lines] {}
+checkEq "the pane keeps the last lines until the next position answers" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5} {2 20 90 cp e7e6}}
+set jobToken [lindex [array names ::reviewdriver::job] 0]
+checkEq "and the search collects nothing for the new position yet" \
+    [dict get $::reviewdriver::job($jobToken) lines] {}
 
 # To the end: three searches, two writes, and the job cleared.
 feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}

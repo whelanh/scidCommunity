@@ -347,9 +347,10 @@ proc ::reviewdriver::next {token} {
         dict set job($token) index $index
         dict set job($token) lines {}
         lassign [lindex $positions $index] ply spec
-        # This position has reported no line yet: the pane keeps its board, which
-        # runProgress has already moved here, and drops the lines of the one before.
-        ::reviewdriver::clearLines $token $spec
+        # This position has reported no line yet. The pane keeps the lines of the
+        # one before until this position answers - a static display, as the engine
+        # window's own MultiPV list is - and its board has already moved here
+        # through runProgress.
         set id [dict get $j id]
         # The cloud first: a position it already covers at the depth the pass was
         # asked for is not searched again. ::reviewcloud decides, from the
@@ -1687,17 +1688,6 @@ proc ::reviewdriver::publishLines {token} {
     set lineAt($token) $now
     set entries [::reviewdriver::lineEntries [dict get $j lines]]
     catch { ::reviewprogress::setLines [dict get $pass progressToken] $spec $entries }
-    return 1
-}
-
-# The pass has moved to another position: the lines of the one it left are not
-# this position's lines, and the pane shows its board alone until the search
-# reports something there.
-proc ::reviewdriver::clearLines {token spec} {
-    variable pass
-    if {![dict size $pass] || [dict get $pass token] ne $token} { return 0 }
-    if {![dict exists $pass progressToken]} { return 0 }
-    catch { ::reviewprogress::setLines [dict get $pass progressToken] $spec {} }
     return 1
 }
 
