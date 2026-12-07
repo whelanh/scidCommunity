@@ -21,8 +21,8 @@ A complete feature to monitor and display live tournament games from Lichess bro
 
 #### 1. Tournament Selection Workflow
 - `openTournament()` - Entry point from File menu
-- `fetchBroadcastsList()` - Downloads Lichess broadcasts page using curl/wget/PowerShell
-- `parseBroadcasts()` - Extracts tournament links using regex pattern matching
+- `fetchBroadcastsList()` - Downloads `https://lichess.org/api/broadcast/top`
+- `parseBroadcasts()` - Reads the JSON reply: active rounds as `{title roundUrl}`
 - `showTournamentSelector()` - Displays a dialog listbox for user selection
 - `selectTournament()` - Handles selection and initiates download
 
@@ -38,31 +38,36 @@ A complete feature to monitor and display live tournament games from Lichess bro
   - Initiates polling for that specific game
   
 - `startGamePolling()` - Sets up monitoring for a single game
-  - Extracts study and chapter IDs from `[GameURL]` header
-  - Constructs study URL: `https://lichess.org/study/<study_id>/<chapter_id>.pgn`
-  - Schedules initial 180-second (3-minute) polling timer
-  - Stores game polling metadata in `gamePollingData` dict
+  - Parses the chapter URL in `[GameURL]`:
+    `/broadcast/<tour>/<round>/<roundId>/<chapterId>`
+  - Constructs the round PGN export:
+    `https://lichess.org/broadcast/<tour>/<round>/<roundId>.pgn`
+  - Schedules the first poll (`refreshInterval`, 60 seconds by default)
+  - Stores the round PGN URL, the chapter URL and the move count in
+    `gamePollingData`
 
-- `pollGameUpdates()` - Core polling logic (runs every 3 minutes)
-  - Downloads updated game PGN from study URL
-  - Parses moves using `extractMovesFromPgn()`
+- `pollGameUpdates()` - Core polling logic (one cycle per `refreshInterval`)
+  - Downloads the round PGN export
+  - Picks the open game out of it by its `[GameURL]` (`extractGameFromPgn()`)
+  - Parses that game's moves using `extractMovesFromPgnText()`
   - Compares with current game's move count
   - Appends new moves using `sc_move add` to preserve user annotations
   - Checks game result; stops if finished
   - Reschedules next poll via `scheduleNextPoll()`
 
 #### 4. Polling Control
-- `scheduleNextPoll()` - Reschedules 3-minute timer
+- `scheduleNextPoll()` - Reschedules the next poll
 - `stopGamePolling()` - Cancels active timer (called when:
   - PGN window closes (via pgn.tcl menu hook)
   - User switches to different game from non-tournament source
   - Game result changes from `*` to finished)
 
 #### 5. Utility Functions
-- `downloadWithHTTP()` - Fallback HTTP download using Tcl http package + TLS
+- `downloadUrl()` - One download path: curl → wget → PowerShell → Tcl http fallback
+- `downloadWithHTTP()` - The Tcl http package + TLS fallback itself
 - `getTempDir()` - Reuses from ::lichess namespace (cross-platform temp directory)
-- `extractGameId()` - Parses game ID from URL
-- `extractMovesFromPgn()` - Regex-based move list extraction from PGN
+- `extractGameFromPgn()` - Picks one game out of a round export by `[GameURL]`
+- `extractMovesFromPgnText()` - Regex-based move list extraction from a game
 
 ## Key Design Decisions
 
@@ -97,14 +102,14 @@ A complete feature to monitor and display live tournament games from Lichess bro
    - File → "Open Lichess Tournament"
    
 2. **Tournament selection:**
-   - System fetches broadcasts from lichess.org/broadcast
+   - System fetches the round list from `lichess.org/api/broadcast/top`
    - User selects from available tournaments
    - PGN downloaded and Games List opened
    
 3. **Game monitoring:**
    - User opens a game from tournament list in PGN window
    - System detects live game (Result = "*")
-   - Polling starts immediately, then every 3 minutes
+   - Polling starts immediately, then once per refresh interval
    - New moves automatically appended as they're played
    
 4. **Monitoring stops when:**
@@ -115,11 +120,30 @@ A complete feature to monitor and display live tournament games from Lichess bro
 
 ## Technical Specifications
 
-- **Polling Interval:** 180 seconds (3 minutes) - per requirements
+- **Polling Interval:** `refreshInterval`, 60 seconds by default, chosen in the
+  selector dialog (minimum 10)
 - **Move Detection:** Regex-based parsing; handles algebraic notation
-- **URL Parsing:** Extracts last two path segments for study/chapter IDs
-- **HTML Parsing:** Regex pattern for broadcast link extraction
+- **URL Parsing:** Extracts tournament, round and chapter IDs from the
+  `/broadcast/<tour>/<round>/<roundId>/<chapterId>` path
+- **Listing:** `GET /api/broadcast/top` (JSON), not the broadcasts web page
 - **Download Methods:** curl (preferred) → wget → PowerShell → Tcl http fallback
+
+## Why the Web Pages Are Not Used
+
+The first version of this module scraped `lichess.org/broadcast` for round
+links, and polled each game at
+`lichess.org/study/<roundId>/<chapterId>.pgn`. Lichess now answers both of
+those routes with an anti-bot challenge ("Just a moment...", HTTP 403) to
+clients that are not browsers, whatever User-Agent they send. The symptom is
+the "No active broadcasts found" box even though broadcasts are live.
+
+Two routes stay open to a plain HTTP client and are the ones used now:
+
+- `https://lichess.org/api/broadcast/top` - JSON list of rounds.
+- `https://lichess.org/broadcast/<tour>/<round>/<roundId>.pgn` - the round's
+  games in one PGN, each with its own `[GameURL]`.
+
+Do not go back to fetching the HTML pages; they are behind the challenge.
 
 ## Testing Recommendations
 
@@ -147,5 +171,5 @@ A complete feature to monitor and display live tournament games from Lichess bro
 - Configurable polling interval
 - Visual indicator of polling status in PGN window title
 - Persistent tournament history in recent menu
-- Broader HTML parsing for tournament metadata (round, players)
+- Richer metadata from the API (players, round dates, live board links)
 - Move annotations from Lichess broadcast analysis

@@ -59,11 +59,60 @@ proc ::lichess_tournament::openTournament {} {
   }
 }
 
+# lichess_tournament::downloadUrl
+#   Save url to file with the first transport this platform has.
+#   Errors when the transfer fails or leaves the file empty, so a blocked or
+#   missing resource is reported instead of being read as an empty answer.
+#
+proc ::lichess_tournament::downloadUrl {url file} {
+  if {[auto_execok curl] ne ""} {
+    # -f turns an HTTP error status into an exit status; without it curl saves
+    # the "404 - Resource not found" body as if it were the file.
+    if {[catch {exec curl -L -s -f -o $file $url 2>@1} err]} {
+      error "curl download failed: $err"
+    }
+  } elseif {[auto_execok wget] ne ""} {
+    if {[catch {exec wget -q -O $file $url 2>@1} err]} {
+      error "wget download failed: $err"
+    }
+  } elseif {[info exists ::windowsOS] && $::windowsOS && [auto_execok powershell] ne ""} {
+    set ::env(SAFE_DL_URL) $url
+    set ::env(SAFE_DL_FILE) $file
+    if {[catch {
+      exec powershell -NoLogo -NoProfile -Command {Invoke-WebRequest -Uri $env:SAFE_DL_URL -OutFile $env:SAFE_DL_FILE} 2>@1
+    } err]} {
+      error "PowerShell download failed: $err"
+    }
+  } else {
+    ::lichess_tournament::downloadWithHTTP $url $file
+  }
+  
+  if {![file exists $file] || [file size $file] == 0} {
+    error "no data was downloaded from $url"
+  }
+  return $file
+}
+
+# lichess_tournament::readText
+#   Read a file as UTF-8 text
+#
+proc ::lichess_tournament::readText {file} {
+  set fd [open $file r]
+  fconfigure $fd -encoding utf-8
+  set text [read $fd]
+  close $fd
+  return $text
+}
+
 # lichess_tournament::fetchBroadcastsList
-#   Download and parse Lichess broadcasts page
+#   Download and parse the list of Lichess broadcasts
 #
 proc ::lichess_tournament::fetchBroadcastsList {} {
-  set broadcastsUrl "https://lichess.org/broadcast?ref=offerspill.com"
+  # The broadcast *page* is served behind an anti-bot challenge: a plain curl
+  # receives "Just a moment..." with status 403 (a browser User-Agent does not
+  # help), so scraping https://lichess.org/broadcast now finds no rounds at
+  # all. The JSON API is still open to clients without a token.
+  set broadcastsUrl "https://lichess.org/api/broadcast/top"
   
   # Create temp directory for this download
   if {[catch {
@@ -74,38 +123,12 @@ proc ::lichess_tournament::fetchBroadcastsList {} {
     error "Could not create temp directory: $err"
   }
   
-  set broadcastsFile [file join $::lichess_tournament::tempDir "broadcasts.html"]
+  set broadcastsFile [file join $::lichess_tournament::tempDir "broadcasts.json"]
   
-  # Download the broadcasts page
-  if {[auto_execok curl] ne ""} {
-    if {[catch {
-      exec curl -L -s -o "$broadcastsFile" "$broadcastsUrl" 2>@1
-    } err]} {
-      error "curl download failed: $err"
-    }
-  } elseif {[auto_execok wget] ne ""} {
-    if {[catch {
-      exec wget -q -O "$broadcastsFile" "$broadcastsUrl" 2>@1
-    } err]} {
-      error "wget download failed: $err"
-    }
-  } elseif {[info exists ::windowsOS] && $::windowsOS && [auto_execok powershell] ne ""} {
-    if {[catch {
-      set ::env(SAFE_DL_URL) $broadcastsUrl
-      set ::env(SAFE_DL_FILE) $broadcastsFile
-      exec powershell -NoLogo -NoProfile -Command {Invoke-WebRequest -Uri $env:SAFE_DL_URL -OutFile $env:SAFE_DL_FILE} 2>@1
-    } err]} {
-      error "PowerShell download failed: $err"
-    }
-  } else {
-    ::lichess_tournament::downloadWithHTTP $broadcastsUrl $broadcastsFile
-  }
+  # Download the broadcasts list
+  ::lichess_tournament::downloadUrl $broadcastsUrl $broadcastsFile
   
-  if {![file exists $broadcastsFile] || [file size $broadcastsFile] == 0} {
-    error "Could not download broadcasts page"
-  }
-  
-  # Parse the HTML to extract tournament links
+  # Parse the JSON to extract tournament links
   set tournaments [::lichess_tournament::parseBroadcasts $broadcastsFile]
   set ::lichess_tournament::fetching_broadcasts 0
   catch {.menu.file entryconfig "Open Lichess Tournament*" -state normal}
@@ -151,69 +174,55 @@ proc ::lichess_tournament::downloadWithHTTP {url file} {
 }
 
 # lichess_tournament::parseBroadcasts
-#   Extract tournament links and titles from HTML
-#   Returns list of {title url}
+#   Extract the selectable rounds from the /api/broadcast/top reply
+#   Returns a list of {title url} pairs, the url being the round page, which
+#   is also the resource the PGN export appends ".pgn" to.
 #
-proc ::lichess_tournament::parseBroadcasts {htmlFile} {
-  set fd [open $htmlFile r]
-  fconfigure $fd -encoding utf-8
-  set html [read $fd]
-  close $fd
+proc ::lichess_tournament::parseBroadcasts {jsonFile} {
+  set json [::lichess_tournament::readText $jsonFile]
+  
+  # A blocked or redirected request answers with an HTML page rather than the
+  # API reply, and the JSON reader's complaint about it would be cryptic.
+  if {![regexp {^[ \t\r\n]*\{} $json]} {
+    error "Lichess did not return broadcast data (the API may be unavailable)"
+  }
+  
+  set data [::woodpecker::jsonParse $json]
   
   set tournaments {}
   set seen_urls {}
   
-  # Look for broadcast links: href="/broadcast/tournament/round/id"
-  # Pattern: <a href="/broadcast/...">
-  set pattern {href="/broadcast/([^"]+)"}
-  
-  # Extract all matches
-  set matches [regexp -all -inline $pattern $html]
-  
-  ::lichess_tournament::vlog "Found [expr {[llength $matches] / 2}] broadcast links"
-  
-  foreach {full path} $matches {
-    # path is like: tournament-name/round-name/id
-    # We need to extract the full path up to the chapter ID
-    set parts [split $path "/"]
-    
-    # Validate we have at least 3 parts (tournament/round/id)
-    if {[llength $parts] < 3} {
-      continue
-    }
-    
-    # Get the last part (chapter ID) - should be alphanumeric
-    set id [lindex $parts end]
-    if {![string match {[a-zA-Z0-9]*} $id]} {
-      continue
-    }
-    
-    # Reconstruct the full broadcast URL
-    set url "https://lichess.org/broadcast/${path}"
-    
-    # Check for duplicates by URL
-    if {[lsearch $seen_urls $url] != -1} {
-      continue
-    }
-    lappend seen_urls $url
-    
-    # Extract tournament name from the path
-    # Format: /tournament-name/round-name/id
-    # Use tournament-name (first part)
-    set tournament_name [lindex $parts 0]
-    set tournament_name [string map {- { }} $tournament_name]
-    set tournament_name [string trim $tournament_name]
-    set tournament_name [string totitle $tournament_name]
-    # Filter out junk titles (numeric-only, very short tokens, common noise like "Vs")
-    if {[string length $tournament_name] < 3} { continue }
-    if {[regexp {^[0-9]+$} $tournament_name]} { continue }
-    if {[string equal -nocase $tournament_name "Vs"]} { continue }
-    
-    ::lichess_tournament::vlog "Adding: $tournament_name -> $url"
-    lappend tournaments $tournament_name $url
+  # The reply is {active {...} upcoming {...} past {...}}; only rounds that
+  # have started carry games to download, so the active list is the one to show.
+  if {![dict exists $data active]} {
+    return {}
   }
   
-  ::lichess_tournament::vlog "Parsed [expr {[llength $tournaments] / 2}] unique tournaments"
+  foreach item [dict get $data active] {
+    if {[catch {
+      set tour [dict get $item tour]
+      set round [dict get $item round]
+      set tourSlug [dict get $tour slug]
+      set roundSlug [dict get $round slug]
+      set roundId [dict get $round id]
+      set title "[dict get $tour name] - [dict get $round name]"
+    }]} {
+      # A round without a tournament, or the other way round, is not selectable.
+      continue
+    }
+    
+    if {$roundSlug eq "" || $roundId eq ""} { continue }
+    
+    set url "https://lichess.org/broadcast/${tourSlug}/${roundSlug}/${roundId}"
+    
+    if {[lsearch -exact $seen_urls $url] >= 0} { continue }
+    lappend seen_urls $url
+    
+    ::lichess_tournament::vlog "Adding: $title -> $url"
+    lappend tournaments $title $url
+  }
+  
+  ::lichess_tournament::vlog "Parsed [expr {[llength $tournaments] / 2}] broadcasts"
   return $tournaments
 }
 
@@ -342,17 +351,7 @@ proc ::lichess_tournament::downloadTournamentGames {name url} {
   
   # Download the PGN file
   if {[catch {
-    if {[auto_execok curl] ne ""} {
-      exec curl -L -s -o "$pgnFile" "$pgnUrl" 2>@1
-    } elseif {[auto_execok wget] ne ""} {
-      exec wget -q -O "$pgnFile" "$pgnUrl" 2>@1
-    } elseif {[info exists ::windowsOS] && $::windowsOS && [auto_execok powershell] ne ""} {
-      set ::env(SAFE_DL_URL) $pgnUrl
-      set ::env(SAFE_DL_FILE) $pgnFile
-      exec powershell -NoLogo -NoProfile -Command {Invoke-WebRequest -Uri $env:SAFE_DL_URL -OutFile $env:SAFE_DL_FILE} 2>@1
-    } else {
-      ::lichess_tournament::downloadWithHTTP $pgnUrl $pgnFile
-    }
+    ::lichess_tournament::downloadUrl $pgnUrl $pgnFile
   } err]} {
     set ::lichess_tournament::downloading 0
     catch {.menu.file entryconfig "Open Lichess Tournament*" -state normal}
@@ -648,49 +647,44 @@ proc ::lichess_tournament::demoteUserMovesToVariation {lastCommonPly} {
   }
 }
 
+# lichess_tournament::downloadGameMoves
+#   Download a broadcast round export and return the moves of one game in it.
+#   gameUrl is the chapter URL of that game; the round export holds all of the
+#   round's games and each carries its own [GameURL].
+#   Returns the move list, or -1 when the download or the parse fails.
+#
+proc ::lichess_tournament::downloadGameMoves {pgnUrl gameUrl outFile} {
+  if {[catch {
+    ::lichess_tournament::downloadUrl $pgnUrl $outFile
+    set content [::lichess_tournament::readText $outFile]
+    # An error page served with a 200 status would otherwise be read as a game.
+    if {[string first "\[Event " $content] < 0} {
+      error "the reply is not a PGN"
+    }
+    set game [::lichess_tournament::extractGameFromPgn $content $gameUrl]
+    set moves [::lichess_tournament::extractMovesFromPgnText $game]
+  } err]} {
+    ::lichess_tournament::vlog "Could not fetch the moves: $err"
+    catch {file delete $outFile}
+    return -1
+  }
+  
+  catch {file delete $outFile}
+  return $moves
+}
+
 # lichess_tournament::updateGameFromPgn
 #   Download the latest PGN and update the current game with any new moves
 #   Returns the new move count, or -1 on error
 #
-proc ::lichess_tournament::updateGameFromPgn {studyUrl lastMoveCount} {
-  # puts "DEBUG: updateGameFromPgn called with studyUrl=$studyUrl, lastMoveCount=$lastMoveCount"
-  set tempFile [file join $::lichess_tournament::tempDir "update_[clock seconds].pgn"]
-  # puts "DEBUG: Temp file will be: $tempFile"
+proc ::lichess_tournament::updateGameFromPgn {pgnUrl lastMoveCount gameUrl} {
+  set tempFile [file join $::lichess_tournament::tempDir "update_[clock seconds]_[pid].pgn"]
   
-  # Download the current game PGN
-  if {[catch {
-    if {[auto_execok curl] ne ""} {
-      # puts "DEBUG: Using curl to download"
-      exec curl -L -s -o "$tempFile" "$studyUrl" 2>@1
-    } elseif {[auto_execok wget] ne ""} {
-      # puts "DEBUG: Using wget to download"
-      exec wget -q -O "$tempFile" "$studyUrl" 2>@1
-    } else {
-      # puts "DEBUG: Using downloadWithHTTP"
-      ::lichess_tournament::downloadWithHTTP $studyUrl $tempFile
-    }
-  } err]} {
-    # puts "DEBUG: Error downloading PGN: $err"
+  # Download the round and pick this game's moves out of it
+  set newMoves [::lichess_tournament::downloadGameMoves $pgnUrl $gameUrl $tempFile]
+  if {[string equal $newMoves "-1"]} {
     return -1
   }
-  
-  if {![file exists $tempFile]} {
-    # puts "DEBUG: PGN file was not created"
-    return -1
-  }
-  
-  # puts "DEBUG: PGN file downloaded successfully, size: [file size $tempFile]"
-  
-  # Parse the downloaded PGN to get moves
-  if {[catch {
-    set newMoves [::lichess_tournament::extractMovesFromPgn $tempFile]
-  } err]} {
-    # puts "DEBUG: Error parsing PGN: $err"
-    catch {file delete $tempFile}
-    return -1
-  }
-  
-  catch {file delete $tempFile}
   
   set totalMoveCount [llength $newMoves]
   ::lichess_tournament::vlog "Parsed $totalMoveCount moves from downloaded PGN"
@@ -846,30 +840,38 @@ proc ::lichess_tournament::startGamePolling {gameUrl} {
     }
     set ::lichess_tournament::gamePollingData {}
     
-    set gameId [::lichess_tournament::extractGameId $gameUrl]
-    
-    # Extract study ID and chapter ID from broadcast URL
-    # Format: https://lichess.org/broadcast/ii-memorial-antonio-moura/part-1/k8hhD94x/7TIYwcrU
-    # Last two segments: k8hhD94x / 7TIYwcrU
-    set parts [split $gameUrl "/"]
+    # A broadcast chapter URL looks like
+    #   https://lichess.org/broadcast/<tour-slug>/<round-slug>/<roundId>/<chapterId>
+    # The round is published as its own PGN export, and that export is the only
+    # route still open to a plain HTTP client: the /study/<roundId>/<chapterId>
+    # .pgn route used here before now answers with the same anti-bot challenge
+    # as the broadcast page. The export holds every game of the round, so the
+    # chapter ID is what picks ours out of it.
+    set parts [split [string trimright $gameUrl "/"] "/"]
     ::lichess_tournament::vlog "URL has [llength $parts] parts"
     
-    if {[llength $parts] >= 2} {
-      set chapterId [lindex $parts end]
-      set studyId [lindex $parts end-1]
-      ::lichess_tournament::vlog "Extracted studyId=$studyId, chapterId=$chapterId"
-    } else {
-      ::lichess_tournament::vlog "Could not extract study/chapter IDs from URL: $gameUrl"
+    if {[llength $parts] < 8 || ![string match "https://lichess.org/broadcast/*" $gameUrl]} {
+      ::lichess_tournament::vlog "Not a broadcast chapter URL: $gameUrl"
       return
     }
     
-    # Build the study URL
-    set studyUrl "https://lichess.org/study/${studyId}/${chapterId}.pgn"
-    ::lichess_tournament::vlog "Study URL: $studyUrl"
+    set chapterId [lindex $parts end]
+    set roundId [lindex $parts end-1]
+    set roundSlug [lindex $parts end-2]
+    set tourSlug [lindex $parts end-3]
+    if {$chapterId eq "" || $roundId eq "" || $roundSlug eq "" || $tourSlug eq ""} {
+      ::lichess_tournament::vlog "Could not extract broadcast IDs from URL: $gameUrl"
+      return
+    }
+    ::lichess_tournament::vlog "Extracted roundId=$roundId, chapterId=$chapterId"
+    
+    # Build the round PGN URL
+    set pgnUrl "https://lichess.org/broadcast/${tourSlug}/${roundSlug}/${roundId}.pgn"
+    ::lichess_tournament::vlog "Round PGN URL: $pgnUrl"
     
     # Store game data
     dict set ::lichess_tournament::gamePollingData gameUrl $gameUrl
-    dict set ::lichess_tournament::gamePollingData studyUrl $studyUrl
+    dict set ::lichess_tournament::gamePollingData pgnUrl $pgnUrl
     
     # Get the current move count in the open game
     # This is the number of moves already loaded from the tournament PGN
@@ -894,8 +896,7 @@ proc ::lichess_tournament::startGamePolling {gameUrl} {
     # puts "DEBUG: Will use $currentMoveCount as starting point"
     
     # Immediately fetch the latest PGN and update the game
-    # puts "DEBUG: About to call updateGameFromPgn with studyUrl=$studyUrl, currentMoveCount=$currentMoveCount"
-    set newMoveCount [::lichess_tournament::updateGameFromPgn $studyUrl $currentMoveCount]
+    set newMoveCount [::lichess_tournament::updateGameFromPgn $pgnUrl $currentMoveCount $gameUrl]
     # puts "DEBUG: updateGameFromPgn returned: $newMoveCount"
     
     if {$newMoveCount == -1} {
@@ -935,12 +936,18 @@ proc ::lichess_tournament::pollGameUpdates {} {
     return
   }
   
-  set studyUrl [dict get $gamePollingData studyUrl]
+  # A game that failed to start monitoring leaves the dict partly filled.
+  if {![dict exists $gamePollingData pgnUrl] || ![dict exists $gamePollingData lastMoveCount]} {
+    return
+  }
+  
+  set pgnUrl [dict get $gamePollingData pgnUrl]
+  set gameUrl [dict get $gamePollingData gameUrl]
   set lastMoveCount [dict get $gamePollingData lastMoveCount]
   ::lichess_tournament::vlog "Poll tick. Last count=$lastMoveCount"
   
   # Update the game with any new moves
-  set newMoveCount [::lichess_tournament::updateGameFromPgn $studyUrl $lastMoveCount]
+  set newMoveCount [::lichess_tournament::updateGameFromPgn $pgnUrl $lastMoveCount $gameUrl]
   
   if {$newMoveCount == -1} {
     # Error updating; retry on next cycle
@@ -1030,8 +1037,9 @@ proc ::lichess_tournament::togglePause {} {
     
     # Immediately check for updates
     set gamePollingData $::lichess_tournament::gamePollingData
-    if {[dict size $gamePollingData] > 0} {
-      set studyUrl [dict get $gamePollingData studyUrl]
+    if {[dict exists $gamePollingData pgnUrl]} {
+      set pgnUrl [dict get $gamePollingData pgnUrl]
+      set gameUrl [dict get $gamePollingData gameUrl]
       
       # Recalculate the current real move count from the downloaded PGN
       # We need to compare against the actual downloaded moves, not our stored count
@@ -1040,98 +1048,53 @@ proc ::lichess_tournament::togglePause {} {
       
       # Download fresh PGN to see the current real state
       set tempFile [file join $::lichess_tournament::tempDir "resume_[clock seconds].pgn"]
-      if {[catch {
-        if {[auto_execok curl] ne ""} {
-          exec curl -L -s -o "$tempFile" "$studyUrl" 2>@1
-        } elseif {[auto_execok wget] ne ""} {
-          exec wget -q -O "$tempFile" "$studyUrl" 2>@1
-        } else {
-          ::lichess_tournament::downloadWithHTTP $studyUrl $tempFile
-        }
-      } err] == 0 && [file exists $tempFile]} {
+      set realMoves [::lichess_tournament::downloadGameMoves $pgnUrl $gameUrl $tempFile]
+      
+      if {![string equal $realMoves "-1"]} {
         
-        # Parse the real moves from Lichess
-        if {[catch {
-          set realMoves [::lichess_tournament::extractMovesFromPgn $tempFile]
-        } err] == 0} {
-          
-          # Find where the real game and current game diverge
-          set divergencePly [::lichess_tournament::findLastCommonMove $realMoves]
-          set realMoveCount [llength $realMoves]
-          
-          # Get current game move count
-          set currentMoves [::lichess_tournament::getGameMoves]
-          set currentMoveCount [llength $currentMoves]
-          
-          ::lichess_tournament::vlog "Resume: divergencePly=$divergencePly, realMoves=$realMoveCount, currentMoves=$currentMoveCount"
-          
-          # Check if there's a divergence or if user has more moves than real game
-          set needsDemotion 0
+        # Find where the real game and current game diverge
+        set divergencePly [::lichess_tournament::findLastCommonMove $realMoves]
+        set realMoveCount [llength $realMoves]
+        
+        # Get current game move count
+        set currentMoves [::lichess_tournament::getGameMoves]
+        set currentMoveCount [llength $currentMoves]
+        
+        ::lichess_tournament::vlog "Resume: divergencePly=$divergencePly, realMoves=$realMoveCount, currentMoves=$currentMoveCount"
+        
+        # Check if there's a divergence or if user has more moves than real game
+        set needsDemotion 0
+        set demotionPoint $divergencePly
+        
+        if {$divergencePly >= 0 && $divergencePly < $realMoveCount} {
+          # True divergence: moves differ at some point
+          ::lichess_tournament::vlog "True divergence detected at ply $divergencePly"
+          set needsDemotion 1
           set demotionPoint $divergencePly
+        } elseif {$divergencePly == -1 && $currentMoveCount > $realMoveCount} {
+          # User has extra moves beyond the real game (no divergence in common range)
+          ::lichess_tournament::vlog "User has extra moves: current=$currentMoveCount > real=$realMoveCount"
+          set needsDemotion 1
+          set demotionPoint $realMoveCount
+        } elseif {$divergencePly == -1 && $currentMoveCount < $realMoveCount} {
+          # Real game has progressed beyond current game (need to add moves)
+          ::lichess_tournament::vlog "Real game has progressed: real=$realMoveCount > current=$currentMoveCount"
+          set needsDemotion 0
+        } else {
+          ::lichess_tournament::vlog "Games are in sync"
+          set needsDemotion 0
+        }
+        
+        if {$needsDemotion} {
+          # There's a divergence or extra user moves - demote and add real moves
+          ::lichess_tournament::vlog "Demoting user moves from ply $demotionPoint after resume"
           
-          if {$divergencePly >= 0 && $divergencePly < $realMoveCount} {
-            # True divergence: moves differ at some point
-            ::lichess_tournament::vlog "True divergence detected at ply $divergencePly"
-            set needsDemotion 1
-            set demotionPoint $divergencePly
-          } elseif {$divergencePly == -1 && $currentMoveCount > $realMoveCount} {
-            # User has extra moves beyond the real game (no divergence in common range)
-            ::lichess_tournament::vlog "User has extra moves: current=$currentMoveCount > real=$realMoveCount"
-            set needsDemotion 1
-            set demotionPoint $realMoveCount
-          } elseif {$divergencePly == -1 && $currentMoveCount < $realMoveCount} {
-            # Real game has progressed beyond current game (need to add moves)
-            ::lichess_tournament::vlog "Real game has progressed: real=$realMoveCount > current=$currentMoveCount"
-            set needsDemotion 0
-          } else {
-            ::lichess_tournament::vlog "Games are in sync"
-            set needsDemotion 0
-          }
-          
-          if {$needsDemotion} {
-            # There's a divergence or extra user moves - demote and add real moves
-            ::lichess_tournament::vlog "Demoting user moves from ply $demotionPoint after resume"
+          if {[::lichess_tournament::demoteUserMovesToVariation $demotionPoint]} {
+            ::lichess_tournament::vlog "Demoted user moves, now adding real moves"
             
-            if {[::lichess_tournament::demoteUserMovesToVariation $demotionPoint]} {
-              ::lichess_tournament::vlog "Demoted user moves, now adding real moves"
-              
-              # Add the real moves from the server
-              set movesToAdd [lrange $realMoves $demotionPoint end]
-              sc_move ply $demotionPoint
-              
-              set addedCount 0
-              foreach item $movesToAdd {
-                set move [lindex $item 0]
-                set comment [lindex $item 1]
-                
-                if {[catch {sc_move addSan $move} result] == 0} {
-                  incr addedCount
-                  if {$comment ne ""} {
-                    catch {sc_pos setComment $comment}
-                  }
-                } else {
-                  ::lichess_tournament::vlog "ERROR adding move $move after resume: $result"
-                  break
-                }
-              }
-              
-              # Save and refresh
-              catch {sc_game save [sc_game number] [sc_base current]}
-              if {$::lichess_tournament::autoUpdateBoard} {
-                sc_move end
-                ::notify::PosChanged -pgn
-              } else {
-                ::pgn::Refresh 1
-              }
-              
-              ::lichess_tournament::vlog "Added $addedCount real moves after resume"
-            }
-          } elseif {$currentMoveCount < $realMoveCount} {
-            # Just need to add new moves, no demotion needed
-            ::lichess_tournament::vlog "Adding new moves without demotion"
-            
-            set movesToAdd [lrange $realMoves $currentMoveCount end]
-            sc_move end
+            # Add the real moves from the server
+            set movesToAdd [lrange $realMoves $demotionPoint end]
+            sc_move ply $demotionPoint
             
             set addedCount 0
             foreach item $movesToAdd {
@@ -1158,18 +1121,49 @@ proc ::lichess_tournament::togglePause {} {
               ::pgn::Refresh 1
             }
             
-            ::lichess_tournament::vlog "Added $addedCount new moves"
-          } else {
-            ::lichess_tournament::vlog "No changes needed after resume"
+            ::lichess_tournament::vlog "Added $addedCount real moves after resume"
+          }
+        } elseif {$currentMoveCount < $realMoveCount} {
+          # Just need to add new moves, no demotion needed
+          ::lichess_tournament::vlog "Adding new moves without demotion"
+          
+          set movesToAdd [lrange $realMoves $currentMoveCount end]
+          sc_move end
+          
+          set addedCount 0
+          foreach item $movesToAdd {
+            set move [lindex $item 0]
+            set comment [lindex $item 1]
+            
+            if {[catch {sc_move addSan $move} result] == 0} {
+              incr addedCount
+              if {$comment ne ""} {
+                catch {sc_pos setComment $comment}
+              }
+            } else {
+              ::lichess_tournament::vlog "ERROR adding move $move after resume: $result"
+              break
+            }
           }
           
-          # Update lastMoveCount to the real move count from server
-          set realMoveCount [llength $realMoves]
-          dict set ::lichess_tournament::gamePollingData lastMoveCount $realMoveCount
-          ::lichess_tournament::vlog "Set lastMoveCount to $realMoveCount after resume"
+          # Save and refresh
+          catch {sc_game save [sc_game number] [sc_base current]}
+          if {$::lichess_tournament::autoUpdateBoard} {
+            sc_move end
+            ::notify::PosChanged -pgn
+          } else {
+            ::pgn::Refresh 1
+          }
+          
+          ::lichess_tournament::vlog "Added $addedCount new moves"
         } else {
-          ::lichess_tournament::vlog "Failed to parse PGN file: $err"
+          ::lichess_tournament::vlog "No changes needed after resume"
         }
+        
+        # Update lastMoveCount to the real move count from server
+        set realMoveCount [llength $realMoves]
+        dict set ::lichess_tournament::gamePollingData lastMoveCount $realMoveCount
+        ::lichess_tournament::vlog "Set lastMoveCount to $realMoveCount after resume"
         
         catch {file delete $tempFile}
       } else {
@@ -1212,23 +1206,62 @@ proc ::lichess_tournament::updatePauseButton {} {
   }
 }
 
-# lichess_tournament::extractGameId
-#   Extract the game ID from a Lichess broadcast game URL
+# lichess_tournament::extractGameFromPgn
+#   Pick one game out of a PGN that holds several, as a broadcast round export
+#   does. The games are separated by their [Event] headers and each carries its
+#   chapter URL in [GameURL]. Returns the whole text for an export that carries
+#   no GameURL tags at all, and an empty string when no game holds gameUrl.
 #
-proc ::lichess_tournament::extractGameId {url} {
-  set parts [split $url "/"]
-  return [lindex $parts end]
+proc ::lichess_tournament::extractGameFromPgn {content gameUrl} {
+  set games {}
+  set current ""
+  foreach line [split $content "\n"] {
+    if {[string match {\[Event *} $line] && [string trim $current] ne ""} {
+      lappend games $current
+      set current ""
+    }
+    append current "$line\n"
+  }
+  if {[string trim $current] ne ""} {
+    lappend games $current
+  }
+  
+  if {$gameUrl eq ""} {
+    return $content
+  }
+  
+  # Match on [GameURL] when the export carries the tags. Falling back to the
+  # whole text is only safe for an export that has none: with a single game in
+  # the file it would hand back a game that is not the open one.
+  set tagged 0
+  foreach game $games {
+    if {[string match {*\[GameURL *} $game]} {
+      set tagged 1
+      break
+    }
+  }
+  if {!$tagged} {
+    return $content
+  }
+  
+  foreach game $games {
+    foreach line [split $game "\n"] {
+      if {[regexp {^\[GameURL\s+"(.*)"\]$} [string trim $line] -> url] && $url eq $gameUrl} {
+        return $game
+      }
+    }
+  }
+  
+  # The chapter is not in the export (yet). Adding every game's moves would
+  # corrupt the open one, so report nothing new instead.
+  return ""
 }
 
-# lichess_tournament::extractMovesFromPgn
-#   Parse a PGN file and extract the move list
+# lichess_tournament::extractMovesFromPgnText
+#   Parse the text of one game and extract the move list
 #   Returns a list of moves in algebraic notation
 #
-proc ::lichess_tournament::extractMovesFromPgn {pgnFile} {
-  set fd [open $pgnFile r]
-  fconfigure $fd -encoding utf-8
-  set content [read $fd]
-  close $fd
+proc ::lichess_tournament::extractMovesFromPgnText {content} {
   
   # 1. Remove header lines (lines starting with [)
   set body ""
