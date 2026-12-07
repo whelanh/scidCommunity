@@ -2869,6 +2869,15 @@ proc ::enginewin::changeOption {id name widget_or_value} {
     } else {
         set changed [::enginecfg::setOption $id $idx $widget_or_value]
     }
+    if {$changed} {
+        # These controls have no config frame of their own, and the frame's close
+        # is what writes a UCI option to engines.dat: a value changed here was
+        # sent to the engine and then forgotten at exit. Persist the row so the
+        # next start applies what this one was told.
+        set value $widget_or_value
+        if {[winfo exists $widget_or_value]} { catch { set value [$widget_or_value get] } }
+        catch { ::enginecfg::rememberOption $id $idx $value }
+    }
     if {$changed && $restart} {
         set ply [expr {[sc_var level] ? -1 : [sc_pos location]}]
         ::enginewin::sendPosition $id $::enginewin::m_(position,$id) $ply

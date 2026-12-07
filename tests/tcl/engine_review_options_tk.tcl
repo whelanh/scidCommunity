@@ -488,6 +488,49 @@ checkEq "the switch is marked as an error" \
 rename ::enginecfg::write {}
 rename ::enginecfg::write_real ::enginecfg::write
 
+puts "\nan engine option changed from the window's own controls"
+
+# The CPUs, Hash and Lines controls on the engine window have no config frame of
+# their own, and a frame's close is what saves a UCI option: autoSaveConfig writes
+# element 8, and ::enginecfg::save reaches the file. A value changed from those
+# controls was sent to the engine and forgotten at exit, so the next start applied
+# whatever the last config-pane save had written - the reset a reader sees between
+# runs.
+set ::engines(list) [list \
+    [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+        {{Threads 8 integer 1 1 128 {} 0} {MultiPV 3 spin 1 1 10 {} 0}}]]
+set frameJ .cfgJ
+set wJ [panel $frameJ]
+::enginecfg::resetConfigOptions r11 $frameJ [::enginecfg::get Stockfish]
+handshake r11 $frameJ {{Threads 8 integer 1 1 128 {} 0} {MultiPV 3 spin 1 1 10 {} 0}}
+update idletasks
+checkEq "the CPUs menu changes the Threads row" [::enginecfg::findOption r11 Threads] 0
+checkEq "choosing 16 CPUs is remembered in this window's snapshot" \
+    [list [::enginecfg::rememberOption r11 0 16] [lindex [set ::enginecfg::engConfig_r11] 8 0 1]] \
+    {1 16}
+checkEq "and in the saved preset" [lindex [config Stockfish] 8 0] {Threads 16}
+set fh [open $::enginesFile r]
+set written [read $fh]
+close $fh
+check "and in engines.dat, which is what a restart reads" \
+    [expr {[string first "Threads 16" $written] >= 0}]
+# A value back at the engine's own default leaves the row out, exactly as
+# ::enginecfg::save leaves it out.
+::enginecfg::rememberOption r11 0 1
+checkEq "a value back at its default is not stored" \
+    [lmap e [lindex [config Stockfish] 8] {lindex $e 0}] {MultiPV}
+# A review row is not a UCI option and has its own writer.
+checkEq "a review row is not remembered here" \
+    [::enginecfg::rememberOption r11 2 false] 0
+checkEq "and an index that is not a row is refused" \
+    [::enginecfg::rememberOption r11 9 x] 0
+# The wiring: the window's own controls are what call it.
+set fh [open [file join $root tcl windows engine.tcl] r]
+set engineTcl [read $fh]
+close $fh
+check "the engine window's own controls remember what they change" \
+    [expr {[string first {::enginecfg::rememberOption} $engineTcl] >= 0}]
+
 catch { file delete -force $::enginesFile }
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
