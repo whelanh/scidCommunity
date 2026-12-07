@@ -146,7 +146,9 @@ namespace eval book {
       lappend tmp [ file tail $file ]
     }
 
-    ttk::frame $w.main
+    # The side panel scrolls when the window is short.
+    ttk::frame $w.side
+    set panel [scrollPanel $w.main $w.mainsb vertical]
 
     ttk::combobox $w.main.combo1 -width 12 -values $tmp -state readonly
     ttk::combobox $w.main.combo2 -width 12 -values $tmp -state readonly
@@ -165,9 +167,11 @@ namespace eval book {
       catch { $combo current $idx }
     }
 
-    pack $w.main.combo1 -side top -pady 5 -fill x
-    pack $w.main.combo2 -side top -pady 5 -fill x
-    pack $w.main.combo3 -side top -pady 5 -fill x
+    pack $w.main -in $w.side -side top -fill both -expand 1
+
+    pack $w.main.combo1 -in $panel -side top -pady 5 -fill x
+    pack $w.main.combo2 -in $panel -side top -pady 5 -fill x
+    pack $w.main.combo3 -in $panel -side top -pady 5 -fill x
 
     # number of books selector
     ttk::frame $w.main.countf
@@ -176,20 +180,20 @@ namespace eval book {
         -textvariable ::book::bookCount -command ::book::setBookCount
     pack $w.main.countf.l -side left
     pack $w.main.countf.sp -side right
-    pack $w.main.countf -side top -pady 5 -fill x
+    pack $w.main.countf -in $panel -side top -pady 5 -fill x
 
     ttk::checkbutton $w.main.alpha -text $::tr(Alphabetical) -variable ::book::sortAlpha -command ::book::refresh
     ttk::checkbutton $w.main.showother -text $::tr(OtherBookMoves) -variable ::book::oppMovesVisible -command ::book::togglePositionsDisplay
     ::utils::tooltip::Set $w.main.showother $::tr(OtherBookMovesTooltip)
 
-    pack $w.main.alpha -side top -anchor w -pady 2
-    pack $w.main.showother -side top -anchor w -pady 2
+    pack $w.main.alpha -in $panel -side top -anchor w -pady 2
+    pack $w.main.showother -in $panel -side top -anchor w -pady 2
 
     ttk::button $w.main.close -text $::tr(Close) -command "::win::closeWindow $w"
     ttk::button $w.main.help -text $::tr(Help) -command {helpWindow Book}
 
-    pack $w.main.close -side bottom -pady 3 -fill x
-    pack $w.main.help -side bottom -pady 3 -fill x
+    pack $w.main.close -in $panel -side bottom -pady 3 -fill x
+    pack $w.main.help -in $panel -side bottom -pady 3 -fill x
 
     # book display panels
     ttk::frame $w.1
@@ -222,7 +226,7 @@ namespace eval book {
       pack $w.$b.booktext -expand yes -fill both
     }
 
-    pack $w.main -side left -fill y
+    pack $w.side -side left -fill y
 
     bind $w.main.combo1 <<ComboboxSelected>> ::book::bookSelect
     bind $w.main.combo2 <<ComboboxSelected>> ::book::bookSelect

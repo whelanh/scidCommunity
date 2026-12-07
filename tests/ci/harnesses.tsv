@@ -117,6 +117,7 @@ startup-smoke	app	tests/tcl/pgn_column_export.tcl	Column PGN export conforms to 
 startup-smoke	app	tests/tcl/cb2_import.tcl	Import ChessBase databases		
 startup-smoke	app	tests/tcl/cb2_export.tcl	Export to a ChessBase database		
 startup-smoke	app	tests/tcl/book_remove_play.tcl	Remove Move deletes the move		
+startup-smoke	app	tests/tcl/tree_book_buttons.tcl	Tree and Book panels scroll in a small window		
 startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and notice		
 startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal		
 startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game		

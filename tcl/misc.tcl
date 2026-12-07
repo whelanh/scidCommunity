@@ -147,6 +147,142 @@ proc packbuttons {side args} {
 proc packdlgbuttons {args} {
   pack {*}$args -side right -padx 5 -pady "15 5"
 }
+
+# scrollPanel
+#   Makes the canvas $cv, which shows the frame $cv.f and scrolls it along
+#   $orient (horizontal or vertical), with a thin scrollbar $sb that is shown
+#   only while part of the frame is cut. Call it before making the panel's
+#   widgets, as children of $cv (so the canvas clips them), and manage them
+#   with "-in $cv.f". While the canvas is larger than the frame needs, the
+#   frame fills it. Returns $cv.f.
+#
+proc scrollPanel {cv sb orient} {
+  set xy [expr {$orient eq "horizontal" ? "x" : "y"}]
+  canvas $cv -highlightthickness 0 -borderwidth 0 \
+      -${xy}scrollcommand [list $sb set]
+  ttk::frame $cv.f
+  $cv create window 0 0 -window $cv.f -anchor nw -tags panel
+  ttk::scrollbar $sb -orient $orient -command [list $cv ${xy}view]
+  ::scrollPanelStyle $cv $sb
+  bind $cv <<ThemeChanged>> [list ::scrollPanelStyle $cv $sb]
+  bind $cv <Configure> [list ::scrollPanelFit $cv $sb]
+  bind $cv <Map> [list ::scrollPanelFit $cv $sb]
+  bind $cv.f <Configure> [list ::scrollPanelFit $cv $sb]
+  # The wheel scrolls the panel; a horizontal one also takes Shift+wheel,
+  # which is what a tilted wheel or a sideways touchpad sends. Every widget
+  # of the panel gets the tag $cv first, so that a combobox or a spinbox
+  # under the pointer does not take the wheel while the panel can scroll.
+  set mods [expr {$orient eq "horizontal" ? {"" Shift-} : {""}}]
+  foreach mod $mods {
+    bind $cv <${mod}MouseWheel> [list ::scrollPanelWheel $cv $sb %D]
+    if {[tk windowingsystem] eq "x11"} {
+      bind $cv <${mod}Button-4> [list ::scrollPanelWheel $cv $sb 1]
+      bind $cv <${mod}Button-5> [list ::scrollPanelWheel $cv $sb -1]
+    }
+  }
+  return $cv.f
+}
+
+# One wheel notch ($delta > 0: up or left) scrolls the panel by three tenths
+# of its view, and stops the event; while all fits, the event goes on as before.
+proc scrollPanelWheel {cv sb delta} {
+  if {[winfo manager $sb] eq ""} { return }
+  set xy [expr {[$sb cget -orient] eq "horizontal" ? "x" : "y"}]
+  $cv ${xy}view scroll [expr {$delta > 0 ? -3 : 3}] units
+  return -code break
+}
+proc scrollPanelTag {cv w} {
+  if {[lindex [bindtags $w] 0] ne $cv} { bindtags $w [linsert [bindtags $w] 0 $cv] }
+  foreach c [winfo children $w] {
+    # A combobox's popdown list is a toplevel: it keeps its own wheel.
+    if {[winfo toplevel $c] eq $c} { continue }
+    ::scrollPanelTag $cv $c
+  }
+}
+
+# The canvas takes the frame colour of the current theme, and the scrollbar a
+# thin style without arrows whose thumb is halfway between the text and the
+# background colours, so that it shows in every theme. Native themes (vista,
+# aqua) draw their own scrollbar and keep it.
+proc scrollPanelStyle {cv sb} {
+  set o [string totitle [$sb cget -orient]]
+  set style Thin.$o.TScrollbar
+  set bg [ttk::style lookup TFrame -background]
+  set fg [ttk::style lookup . -foreground]
+  if {[catch {
+    set thumb #
+    foreach f [winfo rgb $cv $fg] b [winfo rgb $cv $bg] {
+      append thumb [format %02x [expr {(55 * $f + 45 * $b) / 100 / 256}]]
+    }
+  }]} { set thumb $fg }
+  if {[lsearch -exact {vista xpnative aqua winnative} [ttk::style theme use]] >= 0} {
+    ttk::style layout $style [::scrollPanelNoArrows [ttk::style layout $o.TScrollbar]]
+  } else {
+    # Plain trough and thumb: an image-based theme's scrollbar elements keep
+    # the height of their images (12 or 15 px) whatever -width says.
+    foreach el {trough thumb} {
+      catch {ttk::style element create Thin.$o.$el from default $o.Scrollbar.$el}
+    }
+    ttk::style layout $style [list Thin.$o.trough -sticky nswe -children \
+        [list Thin.$o.thumb -expand true -sticky nswe]]
+  }
+  ttk::style configure $style -width 6 -arrowsize 6 -relief flat -borderwidth 0 \
+      -background $thumb -troughcolor $bg -bordercolor $thumb \
+      -lightcolor $thumb -darkcolor $thumb
+  ttk::style map $style -background [list active $thumb pressed $thumb]
+  $sb configure -style $style
+  $cv configure -background $bg
+}
+proc scrollPanelNoArrows {spec} {
+  set out {}
+  set i 0
+  while {$i < [llength $spec]} {
+    set el [lindex $spec $i]
+    incr i
+    set opts {}
+    while {[string match -* [lindex $spec $i]]} {
+      set opt [lindex $spec $i]
+      set val [lindex $spec $i+1]
+      if {$opt eq "-children"} { set val [::scrollPanelNoArrows $val] }
+      lappend opts $opt $val
+      incr i 2
+    }
+    if {![string match -nocase *arrow* $el]} { lappend out $el {*}$opts }
+  }
+  return $out
+}
+
+# Asks for the room the whole frame needs, stretches the frame over a larger
+# canvas, and shows the scrollbar while the canvas has less.
+proc scrollPanelFit {cv sb} {
+  if {![winfo exists $cv]} { return }
+  foreach c [winfo children $cv] { ::scrollPanelTag $cv $c }
+  set rw [winfo reqwidth $cv.f]
+  set rh [winfo reqheight $cv.f]
+  set w [winfo width $cv]
+  set h [winfo height $cv]
+  if {[$cv cget -width] != $rw} { $cv configure -width $rw }
+  if {[$cv cget -height] != $rh} { $cv configure -height $rh }
+  if {[$sb cget -orient] eq "horizontal"} {
+    set iw [expr {max($w, $rw)}]; set ih $h
+    set have $w; set need $rw
+    set side bottom; set fill x; set xy x
+  } else {
+    set iw $w; set ih [expr {max($h, $rh)}]
+    set have $h; set need $rh
+    set side right; set fill y; set xy y
+  }
+  $cv itemconfigure panel -width $iw -height $ih
+  $cv configure -scrollregion [list 0 0 $iw $ih]
+  if {[winfo ismapped $cv] && $have > 1 && $have < $need} {
+    if {[winfo manager $sb] eq ""} {
+      pack $sb -in [dict get [pack info $cv] -in] -side $side -fill $fill -before $cv
+    }
+  } elseif {[winfo manager $sb] ne ""} {
+    pack forget $sb
+    $cv ${xy}view moveto 0
+  }
+}
 # dialogbutton:
 #   Creates a button that will be shown in a dialog box, so it
 #   is given a minimum width.
