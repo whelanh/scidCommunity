@@ -987,8 +987,10 @@ proc ::lichess_tournament::pollGameUpdates {} {
   }
   
   if {$result ne "*"} {
-    # Game is finished, stop polling
-    ::lichess_tournament::stopGamePolling
+    # Game is finished, stop polling. Keep the game marked as handled: the
+    # update above may have scheduled a PGN refresh, and treating it as newly
+    # opened would jump to the end again while the user may be reading it.
+    ::lichess_tournament::stopGamePolling 1
     ::lichess_tournament::vlog "Game finished with result: $result"
     return
   }

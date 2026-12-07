@@ -309,6 +309,19 @@ checkEq "monitoring stops for a finished game too" $::stopped 1
 checkEq "the finished game stays marked, so the refresh does not jump again" \
     $::keptKeys {1}
 
+# The poll that discovers the result stops the timer the same way: the update
+# it just made may have scheduled a refresh, and that refresh must not jump the
+# board to the end while the user is reading the finished game.
+puts "\nthe poll finds the result"
+set ::keptKeys {}
+proc sc_game {args} { return "1-0" }
+set ::lichess_tournament::isPaused 0
+set ::lichess_tournament::gamePollingData \
+    [dict create pgnUrl "https://example.invalid/r.pgn" gameUrl $chapterA \
+        lastMoveCount 10]
+::lichess_tournament::pollGameUpdates
+checkEq "the finished game stays marked here too" $::keptKeys {1}
+
 file delete -force $dir
 
 puts "\n$checks checks, $fails failures"
