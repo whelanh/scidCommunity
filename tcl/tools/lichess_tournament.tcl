@@ -965,10 +965,11 @@ proc ::lichess_tournament::pollGameUpdates {} {
     return
   }
   
-  # Update the stored move count
-  if {$newMoveCount > $lastMoveCount} {
-    dict set ::lichess_tournament::gamePollingData lastMoveCount $newMoveCount
-  }
+  # Update the stored move count. updateGameFromPgn answers with the game's
+  # real length, and that can be lower than the stored one: a demotion puts
+  # the game back on the server's line, so the baseline must follow it down or
+  # the next polls would skip the plies between the two counts.
+  dict set ::lichess_tournament::gamePollingData lastMoveCount $newMoveCount
   
   # Check if game is finished
   set result "*"

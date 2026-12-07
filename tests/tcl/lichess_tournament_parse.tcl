@@ -240,6 +240,24 @@ set ::lichess_tournament::gamePollingData \
 checkEq "a failed lookup demotes nothing" $::demotions {}
 ::lichess_tournament::stopGamePolling
 
+# A demotion puts the game back on the server's line, so the game is shorter
+# than the stored baseline. The poll must store the shorter count: keeping the
+# older, higher one makes the next polls add nothing and eventually skip the
+# plies between the two.
+puts "\na demotion lowers the baseline"
+proc ::lichess_tournament::updateGameFromPgn {pgnUrl lastMoveCount gameUrl} {
+    return 51
+}
+proc ::lichess_tournament::scheduleNextPoll {} {}
+proc sc_game {args} { return "*" }
+set ::lichess_tournament::isPaused 0
+set ::lichess_tournament::gamePollingData \
+    [dict create pgnUrl "https://example.invalid/r.pgn" gameUrl $chapterA \
+        lastMoveCount 60]
+::lichess_tournament::pollGameUpdates
+checkEq "the stored baseline follows the game down" \
+    [dict get $::lichess_tournament::gamePollingData lastMoveCount] 51
+
 file delete -force $dir
 
 puts "\n$checks checks, $fails failures"
