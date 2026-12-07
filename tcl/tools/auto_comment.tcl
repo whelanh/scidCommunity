@@ -326,8 +326,12 @@ proc ::auto_comment::writeRequestFile {body {tag chat}} {
         # EXCL prevents substitution, 0600 prevents reading: a shared /tmp uses
         # 0644 by default, which is world-readable while curl runs.
         if {[catch {set fd [open $path {WRONLY CREAT EXCL} 0600]}]} { continue }
+        # The request is JSON that must go out as UTF-8 whatever the Windows code
+        # page is: a player name with an accent written as cp1252 is not JSON any
+        # server will parse, and the failure reads as a bad URL.
         if {[catch {
-            puts -nonewline $fd $body
+            fconfigure $fd -translation binary
+            puts -nonewline $fd [encoding convertto utf-8 $body]
             close $fd
         } err]} {
             catch {close $fd}
@@ -523,10 +527,15 @@ proc ::auto_comment::replyError {raw} {
 #   The contents of a scratch file, removed as it is read. "" when it is gone.
 proc ::auto_comment::readAndDelete {path} {
     if {![file exists $path]} { return "" }
+    # Read as bytes and decode as UTF-8: a model's prose is UTF-8 on the wire, and
+    # the default system encoding on Windows is a legacy code page, so a reply
+    # read as text turned an em dash into three characters ("â€""). The body of an
+    # error message goes through here too, so this is the one decode for both.
     set text ""
-    if {![catch {set fd [open $path r]}]} {
+    if {![catch {set fd [open $path rb]}]} {
         catch { set text [read $fd] }
         catch { close $fd }
+        catch { set text [encoding convertfrom utf-8 $text] }
     }
     catch { file delete -force $path }
     return $text
@@ -663,6 +672,17 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300}} {
         return [dict create error "ERROR: cannot write the request: $err"]
     }
 
+    # curl's own complaint goes to its own file, and it is named in the argv
+    # rather than left to the caller's stderr: under Tk the child has no console,
+    # so an un-captured stderr is a reason nobody ever sees - which is how a
+    # failed request came to be reported as "the endpoint answered nothing (no
+    # HTTP status): check the endpoint URL" while the URL was fine.
+    if {[catch {set errfile [::auto_comment::writeRequestFile "" err]} err]} {
+        catch {file delete -force $tmpfile}
+        catch {file delete -force $replyfile}
+        return [dict create error "ERROR: cannot write the request: $err"]
+    }
+
     # -L follows a redirect and --post30x keeps the POST body across it: a base
     # typed without the https scheme answers 301, and without these the request
     # arrived as a GET with no prompt.
@@ -674,7 +694,8 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300}} {
     set args [list curl -sS -L --post301 --post302 {*}[::auto_comment::post303Flag] \
         --connect-timeout 15 --max-time 180 \
         -H {Content-Type: application/json} -X POST \
-        -o $replyfile -w {%{http_code}} --data-binary @$tmpfile]
+        -o $replyfile -w {%{http_code}} --data-binary @$tmpfile \
+        --stderr $errfile]
     # A redirect must not downgrade an encrypted request: -L resends the prompt
     # body, and curl follows https -> http by default. An http base is already in
     # clear text, so it keeps the default and a LAN server that redirects within
@@ -691,13 +712,6 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300}} {
         lappend args --config $authfile
     }
     lappend args $url
-    if {[catch {set errfile [::auto_comment::writeRequestFile "" err]} err]} {
-        catch {file delete -force $tmpfile}
-        catch {file delete -force $replyfile}
-        # the auth file holds the key: a failure here must not leave it behind
-        if {$authfile ne ""} { catch {file delete -force $authfile} }
-        return [dict create error "ERROR: cannot write the request: $err"]
-    }
     return [dict create args $args tmpfile $tmpfile replyfile $replyfile \
         errfile $errfile authfile $authfile]
 }
@@ -830,7 +844,10 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback} {
         after 0 [list {*}$callback "ERROR: $err"]
         return ""
     }
-    fconfigure $chan -blocking 0 -buffering none
+    # The child's output is UTF-8 whatever this system's default encoding is: a
+    # native provider hands its whole reply over stdout, and reading it as a
+    # legacy code page turned the model's punctuation into mojibake.
+    fconfigure $chan -blocking 0 -buffering none -encoding utf-8
     if {![info exists ::auto_comment::asyncSeq]} { set ::auto_comment::asyncSeq 0 }
     incr ::auto_comment::asyncSeq
     set token "async$::auto_comment::asyncSeq"
@@ -881,9 +898,12 @@ proc ::auto_comment::asyncRead {token} {
         {*}$cb $failure
         return
     }
-    # A transfer that never completed reports 000 on stdout and explains itself
-    # on stderr; without this it reads as an empty body from a working endpoint.
-    if {$reason ne "" && $status eq "000"} {
+    # A transfer that never completed reports 000 (or nothing) on stdout and
+    # explains itself on stderr; without this it reads as an empty body from a
+    # working endpoint, and the user is sent to check a URL that is fine. The
+    # status test keeps a warning printed beside a good answer from being read as
+    # a failed request.
+    if {$reason ne "" && ($status eq "" || $status eq "000")} {
         {*}$cb "ERROR: request failed: $reason"
         return
     }
