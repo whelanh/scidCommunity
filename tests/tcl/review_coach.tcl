@@ -69,7 +69,8 @@ check "each fact stays on its own line" \
 
 puts "\nthe game facts"
 
-set gf [::reviewcoach::gameFacts $moves [dict create result 1-0 opening "Test Opening"]]
+set gfgame [dict create result 1-0 opening "Test Opening"]
+set gf [::reviewcoach::gameFacts $moves $gfgame]
 foreach want {{result: White won} {opening: Test Opening} {measured level:} {the game turned here} {weakest phase}} {
     check "it carries $want" [expr {[string first $want $gf] >= 0}]
 }
@@ -139,20 +140,32 @@ check "and the state at its ends" \
 
 puts "\nthe prompts"
 
-set mp [::reviewcoach::movePrompt $m]
-check "the move prompt ends with its facts" \
-    [expr {[string first "FACTS:" $mp] > 0 && [string first $facts $mp] > 0}]
+# One facts document, sent with every question: the prompts end with it, and
+# each question names the section it is about.
+set doc [::reviewcoach::factsDocument $moves $gfgame]
+check "the document is sectioned" \
+    [expr {[string first {[game]} $doc] >= 0 && [string first {[moves]} $doc] >= 0 \
+        && [string first {[phase opening]} $doc] >= 0}]
+set mp [::reviewcoach::movePrompt $m $doc]
+check "the move prompt ends with the facts document" \
+    [expr {[string first "FACTS:" $mp] > 0 && [string first $doc $mp] > 0}]
+check "and names the move's own section" \
+    [expr {[string first "its section is \[error move" $mp] > 0}]
 check "and bans the labels it is not" \
     [expr {[string first {"inaccuracy"} $mp] >= 0}]
-set mmp [::reviewcoach::momentPrompt $m]
+set mmp [::reviewcoach::momentPrompt $m $doc]
 check "the moment prompt is the move prompt with facts" \
     [expr {[string first "FACTS:" $mmp] > 0 && [string first "judged a good" $mmp] > 0}]
-set pp [::reviewcoach::phasePrompt opening $pf]
+check "and names the section it is about" \
+    [expr {[string first "its section is \[error move" $mmp] > 0}]
+set pp [::reviewcoach::phasePrompt opening $doc]
 check "the phase prompt carries the facts" \
-    [expr {[string first $pf $pp] > 0 && [string first "Never name a piece" $pp] > 0}]
-set sp [::reviewcoach::summaryPrompt $gf]
+    [expr {[string first $doc $pp] > 0 && [string first "Never name a piece" $pp] > 0}]
+check "and names the phase section it is about" \
+    [expr {[string first {[phase opening]} $pp] > 0}]
+set sp [::reviewcoach::summaryPrompt $doc]
 check "the summary prompt carries the facts" \
-    [expr {[string first $gf $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
+    [expr {[string first $doc $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
 
 # FACTS-only. The synthetic move carries a deliberately unusual SAN - a
 # disambiguated knight move - and an engine line, so the prompt has something it
@@ -163,8 +176,12 @@ dict set mu best_uci g1f3
 dict set mu best_san "Nbd7"
 dict set mu best_pv {d7d5 e4e5 g8f6}
 set ufacts [::reviewcoach::moveFacts $mu]
-set up [::reviewcoach::movePrompt $mu]
-set uinstr [string map [list $ufacts ""] $up]
+set up [::reviewcoach::movePrompt $mu $ufacts]
+# The one line that names the move is the pointer to its section; everything
+# else in the instruction is shape.
+set uinstr $up
+regsub {The move you are writing about is move [0-9]+: its section is \[error move [0-9]+\]\.} $uinstr "" uinstr
+set uinstr [string map [list $ufacts ""] $uinstr]
 check "the SAN the facts carry reaches the prompt" \
     [expr {[string first "Nbd7" $up] >= 0}]
 check "and the prompt names it only inside the fact block" \
@@ -178,9 +195,9 @@ check "and no number of its own" [expr {![regexp -- {[0-9]} $uinstr]}]
 # The phase prompt names its phase, and the phase is in the facts it carries.
 check "the phase prompt names the phase its facts carry" \
     [expr {[string first "the opening of a game" $pp] >= 0 \
-        && [string first "phase: opening" $pf] >= 0}]
+        && [string first "phase: opening" $doc] >= 0}]
 check "and names no square outside its facts" \
-    [expr {![regexp -- {[a-h][1-8]} [string map [list $pf ""] $pp]]}]
+    [expr {![regexp -- {[a-h][1-8]} [string map [list $doc ""] $pp]]}]
 
 # The summary prompt is the one prompt whose instruction carries worked
 # examples, and each names a square ("... took the pawn on e4 ...") to show the
@@ -188,7 +205,7 @@ check "and names no square outside its facts" \
 # two of them out and the instruction names no square either.
 set ex1 "the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook"
 set ex2 "Black taking on e4 and losing the queen to a rook is a summary"
-set sinstr [string map [list $gf ""] $sp]
+set sinstr [string map [list $doc ""] $sp]
 check "the summary prompt carries its worked examples" \
     [expr {[string first $ex1 $sp] >= 0 && [string first $ex2 $sp] >= 0}]
 check "and names no square outside them" \
@@ -419,7 +436,7 @@ puts "\nthe same input gives the same facts"
 checkEq "move facts are deterministic" [::reviewcoach::moveFacts $m] $facts
 checkEq "game facts are deterministic" \
     [::reviewcoach::gameFacts $moves [dict create result 1-0 opening "Test Opening"]] $gf
-checkEq "so is the move prompt" [::reviewcoach::movePrompt $m] $mp
+checkEq "so is the move prompt" [::reviewcoach::movePrompt $m $doc] $mp
 
 # ── the prose layer: where the text lands and what replaces it ────────────────
 #
@@ -784,10 +801,10 @@ set ::language S
 check "Spanish is named in the directive" \
     [expr {[string first "Spanish" [::reviewcoach::languageDirective]] >= 0}]
 check "the move prompt carries it" \
-    [expr {[string first "Spanish" [::reviewcoach::movePrompt $m]] >= 0}]
+    [expr {[string first "Spanish" [::reviewcoach::movePrompt $m $doc]] >= 0}]
 check "the phase prompt too" \
-    [expr {[string first "Spanish" [::reviewcoach::phasePrompt opening $pf]] >= 0}]
-set ssp [::reviewcoach::summaryPrompt $gf]
+    [expr {[string first "Spanish" [::reviewcoach::phasePrompt opening $doc]] >= 0}]
+set ssp [::reviewcoach::summaryPrompt $doc]
 check "and the summary names it while keeping its three labels" \
     [expr {[string first "Spanish" $ssp] >= 0 && [string first "SUMMARY:" $ssp] >= 0 \
         && [string first "LEVEL:" $ssp] >= 0 && [string first "OPENING:" $ssp] >= 0}]

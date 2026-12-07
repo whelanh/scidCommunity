@@ -1144,15 +1144,75 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
         } elseif {$phrase ne ""} {
             append line ". Better was the engine's move$phrase"
         }
-        set pv [expr {[dict exists $m best_pv] ? [dict get $m best_pv] : {}}]
-        if {[llength $pv] >= 2} {
-            append line ". The engine's line: [lineText [dict get $m fen_before] [lrange $pv 0 4] $ply]"
-        }
+        # No engine line here. This is the one-line index the summary and the
+        # phase blocks are built from, and a line cut to five plies is exactly
+        # what let a model build on a position the line had already left. The
+        # full lines live in the move's own section, which every prompt sees.
+        append line " (its own section has both lines)"
     }
     return $line
 }
 
-# Build the FACTS block for one flagged move.
+# White's win chance at a stored score, on the same curve the accuracy figures
+# and the move labels use: one definition of "win chance" for the whole review.
+# A score that is absent or not a number has no win chance to state, and a mate
+# score is the end of the curve, so the callers skip the line rather than
+# printing a number nobody measured.
+proc ::facts::winPct {m key} {
+    if {![dict exists $m $key]} { return "" }
+    set v [dict get $m $key]
+    if {$v eq ""} { return "" }
+    if {![string is double -strict $v]} { return "" }
+    if {[llength [info commands ::accuracy::winPercent]] == 0} { return "" }
+    return [::accuracy::winPercent $v]
+}
+
+# The severity of a move in the terms a reader can act on: White's win chance
+# before it, and after it, with the move named both times. Centipawns alone
+# overstate a loss in a won position and understate one in a level position, so
+# the number the coach reasons with is the win chance, not the score.
+proc ::facts::winChanceChange {m} {
+    set b [winPct $m eval_before_white]
+    set a [winPct $m eval_after_white]
+    if {$b eq "" || $a eq ""} { return "" }
+    set side [expr {[dict exists $m side] ? [string totitle [dict get $m side]] : ""}]
+    set san [expr {[dict exists $m san] ? [dict get $m san] : ""}]
+    if {$side eq "" || $san eq ""} { return "" }
+    set num 0
+    if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
+        set num [expr {([dict get $m ply] + 1) / 2}]
+    }
+    set whose [expr {$num > 0 ? "$side's [ordinal $num] move" : "$side's move"}]
+    return [format "White's win chance before %s: %.0f%%. After %s: %.0f%%." \
+        $whose $b $san $a]
+}
+
+# The same statement for the move the engine preferred: what the mover would
+# have kept. The position's own score before the move is that figure, because a
+# root search scores the best move as the position stands.
+proc ::facts::winChanceBetter {m} {
+    set b [winPct $m eval_before_white]
+    if {$b eq ""} { return "" }
+    set san [expr {[dict exists $m best_san] ? [dict get $m best_san] : ""}]
+    if {$san eq ""} { return "" }
+    return [format "White's win chance after %s would be %.0f%%." $san $b]
+}
+
+# The ordinal a move number needs in a sentence ("14th"), so the facts read as
+# prose rather than as a move list with a suffix glued on.
+proc ::facts::ordinal {n} {
+    set n [expr {abs($n)}]
+    set last [expr {$n % 10}]
+    set last2 [expr {$n % 100}]
+    if {$last2 >= 11 && $last2 <= 13} { return "${n}th" }
+    switch -- $last {
+        1 { return "${n}st" }
+        2 { return "${n}nd" }
+        3 { return "${n}rd" }
+    }
+    return "${n}th"
+}
+
 proc ::facts::forMove {m} {
     set lines {}
     set played [dict get $m played]
@@ -1173,6 +1233,11 @@ proc ::facts::forMove {m} {
     # strip only the leading article: "the queen takes the pawn" -> "queen takes the pawn"
     regsub {^the } $what "" what
     lappend lines "played: [dict get $p side]'s $what"
+    # Severity first, in the terms the coach may reason with. The scores alone
+    # let a model treat a move in a won position as harmless and one in a level
+    # position as decisive; the win chance is what the label was computed from.
+    set wc [winChanceChange $m]
+    if {$wc ne ""} { lappend lines $wc }
 
     foreach l [motifLines $m] { lappend lines $l }
 
@@ -1242,6 +1307,8 @@ proc ::facts::forMove {m} {
         } else {
             lappend lines "better was $bwhat$tail"
         }
+        set wb [winChanceBetter $m]
+        if {$wb ne ""} { lappend lines $wb }
         if {[llength $line] > 1} {
             # The whole line is converted from the position before the move: the
             # second move is only legal after the first, so slicing first would

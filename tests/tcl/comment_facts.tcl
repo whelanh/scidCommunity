@@ -28,6 +28,7 @@ proc checkEq {label got want} {
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl utils chessboard.tcl]
+source [file join $root tcl tools accuracy.tcl]
 source [file join $root tcl tools comment_facts.tcl]
 
 # ------------------------------------------------------------------- board --
@@ -528,17 +529,38 @@ check "and it does not open by repeating the better move" \
 checkCall "no fact line carries a bare engine move once a converter exists" \
     {expr {[regexp -all -- {\m[a-h][1-8][a-h][1-8][qrbn]?\M} $sanAlt] == 0}}
 
-# The engine's line in a phase fact keeps its five-ply clip (two and a half
-# moves); a numbered move is two tokens.
+# A phase fact is an index entry: it names the move and what the better move
+# did, and sends the reader to the move's own section for the lines. A line cut
+# to five plies was the shortest thing that looked complete, and it is what let
+# a model reason from a position the line had already left.
 set clipLine [::facts::phaseMoveLine [dict create \
     fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
     played f3e5 side white ply 13 classification blunder \
     best_uci c3d5 best_san Nd5 \
     best_pv {c3d5 e7e5 g1f3 b8c6 f1b5 d7d6 e1g1}]]
-check "the engine's line in a phase fact is SAN and numbered" \
-    [string match {*The engine's line: 5. Nd5 5... e5 6. Nf3 6... Nc6 7. Bb5} $clipLine] $clipLine
-check "the five-ply clip still clips" \
-    [expr {[string first "O-O" $clipLine] < 0}] $clipLine
+check "a phase fact carries no clipped engine line" \
+    [expr {[string first "The engine's line" $clipLine] < 0}] $clipLine
+check "and sends the reader to the move's own section" \
+    [string match {*(its own section has both lines)*} $clipLine] $clipLine
+check "and no bare engine move" \
+    [expr {![regexp -- {\m[a-h][1-8][a-h][1-8][qrbn]?\M} $clipLine]}] $clipLine
+
+# Severity in the terms the label was computed from. Centipawns alone read the
+# same in a level game and a decided one, so the block carries White's win
+# chance before the move and after it, with the move named both times.
+set wm [moveDict {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    f3e5 best_uci c3d5 best_san Nd5 best_pv {c3d5 e7e5 g1f3} \
+    eval_before_white 20 eval_after_white -300 san Ne5]
+set wf [::facts::forMove $wm]
+check "the facts state White's win chance before the move and after it" \
+    [string match {*White's win chance before White's 7th move: *%*After Ne5: *%*} $wf] $wf
+check "and the win chance the alternative would have kept" \
+    [string match {*White's win chance after Nd5 would be *%*} $wf] $wf
+check "a move with no score carries no win chance at all" \
+    [expr {[string first "win chance" $mate] < 0}] $mate
+check "and ordinals read as words, not as a suffix glued to a number" \
+    [expr {[::facts::ordinal 1] eq "1st" && [::facts::ordinal 11] eq "11th" \
+        && [::facts::ordinal 22] eq "22nd" && [::facts::ordinal 113] eq "113th"}]
 
 # A punishment that ends in mate is the reason the blunder is a blunder, and
 # the claim has to be in the block. It is read off the board, not off the

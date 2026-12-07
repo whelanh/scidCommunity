@@ -464,6 +464,18 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         lappend lines "state at the start of this phase: [balanceWord $b0]"
         lappend lines "state at the end of this phase: [balanceWord $b1]"
     }
+    set errs {}
+    foreach m $moves {
+        set ply [dict get $m ply]
+        if {$ply < [dict get $st from] || $ply > [dict get $st to]} continue
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] < 0} continue
+        lappend errs "move [expr {($ply + 1) / 2}]"
+    }
+    if {[llength $errs]} {
+        lappend lines "errors in this phase: [join $errs {, }] - each has its own section below, with the line after the move played and the line after the move the engine preferred"
+    }
     set notable {}
     foreach m [phaseNotable $moves $phase] { lappend notable [::facts::phaseMoveLine $m] }
     if {[llength $notable]} {
@@ -590,13 +602,14 @@ proc ::reviewcoach::banWords {label} {
     return [join $out {, }]
 }
 
-proc ::reviewcoach::movePrompt {m} {
-    set facts [moveFacts $m]
+proc ::reviewcoach::movePrompt {m doc} {
     set label [dict get $m classification]
+    set num [expr {([dict get $m ply] + 1) / 2}]
     return "You are a chess coach writing one annotation for a scoresheet.
+The move you are writing about is move $num: its section is \[error move $num\].
 Explain in plain English WHY this move is judged a $label: what it fails to do, what it allows, and what the better move achieves. Write for a club player reading the game later.
 Rules:
-- Use only the FACTS below. Never name a piece, square or move that is not in FACTS.
+- Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - FACTS lists every piece on the board: a piece it does not list is not there, so do not mention it.
 - Do not describe what a line shows beyond the moves printed in it, and do not claim a move left something untouched or unprotected unless FACTS says so.
 - Never mention castling, en passant, repetition or the fifty-move rule beyond what the corresponding FACTS lines say.
@@ -607,19 +620,21 @@ Rules:
 - Do not repeat the move number and do not use the words [banWords $label].
 - No lists, no headings, no preamble. At most two sentences, plain prose.
 [languageDirective]FACTS:
-$facts"
+$doc"
 }
 
-proc ::reviewcoach::momentPrompt {m} {
-    return [movePrompt $m]
+proc ::reviewcoach::momentPrompt {m doc} {
+    return [movePrompt $m $doc]
 }
 
-proc ::reviewcoach::phasePrompt {phase facts} {
+proc ::reviewcoach::phasePrompt {phase doc} {
     return "You are a chess coach writing one paragraph about the $phase of a game, for the scoresheet.
 Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
 
+The phase you are writing about is the section \[phase $phase\]. Every error inside it has its own section, named after the move number, and those sections carry the engine's line after the move played and after the move it preferred.
+
 Rules:
-- Use only the FACTS below. Never name a piece, square or move that is not in FACTS.
+- Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - Open with one sentence on the state of this phase: who stood better when it began and whether that changed by its end.
 - Then say what changed it, as consequences: one clause per turning event, giving what the move allowed or prevented and what followed from it. Never go through the moves in game order and never chain clauses with then, next or after that.
 - Name a move only where it is the subject of a consequence you are stating. Never tell the reader that a move was played.
@@ -633,15 +648,15 @@ Rules:
 - No lists, no headings, no preamble. Two to four sentences of plain prose.
 - End with one concrete thing the side that struggled should have done differently in this phase.
 [languageDirective]FACTS:
-$facts"
+$doc"
 }
 
-proc ::reviewcoach::summaryPrompt {facts} {
+proc ::reviewcoach::summaryPrompt {doc} {
     return "You are a chess coach writing the closing note of a game review, for the scoresheet.
 Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
 
 Rules:
-- Use only the FACTS below. Never name a piece, square or move that is not in FACTS.
+- Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - Never quote accuracy, Elo, centipawn or percentage figures, and never list move tallies. The reader sees those beside the moves.
 - Never call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what the move did or allowed.
 - Never name a better move without saying what it would have achieved: when FACTS says what the better move achieves, or gives the engine line, use it. When there is nothing to give, name the move and stop - and never mention FACTS, the analysis or a missing reason, and never say the engine preferred it: the move was better or it was not.
@@ -657,7 +672,7 @@ SUMMARY: at most three sentences, sixty words total, and preferably two. The FIR
 LEVEL: one sentence on the strength of play this game shows. Start from FACTS marked \"measured level\", naming each side's level in words; then name the single thing that would most have improved the weaker side's play in THIS game, stated concretely (for example, checking that a piece is defended before committing it). One game cannot show a habit or a pattern, so never use those words and never describe one. Do not retell the game and do not repeat the turning point.
 OPENING: the opening's name, written the way a player writes it, and nothing else - no judgement of the phase, no moves, no events: the phase block itself says what happened in it. If FACTS gives no opening name, write exactly NONE and say nothing else about it.
 FACTS:
-$facts"
+$doc"
 }
 
 proc ::reviewcoach::parseSummary {text} {
@@ -720,42 +735,148 @@ proc ::reviewcoach::gameMeta {} {
 # capped by ::reviewprose.
 proc ::reviewcoach::buildPrompts {moves game} {
     set prompts {}
+    # The facts are built once, as one document, and sent once with the batch.
+    # Three builders each embedding their own slice meant the game-level facts
+    # travelled in the request five times, and a phase question could not see
+    # the lines that explain the errors inside its own phase.
+    set doc [factsDocument $moves $game]
+    if {$doc eq ""} { return $prompts }
+    lappend prompts [dict create kind summary key 0 prompt [summaryPrompt $doc]]
+
+    set phases [::reviewreport::phaseSplit $moves]
+    foreach ph {opening middlegame endgame} {
+        set st ""
+        catch { set st [dict get $phases $ph] }
+        if {$st eq ""} { continue }
+        lappend prompts [dict create kind phase key $ph prompt [phasePrompt $ph $doc]]
+    }
+
+    set n 0
+    foreach m $moves {
+        if {[lsearch -exact {mistake miss blunder} [dict get $m classification]] < 0} continue
+        if {[incr n] > 10} break
+        lappend prompts [dict create kind moment key [dict get $m ply] \
+            prompt [momentPrompt $m $doc]]
+    }
+    return $prompts
+}
+
+# Every error carries the engine's answer to the move played. It is the line
+# from the position after it, which the next analysed position's search started
+# on, so it is the refutation rather than an inference from the alternative.
+proc ::reviewcoach::withPunish {moves} {
+    set out {}
+    foreach m $moves {
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0
+            && [dict exists $m ply]} {
+            set ply [dict get $m ply]
+            foreach cand $moves {
+                if {[dict exists $cand ply] && [dict get $cand ply] == $ply + 1} {
+                    set pv {}
+                    if {[dict exists $cand best_pv_long]} { set pv [dict get $cand best_pv_long] }
+                    if {![llength $pv] && [dict exists $cand best_pv]} {
+                        set pv [dict get $cand best_pv]
+                    }
+                    if {[llength $pv]} { dict set m punish_pv $pv }
+                    break
+                }
+            }
+        }
+        lappend out $m
+    }
+    return $out
+}
+
+# The score and win chance of every move, so a question about a phase can see
+# the direction of the game rather than only its own errors.
+proc ::reviewcoach::scoreTable {moves} {
+    set lines {}
+    lappend lines "every move, White's view: the score after the move, then White's win chance of the position it reached"
+    set row ""
+    foreach m $moves {
+        if {[dict exists $m unsearched]} continue
+        if {![dict exists $m ply]} continue
+        set ply [dict get $m ply]
+        if {![string is integer -strict $ply]} continue
+        set num [expr {($ply + 1) / 2}]
+        set dots [expr {$ply % 2 ? "." : "..."}]
+        set san [expr {[dict exists $m san] ? [dict get $m san] : "?"}]
+        set score ""
+        if {[dict exists $m eval_after_white]} { set score [dict get $m eval_after_white] }
+
+        set cell ""
+        if {[string is double -strict $score] && [llength [info commands ::facts::winPct]]} {
+            set pct [::facts::winPct $m eval_after_white]
+            if {$pct ne ""} {
+                # A mate is a result, not a score: "+100.00" in a table is the
+                # engine's sentinel leaking into prose the model will quote.
+                # Built outside expr: a `+` inside expr is a sign, not text,
+                # and expr hands back the number without it.
+                set shown [format "%+.2f" [expr {$score / 100.0}]]
+                if {abs($score) >= 9000} { set shown "mate" }
+                set cell [format "%d%s %s  %s  %.0f%%" $num $dots $san $shown $pct]
+            }
+        }
+        if {$cell eq ""} { set cell [format "%d%s %s  -" $num $dots $san] }
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
+            append cell "  $cls"
+        }
+        if {$ply % 2 == 1} {
+            set row $cell
+        } else {
+            lappend lines " $row       $cell"
+            set row ""
+        }
+    }
+    if {$row ne ""} { lappend lines " $row" }
+    return $lines
+}
+
+# One document, one send. Each question names its own section, so the model
+# reads the part it needs without the same text travelling six times.
+proc ::reviewcoach::factsDocument {moves game} {
+    set moves [withPunish $moves]
+    set out {}
     set gf [gameFacts $moves $game]
     if {$gf ne ""} {
-        lappend prompts [dict create kind summary key 0 prompt [summaryPrompt $gf]]
+        lappend out "\[game\]"
+        lappend out $gf
+    }
+    set table [scoreTable $moves]
+    if {[llength $table] > 1} {
+        lappend out ""
+        lappend out "\[moves\]"
+        foreach l $table { lappend out $l }
     }
     foreach ph {opening middlegame endgame} {
         set pf [phaseFacts $moves $ph]
         if {$pf eq ""} { continue }
-        lappend prompts [dict create kind phase key $ph prompt [phasePrompt $ph $pf]]
+        lappend out ""
+        lappend out "\[phase $ph\]"
+        lappend out $pf
     }
-
-    set plies {}
+    # Every classified error, not only the ones that get an annotation: the
+    # phase text has to be able to say what a move allowed, and the summary has
+    # to be able to name the price.
+    set seen {}
     foreach m $moves {
-        if {[lsearch -exact {mistake miss blunder} [dict get $m classification]] >= 0} {
-            lappend plies [dict get $m ply]
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] < 0} continue
+        if {[dict exists $m ply]} {
+            if {[lsearch -exact $seen [dict get $m ply]] >= 0} continue
+            lappend seen [dict get $m ply]
         }
+        lappend out ""
+        set mvnum [expr {([dict get $m ply] + 1) / 2}]
+        lappend out "\[error move $mvnum\]"
+        lappend out [moveFacts $m]
     }
-    set n 0
-    foreach ply [lsort -integer -unique $plies] {
-        if {[incr n] > 10} { break }
-        set m ""
-        foreach cand $moves { if {[dict get $cand ply] == $ply} { set m $cand ; break } }
-        if {$m eq ""} { continue }
-        # The reply that punished this move is the next analysed position: its
-        # line starts from the board after the move, so it is the refutation.
-        # Without it the move facts cannot say what the move allowed.
-        foreach cand $moves {
-            if {[dict get $cand ply] == [expr {$ply + 1}]} {
-                if {[dict exists $cand best_pv] && [llength [dict get $cand best_pv]]} {
-                    dict set m punish_pv [dict get $cand best_pv]
-                }
-                break
-            }
-        }
-        lappend prompts [dict create kind moment key $ply prompt [momentPrompt $m]]
-    }
-    return $prompts
+    return [join $out "\n"]
 }
 
 # Remove the prose this layer wrote, keeping the review's own label, eval and

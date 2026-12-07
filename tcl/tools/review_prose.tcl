@@ -111,13 +111,40 @@ proc ::reviewprose::batchPrompt {items {intro ""}} {
     lappend contract "Use each id exactly once and write nothing else: no preamble, no headings of your own, no markdown."
     lappend contract "If a question cannot be answered, write its id with the words 'no answer' and nothing else."
     set body {}
+    # One document, sent once. Every prompt ends with the same FACTS block, so
+    # it is hoisted in front of the questions instead of travelling with each
+    # one: five copies of the game-level facts were most of a 16 KB request.
+    # A prompt with no FACTS block (a caller that built its own) keeps its text.
+    set doc ""
+    set rules {}
+    set shared 1
     foreach item $items {
-        set id [::reviewprose::itemId $item]
-        lappend body "\[$id\] [dict get $item prompt]"
+        set text [dict get $item prompt]
+        set at [string first "\nFACTS:\n" $text]
+        if {$at < 0} { set shared 0 ; break }
+        set r [string range $text 0 [expr {$at - 1}]]
+        set d [string range $text [expr {$at + 8}] end]
+        if {$doc eq ""} { set doc $d } elseif {$d ne $doc} { set shared 0 ; break }
+        lappend rules $r
+    }
+    if {$shared && [llength $rules] == [llength $items]} {
+        set i 0
+        foreach item $items {
+            set id [::reviewprose::itemId $item]
+            lappend body "\[$id\] [lindex $rules $i]"
+            incr i
+        }
+    } else {
+        set doc ""
+        foreach item $items {
+            set id [::reviewprose::itemId $item]
+            lappend body "\[$id\] [dict get $item prompt]"
+        }
     }
     set parts {}
     if {$intro ne ""} { lappend parts $intro }
     lappend parts [join $contract "\n"]
+    if {$doc ne ""} { lappend parts "FACTS:\n$doc" }
     lappend parts [join $body "\n\n"]
     return [join $parts "\n\n"]
 }
