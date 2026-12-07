@@ -55,6 +55,10 @@ need a rebuild; a change under `src/` does.
 - Compare against what the code under test actually produces (the option
   database, `sc_base gameslist`), not a table copied from the implementation.
 
+For logic in the modules of `scripts/mutation/targets.tsv`, the opt-in
+mutation check shows which added lines no check would notice changing; see
+`docs/MUTATION_TESTING.md`.
+
 ## Language catalogues
 
 A new `translate` key goes through the pipeline (`propagatelang.tcl`,
