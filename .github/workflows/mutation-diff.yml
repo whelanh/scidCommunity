@@ -1,10 +1,14 @@
 name: Mutation check (opt-in)
 
-# Checks the tests, not the code (Discussion #622). The PR author adds the
-# `mutation` label before asking for review; the job then mutates only the
-# lines the PR adds in the modules of scripts/mutation/targets.tsv and lists
-# the changes no harness noticed in the job summary. It never fails the PR,
-# never comments, and does not run on PRs without the label.
+# Checks the tests, not the code (Discussion #622). The default is the local
+# run: before review the PR author runs
+#   python scripts/mutation/mutate_tcl.py diff upstream/github
+# and pastes its table into the PR description. The `mutation` label is the
+# maintainer's, to have CI confirm a table or when a contributor asks for it.
+# With the label, the job mutates only the lines the PR adds in the modules
+# of scripts/mutation/targets.tsv and lists the changes no harness noticed in
+# the job summary. It never fails the PR, never comments, and does not run on
+# PRs without the label.
 #
 # Sunset: after about 10 labelled PRs, look at whether it caught anything that
 # mattered beyond the first trial; if it did not, delete this file.
