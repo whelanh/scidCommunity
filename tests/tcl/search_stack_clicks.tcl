@@ -146,5 +146,31 @@ update
 check "the selected row is gone" \
     [expr {[llength [$tw children {}]] == $before - 1}] 1
 
+puts "\n== Apply after the last Remove empties the chain and redraws the line =="
+# What is left after the removals above is one step; take it out and apply.
+set d [::stackedit::Open $win]
+update
+set tw $d.chain.tree
+while {[llength [$tw children {}]] > 0} {
+    $tw selection set [lindex [$tw children {}] 0]
+    update
+    $d.foot.remove invoke
+    update
+}
+set before [sc_base numGames $db]
+$d.foot.apply invoke
+update
+check "the chain is empty" [expr {[llength [::searchsets::Stack $setId]] == 0}]
+set src [lindex [lindex [::searchsets::Sources $setId] 0] 1]
+check "the result is the whole database again" \
+    [expr {[sc_filter count $db $src] == $before}]
+set chips 0
+if {[info exists ::merged::strip($win)]} {
+    foreach t [set ::merged::strip($win)] {
+        if {[lindex $t 0] eq "step"} { incr chips }
+    }
+}
+check "and the line has no chip left" [expr {$chips == 0}]
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

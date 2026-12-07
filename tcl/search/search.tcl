@@ -546,6 +546,11 @@ proc ::search::runAll_ {w optionsCmd args} {
       # opens behind it: a search window that drops to the back of the pile after
       # every run is one the user has to dig out again.
       catch { ::win::makeVisible $w }
+      # A view that the result opens is raised inside this run, and on Windows
+      # the activation it takes can land after this finally: the search window
+      # is brought forward again once the cycle's callbacks have run, so it is
+      # still the window the reader looks at.
+      after idle [list catch [list ::win::makeVisible $w]]
       ::search::progress_ $w hide
       # A single-database result is announced with ::notify::filter, which the
       # windows already listen to; only the all-databases label needs rewriting

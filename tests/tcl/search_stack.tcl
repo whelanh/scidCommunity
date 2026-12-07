@@ -271,5 +271,36 @@ set optsHere [lindex [::search::boardOptions] 0]
 check "while a search made on this game finds only this game" \
     [boardCount $db $optsHere] 1
 
+puts "\n== an inverted step is the complement of what it finds =="
+# What a search hands a set: the step's own result is the set's content. A
+# replay that started from that content would AND a step onto itself - and an
+# inverted step would find nothing at all.
+set seedSet [makeSet $db [list [stepNode "" $SA]]]
+set found [countOf $seedSet]
+check "the first set holds what its step found" $found 3
+set seedFilter [lindex [lindex [::searchsets::Sources $seedSet] 0] 1]
+# The database's own filter is the result too: that is what a search leaves
+# behind, and what a replay must not start from.
+sc_filter copy $db dbfilter $seedFilter
+set sid [::searchsets::Create [list [list $db $seedFilter]]]
+::searchsets::SetStack $sid [list [stepNode "" $SA]]
+::searchsets::SetTail $sid {}
+::stack::ApplyEdits $sid [list [stepNode "" $SA]] {} 1
+check "a step replayed on its own result still finds it" [countOf $sid] $found
+::stack::ApplyEdits $sid [list [stepNode "" $SA 1]] {} 1
+check "inverted, it finds the rest of the database" \
+    [countOf $sid] [expr {5 - $found}]
+::searchsets::Close $sid
+
+puts "\n== emptying the chain gives the database back =="
+set s0 [makeSet $db [list [stepNode "" $SA]]]
+check "the chain holds what its step found" [countOf $s0] 3
+::stack::ApplyEdits $s0 {} {} 1
+check "with no steps the whole database is the result" [countOf $s0] 5
+set src [lindex [::searchsets::Sources $s0] 0]
+check "and the result filter is the database, not the last result" \
+    [sc_filter count $db [lindex $src 1]] 5
+::searchsets::Close $s0
+
 puts "\n$::checks checks, 0 failures"
 exit 0

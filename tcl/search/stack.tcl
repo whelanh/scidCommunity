@@ -719,7 +719,11 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
 
     if {$start <= 1} {
         set running [sc_filter new $base]
-        sc_filter copy $base $running dbfilter
+        # The chain starts from the whole database. `dbfilter` is whatever the
+        # last search left in that slot, and a step replayed on top of its own
+        # result is not the step's meaning: an inverted one ANDs its complement
+        # onto itself and finds nothing.
+        sc_filter reset $base $running full
     }
 
     set ok 0
@@ -843,7 +847,16 @@ proc ::stack::ApplyEdits {setId newStack newTail {startArg ""}} {
                 set filter [::stack::Run $setId $base $start $w]
             } else {
                 set levels [::searchsets::Levels $setId $base]
-                set filter [::stack::DetachLevel $base [lindex $levels $newTotal]]
+                set filter ""
+                if {$newTotal > 0} {
+                    set filter [::stack::DetachLevel $base \
+                        [lindex $levels $newTotal]]
+                } else {
+                    # The chain is empty: the result is the whole database
+                    # again, not the level the last step left behind.
+                    set filter [sc_filter new $base]
+                    sc_filter reset $base $filter full
+                }
                 if {$filter eq ""} {
                     # The level is gone (its set closed): the chain is replayed.
                     progressWindow scidCommunity [::tr StackReplaying] [::tr Stop]
@@ -860,8 +873,14 @@ proc ::stack::ApplyEdits {setId newStack newTail {startArg ""}} {
                             catch { sc_filter release $base [lindex $entry 1] }
                         }
                     }
-                    ::searchsets::SetLevels $setId $base \
-                        [lrange $levels 0 $newTotal]
+                    # A set with no steps keeps no levels: level 0 was the
+                    # result of a step that is no longer in the chain.
+                    if {$newTotal > 0} {
+                        ::searchsets::SetLevels $setId $base \
+                            [lrange $levels 0 $newTotal]
+                    } else {
+                        ::searchsets::SetLevels $setId $base {}
+                    }
                     ::stack::ApplyTail $base $filter $newTail
                 }
             }

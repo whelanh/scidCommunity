@@ -148,8 +148,11 @@ proc ::stackedit::Open {win} {
     bind $d.chain.tree <BackSpace> [list ::stackedit::RemoveStep $d]
     $d.chain.tree tag configure group -foreground #2f9e9e
 
-    ::stackedit::Draw $d
+    # The window appears with its frame, and its contents are drawn as soon as
+    # the event loop is idle: filling it first makes a large view's dialog
+    # arrive late for no reason the reader can see.
     grab $d
+    after idle [list ::stackedit::Draw $d]
     return $d
 }
 
