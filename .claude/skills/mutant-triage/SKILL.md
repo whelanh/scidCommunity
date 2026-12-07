@@ -26,8 +26,10 @@ is not a new check.
 
 1. Get the survivors. The PR author runs this before asking for review:
    `python scripts/mutation/mutate_tcl.py diff upstream/github` (the lines
-   the branch adds in the modules of `scripts/mutation/targets.tsv`), or
-   reads the job summary of the `mutation` label. Take the rows with
+   the branch adds in the modules of `scripts/mutation/targets.tsv`), and
+   pastes the table it prints into the PR description. The `mutation`
+   label is the maintainer's: he adds it when he wants CI to confirm a
+   table, or when a contributor asks him to. Take the rows with
    `status` = `survived` in the TSV it writes (`file line op from to status
    how seconds detail code`). Group them by line, then by proc.
 2. Read each proc whole. For each survivor, find **who feeds the input**
