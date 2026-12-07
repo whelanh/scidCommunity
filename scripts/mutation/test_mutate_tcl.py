@@ -70,6 +70,8 @@ check("the summary lists at most 20 survivors", md.count("`f.tcl:") == MAX_LISTE
 check("a | in code is escaped", "\\|\\|" in md)
 md = summary_md([], [("f.tcl", 1, "delete-cmd", "foreach x $a {\n  puts $x\n}", "", "foreach x $a {")])
 check("a mutant over several lines stays on one table row", "`foreach x $a { puts $x }` -> (empty)" in md)
+md = summary_md([("f.tcl", 3, {"killed": 2, "invalid": 1})], [])
+check("an invalid mutant is counted in a column, so the row adds up", "| `f.tcl` | 3 | 3 | 2 | 0 | 0 | 1 |" in md)
 
 # A verdict matches its line whatever the spacing.
 check("equivalent.tsv keys ignore spacing", norm("  if {$a  <\t1} {") == "if {$a < 1} {")

@@ -305,11 +305,11 @@ def hunks(diff):
 def summary_md(files, survivors):
     """files: (file, added lines, {status: n}); survivors: (file, line, op, from, to, code)."""
     md = ["## Mutation check (opt-in, non-blocking)", "",
-          "| module | lines added | mutants | caught | survived | equivalent | not run |",
+          "| module | lines added | mutants | caught | survived | equivalent | not run or invalid |",
           "| --- | --- | --- | --- | --- | --- | --- |"]
     for f, added, c in files:
         md.append(f"| `{f}` | {added} | {sum(c.values())} | {c.get('killed', 0) + c.get('timeout', 0)} "
-                  f"| {c.get('survived', 0)} | {c.get('equivalent', 0)} | {c.get('not-run', 0)} |")
+                  f"| {c.get('survived', 0)} | {c.get('equivalent', 0)} | {c.get('not-run', 0) + c.get('invalid', 0)} |")
     if not files:
         md.append("| (no line added in a module of scripts/mutation/targets.tsv) | | | | | | |")
     if survivors:
@@ -431,7 +431,8 @@ def main():
                 print(f"{ln}\t{op}\t{text[s:e][:40]!r}\t{rep[:40]!r}")
             print(f"# {len(ms)} mutants", file=sys.stderr)
             continue
-        if not ms:
+        if not ms:  # added lines with nothing to mutate (comments, data) still get a row
+            files.append((f, sum(hi - lo + 1 for lo, hi in rng) if a.cmd == "diff" else 0, {}))
             continue
         skip = [(f, m[3], line_of(text, m[4])) in eq for m in ms]
         res = run_file(repo, f, harnesses, text, [m for m, k in zip(ms, skip) if not k], a.jobs, deadline)
