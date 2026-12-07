@@ -360,6 +360,8 @@ set p [::woodpecker::anonPlan 1500 normal]
 checkEq "a 1500 player's normal is the anonymous normal" [list [dict get $p centre] [dict get $p sources]] {1500 normal}
 set p [::woodpecker::anonPlan 1650 normal]
 checkEq "between two levels both are fetched" [list [dict get $p centre] [dict get $p sources]] {1650 {normal harder}}
+set p [::woodpecker::anonPlan 1450 harder]
+checkEq "also when the nearer level is not normal" [list [dict get $p centre] [dict get $p sources]] {1750 {harder normal}}
 set p [::woodpecker::anonPlan 1900 harder]
 checkEq "above the anonymous range: the nearest level only" [list [dict get $p centre] [dict get $p sources]] {2200 hardest}
 set p [::woodpecker::anonPlan 1200 easiest]
