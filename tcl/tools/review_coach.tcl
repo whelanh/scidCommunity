@@ -1052,16 +1052,27 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     set batch ""
     catch { set batch [::reviewprose::batchPrompt $prompts] }
     if {$batch eq ""} { return 0 }
+    # Ten minutes, not the per-question three: this one request carries the whole
+    # game's facts and asks for every answer, and a reasoning model writing six
+    # paragraphs takes longer than a single short answer ever did.
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb]]
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 600]
     }
     return [expr {[info exists token] && $token ne ""}]
 }
 
 proc ::reviewcoach::batchReply {p moves prompts cb text} {
     if {[string match "ERROR:*" $text]} {
-        ::reviewcoach::finish $p $moves $prompts $cb {} [dict create batch $text] 0
+        # One request failed, so every question in it went unanswered: the run
+        # says so per question rather than as "1 of 6", which read like five had
+        # been answered and one had not.
+        set errors [dict create]
+        foreach item $prompts {
+            set key [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+            dict set errors $key $text
+        }
+        ::reviewcoach::finish $p $moves $prompts $cb {} $errors 0
         return
     }
     set answers [::reviewprose::parseBatch $text $prompts]

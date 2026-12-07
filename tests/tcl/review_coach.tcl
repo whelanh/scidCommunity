@@ -723,8 +723,8 @@ proc ::reviewcoach::buildPrompts {moves game} {
         [dict create kind phase key opening prompt "question opening" max 0]]
 }
 set ::batchReq ""
-proc ::auto_comment::queryAsync {prompt max cb} {
-    set ::batchReq [list $prompt $max $cb]
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} {
+    set ::batchReq [list $prompt $max $cb $timeout]
     return "batchtoken"
 }
 set ::providerWhy ""
@@ -738,6 +738,9 @@ check "the one prompt carries both ids" \
     [expr {[string first "\[moment 5\]" $batch] >= 0 \
         && [string first "\[phase opening\]" $batch] >= 0}] $batch
 checkEq "and asks for no token cap" [lindex $::batchReq 1] 0
+# The one request carries the whole game, so it gets a longer ceiling than a
+# single short answer: the per-question three minutes timed out mid-answer.
+checkEq "and a ceiling a whole game can be answered in" [lindex $::batchReq 3] 600
 
 # The reply is placed against the questions by the keys the queue already uses.
 set cb [lindex $::batchReq 2]
@@ -748,13 +751,23 @@ checkEq "the moment's prose is the moment's" \
 
 # A reply that never named a question is a failed answer, not silent prose.
 set ::placed {}
-proc ::auto_comment::queryAsync {prompt max cb} { set ::batchReq [list $prompt $max $cb] ; return "batchtoken" }
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} { set ::batchReq [list $prompt $max $cb $timeout] ; return "batchtoken" }
 ::reviewcoach::start {} {} ""
 set cb [lindex $::batchReq 2]
 set ::boxes {}
 {*}$cb "\[moment 5\]: only one answer came back."
 checkEq "the unanswered question is not placed" [dict size $::placed] 1
 checkEq "and the run says one answer failed" [llength $::boxes] 1
+
+# A request that failed outright leaves every question unanswered, and the run
+# says so: one request failing used to be reported as "1 of 2 answers failed",
+# which reads like one answer was lost and the other was written.
+set ::boxes {}
+::reviewcoach::start {} {} ""
+set cb [lindex $::batchReq 2]
+{*}$cb "ERROR: request failed: curl: (28) Operation timed out after 180012 milliseconds"
+check "a failed request counts every question it carried" \
+    [expr {[string first "2 of 2 answers failed" [lindex $::boxes 0]] >= 0}] [lindex $::boxes 0]
 
 rename ::auto_comment::queryAsync {}
 puts "\nthe language the window shows"
