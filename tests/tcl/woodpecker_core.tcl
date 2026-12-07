@@ -386,7 +386,7 @@ lassign [::woodpecker::readLog $ct] xs ss cs
 set cp [::woodpecker::circlePlan $xs $cs $ten {} 28 6 2026-11-02]
 checkEq "a circle mid-cycle starts at once" [list [dict get $cp cycle] [dict get $cp from] [dict get $cp daysLeft]] {1 1 1}
 checkEq "... with the first 6, the other 4 locked" [list [dict get $cp order] [dict get $cp locked]] {{1 2 3 4 5 6} {7 8 9 10}}
-check "a circle as big as the cycle is refused" {[catch {::woodpecker::circlePlan $xs $cs $ten {} 28 $ten 2026-11-02}]}
+check "a circle as big as the cycle is refused" {[catch {::woodpecker::circlePlan $xs $cs $ten {} 28 [llength $ten] 2026-11-02}]}
 check "an empty circle is refused" {[catch {::woodpecker::circlePlan $xs $cs $ten {} 28 0 2026-11-02}]}
 ::woodpecker::logScope $ct [expr {$d1 + 86400}] 1 [::woodpecker::rangesFormat [dict get $cp order]] 11
 lassign [::woodpecker::readLog $ct] xs ss cs
