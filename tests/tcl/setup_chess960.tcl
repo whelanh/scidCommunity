@@ -11,7 +11,9 @@ source [file join $root tcl start.tcl]
 set ::autoLoadBases {}
 
 set fails 0
+set checks 0
 proc check {label cond} {
+    incr ::checks
     if {[uplevel 1 [list expr $cond]]} { puts "  ok   $label" } else { incr ::fails; puts "  FAIL $label" }
 }
 
@@ -69,5 +71,7 @@ check "518 clears Position tag" {![string match {*Position*} $x]}
 
 destroy $w
 check "trace removed with the dialog" {[trace info variable ::setupFen] eq ""}
-puts "$fails failure(s)"
+# The count line the harness manifest and the preflight read: a run that says
+# how many checks it made can be told apart from a run that made none.
+puts "$::checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
