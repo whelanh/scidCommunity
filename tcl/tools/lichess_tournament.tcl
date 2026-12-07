@@ -473,7 +473,9 @@ proc ::lichess_tournament::onGameOpened {} {
   
   # Only ongoing games need to be polled for new moves
   if {$result ne "*"} {
-    ::lichess_tournament::vlog "Game is not ongoing (result=$result), skipping polling"
+    ::lichess_tournament::vlog "Game is not ongoing (result=$result), stopping polling"
+    # A timer from a game that was live before must not keep editing this one.
+    ::lichess_tournament::stopGamePolling
     return
   }
   

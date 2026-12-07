@@ -176,7 +176,6 @@ Do not go back to fetching the HTML pages; they are behind the challenge.
 
 ## Future Enhancements
 
-- Configurable polling interval
 - Visual indicator of polling status in PGN window title
 - Persistent tournament history in recent menu
 - Richer metadata from the API (players, round dates, live board links)

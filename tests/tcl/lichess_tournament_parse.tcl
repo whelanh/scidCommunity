@@ -274,6 +274,23 @@ set ::lichess_tournament::tournamentModeActive 1
 ::lichess_tournament::onGameOpened
 checkEq "monitoring stops" $::stopped 1
 
+# The same holds for a finished broadcast game: the Result check returns
+# before the polling starts, and a timer left over from a live game would
+# otherwise keep editing this one until its next tick noticed the result.
+puts "\nthe user opens a finished broadcast game"
+set ::stopped 0
+set ::curr_db "db"
+set ::lichess_tournament::lastHandledGameKey ""
+proc ::lichess_tournament::getBroadcastGameUrl {} {
+    return "https://lichess.org/broadcast/test-open/round-1/ROUND01/CHAPTERA"
+}
+proc sc_game {args} { return "1-0" }
+proc sc_move {args} { return 1 }
+namespace eval ::notify {}
+proc ::notify::PosChanged {args} {}
+::lichess_tournament::onGameOpened
+checkEq "monitoring stops for a finished game too" $::stopped 1
+
 file delete -force $dir
 
 puts "\n$checks checks, $fails failures"
