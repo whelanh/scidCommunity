@@ -35,6 +35,8 @@ author to do work. Do not merge unless asked.
 4. Do your own pass over the riskiest parts of the diff, beyond the bots.
 5. Fix, adding a regression test to the matching harness in `tests/tcl/` when
    the logic is testable there; confirm the test fails without the fix.
+   Every new test file needs a row in `tests/ci/harnesses.tsv`, or CI never
+   runs it - check that for any PR that adds one, ours or a contributor's.
 6. Run the relevant tests: the commands are the rows in `tests/ci/harnesses.tsv`
    (`xvfb-run -a wish …` for the dialogs, the built binary for the app
    harnesses). App/GUI harnesses (e.g.
