@@ -72,7 +72,7 @@ proc ::reviewdriver::start {enginecfg positions mpv lim onprogress ondone {cloud
     set token "pass$seq"
     set job($token) [dict create \
         id $id enginecfg $enginecfg positions $positions index -1 \
-        mpv $mpv limits $lim results {} lines {} configured 0 \
+        mpv $mpv limits $lim results {} lines {} shown {} configured 0 \
         stopped 0 onprogress $onprogress ondone $ondone \
         cloud $cloud variant $variant sources {} waiting "" inflight "" \
         decided {} cloudwins {}]
@@ -299,6 +299,15 @@ proc ::reviewdriver::collect {token msgData} {
     }
     dict set lines $multipv [list $depth $score $score_type $pv]
     dict set job($token) lines $lines
+    # What the pane shows is the slot set as it stands, and it outlives the
+    # position: a slot this position has not reported keeps the line that is
+    # already on the pane, exactly as the engine window's own MultiPV list keeps
+    # the previous depth's text. `lines` stays this position's collection, so a
+    # verdict is never taken from the position before.
+    set shown {}
+    catch { set shown [dict get $job($token) shown] }
+    dict set job($token) shown \
+        [dict merge $shown [dict create $multipv [list $depth $score $score_type $pv]]]
     # The pane follows the search, not the position boundaries: the reader is
     # watching the lines being considered, and a line a ply old is not that.
     # publishLines throttles, so an Info line is not a paint.
@@ -369,6 +378,12 @@ proc ::reviewdriver::next {token} {
             # No Go at all for this position.
             dict set job($token) decided $index [dict create \
                 lines [dict get $decision lines] depth [dict get $decision depth]]
+            # The pane shows what the run considered, and for this position that
+            # is the cloud's set: it is the evaluation the verdict will use, and a
+            # pane left on the position before would be showing lines this run
+            # never considered here.
+            dict set job($token) shown [dict get $decision lines]
+            ::reviewdriver::publishLines $token
             continue
         }
         if {$action eq "wait"} {
@@ -505,6 +520,10 @@ proc ::reviewdriver::cloudArrived {token handle entry} {
     if {![::reviewcloud::deeper $D [dict get $entry depth]]} { return }
     set index [dict get $j index]
     dict set job($token) cloudwins $index 1
+    # The pane shows the set the verdict is about to use: a deeper cloud reply is
+    # this position's evaluation, and the local search is being stopped for it.
+    dict set job($token) shown $lines
+    ::reviewdriver::publishLines $token
     catch { ::engine::send [dict get $j id] StopGo }
     return
 }
@@ -1686,7 +1705,10 @@ proc ::reviewdriver::publishLines {token} {
     if {$index < 0 || $index >= [llength $positions]} { return 0 }
     lassign [lindex $positions $index] ply spec
     set lineAt($token) $now
-    set entries [::reviewdriver::lineEntries [dict get $j lines]]
+    # What the pane shows, not what this position has collected: the slot set
+    # outlives a ply so the display does not blink, and a position the search has
+    # only just started keeps the lines already up until it reports its own.
+    set entries [::reviewdriver::lineEntries [dict get $j shown]]
     catch { ::reviewprogress::setLines [dict get $pass progressToken] $spec $entries }
     return 1
 }

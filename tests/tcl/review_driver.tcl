@@ -4005,12 +4005,20 @@ set ::sent {}
 set ::cprogress {}
 proc onCloudProgress {done total ply lines} { lappend ::cprogress [list $done $total] }
 set cpositions {{1 {position startpos}} {2 {position startpos moves e2e4}}}
-::reviewdriver::start $enginecfg $cpositions 3 {depth 18 movetime 900} onCloudProgress {} 1 standard
+set ctoken [::reviewdriver::start $enginecfg $cpositions 3 {depth 18 movetime 900} onCloudProgress {} 1 standard]
 feed InfoConfig {}
 checkEq "a timed pass searches beside the query" [lindex $::sent end] \
     {send 20 Go {{position startpos} {{depth 18} {movetime 900}}}}
 pump
 checkEq "the deeper reply stops the search" [lindex $::sent end] {send 20 StopGo {}}
+# The lines the verdict will use are the reply's, and they are what the pane is
+# shown: a position the pre-pass answered is not a position the run left blank,
+# and a pane left on the position before would show lines this run never
+# considered. `shown` is the slot set publishLines hands the pane.
+checkEq "the reply's lines become the lines the pane shows" \
+    [lmap s [lsort -integer [dict keys [dict get $::reviewdriver::job($ctoken) shown]]] \
+        {lrange [dict get $::reviewdriver::job($ctoken) shown $s] 0 1}] \
+    {{50 20} {50 15} {50 10}}
 feed InfoReady {}
 checkEq "the stopped position settles and the next one searches" [lindex $::sent end] \
     {send 20 Go {{position startpos moves e2e4} {{depth 18} {movetime 900}}}}
