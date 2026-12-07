@@ -258,6 +258,22 @@ set ::lichess_tournament::gamePollingData \
 checkEq "the stored baseline follows the game down" \
     [dict get $::lichess_tournament::gamePollingData lastMoveCount] 51
 
+# Opening a game that is not a broadcast game must stop the monitoring that was
+# running for the previous one: every poll edits whichever game is open, so a
+# timer left running would append the broadcast game's moves to this one.
+puts "\nthe user opens a non-broadcast game"
+set ::stopped 0
+proc ::lichess_tournament::getBroadcastGameUrl {} {
+    return ""
+}
+proc ::lichess_tournament::stopGamePolling {} {
+    incr ::stopped
+    set ::lichess_tournament::gamePollingData {}
+}
+set ::lichess_tournament::tournamentModeActive 1
+::lichess_tournament::onGameOpened
+checkEq "monitoring stops" $::stopped 1
+
 file delete -force $dir
 
 puts "\n$checks checks, $fails failures"

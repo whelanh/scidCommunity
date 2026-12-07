@@ -450,9 +450,10 @@ proc ::lichess_tournament::onGameOpened {} {
   # Only act on games from a Lichess broadcast
   if {$gameUrl eq ""} {
     ::lichess_tournament::vlog "Not a Lichess broadcast game, skipping"
-    # Forget the last handled game so returning to a broadcast game that was
-    # opened earlier will jump to the latest move again.
-    set ::lichess_tournament::lastHandledGameKey ""
+    # Stop monitoring the broadcast game that was open before: polling edits
+    # whichever game is open, so leaving the timer running would append its
+    # moves to this one. Returning to a broadcast game starts monitoring again.
+    ::lichess_tournament::stopGamePolling
     return
   }
   

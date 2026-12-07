@@ -6,7 +6,7 @@ A complete feature to monitor and display live tournament games from Lichess bro
 ## Files Modified/Created
 
 ### New Files
-- **tcl/tools/lichess_tournament.tcl** (552 lines)
+- **tcl/tools/lichess_tournament.tcl**
   - Core module implementing all tournament monitoring functionality
 
 ### Modified Files
@@ -51,12 +51,13 @@ A complete feature to monitor and display live tournament games from Lichess bro
   - Picks the open game out of it by its `[GameURL]` (`extractGameFromPgn()`)
   - Parses that game's moves using `extractMovesFromPgnText()`
   - Compares with current game's move count
-  - Appends new moves using `sc_move add` to preserve user annotations
+  - Appends new moves using `sc_move addSan` to preserve user annotations
   - Checks game result; stops if finished
   - Reschedules next poll via `scheduleNextPoll()`
   - A chapter the export does not hold yet is a failed lookup, handled like a
     download failure; a matched game with no moves is a real game of zero
-    moves, and the move baseline never goes backwards. Read as an empty game,
+    moves. The baseline is kept when nothing is added, and lowered when a
+    demotion puts the game back on the server's line. Read as an empty game,
     the open game would be appended from ply 0 forever, or demoted whole on
     resume
 
@@ -68,7 +69,8 @@ A complete feature to monitor and display live tournament games from Lichess bro
   - Game result changes from `*` to finished)
 
 #### 5. Utility Functions
-- `downloadUrl()` - One download path: curl → wget → PowerShell → Tcl http fallback
+- `downloadUrl()` - One download path, first tool found: curl, else wget, else
+  PowerShell on Windows, else the Tcl http client
 - `downloadWithHTTP()` - The Tcl http package + TLS fallback itself
 - `getTempDir()` - Reuses from ::lichess namespace (cross-platform temp directory)
 - `extractGameFromPgn()` - Picks one game out of a round export by `[GameURL]`
@@ -87,7 +89,7 @@ A complete feature to monitor and display live tournament games from Lichess bro
    - No menu item state changes outside of actual download activity
 
 3. **Move Appending vs. Replacement**
-   - Uses `sc_move add` instead of replacing game to preserve user comments/variations
+   - Uses `sc_move addSan` instead of replacing game to preserve user comments/variations
    - Compares move counts to detect new moves
    - Graceful degradation if move parsing fails (continues polling)
 
@@ -131,7 +133,8 @@ A complete feature to monitor and display live tournament games from Lichess bro
 - **URL Parsing:** Extracts tournament, round and chapter IDs from the
   `/broadcast/<tour>/<round>/<roundId>/<chapterId>` path
 - **Listing:** `GET /api/broadcast/top` (JSON), not the broadcasts web page
-- **Download Methods:** curl (preferred) → wget → PowerShell → Tcl http fallback
+- **Download Methods:** the first tool found (curl, else wget, else PowerShell on
+  Windows, else the Tcl http client); there is no failover between them
 
 ## Why the Web Pages Are Not Used
 
