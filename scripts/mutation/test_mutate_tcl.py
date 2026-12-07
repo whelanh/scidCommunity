@@ -40,8 +40,10 @@ check("nor inside a string or braces within a condition",
       "streq->strne" in got and "or->and" in got and "lt->le" not in got and "gt->ge" not in got)
 
 # Arithmetic: binary operators only.
-got = ops("proc p {a b} { expr {-$a + 1e-5 * 2**3 - $b / 4 % 3} }")
-check("the sign of -$a is left alone", got.count(("minus->plus", "-")) == 1)
+src = "proc p {a b} { expr {-$a + 1e-5 * 2**3 - $b / 4 % 3} }"
+got = ops(src)
+minus = [s for s, e, rep, op, ln in mutants(src) if op == "minus->plus"]
+check("the sign of -$a is left alone, the binary - is changed", minus == [src.index("- $b")])
 check("binary + and - are swapped", ("plus->minus", "+") in got)
 check("the exponent of 1e-5 is left alone", sum(op == "minus->plus" for op, _ in got) == 1)
 check("** is not split into two *", sum(op == "mul->div" for op, _ in got) == 1)
