@@ -409,6 +409,13 @@ proc ::reviewprogress::lineParts {job} {
     if {![llength $entries]} { return $out }
     set fen ""
     catch { set fen [dict get $job lineFen] }
+    # The engine reports a score from the side to move's point of view: after a
+    # White move it is Black's view of the position, so a +3 for White arrives as
+    # -3. Every other number a review shows - the [%eval] written beside the move,
+    # accuracy, the graph - is White's view, so a pane that printed the engine's
+    # own sign read as "White is losing" on half the moves.
+    set flip 0
+    if {[lindex [split [string trim $fen]] 1] eq "b"} { set flip 1 }
     foreach entry $entries {
         # pv is the rest of the entry, not its fifth element: lassign drops what
         # is left over, and a line truncated to its first move is not the line
@@ -420,7 +427,7 @@ proc ::reviewprogress::lineParts {job} {
         if {![llength $pv]} { continue }
         set moves [::reviewprogress::numberedPv $fen [::pvtext::moves $fen $pv]]
         if {$moves eq ""} { continue }
-        lappend out [list $depth [::pvtext::score $score $scoreType] $moves]
+        lappend out [list $depth [::pvtext::score $score $scoreType $flip] $moves]
     }
     return $out
 }

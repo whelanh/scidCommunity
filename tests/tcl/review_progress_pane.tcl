@@ -430,13 +430,13 @@ checkEq "and the board is the spec's position" \
 # the conversion is what was skipped.
 checkEq "a line reads depth, score, then its moves" \
     [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
-    {22  +0.34  24...e2e4 25.e7e5 g1f3}
+    {22  -0.34  24...e2e4 25.e7e5 g1f3}
 
 # A mate is not a centipawn count: ::pvtext::score writes it as one.
 ::reviewprogress::setLines $lineToken $lineSpec {{1 30 3 mate e2e4}}
 checkEq "a mate is written as a mate" \
     [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
-    {30  +M3  24...e2e4}
+    {30  -M3  24...e2e4}
 
 # MultiPV order is the engine's order, not the score order: a second line with a
 # better score must not jump to the top, or the pane would renumber the lines
@@ -445,8 +445,8 @@ checkEq "a mate is written as a mate" \
     {{1 22 -50 cp e2e4} {2 21 80 cp d2d4} {3 18 0 cp g1f3}}
 checkEq "the lines keep the engine's own order" \
     [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
-    {22  -0.50  24...e2e4
-21  +0.80  24...d2d4
+    {22  +0.50  24...e2e4
+21  -0.80  24...d2d4
 18  +0.00  24...g1f3}
 
 # A new position has no lines yet, and the pane does not blank for it: the lines
@@ -456,15 +456,28 @@ checkEq "the lines keep the engine's own order" \
 ::reviewprogress::setLines $lineToken $lineSpec {}
 checkEq "an empty list keeps the lines of the position before it" \
     [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
-    {22  -0.50  24...e2e4
-21  +0.80  24...d2d4
+    {22  +0.50  24...e2e4
+21  -0.80  24...d2d4
 18  +0.00  24...g1f3}
 # The next position's lines replace them whole, and they are numbered from the
 # position they were searched from - not from the ply the board has moved to.
 set nextSpec {position fen 4k3/8/8/8/8/8/7R/4K3 b - - 1 30}
 ::reviewprogress::setLines $lineToken $nextSpec {{1 19 -20 cp e8d8}}
 checkEq "the new position's line replaces the old ones and is numbered from it" \
-    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] {19  -0.20  30...e8d8}
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] {19  +0.20  30...e8d8}
+
+# The score is White's, on both sides of the board: the engine reports it from
+# the side to move, so a position White is winning by a pawn reads -1.00 for
+# Black to move and +1.00 for White to move. Every other number the review shows
+# is White's view, and a pane that kept the engine's sign read as "White is
+# losing" on every move that left Black to move.
+set whiteSpec {position fen 4k3/8/8/8/8/8/7R/4K3 w - - 0 24}
+::reviewprogress::setLines $lineToken $whiteSpec {{1 20 -100 cp h1h8}}
+checkEq "a score reported for the side to move reads as White's" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] {20  -1.00  24.h1h8}
+::reviewprogress::setLines $lineToken $lineSpec {{1 20 -100 cp e2e4}}
+checkEq "and the same score for Black to move reads the same way" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] {20  +1.00  24...e2e4}
 
 checkEq "a line for a run the pane has moved on from is ignored" \
     [::reviewprogress::setLines otherrun $lineSpec {{1 20 0 cp e2e4}}] 0

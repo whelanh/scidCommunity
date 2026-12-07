@@ -451,8 +451,10 @@ set lineToken [::reviewprogress::begin [dict create source review engine {E} \
     {{1 24 31 cp e7e5 g1f3 b8c6} {2 23 18 cp c7c5 g1f3 d7d6}}
 settle
 set written [string trim [$win.stage.lines get 1.0 end]]
+# White's view: the engine's score is the side to move's, and the position here
+# has Black to move, so +0.31 for Black is -0.31 for White.
 check "the lines are on the pane" \
-    [expr {[string first "+0.31" $written] >= 0}] "got '$written'"
+    [expr {[string first "-0.31" $written] >= 0}] "got '$written'"
 check "the score is in the header tag" \
     [expr {[lsearch -exact [$win.stage.lines tag names 1.4] header] >= 0}]
 check "and the moves carry the moves tag" \
