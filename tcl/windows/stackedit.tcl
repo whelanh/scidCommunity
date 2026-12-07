@@ -43,11 +43,33 @@ proc ::stackedit::Open {win} {
     grid $d.head -row 0 -column 0 -columnspan 2 -sticky we -padx 10 -pady {8 2}
 
     ttk::labelframe $d.chain -text [::tr StackChain]
-    ttk::treeview $d.chain.tree -show "tree headings" -selectmode extended \
+    # A dedicated style, because the selection has to be visible in the theme
+    # the reader is in: a row that does not show as selected makes every
+    # control below look dead.
+    # Configured per open, because the colours belong to the theme in use. A
+    # theme whose selection colour is its own list background would hide the
+    # selection, and a row that does not show as selected reads as a row that
+    # cannot be edited: the selection is moved until it can be seen.
+    catch {
+        lassign [::merged::StripColors] rbg rfg rchip redge rmute raccent
+        set selbg $raccent
+        if {[::merged::ColorDistance $selbg $rchip] < 90} {
+            set selbg [::merged::Shade $rchip \
+                [expr {[::merged::IsDark $rchip] ? 70 : -70}]]
+        }
+        ttk::style configure StackRow.Treeview \
+            -background $rchip -foreground $rfg \
+            -selectbackground $selbg -selectforeground $rfg \
+            -fieldbackground $rchip
+    }
+    ttk::treeview $d.chain.tree -style StackRow.Treeview \
+        -show "tree headings" -selectmode extended \
         -height 8 -columns {op inv}
     $d.chain.tree heading #0 -text [::tr StackStep]
-    $d.chain.tree heading op -text [::tr StackOperator]
-    $d.chain.tree heading inv -text "\u00ac"
+    # The two columns are controls, and the headings say what a click does
+    # rather than what the column is called.
+    $d.chain.tree heading op -text "AND/OR"
+    $d.chain.tree heading inv -text "¬"
     $d.chain.tree column #0 -width 300 -minwidth 160 -stretch 1
     $d.chain.tree column op -width 72 -minwidth 64 -stretch 0 -anchor center
     $d.chain.tree column inv -width 42 -minwidth 34 -stretch 0 -anchor center
@@ -119,6 +141,9 @@ proc ::stackedit::Open {win} {
     bind $d.chain.tree <ButtonPress-1> [list ::stackedit::Press $d %y]
     bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::Release $d %y]
     bind $d.chain.tree <<TreeviewSelect>> [list ::stackedit::Selected $d]
+    # On release, so the row is already selected when the cell acts on it and
+    # the redraw cannot pull the row out from under the tree's own binding.
+    bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::ClickCell $d %x %y]
     bind $d.chain.tree <Delete> [list ::stackedit::RemoveStep $d]
     bind $d.chain.tree <BackSpace> [list ::stackedit::RemoveStep $d]
     $d.chain.tree tag configure group -foreground #2f9e9e
@@ -390,6 +415,72 @@ proc ::stackedit::Ungroup {d} {
     if {!$changed} { return }
     set ::stackedit::stack_($d) $stack
     ::stackedit::Draw $d
+}
+
+# ::stackedit::RowsUnder tree ?parent?
+#   Every row of the tree, groups included, in the order the chain holds them.
+proc ::stackedit::RowsUnder {tree {parent ""}} {
+    set out {}
+    foreach item [$tree children $parent] {
+        lappend out $item
+        lappend out {*}[::stackedit::RowsUnder $tree $item]
+    }
+    return $out
+}
+
+# ::stackedit::CellAt tree x y
+#   The {item column} a point lands on, or "" for a point on no cell. The cells
+#   are found by their own geometry: `identify` differs between Tk builds, and
+#   a click that lands on nothing is worse than one extra loop over the rows
+#   the dialog is showing.
+proc ::stackedit::CellAt {tree x y} {
+    foreach item [::stackedit::RowsUnder $tree] {
+        foreach column {op inv} {
+            set box [$tree bbox $item $column]
+            if {[llength $box] != 4} { continue }
+            lassign $box bx by bw bh
+            if {$x >= $bx && $x < $bx + $bw && $y >= $by && $y < $by + $bh} {
+                return [list $item $column]
+            }
+        }
+    }
+    return {}
+}
+
+# ::stackedit::ClickCell d x y
+#   A click on the operator cell of a row turns that operator over, and a click
+#   on its NOT cell inverts that step. The two columns are controls, so the
+#   chain can be edited without going to the footer first. A group has no
+#   operator of its own: it joins with its first member's, and that is what a
+#   click on its operator cell turns over.
+proc ::stackedit::ClickCell {d x y} {
+    set tree $d.chain.tree
+    lassign [::stackedit::CellAt $tree $x $y] item column
+    if {$item eq ""} { return }
+    if {![dict exists $::stackedit::path_($d) $item]} { return }
+    set path [dict get $::stackedit::path_($d) $item]
+    set stack $::stackedit::stack_($d)
+    set target [::merged::StripTarget $stack $path]
+    set node [::stack::Get $stack $target]
+    if {$node eq "" || [::stack::IsGroup $node]} { return }
+    if {$column eq "op"} {
+        set op [expr {[::stack::JoinOp $node] eq "or" ? "and" : "or"}]
+        set stack [::stack::Replace $stack $target [::stack::WithOp $node $op]]
+    } else {
+        set inv [expr {[::stack::Inverted $node] ? 0 : 1}]
+        set stack [::stack::Replace $stack $target [::stack::WithInverted $node $inv]]
+    }
+    set ::stackedit::stack_($d) $stack
+    ::stackedit::Draw $d
+    # The rows were rebuilt: the row that was clicked is the one at `path`.
+    dict for {newItem p} $::stackedit::path_($d) {
+        if {$p eq $path} {
+            $tree selection set [list $newItem]
+            $tree see $newItem
+            break
+        }
+    }
+    return
 }
 
 # ::stackedit::RemoveStep d

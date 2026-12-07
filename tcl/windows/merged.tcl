@@ -356,6 +356,11 @@ proc ::merged::BasesName {bases} {
 # ::merged::StripFont w
 #   The font the strip draws with: the program's regular one when it is there.
 proc ::merged::StripFont {w} {
+    # The text of the list below it: a strip that draws smaller than the games
+    # it describes reads as a caption, not as a row of controls.
+    set f ""
+    catch { set f [ttk::style lookup Treeview -font] }
+    if {$f ne "" && ![catch {font actual $f}]} { return $f }
     if {[info exists ::font_Regular]} { return $::font_Regular }
     return TkDefaultFont
 }
@@ -440,6 +445,16 @@ proc ::merged::StripRound {cv x1 y1 x2 y2 r args} {
     }
     return [eval [list $cv create polygon] $pts \
         [list -smooth 1 -splinesteps 12 -width 1] $args]
+}
+
+# ::merged::ColorDistance a b
+#   How far apart two colours are, 0 (the same) to 765. Used where two colours
+#   have to be told apart rather than merely differ.
+proc ::merged::ColorDistance {a b} {
+    if {![regexp {^\#(..)(..)(..)$} $a -> ar ag ab]} { return 0 }
+    if {![regexp {^\#(..)(..)(..)$} $b -> br bg bb]} { return 0 }
+    return [expr {abs("0x$ar" - "0x$br") + abs("0x$ag" - "0x$bg") \
+        + abs("0x$ab" - "0x$bb")}]
 }
 
 # ::merged::StripCounts id
@@ -663,14 +678,14 @@ proc ::merged::DrawStripNow {win} {
     set hgt [winfo height $cv]
     if {$hgt <= 1} { set hgt 26 }
     set mid [expr {$hgt / 2}]
-    set h 20
+    set h 22
     set top [expr {$mid - $h / 2}]
     set bottom [expr {$top + $h}]
     if {$hidden > 0} {
         set text [format [::tr StackEarlier] $hidden]
         set tw [font measure $small $text]
         set tag "more"
-        ::merged::StripRound $cv $x $top [expr {$x + $tw + 10}] $bottom 6 \
+        ::merged::StripRound $cv $x $top [expr {$x + $tw + 10}] $bottom 5 \
             -fill $chipBg -outline $edge -tags [list $tag more]
         $cv create text [expr {$x + 5}] $mid -text $text -anchor w \
             -font $small -fill $fg -tags [list $tag more]
@@ -696,7 +711,7 @@ proc ::merged::DrawStripNow {win} {
         if {$kind eq "op"} {
             set tag "op$i"
             set tw [font measure $small $text]
-            ::merged::StripRound $cv $x $top [expr {$x + $tw + 8}] $bottom 6 \
+            ::merged::StripRound $cv $x $top [expr {$x + $tw + 8}] $bottom 5 \
                 -fill $bg -outline $edge -tags [list $tag op]
             $cv create text [expr {$x + 4}] $mid -text $text -anchor w \
                 -font $small -fill $fg -tags [list $tag op]
@@ -713,7 +728,7 @@ proc ::merged::DrawStripNow {win} {
         set width [expr {$tw + 14 + 16}]
         if {$hasCount} { set width [expr {$width + 6 + $cw}] }
         set tag "c$i"
-        ::merged::StripRound $cv $x $top [expr {$x + $width}] $bottom 7 \
+        ::merged::StripRound $cv $x $top [expr {$x + $width}] $bottom 5 \
             -fill $chipBg -outline $edge -tags [list $tag chip]
         $cv create text [expr {$x + 7}] $mid -text $ctext -anchor w \
             -font $font -fill $fg -tags [list $tag chip]
@@ -750,7 +765,9 @@ proc ::merged::StripHitAt {win x y} {
     set cv $win.strip.rows
     set hits {}
     if {[info exists ::merged::stripHits($win)]} { set hits $::merged::stripHits($win) }
-    foreach item [$cv find overlapping $x $y $x $y] {
+    # Topmost first: the x is drawn over its chip and has to be what a click
+    # on it finds, not the chip underneath.
+    foreach item [lreverse [$cv find overlapping $x $y $x $y]] {
         foreach tag [$cv gettags $item] {
             foreach hit $hits {
                 if {[lindex $hit 0] eq $tag} { return $hit }
@@ -789,33 +806,13 @@ proc ::merged::StripHover {win x y} {
     }
 }
 
-# ::merged::FitStrip win
-#   A strip longer than the line shows the tail that fits, preceded by
-#   "… N earlier": the count opens the dialog, and the visible window always
-#   ends at the step the view is showing. Widths are measured, not requested -
-#   the line is drawn - so this is the one place that decides what fits.
-proc ::merged::FitStrip {win} {
-    if {![info exists ::merged::strip($win)]} { return }
-    set strip $win.strip
-    if {![winfo exists $strip.rows]} { return }
-    set tokens $::merged::strip($win)
-    if {![llength $tokens]} { return }
-    set width [winfo width $strip]
-    if {$width <= 1} {
-        if {![info exists ::merged::shown_($win)]} {
-            set ::merged::shown_($win) {0}
-            ::merged::DrawStripNow $win
-        }
-        return
-    }
-    set editW [expr {[winfo reqwidth $strip.edit] + 12}]
-    set avail [expr {$width - $editW - 10}]
-    set font [::merged::StripFont $strip]
-    set small [::merged::StripSized ::mergedStripSmall $font -1]
-    set used 0
-    set first [llength $tokens]
-    for {set i [expr {[llength $tokens] - 1}]} {$i >= 0} {incr i -1} {
-        lassign [lindex $tokens $i] kind text leaf path count
+# ::merged::StripWidths tokens font small
+#   What each token costs on the line, in pixels: the drawn widths, because the
+#   line is drawn and nothing asks a widget how wide it would like to be.
+proc ::merged::StripWidths {tokens font small} {
+    set out {}
+    foreach token $tokens {
+        lassign $token kind text leaf path count
         switch -- $kind {
             step {
                 set w [expr {[font measure $font $text] + 30}]
@@ -824,16 +821,46 @@ proc ::merged::FitStrip {win} {
                         [::utils::thousands $count 100000]] + 6}]
                 }
             }
-            tail {
-                set w [expr {[font measure $font $text] + 30}]
-            }
+            tail { set w [expr {[font measure $font $text] + 30}] }
             op   { set w [expr {[font measure $small $text] + 14}] }
             sep  { set w 10 }
             default { set w [expr {[font measure $font $text] + 10}] }
         }
-        if {$used + $w > $avail && $first < [llength $tokens]} { break }
-        incr used $w
-        set first $i
+        lappend out $w
+    }
+    return $out
+}
+
+# ::merged::FitStrip win
+#   A strip longer than the line shows the tail that fits. When something has to
+#   be left out, the line starts with an "… N earlier" chip that opens the
+#   chain - a search that is not drawn has no controls left on the line - and
+#   that chip costs the room it takes, so it is counted twice: once as if it
+#   were there, once not, until the answer stops changing.
+proc ::merged::FitStrip {win} {
+    if {![info exists ::merged::strip($win)]} { return }
+    set strip $win.strip
+    if {![winfo exists $strip.rows]} { return }
+    set tokens $::merged::strip($win)
+    if {![llength $tokens]} { return }
+    set font [::merged::StripFont $strip]
+    set small [::merged::StripSized ::mergedStripSmall $font -1]
+    set widths [::merged::StripWidths $tokens $font $small]
+    set width [winfo width $strip]
+    if {$width <= 1} {
+        if {![info exists ::merged::shown_($win)]} {
+            set ::merged::shown_($win) {0}
+            ::merged::DrawStripNow $win
+        }
+        return
+    }
+    set btnW [expr {[winfo reqwidth $strip.edit] + 12}]
+    set avail [expr {$width - $btnW - 10}]
+    set morePx [expr {[font measure $small [format [::tr StackEarlier] 99]] + 22}]
+    set first [::merged::StripFirst $tokens $widths $avail 0]
+    if {$first > 0} {
+        set first [::merged::StripFirst $tokens $widths \
+            [expr {$avail - $morePx}] $morePx]
     }
     if {[info exists ::merged::shown_($win)] &&
         [lindex $::merged::shown_($win) 0] eq $first} {
@@ -843,6 +870,25 @@ proc ::merged::FitStrip {win} {
     ::merged::DrawStripNow $win
 }
 
+# ::merged::StripFirst tokens widths avail ?leadWidth?
+#   The index of the first token that fits when the line is laid out from the
+#   end, `leadWidth` pixels being reserved for the count in front of it.
+proc ::merged::StripFirst {tokens widths avail {leadWidth 0}} {
+    set used $leadWidth
+    set first [llength $tokens]
+    for {set i [expr {[llength $tokens] - 1}]} {$i >= 0} {incr i -1} {
+        set w [lindex $widths $i]
+        if {$used + $w > $avail} { break }
+        incr used $w
+        set first $i
+    }
+    # Nothing fits: the line shows the count alone rather than a chip cut off
+    # by the button that ends the line.
+    if {$first == [llength $tokens]} {
+        set first [expr {[llength $tokens] - 1}]
+    }
+    return $first
+}
 # ::merged::Build key
 #   Creates the window of a view and returns its path.
 proc ::merged::Build {key} {
@@ -878,7 +924,7 @@ proc ::merged::Build {key} {
     ttk::button $strip.edit -text "[::tr StackEdit]\u2026" \
         -command [list ::merged::EditStack $w]
     pack $strip.edit -side right -padx {6 4} -pady 2
-    canvas $strip.rows -height 26 -highlightthickness 0 -borderwidth 0 \
+    canvas $strip.rows -height 28 -highlightthickness 0 -borderwidth 0 \
         -yscrollincrement 1
     pack $strip.rows -side left -fill x -expand 1 -padx {0 2}
     bind $strip <Configure> [list ::merged::FitStrip $w]
