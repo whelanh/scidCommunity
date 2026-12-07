@@ -695,7 +695,12 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
         }
         catch { sc_filter release $base $running }
         set running $dest
-        lappend ::stack::st(levels) [list own [copyFilter $base $running]]
+        # The level keeps the number of games it found: the line and the dialog
+        # both show it, and counting a filter one byte at a time is work to do
+        # once per replay rather than once per redraw.
+        set n ""
+        catch { set n [sc_filter count $base $running] }
+        lappend ::stack::st(levels) [list own [copyFilter $base $running] $n]
         set first 0
     }
     return $running

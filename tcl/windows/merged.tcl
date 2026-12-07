@@ -480,14 +480,21 @@ proc ::merged::StepCount {id leaf} {
     set total [::stack::Count [::searchsets::Chain $id]]
     set sum 0
     foreach base $bases {
+        set stored ""
         if {$leaf == $total} {
+            # The set's own result: the number was read when the sources were
+            # written, and again whenever a whole-chain step changed them.
+            set stored [::searchsets::Count $id $base]
+            if {$stored ne ""} { incr sum $stored; continue }
             set filter ""
             foreach src [::searchsets::Sources $id] {
                 if {[lindex $src 0] == $base} { set filter [lindex $src 1] }
             }
         } else {
-            set filter [::stack::LevelFilter $base \
-                [lindex [::searchsets::Levels $id $base] $leaf]]
+            set entry [lindex [::searchsets::Levels $id $base] $leaf]
+            set stored [lindex $entry 2]
+            if {$stored ne ""} { incr sum $stored; continue }
+            set filter [::stack::LevelFilter $base $entry]
         }
         if {$filter eq "" || [catch {sc_filter count $base $filter} n]} {
             return ""
@@ -1738,6 +1745,7 @@ proc ::merged::ApplyTail {win tail} {
             catch { sc_filter remove $base $filter $gnum }
         }
     }
+    ::searchsets::Recount $id
     ::notify::SearchSetsChanged
     ::merged::Sync $win
 }

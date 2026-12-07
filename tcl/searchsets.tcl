@@ -254,8 +254,43 @@ proc ::searchsets::SetSources {id sources} {
         if {!$keep} { catch { sc_filter release $base $filter } }
     }
     dict set sets $id sources $sources
+    # How many games each source holds is read while the filters are fresh, and
+    # kept: counting walks the filter, and both the line and the dialog want the
+    # same number for every redraw of the same result.
+    ::searchsets::Recount $id
     ::notify::SearchSetsChanged
     return 1
+}
+
+# ::searchsets::Recount id
+#   Reads the game count of every source filter and keeps it. Called when the
+#   sources change and after a tail step is applied in place, so a count is read
+#   once per change instead of once per redraw.
+proc ::searchsets::Recount {id} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    set counts [dict create]
+    foreach src [::searchsets::Sources $id] {
+        lassign $src base filter
+        if {![catch {sc_filter count $base $filter} n]} {
+            dict set counts $base $n
+        }
+    }
+    dict set sets $id counts $counts
+    return 1
+}
+
+# ::searchsets::Count id base
+#   The games the set's result holds in one database, as last read, or "" when it
+#   has not been read - a caller that gets "" counts it itself.
+proc ::searchsets::Count {id base} {
+    variable sets
+    if {![dict exists $sets $id]} { return "" }
+    set rec [dict get $sets $id]
+    if {![dict exists $rec counts]} { return "" }
+    set counts [dict get $rec counts]
+    if {![dict exists $counts $base]} { return "" }
+    return [dict get $counts $base]
 }
 
 

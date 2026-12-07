@@ -150,6 +150,18 @@ check "and the result is the one it had" \
 check "with the chain still whole" \
     [expr {[llength [::searchsets::Stack $setId]] == $total}]
 
+puts "\n== the numbers are read once, when the result is made =="
+# Every step's count and the set's own count are stored when the replay writes
+# them, so the line and the dialog show the same numbers without walking a
+# filter each time they are drawn.
+set levels [::searchsets::Levels $setId $db]
+check "each step keeps the number of games it found" \
+    [expr {[lindex [lindex $levels 1] 2] ne "" && [lindex [lindex $levels 2] 2] ne ""}]
+check "the set keeps the number of games its result holds" \
+    [expr {[::searchsets::Count $setId $db] ne ""}]
+check "and it is the number the line shows for the last step" \
+    [expr {[::searchsets::Count $setId $db] == [lindex [::merged::StripCounts $setId] end]}]
+
 puts "\n== an operator on the line flips where it is drawn =="
 set opTag ""
 set i 0
