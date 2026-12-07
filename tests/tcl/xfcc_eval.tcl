@@ -17,6 +17,9 @@ proc check {label cond} {
     if {$cond} { puts "  ok   $label" } else { incr ::fails ; puts "  FAIL $label" }
 }
 proc checkEq {label got want} { check "$label (got '$got')" [expr {$got eq $want}] }
+# The harness takes well under a second; a pass that waits forever fails here
+# instead of holding the CI job until its six-hour limit.
+after 30000 { puts "  FAIL a pass never ended (timed out after 30 s)" ; exit 1 }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 proc update {args} {}
