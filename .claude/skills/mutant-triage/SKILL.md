@@ -48,9 +48,12 @@ counts as new checks, against the five.
      difference that stays inside the proc is not a gap. Write the check.
    - **equivalent**: no input can tell the two versions apart. State why
      (`left is only tested for zero`, `the value is never read`). "Probably
-     harmless" is not a reason. Record it in `scripts/mutation/equivalent.tsv`
-     (the `file`, `op` and `code` columns of the TSV, and the reason), so
-     the next run does not show it again.
+     harmless" is not a reason. After the rerun in step 6, record it in
+     `scripts/mutation/equivalent.tsv` so the next run does not show it
+     again: one tab-separated row of four columns, `file`, `op`, `code`
+     (copied from the run's TSV) and the reason. Not before: the mutator
+     never runs a mutant listed there, so a row added now would hide it
+     from the rerun that checks the verdict.
    - **skip**: a different behaviour exists but no real path reaches it
      (input only ever machine-written, a caller that returns first, a state
      the UI cannot make). Name the caller or the writer, with `file:line`.
@@ -79,8 +82,11 @@ counts as new checks, against the five.
 6. Rerun the mutator on the same lines (`--lines`, or `diff` again). Every
    gap you wrote a check for and every **test bug** must now be killed. A
    gap still alive means the check is wrong (step 4 gives the usual
-   causes). An equivalent that dies means the verdict was wrong:
-   reclassify it as a gap. A timeout counts as killed
+   causes). An equivalent that dies may mean the verdict was wrong: read
+   the check that killed it and its failure message first. If the check
+   fails because the behaviour really changed, reclassify it as a gap; if
+   the kill was a timeout or a flaky run, rerun it with fewer jobs, and keep
+   the verdict only if it then survives. A timeout counts as killed
    when the gap's reason is a wait that never ends; otherwise rerun it
    with fewer jobs before trusting it.
 7. Commit the checks and the new `equivalent.tsv` rows on their own
