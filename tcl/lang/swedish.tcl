@@ -1218,6 +1218,7 @@ translate W ReviewVarLines {Varianter att skriva}
 translate W ReviewVarCp {Variantmarginal (cp)}
 translate W ReviewMoveWait {Vänta på granskningsdjupet}
 translate W ReviewMovetime {Tidsgräns (ms)}
+translate W ReviewCloudAdopted {%s from the cloud}
 translate W ReviewCloudEval {Cloud pre-pass}
 translate W ReviewEstimatedRating {prestationsvärdering (från detta parti)}
 translate W ReviewOpeningMoves {Öppningsrörelser}

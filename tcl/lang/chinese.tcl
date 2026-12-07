@@ -1185,6 +1185,7 @@ translate M ReviewVarLines {要写入的变化}
 translate M ReviewVarCp {变化差距 (cp)}
 translate M ReviewMoveWait {等待复盘深度}
 translate M ReviewMovetime {时间上限 (ms)}
+translate M ReviewCloudAdopted {%s from the cloud}
 translate M ReviewCloudEval {Cloud pre-pass}
 translate M ReviewEstimatedRating {表现评分（本局）}
 translate M ReviewOpeningMoves {开局动作}

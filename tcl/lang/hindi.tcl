@@ -1207,6 +1207,7 @@ translate h ReviewVarLines {लिखने के लिए वेरिएश�
 translate h ReviewVarCp {वेरिएशन अंतर (cp)}
 translate h ReviewMoveWait {समीक्षा गहराई की प्रतीक्षा करें}
 translate h ReviewMovetime {समय सीमा (ms)}
+translate h ReviewCloudAdopted {%s from the cloud}
 translate h ReviewCloudEval {Cloud pre-pass}
 translate h ReviewEstimatedRating {प्रदर्शन रेटिंग (इस खेल से)}
 translate h ReviewOpeningMoves {खुलने की चाल}

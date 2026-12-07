@@ -1216,6 +1216,7 @@ translate F ReviewVarLines {Variantes à écrire}
 translate F ReviewVarCp {Écart des variantes (cp)}
 translate F ReviewMoveWait {Attendre la profondeur d'analyse}
 translate F ReviewMovetime {Plafond de temps (ms)}
+translate F ReviewCloudAdopted {%s from the cloud}
 translate F ReviewCloudEval {Pré-évaluation dans le cloud}
 translate F ReviewEstimatedRating {performance (de cette partie)}
 translate F ReviewOpeningMoves {Coups de l’ouverture}

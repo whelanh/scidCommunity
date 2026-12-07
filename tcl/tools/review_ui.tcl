@@ -344,7 +344,16 @@ proc ::reviewui::statusText {st} {
             catch { set done [dict get $st searched] }
             set total 0
             catch { set total [dict get $st total] }
-            return [::reviewui::progressText $done $total]
+            set line [::reviewui::progressText $done $total]
+            # How much of this pass the cloud pre-pass answered. A fact about the
+            # run in flight, so it lives on the status line and nowhere else: it
+            # is not written into the game and nothing waits to be dismissed.
+            set cloud 0
+            catch { set cloud [dict get $st cloudAdopted] }
+            if {[string is integer -strict $cloud] && $cloud > 0} {
+                append line " \u00b7 " [format [::reviewui::tr ReviewCloudAdopted] $cloud]
+            }
+            return $line
         }
         writing {
             # The pass itself is over: the labels and the report are in the game.

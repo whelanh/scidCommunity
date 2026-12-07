@@ -1247,6 +1247,7 @@ translate P ReviewVarLines {Warianty do zapisania}
 translate P ReviewVarCp {Różnica ocen wariantów (cp)}
 translate P ReviewMoveWait {Czekaj na osiągnięcie zadanej głębokości analizy}
 translate P ReviewMovetime {Limit czasu (ms)}
+translate P ReviewCloudAdopted {%s from the cloud}
 translate P ReviewCloudEval {Wstępna analiza w chmurze}
 translate P ReviewEstimatedRating {szacowany ranking na podstawie tej partii}
 translate P ReviewOpeningMoves {Posunięcia w debiucie}

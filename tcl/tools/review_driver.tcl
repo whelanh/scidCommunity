@@ -416,6 +416,7 @@ proc ::reviewdriver::primaryDepth {lines} {
 #     the local engine is the one the user configured.
 proc ::reviewdriver::settle {token index ply} {
     variable job
+    variable state
     set j $job($token)
     set local [dict get $j lines]
     set chosen ""
@@ -465,6 +466,14 @@ proc ::reviewdriver::settle {token index ply} {
         }
     }
     dict set job($token) sources $ply [dict create source $source depth $depth]
+    # The pre-pass's own tally, kept on the run's live state so the status line can
+    # say how much of the pass the cloud answered. It is a fact about this run, not
+    # about the game: it goes nowhere near the game's record.
+    if {$source eq "cloud"} {
+        set n 0
+        catch { set n [dict get $state cloudAdopted] }
+        dict set state cloudAdopted [expr {$n + 1}]
+    }
     return $chosen
 }
 

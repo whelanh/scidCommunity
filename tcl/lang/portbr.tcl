@@ -1220,6 +1220,7 @@ translate B ReviewVarLines {Variantes a escrever}
 translate B ReviewVarCp {Margem das variantes (cp)}
 translate B ReviewMoveWait {Aguardar a profundidade da análise}
 translate B ReviewMovetime {Limite de tempo (ms)}
+translate B ReviewCloudAdopted {%s from the cloud}
 translate B ReviewCloudEval {Avaliador online}
 translate B ReviewEstimatedRating {avaliação de desempenho (desta partida)}
 translate B ReviewOpeningMoves {Movimentos de abertura}

@@ -1248,6 +1248,7 @@ translate g ReviewVarLines {Варианти за запис}
 translate g ReviewVarCp {Граница на вариантите (cp)}
 translate g ReviewMoveWait {Изчакай дълбочината на прегледа}
 translate g ReviewMovetime {Ограничение на времето (ms)}
+translate g ReviewCloudAdopted {%s from the cloud}
 translate g ReviewCloudEval {Cloud pre-pass}
 translate g ReviewEstimatedRating {оценка на представянето (от тази партия)}
 translate g ReviewOpeningMoves {Начални ходове}

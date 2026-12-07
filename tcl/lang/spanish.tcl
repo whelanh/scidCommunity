@@ -1264,6 +1264,7 @@ translate S ReviewVarLines {Variantes que escribir}
 translate S ReviewVarCp {Margen de variantes (cp)}
 translate S ReviewMoveWait {Esperar la profundidad de la revisión}
 translate S ReviewMovetime {Límite de tiempo (ms)}
+translate S ReviewCloudAdopted {%s from the cloud}
 translate S ReviewCloudEval {Cloud pre-pass}
 translate S ReviewEstimatedRating {valoración de rendimiento (de esta partida)}
 translate S ReviewOpeningMoves {Movimientos de apertura}

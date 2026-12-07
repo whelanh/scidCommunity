@@ -1215,6 +1215,7 @@ translate H ReviewVarLines {Kiírandó változatok}
 translate H ReviewVarCp {Változat-küszöb (cp)}
 translate H ReviewMoveWait {Várás az áttekintés mélységére}
 translate H ReviewMovetime {Időkorlát (ms)}
+translate H ReviewCloudAdopted {%s from the cloud}
 translate H ReviewCloudEval {Cloud pre-pass}
 translate H ReviewEstimatedRating {teljesítményértékelés (ebből a játszmából)}
 translate H ReviewOpeningMoves {Nyitási mozdulatok}

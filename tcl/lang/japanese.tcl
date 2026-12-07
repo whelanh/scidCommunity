@@ -1248,6 +1248,7 @@ translate A ReviewVarLines {書き込む変化}
 translate A ReviewVarCp {変化のしきい値 (cp)}
 translate A ReviewMoveWait {検討の深さを待つ}
 translate A ReviewMovetime {時間制限 (ms)}
+translate A ReviewCloudAdopted {%s from the cloud}
 translate A ReviewCloudEval {Cloud pre-pass}
 translate A ReviewEstimatedRating {パフォーマンス評価（この対局から）}
 translate A ReviewOpeningMoves {オープニングムーブ}

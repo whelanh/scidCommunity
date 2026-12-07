@@ -1207,6 +1207,7 @@ translate Z ReviewVarLines {Mibadala ya kuandika}
 translate Z ReviewVarCp {Tofauti ya mibadala (cp)}
 translate Z ReviewMoveWait {Subiri kina cha mapitio}
 translate Z ReviewMovetime {Kikomo cha muda (ms)}
+translate Z ReviewCloudAdopted {%s from the cloud}
 translate Z ReviewCloudEval {Cloud pre-pass}
 translate Z ReviewEstimatedRating {alama ya utendaji (kutoka mchezo huu)}
 translate Z ReviewOpeningMoves {Hatua za kufungua}

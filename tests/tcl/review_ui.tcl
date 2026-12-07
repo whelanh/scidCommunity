@@ -78,6 +78,7 @@ array set ::EN {
     Depth                   {Depth}
     Hash                    {Hash}
 }
+set ::EN(ReviewCloudAdopted) {%s from the cloud}
 proc tr {tag} {
     if {[info exists ::EN($tag)]} { return $::EN($tag) }
     return $tag
@@ -93,6 +94,7 @@ set ::NEWKEYS {
     ReviewWaitForDepth ReviewFailed ReviewCloudEval
     ReviewCoach ReviewCoachProgress ReviewWriting ReviewCoachSettings
     ReviewCoachNoModel ReviewCoachKept ReviewCoachDiscarded
+    ReviewCloudAdopted
     ToolsWhatThreat ToolsWhatThreatTooltip
     WhatThreatRunning WhatThreatNoEngine WhatThreatNoPosition
     WhatThreatNoMove
@@ -651,6 +653,17 @@ check "the settings dialog caps variations by the preset's MultiPV" \
     [regexp {::reviewui::settingRange \$key \$presetMpv} $engineSrc]
 check "and reads that MultiPV from ::review::effective" \
     [regexp {::review::effective \$::enginewin::reviewsetcfg} $engineSrc]
+
+puts "\nthe cloud pre-pass says how much of the pass it answered"
+
+# A fact about the run in flight, on the status line and nowhere else: it is not
+# written into the game and nothing has to be dismissed.
+set st [dict create state searching searched 12 total 41 cloudAdopted 9]
+check "the searching line names the cloud's share" \
+    [expr {[string first "9" [::reviewui::statusText $st]] >= 0}] [::reviewui::statusText $st]
+set st [dict create state searching searched 12 total 41 cloudAdopted 0]
+check "a pass the cloud did not answer says nothing about it" \
+    [expr {[string first "cloud" [::reviewui::statusText $st]] < 0}] [::reviewui::statusText $st]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

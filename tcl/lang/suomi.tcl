@@ -1246,6 +1246,7 @@ translate U ReviewVarLines {Kirjoitettavat muunnelmat}
 translate U ReviewVarCp {Muunnelman raja (cp)}
 translate U ReviewMoveWait {Odota tarkastuksen syvyyttä}
 translate U ReviewMovetime {Aikaraja (ms)}
+translate U ReviewCloudAdopted {%s from the cloud}
 translate U ReviewCloudEval {Cloud pre-pass}
 translate U ReviewEstimatedRating {suoritustaso (tästä pelistä)}
 translate U ReviewOpeningMoves {Avausliikkeet}

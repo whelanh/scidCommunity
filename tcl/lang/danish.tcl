@@ -1138,6 +1138,7 @@ translate d ReviewVarLines {Varianter, der skal indsættes}
 translate d ReviewVarCp {Variantmargin (centibønder)}
 translate d ReviewMoveWait {Vent, til analysedybden er nået}
 translate d ReviewMovetime {Tidsgrænse (ms)}
+translate d ReviewCloudAdopted {%s from the cloud}
 translate d ReviewCloudEval {Indledende analyse i skyen}
 translate d ReviewEstimatedRating {præstationsrating (i dette parti)}
 translate d ReviewOpeningMoves {Åbningstræk}
