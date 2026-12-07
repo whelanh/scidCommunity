@@ -147,10 +147,12 @@ set tw .treeWin$base
 set treeFrame .fdocktreeWin$base
 set treeOrder {best graph bStartStop allgames training annotations depthlabel depth stop close}
 set bookOrder {combo1 combo2 combo3 countf alpha showother help close}
-set themes {default clam sand modern-dark}
+# Image-based themes (sciddark*, scid*) load on demand, see ::loadDeferredTheme.
+set themes {default clam sand cobalt2 sciddarkblue scidblue}
 
 foreach theme $themes {
     puts "\ntheme $theme"
+    catch {::loadDeferredTheme $theme}
     ttk::style theme use $theme
     update idletasks
     set cv $tw.buttons
@@ -251,6 +253,14 @@ foreach theme $themes {
     check "$theme, Book 160 high: the wheel leaves the choosers and the count alone" \
         {[$cv.combo2 get] eq $book2 && $::book::bookCount == $count} \
         "[$cv.combo2 get] count $::book::bookCount"
+    # The popdown list of a chooser is a toplevel of its own: the panel must
+    # not tag it, or it would lose its wheel once the panel overflows.
+    catch {ttk::combobox::ConfigureListbox $cv.combo1}
+    wm geometry .fdockbookWin 300x170
+    settle
+    set lb $cv.combo1.popdown.f.l
+    check "$theme, Book 170 high: the popdown list keeps its own wheel" \
+        {[winfo exists $lb] && [lindex [bindtags $lb] 0] ne $cv} [expr {[winfo exists $lb] ? [bindtags $lb] : "no popdown"}]
     catch {$cv yview moveto 1}
     update
     check "$theme, Book 160 high: scrolled to the end, Close is in view" {[inView $cv.close $cv]}

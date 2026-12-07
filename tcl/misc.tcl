@@ -166,6 +166,7 @@ proc scrollPanel {cv sb orient} {
   ::scrollPanelStyle $cv $sb
   bind $cv <<ThemeChanged>> [list ::scrollPanelStyle $cv $sb]
   bind $cv <Configure> [list ::scrollPanelFit $cv $sb]
+  bind $cv <Map> [list ::scrollPanelFit $cv $sb]
   bind $cv.f <Configure> [list ::scrollPanelFit $cv $sb]
   # The wheel scrolls the panel; a horizontal one also takes Shift+wheel,
   # which is what a tilted wheel or a sideways touchpad sends. Every widget
@@ -192,7 +193,11 @@ proc scrollPanelWheel {cv sb delta} {
 }
 proc scrollPanelTag {cv w} {
   if {[lindex [bindtags $w] 0] ne $cv} { bindtags $w [linsert [bindtags $w] 0 $cv] }
-  foreach c [winfo children $w] { ::scrollPanelTag $cv $c }
+  foreach c [winfo children $w] {
+    # A combobox's popdown list is a toplevel: it keeps its own wheel.
+    if {[winfo toplevel $c] eq $c} { continue }
+    ::scrollPanelTag $cv $c
+  }
 }
 
 # The canvas takes the frame colour of the current theme, and the scrollbar a
@@ -210,7 +215,17 @@ proc scrollPanelStyle {cv sb} {
       append thumb [format %02x [expr {(55 * $f + 45 * $b) / 100 / 256}]]
     }
   }]} { set thumb $fg }
-  ttk::style layout $style [::scrollPanelNoArrows [ttk::style layout $o.TScrollbar]]
+  if {[lsearch -exact {vista xpnative aqua winnative} [ttk::style theme use]] >= 0} {
+    ttk::style layout $style [::scrollPanelNoArrows [ttk::style layout $o.TScrollbar]]
+  } else {
+    # Plain trough and thumb: an image-based theme's scrollbar elements keep
+    # the height of their images (12 or 15 px) whatever -width says.
+    foreach el {trough thumb} {
+      catch {ttk::style element create Thin.$o.$el from default $o.Scrollbar.$el}
+    }
+    ttk::style layout $style [list Thin.$o.trough -sticky nswe -children \
+        [list Thin.$o.thumb -expand true -sticky nswe]]
+  }
   ttk::style configure $style -width 6 -arrowsize 6 -relief flat -borderwidth 0 \
       -background $thumb -troughcolor $bg -bordercolor $thumb \
       -lightcolor $thumb -darkcolor $thumb
