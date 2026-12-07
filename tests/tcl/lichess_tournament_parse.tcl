@@ -151,7 +151,7 @@ check "a chapter the export does not hold yields nothing" \
         "https://lichess.org/broadcast/test-open/round-1/ROUND01/NOPE"] eq ""}]
 
 # A round with a single game still answers to its own chapter, and not to
-# another round's chapter that happens to be open in the window.
+# another game's chapter from the same round.
 set oneGame {[Event "Test Open"]
 [GameURL "https://lichess.org/broadcast/test-open/round-1/ROUND01/CHAPTERA"]
 
@@ -258,27 +258,43 @@ set ::lichess_tournament::gamePollingData \
 checkEq "the stored baseline follows the game down" \
     [dict get $::lichess_tournament::gamePollingData lastMoveCount] 51
 
+# The handled game is remembered so a PGN refresh does not treat the same game
+# as newly opened; the finished-game path relies on stopping the timer without
+# forgetting it, or every refresh would jump to the end and schedule another.
+puts "\nstopping the poll and the handled game"
+set ::lichess_tournament::lastHandledGameKey "db:7"
+set keptFailed [catch {::lichess_tournament::stopGamePolling 1} keptErr]
+checkEq "keeping the key leaves the game marked" \
+    [expr {$keptFailed ? "error: $keptErr" : $::lichess_tournament::lastHandledGameKey}] \
+    "db:7"
+::lichess_tournament::stopGamePolling
+checkEq "a plain stop forgets it" $::lichess_tournament::lastHandledGameKey ""
+
 # Opening a game that is not a broadcast game must stop the monitoring that was
 # running for the previous one: every poll edits whichever game is open, so a
 # timer left running would append the broadcast game's moves to this one.
 puts "\nthe user opens a non-broadcast game"
 set ::stopped 0
+set ::keptKeys {}
 proc ::lichess_tournament::getBroadcastGameUrl {} {
     return ""
 }
-proc ::lichess_tournament::stopGamePolling {} {
+proc ::lichess_tournament::stopGamePolling {{keepKey 0}} {
     incr ::stopped
+    lappend ::keptKeys $keepKey
     set ::lichess_tournament::gamePollingData {}
 }
 set ::lichess_tournament::tournamentModeActive 1
 ::lichess_tournament::onGameOpened
 checkEq "monitoring stops" $::stopped 1
+checkEq "the game is forgotten, so coming back jumps again" $::keptKeys {0}
 
 # The same holds for a finished broadcast game: the Result check returns
 # before the polling starts, and a timer left over from a live game would
 # otherwise keep editing this one until its next tick noticed the result.
 puts "\nthe user opens a finished broadcast game"
 set ::stopped 0
+set ::keptKeys {}
 set ::curr_db "db"
 set ::lichess_tournament::lastHandledGameKey ""
 proc ::lichess_tournament::getBroadcastGameUrl {} {
@@ -290,6 +306,8 @@ namespace eval ::notify {}
 proc ::notify::PosChanged {args} {}
 ::lichess_tournament::onGameOpened
 checkEq "monitoring stops for a finished game too" $::stopped 1
+checkEq "the finished game stays marked, so the refresh does not jump again" \
+    $::keptKeys {1}
 
 file delete -force $dir
 

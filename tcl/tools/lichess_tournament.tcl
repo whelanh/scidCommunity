@@ -475,7 +475,9 @@ proc ::lichess_tournament::onGameOpened {} {
   if {$result ne "*"} {
     ::lichess_tournament::vlog "Game is not ongoing (result=$result), stopping polling"
     # A timer from a game that was live before must not keep editing this one.
-    ::lichess_tournament::stopGamePolling
+    # Keep the key: the jump above refreshes the PGN window, which calls back
+    # here, and treating the game as newly opened again would jump once more.
+    ::lichess_tournament::stopGamePolling 1
     return
   }
   
@@ -1005,16 +1007,22 @@ proc ::lichess_tournament::scheduleNextPoll {} {
 }
 
 # lichess_tournament::stopGamePolling
-#   Cancel the polling timer
+#   Cancel the polling timer.
+#   keepKey leaves the last handled game marked as handled. A jump to the end
+#   schedules a PGN refresh, which runs onGameOpened again, so a game that is
+#   not polled because it is finished must stay marked or every refresh would
+#   jump again and schedule the next one.
 #
-proc ::lichess_tournament::stopGamePolling {} {
+proc ::lichess_tournament::stopGamePolling {{keepKey 0}} {
   if {[dict exists $::lichess_tournament::liveGameTimers mainGame]} {
     set timerId [dict get $::lichess_tournament::liveGameTimers mainGame]
     catch {after cancel $timerId}
     dict unset ::lichess_tournament::liveGameTimers mainGame
   }
   set ::lichess_tournament::gamePollingData {}
-  set ::lichess_tournament::lastHandledGameKey ""
+  if {!$keepKey} {
+    set ::lichess_tournament::lastHandledGameKey ""
+  }
   
   # Update UI button visibility
   ::lichess_tournament::updatePauseButton
