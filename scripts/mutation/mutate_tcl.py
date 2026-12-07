@@ -350,11 +350,20 @@ def summary(out):
     fails = sorted(l.strip() for l in lines if l.lstrip().startswith("FAIL"))
     return (lines[-1] if lines else ""), fails
 
+# A mutant that crashes a harness skips its cleanup, so its temp files would
+# pile up in the system temp directory: every run gets one inside WORK, which
+# is removed at the end. The harnesses name their files by pid, so parallel
+# runs can share it.
+def tmp_env():
+    tmp = WORK / "tmp"
+    tmp.mkdir(exist_ok=True)
+    return {**os.environ, "TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp)}
+
 def run_one(repo, target, harness, path, timeout):
     t0 = time.perf_counter()
     try:
         p = subprocess.run([TCLSH, str(WORK / "redirect.tcl"), target, str(path), harness], cwd=repo,
-                           capture_output=True, text=True, timeout=timeout, errors="replace")
+                           env=tmp_env(), capture_output=True, text=True, timeout=timeout, errors="replace")
         rc, out = p.returncode, p.stdout + p.stderr
     except subprocess.TimeoutExpired:
         rc, out = "T", ""

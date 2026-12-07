@@ -107,6 +107,11 @@ if shutil.which(mutate_tcl.TCLSH):
     (mutate_tcl.WORK / "redirect.tcl").write_text(mutate_tcl.REDIRECT)
     rc, out, _ = mutate_tcl.run_one(d, "target.tcl", "harness.tcl", d / "mutant.tcl", 30)
     check("the mutant is loaded even when the harness replaces open", out.strip() == "mutant")
+    # A crashed harness leaves its temp files where the mutator removes them.
+    (d / "harness.tcl").write_text("puts $::env(TMPDIR)\n")
+    rc, out, _ = mutate_tcl.run_one(d, "target.tcl", "harness.tcl", d / "mutant.tcl", 30)
+    check("a harness's TMPDIR is inside the mutator's work directory",
+          pathlib.Path(out.strip()).parent == mutate_tcl.WORK)
     shutil.rmtree(d, ignore_errors=True)
 shutil.rmtree(mutate_tcl.WORK, ignore_errors=True)
 
