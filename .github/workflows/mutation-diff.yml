@@ -1,0 +1,50 @@
+name: Mutation check (opt-in)
+
+# Checks the tests, not the code (Discussion #622). The PR author adds the
+# `mutation` label before asking for review; the job then mutates only the
+# lines the PR adds in the modules of scripts/mutation/targets.tsv and lists
+# the changes no harness noticed in the job summary. It never fails the PR,
+# never comments, and does not run on PRs without the label.
+#
+# Sunset: after about 10 labelled PRs, look at whether it caught anything that
+# mattered beyond the first trial; if it did not, delete this file.
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+    branches: [github]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutate:
+    name: Mutants on the lines this PR adds
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'mutation') ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'mutation'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the merge base with the target branch
+
+      - name: Install Tcl
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tcl
+
+      - name: Mutator self-test
+        run: python3 scripts/mutation/test_mutate_tcl.py
+
+      # 20 minutes of mutants at most; the ones not started by then are
+      # counted as "not run" in the summary.
+      - name: Mutants on the added lines
+        env:
+          BASE: ${{ github.base_ref || 'github' }}
+        run: python3 scripts/mutation/mutate_tcl.py diff "origin/$BASE" --budget 1200 --summary "$GITHUB_STEP_SUMMARY"
