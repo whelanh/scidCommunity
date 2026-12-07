@@ -70,6 +70,7 @@ tcl-harnesses	tclsh	tests/tcl/updatecheck_download.tcl	Update download
 tcl-harnesses	tclsh	tests/tcl/tree_cancel_training.tcl	Tree cancel clears a pending training move	
 tcl-harnesses	tclsh	tests/tcl/tree_columns.tcl	Tree row columns	
 tcl-harnesses	tclsh	tests/tcl/lichess_puzzles.tcl	Lichess puzzles requests	
+tcl-harnesses	tclsh	tests/tcl/lichess_tournament_parse.tcl	Lichess broadcast replies	
 tk-dialogs	wish	tests/tcl/auto_comment_dialogs.tcl	Auto Comment dialogs		
 tk-dialogs	wish	tests/tcl/base_switch_keys_tk.tcl	Base switch keys		
 tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles		
