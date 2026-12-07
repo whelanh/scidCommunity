@@ -166,5 +166,46 @@ if {$child ne ""} {
     }
 }
 
+puts "\n== a search window opened again still searches inside the view =="
+# A search window closes itself once it has presented its result, so the next
+# search is made in a window opened fresh. Opened over one of the view's own
+# databases, it must still search inside the view: otherwise every search after
+# the first would make a view of its own beside the one on screen.
+set viewSet [lindex [::searchsets::List] 0]
+foreach s [::searchsets::List] {
+    if {[::merged::WinFor $s] ne ""} { set viewSet $s }
+}
+set before [llength [::searchsets::List]]
+set wins 0
+foreach path [winfo children .] {
+    if {[string match ".mergedWin*" $path]} { incr wins }
+}
+# The database the new window is opened over is one the view holds.
+set memberBase [lindex [::searchsets::Bases $viewSet] 0]
+set w2 .wnd_SearchMoves
+::search::moves $memberBase
+update
+checkEq "the window opened over one of the view's databases" \
+    [::search::targetSet_ $w2] $viewSet
+set ::search::filterOp_($w2) and
+set ::search::movesOptText_ e4
+set ::search::movesOptSide_ wb
+catch { ::search::runAll_ $w2 ::search::movesOptions }
+update
+set children 0
+foreach s [::searchsets::List] {
+    set rec [::searchsets::Get $s]
+    if {$rec eq "" || ![dict exists $rec parent]} { continue }
+    if {[dict get $rec parent] eq $viewSet} { incr children }
+}
+check "the search made a refinement of that view" [expr {$children >= 1}] 1
+check "and no view was added beside it" \
+    [expr {[llength [::searchsets::List]] == $before + 1}] 1
+set wins2 0
+foreach path [winfo children .] {
+    if {[string match ".mergedWin*" $path]} { incr wins2 }
+}
+checkEq "the view it was made in is the one on screen" $wins2 $wins
+
 puts "\n$::checks checks, 0 failures"
 exit 0

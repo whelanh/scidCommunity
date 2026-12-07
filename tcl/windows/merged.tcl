@@ -70,6 +70,24 @@ proc ::merged::Retarget {w setId} {
     return $w
 }
 
+# ::merged::ChainView setId
+#   The window of another set in the same view, or "" when the set stands alone.
+#   A view's number belongs to the view and is carried down the chain it refines,
+#   so two sets of one chain answer to the same number; the set the view is
+#   mapped for is the first of them that has a window.
+proc ::merged::ChainView {setId} {
+    variable views
+    set no [::searchsets::Number $setId]
+    if {$no eq ""} { return "" }
+    foreach key [dict keys $views] {
+        if {$key eq "default" || $key eq $setId} { continue }
+        if {[::searchsets::Get $key] eq ""} { continue }
+        if {[::searchsets::Number $key] ne $no} { continue }
+        if {[::merged::WinFor $key] ne ""} { return $key }
+    }
+    return ""
+}
+
 # ::merged::NoOf key
 #   The number of the view showing a set, or "" when none is. A view's number is
 #   its own: a refine keeps it, and a new-filter search that forks the chain
@@ -222,6 +240,14 @@ proc ::merged::Present {setId {newView 0}} {
         if {$parent ne ""} {
             set pw [::merged::WinFor $parent]
             if {$pw ne ""} { set w [::merged::Retarget $pw $setId] }
+        }
+        if {$w eq ""} {
+            # No window on the set it refines: the chain it belongs to is still
+            # the chain of a view that is open, and its number says which. A
+            # refine stays in the view it was made in even when the set the view
+            # was showing is no longer the set the window is mapped for.
+            set chain [::merged::ChainView $setId]
+            if {$chain ne ""} { set w [::merged::Retarget $chain $setId] }
         }
     }
     if {$w eq ""} { set w [::merged::Build $setId] }

@@ -82,11 +82,28 @@ proc ::search::addTargetFrame {w args} {
   array set o $args
 
   if {![info exists ::search::target_($w)]} {
-    if {$o(-base) ne ""} {
+    # A window opened over one database still searches inside the view the
+    # reader is working in when that database is one of the view's: a search
+    # window closes itself once it has presented its result, so the next one is
+    # opened fresh, and starting it from the database alone turns every search
+    # into a new view beside the one on screen.
+    set sticky ""
+    catch { set sticky [::dbselect::LastOrDefault] }
+    set fromView 0
+    if {$o(-base) ne "" && [dict exists $sticky id] &&
+        [dict get $sticky id] ne ""} {
+      set basePath [::dbselect::PathOf $o(-base)]
+      foreach path [dict get $sticky paths] {
+        if {$path eq $basePath} { set fromView 1; break }
+      }
+    }
+    if {$fromView} {
+      set ::search::target_($w) $sticky
+    } elseif {$o(-base) ne ""} {
       set ::search::target_($w) [dict create kind databases \
           paths [list [::dbselect::PathOf $o(-base)]]]
     } else {
-      set ::search::target_($w) [::dbselect::LastOrDefault]
+      set ::search::target_($w) $sticky
     }
   }
   if {![info exists ::search::filterOp_($w)]} {

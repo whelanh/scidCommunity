@@ -240,11 +240,13 @@ proc ::stack::Move {stack fromPath toParentPath toIndex} {
     }
     set node [::stack::Get $stack $fromPath]
     if {$node eq ""} { return "" }
-    set out [::stack::Delete $stack $fromPath]
-    # Deleting the group a node was in may have unwrapped it: the path of the
-    # target parent changes only when it was below the removed node, which the
-    # subtree check above already refused.
-    return [::stack::Insert $out [concat $toParentPath [list $toIndex]] $node]
+    # The node is taken out without unwrapping the group it was in: taking it out
+    # of a group of two leaves a group of one, and unwrapping that moves the
+    # siblings the target path is counted against - which lost the node and the
+    # group together. The wrap is unwrapped at the end, once the node is in.
+    set out [::stack::DeleteKeep $stack $fromPath]
+    set out [::stack::Insert $out [concat $toParentPath [list $toIndex]] $node]
+    return [::stack::Normalize $out]
 }
 
 # ::stack::GroupAt stack paths
@@ -455,6 +457,44 @@ proc ::stack::Truncate {stack n} {
             lappend out $node
             incr n -1
         }
+    }
+    return $out
+}
+
+# ::stack::DeleteKeep stack path
+#   Like Delete, but a group left with one member keeps it. A caller that is
+#   about to put the node back somewhere needs the paths around the hole to stay
+#   where they are; ::stack::Normalize unwraps what is left afterwards.
+proc ::stack::DeleteKeep {stack path} {
+    set index [lindex $path 0]
+    if {$index < 0 || $index >= [llength $stack]} { return $stack }
+    if {[llength $path] == 1} { return [lreplace $stack $index $index] }
+    set group [lindex $stack $index]
+    if {![::stack::IsGroup $group]} { return $stack }
+    set members [::stack::DeleteKeep [::stack::Members $group] \
+        [lrange $path 1 end]]
+    if {![llength $members]} { return [lreplace $stack $index $index] }
+    return [lreplace $stack $index $index [::stack::Group $members]]
+}
+
+# ::stack::Normalize stack
+#   A group with one member is that member, and a group with none is not there:
+#   brackets around nothing are not a chain, and they cannot be drawn, replayed
+#   or saved as one.
+proc ::stack::Normalize {stack} {
+    set out {}
+    foreach node $stack {
+        if {![::stack::IsGroup $node]} {
+            lappend out $node
+            continue
+        }
+        set members [::stack::Normalize [::stack::Members $node]]
+        if {![llength $members]} { continue }
+        if {[llength $members] == 1 && ![::stack::IsGroup [lindex $members 0]]} {
+            lappend out [lindex $members 0]
+            continue
+        }
+        lappend out [::stack::Group $members]
     }
     return $out
 }

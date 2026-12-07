@@ -171,6 +171,30 @@ check "and the step that was between them follows the group" \
     [::stack::IsStep [lindex $together 1]] 1
 check "the group has a path in the chain" [lindex $apart 2] {0}
 
+puts "\n== a step moves inside its group without the group going =="
+# The group is what keeps a chain a chain: moving a step within it must leave the
+# brackets where they are, and must not take the step out with them.
+set innerMembers [::stack::Members [lindex $grouped 1]]
+set inner [::stack::Move $grouped {1 0} {1} 1]
+check "the group is still a group" \
+    [expr {[::stack::IsGroup [lindex $inner 1]]}] 1
+check "no step was lost" [::stack::Count $inner] [::stack::Count $grouped]
+check "the step that was second is now first in the group" \
+    [lindex [::stack::Members [lindex $inner 1]] 0] [lindex $innerMembers 1]
+set inner2 [::stack::Move $grouped {1 1} {1} 0]
+check "moving the other one up keeps the group too" \
+    [expr {[::stack::IsGroup [lindex $inner2 1]] && \
+        [::stack::Count $inner2] == [::stack::Count $grouped]}] 1
+check "and it is the step that was second" \
+    [lindex [::stack::Members [lindex $inner2 1]] 0] [lindex $innerMembers 1]
+# A step can leave a group of two as well: what is left is one step, and a
+# group of one is that step.
+set out [::stack::Move $grouped {1 0} {} 0]
+check "a step can leave its group for the top of the chain" \
+    [::stack::Count $out] [::stack::Count $grouped]
+check "the bracket that is left holds one step, so it is that step" \
+    [expr {![::stack::IsGroup [lindex $out 1]]}] 1
+
 puts "\n== ungrouping flattens, and the expression says so before Apply =="
 set flattened [lindex [::stack::UngroupAt $grouped {1}] 0]
 check "the flattened stack is the chain without brackets" $flattened $plain
