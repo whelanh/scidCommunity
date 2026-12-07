@@ -56,6 +56,17 @@ set ::setup960 960
 setSetupBoardTo960
 check "out of range leaves the board alone" {[lindex $::setupFen 0] ne ""}
 
+# Tags written when the dialog is accepted.
+set ::setup960 0
+setSetupBoardTo960
+exitSetupBoard
+set x [sc_game tag get Extra]
+check "960 start sets Variant tag" {[string match {*Variant "Chess960"*} $x]}
+check "960 start sets Position tag" {[string match {*Position "0"*} $x]}
+setupTag960 518
+set x [sc_game tag get Extra]
+check "518 clears Position tag" {![string match {*Position*} $x]}
+
 destroy $w
 check "trace removed with the dialog" {[trace info variable ::setupFen] eq ""}
 puts "$fails failure(s)"

@@ -229,6 +229,28 @@ proc setupSync960 {args} {
   set ::setup960 [::chess960::number $::setupFen]
 }
 
+# setupTag960:
+#   Sets the [Variant "Chess960"] and [Position "n"] tags of the current game
+#   when the start board is a Chess960 start position n. The orthodox array
+#   (518) is ordinary chess, so it gets no tags. Any stale Position tag is
+#   removed when the start board is not a Chess960 position.
+#
+proc setupTag960 {n} {
+  set tag960 [expr {$n ne "" && $n != 518}]
+  set lines {}
+  foreach line [split [sc_game tag get Extra] "\n"] {
+    set line [string trim $line]
+    if {$line eq ""} continue
+    if {[regexp {^Position\s} $line]} continue
+    if {$tag960 && [regexp {^Variant\s} $line]} continue
+    lappend lines $line
+  }
+  if {$tag960} {
+    lappend lines {Variant "Chess960"} "Position \"$n\""
+  }
+  sc_game tags set -extra $lines
+}
+
 proc setSetupBoardToFen {w setupFen} {
   global setupBd toMove castling epFile moveNum
 
@@ -382,6 +404,7 @@ proc exitSetupBoard {} {
     fenErrorDialog $err
   } else {
     ::utils::history::AddEntry setupFen $setupFen
+    setupTag960 [::chess960::number $setupFen]
     destroy .setup
     ::board::flipAuto .main.board $::setupBoardFlipped
     ::notify::PosChanged -pgn
