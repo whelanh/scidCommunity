@@ -636,8 +636,6 @@ proc ::woodpecker::progress {xs exs today {cs {}} {retired {}} {days1 28}} {
     set cycle 1
     foreach x $xs { if {[dict get $x cycle] > $cycle} { set cycle [dict get $x cycle] } }
     set scope [scopeAt $cs $cycle $exs $retired $days1]
-    set valid [dict create]
-    foreach i $exs { dict set valid $i 1 }
     set inScope [dict create]
     foreach i [dict get $scope order] { dict set inScope $i 1 }
     set done [dict create]
