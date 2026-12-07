@@ -704,6 +704,59 @@ checkEq "a refused queue makes the coach say it did not start" \
     [::reviewcoach::start {} {} ""] 0
 checkEq "and the game it was writing for is forgotten" $::reviewcoach::game ""
 
+puts "\nthe whole game is asked in one request"
+
+# Five questions, five round trips, four failures: a game whose facts are all in
+# hand before the first question can travel in one request. This is that path -
+# one call to the model, answers placed by the same keys the queue uses.
+# The real batch prompt and parse: this section grades them together with the
+# coach, and a stub of both would grade nothing.
+source [file join $root tcl tools review_prose.tcl]
+set ::proseRun {}
+proc ::reviewprose::run {prompts onProgress onDone} {
+    lappend ::proseRun [list $prompts $onProgress $onDone]
+    return 1
+}
+proc ::reviewcoach::buildPrompts {moves game} {
+    return [list \
+        [dict create kind moment key 5 prompt "question five" max 0] \
+        [dict create kind phase key opening prompt "question opening" max 0]]
+}
+set ::batchReq ""
+proc ::auto_comment::queryAsync {prompt max cb} {
+    set ::batchReq [list $prompt $max $cb]
+    return "batchtoken"
+}
+set ::providerWhy ""
+set ::placed {}
+proc ::reviewcoach::place {p moves prompts results} { set ::placed $results ; return 1 }
+set ::reviewcoach::game 7
+checkEq "two questions go out as one request" [::reviewcoach::start {} {} ""] 1
+checkEq "nothing went through the per-item queue" $::proseRun {}
+set batch [lindex $::batchReq 0]
+check "the one prompt carries both ids" \
+    [expr {[string first "\[moment 5\]" $batch] >= 0 \
+        && [string first "\[phase opening\]" $batch] >= 0}] $batch
+checkEq "and asks for no token cap" [lindex $::batchReq 1] 0
+
+# The reply is placed against the questions by the keys the queue already uses.
+set cb [lindex $::batchReq 2]
+{*}$cb "\[moment 5\]: 3.Nf3 dropped a pawn.\n\[phase opening\]: Black equalised."
+checkEq "each answer lands on its own question" [dict size $::placed] 2
+checkEq "the moment's prose is the moment's" \
+    [dict get $::placed [list moment 5 "question five"]] "3.Nf3 dropped a pawn."
+
+# A reply that never named a question is a failed answer, not silent prose.
+set ::placed {}
+proc ::auto_comment::queryAsync {prompt max cb} { set ::batchReq [list $prompt $max $cb] ; return "batchtoken" }
+::reviewcoach::start {} {} ""
+set cb [lindex $::batchReq 2]
+set ::boxes {}
+{*}$cb "\[moment 5\]: only one answer came back."
+checkEq "the unanswered question is not placed" [dict size $::placed] 1
+checkEq "and the run says one answer failed" [llength $::boxes] 1
+
+rename ::auto_comment::queryAsync {}
 puts "\nthe language the window shows"
 
 # The prose lands in a game comment, so it is written in the language the window

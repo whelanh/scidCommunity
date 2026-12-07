@@ -1028,8 +1028,57 @@ proc ::reviewcoach::start {p results cb {onProgress ""}} {
     # The queue's own answer, not 1: a queue that refuses to start (one is
     # already running) must not leave this run waiting for a callback that will
     # never come.
+    # One request for the whole game when there is more than one question: every
+    # fact a question is built from is in hand before the first is asked, so five
+    # round trips buy nothing but latency and five chances to fail. The per-item
+    # queue is still there, and stays the path for a single question.
+    if {[llength $prompts] > 1 && [llength [info commands ::auto_comment::queryAsync]] > 0} {
+        if {[::reviewcoach::startBatch $p $moves $prompts $cb]} { return 1 }
+    }
+
     set started [::reviewprose::run $prompts $onProgress \
         [list ::reviewcoach::finish $p $moves $prompts $cb]]
     if {!$started} { set ::reviewcoach::game "" }
     return $started
+}
+
+# Ask every question in one request. Answers come back keyed the way the queue
+# keys them ({kind key prompt}), so placement is the same code either way: a batch
+# answer is not a second kind of answer.
+#
+# A reply that failed is reported by ::reviewcoach::finish as a run whose answers
+# all failed, which is what it is - the message names the reason once.
+proc ::reviewcoach::startBatch {p moves prompts cb} {
+    set batch ""
+    catch { set batch [::reviewprose::batchPrompt $prompts] }
+    if {$batch eq ""} { return 0 }
+    catch {
+        set token [::auto_comment::queryAsync $batch 0 \
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb]]
+    }
+    return [expr {[info exists token] && $token ne ""}]
+}
+
+proc ::reviewcoach::batchReply {p moves prompts cb text} {
+    if {[string match "ERROR:*" $text]} {
+        ::reviewcoach::finish $p $moves $prompts $cb {} [dict create batch $text] 0
+        return
+    }
+    set answers [::reviewprose::parseBatch $text $prompts]
+    set results [dict create]
+    set errors [dict create]
+    foreach item $prompts {
+        set id [::reviewprose::itemId $item]
+        set key [dict get $item kind]
+        set k [list $key [dict get $item key] [dict get $item prompt]]
+        if {[dict exists $answers $id]} {
+            dict set results $k [dict get $answers $id]
+        } else {
+            dict set errors $k "the answer did not name '$id'"
+        }
+    }
+    # A batch answer is prose the game gets, so a game that changed under the
+    # model is discarded by ::reviewcoach::place exactly as it is for the queue.
+    ::reviewcoach::finish $p $moves $prompts $cb $results $errors 0
+    return
 }
