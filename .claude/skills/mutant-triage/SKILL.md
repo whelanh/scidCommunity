@@ -64,7 +64,8 @@ counts as new checks, against the five.
      is overwritten). Report it; remove it in a separate commit, not here.
    - **design question**: a test would freeze behaviour nobody decided
      (is 0 "unknown" or a value?). Do not write it; ask the author.
-4. Write the gap checks, cheapest first:
+4. Rank the gaps by what a user would notice first and write the top
+   five (cheapest first among equals):
    - in the harness that already tests the proc, in the matching section,
      in its own style (`check` / `checkEq`, a name that says the behaviour:
      `"a one-exercise circle completes"`);
@@ -86,9 +87,9 @@ counts as new checks, against the five.
    the check that killed it and its failure message first. If the check
    fails because the behaviour really changed, reclassify it as a gap; if
    the kill was a timeout or a flaky run, rerun it with fewer jobs, and keep
-   the verdict only if it then survives. A timeout counts as killed
-   when the gap's reason is a wait that never ends; otherwise rerun it
-   with fewer jobs before trusting it.
+   the verdict only if it then survives. For a gap, a timeout counts as
+   killed when the gap's reason is a wait that never ends; otherwise
+   rerun it with fewer jobs before trusting it.
 7. Commit the checks and the new `equivalent.tsv` rows on their own
    (`tests: ...`), apart from the feature and from any dead-code removal;
    the body lists the gaps closed and the verdicts recorded.
