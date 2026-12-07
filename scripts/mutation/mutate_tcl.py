@@ -14,9 +14,13 @@ No repo file is modified: the harness loads the mutant through a redirected
 Run from the repository root; needs tclsh 8.6+ on PATH (or TCLSH=path):
   python scripts/mutation/mutate_tcl.py list FILE
   python scripts/mutation/mutate_tcl.py run FILE HARNESS[,HARNESS...] [--lines a-b,c-d] [--jobs N] [--out tsv]
+  python scripts/mutation/mutate_tcl.py diff BASE [--budget SECONDS] [--summary FILE]
 e.g.
   python scripts/mutation/mutate_tcl.py run tcl/tools/woodpecker_core.tcl woodpecker_core
+  python scripts/mutation/mutate_tcl.py diff upstream/github
 
+`diff` mutates only the lines the working tree adds since its merge base with
+BASE, in the modules listed in targets.tsv, with the harnesses listed there.
 Mutants recorded in equivalent.tsv are not run, in any mode.
 """
 import argparse, concurrent.futures as cf, os, pathlib, re, shutil, subprocess, sys, tempfile, time
@@ -24,6 +28,7 @@ import argparse, concurrent.futures as cf, os, pathlib, re, shutil, subprocess, 
 TCLSH = os.environ.get("TCLSH") or shutil.which("tclsh") or "tclsh"
 WORK = pathlib.Path(tempfile.mkdtemp(prefix="mutate_tcl_"))  # redirect script and mutants
 HERE = pathlib.Path(__file__).parent
+MAX_LISTED = 20  # survivors shown in the diff summary
 
 # ------------------------------------------------------------------ parser --
 class Word:
@@ -271,7 +276,7 @@ def mutants(text):
         out.append((s, e, rep, op, text.count("\n", 0, s) + 1))
     return out
 
-# ---------------------------------------------------------------- verdicts --
+# ------------------------------------------------------- targets, verdicts --
 def norm(code):
     """A source line as equivalent.tsv keys it: whitespace runs collapsed."""
     return " ".join(code.split())
@@ -281,12 +286,42 @@ def read_tsv(path):
     return [l.split("\t") for l in path.read_text(encoding="utf-8").splitlines()
             if l.strip() and not l.startswith("#")]
 
+def targets():
+    """targets.tsv: module -> harness names."""
+    return {r[0]: r[1].split(",") for r in read_tsv(HERE / "targets.tsv")}
+
 def equivalent():
     """equivalent.tsv: the (file, op, line) of mutants judged equivalent."""
     return {(r[0], r[1], norm(r[2])) for r in read_tsv(HERE / "equivalent.tsv")}
 
 def line_of(text, ln):
     return norm(text.split("\n")[ln - 1])
+
+def hunks(diff):
+    """Line ranges a `git diff -U0` adds on its new side (pure deletions add none)."""
+    return [(int(a), int(a) + int(b or 1) - 1)
+            for a, b in re.findall(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff, re.M) if b != "0"]
+
+def summary_md(files, survivors):
+    """files: (file, added lines, {status: n}); survivors: (file, line, op, from, to, code)."""
+    md = ["## Mutation check (opt-in, non-blocking)", "",
+          "| module | lines added | mutants | caught | survived | equivalent | not run |",
+          "| --- | --- | --- | --- | --- | --- | --- |"]
+    for f, added, c in files:
+        md.append(f"| `{f}` | {added} | {sum(c.values())} | {c.get('killed', 0) + c.get('timeout', 0)} "
+                  f"| {c.get('survived', 0)} | {c.get('equivalent', 0)} | {c.get('not-run', 0)} |")
+    if not files:
+        md.append("| (no line added in a module of scripts/mutation/targets.tsv) | | | | | | |")
+    if survivors:
+        md += ["", f"### Survivors ({min(len(survivors), MAX_LISTED)} of {len(survivors)} shown)", "",
+               "| where | change | line |", "| --- | --- | --- |"]
+        cell = lambda s: "`" + norm(s).replace("|", "\\|") + "`" if s.strip() else "(empty)"
+        for f, ln, op, frm, to, code in survivors[:MAX_LISTED]:
+            md.append(f"| `{f}:{ln}` | {cell(frm)} -> {cell(to)} ({op}) | {cell(code[:80])} |")
+    md += ["", "A survivor is a lead, not a defect. Add a check only when a user or a caller could "
+           "observe the change, at most five per PR; record equivalent mutants in "
+           "`scripts/mutation/equivalent.tsv`. How to judge them: `.claude/skills/mutant-triage/SKILL.md`."]
+    return "\n".join(md) + "\n"
 
 # ------------------------------------------------------------------ runner --
 REDIRECT = r'''
@@ -324,8 +359,9 @@ def run_one(repo, target, harness, path, timeout):
         rc, out = "T", ""
     return rc, out, time.perf_counter() - t0
 
-def run_file(repo, file, harnesses, text, ms, jobs):
-    """Run the mutants ms of file; one (status, how, seconds, detail) each."""
+def run_file(repo, file, harnesses, text, ms, jobs, deadline):
+    """Run the mutants ms of file; one (status, how, seconds, detail) each.
+    Mutants not started by the deadline (perf_counter time) are 'not-run'."""
     base = []  # per harness: (name, rc, last, fails, timeout, clean time); fastest first
     for h in harnesses:
         h = h if "/" in h else f"tests/tcl/{h}.tcl"
@@ -336,6 +372,8 @@ def run_file(repo, file, harnesses, text, ms, jobs):
     base.sort(key=lambda b: b[5])
     stem = pathlib.Path(file).stem
     def job(idx):
+        if time.perf_counter() > deadline:
+            return "not-run", "", 0.0, ""
         s, e, rep, op, ln = ms[idx]
         p = WORK / f"{stem}_m{idx}.tcl"
         p.write_bytes((text[:s] + rep + text[e:]).encode("utf-8", "surrogateescape"))
@@ -358,21 +396,32 @@ def run_file(repo, file, harnesses, text, ms, jobs):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("list", "run"))
-    ap.add_argument("file", help="the Tcl file")
+    ap.add_argument("cmd", choices=("list", "run", "diff"))
+    ap.add_argument("file", help="the Tcl file (list, run) or the base ref (diff)")
     ap.add_argument("harness", nargs="?")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--lines", default=""); ap.add_argument("--jobs", type=int, default=os.cpu_count())
     ap.add_argument("--out", default="")
+    ap.add_argument("--budget", type=float, default=0, help="seconds; mutants not started by then are not run")
+    ap.add_argument("--summary", default="", help="diff: append a Markdown summary to this file")
     a = ap.parse_args()
     repo = pathlib.Path(a.repo)
-    keep = [tuple(map(int, r.split("-"))) if "-" in r else (int(r), int(r)) for r in a.lines.split(",") if r]
-    work = [(a.file, (a.harness or "").split(","), keep or [(1, 10**9)])]
+    git = lambda *args: subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
+                                       encoding="utf-8", errors="surrogateescape", check=True).stdout
+    if a.cmd == "diff":
+        base = git("merge-base", a.file, "HEAD").strip()
+        tg = targets()
+        work = [(f, tg[f], hunks(git("diff", "-U0", base, "--", f)))
+                for f in git("diff", "--name-only", "--diff-filter=d", base).split() if f in tg]
+    else:
+        keep = [tuple(map(int, r.split("-"))) if "-" in r else (int(r), int(r)) for r in a.lines.split(",") if r]
+        work = [(a.file, (a.harness or "").split(","), keep or [(1, 10**9)])]
     eq = equivalent()
     if a.cmd != "list":
         (WORK / "redirect.tcl").write_text(REDIRECT)
+    deadline = time.perf_counter() + (a.budget or 1e9)
     t0 = time.perf_counter(); cpu = 0.0
-    rows, total = [], {}
+    rows, files, total = [], [], {}
     for f, harnesses, rng in work:
         text = (repo / f).read_bytes().decode("utf-8", "surrogateescape")
         ms = [m for m in mutants(text) if any(lo <= m[4] <= hi for lo, hi in rng)]
@@ -384,17 +433,18 @@ def main():
         if not ms:
             continue
         skip = [(f, m[3], line_of(text, m[4])) in eq for m in ms]
-        res = run_file(repo, f, harnesses, text, [m for m, k in zip(ms, skip) if not k], a.jobs)
+        res = run_file(repo, f, harnesses, text, [m for m, k in zip(ms, skip) if not k], a.jobs, deadline)
         res.reverse()
         counts = {}
         for (s, e, rep, op, ln), k in zip(ms, skip):
             st, how, dt, msg = ("equivalent", "", 0.0, "equivalent.tsv") if k else res.pop()
             counts[st] = counts.get(st, 0) + 1; total[st] = total.get(st, 0) + 1; cpu += dt
             rows.append((f, ln, op, text[s:e][:60], rep[:60], st, how, dt, msg, line_of(text, ln)))
+        files.append((f, sum(hi - lo + 1 for lo, hi in rng) if a.cmd == "diff" else 0, counts))
     if a.cmd == "list":
         shutil.rmtree(WORK, ignore_errors=True); return
     wall = time.perf_counter() - t0
-    name = a.out or (pathlib.Path(a.file).stem + ".mut.tsv")
+    name = a.out or ((pathlib.Path(a.file).stem if a.cmd == "run" else "diff") + ".mut.tsv")
     with open(name, "w", encoding="utf-8") as out:
         out.write("file\tline\top\tfrom\tto\tstatus\thow\tseconds\tdetail\tcode\n")
         for f, ln, op, frm, to, st, how, dt, msg, code in rows:
@@ -404,6 +454,10 @@ def main():
     score = k / (k + sv) if k + sv else 0
     print(f"generated={len(rows)} {total} score={score:.3f} ((killed+timeout)/(killed+timeout+survived)) "
           f"wall={wall:.1f}s cpu_sum={cpu:.1f}s jobs={a.jobs} out={name}")
+    if a.summary:
+        surv = [(f, ln, op, frm, to, code) for f, ln, op, frm, to, st, *_, code in rows if st == "survived"]
+        with open(a.summary, "a", encoding="utf-8") as s:
+            s.write(summary_md(files, surv))
     shutil.rmtree(WORK, ignore_errors=True)
 
 if __name__ == "__main__":

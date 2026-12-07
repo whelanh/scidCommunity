@@ -2,11 +2,12 @@
 # Copyright (C) 2026 Tommaso Bergamasco
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Self-test of mutate_tcl.py: which changes its parser makes and where it must
-not make any, and equivalent.tsv against the code. No tclsh needed.  python scripts/mutation/test_mutate_tcl.py
+not make any, the diff and summary helpers, and targets.tsv / equivalent.tsv
+against the code. No tclsh needed.  python scripts/mutation/test_mutate_tcl.py
 """
 import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from mutate_tcl import equivalent, line_of, mutants, norm
+from mutate_tcl import MAX_LISTED, equivalent, hunks, line_of, mutants, norm, summary_md, targets
 
 def ops(tcl):
     """The (operator, original text) pairs for a snippet."""
@@ -56,11 +57,30 @@ got = names("proc p {n} { set i 0; while {$i <= $n} { incr i }; return [expr {$n
 for op in ("le->lt", "incr->decr", "gt->ge"):
     check(f"loops and nested brackets get {op}", op in got)
 
+# The diff mode reads only added lines: a pure deletion adds none.
+d = "@@ -3,0 +4,2 @@ x\n+a\n+b\n@@ -9 +11 @@\n-c\n+d\n@@ -20,3 +21,0 @@\n-e\n"
+check("hunks: added ranges only", hunks(d) == [(4, 5), (11, 11)])
+
+# The summary lists at most MAX_LISTED survivors, and a | in code keeps the table.
+surv = [("f.tcl", i, "lt->le", "<", "<=", "if {$a < 1 || $b} {") for i in range(30)]
+md = summary_md([("f.tcl", 30, {"survived": 30})], surv)
+check("the summary lists at most 20 survivors", md.count("`f.tcl:") == MAX_LISTED and "20 of 30" in md)
+check("a | in code is escaped", "\\|\\|" in md)
+md = summary_md([], [("f.tcl", 1, "delete-cmd", "foreach x $a {\n  puts $x\n}", "", "foreach x $a {")])
+check("a mutant over several lines stays on one table row", "`foreach x $a { puts $x }` -> (empty)" in md)
+
 # A verdict matches its line whatever the spacing.
 check("equivalent.tsv keys ignore spacing", norm("  if {$a  <\t1} {") == "if {$a < 1} {")
 
-# A recorded verdict whose line has changed is listed.
+# Every target module and harness exists and runs in the tclsh CI job; a
+# recorded verdict whose line has changed is listed.
 root = pathlib.Path(__file__).resolve().parents[2]
+ci = {l.split("\t")[2] for l in (root / "tests/ci/harnesses.tsv").read_text(encoding="utf-8").splitlines()
+      if l.count("\t") >= 2 and l.split("\t")[1] == "tclsh"}
+for f, hs in targets().items():
+    check(f"{f} exists", (root / f).is_file())
+    for h in hs:
+        check(f"{h} (for {f}) is a tclsh harness of tests/ci/harnesses.tsv", f"tests/tcl/{h}.tcl" in ci)
 texts = {}
 for f, op, code in equivalent():
     if f not in texts:
