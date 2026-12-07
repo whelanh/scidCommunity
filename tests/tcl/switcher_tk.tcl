@@ -173,6 +173,22 @@ checkEq "a PGN is named after its file" [dict get $pgnTile name] "other"
 checkEq "and takes the PGN icon when none was assigned" \
     [::windows::switcher::TileIcon $pgnTile] 3
 
+# A database that changes on disk is re-read, but its card keeps the name it had
+# until then instead of dropping back to the file name.
+set fh [open [file join $::basesDir folderbase.si5] w]
+puts $fh changed
+close $fh
+set changed ""
+foreach t [::windows::switcher::Tiles] {
+    if {[dict get $t kind] eq "closed" && [dict get $t format] eq "SI5"} { set changed $t }
+}
+checkEq "a changed file keeps its name while it is re-read" [dict get $changed name] "Folder base"
+check "and is queued to be read again" [expr {[llength $::windows::switcher::pendingInfo] > 0}] 1
+set ::drained 0
+::drainCheck
+vwait ::drained
+update
+
 puts "\n== a name is cut to the tile, not spilled =="
 set long ""
 foreach t $tiles {

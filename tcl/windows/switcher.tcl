@@ -764,6 +764,11 @@ proc ::windows::switcher::ClosedInfo {path {lazy 0}} {
   set info [dict create stamp $stamp \
     name [file rootname [file tail $path]] games -1 icon -1]
   if {$lazy} {
+    # A file that changed keeps what it said last time until it is re-read, so
+    # the card does not flicker back to its file name.
+    if {[info exists closedInfo($path)]} {
+      set info [dict merge $closedInfo($path) [dict create stamp $stamp]]
+    }
     if {[lsearch -exact $pendingInfo $path] < 0} {
       lappend pendingInfo $path
       ::windows::switcher::SchedulePending
