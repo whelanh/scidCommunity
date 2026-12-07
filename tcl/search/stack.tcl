@@ -411,6 +411,39 @@ proc ::stack::RemoveTailNode {tail kind} {
 
 # ------------------------------------------------------------- expression --
 
+# ::stack::Truncate stack n
+#   The part of a chain that the first `n` searches reach: steps past it are
+#   dropped, and a group the cut runs through keeps the members it reached (a
+#   group left with one member is that member). What a view is walking is the
+#   chain read through this, so walking never edits what the chain is.
+proc ::stack::Truncate {stack n} {
+    if {$n <= 0} { return {} }
+    set out {}
+    foreach node $stack {
+        if {$n <= 0} { break }
+        if {[::stack::IsGroup $node]} {
+            set members [::stack::Members $node]
+            set inside [::stack::Count $members]
+            if {$inside <= $n} {
+                lappend out $node
+                incr n -$inside
+                continue
+            }
+            set part [::stack::Truncate $members $n]
+            incr n -[::stack::Count $part]
+            if {[llength $part] == 1} {
+                lappend out [lindex $part 0]
+            } elseif {[llength $part]} {
+                lappend out [::stack::Group $part]
+            }
+        } else {
+            lappend out $node
+            incr n -1
+        }
+    }
+    return $out
+}
+
 # ::stack::Label step
 #   How a step names itself in the strip, the dialog and the expression. A step
 #   is {filter-op options hack invert native}, so the search's kind is the first
@@ -683,7 +716,7 @@ proc ::stack::copyFilter {base filter} {
 #   entries for the whole chain. The levels of the steps being replaced are
 #   released here.
 proc ::stack::Eval {setId base {start 1} {w ""}} {
-    set stack [::searchsets::Stack $setId]
+    set stack [::searchsets::Chain $setId]
     set total [::stack::Count $stack]
     if {$total < 1} {
         set filter [sc_filter new $base]
@@ -810,7 +843,7 @@ proc ::stack::ReplayStart {setId newStack newTail} {
 #   not searched at all. `start` overrides where the replay begins (what taking
 #   a tail step off needs). Returns the evaluation position the replay started
 #   at, 0 when nothing changed.
-proc ::stack::ApplyEdits {setId newStack newTail {startArg ""}} {
+proc ::stack::ApplyEdits {setId newStack newTail {startArg ""} {store 1}} {
     if {$startArg eq ""} {
         set start [::stack::ReplayStart $setId $newStack $newTail]
     } else {
@@ -823,8 +856,12 @@ proc ::stack::ApplyEdits {setId newStack newTail {startArg ""}} {
     set newTotal [::stack::Count $newStack]
     # The set carries the edit from here on: the replay reads it from there,
     # and a Stop leaves the chain the reader asked for with the databases it
-    # managed to bring to it.
-    ::searchsets::SetStack $setId $newStack $newTail
+    # managed to bring to it. A walk replays a chain it is only showing, so it
+    # writes nothing back - and an edit is the end of walking.
+    if {$store} {
+        ::searchsets::SetStack $setId $newStack $newTail
+        ::searchsets::SetCursor $setId ""
+    }
 
     set newSources {}
     set w ""

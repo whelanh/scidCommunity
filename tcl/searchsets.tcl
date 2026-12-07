@@ -128,6 +128,43 @@ proc ::searchsets::Stack {id} {
     return $out
 }
 
+# ::searchsets::Cursor id
+#   How far down the chain the view is showing: the number of steps applied, or
+#   "" when the whole chain is. Walking the strip sets it; it never changes the
+#   chain, and an edit clears it.
+proc ::searchsets::Cursor {id} {
+    variable sets
+    if {![dict exists $sets $id]} { return "" }
+    set rec [dict get $sets $id]
+    if {[dict exists $rec cursor]} { return [dict get $rec cursor] }
+    return ""
+}
+
+# ::searchsets::SetCursor id n
+#   Says how much of the chain the view is showing. "" is the whole chain.
+proc ::searchsets::SetCursor {id n} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    if {$n eq ""} {
+        catch { dict unset sets $id cursor }
+    } else {
+        dict set sets $id cursor $n
+    }
+    return 1
+}
+
+# ::searchsets::Chain id
+#   The chain as the view is showing it: the whole stack, or the part of it the
+#   cursor has reached. Everything that evaluates or measures the view's result
+#   reads this, so walking the strip is a change of what is applied and not a
+#   change to what the chain is.
+proc ::searchsets::Chain {id} {
+    set stack [::searchsets::Stack $id]
+    set n [::searchsets::Cursor $id]
+    if {$n eq ""} { return $stack }
+    return [::stack::Truncate $stack $n]
+}
+
 # ::searchsets::Tail id
 #   What is applied to the whole chain: {invert} and/or {remove games}.
 proc ::searchsets::Tail {id} {

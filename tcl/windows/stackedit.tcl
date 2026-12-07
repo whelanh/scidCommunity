@@ -166,13 +166,48 @@ proc ::stackedit::Draw {d} {
     set ::stackedit::path_($d) [dict create]
     set ::stackedit::next_($d) 0
     set ::stackedit::leaves_($d) 0
-    set counts {}
-    catch { set counts [::merged::StripCounts $::stackedit::set_($d)] }
-    set ::stackedit::counts_($d) $counts
+    # The counts are not asked for here: counting reads a filter per database
+    # per step, and on a large database that is time the reader would spend
+    # waiting for a dialog that is already drawn. They arrive one at a time
+    # after this, and a redraw starts the queue over.
+    set ::stackedit::counts_($d) {}
+    set ::stackedit::leafItems_($d) {}
+    set ::stackedit::labels_($d) [dict create]
+    incr ::stackedit::gen_($d)
     ::stackedit::DrawNodes $d $tree {} $::stackedit::stack_($d) {}
     ::stackedit::DrawTail $d
     ::stackedit::DrawPreview $d
     ::stackedit::DrawFoot $d
+    set gen $::stackedit::gen_($d)
+    after idle [list ::stackedit::CountNext $d 1 $gen]
+    return
+}
+
+# ::stackedit::CountNext d leaf gen
+#   Counts what one step of the chain found and writes it on its row, then asks
+#   for the next: a dialog that waits for the whole chain to be counted is the
+#   dialog the reader is waiting to see, drawn twice.
+proc ::stackedit::CountNext {d leaf gen} {
+    if {![winfo exists $d]} { return }
+    if {![info exists ::stackedit::gen_($d)] || $::stackedit::gen_($d) != $gen} { return }
+    set items $::stackedit::leafItems_($d)
+    if {$leaf > [llength $items]} { return }
+    set id $::stackedit::set_($d)
+    set n ""
+    catch { set n [::merged::StepCount $id $leaf] }
+    if {$n ne ""} {
+        lappend ::stackedit::counts_($d) $n
+        set item [lindex $items [expr {$leaf - 1}]]
+        if {[dict exists $::stackedit::labels_($d) $item]} {
+            set label [dict get $::stackedit::labels_($d) $item]
+            if {[winfo exists $d.chain.tree] && [$d.chain.tree exists $item]} {
+                catch { $d.chain.tree item $item -text "$label  ($n)" }
+            }
+        }
+    } else {
+        lappend ::stackedit::counts_($d) ""
+    }
+    after idle [list ::stackedit::CountNext $d [expr {$leaf + 1}] $gen]
     return
 }
 
@@ -192,6 +227,10 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
             set label [::stack::Label [::stack::StepOf $node]]
             set mark ""
             if {[::stack::Inverted $node]} { set mark "\u00ac" }
+            # The row as it reads without its count, kept so the count can be
+            # written on it later without working the label out again.
+            lappend ::stackedit::leafItems_($d) $item
+            dict set ::stackedit::labels_($d) $item $label
             set count [lindex $::stackedit::counts_($d) \
                 [expr {$::stackedit::leaves_($d) - 1}]]
             if {$count ne ""} { append label "  ($count)" }

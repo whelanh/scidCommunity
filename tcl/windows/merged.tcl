@@ -66,16 +66,7 @@ proc ::merged::Retarget {w setId} {
     # A new result is where the column widths are measured from scratch.
     unset -nocomplain ::merged::over($w)
     ::merged::Sync $w 1
-    if {$activate} {
-        ::win::makeVisible $w
-    } else {
-        # Docked, the view is a tab that was inserted without being selected,
-        # so nothing has moved. Floating, a window that did not exist had to
-        # appear in front to appear at all: the window that asked gets the
-        # front back, once, and an existing view is not touched at all.
-        lassign [::win::isDocked $w] nb
-        if {$nb eq "" && $fresh} { ::win::presentBehind $w $requester }
-    }
+    ::win::makeVisible $w
     return $w
 }
 
@@ -217,12 +208,7 @@ proc ::merged::OpenBases {bases} {
 #   than opened twice. With `newView` the result is a list of its own even when
 #   it refines a set that has a view open: asking for a new filter is asking for
 #   the old result to stay where it is and the new one to show beside it.
-#   `activate` says whether the result takes the front. A search presents its
-#   result without taking the reader out of the window they searched from; the
-#   menu opens a view the way any window opens, in front. `requester` is the
-#   window that asked, which keeps the front when a new window has to come up
-#   in front of it first.
-proc ::merged::Present {setId {newView 0} {activate 1} {requester ""}} {
+proc ::merged::Present {setId {newView 0}} {
     if {[::searchsets::Get $setId] eq ""} { return "" }
     set w ""
     if {!$newView} { set w [::merged::WinFor $setId] }
@@ -238,28 +224,13 @@ proc ::merged::Present {setId {newView 0} {activate 1} {requester ""}} {
             if {$pw ne ""} { set w [::merged::Retarget $pw $setId] }
         }
     }
-    set fresh 0
-    if {$w eq ""} {
-        set ::merged::buildingActivate_ $activate
-        set w [::merged::Build $setId]
-        unset -nocomplain ::merged::buildingActivate_
-        set fresh 1
-    }
+    if {$w eq ""} { set w [::merged::Build $setId] }
     if {$w eq ""} { return "" }
     # A new result is where the column widths are measured from scratch: a drag
     # override was the reader's answer to the previous result, not to this one.
     unset -nocomplain ::merged::over($w)
     ::merged::Sync $w 1
-    if {$activate} {
-        ::win::makeVisible $w
-    } else {
-        # Docked, the view is a tab that was inserted without being selected,
-        # so nothing has moved. Floating, a window that did not exist had to
-        # appear in front to appear at all: the window that asked gets the
-        # front back, once, and an existing view is not touched at all.
-        lassign [::win::isDocked $w] nb
-        if {$nb eq "" && $fresh} { ::win::presentBehind $w $requester }
-    }
+    ::win::makeVisible $w
     return $w
 }
 
@@ -490,36 +461,48 @@ proc ::merged::ColorDistance {a b} {
 #   How many games the set held after each step, summed over its databases. A
 #   position whose filter cannot be read has no count, and its chip shows none.
 proc ::merged::StripCounts {id} {
-    set bases [::searchsets::Bases $id]
-    set total [::stack::Count [::searchsets::Stack $id]]
     set counts {}
+    set total [::stack::Count [::searchsets::Chain $id]]
     for {set i 1} {$i <= $total} {incr i} {
-        set sum 0
-        set known 1
-        foreach base $bases {
-            if {$i == $total} {
-                set filter ""
-                foreach src [::searchsets::Sources $id] {
-                    if {[lindex $src 0] == $base} { set filter [lindex $src 1] }
-                }
-            } else {
-                set filter [::stack::LevelFilter $base \
-                    [lindex [::searchsets::Levels $id $base] $i]]
-            }
-            if {$filter eq "" || [catch {sc_filter count $base $filter} n]} {
-                set known 0
-                break
-            }
-            incr sum $n
-        }
-        lappend counts [expr {$known ? $sum : ""}]
+        lappend counts [::merged::StepCount $id $i]
     }
     return $counts
 }
 
+# ::merged::StepCount id leaf
+#   How many games the chain has found after step `leaf`, in every database the
+#   view holds, or "" when that cannot be counted. Counting walks the level the
+#   step left behind, so it is as cheap as reading a filter - but on a large
+#   database it is not free, and the Edit stack dialog asks for one step at a
+#   time for that reason.
+proc ::merged::StepCount {id leaf} {
+    set bases [::searchsets::Bases $id]
+    set total [::stack::Count [::searchsets::Chain $id]]
+    set sum 0
+    foreach base $bases {
+        if {$leaf == $total} {
+            set filter ""
+            foreach src [::searchsets::Sources $id] {
+                if {[lindex $src 0] == $base} { set filter [lindex $src 1] }
+            }
+        } else {
+            set filter [::stack::LevelFilter $base \
+                [lindex [::searchsets::Levels $id $base] $leaf]]
+        }
+        if {$filter eq "" || [catch {sc_filter count $base $filter} n]} {
+            return ""
+        }
+        incr sum $n
+    }
+    return $sum
+}
+
 # ::merged::StripTokens id
 #   The strip as tokens, each {kind text leaf path count}:
-#     step <text> <leaf> <path> <count>   a search, clickable, with an x to drop it
+#     step <text> <leaf> <path> <count> <applied>
+#                                        a search, clickable, with an x to drop it;
+#                                        `applied` is 0 for a step the view has
+#                                        walked past, which is drawn muted
 #     op   <text> ""     <path> ""        the operator the step joins with
 #     paren <text> ""    ""     ""        a bracket
 #     sep  ""     ""     ""     ""
@@ -531,7 +514,8 @@ proc ::merged::StripTokens {id} {
     set tail [::searchsets::Tail $id]
     set counts [::merged::StripCounts $id]
     set ::merged::stripLeaf_($id) 0
-    set out [::merged::StripNodes $id $stack $counts]
+    set reached [::stack::Count [::searchsets::Chain $id]]
+    set out [::merged::StripNodes $id $stack $counts {} $reached]
     if {[llength $tail]} {
         lappend out [list sep "" "" "" ""]
     }
@@ -555,7 +539,7 @@ proc ::merged::StripTokens {id} {
 # ::merged::StripNodes id nodes counts ?prefix?
 #   The tokens of one node list. A step's operator is drawn before it unless it
 #   starts its list; a group's is its first member's, drawn before the bracket.
-proc ::merged::StripNodes {id nodes counts {prefix {}}} {
+proc ::merged::StripNodes {id nodes counts {prefix {}} {reached -1}} {
     set out {}
     set i 0
     foreach node $nodes {
@@ -567,7 +551,7 @@ proc ::merged::StripNodes {id nodes counts {prefix {}}} {
             }
             lappend out [list paren "(" "" "" ""]
             lappend out {*}[::merged::StripNodes $id \
-                [::stack::Members $node] $counts $path]
+                [::stack::Members $node] $counts $path $reached]
             lappend out [list paren ")" "" "" ""]
         } else {
             if {!$first} {
@@ -578,7 +562,8 @@ proc ::merged::StripNodes {id nodes counts {prefix {}}} {
             set count [lindex $counts [expr {$leaf - 1}]]
             set text [::stack::Label [::stack::StepOf $node]]
             if {[::stack::Inverted $node]} { set text "\u00ac $text" }
-            lappend out [list step $text $leaf $path $count]
+            set applied [expr {$reached < 0 || $leaf <= $reached}]
+            lappend out [list step $text $leaf $path $count $applied]
         }
         incr i
     }
@@ -607,6 +592,49 @@ proc ::merged::StripToggleOp {win path} {
     set op [expr {$op eq "or" ? "and" : "or"}]
     ::merged::StripEdit $win [::stack::Replace $stack $path \
         [::stack::WithOp $node $op]] [::searchsets::Tail $id]
+}
+
+# ::merged::StripWalk win leaf
+#   Walks the chain to a point: the view shows the result of the first `leaf`
+#   searches, and the ones after it stay in the chain, drawn muted. Nothing is
+#   deleted - clicking the last step applies the whole chain again - so the
+#   strip can be walked back and forth to see what each step did.
+proc ::merged::StripWalk {win leaf} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set stack [::searchsets::Stack $id]
+    set tail [::searchsets::Tail $id]
+    set total [::stack::Count $stack]
+    if {$total < 1} { return }
+    set cur [::searchsets::Cursor $id]
+    set now [expr {$cur eq "" ? $total : $cur}]
+    if {$leaf >= $total} {
+        if {$cur eq ""} { return }
+        # The whole chain again: the steps that were walked past are run once
+        # more, from the first of them.
+        ::searchsets::SetCursor $id ""
+        set start [expr {$now + 1}]
+    } else {
+        if {$leaf == $now} { return }
+        ::searchsets::SetCursor $id $leaf
+        # Going down costs nothing: the level the walk stops at is still live
+        # and the ones above it are released. Coming back up runs the steps
+        # that were walked past.
+        set start [expr {$now + 1}]
+    }
+    set short [::searchsets::Chain $id]
+    if {[catch {::stack::ApplyEdits $id $short $tail $start 0} msg opts]} {
+        if {[dict exists $opts -errorcode] &&
+            [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
+            ::merged::DrawStrip $win
+            return
+        }
+        ERROR::MessageBox $msg
+    }
+    ::notify::SearchSetsChanged
+    ::merged::Sync $win
+    ::merged::DrawStrip $win
+    return
 }
 
 # ::merged::StripDropStep win path
@@ -646,6 +674,8 @@ proc ::merged::StripEdit {win stack tail} {
         }
         ERROR::MessageBox $msg
     }
+    ::notify::SearchSetsChanged
+    ::merged::Sync $win
     ::merged::DrawStrip $win
     return
 }
@@ -731,7 +761,8 @@ proc ::merged::DrawStripNow {win} {
     foreach token $tokens {
         incr i
         if {$i <= $lead} { continue }
-        lassign $token kind text leaf path count
+        lassign $token kind text leaf path count applied
+        if {$applied eq ""} { set applied 1 }
         if {$kind eq "sep"} {
             $cv create line $x $top $x $bottom -fill $edge -width 1
             incr x 10
@@ -756,19 +787,22 @@ proc ::merged::DrawStripNow {win} {
             incr x [expr {$tw + 8 + 6}]
             continue
         }
-        # A step or a whole-chain step: a chip, and an x of its own.
+        # A step or a whole-chain step: a chip, and an x of its own. A step the
+        # view has walked past is drawn muted and carries no count: it is part
+        # of the chain and is not part of the result.
         set ctext $text
         set tw [font measure $font $ctext]
         set cw 0
-        set hasCount [expr {$kind eq "step" && $count ne ""}]
+        set hasCount [expr {$kind eq "step" && $count ne "" && $applied}]
         if {$hasCount} { set cw [font measure $small [::utils::thousands $count 100000]] }
         set width [expr {$tw + 14 + 16}]
         if {$hasCount} { set width [expr {$width + 6 + $cw}] }
         set tag "c$i"
         ::merged::StripRound $cv $x $top [expr {$x + $width}] $bottom 5 \
             -fill $chipBg -outline $edge -tags [list $tag chip]
+        set ink [expr {$applied ? $fg : $mute}]
         $cv create text [expr {$x + 7}] $mid -text $ctext -anchor w \
-            -font $font -fill $fg -tags [list $tag chip]
+            -font $font -fill $ink -tags [list $tag chip]
         if {$hasCount} {
             $cv create text [expr {$x + 7 + $tw + 6}] $mid \
                 -text [::utils::thousands $count 100000] -anchor w \
@@ -777,7 +811,11 @@ proc ::merged::DrawStripNow {win} {
         set xm [expr {$x + $width - 12}]
         $cv create text $xm $mid -text "\u00d7" -anchor c -font $small \
             -fill $mute -tags [list ${tag}x x]
-        $cv bind $tag <Button-1> [list ::merged::StripAct $win open {}]
+        if {$kind eq "step"} {
+            $cv bind $tag <Button-1> [list ::merged::StripAct $win walk $leaf]
+        } else {
+            $cv bind $tag <Button-1> [list ::merged::StripAct $win open {}]
+        }
         $cv bind $tag <Enter> [list $cv configure -cursor hand2]
         $cv bind $tag <Leave> [list $cv configure -cursor ""]
         if {$kind eq "step"} {
@@ -800,6 +838,7 @@ proc ::merged::DrawStripNow {win} {
 proc ::merged::StripAct {win action arg} {
     switch -- $action {
         open     { ::merged::EditStack $win }
+        walk     { ::merged::StripWalk $win $arg }
         op       { ::merged::StripToggleOp $win $arg }
         dropstep { ::merged::StripDropStep $win $arg }
         droptail { ::merged::StripDropTail $win $arg }
@@ -842,7 +881,13 @@ proc ::merged::FitStrip {win} {
     set strip $win.strip
     if {![winfo exists $strip.rows]} { return }
     set tokens $::merged::strip($win)
-    if {![llength $tokens]} { return }
+    if {![llength $tokens]} {
+        # An empty chain draws nothing, and the line that was there goes with
+        # it: leaving the last drawing up would leave chips for searches that
+        # are no longer in the chain.
+        ::merged::DrawStripNow $win
+        return
+    }
     set font [::merged::StripFont $strip]
     set small [::merged::StripSized ::mergedStripSmall $font -1]
     set widths [::merged::StripWidths $tokens $font $small]
@@ -907,11 +952,7 @@ proc ::merged::Build {key} {
     }
     if {[winfo exists $w]} { destroy $w }
 
-    set activate 1
-    if {[info exists ::merged::buildingActivate_]} {
-        set activate $::merged::buildingActivate_
-    }
-    ::win::createWindow $w [::tr MergedListTitle] 800x400 $activate
+    ::win::createWindow $w [::tr MergedListTitle] 800x400
 
     # One row over the games: the databases the list holds, the chain that
     # made it, and the way into the chain. The row is always there - the

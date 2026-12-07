@@ -63,6 +63,10 @@ set setId [::searchsets::Create [list [list $db $fnew]]]
 #   A press and a release where the reader points. Item bindings on a canvas
 #   are dispatched from these, exactly as from a real pointer.
 proc click {w x y} {
+    # A pointer moves before it presses, and the move is what tells the canvas
+    # which item is under it: after a redraw the item it last knew is gone, and
+    # a press with no move before it is dispatched to nothing.
+    event generate $w <Motion> -x $x -y $y
     event generate $w <Button-1> -x $x -y $y
     event generate $w <ButtonRelease-1> -x $x -y $y
     update
@@ -93,6 +97,58 @@ check "a click on the x drops that step" \
 ::stack::ApplyEdits $setId [list $stepA $stepB] {} 1
 ::merged::DrawStrip $win
 update
+
+puts "\n== a chip walks the chain without editing it =="
+# Clicking a search on the line shows the result up to that search: the ones
+# after it stay in the chain, drawn muted, and clicking the last one applies
+# them again. Nothing is deleted, so the strip is a way to look at what each
+# search did.
+proc total {setId} {
+    set n 0
+    foreach src [::searchsets::Sources $setId] {
+        lassign $src base filter
+        incr n [sc_filter count $base $filter]
+    }
+    return $n
+}
+set stack [::searchsets::Stack $setId]
+set total [::stack::Count $stack]
+set afterBoth [total $setId]
+set chip1 ""
+set i 0
+foreach t $::merged::strip($win) {
+    incr i
+    if {[lindex $t 0] eq "step" && [lindex $t 2] == 1} { set chip1 "c$i" }
+}
+check "the first step has a chip to click" [expr {$chip1 ne ""}]
+lassign [$cv bbox [lindex [$cv find withtag $chip1] 0]] bx1 by1 bx2 by2
+click $cv [expr {($bx1 + $bx2) / 2}] [expr {($by1 + $by2) / 2}]
+check "the chain is what it was: a walk is not an edit" \
+    [expr {[llength [::searchsets::Stack $setId]] == $total}]
+check "the view is showing the first step alone" \
+    [expr {[::searchsets::Cursor $setId] eq "1"}]
+check "and its result is what that step alone found" \
+    [expr {[total $setId] == [lindex [::merged::StripCounts $setId] 0]}]
+set muted 0
+foreach t $::merged::strip($win) {
+    if {[lindex $t 0] eq "step" && ![lindex $t 5]} { incr muted }
+}
+check "the steps after it are drawn as not applied" [expr {$muted == $total - 1}]
+# Clicking the last step applies the whole chain again.
+set last ""
+set i 0
+foreach t $::merged::strip($win) {
+    incr i
+    if {[lindex $t 0] eq "step" && [lindex $t 2] == $total} { set last "c$i" }
+}
+lassign [$cv bbox [lindex [$cv find withtag $last] 0]] bx1 by1 bx2 by2
+click $cv [expr {($bx1 + $bx2) / 2}] [expr {($by1 + $by2) / 2}]
+check "the whole chain is applied again" \
+    [expr {[::searchsets::Cursor $setId] eq ""}]
+check "and the result is the one it had" \
+    [expr {[total $setId] == $afterBoth}]
+check "with the chain still whole" \
+    [expr {[llength [::searchsets::Stack $setId]] == $total}]
 
 puts "\n== an operator on the line flips where it is drawn =="
 set opTag ""
@@ -171,17 +227,19 @@ if {[info exists ::merged::strip($win)]} {
     }
 }
 check "and the line has no chip left" [expr {$chips == 0}]
+# What is drawn goes with it: a chip left on the line is a search the reader
+# can click that is no longer in the chain.
+check "and nothing is left drawn on the line" \
+    [expr {[llength [$cv find all]] == 0}]
 
-puts "\n== a result is presented, not imposed =="
-# The window a search runs in keeps the front: the view it makes is inserted
-# without being selected, and nothing raises. The menu's own view is a window
-# like any other and comes forward.
+puts "\n== presenting a result takes the front =="
+# A view is what the reader asked for: presenting one comes forward, docked or
+# floating, and the search window that asked is closed rather than left in front
+# of the list (see search_sets_app, which runs the dialog itself).
 set ::raises {}
 rename ::win::makeVisible ::win::makeVisible_real
 proc ::win::makeVisible {w} { lappend ::raises $w; ::win::makeVisible_real $w }
 
-# Docked is the default the app ships with, and the case the tab assertion
-# needs: a view inserted as a tab must not become the selected one.
 set ::windowsDock 1
 set f2 [sc_filter new $db]
 sc_filter copy $db $f2 dbfilter
@@ -190,18 +248,18 @@ set quietSet [::searchsets::Create [list [list $db $f2]]]
 ::searchsets::SetTail $quietSet {}
 ::stack::ApplyEdits $quietSet [list $stepA] {} 1
 set ::raises {}
-set wq [::merged::Present $quietSet 0 0]
+set wq [::merged::Present $quietSet 0]
 update
-check "a presented view raises nothing" [expr {[llength $::raises] == 0}]
+check "a presented view comes forward" [expr {[llength $::raises] == 1}]
 lassign [::win::isDocked $wq] qnb qtop
 if {$qnb ne ""} {
-    check "and its tab is not the selected one" \
-        [expr {![string equal [$qnb select] $qtop]}]
+    check "and its tab is the selected one" \
+        [expr {[string equal [$qnb select] $qtop]}]
 }
-set ::raises {}
-::merged::Present $quietSet 0 1
+::merged::Present $quietSet 0
 update
-check "the menu path brings it forward" [expr {[llength $::raises] == 1}]
+check "presenting the same view again raises it once more" \
+    [expr {[llength $::raises] == 2}]
 set ::windowsDock 0
 
 rename ::win::makeVisible {}

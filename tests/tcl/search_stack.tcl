@@ -302,5 +302,25 @@ check "and the result filter is the database, not the last result" \
     [sc_filter count $db [lindex $src 1]] 5
 ::searchsets::Close $s0
 
+puts "\n== the chain can be read as far as a point =="
+# What the strip walks: the first n searches of a chain, with the structure kept
+# so the part that is shown evaluates the way the whole chain would up to there.
+set two [list [stepNode "" $SA] [stepNode and $SC]]
+check "one step of two is that step" \
+    [::stack::Count [::stack::Truncate $two 1]] 1
+check "two steps of two is both of them" \
+    [::stack::Truncate $two 2] $two
+check "and none of none is an empty chain" \
+    [::stack::Truncate $two 0] {}
+set grp [list [::stack::Group [list [stepNode "" $SA] [stepNode and $SC]]] \
+    [stepNode or $SD]]
+set part [::stack::Truncate $grp 1]
+check "a group the cut runs through keeps the members it reached" \
+    [::stack::Count $part] 1
+check "and a group left with one member is that member" \
+    [::stack::IsStep [lindex $part 0]] 1
+check "the cut past the group is the whole group and what follows" \
+    [expr {[llength [::stack::Truncate $grp 3]] == 2}] 1
+
 puts "\n$::checks checks, 0 failures"
 exit 0

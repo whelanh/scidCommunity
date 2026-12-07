@@ -4,6 +4,11 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl start.tcl]
 # Startup opens these on the first event loop iteration. Use only the test bases.
 set ::autoLoadBases {}
+# A search window closes itself once it has presented a result, which is pinned
+# in search_sets_app and in search_stack_clicks. This harness drives one search
+# after another through the same window, so its windows stay open.
+proc ::search::closeWhenDone_ {w} { return }
+
 
 set ::checks 0
 proc check {label got expected} {

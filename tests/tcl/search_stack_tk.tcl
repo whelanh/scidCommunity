@@ -235,6 +235,10 @@ puts "\n== the strip is a control surface: operators flip and chips drop =="
 # here, not performed.
 rename ::stack::ApplyEdits ::stack::ApplyEdits_real
 proc ::stack::ApplyEdits {args} { set ::applied $args; return 1 }
+# The list itself is drawn from the databases' filters, which this harness does
+# not have; it is the model hand-off above that is under test.
+rename ::merged::Sync ::merged::Sync_real
+proc ::merged::Sync {args} { return }
 set ::applied ""
 dict set ::merged::views $setId .w
 set before2 [::searchsets::Stack $setId]
@@ -274,9 +278,14 @@ check "the x carries its own action" \
     [expr {[string first "dropstep" $bindScript] >= 0}] 1
 check "and it names the step it drops" \
     [expr {[string first [lindex $chipPath 0] $bindScript] >= 0}] 1
+# A chip walks the chain to itself instead of opening the dialog: the dialog is
+# behind the Edit stack button, and a click on the line is a way to look at what
+# each search did without leaving the list.
 set chipBind [$cv bind c1 <Button-1>]
-check "a chip opens the chain" \
-    [expr {[string first "open" $chipBind] >= 0}] 1
+check "a chip walks the chain to itself" \
+    [expr {[string first "walk" $chipBind] >= 0}] 1
+check "the Edit stack button is what opens the dialog" \
+    [expr {[llength [info commands ::merged::EditStack]] == 1}] 1
 # What a press on them runs is proved with a real window, where a generated
 # click reaches the item under the pointer: tests/tcl/search_stack_clicks.tcl.
 ::merged::StripDropStep .w $chipPath
@@ -347,6 +356,8 @@ checkEq "the edit was applied to the set" [lindex $::applied 0] $setId
 check "and the dialog closed" [expr {![winfo exists $d]}] 1
 rename ::stack::ApplyEdits {}
 rename ::stack::ApplyEdits_real ::stack::ApplyEdits
+rename ::merged::Sync {}
+rename ::merged::Sync_real ::merged::Sync
 
 destroy .w
 puts "\n$::checks checks, $::fails failures"

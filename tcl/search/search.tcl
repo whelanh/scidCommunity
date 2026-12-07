@@ -407,6 +407,7 @@ proc ::search::runAll_ {w optionsCmd args} {
   if {$src_filter eq ""} { set src_filter dbfilter }
   lassign [eval $optionsCmd] options ignore_color_hack
   set report {}
+  set presented 0
 
   # Nothing resolved: every database in the target failed to open. There is no
   # handle to search, and the failures are named below - an empty handle would
@@ -498,7 +499,10 @@ proc ::search::runAll_ {w optionsCmd args} {
       # result is stored, not whether it is shown: gating the view on it is what
       # left the merged list frozen for every CQL search (which passes -temp 1)
       # while a Material refinement moved it.
-      if {$newSet ne ""} { ::search::presentSet_ $w $newSet $o(-newFilter) }
+      if {$newSet ne ""} {
+        ::search::presentSet_ $w $newSet $o(-newFilter)
+        set presented 1
+      }
     } else {
       set dbase [lindex $databases 0]
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
@@ -506,6 +510,7 @@ proc ::search::runAll_ {w optionsCmd args} {
           $ignore_color_hack $o(-invert) $searchNew $o(-nativeOp)] \
           dest err res code
       if {$err} { ::search::report_ $w $res $code $o(-quiet) }
+      if {!$err} { set presented 1 }
       if {$err && $o(-temp) && $dest ne ""} {
         # A search that must not leave a partial result drops its filter,
         # leaving the database's filter exactly as it was.
@@ -546,6 +551,11 @@ proc ::search::runAll_ {w optionsCmd args} {
       # opens behind it: a search window that drops to the back of the pile after
       # every run is one the user has to dig out again.
       ::search::progress_ $w hide
+      # A search that produced a result has done its job: the window closes and
+      # the reader is left with what was found, docked or floating, instead of
+      # with a dialog to move off the list it is sitting on. A search that
+      # failed keeps its window, because what has to change is in it.
+      if {$presented} { after idle [list ::search::closeWhenDone_ $w] }
       # A single-database result is announced with ::notify::filter, which the
       # windows already listen to; only the all-databases label needs rewriting
       # here, because no one database's notification describes it.
@@ -616,6 +626,16 @@ proc ::search::targetSet_ {w} {
   return $id
 }
 
+# ::search::closeWhenDone_ w
+#   A search window that has just presented a result closes itself, and its
+#   result is what the reader is left looking at. Run from an idle callback:
+#   the dialog is executing its own search when the decision is made.
+proc ::search::closeWhenDone_ {w} {
+  if {![winfo exists $w]} { return }
+  catch { ::win::closeWindow $w }
+  return
+}
+
 # ::search::presentSet_ w setId
 #   A search that produced a set presents it, and adopts it: the set becomes the
 #   window's target, so the next search refines it rather than starting over
@@ -627,9 +647,10 @@ proc ::search::presentSet_ {w setId {newView 0}} {
   if {$setId eq ""} { return }
   ::search::adoptSet_ $w $setId
   if {$::merged::openOnMultiSearch} {
-    # The result is presented, not imposed: the window the reader searched from
-    # keeps the front, and the view is there when they look at it.
-    ::merged::Present $setId $newView 0 $w
+    # The result takes the front: the search window is done with its job and
+    # closes itself once the run has finished, so the reader lands on the list
+    # they asked for instead of on a dialog over a window that is behind it.
+    ::merged::Present $setId $newView
     # A set is named by the view it is shown in, and the view takes its number as
     # it opens: say what the target is again, now that it has one.
     if {[winfo exists $w.refdb.summary]} {
