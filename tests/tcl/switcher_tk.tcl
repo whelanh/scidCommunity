@@ -139,6 +139,26 @@ check "every tile has a widget" \
 puts "\n== a closed database is named and drawn as itself =="
 # The tile reads the name, the icon and the format out of the file, so a
 # database that is not open is not just its file name.
+# The first listing must not wait for the files: a closed database answers with
+# its file name until the background read has been through it.
+set first [lindex [lmap t [::windows::switcher::Tiles] {
+    if {[dict get $t kind] ne "closed"} continue
+    set t
+}] 0]
+checkEq "a closed tile is drawn at once, from its file name" [dict get $first name] "folderbase"
+check "and its read is queued" [expr {[llength $::windows::switcher::pendingInfo] > 0}] 1
+# Let the queue empty: each read is one turn of the event loop.
+set ::drained 0
+after 5000 {set ::drained timeout}
+proc ::drainCheck {} {
+    if {[llength $::windows::switcher::pendingInfo] || $::windows::switcher::pendingAfter ne ""} {
+        after 20 ::drainCheck
+    } else { set ::drained 1 }
+}
+::drainCheck
+vwait ::drained
+check "the queue empties" [expr {$::drained eq "1"}] 1
+update
 set closedTiles {}
 foreach t [::windows::switcher::Tiles] {
     if {[dict get $t kind] eq "closed"} { lappend closedTiles $t }
@@ -152,6 +172,22 @@ foreach t $closedTiles { if {[dict get $t format] eq "PGN"} { set pgnTile $t } }
 checkEq "a PGN is named after its file" [dict get $pgnTile name] "other"
 checkEq "and takes the PGN icon when none was assigned" \
     [::windows::switcher::TileIcon $pgnTile] 3
+
+# A database that changes on disk is re-read, but its card keeps the name it had
+# until then instead of dropping back to the file name.
+set fh [open [file join $::basesDir folderbase.si5] w]
+puts $fh changed
+close $fh
+set changed ""
+foreach t [::windows::switcher::Tiles] {
+    if {[dict get $t kind] eq "closed" && [dict get $t format] eq "SI5"} { set changed $t }
+}
+checkEq "a changed file keeps its name while it is re-read" [dict get $changed name] "Folder base"
+check "and is queued to be read again" [expr {[llength $::windows::switcher::pendingInfo] > 0}] 1
+set ::drained 0
+::drainCheck
+vwait ::drained
+update
 
 puts "\n== a name is cut to the tile, not spilled =="
 set long ""

@@ -736,13 +736,20 @@ proc ::windows::switcher::FormatOf {path} {
   return ""
 }
 
-# ::windows::switcher::ClosedInfo path
+# ::windows::switcher::ClosedInfo path {lazy 0}
 #   What a database says about itself before it is opened: its own name, its
 #   game count and the icon it was given. Read once per file version, because a
 #   .si5 keeps its description at the end of the namebase and finding it walks
-#   the whole file.
-proc ::windows::switcher::ClosedInfo {path} {
+#   the whole file - seconds for a large database, so the window must not wait
+#   for it.
+#
+#   With lazy set, a database not read yet answers at once with a placeholder
+#   (its file name, no count, the format's default icon) and is queued to be
+#   read in the background; LoadPending then redraws the window as the real
+#   answers arrive.
+proc ::windows::switcher::ClosedInfo {path {lazy 0}} {
   variable closedInfo
+  variable pendingInfo
   set stamp ""
   catch { set stamp "[file mtime $path] [file size $path]" }
   # A .si5 keeps its description and icon in the sibling namebase, which can
@@ -756,6 +763,18 @@ proc ::windows::switcher::ClosedInfo {path} {
   }
   set info [dict create stamp $stamp \
     name [file rootname [file tail $path]] games -1 icon -1]
+  if {$lazy} {
+    # A file that changed keeps what it said last time until it is re-read, so
+    # the card does not flicker back to its file name.
+    if {[info exists closedInfo($path)]} {
+      set info [dict merge $closedInfo($path) [dict create stamp $stamp]]
+    }
+    if {[lsearch -exact $pendingInfo $path] < 0} {
+      lappend pendingInfo $path
+      ::windows::switcher::SchedulePending
+    }
+    return $info
+  }
   if {![catch {sc_base describe $path} described] && [llength $described] >= 3} {
     if {[lindex $described 2] ne ""} { dict set info name [lindex $described 2] }
     dict set info games [lindex $described 1]
@@ -763,6 +782,41 @@ proc ::windows::switcher::ClosedInfo {path} {
   }
   set closedInfo($path) $info
   return $info
+}
+
+set ::windows::switcher::pendingInfo {}
+set ::windows::switcher::pendingAfter ""
+set ::windows::switcher::pendingRedraw 0
+
+proc ::windows::switcher::SchedulePending {} {
+  variable pendingAfter
+  if {$pendingAfter eq ""} {
+    set pendingAfter [after 20 ::windows::switcher::LoadPending]
+  }
+}
+
+# ::windows::switcher::LoadPending
+#   Reads one queued database per turn of the event loop, so the window stays
+#   responsive while a folder of large databases is described. The cards are
+#   redrawn at most every 250 ms, and once more when the queue is empty.
+proc ::windows::switcher::LoadPending {} {
+  variable pendingInfo
+  variable pendingAfter
+  variable pendingRedraw
+  set pendingAfter ""
+  if {![llength $::windows::switcher::wins]} {
+    set pendingInfo {}
+    return
+  }
+  set path [lindex $pendingInfo 0]
+  set pendingInfo [lrange $pendingInfo 1 end]
+  if {$path ne "" && [file exists $path]} { ::windows::switcher::ClosedInfo $path }
+  set now [clock milliseconds]
+  if {![llength $pendingInfo] || $now - $pendingRedraw >= 250} {
+    set pendingRedraw $now
+    ::windows::switcher::Refresh
+  }
+  if {[llength $pendingInfo]} { ::windows::switcher::SchedulePending }
 }
 
 # ::windows::switcher::OpenName base
@@ -795,7 +849,7 @@ proc ::windows::switcher::Tiles {} {
   set i 0
   foreach path [::dbselect::Scan [::dbselect::BasesDir]] {
     if {[::dbselect::IsOpen $path]} { continue }
-    set info [::windows::switcher::ClosedInfo $path]
+    set info [::windows::switcher::ClosedInfo $path 1]
     lappend tiles [dict create id [expr {$closedBase + $i}] kind closed base 0 \
       path $path name [dict get $info name] \
       format [::windows::switcher::FormatOf $path] \
