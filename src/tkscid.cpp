@@ -27,6 +27,7 @@
 #include "cql/cql_pgnparse_adapter.h"
 #include "crosstab.h"
 #include "cloudfetch.h"
+#include "httppost.h"
 #include "dbasepool.h"
 #include "dstring.h"
 #include "engine.h"
@@ -11109,6 +11110,270 @@ int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
                                           std::string(argv[2])});
   }
   cloudEvalWake.notify_one();
+  Tcl_ResetResult(ti);
+  return TCL_OK;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_httpPost:
+//    POSTs a body to a URL away from the Tcl thread.
+//
+//      sc_httpPost <url> <headers> <body> <callback> ?<timeout-seconds>?
+//
+//    Returns at once. One worker thread runs the request and queues a Tcl
+//    event; on the Tcl thread that event evaluates <callback> with the HTTP
+//    status and the response body appended as its last two words. <callback>
+//    is a proper Tcl list. <headers> is a list of "Name: value" strings, and
+//    may be empty.
+//
+//    The status is the server's own, so a 401 or a 404 reaches the caller with
+//    the endpoint's message in the body: that message is what the user has to
+//    see. 0 means no response at all, and the body then carries the transport's
+//    reason when the last-resort curl process has one.
+//
+//    The transports, in order: libcurl when it is part of the build, then the
+//    platform's own client (WinHTTP on Windows), then a curl process. curl is
+//    the last resort and the only one that starts a process.
+//
+//    Why a thread and not Tcl's http package: the shipped Tcl has no TLS
+//    module, so an https request cannot be made from Tcl at all.
+//
+//    One worker, and a queue that keeps every job: unlike the cloud-eval fetch,
+//    whose only-newest rule is about a reader stepping through positions, every
+//    POST here is an answer someone is waiting for. Dropping one would be a
+//    question that never reports back.
+namespace {
+
+struct HttpPostJob {
+  std::string url;
+  std::vector<std::string> headers;
+  std::string body;
+  long timeoutSeconds;
+  std::string callback;
+};
+
+// Tcl frees the event itself when its proc returns 1, so the struct is plain
+// old data: std::string members would never see their destructors and the
+// double free corrupted the Tcl allocator.
+struct HttpPostEvent {
+  Tcl_Event ev;  // must stay first: Tcl casts the pointer back to Tcl_Event
+  char *callback;
+  char *body;
+  long status;
+};
+
+std::mutex httpPostMutex;
+std::condition_variable httpPostWake;
+std::deque<HttpPostJob> httpPostQueue;
+bool httpPostStop = false;
+bool httpPostStarted = false;
+Tcl_ThreadId httpPostThread = nullptr;
+Tcl_Interp *httpPostInterp = nullptr;
+std::atomic<bool> httpPostStopping{false};
+
+void httpPostExit(void *) {
+  {
+    // Under the mutex so the worker's stop check and its Tcl post (below)
+    // cannot straddle the start of shutdown.
+    std::lock_guard<std::mutex> lock(httpPostMutex);
+    httpPostStopping = true;
+    httpPostStop = true;
+  }
+  httpPostWake.notify_all();
+}
+
+int httpPostEventProc(Tcl_Event *evPtr, int) {
+  HttpPostEvent *ev = reinterpret_cast<HttpPostEvent *>(evPtr);
+  if (!httpPostStopping && httpPostInterp != nullptr) {
+    Tcl_Obj *cmd = Tcl_NewStringObj(ev->callback, -1);
+    Tcl_IncrRefCount(cmd);
+    // Tcl_ListObjAppendElement takes its own reference on each element. The
+    // status goes first, then the body: a caller that only wants to know
+    // whether anything came back reads one integer.
+    Tcl_ListObjAppendElement(nullptr, cmd, Tcl_NewLongObj(ev->status));
+    Tcl_ListObjAppendElement(nullptr, cmd, Tcl_NewStringObj(ev->body, -1));
+    Tcl_EvalObjEx(httpPostInterp, cmd, TCL_EVAL_GLOBAL);
+    Tcl_DecrRefCount(cmd);
+    // The callback reports its own errors; do not leave one in the result.
+    Tcl_ResetResult(httpPostInterp);
+  }
+  Tcl_Free(ev->callback);
+  Tcl_Free(ev->body);
+  return 1;  // Tcl frees the event struct
+}
+
+#if defined(SCID_HAVE_CURL)
+namespace {
+size_t httpPostWrite(char *data, size_t size, size_t count, void *userdata) {
+  static_cast<std::string *>(userdata)->append(data, size * count);
+  return size * count;
+}
+}  // namespace
+
+// libcurl is the one implementation that behaves the same on every platform the
+// app is built for, and it is the fastest of the options: one library call, no
+// process, connection setup in C, and the TLS backend is the platform's own
+// (schannel / OpenSSL / Secure Transport) by virtue of how libcurl was built.
+HttpPostReply httpPostFetch(const HttpPostJob &job) {
+  HttpPostReply reply;
+  CURL *handle = curl_easy_init();
+  if (handle == nullptr) {
+    return reply;
+  }
+  curl_slist *list = nullptr;
+  for (const std::string &header : job.headers) {
+    list = curl_slist_append(list, header.c_str());
+  }
+  curl_easy_setopt(handle, CURLOPT_URL, job.url.c_str());
+  curl_easy_setopt(handle, CURLOPT_POST, 1L);
+  // COPYPOSTFIELDS, not POSTFIELDS: the latter keeps the caller's pointer, and
+  // a body with a NUL in it would be cut at the NUL by the size-less form.
+  curl_easy_setopt(handle, CURLOPT_POSTFIELDSIZE, static_cast<long>(job.body.size()));
+  curl_easy_setopt(handle, CURLOPT_COPYPOSTFIELDS, job.body.data());
+  if (list != nullptr) {
+    curl_easy_setopt(handle, CURLOPT_HTTPHEADER, list);
+  }
+  curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, httpPostWrite);
+  curl_easy_setopt(handle, CURLOPT_WRITEDATA, &reply.body);
+  curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 15L);
+  curl_easy_setopt(handle, CURLOPT_TIMEOUT, job.timeoutSeconds);
+  curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 1L);
+  // A base typed without its https answers 301, and without this the request
+  // arrives as a GET with no body.
+  curl_easy_setopt(handle, CURLOPT_POSTREDIR, CURL_REDIR_POST_ALL);
+  curl_easy_setopt(handle, CURLOPT_MAXREDIRS, 5L);
+  curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");  // ask for gzip
+  curl_easy_setopt(handle, CURLOPT_USERAGENT, "scidCommunity");
+#if LIBCURL_VERSION_NUM >= 0x075500
+  // A redirect must not downgrade an encrypted request: the body is resent,
+  // and the default follows https -> http. An http URL keeps the default, so a
+  // LAN server that redirects within http still works.
+  if (job.url.rfind("https://", 0) == 0) {
+    curl_easy_setopt(handle, CURLOPT_REDIR_PROTOCOLS_STR, "https");
+  }
+#endif
+  const CURLcode result = curl_easy_perform(handle);
+  if (result == CURLE_OK) {
+    long status = 0;
+    curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status);
+    reply.status = status;
+  } else {
+    // No response was read: do not hand the caller a half-received document.
+    reply.body.clear();
+  }
+  if (list != nullptr) {
+    curl_slist_free_all(list);
+  }
+  curl_easy_cleanup(handle);
+  return reply;
+}
+#else
+// No libcurl in this build: the platform's own client, in httppost_*.cpp.
+HttpPostReply httpPostFetch(const HttpPostJob &job) {
+  return httpPostPlatform(job.url, job.headers, job.body, job.timeoutSeconds);
+}
+#endif
+
+Tcl_ThreadCreateType httpPostLoop(ClientData) {
+  for (;;) {
+    HttpPostJob job;
+    {
+      std::unique_lock<std::mutex> lock(httpPostMutex);
+      httpPostWake.wait(
+          lock, [] { return httpPostStop || !httpPostQueue.empty(); });
+      if (httpPostQueue.empty()) {
+        if (httpPostStop) {
+          break;
+        }
+        continue;
+      }
+      job = std::move(httpPostQueue.front());
+      httpPostQueue.pop_front();
+    }
+
+    const HttpPostReply reply = httpPostFetch(job);
+    // Tcl_Alloc returns char* in 8.6 and void* in 9.0.
+    void *raw = Tcl_Alloc(sizeof(HttpPostEvent));
+    HttpPostEvent *ev = static_cast<HttpPostEvent *>(raw);
+    ev->ev.proc = httpPostEventProc;
+    ev->ev.nextPtr = nullptr;
+    ev->status = reply.status;
+    ev->body = static_cast<char *>(Tcl_Alloc(reply.body.size() + 1));
+    std::memcpy(ev->body, reply.body.c_str(), reply.body.size() + 1);
+    ev->callback = static_cast<char *>(Tcl_Alloc(job.callback.size() + 1));
+    std::memcpy(ev->callback, job.callback.c_str(), job.callback.size() + 1);
+    {
+      std::lock_guard<std::mutex> lock(httpPostMutex);
+      if (httpPostStopping) {
+        Tcl_Free(ev->body);
+        Tcl_Free(ev->callback);
+        Tcl_Free(reinterpret_cast<char *>(ev));
+        break;
+      }
+      Tcl_ThreadQueueEvent(httpPostThread, &ev->ev, TCL_QUEUE_TAIL);
+      Tcl_ThreadAlert(httpPostThread);
+    }
+  }
+  TCL_THREAD_CREATE_RETURN;
+}
+
+}  // namespace
+
+int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  if (argc != 5 && argc != 6) {
+    return errorResult(ti,
+                       "Usage: sc_httpPost <url> <headers> <body> <callback> "
+                       "?<timeout-seconds>?");
+  }
+  long timeout = 180;  // the coach asks a whole game in one request
+  if (argc == 6) {
+    Tcl_Obj *timeoutArg = Tcl_NewStringObj(argv[5], -1);
+    Tcl_IncrRefCount(timeoutArg);
+    const int ok =
+        Tcl_GetLongFromObj(ti, timeoutArg, &timeout) == TCL_OK && timeout >= 1 &&
+        timeout <= 3600;
+    Tcl_DecrRefCount(timeoutArg);
+    if (!ok) {
+      return errorResult(ti, "sc_httpPost: the timeout is 1..3600 seconds");
+    }
+  }
+  // The headers arrive as a Tcl list: split it here, on the Tcl thread, so the
+  // worker never touches an interpreter.
+  std::vector<std::string> headers;
+  Tcl_Size headerCount = 0;
+  const char **headerList = nullptr;
+  if (Tcl_SplitList(ti, argv[2], &headerCount, &headerList) != TCL_OK) {
+    return TCL_ERROR;
+  }
+  for (Tcl_Size i = 0; i < headerCount; ++i) {
+    headers.emplace_back(headerList[i]);
+  }
+  Tcl_Free((char *)headerList);
+
+  if (!httpPostStarted) {
+    httpPostThread = Tcl_GetCurrentThread();
+    httpPostInterp = ti;
+    Tcl_CreateExitHandler(httpPostExit, nullptr);
+#if defined(SCID_HAVE_CURL)
+    curl_global_init(CURL_GLOBAL_DEFAULT);
+#endif
+    Tcl_ThreadId worker;
+    if (Tcl_CreateThread(&worker, httpPostLoop, nullptr,
+                         TCL_THREAD_STACK_DEFAULT, TCL_THREAD_NOFLAGS) !=
+        TCL_OK) {
+      return errorResult(ti, "sc_httpPost: cannot start the worker thread");
+    }
+    httpPostStarted = true;
+  }
+  {
+    std::lock_guard<std::mutex> lock(httpPostMutex);
+    httpPostQueue.push_back(HttpPostJob{std::string(argv[1]),
+                                        std::move(headers),
+                                        std::string(argv[3]),
+                                        timeout,
+                                        std::string(argv[4])});
+  }
+  httpPostWake.notify_one();
   Tcl_ResetResult(ti);
   return TCL_OK;
 }

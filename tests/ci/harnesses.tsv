@@ -132,6 +132,7 @@ startup-smoke	app	tests/tcl/setup_chess960.tcl	Set Up Start Board Chess960 numbe
 startup-smoke	app	tests/tcl/merged_window.tcl	Merged list (window)		
 startup-smoke	app	tests/tcl/board_image_scid.tcl	Board screenshot from real game data		
 startup-smoke	app	tests/tcl/ply_refresh_guards.tcl	Per-ply refresh skips unchanged work		
+startup-smoke	app	tests/tcl/httppost.tcl	HTTP POST away from the Tcl thread		
 startup-smoke	app	tests/tcl/theme_text_colors.tcl	Classic text widgets follow the theme		
 startup-smoke	app	tests/cql/check.tcl	CQL engine checks		
 startup-smoke	app	tests/tcl/dbselect_set_target.tcl	Picker set reaches the window	
