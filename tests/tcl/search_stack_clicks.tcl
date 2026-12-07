@@ -134,6 +134,34 @@ foreach t $::merged::strip($win) {
     if {[lindex $t 0] eq "step" && ![lindex $t 5]} { incr muted }
 }
 check "the steps after it are drawn as not applied" [expr {$muted == $total - 1}]
+# Saying so takes more than a quieter colour: a walked-past chip is square and
+# hollow with a dashed outline, carries no count, and the line is divided before
+# it, so the applied part and the rest cannot be read as one run.
+set dashed [$cv find withtag unapplied]
+check "the steps after the walk are drawn as not applied" \
+    [expr {[llength $dashed] == $total - 1}]
+set okShapes 1
+foreach item $dashed {
+    if {[$cv type $item] ne "rectangle" || [$cv itemcget $item -dash] eq ""} {
+        set okShapes 0
+    }
+}
+check "each is a dashed outline, not a filled chip" [expr {$okShapes}]
+set appliedItems 0
+foreach item [$cv find withtag chip] {
+    if {[$cv type $item] eq "polygon"} { incr appliedItems }
+}
+check "the chips that are applied are the rounded ones" \
+    [expr {$appliedItems == 1}]
+set marks [$cv find withtag walkmark]
+check "the line is divided where the result stops" \
+    [expr {[llength $marks] == 1}]
+if {[llength $marks] == 1 && [llength $dashed]} {
+    set mx [lindex [$cv coords [lindex $marks 0]] 0]
+    lassign [$cv bbox [lindex $dashed 0]] ux1 uy1 ux2 uy2
+    check "and the mark stands before the first unapplied step" \
+        [expr {$mx < $ux1}]
+}
 # Clicking the last step applies the whole chain again.
 set last ""
 set i 0

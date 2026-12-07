@@ -740,6 +740,7 @@ proc ::merged::DrawStripNow {win} {
         if {$lead eq ""} { set lead 0 }
     }
     set hidden 0
+    set walkMark 0
     for {set i 0} {$i < $lead} {incr i} {
         if {[lindex $tokens $i 0] eq "step"} { incr hidden }
     }
@@ -795,8 +796,20 @@ proc ::merged::DrawStripNow {win} {
             continue
         }
         # A step or a whole-chain step: a chip, and an x of its own. A step the
-        # view has walked past is drawn muted and carries no count: it is part
-        # of the chain and is not part of the result.
+        # view has walked past is not part of the result, and saying so takes
+        # more than a quieter colour: it is drawn hollow with a dashed outline,
+        # its text is muted, it carries no count, and the line is divided before
+        # it, so the applied part and the rest cannot be mistaken for each other.
+        set unapplied [expr {$kind eq "step" && !$applied}]
+        if {$unapplied && !$walkMark} {
+            # The line is divided where the result stops: everything left of
+            # this mark is applied, everything right of it is not.
+            set walkMark 1
+            $cv create line [expr {$x + 2}] [expr {$top - 5}] \
+                [expr {$x + 2}] [expr {$bottom + 5}] \
+                -fill $mute -dash {2 3} -width 1 -tags [list walkmark]
+            incr x 9
+        }
         set ctext $text
         set tw [font measure $font $ctext]
         set cw 0
@@ -805,8 +818,18 @@ proc ::merged::DrawStripNow {win} {
         set width [expr {$tw + 14 + 16}]
         if {$hasCount} { set width [expr {$width + 6 + $cw}] }
         set tag "c$i"
-        ::merged::StripRound $cv $x $top [expr {$x + $width}] $bottom 5 \
-            -fill $chipBg -outline $edge -tags [list $tag chip]
+        if {$unapplied} {
+            # Square and dashed, so it cannot be mistaken for a chip that is
+            # applied even where the theme's two fills are close: a canvas
+            # polygon takes no dash, so the walked-past chip is a rectangle.
+            $cv create rectangle [expr {$x + 1}] $top \
+                [expr {$x + $width - 1}] $bottom \
+                -fill $bg -outline $mute -dash {3 3} -width 1 \
+                -tags [list $tag chip unapplied]
+        } else {
+            ::merged::StripRound $cv $x $top [expr {$x + $width}] $bottom 5 \
+                -fill $chipBg -outline $edge -tags [list $tag chip]
+        }
         set ink [expr {$applied ? $fg : $mute}]
         $cv create text [expr {$x + 7}] $mid -text $ctext -anchor w \
             -font $font -fill $ink -tags [list $tag chip]

@@ -34,6 +34,12 @@ proc ::stackedit::Open {win} {
     if {[winfo exists $d]} { destroy $d }
     ::win::createDialog $d
     wm title $d "scidCommunity: [::tr StackTitle]"
+    # The window is asked for its size and mapped before anything is put in it:
+    # building forty widgets first leaves the reader looking at nothing while
+    # the click is processed, and on a slow widget set that is the whole wait.
+    wm geometry $d 860x560
+    wm minsize $d 640 380
+    update idletasks
     set ::stackedit::set_($d) $id
     set ::stackedit::stack_($d) [::searchsets::Stack $id]
     set ::stackedit::tail_($d) [::searchsets::Tail $id]
@@ -135,8 +141,6 @@ proc ::stackedit::Open {win} {
     grid columnconfigure $d 0 -weight 3
     grid columnconfigure $d 1 -weight 2 -minsize 260
 
-    wm geometry $d 860x560
-    wm minsize $d 640 380
     bind $d <Escape> [list destroy $d]
     bind $d.chain.tree <ButtonPress-1> [list ::stackedit::Press $d %x %y]
     bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::Release $d %x %y]
@@ -154,6 +158,29 @@ proc ::stackedit::Open {win} {
     grab $d
     after idle [list ::stackedit::Draw $d]
     return $d
+}
+
+# ::stackedit::Style
+#   The colours of the row style, worked out from the theme in use and written
+#   to the style once per theme. Called from every open, which returns at once
+#   unless the theme changed.
+proc ::stackedit::Style {} {
+    set theme ""
+    catch { set theme [ttk::style theme use] }
+    if {[info exists ::stackedit::styled_] && $::stackedit::styled_ eq $theme} {
+        return
+    }
+    lassign [::merged::StripColors] rbg rfg rchip redge rmute raccent
+    set selbg $raccent
+    if {[::merged::ColorDistance $selbg $rchip] < 90} {
+        set selbg [::merged::Shade $rchip \
+            [expr {[::merged::IsDark $rchip] ? 70 : -70}]]}
+    ttk::style configure StackRow.Treeview \
+        -background $rchip -foreground $rfg \
+        -selectbackground $selbg -selectforeground $rfg \
+        -fieldbackground $rchip
+    set ::stackedit::styled_ $theme
+    return
 }
 
 # ::stackedit::Draw d
