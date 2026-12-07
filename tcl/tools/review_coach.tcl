@@ -471,7 +471,7 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         set cls ""
         catch { set cls [dict get $m classification] }
         if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] < 0} continue
-        lappend errs "move [expr {($ply + 1) / 2}]"
+        lappend errs [::facts::errorLabel $m]
     }
     if {[llength $errs]} {
         lappend lines "errors in this phase: [join $errs {, }] - each has its own section below, with the line after the move played and the line after the move the engine preferred"
@@ -604,9 +604,9 @@ proc ::reviewcoach::banWords {label} {
 
 proc ::reviewcoach::movePrompt {m doc} {
     set label [dict get $m classification]
-    set num [expr {([dict get $m ply] + 1) / 2}]
+    set whose [::facts::errorLabel $m]
     return "You are a chess coach writing one annotation for a scoresheet.
-The move you are writing about is move $num: its section is \[error move $num\].
+The move you are writing about is $whose: its section is \[facts error $whose\].
 Explain in plain English WHY this move is judged a $label: what it fails to do, what it allows, and what the better move achieves. Write for a club player reading the game later.
 Rules:
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
@@ -631,7 +631,7 @@ proc ::reviewcoach::phasePrompt {phase doc} {
     return "You are a chess coach writing one paragraph about the $phase of a game, for the scoresheet.
 Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
 
-The phase you are writing about is the section \[phase $phase\]. Every error inside it has its own section, named after the move number, and those sections carry the engine's line after the move played and after the move it preferred.
+The phase you are writing about is the section \[facts phase $phase\]. Every error inside it has its own section, named after the move number, and those sections carry the engine's line after the move played and after the move it preferred.
 
 Rules:
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
@@ -843,20 +843,20 @@ proc ::reviewcoach::factsDocument {moves game} {
     set out {}
     set gf [gameFacts $moves $game]
     if {$gf ne ""} {
-        lappend out "\[game\]"
+        lappend out "\[facts game\]"
         lappend out $gf
     }
     set table [scoreTable $moves]
     if {[llength $table] > 1} {
         lappend out ""
-        lappend out "\[moves\]"
+        lappend out "\[facts moves\]"
         foreach l $table { lappend out $l }
     }
     foreach ph {opening middlegame endgame} {
         set pf [phaseFacts $moves $ph]
         if {$pf eq ""} { continue }
         lappend out ""
-        lappend out "\[phase $ph\]"
+        lappend out "\[facts phase $ph\]"
         lappend out $pf
     }
     # Every classified error, not only the ones that get an annotation: the
@@ -872,8 +872,7 @@ proc ::reviewcoach::factsDocument {moves game} {
             lappend seen [dict get $m ply]
         }
         lappend out ""
-        set mvnum [expr {([dict get $m ply] + 1) / 2}]
-        lappend out "\[error move $mvnum\]"
+        lappend out "\[facts error [::facts::errorLabel $m]\]"
         lappend out [moveFacts $m]
     }
     return [join $out "\n"]

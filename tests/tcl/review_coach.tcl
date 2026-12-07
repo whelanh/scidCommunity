@@ -144,25 +144,36 @@ puts "\nthe prompts"
 # each question names the section it is about.
 set doc [::reviewcoach::factsDocument $moves $gfgame]
 check "the document is sectioned" \
-    [expr {[string first {[game]} $doc] >= 0 && [string first {[moves]} $doc] >= 0 \
-        && [string first {[phase opening]} $doc] >= 0}]
+    [expr {[string first {[facts game]} $doc] >= 0 && [string first {[facts moves]} $doc] >= 0 \
+        && [string first {[facts phase opening]} $doc] >= 0}]
+# Two moves can share a number: White's 17th and Black's 17th are different
+# moves, and a section headed only "move 17" sends a question to the wrong one.
+set twos {}
+foreach ply {33 34} {
+    lappend twos [mv $ply [expr {$ply % 2 ? "white" : "black"}] e2e4 inaccuracy 20 -300]
+}
+set doc2 [::reviewcoach::factsDocument $twos $gfgame]
+check "a move number two moves share still names the side" \
+    [expr {[string first {[facts error move 17, White]} $doc2] >= 0 \
+        && [string first {[facts error move 17, Black]} $doc2] >= 0}] $doc2
+
 set mp [::reviewcoach::movePrompt $m $doc]
 check "the move prompt ends with the facts document" \
     [expr {[string first "FACTS:" $mp] > 0 && [string first $doc $mp] > 0}]
 check "and names the move's own section" \
-    [expr {[string first "its section is \[error move" $mp] > 0}]
+    [expr {[string first "its section is \[facts error move" $mp] > 0}]
 check "and bans the labels it is not" \
     [expr {[string first {"inaccuracy"} $mp] >= 0}]
 set mmp [::reviewcoach::momentPrompt $m $doc]
 check "the moment prompt is the move prompt with facts" \
     [expr {[string first "FACTS:" $mmp] > 0 && [string first "judged a good" $mmp] > 0}]
 check "and names the section it is about" \
-    [expr {[string first "its section is \[error move" $mmp] > 0}]
+    [expr {[string first "its section is \[facts error move" $mmp] > 0}]
 set pp [::reviewcoach::phasePrompt opening $doc]
 check "the phase prompt carries the facts" \
     [expr {[string first $doc $pp] > 0 && [string first "Never name a piece" $pp] > 0}]
 check "and names the phase section it is about" \
-    [expr {[string first {[phase opening]} $pp] > 0}]
+    [expr {[string first {[facts phase opening]} $pp] > 0}]
 set sp [::reviewcoach::summaryPrompt $doc]
 check "the summary prompt carries the facts" \
     [expr {[string first $doc $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
@@ -180,7 +191,7 @@ set up [::reviewcoach::movePrompt $mu $ufacts]
 # The one line that names the move is the pointer to its section; everything
 # else in the instruction is shape.
 set uinstr $up
-regsub {The move you are writing about is move [0-9]+: its section is \[error move [0-9]+\]\.} $uinstr "" uinstr
+regsub {The move you are writing about is move [0-9]+, [A-Za-z]+: its section is \[facts error move [0-9]+, [A-Za-z]+\]\.} $uinstr "" uinstr
 set uinstr [string map [list $ufacts ""] $uinstr]
 check "the SAN the facts carry reaches the prompt" \
     [expr {[string first "Nbd7" $up] >= 0}]

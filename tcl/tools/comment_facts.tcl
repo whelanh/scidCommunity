@@ -1198,6 +1198,20 @@ proc ::facts::winChanceBetter {m} {
     return [format "White's win chance after %s would be %.0f%%." $san $b]
 }
 
+# What a move is called where two sections could share a number: White's 17th
+# and Black's 17th are different moves, and a section headed only "move 17"
+# sends a question to the wrong one.
+proc ::facts::errorLabel {m} {
+    set side ""
+    catch { if {[dict exists $m side]} { set side [string totitle [dict get $m side]] } }
+    set num 0
+    if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
+        set num [expr {([dict get $m ply] + 1) / 2}]
+    }
+    if {$side eq ""} { return "move $num" }
+    return "move $num, $side"
+}
+
 # The ordinal a move number needs in a sentence ("14th"), so the facts read as
 # prose rather than as a move list with a suffix glued on.
 proc ::facts::ordinal {n} {
