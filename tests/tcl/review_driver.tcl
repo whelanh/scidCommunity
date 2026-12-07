@@ -86,7 +86,7 @@ proc ::engine::close {id} {
 # The cloud transport, stubbed: deliver one depth-50 reply (deeper than the
 # review's 18) on the next idle, so the timed path's StopGo is exercised without
 # a network. Three lines so a MultiPV-3 pass can use them.
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} {
     set json {{"depth":50,"pvs":[{"moves":"e2e4 e7e5","cp":20},{"moves":"d2d4 g8f6","cp":15},{"moves":"g1f3 d7d5","cp":10}]}}
     after idle [list {*}$callback 1 $json ""]
     return ""
@@ -4235,7 +4235,7 @@ puts "\na cloud reply that never arrives does not leave the pass waiting"
 # reply does not come is searched locally instead. The rest of the pass stops
 # asking, because one dead transport is not worth fifteen seconds a position.
 set ::queries 0
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} {
     incr ::queries
     return ""
 }

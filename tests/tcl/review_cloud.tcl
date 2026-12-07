@@ -82,11 +82,11 @@ set ::cloudCallbacks {}
 # branch, which is what a broken transport (no curl, no http package) looks like
 # from the module above it.
 set ::cloudThrow 0
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} {
     if {$::cloudThrow} {
         error {couldn't execute "curl": no such file or directory}
     }
-    lappend ::cloudRequests [list $fen $variant $mpv]
+    lappend ::cloudRequests [list $fen $variant $mpv $group]
     lappend ::cloudCallbacks $callback
     return "stubfd[llength $::cloudCallbacks]"
 }
@@ -268,6 +268,12 @@ puts "\ndepth bound only: the cloud at the depth asked for skips the search"
 ::reviewcloud::reset
 checkEq "the pass starts" [newPass [list [list 0 $::START]] 3 {depth 20 movetime {}}] ""
 checkEq "the cloud is asked about the position" [llength $::cloudRequests] 1
+# Its own group, not the eval pane's stream: the worker keeps one pending
+# request per group, and a shared one dropped this pass's request whenever the
+# eval pane asked about the board - the pre-pass then waited out its deadline
+# and searched every position locally.
+checkEq "under the pre-pass's own group" \
+    [lindex $::cloudRequests 0 3] review
 checkEq "and no search is sent while the answer is out" [sentCount Go] 0
 # The stub has not answered: this is the "no synchronous network call" property.
 checkEq "the pass has produced nothing yet" $::doneCalls 0
@@ -778,7 +784,7 @@ puts "\na body that will not parse is no answer"
 set probeKey [::reviewcloud::cacheKey $probeFen 3]
 # A transport that hands back a handle without asking anybody.
 rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} { return pipe1 }
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} { return pipe1 }
 rename ::reviewcloud::parse ::reviewcloud::parseReal
 proc ::reviewcloud::parse {json fen} { error "not a body this code knows" }
 ::reviewcloud::begin h1 {} {} 3 standard {}
@@ -803,7 +809,7 @@ set probeKey [::reviewcloud::cacheKey $probeFen 3]
 if {[llength [info commands ::lichess_eval::cloudEvalAsyncReal]] == 0} {
     rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
 }
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} { return pipe1 }
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} { return pipe1 }
 ::reviewcloud::begin h2 {} {} 3 standard {}
 ::reviewcloud::query h2 $probeFen standard 3 {}
 ::reviewcloud::arrived h2 1 {{"error":"No cloud evaluation available for the given position"}}
@@ -832,9 +838,10 @@ set ::threadUrl ""
 set ::threadCb ""
 set ::threadReply ""
 proc ::testCloudReply {ok data err} { set ::threadReply [list $ok $data $err] }
-proc sc_cloudEval {url callback} {
+proc sc_cloudEval {url callback {group ""}} {
     set ::threadUrl $url
     set ::threadCb $callback
+    set ::threadGroup $group
     return ""
 }
 set h [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
@@ -845,6 +852,21 @@ set threadBody {{"pvs":[{"moves":"e2e4 e7e5"}]}}
 {*}$::threadCb $threadBody
 checkEq "the body arrives as the answer" [lindex $::threadReply 0] 1
 checkEq "and is handed on whole" [lindex $::threadReply 1] $threadBody
+
+# A callback passed as a command prefix with arguments - the pre-pass's own
+# shape, "::reviewcloud::arrived {pass1 0}". Freezing it in another [list ...]
+# made the whole prefix one command name, so the answer died inside the
+# callback's own catch and the pre-pass never heard from the worker: it waited
+# out its deadline and searched every position locally.
+set ::prefixGot ""
+proc ::prefixCallback {tag ok data err} {
+    set ::prefixGot [list $tag $ok [string length $data]]
+}
+set hPrefix [::lichess_eval::cloudEvalAsync $probeFen standard 3 \
+    [list ::prefixCallback pass1]]
+{*}$::threadCb $threadBody
+checkEq "a multi-word callback prefix is run with the answer" \
+    $::prefixGot [list pass1 1 [string length $threadBody]]
 
 # A request the pass walked away from is not delivered.
 set ::threadReply "untouched"
@@ -885,7 +907,7 @@ set ::asked {}
 if {[llength [info commands ::lichess_eval::cloudEvalAsyncReal]] == 0} {
     rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
 }
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} {
     lappend ::asked $fen
     return pipe1
 }

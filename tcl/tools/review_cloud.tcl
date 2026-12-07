@@ -435,8 +435,13 @@ proc ::reviewcloud::query {handle fen variant mpv arrive} {
     set ::reviewcloud::pending($handle) [dict create \
         fen $fen mpv $mpv arrive $arrive]
     if {[catch {
+        # Its own group: the eval pane asks the same worker about the board, and
+        # a newest-wins queue shared with it dropped this pass's request (the
+        # pre-pass then waited out its deadline and searched every position
+        # locally). Within the group the newest position still wins, which is
+        # what a timed pass wants.
         set th [::lichess_eval::cloudEvalAsync $fen $variant $mpv \
-            [list ::reviewcloud::arrived $handle]]
+            [list ::reviewcloud::arrived $handle] review]
     } err]} {
         # The transport could not even be started: no cloud for this pass.
         unset -nocomplain ::reviewcloud::pending($handle)

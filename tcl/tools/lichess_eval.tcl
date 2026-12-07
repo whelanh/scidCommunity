@@ -156,10 +156,16 @@ proc ::lichess_eval::queryCloudEval {fen variant} {
 #   Unlike queryCloudEvalAsync this is not tied to the eval window and keeps its
 #   own buffer, so the window and a pass can be in flight at the same time.
 #
+#   `group` is who is asking, and it is what keeps two consumers apart: the
+#   worker keeps one pending request per group, so the newest position wins
+#   within the eval window's stream while a review pre-pass asking about its own
+#   position is not cancelled by it. The pipe fallback below is per request and
+#   has no queue to share.
+#
 #   Returns the channel it opened, or "" when curl could not start - in which
 #   case it falls back to the Tcl http package (see below), and the callback
 #   fires from the event loop either way.
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group eval}} {
     variable asyncBuf
     variable asyncReq
     variable threadSeq
@@ -176,8 +182,13 @@ proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
     if {[llength [info commands sc_cloudEval]] > 0} {
         incr threadSeq
         set handle "cloud$threadSeq"
-        set threadReq($handle) [list $callback]
-        if {![catch {sc_cloudEval $url [list ::lichess_eval::onCloudEvalThread $handle]}]} {
+        # The callback is a command prefix - a list - and it is stored as one.
+        # Freezing it in another [list ...] made a two-word prefix one word, so
+        # the answer ran "::reviewcloud::arrived {pass1 0}" as a command name and
+        # died in the catch below; the pre-pass then never heard from the worker
+        # at all and searched every position locally.
+        set threadReq($handle) $callback
+        if {![catch {sc_cloudEval $url [list ::lichess_eval::onCloudEvalThread $handle] $group}]} {
             return $handle
         }
         unset -nocomplain threadReq($handle)

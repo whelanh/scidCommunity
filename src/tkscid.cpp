@@ -10948,6 +10948,10 @@ namespace {
 struct CloudEvalJob {
   std::string url;
   std::string callback;
+  // Who asked. One pending request per group: the eval window wants only the
+  // newest position, while a review pre-pass and the eval pane are separate
+  // consumers and must not cancel each other's request.
+  std::string group;
 };
 
 // Tcl frees the event itself when its proc returns 1, so the struct is plain
@@ -11082,9 +11086,14 @@ Tcl_ThreadCreateType cloudEvalLoop(ClientData) {
 }  // namespace
 
 int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  if (argc != 3) {
-    return errorResult(ti, "Usage: sc_cloudEval <url> <callback>");
+  if (argc != 3 && argc != 4) {
+    return errorResult(ti, "Usage: sc_cloudEval <url> <callback> ?<group>?");
   }
+  // The group is who is asking. Two consumers share this worker - the eval
+  // window and a review's pre-pass - and the newest-wins rule below is per
+  // group, so a position the eval pane looks up cannot throw away the pre-pass's
+  // request for a different one. An empty group is the shared stream.
+  const std::string group = argc == 4 ? argv[3] : std::string();
   if (!cloudEvalStarted) {
     cloudEvalThread = Tcl_GetCurrentThread();
     cloudEvalInterp = ti;
@@ -11102,12 +11111,21 @@ int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   }
   {
     std::lock_guard<std::mutex> lock(cloudEvalMutex);
-    // Only the newest position is worth fetching: an unreachable server can
-    // hold the worker for curl's --max-time, and a queue of positions the
-    // reader has already left would then arrive long after they moved on.
-    cloudEvalQueue.clear();
-    cloudEvalQueue.push_back(CloudEvalJob{std::string(argv[1]),
-                                          std::string(argv[2])});
+    // Only the newest position of a group is worth fetching: an unreachable
+    // server can hold the worker for curl's --max-time, and a queue of positions
+    // the reader has already left would then arrive long after they moved on.
+    // Clearing the whole queue was that rule applied to every caller at once,
+    // which silently dropped a review pre-pass's request the moment the eval
+    // pane asked about the board: the pre-pass then waited out its deadline and
+    // searched every position locally.
+    cloudEvalQueue.erase(
+        std::remove_if(cloudEvalQueue.begin(), cloudEvalQueue.end(),
+                       [&group](const CloudEvalJob &job) {
+                         return job.group == group;
+                       }),
+        cloudEvalQueue.end());
+    cloudEvalQueue.push_back(
+        CloudEvalJob{std::string(argv[1]), std::string(argv[2]), group});
   }
   cloudEvalWake.notify_one();
   Tcl_ResetResult(ti);
