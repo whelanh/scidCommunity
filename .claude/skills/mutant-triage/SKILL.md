@@ -1,6 +1,6 @@
 ---
 name: mutant-triage
-description: Triage the surviving mutants of a Tcl mutation run (mutate_tcl.py or any list of file, line, original and mutated text) - decide one by one which are real test gaps, which are equivalent or not worth a test, and add one-line checks to the existing harnesses only for the real gaps, verified by rerunning the mutants. Use when asked to review mutation survivors or to act on a mutation report.
+description: Triage the surviving mutants of a Tcl mutation run (mutate_tcl.py or any list of file, line, original and mutated text) - decide one by one which are real test gaps, which are equivalent or not worth a test (the default: no new test), and add one-line checks to the existing harnesses only for gaps a user or a caller could observe, at most five per PR, verified by rerunning the mutants. Use when asked to review mutation survivors or to act on a mutation report.
 ---
 
 # Triaging surviving mutants
@@ -10,11 +10,26 @@ about half of them change nothing that matters. The goal is the few checks
 that pin down real behaviour, not a higher score. **Never edit production
 code to kill a mutant.**
 
+**Default to no new test.** A check that pins the implementation instead of
+the behaviour makes a later refactor fail for no reason a user would see.
+Add one only when the mutant changes something a user or a caller could
+observe. "Equivalent" and "skip" are normal outcomes, not failures, and
+most survivors should end there.
+
+**At most five new checks per PR.** If more gaps qualify, keep the five a
+user would notice first and list the rest in the report: a PR that needs
+more says something about its size or design, so tell the author. Fixing a
+check that passes for the wrong reason, or a stub that ignores its calls,
+is not a new check.
+
 ## Steps
 
-1. Get the survivors: the rows with `status` = `survived` in the run's TSV
-   (`line op from to status how seconds detail`), limited to the lines the
-   change under review added. Group them by line, then by proc.
+1. Get the survivors. The PR author runs this before asking for review:
+   `python scripts/mutation/mutate_tcl.py diff upstream/github` (the lines
+   the branch adds in the modules of `scripts/mutation/targets.tsv`), or
+   reads the job summary of the `mutation` label. Take the rows with
+   `status` = `survived` in the TSV it writes (`file line op from to status
+   how seconds detail code`). Group them by line, then by proc.
 2. Read each proc whole. For each survivor, find **who feeds the input**
    (grep the callers in `tcl/`):
    - user text (a form field, a typed range), a database, the network;
@@ -22,10 +37,15 @@ code to kill a mutant.**
      by a matching formatter);
    - a file that a crash, a sync client or an antivirus could damage.
 3. Give each survivor one verdict and a one-line reason:
-   - **gap**: a realistic input behaves differently. Write the check.
+   - **gap**: a realistic input gives a different result that a user or a
+     caller can see: a value returned, a file or a database written, a
+     message, a board or a status shown, a call made to another module. A
+     difference that stays inside the proc is not a gap. Write the check.
    - **equivalent**: no input can tell the two versions apart. State why
      (`left is only tested for zero`, `the value is never read`). "Probably
-     harmless" is not a reason.
+     harmless" is not a reason. Record it in `scripts/mutation/equivalent.tsv`
+     (the `file`, `op` and `code` columns of the TSV, and the reason), so
+     the next run does not show it again.
    - **skip**: a different behaviour exists but no real path reaches it
      (input only ever machine-written, a caller that returns first, a state
      the UI cannot make). Name the caller or the writer, with `file:line`.
@@ -51,20 +71,24 @@ code to kill a mutant.**
      the whole run;
    - no new helper, no new harness, no new file.
 5. Run the harness: every new check passes on the unmodified code.
-6. Rerun the mutator on the same lines (`--lines`). Every **gap** and
-   **test bug** must now be killed. A gap still alive means the check is
-   wrong (step 4 gives the usual causes). An equivalent that dies means the
-   verdict was wrong: reclassify it as a gap. A timeout counts as killed
+6. Rerun the mutator on the same lines (`--lines`, or `diff` again). Every
+   gap you wrote a check for and every **test bug** must now be killed. A
+   gap still alive means the check is wrong (step 4 gives the usual
+   causes). An equivalent that dies means the verdict was wrong:
+   reclassify it as a gap. A timeout counts as killed
    when the gap's reason is a wait that never ends; otherwise rerun it
    with fewer jobs before trusting it.
-7. Commit the checks on their own (`tests: ...`), apart from the feature
-   and from any dead-code removal; the body lists the gaps closed.
+7. Commit the checks and the new `equivalent.tsv` rows on their own
+   (`tests: ...`), apart from the feature and from any dead-code removal;
+   the body lists the gaps closed and the verdicts recorded.
 
 ## Report
 
-To the author or the reviewer, short:
+For the author, who acts on it before review; short:
 
 - counts per verdict, and the survivors before and after;
+- gaps beyond the five checks, each with `file:line` and one line on what
+  a user would see;
 - per gap: `file:line`, the mutant, the check that kills it;
 - skips and equivalents grouped by reason, one line per group;
 - design questions and dead code, each with `file:line`.
@@ -78,4 +102,5 @@ To the author or the reviewer, short:
 - The share of real gaps follows the harness, not the code: 23 of 76 on
   a dense harness (Woodpecker, PR #560), 58 of 95 on a 19-check one
   (`xfcc_eval.tcl`, PR #572). A high share is a reason to read the
-  harness's own claims against its checks.
+  harness's own claims against its checks, and to say so to the author
+  rather than to write every check.
