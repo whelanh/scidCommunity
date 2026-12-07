@@ -12,7 +12,7 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
-## Unreleased
+## 5.1.4.85 - 07 December 2026
 - **Search views.** A multi-database search result is now a numbered *view*, replacing the "set" wording. Only **Search (new filter)** opens a second view, a view's databases are edited in the picker, a refinement shows in the view that made it, and the merged list names each row's database. — thanks to @Triquetra ([#616](https://github.com/whelanh/scidCommunity/pull/616)).
 - **Tree and opening book.** The Tree's move column is only as wide as the longest move (compact for 1000 rows or more), long move strings are still coloured and graphed, and the Tree button bar and Book side panel scroll in a small window with a thin scrollbar. — thanks to @TBergh98 ([#617](https://github.com/whelanh/scidCommunity/pull/617), [#618](https://github.com/whelanh/scidCommunity/pull/618)).
 - **Chess960 in ChessBase export.** Chess960 games are written from their numbered start positions. — thanks to @whelanh ([#614](https://github.com/whelanh/scidCommunity/pull/614)).
