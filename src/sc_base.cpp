@@ -27,6 +27,7 @@
 #include <cctype>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <map>
 #include <string>
 #include <string_view>
@@ -1038,24 +1039,38 @@ UI_res_t sc_base_player_elo(const scidBaseT& dbase, UI_handle_t ti, int argc,
  * entries of the namebase. Both are read without opening the database, so the
  * selector can list a folder of databases without paying for their indexes.
  */
-static std::string scid5_info(std::filesystem::path namebase, std::string_view key) {
-	std::string desc;
-	Filebuf nb;
-	if (nb.open_path(namebase, FMODE_ReadOnly) != OK) return desc;
+static std::pair<std::string, std::string> scid5_info(std::filesystem::path namebase) {
+	// One pass over the namebase for both extras: the walk visits every name
+	// entry, so each extra read on its own doubled the cost. The file is read
+	// in large blocks and walked in memory - a call per byte and a seek per
+	// entry made the walk of a big namebase cost seconds.
+	std::pair<std::string, std::string> desc; // description, type
+	std::ifstream in(namebase, std::ios::binary);
+	if (!in) return desc;
+
+	constexpr size_t blockSize = 1u << 20;
+	std::vector<char> block(blockSize);
+	size_t pos = 0, end = 0;
+	// Makes at least one byte available at pos; false at end of file.
+	auto fill = [&]() {
+		if (pos < end) return true;
+		in.read(block.data(), static_cast<std::streamsize>(blockSize));
+		end = static_cast<size_t>(in.gcount());
+		pos = 0;
+		return end > 0;
+	};
 
 	std::string entry;
 	for (;;) {
-		auto ch = nb.sbumpc();
-		if (ch == Filebuf::traits_type::eof()) break;
+		if (!fill()) break;
 
 		// varint: length << 3 | type, little-endian 7-bit groups
 		uint64_t val = 0;
 		for (unsigned shift = 0;; shift += 7) {
-			auto byte = static_cast<uint8_t>(ch);
+			if (!fill()) return desc;
+			auto byte = static_cast<uint8_t>(block[pos++]);
 			val |= static_cast<uint64_t>(byte & 127) << shift;
 			if (byte < 128) break;
-			ch = nb.sbumpc();
-			if (ch == Filebuf::traits_type::eof()) return desc;
 			if (shift > 56) return desc; // corrupt
 		}
 		auto type = static_cast<unsigned>(val & 0b111);
@@ -1064,13 +1079,27 @@ static std::string scid5_info(std::filesystem::path namebase, std::string_view k
 
 		if (type == 4) {
 			entry.resize(len);
-			if (nb.sgetn(entry.data(), len) != static_cast<std::streamsize>(len))
-				return desc;
-			if (entry.size() >= key.size() &&
-			    entry.compare(0, key.size(), key) == 0)
-				desc = entry.substr(key.size());
-		} else if (nb.pubseekoff(len, std::ios::cur) < 0) {
-			return desc;
+			size_t got = 0;
+			while (got < len) {
+				if (!fill()) return desc;
+				size_t n = std::min<size_t>(len - got, end - pos);
+				std::memcpy(entry.data() + got, block.data() + pos, n);
+				pos += n;
+				got += n;
+			}
+			constexpr std::string_view descKey = "description", typeKey = "type";
+			if (entry.compare(0, descKey.size(), descKey) == 0)
+				desc.first = entry.substr(descKey.size());
+			else if (entry.compare(0, typeKey.size(), typeKey) == 0)
+				desc.second = entry.substr(typeKey.size());
+		} else if (len <= end - pos) {
+			pos += len;
+		} else {
+			// Past the block: seek, and let the next fill() read from there.
+			in.clear();
+			in.seekg(static_cast<std::streamoff>(len - (end - pos)), std::ios::cur);
+			if (!in) return desc;
+			pos = end = 0;
 		}
 	}
 	return desc;
@@ -1125,8 +1154,8 @@ static UI_res_t describe_closed_database(UI_handle_t ti, const char* filename) {
 		auto namebase = file.parent_path() / (file.stem().string() + ".sn5");
 		res.push_back("Scid5");
 		res.push_back(static_cast<unsigned long long>(size / entrySize));
-		res.push_back(scid5_info(namebase, "description"));
-		auto type = scid5_info(namebase, "type");
+		auto [description, type] = scid5_info(namebase);
+		res.push_back(description);
 		res.push_back(type.empty() ? -1LL : static_cast<long long>(strGetUnsigned(type.c_str())));
 		return UI_Result(ti, OK, res);
 	}
