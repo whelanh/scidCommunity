@@ -83,6 +83,86 @@ proc ::reviewprose::cacheKey {item} {
     return [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
 }
 
+# ::reviewprose::batchPrompt
+#   One prompt carrying every question of a run, so a review costs one request
+#   instead of one per comment. Every fact a question is built from is already in
+#   hand when the first is asked, so the questions travel together; the answer is
+#   parsed back into the same per-item results (::reviewprose::parseBatch), and
+#   the per-item path remains the retry for anything the batch did not answer.
+#
+#   The contract is stated as instructions rather than a schema, because the
+#   providers behind this are ordinary chat completions: an id, a colon, then the
+#   text, one per line, with the ids spelled exactly as given.
+#
+#   `intro` is the run's own preamble (the review's facts), which the per-item
+#   prompts share; it is sent once here.
+proc ::reviewprose::batchPrompt {items {intro ""}} {
+    set contract {}
+    lappend contract "Answer every numbered question below in a single reply."
+    lappend contract "For each answer, write one line that starts with the question's id in square brackets, then a colon, then the text:"
+    lappend contract "  \[id\]: one or two sentences of plain prose."
+    lappend contract "Use each id exactly once, keep every answer on its own line, and write nothing else: no preamble, no headings, no markdown, no blank line between answers."
+    lappend contract "If a question cannot be answered, write its id with the words 'no answer' and nothing else."
+    set body {}
+    foreach item $items {
+        set id [::reviewprose::itemId $item]
+        lappend body "\[$id\] [dict get $item prompt]"
+    }
+    set parts {}
+    if {$intro ne ""} { lappend parts $intro }
+    lappend parts [join $contract "\n"]
+    lappend parts [join $body "\n\n"]
+    return [join $parts "\n\n"]
+}
+
+# The id a question is answered under: the kind and key the queue already uses to
+# place an answer, so a batch answer can be matched back to the item it belongs
+# to without a second numbering that could drift.
+proc ::reviewprose::itemId {item} {
+    return "[dict get $item kind] [dict get $item key]"
+}
+
+# ::reviewprose::parseBatch
+#   The answers in a batch reply, as a dict {kind key} -> text. A line whose id is
+#   not one of the questions is dropped: an answer cannot be placed on a move it
+#   was not asked about. Text that arrives without a whole sentence is kept as it
+#   is - the writer has the final say on what a comment looks like, and a batch
+#   answer that is short is still an answer.
+proc ::reviewprose::parseBatch {text items} {
+    set out [dict create]
+    set known [dict create]
+    foreach item $items { dict set known [::reviewprose::itemId $item] 1 }
+    # The reply is read line by line, and a line that starts with an id opens an
+    # answer. Continuation lines - a model that wrapped its prose - are appended
+    # to the answer open above them, because dropping them loses half a sentence.
+    set current ""
+    foreach line [split [string map [list "\r\n" "\n" "\r" "\n"] $text] "\n"] {
+        set line [string trim $line]
+        if {$line eq ""} { continue }
+        if {[regexp {^\[([^\]]+)\]:\s*(.*)$} $line -> id rest]} {
+            set id [string trim $id]
+            if {![dict exists $known $id]} {
+                set current ""
+                continue
+            }
+            set current $id
+            dict set out $current $rest
+            continue
+        }
+        if {$current ne ""} {
+            dict set out $current "[dict get $out $current] $line"
+        }
+    }
+    # "no answer" is the model saying it cannot answer, which is a failed item,
+    # not prose that happens to read that way.
+    foreach id [dict keys $out] {
+        if {[string trim [dict get $out $id]] eq "no answer"} {
+            dict unset out $id
+        }
+    }
+    return $out
+}
+
 # ::reviewprose::run
 #   Ask the provider every prompt in `prompts`, in order, one at a time. Answers
 #   are keyed by {kind key prompt}, so a second review of the same game in the

@@ -330,5 +330,41 @@ checkEq "a running queue knows its place" \
 ::reviewprose::cancel
 settle
 
+puts "\none request carries the whole game's questions"
+
+# Every fact a question is built from is in hand before the first one is asked, so
+# the questions can travel in one request: one round trip per game instead of one
+# per comment. These two halves - the prompt and the parse - are what makes that
+# safe; the queue still asks one at a time.
+set items [list \
+    [dict create kind moment key 5 prompt "Why was 3.Nf3 a mistake?"] \
+    [dict create kind phase key opening prompt "How did the opening go?"]]
+set prompt [::reviewprose::batchPrompt $items "FACTS: game 7, White 2100"]
+check "the batch names every question" \
+    [expr {[string first "\[moment 5\]" $prompt] >= 0 \
+        && [string first "\[phase opening\]" $prompt] >= 0}]
+check "it carries the facts once, not once per question" \
+    [expr {[string first "FACTS: game 7" $prompt] >= 0}]
+check "and states the answer contract" \
+    [expr {[string first "one line" $prompt] >= 0}]
+
+set reply "\[moment 5\]: 3.Nf3 dropped a pawn.\n\[phase opening\]: Black equalised early."
+set answers [::reviewprose::parseBatch $reply $items]
+checkEq "an answer lands on the question it was asked about" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and so does the next one" [dict get $answers "phase opening"] "Black equalised early."
+
+# A model that wraps a line must not lose half a sentence, and an id nobody asked
+# about must never be placed on a move.
+set wrapped "\[moment 5\]: 3.Nf3 dropped\na pawn.\n\[phase opening\]: Black equalised.\n\[moment 99\]: not mine."
+set answers [::reviewprose::parseBatch $wrapped $items]
+checkEq "a wrapped answer keeps its second line" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "an id that was never asked is dropped" [dict exists $answers "moment 99"] 0
+
+# "no answer" is the model declining, which is a failed item, not prose.
+set answers [::reviewprose::parseBatch "\[moment 5\]: no answer" $items]
+checkEq "a declined question is not prose" [dict exists $answers "moment 5"] 0
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
