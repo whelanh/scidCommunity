@@ -959,6 +959,69 @@ check "the generic model list refuses it too" \
     [expr {[lsearch -exact $::lastArgv --proto-redir] >= 0}] $::lastArgv
 
 
+puts "\n== the native transport: sc_httpPost when the build has it ==\n"
+
+# The C POST runs on a worker thread and starts no process. When it is there the
+# request goes through it, and the description the curl argv is built from is
+# what it is handed - url, headers, body, timeout - so the two transports send
+# one request, not two.
+set ::nativeReq {}
+proc sc_httpPost {url headers body cb {timeout 180}} {
+    set ::nativeReq [list $url $headers $body $cb $timeout]
+    return ""
+}
+set ::savedProvider $::auto_comment::provider
+set ::savedUrl $::auto_comment::openaiUrl
+set ::savedModel $::auto_comment::openaiModel
+set ::savedKey $::auto_comment::openaiKey
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "http://127.0.0.1:11434/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::openaiKey ""
+
+set ::nativeGot ""
+set ::nativeCb {apply {{text} {set ::nativeGot $text}}}
+set token [::auto_comment::queryAsync "hello" 0 $::nativeCb]
+check "the request went to sc_httpPost, not a curl pipe" \
+    [expr {[llength $::nativeReq] == 5 && $token ne ""}] $::nativeReq
+checkEq "with the endpoint's url" [lindex $::nativeReq 0] \
+    "http://127.0.0.1:11434/v1/chat/completions"
+check "with the model the provider configured" \
+    [expr {[string first "glm-5.3" [lindex $::nativeReq 2]] > 0}] [lindex $::nativeReq 2]
+check "with the JSON content type and nothing else unasked" \
+    [expr {[join [lindex $::nativeReq 1] {|}] eq {Content-Type: application/json}}] [lindex $::nativeReq 1]
+checkEq "and the per-answer ceiling by default" [lindex $::nativeReq 4] 180
+
+# The answer lands the way the curl path's did: the body's text for the caller.
+set reply [format {{"choices":[{"message":{"content":"%s"}}]}} "the prose"]
+{*}[lindex $::nativeReq 3] 200 $reply
+checkEq "the model's text reaches the caller" $::nativeGot "the prose"
+
+# A failed request is reported with the endpoint's own message, and a request
+# that never got an answer with the transport's reason: the same words the pipe
+# path produces, because a user should not be able to tell the transports apart.
+set ::nativeGot ""
+::auto_comment::queryAsync "hello" 0 $::nativeCb
+{*}[lindex $::nativeReq 3] 401 [format {{"error":{"message":"%s"}}} "Missing API key."]
+check "a 401 names the endpoint's message" \
+    [expr {[string first "Missing API key." $::nativeGot] >= 0}] $::nativeGot
+set ::nativeGot ""
+::auto_comment::queryAsync "hello" 0 $::nativeCb
+{*}[lindex $::nativeReq 3] 0 "curl: (28) Operation timed out after 180012 milliseconds"
+check "a transport failure reports its reason" \
+    [expr {[string match {ERROR: request failed: curl: (28)*} $::nativeGot]}] $::nativeGot
+
+# The ceiling is the caller's to raise: a whole-game request takes longer than a
+# single answer, and the batch path says so.
+::auto_comment::queryAsync "hello" 0 $::nativeCb 600
+checkEq "a caller's ceiling is the request's" [lindex $::nativeReq 4] 600
+
+rename sc_httpPost {}
+set ::auto_comment::provider $::savedProvider
+set ::auto_comment::openaiUrl $::savedUrl
+set ::auto_comment::openaiModel $::savedModel
+set ::auto_comment::openaiKey $::savedKey
+
 # ------------------------------------------------------------------- cleanup --
 file delete -force $tmproot
 

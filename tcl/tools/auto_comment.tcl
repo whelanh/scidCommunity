@@ -647,7 +647,7 @@ proc ::auto_comment::post303Flag {} {
 #   The request one generic chat call needs: the curl argv, the three files and
 #   the auth file. Shared by the blocking and the asynchronous transports so the
 #   two cannot drift in their endpoints, headers or redirect rules.
-proc ::auto_comment::chatSpec {prompt {maxTokens 300}} {
+proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout 180}} {
     set reason [::auto_comment::providerReady]
     if {$reason ne ""} { return [dict create error "ERROR: $reason"] }
     # Only the OpenAI-compatible channel sends a user key to a user-typed URL.
@@ -659,6 +659,13 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300}} {
     }
     set url [::auto_comment::chatEndpoint]
     set body [::auto_comment::chatBody $prompt $maxTokens]
+    # The same request the curl argv below builds, in the shape the native
+    # transport takes: one description, two ways to send it. The key rides in a
+    # header here rather than in a curl config file, and that is the point of the
+    # native path - no process, so no argv and no config file either.
+    set headers [list "Content-Type: application/json"]
+    set authHeader [::auto_comment::chatAuth]
+    if {$authHeader ne ""} { lappend headers $authHeader }
 
     if {[catch {set tmpfile [::auto_comment::writeRequestFile $body chat]} err]} {
         return [dict create error "ERROR: cannot write the request: $err"]
@@ -692,7 +699,7 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300}} {
     # code, and plain -s swallowed it, which is why every transport failure used
     # to read "network error or timeout" and nothing else.
     set args [list curl -sS -L --post301 --post302 {*}[::auto_comment::post303Flag] \
-        --connect-timeout 15 --max-time 180 \
+        --connect-timeout 15 --max-time $timeout \
         -H {Content-Type: application/json} -X POST \
         -o $replyfile -w {%{http_code}} --data-binary @$tmpfile \
         --stderr $errfile]
@@ -713,7 +720,8 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300}} {
     }
     lappend args $url
     return [dict create args $args tmpfile $tmpfile replyfile $replyfile \
-        errfile $errfile authfile $authfile]
+        errfile $errfile authfile $authfile \
+        url $url headers $headers body $body timeout $timeout]
 }
 
 # The two files a request leaves behind that are not read afterwards: the request
@@ -811,7 +819,7 @@ proc ::auto_comment::finishReply {raw} {
 #   questions, and a request that blocks the thread freezes the board, the
 #   status line and Cancel for as long as the model takes. --max-time still
 #   bounds a hung endpoint: curl exits and the callback reports it.
-proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback} {
+proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
     set why ""
     catch { set why [::auto_comment::providerReady] }
     if {$why ne ""} {
@@ -819,22 +827,29 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback} {
         return ""
     }
     set parser ""
+    set specTimeout [expr {$timeout eq "" ? {} : [list $timeout]}]
     switch -- $::auto_comment::provider {
         gemini {
-            set spec [::auto_comment::geminiSpec $prompt]
+            set spec [::auto_comment::geminiSpec $prompt {*}$specTimeout]
             set parser ::auto_comment::geminiText
         }
         deepseek {
-            set spec [::auto_comment::deepseekSpec $prompt]
+            set spec [::auto_comment::deepseekSpec $prompt {*}$specTimeout]
             set parser ::auto_comment::deepseekText
         }
         default {
-            set spec [::auto_comment::chatSpec $prompt $maxTokens]
+            set spec [::auto_comment::chatSpec $prompt $maxTokens {*}$specTimeout]
         }
     }
     if {[dict exists $spec error]} {
         after 0 [list {*}$callback [dict get $spec error]]
         return ""
+    }
+    # The native transport first: sc_httpPost runs the POST on a worker thread
+    # (libcurl, or WinHTTP on Windows) and starts no process at all. curl is the
+    # fallback for a build without that command, and the pipe below is it.
+    if {[dict exists $spec url] && [llength [info commands sc_httpPost]] > 0} {
+        return [::auto_comment::postNative $spec $callback $parser]
     }
     set args [dict get $spec args]
     if {[catch {set chan [open [list | {*}$args] r]} err]} {
@@ -858,6 +873,75 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback} {
         callback $callback parser $parser]
     fileevent $chan readable [list ::auto_comment::asyncRead $token]
     return $token
+}
+
+# ::auto_comment::postNative
+#   Send the request the spec describes through sc_httpPost: the POST runs on a
+#   worker thread and answers with the HTTP status and the body, so no curl
+#   process is started and the caller's thread never waits.
+#
+#   The spec is the one the curl path builds - url, headers, body, timeout - and
+#   its temp files are cleaned up on the answer, because this path never used
+#   them.
+proc ::auto_comment::postNative {spec callback parser} {
+    if {![info exists ::auto_comment::asyncSeq]} { set ::auto_comment::asyncSeq 0 }
+    incr ::auto_comment::asyncSeq
+    set token "async$::auto_comment::asyncSeq"
+    set ::auto_comment::async($token) [dict create spec $spec callback $callback \
+        parser $parser native 1]
+    if {[catch {
+        sc_httpPost [dict get $spec url] [dict get $spec headers] \
+            [dict get $spec body] [list ::auto_comment::nativeReply $token] \
+            [dict get $spec timeout]
+    } err]} {
+        unset ::auto_comment::async($token)
+        ::auto_comment::chatCleanup $spec
+        after 0 [list {*}$callback "ERROR: $err"]
+        return ""
+    }
+    return $token
+}
+
+# The worker answered: the status and the body, and nothing else. It is the same
+# answer the curl pipe produced - the pipe's status code and its reply file - so
+# the messages a user sees are the same on both transports.
+proc ::auto_comment::nativeReply {token status body} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    unset ::auto_comment::async($token)
+    set spec [dict get $st spec]
+    set cb [dict get $st callback]
+    set parser [dict get $st parser]
+    ::auto_comment::chatCleanup $spec
+    set auth [expr {[dict get $spec authfile] ne ""}]
+    # 0 is "nothing answered": the transport's own reason is in the body, and it
+    # is the only thing worth reporting - the endpoint never spoke.
+    set reason ""
+    if {$status == 0} {
+        set reason [string trim $body]
+        set body ""
+    }
+    if {$parser ne ""} {
+        ::auto_comment::noteCut ""
+        {*}$cb [{*}$parser $body]
+        return
+    }
+    set failure [::auto_comment::replyFailure $status $body $auth]
+    if {$failure ne ""} {
+        {*}$cb $failure
+        return
+    }
+    if {$reason ne ""} {
+        {*}$cb "ERROR: request failed: $reason"
+        return
+    }
+    set text [::auto_comment::finishReply $body]
+    ::auto_comment::noteCut $body
+    if {$text eq ""} {
+        set text "ERROR: [::auto_comment::emptyReplyError $status $body]"
+    }
+    {*}$cb $text
+    return
 }
 
 # The child's stdout (the status code, or the whole body for a native provider)
@@ -941,12 +1025,18 @@ proc ::auto_comment::cancelChild {chan pid} {
 proc ::auto_comment::cancelAsync {token} {
     if {$token eq "" || ![info exists ::auto_comment::async($token)]} { return }
     set st $::auto_comment::async($token)
-    set chan [dict get $st chan]
-    set pid ""
-    catch { set pid [pid $chan] }
-    ::auto_comment::cancelChild $chan $pid
-    fileevent $chan readable {}
-    catch { close $chan }
+    # A native request has no child to kill: the POST runs on the worker thread
+    # and cannot be aborted, so the token is dropped and the answer, when it
+    # comes, is ignored by ::auto_comment::nativeReply.
+    set chan ""
+    catch { set chan [dict get $st chan] }
+    if {$chan ne ""} {
+        set pid ""
+        catch { set pid [pid $chan] }
+        ::auto_comment::cancelChild $chan $pid
+        fileevent $chan readable {}
+        catch { close $chan }
+    }
     set spec [dict get $st spec]
     ::auto_comment::chatCleanup $spec
     catch { file delete -force [dict get $spec replyfile] }
@@ -1788,7 +1878,7 @@ proc ::auto_comment::loadModels {combo provider} {
 # asynchronous entry point. The blocking procs below keep their own transports,
 # debug logging included; these carry only what a second entry point needs, so
 # the async path cannot fall back to exec on the Tk thread for either provider.
-proc ::auto_comment::geminiSpec {prompt} {
+proc ::auto_comment::geminiSpec {prompt {timeout 60}} {
     set model $::auto_comment::model
     set url "$::auto_comment::geminiApiBase/$model:generateContent"
     set body "{\"contents\":\[{\"parts\":\[{\"text\":\"[::auto_comment::escapeJson $prompt]\"}\]}\]}"
@@ -1799,14 +1889,17 @@ proc ::auto_comment::geminiSpec {prompt} {
         catch {file delete -force $tmpfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
-    set args [list curl -s --connect-timeout 15 --max-time 60 \
+    set args [list curl -s --connect-timeout 15 --max-time $timeout \
         -H {Content-Type: application/json} \
         -H "x-goog-api-key: $::auto_comment::apiKey" \
         -o $replyfile -w {%{http_code}} -X POST -d @$tmpfile $url]
-    return [dict create args $args tmpfile $tmpfile replyfile $replyfile authfile ""]
+    set headers [list "Content-Type: application/json" \
+        "x-goog-api-key: $::auto_comment::apiKey"]
+    return [dict create args $args tmpfile $tmpfile replyfile $replyfile authfile "" \
+        url $url headers $headers body $body timeout $timeout]
 }
 
-proc ::auto_comment::deepseekSpec {prompt} {
+proc ::auto_comment::deepseekSpec {prompt {timeout 180}} {
     set model $::auto_comment::deepseekModel
     set url "$::auto_comment::deepseekApiBase/chat/completions"
     set body "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"[::auto_comment::escapeJson $prompt]\"}\],\"stream\":false,\"temperature\":1.0}"
@@ -1824,10 +1917,13 @@ proc ::auto_comment::deepseekSpec {prompt} {
         catch {file delete -force $authfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
-    set args [list curl -s --connect-timeout 15 --max-time 180 \
+    set args [list curl -s --connect-timeout 15 --max-time $timeout \
         -H {Content-Type: application/json} --config $authfile \
         -o $replyfile -w {%{http_code}} -X POST --data-binary @$tmpfile $url]
-    return [dict create args $args tmpfile $tmpfile replyfile $replyfile authfile $authfile]
+    set headers [list "Content-Type: application/json" \
+        "Authorization: Bearer $::auto_comment::deepseekApiKey"]
+    return [dict create args $args tmpfile $tmpfile replyfile $replyfile authfile $authfile \
+        url $url headers $headers body $body timeout $timeout]
 }
 
 proc ::auto_comment::geminiText {raw} {
