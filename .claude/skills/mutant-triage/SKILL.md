@@ -20,7 +20,10 @@ most survivors should end there.
 user would notice first and list the rest in the report: a PR that needs
 more says something about its size or design, so tell the author. Fixing a
 check that passes for the wrong reason, or a stub that ignores its calls,
-is not a new check.
+is not a new check: it makes the harness more truthful without making it
+bigger. A stub fix makes the stub behave like the real call it stands in
+for, nothing more; a "fix" that needs substantial new stub machinery
+counts as new checks, against the five.
 
 ## Steps
 
