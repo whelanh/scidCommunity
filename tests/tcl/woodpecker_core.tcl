@@ -128,6 +128,9 @@ checkEq "the first day's load is the plan's base quota" [dict get [lindex $load 
     [dict get [::woodpecker::plan 1000 28 2026-11-01 0 2026-11-01] base]
 checkEq "no load without a count" [::woodpecker::dailyLoad "" 28] {}
 checkEq "no load without days" [::woodpecker::dailyLoad 100 0] {}
+checkEq "a one-exercise set has a load" [lmap c [::woodpecker::dailyLoad 1 28 1] { dict get $c perDay }] 1
+checkEq "a one-day first cycle has a load" [lmap c [::woodpecker::dailyLoad 10 1 1] { dict get $c perDay }] 10
+checkEq "no load while the days typed are not a number" [::woodpecker::dailyLoad 100 abc] {}
 
 # 600 exercises in 28 days from 2026-11-01: base quota 22, cap 33.
 set p [::woodpecker::plan 600 28 2026-11-01 0 2026-11-01]
@@ -388,6 +391,7 @@ checkEq "a circle mid-cycle starts at once" [list [dict get $cp cycle] [dict get
 checkEq "... with the first 6, the other 4 locked" [list [dict get $cp order] [dict get $cp locked]] {{1 2 3 4 5 6} {7 8 9 10}}
 check "a circle as big as the cycle is refused" {[catch {::woodpecker::circlePlan $xs $cs $ten {} 28 [llength $ten] 2026-11-02}]}
 check "an empty circle is refused" {[catch {::woodpecker::circlePlan $xs $cs $ten {} 28 0 2026-11-02}]}
+checkEq "a circle of one exercise is allowed" [dict get [::woodpecker::circlePlan $xs $cs $ten {} 28 1 2026-11-02] order] 1
 ::woodpecker::logScope $ct [expr {$d1 + 86400}] 1 [::woodpecker::rangesFormat [dict get $cp order]] 11
 lassign [::woodpecker::readLog $ct] xs ss cs
 checkEq "the C row is read" [list [llength $cs] [dict get [lindex $cs 0] order] [dict get [lindex $cs 0] days1] [dict get [lindex $cs 0] from]] {1 1-6 11 1}
@@ -419,6 +423,8 @@ checkEq "cycle 3: ten exercises, the circle first" [list [dict get $pr cycle] [d
 set sc [::woodpecker::scopeAt $cs 4 $ten {} 28]
 checkEq "cycle 4 keeps that order" [dict get $sc order] {1 2 3 4 5 6 7 8 9 10}
 checkEq "... and halves its days" [::woodpecker::scopeDays $sc 4] 10
+# A circle complete at once starts next cycle (from 3) while cycle 2 runs.
+checkEq "the running cycle keeps its days before the circle's from" [::woodpecker::scopeDays [dict create from 3 days1 10] 2] 10
 set sc [::woodpecker::scopeAt $cs 4 $ten {8 9} 28]
 checkEq "exercises moved away leave the order" [dict get $sc order] {1 2 3 4 5 6 7 10}
 
@@ -446,6 +452,12 @@ set op [::woodpecker::openPlan [lrange $xs 0 3] [lrange $cs 0 0] $ten {} 28 2026
 checkEq "in the circle's first cycle too" [list [dict get $op cycle] [dict get $op daysLeft]] {1 1}
 set op [::woodpecker::openPlan {} [lrange $cs 0 0] $ten {} 28 2026-11-02]
 checkEq "before anything is played: the whole cycle's days" [list [dict get $op cycle] [dict get $op daysLeft]] {1 0}
+# Narrowing mid-cycle to 1-3 after doing 7 and 1: only 1 counts.
+set xs7 [list [dict create ts $d1 cycle 1 ex 7 result clean] [dict create ts $d1 cycle 1 ex 1 result clean]]
+set pr [::woodpecker::progress $xs7 $ten 2026-11-02 [list [dict create cycle 1 order 1-3 days1 10 from 1]] {} 28]
+checkEq "a locked exercise done before the narrowing does not count" [dict get $pr done] 1
+set pr [::woodpecker::progress [lrange $xs7 1 1] $ten 2026-11-02 [list [dict create cycle 1 order 1 days1 10 from 1]] {} 28]
+checkEq "a one-exercise circle completes" [dict get $pr complete] 1
 
 # Puzzles deleted or added in the set's database (Open Puzzle Database).
 set circleRow [list [dict create cycle 1 order 1-6 days1 10 from 1]]
@@ -462,6 +474,19 @@ checkEq "a circle with every puzzle deleted gives way to the others" \
 ::woodpecker::logScope $ct $d1 1 "7-8 1-6 *" 10
 lassign [::woodpecker::readLog $ct] - - cs
 checkEq "a row ending in * is read" [dict get [lindex $cs end] order] "7-8 1-6 *"
+# Rows cut short by a crash mid-write are skipped (log.tsv is tab-separated).
+set f [open [file join $ct log.tsv] a]
+puts $f "C\t$d1"
+puts $f "C\t$d1\t2\t1-"
+close $f
+lassign [::woodpecker::readLog $ct] - - cut
+checkEq "rows cut short are skipped" [llength $cut] [llength $cs]
+::woodpecker::logScope $ct $d1 2 1-6 10 3
+lassign [::woodpecker::readLog $ct] - - cs
+checkEq "a C row keeps the from it is given" [dict get [lindex $cs end] from] 3
+::woodpecker::logScope $ct $d1 3 1-6 1 1
+lassign [::woodpecker::readLog $ct] - - cs
+checkEq "a one-day plan from cycle 1 is read as written" [list [dict get [lindex $cs end] days1] [dict get [lindex $cs end] from]] {1 1}
 file delete -force $ct
 
 # ------------------------------------------------------- reset and restore ----
@@ -527,6 +552,17 @@ checkEq "... and leaves the set's files as they were" [lsort [glob -tails -direc
 lassign [::woodpecker::readLog $rt] xs
 checkEq "... with the current log in place" [lmap x $xs { dict get $x ex }] 6
 file delete -force $rt
+# Rings over several days, and a sync client's conflict copy next to them.
+set rg [file join [file dirname $tmp] wp_rings_[pid]]
+file delete -force $rg
+file mkdir $rg
+foreach name {ring-2026-11-01-2.tsv ring-2026-11-02.tsv "ring-2026-11-02 (1).tsv"} { close [open [file join $rg $name] w] }
+checkEq "rings: the newest day first, a conflict copy ignored" [lmap r [::woodpecker::rings $rg] { file tail [lindex $r 0] }] \
+    {ring-2026-11-02.tsv ring-2026-11-01-2.tsv}
+::woodpecker::resetLog $rg $r0 1 28
+lassign [::woodpecker::readLog $rg] - - cs
+checkEq "a reset to a one-day first cycle keeps it" [dict get [lindex $cs 0] days1] 1
+file delete -force $rg
 
 file delete -force $tmp
 puts "$checks checks, $fails failures"
