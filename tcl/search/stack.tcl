@@ -248,20 +248,22 @@ proc ::stack::Move {stack fromPath toParentPath toIndex} {
 }
 
 # ::stack::GroupAt stack paths
-#   Wraps consecutive siblings in one group. Returns {stack ok}.
+#   Wraps siblings in one group. The steps need not follow each other: ones that
+#   are apart are brought together first, at the place of the first of them, in
+#   the order they are in. Grouping is about what belongs with what, and a reader
+#   who picks two steps out of three has already said which two. Returns
+#   {stack ok groupPath}, the path being the group the wrap made.
 proc ::stack::GroupAt {stack paths} {
     if {[llength $paths] < 2} { return [list $stack 0] }
     set parent [::stack::ParentPath [lindex $paths 0]]
     set indexes {}
     foreach p $paths {
         if {[::stack::ParentPath $p] ne $parent} { return [list $stack 0] }
-        lappend indexes [::stack::IndexOf $p]
-    }
-    set indexes [lsort -integer $indexes]
-    set prev [lindex $indexes 0]
-    foreach i [lrange $indexes 1 end] {
-        if {$i != $prev + 1} { return [list $stack 0] }
-        set prev $i
+        set index [::stack::IndexOf $p]
+        if {$index eq "" || [lsearch -exact $indexes $index] >= 0} {
+            return [list $stack 0]
+        }
+        lappend indexes $index
     }
     set parentNode ""
     if {[llength $parent]} {
@@ -273,14 +275,27 @@ proc ::stack::GroupAt {stack paths} {
     } else {
         set siblings $stack
     }
-    set first [lindex $indexes 0]
-    set wrapped [lrange $siblings $first [lindex $indexes end]]
-    set out [lreplace $siblings $first [lindex $indexes end] \
-        [::stack::Group $wrapped]]
+    if {[llength $indexes] > [llength $siblings]} { return [list $stack 0] }
+    foreach i $indexes {
+        if {$i < 0 || $i >= [llength $siblings]} { return [list $stack 0] }
+    }
+    set picked [lsort -integer $indexes]
+    set first [lindex $picked 0]
+    # The steps as they read now, then the siblings without them: the first of
+    # them keeps its place, so grouping moves nothing that comes before it.
+    set wrapped {}
+    foreach i $picked { lappend wrapped [lindex $siblings $i] }
+    set rest {}
+    for {set i 0} {$i < [llength $siblings]} {incr i} {
+        if {[lsearch -exact $picked $i] < 0} { lappend rest [lindex $siblings $i] }
+    }
+    set group [::stack::Group $wrapped]
+    set out [concat [lrange $rest 0 [expr {$first - 1}]] [list $group] \
+        [lrange $rest $first end]]
     if {[llength $parent]} {
         set out [::stack::Replace $stack $parent [::stack::Group $out]]
     }
-    return [list $out 1]
+    return [list $out 1 [concat $parent [list $first]]]
 }
 
 # ::stack::UngroupAt stack path

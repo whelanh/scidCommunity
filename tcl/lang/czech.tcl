@@ -2770,7 +2770,7 @@ translate C StackStep {Step}
 translate C StackOperator {Operator}
 translate C StackGroup {Group}
 translate C StackUngroup {Ungroup}
-translate C StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate C StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 translate C StackMatchInverted {Match inverted}
 translate C StackApply {Apply and re-run}
 translate C StackInvert {Invert}

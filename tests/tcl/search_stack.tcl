@@ -152,6 +152,25 @@ check "the expression shows the bracket" \
 checkTrue "and it is a different expression from the flat one" \
     [expr {[::stack::Expr $grouped] ne [::stack::Expr $plain]}]
 
+puts "\n== steps that are apart are brought together to be grouped =="
+# Grouping is about what belongs with what: a reader who picks the first and the
+# third of three steps has said which two, and the middle one steps aside rather
+# than the dialog refusing.
+set apart [::stack::GroupAt $plain {0 2}]
+check "two steps with one between them can be grouped" [lindex $apart 1] 1
+set together [lindex $apart 0]
+check "the chain is the two of them and the one that stepped aside" \
+    [llength $together] 2
+check "the group holds two steps" \
+    [llength [::stack::Members [lindex $together 0]]] 2
+check "the group is where the first of them was" \
+    [::stack::IsGroup [lindex $together 0]] 1
+check "it holds them in the order they were in" \
+    [llength [::stack::Members [lindex $together 0]]] 2
+check "and the step that was between them follows the group" \
+    [::stack::IsStep [lindex $together 1]] 1
+check "the group has a path in the chain" [lindex $apart 2] {0}
+
 puts "\n== ungrouping flattens, and the expression says so before Apply =="
 set flattened [lindex [::stack::UngroupAt $grouped {1}] 0]
 check "the flattened stack is the chain without brackets" $flattened $plain

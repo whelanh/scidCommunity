@@ -3517,7 +3517,7 @@ translate Y StackStep {Step}
 translate Y StackOperator {Operator}
 translate Y StackGroup {Group}
 translate Y StackUngroup {Ungroup}
-translate Y StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate Y StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 translate Y StackMatchInverted {Match inverted}
 translate Y StackApply {Apply and re-run}
 translate Y StackInvert {Invert}

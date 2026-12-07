@@ -2792,7 +2792,7 @@ translate K StackStep {Step}
 translate K StackOperator {Operator}
 translate K StackGroup {Group}
 translate K StackUngroup {Ungroup}
-translate K StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate K StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 translate K StackMatchInverted {Match inverted}
 translate K StackApply {Apply and re-run}
 translate K StackInvert {Invert}

@@ -2820,7 +2820,7 @@ translate D StackStep {Step}
 translate D StackOperator {Operator}
 translate D StackGroup {Group}
 translate D StackUngroup {Ungroup}
-translate D StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate D StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 translate D StackMatchInverted {Match inverted}
 translate D StackApply {Apply and re-run}
 translate D StackInvert {Invert}

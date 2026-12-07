@@ -367,21 +367,23 @@ proc ::stackedit::DrawFoot {d} {
     $d.foot.op configure -state [expr {$steps ? "normal" : "disabled"}]
     $d.foot.inv configure -state [expr {$steps ? "normal" : "disabled"}]
     $d.foot.remove configure -state [expr {[llength $paths] ? "normal" : "disabled"}]
-    set one [expr {[llength $paths] == 1}]
-    set up 1
-    set down 1
-    if {$one} {
-        set path [lindex $paths 0]
-        set parent [::stack::ParentPath $path]
-        set idx [lindex $path end]
-        set siblings [expr {[llength $parent] ? [::stack::Members \
-            [::stack::Get $::stackedit::stack_($d) $parent]] \
-            : $::stackedit::stack_($d)}]
-        set up [expr {$idx > 0}]
-        set down [expr {$idx < [llength $siblings] - 1}]
+    # The arrows act on the selection. One row goes wherever there is room; a
+    # block of rows goes only while they follow each other, and only if the run
+    # has somewhere to go - a row the block has to pass is what it passes.
+    set up 0
+    set down 0
+    if {[llength $paths]} {
+        lassign [::stackedit::SelectionBlock $d $paths] parent first last ok
+        if {$ok} {
+            set siblings [expr {[llength $parent] ? [::stack::Members \
+                [::stack::Get $::stackedit::stack_($d) $parent]] \
+                : $::stackedit::stack_($d)}]
+            if {$first > 0} { set up 1 }
+            if {$last < [llength $siblings] - 1} { set down 1 }
+        }
     }
-    $d.foot.up configure -state [expr {$one && $up ? "normal" : "disabled"}]
-    $d.foot.down configure -state [expr {$one && $down ? "normal" : "disabled"}]
+    $d.foot.up configure -state [expr {$up ? "normal" : "disabled"}]
+    $d.foot.down configure -state [expr {$down ? "normal" : "disabled"}]
     set label [::tr StackOperator]
     if {$steps && [llength [lsort -unique $ops]] == 1 && $ops ne {}} {
         set label [string toupper [lindex $ops 0]]
@@ -455,7 +457,7 @@ proc ::stackedit::Release {d x y} {
 proc ::stackedit::Group {d} {
     set paths [::stackedit::SelectedPaths $d]
     if {[llength $paths] < 2} { return }
-    lassign [::stack::GroupAt $::stackedit::stack_($d) $paths] out ok
+    lassign [::stack::GroupAt $::stackedit::stack_($d) $paths] out ok group
     if {!$ok} {
         tk_messageBox -parent $d -icon info -type ok -title scidCommunity \
             -message [::tr StackGroupNeeds]
@@ -463,6 +465,23 @@ proc ::stackedit::Group {d} {
     }
     set ::stackedit::stack_($d) $out
     ::stackedit::Draw $d
+    # The group is what the reader just made: it is drawn selected, so Ungroup,
+    # an operator or an arrow acts on it without hunting for its row.
+    ::stackedit::SelectPath $d $group
+}
+
+# ::stackedit::SelectPath d path
+#   Selects the row that stands for `path` in the chain on screen, and shows it.
+proc ::stackedit::SelectPath {d path} {
+    if {![winfo exists $d.chain.tree]} { return }
+    dict for {item p} $::stackedit::path_($d) {
+        if {$p eq $path} {
+            $d.chain.tree selection set [list $item]
+            $d.chain.tree see $item
+            return
+        }
+    }
+    return
 }
 
 # ::stackedit::Ungroup d
@@ -599,32 +618,108 @@ proc ::stackedit::ComparePathsDown {a b} {
 # ::stackedit::MoveStep d delta
 #   Moves the selected step one place among its siblings, carrying its operator
 #   and its ¬ with it, and keeps it selected where it lands.
+# ::stackedit::MoveStep d delta
+#   Moves the selection one place among the steps it stands with. Several steps
+#   move as one: the ones next to each other cannot be given the same place, so
+#   the move is done from the end it is going towards, and a step whose way is
+#   taken by another selected one stays where it is - the block moves whole.
 proc ::stackedit::MoveStep {d delta} {
     set paths [::stackedit::SelectedPaths $d]
-    if {[llength $paths] != 1} { return }
-    set path [lindex $paths 0]
+    if {![llength $paths]} { return }
+    set stack $::stackedit::stack_($d)
+    if {[llength $paths] == 1} {
+        set path [lindex $paths 0]
+        if {![::stackedit::MoveOne $d $path $delta]} { return }
+        ::stackedit::Draw $d
+        ::stackedit::SelectPath $d [lreplace $path end end \
+            [expr {[lindex $path end] + $delta}]]
+        return
+    }
+    # Several steps move as one block, and only while they follow each other:
+    # a block is a run of steps in a list, and a reader who has picked steps
+    # from different places is not asking for them to be a block but for them
+    # to become one - that is Group, which brings them together.
+    lassign [::stackedit::SelectionBlock $d $paths] parent first last ok
+    if {!$ok} { return }
+    set siblings [expr {[llength $parent] ? [::stack::Members \
+        [::stack::Get $stack $parent]] : $stack}]
+    if {$delta > 0} {
+        if {$last + 1 >= [llength $siblings]} { return }
+    } elseif {$first <= 0} {
+        return
+    }
+    # The block and the step it passes trade places as a whole: rotating the
+    # three of them keeps the block's own order, which moving each step in turn
+    # does not.
+    if {$delta > 0} {
+        set out [concat [lrange $siblings 0 [expr {$first - 1}]] \
+            [list [lindex $siblings [expr {$last + 1}]]] \
+            [lrange $siblings $first $last] \
+            [lrange $siblings [expr {$last + 2}] end]]
+        set newFirst [expr {$first + 1}]
+        set newLast [expr {$last + 1}]
+    } else {
+        set out [concat [lrange $siblings 0 [expr {$first - 2}]] \
+            [lrange $siblings $first $last] \
+            [list [lindex $siblings [expr {$first - 1}]]] \
+            [lrange $siblings [expr {$last + 1}] end]]
+        set newFirst [expr {$first - 1}]
+        set newLast [expr {$last - 1}]
+    }
+    if {[llength $parent]} {
+        set stack [::stack::Replace $stack $parent [::stack::Group $out]]
+    } else {
+        set stack $out
+    }
+    set ::stackedit::stack_($d) $stack
+    ::stackedit::Draw $d
+    set wants {}
+    for {set i $newFirst} {$i <= $newLast} {incr i} {
+        lappend wants [concat $parent [list $i]]
+    }
+    set items {}
+    dict for {item p} $::stackedit::path_($d) {
+        if {[lsearch -exact $wants $p] >= 0} { lappend items $item }
+    }
+    if {[llength $items]} {
+        $d.chain.tree selection set $items
+        $d.chain.tree see [lindex $items 0]
+    }
+    return
+}
+
+# ::stackedit::SelectionBlock d paths
+#   The run of rows a selection stands for: {parent first last ok}. `ok` is 0
+#   when the selected rows are not one run of siblings, which is when they can
+#   be grouped but not moved as a block.
+proc ::stackedit::SelectionBlock {d paths} {
+    set parent [::stack::ParentPath [lindex $paths 0]]
+    foreach path $paths {
+        if {[::stack::ParentPath $path] ne $parent} { return [list "" 0 0 0] }
+    }
+    set indexes [lsort -integer [lmap path $paths {lindex $path end}]]
+    set prev [lindex $indexes 0]
+    foreach i [lrange $indexes 1 end] {
+        if {$i != $prev + 1} { return [list "" 0 0 0] }
+        set prev $i
+    }
+    return [list $parent [lindex $indexes 0] [lindex $indexes end] 1]
+}
+
+proc ::stackedit::MoveOne {d path delta} {
     set stack $::stackedit::stack_($d)
     set node [::stack::Get $stack $path]
-    if {$node eq ""} { return }
+    if {$node eq ""} { return 0 }
     set parent [::stack::ParentPath $path]
     set idx [lindex $path end]
     set target [expr {$idx + $delta}]
     set siblings [expr {[llength $parent] ? [::stack::Members \
         [::stack::Get $stack $parent]] : $stack}]
-    if {$target < 0 || $target >= [llength $siblings]} { return }
+    if {$target < 0 || $target >= [llength $siblings]} { return 0 }
     set out [::stack::Move $stack $path $parent $target]
-    if {$out eq ""} { return }
+    if {$out eq ""} { return 0 }
     set ::stackedit::stack_($d) $out
-    set want [lreplace $path end end $target]
-    ::stackedit::Draw $d
-    dict for {item p} $::stackedit::path_($d) {
-        if {$p eq $want} {
-            $d.chain.tree selection set [list $item]
-            $d.chain.tree see $item
-            break
-        }
-    }
-    return
+    return 1
 }
 
 # ::stackedit::SetOp d op

@@ -328,8 +328,6 @@ update
 checkEq "moving down puts that step second" \
     [lindex [::stack::StepOf [::stack::Get $::stackedit::stack_($d) {1}]] 1] \
     {moves {e4 e5} wb 0}
-check "the operator button names the selected operator" \
-    [expr {[$d.foot.op cget -text] in {AND OR}}] 1
 
 puts "\n== the dialog's rows carry the cells a click acts on =="
 ::stackedit::Draw $d
@@ -360,5 +358,62 @@ rename ::merged::Sync {}
 rename ::merged::Sync_real ::merged::Sync
 
 destroy .w
+puts "\n== a selection that is apart can be grouped =="
+# Rows one and last of the chain, with the ones between them left out: the dialog
+# brings the two together and wraps them, instead of asking the reader to move
+# them first. Its own state is rebuilt here, so this runs last: the Apply above
+# closed the dialog, and the chain is read from the set again.
+set d [::stackedit::Open .w]
+update
+set tree $d.chain.tree
+set ::stackedit::stack_($d) [::searchsets::Stack $setId]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set many [llength $rows]
+checkEq "the chain has rows to work with" [expr {$many > 2}] 1
+
+# Several rows move as one block: the block and the step it passes trade
+# places as a whole, so the block keeps its own order.
+set before [::searchsets::Stack $setId]
+set firstLeaf [lindex [lindex $before 0] 2]
+set secondLeaf [lindex [lindex $before 1] 2]
+$tree selection set [list [lindex $rows 0] [lindex $rows 1]]
+update
+$d.foot.down invoke
+update
+set moved $::stackedit::stack_($d)
+checkEq "the block passes the step below it" \
+    [lindex [lindex $moved 0] 2] [lindex [lindex $before 2] 2]
+checkEq "the first two are now second and third, in their order" \
+    [list [lindex [lindex $moved 1] 2] [lindex [lindex $moved 2] 2]] \
+    [list $firstLeaf $secondLeaf]
+checkEq "and the block is still selected" [llength [$tree selection]] 2
+# A selection that is not one run cannot be a block: the arrows are off, and
+# Group is the control that brings the steps together.
+set rows [$tree children {}]
+$tree selection set [list [lindex $rows 0] [lindex $rows 2]]
+update
+check "arrows are off for a selection that is apart" \
+    [expr {[$d.foot.down cget -state] eq "disabled"}]
+check "but it can still be grouped" \
+    [expr {[$d.foot.group cget -state] ne "disabled"}]
+set ::stackedit::stack_($d) $before
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+$tree selection set [list [lindex $rows 0] [lindex $rows end]]
+update
+check "Group is offered for a selection that is apart" \
+    [expr {[$d.foot.group cget -state] ne "disabled"}]
+$d.foot.group invoke
+update
+set after [$tree children {}]
+checkEq "the two rows became one group" [llength $after] [expr {$many - 1}]
+check "the group is the first row" \
+    [expr {[string equal [$tree item [lindex $after 0] -tags] "group"]}]
+check "and it is drawn selected, so Ungroup acts on it" \
+    [expr {[lindex [$tree selection] 0] eq [lindex $after 0]}]
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

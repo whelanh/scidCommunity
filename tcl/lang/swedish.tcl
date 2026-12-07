@@ -2776,7 +2776,7 @@ translate W StackStep {Step}
 translate W StackOperator {Operator}
 translate W StackGroup {Group}
 translate W StackUngroup {Ungroup}
-translate W StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate W StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 translate W StackMatchInverted {Match inverted}
 translate W StackApply {Apply and re-run}
 translate W StackInvert {Invert}

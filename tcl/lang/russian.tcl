@@ -2772,7 +2772,7 @@ translate R StackStep {Step}
 translate R StackOperator {Operator}
 translate R StackGroup {Group}
 translate R StackUngroup {Ungroup}
-translate R StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate R StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 translate R StackMatchInverted {Match inverted}
 translate R StackApply {Apply and re-run}
 translate R StackInvert {Invert}

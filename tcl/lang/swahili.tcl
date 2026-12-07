@@ -2748,7 +2748,7 @@ translate Z StackStep {Step}
 translate Z StackOperator {Operator}
 translate Z StackGroup {Group}
 translate Z StackUngroup {Ungroup}
-translate Z StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate Z StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 translate Z StackMatchInverted {Match inverted}
 translate Z StackApply {Apply and re-run}
 translate Z StackInvert {Invert}
