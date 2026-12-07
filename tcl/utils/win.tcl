@@ -18,7 +18,7 @@
 namespace eval ::win {}
 
 # Creates a docked/undocked window.
-proc ::win::createWindow { {w} {title} {default_geometry ""} } {
+proc ::win::createWindow { {w} {title} {default_geometry ""} {activate 1} } {
 	if { [winfo exists $w] } {
 		return 0
 	}
@@ -30,7 +30,7 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 
 	# Create the window
 	frame $w
-	::win::manageWindow $w $title
+	::win::manageWindow $w $title $activate
 
 	# Remember where the window is while it is open, so it comes back there
 	# whether it is closed from its own close button, destroyed by the program or
@@ -326,7 +326,7 @@ proc ::win::toggleDocked {wnd} {
 	}
 }
 
-proc ::win::manageWindow {wnd title} {
+proc ::win::manageWindow {wnd title {activate 1}} {
 	unset -nocomplain ::win::menu_($wnd)
 	unset -nocomplain ::docking::notebook_name($wnd)
 
@@ -341,7 +341,7 @@ proc ::win::manageWindow {wnd title} {
 			set dsttab [::docking::choose_notebook $wnd]
 		}
 		::docking::insert_tab $wnd $dsttab end \
-			[list -text $title -image tb_close -compound left]
+			[list -text $title -image tb_close -compound left] $activate
 	} else {
 		::win::undockWindow $wnd "" $title
 	}
@@ -379,6 +379,30 @@ proc ::win::createDialog {w {y 10} args} {
 	if {[isHyprlandSession]} {
 		after idle [list centerWindowHyprland $w]
 	}
+}
+
+# ::win::presentBehind view requester
+#   A new top-level window comes up in front - that is the window system, not
+#   this program - and a result that arrives because a dialog asked for it
+#   should not take the reader out of that dialog. The window that asked gets
+#   the front back once, here, instead of every caller raising itself again on
+#   a timer.
+proc ::win::presentBehind {view requester} {
+	if {$requester eq "" || ![winfo exists $requester]} { return }
+	if {![winfo exists $view]} { return }
+	lassign [::win::isDocked $requester] req_nb req_top
+	# `isDocked` answers with the window itself when it is nobody's tab (the
+	# main window is in that case), so the notebook is used only when it really
+	# holds the requester.
+	if {$req_nb ne "" && [winfo exists $req_nb] &&
+			[winfo class $req_nb] eq "TNotebook" &&
+			[lsearch -exact [$req_nb tabs] $req_top] >= 0} {
+		catch { $req_nb select $req_top }
+	}
+	set req_top [winfo toplevel $req_top]
+	catch { raise $req_top }
+	catch { wm deiconify $req_top }
+	return
 }
 
 # Make sure that a window is visible
@@ -565,10 +589,15 @@ proc ::docking::choose_notebook { path } {
 }
 
 # Insert a window into a notebook
-proc ::docking::insert_tab {wnd dest_noteb {dest_pos "end"} {options ""}} {
+proc ::docking::insert_tab {wnd dest_noteb {dest_pos "end"} {options ""} {activate 1}} {
 	$dest_noteb insert $dest_pos $wnd {*}$options
-	$dest_noteb select $wnd
-	raise $wnd
+	# A tab that arrives because something else asked for it does not take the
+	# reader's place: the window they are working in keeps the front, and the
+	# new tab is one click away.
+	if {$activate} {
+		$dest_noteb select $wnd
+		raise $wnd
+	}
 }
 
 # Remove a window from a notebook

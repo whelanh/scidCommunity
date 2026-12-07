@@ -172,5 +172,40 @@ if {[info exists ::merged::strip($win)]} {
 }
 check "and the line has no chip left" [expr {$chips == 0}]
 
+puts "\n== a result is presented, not imposed =="
+# The window a search runs in keeps the front: the view it makes is inserted
+# without being selected, and nothing raises. The menu's own view is a window
+# like any other and comes forward.
+set ::raises {}
+rename ::win::makeVisible ::win::makeVisible_real
+proc ::win::makeVisible {w} { lappend ::raises $w; ::win::makeVisible_real $w }
+
+# Docked is the default the app ships with, and the case the tab assertion
+# needs: a view inserted as a tab must not become the selected one.
+set ::windowsDock 1
+set f2 [sc_filter new $db]
+sc_filter copy $db $f2 dbfilter
+set quietSet [::searchsets::Create [list [list $db $f2]]]
+::searchsets::SetStack $quietSet [list $stepA]
+::searchsets::SetTail $quietSet {}
+::stack::ApplyEdits $quietSet [list $stepA] {} 1
+set ::raises {}
+set wq [::merged::Present $quietSet 0 0]
+update
+check "a presented view raises nothing" [expr {[llength $::raises] == 0}]
+lassign [::win::isDocked $wq] qnb qtop
+if {$qnb ne ""} {
+    check "and its tab is not the selected one" \
+        [expr {![string equal [$qnb select] $qtop]}]
+}
+set ::raises {}
+::merged::Present $quietSet 0 1
+update
+check "the menu path brings it forward" [expr {[llength $::raises] == 1}]
+set ::windowsDock 0
+
+rename ::win::makeVisible {}
+rename ::win::makeVisible_real ::win::makeVisible
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

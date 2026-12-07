@@ -66,7 +66,16 @@ proc ::merged::Retarget {w setId} {
     # A new result is where the column widths are measured from scratch.
     unset -nocomplain ::merged::over($w)
     ::merged::Sync $w 1
-    ::win::makeVisible $w
+    if {$activate} {
+        ::win::makeVisible $w
+    } else {
+        # Docked, the view is a tab that was inserted without being selected,
+        # so nothing has moved. Floating, a window that did not exist had to
+        # appear in front to appear at all: the window that asked gets the
+        # front back, once, and an existing view is not touched at all.
+        lassign [::win::isDocked $w] nb
+        if {$nb eq "" && $fresh} { ::win::presentBehind $w $requester }
+    }
     return $w
 }
 
@@ -208,7 +217,12 @@ proc ::merged::OpenBases {bases} {
 #   than opened twice. With `newView` the result is a list of its own even when
 #   it refines a set that has a view open: asking for a new filter is asking for
 #   the old result to stay where it is and the new one to show beside it.
-proc ::merged::Present {setId {newView 0}} {
+#   `activate` says whether the result takes the front. A search presents its
+#   result without taking the reader out of the window they searched from; the
+#   menu opens a view the way any window opens, in front. `requester` is the
+#   window that asked, which keeps the front when a new window has to come up
+#   in front of it first.
+proc ::merged::Present {setId {newView 0} {activate 1} {requester ""}} {
     if {[::searchsets::Get $setId] eq ""} { return "" }
     set w ""
     if {!$newView} { set w [::merged::WinFor $setId] }
@@ -224,13 +238,28 @@ proc ::merged::Present {setId {newView 0}} {
             if {$pw ne ""} { set w [::merged::Retarget $pw $setId] }
         }
     }
-    if {$w eq ""} { set w [::merged::Build $setId] }
+    set fresh 0
+    if {$w eq ""} {
+        set ::merged::buildingActivate_ $activate
+        set w [::merged::Build $setId]
+        unset -nocomplain ::merged::buildingActivate_
+        set fresh 1
+    }
     if {$w eq ""} { return "" }
     # A new result is where the column widths are measured from scratch: a drag
     # override was the reader's answer to the previous result, not to this one.
     unset -nocomplain ::merged::over($w)
     ::merged::Sync $w 1
-    ::win::makeVisible $w
+    if {$activate} {
+        ::win::makeVisible $w
+    } else {
+        # Docked, the view is a tab that was inserted without being selected,
+        # so nothing has moved. Floating, a window that did not exist had to
+        # appear in front to appear at all: the window that asked gets the
+        # front back, once, and an existing view is not touched at all.
+        lassign [::win::isDocked $w] nb
+        if {$nb eq "" && $fresh} { ::win::presentBehind $w $requester }
+    }
     return $w
 }
 
@@ -878,7 +907,11 @@ proc ::merged::Build {key} {
     }
     if {[winfo exists $w]} { destroy $w }
 
-    ::win::createWindow $w [::tr MergedListTitle] 800x400
+    set activate 1
+    if {[info exists ::merged::buildingActivate_]} {
+        set activate $::merged::buildingActivate_
+    }
+    ::win::createWindow $w [::tr MergedListTitle] 800x400 $activate
 
     # One row over the games: the databases the list holds, the chain that
     # made it, and the way into the chain. The row is always there - the
