@@ -31,7 +31,7 @@ A complete feature to monitor and display live tournament games from Lichess bro
 - Opens PGN in Games List window with `tournamentModeActive` flag set
 - Enables menu item disable/enable for UX consistency
 
-#### 3. Live Game Polling (3-minute cycles)
+#### 3. Live Game Polling (one cycle per refresh interval)
 - `onGameOpened()` - Hook called from pgn.tcl::Refresh when game opens in PGN window
   - Checks if game is from Lichess tournament mode
   - Verifies game has `[Result "*"]` (ongoing)

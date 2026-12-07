@@ -827,11 +827,12 @@ proc ::lichess_tournament::updateGameFromPgn {pgnUrl lastMoveCount gameUrl} {
     # puts "DEBUG: No new moves (totalMoveCount=$totalMoveCount, lastMoveCount=$lastMoveCount)"
   }
   
-  # The move count this game is known to have on the server cannot go
-  # backwards here: a matched game that is still empty (or shorter than what
-  # the game already holds, because the user analysed ahead) must not lower
-  # the baseline, or the next poll appends from too early a ply and fails on
-  # the first move.
+  # Reached when no moves were added. Answer with the count the game already
+  # had rather than a lower one: a matched game that is still empty (or
+  # shorter than what the game holds, because the user analysed ahead) must
+  # not lower the baseline, or the next poll appends from too early a ply and
+  # fails on its first move. The divergence branch above returns before this
+  # one, with the smaller count a demotion has just made true.
   return [expr {max($totalMoveCount, $lastMoveCount)}]
 }
 
