@@ -335,8 +335,8 @@ proc ::merged::Retitle {key} {
     } elseif {$hint ne ""} {
         ::setTitle $w "scidCommunity: $hint"
     }
-    if {[winfo exists $w.bar.dbs]} {
-        $w.bar.dbs configure -text \
+    if {[winfo exists $w.strip.dbs]} {
+        $w.strip.dbs configure -text \
             [format [::tr MergedDatabases] [llength $::merged::sources($w)]]
     }
 }
@@ -634,10 +634,15 @@ proc ::merged::DrawStrip {win} {
     set strip $win.strip
     set id [::merged::SetOf $win]
     if {$id eq "" || [::searchsets::Get $id] eq ""} {
-        pack forget $strip
+        # No chain: the row stays (the databases button lives there), the
+        # drawing goes, and so does the way into a chain that is not there.
+        pack forget $strip.rows
+        pack forget $strip.edit
         return
     }
     pack $strip -fill x -side top
+    pack $strip.edit -side right -padx {6 4} -pady 2
+    pack $strip.rows -side left -fill x -expand 1 -padx {2 2}
     set ::merged::strip($win) [::merged::StripTokens $id]
     unset -nocomplain ::merged::shown_($win)
     # Fit decides what the line holds, and draws it: a strip that has not been
@@ -652,7 +657,6 @@ proc ::merged::DrawStripNow {win} {
     set cv $strip.rows
     if {![winfo exists $cv]} { return }
     $cv delete all
-    set ::merged::stripHits($win) {}
     set tokens $::merged::strip($win)
     if {![llength $tokens]} { return }
     lassign [::merged::StripColors] bg fg chipBg edge mute accent
@@ -689,7 +693,9 @@ proc ::merged::DrawStripNow {win} {
             -fill $chipBg -outline $edge -tags [list $tag more]
         $cv create text [expr {$x + 5}] $mid -text $text -anchor w \
             -font $small -fill $fg -tags [list $tag more]
-        lappend ::merged::stripHits($win) [list $tag open {}]
+        $cv bind $tag <Button-1> [list ::merged::StripAct $win open {}]
+        $cv bind $tag <Enter> [list $cv configure -cursor hand2]
+        $cv bind $tag <Leave> [list $cv configure -cursor ""]
         incr x [expr {$tw + 10 + 6}]
     }
     set i 0
@@ -715,7 +721,9 @@ proc ::merged::DrawStripNow {win} {
                 -fill $bg -outline $edge -tags [list $tag op]
             $cv create text [expr {$x + 4}] $mid -text $text -anchor w \
                 -font $small -fill $fg -tags [list $tag op]
-            lappend ::merged::stripHits($win) [list $tag op $path]
+            $cv bind $tag <Button-1> [list ::merged::StripAct $win op $path]
+            $cv bind $tag <Enter> [list $cv configure -cursor hand2]
+            $cv bind $tag <Leave> [list $cv configure -cursor ""]
             incr x [expr {$tw + 8 + 6}]
             continue
         }
@@ -740,69 +748,32 @@ proc ::merged::DrawStripNow {win} {
         set xm [expr {$x + $width - 12}]
         $cv create text $xm $mid -text "\u00d7" -anchor c -font $small \
             -fill $mute -tags [list ${tag}x x]
+        $cv bind $tag <Button-1> [list ::merged::StripAct $win open {}]
+        $cv bind $tag <Enter> [list $cv configure -cursor hand2]
+        $cv bind $tag <Leave> [list $cv configure -cursor ""]
         if {$kind eq "step"} {
-            lappend ::merged::stripHits($win) [list $tag open {}] \
-                [list ${tag}x dropstep $path]
+            $cv bind ${tag}x <Button-1> [list ::merged::StripAct $win dropstep $path]
         } else {
-            lappend ::merged::stripHits($win) [list $tag open {}] \
-                [list ${tag}x droptail $path]
+            $cv bind ${tag}x <Button-1> [list ::merged::StripAct $win droptail $path]
         }
+        $cv bind ${tag}x <Enter> [list $cv configure -cursor hand2]
+        $cv bind ${tag}x <Leave> [list $cv configure -cursor ""]
         incr x [expr {$width + 6}]
-    }
-    if {![info exists ::merged::stripBound($win)]} {
-        set ::merged::stripBound($win) 1
-        bind $cv <Button-1> [list ::merged::StripClick $win %x %y]
-        bind $cv <Motion> [list ::merged::StripHover $win %x %y]
-        bind $cv <Leave> [list ::merged::StripHover $win -1 -1]
     }
     return
 }
 
-# ::merged::StripHitAt win x y
-#   The hit under a point, as {tag action arg}, or "" for the line itself. The
-#   x of a chip is drawn over the chip, so it is the item that is found first.
-proc ::merged::StripHitAt {win x y} {
-    set cv $win.strip.rows
-    set hits {}
-    if {[info exists ::merged::stripHits($win)]} { set hits $::merged::stripHits($win) }
-    # Topmost first: the x is drawn over its chip and has to be what a click
-    # on it finds, not the chip underneath.
-    foreach item [lreverse [$cv find overlapping $x $y $x $y]] {
-        foreach tag [$cv gettags $item] {
-            foreach hit $hits {
-                if {[lindex $hit 0] eq $tag} { return $hit }
-            }
-        }
-    }
-    return {}
-}
-
-# ::merged::StripClick win x y
-proc ::merged::StripClick {win x y} {
-    lassign [::merged::StripHitAt $win $x $y] tag action arg
-    if {$tag eq ""} { return }
+# ::merged::StripAct win action arg
+#   What a click on the line does. Every drawn thing carries its own action as
+#   a canvas binding on its tag, so a click finds what it landed on however the
+#   line is scrolled, refitted or redrawn - there is no coordinate arithmetic
+#   to get wrong, and nothing to keep in step with the drawing.
+proc ::merged::StripAct {win action arg} {
     switch -- $action {
         open     { ::merged::EditStack $win }
         op       { ::merged::StripToggleOp $win $arg }
         dropstep { ::merged::StripDropStep $win $arg }
         droptail { ::merged::StripDropTail $win $arg }
-    }
-}
-
-# ::merged::StripHover win x y
-#   The pointer says what a click would do: a hand over anything that acts.
-proc ::merged::StripHover {win x y} {
-    set cv $win.strip.rows
-    if {![winfo exists $cv]} { return }
-    if {$x < 0} {
-        $cv configure -cursor ""
-        return
-    }
-    lassign [::merged::StripHitAt $win $x $y] tag action arg
-    if {$tag eq ""} {
-        $cv configure -cursor ""
-    } else {
-        $cv configure -cursor hand2
     }
 }
 
@@ -909,24 +880,21 @@ proc ::merged::Build {key} {
 
     ::win::createWindow $w [::tr MergedListTitle] 800x400
 
-    set b $w.bar
-    ttk::frame $b
-    pack $b -fill x -side top
-    ttk::button $b.dbs -text [format [::tr MergedDatabases] 0] \
-        -command [list ::merged::Membership $w]
-    pack $b.dbs -side left -padx 6 -pady 4
-
-    # The stack strip: one line, never wrapped. It is drawn on a canvas by
-    # DrawStrip and is empty for the default view, which is not the result of a
-    # search.
+    # One row over the games: the databases the list holds, the chain that
+    # made it, and the way into the chain. The row is always there - the
+    # databases are as true of a plain merged list as of a view - and only the
+    # chain is drawn or left out of it.
     set strip [ttk::frame $w.strip]
     pack $strip -fill x -side top
+    ttk::button $strip.dbs -text [format [::tr MergedDatabases] 0] \
+        -command [list ::merged::Membership $w]
+    pack $strip.dbs -side left -padx {6 4} -pady 2
     ttk::button $strip.edit -text "[::tr StackEdit]\u2026" \
         -command [list ::merged::EditStack $w]
     pack $strip.edit -side right -padx {6 4} -pady 2
     canvas $strip.rows -height 28 -highlightthickness 0 -borderwidth 0 \
         -yscrollincrement 1
-    pack $strip.rows -side left -fill x -expand 1 -padx {0 2}
+    pack $strip.rows -side left -fill x -expand 1 -padx {2 2}
     bind $strip <Configure> [list ::merged::FitStrip $w]
 
     set f [ttk::frame $w.body]

@@ -138,8 +138,8 @@ proc ::stackedit::Open {win} {
     wm geometry $d 860x560
     wm minsize $d 640 380
     bind $d <Escape> [list destroy $d]
-    bind $d.chain.tree <ButtonPress-1> [list ::stackedit::Press $d %y]
-    bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::Release $d %y]
+    bind $d.chain.tree <ButtonPress-1> [list ::stackedit::Press $d %x %y]
+    bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::Release $d %x %y]
     bind $d.chain.tree <<TreeviewSelect>> [list ::stackedit::Selected $d]
     # On release, so the row is already selected when the cell acts on it and
     # the redraw cannot pull the row out from under the tree's own binding.
@@ -355,20 +355,19 @@ proc ::stackedit::ComparePaths {a b} {
 
 # ::stackedit::Press d y
 #   Records the row a drag starts on. The selection itself is the treeview's.
-proc ::stackedit::Press {d y} {
-    set item [$d.chain.tree identify row $y]
-    set ::stackedit::drag_($d) $item
+proc ::stackedit::Press {d x y} {
+    set ::stackedit::drag_($d) [::stackedit::RowAt $d.chain.tree $x $y]
 }
 
 # ::stackedit::Release d y
 #   A drag that ends on another row of the same list reorders the chain; it
 #   carries the operator and the ¬ with the row. A drop the model refuses (into
 #   a group's child list, or onto itself) changes nothing.
-proc ::stackedit::Release {d y} {
+proc ::stackedit::Release {d x y} {
     set from [expr {[info exists ::stackedit::drag_($d)] ? $::stackedit::drag_($d) : ""}]
     unset -nocomplain ::stackedit::drag_($d)
     if {$from eq ""} { return }
-    set item [$d.chain.tree identify row $y]
+    set item [::stackedit::RowAt $d.chain.tree $x $y]
     if {$item eq "" || $item eq $from} { return }
     set fromPath [dict get $::stackedit::path_($d) $from]
     set toPath [dict get $::stackedit::path_($d) $item]
@@ -426,6 +425,27 @@ proc ::stackedit::RowsUnder {tree {parent ""}} {
         lappend out {*}[::stackedit::RowsUnder $tree $item]
     }
     return $out
+}
+
+# ::stackedit::RowAt tree x y
+#   The row a point lands on, or "". Found from the rows' own geometry, because
+#   `identify row` takes one coordinate on some Tk builds and two on others -
+#   and a click that names no row is a click that does nothing.
+proc ::stackedit::RowAt {tree x y} {
+    foreach item [::stackedit::RowsUnder $tree] {
+        set box [$tree bbox $item #0]
+        if {[llength $box] != 4} { continue }
+        lassign $box bx by bw bh
+        if {$y >= $by && $y < $by + $bh} { return $item }
+        # A row whose tree column is not where the click is: try its cells.
+        foreach column [$tree cget -columns] {
+            set box [$tree bbox $item $column]
+            if {[llength $box] != 4} { continue }
+            lassign $box bx by bw bh
+            if {$y >= $by && $y < $by + $bh} { return $item }
+        }
+    }
+    return ""
 }
 
 # ::stackedit::CellAt tree x y

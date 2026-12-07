@@ -1165,36 +1165,45 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
 
   <h3><name StackStrip>The stack above a view's games</name></h3>
   <p>
-  A view's searches are drawn above its games, on one line: each search with the
-  operator it was added with, brackets around a group, and <b>¬</b> before a
-  search whose own match is inverted.
+  One row sits over the games: the view's <b>Databases</b> button, the chain
+  that made the result, and <b>Edit stack...</b> at the right.
   </p>
   <p>
   <img help_stack-strip>
   </p>
   <p>
-  After the searches, past a separator, come the steps that apply to the whole
-  chain: <b>¬ Invert</b> for the complement of the result, and
-  <b>⊖ n games removed</b> for games taken out of it by hand. A line longer
-  than the window shows the last searches that fit, with an
-  <b>… n earlier</b> count in front of them.
+  The chain is drawn as the searches that built it, each with the operator it
+  joins with, brackets around a group, a <b>¬</b> where a search's own match is
+  inverted, and a count of the games it left. The row is the chain's own
+  control panel: click an operator to turn the search after it from AND to OR
+  and back, the searches run again from there, and click the <b>×</b> on a
+  search - or on a whole-chain step - to take it out. Click the rest of a
+  search to open the chain for a bigger edit.
   </p>
   <p>
-  <b>Edit stack...</b> at the right of that line opens the chain for editing.
+  After the searches, past a separator, come the steps that apply to the whole
+  chain: <b>¬ Invert</b> for the complement of the result and
+  <b>⊖ n games removed</b> for games taken out of it by hand. A chain longer
+  than the row shows the last searches that fit, with an
+  <b>… n earlier</b> count in front of them; the count opens the chain, because
+  a search the row had to leave out has no controls left on it.
   </p>
   <p>
   <img help_edit-stack>
   </p>
   <p>
-  A search is selected with a click. <b>Operator</b> then gives the selection
-  its AND or OR and <b>¬ Match inverted</b> turns its own match around, while
-  <b>Remove</b> or the Delete key takes it out of the chain; the arrows move it
-  a place up or down among the searches it stands with, which is what dragging
-  it does. Select two searches next to each other and press <b>Group</b> to put
-  brackets around them, or <b>Ungroup</b> to take the brackets off.
-  <b>Evaluates as</b> shows the chain read as one expression, then what pressing
-  <b>Apply and re-run</b> would search again: the last search alone costs
-  nothing to remove, and any other change re-runs from the point that changed.
+  The dialog lists the chain, and the two columns beside it are controls of
+  their own: a click on <b>AND/OR</b> turns that operator over, and a click on
+  <b>¬</b> inverts that search. A search is selected with a click, and then
+  <b>Operator</b> gives the selection its AND or OR, <b>¬ Match inverted</b>
+  turns its own match around, <b>Remove</b> or the Delete key takes it out, and
+  the arrows move it a place up or down among the searches it stands with -
+  which is what dragging it does. Select two searches next to each other and
+  press <b>Group</b> to put brackets around them, or <b>Ungroup</b> to take the
+  brackets off. <b>Evaluates as</b> shows the chain as one expression, then what
+  pressing <b>Apply and re-run</b> would search again: the last search alone
+  costs nothing to remove, and any other change re-runs from the point that
+  changed.
   </p>
 
   <h3><name AllDatabases>Choosing the databases to search</name></h3>

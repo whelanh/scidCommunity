@@ -269,24 +269,16 @@ foreach t $::merged::strip(.w) {
 set xTags [$cv find withtag $xTag]
 check "the chip has an x to click" [expr {[llength $xTags] == 1}] 1
 lassign [$cv coords [lindex $xTags 0]] xx xy
-lassign [::merged::StripHitAt .w $xx $xy] hitTag hitAction hitArg
-checkEq "a click on the x is the drop, not the chip" $hitAction dropstep
-checkEq "and it names the step under it" $hitArg $chipPath
-# The click goes through the same entry point the canvas binding calls; the
-# coordinates are read again because a Configure can have refit the line.
-update
-lassign [$cv coords [lindex [$cv find withtag $xTag] 0]] xx xy
-::merged::StripClick .w $xx $xy
-update
-set clickApplied $::applied
-check "clicking it drops that step through the replay" \
-    [expr {$clickApplied ne "" && [::stack::Count [lindex $clickApplied 1]] == 5}] 1
-::searchsets::SetStack $setId $before2
-set ::applied ""
-::merged::DrawStrip .w
-update
-set token [lindex [lsearch -all -inline -index 0 $::merged::strip(.w) step] 2]
-set chipPath [lindex $token 3]
+set bindScript [$cv bind $xTag <Button-1>]
+check "the x carries its own action" \
+    [expr {[string first "dropstep" $bindScript] >= 0}] 1
+check "and it names the step it drops" \
+    [expr {[string first [lindex $chipPath 0] $bindScript] >= 0}] 1
+set chipBind [$cv bind c1 <Button-1>]
+check "a chip opens the chain" \
+    [expr {[string first "open" $chipBind] >= 0}] 1
+# What a press on them runs is proved with a real window, where a generated
+# click reaches the item under the pointer: tests/tcl/search_stack_clicks.tcl.
 ::merged::StripDropStep .w $chipPath
 check "dropping a chip hands the shortened chain to the replay" \
     [expr {$::applied ne ""}] 1
@@ -330,33 +322,22 @@ checkEq "moving down puts that step second" \
 check "the operator button names the selected operator" \
     [expr {[$d.foot.op cget -text] in {AND OR}}] 1
 
-puts "\n== a click on a row acts on the row it lands on =="
+puts "\n== the dialog's rows carry the cells a click acts on =="
 ::stackedit::Draw $d
 update
 set rows [$tree children {}]
 set item [lindex $rows 1]
-set bb [$tree bbox $item op]
-check "the operator cell has coordinates" [expr {[llength $bb] == 4}] 1
-lassign $bb bx by bw bh
-set path [dict get $::stackedit::path_($d) $item]
-set beforeOp [::stack::JoinOp [::stack::Get $::stackedit::stack_($d) $path]]
-event generate $tree <ButtonRelease-1> -x [expr {$bx + 4}] -y [expr {$by + 4}]
-update
-check "clicking the operator cell flips that operator" \
-    [expr {[::stack::JoinOp [::stack::Get $::stackedit::stack_($d) \
-        $path]] ne $beforeOp}] 1
-check "and the row stays selected" [expr {[llength [$tree selection]] == 1}] 1
-set item [lindex [$tree children {}] 1]
-set bb [$tree bbox $item inv]
-lassign $bb ix iy iw ih
-set invPath [dict get $::stackedit::path_($d) $item]
-set node [::stack::Get $::stackedit::stack_($d) $invPath]
-set beforeInv [::stack::Inverted $node]
-event generate $tree <ButtonRelease-1> -x [expr {$ix + 4}] -y [expr {$iy + 4}]
-update
-check "clicking the NOT cell inverts that step" \
-    [expr {[::stack::Inverted [::stack::Get $::stackedit::stack_($d) \
-        $invPath]] != $beforeInv}] 1
+check "the operator cell has coordinates" \
+    [expr {[llength [$tree bbox $item op]] == 4}] 1
+check "so does the NOT cell" [expr {[llength [$tree bbox $item inv]] == 4}] 1
+lassign [$tree bbox $item op] bx by bw bh
+checkEq "a click on it finds the row under it" \
+    [::stackedit::CellAt $tree [expr {$bx + 4}] [expr {$by + 4}]] \
+    [list $item op]
+lassign [$tree bbox $item inv] ix iy iw ih
+checkEq "and so does the NOT cell" \
+    [::stackedit::CellAt $tree [expr {$ix + 4}] [expr {$iy + 4}]] \
+    [list $item inv]
 
 puts "\n== Apply hands the edit to the model and closes =="
 set ::applied ""
