@@ -1,0 +1,18 @@
+# Modules the opt-in mutation check covers (Discussion #622): logic-heavy cores
+# only (accuracy, scoring, parsing, ICCF/LSS, Woodpecker), not every file a
+# harness loads. Columns: module, the tclsh harnesses in tests/tcl that load it
+# (all of them: a mutant survives only if none notices). The wish harnesses that
+# load a module (engine_display_tk, review_settings_dialog) are left out: the
+# mutator runs tclsh only. test_mutate_tcl.py checks that each is a tclsh row of
+# tests/ci/harnesses.tsv; a new harness that loads a module must be added here
+# by hand.
+tcl/tools/accuracy.tcl	batch_annotate,engine_seed,game_review,move_labels,perf_rating,review_cloud,review_coach,review_driver,review_marks,review_report,review_ui,review_verify,review_verify_engine,woodpecker_core,woodpecker_eval,woodpecker_set
+tcl/tools/move_labels.tcl	batch_annotate,engine_seed,game_review,move_labels,review_cloud,review_driver,review_marks,review_ui,review_verify,review_verify_engine,woodpecker_core,woodpecker_eval,woodpecker_set
+tcl/tools/perf_rating.tcl	perf_rating,review_coach,review_report
+tcl/tools/score_seed.tcl	engine_seed,game_review,review_cloud,review_driver,review_marks,review_ui,review_verify,review_verify_engine,score_seed,woodpecker_eval
+tcl/tools/epd_analysis.tcl	epd_analysis,epd_analysis_window
+tcl/tools/lichess_puzzles.tcl	lichess_puzzles
+tcl/tools/xfcc_eval.tcl	xfcc_eval
+tcl/tools/woodpecker_core.tcl	woodpecker_core,woodpecker_eval,woodpecker_set
+tcl/tools/woodpecker_eval.tcl	woodpecker_eval
+tcl/tools/woodpecker_set.tcl	woodpecker_set
