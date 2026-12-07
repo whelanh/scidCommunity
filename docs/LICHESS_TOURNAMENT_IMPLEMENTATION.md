@@ -155,7 +155,7 @@ Do not go back to fetching the HTML pages; they are behind the challenge.
 1. **Happy Path:**
    - Select active tournament
    - Open live game
-   - Verify moves append after 3 minutes
+   - Verify moves append after one refresh interval (60 seconds by default)
    - Verify annotation preservation
 
 2. **Edge Cases:**
