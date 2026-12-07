@@ -43,12 +43,20 @@ code to kill a mutant.**
    - one check per behaviour, killing every survivor of that behaviour;
    - fixtures in the file's real format (read the reader first: `log.tsv`
      is tab-separated, a row with spaces is ignored and kills nothing);
+   - when the harness stubs a dependency (`sc_*`, the engine, Tk), a run
+     of survivors on calls to it usually means the stub ignores them
+     (`push`/`pop` that do nothing, a position that is the same before
+     and after `sc_move end`). Make the stub behave like the real thing
+     first, as the code's own comments describe it; one check then kills
+     the whole run;
    - no new helper, no new harness, no new file.
 5. Run the harness: every new check passes on the unmodified code.
 6. Rerun the mutator on the same lines (`--lines`). Every **gap** and
    **test bug** must now be killed. A gap still alive means the check is
    wrong (step 4 gives the usual causes). An equivalent that dies means the
-   verdict was wrong: reclassify it as a gap.
+   verdict was wrong: reclassify it as a gap. A timeout counts as killed
+   when the gap's reason is a wait that never ends; otherwise rerun it
+   with fewer jobs before trusting it.
 7. Commit the checks on their own (`tests: ...`), apart from the feature
    and from any dead-code removal; the body lists the gaps closed.
 
@@ -67,3 +75,7 @@ To the author or the reviewer, short:
   only proof for gaps, and a careful argument the only one for the rest.
 - Behaviour that depends on the platform (encoding, file order of `glob`)
   can survive on one system and die on another: say so in the reason.
+- The share of real gaps follows the harness, not the code: 23 of 76 on
+  a dense harness (Woodpecker, PR #560), 58 of 95 on a 19-check one
+  (`xfcc_eval.tcl`, PR #572). A high share is a reason to read the
+  harness's own claims against its checks.
