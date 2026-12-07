@@ -30,23 +30,29 @@ array set ::tr {Cancel Cancel
 # environment
 set ::curbase 1
 set ::curfile a.si5
-proc sc_base {sub args} { switch $sub { current { return $::curbase } filename { return $::curfile } } ; return 1 }
+set ::inUse 1
+proc sc_base {sub args} { switch $sub { current { return $::curbase } filename { return $::curfile } inUse { return $::inUse } } ; return 1 }
+# The reader's game is pushed before a database game is loaded; a load with
+# nothing pushed would replace it. The position is the game's end only after
+# sc_move end.
+set ::depth 0
 proc sc_game {sub args} {
     switch $sub {
         variant { return [expr {[info exists ::variants($::loaded)] ? $::variants($::loaded) : 0}] }
-        push - pop { return }
-        load { set ::loaded [lindex $args 0] ; return }
+        push { incr ::depth ; return }
+        pop { incr ::depth -1 ; return }
+        load { if {!$::depth} { set ::clobbered 1 } ; set ::loaded [lindex $args 0] ; set ::atEnd 0 ; return }
     }
 }
-proc sc_move {args} {}
-proc sc_pos {args} { return $::fens($::loaded) }
+proc sc_move {args} { if {$args eq "end"} { set ::atEnd 1 } }
+proc sc_pos {args} { return [expr {$::atEnd ? $::fens($::loaded) : "start"}] }
 namespace eval ::chessboard {}
 proc ::chessboard::fromFen {f} { return [dict create fen $f] }
 proc ::chessboard::legalMoves {p} { return [expr {[dict get $p fen] eq "mated" ? {} : {e2e4}}] }
 namespace eval ::enginewin {}
 namespace eval ::enginecfg {}
-proc ::enginecfg::windowEngine {id last} { return $::f2 }
-proc ::enginecfg::get {n} { return [expr {$n eq "" ? "" : [list $n]}] }
+proc ::enginecfg::windowEngine {id last} { return [expr {$::f2 ne "" ? $::f2 : $last}] }
+proc ::enginecfg::get {n} { return [expr {$n in {"" Gone} ? "" : [list $n]}] }
 namespace eval ::enginelimits {}
 proc ::enginelimits::forName {n {fb {}}} { return [expr {$::legacy ? [dict merge {depth {} movetime {}} $fb] : $::lim}] }
 set ::legacy 0
@@ -54,17 +60,23 @@ proc ::enginelimits::goLimits {l} {
     set o {} ; foreach k {depth movetime} { if {[dict exists $l $k] && [dict get $l $k] ne ""} { lappend o [list $k [dict get $l $k]] } } ; return $o
 }
 namespace eval ::engineNoWin {}
-proc ::engineNoWin::initEngine {id name cb} { set ::cb $cb ; lappend ::log "init $name" }
+proc ::engineNoWin::initEngine {id name cb} {
+    if {$name eq "Broken"} { error "cannot start Broken" }
+    set ::cb $cb ; lappend ::log "init $name"
+}
 proc ::engineNoWin::closeEngine {id} { lappend ::log close }
 namespace eval ::engine {}
+# After StopGo the engine layer swallows the stopped search's reply.
+set ::stopped 0
 proc ::engine::send {id what {data {}}} {
     if {$what eq "NewGame"} { lappend ::newgames $data }
+    if {$what eq "StopGo"} { set ::stopped 1 }
     if {$what eq "Go"} {
         lappend ::log "go $data"
         regexp {fen (\S+)} [lindex $data 0] -> f0
         if {[info exists ::duringSearch($f0)]} { eval $::duringSearch($f0) }
         regexp {fen (\S+)} [lindex $data 0] -> f
-        after idle [list {*}$::cb [list InfoBestMove [list $::reply($f)]]]
+        after idle [list if {!$::stopped} [list {*}$::cb [list InfoBestMove [list $::reply($f)]]]]
     }
 }
 namespace eval ::reviewprogress {}
@@ -79,6 +91,8 @@ proc ::lss::dictGetDefault {d k def} { expr {[dict exists $d $k] ? [dict get $d 
 proc ::lss::parseSanTokens {s} { return $s }
 proc ::lss::dbMoves {n} { return $::dbm($n) }
 proc ::lss::populateGameList {} { set ::repopulated 1 }
+set ::widgets {}
+foreach w {eval update send} { proc .lss.nb.yourturn.top.$w {args} "lappend ::widgets \[list $w {*}\$args\]" }
 foreach {id srv db fen} {
   1 {e4 e5} {e4 e5} fenA
   2 {d4}    {d4 d5} fenB
@@ -108,6 +122,9 @@ check "engine closed" [expr {[lindex $::log end] eq "close"}]
 checkEq "status" $::lss::statusText "done 2 skipped 3 failed 0"
 check "list refreshed" [info exists ::repopulated]
 check "idle after run" [expr {!$::xfcceval::active}]
+check "the reader's game is never replaced" [expr {![info exists ::clobbered] && $::depth == 0}]
+checkEq "Evaluate reads Cancel and the other buttons are off during the pass" $::widgets \
+    {{eval configure -text Cancel} {update state disabled} {send state disabled} {eval configure -text Evaluate} {update state !disabled} {send state !disabled}}
 
 puts "-- variant comes from the evaluated game, not the reader's"
 checkEq "NewGame variant" [lindex $::newgames 0] {analysis post_pv post_wdl 0}
@@ -132,6 +149,7 @@ set ::commits {}
 set ::duringSearch(fenA) {set ::dbm(10) {e4 e5 Nc3}}
 ::xfcceval::run lss LSS .lss
 checkEq "edited game skipped, other written" $::commits {{40 g1f3}}
+checkEq "status" $::lss::statusText "done 1 skipped 4 failed 0"
 unset ::duringSearch(fenA) ; set ::dbm(10) {e4 e5}
 
 puts "-- database switched during the search ends the pass"
@@ -140,6 +158,7 @@ set ::duringSearch(fenA) {set ::curbase 2}
 ::xfcceval::run lss LSS .lss
 checkEq "nothing written" $::commits {}
 check "inactive afterwards" [expr {!$::xfcceval::active}]
+checkEq "status" $::lss::statusText "done 0 skipped 0 failed 1"
 unset ::duringSearch(fenA) ; set ::curbase 1
 
 puts "-- same slot, different database file ends the pass"
@@ -148,6 +167,67 @@ set ::duringSearch(fenA) {set ::curfile b.si5}
 ::xfcceval::run lss LSS .lss
 checkEq "nothing written" $::commits {}
 unset ::duringSearch(fenA) ; set ::curfile a.si5
+
+puts "-- a second press during a search cancels the pass"
+set ::commits {}
+set ::duringSearch(fenA) {after 0 {::xfcceval::run lss LSS .lss}}
+::xfcceval::run lss LSS .lss
+checkEq "nothing written" $::commits {}
+checkEq "status" $::lss::statusText "done 0 skipped 0 failed 0"
+check "the search was stopped" $::stopped
+unset ::duringSearch(fenA)
+# The stopped search's reply may still be queued: let it go before the next pass.
+after idle {set ::settled 1} ; vwait ::settled ; set ::stopped 0
+::xfcceval::run lss LSS .lss
+checkEq "the next pass runs in full" $::commits {{10 a2a3} {40 g1f3}}
+
+puts "-- the engine going away mid-search ends the pass"
+set ::commits {}
+set ::duringSearch(fenA) {set ::stopped 1 ; after 0 [list {*}$::cb {InfoDisconnected {}}]}
+::xfcceval::run lss LSS .lss
+checkEq "nothing written" $::commits {}
+checkEq "status" $::lss::statusText "done 0 skipped 0 failed 1"
+unset ::duringSearch(fenA)
+# The stopped search's reply may still be queued: let it go before the next pass.
+after idle {set ::settled 1} ; vwait ::settled ; set ::stopped 0
+
+puts "-- an engine refusing a search ends the pass"
+set ::commits {}
+unset ::reply(fenA)
+::xfcceval::run lss LSS .lss
+checkEq "no later game is tried" $::commits {}
+checkEq "status" $::lss::statusText "done 0 skipped 0 failed 1"
+set ::reply(fenA) a2a3
+
+puts "-- a game that disagrees with the server is left alone; database game 1 is a game"
+set ::commits {}
+set ::dbm(20) {e4}
+set ::lss::gameToDbMap(4) 1 ; set ::dbm(1) {Nf3} ; set ::fens(1) fenD
+::xfcceval::run lss LSS .lss
+checkEq "same length, other move: skipped; game 1 written" $::commits {{10 a2a3} {1 g1f3}}
+checkEq "status" $::lss::statusText "done 2 skipped 3 failed 0"
+set ::dbm(20) {d4 d5} ; set ::lss::gameToDbMap(4) 40
+
+puts "-- an engine that does not start"
+set ::f2 Broken ; set ::boxes {} ; set ::log {}
+::xfcceval::run lss LSS .lss
+checkEq "its error is shown" [lindex $::boxes 0 1] "cannot start Broken"
+checkEq "and it is closed" $::log close
+set ::f2 Stockfish
+
+puts "-- no database, no games"
+set ::inUse 0 ; set ::boxes {}
+::xfcceval::run lss LSS .lss
+checkEq "no database: refused" [lindex $::boxes 0 1] nodb
+set ::inUse 1 ; set ::lss::games {} ; set ::boxes {}
+::xfcceval::run lss LSS .lss
+checkEq "no games read yet: refused" [lindex $::boxes 0 1] needupdate
+set ::lss::games {x}
+
+puts "-- an ICCF game not started yet"
+namespace eval ::iccf { array set gameData {1 {}} ; array set gameToDbMap {1 10} }
+proc ::iccf::gameStarted {d} { return 0 }
+checkEq "skipped" [::xfcceval::one iccf 1 xfccEval {} [::xfcceval::baseId]] skipped
 
 puts "-- legacy preset: the window's global limits apply"
 set ::legacy 1
@@ -163,6 +243,10 @@ set ::f2 ""
 set ::boxes {}
 ::xfcceval::run lss LSS .lss
 checkEq "refused with message" [lindex $::boxes 0 1] noengine 
+set ::enginewin_lastengine(1) Komodo
+checkEq "no F2 preset: the engine window's last one" [::xfcceval::engineName] Komodo
+set ::f2 Gone
+checkEq "an F2 preset since deleted: none" [::xfcceval::engineName] ""
 
 puts "\n$::checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
