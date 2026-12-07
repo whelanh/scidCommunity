@@ -327,13 +327,14 @@ def summary_md(files, survivors):
 REDIRECT = r'''
 lassign $argv target mutant harness
 set argv [lrange $argv 3 end]; set argc [llength $argv]; set argv0 $harness
-set ::__target [file normalize $target]; set ::__mutant $mutant
+set ::__target [file normalize $target]
+# read now: a harness may replace open/read before the target is sourced
+set f [open $mutant r]; set ::__text [read $f]; close $f; unset f
 rename ::source ::__realsource
 proc ::source {args} {
     if {[file normalize [lindex $args end]] eq $::__target} {
-        set f [open $::__mutant r]; set txt [read $f]; close $f
         set old [info script]; info script $::__target
-        set code [catch {uplevel 1 $txt} r opts]
+        set code [catch {uplevel 1 $::__text} r opts]
         info script $old
         if {$code == 0 || $code == 2} { return $r }
         # catch options carry -level 0, which would not leave this proc

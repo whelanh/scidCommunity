@@ -2,11 +2,13 @@
 # Copyright (C) 2026 Tommaso Bergamasco
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Self-test of mutate_tcl.py: which changes its parser makes and where it must
-not make any, the diff and summary helpers, and targets.tsv / equivalent.tsv
-against the code. No tclsh needed.  python scripts/mutation/test_mutate_tcl.py
+not make any, the diff and summary helpers, targets.tsv / equivalent.tsv
+against the code, and (only when tclsh is found) the redirect that loads a
+mutant.  python scripts/mutation/test_mutate_tcl.py
 """
-import pathlib, sys
+import pathlib, shutil, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import mutate_tcl
 from mutate_tcl import MAX_LISTED, equivalent, hunks, line_of, mutants, norm, summary_md, targets
 
 def ops(tcl):
@@ -88,6 +90,21 @@ for f, op, code in equivalent():
         texts[f] = {(m[3], line_of(t, m[4])) for m in mutants(t)}
     if (op, code) not in texts[f]:  # its line changed: a note, so one stale row does not stop the check
         print(f"  NOTE equivalent.tsv row matches no mutant now, judge the line again: {f} {op} {code[:50]}")
+
+# The harness gets the mutant even when it replaces open before sourcing the
+# target (batch_annotate stubs open for its engine pipes).
+if shutil.which(mutate_tcl.TCLSH):
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "target.tcl").write_text("proc hello {} { return original }\n")
+    (d / "mutant.tcl").write_text("proc hello {} { return mutant }\n")
+    (d / "harness.tcl").write_text("rename open __open; proc open {args} { error stub }\n"
+                                   "catch { source [file join [file dirname [info script]] target.tcl] }\n"
+                                   "puts [hello]\n")
+    (mutate_tcl.WORK / "redirect.tcl").write_text(mutate_tcl.REDIRECT)
+    rc, out, _ = mutate_tcl.run_one(d, "target.tcl", "harness.tcl", d / "mutant.tcl", 30)
+    check("the mutant is loaded even when the harness replaces open", out.strip() == "mutant")
+    shutil.rmtree(d, ignore_errors=True)
+shutil.rmtree(mutate_tcl.WORK, ignore_errors=True)
 
 print(f"{checks} checks, {fails} failures")
 sys.exit(1 if fails else 0)
