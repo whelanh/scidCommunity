@@ -97,11 +97,18 @@ proc ::reviewprose::cacheKey {item} {
 #   `intro` is the run's own preamble (the review's facts), which the per-item
 #   prompts share; it is sent once here.
 proc ::reviewprose::batchPrompt {items {intro ""}} {
+    # The shape of each answer is its own question's business: the summary asks
+    # for three labelled lines, a phase for a paragraph. This text used to demand
+    # "one line, one or two sentences" of every answer, which contradicted the
+    # questions it was wrapping - a reasoning model then spends its time on the
+    # contradiction. Only the envelope is fixed here: an id opens an answer, and
+    # a new id closes the one before it.
     set contract {}
-    lappend contract "Answer every numbered question below in a single reply."
-    lappend contract "For each answer, write one line that starts with the question's id in square brackets, then a colon, then the text:"
-    lappend contract "  \[id\]: one or two sentences of plain prose."
-    lappend contract "Use each id exactly once, keep every answer on its own line, and write nothing else: no preamble, no headings, no markdown, no blank line between answers."
+    lappend contract "Answer every question below in one reply."
+    lappend contract "Start each answer with the question's id in square brackets, then a colon, then the answer:"
+    lappend contract "  \[id\]: the answer"
+    lappend contract "An answer may run over several lines; the next id line starts the next answer. Follow the format the question itself asks for."
+    lappend contract "Use each id exactly once and write nothing else: no preamble, no headings of your own, no markdown."
     lappend contract "If a question cannot be answered, write its id with the words 'no answer' and nothing else."
     set body {}
     foreach item $items {

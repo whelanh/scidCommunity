@@ -346,7 +346,15 @@ check "the batch names every question" \
 check "it carries the facts once, not once per question" \
     [expr {[string first "FACTS: game 7" $prompt] >= 0}]
 check "and states the answer contract" \
-    [expr {[string first "one line" $prompt] >= 0}]
+    [expr {[string first "in square brackets" $prompt] >= 0}]
+# The contract wraps questions that ask for their own shape (the summary wants
+# three labelled lines), so it must allow an answer to run on. Demanding "one
+# line, one or two sentences" of every answer contradicted them, and a reasoning
+# model spends its time on the contradiction instead of the answer.
+check "and lets an answer run past one line" \
+    [expr {[string first "run over several lines" $prompt] >= 0}]
+check "without dictating a shape the questions contradict" \
+    [expr {[string first "one or two sentences" $prompt] < 0}]
 
 set reply "\[moment 5\]: 3.Nf3 dropped a pawn.\n\[phase opening\]: Black equalised early."
 set answers [::reviewprose::parseBatch $reply $items]

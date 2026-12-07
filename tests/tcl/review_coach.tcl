@@ -740,7 +740,7 @@ check "the one prompt carries both ids" \
 checkEq "and asks for no token cap" [lindex $::batchReq 1] 0
 # The one request carries the whole game, so it gets a longer ceiling than a
 # single short answer: the per-question three minutes timed out mid-answer.
-checkEq "and a ceiling a whole game can be answered in" [lindex $::batchReq 3] 600
+checkEq "and a ceiling a whole game can be answered in" [lindex $::batchReq 3] 900
 
 # The reply is placed against the questions by the keys the queue already uses.
 set cb [lindex $::batchReq 2]

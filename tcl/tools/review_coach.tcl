@@ -1052,12 +1052,14 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     set batch ""
     catch { set batch [::reviewprose::batchPrompt $prompts] }
     if {$batch eq ""} { return 0 }
-    # Ten minutes, not the per-question three: this one request carries the whole
-    # game's facts and asks for every answer, and a reasoning model writing six
-    # paragraphs takes longer than a single short answer ever did.
+    # Fifteen minutes, not the per-question three: this one request carries the
+    # whole game's facts and asks for every answer. Measured on a 29-ply game
+    # against glm-5.3: a 16 KB batch had not answered after seven minutes, while
+    # the same model answered a 2 KB prompt in seconds, so the ceiling has to hold
+    # a long generation rather than a slow connection.
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 600]
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
     }
     return [expr {[info exists token] && $token ne ""}]
 }
