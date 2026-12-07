@@ -1,9 +1,11 @@
 # Modules the opt-in mutation check covers (Discussion #622): logic-heavy cores
-# only (accuracy, scoring, parsing, ICCF/LSS, Woodpecker), not every file a
+# only (accuracy, scoring, parsing, ICCF/LSS, Woodpecker, the board model,
+# the review report and comment facts, search sets), not every file a
 # harness loads. Columns: module, the tclsh harnesses in tests/tcl that load it
 # (all of them: a mutant survives only if none notices). The wish harnesses that
-# load a module (engine_display_tk, review_settings_dialog) are left out: the
-# mutator runs tclsh only. test_mutate_tcl.py checks that each is a tclsh row of
+# load a module (engine_display_tk, review_settings_dialog,
+# review_progress_pane_tk, searchsets_tk) are left out: the mutator runs tclsh
+# only. test_mutate_tcl.py checks that each is a tclsh row of
 # tests/ci/harnesses.tsv; a new harness that loads a module must be added here
 # by hand.
 tcl/tools/accuracy.tcl	batch_annotate,engine_seed,game_review,move_labels,perf_rating,review_cloud,review_coach,review_driver,review_marks,review_report,review_ui,review_verify,review_verify_engine,woodpecker_core,woodpecker_eval,woodpecker_set
@@ -13,6 +15,10 @@ tcl/tools/score_seed.tcl	engine_seed,game_review,review_cloud,review_driver,revi
 tcl/tools/epd_analysis.tcl	epd_analysis,epd_analysis_window
 tcl/tools/lichess_puzzles.tcl	lichess_puzzles
 tcl/tools/xfcc_eval.tcl	xfcc_eval
-tcl/tools/woodpecker_core.tcl	woodpecker_core,woodpecker_eval,woodpecker_set
+tcl/tools/woodpecker_core.tcl	woodpecker_core,woodpecker_eval,woodpecker_set,lichess_tournament_parse
 tcl/tools/woodpecker_eval.tcl	woodpecker_eval
 tcl/tools/woodpecker_set.tcl	woodpecker_set
+tcl/utils/chessboard.tcl	batch_annotate,comment_facts,engine_seed,finish_game,game_review,move_labels,multicomp,rapid_annotate,review_cloud,review_coach,review_driver,review_marks,review_progress_pane,review_report,review_threat,review_ui,review_verify,review_verify_engine,woodpecker_core,woodpecker_eval,woodpecker_set
+tcl/tools/review_report.tcl	review_coach,review_report
+tcl/tools/comment_facts.tcl	comment_facts,review_coach,review_threat
+tcl/searchsets.tcl	searchsets

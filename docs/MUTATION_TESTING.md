@@ -16,9 +16,10 @@ right.
 
 Only the modules in `scripts/mutation/targets.tsv`: pure-Tcl, `tclsh`-tested,
 logic-heavy code (accuracy, move labels, performance rating, score seed, EPD
-analysis, Lichess puzzles, ICCF/LSS evaluate, Woodpecker). It does not see
-GUI/Tk code, the C++ engine or translations, and it mutates only lines the
-branch **adds**, so a pure refactor reports nothing.
+analysis, Lichess puzzles, ICCF/LSS evaluate, Woodpecker, the board model in
+`tcl/utils/chessboard.tcl`, the review report, comment facts, search sets). It
+does not see GUI/Tk code, the C++ engine or translations, and it mutates only
+lines the branch **adds**, so a pure refactor reports nothing.
 
 ## For contributors
 
