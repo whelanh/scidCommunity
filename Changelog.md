@@ -12,6 +12,16 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
+## Unreleased
+- **Search views.** A multi-database search result is now a numbered *view*, replacing the "set" wording. Only **Search (new filter)** opens a second view, a view's databases are edited in the picker, a refinement shows in the view that made it, and the merged list names each row's database. — thanks to @Triquetra ([#616](https://github.com/whelanh/scidCommunity/pull/616)).
+- **Tree and opening book.** The Tree's move column is only as wide as the longest move (compact for 1000 rows or more), long move strings are still coloured and graphed, and the Tree button bar and Book side panel scroll in a small window with a thin scrollbar. — thanks to @TBergh98 ([#617](https://github.com/whelanh/scidCommunity/pull/617), [#618](https://github.com/whelanh/scidCommunity/pull/618)).
+- **Chess960 in ChessBase export.** Chess960 games are written from their numbered start positions. — thanks to @whelanh ([#614](https://github.com/whelanh/scidCommunity/pull/614)).
+- Improved French translations and help — thanks to @IttacusFc ([#615](https://github.com/whelanh/scidCommunity/pull/615)).
+- **Set Up Startboard** shows the Chess960 number as a FEN. — thanks to @whelanh.
+- Windows remember their default size correctly, and the scroll wheel works in pop-down lists inside scrolled panels. — thanks to @whelanh.
+- Updated Polish translations — thanks to @Szustan — and other translations.
+
+---
 ## 5.1.4.84 - 05 December 2026
 - **Export to ChessBase.** A Scid database can now be written as a ChessBase `.2cbh` database: the games in the current filter, or the current game alone. The folder conversion also works in this direction, converting a folder of Scid databases to ChessBase and keeping or flattening the subfolder structure. The export window shows an "Exporting to" line, names the ChessBase that opens the result, and closing the import/export log window stops the work. Games the ChessBase reader would refuse are skipped and reported. — thanks to @TBergh98 ([#602](https://github.com/whelanh/scidCommunity/pull/602); the format code is described in [docs/third-party-notices.md](docs/third-party-notices.md)).
 - **ChessBase import fixes.** Figurines in comments are imported as piece letters, ChessBase analyses are imported as games with their title as the Event, and a quotation with a long black first name keeps the annotations that follow it. The import report now says what was left out and why. — thanks to @TBergh98 ([#612](https://github.com/whelanh/scidCommunity/pull/612); fixes #609).
