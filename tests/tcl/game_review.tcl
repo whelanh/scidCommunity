@@ -930,6 +930,21 @@ checkEq "and leaves a reader's variation with the same first move alone" \
 checkEq "nothing is inserted twice" [llength [lsearch -all $::calls {var create}]] 0
 checkEq "and the game is left where it was" [sc_pos location] 5
 
+# Which variations are the review's own: one an older review wrote names the
+# engine but has no score yet, and one written with no engine name has only its
+# [%eval]. Both take the new score; the name or the token is the whole claim.
+fakeBoard {m1 m2 m3 pvBest m5}
+fakeGoto 5
+set named [fakeVariation [fakeAtPly 3] {pvAlt q1}]
+fakeSet [lindex $named 0] comment {Stockfish}
+set scored [fakeVariation [fakeAtPly 3] {pvThird q3}]
+fakeSet [lindex $scored 0] comment {[%eval +0.10]}
+::review::writeMove 4 blunder -120 {{-120 pvBest} {-200 pvAlt} {-250 pvThird}} Stockfish
+checkEq "an older review's variation, named but unscored, takes the score" \
+    [fakeGet [lindex $named 0] comment] {Stockfish [%eval +2.00]}
+checkEq "a variation with only a score is refreshed too" \
+    [fakeGet [lindex $scored 0] comment] {Stockfish [%eval +2.50]}
+
 puts "writing a move inside a variation"
 
 # The board was inside a variation when the review started: the write has to
@@ -1448,7 +1463,8 @@ checkEq "the cursor is where it was found" [fakeWhere] $before
 fakeBoard {e2e4 e7e5 g1f3 b8c6 f1b5 a7a6}
 ::review::setValue var_lines 2
 set var [fakeVariation [fakeAtPly 3] {c7c5 g1f3 d7d6}]
-fakeVariation [lindex $var 1] {b7b6 g8f6}
+set prior [fakeVariation [lindex $var 1] {b7b6 g8f6}]
+fakeSet [lindex $prior 0] comment {Stockfish [%eval +9.99]}
 fakeCursorAt [lindex $var 2]
 set map [::review::currentLineMap]
 set before [fakeWhere]
@@ -1459,6 +1475,8 @@ check "the played move's own line is not inserted" \
     [expr {[lsearch -exact $::calls {add d7d6}] < 0}] $::calls
 check "a first move already there is not inserted again" \
     [expr {[lsearch -exact $::calls {add b7b6}] < 0}] $::calls
+checkEq "but the review's line already there takes the new score" \
+    [fakeGet [lindex $prior 0] comment] {Stockfish [%eval +2.00]}
 check "the line that is left is inserted" \
     [expr {[lsearch -exact $::calls {add d7d5}] >= 0}] $::calls
 checkEq "one variation is created" [llength [lsearch -all $::calls {var create}]] 1
