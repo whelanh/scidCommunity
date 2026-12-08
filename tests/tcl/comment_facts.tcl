@@ -540,8 +540,8 @@ set clipLine [::facts::phaseMoveLine [dict create \
     best_pv {c3d5 e7e5 g1f3 b8c6 f1b5 d7d6 e1g1}]]
 check "a phase fact carries no clipped engine line" \
     [expr {[string first "The engine's line" $clipLine] < 0}] $clipLine
-check "and sends the reader to the move's own section" \
-    [string match {*(its own section has both lines)*} $clipLine] $clipLine
+check "and names the section with the full lines" \
+    [string match {*(see \[facts error move 7, White\])*} $clipLine] $clipLine
 check "and no bare engine move" \
     [expr {![regexp -- {\m[a-h][1-8][a-h][1-8][qrbn]?\M} $clipLine]}] $clipLine
 

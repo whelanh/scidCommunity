@@ -138,6 +138,26 @@ check "and the state at its ends" \
     [expr {[string first "state at the start of this phase:" $pf] >= 0 \
         && [string first "state at the end of this phase:" $pf] >= 0}]
 
+# A phase lists the moves the facts can say something about. The swing rule it
+# used before admitted quiet moves in a level opening and dropped the errors of
+# a phase that was already decided: a phase could name four errors and then say
+# it may name none.
+set notab [::reviewcoach::phaseNotable $moves opening]
+set notabPlies {}
+foreach nm $notab { lappend notabPlies [dict get $nm ply] }
+check "a phase names the error it has a section for" \
+    [expr {[lsearch -exact $notabPlies 9] >= 0}] $notabPlies
+check "and leaves out the quiet move it could only name" \
+    [expr {[lsearch -exact $notabPlies 1] < 0}] $notabPlies
+
+set tab [::reviewcoach::scoreTable $moves]
+check "the moves table says which side a score favours" \
+    [expr {[string first "a plus is White ahead, a minus Black" [lindex $tab 0]] >= 0}] \
+    [lindex $tab 0]
+check "and what the label column is" \
+    [expr {[string first "a label where the move was an error" [lindex $tab 0]] >= 0}] \
+    [lindex $tab 0]
+
 puts "\nthe prompts"
 
 # One facts document, sent with every question: the prompts end with it, and

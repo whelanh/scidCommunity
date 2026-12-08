@@ -423,10 +423,26 @@ proc ::reviewcoach::phaseNotable {moves phase} {
         set ply [dict get $m ply]
         if {$ply < [dict get $st from] || $ply > [dict get $st to]} continue
         if {[dict exists $m unsearched]} continue
-        set sw [_significance $m]
         set cls ""
         catch { set cls [dict get $m classification] }
-        if {$sw >= 1.0 || ($cls eq "brilliant" && $sw <= -1)} { lappend out $m }
+        # A move belongs in this list when the facts can say something about it
+        # beyond naming it: an error has a label, a better move and its own
+        # section, and a great move won something. A swing threshold put the
+        # opposite set in: it admitted quiet moves in a level opening (a two
+        # point swing at 50% is noise) and it dropped the errors of a phase that
+        # was already decided - which is how a phase could list four errors and
+        # then tell the reader it may name none.
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
+            lappend out $m
+        } elseif {[lsearch -exact {great brilliant} $cls] >= 0} {
+            # A great move earns its place only when the facts can say what it
+            # won: a bare "the queen moves from d1 to h5" is the same noise the
+            # swing rule admitted.
+            set mover [expr {[dict get $m side] eq "white" ? "w" : "b"}]
+            if {[llength [::facts::gainsOf [dict get $m fen_before] [dict get $m played] $mover]]} {
+                lappend out $m
+            }
+        }
         if {[llength $out] >= 8} break
     }
     return $out
@@ -474,7 +490,9 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         lappend errs [::facts::errorLabel $m]
     }
     if {[llength $errs]} {
-        lappend lines "errors in this phase: [join $errs {, }] - each has its own section below, with the line after the move played and the line after the move the engine preferred"
+        # Semicolons, not commas: "move 14, Black" already carries one, and a
+        # comma-joined list of four of them reads as eight things.
+        lappend lines "errors in this phase: [join $errs {; }] - each has its own section below, with the line after the move played and the line after the move the engine preferred"
     }
     set notable {}
     foreach m [phaseNotable $moves $phase] { lappend notable [::facts::phaseMoveLine $m] }
@@ -793,7 +811,7 @@ proc ::reviewcoach::withPunish {moves} {
 # the direction of the game rather than only its own errors.
 proc ::reviewcoach::scoreTable {moves} {
     set lines {}
-    lappend lines "every move, White's view: the score after the move, then White's win chance of the position it reached"
+    lappend lines "every move, from White's point of view: the move, the engine's score of the position it reached in pawns (a plus is White ahead, a minus Black; 'mate' is a forced mate), White's win chance of that position as a percentage, and a label where the move was an error"
     set row ""
     foreach m $moves {
         if {[dict exists $m unsearched]} continue

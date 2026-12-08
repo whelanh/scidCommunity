@@ -1147,8 +1147,17 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
         # No engine line here. This is the one-line index the summary and the
         # phase blocks are built from, and a line cut to five plies is exactly
         # what let a model build on a position the line had already left. The
-        # full lines live in the move's own section, which every prompt sees.
-        append line " (its own section has both lines)"
+        # full lines live in the move's own section, so this points at it by
+        # name rather than describing it.
+        append line " (see \[facts error [::facts::errorLabel $m]\])"
+    } elseif {[lsearch -exact {great brilliant} $cls] >= 0} {
+        # A move that gets into a phase list without a label has to say what it
+        # won, or the list is a bare recital of moves the prompt forbids naming.
+        set mover [expr {[dict get $d side] eq "White" ? "w" : "b"}]
+        set pg [gainsOf [dict get $m fen_before] [dict get $m played] $mover]
+        if {[llength $pg]} {
+            append line ", and it [join [lrange $pg 0 2] {, }]"
+        }
     }
     return $line
 }
