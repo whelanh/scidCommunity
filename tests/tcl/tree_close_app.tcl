@@ -9,6 +9,7 @@
 # A docked window with its own menu (here the Tree window, on a MEMORY base)
 # shows a close icon and a gear in its tab; the gear is light in a dark
 # theme. A click on the X half is a close, on the gear half a menu click, on
+# every drawn column of either and in themes that pad tabs differently; on
 # the text neither; a click on the X closes the window, also while the tree
 # is computing. The window has no close button of its own; File > Close
 # still closes it.
@@ -41,8 +42,32 @@ set base [sc_base create MEMORY tree_close]
 sc_base switch $base
 set w .treeWin$base
 
+# The row through the middle of the tab of $wnd and, on that row, where the
+# tab's label (which starts with its icon) begins, as the theme draws it now.
+# clam and its kin identify the label as their focus ring.
+proc labelAt {nb wnd} {
+    update
+    set idx [$nb index $wnd]
+    set rows {}
+    for {set y 0} {$y < 60} {incr y} {
+        for {set x 0} {$x < [winfo width $nb]} {incr x 2} {
+            if {[$nb identify tab $x $y] eq $idx} { lappend rows $y; break }
+        }
+    }
+    set y [expr {([lindex $rows 0] + [lindex $rows end]) / 2}]
+    for {set x0 0} {[$nb identify tab $x0 $y] ne $idx} {incr x0} {}
+    foreach pattern {*label *focus} {
+        for {set x $x0} {$x < $x0 + 40} {incr x} {
+            if {[string match $pattern [$nb identify element $x $y]]} {
+                return [list $x $y [expr {$x - $x0}]]
+            }
+        }
+    }
+    return [list [expr {$x0 + 4}] $y 4]
+}
+
 # Opens the docked Tree window and selects its tab; returns the notebook, the
-# tab's index, and a y and the x of the tab's left edge.
+# tab, and where its label starts (see labelAt).
 proc openTree {} {
     global base w
     set ::windowsDock 1
@@ -50,16 +75,7 @@ proc openTree {} {
     update
     lassign [::win::isDocked $w] nb wnd
     $nb select $wnd
-    update
-    set idx [$nb index $wnd]
-    set y -1
-    for {set yy 0} {$yy < 40 && $y < 0} {incr yy} {
-        if {[$nb identify tab 1 $yy] ne ""} { set y $yy }
-    }
-    for {set x 0} {$x < [winfo width $nb]} {incr x} {
-        if {[$nb identify tab $x $y] eq $idx} { break }
-    }
-    return [list $nb $wnd $x $y]
+    return [list $nb $wnd {*}[labelAt $nb $wnd]]
 }
 
 puts "the tab"
@@ -68,10 +84,9 @@ check "the Tree window is docked" [expr {$nb ne ""}]
 checkEq "its tab shows the close icon and the gear" [$nb tab $wnd -image] tb_tabmenuclose
 check "its tab is titled Tree <base>" [string match "Tree $base:*" [$nb tab $wnd -text]] \
     [$nb tab $wnd -text]
-# The image is the 16 px close icon, a 2 px gap, then the 12 px gear; 4 px
-# tab padding.
-set closeX [expr {$x0 + 4 + 8}]
-set gearX [expr {$x0 + 4 + [image width tb_close] + 2 + 6}]
+# The image is the 16 px close icon, a 2 px gap, then the 12 px gear.
+set closeX [expr {$x0 + 8}]
+set gearX [expr {$x0 + [image width tb_close] + 2 + 6}]
 checkEq "a click on the X is a close" \
     [lrange [::docking::identify_tab_ $nb $closeX $y] 1 2] {1 close}
 checkEq "a click on the gear is a menu click" \
@@ -110,10 +125,46 @@ checkEq "  and keeps its size" [image width tb_tabmenuclose] \
 ttk::style theme use default
 update
 check "  and dark again in a light theme" [expr {abs([gearLuminance] - $lum1) < 1}]
-ttk::style theme use $startTheme
-update
 
-::docking::manage_click_ $nb 0 0 $closeX $y
+# Every column of the X that is drawn is a close, and every one of the gear a
+# menu click, in themes that pad their tabs differently.
+proc opaqueColumns {img} {
+    set cols {}
+    for {set x 0} {$x < [image width $img]} {incr x} {
+        for {set y 0} {$y < [image height $img]} {incr y} {
+            if {![$img transparency get $x $y]} { lappend cols $x; break }
+        }
+    }
+    return $cols
+}
+set closeCols [opaqueColumns tb_close]
+set gearCols [lmap c [opaqueColumns ::icon::tb_tabgear] {expr {$c + [image width tb_close] + 2}}]
+foreach theme {default alt clam sand cobalt2 sciddarkblue} {
+    catch {::loadDeferredTheme $theme}
+    if {[catch {ttk::style theme use $theme}]} { continue }
+    lassign [labelAt $nb $wnd] x0 y pad
+    set wrong {}
+    foreach c $closeCols {
+        if {[lrange [::docking::identify_tab_ $nb [expr {$x0 + $c}] $y] 1 2] ne {1 close}} {
+            lappend wrong "X column $c"
+        }
+    }
+    foreach c $gearCols {
+        if {[lrange [::docking::identify_tab_ $nb [expr {$x0 + $c}] $y] 1 2] ne {1 menu}} {
+            lappend wrong "gear column $c"
+        }
+    }
+    checkEq "$theme, icon $pad px into the tab: the X closes, the gear opens the menu" \
+        $wrong {}
+}
+
+ttk::style theme use $startTheme
+lassign [labelAt $nb $wnd] x0 y
+set closeX [expr {$x0 + 8}]
+# A click that lands on the gear would post the menu and wait for the user.
+if {[lindex [::docking::identify_tab_ $nb $closeX $y] 2] eq "close"} {
+    ::docking::manage_click_ $nb 0 0 $closeX $y
+}
 update
 check "a click on the X closes the window" [expr {![winfo exists $w]}]
 

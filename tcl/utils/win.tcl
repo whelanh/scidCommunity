@@ -716,25 +716,38 @@ proc ::docking::identify_tab_ {noteb localX localY} {
 	set tab [$noteb identify tab $localX $localY]
 	if {$tab ne ""} {
 		set icon [$noteb tab $tab -image]
-		# 4 is the tab's left padding.
-		if {$icon ne "" && [::docking::nearTabStart_ $noteb $tab $localX $localY \
-				[expr {4 + [image width $icon]}]]} {
-			set isIcon 1
-			if {$icon eq "tb_tabmenuclose"} {
-				set closeEnd [expr {4 + [image width tb_close] + $::docking::tabMenuGap / 2}]
-				set part [expr {[::docking::nearTabStart_ $noteb $tab $localX $localY $closeEnd] \
-					? "close" : "menu"}]
+		if {$icon ne ""} {
+			# x from where the icon starts; the padding before it counts as icon.
+			set x [expr {$localX - [::docking::iconStart_ $noteb $tab $localX $localY]}]
+			if {$x < [image width $icon]} {
+				set isIcon 1
+				if {$icon eq "tb_tabmenuclose"} {
+					set closeEnd [expr {[image width tb_close] + $::docking::tabMenuGap / 2}]
+					set part [expr {$x < $closeEnd ? "close" : "menu"}]
+				}
 			}
 		}
 	}
 	return [list $tab $isIcon $part]
 }
 
-# True if the point is within the first d pixels of the tab: moving it d
-# pixels left leaves the tab.
-proc ::docking::nearTabStart_ {noteb tab localX localY d} {
-	set x [expr {$localX - $d}]
-	expr {$x <= 0 || [$noteb identify tab $x $localY] != $tab}
+# Where the icon of a tab starts, as an x of the notebook: the left end of the
+# tab's label element, which holds it. Themes pad tabs differently (measured:
+# 2 px in the Scid themes, 4-6 in default, vista and winnative, 8 in clam,
+# which identifies the label as its focus ring); 4 if neither is found.
+proc ::docking::iconStart_ {noteb tab localX localY} {
+	set left $localX
+	while {$left > 0 && [$noteb identify tab [expr {$left - 1}] $localY] eq $tab} {
+		incr left -1
+	}
+	set focus ""
+	for {set x $left} {$x <= $localX} {incr x} {
+		set element [$noteb identify element $x $localY]
+		if {[string match *label $element]} { return $x }
+		if {$focus eq "" && [string match *focus $element]} { set focus $x }
+	}
+	if {$focus ne ""} { return $focus }
+	return [expr {$left + 4}]
 }
 
 # Relocate tabs in response to drag events.
