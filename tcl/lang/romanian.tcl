@@ -1698,7 +1698,6 @@ translate L DBSelectSetsHint {O vizualizare arată rezultatul unei căutări în
 translate L DBSelectSet {Vedere}
 translate L DBSelectSetUse {Căutați această vizualizare}
 translate L DBSelectSetClose {Vedere aproape}
-# ====== TODO To be translated ======
 translate L MergedListTitle {Lista de jocuri îmbinată}
 # ====== TODO To be translated ======
 translate L MergedViewTitle {View %s}

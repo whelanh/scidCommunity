@@ -1696,7 +1696,6 @@ translate G DBSelectSetsHint {Μια προβολή δείχνει το αποτ
 translate G DBSelectSet {Θέα}
 translate G DBSelectSetUse {Αναζητείστε αυτήν την προβολή}
 translate G DBSelectSetClose {Κοντινή προβολή}
-# ====== TODO To be translated ======
 translate G MergedListTitle {Συγχωνευμένη λίστα παιχνιδιών}
 # ====== TODO To be translated ======
 translate G MergedViewTitle {View %s}

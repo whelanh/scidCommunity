@@ -1657,7 +1657,6 @@ translate b DBSelectSetsHint {একটি ভিউ বিভিন্ন ড�
 translate b DBSelectSet {দেখুন}
 translate b DBSelectSetUse {এই দৃশ্য অনুসন্ধান করুন}
 translate b DBSelectSetClose {ক্লোজ ভিউ}
-# ====== TODO To be translated ======
 translate b MergedListTitle {একত্রিত খেলা}
 # ====== TODO To be translated ======
 translate b MergedViewTitle {View %s}

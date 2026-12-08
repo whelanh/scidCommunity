@@ -362,7 +362,6 @@ menuText Y OptionsMovesShowVarArrows "Show Arrows for Variations" 0 {Turn on/off
 menuText Y OptionsMovesShowEngineVariationArrows "Show Arrows for Engine Variations" 0 {Turn on/off arrows showing engine variation lines in multiPV mode}
 # ====== TODO To be translated ======
 menuText Y OptionsMovesGlossOfDanger "Color Coded Gloss of Danger" 0 {Turn on/off color coded gloss of danger}
-# ====== TODO To be translated ======
 translate Y OptionsMovesTreeDepth {Default Tree Window Move Depth}
 # ====== TODO To be translated ======
 translate Y OptionsMovesEnginePvLength {Engine PV display length}
@@ -862,7 +861,6 @@ translate Y PInfoMostBlack {Most common openings as Black}
 translate Y PInfoRating {Rating history}
 # ====== TODO To be translated ======
 translate Y PInfoBio {Biography}
-# ====== TODO To be translated ======
 translate Y PInfoEditRatings {Edit Ratings}
 # ====== TODO To be translated ======
 translate Y PInfoEloFile {File}
@@ -1216,7 +1214,6 @@ translate Y PgnOptSpace "Space after Move Numbers"
 translate Y PgnOptStripMarks "Strip out Colored Square/Arrow Codes"
 # ====== TODO To be translated ======
 translate Y PgnOptBoldMainLine "Use Bold Text for Main Line Moves"
-# ====== TODO To be translated ======
 translate Y AddVariation {Add Variation}
 # ====== TODO To be translated ======
 translate Y AddAllVariations {Add All Variations}
@@ -1224,15 +1221,11 @@ translate Y AddAllVariations {Add All Variations}
 translate Y AddMove {Add Move}
 # ====== TODO To be translated ======
 translate Y Annotate {Annotate}
-# ====== TODO To be translated ======
 translate Y ShowAnalysisBoard {Show analysis board}
-# ====== TODO To be translated ======
 translate Y ShowInfo {Show engine info}
 # ====== TODO To be translated ======
 translate Y FinishGame {Finish game}
-# ====== TODO To be translated ======
 translate Y FinishGameSlot2Warning {Engine slot 2 is already in use by an open Analysis window.\n\nFinish Game uses engine slots 1 and 2 and may take control of that engine. Continue?}
-# ====== TODO To be translated ======
 translate Y StopEngine {Stop engine}
 # ====== TODO To be translated ======
 translate Y StartEngine {Start engine}
@@ -1244,27 +1237,21 @@ translate Y AnalysisCommand {Analysis Command}
 translate Y PreviousChoices {Previous Choices}
 # ====== TODO To be translated ======
 translate Y AnnotateTime {Time per move in sec.}
-# ====== TODO To be translated ======
 translate Y AnnotateWhich {Add variations}
 # ====== TODO To be translated ======
 translate Y AnnotateAll {For moves by both sides}
-# ====== TODO To be translated ======
 translate Y AnnotateAllMoves {Annotate all moves}
 # ====== TODO To be translated ======
 translate Y AnnotateWhite {For White moves only}
 # ====== TODO To be translated ======
 translate Y AnnotateBlack {For Black moves only}
-# ====== TODO To be translated ======
 translate Y AnnotateBlundersOnly {When game move is a blunder}
 # ====== TODO To be translated ======
 translate Y AnnotateBlundersOnlyScoreChange {Analysis reports blunder, with score change from/to: }
-# ====== TODO To be translated ======
 translate Y BlundersThreshold {Threshold}
-# ====== TODO To be translated ======
 translate Y ScoreAllMoves {Score all moves}
 # ====== TODO To be translated ======
 translate Y LowPriority {Low CPU Priority}
-# ====== TODO To be translated ======
 translate Y ClickHereToSeeMoves {Click here to see moves}
 # ====== TODO To be translated ======
 translate Y ConfigureInformant {Informant values}
@@ -1344,9 +1331,7 @@ translate Y Book {Book}
 translate Y OtherBookMoves {Opponent's book}
 # ====== TODO To be translated ======
 translate Y OtherBookMovesTooltip {Moves to which the opponent has a reply}
-# ====== TODO To be translated ======
 translate Y Alphabetical {Azbučno}
-# ====== TODO To be translated ======
 translate Y BookCount {Knjige}
 # ====== TODO To be translated ======
 translate Y EngineList {Configure Engines}
@@ -1574,7 +1559,6 @@ translate Y FindGamesWith {Find games with flags}
 translate Y StdStart {Non-standard start}
 # ====== TODO To be translated ======
 translate Y Promotions {Promotions}
-# ====== TODO To be translated ======
 translate Y Comments {Comments}
 # ====== TODO To be translated ======
 translate Y Variations {Variations}
@@ -2640,21 +2624,13 @@ translate Y showblundervalue {show blunder value}
 translate Y showscore {show score}
 # ====== TODO To be translated ======
 translate Y coachgame {coach game}
-# ====== TODO To be translated ======
 translate Y configurecoachgame {Configure tactical game}
-# ====== TODO To be translated ======
 translate Y configuregame {Game configuration}
-# ====== TODO To be translated ======
 translate Y Phalanxengine {Phalanx engine}
-# ====== TODO To be translated ======
 translate Y Coachengine {Coach engine}
-# ====== TODO To be translated ======
 translate Y difficulty {difficulty}
-# ====== TODO To be translated ======
 translate Y hard {hard}
-# ====== TODO To be translated ======
 translate Y easy {easy}
-# ====== TODO To be translated ======
 translate Y Playwith {Play with}
 # ====== TODO To be translated ======
 translate Y white {white}
@@ -2674,7 +2650,6 @@ translate Y Noblunder {No blunder}
 translate Y blunder {blunder}
 # ====== TODO To be translated ======
 translate Y Noinfo {-- No info --}
-# ====== TODO To be translated ======
 translate Y PhalanxOrTogaMissing {Phalanx or Toga not found}
 # ====== TODO To be translated ======
 translate Y moveblunderthreshold {move is a blunder if loss is greater than}
@@ -2815,11 +2790,9 @@ translate Y ConfigureUCIengine {Configure UCI engine}
 translate Y SpecificOpening {Specific opening}
 # ====== TODO To be translated ======
 translate Y StartNewGame {Start new game}
-# ====== TODO To be translated ======
 translate Y FixedLevel {Fixed level}
 # ====== TODO To be translated ======
 translate Y Opening {Opening}
-# ====== TODO To be translated ======
 translate Y RandomLevel {Random level}
 # ====== TODO To be translated ======
 translate Y StartFromCurrentPosition {Start from current position}
@@ -2849,11 +2822,8 @@ translate Y TimeMin {min}
 translate Y TimeSec {sec}
 # ====== TODO To be translated ======
 translate Y AllExercisesDone {All exercises done}
-# ====== TODO To be translated ======
 translate Y MoveOutOfBook {Move out of book}
-# ====== TODO To be translated ======
 translate Y LastBookMove {Last book move}
-# ====== TODO To be translated ======
 translate Y AnnotateSeveralGames {From actual game to game:}
 # ====== TODO To be translated ======
 translate Y FindOpeningErrors {Find opening errors}
@@ -2869,12 +2839,9 @@ translate Y Hash {Hash memory}
 translate Y OwnBook {Use engine book}
 # ====== TODO To be translated ======
 translate Y BookFile {Opening book}
-# ====== TODO To be translated ======
 translate Y AnnotateVariations {Annotate variations}
 translate Y AnnotateVariationsMainLineOnly {Variations: main line only (review mode)}
-# ====== TODO To be translated ======
 translate Y ShortAnnotations {Short annotations}
-# ====== TODO To be translated ======
 translate Y addAnnotatorTag {Add annotator tag}
 # ====== TODO To be translated ======
 translate Y AddScoreToShortAnnotations {Add score to annotations}
@@ -3081,7 +3048,6 @@ translate Y OptionsFICS {FICS}
 translate Y FICSTerminalColor {Terminal color}
 # ====== TODO To be translated ======
 translate Y FICSTextColor {Text color}
-# ====== TODO To be translated ======
 translate Y GameReview {Game review}
 # ====== TODO To be translated ======
 translate Y CCDlgCGeneraloptions {General Options}
@@ -3173,7 +3139,6 @@ translate Y ResetSort {Reset sort}
 translate Y LayoutExists {Layout '%s' already exists.}
 # ====== TODO To be translated ======
 translate Y ConfirmDeleteLayout {Are you sure you want to delete the layout '%s'?}
-# ====== TODO To be translated ======
 translate Y ConfirmStripGames {Ukloniti napomene iz %d izabranih partija?}
 # ====== TODO To be translated ======
 translate Y ConvertNullMove {Convert null moves to comments}
@@ -3434,9 +3399,7 @@ translate Y LSSNeedUpdate {Please press "Update Games" first to fetch current ga
 translate Y LSSNoDatabase {No database is currently open. Please open a database first.}
 # ====== TODO To be translated ======
 translate Y LSSGameNumber {LSS}
-# ====== TODO To be translated ======
 translate Y LSSMyTime {My Time}
-# ====== TODO To be translated ======
 translate Y LSSOppTime {Opp Time}
 # ====== TODO To be translated ======
 translate Y LSSDrawOffered {Draw Offered}

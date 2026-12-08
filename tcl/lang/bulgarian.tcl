@@ -1698,7 +1698,6 @@ translate g DBSelectSetsHint {Един изглед показва резулт�
 translate g DBSelectSet {Преглед}
 translate g DBSelectSetUse {Търсене в този изглед}
 translate g DBSelectSetClose {Изглед отблизо}
-# ====== TODO To be translated ======
 translate g MergedListTitle {Обединен списък с игри}
 # ====== TODO To be translated ======
 translate g MergedViewTitle {View %s}

@@ -1661,7 +1661,6 @@ translate T DBSelectSetsHint {Bir görünüm, bir aramanın sonucunu çeşitli v
 translate T DBSelectSet {görüş}
 translate T DBSelectSetUse {Bu görünümde ara}
 translate T DBSelectSetClose {Görünümü kapat}
-# ====== TODO To be translated ======
 translate T MergedListTitle {Birleştirilmiş oyun listesi}
 # ====== TODO To be translated ======
 translate T MergedViewTitle {View %s}

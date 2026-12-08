@@ -1658,7 +1658,6 @@ translate V DBSelectSetsHint {תצוגה מציגה תוצאת חיפוש אחת
 translate V DBSelectSet {נוֹף}
 translate V DBSelectSetUse {חפש בתצוגה זו}
 translate V DBSelectSetClose {תצוגה מקרוב}
-# ====== TODO To be translated ======
 translate V MergedListTitle {רשימת משחקים מתחם}
 # ====== TODO To be translated ======
 translate V MergedViewTitle {View %s}

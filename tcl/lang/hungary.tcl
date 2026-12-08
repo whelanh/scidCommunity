@@ -1672,7 +1672,6 @@ translate H DBSelectSetsHint {Egy nézet egy keresés eredményét mutatja több
 translate H DBSelectSet {Kilátás}
 translate H DBSelectSetUse {Keresés ebben a nézetben}
 translate H DBSelectSetClose {Nézet bezárása}
-# ====== TODO To be translated ======
 translate H MergedListTitle {Összevont játéklista}
 # ====== TODO To be translated ======
 translate H MergedViewTitle {View %s}

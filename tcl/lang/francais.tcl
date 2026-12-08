@@ -1663,7 +1663,6 @@ translate F DBSelectSetsHint {Une vue affiche le résultat d'une recherche sur p
 translate F DBSelectSet {Voir}
 translate F DBSelectSetUse {Rechercher cette vue}
 translate F DBSelectSetClose {Fermer la vue}
-# ====== TODO To be translated ======
 translate F MergedListTitle {Liste de jeux fusionnés}
 # ====== TODO To be translated ======
 translate F MergedViewTitle {View %s}

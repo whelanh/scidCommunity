@@ -1723,7 +1723,6 @@ translate S DBSelectSetsHint {Una vista muestra el resultado de una búsqueda en
 translate S DBSelectSet {Vista}
 translate S DBSelectSetUse {Buscar esta vista}
 translate S DBSelectSetClose {cerrar vista}
-# ====== TODO To be translated ======
 translate S MergedListTitle {Lista de juegos fusionados}
 # ====== TODO To be translated ======
 translate S MergedViewTitle {View %s}

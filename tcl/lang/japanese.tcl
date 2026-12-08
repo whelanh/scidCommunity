@@ -1698,7 +1698,6 @@ translate A DBSelectSetsHint {ビューには、複数のデータベースが�
 translate A DBSelectSet {見る}
 translate A DBSelectSetUse {このビューを検索}
 translate A DBSelectSetClose {ビューを閉じる}
-# ====== TODO To be translated ======
 translate A MergedListTitle {統合されたゲームリスト}
 # ====== TODO To be translated ======
 translate A MergedViewTitle {View %s}

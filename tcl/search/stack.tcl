@@ -245,6 +245,20 @@ proc ::stack::Move {stack fromPath toParentPath toIndex} {
     # siblings the target path is counted against - which lost the node and the
     # group together. The wrap is unwrapped at the end, once the node is in.
     set out [::stack::DeleteKeep $stack $fromPath]
+    # The target path was counted against the tree the node was still in. Taking
+    # the node out shifts everything after it, at the first level where the two
+    # paths part: without this, a node dragged from above a group into it is put
+    # back at a path that now names a step, and the insert finds nothing.
+    set depth 0
+    while {$depth < [llength $fromPath] && $depth < [llength $toParentPath] &&
+        [lindex $fromPath $depth] == [lindex $toParentPath $depth]} {
+        incr depth
+    }
+    if {$depth < [llength $fromPath] && $depth < [llength $toParentPath] &&
+        [lindex $fromPath $depth] < [lindex $toParentPath $depth]} {
+        set toParentPath [lreplace $toParentPath $depth $depth \
+            [expr {[lindex $toParentPath $depth] - 1}]]
+    }
     set out [::stack::Insert $out [concat $toParentPath [list $toIndex]] $node]
     return [::stack::Normalize $out]
 }
@@ -743,6 +757,21 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
                 catch { sc_filter release $base $g }
                 catch { sc_filter release $base $running }
                 set running $joined
+                # A step after the bracket resumes from what the bracket left,
+                # which is the bracket combined with what came before it - not
+                # the value the bracket's last member had inside it. The level
+                # the last member recorded is replaced by the combined one.
+                set lv $::stack::st(levels)
+                set lastIndex [expr {[llength $lv] - 1}]
+                if {$lastIndex >= 0} {
+                    set old [lindex $lv $lastIndex]
+                    if {[::stack::OwnsLevel $old]} {
+                        catch { sc_filter release $base [lindex $old 1] }
+                    }
+                    lset lv $lastIndex [list own [copyFilter $base $running] \
+                        [expr {[catch {sc_filter count $base $running} cn] ? "" : $cn}]]
+                    set ::stack::st(levels) $lv
+                }
             }
             set first 0
             continue
@@ -790,7 +819,9 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
         if {$err || $dest eq ""} {
             catch { sc_filter release $base $running }
             if {$dest ne ""} { catch { sc_filter release $base $dest } }
-            return -code error $res
+            # The code travels with the message: a Stop is the reader's own
+            # decision, and every caller tells it apart by -errorcode.
+            return -code error -errorcode $code $res
         }
         catch { sc_filter release $base $running }
         set running $dest

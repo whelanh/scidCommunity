@@ -1698,7 +1698,6 @@ translate k DBSelectSetsHint {보기는 여러 데이터베이스에 대한 하�
 translate k DBSelectSet {보다}
 translate k DBSelectSetUse {이 보기 검색}
 translate k DBSelectSetClose {보기 닫기}
-# ====== TODO To be translated ======
 translate k MergedListTitle {긴장된 게임 목록}
 # ====== TODO To be translated ======
 translate k MergedViewTitle {View %s}

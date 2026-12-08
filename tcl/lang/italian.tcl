@@ -1671,7 +1671,6 @@ translate I DBSelectSetsHint {Una vista mostra il risultato di una ricerca su di
 translate I DBSelectSet {Visualizzazione}
 translate I DBSelectSetUse {Cerca in questa visualizzazione}
 translate I DBSelectSetClose {Chiudi vista}
-# ====== TODO To be translated ======
 translate I MergedListTitle {Elenco dei giochi uniti}
 # ====== TODO To be translated ======
 translate I MergedViewTitle {View %s}

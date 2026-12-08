@@ -1703,7 +1703,6 @@ translate P DBSelectSetsHint {Widok przedstawia jeden wynik wyszukiwania w kilku
 translate P DBSelectSet {Pogląd}
 translate P DBSelectSetUse {Wyszukaj dziesięć widoków}
 translate P DBSelectSetClose {Zamknij widok}
-# ====== TODO To be translated ======
 translate P MergedListTitle {Połączona lista partii}
 # ====== TODO To be translated ======
 translate P MergedViewTitle {View %s}

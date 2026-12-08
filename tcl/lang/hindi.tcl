@@ -1657,7 +1657,6 @@ translate h DBSelectSetsHint {एक खोज पर कई रिसर्च�
 translate h DBSelectSet {देखना}
 translate h DBSelectSetUse {यह दृश्य अवलोकन}
 translate h DBSelectSetClose {निकट का दृश्य}
-# ====== TODO To be translated ======
 translate h MergedListTitle {मर्ज की गेम सूची}
 # ====== TODO To be translated ======
 translate h MergedViewTitle {View %s}

@@ -1698,7 +1698,6 @@ translate J DBSelectSetsHint {Приказ приказује резултат �
 translate J DBSelectSet {Виев}
 translate J DBSelectSetUse {Тражите овај приказ}
 translate J DBSelectSetClose {Цлосе виев}
-# ====== TODO To be translated ======
 translate J MergedListTitle {Спојена листа игара}
 # ====== TODO To be translated ======
 translate J MergedViewTitle {View %s}

@@ -1635,7 +1635,6 @@ translate M DBSelectSetsHint {视图显示多个数据库中的一次搜索结�
 translate M DBSelectSet {观点}
 translate M DBSelectSetUse {搜索此视图}
 translate M DBSelectSetClose {近景}
-# ====== TODO To be translated ======
 translate M MergedListTitle {合并游戏列表}
 # ====== TODO To be translated ======
 translate M MergedViewTitle {View %s}

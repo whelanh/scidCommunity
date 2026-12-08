@@ -1710,7 +1710,6 @@ translate D DBSelectSetsHint {Eine Ansicht zeigt das Ergebnis einer Suche über 
 translate D DBSelectSet {Sicht}
 translate D DBSelectSetUse {Durchsuchen Sie diese Ansicht}
 translate D DBSelectSetClose {Ansicht schließen}
-# ====== TODO To be translated ======
 translate D MergedListTitle {Zusammengeführte Spieleliste}
 # ====== TODO To be translated ======
 translate D MergedViewTitle {View %s}

@@ -1703,7 +1703,6 @@ translate U DBSelectSetsHint {Näkymä näyttää yhden haun tulokset useista ti
 translate U DBSelectSet {Näytä}
 translate U DBSelectSetUse {Hae tästä näkymästä}
 translate U DBSelectSetClose {Sulje näkymä}
-# ====== TODO To be translated ======
 translate U MergedListTitle {Yhdistetty pelilista}
 # ====== TODO To be translated ======
 translate U MergedViewTitle {View %s}

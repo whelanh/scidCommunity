@@ -1675,7 +1675,6 @@ translate W DBSelectSetsHint {En vy visar och sökningsresultat över flera data
 translate W DBSelectSet {Se}
 translate W DBSelectSetUse {Sök i den här vyn}
 translate W DBSelectSetClose {Närbild}
-# ====== TODO To be translated ======
 translate W MergedListTitle {Sammanslagen spellista}
 # ====== TODO To be translated ======
 translate W MergedViewTitle {View %s}

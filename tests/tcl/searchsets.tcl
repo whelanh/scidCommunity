@@ -304,5 +304,22 @@ checkEq "the level the child had from the parent is its own copy now" \
 check "and it is not the filter that was released" \
     [expr {[lindex $entry 1] ne "f51"}] 1
 
+puts "\n== a reset search starts a chain with no levels of its own =="
+# A reset (IGNORE) search is a new chain of one step. Inheriting the parent's
+# levels would leave history for steps this chain does not have, and the next
+# replay would count to the wrong step.
+set rparent [::searchsets::Create [list [list 1 f60]]]
+::searchsets::SetLevels $rparent 1 [list [list db dbfilter] [list own f61]]
+set rchild [::searchsets::Create [list [list 1 f62]] {} $rparent \
+    [list reset {moves {e4} wb 0} {} 0 0]]
+checkEq "the reset set's chain is the one step" \
+    [llength [::searchsets::Stack $rchild]] 1
+checkEq "and its levels are the database, nothing more" \
+    [::searchsets::Levels $rchild 1] {{db dbfilter}}
+set ::released {}
+::searchsets::Close $rchild
+check "the parent's level filter is untouched" \
+    [expr {[lsearch -exact $::released [list 1 f61]] < 0}] 1
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

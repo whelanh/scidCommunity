@@ -189,6 +189,34 @@ check "and it is not the result the chain had before the flip" \
     [expr {[countOf $gs] != 0}] 1
 ::searchsets::Close $gfull
 
+puts "\n== a step moves into a group above it =="
+# Dragging a step that is above a bracket into that bracket: the target path was
+# counted before the step came out, so it names the bracket only if the removal
+# is taken into account.
+set toGroup [list [stepNode "" $SA] [stepNode and $SB] \
+    [::stack::Group [list [stepNode or $SC] [stepNode and $SD]]]]
+set into [::stack::Move $toGroup {0} {2} 1]
+check "no step is lost moving into a group" \
+    [::stack::Count $into] [::stack::Count $toGroup]
+check "the step is inside the group" \
+    [expr {[llength [::stack::Members [lindex $into [expr {[llength $into] - 1}]]]] == 3}] 1
+
+puts "\n== a step after a group resumes from what the group left =="
+# The level a step after a bracket resumes from is the bracket combined with
+# what came before it, not the value its last member had inside the bracket.
+set after [list [::stack::Group [list [stepNode "" $SA] [stepNode and $SC]]] \
+    [stepNode and $SB]]
+set as [makeSet $db $after]
+set a2 [lindex $after 1]
+set changed [list [lindex $after 0] [::stack::WithOp $a2 "or"]]
+set startA [::stack::ReplayStart $as $changed {}]
+check "the change is at the step after the group" $startA 3
+::stack::ApplyEdits $as $changed {}
+set afull [makeSet $db $changed]
+check "and the replay matches a replay of the whole chain" \
+    [countOf $as] [countOf $afull]
+::searchsets::Close $afull
+
 puts "\n== RESET belongs to whatever is first =="
 # A chain starts where its first step is. RESET is that fact written down, so it
 # travels to whatever becomes first, and a step that was first and has been

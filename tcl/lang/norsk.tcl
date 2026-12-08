@@ -1674,7 +1674,6 @@ translate O DBSelectSetsHint {En visning viser et søks resultat over flere data
 translate O DBSelectSet {Utsikt}
 translate O DBSelectSetUse {Søk i denne visningen}
 translate O DBSelectSetClose {Lukk visning}
-# ====== TODO To be translated ======
 translate O MergedListTitle {Sammenslått spillliste}
 # ====== TODO To be translated ======
 translate O MergedViewTitle {View %s}

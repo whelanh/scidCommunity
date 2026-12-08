@@ -1658,7 +1658,6 @@ translate Q DBSelectSetsHint {Подання показує один резул�
 translate Q DBSelectSet {Переглянути}
 translate Q DBSelectSetUse {Пошук у цьому перегляді}
 translate Q DBSelectSetClose {Закрити вид}
-# ====== TODO To be translated ======
 translate Q MergedListTitle {Об’єднаний список ігор}
 # ====== TODO To be translated ======
 translate Q MergedViewTitle {View %s}

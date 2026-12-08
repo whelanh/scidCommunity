@@ -77,15 +77,21 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
         set op [lindex $step 0]
         set invert [lindex $step 3]
     }
+    set inherits 1
     if {$parent ne "" && [dict exists $sets $parent]} {
         set prec [dict get $sets $parent]
         if {$op eq "reset"} {
+            # A reset search starts a chain of its own, and a chain of one step
+            # has no levels to inherit: what the parent recorded is the history
+            # of steps this set does not have, and counting steps against the
+            # parent's levels would put the next replay at the wrong step.
             set op ""
+            set inherits 0
         } else {
             if {[dict exists $prec stack]} { set stack [dict get $prec stack] }
             if {[dict exists $prec tail]} { set tail [dict get $prec tail] }
         }
-        if {[dict exists $prec levels]} {
+        if {$inherits && [dict exists $prec levels]} {
             # The levels are the parent's filters. This set reads them to rewind
             # to them, and does not own them: an entry marked `own` here would be
             # released when this set closes, taking the filter out from under the
@@ -105,11 +111,17 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
                 dict set levels $base $out
             }
         }
-        # The parent's result is the level this step starts from.
+        # The parent's result is the level this step starts from - for a reset
+        # search there is no parent in the chain, so the step starts from the
+        # database's own filter.
         foreach src $sources {
             lassign $src base
             set mine [expr {[dict exists $levels $base] ? [dict get $levels $base] : [list [list db dbfilter]]}]
-            dict set levels $base [concat $mine [list [list set $parent]]]
+            if {$inherits} {
+                dict set levels $base [concat $mine [list [list set $parent]]]
+            } else {
+                dict set levels $base $mine
+            }
         }
     }
     if {$step ne ""} {

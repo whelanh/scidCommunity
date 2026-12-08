@@ -1657,7 +1657,6 @@ translate Z DBSelectSetsHint {Mwonekano u matokeo ya utafutaji mmoja juu ya hifa
 translate Z DBSelectSet {Tazama}
 translate Z DBSelectSetUse {Tafuta mwonekano huu}
 translate Z DBSelectSetClose {Mwonekano wa karibu}
-# ====== TODO To be translated ======
 translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
 # ====== TODO To be translated ======
 translate Z MergedViewTitle {View %s}

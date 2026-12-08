@@ -1677,7 +1677,6 @@ translate B DBSelectSetsHint {Uma visualização mostra o resultado de uma pesqu
 translate B DBSelectSet {Visualizar}
 translate B DBSelectSetUse {Pesquisar esta visualização}
 translate B DBSelectSetClose {Fechar visualização}
-# ====== TODO To be translated ======
 translate B MergedListTitle {Lista de jogos mesclada}
 # ====== TODO To be translated ======
 translate B MergedViewTitle {View %s}

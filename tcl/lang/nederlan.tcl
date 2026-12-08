@@ -1694,7 +1694,6 @@ translate N DBSelectSetsHint {Een weergave toont het resultaat van één zoekopd
 translate N DBSelectSet {Zie}
 translate N DBSelectSetUse {Doorzoek deze weergave}
 translate N DBSelectSetClose {dichtbij dichtbij}
-# ====== TODO To be translated ======
 translate N MergedListTitle {Samengevoegde spellijst}
 # ====== TODO To be translated ======
 translate N MergedViewTitle {View %s}

@@ -1692,7 +1692,6 @@ translate K DBSelectSetsHint {Una vista mostra el resultat d'una cerca en divers
 translate K DBSelectSet {Veure}
 translate K DBSelectSetUse {Cerca en aquesta vista}
 translate K DBSelectSetClose {Vista tancada}
-# ====== TODO To be translated ======
 translate K MergedListTitle {Llista de jocs combinada}
 # ====== TODO To be translated ======
 translate K MergedViewTitle {View %s}

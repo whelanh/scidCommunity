@@ -1671,7 +1671,6 @@ translate R DBSelectSetsHint {Представление результатов 
 translate R DBSelectSet {Вид}
 translate R DBSelectSetUse {Искать это представление}
 translate R DBSelectSetClose {Закрыть вид}
-# ====== TODO To be translated ======
 translate R MergedListTitle {Единый список игр}
 # ====== TODO To be translated ======
 translate R MergedViewTitle {View %s}

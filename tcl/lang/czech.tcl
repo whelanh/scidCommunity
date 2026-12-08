@@ -1669,7 +1669,6 @@ translate C DBSelectSetsHint {Pohled ukazuje jeden výsledek hledání v několi
 translate C DBSelectSet {Pohled}
 translate C DBSelectSetUse {Prohledejte tento pohled}
 translate C DBSelectSetClose {Zavřít pohled}
-# ====== TODO To be translated ======
 translate C MergedListTitle {Sloučený seznam her}
 # ====== TODO To be translated ======
 translate C MergedViewTitle {View %s}
