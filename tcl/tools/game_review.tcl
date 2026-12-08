@@ -1562,13 +1562,15 @@ proc ::review::stripReviewTokens {comment} {
 #
 # `eval_cp` is the line's score in White's view, or "". It goes beside the name
 # as the same [%eval] the played move carries, so the reader sees how much
-# better the alternative was. A new score replaces the one a previous review
-# wrote here: stripReviewTokens takes only our [%eval] and label words, so the
-# reader's own words on the move stay.
+# better the alternative was. A new score replaces the [%eval] a previous review
+# wrote here, and only that: a verdict a variation review wrote on this move
+# stays, so the next one can still tell its marks for the review's own.
 proc ::review::markVariation {engine {eval_cp ""}} {
     set old [sc_pos getComment]
     set new $old
-    if {$eval_cp ne ""} { set new [stripReviewTokens $new] }
+    if {$eval_cp ne ""} {
+        set new [string trim [regsub -all {[ \t]*\[%eval\s+[^\]]*\]} $new ""]]
+    }
     if {$engine ne "" && [string first $engine $new] < 0} {
         set new [string trim "$new $engine"]
     }
@@ -1728,9 +1730,11 @@ proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
                 sc_move ply $ply
                 sc_move back
                 set eval_line [lineEval $cp]
-                set n [lsearch -exact $existing $first]
-                if {$n >= 0} {
-                    catch { refreshVariation $n $engine $eval_line }
+                set same [lsearch -all -exact $existing $first]
+                if {[llength $same]} {
+                    foreach n $same {
+                        catch { refreshVariation $n $engine $eval_line }
+                    }
                     continue
                 }
                 # A variation the game refuses part-way is not a variation: the
@@ -1997,9 +2001,9 @@ proc ::review::writeNodeBranch {index engine lines played node} {
         set first [lindex $pv 0]
         if {$first eq ""} { continue }
         set eval_line [lineEval $cp]
-        set n [lsearch -exact $existing $first]
-        if {$n >= 0} {
-            catch { refreshVariation $n $engine $eval_line }
+        set same [lsearch -all -exact $existing $first]
+        if {[llength $same]} {
+            foreach n $same { catch { refreshVariation $n $engine $eval_line } }
             continue
         }
         # A variation the game refuses part-way is not a variation: the engine's

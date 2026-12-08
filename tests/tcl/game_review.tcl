@@ -945,6 +945,25 @@ checkEq "an older review's variation, named but unscored, takes the score" \
 checkEq "a variation with only a score is refreshed too" \
     [fakeGet [lindex $scored 0] comment] {Stockfish [%eval +2.50]}
 
+# A variation review may have written its own verdict on that first move: the
+# refresh replaces the score and keeps the verdict, so the next variation
+# review still knows the move's marks for its own. And when the reader's line
+# and the review's start with the same move, the review's is still found.
+fakeBoard {m1 m2 m3 pvBest m5}
+fakeGoto 5
+set reader [fakeVariation [fakeAtPly 3] {pvAlt r1}]
+fakeSet [lindex $reader 0] comment {My own idea.}
+set judged [fakeVariation [fakeAtPly 3] {pvAlt q1}]
+fakeSet [lindex $judged 0] comment \
+    "Stockfish [::commentcolors::wrapReview {[best] [%eval +3.10]}]"
+::review::writeMove 4 blunder -120 {{-120 pvBest} {-200 pvAlt}} Stockfish
+set c [fakeGet [lindex $judged 0] comment]
+check "the review's line behind a reader's one with the same first move takes the score" \
+    [expr {[regexp -all {\[%eval [^\]]*\]} $c] == 1 && [string match {*\[%eval +2.00\]} $c]}] $c
+check "and keeps the verdict a variation review wrote there" \
+    [string match {*\[best\]*} $c] $c
+checkEq "the reader's line is untouched" [fakeGet [lindex $reader 0] comment] {My own idea.}
+
 puts "writing a move inside a variation"
 
 # The board was inside a variation when the review started: the write has to
