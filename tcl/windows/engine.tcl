@@ -1834,6 +1834,9 @@ proc ::enginewin::applyLimits {id} {
     # window had just done, and which swallowed the click that opened Review
     # Settings. Say it in the window, not in a box.
     ::enginelimits::saveFor $name $lim
+    # The open configuration panel shows the same two numbers: hand it the ones
+    # just saved, so its next focus-out does not write the old ones back.
+    ::enginewin::showLimits $id
 
     # If engine is running, restart it with new limits
     set state $::enginewin::engState($id)
@@ -2516,6 +2519,15 @@ if {$multipv != 1 && [info exists ::enginewin::scorePV1($id)]} {
     }
 }
 
+# The toplevel of an engine window: its own window, or the pane of one inside a
+# PGN viewer.
+proc ::enginewin::winPath {id} {
+    if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
+        return .pv$::enginewin::pgnviewer($id).engineWin$id
+    }
+    return .engineWin$id
+}
+
 # Take the search limits (and autorun cadence) from the engine's preset.
 # Any key the preset leaves unset falls back to the legacy global settings.
 proc ::enginewin::loadLimits {id {name ""}} {
@@ -2532,7 +2544,27 @@ proc ::enginewin::loadLimits {id {name ""}} {
         # must have the same shape or the menu shows no selection.
         set ::enginewin_autorun($id) [list [list movetime [dict get $lim autorun]]]
     }
+    # An open configuration panel still shows the limits of the engine this
+    # window had a moment ago.
+    ::enginewin::showLimits $id
     return $lim
+}
+
+# Put the limits this window holds into the configuration panel's two fields.
+# The toolbar entries follow their variables, so they need no telling; the
+# panel's fields are plain widgets filled from the preset when the panel is
+# built, and nothing wrote them again. A time cap typed into the toolbar left
+# the panel showing the old one, and the panel's next focus-out wrote that old
+# number back over the new one - so the two places disagreed and the disagreement
+# cost the edit. Do nothing when the panel is closed or was never built.
+proc ::enginewin::showLimits {id} {
+    set text [::enginewin::winPath $id].config.text
+    foreach {widget key} {limitdepth depth limitmovetime movetime} {
+        if {![winfo exists $text.$widget]} { continue }
+        set var "::enginewin::${key}($id)"
+        $text.$widget delete 0 end
+        $text.$widget insert end [set $var]
+    }
 }
 
 # Invoked when the engine's name changes.
@@ -2540,10 +2572,7 @@ proc ::enginewin::loadLimits {id {name ""}} {
 proc ::enginewin::updateEngineName {id name} {
     set ::enginewin_lastengine($id) $name
     ::enginewin::loadLimits $id $name
-    set w .engineWin$id
-    if { [info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id) } {
-        set w .pv$::enginewin::pgnviewer($id).engineWin$id
-    }
+    set w [::enginewin::winPath $id]
     ::setTitle $w "[tr Engine]: $name"
     event generate $w.config.btn <<UpdateEngineName>> -data [list $name]
 }

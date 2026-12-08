@@ -187,6 +187,36 @@ check "a time cap beyond an hour is refused" \
     [expr {![::enginelimits::valid movetime 3600001]}]
 check "and a non-number is refused" [expr {![::enginelimits::valid depth abc]}]
 
+puts "the window that is open on that preset"
+# The toolbar's two entries follow these variables, and the configuration
+# panel's two fields follow the live record. A window on another preset must not
+# be touched, nor one whose limits are borrowed for a running pass.
+namespace eval ::enginewin {}
+set ::enginewin::depth(3) 12
+set ::enginewin::movetime(3) 400
+set ::enginecfg::engConfig_3 [list Live /x {} {} 0 0 {} 1 {} {depth 12 movetime 400}]
+set ::enginewin::depth(4) 30
+set ::enginewin::movetime(4) 900
+set ::enginecfg::engConfig_4 [list Other /x {} {} 0 0 {} 1 {} {depth 30 movetime 900}]
+set ::enginewin::depth(5) 15
+set ::enginewin::movetime(5) 250
+set ::enginecfg::engConfig_5 [list Busy /x {} {} 0 0 {} 1 {} {depth 15 movetime 250}]
+set ::enginewin::m_(limitsHeld,5) 1
+
+::enginecfg::syncWindowLimits Live 22 750
+checkEq "the open window takes the new depth" $::enginewin::depth(3) 22
+checkEq "and the new time cap" $::enginewin::movetime(3) 750
+checkEq "a window on another engine keeps its own" $::enginewin::depth(4) 30
+checkEq "with its own time cap" $::enginewin::movetime(4) 900
+checkEq "a window holding a pass's budget is left alone" \
+    $::enginewin::depth(5) 15
+checkEq "and keeps the pass's time cap" $::enginewin::movetime(5) 250
+unset -nocomplain ::enginewin::m_(limitsHeld,5)
+foreach id {3 4 5} {
+    unset -nocomplain ::enginewin::depth($id) ::enginewin::movetime($id)
+    unset -nocomplain ::enginecfg::engConfig_$id
+}
+
 file delete -force $::tmp
 
 puts "\n$checks checks, $fails failures"

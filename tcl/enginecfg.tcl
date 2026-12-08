@@ -1264,14 +1264,22 @@ proc ::enginecfg::onLimitEdit {id configFrame} {
 #   it, so the toolbar's FocusOut does not write its old values back over them.
 #   A window holding values for a running search (limitsHeld) is left alone.
 proc ::enginecfg::syncWindowLimits {name depth movetime} {
-    foreach var [info vars ::enginewin::depth(*)] {
-        set id [string range $var [string length ::enginewin::depth(] end-1]
+    # The windows keep their two limits in array elements named by window id.
+    # `info vars ::enginewin::depth(*)` looks like the query for those elements
+    # and is not one: info vars matches variable names, and an array's elements
+    # are not variables, so it returns nothing and this loop never ran - no
+    # window ever heard the limits the panel stored. array names lists elements.
+    if {![info exists ::enginewin::depth]} { return }
+    foreach id [array names ::enginewin::depth] {
         if {[info exists ::enginewin::m_(limitsHeld,$id)]} { continue }
         set live ""
         catch { set live [lindex [set ::enginecfg::engConfig_$id] 0] }
         if {$live ne $name} { continue }
         catch { set ::enginewin::depth($id) $depth }
         catch { set ::enginewin::movetime($id) $movetime }
+        # The toolbar entries follow their variables; the configuration panel's
+        # two fields hold copies and have to be told.
+        catch { ::enginewin::showLimits $id }
     }
 }
 
