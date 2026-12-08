@@ -171,6 +171,35 @@ check "and the step that was between them follows the group" \
     [::stack::IsStep [lindex $together 1]] 1
 check "the group has a path in the chain" [lindex $apart 2] {0}
 
+puts "\n== RESET belongs to whatever is first =="
+# A chain starts where its first step is. RESET is that fact written down, so it
+# travels to whatever becomes first, and a step that was first and has been
+# moved down joins with AND like the rest.
+set resetChain [list [stepNode reset $SA] [stepNode and $SB] [stepNode or $SC]]
+check "the step that is first carries the reset" \
+    [::stack::Op [lindex [::stack::Normalize $resetChain] 0]] "reset"
+set movedDown [::stack::Normalize [::stack::Move $resetChain {0} {} 1]]
+check "a step moved off the top joins with AND" \
+    [::stack::Op [lindex $movedDown 1]] "and"
+check "and the step that is first now starts the chain" \
+    [::stack::Count $movedDown] 3
+check "no operator in the chain says RESET once it is not first" \
+    [expr {[string first "RESET" [::stack::Expr $movedDown]] < 0}] 1
+# A group's join operator is its first step's, and that is AND or OR, never RESET.
+set withReset [::stack::Normalize [list [stepNode "" $SA] \
+    [::stack::Group [list [stepNode reset $SB] [stepNode or $SC]]]]]
+check "a group led by a reset step joins with AND" \
+    [::stack::JoinOp [lindex $withReset 1]] "and"
+check "and the expression says so" \
+    [expr {[string first "RESET" [::stack::Expr $withReset]] < 0}] 1
+# Ungrouping puts a bracket's steps back among their neighbours: the one that
+# was the bracket's base is not the chain's base any more.
+set ungrouped [lindex [::stack::UngroupAt $withReset {1}] 0]
+check "no step is RESET after ungrouping either" \
+    [expr {[string first "RESET" [::stack::Expr $ungrouped]] < 0}] 1
+check "and the chain still holds every step" \
+    [::stack::Count $ungrouped] 3
+
 puts "\n== a step moves inside its group without the group going =="
 # The group is what keeps a chain a chain: moving a step within it must leave the
 # brackets where they are, and must not take the step out with them.

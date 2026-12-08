@@ -297,7 +297,7 @@ proc ::stack::GroupAt {stack paths} {
     if {[llength $parent]} {
         set out [::stack::Replace $stack $parent [::stack::Group $out]]
     }
-    return [list $out 1 [concat $parent [list $first]]]
+    return [list [::stack::Normalize $out] 1 [concat $parent [list $first]]]
 }
 
 # ::stack::UngroupAt stack path
@@ -319,7 +319,10 @@ proc ::stack::UngroupAt {stack path} {
     if {[llength $parent]} {
         set out [::stack::Replace $stack $parent [::stack::Group $out]]
     }
-    return [list $out 1]
+    # The bracket's first step was its base; once the bracket is gone it joins
+    # what comes before it like any other step, and it can only be the base of
+    # the chain if it lands at the top of it.
+    return [list [::stack::Normalize $out] 1]
 }
 
 # ::stack::LeafSignatures stack
@@ -478,20 +481,31 @@ proc ::stack::DeleteKeep {stack path} {
 }
 
 # ::stack::Normalize stack
-#   A group with one member is that member, and a group with none is not there:
-#   brackets around nothing are not a chain, and they cannot be drawn, replayed
-#   or saved as one.
+#   The chain as it has to be to be read and replayed: a group with one member is
+#   that member, a group with none is not there, and RESET is where it belongs.
+#   RESET is not an operator a step carries about: it says a chain starts here,
+#   so it belongs to whatever is first and to nothing else. A step that was first
+#   and has been moved down joins with AND until something puts it back on top,
+#   which is the operator the rest of the chain uses.
 proc ::stack::Normalize {stack} {
     set out {}
     foreach node $stack {
+        set first [expr {[llength $out] == 0}]
         if {![::stack::IsGroup $node]} {
+            if {!$first && [::stack::Op $node] eq "reset"} {
+                set node [::stack::WithOp $node "and"]
+            }
             lappend out $node
             continue
         }
         set members [::stack::Normalize [::stack::Members $node]]
         if {![llength $members]} { continue }
         if {[llength $members] == 1 && ![::stack::IsGroup [lindex $members 0]]} {
-            lappend out [lindex $members 0]
+            set only [lindex $members 0]
+            if {!$first && [::stack::Op $only] eq "reset"} {
+                set only [::stack::WithOp $only "and"]
+            }
+            lappend out $only
             continue
         }
         lappend out [::stack::Group $members]
@@ -559,6 +573,9 @@ proc ::stack::JoinOp {node} {
         return [::stack::JoinOp [lindex $members 0]]
     }
     set op [::stack::Op $node]
+    # RESET is where a chain starts, not how a step joins: a row that still
+    # carries it from when it was first joins with AND.
+    if {$op eq "reset"} { return "and" }
     return [expr {$op eq "" ? "and" : $op}]
 }
 
@@ -728,6 +745,10 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
         set inv [::stack::Inverted $node]
         set op [expr {$first && $groupCtx ? "reset" : ($first ? "and" : [::stack::Op $node])}]
         if {$op eq ""} { set op "and" }
+        # Only the first step of a list starts from a fresh base. A step that
+        # carries RESET from the top of the chain it was moved off must not
+        # throw away what came before it.
+        if {$op eq "reset" && !$first} { set op "and" }
 
         if {[llength $::stack::st(w)] && [winfo exists $::stack::st(w)] &&
             [winfo exists $::stack::st(w).f.t]} {

@@ -415,5 +415,31 @@ check "the group is the first row" \
 check "and it is drawn selected, so Ungroup acts on it" \
     [expr {[lindex [$tree selection] 0] eq [lindex $after 0]}]
 
+puts "\n== RESET is drawn where the chain starts, and nowhere else =="
+# The first row is the chain's base and shows no operator; a step that carries
+# RESET and is moved down must not go on claiming it.
+set resetStack [list [::stack::Step reset [list {} [list moves {e4} wb 0] {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]
+set ::stackedit::stack_($d) $resetStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set ops {}
+foreach item $rows { lappend ops [$tree set $item op] }
+checkEq "the reset step is the first one" [lindex $ops 0] "\u2014"
+check "and no row says RESET" \
+    [expr {[lsearch -exact $ops "RESET"] < 0}] 1
+$tree selection set [lindex $rows 0]
+update
+$d.foot.down invoke
+update
+set ops {}
+foreach item [$tree children {}] { lappend ops [$tree set $item op] }
+checkEq "after moving it down the new first row shows no operator" \
+    [lindex $ops 0] "\u2014"
+checkEq "and the moved step joins with AND" [lindex $ops 1] "AND"
+check "no row says RESET anywhere" \
+    [expr {[lsearch -exact $ops "RESET"] < 0}] 1
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

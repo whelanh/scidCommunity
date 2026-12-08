@@ -98,6 +98,9 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
     if {$step ne ""} {
         lappend stack [list s $op $step $invert]
     }
+    if {[llength [info commands ::stack::Normalize]]} {
+        set stack [::stack::Normalize $stack]
+    }
     foreach src $sources {
         lassign $src base
         if {![dict exists $levels $base]} {
@@ -181,6 +184,12 @@ proc ::searchsets::Tail {id} {
 proc ::searchsets::SetStack {id stack {tail "-"}} {
     variable sets
     if {![dict exists $sets $id]} { return 0 }
+    # RESET belongs to whatever is first: a chain that carries it in the middle
+    # - because the step that was first has been moved down - is read with AND
+    # there, and is written that way too.
+    if {[llength [info commands ::stack::Normalize]]} {
+        set stack [::stack::Normalize $stack]
+    }
     dict set sets $id stack $stack
     if {$tail ne "-"} { dict set sets $id tail $tail }
     set leaves [::searchsets::LastLeaf $stack]
