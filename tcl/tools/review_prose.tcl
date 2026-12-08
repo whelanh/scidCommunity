@@ -267,13 +267,20 @@ proc ::reviewprose::parseBatch {text items} {
             }
         }
         # A label nobody asked about closes the open answer: its text must never
-        # be placed on the question above it.
-        if {[regexp {^\[[^]]+\]:} $line]} {
+        # be placed on the question above it. A model that talks to itself
+        # ("[move 26? no] - QUESTION 6:") must not have that line land in the
+        # previous answer, so any line opening with a bracketed token counts.
+        if {[regexp {^\[[^]]+\]} $line]} {
             set current ""
             continue
         }
+        # Continuation lines keep their line break: the summary's answer is three
+        # labelled lines and parseSummary reads them one per line, so joining
+        # with a space turns three answers into one unparseable sentence. The
+        # phase and move blocks flatten their text when they are placed, so a
+        # wrapped paragraph is unaffected.
         if {$current ne ""} {
-            dict set out $current "[dict get $out $current] $line"
+            dict set out $current "[dict get $out $current]\n$line"
         }
     }
     # "no answer" is the model saying it cannot answer, which is a failed item,

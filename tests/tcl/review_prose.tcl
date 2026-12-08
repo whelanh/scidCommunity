@@ -407,8 +407,24 @@ checkEq "and so does the next one" [dict get $answers "phase opening"] "Black eq
 set wrapped "\[moment 5\]: 3.Nf3 dropped\na pawn.\n\[phase opening\]: Black equalised.\n\[moment 99\]: not mine."
 set answers [::reviewprose::parseBatch $wrapped $items]
 checkEq "a wrapped answer keeps its second line" \
-    [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+    [dict get $answers "moment 5"] "3.Nf3 dropped\na pawn."
 checkEq "an id that was never asked is dropped" [dict exists $answers "moment 99"] 0
+
+# A summary answer is three labelled lines, and place's parseSummary reads them
+# one per line: joining continuation lines with a space turned a good answer into
+# one sentence that carried the three labels as prose.
+set three "\[summary\]: SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French"
+set answers [::reviewprose::parseBatch $three [list [dict create kind summary key 0 label summary prompt "s"]]]
+checkEq "a summary answer keeps its three lines" \
+    [dict get $answers summary] "SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French"
+
+# A model that second-guesses itself mid-reply writes a bracketed token that is
+# not a label ("[move 26? no] - QUESTION 6:"); that line must not land in the
+# answer above it.
+set stray "\[moment 5\]: an answer.\n\[move 26? no\] - QUESTION 6:\n\[phase opening\]: another."
+set answers [::reviewprose::parseBatch $stray $items]
+checkEq "a stray bracketed line does not join the answer above" \
+    [dict get $answers "moment 5"] "an answer."
 
 # The reply's shape is not the model's strong suit. It may echo the question
 # header it was given, bold the label, or put a space before the colon; the
