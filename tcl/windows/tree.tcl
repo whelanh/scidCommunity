@@ -530,6 +530,12 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
   }
   set err [ catch { sc_tree stats $baseNumber $filter $tree(training$baseNumber) \
                                   $tree(order$baseNumber) $tree(movedepth$baseNumber) } moves]
+  # The window may have been closed while the stats ran (its progress bar
+  # going away is what interrupted them): there is nothing left to update.
+  if {![winfo exists $w]} {
+    ::tree::cancelPendingTraining $baseNumber
+    return
+  }
   if { $err } {
     set tree(status$baseNumber) ""
     if { $::errorCode == $::ERROR::UserCancel } {

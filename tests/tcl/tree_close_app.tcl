@@ -9,7 +9,8 @@
 # A docked window with its own menu (here the Tree window, on a MEMORY base)
 # shows a close icon and a gear in its tab; the gear is light in a dark
 # theme. A click on the X half is a close, on the gear half a menu click, on
-# the text neither; a click on the X closes the window.
+# the text neither; a click on the X closes the window, also while the tree
+# is computing.
 
 set fails 0
 set checks 0
@@ -112,6 +113,29 @@ update
 ::docking::manage_click_ $nb 0 0 $closeX $y
 update
 check "a click on the X closes the window" [expr {![winfo exists $w]}]
+
+# The X stays clickable while the tree computes. Closing the window then takes
+# its progress bar away, which interrupts sc_tree stats with UserCancel: this
+# stand-in does both at the point where the real click would land.
+puts "\nclosing while the stats run"
+lassign [openTree] nb wnd
+rename sc_tree real_sc_tree
+proc sc_tree {args} {
+    if {[lindex $args 0] eq "stats" && [info exists ::closeNow]} {
+        unset ::closeNow
+        ::win::closeWindow $::wnd
+        return -code error -errorcode $::ERROR::UserCancel "cancelled"
+    }
+    real_sc_tree {*}$args
+}
+set ::closeNow 1
+set err [catch {::tree::refresh $base} msg]
+rename sc_tree {}
+rename real_sc_tree sc_tree
+checkEq "the refresh ends without an error" $err/$msg 0/
+check "the window is closed" [expr {![winfo exists $w]}]
+check "the next refresh is not taken for a cancel" \
+    [expr {![info exists ::treeFilterUpdating_]}]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
