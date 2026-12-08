@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.86" date="2026-12-08">
+      <description>
+        <p>Startup speed; Chess 960 tags; Lichess Tournament fix</p>
+      </description>
+    </release>
  <release version="5.1.4.85" date="2026-12-07">
       <description>
         <p>.2cbh Chess 960 export; UI refinements; translations</p>
