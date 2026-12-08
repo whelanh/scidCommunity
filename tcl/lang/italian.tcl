@@ -1035,6 +1035,7 @@ translate I TreeFindStalePos {La posizione attuale non corrisponde più alla pos
 translate I TreeTitleRow \
 {Mossa                         ECO       Frequenza    Punt.  AvElo Perf avLen AvAnno %Patta   %Vincita}
 translate I TreeTotal {TOTALE}
+translate I TreeWindowTitle {Albero}
 translate I DoYouWantToSaveFirst {Vuoi prima salvare}
 translate I AddToMask {Aggiungi alla maschera}
 translate I RemoveFromMask {Rimuovi dalla maschera}

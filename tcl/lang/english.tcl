@@ -1064,6 +1064,7 @@ translate E TreeFindStalePos {The current position no longer matches the annotat
 translate E TreeTitleRow \
   {    Move                      ECO       Frequency    Score  AvElo Perf avLen AvYear %Draws     %Win}
 translate E TreeTotal {TOTAL}
+translate E TreeWindowTitle {Tree}
 translate E DoYouWantToSaveFirst {Do you want to save first}
 translate E AddToMask {Add to Mask}
 translate E RemoveFromMask {Remove from Mask}

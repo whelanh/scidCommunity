@@ -35,7 +35,7 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   ::createToplevel .treeWin$baseNumber
 
   # Set the tree window title now:
-  ::setTitle $w "scidCommunity: [tr WindowsTree] $baseNumber"
+  ::setTitle $w "scidCommunity: [tr TreeWindowTitle] $baseNumber"
   set ::treeWin$baseNumber 1
   set tree(training$baseNumber) 0
   set tree(autorefresh$baseNumber) 1
@@ -1219,7 +1219,7 @@ proc ::tree::status { msg baseNumber } {
   if { $tree(status$baseNumber) == "" } {
     catch {sc_base filename $baseNumber} tree(status$baseNumber)
     set tree(status$baseNumber) [file tail $tree(status$baseNumber)]
-    ::setTitle $w "scidCommunity: [tr WindowsTree] $baseNumber: $tree(status$baseNumber)"
+    ::setTitle $w "scidCommunity: [tr TreeWindowTitle] $baseNumber: $tree(status$baseNumber)"
   }
 
   if {$msg != ""} {

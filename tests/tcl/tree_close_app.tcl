@@ -66,6 +66,8 @@ puts "the tab"
 lassign [openTree] nb wnd x0 y
 check "the Tree window is docked" [expr {$nb ne ""}]
 checkEq "its tab shows the close icon and the gear" [$nb tab $wnd -image] tb_tabmenuclose
+check "its tab is titled Tree <base>" [string match "Tree $base:*" [$nb tab $wnd -text]] \
+    [$nb tab $wnd -text]
 # The image is the 16 px close icon, a 2 px gap, then the 12 px gear; 4 px
 # tab padding.
 set closeX [expr {$x0 + 4 + 8}]
