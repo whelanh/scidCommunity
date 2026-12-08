@@ -65,7 +65,12 @@ proc setRows {rows} {
         incr n
         if {$n > 1} { .pv insert end "\n" }
         .pv insert end "$depth\t"
-        .pv insert end $score header
+        # The info handler's rule: a score drawn from Black's side is tagged.
+        set tags header
+        if {$::enginewin::m_(scoreside,1) ne "white" && $::enginewin::pv_(btm,1)} {
+            lappend tags blackview
+        }
+        .pv insert end $score $tags
         .pv insert end "\t"
         .pv insert end $first {header moves}
         .pv insert end " $rest" moves
@@ -115,23 +120,25 @@ puts "the score's point of view"
 
 # The window shows the side to move's view; Black to move, so -0.30 there is
 # +0.30 for White. A mate for the side to move is a mate for Black.
-sc_game new
-sc_move addSan {e4 e5 Nf3}
-sc_move ply 1
 set ::enginewin::m_(scoreside,1) engine
 set ::enginewin::pv_(btm,1) 1
 setRows {
     {20 -0.30 1...c5 Nf3}
     {20 +M3 1...d5 exd5}
 }
-checkEq "a side-to-move score is turned to White's" [::enginewin::rowEval 1 .pv 1] {+0.30,20}
-checkEq "a mate for Black is a negative mate" [::enginewin::rowEval 1 .pv 2] {#-3,20}
-set ::enginewin::pv_(btm,1) 0
-checkEq "White to move leaves it alone" [::enginewin::rowEval 1 .pv 1] {-0.30,20}
+checkEq "a side-to-move score is turned to White's" [::enginewin::rowEval .pv 1] {+0.30,20}
+checkEq "a mate for Black is a negative mate" [::enginewin::rowEval .pv 2] {#-3,20}
+# The rows are not redrawn when the reader switches the view, or when the
+# engine moves on to a White-to-move position: they keep what they meant.
 set ::enginewin::m_(scoreside,1) white
-set ::enginewin::pv_(btm,1) 1
-checkEq "a White-view window is never flipped" [::enginewin::rowEval 1 .pv 2] {#3,20}
 set ::enginewin::pv_(btm,1) 0
+checkEq "a row keeps its view after the setting changes" [::enginewin::rowEval .pv 1] {+0.30,20}
+setRows {{20 -0.30 1.d4 d5}}
+checkEq "a White-view row is not flipped" [::enginewin::rowEval .pv 1] {-0.30,20}
+set ::enginewin::m_(scoreside,1) engine
+setRows {{20 -0.30 1.d4 d5}}
+checkEq "nor is a side-to-move row with White to move" [::enginewin::rowEval .pv 1] {-0.30,20}
+set ::enginewin::m_(scoreside,1) white
 
 puts "a reader's own line is not rewritten"
 
@@ -147,6 +154,34 @@ setRows {{24 +0.85 2.Nc3 Nf6}}
 ::enginewin::exportLines 1 .pv
 checkEq "the line is not added again, and the reader's comment stays" [body] \
     {1.e4 e5 2.Nf3 ( 2.Nc3 {My idea.} 2...Nf6 ) *}
+
+puts "lines that were already there"
+
+# A line added earlier by clicking the PV has no comment: Add all lines gives
+# it the engine's name and score rather than leaving it bare.
+sc_game new
+sc_move addSan {e4 e5 Nf3}
+sc_move ply 2
+sc_var create
+sc_move addSan Nc3
+sc_move addSan Nf6
+sc_var exit
+setRows {{24 +0.85 2.Nc3 Nf6}}
+::enginewin::exportLines 1 .pv
+checkEq "a bare line takes the engine's name and score" [body] \
+    {1.e4 e5 2.Nf3 ( 2.Nc3 {Stockfish [%eval +0.85,24]} 2...Nf6 ) *}
+
+# The engine's line is the game's own continuation: the played move keeps its
+# comment - a review's verdict and [%eval] - and no copy is added.
+sc_game new
+sc_move addSan {e4 e5 Nf3}
+sc_pos setComment {[best] [%eval +0.40]}
+sc_move addSan {Nc6}
+sc_move ply 2
+setRows {{24 +0.85 2.Nf3 Nc6}}
+::enginewin::exportLines 1 .pv
+checkEq "the game's own move keeps its review comment" [body] \
+    {1.e4 e5 2.Nf3 {[best] [%eval +0.40]} 2...Nc6 *}
 
 puts "clicking a line"
 

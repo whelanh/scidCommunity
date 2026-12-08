@@ -2405,9 +2405,16 @@ if {[array exists ::enginewin::pvBestMove]} {
     # One rendered line, as {text tags} chunks. A MultiPV block stores them and
     # writes the block again whenever a line arrives; the single-PV display
     # writes them once, below the newest line.
+    # A score shown from Black's side (the side to move's view, Black to move)
+    # is tagged so: the row keeps what its figure means after the view setting
+    # changes or the engine moves on, and Add all lines turns it to White's.
+    set scoreTags [list header]
+    if {$scoreside ne "white" && $::enginewin::pv_(btm,$id)} {
+        lappend scoreTags blackview
+    }
     set chunks [list \
         [list "$depthStr\t" {}] \
-        [list "$scoreStr" [list header]] \
+        [list "$scoreStr" $scoreTags] \
         [list "\t" {}] \
         [list "$pvDisplay" [list header moves $translated]] \
         [list "$pvline" [list lmargin moves]]]
@@ -2697,18 +2704,19 @@ proc ::enginewin::markEngineLine {line engine {eval ""}} {
 
 # The [%eval] value for the score on PV row `row`, in White's view, with the
 # row's depth: "+0.85,24", "#3", "#-2,30". "" when the row has no score.
-# The row shows the score in the reader's chosen view (::enginewin::m_(scoreside)):
-# "engine" is the side to move's, so it is flipped when Black is to move in the
-# position the engine is analysing.
-proc ::enginewin::rowEval {id w row} {
+# A row drawn with its score from Black's side carries the `blackview` tag on
+# the score (the info handler sets it from the view and the side to move at the
+# time), so the row is read the way it was written even after the reader
+# switches the view or the engine moves on.
+proc ::enginewin::rowEval {w row} {
     if {[catch { $w get $row.0 $row.end } text]} { return "" }
     lassign [split $text "\t"] depth score
     set depth [lindex [split [string trim $depth] /] 0]
     set score [string trim $score]
     set flip 0
-    catch {
-        set flip [expr {$::enginewin::m_(scoreside,$id) ne "white" &&
-                        $::enginewin::pv_(btm,$id)}]
+    set tab [$w search "\t" $row.0 "$row.0 lineend"]
+    if {$tab ne "" && [lsearch -exact [$w tag names "$tab + 1c"] blackview] >= 0} {
+        set flip 1
     }
     if {[regexp {^([+-]?)M(\d+)$} $score -> sign n]} {
         set neg [expr {($sign eq "-") != $flip}]
@@ -2787,8 +2795,11 @@ proc ::enginewin::walkInto {which len} {
 }
 
 # A line that was already in the game takes the new score on its first move,
-# when it is the engine's: a comment that names the engine, or already carries
-# an [%eval]. A reader's own comment on a line of the same moves is left alone.
+# when it is the engine's. On a variation that is a comment naming the engine,
+# one carrying an [%eval], or none at all (a line added by clicking the PV); a
+# reader's own comment is left alone. On the main line it is only a comment
+# naming the engine (a line Add all lines continued the game with): the game's
+# own moves keep their comments, a review's verdict and [%eval] among them.
 # The cursor is on the branch point before and after.
 proc ::enginewin::refreshMark {which len engine eval} {
     if {$eval eq ""} { return }
@@ -2799,8 +2810,12 @@ proc ::enginewin::refreshMark {which len engine eval} {
     }
     set old [sc_pos getComment]
     set name [string map {"{" "(" "}" ")"} $engine]
-    if {($name ne "" && [string first $name $old] >= 0) ||
-            [string first "\[%eval" $old] >= 0} {
+    set ours [expr {$name ne "" && [string first $name $old] >= 0}]
+    if {$which ne "main" && !$ours} {
+        set ours [expr {[string trim $old] eq "" ||
+                        [string first "\[%eval" $old] >= 0}]
+    }
+    if {$ours} {
         set new [string trim [regsub -all {\s*\[%eval\s+[^\]]*\]} $old ""]]
         if {$name ne "" && [string first $name $new] < 0} {
             set new [string trim "$new $name"]
@@ -2826,7 +2841,7 @@ proc ::enginewin::exportLines {id w} {
         lassign [$w tag nextrange header "$i_line.end linestart"] is_latest
         if {$is_latest eq ""} { break }
         if {$first} { ::undoFeature save ; set first 0 }
-        set eval [::enginewin::rowEval $id $w $i_line]
+        set eval [::enginewin::rowEval $w $i_line]
         set count [sc_var count]
         catch {sc_game import [::enginewin::markEngineLine $line $engine $eval]}
         sc_move pgn $location
