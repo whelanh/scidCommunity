@@ -270,5 +270,39 @@ checkEq "a set that did not use it is untouched" [::searchsets::Bases $keep] 4
 checkEq "the set with no databases left is gone" [::searchsets::List] {}
 checkEq "and nothing was released for a database that closed" $::released {}
 
+puts "\n== a set that refines another does not own its levels =="
+# The levels a refine inherits are the parent's filters. If the child held them
+# as its own it would release them when it closed, and the parent would be left
+# rewinding to a filter that no longer exists - or to a slot the pool had handed
+# to another database.
+set pset [::searchsets::Create [list [list 1 f40]]]
+::searchsets::SetLevels $pset 1 [list [list db dbfilter] [list own f41]]
+set cset [::searchsets::Create [list [list 1 f42]] {} $pset \
+    [list and {moves {e4} wb 0} {} 0 0]]
+checkEq "the child reads the parent's level" \
+    [lindex [::searchsets::Levels $cset 1] 1] [list ref $pset f41]
+set ::released {}
+::searchsets::Close $cset
+check "the child does not release the parent's level filter" \
+    [expr {[lsearch -exact $::released [list 1 f41]] < 0}] 1
+::searchsets::Close $pset
+check "the parent releases it, once" \
+    [expr {[llength [lsearch -all -exact $::released [list 1 f41]]] == 1}] 1
+
+puts "\n== a set that closes hands its inherited levels on as copies =="
+# And when the parent goes first, the child must still be able to rewind: the
+# level it read from the parent is copied into the child's own record.
+set p2set [::searchsets::Create [list [list 1 f50]]]
+::searchsets::SetLevels $p2set 1 [list [list db dbfilter] [list own f51]]
+set c2set [::searchsets::Create [list [list 1 f52]] {} $p2set \
+    [list and {moves {e4} wb 0} {} 0 0]]
+set ::released {}
+::searchsets::Close $p2set
+set entry [lindex [::searchsets::Levels $c2set 1] 1]
+checkEq "the level the child had from the parent is its own copy now" \
+    [lindex $entry 0] "own"
+check "and it is not the filter that was released" \
+    [expr {[lindex $entry 1] ne "f51"}] 1
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

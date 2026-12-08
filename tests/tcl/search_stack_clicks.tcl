@@ -198,12 +198,18 @@ foreach t $::merged::strip($win) {
     if {[lindex $t 0] eq "op"} { set opTag "op$i"; set opPath [lindex $t 3] }
 }
 set was [::stack::JoinOp [::stack::Get [::searchsets::Stack $setId] $opPath]]
+set beforeTotal [total $setId]
 lassign [$cv coords [lindex [$cv find withtag $opTag] 0]] ox oy
 click $cv $ox $oy
 set now [::stack::JoinOp [::stack::Get [::searchsets::Stack $setId] $opPath]]
 check "a click on the operator flips it" [expr {$was ne $now}] "$was -> $now"
+# A flip does not change how many steps the chain has, so the count of games is
+# what says the chain ran again: AND and OR of two moves find different games.
 check "and the chain ran again with it" \
-    [expr {[llength [::searchsets::Stack $setId]] == 2}] 1
+    [expr {[total $setId] != $beforeTotal}] \
+    "$beforeTotal -> [total $setId]"
+check "the result is the one the flipped operator gives" \
+    [expr {[total $setId] == [lindex [::merged::StripCounts $setId] end]}] 1
 
 puts "\n== the dialog takes a click on a row and on its cells =="
 set d [::stackedit::Open $win]

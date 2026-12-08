@@ -86,7 +86,24 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
             if {[dict exists $prec tail]} { set tail [dict get $prec tail] }
         }
         if {[dict exists $prec levels]} {
-            set levels [dict get $prec levels]
+            # The levels are the parent's filters. This set reads them to rewind
+            # to them, and does not own them: an entry marked `own` here would be
+            # released when this set closes, taking the filter out from under the
+            # set that made it. They are recorded as `ref` - read here, owned by
+            # the set named in the entry - and ::searchsets::Close copies the ones
+            # whose owner goes.
+            set levels [dict create]
+            foreach {base entries} [dict get $prec levels] {
+                set out {}
+                foreach entry $entries {
+                    if {[lindex $entry 0] eq "own"} {
+                        lappend out [list ref $parent [lindex $entry 1]]
+                    } else {
+                        lappend out $entry
+                    }
+                }
+                dict set levels $base $out
+            }
         }
         # The parent's result is the level this step starts from.
         foreach src $sources {
@@ -526,6 +543,22 @@ proc ::searchsets::DetachRefs {id skipBases} {
             set out {}
             set changed 0
             foreach entry $entries {
+                if {[lindex $entry 0] eq "ref" && [lindex $entry 1] eq $id} {
+                    # A level this set inherited from the set that is closing: it
+                    # is the closing set's filter, so it is copied before it goes.
+                    set from [lindex $entry 2]
+                    set copy ""
+                    if {![catch {
+                        set copy [sc_filter new $base]
+                        sc_filter copy $base $copy $from
+                    }]} {
+                        lappend out [list own $copy]
+                        set changed 1
+                        continue
+                    }
+                    catch { sc_filter release $base $copy }
+                    continue
+                }
                 if {[lindex $entry 0] eq "set" && [lindex $entry 1] eq $id} {
                     # The filter to copy is the one this set holds there, read
                     # before anything is released.

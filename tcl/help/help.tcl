@@ -2947,14 +2947,14 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
     mistake and blunder, so a printed or HTML game shows the position the error
     was played in; 0 writes none.</li>
   <li><b>Find opening errors</b>: when on, the pass appends the
-    <b>opBlunder <move> (<side>)</b> entry to the game's Annotator
+    <b>opBlunder <lt>move<gt> (<lt>side<gt>)</b> entry to the game's Annotator
     tag at the move where the opening book ended, if that move is inside
     <b>Opening moves</b>.</li>
   <li><b>Opening moves</b>: the window the opening finder measures, 10 to 20
     moves from the book end; 12 by default.</li>
   <li><b>Mark tactical exercises</b>: when on, a move the review marks as a
     mistake or blunder can also flag the game <b>T</b> and write the
-    <b>****D<difficulty> <before>-><after></b> comment.
+    <b>****D<lt>difficulty<gt> <lt>before<gt>-<gt><lt>after<gt></b> comment.
     Off by default.</li>
   <li><b>Coach prose</b>: asks the configured model for a sentence on each
     judged move.</li>

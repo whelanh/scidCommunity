@@ -1635,7 +1635,9 @@ translate M DBSelectSetsHint {视图显示多个数据库中的一次搜索结�
 translate M DBSelectSet {观点}
 translate M DBSelectSetUse {搜索此视图}
 translate M DBSelectSetClose {近景}
+# ====== TODO To be translated ======
 translate M MergedListTitle {合并游戏列表}
+# ====== TODO To be translated ======
 translate M MergedViewTitle {View %s}
 translate M MergedPrev {上一页}
 translate M MergedNext {下一页}
@@ -2717,34 +2719,65 @@ set tips(M) {
   }
 }
 
+# ====== TODO To be translated ======
 translate M StackTitle {Edit stack}
+# ====== TODO To be translated ======
 translate M StackEdit {Edit stack}
+# ====== TODO To be translated ======
 translate M StackChain {Chain}
+# ====== TODO To be translated ======
 translate M StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
 translate M StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
 translate M StackStep {Step}
+# ====== TODO To be translated ======
 translate M StackOperator {Operator}
+# ====== TODO To be translated ======
 translate M StackGroup {Group}
+# ====== TODO To be translated ======
 translate M StackUngroup {Ungroup}
+# ====== TODO To be translated ======
 translate M StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
 translate M StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
 translate M StackApply {Apply and re-run}
+# ====== TODO To be translated ======
 translate M StackInvert {Invert}
+# ====== TODO To be translated ======
 translate M StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
 translate M StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate M StackRemove {Remove}
+# ====== TODO To be translated ======
 translate M StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
 translate M StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
 translate M StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
 translate M StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
 translate M StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
 translate M StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
 translate M StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
 translate M StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
 translate M StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
 translate M StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
 translate M StackHeader {Header search}
+# ====== TODO To be translated ======
 translate M StackPosition {Position}
+# ====== TODO To be translated ======
 translate M StackCQL {CQL}
+# ====== TODO To be translated ======
 translate M StackTags {Tags}
+# ====== TODO To be translated ======
 translate M MergedRemoveFromFilter {Remove from filter}

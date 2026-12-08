@@ -1671,7 +1671,9 @@ translate R DBSelectSetsHint {Представление результатов 
 translate R DBSelectSet {Вид}
 translate R DBSelectSetUse {Искать это представление}
 translate R DBSelectSetClose {Закрыть вид}
+# ====== TODO To be translated ======
 translate R MergedListTitle {Единый список игр}
+# ====== TODO To be translated ======
 translate R MergedViewTitle {View %s}
 translate R MergedPrev {Предыдущая страница}
 translate R MergedNext {Следующая страница}
@@ -2763,34 +2765,65 @@ set tips(R) {
   }
 }
 
+# ====== TODO To be translated ======
 translate R StackTitle {Edit stack}
+# ====== TODO To be translated ======
 translate R StackEdit {Edit stack}
+# ====== TODO To be translated ======
 translate R StackChain {Chain}
+# ====== TODO To be translated ======
 translate R StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
 translate R StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
 translate R StackStep {Step}
+# ====== TODO To be translated ======
 translate R StackOperator {Operator}
+# ====== TODO To be translated ======
 translate R StackGroup {Group}
+# ====== TODO To be translated ======
 translate R StackUngroup {Ungroup}
+# ====== TODO To be translated ======
 translate R StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
 translate R StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
 translate R StackApply {Apply and re-run}
+# ====== TODO To be translated ======
 translate R StackInvert {Invert}
+# ====== TODO To be translated ======
 translate R StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
 translate R StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate R StackRemove {Remove}
+# ====== TODO To be translated ======
 translate R StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
 translate R StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
 translate R StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
 translate R StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
 translate R StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
 translate R StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
 translate R StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
 translate R StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
 translate R StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
 translate R StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
 translate R StackHeader {Header search}
+# ====== TODO To be translated ======
 translate R StackPosition {Position}
+# ====== TODO To be translated ======
 translate R StackCQL {CQL}
+# ====== TODO To be translated ======
 translate R StackTags {Tags}
+# ====== TODO To be translated ======
 translate R MergedRemoveFromFilter {Remove from filter}

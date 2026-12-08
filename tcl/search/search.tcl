@@ -784,6 +784,13 @@ proc ::search::MemberFilter_ {setId base} {
   } on error {msg opts} {
     # A Stop leaves a partial filter behind: it is this replay's, not the set's.
     set filter ""
+    # Anything else is a search that did not run: this database would drop out
+    # of the list with nothing said, which reads as a database that matched
+    # nothing. A Stop is the reader's own decision and says nothing.
+    if {![dict exists $opts -errorcode] ||
+        [dict get $opts -errorcode] ne $::ERROR::UserCancel} {
+      ERROR::MessageBox $msg
+    }
   } finally {
     catch { unset ::search::barWidget_($w) }
     catch { unset ::search::barWidth_($w) }

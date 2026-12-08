@@ -143,11 +143,12 @@ proc ::stackedit::Open {win} {
 
     bind $d <Escape> [list destroy $d]
     bind $d.chain.tree <ButtonPress-1> [list ::stackedit::Press $d %x %y]
-    bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::Release $d %x %y]
     bind $d.chain.tree <<TreeviewSelect>> [list ::stackedit::Selected $d]
-    # On release, so the row is already selected when the cell acts on it and
-    # the redraw cannot pull the row out from under the tree's own binding.
-    bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::ClickCell $d %x %y]
+    # One script on release: the two things a release can mean - the end of a
+    # drag, and a click on a cell - and a second bind on the same sequence would
+    # have replaced the first and left dragging dead. The cell acts on release so
+    # the row is already selected, and never after a drag changed the order.
+    bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::ReleaseCell $d %x %y]
     bind $d.chain.tree <Delete> [list ::stackedit::RemoveStep $d]
     bind $d.chain.tree <BackSpace> [list ::stackedit::RemoveStep $d]
     $d.chain.tree tag configure group -foreground #2f9e9e
@@ -434,12 +435,24 @@ proc ::stackedit::Press {d x y} {
 #   A drag that ends on another row of the same list reorders the chain; it
 #   carries the operator and the ¬ with the row. A drop the model refuses (into
 #   a group's child list, or onto itself) changes nothing.
+# ::stackedit::ReleaseCell d x y
+#   What a button release does: finish a drag when there is one, otherwise act on
+#   the cell that was pressed. A release that moved a row is not also a click on
+#   whatever cell the pointer ended over.
+proc ::stackedit::ReleaseCell {d x y} {
+    if {[::stackedit::Release $d $x $y]} { return }
+    ::stackedit::ClickCell $d $x $y
+}
+
+# ::stackedit::Release d x y
+#   Ends a drag, moving the row that was pressed to where it was released. 1 when
+#   a row moved, 0 when there was nothing to do.
 proc ::stackedit::Release {d x y} {
     set from [expr {[info exists ::stackedit::drag_($d)] ? $::stackedit::drag_($d) : ""}]
     unset -nocomplain ::stackedit::drag_($d)
-    if {$from eq ""} { return }
+    if {$from eq ""} { return 0 }
     set item [::stackedit::RowAt $d.chain.tree $x $y]
-    if {$item eq "" || $item eq $from} { return }
+    if {$item eq "" || $item eq $from} { return 0 }
     set fromPath [dict get $::stackedit::path_($d) $from]
     set toPath [dict get $::stackedit::path_($d) $item]
     set parent [::stack::ParentPath $toPath]
@@ -448,9 +461,10 @@ proc ::stackedit::Release {d x y} {
         [::stack::Get $::stackedit::stack_($d) $parent]] : $::stackedit::stack_($d)}]
     set index [lsearch -exact $siblings [::stack::Get $::stackedit::stack_($d) $toPath]]
     set out [::stack::Move $::stackedit::stack_($d) $fromPath $parent $index]
-    if {$out eq ""} { return }
+    if {$out eq ""} { return 0 }
     set ::stackedit::stack_($d) $out
     ::stackedit::Draw $d
+    return 1
 }
 
 # ::stackedit::Group d
@@ -491,8 +505,11 @@ proc ::stackedit::Ungroup {d} {
     set paths [::stackedit::SelectedPaths $d]
     set stack $::stackedit::stack_($d)
     set changed 0
-    # Deepest last, so breaking an outer group does not move the inner paths.
-    foreach path [lsort -command ::stackedit::ComparePaths $paths] {
+    # Last first: breaking a group splices its members into the list around it,
+    # so every path after it moves. Working from the end keeps the paths that are
+    # still to be done valid, and takes the inner brackets out before the outer
+    # one that holds them.
+    foreach path [lsort -decreasing -command ::stackedit::ComparePaths $paths] {
         lassign [::stack::UngroupAt $stack $path] out ok
         if {$ok} {
             set stack $out

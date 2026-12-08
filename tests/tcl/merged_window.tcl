@@ -460,6 +460,25 @@ check "the second search's view shows its own games" [llength $rows2] 2
 check "the two views show different games" [expr {$rows1 ne $rows2}] 1
 check "and neither is the older default list" [winfo exists $win] 0
 
+puts "\n== Negate after Remove keeps the removed games out =="
+# The tail applies the invert first and the removals after it. Adding an invert
+# to a tail that already removes a game negates the result the removal left, and
+# the complement of a set with a hole in it holds the hole: the game has to be
+# taken out again, or Negate brings it back.
+set invSet $firstSet
+set invWin $w1
+set gone [lindex [$invWin.body.list children {}] 0]
+lassign [::merged::Parts $gone] gb gnum gply
+::merged::ApplyTail $invWin \
+    [::stack::AddRemoved [::searchsets::Tail $invSet] [list [list $gb $gnum]]]
+update
+check "the tail takes that game out of the list" \
+    [expr {[lsearch -exact [$invWin.body.list children {}] $gone] < 0}] 1
+::merged::ApplyTail $invWin [::stack::ToggleInvert [::searchsets::Tail $invSet]]
+update
+check "and Negate does not put it back" \
+    [expr {[lsearch -exact [$invWin.body.list children {}] $gone] < 0}] 1
+
 puts "\n== a new-filter search over several databases ==="
 # The result of a search over several databases is a set whatever the button
 # says; what -newFilter changes is that the databases' own filters are left as

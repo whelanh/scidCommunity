@@ -1723,7 +1723,9 @@ translate S DBSelectSetsHint {Una vista muestra el resultado de una búsqueda en
 translate S DBSelectSet {Vista}
 translate S DBSelectSetUse {Buscar esta vista}
 translate S DBSelectSetClose {cerrar vista}
+# ====== TODO To be translated ======
 translate S MergedListTitle {Lista de juegos fusionados}
+# ====== TODO To be translated ======
 translate S MergedViewTitle {View %s}
 translate S MergedPrev {página anterior}
 translate S MergedNext {Página siguiente}
@@ -2814,34 +2816,65 @@ set tips(S) {
   }
 }
 
+# ====== TODO To be translated ======
 translate S StackTitle {Edit stack}
+# ====== TODO To be translated ======
 translate S StackEdit {Edit stack}
+# ====== TODO To be translated ======
 translate S StackChain {Chain}
+# ====== TODO To be translated ======
 translate S StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
 translate S StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
 translate S StackStep {Step}
+# ====== TODO To be translated ======
 translate S StackOperator {Operator}
+# ====== TODO To be translated ======
 translate S StackGroup {Group}
+# ====== TODO To be translated ======
 translate S StackUngroup {Ungroup}
+# ====== TODO To be translated ======
 translate S StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
 translate S StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
 translate S StackApply {Apply and re-run}
+# ====== TODO To be translated ======
 translate S StackInvert {Invert}
+# ====== TODO To be translated ======
 translate S StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
 translate S StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate S StackRemove {Remove}
+# ====== TODO To be translated ======
 translate S StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
 translate S StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
 translate S StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
 translate S StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
 translate S StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
 translate S StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
 translate S StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
 translate S StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
 translate S StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
 translate S StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
 translate S StackHeader {Header search}
+# ====== TODO To be translated ======
 translate S StackPosition {Position}
+# ====== TODO To be translated ======
 translate S StackCQL {CQL}
+# ====== TODO To be translated ======
 translate S StackTags {Tags}
+# ====== TODO To be translated ======
 translate S MergedRemoveFromFilter {Remove from filter}

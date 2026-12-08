@@ -171,6 +171,24 @@ check "and the step that was between them follows the group" \
     [::stack::IsStep [lindex $together 1]] 1
 check "the group has a path in the chain" [lindex $apart 2] {0}
 
+puts "\n== a replay that starts inside a group matches a full one =="
+# The group is evaluated as a unit, so a member that changes is re-run from the
+# level before the whole bracket - not from the level the step above it left,
+# which is a level inside the bracket.
+set gchain [list [::stack::Group [list [stepNode "" $SA] [stepNode and $SC]]]]
+set gs [makeSet $db $gchain]
+check "the grouped chain holds what A and C hold in common" [countOf $gs] 0
+set gflip [list [::stack::Group [list [stepNode "" $SA] [stepNode or $SC]]]]
+set gstart [::stack::ReplayStart $gs $gflip {}]
+check "the replay of a member starts at that member" $gstart 2
+::stack::ApplyEdits $gs $gflip {}
+set gfull [makeSet $db $gflip]
+check "the replay from inside the group matches a replay of the whole chain" \
+    [countOf $gs] [countOf $gfull]
+check "and it is not the result the chain had before the flip" \
+    [expr {[countOf $gs] != 0}] 1
+::searchsets::Close $gfull
+
 puts "\n== RESET belongs to whatever is first =="
 # A chain starts where its first step is. RESET is that fact written down, so it
 # travels to whatever becomes first, and a step that was first and has been
@@ -221,8 +239,12 @@ check "and it is the step that was second" \
 set out [::stack::Move $grouped {1 0} {} 0]
 check "a step can leave its group for the top of the chain" \
     [::stack::Count $out] [::stack::Count $grouped]
+# B went to the top, so A is [lindex $out 1] and the bracket that lost its
+# member is the element after it.
 check "the bracket that is left holds one step, so it is that step" \
-    [expr {![::stack::IsGroup [lindex $out 1]]}] 1
+    [expr {![::stack::IsGroup [lindex $out 2]]}] 1
+check "and it is the step that was in it" \
+    [lindex $out 2] [lindex $innerMembers 1]
 
 puts "\n== ungrouping flattens, and the expression says so before Apply =="
 set flattened [lindex [::stack::UngroupAt $grouped {1}] 0]

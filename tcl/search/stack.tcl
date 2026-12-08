@@ -513,6 +513,24 @@ proc ::stack::Normalize {stack} {
     return $out
 }
 
+# ::stack::LeafOwner stack leaf
+#   The top-level element a step belongs to: {index firstLeaf}. A step at the top
+#   level is its own owner and is its first leaf; a step inside a group answers
+#   with the group, and the leaf the group starts at.
+proc ::stack::LeafOwner {stack leaf} {
+    set seen 0
+    set index 0
+    foreach node $stack {
+        set count [expr {[::stack::IsGroup $node] ? [::stack::Count [::stack::Members $node]] : 1}]
+        if {$leaf <= $seen + $count} {
+            return [list $index [expr {$seen + 1}]]
+        }
+        incr seen $count
+        incr index
+    }
+    return [list "" ""]
+}
+
 # ::stack::Label step
 #   How a step names itself in the strip, the dialog and the expression. A step
 #   is {filter-op options hack invert native}, so the search's kind is the first
@@ -634,6 +652,7 @@ proc ::stack::LevelFilter {base entry} {
     switch -- [lindex $entry 0] {
         db  { return [lindex $entry 1] }
         own { return [lindex $entry 1] }
+        ref { return [lindex $entry 2] }
         set {
             set id [lindex $entry 1]
             foreach src [::searchsets::Sources $id] {
@@ -664,6 +683,10 @@ proc ::stack::DetachLevel {base entry} {
 
 # ::stack::OwnsLevel entry
 #   Whether the entry is a filter this set must give back.
+# ::stack::OwnsLevel entry
+#   Whether the set whose levels hold this entry may release it. A level a set
+#   inherited from the set it refines is read here and owned there: releasing it
+#   here would take the filter out from under the set that made it.
 proc ::stack::OwnsLevel {entry} {
     return [expr {[llength $entry] && [lindex $entry 0] eq "own"}]
 }
@@ -808,13 +831,22 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
     if {$start > $total} { set start $total }
     set old [::searchsets::Levels $setId $base]
 
+    # Where the running result starts from: the level after the step before the
+    # one being re-run. When that step is inside a group the level it left is a
+    # level of the group, and a group re-evaluates as a unit - so what the top
+    # level runs from is the level before the whole bracketed element, or the
+    # whole database when the element starts the chain.
+    set seed [expr {$start - 1}]
+    lassign [::stack::LeafOwner $stack $start] ownerIndex ownerFirstLeaf
+    if {$ownerFirstLeaf ne "" && $ownerFirstLeaf < $start} {
+        set seed [expr {$ownerFirstLeaf - 1}]
+    }
     set running ""
-    if {$start > 1} {
-        # The level after the step before the one being changed.
-        set running [::stack::DetachLevel $base [lindex $old [expr {$start - 1}]]]
+    if {$seed > 0} {
+        set running [::stack::DetachLevel $base [lindex $old $seed]]
         # A level whose set was closed cannot be read: the chain is replayed
         # from the content instead.
-        if {$running eq ""} { set start 1 }
+        if {$running eq ""} { set start 1; set seed 0 }
     }
     # Entries 0 .. start-1 stay: the content and every step before the one
     # being changed. Any later one is a filter this set owns, and goes.
@@ -831,7 +863,7 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
     set ::stack::st(w) $w
     set ::stack::st(levels) $levels
 
-    if {$start <= 1} {
+    if {$seed <= 0} {
         set running [sc_filter new $base]
         # The chain starts from the whole database. `dbfilter` is whatever the
         # last search left in that slot, and a step replayed on top of its own

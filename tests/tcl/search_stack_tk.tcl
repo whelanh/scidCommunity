@@ -441,5 +441,35 @@ checkEq "and the moved step joins with AND" [lindex $ops 1] "AND"
 check "no row says RESET anywhere" \
     [expr {[lsearch -exact $ops "RESET"] < 0}] 1
 
+puts "\n== two brackets are both taken out, and a drag is not a cell click =="
+# Breaking a bracket splices its steps into the list around it, so every path
+# after it moves: the dialog has to work from the last one, or the second
+# bracket is never reached.
+set twoGroups [list \
+    [::stack::Group [list [::stack::Step "" [list {} [list moves {e4} wb 0] {} 0 0]] \
+        [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]] \
+    [::stack::Group [list [::stack::Step or [list or {moves {d4} wb 0} {} 0 0]] \
+        [::stack::Step and [list and {moves {c4} wb 0} {} 0 0]]]]]
+set ::stackedit::stack_($d) $twoGroups
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+checkEq "the chain has two brackets" [llength $rows] 2
+$tree selection set [list [lindex $rows 0] [lindex $rows 1]]
+update
+$d.foot.ungroup invoke
+update
+checkEq "ungrouping takes both brackets out" [llength [$tree children {}]] 4
+set groups 0
+foreach item [$tree children {}] {
+    if {[string equal [$tree item $item -tags] "group"]} { incr groups }
+}
+checkEq "and no bracket is left" $groups 0
+# A release is one script: it ends a drag, and acts on a cell only when it did
+# not move a row. Two binds on the same sequence would have kept the last.
+set rel [bind $tree <ButtonRelease-1>]
+check "the release binding ends a drag" \
+    [expr {[string first "ReleaseCell" $rel] >= 0}] 1
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

@@ -645,24 +645,30 @@ proc ::merged::StripWalk {win leaf} {
         if {$cur eq ""} { return }
         # The whole chain again: the steps that were walked past are run once
         # more, from the first of them.
-        ::searchsets::SetCursor $id ""
+        set want ""
         set start [expr {$now + 1}]
     } else {
         if {$leaf == $now} { return }
-        ::searchsets::SetCursor $id $leaf
         # Going down costs nothing: the level the walk stops at is still live
         # and the ones above it are released. Coming back up runs the steps
         # that were walked past.
+        set want $leaf
         set start [expr {$now + 1}]
     }
+    ::searchsets::SetCursor $id $want
     set short [::searchsets::Chain $id]
     if {[catch {::stack::ApplyEdits $id $short $tail $start 0} msg opts]} {
+        # A Stop leaves the sources where they were, so the walk is undone with
+        # them: the line must not show a result that was never applied.
+        ::searchsets::SetCursor $id $cur
         if {[dict exists $opts -errorcode] &&
             [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
             ::merged::DrawStrip $win
             return
         }
         ERROR::MessageBox $msg
+        ::merged::DrawStrip $win
+        return
     }
     ::notify::SearchSetsChanged
     ::merged::Sync $win
@@ -958,10 +964,12 @@ proc ::merged::FitStrip {win} {
     set btnW [expr {[winfo reqwidth $strip.edit] + 12}]
     set avail [expr {$width - $btnW - 10}]
     set morePx [expr {[font measure $small [format [::tr StackEarlier] 99]] + 22}]
+    # The count chip is room the line has to leave: it is reserved by the fit,
+    # not taken off the width as well, or the chip in front of it is the one that
+    # gets cut off by the button that ends the line.
     set first [::merged::StripFirst $tokens $widths $avail 0]
     if {$first > 0} {
-        set first [::merged::StripFirst $tokens $widths \
-            [expr {$avail - $morePx}] $morePx]
+        set first [::merged::StripFirst $tokens $widths $avail $morePx]
     }
     if {[info exists ::merged::shown_($win)] &&
         [lindex $::merged::shown_($win) 0] eq $first} {
@@ -983,11 +991,8 @@ proc ::merged::StripFirst {tokens widths avail {leadWidth 0}} {
         incr used $w
         set first $i
     }
-    # Nothing fits: the line shows the count alone rather than a chip cut off
-    # by the button that ends the line.
-    if {$first == [llength $tokens]} {
-        set first [expr {[llength $tokens] - 1}]
-    }
+    # Nothing fits: the line shows the count alone rather than a chip cut off by
+    # the button that ends the line, so no token is drawn.
     return $first
 }
 # ::merged::Build key
@@ -1784,13 +1789,22 @@ proc ::merged::ApplyTail {win tail} {
         return
     }
     set addedInvert [expr {![::stack::HasInvert $old] && [::stack::HasInvert $tail]}]
+    # The tail is applied invert first, then removals. So when the invert is what
+    # changed, the games already removed are inside the set the complement takes
+    # in: they have to be taken out again, or Negate after Remove brings them
+    # back.
+    if {$addedInvert} {
+        set apply [concat $newRemoved $oldRemoved]
+    } else {
+        set apply $newRemoved
+    }
     foreach src [::searchsets::Sources $id] {
         lassign $src base filter
         if {$addedInvert} { catch { sc_filter negate $base $filter } }
-        foreach game $newRemoved {
+        foreach game $apply {
             lassign $game gb gnum
             if {$gb != $base} { continue }
-            if {[lsearch -exact $oldRemoved $game] >= 0} { continue }
+            if {!$addedInvert && [lsearch -exact $oldRemoved $game] >= 0} { continue }
             catch { sc_filter remove $base $filter $gnum }
         }
     }
