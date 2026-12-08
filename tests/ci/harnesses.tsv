@@ -121,6 +121,7 @@ startup-smoke	app	tests/tcl/tree_book_buttons.tcl	Tree and Book panels scroll in
 startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and notice		
 startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal		
 startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game		
+startup-smoke	app	tests/tcl/engine_export_lines.tcl	Engine lines added with their scores, without copies		
 startup-smoke	app	tests/tcl/search_moves.tcl	Move sequence search		
 startup-smoke	app	tests/tcl/pgnviewer_ply.tcl	PGN viewer opens at the game list ply		
 startup-smoke	app	tests/tcl/search_all_databases.tcl	Search all open databases		

@@ -1017,6 +1017,7 @@ proc sc_pos {args} {
     lappend ::events [list pos $what]
     switch -- $what {
         location { return $::fakeLoc }
+        side { return [expr {$::fakeLoc % 2 ? "black" : "white"}] }
         fen { return "$::fakeLoc/$::fakeLevel" }
         getComment {
             set key $::fakeLoc
@@ -1273,10 +1274,10 @@ set engineMarks {}
 foreach e $::events {
     if {[lindex $e 0] ne "setComment"} { continue }
     set text [lindex $e 1]
-    if {[string first {%eval} $text] >= 0} {
-        lappend comments $text
-    } elseif {$text eq "Stockfish"} {
+    if {[string match {Stockfish *} $text]} {
         lappend engineMarks $text
+    } elseif {[string first {%eval} $text] >= 0} {
+        lappend comments $text
     }
 }
 checkEq "the verdicts are written once each, in ply order" $comments [list \
@@ -1284,8 +1285,10 @@ checkEq "the verdicts are written once each, in ply order" $comments [list \
     [verdict {[excellent] [%eval +0.50]}] \
     [verdict {[excellent] [%eval +1.20]}] \
     [verdict {[blunder] [%eval +8.00]}]]
-check "the variation's first move carries the engine name" \
-    [expr {[llength $engineMarks] > 0}]
+# The blunder at ply 4 is Black's: the best line's -1.20 for Black is +1.20 in
+# White's view, the same view as the verdicts' [%eval].
+checkEq "the variation's first move carries the engine name and its score" \
+    $engineMarks {{Stockfish [%eval +1.20]}}
 check "the whole-game review records the engine in the Annotator tag" \
     [expr {[string first {Annotator "Stockfish"} $::fakeExtra] >= 0}]
 checkEq {and the [%eval] token reads back as the score that was written} \

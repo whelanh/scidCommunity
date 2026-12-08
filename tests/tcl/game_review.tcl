@@ -547,6 +547,7 @@ proc fakeWhere {} {
 proc sc_pos {args} {
     switch -- [lindex $args 0] {
         location { return [fakeGet $::fakeCur ply] }
+        side { return [expr {[fakeGet $::fakeCur ply] % 2 ? "black" : "white"}] }
         fen {
             set f ""
             catch { set f [fakeGet $::fakeCur fen] }
@@ -853,8 +854,7 @@ checkEq "it succeeds" $err {}
 check "the comment is written at the move" \
     [expr {[lsearch -exact $::calls \
         "setComment {Existing note. [::commentcolors::wrapReview {[blunder] [%eval -1.20]}]}"] >= 0}]
-set written ""
-foreach c $::calls { if {[lindex $c 0] eq "setComment"} { set written [lindex $c 1] } }
+set written [fakeGet [fakeAtPly 4] comment]
 check "and the verdict carries the review's green" \
     [expr {[string first $::commentcolors::reviewColor $written] >= 0}] $written
 check "a variation is created" [expr {[lsearch -exact $::calls {var create}] >= 0}]
@@ -911,6 +911,58 @@ check "an existing variation is not duplicated" \
     [expr {[lsearch -exact $::calls {add pvAlt}] < 0}] $::calls
 check "a new one is still added" \
     [expr {[lsearch -exact $::calls {add pvThird}] >= 0}] $::calls
+
+# A re-run meets the variation it wrote before: the line is not inserted again,
+# but its [%eval] is the new search's, not the old one beside a fresh verdict.
+# The mover at ply 4 is Black, so -200 for Black is +2.00 for White.
+fakeBoard {m1 m2 m3 pvBest m5}
+fakeGoto 5
+set ours [fakeVariation [fakeAtPly 3] {pvAlt q1}]
+fakeSet [lindex $ours 0] comment {Stockfish [%eval +3.10]}
+set theirs [fakeVariation [fakeAtPly 3] {pvThird q3}]
+fakeSet [lindex $theirs 0] comment {My own idea.}
+set ::calls {}
+::review::writeMove 4 blunder -120 {{-120 pvBest} {-200 pvAlt} {-250 pvThird}} Stockfish
+checkEq "a re-run refreshes the score on the variation it wrote" \
+    [fakeGet [lindex $ours 0] comment] {Stockfish [%eval +2.00]}
+checkEq "and leaves a reader's variation with the same first move alone" \
+    [fakeGet [lindex $theirs 0] comment] {My own idea.}
+checkEq "nothing is inserted twice" [llength [lsearch -all $::calls {var create}]] 0
+checkEq "and the game is left where it was" [sc_pos location] 5
+
+# Which variations are the review's own: one an older review wrote names the
+# engine but has no score yet, and one written with no engine name has only its
+# [%eval]. Both take the new score; the name or the token is the whole claim.
+fakeBoard {m1 m2 m3 pvBest m5}
+fakeGoto 5
+set named [fakeVariation [fakeAtPly 3] {pvAlt q1}]
+fakeSet [lindex $named 0] comment {Stockfish}
+set scored [fakeVariation [fakeAtPly 3] {pvThird q3}]
+fakeSet [lindex $scored 0] comment {[%eval +0.10]}
+::review::writeMove 4 blunder -120 {{-120 pvBest} {-200 pvAlt} {-250 pvThird}} Stockfish
+checkEq "an older review's variation, named but unscored, takes the score" \
+    [fakeGet [lindex $named 0] comment] {Stockfish [%eval +2.00]}
+checkEq "a variation with only a score is refreshed too" \
+    [fakeGet [lindex $scored 0] comment] {Stockfish [%eval +2.50]}
+
+# A variation review may have written its own verdict on that first move: the
+# refresh replaces the score and keeps the verdict, so the next variation
+# review still knows the move's marks for its own. And when the reader's line
+# and the review's start with the same move, the review's is still found.
+fakeBoard {m1 m2 m3 pvBest m5}
+fakeGoto 5
+set reader [fakeVariation [fakeAtPly 3] {pvAlt r1}]
+fakeSet [lindex $reader 0] comment {My own idea.}
+set judged [fakeVariation [fakeAtPly 3] {pvAlt q1}]
+fakeSet [lindex $judged 0] comment \
+    "Stockfish [::commentcolors::wrapReview {[best] [%eval +3.10]}]"
+::review::writeMove 4 blunder -120 {{-120 pvBest} {-200 pvAlt}} Stockfish
+set c [fakeGet [lindex $judged 0] comment]
+check "the review's line behind a reader's one with the same first move takes the score" \
+    [expr {[regexp -all {\[%eval [^\]]*\]} $c] == 1 && [string match {*\[%eval +2.00\]} $c]}] $c
+check "and keeps the verdict a variation review wrote there" \
+    [string match {*\[best\]*} $c] $c
+checkEq "the reader's line is untouched" [fakeGet [lindex $reader 0] comment] {My own idea.}
 
 puts "writing a move inside a variation"
 
@@ -1430,7 +1482,8 @@ checkEq "the cursor is where it was found" [fakeWhere] $before
 fakeBoard {e2e4 e7e5 g1f3 b8c6 f1b5 a7a6}
 ::review::setValue var_lines 2
 set var [fakeVariation [fakeAtPly 3] {c7c5 g1f3 d7d6}]
-fakeVariation [lindex $var 1] {b7b6 g8f6}
+set prior [fakeVariation [lindex $var 1] {b7b6 g8f6}]
+fakeSet [lindex $prior 0] comment {Stockfish [%eval +9.99]}
 fakeCursorAt [lindex $var 2]
 set map [::review::currentLineMap]
 set before [fakeWhere]
@@ -1441,6 +1494,8 @@ check "the played move's own line is not inserted" \
     [expr {[lsearch -exact $::calls {add d7d6}] < 0}] $::calls
 check "a first move already there is not inserted again" \
     [expr {[lsearch -exact $::calls {add b7b6}] < 0}] $::calls
+checkEq "but the review's line already there takes the new score" \
+    [fakeGet [lindex $prior 0] comment] {Stockfish [%eval +2.00]}
 check "the line that is left is inserted" \
     [expr {[lsearch -exact $::calls {add d7d5}] >= 0}] $::calls
 checkEq "one variation is created" [llength [lsearch -all $::calls {var create}]] 1
@@ -1451,8 +1506,10 @@ checkEq "at index-1, beside the line the reader is in" $firsts {b7b6 d7d5}
 checkEq "and not at the branch point on the main line" \
     [llength [fakeGet [fakeAtPly 3] vars]] 1
 set newVar [lindex $vars 1]
-checkEq "the new variation is marked with the engine" \
-    [fakeGet $newVar comment] Stockfish
+# The line's score is the mover's (Black's, before index 6): -2.60 for Black is
+# +2.60 in the White-view [%eval] every other comment carries.
+checkEq "the new variation is marked with the engine and its score" \
+    [fakeGet $newVar comment] {Stockfish [%eval +2.60]}
 checkEq "the cursor is where it was found" [fakeWhere] $before
 
 # A line the game refuses part-way is not a variation: it is deleted whole, so
