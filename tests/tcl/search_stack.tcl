@@ -401,6 +401,27 @@ check "and the fork still replays to the games A and B share" [countOf $child] 1
 checkTrue "it ran the chain to get there" [expr {[llength [searchedSteps]] >= 1}]
 ::searchsets::Close $child
 
+puts "\n== a fork's inherited steps are its own to change =="
+# A branch search becomes a view of its own: it can edit what it inherited, and
+# the set it branched from goes on holding what it held.
+set eParent [makeSet $db [list [stepNode "" $SA]]]
+set eChildF [sc_filter new $db]
+sc_filter copy $db $eChildF dbfilter
+set eChild [::searchsets::Create [list [list $db $eChildF]] {} $eParent \
+    [list and $SB {} 0 0]]
+resetSearches
+::stack::ApplyEdits $eChild [stackOf $eChild] {} 1
+check "the fork replays to what A and B share" [countOf $eChild] 1
+set eParentChain [stackOf $eParent]
+set eParentCount [countOf $eParent]
+set eEdited [lreplace [stackOf $eChild] 1 1 [stepNode and $SC]]
+::stack::ApplyEdits $eChild $eEdited {} 1
+check "the fork's inherited step can be changed" [countOf $eChild] 0
+check "and the set it came from keeps its own chain" [stackOf $eParent] $eParentChain
+check "and the games it held" [countOf $eParent] $eParentCount
+::searchsets::Close $eChild
+::searchsets::Close $eParent
+
 puts "\n== a fork rewinds to what it was given, whatever the parent does next =="
 # The level a fork starts from is its own copy. Editing the parent'"'"'s chain
 # afterwards must not move the ground under the fork.
