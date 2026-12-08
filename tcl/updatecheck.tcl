@@ -511,13 +511,16 @@ proc ::appupdate::launchAndExit {installer} {
         puts $fh "tasklist /fi \"PID eq $pid\" /nh 2>nul | findstr /b \"scidCommunity.exe\" >nul"
         puts $fh "if not errorlevel 1 goto wait"
         puts $fh "start \"\" \"[string map {\" \"} $installer]\""
-        puts $fh "del \"%~f0\""
+        # (goto) with stderr dropped aborts the batch before del runs, so cmd.exe
+        # never goes back to read a file that no longer exists (a plain trailing
+        # del prints "The batch file cannot be found." and can leave a prompt open).
+        puts $fh "(goto) 2>nul & del \"%~f0\""
         close $fh
         # Background the launch (trailing "&"): a foreground exec captures the
         # child's stdout in a pipe that the helper inherits and keeps open, so
         # exec blocks until the helper finishes -- but the helper waits for this
         # very process to exit first. A classic pipe-inheritance deadlock.
-        exec cmd.exe /c start "" $helper &
+        exec cmd.exe /c start "" /min $helper &
     } err]} {
         # Helper could not be launched; fall back to launching the installer
         # directly (may fail if the running exe is still locked).
