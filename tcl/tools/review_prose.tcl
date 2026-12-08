@@ -140,7 +140,7 @@ proc ::reviewprose::batchPrompt {items {intro ""}} {
     lappend contract "- A question begins with a line of the form \"QUESTION $exNum of $n - answer as \[$exId\]:\". Begin its answer with that label in square brackets, a colon, then the answer:"
     lappend contract "    \[$exId\]: the answer"
     lappend contract "- An answer may run over several lines; the next QUESTION line starts the next answer. Do not restate the question."
-    lappend contract "- Write each label exactly once and write nothing else: no preamble, no headings of your own, no markdown."
+    lappend contract "- Write each label exactly once, and write nothing outside the answers: no preamble, no headings of your own, no markdown, and no remarks about your own reply."
     lappend contract "- If a question cannot be answered, write its label with the words 'no answer' and nothing else."
     lappend contract "- Rules written under a group heading apply to every question in that group; a question may add to them, and both apply."
     set body {}

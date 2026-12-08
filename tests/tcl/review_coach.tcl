@@ -302,14 +302,14 @@ set mp [::reviewcoach::movePrompt $m $doc]
 check "the move prompt ends with the facts document" \
     [expr {[string first "FACTS:" $mp] > 0 && [string first $doc $mp] > 0}]
 check "and names the move's own section" \
-    [expr {[string first "its section is \[facts error move" $mp] > 0}]
+    [expr {[string first "\[facts error move" $mp] > 0}]
 check "and bans the labels it is not" \
     [expr {[string first {"inaccuracy"} $mp] >= 0}]
 set mmp [::reviewcoach::momentPrompt $m $doc]
 check "the moment prompt is the move prompt with facts" \
     [expr {[string first "FACTS:" $mmp] > 0 && [string first "judged a good" $mmp] > 0}]
 check "and names the section it is about" \
-    [expr {[string first "its section is \[facts error move" $mmp] > 0}]
+    [expr {[string first "\[facts error move" $mmp] > 0}]
 set pp [::reviewcoach::phasePrompt opening $doc]
 check "the phase prompt carries the facts" \
     [expr {[string first $doc $pp] > 0 && [string first "Never name a piece" $pp] > 0}]
@@ -318,6 +318,32 @@ check "and names the phase section it is about" \
 set sp [::reviewcoach::summaryPrompt $doc]
 check "the summary prompt carries the facts" \
     [expr {[string first $doc $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
+
+# The rules that could be read two ways are pinned by the wording that replaced
+# them. "Do not describe what a line shows beyond the moves printed in it" banned
+# adding to a line and could be read as an order to recite it, which the phase
+# paragraph is separately forbidden to do.
+check "the ambiguous \"beyond the moves printed\" phrasing is gone" \
+    [expr {[string first "beyond the moves printed" $pp] < 0 \
+        && [string first "beyond the moves printed" $mp] < 0}]
+check "citing a line means its printed moves and nothing added" \
+    [expr {[string first "describe only the moves it prints" $mp] >= 0 \
+        && [string first "Do not say where that line leads" $mp] >= 0}] $mp
+check "the phase rules forbid walking the moves backwards as well as forwards" \
+    [expr {[string first "backward" $pp] >= 0 && [string first "earlier" $pp] >= 0 \
+        && [string first "finally" $pp] >= 0}] $pp
+# A model may put the three labels on one line; the values are still three, and
+# the parse must split on the labels rather than on newlines.
+set oneLine [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9. LEVEL: both played like club players. OPENING: French: Advance"]
+checkEq "the summary parses labels written on one line" \
+    [list [dict get $oneLine level] [dict get $oneLine opening]] \
+    [list "both played like club players." "French: Advance"]
+check "a summary answer must carry all three labels" \
+    [expr {![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it."]}]
+
+check "the summary question says its three labels are one answer" \
+    [expr {[string first "not separate answers" $sp] >= 0 \
+        && [string first "nothing is written before the first" $sp] >= 0}] $sp
 
 # FACTS-only. The synthetic move carries a deliberately unusual SAN - a
 # disambiguated knight move - and an engine line, so the prompt has something it
@@ -332,7 +358,7 @@ set up [::reviewcoach::movePrompt $mu $ufacts]
 # The one line that names the move is the pointer to its section; everything
 # else in the instruction is shape.
 set uinstr $up
-regsub {The move you are writing about is move [0-9]+, [A-Za-z]+: its section is \[facts error move [0-9]+, [A-Za-z]+\]\.} $uinstr "" uinstr
+regsub {The move you are annotating is move [0-9]+, [A-Za-z]+\. Its facts are the section \[facts error move [0-9]+, [A-Za-z]+\]\.} $uinstr "" uinstr
 set uinstr [string map [list $ufacts ""] $uinstr]
 check "the SAN the facts carry reaches the prompt" \
     [expr {[string first "Nbd7" $up] >= 0}]
@@ -356,7 +382,7 @@ check "and names no square outside its facts" \
 # shape of the answer. They are a shape, not a claim about this game: take the
 # two of them out and the instruction names no square either.
 set ex1 "the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook"
-set ex2 "Black taking on e4 and losing the queen to a rook is a summary"
+set ex2 "Black taking on e4 and losing the queen for a rook is a summary"
 set sinstr [string map [list $doc ""] $sp]
 check "the summary prompt carries its worked examples" \
     [expr {[string first $ex1 $sp] >= 0 && [string first $ex2 $sp] >= 0}]
@@ -958,10 +984,10 @@ checkEq "and a ceiling a whole game can be answered in" [lindex $::batchReq 3] 9
 
 # The reply is placed against the questions by the keys the queue already uses.
 set cb [lindex $::batchReq 2]
-{*}$cb "\[moment 5\]: 3.Nf3 dropped a pawn.\n\[phase opening\]: Black equalised."
+{*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1.\n\[phase opening\]: The phase began level and ended with Black ahead: the knight left the pawn on e5 undefended and the bishop took it, and White never recovered the pawn."
 checkEq "each answer lands on its own question" [dict size $::placed] 2
 checkEq "the moment's prose is the moment's" \
-    [dict get $::placed [list moment 5 "question five"]] "3.Nf3 dropped a pawn."
+    [dict get $::placed [list moment 5 "question five"]] "The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1."
 
 # A reply that never named a question is not the end of that question: the
 # answers that arrived are kept, and the one that did not is asked again on its
@@ -972,7 +998,7 @@ proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} { set ::batchReq [l
 ::reviewcoach::start {} {} ""
 set cb [lindex $::batchReq 2]
 set ::boxes {}
-{*}$cb "\[moment 5\]: only one answer came back."
+{*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1."
 checkEq "nothing is placed while the re-ask is open" [dict size $::placed] 0
 checkEq "and the unanswered question is asked again" [llength $::proseRun] 1
 set retry [lindex $::proseRun 0]
@@ -1040,15 +1066,19 @@ puts "\nthe batch asks again for what it did not answer"
 # The shape check. The summary is the only question whose answer carries labels
 # of its own; a phase answer holding them is the summary in the wrong place.
 check "a summary answer carries its three lines" \
-    [::reviewcoach::answerFits summary "SUMMARY: a\nLEVEL: b\nOPENING: c"]
+    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French"]
 check "and one without SUMMARY: is not the answer that was asked for" \
     [expr {![::reviewcoach::answerFits summary "LEVEL: b\nOPENING: c"]}]
 check "a phase answer may not be the summary's text" \
     [expr {![::reviewcoach::answerFits phase "LEVEL: b\nOPENING: c"]}]
 check "and a phase answer of its own is fine" \
-    [::reviewcoach::answerFits phase "White stood better when it began."]
-check "a move note has no shape to check" \
-    [::reviewcoach::answerFits moment "anything at all"]
+    [::reviewcoach::answerFits phase "White stood better when it began, and Black levelled the position before the phase ended."]
+check "a move note of two sentences fits" \
+    [::reviewcoach::answerFits moment "The rook left the c-file, where White had two rooks; Qb7 kept it and held the balance."]
+check "a placeholder is not an answer" \
+    [expr {![::reviewcoach::answerFits phase "Opening summary paragraph about French Advance opening etc."]}]
+check "and a one-clause note is not one either" \
+    [expr {![::reviewcoach::answerFits moment "Annotation about the rook move mistake."]}]
 
 # The recovery: a batch reply that answers one phase with the summary's text and
 # leaves the other unanswered must ask again for exactly those two, keep what
@@ -1113,7 +1143,7 @@ foreach item $bprompts {
             append reply "\[$id\]: LEVEL: both club players.\nOPENING: French: Advance.\n"
         }
     } else {
-        append reply "\[$id\]: a note about this move.\n"
+        append reply "\[$id\]: The rook left the c-file and gave White the open file, which decided the middlegame.\n"
     }
 }
 ::reviewcoach::batchReply {} {} $bprompts batchDone $reply
@@ -1161,9 +1191,9 @@ set full ""
 foreach item $bprompts {
     set id [::reviewprose::itemId $item]
     if {[dict get $item kind] eq "summary"} {
-        append full "\[$id\]: SUMMARY: s.\nLEVEL: l.\nOPENING: o.\n"
+        append full "\[$id\]: SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French\n"
     } else {
-        append full "\[$id\]: an answer.\n"
+        append full "\[$id\]: The rook left the c-file and gave White the open file, which decided the middlegame.\n"
     }
 }
 ::reviewcoach::batchReply {} {} $bprompts batchDone $full

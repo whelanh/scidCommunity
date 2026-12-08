@@ -639,22 +639,28 @@ proc ::reviewcoach::banWords {label} {
 # phase, its label and the words it may not use), and the rules that hold for
 # every question of its kind. The per-item path composes the two, because it
 # sends one question; the batch sends the shared part once per kind, so ten
-# annotated moves do not carry ten copies of the same twelve rules. Every
-# question a caller sees is therefore identical in both paths; only the packing
-# changes.
+# annotated moves do not carry ten copies of the same rules. Every question a
+# caller sees is therefore identical in both paths; only the packing changes.
+#
+# One rule per line, one idea per rule. A rule that can be read two ways is a
+# rule the model will break in the way it read it: "do not describe what a line
+# shows beyond the moves printed in it" forbade adding to the line and could be
+# read as an instruction to recite it - the opposite of the rule that forbids
+# reciting.
 
 proc ::reviewcoach::moveRules {} {
-    return "You are a chess coach writing one annotation for a scoresheet, for a club player reading the game later.
+    return "You are a chess coach annotating one move for a club player who will read the scoresheet later.
+
 Rules:
-- Use only the FACTS. Never name a piece, square or move that is not in FACTS.
-- FACTS lists every piece on the board: a piece it does not list is not there, so do not mention it.
-- Do not describe what a line shows beyond the moves printed in it, and do not claim a move left something untouched or unprotected unless FACTS says so.
-- Never mention castling, en passant, repetition or the fifty-move rule beyond what the corresponding FACTS lines say.
-- FACTS includes the engine's line; you may refer to moves in that line (and only those) to show what the better move achieves.
-- The reader never sees FACTS. Never mention FACTS, the facts, the analysis or the engine's output, and never say that a reason is missing, not given or not captured: a comment that talks about its own sources is a comment about the machinery.
-- A better move is a judgement about the position, not about a machine: state it and what it achieves, or state it alone when there is nothing to say. Never write that the engine preferred, liked or wanted a move, and never explain what is missing.
-- Do NOT mention centipawns, evaluations, win percentages, accuracy, or any number at all. The reader already sees the score next to the move.
-- No lists, no headings, no preamble. At most two sentences, plain prose.
+- Write about this move only, and use only the FACTS.
+- Never name a piece, square or move that is not in FACTS. FACTS lists every piece on the board: a piece it does not list is not there.
+- If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
+- Do not claim a piece is undefended, unattacked or safe unless a FACTS line says so.
+- Mention castling, en passant, repetition or the fifty-move rule only if FACTS mentions it.
+- Never mention FACTS, the facts, the analysis, the evaluation or the engine: the reader does not see any of them. Never write that a reason is missing, not given or not captured.
+- Write no digits: no scores, percentages, accuracy figures or move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
+- Name the better move and what it achieves, in FACTS' own words. If FACTS says nothing about what it achieves, name the move and stop. Never write that a machine preferred, liked or wanted a move.
+- Plain prose, two or three sentences: no list, no heading, no preamble, no markdown.
 "
 }
 
@@ -664,8 +670,8 @@ Rules:
 proc ::reviewcoach::moveAsk {m} {
     set label [dict get $m classification]
     set whose [::facts::errorLabel $m]
-    return "The move you are writing about is $whose: its section is \[facts error $whose\].
-Explain in plain English WHY this move is judged a $label: what it fails to do, what it allows, and what the better move achieves.
+    return "The move you are annotating is $whose. Its facts are the section \[facts error $whose\].
+Say why this move is judged a $label: what it fails to prevent, what it allows, and what the better move achieves.
 Do not repeat the move number, and do not use the words [banWords $label]."
 }
 
@@ -678,24 +684,22 @@ proc ::reviewcoach::momentPrompt {m doc} {
 }
 
 proc ::reviewcoach::phaseRules {} {
-    return "You are a chess coach writing one paragraph about one phase of a game, for the scoresheet.
-Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
-Every error inside the phase you are writing about has its own section, named after the move number, and those sections carry the engine's line after the move played and after the move it preferred.
+    return "You are a chess coach writing one paragraph about one phase of a game, for a club player who will read the scoresheet later.
 
 Rules:
+- Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
-- Open with one sentence on the state of this phase: who stood better when it began and whether that changed by its end.
-- Then say what changed it, as consequences: one clause per turning event, giving what the move allowed or prevented and what followed from it. Never go through the moves in game order and never chain clauses with then, next or after that.
-- Name a move only where it is the subject of a consequence you are stating. Never tell the reader that a move was played.
-- Describe a move only with what FACTS says it did (moved from x to y, took the piece on z, checks). Never characterise it with a word FACTS does not use - retreat, develop, passive, active, natural, aggressive - and never call a move a retreat because it went backwards.
-- Keep to the balance: if one side was already completely winning in this phase, say what the losing side was playing for rather than listing small errors.
-- Never quote the accuracy, centipawn or ply figures from FACTS, and give no percentages. The reader sees those already.
-- Never compare the two sides' accuracy, even in words: saying one side was more accurate is still a number in disguise.
-- Never narrate the move sequence. The scoresheet already lists every move, so naming them one after another adds nothing.
-- If FACTS says there are no moves you may name, write only about the phase as a whole and name no move at all.
-- Keep both sides distinct: never credit one side with the other's move.
-- No lists, no headings, no preamble. Two to four sentences of plain prose.
-- End with one concrete thing the side that struggled should have done differently in this phase.
+- Open with one sentence on the state of the phase: who stood better when it began, and whether that changed by its end.
+- Then say what changed it, one clause per event: what the move allowed or prevented, and what followed from it.
+- Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
+- Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
+- Describe a move only in FACTS' words: it moved from x to y, took the piece on z, gives check, threatens ..., protects ..., leaves .... Do not use chess-teacher adjectives (retreat, develop, passive, active, natural, aggressive) unless FACTS uses them, and never call a move a retreat because it went backwards.
+- If one side was already completely winning, say what the losing side was still playing for instead of listing small errors.
+- Never quote accuracy, centipawn, evaluation or ply figures, never give a percentage, and never compare the two sides' accuracy even in words. The reader sees the figures already.
+- If FACTS says there are no moves you may name, write about the phase as a whole and name no move.
+- Keep the sides distinct: never credit one side with the other's move.
+- Three to five sentences of plain prose: no list, no heading, no preamble, no markdown.
+- End with one thing the side that fared worse should have done differently, stated in terms FACTS supports.
 "
 }
 
@@ -708,29 +712,34 @@ proc ::reviewcoach::phasePrompt {phase doc} {
 }
 
 proc ::reviewcoach::summaryRules {} {
-    return "You are a chess coach writing the closing note of a game review, for the scoresheet.
-Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
+    return "You are a chess coach writing the closing note of a game review, for a club player who will read the scoresheet later.
 
 Rules:
+- Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
-- Never quote accuracy, Elo, centipawn or percentage figures, and never list move tallies. The reader sees those beside the moves.
-- Never call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what the move did or allowed.
-- Never name a better move without saying what it would have achieved: when FACTS says what the better move achieves, or gives the engine line, use it. When there is nothing to give, name the move and stop - and never mention FACTS, the analysis or a missing reason, and never say the engine preferred it: the move was better or it was not.
-- Never invent an opening name, never quote an ECO code, and never remark that a name is missing: the header already carries the code.
-- The game turned on the move in FACTS marked \"the game turned here\". Name it in your first sentence and do not say that any other move turned the game.
-- Do not describe what a line or variation shows beyond the moves in it. If FACTS does not say what a move achieved, say less rather than guessing.
-- Prefer the consequence over the sequence: Black taking on e4 and losing the queen to a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
-- If FACTS gives the net material after the punishment, that is what the error cost: state it in outcome terms (the exchange, a piece, a rook, a queen), not as what the immediate reply captured. If FACTS says the punishment was a fork, the fork is the mechanism and the net material is the price.
-- FACTS says when the game was decided, with a move number. If you mention it, use that move number exactly. Mistakes made after that point did not change the result: mention them only as loose play in a lost position, never as being as important as the move that decided the game.
-- No lists, no headings, no preamble, no markdown.
+- Never quote accuracy, Elo, centipawn, evaluation or percentage figures, and never count moves or errors.
+- Do not call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what it did or allowed.
+- When you name a better move, say what it achieves, in FACTS' own words. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, and never explain what is missing.
+- Never invent an opening name, never quote an ECO code, and never say a name is missing: the header carries the code.
+- Name the move FACTS marks \"the game turned here\" in your first sentence, and do not say that any other move turned the game.
+- If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
+- Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
+- What the error cost is the material FACTS states: the net material after the punishment if FACTS gives it, otherwise what the punishment took. State it in material terms (the exchange, a piece, a rook, a queen), never as a score. If FACTS calls the punishment a fork, the fork is how it happened.
+- FACTS says which move decided the game. If you mention it, use that move number exactly. Errors after that point did not change the result: mention them at most as loose play in a lost position.
+- No list, no heading, no preamble, no markdown.
 "
 }
 
+# The summary is the one answer with labels of its own, and the one a model
+# confuses with the answer labels: in a live run it wrote "[summary]: The game
+# turned on move 27 ..." followed by "LEVEL:" and "OPENING:", then corrected
+# itself mid-answer. Say that the three lines are inside this one answer, and
+# name them before describing them.
 proc ::reviewcoach::summaryAsk {} {
-    return "[summaryLanguageDirective]Answer in exactly three labelled lines, each starting at the beginning of a line:
-SUMMARY: at most three sentences, sixty words total, and preferably two. The FIRST sentence must name the move the game turned on AND its consequence in outcome terms - what it cost on the board, such as a queen for a rook or a lost piece - in that same sentence. Never spend a sentence on the mechanism; the reader has the scoresheet. Shape: the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook. Do not mention an error that did not change the result.
-LEVEL: one sentence on the strength of play this game shows. Start from FACTS marked \"the level this game's play showed\", naming each side's level in words as what THIS game's play showed - \"White played like a grandmaster in this game\", never \"White is a grandmaster\" - then name the single thing that would most have improved the weaker side's play in THIS game, stated concretely (for example, checking that a piece is defended before committing it). One game cannot show a habit or a pattern, so never use those words and never describe one. Do not retell the game and do not repeat the turning point.
-OPENING: the opening's name, written the way a player writes it, and nothing else - no judgement of the phase, no moves, no events: the phase block itself says what happened in it. If FACTS gives no opening name, write exactly NONE and say nothing else about it."
+    return "[summaryLanguageDirective]Answer in exactly three lines, in this order, each beginning at the start of a line. All three are this one answer: SUMMARY:, LEVEL: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
+SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost in material, in FACTS' own terms: the net material if FACTS gives it, otherwise what the punishment took - \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". Never state material FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
+LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then name the one thing that would most have improved the weaker side's play in this game (for example, checking that a piece is defended before committing it). One game shows no habit and no pattern, so never use those words.
+OPENING: the opening's name as a player writes it, and nothing else - no judgement, no moves, no events. If FACTS gives no name, write exactly NONE and nothing else about it."
 }
 
 proc ::reviewcoach::summaryPrompt {doc} {
@@ -739,6 +748,12 @@ proc ::reviewcoach::summaryPrompt {doc} {
 
 proc ::reviewcoach::parseSummary {text} {
     set out [dict create summary "" level "" opening ""]
+    # A model that writes the three labels on one line is still giving three
+    # values - "SUMMARY: ... LEVEL: ... OPENING: ..." arrived from a live run.
+    # Break the line before LEVEL: and OPENING: wherever they sit, so the labels
+    # are read the same way however the model laid them out.
+    regsub -all -nocase {[ \t]+(level):} $text "\n\\1:" text
+    regsub -all -nocase {[ \t]+(opening):} $text "\n\\1:" text
     set seen 0
     foreach line [split $text "\n"] {
         set t [string trim $line]
@@ -1269,8 +1284,23 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
 # answer that contradicts its kind is treated as missing, so it is asked again.
 proc ::reviewcoach::answerFits {kind text} {
     set t [string trim $text]
+    # A placeholder is not an answer. A model that decides to be brief writes the
+    # shape and none of the content - "Opening summary paragraph about French
+    # Advance opening etc." - and every other check passes it: it names the
+    # label, it has the right section, it is prose. Ten words is not a sentence;
+    # the floors are below anything the questions ask for, so a terse answer
+    # that is real still fits.
+    set floor [dict get {summary 10 phase 10 moment 7} $kind]
+    if {[llength [regexp -all -inline {\S+} $t]] < $floor} { return 0 }
     if {$kind eq "summary"} {
-        return [regexp -line -nocase {^\s*\**\s*SUMMARY\s*:} $t]
+        # All three labels, wherever the model put them: a summary answer with
+        # only SUMMARY: is the shape a model produces when it runs the labels
+        # together with the next question's answer.
+        if {![regexp -line -nocase {^\s*\**\s*SUMMARY\s*:} $t]} { return 0 }
+        foreach tag {LEVEL OPENING} {
+            if {![regexp -nocase "\\m$tag\\s*:" $t]} { return 0 }
+        }
+        return 1
     }
     if {$kind eq "phase"} {
         return [expr {![regexp -line -nocase {^\s*\**\s*(?:SUMMARY|LEVEL|OPENING)\s*:} $t]}]
