@@ -68,6 +68,8 @@ proc ::stackedit::Open {win} {
             -selectbackground $selbg -selectforeground $rfg \
             -fieldbackground $rchip
     }
+    # The row style belongs to the theme in use, and is written once per theme.
+    catch { ::stackedit::Style }
     ttk::treeview $d.chain.tree -style StackRow.Treeview \
         -show "tree headings" -selectmode extended \
         -height 8 -columns {op inv}
@@ -456,10 +458,12 @@ proc ::stackedit::Release {d x y} {
     set fromPath [dict get $::stackedit::path_($d) $from]
     set toPath [dict get $::stackedit::path_($d) $item]
     set parent [::stack::ParentPath $toPath]
-    if {[::stack::ParentPath $fromPath] ne $parent} { return }
+    if {[::stack::ParentPath $fromPath] ne $parent} { return 0 }
     set siblings [expr {[llength $parent] ? [::stack::Members \
         [::stack::Get $::stackedit::stack_($d) $parent]] : $::stackedit::stack_($d)}]
-    set index [lsearch -exact $siblings [::stack::Get $::stackedit::stack_($d) $toPath]]
+    # The place the row was dropped on, by position: two steps of a chain can be
+    # the same search, and a search by value would name the first of them.
+    set index [lindex $toPath end]
     set out [::stack::Move $::stackedit::stack_($d) $fromPath $parent $index]
     if {$out eq ""} { return 0 }
     set ::stackedit::stack_($d) $out
