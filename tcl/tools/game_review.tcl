@@ -1562,9 +1562,11 @@ proc ::review::stripReviewTokens {comment} {
 #
 # `eval_cp` is the line's score in White's view, or "". It goes beside the name
 # as the same [%eval] the played move carries, so the reader sees how much
-# better the alternative was. A new score replaces the [%eval] a previous review
-# wrote here, and only that: a verdict a variation review wrote on this move
-# stays, so the next one can still tell its marks for the review's own.
+# better the alternative was. A new score replaces the [%eval] already on the
+# move, and nothing else: a verdict label a variation review wrote here stays,
+# so the next one can still tell its marks for the review's own. Its [%eval] is
+# replaced too, on purpose - it is the score of the same position (the move's
+# own), and two would leave ::seed::score reading the older one.
 proc ::review::markVariation {engine {eval_cp ""}} {
     set old [sc_pos getComment]
     set new $old
@@ -1992,8 +1994,12 @@ proc ::review::writeNodeBranch {index engine lines played node} {
     variable nodeReasons
     # The variations already here, by their first move: a second review must not
     # duplicate one, and var_lines > 1 must still add each distinct line. The list
-    # is read before the first create, and again from the map each time a line is
-    # added, so a line is never inserted twice by one write.
+    # is read once, before the first create, and each line this write adds is
+    # appended to it, so a line is never inserted twice by one write. The engine's
+    # lines never share a first move - MultiPV ranks distinct root moves - so a
+    # first move names at most one of them; the variations it matches are every
+    # one already here that starts with it, and refreshVariation leaves the
+    # reader's alone.
     set existing {}
     catch { set existing [sc_var list UCI] }
     foreach scored [selectScoredLines $lines $played] {
