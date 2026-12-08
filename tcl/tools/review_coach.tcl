@@ -629,12 +629,18 @@ proc ::reviewcoach::banWords {label} {
     return [join $out {, }]
 }
 
-proc ::reviewcoach::movePrompt {m doc} {
-    set label [dict get $m classification]
-    set whose [::facts::errorLabel $m]
-    return "You are a chess coach writing one annotation for a scoresheet.
-The move you are writing about is $whose: its section is \[facts error $whose\].
-Explain in plain English WHY this move is judged a $label: what it fails to do, what it allows, and what the better move achieves. Write for a club player reading the game later.
+# ── the prompts a review asks ───────────────────────────────────────────────
+#
+# Each question is built in two parts: what is particular to it (its move, its
+# phase, its label and the words it may not use), and the rules that hold for
+# every question of its kind. The per-item path composes the two, because it
+# sends one question; the batch sends the shared part once per kind, so ten
+# annotated moves do not carry ten copies of the same twelve rules. Every
+# question a caller sees is therefore identical in both paths; only the packing
+# changes.
+
+proc ::reviewcoach::moveRules {} {
+    return "You are a chess coach writing one annotation for a scoresheet, for a club player reading the game later.
 Rules:
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - FACTS lists every piece on the board: a piece it does not list is not there, so do not mention it.
@@ -644,21 +650,33 @@ Rules:
 - The reader never sees FACTS. Never mention FACTS, the facts, the analysis or the engine's output, and never say that a reason is missing, not given or not captured: a comment that talks about its own sources is a comment about the machinery.
 - A better move is a judgement about the position, not about a machine: state it and what it achieves, or state it alone when there is nothing to say. Never write that the engine preferred, liked or wanted a move, and never explain what is missing.
 - Do NOT mention centipawns, evaluations, win percentages, accuracy, or any number at all. The reader already sees the score next to the move.
-- Do not repeat the move number and do not use the words [banWords $label].
 - No lists, no headings, no preamble. At most two sentences, plain prose.
-[languageDirective]FACTS:
-$doc"
+"
+}
+
+# What one annotation is asked, in this move's own terms. The banned words are
+# particular to the verdict, so they travel with the question and not with the
+# shared rules: two blunders do not ban the same words as a mistake does.
+proc ::reviewcoach::moveAsk {m} {
+    set label [dict get $m classification]
+    set whose [::facts::errorLabel $m]
+    return "The move you are writing about is $whose: its section is \[facts error $whose\].
+Explain in plain English WHY this move is judged a $label: what it fails to do, what it allows, and what the better move achieves.
+Do not repeat the move number, and do not use the words [banWords $label]."
+}
+
+proc ::reviewcoach::movePrompt {m doc} {
+    return "[moveAsk $m]\n[moveRules][languageDirective]FACTS:\n$doc"
 }
 
 proc ::reviewcoach::momentPrompt {m doc} {
     return [movePrompt $m $doc]
 }
 
-proc ::reviewcoach::phasePrompt {phase doc} {
-    return "You are a chess coach writing one paragraph about the $phase of a game, for the scoresheet.
+proc ::reviewcoach::phaseRules {} {
+    return "You are a chess coach writing one paragraph about one phase of a game, for the scoresheet.
 Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
-
-The phase you are writing about is the section \[facts phase $phase\]. Every error inside it has its own section, named after the move number, and those sections carry the engine's line after the move played and after the move it preferred.
+Every error inside the phase you are writing about has its own section, named after the move number, and those sections carry the engine's line after the move played and after the move it preferred.
 
 Rules:
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
@@ -674,11 +692,18 @@ Rules:
 - Keep both sides distinct: never credit one side with the other's move.
 - No lists, no headings, no preamble. Two to four sentences of plain prose.
 - End with one concrete thing the side that struggled should have done differently in this phase.
-[languageDirective]FACTS:
-$doc"
+"
 }
 
-proc ::reviewcoach::summaryPrompt {doc} {
+proc ::reviewcoach::phaseAsk {phase} {
+    return "The phase you are writing about is the section \[facts phase $phase\]."
+}
+
+proc ::reviewcoach::phasePrompt {phase doc} {
+    return "[phaseAsk $phase]\n\n[phaseRules][languageDirective]FACTS:\n$doc"
+}
+
+proc ::reviewcoach::summaryRules {} {
     return "You are a chess coach writing the closing note of a game review, for the scoresheet.
 Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
 
@@ -694,12 +719,18 @@ Rules:
 - If FACTS gives the net material after the punishment, that is what the error cost: state it in outcome terms (the exchange, a piece, a rook, a queen), not as what the immediate reply captured. If FACTS says the punishment was a fork, the fork is the mechanism and the net material is the price.
 - FACTS says when the game was decided, with a move number. If you mention it, use that move number exactly. Mistakes made after that point did not change the result: mention them only as loose play in a lost position, never as being as important as the move that decided the game.
 - No lists, no headings, no preamble, no markdown.
-[summaryLanguageDirective]- Answer in exactly three labelled lines, each starting at the beginning of a line:
+"
+}
+
+proc ::reviewcoach::summaryAsk {} {
+    return "[summaryLanguageDirective]Answer in exactly three labelled lines, each starting at the beginning of a line:
 SUMMARY: at most three sentences, sixty words total, and preferably two. The FIRST sentence must name the move the game turned on AND its consequence in outcome terms - what it cost on the board, such as a queen for a rook or a lost piece - in that same sentence. Never spend a sentence on the mechanism; the reader has the scoresheet. Shape: the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook. Do not mention an error that did not change the result.
 LEVEL: one sentence on the strength of play this game shows. Start from FACTS marked \"measured level\", naming each side's level in words; then name the single thing that would most have improved the weaker side's play in THIS game, stated concretely (for example, checking that a piece is defended before committing it). One game cannot show a habit or a pattern, so never use those words and never describe one. Do not retell the game and do not repeat the turning point.
-OPENING: the opening's name, written the way a player writes it, and nothing else - no judgement of the phase, no moves, no events: the phase block itself says what happened in it. If FACTS gives no opening name, write exactly NONE and say nothing else about it.
-FACTS:
-$doc"
+OPENING: the opening's name, written the way a player writes it, and nothing else - no judgement of the phase, no moves, no events: the phase block itself says what happened in it. If FACTS gives no opening name, write exactly NONE and say nothing else about it."
+}
+
+proc ::reviewcoach::summaryPrompt {doc} {
+    return "[summaryRules][summaryAsk]\nFACTS:\n$doc"
 }
 
 proc ::reviewcoach::parseSummary {text} {
@@ -768,22 +799,36 @@ proc ::reviewcoach::buildPrompts {moves game} {
     # the lines that explain the errors inside its own phase.
     set doc [factsDocument $moves $game]
     if {$doc eq ""} { return $prompts }
-    lappend prompts [dict create kind summary key 0 prompt [summaryPrompt $doc]]
+    # `prompt` is the whole question, for the path that asks one at a time;
+    # `rules` and `ask` are the same text split, so the batch can send the
+    # shared half once per kind. Both are built from one source, so the two
+    # paths cannot drift into asking different questions.
+    lappend prompts [dict create kind summary key 0 label summary \
+        prompt [summaryPrompt $doc] rules [summaryRules] ask [summaryAsk]]
 
     set phases [::reviewreport::phaseSplit $moves]
     foreach ph {opening middlegame endgame} {
         set st ""
         catch { set st [dict get $phases $ph] }
         if {$st eq ""} { continue }
-        lappend prompts [dict create kind phase key $ph prompt [phasePrompt $ph $doc]]
+        lappend prompts [dict create kind phase key $ph label "phase $ph" \
+            prompt [phasePrompt $ph $doc] \
+            rules "[phaseRules][languageDirective]" ask [phaseAsk $ph]]
     }
 
     set n 0
     foreach m $moves {
         if {[lsearch -exact {mistake miss blunder} [dict get $m classification]] < 0} continue
         if {[incr n] > 10} break
-        lappend prompts [dict create kind moment key [dict get $m ply] \
-            prompt [momentPrompt $m $doc]]
+        # The answer label is the move, with its side, and it is the same name
+        # as the section that question is about. The ply ("moment 16") looks
+        # like a move number and is not one: a model told to answer as
+        # [moment 16] has to be told what that means.
+        set lbl "moment [dict get $m ply]"
+        catch { if {[dict exists $m side]} { set lbl [::facts::errorLabel $m] } }
+        lappend prompts [dict create kind moment key [dict get $m ply] label $lbl \
+            prompt [momentPrompt $m $doc] \
+            rules "[moveRules][languageDirective]" ask [moveAsk $m]]
     }
     return $prompts
 }

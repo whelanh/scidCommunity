@@ -339,12 +339,12 @@ puts "\none request carries the whole game's questions"
 set items [list \
     [dict create kind moment key 5 prompt "Why was 3.Nf3 a mistake?"] \
     [dict create kind phase key opening prompt "How did the opening go?"]]
-set prompt [::reviewprose::batchPrompt $items "FACTS: game 7, White 2100"]
+set prompt [::reviewprose::batchPrompt $items "game 7, White 2100"]
 check "the batch names every question" \
     [expr {[string first "\[moment 5\]" $prompt] >= 0 \
         && [string first "\[phase opening\]" $prompt] >= 0}]
 check "it carries the facts once, not once per question" \
-    [expr {[string first "FACTS: game 7" $prompt] >= 0}]
+    [expr {[string first "game 7, White 2100" $prompt] >= 0}]
 check "and states the answer contract" \
     [expr {[string first "in square brackets" $prompt] >= 0}]
 # The contract wraps questions that ask for their own shape (the summary wants
@@ -355,6 +355,46 @@ check "and lets an answer run past one line" \
     [expr {[string first "run over several lines" $prompt] >= 0}]
 check "without dictating a shape the questions contradict" \
     [expr {[string first "one or two sentences" $prompt] < 0}]
+
+# Facts and questions are two named sections with a banner between them, and the
+# questions are numbered. Both sides used to open with a bracketed heading -
+# `[facts game]` and `[moment 5]` in one run - so nothing said where the
+# reference material stopped, or that the questions were a series rather than
+# more facts. The model had to guess, and a model that guesses answers a fact.
+set rich [list \
+    [dict create kind summary key 0 prompt "The summary, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "summary rules" ask "The summary, for this game."] \
+    [dict create kind phase key opening prompt "The opening, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "phase rules" ask "The opening, for this game."] \
+    [dict create kind phase key middlegame prompt "The middlegame, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "phase rules" ask "The middlegame, for this game."]]
+set rp [::reviewprose::batchPrompt $rich]
+set before [string range $rp 0 [expr {[string first "END OF FACTS" $rp] - 1}]]
+set after [string range $rp [string first "END OF FACTS" $rp] end]
+check "the request says which section is reference material" \
+    [expr {[string first "FACTS (reference material" $rp] >= 0}]
+check "and where the facts end and the questions begin" \
+    [expr {[string first "END OF FACTS" $rp] >= 0 && [string first "QUESTIONS (3)" $rp] >= 0}] $rp
+check "no fact heading appears among the questions" \
+    [expr {[string first "\[facts " $after] < 0}] $after
+check "the questions are numbered as a series" \
+    [expr {[string first "QUESTION 1 of 3 - answer as \[summary 0\]:" $rp] >= 0 \
+        && [string first "QUESTION 2 of 3 - answer as \[phase opening\]:" $rp] >= 0 \
+        && [string first "QUESTION 3 of 3 - answer as \[phase middlegame\]:" $rp] >= 0}] $rp
+# The same rules for two questions of a kind are written once, above that kind's
+# questions: the batch exists to stop the shared text travelling per question.
+check "the shared rules of a kind are sent once" \
+    [expr {[string first "phase rules" $rp] >= 0 \
+        && [string last "phase rules" $rp] == [string first "phase rules" $rp]}] $rp
+check "and each question carries only what is particular to it" \
+    [expr {[string first "The middlegame, for this game." $after] >= 0}] $after
+check "the contract shows an answer label this run really carries" \
+    [expr {[string first "\[phase opening\]: the answer" $rp] >= 0}] $rp
+
+# A question may name the label it is answered under: an annotation answers as
+# the move it is about, which is also the section it names.
+checkEq "a question answers under its own label" \
+    [::reviewprose::itemId [dict create kind moment key 16 label {move 8, Black}]] \
+    {move 8, Black}
+checkEq "and a question without one keeps the key it was queued by" \
+    [::reviewprose::itemId [dict create kind moment key 16]] {moment 16}
 
 set reply "\[moment 5\]: 3.Nf3 dropped a pawn.\n\[phase opening\]: Black equalised early."
 set answers [::reviewprose::parseBatch $reply $items]

@@ -346,7 +346,7 @@ check "and no number of its own" [expr {![regexp -- {[0-9]} $uinstr]}]
 
 # The phase prompt names its phase, and the phase is in the facts it carries.
 check "the phase prompt names the phase its facts carry" \
-    [expr {[string first "the opening of a game" $pp] >= 0 \
+    [expr {[string first "the section \[facts phase opening\]" $pp] >= 0 \
         && [string first "phase: opening" $doc] >= 0}]
 check "and names no square outside its facts" \
     [expr {![regexp -- {[a-h][1-8]} [string map [list $doc ""] $pp]]}]
@@ -406,6 +406,51 @@ foreach item $prompts {
     if {[string first "FACTS:" [dict get $item prompt]] <= 0} { incr nofacts }
 }
 checkEq "and every prompt carries its own facts" $nofacts 0
+
+# Each question travels in two halves so the batch can send the shared one once:
+# `ask` is what is particular to this question, `rules` is what every question of
+# its kind is told. The composed prompt is ask + rules + facts, so a question
+# asked alone and the same question asked in a batch say the same thing.
+set split_bad 0
+foreach item $prompts {
+    set ask ""
+    set rules ""
+    catch { set ask [dict get $item ask] }
+    catch { set rules [dict get $item rules] }
+    if {$ask eq "" || $rules eq ""} { incr split_bad ; continue }
+    set composed [dict get $item prompt]
+    set head [string range $composed 0 [expr {[string first "\nFACTS:" $composed] - 1}]]
+    if {$head eq ""} { incr split_bad ; continue }
+    # ask and rules are the whole instruction, in one order or the other: the
+    # only thing left after taking both out is the separator between them.
+    set rest [string map [list $ask "" [string trimright $rules] ""] [string trim $head]]
+    if {[string trim $rest] ne ""} { incr split_bad }
+}
+checkEq "every question is its own part plus its kind's rules" $split_bad 0
+# What is particular must not carry the shared half: two moves would then send
+# the same rules twice through two different questions.
+set shared_repeated 0
+foreach item $prompts {
+    set ask ""
+    catch { set ask [dict get $item ask] }
+    if {[string first "Use only the FACTS" $ask] >= 0} { incr shared_repeated }
+}
+checkEq "and the shared rules are not repeated in it" $shared_repeated 0
+
+# The label a question is answered under names the question, not the machine's
+# key: a move annotation answers as "move 8, White" - the section it is about -
+# not as "moment 16", which reads like a move number and is not one.
+set labels {}
+set label_bad 0
+foreach item $prompts {
+    set l ""
+    catch { set l [dict get $item label] }
+    if {$l eq "" || [lsearch -exact $labels $l] >= 0} { incr label_bad }
+    lappend labels $l
+}
+checkEq "every question has its own label to answer under" $label_bad 0
+check "a move question is labelled with the move and its side" \
+    [expr {[lsearch -exact $labels {move 2, White}] >= 0}] $labels
 
 # A move with no verdict of its own gets no prompt: the other thirteen plies are
 # "good" and none of them is a key moment.

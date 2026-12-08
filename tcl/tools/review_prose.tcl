@@ -91,25 +91,58 @@ proc ::reviewprose::cacheKey {item} {
 #   the per-item path remains the retry for anything the batch did not answer.
 #
 #   The contract is stated as instructions rather than a schema, because the
-#   providers behind this are ordinary chat completions: an id, a colon, then the
-#   text, one per line, with the ids spelled exactly as given.
+#   providers behind this are ordinary chat completions: each answer opens with
+#   its question's label in square brackets and a colon, and the next numbered
+#   question closes it.
 #
 #   `intro` is the run's own preamble (the review's facts), which the per-item
 #   prompts share; it is sent once here.
+#
+#   The facts and the questions are two named sections with a banner between
+#   them. They used to be one run of bracketed headings - `[facts game]`,
+#   `[summary 0]` - so nothing marked where reference material stopped and the
+#   asking began, and the questions carried no number to say they were a series.
+#   The section names, the count and the numbering are all stated.
+proc ::reviewprose::sectionWord {kind} {
+    switch -- $kind {
+        summary { return "summary" }
+        phase   { return "phase paragraph" }
+        moment  { return "move annotation" }
+    }
+    return $kind
+}
+
+# A block of prompt text with its trailing blank lines dropped: the batch joins
+# blocks with a blank line of its own, and a block that ends in one double-spaces
+# the next heading.
+proc ::reviewprose::trimLines {text} {
+    set lines [split $text "\n"]
+    while {[llength $lines] && [string trim [lindex $lines end]] eq ""} {
+        set lines [lrange $lines 0 end-1]
+    }
+    return [join $lines "\n"]
+}
+
 proc ::reviewprose::batchPrompt {items {intro ""}} {
+    set n [llength $items]
     # The shape of each answer is its own question's business: the summary asks
-    # for three labelled lines, a phase for a paragraph. This text used to demand
-    # "one line, one or two sentences" of every answer, which contradicted the
-    # questions it was wrapping - a reasoning model then spends its time on the
-    # contradiction. Only the envelope is fixed here: an id opens an answer, and
-    # a new id closes the one before it.
+    # for three labelled lines, a phase for a paragraph. Only the envelope is
+    # fixed here: a numbered question opens an answer, and the next one closes
+    # it. The example is built from this run's own second question, so it can
+    # never show an id the run does not carry.
+    set exNum [expr {$n >= 2 ? 2 : 1}]
+    set exId [::reviewprose::itemId [lindex $items [expr {$n >= 2 ? 1 : 0}]]]
     set contract {}
     lappend contract "Answer every question below in one reply."
-    lappend contract "Start each answer with the question's id in square brackets, then a colon, then the answer:"
-    lappend contract "  \[id\]: the answer"
-    lappend contract "An answer may run over several lines; the next id line starts the next answer. Follow the format the question itself asks for."
-    lappend contract "Use each id exactly once and write nothing else: no preamble, no headings of your own, no markdown."
-    lappend contract "If a question cannot be answered, write its id with the words 'no answer' and nothing else."
+    lappend contract "This request has two sections. FACTS is reference material about the game and asks nothing. QUESTIONS is the only part that asks, and every question in it is numbered."
+    lappend contract "How to answer:"
+    lappend contract "- Answer every question, in the order it is numbered."
+    lappend contract "- A question begins with a line of the form \"QUESTION $exNum of $n - answer as \[$exId\]:\". Begin its answer with that label in square brackets, a colon, then the answer:"
+    lappend contract "    \[$exId\]: the answer"
+    lappend contract "- An answer may run over several lines; the next QUESTION line starts the next answer. Do not restate the question."
+    lappend contract "- Write each label exactly once and write nothing else: no preamble, no headings of your own, no markdown."
+    lappend contract "- If a question cannot be answered, write its label with the words 'no answer' and nothing else."
+    lappend contract "- Rules written under a group heading apply to every question in that group; a question may add to them, and both apply."
     set body {}
     # One document, sent once. Every prompt ends with the same FACTS block, so
     # it is hoisted in front of the questions instead of travelling with each
@@ -117,6 +150,7 @@ proc ::reviewprose::batchPrompt {items {intro ""}} {
     # A prompt with no FACTS block (a caller that built its own) keeps its text.
     set doc ""
     set rules {}
+    set asks {}
     set shared 1
     foreach item $items {
         set text [dict get $item prompt]
@@ -126,33 +160,73 @@ proc ::reviewprose::batchPrompt {items {intro ""}} {
         set d [string range $text [expr {$at + 8}] end]
         if {$doc eq ""} { set doc $d } elseif {$d ne $doc} { set shared 0 ; break }
         lappend rules $r
+        set ask ""
+        catch { set ask [dict get $item ask] }
+        lappend asks [expr {$ask ne "" ? $ask : $r}]
     }
-    if {$shared && [llength $rules] == [llength $items]} {
-        set i 0
-        foreach item $items {
-            set id [::reviewprose::itemId $item]
-            lappend body "\[$id\] [lindex $rules $i]"
-            incr i
-        }
-    } else {
+    if {!$shared || [llength $rules] != [llength $items]} {
         set doc ""
-        foreach item $items {
-            set id [::reviewprose::itemId $item]
-            lappend body "\[$id\] [dict get $item prompt]"
+        set asks {}
+        foreach item $items { lappend asks [dict get $item prompt] }
+    }
+    set factsBody ""
+    if {$intro ne ""} { set factsBody $intro }
+    if {$doc ne ""} {
+        if {$factsBody ne ""} { append factsBody "\n\n" }
+        append factsBody $doc
+    }
+    set facts ""
+    if {$factsBody ne ""} {
+        set facts "FACTS (reference material about the game; nothing here is a question):\n$factsBody"
+    }
+    # The questions, numbered in the order they are asked, with the rules that
+    # are shared by a kind written once above that kind's questions.
+    lappend body "=========================== END OF FACTS ==========================="
+    lappend body ""
+    lappend body "QUESTIONS ($n) - answer these, and nothing in FACTS."
+    lappend body "Rules shared by every question of a group are written once, under the group heading; each question then adds only what is particular to it."
+    set seen [dict create]
+    set i 0
+    foreach item $items {
+        incr i
+        set kind [dict get $item kind]
+        set id [::reviewprose::itemId $item]
+        if {![dict exists $seen $kind]} {
+            dict set seen $kind 1
+            set r ""
+            catch { set r [dict get $item rules] }
+            if {$r ne ""} {
+                set cnt 0
+                foreach it $items { if {[dict get $it kind] eq $kind} { incr cnt } }
+                lappend body ""
+                if {$cnt == 1} {
+                    lappend body "----- rules for the [sectionWord $kind] question -----"
+                } else {
+                    lappend body "----- rules for every [sectionWord $kind] ($cnt questions; they apply to each) -----"
+                }
+                foreach l [split [trimLines $r] "\n"] { lappend body $l }
+            }
         }
+        lappend body ""
+        lappend body "QUESTION $i of $n - answer as \[$id\]:"
+        foreach l [split [trimLines [lindex $asks [expr {$i - 1}]]] "\n"] { lappend body $l }
     }
     set parts {}
-    if {$intro ne ""} { lappend parts $intro }
     lappend parts [join $contract "\n"]
-    if {$doc ne ""} { lappend parts "FACTS:\n$doc" }
-    lappend parts [join $body "\n\n"]
+    if {$facts ne ""} { lappend parts $facts }
+    lappend parts [join $body "\n"]
     return [join $parts "\n\n"]
 }
 
-# The id a question is answered under: the kind and key the queue already uses to
-# place an answer, so a batch answer can be matched back to the item it belongs
-# to without a second numbering that could drift.
+# The id a question is answered under: the label the model is told to write.
+# A question that carries one names itself in the reader's terms - "move 8,
+# Black", which is also the section that question is about - while the machine's
+# own key ("moment 16", a ply) reads like a move number and is not one. A caller
+# that built its own prompt keeps {kind key}.
 proc ::reviewprose::itemId {item} {
+    if {[dict exists $item label] && [dict get $item label] ne ""} {
+        return [dict get $item label]
+    }
     return "[dict get $item kind] [dict get $item key]"
 }
 
