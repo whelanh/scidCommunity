@@ -177,6 +177,85 @@ check "a move number two moves share still names the side" \
     [expr {[string first {[facts error move 17, White]} $doc2] >= 0 \
         && [string first {[facts error move 17, Black]} $doc2] >= 0}] $doc2
 
+
+# The document is read by a model, end to end, and no check above this line
+# looks at it that way: each one asks whether a fragment is present. Five
+# defects reached a real review that way - a phase that listed four errors and
+# then said it may name none, a pointer reading "(its own section has both
+# lines)", a table whose header explained neither its label column nor the sign
+# of a score, quiet moves listed with nothing to say about them, and an error
+# index whose commas belonged to the labels. So the document is now checked as
+# a document: references resolve, sections agree with each other, and every
+# listed move carries something the reader can use.
+proc docSections {doc} {
+    set out {}
+    foreach line [split $doc "\n"] {
+        if {[regexp {^\[(facts [^]]+)\]$} $line -> nm]} { lappend out $nm }
+    }
+    return $out
+}
+proc docSection {doc name} {
+    set out {}
+    set on 0
+    foreach line [split $doc "\n"] {
+        if {[regexp {^\[(facts [^]]+)\]$} $line -> nm]} {
+            set on [expr {$nm eq $name}]
+            continue
+        }
+        if {$on} { lappend out $line }
+    }
+    return [join $out "\n"]
+}
+
+set secs [docSections $doc]
+check "no two sections share a heading" \
+    [expr {[llength $secs] == [llength [lsort -unique $secs]]}] $secs
+
+# A reference the reader cannot resolve is worse than no reference.
+set dangling {}
+foreach line [split $doc "\n"] {
+    foreach {- ref} [regexp -all -inline {\[(facts [^]]+)\]} $line] {
+        if {[lsearch -exact $secs $ref] < 0} { lappend dangling $ref }
+    }
+}
+check "every section reference resolves to a section" \
+    [expr {![llength $dangling]}] $dangling
+
+# The two things a phase says about its moves must agree.
+foreach nm $secs {
+    if {![string match "facts phase *" $nm]} continue
+    set body [docSection $doc $nm]
+    set errs [regexp -line {^errors in this phase: (.+?) - } $body -> listed]
+    set none [string match "*moves you may name in this phase: none*" $body]
+    check "the $nm section agrees with itself about its moves" \
+        [expr {!($errs && $none)}] $body
+}
+
+# Every move the phase invites the reader to name carries something: a label, a
+# better move, or what the move achieved.
+set bare {}
+foreach nm $secs {
+    if {![string match "facts phase *" $nm]} continue
+    set body [docSection $doc $nm]
+    foreach line [split $body "\n"] {
+        if {![string match "  move *" $line]} continue
+        set useful [expr {[string match "*(inaccuracy)*" $line] \
+            || [string match "*(mistake)*" $line] || [string match "*(blunder)*" $line] \
+            || [string match "*Better was*" $line] || [string match "*, and it *" $line]}]
+        if {!$useful} { lappend bare $line }
+    }
+}
+check "every move a phase lists has something said about it" \
+    [expr {![llength $bare]}] $bare
+
+# A table the reader has to interpret has to say how to read it.
+set movesBody [docSection $doc "facts moves"]
+set header [lindex [split $movesBody "\n"] 0]
+foreach part {score win chance label White ahead} {
+    check "the moves table explains $part" \
+        [expr {[string first $part $header] >= 0}] $header
+}
+
 set mp [::reviewcoach::movePrompt $m $doc]
 check "the move prompt ends with the facts document" \
     [expr {[string first "FACTS:" $mp] > 0 && [string first $doc $mp] > 0}]
