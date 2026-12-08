@@ -1158,7 +1158,8 @@ proc ::reviewcoach::finish {p moves prompts cb results errors cancelled} {
         catch {
             foreach k [dict keys $errors] { set first [dict get $errors $k] ; break }
         }
-        ::reviewcoach::say ReviewCoachFailed $nErr [llength $prompts] $first
+        ::reviewcoach::say ReviewCoachFailed $nErr [llength $prompts] \
+            [expr {[llength $prompts] - $nErr}] $first
     }
     # Cancel keeps the prose that had already been written - it is part of a game
     # that was written - so say what that was.
@@ -1256,6 +1257,23 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     return [expr {[info exists token] && $token ne ""}]
 }
 
+# Whether an answer has the shape its question asked for. The summary is the one
+# question whose answer carries labels of its own (SUMMARY:, LEVEL:, OPENING:)
+# while every answer begins with a bracketed label, and that is the shape a model
+# mixes up: in a real review the summary's LEVEL and OPENING lines were answered
+# under the opening phase's label and the middlegame question went unanswered. An
+# answer that contradicts its kind is treated as missing, so it is asked again.
+proc ::reviewcoach::answerFits {kind text} {
+    set t [string trim $text]
+    if {$kind eq "summary"} {
+        return [regexp -line -nocase {^\s*\**\s*SUMMARY\s*:} $t]
+    }
+    if {$kind eq "phase"} {
+        return [expr {![regexp -line -nocase {^\s*\**\s*(?:SUMMARY|LEVEL|OPENING)\s*:} $t]}]
+    }
+    return 1
+}
+
 proc ::reviewcoach::batchReply {p moves prompts cb text} {
     if {[string match "ERROR:*" $text]} {
         # One request failed, so every question in it went unanswered: the run
@@ -1271,19 +1289,54 @@ proc ::reviewcoach::batchReply {p moves prompts cb text} {
     }
     set answers [::reviewprose::parseBatch $text $prompts]
     set results [dict create]
-    set errors [dict create]
+    set missing {}
     foreach item $prompts {
         set id [::reviewprose::itemId $item]
-        set key [dict get $item kind]
-        set k [list $key [dict get $item key] [dict get $item prompt]]
-        if {[dict exists $answers $id]} {
-            dict set results $k [dict get $answers $id]
+        set k [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+        set txt ""
+        catch { set txt [dict get $answers $id] }
+        if {$txt ne "" && [::reviewcoach::answerFits [dict get $item kind] $txt]} {
+            dict set results $k $txt
         } else {
-            dict set errors $k "the answer did not name '$id'"
+            lappend missing $item
         }
     }
-    # A batch answer is prose the game gets, so a game that changed under the
-    # model is discarded by ::reviewcoach::place exactly as it is for the queue.
-    ::reviewcoach::finish $p $moves $prompts $cb $results $errors 0
+    if {![llength $missing]} {
+        # A batch answer is prose the game gets, so a game that changed under the
+        # model is discarded by ::reviewcoach::place exactly as it is for the queue.
+        ::reviewcoach::finish $p $moves $prompts $cb $results {} 0
+        return
+    }
+    # Ask again for what the batch did not answer, and only that. A reply that
+    # names three of four questions used to cost the fourth for good: one request
+    # is a gamble, and a gamble needs a second ask rather than a message saying
+    # the review has no prose. The questions are the per-item ones, so they carry
+    # their own rules and facts; the answers that did arrive are kept beside them.
+    set merge [list apply {{p moves prompts cb batch results errors cancelled} {
+        set all [dict create]
+        dict for {k v} $batch { dict set all $k $v }
+        dict for {k v} $results { dict set all $k $v }
+        set errs [dict create]
+        foreach item $prompts {
+            set k [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+            if {[dict exists $all $k]} continue
+            set why "the answer did not name '[::reviewprose::itemId $item]'"
+            catch { if {[dict exists $errors $k]} { set why [dict get $errors $k] } }
+            dict set errs $k $why
+        }
+        ::reviewcoach::finish $p $moves $prompts $cb $all $errs $cancelled
+    }} $p $moves $prompts $cb $results]
+    set started 0
+    catch { set started [::reviewprose::run $missing "" $merge] }
+    if {!$started} {
+        # No queue to ask with, or one already running: say what arrived rather
+        # than wait for a callback that will never come.
+        set errs [dict create]
+        foreach item $missing {
+            set k [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+            dict set errs $k "the answer did not name '[::reviewprose::itemId $item]'"
+        }
+        ::reviewcoach::finish $p $moves $prompts $cb $results $errs 0
+    }
     return
 }

@@ -240,21 +240,36 @@ proc ::reviewprose::parseBatch {text items} {
     set out [dict create]
     set known [dict create]
     foreach item $items { dict set known [::reviewprose::itemId $item] 1 }
-    # The reply is read line by line, and a line that starts with an id opens an
-    # answer. Continuation lines - a model that wrapped its prose - are appended
-    # to the answer open above them, because dropping them loses half a sentence.
+    # The reply is read line by line, and a line carrying a label opens an
+    # answer. The label need not open the line: the model is given headers of the
+    # form "QUESTION 3 of 5 - answer as [phase opening]:" and may echo one, bold
+    # it, or write "Answer: [phase opening]:" - refusing those loses an answer
+    # that is right there. The first KNOWN label followed by a colon opens an
+    # answer; anything else is a continuation of the answer open above, because
+    # dropping continuation lines loses half a sentence.
     set current ""
     foreach line [split [string map [list "\r\n" "\n" "\r" "\n"] $text] "\n"] {
         set line [string trim $line]
         if {$line eq ""} { continue }
-        if {[regexp {^\[([^\]]+)\]:\s*(.*)$} $line -> id rest]} {
-            set id [string trim $id]
-            if {![dict exists $known $id]} {
-                set current ""
+        set id ""
+        set at -1
+        foreach k [dict keys $known] {
+            set i [string first "\[$k\]" $line]
+            if {$i >= 0 && ($at < 0 || $i < $at)} { set at $i ; set id $k }
+        }
+        if {$id ne ""} {
+            set rest [string range $line [expr {$at + [string length $id] + 2}] end]
+            regsub {^\s*\**\s*} $rest "" rest
+            if {[regexp {^:+\s*\**\s*(.*)$} $rest -> body]} {
+                set current $id
+                dict set out $current [string trim $body]
                 continue
             }
-            set current $id
-            dict set out $current $rest
+        }
+        # A label nobody asked about closes the open answer: its text must never
+        # be placed on the question above it.
+        if {[regexp {^\[[^]]+\]:} $line]} {
+            set current ""
             continue
         }
         if {$current ne ""} {

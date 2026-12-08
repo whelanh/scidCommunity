@@ -410,6 +410,27 @@ checkEq "a wrapped answer keeps its second line" \
     [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
 checkEq "an id that was never asked is dropped" [dict exists $answers "moment 99"] 0
 
+# The reply's shape is not the model's strong suit. It may echo the question
+# header it was given, bold the label, or put a space before the colon; the
+# answer is there in each case, and refusing the shape throws it away.
+set echoed "QUESTION 1 of 2 - answer as \[moment 5\]: 3.Nf3 dropped a pawn.\nQUESTION 2 of 2 - answer as \[phase opening\]: Black equalised."
+set answers [::reviewprose::parseBatch $echoed $items]
+checkEq "an echoed question header still opens its answer" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and the next one does too" \
+    [dict get $answers "phase opening"] "Black equalised."
+
+set bold "**\[moment 5\]:** 3.Nf3 dropped a pawn.\nAnswer: \[phase opening\] : Black equalised."
+set answers [::reviewprose::parseBatch $bold $items]
+checkEq "a bold label opens its answer" [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and so does one after a word, with a spaced colon" \
+    [dict get $answers "phase opening"] "Black equalised."
+# A bare mention of a label mid-prose is not an answer boundary.
+set mention "\[moment 5\]: see \[phase opening\] for the rest."
+set answers [::reviewprose::parseBatch $mention $items]
+checkEq "a label mentioned in prose does not split the answer" \
+    [dict get $answers "moment 5"] "see \[phase opening\] for the rest."
+
 # "no answer" is the model declining, which is a failed item, not prose.
 set answers [::reviewprose::parseBatch "\[moment 5\]: no answer" $items]
 checkEq "a declined question is not prose" [dict exists $answers "moment 5"] 0

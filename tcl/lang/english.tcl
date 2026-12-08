@@ -1261,7 +1261,7 @@ translate E ReviewCoachSettings {Coach settings...}
 translate E ReviewCoachNoModel {Coach prose is on, but no model is configured. Press Coach settings... in Review Settings to choose a provider and model.}
 translate E ReviewCoachKept {Review cancelled: %s of %s coach notes were kept.}
 translate E ReviewCloudAdopted {%s from the cloud}
-translate E ReviewCoachFailed {Coach prose: %s of %s answers failed, so this review has no prose for them. The first failure was: %s}
+translate E ReviewCoachFailed {Coach prose: %s of %s answers failed; %s came back with prose. The first failure was: %s}
 translate E ReviewCoachDiscarded {The review is complete, but the coach prose was discarded: another game was opened while the model was writing.}
 translate E ReviewCoachSummaryLabel {Summary}
 translate E ReviewCoachLevelLabel {Level}

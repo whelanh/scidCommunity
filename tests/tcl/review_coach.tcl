@@ -816,7 +816,7 @@ puts "\ncancelling says what was kept"
 proc tr {tag} {
     switch -- $tag {
         ReviewCoachKept { return "Review cancelled: %s of %s coach notes were kept." }
-        ReviewCoachFailed { return "Coach prose: %s of %s answers failed, so this review has no prose for them. The first failure was: %s" }
+        ReviewCoachFailed { return "Coach prose: %s of %s answers failed; %s came back with prose. The first failure was: %s" }
         ReviewCoachNoModel { return "Coach prose is on, but no model is configured." }
         ReviewCoachDiscarded { return "The review is complete, but the coach prose was discarded." }
         ReviewCoachSummaryLabel { return "Resumen" }
@@ -963,15 +963,26 @@ checkEq "each answer lands on its own question" [dict size $::placed] 2
 checkEq "the moment's prose is the moment's" \
     [dict get $::placed [list moment 5 "question five"]] "3.Nf3 dropped a pawn."
 
-# A reply that never named a question is a failed answer, not silent prose.
+# A reply that never named a question is not the end of that question: the
+# answers that arrived are kept, and the one that did not is asked again on its
+# own. One request is a gamble; the retry is what makes it a recoverable one.
 set ::placed {}
+set ::proseRun {}
 proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} { set ::batchReq [list $prompt $max $cb $timeout] ; return "batchtoken" }
 ::reviewcoach::start {} {} ""
 set cb [lindex $::batchReq 2]
 set ::boxes {}
 {*}$cb "\[moment 5\]: only one answer came back."
-checkEq "the unanswered question is not placed" [dict size $::placed] 1
-checkEq "and the run says one answer failed" [llength $::boxes] 1
+checkEq "nothing is placed while the re-ask is open" [dict size $::placed] 0
+checkEq "and the unanswered question is asked again" [llength $::proseRun] 1
+set retry [lindex $::proseRun 0]
+checkEq "the re-ask carries only the unanswered question" [llength [lindex $retry 0]] 1
+checkEq "and it is the phase that was missing" [dict get [lindex [lindex $retry 0] 0] key] opening
+checkEq "nothing is reported as failed while the re-ask is open" [llength $::boxes] 0
+# The re-ask answers: both answers are placed and the run closes clean.
+{*}[lindex $retry 2] [dict create [list phase opening "question opening"] "The opening was level."] {} 0
+checkEq "both answers are placed, the batch's and the re-ask's" [dict size $::placed] 2
+checkEq "and the run reports no failure" [llength $::boxes] 0
 
 # A request that failed outright leaves every question unanswered, and the run
 # says so: one request failing used to be reported as "1 of 2 answers failed",
@@ -1023,6 +1034,147 @@ checkEq "the label this layer wrote before the reorder is still stripped" \
     [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Phase apertura\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
     "\[Best\] \[%eval +0.20\]"
 unset -nocomplain ::language
+
+puts "\nthe batch asks again for what it did not answer"
+
+# The shape check. The summary is the only question whose answer carries labels
+# of its own; a phase answer holding them is the summary in the wrong place.
+check "a summary answer carries its three lines" \
+    [::reviewcoach::answerFits summary "SUMMARY: a\nLEVEL: b\nOPENING: c"]
+check "and one without SUMMARY: is not the answer that was asked for" \
+    [expr {![::reviewcoach::answerFits summary "LEVEL: b\nOPENING: c"]}]
+check "a phase answer may not be the summary's text" \
+    [expr {![::reviewcoach::answerFits phase "LEVEL: b\nOPENING: c"]}]
+check "and a phase answer of its own is fine" \
+    [::reviewcoach::answerFits phase "White stood better when it began."]
+check "a move note has no shape to check" \
+    [::reviewcoach::answerFits moment "anything at all"]
+
+# The recovery: a batch reply that answers one phase with the summary's text and
+# leaves the other unanswered must ask again for exactly those two, keep what
+# arrived, and place all of it. A real review lost the middlegame this way.
+source [file join $root tcl tools review_prose.tcl]
+namespace eval ::auto_comment {}
+set ::retryAsks {}
+proc ::auto_comment::queryAsync {prompt {max 300} cb {timeout ""}} {
+    lappend ::retryAsks [list $prompt $cb]
+    return "tok[llength $::retryAsks]"
+}
+proc ::auto_comment::cancelAsync {token} {}
+proc ::auto_comment::cleanupText {text} { return [string trim $text] }
+proc answerRetry {text} {
+    set ask [lindex $::retryAsks 0]
+    set ::retryAsks [lrange $::retryAsks 1 end]
+    {*}[lindex $ask 1] $text
+}
+proc settleRetry {cond} {
+    for {set i 0} {$i < 400} {incr i} {
+        if {[uplevel 1 [list expr $cond]]} { return 1 }
+        after 5 {set ::retryTick 1}
+        vwait ::retryTick
+        unset -nocomplain ::retryTick
+    }
+    return 0
+}
+
+rename ::reviewcoach::place ::reviewcoach::place_real_
+set ::placedResults {}
+set ::placedDone 0
+proc ::reviewcoach::place {p moves prompts results} {
+    set ::placedResults $results ; set ::placedDone 1 ; return 1
+}
+rename ::reviewcoach::say ::reviewcoach::say_real_
+set ::said {}
+proc ::reviewcoach::say {key args} { lappend ::said $key }
+
+proc batchDone {cancelled} {}
+
+# Four questions, built here rather than by the builder: an earlier section of
+# this file replaces buildPrompts with a stub, and the retry is about the reply,
+# not about how the questions were made.
+set bprompts [list \
+    [dict create kind summary key 0 label summary \
+        prompt "SUMMARY ask\nFACTS:\nthe game" rules "summary rules" ask "SUMMARY ask"] \
+    [dict create kind phase key opening label {phase opening} \
+        prompt "opening ask\nFACTS:\nthe game" rules "phase rules" ask "opening ask"] \
+    [dict create kind phase key middlegame label {phase middlegame} \
+        prompt "middlegame ask\nFACTS:\nthe game" rules "phase rules" ask "middlegame ask"] \
+    [dict create kind moment key 5 label {move 3, White} \
+        prompt "move ask\nFACTS:\nthe game" rules "move rules" ask "move ask"]]
+set reply ""
+foreach item $bprompts {
+    set kind [dict get $item kind]
+    set id [::reviewprose::itemId $item]
+    if {$kind eq "summary"} {
+        append reply "\[$id\]: SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French: Advance.\n"
+    } elseif {$kind eq "phase"} {
+        # The opening phase gets the summary's lines; the middlegame gets nothing.
+        if {[dict get $item key] eq "opening"} {
+            append reply "\[$id\]: LEVEL: both club players.\nOPENING: French: Advance.\n"
+        }
+    } else {
+        append reply "\[$id\]: a note about this move.\n"
+    }
+}
+::reviewcoach::batchReply {} {} $bprompts batchDone $reply
+checkEq "the unanswered questions are asked again, and only those" \
+    [llength $::retryAsks] 1
+set askedKey ""
+foreach item $bprompts {
+    if {[dict get $item prompt] eq [lindex $::retryAsks 0 0] && [dict get $item kind] eq "phase"} {
+        set askedKey [dict get $item key]
+    }
+}
+check "the first re-ask is the phase that came first" [expr {$askedKey eq "opening"}] $askedKey
+answerRetry "The opening was level until Black's h6; White's build-up decided it."
+check "the second phase follows the first answer" \
+    [settleRetry {[llength $::retryAsks] == 1}] \
+    "asks=[llength $::retryAsks] placed=[dict size $::placedResults] done=$::placedDone"
+set secondKey ""
+foreach item $bprompts {
+    if {[dict get $item prompt] eq [lindex $::retryAsks 0 0] && [dict get $item kind] eq "phase"} {
+        set secondKey [dict get $item key]
+    }
+}
+checkEq "and it is the other phase" $secondKey middlegame
+answerRetry "Black lost the middlegame when the rook went to e8."
+check "the run finishes once the last answer lands" [settleRetry {$::placedDone == 1}]
+checkEq "every answer is placed, the batch's and the retry's" [dict size $::placedResults] 4
+checkEq "and nothing is reported as failed" [llength $::said] 0
+# The answer that arrived under the phase label but was the summary's text is
+# replaced, not kept: the retry's answer is the one placed.
+set openingText ""
+foreach item $bprompts {
+    if {[dict get $item kind] eq "phase" && [dict get $item key] eq "opening"} {
+        catch { set openingText [dict get $::placedResults [list phase opening [dict get $item prompt]]] }
+    }
+}
+check "the misplaced answer was replaced by the re-asked one" \
+    [string match "*level until Black's h6*" $openingText] $openingText
+
+# A reply that answers everything asks nothing: one request stays one request.
+set ::retryAsks {}
+set ::placedResults {}
+set ::placedDone 0
+::reviewprose::clearCache
+set full ""
+foreach item $bprompts {
+    set id [::reviewprose::itemId $item]
+    if {[dict get $item kind] eq "summary"} {
+        append full "\[$id\]: SUMMARY: s.\nLEVEL: l.\nOPENING: o.\n"
+    } else {
+        append full "\[$id\]: an answer.\n"
+    }
+}
+::reviewcoach::batchReply {} {} $bprompts batchDone $full
+checkEq "a complete reply is not asked again" [llength $::retryAsks] 0
+checkEq "and everything it carried is placed" [dict size $::placedResults] 4
+
+rename ::reviewcoach::place {}
+rename ::reviewcoach::place_real_ ::reviewcoach::place
+rename ::reviewcoach::say {}
+rename ::reviewcoach::say_real_ ::reviewcoach::say
+::reviewprose::cancel
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
