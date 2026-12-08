@@ -81,7 +81,7 @@ puts "\nthe game facts"
 
 set gfgame [dict create result 1-0 opening "Test Opening"]
 set gf [::reviewcoach::gameFacts $moves $gfgame]
-foreach want {{result: White won} {opening: Test Opening} {measured level:} {the game turned here} {weakest phase}} {
+foreach want {{result: White won} {opening: Test Opening} {the level this game's play showed:} {the game turned here} {weakest phase}} {
     check "it carries $want" [expr {[string first $want $gf] >= 0}]
 }
 check "and the moves that changed the result" \
@@ -91,7 +91,7 @@ check "and the moves that changed the result" \
 # and then write "club player" from a different curve.
 set wsum [::reviewreport::sideSummary $moves white]
 set bsum [::reviewreport::sideSummary $moves black]
-set want "measured level: White [::reviewcoach::levelBand [dict get $wsum rating]], Black [::reviewcoach::levelBand [dict get $bsum rating]]"
+set want "the level this game's play showed: White [::reviewcoach::levelBand [dict get $wsum rating]], Black [::reviewcoach::levelBand [dict get $bsum rating]]"
 check "the level band reads the report's rating, not another figure" \
     [expr {[string first $want $gf] >= 0}] $gf
 # The ladder itself, band by band, on the boundaries: the words a reader sees

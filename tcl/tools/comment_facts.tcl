@@ -971,7 +971,55 @@ proc ::facts::moveWhy {m} {
             return "it puts the [lindex $e 0] on [lindex $e 1] where it can be taken"
         }
     }
+    # A rook steps off a file, and the opponent is massed there: the move has
+    # given that file up, and that is the consequence on the board. Without the
+    # fact a model invents the relation it cannot see - a real review said a rook
+    # "walks onto the open file where White's rooks already sit" about 22...Rce8,
+    # while White's rooks stood on the c-file the rook had just left.
+    set fromSq [dict get $d from]
+    set toSq [dict get $d to]
+    set fromFile [string index $fromSq 0]
+    if {$fromFile ne "" && $fromFile ne [string index $toSq 0]} {
+        set letter ""
+        catch {
+            set board [dict get [::chessboard::fromFen $fb] board]
+            set letter [string tolower [lindex $board [::chessboard::sqIndex $fromSq]]]
+        }
+        if {$letter in {r q}} {
+            lassign [heavyPiecesOn $fa [other $mover] $fromFile] rooks queens
+            if {$rooks + $queens >= 2} {
+                set what {}
+                if {$rooks == 1} {
+                    lappend what "a rook"
+                } elseif {$rooks == 2} {
+                    lappend what "two rooks"
+                } elseif {$rooks > 2} {
+                    lappend what "$rooks rooks"
+                }
+                if {$queens} { lappend what "the queen" }
+                return "it leaves the $fromFile-file, where [sideWord [other $mover]] has [join $what { and }]"
+            }
+        }
+    }
     return ""
+}
+
+# How many rooks and queens a side has on one file - the measure of whether a
+# piece leaving that file left anything behind.
+proc ::facts::heavyPiecesOn {fen color file} {
+    set board [dict get [::chessboard::fromFen $fen] board]
+    set rooks 0
+    set queens 0
+    for {set i 0} {$i < 64} {incr i} {
+        set p [lindex $board $i]
+        if {$p eq "" || [::chessboard::colorOf $p] ne $color} continue
+        if {[string index [::chessboard::sqName $i] 0] ne $file} continue
+        switch -- [string tolower $p] {
+            r { incr rooks }
+            q { incr queens }
+        }
+    }
+    return [list $rooks $queens]
 }
 
 # ---- engine lines, as a scoresheet writes them ------------------------------

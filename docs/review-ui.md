@@ -800,8 +800,10 @@ is not on the board, a line shows only the moves printed in it, and the verdict
 words the scoresheet already uses are named only to be forbidden.
 
 **The level the prose names is this game's play, not the player.** The summary's
-`LEVEL:` line starts from a FACTS line `measured level: White <word>, Black
-<word>`, and those words are read off the **performance rating** —
+`LEVEL:` line starts from a FACTS line `the level this game's play showed: White
+<word>, Black <word>`, and the prompt requires the sentence to be about the play
+(`White played like a grandmaster in this game`), never about the player. Those
+words are read off the **performance rating** —
 `::reviewreport::sideSummary`'s `rating`, the same number the header prints — by
 `::reviewcoach::levelBand`, never off the PGN's `WhiteElo`/`BlackElo`. Repeating
 a player's own rating back at him describes nothing he does not already know;

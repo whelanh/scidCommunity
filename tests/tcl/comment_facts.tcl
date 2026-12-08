@@ -545,6 +545,23 @@ check "and names the section with the full lines" \
 check "and no bare engine move" \
     [expr {![regexp -- {\m[a-h][1-8][a-h][1-8][qrbn]?\M} $clipLine]}] $clipLine
 
+# A rook that steps off a file has given it up, and when the opponent is massed
+# there the facts have to say so. A real review, given no such fact, wrote that a
+# rook "walks onto the open file where White's rooks already sit" about 22...Rce8
+# - the board's relation was the opposite: White's rooks held the c-file the
+# rook had just left.
+set leaveFile [dict create \
+    fen_before {2r2rk1/ppp2ppp/8/8/8/8/2R2PPP/2R3K1 b - - 0 20} \
+    played c8e8 side black ply 40 classification inaccuracy]
+check "a rook leaving a file the opponent holds says so" \
+    [string match {*it leaves the c-file, where White has two rooks*} [::facts::moveWhy $leaveFile]] \
+    [::facts::moveWhy $leaveFile]
+# The claim is about what is behind, not about every sideways rook move.
+set leaveEmpty [dict create \
+    fen_before {2r2rk1/ppp2ppp/8/8/8/8/PP3PPP/5RK1 b - - 0 20} \
+    played c8e8 side black ply 40 classification inaccuracy]
+checkEq "a rook leaving a file nobody holds says nothing" [::facts::moveWhy $leaveEmpty] {}
+
 # Severity in the terms the label was computed from. Centipawns alone read the
 # same in a level game and a decided one, so the block carries White's win
 # chance before the move and after it, with the move named both times.

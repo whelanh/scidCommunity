@@ -287,7 +287,11 @@ proc ::reviewcoach::summaryFacts {moves game} {
     set bw [levelBand [dict get $w rating]]
     set bb [levelBand [dict get $b rating]]
     if {$bw ne "" && $bb ne ""} {
-        lappend lines "measured level: White $bw, Black $bb"
+        # The words are what this game's play showed, not the player's rating:
+        # the line says so, because the model quotes it back ("the measured
+        # levels were grandmaster for White") and a reader then hears a claim
+        # about a 1883-rated player.
+        lappend lines "the level this game's play showed: White $bw, Black $bb"
         lappend lines "the weaker side: [expr {[dict get $w rating] >= [dict get $b rating] ? "Black" : "White"}]"
     }
     set res ""
@@ -725,7 +729,7 @@ Rules:
 proc ::reviewcoach::summaryAsk {} {
     return "[summaryLanguageDirective]Answer in exactly three labelled lines, each starting at the beginning of a line:
 SUMMARY: at most three sentences, sixty words total, and preferably two. The FIRST sentence must name the move the game turned on AND its consequence in outcome terms - what it cost on the board, such as a queen for a rook or a lost piece - in that same sentence. Never spend a sentence on the mechanism; the reader has the scoresheet. Shape: the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook. Do not mention an error that did not change the result.
-LEVEL: one sentence on the strength of play this game shows. Start from FACTS marked \"measured level\", naming each side's level in words; then name the single thing that would most have improved the weaker side's play in THIS game, stated concretely (for example, checking that a piece is defended before committing it). One game cannot show a habit or a pattern, so never use those words and never describe one. Do not retell the game and do not repeat the turning point.
+LEVEL: one sentence on the strength of play this game shows. Start from FACTS marked \"the level this game's play showed\", naming each side's level in words as what THIS game's play showed - \"White played like a grandmaster in this game\", never \"White is a grandmaster\" - then name the single thing that would most have improved the weaker side's play in THIS game, stated concretely (for example, checking that a piece is defended before committing it). One game cannot show a habit or a pattern, so never use those words and never describe one. Do not retell the game and do not repeat the turning point.
 OPENING: the opening's name, written the way a player writes it, and nothing else - no judgement of the phase, no moves, no events: the phase block itself says what happened in it. If FACTS gives no opening name, write exactly NONE and say nothing else about it."
 }
 
