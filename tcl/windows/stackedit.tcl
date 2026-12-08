@@ -249,8 +249,10 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
         set item "n[incr ::stackedit::next_($d)]"
         set op [string toupper [::stack::JoinOp $node]]
         if {[::stack::IsGroup $node]} {
+            set opText $op
+            if {!$i} { set opText "\u2014" }
             $tree insert $parent end -id $item -open 1 -tags group \
-                -text [::tr StackGroup] -values [list $op ""]
+                -text [::tr StackGroup] -values [list $opText ""]
             ::stackedit::DrawNodes $d $tree $item [::stack::Members $node] $path
         } else {
             incr ::stackedit::leaves_($d)
@@ -359,10 +361,10 @@ proc ::stackedit::DrawFoot {d} {
             incr groups
         } elseif {$node ne ""} {
             incr steps
-            if {[llength $path]} {
-                lappend ops [::stack::JoinOp $node]
-                lappend invs [::stack::Inverted $node]
-            }
+            lappend invs [::stack::Inverted $node]
+            # The step that opens a list has no operator of its own: it is
+            # joined to what comes before it, and at the head there is nothing.
+            if {[lindex $path end] != 0} { lappend ops [::stack::JoinOp $node] }
         }
     }
     $d.foot.group configure -state [expr {[llength $paths] >= 2 ? "normal" : "disabled"}]
@@ -394,6 +396,9 @@ proc ::stackedit::DrawFoot {d} {
     $d.foot.op configure -text $label
     if {$steps && [llength [lsort -unique $invs]] == 1} {
         set ::stackedit::inv_($d) [lindex $invs 0]
+    } else {
+        # Nothing selected, or steps that disagree: the box shows neither.
+        set ::stackedit::inv_($d) 0
     }
     return
 }
@@ -619,13 +624,14 @@ proc ::stackedit::RemoveStep {d} {
     set paths [::stackedit::SelectedPaths $d]
     if {![llength $paths]} { return }
     set stack $::stackedit::stack_($d)
+    # Deepest first, and last of a list first, so a path still names the node it
+    # was taken for; a bracket that loses a member keeps the place it had until
+    # every selected row is out, and is settled then.
     foreach path [lsort -command ::stackedit::ComparePathsDown $paths] {
-        set node [::stack::Get $stack $path]
-        if {$node eq ""} { continue }
-        set out [::stack::Delete $stack $path]
-        if {$out ne $stack} { set stack $out }
+        if {[::stack::Get $stack $path] eq ""} { continue }
+        set stack [::stack::DeleteKeep $stack $path]
     }
-    set ::stackedit::stack_($d) $stack
+    set ::stackedit::stack_($d) [::stack::Normalize $stack]
     ::stackedit::Draw $d
     return
 }

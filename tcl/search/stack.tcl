@@ -190,6 +190,16 @@ proc ::stack::Delete {stack path} {
 }
 
 # ::stack::Insert stack path node
+# ::stack::ListAt -- the list of nodes a path of containers reaches
+proc ::stack::ListAt {stack path} {
+    foreach index $path {
+        if {$index >= [llength $stack]} { return {} }
+        set stack [lindex $stack $index]
+        if {[::stack::IsGroup $stack]} { set stack [::stack::Members $stack] }
+    }
+    return $stack
+}
+
 proc ::stack::Insert {stack path node} {
     if {![llength $path]} { return [lappend stack $node] }
     set index [lindex $path 0]
@@ -245,21 +255,28 @@ proc ::stack::Move {stack fromPath toParentPath toIndex} {
     # siblings the target path is counted against - which lost the node and the
     # group together. The wrap is unwrapped at the end, once the node is in.
     set out [::stack::DeleteKeep $stack $fromPath]
-    # The target path was counted against the tree the node was still in. Taking
-    # the node out shifts everything after it, at the first level where the two
-    # paths part: without this, a node dragged from above a group into it is put
-    # back at a path that now names a step, and the insert finds nothing.
+    # The target path was counted against the tree the node was still in, so it
+    # can name a different place once the node is gone. What moves is the list
+    # the two paths part company in: that list holds one element fewer when the
+    # node came out of it (a bracket left with no members is dropped), and
+    # nothing at all when the node came out of something inside it.
+    set target $toParentPath
     set depth 0
     while {$depth < [llength $fromPath] && $depth < [llength $toParentPath] &&
         [lindex $fromPath $depth] == [lindex $toParentPath $depth]} {
         incr depth
     }
-    if {$depth < [llength $fromPath] && $depth < [llength $toParentPath] &&
+    if {$depth < [llength $toParentPath] && $depth < [llength $fromPath] &&
         [lindex $fromPath $depth] < [lindex $toParentPath $depth]} {
-        set toParentPath [lreplace $toParentPath $depth $depth \
-            [expr {[lindex $toParentPath $depth] - 1}]]
+        set prefix [lrange $fromPath 0 [expr {$depth - 1}]]
+        if {$depth == 0} { set prefix {} }
+        if {[llength [::stack::ListAt $out $prefix]] <
+            [llength [::stack::ListAt $stack $prefix]]} {
+            set target [lreplace $toParentPath $depth $depth \
+                [expr {[lindex $toParentPath $depth] - 1}]]
+        }
     }
-    set out [::stack::Insert $out [concat $toParentPath [list $toIndex]] $node]
+    set out [::stack::Insert $out [concat $target [list $toIndex]] $node]
     return [::stack::Normalize $out]
 }
 
@@ -1068,8 +1085,22 @@ proc ::stack::ApplyEdits {setId newStack newTail {startArg ""} {store 1}} {
             lappend newSources [list $base $filter]
         }
     } on error {msg opts} {
-        foreach src $newSources {
-            catch { sc_filter release [lindex $src 0] [lindex $src 1] }
+        if {[dict get $opts -errorcode] eq $::ERROR::UserCancel} {
+            # A Stop is not a failure: the databases that finished keep the
+            # chain the reader asked for, and the ones that never got there
+            # keep what they showed before.
+            set done {}
+            foreach src $newSources { lappend done [lindex $src 0] }
+            foreach src [::searchsets::Sources $setId] {
+                if {[lsearch -exact $done [lindex $src 0]] < 0} {
+                    lappend newSources $src
+                }
+            }
+            catch { ::searchsets::SetSources $setId $newSources }
+        } else {
+            foreach src $newSources {
+                catch { sc_filter release [lindex $src 0] [lindex $src 1] }
+            }
         }
         if {$w ne ""} {
             catch { unset ::search::barWidget_($w) }

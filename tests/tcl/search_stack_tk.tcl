@@ -217,6 +217,64 @@ checkEq "the expression is the one it started with" \
     [string range $flat 0 [expr {[string length $before] - 1}]] \
     [string range $before 0 [expr {[string length $before] - 1}]]
 
+puts "\n== a head that opens a list shows no operator, and ¬ follows the row =="
+checkEq "the first row of the chain has no operator" \
+    [lindex [$tree item [lindex [$tree children {}] 0] -values] 0] "\u2014"
+set rows [$tree children {}]
+$tree selection set [lindex $rows 0]
+update
+checkEq "a selected head shows its own ¬ box" $::stackedit::inv_($d) 0
+# Invert it through the model the dialog edits, then pick it again.
+set ::stackedit::stack_($d) [::stack::Replace $::stackedit::stack_($d) {0} \
+    [::stack::WithInverted [::stack::Get $::stackedit::stack_($d) {0}] 1]]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+$tree selection set [lindex $rows 0]
+update
+checkEq "the box follows an inverted head" $::stackedit::inv_($d) 1
+checkEq "and the row carries its mark" \
+    [lindex [$tree item [lindex $rows 0] -values] 1] "\u00ac"
+# One click turns it off, because the box was already saying it was on.
+$d.foot.inv invoke
+update
+checkEq "one click clears it" \
+    [::stack::Inverted [::stack::Get $::stackedit::stack_($d) {0}]] 0
+$tree selection set {}
+update
+checkEq "with nothing picked the box shows neither" $::stackedit::inv_($d) 0
+
+puts "\n== removing both rows of a bracket takes the bracket too =="
+# Group the first two rows so there is a bracket to empty.
+set rows [$tree children {}]
+$tree selection set [list [lindex $rows 0] [lindex $rows 1]]
+update
+$d.foot.group invoke
+update
+set rows [$tree children {}]
+set before [::stack::Count $::stackedit::stack_($d)]
+set groupRow ""
+foreach row [$tree children {}] {
+    if {[lsearch -exact [$tree item $row -tags] group] >= 0} {
+        set groupRow $row
+        break
+    }
+}
+check "the bracket is there to empty" [expr {$groupRow ne ""}] 1
+set kids [$tree children $groupRow]
+checkEq "and it holds two rows" [llength $kids] 2
+$tree selection set $kids
+update
+$d.foot.remove invoke
+update
+checkEq "two rows leave the chain, not one" [::stack::Count $::stackedit::stack_($d)] \
+    [expr {$before - 2}]
+set brackets 0
+foreach row [$tree children {}] {
+    if {[lsearch -exact [$tree item $row -tags] group] >= 0} { incr brackets }
+}
+checkEq "and no bracket is left with nothing in it" $brackets 0
+
 puts "\n== the whole-chain region lists the tail, and it can be removed =="
 # The dialog works on its own copy of the tail; this is that copy.
 set ::stackedit::tail_($d) {invert {remove {{1 3}}}}
@@ -251,7 +309,8 @@ check "flipping an operator on the strip hands a chain to the replay" \
 set afterStack [lindex $::applied 1]
 check "and it flipped that step's operator" \
     [expr {[::stack::JoinOp [::stack::Get $afterStack $target]] ne $beforeOp}] 1
-check "the step is still there" [::stack::Count $afterStack] 6
+check "the step is still there" \
+    [::stack::Count $afterStack] [::stack::Count [::searchsets::Stack $setId]]
 ::merged::DrawStrip .w
 update
 

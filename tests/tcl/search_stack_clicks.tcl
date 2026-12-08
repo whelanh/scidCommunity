@@ -183,10 +183,12 @@ puts "\n== the numbers are read once, when the result is made =="
 # them, so the line and the dialog show the same numbers without walking a
 # filter each time they are drawn.
 set levels [::searchsets::Levels $setId $db]
+set shown [::merged::StripCounts $setId]
 check "each step keeps the number of games it found" \
-    [expr {[lindex [lindex $levels 1] 2] ne "" && [lindex [lindex $levels 2] 2] ne ""}]
+    [expr {[list [lindex [lindex $levels 1] 2] [lindex [lindex $levels 2] 2]] \
+        eq [lrange $shown 0 1]}] 1
 check "the set keeps the number of games its result holds" \
-    [expr {[::searchsets::Count $setId $db] ne ""}]
+    [expr {[::searchsets::Count $setId $db] eq [lindex $shown end]}] 1
 check "and it is the number the line shows for the last step" \
     [expr {[::searchsets::Count $setId $db] == [lindex [::merged::StripCounts $setId] end]}]
 
@@ -199,7 +201,11 @@ foreach t $::merged::strip($win) {
 }
 set was [::stack::JoinOp [::stack::Get [::searchsets::Stack $setId] $opPath]]
 set beforeTotal [total $setId]
-lassign [$cv coords [lindex [$cv find withtag $opTag] 0]] ox oy
+# A polygon's coordinates are its corners, two to an edge: the middle of those
+# is the point the reader's pointer lands on.
+lassign [$cv coords [lindex [$cv find withtag $opTag] 0]] x1 y1 x2 y2
+set ox [expr {($x1 + $x2) / 2}]
+set oy [expr {($y1 + $y2) / 2}]
 click $cv $ox $oy
 set now [::stack::JoinOp [::stack::Get [::searchsets::Stack $setId] $opPath]]
 check "a click on the operator flips it" [expr {$was ne $now}] "$was -> $now"
@@ -253,12 +259,16 @@ puts "\n== Apply after the last Remove empties the chain and redraws the line ==
 set d [::stackedit::Open $win]
 update
 set tw $d.chain.tree
-while {[llength [$tw children {}]] > 0} {
+set drained 0
+while {[llength [$tw children {}]] > 0 && $drained < 20} {
+    incr drained
     $tw selection set [lindex [$tw children {}] 0]
     update
     $d.foot.remove invoke
     update
 }
+check "every row could be taken out" \
+    [expr {[llength [$tw children {}]] == 0}] 1
 set before [sc_base numGames $db]
 $d.foot.apply invoke
 update
@@ -298,10 +308,9 @@ set wq [::merged::Present $quietSet 0]
 update
 check "a presented view comes forward" [expr {[llength $::raises] == 1}]
 lassign [::win::isDocked $wq] qnb qtop
-if {$qnb ne ""} {
-    check "and its tab is the selected one" \
-        [expr {[string equal [$qnb select] $qtop]}]
-}
+check "the view is docked, so the tab can be read" [expr {$qnb ne ""}] 1
+check "and its tab is the selected one" \
+    [expr {[string equal [$qnb select] $qtop]}] 1
 ::merged::Present $quietSet 0
 update
 check "presenting the same view again raises it once more" \

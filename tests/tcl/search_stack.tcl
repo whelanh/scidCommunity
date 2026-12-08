@@ -166,7 +166,7 @@ check "the group holds two steps" \
 check "the group is where the first of them was" \
     [::stack::IsGroup [lindex $together 0]] 1
 check "it holds them in the order they were in" \
-    [llength [::stack::Members [lindex $together 0]]] 2
+    [::stack::Members [lindex $together 0]] [list [stepNode "" $SA] [stepNode or $SC]]
 check "and the step that was between them follows the group" \
     [::stack::IsStep [lindex $together 1]] 1
 check "the group has a path in the chain" [lindex $apart 2] {0}
@@ -201,6 +201,28 @@ check "no step is lost moving into a group" \
 check "the step is inside the group" \
     [expr {[llength [::stack::Members [lindex $into [expr {[llength $into] - 1}]]]] == 3}] 1
 
+puts "\n== a move finds its target wherever the node came from =="
+# The three shapes a path can need shifting for, and the one it must not.
+set A2 [stepNode "" $SA]
+set B2 [stepNode and $SB]
+set C2 [stepNode or $SC]
+set flat3 [list $A2 $B2 [::stack::Group [list $C2 [stepNode and $SD]]]]
+check "a sibling above the target shifts it" \
+    [expr {[llength [::stack::Members [lindex [::stack::Move $flat3 {0} {2} 1] 1]]] == 3}] 1
+# Out of a bracket: the bracket is still there, so nothing above it moved.
+set nested [list $A2 [::stack::Group [list $B2 $C2]] [::stack::Group [list $SD]]]
+set outOf [::stack::Move $nested {1 0} {2} 0]
+check "a node leaving a bracket that stays does not shift the target" \
+    [::stack::Count $outOf] [::stack::Count $nested]
+check "and the node arrives in the bracket it was dropped on" \
+    [lindex [::stack::Members [lindex $outOf 2]] 0] $B2
+# Out of a bracket that was only holding it: the bracket goes, so the target moves.
+set lonely [list $A2 [::stack::Group [list $B2]] [::stack::Group [list $SD]]]
+set gone [::stack::Move $lonely {1 0} {2} 0]
+check "a bracket that goes takes its place with it" [llength $gone] 2
+check "and the node arrives in the bracket that is left" \
+    [lindex [::stack::Members [lindex $gone 1]] 0] $B2
+
 puts "\n== a step after a group resumes from what the group left =="
 # The level a step after a bracket resumes from is the bracket combined with
 # what came before it, not the value its last member had inside the bracket.
@@ -228,21 +250,24 @@ set movedDown [::stack::Normalize [::stack::Move $resetChain {0} {} 1]]
 check "a step moved off the top joins with AND" \
     [::stack::Op [lindex $movedDown 1]] "and"
 check "and the step that is first now starts the chain" \
-    [::stack::Count $movedDown] 3
-check "no operator in the chain says RESET once it is not first" \
-    [expr {[string first "RESET" [::stack::Expr $movedDown]] < 0}] 1
+    [lindex [lindex $movedDown 0] 2 1] $SB
+check "with the step that was first behind it" \
+    [::stack::Op [lindex $movedDown 1]] "and"
+check "no step in the chain carries RESET once the first one does not" \
+    [lsearch -exact [lmap node $movedDown {::stack::Op $node}] reset] -1
 # A group's join operator is its first step's, and that is AND or OR, never RESET.
 set withReset [::stack::Normalize [list [stepNode "" $SA] \
     [::stack::Group [list [stepNode reset $SB] [stepNode or $SC]]]]]
 check "a group led by a reset step joins with AND" \
     [::stack::JoinOp [lindex $withReset 1]] "and"
-check "and the expression says so" \
-    [expr {[string first "RESET" [::stack::Expr $withReset]] < 0}] 1
+check "and the bracket joins with AND, not RESET" \
+    [lsearch -exact [lmap node [::stack::Members [lindex $withReset 1]] \
+        {::stack::JoinOp $node}] reset] -1
 # Ungrouping puts a bracket's steps back among their neighbours: the one that
 # was the bracket's base is not the chain's base any more.
 set ungrouped [lindex [::stack::UngroupAt $withReset {1}] 0]
-check "no step is RESET after ungrouping either" \
-    [expr {[string first "RESET" [::stack::Expr $ungrouped]] < 0}] 1
+check "no step joins with RESET after ungrouping either" \
+    [lsearch -exact [lmap node $ungrouped {::stack::JoinOp $node}] reset] -1
 check "and the chain still holds every step" \
     [::stack::Count $ungrouped] 3
 
@@ -329,15 +354,22 @@ check "and the three come back" [countOf $s9] 3
 
 puts "\n== Exclude is a tail step that removes games =="
 set s10 [makeSet $db [list [stepNode "" $SA]]]
-# The games A holds, one by one, removed from the result.
+# The games A holds, taken from its result: game numbers that merely exist in
+# the database would not show whether the removal worked on A at all.
 set removed {}
-foreach gnum {1 3 5} {
-    if {[sc_filter count $db dbfilter] > 0} { lappend removed [list $db $gnum] }
+set gnum [sc_filter first]
+while {$gnum} {
+    lappend removed [list $db $gnum]
+    sc_game load $gnum
+    set gnum [sc_filter next]
 }
+check "A's games came out of its result, and there are some" \
+    [expr {[llength $removed] > 0 && [llength $removed] == [sc_filter count $db dbfilter]}] 1
 set tail [::stack::AddRemoved {} $removed]
-check "the tail names the games it removes" [llength [::stack::TailRemoved $tail]] 3
+check "the tail names the games it removes" \
+    [llength [::stack::TailRemoved $tail]] [llength $removed]
 ::stack::ApplyEdits $s10 [list [stepNode "" $SA]] $tail [expr {1}]
-check "removing three of A's games leaves none" [countOf $s10] 0
+check "removing every game A found leaves none" [countOf $s10] 0
 ::searchsets::Close $s10
 
 puts "\n== a tail step cannot be grouped or reordered =="
@@ -347,8 +379,12 @@ check "a path past the chain names no node" [::stack::Get $chain $pastEnd] ""
 check "so it cannot be grouped" [lindex [::stack::GroupAt $chain [list {0} $pastEnd]] 1] 0
 check "nor replaced" [::stack::Replace $chain $pastEnd [stepNode and $SB]] $chain
 check "nor moved into the chain" [::stack::Move $chain $pastEnd {} 0] ""
-checkTrue "a group only wraps siblings that follow each other" \
-    [expr {[lindex [::stack::GroupAt $chain {0 999}] 1] == 0}]
+set bracketed [list [::stack::Group [list [stepNode "" $SA] [stepNode and $SB]]] \
+    [::stack::Group [list [stepNode or $SC] [stepNode and $SD]]]]
+set across [::stack::GroupAt $bracketed [list {0 0} {1 0}]]
+checkTrue "a group only wraps siblings: steps in different brackets are refused" \
+    [expr {[lindex $across 1] == 0}]
+check "and the chain is untouched by the refusal" [lindex $across 0] $bracketed
 
 puts "\n== a fork keeps its recipe when the parent view closes =="
 set sParent [makeSet $db [list [stepNode "" $SA]]]

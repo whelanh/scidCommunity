@@ -1822,8 +1822,19 @@ proc ::merged::ApplyTail {win tail} {
 proc ::merged::RebuildTail {id} {
     set total [::stack::Count [::searchsets::Stack $id]]
     set start [expr {$total > 0 ? $total : 1}]
-    ::stack::ApplyEdits $id [::searchsets::Stack $id] [::searchsets::Tail $id] $start
-    return
+    # A Stop or a failure leaves the databases that finished with the new tail
+    # and the rest as they were: the line must be drawn from what was stored,
+    # not from what was asked for.
+    if {[catch {
+        ::stack::ApplyEdits $id [::searchsets::Stack $id] [::searchsets::Tail $id] $start
+    } err opts]} {
+        ::merged::Sync [::merged::WinFor $id] 1
+        if {[dict get $opts -errorcode] ne $::ERROR::UserCancel} {
+            ERROR::MessageBox $err
+        }
+        return 0
+    }
+    return 1
 }
 
 # ::merged::Membership win
