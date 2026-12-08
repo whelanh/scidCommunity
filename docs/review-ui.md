@@ -523,10 +523,16 @@ button goes disabled in that same turn, and a new review can be started from the
 window. A finished run announces exactly once — the write phase does not send a
 notice of its own.
 
-An engine variation carries the engine's name as a plain comment on its **first
-move** (`Stockfish 16`), so a variation the reader adds later can be told from
-the engine's. The engine window's **Add all variations** does the same for every
-PV line it exports. A whole-game review also appends that name to the game's
+An engine variation carries the engine's name and the line's score as a plain
+comment on its **first move** (`Stockfish 16 [%eval +0.85]`), so a variation the
+reader adds later can be told from the engine's and the reader can see how much
+better the line was than the move played. The score is White's view, the same as
+the played move's `[%eval]`. A re-review that meets a variation it wrote before
+(same first move, comment naming the engine or carrying an `[%eval]`) does not
+insert it again but replaces its score; a reader's own variation with the same
+first move is left alone. The engine window's **Add all lines** does the same for
+every PV line it exports, with the depth in the token (`[%eval +0.85,24]`), and
+does not add a line whose moves are already there. A whole-game review also appends that name to the game's
 `Annotator` tag; when coach prose is on and a provider is configured, the tag
 names the provider and model too (`Stockfish 16; Google Gemini
 gemini-3.6-flash`). A re-review with the same record does not append it twice.

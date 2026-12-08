@@ -692,6 +692,11 @@ jobs:
       #   the board) reads the wrong game - which is why Evaluate's last game did
       #   not show its new move until it was double-clicked.
       #
+      # tests/tcl/engine_export_lines.tcl
+      #   The engine window's "add lines" and click-to-add against the binary's
+      #   own game: each line carries its score as a White-view [%eval], and
+      #   adding the same line again refreshes it instead of stacking a copy.
+      #
       # tests/tcl/search_moves.tcl
       #   The binary's own move-sequence search: the filter it leaves behind is
       #   what the game list opens at, so the ply is checked through sc_game.

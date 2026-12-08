@@ -2612,7 +2612,19 @@ proc ::enginewin::exportMoves {w index} {
     }
     set before [list [sc_pos location] [sc_game info previous]]
     ::undoFeature save
+    set location [sc_move pgn]
+    set count [sc_var count]
     catch {sc_game import $line}
+    # Clicking the same line twice walks into the line already in the game
+    # rather than adding a copy of it beside itself.
+    set here [sc_move pgn]
+    sc_move pgn $location
+    set dup [::enginewin::dropDuplicateVar $count]
+    if {$dup eq ""} {
+        sc_move pgn $here
+    } else {
+        ::enginewin::walkInto {*}$dup
+    }
     # sc_game import reports errors in its result instead of raising, so check
     # whether the position actually changed. If nothing was imported, do not
     # touch the board or notify the engines.
@@ -2661,11 +2673,16 @@ proc ::enginewin::playBestMove {id} {
 # Put the window's engine name on a PV line as a comment after its first move.
 # The comment travels with the imported variation, so a variation the reader
 # adds later can be told from the engine's.
-proc ::enginewin::markEngineLine {line engine} {
-    if {$engine eq ""} { return $line }
+#
+# `eval` is the row's score as an [%eval] value in White's view (see rowEval),
+# or "". It goes in the same comment, so the line says how good it is: an engine
+# line without its score tells the reader much less.
+proc ::enginewin::markEngineLine {line engine {eval ""}} {
     # PGN comments are brace-delimited; a brace in a preset's name would end the
     # comment early, so it becomes a parenthesis.
     set name [string map {"{" "(" "}" ")"} $engine]
+    if {$eval ne ""} { set name [string trim "$name \[%eval $eval\]"] }
+    if {$name eq ""} { return $line }
     # A PV is normally "1.e4 ..." (number and move one token), but accept the
     # spaced "1. e4 ..." form too: the comment belongs after the move, not
     # between the number and the move.
@@ -2676,6 +2693,122 @@ proc ::enginewin::markEngineLine {line engine} {
         return "$first {${name}}$space$rest"
     }
     return $line
+}
+
+# The [%eval] value for the score on PV row `row`, in White's view, with the
+# row's depth: "+0.85,24", "#3", "#-2,30". "" when the row has no score.
+# The row shows the score in the reader's chosen view (::enginewin::m_(scoreside)):
+# "engine" is the side to move's, so it is flipped when Black is to move in the
+# position the engine is analysing.
+proc ::enginewin::rowEval {id w row} {
+    if {[catch { $w get $row.0 $row.end } text]} { return "" }
+    lassign [split $text "\t"] depth score
+    set depth [lindex [split [string trim $depth] /] 0]
+    set score [string trim $score]
+    set flip 0
+    catch {
+        set flip [expr {$::enginewin::m_(scoreside,$id) ne "white" &&
+                        $::enginewin::pv_(btm,$id)}]
+    }
+    if {[regexp {^([+-]?)M(\d+)$} $score -> sign n]} {
+        set neg [expr {($sign eq "-") != $flip}]
+        set eval [expr {$neg ? "#-$n" : "#$n"}]
+    } elseif {[string is double -strict $score]} {
+        if {$flip} { set score [expr {-$score}] }
+        set eval [format %+.2f $score]
+    } else {
+        return ""
+    }
+    if {[string is integer -strict $depth]} { append eval ",$depth" }
+    return $eval
+}
+
+# The moves, in UCI, of variation `n` of the next move, or of the main line's
+# continuation when `n` is "main", at most `limit` of them (0: all). The cursor
+# comes back to the branch point.
+proc ::enginewin::branchUCI {n {limit 0}} {
+    set moves {}
+    if {$n eq "main"} {
+        set steps 0
+        while {![sc_pos isAt vend] && ($limit == 0 || $steps < $limit)} {
+            lappend moves [sc_game info nextMoveUCI]
+            sc_move forward
+            incr steps
+        }
+        if {$steps} { sc_move back $steps }
+        return $moves
+    }
+    if {[catch { sc_var enter $n }]} { return $moves }
+    lappend moves [sc_game info previousMoveUCI]
+    while {![sc_pos isAt vend] && ($limit == 0 || [llength $moves] < $limit)} {
+        lappend moves [sc_game info nextMoveUCI]
+        sc_move forward
+    }
+    sc_var exit
+    return $moves
+}
+
+# After an import at the cursor: when the import added a variation (there are
+# more than `countBefore`) whose moves are already in the game here - the start
+# of another variation or of the main line's continuation - delete it. Returns
+# {which length}, the line it duplicated ("main" or a variation number) and the
+# length of the removed line, or "" when the new line was kept. The cursor is
+# on the branch point before and after.
+proc ::enginewin::dropDuplicateVar {countBefore} {
+    set count [sc_var count]
+    if {$count <= $countBefore} { return "" }
+    set new [expr {$count - 1}]
+    set moves [::enginewin::branchUCI $new]
+    set len [llength $moves]
+    if {!$len} { return "" }
+    set found ""
+    if {[::enginewin::branchUCI main $len] eq $moves} {
+        set found main
+    } else {
+        for {set i 0} {$i < $new} {incr i} {
+            if {[::enginewin::branchUCI $i $len] eq $moves} { set found $i ; break }
+        }
+    }
+    if {$found eq ""} { return "" }
+    sc_var enter $new
+    sc_var delete
+    return [list $found $len]
+}
+
+# Put the cursor `len` moves into the line dropDuplicateVar found, as the
+# import would have left it on the copy.
+proc ::enginewin::walkInto {which len} {
+    if {$which eq "main"} {
+        sc_move forward $len
+        return
+    }
+    sc_var enter $which
+    if {$len > 1} { sc_move forward [expr {$len - 1}] }
+}
+
+# A line that was already in the game takes the new score on its first move,
+# when it is the engine's: a comment that names the engine, or already carries
+# an [%eval]. A reader's own comment on a line of the same moves is left alone.
+# The cursor is on the branch point before and after.
+proc ::enginewin::refreshMark {which len engine eval} {
+    if {$eval eq ""} { return }
+    if {$which eq "main"} {
+        sc_move forward
+    } elseif {[catch { sc_var enter $which }]} {
+        return
+    }
+    set old [sc_pos getComment]
+    set name [string map {"{" "(" "}" ")"} $engine]
+    if {($name ne "" && [string first $name $old] >= 0) ||
+            [string first "\[%eval" $old] >= 0} {
+        set new [string trim [regsub -all {\s*\[%eval\s+[^\]]*\]} $old ""]]
+        if {$name ne "" && [string first $name $new] < 0} {
+            set new [string trim "$new $name"]
+        }
+        set new [string trim "$new \[%eval $eval\]"]
+        if {$new ne $old} { sc_pos setComment $new }
+    }
+    if {$which eq "main"} { sc_move back } else { sc_var exit }
 }
 
 # Add all the move lines to the current game.
@@ -2693,8 +2826,14 @@ proc ::enginewin::exportLines {id w} {
         lassign [$w tag nextrange header "$i_line.end linestart"] is_latest
         if {$is_latest eq ""} { break }
         if {$first} { ::undoFeature save ; set first 0 }
-        catch {sc_game import [::enginewin::markEngineLine $line $engine]}
+        set eval [::enginewin::rowEval $id $w $i_line]
+        set count [sc_var count]
+        catch {sc_game import [::enginewin::markEngineLine $line $engine $eval]}
         sc_move pgn $location
+        # Adding the lines again at the same position does not stack copies: the
+        # line already there keeps its place and takes the new score.
+        set dup [::enginewin::dropDuplicateVar $count]
+        if {$dup ne ""} { ::enginewin::refreshMark {*}$dup $engine $eval }
         incr i_line
     }
     ::notify::PosChanged pgnonly

@@ -1559,11 +1559,48 @@ proc ::review::stripReviewTokens {comment} {
 # Mark the variation the cursor is on as the engine's. The comment is plain
 # text, not a review span: it says where the line came from, and a variation the
 # reader adds later has no such comment.
-proc ::review::markVariation {engine} {
-    if {$engine eq ""} { return }
+#
+# `eval_cp` is the line's score in White's view, or "". It goes beside the name
+# as the same [%eval] the played move carries, so the reader sees how much
+# better the alternative was. A new score replaces the one a previous review
+# wrote here: stripReviewTokens takes only our [%eval] and label words, so the
+# reader's own words on the move stay.
+proc ::review::markVariation {engine {eval_cp ""}} {
     set old [sc_pos getComment]
-    if {[string first $engine $old] >= 0} { return }
-    sc_pos setComment [string trim "$old $engine"]
+    set new $old
+    if {$eval_cp ne ""} { set new [stripReviewTokens $new] }
+    if {$engine ne "" && [string first $engine $new] < 0} {
+        set new [string trim "$new $engine"]
+    }
+    if {$eval_cp ne ""} {
+        set new [string trim "$new \[%eval [::seed::label $eval_cp]\]"]
+    }
+    if {$new ne $old} { sc_pos setComment $new }
+}
+
+# A line's score, from the mover's view, as White's: the cursor stands on the
+# position the variations branch from, so the side to move is the mover.
+proc ::review::lineEval {cp} {
+    if {$cp eq ""} { return "" }
+    set side ""
+    catch { set side [sc_pos side] }
+    return [expr {$side eq "black" ? -$cp : $cp}]
+}
+
+# A second review meets a variation it already wrote: the first move is the
+# same, so the line is not inserted again, but its score is the new search's.
+# Only a variation the review wrote - one carrying the engine's name or an
+# [%eval] - is touched; a reader's own line that happens to start with the same
+# move keeps its comment. The cursor is on the branch point and goes back there.
+proc ::review::refreshVariation {n engine eval_cp} {
+    if {$eval_cp eq ""} { return }
+    if {[catch { sc_var enter $n }]} { return }
+    set old [sc_pos getComment]
+    if {($engine ne "" && [string first $engine $old] >= 0) ||
+            [string first "\[%eval" $old] >= 0} {
+        markVariation $engine $eval_cp
+    }
+    sc_var exit
 }
 
 # What a whole-game review records: the engine, and the provider/model when the
@@ -1684,11 +1721,18 @@ proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
             sc_move back
             set existing {}
             catch { set existing [sc_var list UCI] }
-            foreach pv [selectLines $lines $played] {
+            foreach scored [selectScoredLines $lines $played] {
+                lassign $scored cp pv
                 set first [lindex $pv 0]
-                if {$first eq "" || [lsearch -exact $existing $first] >= 0} { continue }
+                if {$first eq ""} { continue }
                 sc_move ply $ply
                 sc_move back
+                set eval_line [lineEval $cp]
+                set n [lsearch -exact $existing $first]
+                if {$n >= 0} {
+                    catch { refreshVariation $n $engine $eval_line }
+                    continue
+                }
                 # A variation the game refuses part-way is not a variation: the
                 # engine's line is inserted whole or dropped whole, and a
                 # half-written one is deleted rather than left behind. The
@@ -1706,8 +1750,8 @@ proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
                         # The engine's name belongs to the variation it opened,
                         # not to the played move: a later variation of the
                         # reader's own carries no such comment.
-                        if {$firstMove && $engine ne ""} {
-                            ::review::markVariation $engine
+                        if {$firstMove} {
+                            ::review::markVariation $engine $eval_line
                             set firstMove 0
                         }
                     }
@@ -1948,9 +1992,16 @@ proc ::review::writeNodeBranch {index engine lines played node} {
     # added, so a line is never inserted twice by one write.
     set existing {}
     catch { set existing [sc_var list UCI] }
-    foreach pv [selectLines $lines $played] {
+    foreach scored [selectScoredLines $lines $played] {
+        lassign $scored cp pv
         set first [lindex $pv 0]
-        if {$first eq "" || [lsearch -exact $existing $first] >= 0} { continue }
+        if {$first eq ""} { continue }
+        set eval_line [lineEval $cp]
+        set n [lsearch -exact $existing $first]
+        if {$n >= 0} {
+            catch { refreshVariation $n $engine $eval_line }
+            continue
+        }
         # A variation the game refuses part-way is not a variation: the engine's
         # line is inserted whole or dropped whole, and a half-written one is
         # deleted rather than left behind.
@@ -1965,8 +2016,8 @@ proc ::review::writeNodeBranch {index engine lines played node} {
                 }
                 # The engine's name belongs to the variation it opened, not to
                 # the line beside it.
-                if {$firstMove && $engine ne ""} {
-                    markVariation $engine
+                if {$firstMove} {
+                    markVariation $engine $eval_line
                     set firstMove 0
                 }
             }
@@ -2022,6 +2073,15 @@ proc ::review::variationWanted {label} {
 # threshold of 50 excludes a line exactly 50cp worse - "3.0 or more" in the
 # worked example. var_cp 0 means no filter at all.
 proc ::review::selectLines {lines {played ""}} {
+    set out {}
+    foreach line [selectScoredLines $lines $played] { lappend out [lindex $line 1] }
+    return $out
+}
+
+# selectLines with each line's score kept: {cp pv} pairs, best first, the cp in
+# the mover's view as `lines` gave it. The writers need the score to put it on
+# the variation.
+proc ::review::selectScoredLines {lines {played ""}} {
     set s [all]
     set want [dict get $s var_lines]
     set limit [dict get $s var_cp]
@@ -2047,7 +2107,7 @@ proc ::review::selectLines {lines {played ""}} {
         # mis-ordered the lines; it is not a reason to insert a variation.
         if {$cp > $best} { continue }
         if {$limit > 0 && ($best - $cp) >= $limit} { continue }
-        lappend out $pv
+        lappend out [list $cp $pv]
     }
     return $out
 }

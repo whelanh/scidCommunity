@@ -3902,7 +3902,12 @@ set helpText(Engine) {<h1>The Engine windows</h1>
     You can also press the <b>spacebar</b> to play the engine's best move
     (with MultiPV, the first line is played).</li>
   <li><b>Add all lines</b> <button tb_eng_addlines>: Adds all MultiPV lines as
-    variations.</li>
+    variations. Each line's first move carries the engine's name and its score,
+    from White's point of view, with the depth (for example
+    <i>Stockfish [%eval +0.85,24]</i>). Adding the same lines again at the same
+    position does not copy them: the lines already there take the new score.
+    At the end of the game the first line continues the game and the others
+    become its variations.</li>
   <li><b>Finish Game</b> <button tb_finish_off>: Plays the rest of the game out
     with the engine chosen for each side in its dialog, each side with its own
     seconds and depth. The same button stops the pass. The moves are played

@@ -1,0 +1,182 @@
+# Copyright (C) 2026 Hugh Whelan
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# engine_export_lines.tcl -- the engine window's lines, added to the game.
+#
+#   xvfb-run -a ./scidCommunity tests/tcl/engine_export_lines.tcl
+#
+# Discussion #632: a variation the engine window adds should say how good it is,
+# and adding the same lines twice should not stack copies of them. The procs
+# under test are lifted out of tcl/windows/engine.tcl by name (it cannot be
+# sourced without a live window) and run against the real game and a real text
+# widget laid out like the PV pane: depth, tab, score, tab, moves.
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+proc checkEq {label got want} {
+    check $label [expr {$got eq $want}] "got '$got' want '$want'"
+}
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+set fh [open [file join $root tcl windows engine.tcl] r]
+set ::lines [split [read $fh] "\n"]
+close $fh
+
+namespace eval ::enginewin {}
+namespace eval ::notify {}
+proc lift {name} {
+    set start [lsearch -exact $::lines "proc ::enginewin::$name \{*"]
+    if {$start < 0} {
+        set start [lsearch -glob $::lines "proc ::enginewin::$name \{*"]
+    }
+    if {$start < 0} { puts "  FAIL $name is not in engine.tcl" ; incr ::fails ; return }
+    set text ""
+    for {set i $start} {$i < [llength $::lines]} {incr i} {
+        append text [lindex $::lines $i] "\n"
+        if {[info complete $text]} break
+    }
+    eval $text
+}
+foreach p {getMoves exportMoves exportLines markEngineLine rowEval branchUCI
+           dropDuplicateVar walkInto refreshMark firstPvLine} {
+    lift $p
+}
+proc ::undoFeature {args} {}
+proc ::notify::PosChanged {args} {}
+proc ::untrans {s} { return $s }
+
+# The PV pane: one row per line, the score and first move tagged `header`, the
+# moves tagged `moves`, as ::enginewin's info handler writes them.
+text .pv
+proc setRows {rows} {
+    .pv delete 1.0 end
+    set n 0
+    foreach row $rows {
+        lassign $row depth score first rest
+        incr n
+        if {$n > 1} { .pv insert end "\n" }
+        .pv insert end "$depth\t"
+        .pv insert end $score header
+        .pv insert end "\t"
+        .pv insert end $first {header moves}
+        .pv insert end " $rest" moves
+    }
+}
+set ::enginewin_lastengine(1) Stockfish
+set ::enginewin::m_(scoreside,1) white
+set ::enginewin::pv_(btm,1) 0
+
+proc pgn {} { return [sc_game pgn -variations 1 -comments 1 -width 1000] }
+proc body {} { return [lindex [split [string trim [pgn]] "\n"] end] }
+
+set b [sc_base create MEMORY export_lines]
+sc_base switch $b
+
+puts "scores on the lines"
+
+sc_game new
+sc_move addSan {e4 e5 Nf3}
+sc_move ply 2
+setRows {
+    {24/31 +0.85 2.Nc3 Nf6}
+    {24/30 +0.40 2.Bc4 Nf6}
+}
+::enginewin::exportLines 1 .pv
+checkEq "each line carries the engine and its score with the depth" [body] \
+    {1.e4 e5 2.Nf3 ( 2.Nc3 {Stockfish [%eval +0.85,24]} 2...Nf6 ) ( 2.Bc4 {Stockfish [%eval +0.40,24]} 2...Nf6 ) *}
+checkEq "and the board is left where it was" [sc_pos location] 2
+
+puts "adding the same lines again"
+
+setRows {
+    {28/35 +0.71 2.Nc3 Nf6}
+    {28/33 +0.52 2.Bc4 Nf6}
+}
+::enginewin::exportLines 1 .pv
+checkEq "no copies, and each line takes the new score" [body] \
+    {1.e4 e5 2.Nf3 ( 2.Nc3 {Stockfish [%eval +0.71,28]} 2...Nf6 ) ( 2.Bc4 {Stockfish [%eval +0.52,28]} 2...Nf6 ) *}
+
+# A longer line with the same start is new analysis, not a copy.
+setRows {{30/36 +0.70 2.Nc3 {Nf6 3.d4}}}
+::enginewin::exportLines 1 .pv
+check "a longer line from the same start is still added" \
+    [string match {*2...Nf6 3.d4*} [body]] [body]
+
+puts "the score's point of view"
+
+# The window shows the side to move's view; Black to move, so -0.30 there is
+# +0.30 for White. A mate for the side to move is a mate for Black.
+sc_game new
+sc_move addSan {e4 e5 Nf3}
+sc_move ply 1
+set ::enginewin::m_(scoreside,1) engine
+set ::enginewin::pv_(btm,1) 1
+setRows {
+    {20 -0.30 1...c5 Nf3}
+    {20 +M3 1...d5 exd5}
+}
+checkEq "a side-to-move score is turned to White's" [::enginewin::rowEval 1 .pv 1] {+0.30,20}
+checkEq "a mate for Black is a negative mate" [::enginewin::rowEval 1 .pv 2] {#-3,20}
+set ::enginewin::pv_(btm,1) 0
+checkEq "White to move leaves it alone" [::enginewin::rowEval 1 .pv 1] {-0.30,20}
+set ::enginewin::m_(scoreside,1) white
+set ::enginewin::pv_(btm,1) 1
+checkEq "a White-view window is never flipped" [::enginewin::rowEval 1 .pv 2] {#3,20}
+set ::enginewin::pv_(btm,1) 0
+
+puts "a reader's own line is not rewritten"
+
+sc_game new
+sc_move addSan {e4 e5 Nf3}
+sc_move ply 2
+sc_var create
+sc_move addSan Nc3
+sc_pos setComment "My idea."
+sc_move addSan Nf6
+sc_var exit
+setRows {{24 +0.85 2.Nc3 Nf6}}
+::enginewin::exportLines 1 .pv
+checkEq "the line is not added again, and the reader's comment stays" [body] \
+    {1.e4 e5 2.Nf3 ( 2.Nc3 {My idea.} 2...Nf6 ) *}
+
+puts "clicking a line"
+
+sc_game new
+sc_move addSan {e4 e5 Nf3}
+sc_move ply 2
+set loc [sc_move pgn]
+setRows {{24 +0.85 2.Nc3 {Nf6 3.Bc4}}}
+check "a click adds the line" [::enginewin::exportMoves .pv 1.end]
+checkEq "and the board goes to its end" [list [sc_pos location] [sc_var level]] {5 1}
+sc_move pgn $loc
+::enginewin::exportMoves .pv 1.end
+checkEq "clicking it again adds no copy" [body] \
+    {1.e4 e5 2.Nf3 ( 2.Nc3 Nf6 3.Bc4 ) *}
+checkEq "and walks into the line that is there" \
+    [list [sc_pos location] [sc_var level] [sc_game info previousMoveUCI]] {5 1 f1c4}
+
+# At the end of the game the first click extends it (Scid's convention); a
+# second click is the main line's own continuation, not a new variation.
+sc_game new
+sc_move addSan {e4 e5}
+sc_move end
+set loc [sc_move pgn]
+setRows {{24 +0.30 2.Nf3 {Nc6}}}
+::enginewin::exportMoves .pv 1.end
+checkEq "at the end the line continues the game" [body] {1.e4 e5 2.Nf3 Nc6 *}
+sc_move pgn $loc
+::enginewin::exportMoves .pv 1.end
+checkEq "and a second click does not copy it as a variation" [body] {1.e4 e5 2.Nf3 Nc6 *}
+checkEq "it walks to its end instead" [sc_pos location] 4
+
+puts "\n$checks checks, $fails failures"
+exit [expr {$fails ? 1 : 0}]
