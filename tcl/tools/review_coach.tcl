@@ -433,7 +433,16 @@ proc ::reviewcoach::phaseNotable {moves phase} {
         # was already decided - which is how a phase could list four errors and
         # then tell the reader it may name none.
         if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
-            lappend out $m
+            # An error is listed only when its facts carry the alternative the
+            # line promises. A line reading "(blunder) (see [facts error …])"
+            # and nothing else names a mistake without explaining it - the same
+            # defect as the quiet move that had nothing to say about itself.
+            set better 0
+            catch {
+                if {[dict exists $m best_san] && [dict get $m best_san] ne ""} { set better 1 }
+                if {[dict exists $m best_uci] && [dict get $m best_uci] ne ""} { set better 1 }
+            }
+            if {$better} { lappend out $m }
         } elseif {[lsearch -exact {great brilliant} $cls] >= 0} {
             # A great move earns its place only when the facts can say what it
             # won: a bare "the queen moves from d1 to h5" is the same noise the

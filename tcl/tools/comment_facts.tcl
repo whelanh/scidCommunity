@@ -1112,13 +1112,19 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
     set cls [dict get $m classification]
     set line "move $mv, [dict get $d side]: $what"
 
-    set why [moveWhy $m]
-    if {$why ne ""} { append line ", and $why" }
-    # Only bad moves carry their severity. A good move does not need to be
-    # called "great" - the facts have to say what it achieved instead.
-    if {!$noclass && [lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
+    # Every listed move says what it is, in the one place that reads the same
+    # for every verdict: right after the move. A line that only recites the move
+    # and what it did - "move 13, White: the queen moves from d1 to h5, and it
+    # threatens the pawn on e5" - reads identically whether the move is being
+    # praised or condemned, and sits in a list whose neighbours are errors. The
+    # label is the reader's only way to tell which of those it is.
+    if {!$noclass && ([lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0
+            || [lsearch -exact {great brilliant} $cls] >= 0)} {
         append line " ($cls)"
     }
+
+    set why [moveWhy $m]
+    if {$why ne ""} { append line ", and $why" }
 
     if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
         set bs [expr {[dict exists $m best_san] ? [dict get $m best_san] : ""}]

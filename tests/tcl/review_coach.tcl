@@ -47,11 +47,21 @@ proc mv {ply side uci cls before after} {
 }
 
 set m [mv 1 white e2e4 good 20 20]
+# The fixture carries one great move with something to say for itself, and one
+# error that carries the alternative its phase line promises: a phase list that
+# names either kind must say what it is, and no fixture meant to prove that can
+# be made only of quiet moves.
+set bad [mv 9 white e2e4 inaccuracy 20 -40]
+dict set bad best_uci d2d4
+dict set bad best_san d4
 set moves {}
 for {set ply 1} {$ply <= 16} {incr ply} {
+    if {$ply == 9} { lappend moves $bad ; continue }
+    set cls good
+    set uci e2e4
+    if {$ply == 3} { set cls great ; set uci g1f3 }
     lappend moves [mv $ply [expr {$ply % 2 ? "white" : "black"}] \
-        e2e4 [expr {$ply == 9 ? "inaccuracy" : "good"}] 20 \
-        [expr {$ply == 9 ? -40 : 20}]]
+        $uci $cls 20 20]
 }
 
 puts "\nthe move facts"
@@ -231,22 +241,54 @@ foreach nm $secs {
         [expr {!($errs && $none)}] $body
 }
 
-# Every move the phase invites the reader to name carries something: a label, a
-# better move, or what the move achieved.
+# Every move the phase invites the reader to name states its verdict, and
+# carries the evidence that verdict needs: a bad move its severity, the better
+# move and the section holding its lines; a great move its label and what it
+# won. A line with neither - "move 13, White: the queen moves from d1 to h5,
+# and it threatens the pawn on e5" - reads as a bare recital and cannot be told
+# from a move the paragraph is praising, which is exactly how 13.Qh5 (a great
+# move) reached a real review looking like an error nobody had explained.
+proc phaseLineIsComplete {line} {
+    if {[regexp {\((?:inaccuracy|mistake|miss|blunder)\)\. Better was } $line]} {
+        return [regexp {\(see \[facts error [^]]+\]\)$} $line]
+    }
+    if {[regexp {\((?:great|brilliant)\), and it } $line]} {
+        return 1
+    }
+    return 0
+}
 set bare {}
 foreach nm $secs {
     if {![string match "facts phase *" $nm]} continue
     set body [docSection $doc $nm]
     foreach line [split $body "\n"] {
         if {![string match "  move *" $line]} continue
-        set useful [expr {[string match "*(inaccuracy)*" $line] \
-            || [string match "*(mistake)*" $line] || [string match "*(blunder)*" $line] \
-            || [string match "*Better was*" $line] || [string match "*, and it *" $line]}]
-        if {!$useful} { lappend bare $line }
+        if {![phaseLineIsComplete $line]} { lappend bare $line }
     }
 }
-check "every move a phase lists has something said about it" \
+check "every move a phase lists states its verdict and the evidence for it" \
     [expr {![llength $bare]}] $bare
+# ... and the fixture really does put a great move in front of it, so the check
+# is not passing by having nothing to look at.
+set greatLines {}
+foreach nm $secs {
+    if {![string match "facts phase *" $nm]} continue
+    foreach line [split [docSection $doc $nm] "\n"] {
+        if {[string match "  move *(great)*" $line]} { lappend greatLines $line }
+    }
+}
+check "the phase list names a great move, and labels it" \
+    [expr {[llength $greatLines] > 0}] $greatLines
+# A check that has only ever passed proves nothing: the two shapes that shipped
+# must be the shapes it rejects.
+check "a bare recital is not a complete line" \
+    [expr {![phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5, and it threatens the pawn on e5, lets White castle next move"]}]
+check "a great move without its label is not complete" \
+    [expr {![phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5, and it threatens the pawn on e5"]}]
+check "a labelled error without the section it points at is not complete" \
+    [expr {![phaseLineIsComplete "  move 9, Black: the pawn moves from d7 to d6 (blunder). Better was Na5: it threatens the bishop on c4"]}]
+check "and the line this commit writes passes" \
+    [phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5 (great), and it threatens the pawn on e5, threatens mate with 13.Qxf7#"]
 
 # A table the reader has to interpret has to say how to read it.
 set movesBody [docSection $doc "facts moves"]
