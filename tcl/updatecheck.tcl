@@ -520,7 +520,9 @@ proc ::appupdate::launchAndExit {installer} {
         # child's stdout in a pipe that the helper inherits and keeps open, so
         # exec blocks until the helper finishes -- but the helper waits for this
         # very process to exit first. A classic pipe-inheritance deadlock.
-        exec cmd.exe /c start "" /min $helper &
+        # The inner "cmd.exe /c" makes the helper's console exit when the script
+        # ends; "start" on a bare .cmd left an interactive prompt open.
+        exec cmd.exe /c start "" /min cmd.exe /c $helper &
     } err]} {
         # Helper could not be launched; fall back to launching the installer
         # directly (may fail if the running exe is still locked).
