@@ -213,6 +213,21 @@ proc ::stackedit::Draw {d} {
     return
 }
 
+# ::stackedit::Settled d
+#   How many steps of the working chain are the ones the set was replayed with.
+#   A count is read from the applied chain, so it belongs to a row only while the
+#   rows and the chain agree up to it.
+proc ::stackedit::Settled {d} {
+    set applied ""
+    catch { set applied [::searchsets::Chain $::stackedit::set_($d)] }
+    set working $::stackedit::stack_($d)
+    set total [llength $working]
+    if {[llength $applied] < $total} { set total [llength $applied] }
+    set n 0
+    while {$n < $total && [lindex $working $n] eq [lindex $applied $n]} { incr n }
+    return [::stack::Count [lrange $working 0 [expr {$n - 1}]]]
+}
+
 # ::stackedit::CountNext d leaf gen
 #   Counts what one step of the chain found and writes it on its row, then asks
 #   for the next: a dialog that waits for the whole chain to be counted is the
@@ -222,6 +237,9 @@ proc ::stackedit::CountNext {d leaf gen} {
     if {![info exists ::stackedit::gen_($d)] || $::stackedit::gen_($d) != $gen} { return }
     set items $::stackedit::leafItems_($d)
     if {$leaf > [llength $items]} { return }
+    # Steps past the first edit are not the steps the set ran: no number is the
+    # honest answer for them.
+    if {$leaf > [::stackedit::Settled $d]} { return }
     set id $::stackedit::set_($d)
     set n ""
     catch { set n [::merged::StepCount $id $leaf] }

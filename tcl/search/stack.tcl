@@ -901,7 +901,7 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
     set levels [lrange $old 0 [expr {$start - 1}]]
     foreach entry [lrange $old $start end] {
         if {[::stack::OwnsLevel $entry]} {
-            catch { sc_filter release $base [lindex $entry 1] }
+            catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
         }
     }
 
@@ -929,7 +929,7 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
             # Whatever ran is this set's, and a failed replay leaves nothing.
             foreach entry [lrange $::stack::st(levels) $start end] {
                 if {[::stack::OwnsLevel $entry]} {
-                    catch { sc_filter release $base [lindex $entry 1] }
+                    catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
                 }
             }
             set ::stack::st(levels) [lrange $old 0 [expr {$start - 1}]]
@@ -1068,7 +1068,8 @@ proc ::stack::ApplyEdits {setId newStack newTail {startArg ""} {store 1}} {
                 } else {
                     foreach entry [lrange $levels [expr {$newTotal + 1}] end] {
                         if {[::stack::OwnsLevel $entry]} {
-                            catch { sc_filter release $base [lindex $entry 1] }
+                            catch { ::searchsets::ReleaseLevel $setId $base \
+                                [lindex $entry 1] }
                         }
                     }
                     # A set with no steps keeps no levels: level 0 was the

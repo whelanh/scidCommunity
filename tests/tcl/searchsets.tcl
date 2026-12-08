@@ -109,14 +109,27 @@ checkEq "the new set is its own" [::searchsets::List] {set1 set2}
 checkEq "and points at the set it came from" \
     [dict get [::searchsets::Get $refined] parent] $id
 
+puts "\n== a refine copies the ground it rewinds to =="
+# The level the new chain starts from is a filter of its own, copied when the
+# set is made: the parent's chain can be edited afterwards and this one still
+# rewinds to what the parent held at the fork.
+set seedFilters [lmap e [::searchsets::Levels $refined 1] {
+    expr {[lindex $e 0] eq "own" ? [lindex $e 1] : [continue]}
+}]
+checkEq "the set holds one level of its own, the ground it starts from" \
+    [llength $seedFilters] 1
+check "and it is not the parent's result" \
+    [expr {[lindex $seedFilters 0] ne [lindex [::searchsets::Sources set1] 0 1]}] 1
+
 puts "\n== closing a set gives its filters back, once =="
 ::searchsets::Close $refined
 checkEq "the set is gone" [::searchsets::List] set1
-checkEq "its filter was released" $::released [list [list 1 $c]]
+checkEq "its filter and its copy were released" $::released \
+    [list [list 1 $c] [list 1 [lindex $seedFilters 0]]]
 checkEq "the set it refined still holds its own" \
     [llength [::searchsets::Sources set1]] 2
 ::searchsets::Close $refined
-checkEq "closing it twice releases nothing more" [llength $::released] 1
+checkEq "closing it twice releases nothing more" [llength $::released] 2
 
 puts "\n== a search starts from the set's filter in that database =="
 set ::search::target_(.w) [dict create kind set id set1 paths {/db/one.si5 /db/two.si5}]
@@ -133,7 +146,7 @@ checkEq "which is the database's own filter" [::search::srcFilter_ .v 1] dbfilte
 
 ::searchsets::Close set1
 checkEq "closing the last set leaves the list empty" [::searchsets::List] {}
-checkEq "and released both of its filters" [llength $::released] 3
+checkEq "and released both of its filters" [llength $::released] 4
 
 puts "\n== a set closed under a search window stops naming one =="
 # A window that still points at a closed set would search nothing at all: the
@@ -321,5 +334,21 @@ set ::released {}
 check "the parent's level filter is untouched" \
     [expr {[lsearch -exact $::released [list 1 f61]] < 0}] 1
 
+puts "\n== a count belongs to a database, not to the slot it was read in =="
+set m1 [::searchsets::Create \
+    [list [list 1 [sc_filter new 1]] [list 2 [sc_filter new 2]]] \
+    {/db/one.si5 /db/two.si5}]
+checkEq "a new set has no count until the replay reads one" \
+    [::searchsets::Count $m1 2] ""
+::searchsets::Recount $m1
+checkEq "both databases have a count once it has" [::searchsets::Count $m1 2] 42
+::searchsets::PruneSource $m1 2 0
+checkEq "the database that left took its count with it" [::searchsets::Count $m1 2] ""
+::searchsets::AddSource $m1 2 [sc_filter new 2]
+checkEq "and a database that joins is counted where it joins" \
+    [::searchsets::Count $m1 2] 42
+::searchsets::Close $m1
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]
+

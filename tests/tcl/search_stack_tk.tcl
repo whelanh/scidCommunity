@@ -275,6 +275,37 @@ foreach row [$tree children {}] {
 }
 checkEq "and no bracket is left with nothing in it" $brackets 0
 
+puts "\n== counts stop where the rows and the chain part company =="
+# A count is read from the chain the set was replayed with. While the dialog is
+# showing edits that have not been applied, the numbers can only be trusted up
+# to the first step that differs.
+set applied [::searchsets::Stack $setId]
+set ::stackedit::stack_($d) $applied
+checkEq "an untouched chain is settled all the way" \
+    [::stackedit::Settled $d] [::stack::Count $applied]
+set moved $::stackedit::stack_($d)
+set ::stackedit::stack_($d) [::stack::Move $moved {0} {} [expr {[llength $moved] - 1}]]
+checkEq "moving the first step settles nothing" [::stackedit::Settled $d] 0
+# Put it back: the chain is the applied one again.
+set ::stackedit::stack_($d) $applied
+checkEq "and the chain it was replayed with settles again" \
+    [::stackedit::Settled $d] [::stack::Count $applied]
+
+puts "\n== counts stop where the rows and the chain part company =="
+# A count is read from the chain the set was replayed with. While the dialog is
+# showing edits that have not been applied, the numbers can only be trusted up
+# to the first step that differs.
+set applied [::searchsets::Stack $setId]
+checkEq "an untouched chain is settled all the way" \
+    [::stackedit::Settled $d] [::stack::Count $applied]
+set moved $::stackedit::stack_($d)
+set ::stackedit::stack_($d) [::stack::Move $moved {0} {} [expr {[llength $moved] - 1}]]
+checkEq "moving the first step settles nothing" [::stackedit::Settled $d] 0
+# Put it back: the chain is the applied one again.
+set ::stackedit::stack_($d) $applied
+checkEq "and the chain it was replayed with settles again" \
+    [::stackedit::Settled $d] [::stack::Count $applied]
+
 puts "\n== the whole-chain region lists the tail, and it can be removed =="
 # The dialog works on its own copy of the tail; this is that copy.
 set ::stackedit::tail_($d) {invert {remove {{1 3}}}}

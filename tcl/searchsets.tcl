@@ -118,7 +118,25 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
             lassign $src base
             set mine [expr {[dict exists $levels $base] ? [dict get $levels $base] : [list [list db dbfilter]]}]
             if {$inherits} {
-                dict set levels $base [concat $mine [list [list set $parent]]]
+                # The parent's result is copied, not named: this set's chain is
+                # its own from here, and what it rewinds to must not move when
+                # the parent's chain is edited afterwards.
+                set seed ""
+                catch {
+                    set from ""
+                    foreach psrc [::searchsets::Sources $parent] {
+                        if {[lindex $psrc 0] == $base} { set from [lindex $psrc 1] }
+                    }
+                    if {$from ne ""} {
+                        set seed [sc_filter new $base]
+                        sc_filter copy $base $seed $from
+                    }
+                }
+                if {$seed ne ""} {
+                    dict set levels $base [concat $mine [list [list own $seed]]]
+                } else {
+                    dict set levels $base [concat $mine [list [list set $parent]]]
+                }
             } else {
                 dict set levels $base $mine
             }
@@ -539,6 +557,43 @@ proc ::searchsets::CloseChain {id} {
     }
 }
 
+# ::searchsets::ReleaseLevel owner base filter
+#   Gives a level filter back, after copying it for every set that reads it as
+#   a ref: a set refined from this one rewinds to the level this filter holds,
+#   and the pool hands the name to the next filter that asks for it.
+proc ::searchsets::ReleaseLevel {owner base filter} {
+    variable sets
+    if {$filter eq ""} { return }
+    foreach other [dict keys $sets] {
+        if {$other eq $owner} { continue }
+        set rec [dict get $sets $other]
+        if {![dict exists $rec levels] ||
+            ![dict exists [dict get $rec levels] $base]} { continue }
+        set out {}
+        set changed 0
+        foreach entry [dict get [dict get $rec levels] $base] {
+            if {[lindex $entry 0] eq "ref" && [lindex $entry 1] eq $owner &&
+                [lindex $entry 2] eq $filter} {
+                set copy ""
+                if {![catch {
+                    set copy [sc_filter new $base]
+                    sc_filter copy $base $copy $filter
+                }]} {
+                    lappend out [list own $copy]
+                    set changed 1
+                    continue
+                }
+                catch { sc_filter release $base $copy }
+                continue
+            }
+            lappend out $entry
+        }
+        if {$changed} { dict set sets $other levels $base $out }
+    }
+    catch { sc_filter release $base $filter }
+    return
+}
+
 # ::searchsets::DetachRefs id skipBases
 #   A set that closes takes its filters with it. A level entry that names one of
 #   them - {set id} - is replaced by a copy, so a set that refines this one can
@@ -632,6 +687,12 @@ proc ::searchsets::AddSource {id base filter} {
     }
     dict set sets $id sources $out
     catch { dict set sets $id ids $base [::dbselect::PathOf $base] }
+    # The number of games this database holds is read here, with the filter,
+    # rather than remembered from whatever used the slot before.
+    if {![catch {sc_filter count $base $filter} n]} {
+        if {![dict exists $sets $id counts]} { dict set sets $id counts [dict create] }
+        dict set sets $id counts $base $n
+    }
     # The selection the set was searched over travels with it: a later refinement
     # resolves the set from these paths, and a database that joined later is not
     # in the ones the search started from.
@@ -679,10 +740,13 @@ proc ::searchsets::PruneSource {id base {release 1}} {
     if {[dict exists $sets $id levels] && [dict exists [dict get $sets $id levels] $base]} {
         foreach entry [dict get [dict get $sets $id levels] $base] {
             if {[lindex $entry 0] eq "own" && $release} {
-                catch { sc_filter release $base [lindex $entry 1] }
+                ::searchsets::ReleaseLevel $id $base [lindex $entry 1]
             }
         }
         dict unset sets $id levels $base
+        # The count read for this database means nothing once the slot it was
+        # read in is handed to another database.
+        catch { dict unset sets $id counts $base }
     }
     dict set sets $id sources $out
     # The path this database was searched as leaves the selection with it, so a

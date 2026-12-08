@@ -401,6 +401,28 @@ check "and the fork still replays to the games A and B share" [countOf $child] 1
 checkTrue "it ran the chain to get there" [expr {[llength [searchedSteps]] >= 1}]
 ::searchsets::Close $child
 
+puts "\n== a fork rewinds to what it was given, whatever the parent does next =="
+# The level a fork starts from is its own copy. Editing the parent'"'"'s chain
+# afterwards must not move the ground under the fork.
+set pParent [makeSet $db [list [stepNode "" $SA]]]
+set pChild [sc_filter new $db]
+sc_filter copy $db $pChild dbfilter
+set fc [::searchsets::Create [list [list $db $pChild]] {} $pParent \
+    [list and $SB {} 0 0]]
+resetSearches
+::stack::ApplyEdits $fc [stackOf $fc] [::searchsets::Tail $fc] 1
+set beforeFork [countOf $fc]
+# The parent'"'"'s first step becomes another search entirely.
+::stack::ApplyEdits $pParent [list [stepNode "" $SC]] {} 1
+resetSearches
+::stack::ApplyEdits $fc [stackOf $fc] [::searchsets::Tail $fc] 1
+check "the fork still finds what it found before the parent was edited" \
+    [countOf $fc] $beforeFork
+check "and it replayed from its own ground, not the parent's new result" \
+    [expr {[countOf $fc] == [countOf $pParent] ? 0 : 1}] 1
+::searchsets::Close $fc
+::searchsets::Close $pParent
+
 puts "\n== a board step searches the position it records =="
 # A board search reads the position off the main window when it runs. A view
 # that replays the step later must find what the step found, so the position
