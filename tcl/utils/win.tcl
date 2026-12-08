@@ -449,8 +449,9 @@ proc ::docking::fillTabMenuImage_ {args} {
 	tb_tabmenuclose configure -height $h \
 		-width [expr {$closeW + $::docking::tabMenuGap + [image width $gear]}]
 	tb_tabmenuclose copy tb_close -to 0 0
+	# 1 px below centre: the gear's weight sits high in its box, unlike the X.
 	tb_tabmenuclose copy $gear -to [expr {$closeW + $::docking::tabMenuGap}] \
-		[expr {($h - [image height $gear]) / 2}]
+		[expr {($h - [image height $gear]) / 2 + 1}]
 }
 trace add variable ::_iconsLoaded write ::docking::fillTabMenuImage_
 
