@@ -1398,7 +1398,11 @@ proc ::facts::forMove {m} {
             } else {
                 set restText [numberedLine $nextPly $rest]
             }
-            lappend lines "the line after that better move runs $restText"
+            # The better move was not played. Said plainly, because a line
+            # labelled only "the line after that better move" was written about
+            # in the past tense - "it kept the position balanced" - as if the
+            # game had gone that way.
+            lappend lines "the better move was not played: the line it would have started runs $restText"
         }
     } elseif {[llength $line] > 1} {
         set sans [sanLine $fb $line]

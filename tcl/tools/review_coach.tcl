@@ -213,12 +213,50 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
     set reply [moveAt $moves [expr {$tply + 1}]]
     if {$reply ne ""} {
         lappend out "the punishment: [::facts::phaseMoveLine $reply]"
+        # The line the punishment starts, and whether it ends in mate. A summary
+        # told only about material reported "Black won a pawn" for a game that
+        # was lost to a mating attack: the pawn came three moves later, and the
+        # mate was the reason. The mate is a fact the reader can check on the
+        # scoresheet, like the material.
+        if {[dict exists $turn punish_pv]} {
+            set ppv [dict get $turn punish_pv]
+            if {[llength $ppv]} {
+                set tfa ""
+                catch {
+                    set tfa [::chessboard::toFen [::chessboard::makeMove \
+                        [::chessboard::fromFen [dict get $turn fen_before]] \
+                        [dict get $turn played]]]
+                }
+                if {$tfa ne ""} {
+                    if {[catch {
+                        set pline [::facts::lineText $tfa $ppv [expr {$tply + 1}]]
+                        set ends [::facts::mateAtEnd $tfa $ppv]
+                    }]} { set pline "" ; set ends 0 }
+                    if {$pline ne ""} {
+                        if {$ends} {
+                            lappend out "the line after the punishment runs $pline and it ends in checkmate"
+                        } else {
+                            lappend out "the line after the punishment runs $pline"
+                        }
+                    }
+                }
+            }
+        }
         if {[catch {
             set rpos [::chessboard::makeMove [::chessboard::fromFen [dict get $reply fen_before]] [dict get $reply played]]
             set tsq [dict get $td to]
             set hits [::facts::attackersOf $rpos [::chessboard::sqIndex $tsq] [::facts::other $tside]]
         }]} { set hits {} }
-        if {[llength $hits]} { lappend out "the punishment attacks the $tpiece on $tsq" }
+        # Only an attack that could be carried out counts: a pinned attacker
+        # threatens nothing, and a fact that calls the knight on d4 attacked by a
+        # knight that cannot move is a fact the model then repeats.
+        set legal {}
+        foreach a $hits {
+            set ok 0
+            catch { set ok [::facts::legalCapture $rpos [lindex $a 2] [::chessboard::sqIndex $tsq] [::facts::other $tside]] }
+            if {$ok} { lappend legal $a }
+        }
+        if {[llength $legal]} { lappend out "the punishment attacks the $tpiece on $tsq" }
         foreach pply [list [expr {$tply + 1}] [expr {$tply + 2}] [expr {$tply + 3}]] {
             set pm [moveAt $moves $pply]
             if {$pm eq ""} continue
@@ -356,6 +394,30 @@ proc ::reviewcoach::summaryFacts {moves game} {
     }
     if {$turn ne ""} { lappend lines "the game turned here: [::facts::phaseMoveLine $turn]" }
     foreach l [punishmentFacts $turn $moves] { lappend lines $l }
+
+    # The weaker side's costliest error, in one line: the LEVEL sentence names the
+    # one thing that would most have improved that side's play, and without a
+    # fact behind it the model filled the gap with the rule's own example
+    # ("checking that a piece is defended") in a game where nothing was hanging.
+    # "Costliest" is the swing in win chance where the game's own scores give
+    # it, and the centipawn loss where they do not (a move read from a file has
+    # no player's-eye pair): either way it is the error that did the most damage,
+    # not the first one the list happened to hold.
+    set weaker [expr {[dict get $w rating] >= [dict get $b rating] ? "black" : "white"}]
+    set worst ""
+    set worstCost -1.0
+    foreach m $bad {
+        if {[dict get $m side] ne $weaker} continue
+        set cost [_significance $m]
+        if {$cost <= 0.0} {
+            catch { set cost [expr {double([dict get $m cp_loss])}] }
+        }
+        if {$cost > $worstCost} { set worstCost $cost ; set worst $m }
+    }
+    if {$worst ne ""} {
+        set who [expr {$weaker eq "white" ? "White" : "Black"}]
+        lappend lines "the costliest error by $who: [::facts::phaseMoveLine $worst]"
+    }
 
     foreach {who lst} [list White $whiteCostly Black $blackCostly] {
         set picked {}
@@ -655,11 +717,12 @@ Rules:
 - Write about this move only, and use only the FACTS.
 - Never name a piece, square or move that is not in FACTS. FACTS lists every piece on the board: a piece it does not list is not there.
 - If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
-- Do not claim a piece is undefended, unattacked or safe unless a FACTS line says so.
+- Do not claim a piece is undefended, unattacked or safe unless a FACTS line says so. The same holds for what a move attacked: FACTS names the targets a move hits, and a move it does not say hit anything hit nothing.
 - Mention castling, en passant, repetition or the fifty-move rule only if FACTS mentions it.
 - Never mention FACTS, the facts, the analysis, the evaluation or the engine: the reader does not see any of them. Never write that a reason is missing, not given or not captured.
 - Write no digits: no scores, percentages, accuracy figures or move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
 - Name the better move and what it achieves, in FACTS' own words. If FACTS says nothing about what it achieves, name the move and stop. Never write that a machine preferred, liked or wanted a move.
+- The better move was not played. Write about it and its line as what would have happened - \"it would have kept the position level\" - never as something that happened, and never as though both moves were played.
 - Plain prose, two or three sentences: no list, no heading, no preamble, no markdown.
 "
 }
@@ -693,11 +756,13 @@ Rules:
 - Then say what changed it, one clause per event: what the move allowed or prevented, and what followed from it.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
+- A move FACTS calls better was not played: write about it as what would have happened, never as something that happened.
 - Describe a move only in FACTS' words: it moved from x to y, took the piece on z, gives check, threatens ..., protects ..., leaves .... Do not use chess-teacher adjectives (retreat, develop, passive, active, natural, aggressive) unless FACTS uses them, and never call a move a retreat because it went backwards.
 - If one side was already completely winning, say what the losing side was still playing for instead of listing small errors.
 - Never quote accuracy, centipawn, evaluation or ply figures, never give a percentage, and never compare the two sides' accuracy even in words. The reader sees the figures already.
 - If FACTS says there are no moves you may name, write about the phase as a whole and name no move.
 - Keep the sides distinct: never credit one side with the other's move.
+- FACTS lists every piece on the board and whether each side has castled. A piece it lists was not lost, and a side it lists as castled did not still have to castle: never tell a reader that a side lost something it still holds.
 - Three to five sentences of plain prose: no list, no heading, no preamble, no markdown.
 - End with one thing the side that fared worse should have done differently, stated in terms FACTS supports.
 "
@@ -719,12 +784,12 @@ Rules:
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - Never quote accuracy, Elo, centipawn, evaluation or percentage figures, and never count moves or errors.
 - Do not call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what it did or allowed.
-- When you name a better move, say what it achieves, in FACTS' own words. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, and never explain what is missing.
+- When you name a better move, say what it achieves, in FACTS' own words, and as what would have happened: it was not played. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, and never explain what is missing.
 - Never invent an opening name, never quote an ECO code, and never say a name is missing: the header carries the code.
 - Name the move FACTS marks \"the game turned here\" in your first sentence, and do not say that any other move turned the game.
 - If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
 - Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
-- What the error cost is the material FACTS states: the net material after the punishment if FACTS gives it, otherwise what the punishment took. State it in material terms (the exchange, a piece, a rook, a queen), never as a score. If FACTS calls the punishment a fork, the fork is how it happened.
+- What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the line after the punishment ends in checkmate, the mate is the cost: a game lost to a forced mate was not lost to the pawn the line happened to collect on the way, and material taken three moves later is not the reason the position was lost. If FACTS calls the punishment a fork, the fork is how it happened.
 - FACTS says which move decided the game. If you mention it, use that move number exactly. Errors after that point did not change the result: mention them at most as loose play in a lost position.
 - No list, no heading, no preamble, no markdown.
 "
@@ -737,8 +802,8 @@ Rules:
 # name them before describing them.
 proc ::reviewcoach::summaryAsk {} {
     return "[summaryLanguageDirective]Answer in exactly three lines, in this order, each beginning at the start of a line. All three are this one answer: SUMMARY:, LEVEL: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
-SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost in material, in FACTS' own terms: the net material if FACTS gives it, otherwise what the punishment took - \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". Never state material FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
-LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then name the one thing that would most have improved the weaker side's play in this game (for example, checking that a piece is defended before committing it). One game shows no habit and no pattern, so never use those words.
+SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost, in FACTS' own terms: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the line after the punishment ends in checkmate, say that the game was lost to the mate, not the material the line collected on the way. Never state material or a finish FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
+LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then name the one thing that would most have improved the weaker side's play in this game, taking it from the FACTS line \"the costliest error by\" that side: say what that error allowed, in FACTS' own words. Do not invent a habit, a pattern or a general lesson of your own; one game shows no habit and no pattern, so never use those words.
 OPENING: the opening's name as a player writes it, and nothing else - no judgement, no moves, no events. If FACTS gives no name, write exactly NONE and nothing else about it."
 }
 

@@ -113,6 +113,37 @@ foreach {lo hi word} {
 }
 checkEq "no rating, no words" [::reviewcoach::levelBand 0] ""
 
+# The LEVEL sentence names one thing that would have improved the weaker side's
+# play, and it must come from the facts rather than from the rule's own example:
+# the example was copied verbatim into a game where nothing was hanging.
+check "the game facts name the weaker side's costliest error" \
+    [expr {[string first "the costliest error by" $gf] >= 0}] $gf
+
+# A punishment that finishes the game says so. The summary used to be told only
+# about material, and reported "Black won a pawn" for a game lost to a mate that
+# came three moves earlier.
+puts "\nthe punishment that ends the game"
+
+set mateFen "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2"
+set blunder [dict create ply 3 side white played g2g4 classification blunder \
+    fen_before $mateFen fen_after $::startFen \
+    eval_before_white 20 eval_after_white -9000 \
+    eval_before_cp 20 eval_after_cp -9000 cp_loss 9000 \
+    player_before 20 player_after -9000 best_uci d2d4 best_san d4]
+# The reply after the blunder carries the mate; withPunish copies its line onto
+# the turn as punish_pv, which is what the summary reads.
+set mating [dict create ply 4 side black played d8h4 classification best \
+    fen_before $::startFen fen_after $::startFen \
+    eval_before_white -9000 eval_after_white -9000 \
+    best_pv {d8h4} best_uci d8h4]
+set game [dict create result 0-1 opening "Test"]
+set withP [::reviewcoach::withPunish [list $blunder $mating]]
+set mf [::reviewcoach::summaryFacts $withP [dict create result 0-1]]
+check "the punishment's line is in the summary facts" \
+    [expr {[string first "the line after the punishment runs" $mf] >= 0}] $mf
+check "and the mate it ends in is a fact the summary can state" \
+    [expr {[string first "and it ends in checkmate" $mf] >= 0}] $mf
+
 # The turning point is the error that began the collapse, not the later move
 # that crossed a threshold. The shape is a real game: the queen blunder leaves
 # Black on 13%, and a second error three moves later drops it under 10%.

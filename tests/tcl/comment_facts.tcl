@@ -312,8 +312,10 @@ check "the move played is credited with what it achieved" \
     [string match {*what the move played achieved: it takes the pressure off*} $alt]
 check "the engine's alternative names the mover and the difference" \
     [string match {*better was Nc3 - White's knight on b1 moves to c3: it also*} $alt]
+# The fact says the line was not played: a model reading only "the line after
+# that better move" wrote about it in the past tense.
 check "the engine's line is included, starting after the better move" \
-    [string match {*the line after that better move runs 5... e7e5 6. g1f3*} $alt]
+    [string match {*the better move was not played: the line it would have started runs 5... e7e5 6. g1f3*} $alt]
 check "the better move is not repeated in its own continuation" \
     [expr {![string match {*runs b1c3*} $alt]}]
 
@@ -523,7 +525,7 @@ set sanAlt [::facts::forMove [moveDict \
     {rnbqkb1r/ppp2ppp/5n2/3pp3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5} e4d5 \
     best_uci b1c3 best_san Nc3 best_pv {b1c3 e7e5 g1f3}]]
 check "the better move's line is SAN, numbered from the position after it" \
-    [string match {*the line after that better move runs 5... e5 6. Nf3*} $sanAlt] $sanAlt
+    [string match {*the line it would have started runs 5... e5 6. Nf3*} $sanAlt] $sanAlt
 check "and it does not open by repeating the better move" \
     [expr {![string match {*runs 7. Nc3*} $sanAlt]}]
 checkCall "no fact line carries a bare engine move once a converter exists" \
