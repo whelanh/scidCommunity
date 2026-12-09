@@ -8,7 +8,9 @@
 # engine preset assigned to the F2 shortcut (with that preset's own options and
 # depth/time limits) for its best move in every Your Turn game, appends that
 # move to the game in the open database and saves the game. "Send Moves" then
-# sends it, exactly as if the reader had played the move by hand.
+# sends it, exactly as if the reader had played the move by hand. A move
+# that repeats a position for the third time is commented "threefold
+# repetition" (#636).
 #
 # Both windows keep the same state under their own namespace (yourTurnGames,
 # gameData, gameToDbMap, statusText, dbMoves, parseSanTokens), so one routine
@@ -98,6 +100,28 @@ proc ::xfcceval::endState {dbGameNum} {
     }
     if {[info exists pushed]} { catch { sc_game pop } }
     return $state
+}
+
+# How many times the position after the move occurs in the database game,
+# counted as the PGN window's repetition notice counts it. The engine may be
+# searching one PV and does not see the game's moves, so a move that repeats a
+# position for the third time is flagged for the reader, not avoided. 0 if the
+# game cannot be read.
+proc ::xfcceval::repeats {dbGameNum move} {
+    set count 0
+    if {[catch {
+        sc_game push copy
+        set pushed 1
+        sc_game load $dbGameNum
+        sc_move end
+        if {![::ucifmt::sc_move_add $move]} {
+            set count [::pgn::getRepetitionCount]
+        }
+    }]} {
+        set count 0
+    }
+    if {[info exists pushed]} { catch { sc_game pop } }
+    return $count
 }
 
 # Do the DB game's moves equal the server's? Compared without check marks.
@@ -243,7 +267,9 @@ proc ::xfcceval::one {ns gid id limits base} {
     if {![::xfcceval::baseIs $base]} { return lost }
     set nowTokens [::${ns}::parseSanTokens [::${ns}::dbMoves $dbGameNum]]
     if {$nowTokens ne $dbTokens} { return skipped }
-    if {[::reviewprogress::commitMoves $dbGameNum [list $move]] eq ""} {
+    set note ""
+    if {[::xfcceval::repeats $dbGameNum $move] >= 3} { set note "threefold repetition" }
+    if {[::reviewprogress::commitMoves $dbGameNum [list $move] $note] eq ""} {
         return done
     }
     return failed

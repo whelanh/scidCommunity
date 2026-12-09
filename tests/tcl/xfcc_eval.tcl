@@ -43,7 +43,7 @@ proc sc_game {sub args} {
     switch $sub {
         variant { return [expr {[info exists ::variants($::loaded)] ? $::variants($::loaded) : 0}] }
         push { incr ::depth ; return }
-        pop { incr ::depth -1 ; return }
+        pop { incr ::depth -1 ; set ::loaded "" ; set ::atEnd 0 ; return }
         load { if {!$::depth} { set ::clobbered 1 } ; set ::loaded [lindex $args 0] ; set ::atEnd 0 ; return }
     }
 }
@@ -84,7 +84,15 @@ proc ::engine::send {id what {data {}}} {
 }
 namespace eval ::reviewprogress {}
 set ::commits {}
-proc ::reviewprogress::commitMoves {g moves {note ""}} { lappend ::commits [list $g $moves] ; return "" }
+# A commit with a note is logged with it, so the plain cases read as before.
+proc ::reviewprogress::commitMoves {g moves {note ""}} {
+    lappend ::commits [expr {$note eq "" ? [list $g $moves] : [list $g $moves $note]}] ; return ""
+}
+# The move is added to the borrowed game, then the PGN window's count is asked.
+namespace eval ::ucifmt {}
+proc ::ucifmt::sc_move_add {m} { if {!$::depth} { set ::clobbered 1 } ; return 0 }
+namespace eval ::pgn {}
+proc ::pgn::getRepetitionCount {} { expr {$::atEnd && [info exists ::reps($::loaded)] ? $::reps($::loaded) : 1} }
 # the window namespace
 namespace eval ::lss {
     variable games {x} yourTurnGames {1 2 3 4 5} statusText ""
@@ -136,6 +144,14 @@ set ::commits {} ; set ::newgames {}
 ::xfcceval::run lss LSS .lss
 checkEq "chess960 sent for game 40" [lindex $::newgames 1] {analysis post_pv post_wdl 1}
 unset ::variants(40)
+
+puts "-- a move that repeats a position for the third time is commented"
+set ::commits {}
+set ::reps(10) 3 ; set ::reps(40) 2
+::xfcceval::run lss LSS .lss
+checkEq "threefold flagged, twofold not" $::commits {{10 a2a3 {threefold repetition}} {40 g1f3}}
+check "the reader's game is never replaced" [expr {![info exists ::clobbered] && $::depth == 0}]
+unset ::reps(10) ::reps(40)
 
 puts "-- an error in one game does not wedge the pass"
 set ::commits {}
