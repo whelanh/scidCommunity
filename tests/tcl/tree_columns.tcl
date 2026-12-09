@@ -348,5 +348,32 @@ foreach {label raw} [list \
     checkEq "$label: returned as given" $out $raw
 }
 
+# ------------------------------------------------------------ mask columns --
+# tb_empty fills the marker columns of a row without a marker: it has to let
+# the tree's background through, at the size of the theme's ::icon::tb_empty.
+puts "\nmask marker columns"
+set fh [open [file join $root img buttons tb_empty.gif] rb]
+set gif [read $fh]
+close $fh
+binary scan $gif @6ss width height
+checkEq "tb_empty.gif is 16x16" [list $width $height] {16 16}
+# The graphic control extension (21 f9 04) with its transparent flag set.
+set at [string first "\x21\xf9\x04" $gif]
+set flags 0
+if {$at >= 0} { binary scan $gif @[expr {$at + 3}]c flags }
+check "tb_empty.gif has a transparent colour" [expr {$flags & 1}]
+
+# The "white" every move gets by default paints nothing; a marker the user
+# picked, "White" included, is painted.
+checkEq "the default mask colour has no background" \
+    [::tree::mask::shownColor $::tree::mask::defaultColor] ""
+foreach color {White green} {
+    checkEq "the $color marker keeps its background" \
+        [::tree::mask::shownColor $color] $color
+}
+# displayLines needs Tk: check that both its colour cells go through shownColor.
+checkEq "both colour cells use shownColor" \
+    [regexp -all {\-background \[::tree::mask::shownColor} [info body ::tree::displayLines]] 2
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

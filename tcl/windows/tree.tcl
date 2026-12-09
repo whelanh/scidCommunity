@@ -916,7 +916,7 @@ proc ::tree::displayLines { baseNumber moves } {
     }
   }
 
-  # Pick the best empty spacer image (transparent if available, opaque GIF fallback)
+  # Pick the best empty spacer image (the theme's icon if loaded, else the GIF)
   set autoNagImg "tb_empty"
   if { [lsearch [image names] "::icon::tb_empty"] != -1 } { set autoNagImg "::icon::tb_empty" }
 
@@ -957,7 +957,7 @@ proc ::tree::displayLines { baseNumber moves } {
           $w.f.tl image create end -image $img -align center
         }
         # color tag
-        $w.f.tl tag configure color$i -background [::tree::mask::getColor $move]
+        $w.f.tl tag configure color$i -background [::tree::mask::shownColor [::tree::mask::getColor $move]]
         $w.f.tl insert end "  " color$i
         # NAG tag
         $w.f.tl insert end [::tree::mask::getNag $move]
@@ -1067,7 +1067,7 @@ proc ::tree::displayLines { baseNumber moves } {
       }
 
       # color tag
-      $w.f.tl tag configure color$idx -background [lindex $m 2]
+      $w.f.tl tag configure color$idx -background [::tree::mask::shownColor [lindex $m 2]]
       $w.f.tl insert end "  " color$idx
       # NAG tag
       $w.f.tl insert end [::tree::mask::getNag [lindex $m 0]]
@@ -1972,6 +1972,18 @@ proc ::tree::mask::getColor { move {fen ""}} {
   set col [ lindex $moves $idxm 2 ]
 
   return $col
+}
+################################################################################
+#
+################################################################################
+################################################################################
+# The background of a move's colour cell: none for the "white" every move gets
+# by default, so the cell takes the tree's own background in any theme. The
+# "White" colour marker (capital W, from the context menu) stays white.
+################################################################################
+proc ::tree::mask::shownColor { color } {
+  if {$color eq $::tree::mask::defaultColor} { return "" }
+  return $color
 }
 ################################################################################
 #
