@@ -1599,12 +1599,17 @@ proc ::review::lineEval {cp} {
 proc ::review::refreshVariation {n engine eval_cp} {
     if {$eval_cp eq ""} { return }
     if {[catch { sc_var enter $n }]} { return }
-    set old [sc_pos getComment]
-    if {($engine ne "" && [string first $engine $old] >= 0) ||
-            [string first "\[%eval" $old] >= 0} {
-        markVariation $engine $eval_cp
+    # The callers swallow a failed refresh and go on to insert the next line,
+    # so the cursor leaves the variation whatever happens inside it.
+    try {
+        set old [sc_pos getComment]
+        if {($engine ne "" && [string first $engine $old] >= 0) ||
+                [string first "\[%eval" $old] >= 0} {
+            markVariation $engine $eval_cp
+        }
+    } finally {
+        sc_var exit
     }
-    sc_var exit
 }
 
 # What a whole-game review records: the engine, and the provider/model when the
