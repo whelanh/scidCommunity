@@ -116,8 +116,17 @@ checkEq "no rating, no words" [::reviewcoach::levelBand 0] ""
 # The LEVEL sentence names one thing that would have improved the weaker side's
 # play, and it must come from the facts rather than from the rule's own example:
 # the example was copied verbatim into a game where nothing was hanging.
-check "the game facts name the weaker side's costliest error" \
-    [expr {[string first "the costliest error by" $gf] >= 0}] $gf
+# The LEVEL sentence generalises about the weaker side's errors, so the facts
+# have to show more than one: a single "costliest error" fact turned the answer
+# into a recitation of that move, which the scoresheet already annotates.
+check "the game facts list the weaker side's errors" \
+    [expr {[string first "the errors by White" $gf] >= 0}] $gf
+check "each with the opponent's answer, named once in the heading" \
+    [expr {[string first "each with Black's answer:" $gf] >= 0}] $gf
+check "and every listed error carries its answer" \
+    [expr {[string first "answered:" $gf] >= 0}] $gf
+check "and no single error is labelled the costliest" \
+    [expr {[string first "costliest error" $gf] < 0}] $gf
 
 # A punishment that finishes the game says so. The summary used to be told only
 # about material, and reported "Black won a pawn" for a game lost to a mate that
@@ -171,6 +180,15 @@ set turn [::reviewcoach::turningMove $story]
 checkEq "the turning move is the blunder that started the collapse" \
     [dict get $turn ply] 33
 checkEq "and it is the loser's move" [dict get $turn side] black
+
+# "the only event was ..." reached a scoresheet: the rule that produced it called
+# a change an event, and the model used the word at the reader.
+check "the phase rules do not call a change an event" \
+    [expr {[string first "one clause per event" [::reviewcoach::phaseRules]] < 0}]
+check "and forbid the word at the reader" \
+    [expr {[string first {do not call a move or a stretch of play an "event"} \
+        [string tolower [::reviewcoach::phaseRules]]] >= 0}] \
+    [::reviewcoach::phaseRules]
 
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \

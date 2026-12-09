@@ -299,6 +299,27 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
     return $out
 }
 
+# One error in the short form the summary's list uses: the move, and the reply
+# that punished it. Two halves, both from the board, so the model can see what a
+# run of errors has in common without being handed a verdict about it.
+proc ::reviewcoach::_errorLine {moves m} {
+    set line ""
+    if {[catch {
+        set d [::facts::describeMove [dict get $m fen_before] [dict get $m played]]
+        set line "move [expr {([dict get $m ply] + 1) / 2}], [dict get $d side]: [::facts::movePhrase $d]"
+    }]} { return "" }
+    # The answer's side is named once, in the list's own heading: repeating it on
+    # every line is where "answered by White's the pawn moves ..." came from.
+    set reply [moveAt $moves [expr {[dict get $m ply] + 1}]]
+    if {$reply ne ""} {
+        catch {
+            set r [::facts::describeMove [dict get $reply fen_before] [dict get $reply played]]
+            append line " - answered: [::facts::movePhrase $r]"
+        }
+    }
+    return $line
+}
+
 # Everything a move prompt may say about one move.
 proc ::reviewcoach::moveFacts {m} {
     set lines {}
@@ -395,28 +416,25 @@ proc ::reviewcoach::summaryFacts {moves game} {
     if {$turn ne ""} { lappend lines "the game turned here: [::facts::phaseMoveLine $turn]" }
     foreach l [punishmentFacts $turn $moves] { lappend lines $l }
 
-    # The weaker side's costliest error, in one line: the LEVEL sentence names the
-    # one thing that would most have improved that side's play, and without a
-    # fact behind it the model filled the gap with the rule's own example
-    # ("checking that a piece is defended") in a game where nothing was hanging.
-    # "Costliest" is the swing in win chance where the game's own scores give
-    # it, and the centipawn loss where they do not (a move read from a file has
-    # no player's-eye pair): either way it is the error that did the most damage,
-    # not the first one the list happened to hold.
+    # The weaker side's errors, each with what answered it. The LEVEL sentence is
+    # a generalisation about what those errors had in common, so the facts have
+    # to show more than one of them: with a single "costliest error" fact the
+    # answer became a recitation of that move, which the scoresheet already
+    # annotates, instead of a statement about the sort of mistake repeated.
+    # Ordered by the damage each did, so the most common kind is the one the
+    # model has most evidence for.
     set weaker [expr {[dict get $w rating] >= [dict get $b rating] ? "black" : "white"}]
-    set worst ""
-    set worstCost -1.0
-    foreach m $bad {
+    set theirs {}
+    foreach m [_bySignificance $bad 6] {
         if {[dict get $m side] ne $weaker} continue
-        set cost [_significance $m]
-        if {$cost <= 0.0} {
-            catch { set cost [expr {double([dict get $m cp_loss])}] }
-        }
-        if {$cost > $worstCost} { set worstCost $cost ; set worst $m }
+        lappend theirs [_errorLine $moves $m]
+        if {[llength $theirs] >= 4} break
     }
-    if {$worst ne ""} {
+    if {[llength $theirs]} {
         set who [expr {$weaker eq "white" ? "White" : "Black"}]
-        lappend lines "the costliest error by $who: [::facts::phaseMoveLine $worst]"
+        set them [expr {$weaker eq "white" ? "Black" : "White"}]
+        lappend lines "the errors by $who, each with $them's answer:"
+        foreach t $theirs { lappend lines "  $t" }
     }
 
     foreach {who lst} [list White $whiteCostly Black $blackCostly] {
@@ -753,7 +771,7 @@ Rules:
 - Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - Open with one sentence on the state of the phase: who stood better when it began, and whether that changed by its end.
-- Then say what changed it, one clause per event: what the move allowed or prevented, and what followed from it.
+- Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
 - A move FACTS calls better was not played: write about it as what would have happened, never as something that happened.
@@ -803,7 +821,7 @@ Rules:
 proc ::reviewcoach::summaryAsk {} {
     return "[summaryLanguageDirective]Answer in exactly three lines, in this order, each beginning at the start of a line. All three are this one answer: SUMMARY:, LEVEL: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
 SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost, in FACTS' own terms: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the line after the punishment ends in checkmate, say that the game was lost to the mate, not the material the line collected on the way. Never state material or a finish FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
-LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then name the one thing that would most have improved the weaker side's play in this game, taking it from the FACTS line \"the costliest error by\" that side: say what that error allowed, in FACTS' own words. Do not invent a habit, a pattern or a general lesson of your own; one game shows no habit and no pattern, so never use those words.
+LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then say, in one general statement, what most of the weaker side's errors had in common, from the FACTS list of that side's errors and what answered each: the kind of mistake that came up more than once, and what correcting it would have changed. Do not name or recite a single error - each one is already annotated on the scoresheet - and do not use the words habit or pattern: one game shows neither.
 OPENING: the opening's name as a player writes it, and nothing else - no judgement, no moves, no events. If FACTS gives no name, write exactly NONE and nothing else about it."
 }
 
