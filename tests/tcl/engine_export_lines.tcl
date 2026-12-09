@@ -47,7 +47,8 @@ proc lift {name} {
     eval $text
 }
 foreach p {getMoves exportMoves exportLines markEngineLine rowEval branchUCI
-           dropDuplicateVar walkInto refreshMark firstPvLine} {
+           dropDuplicateVar walkInto refreshMark firstPvLine linesAsComment
+           copyLinesToComment} {
     lift $p
 }
 proc ::undoFeature {args} {}
@@ -212,6 +213,38 @@ sc_move pgn $loc
 ::enginewin::exportMoves .pv 1.end
 checkEq "and a second click does not copy it as a variation" [body] {1.e4 e5 2.Nf3 Nc6 *}
 checkEq "it walks to its end instead" [sc_pos location] 4
+
+puts "right-click: the lines into the comment"
+
+sc_game new
+sc_move addSan {e4 e5 Nf3}
+sc_move ply 2
+set ::enginewin::m_(scoreside,1) white
+set ::enginewin::pv_(btm,1) 0
+set ::enginewin::pv_(pos,1) "position startpos moves e2e4 e7e5"
+setRows {
+    {24/31 +0.85 2.Nc3 {Nf6 3.Bc4}}
+    {24/30 +M3 2.Bc4 Nf6}
+}
+check "a right-click on the searched position copies" [::enginewin::copyLinesToComment 1 .pv]
+checkEq "one row per line, with depth and score" [sc_pos getComment] \
+    "(d24) +0.85: 2.Nc3 Nf6 3.Bc4\n(d24) #3: 2.Bc4 Nf6"
+sc_pos setComment "my note"
+::enginewin::copyLinesToComment 1 .pv
+checkEq "a comment already there is kept, the lines follow it" [sc_pos getComment] \
+    "my note\n(d24) +0.85: 2.Nc3 Nf6 3.Bc4\n(d24) #3: 2.Bc4 Nf6"
+# History below the live block (no header tag) is not copied.
+.pv insert end "\n20\t+0.50\t2.d4 d5"
+sc_pos setComment ""
+::enginewin::copyLinesToComment 1 .pv
+checkEq "only the newest block is copied" [llength [split [sc_pos getComment] "\n"]] 2
+set before [sc_pos getComment]
+sc_move ply 3
+sc_pos setComment ""
+check "on another position nothing is copied" \
+    [expr {![::enginewin::copyLinesToComment 1 .pv] && [sc_pos getComment] eq ""}]
+sc_move ply 2
+checkEq "and the searched move's comment is untouched" [sc_pos getComment] $before
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
