@@ -968,6 +968,11 @@ proc ::enginewin::createDisplayFrame {id display} {
         %W tag remove markmove 1.0 end
         destroy .enginewinBoard
     }
+    # Right-click anywhere in the pane: the lines go into the move's comment.
+    # On macOS (aqua) the right button is button 2.
+    set rightButton [expr {[tk windowingsystem] eq "aqua" ? 2 : 3}]
+    bind $pv_lines <ButtonRelease-$rightButton> \
+        [list ::enginewin::copyLinesToComment $id %W]
 }
 
 # Creates $w.stored_eval, where stored evaluation results are shown.
@@ -2852,6 +2857,49 @@ proc ::enginewin::exportLines {id w} {
         incr i_line
     }
     ::notify::PosChanged pgnonly
+}
+
+# The live block's lines as comment text, one row per line:
+# "(d24) +0.85: 2.Nc3 Nf6 3.Bc4". The score is White's view, as in [%eval].
+# "" when the window shows no line.
+proc ::enginewin::linesAsComment {w} {
+    set i_line [::enginewin::firstPvLine $w]
+    if {$i_line eq ""} { return "" }
+    set rows {}
+    while {![catch {::enginewin::getMoves $w $i_line.end} line]} {
+        lassign [$w tag nextrange header "$i_line.end linestart"] is_latest
+        if {$is_latest eq ""} { break }
+        lassign [split [::enginewin::rowEval $w $i_line] ,] score depth
+        set prefix ""
+        if {$depth ne ""} { append prefix "(d$depth) " }
+        if {$score ne ""} { append prefix "$score: " }
+        # PGN comments are brace-delimited.
+        lappend rows [string map {"{" "(" "}" ")"} "$prefix[string trim $line]"]
+        incr i_line
+    }
+    return [join $rows "\n"]
+}
+
+# Right-click in the PV pane: add the live block's lines to the current move's
+# comment, after any comment already there. Only when the board is on the
+# position the lines were searched from: after the reader moves on, the lines
+# belong to another move and nothing is copied.
+proc ::enginewin::copyLinesToComment {id w} {
+    if {[info exists ::finishgame::active] && $::finishgame::active} { return false }
+    if {![info exists ::enginewin::pv_(pos,$id)] || $::enginewin::pv_(pos,$id) eq ""} {
+        return false
+    }
+    if {[catch {lindex [sc_pos board $::enginewin::pv_(pos,$id) ""] 0} searched]
+            || $searched ne [sc_pos board]} {
+        return false
+    }
+    set text [::enginewin::linesAsComment $w]
+    if {$text eq ""} { return false }
+    set old [string trimright [sc_pos getComment]]
+    ::undoFeature save
+    sc_pos setComment [expr {$old eq "" ? $text : "$old\n$text"}]
+    ::notify::PosChanged pgnonly
+    return true
 }
 
 # Add the live block's best line to the game. The line is found through the
