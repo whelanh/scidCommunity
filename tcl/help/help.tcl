@@ -250,6 +250,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <h3>S</h3>
   <ul>
   <li><a Searches Filter>Search filter</a></li>
+  <li><a Searches StackStrip>Stack above a view's games</a></li>
   <li><a Menus Search>Search menu</a></li>
   <li><a Searches>Searches</a></li>
   <li><a Sorting>Sorting a database</a></li>
@@ -804,7 +805,7 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   a PNG image with coordinates. The arrows and coloured squares stored in the
   position's comment are drawn too while
   <menu>Show Colored Squares and Arrows</menu> is on, and so are, when checked
-  in Preferences &gt; Moves, the last-move arrow,
+  in Preferences, Moves, the last-move arrow,
   the annotation symbol (!, ?) and evaluation symbol (+-, =, ...) badges and,
   at the end of a game, the result beside the kings. The filename is numbered
   automatically (position-1.png, position-2.png, ...).</li>
@@ -849,6 +850,10 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>Dock Windows</menu>: Toggles window docking.</li>
   <li><menu>Save Layout</menu>: Saves the current window layout.</li>
   <li><menu>Restore Layout</menu>: Restores a saved window layout.</li>
+  <li><menu>Reset Window Geometry</menu>: Forgets the saved position and size
+  of every window and puts the open ones back to the size their contents need.
+  Use it if a window has ended up with controls you cannot reach; sizes saved
+  by an older version of scidCommunity are refreshed on first use anyway.</li>
   <br>
   <li><menu>Save Options</menu>: Saves the current options to the
   file "<b>options.dat</b>" in the "<b>config</b>" subdirectory of the
@@ -1005,7 +1010,7 @@ set helpText(Moves) {<h1>Entering chess moves</h1>
   you want to skip a move for one side. You can enter a null move with the
   mouse by capturing one king with the other king, with the keyboard by
   typing "<b>--</b>" (that is, pressing the minus key twice), or by pressing
-  <b>Ctrl+Alt+0</b> (<menu>Edit</menu> &gt; <menu>Null Move</menu>).
+  <b>Ctrl+Alt+0</b> (<menu>Edit</menu>, <menu>Null Move</menu>).
   </p>
   
   <h3><name Informant>Entering common annotation symbols</h3>
@@ -1062,7 +1067,7 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   A fifth way, for patterns the four above cannot express, is the
   <a CQL><b>Chess Query Language (CQL)</b></a>: build a query from its
   ready-made blocks, or type the position or move to look for, in the CQL
-  window (<b>Search &gt; CQL...</b>).
+  window (<b>Search, CQL...</b>).
   </p>
   <p>
   In addition to these, there is also an automatic search mode called the
@@ -1079,6 +1084,14 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   With each type of search, you can choose to restrict the existing
   filter, add to it, or ignore it and search the whole database.
   This choice permits complex searches to be built up incrementally.
+  </p>
+  <p>
+  Each search window also has a <b>¬ Invert</b> box beside those three
+  choices: it turns the search about to run into the games it does not match,
+  for whichever of the window's search buttons runs it, and clears itself as
+  the search starts so a search after it is not inverted by a box left ticked.
+  In a <a Searches StackStrip>view</a>, the searches you keep and the games you
+  take out are shown together above the games.
   </p>
   <p>
   You can also copy all games in the filter of one database to another,
@@ -1122,7 +1135,7 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
 
   <h3><name MergedGameList>One list per view</name></h3>
   <p>
-  <b>Windows &gt; Merged game list</b> opens a list over the databases your last
+  <b>Windows, Merged game list</b> opens a list over the databases your last
   search used. Each database keeps its own filter, and the list is one ordered
   view of them: rows carry the database they come from, and opening a game loads
   it from that database, not from whichever one happens to be current. Clicking
@@ -1165,10 +1178,81 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   A search that runs on more than one database shows its result here instead of
   opening a game list for each of them. That is the default; turning off
-  <b>Windows &gt; One list by default</b> gets a game list per database again.
+  <b>Windows, One list by default</b> gets a game list per database again.
   Right-clicking a row offers loading it, copying the selected games as PGN to
   the clipboard, exporting them to a file, and deleting or undeleting them - each
   in the database that row came from, never in whichever database is current.
+  </p>
+
+  <h3><name StackStrip>The stack above a view's games</name></h3>
+  <p>
+  One row sits over the games: the view's <b>Databases</b> button, the chain
+  that made the result, and <b>Edit stack...</b> at the right.
+  </p>
+  <p>
+  <img help_stack-strip>
+  </p>
+  <p>
+  The chain is drawn as the searches that built it. A search joins the ones
+  before it with <b>AND</b> - the result keeps the games both find - or with
+  <b>OR</b> - the result keeps the games either finds. The third choice in a
+  search window, <b>IGNORE</b>, ignores the filter the search started from: it
+  begins a new one, so the step it makes starts a chain. Brackets around a
+  group are drawn as brackets.
+  </p>
+  <p>
+  Every search carries a <b>¬</b> at its left: faint while the search finds what
+  it looks for, solid once the step is inverted and takes the games it does not
+  find. One click on the mark inverts that step and leaves the others alone:
+  the chain runs again from there, and the view shows the whole chain again. A
+  count beside the search says how many games it left. The rest of the chip is
+  the chain's own control panel: a click walks the view to that step, the
+  <b>×</b> takes the step out, and a click on an operator turns the search
+  after it from AND to OR and back.
+  </p>
+  <p>
+  Games taken out of the result by hand are a step of the chain as well, drawn
+  as <b>⊖ n games</b>. Its sign is a mark, not a control - a removal has
+  nothing to invert - and the games it names stay out.
+  </p>
+  <p>
+  A chain longer than the row shows the searches that fit, with an
+  <b>… n earlier</b> count in front of them; the count opens the chain, because
+  a search the row had to leave out has no controls left on it.
+  </p>
+  <p>
+  <img help_edit-stack>
+  </p>
+  <p>
+  The dialog lists the chain, and the two columns beside the rows are controls
+  of their own: a click on <b>AND/OR</b> turns that operator over, and a click
+  on <b>¬</b> inverts that search. A search is selected with a click, and then
+  <b>Operator</b> gives the selection its AND or OR, <b>¬ Match inverted</b>
+  turns its own match around, <b>Remove</b> or the Delete key takes it out, and
+  the arrows move it a place up or down among the searches it stands with -
+  which is what dragging it does. Select two searches next to each other and
+  press <b>Group</b> to put brackets around them, or <b>Ungroup</b> to take the
+  brackets off. <b>Evaluates as</b> shows the chain as one expression, then what
+  pressing <b>Apply and re-run</b> would search again: the last search alone
+  costs nothing to remove, and any other change re-runs from the point that
+  changed.
+  </p>
+  <p>
+  <b>Negate stack</b>, under the expression, turns the whole chain around:
+  every search step is inverted and the joins are swapped, so a chain that kept
+  the games matching all of its searches keeps the games that fail one of
+  them - what the stack left out. It reaches inside brackets as well as
+  outside, and the expression shows the result before anything is applied.
+  <b>Games you removed stay removed</b>: you took them out one at a time, not
+  by a search. Pressing <b>Negate stack</b> again puts the chain back as it was.
+  </p>
+  <p>
+  A search window sets the same inversion for the search about to run: the
+  <b>¬ Invert</b> box beside <b>AND</b>, <b>OR</b> and <b>IGNORE</b> inverts
+  that search, whichever of the two search buttons runs it, and it clears
+  itself as the search starts so the one after it is upright again. The
+  operators and that box are described under
+  <a Searches Filter>the search filter</a>.
   </p>
 
   <h3><name AllDatabases>Choosing the databases to search</name></h3>
@@ -2912,14 +2996,14 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
     mistake and blunder, so a printed or HTML game shows the position the error
     was played in; 0 writes none.</li>
   <li><b>Find opening errors</b>: when on, the pass appends the
-    <b>opBlunder &lt;move&gt; (&lt;side&gt;)</b> entry to the game's Annotator
+    <b>opBlunder <lt>move<gt> (<lt>side<gt>)</b> entry to the game's Annotator
     tag at the move where the opening book ended, if that move is inside
     <b>Opening moves</b>.</li>
   <li><b>Opening moves</b>: the window the opening finder measures, 10 to 20
     moves from the book end; 12 by default.</li>
   <li><b>Mark tactical exercises</b>: when on, a move the review marks as a
     mistake or blunder can also flag the game <b>T</b> and write the
-    <b>****D&lt;difficulty&gt; &lt;before&gt;-&gt;&lt;after&gt;</b> comment.
+    <b>****D<lt>difficulty<gt> <lt>before<gt>-<gt><lt>after<gt></b> comment.
     Off by default.</li>
   <li><b>Coach prose</b>: asks the configured model for a sentence on each
     judged move.</li>
@@ -6106,7 +6190,7 @@ set helpText(Presentation) {<h1>The Presentation Board window</h1>
   This is a board-only window that follows the main board. It is meant for
   showing a game to an audience while the notation, the engine window and the
   database stay on the presenter's screen. Open it with
-  <menu>Windows</menu> &gt; <menu>Presentation Board</menu>, or with
+  <menu>Windows</menu>, <menu>Presentation Board</menu>, or with
   <b>Ctrl+Shift+W</b>.
   </p>
 
@@ -6161,7 +6245,7 @@ set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
   <p>
   The Chess Query Language (CQL) describes a board pattern or a move and finds
   the games in which it occurs. Where the other searches ask you to fill in a
-  form, a CQL query is text: choose <b>Search &gt; CQL...</b>, build the query
+  form, a CQL query is text: choose <b>Search, CQL...</b>, build the query
   from the blocks or type it in the box, and press <b>Ctrl+Enter</b> (or click
   Search). The games the query matches become the filter the game list shows.
   </p>

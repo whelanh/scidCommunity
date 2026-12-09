@@ -9,13 +9,15 @@ namespace eval ::search::filter {}
 set searchType 0
 
 # Per-window search state. dbase_ and filter_ are the database and filter the
-# window applies its result to; filterOp_ is how the result combines with it.
+# window applies its result to; filterOp_ is how the result combines with it,
+# and invert_ whether the search about to run is complemented.
 # The remaining arrays name the widgets a run drives, so the window builders
 # and the run helper agree on them without passing paths around.
 array set ::search::dbase_ {}
 array set ::search::target_ {}
 array set ::search::filter_ {}
 array set ::search::filterOp_ {}
+array set ::search::invert_ {}
 array set ::search::labelWidget_ {}
 array set ::search::barWidget_ {}
 array set ::search::barWidth_ {}
@@ -54,7 +56,7 @@ proc ::search::filter::resetAll {} {
 #   Without it the arrays keep an entry for a window that no longer exists, and
 #   the next ::notify::DatabaseModified calls ::search::refresh_ on it.
 proc ::search::forget_ {w} {
-  foreach arr {dbase_ target_ filter_ filterOp_ labelWidget_ barWidget_ barWidth_ \
+  foreach arr {dbase_ target_ filter_ filterOp_ invert_ labelWidget_ barWidget_ barWidth_ \
       stopWidget_ hideWidgets_ atRest_ describe_ error_ errorCode_} {
     set name [format "::search::%s" $arr]
     if {[array exists $name]} {
@@ -82,11 +84,28 @@ proc ::search::addTargetFrame {w args} {
   array set o $args
 
   if {![info exists ::search::target_($w)]} {
-    if {$o(-base) ne ""} {
+    # A window opened over one database still searches inside the view the
+    # reader is working in when that database is one of the view's: a search
+    # window closes itself once it has presented its result, so the next one is
+    # opened fresh, and starting it from the database alone turns every search
+    # into a new view beside the one on screen.
+    set sticky ""
+    catch { set sticky [::dbselect::LastOrDefault] }
+    set fromView 0
+    if {$o(-base) ne "" && [dict exists $sticky id] &&
+        [dict get $sticky id] ne ""} {
+      set basePath [::dbselect::PathOf $o(-base)]
+      foreach path [dict get $sticky paths] {
+        if {$path eq $basePath} { set fromView 1; break }
+      }
+    }
+    if {$fromView} {
+      set ::search::target_($w) $sticky
+    } elseif {$o(-base) ne ""} {
       set ::search::target_($w) [dict create kind databases \
           paths [list [::dbselect::PathOf $o(-base)]]]
     } else {
-      set ::search::target_($w) [::dbselect::LastOrDefault]
+      set ::search::target_($w) $sticky
     }
   }
   if {![info exists ::search::filterOp_($w)]} {
@@ -114,9 +133,11 @@ proc ::search::addTargetFrame {w args} {
   if {$o(-filterOp)} {
     set regular TRadiobutton
     set bold Bold.TRadiobutton
+    set check TCheckbutton
     if {$o(-small)} {
       set regular Small.TRadiobutton
       set bold SmallBold.TRadiobutton
+      set check Small.TCheckbutton
     }
 
     ttk::labelframe $w.filterOp -text [::tr FilterOperation]
@@ -126,7 +147,25 @@ proc ::search::addTargetFrame {w args} {
         -variable ::search::filterOp_($w) -value or -style $regular
     ttk::radiobutton $w.filterOp.reset -textvar ::tr(FilterIgnore) \
         -variable ::search::filterOp_($w) -value reset -style $regular
-    grid $w.filterOp.and $w.filterOp.or $w.filterOp.reset -ipadx 8
+    # Inverting is not a fourth operation: it complements the match this search
+    # makes before the result is joined, so it is a toggle beside the three and
+    # not a way of combining anything. The run clears it (see ::search::runAll_):
+    # it belongs to the search about to happen, never to the window.
+    if {![info exists ::search::invert_($w)]} {
+      set ::search::invert_($w) 0
+    }
+    ttk::separator $w.filterOp.sep -orient vertical
+    ttk::checkbutton $w.filterOp.invert -text "\u00ac [::tr FilterInvert]" \
+        -variable ::search::invert_($w) -onvalue 1 -offvalue 0 -style $check
+    # One row, and the toggle at its right end: it modifies the operation the
+    # radios choose, so it belongs with them, but it is not one of them and the
+    # row must not grow a second line to say so.
+    grid $w.filterOp.and -row 0 -column 0 -ipadx 8
+    grid $w.filterOp.or -row 0 -column 1 -ipadx 8
+    grid $w.filterOp.reset -row 0 -column 2 -ipadx 8
+    grid $w.filterOp.sep -row 0 -column 3 -padx {6 2} -sticky ns
+    grid $w.filterOp.invert -row 0 -column 4 -ipadx 4 -sticky w
+    grid columnconfigure $w.filterOp 4 -weight 1
     # A search without a database selector still needs a label for progress
     # and result text; the filter operation frame is the natural one.
     set ::search::labelWidget_($w) $w.filterOp
@@ -381,7 +420,6 @@ proc ::search::report_ {w msg code quiet} {
 #   that is ORed in (the header search's colour-insensitive pass).
 #
 #   Options:
-#     -invert 0|1       search for the games that do not match
 #     -newFilter 0|1    open the result in a list of its own: a new game list
 #                       for one database, a new set and its view for several.
 #                       The filters the search started from are left as they
@@ -396,9 +434,19 @@ proc ::search::report_ {w msg code quiet} {
 #                       in the filter.
 #     -quiet 0|1        do not report a failure in a dialog; the window reports
 #                       it itself (see ::search::error_)
+#
+#   The window's ¬ Invert toggle makes the run search for the games that do not
+#   match. It is read here and cleared here, whatever the outcome: it applies to
+#   this search alone, because a toggle left on would silently invert the next
+#   refinement of the same window.
 proc ::search::runAll_ {w optionsCmd args} {
-  array set o {-invert 0 -newFilter 0 -temp 0 -quiet 0 -nativeOp 0}
+  array set o {-newFilter 0 -temp 0 -quiet 0 -nativeOp 0}
   array set o $args
+  set invert 0
+  if {[info exists ::search::invert_($w)]} {
+    set invert $::search::invert_($w)
+    set ::search::invert_($w) 0
+  }
   set ::search::error_($w) ""
   set ::search::errorCode_($w) ""
   lassign [::search::resolveTarget_ $w] databases failed
@@ -407,6 +455,7 @@ proc ::search::runAll_ {w optionsCmd args} {
   if {$src_filter eq ""} { set src_filter dbfilter }
   lassign [eval $optionsCmd] options ignore_color_hack
   set report {}
+  set presented 0
 
   # Nothing resolved: every database in the target failed to open. There is no
   # handle to search, and the failures are named below - an empty handle would
@@ -452,7 +501,7 @@ proc ::search::runAll_ {w optionsCmd args} {
           set src [::search::srcFilter_ $w $db]
           if {$src eq ""} { continue }
           lassign [::search::search_one_ $w $db $src $op \
-              $options $ignore_color_hack $o(-invert) 1 $o(-nativeOp)] dest err res code
+              $options $ignore_color_hack $invert 1 $o(-nativeOp)] dest err res code
           if {$dest ne ""} {
             if {$err} {
               sc_filter release $db $dest
@@ -479,7 +528,7 @@ proc ::search::runAll_ {w optionsCmd args} {
           # The operation is recorded with the set: it is what lets a database
           # added to the set later be brought to the same result.
           set newSet [::searchsets::Create $kept $paths $setId \
-              [list $op $options $ignore_color_hack $o(-invert) $o(-nativeOp)]]
+              [list $op $options $ignore_color_hack $invert $o(-nativeOp)]]
           set created 1
         }
       } finally {
@@ -498,14 +547,18 @@ proc ::search::runAll_ {w optionsCmd args} {
       # result is stored, not whether it is shown: gating the view on it is what
       # left the merged list frozen for every CQL search (which passes -temp 1)
       # while a Material refinement moved it.
-      if {$newSet ne ""} { ::search::presentSet_ $w $newSet $o(-newFilter) }
+      if {$newSet ne ""} {
+        ::search::presentSet_ $w $newSet $o(-newFilter)
+        set presented 1
+      }
     } else {
       set dbase [lindex $databases 0]
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
       lassign [::search::search_one_ $w $dbase $src_filter $op $options \
-          $ignore_color_hack $o(-invert) $searchNew $o(-nativeOp)] \
+          $ignore_color_hack $invert $searchNew $o(-nativeOp)] \
           dest err res code
       if {$err} { ::search::report_ $w $res $code $o(-quiet) }
+      if {!$err} { set presented 1 }
       if {$err && $o(-temp) && $dest ne ""} {
         # A search that must not leave a partial result drops its filter,
         # leaving the database's filter exactly as it was.
@@ -545,8 +598,12 @@ proc ::search::runAll_ {w optionsCmd args} {
       # The dialog that ran the search stays where the user left it. The result
       # opens behind it: a search window that drops to the back of the pile after
       # every run is one the user has to dig out again.
-      catch { ::win::makeVisible $w }
       ::search::progress_ $w hide
+      # A search that produced a result has done its job: the window closes and
+      # the reader is left with what was found, docked or floating, instead of
+      # with a dialog to move off the list it is sitting on. A search that
+      # failed keeps its window, because what has to change is in it.
+      if {$presented} { after idle [list ::search::closeWhenDone_ $w] }
       # A single-database result is announced with ::notify::filter, which the
       # windows already listen to; only the all-databases label needs rewriting
       # here, because no one database's notification describes it.
@@ -617,6 +674,16 @@ proc ::search::targetSet_ {w} {
   return $id
 }
 
+# ::search::closeWhenDone_ w
+#   A search window that has just presented a result closes itself, and its
+#   result is what the reader is left looking at. Run from an idle callback:
+#   the dialog is executing its own search when the decision is made.
+proc ::search::closeWhenDone_ {w} {
+  if {![winfo exists $w]} { return }
+  catch { ::win::closeWindow $w }
+  return
+}
+
 # ::search::presentSet_ w setId
 #   A search that produced a set presents it, and adopts it: the set becomes the
 #   window's target, so the next search refines it rather than starting over
@@ -628,6 +695,9 @@ proc ::search::presentSet_ {w setId {newView 0}} {
   if {$setId eq ""} { return }
   ::search::adoptSet_ $w $setId
   if {$::merged::openOnMultiSearch} {
+    # The result takes the front: the search window is done with its job and
+    # closes itself once the run has finished, so the reader lands on the list
+    # they asked for instead of on a dialog over a window that is behind it.
     ::merged::Present $setId $newView
     # A set is named by the view it is shown in, and the view takes its number as
     # it opens: say what the target is again, now that it has one.
@@ -676,6 +746,22 @@ proc ::search::adoptSet_ {w setId} {
 #   replaying a chain that starts in the middle would produce something the set
 #   does not hold, so the caller refuses instead.
 proc ::search::chainOf_ {setId} {
+  set rec [::searchsets::Get $setId]
+  if {$rec eq ""} { return "" }
+  # A set carries its chain: the steps, with their operators and brackets, in
+  # evaluation order. Old sets are walked through their parents.
+  set stack [::searchsets::Stack $setId]
+  if {[llength $stack]} {
+    # A removal is a step of the chain but not an operation the set was made
+    # by: there is nothing to search for, and replaying it elsewhere would name
+    # games of one database.
+    set chain {}
+    foreach node [::stack::Leaves $stack] {
+      if {[::stack::IsRemove $node]} { continue }
+      lappend chain [::stack::StepOf $node]
+    }
+    return $chain
+  }
   set chain {}
   set id $setId
   set seen {}
@@ -684,7 +770,12 @@ proc ::search::chainOf_ {setId} {
     lappend seen $id
     set rec [::searchsets::Get $id]
     if {$rec eq ""} { return "" }
-    lappend chain [::searchsets::Step $id]
+    # A set made by something other than a search records no step. It is the
+    # starting point of the chain, not a step of it, so it contributes nothing:
+    # a chain counts the searches, and the caller replays them over the
+    # database's own filter.
+    set step [::searchsets::Step $id]
+    if {$step ne ""} { lappend chain $step }
     set id [dict get $rec parent]
   }
   # The walk climbs from the set to its oldest ancestor, so each step was
@@ -701,17 +792,17 @@ proc ::search::chainOf_ {setId} {
 #   search) contributes every game of the database, which is what an empty stack
 #   means.
 proc ::search::MemberFilter_ {setId base} {
-  set chain [::search::chainOf_ $setId]
-  if {$chain eq ""} {
+  set rec [::searchsets::Get $setId]
+  if {$rec eq ""} {
     tk_messageBox -parent . -icon warning -type ok -title [::tr MergedMembersAdd] \
         -message [::tr MergedChainGone]
     return ""
   }
-  set steps {}
-  foreach step $chain {
-    if {$step ne ""} { lappend steps $step }
-  }
-  if {![llength $steps]} {
+  set stack [::searchsets::Stack $setId]
+  # A set whose searches recorded no operation (made by something other than a
+  # search) contributes every game of the database, which is what an empty stack
+  # means.
+  if {![llength $stack]} {
     set filter [sc_filter new $base]
     sc_filter reset $base $filter full
     return $filter
@@ -725,50 +816,25 @@ proc ::search::MemberFilter_ {setId base} {
   set w .progressWin
   set ::search::barWidget_($w) $w.f.c
   set ::search::barWidth_($w) 401
-  set cur dbfilter
-  set owned 0
-  set ok 1
-  set done 0
-  set failMsg ""
-  set failCode ""
+  set filter ""
   try {
-    foreach step $steps {
-      lassign $step sop options hack invert native
-      lassign [::search::search_one_ $w $base $cur $sop $options $hack $invert 1 $native] \
-          dest err res code
-      if {$err || $dest eq ""} {
-        # The step that failed still returned a filter when the search was
-        # stopped by the user: it is this replay's, and nothing else will give it
-        # back.
-        if {$dest ne ""} { catch { sc_filter release $base $dest } }
-        set failMsg $res
-        set failCode $code
-        set ok 0
-        break
-      }
-      # Each step started from a fresh filter, so the one it replaced is this
-      # replay's to give back.
-      if {$owned} { catch { sc_filter release $base $cur } }
-      set cur $dest
-      set owned 1
+    set filter [::stack::Run $setId $base 1 $w]
+  } on error {msg opts} {
+    # A Stop leaves a partial filter behind: it is this replay's, not the set's.
+    set filter ""
+    # Anything else is a search that did not run: this database would drop out
+    # of the list with nothing said, which reads as a database that matched
+    # nothing. A Stop is the reader's own decision and says nothing.
+    if {![dict exists $opts -errorcode] ||
+        [dict get $opts -errorcode] ne $::ERROR::UserCancel} {
+      ERROR::MessageBox $msg
     }
-    set done 1
   } finally {
-    # A search that raised leaves the replay's own filter behind; one that
-    # failed or finished is settled below.
-    if {!$done && $ok && $owned} { catch { sc_filter release $base $cur } }
     catch { unset ::search::barWidget_($w) }
     catch { unset ::search::barWidth_($w) }
     closeProgressWindow
   }
-  if {!$ok} {
-    if {$owned} { catch { sc_filter release $base $cur } }
-    # A stop is the reader's own doing; any other failure is told, or the
-    # database silently does not join.
-    if {$err && $failCode ne $::ERROR::UserCancel} { ERROR::MessageBox $failMsg }
-    return ""
-  }
-  return $cur
+  return $filter
 }
 
 # ::search::databaseName_ db

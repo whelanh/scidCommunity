@@ -341,6 +341,8 @@ menuText I OptionsResources "Risorse..." 0 {Scegli file e cartelle di risorse}
 menuText I OptionsWindowsDock "Aggancia le finestre" 0 {Aggancia le finestre}
 menuText I OptionsWindowsSaveLayout "Salva layout" 0 {Salva il layout}
 menuText I OptionsWindowsRestoreLayout "Ripristina layout" 0 {Ripristina il layout}
+# ====== TODO To be translated ======
+menuText I OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText I OptionsLayoutDefault "1 (predefinito)" 0
 menuText I OptionsWindowsShowGameInfo "Mostra informazioni partita" 0 {Mostra le informazioni sulla partita}
 menuText I OptionsWindowsAutoLoadLayout "Carica automaticamente il primo layout" 0 {Carica automaticamente il primo layout all'avvio}
@@ -1707,6 +1709,7 @@ translate I DBSelectSet {Visualizzazione}
 translate I DBSelectSetUse {Cerca in questa visualizzazione}
 translate I DBSelectSetClose {Chiudi vista}
 translate I MergedListTitle {Elenco dei giochi uniti}
+# ====== TODO To be translated ======
 translate I MergedViewTitle {View %s}
 translate I MergedPrev {Pagina precedente}
 translate I MergedNext {Pagina successiva}
@@ -1737,6 +1740,8 @@ translate I SearchResultGone {La partita da cui proviene questo risultato non è
 translate I FilterAnd {AND (Restrizione del filtro)}
 translate I FilterOr {OR (Aggiunta al filtro)}
 translate I FilterIgnore {IGNORA (Annulla il filtro)}
+# ====== TODO To be translated ======
+translate I FilterInvert {Invert}
 translate I SearchType {Tipo di ricerca:}
 translate I SearchBoardExact {Posizione esatta (tutti i pezzi sulla stessa casa)}
 translate I SearchBoardPawns {Pedoni (stesso materiale, tutti i pedoni sulla stessa casa)}
@@ -2798,3 +2803,67 @@ set tips(I) {
     È possibile agganciare Windows controllando la voce pertinente nel menu delle opzioni. Le schede possono essere trascinate e rilasciate da un taccuino all'altro e disposte facendo clic con il pulsante destro del mouse sul widget della scheda.
   }
 }
+
+# ====== TODO To be translated ======
+translate I StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate I StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate I StackChain {Chain}
+# ====== TODO To be translated ======
+translate I StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate I StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate I StackStep {Step}
+# ====== TODO To be translated ======
+translate I StackOperator {Operator}
+# ====== TODO To be translated ======
+translate I StackGroup {Group}
+# ====== TODO To be translated ======
+translate I StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate I StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate I StackMatchInverted {Match inverted}
+translate I StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate I StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate I StackInvert {Invert}
+# ====== TODO To be translated ======
+translate I StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate I StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate I StackRemove {Remove}
+# ====== TODO To be translated ======
+translate I StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate I StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate I StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate I StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate I StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate I StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate I StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate I StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate I StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate I StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate I StackHeader {Header search}
+# ====== TODO To be translated ======
+translate I StackPosition {Position}
+# ====== TODO To be translated ======
+translate I StackCQL {CQL}
+# ====== TODO To be translated ======
+translate I StackTags {Tags}
+# ====== TODO To be translated ======
+translate I MergedRemoveFromFilter {Remove from filter}

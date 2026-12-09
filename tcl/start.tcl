@@ -295,6 +295,15 @@ proc InitImg {} {
     image create photo $iname -format png -file $fname
   }
 
+  # The pictures the help pages show: img/help/_filename_.png, named
+  # help__filename_ so a page can say <img help_stack-strip>.
+  catch {
+    foreach {fname} [glob -nocomplain -directory [file join $::scidImgDir help] *.png] {
+      set iname "help_[string range [file tail $fname] 0 end-4]"
+      image create photo $iname -format png -file $fname
+    }
+  }
+
   #Load all img/boards/_filename_.gif
   set textureSquare {}
   set dname [file join $::scidImgDir boards]
@@ -1427,8 +1436,10 @@ windows/tourney.tcl
 windows/switcher.tcl
 windows/pgnviewer.tcl
 windows/merged.tcl
+windows/stackedit.tcl
 dbselect.tcl
 searchsets.tcl
+search/stack.tcl
 mergedlist.tcl
 search/search.tcl
 search/board.tcl

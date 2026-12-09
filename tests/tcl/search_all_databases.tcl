@@ -4,6 +4,11 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl start.tcl]
 # Startup opens these on the first event loop iteration. Use only the test bases.
 set ::autoLoadBases {}
+# A search window closes itself once it has presented a result, which is pinned
+# in search_sets_app and in search_stack_clicks. This harness drives one search
+# after another through the same window, so its windows stay open.
+proc ::search::closeWhenDone_ {w} { return }
+
 
 set ::checks 0
 proc check {label got expected} {
@@ -121,12 +126,30 @@ destroy $w
 ::search::board
 set w .wnd_BoardSearch
 selectAll $w
+check "Board's operator frame offers the invert toggle" \
+    [expr {[winfo manager $w.filterOp.invert] ne ""}] 1
+# The toggle modifies the operation the radios choose, so it sits on that row
+# and not on a line of its own: a second line was what pushed the window's
+# contents past the size it opens at.
+set invCell [grid info $w.filterOp.invert]
+check "the invert toggle shares the operator row" [dict get $invCell -row] 0
+check "and stands after the three operations" \
+    [expr {[dict get $invCell -column] > \
+        [dict get [grid info $w.filterOp.reset] -column]}] 1
+check "on the same row as the radios" \
+    [expr {[dict get [grid info $w.filterOp.and] -row] == 0}] 1
 sc_game load 1
 sc_move start
 sc_move forward 1
 set position [sc_pos fen]
 $w.buttons.search invoke
 check "all targets use the active e4 position" [counts] {2 2 2}
+# The same search, complemented: the games the position is not reached in.
+set ::search::invert_($w) 1
+selectAll $w
+$w.buttons.search invoke
+check "an inverted board search is the complement" [counts] {3 3 3}
+check "the board search cleared the toggle" $::search::invert_($w) 0
 check "the same database remains active" [sc_base current] $third
 check "the active board is preserved" [sc_pos fen] $position
 destroy $w
@@ -134,12 +157,28 @@ destroy $w
 ::search::header
 set w .wnd_HeaderSearch
 selectAll $w
+check "the operator frame offers an invert toggle" \
+    [expr {[winfo manager $w.filterOp.invert] ne ""}] 1
+check "and the new-view button names a view" \
+    [$w.buttons.search_new cget -text] "Search (New View)"
+# Defaults is the window's own reset: the toggle goes back to off with it, along
+# with the fields the window searches on.
+set ::search::invert_($w) 1
+$w.buttons.reset_values invoke
+check "Defaults turns the invert toggle off" $::search::invert_($w) 0
 set ::sWhite Beta
 set ::sIgnoreCol Yes
 $w.buttons.search invoke
 check "Header includes the swapped-color match" [counts] {1 1 1}
-$w.buttons.invert invoke
+set ::search::invert_($w) 1
+$w.buttons.search invoke
 check "Invert excludes the match in either color" [counts] {4 4 4}
+# The toggle belongs to the search that ran. Left on, it would silently invert
+# the next refinement of the same window.
+check "the invert toggle cleared itself" $::search::invert_($w) 0
+selectAll $w
+$w.buttons.search invoke
+check "the next search is upright again" [counts] {1 1 1}
 destroy $w
 
 .menu.search invoke [tr SearchResetAll]
@@ -177,6 +216,25 @@ check "the new list shows only Ruy Lopez" \
 check "the original lists still show 2, 5, and 5 games" [lmap db $databases {
     llength [$originalList($db).games.glist children {}]
 }] {2 5 5}
+
+# The toggle applies to whichever button runs, so a list of its own can be made
+# inverted in one pass - no search first and a negate after it.
+set ::search::filterOp_($w) reset
+set ::search::movesOptText_ e4
+set ::search::invert_($w) 1
+set listsBefore $::windows::gamelist::wins
+$w.buttons.search_new invoke
+update
+set invertedLists {}
+foreach listWin $::windows::gamelist::wins {
+    if {$listWin ni $listsBefore} { lappend invertedLists $listWin }
+}
+check "an inverted new search opens one Game List" [llength $invertedLists] 1
+set invertedTree "[lindex $invertedLists 0].games.glist"
+check "the inverted list is the complement of e4: three of five games" \
+    [llength [$invertedTree children {}]] 3
+check "the toggle cleared itself after the new-view search" \
+    $::search::invert_($w) 0
 destroy $w
 
 # A failure in one database ends the run and reports how many were not searched.
@@ -226,12 +284,15 @@ proc failEverySearch {command op} {
     if {[lindex $command 1] eq "search"} { error "simulated backend failure" }
 }
 trace add execution sc_filter enter failEverySearch
+set ::search::invert_($w) 1
 try {
-    $w.buttons.invert invoke
+    $w.buttons.search invoke
 } finally {
     trace remove execution sc_filter enter failEverySearch
 }
 check "the failed invert search is reported" [llength $dialogs] 1
+check "and the toggle cleared itself even though the search failed" \
+    $::search::invert_($w) 0
 set dialogs {}
 destroy $w
 
@@ -244,6 +305,8 @@ $w.options.query.text delete 1.0 end
 $w.options.query.text insert 1.0 "cql(:gamenumber 1 2) K"
 $w.buttons.search invoke
 check "CQL finds the two games in every database" [counts] {2 2 2}
+check "a CQL window removes the invert toggle (a query negates itself)" \
+    [expr {[winfo manager $w.filterOp.invert] eq ""}] 1
 check "CQL leaves the current database alone" [sc_base current] $third
 check "the status line reports one line per database" \
     [llength [split [$w.options.query.status cget -text] "\n"]] 3
@@ -323,6 +386,13 @@ set maxMatDiff 40
 for {set i 1} {$i <= 10} {incr i} { set pattBool($i) 0 }
 $w.b3.search invoke
 check "Material matches every game in every database" [counts] {5 5 5}
+check "Material's operator frame offers the invert toggle" \
+    [expr {[winfo manager $w.filterOp.invert] ne ""}] 1
+set ::search::invert_($w) 1
+selectAll $w
+$w.b3.search invoke
+check "Material inverts to the games it does not match" [counts] {0 0 0}
+check "Material's invert toggle cleared itself" $::search::invert_($w) 0
 check "Material leaves the current database alone" [sc_base current] $third
 destroy $w
 
@@ -382,6 +452,10 @@ file delete $cpg
 ::search::comments::Open
 set w .searchCommentsWin
 selectAll $w
+# A comment search reads a filter and writes none, so it has no operator frame
+# and nothing to invert.
+check "Comments has no operator frame" [winfo exists $w.filterOp] 0
+check "and no invert state" [info exists ::search::invert_($w)] 0
 $w.top.text insert 0 "Sicilian"
 $w.top.search invoke
 set tv $w.results.tv
@@ -504,6 +578,56 @@ set ::dbselect::lastSelection [dict create kind databases \
 set w .sm
 check "a new window starts from the remembered selection" \
     $::search::dbase_($w) $first
+destroy $w
+
+puts "\n== a window never comes back too small for what it holds =="
+# A window that grew a control must not come back at the size it was last left
+# at, with the new control off the edge: a restored size is a floor to grow from
+# and never a ceiling. A window of its own, so the answer does not depend on how
+# the harness docks.
+toplevel .geomprobe
+set w .geomprobe
+frame $w.c -width 420 -height 260
+pack $w.c
+update
+set reqw [winfo reqwidth $w]
+set reqh [winfo reqheight $w]
+check "the window asks for room for its controls" \
+    [expr {$reqw >= 420 && $reqh >= 260}] 1
+
+wm geometry $w 200x150
+update
+check "a small window can be made small" [winfo width $w] 200
+::win::growToContent $w
+update
+check "and is grown back to fit its content" \
+    [expr {[winfo width $w] >= $reqw && [winfo height $w] >= $reqh}] 1
+
+# The same, through the restore path a window takes when it opens: the saved
+# size is honoured where it is big enough and grown where it is not.
+set ::winGeometry($w) "200x150+10+10"
+check "a saved size is restored" [::win::restoreWinGeometry $w] 1
+update
+check "and grown to fit, not left at 200 wide" \
+    [expr {[winfo width $w] >= $reqw && [winfo height $w] >= $reqh}] 1
+
+set ::winGeometry($w) "900x600+10+10"
+check "a saved size with room to spare is restored" [::win::restoreWinGeometry $w] 1
+update
+check "and left as it was" [winfo width $w] 900
+
+# The app-wide way out: forget everything, and the open window is sized to its
+# content instead of to whatever it was last left at.
+set ::winGeometry(.wnd_NeverOpened) "100x100+0+0"
+::win::resetAllGeometry
+update
+check "the reset forgets a window that is not open" \
+    [expr {$::winGeometry(.wnd_NeverOpened) eq ""}] 1
+check "and puts the open one back to what its content needs" \
+    [expr {[winfo width $w] <= 900}] 1
+check "the menu offers it" \
+    [expr {[info exists ::menuLabel($::language,OptionsResetGeometry)] && \
+        $::menuLabel($::language,OptionsResetGeometry) ne ""}] 1
 destroy $w
 
 check "no search errors" $dialogs {}

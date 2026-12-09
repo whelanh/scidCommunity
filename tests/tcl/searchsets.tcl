@@ -109,14 +109,27 @@ checkEq "the new set is its own" [::searchsets::List] {set1 set2}
 checkEq "and points at the set it came from" \
     [dict get [::searchsets::Get $refined] parent] $id
 
+puts "\n== a refine copies the ground it rewinds to =="
+# The level the new chain starts from is a filter of its own, copied when the
+# set is made: the parent's chain can be edited afterwards and this one still
+# rewinds to what the parent held at the fork.
+set seedFilters [lmap e [::searchsets::Levels $refined 1] {
+    expr {[lindex $e 0] eq "own" ? [lindex $e 1] : [continue]}
+}]
+checkEq "the set holds one level of its own, the ground it starts from" \
+    [llength $seedFilters] 1
+check "and it is not the parent's result" \
+    [expr {[lindex $seedFilters 0] ne [lindex [::searchsets::Sources set1] 0 1]}] 1
+
 puts "\n== closing a set gives its filters back, once =="
 ::searchsets::Close $refined
 checkEq "the set is gone" [::searchsets::List] set1
-checkEq "its filter was released" $::released [list [list 1 $c]]
+checkEq "its filter and its copy were released" $::released \
+    [list [list 1 $c] [list 1 [lindex $seedFilters 0]]]
 checkEq "the set it refined still holds its own" \
     [llength [::searchsets::Sources set1]] 2
 ::searchsets::Close $refined
-checkEq "closing it twice releases nothing more" [llength $::released] 1
+checkEq "closing it twice releases nothing more" [llength $::released] 2
 
 puts "\n== a search starts from the set's filter in that database =="
 set ::search::target_(.w) [dict create kind set id set1 paths {/db/one.si5 /db/two.si5}]
@@ -133,7 +146,7 @@ checkEq "which is the database's own filter" [::search::srcFilter_ .v 1] dbfilte
 
 ::searchsets::Close set1
 checkEq "closing the last set leaves the list empty" [::searchsets::List] {}
-checkEq "and released both of its filters" [llength $::released] 3
+checkEq "and released both of its filters" [llength $::released] 4
 
 puts "\n== a set closed under a search window stops naming one =="
 # A window that still points at a closed set would search nothing at all: the
@@ -239,8 +252,6 @@ checkEq "the second add is the source now" [lindex [::searchsets::Sources $join]
 # back - unlike one whose database has closed.
 check "removing a member says it did" [::searchsets::PruneSource $join 2 1] 1
 checkEq "the member is gone" [::searchsets::Sources $join] [list [list 1 f30]]
-# The filter the replaced source held is released when it is replaced, and the
-# one it holds now when the source leaves: f31 then f32, in that order.
 checkEq "and its filters came back" $::released [list [list 2 f31] [list 2 f32]]
 check "removing a member the set does not hold does nothing" \
     [expr {[::searchsets::PruneSource $join 2 1] == 0}] 1
@@ -272,5 +283,72 @@ checkEq "a set that did not use it is untouched" [::searchsets::Bases $keep] 4
 checkEq "the set with no databases left is gone" [::searchsets::List] {}
 checkEq "and nothing was released for a database that closed" $::released {}
 
+puts "\n== a set that refines another does not own its levels =="
+# The levels a refine inherits are the parent's filters. If the child held them
+# as its own it would release them when it closed, and the parent would be left
+# rewinding to a filter that no longer exists - or to a slot the pool had handed
+# to another database.
+set pset [::searchsets::Create [list [list 1 f40]]]
+::searchsets::SetLevels $pset 1 [list [list db dbfilter] [list own f41]]
+set cset [::searchsets::Create [list [list 1 f42]] {} $pset \
+    [list and {moves {e4} wb 0} {} 0 0]]
+checkEq "the child reads the parent's level" \
+    [lindex [::searchsets::Levels $cset 1] 1] [list ref $pset f41]
+set ::released {}
+::searchsets::Close $cset
+check "the child does not release the parent's level filter" \
+    [expr {[lsearch -exact $::released [list 1 f41]] < 0}] 1
+::searchsets::Close $pset
+check "the parent releases it, once" \
+    [expr {[llength [lsearch -all -exact $::released [list 1 f41]]] == 1}] 1
+
+puts "\n== a set that closes hands its inherited levels on as copies =="
+# And when the parent goes first, the child must still be able to rewind: the
+# level it read from the parent is copied into the child's own record.
+set p2set [::searchsets::Create [list [list 1 f50]]]
+::searchsets::SetLevels $p2set 1 [list [list db dbfilter] [list own f51]]
+set c2set [::searchsets::Create [list [list 1 f52]] {} $p2set \
+    [list and {moves {e4} wb 0} {} 0 0]]
+set ::released {}
+::searchsets::Close $p2set
+set entry [lindex [::searchsets::Levels $c2set 1] 1]
+checkEq "the level the child had from the parent is its own copy now" \
+    [lindex $entry 0] "own"
+check "and it is not the filter that was released" \
+    [expr {[lindex $entry 1] ne "f51"}] 1
+
+puts "\n== a reset search starts a chain with no levels of its own =="
+# A reset (IGNORE) search is a new chain of one step. Inheriting the parent's
+# levels would leave history for steps this chain does not have, and the next
+# replay would count to the wrong step.
+set rparent [::searchsets::Create [list [list 1 f60]]]
+::searchsets::SetLevels $rparent 1 [list [list db dbfilter] [list own f61]]
+set rchild [::searchsets::Create [list [list 1 f62]] {} $rparent \
+    [list reset {moves {e4} wb 0} {} 0 0]]
+checkEq "the reset set's chain is the one step" \
+    [llength [::searchsets::Stack $rchild]] 1
+checkEq "and its levels are the database, nothing more" \
+    [::searchsets::Levels $rchild 1] {{db dbfilter}}
+set ::released {}
+::searchsets::Close $rchild
+check "the parent's level filter is untouched" \
+    [expr {[lsearch -exact $::released [list 1 f61]] < 0}] 1
+
+puts "\n== a count belongs to a database, not to the slot it was read in =="
+set m1 [::searchsets::Create \
+    [list [list 1 [sc_filter new 1]] [list 2 [sc_filter new 2]]] \
+    {/db/one.si5 /db/two.si5}]
+checkEq "a new set has no count until the replay reads one" \
+    [::searchsets::Count $m1 2] ""
+::searchsets::Recount $m1
+checkEq "both databases have a count once it has" [::searchsets::Count $m1 2] 42
+::searchsets::PruneSource $m1 2 0
+checkEq "the database that left took its count with it" [::searchsets::Count $m1 2] ""
+::searchsets::AddSource $m1 2 [sc_filter new 2]
+checkEq "and a database that joins is counted where it joins" \
+    [::searchsets::Count $m1 2] 42
+::searchsets::Close $m1
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]
+

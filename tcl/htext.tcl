@@ -762,7 +762,7 @@ set ::htext::baseId ""
       }
       set winName $w.[namespace tail $imgName]
       while {[winfo exists $winName]} { append winName a }
-      if {![catch { ttk::label $winName -image $imgName -relief flat -borderwidth 0 -background white }]} {
+      if {![catch { ttk::label $winName -image $imgName -relief flat -borderwidth 0 }]} {
         $w window create end -window $winName
       }
     }

@@ -1,0 +1,1165 @@
+###
+### search/stack.tcl: the stack a set's view shows.
+###
+### A set is the search stack that produced it. The stack is a list of nodes,
+### left to right:
+###
+###   a step   s <operator> <step> <inverted>
+###   a group  g <members>
+###
+### <operator> is "and", "or" or "" (the stack's first element carries none: it
+### is ANDed with the set's content implicitly, and its stored operator only
+### shows when it moves down). <step> is the search's operation
+### {kind options hack invert native}, which is what makes a replay possible;
+### the element's own <inverted> is authoritative and overrides the step's
+### fourth field - the dialog can toggle it, and it rides with the element.
+###
+### A step is a search, or it is a removal: kind `remove`, its options the
+### games it takes out ({{base gnum} ...}). A removal is a step like any other
+### - it has a place in the chain, a level and a count - but it is evaluated in
+### place, subtracting its games from what the steps before it found, and the
+### backend search is not called for it. A removal is never inverted and its
+### join is never turned over: the games were excluded one by one.
+###
+### A group is brackets and nothing else. Its join operator is the operator of
+### its first member, drawn before the opening bracket. Inside the group the
+### first member starts from every game and the later members combine with it;
+### the group as a unit is then combined with the running result by that first
+### member's operator. Flattening `1 AND (2 OR 3)` therefore gives
+### `(1 AND 2) OR 3`, which is a different result - which is the point of the
+### brackets.
+###
+### Inversion is a property of a step, never of the chain: a step's ¬
+### complements what that step matched before the join, and ::stack::Negate
+### turns the whole chain over by inverting every search step and swapping
+### every join (De Morgan's dual).
+###
+### This file is the model and the evaluator; the strip and the Edit stack
+### dialog are in windows/merged.tcl and windows/stackedit.tcl.
+
+namespace eval ::stack {
+    # The walk state of the replay in progress: the step it is at, the one it
+    # started from, the window it reports in, and the level being built. One
+    # replay runs at a time; EvalSeq recurses into the same state for a group's
+    # members.
+    variable st
+}
+
+# ---------------------------------------------------------------- nodes --
+
+# ::stack::Step op step inverted
+proc ::stack::Step {op step {inverted 0}} {
+    return [list s $op $step [expr {$inverted ? 1 : 0}]]
+}
+
+# ::stack::Group members
+proc ::stack::Group {members} {
+    return [list g $members]
+}
+
+# ::stack::RemoveLabel n
+#   How a removal step names itself: "3 games removed". One game is said in
+#   the singular; every count above it uses the translated plural.
+proc ::stack::RemoveLabel {n} {
+    if {[llength [info commands ::tr]]} {
+        if {$n == 1} {
+            set one [::tr StackRemovedOne]
+            if {$one ne "StackRemovedOne"} { return $one }
+        } else {
+            set many [::tr StackRemoved]
+            if {$many ne "StackRemoved"} { return [format $many $n] }
+        }
+    }
+    if {$n == 1} { return "1 game" }
+    return "$n games"
+}
+
+proc ::stack::IsGroup {node} { return [expr {[lindex $node 0] eq "g"}] }
+proc ::stack::IsStep {node} { return [expr {[lindex $node 0] eq "s"}] }
+proc ::stack::Op {node} { return [lindex $node 1] }
+proc ::stack::StepOf {node} { return [lindex $node 2] }
+proc ::stack::Inverted {node} { return [expr {[lindex $node 3] ? 1 : 0}] }
+proc ::stack::Members {node} { return [lindex $node 1] }
+
+# ::stack::RemoveStep games
+#   The chain step that takes games out of the result in place: kind `remove`,
+#   its options the {{base gnum} ...} it removes. It joins with AND - a removal
+#   is a subtraction, and neither an operator turning nor Negate touches it.
+#   A step is {filter-op options hack invert native}, which is the shape a
+#   search records, so a removal replays like any other step.
+proc ::stack::RemoveStep {games} {
+    return [::stack::Step "and" [list "and" [list remove $games] {} 0 {}] 0]
+}
+
+# ::stack::IsRemove node
+#   Whether the step is a removal rather than a search.
+proc ::stack::IsRemove {node} {
+    if {![::stack::IsStep $node]} { return 0 }
+    return [expr {[lindex [::stack::StepOf $node] 1 0] eq "remove"}]
+}
+
+# ::stack::RemovedGames node
+#   The games a removal step takes out: {{base gnum} ...}.
+proc ::stack::RemovedGames {node} {
+    if {![::stack::IsRemove $node]} { return {} }
+    return [lindex [::stack::StepOf $node] 1 1]
+}
+
+proc ::stack::WithOp {node op} {
+    lassign $node tag a b c
+    return [list $tag $op $b $c]
+}
+
+proc ::stack::WithInverted {node inverted} {
+    lassign $node tag a b c
+    return [list $tag $a $b [expr {$inverted ? 1 : 0}]]
+}
+
+# ::stack::FirstLeafPath stack
+#   The path of the first step in the chain, or "" for an empty stack.
+proc ::stack::FirstLeafPath {stack} {
+    set i 0
+    foreach node $stack {
+        if {![::stack::IsGroup $node]} { return [list $i] }
+        set inner [::stack::FirstLeafPath [::stack::Members $node]]
+        if {$inner ne ""} { return [linsert $inner 0 $i] }
+        incr i
+    }
+    return ""
+}
+
+# ::stack::Leaves stack
+#   The steps of the chain, in evaluation order (depth first, left to right).
+proc ::stack::Leaves {stack} {
+    set out {}
+    foreach node $stack {
+        if {[::stack::IsGroup $node]} {
+            lappend out {*}[::stack::Leaves [::stack::Members $node]]
+        } else {
+            lappend out $node
+        }
+    }
+    return $out
+}
+
+# ::stack::LeafPaths stack
+#   The path of every step, in evaluation order.
+proc ::stack::LeafPaths {stack} {
+    set out {}
+    set i 0
+    foreach node $stack {
+        if {[::stack::IsGroup $node]} {
+            foreach p [::stack::LeafPaths [::stack::Members $node]] {
+                lappend out [linsert $p 0 $i]
+            }
+        } else {
+            lappend out [list $i]
+        }
+        incr i
+    }
+    return $out
+}
+
+# ::stack::Count stack
+#   How many steps the chain holds.
+proc ::stack::Count {stack} {
+    return [llength [::stack::LeafPaths $stack]]
+}
+
+# ::stack::Get stack path
+#   The node at a path, or "" when the path names nothing.
+proc ::stack::Get {stack path} {
+    if {![llength $path]} { return "" }
+    set index [lindex $path 0]
+    if {$index < 0 || $index >= [llength $stack]} { return "" }
+    set node [lindex $stack $index]
+    if {[llength $path] == 1} { return $node }
+    if {![::stack::IsGroup $node]} { return "" }
+    return [::stack::Get [::stack::Members $node] [lrange $path 1 end]]
+}
+
+# ::stack::Replace stack path node
+proc ::stack::Replace {stack path node} {
+    set index [lindex $path 0]
+    if {$index < 0 || $index >= [llength $stack]} { return $stack }
+    if {[llength $path] == 1} {
+        return [lreplace $stack $index $index $node]
+    }
+    set group [lindex $stack $index]
+    if {![::stack::IsGroup $group]} { return $stack }
+    set members [::stack::Replace [::stack::Members $group] \
+        [lrange $path 1 end] $node]
+    return [lreplace $stack $index $index [::stack::Group $members]]
+}
+
+# ::stack::Delete stack path
+proc ::stack::Delete {stack path} {
+    set index [lindex $path 0]
+    if {$index < 0 || $index >= [llength $stack]} { return $stack }
+    if {[llength $path] == 1} {
+        return [lreplace $stack $index $index]
+    }
+    set group [lindex $stack $index]
+    if {![::stack::IsGroup $group]} { return $stack }
+    set members [::stack::Delete [::stack::Members $group] [lrange $path 1 end]]
+    # A group of one is a group with nothing left to bracket: it unwraps, and a
+    # group with no members goes.
+    if {[llength $members] == 1 && ![::stack::IsGroup [lindex $members 0]]} {
+        return [lreplace $stack $index $index [lindex $members 0]]
+    }
+    if {![llength $members]} {
+        return [lreplace $stack $index $index]
+    }
+    return [lreplace $stack $index $index [::stack::Group $members]]
+}
+
+# ::stack::Insert stack path node
+# ::stack::ListAt -- the list of nodes a path of containers reaches
+proc ::stack::ListAt {stack path} {
+    foreach index $path {
+        if {$index >= [llength $stack]} { return {} }
+        set stack [lindex $stack $index]
+        if {[::stack::IsGroup $stack]} { set stack [::stack::Members $stack] }
+    }
+    return $stack
+}
+
+proc ::stack::Insert {stack path node} {
+    if {![llength $path]} { return [lappend stack $node] }
+    set index [lindex $path 0]
+    if {[llength $path] == 1} {
+        if {$index < 0} { set index 0 }
+        if {$index > [llength $stack]} { set index [llength $stack] }
+        return [linsert $stack $index $node]
+    }
+    if {$index < 0 || $index >= [llength $stack]} { return $stack }
+    set group [lindex $stack $index]
+    if {![::stack::IsGroup $group]} { return $stack }
+    set members [::stack::Insert [::stack::Members $group] \
+        [lrange $path 1 end] $node]
+    return [lreplace $stack $index $index [::stack::Group $members]]
+}
+
+# ::stack::ParentPath path
+proc ::stack::ParentPath {path} {
+    return [lrange $path 0 end-1]
+}
+
+# ::stack::IndexOf path
+proc ::stack::IndexOf {path} {
+    return [lindex $path end]
+}
+
+# ::stack::LeafOrdinal stack path
+#   Where a step sits in evaluation order (1-based), or 0 when it is not a step.
+proc ::stack::LeafOrdinal {stack path} {
+    set n 0
+    foreach p [::stack::LeafPaths $stack] {
+        incr n
+        if {$p eq $path} { return $n }
+    }
+    return 0
+}
+
+# ::stack::Move stack fromPath toParentPath toIndex
+#   Moves a node, operator and invert riding with it. The target index is a
+#   position in the parent's children after the node is taken out. Returns ""
+#   when the move would put a group inside itself.
+proc ::stack::Move {stack fromPath toParentPath toIndex} {
+    if {$fromPath eq ""} { return "" }
+    # A group cannot be moved into its own subtree.
+    if {[llength $toParentPath] >= [llength $fromPath] &&
+        [lrange $toParentPath 0 [expr {[llength $fromPath] - 1}]] eq $fromPath} {
+        return ""
+    }
+    set node [::stack::Get $stack $fromPath]
+    if {$node eq ""} { return "" }
+    # The node is taken out without unwrapping the group it was in: taking it out
+    # of a group of two leaves a group of one, and unwrapping that moves the
+    # siblings the target path is counted against - which lost the node and the
+    # group together. The wrap is unwrapped at the end, once the node is in.
+    set out [::stack::DeleteKeep $stack $fromPath]
+    # The target path was counted against the tree the node was still in, so it
+    # can name a different place once the node is gone. What moves is the list
+    # the two paths part company in: that list holds one element fewer when the
+    # node came out of it (a bracket left with no members is dropped), and
+    # nothing at all when the node came out of something inside it.
+    set target $toParentPath
+    set depth 0
+    while {$depth < [llength $fromPath] && $depth < [llength $toParentPath] &&
+        [lindex $fromPath $depth] == [lindex $toParentPath $depth]} {
+        incr depth
+    }
+    if {$depth < [llength $toParentPath] && $depth < [llength $fromPath] &&
+        [lindex $fromPath $depth] < [lindex $toParentPath $depth]} {
+        set prefix [lrange $fromPath 0 [expr {$depth - 1}]]
+        if {$depth == 0} { set prefix {} }
+        if {[llength [::stack::ListAt $out $prefix]] <
+            [llength [::stack::ListAt $stack $prefix]]} {
+            set target [lreplace $toParentPath $depth $depth \
+                [expr {[lindex $toParentPath $depth] - 1}]]
+        }
+    }
+    set out [::stack::Insert $out [concat $target [list $toIndex]] $node]
+    return [::stack::Normalize $out]
+}
+
+# ::stack::GroupAt stack paths
+#   Wraps siblings in one group. The steps need not follow each other: ones that
+#   are apart are brought together first, at the place of the first of them, in
+#   the order they are in. Grouping is about what belongs with what, and a reader
+#   who picks two steps out of three has already said which two. Returns
+#   {stack ok groupPath}, the path being the group the wrap made.
+proc ::stack::GroupAt {stack paths} {
+    if {[llength $paths] < 2} { return [list $stack 0] }
+    set parent [::stack::ParentPath [lindex $paths 0]]
+    set indexes {}
+    foreach p $paths {
+        if {[::stack::ParentPath $p] ne $parent} { return [list $stack 0] }
+        set index [::stack::IndexOf $p]
+        if {$index eq "" || [lsearch -exact $indexes $index] >= 0} {
+            return [list $stack 0]
+        }
+        lappend indexes $index
+    }
+    set parentNode ""
+    if {[llength $parent]} {
+        set parentNode [::stack::Get $stack $parent]
+        if {$parentNode eq "" || ![::stack::IsGroup $parentNode]} {
+            return [list $stack 0]
+        }
+        set siblings [::stack::Members $parentNode]
+    } else {
+        set siblings $stack
+    }
+    if {[llength $indexes] > [llength $siblings]} { return [list $stack 0] }
+    foreach i $indexes {
+        if {$i < 0 || $i >= [llength $siblings]} { return [list $stack 0] }
+    }
+    set picked [lsort -integer $indexes]
+    set first [lindex $picked 0]
+    # The steps as they read now, then the siblings without them: the first of
+    # them keeps its place, so grouping moves nothing that comes before it.
+    set wrapped {}
+    foreach i $picked { lappend wrapped [lindex $siblings $i] }
+    set rest {}
+    for {set i 0} {$i < [llength $siblings]} {incr i} {
+        if {[lsearch -exact $picked $i] < 0} { lappend rest [lindex $siblings $i] }
+    }
+    set group [::stack::Group $wrapped]
+    set out [concat [lrange $rest 0 [expr {$first - 1}]] [list $group] \
+        [lrange $rest $first end]]
+    if {[llength $parent]} {
+        set out [::stack::Replace $stack $parent [::stack::Group $out]]
+    }
+    return [list [::stack::Normalize $out] 1 [concat $parent [list $first]]]
+}
+
+# ::stack::UngroupAt stack path
+#   Breaks a group: its members take its place, so the first member's operator
+#   now joins with the running result where the group did. Returns {stack ok}.
+proc ::stack::UngroupAt {stack path} {
+    set node [::stack::Get $stack $path]
+    if {$node eq "" || ![::stack::IsGroup $node]} { return [list $stack 0] }
+    set parent [::stack::ParentPath $path]
+    set index [::stack::IndexOf $path]
+    if {[llength $parent]} {
+        set holder [::stack::Get $stack $parent]
+        if {$holder eq ""} { return [list $stack 0] }
+        set siblings [::stack::Members $holder]
+    } else {
+        set siblings $stack
+    }
+    set out [lreplace $siblings $index $index {*}[::stack::Members $node]]
+    if {[llength $parent]} {
+        set out [::stack::Replace $stack $parent [::stack::Group $out]]
+    }
+    # The bracket's first step was its base; once the bracket is gone it joins
+    # what comes before it like any other step, and it can only be the base of
+    # the chain if it lands at the top of it.
+    return [list [::stack::Normalize $out] 1]
+}
+
+# ::stack::LeafSignatures stack
+#   One entry per step in evaluation order: the step, the operators of the
+#   groups it sits in, and whether it starts its own list. Two stacks whose
+#   signatures agree at a position evaluate that position the same way, which
+#   is what tells a replay where to start (grouping changes the signature of
+#   its members even though their steps are unchanged).
+proc ::stack::LeafSignatures {stack} {
+    return [::stack::SignaturesOf $stack {}]
+}
+
+proc ::stack::SignaturesOf {nodes ctx} {
+    set out {}
+    set i 0
+    foreach node $nodes {
+        set first [expr {$i == 0}]
+        if {[::stack::IsGroup $node]} {
+            lappend out {*}[::stack::SignaturesOf [::stack::Members $node] \
+                [concat $ctx [list [::stack::JoinOp $node]]]]
+        } else {
+            lappend out [list $ctx $first $node]
+        }
+        incr i
+    }
+    return $out
+}
+
+# ::stack::ChangedLeaf old new
+#   The evaluation position of the first step that means something different
+#   between two stacks, 1-based; 0 when the chain means the same thing. When one
+#   chain is a prefix of the other, the answer is the first position the shorter
+#   one does not have.
+proc ::stack::ChangedLeaf {old new} {
+    set a [::stack::LeafSignatures $old]
+    set b [::stack::LeafSignatures $new]
+    set n [llength $a]
+    set m [llength $b]
+    set common [expr {$n < $m ? $n : $m}]
+    for {set i 0} {$i < $common} {incr i} {
+        if {![string equal [lindex $a $i] [lindex $b $i]]} { return [expr {$i + 1}] }
+    }
+    if {$n != $m} { return [expr {$common + 1}] }
+    return 0
+}
+
+# --------------------------------------------------------------- negation --
+
+# ::stack::SwapOp op
+#   The join the other way round: AND becomes OR and OR becomes AND. What is
+#   not a join - "" at the head of a chain, RESET - is not a join to swap.
+proc ::stack::SwapOp {op} {
+    switch -- $op {
+        and { return "or" }
+        or  { return "and" }
+    }
+    return $op
+}
+
+# ::stack::Negate stack
+#   The complement of what the chain computes, as another chain: De Morgan's
+#   dual. Every search step is inverted and every join is swapped, inside
+#   brackets as well as outside. A removal step is left exactly as it is - not
+#   inverted, its join not swapped - because the games it names were excluded
+#   one at a time and there is no surface that would take them back in. A chain
+#   with a removal is therefore not complemented exactly; that is the trade.
+#   It is an involution: negating twice gives the chain back.
+proc ::stack::Negate {stack} {
+    return [::stack::NegateNodes $stack 1]
+}
+
+# ::stack::NegateNodes nodes ?top?
+#   One node list turned over. `top` says the list is the chain itself, whose
+#   first node's operator is not a join: at the head of a chain a step is ANDed
+#   with the set's content and carries no operator on the line. Inside a group
+#   the first member's operator IS the bracket's join, so it is swapped.
+proc ::stack::NegateNodes {nodes {top 0}} {
+    set out {}
+    set i 0
+    foreach node $nodes {
+        if {[::stack::IsGroup $node]} {
+            lappend out [::stack::Group \
+                [::stack::NegateNodes [::stack::Members $node] 0]]
+        } elseif {[::stack::IsRemove $node]} {
+            lappend out $node
+        } else {
+            if {$i > 0 || !$top} {
+                set node [::stack::WithOp $node [::stack::SwapOp [::stack::Op $node]]]
+            }
+            set node [::stack::WithInverted $node \
+                [expr {[::stack::Inverted $node] ? 0 : 1}]]
+            lappend out $node
+        }
+        incr i
+    }
+    return $out
+}
+
+# ------------------------------------------------------------- expression --
+
+# ::stack::Truncate stack n
+#   The part of a chain that the first `n` searches reach: steps past it are
+#   dropped, and a group the cut runs through keeps the members it reached (a
+#   group left with one member is that member). What a view is walking is the
+#   chain read through this, so walking never edits what the chain is.
+proc ::stack::Truncate {stack n} {
+    if {$n <= 0} { return {} }
+    set out {}
+    foreach node $stack {
+        if {$n <= 0} { break }
+        if {[::stack::IsGroup $node]} {
+            set members [::stack::Members $node]
+            set inside [::stack::Count $members]
+            if {$inside <= $n} {
+                lappend out $node
+                incr n -$inside
+                continue
+            }
+            set part [::stack::Truncate $members $n]
+            incr n -[::stack::Count $part]
+            if {[llength $part] == 1} {
+                lappend out [lindex $part 0]
+            } elseif {[llength $part]} {
+                lappend out [::stack::Group $part]
+            }
+        } else {
+            lappend out $node
+            incr n -1
+        }
+    }
+    return $out
+}
+
+# ::stack::DeleteKeep stack path
+#   Like Delete, but a group left with one member keeps it. A caller that is
+#   about to put the node back somewhere needs the paths around the hole to stay
+#   where they are; ::stack::Normalize unwraps what is left afterwards.
+proc ::stack::DeleteKeep {stack path} {
+    set index [lindex $path 0]
+    if {$index < 0 || $index >= [llength $stack]} { return $stack }
+    if {[llength $path] == 1} { return [lreplace $stack $index $index] }
+    set group [lindex $stack $index]
+    if {![::stack::IsGroup $group]} { return $stack }
+    set members [::stack::DeleteKeep [::stack::Members $group] \
+        [lrange $path 1 end]]
+    if {![llength $members]} { return [lreplace $stack $index $index] }
+    return [lreplace $stack $index $index [::stack::Group $members]]
+}
+
+# ::stack::Normalize stack
+#   The chain as it has to be to be read and replayed: a group with one member is
+#   that member, a group with none is not there, and RESET is where it belongs.
+#   RESET is not an operator a step carries about: it says a chain starts here,
+#   so it belongs to whatever is first and to nothing else. A step that was first
+#   and has been moved down joins with AND until something puts it back on top,
+#   which is the operator the rest of the chain uses.
+proc ::stack::Normalize {stack} {
+    set out {}
+    foreach node $stack {
+        set first [expr {[llength $out] == 0}]
+        if {![::stack::IsGroup $node]} {
+            if {!$first && [::stack::Op $node] eq "reset"} {
+                set node [::stack::WithOp $node "and"]
+            }
+            lappend out $node
+            continue
+        }
+        set members [::stack::Normalize [::stack::Members $node]]
+        if {![llength $members]} { continue }
+        if {[llength $members] == 1 && ![::stack::IsGroup [lindex $members 0]]} {
+            set only [lindex $members 0]
+            if {!$first && [::stack::Op $only] eq "reset"} {
+                set only [::stack::WithOp $only "and"]
+            }
+            lappend out $only
+            continue
+        }
+        lappend out [::stack::Group $members]
+    }
+    return $out
+}
+
+# ::stack::LeafOwner stack leaf
+#   The top-level element a step belongs to: {index firstLeaf}. A step at the top
+#   level is its own owner and is its first leaf; a step inside a group answers
+#   with the group, and the leaf the group starts at.
+proc ::stack::LeafOwner {stack leaf} {
+    set seen 0
+    set index 0
+    foreach node $stack {
+        set count [expr {[::stack::IsGroup $node] ? [::stack::Count [::stack::Members $node]] : 1}]
+        if {$leaf <= $seen + $count} {
+            return [list $index [expr {$seen + 1}]]
+        }
+        incr seen $count
+        incr index
+    }
+    return [list "" ""]
+}
+
+# ::stack::Label step
+#   How a step names itself in the strip, the dialog and the expression. A step
+#   is {filter-op options hack invert native}, so the search's kind is the first
+#   word of its options.
+proc ::stack::Label {step} {
+    set options [lindex $step 1]
+    if {![llength $options]} { return [trStep Unknown] }
+    set kind [lindex $options 0]
+    set rest [lrange $options 1 end]
+    switch -- $kind {
+        moves {
+            lassign $rest moves side mate
+            set text [trStep Moves]
+            if {[llength $moves]} { append text ": [join $moves { }]" }
+            switch -- $side {
+                w { append text " ([trStep White])" }
+                b { append text " ([trStep Black])" }
+            }
+            return $text
+        }
+        material { return [trStep Material] }
+        header   { return [trStep Header] }
+        board    { return [trStep Position] }
+        cql      { return [trStep CQL] }
+        comments { return [trStep Comments] }
+        remove   { return [::stack::RemoveLabel [llength [lindex $rest 0]]] }
+        tags {
+            lassign $rest name value
+            return "[trStep Tags]: $name = $value"
+        }
+    }
+    return [trStep Unknown]
+}
+
+proc ::stack::trStep {key} {
+    if {[llength [info commands ::tr]]} {
+        switch -- $key {
+            Moves    { return [::tr Moves] }
+            White    { return [::tr White] }
+            Black    { return [::tr Black] }
+            Material { return [::tr Material] }
+            Header   { return [::tr StackHeader] }
+            Position { return [::tr StackPosition] }
+            CQL      { return [::tr StackCQL] }
+            Comments { return [::tr GlistComments] }
+            Tags     { return [::tr StackTags] }
+        }
+    }
+    return $key
+}
+
+# ::stack::JoinOp node
+#   The operator a node joins with what is on its left. A group has none of its
+#   own: it is its first member's, which is what is drawn before the bracket.
+proc ::stack::JoinOp {node} {
+    if {[::stack::IsGroup $node]} {
+        set members [::stack::Members $node]
+        if {![llength $members]} { return "and" }
+        return [::stack::JoinOp [lindex $members 0]]
+    }
+    set op [::stack::Op $node]
+    # RESET is where a chain starts, not how a step joins: a row that still
+    # carries it from when it was first joins with AND.
+    if {$op eq "reset"} { return "and" }
+    return [expr {$op eq "" ? "and" : $op}]
+}
+
+# ::stack::Expr stack
+#   The chain as it will be evaluated: one string, so a text widget can show it
+#   as written. Inversion is spelled out in front of the step it applies to.
+proc ::stack::Expr {stack} {
+    return [::stack::ExprNodes $stack]
+}
+
+# ::stack::ExprNodes nodes
+#   One node list as an expression. The first node of any list carries no
+#   operator: at the top it is ANDed with the set's content, and inside a group
+#   it starts the group (its operator is the one drawn before the bracket).
+#
+#   Inversion is written in words, never with the sign: a step that is inverted
+#   reads "not Moves: Bc4". A whole list that is inverted - every search step of
+#   it, which is what Negate stack leaves - reads "not (A and B)" instead of
+#   "not A or not B": the two say the same thing (De Morgan), and the second one
+#   makes the reader work it out. A removal is never inverted, so a chain that
+#   holds one is never a complement and keeps its step-by-step wording.
+proc ::stack::ExprNodes {nodes} {
+    if {[llength $nodes] && [::stack::AllInverted $nodes]} {
+        set plain [::stack::ExprNodes [::stack::Unnegate $nodes]]
+        if {[llength $nodes] == 1} { return "not $plain" }
+        return "not ($plain)"
+    }
+    set parts {}
+    set i 0
+    foreach node $nodes {
+        set prefix ""
+        if {$i > 0} { append prefix "[string toupper [::stack::JoinOp $node]] " }
+        if {[::stack::IsGroup $node]} {
+            set inner [::stack::ExprNodes [::stack::Members $node]]
+            lappend parts "${prefix}($inner)"
+        } else {
+            set label [::stack::Label [::stack::StepOf $node]]
+            if {[::stack::Inverted $node]} { set label "not $label" }
+            lappend parts "$prefix$label"
+        }
+        incr i
+    }
+    return [join $parts " "]
+}
+
+# ::stack::AllInverted nodes
+#   Whether every search step of the list, brackets included, is inverted, and
+#   there is at least one of them. A removal is never inverted, so a chain that
+#   holds one is not all inverted.
+proc ::stack::AllInverted {nodes} {
+    set steps 0
+    foreach node $nodes {
+        if {[::stack::IsGroup $node]} {
+            set members [::stack::Members $node]
+            if {![llength $members] || ![::stack::AllInverted $members]} {
+                return 0
+            }
+            incr steps [::stack::Count $members]
+            continue
+        }
+        if {[::stack::IsRemove $node] || ![::stack::Inverted $node]} { return 0 }
+        incr steps
+    }
+    return [expr {$steps > 0}]
+}
+
+# ::stack::Unnegate nodes
+#   The list an inverted list was made from: every step made upright again and
+#   every join swapped back. It is the inverse of ::stack::Negate on the steps,
+#   so a list that is read as "not (...)" of this one says what it evaluates to.
+proc ::stack::Unnegate {nodes} {
+    set out {}
+    foreach node $nodes {
+        if {[::stack::IsGroup $node]} {
+            lappend out [::stack::Group \
+                [::stack::Unnegate [::stack::Members $node]]]
+            continue
+        }
+        set node [::stack::WithOp $node [::stack::SwapOp [::stack::Op $node]]]
+        lappend out [::stack::WithInverted $node 0]
+    }
+    return $out
+}
+
+# -------------------------------------------------------------- evaluating --
+
+# ::stack::LevelFilter base entry
+#   The filter a level entry names, without changing its ownership: "db" is the
+#   database's own filter, "own" a filter this set holds, "set" the filter
+#   another set holds in the same database. "" when it no longer exists.
+proc ::stack::LevelFilter {base entry} {
+    if {![llength $entry]} { return "" }
+    switch -- [lindex $entry 0] {
+        db  { return [lindex $entry 1] }
+        own { return [lindex $entry 1] }
+        ref { return [lindex $entry 2] }
+        set {
+            set id [lindex $entry 1]
+            foreach src [::searchsets::Sources $id] {
+                if {[lindex $src 0] == $base} { return [lindex $src 1] }
+            }
+            return ""
+        }
+    }
+    return ""
+}
+
+# ::stack::DetachLevel base entry
+#   A filter holding what a level entry holds, owned by the caller. "" when the
+#   level cannot be read any more (its set was closed), which makes the caller
+#   replay from the beginning.
+proc ::stack::DetachLevel {base entry} {
+    set from [::stack::LevelFilter $base $entry]
+    if {$from eq ""} { return "" }
+    if {[catch {
+        set filter [sc_filter new $base]
+        sc_filter copy $base $filter $from
+    }]} {
+        catch { sc_filter release $base $filter }
+        return ""
+    }
+    return $filter
+}
+
+# ::stack::OwnsLevel entry
+#   Whether the entry is a filter this set must give back.
+# ::stack::OwnsLevel entry
+#   Whether the set whose levels hold this entry may release it. A level a set
+#   inherited from the set it refines is read here and owned there: releasing it
+#   here would take the filter out from under the set that made it.
+proc ::stack::OwnsLevel {entry} {
+    return [expr {[llength $entry] && [lindex $entry 0] eq "own"}]
+}
+
+# ::stack::Combine base op left right
+#   left combined with right by op, in a filter of its own. Both inputs stay
+#   the caller's.
+proc ::stack::Combine {base op left right} {
+    set dest [sc_filter new $base]
+    sc_filter copy $base $dest $left
+    if {$op eq "or"} {
+        sc_filter or $base $dest $right
+    } else {
+        sc_filter and $base $dest $right
+    }
+    return $dest
+}
+
+# ::stack::EvalSeq base nodes running groupCtx
+#   Evaluates one node list and returns the filter it ends with, which the
+#   caller owns. `running` is what the list starts from and is consumed (released
+#   or replaced); groupCtx says the list is a group's members, so its first node
+#   starts the group rather than joining the set's content.
+proc ::stack::EvalSeq {base nodes running groupCtx} {
+
+    set seqFirst [expr {$::stack::st(leaf) + 1}]
+    set first 1
+    foreach node $nodes {
+        if {[::stack::IsGroup $node]} {
+            set members [::stack::Members $node]
+            set count [::stack::Count $members]
+            # A group entirely before the re-run starts is skipped whole.
+            if {$::stack::st(leaf) + $count < $::stack::st(start)} {
+                incr ::stack::st(leaf) $count
+                set first 0
+                continue
+            }
+            set gbase [sc_filter new $base]
+            sc_filter reset $base $gbase full
+            # The group's members consume `gbase` the way any list consumes what
+            # it starts from: its first step replaces it.
+            if {[catch {::stack::EvalSeq $base $members $gbase 1} g opts]} {
+                catch { sc_filter release $base $gbase }
+                catch { sc_filter release $base $running }
+                return -options $opts $g
+            }
+            if {$first && $groupCtx} {
+                # The group starts its enclosing group: it is that group's base.
+                catch { sc_filter release $base $running }
+                set running $g
+            } else {
+                set op [expr {$first ? "and" : [::stack::JoinOp $node]}]
+                set joined [::stack::Combine $base $op $running $g]
+                catch { sc_filter release $base $g }
+                catch { sc_filter release $base $running }
+                set running $joined
+                # A step after the bracket resumes from what the bracket left,
+                # which is the bracket combined with what came before it - not
+                # the value the bracket's last member had inside it. The level
+                # the last member recorded is replaced by the combined one.
+                set lv $::stack::st(levels)
+                set lastIndex [expr {[llength $lv] - 1}]
+                if {$lastIndex >= 0} {
+                    set old [lindex $lv $lastIndex]
+                    if {[::stack::OwnsLevel $old]} {
+                        catch { sc_filter release $base [lindex $old 1] }
+                    }
+                    lset lv $lastIndex [list own [copyFilter $base $running] \
+                        [expr {[catch {sc_filter count $base $running} cn] ? "" : $cn}]]
+                    set ::stack::st(levels) $lv
+                }
+            }
+            set first 0
+            continue
+        }
+
+        incr ::stack::st(leaf)
+        if {$::stack::st(leaf) < $::stack::st(start)} {
+            set first 0
+            continue
+        }
+        # The first step re-run starts from the level the previous one left.
+        # A step that starts its own list uses the list's own base instead.
+        if {$::stack::st(leaf) == $::stack::st(start) && $::stack::st(leaf) > $seqFirst} {
+            set resumed [::stack::DetachLevel $base [lindex $::stack::st(levels) end]]
+            if {$resumed ne ""} {
+                catch { sc_filter release $base $running }
+                set running $resumed
+            }
+        }
+
+        set step [::stack::StepOf $node]
+        lassign $step kind options hack oldinv native
+        set inv [::stack::Inverted $node]
+        set op [expr {$first && $groupCtx ? "reset" : ($first ? "and" : [::stack::Op $node])}]
+        if {$op eq ""} { set op "and" }
+        # Only the first step of a list starts from a fresh base. A step that
+        # carries RESET from the top of the chain it was moved off must not
+        # throw away what came before it.
+        if {$op eq "reset" && !$first} { set op "and" }
+
+        if {[llength $::stack::st(w)] && [winfo exists $::stack::st(w)] &&
+            [winfo exists $::stack::st(w).f.t]} {
+            catch {
+                $::stack::st(w).f.t configure -text [format [::tr StackReapplying] \
+                    $::stack::st(leaf) $::stack::st(total) [::stack::Label $step]]
+            }
+        }
+
+        if {[::stack::IsRemove $node]} {
+            # A removal is a subtraction in place: the games it names come out
+            # of what the steps before it left. The backend search is not
+            # called, because there is nothing to search for.
+            set dest [sc_filter new $base]
+            sc_filter copy $base $dest $running
+            foreach game [::stack::RemovedGames $node] {
+                lassign $game gb gnum
+                if {$gb == $base} {
+                    catch { sc_filter remove $base $dest $gnum }
+                }
+            }
+            catch { sc_filter release $base $running }
+            set running $dest
+            set n ""
+            catch { set n [sc_filter count $base $running] }
+            lappend ::stack::st(levels) [list own [copyFilter $base $running] $n]
+            set first 0
+            continue
+        }
+
+        if {[catch {::search::search_one_ $::stack::st(w) $base $running $op \
+                $options $hack $inv 1 $native} result opts]} {
+            catch { sc_filter release $base $running }
+            return -options $opts $result
+        }
+        lassign $result dest err res code
+        if {$err || $dest eq ""} {
+            catch { sc_filter release $base $running }
+            if {$dest ne ""} { catch { sc_filter release $base $dest } }
+            # The code travels with the message: a Stop is the reader's own
+            # decision, and every caller tells it apart by -errorcode.
+            return -code error -errorcode $code $res
+        }
+        catch { sc_filter release $base $running }
+        set running $dest
+        # The level keeps the number of games it found: the line and the dialog
+        # both show it, and counting a filter one byte at a time is work to do
+        # once per replay rather than once per redraw.
+        set n ""
+        catch { set n [sc_filter count $base $running] }
+        lappend ::stack::st(levels) [list own [copyFilter $base $running] $n]
+        set first 0
+    }
+    return $running
+}
+
+# ::stack::copyFilter base filter
+#   A filter of its own holding what `filter` holds.
+proc ::stack::copyFilter {base filter} {
+    set copy [sc_filter new $base]
+    sc_filter copy $base $copy $filter
+    return $copy
+}
+
+# ::stack::Eval setId base ?start? ?w?
+#   Replays the set's chain in one database. `start` is the evaluation position
+#   of the first step to run (1 for the whole chain). Returns {filter levels}:
+#   the chain's result, owned by the caller, and the level entries for the whole
+#   chain. The levels of the steps being replaced are released here.
+proc ::stack::Eval {setId base {start 1} {w ""}} {
+    set stack [::searchsets::Chain $setId]
+    set total [::stack::Count $stack]
+    if {$total < 1} {
+        set filter [sc_filter new $base]
+        sc_filter reset $base $filter full
+        return [list $filter [list [list db dbfilter]]]
+    }
+    if {$start < 1} { set start 1 }
+    if {$start > $total} { set start $total }
+    set old [::searchsets::Levels $setId $base]
+
+    # Where the running result starts from: the level after the step before the
+    # one being re-run. When that step is inside a group the level it left is a
+    # level of the group, and a group re-evaluates as a unit - so what the top
+    # level runs from is the level before the whole bracketed element, or the
+    # whole database when the element starts the chain.
+    set seed [expr {$start - 1}]
+    lassign [::stack::LeafOwner $stack $start] ownerIndex ownerFirstLeaf
+    if {$ownerFirstLeaf ne "" && $ownerFirstLeaf < $start} {
+        set seed [expr {$ownerFirstLeaf - 1}]
+    }
+    set running ""
+    if {$seed > 0} {
+        set running [::stack::DetachLevel $base [lindex $old $seed]]
+        # A level whose set was closed cannot be read: the chain is replayed
+        # from the content instead.
+        if {$running eq ""} { set start 1; set seed 0 }
+    }
+    # Entries 0 .. start-1 stay: the content and every step before the one
+    # being changed. Any later one is a filter this set owns, and goes.
+    set levels [lrange $old 0 [expr {$start - 1}]]
+    foreach entry [lrange $old $start end] {
+        if {[::stack::OwnsLevel $entry]} {
+            catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
+        }
+    }
+
+    set ::stack::st(leaf) 0
+    set ::stack::st(start) $start
+    set ::stack::st(total) $total
+    set ::stack::st(w) $w
+    set ::stack::st(levels) $levels
+
+    if {$seed <= 0} {
+        set running [sc_filter new $base]
+        # The chain starts from the whole database. `dbfilter` is whatever the
+        # last search left in that slot, and a step replayed on top of its own
+        # result is not the step's meaning: an inverted one ANDs its complement
+        # onto itself and finds nothing.
+        sc_filter reset $base $running full
+    }
+
+    set ok 0
+    try {
+        set filter [::stack::EvalSeq $base $stack $running 0]
+        set ok 1
+    } finally {
+        if {!$ok} {
+            # Whatever ran is this set's, and a failed replay leaves nothing.
+            foreach entry [lrange $::stack::st(levels) $start end] {
+                if {[::stack::OwnsLevel $entry]} {
+                    catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
+                }
+            }
+            set ::stack::st(levels) [lrange $old 0 [expr {$start - 1}]]
+        }
+    }
+    return [list $filter $::stack::st(levels)]
+}
+
+# ::stack::Run setId base ?start? ?w?
+#   The set's chain in one database: the filter the set should hold there,
+#   owned by the caller. The level entries are stored on the set as the replay
+#   produces them.
+proc ::stack::Run {setId base {start 1} {w ""}} {
+    lassign [::stack::Eval $setId $base $start $w] filter levels
+    ::searchsets::SetLevels $setId $base $levels
+    return $filter
+}
+
+# ---------------------------------------------------------------- editing --
+
+# ::stack::ReplayStart setId newStack
+#   What an edit costs: 0 when it changes nothing, the evaluation position of
+#   the first step that must run again, or one past the end when only steps at
+#   the tip were dropped (they are free: the level under them is still live).
+proc ::stack::ReplayStart {setId newStack} {
+    set oldStack [::searchsets::Stack $setId]
+    set newTotal [::stack::Count $newStack]
+    set oldTotal [::stack::Count $oldStack]
+    if {$oldStack eq $newStack} { return 0 }
+    # Dropping steps from the tip is free while they are top-level: the level
+    # below them is a filter the set still holds.
+    if {$oldTotal > 0 && [::stack::IsStep [lindex $oldStack end]] &&
+        $newStack eq [lrange $oldStack 0 end-1]} {
+        return [expr {$newTotal + 1}]
+    }
+    set first [::stack::ChangedLeaf $oldStack $newStack]
+    if {$first < 1 || $first > $newTotal} { set first 1 }
+    return $first
+}
+
+# ::stack::ApplyEdits setId newStack ?start? ?store?
+#   Makes the edit the dialog drew. The steps before the first changed one are
+#   not searched again; the changed step and everything after it are replayed
+#   in every database. A dropped tip is not searched at all. `start` overrides
+#   where the replay begins (what taking the last step off needs). Returns the
+#   evaluation position the replay started at, 0 when nothing changed.
+proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
+    if {$startArg eq ""} {
+        set start [::stack::ReplayStart $setId $newStack]
+    } else {
+        set start $startArg
+    }
+    if {$start == 0} { return 0 }
+    if {[::searchsets::Get $setId] eq ""} { return 0 }
+
+    set bases [::searchsets::Bases $setId]
+    set newTotal [::stack::Count $newStack]
+    # The set carries the edit from here on: the replay reads it from there,
+    # and a Stop leaves the chain the reader asked for with the databases it
+    # managed to bring to it. A walk replays a chain it is only showing, so it
+    # writes nothing back - and an edit is the end of walking.
+    if {$store} {
+        ::searchsets::SetStack $setId $newStack
+        ::searchsets::SetCursor $setId ""
+    }
+
+    set newSources {}
+    set w ""
+    set replayed [expr {$start <= $newTotal}]
+    if {$replayed} {
+        progressWindow scidCommunity [::tr StackReplaying] [::tr Stop]
+        set w .progressWin
+        set ::search::barWidget_($w) $w.f.c
+        set ::search::barWidth_($w) 401
+    }
+    try {
+        foreach base $bases {
+            if {$replayed} {
+                if {[winfo exists $w.f.t]} {
+                    catch {
+                        $w.f.t configure -text [format [::tr StackReplayingBase] \
+                            [::file::BaseName $base]]
+                    }
+                }
+                set filter [::stack::Run $setId $base $start $w]
+            } else {
+                set levels [::searchsets::Levels $setId $base]
+                set filter ""
+                if {$newTotal > 0} {
+                    set filter [::stack::DetachLevel $base \
+                        [lindex $levels $newTotal]]
+                } else {
+                    # The chain is empty: the result is the whole database
+                    # again, not the level the last step left behind.
+                    set filter [sc_filter new $base]
+                    sc_filter reset $base $filter full
+                }
+                if {$filter eq ""} {
+                    # The level is gone (its set closed): the chain is replayed.
+                    progressWindow scidCommunity [::tr StackReplaying] [::tr Stop]
+                    set w .progressWin
+                    set ::search::barWidget_($w) $w.f.c
+                    set ::search::barWidth_($w) 401
+                    set filter [::stack::Run $setId $base 1 $w]
+                    closeProgressWindow
+                    catch { unset ::search::barWidget_($w) }
+                    catch { unset ::search::barWidth_($w) }
+                } else {
+                    foreach entry [lrange $levels [expr {$newTotal + 1}] end] {
+                        if {[::stack::OwnsLevel $entry]} {
+                            catch { ::searchsets::ReleaseLevel $setId $base \
+                                [lindex $entry 1] }
+                        }
+                    }
+                    # A set with no steps keeps no levels: level 0 was the
+                    # result of a step that is no longer in the chain.
+                    if {$newTotal > 0} {
+                        ::searchsets::SetLevels $setId $base \
+                            [lrange $levels 0 $newTotal]
+                    } else {
+                        ::searchsets::SetLevels $setId $base {}
+                    }
+                }
+            }
+            lappend newSources [list $base $filter]
+        }
+    } on error {msg opts} {
+        if {[dict get $opts -errorcode] eq $::ERROR::UserCancel} {
+            # A Stop is not a failure: the databases that finished keep the
+            # chain the reader asked for, and the ones that never got there
+            # keep what they showed before.
+            set done {}
+            foreach src $newSources { lappend done [lindex $src 0] }
+            foreach src [::searchsets::Sources $setId] {
+                if {[lsearch -exact $done [lindex $src 0]] < 0} {
+                    lappend newSources $src
+                }
+            }
+            catch { ::searchsets::SetSources $setId $newSources }
+        } else {
+            foreach src $newSources {
+                catch { sc_filter release [lindex $src 0] [lindex $src 1] }
+            }
+        }
+        if {$w ne ""} {
+            catch { unset ::search::barWidget_($w) }
+            catch { unset ::search::barWidth_($w) }
+            closeProgressWindow
+        }
+        return -options $opts $msg
+    }
+    if {$w ne ""} {
+        catch { unset ::search::barWidget_($w) }
+        catch { unset ::search::barWidth_($w) }
+        closeProgressWindow
+    }
+    ::searchsets::SetSources $setId $newSources
+    return $start
+}

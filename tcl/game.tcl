@@ -567,6 +567,13 @@ namespace eval ::notify {
   proc filter {dbase filter} {
     # TODO: Avoid direct access to ::search::dbase_
     foreach wnd [concat [::win::getWindows] [array names ::search::dbase_]] {
+      # A closed window is not a place to deliver an event: a search window
+      # closes itself once it has presented its result, and the name it left
+      # behind in the search's own table would raise on the next search.
+      if {![winfo exists $wnd]} {
+        catch { unset ::search::dbase_($wnd) }
+        continue
+      }
       event generate $wnd <<NotifyFilter>> -when tail -data [list $dbase $filter]
     }
     # TODO: Update the old code to handle <<NotifyFilter>> events

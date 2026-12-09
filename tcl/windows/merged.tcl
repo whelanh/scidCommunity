@@ -70,6 +70,27 @@ proc ::merged::Retarget {w setId} {
     return $w
 }
 
+# ::merged::ChainView setId
+#   The window that holds another set of the same view, or "" when the set stands
+#   alone. It answers with a window, not with a set: it is passed straight to
+#   ::merged::Retarget, which takes the window and the set it should show.
+#   A view's number belongs to the view and is carried down the chain it refines,
+#   so two sets of one chain answer to the same number; the set the view is
+#   mapped for is the first of them that has a window.
+proc ::merged::ChainView {setId} {
+    variable views
+    set no [::searchsets::Number $setId]
+    if {$no eq ""} { return "" }
+    foreach key [dict keys $views] {
+        if {$key eq "default" || $key eq $setId} { continue }
+        if {[::searchsets::Get $key] eq ""} { continue }
+        if {[::searchsets::Number $key] ne $no} { continue }
+        set w [::merged::WinFor $key]
+        if {$w ne ""} { return $w }
+    }
+    return ""
+}
+
 # ::merged::NoOf key
 #   The number of the view showing a set, or "" when none is. A view's number is
 #   its own: a refine keeps it, and a new-filter search that forks the chain
@@ -198,6 +219,7 @@ proc ::merged::OpenBases {bases} {
         catch { dict set ::merged::paths($w) $b [::dbselect::PathOf $b] }
     }
     ::merged::Retitle default
+    ::merged::DrawStrip $w
     ::merged::Recreate $w
 }
 
@@ -221,6 +243,14 @@ proc ::merged::Present {setId {newView 0}} {
         if {$parent ne ""} {
             set pw [::merged::WinFor $parent]
             if {$pw ne ""} { set w [::merged::Retarget $pw $setId] }
+        }
+        if {$w eq ""} {
+            # No window on the set it refines: the chain it belongs to is still
+            # the chain of a view that is open, and its number says which. A
+            # refine stays in the view it was made in even when the set the view
+            # was showing is no longer the set the window is mapped for.
+            set chainWin [::merged::ChainView $setId]
+            if {$chainWin ne ""} { set w [::merged::Retarget $chainWin $setId] }
         }
     }
     if {$w eq ""} { set w [::merged::Build $setId] }
@@ -282,6 +312,7 @@ proc ::merged::Sync {w {force 0}} {
     }
     ::merged::Retitle $id
     if {$same} { return }
+    ::merged::DrawStrip $w
     ::merged::Recreate $w
 }
 
@@ -333,8 +364,8 @@ proc ::merged::Retitle {key} {
     } elseif {$hint ne ""} {
         ::setTitle $w "scidCommunity: $hint"
     }
-    if {[winfo exists $w.bar.dbs]} {
-        $w.bar.dbs configure -text \
+    if {[winfo exists $w.strip.dbs]} {
+        $w.strip.dbs configure -text \
             [format [::tr MergedDatabases] [llength $::merged::sources($w)]]
     }
 }
@@ -351,6 +382,676 @@ proc ::merged::BasesName {bases} {
     return $name
 }
 
+# ::merged::StripFont w
+#   The font the strip draws with: the program's regular one when it is there.
+proc ::merged::StripFont {w} {
+    # The text of the list below it: a strip that draws smaller than the games
+    # it describes reads as a caption, not as a row of controls.
+    set f ""
+    catch { set f [ttk::style lookup Treeview -font] }
+    if {$f ne "" && ![catch {font actual $f}]} { return $f }
+    if {[info exists ::font_Regular]} { return $::font_Regular }
+    return TkDefaultFont
+}
+
+# ::merged::StripSized name font delta
+#   A font like `font` by `delta` points, made once and reused by every redraw.
+proc ::merged::StripSized {name font delta} {
+    if {[catch {font actual $name -family}]} {
+        set size [expr {max(7, [font actual $font -size] + $delta)}]
+        font create $name -family [font actual $font -family] -size $size
+    }
+    return $name
+}
+
+# ::merged::StripColors
+#   The strip is drawn, not styled, so its colours come from the theme it is
+#   drawn in: the frame's background for the line, the tree's for the chips, and
+#   a shade between both for the edges. A theme that answers none of them gets
+#   the plain widget colours.
+proc ::merged::StripColors {} {
+    set bg ""
+    foreach cls {TFrame TLabel} {
+        if {$bg ne ""} break
+        catch { set bg [ttk::style lookup $cls -background] }
+    }
+    if {$bg eq ""} { catch { set bg [. cget -background] } }
+    if {$bg eq ""} { set bg white }
+    set fg ""
+    foreach cls {TLabel Treeview TButton} {
+        if {$fg ne ""} break
+        catch { set fg [ttk::style lookup $cls -foreground] }
+    }
+    if {$fg eq ""} { set fg black }
+    set chip ""
+    catch { set chip [ttk::style lookup Treeview -background] }
+    if {$chip eq "" || $chip eq $bg} {
+        set chip [::merged::Shade $bg [expr {[::merged::IsDark $bg] ? 18 : -10}]]
+    }
+    set edge [::merged::Shade $chip [expr {[::merged::IsDark $chip] ? 30 : -35}]]
+    set mute [::merged::Shade $fg [expr {[::merged::IsDark $bg] ? -60 : 70}]]
+    set accent ""
+    catch { set accent [ttk::style lookup Treeview -selectbackground] }
+    if {$accent eq ""} { set accent $edge }
+    return [list $bg $fg $chip $edge $mute $accent]
+}
+
+# ::merged::IsDark colour
+proc ::merged::IsDark {colour} {
+    if {![regexp {^\#(..)(..)(..)$} $colour -> r g b]} { return 0 }
+    return [expr {0.299 * [expr {"0x$r"}] + 0.587 * [expr {"0x$g"}] \
+        + 0.114 * [expr {"0x$b"}] < 128}]
+}
+
+# ::merged::Shade colour delta
+#   `colour` moved `delta` steps toward white (positive) or black (negative).
+proc ::merged::Shade {colour delta} {
+    if {![regexp {^\#(..)(..)(..)$} $colour -> r g b]} { return $colour }
+    set out "#"
+    foreach part [list $r $g $b] {
+        set v [expr {"0x$part" + $delta}]
+        if {$v < 0} { set v 0 }
+        if {$v > 255} { set v 255 }
+        append out [format %02x $v]
+    }
+    return $out
+}
+
+# ::merged::StripRound cv x1 y1 x2 y2 r args
+#   A rounded rectangle as one canvas item, so a chip is a single hit target.
+#   A smoothed polygon is what a canvas has for this: its corners come out
+#   round and it takes a fill and an outline like any other shape.
+proc ::merged::StripRound {cv x1 y1 x2 y2 r args} {
+    set pts {}
+    foreach {x y} [list \
+        [expr {$x1 + $r}] $y1 [expr {$x2 - $r}] $y1 \
+        $x2 [expr {$y1 + $r}] \
+        $x2 [expr {$y2 - $r}] \
+        [expr {$x2 - $r}] $y2 [expr {$x1 + $r}] $y2 \
+        $x1 [expr {$y2 - $r}] \
+        $x1 [expr {$y1 + $r}]] {
+        lappend pts $x $y
+    }
+    return [eval [list $cv create polygon] $pts \
+        [list -smooth 1 -splinesteps 12 -width 1] $args]
+}
+
+# ::merged::ColorDistance a b
+#   How far apart two colours are, 0 (the same) to 765. Used where two colours
+#   have to be told apart rather than merely differ.
+proc ::merged::ColorDistance {a b} {
+    if {![regexp {^\#(..)(..)(..)$} $a -> ar ag ab]} { return 0 }
+    if {![regexp {^\#(..)(..)(..)$} $b -> br bg bb]} { return 0 }
+    return [expr {abs("0x$ar" - "0x$br") + abs("0x$ag" - "0x$bg") \
+        + abs("0x$ab" - "0x$bb")}]
+}
+
+# ::merged::StripCounts id
+#   How many games the set held after each step, summed over its databases. A
+#   position whose filter cannot be read has no count, and its chip shows none.
+proc ::merged::StripCounts {id} {
+    set counts {}
+    set total [::stack::Count [::searchsets::Chain $id]]
+    for {set i 1} {$i <= $total} {incr i} {
+        lappend counts [::merged::StepCount $id $i]
+    }
+    return $counts
+}
+
+# ::merged::StepCount id leaf
+#   How many games the chain has found after step `leaf`, in every database the
+#   view holds, or "" when that cannot be counted. Counting walks the level the
+#   step left behind, so it is as cheap as reading a filter - but on a large
+#   database it is not free, and the Edit stack dialog asks for one step at a
+#   time for that reason.
+proc ::merged::StepCount {id leaf} {
+    set bases [::searchsets::Bases $id]
+    set total [::stack::Count [::searchsets::Chain $id]]
+    set sum 0
+    foreach base $bases {
+        set stored ""
+        if {$leaf == $total} {
+            # The set's own result: the number was read when the sources were
+            # written, and again after an edit changed them.
+            set stored [::searchsets::Count $id $base]
+            if {$stored ne ""} { incr sum $stored; continue }
+            set filter ""
+            foreach src [::searchsets::Sources $id] {
+                if {[lindex $src 0] == $base} { set filter [lindex $src 1] }
+            }
+        } else {
+            set entry [lindex [::searchsets::Levels $id $base] $leaf]
+            # Only this set's own level carries the number it found: a level
+            # inherited from the set this one refined names a filter it reads
+            # and does not own, and its third field is that filter.
+            set stored ""
+            if {[llength $entry] && [lindex $entry 0] eq "own"} {
+                set stored [lindex $entry 2]
+            }
+            if {$stored ne ""} { incr sum $stored; continue }
+            set filter [::stack::LevelFilter $base $entry]
+        }
+        if {$filter eq "" || [catch {sc_filter count $base $filter} n]} {
+            return ""
+        }
+        incr sum $n
+    }
+    return $sum
+}
+
+# ::merged::StripTokens id
+#   The strip as tokens, each {kind text leaf path count applied mark}:
+#     step <text> <leaf> <path> <count> <applied> <mark>
+#                                        a search or a removal, clickable, with
+#                                        an x to drop it; `applied` is 0 for a
+#                                        step the view has walked past, which is
+#                                        drawn muted; `mark` says what stands at
+#                                        its left - `inv` a step that is
+#                                        inverted, `not` one that is not, and
+#                                        `remove` a removal, which is never
+#                                        inverted
+#     op   <text> ""     <path> ""             the operator the step joins with
+#     paren <text> ""    ""     ""             a bracket
+#   The `leaf` field is the step's evaluation position, which a narrow window
+#   counts when it hides some; the path is what an edit needs to name the node.
+proc ::merged::StripTokens {id} {
+    set stack [::searchsets::Stack $id]
+    set counts [::merged::StripCounts $id]
+    set ::merged::stripLeaf_($id) 0
+    set reached [::stack::Count [::searchsets::Chain $id]]
+    return [::merged::StripNodes $id $stack $counts {} $reached]
+}
+
+# ::merged::StripNodes id nodes counts ?prefix?
+#   The tokens of one node list. A step's operator is drawn before it unless it
+#   starts its list; a group's is its first member's, drawn before the bracket.
+proc ::merged::StripNodes {id nodes counts {prefix {}} {reached -1}} {
+    set out {}
+    set i 0
+    foreach node $nodes {
+        set first [expr {$i == 0}]
+        set path [concat $prefix [list $i]]
+        if {[::stack::IsGroup $node]} {
+            if {!$first} {
+                lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
+            }
+            lappend out [list paren "(" "" "" ""]
+            lappend out {*}[::merged::StripNodes $id \
+                [::stack::Members $node] $counts $path $reached]
+            lappend out [list paren ")" "" "" ""]
+        } else {
+            if {!$first} {
+                lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
+            }
+            incr ::merged::stripLeaf_($id)
+            set leaf $::merged::stripLeaf_($id)
+            set count [lindex $counts [expr {$leaf - 1}]]
+            set text [::stack::Label [::stack::StepOf $node]]
+            # Every chip carries a mark at its left: the sign when a step can be
+            # inverted, and the removal's own sign for the step that cannot.
+            set mark "not"
+            if {[::stack::IsRemove $node]} {
+                set mark "remove"
+            } elseif {[::stack::Inverted $node]} {
+                set mark "inv"
+            }
+            set applied [expr {$reached < 0 || $leaf <= $reached}]
+            lappend out [list step $text $leaf $path $count $applied $mark]
+        }
+        incr i
+    }
+    return $out
+}
+
+# ::merged::StripTarget stack path
+#   The path an operator edit on this node has to reach: a group has no operator
+#   of its own, so its join operator is its first member's, recursively.
+proc ::merged::StripTarget {stack path} {
+    set node [::stack::Get $stack $path]
+    if {$node eq "" || ![::stack::IsGroup $node]} { return $path }
+    return [::merged::StripTarget $stack [concat $path {0}]]
+}
+
+# ::merged::StripToggleOp win path
+#   Flips the operator the step at `path` joins with, and replays from there.
+proc ::merged::StripToggleOp {win path} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set stack [::searchsets::Stack $id]
+    set path [::merged::StripTarget $stack $path]
+    set node [::stack::Get $stack $path]
+    if {$node eq "" || [::stack::IsRemove $node]} { return }
+    set op [::stack::JoinOp $node]
+    set op [expr {$op eq "or" ? "and" : "or"}]
+    ::merged::StripEdit $win [::stack::Replace $stack $path \
+        [::stack::WithOp $node $op]]
+}
+
+# ::merged::StripToggleInvert win path
+#   Turns the step at `path` over: the mark at its left goes from faint to solid
+#   and the chain is re-run from that step. A removal is never inverted - the
+#   games it names were taken out one at a time - so its mark is not a control.
+#   An edit is the end of walking: the view shows the whole chain again, from
+#   the step that changed.
+proc ::merged::StripToggleInvert {win path} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set stack [::searchsets::Stack $id]
+    set node [::stack::Get $stack $path]
+    if {$node eq "" || [::stack::IsGroup $node] || [::stack::IsRemove $node]} {
+        return
+    }
+    set out [::stack::Replace $stack $path \
+        [::stack::WithInverted $node [expr {[::stack::Inverted $node] ? 0 : 1}]]]
+    ::merged::StripEdit $win $out
+}
+
+# ::merged::StripWalk win leaf
+#   Walks the chain to a point: the view shows the result of the first `leaf`
+#   searches, and the ones after it stay in the chain, drawn muted. Nothing is
+#   deleted - clicking the last step applies the whole chain again - so the
+#   strip can be walked back and forth to see what each step did.
+proc ::merged::StripWalk {win leaf} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set stack [::searchsets::Stack $id]
+    set total [::stack::Count $stack]
+    if {$total < 1} { return }
+    set cur [::searchsets::Cursor $id]
+    set now [expr {$cur eq "" ? $total : $cur}]
+    if {$leaf >= $total} {
+        if {$cur eq ""} { return }
+        # The whole chain again: the steps that were walked past are run once
+        # more, from the first of them.
+        set want ""
+        set start [expr {$now + 1}]
+    } else {
+        if {$leaf == $now} { return }
+        # Going down costs nothing: the level the walk stops at is still live
+        # and the ones above it are released. Coming back up runs the steps
+        # that were walked past.
+        set want $leaf
+        set start [expr {$now + 1}]
+    }
+    ::searchsets::SetCursor $id $want
+    set short [::searchsets::Chain $id]
+    if {[catch {::stack::ApplyEdits $id $short $start 0} msg opts]} {
+        # A Stop leaves the sources where they were, so the walk is undone with
+        # them: the line must not show a result that was never applied.
+        ::searchsets::SetCursor $id $cur
+        if {[dict exists $opts -errorcode] &&
+            [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
+            ::merged::DrawStrip $win
+            return
+        }
+        ERROR::MessageBox $msg
+        ::merged::DrawStrip $win
+        return
+    }
+    ::notify::SearchSetsChanged
+    ::merged::Sync $win
+    ::merged::DrawStrip $win
+    return
+}
+
+# ::merged::StripDropStep win path
+#   Takes the step at `path` out of the chain and replays what is left of it.
+proc ::merged::StripDropStep {win path} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set stack [::searchsets::Stack $id]
+    set out [::stack::Delete $stack $path]
+    if {$out eq $stack} { return }
+    ::merged::StripEdit $win $out
+}
+
+# ::merged::StripEdit win stack
+#   Writes an edit made on the strip and replays from the step that changed. A
+#   Stop keeps the chain the reader asked for, with the databases it managed to
+#   bring to it, exactly as the dialog's Apply does.
+proc ::merged::StripEdit {win stack} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    if {[catch {::stack::ApplyEdits $id $stack} msg opts]} {
+        if {[dict exists $opts -errorcode] &&
+            [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
+            ::merged::DrawStrip $win
+            return
+        }
+        ERROR::MessageBox $msg
+    }
+    ::notify::SearchSetsChanged
+    ::merged::Sync $win
+    ::merged::DrawStrip $win
+    return
+}
+
+# ::merged::DrawStrip win
+#   Draws the chain of the view on one line: chips for the steps with the
+#   operator each joins with in front of it, brackets around a group, and the
+#   games the reader removed as a chip of their own. Everything on the line is a
+#   control: the operator flips on a click, the x on a chip drops that step, and
+#   the chip itself opens the chain for more.
+#   The default view is not the result of a search and has no chain, so it has
+#   no strip.
+proc ::merged::DrawStrip {win} {
+    if {![winfo exists $win.strip]} { return }
+    set strip $win.strip
+    set id [::merged::SetOf $win]
+    if {$id eq "" || [::searchsets::Get $id] eq ""} {
+        # No chain: the row stays (the databases button lives there), the
+        # drawing goes, and so does the way into a chain that is not there.
+        pack forget $strip.rows
+        pack forget $strip.edit
+        return
+    }
+    pack $strip -fill x -side top
+    pack $strip.edit -side right -padx {6 4} -pady 2
+    pack $strip.rows -side left -fill x -expand 1 -padx {2 2}
+    set ::merged::strip($win) [::merged::StripTokens $id]
+    unset -nocomplain ::merged::shown_($win)
+    # Fit decides what the line holds, and draws it: a strip that has not been
+    # given a width yet shows all of it, and the Configure that follows fits it.
+    ::merged::FitStrip $win
+}
+
+# ::merged::DrawStripNow win
+#   The drawing half: lays out the tokens that FitStrip says are visible.
+proc ::merged::DrawStripNow {win} {
+    set strip $win.strip
+    set cv $strip.rows
+    if {![winfo exists $cv]} { return }
+    $cv delete all
+    set tokens $::merged::strip($win)
+    if {![llength $tokens]} { return }
+    lassign [::merged::StripColors] bg fg chipBg edge mute accent
+    $cv configure -background $bg
+    set font [::merged::StripFont $cv]
+    set small [::merged::StripSized ::mergedStripSmall $font -1]
+    set bold [::merged::StripSized ::mergedStripBold $font 0]
+    catch { font configure $bold -weight bold }
+    if {![info exists ::merged::stripBoldDone]} {
+        set ::merged::stripBoldDone 1
+    }
+    set lead 0
+    if {[info exists ::merged::shown_($win)]} {
+        set lead [lindex $::merged::shown_($win) 0]
+        if {$lead eq ""} { set lead 0 }
+    }
+    set hidden 0
+    set walkMark 0
+    for {set i 0} {$i < $lead} {incr i} {
+        if {[lindex $tokens $i 0] eq "step"} { incr hidden }
+    }
+    set pad 4
+    set x 6
+    set hgt [winfo height $cv]
+    if {$hgt <= 1} { set hgt 26 }
+    set mid [expr {$hgt / 2}]
+    set h 22
+    set top [expr {$mid - $h / 2}]
+    set bottom [expr {$top + $h}]
+    if {$hidden > 0} {
+        set text [format [::tr StackEarlier] $hidden]
+        set tw [font measure $small $text]
+        set tag "more"
+        ::merged::StripRound $cv $x $top [expr {$x + $tw + 10}] $bottom 5 \
+            -fill $chipBg -outline $edge -tags [list $tag more]
+        $cv create text [expr {$x + 5}] $mid -text $text -anchor w \
+            -font $small -fill $fg -tags [list $tag more]
+        $cv bind $tag <Button-1> [list ::merged::StripAct $win open {}]
+        $cv bind $tag <Enter> [list $cv configure -cursor hand2]
+        $cv bind $tag <Leave> [list $cv configure -cursor ""]
+        incr x [expr {$tw + 10 + 6}]
+    }
+    set i 0
+    foreach token $tokens {
+        incr i
+        if {$i <= $lead} { continue }
+        lassign $token kind text leaf path count applied mark
+        if {$applied eq ""} { set applied 1 }
+        if {$kind eq "paren"} {
+            $cv create text $x $mid -text $text -anchor w \
+                -font $bold -fill $mute
+            incr x [expr {[font measure $bold $text] + 4}]
+            continue
+        }
+        if {$kind eq "op"} {
+            set tag "op$i"
+            set tw [font measure $small $text]
+            ::merged::StripRound $cv $x $top [expr {$x + $tw + 8}] $bottom 5 \
+                -fill $bg -outline $edge -tags [list $tag op]
+            $cv create text [expr {$x + 4}] $mid -text $text -anchor w \
+                -font $small -fill $fg -tags [list $tag op]
+            $cv bind $tag <Button-1> [list ::merged::StripAct $win op $path]
+            $cv bind $tag <Enter> [list $cv configure -cursor hand2]
+            $cv bind $tag <Leave> [list $cv configure -cursor ""]
+            incr x [expr {$tw + 8 + 6}]
+            continue
+        }
+        # A step - a search or a removal: a chip, a mark at its left, and an x
+        # of its own. A step the view has walked past is not part of the result,
+        # and saying so takes more than a quieter colour: it is drawn hollow with
+        # a dashed outline, its text is muted, it carries no count, and the line
+        # is divided before it, so the applied part and the rest cannot be
+        # mistaken for each other.
+        set unapplied [expr {!$applied}]
+        if {$unapplied && !$walkMark} {
+            # The line is divided where the result stops: everything left of
+            # this mark is applied, everything right of it is not.
+            set walkMark 1
+            $cv create line [expr {$x + 2}] [expr {$top - 5}] \
+                [expr {$x + 2}] [expr {$bottom + 5}] \
+                -fill $mute -dash {2 3} -width 1 -tags [list walkmark]
+            incr x 9
+        }
+        set ctext $text
+        set tw [font measure $font $ctext]
+        set cw 0
+        set hasCount [expr {$count ne "" && $applied}]
+        if {$hasCount} { set cw [font measure $small [::utils::thousands $count 100000]] }
+        # The mark is room the chip has to leave for itself, on every chip: the
+        # text of one chip then lines up with the next whether or not a step of
+        # the chain is inverted.
+        set mw [::merged::StripMarkWidth $small]
+        set width [expr {$tw + 14 + 16 + $mw}]
+        if {$hasCount} { set width [expr {$width + 6 + $cw}] }
+        set tag "c$i"
+        if {$unapplied} {
+            # Square and dashed, so it cannot be mistaken for a chip that is
+            # applied even where the theme's two fills are close: a canvas
+            # polygon takes no dash, so the walked-past chip is a rectangle.
+            $cv create rectangle [expr {$x + 1}] $top \
+                [expr {$x + $width - 1}] $bottom \
+                -fill $bg -outline $mute -dash {3 3} -width 1 \
+                -tags [list $tag chip unapplied]
+        } else {
+            ::merged::StripRound $cv $x $top [expr {$x + $width}] $bottom 5 \
+                -fill $chipBg -outline $edge -tags [list $tag chip]
+        }
+        # The mark at the chip's left: faint when the step is upright, solid
+        # when it is inverted, and the removal's own sign on a step that is
+        # never inverted. It carries its own tag and nothing else, so a click on
+        # it is a click on the mark and not on the chip that walks the chain.
+        set mkx [expr {$x + 7}]
+        set mkT [list ${tag}inv]
+        # The state of a step has to be legible without close reading, so an
+        # inverted step carries a filled badge: the glyph is knocked out of the
+        # text colour rather than tinted. Upright steps keep a faint glyph in the
+        # same place, so every chip's text starts at the same column and there is
+        # always something to aim at.
+        if {$mark eq "remove"} {
+            $cv create text $mkx $mid -text "\u2296" -anchor w -font $small \
+                -fill $mute -tags $mkT
+        } elseif {$mark eq "inv"} {
+            if {$unapplied} {
+                $cv create rectangle [expr {$x + 4}] [expr {$mid - 6}] \
+                    [expr {$x + 3 + $mw}] [expr {$mid + 6}] -outline $mute \
+                    -fill $bg -tags $mkT
+                $cv create text $mkx $mid -text "\u00ac" -anchor w -font $small \
+                    -fill $mute -tags $mkT
+            } else {
+                $cv create rectangle [expr {$x + 4}] [expr {$mid - 6}] \
+                    [expr {$x + 3 + $mw}] [expr {$mid + 6}] -outline $fg \
+                    -fill $fg -tags $mkT
+                $cv create text $mkx $mid -text "\u00ac" -anchor w -font $small \
+                    -fill $bg -tags $mkT
+            }
+        } else {
+            $cv create text $mkx $mid -text "\u00ac" -anchor w -font $small \
+                -fill $mute -tags $mkT
+        }
+        # A removal's mark is not a control: there is nothing to invert there.
+        # Its tag is cleared rather than left alone, because a canvas keeps a
+        # tag's bindings after the items that carried it are gone: a chain that
+        # redraws a removal where a search used to be would otherwise hand it
+        # that search's action.
+        if {$mark ne "remove"} {
+            $cv bind ${tag}inv <Button-1> [list ::merged::StripAct $win invert $path]
+            $cv bind ${tag}inv <Enter> [list $cv configure -cursor hand2]
+            $cv bind ${tag}inv <Leave> [list $cv configure -cursor ""]
+        } else {
+            $cv bind ${tag}inv <Button-1> {}
+            $cv bind ${tag}inv <Enter> {}
+            $cv bind ${tag}inv <Leave> {}
+        }
+        set ink [expr {$applied ? $fg : $mute}]
+        $cv create text [expr {$x + 7 + $mw}] $mid -text $ctext -anchor w \
+            -font $font -fill $ink -tags [list $tag chip]
+        if {$hasCount} {
+            $cv create text [expr {$x + 7 + $mw + $tw + 6}] $mid \
+                -text [::utils::thousands $count 100000] -anchor w \
+                -font $small -fill $mute -tags [list $tag chip]
+        }
+        set xm [expr {$x + $width - 12}]
+        $cv create text $xm $mid -text "\u00d7" -anchor c -font $small \
+            -fill $mute -tags [list ${tag}x x]
+        if {$kind eq "step"} {
+            $cv bind $tag <Button-1> [list ::merged::StripAct $win walk $leaf]
+        } else {
+            $cv bind $tag <Button-1> [list ::merged::StripAct $win open {}]
+        }
+        $cv bind $tag <Enter> [list $cv configure -cursor hand2]
+        $cv bind $tag <Leave> [list $cv configure -cursor ""]
+        $cv bind ${tag}x <Button-1> [list ::merged::StripAct $win dropstep $path]
+        $cv bind ${tag}x <Enter> [list $cv configure -cursor hand2]
+        $cv bind ${tag}x <Leave> [list $cv configure -cursor ""]
+        incr x [expr {$width + 6}]
+    }
+    return
+}
+
+# ::merged::StripMarkWidth small
+#   The room a chip's mark takes at its left. One width for every mark, so the
+#   labels of a chain line up whether a step is inverted, upright or a removal.
+proc ::merged::StripMarkWidth {small} {
+    set w [font measure $small "\u00ac"]
+    set w2 [font measure $small "\u2296"]
+    return [expr {(($w > $w2) ? $w : $w2) + 4}]
+}
+
+# ::merged::StripAct win action arg
+#   What a click on the line does. Every drawn thing carries its own action as
+#   a canvas binding on its tag, so a click finds what it landed on however the
+#   line is scrolled, refitted or redrawn - there is no coordinate arithmetic
+#   to get wrong, and nothing to keep in step with the drawing.
+proc ::merged::StripAct {win action arg} {
+    switch -- $action {
+        open     { ::merged::EditStack $win }
+        walk     { ::merged::StripWalk $win $arg }
+        op       { ::merged::StripToggleOp $win $arg }
+        invert   { ::merged::StripToggleInvert $win $arg }
+        dropstep { ::merged::StripDropStep $win $arg }
+    }
+}
+
+# ::merged::StripWidths tokens font small
+#   What each token costs on the line, in pixels: the drawn widths, because the
+#   line is drawn and nothing asks a widget how wide it would like to be.
+proc ::merged::StripWidths {tokens font small} {
+    set out {}
+    set markW [::merged::StripMarkWidth $small]
+    foreach token $tokens {
+        lassign $token kind text leaf path count
+        switch -- $kind {
+            step {
+                set w [expr {[font measure $font $text] + 30 + $markW}]
+                if {$count ne ""} {
+                    incr w [expr {[font measure $small \
+                        [::utils::thousands $count 100000]] + 6}]
+                }
+            }
+            op   { set w [expr {[font measure $small $text] + 14}] }
+            default { set w [expr {[font measure $font $text] + 10}] }
+        }
+        lappend out $w
+    }
+    return $out
+}
+
+# ::merged::FitStrip win
+#   A strip longer than the line shows the tail that fits. When something has to
+#   be left out, the line starts with an "… N earlier" chip that opens the
+#   chain - a search that is not drawn has no controls left on the line - and
+#   that chip costs the room it takes, so it is counted twice: once as if it
+#   were there, once not, until the answer stops changing.
+proc ::merged::FitStrip {win} {
+    if {![info exists ::merged::strip($win)]} { return }
+    set strip $win.strip
+    if {![winfo exists $strip.rows]} { return }
+    set tokens $::merged::strip($win)
+    if {![llength $tokens]} {
+        # An empty chain draws nothing, and the line that was there goes with
+        # it: leaving the last drawing up would leave chips for searches that
+        # are no longer in the chain.
+        ::merged::DrawStripNow $win
+        return
+    }
+    set font [::merged::StripFont $strip]
+    set small [::merged::StripSized ::mergedStripSmall $font -1]
+    set widths [::merged::StripWidths $tokens $font $small]
+    set width [winfo width $strip]
+    if {$width <= 1} {
+        if {![info exists ::merged::shown_($win)]} {
+            set ::merged::shown_($win) {0}
+            ::merged::DrawStripNow $win
+        }
+        return
+    }
+    set btnW [expr {[winfo reqwidth $strip.edit] + 12}]
+    set avail [expr {$width - $btnW - 10}]
+    set morePx [expr {[font measure $small [format [::tr StackEarlier] 99]] + 22}]
+    # The count chip is room the line has to leave: it is reserved by the fit,
+    # not taken off the width as well, or the chip in front of it is the one that
+    # gets cut off by the button that ends the line.
+    set first [::merged::StripFirst $tokens $widths $avail 0]
+    if {$first > 0} {
+        set first [::merged::StripFirst $tokens $widths $avail $morePx]
+    }
+    if {[info exists ::merged::shown_($win)] &&
+        [lindex $::merged::shown_($win) 0] eq $first} {
+        return
+    }
+    set ::merged::shown_($win) [list $first]
+    ::merged::DrawStripNow $win
+}
+
+# ::merged::StripFirst tokens widths avail ?leadWidth?
+#   The index of the first token that fits when the line is laid out from the
+#   end, `leadWidth` pixels being reserved for the count in front of it.
+proc ::merged::StripFirst {tokens widths avail {leadWidth 0}} {
+    set used $leadWidth
+    set first [llength $tokens]
+    for {set i [expr {[llength $tokens] - 1}]} {$i >= 0} {incr i -1} {
+        set w [lindex $widths $i]
+        if {$used + $w > $avail} { break }
+        incr used $w
+        set first $i
+    }
+    # Nothing fits: the line shows the count alone rather than a chip cut off by
+    # the button that ends the line, so no token is drawn.
+    return $first
+}
 # ::merged::Build key
 #   Creates the window of a view and returns its path.
 proc ::merged::Build {key} {
@@ -371,12 +1072,22 @@ proc ::merged::Build {key} {
 
     ::win::createWindow $w [::tr MergedListTitle] 800x400
 
-    set b $w.bar
-    ttk::frame $b
-    pack $b -fill x -side top
-    ttk::button $b.dbs -text [format [::tr MergedDatabases] 0] \
+    # One row over the games: the databases the list holds, the chain that
+    # made it, and the way into the chain. The row is always there - the
+    # databases are as true of a plain merged list as of a view - and only the
+    # chain is drawn or left out of it.
+    set strip [ttk::frame $w.strip]
+    pack $strip -fill x -side top
+    ttk::button $strip.dbs -text [format [::tr MergedDatabases] 0] \
         -command [list ::merged::Membership $w]
-    pack $b.dbs -side left -padx 6 -pady 4
+    pack $strip.dbs -side left -padx {6 4} -pady 2
+    ttk::button $strip.edit -text "[::tr StackEdit]\u2026" \
+        -command [list ::merged::EditStack $w]
+    pack $strip.edit -side right -padx {6 4} -pady 2
+    canvas $strip.rows -height 28 -highlightthickness 0 -borderwidth 0 \
+        -yscrollincrement 1
+    pack $strip.rows -side left -fill x -expand 1 -padx {2 2}
+    bind $strip <Configure> [list ::merged::FitStrip $w]
 
     set f [ttk::frame $w.body]
     pack $f -fill both -expand 1
@@ -418,7 +1129,11 @@ proc ::merged::Build {key} {
     if {$key eq "default"} { set win $w }
     catch { wm protocol $w WM_DELETE_WINDOW [list ::merged::closeView $w] }
 
-    bind $w <Destroy> [list ::merged::Forgot $w]
+    # A <Destroy> binding on a toplevel also runs for every child that is
+    # destroyed (the toplevel is in a child's bindtags), so it says which
+    # widget went: redrawing the strip destroys its chips, and that must not
+    # take the window and its set with it.
+    bind $w <Destroy> [list ::merged::Forgot %W $w]
     # A set that changes - a member added or pruned, a set closed - redraws its
     # views. A closed database's hook runs before this event is handled, so the
     # pruning is already in the set when the window re-reads it.
@@ -456,10 +1171,13 @@ proc ::merged::Drop {w} {
     catch { destroy $w }
 }
 
-# ::merged::Forgot w
+# ::merged::Forgot eventWidget w
 #   The window is gone. Its set goes with it: a set with no view would keep its
-#   filters alive with nothing on screen to show or close them.
-proc ::merged::Forgot {w} {
+#   filters alive with nothing on screen to show or close them. A child
+#   destroyed by a redraw reaches this binding too (`eventWidget` is not `w`),
+#   and is ignored.
+proc ::merged::Forgot {eventWidget w} {
+    if {$eventWidget ne $w} { return }
     variable views
     set key [::merged::KeyOf $w]
     if {$key eq ""} { return }
@@ -1059,8 +1777,52 @@ proc ::merged::Popup {win absX absY} {
         $m add separator
         $m add command -label [::tr DeleteGame] -command [list ::merged::SetFlags $win set]
         $m add command -label [::tr UndeleteGame] -command [list ::merged::SetFlags $win unset]
+        $m add separator
+        # The two whole-chain actions of the view, appended from the entry points
+        # a filter menu already has: Negate, and a selection edit.
+        $m add command -label [::tr SearchNegate] -command [list ::merged::NegateStack $win]
+        $m add command -label [::tr MergedRemoveFromFilter] \
+            -command [list ::merged::ExcludeSelection $win]
     }
     tk_popup $m $absX $absY
+}
+
+# ::merged::NegateStack win
+#   The right-click Negate: the chain turned over by De Morgan's dual, every
+#   search step inverted and every join swapped. A second Negate is the chain it
+#   started from. The games the reader removed stay removed - they are steps of
+#   the chain and Negate does not touch them. This is a property of the view's
+#   chain, not an operation on a database's filter.
+proc ::merged::NegateStack {win} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} {
+        tk_messageBox -parent $win -icon info -title scidCommunity \
+            -message [::tr MergedNoSet]
+        return
+    }
+    ::merged::StripEdit $win [::stack::Negate [::searchsets::Stack $id]]
+}
+
+# ::merged::ExcludeSelection win
+#   The selected rows as a removal step of the view's chain: the games the
+#   reader picks stop being part of the result, and the step stays in the chain
+#   where a fork inherits it and where it can be dropped again.
+proc ::merged::ExcludeSelection {win} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} {
+        tk_messageBox -parent $win -icon info -title scidCommunity \
+            -message [::tr MergedNoSet]
+        return
+    }
+    set rows [::merged::Selection $win]
+    if {![llength $rows]} { return }
+    set games {}
+    foreach id2 $rows {
+        lassign [::merged::Parts $id2] base gnum ply
+        lappend games [list $base $gnum]
+    }
+    ::merged::StripEdit $win \
+        [concat [::searchsets::Stack $id] [list [::stack::RemoveStep $games]]]
 }
 
 # ::merged::Membership win

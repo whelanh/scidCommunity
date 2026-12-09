@@ -186,20 +186,24 @@ check "a set whose database went reads as no set" [::searchsets::Get $direct] ""
 check "and it is off the list" \
     [expr {[lsearch -exact [::searchsets::List] $direct] < 0}] 1
 
-# The dialog that ran the search is still the window in front: the result opens
-# behind it, not over it, so a second search does not mean digging the dialog out
-# of the pile.
-puts "\n== the search dialog stays in front =="
-rename ::win::makeVisible ::win::makeVisible_real
-proc ::win::makeVisible {wnd} { lappend ::raised $wnd; ::win::makeVisible_real $wnd }
-set ::raised {}
-set ::search::filterOp_($w) reset
+# The dialog that ran the search hands the reader to the result and closes: a
+# search window left open over a list nobody can see is a window to dig out of
+# the way before reading what was just searched for.
+puts "\n== the search dialog closes and the view has the front =="
+# Every presenting search closes its own window, so this section opens one and
+# refines a set: a search that presents something is what this is about.
+::search::board
+set w .wnd_BoardSearch
+set ::search::target_($w) [dict create kind set id $child paths $paths]
+::search::targetChanged_ $w
+set ::search::filterOp_($w) and
 $w.buttons.search invoke
 update
-check "the window that ran the search is the last one raised" \
-    [lindex $::raised end] $w
-rename ::win::makeVisible {}
-rename ::win::makeVisible_real ::win::makeVisible
+check "the dialog that ran the search is gone" [winfo exists $w] 0
+# Closing the window is not closing the search: the list the reader is left with
+# still holds what was found.
+checkTrue "and the list holds the result the search found" \
+    [expr {[sc_filter count $db dbfilter] > 0}]
 
 # cdb is still open: its files are locked on Windows, and the delete would fail.
 catch { sc_base close $cdb }

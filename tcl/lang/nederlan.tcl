@@ -361,6 +361,8 @@ menuText N OptionsResources "Bronnen..." 0 {Kies bronbestanden en -mappen}
 menuText N OptionsWindowsDock "Veranker de vensters" 0 {Veranker de vensters}
 menuText N OptionsWindowsSaveLayout "Opmaak opslaan" 0 {Opmaak opslaan}
 menuText N OptionsWindowsRestoreLayout "Opmaak herstellen" 0 {Opmaak herstellen}
+# ====== TODO To be translated ======
+menuText N OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText N OptionsLayoutDefault "1 (standaard)" 0
 menuText N OptionsWindowsShowGameInfo "Toon de informatie over de partij" 0 {Toon de informatie over de partij}
 menuText N OptionsWindowsAutoLoadLayout "Auto laad eerste layout" 0 {Auto laad eerste layout bij opstarten}
@@ -1730,6 +1732,7 @@ translate N DBSelectSet {Zie}
 translate N DBSelectSetUse {Doorzoek deze weergave}
 translate N DBSelectSetClose {dichtbij dichtbij}
 translate N MergedListTitle {Samengevoegde spellijst}
+# ====== TODO To be translated ======
 translate N MergedViewTitle {View %s}
 translate N MergedPrev {Vorige pagina}
 translate N MergedNext {Volgende pagina}
@@ -1737,6 +1740,7 @@ translate N MergedStatus {%s databases, %s spellen; toont %s}
 translate N Number {Nummer}
 translate N MergedCopyPgn {Kopieerspellen als PGN}
 translate N MergedOneList {Standaard één lijst}
+# ====== TODO To be translated ======
 translate N MergedDatabases {Databases (%s)}
 translate N MergedPagerAuto {Automatisch (%s rijen)}
 translate N MergedPagerAll {Alle spellen}
@@ -1744,6 +1748,7 @@ translate N MergedPagerCustom {Aangepast... %s}
 translate N MergedPagerCustomAsk {Aangepast…}
 translate N MergedPagerRows {Spellen per pagina:}
 translate N MergedPagerPage {Pagina %s van %s}
+# ====== TODO To be translated ======
 translate N MergedMembersTitle {Databases}
 translate N MergedMembersAdd {Database toevoegen…}
 translate N MergedMembersRemove {Verwijderen}
@@ -1760,6 +1765,8 @@ translate N SearchResultGone {De partij waar dit resultaat vandaan komt, staat n
 translate N FilterAnd {AND (Selectie beperken)}
 translate N FilterOr {OR (Selectie uitbreiden)}
 translate N FilterIgnore {Selectie Ongedaan maken}
+# ====== TODO To be translated ======
+translate N FilterInvert {Invert}
 translate N SearchType {Zoek type stelling:}
 translate N SearchBoardExact {Exacte stelling (stukken op dezelfde velden)}
 translate N SearchBoardPawns {Pionnen (hetzelfde materiaal, alle pionnen op dezelfde velden)}
@@ -2821,3 +2828,67 @@ set tips(N) {
     Windows kan worden gedockt door het relevante item in het optiemenu aan te vinken. Tabbladen kunnen van het ene notitieboekje naar het andere worden gesleept en neergezet en worden opgemaakt door met de rechtermuisknop op de tabbladwidget te klikken.
   }
 }
+
+# ====== TODO To be translated ======
+translate N StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate N StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate N StackChain {Chain}
+# ====== TODO To be translated ======
+translate N StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate N StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate N StackStep {Step}
+# ====== TODO To be translated ======
+translate N StackOperator {Operator}
+# ====== TODO To be translated ======
+translate N StackGroup {Group}
+# ====== TODO To be translated ======
+translate N StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate N StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate N StackMatchInverted {Match inverted}
+translate N StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate N StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate N StackInvert {Invert}
+# ====== TODO To be translated ======
+translate N StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate N StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate N StackRemove {Remove}
+# ====== TODO To be translated ======
+translate N StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate N StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate N StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate N StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate N StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate N StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate N StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate N StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate N StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate N StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate N StackHeader {Header search}
+# ====== TODO To be translated ======
+translate N StackPosition {Position}
+# ====== TODO To be translated ======
+translate N StackCQL {CQL}
+# ====== TODO To be translated ======
+translate N StackTags {Tags}
+# ====== TODO To be translated ======
+translate N MergedRemoveFromFilter {Remove from filter}

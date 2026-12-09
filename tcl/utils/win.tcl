@@ -184,10 +184,29 @@ proc ::win::saveWinGeometry {w} {
 
 # Restore the geometry of an undocked toplevel window.
 # return true if a stored geometry was available.
+#
+#   The "a restore is on its way" flag stays up until the size is on the window.
+#   Applying a geometry flushes idle work - the window maps - and the <Configure>
+#   that follows would otherwise be remembered as the window's own size, which
+#   replaces the size being restored with the window's natural one.
 proc ::win::restoreWinGeometry {w} {
-	unset -nocomplain ::win::restorePending($w)
-	# A dialog's restore is scheduled, and the dialog may be gone by then.
-	if {![winfo exists $w]} { return 0 }
+	if {![winfo exists $w]} {
+		unset -nocomplain ::win::restorePending($w)
+		return 0
+	}
+	set res 0
+	try {
+		set res [::win::applyStoredGeometry $w]
+	} finally {
+		unset -nocomplain ::win::restorePending($w)
+	}
+	return $res
+}
+
+# ::win::applyStoredGeometry w
+#   Puts the remembered geometry of `w` on it, if there is one this build can
+#   use, and makes sure the window is at least as big as its content.
+proc ::win::applyStoredGeometry {w} {
 	# A docked window is a tab of the main window and has no place of its own.
 	lassign [::win::isDocked $w] docked_nb w
 	if {$docked_nb ne ""} { return 0 }
@@ -200,11 +219,80 @@ proc ::win::restoreWinGeometry {w} {
 				wm attributes $w -zoomed
 			}
 		} else {
-			wm geometry $w [::win::clampGeometry $::winGeometry($w)]
+			set stored [::win::clampGeometry $::winGeometry($w)]
+			wm geometry $w $stored
+			# Measured against the size that was asked for: the window may not
+			# be laid out yet, and what it measures now is a dot.
+			::win::growToContent $w $stored
 		}
 		return 1
 	}
+	# Nothing stored: the window opens at the size its content asks for, which
+	# is also the floor a restored size has to meet.
+	::win::growToContent $w
 	return 0
+}
+
+# ::win::contentSize w
+#   The size the window's own controls ask for, no larger than the screen.
+proc ::win::contentSize {w} {
+	update idletasks
+	set nw [winfo reqwidth $w]
+	set nh [winfo reqheight $w]
+	set sw [winfo screenwidth .]
+	set sh [winfo screenheight .]
+	if {$sw > 1 && $nw > $sw} { set nw $sw }
+	if {$sh > 1 && $nh > $sh} { set nh $sh }
+	return [list $nw $nh]
+}
+
+# ::win::growToContent w
+#   Makes a window big enough for its content, never smaller. A geometry saved
+#   when the window had fewer controls must not hide the ones it has now: the
+#   size grows to what the content asks for.
+proc ::win::growToContent {w {base ""} {tries 10}} {
+	if {![winfo exists $w]} { return }
+	lassign [::win::contentSize $w] nw nh
+	if {$base ne "" && [regexp {^([0-9]+)x([0-9]+)} $base -> cw ch]} {
+		# The size the window was asked for. A window that has not been laid out
+		# yet measures 1x1, and that is a dot, not a size to grow from.
+	} else {
+		set cw [winfo width $w]
+		set ch [winfo height $w]
+		if {$cw <= 1 || $ch <= 1} {
+			if {$tries > 0} {
+				after 30 [list ::win::growToContent $w {} [expr {$tries - 1}]]
+			}
+			return
+		}
+	}
+	if {$nw <= $cw && $nh <= $ch} { return }
+	set ww [expr {$nw > $cw ? $nw : $cw}]
+	set wh [expr {$nh > $ch ? $nh : $ch}]
+	catch { wm geometry $w ${ww}x${wh}+[winfo x $w]+[winfo y $w] }
+}
+
+# ::win::resetAllGeometry
+#   Forget every saved position and size, and put the windows that are open back
+#   to the size their content asks for. Windows that are closed pick their
+#   default up the next time they open. This is the way out of a window whose
+#   controls no longer fit: nothing else in the program lets the reader say
+#   "start over" for every window at once.
+proc ::win::resetAllGeometry {} {
+	set open {}
+	foreach wnd [array names ::winGeometry] {
+		if {[winfo exists $wnd]} { lappend open $wnd }
+		set ::winGeometry($wnd) ""
+	}
+	foreach wnd $open {
+		lassign [::win::isDocked $wnd] docked_nb top
+		if {$docked_nb ne ""} { continue }
+		if {![winfo exists $top]} { continue }
+		lassign [::win::contentSize $top] nw nh
+		catch { wm geometry $top ${nw}x${nh} }
+		after idle [list ::win::growToContent $top]
+	}
+	return
 }
 
 # Return a list containing:

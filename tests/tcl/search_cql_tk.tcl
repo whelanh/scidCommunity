@@ -274,8 +274,8 @@ checkEq "Defaults restores a block's value" $::search::cqlKitValue(PassedPawn) 6
 puts "\n== the controls that do not apply are not shown ==\n"
 check "the database chooser is shown" \
     [expr {[winfo manager $w.refdb] ne ""}]
-check "no invert button" \
-    [expr {[winfo manager $w.buttons.invert] eq ""}]
+check "no invert toggle (a query negates itself)" \
+    [expr {[winfo manager $w.filterOp.invert] eq ""}]
 check "no search on a bare Return (it is a newline in the box)" \
     [expr {[bind $w <Return>] eq ""}]
 

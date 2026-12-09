@@ -323,7 +323,10 @@ check "the search still made its set" \
     [expr {[llength [::searchsets::List]] == 1}] 1
 foreach s [::searchsets::List] { ::searchsets::Close $s }
 update
+# A search window closes itself once it has presented its result, so a run
+# needs a window: this harness drives the run directly and makes one each time.
 set ::merged::openOnMultiSearch 1
+if {![winfo exists $fw]} { ::search::fakeWindow $fw $dbSelection }
 ::search::runAll_ $fw ::search::testMovesA -temp 1
 update
 check "the merged window is what opens" \
@@ -348,8 +351,10 @@ update
 set adopted [lindex [::searchsets::List] 0]
 check "the search made a set" [expr {$adopted ne ""}] 1
 check "the window now searches inside it" [::search::targetSet_ $fw] $adopted
-check "and its label names the set the way the view does" \
-    [$fw.refdb.summary cget -text] [::searchsets::Name $adopted]
+# The label the window showed is gone with the window: a search that presents a
+# result closes its own window, so what survives is the adoption above.
+check "and the view it opened is named by its number" \
+    [lindex [split [::searchsets::Name $adopted] " "] 0] "View"
 check "the selection the next window starts from is the set" \
     [dict get [::dbselect::LastOrDefault] id] $adopted
 check "and it still carries the databases" \
@@ -360,6 +365,14 @@ check "and it still carries the databases" \
 # The operation is AND: a reset search starts a chain of its own (that is what
 # IGNORE means), and a chain is what this section is about.
 set child ""
+if {![winfo exists $fw]} {
+    ::search::fakeWindow $fw $dbSelection
+    # The run above adopted the set on the window it closed, so the window that
+    # runs this one starts where the last reader left off.
+    set ::search::target_($fw) \
+        [dict create kind set id $adopted paths $bothPaths]
+    ::search::targetChanged_ $fw
+}
 set ::search::filterOp_($fw) and
 ::search::runAll_ $fw ::search::testMovesB -newFilter 1
 update
@@ -414,6 +427,8 @@ rename tk_messageBox {}
 rename _tk_messageBox_real tk_messageBox
 
 puts "\n== every search presents a set, -temp or not =="
+rename tk_messageBox _tk_real
+proc tk_messageBox {args} { puts "messageBox: $args"; return ok }
 # The CQL window passes -temp 1 (its result lives in a temporary filter until the
 # query succeeds). Gating the view on that flag left the merged list frozen for
 # every CQL search; this drives the same flag through the shared run.
@@ -444,6 +459,30 @@ check "the first search's view shows its own games" [llength $rows1] 2
 check "the second search's view shows its own games" [llength $rows2] 2
 check "the two views show different games" [expr {$rows1 ne $rows2}] 1
 check "and neither is the older default list" [winfo exists $win] 0
+
+puts "\n== Negate after Remove keeps the removed games out =="
+# A removal is a step of the chain, and Negate does not touch it: every search
+# step is inverted and every join swapped, while the games the reader excluded
+# one at a time stay excluded.
+set invSet $firstSet
+set invWin $w1
+set gone [lindex [$invWin.body.list children {}] 0]
+lassign [::merged::Parts $gone] gb gnum gply
+$invWin.body.list selection set $gone
+::merged::ExcludeSelection $invWin
+update
+check "the removal takes that game out of the list" \
+    [expr {[lsearch -exact [$invWin.body.list children {}] $gone] < 0}] 1
+check "and it is a step of the chain" \
+    [llength [lsearch -all [lmap node [::searchsets::Stack $invSet] \
+        {::stack::IsRemove $node}] 1]] 1
+::merged::NegateStack $invWin
+update
+check "and Negate does not put it back" \
+    [expr {[lsearch -exact [$invWin.body.list children {}] $gone] < 0}] 1
+check "the removal is still in the chain, untouched" \
+    [llength [lsearch -all [lmap node [::searchsets::Stack $invSet] \
+        {::stack::IsRemove $node}] 1]] 1
 
 puts "\n== a new-filter search over several databases ==="
 # The result of a search over several databases is a set whatever the button

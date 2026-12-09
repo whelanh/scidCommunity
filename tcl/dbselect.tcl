@@ -786,16 +786,42 @@ proc ::dbselect::RedrawSets {} {
     set st $win.nb.sets.tree
     # The rows are drawn again, and the reader's choice with them: a search run
     # elsewhere must not leave Close pointing at nothing - or at something else.
+    # The reader's choice is a view, so it survives the row standing for a
+    # later set than the one that was there when they made it.
     set keep [lindex [$st selection] 0]
+    set keepNo ""
+    if {$keep ne ""} { catch { set keepNo [::searchsets::Number $keep] } }
     $st delete [$st children {}]
+    # One row per view. A view's number belongs to the view, so every set that
+    # carries it - the one a refine replaced and the one it produced - is the
+    # same view; listing them one by one is listing one view once per search.
+    # The row stands for the tail: the set the view is showing, or the newest
+    # set in the chain when the view is closed.
+    set rows [dict create]
+    set shown [dict create]
     foreach id [::searchsets::List] {
-        set rec [::searchsets::Get $id]
-        if {$rec eq ""} { continue }
+        if {[::searchsets::Get $id] eq ""} { continue }
+        set no [::searchsets::Number $id]
+        dict set rows $no $id
+        if {[llength [info commands ::merged::WinFor]] &&
+                [::merged::WinFor $id] ne ""} {
+            dict set shown $no $id
+        }
+    }
+    foreach {no id} $shown { dict set rows $no $id }
+    foreach no [lsort -dictionary [dict keys $rows]] {
+        set id [dict get $rows $no]
         $st insert {} end -id $id -values [list \
             [::searchsets::Name $id] \
             [::utils::thousands [::searchsets::Games $id] 100000]]
     }
-    if {$keep ne "" && [$st exists $keep]} { $st selection set $keep }
+    set want $keep
+    if {$keepNo ne ""} {
+        foreach {no id} $rows {
+            if {$no eq $keepNo} { set want $id }
+        }
+    }
+    if {$want ne "" && [$st exists $want]} { $st selection set $want }
     ::dbselect::UpdateOk
 }
 

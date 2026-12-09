@@ -376,6 +376,8 @@ menuText A OptionsResources "リソース..." 0 {リソース ファイルとフ
 menuText A OptionsWindowsDock "ドックウィンドウ" 0 {ウィンドウをドックします (再起動が必要です)}
 menuText A OptionsWindowsSaveLayout "レイアウトの保存" 0 {レイアウトの保存}
 menuText A OptionsWindowsRestoreLayout "レイアウトを復元する" 0 {レイアウトを復元する}
+# ====== TODO To be translated ======
+menuText A OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText A OptionsLayoutDefault "1 (デフォルト)" 0
 menuText A OptionsWindowsShowGameInfo "ゲーム情報を表示" 0 {ゲーム情報を表示}
 menuText A OptionsWindowsAutoLoadLayout "最初のレイアウトを自動ロードする" 0 {起動時に最初のレイアウトを自動ロードする}
@@ -1734,6 +1736,7 @@ translate A DBSelectSet {見る}
 translate A DBSelectSetUse {このビューを検索}
 translate A DBSelectSetClose {ビューを閉じる}
 translate A MergedListTitle {統合されたゲームリスト}
+# ====== TODO To be translated ======
 translate A MergedViewTitle {View %s}
 translate A MergedPrev {前のページへ}
 translate A MergedNext {次のページ}
@@ -1764,6 +1767,8 @@ translate A SearchResultGone {この結果の元になった対局は、その�
 translate A FilterAnd {AND (制限フィルター)}
 translate A FilterOr {OR (フィルターに追加)}
 translate A FilterIgnore {IGNORE (フィルターをリセット)}
+# ====== TODO To be translated ======
+translate A FilterInvert {Invert}
 translate A SearchType {検索タイプ:}
 translate A SearchBoardExact {正確な位置 (すべてのピースが同じ正方形上にある)}
 translate A SearchBoardPawns {ポーン (同じ素材、同じマス上のすべてのポーン)}
@@ -2815,3 +2820,67 @@ set tips(A) {
     オプション メニューの該当するエントリをチェックすると、Windows をドッキングできます。タブは、あるノートブックから別のノートブックにドラッグ アンド ドロップでき、タブ ウィジェットを右クリックしてレイアウトできます。
   }
 }
+
+# ====== TODO To be translated ======
+translate A StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate A StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate A StackChain {Chain}
+# ====== TODO To be translated ======
+translate A StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate A StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate A StackStep {Step}
+# ====== TODO To be translated ======
+translate A StackOperator {Operator}
+# ====== TODO To be translated ======
+translate A StackGroup {Group}
+# ====== TODO To be translated ======
+translate A StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate A StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate A StackMatchInverted {Match inverted}
+translate A StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate A StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate A StackInvert {Invert}
+# ====== TODO To be translated ======
+translate A StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate A StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate A StackRemove {Remove}
+# ====== TODO To be translated ======
+translate A StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate A StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate A StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate A StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate A StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate A StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate A StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate A StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate A StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate A StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate A StackHeader {Header search}
+# ====== TODO To be translated ======
+translate A StackPosition {Position}
+# ====== TODO To be translated ======
+translate A StackCQL {CQL}
+# ====== TODO To be translated ======
+translate A StackTags {Tags}
+# ====== TODO To be translated ======
+translate A MergedRemoveFromFilter {Remove from filter}

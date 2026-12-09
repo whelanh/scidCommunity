@@ -10,6 +10,11 @@
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl start.tcl]
 set ::autoLoadBases {}
+# A search window closes itself once it has presented a result, which is pinned
+# in search_sets_app and in search_stack_clicks. This harness drives one search
+# after another through the same window, so its windows stay open.
+proc ::search::closeWhenDone_ {w} { return }
+
 
 set ::checks 0
 proc check {label cond {detail ""}} {
@@ -99,7 +104,13 @@ check "the AND search made a child set" [expr {$child ne ""}]
 if {$child ne ""} {
     checkEq "its parent is the picked set" \
         [dict get [::searchsets::Get $child] parent] $setId
-    checkEq "its chain has both steps" [llength [::search::chainOf_ $child]] 2
+    # The refinement adds its step to the chain the picked set already had. The
+    # picked set here carries no step of its own - its databases hold different
+    # searches, so no one operation describes it - and a chain counts steps, not
+    # the sets behind them: the child's chain is the parent's plus this step.
+    checkEq "its chain is the picked set's chain plus the refinement" \
+        [llength [::search::chainOf_ $child]] \
+        [expr {[llength [::search::chainOf_ $setId]] + 1}]
     # One view, showing the new result: a refinement must not open a second
     # window beside the one the reader is looking at.
     set viewW [::merged::WinFor $child]
@@ -110,6 +121,17 @@ if {$child ne ""} {
         [::searchsets::Number $child] [string range $setId 3 end]
     checkEq "and the window is still that view" \
         [::merged::NoOf $child] [string range $setId 3 end]
+    # The Views tab lists views, not searches: the set this refine replaced and
+    # the one it produced are the same view, and the row stands for what the
+    # view is showing now.
+    ::dbselect::Open ::search::target_($w) -parent $w \
+        -command [list ::search::targetChanged_ $w]
+    update
+    set rows [$dw.nb.sets.tree children {}]
+    checkEq "the views tab lists the view once" [llength $rows] 1
+    checkEq "and its row is the result the view is showing" \
+        [lindex $rows 0] $child
+    destroy $dw
     set wins 0
     foreach path [winfo children .] {
         if {[string match ".mergedWin*" $path]} { incr wins }
@@ -143,6 +165,47 @@ if {$child ne ""} {
         checkEq "so two views are open now" $wins 2
     }
 }
+
+puts "\n== a search window opened again still searches inside the view =="
+# A search window closes itself once it has presented its result, so the next
+# search is made in a window opened fresh. Opened over one of the view's own
+# databases, it must still search inside the view: otherwise every search after
+# the first would make a view of its own beside the one on screen.
+set viewSet [lindex [::searchsets::List] 0]
+foreach s [::searchsets::List] {
+    if {[::merged::WinFor $s] ne ""} { set viewSet $s }
+}
+set before [llength [::searchsets::List]]
+set wins 0
+foreach path [winfo children .] {
+    if {[string match ".mergedWin*" $path]} { incr wins }
+}
+# The database the new window is opened over is one the view holds.
+set memberBase [lindex [::searchsets::Bases $viewSet] 0]
+set w2 .wnd_SearchMoves
+::search::moves $memberBase
+update
+checkEq "the window opened over one of the view's databases" \
+    [::search::targetSet_ $w2] $viewSet
+set ::search::filterOp_($w2) and
+set ::search::movesOptText_ e4
+set ::search::movesOptSide_ wb
+catch { ::search::runAll_ $w2 ::search::movesOptions }
+update
+set children 0
+foreach s [::searchsets::List] {
+    set rec [::searchsets::Get $s]
+    if {$rec eq "" || ![dict exists $rec parent]} { continue }
+    if {[dict get $rec parent] eq $viewSet} { incr children }
+}
+check "the search made a refinement of that view" [expr {$children >= 1}] 1
+check "and no view was added beside it" \
+    [expr {[llength [::searchsets::List]] == $before + 1}] 1
+set wins2 0
+foreach path [winfo children .] {
+    if {[string match ".mergedWin*" $path]} { incr wins2 }
+}
+checkEq "the view it was made in is the one on screen" $wins2 $wins
 
 puts "\n$::checks checks, 0 failures"
 exit 0

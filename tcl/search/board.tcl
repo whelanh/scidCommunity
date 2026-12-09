@@ -76,19 +76,22 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	}
 	
 	ttk::button $w.buttons.reset_values -text [::tr Defaults] \
-		-command "set ::search::filterOp_($w) reset; $options_cmd reset"
-	ttk::button $w.buttons.invert -text [::tr InvertSearch] \
-		-command [list ::search::runAll_ $w $options_cmd -invert 1]
-	ttk::button $w.buttons.search_new -text "[tr Search] ([tr GlistNewSort] [tr Filter])" \
+		-command "set ::search::filterOp_($w) reset; set ::search::invert_($w) 0; $options_cmd reset"
+	# The result is a view when the search is over several databases, and a game
+	# list of its own when it is over one: "view" is the word the selector and the
+	# stack use for either, so the button says what it makes. Inverting is the
+	# operator frame's ¬ Invert toggle, not a button here: it applies to whichever
+	# of these two runs next.
+	ttk::button $w.buttons.search_new -text "[tr Search] ([tr GlistNewSort] [tr DBSelectSet])" \
 		-command [list ::search::runAll_ $w $options_cmd -newFilter 1]
 	ttk::button $w.buttons.search -text [::tr Search] -underline 0 \
 		-command [list ::search::runAll_ $w $options_cmd]
 	if {$save_widget eq ""} {
-		grid $w.buttons.reset_values $w.buttons.invert $w.buttons.search_new $w.buttons.search -sticky w -padx "0 5"
+		grid $w.buttons.reset_values $w.buttons.search_new $w.buttons.search -sticky w -padx "0 5"
 	} else {
-		grid $save_widget $w.buttons.reset_values $w.buttons.invert $w.buttons.search_new $w.buttons.search -sticky w -padx "0 5"
+		grid $save_widget $w.buttons.reset_values $w.buttons.search_new $w.buttons.search -sticky w -padx "0 5"
 	}
-	grid columnconfigure $w.buttons 2 -weight 1
+	grid columnconfigure $w.buttons [expr {$save_widget eq "" ? 1 : 2}] -weight 1
 
 	::search::addProgressFrame $w $w.progressbar $w.buttons.stop -width 300 \
 		-hide [list $save_widget $w.buttons.reset_values $w.buttons.search_new $w.buttons.search]
@@ -391,10 +394,22 @@ proc ::search::boardOptions {{cmd ""}} {
 		return
 	}
 
+	# The three choices belong to the Board window, which may not have been
+	# built yet: a caller with no window searches exact, main line, colours as
+	# they are.
+	if {![info exists ::search::boardOptType_]} { ::search::boardOptions reset }
+
 	set options {board}
 	lappend options $::search::boardOptType_
 	lappend options $::search::boardOptInVars_
 	lappend options $::search::boardOptIgnoreCol_
+	# The position this search is made on, recorded with the step so that a
+	# view replaying it searches the same position even after the main window
+	# has moved on to another game. Empty when no game is loaded: the backend
+	# then falls back to the current position.
+	set fen ""
+	catch { set fen [sc_pos fen] }
+	lappend options $fen
 	return [list $options]
 }
 
