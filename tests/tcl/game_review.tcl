@@ -1512,6 +1512,29 @@ checkEq "the new variation is marked with the engine and its score" \
     [fakeGet $newVar comment] {Stockfish [%eval +2.60]}
 checkEq "the cursor is where it was found" [fakeWhere] $before
 
+# A refresh that fails inside the variation it entered still steps back out:
+# the next line branches from the same position, not from inside that line.
+fakeBoard {e2e4 e7e5 g1f3 b8c6 f1b5 a7a6}
+set var [fakeVariation [fakeAtPly 3] {c7c5 g1f3 d7d6}]
+set prior [fakeVariation [lindex $var 1] {b7b6 g8f6}]
+fakeSet [lindex $prior 0] comment {Stockfish [%eval +9.99]}
+fakeCursorAt [lindex $var 2]
+set map [::review::currentLineMap]
+rename ::review::markVariation ::review::markVariationReal
+set ::markFails 1
+proc ::review::markVariation {args} {
+    if {$::markFails} { set ::markFails 0 ; error "setComment refused" }
+    ::review::markVariationReal {*}$args
+}
+::review::writeNode $map 6 blunder -120 {{-120 d7d6} {-200 b7b6} {-260 d7d5}} Stockfish
+rename ::review::markVariation {}
+rename ::review::markVariationReal ::review::markVariation
+set firsts {}
+foreach v [fakeGet [lindex $var 1] vars] { lappend firsts [fakeGet $v uci] }
+checkEq "a failed refresh leaves the next line beside it, at index-1" $firsts {b7b6 d7d5}
+checkEq "and nothing is inserted inside the refreshed line" \
+    [llength [fakeGet [lindex $prior 0] vars]] 0
+
 # A line the game refuses part-way is not a variation: it is deleted whole, so
 # nothing is left behind, and the refusal is reported.
 fakeBoard {e2e4 e7e5 g1f3 b8c6 f1b5 a7a6}
