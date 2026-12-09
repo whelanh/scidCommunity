@@ -43,7 +43,7 @@ proc sc_game {sub args} {
     switch $sub {
         variant { return [expr {[info exists ::variants($::loaded)] ? $::variants($::loaded) : 0}] }
         push { incr ::depth ; return }
-        pop { incr ::depth -1 ; return }
+        pop { incr ::depth -1 ; set ::loaded "" ; set ::atEnd 0 ; return }
         load { if {!$::depth} { set ::clobbered 1 } ; set ::loaded [lindex $args 0] ; set ::atEnd 0 ; return }
     }
 }
@@ -92,7 +92,7 @@ proc ::reviewprogress::commitMoves {g moves {note ""}} {
 namespace eval ::ucifmt {}
 proc ::ucifmt::sc_move_add {m} { if {!$::depth} { set ::clobbered 1 } ; return 0 }
 namespace eval ::pgn {}
-proc ::pgn::getRepetitionCount {} { expr {[info exists ::reps($::loaded)] ? $::reps($::loaded) : 1} }
+proc ::pgn::getRepetitionCount {} { expr {$::atEnd && [info exists ::reps($::loaded)] ? $::reps($::loaded) : 1} }
 # the window namespace
 namespace eval ::lss {
     variable games {x} yourTurnGames {1 2 3 4 5} statusText ""
