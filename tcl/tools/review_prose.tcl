@@ -72,11 +72,16 @@ proc ::reviewprose::wasCut {} {
 # because half of it is not what it meant to say.
 proc ::reviewprose::wholeSentences {text} {
     set text [string trim $text]
+    # Text that ends on a sentence end is whole: the model stopped at a full
+    # stop, so there is no half-written sentence to drop. This is asked first
+    # because the form below matches greedily up to the last full stop followed by
+    # whitespace, and trim has just removed that whitespace - every complete
+    # two-sentence answer lost its last sentence.
+    if {[regexp {[.!?\u2026]["'\u201d\u2019)\]]*$} $text]} { return $text }
     if {[regexp {^(.*[.!?\u2026]["'\u201d\u2019)\]]*)\s} $text -> keep]} {
         return [string trim $keep]
     }
-    if {![regexp {[.!?\u2026]["'\u201d\u2019)\]]*$} $text]} { return "" }
-    return $text
+    return ""
 }
 
 proc ::reviewprose::cacheKey {item} {

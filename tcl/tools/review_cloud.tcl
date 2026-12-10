@@ -193,16 +193,16 @@ proc ::reviewcloud::parse {json fen} {
             regexp {"cp"\s*:\s*(-?\d+)} $obj -> cp
             regexp {"mate"\s*:\s*(-?\d+)} $obj -> mate
             if {$moves eq ""} {
-                set remaining [string range $remaining [expr {[lindex $objMatch 1] + 1}] end]
-                continue
+                # A pv with no move is a hole in a numbered set: skipping it hands
+                # the next line the slot this one owned, and the verdict is then
+                # built on the second-best line as if it were the best.
+                return ""
             }
             if {$cp eq "" && $mate eq ""} {
-                # A line with no score cannot feed a verdict, and a first line
-                # that cannot be read makes the whole reply unusable: the order
-                # is the ranking.
-                if {![llength $pvs]} { return "" }
-                set remaining [string range $remaining [expr {[lindex $objMatch 1] + 1}] end]
-                continue
+                # A line with no score cannot feed a verdict, wherever it sits: the
+                # order is the ranking, so an unreadable slot makes the reply
+                # unusable rather than shifting every line after it up one.
+                return ""
             }
             lappend pvs [list $moves $cp $mate]
             set remaining [string range $remaining [expr {[lindex $objMatch 1] + 1}] end]
@@ -292,10 +292,10 @@ proc ::reviewcloud::fromStored {stored fen} {
 # The window asks Lichess the same question the review does, and its Stored
 # Evaluations pane is that answer; a review of a game the window has looked at
 # must not spend its whole pre-pass re-asking for positions it already has.
-proc ::reviewcloud::held {fen} {
+proc ::reviewcloud::held {fen {mpv 0}} {
     if {[llength [info commands ::stored_eval::find]] == 0} { return "" }
     set stored ""
-    catch { set stored [::stored_eval::find [::reviewcloud::key $fen]] }
+    catch { set stored [::stored_eval::find [::reviewcloud::key $fen] $mpv] }
     if {$stored eq ""} { return "" }
     # The store holds two kinds of record: what this endpoint answered, and what
     # the engine window searched itself. Only the first is the cloud's answer.
@@ -390,7 +390,7 @@ proc ::reviewcloud::begin {handle spec limits mpv variant arrive} {
         # What the engine window already asked, if it asked: same endpoint,
         # same key, one answer for both. Only a record the pass could actually
         # use is taken - a MultiPV-1 record cannot serve a MultiPV-3 verdict.
-        set stored [::reviewcloud::held $fen]
+        set stored [::reviewcloud::held $fen $mpv]
         if {$stored ne "" && [::reviewcloud::lines $stored $mpv] ne ""} {
             set ::reviewcloud::cache($k) $stored
             set known 1

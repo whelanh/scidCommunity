@@ -1594,9 +1594,21 @@ proc ::reviewdriver::cancel {{restore 1}} {
     if {![dict size $pass]} { return 0 }
     set token [dict get $pass token]
     if {[::reviewdriver::proseActive $token]} {
-        # Both shapes are dropped: a batch is not in the queue, so cancelling the
-        # queue would leave the one request running and its answer to be placed.
-        catch { ::reviewcoach::batchStop }
+        # A whole-game request is not in the queue: cancelling the queue would
+        # leave it running, and dropping the request also drops the callback that
+        # would have closed the run - so the run is closed here, the way the
+        # waiting verification is closed below. Nothing has been written yet.
+        set stopped 0
+        if {[llength [info commands ::reviewcoach::batchStop]]} {
+            catch { set stopped [::reviewcoach::batchStop] }
+        }
+        if {$stopped} {
+            set p $pass
+            set pass {}
+            dict set state state cancelled
+            ::reviewdriver::endRun $p $restore
+            return 1
+        }
         catch { ::reviewprose::cancel }
         return 1
     }

@@ -955,13 +955,34 @@ set own [::reviewcloud::begin hs3 $heldSpec $limits 2 standard {}]
 checkEq "the window's own search is not a cloud answer" [dict get $own action] wait
 checkEq "and the position is asked" [llength $::asked] 1
 
+# The deepest record and the deepest record that can answer the question are not
+# the same one: a deep MultiPV-1 record must not hide a shallower one holding the
+# lines the verdict needs.
+::stored_eval::clearAll
+set findFen {rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1}
+set findKey [::stored_eval::fenKey $findFen]
+# Two engines hold the same position: the store is per engine, and the deeper
+# record is not allowed to be replaced by the shallower one.
+::stored_eval::store 1 $findKey 30 lichess {{1 24 cp e7e5}}
+::stored_eval::store 2 $findKey 12 lichess {{1 18 cp e7e5} {2 14 cp c7c5}}
+checkEq "the deepest record is the deep one" \
+    [lindex [::stored_eval::find $findKey] 0] 30
+checkEq "and the deepest record with two lines is the other" \
+    [lindex [::stored_eval::find $findKey 2] 0] 12
+::stored_eval::clearAll
+
 # A reply with a hole in it is not a shorter reply: the lines are numbered, and
-# the second would be handed to the verdict as the best move.
+# the second would be handed to the verdict as the best move. The hole is refused
+# where it is read - a parse carrying a depth, which is the only reply the pass
+# would ever see - and again by ::reviewcloud::lines for a set built by hand.
 ::reviewcloud::reset
-set hole [::reviewcloud::parse \
-    "{\"pvs\":\[{\"moves\":\"\",\"cp\":20},{\"moves\":\"e7e5 g1f3\",\"cp\":15}\]}" $blackFen]
+set holedJson {{"depth":24,"pvs":[{"moves":"","cp":20},{"moves":"e7e5 g1f3","cp":15}]}}
 checkEq "a reply whose first line has no move is unusable whole" \
-    [::reviewcloud::lines $hole 2] ""
+    [::reviewcloud::parse $holedJson $blackFen] ""
+set holedSet [dict create depth 24 stm b \
+    pvs [list [list "" 20 ""] [list "e7e5 g1f3" 15 ""]]]
+checkEq "and a set with a hole in it is not renumbered" \
+    [::reviewcloud::lines $holedSet 2] ""
 
 rename ::lichess_eval::cloudEvalAsync ""
 rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
