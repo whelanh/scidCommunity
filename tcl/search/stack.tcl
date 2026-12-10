@@ -1006,7 +1006,13 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
                     catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
                 }
             }
-            set ::stack::st(levels) [lrange $old 0 [expr {$start - 1}]]
+            # The levels from here on were released above: the set keeps the
+            # prefix it still holds, and a chain replayed from the start keeps a
+            # base level to start from, rather than entries naming freed filters.
+            set kept [lrange $old 0 [expr {$start - 1}]]
+            if {![llength $kept]} { set kept [list [list db dbfilter]] }
+            set ::stack::st(levels) $kept
+            catch { ::searchsets::SetLevels $setId $base $kept }
         }
     }
     return [list $filter $::stack::st(levels)]

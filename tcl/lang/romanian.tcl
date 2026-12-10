@@ -2819,8 +2819,6 @@ set tips(L) {
   {
     Windows poate fi andocat prin verificarea intrării relevante din meniul de opțiuni. Filele pot fi trase și plasate dintr-un blocnotes în altul și așezate făcând clic dreapta pe widgetul file.
   }
-}
-
 # ====== TODO To be translated ======
 translate L StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2851,7 +2849,10 @@ translate L StackInvert {Invert}
 # ====== TODO To be translated ======
 translate L StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate L StackRemoved {%s games removed}
+translate L StackRemoved {# ====== TODO To be translated ======
+translate L StackRemovedOne {1 game}
+translate L StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate L StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2884,3 +2885,4 @@ translate L StackCQL {CQL}
 translate L StackTags {Tags}
 # ====== TODO To be translated ======
 translate L MergedRemoveFromFilter {Remove from filter}
+}

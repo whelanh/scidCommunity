@@ -459,6 +459,8 @@ proc ::stackedit::Press {d x y} {
 #   the cell that was pressed. A release that moved a row is not also a click on
 #   whatever cell the pointer ended over.
 proc ::stackedit::ReleaseCell {d x y} {
+    # Release answers 0 for a plain click, 1 for a drop that moved a row and 2
+    # for a drop that was refused: only the first is a click.
     if {[::stackedit::Release $d $x $y]} { return }
     ::stackedit::ClickCell $d $x $y
 }
@@ -475,7 +477,9 @@ proc ::stackedit::Release {d x y} {
     set fromPath [dict get $::stackedit::path_($d) $from]
     set toPath [dict get $::stackedit::path_($d) $item]
     set parent [::stack::ParentPath $toPath]
-    if {[::stack::ParentPath $fromPath] ne $parent} { return 0 }
+    # A drop refused because the row cannot go there is still a drag: the release
+    # must not fall through to the cell under it and turn an operator over.
+    if {[::stack::ParentPath $fromPath] ne $parent} { return 2 }
     set siblings [expr {[llength $parent] ? [::stack::Members \
         [::stack::Get $::stackedit::stack_($d) $parent]] : $::stackedit::stack_($d)}]
     # The place the row was dropped on, by position: two steps of a chain can be

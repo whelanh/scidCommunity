@@ -367,9 +367,9 @@ menuText S OptionsResources "Recursos..." 0 {Elija archivos y carpetas de recurs
 menuText S OptionsWindowsDock "Ventanas en dique" 0 {Ventanas en dique}
 menuText S OptionsWindowsSaveLayout "Salvar disposición" 0 {Salva la disposición}
 menuText S OptionsWindowsRestoreLayout "Restaurar disposición" 0 \
+  {Restaura la disposición}
 # ====== TODO To be translated ======
 menuText S OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
-  {Restaura la disposición}
 menuText S OptionsLayoutDefault "1 (predeterminado)" 0
 menuText S OptionsWindowsShowGameInfo "Mostrar información de la partida" 0 \
   {Muestrar información de la partida}
@@ -2853,8 +2853,6 @@ set tips(S) {
   {
     Windows se puede acoplar marcando la entrada correspondiente en el menú de opciones. Las pestañas se pueden arrastrar y soltar de un cuaderno a otro y diseñar haciendo clic derecho en el widget de pestaña.
   }
-}
-
 # ====== TODO To be translated ======
 translate S StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2885,7 +2883,10 @@ translate S StackInvert {Invert}
 # ====== TODO To be translated ======
 translate S StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate S StackRemoved {%s games removed}
+translate S StackRemoved {# ====== TODO To be translated ======
+translate S StackRemovedOne {1 game}
+translate S StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate S StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2918,3 +2919,4 @@ translate S StackCQL {CQL}
 translate S StackTags {Tags}
 # ====== TODO To be translated ======
 translate S MergedRemoveFromFilter {Remove from filter}
+}

@@ -2779,8 +2779,6 @@ set tips(Q) {
   {
     Windows можна пристикувати, позначивши відповідний запис у меню параметрів. Вкладки можна перетягувати з одного блокнота в інший і розміщувати, клацнувши правою кнопкою миші віджет вкладки.
   }
-}
-
 # ====== TODO To be translated ======
 translate Q StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2811,7 +2809,10 @@ translate Q StackInvert {Invert}
 # ====== TODO To be translated ======
 translate Q StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate Q StackRemoved {%s games removed}
+translate Q StackRemoved {# ====== TODO To be translated ======
+translate Q StackRemovedOne {1 game}
+translate Q StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate Q StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2844,3 +2845,4 @@ translate Q StackCQL {CQL}
 translate Q StackTags {Tags}
 # ====== TODO To be translated ======
 translate Q MergedRemoveFromFilter {Remove from filter}
+}

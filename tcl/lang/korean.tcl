@@ -2819,8 +2819,6 @@ set tips(k) {
   {
     옵션 메뉴에서 해당 항목을 확인하여 Windows를 도킹할 수 있습니다. 탭은 한 노트북에서 다른 노트북으로 끌어서 놓을 수 있으며 탭 위젯을 마우스 오른쪽 버튼으로 클릭하여 배치할 수 있습니다.
   }
-}
-
 # ====== TODO To be translated ======
 translate k StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2851,7 +2849,10 @@ translate k StackInvert {Invert}
 # ====== TODO To be translated ======
 translate k StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate k StackRemoved {%s games removed}
+translate k StackRemoved {# ====== TODO To be translated ======
+translate k StackRemovedOne {1 game}
+translate k StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate k StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2884,3 +2885,4 @@ translate k StackCQL {CQL}
 translate k StackTags {Tags}
 # ====== TODO To be translated ======
 translate k MergedRemoveFromFilter {Remove from filter}
+}

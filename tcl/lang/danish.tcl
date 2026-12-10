@@ -2590,9 +2590,6 @@ translate d CQLUnreadableGames {%d parti(er) kunne ikke læses}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate d NagLimitReached {This move already carries the maximum number of annotation symbols}
-}
-# end of english.tcl
-
 # ====== TODO To be translated ======
 translate d StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2623,7 +2620,10 @@ translate d StackInvert {Invert}
 # ====== TODO To be translated ======
 translate d StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate d StackRemoved {%s games removed}
+translate d StackRemoved {# ====== TODO To be translated ======
+translate d StackRemovedOne {1 game}
+translate d StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate d StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2656,3 +2656,5 @@ translate d StackCQL {CQL}
 translate d StackTags {Tags}
 # ====== TODO To be translated ======
 translate d MergedRemoveFromFilter {Remove from filter}
+}
+# end of english.tcl

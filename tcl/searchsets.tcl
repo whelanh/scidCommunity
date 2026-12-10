@@ -101,7 +101,14 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
                 set out {}
                 foreach entry $entries {
                     if {[lindex $entry 0] eq "own"} {
-                        lappend out [list ref $parent [lindex $entry 1]]
+                        # The number the parent read stays with the filter it
+                        # names: a view showing this chain must not walk the
+                        # filter again to print it.
+                        set ref [list ref $parent [lindex $entry 1]]
+                        if {[lindex $entry 2] ne ""} {
+                            lappend ref [lindex $entry 2]
+                        }
+                        lappend out $ref
                     } else {
                         lappend out $entry
                     }
@@ -603,7 +610,7 @@ proc ::searchsets::DetachRefs {id skipBases} {
                         set copy [sc_filter new $base]
                         sc_filter copy $base $copy $from
                     }]} {
-                        lappend out [list own $copy]
+                        lappend out [list own $copy [lindex $entry 3]]
                         set changed 1
                         continue
                     }

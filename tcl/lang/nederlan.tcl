@@ -2827,8 +2827,6 @@ set tips(N) {
   {
     Windows kan worden gedockt door het relevante item in het optiemenu aan te vinken. Tabbladen kunnen van het ene notitieboekje naar het andere worden gesleept en neergezet en worden opgemaakt door met de rechtermuisknop op de tabbladwidget te klikken.
   }
-}
-
 # ====== TODO To be translated ======
 translate N StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2859,7 +2857,10 @@ translate N StackInvert {Invert}
 # ====== TODO To be translated ======
 translate N StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate N StackRemoved {%s games removed}
+translate N StackRemoved {# ====== TODO To be translated ======
+translate N StackRemovedOne {1 game}
+translate N StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate N StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2892,3 +2893,4 @@ translate N StackCQL {CQL}
 translate N StackTags {Tags}
 # ====== TODO To be translated ======
 translate N MergedRemoveFromFilter {Remove from filter}
+}

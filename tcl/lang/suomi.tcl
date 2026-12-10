@@ -2831,8 +2831,6 @@ set tips(U) {
   {
     Windows voidaan telakoida tarkistamalla vastaava merkintä asetusvalikosta. Välilehtiä voidaan vetää ja pudottaa yhdestä muistikirjasta toiseen ja asetella napsauttamalla hiiren kakkospainikkeella välilehtiwidgetiä.
   }
-}
-
 # ====== TODO To be translated ======
 translate U StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2863,7 +2861,10 @@ translate U StackInvert {Invert}
 # ====== TODO To be translated ======
 translate U StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate U StackRemoved {%s games removed}
+translate U StackRemoved {# ====== TODO To be translated ======
+translate U StackRemovedOne {1 game}
+translate U StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate U StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2896,3 +2897,4 @@ translate U StackCQL {CQL}
 translate U StackTags {Tags}
 # ====== TODO To be translated ======
 translate U MergedRemoveFromFilter {Remove from filter}
+}

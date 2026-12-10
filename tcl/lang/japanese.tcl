@@ -2819,8 +2819,6 @@ set tips(A) {
   {
     オプション メニューの該当するエントリをチェックすると、Windows をドッキングできます。タブは、あるノートブックから別のノートブックにドラッグ アンド ドロップでき、タブ ウィジェットを右クリックしてレイアウトできます。
   }
-}
-
 # ====== TODO To be translated ======
 translate A StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2851,7 +2849,10 @@ translate A StackInvert {Invert}
 # ====== TODO To be translated ======
 translate A StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate A StackRemoved {%s games removed}
+translate A StackRemoved {# ====== TODO To be translated ======
+translate A StackRemovedOne {1 game}
+translate A StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate A StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2884,3 +2885,4 @@ translate A StackCQL {CQL}
 translate A StackTags {Tags}
 # ====== TODO To be translated ======
 translate A MergedRemoveFromFilter {Remove from filter}
+}

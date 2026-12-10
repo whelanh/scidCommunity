@@ -3453,11 +3453,6 @@ translate Y RtfNotScidFile {This file was not exported by scidCommunity with com
 translate Y RtfImportSuccess {Game imported into clipboard database successfully.}
 # ====== TODO To be translated ======
 translate Y RtfImportSuccessMulti {%d games imported into clipboard database successfully.}
-}
-# end of serbian.tcl
-
-
-# Review progress pane (#422 item 3).
 translate Y ReviewProgressTitle {Review progress}
 translate Y ReviewProgressIdle {No review is running}
 translate Y ReviewProgressGameOf {game %s of %s}
@@ -3470,10 +3465,8 @@ translate Y CQLQueryHint {CQL upit, npr. cql() mate ili cql(:gamenumber 1 10) K.
 translate Y CQLQueryEmpty {Unesite CQL upit pre pretrage.}
 translate Y CQLSearchFailed {CQL pretraga nije uspela:}
 translate Y CQLUnreadableGames {%d partija nije moguće pročitati}
-
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate Y NagLimitReached {This move already carries the maximum number of annotation symbols}
-
 # Merged list views: one window per set, its pager and its membership.
 # ====== TODO To be translated ======
 translate Y MergedDatabases {Databases (%s)}
@@ -3537,7 +3530,10 @@ translate Y StackInvert {Invert}
 # ====== TODO To be translated ======
 translate Y StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate Y StackRemoved {%s games removed}
+translate Y StackRemoved {# ====== TODO To be translated ======
+translate Y StackRemovedOne {1 game}
+translate Y StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate Y StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -3570,3 +3566,8 @@ translate Y StackCQL {CQL}
 translate Y StackTags {Tags}
 # ====== TODO To be translated ======
 translate Y MergedRemoveFromFilter {Remove from filter}
+}
+# end of serbian.tcl
+
+
+# Review progress pane (#422 item 3).

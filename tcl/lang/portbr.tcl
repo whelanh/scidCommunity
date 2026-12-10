@@ -2808,8 +2808,6 @@ set tips(B) {
   {
     O Windows pode ser encaixado marcando a entrada relevante no menu de opções. As guias podem ser arrastadas e soltas de um bloco de notas para outro e dispostas clicando com o botão direito no widget da guia.
   }
-}
-
 # ====== TODO To be translated ======
 translate B StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2840,7 +2838,10 @@ translate B StackInvert {Invert}
 # ====== TODO To be translated ======
 translate B StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate B StackRemoved {%s games removed}
+translate B StackRemoved {# ====== TODO To be translated ======
+translate B StackRemovedOne {1 game}
+translate B StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate B StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2873,3 +2874,4 @@ translate B StackCQL {CQL}
 translate B StackTags {Tags}
 # ====== TODO To be translated ======
 translate B MergedRemoveFromFilter {Remove from filter}
+}

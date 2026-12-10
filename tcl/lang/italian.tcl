@@ -2802,8 +2802,6 @@ set tips(I) {
   {
     È possibile agganciare Windows controllando la voce pertinente nel menu delle opzioni. Le schede possono essere trascinate e rilasciate da un taccuino all'altro e disposte facendo clic con il pulsante destro del mouse sul widget della scheda.
   }
-}
-
 # ====== TODO To be translated ======
 translate I StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2834,7 +2832,10 @@ translate I StackInvert {Invert}
 # ====== TODO To be translated ======
 translate I StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate I StackRemoved {%s games removed}
+translate I StackRemoved {# ====== TODO To be translated ======
+translate I StackRemovedOne {1 game}
+translate I StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate I StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2867,3 +2868,4 @@ translate I StackCQL {CQL}
 translate I StackTags {Tags}
 # ====== TODO To be translated ======
 translate I MergedRemoveFromFilter {Remove from filter}
+}

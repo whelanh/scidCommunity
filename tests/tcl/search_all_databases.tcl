@@ -623,8 +623,9 @@ set ::winGeometry(.wnd_NeverOpened) "100x100+0+0"
 update
 check "the reset forgets a window that is not open" \
     [expr {$::winGeometry(.wnd_NeverOpened) eq ""}] 1
+lassign [::win::contentSize $w] needw needh
 check "and puts the open one back to what its content needs" \
-    [expr {[winfo width $w] <= 900}] 1
+    [expr {[winfo width $w] < 900 && [winfo width $w] >= $needw}] 1
 check "the menu offers it" \
     [expr {[info exists ::menuLabel($::language,OptionsResetGeometry)] && \
         $::menuLabel($::language,OptionsResetGeometry) ne ""}] 1

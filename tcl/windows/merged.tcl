@@ -525,8 +525,11 @@ proc ::merged::StepCount {id leaf} {
             # inherited from the set this one refined names a filter it reads
             # and does not own, and its third field is that filter.
             set stored ""
-            if {[llength $entry] && [lindex $entry 0] eq "own"} {
-                set stored [lindex $entry 2]
+            switch -- [lindex $entry 0] {
+                own { set stored [lindex $entry 2] }
+                ref {
+                    if {[llength $entry] > 3} { set stored [lindex $entry 3] }
+                }
             }
             if {$stored ne ""} { incr sum $stored; continue }
             set filter [::stack::LevelFilter $base $entry]

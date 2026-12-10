@@ -2756,8 +2756,6 @@ set tips(M) {
   {
     通过检查选项菜单中的相关条目可以停靠 Windows。可以将选项卡从一个笔记本拖放到另一个笔记本上，并通过右键单击选项卡小部件来布局。
   }
-}
-
 # ====== TODO To be translated ======
 translate M StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2788,7 +2786,10 @@ translate M StackInvert {Invert}
 # ====== TODO To be translated ======
 translate M StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate M StackRemoved {%s games removed}
+translate M StackRemoved {# ====== TODO To be translated ======
+translate M StackRemovedOne {1 game}
+translate M StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate M StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2821,3 +2822,4 @@ translate M StackCQL {CQL}
 translate M StackTags {Tags}
 # ====== TODO To be translated ======
 translate M MergedRemoveFromFilter {Remove from filter}
+}

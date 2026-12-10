@@ -2778,8 +2778,6 @@ set tips(b) {
   {
     বিকল্প মেনুতে প্রাসঙ্গিক এন্ট্রি চেক করে উইন্ডোজ ডক করা যেতে পারে। ট্যাবগুলিকে একটি নোটবুক থেকে অন্য নোটবুকে টেনে এনে ফেলে দেওয়া যেতে পারে এবং ট্যাব উইজেটে ডান ক্লিক করে বিন্যস্ত করা যেতে পারে।
   }
-}
-
 # ====== TODO To be translated ======
 translate b StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2810,7 +2808,10 @@ translate b StackInvert {Invert}
 # ====== TODO To be translated ======
 translate b StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate b StackRemoved {%s games removed}
+translate b StackRemoved {# ====== TODO To be translated ======
+translate b StackRemovedOne {1 game}
+translate b StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate b StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2843,3 +2844,4 @@ translate b StackCQL {CQL}
 translate b StackTags {Tags}
 # ====== TODO To be translated ======
 translate b MergedRemoveFromFilter {Remove from filter}
+}

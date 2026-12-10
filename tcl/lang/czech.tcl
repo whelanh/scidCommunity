@@ -2800,8 +2800,6 @@ set tips(C) {
   {
     Windows lze ukotvit zaškrtnutím příslušné položky v nabídce možností. Karty lze přetahovat a pouštět z jednoho poznámkového bloku do druhého a rozkládat kliknutím pravým tlačítkem na widget karet.
   }
-}
-
 # ====== TODO To be translated ======
 translate C StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2832,7 +2830,10 @@ translate C StackInvert {Invert}
 # ====== TODO To be translated ======
 translate C StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate C StackRemoved {%s games removed}
+translate C StackRemoved {# ====== TODO To be translated ======
+translate C StackRemovedOne {1 game}
+translate C StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate C StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2865,3 +2866,4 @@ translate C StackCQL {CQL}
 translate C StackTags {Tags}
 # ====== TODO To be translated ======
 translate C MergedRemoveFromFilter {Remove from filter}
+}

@@ -2800,8 +2800,6 @@ set tips(O) {
   {
     Windows kan dokkes ved å sjekke den aktuelle oppføringen i alternativmenyen. Faner kan dras og slippes fra en notatbok til en annen og legges ut ved å høyreklikke på fanemodulen.
   }
-}
-
 # ====== TODO To be translated ======
 translate O StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2832,7 +2830,10 @@ translate O StackInvert {Invert}
 # ====== TODO To be translated ======
 translate O StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate O StackRemoved {%s games removed}
+translate O StackRemoved {# ====== TODO To be translated ======
+translate O StackRemovedOne {1 game}
+translate O StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate O StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2865,3 +2866,4 @@ translate O StackCQL {CQL}
 translate O StackTags {Tags}
 # ====== TODO To be translated ======
 translate O MergedRemoveFromFilter {Remove from filter}
+}

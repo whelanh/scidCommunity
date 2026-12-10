@@ -2827,8 +2827,6 @@ set tips(G) {
   {
     Τα Windows μπορούν να συνδεθούν ελέγχοντας τη σχετική καταχώρηση στο μενού επιλογών. Μπορείτε να σύρετε και να αποθέσετε τις καρτέλες από το ένα σημειωματάριο στο άλλο και να τις τοποθετήσετε κάνοντας δεξί κλικ στο γραφικό στοιχείο της καρτέλας.
   }
-}
-
 # ====== TODO To be translated ======
 translate G StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2859,7 +2857,10 @@ translate G StackInvert {Invert}
 # ====== TODO To be translated ======
 translate G StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate G StackRemoved {%s games removed}
+translate G StackRemoved {# ====== TODO To be translated ======
+translate G StackRemovedOne {1 game}
+translate G StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate G StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2892,3 +2893,4 @@ translate G StackCQL {CQL}
 translate G StackTags {Tags}
 # ====== TODO To be translated ======
 translate G MergedRemoveFromFilter {Remove from filter}
+}

@@ -2779,8 +2779,6 @@ set tips(V) {
   {
     ניתן לעגן את Windows על ידי סימון הערך הרלוונטי בתפריט האפשרויות. ניתן לגרור ולשחרר כרטיסיות ממחברת אחת לאחרת ולפרוס אותן על ידי לחיצה ימנית על ווידג'ט הכרטיסיות.
   }
-}
-
 # ====== TODO To be translated ======
 translate V StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2811,7 +2809,10 @@ translate V StackInvert {Invert}
 # ====== TODO To be translated ======
 translate V StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate V StackRemoved {%s games removed}
+translate V StackRemoved {# ====== TODO To be translated ======
+translate V StackRemovedOne {1 game}
+translate V StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate V StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2844,3 +2845,4 @@ translate V StackCQL {CQL}
 translate V StackTags {Tags}
 # ====== TODO To be translated ======
 translate V MergedRemoveFromFilter {Remove from filter}
+}

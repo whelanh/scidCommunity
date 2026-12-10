@@ -9132,7 +9132,9 @@ int sc_search_board(Tcl_Interp *ti, const scidBaseT *dbase, HFilter filter,
 
   Timer timer; // Start timing this search.
   std::vector<Position> positions;
-  if (argc == 7) {
+  // An empty FEN is what the search window sends when no game is loaded: it
+  // means "the current position", the same as sending none.
+  if (argc == 7 && *argv[6] != '\0') {
     // A step a view replays names the position it was searched on. The main
     // window may well show another one by the time the chain is replayed, and
     // the answer has to stay what it was.

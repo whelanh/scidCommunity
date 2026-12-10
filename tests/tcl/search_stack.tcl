@@ -603,6 +603,11 @@ check "the same step, replayed from another game, still finds those three" \
 set optsHere [lindex [::search::boardOptions] 0]
 check "while a search made on this game finds only this game" \
     [boardCount $db $optsHere] 1
+# With no game loaded the step has no position to name, and the backend is told
+# so by an empty one: it searches the position in play rather than refusing.
+set optsNoGame [list board Exact 0 0 ""]
+check "a step with no position searches the position in play" \
+    [expr {[catch {boardCount $db $optsNoGame} n] == 0 && $n >= 1}] 1
 
 puts "\n== an inverted step is the complement of what it finds =="
 # What a search hands a set: the step's own result is the set's content. A

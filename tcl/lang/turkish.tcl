@@ -2782,8 +2782,6 @@ set tips(T) {
   {
     Seçenek menüsündeki ilgili giriş kontrol edilerek Windows yerleştirilebilir. Sekmeler bir not defterinden diğerine sürüklenip bırakılabilir ve sekme widget'ına sağ tıklanarak düzenlenebilir.
   }
-}
-
 # ====== TODO To be translated ======
 translate T StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2814,7 +2812,10 @@ translate T StackInvert {Invert}
 # ====== TODO To be translated ======
 translate T StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate T StackRemoved {%s games removed}
+translate T StackRemoved {# ====== TODO To be translated ======
+translate T StackRemovedOne {1 game}
+translate T StackRemoveLineOne {then remove 1 game}
+%s games removed}
 # ====== TODO To be translated ======
 translate T StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2847,3 +2848,4 @@ translate T StackCQL {CQL}
 translate T StackTags {Tags}
 # ====== TODO To be translated ======
 translate T MergedRemoveFromFilter {Remove from filter}
+}
