@@ -411,6 +411,12 @@ check "the negated bracket reads as the complement of the bracket" \
     "not (Moves: e4 AND (Moves: Bc4 OR Moves: d4))"
 ::searchsets::Close $s9
 
+# A step below the head that still carries RESET (or no operator) from where it
+# started joins with AND, so negating the chain must make that join OR.
+set rn [::stack::Negate [list [stepNode "" $SA] [stepNode reset $SC]]]
+check "a stored RESET below the head is negated as the AND it joins with" \
+    [::stack::JoinOp [lindex $rn 1]] or
+
 puts "\n== Exclude is a chain step that removes games =="
 set s10 [makeSet $db [list [stepNode "" $SA]]]
 # The games A holds, taken from its result: game numbers that merely exist in
@@ -895,6 +901,22 @@ check "the whole chain is A or d4, and Bc4 in it" [countOf $wd] 1
 ::stack::ApplyEdits $wd [::searchsets::Chain $wd] 4 0
 check "the walk to the second step is A or d4" [countOf $wd] 5
 ::searchsets::Close $wd
+
+puts "\n== walking back up out of a nested bracket replays the bracket whole =="
+# e4 AND (Bc4 OR (d4 AND Nf6)) is game 3 alone. Walked down to d4 (inside the
+# inner bracket) and back up, the replay starts at Nf6: the outer bracket's Bc4
+# must come back with it. A replay that started at Nf6 kept the outer bracket's
+# running value as the whole database and returned all three e4 games.
+set nb [makeSet $db [list [stepNode "" $SA] \
+    [::stack::Group [list [stepNode "" $SB] \
+        [::stack::Group [list [stepNode or $SC] [stepNode and $SD]]]]]]]
+check "the nested chain is game 3 alone" [countOf $nb] 1
+::searchsets::SetCursor $nb 3
+::stack::ApplyEdits $nb [::searchsets::Chain $nb] 4 0
+::searchsets::SetCursor $nb ""
+::stack::ApplyEdits $nb [::searchsets::Chain $nb] 4 0
+check "walking back up gives the whole chain's result again" [countOf $nb] 1
+::searchsets::Close $nb
 
 puts "\n$::checks checks, 0 failures"
 exit 0

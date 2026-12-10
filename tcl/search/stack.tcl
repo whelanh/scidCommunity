@@ -495,7 +495,11 @@ proc ::stack::NegateNodes {nodes {top 0}} {
             lappend out $node
         } else {
             if {$i > 0 || !$top} {
-                set node [::stack::WithOp $node [::stack::SwapOp [::stack::Op $node]]]
+                # The join as it is evaluated, not as it is stored: a step that
+                # still carries RESET or nothing from where it was first joins
+                # with AND (::stack::JoinOp), so its dual is OR. Swapping the raw
+                # value left it AND, and the two complements were ANDed.
+                set node [::stack::WithOp $node [::stack::SwapOp [::stack::JoinOp $node]]]
             }
             set node [::stack::WithInverted $node \
                 [expr {[::stack::Inverted $node] ? 0 : 1}]]
@@ -1008,7 +1012,12 @@ proc ::stack::Eval {setId base {start 1} {w ""} {chain ""}} {
     set seed [expr {$start - 1}]
     lassign [::stack::LeafOwner $stack $start] ownerIndex ownerFirstLeaf
     if {$ownerFirstLeaf ne "" && $ownerFirstLeaf < $start} {
+        # The bracket re-runs from its first member, not only from its seed: a
+        # start left inside it skipped the members before it, and in a nested
+        # bracket the outer one then joined the inner result with the whole
+        # database instead of with what its earlier members found.
         set seed [expr {$ownerFirstLeaf - 1}]
+        set start $ownerFirstLeaf
     }
     set running ""
     if {$seed > 0} {
@@ -1249,9 +1258,18 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
         foreach src $newSources {
             catch { sc_filter release [lindex $src 0] [lindex $src 1] }
         }
+        # Every level this edit made goes, whichever position it was made at: Eval
+        # moves a start inside a bracket back to the bracket's first member, and a
+        # database whose levels had gone was replayed from the first step. What the
+        # set already held is kept.
         foreach base [dict keys $newLevels] {
-            foreach entry [lrange [dict get $newLevels $base] $start end] {
-                if {[::stack::OwnsLevel $entry]} {
+            set held {}
+            foreach entry [dict get $oldLevels $base] {
+                if {[::stack::OwnsLevel $entry]} { lappend held [lindex $entry 1] }
+            }
+            foreach entry [dict get $newLevels $base] {
+                if {[::stack::OwnsLevel $entry] &&
+                        [lsearch -exact $held [lindex $entry 1]] < 0} {
                     catch { sc_filter release $base [lindex $entry 1] }
                 }
             }
