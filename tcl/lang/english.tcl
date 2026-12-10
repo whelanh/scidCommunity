@@ -292,6 +292,9 @@ menuText E ToolsImportOne "Import One PGN Game..." 0 \
 menuText E ToolsImportFile "Import Games from PGN/ChessBase Files..." 7 {Import games from PGN files or ChessBase databases}
 menuText E ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
   {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText E DbImportLumbra "Import Lumbra Gigabase" 7 {Import Lumbra's Gigabase into a new or an open database, skipping games it already has}
+menuText E DbImportAjedrezCorr "Import Ajedrez Correspondence" 8 {Download the Ajedrez Data correspondence games into a new or an open database, skipping games it already has}
+menuText E DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Download the Ajedrez Data over-the-board games into a new or an open database, skipping games it already has}
 menuText E FileImportRTF "Import RTF Game..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText E ToolsStartEngine1 "Start engine 1" 13  {Start engine 1}
@@ -928,6 +931,36 @@ translate E score {score}
 translate E StartPos {Start position}
 translate E Total {Total}
 translate E readonly {read-only}
+
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate E DbDlBusy {A game collection is already being imported. Please wait for it to finish.}
+translate E DbDlTarget {Put the games in:}
+translate E DbDlNewBase {A new database}
+translate E DbDlNoDuplicates {Games that an open database already has (same players, date, result and moves) are skipped, so importing again later adds only the new games.}
+translate E DbDlNewBaseTitle {Name the new database}
+translate E DbDlBaseOpen {The database %s is open. Close it, or choose another name.}
+translate E DbDlConfirm {%d files, %s in all, will be downloaded and unpacked. Unpacked, the games need several times that much free disk space while they are imported. Continue?}
+translate E DbDlDownloading {Downloading %s: %s of %s}
+translate E DbDlDownloadingNoSize {Downloading %s: %s}
+translate E DbDlUnpacking {Unpacking %s...}
+translate E DbDlFailed {%s could not be downloaded:
+%s}
+translate E DbDlUnreachable {The server could not be reached, or it no longer has the file.}
+translate E DbDlIncomplete {The download stopped before the whole file had arrived.}
+translate E DbDlNoDownloader {Downloading needs curl, or the Tcl tls package.}
+translate E DbDlNo7z {Unpacking a .7z file needs 7-Zip (7zz, 7z or 7za) or bsdtar. Install one of them, or unpack the file yourself and choose the .pgn or .si5 file inside it.}
+translate E DbDlUnpackFailed {%s could not be unpacked:
+%s}
+translate E DbDlNoGames {No PGN file or Scid database was found in %s.}
+translate E DbDlNeedPgn {This file is a Scid database, which can only become a new database. To add games to an open database, download one of the PGN files instead.}
+translate E DbDlExists {%s already exists. Choose another name for the new database.}
+translate E DbDlLumbraBrowser {Lumbra's Gigabase can only be downloaded from its web page, which will now open in your browser.}
+translate E DbDlLumbraNew {For a new database, download "Lumbra's Gigabase OTB, si5 - Scid 5.0" (or "Online"), or one of the PGN files.}
+translate E DbDlLumbraUpdate {To bring the database up to date, download a PGN file such as "OTB partial %d". Games the database already has are skipped.}
+translate E DbDlLumbraThenChoose {When the download has finished, you will choose the downloaded file.}
+translate E DbDlLumbraWaiting {Click OK when the download has finished, then choose the downloaded file.}
+translate E DbDlLumbraFiles {Lumbra's Gigabase files}
+translate E DbDlChooseFile {Choose the downloaded Lumbra's Gigabase file}
 
 # Import games (skip duplicates):
 translate E ImportInto {Import into:}

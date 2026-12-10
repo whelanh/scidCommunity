@@ -117,6 +117,11 @@ menu $m.importfile
 $m add cascade -label ToolsImportFile -menu $m.importfile
 $m add command -label ToolsImportExportFolder -command importFolder
 $m add separator
+$m add command -label ToolsDownloadTWIC -command "::twic::downloadWeek latest"
+$m add command -label DbImportLumbra -command ::dbdownload::importLumbra
+$m add command -label DbImportAjedrezCorr -command {::dbdownload::importAjedrez CORR}
+$m add command -label DbImportAjedrezOTB -command {::dbdownload::importAjedrez OTB}
+$m add separator
 menu $m.utils
   $m.utils add checkbutton -label FileMaintWin -accelerator "Ctrl+M" -variable maintWin -command ::maint::OpenClose
   $m.utils add command -label FileMaintCompact -command compactDB
@@ -306,7 +311,6 @@ $m add command -label ToolsTracker \
     -accelerator "Ctrl+Shift+K" -command ::ptrack::make
 $m add command -label ToolsBookTuning -command ::book::tuning
 $m add command -label ToolsCtgConvert -command ::book::convertCtg
-$m add command -label ToolsDownloadTWIC -command "::twic::downloadWeek latest"
 menu $m.hardware
   $m.hardware add command -label ToolsConnectHardwareConfigure -command ::ExtHardware::config
   $m.hardware add command -label ToolsConnectHardwareInputEngineConnect -command ::inputengine::connectdisconnect

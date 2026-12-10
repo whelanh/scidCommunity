@@ -453,6 +453,128 @@ TEST_F(Test_Scidbase, importGamesNoDup_skipsAndRestoresDeletedGames) {
 	std::filesystem::remove(path);
 }
 
+// A PGN file that starts with a UTF-8 byte order mark has only its own games.
+TEST_F(Test_Scidbase, importGames_skipsByteOrderMark) {
+	const auto path = std::filesystem::temp_directory_path() /
+	                  "scid_import_bom_test.pgn";
+	{
+		std::ofstream out(path, std::ios::binary);
+		out << "\xEF\xBB\xBF[Event \"Test\"]\n[White \"Pirs, Matjaz\"]\n"
+		       "[Black \"Staroske, Uwe\"]\n[Result \"1-0\"]\n\n"
+		       "1. d4 d5 2. Bf4 c5 1-0\n";
+	}
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	std::string errorMsg;
+	ASSERT_EQ(OK, dbase.importGames(ICodecDatabase::PGN, path.string().c_str(),
+	                                {}, errorMsg));
+	EXPECT_EQ(1u, dbase.numGames());
+	EXPECT_EQ("", errorMsg);
+	EXPECT_EQ(4u, dbase.getIndexEntry(0)->GetNumHalfMoves());
+	std::filesystem::remove(path);
+}
+
+// One download (as from Import my chess.com / my Lichess) that holds the same
+// online game more than once: a daily game first in progress, then finished,
+// then the finished record again, and a Lichess game listed twice. Each game
+// ends up once, as its latest record, and a re-download changes nothing.
+TEST_F(Test_Scidbase, importGamesNoDup_sameOnlineGameTwiceInOneFile) {
+	const std::string chesscom = "[Event \"Live Chess\"]\n"
+	                             "[Site \"Chess.com\"]\n"
+	                             "[Date \"2026.11.10\"]\n"
+	                             "[Round \"-\"]\n"
+	                             "[White \"alice\"]\n"
+	                             "[Black \"bob\"]\n"
+	                             "[Link \"https://www.chess.com/game/daily/777\"]\n";
+	const std::string lichess = "[Event \"Rated blitz game\"]\n"
+	                            "[Site \"https://lichess.org/AbCdEfGh\"]\n"
+	                            "[Date \"2026.11.11\"]\n"
+	                            "[Round \"-\"]\n"
+	                            "[White \"carol\"]\n"
+	                            "[Black \"dave\"]\n"
+	                            "[Result \"0-1\"]\n\n"
+	                            "1. f3 e5 2. g4 Qh4# 0-1\n\n";
+	const std::string finished =
+	    chesscom + "[Result \"1-0\"]\n\n"
+	               "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 1-0\n\n";
+	const auto path = std::filesystem::temp_directory_path() /
+	                  "scid_import_nodup_online_batch.pgn";
+	{
+		std::ofstream out(path);
+		out << chesscom << "[Result \"*\"]\n\n1. e4 e5 2. Nf3 Nc6 *\n\n";
+		out << finished << lichess << finished << lichess;
+	}
+
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	const auto import = [&] {
+		gamenumT nImported = 0, nSkipped = 0, nUpdated = 0;
+		std::vector<gamenumT> updatedGames;
+		std::string errorMsg;
+		EXPECT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+		                                     path.string().c_str(), {},
+		                                     errorMsg, nImported, nSkipped,
+		                                     nUpdated, updatedGames));
+		return std::make_tuple(nImported, nSkipped, nUpdated);
+	};
+
+	auto [nImported, nSkipped, nUpdated] = import();
+	EXPECT_EQ(2u, nImported); // the daily game and the Lichess game
+	EXPECT_EQ(1u, nUpdated);  // the daily game, finished
+	EXPECT_EQ(2u, nSkipped);  // the second finished record, the second Lichess
+	ASSERT_EQ(2u, dbase.numGames());
+	EXPECT_EQ(10u, dbase.getIndexEntry(0)->GetNumHalfMoves());
+	EXPECT_EQ(RESULT_White, dbase.getIndexEntry(0)->GetResult());
+	EXPECT_EQ(4u, dbase.getIndexEntry(1)->GetNumHalfMoves());
+
+	// Downloading the same games again adds and changes nothing.
+	std::tie(nImported, nSkipped, nUpdated) = import();
+	EXPECT_EQ(0u, nImported);
+	EXPECT_EQ(0u, nUpdated);
+	EXPECT_EQ(5u, nSkipped);
+	EXPECT_EQ(2u, dbase.numGames());
+
+	std::filesystem::remove(path);
+}
+
+// Within one file, a game seen twice is imported once, while a game with the
+// same players, Date and Result but other moves is a different game.
+TEST_F(Test_Scidbase, importGamesNoDup_skipsDuplicatesWithinTheFile) {
+	const std::string tags = "[Event \"Test\"]\n"
+	                         "[Site \"?\"]\n"
+	                         "[Date \"2024.08.01\"]\n"
+	                         "[Round \"-\"]\n"
+	                         "[White \"Pirs, Matjaz\"]\n"
+	                         "[Black \"Staroske, Uwe\"]\n"
+	                         "[Result \"1-0\"]\n\n";
+	const auto path = std::filesystem::temp_directory_path() /
+	                  "scid_import_nodup_batch_test.pgn";
+	{
+		std::ofstream out(path);
+		out << tags << "1. d4 d5 2. Bf4 c5 1-0\n\n";
+		out << tags << "1. d4 d5 2. Bf4 c5 1-0\n\n";
+		out << tags << "1. d4 d5 2. Bf4 Nf6 1-0\n\n";
+	}
+
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	gamenumT nImported = 0;
+	gamenumT nSkipped = 0;
+	gamenumT nUpdated = 0;
+	std::vector<gamenumT> updatedGames;
+	std::string errorMsg;
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     path.string().c_str(), {}, errorMsg,
+	                                     nImported, nSkipped, nUpdated,
+	                                     updatedGames));
+	EXPECT_EQ(2u, nImported);
+	EXPECT_EQ(1u, nSkipped);
+	EXPECT_EQ(0u, nUpdated);
+	EXPECT_EQ(2u, dbase.numGames());
+
+	std::filesystem::remove(path);
+}
+
 TEST_F(Test_Scidbase, importGamesNoDup_updatesByOnlineLink) {
 	const auto shortPgn = std::string(
 	    "[Event \"Live Chess\"]\n"

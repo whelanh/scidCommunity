@@ -39,6 +39,7 @@ class CodecPgn final : public CodecProxy<CodecPgn> {
 	std::vector<char> buf_;
 	size_t nParsed_ = 0;
 	size_t nRead_ = 0;
+	bool atStart_ = false; // The next parseNext() reads the first game.
 	PgnParseLog parseLog_;
 
 public:
@@ -74,6 +75,7 @@ public:
 		if (auto err = file_.open(filename, fmode))
 			return err;
 
+		atStart_ = true;
 		return file_.pubseekpos(0) == 0 ? OK : ERROR_FileSeek;
 	}
 
@@ -91,6 +93,16 @@ public:
 			nRead_ -= verge;
 			std::copy_n(buf_.data() + verge, nRead_, buf_.data());
 			nRead_ += file_.sgetn(buf_.data() + nRead_, verge);
+		}
+		// A UTF-8 byte order mark, as many Windows programs write, is not
+		// part of the first game: parsed, it made an empty game of its own.
+		if (atStart_) {
+			atStart_ = false;
+			static constexpr char kBom[] = "\xEF\xBB\xBF";
+			if (nRead_ - nParsed_ >= 3 &&
+			    std::equal(kBom, kBom + 3, buf_.data() + nParsed_)) {
+				nParsed_ += 3;
+			}
 		}
 
 		game.Clear();

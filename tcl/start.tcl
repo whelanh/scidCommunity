@@ -1448,6 +1448,7 @@ tools/lucaschess.tcl
 tools/graphs.tcl
 tools/ptracker.tcl
 tools/twic.tcl
+tools/dbdownload.tcl
 tools/lichess.tcl
 tools/lichess_tournament.tcl
 tools/chesscom.tcl

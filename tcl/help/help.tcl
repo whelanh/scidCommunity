@@ -623,6 +623,16 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   </ul>
   <li><menu>Import File</menu>: Submenu to import <a PGN>PGN</a> files into databases.</li>
   <br>
+  <li><menu>Download TWIC Games</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
+  <li><menu>Import Lumbra Gigabase</menu>, <menu>Import Ajedrez Correspondence</menu>,
+  <menu>Import Ajedrez OTB</menu>: put one of these large free game collections
+  into a new database or into an open one. Games the open database already has
+  (same players, date, result and moves) are skipped, so running the import
+  again later adds only the new games. The Ajedrez Data files are downloaded
+  for you. Lumbra's Gigabase can only be downloaded in a web browser: its
+  download page opens, and you then choose the file you downloaded (a .7z file,
+  a PGN file, or a Scid database). Unpacking a .7z file needs 7-Zip or bsdtar.</li>
+  <br>
   <li><menu>Maintenance</menu>: Database <a Maintenance>maintenance</a> utilities.</li>
   <ul>
   <li><menu>Maintenance Window</menu>: Opens/closes the maintenance window.</li>
@@ -808,7 +818,6 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Convert CTG to OBR...</menu>: <a Ctg2Obr>Converts</a> a ChessBase
   CTG opening book to an OpenBook Rich (.obr) book.</li>
-  <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
   <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
   used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
   <ul>
@@ -2342,7 +2351,7 @@ set helpText(DownloadTWIC) {<h1>Download TWIC Games</h1>
   
   <h3>How to use</h3>
   <p>
-  Select <menu>Tools: Download TWIC Games</menu> from the menu. scidCommunity will:
+  Select <menu>Database: Download TWIC Games</menu> from the menu. scidCommunity will:
   <ul>
   <li>Open the TWIC website in your default browser for reference</li>
   <li>Automatically determine the current TWIC week number</li>
@@ -2377,7 +2386,7 @@ set helpText(DownloadTWIC) {<h1>Download TWIC Games</h1>
   recent tournament play and opening theory developments.
   </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 ####################

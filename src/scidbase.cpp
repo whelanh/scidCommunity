@@ -507,6 +507,21 @@ uint64_t combineFingerprint(uint64_t whiteHash, uint64_t blackHash, dateT date,
 	return key;
 }
 
+// A 64-bit digest of a main line, so that games imported earlier in the same
+// run can be compared without keeping every move list in memory: a large
+// import (millions of games) would otherwise hold gigabytes of strings. The
+// digest is compared only between games that already share the players, Date
+// and Result, so a false match is not a practical concern.
+uint64_t movesDigest(const std::vector<std::string>& moves) {
+	uint64_t h = kFnvOffsetBasis;
+	for (const auto& mv : moves) {
+		for (unsigned char c : mv)
+			h = (h ^ c) * kFnvPrime;
+		h = (h ^ uint64_t{' '}) * kFnvPrime;
+	}
+	return (h ^ static_cast<uint64_t>(moves.size())) * kFnvPrime;
+}
+
 // True if a comment contains nothing but the clock/eval annotations that the
 // online sites write automatically. Any text the user added makes the copy
 // worth keeping rather than overwriting.
@@ -657,7 +672,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	// Fingerprints of games imported during this run, used to skip
 	// duplicates within the batch itself.
 	struct BatchEntry {
-		std::vector<std::string> moves;
+		uint64_t movesDigest;
 		gamenumT gnum;
 	};
 	std::unordered_map<uint64_t, std::vector<BatchEntry>> batch;
@@ -798,12 +813,13 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			const std::string link = gameLink(game);
 
 			auto moves = game.mainLineUCI();
+			const uint64_t digest = movesDigest(moves);
 
 			// Skip duplicates against games imported earlier in this batch.
 			auto batchIt = batch.find(key);
 			if (batchIt != batch.end()) {
 				for (const auto& e : batchIt->second) {
-					if (e.moves == moves) {
+					if (e.movesDigest == digest) {
 						++nSkipped;
 						return OK;
 					}
@@ -867,7 +883,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 							else
 								++it;
 						}
-						batch[updatedKey].push_back({moves, linked});
+						batch[updatedKey].push_back({digest, linked});
 					}
 					return OK;
 				}
@@ -886,8 +902,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			++nImported;
 			if (!link.empty())
 				batchLinks[link] = this->numGames() - 1;
-			batch[key].push_back(
-			    {std::move(moves), this->numGames() - 1});
+			batch[key].push_back({digest, this->numGames() - 1});
 			return OK;
 		});
 		errorMsg = pgn.parseErrors();

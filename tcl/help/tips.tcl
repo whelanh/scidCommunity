@@ -234,7 +234,7 @@ set tips(E) {
     (shortcut: Ctrl+Shift+D).
   }
   {
-    Stay up to date with the latest games from around the world by using <b>Download TWIC Games</b> in the <b>Tools</b> menu. It automatically downloads and opens the latest weekly PGN from <b>The Week In Chess</b>.
+    Stay up to date with the latest games from around the world by using <b>Download TWIC Games</b> in the <b>Database</b> menu. It automatically downloads and opens the latest weekly PGN from <b>The Week In Chess</b>.
   }
   {
     If you want to check the size of a file or its date of last modification
