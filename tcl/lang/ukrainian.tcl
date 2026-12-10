@@ -2649,7 +2649,6 @@ translate Q CQLUnreadableGames {не вдалося прочитати %d пар
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate Q NagLimitReached {This move already carries the maximum number of annotation symbols}
-
 # ====== TODO To be translated ======
 translate Q StackTitle {Edit stack}
 # ====== TODO To be translated ======

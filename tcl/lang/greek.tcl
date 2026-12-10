@@ -1616,74 +1616,6 @@ translate G CleanerHelp {
 Ο Καθαρισμός του Scid θα εφαρμόσει στην τρέχουσα βάση δεδομένων όλες τις ενέργειες συντήρησης που επιλέξατε από την λίστα που ακολουθεί.
 
 Οι τρέχουσες ρυθμίσεις της ταξινόμησης κατά ECO και η διαγραφή δίδυμων παρτίδων θα εφαρμοσθούν εφόσον επιλέξατε αυτές τις ενέργειες.
-
-# ====== TODO To be translated ======
-translate G StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate G StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate G StackChain {Chain}
-# ====== TODO To be translated ======
-translate G StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate G StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate G StackStep {Step}
-# ====== TODO To be translated ======
-translate G StackOperator {Operator}
-# ====== TODO To be translated ======
-translate G StackGroup {Group}
-# ====== TODO To be translated ======
-translate G StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate G StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate G StackMatchInverted {Match inverted}
-translate G StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate G StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate G StackInvert {Invert}
-# ====== TODO To be translated ======
-translate G StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate G StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate G StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate G StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate G StackRemove {Remove}
-# ====== TODO To be translated ======
-translate G StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate G StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate G StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate G StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate G StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate G StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate G StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate G StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate G StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate G StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate G StackHeader {Header search}
-# ====== TODO To be translated ======
-translate G StackPosition {Position}
-# ====== TODO To be translated ======
-translate G StackCQL {CQL}
-# ====== TODO To be translated ======
-translate G StackTags {Tags}
-# ====== TODO To be translated ======
-translate G MergedRemoveFromFilter {Remove from filter}
 }
 translate G CleanerConfirm {
 Όταν ο Καθαρισμός ξεκινήσει, δεν μπορείτε να τον σταματήσετε!
@@ -2765,6 +2697,73 @@ translate G CQLUnreadableGames {%d παρτίδες δεν ήταν δυνατό
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate G NagLimitReached {This move already carries the maximum number of annotation symbols}
+# ====== TODO To be translated ======
+translate G StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate G StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate G StackChain {Chain}
+# ====== TODO To be translated ======
+translate G StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate G StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate G StackStep {Step}
+# ====== TODO To be translated ======
+translate G StackOperator {Operator}
+# ====== TODO To be translated ======
+translate G StackGroup {Group}
+# ====== TODO To be translated ======
+translate G StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate G StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate G StackMatchInverted {Match inverted}
+translate G StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate G StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate G StackInvert {Invert}
+# ====== TODO To be translated ======
+translate G StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate G StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate G StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate G StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate G StackRemove {Remove}
+# ====== TODO To be translated ======
+translate G StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate G StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate G StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate G StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate G StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate G StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate G StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate G StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate G StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate G StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate G StackHeader {Header search}
+# ====== TODO To be translated ======
+translate G StackPosition {Position}
+# ====== TODO To be translated ======
+translate G StackCQL {CQL}
+# ====== TODO To be translated ======
+translate G StackTags {Tags}
+# ====== TODO To be translated ======
+translate G MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl
 

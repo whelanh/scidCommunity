@@ -1648,74 +1648,6 @@ translate I InsertMark {Inserisci marcatore}
 translate I InsertMarkHelp {
 Inserisci/togli marcatore: seleziona colore, tipo, casella.
 Inserisci/togli freccia: doppio clic due caselle.
-
-# ====== TODO To be translated ======
-translate I StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate I StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate I StackChain {Chain}
-# ====== TODO To be translated ======
-translate I StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate I StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate I StackStep {Step}
-# ====== TODO To be translated ======
-translate I StackOperator {Operator}
-# ====== TODO To be translated ======
-translate I StackGroup {Group}
-# ====== TODO To be translated ======
-translate I StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate I StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate I StackMatchInverted {Match inverted}
-translate I StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate I StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate I StackInvert {Invert}
-# ====== TODO To be translated ======
-translate I StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate I StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate I StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate I StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate I StackRemove {Remove}
-# ====== TODO To be translated ======
-translate I StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate I StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate I StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate I StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate I StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate I StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate I StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate I StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate I StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate I StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate I StackHeader {Header search}
-# ====== TODO To be translated ======
-translate I StackPosition {Position}
-# ====== TODO To be translated ======
-translate I StackCQL {CQL}
-# ====== TODO To be translated ======
-translate I StackTags {Tags}
-# ====== TODO To be translated ======
-translate I MergedRemoveFromFilter {Remove from filter}
 }
 
 # Nag buttons in comment editor:
@@ -2740,6 +2672,73 @@ translate I CQLUnreadableGames {%d partite illeggibili}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate I NagLimitReached {This move already carries the maximum number of annotation symbols}
+# ====== TODO To be translated ======
+translate I StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate I StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate I StackChain {Chain}
+# ====== TODO To be translated ======
+translate I StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate I StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate I StackStep {Step}
+# ====== TODO To be translated ======
+translate I StackOperator {Operator}
+# ====== TODO To be translated ======
+translate I StackGroup {Group}
+# ====== TODO To be translated ======
+translate I StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate I StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate I StackMatchInverted {Match inverted}
+translate I StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate I StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate I StackInvert {Invert}
+# ====== TODO To be translated ======
+translate I StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate I StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate I StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate I StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate I StackRemove {Remove}
+# ====== TODO To be translated ======
+translate I StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate I StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate I StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate I StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate I StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate I StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate I StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate I StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate I StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate I StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate I StackHeader {Header search}
+# ====== TODO To be translated ======
+translate I StackPosition {Position}
+# ====== TODO To be translated ======
+translate I StackCQL {CQL}
+# ====== TODO To be translated ======
+translate I StackTags {Tags}
+# ====== TODO To be translated ======
+translate I MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl
 

@@ -2689,7 +2689,6 @@ translate J CQLUnreadableGames {%d партија није могуће проч
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate J NagLimitReached {This move already carries the maximum number of annotation symbols}
-
 # ====== TODO To be translated ======
 translate J StackTitle {Edit stack}
 # ====== TODO To be translated ======

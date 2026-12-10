@@ -114,15 +114,16 @@ check "no search ran to drop it" [llength [searchedSteps]] 0
 ::searchsets::Close $s3
 
 puts "\n== removing a middle step re-runs what follows it =="
-# A AND d4 AND A: B is the step that empties the result, so dropping it has to
-# bring A back. With B left in, the chain and A-and-C both hold nothing.
+# e4 AND d4 AND e4: the middle step empties the result, so dropping it has to
+# bring A back. With it left in, the chain holds nothing.
 set s4 [makeSet $db [list [stepNode "" $SA] [stepNode and $SC] [stepNode and $SA]]]
 check "the whole chain holds nothing" [countOf $s4] 0
 resetSearches
 ::stack::ApplyEdits $s4 [list [stepNode "" $SA] [stepNode and $SA]]
 check "A and A is A, so the answer is A's three games" [countOf $s4] 3
 check "exactly one search ran" [llength [searchedSteps]] 1
-check "and it was C, the step that followed B" [lindex [searchedSteps] 0] "moves e4 wb 0"
+check "and it was the step that followed, which is e4" \
+    [lindex [searchedSteps] 0] "moves e4 wb 0"
 ::searchsets::Close $s4
 
 puts "\n== flipping an operator re-runs from that step =="
@@ -739,15 +740,16 @@ set sw [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
 set beforeChain [stackOf $sw]
 set beforeLevels [::searchsets::Levels $sw $db]
 set beforeSources [::searchsets::Sources $sw]
-set stopped 0
 rename ::search::search_one_ ::search::search_one_stop
+# The first search is allowed to finish, so the stop lands with a level already
+# made: that is the state the cleanup has to put back.
+set ::searchesDone 0
 proc ::search::search_one_ {args} {
-    if {$::stopping} { error "stopped by the reader" "" $::ERROR::UserCancel }
+    incr ::searchesDone
+    if {$::searchesDone > 1} { error "stopped by the reader" "" $::ERROR::UserCancel }
     return [::search::search_one_stop {*}$args]
 }
-set ::stopping 1
-set rc [catch {::stack::ApplyEdits $sw [list [stepNode "" $SC]] 1} msg opts]
-set ::stopping 0
+set rc [catch {::stack::ApplyEdits $sw [list [stepNode "" $SA] [stepNode and $SC]] 1} msg opts]
 rename ::search::search_one_ {}
 rename ::search::search_one_stop ::search::search_one_
 check "the stop is reported as a stop" \
@@ -755,7 +757,6 @@ check "the stop is reported as a stop" \
 check "the chain is the one it had" [stackOf $sw] $beforeChain
 check "the levels are the ones it had" [::searchsets::Levels $sw $db] $beforeLevels
 check "and so are the sources" [::searchsets::Sources $sw] $beforeSources
-set stopped 1
 check "the view still holds what it held" [countOf $sw] 1
 ::searchsets::Close $sw
 
@@ -882,6 +883,18 @@ check "and the ground it held is gone with the chain" \
     [catch { sc_filter count $db $egGround }] 1
 ::searchsets::Close $egset
 sc_filter reset $db dbfilter full
+
+puts "\n== walking down shows the chain up to that step =="
+# What the strip does when the reader clicks a step it has walked past: the chain
+# cut at that leaf, replayed with a start past its end. The result must be the
+# chain up to that leaf - not the whole chain's, which is what a source written
+# from the wrong level would show.
+set wd [makeSet $db [list [stepNode "" $SA] [stepNode or $SC] [stepNode and $SB]]]
+check "the whole chain is A or d4, and Bc4 in it" [countOf $wd] 1
+::searchsets::SetCursor $wd 2
+::stack::ApplyEdits $wd [::searchsets::Chain $wd] 4 0
+check "the walk to the second step is A or d4" [countOf $wd] 5
+::searchsets::Close $wd
 
 puts "\n$::checks checks, 0 failures"
 exit 0

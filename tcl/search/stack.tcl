@@ -848,7 +848,9 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
             # The group's members consume `gbase` the way any list consumes what
             # it starts from: its first step replaces it.
             if {[catch {::stack::EvalSeq $base $members $gbase 1} g opts]} {
-                catch { sc_filter release $base $gbase }
+                # The nested call consumed `gbase` - it owns what it is given and
+                # releases it, on success and on failure - so only what this level
+                # still holds is released here.
                 catch { sc_filter release $base $running }
                 return -options $opts $g
             }

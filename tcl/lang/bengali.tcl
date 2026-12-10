@@ -2648,7 +2648,6 @@ translate b CQLUnreadableGames {%d টি গেম পড়া যায়ন
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate b NagLimitReached {This move already carries the maximum number of annotation symbols}
-
 # ====== TODO To be translated ======
 translate b StackTitle {Edit stack}
 # ====== TODO To be translated ======

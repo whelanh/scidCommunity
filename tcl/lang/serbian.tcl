@@ -1842,74 +1842,6 @@ translate Y Cleaner {Cleaner}
 translate Y CleanerHelp {
 The Scid Cleaner will perform all the maintenance actions you select from the list below, on the current database.
 Current settings in the ECO classification and twin deletion dialogs will apply if you select those functions.
-
-# ====== TODO To be translated ======
-translate Y StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate Y StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate Y StackChain {Chain}
-# ====== TODO To be translated ======
-translate Y StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate Y StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate Y StackStep {Step}
-# ====== TODO To be translated ======
-translate Y StackOperator {Operator}
-# ====== TODO To be translated ======
-translate Y StackGroup {Group}
-# ====== TODO To be translated ======
-translate Y StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate Y StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate Y StackMatchInverted {Match inverted}
-translate Y StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate Y StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate Y StackInvert {Invert}
-# ====== TODO To be translated ======
-translate Y StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate Y StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate Y StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate Y StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate Y StackRemove {Remove}
-# ====== TODO To be translated ======
-translate Y StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate Y StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate Y StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate Y StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate Y StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate Y StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate Y StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate Y StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate Y StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate Y StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate Y StackHeader {Header search}
-# ====== TODO To be translated ======
-translate Y StackPosition {Position}
-# ====== TODO To be translated ======
-translate Y StackCQL {CQL}
-# ====== TODO To be translated ======
-translate Y StackTags {Tags}
-# ====== TODO To be translated ======
-translate Y MergedRemoveFromFilter {Remove from filter}
 }
 # ====== TODO To be translated ======
 translate Y CleanerConfirm {
@@ -3521,6 +3453,73 @@ translate Y RtfNotScidFile {This file was not exported by scidCommunity with com
 translate Y RtfImportSuccess {Game imported into clipboard database successfully.}
 # ====== TODO To be translated ======
 translate Y RtfImportSuccessMulti {%d games imported into clipboard database successfully.}
+# ====== TODO To be translated ======
+translate Y StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate Y StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate Y StackChain {Chain}
+# ====== TODO To be translated ======
+translate Y StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate Y StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate Y StackStep {Step}
+# ====== TODO To be translated ======
+translate Y StackOperator {Operator}
+# ====== TODO To be translated ======
+translate Y StackGroup {Group}
+# ====== TODO To be translated ======
+translate Y StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate Y StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate Y StackMatchInverted {Match inverted}
+translate Y StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate Y StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate Y StackInvert {Invert}
+# ====== TODO To be translated ======
+translate Y StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate Y StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate Y StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate Y StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate Y StackRemove {Remove}
+# ====== TODO To be translated ======
+translate Y StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate Y StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate Y StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate Y StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate Y StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate Y StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate Y StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate Y StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate Y StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate Y StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate Y StackHeader {Header search}
+# ====== TODO To be translated ======
+translate Y StackPosition {Position}
+# ====== TODO To be translated ======
+translate Y StackCQL {CQL}
+# ====== TODO To be translated ======
+translate Y StackTags {Tags}
+# ====== TODO To be translated ======
+translate Y MergedRemoveFromFilter {Remove from filter}
 }
 # end of serbian.tcl
 

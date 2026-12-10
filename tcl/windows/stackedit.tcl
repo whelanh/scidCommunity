@@ -343,7 +343,8 @@ proc ::stackedit::Cost {d} {
 }
 
 # ::stackedit::DrawFoot d
-#   The footer follows what is selected: Group wants two consecutive rows,
+#   The footer follows what is selected: Group wants rows that stand in the same
+#   list (they need not be next to each other),
 #   Ungroup a group, and the operator, ¬, Remove and the arrows only steps. A
 #   removal is a step for Move and Remove, but it has no join and no ¬: those
 #   two controls are off while it is what is selected. The operator button names
@@ -855,8 +856,8 @@ proc ::merged::EditStack {win} {
 
 # ::stackedit::Apply d
 #   Writes the working chain to the set and replays what changed. The dialog
-#   closes only when the replay finished; a Stop leaves the set with the chain
-#   the reader asked for and the databases it managed to bring to it.
+#   closes only when the replay finished; a Stop leaves the set exactly as it was,
+#   so applying again does the same work rather than resuming a half-applied one.
 proc ::stackedit::Apply {d} {
     set id $::stackedit::set_($d)
     # A failed or stopped Apply leaves the set exactly as it was, so applying
