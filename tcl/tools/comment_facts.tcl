@@ -1226,6 +1226,11 @@ proc ::facts::winPct {m key} {
     set v [dict get $m $key]
     if {$v eq ""} { return "" }
     if {![string is double -strict $v]} { return "" }
+    # A mate is the end of the curve, not a point on it: mate scores are stored as
+    # +/- (100000 - 100 * distance), and the curve would read them as a win chance
+    # of 100% or 0% - a number nobody measured, on a line the score table already
+    # calls "mate".
+    if {abs($v) >= 9000} { return "" }
     if {[llength [info commands ::accuracy::winPercent]] == 0} { return "" }
     return [::accuracy::winPercent $v]
 }

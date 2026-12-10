@@ -928,6 +928,41 @@ set narrow [::reviewcloud::begin hn $heldSpec $limits 3 standard {}]
 checkEq "a narrower record than the verdict needs is not taken" \
     [dict get $narrow action] wait
 checkEq "so the position is asked" [llength $::asked] 1
+# A record shallower than the depth bound is not a shortcut either. Kept in the
+# cache it would answer "no cloud answer" for every later position in the pass,
+# and a depth-only review would search locally a position the cloud had already
+# answered past its own bound.
+::reviewcloud::reset
+::stored_eval::clearAll
+::stored_eval::store 1 [::stored_eval::fenKey $heldFen] 10 lichess \
+    {{1 24 cp e7e5 g1f3 b8c6} {2 18 cp c7c5}}
+set ::asked {}
+set shallow [::reviewcloud::begin hs2 $heldSpec $limits 2 standard {}]
+checkEq "a record under the depth asked for is not adopted" \
+    [dict get $shallow action] wait
+checkEq "so the position is asked of the service after all" [llength $::asked] 1
+
+# The store holds what the window searched as well as what the service answered.
+# A depth-only pass that took the window's own record would skip its search on
+# the strength of a position that happened to be on screen, and the count of what
+# the cloud answered would include a search the cloud never ran.
+::reviewcloud::reset
+::stored_eval::clearAll
+::stored_eval::store 1 [::stored_eval::fenKey $heldFen] 30 engine \
+    {{1 24 cp e7e5 g1f3 b8c6} {2 18 cp c7c5}}
+set ::asked {}
+set own [::reviewcloud::begin hs3 $heldSpec $limits 2 standard {}]
+checkEq "the window's own search is not a cloud answer" [dict get $own action] wait
+checkEq "and the position is asked" [llength $::asked] 1
+
+# A reply with a hole in it is not a shorter reply: the lines are numbered, and
+# the second would be handed to the verdict as the best move.
+::reviewcloud::reset
+set hole [::reviewcloud::parse \
+    "{\"pvs\":\[{\"moves\":\"\",\"cp\":20},{\"moves\":\"e7e5 g1f3\",\"cp\":15}\]}" $blackFen]
+checkEq "a reply whose first line has no move is unusable whole" \
+    [::reviewcloud::lines $hole 2] ""
+
 rename ::lichess_eval::cloudEvalAsync ""
 rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
 ::stored_eval::clearAll

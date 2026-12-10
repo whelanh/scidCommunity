@@ -242,7 +242,10 @@ proc ::reviewcloud::lines {entry mpv} {
         foreach move [split $moves " "] {
             if {$move ne ""} { lappend pvMoves $move }
         }
-        if {![llength $pvMoves]} { continue }
+        # A MultiPV set is numbered: slot 1 is the best line. A slot that cannot
+        # be read is not dropped - dropping it would hand slot 2 to the caller as
+        # the best move, and the verdict would be built on the second-best line.
+        if {![llength $pvMoves]} { return "" }
         if {$mate ne "" && [string is integer -strict $mate]} {
             # White's mate distance to the mover's, then the app's encoding is
             # ::reviewdriver::lineScore's job (::movelabels::mateToCp), exactly
@@ -253,7 +256,7 @@ proc ::reviewcloud::lines {entry mpv} {
             set value [expr {$stm eq "w" ? $cp : -$cp}]
             set type cp
         } else {
-            continue
+            return ""
         }
         dict set out $index [list $depth $value $type $pvMoves]
     }
@@ -294,6 +297,13 @@ proc ::reviewcloud::held {fen} {
     set stored ""
     catch { set stored [::stored_eval::find [::reviewcloud::key $fen]] }
     if {$stored eq ""} { return "" }
+    # The store holds two kinds of record: what this endpoint answered, and what
+    # the engine window searched itself. Only the first is the cloud's answer.
+    # Adopting the second would count a local search as one the cloud saved (the
+    # status line says so, and the run's own tally is a fact a reader is given),
+    # and a depth-only pass would skip a search on the strength of a position the
+    # window happened to have looked at.
+    if {[lindex $stored 1] ne "lichess"} { return "" }
     return [::reviewcloud::fromStored $stored $fen]
 }
 
@@ -385,6 +395,18 @@ proc ::reviewcloud::begin {handle spec limits mpv variant arrive} {
             set ::reviewcloud::cache($k) $stored
             set known 1
             set entry $stored
+        }
+    }
+    # A record that cannot answer this pass is not an answer. It stays in the
+    # cache - a later pass may want it - but it must not stop the lookup: with a
+    # depth bound, a stored evaluation shallower than the bound used to send the
+    # pass into a local search that the cloud could have saved, and the same for a
+    # record holding fewer lines than the verdict needs.
+    if {$known && $entry ne "none"} {
+        if {[::reviewcloud::lines $entry $mpv] eq ""} {
+            set known 0
+        } elseif {$T <= 0 && ![::reviewcloud::reaches $D [dict get $entry depth]]} {
+            set known 0
         }
     }
     if {!$known} {

@@ -581,6 +581,14 @@ check "and ordinals read as words, not as a suffix glued to a number" \
     [expr {[::facts::ordinal 1] eq "1st" && [::facts::ordinal 11] eq "11th" \
         && [::facts::ordinal 22] eq "22nd" && [::facts::ordinal 113] eq "113th"}]
 
+# A mate is not a point on the win-chance curve. Mate scores are stored as
+# +/- (100000 - 100 * distance), and the curve would read one as 100% or 0% - a
+# number nobody measured, on a line the score table already calls "mate".
+set mateMove [moveDict {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    f3e5 eval_before_white 20 eval_after_white 99900 san Ne5]
+checkEq "a mate score has no win chance" [::facts::winPct $mateMove eval_after_white] ""
+checkEq "and no change to state" [::facts::winChanceChange $mateMove] ""
+
 # A punishment that ends in mate is the reason the blunder is a blunder, and
 # the claim has to be in the block. It is read off the board, not off the
 # notation, because a UCI line carries no '#'.
