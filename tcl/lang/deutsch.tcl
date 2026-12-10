@@ -2742,6 +2742,7 @@ translate D StackUngroup {Ungroup}
 translate D StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 # ====== TODO To be translated ======
 translate D StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
 translate D StackNegate {Negate stack}
 # ====== TODO To be translated ======
 translate D StackApply {Apply and re-run}

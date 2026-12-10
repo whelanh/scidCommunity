@@ -1209,7 +1209,9 @@ proc ::merged::Drop {w} {
     if {$key eq ""} { return }
     dict unset views $key
     ::merged::ReleaseCaches $w
-    foreach arr {sources names state page rows over crit held size no} {
+    # `chain` and `shown_` are what the line was drawn from, and `strip` is what
+    # it draws: with the window gone they are state nothing can reach again.
+    foreach arr {sources names state page rows over crit held size no chain shown_ strip} {
         unset -nocomplain ::merged::${arr}($w)
     }
     catch { destroy $w }
@@ -1227,7 +1229,9 @@ proc ::merged::Forgot {eventWidget w} {
     if {$key eq ""} { return }
     dict unset views $key
     ::merged::ReleaseCaches $w
-    foreach arr {sources names state page rows over crit held size no} {
+    # `chain` and `shown_` are what the line was drawn from, and `strip` is what
+    # it draws: with the window gone they are state nothing can reach again.
+    foreach arr {sources names state page rows over crit held size no chain shown_ strip} {
         unset -nocomplain ::merged::${arr}($w)
     }
     if {$key ne "default"} { catch { ::searchsets::CloseChain $key } }

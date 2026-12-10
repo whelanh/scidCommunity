@@ -457,8 +457,11 @@ proc ::search::runAll_ {w optionsCmd args} {
   set report {}
   set presented 0
   # A run the reader stopped is not a run that finished, even when the databases
-  # before the stop produced a result.
+  # before the stop produced a result. The stop arrives as a reported error code
+  # rather than an exception when it happens inside the per-database loop, so the
+  # code from an earlier run is cleared here.
   set cancelled 0
+  catch { unset ::search::errorCode_($w) }
 
   # Nothing resolved: every database in the target failed to open. There is no
   # handle to search, and the failures are named below - an empty handle would
@@ -543,6 +546,19 @@ proc ::search::runAll_ {w optionsCmd args} {
           }
           break
         }]
+        # A stopped run has not finished: what it found in the databases before
+        # the stop is not presented, and no set is made from it. A search that is
+        # stopped changes nothing, the way a stopped walk does.
+        if {[info exists ::search::errorCode_($w)] &&
+            $::search::errorCode_($w) eq $::ERROR::UserCancel} {
+          foreach src $kept {
+            catch { sc_filter release [lindex $src 0] [lindex $src 1] }
+          }
+          foreach g $grounds {
+            catch { sc_filter release [lindex $g 0] [lindex $g 1] }
+          }
+          set kept {}
+        }
         if {[llength $kept]} {
           set paths {}
           catch { set paths [dict get $::search::target_($w) paths] }

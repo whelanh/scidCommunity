@@ -2711,6 +2711,7 @@ translate k StackUngroup {Ungroup}
 translate k StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 # ====== TODO To be translated ======
 translate k StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
 translate k StackNegate {Negate stack}
 # ====== TODO To be translated ======
 translate k StackApply {Apply and re-run}

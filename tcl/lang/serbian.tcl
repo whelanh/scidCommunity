@@ -362,6 +362,7 @@ menuText Y OptionsMovesShowVarArrows "Show Arrows for Variations" 0 {Turn on/off
 menuText Y OptionsMovesShowEngineVariationArrows "Show Arrows for Engine Variations" 0 {Turn on/off arrows showing engine variation lines in multiPV mode}
 # ====== TODO To be translated ======
 menuText Y OptionsMovesGlossOfDanger "Color Coded Gloss of Danger" 0 {Turn on/off color coded gloss of danger}
+# ====== TODO To be translated ======
 translate Y OptionsMovesTreeDepth {Default Tree Window Move Depth}
 # ====== TODO To be translated ======
 translate Y OptionsMovesEnginePvLength {Engine PV display length}
@@ -3435,6 +3436,7 @@ translate Y LSSNeedUpdate {Please press "Update Games" first to fetch current ga
 translate Y LSSNoDatabase {No database is currently open. Please open a database first.}
 # ====== TODO To be translated ======
 translate Y LSSGameNumber {LSS}
+# ====== TODO To be translated ======
 translate Y LSSMyTime {My Time}
 translate Y LSSOppTime {Opp Time}
 # ====== TODO To be translated ======
@@ -3475,6 +3477,7 @@ translate Y StackUngroup {Ungroup}
 translate Y StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
 # ====== TODO To be translated ======
 translate Y StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
 translate Y StackNegate {Negate stack}
 # ====== TODO To be translated ======
 translate Y StackApply {Apply and re-run}
