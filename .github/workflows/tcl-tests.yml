@@ -777,6 +777,10 @@ jobs:
       #   and a move string longer than 25 characters, whose row is still
       #   coloured on its score, graphed and lined up with the others.
       #
+      # tests/tcl/tree_close_app.tcl
+      #   The tab of a docked window with a menu (the Tree window): the gear
+      #   half opens the menu, the X half closes the window.
+      #
 
   tcl9:
     name: Tcl 9.0

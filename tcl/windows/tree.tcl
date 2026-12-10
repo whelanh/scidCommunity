@@ -35,7 +35,7 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   ::createToplevel .treeWin$baseNumber
 
   # Set the tree window title now:
-  ::setTitle $w "scidCommunity: [tr WindowsTree] $baseNumber"
+  ::setTitle $w "scidCommunity: [tr TreeWindowTitle] $baseNumber"
   set ::treeWin$baseNumber 1
   set tree(training$baseNumber) 0
   set tree(autorefresh$baseNumber) 1
@@ -78,7 +78,7 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   set helpMessage($w.menu.file,5) TreeFileGraph
   $w.menu.file add command -label TreeFileCopy -command "::tree::menuCopyToSelection $baseNumber"
   set helpMessage($w.menu.file,7) TreeFileCopy
-  $w.menu.file add command -label TreeFileClose -command ".treeWin$baseNumber.buttons.close invoke"
+  $w.menu.file add command -label TreeFileClose -command "::tree::closeTree $baseNumber"
   set helpMessage($w.menu.file,9) TreeFileClose
 
   $w.menu.mask add command -label TreeMaskNew -command "::tree::mask::new"
@@ -177,14 +177,13 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   }
 
   dialogbutton $w.buttons.stop -textvar ::tr(Stop)
-  dialogbutton $w.buttons.close -textvar ::tr(Close) -command "::tree::closeTree $baseNumber"
 
   pack $w.buttons.best $w.buttons.graph $w.buttons.bStartStop $w.buttons.allgames $w.buttons.training \
       $w.buttons.annotations \
       -in $bar -side left -padx 3 -pady 2
   pack $w.buttons.depthlabel -in $bar -side left -padx "15 3" -pady 2
   pack $w.buttons.depth -in $bar -side left -padx "0 3" -pady 2
-  packbuttons right $w.buttons.close $w.buttons.stop -in $bar
+  packbuttons right $w.buttons.stop -in $bar
   $w.buttons.stop configure -state disabled
 
   wm minsize $w 40 5
@@ -449,7 +448,6 @@ proc ::tree::listTreeBases {{base ""}} {
             $w.buttons.bStartStop configure -state disabled
             $w.buttons.training configure -state disabled
             $w.buttons.allgames configure -state disabled
-            $w.buttons.close configure -state disabled
             $w.buttons.stop configure -state normal
             $w.progress coords bar 0 0 0 0
             grid $w.progress -in $w.statusframe -column 0 -row 0 -sticky nsew
@@ -479,7 +477,6 @@ proc ::tree::restoreButtons {w} {
     $w.buttons.bStartStop configure -state normal
     $w.buttons.training configure -state normal
     $w.buttons.allgames configure -state normal
-    $w.buttons.close configure -state normal
     $w.buttons.stop configure -state disabled -command {}
 }
 
@@ -530,6 +527,12 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
   }
   set err [ catch { sc_tree stats $baseNumber $filter $tree(training$baseNumber) \
                                   $tree(order$baseNumber) $tree(movedepth$baseNumber) } moves]
+  # The window may have been closed while the stats ran (its progress bar
+  # going away is what interrupted them): there is nothing left to update.
+  if {![winfo exists $w]} {
+    ::tree::cancelPendingTraining $baseNumber
+    return
+  }
   if { $err } {
     set tree(status$baseNumber) ""
     if { $::errorCode == $::ERROR::UserCancel } {
@@ -1216,7 +1219,7 @@ proc ::tree::status { msg baseNumber } {
   if { $tree(status$baseNumber) == "" } {
     catch {sc_base filename $baseNumber} tree(status$baseNumber)
     set tree(status$baseNumber) [file tail $tree(status$baseNumber)]
-    ::setTitle $w "scidCommunity: [tr WindowsTree] $baseNumber: $tree(status$baseNumber)"
+    ::setTitle $w "scidCommunity: [tr TreeWindowTitle] $baseNumber: $tree(status$baseNumber)"
   }
 
   if {$msg != ""} {

@@ -9,19 +9,20 @@
 #
 # Runs through the app binary: it sources tcl/start.tcl and opens the real
 # Tree and Book windows. A window too small for its controls used to cut the
-# last ones without a sign: Stop, Close and Plies in the Tree, Help and Close
-# in the Book (whelanh/scidCommunity#606). Now the panel scrolls (scrollPanel
+# last ones without a sign: Stop and Plies in the Tree, Help and Close in the
+# Book (whelanh/scidCommunity#606). Now the panel scrolls (scrollPanel
 # in tcl/misc.tcl) and a thin scrollbar shows that something is hidden.
 #
 # Each window is sized with "wm geometry" (undocked) or by shrinking the main
 # window (docked), under four themes. Checked:
 #
-#   large enough  no scrollbar; the controls in their old order; Close at the
-#                 right end of the Tree bar and at the bottom of the Book
-#                 panel.
+#   large enough  no scrollbar; the controls in their old order; the last
+#                 one (Stop in the Tree, Close in the Book) at the right end
+#                 of the Tree bar and at the bottom of the Book panel.
 #   too small     the scrollbar is shown, at most 10 px thick, with a thumb
-#                 that stands out from its trough; Close starts out of view
-#                 and scrolling to the end brings it whole into view.
+#                 that stands out from its trough; the last control starts
+#                 out of view and scrolling to the end brings it whole into
+#                 view.
 #   any size      either the scrollbar is shown, or every control is whole in
 #                 view: nothing is cut without a sign.
 #   wheel         the wheel scrolls the panel (in the Tree also Shift+wheel)
@@ -145,7 +146,7 @@ proc firstView {cv sb} {
 set base [sc_base current]
 set tw .treeWin$base
 set treeFrame .fdocktreeWin$base
-set treeOrder {best graph bStartStop allgames training annotations depthlabel depth stop close}
+set treeOrder {best graph bStartStop allgames training annotations depthlabel depth stop}
 set bookOrder {combo1 combo2 combo3 countf alpha showother help close}
 # Image-based themes (sciddark*, scid*) load on demand, see ::loadDeferredTheme.
 set themes {default clam sand cobalt2 sciddarkblue scidblue}
@@ -168,8 +169,8 @@ foreach theme $themes {
     check "$theme, Tree 1100 wide: no scrollbar" {![shown $sb]}
     checkOrder "$theme, Tree 1100 wide" x $treeCtl
     set gap [expr {[winfo rootx $cv] + [winfo width $cv]
-                   - [winfo rootx $cv.close] - [winfo width $cv.close]}]
-    check "$theme, Tree 1100 wide: Close at the right end" {$gap >= 0 && $gap <= 10} "$gap px"
+                   - [winfo rootx $cv.stop] - [winfo width $cv.stop]}]
+    check "$theme, Tree 1100 wide: Stop at the right end" {$gap >= 0 && $gap <= 10} "$gap px"
 
     for {set width 1000} {$width >= 400} {incr width -100} {
         wm geometry $treeFrame ${width}x300
@@ -180,9 +181,12 @@ foreach theme $themes {
     wm geometry $treeFrame 420x220
     settle
     checkThinScrollbar "$theme, Tree 420 wide" $sb
-    check "$theme, Tree 420 wide: Close starts out of view" {![inView $cv.close $cv]}
+    check "$theme, Tree 420 wide: Stop starts out of view" {![inView $cv.stop $cv]}
     set depth $::tree(movedepth$base)
     foreach {ev name} {<MouseWheel> wheel <Shift-MouseWheel> Shift+wheel} {
+        # From the start: one step may already reach the end of a short bar.
+        catch {$cv xview moveto 0}
+        update
         set before [firstView $cv $sb]
         event generate $cv.depth $ev -delta -120
         update
@@ -193,7 +197,7 @@ foreach theme $themes {
         {$::tree(movedepth$base) == $depth} "$depth -> $::tree(movedepth$base)"
     catch {$cv xview moveto 1}
     update
-    check "$theme, Tree 420 wide: scrolled to the end, Close is in view" {[inView $cv.close $cv]}
+    check "$theme, Tree 420 wide: scrolled to the end, Stop is in view" {[inView $cv.stop $cv]}
 
     wm geometry $treeFrame 1100x400
     settle
@@ -211,8 +215,8 @@ foreach theme $themes {
     checkNoSilentCut "$theme, Tree docked, main window 800x500" $cv $sb $treeCtl
     catch {$cv xview moveto 1}
     update
-    check "$theme, Tree docked, main window 800x500: Close can be scrolled into view" \
-        {[inView $cv.close $cv]}
+    check "$theme, Tree docked, main window 800x500: Stop can be scrolled into view" \
+        {[inView $cv.stop $cv]}
     ::tree::closeTree $base
     settle
 
