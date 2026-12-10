@@ -153,6 +153,26 @@ checkEq "openai ready without a key" [::auto_comment::providerReady] {}
 set ::auto_comment::provider bogus
 checkEq "unknown provider is named" [::auto_comment::providerReady] "unknown provider: bogus"
 
+# The key reaches disk only for the curl run that needs a config file. When the
+# native transport is in the build the header is sent from memory, and the spec is
+# built without the file - the comment above ::auto_comment::postNative says so, and
+# it was not true while chatSpec wrote it unconditionally.
+set ::auto_comment::provider ollama
+set ::auto_comment::ollamaKey "k"
+set ::auto_comment::ollamaModel "deepseek-v4.1-flash:1017"
+proc sc_httpPost {args} { return "" }
+set nativeSpec [::auto_comment::chatSpec "hi" 50]
+checkEq "a native request writes no key file" [dict get $nativeSpec authfile] ""
+rename sc_httpPost ""
+set curlSpec [::auto_comment::chatSpec "hi" 50]
+check "a curl request does write one" \
+    [expr {[dict get $curlSpec authfile] ne ""}] [dict get $curlSpec authfile]
+catch { file delete -force [dict get $curlSpec authfile] }
+catch { file delete -force [dict get $curlSpec tmpfile] }
+catch { file delete -force [dict get $curlSpec replyfile] }
+catch { file delete -force [dict get $curlSpec errfile] }
+
+set ::auto_comment::provider none
 checkEq "no provider means no model label" [::auto_comment::activeModelLabel] ""
 set ::auto_comment::provider ollama
 set ::auto_comment::ollamaKey "k"

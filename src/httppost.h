@@ -25,7 +25,9 @@
  *
  * status is the HTTP status the server answered with, or 0 when no response was
  * read at all (a refused connection, a DNS failure, a timeout). body is the
- * response body as the server sent it; on a transport failure it is empty.
+ * response body as the server sent it; when status is 0 it is the transport's own
+ * reason instead, or empty if it has none - the same field, because the caller
+ * has one message to show and the reason is what it is about.
  *
  * A 4xx or 5xx is an answer, not a failure: the endpoint's own message is in
  * body, and it is what the caller reports to the user.

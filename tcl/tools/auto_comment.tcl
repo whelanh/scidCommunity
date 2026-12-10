@@ -711,12 +711,19 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout 180}} {
     set authfile ""
     set auth [::auto_comment::chatAuth]
     if {$auth ne ""} {
-        if {[catch {set authfile [::auto_comment::writeCurlConfig $auth]} err]} {
-            catch {file delete -force $tmpfile}
-            catch {file delete -force $replyfile}
-            return [dict create error "ERROR: cannot write the request: $err"]
+        # Only the curl run needs this file. The native transport sends the header
+        # from memory, so writing the key to disk for it would be a secret on the
+        # disk for nothing - and the comment above says the native path writes no
+        # config file, which was not true while this ran unconditionally.
+        if {[llength [info commands sc_httpPost]] == 0} {
+            if {[catch {set authfile [::auto_comment::writeCurlConfig $auth]} err]} {
+                catch {file delete -force $tmpfile}
+                catch {file delete -force $replyfile}
+                catch {file delete -force $errfile}
+                return [dict create error "ERROR: cannot write the request: $err"]
+            }
+            lappend args --config $authfile
         }
-        lappend args --config $authfile
     }
     lappend args $url
     return [dict create args $args tmpfile $tmpfile replyfile $replyfile \
@@ -935,7 +942,15 @@ proc ::auto_comment::nativeReply {token status body} {
         return
     }
     if {$parser ne ""} {
-        ::auto_comment::noteCut ""
+        # The parsers read a finish reason the way the chat path does: a reply that
+        # stopped at its token limit is a stump, and the review asks once more
+        # rather than writing half a sentence. The reason is reported through the
+        # parser's own `cut` argument; a provider that gives none leaves it 0.
+        # The payload is where the finish reason is, whatever will parse it: the
+        # same reader the chat path uses answers for Gemini and DeepSeek too, so a
+        # reply that stopped at its limit is a cut here as well, and the review asks
+        # again instead of writing half a sentence.
+        catch { ::auto_comment::noteCut $body }
         {*}$cb [{*}$parser $body]
         return
     }

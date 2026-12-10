@@ -29,11 +29,30 @@
 #undef ERROR
 
 #include <algorithm>
+#include <chrono>
 #include <cctype>
 #include <cstdlib>
 #include <string>
 
 namespace {
+
+// UTF-8 to UTF-16, for anything WinHTTP is handed. A byte-wise widening mangles
+// every character above ASCII, and the strings here carry the reader's own
+// language as well as the key.
+std::wstring utf8ToWide(const std::string &text) {
+  if (text.empty()) {
+    return std::wstring();
+  }
+  const int size = MultiByteToWideChar(CP_UTF8, 0, text.data(),
+                                       static_cast<int>(text.size()), nullptr, 0);
+  if (size <= 0) {
+    return std::wstring();
+  }
+  std::wstring out(static_cast<size_t>(size), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()),
+                      &out[0], size);
+  return out;
+}
 
 struct UrlParts {
   bool secure = true;
@@ -90,6 +109,12 @@ std::string resolveLocation(const std::string &base, const std::string &location
   const auto pathStart = base.find('/', schemeEnd + 3);
   const std::string origin =
       pathStart == std::string::npos ? base : base.substr(0, pathStart);
+  // A location that begins with // names a host: "//other.host/x" is
+  // "scheme://other.host/x", not a path on this origin. Concatenating it produced
+  // "https://origin//other.host/x", which is a different request entirely.
+  if (location.rfind("//", 0) == 0) {
+    return base.substr(0, schemeEnd) + ":" + location;
+  }
   if (!location.empty() && location[0] == '/') {
     return origin + location;
   }
@@ -129,7 +154,8 @@ std::string headerValue(HINTERNET request, DWORD query) {
 // Returns false when the request never produced a response.
 bool postOnce(const std::string &url, const std::vector<std::string> &headers,
               const std::string &body, long timeoutSeconds,
-              HttpPostReply &reply, std::string &location) {
+              HttpPostReply &reply, std::string &location,
+              long remainingSeconds = -1) {
   UrlParts parts;
   if (!parseUrl(url, parts)) {
     return false;
@@ -145,8 +171,12 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
   if (session == nullptr) {
     return false;
   }
-  const DWORD timeoutMs =
-      static_cast<DWORD>(std::max<long>(1, timeoutSeconds) * 1000);
+  // The ceiling is the request's, not the hop's: each redirect gets what is left
+  // of it, so a chain of five cannot wait five times what the caller asked for.
+  const long allowed =
+      remainingSeconds >= 0 ? remainingSeconds : timeoutSeconds;
+  const DWORD timeoutMs = static_cast<DWORD>(
+      std::max<long>(1, std::min<long>(allowed, timeoutSeconds)) * 1000);
   WinHttpSetTimeouts(session, 15000, 15000, 15000, timeoutMs);
 
   bool answered = false;
@@ -156,9 +186,12 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
         connect, L"POST", parts.path.c_str(), nullptr, WINHTTP_NO_REFERER,
         WINHTTP_DEFAULT_ACCEPT_TYPES, parts.secure ? WINHTTP_FLAG_SECURE : 0);
     if (request != nullptr) {
+      // Widening one byte at a time turns every UTF-8 character above ASCII into
+      // two of the wrong ones: a header carries a key, a model name and, in a
+      // non-English window, the prompt's own encoding.
       std::wstring wideHeaders;
       for (const std::string &header : headers) {
-        wideHeaders.append(header.begin(), header.end());
+        wideHeaders.append(utf8ToWide(header));
         wideHeaders.append(L"\r\n");
       }
       LPCWSTR headerBlock =
@@ -205,7 +238,12 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             reply.body.append(chunk.data(), received);
           }
           if (failed) {
-            reply.body.clear();  // never hand back a half-received document
+            // A truncated body is not the server's answer, and a 200 with the
+            // first half of a JSON document is worse than a failure: report it as
+            // one, the way the libcurl path does.
+            reply.body.clear();
+            reply.status = 0;
+            answered = false;
           }
         }
       }
@@ -236,9 +274,18 @@ HttpPostReply httpPostPlatform(const std::string &url,
   HttpPostReply reply;
   std::string current = url;
   const bool startedSecure = url.rfind("https://", 0) == 0;
+  const auto started = std::chrono::steady_clock::now();
   for (int hop = 0; hop <= 5; ++hop) {
     std::string location;
-    if (!postOnce(current, headers, body, timeoutSeconds, reply, location)) {
+    const auto used = std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::steady_clock::now() - started).count();
+    const long remaining = timeoutSeconds - static_cast<long>(used);
+    if (remaining <= 0) {
+      // The chain has spent the ceiling the caller gave the whole request.
+      break;
+    }
+    if (!postOnce(current, headers, body, timeoutSeconds, reply, location,
+                  remaining)) {
       return HttpPostReply();
     }
     if (reply.status < 300 || reply.status >= 400 || location.empty()) {

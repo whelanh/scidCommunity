@@ -11276,8 +11276,12 @@ HttpPostReply httpPostFetch(const HttpPostJob &job) {
     curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status);
     reply.status = status;
   } else {
-    // No response was read: do not hand the caller a half-received document.
-    reply.body.clear();
+    // No response was read. The half-received document goes, and the reason
+    // replaces it: a caller that reports "nothing came back" and nothing else is
+    // reporting the wrong thing, and a transport that knows the reason (a refused
+    // connection, a name that does not resolve, a timeout) is the only one that
+    // does. The pipe and WinHTTP transports put theirs in the same field.
+    reply.body = curl_easy_strerror(result);
   }
   if (list != nullptr) {
     curl_slist_free_all(list);
