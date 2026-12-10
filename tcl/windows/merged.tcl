@@ -1891,8 +1891,10 @@ proc ::merged::ExcludeSelection {win} {
     }
     # The full stored chain, for the same reason the other chain actions use it:
     # StripEdit publishes what it is given, so a chain cut at the walk cursor would
-    # delete the steps past it. The removal is appended after them, and only it is
-    # re-run - the walk stays where it was.
+    # delete the steps past it. The removal is appended after them and only it is
+    # re-run - and, like every other edit to the chain, publishing it ends the walk:
+    # the reader is shown the whole chain without those games, not the step they
+    # were looking at.
     ::merged::StripEdit $win \
         [concat [::searchsets::Stack $id] [list [::stack::RemoveStep $games]]]
 }
