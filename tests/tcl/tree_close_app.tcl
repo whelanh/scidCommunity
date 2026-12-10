@@ -194,12 +194,13 @@ check "the next refresh is not taken for a cancel" \
 # The tab X is the window's close button now: the one inside it is gone, and
 # File > Close, which used to press it, still closes the window.
 puts "\nthe close button and File > Close"
-openTree
+lassign [openTree] nb wnd
 check "the window has no close button of its own" \
     [expr {![winfo exists $w.buttons.close]}]
 $w.menu.file invoke end
 update
 check "File > Close closes the window" [expr {![winfo exists $w]}]
+check "and its tab leaves the notebook" [expr {$wnd ni [$nb tabs]}] [$nb tabs]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

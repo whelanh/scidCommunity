@@ -182,7 +182,12 @@ namespace eval pgn {
     grid columnconfigure $w 0 -weight 1
 
     set pgnWin 1
-    bind $w <Destroy> { set pgnWin 0 }
+    # Whichever control closes the window (File > Close, the tab's X, the tab
+    # menu), a live broadcast must stop being polled.
+    bind $w <Destroy> {
+      set pgnWin 0
+      if {"%W" eq ".pgnWin"} { ::lichess_tournament::stopGamePolling }
+    }
 
     # Take input focus even if -state is disabled
     bind $w.text <ButtonPress-1> "focus %W"
