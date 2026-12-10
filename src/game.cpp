@@ -2480,7 +2480,21 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
       if (IsColorFormat() && m->nagCount > 0) {
         tb->PrintString("<nag>");
       }
+      // The ChessBase prefix symbols that Lichess drops on import, named as
+      // in the NAG table of the help, written as a comment when asked to.
+      static const char *const prefixNames[] = {
+          "Aimed against", "Better move", "Worse move", "Equivalent move",
+          "Editor's remark"};
+      const bool nagComments =
+          IsPlainFormat() && (PgnStyle & PGN_STYLE_NAG_COMMENTS);
+      std::string nagText;
       for (uint i = 0; i < (uint)m->nagCount; i++) {
+        if (nagComments && m->nags[i] >= 141 && m->nags[i] <= 145) {
+          if (!nagText.empty())
+            nagText += ", ";
+          nagText += prefixNames[m->nags[i] - 141];
+          continue;
+        }
         char temp[20];
         game_printNag(m->nags[i], temp, PgnStyle & PGN_STYLE_SYMBOLS,
                       PgnFormat);
@@ -2498,6 +2512,10 @@ errorT Game::WriteMoveList(TextBuffer *tb, moveT *oldCurrentMove,
         }
         tb->PrintWord(temp);
         colWidth -= (int)std::strlen(temp);
+      }
+      if (!nagText.empty()) {
+        tb->PrintSpace();
+        WriteComment(tb, preCommentStr, nagText.c_str(), postCommentStr);
       }
       if (IsColorFormat() && m->nagCount > 0) {
         tb->PrintString("</nag>");
