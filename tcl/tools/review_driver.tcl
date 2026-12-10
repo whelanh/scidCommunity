@@ -361,6 +361,11 @@ proc ::reviewdriver::next {token} {
         }
         dict set job($token) index $index
         dict set job($token) lines {}
+        # The slot set starts again too. The pane is not repainted here, so it
+        # keeps the last lines until this position reports - but a slot left over
+        # from the position before must not be merged into this one's set, where
+        # it would be numbered and signed from this position's FEN.
+        dict set job($token) shown {}
         lassign [lindex $positions $index] ply spec
         # This position has reported no line yet. The pane keeps the lines of the
         # one before until this position answers - a static display, as the engine
@@ -800,7 +805,10 @@ proc ::reviewdriver::lineEntries {lines} {
     foreach slot [lsort -integer $slots] {
         lassign [dict get $lines $slot] depth score scoreType pv
         if {![llength $pv]} { continue }
-        lappend out [list $slot $depth $score $scoreType $pv]
+        # The moves are the rest of the entry, as ::reviewprogress::lineParts
+        # reads them (lrange 4 end): nested as one element, a three-move line
+        # reached the pane as one unreadable "move".
+        lappend out [list $slot $depth $score $scoreType {*}$pv]
     }
     return $out
 }

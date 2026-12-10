@@ -2548,6 +2548,9 @@ checkEq "and neither is the model" \
 # comes off, or "Stockfish 16 (NNUE)" and "Stockfish 16 (Pure)" are one annotator.
 checkEq "a preset's own parentheses stay in its name" \
     [::review::annotatorName {Stockfish 16 (NNUE)}] {Stockfish 16 (NNUE)}
+# annotatorRecord writes a time cap alone as "(movetime N ms)": that is limits too.
+checkEq "a movetime-only suffix is not part of the name" \
+    [::review::annotatorName {Stockfish 16 (movetime 1500 ms)}] {Stockfish 16}
 
 set ::fakeExtra {Annotator "Stockfish 16 (depth 18)"}
 ::review::appendAnnotator {Stockfish 16 (depth 22)}
@@ -4022,6 +4025,17 @@ checkEq "the pane keeps the last lines until the next position answers" \
 set jobToken [lindex [array names ::reviewdriver::job] 0]
 checkEq "and the search collects nothing for the new position yet" \
     [dict get $::reviewdriver::job($jobToken) lines] {}
+# The new position's first line starts a new set: a slot kept from the position
+# before would be drawn under this position's FEN, numbered and signed from it.
+set ::reviewdriver::lineAt($jobToken) [expr {[clock milliseconds] - 300}]
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
+checkEq "the new position's first line replaces the old set rather than joining it" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp b8c6}}
+# The pane reads a line's moves as the rest of its entry (lrange 4 end), so a
+# multi-move line must not reach it nested as one element.
+checkEq "a multi-move line reaches the pane as its moves" \
+    [::reviewdriver::lineEntries [dict create 1 {22 34 cp {e2e4 e7e5 g1f3}}]] \
+    {{1 22 34 cp e2e4 e7e5 g1f3}}
 
 # To the end: three searches, two writes, and the job cleared.
 feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}

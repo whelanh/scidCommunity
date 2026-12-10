@@ -421,7 +421,7 @@ proc ::review::effective {enginecfg} {
         # line: the review's stored Lines value (from before the setting moved to
         # the preset) is the next answer, and two is the last.
         set mpv 0
-        catch { set mpv [dict get $::reviewopt(mpv)] }
+        catch { set mpv $::reviewopt(mpv) }
         if {![string is integer -strict $mpv] || $mpv < 1} { set mpv 2 }
     }
     # A preset that does say one line still gets two: a verdict needs a second
@@ -1672,7 +1672,7 @@ proc ::review::annotatorName {text} {
     # movetime 5000 ms)" - because a preset may carry parentheses of its own:
     # "Stockfish 16 (NNUE)" cut at the first " (" collapsed two presets into one
     # annotator, and the second review replaced the first one's entry.
-    regsub {\s*\(depth\s+\d+(\s*·\s*movetime\s+\d+\s*ms)?\)$} $name "" name
+    regsub {\s*\((depth\s+\d+(\s*·\s*movetime\s+\d+\s*ms)?|movetime\s+\d+\s*ms)\)$} $name "" name
     return [string trim $name]
 }
 
