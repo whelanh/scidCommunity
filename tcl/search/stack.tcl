@@ -906,12 +906,10 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
         set step [::stack::StepOf $node]
         lassign $step kind options hack oldinv native
         set inv [::stack::Inverted $node]
-        # The first step of a chain joins with the set's content. What that join is
-        # comes from the view: the head it was created with keeps the operator the
-        # search that made it used, so a view an OR search made replays to the
-        # union it showed; a head the reader made joins with AND.
-        set op [expr {$first && $groupCtx ? "reset" :
-            ($first ? $::stack::st(headOp) : [::stack::Op $node])}]
+        # The first step of a chain is joined with the set's content, and that join
+        # is AND: the head has no operator of its own to show or to act on, and a
+        # search that started from everything cannot add to it.
+        set op [expr {$first && $groupCtx ? "reset" : ($first ? "and" : [::stack::Op $node])}]
         if {$op eq ""} { set op "and" }
         # Only the first step of a list starts from a fresh base. A step that
         # carries RESET from the top of the chain it was moved off must not
@@ -1041,10 +1039,6 @@ proc ::stack::Eval {setId base {start 1} {w ""} {chain ""}} {
         set levels [list [lindex $old 0]]
     }
 
-    set ::stack::st(headOp) and
-    if {$start <= 1} {
-        catch { set ::stack::st(headOp) [::searchsets::HeadOp $setId $stack] }
-    }
     set ::stack::st(leaf) 0
     set ::stack::st(start) $start
     set ::stack::st(total) $total

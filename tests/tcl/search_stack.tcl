@@ -918,33 +918,32 @@ check "the nested chain is game 3 alone" [countOf $nb] 1
 check "walking back up gives the whole chain's result again" [countOf $nb] 1
 ::searchsets::Close $nb
 
-puts "\n== a view an OR search made replays to what it showed =="
-# The head has no operator to show, but the view remembers the one it was made
-# with: an OR search's view showed the union with the set's content, and neither an
-# edit of its first step nor a database added later may turn that into AND without
-# the reader seeing it.
+puts "\n== the head is joined with AND, and the run that makes the view says so =="
+# A search narrows what the view shows. OR against the set's content would add the
+# set to itself - a step that finds every game has narrowed nothing - so the first
+# step of a chain is joined with AND both when the run makes the view and when the
+# view is replayed. The operator the reader picked stays on the row, and shows
+# again if the step is moved off the head, where it means something.
 sc_filter reset $db dbfilter full
 sc_filter search $db dbfilter {*}$SA -filter and
-set orGround [sc_filter new $db]
-sc_filter copy $db $orGround dbfilter
-set orRes [sc_filter new $db]
-sc_filter copy $db $orRes $orGround
-sc_filter search $db $orRes {*}$SC -filter or
-set orSet [::searchsets::Create [list [list $db $orRes]] {} "" \
-    [list or {moves {d4} wb 0} {} 0 0] [dict create $db $orGround]]
-set orBefore [countOf $orSet]
-check "the OR search's view shows the union" [expr {$orBefore > 0}] 1
-check "and it is more than the ground" \
-    [expr {$orBefore > [sc_filter count $db $orGround]}] 1
+set headGround [sc_filter new $db]
+sc_filter copy $db $headGround dbfilter
+set headRes [sc_filter new $db]
+sc_filter copy $db $headRes $headGround
+sc_filter search $db $headRes {*}$SC -filter and
+set headSet [::searchsets::Create [list [list $db $headRes]] {} "" \
+    [list or {moves {d4} wb 0} {} 0 0] [dict create $db $headGround]]
+set headBefore [countOf $headSet]
+check "the view the run made holds what the AND of the two finds" $headBefore 0
+check "and the row still carries the operator the reader picked" \
+    [::stack::Op [lindex [stackOf $headSet] 0]] or
 resetSearches
-::stack::ApplyEdits $orSet [stackOf $orSet] 1
-check "a replay of its first step shows the same games" [countOf $orSet] $orBefore
-# A head the reader made is AND: the same step in a chain built by hand takes the
-# intersection, whatever operator its row carries.
-set andSet [makeSet $db [list [stepNode "" $SC]]]
-check "a chain built by hand joins its head with AND" [countOf $andSet] 2
-::searchsets::Close $andSet
-::searchsets::Close $orSet
+::stack::ApplyEdits $headSet [stackOf $headSet] 1
+check "a replay of its first step holds the same games" [countOf $headSet] $headBefore
+check "and it ran as AND, once" [llength [searchedSteps]] 1
+::searchsets::Close $headSet
+sc_filter reset $db dbfilter full
+
 sc_filter reset $db dbfilter full
 
 puts "\n$::checks checks, 0 failures"

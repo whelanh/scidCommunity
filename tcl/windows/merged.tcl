@@ -862,6 +862,18 @@ proc ::merged::DrawStripNow {win} {
         # a dashed outline, its text is muted, it carries no count, and the line
         # is divided before it, so the applied part and the rest cannot be
         # mistaken for each other.
+        if {![info exists headDrawn]} {
+            # The head is joined with the set's content by AND whatever its row
+            # carries, and the line says so: a muted AND with no binding, drawn
+            # once before the first chip. It is not a token - nothing reads it,
+            # nothing turns it over - so the line's fit and its chips are what
+            # they were.
+            set headDrawn 1
+            set hw [font measure $small "AND"]
+            $cv create text $x $mid -text "AND" -anchor w \
+                -font $small -fill $mute
+            incr x [expr {$hw + 4 + [::merged::StripGap]}]
+        }
         set unapplied [expr {!$applied}]
         if {$unapplied && !$walkMark} {
             # The line is divided where the result stops: everything left of
@@ -1063,6 +1075,8 @@ proc ::merged::FitStrip {win} {
     set dbsW 0
     if {[winfo exists $strip.dbs]} { set dbsW [expr {[winfo reqwidth $strip.dbs] + 6}] }
     set avail [expr {$width - $btnW - $dbsW - 10}]
+    # The AND the head is drawn with sits before the first chip.
+    catch { incr avail -[expr {[font measure $small "AND"] + 4 + [::merged::StripGap]}] }
     # A walked line is divided before the first step it has not applied, and the
     # divider takes room of its own: a fit that leaves it out puts the last chip
     # under the edge.

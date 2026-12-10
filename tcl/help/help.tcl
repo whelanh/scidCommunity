@@ -1211,6 +1211,16 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   after it from AND to OR and back.
   </p>
   <p>
+  The first search of a chain is joined with the databases themselves, and that
+  join is always <b>AND</b>: the line draws a grey <b>AND</b> in front of it and
+  the operator cell in the dialog says <b>AND</b> as well, with nothing to
+  choose while the search is first. A search narrows what the view shows - an
+  <b>OR</b> there would add the set to itself and find every game, which is not
+  what a search is for. The operator a search was given is not lost: move it
+  down the chain and it comes back on its own row, where it joins with the
+  search before it.
+  </p>
+  <p>
   Games taken out of the result by hand are a step of the chain as well, drawn
   as <b>⊖ n games</b>. Its sign is a mark, not a control - a removal has
   nothing to invert - and the games it names stay out.

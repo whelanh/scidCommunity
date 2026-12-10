@@ -531,7 +531,13 @@ proc ::search::runAll_ {w optionsCmd args} {
           }
           set src [::search::srcFilter_ $w $db]
           if {$src eq ""} { continue }
-          lassign [::search::search_one_ $w $db $src $op \
+          # A search narrows what the view shows: the first step of a chain is
+          # joined with the set's content by AND, and OR there would add the set to
+          # itself - a step that finds every game has not narrowed anything. The
+          # step keeps the operator the reader picked, so it shows again if it is
+          # moved off the head, where it means something.
+          set runOp [expr {$setId eq "" && $op eq "or" ? "and" : $op}]
+          lassign [::search::search_one_ $w $db $src $runOp \
               $options $ignore_color_hack $invert 1 $o(-nativeOp)] dest err res code
           if {$dest ne ""} {
             if {$err} {

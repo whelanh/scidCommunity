@@ -127,7 +127,9 @@ set setId [::searchsets::Create [list [list 1 $src]] {} "" {}]
 
 # A view of that set: the strip frame the window builds, without the list.
 toplevel .w
-wm geometry .w 360x200
+# Room for the head's AND as well as the chain: the line draws a muted AND before
+# the first chip, and this chain is the width the line has left.
+wm geometry .w 400x200
 frame .w.strip
 pack .w.strip -fill x -side top
 button .w.strip.edit -text "Edit stack..."
@@ -220,9 +222,11 @@ checkEq "the expression is the one it started with" \
     [string range $flat 0 [expr {[string length $before] - 1}]] \
     [string range $before 0 [expr {[string length $before] - 1}]]
 
-puts "\n== a head that opens a list shows no operator, and ¬ follows the row =="
-checkEq "the first row of the chain has no operator" \
-    [$tree item [lindex [$tree children {}] 0] -text] "\u2014"
+puts "\n== the head shows the AND it is joined with, and ¬ follows the row =="
+# The head is joined with the set's content by AND: the cell says so and turns
+# nothing over, because there is nothing to choose while the step is first.
+checkEq "the first row shows the AND the head is joined with" \
+    [$tree item [lindex [$tree children {}] 0] -text] "AND"
 set rows [$tree children {}]
 $tree selection set [lindex $rows 0]
 update
@@ -583,7 +587,8 @@ update
 set rows [$tree children {}]
 set ops {}
 foreach item $rows { lappend ops [$tree item $item -text] }
-checkEq "the reset step is the first one" [lindex $ops 0] "\u2014"
+checkEq "the reset step is first, and the head shows the AND it is joined with" \
+    [lindex $ops 0] "AND"
 check "and no row says RESET" \
     [expr {[lsearch -exact $ops "RESET"] < 0}] 1
 $tree selection set [lindex $rows 0]
@@ -592,8 +597,8 @@ $d.foot.down invoke
 update
 set ops {}
 foreach item [$tree children {}] { lappend ops [$tree item $item -text] }
-checkEq "after moving it down the new first row shows no operator" \
-    [lindex $ops 0] "\u2014"
+checkEq "after moving it down, the new first row shows the head's AND too" \
+    [lindex $ops 0] "AND"
 checkEq "and the moved step joins with AND" [lindex $ops 1] "AND"
 check "no row says RESET anywhere" \
     [expr {[lsearch -exact $ops "RESET"] < 0}] 1
