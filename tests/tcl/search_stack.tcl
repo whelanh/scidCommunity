@@ -318,25 +318,28 @@ check "flattening brings the third game back" [countOf $s6] 3
 check "re-running the flattened chain ran B and C" [llength [searchedSteps]] 2
 ::searchsets::Close $s6
 
-puts "\n== an OR step at the top runs as AND, and keeps its OR =="
-# The first element carries no operator: it is ANDed with the set's content.
-# Moving it down restores the operator it was given.
-set top [list [stepNode or $SB] [stepNode and $SA]]
-set s7 [makeSet $db $top]
-check "an OR step at the top is ANDed, so the chain is B and A" [countOf $s7] 1
-check "its stored operator is still OR" [::stack::Op [lindex [stackOf $s7] 0]] or
-set moved [::stack::Move $top {0} {} 1]
-check "the element carries its OR down" [::stack::Op [lindex $moved 1]] or
-# And moving it back up hides it again without touching it: the operator is the
-# step's, and the first position only decides whether it is shown and whether it
-# is the AND the chain starts with.
+puts "\n== the operator in front of a step is the one the chain applies =="
+# Every step is joined with what the chain has so far by the operator in front of
+# it, the first step included - where "what the chain has" is the databases. An OR
+# there adds the whole set to that search, so the view holds every game: the reader
+# set it, the view says so, and nothing second-guesses them.
+set s7 [makeSet $db [list [stepNode or $SB]]]
+check "an OR in front of the first step adds the set, so everything shows" \
+    [countOf $s7] 5
+check "and the row carries the OR" [::stack::Op [lindex [stackOf $s7] 0]] or
+set two [list [stepNode or $SB] [stepNode and $SA]]
+::stack::ApplyEdits $s7 $two
+# Nothing is filtered out by the first step: what follows it is the chain.
+check "the step after it is what tells the result" [countOf $s7] 3
+set andSet [makeSet $db [list [stepNode "" $SB] [stepNode and $SA]]]
+check "an AND in front of the same step leaves the one game they share" \
+    [countOf $andSet] 1
+::searchsets::Close $andSet
+set moved [::stack::Move $two {0} {} 1]
+check "moving the OR down keeps it" [::stack::Op [lindex $moved 1]] or
 set backUp [::stack::Move $moved {1} {} 0]
-check "the OR comes back to the top unchanged" [::stack::Op [lindex $backUp 0]] or
 ::stack::ApplyEdits $s7 $backUp
-check "and the top still runs as AND" [countOf $s7] 1
-check "the OR now joins it with A" [::stack::JoinOp [lindex $moved 1]] or
-::stack::ApplyEdits $s7 $moved
-check "A or B is A's three games" [countOf $s7] 3
+check "moved back to the top it adds the set again" [countOf $s7] 3
 ::searchsets::Close $s7
 
 puts "\n== a step's own invert rides with it =="
@@ -918,30 +921,27 @@ check "the nested chain is game 3 alone" [countOf $nb] 1
 check "walking back up gives the whole chain's result again" [countOf $nb] 1
 ::searchsets::Close $nb
 
-puts "\n== the head is joined with AND, and the run that makes the view says so =="
-# A search narrows what the view shows. OR against the set's content would add the
-# set to itself - a step that finds every game has narrowed nothing - so the first
-# step of a chain is joined with AND both when the run makes the view and when the
-# view is replayed. The operator the reader picked stays on the row, and shows
-# again if the step is moved off the head, where it means something.
+puts "\n== a view an OR search made replays to what it showed =="
+# The operator in front of the first step is the reader's, and it is applied both
+# when the search makes the view and when the view is replayed: an OR view shows
+# the union with the set's content, and its replay holds the same games.
 sc_filter reset $db dbfilter full
 sc_filter search $db dbfilter {*}$SA -filter and
-set headGround [sc_filter new $db]
-sc_filter copy $db $headGround dbfilter
-set headRes [sc_filter new $db]
-sc_filter copy $db $headRes $headGround
-sc_filter search $db $headRes {*}$SC -filter and
-set headSet [::searchsets::Create [list [list $db $headRes]] {} "" \
-    [list or {moves {d4} wb 0} {} 0 0] [dict create $db $headGround]]
-set headBefore [countOf $headSet]
-check "the view the run made holds what the AND of the two finds" $headBefore 0
-check "and the row still carries the operator the reader picked" \
-    [::stack::Op [lindex [stackOf $headSet] 0]] or
+set orGround [sc_filter new $db]
+sc_filter copy $db $orGround dbfilter
+set orRes [sc_filter new $db]
+sc_filter copy $db $orRes $orGround
+sc_filter search $db $orRes {*}$SC -filter or
+set orSet [::searchsets::Create [list [list $db $orRes]] {} "" \
+    [list or {moves {d4} wb 0} {} 0 0] [dict create $db $orGround]]
+set orBefore [countOf $orSet]
+check "the OR search's view shows the union" [expr {$orBefore > 0}] 1
+check "and it is more than the ground" \
+    [expr {$orBefore > [sc_filter count $db $orGround]}] 1
 resetSearches
-::stack::ApplyEdits $headSet [stackOf $headSet] 1
-check "a replay of its first step holds the same games" [countOf $headSet] $headBefore
-check "and it ran as AND, once" [llength [searchedSteps]] 1
-::searchsets::Close $headSet
+::stack::ApplyEdits $orSet [stackOf $orSet] 1
+check "a replay of its first step holds the same games" [countOf $orSet] $orBefore
+::searchsets::Close $orSet
 sc_filter reset $db dbfilter full
 
 sc_filter reset $db dbfilter full

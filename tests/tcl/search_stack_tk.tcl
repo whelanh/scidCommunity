@@ -150,7 +150,9 @@ foreach token $tokens {
     if {[lindex $token 0] eq "step"} { incr chips }
 }
 checkEq "every step has a chip" $chips 6
-checkEq "the strip has the step's label" [lindex $tokens 0 1] "Moves: e4 e5"
+checkEq "the line starts with the operator in front of the first step" \
+    [lindex $tokens 0 0] "op"
+checkEq "and then the step itself" [lindex $tokens 1 1] "Moves: e4 e5"
 set cv $strip.rows
 check "the tail of the chain is on screen" \
     [expr {[llength [$cv find withtag c[expr {[llength $tokens]}]]] > 0}] 1
@@ -439,7 +441,9 @@ check "and it names the step it drops" \
 # A chip walks the chain to itself instead of opening the dialog: the dialog is
 # behind the Edit stack button, and a click on the line is a way to look at what
 # each search did without leaving the list.
-set chipBind [$cv bind c1 <Button-1>]
+# The first chip is the token after the operator the line starts with: tags are
+# token indexes, and there is one more token now.
+set chipBind [$cv bind c2 <Button-1>]
 check "a chip walks the chain to itself" \
     [expr {[string first "walk" $chipBind] >= 0}] 1
 check "the Edit stack button is what opens the dialog" \

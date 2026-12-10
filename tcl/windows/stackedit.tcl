@@ -301,19 +301,11 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
             set count [lindex $::stackedit::counts_($d) \
                 [expr {$::stackedit::leaves_($d) - 1}]]
             if {$count ne ""} { append label "  ($count)" }
+            # Every row shows the operator it is joined with, the first included:
+            # that is the operator the chain applies there.
             set opText $op
-            # The head is joined with the set's content by AND, whatever operator
-            # the step carries: the cell says so, and it is greyed because there is
-            # nothing to choose while the step is first.
-            if {!$i} {
-                set opText "AND"
-                dict set ::stackedit::headItems_($d) $item 1
-            }
             $tree insert $parent end -id $item -text $opText \
                 -values [list $label $mark]
-            if {[dict exists $::stackedit::headItems_($d) $item]} {
-                $tree item $item -tags [list headrow]
-            }
         }
         dict set ::stackedit::path_($d) $item $path
         incr i

@@ -906,10 +906,11 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
         set step [::stack::StepOf $node]
         lassign $step kind options hack oldinv native
         set inv [::stack::Inverted $node]
-        # The first step of a chain is joined with the set's content, and that join
-        # is AND: the head has no operator of its own to show or to act on, and a
-        # search that started from everything cannot add to it.
-        set op [expr {$first && $groupCtx ? "reset" : ($first ? "and" : [::stack::Op $node])}]
+        # The first step is joined with the set's content by the operator it
+        # carries, and the reader sets that operator like any other. OR there adds
+        # the set to itself - the step then finds every game - which is the
+        # reader's call, not something to be prevented.
+        set op [expr {$first && $groupCtx ? "reset" : [::stack::Op $node]}]
         if {$op eq ""} { set op "and" }
         # Only the first step of a list starts from a fresh base. A step that
         # carries RESET from the top of the chain it was moved off must not

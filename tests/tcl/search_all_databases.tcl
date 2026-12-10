@@ -70,13 +70,11 @@ selectAll $w
 set ::search::movesOptText_ Nf3
 $w.buttons.search invoke
 check "AND uses each database's filter" [counts] {0 2 3}
-# A search that starts a view narrows it: OR at the head would add the set to
-# itself, so the run is AND - which is what a replay of that step does too.
 set ::search::filterOp_($w) or
 selectAll $w
 set ::search::movesOptText_ d4
 $w.buttons.search invoke
-check "OR at the head of a new view narrows, so it is AND" [counts] {0 0 0}
+check "OR uses each database's filter" [counts] {1 3 4}
 
 proc recordSearched {command op} {
     if {[lindex $command 1] eq "search"} { lappend ::searched [lindex $command 2] }
