@@ -1613,7 +1613,10 @@ proc ::reviewdriver::cancel {{restore 1}} {
             set p $pass
             set pass {}
             dict set state state cancelled
-            ::reviewdriver::endRun $p $restore
+            # 0: the write phase already put the reader back before the coach was
+            # asked, and moving them again would drag a board they have browsed
+            # since back to where the pass began.
+            ::reviewdriver::endRun $p 0
             return 1
         }
         catch { ::reviewprose::cancel }

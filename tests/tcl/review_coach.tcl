@@ -131,12 +131,20 @@ check "and no single error is labelled the costliest" \
 # The list is the weaker side's, and the cap is applied after that side's errors
 # are picked out: a cap taken across both sides let the stronger side's errors
 # fill it and left the weaker side with nothing to generalise about.
+# The stronger side (White, per the ratings below) holds six errors and the
+# weaker side one: capping before the side is chosen would fill the list with
+# White's and leave Black nothing, which is the bug this checks.
 set manyMoves {}
 for {set mply 1} {$mply <= 14} {incr mply} {
     set mm [mv $mply [expr {$mply % 2 ? "white" : "black"}] e2e4 good 20 20]
-    if {$mply % 2 == 0} {
+    if {$mply % 2 == 1 && $mply <= 11} {
         dict set mm classification blunder
         dict set mm eval_after_white 900
+        dict set mm cp_loss 880
+    }
+    if {$mply == 12} {
+        dict set mm classification mistake
+        dict set mm eval_after_white -900
         dict set mm cp_loss 880
     }
     lappend manyMoves $mm
@@ -245,6 +253,15 @@ check "the moves table says which side a score favours" \
 check "and what the label column is" \
     [expr {[string first "a label where the move was an error" [lindex $tab 0]] >= 0}] \
     [lindex $tab 0]
+# A mate is a result, not a percentage: the row says "mate" and carries no win
+# chance. The naming used to sit inside the win-chance branch, which a mate never
+# reaches, so a mating row printed "-".
+set mateRow [mv 3 white e2e4 blunder 20 99900]
+set mateTable [::reviewcoach::scoreTable [list $mateRow]]
+check "a mating row says mate" \
+    [expr {[string first "mate" $mateTable] >= 0}] $mateTable
+check "and prints no percentage for it" \
+    [expr {[string first "%" $mateTable] < 0}] $mateTable
 
 puts "\nthe prompts"
 
@@ -1121,6 +1138,20 @@ check "and it is no longer a run in flight" [expr {![::reviewcoach::batchActive]
 checkEq "a cancelled batch places nothing" [dict size $::placed] 0
 checkEq "and reports nothing" [llength $::boxes] 0
 
+# A refused send right after a cancelled batch: the cancel flag is cleared before
+# the request goes out, so the ERROR the transport schedules is not mistaken for a
+# late answer to the batch the user stopped, and the run still closes.
+set ::batchReq ""
+proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""}} {
+    set ::batchReq [list $prompt $maxTokens $cb $timeout]
+    return ""
+}
+::reviewcoach::start {} {} ""
+check "a refused batch send is attempted" [llength $::batchReq] 4
+{*}[lindex $::batchReq 2] "ERROR: request failed: no key was sent"
+checkEq "and its failure reaches the review instead of dying on the old flag" \
+    [llength $::boxes] 1
+
 # A batch answer is written to the scoresheet like any other: cleaned first, so a
 # bracketed aside of the model's own cannot become a token of the review's.
 set ::placed {}
@@ -1287,7 +1318,10 @@ foreach item $bprompts {
     } elseif {$kind eq "phase"} {
         # The opening phase gets the summary's lines; the middlegame gets nothing.
         if {[dict get $item key] eq "opening"} {
-            append reply "\[$id\]: LEVEL: both club players.\nOPENING: French: Advance.\n"
+            # Long enough to clear the phase question's word floor, so what
+            # refuses it is the label rule and not the floor: the point is that a
+            # summary-shaped answer under a phase label is not a phase answer.
+            append reply "\[$id\]: LEVEL: both players looked like club players here.\nOPENING: the French, Advance variation, a quiet one.\n"
         }
     } else {
         append reply "\[$id\]: The rook left the c-file and gave White the open file, which decided the middlegame.\n"

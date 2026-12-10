@@ -441,10 +441,22 @@ proc ::reviewcoach::summaryFacts {moves game} {
     # annotates, instead of a statement about the sort of mistake repeated.
     # Ordered by the damage each did, so the most common kind is the one the
     # model has most evidence for.
-    set weaker [expr {[dict get $w rating] >= [dict get $b rating] ? "black" : "white"}]
+    # A side the report could not rate has no band, and asking which is weaker of
+    # "" and a number raises in expr and fails the whole document. One unrated side
+    # means no comparison to make.
+    set weaker ""
+    set rw ""
+    set rb ""
+    catch { set rw [dict get $w rating] }
+    catch { set rb [dict get $b rating] }
+    if {[string is double -strict $rw] && [string is double -strict $rb]} {
+        set weaker [expr {$rw >= $rb ? "black" : "white"}]
+    }
     set mine {}
-    foreach m $bad {
-        if {[dict get $m side] eq $weaker} { lappend mine $m }
+    if {$weaker ne ""} {
+        foreach m $bad {
+            if {[dict get $m side] eq $weaker} { lappend mine $m }
+        }
     }
     set theirs {}
     foreach m [_bySignificance $mine 4] {
@@ -943,7 +955,9 @@ proc ::reviewcoach::buildPrompts {moves game} {
 
     set n 0
     foreach m $moves {
-        if {[lsearch -exact {mistake miss blunder} [dict get $m classification]] < 0} continue
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {mistake miss blunder} $cls] < 0} continue
         if {[incr n] > 10} break
         # The answer label is the move, with its side, and it is the same name
         # as the section that question is about. The ply ("moment 16") looks
@@ -1003,17 +1017,23 @@ proc ::reviewcoach::scoreTable {moves} {
         set score ""
         if {[dict exists $m eval_after_white]} { set score [dict get $m eval_after_white] }
 
+        # A mate is a result, not a score: "+100.00" in a table is the engine's
+        # sentinel leaking into prose the model will quote, so the score reads
+        # "mate" and the row carries no percentage. The two are decided here, not
+        # inside the win-chance branch: a mate has no win chance to print, and the
+        # naming used to sit inside that branch and never be reached.
         set cell ""
-        if {[string is double -strict $score] && [llength [info commands ::facts::winPct]]} {
-            set pct [::facts::winPct $m eval_after_white]
-            if {$pct ne ""} {
-                # A mate is a result, not a score: "+100.00" in a table is the
-                # engine's sentinel leaking into prose the model will quote.
-                # Built outside expr: a `+` inside expr is a sign, not text,
-                # and expr hands back the number without it.
-                set shown [format "%+.2f" [expr {$score / 100.0}]]
-                if {abs($score) >= 9000} { set shown "mate" }
-                set cell [format "%d%s %s  %s  %.0f%%" $num $dots $san $shown $pct]
+        if {[string is double -strict $score]} {
+            if {abs($score) >= 9000} {
+                set cell [format "%d%s %s  mate" $num $dots $san]
+            } elseif {[llength [info commands ::facts::winPct]]} {
+                set pct [::facts::winPct $m eval_after_white]
+                if {$pct ne ""} {
+                    # Built outside expr: a `+` inside expr is a sign, not text,
+                    # and expr hands back the number without it.
+                    set shown [format "%+.2f" [expr {$score / 100.0}]]
+                    set cell [format "%d%s %s  %s  %.0f%%" $num $dots $san $shown $pct]
+                }
             }
         }
         if {$cell eq ""} { set cell [format "%d%s %s  -" $num $dots $san] }
@@ -1412,6 +1432,10 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     # the same model answered a 2 KB prompt in seconds, so the ceiling has to hold
     # a long generation rather than a slow connection.
     set token ""
+    # Reset before the request, not after it: a transport that refuses returns no
+    # token, and the scheduled ERROR callback was then swallowed by whatever the
+    # previous batch's cancel had left here.
+    set ::reviewcoach::batchCancelled 0
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
             [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
@@ -1425,7 +1449,6 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
         return 1
     }
     set ::reviewcoach::batchToken $token
-    set ::reviewcoach::batchCancelled 0
     return 1
 }
 
