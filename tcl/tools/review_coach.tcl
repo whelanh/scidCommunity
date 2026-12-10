@@ -224,7 +224,8 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
     set reply [moveAt $moves [expr {$tply + 1}]]
     if {$reply ne ""} {
         lappend out "the punishment: [::facts::phaseMoveLine $reply]"
-        # The line the punishment starts, and whether it ends in mate. A summary
+        # The punishment according to the engine, and whether its line ends in
+        # mate. A summary
         # told only about material reported "Black won a pawn" for a game that
         # was lost to a mating attack: the pawn came three moves later, and the
         # mate was the reason. The mate is a fact the reader can check on the
@@ -243,16 +244,17 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
                         set pline [::facts::lineText $tfa $ppv [expr {$tply + 1}]]
                         set ends [::facts::mateAtEnd $tfa $ppv]
                     }]} { set pline "" ; set ends 0 }
-                    # The line is the ENGINE's, not the game's: the opponent may
-                    # have answered with something else, and saying "the line
-                    # after the move played" presented a continuation that may
-                    # never have been reached as what happened. A summary may use
-                    # it as what the mistake allowed either way.
+                    # The punishment according to the engine: the opponent may have
+                    # answered with something else, and calling this the line after
+                    # the move played presented a game that may never have happened
+                    # as the one on the scoresheet. A summary may use it as what the
+                    # mistake allowed either way. A mate is named only when the
+                    # engine's own line ends in one - the line is the evidence.
                     if {$pline ne ""} {
                         if {$ends} {
-                            lappend out "the engine's line after the punishment runs $pline and it ends in checkmate"
+                            lappend out "the punishment according to the engine runs $pline and it ends in checkmate"
                         } else {
-                            lappend out "the engine's line after the punishment runs $pline"
+                            lappend out "the punishment according to the engine runs $pline"
                         }
                     }
                 }
@@ -263,32 +265,6 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
             set tsq [dict get $td to]
             set hits [::facts::attackersOf $rpos [::chessboard::sqIndex $tsq] [::facts::other $tside]]
         }]} { set hits {} }
-        # What the punishing move itself threatens, read off the board after it:
-        # a mate threat is a fact about the position, not about a line, so it
-        # holds even when the game went another way.
-        set rfa ""
-        catch {
-            set rfa [::chessboard::toFen [::chessboard::makeMove \
-                [::chessboard::fromFen [dict get $reply fen_before]] \
-                [dict get $reply played]]]
-        }
-        set rmate 0
-        catch {
-            set rmates [::facts::describeMove [dict get $reply fen_before] [dict get $reply played]]
-            set rmate [dict get $rmates mate]
-        }
-        if {$rfa ne "" && !$rmate} {
-            set mthreat ""
-            catch { set mthreat [::facts::mateInOne [::facts::passTurn $rfa]] }
-            if {$mthreat ne ""} {
-                set msan [lindex $mthreat 1]
-                if {$msan ne ""} {
-                    lappend out "the punishment itself threatens mate with $msan"
-                } else {
-                    lappend out "the punishment itself threatens mate"
-                }
-            }
-        }
         # Only an attack that could be carried out counts: a pinned attacker
         # threatens nothing, and a fact that calls the knight on d4 attacked by a
         # knight that cannot move is a fact the model then repeats.
@@ -851,7 +827,7 @@ Rules:
 - Name the move FACTS marks \"the game turned here\" in your first sentence, and do not say that any other move turned the game.
 - If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
 - Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
-- What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the line after the punishment ends in checkmate, the mate is the cost: a game lost to a forced mate was not lost to the pawn the line happened to collect on the way, and material taken three moves later is not the reason the position was lost. If FACTS calls the punishment a fork, the fork is how it happened.
+- What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the mate is the cost: a game lost to a forced mate was not lost to the pawn the line happened to collect on the way, and material taken three moves later is not the reason the position was lost. If FACTS calls the punishment a fork, the fork is how it happened.
 - FACTS says which move decided the game. If you mention it, use that move number exactly. Errors after that point did not change the result: mention them at most as loose play in a lost position.
 - No list, no heading, no preamble, no markdown.
 "
@@ -864,7 +840,7 @@ Rules:
 # name them before describing them.
 proc ::reviewcoach::summaryAsk {} {
     return "[summaryLanguageDirective]Answer in exactly three lines, in this order, each beginning at the start of a line. All three are this one answer: SUMMARY:, LEVEL: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
-SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost, in FACTS' own terms: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the line after the punishment ends in checkmate, say that the game was lost to the mate, not the material the line collected on the way. Never state material or a finish FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
+SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost, in FACTS' own terms: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the punishment according to the engine ends in checkmate, say that the game was lost to the mate, not the material the line collected on the way. Never state material or a finish FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
 LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then say, in one general statement, what most of the weaker side's errors had in common, from the FACTS list of that side's errors and what answered each: the kind of mistake that came up more than once, and what correcting it would have changed. Do not name or recite a single error - each one is already annotated on the scoresheet - and do not use the words habit or pattern: one game shows neither.
 OPENING: the opening's name as a player writes it, and nothing else - no judgement, no moves, no events. If FACTS gives no name, write exactly NONE and nothing else about it."
 }

@@ -171,10 +171,14 @@ set mf [::reviewcoach::summaryFacts $withP [dict create result 0-1]]
 # The line is the engine's, and the fact says so: the opponent may have answered
 # with something else, and the summary must not present a line the game never
 # entered as what happened.
-check "the engine's line after the punishment is in the summary facts" \
-    [expr {[string first "the engine's line after the punishment runs" $mf] >= 0}] $mf
+check "the punishment according to the engine is in the summary facts" \
+    [expr {[string first "the punishment according to the engine runs" $mf] >= 0}] $mf
 check "and no fact calls it the line the game played" \
     [expr {[string first "the line after the move played" $mf] < 0}] $mf
+# A mate is named only when the engine's own line ends in one: the punishment facts
+# carry no threat of their own, measured off the board.
+check "no punishment fact claims a mate the engine's line does not show" \
+    [expr {[string first "threatens mate" $mf] < 0}] $mf
 check "and the mate it ends in is a fact the summary can state" \
     [expr {[string first "and it ends in checkmate" $mf] >= 0}] $mf
 
