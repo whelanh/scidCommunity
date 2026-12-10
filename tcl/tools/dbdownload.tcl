@@ -55,7 +55,15 @@ proc ::dbdownload::importAjedrez {kind} {
     for {set n 0} {$n <= $ajedrezMaxUpdate} {incr n} {
       set url [format "%s/AJ-%s-PGN-%03d.7z" $ajedrezStore $kind $n]
       set size [::dbdownload::remoteSize $url]
-      if {$size < 0} { break }
+      if {$size == -1} { break }
+      if {$size < 0} {
+        # A timeout or server error is not the end of the series: importing
+        # only the updates found so far would silently leave games out.
+        unbusyCursor .
+        tk_messageBox -icon error -type ok -title $title \
+          -message [format [tr DbDlFailed] [file tail $url] [tr DbDlUnreachable]]
+        return
+      }
       lappend urls $url
       incr total $size
     }
@@ -366,6 +374,7 @@ proc ::dbdownload::showBase {base fName} {
   ::recentFiles::add $fName
   ::windows::gamelist::Open $::curr_db
   ::notify::DatabaseChanged
+  ::notify::GameChanged
 }
 
 ################################################################################
@@ -453,13 +462,14 @@ proc ::dbdownload::mb {bytes} {
 # Downloading
 ################################################################################
 
-# The size of the file at url in bytes, 0 if the server does not say, or -1
-# if there is no such file.
+# The size of the file at url in bytes, 0 if the server does not say, -1 if
+# there is no such file (HTTP 403/404/410), or -2 if the check itself failed
+# (timeout, network or server error).
 proc ::dbdownload::remoteSize {url} {
   set curl [auto_execok curl]
   if {$curl ne ""} {
     if {[catch {exec {*}$curl -sSfIL --max-time 30 $url} head]} {
-      return -1
+      return [expr {[regexp {returned error: (403|404|410)} $head] ? -1 : -2}]
     }
   } else {
     if {[catch {
@@ -471,8 +481,11 @@ proc ::dbdownload::remoteSize {url} {
       set head ""
       foreach {k v} [::http::meta $token] { append head "$k: $v\n" }
       ::http::cleanup $token
-    }] || $code != 200} {
-      return -1
+    }]} {
+      return -2
+    }
+    if {$code != 200} {
+      return [expr {$code in {403 404 410} ? -1 : -2}]
     }
   }
   set size 0

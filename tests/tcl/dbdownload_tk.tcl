@@ -148,6 +148,23 @@ set picked [file join $dl "Lumbras GigaBase.si5"]
 ::dbdownload::installNative $picked $target 0 T
 checkEq "a database the user picked is opened where it is" [lindex $::opened end] $picked
 
+puts "\na failed size check is not the end of the update series"
+if {$sh ne ""} {
+    set bin [file join $work bin]
+    file mkdir $bin
+    set fh [open [file join $bin curl] w]
+    puts $fh "#!/bin/sh\necho \"curl: (22) The requested URL returned error: \$FAKE_CODE\" >&2\nexit 22"
+    close $fh
+    file attributes [file join $bin curl] -permissions 0755
+    set oldPath $::env(PATH)
+    set ::env(PATH) "$bin:$oldPath"
+    set ::env(FAKE_CODE) 404
+    checkEq "a 404 means there is no such file" [::dbdownload::remoteSize http://x/a.7z] -1
+    set ::env(FAKE_CODE) 503
+    checkEq "a server error is a failure, not a missing file" [::dbdownload::remoteSize http://x/a.7z] -2
+    set ::env(PATH) $oldPath
+}
+
 file delete -force $work
 puts ""
 puts "$checks checks, $fails failures"
