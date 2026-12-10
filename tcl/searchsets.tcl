@@ -51,7 +51,7 @@ proc ::searchsets::SamePath {a b} {
 #   from here on: it releases them when it closes, and nothing else may. `paths`
 #   is the selection the search ran over, for naming it; `parent` is the set it
 #   refines, or ""; `step` is the operation that produced it. Returns the id.
-proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
+proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}} {
     variable sets
     variable next
     incr next
@@ -87,7 +87,15 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
             set op ""
             set inherits 0
         } else {
-            if {[dict exists $prec stack]} { set stack [dict get $prec stack] }
+            # What the parent is showing. A view walked back shows the steps up to
+            # the leaf it walks to, and the search that made this child ran against
+            # exactly that - so the chain the child carries is the one its numbers
+            # came from, not the steps the parent has walked past.
+            if {[llength [info commands ::searchsets::Chain]]} {
+                set stack [::searchsets::Chain $parent]
+            } elseif {[dict exists $prec stack]} {
+                set stack [dict get $prec stack]
+            }
         }
         if {$inherits && [dict exists $prec levels]} {
             # The levels are the parent's filters. This set reads them to rewind
@@ -97,7 +105,14 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
             # the set named in the entry - and ::searchsets::Close copies the ones
             # whose owner goes.
             set levels [dict create]
+            # Only the databases this set holds a source in: a database the parent
+            # reached but this child never did has no place in its chain, and a
+            # level entry for it would be released here under a slot that may by
+            # then belong to another database.
+            set mineBases {}
+            foreach src $sources { lappend mineBases [lindex $src 0] }
             foreach {base entries} [dict get $prec levels] {
+                if {[lsearch -exact $mineBases $base] < 0} { continue }
                 set out {}
                 foreach entry $entries {
                     if {[lindex $entry 0] eq "own"} {
@@ -137,11 +152,19 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
                         sc_filter copy $base $seed $from
                     }
                 }
+                # The parent's result belongs at the index of its last applied
+                # leaf - not after its checkpoints. Appending it left the copy one
+                # place too far along, so dropping the step that followed read it
+                # as if it were that step's result.
+                set leaf [expr {[llength [info commands ::stack::Count]] ?
+                    [::stack::Count $stack] : [llength $stack]}]
+                set out [lrange $mine 0 [expr {$leaf - 1}]]
                 if {$seed ne ""} {
-                    dict set levels $base [concat $mine [list [list own $seed]]]
+                    lappend out [list own $seed]
                 } else {
-                    dict set levels $base [concat $mine [list [list set $parent]]]
+                    lappend out [list set $parent]
                 }
+                dict set levels $base $out
             } else {
                 dict set levels $base $mine
             }
@@ -156,7 +179,20 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
     foreach src $sources {
         lassign $src base
         if {![dict exists $levels $base]} {
-            dict set levels $base [list [list db dbfilter]]
+            # Level 0 is what the first step is computed over. A view that starts
+            # a chain had each database searched over the filter the reader left in
+            # it, and that filter is the ground: recorded here, so a re-run of the
+            # first step searches what the view was made from rather than whatever
+            # the database holds by then.
+            set ground ""
+            if {[dict exists $grounds $base]} {
+                set ground [dict get $grounds $base]
+            }
+            if {$ground ne ""} {
+                dict set levels $base [list [list own $ground]]
+            } else {
+                dict set levels $base [list [list db dbfilter]]
+            }
         }
     }
 

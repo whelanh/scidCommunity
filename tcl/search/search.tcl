@@ -497,10 +497,28 @@ proc ::search::runAll_ {w optionsCmd args} {
       # and an error out of the loop (a raising copy, a raising notification)
       # must not leave those filters with no owner.
       set kept {}
+      set grounds {}
       set created 0
       set newSet ""
       try {
         set skipped [::search::eachDatabase_ $w $databases db {
+          # A view that starts a chain remembers what each database held when it
+          # was searched: that filter is the ground the first step re-runs from,
+          # and by the time a replay needs it the database may hold something
+          # else. It is copied here, before the search writes its result into the
+          # slot, and the set owns the copy.
+          set ground ""
+          if {$setId eq ""} {
+            if {![catch {
+              set ground [sc_filter new $db]
+              sc_filter copy $db $ground dbfilter
+            }]} {
+              lappend grounds [list $db $ground]
+            } else {
+              catch { sc_filter release $db $ground }
+              set ground ""
+            }
+          }
           set src [::search::srcFilter_ $w $db]
           if {$src eq ""} { continue }
           lassign [::search::search_one_ $w $db $src $op \
@@ -530,12 +548,17 @@ proc ::search::runAll_ {w optionsCmd args} {
           catch { set paths [dict get $::search::target_($w) paths] }
           # The operation is recorded with the set: it is what lets a database
           # added to the set later be brought to the same result.
+          set gdict [dict create]
+          foreach g $grounds { dict set gdict [lindex $g 0] [lindex $g 1] }
           set newSet [::searchsets::Create $kept $paths $setId \
-              [list $op $options $ignore_color_hack $invert $o(-nativeOp)]]
+              [list $op $options $ignore_color_hack $invert $o(-nativeOp)] $gdict]
           set created 1
         }
       } finally {
         if {!$created} {
+          foreach g $grounds {
+            catch { sc_filter release [lindex $g 0] [lindex $g 1] }
+          }
           foreach src $kept {
             catch { sc_filter release [lindex $src 0] [lindex $src 1] }
           }

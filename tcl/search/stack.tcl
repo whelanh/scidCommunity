@@ -88,7 +88,27 @@ proc ::stack::Members {node} { return [lindex $node 1] }
 #   A step is {filter-op options hack invert native}, which is the shape a
 #   search records, so a removal replays like any other step.
 proc ::stack::RemoveStep {games} {
-    return [::stack::Step "and" [list "and" [list remove $games] {} 0 {}] 0]
+    set out {}
+    foreach game $games {
+        lassign $game gb gnum
+        lappend out [list [::stack::DbKey $gb] $gnum]
+    }
+    return [::stack::Step "and" [list "and" [list remove $out] {} 0 {}] 0]
+}
+
+# ::stack::DbKey base
+#   What a removal names a database by. A slot is reused the moment a database
+#   closes, so a removal that named the slot would take games out of whichever
+#   database was opened there next; and a removal is not tied to the view it was
+#   made in, because it can name games in several databases at once. The path is
+#   what the database is: an entry for a database that is not open now is simply
+#   not applied, and applies again if that database is opened in the view.
+proc ::stack::DbKey {base} {
+    set path ""
+    catch { set path [::dbselect::PathOf $base] }
+    if {$path ne ""} { return [string tolower $path] }
+    catch { set path [::file::BaseName $base] }
+    return [string tolower $path]
 }
 
 # ::stack::IsRemove node
@@ -459,8 +479,13 @@ proc ::stack::NegateNodes {nodes {top 0}} {
     set i 0
     foreach node $nodes {
         if {[::stack::IsGroup $node]} {
+            # A bracket that starts the chain is where the chain starts: its
+            # first member is the head, and the head carries no operator to turn
+            # over. Swapping it would write an OR that the head cannot hold, and
+            # the next edit would quietly erase it.
             lappend out [::stack::Group \
-                [::stack::NegateNodes [::stack::Members $node] 0]]
+                [::stack::NegateNodes [::stack::Members $node] \
+                    [expr {$top && $i == 0}]]]
         } elseif {[::stack::IsRemove $node]} {
             lappend out $node
         } else {
@@ -887,9 +912,10 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
             # called, because there is nothing to search for.
             set dest [sc_filter new $base]
             sc_filter copy $base $dest $running
+            set key [::stack::DbKey $base]
             foreach game [::stack::RemovedGames $node] {
                 lassign $game gb gnum
-                if {$gb == $base} {
+                if {$gb eq $key} {
                     catch { sc_filter remove $base $dest $gnum }
                 }
             }
@@ -941,8 +967,14 @@ proc ::stack::copyFilter {base filter} {
 #   of the first step to run (1 for the whole chain). Returns {filter levels}:
 #   the chain's result, owned by the caller, and the level entries for the whole
 #   chain. The levels of the steps being replaced are released here.
-proc ::stack::Eval {setId base {start 1} {w ""}} {
-    set stack [::searchsets::Chain $setId]
+proc ::stack::Eval {setId base {start 1} {w ""} {chain ""}} {
+    # The chain to evaluate: the one the set holds, cut at its cursor, unless the
+    # caller is applying an edit it has not written yet.
+    if {$chain eq ""} {
+        set stack [::searchsets::Chain $setId]
+    } else {
+        set stack $chain
+    }
     set total [::stack::Count $stack]
     if {$total < 1} {
         set filter [sc_filter new $base]
@@ -971,12 +1003,17 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
         if {$running eq ""} { set start 1; set seed 0 }
     }
     # Entries 0 .. start-1 stay: the content and every step before the one
-    # being changed. Any later one is a filter this set owns, and goes.
+    # being changed. The ones being replaced stay in the set until the whole
+    # replay has finished: an action that is stopped changes nothing, so
+    # nothing it was going to replace may be released while it can still be
+    # abandoned.
     set levels [lrange $old 0 [expr {$start - 1}]]
-    foreach entry [lrange $old $start end] {
-        if {[::stack::OwnsLevel $entry]} {
-            catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
-        }
+    # Level 0 is the ground the chain starts from. A chain re-run from its first
+    # step starts from the filter the view was made over - not from the database's
+    # current filter, which is what the replay used to guess and what a later
+    # search may have moved.
+    if {$start == 1 && ![llength $levels] && [llength $old]} {
+        set levels [list [lindex $old 0]]
     }
 
     set ::stack::st(leaf) 0
@@ -986,12 +1023,24 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
     set ::stack::st(levels) $levels
 
     if {$seed <= 0} {
-        set running [sc_filter new $base]
-        # The chain starts from the whole database. `dbfilter` is whatever the
-        # last search left in that slot, and a step replayed on top of its own
-        # result is not the step's meaning: an inverted one ANDs its complement
-        # onto itself and finds nothing.
-        sc_filter reset $base $running full
+        set running ""
+        if {[llength $levels]} {
+            set entry [lindex $levels 0]
+            # `{db dbfilter}` is the older marker for "the database itself": a set
+            # made before any ground was recorded. Anything else names a filter,
+            # and that filter is what the first step is computed over.
+            if {[lindex $entry 0] ne "db"} {
+                catch { set running [::stack::DetachLevel $base $entry] }
+            }
+        }
+        if {$running eq ""} {
+            set running [sc_filter new $base]
+            # The chain starts from the whole database. `dbfilter` is whatever the
+            # last search left in that slot, and a step replayed on top of its own
+            # result is not the step's meaning: an inverted one ANDs its complement
+            # onto itself and finds nothing.
+            sc_filter reset $base $running full
+        }
     }
 
     set ok 0
@@ -1006,13 +1055,10 @@ proc ::stack::Eval {setId base {start 1} {w ""}} {
                     catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
                 }
             }
-            # The levels from here on were released above: the set keeps the
-            # prefix it still holds, and a chain replayed from the start keeps a
-            # base level to start from, rather than entries naming freed filters.
-            set kept [lrange $old 0 [expr {$start - 1}]]
-            if {![llength $kept]} { set kept [list [list db dbfilter]] }
-            set ::stack::st(levels) $kept
-            catch { ::searchsets::SetLevels $setId $base $kept }
+            # What this replay created is released; what the set already held
+            # is untouched, because the set is not written until the replay has
+            # finished.
+            set ::stack::st(levels) [lrange $old 0 [expr {$start - 1}]]
         }
     }
     return [list $filter $::stack::st(levels)]
@@ -1047,7 +1093,18 @@ proc ::stack::ReplayStart {setId newStack} {
     }
     set first [::stack::ChangedLeaf $oldStack $newStack]
     if {$first < 1 || $first > $newTotal} { set first 1 }
-    return $first
+    # A bracket is evaluated as one thing: changing a member changes what the
+    # bracket hands back, so the replay starts at the first member of the bracket
+    # that holds the change - the outermost one - and not at the changed step. A
+    # replay that started inside would keep the bracket's cached left input and
+    # join it with the part it did not re-run.
+    set outer $first
+    while {1} {
+        lassign [::stack::LeafOwner $newStack $outer] oi ofirst
+        if {$ofirst eq "" || $ofirst >= $outer} { break }
+        set outer $ofirst
+    }
+    return $outer
 }
 
 # ::stack::ApplyEdits setId newStack ?start? ?store?
@@ -1065,20 +1122,33 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
     if {$start == 0} { return 0 }
     if {[::searchsets::Get $setId] eq ""} { return 0 }
 
+    # A walk stops on the step it names, and the level that step left is its
+    # result only when the step ends an element. Inside a bracket the level a
+    # member left is that member alone, not the bracket joined with what came
+    # before it - so a cut inside a bracket re-runs that bracket, from its first
+    # member, rather than reading the member's checkpoint as the result.
+    set newTotal [::stack::Count $newStack]
+    if {$start > $newTotal} {
+        set seen 0
+        foreach node [::searchsets::Stack $setId] {
+            set n [expr {[::stack::IsGroup $node] ?
+                [::stack::Count [::stack::Members $node]] : 1}]
+            if {$seen + $n > $newTotal} {
+                set start [expr {$seen + 1}]
+                break
+            }
+            incr seen $n
+        }
+    }
     set bases [::searchsets::Bases $setId]
     set newTotal [::stack::Count $newStack]
-    # The set carries the edit from here on: the replay reads it from there,
-    # and a Stop leaves the chain the reader asked for with the databases it
-    # managed to bring to it. A walk replays a chain it is only showing, so it
-    # writes nothing back - and an edit is the end of walking.
-    set wasStack ""
-    if {$store} {
-        set wasStack [::searchsets::Stack $setId]
-        ::searchsets::SetStack $setId $newStack
-        ::searchsets::SetCursor $setId ""
-    }
+    # What the set holds now, for every database: the edit is worked out beside
+    # it and only written when the whole set has been brought to it.
+    set oldLevels [dict create]
+    foreach base $bases { dict set oldLevels $base [::searchsets::Levels $setId $base] }
 
     set newSources {}
+    set newLevels [dict create]
     set w ""
     set replayed [expr {$start <= $newTotal}]
     if {$replayed} {
@@ -1096,9 +1166,14 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
                             [::file::BaseName $base]]
                     }
                 }
-                set filter [::stack::Run $setId $base $start $w]
+                # Eval writes nothing: it hands back the result and the levels
+                # it made, and the set keeps what it had until all of them are
+                # in hand.
+                lassign [::stack::Eval $setId $base $start $w $newStack] \
+                    filter levels
+                dict set newLevels $base $levels
             } else {
-                set levels [::searchsets::Levels $setId $base]
+                set levels [dict get $oldLevels $base]
                 set filter ""
                 if {$newTotal > 0} {
                     set filter [::stack::DetachLevel $base \
@@ -1115,51 +1190,36 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
                     set w .progressWin
                     set ::search::barWidget_($w) $w.f.c
                     set ::search::barWidth_($w) 401
-                    set filter [::stack::Run $setId $base 1 $w]
+                    lassign [::stack::Eval $setId $base 1 $w $newStack] \
+                        filter levels
                     closeProgressWindow
                     catch { unset ::search::barWidget_($w) }
                     catch { unset ::search::barWidth_($w) }
                 } else {
-                    foreach entry [lrange $levels [expr {$newTotal + 1}] end] {
-                        if {[::stack::OwnsLevel $entry]} {
-                            catch { ::searchsets::ReleaseLevel $setId $base \
-                                [lindex $entry 1] }
-                        }
-                    }
                     # A set with no steps keeps no levels: level 0 was the
                     # result of a step that is no longer in the chain.
                     if {$newTotal > 0} {
-                        ::searchsets::SetLevels $setId $base \
-                            [lrange $levels 0 $newTotal]
+                        set levels [lrange $levels 0 $newTotal]
                     } else {
-                        ::searchsets::SetLevels $setId $base {}
+                        set levels {}
                     }
                 }
+                dict set newLevels $base $levels
             }
             lappend newSources [list $base $filter]
         }
     } on error {msg opts} {
-        if {[dict get $opts -errorcode] eq $::ERROR::UserCancel} {
-            # A Stop is not a failure: the databases that finished keep the
-            # chain the reader asked for, and the ones that never got there
-            # keep what they showed before.
-            set done {}
-            foreach src $newSources { lappend done [lindex $src 0] }
-            foreach src [::searchsets::Sources $setId] {
-                if {[lsearch -exact $done [lindex $src 0]] < 0} {
-                    lappend newSources $src
+        # A stopped or failed walk changes nothing. What it made is released and
+        # the set keeps its chain, its levels and its sources, so the view still
+        # says what it said before the reader asked for the change.
+        foreach src $newSources {
+            catch { sc_filter release [lindex $src 0] [lindex $src 1] }
+        }
+        foreach base [dict keys $newLevels] {
+            foreach entry [lrange [dict get $newLevels $base] $start end] {
+                if {[::stack::OwnsLevel $entry]} {
+                    catch { sc_filter release $base [lindex $entry 1] }
                 }
-            }
-            catch { ::searchsets::SetSources $setId $newSources }
-        } else {
-            foreach src $newSources {
-                catch { sc_filter release [lindex $src 0] [lindex $src 1] }
-            }
-            # Nothing was replayed, so the view still holds what the chain it
-            # had produced: the chain goes back with it, and only a Stop leaves
-            # the reader's edit in place.
-            if {$store && $wasStack ne ""} {
-                catch { ::searchsets::SetStack $setId $wasStack }
             }
         }
         if {$w ne ""} {
@@ -1173,6 +1233,23 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
         catch { unset ::search::barWidget_($w) }
         catch { unset ::search::barWidth_($w) }
         closeProgressWindow
+    }
+    # One publish, in this order: the chain the view carries, then each
+    # database's levels, then the sources the view shows. Nothing above this
+    # line may leave a half-applied edit behind.
+    if {$store} {
+        ::searchsets::SetStack $setId $newStack
+        ::searchsets::SetCursor $setId ""
+    }
+    foreach base $bases {
+        ::searchsets::SetLevels $setId $base [dict get $newLevels $base]
+        # Released after the new levels are in place, so a set that borrowed one
+        # of them is given its own copy instead of an entry naming a freed one.
+        foreach entry [lrange [dict get $oldLevels $base] $start end] {
+            if {[::stack::OwnsLevel $entry]} {
+                catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
+            }
+        }
     }
     ::searchsets::SetSources $setId $newSources
     return $start

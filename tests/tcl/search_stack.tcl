@@ -172,15 +172,15 @@ check "and the step that was between them follows the group" \
 check "the group has a path in the chain" [lindex $apart 2] {0}
 
 puts "\n== a replay that starts inside a group matches a full one =="
-# The group is evaluated as a unit, so a member that changes is re-run from the
-# level before the whole bracket - not from the level the step above it left,
+# The group is evaluated as a unit, so a member that changes re-runs the whole
+# bracket from its first member - not from the level the step above it left,
 # which is a level inside the bracket.
 set gchain [list [::stack::Group [list [stepNode "" $SA] [stepNode and $SC]]]]
 set gs [makeSet $db $gchain]
 check "the grouped chain holds what A and C hold in common" [countOf $gs] 0
 set gflip [list [::stack::Group [list [stepNode "" $SA] [stepNode or $SC]]]]
 set gstart [::stack::ReplayStart $gs $gflip]
-check "the replay of a member starts at that member" $gstart 2
+check "the replay of a member starts at the bracket's first member" $gstart 1
 ::stack::ApplyEdits $gs $gflip
 set gfull [makeSet $db $gflip]
 check "the replay from inside the group matches a replay of the whole chain" \
@@ -677,6 +677,142 @@ check "and a group left with one member is that member" \
     [::stack::IsStep [lindex $part 0]] 1
 check "the cut past the group is the whole group and what follows" \
     [expr {[llength [::stack::Truncate $grp 3]] == 2}] 1
+
+puts "\n== the first step re-runs over the ground the view was made from =="
+# A view made by a search over a narrowed database remembers the filter the
+# search read. Editing the first step must search that again, not whatever the
+# database's filter holds by the time the edit is applied.
+sc_filter reset $db dbfilter full
+sc_filter search $db dbfilter {*}$SA -filter and
+set gA [sc_filter new $db]
+sc_filter copy $db $gA dbfilter
+set gRes [sc_filter new $db]
+sc_filter copy $db $gRes $gA
+sc_filter search $db $gRes {*}$SB -filter and
+set gdict [dict create $db $gA]
+set gs [::searchsets::Create [list [list $db $gRes]] {} "" \
+    [list and {moves {Bc4} wb 0} {} 0 0] $gdict]
+# The view has no level for its own step yet: the search already made that result
+# and it is the view's source. What it has is the ground the step runs from.
+check "the ground is the filter the view was made over" \
+    [expr {[llength [::searchsets::Levels $gs $db]] == 1 &&
+           [lindex [::searchsets::Levels $gs $db] 0 0] eq "own"}] 1
+check "and the view holds what that search found" [countOf $gs] 1
+# The database's filter moves on, as it does when the reader searches again.
+sc_filter reset $db dbfilter full
+resetSearches
+::stack::ApplyEdits $gs [stackOf $gs] 1
+check "re-running the first step still starts from the ground" [countOf $gs] 1
+::searchsets::Close $gs
+sc_filter reset $db dbfilter full
+
+puts "\n== a stopped walk changes nothing =="
+# The walk is one transaction over every database: a Stop in the middle leaves
+# the chain, the levels and the sources exactly as they were.
+set sw [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+set beforeChain [stackOf $sw]
+set beforeLevels [::searchsets::Levels $sw $db]
+set beforeSources [::searchsets::Sources $sw]
+set stopped 0
+rename ::search::search_one_ ::search::search_one_stop
+proc ::search::search_one_ {args} {
+    if {$::stopping} { error "stopped by the reader" "" $::ERROR::UserCancel }
+    return [::search::search_one_stop {*}$args]
+}
+set ::stopping 1
+set rc [catch {::stack::ApplyEdits $sw [list [stepNode "" $SC]] 1} msg opts]
+set ::stopping 0
+rename ::search::search_one_ {}
+rename ::search::search_one_stop ::search::search_one_
+check "the stop is reported as a stop" \
+    [expr {$rc && [dict get $opts -errorcode] eq $::ERROR::UserCancel}] 1
+check "the chain is the one it had" [stackOf $sw] $beforeChain
+check "the levels are the ones it had" [::searchsets::Levels $sw $db] $beforeLevels
+check "and so are the sources" [::searchsets::Sources $sw] $beforeSources
+set stopped 1
+check "the view still holds what it held" [countOf $sw] 1
+::searchsets::Close $sw
+
+puts "\n== a removal names its database as well as its games =="
+# A slot is reused the moment a database closes. A removal that names only the
+# slot can take games out of whichever database is opened there next.
+set rPath ""
+catch { set rPath [::dbselect::PathOf $db] }
+set rStep [::stack::RemoveStep [list [list $db 3]]]
+check "the removal names one game" [llength [::stack::RemovedGames $rStep]] 1
+check "and the database it is in, by path" \
+    [lindex [lindex [::stack::RemovedGames $rStep] 0] 0] $rPath
+check "not by the slot it was open in" \
+    [expr {[lindex [lindex [::stack::RemovedGames $rStep] 0] 0] ne "$db"}] 1
+
+puts "\n== Negate leaves the head alone, even when it is a bracket =="
+# The head carries no operator. Negating a bracket that starts the chain must
+# not turn its join over - the head has no join, and an OR written there is an
+# operator the head cannot hold.
+set headGrp [list [::stack::Group [list [stepNode "" $SA] [stepNode or $SB]]]]
+set negHead [::stack::Negate $headGrp]
+set headMember [lindex [::stack::Members [lindex $negHead 0]] 0]
+check "the head member keeps the operator it had" [::stack::Op $headMember] ""
+check "and it is inverted" [::stack::Inverted $headMember] 1
+set negTwice [::stack::Negate [::stack::Negate $headGrp]]
+check "negating twice gives the chain back" [::stack::Expr $negTwice] \
+    [::stack::Expr $headGrp]
+
+puts "\n== a fork copies the chain the parent is showing =="
+# A parent walked back shows fewer steps than it holds. The search that makes the
+# child ran against what the parent showed, so that is the chain the child gets.
+set fParent [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+::searchsets::SetCursor $fParent 1
+set fChild [::searchsets::Create [list [list $db [lindex [::searchsets::Sources $fParent] 0 1]]] \
+    {} $fParent [list and {moves {d4} wb 0} {} 0 0]]
+check "the child carries the steps the parent shows, and its own" \
+    [::stack::Count [stackOf $fChild]] 2
+check "not the ones the parent has walked past" \
+    [stackOf $fChild] [concat [::searchsets::Chain $fParent] \
+        [list [lindex [stackOf $fChild] end]]]
+::searchsets::Close $fChild
+::searchsets::Close $fParent
+
+puts "\n== a walk into a bracket shows the bracket joined with what came before =="
+# The checkpoint a step inside a bracket leaves is that step alone. Stopping the
+# walk on it must show the bracket's first member joined with the chain above it,
+# not the member by itself.
+set wA [stepNode "" $SC]
+set wGrp [::stack::Group [list [stepNode "" $SB] [stepNode or $SA]]]
+set ws [makeSet $db [list $wA $wGrp]]
+check "A and (B or C) holds nothing in this fixture" [countOf $ws] 0
+::searchsets::SetCursor $ws 2
+resetSearches
+::stack::ApplyEdits $ws [::searchsets::Chain $ws] 3 0
+check "the walk to B is A and B, which holds nothing" [countOf $ws] 0
+::searchsets::Close $ws
+
+puts "\n== a bracket re-runs whole when one of its members changes =="
+# The bracket is one unit of evaluation: editing a step inside it re-runs every
+# member of the bracket it is in, from the bracket's first member. A replay that
+# started at the edited step would keep the bracketed left input it did not
+# recompute and join it with the new value.
+set innerG [::stack::Group [list [stepNode or $SC] [stepNode and $SA]]]
+set outerG [::stack::Group [list [stepNode "" $SB] $innerG]]
+set bs [makeSet $db [list [stepNode "" $SA] $outerG]]
+set bsWant [countOf $bs]
+# The edit is taken from the chain the set holds, so the only thing that differs
+# is the step inside the inner bracket.
+set bsStored [stackOf $bs]
+set bsOuter [lindex $bsStored 1]
+set bsInner [lindex [::stack::Members $bsOuter] 1]
+set bsNewInner [::stack::Group [list [lindex [::stack::Members $bsInner] 0] \
+    [stepNode and $SB]]]
+set bsEdit [list [lindex $bsStored 0] \
+    [::stack::Group [list [lindex [::stack::Members $bsOuter] 0] $bsNewInner]]]
+resetSearches
+# No start is given: where the replay begins is what this is about.
+::stack::ApplyEdits $bs $bsEdit
+check "the whole bracket ran again" [llength [searchedSteps]] 3
+set fresh [makeSet $db $bsEdit]
+check "and it reads the same as a chain built that way" [countOf $bs] [countOf $fresh]
+::searchsets::Close $fresh
+::searchsets::Close $bs
 
 puts "\n$::checks checks, 0 failures"
 exit 0

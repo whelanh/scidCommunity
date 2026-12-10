@@ -283,13 +283,26 @@ checkEq "a set that did not use it is untouched" [::searchsets::Bases $keep] 4
 checkEq "the set with no databases left is gone" [::searchsets::List] {}
 checkEq "and nothing was released for a database that closed" $::released {}
 
+# A parent with two steps in its chain: the child keeps the levels below its
+# own step as refs, and only the one at the leaf it starts from is copied.
+proc refineParent {src level1 level2} {
+    set id [::searchsets::Create [list [list 1 $src]] {} "" \
+        [list "" {moves {e4} wb 0} {} 0 0]]
+    # A chain node, as the stack module writes one: the searchsets harness runs
+    # without the stack module loaded, so the shape is spelled out here.
+    ::searchsets::SetStack $id [concat [::searchsets::Stack $id] \
+        [list [list s and [list and {moves {d4} wb 0} {} 0 0] 0]]]
+    ::searchsets::SetLevels $id 1 [list [list db dbfilter] [list own $level1] \
+        [list own $level2]]
+    return $id
+}
+
 puts "\n== a set that refines another does not own its levels =="
 # The levels a refine inherits are the parent's filters. If the child held them
 # as its own it would release them when it closed, and the parent would be left
 # rewinding to a filter that no longer exists - or to a slot the pool had handed
 # to another database.
-set pset [::searchsets::Create [list [list 1 f40]]]
-::searchsets::SetLevels $pset 1 [list [list db dbfilter] [list own f41]]
+set pset [refineParent f40 f41 f42A]
 set cset [::searchsets::Create [list [list 1 f42]] {} $pset \
     [list and {moves {e4} wb 0} {} 0 0]]
 checkEq "the child reads the parent's level" \
@@ -299,14 +312,13 @@ set ::released {}
 check "the child does not release the parent's level filter" \
     [expr {[lsearch -exact $::released [list 1 f41]] < 0}] 1
 ::searchsets::Close $pset
-check "the parent releases it, once" \
-    [expr {[llength [lsearch -all -exact $::released [list 1 f41]]] == 1}] 1
+checkEq "the parent releases it, once" \
+    [llength [lsearch -all -exact $::released [list 1 f41]]] 1
 
 puts "\n== a set that closes hands its inherited levels on as copies =="
 # And when the parent goes first, the child must still be able to rewind: the
 # level it read from the parent is copied into the child's own record.
-set p2set [::searchsets::Create [list [list 1 f50]]]
-::searchsets::SetLevels $p2set 1 [list [list db dbfilter] [list own f51]]
+set p2set [refineParent f50 f51 f52A]
 set c2set [::searchsets::Create [list [list 1 f52]] {} $p2set \
     [list and {moves {e4} wb 0} {} 0 0]]
 set ::released {}
