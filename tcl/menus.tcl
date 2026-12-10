@@ -251,7 +251,7 @@ $m add checkbutton -label WindowsComment -var ::windows::commenteditor::isOpen -
 # switches to constantly.
 $m add command -label ReviewProgressTitle -command ::reviewprogress::ui::open
 $m add checkbutton -label WindowsPGN -variable pgnWin -command ::pgn::OpenClose  -accelerator "Ctrl+P"
-$m add checkbutton -label OptionsWindowsShowGameInfo -variable showGameInfo -command ::toggleGameInfo
+$m add checkbutton -label OptionsWindowsShowGameInfo -variable showGameInfo -command {::toggleGameInfo; ::resizeMainBoard}
 $m add separator
 $m add command -label WindowsGList -command ::windows::gamelist::Open  -accelerator "Ctrl+L"
 # One list over the databases the last search used: the selection the selector
