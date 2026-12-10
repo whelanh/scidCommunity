@@ -252,6 +252,9 @@ menuText b ToolsImportOne "একটি PGN গেম আমদানি কর�
 menuText b ToolsImportFile "PGN ফাইল থেকে গেম ইম্পোর্ট করুন..." 7 {PGN ফাইল(গুলি) থেকে গেম ইম্পোর্ট করুন}
 menuText b ToolsImportExportFolder "ডাটাবেসের একটি ফোল্ডার আমদানি/রপ্তানি..." 0 \
   {একটি ফোল্ডারের প্রতিটি PGN এবং ChessBase ফাইলকে একটি Scid ডাটাবেসে পরিণত করুন, অথবা প্রতিটি Scid ডাটাবেসকে একটি ChessBase এ পরিণত করুন}
+menuText b DbImportLumbra "লুম্ব্রা গিগাবেস আমদানি করুন" 7 {Lumbra এর গিগাবেসকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে আমদানি করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
+menuText b DbImportAjedrezCorr "Ajedrez করেসপন্ডেন্স আমদানি করুন" 8 {Ajedrez ডেটা চিঠিপত্র গেমগুলিকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে ডাউনলোড করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
+menuText b DbImportAjedrezOTB "Ajedrez OTB আমদানি করুন" 16 {Ajedrez ডেটা ওভার-দ্য-বোর্ড গেমগুলিকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে ডাউনলোড করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
 menuText b FileImportRTF "RTF গেম আমদানি করুন..." 0 \
   {scidCommunity দ্বারা তৈরি একটি RTF ফাইল থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsStartEngine1 "স্টার্ট ইঞ্জিন ১" 13  {স্টার্ট ইঞ্জিন ১}
@@ -889,6 +892,36 @@ translate b StartPos {অবস্থান শুরু করুন}
 translate b Total {মোট}
 translate b readonly {শুধুমাত্র পড়ার জন্য}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate b DbDlBusy {একটি গেম সংগ্রহ ইতিমধ্যেই আমদানি করা হচ্ছে৷ এটি শেষ করার জন্য অপেক্ষা করুন.}
+translate b DbDlTarget {গেমগুলি এতে রাখুন:}
+translate b DbDlNewBase {একটি নতুন ডাটাবেস}
+translate b DbDlNoDuplicates {একটি খোলা ডাটাবেসে ইতিমধ্যেই রয়েছে এমন গেমগুলি (একই প্লেয়ার, তারিখ, ফলাফল এবং চালনা) বাদ দেওয়া হয়েছে, তাই পরে আবার আমদানি করলে শুধুমাত্র নতুন গেমগুলি যোগ করা হবে৷}
+translate b DbDlNewBaseTitle {নতুন ডাটাবেসের নাম দিন}
+translate b DbDlBaseOpen {ডাটাবেস %s খোলা আছে। এটি বন্ধ করুন, অথবা অন্য নাম চয়ন করুন।}
+translate b DbDlConfirm {%d ফাইল, %s সব মিলিয়ে ডাউনলোড করা হবে এবং আনপ্যাক করা হবে। আনপ্যাক করা, গেমগুলি আমদানি করার সময় অনেকগুণ বেশি ফ্রি ডিস্ক স্পেস প্রয়োজন। চালিয়ে যান?}
+translate b DbDlDownloading {ডাউনলোড হচ্ছে %s: %s এর %s}
+translate b DbDlDownloadingNoSize {ডাউনলোড হচ্ছে %s: %s}
+translate b DbDlUnpacking {আনপ্যাক করা হচ্ছে %s...}
+translate b DbDlFailed {%s ডাউনলোড করা যায়নি:
+%s}
+translate b DbDlUnreachable {সার্ভারে পৌঁছানো যায়নি, বা এটিতে আর ফাইল নেই৷}
+translate b DbDlIncomplete {পুরো ফাইলটি আসার আগেই ডাউনলোড বন্ধ হয়ে গেছে।}
+translate b DbDlNoDownloader {ডাউনলোড করার প্রয়োজন curl, অথবা Tcl tls প্যাকেজ।}
+translate b DbDlNo7z {একটি .7z ফাইল আনপ্যাক করার জন্য 7-Zip (7zz, 7z বা 7za) বা bsdtar প্রয়োজন। তাদের মধ্যে একটি ইনস্টল করুন, অথবা ফাইলটি নিজেই আনপ্যাক করুন এবং এর ভিতরে .pgn বা .si5 ফাইলটি চয়ন করুন৷}
+translate b DbDlUnpackFailed {%s আনপ্যাক করা যায়নি:
+%s}
+translate b DbDlNoGames {%s-এ কোনো PGN ফাইল বা Scid ডাটাবেস পাওয়া যায়নি।}
+translate b DbDlNeedPgn {এই ফাইলটি একটি Scid ডাটাবেস, যা শুধুমাত্র একটি নতুন ডাটাবেস হতে পারে। একটি খোলা ডাটাবেসে গেম যোগ করতে, পরিবর্তে PGN ফাইলগুলির একটি ডাউনলোড করুন।}
+translate b DbDlExists {%s ইতিমধ্যেই বিদ্যমান। নতুন ডাটাবেসের জন্য অন্য নাম নির্বাচন করুন।}
+translate b DbDlLumbraBrowser {Lumbra's Gigabase শুধুমাত্র এর ওয়েব পৃষ্ঠা থেকে ডাউনলোড করা যাবে, যা এখন আপনার ব্রাউজারে খুলবে।}
+translate b DbDlLumbraNew {একটি নতুন ডাটাবেসের জন্য, "Lumbra's Gigabase OTB, si5 - Scid 5.0" (বা "অনলাইন"), অথবা PGN ফাইলগুলির একটি ডাউনলোড করুন৷}
+translate b DbDlLumbraUpdate {ডাটাবেস আপ টু ডেট আনতে, একটি PGN ফাইল ডাউনলোড করুন যেমন "OTB আংশিক %d"। ইতিমধ্যে ডাটাবেস আছে গেম এড়িয়ে গেছে.}
+translate b DbDlLumbraThenChoose {ডাউনলোড শেষ হলে, আপনি ডাউনলোড করা ফাইলটি বেছে নেবেন।}
+translate b DbDlLumbraWaiting {ডাউনলোড শেষ হলে ওকে ক্লিক করুন, তারপর ডাউনলোড করা ফাইলটি বেছে নিন।}
+translate b DbDlLumbraFiles {লুম্বার গিগাবেস ফাইল}
+translate b DbDlChooseFile {ডাউনলোড করা Lumbra এর Gigabase ফাইলটি বেছে নিন}
+
 # Import games (skip duplicates):
 translate b ImportInto {এতে আমদানি করুন:}
 translate b ImportStripComments {আমদানি করা গেম থেকে মন্তব্য ফালা}
@@ -1024,6 +1057,7 @@ translate b TreeFindStalePos {বর্তমান অবস্থানটি 
 translate b TreeTitleRow \
   {মুভ(গুলি) ECO ফ্রিকোয়েন্সি স্কোর AvElo Perf avLen AvYear % Draws % Win}
 translate b TreeTotal {মোট}
+translate b TreeWindowTitle {গাছ}
 translate b DoYouWantToSaveFirst {আপনি প্রথমে সংরক্ষণ করতে চান}
 translate b AddToMask {মাস্কে যোগ করুন}
 translate b RemoveFromMask {মাস্ক থেকে সরান}
@@ -1221,6 +1255,7 @@ translate b ReviewWriting {পর্যালোচনা লেখা হচ্
 translate b ReviewCoachSettings {কোচ সেটিংস...}
 translate b ReviewCoachNoModel {কোচের লেখা চালু আছে, কিন্তু কোনো মডেল কনফিগার করা হয়নি। পর্যালোচনা সেটিংস খুলুন এবং সরবরাহকারী ও মডেল বেছে নিতে কোচ সেটিংস... চাপুন।}
 translate b ReviewCoachKept {পর্যালোচনা বাতিল: %s / %s কোচের নোট রাখা হয়েছে।}
+translate b ReviewCoachFailed {কোচ গদ্য: %s %s উত্তর ব্যর্থ হয়েছে; %s গদ্য নিয়ে ফিরে এসেছিল। প্রথম ব্যর্থতা ছিল: %s}
 translate b ReviewCoachDiscarded {পর্যালোচনা সম্পন্ন, কিন্তু কোচের লেখা বাদ দেওয়া হয়েছে: মডেল লেখার সময় অন্য একটি খেলা খোলা হয়েছিল।}
 translate b ReviewCoachSummaryLabel {সারাংশ}
 translate b ReviewCoachLevelLabel {স্তর}
@@ -2388,6 +2423,7 @@ translate b NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate b ConfirmStripGames {%dটি নির্বাচিত গেমগুলি থেকে স্ট্রিপ টীকা?}
 
 translate b ConvertNullMove {নাল চালগুলিকে মন্তব্যে রূপান্তর করুন}
+translate b ExportNagComments {চিহ্নগুলি লিখুন Lichess উপেক্ষা করে (ভাল পদক্ষেপ, খারাপ পদক্ষেপ...) মন্তব্য হিসাবে}
 translate b SetupBoard {সেটআপ বোর্ড}
 translate b Rotate {ঘোরান}
 translate b SwitchColors {রঙ পরিবর্তন করুন}

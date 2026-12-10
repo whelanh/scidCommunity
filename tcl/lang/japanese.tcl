@@ -293,6 +293,9 @@ menuText A ToolsImportOne "1 つの PGN ゲームをインポート..." 0 \
 menuText A ToolsImportFile "PGN ファイルからゲームをインポート..." 7 {PGN ファイルからゲームをインポートする}
 menuText A ToolsImportExportFolder "データベースのフォルダーをインポート/エクスポート..." 0 \
   {フォルダー内の各 PGN および ChessBase ファイルを Scid データベースに変換するか、各 Scid データベースを ChessBase データベースに変換します}
+menuText A DbImportLumbra "Lumbra ギガベースのインポート" 7 {Lumbra の Gigabase を新しいデータベースまたは開いているデータベースにインポートし、既存のゲームをスキップします}
+menuText A DbImportAjedrezCorr "アヘドレス通信の輸入" 8 {Ajedrez Data 対応ゲームを新しいデータベースまたはオープン データベースにダウンロードし、既存のゲームをスキップします}
+menuText A DbImportAjedrezOTB "アヘドレスOTBを輸入" 16 {アジェドレス データのオーバーザボード ゲームを新しいデータベースまたはオープン データベースにダウンロードし、既存のゲームをスキップします}
 menuText A FileImportRTF "RTF ゲームをインポート..." 0 \
   {scidCommunity によって作成された RTF ファイルからゲームをインポートする}
 menuText A ToolsStartEngine1 "エンジン1を開始" 13  {エンジン1を始動します}
@@ -930,6 +933,36 @@ translate A StartPos {開始位置}
 translate A Total {合計}
 translate A readonly {読み取り専用}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate A DbDlBusy {ゲーム コレクションはすでにインポートされています。完了するまでお待ちください。}
+translate A DbDlTarget {ゲームを以下に入れます:}
+translate A DbDlNewBase {新しいデータベース}
+translate A DbDlNoDuplicates {開いているデータベースに既に存在するゲーム (同じプレイヤー、日付、結果、および動き) はスキップされるため、後で再度インポートすると、新しいゲームのみが追加されます。}
+translate A DbDlNewBaseTitle {新しいデータベースに名前を付けます}
+translate A DbDlBaseOpen {データベース %s が開いています。閉じるか、別の名前を選択してください。}
+translate A DbDlConfirm {%d ファイル、合計 %s がダウンロードされ、解凍されます。解凍した状態でゲームをインポートするには、その数倍の空きディスク容量が必要です。続く？}
+translate A DbDlDownloading {%s: %s/%s をダウンロード中}
+translate A DbDlDownloadingNoSize {%sをダウンロード中: %s}
+translate A DbDlUnpacking {%s を開梱しています...}
+translate A DbDlFailed {%s をダウンロードできませんでした:
+%s}
+translate A DbDlUnreachable {サーバーにアクセスできなかったか、サーバーにファイルが存在しません。}
+translate A DbDlIncomplete {ファイル全体が到着する前にダウンロードが停止しました。}
+translate A DbDlNoDownloader {ダウンロードには curl、または Tcl tls パッケージが必要です。}
+translate A DbDlNo7z {.7z ファイルを解凍するには、7-Zip (7zz、7z、または 7za) または bsdtar が必要です。これらのいずれかをインストールするか、自分でファイルを解凍して、その中にある .pgn または .si5 ファイルを選択します。}
+translate A DbDlUnpackFailed {%s を解凍できませんでした:
+%s}
+translate A DbDlNoGames {%s に PGN ファイルまたは Scid データベースが見つかりませんでした。}
+translate A DbDlNeedPgn {このファイルは Scid データベースであり、新しいデータベースになることしかできません。開いているデータベースにゲームを追加するには、代わりに PGN ファイルの 1 つをダウンロードします。}
+translate A DbDlExists {%sはすでに存在します。新しいデータベースに別の名前を選択します。}
+translate A DbDlLumbraBrowser {Lumbra の Gigabase は、Web ページからのみダウンロードできます。Web ページはブラウザで開きます。}
+translate A DbDlLumbraNew {新しいデータベースの場合は、「Lumbra の Gigabase OTB、si5 - Scid 5.0」（または「オンライン」）、または PGN ファイルの 1 つをダウンロードします。}
+translate A DbDlLumbraUpdate {データベースを最新の状態にするには、「OTB Partial %d」などの PGN ファイルをダウンロードします。データベースにすでに存在するゲームはスキップされます。}
+translate A DbDlLumbraThenChoose {ダウンロードが完了したら、ダウンロードしたファイルを選択します。}
+translate A DbDlLumbraWaiting {ダウンロードが完了したら「OK」をクリックし、ダウンロードしたファイルを選択します。}
+translate A DbDlLumbraFiles {Lumbra の Gigabase ファイル}
+translate A DbDlChooseFile {ダウンロードした Lumbra の Gigabase ファイルを選択します}
+
 # Import games (skip duplicates):
 translate A ImportInto {インポート先:}
 translate A ImportStripComments {インポートされたゲームからコメントを削除する}
@@ -1065,6 +1098,7 @@ translate A TreeFindStalePos {現在の局面がツリーの注釈付き局面�
 translate A TreeTitleRow \
 {移動                            ECO 頻度スコア AvElo Perf avLen Av Year %Draws     %勝つ}
 translate A TreeTotal {合計}
+translate A TreeWindowTitle {木}
 translate A DoYouWantToSaveFirst {最初に保存しますか?}
 translate A AddToMask {マスクに追加}
 translate A RemoveFromMask {マスクから外す}
@@ -1262,6 +1296,7 @@ translate A ReviewWriting {レビューを書き込み中...}
 translate A ReviewCoachSettings {コーチ設定...}
 translate A ReviewCoachNoModel {コーチの解説は有効ですが、モデルが設定されていません。レビュー設定を開き、「コーチ設定...」を押してプロバイダーとモデルを選んでください。}
 translate A ReviewCoachKept {レビューは中止されました: コーチの解説 %s / %s 件を保持しました。}
+translate A ReviewCoachFailed {コーチの散文: %s の %s 答えは失敗しました。 %s 散文で帰ってきた。最初の失敗は次のとおりです。 %s}
 translate A ReviewCoachDiscarded {レビューは完了しましたが、コーチの解説は破棄されました: モデルが書いている間に別の対局が開かれました。}
 translate A ReviewCoachSummaryLabel {まとめ}
 translate A ReviewCoachLevelLabel {レベル}
@@ -2429,6 +2464,7 @@ translate A NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate A ConfirmStripGames {選択した %d ゲームから注釈を削除します?}
 
 translate A ConvertNullMove {null 移動をコメントに変換する}
+translate A ExportNagComments {シンボル Lichess を無視する (より良い手、悪い手...) をコメントとして書き込みます}
 translate A SetupBoard {セットアップボード}
 translate A Rotate {回転}
 translate A SwitchColors {色の切り替え}

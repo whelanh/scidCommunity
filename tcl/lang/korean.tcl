@@ -293,6 +293,9 @@ menuText k ToolsImportOne "하나의 PGN 게임 가져오기..." 0 \
 menuText k ToolsImportFile "PGN 파일을 가져오려면..." 7 {PGN 파일을 가져오기}
 menuText k ToolsImportExportFolder "데이터베이스 폴더 가져오기/내보내기..." 0 \
   {폴더의 각 PGN 및 ChessBase 파일을 Scid 데이터베이스로 변환하거나 각 Scid 데이터베이스를 ChessBase 파일로 변환합니다.}
+menuText k DbImportLumbra "Lumbra Gigabase 가져오기" 7 {이미 가지고 있는 게임을 건너뛰고 Lumbra의 Gigabase를 새로운 데이터베이스나 공개 데이터베이스로 가져옵니다.}
+menuText k DbImportAjedrezCorr "Ajedrez 서신 가져오기" 8 {Ajedrez Data 통신 게임을 새 데이터베이스나 공개 데이터베이스에 다운로드하고 이미 있는 게임은 건너뜁니다.}
+menuText k DbImportAjedrezOTB "Ajedrez OTB 수입" 16 {이미 있는 게임을 건너뛰고 새로운 또는 공개 데이터베이스에 Ajedrez Data 보드 게임을 다운로드하세요.}
 menuText k FileImportRTF "RTF 게임 가져오기..." 0 \
   {scidCommunity에서 생성된 RTF 파일에서 게임 가져오기}
 menuText k ToolsStartEngine1 "엔진 1 시동" 13  {엔진 1}
@@ -930,6 +933,36 @@ translate k StartPos {시작 위치}
 translate k Total {총}
 translate k readonly {인구의 승리}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate k DbDlBusy {게임 컬렉션을 이미 가져오는 중입니다. 완료될 때까지 기다려 주십시오.}
+translate k DbDlTarget {게임을 다음 위치에 넣으세요:}
+translate k DbDlNewBase {새로운 데이터베이스}
+translate k DbDlNoDuplicates {공개 데이터베이스에 이미 있는 게임(동일한 플레이어, 날짜, 결과 및 동작)은 건너뛰므로 나중에 다시 가져오면 새 게임만 추가됩니다.}
+translate k DbDlNewBaseTitle {새 데이터베이스 이름 지정}
+translate k DbDlBaseOpen {데이터베이스 %s가 열려 있습니다. 닫거나 다른 이름을 선택하세요.}
+translate k DbDlConfirm {%d 파일, %s 파일이 모두 다운로드되고 압축이 풀립니다. 압축을 풀면 게임을 가져오는 동안 게임에 몇 배의 여유 디스크 공간이 필요합니다. 계속하다?}
+translate k DbDlDownloading {%s 다운로드 중: %s 중 %s}
+translate k DbDlDownloadingNoSize {%s 다운로드 중: %s}
+translate k DbDlUnpacking {%s 압축을 푸는 중...}
+translate k DbDlFailed {%s을(를) 다운로드할 수 없습니다:
+%s}
+translate k DbDlUnreachable {서버에 연결할 수 없거나 더 이상 파일이 없습니다.}
+translate k DbDlIncomplete {전체 파일이 도착하기 전에 다운로드가 중지되었습니다.}
+translate k DbDlNoDownloader {다운로드하려면 curl 또는 Tcl tls 패키지가 필요합니다.}
+translate k DbDlNo7z {.7z 파일의 압축을 풀려면 7-Zip(7zz, 7z 또는 7za) 또는 bsdtar가 필요합니다. 그 중 하나를 설치하거나 파일의 압축을 직접 풀고 그 안에 있는 .pgn 또는 .si5 파일을 선택하세요.}
+translate k DbDlUnpackFailed {%s 압축을 풀 수 없습니다.
+%s}
+translate k DbDlNoGames {%s에서 PGN 파일이나 Scid 데이터베이스를 찾을 수 없습니다.}
+translate k DbDlNeedPgn {이 파일은 새 데이터베이스만 될 수 있는 Scid 데이터베이스입니다. 공개 데이터베이스에 게임을 추가하려면 대신 PGN 파일 중 하나를 다운로드하세요.}
+translate k DbDlExists {%s이(가) 이미 존재합니다. 새 데이터베이스의 다른 이름을 선택하십시오.}
+translate k DbDlLumbraBrowser {Lumbra의 Gigabase는 웹 페이지에서만 다운로드할 수 있으며 이제 브라우저에서 열립니다.}
+translate k DbDlLumbraNew {새 데이터베이스의 경우 "Lumbra's Gigabase OTB, si5 - Scid 5.0"(또는 "온라인") 또는 PGN 파일 중 하나를 다운로드하세요.}
+translate k DbDlLumbraUpdate {데이터베이스를 최신 상태로 유지하려면 "OTB 부분 %d"와 같은 PGN 파일을 다운로드하세요. 데이터베이스에 이미 있는 게임은 건너뜁니다.}
+translate k DbDlLumbraThenChoose {다운로드가 완료되면 다운로드한 파일을 선택하게 됩니다.}
+translate k DbDlLumbraWaiting {다운로드가 완료되면 확인을 클릭한 다음 다운로드한 파일을 선택합니다.}
+translate k DbDlLumbraFiles {Lumbra의 Gigabase 파일}
+translate k DbDlChooseFile {다운로드한 Lumbra의 Gigabase 파일을 선택하세요.}
+
 # Import games (skip duplicates):
 translate k ImportInto {다음으로 가져오기:}
 translate k ImportStripComments {수입 게임에서 댓글 제거}
@@ -1065,6 +1098,7 @@ translate k TreeFindStalePos {현재 포지션이 트리의 주석 포지션과 
 translate k TreeTitleRow \
   {이동 ECO 체력 AvElo Perf avLen AvYear %무승부 %승리}
 translate k TreeTotal {총}
+translate k TreeWindowTitle {나무}
 translate k DoYouWantToSaveFirst {먼저 입력하시겠습니까?}
 translate k AddToMask {마스크에 추가}
 translate k RemoveFromMask {마스크에서 제거}
@@ -1262,6 +1296,7 @@ translate k ReviewWriting {리뷰를 쓰는 중...}
 translate k ReviewCoachSettings {코치 설정...}
 translate k ReviewCoachNoModel {코치 해설이 켜져 있지만 모델이 설정되지 않았습니다. 리뷰 설정을 열고 코치 설정...을 눌러 공급자와 모델을 선택하십시오.}
 translate k ReviewCoachKept {리뷰가 취소되었습니다: 코치 해설 %s / %s개를 유지했습니다.}
+translate k ReviewCoachFailed {코치 산문: %s 중 %s 답변이 실패했습니다. %s가 산문으로 돌아왔습니다. 첫 번째 실패는 다음과 같습니다: %s}
 translate k ReviewCoachDiscarded {리뷰가 완료되었지만 코치 해설은 버려졌습니다: 모델이 쓰는 동안 다른 게임이 열렸습니다.}
 translate k ReviewCoachSummaryLabel {요약}
 translate k ReviewCoachLevelLabel {수준}
@@ -2429,6 +2464,7 @@ translate k NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate k ConfirmStripGames {선택한 %d개의 게임에서 주석과 변형을 제거하시겠습니까?}
 
 translate k ConvertNullMove {null 이동을 댓글로 변환}
+translate k ExportNagComments {기호 쓰기 Lichess는 (더 나은 움직임, 나쁜 움직임...)을 무시합니다.}
 translate k SetupBoard {설정 보드}
 translate k Rotate {회전}
 translate k SwitchColors {색상 전환}

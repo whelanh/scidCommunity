@@ -291,6 +291,9 @@ menuText U ToolsImportOne "Tuo yksi PGN-peli" 0 \
 menuText U ToolsImportFile "Tuo PGN pelitiedosto" 0 {Tuo yksi tai useampia pelejä sisältävä PGN-tiedosto}
 menuText U ToolsImportExportFolder "Tuo/vie tietokantakansio..." 0 \
   {Muuta jokainen kansiossa oleva PGN- ja ChessBase-tiedosto Scid-tietokannaksi tai jokainen Scid-tietokanta ChessBase-tiedostoksi}
+menuText U DbImportLumbra "Tuo Lumbra Gigabase" 7 {Tuo Lumbran Gigabase uuteen tai avoimeen tietokantaan ohittaen sillä jo olemassa olevat pelit}
+menuText U DbImportAjedrezCorr "Tuo Ajedrezin kirjeenvaihto" 8 {Lataa Ajedrez Data -kirjeenvaihtopelit uuteen tai avoimeen tietokantaan ohittaen jo olemassa olevat pelit}
+menuText U DbImportAjedrezOTB "Tuo Ajedrez OTB" 16 {Lataa Ajedrez Data over-the-board -pelit uuteen tai avoimeen tietokantaan ohittaen jo olemassa olevat pelit}
 menuText U FileImportRTF "Tuo RTF-peli..." 0 \
   {Tuo peli scidCommunityn luomasta RTF-tiedostosta}
 menuText U ToolsStartEngine1 "Käynnistä moottori 1" 19  {Käynnistä moottori 1}
@@ -928,6 +931,36 @@ translate U StartPos {Alkuasema}
 translate U Total {Yhteensä}
 translate U readonly {vain luku}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate U DbDlBusy {Pelikokoelmaa tuodaan jo. Odota sen päättymistä.}
+translate U DbDlTarget {Laita pelit:}
+translate U DbDlNewBase {Uusi tietokanta}
+translate U DbDlNoDuplicates {Pelit, jotka ovat jo avoimessa tietokannassa (samat pelaajat, päivämäärä, tulos ja siirrot), ohitetaan, joten tuonti myöhemmin uudelleen lisää vain uudet pelit.}
+translate U DbDlNewBaseTitle {Nimeä uusi tietokanta}
+translate U DbDlBaseOpen {Tietokanta %s on auki. Sulje se tai valitse toinen nimi.}
+translate U DbDlConfirm {%d tiedostoa, yhteensä %s ladataan ja puretaan. Purettuina pelit tarvitsevat monta kertaa enemmän vapaata levytilaa, kun ne tuodaan. Jatkaa?}
+translate U DbDlDownloading {Ladataan %s: %s / %s}
+translate U DbDlDownloadingNoSize {Ladataan %s: %s}
+translate U DbDlUnpacking {Puretaan %s...}
+translate U DbDlFailed {%s ei voitu ladata:
+%s}
+translate U DbDlUnreachable {Palvelimeen ei saada yhteyttä, tai sillä ei ole enää tiedostoa.}
+translate U DbDlIncomplete {Lataus pysähtyi ennen kuin koko tiedosto oli saapunut.}
+translate U DbDlNoDownloader {Lataus vaatii curl tai Tcl tls -paketin.}
+translate U DbDlNo7z {.7z-tiedoston purkamiseen tarvitaan 7-Zip (7zz, 7z tai 7za) tai bsdtar. Asenna jokin niistä tai pura tiedosto itse ja valitse sen sisältä .pgn- tai .si5-tiedosto.}
+translate U DbDlUnpackFailed {%s ei voitu purkaa:
+%s}
+translate U DbDlNoGames {PGN-tiedostoa tai Scid-tietokantaa ei löytynyt kohteesta %s.}
+translate U DbDlNeedPgn {Tämä tiedosto on Scid-tietokanta, josta voi tulla vain uusi tietokanta. Jos haluat lisätä pelejä avoimeen tietokantaan, lataa sen sijaan jokin PGN-tiedostoista.}
+translate U DbDlExists {%s on jo olemassa. Valitse uudelle tietokannalle toinen nimi.}
+translate U DbDlLumbraBrowser {Lumbran Gigabase voidaan ladata vain sen verkkosivulta, joka avautuu nyt selaimessasi.}
+translate U DbDlLumbraNew {Lataa uusi tietokanta "Lumbra's Gigabase OTB, si5 - Scid 5.0" (tai "Online") tai jokin PGN-tiedostoista.}
+translate U DbDlLumbraUpdate {Päivitä tietokanta lataamalla PGN-tiedosto, kuten "OTB partial %d". Tietokannassa jo olevat pelit ohitetaan.}
+translate U DbDlLumbraThenChoose {Kun lataus on valmis, valitset ladatun tiedoston.}
+translate U DbDlLumbraWaiting {Napsauta OK, kun lataus on valmis, ja valitse sitten ladattu tiedosto.}
+translate U DbDlLumbraFiles {Lumbran Gigabase-tiedostot}
+translate U DbDlChooseFile {Valitse ladattu Lumbran Gigabase-tiedosto}
+
 # Import games (skip duplicates):
 translate U ImportInto {Tuo kohteeseen:}
 translate U ImportStripComments {Poista kommentit tuoduista peleistä}
@@ -1063,6 +1096,7 @@ translate U TreeFindStalePos {Nykyinen asema ei enää vastaa puun kommentoitua 
 translate U TreeTitleRow \
 {Siirto                        ECO       Yleisyys     Tulos  AvElo Perf avLen AvYear %Draws     %Voittaa}
 translate U TreeTotal {TOTAL}
+translate U TreeWindowTitle {Puu}
 translate U DoYouWantToSaveFirst {Haluatko tallentaa ensin}
 translate U AddToMask {Lisää maskiin}
 translate U RemoveFromMask {Poista maskista}
@@ -1260,6 +1294,7 @@ translate U ReviewWriting {Kirjoitetaan analyysia...}
 translate U ReviewCoachSettings {Valmentajan asetukset...}
 translate U ReviewCoachNoModel {Valmentajan teksti on päällä, mutta mallia ei ole määritetty. Avaa analyysin asetukset ja paina Valmentajan asetukset... valitaksesi palveluntarjoajan ja mallin.}
 translate U ReviewCoachKept {Analyysi peruutettu: %s / %s valmentajan merkintää säilytettiin.}
+translate U ReviewCoachFailed {Valmentajan proosaa: %s / %s vastaukset epäonnistuivat; %s palasi proosan kanssa. Ensimmäinen epäonnistuminen oli: %s}
 translate U ReviewCoachDiscarded {Analyysi on valmis, mutta valmentajan teksti hylättiin: toinen peli avattiin mallin kirjoittaessa.}
 translate U ReviewCoachSummaryLabel {Yhteenveto}
 translate U ReviewCoachLevelLabel {Taso}
@@ -2441,6 +2476,7 @@ translate U NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate U ConfirmStripGames {Poistetaanko huomautukset %d valitusta pelistä?}
 
 translate U ConvertNullMove {Muunna nollasiirrot kommenteiksi}
+translate U ExportNagComments {Kirjoita symbolit Lichess huomioimatta (parempi liike, huonompi liike...) kommentteina}
 translate U SetupBoard {Asennustaulu}
 translate U Rotate {Kiertää}
 translate U SwitchColors {Vaihda värejä}

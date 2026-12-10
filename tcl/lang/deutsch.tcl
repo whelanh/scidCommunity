@@ -284,6 +284,9 @@ menuText D ToolsImportFile "PGN-Partien importieren..." 0 \
   {Partien aus einer PGN-Datei lesen}
 menuText D ToolsImportExportFolder "Einen Ordner mit Datenbanken importieren/exportieren..." 0 \
   {Verwandeln Sie jede PGN- und ChessBase-Datei in einem Ordner in eine Scid-Datenbank oder jede Scid-Datenbank in eine ChessBase-Datenbank}
+menuText D DbImportLumbra "Lumbra Gigabase importieren" 7 {Importieren Sie die Gigabase von Lumbra in eine neue oder offene Datenbank und überspringen Sie dabei bereits vorhandene Spiele}
+menuText D DbImportAjedrezCorr "Ajedrez-Korrespondenz importieren" 8 {Laden Sie die Ajedrez Data-Korrespondenzspiele in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
+menuText D DbImportAjedrezOTB "Ajedrez OTB importieren" 16 {Laden Sie die Ajedrez Data-Over-the-Board-Spiele in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
 menuText D FileImportRTF "RTF-Spiel importieren..." 0 \
   {Importieren Sie ein Spiel aus einer von scidCommunity erstellten RTF-Datei}
 menuText D ToolsStartEngine1 "Starte Engine1" 0  {Starte Analyse von Analyse-Engine1}
@@ -923,6 +926,36 @@ translate D StartPos {Stellung}
 translate D Total {Summe}
 translate D readonly {schreibgeschützt}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate D DbDlBusy {Eine Spielesammlung wird bereits importiert. Bitte warten Sie, bis der Vorgang abgeschlossen ist.}
+translate D DbDlTarget {Legen Sie die Spiele ein:}
+translate D DbDlNewBase {Eine neue Datenbank}
+translate D DbDlNoDuplicates {Spiele, die in einer offenen Datenbank bereits vorhanden sind (gleiche Spieler, gleiches Datum, gleiches Ergebnis und gleiche Züge), werden übersprungen, sodass bei einem späteren erneuten Import nur die neuen Spiele hinzugefügt werden.}
+translate D DbDlNewBaseTitle {Benennen Sie die neue Datenbank}
+translate D DbDlBaseOpen {Die Datenbank %s ist geöffnet. Schließen Sie es oder wählen Sie einen anderen Namen.}
+translate D DbDlConfirm {%d Dateien, insgesamt %s, werden heruntergeladen und entpackt. Entpackt benötigen die Spiele beim Importieren ein Vielfaches an freiem Speicherplatz. Weitermachen?}
+translate D DbDlDownloading {Herunterladen von %s: %s von %s}
+translate D DbDlDownloadingNoSize {Herunterladen von %s: %s}
+translate D DbDlUnpacking {Auspacken von %s...}
+translate D DbDlFailed {%s konnte nicht heruntergeladen werden:
+%s}
+translate D DbDlUnreachable {Der Server konnte nicht erreicht werden oder die Datei ist nicht mehr vorhanden.}
+translate D DbDlIncomplete {Der Download wurde gestoppt, bevor die gesamte Datei angekommen war.}
+translate D DbDlNoDownloader {Zum Herunterladen ist curl oder das Tcl-TLS-Paket erforderlich.}
+translate D DbDlNo7z {Zum Entpacken einer .7z-Datei ist 7-Zip (7zz, 7z oder 7za) oder bsdtar erforderlich. Installieren Sie eine davon oder entpacken Sie die Datei selbst und wählen Sie die darin enthaltene .pgn- oder .si5-Datei aus.}
+translate D DbDlUnpackFailed {%s konnte nicht entpackt werden:
+%s}
+translate D DbDlNoGames {In %s wurde keine PGN-Datei oder Scid-Datenbank gefunden.}
+translate D DbDlNeedPgn {Bei dieser Datei handelt es sich um eine Scid-Datenbank, die nur zu einer neuen Datenbank werden kann. Um Spiele zu einer offenen Datenbank hinzuzufügen, laden Sie stattdessen eine der PGN-Dateien herunter.}
+translate D DbDlExists {%s existiert bereits. Wählen Sie einen anderen Namen für die neue Datenbank.}
+translate D DbDlLumbraBrowser {Die Gigabase von Lumbra kann nur von der Webseite heruntergeladen werden, die nun in Ihrem Browser geöffnet wird.}
+translate D DbDlLumbraNew {Für eine neue Datenbank laden Sie „Lumbra's Gigabase OTB, si5 – Scid 5.0“ (oder „Online“) oder eine der PGN-Dateien herunter.}
+translate D DbDlLumbraUpdate {Um die Datenbank auf den neuesten Stand zu bringen, laden Sie eine PGN-Datei wie „OTB partielle %d“ herunter. Spiele, die bereits in der Datenbank vorhanden sind, werden übersprungen.}
+translate D DbDlLumbraThenChoose {Wenn der Download abgeschlossen ist, wählen Sie die heruntergeladene Datei aus.}
+translate D DbDlLumbraWaiting {Klicken Sie auf „OK“, wenn der Download abgeschlossen ist, und wählen Sie dann die heruntergeladene Datei aus.}
+translate D DbDlLumbraFiles {Lumbras Gigabase-Dateien}
+translate D DbDlChooseFile {Wählen Sie die heruntergeladene Gigabase-Datei von Lumbra}
+
 # Import games (skip duplicates):
 translate D ImportInto {Importieren in:}
 translate D ImportStripComments {Entfernen Sie Kommentare aus importierten Spielen}
@@ -1064,6 +1097,7 @@ translate D TreeFindStalePos {Die aktuelle Stellung stimmt nicht mehr mit der ko
 translate D TreeTitleRow \
 {    Zug                       ECO       Häufigkeit   Pkte   Elo   Erfl avLen Jahr   %Remis     %Gew}
 translate D TreeTotal {SUMME}
+translate D TreeWindowTitle {Baum}
 translate D DoYouWantToSaveFirst {Soll zuerst gespeichert werden}
 translate D AddToMask {Zur Maske hinzufügen}
 translate D RemoveFromMask {Entferne von Maske}
@@ -1261,6 +1295,7 @@ translate D ReviewWriting {Bericht wird geschrieben...}
 translate D ReviewCoachSettings {Trainer-Einstellungen...}
 translate D ReviewCoachNoModel {Trainertext ist eingeschaltet, aber kein Modell eingerichtet. Öffnen Sie die Bericht-Einstellungen und drücken Sie Trainer-Einstellungen..., um Anbieter und Modell zu wählen.}
 translate D ReviewCoachKept {Bericht abgebrochen: %s von %s Trainer-Notizen wurden behalten.}
+translate D ReviewCoachFailed {Coach-Prosa: %s von %s Antworten fehlgeschlagen; %s kam mit Prosa zurück. Der erste Fehler war: %s}
 translate D ReviewCoachDiscarded {Der Bericht ist fertig, aber der Trainertext wurde verworfen: Während das Modell schrieb, wurde eine andere Partie geöffnet.}
 translate D ReviewCoachSummaryLabel {Zusammenfassung}
 translate D ReviewCoachLevelLabel {Ebene}
@@ -2460,6 +2495,7 @@ translate D NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate D ConfirmStripGames {Anmerkungen von %d ausgewählten Spielen entfernen?}
 
 translate D ConvertNullMove {Null-Züge in Kommentare umwandeln}
+translate D ExportNagComments {Schreibe Symbole, die Lichess ignoriert (besserer Zug, schlechterer Zug...) als Kommentare}
 translate D SetupBoard {Stellung eingeben}
 translate D Rotate {Drehen}
 translate D SwitchColors {Farbe wechseln}

@@ -259,6 +259,9 @@ menuText R ToolsImportOne "Импорт одной партии PGN..." 0 \
 menuText R ToolsImportFile "Импорт файла партий PGN..." 9 {Импорт партий из файла PGN}
 menuText R ToolsImportExportFolder "Импортировать/экспортировать папку баз данных..." 0 \
   {Превратите каждый файл PGN и ChessBase в папке в базу данных Scid или каждую базу данных Scid в базу данных ChessBase.}
+menuText R DbImportLumbra "Импорт Lumbra Gigabase" 7 {Импортируйте Gigabase Lumbra в новую или открытую базу данных, пропуская уже имеющиеся игры.}
+menuText R DbImportAjedrezCorr "Импорт корреспонденции Ахедреса" 8 {Загрузите игры по переписке Ajedrez Data в новую или открытую базу данных, пропуская уже имеющиеся игры.}
+menuText R DbImportAjedrezOTB "Импортировать Ахедрес OTB" 16 {Загрузите дополнительные игры Ajedrez Data в новую или открытую базу данных, пропуская уже имеющиеся игры.}
 menuText R FileImportRTF "Импортировать игру в формате RTF..." 0 \
   {Импортируйте игру из файла RTF, созданного scidCommunity.}
 menuText R ToolsStartEngine1 "Запустить движок 1" 0  {Запускает движок 1}
@@ -896,6 +899,36 @@ translate R StartPos {Стартовая позиция}
 translate R Total {Всего}
 translate R readonly {Только для чтения}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate R DbDlBusy {Коллекция игр уже импортируется. Пожалуйста, подождите, пока он закончится.}
+translate R DbDlTarget {Ставим игры:}
+translate R DbDlNewBase {Новая база данных}
+translate R DbDlNoDuplicates {Игры, которые уже есть в открытой базе данных (те же игроки, дата, результат и ходы), пропускаются, поэтому при повторном импорте позже добавляются только новые игры.}
+translate R DbDlNewBaseTitle {Назовите новую базу данных}
+translate R DbDlBaseOpen {База данных %s открыта. Закройте его или выберите другое имя.}
+translate R DbDlConfirm {Файлы %d, всего %s будут загружены и распакованы. В распакованном виде играм требуется в несколько раз больше свободного места на диске при импорте. Продолжать?}
+translate R DbDlDownloading {Загрузка %s: %s из %s}
+translate R DbDlDownloadingNoSize {Загрузка %s: %s}
+translate R DbDlUnpacking {Распаковка %s...}
+translate R DbDlFailed {%s не удалось загрузить:
+%s}
+translate R DbDlUnreachable {Не удалось связаться с сервером, или на нем больше нет файла.}
+translate R DbDlIncomplete {Загрузка остановилась до того, как был доставлен весь файл.}
+translate R DbDlNoDownloader {Для загрузки требуется curl или пакет Tcl tls.}
+translate R DbDlNo7z {Для распаковки файла .7z требуется 7-Zip (7zz, 7z или 7za) или bsdtar. Установите один из них или распакуйте файл самостоятельно и выберите внутри него файл .pgn или .si5.}
+translate R DbDlUnpackFailed {%s не удалось распаковать:
+%s}
+translate R DbDlNoGames {В %s не найден ни один файл PGN или база данных Scid.}
+translate R DbDlNeedPgn {Этот файл представляет собой базу данных Scid, которая может стать только новой базой данных. Чтобы добавить игры в открытую базу данных, вместо этого загрузите один из файлов PGN.}
+translate R DbDlExists {%s уже существует. Выберите другое имя для новой базы данных.}
+translate R DbDlLumbraBrowser {Gigabase от Lumbra можно загрузить только с ее веб-страницы, которая теперь откроется в вашем браузере.}
+translate R DbDlLumbraNew {Для новой базы данных загрузите «Lumbra's Gigabase OTB, si5 - Scid 5.0» (или «Online») или один из файлов PGN.}
+translate R DbDlLumbraUpdate {Чтобы обновить базу данных, загрузите файл PGN, например «OTB частично %d». Игры, которые уже есть в базе данных, пропускаются.}
+translate R DbDlLumbraThenChoose {Когда загрузка завершится, вы выберете загруженный файл.}
+translate R DbDlLumbraWaiting {Нажмите «ОК», когда загрузка завершится, затем выберите загруженный файл.}
+translate R DbDlLumbraFiles {Файлы Gigabase от Lumbra}
+translate R DbDlChooseFile {Выберите загруженный файл Lumbra's Gigabase.}
+
 # Import games (skip duplicates):
 translate R ImportInto {Импортировать в:}
 translate R ImportStripComments {Удаление комментариев из импортированных игр}
@@ -1031,6 +1064,7 @@ translate R TreeFindStalePos {Текущая позиция больше не с
 translate R TreeTitleRow \
 {Ход                           ECO       Частота     Счёт   СрЭло Прзв avLen СрГод  %ничьих  %Победить}
 translate R TreeTotal {ИТОГ}
+translate R TreeWindowTitle {Дерево}
 translate R DoYouWantToSaveFirst {Вы хотите сохранить первым}
 translate R AddToMask {Добавить в маску}
 translate R RemoveFromMask {Удалить из маски}
@@ -1228,6 +1262,7 @@ translate R ReviewWriting {Запись обзора...}
 translate R ReviewCoachSettings {Настройки тренера...}
 translate R ReviewCoachNoModel {Текст тренера включён, но модель не настроена. Откройте настройки обзора и нажмите Настройки тренера..., чтобы выбрать провайдера и модель.}
 translate R ReviewCoachKept {Обзор отменён: сохранено %s из %s заметок тренера.}
+translate R ReviewCoachFailed {Проза тренера: %s из %s ответов не удалось; %s вернулся с прозой. Первая ошибка была: %s}
 translate R ReviewCoachDiscarded {Обзор завершён, но текст тренера отброшен: во время работы модели была открыта другая партия.}
 translate R ReviewCoachSummaryLabel {Краткое содержание}
 translate R ReviewCoachLevelLabel {Уровень}
@@ -2412,6 +2447,7 @@ translate R NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate R ConfirmStripGames {Удалить аннотации из %d выбранных игр?}
 
 translate R ConvertNullMove {Преобразовать пустые ходы в комментарии}
+translate R ExportNagComments {Напишите символы Lichess игнорирует (лучший ход, худший ход...) в качестве комментариев.}
 translate R SetupBoard {Настроить доску}
 translate R Rotate {Повернуть}
 translate R SwitchColors {Переключить цвета}

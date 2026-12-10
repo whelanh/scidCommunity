@@ -253,6 +253,9 @@ menuText Q ToolsImportOne "Імпортувати одну гру PGN..." 0 \
 menuText Q ToolsImportFile "Імпортувати ігри з файлів PGN..." 7 {Імпортувати ігри з файлів PGN}
 menuText Q ToolsImportExportFolder "Імпорт/експорт папки баз даних..." 0 \
   {Перетворіть кожен файл PGN і ChessBase у папці на базу даних Scid або кожну базу даних Scid на базу даних ChessBase}
+menuText Q DbImportLumbra "Імпорт Lumbra Gigabase" 7 {Імпортуйте Lumbra Gigabase у нову або відкриту базу даних, пропускаючи вже наявні в ній ігри}
+menuText Q DbImportAjedrezCorr "Імпорт кореспонденції Ajedrez" 8 {Завантажте відповідні ігри Ajedrez Data у нову або відкриту базу даних, пропускаючи вже наявні ігри}
+menuText Q DbImportAjedrezOTB "Імпорт Ajedrez OTB" 16 {Завантажте настільні ігри Ajedrez Data у нову або відкриту базу даних, пропускаючи вже наявні ігри}
 menuText Q FileImportRTF "Імпорт гри RTF..." 0 \
   {Імпортуйте гру з файлу RTF, створеного scidCommunity}
 menuText Q ToolsStartEngine1 "Запустіть двигун 1" 13  {Запустіть двигун 1}
@@ -890,6 +893,36 @@ translate Q StartPos {Стартова позиція}
 translate Q Total {Всього}
 translate Q readonly {тільки для читання}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate Q DbDlBusy {Колекція ігор уже імпортується. Будь ласка, зачекайте, поки він закінчиться.}
+translate Q DbDlTarget {Розмістіть ігри в:}
+translate Q DbDlNewBase {Нова база даних}
+translate Q DbDlNoDuplicates {Ігри, які вже містяться у відкритій базі даних (ті самі гравці, дата, результат і ходи), пропускаються, тому повторне імпортування пізніше додає лише нові ігри.}
+translate Q DbDlNewBaseTitle {Назвіть нову базу даних}
+translate Q DbDlBaseOpen {База даних %s відкрита. Закрийте його або виберіть іншу назву.}
+translate Q DbDlConfirm {Файли %d, загалом %s, буде завантажено та розпаковано. Розпаковані ігри потребують у кілька разів більше вільного місця на диску під час імпорту. Продовжити?}
+translate Q DbDlDownloading {Завантаження %s: %s з %s}
+translate Q DbDlDownloadingNoSize {Завантаження %s: %s}
+translate Q DbDlUnpacking {Розпакування %s...}
+translate Q DbDlFailed {%s не вдалося завантажити:
+%s}
+translate Q DbDlUnreachable {Неможливо отримати доступ до сервера, або на ньому більше немає файлу.}
+translate Q DbDlIncomplete {Завантаження зупинилося до того, як надійшов увесь файл.}
+translate Q DbDlNoDownloader {Для завантаження потрібен curl або пакет Tcl tls.}
+translate Q DbDlNo7z {Для розпакування файлу .7z потрібен 7-Zip (7zz, 7z або 7za) або bsdtar. Встановіть один із них або розпакуйте файл самостійно та виберіть у ньому файл .pgn або .si5.}
+translate Q DbDlUnpackFailed {%s не вдалося розпакувати:
+%s}
+translate Q DbDlNoGames {У %s файлу PGN або бази даних Scid не знайдено.}
+translate Q DbDlNeedPgn {Цей файл є базою даних Scid, яка може стати лише новою базою даних. Щоб додати ігри до відкритої бази даних, завантажте один із файлів PGN.}
+translate Q DbDlExists {%s вже існує. Виберіть іншу назву для нової бази даних.}
+translate Q DbDlLumbraBrowser {Lumbra Gigabase можна завантажити лише з її веб-сторінки, яка тепер відкриється у вашому браузері.}
+translate Q DbDlLumbraNew {Для нової бази даних завантажте "Lumbra's Gigabase OTB, si5 - Scid 5.0" (або "Онлайн") або один із файлів PGN.}
+translate Q DbDlLumbraUpdate {Щоб оновити базу даних, завантажте файл PGN, наприклад "OTB partial %d". Ігри, які вже є в базі даних, пропускаються.}
+translate Q DbDlLumbraThenChoose {Коли завантаження завершиться, ви виберете завантажений файл.}
+translate Q DbDlLumbraWaiting {Натисніть OK, коли завантаження завершиться, а потім виберіть завантажений файл.}
+translate Q DbDlLumbraFiles {Файли Lumbra Gigabase}
+translate Q DbDlChooseFile {Виберіть завантажений файл Lumbra Gigabase}
+
 # Import games (skip duplicates):
 translate Q ImportInto {Імпортувати в:}
 translate Q ImportStripComments {Видалити коментарі з імпортованих ігор}
@@ -1025,6 +1058,7 @@ translate Q TreeFindStalePos {Поточна позиція більше не в
 translate Q TreeTitleRow \
   {Ходи(-и) ECO Частота Оцінка AvElo Perf avLen AvYear %Ничії %Виграш}
 translate Q TreeTotal {РАЗОМ}
+translate Q TreeWindowTitle {дерево}
 translate Q DoYouWantToSaveFirst {Ви хочете спочатку зберегти}
 translate Q AddToMask {Додати до маски}
 translate Q RemoveFromMask {Видалити з маски}
@@ -1222,6 +1256,7 @@ translate Q ReviewWriting {Запис огляду...}
 translate Q ReviewCoachSettings {Налаштування тренера...}
 translate Q ReviewCoachNoModel {Текст тренера ввімкнено, але модель не налаштована. Відкрийте налаштування огляду й натисніть Налаштування тренера..., щоб вибрати постачальника та модель.}
 translate Q ReviewCoachKept {Огляд скасовано: збережено %s з %s нотаток тренера.}
+translate Q ReviewCoachFailed {Проза тренера: %s з %s відповідей не вдалося; %s повернувся з прозою. Перша помилка: %s}
 translate Q ReviewCoachDiscarded {Огляд завершено, але текст тренера відкинуто: під час роботи моделі відкрито іншу партію.}
 translate Q ReviewCoachSummaryLabel {Резюме}
 translate Q ReviewCoachLevelLabel {Рівень}
@@ -2389,6 +2424,7 @@ translate Q NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate Q ConfirmStripGames {Видалити анотації з %d вибраних ігор?}
 
 translate Q ConvertNullMove {Перетворення нульових ходів на коментарі}
+translate Q ExportNagComments {Напишіть символи Lichess, які ігноруються (кращий хід, гірший хід...) як коментарі}
 translate Q SetupBoard {Налаштування дошки}
 translate Q Rotate {Обертати}
 translate Q SwitchColors {Перемикайте кольори}

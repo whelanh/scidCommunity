@@ -277,6 +277,9 @@ menuText N ToolsImportFile "PGN database importeren..." 4 \
   {Importeer PGN bestand}
 menuText N ToolsImportExportFolder "Een map met databases importeren/exporteren..." 0 \
   {Verander elk PGN- en ChessBase-bestand in een map in een Scid-database, of elke Scid-database in een ChessBase-database}
+menuText N DbImportLumbra "Importeer Lumbra Gigabase" 7 {Importeer Lumbra's Gigabase in een nieuwe of open database en sla de games die al aanwezig zijn over}
+menuText N DbImportAjedrezCorr "Ajedrez-correspondentie importeren" 8 {Download de correspondentiespellen van Ajedrez Data naar een nieuwe of open database en sla de spellen die al aanwezig zijn over}
+menuText N DbImportAjedrezOTB "Ajedrez OTB importeren" 16 {Download de over-the-board-spellen van Ajedrez Data naar een nieuwe of open database en sla de spellen die al aanwezig zijn over}
 menuText N FileImportRTF "RTF-game importeren..." 0 \
   {Importeer een game vanuit een RTF-bestand gemaakt door scidCommunity}
 menuText N ToolsStartEngine1 "Start engine 1" 0  {Start engine 1}
@@ -918,6 +921,36 @@ translate N StartPos {Begin stelling}
 translate N Total {Totaal}
 translate N readonly {alleen-lezen}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate N DbDlBusy {Er wordt al een gamecollectie geïmporteerd. Wacht tot het klaar is.}
+translate N DbDlTarget {Zet de spellen erin:}
+translate N DbDlNewBase {Een nieuwe databank}
+translate N DbDlNoDuplicates {Partijen die al in een open database staan ​​(dezelfde spelers, datum, resultaat en zetten) worden overgeslagen, dus als u later opnieuw importeert, worden alleen de nieuwe partijen toegevoegd.}
+translate N DbDlNewBaseTitle {Geef de nieuwe database een naam}
+translate N DbDlBaseOpen {De databank %s is geopend. Sluit het of kies een andere naam.}
+translate N DbDlConfirm {%d-bestanden, %s in totaal, worden gedownload en uitgepakt. Uitgepakt hebben de games tijdens het importeren meerdere malen zoveel vrije schijfruimte nodig. Doorgaan?}
+translate N DbDlDownloading {%s downloaden: %s van %s}
+translate N DbDlDownloadingNoSize {%s downloaden: %s}
+translate N DbDlUnpacking {Uitpakken %s...}
+translate N DbDlFailed {%s kon niet worden gedownload:
+%s}
+translate N DbDlUnreachable {De server kan niet worden bereikt of heeft het bestand niet meer.}
+translate N DbDlIncomplete {De download stopte voordat het hele bestand was aangekomen.}
+translate N DbDlNoDownloader {Voor het downloaden is curl nodig, of het Tcl tls-pakket.}
+translate N DbDlNo7z {Voor het uitpakken van een .7z-bestand is 7-Zip (7zz, 7z of 7za) of bsdtar nodig. Installeer een van deze, of pak het bestand zelf uit en kies het .pgn- of .si5-bestand erin.}
+translate N DbDlUnpackFailed {%s kon niet worden uitgepakt:
+%s}
+translate N DbDlNoGames {Er is geen PGN-bestand of Scid-database gevonden in %s.}
+translate N DbDlNeedPgn {Dit bestand is een Scid-database, die alleen een nieuwe database kan worden. Om games aan een open database toe te voegen, downloadt u in plaats daarvan een van de PGN-bestanden.}
+translate N DbDlExists {%s bestaat al. Kies een andere naam voor de nieuwe database.}
+translate N DbDlLumbraBrowser {Lumbra's Gigabase kan alleen worden gedownload vanaf de webpagina, die nu in uw browser wordt geopend.}
+translate N DbDlLumbraNew {Voor een nieuwe database downloadt u "Lumbra's Gigabase OTB, si5 - Scid 5.0" (of "Online"), of een van de PGN-bestanden.}
+translate N DbDlLumbraUpdate {Om de database up-to-date te houden, downloadt u een PGN-bestand zoals "OTB gedeeltelijk %d". Partijen die al in de database staan, worden overgeslagen.}
+translate N DbDlLumbraThenChoose {Wanneer het downloaden is voltooid, kiest u het gedownloade bestand.}
+translate N DbDlLumbraWaiting {Klik op OK wanneer het downloaden is voltooid en kies vervolgens het gedownloade bestand.}
+translate N DbDlLumbraFiles {Lumbra's Gigabase-bestanden}
+translate N DbDlChooseFile {Kies het gedownloade Gigabase-bestand van Lumbra}
+
 # Import games (skip duplicates):
 translate N ImportInto {Importeren in:}
 translate N ImportStripComments {Verwijder opmerkingen uit geïmporteerde games}
@@ -1054,6 +1087,7 @@ translate N TreeFindStalePos {De huidige stelling komt niet meer overeen met de 
 translate N TreeTitleRow \
 {Zet                           ECO    Frekwentie    Score  GemElo Prest avLen GemJaar %Remises  %Winnennen} ;
 translate N TreeTotal {TOTAAL}
+translate N TreeWindowTitle {Boom}
 translate N DoYouWantToSaveFirst {Wil u eerst de verandering bewaren?}
 translate N AddToMask {Toevoegen aan het Masker}
 translate N RemoveFromMask {Verwijderen uit het Masker}
@@ -1251,6 +1285,7 @@ translate N ReviewWriting {Bezig het verslag te schrijven...}
 translate N ReviewCoachSettings {Coachinstellingen...}
 translate N ReviewCoachNoModel {Coachtekst staat aan, maar er is geen model ingesteld. Open de verslaginstellingen en druk op Coachinstellingen... om een provider en model te kiezen.}
 translate N ReviewCoachKept {Verslag geannuleerd: %s van %s coachnotities zijn bewaard.}
+translate N ReviewCoachFailed {Coachproza: %s van %s antwoorden mislukten; %s kwam terug met proza. De eerste fout was: %s}
 translate N ReviewCoachDiscarded {Het verslag is klaar, maar de coachtekst is weggegooid: er is een andere partij geopend terwijl het model schreef.}
 translate N ReviewCoachSummaryLabel {Samenvatting}
 translate N ReviewCoachLevelLabel {Niveau}
@@ -2435,6 +2470,7 @@ translate N NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate N ConfirmStripGames {Annotaties van %d geselecteerde games verwijderen?}
 
 translate N ConvertNullMove {Converteer nulbewegingen naar opmerkingen}
+translate N ExportNagComments {Schrijf symbolen die Lichess negeert (betere zet, slechtere zet...) als commentaar}
 translate N SetupBoard {Opstellingsbord}
 translate N Rotate {Draaien}
 translate N SwitchColors {Wissel van kleur}

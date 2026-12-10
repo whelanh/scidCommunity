@@ -254,6 +254,9 @@ menuText C ToolsImportFile "Import souboru PGN parti..." 10 \
   {Importovat partie z PGN souboru}
 menuText C ToolsImportExportFolder "Importovat/exportovat složku databází..." 0 \
   {Proměňte každý soubor PGN a ChessBase ve složce na databázi Scid nebo každou databázi Scid na ChessBase}
+menuText C DbImportLumbra "Import Lumbra Gigabase" 7 {Importujte Gigabase společnosti Lumbra do nové nebo otevřené databáze a vynechejte hry, které již má}
+menuText C DbImportAjedrezCorr "Import korespondence Ajedrez" 8 {Stáhněte si korespondenční hry Ajedrez Data do nové nebo otevřené databáze a vynechejte hry, které již má}
+menuText C DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Stáhněte si deskové hry Ajedrez Data do nové nebo otevřené databáze a vynechejte hry, které již existují}
 menuText C FileImportRTF "Importovat hru RTF..." 0 \
   {Importujte hru ze souboru RTF vytvořeného společností scidCommunity}
 menuText C ToolsStartEngine1 "Spustit hern program 1" 0  {Spustit hern program 1}
@@ -893,6 +896,36 @@ translate C StartPos {Poten pozice}
 translate C Total {Celkem}
 translate C readonly {jen ke ten}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate C DbDlBusy {Sbírka her se již importuje. Počkejte prosím na dokončení.}
+translate C DbDlTarget {Vložte hry:}
+translate C DbDlNewBase {Nová databáze}
+translate C DbDlNoDuplicates {Hry, které již otevřená databáze obsahuje (stejní hráči, datum, výsledek a tahy), jsou přeskočeny, takže pozdější import znovu přidá pouze nové hry.}
+translate C DbDlNewBaseTitle {Pojmenujte novou databázi}
+translate C DbDlBaseOpen {Databáze %s je otevřená. Zavřete jej nebo zvolte jiný název.}
+translate C DbDlConfirm {Soubory %d, celkem %s, budou staženy a rozbaleny. Rozbalené hry potřebují při importu několikrát tolik volného místa na disku. Pokračovat?}
+translate C DbDlDownloading {Stahování %s: %s z %s}
+translate C DbDlDownloadingNoSize {Stahování %s: %s}
+translate C DbDlUnpacking {Rozbalování %s...}
+translate C DbDlFailed {%s nelze stáhnout:
+%s}
+translate C DbDlUnreachable {Server nebyl dostupný nebo již nemá soubor.}
+translate C DbDlIncomplete {Stahování se zastavilo dříve, než dorazil celý soubor.}
+translate C DbDlNoDownloader {Stažení vyžaduje curl nebo balíček Tcl tls.}
+translate C DbDlNo7z {Rozbalení souboru .7z vyžaduje 7-Zip (7zz, 7z nebo 7za) nebo bsdtar. Nainstalujte jeden z nich nebo soubor rozbalte sami a vyberte soubor .pgn nebo .si5 v něm.}
+translate C DbDlUnpackFailed {%s nelze rozbalit:
+%s}
+translate C DbDlNoGames {V %s nebyl nalezen žádný soubor PGN ani databáze Scid.}
+translate C DbDlNeedPgn {Tento soubor je databází Scid, která se může stát pouze novou databází. Chcete-li přidat hry do otevřené databáze, stáhněte si místo toho jeden ze souborů PGN.}
+translate C DbDlExists {%s již existuje. Zvolte jiný název pro novou databázi.}
+translate C DbDlLumbraBrowser {Gigabase společnosti Lumbra lze stáhnout pouze z její webové stránky, která se nyní otevře ve vašem prohlížeči.}
+translate C DbDlLumbraNew {Pro novou databázi si stáhněte "Lumbra's Gigabase OTB, si5 - Scid 5.0" (nebo "Online") nebo jeden ze souborů PGN.}
+translate C DbDlLumbraUpdate {Chcete-li databázi aktualizovat, stáhněte si soubor PGN, například "OTB částečné %d". Hry, které již databáze obsahuje, jsou přeskočeny.}
+translate C DbDlLumbraThenChoose {Po dokončení stahování vyberete stažený soubor.}
+translate C DbDlLumbraWaiting {Po dokončení stahování klikněte na OK a vyberte stažený soubor.}
+translate C DbDlLumbraFiles {Soubory Gigabase společnosti Lumbra}
+translate C DbDlChooseFile {Vyberte stažený soubor Gigabase společnosti Lumbra}
+
 # Import games (skip duplicates):
 translate C ImportInto {Importovat do:}
 translate C ImportStripComments {Odstraňte komentáře z importovaných her}
@@ -1029,6 +1062,7 @@ translate C TreeFindStalePos {Aktuální pozice již neodpovídá anotované poz
 translate C TreeTitleRow \
 {Tah                           ECO       Frekvence    Skre  PrElo Perf avLen  PrRok %remz   %Vyhrt}
 translate C TreeTotal {CELKEM}
+translate C TreeWindowTitle {Strom}
 translate C DoYouWantToSaveFirst {Chcete nejprve uloit}
 translate C AddToMask {Pidat do masky}
 translate C RemoveFromMask {Odstranit z masky}
@@ -1226,6 +1260,7 @@ translate C ReviewWriting {Zapisuji přehled...}
 translate C ReviewCoachSettings {Nastavení trenéra...}
 translate C ReviewCoachNoModel {Text trenéra je zapnutý, ale není nastaven žádný model. V nastavení přehledu stiskněte Nastavení trenéra... a vyberte poskytovatele a model.}
 translate C ReviewCoachKept {Přehled zrušen: zachováno %s z %s poznámek trenéra.}
+translate C ReviewCoachFailed {Kouč próza: %s z %s odpovědí selhalo; %s se vrátil s prózou. První selhání bylo: %s}
 translate C ReviewCoachDiscarded {Přehled je hotový, ale text trenéra byl zahozen: během psaní modelu byla otevřena jiná partie.}
 translate C ReviewCoachSummaryLabel {Shrnutí}
 translate C ReviewCoachLevelLabel {Úroveň}
@@ -2410,6 +2445,7 @@ translate C NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate C ConfirmStripGames {Odebrat anotace z %d vybraných her?}
 
 translate C ConvertNullMove {Pevst nulov pohyby na komente}
+translate C ExportNagComments {Pište symboly Lichess ignorované (lepší tah, horší tah...) jako komentáře}
 translate C SetupBoard {Instalan deska}
 translate C Rotate {Stdat}
 translate C SwitchColors {Pepnout barvy}

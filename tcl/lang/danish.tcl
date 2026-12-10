@@ -195,6 +195,9 @@ menuText d ToolsImportOne {Importer ét PGN-parti...} 0 {Importer et parti fra P
 menuText d ToolsImportFile "Importer partier fra PGN-filer..." 0 {Vælg en database til partierne fra en eller flere PGN-filer}
 menuText d ToolsImportExportFolder "Importer/eksporter en mappe med databaser..." 0 \
   {Gør hver PGN- og ChessBase-fil i en mappe til en Scid-database, eller hver Scid-database til en ChessBase-fil}
+menuText d DbImportLumbra "Importer Lumbra Gigabase" 7 {Importer Lumbras Gigabase til en ny eller en åben database, og spring over spil, den allerede har}
+menuText d DbImportAjedrezCorr "Importer Ajedrez-korrespondance" 8 {Download Ajedrez Data-korrespondance-spillene til en ny eller en åben database, og spring over spil, den allerede har}
+menuText d DbImportAjedrezOTB "Importer Ajedrez OTB" 16 {Download Ajedrez Data over-the-board-spillene til en ny eller en åben database, og spring over de spil, den allerede har}
 menuText d FileImportRTF "Importer RTF-parti..." 9 {Importer et parti fra en RTF-fil oprettet med Scid}
 menuText d ToolsStartEngine1 "Start motor 1" 12 {Start den første skakmotor}
 menuText d ToolsStartEngine2 "Start motor 2" 12 {Start den anden skakmotor}
@@ -825,6 +828,36 @@ translate d StartPos {Startstilling}
 translate d Total {I alt}
 translate d readonly {skrivebeskyttet}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate d DbDlBusy {En spilsamling er allerede ved at blive importeret. Vent venligst på, at det er færdigt.}
+translate d DbDlTarget {Sæt spillene i:}
+translate d DbDlNewBase {En ny database}
+translate d DbDlNoDuplicates {Spil, som en åben database allerede har (samme spillere, dato, resultat og træk) springes over, så import igen senere tilføjer kun de nye spil.}
+translate d DbDlNewBaseTitle {Navngiv den nye database}
+translate d DbDlBaseOpen {Databasen %s er åben. Luk den, eller vælg et andet navn.}
+translate d DbDlConfirm {%d filer, %s i alt, downloades og pakkes ud. Udpakket kræver spillene flere gange så meget ledig diskplads, mens de importeres. Fortsætte?}
+translate d DbDlDownloading {Downloader %s: %s af %s}
+translate d DbDlDownloadingNoSize {Downloader %s: %s}
+translate d DbDlUnpacking {Udpakker %s...}
+translate d DbDlFailed {%s kunne ikke downloades:
+%s}
+translate d DbDlUnreachable {Serveren kunne ikke nås, eller den har ikke længere filen.}
+translate d DbDlIncomplete {Downloaden stoppede, før hele filen var ankommet.}
+translate d DbDlNoDownloader {Downloading kræver curl, eller Tcl tls-pakken.}
+translate d DbDlNo7z {Udpakning af en .7z-fil kræver 7-Zip (7zz, 7z eller 7za) eller bsdtar. Installer en af ​​dem, eller pak selv filen ud og vælg .pgn- eller .si5-filen i den.}
+translate d DbDlUnpackFailed {%s kunne ikke pakkes ud:
+%s}
+translate d DbDlNoGames {Ingen PGN-fil eller Scid-database blev fundet i %s.}
+translate d DbDlNeedPgn {Denne fil er en Scid-database, som kun kan blive en ny database. For at tilføje spil til en åben database skal du downloade en af ​​PGN-filerne i stedet.}
+translate d DbDlExists {%s eksisterer allerede. Vælg et andet navn til den nye database.}
+translate d DbDlLumbraBrowser {Lumbras Gigabase kan kun downloades fra dens webside, som nu åbner i din browser.}
+translate d DbDlLumbraNew {For en ny database skal du downloade "Lumbra's Gigabase OTB, si5 - Scid 5.0" (eller "Online") eller en af ​​PGN-filerne.}
+translate d DbDlLumbraUpdate {For at opdatere databasen skal du downloade en PGN-fil såsom "OTB delvis %d". Spil, som databasen allerede har, springes over.}
+translate d DbDlLumbraThenChoose {Når overførslen er færdig, vælger du den downloadede fil.}
+translate d DbDlLumbraWaiting {Klik på OK, når overførslen er færdig, og vælg derefter den downloadede fil.}
+translate d DbDlLumbraFiles {Lumbras Gigabase-filer}
+translate d DbDlChooseFile {Vælg den downloadede Lumbras Gigabase-fil}
+
 # Import games (skip duplicates):
 translate d ImportInto {Importer til:}
 translate d ImportStripComments {Fjern kommentarer fra importerede partier}
@@ -955,6 +988,7 @@ translate d TreeFindStalePos {Brætstillingen svarer ikke længere til den komme
 # check the tree window to make sure it lines up with the actual columns.
 translate d TreeTitleRow {    Træk                      ECO       Hyppighed    Score GnsElo Præst Længde GnsÅr %Remis   %Sejre}
 translate d TreeTotal {I ALT}
+translate d TreeWindowTitle {Træ}
 translate d DoYouWantToSaveFirst {Vil du gemme først}
 translate d AddToMask {Føj til maske}
 translate d RemoveFromMask {Fjern fra maske}
@@ -1152,6 +1186,7 @@ translate d ReviewWriting {Gemmer gennemgangen...}
 translate d ReviewCoachSettings {Trænerindstillinger...}
 translate d ReviewCoachNoModel {Trænerkommentarer er slået til. Vælg udbyder og model under Trænerindstillinger i indstillingerne for gennemgang.}
 translate d ReviewCoachKept {Gennemgangen blev afbrudt. %s af %s trænerkommentarer blev bevaret.}
+translate d ReviewCoachFailed {Trænerprosa: %s af %s svar mislykkedes; %s kom tilbage med prosa. Den første fejl var: %s}
 translate d ReviewCoachDiscarded {Gennemgangen er færdig. Trænerkommentarerne blev kasseret, fordi et andet parti blev åbnet, mens modellen skrev.}
 translate d ReviewCoachSummaryLabel {Resumé}
 translate d ReviewCoachLevelLabel {Niveau}
@@ -2330,6 +2365,7 @@ translate d NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate d ConfirmStripGames {Fjern kommentarer og træksymboler fra %d valgte parti(er)?}
 
 translate d ConvertNullMove {Konverter nultræk til kommentarer}
+translate d ExportNagComments {Skriv symboler Lichess ignorerer (bedre træk, værre træk...) som kommentarer}
 translate d SetupBoard {Opstil bræt}
 translate d Rotate {Drej}
 translate d SwitchColors {Byt farver}

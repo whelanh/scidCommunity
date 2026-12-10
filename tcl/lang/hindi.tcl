@@ -252,6 +252,9 @@ menuText h ToolsImportOne "एक पीजीएन गेम आयात क�
 menuText h ToolsImportFile "पीजीएन फ़ाइलों से गेम आयात करें..." 7 {पीजीएन फ़ाइल(फ़ाइलों) से गेम आयात करें}
 menuText h ToolsImportExportFolder "डेटाबेस का एक फ़ोल्डर आयात/निर्यात करें..." 0 \
   {प्रत्येक PGN और ChessBase फ़ाइल को एक फ़ोल्डर में एक Scid डेटाबेस में बदलें, या प्रत्येक Scid डेटाबेस को एक ChessBase में बदलें}
+menuText h DbImportLumbra "लुम्ब्रा गीगाबेस आयात करें" 7 {लुम्ब्रा के गीगाबेस को एक नए या खुले डेटाबेस में आयात करें, इसमें पहले से मौजूद गेम को छोड़ दें}
+menuText h DbImportAjedrezCorr "एजेड्रेज़ पत्राचार आयात करें" 8 {Ajedrez डेटा पत्राचार गेम को पहले से मौजूद गेम को छोड़कर, एक नए या खुले डेटाबेस में डाउनलोड करें}
+menuText h DbImportAjedrezOTB "एजेड्रेज़ ओटीबी आयात करें" 16 {Ajedrez डेटा ओवर-द-बोर्ड गेम को एक नए या खुले डेटाबेस में डाउनलोड करें, पहले से मौजूद गेम को छोड़ दें}
 menuText h FileImportRTF "आरटीएफ गेम आयात करें..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText h ToolsStartEngine1 "इंजन प्रारंभ करें 1" 13  {इंजन प्रारंभ करें 1}
@@ -889,6 +892,36 @@ translate h StartPos {आरंभ स्थिति}
 translate h Total {कुल}
 translate h readonly {केवल पढ़ने के लिए}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate h DbDlBusy {गेम संग्रह पहले से ही आयात किया जा रहा है. कृपया इसके ख़त्म होने तक प्रतीक्षा करें.}
+translate h DbDlTarget {खेलों को इसमें रखें:}
+translate h DbDlNewBase {एक नया डेटाबेस}
+translate h DbDlNoDuplicates {वे गेम जो एक खुले डेटाबेस में पहले से मौजूद हैं (समान खिलाड़ी, दिनांक, परिणाम और चालें) छोड़ दिए जाते हैं, इसलिए बाद में फिर से आयात करने पर केवल नए गेम जुड़ते हैं।}
+translate h DbDlNewBaseTitle {नए डेटाबेस को नाम दें}
+translate h DbDlBaseOpen {डेटाबेस %s खुला है। इसे बंद करें, या कोई अन्य नाम चुनें.}
+translate h DbDlConfirm {%d फ़ाइलें, %s कुल मिलाकर, डाउनलोड और अनपैक की जाएंगी। अनपैक्ड, गेम्स को आयात करते समय कई गुना अधिक खाली डिस्क स्थान की आवश्यकता होती है। जारी रखना?}
+translate h DbDlDownloading {%s को डाउनलोड किया जा रहा है: %s में से %s}
+translate h DbDlDownloadingNoSize {डाउनलोड हो रहा है %s: %s}
+translate h DbDlUnpacking {अनपैकिंग %s...}
+translate h DbDlFailed {%s डाउनलोड नहीं किया जा सका:
+%s}
+translate h DbDlUnreachable {सर्वर तक नहीं पहुंचा जा सका, या उसके पास अब फ़ाइल नहीं है।}
+translate h DbDlIncomplete {पूरी फ़ाइल आने से पहले ही डाउनलोड रुक गया।}
+translate h DbDlNoDownloader {डाउनलोड करने के लिए curl, या Tcl tls पैकेज की आवश्यकता है।}
+translate h DbDlNo7z {.7z फ़ाइल को अनपैक करने के लिए 7-ज़िप (7zz, 7z या 7za) या bsdtar की आवश्यकता होती है। उनमें से एक को स्थापित करें, या फ़ाइल को स्वयं अनपैक करें और उसके अंदर .pgn या .si5 फ़ाइल चुनें।}
+translate h DbDlUnpackFailed {%s अनपैक नहीं किया जा सका:
+%s}
+translate h DbDlNoGames {%s में कोई पीजीएन फ़ाइल या स्किड डेटाबेस नहीं मिला।}
+translate h DbDlNeedPgn {यह फ़ाइल एक स्किड डेटाबेस है, जो केवल एक नया डेटाबेस बन सकता है। किसी खुले डेटाबेस में गेम जोड़ने के लिए, इसके बजाय PGN फ़ाइलों में से एक डाउनलोड करें।}
+translate h DbDlExists {%s पहले से मौजूद है। नए डेटाबेस के लिए दूसरा नाम चुनें.}
+translate h DbDlLumbraBrowser {लुम्ब्रा के गीगाबेस को केवल इसके वेब पेज से डाउनलोड किया जा सकता है, जो अब आपके ब्राउज़र में खुलेगा।}
+translate h DbDlLumbraNew {नए डेटाबेस के लिए, "लुम्ब्रा'स गीगाबेस ओटीबी, एसआई5 - स्किड 5.0" (या "ऑनलाइन"), या पीजीएन फाइलों में से एक डाउनलोड करें।}
+translate h DbDlLumbraUpdate {डेटाबेस को अद्यतन करने के लिए, एक पीजीएन फ़ाइल डाउनलोड करें जैसे "ओटीबी आंशिक %d"। डेटाबेस में पहले से मौजूद गेम्स को छोड़ दिया गया है।}
+translate h DbDlLumbraThenChoose {जब डाउनलोड समाप्त हो जाए, तो आप डाउनलोड की गई फ़ाइल चुनेंगे।}
+translate h DbDlLumbraWaiting {डाउनलोड समाप्त होने पर ओके पर क्लिक करें, फिर डाउनलोड की गई फ़ाइल चुनें।}
+translate h DbDlLumbraFiles {लुम्ब्रा की गीगाबेस फ़ाइलें}
+translate h DbDlChooseFile {डाउनलोड की गई लुम्ब्रा की गीगाबेस फ़ाइल चुनें}
+
 # Import games (skip duplicates):
 translate h ImportInto {इसमें आयात करें:}
 translate h ImportStripComments {आयातित खेलों से टिप्पणियाँ हटाएँ}
@@ -1024,6 +1057,7 @@ translate h TreeFindStalePos {वर्तमान स्थिति अब �
 translate h TreeTitleRow \
   {मूव(एं) ईसीओ फ्रीक्वेंसी स्कोर एवएलो पर्फ avLen एवीवर्ष %ड्रॉ %जीत}
 translate h TreeTotal {कुल}
+translate h TreeWindowTitle {पेड़}
 translate h DoYouWantToSaveFirst {क्या आप पहले बचत करना चाहते हैं?}
 translate h AddToMask {मास्क में जोड़ें}
 translate h RemoveFromMask {मास्क से हटाएँ}
@@ -1221,6 +1255,7 @@ translate h ReviewWriting {समीक्षा लिखी जा रही �
 translate h ReviewCoachSettings {कोच सेटिंग्स...}
 translate h ReviewCoachNoModel {कोच की टिप्पणी चालू है, लेकिन कोई मॉडल कॉन्फ़िगर नहीं है। समीक्षा सेटिंग्स खोलें और प्रदाता तथा मॉडल चुनने के लिए कोच सेटिंग्स... दबाएँ।}
 translate h ReviewCoachKept {समीक्षा रद्द: %2$s में से %1$s कोच टिप्पणियाँ रखी गईं।}
+translate h ReviewCoachFailed {कोच गद्य: %s में से %s उत्तर विफल रहे; %s गद्य के साथ वापस आये। पहली विफलता थी: %s}
 translate h ReviewCoachDiscarded {समीक्षा पूरी हुई, लेकिन कोच की टिप्पणी हटा दी गई: मॉडल के लिखते समय दूसरा खेल खोला गया।}
 translate h ReviewCoachSummaryLabel {सारांश}
 translate h ReviewCoachLevelLabel {स्तर}
@@ -2388,6 +2423,7 @@ translate h NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate h ConfirmStripGames {%d चयनित गेम से एनोटेशन स्ट्रिप करें?}
 
 translate h ConvertNullMove {शून्य चालों को टिप्पणियों में बदलें}
+translate h ExportNagComments {टिप्पणियों के रूप में उन प्रतीकों को लिखें जिन्हें लाइकेस अनदेखा करता है (बेहतर कदम, बदतर कदम...)।}
 translate h SetupBoard {सेटअप बोर्ड}
 translate h Rotate {घुमाएँ}
 translate h SwitchColors {रंग बदलें}

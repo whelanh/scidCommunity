@@ -293,6 +293,9 @@ menuText J ToolsImportOne "Увези једну ПГН игру..." 0 \
 menuText J ToolsImportFile "Увезите игре из ПГН датотека..." 7 {Увезите игре из ПГН датотека}
 menuText J ToolsImportExportFolder "Увезите/извезите фасциклу база података..." 0 \
   {Претворите сваку ПГН и ЦхессБасе датотеку у фасцикли у Сцид базу података, или сваку Сцид базу података у ЦхессБасе}
+menuText J DbImportLumbra "Увезите Лумбра Гигабасе" 7 {Увезите Лумбрину Гигабасе у нову или отворену базу података, прескачући игре које већ има}
+menuText J DbImportAjedrezCorr "Импорт Аједрез Цорреспонденце" 8 {Преузмите дописне игре Аједрез Дата у нову или отворену базу података, прескачући игре које већ постоје}
+menuText J DbImportAjedrezOTB "Увоз Аједрез ОТБ" 16 {Преузмите игрице Аједрез Дата преко плоче у нову или отворену базу података, прескачући игре које већ има}
 menuText J FileImportRTF "Увези РТФ игру..." 0 \
   {Увезите игру из РТФ датотеке коју је креирао сцидЦоммунити}
 menuText J ToolsStartEngine1 "Покрените мотор 1" 13  {Покрените мотор 1}
@@ -930,6 +933,36 @@ translate J StartPos {Почетна позиција}
 translate J Total {Укупно}
 translate J readonly {само за читање}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate J DbDlBusy {Колекција игара се већ увози. Сачекајте да се заврши.}
+translate J DbDlTarget {Ставите игре у:}
+translate J DbDlNewBase {Нова база података}
+translate J DbDlNoDuplicates {Игре које отворена база података већ има (исти играчи, датум, резултат и потези) се прескачу, тако да се поновним увозом касније додају само нове игре.}
+translate J DbDlNewBaseTitle {Именујте нову базу података}
+translate J DbDlBaseOpen {База података %s је отворен. Затворите га или изаберите друго име.}
+translate J DbDlConfirm {%d датотеке, %s све у свему, биће преузето и распаковано. Када се не распакују, игрицама је потребно неколико пута више слободног простора на диску док су увезене. Наставити?}
+translate J DbDlDownloading {Преузимање %s: %s оф %s}
+translate J DbDlDownloadingNoSize {Преузимање %s: %s}
+translate J DbDlUnpacking {Распакивање %s...}
+translate J DbDlFailed {%s није могуће преузети:
+%s}
+translate J DbDlUnreachable {Није могуће приступити серверу или више нема датотеку.}
+translate J DbDlIncomplete {Преузимање је заустављено пре него што је цела датотека стигла.}
+translate J DbDlNoDownloader {За преузимање је потребан цурл или Тцл тлс пакет.}
+translate J DbDlNo7z {За распакивање .7з датотеке потребан је 7-Зип (7зз, 7з или 7за) или бсдтар. Инсталирајте један од њих или сами распакујте датотеку и изаберите .пгн или .си5 датотеку унутар ње.}
+translate J DbDlUnpackFailed {%s не може се распаковати:
+%s}
+translate J DbDlNoGames {Није пронађена ниједна ПГН датотека или Сцид база података %s.}
+translate J DbDlNeedPgn {Ова датотека је Сцид база података, која може постати само нова база података. Да бисте додали игре у отворену базу података, преузмите једну од ПГН датотека.}
+translate J DbDlExists {%s већ постоји. Изаберите друго име за нову базу података.}
+translate J DbDlLumbraBrowser {Лумбрин Гигабасе се може преузети само са његове веб странице, која ће се сада отворити у вашем претраживачу.}
+translate J DbDlLumbraNew {За нову базу података, преузмите "Лумбра'с Гигабасе ОТБ, си5 - Сцид 5.0" (или "Онлине"), или једну од ПГН датотека.}
+translate J DbDlLumbraUpdate {Да бисте ажурирали базу података, преузмите ПГН датотеку као што је „ОТБ делимично %d". Игре које база података већ има су прескочене.}
+translate J DbDlLumbraThenChoose {Када се преузимање заврши, изаберите преузету датотеку.}
+translate J DbDlLumbraWaiting {Кликните на ОК када се преузимање заврши, а затим изаберите преузету датотеку.}
+translate J DbDlLumbraFiles {Лумбрине Гигабасе датотеке}
+translate J DbDlChooseFile {Изаберите преузету Лумбрину Гигабасе датотеку}
+
 # Import games (skip duplicates):
 translate J ImportInto {Увези у:}
 translate J ImportStripComments {Уклоните коментаре из увезених игара}
@@ -1065,6 +1098,7 @@ translate J TreeFindStalePos {Тренутна позиција више не о
 translate J TreeTitleRow \
   {Мове                          ЕЦО       Фрекуенци     Сцоре АвЕло Перф avLen АвИеар %Draws     %Вин}
 translate J TreeTotal {ТОТАЛ}
+translate J TreeWindowTitle {Дрво}
 translate J DoYouWantToSaveFirst {Да ли желите прво да сачувате}
 translate J AddToMask {Додајте у маску}
 translate J RemoveFromMask {Уклоните из маске}
@@ -1262,6 +1296,7 @@ translate J ReviewWriting {Упис прегледа...}
 translate J ReviewCoachSettings {Подешавања тренера...}
 translate J ReviewCoachNoModel {Текст тренера је укључен, али модел није подешен. Отворите подешавања прегледа и притисните Подешавања тренера... да изаберете добављача и модел.}
 translate J ReviewCoachKept {Преглед отказан: сачувано је %s од %s тренерских напомена.}
+translate J ReviewCoachFailed {тренерска проза: %s оф %s одговори нису успели; %s вратио са прозом. Први неуспех је био: %s}
 translate J ReviewCoachDiscarded {Преглед је завршен, али је текст тренера одбачен: друга партија је отворена док је модел писао.}
 translate J ReviewCoachSummaryLabel {Резиме}
 translate J ReviewCoachLevelLabel {Ниво}
@@ -2429,6 +2464,7 @@ translate J NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate J ConfirmStripGames {Уклонити напомене из %d изабраних игара?}
 
 translate J ConvertNullMove {Претворите нулте потезе у коментаре}
+translate J ExportNagComments {Напишите симболе које Лицхесс игнорише (бољи потез, лошији потез...) као коментаре}
 translate J SetupBoard {Сетуп Боард}
 translate J Rotate {Ротирај}
 translate J SwitchColors {Замените боје}

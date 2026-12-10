@@ -258,6 +258,9 @@ menuText I ToolsImportFile "Importa partite da file PGN/ChessBase..." 26 \
   {Importa le partite da file PGN o database ChessBase}
 menuText I ToolsImportExportFolder "Importa/esporta una cartella di database..." 0 \
   {Trasforma ogni file PGN e ChessBase di una cartella in un database Scid, o ogni database Scid in uno ChessBase}
+menuText I DbImportLumbra "Importa Gigabase Lumbra" 7 {Importa Gigabase di Lumbra in un database nuovo o aperto, saltando i giochi già presenti}
+menuText I DbImportAjedrezCorr "Importa la corrispondenza di Ajedrez" 8 {Scarica i giochi per corrispondenza di Ajedrez Data in un database nuovo o aperto, saltando i giochi già presenti}
+menuText I DbImportAjedrezOTB "Importa Ajedrez OTB" 16 {Scarica i giochi over-the-board di Ajedrez Data in un database nuovo o aperto, saltando i giochi già presenti}
 menuText I FileImportRTF "Importa gioco RTF..." 0 \
   {Importa un gioco da un file RTF creato da scidCommunity}
 menuText I ToolsStartEngine1 "Avvia il motore 1" 16  {Avvia il primo motore per l'analisi della posizione}
@@ -897,6 +900,36 @@ translate I StartPos {Posizione iniziale}
 translate I Total {Totale}
 translate I readonly {sola lettura}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate I DbDlBusy {È già in corso l'importazione di una raccolta di giochi. Per favore attendi che finisca.}
+translate I DbDlTarget {Inserisci i giochi:}
+translate I DbDlNewBase {Una nuova banca dati}
+translate I DbDlNoDuplicates {Le partite già presenti in un database aperto (stessi giocatori, data, risultato e mosse) vengono saltate, quindi importando nuovamente in seguito vengono aggiunte solo le nuove partite.}
+translate I DbDlNewBaseTitle {Assegna un nome al nuovo database}
+translate I DbDlBaseOpen {Il database %s è aperto. Chiudilo o scegli un altro nome.}
+translate I DbDlConfirm {I file %d, %s in tutto, verranno scaricati e decompressi. Una volta scompattati, i giochi necessitano di una quantità di spazio libero su disco molto maggiore durante l'importazione. Continuare?}
+translate I DbDlDownloading {Download in corso di %s: %s di %s}
+translate I DbDlDownloadingNoSize {Download in corso %s: %s}
+translate I DbDlUnpacking {Disimballaggio %s...}
+translate I DbDlFailed {Impossibile scaricare %s:
+%s}
+translate I DbDlUnreachable {Non è stato possibile raggiungere il server oppure il file non è più presente.}
+translate I DbDlIncomplete {Il download si è interrotto prima che fosse arrivato l'intero file.}
+translate I DbDlNoDownloader {Il download richiede curl o il pacchetto Tcl tls.}
+translate I DbDlNo7z {Per decomprimere un file .7z è necessario 7-Zip (7zz, 7z o 7za) o bsdtar. Installane uno oppure decomprimi tu stesso il file e scegli il file .pgn o .si5 al suo interno.}
+translate I DbDlUnpackFailed {Impossibile decomprimere %s:
+%s}
+translate I DbDlNoGames {Nessun file PGN o database Scid trovato in %s.}
+translate I DbDlNeedPgn {Questo file è un database Scid, che può solo diventare un nuovo database. Per aggiungere giochi a un database aperto, scarica invece uno dei file PGN.}
+translate I DbDlExists {%s esiste già. Scegli un altro nome per il nuovo database.}
+translate I DbDlLumbraBrowser {Gigabase di Lumbra può essere scaricato solo dalla sua pagina web, che ora si aprirà nel tuo browser.}
+translate I DbDlLumbraNew {Per un nuovo database, scarica "Lumbra's Gigabase OTB, si5 - Scid 5.0" (o "Online") o uno dei file PGN.}
+translate I DbDlLumbraUpdate {Per aggiornare il database, scaricare un file PGN come "OTB parziale %d". I giochi già presenti nel database vengono saltati.}
+translate I DbDlLumbraThenChoose {Al termine del download, sceglierai il file scaricato.}
+translate I DbDlLumbraWaiting {Fare clic su OK al termine del download, quindi scegliere il file scaricato.}
+translate I DbDlLumbraFiles {File Gigabase di Lumbra}
+translate I DbDlChooseFile {Scegli il file Gigabase di Lumbra scaricato}
+
 # Import games (skip duplicates):
 translate I ImportInto {Importa in:}
 translate I ImportStripComments {Elimina i commenti dai giochi importati}
@@ -1233,6 +1266,7 @@ translate I ReviewWriting {Scrittura dell'analisi...}
 translate I ReviewCoachSettings {Impostazioni del coach...}
 translate I ReviewCoachNoModel {Il testo del coach è attivo, ma nessun modello è configurato. Apri le impostazioni dell'analisi e premi Impostazioni del coach... per scegliere provider e modello.}
 translate I ReviewCoachKept {Analisi annullata: sono state conservate %s note del coach su %s.}
+translate I ReviewCoachFailed {Prosa dell'allenatore: %s di %s risposte fallite; %s è tornato con la prosa. Il primo errore è stato: %s}
 translate I ReviewCoachDiscarded {L'analisi è completa, ma il testo del coach è stato scartato: è stata aperta un'altra partita mentre il modello scriveva.}
 translate I ReviewCoachSummaryLabel {Riepilogo}
 translate I ReviewCoachLevelLabel {Livello}

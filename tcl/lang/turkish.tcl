@@ -256,6 +256,9 @@ menuText T ToolsImportOne "Bir PGN Oyununu İçe Aktar..." 0 \
 menuText T ToolsImportFile "Oyunları PGN Dosyalarından İçe Aktar..." 7 {Oyunları PGN dosyalarından içe aktarın}
 menuText T ToolsImportExportFolder "Bir Veritabanları Klasörünü İçe/Dışa Aktar..." 0 \
   {Bir klasördeki her PGN ve ChessBase dosyasını bir Scid veritabanına veya her Scid veritabanını bir ChessBase veritabanına dönüştürün}
+menuText T DbImportLumbra "Lumbra Gigabase'i içe aktar" 7 {Lumbra'nın Gigabase'ini yeni veya açık bir veritabanına aktarın ve halihazırda sahip olduğu oyunları atlayın}
+menuText T DbImportAjedrezCorr "Ajedrez Yazışmalarını İçe Aktar" 8 {Ajedrez Data yazışma oyunlarını, halihazırda sahip olduğu oyunları atlayarak yeni veya açık bir veritabanına indirin}
+menuText T DbImportAjedrezOTB "Ajedrez OTB'yi içe aktar" 16 {Ajedrez Data'nın yerleşik oyunlarını yeni veya açık bir veritabanına indirin ve halihazırda sahip olduğu oyunları atlayın}
 menuText T FileImportRTF "RTF Oyununu İçe Aktar..." 0 \
   {ScidCommunity tarafından oluşturulan bir RTF dosyasından oyunu içe aktarın}
 menuText T ToolsStartEngine1 "Motor 1'i çalıştırın" 13  {Motor 1'i çalıştırın}
@@ -893,6 +896,36 @@ translate T StartPos {Başlangıç ​​konumu}
 translate T Total {Toplam}
 translate T readonly {salt okunur}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate T DbDlBusy {Bir oyun koleksiyonu zaten içe aktarılıyor. Lütfen bitmesini bekleyin.}
+translate T DbDlTarget {Oyunları yerleştirin:}
+translate T DbDlNewBase {Yeni bir veritabanı}
+translate T DbDlNoDuplicates {Açık bir veritabanında zaten bulunan oyunlar (aynı oyuncular, tarih, sonuç ve hamleler) atlanır, bu nedenle daha sonra tekrar içe aktarıldığında yalnızca yeni oyunlar eklenir.}
+translate T DbDlNewBaseTitle {Yeni veritabanını adlandırın}
+translate T DbDlBaseOpen {%s veritabanı açık. Kapatın veya başka bir ad seçin.}
+translate T DbDlConfirm {Toplam %d dosya, %s indirilecek ve paketten çıkarılacak. Paketlenmemiş oyunlar, içe aktarılırken bunun birkaç katı kadar boş disk alanına ihtiyaç duyar. Devam etmek?}
+translate T DbDlDownloading {%s indiriliyor: %s / %s}
+translate T DbDlDownloadingNoSize {%s indiriliyor: %s}
+translate T DbDlUnpacking {%s paketini açıyoruz...}
+translate T DbDlFailed {%s indirilemedi:
+%s}
+translate T DbDlUnreachable {Sunucuya ulaşılamadı veya dosya artık mevcut değil.}
+translate T DbDlIncomplete {Dosyanın tamamı ulaşmadan indirme işlemi durduruldu.}
+translate T DbDlNoDownloader {İndirmek için curl veya Tcl tls paketi gerekiyor.}
+translate T DbDlNo7z {Bir .7z dosyasının paketini açmak için 7-Zip (7zz, 7z veya 7za) veya bsdtar gerekir. Bunlardan birini yükleyin veya dosyayı kendiniz açın ve içindeki .pgn veya .si5 dosyasını seçin.}
+translate T DbDlUnpackFailed {%s paketi açılamadı:
+%s}
+translate T DbDlNoGames {%s içinde hiçbir PGN dosyası veya Scid veritabanı bulunamadı.}
+translate T DbDlNeedPgn {Bu dosya bir Scid veritabanıdır ve yalnızca yeni bir veritabanı haline gelebilir. Açık bir veritabanına oyun eklemek için bunun yerine PGN dosyalarından birini indirin.}
+translate T DbDlExists {%s zaten mevcut. Yeni veritabanı için başka bir ad seçin.}
+translate T DbDlLumbraBrowser {Lumbra'nın Gigabase'i yalnızca artık tarayıcınızda açılacak olan web sayfasından indirilebilir.}
+translate T DbDlLumbraNew {Yeni bir veritabanı için "Lumbra's Gigabase OTB, si5 - Scid 5.0" (veya "Online") veya PGN dosyalarından birini indirin.}
+translate T DbDlLumbraUpdate {Veritabanını güncel hale getirmek için "OTB kısmi %d" gibi bir PGN dosyası indirin. Veritabanında zaten bulunan oyunlar atlanır.}
+translate T DbDlLumbraThenChoose {İndirme işlemi bittiğinde indirilen dosyayı seçeceksiniz.}
+translate T DbDlLumbraWaiting {İndirme işlemi tamamlandığında Tamam'a tıklayın ve indirilen dosyayı seçin.}
+translate T DbDlLumbraFiles {Lumbra'nın Gigabase dosyaları}
+translate T DbDlChooseFile {İndirilen Lumbra'nın Gigabase dosyasını seçin}
+
 # Import games (skip duplicates):
 translate T ImportInto {Şuraya aktar:}
 translate T ImportStripComments {İçe aktarılan oyunlardaki yorumları kaldır}
@@ -1028,6 +1061,7 @@ translate T TreeFindStalePos {Geçerli konum artık açıklama eklenmiş ağaç 
 translate T TreeTitleRow \
 {                              ECO Frekans Puanını Taşı AvElo Perf avLen AvYıl %Çekimler      %Win}
 translate T TreeTotal {TOPLAM}
+translate T TreeWindowTitle {Ağaç}
 translate T DoYouWantToSaveFirst {Önce kaydetmek ister misiniz?}
 translate T AddToMask {Maskeye Ekle}
 translate T RemoveFromMask {Maskeden Kaldır}
@@ -1225,6 +1259,7 @@ translate T ReviewWriting {İnceleme yazılıyor...}
 translate T ReviewCoachSettings {Antrenör ayarları...}
 translate T ReviewCoachNoModel {Antrenör metni açık, ancak model yapılandırılmamış. İnceleme ayarlarını açın ve sağlayıcı ile modeli seçmek için Antrenör ayarları... düğmesine basın.}
 translate T ReviewCoachKept {İnceleme iptal edildi: %s / %s antrenör notu korundu.}
+translate T ReviewCoachFailed {Koçun düzyazısı: %s / %s yanıtları başarısız oldu; %s düzyazıyla geri döndü. İlk başarısızlık şuydu: %s}
 translate T ReviewCoachDiscarded {İnceleme tamamlandı, ancak antrenör metni atıldı: model yazarken başka bir oyun açıldı.}
 translate T ReviewCoachSummaryLabel {Özet}
 translate T ReviewCoachLevelLabel {Seviye}
@@ -2392,6 +2427,7 @@ translate T NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate T ConfirmStripGames {Seçili %d oyundaki ek açıklamalar kaldırılsın mı?}
 
 translate T ConvertNullMove {Boş hareketleri yorumlara dönüştürün}
+translate T ExportNagComments {Yorum olarak Lichess göz ardı edilen sembolleri (daha iyi hamle, daha kötü hamle...) yazın}
 translate T SetupBoard {Kurulum Panosu}
 translate T Rotate {Döndür}
 translate T SwitchColors {Renkleri değiştir}

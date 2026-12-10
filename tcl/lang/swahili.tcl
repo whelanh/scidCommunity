@@ -252,6 +252,9 @@ menuText Z ToolsImportOne "Ingiza Mchezo Mmoja wa PGN..." 0 \
 menuText Z ToolsImportFile "Ingiza Michezo kutoka kwa Faili za PGN..." 7 {Ingiza michezo kutoka kwa faili za PGN}
 menuText Z ToolsImportExportFolder "Ingiza/Hamisha Folda ya Hifadhidata..." 0 \
   {Badili kila faili ya PGN na ChessBase kwenye folda kuwa hifadhidata ya Scid, au kila hifadhidata ya Scid kuwa ChessBase moja.}
+menuText Z DbImportLumbra "Ingiza Lumbra Gigabase" 7 {Ingiza Gigabase ya Lumbra kwenye hifadhidata mpya au wazi, kuruka michezo ambayo tayari inayo}
+menuText Z DbImportAjedrezCorr "Ingiza Mawasiliano ya Ajedrez" 8 {Pakua michezo ya mawasiliano ya Ajedrez Data kwenye hifadhidata mpya au wazi, ukiruka michezo ambayo tayari inayo}
+menuText Z DbImportAjedrezOTB "Ingiza Ajedrez OTB" 16 {Pakua michezo ya ubaoni ya Ajedrez Data kwenye hifadhidata mpya au wazi, ukiruka michezo ambayo tayari inayo.}
 menuText Z FileImportRTF "Ingiza Mchezo wa RTF..." 0 \
   {Ingiza mchezo kutoka kwa faili ya RTF iliyoundwa na scidCommunity}
 menuText Z ToolsStartEngine1 "Anza injini 1" 13  {Anza injini 1}
@@ -889,6 +892,36 @@ translate Z StartPos {Nafasi ya kuanza}
 translate Z Total {Jumla}
 translate Z readonly {kusoma tu}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate Z DbDlBusy {Mkusanyiko wa mchezo tayari unaletwa. Tafadhali subiri imalize.}
+translate Z DbDlTarget {Weka michezo ndani:}
+translate Z DbDlNewBase {Hifadhidata mpya}
+translate Z DbDlNoDuplicates {Michezo ambayo hifadhidata iliyo wazi tayari inayo (wachezaji sawa, tarehe, matokeo na hatua) inarukwa, kwa hivyo kuleta tena baadaye huongeza michezo mipya pekee.}
+translate Z DbDlNewBaseTitle {Taja hifadhidata mpya}
+translate Z DbDlBaseOpen {Hifadhidata %s imefunguliwa. Ifunge, au uchague jina lingine.}
+translate Z DbDlConfirm {%d faili, %s kwa jumla, itapakuliwa na kufunguliwa. Haijapakiwa, michezo inahitaji mara kadhaa ya nafasi hiyo isiyolipishwa ya diski wakati inaletwa. Ungependa kuendelea?}
+translate Z DbDlDownloading {Inapakua %s: %s kati ya %s}
+translate Z DbDlDownloadingNoSize {Inapakua %s: %s}
+translate Z DbDlUnpacking {Inafungua %s...}
+translate Z DbDlFailed {%s haikuweza kupakuliwa:
+%s}
+translate Z DbDlUnreachable {Seva haikuweza kufikiwa, au haina faili tena.}
+translate Z DbDlIncomplete {Upakuaji ulisimamishwa kabla ya faili nzima kufika.}
+translate Z DbDlNoDownloader {Inapakua mahitaji curl, au kifurushi cha Tcl tls.}
+translate Z DbDlNo7z {Kufungua faili ya .7z kunahitaji 7-Zip (7zz, 7z au 7za) au bsdtar. Sakinisha mojawapo, au fungua faili mwenyewe na uchague faili ya .pgn au .si5 ndani yake.}
+translate Z DbDlUnpackFailed {%s haikuweza kufunguliwa:
+%s}
+translate Z DbDlNoGames {Hakuna faili ya PGN au hifadhidata ya Scid iliyopatikana katika %s.}
+translate Z DbDlNeedPgn {Faili hii ni hifadhidata ya Scid, ambayo inaweza kuwa hifadhidata mpya pekee. Ili kuongeza michezo kwenye hifadhidata iliyo wazi, pakua faili mojawapo ya PGN badala yake.}
+translate Z DbDlExists {%s tayari ipo. Chagua jina lingine la hifadhidata mpya.}
+translate Z DbDlLumbraBrowser {Gigabase ya Lumbra inaweza tu kupakuliwa kutoka kwa ukurasa wake wa wavuti, ambao sasa utafunguliwa kwenye kivinjari chako.}
+translate Z DbDlLumbraNew {Kwa hifadhidata mpya, pakua "Lumbra's Gigabase OTB, si5 - Scid 5.0" (au "Mkondoni"), au mojawapo ya faili za PGN.}
+translate Z DbDlLumbraUpdate {Ili kusasisha hifadhidata, pakua faili ya PGN kama vile "OTB sehemu %d". Michezo ambayo hifadhidata tayari inayo imerukwa.}
+translate Z DbDlLumbraThenChoose {Wakati upakuaji umekamilika, utachagua faili iliyopakuliwa.}
+translate Z DbDlLumbraWaiting {Bofya SAWA wakati upakuaji umekamilika, kisha uchague faili iliyopakuliwa.}
+translate Z DbDlLumbraFiles {Faili za Gigabase za Lumbra}
+translate Z DbDlChooseFile {Chagua faili ya Gigabase ya Lumbra iliyopakuliwa}
+
 # Import games (skip duplicates):
 translate Z ImportInto {Ingiza kwenye:}
 translate Z ImportStripComments {Ondoa maoni kutoka kwa michezo iliyoingizwa}
@@ -1024,6 +1057,7 @@ translate Z TreeFindStalePos {Nafasi ya sasa hailingani tena na nafasi ya mti il
 translate Z TreeTitleRow \
   {Move(s) ECO Frequency Score AvElo Perf avLen AvYear %Draws %Shinda}
 translate Z TreeTotal {JUMLA}
+translate Z TreeWindowTitle {Mti}
 translate Z DoYouWantToSaveFirst {Je, unataka kuokoa kwanza}
 translate Z AddToMask {Ongeza kwa Mask}
 translate Z RemoveFromMask {Ondoa kutoka kwa Mask}
@@ -1221,6 +1255,7 @@ translate Z ReviewWriting {Inaandika ukaguzi...}
 translate Z ReviewCoachSettings {Mipangilio ya kocha...}
 translate Z ReviewCoachNoModel {Maandishi ya kocha yamewashwa, lakini hakuna modeli iliyowekwa. Fungua mipangilio ya ukaguzi na bonyeza Mipangilio ya kocha... kuchagua mtoa huduma na modeli.}
 translate Z ReviewCoachKept {Ukaguzi umeghairiwa: %s kati ya %s maelezo ya kocha yamehifadhiwa.}
+translate Z ReviewCoachFailed {Kocha nathari: %s ya %s majibu yameshindwa; %s akarudi na nathari. Ushindi wa kwanza ulikuwa: %s}
 translate Z ReviewCoachDiscarded {Ukaguzi umekamilika, lakini maandishi ya kocha yametupwa: mchezo mwingine ulifunguliwa wakati modeli ilikuwa inaandika.}
 translate Z ReviewCoachSummaryLabel {Muhtasari}
 translate Z ReviewCoachLevelLabel {Kiwango}
@@ -2388,6 +2423,7 @@ translate Z NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate Z ConfirmStripGames {Ungependa kufuta vidokezo kutoka michezo %d iliyochaguliwa?}
 
 translate Z ConvertNullMove {Badilisha miondoko batili kuwa maoni}
+translate Z ExportNagComments {Andika alama Lichess hupuuza (sogeza bora, sogeza mbaya zaidi...) kama maoni}
 translate Z SetupBoard {Bodi ya Kuweka}
 translate Z Rotate {Zungusha}
 translate Z SwitchColors {Badilisha rangi}

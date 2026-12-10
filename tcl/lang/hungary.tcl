@@ -258,6 +258,9 @@ menuText H ToolsImportFile "PGN-fájl importálása..." 2 \
   {PGN-fájl összes játszmájának importálása}
 menuText H ToolsImportExportFolder "Adatbázismappák importálása/exportálása..." 0 \
   {Minden egyes mappában lévő PGN és ChessBase fájlt alakítson Scid adatbázissá, vagy minden Scid adatbázist ChessBase adatbázissá}
+menuText H DbImportLumbra "Importálja a Lumbra Gigabase-t" 7 {Importálja a Lumbra Gigabase-jét egy új vagy egy nyitott adatbázisba, kihagyva a már meglévő játékokat}
+menuText H DbImportAjedrezCorr "Import Ajedrez levelezés" 8 {Töltse le az Ajedrez Data levelezési játékokat egy új vagy egy nyitott adatbázisba, kihagyva a már meglévő játékokat}
+menuText H DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Töltse le az Ajedrez Data over-the-board játékokat egy új vagy egy nyílt adatbázisba, kihagyva a már meglévő játékokat}
 menuText H FileImportRTF "RTF játék importálása..." 0 \
   {Játék importálása a scidCommunity által létrehozott RTF-fájlból}
 menuText H ToolsStartEngine1 "Az 1. motor elindítása" 3  {Elindítja az 1. motort.}
@@ -897,6 +900,36 @@ translate H StartPos {Kezdõállás}
 translate H Total {Összesen}
 translate H readonly {read-only} ;# ***
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate H DbDlBusy {Már folyamatban van egy játékgyűjtemény importálása. Kérjük, várja meg, amíg befejeződik.}
+translate H DbDlTarget {Tedd be a játékokat:}
+translate H DbDlNewBase {Egy új adatbázis}
+translate H DbDlNoDuplicates {Azok a játékok, amelyek egy nyitott adatbázisban már vannak (ugyanazok a játékosok, dátum, eredmény és lépések), kimaradnak, így a későbbi újraimportálás csak az új játékokat adja hozzá.}
+translate H DbDlNewBaseTitle {Nevezze el az új adatbázist}
+translate H DbDlBaseOpen {Az adatbázis %s nyitva van. Zárja be, vagy válasszon másik nevet.}
+translate H DbDlConfirm {%d fájlok, %s összességében letölti és kicsomagolja. Kicsomagolva a játékoknak többszöröse szabad lemezterületre van szükségük az importálás során. Folytatja?}
+translate H DbDlDownloading {Letöltés %s: %s / %s}
+translate H DbDlDownloadingNoSize {Letöltés %s: %s}
+translate H DbDlUnpacking {Kicsomagolás %s...}
+translate H DbDlFailed {%s nem sikerült letölteni:
+%s}
+translate H DbDlUnreachable {A szervert nem lehetett elérni, vagy már nem rendelkezik a fájllal.}
+translate H DbDlIncomplete {A letöltés leállt, mielőtt a teljes fájl megérkezett volna.}
+translate H DbDlNoDownloader {A letöltéshez curl vagy a Tcl tls csomag szükséges.}
+translate H DbDlNo7z {A .7z fájl kicsomagolásához 7-Zip (7zz, 7z vagy 7za) vagy bsdtar szükséges. Telepítse valamelyiket, vagy csomagolja ki saját maga, és válassza ki a benne lévő .pgn vagy .si5 fájlt.}
+translate H DbDlUnpackFailed {%s nem lehetett kicsomagolni:
+%s}
+translate H DbDlNoGames {Nem található PGN fájl vagy Scid adatbázis itt: %s.}
+translate H DbDlNeedPgn {Ez a fájl egy Scid adatbázis, amely csak új adatbázissá válhat. Ha játékokat szeretne hozzáadni egy nyitott adatbázishoz, töltse le a PGN-fájlok egyikét.}
+translate H DbDlExists {%s már létezik. Válasszon másik nevet az új adatbázisnak.}
+translate H DbDlLumbraBrowser {A Lumbra Gigabase csak a weboldaláról tölthető le, amely most megnyílik a böngészőjében.}
+translate H DbDlLumbraNew {Új adatbázishoz töltse le a "Lumbra's Gigabase OTB, si5 - Scid 5.0" (vagy "Online") vagy a PGN-fájlok egyikét.}
+translate H DbDlLumbraUpdate {Az adatbázis frissítéséhez töltsön le egy PGN-fájlt, például "OTB részleges %d". Az adatbázisban már meglévő játékok kimaradnak.}
+translate H DbDlLumbraThenChoose {Amikor a letöltés befejeződött, kiválasztja a letöltött fájlt.}
+translate H DbDlLumbraWaiting {Kattintson az OK gombra, amikor a letöltés befejeződött, majd válassza ki a letöltött fájlt.}
+translate H DbDlLumbraFiles {Lumbra Gigabase fájljai}
+translate H DbDlChooseFile {Válassza ki a letöltött Lumbra Gigabase fájlját}
+
 # Import games (skip duplicates):
 translate H ImportInto {Importálás ide:}
 translate H ImportStripComments {Törölje le az importált játékok megjegyzéseit}
@@ -1032,6 +1065,7 @@ translate H TreeFindStalePos {Az aktuális állás már nem egyezik a fa jegyzet
 translate H TreeTitleRow \
 {Lépés                         ECO       Gyakoriság  Eredm. ÁtlÉlõ Telj. avLen Átl.év %Döntetlen %Gyõzelem}
 translate H TreeTotal {ÖSSZESEN}
+translate H TreeWindowTitle {Fa}
 translate H DoYouWantToSaveFirst {Akarod elõbb menteni?}
 translate H AddToMask {Add hozzá a maszkhoz}
 translate H RemoveFromMask {Vedd ki a maszkból}
@@ -1229,6 +1263,7 @@ translate H ReviewWriting {A jelentés írása...}
 translate H ReviewCoachSettings {Edző beállításai...}
 translate H ReviewCoachNoModel {Az edzőszöveg be van kapcsolva, de nincs modell beállítva. Nyissa meg a jelentés beállításait, és nyomja meg az Edző beállításai... gombot a szolgáltató és a modell kiválasztásához.}
 translate H ReviewCoachKept {Jelentés megszakítva: %s / %s edzőmegjegyzés megmaradt.}
+translate H ReviewCoachFailed {Edzőpróza: %s / %s válasz sikertelen; %s prózával tért vissza. Az első hiba a következő volt: %s}
 translate H ReviewCoachDiscarded {A jelentés elkészült, de az edzőszöveg elveszett: a modell írása közben másik játszmát nyitott meg.}
 translate H ReviewCoachSummaryLabel {Összegzés}
 translate H ReviewCoachLevelLabel {Szint}
@@ -2411,6 +2446,7 @@ translate H NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate H ConfirmStripGames {Töröljük %d kiválasztott játék megjegyzéseit és változatait?}
 
 translate H ConvertNullMove {Konvertálja a null mozgásokat megjegyzésekké}
+translate H ExportNagComments {Írjon megjegyzésként olyan szimbólumokat, amelyeket Lichess figyelmen kívül hagy (jobb lépés, rosszabb lépés...).}
 translate H SetupBoard {Beállítási tábla}
 translate H Rotate {Forog}
 translate H SwitchColors {Válts színeket}

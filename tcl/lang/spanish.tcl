@@ -275,6 +275,9 @@ menuText S ToolsImportFile "Importar un archivo de partidas PGN..." 2 \
   {Importa partidas de un archivo PGN}
 menuText S ToolsImportExportFolder "Importar/Exportar una Carpeta de Bases de Datos..." 0 \
   {Convierta cada archivo PGN y ChessBase de una carpeta en una base de datos Scid, o cada base de datos Scid en una base de ChessBase}
+menuText S DbImportLumbra "Importar Lumbra Gigabase" 7 {Importe Gigabase de Lumbra a una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
+menuText S DbImportAjedrezCorr "Importar Correspondencia Ajedrez" 8 {Descargue los juegos por correspondencia de Ajedrez Data en una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
+menuText S DbImportAjedrezOTB "Importación Ajedrez OTB" 16 {Descargue los juegos sobre el tablero de Ajedrez Data en una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
 menuText S FileImportRTF "Importar juego RTF..." 0 \
   {Importar un juego desde un archivo RTF creado por scidCommunity}
 menuText S ToolsStartEngine1 "Empezar motor 1" 0  {Empieza el motor 1}
@@ -930,6 +933,36 @@ translate S StartPos {Posición inicial}
 translate S Total {Total}
 translate S readonly {sólo lectura}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate S DbDlBusy {Ya se está importando una colección de juegos. Espere a que termine.}
+translate S DbDlTarget {Pon los juegos en:}
+translate S DbDlNewBase {Una nueva base de datos}
+translate S DbDlNoDuplicates {Los juegos que ya tiene una base de datos abierta (mismos jugadores, fecha, resultado y movimientos) se omiten, por lo que al volver a importarlos más tarde solo se agregan los juegos nuevos.}
+translate S DbDlNewBaseTitle {Nombra la nueva base de datos}
+translate S DbDlBaseOpen {La base de datos %s está abierta. Ciérrelo o elija otro nombre.}
+translate S DbDlConfirm {Los archivos %d, %s en total, se descargarán y descomprimirán. Desempaquetados, los juegos necesitan varias veces más espacio libre en el disco mientras se importan. ¿Continuar?}
+translate S DbDlDownloading {Descargando %s: %s de %s}
+translate S DbDlDownloadingNoSize {Descargando %s: %s}
+translate S DbDlUnpacking {Desembalando %s...}
+translate S DbDlFailed {%s no se pudo descargar:
+%s}
+translate S DbDlUnreachable {No se pudo acceder al servidor o ya no tiene el archivo.}
+translate S DbDlIncomplete {La descarga se detuvo antes de que llegara el archivo completo.}
+translate S DbDlNoDownloader {La descarga necesita curl o el paquete Tcl tls.}
+translate S DbDlNo7z {Para descomprimir un archivo .7z se necesita 7-Zip (7zz, 7z o 7za) o bsdtar. Instale uno de ellos o descomprima el archivo usted mismo y elija el archivo .pgn o .si5 que contiene.}
+translate S DbDlUnpackFailed {%s no se pudo descomprimir:
+%s}
+translate S DbDlNoGames {No se encontró ningún archivo PGN ni base de datos Scid en %s.}
+translate S DbDlNeedPgn {Este archivo es una base de datos Scid, que solo puede convertirse en una base de datos nueva. Para agregar juegos a una base de datos abierta, descargue uno de los archivos PGN.}
+translate S DbDlExists {%s ya existe. Elija otro nombre para la nueva base de datos.}
+translate S DbDlLumbraBrowser {Gigabase de Lumbra sólo se puede descargar desde su página web, que ahora se abrirá en su navegador.}
+translate S DbDlLumbraNew {Para obtener una nueva base de datos, descargue "Lumbra's Gigabase OTB, si5 - Scid 5.0" (o "Online"), o uno de los archivos PGN.}
+translate S DbDlLumbraUpdate {Para actualizar la base de datos, descargue un archivo PGN como "OTB parcial %d". Se omiten los juegos que ya tiene la base de datos.}
+translate S DbDlLumbraThenChoose {Cuando la descarga haya finalizado, elegirás el archivo descargado.}
+translate S DbDlLumbraWaiting {Haga clic en Aceptar cuando la descarga haya finalizado y luego elija el archivo descargado.}
+translate S DbDlLumbraFiles {Archivos Gigabase de Lumbra}
+translate S DbDlChooseFile {Elija el archivo Gigabase de Lumbra descargado}
+
 # Import games (skip duplicates):
 translate S ImportInto {Importar a:}
 translate S ImportStripComments {Eliminar comentarios de juegos importados}
@@ -1081,6 +1114,7 @@ translate S TreeFindStalePos {La posición actual ya no coincide con la posició
 translate S TreeTitleRow \
 {Movim.                        ECO       Frecuencia   Puntu. AvElo Perf avLen AvAño %Tablas   %Ganar}
 translate S TreeTotal {TOTAL}
+translate S TreeWindowTitle {Árbol}
 translate S DoYouWantToSaveFirst {¿Quieres salvar primero?}
 translate S AddToMask {Añadir a máscara}
 translate S RemoveFromMask {Eliminar desde la máscara}
@@ -1278,6 +1312,7 @@ translate S ReviewWriting {Escribiendo el análisis...}
 translate S ReviewCoachSettings {Ajustes del entrenador...}
 translate S ReviewCoachNoModel {El texto del entrenador está activado, pero no hay ningún modelo configurado. Abra los ajustes del análisis y pulse Ajustes del entrenador... para elegir un proveedor y un modelo.}
 translate S ReviewCoachKept {Análisis cancelado: se conservaron %s de %s notas del entrenador.}
+translate S ReviewCoachFailed {Prosa del entrenador: %s de %s respuestas fallidas; %s regresó con prosa. El primer fracaso fue: %s}
 translate S ReviewCoachDiscarded {El análisis está completo, pero el texto del entrenador se descartó: se abrió otra partida mientras el modelo escribía.}
 translate S ReviewCoachSummaryLabel {Resumen}
 translate S ReviewCoachLevelLabel {Nivel}
@@ -2463,6 +2498,7 @@ translate S NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate S ConfirmStripGames {¿Quitar anotaciones de %d partidas seleccionadas?}
 
 translate S ConvertNullMove {Convertir movimientos nulos en comentarios}
+translate S ExportNagComments {Escribir símbolos que Lichess ignora (mejor movimiento, peor movimiento...) como comentarios}
 translate S SetupBoard {Tablero de configuración}
 translate S Rotate {Girar}
 translate S SwitchColors {Cambiar colores}

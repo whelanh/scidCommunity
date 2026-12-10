@@ -271,6 +271,9 @@ menuText K ToolsImportFile "Importar un arxiu de partides PGN..." 2 \
   {Importa partides de un arxiu PGN}
 menuText K ToolsImportExportFolder "Importa/exporta una carpeta de bases de dades..." 0 \
   {Converteix cada fitxer PGN i ChessBase d'una carpeta en una base de dades Scid, o cada base de dades Scid en una de ChessBase}
+menuText K DbImportLumbra "Importa Lumbra Gigabase" 7 {Importeu la Gigabase de Lumbra a una base de dades nova o oberta, saltant els jocs que ja té}
+menuText K DbImportAjedrezCorr "Import Ajedrez Correspondència" 8 {Baixeu els jocs de correspondència de dades d'Ajedrez a una base de dades nova o oberta, saltant-vos els jocs que ja té}
+menuText K DbImportAjedrezOTB "Importa Ajedrez OTB" 16 {Baixeu els jocs de taula d'Ajedrez Data en una base de dades nova o oberta, saltant els jocs que ja té}
 menuText K FileImportRTF "Importa el joc RTF..." 0 \
   {Importa un joc des d'un fitxer RTF creat per scidCommunity}
 menuText K ToolsStartEngine1 "Iniciar motor 1" 0  {Iniciar motor 1}
@@ -912,6 +915,36 @@ translate K StartPos {Posició inicial}
 translate K Total {Total}
 translate K readonly {només de lectura}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate K DbDlBusy {Ja s'està important una col·lecció de jocs. Si us plau, espereu que acabi.}
+translate K DbDlTarget {Posa els jocs a:}
+translate K DbDlNewBase {Una nova base de dades}
+translate K DbDlNoDuplicates {Els jocs que ja té una base de dades oberta (els mateixos jugadors, la data, el resultat i els moviments) s'ometen, de manera que tornar a importar més tard només afegeixen els jocs nous.}
+translate K DbDlNewBaseTitle {Anomena la nova base de dades}
+translate K DbDlBaseOpen {La base de dades %s està obert. Tanqueu-lo o trieu un altre nom.}
+translate K DbDlConfirm {%d fitxers, %s en total, es baixaran i es descomprimiran. Desempaquetats, els jocs necessiten diverses vegades més espai lliure en disc mentre s'importen. Continuar?}
+translate K DbDlDownloading {Descàrrega %s: %s de %s}
+translate K DbDlDownloadingNoSize {Descàrrega %s: %s}
+translate K DbDlUnpacking {Desembalatge %s...}
+translate K DbDlFailed {%s no s'ha pogut descarregar:
+%s}
+translate K DbDlUnreachable {No s'ha pogut accedir al servidor o ja no té el fitxer.}
+translate K DbDlIncomplete {La descàrrega es va aturar abans que arribés tot el fitxer.}
+translate K DbDlNoDownloader {La descàrrega necessita curl o el paquet Tcl tls.}
+translate K DbDlNo7z {Per desempaquetar un fitxer .7z cal 7-Zip (7zz, 7z o 7za) o bsdtar. Instal·leu-ne un o desempaqueteu el fitxer vosaltres mateixos i trieu el fitxer .pgn o .si5 que hi ha dins.}
+translate K DbDlUnpackFailed {%s no s'ha pogut desempaquetar:
+%s}
+translate K DbDlNoGames {No s'ha trobat cap fitxer PGN ni base de dades Scid a %s.}
+translate K DbDlNeedPgn {Aquest fitxer és una base de dades Scid, que només es pot convertir en una base de dades nova. Per afegir jocs a una base de dades oberta, baixa un dels fitxers PGN.}
+translate K DbDlExists {%s ja existeix. Trieu un altre nom per a la nova base de dades.}
+translate K DbDlLumbraBrowser {La Gigabase de Lumbra només es pot descarregar des de la seva pàgina web, que ara s'obrirà al vostre navegador.}
+translate K DbDlLumbraNew {Per obtenir una base de dades nova, descarregueu "Lumbra's Gigabase OTB, si5 - Scid 5.0" (o "Online"), o un dels fitxers PGN.}
+translate K DbDlLumbraUpdate {Per actualitzar la base de dades, descarregueu un fitxer PGN com ara "OTB parcial %d". Els jocs que ja té la base de dades es salten.}
+translate K DbDlLumbraThenChoose {Quan hagi acabat la descàrrega, triareu el fitxer descarregat.}
+translate K DbDlLumbraWaiting {Feu clic a D'acord quan s'hagi acabat la descàrrega i, a continuació, trieu el fitxer descarregat.}
+translate K DbDlLumbraFiles {Fitxers Gigabase de Lumbra}
+translate K DbDlChooseFile {Trieu el fitxer Gigabase de Lumbra descarregat}
+
 # Import games (skip duplicates):
 translate K ImportInto {Importa a:}
 translate K ImportStripComments {Elimina els comentaris dels jocs importats}
@@ -1050,6 +1083,7 @@ translate K TreeFindStalePos {La posició actual ja no coincideix amb la posici�
 translate K TreeTitleRow \
 {Movim.                        ECO       Freqüencia   Puntu. EloPm Perf avLen AnyPm %Taules      %Guanyar}
 translate K TreeTotal {TOTAL}
+translate K TreeWindowTitle {Arbre}
 translate K DoYouWantToSaveFirst {Vols desar-ho abans}
 translate K AddToMask {Afegir a màscara}
 translate K RemoveFromMask {Elimina des de la màscara}
@@ -1247,6 +1281,7 @@ translate K ReviewWriting {S'està escrivint l'anàlisi...}
 translate K ReviewCoachSettings {Configuració de l'entrenador...}
 translate K ReviewCoachNoModel {El text de l'entrenador està activat, però no hi ha cap model configurat. Obriu la configuració de l'anàlisi i premeu Configuració de l'entrenador... per triar un proveïdor i un model.}
 translate K ReviewCoachKept {Anàlisi cancel·lada: s'han conservat %s de %s notes de l'entrenador.}
+translate K ReviewCoachFailed {Prosa de l'entrenador: %s de %s les respostes van fallar; %s va tornar amb prosa. El primer fracàs va ser: %s}
 translate K ReviewCoachDiscarded {L'anàlisi està completa, però el text de l'entrenador s'ha descartat: s'ha obert una altra partida mentre el model escrivia.}
 translate K ReviewCoachSummaryLabel {Resum}
 translate K ReviewCoachLevelLabel {Nivell}
@@ -2432,6 +2467,7 @@ translate K NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate K ConfirmStripGames {Eliminar les anotacions de %d jocs seleccionats?}
 
 translate K ConvertNullMove {Converteix jugades nul·les en comentaris}
+translate K ExportNagComments {Escriu els símbols Lichess ignorats (millor moviment, pitjor moviment...) com a comentaris}
 translate K SetupBoard {Configura posició}
 translate K Rotate {Gira}
 translate K SwitchColors {Canvia colors}

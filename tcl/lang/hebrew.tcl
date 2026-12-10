@@ -253,6 +253,9 @@ menuText V ToolsImportOne "ייבוא משחק PGN אחד..." 0 \
 menuText V ToolsImportFile "ייבוא משחקים מקבצי PGN..." 7 {ייבוא משחקים מקבצי PGN}
 menuText V ToolsImportExportFolder "ייבוא/ייצוא תיקיית מסדי נתונים..." 0 \
   {הפוך כל קובץ PGN ו-ChessBase בתיקייה למסד נתונים של Scid, או כל מסד נתונים של Scid ל-ChessBase}
+menuText V DbImportLumbra "ייבוא ​​Lumbra Gigabase" 7 {ייבא את Gigabase של Lumbra למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
+menuText V DbImportAjedrezCorr "ייבוא ​​התכתבות של אג'דרז" 8 {הורד את משחקי ההתכתבות של Ajedrez Data למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
+menuText V DbImportAjedrezOTB "ייבוא ​​Ajedrez OTB" 16 {הורד את משחקי ה-Ajedrez Data מעל הלוח למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
 menuText V FileImportRTF "ייבוא ​​משחק RTF..." 0 \
   {ייבא משחק מקובץ RTF שנוצר על ידי scidCommunity}
 menuText V ToolsStartEngine1 "הפעל מנוע 1" 13  {הפעל מנוע 1}
@@ -890,6 +893,36 @@ translate V StartPos {עמדת התחלה}
 translate V Total {סַך הַכֹּל}
 translate V readonly {לקריאה בלבד}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate V DbDlBusy {אוסף משחקים כבר מיובא. אנא המתן עד שזה יסתיים.}
+translate V DbDlTarget {תכניס את המשחקים ל:}
+translate V DbDlNewBase {מסד נתונים חדש}
+translate V DbDlNoDuplicates {משחקים שכבר יש למסד נתונים פתוח (אותם שחקנים, תאריך, תוצאה ומהלכים) מדלגים, כך שיבוא שוב מאוחר יותר מוסיף רק את המשחקים החדשים.}
+translate V DbDlNewBaseTitle {תן שם למסד הנתונים החדש}
+translate V DbDlBaseOpen {מסד הנתונים %s פתוח. סגור אותו, או בחר שם אחר.}
+translate V DbDlConfirm {%d קבצים, %s בסך הכל, יורדו ויפרקו. כשהם לא מארזים, המשחקים צריכים פי כמה משטח דיסק פנוי בזמן שהם מיובאים. לְהַמשִׁיך?}
+translate V DbDlDownloading {מוריד את %s: %s מתוך %s}
+translate V DbDlDownloadingNoSize {מוריד את %s: %s}
+translate V DbDlUnpacking {מפרק את %s...}
+translate V DbDlFailed {לא ניתן היה להוריד את %s:
+%s}
+translate V DbDlUnreachable {לא ניתן היה להגיע לשרת, או שכבר אין לו את הקובץ.}
+translate V DbDlIncomplete {ההורדה נעצרה לפני שהקובץ כולו הגיע.}
+translate V DbDlNoDownloader {ההורדה צריכה curl, או חבילת Tcl tls.}
+translate V DbDlNo7z {לפרוק קובץ .7z צריך 7-Zip (7zz, 7z או 7za) או bsdtar. התקן אחד מהם, או פרק את הקובץ בעצמך ובחר את קובץ ה-.pgn או .si5 שבתוכו.}
+translate V DbDlUnpackFailed {לא ניתן היה לפרק את %s:
+%s}
+translate V DbDlNoGames {לא נמצאו קובץ PGN או מסד נתונים של Scid %s.}
+translate V DbDlNeedPgn {הקובץ הזה הוא מסד נתונים Scid, שיכול להפוך רק למסד נתונים חדש. כדי להוסיף משחקים למסד נתונים פתוח, הורד את אחד מקבצי ה-PGN במקום זאת.}
+translate V DbDlExists {%s כבר קיים. בחר שם אחר למסד הנתונים החדש.}
+translate V DbDlLumbraBrowser {ניתן להוריד את Gigabase של Lumbra רק מדף האינטרנט שלו, שייפתח כעת בדפדפן שלך.}
+translate V DbDlLumbraNew {למסד נתונים חדש, הורד את "Lumbra's Gigabase OTB, si5 - Scid 5.0" (או "Online"), או אחד מקבצי ה-PGN.}
+translate V DbDlLumbraUpdate {כדי לעדכן את מסד הנתונים, הורד קובץ PGN כגון "OTB חלקי %d". דילוגים על משחקים שכבר יש למסד הנתונים.}
+translate V DbDlLumbraThenChoose {בסיום ההורדה, תבחר את הקובץ שהורדת.}
+translate V DbDlLumbraWaiting {לחץ על אישור כשההורדה תסתיים, ולאחר מכן בחר את הקובץ שהורדת.}
+translate V DbDlLumbraFiles {קבצי Gigabase של Lumbra}
+translate V DbDlChooseFile {בחר את קובץ Gigabase של Lumbra שהורד}
+
 # Import games (skip duplicates):
 translate V ImportInto {ייבוא ​​לתוך:}
 translate V ImportStripComments {הסר הערות ממשחקים מיובאים}
@@ -1025,6 +1058,7 @@ translate V TreeFindStalePos {העמדה הנוכחית אינה תואמת עו
 translate V TreeTitleRow \
   {מהלכים ECO תדר ציון AvElo Perf avLen AvYear % הגרלות %Win}
 translate V TreeTotal {סַך הַכֹּל}
+translate V TreeWindowTitle {עֵץ}
 translate V DoYouWantToSaveFirst {האם אתה רוצה לשמור קודם}
 translate V AddToMask {הוסף למסכה}
 translate V RemoveFromMask {הסר מהמסכה}
@@ -1222,6 +1256,7 @@ translate V ReviewWriting {כותב את הסקירה...}
 translate V ReviewCoachSettings {הגדרות המאמן...}
 translate V ReviewCoachNoModel {טקסט המאמן מופעל, אך לא הוגדר מודל. פתח את הגדרות הסקירה ולחץ על הגדרות המאמן... כדי לבחור ספק ומודל.}
 translate V ReviewCoachKept {הסקירה בוטלה: נשמרו %s מתוך %s הערות מאמן.}
+translate V ReviewCoachFailed {פרוזה של המאמן: %s מתוך %s תשובות נכשלו; %s חזר עם פרוזה. הכישלון הראשון היה: %s}
 translate V ReviewCoachDiscarded {הסקירה הושלמה, אך טקסט המאמן נמחק: משחק אחר נפתח בזמן שהמודל כתב.}
 translate V ReviewCoachSummaryLabel {תַקצִיר}
 translate V ReviewCoachLevelLabel {רָמָה}
@@ -2389,6 +2424,7 @@ translate V NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate V ConfirmStripGames {להסיר הערות מ-%d משחקים נבחרים?}
 
 translate V ConvertNullMove {המר מהלכים אפסים להערות}
+translate V ExportNagComments {כתוב סמלים Lichess מתעלמים (מהלך טוב יותר, מהלך גרוע יותר...) כהערות}
 translate V SetupBoard {לוח התקנה}
 translate V Rotate {לְסוֹבֵב}
 translate V SwitchColors {החלף צבעים}

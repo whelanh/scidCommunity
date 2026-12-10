@@ -230,6 +230,9 @@ menuText M ToolsImportOne "导入一个PGN对局..." 0 \
 menuText M ToolsImportFile "从PGN文件导入对局..." 7 {从PGN文件导入对局}
 menuText M ToolsImportExportFolder "导入/导出数据库文件夹..." 0 \
   {将文件夹中的每个 PGN 和 ChessBase 文件转换为 Scid 数据库，或将每个 Scid 数据库转换为 ChessBase}
+menuText M DbImportLumbra "导入 Lumbra Gigabase" 7 {将 Lumbra 的 Gigabase 导入新的或开放的数据库，跳过已有的游戏}
+menuText M DbImportAjedrezCorr "进口阿杰德雷斯信件" 8 {将 Ajedrez Data 对应游戏下载到新的或打开的数据库中，跳过已有的游戏}
+menuText M DbImportAjedrezOTB "进口阿杰德雷兹 OTB" 16 {将 Ajedrez 数据场外游戏下载到新的或开放的数据库中，跳过已有的游戏}
 menuText M FileImportRTF "导入 RTF 游戏..." 0 \
   {从 scidCommunity 创建的 RTF 文件导入游戏}
 menuText M ToolsStartEngine1 "启动引擎1" 13  {启动引擎1}
@@ -867,6 +870,36 @@ translate M StartPos {Start position}
 translate M Total {总计}
 translate M readonly {read-only}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate M DbDlBusy {已导入游戏合集。请等待它完成。}
+translate M DbDlTarget {将游戏放入：}
+translate M DbDlNewBase {一个新的数据库}
+translate M DbDlNoDuplicates {开放数据库已有的游戏（相同的玩家、日期、结果和动作）将被跳过，因此稍后再次导入仅添加新游戏。}
+translate M DbDlNewBaseTitle {命名新数据库}
+translate M DbDlBaseOpen {数据库 %s 已打开。关闭它，或选择其他名称。}
+translate M DbDlConfirm {%d 文件，总共 %s 将被下载并解压。解压后，游戏在导入时需要几倍的可用磁盘空间。继续？}
+translate M DbDlDownloading {正在下载 %s： %s 的 %s}
+translate M DbDlDownloadingNoSize {正在下载%s：%s}
+translate M DbDlUnpacking {拆开包装 %s...}
+translate M DbDlFailed {%s 无法下载：
+%s}
+translate M DbDlUnreachable {无法访问服务器，或者服务器不再有该文件。}
+translate M DbDlIncomplete {在整个文件到达之前下载就停止了。}
+translate M DbDlNoDownloader {下载需要curl，或者Tcl tls包。}
+translate M DbDlNo7z {解压 .7z 文件需要 7-Zip（7zz、7z 或 7za）或 bsdtar。安装其中之一，或自行解压缩文件并选择其中的 .pgn 或 .si5 文件。}
+translate M DbDlUnpackFailed {%s 无法解压：
+%s}
+translate M DbDlNoGames {在 %s 中找不到 PGN 文件或 Scid 数据库。}
+translate M DbDlNeedPgn {这个文件是一个Scid数据库，只能成为一个新的数据库。要将游戏添加到开放数据库，请下载 PGN 文件之一。}
+translate M DbDlExists {%s 已存在。为新数据库选择另一个名称。}
+translate M DbDlLumbraBrowser {Lumbra 的 Gigabase 只能从其网页下载，该网页现在将在您的浏览器中打开。}
+translate M DbDlLumbraNew {对于新数据库，请下载“Lumbra's Gigabase OTB, si5 - Scid 5.0”（或“Online”）或 PGN 文件之一。}
+translate M DbDlLumbraUpdate {要使数据库保持最新，请下载 PGN 文件，例如“OTB 部分 %d”。数据库已有的游戏将被跳过。}
+translate M DbDlLumbraThenChoose {下载完成后，您将选择下载的文件。}
+translate M DbDlLumbraWaiting {下载完成后单击“确定”，然后选择下载的文件。}
+translate M DbDlLumbraFiles {Lumbra 的 Gigabase 文件}
+translate M DbDlChooseFile {选择下载的 Lumbra 的 Gigabase 文件}
+
 # Import games (skip duplicates):
 translate M ImportInto {导入到：}
 translate M ImportStripComments {删除导入游戏的评论}
@@ -1002,6 +1035,7 @@ translate M TreeFindStalePos {当前局面与带评注的树状局面不再匹�
 translate M TreeTitleRow \
 {Move                          ECO       Frequency    Score  AvElo Perf avLen AvYear %Draws     %赢}
 translate M TreeTotal {总计}
+translate M TreeWindowTitle {树}
 translate M DoYouWantToSaveFirst {Do you want to save first}
 translate M AddToMask {Add to Mask}
 translate M RemoveFromMask {Remove from Mask}
@@ -1199,6 +1233,7 @@ translate M ReviewWriting {正在写入分析…}
 translate M ReviewCoachSettings {教练设置…}
 translate M ReviewCoachNoModel {教练点评已开启，但尚未配置模型。请打开分析设置，点击“教练设置…”选择服务商和模型。}
 translate M ReviewCoachKept {分析已取消：保留了 %s / %s 条教练点评。}
+translate M ReviewCoachFailed {教练散文：%s的%s答案失败； %s带着散文回来了。第一次失败是：%s}
 translate M ReviewCoachDiscarded {分析已完成，但教练点评被丢弃：模型写作期间打开了另一盘棋。}
 translate M ReviewCoachSummaryLabel {概括}
 translate M ReviewCoachLevelLabel {等级}
@@ -2366,6 +2401,7 @@ translate M NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate M ConfirmStripGames {从 %d 个选定的游戏中删除注释？}
 
 translate M ConvertNullMove {将空动作转换为评论}
+translate M ExportNagComments {将符号 Lichess 忽略（更好的移动，更差的移动...）作为注释}
 translate M SetupBoard {设置板}
 translate M Rotate {旋转}
 translate M SwitchColors {切换颜色}

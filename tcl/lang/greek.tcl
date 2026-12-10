@@ -284,6 +284,9 @@ menuText G ToolsImportOne "Εισαγωγή παρτίδας PGN..." 0 \
 menuText G ToolsImportFile "Εισαγωγή αρχείου παρτίδων PGN..." 7 {Εισάγετε παρτίδες από ένα αρχείο PGN}
 menuText G ToolsImportExportFolder "Εισαγωγή/Εξαγωγή φακέλου βάσεων δεδομένων..." 0 \
   {Μετατρέψτε κάθε αρχείο PGN και ChessBase σε έναν φάκελο σε βάση δεδομένων Scid ή κάθε βάση δεδομένων Scid σε ChessBase}
+menuText G DbImportLumbra "Εισαγωγή Lumbra Gigabase" 7 {Εισαγάγετε το Gigabase της Lumbra σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
+menuText G DbImportAjedrezCorr "Εισαγωγή αλληλογραφίας Ajedrez" 8 {Πραγματοποιήστε λήψη των παιχνιδιών αλληλογραφίας Ajedrez Data σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
+menuText G DbImportAjedrezOTB "Εισαγωγή Ajedrez OTB" 16 {Κάντε λήψη των παιχνιδιών Ajedrez Data over-the-board σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
 menuText G FileImportRTF "Εισαγωγή παιχνιδιού RTF..." 0 \
   {Εισαγάγετε ένα παιχνίδι από ένα αρχείο RTF που δημιουργήθηκε από το scidCommunity}
 menuText G ToolsStartEngine1 "Εκκίνηση μηχανής 1" 13  {Εκκινήστε την μηχανή 1}
@@ -921,6 +924,36 @@ translate G StartPos {Εναρκτήρια θέση}
 translate G Total {Σύνολο}
 translate G readonly {μόνο για ανάγνωση}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate G DbDlBusy {Γίνεται ήδη εισαγωγή μιας συλλογής παιχνιδιών. Περιμένετε να τελειώσει.}
+translate G DbDlTarget {Βάλτε τα παιχνίδια:}
+translate G DbDlNewBase {Μια νέα βάση δεδομένων}
+translate G DbDlNoDuplicates {Τα παιχνίδια που έχει ήδη μια ανοιχτή βάση δεδομένων (ίδιοι παίκτες, ημερομηνία, αποτέλεσμα και κινήσεις) παραλείπονται, επομένως η εισαγωγή ξανά αργότερα προσθέτει μόνο τα νέα παιχνίδια.}
+translate G DbDlNewBaseTitle {Ονομάστε τη νέα βάση δεδομένων}
+translate G DbDlBaseOpen {Η βάση δεδομένων %s είναι ανοιχτή. Κλείστε το ή επιλέξτε άλλο όνομα.}
+translate G DbDlConfirm {Τα αρχεία %d, %s συνολικά, θα ληφθούν και θα αποσυμπιεστούν. Χωρίς συσκευασία, τα παιχνίδια χρειάζονται πολλαπλάσιο ελεύθερο χώρο στο δίσκο κατά την εισαγωγή τους. Συνεχίζω;}
+translate G DbDlDownloading {Λήψη %s: %s από %s}
+translate G DbDlDownloadingNoSize {Λήψη %s: %s}
+translate G DbDlUnpacking {Αποσυσκευασία %s...}
+translate G DbDlFailed {Δεν ήταν δυνατή η λήψη του %s:
+%s}
+translate G DbDlUnreachable {Δεν ήταν δυνατή η πρόσβαση στον διακομιστή ή δεν έχει πλέον το αρχείο.}
+translate G DbDlIncomplete {Η λήψη σταμάτησε πριν φτάσει ολόκληρο το αρχείο.}
+translate G DbDlNoDownloader {Η λήψη χρειάζεται curl ή το πακέτο Tcl tls.}
+translate G DbDlNo7z {Η αποσυσκευασία ενός αρχείου .7z χρειάζεται 7-Zip (7zz, 7z ή 7za) ή bsdtar. Εγκαταστήστε ένα από αυτά ή αποσυσκευάστε το αρχείο μόνοι σας και επιλέξτε το αρχείο .pgn ή .si5 μέσα σε αυτό.}
+translate G DbDlUnpackFailed {Δεν ήταν δυνατή η αποσυσκευασία του %s:
+%s}
+translate G DbDlNoGames {Δεν βρέθηκε αρχείο PGN ή βάση δεδομένων Scid στο %s.}
+translate G DbDlNeedPgn {Αυτό το αρχείο είναι μια βάση δεδομένων Scid, η οποία μπορεί να γίνει μόνο μια νέα βάση δεδομένων. Για να προσθέσετε παιχνίδια σε μια ανοιχτή βάση δεδομένων, κάντε λήψη ενός από τα αρχεία PGN.}
+translate G DbDlExists {%s υπάρχει ήδη. Επιλέξτε άλλο όνομα για τη νέα βάση δεδομένων.}
+translate G DbDlLumbraBrowser {Το Lumbra's Gigabase μπορεί να ληφθεί μόνο από την ιστοσελίδα του, η οποία θα ανοίξει τώρα στο πρόγραμμα περιήγησής σας.}
+translate G DbDlLumbraNew {Για μια νέα βάση δεδομένων, πραγματοποιήστε λήψη του "Lombra's Gigabase OTB, si5 - Scid 5.0" (ή "Online") ή ενός από τα αρχεία PGN.}
+translate G DbDlLumbraUpdate {Για να ενημερώσετε τη βάση δεδομένων, πραγματοποιήστε λήψη ενός αρχείου PGN όπως "OTB partal %d". Τα παιχνίδια που έχει ήδη η βάση δεδομένων παραλείπονται.}
+translate G DbDlLumbraThenChoose {Όταν ολοκληρωθεί η λήψη, θα επιλέξετε το ληφθέν αρχείο.}
+translate G DbDlLumbraWaiting {Κάντε κλικ στο OK όταν ολοκληρωθεί η λήψη και, στη συνέχεια, επιλέξτε το ληφθέν αρχείο.}
+translate G DbDlLumbraFiles {Τα αρχεία Gigabase της Lumbra}
+translate G DbDlChooseFile {Επιλέξτε το ληφθέν αρχείο Gigabase της Lumbra}
+
 # Import games (skip duplicates):
 translate G ImportInto {Εισαγωγή σε:}
 translate G ImportStripComments {Διαγραφή σχολίων από εισαγόμενα παιχνίδια}
@@ -1056,6 +1089,7 @@ translate G TreeFindStalePos {Η τρέχουσα θέση δεν ταιριάζ
 translate G TreeTitleRow \
 {Move                          ECO       Frequency    Score  AvElo Perf avLen AvYear %Draws     %Νίκη}
 translate G TreeTotal {ΣΥΝΟΛΟ}
+translate G TreeWindowTitle {Δέντρο}
 translate G DoYouWantToSaveFirst {Θέλετε να αποθηκεύσετε πρώτα;}
 translate G AddToMask {Προσθήκη στην μάσκα}
 translate G RemoveFromMask {Απομάκρυνση από την μάσκα}
@@ -1253,6 +1287,7 @@ translate G ReviewWriting {Σύνταξη ανάλυσης...}
 translate G ReviewCoachSettings {Ρυθμίσεις προπονητή...}
 translate G ReviewCoachNoModel {Το κείμενο προπονητή είναι ενεργό, αλλά δεν έχει ρυθμιστεί μοντέλο. Ανοίξτε τις ρυθμίσεις ανάλυσης και πατήστε Ρυθμίσεις προπονητή... για να επιλέξετε πάροχο και μοντέλο.}
 translate G ReviewCoachKept {Η ανάλυση ακυρώθηκε: κρατήθηκαν %s από %s σημειώσεις προπονητή.}
+translate G ReviewCoachFailed {Προπονητής πεζογραφίας: %s από %s απαντήσεις απέτυχαν. Ο %s επέστρεψε με πρόζα. Η πρώτη αποτυχία ήταν: %s}
 translate G ReviewCoachDiscarded {Η ανάλυση ολοκληρώθηκε, αλλά το κείμενο προπονητή απορρίφθηκε: άνοιξε άλλη παρτίδα όσο έγραφε το μοντέλο.}
 translate G ReviewCoachSummaryLabel {Περίληψη}
 translate G ReviewCoachLevelLabel {Επίπεδο}
@@ -2437,6 +2472,7 @@ translate G NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate G ConfirmStripGames {Αφαίρεση σχολιασμών από %d επιλεγμένα παιχνίδια;}
 
 translate G ConvertNullMove {Μετατροπή μηδενικών κινήσεων σε σχόλια}
+translate G ExportNagComments {Γράψτε τα σύμβολα Lichess αγνοεί (καλύτερη κίνηση, χειρότερη κίνηση...) ως σχόλια}
 translate G SetupBoard {Πίνακας εγκατάστασης}
 translate G Rotate {Γυρίζω}
 translate G SwitchColors {Εναλλαγή χρωμάτων}

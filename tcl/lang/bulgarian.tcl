@@ -293,6 +293,9 @@ menuText g ToolsImportOne "Импортиране на една PGN игра..."
 menuText g ToolsImportFile "Импортиране на игри от PGN файлове..." 7 {Импортиране на игри от PGN файл(ове)}
 menuText g ToolsImportExportFolder "Импортиране/експортиране на папка с бази данни..." 0 \
   {Превърнете всеки PGN и ChessBase файл в папка в Scid база данни или всяка Scid база данни в ChessBase}
+menuText g DbImportLumbra "Импортирайте Lumbra Gigabase" 7 {Импортирайте Gigabase на Lumbra в нова или отворена база данни, като пропускате игрите, които вече има}
+menuText g DbImportAjedrezCorr "Импортирайте кореспонденция в Ajedrez" 8 {Изтеглете игрите за кореспонденция на Ajedrez Data в нова или отворена база данни, като пропускате игрите, които вече има}
+menuText g DbImportAjedrezOTB "Внос Ajedrez OTB" 16 {Изтеглете игрите на борда на Ajedrez Data в нова или отворена база данни, като пропускате игрите, които вече има}
 menuText g FileImportRTF "Импортиране на RTF игра..." 0 \
   {Импортирайте игра от RTF файл, създаден от scidCommunity}
 menuText g ToolsStartEngine1 "Стартирайте двигател 1" 13  {Стартирайте двигател 1}
@@ -930,6 +933,36 @@ translate g StartPos {Стартова позиция}
 translate g Total {Общо}
 translate g readonly {само за четене}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate g DbDlBusy {Вече се импортира колекция от игри. Моля, изчакайте да приключи.}
+translate g DbDlTarget {Поставете игрите в:}
+translate g DbDlNewBase {Нова база данни}
+translate g DbDlNoDuplicates {Игрите, които вече има отворена база данни (същите играчи, дата, резултат и ходове), се пропускат, така че повторното импортиране по-късно добавя само новите игри.}
+translate g DbDlNewBaseTitle {Дайте име на новата база данни}
+translate g DbDlBaseOpen {Базата данни %s е отворена. Затворете го или изберете друго име.}
+translate g DbDlConfirm {%d файлове, общо %s, ще бъдат изтеглени и разопаковани. Разопаковани, игрите се нуждаят от няколко пъти повече свободно дисково пространство, докато се импортират. Продължаване?}
+translate g DbDlDownloading {Изтегля се %s: %s от %s}
+translate g DbDlDownloadingNoSize {Изтегля се %s: %s}
+translate g DbDlUnpacking {Разопаковане на %s...}
+translate g DbDlFailed {%s не можа да бъде изтеглен:
+%s}
+translate g DbDlUnreachable {Сървърът не може да бъде достигнат или вече не съдържа файла.}
+translate g DbDlIncomplete {Изтеглянето спря преди да пристигне целият файл.}
+translate g DbDlNoDownloader {Изтеглянето изисква curl или пакета Tcl tls.}
+translate g DbDlNo7z {Разопаковането на .7z файл се нуждае от 7-Zip (7zz, 7z или 7za) или bsdtar. Инсталирайте един от тях или разопаковайте файла сами и изберете файла .pgn или .si5 вътре в него.}
+translate g DbDlUnpackFailed {%s не може да бъде разопаковано:
+%s}
+translate g DbDlNoGames {Не е намерен PGN файл или Scid база данни в %s.}
+translate g DbDlNeedPgn {Този файл е база данни на Scid, която може да стане само нова база данни. За да добавите игри към отворена база данни, вместо това изтеглете един от PGN файловете.}
+translate g DbDlExists {%s вече съществува. Изберете друго име за новата база данни.}
+translate g DbDlLumbraBrowser {Gigabase на Lumbra може да бъде изтеглен само от неговата уеб страница, която сега ще се отвори във вашия браузър.}
+translate g DbDlLumbraNew {За нова база данни изтеглете „Lumbra's Gigabase OTB, si5 – Scid 5.0“ (или „Онлайн“) или един от PGN файловете.}
+translate g DbDlLumbraUpdate {За да актуализирате базата данни, изтеглете PGN файл като „OTB partial %d“. Игрите, които базата данни вече има, се пропускат.}
+translate g DbDlLumbraThenChoose {Когато изтеглянето приключи, ще изберете изтегления файл.}
+translate g DbDlLumbraWaiting {Щракнете върху OK, когато изтеглянето приключи, след което изберете изтегления файл.}
+translate g DbDlLumbraFiles {Gigabase файлове на Lumbra}
+translate g DbDlChooseFile {Изберете изтегления Gigabase файл на Lumbra}
+
 # Import games (skip duplicates):
 translate g ImportInto {Импортиране в:}
 translate g ImportStripComments {Премахване на коментари от импортирани игри}
@@ -1065,6 +1098,7 @@ translate g TreeFindStalePos {Текущата позиция вече не съ
 translate g TreeTitleRow \
   {Ход(ове) ECO Честота Резултат AvElo Perf avLen AvYear %Равенства %Победа}
 translate g TreeTotal {ОБЩО}
+translate g TreeWindowTitle {Дърво}
 translate g DoYouWantToSaveFirst {Искате ли първо да спестите}
 translate g AddToMask {Добавете към маската}
 translate g RemoveFromMask {Премахване от маската}
@@ -1262,6 +1296,7 @@ translate g ReviewWriting {Записване на прегледа...}
 translate g ReviewCoachSettings {Настройки на треньора...}
 translate g ReviewCoachNoModel {Текстът на треньора е включен, но няма настроен модел. Отворете настройките на прегледа и натиснете Настройки на треньора..., за да изберете доставчик и модел.}
 translate g ReviewCoachKept {Прегледът е отменен: запазени са %s от %s бележки на треньора.}
+translate g ReviewCoachFailed {Треньорска проза: %s от %s отговори са неуспешни; %s се върна с проза. Първият отказ беше: %s}
 translate g ReviewCoachDiscarded {Прегледът е готов, но текстът на треньора бе изхвърлен: друга партия бе отворена, докато моделът пишеше.}
 translate g ReviewCoachSummaryLabel {Резюме}
 translate g ReviewCoachLevelLabel {Ниво}
@@ -2429,6 +2464,7 @@ translate g NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate g ConfirmStripGames {Премахване на анотации от %d избрани игри?}
 
 translate g ConvertNullMove {Преобразуване на нулеви ходове в коментари}
+translate g ExportNagComments {Писане на символи Lichess игнорира (по-добър ход, по-лош ход...) като коментари}
 translate g SetupBoard {Табло за настройка}
 translate g Rotate {Завъртете}
 translate g SwitchColors {Превключете цветовете}

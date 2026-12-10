@@ -293,6 +293,9 @@ menuText L ToolsImportOne "Importă un joc PGN..." 0 \
 menuText L ToolsImportFile "Importați jocuri din fișiere PGN..." 7 {Importați jocuri din fișiere PGN}
 menuText L ToolsImportExportFolder "Importați/Exportați un folder de baze de date..." 0 \
   {Transformați fiecare fișier PGN și ChessBase dintr-un folder într-o bază de date Scid sau fiecare bază de date Scid într-una ChessBase}
+menuText L DbImportLumbra "Importați Lumbra Gigabase" 7 {Importă Gigabase Lumbra într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
+menuText L DbImportAjedrezCorr "Import Ajedrez Corespondență" 8 {Descărcați jocurile de corespondență Ajedrez Data într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
+menuText L DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Descărcați jocurile Ajedrez Data over-the-board într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
 menuText L FileImportRTF "Import joc RTF..." 0 \
   {Importați un joc dintr-un fișier RTF creat de scidCommunity}
 menuText L ToolsStartEngine1 "Porniți motorul 1" 13  {Porniți motorul 1}
@@ -930,6 +933,36 @@ translate L StartPos {Poziția de pornire}
 translate L Total {Total}
 translate L readonly {numai pentru citire}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate L DbDlBusy {O colecție de jocuri este deja importată. Vă rugăm să așteptați să se termine.}
+translate L DbDlTarget {Pune jocurile în:}
+translate L DbDlNewBase {O nouă bază de date}
+translate L DbDlNoDuplicates {Jocurile pe care o bază de date deschisă le are deja (aceiași jucători, dată, rezultat și mișcări) sunt omise, așa că importarea din nou mai târziu adaugă doar jocurile noi.}
+translate L DbDlNewBaseTitle {Denumiți noua bază de date}
+translate L DbDlBaseOpen {Baza de date %s este deschis. Închideți-l sau alegeți alt nume.}
+translate L DbDlConfirm {%d fișiere, %s în total, vor fi descărcate și dezambalate. Dezambalate, jocurile au nevoie de mai multe ori mai mult spațiu liber pe disc în timp ce sunt importate. Continua?}
+translate L DbDlDownloading {Descărcare %s: %s de %s}
+translate L DbDlDownloadingNoSize {Descărcare %s: %s}
+translate L DbDlUnpacking {Se despachetează %s...}
+translate L DbDlFailed {%s nu a putut fi descărcat:
+%s}
+translate L DbDlUnreachable {Serverul nu a putut fi accesat sau nu mai are fișierul.}
+translate L DbDlIncomplete {Descărcarea sa oprit înainte ca întregul fișier să fi sosit.}
+translate L DbDlNoDownloader {Descărcarea necesită curl sau pachetul Tcl tls.}
+translate L DbDlNo7z {Despachetarea unui fișier .7z necesită 7-Zip (7zz, 7z sau 7za) sau bsdtar. Instalați unul dintre ele sau despachetați singur fișierul și alegeți fișierul .pgn sau .si5 din interiorul acestuia.}
+translate L DbDlUnpackFailed {%s nu a putut fi despachetat:
+%s}
+translate L DbDlNoGames {Nu a fost găsit niciun fișier PGN sau bază de date Scid în %s.}
+translate L DbDlNeedPgn {Acest fișier este o bază de date Scid, care poate deveni doar o bază de date nouă. Pentru a adăuga jocuri la o bază de date deschisă, descărcați unul dintre fișierele PGN.}
+translate L DbDlExists {%s există deja. Alegeți un alt nume pentru noua bază de date.}
+translate L DbDlLumbraBrowser {Gigabase Lumbra poate fi descărcată doar de pe pagina sa web, care se va deschide acum în browserul dumneavoastră.}
+translate L DbDlLumbraNew {Pentru o nouă bază de date, descărcați „Lumbra's Gigabase OTB, si5 - Scid 5.0” (sau „Online”) sau unul dintre fișierele PGN.}
+translate L DbDlLumbraUpdate {Pentru a actualiza baza de date, descărcați un fișier PGN, cum ar fi „OTB parțial %d”. Jocurile pe care le are deja baza de date sunt omise.}
+translate L DbDlLumbraThenChoose {Când descărcarea s-a terminat, veți alege fișierul descărcat.}
+translate L DbDlLumbraWaiting {Faceți clic pe OK când descărcarea s-a terminat, apoi alegeți fișierul descărcat.}
+translate L DbDlLumbraFiles {Fișierele Gigabase ale Lumbra}
+translate L DbDlChooseFile {Alegeți fișierul Gigabase Lumbra descărcat}
+
 # Import games (skip duplicates):
 translate L ImportInto {Import în:}
 translate L ImportStripComments {Eliminați comentariile din jocurile importate}
@@ -1065,6 +1098,7 @@ translate L TreeFindStalePos {Poziția curentă nu se mai potrivește cu poziți
 translate L TreeTitleRow \
 {Mutare Scor de frecvență      ECO AvElo Perf avLen AvYear % Draws      %Câştiga}
 translate L TreeTotal {TOTAL}
+translate L TreeWindowTitle {Copac}
 translate L DoYouWantToSaveFirst {Doriți să salvați mai întâi}
 translate L AddToMask {Adaugă la mască}
 translate L RemoveFromMask {Scoateți din mască}
@@ -1262,6 +1296,7 @@ translate L ReviewWriting {Se scrie analiza...}
 translate L ReviewCoachSettings {Setările antrenorului...}
 translate L ReviewCoachNoModel {Textul antrenorului este activat, dar nu este configurat niciun model. Deschideți setările analizei și apăsați Setările antrenorului... pentru a alege un furnizor și un model.}
 translate L ReviewCoachKept {Analiză anulată: s-au păstrat %s din %s note ale antrenorului.}
+translate L ReviewCoachFailed {Proza antrenorului: %s de %s răspunsurile au eșuat; %s a revenit cu proza. Primul eșec a fost: %s}
 translate L ReviewCoachDiscarded {Analiza este completă, dar textul antrenorului a fost eliminat: s-a deschis o altă partidă în timp ce modelul scria.}
 translate L ReviewCoachSummaryLabel {Rezumat}
 translate L ReviewCoachLevelLabel {Nivel}
@@ -2429,6 +2464,7 @@ translate L NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate L ConfirmStripGames {Eliminați adnotările din %d jocuri selectate?}
 
 translate L ConvertNullMove {Convertiți mișcările nule în comentarii}
+translate L ExportNagComments {Scrieți simbolurile Lichess ignoră (mușcare mai bună, mișcare mai proastă...) ca comentarii}
 translate L SetupBoard {Placă de configurare}
 translate L Rotate {Roti}
 translate L SwitchColors {Schimbați culorile}

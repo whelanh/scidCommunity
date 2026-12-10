@@ -292,6 +292,9 @@ menuText P ToolsImportOne "Importuj partię PGN..." 0 \
 menuText P ToolsImportFile "Importuj partie z plików PGN/ChessBase..." 7 {Importuj partie z plików PGN lub baz danych ChessBase}
 menuText P ToolsImportExportFolder "Importuj/Eksportuj folder baz danych..." 0 \
   {Konwertuj wszystkie pliki PGN i ChessBase w folderze na bazy danych Scid lub wszystkie bazy Scid na bazy ChessBase}
+menuText P DbImportLumbra "Importuj Lumbra Gigabase" 7 {Zaimportuj Gigabase Lumbry do nowej lub otwartej bazy danych, pomijając gry, które już posiada}
+menuText P DbImportAjedrezCorr "Importuj korespondencję Ajedreza" 8 {Pobierz gry korespondencyjne Ajedrez Data do nowej lub otwartej bazy danych, pomijając gry, które już istnieją}
+menuText P DbImportAjedrezOTB "Importuj Ajedrez OTB" 16 {Pobierz gry over-the-board Ajedrez Data do nowej lub otwartej bazy danych, pomijając gry, które już posiada}
 menuText P FileImportRTF "Importuj partię RTF..." 0 \
   {Importuj partię z pliku RTF utworzonego przez scidCommunity}
 menuText P ToolsStartEngine1 "Uruchom silnik 1" 13  {Uruchom silnik 1}
@@ -414,10 +417,10 @@ translate P UpdateDownloaded "Pobrano %s"
 translate P UpdateDownloadFailed "Nie udało się pobrać aktualizacji. Spróbuj ponownie później."
 
 # Toolbar tooltips:
- menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
+menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
 
 # Game info box popup menu:
- menuText P GInfoHideNext "Ukryj następne posunięcie" 0
+menuText P GInfoHideNext "Ukryj następne posunięcie" 0
 menuText P GInfoMaterial "Pokaż wartości materialne" 0
 menuText P GInfoFEN "Pokaż FEN" 5
 menuText P GInfoMarks "Pokaż kolorowe pola i strzałki" 5
@@ -929,6 +932,36 @@ translate P StartPos {Pozycja początkowa}
 translate P Total {Razem}
 translate P readonly {tylko do odczytu}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate P DbDlBusy {Kolekcja gier jest już importowana. Proszę poczekać na zakończenie.}
+translate P DbDlTarget {Wstaw gry:}
+translate P DbDlNewBase {Nowa baza danych}
+translate P DbDlNoDuplicates {Gry, które znajdują się już w otwartej bazie danych (ci sami gracze, data, wynik i ruchy) są pomijane, więc ponowne importowanie później dodaje tylko nowe gry.}
+translate P DbDlNewBaseTitle {Nazwij nową bazę danych}
+translate P DbDlBaseOpen {Baza danych %s jest otwarta. Zamknij lub wybierz inną nazwę.}
+translate P DbDlConfirm {%d pliki, w sumie %s, zostaną pobrane i rozpakowane. Po rozpakowaniu gry wymagają kilkukrotnie większej ilości wolnego miejsca na dysku podczas importowania. Kontynuować?}
+translate P DbDlDownloading {Pobieranie %s: %s z %s}
+translate P DbDlDownloadingNoSize {Pobieranie %s: %s}
+translate P DbDlUnpacking {Rozpakowywanie %s...}
+translate P DbDlFailed {Nie można pobrać %s:
+%s}
+translate P DbDlUnreachable {Serwer nie był dostępny lub nie ma już na nim pliku.}
+translate P DbDlIncomplete {Pobieranie zostało zatrzymane przed otrzymaniem całego pliku.}
+translate P DbDlNoDownloader {Wymagane jest pobranie curl lub pakietu Tcl tls.}
+translate P DbDlNo7z {Do rozpakowania pliku .7z potrzebny jest 7-Zip (7zz, 7z lub 7za) lub bsdtar. Zainstaluj jeden z nich lub samodzielnie rozpakuj plik i wybierz znajdujący się w nim plik .pgn lub .si5.}
+translate P DbDlUnpackFailed {Nie można rozpakować %s:
+%s}
+translate P DbDlNoGames {Nie znaleziono pliku PGN ani bazy danych Scid w %s.}
+translate P DbDlNeedPgn {Ten plik jest bazą danych Scid, która może stać się jedynie nową bazą danych. Aby dodać gry do otwartej bazy danych, pobierz zamiast tego jeden z plików PGN.}
+translate P DbDlExists {%s już istnieje. Wybierz inną nazwę nowej bazy danych.}
+translate P DbDlLumbraBrowser {Gigabase firmy Lumbra można pobrać wyłącznie ze strony internetowej, która otworzy się w przeglądarce.}
+translate P DbDlLumbraNew {Aby uzyskać nową bazę danych, pobierz „Lumbra's Gigabase OTB, si5 - Scid 5.0” (lub „Online”) lub jeden z plików PGN.}
+translate P DbDlLumbraUpdate {Aby zaktualizować bazę danych, pobierz plik PGN, taki jak „OTB częściowy %d”. Gry, które już znajdują się w bazie danych, są pomijane.}
+translate P DbDlLumbraThenChoose {Po zakończeniu pobierania wybierzesz pobrany plik.}
+translate P DbDlLumbraWaiting {Kliknij OK po zakończeniu pobierania, a następnie wybierz pobrany plik.}
+translate P DbDlLumbraFiles {Pliki Gigabase Lumbry}
+translate P DbDlChooseFile {Wybierz pobrany plik Gigabase Lumbra}
+
 # Import games (skip duplicates):
 translate P ImportInto {Importuj do:}
 translate P ImportStripComments {Usuń komentarze z importowanych partii}
@@ -1064,6 +1097,7 @@ translate P TreeFindStalePos {Bieżąca pozycja nie odpowiada już pozycji z drz
 translate P TreeTitleRow \
   {   Posunięcie(a)              ECO    Częstotliwość  Wynik  ŚrElo Forma  ŚrDł ŚrRok %remisów  % wygr.}
 translate P TreeTotal {RAZEM}
+translate P TreeWindowTitle {Drzewo}
 translate P DoYouWantToSaveFirst {Czy chcesz najpierw zapisać?}
 translate P AddToMask {Dodaj do maski}
 translate P RemoveFromMask {Usuń z maski}
@@ -1261,6 +1295,7 @@ translate P ReviewWriting {Tworzenie analizy...}
 translate P ReviewCoachSettings {Ustawienia trenera...}
 translate P ReviewCoachNoModel {Komentarze trenera są włączone, ale nie skonfigurowano modelu. Wybierz dostawcę i model AI w Ustawieniach trenera dostępnych w oknie Ustaw parametry analizy.}
 translate P ReviewCoachKept {Analiza anulowana. Zachowano %s z %s komentarzy trenera.}
+translate P ReviewCoachFailed {Proza trenera: %s z %s odpowiedzi nie powiodła się; %s wrócił z prozą. Pierwszą awarią było: %s}
 translate P ReviewCoachDiscarded {Analiza została zakończona, ale komentarze trenera nie zostały zachowane, ponieważ podczas ich tworzenia otwarto inną partię.}
 translate P ReviewCoachSummaryLabel {Podsumowanie}
 translate P ReviewCoachLevelLabel {Poziom}
@@ -2442,6 +2477,7 @@ translate P NoSavedLayout {Nie zapisano jeszcze układu — pozostawiono bieżą
 translate P ConfirmStripGames {Usunąć adnotacje z %d wybranych partii?}
 
 translate P ConvertNullMove {Zamień posunięcia zerowe na komentarze}
+translate P ExportNagComments {Symbole zapisu Lichess ignorują (lepszy ruch, gorszy ruch...) jako komentarze}
 translate P SetupBoard {Ustaw pozycję}
 translate P Rotate {Obróć}
 translate P SwitchColors {Zamień kolory}

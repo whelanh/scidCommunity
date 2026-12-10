@@ -266,6 +266,9 @@ menuText F ToolsImportFile "Importer des fichiers PGN..." 0 \
   {Importer des parties à partir d'un ou plusieurs fichiers PGN}
 menuText F ToolsImportExportFolder "Importer/Exporter un dossier de bases de données..." 0 \
   {Transformez chaque fichier PGN et ChessBase d'un dossier en une base de données Scid, ou chaque base de données Scid en une base de données ChessBase}
+menuText F DbImportLumbra "Importer une gigabase Lumbra" 7 {Importez la Gigabase de Lumbra dans une nouvelle base de données ou une base de données ouverte, en ignorant les jeux qu'elle possède déjà}
+menuText F DbImportAjedrezCorr "Importer la correspondance d’Ajedrez" 8 {Téléchargez les jeux par correspondance Ajedrez Data dans une base de données nouvelle ou ouverte, en sautant les jeux qu'elle possède déjà}
+menuText F DbImportAjedrezOTB "Importer Ajedrez OTB" 16 {Téléchargez les jeux over-the-board d'Ajedrez Data dans une nouvelle base de données ou dans une base de données ouverte, en sautant les jeux qu'elle contient déjà.}
 menuText F FileImportRTF "Importer une partie en RTF..." 0 \
   {Importer une partie à partir d’un fichier RTF}
 menuText F ToolsStartEngine1 "Démarrer moteur 1" 16  {Démarrer moteur 1}
@@ -901,6 +904,36 @@ translate F StartPos {Position de départ}
 translate F Total {Total}
 translate F readonly {lecture seule}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate F DbDlBusy {Une collection de jeux est déjà en cours d'importation. Veuillez attendre qu'il se termine.}
+translate F DbDlTarget {Mettez les jeux dans :}
+translate F DbDlNewBase {Une nouvelle base de données}
+translate F DbDlNoDuplicates {Les jeux qu'une base de données ouverte possède déjà (mêmes joueurs, date, résultat et mouvements) sont ignorés, donc une nouvelle importation ultérieure ajoute uniquement les nouveaux jeux.}
+translate F DbDlNewBaseTitle {Nommez la nouvelle base de données}
+translate F DbDlBaseOpen {La base de données %s est ouverte. Fermez-le ou choisissez un autre nom.}
+translate F DbDlConfirm {Les fichiers %d, %s au total, seront téléchargés et décompressés. Déballés, les jeux nécessitent plusieurs fois plus d’espace disque libre lors de leur importation. Continuer?}
+translate F DbDlDownloading {Téléchargement de %s : %s de %s}
+translate F DbDlDownloadingNoSize {Téléchargement de %s : %s}
+translate F DbDlUnpacking {Déballage de %s...}
+translate F DbDlFailed {%s n'a pas pu être téléchargé :
+%s}
+translate F DbDlUnreachable {Le serveur n'est pas joignable ou il ne possède plus le fichier.}
+translate F DbDlIncomplete {Le téléchargement s'est arrêté avant que l'intégralité du fichier n'arrive.}
+translate F DbDlNoDownloader {Le téléchargement nécessite curl ou le package Tcl tls.}
+translate F DbDlNo7z {Le déballage d'un fichier .7z nécessite 7-Zip (7zz, 7z ou 7za) ou bsdtar. Installez-en un ou décompressez le fichier vous-même et choisissez le fichier .pgn ou .si5 qu'il contient.}
+translate F DbDlUnpackFailed {%s n'a pas pu être décompressé :
+%s}
+translate F DbDlNoGames {Aucun fichier PGN ou base de données Scid n'a été trouvé dans %s.}
+translate F DbDlNeedPgn {Ce fichier est une base de données Scid, qui ne peut devenir qu'une nouvelle base de données. Pour ajouter des jeux à une base de données ouverte, téléchargez plutôt l'un des fichiers PGN.}
+translate F DbDlExists {%s existe déjà. Choisissez un autre nom pour la nouvelle base de données.}
+translate F DbDlLumbraBrowser {La Gigabase de Lumbra ne peut être téléchargée qu'à partir de sa page Web, qui va maintenant s'ouvrir dans votre navigateur.}
+translate F DbDlLumbraNew {Pour une nouvelle base de données, téléchargez "Lumbra's Gigabase OTB, si5 - Scid 5.0" (ou "En ligne"), ou l'un des fichiers PGN.}
+translate F DbDlLumbraUpdate {Pour mettre à jour la base de données, téléchargez un fichier PGN tel que "OTB partial %d". Les jeux que la base de données possède déjà sont ignorés.}
+translate F DbDlLumbraThenChoose {Une fois le téléchargement terminé, vous choisirez le fichier téléchargé.}
+translate F DbDlLumbraWaiting {Cliquez sur OK une fois le téléchargement terminé, puis choisissez le fichier téléchargé.}
+translate F DbDlLumbraFiles {Fichiers Gigabase de Lumbra}
+translate F DbDlChooseFile {Choisissez le fichier Gigabase de Lumbra téléchargé}
+
 # Import games (skip duplicates):
 translate F ImportInto {Importer dans :}
 translate F ImportStripComments {Supprimer les commentaires des parties importées}
@@ -1033,6 +1066,7 @@ translate F TreeFindStalePos {La position actuelle ne correspond plus à la posi
 translate F TreeTitleRow \
 {    Coup                      ECO       Fréquence    Score EloMoy Perf avLen AnnéeMoy %Nulle %Victoires}
 translate F TreeTotal {TOTAL}
+translate F TreeWindowTitle {Arbre}
 translate F DoYouWantToSaveFirst {Voulez-vous d'abord sauvegarder}
 translate F AddToMask {Ajouter au masque}
 translate F RemoveFromMask {Enlever du masque}
@@ -1230,6 +1264,7 @@ translate F ReviewWriting {Rédaction de l'analyse...}
 translate F ReviewCoachSettings {Réglages du coach...}
 translate F ReviewCoachNoModel {Le texte du coach est activé, mais aucun modèle n'est configuré. Ouvrez les réglages de l'analyse et appuyez sur Réglages du coach... pour choisir un fournisseur et un modèle.}
 translate F ReviewCoachKept {Analyse annulée : %s notes du coach sur %s ont été conservées.}
+translate F ReviewCoachFailed {Prose de l'entraîneur : %s réponses sur %s ont échoué ; %s est revenu avec de la prose. Le premier échec était : %s}
 translate F ReviewCoachDiscarded {L'analyse est terminée, mais le texte du coach a été abandonné : une autre partie a été ouverte pendant que le modèle écrivait.}
 translate F ReviewCoachSummaryLabel {Résumé}
 translate F ReviewCoachLevelLabel {Niveau}
@@ -2390,6 +2425,7 @@ translate F NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate F ConfirmStripGames {Supprimer les annotations de %d partie(s) sélectionnée(s) ?}
 
 translate F ConvertNullMove {Convertir les coups nuls en commentaires}
+translate F ExportNagComments {Écrivez les symboles Lichess ignorés (meilleur coup, pire coup...) comme commentaires}
 translate F SetupBoard {Définir la position de départ}
 translate F Rotate {Rotation}
 translate F SwitchColors {Changer de couleur}
