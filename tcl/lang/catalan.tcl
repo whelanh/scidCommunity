@@ -1612,6 +1612,74 @@ que seleccionis de la llista següent.
 
 S'aplicará l'estat actual a la classificació ECO i al diàleg d'esborrat de
 duplicades si selecciones aquestes funcions.
+
+# ====== TODO To be translated ======
+translate K StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate K StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate K StackChain {Chain}
+# ====== TODO To be translated ======
+translate K StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate K StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate K StackStep {Step}
+# ====== TODO To be translated ======
+translate K StackOperator {Operator}
+# ====== TODO To be translated ======
+translate K StackGroup {Group}
+# ====== TODO To be translated ======
+translate K StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate K StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate K StackMatchInverted {Match inverted}
+translate K StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate K StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate K StackInvert {Invert}
+# ====== TODO To be translated ======
+translate K StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate K StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate K StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate K StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate K StackRemove {Remove}
+# ====== TODO To be translated ======
+translate K StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate K StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate K StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate K StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate K StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate K StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate K StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate K StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate K StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate K StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate K StackHeader {Header search}
+# ====== TODO To be translated ======
+translate K StackPosition {Position}
+# ====== TODO To be translated ======
+translate K StackCQL {CQL}
+# ====== TODO To be translated ======
+translate K StackTags {Tags}
+# ====== TODO To be translated ======
+translate K MergedRemoveFromFilter {Remove from filter}
 }
 translate K CleanerConfirm {
 Un cop la MultiEina de manteniment comença no pot ser aturada!
@@ -2823,71 +2891,3 @@ set tips(K) {
     Windows es pot acoblar marcant l'entrada corresponent al menú d'opcions. Les pestanyes es poden arrossegar i deixar anar d'un quadern a un altre i disposar-les fent clic amb el botó dret al giny de la pestanya.
   }
 }
-
-# ====== TODO To be translated ======
-translate K StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate K StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate K StackChain {Chain}
-# ====== TODO To be translated ======
-translate K StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate K StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate K StackStep {Step}
-# ====== TODO To be translated ======
-translate K StackOperator {Operator}
-# ====== TODO To be translated ======
-translate K StackGroup {Group}
-# ====== TODO To be translated ======
-translate K StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate K StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate K StackMatchInverted {Match inverted}
-translate K StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate K StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate K StackInvert {Invert}
-# ====== TODO To be translated ======
-translate K StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate K StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate K StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate K StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate K StackRemove {Remove}
-# ====== TODO To be translated ======
-translate K StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate K StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate K StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate K StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate K StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate K StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate K StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate K StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate K StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate K StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate K StackHeader {Header search}
-# ====== TODO To be translated ======
-translate K StackPosition {Position}
-# ====== TODO To be translated ======
-translate K StackCQL {CQL}
-# ====== TODO To be translated ======
-translate K StackTags {Tags}
-# ====== TODO To be translated ======
-translate K MergedRemoveFromFilter {Remove from filter}

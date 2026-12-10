@@ -152,8 +152,17 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}
                         if {[lindex $psrc 0] == $base} { set from [lindex $psrc 1] }
                     }
                     if {$from ne ""} {
-                        set seed [sc_filter new $base]
-                        sc_filter copy $base $seed $from
+                        # The copy is what the set records: a filter made and then
+                        # left empty is not the parent's result, and recording it
+                        # would make this level say the view holds nothing.
+                        if {![catch {
+                            set made [sc_filter new $base]
+                            sc_filter copy $base $made $from
+                        }]} {
+                            set seed $made
+                        } else {
+                            catch { sc_filter release $base $made }
+                        }
                     }
                 }
                 # The parent's result belongs at the index of its last applied
@@ -374,8 +383,11 @@ proc ::searchsets::Recount {id} {
 }
 
 # ::searchsets::Count id base
-#   The games the set's result holds in one database, as last read, or "" when it
-#   has not been read - a caller that gets "" counts it itself.
+#   The games the set's result holds in one database. Read from the filter, which
+#   is the only thing that knows: a database that gains a game grows the filter
+#   with no step in the chain to account for it. The number recorded when the
+#   sources were written is the answer for a filter that is gone. "When the set
+#   does not hold that database. A caller that gets "" counts it itself.
 proc ::searchsets::Count {id base} {
     variable sets
     if {![dict exists $sets $id]} { return "" }
@@ -636,6 +648,11 @@ proc ::searchsets::ReleaseLevel {owner base filter} {
                     continue
                 }
                 catch { sc_filter release $base $copy }
+                # The copy failed and the filter is being released: the entry
+                # stays where it is, reading as nothing, and the set is rewritten
+                # so no ref names a filter that no longer exists.
+                lappend out [list gone]
+                set changed 1
                 continue
             }
             lappend out $entry
@@ -697,9 +714,11 @@ proc ::searchsets::DetachRefs {id skipBases} {
                         }
                         catch { sc_filter release $base $copy }
                     }
-                    # No copy could be made: the entry is dropped and a caller
-                    # that needs it replays from the content instead.
+                    # No copy could be made. The entry keeps its place and reads
+                    # as nothing, so a caller that needs it replays from the
+                    # content: dropping it would shift every level after it.
                     set changed 1
+                    lappend out [list gone]
                     continue
                 }
                 lappend out $entry

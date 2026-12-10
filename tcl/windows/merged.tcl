@@ -1054,6 +1054,16 @@ proc ::merged::FitStrip {win} {
     set dbsW 0
     if {[winfo exists $strip.dbs]} { set dbsW [expr {[winfo reqwidth $strip.dbs] + 6}] }
     set avail [expr {$width - $btnW - $dbsW - 10}]
+    # A walked line is divided before the first step it has not applied, and the
+    # divider takes room of its own: a fit that leaves it out puts the last chip
+    # under the edge.
+    set setId ""
+    catch { set setId [::merged::SetOf $win] }
+    if {$setId ne ""} {
+        set cur ""
+        catch { set cur [::searchsets::Cursor $setId] }
+        if {$cur ne ""} { incr avail -9 }
+    }
     set morePx [expr {[font measure $small [format [::tr StackEarlier] 99]] + 22}]
     # The count chip is room the line has to leave: it is reserved by the fit,
     # not taken off the width as well, or the chip in front of it is the one that

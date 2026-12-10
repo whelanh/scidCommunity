@@ -1114,10 +1114,13 @@ proc ::stack::ReplayStart {setId newStack} {
     set newTotal [::stack::Count $newStack]
     set oldTotal [::stack::Count $oldStack]
     if {$oldStack eq $newStack} { return 0 }
-    # Dropping steps from the tip is free while they are top-level: the level
-    # below them is a filter the set still holds.
-    if {$oldTotal > 0 && [::stack::IsStep [lindex $oldStack end]] &&
-        $newStack eq [lrange $oldStack 0 end-1]} {
+    # Dropping the tip is free: what is left of the chain is a level the set still
+    # holds. That is true for any run of steps, not one, as long as the cut lands
+    # where an element ends - a cut inside a bracket lands on a member's own
+    # filter, which is not the result of the chain up to there.
+    if {$newTotal > 0 && $newTotal < $oldTotal &&
+        [::stack::LeafEndsElement $oldStack $newTotal] &&
+        $newStack eq [::stack::Truncate $oldStack $newTotal]} {
         return [expr {$newTotal + 1}]
     }
     set first [::stack::ChangedLeaf $oldStack $newStack]

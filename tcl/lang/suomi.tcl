@@ -1623,6 +1623,74 @@ translate U CleanerHelp {
 Scidin Puhdistaja tekee nykyiselle tietokannalle alla olevasta listasta valitsemasi ylläpitotoimet.
 
 Voit valita käytettäviksi myös nykyiset ECO- ja tuplien poistoasetukset.
+
+# ====== TODO To be translated ======
+translate U StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate U StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate U StackChain {Chain}
+# ====== TODO To be translated ======
+translate U StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate U StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate U StackStep {Step}
+# ====== TODO To be translated ======
+translate U StackOperator {Operator}
+# ====== TODO To be translated ======
+translate U StackGroup {Group}
+# ====== TODO To be translated ======
+translate U StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate U StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate U StackMatchInverted {Match inverted}
+translate U StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate U StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate U StackInvert {Invert}
+# ====== TODO To be translated ======
+translate U StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate U StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate U StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate U StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate U StackRemove {Remove}
+# ====== TODO To be translated ======
+translate U StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate U StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate U StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate U StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate U StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate U StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate U StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate U StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate U StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate U StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate U StackHeader {Header search}
+# ====== TODO To be translated ======
+translate U StackPosition {Position}
+# ====== TODO To be translated ======
+translate U StackCQL {CQL}
+# ====== TODO To be translated ======
+translate U StackTags {Tags}
+# ====== TODO To be translated ======
+translate U MergedRemoveFromFilter {Remove from filter}
 }
 translate U CleanerConfirm {
 Puhdistajaa ei voi pysäyttää!
@@ -2832,71 +2900,3 @@ set tips(U) {
     Windows voidaan telakoida tarkistamalla vastaava merkintä asetusvalikosta. Välilehtiä voidaan vetää ja pudottaa yhdestä muistikirjasta toiseen ja asetella napsauttamalla hiiren kakkospainikkeella välilehtiwidgetiä.
   }
 }
-
-# ====== TODO To be translated ======
-translate U StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate U StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate U StackChain {Chain}
-# ====== TODO To be translated ======
-translate U StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate U StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate U StackStep {Step}
-# ====== TODO To be translated ======
-translate U StackOperator {Operator}
-# ====== TODO To be translated ======
-translate U StackGroup {Group}
-# ====== TODO To be translated ======
-translate U StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate U StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate U StackMatchInverted {Match inverted}
-translate U StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate U StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate U StackInvert {Invert}
-# ====== TODO To be translated ======
-translate U StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate U StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate U StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate U StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate U StackRemove {Remove}
-# ====== TODO To be translated ======
-translate U StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate U StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate U StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate U StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate U StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate U StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate U StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate U StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate U StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate U StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate U StackHeader {Header search}
-# ====== TODO To be translated ======
-translate U StackPosition {Position}
-# ====== TODO To be translated ======
-translate U StackCQL {CQL}
-# ====== TODO To be translated ======
-translate U StackTags {Tags}
-# ====== TODO To be translated ======
-translate U MergedRemoveFromFilter {Remove from filter}

@@ -1589,6 +1589,74 @@ translate C CleanerHelp {
     itnm databze Scid provede u aktuln databze vechny drbsk akce, kter zvolte v seznamu.
 
     Pokud zvolte ECO klasifikaci a mazn zdvojench parti pouij se aktuln nastaven z pslunch dialog.
+
+# ====== TODO To be translated ======
+translate C StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate C StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate C StackChain {Chain}
+# ====== TODO To be translated ======
+translate C StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate C StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate C StackStep {Step}
+# ====== TODO To be translated ======
+translate C StackOperator {Operator}
+# ====== TODO To be translated ======
+translate C StackGroup {Group}
+# ====== TODO To be translated ======
+translate C StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate C StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate C StackMatchInverted {Match inverted}
+translate C StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate C StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate C StackInvert {Invert}
+# ====== TODO To be translated ======
+translate C StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate C StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate C StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate C StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate C StackRemove {Remove}
+# ====== TODO To be translated ======
+translate C StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate C StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate C StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate C StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate C StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate C StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate C StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate C StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate C StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate C StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate C StackHeader {Header search}
+# ====== TODO To be translated ======
+translate C StackPosition {Position}
+# ====== TODO To be translated ======
+translate C StackCQL {CQL}
+# ====== TODO To be translated ======
+translate C StackTags {Tags}
+# ====== TODO To be translated ======
+translate C MergedRemoveFromFilter {Remove from filter}
 }
 translate C CleanerConfirm {
 Jakmile je itn jednou sputno, neme ji bt perueno!
@@ -2801,71 +2869,3 @@ set tips(C) {
     Windows lze ukotvit zaškrtnutím příslušné položky v nabídce možností. Karty lze přetahovat a pouštět z jednoho poznámkového bloku do druhého a rozkládat kliknutím pravým tlačítkem na widget karet.
   }
 }
-
-# ====== TODO To be translated ======
-translate C StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate C StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate C StackChain {Chain}
-# ====== TODO To be translated ======
-translate C StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate C StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate C StackStep {Step}
-# ====== TODO To be translated ======
-translate C StackOperator {Operator}
-# ====== TODO To be translated ======
-translate C StackGroup {Group}
-# ====== TODO To be translated ======
-translate C StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate C StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate C StackMatchInverted {Match inverted}
-translate C StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate C StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate C StackInvert {Invert}
-# ====== TODO To be translated ======
-translate C StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate C StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate C StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate C StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate C StackRemove {Remove}
-# ====== TODO To be translated ======
-translate C StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate C StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate C StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate C StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate C StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate C StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate C StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate C StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate C StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate C StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate C StackHeader {Header search}
-# ====== TODO To be translated ======
-translate C StackPosition {Position}
-# ====== TODO To be translated ======
-translate C StackCQL {CQL}
-# ====== TODO To be translated ======
-translate C StackTags {Tags}
-# ====== TODO To be translated ======
-translate C MergedRemoveFromFilter {Remove from filter}

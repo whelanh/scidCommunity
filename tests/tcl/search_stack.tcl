@@ -114,14 +114,15 @@ check "no search ran to drop it" [llength [searchedSteps]] 0
 ::searchsets::Close $s3
 
 puts "\n== removing a middle step re-runs what follows it =="
-# A AND B AND C: dropping B must replay C, not A and not B.
-set s4 [makeSet $db [list [stepNode "" $SA] [stepNode and $SB] [stepNode and $SC]]]
+# A AND d4 AND A: B is the step that empties the result, so dropping it has to
+# bring A back. With B left in, the chain and A-and-C both hold nothing.
+set s4 [makeSet $db [list [stepNode "" $SA] [stepNode and $SC] [stepNode and $SA]]]
 check "the whole chain holds nothing" [countOf $s4] 0
 resetSearches
-::stack::ApplyEdits $s4 [list [stepNode "" $SA] [stepNode and $SC]]
-check "A and C is the answer" [countOf $s4] 0
+::stack::ApplyEdits $s4 [list [stepNode "" $SA] [stepNode and $SA]]
+check "A and A is A, so the answer is A's three games" [countOf $s4] 3
 check "exactly one search ran" [llength [searchedSteps]] 1
-check "and it was C" [lindex [searchedSteps] 0] "moves d4 wb 0"
+check "and it was C, the step that followed B" [lindex [searchedSteps] 0] "moves e4 wb 0"
 ::searchsets::Close $s4
 
 puts "\n== flipping an operator re-runs from that step =="
@@ -257,6 +258,8 @@ check "a step moved off the top joins with AND" \
 check "and the step that is first now starts the chain" \
     [lindex [lindex $movedDown 0] 2 1] $SB
 check "with the step that was first behind it" \
+    [lindex [lindex $movedDown 1] 2 1] $SA
+check "and that step keeps the AND it was given" \
     [::stack::Op [lindex $movedDown 1]] "and"
 check "no step in the chain carries RESET once the first one does not" \
     [lsearch -exact [lmap node $movedDown {::stack::Op $node}] reset] -1
@@ -581,10 +584,11 @@ set eParentCount [countOf $eParent]
 # The inherited step is the first one, so it is index 0 that changes. d4 and Bc4
 # share no game, and the chain the fork had found one, so the number moving is
 # what shows the inherited step ran again.
+set eChildBefore [countOf $eChild]
 set eEdited [lreplace [stackOf $eChild] 0 0 [stepNode "" $SC]]
 ::stack::ApplyEdits $eChild $eEdited 1
 check "the fork's inherited step can be changed" [countOf $eChild] 0
-check "and it is not the number it had" [expr {$eParentCount >= 0}] 1
+check "and it is not the number it had" [expr {$eChildBefore != 0}] 1
 check "and the set it came from keeps its own chain" [stackOf $eParent] $eParentChain
 check "and the games it held" [countOf $eParent] $eParentCount
 ::searchsets::Close $eChild
@@ -609,8 +613,8 @@ resetSearches
 ::stack::ApplyEdits $fc [stackOf $fc] 2
 check "the fork still finds what it found before the parent was edited" \
     [countOf $fc] $beforeFork
-check "and it replayed from its own ground, not the parent's new result" \
-    [expr {[countOf $fc] == [countOf $pParent] ? 0 : 1}] 1
+check "and the parent's own result did move" \
+    [expr {[countOf $pParent] != $beforeFork}] 1
 ::searchsets::Close $fc
 ::searchsets::Close $pParent
 
@@ -785,7 +789,9 @@ puts "\n== a fork copies the chain the parent is showing =="
 # child ran against what the parent showed, so that is the chain the child gets.
 set fParent [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
 ::searchsets::SetCursor $fParent 1
-set fChild [::searchsets::Create [list [list $db [lindex [::searchsets::Sources $fParent] 0 1]]] \
+set fSrc [sc_filter new $db]
+sc_filter copy $db $fSrc [lindex [::searchsets::Sources $fParent] 0 1]
+set fChild [::searchsets::Create [list [list $db $fSrc]] \
     {} $fParent [list and {moves {d4} wb 0} {} 0 0]]
 check "the child carries the steps the parent shows, and its own" \
     [::stack::Count [stackOf $fChild]] 2
@@ -799,14 +805,17 @@ puts "\n== a walk into a bracket shows the bracket joined with what came before 
 # The checkpoint a step inside a bracket leaves is that step alone. Stopping the
 # walk on it must show the bracket's first member joined with the chain above it,
 # not the member by itself.
+# d4 AND (Bc4 OR d4): the whole chain is d4's two games, the walk to Bc4 is
+# nothing, and Bc4 alone is one game - so the number says which of the three the
+# line is showing.
 set wA [stepNode "" $SC]
-set wGrp [::stack::Group [list [stepNode "" $SB] [stepNode or $SA]]]
+set wGrp [::stack::Group [list [stepNode "" $SB] [stepNode or $SC]]]
 set ws [makeSet $db [list $wA $wGrp]]
-check "A and (B or C) holds nothing in this fixture" [countOf $ws] 0
+check "d4 and (Bc4 or d4) is d4" [countOf $ws] 2
 ::searchsets::SetCursor $ws 2
 resetSearches
 ::stack::ApplyEdits $ws [::searchsets::Chain $ws] 3 0
-check "the walk to B is A and B, which holds nothing" [countOf $ws] 0
+check "the walk to Bc4 is d4 and Bc4, which holds nothing" [countOf $ws] 0
 ::searchsets::Close $ws
 
 puts "\n== a bracket re-runs whole when one of its members changes =="
