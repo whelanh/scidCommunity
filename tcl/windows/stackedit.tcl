@@ -617,6 +617,14 @@ proc ::stackedit::ClickCell {d x y} {
     # which is its first member's. Its ¬ cell has nothing of its own to turn: the
     # member it would reach is folded inside the bracket.
     if {$column ne "#0" && [::stack::IsGroup [::stack::Get $stack $path]]} { return }
+    # The arrow that folds a bracket is drawn at the left of the first column and
+    # takes the press for itself. The release that follows lands in the same row,
+    # and the operator label is centred, so the left half of that cell is the
+    # arrow and carries nothing to turn.
+    if {$column eq "#0" && [llength [$d.chain.tree children $item]]} {
+        lassign [$d.chain.tree bbox $item #0] bx by bw bh
+        if {[llength [$d.chain.tree bbox $item #0]] == 4 && $x < $bx + $bw / 2} { return }
+    }
     if {$column eq "#0"} {
         set op [expr {[::stack::JoinOp $node] eq "or" ? "and" : "or"}]
         set stack [::stack::Replace $stack $target [::stack::WithOp $node $op]]

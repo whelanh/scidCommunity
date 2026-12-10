@@ -303,6 +303,15 @@ proc ::merged::Sync {w {force 0}} {
     set same [expr {!$force && [info exists ::merged::sources($w)]
                     && $::merged::sources($w) eq $sources}]
     set ::merged::sources($w) $sources
+    # A chain that changed while the sources stood still still has to be drawn:
+    # a walk stopped after the edit was stored leaves the new steps over the old
+    # results, and the chips have to say so before a click is taken on them.
+    catch {
+        set chainNow [::searchsets::Stack $id]
+        if {$same && (![info exists ::merged::chain($w)] ||
+                      $::merged::chain($w) ne $chainNow)} { set same 0 }
+        set ::merged::chain($w) $chainNow
+    }
     set ::merged::names($w) [dict create]
     set ::merged::paths($w) [dict create]
     foreach src $sources {

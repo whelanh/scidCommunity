@@ -456,6 +456,9 @@ proc ::search::runAll_ {w optionsCmd args} {
   lassign [eval $optionsCmd] options ignore_color_hack
   set report {}
   set presented 0
+  # A run the reader stopped is not a run that finished, even when the databases
+  # before the stop produced a result.
+  set cancelled 0
 
   # Nothing resolved: every database in the target failed to open. There is no
   # handle to search, and the failures are named below - an empty handle would
@@ -590,6 +593,7 @@ proc ::search::runAll_ {w optionsCmd args} {
   } on error {msg opts} {
     set ::search::error_($w) $msg
     set ::search::errorCode_($w) [dict get $opts -errorcode]
+    if {[dict get $opts -errorcode] eq $::ERROR::UserCancel} { set cancelled 1 }
     if {!$o(-quiet) && [dict get $opts -errorcode] ne $::ERROR::UserCancel} {
       ERROR::MessageBox
     }
@@ -603,7 +607,7 @@ proc ::search::runAll_ {w optionsCmd args} {
       # the reader is left with what was found, docked or floating, instead of
       # with a dialog to move off the list it is sitting on. A search that
       # failed keeps its window, because what has to change is in it.
-      if {$presented} { after idle [list ::search::closeWhenDone_ $w] }
+      if {$presented && !$cancelled} { after idle [list ::search::closeWhenDone_ $w] }
       # A single-database result is announced with ::notify::filter, which the
       # windows already listen to; only the all-databases label needs rewriting
       # here, because no one database's notification describes it.
