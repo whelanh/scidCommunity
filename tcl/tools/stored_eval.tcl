@@ -63,7 +63,6 @@ proc ::stored_eval::store {id fenKey depth source pvlines} {
     set db($id,$fenKey) [list $depth $source $pvlines]
 }
 
-# Clear the stored eval DB for a specific engine window.
 # The deepest evaluation any engine holds for a position key, or "" when none
 # does. The store is per engine, but the question "has Lichess already answered
 # this position" is not: a review should not re-ask what the engine window has
@@ -89,6 +88,7 @@ proc ::stored_eval::find {fenKey} {
     return $best
 }
 
+# Clear the stored eval DB for a specific engine window.
 proc ::stored_eval::clear {id} {
     variable db
     foreach key [array names db "$id,*"] {

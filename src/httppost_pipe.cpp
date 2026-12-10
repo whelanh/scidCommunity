@@ -60,6 +60,21 @@ bool tempFile(std::string &path) {
   return true;
 }
 
+// A header for a curl config file, quoted the way that file reads it: a value
+// may hold a backslash or a quote, and the config file is a shell-free format
+// whose only escapes are those two inside double quotes.
+std::string configQuote(const std::string &text) {
+  std::string out = "\"";
+  for (const char c : text) {
+    if (c == '\\' || c == '"') {
+      out.push_back('\\');
+    }
+    out.push_back(c);
+  }
+  out.push_back('"');
+  return out;
+}
+
 std::string readFile(const std::string &path) {
   std::ifstream in(path, std::ios::binary);
   std::ostringstream buf;
@@ -96,10 +111,12 @@ HttpPostReply httpPostPlatform(const std::string &url,
   std::string requestFile;
   std::string replyFile;
   std::string errorFile;
-  if (!tempFile(requestFile) || !tempFile(replyFile) || !tempFile(errorFile)) {
-    if (!requestFile.empty()) { std::remove(requestFile.c_str()); }
-    if (!replyFile.empty()) { std::remove(replyFile.c_str()); }
-    if (!errorFile.empty()) { std::remove(errorFile.c_str()); }
+  std::string configFile;
+  if (!tempFile(requestFile) || !tempFile(replyFile) || !tempFile(errorFile) ||
+      !tempFile(configFile)) {
+    for (const std::string &f : {requestFile, replyFile, errorFile, configFile}) {
+      if (!f.empty()) { std::remove(f.c_str()); }
+    }
     return reply;
   }
   const bool written = writeFile(requestFile, body);
@@ -120,12 +137,25 @@ HttpPostReply httpPostPlatform(const std::string &url,
       break;
     }
   }
+  // The headers go in a config file, not in argv: an Authorization header
+  // carries the provider's key, and a command line is readable by every user on
+  // the machine through ps while the request is in flight. The file is one
+  // mkstemp made without a name anyone can guess and it is removed below; the
+  // body follows the same rule for the same reason.
+  std::string config;
   if (!hasContentType) {
-    cmd += " -H 'Content-Type: application/json'";
+    config += "header = " + configQuote("Content-Type: application/json") + "\n";
   }
   for (const std::string &header : headers) {
-    cmd += " -H " + shellQuote(header);
+    config += "header = " + configQuote(header) + "\n";
   }
+  if (!writeFile(configFile, config)) {
+    for (const std::string &f : {requestFile, replyFile, errorFile, configFile}) {
+      std::remove(f.c_str());
+    }
+    return reply;
+  }
+  cmd += " --config " + shellQuote(configFile);
   // A redirect must not downgrade an encrypted request: -L resends the body,
   // and curl follows https -> http by default. An http URL is already in clear
   // text, so it keeps the default and a LAN server that redirects within http
@@ -161,6 +191,7 @@ HttpPostReply httpPostPlatform(const std::string &url,
   std::remove(requestFile.c_str());
   std::remove(replyFile.c_str());
   std::remove(errorFile.c_str());
+  std::remove(configFile.c_str());
   return reply;
 }
 

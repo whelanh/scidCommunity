@@ -913,6 +913,10 @@ proc ::auto_comment::nativeReply {token status body} {
     set cb [dict get $st callback]
     set parser [dict get $st parser]
     ::auto_comment::chatCleanup $spec
+    # The reply and error files belong to the curl path: this one is handed its
+    # answer, and nothing will ever read them.
+    catch { file delete -force [dict get $spec replyfile] }
+    catch { file delete -force [dict get $spec errfile] }
     set auth [expr {[dict get $spec authfile] ne ""}]
     # 0 is "nothing answered": the transport's own reason is in the body, and it
     # is the only thing worth reporting - the endpoint never spoke.
@@ -920,6 +924,15 @@ proc ::auto_comment::nativeReply {token status body} {
     if {$status == 0} {
         set reason [string trim $body]
         set body ""
+    }
+    if {$reason ne ""} {
+        # Nothing answered, whatever the answer would have been parsed by: the
+        # provider parsers report a parse failure on an empty string, and
+        # "could not parse the reply (it may have been blocked by safety
+        # filters)" is not what a timeout is.
+        ::auto_comment::noteCut ""
+        {*}$cb "ERROR: request failed: $reason"
+        return
     }
     if {$parser ne ""} {
         ::auto_comment::noteCut ""

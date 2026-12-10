@@ -135,6 +135,10 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
     return false;
   }
   location.clear();
+  // Each hop reads its own body into the same reply: a 3xx page's body left
+  // behind would be handed back in front of the page that was actually asked
+  // for, and the caller parses JSON.
+  reply.body.clear();
   HINTERNET session = WinHttpOpen(
       L"scidCommunity", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
       WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);

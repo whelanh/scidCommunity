@@ -79,6 +79,10 @@ proc ::reviewcoach::balanceWord {cpWhite} {
 # its corpus by these same bands so that a table fitted on it speaks about the
 # population the words name.
 proc ::reviewcoach::levelBand {elo} {
+    # A side the report could not rate has no band, and the callers may pass it
+    # as "" as well as 0: comparing "" raises in expr, which would fail the whole
+    # facts document over one missing line.
+    if {![string is integer -strict $elo] && ![string is double -strict $elo]} { return "" }
     if {$elo <= 0} { return "" }
     if {$elo < 800}  { return "beginner" }
     if {$elo < 1200} { return "improver" }

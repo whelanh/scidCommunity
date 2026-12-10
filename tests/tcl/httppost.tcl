@@ -143,6 +143,29 @@ check "and the caller's headers" \
     [expr {[string first "Authorization: Bearer test-key" [dict get $seen head]] >= 0}] \
     [dict get $seen head]
 
+# The headers are handed to the transport as a list and, on the curl-pipe path,
+# written to a config file rather than onto a command line - an Authorization
+# header carries a key that every user on the machine could read out of ps.
+# A value with a quote and a space in it is what a config-file round trip gets
+# wrong first, so it is sent once: the server must read the header exactly as it
+# was given.
+puts "\n== a header value survives the transport's own file"
+
+::srv::start
+set ::got ""
+set odd [list "Content-Type: application/json" {X-Proof: he said "hi", twice}]
+sc_httpPost "http://127.0.0.1:$::srv::port/v1/x" $odd "{}" ::onPosted
+set waited 0
+while {$::got eq "" && $waited < 5000} {
+    update
+    after 10
+    incr waited 10
+}
+checkEq "the request with an awkward header is answered" [lindex $::got 0] 200
+check "and the header arrives as it was written" \
+    [expr {[string first {X-Proof: he said "hi", twice} [dict get $::srv::seen head]] >= 0}] \
+    [dict get $::srv::seen head]
+
 puts "\n== a 404 is an answer, not a failure"
 
 ::srv::start
