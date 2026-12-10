@@ -588,6 +588,11 @@ set mateMove [moveDict {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2
     f3e5 eval_before_white 20 eval_after_white 99900 san Ne5]
 checkEq "a mate score has no win chance" [::facts::winPct $mateMove eval_after_white] ""
 checkEq "and no change to state" [::facts::winChanceChange $mateMove] ""
+# The mate encoding starts at 90000 (::movelabels::isMate): a tablebase win
+# reported as 9165 centipawns is a score on the curve.
+dict set mateMove eval_after_white 9165
+check "a large centipawn score still has a win chance" \
+    [expr {[::facts::winPct $mateMove eval_after_white] ne ""}]
 
 # A punishment that ends in mate is the reason the blunder is a blunder, and
 # the claim has to be in the block. It is read off the board, not off the

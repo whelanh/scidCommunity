@@ -131,9 +131,10 @@ check "and no single error is labelled the costliest" \
 # The list is the weaker side's, and the cap is applied after that side's errors
 # are picked out: a cap taken across both sides let the stronger side's errors
 # fill it and left the weaker side with nothing to generalise about.
-# The stronger side (White, per the ratings below) holds six errors and the
-# weaker side one: capping before the side is chosen would fill the list with
-# White's and leave Black nothing, which is the bug this checks.
+# White holds six errors and Black one. The fixture's errors carry no per-move
+# loss in the side summary, so both sides rate alike and the tie names Black the
+# weaker side: capping before the side is chosen would fill the list with White's
+# six and leave Black nothing, which is the bug this checks.
 set manyMoves {}
 for {set mply 1} {$mply <= 14} {incr mply} {
     set mm [mv $mply [expr {$mply % 2 ? "white" : "black"}] e2e4 good 20 20]
@@ -152,7 +153,7 @@ for {set mply 1} {$mply <= 14} {incr mply} {
 set manyFacts [::reviewcoach::gameFacts $manyMoves [dict create result 0-1]]
 set weakerWord ""
 regexp {the weaker side: (White|Black)} $manyFacts -> weakerWord
-check "the weaker side is named" [expr {$weakerWord ne ""}] $manyFacts
+checkEq "the weaker side is named, and it is the side with one error" $weakerWord Black
 check "and the errors listed are that side's, not the stronger side's six" \
     [expr {[string first "the errors by $weakerWord" $manyFacts] >= 0}] $manyFacts
 
@@ -262,6 +263,18 @@ check "a mating row says mate" \
     [expr {[string first "mate" $mateTable] >= 0}] $mateTable
 check "and prints no percentage for it" \
     [expr {[string first "%" $mateTable] < 0}] $mateTable
+# The mate threshold is the move labels' own: a tablebase win reported in
+# centipawns is a score, not a forced mate.
+set tbTable [::reviewcoach::scoreTable [list [mv 3 white e2e4 good 20 9165]]]
+check "a tablebase score below the mate encoding is not called mate" \
+    [expr {[string first "mate" [lindex $tbTable 1]] < 0}] $tbTable
+# A ply left out of the collection (no usable score) must not take the White
+# move before it out of the table with it.
+set gapTable [::reviewcoach::scoreTable [list [mv 1 white e2e4 good 20 30] \
+    [mv 3 white d2d4 good 30 40]]]
+check "a White move whose Black reply is missing keeps its row" \
+    [expr {[llength $gapTable] == 3 && [string match "*1. *" [lindex $gapTable 1]] \
+        && [string match "*2. *" [lindex $gapTable 2]]}] $gapTable
 
 puts "\nthe prompts"
 
@@ -440,6 +453,11 @@ set midLabel [::reviewcoach::parseSummary \
     "SUMMARY: he played the opening: a quiet one.\nLEVEL: both club players.\nOPENING: the Italian"]
 checkEq "a colon in the middle of a sentence is not a label" \
     [dict get $midLabel opening] "the Italian"
+# A Chinese or Japanese sentence end is followed by the next label with no space.
+set cjk [::reviewcoach::parseSummary "SUMMARY: \u767d\u65b9\u8f93\u4e86\u3002 LEVEL: \u90fd\u5f88\u5f3a\u3002OPENING: \u897f\u897f\u91cc"]
+checkEq "a label after a full-width full stop is still a label" \
+    [list [dict get $cjk level] [dict get $cjk opening]] \
+    [list "\u90fd\u5f88\u5f3a\u3002" "\u897f\u897f\u91cc"]
 check "and the sentence that used the word stays whole" \
     [expr {[string first "opening: a quiet one" [dict get $midLabel summary]] >= 0}] \
     [dict get $midLabel summary]
@@ -1147,7 +1165,7 @@ proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""}} {
     return ""
 }
 ::reviewcoach::start {} {} ""
-check "a refused batch send is attempted" [llength $::batchReq] 4
+checkEq "a refused batch send is attempted" [llength $::batchReq] 4
 {*}[lindex $::batchReq 2] "ERROR: request failed: no key was sent"
 checkEq "and its failure reaches the review instead of dying on the old flag" \
     [llength $::boxes] 1

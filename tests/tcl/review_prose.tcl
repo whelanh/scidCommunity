@@ -339,6 +339,10 @@ check "and at a sentence end, not mid-word" \
     [expr {[string length $cut] > 900 && [string index $cut end] eq "."}] $cut
 checkEq "the whole sentences are what is kept" \
     [::reviewprose::wholeSentences "One. Two. Three was still bei"] "One. Two."
+checkEq "a Chinese reply cut mid-sentence keeps its whole sentences" \
+    [::reviewprose::wholeSentences "\u4e00\u3002\u4e8c\u3002\u4e09\u662f"] "\u4e00\u3002\u4e8c\u3002"
+checkEq "and a Hindi one ends at its danda" \
+    [::reviewprose::wholeSentences "\u090f\u0915 \u0964 \u0926\u094b"] "\u090f\u0915 \u0964"
 checkEq "a reply with no full stop keeps nothing" \
     [::reviewprose::wholeSentences "One two three"] ""
 checkEq "an empty answer stays empty" [::reviewprose::clean "   "] ""

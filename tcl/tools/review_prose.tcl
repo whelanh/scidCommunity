@@ -77,8 +77,11 @@ proc ::reviewprose::wholeSentences {text} {
     # because the form below matches greedily up to the last full stop followed by
     # whitespace, and trim has just removed that whitespace - every complete
     # two-sentence answer lost its last sentence.
-    if {[regexp {[.!?\u2026]["'\u201d\u2019)\]]*$} $text]} { return $text }
-    if {[regexp {^(.*[.!?\u2026]["'\u201d\u2019)\]]*)\s} $text -> keep]} {
+    # The full-width stops and the Devanagari danda end a sentence too, and a
+    # Chinese or Japanese sentence end is followed by the next sentence with no
+    # space between them.
+    if {[regexp {[.!?\u2026\u3002\uff01\uff1f\u0964]["'\u201d\u2019)\]]*$} $text]} { return $text }
+    if {[regexp {^(.*(?:[.!?\u2026]["'\u201d\u2019)\]]*(?=\s)|[\u3002\uff01\uff1f\u0964]["'\u201d\u2019)\]]*))} $text -> keep]} {
         return [string trim $keep]
     }
     return ""

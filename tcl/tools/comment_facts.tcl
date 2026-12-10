@@ -1229,8 +1229,9 @@ proc ::facts::winPct {m key} {
     # A mate is the end of the curve, not a point on it: mate scores are stored as
     # +/- (100000 - 100 * distance), and the curve would read them as a win chance
     # of 100% or 0% - a number nobody measured, on a line the score table already
-    # calls "mate".
-    if {abs($v) >= 9000} { return "" }
+    # calls "mate". The threshold is the move labels' own: a tablebase win
+    # reported as 9165 centipawns is a score on the curve, not a mate.
+    if {abs($v) >= 90000} { return "" }
     if {[llength [info commands ::accuracy::winPercent]] == 0} { return "" }
     return [::accuracy::winPercent $v]
 }

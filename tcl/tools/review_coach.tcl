@@ -839,7 +839,7 @@ Rules:
 - Name the move FACTS marks \"the game turned here\" in your first sentence, and do not say that any other move turned the game.
 - If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
 - Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
-- What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the mate is the cost: a game lost to a forced mate was not lost to the pawn the line happened to collect on the way, and material taken three moves later is not the reason the position was lost. If FACTS calls the punishment a fork, the fork is how it happened.
+- What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the forced mate the move allowed is the cost, not the pawn the line happened to collect on the way. That line is the engine's, not necessarily the game's: say the move allowed a forced mate, and say the game ended in mate only if the moves FACTS says were played do. If FACTS calls the punishment a fork, the fork is how it happened.
 - FACTS says which move decided the game. If you mention it, use that move number exactly. Errors after that point did not change the result: mention them at most as loose play in a lost position.
 - No list, no heading, no preamble, no markdown.
 "
@@ -852,7 +852,7 @@ Rules:
 # name them before describing them.
 proc ::reviewcoach::summaryAsk {} {
     return "[summaryLanguageDirective]Answer in exactly three lines, in this order, each beginning at the start of a line. All three are this one answer: SUMMARY:, LEVEL: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
-SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost, in FACTS' own terms: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the punishment according to the engine ends in checkmate, say that the game was lost to the mate, not the material the line collected on the way. Never state material or a finish FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
+SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost, in FACTS' own terms: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the punishment according to the engine ends in checkmate, say that the move allowed a forced mate, not the material the line collected on the way. Never state material or a finish FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
 LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then say, in one general statement, what most of the weaker side's errors had in common, from the FACTS list of that side's errors and what answered each: the kind of mistake that came up more than once, and what correcting it would have changed. Do not name or recite a single error - each one is already annotated on the scoresheet - and do not use the words habit or pattern: one game shows neither.
 OPENING: the opening's name as a player writes it, and nothing else - no judgement, no moves, no events. If FACTS gives no name, write exactly NONE and nothing else about it."
 }
@@ -870,8 +870,10 @@ proc ::reviewcoach::parseSummary {text} {
     # Anchored: a label opens a line or follows a sentence end. Unanchored, the
     # first sentence of a summary that said "the opening: a Sicilian" was split at
     # "opening:" and the rest became a fake OPENING line.
-    regsub -all -nocase {(^|[.!?])[ \t]+(level):} $text "\\1\n\\2:" text
-    regsub -all -nocase {(^|[.!?])[ \t]+(opening):} $text "\\1\n\\2:" text
+    # A full-width or Devanagari sentence end needs no space after it: a Chinese
+    # answer writes "。LEVEL:" and the label is still the start of a line.
+    regsub -all -nocase {(^[ \t]+|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)(level):} $text "\\1\n\\2:" text
+    regsub -all -nocase {(^[ \t]+|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)(opening):} $text "\\1\n\\2:" text
     set seen 0
     foreach line [split $text "\n"] {
         set t [string trim $line]
@@ -1024,7 +1026,9 @@ proc ::reviewcoach::scoreTable {moves} {
         # naming used to sit inside that branch and never be reached.
         set cell ""
         if {[string is double -strict $score]} {
-            if {abs($score) >= 9000} {
+            # The move labels' mate threshold (::movelabels::isMate): mate scores
+            # encode past 90000, and a tablebase win in centipawns is not a mate.
+            if {abs($score) >= 90000} {
                 set cell [format "%d%s %s  mate" $num $dots $san]
             } elseif {[llength [info commands ::facts::winPct]]} {
                 set pct [::facts::winPct $m eval_after_white]
@@ -1042,7 +1046,12 @@ proc ::reviewcoach::scoreTable {moves} {
         if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
             append cell "  $cls"
         }
+        # A White cell still waiting for its Black partner is written before
+        # another White cell takes its place: a ply without a usable score is
+        # left out of the collection, and pairing across the gap dropped the
+        # earlier move from the table.
         if {$ply % 2 == 1} {
+            if {$row ne ""} { lappend lines " $row" }
             set row $cell
         } else {
             lappend lines " $row       $cell"
@@ -1301,6 +1310,10 @@ proc ::reviewcoach::finish {p moves prompts cb results errors cancelled} {
             dict set shaped $k $txt
         } else {
             dict set errors $k "the answer did not have the shape the question asked for"
+            # The prose queue cached it when it arrived; a refused answer left
+            # there is served again by the next identical question instead of
+            # asking the model.
+            catch { dict unset ::reviewprose::cache $k }
         }
     }
     set results $shaped
