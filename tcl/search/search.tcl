@@ -501,6 +501,10 @@ proc ::search::runAll_ {w optionsCmd args} {
       # must not leave those filters with no owner.
       set kept {}
       set grounds {}
+      # The filter each database held before this run wrote its result into the
+      # slot. A run the reader stops has changed nothing, so what it overwrote has
+      # to be put back; the copies are released when the run finishes.
+      set wasFilters [dict create]
       set created 0
       set newSet ""
       try {
@@ -538,6 +542,17 @@ proc ::search::runAll_ {w optionsCmd args} {
               lappend kept [list $db $dest]
               lappend report [list $db $res]
               if {!$o(-newFilter)} {
+                if {![dict exists $wasFilters $db]} {
+                  set back ""
+                  if {![catch {
+                    set back [sc_filter new $db]
+                    sc_filter copy $db $back dbfilter
+                  }]} {
+                    dict set wasFilters $db $back
+                  } else {
+                    catch { sc_filter release $db $back }
+                  }
+                }
                 sc_filter copy $db dbfilter $dest
                 ::notify::filter $db dbfilter
               }
@@ -554,6 +569,12 @@ proc ::search::runAll_ {w optionsCmd args} {
         # stopped changes nothing, the way a stopped walk does.
         if {[info exists ::search::errorCode_($w)] &&
             $::search::errorCode_($w) eq $::ERROR::UserCancel} {
+          # The databases the run did reach had their filter overwritten: put back
+          # what they held, so a stopped run leaves nothing changed anywhere.
+          foreach db [dict keys $wasFilters] {
+            catch { sc_filter copy $db dbfilter [dict get $wasFilters $db] }
+            catch { ::notify::filter $db dbfilter }
+          }
           foreach src $kept {
             catch { sc_filter release [lindex $src 0] [lindex $src 1] }
           }
@@ -592,6 +613,11 @@ proc ::search::runAll_ {w optionsCmd args} {
           set created 1
         }
       } finally {
+        # The copies are done with either way: the run kept its results (and the
+        # stop path put the old filters back itself).
+        foreach db [dict keys $wasFilters] {
+          catch { sc_filter release $db [dict get $wasFilters $db] }
+        }
         if {!$created} {
           foreach g $grounds {
             catch { sc_filter release [lindex $g 0] [lindex $g 1] }

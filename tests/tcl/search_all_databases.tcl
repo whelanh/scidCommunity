@@ -101,7 +101,9 @@ try {
     trace remove execution sc_filter enter stopOnSecond
 }
 check "Stop ends the loop in the second database" $searched [list $first $second]
-check "only the completed database was updated" [counts] {2 3 4}
+# A stopped run changes nothing: the database it had already finished is put back
+# to what it held, the same rule a stopped view edit follows.
+check "a stopped run leaves every database as it was" [counts] {1 3 4}
 check "the interrupted temporary filter was released" \
     [catch {sc_filter sizes $second $interruptedFilter}] 1
 check "progress identifies the interrupted database" $progressText "2/3 — [::file::BaseName $second]"
