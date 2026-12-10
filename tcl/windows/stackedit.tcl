@@ -276,8 +276,9 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
         set item "n[incr ::stackedit::next_($d)]"
         set op [string toupper [::stack::JoinOp $node]]
         if {[::stack::IsGroup $node]} {
+            # A bracket shows its join wherever it sits, the head included: the
+            # join is its first member's operator, and the chain applies it.
             set opText $op
-            if {!$i} { set opText "\u2014" }
             $tree insert $parent end -id $item -open 1 -tags group \
                 -text $opText -values [list [::tr StackGroup] ""]
             ::stackedit::DrawNodes $d $tree $item [::stack::Members $node] $path

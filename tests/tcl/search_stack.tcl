@@ -887,9 +887,25 @@ sc_filter copy $db $egRes $egGround
 set egset [::searchsets::Create [list [list $db $egRes]] {} "" \
     [list and {moves {d4} wb 0} {} 0 0] [dict create $db $egGround]]
 ::stack::ApplyEdits $egset {}
-check "the view has no level left" [llength [::searchsets::Levels $egset $db]] 0
+check "the view has no result of its own left" \
+    [llength [::searchsets::Levels $egset $db]] 1
+check "and what it holds is the whole-database marker" \
+    [lindex [::searchsets::Levels $egset $db] 0 0] db
 check "and the ground it held is gone with the chain" \
     [catch { sc_filter count $db $egGround }] 1
+# The step added after an emptied chain lands at index 1, not 0: a level list one
+# place out makes a replay seed from the step it is about to run.
+::stack::ApplyEdits $egset \
+    [::stack::Insert [stackOf $egset] {} \
+        [stepNode and {moves {d4} wb 0}]] 1
+set egA [countOf $egset]
+::stack::ApplyEdits $egset \
+    [::stack::Insert [stackOf $egset] {} \
+        [stepNode and {moves {e4} wb 0}]] 2
+check "a step added after an emptied chain is the ground's, not the previous step's" \
+    $egA 2
+check "and the two-step chain is the two steps over the whole database" \
+    [countOf $egset] 0
 ::searchsets::Close $egset
 sc_filter reset $db dbfilter full
 

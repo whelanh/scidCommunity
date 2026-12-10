@@ -701,7 +701,7 @@ proc ::stack::JoinOp {node} {
 #   The chain as it will be evaluated: one string, so a text widget can show it
 #   as written. Inversion is spelled out in front of the step it applies to.
 proc ::stack::Expr {stack} {
-    return [::stack::ExprNodes $stack]
+    return [::stack::ExprNodes $stack 1]
 }
 
 # ::stack::ExprNodes nodes
@@ -715,9 +715,9 @@ proc ::stack::Expr {stack} {
 #   "not A or not B": the two say the same thing (De Morgan), and the second one
 #   makes the reader work it out. A removal is never inverted, so a chain that
 #   holds one is never a complement and keeps its step-by-step wording.
-proc ::stack::ExprNodes {nodes} {
+proc ::stack::ExprNodes {nodes {top 0}} {
     if {[llength $nodes] && [::stack::AllInverted $nodes]} {
-        set plain [::stack::ExprNodes [::stack::Unnegate $nodes]]
+        set plain [::stack::ExprNodes [::stack::Unnegate $nodes $top] $top]
         if {[llength $nodes] == 1} { return "not $plain" }
         return "not ($plain)"
     }
@@ -733,7 +733,7 @@ proc ::stack::ExprNodes {nodes} {
             append prefix "[string toupper [::stack::JoinOp $node]] "
         }
         if {[::stack::IsGroup $node]} {
-            set inner [::stack::ExprNodes [::stack::Members $node]]
+            set inner [::stack::ExprNodes [::stack::Members $node] 0]
             lappend parts "${prefix}($inner)"
         } else {
             set label [::stack::Label [::stack::StepOf $node]]
@@ -770,16 +770,24 @@ proc ::stack::AllInverted {nodes} {
 #   The list an inverted list was made from: every step made upright again and
 #   every join swapped back. It is the inverse of ::stack::Negate on the steps,
 #   so a list that is read as "not (...)" of this one says what it evaluates to.
-proc ::stack::Unnegate {nodes} {
+proc ::stack::Unnegate {nodes {top 0}} {
     set out {}
+    set i 0
     foreach node $nodes {
         if {[::stack::IsGroup $node]} {
             lappend out [::stack::Group \
                 [::stack::Unnegate [::stack::Members $node]]]
+            incr i
             continue
         }
-        set node [::stack::WithOp $node [::stack::SwapOp [::stack::Op $node]]]
+        # The chain's head is joined with the set by its own operator, which is
+        # not a join Negate swapped: putting the chain back leaves it alone. Inside
+        # a group the first member's operator is the bracket's join, so it goes back.
+        if {$i > 0 || !$top} {
+            set node [::stack::WithOp $node [::stack::SwapOp [::stack::Op $node]]]
+        }
         lappend out [::stack::WithInverted $node 0]
+        incr i
     }
     return $out
 }
@@ -1287,12 +1295,16 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
                     catch { unset ::search::barWidget_($w) }
                     catch { unset ::search::barWidth_($w) }
                 } elseif {$store} {
-                    # A set with no steps keeps no levels: level 0 was the result of
-                    # a step that is no longer in the chain.
+                    # A set with no steps keeps no results: every level was the
+                    # result of a step that is no longer in the chain. Level 0 is
+                    # the slot the ground sits in, and it keeps the marker an empty
+                    # chain evaluates to - the whole database. Dropping it would put
+                    # the step added next at index 0, and every level after it one
+                    # place out.
                     if {$newTotal > 0} {
                         set levels [lrange $levels 0 $newTotal]
                     } else {
-                        set levels {}
+                        set levels {{db dbfilter}}
                     }
                 } else {
                     # A walk keeps the checkpoints past its cursor: they are what a
