@@ -2780,6 +2780,8 @@ set tips(F) {
   {
     Les fenêtres peuvent être ancrées en cochant l'entrée correspondante dans le menu Options. Les onglets peuvent être glissés et déposés d'un bloc-notes à un autre et disposés en cliquant avec le bouton droit sur le widget d'onglets.
   }
+}
+
 # ====== TODO To be translated ======
 translate F StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2810,10 +2812,11 @@ translate F StackInvert {Invert}
 # ====== TODO To be translated ======
 translate F StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate F StackRemoved {# ====== TODO To be translated ======
+translate F StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate F StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate F StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate F StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2846,4 +2849,3 @@ translate F StackCQL {CQL}
 translate F StackTags {Tags}
 # ====== TODO To be translated ======
 translate F MergedRemoveFromFilter {Remove from filter}
-}

@@ -2926,6 +2926,8 @@ set tips(P) {
     Karty można przeciągać między panelami, a ich układ zmieniać
     za pomocą prawego przycisku myszy.
   }
+}
+
 # ====== TODO To be translated ======
 translate P StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2956,10 +2958,11 @@ translate P StackInvert {Invert}
 # ====== TODO To be translated ======
 translate P StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate P StackRemoved {# ====== TODO To be translated ======
+translate P StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate P StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate P StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate P StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2992,4 +2995,3 @@ translate P StackCQL {CQL}
 translate P StackTags {Tags}
 # ====== TODO To be translated ======
 translate P MergedRemoveFromFilter {Remove from filter}
-}

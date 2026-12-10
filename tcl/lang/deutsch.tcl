@@ -2850,6 +2850,8 @@ set tips(D) {
   {
     Fenster können angedockt werden, indem der entsprechende Eintrag im Optionsmenü aktiviert wird. Registerkarten können per Drag-and-Drop von einem Notizbuch in ein anderes gezogen und durch Klicken mit der rechten Maustaste auf das Registerkarten-Widget angeordnet werden.
   }
+}
+
 # ====== TODO To be translated ======
 translate D StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2880,10 +2882,11 @@ translate D StackInvert {Invert}
 # ====== TODO To be translated ======
 translate D StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate D StackRemoved {# ====== TODO To be translated ======
+translate D StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate D StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate D StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate D StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2916,4 +2919,3 @@ translate D StackCQL {CQL}
 translate D StackTags {Tags}
 # ====== TODO To be translated ======
 translate D MergedRemoveFromFilter {Remove from filter}
-}

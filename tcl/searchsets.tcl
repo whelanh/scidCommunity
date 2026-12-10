@@ -163,6 +163,9 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
     dict set sets $id [dict create sources $sources paths $paths parent $parent \
         step $step stack $stack levels $levels ids $ids \
         created [clock seconds]]
+    # The number of games each source holds is read here, with the filters, so a
+    # view that has just opened has its number instead of counting on first draw.
+    catch { ::searchsets::Recount $id }
     ::notify::SearchSetsChanged
     return $id
 }
@@ -570,7 +573,10 @@ proc ::searchsets::ReleaseLevel {owner base filter} {
                     set copy [sc_filter new $base]
                     sc_filter copy $base $copy $filter
                 }]} {
-                    lappend out [list own $copy]
+                    # The number travels with the filter it was read from.
+                    set own [list own $copy]
+                    if {[llength $entry] > 3} { lappend own [lindex $entry 3] }
+                    lappend out $own
                     set changed 1
                     continue
                 }

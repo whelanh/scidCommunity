@@ -2822,6 +2822,8 @@ set tips(K) {
   {
     Windows es pot acoblar marcant l'entrada corresponent al menú d'opcions. Les pestanyes es poden arrossegar i deixar anar d'un quadern a un altre i disposar-les fent clic amb el botó dret al giny de la pestanya.
   }
+}
+
 # ====== TODO To be translated ======
 translate K StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2852,10 +2854,11 @@ translate K StackInvert {Invert}
 # ====== TODO To be translated ======
 translate K StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate K StackRemoved {# ====== TODO To be translated ======
+translate K StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate K StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate K StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate K StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2888,4 +2891,3 @@ translate K StackCQL {CQL}
 translate K StackTags {Tags}
 # ====== TODO To be translated ======
 translate K MergedRemoveFromFilter {Remove from filter}
-}

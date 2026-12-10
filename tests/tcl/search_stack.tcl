@@ -399,6 +399,7 @@ puts "\n== Exclude is a chain step that removes games =="
 set s10 [makeSet $db [list [stepNode "" $SA]]]
 # The games A holds, taken from its result: game numbers that merely exist in
 # the database would not show whether the removal worked on A at all.
+set aCount [countOf $s10]
 set removed {}
 set gnum [sc_filter first]
 while {$gnum} {
@@ -406,8 +407,24 @@ while {$gnum} {
     sc_game load $gnum
     set gnum [sc_filter next]
 }
+# A's result is not the whole database, and the walk found all of it: comparing
+# with dbfilter would hold even if the step had matched every game.
+# The view's own result, walked: the windows's dbfilter is another filter, and
+# walking it would name whatever the last search left rather than what this view
+# holds. Copying the view's filter in is what makes the walk read the result.
+lassign [lindex [::searchsets::Sources $s10] 0] sbase sfilter
+sc_filter copy $db dbfilter $sfilter
+set removed {}
+set gnum [sc_filter first]
+while {$gnum} {
+    lappend removed [list $db $gnum]
+    sc_game load $gnum
+    set gnum [sc_filter next]
+}
+# A's result is not the whole database, and every game of it was named.
 check "A's games came out of its result, and there are some" \
-    [expr {[llength $removed] > 0 && [llength $removed] == [sc_filter count $db dbfilter]}] 1
+    [expr {[llength $removed] > 0 && [llength $removed] < $n &&
+           [llength $removed] == [::searchsets::Count $s10 $db]}] 1
 set rm [::stack::RemoveStep $removed]
 check "the step names the games it removes" [llength [::stack::RemovedGames $rm]] [llength $removed]
 check "and it is a removal, not a search" [::stack::IsRemove $rm] 1
@@ -568,7 +585,9 @@ set beforeFork [countOf $fc]
 # The parent's first step becomes another search entirely.
 ::stack::ApplyEdits $pParent [list [stepNode "" $SC]] 1
 resetSearches
-::stack::ApplyEdits $fc [stackOf $fc] 1
+# Replayed from the fork's second step, so the first one is the ground it was
+# given: starting at 1 would search the database afresh and never read it.
+::stack::ApplyEdits $fc [stackOf $fc] 2
 check "the fork still finds what it found before the parent was edited" \
     [countOf $fc] $beforeFork
 check "and it replayed from its own ground, not the parent's new result" \

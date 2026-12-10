@@ -2819,6 +2819,8 @@ set tips(g) {
   {
     Windows може да бъде закачен чрез отметка на съответния запис в менюто с опции. Разделите могат да се плъзгат и пускат от един бележник в друг и да се оформят чрез щракване с десен бутон върху приспособлението за раздели.
   }
+}
+
 # ====== TODO To be translated ======
 translate g StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2849,10 +2851,11 @@ translate g StackInvert {Invert}
 # ====== TODO To be translated ======
 translate g StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate g StackRemoved {# ====== TODO To be translated ======
+translate g StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate g StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate g StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate g StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2885,4 +2888,3 @@ translate g StackCQL {CQL}
 translate g StackTags {Tags}
 # ====== TODO To be translated ======
 translate g MergedRemoveFromFilter {Remove from filter}
-}

@@ -805,7 +805,7 @@ proc ::merged::DrawStripNow {win} {
         $cv bind $tag <Button-1> [list ::merged::StripAct $win open {}]
         $cv bind $tag <Enter> [list $cv configure -cursor hand2]
         $cv bind $tag <Leave> [list $cv configure -cursor ""]
-        incr x [expr {$tw + 10 + 6}]
+        incr x [expr {$tw + 10 + [::merged::StripGap]}]
     }
     set i 0
     foreach token $tokens {
@@ -829,7 +829,7 @@ proc ::merged::DrawStripNow {win} {
             $cv bind $tag <Button-1> [list ::merged::StripAct $win op $path]
             $cv bind $tag <Enter> [list $cv configure -cursor hand2]
             $cv bind $tag <Leave> [list $cv configure -cursor ""]
-            incr x [expr {$tw + 8 + 6}]
+            incr x [expr {$tw + 8 + [::merged::StripGap]}]
             continue
         }
         # A step - a search or a removal: a chip, a mark at its left, and an x
@@ -939,9 +939,16 @@ proc ::merged::DrawStripNow {win} {
         $cv bind ${tag}x <Button-1> [list ::merged::StripAct $win dropstep $path]
         $cv bind ${tag}x <Enter> [list $cv configure -cursor hand2]
         $cv bind ${tag}x <Leave> [list $cv configure -cursor ""]
-        incr x [expr {$width + 6}]
+        incr x [expr {$width + [::merged::StripGap]}]
     }
     return
+}
+
+# ::merged::StripGap
+#   The pixels the line leaves after a chip. One number for the drawing and the
+#   fit, because a fit that guesses it differently clips the end of the chain.
+proc ::merged::StripGap {} {
+    return 6
 }
 
 # ::merged::StripMarkWidth small
@@ -987,7 +994,10 @@ proc ::merged::StripWidths {tokens font small} {
             op   { set w [expr {[font measure $small $text] + 14}] }
             default { set w [expr {[font measure $font $text] + 10}] }
         }
-        lappend out $w
+        # DrawStripNow steps over the gap after every chip, so a chip costs its
+        # own width and the gap that follows it; a fit that leaves the gap out
+        # keeps too many and runs the first of them under the edge.
+        lappend out [expr {$w + [::merged::StripGap]}]
     }
     return $out
 }
@@ -1022,7 +1032,13 @@ proc ::merged::FitStrip {win} {
         return
     }
     set btnW [expr {[winfo reqwidth $strip.edit] + 12}]
-    set avail [expr {$width - $btnW - 10}]
+    # The line is packed between two buttons: the databases on the left and Edit
+    # on the right. Both take room off the canvas, and a fit that counts only
+    # one of them puts the tail chips past the end, which is the end the reader
+    # is working from.
+    set dbsW 0
+    if {[winfo exists $strip.dbs]} { set dbsW [expr {[winfo reqwidth $strip.dbs] + 6}] }
+    set avail [expr {$width - $btnW - $dbsW - 10}]
     set morePx [expr {[font measure $small [format [::tr StackEarlier] 99]] + 22}]
     # The count chip is room the line has to leave: it is reserved by the fit,
     # not taken off the width as well, or the chip in front of it is the one that

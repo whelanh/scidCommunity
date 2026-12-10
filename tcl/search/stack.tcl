@@ -1071,7 +1071,9 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
     # and a Stop leaves the chain the reader asked for with the databases it
     # managed to bring to it. A walk replays a chain it is only showing, so it
     # writes nothing back - and an edit is the end of walking.
+    set wasStack ""
     if {$store} {
+        set wasStack [::searchsets::Stack $setId]
         ::searchsets::SetStack $setId $newStack
         ::searchsets::SetCursor $setId ""
     }
@@ -1152,6 +1154,12 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
         } else {
             foreach src $newSources {
                 catch { sc_filter release [lindex $src 0] [lindex $src 1] }
+            }
+            # Nothing was replayed, so the view still holds what the chain it
+            # had produced: the chain goes back with it, and only a Stop leaves
+            # the reader's edit in place.
+            if {$store && $wasStack ne ""} {
+                catch { ::searchsets::SetStack $setId $wasStack }
             }
         }
         if {$w ne ""} {

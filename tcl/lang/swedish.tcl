@@ -2806,6 +2806,8 @@ set tips(W) {
   {
     Windows kan dockas genom att markera relevant post i alternativmenyn. Flikar kan dras och släppas från en anteckningsbok till en annan och läggas ut genom att högerklicka på flikwidgeten.
   }
+}
+
 # ====== TODO To be translated ======
 translate W StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2836,10 +2838,11 @@ translate W StackInvert {Invert}
 # ====== TODO To be translated ======
 translate W StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate W StackRemoved {# ====== TODO To be translated ======
+translate W StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate W StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate W StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate W StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2872,4 +2875,3 @@ translate W StackCQL {CQL}
 translate W StackTags {Tags}
 # ====== TODO To be translated ======
 translate W MergedRemoveFromFilter {Remove from filter}
-}

@@ -2778,6 +2778,8 @@ set tips(Z) {
   {
     Windows inaweza kuunganishwa kwa kuangalia ingizo linalofaa kwenye menyu ya chaguo. Vichupo vinaweza kuburutwa na kudondoshwa kutoka daftari moja hadi nyingine na kuwekwa nje kwa kubofya kulia kwenye wijeti ya kichupo.
   }
+}
+
 # ====== TODO To be translated ======
 translate Z StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2808,10 +2810,11 @@ translate Z StackInvert {Invert}
 # ====== TODO To be translated ======
 translate Z StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate Z StackRemoved {# ====== TODO To be translated ======
+translate Z StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate Z StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate Z StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate Z StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2844,4 +2847,3 @@ translate Z StackCQL {CQL}
 translate Z StackTags {Tags}
 # ====== TODO To be translated ======
 translate Z MergedRemoveFromFilter {Remove from filter}
-}

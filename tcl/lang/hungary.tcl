@@ -2801,6 +2801,8 @@ set tips(H) {
   {
     A Windows az opciómenü megfelelő bejegyzésének ellenőrzésével dokkolható. A lapok áthúzhatók egyik jegyzetfüzetből a másikba, és a fül widgetre való jobb kattintással elhelyezhetők.
   }
+}
+
 # ====== TODO To be translated ======
 translate H StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2831,10 +2833,11 @@ translate H StackInvert {Invert}
 # ====== TODO To be translated ======
 translate H StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate H StackRemoved {# ====== TODO To be translated ======
+translate H StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate H StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate H StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate H StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2867,4 +2870,3 @@ translate H StackCQL {CQL}
 translate H StackTags {Tags}
 # ====== TODO To be translated ======
 translate H MergedRemoveFromFilter {Remove from filter}
-}

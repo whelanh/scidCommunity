@@ -2819,6 +2819,8 @@ set tips(J) {
   {
     Виндовс се може усидрити тако што ћете проверити одговарајући унос у менију опција. Картице се могу превући и спустити из једне бележнице у другу и распоредити десним кликом на виџет картице.
   }
+}
+
 # ====== TODO To be translated ======
 translate J StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2849,10 +2851,11 @@ translate J StackInvert {Invert}
 # ====== TODO To be translated ======
 translate J StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate J StackRemoved {# ====== TODO To be translated ======
+translate J StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate J StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate J StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate J StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2885,4 +2888,3 @@ translate J StackCQL {CQL}
 translate J StackTags {Tags}
 # ====== TODO To be translated ======
 translate J MergedRemoveFromFilter {Remove from filter}
-}

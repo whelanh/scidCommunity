@@ -613,6 +613,10 @@ proc ::stackedit::ClickCell {d x y} {
     set target [::merged::StripTarget $stack $path]
     set node [::stack::Get $stack $target]
     if {$node eq "" || [::stack::IsGroup $node] || [::stack::IsRemove $node]} { return }
+    # The operator cell of a group turns over the operator the group joins with,
+    # which is its first member's. Its ¬ cell has nothing of its own to turn: the
+    # member it would reach is folded inside the bracket.
+    if {$column ne "#0" && [::stack::IsGroup [::stack::Get $stack $path]]} { return }
     if {$column eq "#0"} {
         set op [expr {[::stack::JoinOp $node] eq "or" ? "and" : "or"}]
         set stack [::stack::Replace $stack $target [::stack::WithOp $node $op]]

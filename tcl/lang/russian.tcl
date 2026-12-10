@@ -2802,6 +2802,8 @@ set tips(R) {
   {
     Windows можно закрепить, отметив соответствующий пункт в меню параметров. Вкладки можно перетаскивать из одного блокнота в другой и размещать их, щелкнув правой кнопкой мыши виджет вкладок.
   }
+}
+
 # ====== TODO To be translated ======
 translate R StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2832,10 +2834,11 @@ translate R StackInvert {Invert}
 # ====== TODO To be translated ======
 translate R StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate R StackRemoved {# ====== TODO To be translated ======
+translate R StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate R StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate R StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate R StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2868,4 +2871,3 @@ translate R StackCQL {CQL}
 translate R StackTags {Tags}
 # ====== TODO To be translated ======
 translate R MergedRemoveFromFilter {Remove from filter}
-}

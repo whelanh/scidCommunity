@@ -338,10 +338,10 @@ puts "\n== a count belongs to a database, not to the slot it was read in =="
 set m1 [::searchsets::Create \
     [list [list 1 [sc_filter new 1]] [list 2 [sc_filter new 2]]] \
     {/db/one.si5 /db/two.si5}]
-checkEq "a new set has no count until the replay reads one" \
-    [::searchsets::Count $m1 2] ""
-::searchsets::Recount $m1
-checkEq "both databases have a count once it has" [::searchsets::Count $m1 2] 42
+# The count is read when the set is made, so a view that has only just opened
+# shows its number instead of counting on the first redraw.
+checkEq "a new set has its count from the start" \
+    [::searchsets::Count $m1 2] 42
 ::searchsets::PruneSource $m1 2 0
 checkEq "the database that left took its count with it" [::searchsets::Count $m1 2] ""
 ::searchsets::AddSource $m1 2 [sc_filter new 2]

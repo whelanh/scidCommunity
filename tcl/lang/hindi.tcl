@@ -2778,6 +2778,8 @@ set tips(h) {
   {
     विकल्प मेनू में संबंधित प्रविष्टि की जाँच करके विंडोज़ को डॉक किया जा सकता है। टैब को एक नोटबुक से दूसरे नोटबुक में खींचा और छोड़ा जा सकता है और टैब विजेट पर राइट क्लिक करके लेआउट किया जा सकता है।
   }
+}
+
 # ====== TODO To be translated ======
 translate h StackTitle {Edit stack}
 # ====== TODO To be translated ======
@@ -2808,10 +2810,11 @@ translate h StackInvert {Invert}
 # ====== TODO To be translated ======
 translate h StackInvertHint {complement of the result above}
 # ====== TODO To be translated ======
-translate h StackRemoved {# ====== TODO To be translated ======
+translate h StackRemoved {%s games removed}
+# ====== TODO To be translated ======
 translate h StackRemovedOne {1 game}
+# ====== TODO To be translated ======
 translate h StackRemoveLineOne {then remove 1 game}
-%s games removed}
 # ====== TODO To be translated ======
 translate h StackRemove {Remove}
 # ====== TODO To be translated ======
@@ -2844,4 +2847,3 @@ translate h StackCQL {CQL}
 translate h StackTags {Tags}
 # ====== TODO To be translated ======
 translate h MergedRemoveFromFilter {Remove from filter}
-}
