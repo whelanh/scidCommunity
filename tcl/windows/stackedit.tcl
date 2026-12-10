@@ -368,13 +368,11 @@ proc ::stackedit::DrawFoot {d} {
             if {![::stack::IsRemove $node]} {
                 incr joinable
                 lappend invs [::stack::Inverted $node]
-                # Only the chain's head has no operator of its own: at the head
-                # there is nothing to join with. A bracket's first member does have
-                # one - it is the bracket's join - and its path ends in 0 without
-                # being the head.
-                set atHead 1
-                foreach i $path { if {$i != 0} { set atHead 0; break } }
-                if {!$atHead} { lappend ops [::stack::JoinOp $node] }
+                # Every joinable row carries an operator, the chain's head too: it
+                # is applied there, so it belongs in the summary. Only a path of
+                # one zero is the head - `{0 0}` is a bracket's first member, whose
+                # operator is the bracket's join.
+                lappend ops [::stack::JoinOp $node]
             }
         }
     }

@@ -711,7 +711,13 @@ proc ::stack::ExprNodes {nodes} {
     set i 0
     foreach node $nodes {
         set prefix ""
-        if {$i > 0} { append prefix "[string toupper [::stack::JoinOp $node]] " }
+        # The head's operator is written too when it is not the implicit AND: the
+        # line and the dialog both let the reader set it, and it is applied.
+        if {$i > 0} {
+            append prefix "[string toupper [::stack::JoinOp $node]] "
+        } elseif {[string toupper [::stack::JoinOp $node]] ne "AND"} {
+            append prefix "[string toupper [::stack::JoinOp $node]] "
+        }
         if {[::stack::IsGroup $node]} {
             set inner [::stack::ExprNodes [::stack::Members $node]]
             lappend parts "${prefix}($inner)"
@@ -863,7 +869,10 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
                 catch { sc_filter release $base $running }
                 set running $g
             } else {
-                set op [expr {$first ? "and" : [::stack::JoinOp $node]}]
+                # A group that starts the chain is joined with it by the operator
+                # its first member carries, which is the bracket's own join - the
+                # reader can turn that over, so it is not forced to AND.
+                set op [::stack::JoinOp $node]
                 set joined [::stack::Combine $base $op $running $g]
                 catch { sc_filter release $base $g }
                 catch { sc_filter release $base $running }
@@ -934,7 +943,9 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
             set key [::stack::DbKey $base]
             foreach game [::stack::RemovedGames $node] {
                 lassign $game gb gnum
-                if {$gb eq $key} {
+                # An empty key names nothing: without this every pathless database
+                # would answer to a removal recorded on any other.
+                if {$key ne "" && $gb eq $key} {
                     catch { sc_filter remove $base $dest $gnum }
                 }
             }
