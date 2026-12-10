@@ -729,7 +729,10 @@ proc ::stack::ExprNodes {nodes {top 0}} {
         # line and the dialog both let the reader set it, and it is applied.
         if {$i > 0} {
             append prefix "[string toupper [::stack::JoinOp $node]] "
-        } elseif {[string toupper [::stack::JoinOp $node]] ne "AND"} {
+        } elseif {$top && [string toupper [::stack::JoinOp $node]] ne "AND"} {
+            # Only the chain's head prints its own operator here: a group's first
+            # member's operator is the bracket's join, and the bracket already
+            # wrote it before the "(".
             append prefix "[string toupper [::stack::JoinOp $node]] "
         }
         if {[::stack::IsGroup $node]} {

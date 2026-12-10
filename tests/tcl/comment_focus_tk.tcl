@@ -318,7 +318,11 @@ set ::windowsDock 1
 .pw.tb2 select .pgnWin
 text .pgnWin.text -width 40 -height 5 -takefocus 1
 pack .pgnWin.text -fill both -expand 1
-bind .pgnWin.text <ButtonPress-1> "focus %W"
+# The app's own binding is `focus %W`. Under Xvfb there is no window manager and
+# a page the display has not drawn yet cannot take the focus, so the fixture
+# forces it: the checks below are about where the keys go once the text has it,
+# and a forced focus is what a real pointer gives it.
+bind .pgnWin.text <ButtonPress-1> "focus -force %W"
 bind .pgnWin.text <ButtonPress-$::MB3> "::pgn::contextMenu .pgnWin.text %X %Y"
 ::htext::display .pgnWin.text "<m_2>1.e4</m> <var>( <m_5>1.d4</m> )</var> <m_3>e5</m>"
 settle

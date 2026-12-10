@@ -651,9 +651,14 @@ proc ::search::runAll_ {w optionsCmd args} {
       # result is stored, not whether it is shown: gating the view on it is what
       # left the merged list frozen for every CQL search (which passes -temp 1)
       # while a Material refinement moved it.
-      if {$newSet ne ""} {
+      if {$newSet ne "" && $::search::error_($w) eq ""} {
         ::search::presentSet_ $w $newSet $o(-newFilter)
         set presented 1
+      } elseif {$newSet ne ""} {
+        # The loop ended in an error: what the databases before it found is not
+        # presented and no view is left open from it, which is what the
+        # single-database branch does too - a failed search keeps its window.
+        catch { ::searchsets::Close $newSet }
       }
     } else {
       set dbase [lindex $databases 0]

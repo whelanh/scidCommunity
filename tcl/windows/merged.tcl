@@ -1889,10 +1889,12 @@ proc ::merged::ExcludeSelection {win} {
         lassign [::merged::Parts $id2] base gnum ply
         lappend games [list $base $gnum]
     }
-    # The chain the view shows: while the strip is walked, the removal joins the
-    # walked chain, not the steps the reader has walked past.
+    # The full stored chain, for the same reason the other chain actions use it:
+    # StripEdit publishes what it is given, so a chain cut at the walk cursor would
+    # delete the steps past it. The removal is appended after them, and only it is
+    # re-run - the walk stays where it was.
     ::merged::StripEdit $win \
-        [concat [::searchsets::Chain $id] [list [::stack::RemoveStep $games]]]
+        [concat [::searchsets::Stack $id] [list [::stack::RemoveStep $games]]]
 }
 
 # ::merged::Membership win

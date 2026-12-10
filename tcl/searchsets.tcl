@@ -700,6 +700,11 @@ proc ::searchsets::DetachRefs {id skipBases} {
                         continue
                     }
                     catch { sc_filter release $base $copy }
+                    # The copy could not be made: the slot stays and reads as
+                    # nothing, so every level after it keeps its place and a
+                    # caller that needs it replays from the content.
+                    set changed 1
+                    lappend out [list gone]
                     continue
                 }
                 if {[lindex $entry 0] eq "set" && [lindex $entry 1] eq $id} {
