@@ -399,6 +399,15 @@ proc ::reviewprose::reply {id item args} {
             return
         }
     }
+    if {$text eq ""} {
+        # clean() answers "" for a reply it could not keep: over the cap with no
+        # complete sentence in it, or nothing at all. Stored as a success, that is
+        # an answer the queue counts as written and the reader never sees - the
+        # review says it has prose and the comment is empty.
+        ::reviewprose::record $id $item "" \
+            "the answer was not text the review could keep"
+        return
+    }
     ::reviewprose::record $id $item $text ""
     return
 }

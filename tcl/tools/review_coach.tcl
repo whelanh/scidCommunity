@@ -1246,6 +1246,25 @@ proc ::reviewcoach::place {p moves prompts results} {
 # tell the driver the run is over.
 proc ::reviewcoach::finish {p moves prompts cb results errors cancelled} {
     variable game
+    # Only an answer with the shape its question asked for is prose. The batch
+    # path checks each answer as it parses; the queue and the re-ask did not, so a
+    # model that answered "The opening was level." to a phase question put four
+    # words on the scoresheet where a paragraph was asked for, and the same for a
+    # summary that named one of its three labels. Every path ends here, so the
+    # rule is applied once, here, and a refused answer is reported as missing
+    # rather than written or silently dropped.
+    set shaped [dict create]
+    dict for {k txt} $results {
+        set kind [lindex $k 0]
+        set ok 1
+        catch { set ok [answerFits $kind $txt] }
+        if {$ok} {
+            dict set shaped $k $txt
+        } else {
+            dict set errors $k "the answer did not have the shape the question asked for"
+        }
+    }
+    set results $shaped
     set placed 1
     catch { set placed [::reviewcoach::place $p $moves $prompts $results] }
     if {!$placed && $game ne "" && [gameNumber] ne $game} {
@@ -1416,6 +1435,14 @@ proc ::reviewcoach::batchReply {p moves prompts cb text} {
         set k [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
         set txt ""
         catch { set txt [dict get $answers $id] }
+        # A batch answer is written to the scoresheet like any other, so it is
+        # cleaned like any other: one paragraph, no brackets of its own, no page.
+        # A reply the transport says was cut at its budget loses the sentence the
+        # model was still writing, as the queue's answers do.
+        if {$txt ne ""} {
+            set txt [::reviewprose::clean $txt]
+            if {[::reviewprose::wasCut]} { set txt [::reviewprose::wholeSentences $txt] }
+        }
         if {$txt ne "" && [::reviewcoach::answerFits [dict get $item kind] $txt]} {
             dict set results $k $txt
         } else {

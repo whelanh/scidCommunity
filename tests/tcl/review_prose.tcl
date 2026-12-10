@@ -125,6 +125,24 @@ settle
 checkEq "the summary asks for its own budget" [lindex $::asked 0 1] 800
 checkEq "and a move for its own" [lindex $::asked 1 1] 320
 
+puts "\na reply the cap cannot keep is a failure, not an empty answer"
+
+# clean() keeps whole sentences up to its cap. A reply that is over the cap and
+# holds no sentence end in its first 1200 characters leaves nothing to keep, and
+# an empty answer recorded as a success is prose the review says it has and the
+# reader never sees.
+set ::asked {}
+runIt [list [item moment 7 "runaway prompt"]]
+set ::errors {}
+set ::results {}
+answer [string repeat "and then " 300]
+settle
+checkEq "nothing is written for it" [dict size $::results] 0
+checkEq "and the failure is reported" [dict size $::errors] 1
+check "with a reason about the answer, not about the run" \
+    [expr {[string first "not text the review could keep" \
+        [dict get $::errors [lindex [dict keys $::errors] 0]]] >= 0}]
+
 puts "\na reply the transport reports as cut is asked once more"
 
 # A model can spend its whole budget on its answer and stop mid-sentence; the

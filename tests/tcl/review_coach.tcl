@@ -916,8 +916,17 @@ proc tk_messageBox {args} { lappend ::boxes $args ; return ok }
 set ::boxes {}
 set ::reviewcoach::game 7
 ::reviewcoach::finish {} {} [list [dict create kind moment key 5 prompt p]] "" \
-    [dict create "moment 5 p" "kept"] {} 1
+    [dict create "moment 5 p" "the knight left the pawn on e5 undefended and the bishop took it"] {} 1
 check "a cancelled run reports what it kept" [expr {[llength $::boxes] == 1}]
+
+# The shape rule holds on every path, not only in the batch: an answer that is
+# the right subject and the wrong size is missing prose, not prose.
+set ::boxes {}
+::reviewcoach::finish {} {} [list [dict create kind phase key opening prompt p]] "" \
+    [dict create [list phase opening p] "The opening was level."] {} 0
+checkEq "a four-word phase answer is not placed" [llength $::boxes] 1
+check "and it is counted as missing, not as written" \
+    [expr {[string first "1 of 1" [lindex $::boxes 0]] >= 0}] [lindex $::boxes 0]
 check "in a sentence naming both counts" \
     [expr {[string first "1 of 1" [lindex [lindex $::boxes 0] end]] >= 0}] $::boxes
 set ::boxes {}
@@ -1038,6 +1047,16 @@ checkEq "each answer lands on its own question" [dict size $::placed] 2
 checkEq "the moment's prose is the moment's" \
     [dict get $::placed [list moment 5 "question five"]] "The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1."
 
+# A batch answer is written to the scoresheet like any other: cleaned first, so a
+# bracketed aside of the model's own cannot become a token of the review's.
+set ::placed {}
+::reviewcoach::start {} {} ""
+set cb [lindex $::batchReq 2]
+{*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended \[sic\], and the bishop took it while the queen was still on d1.\n\[phase opening\]: The phase began level and ended with Black ahead, and White never recovered the pawn after the knight left e5 undefended."
+set momentText [dict get $::placed [list moment 5 "question five"]]
+check "the bracket of the model's own does not reach the game" \
+    [expr {[string first {[} $momentText] < 0}] $momentText
+
 # A reply that never named a question is not the end of that question: the
 # answers that arrived are kept, and the one that did not is asked again on its
 # own. One request is a gamble; the retry is what makes it a recoverable one.
@@ -1055,7 +1074,8 @@ checkEq "the re-ask carries only the unanswered question" [llength [lindex $retr
 checkEq "and it is the phase that was missing" [dict get [lindex [lindex $retry 0] 0] key] opening
 checkEq "nothing is reported as failed while the re-ask is open" [llength $::boxes] 0
 # The re-ask answers: both answers are placed and the run closes clean.
-{*}[lindex $retry 2] [dict create [list phase opening "question opening"] "The opening was level."] {} 0
+{*}[lindex $retry 2] [dict create [list phase opening "question opening"] \
+    "The opening stayed level: Black never converted the pawn, and White met every idea without a slip."] {} 0
 checkEq "both answers are placed, the batch's and the re-ask's" [dict size $::placed] 2
 checkEq "and the run reports no failure" [llength $::boxes] 0
 
