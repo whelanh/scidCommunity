@@ -66,10 +66,11 @@ struct UrlParts {
 // anything that is not http or https: there is nothing to post to.
 bool parseUrl(const std::string &url, UrlParts &out) {
   std::string rest;
-  if (url.rfind("https://", 0) == 0) {
+  const std::string scheme = httppost::lowerAscii(url.substr(0, 8));
+  if (scheme.rfind("https://", 0) == 0) {
     out.secure = true;
     rest = url.substr(8);
-  } else if (url.rfind("http://", 0) == 0) {
+  } else if (scheme.rfind("http://", 0) == 0) {
     out.secure = false;
     rest = url.substr(7);
   } else {
@@ -77,16 +78,25 @@ bool parseUrl(const std::string &url, UrlParts &out) {
   }
   std::string host = rest;
   std::string path = "/";
-  const auto slash = rest.find('/');
+  const auto slash = rest.find_first_of("/?");
   if (slash != std::string::npos) {
     host = rest.substr(0, slash);
     path = rest.substr(slash);
+    if (path[0] == '?') {
+      path.insert(0, "/");
+    }
   }
   out.port = out.secure ? INTERNET_DEFAULT_HTTPS_PORT : INTERNET_DEFAULT_HTTP_PORT;
+  // An IPv6 literal is bracketed and its colons are not a port separator, the
+  // same reading httppost::originOf gives it. WinHttpConnect wants it unbracketed.
+  const auto close = host.rfind(']');
   const auto colon = host.rfind(':');
-  if (colon != std::string::npos) {
+  if (colon != std::string::npos && (close == std::string::npos || colon > close)) {
     out.port = static_cast<INTERNET_PORT>(std::atoi(host.c_str() + colon + 1));
     host = host.substr(0, colon);
+  }
+  if (host.size() >= 2 && host.front() == '[' && host.back() == ']') {
+    host = host.substr(1, host.size() - 2);
   }
   if (host.empty()) {
     return false;
@@ -145,7 +155,10 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
       remainingSeconds >= 0 ? remainingSeconds : timeoutSeconds;
   const DWORD timeoutMs = static_cast<DWORD>(
       std::max<long>(1, std::min<long>(allowed, timeoutSeconds)) * 1000);
-  WinHttpSetTimeouts(session, 15000, 15000, 15000, timeoutMs);
+  // Resolve, connect and send are bounded by the same remainder: a one-second
+  // ceiling must not wait fifteen for a name that does not resolve.
+  const int stepMs = static_cast<int>(std::min<DWORD>(15000, timeoutMs));
+  WinHttpSetTimeouts(session, stepMs, stepMs, stepMs, static_cast<int>(timeoutMs));
 
   bool answered = false;
   HINTERNET connect = WinHttpConnect(session, parts.host.c_str(), parts.port, 0);
@@ -154,6 +167,14 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
         connect, L"POST", parts.path.c_str(), nullptr, WINHTTP_NO_REFERER,
         WINHTTP_DEFAULT_ACCEPT_TYPES, parts.secure ? WINHTTP_FLAG_SECURE : 0);
     if (request != nullptr) {
+      // WinHTTP follows a 3xx on its own by default, resending every header -
+      // the key included - to the Location's host and turning a 301/302 POST
+      // into a bodyless GET. The hop is handed back instead, so that
+      // httppost::httpPostFollow applies the one redirect rule all three
+      // transports share.
+      DWORD redirectPolicy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
+      WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY, &redirectPolicy,
+                       sizeof redirectPolicy);
       // Widening one byte at a time turns every UTF-8 character above ASCII into
       // two of the wrong ones: a header carries a key, a model name and, in a
       // non-English window, the prompt's own encoding.

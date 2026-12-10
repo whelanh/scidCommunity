@@ -11284,6 +11284,10 @@ httppost::Hop httpPostOnce(const std::string &url,
   curl_easy_setopt(handle, CURLOPT_WRITEDATA, &hop.reply.body);
   curl_easy_setopt(handle, CURLOPT_HEADERFUNCTION, httpPostHeader);
   curl_easy_setopt(handle, CURLOPT_HEADERDATA, &hop.location);
+  // This runs on a worker thread: without NOSIGNAL a build whose libcurl uses
+  // the synchronous resolver times out a slow DNS lookup with SIGALRM, which is
+  // delivered to the whole process.
+  curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L);
   curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 15L);
   curl_easy_setopt(handle, CURLOPT_TIMEOUT, timeoutSeconds);
   curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");  // ask for gzip

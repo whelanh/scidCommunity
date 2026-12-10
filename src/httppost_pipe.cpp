@@ -89,7 +89,10 @@ bool writeFile(const std::string &path, const std::string &data) {
     return false;
   }
   out.write(data.data(), static_cast<std::streamsize>(data.size()));
-  return static_cast<bool>(out);
+  // Closed before it is judged: a small write sits in the buffer, and a flush
+  // that fails in the destructor would leave curl reading half a config file.
+  out.close();
+  return !out.fail();
 }
 
 
@@ -175,7 +178,7 @@ httppost::Hop pipeOnce(const std::string &url,
     while ((got = fread(buf, 1, sizeof buf, pipe)) > 0) {
       said.append(buf, got);
     }
-    pclose(pipe);
+    const int exited = pclose(pipe);
     // curl writes the code it asked for, a space and the redirect target, and
     // nothing else on stdout; 000 is "no response", which is what a transport
     // failure leaves.
@@ -190,6 +193,13 @@ httppost::Hop pipeOnce(const std::string &url,
       }
     }
     hop.reply.body = readFile(replyFile);
+    // curl prints %{http_code} even for a transfer it abandoned: a 200 whose body
+    // was cut off by --max-time or a reset exits non-zero, and the half-read
+    // document is not the server's answer. Without --fail a 4xx or 5xx exits 0,
+    // so the endpoint's own error page still arrives as an answer.
+    if (exited != 0) {
+      hop.reply.status = 0;
+    }
     if (hop.reply.status == 0) {
       // Nothing answered: the reason is curl's, and it is the only thing the
       // caller can report that is about the failure rather than the server.

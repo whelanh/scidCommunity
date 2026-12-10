@@ -256,7 +256,7 @@ set ::srv::heads [dict create]
 set ::got ""
 sc_httpPost "http://127.0.0.1:$::srv::port/cross" \
     [list "Content-Type: application/json" "X-Api-Version: 2026-01-01" \
-         "Authorization: Bearer ***"] "{\"a\":1}" ::onPosted
+         "Authorization: Bearer ***" "x-goog-api-key: gem-key"] "{\"a\":1}" ::onPosted
 waitFor
 checkEq "a redirect to another host is still followed" [lindex $::got 1] here
 set firstHead [dict get $::srv::heads /cross]
@@ -265,6 +265,10 @@ check "the first hop carried the key" \
     [expr {[string first "Authorization: Bearer ***" $firstHead] >= 0}] $firstHead
 check "the hop at the other host did not" \
     [expr {[string first "Authorization" $hopHead] < 0}] $hopHead
+# Gemini sends its key under its own header name, and a key by another name is
+# still the key.
+check "and neither did Gemini's key header" \
+    [expr {[string first "gem-key" $hopHead] < 0 && [string first "gem-key" $firstHead] >= 0}] $hopHead
 check "and the headers that are not the key still went" \
     [expr {[string first "X-Api-Version: 2026-01-01" $hopHead] >= 0}] $hopHead
 check "with the body, as a POST" \

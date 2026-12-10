@@ -52,11 +52,15 @@ inline std::string lowerAscii(std::string s) {
 // another. Returns false for anything that is not http or https.
 inline bool originOf(const std::string &url, bool &secure, std::string &host,
                      int &port) {
+  // The scheme is case-insensitive (RFC 3986 3.1), and the Tcl side accepts an
+  // endpoint typed as HTTPS://: a case-sensitive test here made the first hop a
+  // "different origin" and sent it without its key.
+  const std::string scheme = lowerAscii(url.substr(0, url.find("://") + 3));
   std::string rest;
-  if (url.rfind("https://", 0) == 0) {
+  if (scheme == "https://") {
     secure = true;
     rest = url.substr(8);
-  } else if (url.rfind("http://", 0) == 0) {
+  } else if (scheme == "http://") {
     secure = false;
     rest = url.substr(7);
   } else {
@@ -105,8 +109,11 @@ inline std::vector<std::string> withoutCredentials(
   std::vector<std::string> out;
   for (const std::string &header : headers) {
     const std::string name = lowerAscii(header.substr(0, header.find(':')));
+    // x-goog-api-key is how Gemini sends its key: a header by another name is
+    // still the key.
     if (name == "authorization" || name == "cookie" ||
-        name == "proxy-authorization") {
+        name == "proxy-authorization" || name == "x-goog-api-key" ||
+        name == "x-api-key" || name == "api-key") {
       continue;
     }
     out.push_back(header);
@@ -117,9 +124,14 @@ inline std::vector<std::string> withoutCredentials(
 // The URL a Location header points at, resolved against the request's own URL.
 // Only the forms a server actually sends matter: an absolute URL, a
 // protocol-relative one, a root-relative path, and a path-relative one.
+inline bool isSecureUrl(const std::string &url) {
+  return lowerAscii(url.substr(0, 8)) == "https://";
+}
+
 inline std::string resolveLocation(const std::string &base,
                                    const std::string &location) {
-  if (location.rfind("http://", 0) == 0 || location.rfind("https://", 0) == 0) {
+  const std::string head = lowerAscii(location.substr(0, 8));
+  if (head.rfind("http://", 0) == 0 || head.rfind("https://", 0) == 0) {
     return location;
   }
   const auto schemeEnd = base.find("://");
@@ -136,6 +148,12 @@ inline std::string resolveLocation(const std::string &base,
   }
   if (!location.empty() && location[0] == '/') {
     return origin + location;
+  }
+  // A query-only reference keeps the whole path and replaces the query
+  // (RFC 3986 5.2.2): "?region=us" from /v1/chat/completions is
+  // /v1/chat/completions?region=us, not /v1/chat/?region=us.
+  if (!location.empty() && location[0] == '?') {
+    return base.substr(0, base.find_first_of("?#")) + location;
   }
   if (pathStart == std::string::npos) {
     return origin + "/" + location;
@@ -168,7 +186,7 @@ inline HttpPostReply httpPostFollow(const std::string &url,
                                     const std::string &body, long timeoutSeconds,
                                     const Once &once) {
   const auto started = std::chrono::steady_clock::now();
-  const bool startedSecure = url.rfind("https://", 0) == 0;
+  const bool startedSecure = isSecureUrl(url);
   std::string current = url;
   std::string location;
   bool credentialsAllowed = true;
@@ -193,7 +211,7 @@ inline HttpPostReply httpPostFollow(const std::string &url,
       return hop.reply;
     }
     const std::string next = resolveLocation(current, hop.location);
-    if (startedSecure && next.rfind("https://", 0) != 0) {
+    if (startedSecure && !isSecureUrl(next)) {
       // Do not downgrade the request: the body and the key would go in clear
       // text. Nothing was read from the host that answered, so this is the
       // no-response shape, not an answer.
