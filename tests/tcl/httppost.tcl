@@ -60,6 +60,14 @@ namespace eval ::srv {
     variable status 200
     variable body "Hello"
     variable seen ""
+    # Every request's head, by path: a redirect test asks what the second hop
+    # carried, and both hops arrive on this one server.
+    variable heads [dict create]
+    # Extra header lines for every answer, which is how a redirect is sent.
+    variable extra {}
+    # Answers for one path only: a redirect's first hop is a 302 and the hop it
+    # points at is a 200, on one server.
+    variable statusByPath
     # Milliseconds to wait before answering, per request path: the delay is read
     # when this request is answered, and a test that wants a slow answer says so
     # about that path rather than about whatever is in flight.
@@ -96,6 +104,8 @@ proc ::srv::onRead {chan buf} {
     }
     fileevent $chan readable {}
     set ::srv::seen [dict create head $head body [string range $body 0 [expr {$length - 1}]]]
+    regexp {^\S+\s+(\S+)} $head -> askedPath
+    dict set ::srv::heads $askedPath $head
     ::srv::answer $chan $head
 }
 
@@ -103,9 +113,24 @@ proc ::srv::answer {chan head} {
     variable status
     variable body
     variable delay
-    set reply "HTTP/1.1 $status X\r\nContent-Type: application/json\r\nContent-Length: [string length $body]\r\nConnection: close\r\n\r\n$body"
     set path ""
     regexp {^\S+\s+(\S+)} $head -> path
+    # A redirect's first hop is a 302 and the hop it points at is a 200, on one
+    # server: what is answered, and which extra headers go with it, can be said
+    # about a path rather than about the whole run.
+    set code $status
+    if {[info exists ::srv::statusByPath] && [dict exists $::srv::statusByPath $path]} {
+        set code [dict get $::srv::statusByPath $path]
+    }
+    set extra $::srv::extra
+    if {[info exists ::srv::extraByPath] && [dict exists $::srv::extraByPath $path]} {
+        set extra [dict get $::srv::extraByPath $path]
+    }
+    set extraHead ""
+    foreach line $extra {
+        append extraHead "$line\r\n"
+    }
+    set reply "HTTP/1.1 $code X\r\n${extraHead}Content-Type: application/json\r\nContent-Length: [string length $body]\r\nConnection: close\r\n\r\n$body"
     set ms 0
     if {[info exists delay($path)]} { set ms $delay($path) }
     if {$ms > 0} {
@@ -190,6 +215,62 @@ while {$::got eq "" && $waited < 5000} {
 checkEq "the status is the server's own" [lindex $::got 0] 404
 checkEq "and its message is in the body" [lindex $::got 1] \
     {{"error":{"message":"model not found"}}}
+
+puts "\n== a redirect is followed, and the key does not leave the origin"
+
+# A provider that answers 302 is followed, which is why the transports follow at
+# all. What must not be followed is the key: a redirect to another host is a host
+# the caller never named, and a key handed to it is a key leaked. The same server
+# answers both hops - 127.0.0.1 and localhost are one machine and two origins - so
+# the second request's own headers are what the test reads.
+proc waitFor {{ms 5000}} {
+    set waited 0
+    while {[set ::got] eq "" && $waited < $ms} {
+        update
+        after 10
+        incr waited 10
+    }
+}
+::srv::start
+set ::srv::status 200
+set ::srv::body "here"
+set ::srv::statusByPath [dict create /same 302 /cross 302]
+set ::srv::extraByPath [dict create /same [list "Location: /elsewhere"] \
+    /cross [list "Location: http://localhost:$::srv::port/target"]]
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/same" \
+    [list "Content-Type: application/json" "Authorization: Bearer ***"] "{}" ::onPosted
+waitFor
+checkEq "a redirect within the origin is followed" [lindex $::got 0] 200
+checkEq "and its answer is the one that comes back" [lindex $::got 1] here
+set firstHead [dict get $::srv::heads /same]
+set hopHead [dict get $::srv::heads /elsewhere]
+check "the first hop carried the key" \
+    [expr {[string first "Authorization: Bearer ***" $firstHead] >= 0}] $firstHead
+check "a hop in the same origin carries it too" \
+    [expr {[string first "Authorization: Bearer ***" $hopHead] >= 0}] $hopHead
+check "and the POST body goes with it" \
+    [expr {[dict get $::srv::seen body] eq "{}"}] [dict get $::srv::seen body]
+
+set ::srv::heads [dict create]
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/cross" \
+    [list "Content-Type: application/json" "X-Api-Version: 2026-01-01" \
+         "Authorization: Bearer ***"] "{\"a\":1}" ::onPosted
+waitFor
+checkEq "a redirect to another host is still followed" [lindex $::got 1] here
+set firstHead [dict get $::srv::heads /cross]
+set hopHead [dict get $::srv::heads /target]
+check "the first hop carried the key" \
+    [expr {[string first "Authorization: Bearer ***" $firstHead] >= 0}] $firstHead
+check "the hop at the other host did not" \
+    [expr {[string first "Authorization" $hopHead] < 0}] $hopHead
+check "and the headers that are not the key still went" \
+    [expr {[string first "X-Api-Version: 2026-01-01" $hopHead] >= 0}] $hopHead
+check "with the body, as a POST" \
+    [expr {[dict get $::srv::seen body] eq "{\"a\":1}"}] [dict get $::srv::seen body]
+set ::srv::statusByPath [dict create]
+set ::srv::extraByPath [dict create]
 
 puts "\n== the thread is not the caller's"
 

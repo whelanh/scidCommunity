@@ -28,6 +28,7 @@
 #include "crosstab.h"
 #include "cloudfetch.h"
 #include "httppost.h"
+#include "httppost_redirect.h"
 #include "dbasepool.h"
 #include "dstring.h"
 #include "engine.h"
@@ -10928,7 +10929,15 @@ int sc_book_obrmoves(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 // sc_cloudEval:
 //    Fetches a URL away from the Tcl thread.
 //
-//      sc_cloudEval <url> <callback>
+//      sc_cloudEval <url> <callback> ?<group>?
+//
+//    <group> names a stream of requests whose answers may replace one another:
+//    the worker keeps one pending request per group, and a newer request in the
+//    same group drops the older one still in flight (that is how the eval pane
+//    follows the board without queueing every position it passed through). A
+//    caller that must not be dropped by another surface's request passes a group
+//    of its own - the review's pre-pass uses "review". With no group, every
+//    request shares the default one.
 //
 //    Returns at once. One worker thread runs curl and queues a Tcl event; on
 //    the Tcl thread that event evaluates <callback> with the response body
@@ -11147,7 +11156,8 @@ int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //    The status is the server's own, so a 401 or a 404 reaches the caller with
 //    the endpoint's message in the body: that message is what the user has to
 //    see. 0 means no response at all, and the body then carries the transport's
-//    reason when the last-resort curl process has one.
+//    reason - libcurl's, WinHTTP's or the curl process's - or is empty when that
+//    transport has none.
 //
 //    The transports, in order: libcurl when it is part of the build, then the
 //    platform's own client (WinHTTP on Windows), then a curl process. curl is
@@ -11226,6 +11236,78 @@ size_t httpPostWrite(char *data, size_t size, size_t count, void *userdata) {
   static_cast<std::string *>(userdata)->append(data, size * count);
   return size * count;
 }
+
+// Each response line, so that a redirect's Location can be read. Only the last
+// one counted: a 100-continue or an authentication exchange sends more than one
+// header block, and it is the final block that says where to go next.
+size_t httpPostHeader(char *data, size_t size, size_t count, void *userdata) {
+  auto *location = static_cast<std::string *>(userdata);
+  const std::string line(data, size * count);
+  const auto colon = line.find(':');
+  if (colon != std::string::npos &&
+      httppost::lowerAscii(line.substr(0, colon)) == "location") {
+    std::string value = line.substr(colon + 1);
+    const auto first = value.find_first_not_of(" \t");
+    const auto last = value.find_last_not_of(" \t\r\n");
+    *location = first == std::string::npos ? std::string()
+                                           : value.substr(first, last - first + 1);
+  }
+  return size * count;
+}
+
+// One request, no redirect following: httppost::httpPostFollow decides whether
+// the hop's headers may carry the key and where the next hop goes. CURLOPT_
+// FOLLOWLOCATION would follow on its own, and it resends every header the caller
+// set - including the key - to whatever host the Location named.
+httppost::Hop httpPostOnce(const std::string &url,
+                           const std::vector<std::string> &headers,
+                           const std::string &body, long timeoutSeconds) {
+  httppost::Hop hop;
+  CURL *handle = curl_easy_init();
+  if (handle == nullptr) {
+    return hop;
+  }
+  curl_slist *list = nullptr;
+  for (const std::string &header : headers) {
+    list = curl_slist_append(list, header.c_str());
+  }
+  curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
+  curl_easy_setopt(handle, CURLOPT_POST, 1L);
+  // COPYPOSTFIELDS, not POSTFIELDS: the latter keeps the caller's pointer, and
+  // a body with a NUL in it would be cut at the NUL by the size-less form.
+  curl_easy_setopt(handle, CURLOPT_POSTFIELDSIZE, static_cast<long>(body.size()));
+  curl_easy_setopt(handle, CURLOPT_COPYPOSTFIELDS, body.data());
+  if (list != nullptr) {
+    curl_easy_setopt(handle, CURLOPT_HTTPHEADER, list);
+  }
+  curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, httpPostWrite);
+  curl_easy_setopt(handle, CURLOPT_WRITEDATA, &hop.reply.body);
+  curl_easy_setopt(handle, CURLOPT_HEADERFUNCTION, httpPostHeader);
+  curl_easy_setopt(handle, CURLOPT_HEADERDATA, &hop.location);
+  curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 15L);
+  curl_easy_setopt(handle, CURLOPT_TIMEOUT, timeoutSeconds);
+  curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");  // ask for gzip
+  curl_easy_setopt(handle, CURLOPT_USERAGENT, "scidCommunity");
+  const CURLcode result = curl_easy_perform(handle);
+  if (result == CURLE_OK) {
+    long status = 0;
+    curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status);
+    hop.reply.status = status;
+  } else {
+    // No response was read. The half-received document goes, and the reason
+    // replaces it: a caller that reports "nothing came back" and nothing else is
+    // reporting the wrong thing, and a transport that knows the reason (a refused
+    // connection, a name that does not resolve, a timeout) is the only one that
+    // does. The pipe and WinHTTP transports put theirs in the same field.
+    hop.reply.body = curl_easy_strerror(result);
+    hop.location.clear();
+  }
+  if (list != nullptr) {
+    curl_slist_free_all(list);
+  }
+  curl_easy_cleanup(handle);
+  return hop;
+}
 }  // namespace
 
 // libcurl is the one implementation that behaves the same on every platform the
@@ -11233,61 +11315,12 @@ size_t httpPostWrite(char *data, size_t size, size_t count, void *userdata) {
 // process, connection setup in C, and the TLS backend is the platform's own
 // (schannel / OpenSSL / Secure Transport) by virtue of how libcurl was built.
 HttpPostReply httpPostFetch(const HttpPostJob &job) {
-  HttpPostReply reply;
-  CURL *handle = curl_easy_init();
-  if (handle == nullptr) {
-    return reply;
-  }
-  curl_slist *list = nullptr;
-  for (const std::string &header : job.headers) {
-    list = curl_slist_append(list, header.c_str());
-  }
-  curl_easy_setopt(handle, CURLOPT_URL, job.url.c_str());
-  curl_easy_setopt(handle, CURLOPT_POST, 1L);
-  // COPYPOSTFIELDS, not POSTFIELDS: the latter keeps the caller's pointer, and
-  // a body with a NUL in it would be cut at the NUL by the size-less form.
-  curl_easy_setopt(handle, CURLOPT_POSTFIELDSIZE, static_cast<long>(job.body.size()));
-  curl_easy_setopt(handle, CURLOPT_COPYPOSTFIELDS, job.body.data());
-  if (list != nullptr) {
-    curl_easy_setopt(handle, CURLOPT_HTTPHEADER, list);
-  }
-  curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, httpPostWrite);
-  curl_easy_setopt(handle, CURLOPT_WRITEDATA, &reply.body);
-  curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 15L);
-  curl_easy_setopt(handle, CURLOPT_TIMEOUT, job.timeoutSeconds);
-  curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 1L);
-  // A base typed without its https answers 301, and without this the request
-  // arrives as a GET with no body.
-  curl_easy_setopt(handle, CURLOPT_POSTREDIR, CURL_REDIR_POST_ALL);
-  curl_easy_setopt(handle, CURLOPT_MAXREDIRS, 5L);
-  curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");  // ask for gzip
-  curl_easy_setopt(handle, CURLOPT_USERAGENT, "scidCommunity");
-#if LIBCURL_VERSION_NUM >= 0x075500
-  // A redirect must not downgrade an encrypted request: the body is resent,
-  // and the default follows https -> http. An http URL keeps the default, so a
-  // LAN server that redirects within http still works.
-  if (job.url.rfind("https://", 0) == 0) {
-    curl_easy_setopt(handle, CURLOPT_REDIR_PROTOCOLS_STR, "https");
-  }
-#endif
-  const CURLcode result = curl_easy_perform(handle);
-  if (result == CURLE_OK) {
-    long status = 0;
-    curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status);
-    reply.status = status;
-  } else {
-    // No response was read. The half-received document goes, and the reason
-    // replaces it: a caller that reports "nothing came back" and nothing else is
-    // reporting the wrong thing, and a transport that knows the reason (a refused
-    // connection, a name that does not resolve, a timeout) is the only one that
-    // does. The pipe and WinHTTP transports put theirs in the same field.
-    reply.body = curl_easy_strerror(result);
-  }
-  if (list != nullptr) {
-    curl_slist_free_all(list);
-  }
-  curl_easy_cleanup(handle);
-  return reply;
+  return httppost::httpPostFollow(
+      job.url, job.headers, job.body, job.timeoutSeconds,
+      [](const std::string &url, const std::vector<std::string> &headers,
+         const std::string &body, long remaining) {
+        return httpPostOnce(url, headers, body, remaining);
+      });
 }
 #else
 // No libcurl in this build: the platform's own client, in httppost_*.cpp.

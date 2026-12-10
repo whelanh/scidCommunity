@@ -15,6 +15,7 @@
 */
 
 #include "httppost.h"
+#include "httppost_redirect.h"
 
 #if defined(_WIN32)
 
@@ -93,39 +94,6 @@ bool parseUrl(const std::string &url, UrlParts &out) {
   out.host.assign(host.begin(), host.end());
   out.path.assign(path.begin(), path.end());
   return true;
-}
-
-// The URL WinHTTP's Location header points at, resolved against the request's
-// own URL. Only the forms a server actually sends matter here: an absolute URL,
-// a root-relative path, and a path-relative one.
-std::string resolveLocation(const std::string &base, const std::string &location) {
-  if (location.rfind("http://", 0) == 0 || location.rfind("https://", 0) == 0) {
-    return location;
-  }
-  const auto schemeEnd = base.find("://");
-  if (schemeEnd == std::string::npos) {
-    return location;
-  }
-  const auto pathStart = base.find('/', schemeEnd + 3);
-  const std::string origin =
-      pathStart == std::string::npos ? base : base.substr(0, pathStart);
-  // A location that begins with // names a host: "//other.host/x" is
-  // "scheme://other.host/x", not a path on this origin. Concatenating it produced
-  // "https://origin//other.host/x", which is a different request entirely.
-  if (location.rfind("//", 0) == 0) {
-    return base.substr(0, schemeEnd) + ":" + location;
-  }
-  if (!location.empty() && location[0] == '/') {
-    return origin + location;
-  }
-  if (pathStart == std::string::npos) {
-    return origin + "/" + location;
-  }
-  const auto lastSlash = base.rfind('/');
-  if (lastSlash == std::string::npos || lastSlash < pathStart) {
-    return origin + "/" + location;
-  }
-  return base.substr(0, lastSlash + 1) + location;
 }
 
 std::string headerValue(HINTERNET request, DWORD query) {
@@ -271,37 +239,21 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
 HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
                                const std::string &body, long timeoutSeconds) {
-  HttpPostReply reply;
-  std::string current = url;
-  const bool startedSecure = url.rfind("https://", 0) == 0;
-  const auto started = std::chrono::steady_clock::now();
-  for (int hop = 0; hop <= 5; ++hop) {
-    std::string location;
-    const auto used = std::chrono::duration_cast<std::chrono::seconds>(
-        std::chrono::steady_clock::now() - started).count();
-    const long remaining = timeoutSeconds - static_cast<long>(used);
-    if (remaining <= 0) {
-      // The chain has spent the ceiling the caller gave the whole request.
-      break;
-    }
-    if (!postOnce(current, headers, body, timeoutSeconds, reply, location,
-                  remaining)) {
-      return HttpPostReply();
-    }
-    if (reply.status < 300 || reply.status >= 400 || location.empty()) {
-      return reply;
-    }
-    const std::string next = resolveLocation(current, location);
-    if (startedSecure && next.rfind("https://", 0) != 0) {
-      // Do not downgrade the request: the body and the key would go in clear
-      // text. Report the redirect the way curl does when the scheme is refused.
-      reply.status = 0;
-      reply.body.clear();
-      return reply;
-    }
-    current = next;
-  }
-  return HttpPostReply();
+  // The redirect rule - which headers a hop may carry, and that an https request
+  // never follows a redirect down to http - is httppost::httpPostFollow, shared
+  // with libcurl and the curl process so that all three transports do the same
+  // thing with a provider's key.
+  return httppost::httpPostFollow(
+      url, headers, body, timeoutSeconds,
+      [&](const std::string &hopUrl, const std::vector<std::string> &hopHeaders,
+          const std::string &hopBody, long remaining) {
+        httppost::Hop hop;
+        if (!postOnce(hopUrl, hopHeaders, hopBody, timeoutSeconds, hop.reply,
+                      hop.location, remaining)) {
+          hop.reply = HttpPostReply();
+        }
+        return hop;
+      });
 }
 
 #endif  // _WIN32

@@ -15,6 +15,7 @@
 */
 
 #include "httppost.h"
+#include "httppost_redirect.h"
 
 #if !defined(_WIN32)
 
@@ -91,7 +92,6 @@ bool writeFile(const std::string &path, const std::string &data) {
   return static_cast<bool>(out);
 }
 
-}  // namespace
 
 /**
  * POSTs with a curl process: no system HTTP client is linked here, and the Tcl
@@ -104,10 +104,10 @@ bool writeFile(const std::string &path, const std::string &data) {
  * only "nothing came back" is a message about the wrong thing - the reason is
  * what the caller shows.
  */
-HttpPostReply httpPostPlatform(const std::string &url,
-                               const std::vector<std::string> &headers,
-                               const std::string &body, long timeoutSeconds) {
-  HttpPostReply reply;
+httppost::Hop pipeOnce(const std::string &url,
+                       const std::vector<std::string> &headers,
+                       const std::string &body, long timeoutSeconds) {
+  httppost::Hop hop;
   std::string requestFile;
   std::string replyFile;
   std::string errorFile;
@@ -117,22 +117,27 @@ HttpPostReply httpPostPlatform(const std::string &url,
     for (const std::string &f : {requestFile, replyFile, errorFile, configFile}) {
       if (!f.empty()) { std::remove(f.c_str()); }
     }
-    return reply;
+    return hop;
   }
-  const bool written = writeFile(requestFile, body);
-
-  std::string cmd = "curl -sS -L --post301 --post302 --post303"
-                    " --connect-timeout 15 --max-time " +
+  if (!writeFile(requestFile, body)) {
+    for (const std::string &f : {requestFile, replyFile, errorFile, configFile}) {
+      std::remove(f.c_str());
+    }
+    return hop;
+  }
+  // No -L: a redirect is httppost::httpPostFollow's business, because curl resends
+  // every header the caller set - the provider's key included - to whatever host
+  // the Location names, and following a hop at a time is the only way to take the
+  // key off a hop that leaves the request's origin.
+  std::string cmd = "curl -sS --connect-timeout 15 --max-time " +
                     std::to_string(std::max<long>(1, timeoutSeconds)) + " -X POST";
   // A JSON body is the common case, but a caller that names its own
   // Content-Type must not end up sending two: the endpoint reads the first and
   // the second is a lie about the body.
   bool hasContentType = false;
   for (const std::string &header : headers) {
-    std::string name = header.substr(0, header.find(':'));
-    std::transform(name.begin(), name.end(), name.begin(),
-                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    if (name == "content-type") {
+    if (httppost::lowerAscii(header.substr(0, header.find(':'))) ==
+        "content-type") {
       hasContentType = true;
       break;
     }
@@ -153,46 +158,63 @@ HttpPostReply httpPostPlatform(const std::string &url,
     for (const std::string &f : {requestFile, replyFile, errorFile, configFile}) {
       std::remove(f.c_str());
     }
-    return reply;
+    return hop;
   }
   cmd += " --config " + shellQuote(configFile);
-  // A redirect must not downgrade an encrypted request: -L resends the body,
-  // and curl follows https -> http by default. An http URL is already in clear
-  // text, so it keeps the default and a LAN server that redirects within http
-  // still works.
-  if (url.rfind("https://", 0) == 0) {
-    cmd += " --proto-redir =https";
-  }
-  cmd += " -o " + shellQuote(replyFile) + " -w '%{http_code}'";
+  // The status, and where the answer said to go next: %%{redirect_url} is curl's
+  // own resolution of the Location, and empty when there was none.
+  cmd += " -o " + shellQuote(replyFile) + " -w '%{http_code} %{redirect_url}'";
   cmd += " --data-binary @" + shellQuote(requestFile);
   cmd += " " + shellQuote(url) + " 2>" + shellQuote(errorFile);
 
-  if (written) {
-    FILE *pipe = popen(cmd.c_str(), "r");
-    if (pipe != nullptr) {
-      std::string statusText;
-      char buf[64];
-      size_t got;
-      while ((got = fread(buf, 1, sizeof buf, pipe)) > 0) {
-        statusText.append(buf, got);
+  FILE *pipe = popen(cmd.c_str(), "r");
+  if (pipe != nullptr) {
+    std::string said;
+    char buf[64];
+    size_t got;
+    while ((got = fread(buf, 1, sizeof buf, pipe)) > 0) {
+      said.append(buf, got);
+    }
+    pclose(pipe);
+    // curl writes the code it asked for, a space and the redirect target, and
+    // nothing else on stdout; 000 is "no response", which is what a transport
+    // failure leaves.
+    const auto space = said.find(' ');
+    hop.reply.status =
+        static_cast<long>(std::strtol(said.substr(0, space).c_str(), nullptr, 10));
+    if (space != std::string::npos) {
+      hop.location = said.substr(space + 1);
+      while (!hop.location.empty() &&
+             (hop.location.back() == '\n' || hop.location.back() == '\r')) {
+        hop.location.pop_back();
       }
-      pclose(pipe);
-      // curl writes the code it asked for and nothing else on stdout; 000 is
-      // "no response", which is what a transport failure leaves.
-      reply.status = static_cast<long>(std::strtol(statusText.c_str(), nullptr, 10));
-      reply.body = readFile(replyFile);
-      if (reply.status == 0) {
-        // Nothing answered: the reason is curl's, and it is the only thing the
-        // caller can report that is about the failure rather than the server.
-        reply.body = readFile(errorFile);
-      }
+    }
+    hop.reply.body = readFile(replyFile);
+    if (hop.reply.status == 0) {
+      // Nothing answered: the reason is curl's, and it is the only thing the
+      // caller can report that is about the failure rather than the server.
+      hop.reply.body = readFile(errorFile);
+      hop.location.clear();
     }
   }
   std::remove(requestFile.c_str());
   std::remove(replyFile.c_str());
   std::remove(errorFile.c_str());
   std::remove(configFile.c_str());
-  return reply;
+  return hop;
+}
+
+}  // namespace
+
+HttpPostReply httpPostPlatform(const std::string &url,
+                               const std::vector<std::string> &headers,
+                               const std::string &body, long timeoutSeconds) {
+  return httppost::httpPostFollow(
+      url, headers, body, timeoutSeconds,
+      [](const std::string &hopUrl, const std::vector<std::string> &hopHeaders,
+         const std::string &hopBody, long remaining) {
+        return pipeOnce(hopUrl, hopHeaders, hopBody, remaining);
+      });
 }
 
 #endif  // !_WIN32
