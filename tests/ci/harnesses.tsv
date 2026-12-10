@@ -81,6 +81,7 @@ tk-dialogs	wish	tests/tcl/pgn_export_prefs_tk.tcl	PGN export preferences
 tk-dialogs	wish	tests/tcl/engine_review_options_tk.tcl	Engine review pre-pass options		
 tk-dialogs	wish	tests/tcl/engine_limits_editor_tk.tcl	Engine preset limits editor		
 tk-dialogs	wish	tests/tcl/about_dialog.tcl	About dialog names the configuration directory		
+tk-dialogs	wish	tests/tcl/dbdownload_tk.tcl	Import Lumbra and Ajedrez collections		
 tk-dialogs	wish	tests/tcl/comment_default_color_tk.tcl	Comment default colour		
 tk-dialogs	wish	tests/tcl/comment_nag_buttons_tk.tcl	Comment editor symbol buttons		
 tk-dialogs	wish	tests/tcl/comment_nags_tk.tcl	Comment annotation symbols		
