@@ -2026,8 +2026,11 @@ proc resizeMainBoard {} {
     update idletasks
     set availw [winfo width .main]
     set availh [winfo height .main]
+    # The requested height, not the current one: a panel just shown in a
+    # window the board already fills is squeezed by grid until the board
+    # shrinks, so its current height is too small to reserve.
     if {$::showGameInfo} {
-      set availh [expr $availh - [winfo height .main.gameInfo] ]
+      set availh [expr $availh - [winfo reqheight .main.gameInfo] ]
     }
     if { [llength [pack slaves .main.tb]] != 0 } {
       set availh [expr $availh - [winfo height .main.tb] ]
@@ -2036,7 +2039,11 @@ proc resizeMainBoard {} {
   }
 }
 ################################################################################
-# sets visibility of gameInfo panel at the bottom of main board
+# sets visibility of gameInfo panel at the bottom of main board.
+# Showing or hiding the panel does not change the size of .main, so no
+# <Configure> fires: a caller that toggles it on a live board must call
+# ::resizeMainBoard itself (the Windows menu does). CreateMainBoard does not,
+# because .main is not mapped yet and its size is meaningless (issue #642).
 proc toggleGameInfo {} {
   if {$::showGameInfo} {
     grid .main.gameInfo -row 3 -column 0 -sticky news
