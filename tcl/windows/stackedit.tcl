@@ -437,6 +437,22 @@ proc ::stackedit::SelectedPaths {d} {
     return [lsort -command ::stackedit::ComparePaths $out]
 }
 
+# ::stackedit::Redraw d paths
+#   Draw rebuilds every row, and a rebuilt tree has no selection: an edit that
+#   keeps the chain's shape selects the same rows again, so the footer still
+#   reads what it just did (the ¬ box stays ticked) and a second press acts on
+#   the same steps.
+proc ::stackedit::Redraw {d paths} {
+    ::stackedit::Draw $d
+    set items {}
+    dict for {item p} $::stackedit::path_($d) {
+        if {[lsearch -exact $paths $p] >= 0} { lappend items $item }
+    }
+    if {[llength $items]} {
+        catch { $d.chain.tree selection set $items }
+    }
+}
+
 # ::stackedit::ComparePaths a b
 #   Chain order, with a group's rows before the rows that follow it.
 proc ::stackedit::ComparePaths {a b} {
@@ -454,10 +470,6 @@ proc ::stackedit::Press {d x y} {
     set ::stackedit::drag_($d) [::stackedit::RowAt $d.chain.tree $x $y]
 }
 
-# ::stackedit::Release d y
-#   A drag that ends on another row of the same list reorders the chain; it
-#   carries the operator and the ¬ with the row. A drop the model refuses (into
-#   a group's child list, or onto itself) changes nothing.
 # ::stackedit::ReleaseCell d x y
 #   What a button release does: finish a drag when there is one, otherwise act on
 #   the cell that was pressed. A release that moved a row is not also a click on
@@ -470,8 +482,10 @@ proc ::stackedit::ReleaseCell {d x y} {
 }
 
 # ::stackedit::Release d x y
-#   Ends a drag, moving the row that was pressed to where it was released. 1 when
-#   a row moved, 0 when there was nothing to do.
+#   Ends a drag, moving the row that was pressed to where it was released; the
+#   row carries its operator and its ¬. 0 when there was no drag (a plain click),
+#   1 when a row moved, 2 when the drop was refused (another list, or the row
+#   itself) - which is still a drag, not a click.
 proc ::stackedit::Release {d x y} {
     set from [expr {[info exists ::stackedit::drag_($d)] ? $::stackedit::drag_($d) : ""}]
     unset -nocomplain ::stackedit::drag_($d)
@@ -812,7 +826,7 @@ proc ::stackedit::SetOp {d op} {
         set stack [::stack::Replace $stack $path [::stack::WithOp $node $op]]
     }
     set ::stackedit::stack_($d) $stack
-    ::stackedit::Draw $d
+    ::stackedit::Redraw $d [::stackedit::SelectedPaths $d]
 }
 
 # ::stackedit::ToggleInvert d
@@ -829,7 +843,7 @@ proc ::stackedit::ToggleInvert {d} {
         set stack [::stack::Replace $stack $path [::stack::WithInverted $node $value]]
     }
     set ::stackedit::stack_($d) $stack
-    ::stackedit::Draw $d
+    ::stackedit::Redraw $d [::stackedit::SelectedPaths $d]
 }
 
 # ::stackedit::Negate d
@@ -843,7 +857,7 @@ proc ::stackedit::Negate {d} {
     set stack $::stackedit::stack_($d)
     if {![::stack::Count $stack]} { return }
     set ::stackedit::stack_($d) [::stack::Negate $stack]
-    ::stackedit::Draw $d
+    ::stackedit::Redraw $d [::stackedit::SelectedPaths $d]
     return
 }
 

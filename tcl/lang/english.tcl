@@ -2699,8 +2699,6 @@ translate E CQLUnreadableGames {%d game(s) could not be read}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate E NagLimitReached {This move already carries the maximum number of annotation symbols}
-}
-# end of english.tcl
 
 translate E StackTitle {Edit stack}
 translate E StackEdit {Edit stack}
@@ -2736,3 +2734,5 @@ translate E StackPosition {Position}
 translate E StackCQL {CQL}
 translate E StackTags {Tags}
 translate E MergedRemoveFromFilter {Remove from filter}
+}
+# end of english.tcl

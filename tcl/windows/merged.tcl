@@ -841,9 +841,18 @@ proc ::merged::DrawStripNow {win} {
                 -fill $bg -outline $edge -tags [list $tag op]
             $cv create text [expr {$x + 4}] $mid -text $text -anchor w \
                 -font $small -fill $fg -tags [list $tag op]
-            $cv bind $tag <Button-1> [list ::merged::StripAct $win op $path]
-            $cv bind $tag <Enter> [list $cv configure -cursor hand2]
-            $cv bind $tag <Leave> [list $cv configure -cursor ""]
+            # The operator before a removal is drawn but is not a control: a
+            # removal subtracts in place, and StripToggleOp leaves it alone.
+            set removal 0
+            catch {
+                set removal [::stack::IsRemove [::stack::Get \
+                    [::searchsets::Stack [::merged::SetOf $win]] $path]]
+            }
+            if {!$removal} {
+                $cv bind $tag <Button-1> [list ::merged::StripAct $win op $path]
+                $cv bind $tag <Enter> [list $cv configure -cursor hand2]
+                $cv bind $tag <Leave> [list $cv configure -cursor ""]
+            }
             incr x [expr {$tw + 8 + [::merged::StripGap]}]
             continue
         }

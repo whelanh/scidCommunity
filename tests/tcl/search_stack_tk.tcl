@@ -243,6 +243,16 @@ $d.foot.inv invoke
 update
 checkEq "one click clears it" \
     [::stack::Inverted [::stack::Get $::stackedit::stack_($d) {0}]] 0
+# The redraw keeps the row picked, so the box still says what the row is and a
+# second click acts on the same step.
+checkEq "and the row is still picked after the redraw" [llength [$tree selection]] 1
+$d.foot.inv invoke
+update
+checkEq "so a second click turns it back on" \
+    [::stack::Inverted [::stack::Get $::stackedit::stack_($d) {0}]] 1
+checkEq "and the box says so" $::stackedit::inv_($d) 1
+$d.foot.inv invoke
+update
 $tree selection set {}
 update
 checkEq "with nothing picked the box shows neither" $::stackedit::inv_($d) 0
