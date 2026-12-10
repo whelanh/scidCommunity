@@ -239,13 +239,18 @@ check "and the replay matches a replay of the whole chain" \
     [countOf $as] [countOf $afull]
 ::searchsets::Close $afull
 
-puts "\n== RESET belongs to whatever is first =="
-# A chain starts where its first step is. RESET is that fact written down, so it
-# travels to whatever becomes first, and a step that was first and has been
-# moved down joins with AND like the rest.
+puts "\n== RESET is a directive, and the chain never stores it =="
+# RESET says the chain starts here. The first member carries AND whether or not
+# one was written, and the first member's operator is not shown, so the row that
+# said RESET is not kept: a chain that holds one is a chain built by a caller that
+# did not normalize it.
 set resetChain [list [stepNode reset $SA] [stepNode and $SB] [stepNode or $SC]]
-check "the step that is first carries the reset" \
-    [::stack::Op [lindex [::stack::Normalize $resetChain] 0]] "reset"
+check "the first step carries no operator at all" \
+    [::stack::Op [lindex [::stack::Normalize $resetChain] 0]] ""
+check "and no step in the chain carries RESET" \
+    [lsearch -exact [lmap node [::stack::Normalize $resetChain] {::stack::Op $node}] reset] -1
+check "the first step joins with AND anyway" \
+    [::stack::JoinOp [lindex [::stack::Normalize $resetChain] 0]] "and"
 set movedDown [::stack::Normalize [::stack::Move $resetChain {0} {} 1]]
 check "a step moved off the top joins with AND" \
     [::stack::Op [lindex $movedDown 1]] "and"
@@ -838,6 +843,8 @@ set igset [::searchsets::Create [list [list $db $igRes]] {} "" \
     [list reset {moves {d4} wb 0} {} 0 0] [dict create $db $igGround]]
 check "a RESET view records no ground of its own" \
     [lindex [::searchsets::Levels $igset $db] 0 0] db
+check "and its chain stores no RESET" \
+    [lsearch -exact [lmap node [stackOf $igset] {::stack::Op $node}] reset] -1
 # d4 is two games of the database and none of the ground, so the number says
 # which of the two the replay read.
 ::stack::ApplyEdits $igset [stackOf $igset] 1

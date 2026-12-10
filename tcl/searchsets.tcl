@@ -77,16 +77,20 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}
         set invert [lindex $step 3]
     }
     set inherits 1
+    # RESET is the reader saying "start a new stack here". It is a directive, not
+    # an operator: the first member carries AND whether or not one was written, and
+    # the row that says RESET is not kept.
+    set wasReset [expr {$op eq "reset"}]
+    if {$wasReset} {
+        set op ""
+        # A chain of one step has no levels to inherit: what the parent recorded is
+        # the history of steps this chain does not have, and counting steps against
+        # the parent's levels would put the next replay at the wrong step.
+        set inherits 0
+    }
     if {$parent ne "" && [dict exists $sets $parent]} {
         set prec [dict get $sets $parent]
-        if {$op eq "reset"} {
-            # A reset search starts a chain of its own, and a chain of one step
-            # has no levels to inherit: what the parent recorded is the history
-            # of steps this set does not have, and counting steps against the
-            # parent's levels would put the next replay at the wrong step.
-            set op ""
-            set inherits 0
-        } else {
+        if {$inherits} {
             # What the parent is showing. A view walked back shows the steps up to
             # the leaf it walks to, and the search that made this child ran against
             # exactly that - so the chain the child carries is the one its numbers
@@ -188,7 +192,7 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}
             # its result is the match alone, so there is no ground to record and
             # the replay starts from the whole database.
             set ground ""
-            if {$op ne "reset" && [dict exists $grounds $base]} {
+            if {!$wasReset && [dict exists $grounds $base]} {
                 set ground [dict get $grounds $base]
             }
             if {$ground ne ""} {

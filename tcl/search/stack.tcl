@@ -569,8 +569,11 @@ proc ::stack::Normalize {stack} {
     foreach node $stack {
         set first [expr {[llength $out] == 0}]
         if {![::stack::IsGroup $node]} {
-            if {!$first && [::stack::Op $node] eq "reset"} {
-                set node [::stack::WithOp $node "and"]
+            # RESET is a directive, not an operator: it says the chain starts here,
+            # and the first member carries AND whether or not anyone wrote one. It
+            # is never stored, at the top or further down.
+            if {[::stack::Op $node] eq "reset"} {
+                set node [::stack::WithOp $node [expr {$first ? "" : "and"}]]
             }
             lappend out $node
             continue
@@ -579,8 +582,8 @@ proc ::stack::Normalize {stack} {
         if {![llength $members]} { continue }
         if {[llength $members] == 1 && ![::stack::IsGroup [lindex $members 0]]} {
             set only [lindex $members 0]
-            if {!$first && [::stack::Op $only] eq "reset"} {
-                set only [::stack::WithOp $only "and"]
+            if {[::stack::Op $only] eq "reset"} {
+                set only [::stack::WithOp $only [expr {$first ? "" : "and"}]]
             }
             lappend out $only
             continue
@@ -896,16 +899,12 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
         set step [::stack::StepOf $node]
         lassign $step kind options hack oldinv native
         set inv [::stack::Inverted $node]
-        # The first step of a chain is the one the view was made by, and a RESET
-        # there is the reader starting a new stack: it replaces what the database
-        # holds instead of narrowing it. Every other first step is ANDed with the
-        # set's content, whatever operator it carries.
-        if {$first && !$groupCtx && [::stack::Op $node] eq "reset"} {
-            set op "reset"
-        } else {
-            set op [expr {$first && $groupCtx ? "reset" : ($first ? "and" : [::stack::Op $node])}]
-            if {$op eq ""} { set op "and" }
-        }
+        # The first step of a chain is ANDed with the set's content, whatever
+        # operator its row carries: the head has no operator to show, and RESET is
+        # never stored, so the first member's row reads AND whether or not the
+        # reader started the chain with IGNORE.
+        set op [expr {$first && $groupCtx ? "reset" : ($first ? "and" : [::stack::Op $node])}]
+        if {$op eq ""} { set op "and" }
         # Only the first step of a list starts from a fresh base. A step that
         # carries RESET from the top of the chain it was moved off must not
         # throw away what came before it.
