@@ -11160,9 +11160,9 @@ int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //    reason - libcurl's, WinHTTP's or the curl process's - or is empty when that
 //    transport has none.
 //
-//    The transports, in order: libcurl when it is part of the build, then the
-//    platform's own client (WinHTTP on Windows), then a curl process. curl is
-//    the last resort and the only one that starts a process.
+//    One transport per build, chosen at compile time: libcurl when it is part
+//    of the build, otherwise the platform's own client - WinHTTP on Windows, a
+//    curl process elsewhere. Nothing falls through from one to another.
 //
 //    Why a thread and not Tcl's http package: the shipped Tcl has no TLS
 //    module, so an https request cannot be made from Tcl at all.

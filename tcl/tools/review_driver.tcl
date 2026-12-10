@@ -305,11 +305,12 @@ proc ::reviewdriver::collect {token msgData} {
     }
     dict set lines $multipv [list $depth $score $score_type $pv]
     dict set job($token) lines $lines
-    # What the pane shows is the slot set as it stands, and it outlives the
-    # position: a slot this position has not reported keeps the line that is
-    # already on the pane, exactly as the engine window's own MultiPV list keeps
-    # the previous depth's text. `lines` stays this position's collection, so a
-    # verdict is never taken from the position before.
+    # What the pane shows is this position's slot set as it stands: a slot it
+    # has not reported yet keeps the previous depth's line, as the engine
+    # window's own MultiPV list does. The set starts empty at each position (see
+    # ::reviewdriver::next) - the pane is not repainted until the new position
+    # reports, so it does not blink, but a line from the position before is never
+    # drawn under this one's board.
     # Once a deeper cloud reply has won this position, its set is what the pane
     # shows and the verdict uses: the local search's last lines before it stops
     # do not replace it.
@@ -1751,9 +1752,10 @@ proc ::reviewdriver::publishLines {token {force 0}} {
     if {$index < 0 || $index >= [llength $positions]} { return 0 }
     lassign [lindex $positions $index] ply spec
     set lineAt($token) $now
-    # What the pane shows, not what this position has collected: the slot set
-    # outlives a ply so the display does not blink, and a position the search has
-    # only just started keeps the lines already up until it reports its own.
+    # What the pane shows, not what this position has collected: the cloud's set
+    # when it won, otherwise this position's slots so far. A position the search
+    # has only just started is not published at all, so the lines already up stay
+    # until it reports its own.
     set entries [::reviewdriver::lineEntries [dict get $j shown]]
     catch { ::reviewprogress::setLines [dict get $pass progressToken] $spec $entries }
     return 1

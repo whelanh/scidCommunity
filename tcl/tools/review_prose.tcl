@@ -396,6 +396,12 @@ proc ::reviewprose::reply {id item args} {
         # asking again would buy the same cut.
         set budget 0
         catch { if {[dict exists $item max]} { set budget [dict get $item max] } }
+        # Gemini and DeepSeek are sent no token budget at all, so a bigger one
+        # changes nothing there and the retry would only repeat the request.
+        if {[info exists ::auto_comment::provider] \
+                && $::auto_comment::provider in {gemini deepseek}} {
+            set budget 0
+        }
         if {$budget > 0 && ![dict get $job retried]} {
             dict set job retried 1
             ::reviewprose::ask $id $item [expr {min($budget * 2, 4000)}]

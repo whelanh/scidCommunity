@@ -101,8 +101,10 @@ bool parseUrl(const std::string &url, UrlParts &out) {
   if (host.empty()) {
     return false;
   }
-  out.host.assign(host.begin(), host.end());
-  out.path.assign(path.begin(), path.end());
+  // Converted, not widened byte by byte: a non-ASCII character in a configured
+  // base URL would otherwise send the request to another path.
+  out.host = utf8ToWide(host);
+  out.path = utf8ToWide(path);
   return true;
 }
 
@@ -192,6 +194,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
           wideHeaders.empty() ? 0 : static_cast<DWORD>(-1L);
       LPVOID payload =
           body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char *>(body.data());
+      const auto sent = std::chrono::steady_clock::now();
       if (policySet &&
           WinHttpSendRequest(request, headerBlock, headerLength, payload,
                              static_cast<DWORD>(body.size()),
@@ -211,9 +214,10 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
           }
           bool failed = false;
           // The receive timeout is per read, not for the body: a server that
-          // trickles bytes would hold the worker past the caller's ceiling.
-          const auto deadline = std::chrono::steady_clock::now() +
-                                std::chrono::milliseconds(timeoutMs);
+          // trickles bytes would hold the worker past the caller's ceiling. The
+          // clock started before the request was sent, so the wait for the
+          // headers counts too.
+          const auto deadline = sent + std::chrono::milliseconds(timeoutMs);
           for (;;) {
             if (std::chrono::steady_clock::now() > deadline) {
               failed = true;

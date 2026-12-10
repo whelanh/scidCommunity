@@ -191,6 +191,18 @@ check "and the reason is recorded" \
     [expr {[string first "cut off" \
         [dict get $::errors [list phase opening "cut prompt three"]]] >= 0}] $::errors
 
+# Gemini and DeepSeek are sent no budget, so a retry with a bigger one would
+# only repeat the same request: the whole sentences are kept straight away.
+set ::asked {}
+set ::auto_comment::provider gemini
+runIt [list [item phase opening "cut prompt four" 500]]
+answerCut "White stood better. Black could not"
+settle
+set ::auto_comment::provider ""
+checkEq "a provider that takes no budget is not asked again" [llength $::asked] 1
+checkEq "and its whole sentences are kept" \
+    [dict get $::results [list phase opening "cut prompt four"]] "White stood better."
+
 puts "\nthe cache answers the second run"
 
 ::reviewprose::clearCache
@@ -338,9 +350,11 @@ check "and what is kept ends on a sentence, not mid-word" \
 check "and at a sentence end, not mid-word" \
     [expr {[string length $cut] > 900 && [string index $cut end] eq "."}] $cut
 # The cap is 1200 characters even when the character just past it is a full stop.
-set edge "[string repeat {abcdefghi } 120]."
-check "a full stop just past the cap does not stretch it" \
-    [expr {[string length [::reviewprose::clean $edge]] <= 1200}] [string length [::reviewprose::clean $edge]]
+# The fixture puts a full stop exactly at index 1200, with one whole sentence
+# before the filler: what is kept is that sentence, not 1201 characters.
+set edge "One. [string repeat x 1195]."
+checkEq "a full stop just past the cap does not stretch it" \
+    [::reviewprose::clean $edge] "One."
 checkEq "the whole sentences are what is kept" \
     [::reviewprose::wholeSentences "One. Two. Three was still bei"] "One. Two."
 checkEq "a Chinese reply cut mid-sentence keeps its whole sentences" \

@@ -65,6 +65,16 @@ proc ::reviewprogress::ui::build {} {
 
     if {[winfo exists $board]} { return $win }
     if {![winfo exists $win]} { return "" }
+    # A pane closed and reopened gets new widgets, so what the old ones were
+    # last laid out and drawn with is forgotten: otherwise layout() sees the same
+    # plan and leaves the new board at its first size, and draw() sees the same
+    # lines and leaves the new lines widget empty.
+    variable plan
+    variable lineRows
+    variable shownLines
+    set plan ""
+    set lineRows -1
+    set shownLines {}
 
     # The ttk widgets inside follow the theme, but the frame the dock creates is
     # a classic Tk widget and keeps Tk's grey. The pane's padding and the strip
