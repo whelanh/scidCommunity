@@ -304,21 +304,6 @@ set ::stackedit::stack_($d) $applied
 checkEq "and the chain it was replayed with settles again" \
     [::stackedit::Settled $d] [::stack::Count $applied]
 
-puts "\n== counts stop where the rows and the chain part company =="
-# A count is read from the chain the set was replayed with. While the dialog is
-# showing edits that have not been applied, the numbers can only be trusted up
-# to the first step that differs.
-set applied [::searchsets::Stack $setId]
-checkEq "an untouched chain is settled all the way" \
-    [::stackedit::Settled $d] [::stack::Count $applied]
-set moved $::stackedit::stack_($d)
-set ::stackedit::stack_($d) [::stack::Move $moved {0} {} [expr {[llength $moved] - 1}]]
-checkEq "moving the first step settles nothing" [::stackedit::Settled $d] 0
-# Put it back: the chain is the applied one again.
-set ::stackedit::stack_($d) $applied
-checkEq "and the chain it was replayed with settles again" \
-    [::stackedit::Settled $d] [::stack::Count $applied]
-
 puts "\n== a removal is a row of the chain, not a region of its own =="
 # The dialog works on its own copy of the chain; this is that copy. A removal
 # is a step like a search: it is a row, with its own operator cell and its own

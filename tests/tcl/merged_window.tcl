@@ -353,6 +353,8 @@ check "the search made a set" [expr {$adopted ne ""}] 1
 # refines the set it made, and once it closes its target goes with it - which is
 # why the picker's memory below is checked as well.
 check "the window now searches inside it" [::search::targetSet_ $fw] $adopted
+check "and its label names the view it opened" \
+    [$fw.refdb.summary cget -text] [::searchsets::Name $adopted]
 update
 # The label the window showed is gone with the window: a search that presents a
 # result closes its own window, so what survives is the picker's memory.

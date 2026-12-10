@@ -603,11 +603,17 @@ proc ::search::runAll_ {w optionsCmd args} {
           # A database the run did not keep has no source in the set, so the ground
           # copied for it belongs to nobody: released here rather than left until
           # the database closes.
+          set stillOwned {}
           foreach g $grounds {
             if {[lsearch -exact $keptBases [lindex $g 0]] < 0} {
+              # Released here, so it leaves the list: the finally below releases
+              # whatever is still listed, and one ground has one owner.
               catch { sc_filter release [lindex $g 0] [lindex $g 1] }
+            } else {
+              lappend stillOwned $g
             }
           }
+          set grounds $stillOwned
           set newSet [::searchsets::Create $kept $paths $setId \
               [list $op $options $ignore_color_hack $invert $o(-nativeOp)] $gdict]
           set created 1

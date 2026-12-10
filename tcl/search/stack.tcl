@@ -1162,6 +1162,19 @@ proc ::stack::ReplayStart {setId newStack} {
 #   where the replay begins (what taking the last step off needs). Returns the
 #   evaluation position the replay started at, 0 when nothing changed.
 proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
+    # A replay yields to the Tk event loop (progress bar, message boxes), so a
+    # second edit started from a binding would reset the state under the first.
+    # One runs at a time; the guard is what makes the comment true.
+    if {[info exists ::stack::st(active)]} { return 0 }
+    set ::stack::st(active) 1
+    try {
+        return [::stack::ApplyEdits_ $setId $newStack $startArg $store]
+    } finally {
+        unset -nocomplain ::stack::st(active)
+    }
+}
+
+proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     if {$startArg eq ""} {
         set start [::stack::ReplayStart $setId $newStack]
     } else {
@@ -1243,14 +1256,18 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
                     closeProgressWindow
                     catch { unset ::search::barWidget_($w) }
                     catch { unset ::search::barWidth_($w) }
-                } else {
-                    # A set with no steps keeps no levels: level 0 was the
-                    # result of a step that is no longer in the chain.
+                } elseif {$store} {
+                    # A set with no steps keeps no levels: level 0 was the result of
+                    # a step that is no longer in the chain.
                     if {$newTotal > 0} {
                         set levels [lrange $levels 0 $newTotal]
                     } else {
                         set levels {}
                     }
+                } else {
+                    # A walk keeps the checkpoints past its cursor: they are what a
+                    # later edit beyond the cursor seeds from, and dropping them
+                    # would make that edit replay the chain again.
                 }
                 dict set newLevels $base $levels
             }
