@@ -1594,6 +1594,9 @@ proc ::reviewdriver::cancel {{restore 1}} {
     if {![dict size $pass]} { return 0 }
     set token [dict get $pass token]
     if {[::reviewdriver::proseActive $token]} {
+        # Both shapes are dropped: a batch is not in the queue, so cancelling the
+        # queue would leave the one request running and its answer to be placed.
+        catch { ::reviewcoach::batchStop }
         catch { ::reviewprose::cancel }
         return 1
     }
@@ -1978,6 +1981,12 @@ proc ::reviewdriver::proseActive {token} {
     variable proseJob
     if {![dict size $proseJob]} { return 0 }
     if {[dict get $proseJob token] ne $token} { return 0 }
+    # The coach has two shapes: a queue of per-question requests, and one request
+    # for the whole game. The batch does not run through the queue, so the queue's
+    # status cannot speak for it, and a run that was a batch looked finished to
+    # Cancel while its answer was still on its way.
+    if {[llength [info commands ::reviewcoach::batchActive]] \
+            && [::reviewcoach::batchActive]} { return 1 }
     if {[llength [info commands ::reviewprose::status]] == 0} { return 0 }
     set st [dict create active 0]
     catch { set st [::reviewprose::status] }

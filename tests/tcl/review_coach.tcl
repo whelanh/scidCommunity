@@ -1040,12 +1040,28 @@ checkEq "and asks for no token cap" [lindex $::batchReq 1] 0
 # single short answer: the per-question three minutes timed out mid-answer.
 checkEq "and a ceiling a whole game can be answered in" [lindex $::batchReq 3] 900
 
+# The batch is a run in flight, and Cancel has to be able to say so: it does not
+# go through the per-question queue, so the queue's status cannot speak for it.
+check "the whole-game request is a run in flight" [::reviewcoach::batchActive]
+
 # The reply is placed against the questions by the keys the queue already uses.
 set cb [lindex $::batchReq 2]
 {*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1.\n\[phase opening\]: The phase began level and ended with Black ahead: the knight left the pawn on e5 undefended and the bishop took it, and White never recovered the pawn."
 checkEq "each answer lands on its own question" [dict size $::placed] 2
 checkEq "the moment's prose is the moment's" \
     [dict get $::placed [list moment 5 "question five"]] "The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1."
+
+# Cancelled while the request is out: nothing is placed, and nothing is reported,
+# because the run was closed when the reader stopped it.
+set ::placed {}
+set ::boxes {}
+::reviewcoach::start {} {} ""
+set cb [lindex $::batchReq 2]
+checkEq "the batch can be stopped" [::reviewcoach::batchStop] 1
+check "and it is no longer a run in flight" [expr {![::reviewcoach::batchActive]}]
+{*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1.\n\[phase opening\]: The phase began level and ended with Black ahead, and White never recovered the pawn after the knight left e5 undefended."
+checkEq "a cancelled batch places nothing" [dict size $::placed] 0
+checkEq "and reports nothing" [llength $::boxes] 0
 
 # A batch answer is written to the scoresheet like any other: cleaned first, so a
 # bracketed aside of the model's own cannot become a token of the review's.

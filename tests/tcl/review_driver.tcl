@@ -2474,6 +2474,19 @@ checkEq "a stale completion cannot close a run that is not there" \
 ::review::setValue coach 0
 ::review::reset
 
+puts "\nthe whole-game request keeps the run open"
+
+# The coach has two shapes, and the batch is not the queue: proseActive has to see
+# it, or Cancel finds no prose job, closes the run, and the answer lands in a game
+# the reader stopped. The queue's own status is stubbed false here, so what keeps
+# the run open is the batch and nothing else.
+# This harness stubs the coach, so the command it asks about is stubbed too.
+proc ::reviewcoach::batchActive {} { return 1 }
+set ::reviewdriver::proseJob [dict create token batchtok p {}]
+check "a batch is a run in flight" [::reviewdriver::proseActive batchtok]
+rename ::reviewcoach::batchActive ""
+set ::reviewdriver::proseJob {}
+
 puts "\nthe engine name on an exported variation"
 
 checkEq "the comment goes after the variation's first move" \

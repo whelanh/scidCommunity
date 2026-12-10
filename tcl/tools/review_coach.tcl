@@ -25,7 +25,14 @@
 # itself derived from Patzer's comment_facts and carrying its MIT notice. The
 # file-by-file record is docs/third-party-notices.md.
 #
-namespace eval ::reviewcoach {}
+namespace eval ::reviewcoach {
+    # The whole-game request in flight, and whether the reader has dropped it.
+    # A batch is one request for a game's questions and it does not go through the
+    # per-question queue, so it owns its own token: without one, Cancel found no
+    # prose job to stop and the answer still arrived after the run had closed.
+    variable batchToken ""
+    variable batchCancelled 0
+}
 
 proc ::reviewcoach::gameNumber {} {
     if {[catch { sc_game number } n]} { return "" }
@@ -1360,6 +1367,23 @@ proc ::reviewcoach::start {p results cb {onProgress ""}} {
     return $started
 }
 
+# Whether a whole-game request is out. ::reviewdriver::proseActive asks this so a
+# batch keeps the run — and Cancel — open exactly as the per-question queue does.
+proc ::reviewcoach::batchActive {} {
+    return [expr {$::reviewcoach::batchToken ne "" && !$::reviewcoach::batchCancelled}]
+}
+
+# Drop the whole-game request: the token is cancelled (the transport drops an
+# answer it can no longer deliver) and the flag refuses one that is already in
+# the event queue. Returns 1 when there was one to drop.
+proc ::reviewcoach::batchStop {} {
+    if {![::reviewcoach::batchActive]} { return 0 }
+    catch { ::auto_comment::cancelAsync $::reviewcoach::batchToken }
+    set ::reviewcoach::batchCancelled 1
+    set ::reviewcoach::batchToken ""
+    return 1
+}
+
 # Ask every question in one request. Answers come back keyed the way the queue
 # keys them ({kind key prompt}), so placement is the same code either way: a batch
 # answer is not a second kind of answer.
@@ -1378,6 +1402,10 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
             [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
+    }
+    if {[info exists token] && $token ne ""} {
+        set ::reviewcoach::batchToken $token
+        set ::reviewcoach::batchCancelled 0
     }
     return [expr {[info exists token] && $token ne ""}]
 }
@@ -1415,6 +1443,15 @@ proc ::reviewcoach::answerFits {kind text} {
 }
 
 proc ::reviewcoach::batchReply {p moves prompts cb text} {
+    # The reader cancelled while this request was out: the answer is dropped,
+    # and the run was closed by ::reviewdriver::cancel when it happened. Placing
+    # it would write prose into a game the reader had already stopped the review
+    # of, and would close a run that is no longer open.
+    if {$::reviewcoach::batchCancelled} {
+        set ::reviewcoach::batchToken ""
+        return
+    }
+    set ::reviewcoach::batchToken ""
     if {[string match "ERROR:*" $text]} {
         # One request failed, so every question in it went unanswered: the run
         # says so per question rather than as "1 of 6", which read like five had
