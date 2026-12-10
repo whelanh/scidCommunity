@@ -569,11 +569,12 @@ proc ::stack::Normalize {stack} {
     foreach node $stack {
         set first [expr {[llength $out] == 0}]
         if {![::stack::IsGroup $node]} {
-            # RESET is a directive, not an operator: it says the chain starts here,
-            # and the first member carries AND whether or not anyone wrote one. It
-            # is never stored, at the top or further down.
+            # RESET is a directive, not an operator: it says the chain starts here
+            # with the AND the first member carries. It is never stored - the step
+            # keeps a real operator, which it shows again if it is moved down and
+            # hides while it is first.
             if {[::stack::Op $node] eq "reset"} {
-                set node [::stack::WithOp $node [expr {$first ? "" : "and"}]]
+                set node [::stack::WithOp $node "and"]
             }
             lappend out $node
             continue
@@ -583,7 +584,7 @@ proc ::stack::Normalize {stack} {
         if {[llength $members] == 1 && ![::stack::IsGroup [lindex $members 0]]} {
             set only [lindex $members 0]
             if {[::stack::Op $only] eq "reset"} {
-                set only [::stack::WithOp $only [expr {$first ? "" : "and"}]]
+                set only [::stack::WithOp $only "and"]
             }
             lappend out $only
             continue

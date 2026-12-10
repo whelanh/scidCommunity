@@ -245,8 +245,8 @@ puts "\n== RESET is a directive, and the chain never stores it =="
 # said RESET is not kept: a chain that holds one is a chain built by a caller that
 # did not normalize it.
 set resetChain [list [stepNode reset $SA] [stepNode and $SB] [stepNode or $SC]]
-check "the first step carries no operator at all" \
-    [::stack::Op [lindex [::stack::Normalize $resetChain] 0]] ""
+check "the first step keeps the AND it was given" \
+    [::stack::Op [lindex [::stack::Normalize $resetChain] 0]] "and"
 check "and no step in the chain carries RESET" \
     [lsearch -exact [lmap node [::stack::Normalize $resetChain] {::stack::Op $node}] reset] -1
 check "the first step joins with AND anyway" \
@@ -323,6 +323,13 @@ check "an OR step at the top is ANDed, so the chain is B and A" [countOf $s7] 1
 check "its stored operator is still OR" [::stack::Op [lindex [stackOf $s7] 0]] or
 set moved [::stack::Move $top {0} {} 1]
 check "the element carries its OR down" [::stack::Op [lindex $moved 1]] or
+# And moving it back up hides it again without touching it: the operator is the
+# step's, and the first position only decides whether it is shown and whether it
+# is the AND the chain starts with.
+set backUp [::stack::Move $moved {1} {} 0]
+check "the OR comes back to the top unchanged" [::stack::Op [lindex $backUp 0]] or
+::stack::ApplyEdits $s7 $backUp
+check "and the top still runs as AND" [countOf $s7] 1
 check "the OR now joins it with A" [::stack::JoinOp [lindex $moved 1]] or
 ::stack::ApplyEdits $s7 $moved
 check "A or B is A's three games" [countOf $s7] 3

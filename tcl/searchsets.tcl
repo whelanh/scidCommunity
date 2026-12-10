@@ -78,11 +78,11 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}
     }
     set inherits 1
     # RESET is the reader saying "start a new stack here". It is a directive, not
-    # an operator: the first member carries AND whether or not one was written, and
-    # the row that says RESET is not kept.
+    # an operator: the step it makes first carries AND, which is what it keeps and
+    # what it shows again if it is moved down. RESET itself is never stored.
     set wasReset [expr {$op eq "reset"}]
     if {$wasReset} {
-        set op ""
+        set op "and"
         # A chain of one step has no levels to inherit: what the parent recorded is
         # the history of steps this chain does not have, and counting steps against
         # the parent's levels would put the next replay at the wrong step.
