@@ -178,10 +178,22 @@ check "a blocking curl request writes one in a build with the native command" \
 foreach f {authfile tmpfile replyfile errfile} {
     catch { file delete -force [dict get $blockingSpec $f] }
 }
-catch { file delete -force [dict get $curlSpec authfile] }
-catch { file delete -force [dict get $curlSpec tmpfile] }
-catch { file delete -force [dict get $curlSpec replyfile] }
-catch { file delete -force [dict get $curlSpec errfile] }
+foreach spec [list $curlSpec $nativeSpec] {
+    foreach f {authfile tmpfile replyfile errfile} {
+        catch { if {[dict get $spec $f] ne ""} { file delete -force [dict get $spec $f] } }
+    }
+}
+
+# A native request that failed with no reason - WinHTTP gives none for a failed
+# send or receive - is a failed request, not a reply for the provider's parser to
+# misread as one it could not parse.
+set ::nativeAnswer ""
+set ::auto_comment::async(probe0) [dict create spec [dict create headers {} \
+    replyfile "" errfile "" tmpfile "" authfile ""] \
+    callback {set ::nativeAnswer} parser {apply {{raw} {return "PARSED:$raw"}}} native 1]
+::auto_comment::nativeReply probe0 0 ""
+check "a status-0 answer with no reason is reported as a failed request" \
+    [string match "ERROR: request failed:*" $::nativeAnswer] $::nativeAnswer
 
 set ::auto_comment::provider none
 checkEq "no provider means no model label" [::auto_comment::activeModelLabel] ""

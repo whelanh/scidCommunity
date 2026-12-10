@@ -938,13 +938,21 @@ proc ::auto_comment::nativeReply {token status body} {
     # Whether the request carried a key, which is what the 401 message is about:
     # the native path sends it from memory and writes no file, so asking about the
     # file said "no API key was sent" for a request that sent one.
-    set auth [expr {[::auto_comment::chatAuth] ne ""}]
+    # Read from the request that went out, not from the settings: a key cleared
+    # while the request was in flight did not un-send it.
+    set auth 0
+    catch {
+        set auth [expr {[lsearch -glob -nocase [dict get $spec headers] "Authorization:*"] >= 0}]
+    }
     # 0 is "nothing answered": the transport's own reason is in the body, and it
-    # is the only thing worth reporting - the endpoint never spoke.
+    # is the only thing worth reporting - the endpoint never spoke. WinHTTP
+    # gives no reason for a failed send or receive, and an empty one must not
+    # reach a provider parser, which reads "" as a reply it could not parse.
     set reason ""
     if {$status == 0} {
         set reason [string trim $body]
         set body ""
+        if {$reason eq ""} { set reason "no response from the endpoint" }
     }
     if {$reason ne ""} {
         # Nothing answered, whatever the answer would have been parsed by: the
@@ -1015,7 +1023,11 @@ proc ::auto_comment::asyncRead {token} {
     unset ::auto_comment::async($token)
 
     if {$parser ne ""} {
+        # The payload carries the finish reason whatever parses it, as on the
+        # native path: a Gemini or DeepSeek reply that stopped at its token limit
+        # is a cut here too.
         ::auto_comment::noteCut ""
+        catch { ::auto_comment::noteCut $raw }
         {*}$cb [{*}$parser $raw]
         return
     }
