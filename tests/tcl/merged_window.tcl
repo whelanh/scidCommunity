@@ -347,12 +347,15 @@ puts "\n== the set a search makes becomes the window's target =="
 foreach s [::searchsets::List] { ::searchsets::Close $s }
 ::search::fakeWindow $fw $dbSelection
 ::search::runAll_ $fw ::search::testMovesA -temp 1
-update
 set adopted [lindex [::searchsets::List] 0]
 check "the search made a set" [expr {$adopted ne ""}] 1
+# Read before the window is allowed to close: while it is open its next search
+# refines the set it made, and once it closes its target goes with it - which is
+# why the picker's memory below is checked as well.
 check "the window now searches inside it" [::search::targetSet_ $fw] $adopted
+update
 # The label the window showed is gone with the window: a search that presents a
-# result closes its own window, so what survives is the adoption above.
+# result closes its own window, so what survives is the picker's memory.
 check "and the view it opened is named by its number" \
     [lindex [split [::searchsets::Name $adopted] " "] 0] "View"
 check "the selection the next window starts from is the set" \
@@ -459,6 +462,8 @@ check "the first search's view shows its own games" [llength $rows1] 2
 check "the second search's view shows its own games" [llength $rows2] 2
 check "the two views show different games" [expr {$rows1 ne $rows2}] 1
 check "and neither is the older default list" [winfo exists $win] 0
+rename tk_messageBox {}
+rename _tk_real tk_messageBox
 
 puts "\n== Negate after Remove keeps the removed games out =="
 # A removal is a step of the chain, and Negate does not touch it: every search

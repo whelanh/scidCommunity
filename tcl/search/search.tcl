@@ -511,7 +511,10 @@ proc ::search::runAll_ {w optionsCmd args} {
           # else. It is copied here, before the search writes its result into the
           # slot, and the set owns the copy.
           set ground ""
-          if {$setId eq ""} {
+          # A RESET search does not read the filter the database held, so a set it
+          # starts records no ground: making a copy of it here would leave a filter
+          # nothing owns.
+          if {$setId eq "" && $op ne "reset"} {
             if {![catch {
               set ground [sc_filter new $db]
               sc_filter copy $db $ground dbfilter
