@@ -212,14 +212,14 @@ set flat3 [list $A2 $B2 [::stack::Group [list $C2 [stepNode and $SD]]]]
 check "a sibling above the target shifts it" \
     [expr {[llength [::stack::Members [lindex [::stack::Move $flat3 {0} {2} 1] 1]]] == 3}] 1
 # Out of a bracket: the bracket is still there, so nothing above it moved.
-set nested [list $A2 [::stack::Group [list $B2 $C2]] [::stack::Group [list $SD]]]
+set nested [list $A2 [::stack::Group [list $B2 $C2]] [::stack::Group [list [stepNode "" $SD]]]]
 set outOf [::stack::Move $nested {1 0} {2} 0]
 check "a node leaving a bracket that stays does not shift the target" \
     [::stack::Count $outOf] [::stack::Count $nested]
 check "and the node arrives in the bracket it was dropped on" \
     [lindex [::stack::Members [lindex $outOf 2]] 0] $B2
 # Out of a bracket that was only holding it: the bracket goes, so the target moves.
-set lonely [list $A2 [::stack::Group [list $B2]] [::stack::Group [list $SD]]]
+set lonely [list $A2 [::stack::Group [list $B2]] [::stack::Group [list [stepNode "" $SD]]]]
 set gone [::stack::Move $lonely {1 0} {2} 0]
 check "a bracket that goes takes its place with it" [llength $gone] 2
 check "and the node arrives in the bracket that is left" \
