@@ -3990,6 +3990,23 @@ feedEvent InfoPV {2 20 22 900 300 0 0 120 90 cp 0 e7e6}
 checkEq "and the next window carries both of the engine's lines" \
     [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5} {2 20 90 cp e7e6}}
 
+# The throttle must not swallow the last set of a position. Inside the window the
+# set is collected but not painted; the flush at the end of the position draws it,
+# and without that the reader keeps an older set while the search is over.
+set lineToken [lindex [array names ::reviewdriver::job] 0]
+set ::reviewdriver::lineAt($lineToken) [clock milliseconds]
+feedEvent InfoPV {3 20 22 900 300 0 0 120 80 cp 0 d2d4}
+checkEq "a set inside the window is not painted" \
+    [llength [dict get [::reviewprogress::job] lines]] 2
+check "the flush paints it" [::reviewdriver::publishLines $lineToken 1]
+checkEq "and the pane carries the newest set" \
+    [llength [dict get [::reviewprogress::job] lines]] 3
+# Put the set back where the checks below expect it: they are about a position
+# that has not reported yet, not about this three-line one.
+dict set ::reviewdriver::job($lineToken) shown \
+    [dict create 1 {20 100 cp c7c5} 2 {20 90 cp e7e6}]
+::reviewdriver::publishLines $lineToken 1
+
 # Moving on to the next position does not blank the pane: the last lines stay
 # under the new board until this position's search reports its own, which is what
 # the engine window's own MultiPV display does. A pane that empties at every ply

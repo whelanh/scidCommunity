@@ -128,6 +128,26 @@ check "and every listed error carries its answer" \
 check "and no single error is labelled the costliest" \
     [expr {[string first "costliest error" $gf] < 0}] $gf
 
+# The list is the weaker side's, and the cap is applied after that side's errors
+# are picked out: a cap taken across both sides let the stronger side's errors
+# fill it and left the weaker side with nothing to generalise about.
+set manyMoves {}
+for {set mply 1} {$mply <= 14} {incr mply} {
+    set mm [mv $mply [expr {$mply % 2 ? "white" : "black"}] e2e4 good 20 20]
+    if {$mply % 2 == 0} {
+        dict set mm classification blunder
+        dict set mm eval_after_white 900
+        dict set mm cp_loss 880
+    }
+    lappend manyMoves $mm
+}
+set manyFacts [::reviewcoach::gameFacts $manyMoves [dict create result 0-1]]
+set weakerWord ""
+regexp {the weaker side: (White|Black)} $manyFacts -> weakerWord
+check "the weaker side is named" [expr {$weakerWord ne ""}] $manyFacts
+check "and the errors listed are that side's, not the stronger side's six" \
+    [expr {[string first "the errors by $weakerWord" $manyFacts] >= 0}] $manyFacts
+
 # A punishment that finishes the game says so. The summary used to be told only
 # about material, and reported "Black won a pawn" for a game lost to a mate that
 # came three moves earlier.
@@ -148,8 +168,13 @@ set mating [dict create ply 4 side black played d8h4 classification best \
 set game [dict create result 0-1 opening "Test"]
 set withP [::reviewcoach::withPunish [list $blunder $mating]]
 set mf [::reviewcoach::summaryFacts $withP [dict create result 0-1]]
-check "the punishment's line is in the summary facts" \
-    [expr {[string first "the line after the punishment runs" $mf] >= 0}] $mf
+# The line is the engine's, and the fact says so: the opponent may have answered
+# with something else, and the summary must not present a line the game never
+# entered as what happened.
+check "the engine's line after the punishment is in the summary facts" \
+    [expr {[string first "the engine's line after the punishment runs" $mf] >= 0}] $mf
+check "and no fact calls it the line the game played" \
+    [expr {[string first "the line after the move played" $mf] < 0}] $mf
 check "and the mate it ends in is a fact the summary can state" \
     [expr {[string first "and it ends in checkmate" $mf] >= 0}] $mf
 
@@ -387,6 +412,17 @@ set oneLine [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9. LE
 checkEq "the summary parses labels written on one line" \
     [list [dict get $oneLine level] [dict get $oneLine opening]] \
     [list "both played like club players." "French: Advance"]
+# A label is split only where a label can be: at the start of a line, or after a
+# sentence end. Splitting on any " opening:" cut a summary sentence that said
+# "the opening: a Sicilian" into a fake OPENING line.
+set midLabel [::reviewcoach::parseSummary \
+    "SUMMARY: he played the opening: a quiet one.\nLEVEL: both club players.\nOPENING: the Italian"]
+checkEq "a colon in the middle of a sentence is not a label" \
+    [dict get $midLabel opening] "the Italian"
+check "and the sentence that used the word stays whole" \
+    [expr {[string first "opening: a quiet one" [dict get $midLabel summary]] >= 0}] \
+    [dict get $midLabel summary]
+
 check "a summary answer must carry all three labels" \
     [expr {![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it."]}]
 
@@ -1039,6 +1075,24 @@ checkEq "and asks for no token cap" [lindex $::batchReq 1] 0
 # The one request carries the whole game, so it gets a longer ceiling than a
 # single short answer: the per-question three minutes timed out mid-answer.
 checkEq "and a ceiling a whole game can be answered in" [lindex $::batchReq 3] 900
+
+# A transport that cannot send at all schedules its own ERROR callback; the run
+# belongs to the batch either way, and the per-question queue must not also start
+# - two paths would finish the same run.
+set ::proseRun {}
+set ::batchReq {}
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} { return "" }
+checkEq "a batch the transport refused still owns the run" [::reviewcoach::start {} {} ""] 1
+checkEq "and the queue is not started beside it" $::proseRun {}
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} {
+    set ::batchReq [list $prompt $max $cb $timeout]
+    return "batchtoken"
+}
+# The refused batch took the run with it; the section below is about a batch that
+# went out, so one is started with the recording transport again.
+set ::placed {}
+set ::boxes {}
+::reviewcoach::start {} {} ""
 
 # The batch is a run in flight, and Cancel has to be able to say so: it does not
 # go through the per-question queue, so the queue's status cannot speak for it.

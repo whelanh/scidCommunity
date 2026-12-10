@@ -243,11 +243,16 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
                         set pline [::facts::lineText $tfa $ppv [expr {$tply + 1}]]
                         set ends [::facts::mateAtEnd $tfa $ppv]
                     }]} { set pline "" ; set ends 0 }
+                    # The line is the ENGINE's, not the game's: the opponent may
+                    # have answered with something else, and saying "the line
+                    # after the move played" presented a continuation that may
+                    # never have been reached as what happened. A summary may use
+                    # it as what the mistake allowed either way.
                     if {$pline ne ""} {
                         if {$ends} {
-                            lappend out "the line after the punishment runs $pline and it ends in checkmate"
+                            lappend out "the engine's line after the punishment runs $pline and it ends in checkmate"
                         } else {
-                            lappend out "the line after the punishment runs $pline"
+                            lappend out "the engine's line after the punishment runs $pline"
                         }
                     }
                 }
@@ -258,6 +263,32 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
             set tsq [dict get $td to]
             set hits [::facts::attackersOf $rpos [::chessboard::sqIndex $tsq] [::facts::other $tside]]
         }]} { set hits {} }
+        # What the punishing move itself threatens, read off the board after it:
+        # a mate threat is a fact about the position, not about a line, so it
+        # holds even when the game went another way.
+        set rfa ""
+        catch {
+            set rfa [::chessboard::toFen [::chessboard::makeMove \
+                [::chessboard::fromFen [dict get $reply fen_before]] \
+                [dict get $reply played]]]
+        }
+        set rmate 0
+        catch {
+            set rmates [::facts::describeMove [dict get $reply fen_before] [dict get $reply played]]
+            set rmate [dict get $rmates mate]
+        }
+        if {$rfa ne "" && !$rmate} {
+            set mthreat ""
+            catch { set mthreat [::facts::mateInOne [::facts::passTurn $rfa]] }
+            if {$mthreat ne ""} {
+                set msan [lindex $mthreat 1]
+                if {$msan ne ""} {
+                    lappend out "the punishment itself threatens mate with $msan"
+                } else {
+                    lappend out "the punishment itself threatens mate"
+                }
+            }
+        }
         # Only an attack that could be carried out counts: a pinned attacker
         # threatens nothing, and a fact that calls the knight on d4 attacked by a
         # knight that cannot move is a fact the model then repeats.
@@ -435,11 +466,13 @@ proc ::reviewcoach::summaryFacts {moves game} {
     # Ordered by the damage each did, so the most common kind is the one the
     # model has most evidence for.
     set weaker [expr {[dict get $w rating] >= [dict get $b rating] ? "black" : "white"}]
+    set mine {}
+    foreach m $bad {
+        if {[dict get $m side] eq $weaker} { lappend mine $m }
+    }
     set theirs {}
-    foreach m [_bySignificance $bad 6] {
-        if {[dict get $m side] ne $weaker} continue
+    foreach m [_bySignificance $mine 4] {
         lappend theirs [_errorLine $moves $m]
-        if {[llength $theirs] >= 4} break
     }
     if {[llength $theirs]} {
         set who [expr {$weaker eq "white" ? "White" : "Black"}]
@@ -846,8 +879,11 @@ proc ::reviewcoach::parseSummary {text} {
     # values - "SUMMARY: ... LEVEL: ... OPENING: ..." arrived from a live run.
     # Break the line before LEVEL: and OPENING: wherever they sit, so the labels
     # are read the same way however the model laid them out.
-    regsub -all -nocase {[ \t]+(level):} $text "\n\\1:" text
-    regsub -all -nocase {[ \t]+(opening):} $text "\n\\1:" text
+    # Anchored: a label opens a line or follows a sentence end. Unanchored, the
+    # first sentence of a summary that said "the opening: a Sicilian" was split at
+    # "opening:" and the rest became a fake OPENING line.
+    regsub -all -nocase {(^|[.!?])[ \t]+(level):} $text "\\1\n\\2:" text
+    regsub -all -nocase {(^|[.!?])[ \t]+(opening):} $text "\\1\n\\2:" text
     set seen 0
     foreach line [split $text "\n"] {
         set t [string trim $line]
@@ -1399,15 +1435,22 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     # against glm-5.3: a 16 KB batch had not answered after seven minutes, while
     # the same model answered a 2 KB prompt in seconds, so the ceiling has to hold
     # a long generation rather than a slow connection.
+    set token ""
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
             [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
     }
-    if {[info exists token] && $token ne ""} {
-        set ::reviewcoach::batchToken $token
-        set ::reviewcoach::batchCancelled 0
+    if {$token eq ""} {
+        # The transport refused before it sent anything - no provider, no key, a
+        # request it could not build - and it has already scheduled its ERROR
+        # callback. The batch still owns the run: handing the questions back to
+        # the per-question queue would start a second path that finishes the same
+        # run, and the one that ran first would be the one nobody meant.
+        return 1
     }
-    return [expr {[info exists token] && $token ne ""}]
+    set ::reviewcoach::batchToken $token
+    set ::reviewcoach::batchCancelled 0
+    return 1
 }
 
 # Whether an answer has the shape its question asked for. The summary is the one

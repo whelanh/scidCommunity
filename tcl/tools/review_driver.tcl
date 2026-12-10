@@ -210,13 +210,19 @@ proc ::reviewdriver::callback {token msg} {
             ::reviewdriver::collect $token $msgData
         }
         "InfoBestMove" {
+            # The last MultiPV set of a position can arrive inside the throttle's
+            # window and never be drawn; publishing it here costs one paint and
+            # leaves the reader looking at the lines the search actually ended on.
+            catch { ::reviewdriver::publishLines $token 1 }
             ::reviewdriver::next $token
         }
         "InfoReady" {
             # The engine was stopped: ::reviewdriver::cloudArrived sends StopGo
             # when a cloud reply is deeper than the depth bound, and the engine
             # layer answers that with InfoReady (it suppresses InfoBestMove on
-            # a stop). The search is over; settle the position and move on.
+            # a stop). The search is over, and its last set deserves the same
+            # flush before the pass moves on.
+            catch { ::reviewdriver::publishLines $token 1 }
             ::reviewdriver::next $token
         }
         "InfoDisconnected" {
@@ -633,6 +639,7 @@ proc ::reviewdriver::finish {token} {
 proc ::reviewdriver::lost {token} {
     variable job
     variable state
+    variable lineAt
     if {![info exists job($token)]} {
         return
     }
@@ -1702,7 +1709,7 @@ variable ::reviewdriver::LINE_TICK 200
 # pane's board is showing. Nothing is published for a pass that is not the
 # pane's run - the verifier starts a job of its own on the same array - and
 # nothing for a token the run has already finished with.
-proc ::reviewdriver::publishLines {token} {
+proc ::reviewdriver::publishLines {token {force 0}} {
     variable job
     variable pass
     variable lineAt
@@ -1710,7 +1717,7 @@ proc ::reviewdriver::publishLines {token} {
     if {![dict size $pass] || [dict get $pass token] ne $token} { return 0 }
     if {![dict exists $pass progressToken]} { return 0 }
     set now [clock milliseconds]
-    if {[info exists lineAt($token)] \
+    if {!$force && [info exists lineAt($token)] \
             && $now - $lineAt($token) < $::reviewdriver::LINE_TICK} {
         return 0
     }
