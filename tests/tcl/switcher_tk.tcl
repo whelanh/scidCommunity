@@ -139,14 +139,19 @@ check "every tile has a widget" \
 puts "\n== a closed database is named and drawn as itself =="
 # The tile reads the name, the icon and the format out of the file, so a
 # database that is not open is not just its file name.
-# The first listing must not wait for the files: a closed database answers with
-# its file name until the background read has been through it.
-set first [lindex [lmap t [::windows::switcher::Tiles] {
-    if {[dict get $t kind] ne "closed"} continue
-    set t
-}] 0]
-checkEq "a closed tile is drawn at once, from its file name" [dict get $first name] "folderbase"
-check "and its read is queued" [expr {[llength $::windows::switcher::pendingInfo] > 0}] 1
+# The first answer must not wait for the file: a closed database answers with
+# its file name and is queued. Asked of a path nothing is cached for, because a
+# window that took longer than the 20 ms schedule to map has already had its
+# cards read - the rule is what is under test, not how fast the machine is.
+set lazyDir [file join $_tmp "switcher-lazy-[pid]-[clock milliseconds]"]
+file mkdir $lazyDir
+set lazyPath [file join $lazyDir lazytile.si5]
+file copy [file join $::basesDir folderbase.si5] $lazyPath
+set lazyInfo [::windows::switcher::ClosedInfo $lazyPath 1]
+checkEq "a closed database is named at once, from its file name" \
+    [dict get $lazyInfo name] "lazytile"
+check "and its read is queued" \
+    [expr {[lsearch -exact $::windows::switcher::pendingInfo $lazyPath] >= 0}] 1
 # Let the queue empty: each read is one turn of the event loop.
 set ::drained 0
 after 5000 {set ::drained timeout}
@@ -299,6 +304,7 @@ check "the clipbase is one of them" [expr {[lsearch -exact $ids 9] >= 0}] 1
 
 destroy $w
 file delete -force $::basesDir
+catch { file delete -force $lazyDir }
 if {$fails} { puts "\nFAILED $fails of $::checks checks"; exit 1 }
 puts "\n$::checks checks, 0 failures"
 exit 0
