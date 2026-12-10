@@ -557,6 +557,8 @@ proc ::search::runAll_ {w optionsCmd args} {
           foreach g $grounds {
             catch { sc_filter release [lindex $g 0] [lindex $g 1] }
           }
+          # Given back once: the finally below releases whatever is still listed.
+          set grounds {}
           set kept {}
         }
         if {[llength $kept]} {
@@ -881,11 +883,45 @@ proc ::search::MemberFilter_ {setId base} {
   set ::search::barWidget_($w) $w.f.c
   set ::search::barWidth_($w) 401
   set filter ""
+  # The chain runs from this database's own filter, as the comment above says and
+  # as the replay did before the chain had levels: a reader who narrowed the
+  # database before adding it is asking for the view's searches over that, not
+  # over every game in it. The copy is recorded as the database's ground (level
+  # 0), which is where ::stack::Eval starts a replay from step 1.
+  # A view whose first search was RESET records the database itself as its
+  # ground ({db ...}), because that search did not read the filter: a database
+  # added to it starts from every game too, as the others did.
+  set fromFilter 1
+  foreach other [::searchsets::Bases $setId] {
+    if {$other == $base} { continue }
+    set lv [::searchsets::Levels $setId $other]
+    if {[llength $lv] && [lindex $lv 0 0] eq "db"} { set fromFilter 0 }
+    break
+  }
+  set ground ""
+  if {$fromFilter && ![llength [::searchsets::Levels $setId $base]]} {
+    if {![catch {
+      set ground [sc_filter new $base]
+      sc_filter copy $base $ground dbfilter
+    }]} {
+      set gn ""
+      catch { set gn [sc_filter count $base $ground] }
+      ::searchsets::SetLevels $setId $base [list [list own $ground $gn]]
+    } else {
+      catch { sc_filter release $base $ground }
+      set ground ""
+    }
+  }
   try {
     set filter [::stack::Run $setId $base 1 $w]
   } on error {msg opts} {
     # A Stop leaves a partial filter behind: it is this replay's, not the set's.
     set filter ""
+    # The database does not join, so the ground recorded for it goes too.
+    if {$ground ne ""} {
+      catch { sc_filter release $base $ground }
+      ::searchsets::SetLevels $setId $base {}
+    }
     # Anything else is a search that did not run: this database would drop out
     # of the list with nothing said, which reads as a database that matched
     # nothing. A Stop is the reader's own decision and says nothing.

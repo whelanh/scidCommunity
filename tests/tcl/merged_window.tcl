@@ -583,6 +583,26 @@ sc_filter release $b1 $fb
 ::searchsets::Close $setA
 update
 
+puts "\n== a database added to a view is searched over its own filter =="
+# The reader narrowed the database before adding it: the view's searches run over
+# what is left, as they did before the chain kept levels. An AND view only - a
+# RESET view searches every game, and that is held above.
+set gv [::searchsets::Create [list [list $b2 [sc_filter new $b2]]] {} "" \
+    {and {moves {e4 e5} wb 0} {} 0 0} [dict create $b2 [sc_filter new $b2]]]
+sc_filter reset $b1 dbfilter full
+set gvAll [::search::MemberFilter_ $gv $b1]
+set gvAllN [sc_filter count $b1 $gvAll]
+sc_filter release $b1 $gvAll
+::searchsets::SetLevels $gv $b1 {}
+sc_filter reset $b1 dbfilter empty
+set gvNone [::search::MemberFilter_ $gv $b1]
+check "with every game filtered out, the added database finds none" \
+    [list [expr {$gvAllN > 0}] [sc_filter count $b1 $gvNone]] {1 0}
+sc_filter release $b1 $gvNone
+sc_filter reset $b1 dbfilter full
+::searchsets::Close $gv
+update
+
 puts "\n== a view is named by its databases and its number =="
 set title [wm title $w2]
 set setName [::searchsets::Name $secondSet]
