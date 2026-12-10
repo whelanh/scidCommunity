@@ -155,12 +155,15 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}
                         # The copy is what the set records: a filter made and then
                         # left empty is not the parent's result, and recording it
                         # would make this level say the view holds nothing.
+                        set made ""
                         if {![catch {
                             set made [sc_filter new $base]
                             sc_filter copy $base $made $from
                         }]} {
                             set seed $made
-                        } else {
+                        } elseif {$made ne ""} {
+                            # Only the handle this turn made: an older one from the
+                            # loop before is not this database's to release.
                             catch { sc_filter release $base $made }
                         }
                     }

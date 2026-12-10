@@ -1130,8 +1130,9 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   Views are never saved. They last as long as the session and cost one byte per
   game per source database while they are open - closing one is how that memory
-  is returned. What is saved for another session is a preset: a selection, and a
-  search stack, stored under a name and applicable to any databases.
+  is returned. The selection a view was made from can be stored as a database
+  preset and picked again in another session; the searches in the view are not
+  saved, so a view opened later starts with an empty chain.
 
   <h3><name MergedGameList>One list per view</name></h3>
   <p>

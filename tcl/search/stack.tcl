@@ -977,7 +977,12 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
 #   A filter of its own holding what `filter` holds.
 proc ::stack::copyFilter {base filter} {
     set copy [sc_filter new $base]
-    sc_filter copy $base $copy $filter
+    if {[catch { sc_filter copy $base $copy $filter }]} {
+        # A level entry names a filter that holds something: a copy that failed is
+        # released rather than recorded empty.
+        catch { sc_filter release $base $copy }
+        return ""
+    }
     return $copy
 }
 
@@ -985,7 +990,9 @@ proc ::stack::copyFilter {base filter} {
 #   Replays the set's chain in one database. `start` is the evaluation position
 #   of the first step to run (1 for the whole chain). Returns {filter levels}:
 #   the chain's result, owned by the caller, and the level entries for the whole
-#   chain. The levels of the steps being replaced are released here.
+#   chain. Nothing already stored is released here: the caller publishes what the
+#   replay made and releases what it replaced, so a replay that is stopped leaves
+#   the set exactly as it was.
 proc ::stack::Eval {setId base {start 1} {w ""} {chain ""}} {
     # The chain to evaluate: the one the set holds, cut at its cursor, unless the
     # caller is applying an edit it has not written yet.
@@ -1159,8 +1166,11 @@ proc ::stack::ReplayStart {setId newStack} {
 proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
     # A replay yields to the Tk event loop (progress bar, message boxes), so a
     # second edit started from a binding would reset the state under the first.
-    # One runs at a time; the guard is what makes the comment true.
-    if {[info exists ::stack::st(active)]} { return 0 }
+    # One runs at a time, and the second is told so rather than being dropped as
+    # though nothing had changed.
+    if {[info exists ::stack::st(active)]} {
+        error "a replay is already running" "" {SCID REPLAY BUSY}
+    }
     set ::stack::st(active) 1
     try {
         return [::stack::ApplyEdits_ $setId $newStack $startArg $store]

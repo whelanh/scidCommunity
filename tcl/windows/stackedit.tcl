@@ -645,13 +645,6 @@ proc ::stackedit::ClickCell {d x y} {
         if {[llength [$d.chain.tree bbox $item #0]] == 4 && $x < $bx + $bw / 2} { return }
     }
     if {$column eq "#0"} {
-        # The head of the chain shows no operator - it is joined with the set's
-        # content, and there is nothing before it to join with. Turning over an
-        # operator nothing reads would change the row the reader cannot see and
-        # re-run the whole chain for it.
-        set atHead 1
-        foreach i $path { if {$i != 0} { set atHead 0; break } }
-        if {$atHead} { return }
         set op [expr {[::stack::JoinOp $node] eq "or" ? "and" : "or"}]
         set stack [::stack::Replace $stack $target [::stack::WithOp $node $op]]
     } else {
@@ -823,8 +816,8 @@ proc ::stackedit::MoveOne {d path delta} {
 }
 
 # ::stackedit::SetOp d op
-#   The selected steps join with `op`. An element keeps the operator it is given
-#   even at the top, where it runs as AND until it moves down.
+#   The selected steps join with `op`, the first step included: the operator in
+#   front of the head is the one the chain applies there.
 proc ::stackedit::SetOp {d op} {
     set stack $::stackedit::stack_($d)
     foreach path [::stackedit::SelectedPaths $d] {
