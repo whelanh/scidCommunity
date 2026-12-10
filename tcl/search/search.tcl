@@ -654,11 +654,16 @@ proc ::search::runAll_ {w optionsCmd args} {
       if {$newSet ne "" && $::search::error_($w) eq ""} {
         ::search::presentSet_ $w $newSet $o(-newFilter)
         set presented 1
-      } elseif {$newSet ne ""} {
+      } else {
         # The loop ended in an error: what the databases before it found is not
-        # presented and no view is left open from it, which is what the
-        # single-database branch does too - a failed search keeps its window.
-        catch { ::searchsets::Close $newSet }
+        # presented and no view is left open from it - a failed search keeps its
+        # window, and it leaves the databases as it found them. The copies the
+        # run published into their own filters go back.
+        if {$newSet ne ""} { catch { ::searchsets::Close $newSet } }
+        foreach db [dict keys $wasFilters] {
+          catch { sc_filter copy $db dbfilter [dict get $wasFilters $db] }
+          catch { ::notify::filter $db dbfilter }
+        }
       }
     } else {
       set dbase [lindex $databases 0]
@@ -679,12 +684,14 @@ proc ::search::runAll_ {w optionsCmd args} {
           # The new list owns the filter it was given. The window keeps
           # searching the filter it had, so its next AND/OR search narrows the
           # database's filter rather than the result the list is showing.
-        } elseif {$o(-temp)} {
+        } else {
+          # The dialog that ran it closes on the result, so the result cannot
+          # live in a filter only that window knows: it goes into the database's
+          # filter either way. -temp and a plain search differ in what they leave
+          # behind in the window, not in whether the result is published.
           sc_filter copy $dbase dbfilter $dest
           sc_filter release $dbase $dest
           set ::search::filter_($w) dbfilter
-        } else {
-          set ::search::filter_($w) $dest
         }
         lappend report [list $dbase $res]
         if {!($o(-temp) && $o(-newFilter))} {

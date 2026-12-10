@@ -827,10 +827,11 @@ proc ::searchsets::PruneSource {id base {release 1}} {
             }
         }
         dict unset sets $id levels $base
-        # The count read for this database means nothing once the slot it was
-        # read in is handed to another database.
-        catch { dict unset sets $id counts $base }
     }
+    # The count read for this database means nothing once the slot it was read in
+    # is handed to another database - and a database that joined with no levels
+    # recorded (an empty chain) has a count too.
+    catch { dict unset sets $id counts $base }
     dict set sets $id sources $out
     # The path this database was searched as leaves the selection with it, so a
     # later refinement does not try to resolve it again.

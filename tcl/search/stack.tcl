@@ -978,7 +978,7 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
             set running $dest
             set n ""
             catch { set n [sc_filter count $base $running] }
-            lappend ::stack::st(levels) [list own [copyFilter $base $running] $n]
+            lappend ::stack::st(levels) [::stack::LevelEntry $base $running $n]
             set first 0
             continue
         }
@@ -1003,10 +1003,20 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
         # once per replay rather than once per redraw.
         set n ""
         catch { set n [sc_filter count $base $running] }
-        lappend ::stack::st(levels) [list own [copyFilter $base $running] $n]
+        lappend ::stack::st(levels) [::stack::LevelEntry $base $running $n]
         set first 0
     }
     return $running
+}
+
+# ::stack::LevelEntry base filter ?count?
+#   The level entry for a result just found. A copy that failed leaves an entry
+#   that reads as gone - it keeps its place and a replay asks for the step again -
+#   rather than one that owns an empty filter, which reads as a level with no games.
+proc ::stack::LevelEntry {base filter {n ""}} {
+    set copy [::stack::copyFilter $base $filter]
+    if {$copy eq ""} { return [list gone] }
+    return [list own $copy $n]
 }
 
 # ::stack::copyFilter base filter
