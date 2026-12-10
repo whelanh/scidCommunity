@@ -898,8 +898,12 @@ proc ::search::MemberFilter_ {setId base} {
     if {[llength $lv] && [lindex $lv 0 0] eq "db"} { set fromFilter 0 }
     break
   }
+  # A database the set has no levels for reads as {db dbfilter} (::searchsets::
+  # Levels), the same as one recorded as the whole database: neither has a
+  # ground of its own yet.
   set ground ""
-  if {$fromFilter && ![llength [::searchsets::Levels $setId $base]]} {
+  set before [::searchsets::Levels $setId $base]
+  if {$fromFilter && (![llength $before] || $before eq {{db dbfilter}})} {
     if {![catch {
       set ground [sc_filter new $base]
       sc_filter copy $base $ground dbfilter
@@ -920,7 +924,7 @@ proc ::search::MemberFilter_ {setId base} {
     # The database does not join, so the ground recorded for it goes too.
     if {$ground ne ""} {
       catch { sc_filter release $base $ground }
-      ::searchsets::SetLevels $setId $base {}
+      ::searchsets::SetLevels $setId $base $before
     }
     # Anything else is a search that did not run: this database would drop out
     # of the list with nothing said, which reads as a database that matched

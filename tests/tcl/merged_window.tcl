@@ -589,17 +589,23 @@ puts "\n== a database added to a view is searched over its own filter =="
 # RESET view searches every game, and that is held above.
 set gv [::searchsets::Create [list [list $b2 [sc_filter new $b2]]] {} "" \
     {and {moves {e4 e5} wb 0} {} 0 0} [dict create $b2 [sc_filter new $b2]]]
-sc_filter reset $b1 dbfilter full
-set gvAll [::search::MemberFilter_ $gv $b1]
-set gvAllN [sc_filter count $b1 $gvAll]
-sc_filter release $b1 $gvAll
-::searchsets::SetLevels $gv $b1 {}
+# b1 has never been in this view, so it has no levels of its own: the case a
+# reader adding a database meets. The search matches in b1 when nothing is
+# filtered out (checked below), so finding none means the filter was the ground.
 sc_filter reset $b1 dbfilter empty
 set gvNone [::search::MemberFilter_ $gv $b1]
 check "with every game filtered out, the added database finds none" \
-    [list [expr {$gvAllN > 0}] [sc_filter count $b1 $gvNone]] {1 0}
+    [sc_filter count $b1 $gvNone] 0
 sc_filter release $b1 $gvNone
+::searchsets::Close $gv
+update
+set gv [::searchsets::Create [list [list $b2 [sc_filter new $b2]]] {} "" \
+    {and {moves {e4 e5} wb 0} {} 0 0} [dict create $b2 [sc_filter new $b2]]]
 sc_filter reset $b1 dbfilter full
+set gvAll [::search::MemberFilter_ $gv $b1]
+check "and with nothing filtered out it finds the games" \
+    [expr {[sc_filter count $b1 $gvAll] > 0}] 1
+sc_filter release $b1 $gvAll
 ::searchsets::Close $gv
 update
 
