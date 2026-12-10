@@ -310,6 +310,13 @@ proc ::reviewdriver::collect {token msgData} {
     # already on the pane, exactly as the engine window's own MultiPV list keeps
     # the previous depth's text. `lines` stays this position's collection, so a
     # verdict is never taken from the position before.
+    # Once a deeper cloud reply has won this position, its set is what the pane
+    # shows and the verdict uses: the local search's last lines before it stops
+    # do not replace it.
+    if {[dict exists $job($token) index] \
+            && [dict exists $job($token) cloudwins [dict get $job($token) index]]} {
+        return
+    }
     set shown {}
     catch { set shown [dict get $job($token) shown] }
     dict set job($token) shown \
@@ -394,7 +401,10 @@ proc ::reviewdriver::next {token} {
             # pane left on the position before would be showing lines this run
             # never considered here.
             dict set job($token) shown [dict get $decision lines]
-            ::reviewdriver::publishLines $token
+            # Forced: the position before has just flushed its own set, so an
+            # unforced publish lands inside the throttle and is dropped, leaving
+            # the old lines under this position's board.
+            ::reviewdriver::publishLines $token 1
             continue
         }
         if {$action eq "wait"} {
@@ -563,6 +573,9 @@ proc ::reviewdriver::cloudWaitDone {token handle entry} {
     if {$adopt} {
         dict set job($token) decided $index [dict create \
             lines $lines depth [dict get $entry depth]]
+        # The pane shows the set the verdict uses, as on the cached path.
+        dict set job($token) shown $lines
+        catch { ::reviewdriver::publishLines $token 1 }
         ::reviewdriver::next $token
         return
     }

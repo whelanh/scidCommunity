@@ -1870,6 +1870,10 @@ checkEq "a wrapped trailing label is read" \
     [::review::labelOfComment [verdict {A fine move. [Blunder] [%eval +8.00]}]] blunder
 checkEq "a wrapped prose label is still not a verdict" \
     [::review::labelOfComment [verdict {My [Blunder] note.}]] ""
+# The coach's phase heading is "[Opening phase]" now; a verdict followed by it
+# is still the move's verdict, or clearMarks leaves the old mark behind.
+checkEq "a verdict followed by a phase block is still read" \
+    [::review::labelOfComment "A fine move. \[Blunder\]\n\n\[Opening phase\] moves 1-10 - accuracy W 90.0% B 80.0%."] blunder
 
 puts "a refused variation still leaves a marked comment"
 

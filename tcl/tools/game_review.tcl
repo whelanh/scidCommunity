@@ -1314,9 +1314,17 @@ proc ::review::labelOfComment {comment} {
     # The coach writes whole lines after the verdict. They are machine markers,
     # not prose: a verdict followed by [Coach] or [Phase ...] is still the
     # move's verdict, and hiding it would leave the old mark on the move.
+    # The phase heading is "[Opening phase]" now, in the window's language, and
+    # "[Phase ...]" in a game reviewed before: both are coach lines.
+    set phaseHeads [list "Opening phase" "Middlegame phase" "Endgame phase"]
+    catch { set phaseHeads [::reviewcoach::phaseLabels] }
     while {1} {
         set before $tail
         regsub -line {\s*\[Phase [^\]]*\][^\n]*$} $tail {} tail
+        foreach head $phaseHeads {
+            regsub -all {[][\\.*+?(){}^$|]} $head {\\&} esc
+            regsub -line "\\s*\\\[$esc\\\]\[^\n\]*\$" $tail {} tail
+        }
         regsub -line {\s*\[Coach\][^\n]*$} $tail {} tail
         set tail [string trim $tail]
         if {$tail eq $before} { break }
