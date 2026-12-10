@@ -471,14 +471,28 @@ proc ::stack::SwapOp {op} {
 #   with a removal is therefore not complemented exactly; that is the trade.
 #   It is an involution: negating twice gives the chain back.
 proc ::stack::Negate {stack} {
+    if {![::stack::Negatable $stack]} { return $stack }
     return [::stack::NegateNodes $stack 1]
+}
+
+# ::stack::Negatable stack
+#   Whether the whole chain can be turned over at all. The complement of a chain
+#   joined with the set by OR is `not ground AND not step`, and nothing in the
+#   model can write `not ground` - an OR in front of the first step adds the whole
+#   set, so its complement is not a chain over the same set. The dialog offers the
+#   action only when the head is joined with AND, where turning the steps over and
+#   swapping the joins is exactly the complement.
+proc ::stack::Negatable {stack} {
+    set nodes $stack
+    if {![llength $nodes]} { return 0 }
+    return [expr {[::stack::JoinOp [lindex $nodes 0]] eq "and"}]
 }
 
 # ::stack::NegateNodes nodes ?top?
 #   One node list turned over. `top` says the list is the chain itself, whose
-#   first node's operator is not a join: at the head of a chain a step is ANDed
-#   with the set's content and carries no operator on the line. Inside a group
-#   the first member's operator IS the bracket's join, so it is swapped.
+#   first node is joined with the set by AND - the only head `Negate` accepts, so
+#   there is no join at the head to swap. Inside a group the first member's
+#   operator IS the bracket's join, so it is swapped.
 proc ::stack::NegateNodes {nodes {top 0}} {
     set out {}
     set i 0

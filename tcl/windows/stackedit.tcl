@@ -382,10 +382,12 @@ proc ::stackedit::DrawFoot {d} {
     $d.foot.inv configure -state [expr {$joinable ? "normal" : "disabled"}]
     $d.foot.remove configure -state [expr {[llength $paths] ? "normal" : "disabled"}]
     # Negate stack acts on the chain, not on the selection: it is offered
-    # whenever the working chain has a step to turn over.
+    # whenever the working chain can be turned over - that is, whenever its first
+    # step is joined with the set by AND. An OR there adds the whole set, and the
+    # complement of that is not a chain over the same set.
     if {[winfo exists $d.side.neg]} {
         $d.side.neg configure -state \
-            [expr {[::stack::Count $::stackedit::stack_($d)] ? "normal" : "disabled"}]
+            [expr {[::stack::Negatable $::stackedit::stack_($d)] ? "normal" : "disabled"}]
     }
     # The arrows act on the selection. One row goes wherever there is room; a
     # block of rows goes only while they follow each other, and only if the run
@@ -854,7 +856,7 @@ proc ::stackedit::ToggleInvert {d} {
 #   at a time, and nothing would take them back in.
 proc ::stackedit::Negate {d} {
     set stack $::stackedit::stack_($d)
-    if {![::stack::Count $stack]} { return }
+    if {![::stack::Negatable $stack]} { return }
     set ::stackedit::stack_($d) [::stack::Negate $stack]
     ::stackedit::Redraw $d [::stackedit::SelectedPaths $d]
     return
