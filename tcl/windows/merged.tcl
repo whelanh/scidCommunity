@@ -529,6 +529,12 @@ proc ::merged::StepCount {id leaf} {
                 if {[lindex $src 0] == $base} { set filter [lindex $src 1] }
             }
         } else {
+            # A step inside a bracket leaves its own filter, and the chain's
+            # result up to that point is not that filter: the bracket has not been
+            # joined with what came before it yet, so the chip says nothing.
+            if {![::stack::LeafEndsElement [::searchsets::Chain $id] $leaf]} {
+                return ""
+            }
             set entry [lindex [::searchsets::Levels $id $base] $leaf]
             # Only this set's own level carries the number it found: a level
             # inherited from the set this one refined names a filter it reads

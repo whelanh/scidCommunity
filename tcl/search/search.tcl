@@ -549,7 +549,23 @@ proc ::search::runAll_ {w optionsCmd args} {
           # The operation is recorded with the set: it is what lets a database
           # added to the set later be brought to the same result.
           set gdict [dict create]
-          foreach g $grounds { dict set gdict [lindex $g 0] [lindex $g 1] }
+          set keptBases {}
+          foreach src $kept {
+            lappend keptBases [lindex $src 0]
+            foreach g $grounds {
+              if {[lindex $g 0] == [lindex $src 0]} {
+                dict set gdict [lindex $g 0] [lindex $g 1]
+              }
+            }
+          }
+          # A database the run did not keep has no source in the set, so the ground
+          # copied for it belongs to nobody: released here rather than left until
+          # the database closes.
+          foreach g $grounds {
+            if {[lsearch -exact $keptBases [lindex $g 0]] < 0} {
+              catch { sc_filter release [lindex $g 0] [lindex $g 1] }
+            }
+          }
           set newSet [::searchsets::Create $kept $paths $setId \
               [list $op $options $ignore_color_hack $invert $o(-nativeOp)] $gdict]
           set created 1
@@ -630,7 +646,12 @@ proc ::search::runAll_ {w optionsCmd args} {
       # the reader is left with what was found, docked or floating, instead of
       # with a dialog to move off the list it is sitting on. A search that
       # failed keeps its window, because what has to change is in it.
-      if {$presented && !$cancelled} { after idle [list ::search::closeWhenDone_ $w] }
+      # A quiet run reports its own result: CQL writes its per-database statistics
+      # and the games it could not read into this window after the run returns, and
+      # closing it here would destroy the only report of them.
+      if {$presented && !$cancelled && !$o(-quiet)} {
+        after idle [list ::search::closeWhenDone_ $w]
+      }
       # A single-database result is announced with ::notify::filter, which the
       # windows already listen to; only the all-databases label needs rewriting
       # here, because no one database's notification describes it.

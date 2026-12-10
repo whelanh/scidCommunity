@@ -106,9 +106,14 @@ proc ::stack::RemoveStep {games} {
 proc ::stack::DbKey {base} {
     set path ""
     catch { set path [::dbselect::PathOf $base] }
-    if {$path ne ""} { return [string tolower $path] }
-    catch { set path [::file::BaseName $base] }
-    return [string tolower $path]
+    if {$path eq ""} { catch { set path [::file::BaseName $base] } }
+    if {$path eq ""} { return "" }
+    # The selector's own rule: case is folded where the file system folds it, and
+    # `Games.si5` and `games.si5` stay two databases where it does not.
+    if {[llength [info commands ::dbselect::CanonKey]]} {
+        return [::dbselect::CanonKey $path]
+    }
+    return $path
 }
 
 # ::stack::IsRemove node
@@ -891,8 +896,16 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
         set step [::stack::StepOf $node]
         lassign $step kind options hack oldinv native
         set inv [::stack::Inverted $node]
-        set op [expr {$first && $groupCtx ? "reset" : ($first ? "and" : [::stack::Op $node])}]
-        if {$op eq ""} { set op "and" }
+        # The first step of a chain is the one the view was made by, and a RESET
+        # there is the reader starting a new stack: it replaces what the database
+        # holds instead of narrowing it. Every other first step is ANDed with the
+        # set's content, whatever operator it carries.
+        if {$first && !$groupCtx && [::stack::Op $node] eq "reset"} {
+            set op "reset"
+        } else {
+            set op [expr {$first && $groupCtx ? "reset" : ($first ? "and" : [::stack::Op $node])}]
+            if {$op eq ""} { set op "and" }
+        }
         # Only the first step of a list starts from a fresh base. A step that
         # carries RESET from the top of the chain it was moved off must not
         # throw away what came before it.
@@ -1076,6 +1089,22 @@ proc ::stack::Run {setId base {start 1} {w ""}} {
 
 # ---------------------------------------------------------------- editing --
 
+# ::stack::LeafEndsElement stack leaf
+#   Whether the leaf is where an element ends: the last member of a bracket, or a
+#   step of its own. A level recorded anywhere else is that member's own filter,
+#   not what the chain has produced up to that point, and nothing should present
+#   it as the result of walking there.
+proc ::stack::LeafEndsElement {stack leaf} {
+    set seen 0
+    foreach node $stack {
+        set count [expr {[::stack::IsGroup $node] ?
+            [::stack::Count [::stack::Members $node]] : 1}]
+        incr seen $count
+        if {$leaf <= $seen} { return [expr {$leaf == $seen}] }
+    }
+    return 1
+}
+
 # ::stack::ReplayStart setId newStack
 #   What an edit costs: 0 when it changes nothing, the evaluation position of
 #   the first step that must run again, or one past the end when only steps at
@@ -1242,13 +1271,20 @@ proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
         ::searchsets::SetCursor $setId ""
     }
     foreach base $bases {
+        set kept {}
+        foreach entry [dict get $newLevels $base] {
+            if {[::stack::OwnsLevel $entry]} { lappend kept [lindex $entry 1] }
+        }
         ::searchsets::SetLevels $setId $base [dict get $newLevels $base]
-        # Released after the new levels are in place, so a set that borrowed one
-        # of them is given its own copy instead of an entry naming a freed one.
-        foreach entry [lrange [dict get $oldLevels $base] $start end] {
-            if {[::stack::OwnsLevel $entry]} {
-                catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
-            }
+        # Every level the new list does not keep goes, level 0 included: emptying
+        # the chain drops the recorded ground with it, and a filter nothing names
+        # any more is released rather than left until the database closes. Released
+        # after the new levels are in place, so a set that borrowed one of them is
+        # given its own copy instead of an entry naming a freed filter.
+        foreach entry [dict get $oldLevels $base] {
+            if {![::stack::OwnsLevel $entry]} { continue }
+            if {[lsearch -exact $kept [lindex $entry 1]] >= 0} { continue }
+            catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
         }
     }
     ::searchsets::SetSources $setId $newSources

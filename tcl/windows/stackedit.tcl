@@ -652,16 +652,35 @@ proc ::stackedit::RemoveStep {d} {
     set paths [::stackedit::SelectedPaths $d]
     if {![llength $paths]} { return }
     set stack $::stackedit::stack_($d)
+    # A row whose bracket is also selected goes with it: deleting the bracket
+    # leaves a path that names whatever moved into its place, and that step was
+    # not selected.
+    set roots {}
+    foreach path $paths {
+        if {![::stackedit::UnderAny $path $paths]} { lappend roots $path }
+    }
     # Deepest first, and last of a list first, so a path still names the node it
     # was taken for; a bracket that loses a member keeps the place it had until
     # every selected row is out, and is settled then.
-    foreach path [lsort -command ::stackedit::ComparePathsDown $paths] {
+    foreach path [lsort -command ::stackedit::ComparePathsDown $roots] {
         if {[::stack::Get $stack $path] eq ""} { continue }
         set stack [::stack::DeleteKeep $stack $path]
     }
     set ::stackedit::stack_($d) [::stack::Normalize $stack]
     ::stackedit::Draw $d
     return
+}
+
+# ::stackedit::UnderAny path paths
+#   Whether a path stands inside one of the given paths, so removing the rows
+#   that name brackets first does not also remove what the reader left alone.
+proc ::stackedit::UnderAny {path paths} {
+    set p [::stack::ParentPath $path]
+    while {[llength $p]} {
+        if {[lsearch -exact $paths $p] >= 0} { return 1 }
+        set p [::stack::ParentPath $p]
+    }
+    return 0
 }
 
 # ::stackedit::ComparePathsDown a b
@@ -837,19 +856,13 @@ proc ::merged::EditStack {win} {
 #   the reader asked for and the databases it managed to bring to it.
 proc ::stackedit::Apply {d} {
     set id $::stackedit::set_($d)
-    # A Stop leaves the set with the chain and as many databases brought to it
-    # as managed to run; Apply again replays the whole chain, because the steps
-    # before the failure may be the ones that are missing.
-    set force [expr {[info exists ::stackedit::force_($d)]}]
+    # A failed or stopped Apply leaves the set exactly as it was, so applying
+    # again re-runs from the first step that differs - the same start any other
+    # Apply computes.
     set code [catch {
-        if {$force} {
-            ::stack::ApplyEdits $id $::stackedit::stack_($d) 1
-        } else {
-            ::stack::ApplyEdits $id $::stackedit::stack_($d)
-        }
+        ::stack::ApplyEdits $id $::stackedit::stack_($d)
     } msg opts]
     if {$code != 0} {
-        set ::stackedit::force_($d) 1
         if {[dict exists $opts -errorcode] &&
             [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
             return
@@ -858,7 +871,6 @@ proc ::stackedit::Apply {d} {
             -message $msg
         return
     }
-    unset -nocomplain ::stackedit::force_($d)
     destroy $d
     return
 }

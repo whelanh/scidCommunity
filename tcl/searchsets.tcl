@@ -184,8 +184,11 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}
             # it, and that filter is the ground: recorded here, so a re-run of the
             # first step searches what the view was made from rather than whatever
             # the database holds by then.
+            # A reset (IGNORE) search does not read the filter the database held:
+            # its result is the match alone, so there is no ground to record and
+            # the replay starts from the whole database.
             set ground ""
-            if {[dict exists $grounds $base]} {
+            if {$op ne "reset" && [dict exists $grounds $base]} {
                 set ground [dict get $grounds $base]
             }
             if {$ground ne ""} {

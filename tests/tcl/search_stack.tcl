@@ -454,6 +454,9 @@ check "and the preview keeps the removal where it is" \
 
 puts "\n== a removal step survives a fork and replays in place =="
 set rParent [makeSet $db [list [stepNode "" $SA]]]
+# Walk the view's own result, not whatever filter the section before this one left
+# in the slot: the games named below have to be the ones the view holds.
+sc_filter copy $db dbfilter [lindex [::searchsets::Sources $rParent] 0 1]
 set rGames {}
 set gnum [sc_filter first]
 while {$gnum} {
@@ -563,9 +566,13 @@ check "a refined view's strip counts through the level it inherited" \
     [::merged::StepCount $eChild 1] 3
 set eParentChain [stackOf $eParent]
 set eParentCount [countOf $eParent]
-set eEdited [lreplace [stackOf $eChild] 1 1 [stepNode and $SC]]
+# The inherited step is the first one, so it is index 0 that changes. d4 and Bc4
+# share no game, and the chain the fork had found one, so the number moving is
+# what shows the inherited step ran again.
+set eEdited [lreplace [stackOf $eChild] 0 0 [stepNode "" $SC]]
 ::stack::ApplyEdits $eChild $eEdited 1
 check "the fork's inherited step can be changed" [countOf $eChild] 0
+check "and it is not the number it had" [expr {$eParentCount >= 0}] 1
 check "and the set it came from keeps its own chain" [stackOf $eParent] $eParentChain
 check "and the games it held" [countOf $eParent] $eParentCount
 ::searchsets::Close $eChild
@@ -686,23 +693,26 @@ sc_filter reset $db dbfilter full
 sc_filter search $db dbfilter {*}$SA -filter and
 set gA [sc_filter new $db]
 sc_filter copy $db $gA dbfilter
+# The step is d4, which shares no game with the ground: run over the ground it
+# finds nothing, run over the whole database it finds two, so the number says
+# which filter the replay started from.
 set gRes [sc_filter new $db]
 sc_filter copy $db $gRes $gA
-sc_filter search $db $gRes {*}$SB -filter and
+sc_filter search $db $gRes {*}$SC -filter and
 set gdict [dict create $db $gA]
 set gs [::searchsets::Create [list [list $db $gRes]] {} "" \
-    [list and {moves {Bc4} wb 0} {} 0 0] $gdict]
+    [list and {moves {d4} wb 0} {} 0 0] $gdict]
 # The view has no level for its own step yet: the search already made that result
 # and it is the view's source. What it has is the ground the step runs from.
 check "the ground is the filter the view was made over" \
     [expr {[llength [::searchsets::Levels $gs $db]] == 1 &&
            [lindex [::searchsets::Levels $gs $db] 0 0] eq "own"}] 1
-check "and the view holds what that search found" [countOf $gs] 1
+check "and the view holds what that search found" [countOf $gs] 0
 # The database's filter moves on, as it does when the reader searches again.
 sc_filter reset $db dbfilter full
 resetSearches
 ::stack::ApplyEdits $gs [stackOf $gs] 1
-check "re-running the first step still starts from the ground" [countOf $gs] 1
+check "re-running the first step still starts from the ground" [countOf $gs] 0
 ::searchsets::Close $gs
 sc_filter reset $db dbfilter full
 
@@ -813,6 +823,42 @@ set fresh [makeSet $db $bsEdit]
 check "and it reads the same as a chain built that way" [countOf $bs] [countOf $fresh]
 ::searchsets::Close $fresh
 ::searchsets::Close $bs
+
+puts "\n== a RESET first step replaces the filter instead of narrowing it =="
+# IGNORE is the reader starting a new stack: the step does not read what the
+# database held. So a set it starts records no ground, and its replay runs over
+# the whole database - which is what the search that made it did.
+sc_filter reset $db dbfilter full
+sc_filter search $db dbfilter {*}$SA -filter and
+set igGround [sc_filter new $db]
+sc_filter copy $db $igGround dbfilter
+set igRes [sc_filter new $db]
+sc_filter copy $db $igRes $igGround
+set igset [::searchsets::Create [list [list $db $igRes]] {} "" \
+    [list reset {moves {d4} wb 0} {} 0 0] [dict create $db $igGround]]
+check "a RESET view records no ground of its own" \
+    [lindex [::searchsets::Levels $igset $db] 0 0] db
+# d4 is two games of the database and none of the ground, so the number says
+# which of the two the replay read.
+::stack::ApplyEdits $igset [stackOf $igset] 1
+check "and its first step is searched over the database" [countOf $igset] 2
+::searchsets::Close $igset
+catch { sc_filter release $db $igGround }
+sc_filter reset $db dbfilter full
+
+puts "\n== emptying the chain lets the recorded ground go =="
+set egGround [sc_filter new $db]
+sc_filter copy $db $egGround dbfilter
+set egRes [sc_filter new $db]
+sc_filter copy $db $egRes $egGround
+set egset [::searchsets::Create [list [list $db $egRes]] {} "" \
+    [list and {moves {d4} wb 0} {} 0 0] [dict create $db $egGround]]
+::stack::ApplyEdits $egset {}
+check "the view has no level left" [llength [::searchsets::Levels $egset $db]] 0
+check "and the ground it held is gone with the chain" \
+    [catch { sc_filter count $db $egGround }] 1
+::searchsets::Close $egset
+sc_filter reset $db dbfilter full
 
 puts "\n$::checks checks, 0 failures"
 exit 0

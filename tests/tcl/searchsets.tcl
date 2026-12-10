@@ -64,7 +64,11 @@ proc sc_filter {sub args} {
             lassign $args base
             incr ::nextFilter
             set id "f$::nextFilter"
-            dict set ::filters $id 42
+            # A count that says which database and which filter it came from:
+            # one number for every filter would let a count be stored under the
+            # wrong database and still read back as the expected value.
+            lassign $args base
+            dict set ::filters $id [expr {100 * $base + $::nextFilter}]
             return $id
         }
         release {
@@ -97,7 +101,8 @@ set b [sc_filter new 2]
 set id [::searchsets::Create [list [list 1 $a] [list 2 $b]] {/db/one.si5 /db/two.si5}]
 checkEq "the set is listed" [::searchsets::List] set1
 checkEq "it knows its databases" [::searchsets::Bases $id] {1 2}
-checkEq "and how many games it holds" [::searchsets::Games $id] 84
+checkEq "and how many games it holds" [::searchsets::Games $id] \
+    [expr {[sc_filter count 1 $a] + [sc_filter count 2 $b]}]
 checkEq "and it names the selection it came from" [::searchsets::Summary $id] "2 databases"
 checkEq "the id carries its place in the session" [::searchsets::Number $id] 1
 checkEq "creating a set tells the windows that list them" $::notifyCount 1
@@ -347,18 +352,22 @@ check "the parent's level filter is untouched" \
     [expr {[lsearch -exact $::released [list 1 f61]] < 0}] 1
 
 puts "\n== a count belongs to a database, not to the slot it was read in =="
+set mf1 [sc_filter new 1]
+set mf2 [sc_filter new 2]
 set m1 [::searchsets::Create \
-    [list [list 1 [sc_filter new 1]] [list 2 [sc_filter new 2]]] \
-    {/db/one.si5 /db/two.si5}]
+    [list [list 1 $mf1] [list 2 $mf2]] {/db/one.si5 /db/two.si5}]
 # The count is read when the set is made, so a view that has only just opened
 # shows its number instead of counting on the first redraw.
 checkEq "a new set has its count from the start" \
-    [::searchsets::Count $m1 2] 42
+    [::searchsets::Count $m1 2] [sc_filter count 2 $mf2]
+check "and each database has its own number" \
+    [expr {[::searchsets::Count $m1 1] != [::searchsets::Count $m1 2]}] 1
 ::searchsets::PruneSource $m1 2 0
 checkEq "the database that left took its count with it" [::searchsets::Count $m1 2] ""
-::searchsets::AddSource $m1 2 [sc_filter new 2]
+set mf3 [sc_filter new 2]
+::searchsets::AddSource $m1 2 $mf3
 checkEq "and a database that joins is counted where it joins" \
-    [::searchsets::Count $m1 2] 42
+    [::searchsets::Count $m1 2] [sc_filter count 2 $mf3]
 ::searchsets::Close $m1
 
 puts "\n$::checks checks, $::fails failures"
