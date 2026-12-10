@@ -969,6 +969,16 @@ checkEq "the deepest record is the deep one" \
     [lindex [::stored_eval::find $findKey] 0] 30
 checkEq "and the deepest record with two lines is the other" \
     [lindex [::stored_eval::find $findKey 2] 0] 12
+# A caller that may only use one kind of record asks for it, or the deepest record
+# of the other kind wins and is then thrown away - taking a usable one with it.
+::stored_eval::clearAll
+::stored_eval::store 1 $findKey 30 engine {{1 24 cp e7e5} {2 18 cp c7c5}}
+::stored_eval::store 2 $findKey 25 lichess {{1 22 cp e7e5} {2 16 cp c7c5}}
+checkEq "the deepest record of any kind is the engine's" \
+    [lindex [::stored_eval::find $findKey] 0] 30
+checkEq "the cloud answer is the lichess one" \
+    [lindex [::stored_eval::find $findKey 0 lichess] 0] 25
+::stored_eval::clearAll
 ::stored_eval::clearAll
 
 # A reply with a hole in it is not a shorter reply: the lines are numbered, and

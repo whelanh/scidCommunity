@@ -67,7 +67,7 @@ proc ::stored_eval::store {id fenKey depth source pvlines} {
 # does. The store is per engine, but the question "has Lichess already answered
 # this position" is not: a review should not re-ask what the engine window has
 # asked, whichever engine asked it.
-proc ::stored_eval::find {fenKey {minLines 0}} {
+proc ::stored_eval::find {fenKey {minLines 0} {source ""}} {
     variable db
     if {$fenKey eq ""} { return "" }
     set best ""
@@ -84,6 +84,10 @@ proc ::stored_eval::find {fenKey {minLines 0}} {
         # record and the deepest record that can answer the question are not the
         # same one, and taking the first and then rejecting it hid the second.
         if {$minLines > 0 && [llength [lindex $entry 2]] < $minLines} { continue }
+        # A caller that may only use one kind of record asks for it here. Filtering
+        # after the fact let a deep record of the other kind win and then be thrown
+        # away, taking a usable one with it.
+        if {$source ne "" && [lindex $entry 1] ne $source} { continue }
         if {$depth > $bestDepth} {
             set bestDepth $depth
             set best $entry

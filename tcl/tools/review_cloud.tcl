@@ -295,7 +295,7 @@ proc ::reviewcloud::fromStored {stored fen} {
 proc ::reviewcloud::held {fen {mpv 0}} {
     if {[llength [info commands ::stored_eval::find]] == 0} { return "" }
     set stored ""
-    catch { set stored [::stored_eval::find [::reviewcloud::key $fen] $mpv] }
+    catch { set stored [::stored_eval::find [::reviewcloud::key $fen] $mpv lichess] }
     if {$stored eq ""} { return "" }
     # The store holds two kinds of record: what this endpoint answered, and what
     # the engine window searched itself. Only the first is the cloud's answer.
