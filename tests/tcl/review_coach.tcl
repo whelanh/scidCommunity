@@ -1136,10 +1136,14 @@ puts "\nthe batch asks again for what it did not answer"
 # of its own; a phase answer holding them is the summary in the wrong place.
 check "a summary answer carries its three lines" \
     [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French"]
+# Both of these are long enough to clear the word floor, so what refuses them is
+# the label rule itself and not the floor: remove that rule and these two go red.
 check "and one without SUMMARY: is not the answer that was asked for" \
-    [expr {![::reviewcoach::answerFits summary "LEVEL: b\nOPENING: c"]}]
+    [expr {![::reviewcoach::answerFits summary \
+        "LEVEL: White played like a club player in this game.\nOPENING: the French Advance"]}]
 check "a phase answer may not be the summary's text" \
-    [expr {![::reviewcoach::answerFits phase "LEVEL: b\nOPENING: c"]}]
+    [expr {![::reviewcoach::answerFits phase \
+        "LEVEL: White played like a club player in this game.\nOPENING: the French Advance"]}]
 check "and a phase answer of its own is fine" \
     [::reviewcoach::answerFits phase "White stood better when it began, and Black levelled the position before the phase ended."]
 check "a move note of two sentences fits" \

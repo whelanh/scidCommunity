@@ -60,7 +60,10 @@ namespace eval ::srv {
     variable status 200
     variable body "Hello"
     variable seen ""
-    variable delayMs 0
+    # Milliseconds to wait before answering, per request path: the delay is read
+    # when this request is answered, and a test that wants a slow answer says so
+    # about that path rather than about whatever is in flight.
+    variable delay
     variable server ""
 }
 
@@ -93,16 +96,20 @@ proc ::srv::onRead {chan buf} {
     }
     fileevent $chan readable {}
     set ::srv::seen [dict create head $head body [string range $body 0 [expr {$length - 1}]]]
-    ::srv::answer $chan
+    ::srv::answer $chan $head
 }
 
-proc ::srv::answer {chan} {
+proc ::srv::answer {chan head} {
     variable status
     variable body
-    variable delayMs
+    variable delay
     set reply "HTTP/1.1 $status X\r\nContent-Type: application/json\r\nContent-Length: [string length $body]\r\nConnection: close\r\n\r\n$body"
-    if {$delayMs > 0} {
-        after $delayMs [list ::srv::send $chan $reply]
+    set path ""
+    regexp {^\S+\s+(\S+)} $head -> path
+    set ms 0
+    if {[info exists delay($path)]} { set ms $delay($path) }
+    if {$ms > 0} {
+        after $ms [list ::srv::send $chan $reply]
     } else {
         ::srv::send $chan $reply
     }
@@ -191,7 +198,7 @@ puts "\n== the thread is not the caller's"
 ::srv::start
 set ::srv::status 200
 set ::srv::body "slow"
-set ::srv::delayMs 400
+set ::srv::delay(/slow) 400
 set ::order {}
 proc firstPosted {status body} { lappend ::order first }
 proc secondPosted {status body} { lappend ::order second }
@@ -199,7 +206,6 @@ sc_httpPost "http://127.0.0.1:$::srv::port/slow" {} {{"n":1}} ::firstPosted
 set before [clock milliseconds]
 check "the call that queues a slow request does not wait for it" \
     [expr {[clock milliseconds] - $before < 300}]
-set ::srv::delayMs 0
 sc_httpPost "http://127.0.0.1:$::srv::port/fast" {} {{"n":2}} ::secondPosted
 set waited 0
 while {[llength $::order] < 2 && $waited < 8000} {
@@ -208,6 +214,11 @@ while {[llength $::order] < 2 && $waited < 8000} {
     incr waited 10
 }
 checkEq "both answers arrive, in the order they were asked" $::order {first second}
+# The slow answer was really slow. With the delay read when the request is
+# answered rather than when it arrives, this case passed without ever waiting,
+# and the "does not wait for it" check above proved nothing.
+check "the slow request took the time the server was told to take" \
+    [expr {$waited >= 300}] $waited
 
 puts "\n== the arguments are checked"
 

@@ -3963,10 +3963,16 @@ unset -nocomplain ::reviewdriver::lineAt
 feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 c7c5}
 checkEq "the pane is given the lines of the position it is searching" \
     [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5}}
+# The window is 200 ms of wall clock, and two feeds this close together are
+# usually inside it - but "usually" is a loaded CI machine failing a correct
+# throttle. The clock is put where the test wants it: the last publish 50 ms ago,
+# which is inside the window whatever the machine is doing.
+set lineToken [lindex [array names ::reviewdriver::job] 0]
+set ::reviewdriver::lineAt($lineToken) [expr {[clock milliseconds] - 50}]
 feedEvent InfoPV {2 20 22 900 300 0 0 120 90 cp 0 e7e6}
 checkEq "a second Info inside the window does not repaint the pane" \
     [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5}}
-unset -nocomplain ::reviewdriver::lineAt
+set ::reviewdriver::lineAt($lineToken) [expr {[clock milliseconds] - 300}]
 feedEvent InfoPV {2 20 22 900 300 0 0 120 90 cp 0 e7e6}
 checkEq "and the next window carries both of the engine's lines" \
     [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5} {2 20 90 cp e7e6}}

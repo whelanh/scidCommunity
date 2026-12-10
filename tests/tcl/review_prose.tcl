@@ -322,12 +322,19 @@ checkEq "surrounding quotes come off" \
     [::reviewprose::clean "\"a note\""] "a note"
 # The cap takes whole sentences, not the middle of a word: an answer over 1200
 # characters keeps everything up to a full stop inside it.
+# Forty sentences of this length come to about 1400 characters after clean trims
+# them, so the cap runs; at the 28-character sentence this fixture used to hold
+# the whole thing fitted under 1200 and nothing was ever cut.
 set long ""
 for {set i 0} {$i < 40} {incr i} {
-    append long "Sentence number [expr {$i + 1}] is here. "
+    append long "Sentence number [expr {$i + 1}] is long enough to fill a line. "
 }
+check "the runaway answer is over the cap before it is cut" \
+    [expr {[string length [string trim $long]] > 1200}]
 set cut [::reviewprose::clean $long]
 check "a runaway answer is cut" [expr {[string length $cut] <= 1200}] $cut
+check "and what is kept ends on a sentence, not mid-word" \
+    [expr {[string index $cut end] eq "."}] $cut
 check "and at a sentence end, not mid-word" \
     [expr {[string length $cut] > 900 && [string index $cut end] eq "."}] $cut
 checkEq "the whole sentences are what is kept" \
