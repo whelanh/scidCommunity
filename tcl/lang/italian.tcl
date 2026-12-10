@@ -2413,6 +2413,7 @@ translate I NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate I ConfirmStripGames {Rimuovere le annotazioni da %d giochi selezionati?}
 
 translate I ConvertNullMove {Converti mosse nulle in commenti}
+translate I ExportNagComments {Scrivi come commenti i simboli che Lichess ignora (mossa migliore, mossa peggiore...)}
 translate I SetupBoard {Scheda di installazione}
 translate I Rotate {Ruotare}
 translate I SwitchColors {Cambia i colori}

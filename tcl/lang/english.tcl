@@ -2477,6 +2477,7 @@ translate E NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate E ConfirmStripGames {Strip annotations from %d selected game(s)?}
 
 translate E ConvertNullMove {Convert null moves to comments}
+translate E ExportNagComments {Write symbols Lichess ignores (better move, worse move...) as comments}
 translate E SetupBoard {Setup Board}
 translate E Rotate {Rotate}
 translate E SwitchColors {Switch colors}

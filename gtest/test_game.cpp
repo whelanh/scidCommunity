@@ -452,6 +452,32 @@ TEST(Test_Game, mainLineUCI_multiple_null_moves) {
 	EXPECT_EQ(expected, result);
 }
 
+// NAGs 141-145 (the ChessBase prefix symbols, which Lichess drops) become a
+// comment after the move only when asked; the other NAGs, 140 and 146
+// included, stay as they are.
+TEST(Test_Game, writePgnNagComments) {
+  std::string_view pgn =
+      "1.e4 $140 $142 {note} e5 $1 $143 2.Nf3 $14 $141 $145 Nc6 $144 $146 *";
+  Game game;
+  PgnParseLog pgnLog;
+  ASSERT_TRUE(pgnParseGame(pgn.data(), pgn.size(), game, pgnLog));
+  auto write = [&](uint32_t style) {
+    game.ResetPgnStyle(PGN_STYLE_COMMENTS | style);
+    auto res = game.WriteToPGN();
+    return std::string(res.first, res.second);
+  };
+  const auto plain = write(0);
+  EXPECT_NE(std::string::npos, plain.find("1.e4 $140 $142 {note} 1...e5 $1 $143"))
+      << plain;
+  const auto text = write(PGN_STYLE_NAG_COMMENTS);
+  EXPECT_NE(std::string::npos,
+            text.find("1.e4 $140 {Better move} {note} 1...e5 $1 {Worse move} "
+                      "2.Nf3 $14 {Aimed against, Editor's remark} "
+                      "Nc6 $146 {Equivalent move}"))
+      << text;
+  EXPECT_EQ(std::string::npos, text.find("$14 $")) << text;
+}
+
 TEST(Test_Game, illegalPGN_Castling) {
   std::string_view pgn = "1.e4 e5 2.Nf3 Nf6 3.Be2 Be7 4.O-O O-O 5.O-O";
   Game game;

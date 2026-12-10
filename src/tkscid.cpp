@@ -501,7 +501,7 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
                            "-comments", "-variations",     "-spaces",
                            "-symbols",  "-indentComments", "-indentVariations",
                            "-column",   "-noMarkCodes",    "-convertNullMoves",
-                           "-diagrams", "-eol", nullptr};
+                           "-diagrams", "-eol", "-nagComments", nullptr};
   enum {
     OPT_APPEND,
     OPT_STARTTEXT,
@@ -516,7 +516,8 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_NOMARKS,
     OPT_CONVERTNULL,
     OPT_DIAGRAMS,
-    OPT_EOL
+    OPT_EOL,
+    OPT_NAGCOMMENTS
   };
 
   if (argc < 5) {
@@ -625,6 +626,12 @@ int sc_base_export(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     case OPT_CONVERTNULL:
       if (flag) {
         pgnStyle |= PGN_STYLE_NO_NULL_MOVES;
+      }
+      break;
+
+    case OPT_NAGCOMMENTS:
+      if (flag) {
+        pgnStyle |= PGN_STYLE_NAG_COMMENTS;
       }
       break;
 
@@ -4116,13 +4123,15 @@ int sc_game_novelty(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //      marked with the D symbol. Plain PGN writes an ASCII board inside a
 //      comment; HTML always draws its own board. Both spellings are accepted
 //      and set the same style. Default=0.
+//      -nagComments (0|1): plain PGN writes NAGs 141-145 (ChessBase prefix
+//      symbols that Lichess drops) as a comment after the move. Default=0.
 int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   static const char *options[] = {
       "-column",  "-comments",    "-base",           "-gameNumber",
       "-format",  "-shortHeader", "-indentComments", "-indentVariations",
       "-symbols", "-tags",        "-variations",     "-width",
       "-space",   "-markCodes",   "-unicode",        "-showDiagram",
-      "-diagrams", "-english", nullptr};
+      "-diagrams", "-english", "-nagComments", nullptr};
   enum {
     OPT_COLUMN,
     OPT_COMMENTS,
@@ -4142,6 +4151,7 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_SHOWDIAGRAM,
     OPT_DIAGRAMS,
     OPT_ENGLISH,
+    OPT_NAGCOMMENTS,
   };
 
   const scidBaseT *base = db;
@@ -4256,6 +4266,9 @@ int sc_game_pgn(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
       case OPT_DIAGRAMS:
         // Plain-PGN spelling of -showDiagram; both set PGN_STYLE_DIAGRAM.
         bitmask = PGN_STYLE_DIAGRAM;
+        break;
+      case OPT_NAGCOMMENTS:
+        bitmask = PGN_STYLE_NAG_COMMENTS;
         break;
       default: // unreachable!
         return errorResult(ti, "Invalid option.");

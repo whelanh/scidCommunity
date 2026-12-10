@@ -136,6 +136,7 @@ enum gameFormatT {
 #define PGN_STYLE_NO_NULL_MOVES 2048 // Convert null moves to comments.
 #define PGN_STYLE_UNICODE 4096       // Use U+2654..U+2659 for figurine
 #define PGN_STYLE_DIAGRAM 8192       // Show board diagram
+#define PGN_STYLE_NAG_COMMENTS 16384 // NAGs 141-145 as comments (plain).
 
 // PGN line-ending preference: the values of the -eol export option, which the
 // Tcl side stores as "native", "crlf" or "lf".
