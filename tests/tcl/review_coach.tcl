@@ -993,6 +993,8 @@ set ::reviewcoach::game 7
 ::reviewcoach::finish {} {} [list [dict create kind moment key 5 prompt p]] "" \
     [dict create "moment 5 p" "the knight left the pawn on e5 undefended and the bishop took it"] {} 1
 check "a cancelled run reports what it kept" [expr {[llength $::boxes] == 1}]
+check "in a sentence naming both counts" \
+    [expr {[string first "1 of 1" [lindex [lindex $::boxes 0] end]] >= 0}] $::boxes
 
 # The shape rule holds on every path, not only in the batch: an answer that is
 # the right subject and the wrong size is missing prose, not prose.
@@ -1002,8 +1004,6 @@ set ::boxes {}
 checkEq "a four-word phase answer is not placed" [llength $::boxes] 1
 check "and it is counted as missing, not as written" \
     [expr {[string first "1 of 1" [lindex $::boxes 0]] >= 0}] [lindex $::boxes 0]
-check "in a sentence naming both counts" \
-    [expr {[string first "1 of 1" [lindex [lindex $::boxes 0] end]] >= 0}] $::boxes
 set ::boxes {}
 set ::reviewcoach::game 99
 ::reviewcoach::finish {} {} {} "" {} {} 0
@@ -1201,6 +1201,21 @@ checkEq "nothing is reported as failed while the re-ask is open" [llength $::box
     "The opening stayed level: Black never converted the pawn, and White met every idea without a slip."] {} 0
 checkEq "both answers are placed, the batch's and the re-ask's" [dict size $::placed] 2
 checkEq "and the run reports no failure" [llength $::boxes] 0
+
+# A reply cut at its budget was cut in its last answer only. The answers before
+# it were finished, and one that happens to end without a full stop is still
+# whole: trimming it to its last full stop threw it away and asked again.
+set ::placed {}
+set ::proseRun {}
+set ::auto_comment::cutOff 1
+::reviewcoach::start {} {} ""
+{*}[lindex $::batchReq 2] "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1\n\[phase opening\]: The phase began level and ended with Black ahead, and White never recovered the pawn after the knight left e5. Then White tried to"
+set ::auto_comment::cutOff 0
+check "a finished answer before the cut is kept whole" \
+    [dict exists $::placed [list moment 5 "question five"]] $::placed
+check "and the answer that was cut loses its unfinished sentence" \
+    [expr {[dict exists $::placed [list phase opening "question opening"]] \
+        && [string first "Then White" [dict get $::placed [list phase opening "question opening"]]] < 0}] $::placed
 
 # A request that failed outright leaves every question unanswered, and the run
 # says so: one request failing used to be reported as "1 of 2 answers failed",

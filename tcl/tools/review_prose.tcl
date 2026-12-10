@@ -53,7 +53,7 @@ proc ::reviewprose::clean {text} {
     # put a page into the scoresheet, but a sentence cut in the middle of a
     # word reads as a bug in the review, so the cap takes whole sentences.
     if {[string length $text] > 1200} {
-        set text [wholeSentences [string range $text 0 1200]]
+        set text [wholeSentences [string range $text 0 1199]]
     }
     return $text
 }
@@ -239,7 +239,8 @@ proc ::reviewprose::itemId {item} {
 }
 
 # ::reviewprose::parseBatch
-#   The answers in a batch reply, as a dict {kind key} -> text. A line whose id is
+#   The answers in a batch reply, as a dict keyed by each question's label
+#   (::reviewprose::itemId) -> text. A line whose id is
 #   not one of the questions is dropped: an answer cannot be placed on a move it
 #   was not asked about. Text that arrives without a whole sentence is kept as it
 #   is - the writer has the final say on what a comment looks like, and a batch

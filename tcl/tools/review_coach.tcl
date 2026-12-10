@@ -1522,6 +1522,14 @@ proc ::reviewcoach::batchReply {p moves prompts cb text} {
     set answers [::reviewprose::parseBatch $text $prompts]
     set results [dict create]
     set missing {}
+    # Only the answer the model was still writing when the reply was cut can end
+    # mid-sentence: the last one that came back. The answers before it were
+    # finished, and an OPENING line with no full stop is a whole answer.
+    set lastId ""
+    foreach item $prompts {
+        set id [::reviewprose::itemId $item]
+        if {[dict exists $answers $id] && [dict get $answers $id] ne ""} { set lastId $id }
+    }
     foreach item $prompts {
         set id [::reviewprose::itemId $item]
         set k [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
@@ -1533,7 +1541,9 @@ proc ::reviewcoach::batchReply {p moves prompts cb text} {
         # model was still writing, as the queue's answers do.
         if {$txt ne ""} {
             set txt [::reviewprose::clean $txt]
-            if {[::reviewprose::wasCut]} { set txt [::reviewprose::wholeSentences $txt] }
+            if {$id eq $lastId && [::reviewprose::wasCut]} {
+                set txt [::reviewprose::wholeSentences $txt]
+            }
         }
         if {$txt ne "" && [::reviewcoach::answerFits [dict get $item kind] $txt]} {
             dict set results $k $txt

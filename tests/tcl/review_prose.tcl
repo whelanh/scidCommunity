@@ -337,6 +337,10 @@ check "and what is kept ends on a sentence, not mid-word" \
     [expr {[string index $cut end] eq "."}] $cut
 check "and at a sentence end, not mid-word" \
     [expr {[string length $cut] > 900 && [string index $cut end] eq "."}] $cut
+# The cap is 1200 characters even when the character just past it is a full stop.
+set edge "[string repeat {abcdefghi } 120]."
+check "a full stop just past the cap does not stretch it" \
+    [expr {[string length [::reviewprose::clean $edge]] <= 1200}] [string length [::reviewprose::clean $edge]]
 checkEq "the whole sentences are what is kept" \
     [::reviewprose::wholeSentences "One. Two. Three was still bei"] "One. Two."
 checkEq "a Chinese reply cut mid-sentence keeps its whole sentences" \
