@@ -212,8 +212,14 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}
         }
     }
 
+    # The head this chain was created with. A view made by an OR search shows what
+    # that search found - the union with the set's content - and replaying it has
+    # to show the same thing. The head's operator is not shown on the line, so the
+    # view keeps the operator it was made with: any edit that changes the head, or
+    # a step moved into its place, is a head the reader made, and those join with
+    # AND whatever operator they carry.
     dict set sets $id [dict create sources $sources paths $paths parent $parent \
-        step $step stack $stack levels $levels ids $ids \
+        step $step stack $stack levels $levels ids $ids head [lindex $stack 0] \
         created [clock seconds]]
     # The number of games each source holds is read here, with the filters, so a
     # view that has just opened has its number instead of counting on first draw.
@@ -380,6 +386,23 @@ proc ::searchsets::Recount {id} {
     }
     dict set sets $id counts $counts
     return 1
+}
+
+# ::searchsets::HeadOp id stack
+#   The operator the first step of `stack` is joined with. The head the view was
+#   created with keeps the operator the search that made it used; a head the
+#   reader made - an edit, a move - joins with AND, because the head has no
+#   operator to show and AND is what a first step means.
+proc ::searchsets::HeadOp {id stack} {
+    variable sets
+    if {![dict exists $sets $id]} { return "and" }
+    set rec [dict get $sets $id]
+    if {![llength $stack]} { return "and" }
+    if {[dict exists $rec head] && [dict get $rec head] eq [lindex $stack 0]} {
+        set op [::stack::Op [lindex $stack 0]]
+        if {$op eq "or" || $op eq "reset"} { return $op }
+    }
+    return "and"
 }
 
 # ::searchsets::Count id base

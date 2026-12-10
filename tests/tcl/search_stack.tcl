@@ -918,5 +918,34 @@ check "the nested chain is game 3 alone" [countOf $nb] 1
 check "walking back up gives the whole chain's result again" [countOf $nb] 1
 ::searchsets::Close $nb
 
+puts "\n== a view an OR search made replays to what it showed =="
+# The head has no operator to show, but the view remembers the one it was made
+# with: an OR search's view showed the union with the set's content, and neither an
+# edit of its first step nor a database added later may turn that into AND without
+# the reader seeing it.
+sc_filter reset $db dbfilter full
+sc_filter search $db dbfilter {*}$SA -filter and
+set orGround [sc_filter new $db]
+sc_filter copy $db $orGround dbfilter
+set orRes [sc_filter new $db]
+sc_filter copy $db $orRes $orGround
+sc_filter search $db $orRes {*}$SC -filter or
+set orSet [::searchsets::Create [list [list $db $orRes]] {} "" \
+    [list or {moves {d4} wb 0} {} 0 0] [dict create $db $orGround]]
+set orBefore [countOf $orSet]
+check "the OR search's view shows the union" [expr {$orBefore > 0}] 1
+check "and it is more than the ground" \
+    [expr {$orBefore > [sc_filter count $db $orGround]}] 1
+resetSearches
+::stack::ApplyEdits $orSet [stackOf $orSet] 1
+check "a replay of its first step shows the same games" [countOf $orSet] $orBefore
+# A head the reader made is AND: the same step in a chain built by hand takes the
+# intersection, whatever operator its row carries.
+set andSet [makeSet $db [list [stepNode "" $SC]]]
+check "a chain built by hand joins its head with AND" [countOf $andSet] 2
+::searchsets::Close $andSet
+::searchsets::Close $orSet
+sc_filter reset $db dbfilter full
+
 puts "\n$::checks checks, 0 failures"
 exit 0
