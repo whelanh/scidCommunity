@@ -935,7 +935,8 @@ sc_filter search $db $orRes {*}$SC -filter or
 set orSet [::searchsets::Create [list [list $db $orRes]] {} "" \
     [list or {moves {d4} wb 0} {} 0 0] [dict create $db $orGround]]
 set orBefore [countOf $orSet]
-check "the OR search's view shows the union" [expr {$orBefore > 0}] 1
+# e4's three games plus d4's two: the union, counted, not merely non-empty.
+check "the OR search's view shows the union" $orBefore 5
 check "and it is more than the ground" \
     [expr {$orBefore > [sc_filter count $db $orGround]}] 1
 resetSearches
