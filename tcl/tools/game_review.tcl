@@ -1668,11 +1668,12 @@ proc ::review::annotatorRecord {engine {coach 0} {limits ""}} {
 # a game reviewed at depth 18 and then at depth 22 must not claim two annotators.
 proc ::review::annotatorName {text} {
     set name [string trim [lindex [split $text ";"] 0]]
-    set at [string first " (" $name]
-    if {$at > 0} {
-        set name [string trim [string range $name 0 [expr {$at - 1}]]]
-    }
-    return $name
+    # Only the record's own limits suffix comes off - "(depth 22)", "(depth 22 ·
+    # movetime 5000 ms)" - because a preset may carry parentheses of its own:
+    # "Stockfish 16 (NNUE)" cut at the first " (" collapsed two presets into one
+    # annotator, and the second review replaced the first one's entry.
+    regsub {\s*\(depth\s+\d+(\s*·\s*movetime\s+\d+\s*ms)?\)$} $name "" name
+    return [string trim $name]
 }
 
 # Append to the game's Annotator tag, keeping whatever is there. Unlike the

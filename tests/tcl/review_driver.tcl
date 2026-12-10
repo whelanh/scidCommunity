@@ -2544,6 +2544,10 @@ checkEq "the limits are not part of the name" \
 checkEq "and neither is the model" \
     [::review::annotatorName {Stockfish 16 (depth 22); Google Gemini g}] \
     {Stockfish 16}
+# A preset may carry parentheses of its own: only the record's own limits suffix
+# comes off, or "Stockfish 16 (NNUE)" and "Stockfish 16 (Pure)" are one annotator.
+checkEq "a preset's own parentheses stay in its name" \
+    [::review::annotatorName {Stockfish 16 (NNUE)}] {Stockfish 16 (NNUE)}
 
 set ::fakeExtra {Annotator "Stockfish 16 (depth 18)"}
 ::review::appendAnnotator {Stockfish 16 (depth 22)}
