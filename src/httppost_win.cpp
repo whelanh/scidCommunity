@@ -172,9 +172,12 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
       // into a bodyless GET. The hop is handed back instead, so that
       // httppost::httpPostFollow applies the one redirect rule all three
       // transports share.
+      // A WinHTTP that refuses the option would follow on its own with the key:
+      // then nothing is sent at all.
       DWORD redirectPolicy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
-      WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY, &redirectPolicy,
-                       sizeof redirectPolicy);
+      const bool policySet =
+          WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY,
+                           &redirectPolicy, sizeof redirectPolicy) != FALSE;
       // Widening one byte at a time turns every UTF-8 character above ASCII into
       // two of the wrong ones: a header carries a key, a model name and, in a
       // non-English window, the prompt's own encoding.
@@ -189,7 +192,8 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
           wideHeaders.empty() ? 0 : static_cast<DWORD>(-1L);
       LPVOID payload =
           body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char *>(body.data());
-      if (WinHttpSendRequest(request, headerBlock, headerLength, payload,
+      if (policySet &&
+          WinHttpSendRequest(request, headerBlock, headerLength, payload,
                              static_cast<DWORD>(body.size()),
                              static_cast<DWORD>(body.size()), 0) &&
           WinHttpReceiveResponse(request, nullptr)) {
@@ -206,7 +210,15 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             location = headerValue(request, WINHTTP_QUERY_LOCATION);
           }
           bool failed = false;
+          // The receive timeout is per read, not for the body: a server that
+          // trickles bytes would hold the worker past the caller's ceiling.
+          const auto deadline = std::chrono::steady_clock::now() +
+                                std::chrono::milliseconds(timeoutMs);
           for (;;) {
+            if (std::chrono::steady_clock::now() > deadline) {
+              failed = true;
+              break;
+            }
             DWORD available = 0;
             if (!WinHttpQueryDataAvailable(request, &available)) {
               failed = true;

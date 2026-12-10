@@ -1960,8 +1960,11 @@ proc ::auto_comment::deepseekSpec {prompt {timeout 180}} {
     if {[catch {set tmpfile [::auto_comment::writeRequestFile $body req]} err]} {
         return [dict create error "ERROR: cannot write the request: $err"]
     }
+    # The key file is for the curl fallback only, as in chatSpec: the native
+    # transport sends the header from memory, and the key need not sit on disk
+    # for the length of the request.
     set authfile ""
-    if {[catch {set authfile [::auto_comment::writeCurlConfig \
+    if {[llength [info commands sc_httpPost]] == 0 && [catch {set authfile [::auto_comment::writeCurlConfig \
             "Authorization: Bearer $::auto_comment::deepseekApiKey"]} err]} {
         catch {file delete -force $tmpfile}
         return [dict create error "ERROR: cannot write the request: $err"]

@@ -164,7 +164,7 @@ httppost::Hop pipeOnce(const std::string &url,
     return hop;
   }
   cmd += " --config " + shellQuote(configFile);
-  // The status, and where the answer said to go next: %%{redirect_url} is curl's
+  // The status, and where the answer said to go next: %{redirect_url} is curl's
   // own resolution of the Location, and empty when there was none.
   cmd += " -o " + shellQuote(replyFile) + " -w '%{http_code} %{redirect_url}'";
   cmd += " --data-binary @" + shellQuote(requestFile);

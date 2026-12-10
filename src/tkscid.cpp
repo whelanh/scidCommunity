@@ -10933,8 +10933,9 @@ int sc_book_obrmoves(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //
 //    <group> names a stream of requests whose answers may replace one another:
 //    the worker keeps one pending request per group, and a newer request in the
-//    same group drops the older one still in flight (that is how the eval pane
-//    follows the board without queueing every position it passed through). A
+//    same group drops the older one still queued; one already being fetched
+//    still answers. That is how the eval pane follows the board without
+//    queueing every position it passed through. A
 //    caller that must not be dropped by another surface's request passes a group
 //    of its own - the review's pre-pass uses "review". With no group, every
 //    request shares the default one.
@@ -11424,11 +11425,26 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     }
     httpPostStarted = true;
   }
+  // The body leaves the process, so it goes out as external UTF-8, through the
+  // same encoder the curl path's request file is written with: Tcl 8.6 keeps a
+  // character outside the BMP (an emoji in a game comment) in its internal form,
+  // which is not valid UTF-8 and is refused by a JSON endpoint.
+  std::string body;
+  {
+    Tcl_Encoding utf8 = Tcl_GetEncoding(nullptr, "utf-8");
+    Tcl_DString external;
+    Tcl_UtfToExternalDString(utf8, argv[3], -1, &external);
+    body.assign(Tcl_DStringValue(&external), Tcl_DStringLength(&external));
+    Tcl_DStringFree(&external);
+    if (utf8 != nullptr) {
+      Tcl_FreeEncoding(utf8);
+    }
+  }
   {
     std::lock_guard<std::mutex> lock(httpPostMutex);
     httpPostQueue.push_back(HttpPostJob{std::string(argv[1]),
                                         std::move(headers),
-                                        std::string(argv[3]),
+                                        std::move(body),
                                         timeout,
                                         std::string(argv[4])});
   }
