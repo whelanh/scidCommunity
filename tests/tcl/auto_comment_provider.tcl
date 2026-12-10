@@ -167,6 +167,17 @@ rename sc_httpPost ""
 set curlSpec [::auto_comment::chatSpec "hi" 50]
 check "a curl request does write one" \
     [expr {[dict get $curlSpec authfile] ne ""}] [dict get $curlSpec authfile]
+# The blocking path always runs curl, whatever the build has, so it asks for the
+# file explicitly: gating on the build left it without a key and the endpoint
+# answered 401.
+proc sc_httpPost {args} { return "" }
+set blockingSpec [::auto_comment::chatSpec "hi" 50 180 1]
+rename sc_httpPost ""
+check "a blocking curl request writes one in a build with the native command" \
+    [expr {[dict get $blockingSpec authfile] ne ""}] [dict get $blockingSpec authfile]
+foreach f {authfile tmpfile replyfile errfile} {
+    catch { file delete -force [dict get $blockingSpec $f] }
+}
 catch { file delete -force [dict get $curlSpec authfile] }
 catch { file delete -force [dict get $curlSpec tmpfile] }
 catch { file delete -force [dict get $curlSpec replyfile] }

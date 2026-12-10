@@ -647,7 +647,7 @@ proc ::auto_comment::post303Flag {} {
 #   The request one generic chat call needs: the curl argv, the three files and
 #   the auth file. Shared by the blocking and the asynchronous transports so the
 #   two cannot drift in their endpoints, headers or redirect rules.
-proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout 180}} {
+proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout 180} {needCurl -1}} {
     set reason [::auto_comment::providerReady]
     if {$reason ne ""} { return [dict create error "ERROR: $reason"] }
     # Only the OpenAI-compatible channel sends a user key to a user-typed URL.
@@ -713,9 +713,13 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout 180}} {
     if {$auth ne ""} {
         # Only the curl run needs this file. The native transport sends the header
         # from memory, so writing the key to disk for it would be a secret on the
-        # disk for nothing - and the comment above says the native path writes no
-        # config file, which was not true while this ran unconditionally.
-        if {[llength [info commands sc_httpPost]] == 0} {
+        # disk for nothing. `needCurl` says which will send it: -1 asks the build,
+        # and the blocking path answers 1 because it always runs curl.
+        set wantsCurl $needCurl
+        if {$wantsCurl < 0} {
+            set wantsCurl [expr {[llength [info commands sc_httpPost]] == 0}]
+        }
+        if {$wantsCurl} {
             if {[catch {set authfile [::auto_comment::writeCurlConfig $auth]} err]} {
                 catch {file delete -force $tmpfile}
                 catch {file delete -force $replyfile}
@@ -746,7 +750,7 @@ proc ::auto_comment::chatCleanup {spec} {
 #   path so Windows (curl.exe) and Unix behave the same. Blocking: see
 #   ::auto_comment::queryAsync for the same request on the event loop.
 proc ::auto_comment::queryChat {prompt {maxTokens 300}} {
-    set spec [::auto_comment::chatSpec $prompt $maxTokens]
+    set spec [::auto_comment::chatSpec $prompt $maxTokens 180 1]
     if {[dict exists $spec error]} { return [dict get $spec error] }
     set args [dict get $spec args]
     set replyfile [dict get $spec replyfile]
@@ -845,7 +849,12 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
             set parser ::auto_comment::deepseekText
         }
         default {
-            set spec [::auto_comment::chatSpec $prompt $maxTokens {*}$specTimeout]
+            # The transport decides whether a key file is needed, and it is the
+            # fourth argument: the timeout cannot be skipped, so it is named.
+            set wantsCurl [expr {[llength [info commands sc_httpPost]] == 0}]
+            set spec [::auto_comment::chatSpec $prompt $maxTokens \
+                [expr {[llength $specTimeout] ? [lindex $specTimeout 0] : 180}] \
+                $wantsCurl]
         }
     }
     if {[dict exists $spec error]} {
@@ -903,6 +912,8 @@ proc ::auto_comment::postNative {spec callback parser} {
     } err]} {
         unset ::auto_comment::async($token)
         ::auto_comment::chatCleanup $spec
+        catch { file delete -force [dict get $spec replyfile] }
+        catch { file delete -force [dict get $spec errfile] }
         after 0 [list {*}$callback "ERROR: $err"]
         return ""
     }
@@ -924,7 +935,10 @@ proc ::auto_comment::nativeReply {token status body} {
     # answer, and nothing will ever read them.
     catch { file delete -force [dict get $spec replyfile] }
     catch { file delete -force [dict get $spec errfile] }
-    set auth [expr {[dict get $spec authfile] ne ""}]
+    # Whether the request carried a key, which is what the 401 message is about:
+    # the native path sends it from memory and writes no file, so asking about the
+    # file said "no API key was sent" for a request that sent one.
+    set auth [expr {[::auto_comment::chatAuth] ne ""}]
     # 0 is "nothing answered": the transport's own reason is in the body, and it
     # is the only thing worth reporting - the endpoint never spoke.
     set reason ""
