@@ -1248,6 +1248,7 @@ translate L ReviewVarLines {Variante de scris}
 translate L ReviewVarCp {Marja variantelor (cp)}
 translate L ReviewMoveWait {Așteaptă adâncimea analizei}
 translate L ReviewMovetime {Limită de timp (ms)}
+translate L ReviewCloudAdopted {%s from the cloud}
 translate L ReviewCloudEval {Cloud pre-pass}
 translate L ReviewEstimatedRating {evaluare de performanță (din acest meci)}
 translate L ReviewOpeningMoves {Mișcări de deschidere}
@@ -1268,7 +1269,6 @@ translate L ReviewCoachOpeningLabel {Deschidere}
 translate L ReviewCoachPhase {se mișcă %d-%d - precizie W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate L ReviewReportMarker {Revizuirea jocului}
 translate L ReviewReportSide {%s: precizie %s%%, ACPL %d}
-translate L ReviewReportLabels {%s etichete: %s}
 translate L ReviewReportKeyMoments {Momente cheie: %s}
 translate L ReviewReportPhases {Faze: %s}
 translate L ReviewReportPhase {%s mută %d-%d (%s %.1f / %s %.1f)}

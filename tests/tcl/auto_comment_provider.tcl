@@ -153,21 +153,66 @@ checkEq "openai ready without a key" [::auto_comment::providerReady] {}
 set ::auto_comment::provider bogus
 checkEq "unknown provider is named" [::auto_comment::providerReady] "unknown provider: bogus"
 
+# The key reaches disk only for the curl run that needs a config file. When the
+# native transport is in the build the header is sent from memory, and the spec is
+# built without the file - the comment above ::auto_comment::postNative says so, and
+# it was not true while chatSpec wrote it unconditionally.
+set ::auto_comment::provider ollama
+set ::auto_comment::ollamaKey "k"
+set ::auto_comment::ollamaModel "deepseek-v4.1-flash:1017"
+proc sc_httpPost {args} { return "" }
+set nativeSpec [::auto_comment::chatSpec "hi" 50]
+checkEq "a native request writes no key file" [dict get $nativeSpec authfile] ""
+rename sc_httpPost ""
+set curlSpec [::auto_comment::chatSpec "hi" 50]
+check "a curl request does write one" \
+    [expr {[dict get $curlSpec authfile] ne ""}] [dict get $curlSpec authfile]
+# The blocking path always runs curl, whatever the build has, so it asks for the
+# file explicitly: gating on the build left it without a key and the endpoint
+# answered 401.
+proc sc_httpPost {args} { return "" }
+set blockingSpec [::auto_comment::chatSpec "hi" 50 180 1]
+rename sc_httpPost ""
+check "a blocking curl request writes one in a build with the native command" \
+    [expr {[dict get $blockingSpec authfile] ne ""}] [dict get $blockingSpec authfile]
+foreach f {authfile tmpfile replyfile errfile} {
+    catch { file delete -force [dict get $blockingSpec $f] }
+}
+foreach spec [list $curlSpec $nativeSpec] {
+    foreach f {authfile tmpfile replyfile errfile} {
+        catch { if {[dict get $spec $f] ne ""} { file delete -force [dict get $spec $f] } }
+    }
+}
+
+# A native request that failed with no reason - WinHTTP gives none for a failed
+# send or receive - is a failed request, not a reply for the provider's parser to
+# misread as one it could not parse.
+set ::nativeAnswer ""
+set ::auto_comment::async(probe0) [dict create spec [dict create headers {} \
+    replyfile "" errfile "" tmpfile "" authfile ""] \
+    callback {set ::nativeAnswer} parser {apply {{raw} {return "PARSED:$raw"}}} native 1]
+::auto_comment::nativeReply probe0 0 ""
+check "a status-0 answer with no reason is reported as a failed request" \
+    [string match "ERROR: request failed:*" $::nativeAnswer] $::nativeAnswer
+
+set ::auto_comment::provider none
 checkEq "no provider means no model label" [::auto_comment::activeModelLabel] ""
 set ::auto_comment::provider ollama
 set ::auto_comment::ollamaKey "k"
 set ::auto_comment::ollamaModel "deepseek-v4.1-flash:1017"
-checkEq "the label names the provider and the model" \
-    [::auto_comment::activeModelLabel] {Ollama Cloud (hosted) deepseek-v4.1-flash:1017}
+# The record names the model alone: which provider reached it is an
+# implementation detail, and the Annotator tag reads like a person wrote it.
+checkEq "the label names the model, not the provider" \
+    [::auto_comment::activeModelLabel] {deepseek-v4.1-flash:1017}
 set ::auto_comment::provider local
 set ::auto_comment::localModel "qwen3:8b"
-checkEq "the local label says which Ollama it is" \
-    [::auto_comment::activeModelLabel] {Ollama - local server qwen3:8b}
+checkEq "a local model is named the same way" \
+    [::auto_comment::activeModelLabel] {qwen3:8b}
 set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://api.deepseek.com"
 set ::auto_comment::openaiModel "deepseek-v4-pro"
-checkEq "an OpenAI-compatible label is named the same way" \
-    [::auto_comment::activeModelLabel] {OpenAI-compatible endpoint deepseek-v4-pro}
+checkEq "and an OpenAI-compatible one too" \
+    [::auto_comment::activeModelLabel] {deepseek-v4-pro}
 set ::auto_comment::openaiUrl "http://remote.example"
 set ::auto_comment::openaiKey "k"
 checkEq "a key over cleartext http is not a usable model" \
@@ -649,6 +694,21 @@ checkEq "no status at all is its own case" \
     [::auto_comment::emptyReplyError "" ""] \
     "the endpoint answered nothing (no HTTP status): check the endpoint URL"
 
+# A reply cut at the limit is not always empty: content that stopped mid-way
+# reads like a short answer, so the transport records the fact for the caller
+# that wrote the question (the review's prose queue) instead of guessing from
+# the punctuation.
+check "a reply cut at the limit is recorded as cut" \
+    [::auto_comment::noteCut {{"choices":[{"message":{"content":"White stood better"},"finish_reason":"length"}]}}]
+check "the ollama shape says it too" \
+    [::auto_comment::noteCut {{"message":{"content":"White stood"},"done_reason":"length"}}]
+check "gemini's limit is the same stop" \
+    [::auto_comment::noteCut {{"candidates":[{"content":{"parts":[{"text":"White"}]},"finishReason":"MAX_TOKENS"}]}}]
+check "a whole answer is not a cut" \
+    [expr {![::auto_comment::noteCut {{"choices":[{"message":{"content":"White stood better."},"finish_reason":"stop"}]}}]}]
+check "and the flag follows the last reply" \
+    [expr {$::auto_comment::cutOff == 0}] $::auto_comment::cutOff
+
 checkEq "an unauthorised reply with no key says so" \
     [::auto_comment::replyFailure 401 {{"error":{"message":"Unauthorized"}}} 0] \
     "ERROR: Unauthorized (no API key was sent)"
@@ -941,6 +1001,69 @@ catch {::auto_comment::fetchUrlModels "https://api.deepseek.com" "secret-key"}
 check "the generic model list refuses it too" \
     [expr {[lsearch -exact $::lastArgv --proto-redir] >= 0}] $::lastArgv
 
+
+puts "\n== the native transport: sc_httpPost when the build has it ==\n"
+
+# The C POST runs on a worker thread and starts no process. When it is there the
+# request goes through it, and the description the curl argv is built from is
+# what it is handed - url, headers, body, timeout - so the two transports send
+# one request, not two.
+set ::nativeReq {}
+proc sc_httpPost {url headers body cb {timeout 180}} {
+    set ::nativeReq [list $url $headers $body $cb $timeout]
+    return ""
+}
+set ::savedProvider $::auto_comment::provider
+set ::savedUrl $::auto_comment::openaiUrl
+set ::savedModel $::auto_comment::openaiModel
+set ::savedKey $::auto_comment::openaiKey
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "http://127.0.0.1:11434/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::openaiKey ""
+
+set ::nativeGot ""
+set ::nativeCb {apply {{text} {set ::nativeGot $text}}}
+set token [::auto_comment::queryAsync "hello" 0 $::nativeCb]
+check "the request went to sc_httpPost, not a curl pipe" \
+    [expr {[llength $::nativeReq] == 5 && $token ne ""}] $::nativeReq
+checkEq "with the endpoint's url" [lindex $::nativeReq 0] \
+    "http://127.0.0.1:11434/v1/chat/completions"
+check "with the model the provider configured" \
+    [expr {[string first "glm-5.3" [lindex $::nativeReq 2]] > 0}] [lindex $::nativeReq 2]
+check "with the JSON content type and nothing else unasked" \
+    [expr {[join [lindex $::nativeReq 1] {|}] eq {Content-Type: application/json}}] [lindex $::nativeReq 1]
+checkEq "and the per-answer ceiling by default" [lindex $::nativeReq 4] 180
+
+# The answer lands the way the curl path's did: the body's text for the caller.
+set reply [format {{"choices":[{"message":{"content":"%s"}}]}} "the prose"]
+{*}[lindex $::nativeReq 3] 200 $reply
+checkEq "the model's text reaches the caller" $::nativeGot "the prose"
+
+# A failed request is reported with the endpoint's own message, and a request
+# that never got an answer with the transport's reason: the same words the pipe
+# path produces, because a user should not be able to tell the transports apart.
+set ::nativeGot ""
+::auto_comment::queryAsync "hello" 0 $::nativeCb
+{*}[lindex $::nativeReq 3] 401 [format {{"error":{"message":"%s"}}} "Missing API key."]
+check "a 401 names the endpoint's message" \
+    [expr {[string first "Missing API key." $::nativeGot] >= 0}] $::nativeGot
+set ::nativeGot ""
+::auto_comment::queryAsync "hello" 0 $::nativeCb
+{*}[lindex $::nativeReq 3] 0 "curl: (28) Operation timed out after 180012 milliseconds"
+check "a transport failure reports its reason" \
+    [expr {[string match {ERROR: request failed: curl: (28)*} $::nativeGot]}] $::nativeGot
+
+# The ceiling is the caller's to raise: a whole-game request takes longer than a
+# single answer, and the batch path says so.
+::auto_comment::queryAsync "hello" 0 $::nativeCb 600
+checkEq "a caller's ceiling is the request's" [lindex $::nativeReq 4] 600
+
+rename sc_httpPost {}
+set ::auto_comment::provider $::savedProvider
+set ::auto_comment::openaiUrl $::savedUrl
+set ::auto_comment::openaiModel $::savedModel
+set ::auto_comment::openaiKey $::savedKey
 
 # ------------------------------------------------------------------- cleanup --
 file delete -force $tmproot

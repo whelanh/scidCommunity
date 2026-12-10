@@ -1247,6 +1247,7 @@ translate P ReviewVarLines {Warianty do zapisania}
 translate P ReviewVarCp {Różnica ocen wariantów (cp)}
 translate P ReviewMoveWait {Czekaj na osiągnięcie zadanej głębokości analizy}
 translate P ReviewMovetime {Limit czasu (ms)}
+translate P ReviewCloudAdopted {%s from the cloud}
 translate P ReviewCloudEval {Wstępna analiza w chmurze}
 translate P ReviewEstimatedRating {szacowany ranking na podstawie tej partii}
 translate P ReviewOpeningMoves {Posunięcia w debiucie}
@@ -1267,7 +1268,6 @@ translate P ReviewCoachOpeningLabel {Debiut}
 translate P ReviewCoachPhase {posunięcia %d-%d — dokładność Białych %.1f%%, Czarnych %.1f%%, ACPL Białych %d, Czarnych %d.}
 translate P ReviewReportMarker {Analiza partii}
 translate P ReviewReportSide {%s: dokładność %s%%, ACPL %d}
-translate P ReviewReportLabels {Oceny %s: %s}
 translate P ReviewReportKeyMoments {Kluczowe momenty: %s}
 translate P ReviewReportPhases {Fazy partii: %s}
 translate P ReviewReportPhase {%s, posunięcia %d-%d (%s %.1f / %s %.1f)}

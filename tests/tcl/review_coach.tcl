@@ -47,11 +47,21 @@ proc mv {ply side uci cls before after} {
 }
 
 set m [mv 1 white e2e4 good 20 20]
+# The fixture carries one great move with something to say for itself, and one
+# error that carries the alternative its phase line promises: a phase list that
+# names either kind must say what it is, and no fixture meant to prove that can
+# be made only of quiet moves.
+set bad [mv 9 white e2e4 inaccuracy 20 -40]
+dict set bad best_uci d2d4
+dict set bad best_san d4
 set moves {}
 for {set ply 1} {$ply <= 16} {incr ply} {
+    if {$ply == 9} { lappend moves $bad ; continue }
+    set cls good
+    set uci e2e4
+    if {$ply == 3} { set cls great ; set uci g1f3 }
     lappend moves [mv $ply [expr {$ply % 2 ? "white" : "black"}] \
-        e2e4 [expr {$ply == 9 ? "inaccuracy" : "good"}] 20 \
-        [expr {$ply == 9 ? -40 : 20}]]
+        $uci $cls 20 20]
 }
 
 puts "\nthe move facts"
@@ -69,12 +79,117 @@ check "each fact stays on its own line" \
 
 puts "\nthe game facts"
 
-set gf [::reviewcoach::gameFacts $moves [dict create result 1-0 opening "Test Opening"]]
-foreach want {{result: White won} {opening: Test Opening} {measured level:} {the game turned here} {weakest phase}} {
+set gfgame [dict create result 1-0 opening "Test Opening"]
+set gf [::reviewcoach::gameFacts $moves $gfgame]
+foreach want {{result: White won} {opening: Test Opening} {the level this game's play showed:} {the game turned here} {weakest phase}} {
     check "it carries $want" [expr {[string first $want $gf] >= 0}]
 }
 check "and the moves that changed the result" \
     [expr {[string first "errors by" $gf] >= 0 || [string first "chances offered" $gf] >= 0}]
+# The level named here and the number the report prints are one estimate: the
+# band is read from the report's own `rating`, so a review cannot print "≈2400"
+# and then write "club player" from a different curve.
+set wsum [::reviewreport::sideSummary $moves white]
+set bsum [::reviewreport::sideSummary $moves black]
+set want "the level this game's play showed: White [::reviewcoach::levelBand [dict get $wsum rating]], Black [::reviewcoach::levelBand [dict get $bsum rating]]"
+check "the level band reads the report's rating, not another figure" \
+    [expr {[string first $want $gf] >= 0}] $gf
+# The ladder itself, band by band, on the boundaries: the words a reader sees
+# are drawn from the performance rating, so their edges are part of the
+# contract, not an implementation detail.
+foreach {lo hi word} {
+    1       799     {beginner}
+    800     1199    {improver}
+    1200    1599    {club player}
+    1600    1999    {advanced club player}
+    2000    2199    {expert}
+    2200    2400    {master}
+    2401    2900    {grandmaster}
+} {
+    check "a $lo-$hi performance rating reads \"$word\"" \
+        [expr {[::reviewcoach::levelBand $lo] eq $word \
+            && [::reviewcoach::levelBand $hi] eq $word}] \
+        "[::reviewcoach::levelBand $lo] / [::reviewcoach::levelBand $hi]"
+}
+checkEq "no rating, no words" [::reviewcoach::levelBand 0] ""
+
+# The LEVEL sentence names one thing that would have improved the weaker side's
+# play, and it must come from the facts rather than from the rule's own example:
+# the example was copied verbatim into a game where nothing was hanging.
+# The LEVEL sentence generalises about the weaker side's errors, so the facts
+# have to show more than one: a single "costliest error" fact turned the answer
+# into a recitation of that move, which the scoresheet already annotates.
+check "the game facts list the weaker side's errors" \
+    [expr {[string first "the errors by White" $gf] >= 0}] $gf
+check "each with the opponent's answer, named once in the heading" \
+    [expr {[string first "each with Black's answer:" $gf] >= 0}] $gf
+check "and every listed error carries its answer" \
+    [expr {[string first "answered:" $gf] >= 0}] $gf
+check "and no single error is labelled the costliest" \
+    [expr {[string first "costliest error" $gf] < 0}] $gf
+
+# The list is the weaker side's, and the cap is applied after that side's errors
+# are picked out: a cap taken across both sides let the stronger side's errors
+# fill it and left the weaker side with nothing to generalise about.
+# White holds six errors and Black one. The fixture's errors carry no per-move
+# loss in the side summary, so both sides rate alike and the tie names Black the
+# weaker side: capping before the side is chosen would fill the list with White's
+# six and leave Black nothing, which is the bug this checks.
+set manyMoves {}
+for {set mply 1} {$mply <= 14} {incr mply} {
+    set mm [mv $mply [expr {$mply % 2 ? "white" : "black"}] e2e4 good 20 20]
+    if {$mply % 2 == 1 && $mply <= 11} {
+        dict set mm classification blunder
+        dict set mm eval_after_white 900
+        dict set mm cp_loss 880
+    }
+    if {$mply == 12} {
+        dict set mm classification mistake
+        dict set mm eval_after_white -900
+        dict set mm cp_loss 880
+    }
+    lappend manyMoves $mm
+}
+set manyFacts [::reviewcoach::gameFacts $manyMoves [dict create result 0-1]]
+set weakerWord ""
+regexp {the weaker side: (White|Black)} $manyFacts -> weakerWord
+checkEq "the weaker side is named, and it is the side with one error" $weakerWord Black
+check "and the errors listed are that side's, not the stronger side's six" \
+    [expr {[string first "the errors by $weakerWord" $manyFacts] >= 0}] $manyFacts
+
+# A punishment that finishes the game says so. The summary used to be told only
+# about material, and reported "Black won a pawn" for a game lost to a mate that
+# came three moves earlier.
+puts "\nthe punishment that ends the game"
+
+set mateFen "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2"
+set blunder [dict create ply 3 side white played g2g4 classification blunder \
+    fen_before $mateFen fen_after $::startFen \
+    eval_before_white 20 eval_after_white -9000 \
+    eval_before_cp 20 eval_after_cp -9000 cp_loss 9000 \
+    player_before 20 player_after -9000 best_uci d2d4 best_san d4]
+# The reply after the blunder carries the mate; withPunish copies its line onto
+# the turn as punish_pv, which is what the summary reads.
+set mating [dict create ply 4 side black played d8h4 classification best \
+    fen_before $::startFen fen_after $::startFen \
+    eval_before_white -9000 eval_after_white -9000 \
+    best_pv {d8h4} best_uci d8h4]
+set game [dict create result 0-1 opening "Test"]
+set withP [::reviewcoach::withPunish [list $blunder $mating]]
+set mf [::reviewcoach::summaryFacts $withP [dict create result 0-1]]
+# The line is the engine's, and the fact says so: the opponent may have answered
+# with something else, and the summary must not present a line the game never
+# entered as what happened.
+check "the punishment according to the engine is in the summary facts" \
+    [expr {[string first "the punishment according to the engine runs" $mf] >= 0}] $mf
+check "and no fact calls it the line the game played" \
+    [expr {[string first "the line after the move played" $mf] < 0}] $mf
+# A mate is named only when the engine's own line ends in one: the punishment facts
+# carry no threat of their own, measured off the board.
+check "no punishment fact claims a mate the engine's line does not show" \
+    [expr {[string first "threatens mate" $mf] < 0}] $mf
+check "and the mate it ends in is a fact the summary can state" \
+    [expr {[string first "and it ends in checkmate" $mf] >= 0}] $mf
 
 # The turning point is the error that began the collapse, not the later move
 # that crossed a threshold. The shape is a real game: the queen blunder leaves
@@ -104,6 +219,15 @@ checkEq "the turning move is the blunder that started the collapse" \
     [dict get $turn ply] 33
 checkEq "and it is the loser's move" [dict get $turn side] black
 
+# "the only event was ..." reached a scoresheet: the rule that produced it called
+# a change an event, and the model used the word at the reader.
+check "the phase rules do not call a change an event" \
+    [expr {[string first "one clause per event" [::reviewcoach::phaseRules]] < 0}]
+check "and forbid the word at the reader" \
+    [expr {[string first {do not call a move or a stretch of play an "event"} \
+        [string tolower [::reviewcoach::phaseRules]]] >= 0}] \
+    [::reviewcoach::phaseRules]
+
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \
     [expr {[string first "phase: opening" $pf] >= 0 && [string first "accuracy:" $pf] >= 0}]
@@ -111,22 +235,239 @@ check "and the state at its ends" \
     [expr {[string first "state at the start of this phase:" $pf] >= 0 \
         && [string first "state at the end of this phase:" $pf] >= 0}]
 
+# A phase lists the moves the facts can say something about. The swing rule it
+# used before admitted quiet moves in a level opening and dropped the errors of
+# a phase that was already decided: a phase could name four errors and then say
+# it may name none.
+set notab [::reviewcoach::phaseNotable $moves opening]
+set notabPlies {}
+foreach nm $notab { lappend notabPlies [dict get $nm ply] }
+check "a phase names the error it has a section for" \
+    [expr {[lsearch -exact $notabPlies 9] >= 0}] $notabPlies
+check "and leaves out the quiet move it could only name" \
+    [expr {[lsearch -exact $notabPlies 1] < 0}] $notabPlies
+
+set tab [::reviewcoach::scoreTable $moves]
+check "the moves table says which side a score favours" \
+    [expr {[string first "a plus is White ahead, a minus Black" [lindex $tab 0]] >= 0}] \
+    [lindex $tab 0]
+check "and what the label column is" \
+    [expr {[string first "a label where the move was an error" [lindex $tab 0]] >= 0}] \
+    [lindex $tab 0]
+# A mate is a result, not a percentage: the row says "mate" and carries no win
+# chance. The naming used to sit inside the win-chance branch, which a mate never
+# reaches, so a mating row printed "-".
+set mateRow [mv 3 white e2e4 blunder 20 99900]
+set mateTable [::reviewcoach::scoreTable [list $mateRow]]
+check "a mating row says mate" \
+    [expr {[string first "mate" $mateTable] >= 0}] $mateTable
+check "and prints no percentage for it" \
+    [expr {[string first "%" $mateTable] < 0}] $mateTable
+# The mate threshold is the move labels' own: a tablebase win reported in
+# centipawns is a score, not a forced mate.
+set tbTable [::reviewcoach::scoreTable [list [mv 3 white e2e4 good 20 9165]]]
+check "a tablebase score below the mate encoding is not called mate" \
+    [expr {[string first "mate" [lindex $tbTable 1]] < 0}] $tbTable
+# A ply left out of the collection (no usable score) must not take the White
+# move before it out of the table with it.
+set gapTable [::reviewcoach::scoreTable [list [mv 1 white e2e4 good 20 30] \
+    [mv 3 white d2d4 good 30 40]]]
+check "a White move whose Black reply is missing keeps its row" \
+    [expr {[llength $gapTable] == 3 && [string match "*1. *" [lindex $gapTable 1]] \
+        && [string match "*2. *" [lindex $gapTable 2]]}] $gapTable
+
 puts "\nthe prompts"
 
-set mp [::reviewcoach::movePrompt $m]
-check "the move prompt ends with its facts" \
-    [expr {[string first "FACTS:" $mp] > 0 && [string first $facts $mp] > 0}]
+# One facts document, sent with every question: the prompts end with it, and
+# each question names the section it is about.
+set doc [::reviewcoach::factsDocument $moves $gfgame]
+check "the document is sectioned" \
+    [expr {[string first {[facts game]} $doc] >= 0 && [string first {[facts moves]} $doc] >= 0 \
+        && [string first {[facts phase opening]} $doc] >= 0}]
+# Two moves can share a number: White's 17th and Black's 17th are different
+# moves, and a section headed only "move 17" sends a question to the wrong one.
+set twos {}
+foreach ply {33 34} {
+    lappend twos [mv $ply [expr {$ply % 2 ? "white" : "black"}] e2e4 inaccuracy 20 -300]
+}
+set doc2 [::reviewcoach::factsDocument $twos $gfgame]
+check "a move number two moves share still names the side" \
+    [expr {[string first {[facts error move 17, White]} $doc2] >= 0 \
+        && [string first {[facts error move 17, Black]} $doc2] >= 0}] $doc2
+
+
+# The document is read by a model, end to end, and no check above this line
+# looks at it that way: each one asks whether a fragment is present. Five
+# defects reached a real review that way - a phase that listed four errors and
+# then said it may name none, a pointer reading "(its own section has both
+# lines)", a table whose header explained neither its label column nor the sign
+# of a score, quiet moves listed with nothing to say about them, and an error
+# index whose commas belonged to the labels. So the document is now checked as
+# a document: references resolve, sections agree with each other, and every
+# listed move carries something the reader can use.
+proc docSections {doc} {
+    set out {}
+    foreach line [split $doc "\n"] {
+        if {[regexp {^\[(facts [^]]+)\]$} $line -> nm]} { lappend out $nm }
+    }
+    return $out
+}
+proc docSection {doc name} {
+    set out {}
+    set on 0
+    foreach line [split $doc "\n"] {
+        if {[regexp {^\[(facts [^]]+)\]$} $line -> nm]} {
+            set on [expr {$nm eq $name}]
+            continue
+        }
+        if {$on} { lappend out $line }
+    }
+    return [join $out "\n"]
+}
+
+set secs [docSections $doc]
+check "no two sections share a heading" \
+    [expr {[llength $secs] == [llength [lsort -unique $secs]]}] $secs
+
+# A reference the reader cannot resolve is worse than no reference.
+set dangling {}
+foreach line [split $doc "\n"] {
+    foreach {- ref} [regexp -all -inline {\[(facts [^]]+)\]} $line] {
+        if {[lsearch -exact $secs $ref] < 0} { lappend dangling $ref }
+    }
+}
+check "every section reference resolves to a section" \
+    [expr {![llength $dangling]}] $dangling
+
+# The two things a phase says about its moves must agree.
+foreach nm $secs {
+    if {![string match "facts phase *" $nm]} continue
+    set body [docSection $doc $nm]
+    set errs [regexp -line {^errors in this phase: (.+?) - } $body -> listed]
+    set none [string match "*moves you may name in this phase: none*" $body]
+    check "the $nm section agrees with itself about its moves" \
+        [expr {!($errs && $none)}] $body
+}
+
+# Every move the phase invites the reader to name states its verdict, and
+# carries the evidence that verdict needs: a bad move its severity, the better
+# move and the section holding its lines; a great move its label and what it
+# won. A line with neither - "move 13, White: the queen moves from d1 to h5,
+# and it threatens the pawn on e5" - reads as a bare recital and cannot be told
+# from a move the paragraph is praising, which is exactly how 13.Qh5 (a great
+# move) reached a real review looking like an error nobody had explained.
+proc phaseLineIsComplete {line} {
+    if {[regexp {\((?:inaccuracy|mistake|miss|blunder)\)\. Better was } $line]} {
+        return [regexp {\(see \[facts error [^]]+\]\)$} $line]
+    }
+    if {[regexp {\((?:great|brilliant)\), and it } $line]} {
+        return 1
+    }
+    return 0
+}
+set bare {}
+foreach nm $secs {
+    if {![string match "facts phase *" $nm]} continue
+    set body [docSection $doc $nm]
+    foreach line [split $body "\n"] {
+        if {![string match "  move *" $line]} continue
+        if {![phaseLineIsComplete $line]} { lappend bare $line }
+    }
+}
+check "every move a phase lists states its verdict and the evidence for it" \
+    [expr {![llength $bare]}] $bare
+# ... and the fixture really does put a great move in front of it, so the check
+# is not passing by having nothing to look at.
+set greatLines {}
+foreach nm $secs {
+    if {![string match "facts phase *" $nm]} continue
+    foreach line [split [docSection $doc $nm] "\n"] {
+        if {[string match "  move *(great)*" $line]} { lappend greatLines $line }
+    }
+}
+check "the phase list names a great move, and labels it" \
+    [expr {[llength $greatLines] > 0}] $greatLines
+# A check that has only ever passed proves nothing: the two shapes that shipped
+# must be the shapes it rejects.
+check "a bare recital is not a complete line" \
+    [expr {![phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5, and it threatens the pawn on e5, lets White castle next move"]}]
+check "a great move without its label is not complete" \
+    [expr {![phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5, and it threatens the pawn on e5"]}]
+check "a labelled error without the section it points at is not complete" \
+    [expr {![phaseLineIsComplete "  move 9, Black: the pawn moves from d7 to d6 (blunder). Better was Na5: it threatens the bishop on c4"]}]
+check "and the line this commit writes passes" \
+    [phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5 (great), and it threatens the pawn on e5, threatens mate with 13.Qxf7#"]
+
+# A table the reader has to interpret has to say how to read it.
+set movesBody [docSection $doc "facts moves"]
+set header [lindex [split $movesBody "\n"] 0]
+foreach part {score win chance label White ahead} {
+    check "the moves table explains $part" \
+        [expr {[string first $part $header] >= 0}] $header
+}
+
+set mp [::reviewcoach::movePrompt $m $doc]
+check "the move prompt ends with the facts document" \
+    [expr {[string first "FACTS:" $mp] > 0 && [string first $doc $mp] > 0}]
+check "and names the move's own section" \
+    [expr {[string first "\[facts error move" $mp] > 0}]
 check "and bans the labels it is not" \
     [expr {[string first {"inaccuracy"} $mp] >= 0}]
-set mmp [::reviewcoach::momentPrompt $m]
+set mmp [::reviewcoach::momentPrompt $m $doc]
 check "the moment prompt is the move prompt with facts" \
     [expr {[string first "FACTS:" $mmp] > 0 && [string first "judged a good" $mmp] > 0}]
-set pp [::reviewcoach::phasePrompt opening $pf]
+check "and names the section it is about" \
+    [expr {[string first "\[facts error move" $mmp] > 0}]
+set pp [::reviewcoach::phasePrompt opening $doc]
 check "the phase prompt carries the facts" \
-    [expr {[string first $pf $pp] > 0 && [string first "Never name a piece" $pp] > 0}]
-set sp [::reviewcoach::summaryPrompt $gf]
+    [expr {[string first $doc $pp] > 0 && [string first "Never name a piece" $pp] > 0}]
+check "and names the phase section it is about" \
+    [expr {[string first {[facts phase opening]} $pp] > 0}]
+set sp [::reviewcoach::summaryPrompt $doc]
 check "the summary prompt carries the facts" \
-    [expr {[string first $gf $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
+    [expr {[string first $doc $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
+
+# The rules that could be read two ways are pinned by the wording that replaced
+# them. "Do not describe what a line shows beyond the moves printed in it" banned
+# adding to a line and could be read as an order to recite it, which the phase
+# paragraph is separately forbidden to do.
+check "the ambiguous \"beyond the moves printed\" phrasing is gone" \
+    [expr {[string first "beyond the moves printed" $pp] < 0 \
+        && [string first "beyond the moves printed" $mp] < 0}]
+check "citing a line means its printed moves and nothing added" \
+    [expr {[string first "describe only the moves it prints" $mp] >= 0 \
+        && [string first "Do not say where that line leads" $mp] >= 0}] $mp
+check "the phase rules forbid walking the moves backwards as well as forwards" \
+    [expr {[string first "backward" $pp] >= 0 && [string first "earlier" $pp] >= 0 \
+        && [string first "finally" $pp] >= 0}] $pp
+# A model may put the three labels on one line; the values are still three, and
+# the parse must split on the labels rather than on newlines.
+set oneLine [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9. LEVEL: both played like club players. OPENING: French: Advance"]
+checkEq "the summary parses labels written on one line" \
+    [list [dict get $oneLine level] [dict get $oneLine opening]] \
+    [list "both played like club players." "French: Advance"]
+# A label is split only where a label can be: at the start of a line, or after a
+# sentence end. Splitting on any " opening:" cut a summary sentence that said
+# "the opening: a Sicilian" into a fake OPENING line.
+set midLabel [::reviewcoach::parseSummary \
+    "SUMMARY: he played the opening: a quiet one.\nLEVEL: both club players.\nOPENING: the Italian"]
+checkEq "a colon in the middle of a sentence is not a label" \
+    [dict get $midLabel opening] "the Italian"
+# A Chinese or Japanese sentence end is followed by the next label with no space.
+set cjk [::reviewcoach::parseSummary "SUMMARY: \u767d\u65b9\u8f93\u4e86\u3002 LEVEL: \u90fd\u5f88\u5f3a\u3002OPENING: \u897f\u897f\u91cc"]
+checkEq "a label after a full-width full stop is still a label" \
+    [list [dict get $cjk level] [dict get $cjk opening]] \
+    [list "\u90fd\u5f88\u5f3a\u3002" "\u897f\u897f\u91cc"]
+check "and the sentence that used the word stays whole" \
+    [expr {[string first "opening: a quiet one" [dict get $midLabel summary]] >= 0}] \
+    [dict get $midLabel summary]
+
+check "a summary answer must carry all three labels" \
+    [expr {![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it."]}]
+
+check "the summary question says its three labels are one answer" \
+    [expr {[string first "not separate answers" $sp] >= 0 \
+        && [string first "nothing is written before the first" $sp] >= 0}] $sp
 
 # FACTS-only. The synthetic move carries a deliberately unusual SAN - a
 # disambiguated knight move - and an engine line, so the prompt has something it
@@ -137,8 +478,12 @@ dict set mu best_uci g1f3
 dict set mu best_san "Nbd7"
 dict set mu best_pv {d7d5 e4e5 g8f6}
 set ufacts [::reviewcoach::moveFacts $mu]
-set up [::reviewcoach::movePrompt $mu]
-set uinstr [string map [list $ufacts ""] $up]
+set up [::reviewcoach::movePrompt $mu $ufacts]
+# The one line that names the move is the pointer to its section; everything
+# else in the instruction is shape.
+set uinstr $up
+regsub {The move you are annotating is move [0-9]+, [A-Za-z]+\. Its facts are the section \[facts error move [0-9]+, [A-Za-z]+\]\.} $uinstr "" uinstr
+set uinstr [string map [list $ufacts ""] $uinstr]
 check "the SAN the facts carry reaches the prompt" \
     [expr {[string first "Nbd7" $up] >= 0}]
 check "and the prompt names it only inside the fact block" \
@@ -151,18 +496,18 @@ check "and no number of its own" [expr {![regexp -- {[0-9]} $uinstr]}]
 
 # The phase prompt names its phase, and the phase is in the facts it carries.
 check "the phase prompt names the phase its facts carry" \
-    [expr {[string first "the opening of a game" $pp] >= 0 \
-        && [string first "phase: opening" $pf] >= 0}]
+    [expr {[string first "the section \[facts phase opening\]" $pp] >= 0 \
+        && [string first "phase: opening" $doc] >= 0}]
 check "and names no square outside its facts" \
-    [expr {![regexp -- {[a-h][1-8]} [string map [list $pf ""] $pp]]}]
+    [expr {![regexp -- {[a-h][1-8]} [string map [list $doc ""] $pp]]}]
 
 # The summary prompt is the one prompt whose instruction carries worked
 # examples, and each names a square ("... took the pawn on e4 ...") to show the
 # shape of the answer. They are a shape, not a claim about this game: take the
 # two of them out and the instruction names no square either.
 set ex1 "the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook"
-set ex2 "Black taking on e4 and losing the queen to a rook is a summary"
-set sinstr [string map [list $gf ""] $sp]
+set ex2 "Black taking on e4 and losing the queen for a rook is a summary"
+set sinstr [string map [list $doc ""] $sp]
 check "the summary prompt carries its worked examples" \
     [expr {[string first $ex1 $sp] >= 0 && [string first $ex2 $sp] >= 0}]
 check "and names no square outside them" \
@@ -211,6 +556,51 @@ foreach item $prompts {
     if {[string first "FACTS:" [dict get $item prompt]] <= 0} { incr nofacts }
 }
 checkEq "and every prompt carries its own facts" $nofacts 0
+
+# Each question travels in two halves so the batch can send the shared one once:
+# `ask` is what is particular to this question, `rules` is what every question of
+# its kind is told. The composed prompt is ask + rules + facts, so a question
+# asked alone and the same question asked in a batch say the same thing.
+set split_bad 0
+foreach item $prompts {
+    set ask ""
+    set rules ""
+    catch { set ask [dict get $item ask] }
+    catch { set rules [dict get $item rules] }
+    if {$ask eq "" || $rules eq ""} { incr split_bad ; continue }
+    set composed [dict get $item prompt]
+    set head [string range $composed 0 [expr {[string first "\nFACTS:" $composed] - 1}]]
+    if {$head eq ""} { incr split_bad ; continue }
+    # ask and rules are the whole instruction, in one order or the other: the
+    # only thing left after taking both out is the separator between them.
+    set rest [string map [list $ask "" [string trimright $rules] ""] [string trim $head]]
+    if {[string trim $rest] ne ""} { incr split_bad }
+}
+checkEq "every question is its own part plus its kind's rules" $split_bad 0
+# What is particular must not carry the shared half: two moves would then send
+# the same rules twice through two different questions.
+set shared_repeated 0
+foreach item $prompts {
+    set ask ""
+    catch { set ask [dict get $item ask] }
+    if {[string first "Use only the FACTS" $ask] >= 0} { incr shared_repeated }
+}
+checkEq "and the shared rules are not repeated in it" $shared_repeated 0
+
+# The label a question is answered under names the question, not the machine's
+# key: a move annotation answers as "move 8, White" - the section it is about -
+# not as "moment 16", which reads like a move number and is not one.
+set labels {}
+set label_bad 0
+foreach item $prompts {
+    set l ""
+    catch { set l [dict get $item label] }
+    if {$l eq "" || [lsearch -exact $labels $l] >= 0} { incr label_bad }
+    lappend labels $l
+}
+checkEq "every question has its own label to answer under" $label_bad 0
+check "a move question is labelled with the move and its side" \
+    [expr {[lsearch -exact $labels {move 2, White}] >= 0}] $labels
 
 # A move with no verdict of its own gets no prompt: the other thirteen plies are
 # "good" and none of them is a key moment.
@@ -393,7 +783,7 @@ puts "\nthe same input gives the same facts"
 checkEq "move facts are deterministic" [::reviewcoach::moveFacts $m] $facts
 checkEq "game facts are deterministic" \
     [::reviewcoach::gameFacts $moves [dict create result 1-0 opening "Test Opening"]] $gf
-checkEq "so is the move prompt" [::reviewcoach::movePrompt $m] $mp
+checkEq "so is the move prompt" [::reviewcoach::movePrompt $m $doc] $mp
 
 # ── the prose layer: where the text lands and what replaces it ────────────────
 #
@@ -425,7 +815,7 @@ checkEq "an empty comment stays empty" [::reviewcoach::strip ""] ""
 checkEq "a wrapped coach note goes with its span" \
     [::reviewcoach::strip [coachSpan {[Coach] A note.}]] ""
 checkEq "a wrapped phase block goes with its span" \
-    [::reviewcoach::strip [coachSpan {[Phase opening] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40.}]] ""
+    [::reviewcoach::strip [coachSpan {[Opening phase] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40.}]] ""
 checkEq "a wrapped header line is stripped" \
     [::reviewcoach::stripHeader [coachSpan {Summary: A story.}]] ""
 checkEq "the wrapped header's neighbours survive" \
@@ -509,10 +899,10 @@ check "the summary block carries the coach's colour" \
     [expr {[string first $::commentcolors::coachColor [dict get $::fakeComments 0]] >= 0}]
 checkEq "the opening phase block sits at the phase's last move" \
     [string map {"\n" " | "} [dict get $::fakeComments 4]] \
-    [coachSpan {[Phase opening] moves 1-2 - accuracy W 83.2% B 79.1%, ACPL W 34 B 41. Both sides developed.}]
+    [coachSpan {[Opening phase] moves 1-2 - accuracy W 83.2% B 79.1%, ACPL W 34 B 41. Both sides developed.}]
 checkEq "the middlegame fits on one line at its own last move" \
     [string map {"\n" " | "} [dict get $::fakeComments 8]] \
-    [coachSpan {[Phase middlegame] moves 3-4 - accuracy W 71.0% B 66.5%, ACPL W 55 B 62. Black lost the thread.}]
+    [coachSpan {[Middlegame phase] moves 3-4 - accuracy W 71.0% B 66.5%, ACPL W 55 B 62. Black lost the thread.}]
 checkEq "the coach note lands on the move it is about, after the label" \
     [string map {"\n" " | "} [dict get $::fakeComments 5]] \
     "\[Mistake\] \[%eval -2.10\] |  | [coachSpan {[Coach] The bishop was never developed.}]"
@@ -537,7 +927,7 @@ check "the old opening sentence is gone" \
 # And the phase that answered nothing this time still shows its figures.
 checkEq "a phase with no new prose keeps its figures only" \
     [string map {"\n" " | "} [dict get $::fakeComments 4]] \
-    [coachSpan {[Phase opening] moves 1-2 - accuracy W 83.2% B 79.1%, ACPL W 34 B 41.}]
+    [coachSpan {[Opening phase] moves 1-2 - accuracy W 83.2% B 79.1%, ACPL W 34 B 41.}]
 check "the middlegame's old sentence went with the old run" \
     [expr {[string first "Black lost the thread" [dict get $::fakeComments 8]] < 0}]
 
@@ -576,12 +966,24 @@ puts "\ncancelling says what was kept"
 proc tr {tag} {
     switch -- $tag {
         ReviewCoachKept { return "Review cancelled: %s of %s coach notes were kept." }
+        ReviewCoachFailed { return "Coach prose: %s of %s answers failed; %s came back with prose. The first failure was: %s" }
         ReviewCoachNoModel { return "Coach prose is on, but no model is configured." }
         ReviewCoachDiscarded { return "The review is complete, but the coach prose was discarded." }
         ReviewCoachSummaryLabel { return "Resumen" }
         ReviewCoachLevelLabel { return "Nivel" }
         ReviewCoachOpeningLabel { return "Apertura" }
         ReviewReportOpening { return "apertura" }
+        default {
+            # The phase label is English in every catalogue for now; the
+            # mechanism that would use a translated one is still there, so the
+            # stub carries what a Spanish catalogue entry would say.
+            if {[info exists ::language] && $::language eq "S"} {
+                switch -- $tag {
+                    ReviewCoachOpeningPhase { return "Fase de apertura" }
+                    ReviewCoachMiddlegamePhase { return "Fase de medio juego" }
+                }
+            }
+        }
     }
     return $tag
 }
@@ -589,10 +991,19 @@ proc tk_messageBox {args} { lappend ::boxes $args ; return ok }
 set ::boxes {}
 set ::reviewcoach::game 7
 ::reviewcoach::finish {} {} [list [dict create kind moment key 5 prompt p]] "" \
-    [dict create "moment 5 p" "kept"] {} 1
+    [dict create "moment 5 p" "the knight left the pawn on e5 undefended and the bishop took it"] {} 1
 check "a cancelled run reports what it kept" [expr {[llength $::boxes] == 1}]
 check "in a sentence naming both counts" \
     [expr {[string first "1 of 1" [lindex [lindex $::boxes 0] end]] >= 0}] $::boxes
+
+# The shape rule holds on every path, not only in the batch: an answer that is
+# the right subject and the wrong size is missing prose, not prose.
+set ::boxes {}
+::reviewcoach::finish {} {} [list [dict create kind phase key opening prompt p]] "" \
+    [dict create [list phase opening p] "The opening was level."] {} 0
+checkEq "a four-word phase answer is not placed" [llength $::boxes] 1
+check "and it is counted as missing, not as written" \
+    [expr {[string first "1 of 1" [lindex $::boxes 0]] >= 0}] [lindex $::boxes 0]
 set ::boxes {}
 set ::reviewcoach::game 99
 ::reviewcoach::finish {} {} {} "" {} {} 0
@@ -602,6 +1013,23 @@ set ::boxes {}
 set ::reviewcoach::game 7
 ::reviewcoach::finish {} {} {} "" {} {} 0
 check "an ordinary finish says nothing" [expr {[llength $::boxes] == 0}]
+
+# A question that failed is prose the game does not get, and a review that
+# quietly writes none reads as "the coach had nothing to say". Say it once, with
+# the count and the first reason, so a model that answered nothing is
+# diagnosable rather than guessed at.
+set ::boxes {}
+set ::prompts [list [dict create kind moment key 5 prompt p max 0] \
+                    [dict create kind moment key 6 prompt q max 0]]
+::reviewcoach::finish {} {} $::prompts "" {} \
+    [dict create "moment 6 q" "no content in the completion"] 0
+check "a failed question is reported, not silent" [expr {[llength $::boxes] == 1}]
+set ::msg [lindex [lindex $::boxes 0] end]
+check "in a sentence with both counts" \
+    [expr {[string first "1 of 2" $::msg] >= 0}] $::msg
+check "and the reason the model gave" \
+    [expr {[string first "no content in the completion" $::msg] >= 0}] $::msg
+set ::boxes {}
 
 # The callback that closes the run is told which of the two endings it got:
 # a cancelled queue is not a finished one, and the driver states it as such.
@@ -649,20 +1077,175 @@ checkEq "a refused queue makes the coach say it did not start" \
     [::reviewcoach::start {} {} ""] 0
 checkEq "and the game it was writing for is forgotten" $::reviewcoach::game ""
 
+puts "\nthe whole game is asked in one request"
+
+# Five questions, five round trips, four failures: a game whose facts are all in
+# hand before the first question can travel in one request. This is that path -
+# one call to the model, answers placed by the same keys the queue uses.
+# The real batch prompt and parse: this section grades them together with the
+# coach, and a stub of both would grade nothing.
+source [file join $root tcl tools review_prose.tcl]
+set ::proseRun {}
+proc ::reviewprose::run {prompts onProgress onDone} {
+    lappend ::proseRun [list $prompts $onProgress $onDone]
+    return 1
+}
+proc ::reviewcoach::buildPrompts {moves game} {
+    return [list \
+        [dict create kind moment key 5 prompt "question five" max 0] \
+        [dict create kind phase key opening prompt "question opening" max 0]]
+}
+set ::batchReq ""
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} {
+    set ::batchReq [list $prompt $max $cb $timeout]
+    return "batchtoken"
+}
+set ::providerWhy ""
+set ::placed {}
+proc ::reviewcoach::place {p moves prompts results} { set ::placed $results ; return 1 }
+set ::reviewcoach::game 7
+checkEq "two questions go out as one request" [::reviewcoach::start {} {} ""] 1
+checkEq "nothing went through the per-item queue" $::proseRun {}
+set batch [lindex $::batchReq 0]
+check "the one prompt carries both ids" \
+    [expr {[string first "\[moment 5\]" $batch] >= 0 \
+        && [string first "\[phase opening\]" $batch] >= 0}] $batch
+checkEq "and asks for no token cap" [lindex $::batchReq 1] 0
+# The one request carries the whole game, so it gets a longer ceiling than a
+# single short answer: the per-question three minutes timed out mid-answer.
+checkEq "and a ceiling a whole game can be answered in" [lindex $::batchReq 3] 900
+
+# A transport that cannot send at all schedules its own ERROR callback; the run
+# belongs to the batch either way, and the per-question queue must not also start
+# - two paths would finish the same run.
+set ::proseRun {}
+set ::batchReq {}
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} { return "" }
+checkEq "a batch the transport refused still owns the run" [::reviewcoach::start {} {} ""] 1
+checkEq "and the queue is not started beside it" $::proseRun {}
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} {
+    set ::batchReq [list $prompt $max $cb $timeout]
+    return "batchtoken"
+}
+# The refused batch took the run with it; the section below is about a batch that
+# went out, so one is started with the recording transport again.
+set ::placed {}
+set ::boxes {}
+::reviewcoach::start {} {} ""
+
+# The batch is a run in flight, and Cancel has to be able to say so: it does not
+# go through the per-question queue, so the queue's status cannot speak for it.
+check "the whole-game request is a run in flight" [::reviewcoach::batchActive]
+
+# The reply is placed against the questions by the keys the queue already uses.
+set cb [lindex $::batchReq 2]
+{*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1.\n\[phase opening\]: The phase began level and ended with Black ahead: the knight left the pawn on e5 undefended and the bishop took it, and White never recovered the pawn."
+checkEq "each answer lands on its own question" [dict size $::placed] 2
+checkEq "the moment's prose is the moment's" \
+    [dict get $::placed [list moment 5 "question five"]] "The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1."
+
+# Cancelled while the request is out: nothing is placed, and nothing is reported,
+# because the run was closed when the reader stopped it.
+set ::placed {}
+set ::boxes {}
+::reviewcoach::start {} {} ""
+set cb [lindex $::batchReq 2]
+checkEq "the batch can be stopped" [::reviewcoach::batchStop] 1
+check "and it is no longer a run in flight" [expr {![::reviewcoach::batchActive]}]
+{*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1.\n\[phase opening\]: The phase began level and ended with Black ahead, and White never recovered the pawn after the knight left e5 undefended."
+checkEq "a cancelled batch places nothing" [dict size $::placed] 0
+checkEq "and reports nothing" [llength $::boxes] 0
+
+# A refused send right after a cancelled batch: the cancel flag is cleared before
+# the request goes out, so the ERROR the transport schedules is not mistaken for a
+# late answer to the batch the user stopped, and the run still closes.
+set ::batchReq ""
+proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""}} {
+    set ::batchReq [list $prompt $maxTokens $cb $timeout]
+    return ""
+}
+::reviewcoach::start {} {} ""
+checkEq "a refused batch send is attempted" [llength $::batchReq] 4
+{*}[lindex $::batchReq 2] "ERROR: request failed: no key was sent"
+checkEq "and its failure reaches the review instead of dying on the old flag" \
+    [llength $::boxes] 1
+
+# A batch answer is written to the scoresheet like any other: cleaned first, so a
+# bracketed aside of the model's own cannot become a token of the review's.
+set ::placed {}
+::reviewcoach::start {} {} ""
+set cb [lindex $::batchReq 2]
+{*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended \[sic\], and the bishop took it while the queen was still on d1.\n\[phase opening\]: The phase began level and ended with Black ahead, and White never recovered the pawn after the knight left e5 undefended."
+set momentText [dict get $::placed [list moment 5 "question five"]]
+check "the bracket of the model's own does not reach the game" \
+    [expr {[string first {[} $momentText] < 0}] $momentText
+
+# A reply that never named a question is not the end of that question: the
+# answers that arrived are kept, and the one that did not is asked again on its
+# own. One request is a gamble; the retry is what makes it a recoverable one.
+set ::placed {}
+set ::proseRun {}
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} { set ::batchReq [list $prompt $max $cb $timeout] ; return "batchtoken" }
+::reviewcoach::start {} {} ""
+set cb [lindex $::batchReq 2]
+set ::boxes {}
+{*}$cb "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1."
+checkEq "nothing is placed while the re-ask is open" [dict size $::placed] 0
+checkEq "and the unanswered question is asked again" [llength $::proseRun] 1
+set retry [lindex $::proseRun 0]
+checkEq "the re-ask carries only the unanswered question" [llength [lindex $retry 0]] 1
+checkEq "and it is the phase that was missing" [dict get [lindex [lindex $retry 0] 0] key] opening
+checkEq "nothing is reported as failed while the re-ask is open" [llength $::boxes] 0
+# The re-ask answers: both answers are placed and the run closes clean.
+{*}[lindex $retry 2] [dict create [list phase opening "question opening"] \
+    "The opening stayed level: Black never converted the pawn, and White met every idea without a slip."] {} 0
+checkEq "both answers are placed, the batch's and the re-ask's" [dict size $::placed] 2
+checkEq "and the run reports no failure" [llength $::boxes] 0
+
+# A reply cut at its budget was cut in its last answer only. The answers before
+# it were finished, and one that happens to end without a full stop is still
+# whole: trimming it to its last full stop threw it away and asked again.
+set ::placed {}
+set ::proseRun {}
+set ::auto_comment::cutOff 1
+::reviewcoach::start {} {} ""
+{*}[lindex $::batchReq 2] "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1\n\[phase opening\]: The phase began level and ended with Black ahead, and White never recovered the pawn after the knight left e5. Then White tried to"
+set ::auto_comment::cutOff 0
+check "a finished answer before the cut is kept whole" \
+    [dict exists $::placed [list moment 5 "question five"]] $::placed
+check "and the answer that was cut loses its unfinished sentence" \
+    [expr {[dict exists $::placed [list phase opening "question opening"]] \
+        && [string first "Then White" [dict get $::placed [list phase opening "question opening"]]] < 0}] $::placed
+
+# A request that failed outright leaves every question unanswered, and the run
+# says so: one request failing used to be reported as "1 of 2 answers failed",
+# which reads like one answer was lost and the other was written.
+set ::boxes {}
+::reviewcoach::start {} {} ""
+set cb [lindex $::batchReq 2]
+{*}$cb "ERROR: request failed: curl: (28) Operation timed out after 180012 milliseconds"
+check "a failed request counts every question it carried" \
+    [expr {[string first "2 of 2 answers failed" [lindex $::boxes 0]] >= 0}] [lindex $::boxes 0]
+
+rename ::auto_comment::queryAsync {}
 puts "\nthe language the window shows"
 
 # The prose lands in a game comment, so it is written in the language the window
 # shows. English is the prompts' own language and needs no directive.
 set ::language E
 checkEq "English adds no directive" [::reviewcoach::languageDirective] ""
+# The label reads as a phrase a reader would write, not an English tag with the
+# translated noun behind it ("Phase opening").
+checkEq "the phase label puts the words in the reader's order" \
+    [::reviewcoach::phaseLabel opening] "Opening phase"
 set ::language S
 check "Spanish is named in the directive" \
     [expr {[string first "Spanish" [::reviewcoach::languageDirective]] >= 0}]
 check "the move prompt carries it" \
-    [expr {[string first "Spanish" [::reviewcoach::movePrompt $m]] >= 0}]
+    [expr {[string first "Spanish" [::reviewcoach::movePrompt $m $doc]] >= 0}]
 check "the phase prompt too" \
-    [expr {[string first "Spanish" [::reviewcoach::phasePrompt opening $pf]] >= 0}]
-set ssp [::reviewcoach::summaryPrompt $gf]
+    [expr {[string first "Spanish" [::reviewcoach::phasePrompt opening $doc]] >= 0}]
+set ssp [::reviewcoach::summaryPrompt $doc]
 check "and the summary names it while keeping its three labels" \
     [expr {[string first "Spanish" $ssp] >= 0 && [string first "SUMMARY:" $ssp] >= 0 \
         && [string first "LEVEL:" $ssp] >= 0 && [string first "OPENING:" $ssp] >= 0}]
@@ -672,7 +1255,170 @@ checkEq "the header block is stripped in the window's language" \
     [::reviewcoach::stripHeader "Resumen: una historia.\nNivel: club.\nApertura: la italiana"] ""
 checkEq "and the English one still is" \
     [::reviewcoach::stripHeader "Summary: a story.\nLevel: club.\nOpening: the Italian"] ""
+# The label is English in every catalogue for now: a non-English window shows
+# the English label beside translated figures until the keys are translated.
+# The mechanism that would use a catalogue entry is exercised by the stub.
+checkEq "a catalogue entry, when one exists, is what the label uses" \
+    [::reviewcoach::phaseLabel middlegame] "Fase de medio juego"
+checkEq "and a block written in the label is stripped, not left beside the new one" \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Middlegame phase\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
+    "\[Best\] \[%eval +0.20\]"
+checkEq "the label this layer wrote before the reorder is still stripped" \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Phase apertura\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
+    "\[Best\] \[%eval +0.20\]"
 unset -nocomplain ::language
+
+puts "\nthe batch asks again for what it did not answer"
+
+# The shape check. The summary is the only question whose answer carries labels
+# of its own; a phase answer holding them is the summary in the wrong place.
+check "a summary answer carries its three lines" \
+    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French"]
+# Both of these are long enough to clear the word floor, so what refuses them is
+# the label rule itself and not the floor: remove that rule and these two go red.
+check "and one without SUMMARY: is not the answer that was asked for" \
+    [expr {![::reviewcoach::answerFits summary \
+        "LEVEL: White played like a club player in this game.\nOPENING: the French Advance"]}]
+check "a phase answer may not be the summary's text" \
+    [expr {![::reviewcoach::answerFits phase \
+        "LEVEL: White played like a club player in this game.\nOPENING: the French Advance"]}]
+check "and a phase answer of its own is fine" \
+    [::reviewcoach::answerFits phase "White stood better when it began, and Black levelled the position before the phase ended."]
+check "a move note of two sentences fits" \
+    [::reviewcoach::answerFits moment "The rook left the c-file, where White had two rooks; Qb7 kept it and held the balance."]
+check "a placeholder is not an answer" \
+    [expr {![::reviewcoach::answerFits phase "Opening summary paragraph about French Advance opening etc."]}]
+check "and a one-clause note is not one either" \
+    [expr {![::reviewcoach::answerFits moment "Annotation about the rook move mistake."]}]
+
+# The recovery: a batch reply that answers one phase with the summary's text and
+# leaves the other unanswered must ask again for exactly those two, keep what
+# arrived, and place all of it. A real review lost the middlegame this way.
+source [file join $root tcl tools review_prose.tcl]
+namespace eval ::auto_comment {}
+set ::retryAsks {}
+proc ::auto_comment::queryAsync {prompt {max 300} cb {timeout ""}} {
+    lappend ::retryAsks [list $prompt $cb]
+    return "tok[llength $::retryAsks]"
+}
+proc ::auto_comment::cancelAsync {token} {}
+proc ::auto_comment::cleanupText {text} { return [string trim $text] }
+proc answerRetry {text} {
+    set ask [lindex $::retryAsks 0]
+    set ::retryAsks [lrange $::retryAsks 1 end]
+    {*}[lindex $ask 1] $text
+}
+proc settleRetry {cond} {
+    for {set i 0} {$i < 400} {incr i} {
+        if {[uplevel 1 [list expr $cond]]} { return 1 }
+        after 5 {set ::retryTick 1}
+        vwait ::retryTick
+        unset -nocomplain ::retryTick
+    }
+    return 0
+}
+
+rename ::reviewcoach::place ::reviewcoach::place_real_
+set ::placedResults {}
+set ::placedDone 0
+proc ::reviewcoach::place {p moves prompts results} {
+    set ::placedResults $results ; set ::placedDone 1 ; return 1
+}
+rename ::reviewcoach::say ::reviewcoach::say_real_
+set ::said {}
+proc ::reviewcoach::say {key args} { lappend ::said $key }
+
+proc batchDone {cancelled} {}
+
+# Four questions, built here rather than by the builder: an earlier section of
+# this file replaces buildPrompts with a stub, and the retry is about the reply,
+# not about how the questions were made.
+set bprompts [list \
+    [dict create kind summary key 0 label summary \
+        prompt "SUMMARY ask\nFACTS:\nthe game" rules "summary rules" ask "SUMMARY ask"] \
+    [dict create kind phase key opening label {phase opening} \
+        prompt "opening ask\nFACTS:\nthe game" rules "phase rules" ask "opening ask"] \
+    [dict create kind phase key middlegame label {phase middlegame} \
+        prompt "middlegame ask\nFACTS:\nthe game" rules "phase rules" ask "middlegame ask"] \
+    [dict create kind moment key 5 label {move 3, White} \
+        prompt "move ask\nFACTS:\nthe game" rules "move rules" ask "move ask"]]
+set reply ""
+foreach item $bprompts {
+    set kind [dict get $item kind]
+    set id [::reviewprose::itemId $item]
+    if {$kind eq "summary"} {
+        append reply "\[$id\]: SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French: Advance.\n"
+    } elseif {$kind eq "phase"} {
+        # The opening phase gets the summary's lines; the middlegame gets nothing.
+        if {[dict get $item key] eq "opening"} {
+            # Long enough to clear the phase question's word floor, so what
+            # refuses it is the label rule and not the floor: the point is that a
+            # summary-shaped answer under a phase label is not a phase answer.
+            append reply "\[$id\]: LEVEL: both players looked like club players here.\nOPENING: the French, Advance variation, a quiet one.\n"
+        }
+    } else {
+        append reply "\[$id\]: The rook left the c-file and gave White the open file, which decided the middlegame.\n"
+    }
+}
+::reviewcoach::batchReply {} {} $bprompts batchDone $reply
+checkEq "the unanswered questions are asked again, and only those" \
+    [llength $::retryAsks] 1
+set askedKey ""
+foreach item $bprompts {
+    if {[dict get $item prompt] eq [lindex $::retryAsks 0 0] && [dict get $item kind] eq "phase"} {
+        set askedKey [dict get $item key]
+    }
+}
+check "the first re-ask is the phase that came first" [expr {$askedKey eq "opening"}] $askedKey
+answerRetry "The opening was level until Black's h6; White's build-up decided it."
+check "the second phase follows the first answer" \
+    [settleRetry {[llength $::retryAsks] == 1}] \
+    "asks=[llength $::retryAsks] placed=[dict size $::placedResults] done=$::placedDone"
+set secondKey ""
+foreach item $bprompts {
+    if {[dict get $item prompt] eq [lindex $::retryAsks 0 0] && [dict get $item kind] eq "phase"} {
+        set secondKey [dict get $item key]
+    }
+}
+checkEq "and it is the other phase" $secondKey middlegame
+answerRetry "Black lost the middlegame when the rook went to e8."
+check "the run finishes once the last answer lands" [settleRetry {$::placedDone == 1}]
+checkEq "every answer is placed, the batch's and the retry's" [dict size $::placedResults] 4
+checkEq "and nothing is reported as failed" [llength $::said] 0
+# The answer that arrived under the phase label but was the summary's text is
+# replaced, not kept: the retry's answer is the one placed.
+set openingText ""
+foreach item $bprompts {
+    if {[dict get $item kind] eq "phase" && [dict get $item key] eq "opening"} {
+        catch { set openingText [dict get $::placedResults [list phase opening [dict get $item prompt]]] }
+    }
+}
+check "the misplaced answer was replaced by the re-asked one" \
+    [string match "*level until Black's h6*" $openingText] $openingText
+
+# A reply that answers everything asks nothing: one request stays one request.
+set ::retryAsks {}
+set ::placedResults {}
+set ::placedDone 0
+::reviewprose::clearCache
+set full ""
+foreach item $bprompts {
+    set id [::reviewprose::itemId $item]
+    if {[dict get $item kind] eq "summary"} {
+        append full "\[$id\]: SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French\n"
+    } else {
+        append full "\[$id\]: The rook left the c-file and gave White the open file, which decided the middlegame.\n"
+    }
+}
+::reviewcoach::batchReply {} {} $bprompts batchDone $full
+checkEq "a complete reply is not asked again" [llength $::retryAsks] 0
+checkEq "and everything it carried is placed" [dict size $::placedResults] 4
+
+rename ::reviewcoach::place {}
+rename ::reviewcoach::place_real_ ::reviewcoach::place
+rename ::reviewcoach::say {}
+rename ::reviewcoach::say_real_ ::reviewcoach::say
+::reviewprose::cancel
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

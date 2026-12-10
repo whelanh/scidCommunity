@@ -676,10 +676,14 @@ set ::htext::baseId ""
             $w tag configure $commentTag -foreground {}
           }
           $w tag bind $commentTag <ButtonRelease-1> "sc_move pgn [string range $commentTag 2 end]; updateBoard; ::pgn::CheckRepetition; ::makeCommentWin"
-          $w tag bind $commentTag <Any-Enter> "$w tag configure $commentTag -underline 1
-        $w configure -cursor hand2"
-          $w tag bind $commentTag <Any-Leave> "$w tag configure $commentTag -underline 0
-        $w configure -cursor {}"
+          # The cursor says a comment opens the comment editor, and that is the
+          # whole of the hint. An underline over a block of prose turns a
+          # paragraph into a link: the green text the review writes became
+          # underlined from the first character to the last, which costs the
+          # reader legibility for a signal the cursor already gives. A move tag
+          # is one token and keeps its underline.
+          $w tag bind $commentTag <Any-Enter> "$w configure -cursor hand2"
+          $w tag bind $commentTag <Any-Leave> "$w configure -cursor {}"
         }
       } elseif {[strIsPrefix "span " $tagName]} {
         # Check if it is a comment formatting span tag:

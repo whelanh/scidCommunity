@@ -735,16 +735,11 @@ proc ::enginecfg::uciOptions {options} {
     return $out
 }
 
-# Persist one review switch into the saved preset, leaving every other field of
-# the preset alone.
-#
-# The switch is the one option a window can change without the engine answering,
-# and two engine windows can hold the same preset (a fresh window starts the most
-# recently used engine). Saving a window's whole snapshot would let the older
-# window's close write its stale row back over the newer value, so a toggle
-# writes only its own row here and ::enginecfg::save carries the stored row
-# through a snapshot rather than taking the snapshot's value.
-proc ::enginecfg::saveReviewOption {engine option value {default true}} {
+# Persist one engine option into the saved preset, leaving every other field of
+# the preset alone. `default` is the engine's own default for the option: a value
+# at its default is left out of element 8, exactly as ::enginecfg::save leaves it
+# out, so a preset that never overrode the option keeps saying nothing about it.
+proc ::enginecfg::saveOptionRow {engine option value {default true}} {
     set pos [lsearch -exact -index 0 $::engines(list) $engine]
     if {$pos < 0} {
         return
@@ -768,6 +763,49 @@ proc ::enginecfg::saveReviewOption {engine option value {default true}} {
     # the caller's option-error path (the switch's error style) is where the user
     # sees it. Every other engines.dat write behaves the same way.
     ::enginecfg::write
+}
+
+# Persist one review switch into the saved preset, leaving every other field of
+# the preset alone.
+#
+# The switch is the one option a window can change without the engine answering,
+# and two engine windows can hold the same preset (a fresh window starts the most
+# recently used engine). Saving a window's whole snapshot would let the older
+# window's close write its stale row back over the newer value, so a toggle
+# writes only its own row here and ::enginecfg::save carries the stored row
+# through a snapshot rather than taking the snapshot's value.
+proc ::enginecfg::saveReviewOption {engine option value {default true}} {
+    ::enginecfg::saveOptionRow $engine $option $value $default
+}
+
+# Remember an engine option the user just changed from the engine window's own
+# controls - the CPUs, Hash and Lines menus and the Lines box.
+#
+# Those controls have no config frame, and a frame is the only thing that saves
+# a UCI option: ::enginecfg::autoSaveConfig writes element 8 when the pane is
+# destroyed, and ::enginecfg::save is what reaches the file. So a change made
+# from the toolbar went to the engine and was forgotten at exit, and the next
+# start applied whatever value the last config-pane save had written. That is
+# the reset a reader sees between runs, and it is not the file being stale: the
+# file never heard about the change at all.
+#
+# The row is also written into this window's element 8, because that is what the
+# frame's own save writes: a value changed here must not be reverted by the next
+# OK in the config pane.
+proc ::enginecfg::rememberOption {id idx value} {
+    if {![info exists ::enginecfg::engConfig_$id]} { return 0 }
+    set cfg [set ::enginecfg::engConfig_$id]
+    if {$idx < 0 || $idx >= [llength [lindex $cfg 8]]} { return 0 }
+    lassign [lindex $cfg 8 $idx] name oldValue type default min max var_list internal
+    if {$name eq "" || $internal} { return 0 }
+    # A review row has its own writer: it is not a UCI option, and the pass reads
+    # it through ::enginecfg::reviewOptions, not through the engine's list.
+    if {[::enginecfg::isReviewOption $name]} { return 0 }
+    set row [lreplace [lindex $cfg 8 $idx] 1 1 $value]
+    set ::enginecfg::engConfig_$id \
+        [lreplace $cfg 8 8 [lreplace [lindex $cfg 8] $idx $idx $row]]
+    ::enginecfg::saveOptionRow [lindex $cfg 0] $name $value $default
+    return 1
 }
 
 # Search a previous configuration with the same name and replace it.
@@ -1226,14 +1264,22 @@ proc ::enginecfg::onLimitEdit {id configFrame} {
 #   it, so the toolbar's FocusOut does not write its old values back over them.
 #   A window holding values for a running search (limitsHeld) is left alone.
 proc ::enginecfg::syncWindowLimits {name depth movetime} {
-    foreach var [info vars ::enginewin::depth(*)] {
-        set id [string range $var [string length ::enginewin::depth(] end-1]
+    # The windows keep their two limits in array elements named by window id.
+    # `info vars ::enginewin::depth(*)` looks like the query for those elements
+    # and is not one: info vars matches variable names, and an array's elements
+    # are not variables, so it returns nothing and this loop never ran - no
+    # window ever heard the limits the panel stored. array names lists elements.
+    if {![info exists ::enginewin::depth]} { return }
+    foreach id [array names ::enginewin::depth] {
         if {[info exists ::enginewin::m_(limitsHeld,$id)]} { continue }
         set live ""
         catch { set live [lindex [set ::enginecfg::engConfig_$id] 0] }
         if {$live ne $name} { continue }
         catch { set ::enginewin::depth($id) $depth }
         catch { set ::enginewin::movetime($id) $movetime }
+        # The toolbar entries follow their variables; the configuration panel's
+        # two fields hold copies and have to be told.
+        catch { ::enginewin::showLimits $id }
     }
 }
 

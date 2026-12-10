@@ -125,6 +125,84 @@ settle
 checkEq "the summary asks for its own budget" [lindex $::asked 0 1] 800
 checkEq "and a move for its own" [lindex $::asked 1 1] 320
 
+puts "\na reply the cap cannot keep is a failure, not an empty answer"
+
+# clean() keeps whole sentences up to its cap. A reply that is over the cap and
+# holds no sentence end in its first 1200 characters leaves nothing to keep, and
+# an empty answer recorded as a success is prose the review says it has and the
+# reader never sees.
+set ::asked {}
+runIt [list [item moment 7 "runaway prompt"]]
+set ::errors {}
+set ::results {}
+answer [string repeat "and then " 300]
+settle
+checkEq "nothing is written for it" [dict size $::results] 0
+checkEq "and the failure is reported" [dict size $::errors] 1
+check "with a reason about the answer, not about the run" \
+    [expr {[string first "not text the review could keep" \
+        [dict get $::errors [lindex [dict keys $::errors] 0]]] >= 0}]
+
+puts "\na reply the transport reports as cut is asked once more"
+
+# A model can spend its whole budget on its answer and stop mid-sentence; the
+# transport knows (finish_reason "length") and says so, and the queue asks the
+# same question once more with twice the budget before it writes anything.
+proc answerCut {text} {
+    set ask [lindex $::asks 0]
+    set ::asks [lrange $::asks 1 end]
+    set ::auto_comment::cutOff 1
+    {*}[lindex $ask 2] $text
+    set ::auto_comment::cutOff 0
+}
+set ::asked {}
+runIt [list [item phase opening "cut prompt one" 500]]
+answerCut "White stood better when the phase began. Black could not"
+settle
+checkEq "the same question is asked again, not the next one" [llength $::asked] 2
+checkEq "with twice the budget" [lindex $::asked 1 1] 1000
+checkEq "and the queue has not advanced" [dict get [::reviewprose::status] done] 0
+answer "White stood better when the phase began. Black could not hold."
+settle
+checkEq "the whole answer is what is kept" \
+    [dict get $::results [list phase opening "cut prompt one"]] \
+    "White stood better when the phase began. Black could not hold."
+# A second cut ends the retrying: the sentences that arrived are kept, and a
+# reply that never reached a full stop is an error rather than a stump in the
+# scoresheet.
+set ::asked {}
+runIt [list [item phase opening "cut prompt two" 500]]
+answerCut "White stood better. Black could not"
+settle
+answerCut "The first sentence. And then it sto"
+settle
+checkEq "one retry only" [llength $::asked] 2
+checkEq "and the whole sentences are kept" \
+    [dict get $::results [list phase opening "cut prompt two"]] "The first sentence."
+set ::asked {}
+runIt [list [item phase opening "cut prompt three" 500]]
+answerCut "White sto"
+settle
+answerCut "Black cou"
+settle
+check "a reply with no full stop is reported, not written" \
+    [expr {![dict exists $::results [list phase opening "cut prompt three"]]}]
+check "and the reason is recorded" \
+    [expr {[string first "cut off" \
+        [dict get $::errors [list phase opening "cut prompt three"]]] >= 0}] $::errors
+
+# Gemini and DeepSeek are sent no budget, so a retry with a bigger one would
+# only repeat the same request: the whole sentences are kept straight away.
+set ::asked {}
+set ::auto_comment::provider gemini
+runIt [list [item phase opening "cut prompt four" 500]]
+answerCut "White stood better. Black could not"
+settle
+set ::auto_comment::provider ""
+checkEq "a provider that takes no budget is not asked again" [llength $::asked] 1
+checkEq "and its whole sentences are kept" \
+    [dict get $::results [list phase opening "cut prompt four"]] "White stood better."
+
 puts "\nthe cache answers the second run"
 
 ::reviewprose::clearCache
@@ -254,8 +332,37 @@ checkEq "brackets cannot open a token of ours" \
     [::reviewprose::clean "text \[Coach\] more"] "text Coach more"
 checkEq "surrounding quotes come off" \
     [::reviewprose::clean "\"a note\""] "a note"
-check "a runaway answer is cut" \
-    [expr {[string length [::reviewprose::clean [string repeat "x" 900]]] == 600}]
+# The cap takes whole sentences, not the middle of a word: an answer over 1200
+# characters keeps everything up to a full stop inside it.
+# Forty sentences of this length come to about two thousand characters, so the cap
+# runs; at the 28-character sentence this fixture used to hold the whole thing
+# fitted under 1200 and nothing was ever cut.
+set long ""
+for {set i 0} {$i < 40} {incr i} {
+    append long "Sentence number [expr {$i + 1}] is long enough to fill a line. "
+}
+check "the runaway answer is over the cap before it is cut" \
+    [expr {[string length [string trim $long]] > 1200}]
+set cut [::reviewprose::clean $long]
+check "a runaway answer is cut" [expr {[string length $cut] <= 1200}] $cut
+check "and what is kept ends on a sentence, not mid-word" \
+    [expr {[string index $cut end] eq "."}] $cut
+check "and at a sentence end, not mid-word" \
+    [expr {[string length $cut] > 900 && [string index $cut end] eq "."}] $cut
+# The cap is 1200 characters even when the character just past it is a full stop.
+# The fixture puts a full stop exactly at index 1200, with one whole sentence
+# before the filler: what is kept is that sentence, not 1201 characters.
+set edge "One. [string repeat x 1195]."
+checkEq "a full stop just past the cap does not stretch it" \
+    [::reviewprose::clean $edge] "One."
+checkEq "the whole sentences are what is kept" \
+    [::reviewprose::wholeSentences "One. Two. Three was still bei"] "One. Two."
+checkEq "a Chinese reply cut mid-sentence keeps its whole sentences" \
+    [::reviewprose::wholeSentences "\u4e00\u3002\u4e8c\u3002\u4e09\u662f"] "\u4e00\u3002\u4e8c\u3002"
+checkEq "and a Hindi one ends at its danda" \
+    [::reviewprose::wholeSentences "\u090f\u0915 \u0964 \u0926\u094b"] "\u090f\u0915 \u0964"
+checkEq "a reply with no full stop keeps nothing" \
+    [::reviewprose::wholeSentences "One two three"] ""
 checkEq "an empty answer stays empty" [::reviewprose::clean "   "] ""
 
 puts "\nthe status a caller can ask for"
@@ -269,6 +376,127 @@ checkEq "a running queue knows its place" \
           [dict get [::reviewprose::status] total]] {1 0 2}
 ::reviewprose::cancel
 settle
+
+puts "\none request carries the whole game's questions"
+
+# Every fact a question is built from is in hand before the first one is asked, so
+# the questions can travel in one request: one round trip per game instead of one
+# per comment. These two halves - the prompt and the parse - are what makes that
+# safe; the queue still asks one at a time.
+set items [list \
+    [dict create kind moment key 5 prompt "Why was 3.Nf3 a mistake?"] \
+    [dict create kind phase key opening prompt "How did the opening go?"]]
+set prompt [::reviewprose::batchPrompt $items "game 7, White 2100"]
+check "the batch names every question" \
+    [expr {[string first "\[moment 5\]" $prompt] >= 0 \
+        && [string first "\[phase opening\]" $prompt] >= 0}]
+check "it carries the facts once, not once per question" \
+    [expr {[string first "game 7, White 2100" $prompt] >= 0}]
+check "and states the answer contract" \
+    [expr {[string first "in square brackets" $prompt] >= 0}]
+# The contract wraps questions that ask for their own shape (the summary wants
+# three labelled lines), so it must allow an answer to run on. Demanding "one
+# line, one or two sentences" of every answer contradicted them, and a reasoning
+# model spends its time on the contradiction instead of the answer.
+check "and lets an answer run past one line" \
+    [expr {[string first "run over several lines" $prompt] >= 0}]
+check "without dictating a shape the questions contradict" \
+    [expr {[string first "one or two sentences" $prompt] < 0}]
+
+# Facts and questions are two named sections with a banner between them, and the
+# questions are numbered. Both sides used to open with a bracketed heading -
+# `[facts game]` and `[moment 5]` in one run - so nothing said where the
+# reference material stopped, or that the questions were a series rather than
+# more facts. The model had to guess, and a model that guesses answers a fact.
+set rich [list \
+    [dict create kind summary key 0 prompt "The summary, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "summary rules" ask "The summary, for this game."] \
+    [dict create kind phase key opening prompt "The opening, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "phase rules" ask "The opening, for this game."] \
+    [dict create kind phase key middlegame prompt "The middlegame, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "phase rules" ask "The middlegame, for this game."]]
+set rp [::reviewprose::batchPrompt $rich]
+set before [string range $rp 0 [expr {[string first "END OF FACTS" $rp] - 1}]]
+set after [string range $rp [string first "END OF FACTS" $rp] end]
+check "the request says which section is reference material" \
+    [expr {[string first "FACTS (reference material" $rp] >= 0}]
+check "and where the facts end and the questions begin" \
+    [expr {[string first "END OF FACTS" $rp] >= 0 && [string first "QUESTIONS (3)" $rp] >= 0}] $rp
+check "no fact heading appears among the questions" \
+    [expr {[string first "\[facts " $after] < 0}] $after
+check "the questions are numbered as a series" \
+    [expr {[string first "QUESTION 1 of 3 - answer as \[summary 0\]:" $rp] >= 0 \
+        && [string first "QUESTION 2 of 3 - answer as \[phase opening\]:" $rp] >= 0 \
+        && [string first "QUESTION 3 of 3 - answer as \[phase middlegame\]:" $rp] >= 0}] $rp
+# The same rules for two questions of a kind are written once, above that kind's
+# questions: the batch exists to stop the shared text travelling per question.
+check "the shared rules of a kind are sent once" \
+    [expr {[string first "phase rules" $rp] >= 0 \
+        && [string last "phase rules" $rp] == [string first "phase rules" $rp]}] $rp
+check "and each question carries only what is particular to it" \
+    [expr {[string first "The middlegame, for this game." $after] >= 0}] $after
+check "the contract shows an answer label this run really carries" \
+    [expr {[string first "\[phase opening\]: the answer" $rp] >= 0}] $rp
+
+# A question may name the label it is answered under: an annotation answers as
+# the move it is about, which is also the section it names.
+checkEq "a question answers under its own label" \
+    [::reviewprose::itemId [dict create kind moment key 16 label {move 8, Black}]] \
+    {move 8, Black}
+checkEq "and a question without one keeps the key it was queued by" \
+    [::reviewprose::itemId [dict create kind moment key 16]] {moment 16}
+
+set reply "\[moment 5\]: 3.Nf3 dropped a pawn.\n\[phase opening\]: Black equalised early."
+set answers [::reviewprose::parseBatch $reply $items]
+checkEq "an answer lands on the question it was asked about" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and so does the next one" [dict get $answers "phase opening"] "Black equalised early."
+
+# A model that wraps a line must not lose half a sentence, and an id nobody asked
+# about must never be placed on a move.
+set wrapped "\[moment 5\]: 3.Nf3 dropped\na pawn.\n\[phase opening\]: Black equalised.\n\[moment 99\]: not mine."
+set answers [::reviewprose::parseBatch $wrapped $items]
+checkEq "a wrapped answer keeps its second line" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped\na pawn."
+checkEq "an id that was never asked is dropped" [dict exists $answers "moment 99"] 0
+
+# A summary answer is three labelled lines, and place's parseSummary reads them
+# one per line: joining continuation lines with a space turned a good answer into
+# one sentence that carried the three labels as prose.
+set three "\[summary\]: SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French"
+set answers [::reviewprose::parseBatch $three [list [dict create kind summary key 0 label summary prompt "s"]]]
+checkEq "a summary answer keeps its three lines" \
+    [dict get $answers summary] "SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French"
+
+# A model that second-guesses itself mid-reply writes a bracketed token that is
+# not a label ("[move 26? no] - QUESTION 6:"); that line must not land in the
+# answer above it.
+set stray "\[moment 5\]: an answer.\n\[move 26? no\] - QUESTION 6:\n\[phase opening\]: another."
+set answers [::reviewprose::parseBatch $stray $items]
+checkEq "a stray bracketed line does not join the answer above" \
+    [dict get $answers "moment 5"] "an answer."
+
+# The reply's shape is not the model's strong suit. It may echo the question
+# header it was given, bold the label, or put a space before the colon; the
+# answer is there in each case, and refusing the shape throws it away.
+set echoed "QUESTION 1 of 2 - answer as \[moment 5\]: 3.Nf3 dropped a pawn.\nQUESTION 2 of 2 - answer as \[phase opening\]: Black equalised."
+set answers [::reviewprose::parseBatch $echoed $items]
+checkEq "an echoed question header still opens its answer" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and the next one does too" \
+    [dict get $answers "phase opening"] "Black equalised."
+
+set bold "**\[moment 5\]:** 3.Nf3 dropped a pawn.\nAnswer: \[phase opening\] : Black equalised."
+set answers [::reviewprose::parseBatch $bold $items]
+checkEq "a bold label opens its answer" [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and so does one after a word, with a spaced colon" \
+    [dict get $answers "phase opening"] "Black equalised."
+# A bare mention of a label mid-prose is not an answer boundary.
+set mention "\[moment 5\]: see \[phase opening\] for the rest."
+set answers [::reviewprose::parseBatch $mention $items]
+checkEq "a label mentioned in prose does not split the answer" \
+    [dict get $answers "moment 5"] "see \[phase opening\] for the rest."
+
+# "no answer" is the model declining, which is a failed item, not prose.
+set answers [::reviewprose::parseBatch "\[moment 5\]: no answer" $items]
+checkEq "a declined question is not prose" [dict exists $answers "moment 5"] 0
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

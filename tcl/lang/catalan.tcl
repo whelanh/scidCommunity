@@ -1233,6 +1233,7 @@ translate K ReviewVarLines {Variants a escriure}
 translate K ReviewVarCp {Marge de variants (cp)}
 translate K ReviewMoveWait {Espera la profunditat de la revisió}
 translate K ReviewMovetime {Límit de temps (ms)}
+translate K ReviewCloudAdopted {%s from the cloud}
 translate K ReviewCloudEval {Cloud pre-pass}
 translate K ReviewEstimatedRating {valoració de rendiment (d'aquesta partida)}
 translate K ReviewOpeningMoves {Moviments d'obertura}
@@ -1253,7 +1254,6 @@ translate K ReviewCoachOpeningLabel {Obertura}
 translate K ReviewCoachPhase {moviments %d-%d - precisió W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate K ReviewReportMarker {Revisió del joc}
 translate K ReviewReportSide {%s: %s%% de precisió, ACPL %d}
-translate K ReviewReportLabels {%s etiquetes: %s}
 translate K ReviewReportKeyMoments {Moments clau: %s}
 translate K ReviewReportPhases {Fases: %s}
 translate K ReviewReportPhase {%s mou %d-%d (%s %.1f / %s %.1f)}

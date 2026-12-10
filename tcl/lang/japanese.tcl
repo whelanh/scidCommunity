@@ -1248,6 +1248,7 @@ translate A ReviewVarLines {書き込む変化}
 translate A ReviewVarCp {変化のしきい値 (cp)}
 translate A ReviewMoveWait {検討の深さを待つ}
 translate A ReviewMovetime {時間制限 (ms)}
+translate A ReviewCloudAdopted {%s from the cloud}
 translate A ReviewCloudEval {Cloud pre-pass}
 translate A ReviewEstimatedRating {パフォーマンス評価（この対局から）}
 translate A ReviewOpeningMoves {オープニングムーブ}
@@ -1268,7 +1269,6 @@ translate A ReviewCoachOpeningLabel {オープニング}
 translate A ReviewCoachPhase {移動 %d-%d - 精度 W %.1f%% B %.1f%%、ACPL W %d B %d。}
 translate A ReviewReportMarker {ゲームレビュー}
 translate A ReviewReportSide {%s: %s%% 精度、ACPL %d}
-translate A ReviewReportLabels {%s ラベル: %s}
 translate A ReviewReportKeyMoments {重要な瞬間: %s}
 translate A ReviewReportPhases {フェーズ: %s}
 translate A ReviewReportPhase {%s は %d-%d を移動します (%s %.1f / %s %.1f)}

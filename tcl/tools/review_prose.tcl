@@ -49,12 +49,257 @@ proc ::reviewprose::clean {text} {
     # open a token of its own.
     regsub -all {[\[\]]} $text "" text
     set text [string trim $text]
-    if {[string length $text] > 600} { set text [string range $text 0 599] }
+    # A cap, not a target: a model that ignores the prompt's length must not
+    # put a page into the scoresheet, but a sentence cut in the middle of a
+    # word reads as a bug in the review, so the cap takes whole sentences.
+    if {[string length $text] > 1200} {
+        set text [wholeSentences [string range $text 0 1199]]
+    }
     return $text
+}
+
+# Whether the transport's last reply was cut off at its token limit. The answer
+# text cannot say so - a model that runs out of budget mid-sentence returns text
+# like any other - so the transport is asked, and the prose queue reads this
+# from inside the callback it has just received.
+proc ::reviewprose::wasCut {} {
+    if {[info exists ::auto_comment::cutOff]} { return $::auto_comment::cutOff }
+    return 0
+}
+
+# The answer's whole sentences: everything up to the last full stop that is
+# followed by more text. The sentence the model was still writing is dropped,
+# because half of it is not what it meant to say.
+proc ::reviewprose::wholeSentences {text} {
+    set text [string trim $text]
+    # Text that ends on a sentence end is whole: the model stopped at a full
+    # stop, so there is no half-written sentence to drop. This is asked first
+    # because the form below matches greedily up to the last full stop followed by
+    # whitespace, and trim has just removed that whitespace - every complete
+    # two-sentence answer lost its last sentence.
+    # The full-width stops and the Devanagari danda end a sentence too, and a
+    # Chinese or Japanese sentence end is followed by the next sentence with no
+    # space between them.
+    if {[regexp {[.!?\u2026\u3002\uff01\uff1f\u0964]["'\u201d\u2019)\]]*$} $text]} { return $text }
+    if {[regexp {^(.*(?:[.!?\u2026]["'\u201d\u2019)\]]*(?=\s)|[\u3002\uff01\uff1f\u0964]["'\u201d\u2019)\]]*))} $text -> keep]} {
+        return [string trim $keep]
+    }
+    return ""
 }
 
 proc ::reviewprose::cacheKey {item} {
     return [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+}
+
+# ::reviewprose::batchPrompt
+#   One prompt carrying every question of a run, so a review costs one request
+#   instead of one per comment. Every fact a question is built from is already in
+#   hand when the first is asked, so the questions travel together; the answer is
+#   parsed back into the same per-item results (::reviewprose::parseBatch), and
+#   the per-item path remains the retry for anything the batch did not answer.
+#
+#   The contract is stated as instructions rather than a schema, because the
+#   providers behind this are ordinary chat completions: each answer opens with
+#   its question's label in square brackets and a colon, and the next numbered
+#   question closes it.
+#
+#   `intro` is the run's own preamble (the review's facts), which the per-item
+#   prompts share; it is sent once here.
+#
+#   The facts and the questions are two named sections with a banner between
+#   them. They used to be one run of bracketed headings - `[facts game]`,
+#   `[summary 0]` - so nothing marked where reference material stopped and the
+#   asking began, and the questions carried no number to say they were a series.
+#   The section names, the count and the numbering are all stated.
+proc ::reviewprose::sectionWord {kind} {
+    switch -- $kind {
+        summary { return "summary" }
+        phase   { return "phase paragraph" }
+        moment  { return "move annotation" }
+    }
+    return $kind
+}
+
+# A block of prompt text with its trailing blank lines dropped: the batch joins
+# blocks with a blank line of its own, and a block that ends in one double-spaces
+# the next heading.
+proc ::reviewprose::trimLines {text} {
+    set lines [split $text "\n"]
+    while {[llength $lines] && [string trim [lindex $lines end]] eq ""} {
+        set lines [lrange $lines 0 end-1]
+    }
+    return [join $lines "\n"]
+}
+
+proc ::reviewprose::batchPrompt {items {intro ""}} {
+    set n [llength $items]
+    # The shape of each answer is its own question's business: the summary asks
+    # for three labelled lines, a phase for a paragraph. Only the envelope is
+    # fixed here: a numbered question opens an answer, and the next one closes
+    # it. The example is built from this run's own second question, so it can
+    # never show an id the run does not carry.
+    set exNum [expr {$n >= 2 ? 2 : 1}]
+    set exId [::reviewprose::itemId [lindex $items [expr {$n >= 2 ? 1 : 0}]]]
+    set contract {}
+    lappend contract "Answer every question below in one reply."
+    lappend contract "This request has two sections. FACTS is reference material about the game and asks nothing. QUESTIONS is the only part that asks, and every question in it is numbered."
+    lappend contract "How to answer:"
+    lappend contract "- Answer every question, in the order it is numbered."
+    lappend contract "- A question begins with a line of the form \"QUESTION $exNum of $n - answer as \[$exId\]:\". Begin its answer with that label in square brackets, a colon, then the answer:"
+    lappend contract "    \[$exId\]: the answer"
+    lappend contract "- An answer may run over several lines; the next QUESTION line starts the next answer. Do not restate the question."
+    lappend contract "- Write each label exactly once, and write nothing outside the answers: no preamble, no headings of your own, no markdown, and no remarks about your own reply."
+    lappend contract "- If a question cannot be answered, write its label with the words 'no answer' and nothing else."
+    lappend contract "- Rules written under a group heading apply to every question in that group; a question may add to them, and both apply."
+    set body {}
+    # One document, sent once. Every prompt ends with the same FACTS block, so
+    # it is hoisted in front of the questions instead of travelling with each
+    # one: five copies of the game-level facts were most of a 16 KB request.
+    # A prompt with no FACTS block (a caller that built its own) keeps its text.
+    set doc ""
+    set rules {}
+    set asks {}
+    set shared 1
+    foreach item $items {
+        set text [dict get $item prompt]
+        set at [string first "\nFACTS:\n" $text]
+        if {$at < 0} { set shared 0 ; break }
+        set r [string range $text 0 [expr {$at - 1}]]
+        set d [string range $text [expr {$at + 8}] end]
+        if {$doc eq ""} { set doc $d } elseif {$d ne $doc} { set shared 0 ; break }
+        lappend rules $r
+        set ask ""
+        catch { set ask [dict get $item ask] }
+        lappend asks [expr {$ask ne "" ? $ask : $r}]
+    }
+    if {!$shared || [llength $rules] != [llength $items]} {
+        set doc ""
+        set asks {}
+        foreach item $items { lappend asks [dict get $item prompt] }
+    }
+    set factsBody ""
+    if {$intro ne ""} { set factsBody $intro }
+    if {$doc ne ""} {
+        if {$factsBody ne ""} { append factsBody "\n\n" }
+        append factsBody $doc
+    }
+    set facts ""
+    if {$factsBody ne ""} {
+        set facts "FACTS (reference material about the game; nothing here is a question):\n$factsBody"
+    }
+    # The questions, numbered in the order they are asked, with the rules that
+    # are shared by a kind written once above that kind's questions.
+    lappend body "=========================== END OF FACTS ==========================="
+    lappend body ""
+    lappend body "QUESTIONS ($n) - answer these, and nothing in FACTS."
+    lappend body "Rules shared by every question of a group are written once, under the group heading; each question then adds only what is particular to it."
+    set seen [dict create]
+    set i 0
+    foreach item $items {
+        incr i
+        set kind [dict get $item kind]
+        set id [::reviewprose::itemId $item]
+        if {![dict exists $seen $kind]} {
+            dict set seen $kind 1
+            set r ""
+            catch { set r [dict get $item rules] }
+            if {$r ne ""} {
+                set cnt 0
+                foreach it $items { if {[dict get $it kind] eq $kind} { incr cnt } }
+                lappend body ""
+                if {$cnt == 1} {
+                    lappend body "----- rules for the [sectionWord $kind] question -----"
+                } else {
+                    lappend body "----- rules for every [sectionWord $kind] ($cnt questions; they apply to each) -----"
+                }
+                foreach l [split [trimLines $r] "\n"] { lappend body $l }
+            }
+        }
+        lappend body ""
+        lappend body "QUESTION $i of $n - answer as \[$id\]:"
+        foreach l [split [trimLines [lindex $asks [expr {$i - 1}]]] "\n"] { lappend body $l }
+    }
+    set parts {}
+    lappend parts [join $contract "\n"]
+    if {$facts ne ""} { lappend parts $facts }
+    lappend parts [join $body "\n"]
+    return [join $parts "\n\n"]
+}
+
+# The id a question is answered under: the label the model is told to write.
+# A question that carries one names itself in the reader's terms - "move 8,
+# Black", which is also the section that question is about - while the machine's
+# own key ("moment 16", a ply) reads like a move number and is not one. A caller
+# that built its own prompt keeps {kind key}.
+proc ::reviewprose::itemId {item} {
+    if {[dict exists $item label] && [dict get $item label] ne ""} {
+        return [dict get $item label]
+    }
+    return "[dict get $item kind] [dict get $item key]"
+}
+
+# ::reviewprose::parseBatch
+#   The answers in a batch reply, as a dict keyed by each question's label
+#   (::reviewprose::itemId) -> text. A line whose id is
+#   not one of the questions is dropped: an answer cannot be placed on a move it
+#   was not asked about. Text that arrives without a whole sentence is kept as it
+#   is - the writer has the final say on what a comment looks like, and a batch
+#   answer that is short is still an answer.
+proc ::reviewprose::parseBatch {text items} {
+    set out [dict create]
+    set known [dict create]
+    foreach item $items { dict set known [::reviewprose::itemId $item] 1 }
+    # The reply is read line by line, and a line carrying a label opens an
+    # answer. The label need not open the line: the model is given headers of the
+    # form "QUESTION 3 of 5 - answer as [phase opening]:" and may echo one, bold
+    # it, or write "Answer: [phase opening]:" - refusing those loses an answer
+    # that is right there. The first KNOWN label followed by a colon opens an
+    # answer; anything else is a continuation of the answer open above, because
+    # dropping continuation lines loses half a sentence.
+    set current ""
+    foreach line [split [string map [list "\r\n" "\n" "\r" "\n"] $text] "\n"] {
+        set line [string trim $line]
+        if {$line eq ""} { continue }
+        set id ""
+        set at -1
+        foreach k [dict keys $known] {
+            set i [string first "\[$k\]" $line]
+            if {$i >= 0 && ($at < 0 || $i < $at)} { set at $i ; set id $k }
+        }
+        if {$id ne ""} {
+            set rest [string range $line [expr {$at + [string length $id] + 2}] end]
+            regsub {^\s*\**\s*} $rest "" rest
+            if {[regexp {^:+\s*\**\s*(.*)$} $rest -> body]} {
+                set current $id
+                dict set out $current [string trim $body]
+                continue
+            }
+        }
+        # A label nobody asked about closes the open answer: its text must never
+        # be placed on the question above it. A model that talks to itself
+        # ("[move 26? no] - QUESTION 6:") must not have that line land in the
+        # previous answer, so any line opening with a bracketed token counts.
+        if {[regexp {^\[[^]]+\]} $line]} {
+            set current ""
+            continue
+        }
+        # Continuation lines keep their line break: the summary's answer is three
+        # labelled lines and parseSummary reads them one per line, so joining
+        # with a space turns three answers into one unparseable sentence. The
+        # phase and move blocks flatten their text when they are placed, so a
+        # wrapped paragraph is unaffected.
+        if {$current ne ""} {
+            dict set out $current "[dict get $out $current]\n$line"
+        }
+    }
+    # "no answer" is the model saying it cannot answer, which is a failed item,
+    # not prose that happens to read that way.
+    foreach id [dict keys $out] {
+        if {[string trim [dict get $out $id]] eq "no answer"} {
+            dict unset out $id
+        }
+    }
+    return $out
 }
 
 # ::reviewprose::run
@@ -73,7 +318,7 @@ proc ::reviewprose::run {prompts onProgress onDone} {
     if {[dict size $job] && [dict get $job active]} { return 0 }
     incr seq
     set job [dict create id $seq prompts $prompts index 0 results {} errors {} \
-        active 1 cancelled 0 token "" onProgress $onProgress onDone $onDone]
+        active 1 cancelled 0 token "" retried 0 onProgress $onProgress onDone $onDone]
     if {$onProgress ne ""} {
         catch { {*}$onProgress 0 [llength $prompts] {} {} {} {} }
     }
@@ -100,11 +345,27 @@ proc ::reviewprose::next {} {
     }
     # The callback is bound to the run and to the item it was asked for: a reply
     # for the wrong question, or for a run that is over, is not recorded.
+    dict set job retried 0
+    ::reviewprose::ask $id $item
+    return
+}
+
+# Ask one question, with the budget it was given. The budget is 0 unless the item
+# carries one, and 0 means "send no cap": a cap is on the model's thinking as well
+# as on its answer, and how long the answer should be is asked for in the prompt.
+# Nothing this layer writes carries one any more.
+proc ::reviewprose::ask {id item {max ""}} {
+    variable job
+    if {$max eq ""} {
+        set max 0
+        catch { if {[dict exists $item max]} { set max [dict get $item max] } }
+    }
+    # The callback is bound to the run and to the item it was asked for: a reply
+    # for the wrong question, or for a run that is over, is not recorded.
     set cb [list apply {{id item args} {
         ::reviewprose::reply $id $item {*}$args
     }} $id $item]
-    set token [::auto_comment::queryAsync [dict get $item prompt] \
-        [expr {[dict exists $item max] ? [dict get $item max] : 300}] $cb]
+    set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb]
     dict set job token $token
     return
 }
@@ -123,7 +384,46 @@ proc ::reviewprose::reply {id item args} {
         ::reviewprose::record $id $item "" [string range $text 6 end]
         return
     }
-    ::reviewprose::record $id $item [clean $text] ""
+    set text [clean $text]
+    if {[::reviewprose::wasCut]} {
+        # The transport says the reply ran out of budget: the model was still
+        # writing when it stopped. Asking once more with a bigger budget is the
+        # difference between a paragraph and a stump; after that the whole
+        # sentences that did arrive are kept, and a reply that never reached a
+        # full stop is reported rather than written.
+        # A retry passes a bigger budget, which only means anything when one was
+        # asked for: with no cap sent, the endpoint's own limit cut the reply and
+        # asking again would buy the same cut.
+        set budget 0
+        catch { if {[dict exists $item max]} { set budget [dict get $item max] } }
+        # Gemini and DeepSeek are sent no token budget at all, so a bigger one
+        # changes nothing there and the retry would only repeat the request.
+        if {[info exists ::auto_comment::provider] \
+                && $::auto_comment::provider in {gemini deepseek}} {
+            set budget 0
+        }
+        if {$budget > 0 && ![dict get $job retried]} {
+            dict set job retried 1
+            ::reviewprose::ask $id $item [expr {min($budget * 2, 4000)}]
+            return
+        }
+        set text [wholeSentences $text]
+        if {$text eq ""} {
+            ::reviewprose::record $id $item "" \
+                "the answer was cut off before its first full stop"
+            return
+        }
+    }
+    if {$text eq ""} {
+        # clean() answers "" for a reply it could not keep: over the cap with no
+        # complete sentence in it, or nothing at all. Stored as a success, that is
+        # an answer the queue counts as written and the reader never sees - the
+        # review says it has prose and the comment is empty.
+        ::reviewprose::record $id $item "" \
+            "the answer was not text the review could keep"
+        return
+    }
+    ::reviewprose::record $id $item $text ""
     return
 }
 

@@ -1138,6 +1138,7 @@ translate d ReviewVarLines {Varianter, der skal indsættes}
 translate d ReviewVarCp {Variantmargin (centibønder)}
 translate d ReviewMoveWait {Vent, til analysedybden er nået}
 translate d ReviewMovetime {Tidsgrænse (ms)}
+translate d ReviewCloudAdopted {%s from the cloud}
 translate d ReviewCloudEval {Indledende analyse i skyen}
 translate d ReviewEstimatedRating {præstationsrating (i dette parti)}
 translate d ReviewOpeningMoves {Åbningstræk}
@@ -1158,7 +1159,6 @@ translate d ReviewCoachOpeningLabel {Åbning}
 translate d ReviewCoachPhase {træk %d–%d – nøjagtighed: hvid %.1f%%, sort %.1f%%. Gns. tab i centibønder: hvid %d, sort %d.}
 translate d ReviewReportMarker {Partigennemgang}
 translate d ReviewReportSide {%s: %s%% nøjagtighed, gns. tab i centibønder %d}
-translate d ReviewReportLabels {Bedømmelser for %s: %s}
 translate d ReviewReportKeyMoments {Afgørende øjeblikke: %s}
 translate d ReviewReportPhases {Faser: %s}
 translate d ReviewReportPhase {%s, træk %d–%d (%s %.1f / %s %.1f)}

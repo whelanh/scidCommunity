@@ -503,7 +503,10 @@ set wrote $::comment(3)
 checkEq "exactly one question went to the queue" [llength $::askedPrompts] 1
 check "the question asks for one sentence" \
     [has [lindex $::askedPrompts 0] "ONE sentence"]
-check "at a short answer length" [expr {$::askedMax > 0 && $::askedMax <= 300}]
+# No cap is sent: a budget is on the model's thinking as well as its answer, so
+# the sentence's length is asked for in the prompt ("ONE sentence") and the
+# transport is given 0, which leaves the key out of the request entirely.
+checkEq "with no token cap asked of the transport" $::askedMax 0
 checkEq "the sentence is added to the probe's line" \
     [countOf $wrote {\[Coach\] Threat:[^\n]*back rank}] 1
 check "the facts are still there, ahead of the sentence" \

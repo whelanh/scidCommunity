@@ -63,6 +63,39 @@ proc ::stored_eval::store {id fenKey depth source pvlines} {
     set db($id,$fenKey) [list $depth $source $pvlines]
 }
 
+# The deepest evaluation any engine holds for a position key, or "" when none
+# does. The store is per engine, but the question "has Lichess already answered
+# this position" is not: a review should not re-ask what the engine window has
+# asked, whichever engine asked it.
+proc ::stored_eval::find {fenKey {minLines 0} {source ""}} {
+    variable db
+    if {$fenKey eq ""} { return "" }
+    set best ""
+    set bestDepth -1
+    foreach name [array names db] {
+        # db($id,$fenKey): an engine id never contains a comma.
+        set comma [string first , $name]
+        if {$comma < 0} { continue }
+        if {[string range $name [expr {$comma + 1}] end] ne $fenKey} { continue }
+        set entry $db($name)
+        set depth [lindex $entry 0]
+        if {![string is integer -strict $depth]} { continue }
+        # A caller that needs a MultiPV set asks for the lines here: the deepest
+        # record and the deepest record that can answer the question are not the
+        # same one, and taking the first and then rejecting it hid the second.
+        if {$minLines > 0 && [llength [lindex $entry 2]] < $minLines} { continue }
+        # A caller that may only use one kind of record asks for it here. Filtering
+        # after the fact let a deep record of the other kind win and then be thrown
+        # away, taking a usable one with it.
+        if {$source ne "" && [lindex $entry 1] ne $source} { continue }
+        if {$depth > $bestDepth} {
+            set bestDepth $depth
+            set best $entry
+        }
+    }
+    return $best
+}
+
 # Clear the stored eval DB for a specific engine window.
 proc ::stored_eval::clear {id} {
     variable db

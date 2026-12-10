@@ -82,11 +82,11 @@ set ::cloudCallbacks {}
 # branch, which is what a broken transport (no curl, no http package) looks like
 # from the module above it.
 set ::cloudThrow 0
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} {
     if {$::cloudThrow} {
         error {couldn't execute "curl": no such file or directory}
     }
-    lappend ::cloudRequests [list $fen $variant $mpv]
+    lappend ::cloudRequests [list $fen $variant $mpv $group]
     lappend ::cloudCallbacks $callback
     return "stubfd[llength $::cloudCallbacks]"
 }
@@ -268,6 +268,12 @@ puts "\ndepth bound only: the cloud at the depth asked for skips the search"
 ::reviewcloud::reset
 checkEq "the pass starts" [newPass [list [list 0 $::START]] 3 {depth 20 movetime {}}] ""
 checkEq "the cloud is asked about the position" [llength $::cloudRequests] 1
+# Its own group, not the eval pane's stream: the worker keeps one pending
+# request per group, and a shared one dropped this pass's request whenever the
+# eval pane asked about the board - the pre-pass then waited out its deadline
+# and searched every position locally.
+checkEq "under the pre-pass's own group" \
+    [lindex $::cloudRequests 0 3] review
 checkEq "and no search is sent while the answer is out" [sentCount Go] 0
 # The stub has not answered: this is the "no synchronous network call" property.
 checkEq "the pass has produced nothing yet" $::doneCalls 0
@@ -778,7 +784,7 @@ puts "\na body that will not parse is no answer"
 set probeKey [::reviewcloud::cacheKey $probeFen 3]
 # A transport that hands back a handle without asking anybody.
 rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} { return pipe1 }
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} { return pipe1 }
 rename ::reviewcloud::parse ::reviewcloud::parseReal
 proc ::reviewcloud::parse {json fen} { error "not a body this code knows" }
 ::reviewcloud::begin h1 {} {} 3 standard {}
@@ -803,7 +809,7 @@ set probeKey [::reviewcloud::cacheKey $probeFen 3]
 if {[llength [info commands ::lichess_eval::cloudEvalAsyncReal]] == 0} {
     rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
 }
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} { return pipe1 }
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} { return pipe1 }
 ::reviewcloud::begin h2 {} {} 3 standard {}
 ::reviewcloud::query h2 $probeFen standard 3 {}
 ::reviewcloud::arrived h2 1 {{"error":"No cloud evaluation available for the given position"}}
@@ -832,9 +838,10 @@ set ::threadUrl ""
 set ::threadCb ""
 set ::threadReply ""
 proc ::testCloudReply {ok data err} { set ::threadReply [list $ok $data $err] }
-proc sc_cloudEval {url callback} {
+proc sc_cloudEval {url callback {group ""}} {
     set ::threadUrl $url
     set ::threadCb $callback
+    set ::threadGroup $group
     return ""
 }
 set h [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
@@ -845,6 +852,21 @@ set threadBody {{"pvs":[{"moves":"e2e4 e7e5"}]}}
 {*}$::threadCb $threadBody
 checkEq "the body arrives as the answer" [lindex $::threadReply 0] 1
 checkEq "and is handed on whole" [lindex $::threadReply 1] $threadBody
+
+# A callback passed as a command prefix with arguments - the pre-pass's own
+# shape, "::reviewcloud::arrived {pass1 0}". Freezing it in another [list ...]
+# made the whole prefix one command name, so the answer died inside the
+# callback's own catch and the pre-pass never heard from the worker: it waited
+# out its deadline and searched every position locally.
+set ::prefixGot ""
+proc ::prefixCallback {tag ok data err} {
+    set ::prefixGot [list $tag $ok [string length $data]]
+}
+set hPrefix [::lichess_eval::cloudEvalAsync $probeFen standard 3 \
+    [list ::prefixCallback pass1]]
+{*}$::threadCb $threadBody
+checkEq "a multi-word callback prefix is run with the answer" \
+    $::prefixGot [list pass1 1 [string length $threadBody]]
 
 # A request the pass walked away from is not delivered.
 set ::threadReply "untouched"
@@ -860,6 +882,121 @@ set h3 [::lichess_eval::cloudEvalAsync $probeFen standard 3 ::testCloudReply]
 {*}$::threadCb ""
 checkEq "an empty body is a failure" [lindex $::threadReply 0] 0
 rename sc_cloudEval ""
+
+puts "\nthe engine window's own answers are read, not re-asked"
+
+# The window asks Lichess the same question and keeps the answer in
+# ::stored_eval, per engine. A review of a game the window has looked at must
+# read that record: re-asking for positions it already holds is what made one
+# run fetch 15 of its 16 positions from the network.
+source [file join $root tcl tools stored_eval.tcl]
+# The spec is turned into a FEN by ::chessboard, the pure-Tcl board: without it
+# ::reviewcloud::fenForSpec answers "" and every position is searched locally,
+# which is what the sections above only ever saw because they passed no spec.
+source [file join $root tcl utils chessboard.tcl]
+::reviewcloud::reset
+::stored_eval::clearAll
+set heldFen {rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1}
+::stored_eval::store 1 [::stored_eval::fenKey $heldFen] 30 lichess \
+    {{1 24 cp e7e5 g1f3 b8c6} {2 18 cp c7c5}} 
+checkEq "the window's record is found whichever engine asked" \
+    [llength [::stored_eval::find [::reviewcloud::key $heldFen]]] 3
+
+set limits [dict create depth 20 movetime 0]
+set ::asked {}
+if {[llength [info commands ::lichess_eval::cloudEvalAsyncReal]] == 0} {
+    rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsyncReal
+}
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} {
+    lappend ::asked $fen
+    return pipe1
+}
+# A spec is the string the driver sends the engine, not a Tcl list: a list
+# stringifies the FEN inside braces and ::chessboard cannot read it.
+set heldSpec "position fen $heldFen"
+set answer [::reviewcloud::begin hs $heldSpec $limits 2 standard {}]
+checkEq "a position the window holds is answered from its record" \
+    [dict get $answer action] cloud
+checkEq "at the window's depth" [dict get $answer depth] 30
+checkEq "and nothing was asked of the network" $::asked {}
+checkEq "the lines come with it" [dict size [dict get $answer lines]] 2
+
+# A record the pass cannot use is not an answer: a MultiPV-1 record cannot serve
+# a verdict that needs the alternatives, and the position is asked as usual.
+::reviewcloud::reset
+set narrow [::reviewcloud::begin hn $heldSpec $limits 3 standard {}]
+checkEq "a narrower record than the verdict needs is not taken" \
+    [dict get $narrow action] wait
+checkEq "so the position is asked" [llength $::asked] 1
+# A record shallower than the depth bound is not a shortcut either. Kept in the
+# cache it would answer "no cloud answer" for every later position in the pass,
+# and a depth-only review would search locally a position the cloud had already
+# answered past its own bound.
+::reviewcloud::reset
+::stored_eval::clearAll
+::stored_eval::store 1 [::stored_eval::fenKey $heldFen] 10 lichess \
+    {{1 24 cp e7e5 g1f3 b8c6} {2 18 cp c7c5}}
+set ::asked {}
+set shallow [::reviewcloud::begin hs2 $heldSpec $limits 2 standard {}]
+checkEq "a record under the depth asked for is not adopted" \
+    [dict get $shallow action] wait
+checkEq "so the position is asked of the service after all" [llength $::asked] 1
+
+# The store holds what the window searched as well as what the service answered.
+# A depth-only pass that took the window's own record would skip its search on
+# the strength of a position that happened to be on screen, and the count of what
+# the cloud answered would include a search the cloud never ran.
+::reviewcloud::reset
+::stored_eval::clearAll
+::stored_eval::store 1 [::stored_eval::fenKey $heldFen] 30 engine \
+    {{1 24 cp e7e5 g1f3 b8c6} {2 18 cp c7c5}}
+set ::asked {}
+set own [::reviewcloud::begin hs3 $heldSpec $limits 2 standard {}]
+checkEq "the window's own search is not a cloud answer" [dict get $own action] wait
+checkEq "and the position is asked" [llength $::asked] 1
+
+# The deepest record and the deepest record that can answer the question are not
+# the same one: a deep MultiPV-1 record must not hide a shallower one holding the
+# lines the verdict needs.
+::stored_eval::clearAll
+set findFen {rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1}
+set findKey [::stored_eval::fenKey $findFen]
+# Two engines hold the same position: the store is per engine, and the deeper
+# record is not allowed to be replaced by the shallower one.
+::stored_eval::store 1 $findKey 30 lichess {{1 24 cp e7e5}}
+::stored_eval::store 2 $findKey 12 lichess {{1 18 cp e7e5} {2 14 cp c7c5}}
+checkEq "the deepest record is the deep one" \
+    [lindex [::stored_eval::find $findKey] 0] 30
+checkEq "and the deepest record with two lines is the other" \
+    [lindex [::stored_eval::find $findKey 2] 0] 12
+# A caller that may only use one kind of record asks for it, or the deepest record
+# of the other kind wins and is then thrown away - taking a usable one with it.
+::stored_eval::clearAll
+::stored_eval::store 1 $findKey 30 engine {{1 24 cp e7e5} {2 18 cp c7c5}}
+::stored_eval::store 2 $findKey 25 lichess {{1 22 cp e7e5} {2 16 cp c7c5}}
+checkEq "the deepest record of any kind is the engine's" \
+    [lindex [::stored_eval::find $findKey] 0] 30
+checkEq "the cloud answer is the lichess one" \
+    [lindex [::stored_eval::find $findKey 0 lichess] 0] 25
+::stored_eval::clearAll
+::stored_eval::clearAll
+
+# A reply with a hole in it is not a shorter reply: the lines are numbered, and
+# the second would be handed to the verdict as the best move. The hole is refused
+# where it is read - a parse carrying a depth, which is the only reply the pass
+# would ever see - and again by ::reviewcloud::lines for a set built by hand.
+::reviewcloud::reset
+set holedJson {{"depth":24,"pvs":[{"moves":"","cp":20},{"moves":"e7e5 g1f3","cp":15}]}}
+checkEq "a reply whose first line has no move is unusable whole" \
+    [::reviewcloud::parse $holedJson $blackFen] ""
+set holedSet [dict create depth 24 stm b \
+    pvs [list [list "" 20 ""] [list "e7e5 g1f3" 15 ""]]]
+checkEq "and a set with a hole in it is not renumbered" \
+    [::reviewcloud::lines $holedSet 2] ""
+
+rename ::lichess_eval::cloudEvalAsync ""
+rename ::lichess_eval::cloudEvalAsyncReal ::lichess_eval::cloudEvalAsync
+::stored_eval::clearAll
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

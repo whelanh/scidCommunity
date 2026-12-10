@@ -193,16 +193,16 @@ proc ::reviewcloud::parse {json fen} {
             regexp {"cp"\s*:\s*(-?\d+)} $obj -> cp
             regexp {"mate"\s*:\s*(-?\d+)} $obj -> mate
             if {$moves eq ""} {
-                set remaining [string range $remaining [expr {[lindex $objMatch 1] + 1}] end]
-                continue
+                # A pv with no move is a hole in a numbered set: skipping it hands
+                # the next line the slot this one owned, and the verdict is then
+                # built on the second-best line as if it were the best.
+                return ""
             }
             if {$cp eq "" && $mate eq ""} {
-                # A line with no score cannot feed a verdict, and a first line
-                # that cannot be read makes the whole reply unusable: the order
-                # is the ranking.
-                if {![llength $pvs]} { return "" }
-                set remaining [string range $remaining [expr {[lindex $objMatch 1] + 1}] end]
-                continue
+                # A line with no score cannot feed a verdict, wherever it sits: the
+                # order is the ranking, so an unreadable slot makes the reply
+                # unusable rather than shifting every line after it up one.
+                return ""
             }
             lappend pvs [list $moves $cp $mate]
             set remaining [string range $remaining [expr {[lindex $objMatch 1] + 1}] end]
@@ -242,7 +242,10 @@ proc ::reviewcloud::lines {entry mpv} {
         foreach move [split $moves " "] {
             if {$move ne ""} { lappend pvMoves $move }
         }
-        if {![llength $pvMoves]} { continue }
+        # A MultiPV set is numbered: slot 1 is the best line. A slot that cannot
+        # be read is not dropped - dropping it would hand slot 2 to the caller as
+        # the best move, and the verdict would be built on the second-best line.
+        if {![llength $pvMoves]} { return "" }
         if {$mate ne "" && [string is integer -strict $mate]} {
             # White's mate distance to the mover's, then the app's encoding is
             # ::reviewdriver::lineScore's job (::movelabels::mateToCp), exactly
@@ -253,11 +256,55 @@ proc ::reviewcloud::lines {entry mpv} {
             set value [expr {$stm eq "w" ? $cp : -$cp}]
             set type cp
         } else {
-            continue
+            return ""
         }
         dict set out $index [list $depth $value $type $pvMoves]
     }
     return $out
+}
+
+# A stored evaluation, in this module's shape, from the engine window's own
+# record of a Lichess reply: {depth source pvlines}, each line
+# {multipv score score_type pv_uci}. The score is Lichess's, White-relative, so
+# it needs no conversion - `lines` applies the side to move exactly as it does
+# to a fresh reply. "" when the record cannot serve a comparison.
+proc ::reviewcloud::fromStored {stored fen} {
+    if {[llength $stored] < 3} { return "" }
+    lassign $stored depth source pvlines
+    if {![string is integer -strict $depth]} { return "" }
+    set stm [lindex [split [string trim $fen]] 1]
+    if {$stm ne "w" && $stm ne "b"} { return "" }
+    set pvs {}
+    foreach line $pvlines {
+        lassign $line multipv score score_type pv_uci
+        if {$pv_uci eq ""} { continue }
+        if {$score_type eq "mate" && [string is integer -strict $score]} {
+            lappend pvs [list $pv_uci "" $score]
+        } elseif {$score_type eq "cp" && [string is integer -strict $score]} {
+            lappend pvs [list $pv_uci $score ""]
+        }
+    }
+    if {![llength $pvs]} { return "" }
+    return [dict create depth $depth stm $stm pvs $pvs source $source]
+}
+
+# The evaluation the engine window already holds for this position, or "".
+# The window asks Lichess the same question the review does, and its Stored
+# Evaluations pane is that answer; a review of a game the window has looked at
+# must not spend its whole pre-pass re-asking for positions it already has.
+proc ::reviewcloud::held {fen {mpv 0}} {
+    if {[llength [info commands ::stored_eval::find]] == 0} { return "" }
+    set stored ""
+    catch { set stored [::stored_eval::find [::reviewcloud::key $fen] $mpv lichess] }
+    if {$stored eq ""} { return "" }
+    # The store holds two kinds of record: what this endpoint answered, and what
+    # the engine window searched itself. Only the first is the cloud's answer.
+    # Adopting the second would count a local search as one the cloud saved (the
+    # status line says so, and the run's own tally is a fact a reader is given),
+    # and a depth-only pass would skip a search on the strength of a position the
+    # window happened to have looked at.
+    if {[lindex $stored 1] ne "lichess"} { return "" }
+    return [::reviewcloud::fromStored $stored $fen]
 }
 
 # The cloud evaluation as a usable line dict, or "" when it cannot be used.
@@ -340,6 +387,29 @@ proc ::reviewcloud::begin {handle spec limits mpv variant arrive} {
         set entry $::reviewcloud::cache($k)
     }
     if {!$known} {
+        # What the engine window already asked, if it asked: same endpoint,
+        # same key, one answer for both. Only a record the pass could actually
+        # use is taken - a MultiPV-1 record cannot serve a MultiPV-3 verdict.
+        set stored [::reviewcloud::held $fen $mpv]
+        if {$stored ne "" && [::reviewcloud::lines $stored $mpv] ne ""} {
+            set ::reviewcloud::cache($k) $stored
+            set known 1
+            set entry $stored
+        }
+    }
+    # A record that cannot answer this pass is not an answer. It stays in the
+    # cache - a later pass may want it - but it must not stop the lookup: with a
+    # depth bound, a stored evaluation shallower than the bound used to send the
+    # pass into a local search that the cloud could have saved, and the same for a
+    # record holding fewer lines than the verdict needs.
+    if {$known && $entry ne "none"} {
+        if {[::reviewcloud::lines $entry $mpv] eq ""} {
+            set known 0
+        } elseif {$T <= 0 && ![::reviewcloud::reaches $D [dict get $entry depth]]} {
+            set known 0
+        }
+    }
+    if {!$known} {
         # A depth-only pass has nothing else to do while the lookup runs, and
         # the lookup is one cheap call; a timed pass searches beside it.
         if {![::reviewcloud::query $handle $fen $variant $mpv $arrive]} {
@@ -387,8 +457,13 @@ proc ::reviewcloud::query {handle fen variant mpv arrive} {
     set ::reviewcloud::pending($handle) [dict create \
         fen $fen mpv $mpv arrive $arrive]
     if {[catch {
+        # Its own group: the eval pane asks the same worker about the board, and
+        # a newest-wins queue shared with it dropped this pass's request (the
+        # pre-pass then waited out its deadline and searched every position
+        # locally). Within the group the newest position still wins, which is
+        # what a timed pass wants.
         set th [::lichess_eval::cloudEvalAsync $fen $variant $mpv \
-            [list ::reviewcloud::arrived $handle]]
+            [list ::reviewcloud::arrived $handle] review]
     } err]} {
         # The transport could not even be started: no cloud for this pass.
         unset -nocomplain ::reviewcloud::pending($handle)

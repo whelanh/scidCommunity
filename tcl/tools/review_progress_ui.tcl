@@ -22,8 +22,24 @@ namespace eval ::reviewprogress::ui {
     variable win .reviewProgress
     # The board's base path, which is what ::board::new and ::board::update
     # take; its canvas is $board.bd.
-    variable board $win.board
+    variable board $win.stage.board
+    # The size a fresh board is built at, before the pane has a measured width
+    # to size it by. ::reviewprogress::ui::layout replaces it on the first
+    # <Configure>, and the pane keeps the size the space allows from then on.
     variable psize 40
+    # The arrangement last applied, as {orientation psize}: a resize that
+    # arrives at the same answer is a no-op, which is what keeps a configure
+    # storm from resizing - and redrawing - the board on every event.
+    variable plan ""
+    # How many lines the pane last drew. Only a change re-runs the layout: the
+    # lines area is as tall as the lines in it.
+    variable lineRows -1
+    # The rows last written into the lines widget, as lineParts answered them.
+    # A search that repeats a line is not a repaint, and a widget rewritten every
+    # tick is a widget that flickers.
+    variable shownLines {}
+    # The pending layout, so a burst of <Configure> events runs one layout.
+    variable layoutTimer ""
 }
 
 proc ::reviewprogress::ui::title {} {
@@ -49,12 +65,36 @@ proc ::reviewprogress::ui::build {} {
 
     if {[winfo exists $board]} { return $win }
     if {![winfo exists $win]} { return "" }
+    # A pane closed and reopened gets new widgets, so what the old ones were
+    # last laid out and drawn with is forgotten: otherwise layout() sees the same
+    # plan and leaves the new board at its first size, and draw() sees the same
+    # lines and leaves the new lines widget empty.
+    variable plan
+    variable lineRows
+    variable shownLines
+    set plan ""
+    set lineRows -1
+    set shownLines {}
 
     # The ttk widgets inside follow the theme, but the frame the dock creates is
     # a classic Tk widget and keeps Tk's grey. The pane's padding and the strip
     # around Cancel are that frame, so on every dark theme it stayed light grey.
     # Paint it with the theme's background and repaint it when the theme changes.
     catch { ::applyThemeColor_background $win }
+
+    # The stage holds the board and the lines, and decides nothing: which of the
+    # two sits where is ::reviewprogress::stagePlan's answer, applied by
+    # ::reviewprogress::ui::layout. It is a frame of its own so the rows around
+    # it do not move when the arrangement changes - and it is made FIRST,
+    # because a widget belongs to the parent it was created in: a board built
+    # under the pane and then merely `grid -in` the stage is managed by a master
+    # that is not its parent, which draws nothing at all.
+    ttk::frame $win.stage
+    grid $win.stage -row 1 -column 0 -sticky news -padx 8
+
+    ttk::label $win.header -text [::reviewprogress::ui::title] -anchor w \
+        -font font_SmallBold
+    ttk::label $win.progress -text "" -anchor w -font font_Small
 
     # ::board::new takes a path that does NOT exist yet: it refuses a widget
     # that already exists, creates the frame itself with -class Board (which is
@@ -66,10 +106,16 @@ proc ::reviewprogress::ui::build {} {
     # Read-only by construction: no square bindings are installed by
     # ::board::new, and the canvas is neither focusable nor a drop target.
     catch { $board.bd configure -takefocus 0 -cursor "" }
+    grid $board -row 0 -column 0
 
-    ttk::label $win.header -text [::reviewprogress::ui::title] -anchor w \
-        -font font_SmallBold
-    ttk::label $win.progress -text "" -anchor w -font font_Small
+    # The engine's lines, drawn with the engine window's own recipe: a themed
+    # text widget with the score in its `header` tag and the line in `moves`.
+    # It is sized to its content here rather than left at the text widget's
+    # default 80 columns, which would ask the stage for more width than the
+    # lines need. Never editable, never focused, never selected.
+    ttk_text $win.stage.lines -height 1 -width 1 -padx 4 -wrap none -takefocus 0 \
+        -state disabled
+    grid $win.stage.lines -row 0 -column 1 -sticky nw -padx {8 0}
 
     # The determinate bar (#422 item 3). Its value is ::reviewui::passFraction
     # of the driver's own counts and nothing else, so the bar and the status
@@ -87,23 +133,161 @@ proc ::reviewprogress::ui::build {} {
         -command ::reviewprogress::ui::cancel
 
     grid $win.header -row 0 -column 0 -sticky we -padx 8 -pady {8 4}
-    grid $board -row 1 -column 0 -sticky news -padx 8
     grid $win.progress -row 2 -column 0 -sticky we -padx 8 -pady {6 0}
     grid $win.bar -row 3 -column 0 -sticky we -padx 8 -pady {2 8}
     grid $win.coach -row 4 -column 0 -sticky we -padx 8 -pady {6 0}
     grid $win.coachbar -row 5 -column 0 -sticky we -padx 8 -pady {2 8}
     grid $win.cancel -row 6 -column 0 -sticky e -padx 8 -pady {0 8}
     grid remove $win.coach $win.coachbar
-    # The board takes the space: a pane that does not grow with the dock is a
+    # The stage takes the space: a pane that does not grow with the dock is a
     # board the reader cannot see.
     grid rowconfigure $win 1 -weight 1
     grid columnconfigure $win 0 -weight 1
 
     # Coming back to a hidden tab: draw the run as it is now.
-    bind $win <Map> ::reviewprogress::ui::redraw
+    bind $win <Map> ::reviewprogress::ui::mapped
+    # The dock's paned window and the notebook both resize the pane, and the
+    # board is the one widget that has to answer: a board fixed at the size the
+    # pane was built at is a board smaller than the space it sits in.
+    bind $win.stage <Configure> ::reviewprogress::ui::layoutLater
 
     ::reviewprogress::setPainter ::reviewprogress::ui::draw
     return $win
+}
+
+# A mapped pane is drawn and sized: the tab that comes back may be a different
+# size from the one that went away.
+proc ::reviewprogress::ui::mapped {} {
+    ::reviewprogress::ui::redraw
+    ::reviewprogress::ui::layout
+    return
+}
+
+# One layout per burst of <Configure> events. The geometry questions below are
+# cheap, but resizing the board redraws it, and a window manager drags a frame
+# in dozens of steps.
+proc ::reviewprogress::ui::layoutLater {} {
+    variable layoutTimer
+    catch { after cancel $layoutTimer }
+    set layoutTimer [after 60 ::reviewprogress::ui::layout]
+    return
+}
+
+# Where the board and the lines go, and how big the board can be.
+#
+# The pane's two parts want the same space: the board wants a square, the lines
+# want a column or a strip. Which arrangement leaves the bigger board is
+# ::reviewprogress::stagePlan's arithmetic; this measures the stage, tells it
+# what the lines need, and applies the answer. A pane too small for any board
+# keeps the one it has - shrinking the board to nothing is not maximising it.
+proc ::reviewprogress::ui::layout {} {
+    variable win
+    variable board
+    variable plan
+    variable layoutTimer
+    set layoutTimer ""
+    if {![winfo exists $win]} { return }
+    set stage $win.stage
+    if {![winfo exists $stage]} { return }
+    set w [winfo width $stage]
+    set h [winfo height $stage]
+    if {$w < 80 || $h < 80} { return }
+
+    # What the lines need: one row per line, the tallest row the font allows,
+    # and the width the widget asks for. Asking the widget is not laziness - it
+    # has already sized itself to its content, and measuring the strings here
+    # would be a second opinion about a question it answered.
+    set lines {}
+    catch { set lines [::reviewprogress::lineText [::reviewprogress::job]] }
+    set rows 3
+    if {[llength $lines] > $rows} { set rows [llength $lines] }
+    set lineHeight 12
+    catch { set lineHeight [font metrics font_Regular -linespace] }
+    set linesH [expr {$rows * $lineHeight + 6}]
+    set linesW 0
+    catch { set linesW [winfo reqwidth $win.stage.lines] }
+    if {$linesW < 1} { set linesW 240 }
+    # A column is a share of the pane, not a second pane: half the width is the
+    # most the lines may take before the board is the thing that suffers.
+    set cap [expr {int($w / 2)}]
+    if {$linesW > $cap} { set linesW $cap }
+    if {$linesW < 140} { set linesW 140 }
+
+    # What the board's frame adds around its canvas - the rank and file labels,
+    # the headroom a tall piece needs - measured from the board itself rather
+    # than assumed here.
+    set size 40
+    catch { set size [::board::size $board] }
+    set extraW 0
+    set extraH 0
+    catch {
+        set extraW [expr {[winfo reqwidth $board] - $size * 8}]
+        set extraH [expr {[winfo reqheight $board] - $size * 8}]
+    }
+    if {$extraW < 0} { set extraW 0 }
+    if {$extraH < 0} { set extraH 0 }
+
+    # The piece sizes the board may be drawn at. A pane that has no piece set
+    # loaded yet - or a harness with no images - has none, and then the board
+    # keeps the size it was built at rather than being resized to nothing.
+    set sizes {}
+    catch { set sizes $::boardSizes }
+
+    set answer [::reviewprogress::stagePlan $w $h \
+        [dict create pad 8 linesW $linesW linesH $linesH \
+            sizes $sizes extraW $extraW extraH $extraH]]
+    set orientation [dict get $answer orientation]
+    set wanted [dict get $answer psize]
+    if {$wanted <= 0} { set wanted $size }
+    set next [list $orientation $wanted]
+    # The same answer as last time is not a resize: applying it again would
+    # redraw the board for nothing, and a configure storm would do it endlessly.
+    if {$next eq $plan} { return }
+    set plan $next
+    ::reviewprogress::ui::place $orientation
+    if {$wanted != $size} {
+        catch { ::board::resize $board $wanted }
+    }
+    return
+}
+
+# Put the two parts where the plan says, as one group: the board and then the
+# lines, with the slack on the outside. Two things follow from that:
+#
+#   * the lines sit in the cell right after the board, never against the pane's
+#     far edge with a grey gulf in between - which is not "beside the board" in
+#     any sense a reader cares about;
+#   * the board is aligned to the edge the arrangement reads from: the left when
+#     the lines are beside it, the top when they are under it. The pane is read
+#     from its top left, and a board floating in the middle of a wide stage with
+#     the lines out at the side is a board the eye has to find.
+proc ::reviewprogress::ui::place {orientation} {
+    variable win
+    variable board
+    if {![winfo exists $win.stage] || ![winfo exists $win.stage.lines]} { return }
+    set s $win.stage
+    # Every weight is reset first: the arrangement that was applied last must not
+    # keep its slack where this one does not want it.
+    foreach c {0 1 2 3} { grid columnconfigure $s $c -weight 0 }
+    foreach r {0 1 2 3} { grid rowconfigure $s $r -weight 0 }
+    if {$orientation eq "below"} {
+        # The lines are under the board: the board clings to the top, the slack
+        # is the row beneath them, and the column is weighted so the pair stays
+        # centred across the pane.
+        grid columnconfigure $s 0 -weight 1
+        grid rowconfigure $s 2 -weight 1
+        grid $board -row 0 -column 0
+        grid $win.stage.lines -row 1 -column 0 -sticky "" -pady {6 0}
+    } else {
+        # The lines are beside the board: the board clings to the left, the slack
+        # is the column after them, and the row is weighted so the pair stays
+        # centred down the pane.
+        grid rowconfigure $s 0 -weight 1
+        grid columnconfigure $s 2 -weight 1
+        grid $board -row 0 -column 0
+        grid $win.stage.lines -row 0 -column 1 -sticky "" -padx {8 0}
+    }
+    return
 }
 
 # Open the pane: create it through the dock on first use, then show it where
@@ -138,6 +322,8 @@ proc ::reviewprogress::ui::open {} {
 proc ::reviewprogress::ui::idle {} {
     variable win
     variable board
+    variable lineRows
+    variable shownLines
     if {![::reviewprogress::ui::exists]} { return }
     catch { $win.header configure -text [tr ReviewProgressTitle] }
     catch { $win.progress configure -text [tr ReviewProgressIdle] }
@@ -146,6 +332,18 @@ proc ::reviewprogress::ui::idle {} {
     catch { $win.coachbar configure -value 0 }
     catch { grid remove $win.coach $win.coachbar }
     catch { $win.cancel configure -state disabled }
+    # No run, no lines: the pane shows the position it is on and nothing about a
+    # search that is not happening.
+    set shownLines {}
+    catch {
+        $win.stage.lines configure -state normal
+        $win.stage.lines delete 1.0 end
+        $win.stage.lines configure -height 1 -state disabled
+    }
+    if {$lineRows != 0} {
+        set lineRows 0
+        ::reviewprogress::ui::layout
+    }
     set boardString ""
     catch { set boardString [::reviewprogress::positionToBoard [sc_pos fen]] }
     if {$boardString ne ""} {
@@ -179,6 +377,8 @@ proc ::reviewprogress::ui::paintBoard {boardString} {
 proc ::reviewprogress::ui::draw {job} {
     variable win
     variable board
+    variable lineRows
+    variable shownLines
     if {![::reviewprogress::ui::exists]} { return }
     # A finished run leaves no job. The painter is called with it, so this is
     # where the pane falls back to saying so rather than freezing on the last
@@ -241,6 +441,57 @@ proc ::reviewprogress::ui::draw {job} {
         # than leaving it under the new header; a blank board is honest until
         # the first search arrives.
         ::reviewprogress::ui::paintBoard [string repeat . 64]
+    }
+
+    # The lines the engine is considering, from the job alone, written the way
+    # the engine window writes its own: depth, the score in the header tag, then
+    # the line. The rows stay on the pane until the position the search has moved
+    # to reports its own, so a ply is a new board with the last lines still under
+    # it rather than a blank box - the engine window's own MultiPV display does
+    # exactly this, and a pane that empties at every ply is the blink the reader
+    # sees.
+    set parts {}
+    catch { set parts [::reviewprogress::lineParts $job] }
+    # Rewriting rows that have not changed is a repaint nobody asked for: the
+    # search repeats a line as it deepens, and a widget rewritten on every tick
+    # is a widget that flickers.
+    if {$parts ne $shownLines} {
+        set shownLines $parts
+        catch {
+            $win.stage.lines configure -state normal
+            $win.stage.lines delete 1.0 end
+            set chars 1
+            foreach part $parts {
+                lassign $part depth score moves
+                $win.stage.lines insert end "$depth  "
+                $win.stage.lines insert end $score header
+                $win.stage.lines insert end "  $moves\n" moves
+                set len [expr {[string length $depth] + [string length $score] \
+                    + [string length $moves] + 5}]
+                if {$len > $chars} { set chars $len }
+            }
+            # The widget asks for what the lines need and no more: a text widget
+            # left at its default 80 columns would take the width from the board.
+            # It only ever grows - a shallower answer with a shorter line is not
+            # a reason to resize the pane, and resizing it twice a ply is what the
+            # reader sees as the display moving under the board.
+            if {[llength $parts] > 0} {
+                if {$chars > [$win.stage.lines cget -width]} {
+                    $win.stage.lines configure -width $chars
+                }
+                if {[llength $parts] > [$win.stage.lines cget -height]} {
+                    $win.stage.lines configure -height [llength $parts]
+                }
+            }
+            $win.stage.lines configure -state disabled
+        }
+    }
+    # The lines area is as tall as the lines in it. A run that needs more rows
+    # than it has is the one arrangement change worth a re-layout; a ply with no
+    # answer yet, or one fewer line than the last, is not.
+    if {[llength $parts] > $lineRows} {
+        set lineRows [llength $parts]
+        ::reviewprogress::ui::layout
     }
     return
 }

@@ -1,0 +1,296 @@
+/*
+* This file is part of Scid (Shane's Chess Information Database).
+*
+* Scid is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation.
+*
+* Scid is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with Scid. If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "httppost.h"
+#include "httppost_redirect.h"
+
+#if defined(_WIN32)
+
+// NOMINMAX and ERROR: windows.h defines both, and they break std::min/max and
+// the error codes of error.h for the rest of any translation unit that sees it
+// (the same pair src/cloudfetch_win.cpp guards against).
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <winhttp.h>
+#undef NOMINMAX
+#undef ERROR
+
+#include <algorithm>
+#include <chrono>
+#include <cctype>
+#include <cstdlib>
+#include <string>
+
+namespace {
+
+// UTF-8 to UTF-16, for anything WinHTTP is handed. A byte-wise widening mangles
+// every character above ASCII, and the strings here carry the reader's own
+// language as well as the key.
+std::wstring utf8ToWide(const std::string &text) {
+  if (text.empty()) {
+    return std::wstring();
+  }
+  const int size = MultiByteToWideChar(CP_UTF8, 0, text.data(),
+                                       static_cast<int>(text.size()), nullptr, 0);
+  if (size <= 0) {
+    return std::wstring();
+  }
+  std::wstring out(static_cast<size_t>(size), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()),
+                      &out[0], size);
+  return out;
+}
+
+struct UrlParts {
+  bool secure = true;
+  std::wstring host;
+  std::wstring path;
+  INTERNET_PORT port = INTERNET_DEFAULT_HTTPS_PORT;
+};
+
+// "<scheme>://host[:port]/path?query" as WinHTTP wants it. Returns false for
+// anything that is not http or https: there is nothing to post to.
+bool parseUrl(const std::string &url, UrlParts &out) {
+  std::string rest;
+  const std::string scheme = httppost::lowerAscii(url.substr(0, 8));
+  if (scheme.rfind("https://", 0) == 0) {
+    out.secure = true;
+    rest = url.substr(8);
+  } else if (scheme.rfind("http://", 0) == 0) {
+    out.secure = false;
+    rest = url.substr(7);
+  } else {
+    return false;
+  }
+  std::string host = rest;
+  std::string path = "/";
+  const auto slash = rest.find_first_of("/?");
+  if (slash != std::string::npos) {
+    host = rest.substr(0, slash);
+    path = rest.substr(slash);
+    if (path[0] == '?') {
+      path.insert(0, "/");
+    }
+  }
+  out.port = out.secure ? INTERNET_DEFAULT_HTTPS_PORT : INTERNET_DEFAULT_HTTP_PORT;
+  // An IPv6 literal is bracketed and its colons are not a port separator, the
+  // same reading httppost::originOf gives it. WinHttpConnect wants it unbracketed.
+  const auto close = host.rfind(']');
+  const auto colon = host.rfind(':');
+  if (colon != std::string::npos && (close == std::string::npos || colon > close)) {
+    out.port = static_cast<INTERNET_PORT>(std::atoi(host.c_str() + colon + 1));
+    host = host.substr(0, colon);
+  }
+  if (host.size() >= 2 && host.front() == '[' && host.back() == ']') {
+    host = host.substr(1, host.size() - 2);
+  }
+  if (host.empty()) {
+    return false;
+  }
+  // Converted, not widened byte by byte: a non-ASCII character in a configured
+  // base URL would otherwise send the request to another path.
+  out.host = utf8ToWide(host);
+  out.path = utf8ToWide(path);
+  return true;
+}
+
+std::string headerValue(HINTERNET request, DWORD query) {
+  DWORD size = 0;
+  WinHttpQueryHeaders(request, query, WINHTTP_HEADER_NAME_BY_INDEX, nullptr,
+                      &size, WINHTTP_NO_HEADER_INDEX);
+  if (size == 0) {
+    return std::string();
+  }
+  std::wstring wide(size / sizeof(wchar_t), L'\0');
+  if (!WinHttpQueryHeaders(request, query, WINHTTP_HEADER_NAME_BY_INDEX,
+                           &wide[0], &size, WINHTTP_NO_HEADER_INDEX)) {
+    return std::string();
+  }
+  wide.resize(size / sizeof(wchar_t));
+  // The result is NUL-terminated; the length includes it.
+  while (!wide.empty() && wide.back() == L'\0') {
+    wide.pop_back();
+  }
+  return std::string(wide.begin(), wide.end());
+}
+
+// One request, no redirect following: the caller decides what a 3xx meant, so
+// that a POST can be repeated with its body the way curl's --post30x does.
+//
+// Returns false when the request never produced a response.
+bool postOnce(const std::string &url, const std::vector<std::string> &headers,
+              const std::string &body, long timeoutSeconds,
+              HttpPostReply &reply, std::string &location,
+              long remainingSeconds = -1) {
+  UrlParts parts;
+  if (!parseUrl(url, parts)) {
+    return false;
+  }
+  location.clear();
+  // Each hop reads its own body into the same reply: a 3xx page's body left
+  // behind would be handed back in front of the page that was actually asked
+  // for, and the caller parses JSON.
+  reply.body.clear();
+  HINTERNET session = WinHttpOpen(
+      L"scidCommunity", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+  if (session == nullptr) {
+    return false;
+  }
+  // The ceiling is the request's, not the hop's: each redirect gets what is left
+  // of it, so a chain of five cannot wait five times what the caller asked for.
+  const long allowed =
+      remainingSeconds >= 0 ? remainingSeconds : timeoutSeconds;
+  const DWORD timeoutMs = static_cast<DWORD>(
+      std::max<long>(1, std::min<long>(allowed, timeoutSeconds)) * 1000);
+  // Resolve, connect and send are bounded by the same remainder: a one-second
+  // ceiling must not wait fifteen for a name that does not resolve.
+  const int stepMs = static_cast<int>(std::min<DWORD>(15000, timeoutMs));
+  WinHttpSetTimeouts(session, stepMs, stepMs, stepMs, static_cast<int>(timeoutMs));
+
+  bool answered = false;
+  HINTERNET connect = WinHttpConnect(session, parts.host.c_str(), parts.port, 0);
+  if (connect != nullptr) {
+    HINTERNET request = WinHttpOpenRequest(
+        connect, L"POST", parts.path.c_str(), nullptr, WINHTTP_NO_REFERER,
+        WINHTTP_DEFAULT_ACCEPT_TYPES, parts.secure ? WINHTTP_FLAG_SECURE : 0);
+    if (request != nullptr) {
+      // WinHTTP follows a 3xx on its own by default, resending every header -
+      // the key included - to the Location's host and turning a 301/302 POST
+      // into a bodyless GET. The hop is handed back instead, so that
+      // httppost::httpPostFollow applies the one redirect rule all three
+      // transports share.
+      // A WinHTTP that refuses the option would follow on its own with the key:
+      // then nothing is sent at all.
+      DWORD redirectPolicy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
+      const bool policySet =
+          WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY,
+                           &redirectPolicy, sizeof redirectPolicy) != FALSE;
+      // Widening one byte at a time turns every UTF-8 character above ASCII into
+      // two of the wrong ones: a header carries a key, a model name and, in a
+      // non-English window, the prompt's own encoding.
+      std::wstring wideHeaders;
+      for (const std::string &header : headers) {
+        wideHeaders.append(utf8ToWide(header));
+        wideHeaders.append(L"\r\n");
+      }
+      LPCWSTR headerBlock =
+          wideHeaders.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : wideHeaders.c_str();
+      const DWORD headerLength =
+          wideHeaders.empty() ? 0 : static_cast<DWORD>(-1L);
+      LPVOID payload =
+          body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char *>(body.data());
+      const auto sent = std::chrono::steady_clock::now();
+      if (policySet &&
+          WinHttpSendRequest(request, headerBlock, headerLength, payload,
+                             static_cast<DWORD>(body.size()),
+                             static_cast<DWORD>(body.size()), 0) &&
+          WinHttpReceiveResponse(request, nullptr)) {
+        DWORD status = 0;
+        DWORD size = sizeof status;
+        if (WinHttpQueryHeaders(request,
+                                WINHTTP_QUERY_STATUS_CODE |
+                                    WINHTTP_QUERY_FLAG_NUMBER,
+                                WINHTTP_HEADER_NAME_BY_INDEX, &status, &size,
+                                WINHTTP_NO_HEADER_INDEX)) {
+          answered = true;
+          reply.status = static_cast<long>(status);
+          if (status >= 300 && status < 400) {
+            location = headerValue(request, WINHTTP_QUERY_LOCATION);
+          }
+          bool failed = false;
+          // The receive timeout is per read, not for the body: a server that
+          // trickles bytes would hold the worker past the caller's ceiling. The
+          // clock started before the request was sent, so the wait for the
+          // headers counts too.
+          const auto deadline = sent + std::chrono::milliseconds(timeoutMs);
+          for (;;) {
+            if (std::chrono::steady_clock::now() > deadline) {
+              failed = true;
+              break;
+            }
+            DWORD available = 0;
+            if (!WinHttpQueryDataAvailable(request, &available)) {
+              failed = true;
+              break;
+            }
+            if (available == 0) {
+              break;  // end of the body
+            }
+            std::string chunk(available, '\0');
+            DWORD received = 0;
+            if (!WinHttpReadData(request, &chunk[0], available, &received)) {
+              failed = true;
+              break;
+            }
+            if (received == 0) {
+              break;
+            }
+            reply.body.append(chunk.data(), received);
+          }
+          if (failed) {
+            // A truncated body is not the server's answer, and a 200 with the
+            // first half of a JSON document is worse than a failure: report it as
+            // one, the way the libcurl path does.
+            reply.body.clear();
+            reply.status = 0;
+            answered = false;
+          }
+        }
+      }
+      WinHttpCloseHandle(request);
+    }
+    WinHttpCloseHandle(connect);
+  }
+  WinHttpCloseHandle(session);
+  return answered;
+}
+
+}  // namespace
+
+/**
+ * POSTs with WinHTTP, which is part of Windows: no process is started, so no
+ * console window can flash over the board, and the TLS is the platform's own.
+ *
+ * Redirects are followed here rather than by WinHTTP, because WinHTTP's own
+ * policy turns a redirected POST into a GET: a base URL typed without its
+ * https (the common mistake, and the one curl's --post30x exists for) would
+ * arrive with no body. A 301, 302 or 303 is therefore repeated as a POST, exactly
+ * as libcurl's CURL_REDIR_POST_ALL does, and an https request never follows a
+ * redirect down to http.
+ */
+HttpPostReply httpPostPlatform(const std::string &url,
+                               const std::vector<std::string> &headers,
+                               const std::string &body, long timeoutSeconds) {
+  // The redirect rule - which headers a hop may carry, and that an https request
+  // never follows a redirect down to http - is httppost::httpPostFollow, shared
+  // with libcurl and the curl process so that all three transports do the same
+  // thing with a provider's key.
+  return httppost::httpPostFollow(
+      url, headers, body, timeoutSeconds,
+      [&](const std::string &hopUrl, const std::vector<std::string> &hopHeaders,
+          const std::string &hopBody, long remaining) {
+        httppost::Hop hop;
+        if (!postOnce(hopUrl, hopHeaders, hopBody, timeoutSeconds, hop.reply,
+                      hop.location, remaining)) {
+          hop.reply = HttpPostReply();
+        }
+        return hop;
+      });
+}
+
+#endif  // _WIN32

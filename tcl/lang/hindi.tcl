@@ -1207,6 +1207,7 @@ translate h ReviewVarLines {लिखने के लिए वेरिएश�
 translate h ReviewVarCp {वेरिएशन अंतर (cp)}
 translate h ReviewMoveWait {समीक्षा गहराई की प्रतीक्षा करें}
 translate h ReviewMovetime {समय सीमा (ms)}
+translate h ReviewCloudAdopted {%s from the cloud}
 translate h ReviewCloudEval {Cloud pre-pass}
 translate h ReviewEstimatedRating {प्रदर्शन रेटिंग (इस खेल से)}
 translate h ReviewOpeningMoves {खुलने की चाल}
@@ -1227,7 +1228,6 @@ translate h ReviewCoachOpeningLabel {प्रारंभिक}
 translate h ReviewCoachPhase {चाल %d-%d - सटीकता W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate h ReviewReportMarker {खेल समीक्षा}
 translate h ReviewReportSide {%s: %s%% सटीकता, ACPL %d}
-translate h ReviewReportLabels {%s लेबल: %s}
 translate h ReviewReportKeyMoments {मुख्य क्षण: %s}
 translate h ReviewReportPhases {चरण: %s}
 translate h ReviewReportPhase {%s चलता है %d-%d (%s %.1f / %s %.1f)}

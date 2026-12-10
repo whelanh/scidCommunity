@@ -30,6 +30,7 @@ proc checkEq {label got want} {
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl utils chessboard.tcl]
+source [file join $root tcl tools pv_text.tcl]
 
 # The English text of every key this file adds. tr() answers in the reader's
 # language in the app; a tclsh test has no language files, so it answers from
@@ -402,6 +403,166 @@ check "a pane that raises cannot take the run down" [expr {$rc == 0}] $err
 checkEq "and the job moved anyway" \
     [dict get [::reviewprogress::job] done] 6
 ::reviewprogress::setPainter {}
+
+puts "== the engine's lines travel with the position they were searched from =="
+
+# A run publishes the MultiPV set for the position on its board, as
+# {multipv depth score score_type pv} in MultiPV order. An entry is that pair
+# as the pass keeps it, and the pane draws it with ::pvtext - the formatter the
+# engine window writes its own lines with.
+set lineToken [::reviewprogress::begin [dict create source review engine {E} \
+    origin {enginewin 1}]]
+# The spec is a mid-game position: the fullmove number in its FEN is what the
+# moves are numbered by, so a line is not numbered from move one.
+set lineSpec {position fen 4k3/8/8/8/8/8/8/4K2R w K - 0 24 moves h1h2}
+checkEq "the spec's own FEN is what the lines are numbered from" \
+    [::reviewprogress::specFenAt $lineSpec] {4k3/8/8/8/8/8/7R/4K3 b - - 1 24}
+
+check "a line published for a position the job does not hold moves the board" \
+    [expr {[::reviewprogress::setLines $lineToken $lineSpec \
+        {{1 22 34 cp e2e4 e7e5 g1f3}}] == 1}]
+checkEq "and the board is the spec's position" \
+    [dict get [::reviewprogress::job] board] \
+    {....K..........R............................................k...}
+
+# In tclsh there is no sc_pos, so the moves stay in the engine's own notation:
+# an untranslated line is worth more than no line, and the harness can see that
+# the conversion is what was skipped.
+checkEq "a line reads depth, score, then its moves" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
+    {22  -0.34  24...e2e4 25.e7e5 g1f3}
+
+# A mate is not a centipawn count: ::pvtext::score writes it as one.
+::reviewprogress::setLines $lineToken $lineSpec {{1 30 3 mate e2e4}}
+checkEq "a mate is written as a mate" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
+    {30  -M3  24...e2e4}
+
+# MultiPV order is the engine's order, not the score order: a second line with a
+# better score must not jump to the top, or the pane would renumber the lines
+# while the reader is looking at them.
+::reviewprogress::setLines $lineToken $lineSpec \
+    {{1 22 -50 cp e2e4} {2 21 80 cp d2d4} {3 18 0 cp g1f3}}
+checkEq "the lines keep the engine's own order" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
+    {22  +0.50  24...e2e4
+21  -0.80  24...d2d4
+18  +0.00  24...g1f3}
+
+# A new position has no lines yet, and the pane does not blank for it: the lines
+# of the position before stay until this one reports its own, as the engine
+# window's MultiPV display behaves. Blanking at every ply is the blink the reader
+# sees.
+::reviewprogress::setLines $lineToken $lineSpec {}
+checkEq "an empty list keeps the lines of the position before it" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] \
+    {22  +0.50  24...e2e4
+21  -0.80  24...d2d4
+18  +0.00  24...g1f3}
+# The next position's lines replace them whole, and they are numbered from the
+# position they were searched from - not from the ply the board has moved to.
+set nextSpec {position fen 4k3/8/8/8/8/8/7R/4K3 b - - 1 30}
+::reviewprogress::setLines $lineToken $nextSpec {{1 19 -20 cp e8d8}}
+checkEq "the new position's line replaces the old ones and is numbered from it" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] {19  +0.20  30...e8d8}
+
+# The score is White's, on both sides of the board: the engine reports it from
+# the side to move, so a position White is winning by a pawn reads -1.00 for
+# Black to move and +1.00 for White to move. Every other number the review shows
+# is White's view, and a pane that kept the engine's sign read as "White is
+# losing" on every move that left Black to move.
+set whiteSpec {position fen 4k3/8/8/8/8/8/7R/4K3 w - - 0 24}
+::reviewprogress::setLines $lineToken $whiteSpec {{1 20 -100 cp h1h8}}
+checkEq "a score reported for the side to move reads as White's" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] {20  -1.00  24.h1h8}
+::reviewprogress::setLines $lineToken $lineSpec {{1 20 -100 cp e2e4}}
+checkEq "and the same score for Black to move reads the same way" \
+    [join [::reviewprogress::lineText [::reviewprogress::job]] "\n"] {20  +1.00  24...e2e4}
+
+checkEq "a line for a run the pane has moved on from is ignored" \
+    [::reviewprogress::setLines otherrun $lineSpec {{1 20 0 cp e2e4}}] 0
+
+puts "== a line is numbered the way a scoresheet numbers it =="
+
+# The score text and the move conversion are ::pvtext's, shared with the engine
+# window's own MultiPV display: one rule, two surfaces.
+checkEq "a centipawn score reads as pawns" [::pvtext::score 34 cp] +0.34
+checkEq "a mate reads as a mate" [::pvtext::score 3 mate] +M3
+checkEq "a mate against the mover keeps its sign" [::pvtext::score -2 mate] -M2
+checkEq "a score reported for White is flipped for Black" \
+    [::pvtext::score 120 cp 1] -1.20
+checkEq "a lower bound is written as its number" [::pvtext::score -35 lowerbound] -0.35
+checkEq "and an empty score is no score" [::pvtext::score "" cp] ""
+checkEq "a score that is not a number is no score" [::pvtext::score junk cp] ""
+checkEq "a PV without sc_pos keeps the engine's notation" \
+    [::pvtext::moves {4k3/8/8/8/8/8/7R/4K3 b - - 1 24} {d5 Nf3}] {d5 Nf3}
+
+checkEq "White to move" \
+    [::reviewprogress::numberedPv \
+        {4k3/8/8/8/8/8/8/4K2R w K - 0 24} {Nf3 d5 Nc3}] {24.Nf3 d5 25.Nc3}
+checkEq "Black to move names the side" \
+    [::reviewprogress::numberedPv \
+        {4k3/8/8/8/8/8/7R/4K3 b - - 1 24} {d5 Nf3}] {24...d5 25.Nf3}
+# A position with no fullmove number is not numbered from one: a wrong number is
+# worse than none.
+checkEq "no fullmove number, no numbers" \
+    [::reviewprogress::numberedPv {4k3/8/8/8/8/8/7R/4K3 b - -} {d5 Nf3}] {d5 Nf3}
+checkEq "no FEN at all, no numbers" \
+    [::reviewprogress::numberedPv "" {d5 Nf3}] {d5 Nf3}
+
+# One formatter for both surfaces: the engine window's own MultiPV display must
+# go through ::pvtext too, or the rule this harness holds the pane to is not the
+# rule the window follows.
+set fh [open [file join $root tcl windows engine.tcl] r]
+set engineTcl [read $fh]
+close $fh
+check "the engine window writes its scores with ::pvtext::score" \
+    [expr {[string first {::pvtext::score} $engineTcl] >= 0}]
+check "and converts its lines with ::pvtext::moves" \
+    [expr {[string first {::pvtext::moves} $engineTcl] >= 0}]
+
+puts "== the board is as big as the space allows, and the lines still fit =="
+
+# The pane picks the largest piece size whose board fits, from the sizes the
+# piece set actually has - a board stretched between two steps would render at
+# the lower one anyway.
+set sizes {25 30 35 40 45 50}
+checkEq "the largest size that fits" [::reviewprogress::boardFit 400 400 $sizes] 50
+checkEq "the smaller of the two dimensions wins" \
+    [::reviewprogress::boardFit 400 300 $sizes] 35
+checkEq "no size fits, and the caller keeps what it has" \
+    [::reviewprogress::boardFit 100 100 $sizes] 0
+checkEq "a size list with rubbish in it is skipped, not fatal" \
+    [::reviewprogress::boardFit 400 400 {a 30 {} 40}] 40
+
+# Which arrangement leaves the bigger board: a wide pane has height to spend and
+# puts the lines beside the board, a tall one puts them under it. Both reserve
+# the lines, because a board that swallows them is not showing them.
+set wide [::reviewprogress::stagePlan 1200 500 \
+    [dict create linesW 300 linesH 80 sizes $sizes pad 8 extraW 20 extraH 20]]
+checkEq "a wide pane puts the lines beside the board" \
+    [dict get $wide orientation] side
+checkEq "and the board is height-bound, not width-bound" \
+    [dict get $wide psize] 50
+
+set tall [::reviewprogress::stagePlan 460 900 \
+    [dict create linesW 300 linesH 80 sizes $sizes pad 8 extraW 20 extraH 20]]
+checkEq "a tall pane puts the lines under the board" \
+    [dict get $tall orientation] below
+checkEq "and the board is width-bound" [dict get $tall psize] 50
+# The same pane with the lines beside the board leaves no room for one at all:
+# 460 - 300 of lines - 8 pad - 20 of board chrome is less than the smallest
+# board (25 * 8). That is the whole reason the arrangement is decided by
+# measurement rather than by a fixed layout.
+checkEq "beside the board, the same pane would have no board" \
+    [::reviewprogress::boardFit [expr {460 - 300 - 8 - 20}] 900 $sizes] 0
+
+# A tie keeps the lines beside the board: the same board, read without moving
+# the eye off it.
+set tie [::reviewprogress::stagePlan 440 440 \
+    [dict create linesW 0 linesH 0 sizes {40} pad 0 extraW 0 extraH 0]]
+checkEq "a tie is resolved towards the lines beside the board" \
+    [dict get $tie orientation] side
 
 puts ""
 puts "$checks checks, $fails failures"

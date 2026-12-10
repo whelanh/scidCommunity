@@ -971,7 +971,55 @@ proc ::facts::moveWhy {m} {
             return "it puts the [lindex $e 0] on [lindex $e 1] where it can be taken"
         }
     }
+    # A rook steps off a file, and the opponent is massed there: the move has
+    # given that file up, and that is the consequence on the board. Without the
+    # fact a model invents the relation it cannot see - a real review said a rook
+    # "walks onto the open file where White's rooks already sit" about 22...Rce8,
+    # while White's rooks stood on the c-file the rook had just left.
+    set fromSq [dict get $d from]
+    set toSq [dict get $d to]
+    set fromFile [string index $fromSq 0]
+    if {$fromFile ne "" && $fromFile ne [string index $toSq 0]} {
+        set letter ""
+        catch {
+            set board [dict get [::chessboard::fromFen $fb] board]
+            set letter [string tolower [lindex $board [::chessboard::sqIndex $fromSq]]]
+        }
+        if {$letter in {r q}} {
+            lassign [heavyPiecesOn $fa [other $mover] $fromFile] rooks queens
+            if {$rooks + $queens >= 2} {
+                set what {}
+                if {$rooks == 1} {
+                    lappend what "a rook"
+                } elseif {$rooks == 2} {
+                    lappend what "two rooks"
+                } elseif {$rooks > 2} {
+                    lappend what "$rooks rooks"
+                }
+                if {$queens} { lappend what "the queen" }
+                return "it leaves the $fromFile-file, where [sideWord [other $mover]] has [join $what { and }]"
+            }
+        }
+    }
     return ""
+}
+
+# How many rooks and queens a side has on one file - the measure of whether a
+# piece leaving that file left anything behind.
+proc ::facts::heavyPiecesOn {fen color file} {
+    set board [dict get [::chessboard::fromFen $fen] board]
+    set rooks 0
+    set queens 0
+    for {set i 0} {$i < 64} {incr i} {
+        set p [lindex $board $i]
+        if {$p eq "" || [::chessboard::colorOf $p] ne $color} continue
+        if {[string index [::chessboard::sqName $i] 0] ne $file} continue
+        switch -- [string tolower $p] {
+            r { incr rooks }
+            q { incr queens }
+        }
+    }
+    return [list $rooks $queens]
 }
 
 # ---- engine lines, as a scoresheet writes them ------------------------------
@@ -1112,13 +1160,19 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
     set cls [dict get $m classification]
     set line "move $mv, [dict get $d side]: $what"
 
-    set why [moveWhy $m]
-    if {$why ne ""} { append line ", and $why" }
-    # Only bad moves carry their severity. A good move does not need to be
-    # called "great" - the facts have to say what it achieved instead.
-    if {!$noclass && [lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
+    # Every listed move says what it is, in the one place that reads the same
+    # for every verdict: right after the move. A line that only recites the move
+    # and what it did - "move 13, White: the queen moves from d1 to h5, and it
+    # threatens the pawn on e5" - reads identically whether the move is being
+    # praised or condemned, and sits in a list whose neighbours are errors. The
+    # label is the reader's only way to tell which of those it is.
+    if {!$noclass && ([lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0
+            || [lsearch -exact {great brilliant} $cls] >= 0)} {
         append line " ($cls)"
     }
+
+    set why [moveWhy $m]
+    if {$why ne ""} { append line ", and $why" }
 
     if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
         set bs [expr {[dict exists $m best_san] ? [dict get $m best_san] : ""}]
@@ -1144,15 +1198,104 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
         } elseif {$phrase ne ""} {
             append line ". Better was the engine's move$phrase"
         }
-        set pv [expr {[dict exists $m best_pv] ? [dict get $m best_pv] : {}}]
-        if {[llength $pv] >= 2} {
-            append line ". The engine's line: [lineText [dict get $m fen_before] [lrange $pv 0 4] $ply]"
+        # No engine line here. This is the one-line index the summary and the
+        # phase blocks are built from, and a line cut to five plies is exactly
+        # what let a model build on a position the line had already left. The
+        # full lines live in the move's own section, so this points at it by
+        # name rather than describing it.
+        append line " (see \[facts error [::facts::errorLabel $m]\])"
+    } elseif {[lsearch -exact {great brilliant} $cls] >= 0} {
+        # A move that gets into a phase list without a label has to say what it
+        # won, or the list is a bare recital of moves the prompt forbids naming.
+        set mover [expr {[dict get $d side] eq "White" ? "w" : "b"}]
+        set pg [gainsOf [dict get $m fen_before] [dict get $m played] $mover]
+        if {[llength $pg]} {
+            append line ", and it [join [lrange $pg 0 2] {, }]"
         }
     }
     return $line
 }
 
-# Build the FACTS block for one flagged move.
+# White's win chance at a stored score, on the same curve the accuracy figures
+# and the move labels use: one definition of "win chance" for the whole review.
+# A score that is absent or not a number has no win chance to state, and a mate
+# score is the end of the curve, so the callers skip the line rather than
+# printing a number nobody measured.
+proc ::facts::winPct {m key} {
+    if {![dict exists $m $key]} { return "" }
+    set v [dict get $m $key]
+    if {$v eq ""} { return "" }
+    if {![string is double -strict $v]} { return "" }
+    # A mate is the end of the curve, not a point on it: mate scores are stored as
+    # +/- (100000 - 100 * distance), and the curve would read them as a win chance
+    # of 100% or 0% - a number nobody measured, on a line the score table already
+    # calls "mate". The threshold is the move labels' own: a tablebase win
+    # reported as 9165 centipawns is a score on the curve, not a mate.
+    if {abs($v) >= 90000} { return "" }
+    if {[llength [info commands ::accuracy::winPercent]] == 0} { return "" }
+    return [::accuracy::winPercent $v]
+}
+
+# The severity of a move in the terms a reader can act on: White's win chance
+# before it, and after it, with the move named both times. Centipawns alone
+# overstate a loss in a won position and understate one in a level position, so
+# the number the coach reasons with is the win chance, not the score.
+proc ::facts::winChanceChange {m} {
+    set b [winPct $m eval_before_white]
+    set a [winPct $m eval_after_white]
+    if {$b eq "" || $a eq ""} { return "" }
+    set side [expr {[dict exists $m side] ? [string totitle [dict get $m side]] : ""}]
+    set san [expr {[dict exists $m san] ? [dict get $m san] : ""}]
+    if {$side eq "" || $san eq ""} { return "" }
+    set num 0
+    if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
+        set num [expr {([dict get $m ply] + 1) / 2}]
+    }
+    set whose [expr {$num > 0 ? "$side's [ordinal $num] move" : "$side's move"}]
+    return [format "White's win chance before %s: %.0f%%. After %s: %.0f%%." \
+        $whose $b $san $a]
+}
+
+# The same statement for the move the engine preferred: what the mover would
+# have kept. The position's own score before the move is that figure, because a
+# root search scores the best move as the position stands.
+proc ::facts::winChanceBetter {m} {
+    set b [winPct $m eval_before_white]
+    if {$b eq ""} { return "" }
+    set san [expr {[dict exists $m best_san] ? [dict get $m best_san] : ""}]
+    if {$san eq ""} { return "" }
+    return [format "White's win chance after %s would be %.0f%%." $san $b]
+}
+
+# What a move is called where two sections could share a number: White's 17th
+# and Black's 17th are different moves, and a section headed only "move 17"
+# sends a question to the wrong one.
+proc ::facts::errorLabel {m} {
+    set side ""
+    catch { if {[dict exists $m side]} { set side [string totitle [dict get $m side]] } }
+    set num 0
+    if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
+        set num [expr {([dict get $m ply] + 1) / 2}]
+    }
+    if {$side eq ""} { return "move $num" }
+    return "move $num, $side"
+}
+
+# The ordinal a move number needs in a sentence ("14th"), so the facts read as
+# prose rather than as a move list with a suffix glued on.
+proc ::facts::ordinal {n} {
+    set n [expr {abs($n)}]
+    set last [expr {$n % 10}]
+    set last2 [expr {$n % 100}]
+    if {$last2 >= 11 && $last2 <= 13} { return "${n}th" }
+    switch -- $last {
+        1 { return "${n}st" }
+        2 { return "${n}nd" }
+        3 { return "${n}rd" }
+    }
+    return "${n}th"
+}
+
 proc ::facts::forMove {m} {
     set lines {}
     set played [dict get $m played]
@@ -1173,6 +1316,11 @@ proc ::facts::forMove {m} {
     # strip only the leading article: "the queen takes the pawn" -> "queen takes the pawn"
     regsub {^the } $what "" what
     lappend lines "played: [dict get $p side]'s $what"
+    # Severity first, in the terms the coach may reason with. The scores alone
+    # let a model treat a move in a won position as harmless and one in a level
+    # position as decisive; the win chance is what the label was computed from.
+    set wc [winChanceChange $m]
+    if {$wc ne ""} { lappend lines $wc }
 
     foreach l [motifLines $m] { lappend lines $l }
 
@@ -1221,25 +1369,29 @@ proc ::facts::forMove {m} {
         foreach g [lrange $bg 0 2] {
             if {[lsearch -exact $pg $g] >= 0} { lappend shared $g } else { lappend extra $g }
         }
-        # The tail must not leave the model to invent a reason. Two cases give
-        # it nothing to work with, and both used to produce one: "failed to
-        # develop as Nc6 would have" was written for a move that develops, and
-        # "would have prevented Ng5" for a pawn push whose own line plays Ng5.
+        # The tail must not leave the model to invent a reason, and must not
+        # report on itself. Two cases used to write "the facts here give no
+        # reason for the engine's preference" and "the engine's preference is
+        # positional and not captured by these facts", which reached the game as
+        # sentences like "the engine simply preferred h3 here without giving a
+        # reason in the facts": a statement about the machinery, which the reader
+        # has never seen and cannot act on. FACTS is what the model is told; it is
+        # not something the reader is told about. When nothing more can be said
+        # about the better move, nothing more is said: "better was h3 - White's
+        # pawn on h2 moves to h3" is the whole fact.
         set tail ""
         if {[llength $shared] && [llength $extra]} {
             set tail ": it also [join $shared { and }], and unlike the move played it [join $extra { and }]"
-        } elseif {![llength $bg]} {
-            set tail ": the facts here give no reason for the engine's preference"
-        } elseif {![llength $extra]} {
-            set tail ": it [join [lrange $bg 0 2] {, }], which the move played also does, so the engine's preference is positional and not captured by these facts"
-        } else {
-            set tail ": it [join [lrange $bg 0 2] {, }]"
+        } elseif {[llength $extra]} {
+            set tail ": it [join [lrange $extra 0 2] {, }]"
         }
         if {$bsan ne ""} {
             lappend lines "better was $bsan - $bwhat$tail"
         } else {
             lappend lines "better was $bwhat$tail"
         }
+        set wb [winChanceBetter $m]
+        if {$wb ne ""} { lappend lines $wb }
         if {[llength $line] > 1} {
             # The whole line is converted from the position before the move: the
             # second move is only legal after the first, so slicing first would
@@ -1252,7 +1404,11 @@ proc ::facts::forMove {m} {
             } else {
                 set restText [numberedLine $nextPly $rest]
             }
-            lappend lines "the line after that better move runs $restText"
+            # The better move was not played. Said plainly, because a line
+            # labelled only "the line after that better move" was written about
+            # in the past tense - "it kept the position balanced" - as if the
+            # game had gone that way.
+            lappend lines "the better move was not played: the line it would have started runs $restText"
         }
     } elseif {[llength $line] > 1} {
         set sans [sanLine $fb $line]

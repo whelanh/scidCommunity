@@ -1220,6 +1220,7 @@ translate B ReviewVarLines {Variantes a escrever}
 translate B ReviewVarCp {Margem das variantes (cp)}
 translate B ReviewMoveWait {Aguardar a profundidade da análise}
 translate B ReviewMovetime {Limite de tempo (ms)}
+translate B ReviewCloudAdopted {%s from the cloud}
 translate B ReviewCloudEval {Avaliador online}
 translate B ReviewEstimatedRating {avaliação de desempenho (desta partida)}
 translate B ReviewOpeningMoves {Movimentos de abertura}
@@ -1240,7 +1241,6 @@ translate B ReviewCoachOpeningLabel {Abertura}
 translate B ReviewCoachPhase {move %d-%d - precisão W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate B ReviewReportMarker {Revisão do jogo}
 translate B ReviewReportSide {%s: %s%% precisão, ACPL %d}
-translate B ReviewReportLabels {%s rótulos: %s}
 translate B ReviewReportKeyMoments {Momentos-chave: %s}
 translate B ReviewReportPhases {Fases: %s}
 translate B ReviewReportPhase {%s move %d-%d (%s %.1f / %s %.1f)}

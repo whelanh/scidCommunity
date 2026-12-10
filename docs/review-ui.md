@@ -118,7 +118,10 @@ runs on — its `UCIoptions` `MultiPV` and its `Limits` — so the window's own
 searches and every pass ask the same engine for the same numbers, and a number
 the dialog shows cannot disagree with the number searched. `MultiPV` is floored
 at 2 (a verdict without a second line cannot tell a mistake from the only move
-available) and capped at 5, the widest the review's own controls go; `Threads` and
+available) and capped at 5, the widest the review's own controls go; a preset
+that states no `MultiPV` at all is not asking for one line — the review's stored
+Lines value (from before that setting moved to the preset) is used, and 2 only
+when there is none; `Threads` and
 `Hash` are the preset's, capped at `::review::MAX_PASS_THREADS` and
 `::review::MAX_PASS_HASH` because the pass is a second engine process beside the
 window's own. The Cloud pre-pass switch is the preset's too:
@@ -488,6 +491,16 @@ panel, `cloud_eval` in the preset's option list, on unless that preset says
 otherwise) turns all of this off: with it off the pass asks Lichess nothing at all
 and searches every position locally, exactly as before.
 
+**What the engine window already asked is not asked again.** The window queries
+the same endpoint for the same positions and keeps the answers in
+`::stored_eval` (its Stored Evaluations pane), and the pre-pass reads that record
+before it queries: `::reviewcloud::held` looks the position up through
+`::stored_eval::find` and adopts it when the record carries the lines the pass
+needs. Only a record that can serve the verdict is taken — a MultiPV-1 entry
+cannot answer a pass that needs the alternatives, so that position is queried as
+usual. A review of a game the window has looked at therefore costs no network
+traffic for the positions the window answered.
+
 ChessDB is **not** a second provider: there is no client for it in this tree, and a
 second provider would double the normalisation and failure surface for no gain
 over one stored evaluation. It is a possible follow-up, not a setting.
@@ -533,19 +546,31 @@ insert it again but replaces its score; a reader's own variation with the same
 first move is left alone. The engine window's **Add all lines** does the same for
 every PV line it exports, with the depth in the token (`[%eval +0.85,24]`), and
 does not add a line whose moves are already there. A whole-game review also appends that name to the game's
-`Annotator` tag; when coach prose is on and a provider is configured, the tag
-names the provider and model too (`Stockfish 16; Google Gemini
-gemini-3.6-flash`). A re-review with the same record does not append it twice.
-Move Comment writes no Annotator tag, and the classic Annotate pass keeps its
-own annotator handling.
+`Annotator` tag, with the limits the pass actually ran with
+(`Stockfish 16 (depth 22 · movetime 5000 ms)`; a pass with no time ceiling
+records none: `Stockfish 16 (depth 22)`), and when coach prose is on and a
+provider is configured, the tag names the model too (`Stockfish 16 (depth 22);
+glm-5.3`). The model alone, not the provider with it: the record says which model
+wrote the prose, and how it was reached is the configuration's business, not the
+game's. The limits are part of the record
+because they are what makes a second run comparable — the same engine at
+another depth has not measured the same game — and because a run that wants to
+lean on the evaluations already in the game has to be able to tell the two
+apart. The parts of one record are separated by ` · ` and not by a comma: an
+`Annotator` value is a comma-separated list of annotators, so a comma inside a
+record would cut it in two. A re-review of the same engine replaces that
+engine's entry rather than appending a second one, whatever limits the two runs
+used — one engine is one annotator. Move Comment writes no Annotator tag, and
+the classic Annotate pass keeps its own annotator handling.
 
 ## The progress pane
 
 A review runs on its own engine connection and never takes the board. The
 progress pane is the surface onto that work (#422 item 3): the header names the
 run's source and the engine it was started with, a read-only board shows the
-position being searched, a determinate bar shows how far the pass has got, and
-the button stops it.
+position being searched, the lines the engine is considering are shown beside or
+under it, a determinate bar shows how far the pass has got, and the button stops
+it.
 
 - **A docked pane, not a window.** It is registered with the app's docking layer
   (`::docking::create_window` in `tcl/utils/win.tcl`) and built into the frame
@@ -576,10 +601,42 @@ the button stops it.
   model, not the search, is what is still running. The coach row is hidden for a
   run with no model behind it. Autoscan's rapid job ends with its last answer or
   its commit, not at the next game.
+- **The board is as big as the pane allows, and the lines are beside or under
+  it.** A canvas in an unselected tab has no measured width to ask for, so the
+  board is *built* at an explicit `psize` (40); from the first `<Configure>` on,
+  `::reviewprogress::ui::layout` measures the stage - the space left after the
+  header, the counts, the bars and Cancel - and picks the largest piece size
+  from `::boardSizes` whose board fits. The sizes are the piece set's own, so a
+  board is never stretched between two steps. The engine's lines are reserved,
+  not pushed off: a wide pane has height to spend and puts them beside the
+  board, a tall narrow one puts them under it, and
+  `::reviewprogress::stagePlan` decides which by asking which arrangement
+  leaves the bigger board (a tie goes to the lines beside it). The pair is
+  aligned to the edge the arrangement reads from - the stage's left when the
+  lines are beside the board, its top when they are under it - with the slack on
+  the far side of the pair, because a pane is read from its top left. A pane too
+  small for any board keeps the one it has; resizing to nothing is not
+  maximising.
+- **The lines are the search's own, published while it runs.** An engine reports
+  one MultiPV set per ply, and the pane shows the set belonging to the position
+  on its board: `::reviewdriver::publishLines` sends `{multipv depth score
+  score_type pv}` entries in MultiPV order, at most once every
+  `::reviewdriver::LINE_TICK` (200 ms) - an Info line is not a paint - and
+  `::reviewdriver::clearLines` empties them when the pass moves on, because a
+  line from the position the pass has left is a claim about a position that is
+  no longer on the board. A line is drawn the way the engine window draws its
+  own: the widget is the same `ttk_text` with the `header` tag, the score text
+  and the UCI-to-SAN conversion are `::pvtext`'s (one rule for both surfaces),
+  and only the numbering is the pane's own - a line here starts mid-game, so its
+  first move carries the number and the side (`24.Nf3 d5 25.Nc3`).
+  Moving to the next ply is a paint of the lines, not an arrangement of the
+  pane: a position that has not answered yet keeps the lines area's height and
+  the arrangement it had, so the board under it is not resized twice a ply. The
+  pane re-lays out when the pass needs more rows than it has, and when a run
+  ends.
 - **Hidden is not paused.** The job is published whether or not the tab is
   selected, and `<Map>` redraws from the current position, so a reader who comes
-  back sees where the run is now. The board is built at an explicit `psize`,
-  because a canvas in an unselected tab has no measured width to ask for.
+  back sees where the run is now.
 - **Closing cancels nothing; Cancel stops the run on screen.** The job carries
   its owner's stop command (`::reviewdriver::cancel` for review, Move Comment and
   annotate, `::batch_annotate::cancel`, `::enginewin::stop` for rapid annotate,
@@ -641,24 +698,31 @@ separate command; a Move Comment pass names its plies and writes no report, and
 a review of a variation line writes none either: the figures describe the whole
 game, so only a review of the main line produces them.
 
-**The performance rating.** The report's rating used to be an estimate read off
-accuracy and ACPL through a hand-drawn ladder (`estimateElo`, still in this file
-and still the level the coach's facts name). It is now a number fitted on what
-the moves cost — the expected score given away per move, read off the monotone
-table in `tcl/tools/perf_rating.tcl` (rows only, no coefficients) and printed at
-the table's own 25 as one line per side:
+**The performance rating — one figure, and the whole of it.** The report prints
+one line per side, and it is the **same estimate the coach's level band reads**:
+`sideSummary` returns a single `rating`, the header prints it, and
+`::reviewcoach::summaryFacts` names the level from it. That is the invariant; a
+review that printed ≈2400 beside "club player" was reading two numbers for one
+player.
+
+It is the accuracy+ACPL estimate (`estimateElo`) for now. The calibrated table
+in `tcl/tools/perf_rating.tcl` — expected-score loss per move, rows only, no
+coefficients — is the study's result and is not what a reader is shown: its
+corpus is 500 games with **both players rated 2001–2855**, so it has no measured
+row below about 2100, and a club-level game extrapolates to that floor. Printing
+it produced `≈2475` for a 1887 player in a game whose own level band said
+"club player" for the other side. Recalibrating the table (a corpus that reaches
+club level, or an honest tail instead of a clamp) is its own piece of work; until
+it lands, the table answers nothing the header prints.
 
 ```
-  White performance rating (from this game): ≈2375
+  White performance rating (from this game): ≈2048
 ```
 
 Ratings are **not a runtime input**. The line is the same whether the PGN
 carries neither rating, one, or both, because the estimate is a function of the
-moves alone: `estimateElo` survives as the calibration's baseline and as the
-level the coach's facts name, it is never printed beside the rating, and it is
-no longer part of the side line (`ReviewReportSide` lost its Elo field in all 29
-language files). The corpus, the folds and the held-out error of every candidate
-are in [`performance-rating.md`](performance-rating.md).
+moves alone. The corpus, the folds and the held-out error of every candidate are
+in [`performance-rating.md`](performance-rating.md).
 
 **It reads in the window's language.** The marker, the side names, the figures,
 the phase names and every move label in the tally and the key moments go through
@@ -735,6 +799,31 @@ may name is in that block, and the rules say so: a piece the block does not list
 is not on the board, a line shows only the moves printed in it, and the verdict
 words the scoresheet already uses are named only to be forbidden.
 
+**The level the prose names is this game's play, not the player.** The summary's
+`LEVEL:` line starts from a FACTS line `the level this game's play showed: White
+<word>, Black <word>`, and the prompt requires the sentence to be about the play
+(`White played like a grandmaster in this game`), never about the player. Those
+words are read off the **performance rating** —
+`::reviewreport::sideSummary`'s `rating`, the same number the header prints — by
+`::reviewcoach::levelBand`, never off the PGN's `WhiteElo`/`BlackElo`. Repeating
+a player's own rating back at him describes nothing he does not already know;
+what the review is for is what *this* game's moves suggest. Seven bands, and the
+calibration study samples its corpus by these same bands so a table fitted on it
+speaks about the population the words name:
+
+| performance rating | words |
+|---|---|
+| below 800 | beginner |
+| 800–1199 | improver |
+| 1200–1599 | club player |
+| 1600–1999 | advanced club player |
+| 2000–2199 | expert |
+| 2200–2400 | master |
+| above 2400 | grandmaster |
+
+The words are FACTS, like every other line of that block, and stay English while
+the answer is written in the window's language.
+
 **The answer's language.** The prose lands in a game comment beside the move
 labels, so it is written in the language `Options → Language` shows. Each prompt
 ends with one directive naming that language (`- Write the answer in Spanish.`)
@@ -764,8 +853,21 @@ the answer the prompt asks for when there is no opening name. The reply is also
 cleaned before it is stored (`::reviewprose::clean`): typographic dashes and
 quotes become ASCII, because scid reads comments in the host codepage and a
 UTF-8 em dash arrives as mojibake; square brackets are removed, so a model cannot
-close the block it is writing in or open a token of its own; the text is trimmed
-and cut at 600 characters.
+close the block it is writing in or open a token of its own; the text is trimmed,
+and an answer past 1200 characters is cut — at a full stop, never mid-word,
+because half a sentence reads as a defect in the review.
+
+**A budget is spent on the model's thinking too.** Each item carries a `max`
+that is the request's `max_tokens` — 2400 for the summary's three labelled
+lines, 1200 for a phase paragraph, 800 for a move's note. It is not the answer's
+length: a model that reasons before it writes spends the same budget on the
+reasoning, and one that spends all of it answers with nothing (an empty reply at
+`finish_reason: "length"`) or with half a sentence. That is how a phase came out
+with its figures and no prose. The transport records that stop
+(`::auto_comment::noteCut`), and the queue asks the same question **once** more
+at twice the budget before it writes anything; a reply still cut at that point
+keeps only its whole sentences, and one that never reached a full stop is
+reported instead of written.
 
 There is no per-sentence check against the FACTS block. A reply that names a
 move, a number or a phase outside its block is placed as written — the facts
@@ -809,7 +911,7 @@ Placement, each block on a line of its own:
 | Answer | Where it goes |
 | --- | --- |
 | `summary` | the three labelled lines at the start of the game's comment (ply 0): `Summary:`, `Level:`, `Opening:` — the labels are written in the window's language, English shown here |
-| `phase` | a line at the phase's last move: `[Phase opening] moves 1-10 - accuracy W 84.0% B 79.1%, ACPL W 34 B 41.` and then the prose. The `[Phase …]` tag stays English as a marker; the phase word and the figures follow the language |
+| `phase` | a line at the phase's last move: `[Opening phase] moves 1-10 - accuracy W 84.0% B 79.1%, ACPL W 34 B 41.` and then the prose. The label is English in every language for now - `[Opening phase]`, `[Middlegame phase]`, `[Endgame phase]` - while the figures after it follow the window's language, so a Spanish window reads `[Middlegame phase] jugadas 11-30 - precision…` until the three label keys are translated. The code takes a catalogue entry the moment one exists, and a block written before the label changed (`[Phase …]`) is still replaced on a re-review |
 | `moment` | `[Coach] …` at the move the prompt was about, after the label and the score |
 
 **Replacement, not stacking.** Before the writer runs, a whole-game review takes
@@ -831,7 +933,7 @@ swallowed every event meant for the dialog it opens.
 | Failure | What the user sees |
 | --- | --- |
 | no provider configured, coach on | one message when the review ends; the review itself is complete |
-| a request fails (`ERROR: …`) | that move or phase has no prose; the labels, `[%eval]`s and marks are untouched |
+| a request fails (`ERROR: …`) | that move or phase has no prose; the labels, `[%eval]`s and marks are untouched. When every answer has landed, one message says how many questions failed and gives the first reason (`Coach prose: 3 of 12 answers failed…`) — a run that wrote no prose must not read as a coach with nothing to say |
 | the endpoint hangs | `curl --max-time` ends it; the same as a failed request |
 | Cancel while waiting | the queue is dropped, the prose already written stays, and one message says how many notes were kept |
 | another game opened while the model wrote | the prose is discarded and one message says so; the review stays written |
@@ -846,7 +948,7 @@ provenance colour, chosen by the writer and not by the shape of the text:
 | Writer | Colour | What it writes |
 | --- | --- | --- |
 | `::review` | green `#008000` | the move verdicts (`[Best] [%eval …]`, `[Book]`) and the `[Game review]` report block |
-| `::reviewcoach` | blue `#3B82F6` | the coach's `Summary:`/`Level:`/`Opening:` block, `[Phase …]` lines and `[Coach] …` moments |
+| `::reviewcoach` | blue `#3B82F6` | the coach's `Summary:`/`Level:`/`Opening:` block, `[Opening phase]` / `[Middlegame phase]` / `[Endgame phase]` lines and `[Coach] …` moments |
 | the reader | `::pgnColor(Comment)` (default green `#008b00`) | text typed without a formatting span |
 
 `tcl/tools/comment_colors.tcl` writes the colour as the comment editor's own
@@ -889,19 +991,19 @@ plain-text form.
 | `tests/tcl/review_ui.tcl` | 235 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
 | `tests/tcl/review_marks.tcl` | 54 checks: the two marks the review writer asks for - the T flag, the difficulty ladder and the "****D" comment on a puzzle's move, the Annotator tag's opening entry at the ply the book ended, the window Review Settings asks for, a quote escaping the tag, a re-run replacing rather than stacking, and a pass that never left the book writing nothing |
 | `tests/tcl/review_toolbar.tcl` | 43 checks: the five review icons use `::icon::` names and exist in icons_light and icons_dark at 24×24, the whole engine toolbar uses `::icon::` images, the labels are tooltips rather than text, the stop icon is gridded only while a pass runs, a visible divider separates the review group from Config, the dark-theme cache matches `::icon::` names, and the threat button exists only when its command does and not in an embedded PGN viewer |
-| `tests/tcl/review_driver.tcl` | 674 checks: the pass against a stub engine, the note Review Settings prints is `::review::effective`'s own numbers (a big preset shown as the pass's 8 / 2048 MB share, the source named) with no lines/depth/cap copy left in the review's defaults or the dialog's setting list and the threads and hash in the note being the ones `configure` sent, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
-| `tests/tcl/review_cloud.tcl` | 148 checks: the comparison table (depth-only, the tie, `D > C > L`, and the strictly-deeper rule that decides when a reply may stop a search), the FEN replay a spec needs, mover-relative score and mate normalisation, the reply the verdict cannot use, a depth-only position the cloud covers with no `go` at all, a capped position where the deeper evaluation wins either way, a reply at the bound that does not cancel the search (fresh and cached) and one past it that does, a reply that never lands, a transport failure that stops the pass asking (including the empty-body shape a real outage produces) and a transport that will not start at all, the latch ending with the pass rather than the session, the engine going away with a held evaluation still naming its source, a 404 for a position Lichess holds nothing for being remembered, the no-curl fallback to the Tcl http package, the FEN-keyed cache across move counters, the per-config pre-pass switch and the variant both leaving the pass local, and the verifier's own pass asking the cloud nothing |
+| `tests/tcl/review_driver.tcl` | 698 checks: the pass against a stub engine, the note Review Settings prints is `::review::effective`'s own numbers (a big preset shown as the pass's 8 / 2048 MB share, the source named) with no lines/depth/cap copy left in the review's defaults or the dialog's setting list and the threads and hash in the note being the ones `configure` sent, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
+| `tests/tcl/review_cloud.tcl` | 169 checks: the comparison table (depth-only, the tie, `D > C > L`, and the strictly-deeper rule that decides when a reply may stop a search), the FEN replay a spec needs, mover-relative score and mate normalisation, the reply the verdict cannot use, a depth-only position the cloud covers with no `go` at all, a capped position where the deeper evaluation wins either way, a reply at the bound that does not cancel the search (fresh and cached) and one past it that does, a reply that never lands, a transport failure that stops the pass asking (including the empty-body shape a real outage produces) and a transport that will not start at all, the latch ending with the pass rather than the session, the engine going away with a held evaluation still naming its source, a 404 for a position Lichess holds nothing for being remembered, the no-curl fallback to the Tcl http package, the FEN-keyed cache across move counters, the per-config pre-pass switch and the variant both leaving the pass local, and the verifier's own pass asking the cloud nothing |
 | `tests/tcl/review_verify.tcl` | 66 checks: only Brilliant and Great are jobs, book skips them but a named ply does not, the second engine agreeing or disagreeing about the move and about a Great move's gap, a correction only ever moving down to Best, a miss never becoming a candidate, fail-closed answers (nothing, an empty result, no second line, a bound), a mate score, and the callers that decide to write — `runDone`, `finalize_game` and `commit` — each reaching the seam with its verifier and bounds and writing its answer, with an all-flat run changing nothing, a cancelled batch not writing, a Rapid Annotate commit refusing another database, the verifier start waiting for the old connection to close, Cancel before that idle start dropping the run, that cancellation finishing the progress job, and an answer from a previous batch writing nothing |
 | `tests/tcl/review_verify_engine.tcl` | 56 checks: the verifier driven through the driver's own queue against a stub second engine at the pass's depth and cap, two lines asked for, the disagreement demoting both labels, the agreement correcting nothing, a silent answer correcting nothing, an engine lost mid-search writing as unverified, Cancel dropping the search, the engine closed after the reply rather than inside it, the seam handing the search the pass's own depth and cap, two callers taking turns on the one connection, the analysis engine refusing to verify itself, cancelling a queued token, and no `vwait` anywhere in the verifier path |
-| `tests/tcl/review_report.tcl` | 123 checks: accuracy as the app's own figure and the parity a phase starting on Black's move needs, Elo, key moments, the endgame rule — one material total, with the six-piece net rejected at 38 points — the opening boundary — Smyrnov met and half met, rook-less and file/rank connectivity, mixedness at 150 and 161, the material net at ten and eleven, the first-firing signal at 17/21/25, no ply floor — the performance rating line (one per side, the table's own bins, no `estimated Elo` beside it, no band, no expected-score figure, a block that cannot see a rating in the PGN: neither rating, one, both) — and the block removal, two writes deep |
+| `tests/tcl/review_report.tcl` | 125 checks: accuracy as the app's own figure and the parity a phase starting on Black's move needs, Elo, key moments, the endgame rule — one material total, with the six-piece net rejected at 38 points — the opening boundary — Smyrnov met and half met, rook-less and file/rank connectivity, mixedness at 150 and 161, the material net at ten and eleven, the first-firing signal at 17/21/25, no ply floor — the performance rating line (one per side, each side's own accuracy+ACPL estimate - the figure the coach's level band reads, so no band, no expected-score figure, a block that cannot see a rating in the PGN: neither rating, one, both) — and the block removal, two writes deep |
 | `tests/tcl/perf_rating.tcl` | 23 checks: the table's shape, monotonicity and bin grid, the lookup's interpolation, clamping and rounding at both ends, the two games' ESL and accuracy arithmetic (95.60 for 0.40 given away, 80.39 for 0.89), the `0.05 → 0.03` case as 0.02 rather than a ratio, the ratio of sums against the mean of ratios on a set with a zero-`E_best` move, side attribution across holes and book plies, and a side with no judged move getting no estimate |
 | `tests/tcl/comment_colors.tcl` | 14 checks: the two writer colours, the wrapper's escaping and per-line form, the empty-wrapper cleanup, and a strip that takes a wrapper with its line while a reader's note beside it stays |
 | `tests/tcl/comment_default_color_tk.tcl` | 8 checks: under Tk: unspanned text takes `::pgnColor(Comment)`, the Format menu carries the entry, and choosing a colour saves it, repaints the editor and tells the PGN window |
 | `tests/tcl/comment_infobar_tk.tcl` | 36 checks: under Tk: the palette follows the Lichess/ChessBase annotation format, the Format menu offers it as two columns of unlabelled squares with a custom-colour entry, the Info Bar prints a coloured comment rather than its span tags, an invalid span colour falls back to the comment colour, and unused colour tags are pruned |
 | `tests/tcl/game_info_comment.tcl` | 12 checks: the Game Info panel keeps the comment's spans for htext, normalizes a bare span, keeps the words after a width cut, decodes entities, and leaves a literal angle bracket to htext |
-| `tests/tcl/comment_facts.tcl` | 107 checks: the position core against the published perft counts, the exact block for a mating move, each rule line stated positively and negatively, the fifty-move clock stated in moves, the engine's line as SAN numbered from the position's own fullmove — one conversion per line, the five-ply clip, a setup game at move 30, a line that starts on Black, a mate score surviving it, the "no bare UCI" and "one number per move" invariants — and a punishment line that ends in mate |
-| `tests/tcl/review_coach.tcl` | 123 checks: the move facts, the game-level facts, the turning move, the phase facts, the prose markers, that the header block comes off without taking the report's header with it, what a prompt may name and what it may not, which prompts a results set has and in what order, that a brilliant key moment gets no prompt, that the same set gives the same prompts, the summary reply, the game's identifying facts, and the prose layer: what a strip takes off and what a reader's own note keeps, where each answer lands, a second review replacing the first, a failed answer leaving no block, the coach off taking only its own prose, what a cancelled run reports, and the queue being wired to the prompts (including a queue that refuses to start) |
-| `tests/tcl/review_prose.tcl` | 52 checks: one prompt at a time in order, each item's own token budget, the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, the cleaning of what a model writes, and the status a caller asks for |
+| `tests/tcl/comment_facts.tcl` | 109 checks: the position core against the published perft counts, the exact block for a mating move, each rule line stated positively and negatively, the fifty-move clock stated in moves, the engine's line as SAN numbered from the position's own fullmove — one conversion per line, the five-ply clip, a setup game at move 30, a line that starts on Black, a mate score surviving it, the "no bare UCI" and "one number per move" invariants — and a punishment line that ends in mate |
+| `tests/tcl/review_coach.tcl` | 139 checks: the move facts, the game-level facts, the turning move, the phase facts, a phase block labelled `[Opening phase]`/`[Middlegame phase]` with the old `[Phase …]` form still stripped, and a catalogue entry used the moment one exists, the level band read from the report's own rating with each of its seven edges pinned, the prose markers, that the header block comes off without taking the report's header with it, what a prompt may name and what it may not, which prompts a results set has and in what order, that a brilliant key moment gets no prompt, that the same set gives the same prompts, the summary reply, the game's identifying facts, and the prose layer: what a strip takes off and what a reader's own note keeps, where each answer lands, a second review replacing the first, a failed answer leaving no block, the coach off taking only its own prose, what a cancelled run reports, and the queue being wired to the prompts (including a queue that refuses to start) |
+| `tests/tcl/review_prose.tcl` | 63 checks: one prompt at a time in order, each item's own token budget, a reply the transport reports as cut asked once more at twice the budget and then trimmed to whole sentences (or reported when it has none), the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, the cleaning of what a model writes, and the status a caller asks for |
 | `tests/tcl/review_threat.tcl` | 121 checks: the SAN and the words of a mating threat, a fork naming the piece it wins and not calling a defended piece hanging, a quiet move answered as "no immediate threat", the FACTS block and the prompt, the one short `Go` (depth 14, the review's cap, `MultiPV 1`) after a `NewGame` that carries the game's variant, the watchdog derived from that cap, the review's thread and hash budget on the probe's second process while the preset's non-resource options are kept, the connection closed exactly once in the reply and a late reply after it harmless, a non-UCI preset refused, the facts line landing in the move's comment with the reader's note and the cursor kept and a re-press replacing it, the comment window refreshed after a write, the coach's note on the same move surviving the strip, a late answer landing on the move it was asked about, a game that changed being refused, a different game at the same ply and FEN being refused, a terminal `(none)` reply, an illegal engine move and an unverifiable legal-move list each reported without a write, one sentence through the real prose queue appended to that line (and absent, failed, cancelled, busy and queue-less runs each leaving the facts line exactly as written), and the four refusals `ask` makes plus the whole press end to end |
 | `tests/tcl/review_transport.tcl` | 37 checks: a stub `curl` on PATH sleeps for a second, `queryAsync` returns in under 500 ms and its callback then arrives with the text, the blocking path holds the caller for the whole sleep (the control), two requests in flight do not cross, a refused provider starts no process, a failed request is an `ERROR:` string, Cancel kills the child and drops its reply (with the Windows `taskkill` fallback pinned), and no request or reply file is left behind |
 

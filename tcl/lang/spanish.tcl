@@ -1264,6 +1264,7 @@ translate S ReviewVarLines {Variantes que escribir}
 translate S ReviewVarCp {Margen de variantes (cp)}
 translate S ReviewMoveWait {Esperar la profundidad de la revisión}
 translate S ReviewMovetime {Límite de tiempo (ms)}
+translate S ReviewCloudAdopted {%s from the cloud}
 translate S ReviewCloudEval {Cloud pre-pass}
 translate S ReviewEstimatedRating {valoración de rendimiento (de esta partida)}
 translate S ReviewOpeningMoves {Movimientos de apertura}
@@ -1284,7 +1285,6 @@ translate S ReviewCoachOpeningLabel {Apertura}
 translate S ReviewCoachPhase {jugadas %d-%d - precisión B %.1f%% N %.1f%%, ACPL B %d N %d.}
 translate S ReviewReportMarker {Revisión de la partida}
 translate S ReviewReportSide {%s: %s%% de precisión, ACPL %d}
-translate S ReviewReportLabels {%s: %s}
 translate S ReviewReportKeyMoments {Momentos clave: %s}
 translate S ReviewReportPhases {Fases: %s}
 translate S ReviewReportPhase {%s: jugadas %d-%d (%s %.1f / %s %.1f)}

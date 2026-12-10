@@ -28,6 +28,7 @@ proc checkEq {label got want} {
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl utils chessboard.tcl]
+source [file join $root tcl tools accuracy.tcl]
 source [file join $root tcl tools comment_facts.tcl]
 
 # ------------------------------------------------------------------- board --
@@ -311,10 +312,25 @@ check "the move played is credited with what it achieved" \
     [string match {*what the move played achieved: it takes the pressure off*} $alt]
 check "the engine's alternative names the mover and the difference" \
     [string match {*better was Nc3 - White's knight on b1 moves to c3: it also*} $alt]
+# The fact says the line was not played: a model reading only "the line after
+# that better move" wrote about it in the past tense.
 check "the engine's line is included, starting after the better move" \
-    [string match {*the line after that better move runs 5... e7e5 6. g1f3*} $alt]
+    [string match {*the better move was not played: the line it would have started runs 5... e7e5 6. g1f3*} $alt]
 check "the better move is not repeated in its own continuation" \
     [expr {![string match {*runs b1c3*} $alt]}]
+
+# A quiet better move has nothing to add beyond itself: the fact is the move, and
+# the block says nothing about why the block is thin. It used to say "the facts
+# here give no reason for the engine's preference", which reached the game as
+# "the engine simply preferred h3 here without giving a reason in the facts" - a
+# sentence about the machinery, which the reader has never seen.
+set quiet [::facts::forMove [moveDict {4k3/8/8/8/8/8/PPPPPPPP/4K3 w - - 0 1} a2a4 \
+    best_uci h2h3 best_san h3]]
+check "a quiet better move is stated, and nothing is said about why" \
+    [string match {*better was h3 - White's pawn on h2 moves to h3*} $quiet]
+check "the block never refers to itself" \
+    [expr {[string first {the facts} $quiet] < 0 \
+        && [string first {engine's preference} $quiet] < 0}]
 
 set dis [::facts::forMove [moveDict \
     {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} f3e5 \
@@ -509,23 +525,74 @@ set sanAlt [::facts::forMove [moveDict \
     {rnbqkb1r/ppp2ppp/5n2/3pp3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5} e4d5 \
     best_uci b1c3 best_san Nc3 best_pv {b1c3 e7e5 g1f3}]]
 check "the better move's line is SAN, numbered from the position after it" \
-    [string match {*the line after that better move runs 5... e5 6. Nf3*} $sanAlt] $sanAlt
+    [string match {*the line it would have started runs 5... e5 6. Nf3*} $sanAlt] $sanAlt
 check "and it does not open by repeating the better move" \
     [expr {![string match {*runs 7. Nc3*} $sanAlt]}]
 checkCall "no fact line carries a bare engine move once a converter exists" \
     {expr {[regexp -all -- {\m[a-h][1-8][a-h][1-8][qrbn]?\M} $sanAlt] == 0}}
 
-# The engine's line in a phase fact keeps its five-ply clip (two and a half
-# moves); a numbered move is two tokens.
+# A phase fact is an index entry: it names the move and what the better move
+# did, and sends the reader to the move's own section for the lines. A line cut
+# to five plies was the shortest thing that looked complete, and it is what let
+# a model reason from a position the line had already left.
 set clipLine [::facts::phaseMoveLine [dict create \
     fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
     played f3e5 side white ply 13 classification blunder \
     best_uci c3d5 best_san Nd5 \
     best_pv {c3d5 e7e5 g1f3 b8c6 f1b5 d7d6 e1g1}]]
-check "the engine's line in a phase fact is SAN and numbered" \
-    [string match {*The engine's line: 5. Nd5 5... e5 6. Nf3 6... Nc6 7. Bb5} $clipLine] $clipLine
-check "the five-ply clip still clips" \
-    [expr {[string first "O-O" $clipLine] < 0}] $clipLine
+check "a phase fact carries no clipped engine line" \
+    [expr {[string first "The engine's line" $clipLine] < 0}] $clipLine
+check "and names the section with the full lines" \
+    [string match {*(see \[facts error move 7, White\])*} $clipLine] $clipLine
+check "and no bare engine move" \
+    [expr {![regexp -- {\m[a-h][1-8][a-h][1-8][qrbn]?\M} $clipLine]}] $clipLine
+
+# A rook that steps off a file has given it up, and when the opponent is massed
+# there the facts have to say so. A real review, given no such fact, wrote that a
+# rook "walks onto the open file where White's rooks already sit" about 22...Rce8
+# - the board's relation was the opposite: White's rooks held the c-file the
+# rook had just left.
+set leaveFile [dict create \
+    fen_before {2r2rk1/ppp2ppp/8/8/8/8/2R2PPP/2R3K1 b - - 0 20} \
+    played c8e8 side black ply 40 classification inaccuracy]
+check "a rook leaving a file the opponent holds says so" \
+    [string match {*it leaves the c-file, where White has two rooks*} [::facts::moveWhy $leaveFile]] \
+    [::facts::moveWhy $leaveFile]
+# The claim is about what is behind, not about every sideways rook move.
+set leaveEmpty [dict create \
+    fen_before {2r2rk1/ppp2ppp/8/8/8/8/PP3PPP/5RK1 b - - 0 20} \
+    played c8e8 side black ply 40 classification inaccuracy]
+checkEq "a rook leaving a file nobody holds says nothing" [::facts::moveWhy $leaveEmpty] {}
+
+# Severity in the terms the label was computed from. Centipawns alone read the
+# same in a level game and a decided one, so the block carries White's win
+# chance before the move and after it, with the move named both times.
+set wm [moveDict {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    f3e5 best_uci c3d5 best_san Nd5 best_pv {c3d5 e7e5 g1f3} \
+    eval_before_white 20 eval_after_white -300 san Ne5]
+set wf [::facts::forMove $wm]
+check "the facts state White's win chance before the move and after it" \
+    [string match {*White's win chance before White's 7th move: *%*After Ne5: *%*} $wf] $wf
+check "and the win chance the alternative would have kept" \
+    [string match {*White's win chance after Nd5 would be *%*} $wf] $wf
+check "a move with no score carries no win chance at all" \
+    [expr {[string first "win chance" $mate] < 0}] $mate
+check "and ordinals read as words, not as a suffix glued to a number" \
+    [expr {[::facts::ordinal 1] eq "1st" && [::facts::ordinal 11] eq "11th" \
+        && [::facts::ordinal 22] eq "22nd" && [::facts::ordinal 113] eq "113th"}]
+
+# A mate is not a point on the win-chance curve. Mate scores are stored as
+# +/- (100000 - 100 * distance), and the curve would read one as 100% or 0% - a
+# number nobody measured, on a line the score table already calls "mate".
+set mateMove [moveDict {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    f3e5 eval_before_white 20 eval_after_white 99900 san Ne5]
+checkEq "a mate score has no win chance" [::facts::winPct $mateMove eval_after_white] ""
+checkEq "and no change to state" [::facts::winChanceChange $mateMove] ""
+# The mate encoding starts at 90000 (::movelabels::isMate): a tablebase win
+# reported as 9165 centipawns is a score on the curve.
+dict set mateMove eval_after_white 9165
+check "a large centipawn score still has a win chance" \
+    [expr {[::facts::winPct $mateMove eval_after_white] ne ""}]
 
 # A punishment that ends in mate is the reason the blunder is a blunder, and
 # the claim has to be in the block. It is read off the board, not off the

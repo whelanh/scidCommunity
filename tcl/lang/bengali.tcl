@@ -1207,6 +1207,7 @@ translate b ReviewVarLines {যে ভ্যারিয়েশনগুলো
 translate b ReviewVarCp {ভ্যারিয়েশনের ব্যবধান (cp)}
 translate b ReviewMoveWait {পর্যালোচনার গভীরতার জন্য অপেক্ষা করুন}
 translate b ReviewMovetime {সময়সীমা (ms)}
+translate b ReviewCloudAdopted {%s from the cloud}
 translate b ReviewCloudEval {Cloud pre-pass}
 translate b ReviewEstimatedRating {প্রদর্শন রেটিং (এই খেলা থেকে)}
 translate b ReviewOpeningMoves {ওপেনিং চলন}
@@ -1227,7 +1228,6 @@ translate b ReviewCoachOpeningLabel {খোলা হচ্ছে}
 translate b ReviewCoachPhase {মুভ %d-%d - সঠিকতা W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate b ReviewReportMarker {খেলা পর্যালোচনা}
 translate b ReviewReportSide {%s: %s%% নির্ভুলতা, ACPL %d}
-translate b ReviewReportLabels {%s লেবেল: %s}
 translate b ReviewReportKeyMoments {গুরুত্বপূর্ণ মুহূর্ত: %s}
 translate b ReviewReportPhases {পর্যায়: %s}
 translate b ReviewReportPhase {%s সরানো %d-%d (%s %.1f / %s %.1f)}

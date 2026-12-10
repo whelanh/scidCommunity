@@ -1839,6 +1839,9 @@ proc ::enginewin::applyLimits {id} {
     # window had just done, and which swallowed the click that opened Review
     # Settings. Say it in the window, not in a box.
     ::enginelimits::saveFor $name $lim
+    # The open configuration panel shows the same two numbers: hand it the ones
+    # just saved, so its next focus-out does not write the old ones back.
+    ::enginewin::showLimits $id
 
     # If engine is running, restart it with new limits
     set state $::enginewin::engState($id)
@@ -1955,7 +1958,10 @@ proc ::enginewin::inMainLine {main_line uci_pos ply_pos {acc {}}} {
 proc ::enginewin::formatPV {notation position pv} {
     set translated untranslated
     if {$notation > 0} {
-        set pv [sc_pos coordToSAN $position $pv]
+        # One conversion for the whole application: ::pvtext::moves is what the
+        # review's progress pane draws its lines with, so the same PV cannot
+        # read two ways in two places.
+        set pv [::pvtext::moves $position $pv]
     }
     if {$notation == 1 || $notation == -1} {
         set pv [::trans $pv]
@@ -2368,20 +2374,14 @@ if {[array exists ::enginewin::pvBestMove]} {
 
     set scoreStr $score
     if {$scoreStr ne ""} {
-        if {$scoreside eq "white" && $::enginewin::pv_(btm,$id)} {
-            set scoreStr [expr { - $scoreStr }]
-        }
-        if {$score_type eq "mate"} {
-            if {$scoreStr >= 0} {
-                set scoreStr "+M$scoreStr"
-            } else {
-                set scoreStr "-M[string range $scoreStr 1 end]"
-            }
-        } else {
-            set scoreStr [format "%+.2f" [expr {$scoreStr / 100.0}]]
-            if {$score_type eq "lowerbound" || $score_type eq "upperbound"} {
-                lappend extraInfo $score_type
-            }
+        # The score text is ::pvtext::score's, the same one the review's
+        # progress pane writes: a mate is +M3 on both surfaces, and a score the
+        # engine reported for White while Black is to move is flipped the same
+        # way on both.
+        set scoreStr [::pvtext::score $score $score_type \
+            [expr {$scoreside eq "white" && $::enginewin::pv_(btm,$id)}]]
+        if {$score_type eq "lowerbound" || $score_type eq "upperbound"} {
+            lappend extraInfo $score_type
         }
     }
     set depthStr $depth
@@ -2524,6 +2524,15 @@ if {$multipv != 1 && [info exists ::enginewin::scorePV1($id)]} {
     }
 }
 
+# The toplevel of an engine window: its own window, or the pane of one inside a
+# PGN viewer.
+proc ::enginewin::winPath {id} {
+    if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
+        return .pv$::enginewin::pgnviewer($id).engineWin$id
+    }
+    return .engineWin$id
+}
+
 # Take the search limits (and autorun cadence) from the engine's preset.
 # Any key the preset leaves unset falls back to the legacy global settings.
 proc ::enginewin::loadLimits {id {name ""}} {
@@ -2540,7 +2549,27 @@ proc ::enginewin::loadLimits {id {name ""}} {
         # must have the same shape or the menu shows no selection.
         set ::enginewin_autorun($id) [list [list movetime [dict get $lim autorun]]]
     }
+    # An open configuration panel still shows the limits of the engine this
+    # window had a moment ago.
+    ::enginewin::showLimits $id
     return $lim
+}
+
+# Put the limits this window holds into the configuration panel's two fields.
+# The toolbar entries follow their variables, so they need no telling; the
+# panel's fields are plain widgets filled from the preset when the panel is
+# built, and nothing wrote them again. A time cap typed into the toolbar left
+# the panel showing the old one, and the panel's next focus-out wrote that old
+# number back over the new one - so the two places disagreed and the disagreement
+# cost the edit. Do nothing when the panel is closed or was never built.
+proc ::enginewin::showLimits {id} {
+    set text [::enginewin::winPath $id].config.text
+    foreach {widget key} {limitdepth depth limitmovetime movetime} {
+        if {![winfo exists $text.$widget]} { continue }
+        set var "::enginewin::${key}($id)"
+        $text.$widget delete 0 end
+        $text.$widget insert end [set $var]
+    }
 }
 
 # Invoked when the engine's name changes.
@@ -2548,10 +2577,7 @@ proc ::enginewin::loadLimits {id {name ""}} {
 proc ::enginewin::updateEngineName {id name} {
     set ::enginewin_lastengine($id) $name
     ::enginewin::loadLimits $id $name
-    set w .engineWin$id
-    if { [info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id) } {
-        set w .pv$::enginewin::pgnviewer($id).engineWin$id
-    }
+    set w [::enginewin::winPath $id]
     ::setTitle $w "[tr Engine]: $name"
     event generate $w.config.btn <<UpdateEngineName>> -data [list $name]
 }
@@ -2919,6 +2945,15 @@ proc ::enginewin::changeOption {id name widget_or_value} {
         set changed [::enginecfg::setOptionFromWidget $id $idx $widget_or_value]
     } else {
         set changed [::enginecfg::setOption $id $idx $widget_or_value]
+    }
+    if {$changed} {
+        # These controls have no config frame of their own, and the frame's close
+        # is what writes a UCI option to engines.dat: a value changed here was
+        # sent to the engine and then forgotten at exit. Persist the row so the
+        # next start applies what this one was told.
+        set value $widget_or_value
+        if {[winfo exists $widget_or_value]} { catch { set value [$widget_or_value get] } }
+        catch { ::enginecfg::rememberOption $id $idx $value }
     }
     if {$changed && $restart} {
         set ply [expr {[sc_var level] ? -1 : [sc_pos location]}]

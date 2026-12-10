@@ -1214,6 +1214,7 @@ translate R ReviewVarLines {Варианты для записи}
 translate R ReviewVarCp {Порог вариантов (cp)}
 translate R ReviewMoveWait {Ждать глубину разбора}
 translate R ReviewMovetime {Ограничение времени (ms)}
+translate R ReviewCloudAdopted {%s from the cloud}
 translate R ReviewCloudEval {Cloud pre-pass}
 translate R ReviewEstimatedRating {оценка уровня игры (по этой партии)}
 translate R ReviewOpeningMoves {Первые ходы}
@@ -1234,7 +1235,6 @@ translate R ReviewCoachOpeningLabel {Открытие}
 translate R ReviewCoachPhase {ходы %d-%d - точность W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate R ReviewReportMarker {Обзор игры}
 translate R ReviewReportSide {%s: точность %s%%, ACPL %d}
-translate R ReviewReportLabels {Ярлыки %s: %s}
 translate R ReviewReportKeyMoments {Ключевые моменты: %s}
 translate R ReviewReportPhases {Фазы: %s}
 translate R ReviewReportPhase {%s перемещает %d-%d (%s %.1f / %s %.1f)}

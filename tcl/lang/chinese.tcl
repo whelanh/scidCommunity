@@ -1185,6 +1185,7 @@ translate M ReviewVarLines {要写入的变化}
 translate M ReviewVarCp {变化差距 (cp)}
 translate M ReviewMoveWait {等待复盘深度}
 translate M ReviewMovetime {时间上限 (ms)}
+translate M ReviewCloudAdopted {%s from the cloud}
 translate M ReviewCloudEval {Cloud pre-pass}
 translate M ReviewEstimatedRating {表现评分（本局）}
 translate M ReviewOpeningMoves {开局动作}
@@ -1205,7 +1206,6 @@ translate M ReviewCoachOpeningLabel {开幕}
 translate M ReviewCoachPhase {移动 %d-%d - 精度 W %.1f%% B %.1f%%，ACPL W %d B %d。}
 translate M ReviewReportMarker {游戏回顾}
 translate M ReviewReportSide {%s：%s%% 准确度，ACPL %d}
-translate M ReviewReportLabels {%s 标签：%s}
 translate M ReviewReportKeyMoments {关键时刻：%s}
 translate M ReviewReportPhases {阶段：%s}
 translate M ReviewReportPhase {%s 移动 %d-%d (%s %.1f / %s %.1f)}

@@ -1216,6 +1216,7 @@ translate F ReviewVarLines {Variantes à écrire}
 translate F ReviewVarCp {Écart des variantes (cp)}
 translate F ReviewMoveWait {Attendre la profondeur d'analyse}
 translate F ReviewMovetime {Plafond de temps (ms)}
+translate F ReviewCloudAdopted {%s from the cloud}
 translate F ReviewCloudEval {Pré-évaluation dans le cloud}
 translate F ReviewEstimatedRating {performance (de cette partie)}
 translate F ReviewOpeningMoves {Coups de l’ouverture}
@@ -1236,7 +1237,6 @@ translate F ReviewCoachOpeningLabel {Ouverture}
 translate F ReviewCoachPhase {mouvements %d-%d - précision W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate F ReviewReportMarker {Analyse de la partie}
 translate F ReviewReportSide {%s : précision %s%%, ACPL %d}
-translate F ReviewReportLabels {%s étiquettes : %s}
 translate F ReviewReportKeyMoments {Moments clés : %s}
 translate F ReviewReportPhases {Phases : %s}
 translate F ReviewReportPhase {%s se déplace de %d à %d (%s %.1f / %s %.1f)}

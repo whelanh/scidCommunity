@@ -1212,6 +1212,7 @@ translate C ReviewVarLines {Varianty k zápisu}
 translate C ReviewVarCp {Mez variant (cp)}
 translate C ReviewMoveWait {Čekat na hloubku prohlídky}
 translate C ReviewMovetime {Časový limit (ms)}
+translate C ReviewCloudAdopted {%s from the cloud}
 translate C ReviewCloudEval {Cloud pre-pass}
 translate C ReviewEstimatedRating {výkonnostní hodnocení (z této partie)}
 translate C ReviewOpeningMoves {Otevírací pohyby}
@@ -1232,7 +1233,6 @@ translate C ReviewCoachOpeningLabel {Otevírací}
 translate C ReviewCoachPhase {pohyby %d-%d - přesnost W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate C ReviewReportMarker {Recenze hry}
 translate C ReviewReportSide {%s: %s%% přesnost, ACPL %d}
-translate C ReviewReportLabels {%s štítky: %s}
 translate C ReviewReportKeyMoments {Klíčové momenty: %s}
 translate C ReviewReportPhases {Fáze: %s}
 translate C ReviewReportPhase {%s pohyby %d-%d (%s %.1f / %s %.1f)}

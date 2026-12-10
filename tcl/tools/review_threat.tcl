@@ -481,7 +481,7 @@ proc ::reviewthreat::prose {fen rep ply move facts {game ""}} {
         [::reviewthreat::factsBlock $fen $move $rep]]
     # Keyed the way the queue keys everything: {kind key prompt}. `key` is the
     # move, so an answer can only be written back to the move it was asked about.
-    set item [dict create kind threat key $ply prompt $prompt max 160]
+    set item [dict create kind threat key $ply prompt $prompt]
     # A queue that is already busy (a review is running) returns 0 and nothing
     # else happens: the facts line is the answer, and a press must not wait.
     catch { ::reviewprose::run [list $item] "" \

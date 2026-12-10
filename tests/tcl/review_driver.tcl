@@ -86,7 +86,7 @@ proc ::engine::close {id} {
 # The cloud transport, stubbed: deliver one depth-50 reply (deeper than the
 # review's 18) on the next idle, so the timed path's StopGo is exercised without
 # a network. Three lines so a MultiPV-3 pass can use them.
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} {
     set json {{"depth":50,"pvs":[{"moves":"e2e4 e7e5","cp":20},{"moves":"d2d4 g8f6","cp":15},{"moves":"g1f3 d7d5","cp":10}]}}
     after idle [list {*}$callback 1 $json ""]
     return ""
@@ -1289,8 +1289,10 @@ checkEq "the verdicts are written once each, in ply order" $comments [list \
 # White's view, the same view as the verdicts' [%eval].
 checkEq "the variation's first move carries the engine name and its score" \
     $engineMarks {{Stockfish [%eval +1.20]}}
-check "the whole-game review records the engine in the Annotator tag" \
-    [expr {[string first {Annotator "Stockfish"} $::fakeExtra] >= 0}]
+# The record carries the limits the pass ran with, not just the engine: the same
+# engine at another depth has not measured the same game.
+check "the whole-game review records the engine and its depth in the Annotator tag" \
+    [expr {[string first {Annotator "Stockfish (depth 18)"} $::fakeExtra] >= 0}]
 checkEq {and the [%eval] token reads back as the score that was written} \
     [::seed::score [lindex $comments 2]] 120
 checkEq "a mate round-trips through the same token" \
@@ -1868,6 +1870,10 @@ checkEq "a wrapped trailing label is read" \
     [::review::labelOfComment [verdict {A fine move. [Blunder] [%eval +8.00]}]] blunder
 checkEq "a wrapped prose label is still not a verdict" \
     [::review::labelOfComment [verdict {My [Blunder] note.}]] ""
+# The coach's phase heading is "[Opening phase]" now; a verdict followed by it
+# is still the move's verdict, or clearMarks leaves the old mark behind.
+checkEq "a verdict followed by a phase block is still read" \
+    [::review::labelOfComment "A fine move. \[Blunder\]\n\n\[Opening phase\] moves 1-10 - accuracy W 90.0% B 80.0%."] blunder
 
 puts "a refused variation still leaves a marked comment"
 
@@ -2472,6 +2478,19 @@ checkEq "a stale completion cannot close a run that is not there" \
 ::review::setValue coach 0
 ::review::reset
 
+puts "\nthe whole-game request keeps the run open"
+
+# The coach has two shapes, and the batch is not the queue: proseActive has to see
+# it, or Cancel finds no prose job, closes the run, and the answer lands in a game
+# the reader stopped. The queue's own status is stubbed false here, so what keeps
+# the run open is the batch and nothing else.
+# This harness stubs the coach, so the command it asks about is stubbed too.
+proc ::reviewcoach::batchActive {} { return 1 }
+set ::reviewdriver::proseJob [dict create token batchtok p {}]
+check "a batch is a run in flight" [::reviewdriver::proseActive batchtok]
+rename ::reviewcoach::batchActive ""
+set ::reviewdriver::proseJob {}
+
 puts "\nthe engine name on an exported variation"
 
 checkEq "the comment goes after the variation's first move" \
@@ -2498,6 +2517,49 @@ checkEq "a whole-game review records the engine and the model" \
     {Stockfish; Google Gemini gemini-3.6-flash}
 checkEq "coach off records the engine alone" \
     [::review::annotatorRecord Stockfish 0] Stockfish
+# The limits the pass ran with are part of the record: a second run can only
+# trust the evaluations already in the game if it can tell that the game was
+# measured by this engine at this depth and this ceiling.
+checkEq "a pass's depth is recorded" \
+    [::review::annotatorRecord Stockfish 0 {depth 22}] {Stockfish (depth 22)}
+checkEq "a time ceiling is recorded with it, in the unit the settings use" \
+    [::review::annotatorRecord Stockfish 0 {depth 22 movetime 5000}] \
+    {Stockfish (depth 22 · movetime 5000 ms)}
+checkEq "no ceiling is no ceiling, not a ceiling of zero" \
+    [::review::annotatorRecord Stockfish 0 {depth 22 movetime ""}] \
+    {Stockfish (depth 22)}
+checkEq "a ceiling without a depth still records the ceiling" \
+    [::review::annotatorRecord Stockfish 0 {depth "" movetime 1500}] \
+    {Stockfish (movetime 1500 ms)}
+checkEq "no limits at all leaves the parenthesis off" \
+    [::review::annotatorRecord Stockfish 0 {}] Stockfish
+checkEq "and the model follows the limits, after the separator" \
+    [::review::annotatorRecord Stockfish 1 {depth 22}] \
+    {Stockfish (depth 22); Google Gemini gemini-3.6-flash}
+
+# One engine is one annotator whatever limits it ran at: the name is what the
+# tag keys on, so a record at another depth replaces the entry rather than
+# adding a second annotator that is the same annotator.
+checkEq "the name of a plain record is the whole text" \
+    [::review::annotatorName {Stockfish 16}] {Stockfish 16}
+checkEq "the limits are not part of the name" \
+    [::review::annotatorName {Stockfish 16 (depth 22 · movetime 5000 ms)}] \
+    {Stockfish 16}
+checkEq "and neither is the model" \
+    [::review::annotatorName {Stockfish 16 (depth 22); Google Gemini g}] \
+    {Stockfish 16}
+# A preset may carry parentheses of its own: only the record's own limits suffix
+# comes off, or "Stockfish 16 (NNUE)" and "Stockfish 16 (Pure)" are one annotator.
+checkEq "a preset's own parentheses stay in its name" \
+    [::review::annotatorName {Stockfish 16 (NNUE)}] {Stockfish 16 (NNUE)}
+# annotatorRecord writes a time cap alone as "(movetime N ms)": that is limits too.
+checkEq "a movetime-only suffix is not part of the name" \
+    [::review::annotatorName {Stockfish 16 (movetime 1500 ms)}] {Stockfish 16}
+
+set ::fakeExtra {Annotator "Stockfish 16 (depth 18)"}
+::review::appendAnnotator {Stockfish 16 (depth 22)}
+checkEq "the same engine at a new depth replaces its entry" \
+    [string trim $::fakeExtra] {Annotator "Stockfish 16 (depth 22)"}
 
 set ::fakeExtra ""
 checkEq "the first review creates the tag" \
@@ -3916,6 +3978,69 @@ checkEq "not the empty board a refusal would leave" \
 checkEq "and not the branch point it started from" \
     [expr {[dict get [::reviewprogress::job] board] ne [boardAfter {e2e4 e7e5 g1f3}]}] 1
 
+# The lines the search is considering reach the pane as it searches, not one
+# position later: an Info line is the engine still thinking, and the reader
+# watching the pane is watching that. The publish is throttled by time - an
+# Info line is not a paint - so the harness drops the window rather than
+# sleeping, and proves the throttle by leaving it alone once.
+unset -nocomplain ::reviewdriver::lineAt
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 c7c5}
+checkEq "the pane is given the lines of the position it is searching" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5}}
+# The window is 200 ms of wall clock, and two feeds this close together are
+# usually inside it - but "usually" is a loaded CI machine failing a correct
+# throttle. The clock is put where the test wants it: the last publish 50 ms ago,
+# which is inside the window whatever the machine is doing.
+set lineToken [lindex [array names ::reviewdriver::job] 0]
+set ::reviewdriver::lineAt($lineToken) [expr {[clock milliseconds] - 50}]
+feedEvent InfoPV {2 20 22 900 300 0 0 120 90 cp 0 e7e6}
+checkEq "a second Info inside the window does not repaint the pane" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5}}
+set ::reviewdriver::lineAt($lineToken) [expr {[clock milliseconds] - 300}]
+feedEvent InfoPV {2 20 22 900 300 0 0 120 90 cp 0 e7e6}
+checkEq "and the next window carries both of the engine's lines" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5} {2 20 90 cp e7e6}}
+
+# The throttle must not swallow the last set of a position. Inside the window the
+# set is collected but not painted; the flush at the end of the position draws it,
+# and without that the reader keeps an older set while the search is over.
+set lineToken [lindex [array names ::reviewdriver::job] 0]
+set ::reviewdriver::lineAt($lineToken) [clock milliseconds]
+feedEvent InfoPV {3 20 22 900 300 0 0 120 80 cp 0 d2d4}
+checkEq "a set inside the window is not painted" \
+    [llength [dict get [::reviewprogress::job] lines]] 2
+check "the flush paints it" [::reviewdriver::publishLines $lineToken 1]
+checkEq "and the pane carries the newest set" \
+    [llength [dict get [::reviewprogress::job] lines]] 3
+# Put the set back where the checks below expect it: they are about a position
+# that has not reported yet, not about this three-line one.
+dict set ::reviewdriver::job($lineToken) shown \
+    [dict create 1 {20 100 cp c7c5} 2 {20 90 cp e7e6}]
+::reviewdriver::publishLines $lineToken 1
+
+# Moving on to the next position does not blank the pane: the last lines stay
+# under the new board until this position's search reports its own, which is what
+# the engine window's own MultiPV display does. A pane that empties at every ply
+# is the blink a reader sees. The pass's own collection still starts empty, so no
+# verdict can be taken from the previous position's line.
+feedEvent InfoBestMove {}
+checkEq "the pane keeps the last lines until the next position answers" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp c7c5} {2 20 90 cp e7e6}}
+set jobToken [lindex [array names ::reviewdriver::job] 0]
+checkEq "and the search collects nothing for the new position yet" \
+    [dict get $::reviewdriver::job($jobToken) lines] {}
+# The new position's first line starts a new set: a slot kept from the position
+# before would be drawn under this position's FEN, numbered and signed from it.
+set ::reviewdriver::lineAt($jobToken) [expr {[clock milliseconds] - 300}]
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
+checkEq "the new position's first line replaces the old set rather than joining it" \
+    [dict get [::reviewprogress::job] lines] {{1 20 100 cp b8c6}}
+# The pane reads a line's moves as the rest of its entry (lrange 4 end), so a
+# multi-move line must not reach it nested as one element.
+checkEq "a multi-move line reaches the pane as its moves" \
+    [::reviewdriver::lineEntries [dict create 1 {22 34 cp {e2e4 e7e5 g1f3}}]] \
+    {{1 22 34 cp e2e4 e7e5 g1f3}}
+
 # To the end: three searches, two writes, and the job cleared.
 feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
 feedEvent InfoPV {2 20 22 900 300 0 0 120 -100 cp 0 g1f3}
@@ -3938,12 +4063,20 @@ set ::sent {}
 set ::cprogress {}
 proc onCloudProgress {done total ply lines} { lappend ::cprogress [list $done $total] }
 set cpositions {{1 {position startpos}} {2 {position startpos moves e2e4}}}
-::reviewdriver::start $enginecfg $cpositions 3 {depth 18 movetime 900} onCloudProgress {} 1 standard
+set ctoken [::reviewdriver::start $enginecfg $cpositions 3 {depth 18 movetime 900} onCloudProgress {} 1 standard]
 feed InfoConfig {}
 checkEq "a timed pass searches beside the query" [lindex $::sent end] \
     {send 20 Go {{position startpos} {{depth 18} {movetime 900}}}}
 pump
 checkEq "the deeper reply stops the search" [lindex $::sent end] {send 20 StopGo {}}
+# The lines the verdict will use are the reply's, and they are what the pane is
+# shown: a position the pre-pass answered is not a position the run left blank,
+# and a pane left on the position before would show lines this run never
+# considered. `shown` is the slot set publishLines hands the pane.
+checkEq "the reply's lines become the lines the pane shows" \
+    [lmap s [lsort -integer [dict keys [dict get $::reviewdriver::job($ctoken) shown]]] \
+        {lrange [dict get $::reviewdriver::job($ctoken) shown $s] 0 1}] \
+    {{50 20} {50 15} {50 10}}
 feed InfoReady {}
 checkEq "the stopped position settles and the next one searches" [lindex $::sent end] \
     {send 20 Go {{position startpos moves e2e4} {{depth 18} {movetime 900}}}}
@@ -4160,7 +4293,7 @@ puts "\na cloud reply that never arrives does not leave the pass waiting"
 # reply does not come is searched locally instead. The rest of the pass stops
 # asking, because one dead transport is not worth fifteen seconds a position.
 set ::queries 0
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group ""}} {
     incr ::queries
     return ""
 }

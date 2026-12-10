@@ -1239,6 +1239,7 @@ translate G ReviewVarLines {Παραλλαγές προς εγγραφή}
 translate G ReviewVarCp {Περιθώριο παραλλαγών (cp)}
 translate G ReviewMoveWait {Αναμονή για το βάθος ελέγχου}
 translate G ReviewMovetime {Όριο χρόνου (ms)}
+translate G ReviewCloudAdopted {%s from the cloud}
 translate G ReviewCloudEval {Cloud pre-pass}
 translate G ReviewEstimatedRating {αξιολόγηση απόδοσης (από αυτή την παρτίδα)}
 translate G ReviewOpeningMoves {Κινήσεις ανοίγματος}
@@ -1259,7 +1260,6 @@ translate G ReviewCoachOpeningLabel {Ανοιγμα}
 translate G ReviewCoachPhase {μετακινείται %d-%d - ακρίβεια W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate G ReviewReportMarker {Κριτική παιχνιδιού}
 translate G ReviewReportSide {%s: %s%% ακρίβεια, ACPL %d}
-translate G ReviewReportLabels {%s ετικέτες: %s}
 translate G ReviewReportKeyMoments {Βασικές στιγμές: %s}
 translate G ReviewReportPhases {Φάσεις: %s}
 translate G ReviewReportPhase {Το %s μετακινεί %d-%d (%s %.1f / %s %.1f)}

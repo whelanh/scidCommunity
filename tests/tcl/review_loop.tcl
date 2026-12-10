@@ -94,13 +94,18 @@ for a in "$@"; do
 done
 sleep "$STUB_CURL_SLEEP"
 out=""
+err=""
 prev=""
 for a in "$@"; do
   if [ "$prev" = "-o" ]; then out="$a"; fi
+  if [ "$prev" = "--stderr" ]; then err="$a"; fi
   prev="$a"
 done
 if [ -n "$out" ]; then printf '%s' "$STUB_CURL_BODY" > "$out"; fi
-if [ -n "$STUB_CURL_FAIL" ]; then echo "$STUB_CURL_FAIL" >&2; exit 7; fi
+if [ -n "$STUB_CURL_FAIL" ]; then
+  if [ -n "$err" ]; then printf '%s\n' "$STUB_CURL_FAIL" > "$err"; else echo "$STUB_CURL_FAIL" >&2; fi
+  exit 7
+fi
 printf '%s' "$STUB_CURL_STATUS"
 }
 close $fh
@@ -395,6 +400,65 @@ rename ::auto_comment::query {}
 rename ::auto_comment::queryAsync {}
 rename ::auto_comment::querySaved ::auto_comment::query
 rename ::auto_comment::queryAsyncSaved ::auto_comment::queryAsync
+
+# ------------------------------------- what a failed request actually says --
+puts "\na failed request reports what curl said, not the URL"
+
+# The live failure this answers: four of five coach questions came back with
+# "the endpoint answered nothing (no HTTP status): check the endpoint URL" while
+# the fifth answered normally - the URL was fine, and the real reason had been
+# written to a stderr the async transport never captured. curl's own words are
+# the diagnosis; a guess about the URL is not.
+set ::env(STUB_CURL_SLEEP) 0.05
+set savedStatus $::env(STUB_CURL_STATUS)
+set ::env(STUB_CURL_STATUS) ""
+set ::env(STUB_CURL_FAIL) "Empty reply from server"
+unset -nocomplain ::got
+set token [::auto_comment::queryAsync "failing prompt" 50 \
+    {apply {{text} {set ::got $text}}}]
+checkEq "a failed request answers on the loop" [waitFor ::got 8000] \
+    "ERROR: request failed: Empty reply from server"
+set ::env(STUB_CURL_STATUS) $savedStatus
+set ::env(STUB_CURL_FAIL) ""
+
+# ------------------------------------------- the model writes UTF-8 or dies --
+puts "\nthe model's own characters survive the transport"
+
+# Windows' default encoding is a legacy code page. A reply read as text turned an
+# em dash into three characters, and a request written as text sent a prompt no
+# server would parse - both silent, both looking like a model or URL problem.
+# The body the stub writes is the JSON above with a real em dash in it, encoded
+# as UTF-8 on disk the way a UTF-8 endpoint writes it.
+# The system encoding is forced to a legacy code page for this section: on Linux
+# it is UTF-8 already, so a test that read this right would pass without the fix
+# and prove nothing. cp1252 is what Windows uses, so the transport is measured
+# under the condition it failed in.
+# The body is handed to the stub BEFORE the switch: Tcl encodes an environment
+# variable in the system encoding, and a cp1252 process cannot carry an em dash -
+# the harness would lose the character and grade its own loss.
+set ::env(STUB_CURL_BODY) {"choices":[{"message":{"content":"Black — white"}}]}
+set savedEncoding [encoding system]
+encoding system cp1252
+unset -nocomplain ::got
+set token [::auto_comment::queryAsync "utf8 prompt" 50 \
+    {apply {{text} {set ::got $text}}}]
+set got [waitFor ::got 8000]
+check "a UTF-8 reply is decoded, not mojibaked" \
+    [expr {[string first "—" $got] >= 0}] "got '$got'"
+# The mojibake signature is length: the em dash's three UTF-8 bytes read as one
+# character each turn a 13-character sentence into a 15-character one.
+checkEq "and the sentence is as long as it was written" \
+    [string length $got] [string length "Black — white"]
+
+# The request goes out as UTF-8 bytes whatever the code page is.
+set req [::auto_comment::writeRequestFile "name — player"]
+set fd [open $req rb]
+set raw [read $fd]
+close $fd
+checkEq "the request file carries UTF-8 bytes" $raw \
+    [encoding convertto utf-8 "name — player"]
+catch { file delete -force $req }
+encoding system $savedEncoding
 
 # ------------------------------------------------------------- the litter --
 puts "\nnothing is left behind in the temp directory"

@@ -556,12 +556,18 @@ check "a rating line for each side" \
     [regexp -all -inline {performance rating[^\n]*} $text]
 check "the accuracy+ACPL estimate is gone, not beside it" \
     [expr {[string first "estimated Elo" $text] < 0}]
-# The number is a row of the calibration table at its own resolution, never a
-# fit output with decimals and never a band.
-set ratings [regexp -all -inline {≈([0-9]+)} $text]
-set ratings [lmap {_ r} $ratings { set r }]
-check "every rating is the table's bin grid, with no decimals and no band" \
-    [expr {[llength $ratings] == 2 && [join [lmap r $ratings { expr {$r % $::perfrating::BIN} }]] eq "0 0"}]
+# One figure for one player: the number the header prints is that side's own
+# accuracy+ACPL estimate, which is what the coach's level band reads. A report
+# that printed the calibration table's number beside a level named from the
+# curve showed "≈2400" and "club player" for the same player in one review.
+set wsum [::reviewreport::sideSummary $moves white]
+set bsum [::reviewreport::sideSummary $moves black]
+set printed [lmap {_ r} [regexp -all -inline {≈([0-9]+)} $text] { string trim $r }]
+checkEq "the header prints the estimate for each side's own figures" \
+    $printed [list [dict get $wsum rating] [dict get $bsum rating]]
+checkEq "and that is that side's accuracy+ACPL estimate, not a table row" \
+    [dict get $wsum rating] \
+    [::reviewreport::estimateElo [dict get $wsum accuracy] [dict get $wsum acpl]]
 check "the block carries no band" [expr {[string first "±" $text] < 0}]
 
 # Nothing derived from the internal statistic reaches the reader: no loss
@@ -659,7 +665,7 @@ proc ::tr {tag} {
         ReviewReportMarker     { return "Revisión de la partida" }
         ReviewReportSide       { return "%s: %s%% de precisión, ACPL %d" }
         ReviewEstimatedRating  { return "valoración de rendimiento (de esta partida)" }
-        ReviewReportLabels     { return "Etiquetas de %s: %s" }
+        moves                  { return "jugadas" }
         ReviewReportKeyMoments { return "Momentos clave: %s" }
         ReviewReportPhases     { return "Fases: %s" }
         ReviewReportPhase      { return "%s: jugadas %d-%d (%s %.1f / %s %.1f)" }
@@ -677,6 +683,10 @@ check "the marker follows the language" \
 check "the tally uses the label words the scoresheet uses" \
     [expr {[string first "Buena" $spanish] >= 0 \
         && [string first "Error grave" $spanish] >= 0}]
+# The line counts what was played, so it says so in the catalogue's own word for
+# moves - not a review-only "labels" that has to be translated a second time.
+check "the tally is of moves, in the reader's word for them" \
+    [expr {[string first "Blancas jugadas:" $spanish] >= 0}] $spanish
 check "and the key moments and phases are translated" \
     [expr {[string first "Momentos clave" $spanish] >= 0 \
         && [string first "apertura: jugadas" $spanish] >= 0}]

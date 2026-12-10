@@ -27,6 +27,8 @@
 #include "cql/cql_pgnparse_adapter.h"
 #include "crosstab.h"
 #include "cloudfetch.h"
+#include "httppost.h"
+#include "httppost_redirect.h"
 #include "dbasepool.h"
 #include "dstring.h"
 #include "engine.h"
@@ -10927,7 +10929,16 @@ int sc_book_obrmoves(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 // sc_cloudEval:
 //    Fetches a URL away from the Tcl thread.
 //
-//      sc_cloudEval <url> <callback>
+//      sc_cloudEval <url> <callback> ?<group>?
+//
+//    <group> names a stream of requests whose answers may replace one another:
+//    the worker keeps one pending request per group, and a newer request in the
+//    same group drops the older one still queued; one already being fetched
+//    still answers. That is how the eval pane follows the board without
+//    queueing every position it passed through. A
+//    caller that must not be dropped by another surface's request passes a group
+//    of its own - the review's pre-pass uses "review". With no group, every
+//    request shares the default one.
 //
 //    Returns at once. One worker thread runs curl and queues a Tcl event; on
 //    the Tcl thread that event evaluates <callback> with the response body
@@ -10947,6 +10958,10 @@ namespace {
 struct CloudEvalJob {
   std::string url;
   std::string callback;
+  // Who asked. One pending request per group: the eval window wants only the
+  // newest position, while a review pre-pass and the eval pane are separate
+  // consumers and must not cancel each other's request.
+  std::string group;
 };
 
 // Tcl frees the event itself when its proc returns 1, so the struct is plain
@@ -11081,9 +11096,14 @@ Tcl_ThreadCreateType cloudEvalLoop(ClientData) {
 }  // namespace
 
 int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  if (argc != 3) {
-    return errorResult(ti, "Usage: sc_cloudEval <url> <callback>");
+  if (argc != 3 && argc != 4) {
+    return errorResult(ti, "Usage: sc_cloudEval <url> <callback> ?<group>?");
   }
+  // The group is who is asking. Two consumers share this worker - the eval
+  // window and a review's pre-pass - and the newest-wins rule below is per
+  // group, so a position the eval pane looks up cannot throw away the pre-pass's
+  // request for a different one. An empty group is the shared stream.
+  const std::string group = argc == 4 ? argv[3] : std::string();
   if (!cloudEvalStarted) {
     cloudEvalThread = Tcl_GetCurrentThread();
     cloudEvalInterp = ti;
@@ -11101,14 +11121,334 @@ int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   }
   {
     std::lock_guard<std::mutex> lock(cloudEvalMutex);
-    // Only the newest position is worth fetching: an unreachable server can
-    // hold the worker for curl's --max-time, and a queue of positions the
-    // reader has already left would then arrive long after they moved on.
-    cloudEvalQueue.clear();
-    cloudEvalQueue.push_back(CloudEvalJob{std::string(argv[1]),
-                                          std::string(argv[2])});
+    // Only the newest position of a group is worth fetching: an unreachable
+    // server can hold the worker for curl's --max-time, and a queue of positions
+    // the reader has already left would then arrive long after they moved on.
+    // Clearing the whole queue was that rule applied to every caller at once,
+    // which silently dropped a review pre-pass's request the moment the eval
+    // pane asked about the board: the pre-pass then waited out its deadline and
+    // searched every position locally.
+    cloudEvalQueue.erase(
+        std::remove_if(cloudEvalQueue.begin(), cloudEvalQueue.end(),
+                       [&group](const CloudEvalJob &job) {
+                         return job.group == group;
+                       }),
+        cloudEvalQueue.end());
+    cloudEvalQueue.push_back(
+        CloudEvalJob{std::string(argv[1]), std::string(argv[2]), group});
   }
   cloudEvalWake.notify_one();
+  Tcl_ResetResult(ti);
+  return TCL_OK;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_httpPost:
+//    POSTs a body to a URL away from the Tcl thread.
+//
+//      sc_httpPost <url> <headers> <body> <callback> ?<timeout-seconds>?
+//
+//    Returns at once. One worker thread runs the request and queues a Tcl
+//    event; on the Tcl thread that event evaluates <callback> with the HTTP
+//    status and the response body appended as its last two words. <callback>
+//    is a proper Tcl list. <headers> is a list of "Name: value" strings, and
+//    may be empty.
+//
+//    The status is the server's own, so a 401 or a 404 reaches the caller with
+//    the endpoint's message in the body: that message is what the user has to
+//    see. 0 means no response at all, and the body then carries the transport's
+//    reason - libcurl's, WinHTTP's or the curl process's - or is empty when that
+//    transport has none.
+//
+//    One transport per build, chosen at compile time: libcurl when it is part
+//    of the build, otherwise the platform's own client - WinHTTP on Windows, a
+//    curl process elsewhere. Nothing falls through from one to another.
+//
+//    Why a thread and not Tcl's http package: the shipped Tcl has no TLS
+//    module, so an https request cannot be made from Tcl at all.
+//
+//    One worker, and a queue that keeps every job: unlike the cloud-eval fetch,
+//    whose only-newest rule is about a reader stepping through positions, every
+//    POST here is an answer someone is waiting for. Dropping one would be a
+//    question that never reports back.
+namespace {
+
+struct HttpPostJob {
+  std::string url;
+  std::vector<std::string> headers;
+  std::string body;
+  long timeoutSeconds;
+  std::string callback;
+};
+
+// Tcl frees the event itself when its proc returns 1, so the struct is plain
+// old data: std::string members would never see their destructors and the
+// double free corrupted the Tcl allocator.
+struct HttpPostEvent {
+  Tcl_Event ev;  // must stay first: Tcl casts the pointer back to Tcl_Event
+  char *callback;
+  char *body;
+  long status;
+};
+
+std::mutex httpPostMutex;
+std::condition_variable httpPostWake;
+std::deque<HttpPostJob> httpPostQueue;
+bool httpPostStop = false;
+bool httpPostStarted = false;
+Tcl_ThreadId httpPostThread = nullptr;
+Tcl_Interp *httpPostInterp = nullptr;
+std::atomic<bool> httpPostStopping{false};
+
+void httpPostExit(void *) {
+  {
+    // Under the mutex so the worker's stop check and its Tcl post (below)
+    // cannot straddle the start of shutdown.
+    std::lock_guard<std::mutex> lock(httpPostMutex);
+    httpPostStopping = true;
+    httpPostStop = true;
+  }
+  httpPostWake.notify_all();
+}
+
+int httpPostEventProc(Tcl_Event *evPtr, int) {
+  HttpPostEvent *ev = reinterpret_cast<HttpPostEvent *>(evPtr);
+  if (!httpPostStopping && httpPostInterp != nullptr) {
+    Tcl_Obj *cmd = Tcl_NewStringObj(ev->callback, -1);
+    Tcl_IncrRefCount(cmd);
+    // Tcl_ListObjAppendElement takes its own reference on each element. The
+    // status goes first, then the body: a caller that only wants to know
+    // whether anything came back reads one integer.
+    Tcl_ListObjAppendElement(nullptr, cmd, Tcl_NewLongObj(ev->status));
+    Tcl_ListObjAppendElement(nullptr, cmd, Tcl_NewStringObj(ev->body, -1));
+    Tcl_EvalObjEx(httpPostInterp, cmd, TCL_EVAL_GLOBAL);
+    Tcl_DecrRefCount(cmd);
+    // The callback reports its own errors; do not leave one in the result.
+    Tcl_ResetResult(httpPostInterp);
+  }
+  Tcl_Free(ev->callback);
+  Tcl_Free(ev->body);
+  return 1;  // Tcl frees the event struct
+}
+
+#if defined(SCID_HAVE_CURL)
+namespace {
+size_t httpPostWrite(char *data, size_t size, size_t count, void *userdata) {
+  static_cast<std::string *>(userdata)->append(data, size * count);
+  return size * count;
+}
+
+// Each response line, so that a redirect's Location can be read. Only the last
+// one counted: a 100-continue or an authentication exchange sends more than one
+// header block, and it is the final block that says where to go next.
+size_t httpPostHeader(char *data, size_t size, size_t count, void *userdata) {
+  auto *location = static_cast<std::string *>(userdata);
+  const std::string line(data, size * count);
+  const auto colon = line.find(':');
+  if (colon != std::string::npos &&
+      httppost::lowerAscii(line.substr(0, colon)) == "location") {
+    std::string value = line.substr(colon + 1);
+    const auto first = value.find_first_not_of(" \t");
+    const auto last = value.find_last_not_of(" \t\r\n");
+    *location = first == std::string::npos ? std::string()
+                                           : value.substr(first, last - first + 1);
+  }
+  return size * count;
+}
+
+// One request, no redirect following: httppost::httpPostFollow decides whether
+// the hop's headers may carry the key and where the next hop goes. CURLOPT_
+// FOLLOWLOCATION would follow on its own, and it resends every header the caller
+// set - including the key - to whatever host the Location named.
+httppost::Hop httpPostOnce(const std::string &url,
+                           const std::vector<std::string> &headers,
+                           const std::string &body, long timeoutSeconds) {
+  httppost::Hop hop;
+  CURL *handle = curl_easy_init();
+  if (handle == nullptr) {
+    return hop;
+  }
+  curl_slist *list = nullptr;
+  for (const std::string &header : headers) {
+    list = curl_slist_append(list, header.c_str());
+  }
+  curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
+  curl_easy_setopt(handle, CURLOPT_POST, 1L);
+  // COPYPOSTFIELDS, not POSTFIELDS: the latter keeps the caller's pointer, and
+  // a body with a NUL in it would be cut at the NUL by the size-less form.
+  curl_easy_setopt(handle, CURLOPT_POSTFIELDSIZE, static_cast<long>(body.size()));
+  curl_easy_setopt(handle, CURLOPT_COPYPOSTFIELDS, body.data());
+  if (list != nullptr) {
+    curl_easy_setopt(handle, CURLOPT_HTTPHEADER, list);
+  }
+  curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, httpPostWrite);
+  curl_easy_setopt(handle, CURLOPT_WRITEDATA, &hop.reply.body);
+  curl_easy_setopt(handle, CURLOPT_HEADERFUNCTION, httpPostHeader);
+  curl_easy_setopt(handle, CURLOPT_HEADERDATA, &hop.location);
+  // This runs on a worker thread: without NOSIGNAL a build whose libcurl uses
+  // the synchronous resolver times out a slow DNS lookup with SIGALRM, which is
+  // delivered to the whole process.
+  curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L);
+  curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 15L);
+  curl_easy_setopt(handle, CURLOPT_TIMEOUT, timeoutSeconds);
+  curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");  // ask for gzip
+  curl_easy_setopt(handle, CURLOPT_USERAGENT, "scidCommunity");
+  const CURLcode result = curl_easy_perform(handle);
+  if (result == CURLE_OK) {
+    long status = 0;
+    curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status);
+    hop.reply.status = status;
+  } else {
+    // No response was read. The half-received document goes, and the reason
+    // replaces it: a caller that reports "nothing came back" and nothing else is
+    // reporting the wrong thing, and a transport that knows the reason (a refused
+    // connection, a name that does not resolve, a timeout) is the only one that
+    // does. The pipe and WinHTTP transports put theirs in the same field.
+    hop.reply.body = curl_easy_strerror(result);
+    hop.location.clear();
+  }
+  if (list != nullptr) {
+    curl_slist_free_all(list);
+  }
+  curl_easy_cleanup(handle);
+  return hop;
+}
+}  // namespace
+
+// libcurl is the one implementation that behaves the same on every platform the
+// app is built for, and it is the fastest of the options: one library call, no
+// process, connection setup in C, and the TLS backend is the platform's own
+// (schannel / OpenSSL / Secure Transport) by virtue of how libcurl was built.
+HttpPostReply httpPostFetch(const HttpPostJob &job) {
+  return httppost::httpPostFollow(
+      job.url, job.headers, job.body, job.timeoutSeconds,
+      [](const std::string &url, const std::vector<std::string> &headers,
+         const std::string &body, long remaining) {
+        return httpPostOnce(url, headers, body, remaining);
+      });
+}
+#else
+// No libcurl in this build: the platform's own client, in httppost_*.cpp.
+HttpPostReply httpPostFetch(const HttpPostJob &job) {
+  return httpPostPlatform(job.url, job.headers, job.body, job.timeoutSeconds);
+}
+#endif
+
+Tcl_ThreadCreateType httpPostLoop(ClientData) {
+  for (;;) {
+    HttpPostJob job;
+    {
+      std::unique_lock<std::mutex> lock(httpPostMutex);
+      httpPostWake.wait(
+          lock, [] { return httpPostStop || !httpPostQueue.empty(); });
+      if (httpPostQueue.empty()) {
+        if (httpPostStop) {
+          break;
+        }
+        continue;
+      }
+      job = std::move(httpPostQueue.front());
+      httpPostQueue.pop_front();
+    }
+
+    const HttpPostReply reply = httpPostFetch(job);
+    // Tcl_Alloc returns char* in 8.6 and void* in 9.0.
+    void *raw = Tcl_Alloc(sizeof(HttpPostEvent));
+    HttpPostEvent *ev = static_cast<HttpPostEvent *>(raw);
+    ev->ev.proc = httpPostEventProc;
+    ev->ev.nextPtr = nullptr;
+    ev->status = reply.status;
+    ev->body = static_cast<char *>(Tcl_Alloc(reply.body.size() + 1));
+    std::memcpy(ev->body, reply.body.c_str(), reply.body.size() + 1);
+    ev->callback = static_cast<char *>(Tcl_Alloc(job.callback.size() + 1));
+    std::memcpy(ev->callback, job.callback.c_str(), job.callback.size() + 1);
+    {
+      std::lock_guard<std::mutex> lock(httpPostMutex);
+      if (httpPostStopping) {
+        Tcl_Free(ev->body);
+        Tcl_Free(ev->callback);
+        Tcl_Free(reinterpret_cast<char *>(ev));
+        break;
+      }
+      Tcl_ThreadQueueEvent(httpPostThread, &ev->ev, TCL_QUEUE_TAIL);
+      Tcl_ThreadAlert(httpPostThread);
+    }
+  }
+  TCL_THREAD_CREATE_RETURN;
+}
+
+}  // namespace
+
+int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  if (argc != 5 && argc != 6) {
+    return errorResult(ti,
+                       "Usage: sc_httpPost <url> <headers> <body> <callback> "
+                       "?<timeout-seconds>?");
+  }
+  long timeout = 180;  // the coach asks a whole game in one request
+  if (argc == 6) {
+    Tcl_Obj *timeoutArg = Tcl_NewStringObj(argv[5], -1);
+    Tcl_IncrRefCount(timeoutArg);
+    const int ok =
+        Tcl_GetLongFromObj(ti, timeoutArg, &timeout) == TCL_OK && timeout >= 1 &&
+        timeout <= 3600;
+    Tcl_DecrRefCount(timeoutArg);
+    if (!ok) {
+      return errorResult(ti, "sc_httpPost: the timeout is 1..3600 seconds");
+    }
+  }
+  // The headers arrive as a Tcl list: split it here, on the Tcl thread, so the
+  // worker never touches an interpreter.
+  std::vector<std::string> headers;
+  Tcl_Size headerCount = 0;
+  const char **headerList = nullptr;
+  if (Tcl_SplitList(ti, argv[2], &headerCount, &headerList) != TCL_OK) {
+    return TCL_ERROR;
+  }
+  for (Tcl_Size i = 0; i < headerCount; ++i) {
+    headers.emplace_back(headerList[i]);
+  }
+  Tcl_Free((char *)headerList);
+
+  if (!httpPostStarted) {
+    httpPostThread = Tcl_GetCurrentThread();
+    httpPostInterp = ti;
+    Tcl_CreateExitHandler(httpPostExit, nullptr);
+#if defined(SCID_HAVE_CURL)
+    curl_global_init(CURL_GLOBAL_DEFAULT);
+#endif
+    Tcl_ThreadId worker;
+    if (Tcl_CreateThread(&worker, httpPostLoop, nullptr,
+                         TCL_THREAD_STACK_DEFAULT, TCL_THREAD_NOFLAGS) !=
+        TCL_OK) {
+      return errorResult(ti, "sc_httpPost: cannot start the worker thread");
+    }
+    httpPostStarted = true;
+  }
+  // The body leaves the process, so it goes out as external UTF-8, through the
+  // same encoder the curl path's request file is written with: Tcl 8.6 keeps a
+  // character outside the BMP (an emoji in a game comment) in its internal form,
+  // which is not valid UTF-8 and is refused by a JSON endpoint.
+  std::string body;
+  {
+    Tcl_Encoding utf8 = Tcl_GetEncoding(nullptr, "utf-8");
+    Tcl_DString external;
+    Tcl_UtfToExternalDString(utf8, argv[3], -1, &external);
+    body.assign(Tcl_DStringValue(&external), Tcl_DStringLength(&external));
+    Tcl_DStringFree(&external);
+    if (utf8 != nullptr) {
+      Tcl_FreeEncoding(utf8);
+    }
+  }
+  {
+    std::lock_guard<std::mutex> lock(httpPostMutex);
+    httpPostQueue.push_back(HttpPostJob{std::string(argv[1]),
+                                        std::move(headers),
+                                        std::move(body),
+                                        timeout,
+                                        std::string(argv[4])});
+  }
+  httpPostWake.notify_one();
   Tcl_ResetResult(ti);
   return TCL_OK;
 }

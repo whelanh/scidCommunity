@@ -79,8 +79,10 @@ wm withdraw .
 # ------------------------------------------------------------------- helpers --
 # The panel as the engine window builds it: a text widget with a tab stop and a
 # live record for the window's id.
-proc panel {id name {cfg ""}} {
-    set frame .cfg$id
+# `at` is the frame's path when it has to sit where the window puts it
+# (the toolbar test drives the panel through engine.tcl's own copy).
+proc panel {id name {cfg ""} {at ""}} {
+    set frame [expr {$at eq "" ? ".cfg$id" : $at}]
     if {[winfo exists $frame]} { destroy $frame }
     ttk::frame $frame
     text $frame.text -wrap none -width 60 -height 6
@@ -234,6 +236,51 @@ typeAndLeave $f limitmovetime 500
 checkEq "an untouched hand-edited value is not rewritten" [fileText] $before
 check "and the file still reads as it was typed" \
     [string match {*Limits {movetime 500 depth 30}*} [fileText]]
+
+# -------------------------------------------- the toolbar's two entries too --
+puts "\nthe window's own toolbar edits the same two numbers"
+
+# The window's procedure, taken from engine.tcl: the rest of that file needs the
+# whole application to source, and what is measured here is the copy it makes.
+namespace eval ::enginewin {}
+set fh [open [file join $root tcl windows engine.tcl] r]
+set wsrc [read $fh]
+close $fh
+eval [string range $wsrc [string first "proc ::enginewin::winPath" $wsrc] \
+          [expr {[string first "# Invoked when the engine's name changes" $wsrc] - 1}]]
+
+checkEq "a window of its own" [::enginewin::winPath 6] .engineWin6
+set ::enginewin::pgnviewer(6) 2
+checkEq "the pane inside a PGN viewer" [::enginewin::winPath 6] .pv2.engineWin6
+unset ::enginewin::pgnviewer(6)
+
+set ::engines(list) [list [list Tool /x {} {} 0 0 {} 1 {} {depth 18 movetime 250}]]
+ttk::frame .engineWin6
+set f [panel 6 Tool "" .engineWin6.config]
+set ::enginewin::depth(6) 18
+set ::enginewin::movetime(6) 250
+# What a focus-out in the toolbar does with the engine out of the way: the
+# preset is written (saveFor), the entries follow their variables, and the panel
+# has to be told. Then the reader touches the panel and leaves it - the numbers
+# it was opened with must not come back.
+::enginelimits::saveFor Tool [list depth 24 movetime 900]
+set ::enginewin::depth(6) 24
+set ::enginewin::movetime(6) 900
+::enginewin::showLimits 6
+checkEq "a depth typed in the toolbar reaches the panel" [$f.text.limitdepth get] 24
+checkEq "and a time cap does too" [$f.text.limitmovetime get] 900
+set before [fileText]
+typeAndLeave $f limitmovetime 900
+typeAndLeave $f limitdepth 24
+checkEq "leaving the panel afterwards keeps the toolbar's numbers" \
+    [configOf Tool] {depth 24 movetime 900}
+checkEq "and writes nothing" [fileText] $before
+
+# A window whose panel was never built is the ordinary case; the copy must not
+# throw there.
+destroy $f
+::enginewin::showLimits 6
+check "a closed panel is not an error" 1
 
 file delete -force $::enginesFile
 

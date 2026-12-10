@@ -25,7 +25,14 @@
 # itself derived from Patzer's comment_facts and carrying its MIT notice. The
 # file-by-file record is docs/third-party-notices.md.
 #
-namespace eval ::reviewcoach {}
+namespace eval ::reviewcoach {
+    # The whole-game request in flight, and whether the reader has dropped it.
+    # A batch is one request for a game's questions and it does not go through the
+    # per-question queue, so it owns its own token: without one, Cancel found no
+    # prose job to stop and the answer still arrived after the run had closed.
+    variable batchToken ""
+    variable batchCancelled 0
+}
 
 proc ::reviewcoach::gameNumber {} {
     if {[catch { sc_game number } n]} { return "" }
@@ -68,14 +75,29 @@ proc ::reviewcoach::balanceWord {cpWhite} {
     return "$who completely winning"
 }
 
+# The words a game's play is described by. The argument is the PERFORMANCE
+# rating - what this game's moves suggest - never the rating the PGN carries:
+# repeating a player's own rating back at him is not a description of his play.
+# (::reviewreport::sideSummary's `rating` is exactly that number, and it is the
+# same one the report prints, so the prose and the header cannot disagree.)
+#
+# The bands are the review's vocabulary, not measured strata: they are round
+# numbers on the rating scale, seven of them, and the calibration study samples
+# its corpus by these same bands so that a table fitted on it speaks about the
+# population the words name.
 proc ::reviewcoach::levelBand {elo} {
+    # A side the report could not rate has no band, and the callers may pass it
+    # as "" as well as 0: comparing "" raises in expr, which would fail the whole
+    # facts document over one missing line.
+    if {![string is integer -strict $elo] && ![string is double -strict $elo]} { return "" }
     if {$elo <= 0} { return "" }
     if {$elo < 800}  { return "beginner" }
-    if {$elo < 1100} { return "improver" }
-    if {$elo < 1400} { return "club player" }
-    if {$elo < 1700} { return "strong club player" }
-    if {$elo < 2000} { return "tournament player" }
-    return "expert"
+    if {$elo < 1200} { return "improver" }
+    if {$elo < 1600} { return "club player" }
+    if {$elo < 2000} { return "advanced club player" }
+    if {$elo < 2200} { return "expert" }
+    if {$elo <= 2400} { return "master" }
+    return "grandmaster"
 }
 
 # The coaching figures, from the mover's point of view. The model never sees
@@ -202,12 +224,57 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
     set reply [moveAt $moves [expr {$tply + 1}]]
     if {$reply ne ""} {
         lappend out "the punishment: [::facts::phaseMoveLine $reply]"
+        # The punishment according to the engine, and whether its line ends in
+        # mate. A summary
+        # told only about material reported "Black won a pawn" for a game that
+        # was lost to a mating attack: the pawn came three moves later, and the
+        # mate was the reason. The mate is a fact the reader can check on the
+        # scoresheet, like the material.
+        if {[dict exists $turn punish_pv]} {
+            set ppv [dict get $turn punish_pv]
+            if {[llength $ppv]} {
+                set tfa ""
+                catch {
+                    set tfa [::chessboard::toFen [::chessboard::makeMove \
+                        [::chessboard::fromFen [dict get $turn fen_before]] \
+                        [dict get $turn played]]]
+                }
+                if {$tfa ne ""} {
+                    if {[catch {
+                        set pline [::facts::lineText $tfa $ppv [expr {$tply + 1}]]
+                        set ends [::facts::mateAtEnd $tfa $ppv]
+                    }]} { set pline "" ; set ends 0 }
+                    # The punishment according to the engine: the opponent may have
+                    # answered with something else, and calling this the line after
+                    # the move played presented a game that may never have happened
+                    # as the one on the scoresheet. A summary may use it as what the
+                    # mistake allowed either way. A mate is named only when the
+                    # engine's own line ends in one - the line is the evidence.
+                    if {$pline ne ""} {
+                        if {$ends} {
+                            lappend out "the punishment according to the engine runs $pline and it ends in checkmate"
+                        } else {
+                            lappend out "the punishment according to the engine runs $pline"
+                        }
+                    }
+                }
+            }
+        }
         if {[catch {
             set rpos [::chessboard::makeMove [::chessboard::fromFen [dict get $reply fen_before]] [dict get $reply played]]
             set tsq [dict get $td to]
             set hits [::facts::attackersOf $rpos [::chessboard::sqIndex $tsq] [::facts::other $tside]]
         }]} { set hits {} }
-        if {[llength $hits]} { lappend out "the punishment attacks the $tpiece on $tsq" }
+        # Only an attack that could be carried out counts: a pinned attacker
+        # threatens nothing, and a fact that calls the knight on d4 attacked by a
+        # knight that cannot move is a fact the model then repeats.
+        set legal {}
+        foreach a $hits {
+            set ok 0
+            catch { set ok [::facts::legalCapture $rpos [lindex $a 2] [::chessboard::sqIndex $tsq] [::facts::other $tside]] }
+            if {$ok} { lappend legal $a }
+        }
+        if {[llength $legal]} { lappend out "the punishment attacks the $tpiece on $tsq" }
         foreach pply [list [expr {$tply + 1}] [expr {$tply + 2}] [expr {$tply + 3}]] {
             set pm [moveAt $moves $pply]
             if {$pm eq ""} continue
@@ -250,6 +317,27 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
     return $out
 }
 
+# One error in the short form the summary's list uses: the move, and the reply
+# that punished it. Two halves, both from the board, so the model can see what a
+# run of errors has in common without being handed a verdict about it.
+proc ::reviewcoach::_errorLine {moves m} {
+    set line ""
+    if {[catch {
+        set d [::facts::describeMove [dict get $m fen_before] [dict get $m played]]
+        set line "move [expr {([dict get $m ply] + 1) / 2}], [dict get $d side]: [::facts::movePhrase $d]"
+    }]} { return "" }
+    # The answer's side is named once, in the list's own heading: repeating it on
+    # every line is where "answered by White's the pawn moves ..." came from.
+    set reply [moveAt $moves [expr {[dict get $m ply] + 1}]]
+    if {$reply ne ""} {
+        catch {
+            set r [::facts::describeMove [dict get $reply fen_before] [dict get $reply played]]
+            append line " - answered: [::facts::movePhrase $r]"
+        }
+    }
+    return $line
+}
+
 # Everything a move prompt may say about one move.
 proc ::reviewcoach::moveFacts {m} {
     set lines {}
@@ -271,11 +359,17 @@ proc ::reviewcoach::summaryFacts {moves game} {
     set w [::reviewreport::sideSummary $moves white]
     set b [::reviewreport::sideSummary $moves black]
     set lines {}
-    set bw [levelBand [dict get $w elo]]
-    set bb [levelBand [dict get $b elo]]
+    # `rating` is the figure the report prints: the level named here and the
+    # number printed in the header are one estimate, not two.
+    set bw [levelBand [dict get $w rating]]
+    set bb [levelBand [dict get $b rating]]
     if {$bw ne "" && $bb ne ""} {
-        lappend lines "measured level: White $bw, Black $bb"
-        lappend lines "the weaker side: [expr {[dict get $w elo] >= [dict get $b elo] ? "Black" : "White"}]"
+        # The words are what this game's play showed, not the player's rating:
+        # the line says so, because the model quotes it back ("the measured
+        # levels were grandmaster for White") and a reader then hears a claim
+        # about a 1883-rated player.
+        lappend lines "the level this game's play showed: White $bw, Black $bb"
+        lappend lines "the weaker side: [expr {[dict get $w rating] >= [dict get $b rating] ? "Black" : "White"}]"
     }
     set res ""
     catch { set res [string trim [dict get $game result]] }
@@ -339,6 +433,41 @@ proc ::reviewcoach::summaryFacts {moves game} {
     }
     if {$turn ne ""} { lappend lines "the game turned here: [::facts::phaseMoveLine $turn]" }
     foreach l [punishmentFacts $turn $moves] { lappend lines $l }
+
+    # The weaker side's errors, each with what answered it. The LEVEL sentence is
+    # a generalisation about what those errors had in common, so the facts have
+    # to show more than one of them: with a single "costliest error" fact the
+    # answer became a recitation of that move, which the scoresheet already
+    # annotates, instead of a statement about the sort of mistake repeated.
+    # Ordered by the damage each did, so the most common kind is the one the
+    # model has most evidence for.
+    # A side the report could not rate has no band, and asking which is weaker of
+    # "" and a number raises in expr and fails the whole document. One unrated side
+    # means no comparison to make.
+    set weaker ""
+    set rw ""
+    set rb ""
+    catch { set rw [dict get $w rating] }
+    catch { set rb [dict get $b rating] }
+    if {[string is double -strict $rw] && [string is double -strict $rb]} {
+        set weaker [expr {$rw >= $rb ? "black" : "white"}]
+    }
+    set mine {}
+    if {$weaker ne ""} {
+        foreach m $bad {
+            if {[dict get $m side] eq $weaker} { lappend mine $m }
+        }
+    }
+    set theirs {}
+    foreach m [_bySignificance $mine 4] {
+        lappend theirs [_errorLine $moves $m]
+    }
+    if {[llength $theirs]} {
+        set who [expr {$weaker eq "white" ? "White" : "Black"}]
+        set them [expr {$weaker eq "white" ? "Black" : "White"}]
+        lappend lines "the errors by $who, each with $them's answer:"
+        foreach t $theirs { lappend lines "  $t" }
+    }
 
     foreach {who lst} [list White $whiteCostly Black $blackCostly] {
         set picked {}
@@ -410,10 +539,35 @@ proc ::reviewcoach::phaseNotable {moves phase} {
         set ply [dict get $m ply]
         if {$ply < [dict get $st from] || $ply > [dict get $st to]} continue
         if {[dict exists $m unsearched]} continue
-        set sw [_significance $m]
         set cls ""
         catch { set cls [dict get $m classification] }
-        if {$sw >= 1.0 || ($cls eq "brilliant" && $sw <= -1)} { lappend out $m }
+        # A move belongs in this list when the facts can say something about it
+        # beyond naming it: an error has a label, a better move and its own
+        # section, and a great move won something. A swing threshold put the
+        # opposite set in: it admitted quiet moves in a level opening (a two
+        # point swing at 50% is noise) and it dropped the errors of a phase that
+        # was already decided - which is how a phase could list four errors and
+        # then tell the reader it may name none.
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
+            # An error is listed only when its facts carry the alternative the
+            # line promises. A line reading "(blunder) (see [facts error …])"
+            # and nothing else names a mistake without explaining it - the same
+            # defect as the quiet move that had nothing to say about itself.
+            set better 0
+            catch {
+                if {[dict exists $m best_san] && [dict get $m best_san] ne ""} { set better 1 }
+                if {[dict exists $m best_uci] && [dict get $m best_uci] ne ""} { set better 1 }
+            }
+            if {$better} { lappend out $m }
+        } elseif {[lsearch -exact {great brilliant} $cls] >= 0} {
+            # A great move earns its place only when the facts can say what it
+            # won: a bare "the queen moves from d1 to h5" is the same noise the
+            # swing rule admitted.
+            set mover [expr {[dict get $m side] eq "white" ? "w" : "b"}]
+            if {[llength [::facts::gainsOf [dict get $m fen_before] [dict get $m played] $mover]]} {
+                lappend out $m
+            }
+        }
         if {[llength $out] >= 8} break
     }
     return $out
@@ -451,6 +605,20 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         lappend lines "state at the start of this phase: [balanceWord $b0]"
         lappend lines "state at the end of this phase: [balanceWord $b1]"
     }
+    set errs {}
+    foreach m $moves {
+        set ply [dict get $m ply]
+        if {$ply < [dict get $st from] || $ply > [dict get $st to]} continue
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] < 0} continue
+        lappend errs [::facts::errorLabel $m]
+    }
+    if {[llength $errs]} {
+        # Semicolons, not commas: "move 14, Black" already carries one, and a
+        # comma-joined list of four of them reads as eight things.
+        lappend lines "errors in this phase: [join $errs {; }] - each has its own section below, with the line after the move played and the line after the move the engine preferred"
+    }
     set notable {}
     foreach m [phaseNotable $moves $phase] { lappend notable [::facts::phaseMoveLine $m] }
     if {[llength $notable]} {
@@ -484,6 +652,38 @@ proc ::reviewcoach::escape {text} {
 # The phase word the scoresheet uses, from the report's own names.
 proc ::reviewcoach::phaseWord {name} {
     return [phrase "ReviewReport[string totitle $name]" $name]
+}
+
+# The label a phase block opens with: the words a reader needs, in the order
+# the window's language puts them - "Opening phase", "Eröffnungsphase",
+# "Phase d'ouverture". It used to be the English tag "Phase" followed by the
+# translated noun, which reads backwards in English: "Phase opening".
+proc ::reviewcoach::phaseLabel {name} {
+    set word "[string totitle $name] phase"
+    return [phrase "ReviewCoach[string totitle $name]Phase" $word]
+}
+
+# Every label a phase block can carry: the English ones, the current
+# language's, and every other language's. A game reviewed before the language
+# changed still has to lose the block it was written with.
+proc ::reviewcoach::phaseLabels {} {
+    set out [list "Opening phase" "Middlegame phase" "Endgame phase"]
+    foreach phase {Opening Middlegame Endgame} {
+        set word [phaseLabel [string tolower $phase]]
+        if {$word ne "" && $word ni $out} { lappend out $word }
+    }
+    if {[info exists ::languages] && [info exists ::translations]} {
+        foreach lang $::languages {
+            foreach phase {Opening Middlegame Endgame} {
+                set key ReviewCoach${phase}Phase
+                if {[info exists ::translations($lang,$key)]} {
+                    set word $::translations($lang,$key)
+                    if {$word ne "" && $word ni $out} { lappend out $word }
+                }
+            }
+        }
+    }
+    return $out
 }
 
 # A move label in the window's language, through the same table the scoresheet
@@ -545,77 +745,135 @@ proc ::reviewcoach::banWords {label} {
     return [join $out {, }]
 }
 
-proc ::reviewcoach::movePrompt {m} {
-    set facts [moveFacts $m]
+# ── the prompts a review asks ───────────────────────────────────────────────
+#
+# Each question is built in two parts: what is particular to it (its move, its
+# phase, its label and the words it may not use), and the rules that hold for
+# every question of its kind. The per-item path composes the two, because it
+# sends one question; the batch sends the shared part once per kind, so ten
+# annotated moves do not carry ten copies of the same rules. Every question a
+# caller sees is therefore identical in both paths; only the packing changes.
+#
+# One rule per line, one idea per rule. A rule that can be read two ways is a
+# rule the model will break in the way it read it: "do not describe what a line
+# shows beyond the moves printed in it" forbade adding to the line and could be
+# read as an instruction to recite it - the opposite of the rule that forbids
+# reciting.
+
+proc ::reviewcoach::moveRules {} {
+    return "You are a chess coach annotating one move for a club player who will read the scoresheet later.
+
+Rules:
+- Write about this move only, and use only the FACTS.
+- Never name a piece, square or move that is not in FACTS. FACTS lists every piece on the board: a piece it does not list is not there.
+- If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
+- Do not claim a piece is undefended, unattacked or safe unless a FACTS line says so. The same holds for what a move attacked: FACTS names the targets a move hits, and a move it does not say hit anything hit nothing.
+- Mention castling, en passant, repetition or the fifty-move rule only if FACTS mentions it.
+- Never mention FACTS, the facts, the analysis, the evaluation or the engine: the reader does not see any of them. Never write that a reason is missing, not given or not captured.
+- Write no digits: no scores, percentages, accuracy figures or move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
+- Name the better move and what it achieves, in FACTS' own words. If FACTS says nothing about what it achieves, name the move and stop. Never write that a machine preferred, liked or wanted a move.
+- The better move was not played. Write about it and its line as what would have happened - \"it would have kept the position level\" - never as something that happened, and never as though both moves were played.
+- Plain prose, two or three sentences: no list, no heading, no preamble, no markdown.
+"
+}
+
+# What one annotation is asked, in this move's own terms. The banned words are
+# particular to the verdict, so they travel with the question and not with the
+# shared rules: two blunders do not ban the same words as a mistake does.
+proc ::reviewcoach::moveAsk {m} {
     set label [dict get $m classification]
-    return "You are a chess coach writing one annotation for a scoresheet.
-Explain in plain English WHY this move is judged a $label: what it fails to do, what it allows, and what the better move achieves. Write for a club player reading the game later.
-Rules:
-- Use only the FACTS below. Never name a piece, square or move that is not in FACTS.
-- FACTS lists every piece on the board: a piece it does not list is not there, so do not mention it.
-- Do not describe what a line shows beyond the moves printed in it, and do not claim a move left something untouched or unprotected unless FACTS says so.
-- Never mention castling, en passant, repetition or the fifty-move rule beyond what the corresponding FACTS lines say.
-- FACTS includes the engine's line; you may refer to moves in that line (and only those) to show what the better move achieves.
-- If FACTS says it gives no reason for the engine's preference, or that the move played achieves the same thing, do not supply a reason of your own: say only that the engine preferred the better move.
-- Do NOT mention centipawns, evaluations, win percentages, accuracy, or any number at all. The reader already sees the score next to the move.
-- Do not repeat the move number and do not use the words [banWords $label].
-- No lists, no headings, no preamble. At most two sentences, plain prose.
-[languageDirective]FACTS:
-$facts"
+    set whose [::facts::errorLabel $m]
+    return "The move you are annotating is $whose. Its facts are the section \[facts error $whose\].
+Say why this move is judged a $label: what it fails to prevent, what it allows, and what the better move achieves.
+Do not repeat the move number, and do not use the words [banWords $label]."
 }
 
-proc ::reviewcoach::momentPrompt {m} {
-    return [movePrompt $m]
+proc ::reviewcoach::movePrompt {m doc} {
+    return "[moveAsk $m]\n[moveRules][languageDirective]FACTS:\n$doc"
 }
 
-proc ::reviewcoach::phasePrompt {phase facts} {
-    return "You are a chess coach writing one paragraph about the $phase of a game, for the scoresheet.
-Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
-
-Rules:
-- Use only the FACTS below. Never name a piece, square or move that is not in FACTS.
-- Open with one sentence on the state of this phase: who stood better when it began and whether that changed by its end.
-- Then say what changed it, as consequences: one clause per turning event, giving what the move allowed or prevented and what followed from it. Never go through the moves in game order and never chain clauses with then, next or after that.
-- Name a move only where it is the subject of a consequence you are stating. Never tell the reader that a move was played.
-- Describe a move only with what FACTS says it did (moved from x to y, took the piece on z, checks). Never characterise it with a word FACTS does not use - retreat, develop, passive, active, natural, aggressive - and never call a move a retreat because it went backwards.
-- Keep to the balance: if one side was already completely winning in this phase, say what the losing side was playing for rather than listing small errors.
-- Never quote the accuracy, centipawn or ply figures from FACTS, and give no percentages. The reader sees those already.
-- Never compare the two sides' accuracy, even in words: saying one side was more accurate is still a number in disguise.
-- Never narrate the move sequence. The scoresheet already lists every move, so naming them one after another adds nothing.
-- If FACTS says there are no moves you may name, write only about the phase as a whole and name no move at all.
-- Keep both sides distinct: never credit one side with the other's move.
-- No lists, no headings, no preamble. Two to four sentences of plain prose.
-- End with one concrete thing the side that struggled should have done differently in this phase.
-[languageDirective]FACTS:
-$facts"
+proc ::reviewcoach::momentPrompt {m doc} {
+    return [movePrompt $m $doc]
 }
 
-proc ::reviewcoach::summaryPrompt {facts} {
-    return "You are a chess coach writing the closing note of a game review, for the scoresheet.
-Write about both sides by colour - \"White\" and \"Black\". Never address anyone as \"you\".
+proc ::reviewcoach::phaseRules {} {
+    return "You are a chess coach writing one paragraph about one phase of a game, for a club player who will read the scoresheet later.
 
 Rules:
-- Use only the FACTS below. Never name a piece, square or move that is not in FACTS.
-- Never quote accuracy, Elo, centipawn or percentage figures, and never list move tallies. The reader sees those beside the moves.
-- Never call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what the move did or allowed.
-- Never name a better move without saying what it would have achieved: when FACTS says what the better move achieves, or gives the engine line, use it. If FACTS says it gives no reason for the engine's preference, or that the move played achieves the same thing, do not supply a reason of your own - say only that the engine preferred it.
-- Never invent an opening name, never quote an ECO code, and never remark that a name is missing: the header already carries the code.
-- The game turned on the move in FACTS marked \"the game turned here\". Name it in your first sentence and do not say that any other move turned the game.
-- Do not describe what a line or variation shows beyond the moves in it. If FACTS does not say what a move achieved, say less rather than guessing.
-- Prefer the consequence over the sequence: Black taking on e4 and losing the queen to a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
-- If FACTS gives the net material after the punishment, that is what the error cost: state it in outcome terms (the exchange, a piece, a rook, a queen), not as what the immediate reply captured. If FACTS says the punishment was a fork, the fork is the mechanism and the net material is the price.
-- FACTS says when the game was decided, with a move number. If you mention it, use that move number exactly. Mistakes made after that point did not change the result: mention them only as loose play in a lost position, never as being as important as the move that decided the game.
-- No lists, no headings, no preamble, no markdown.
-[summaryLanguageDirective]- Answer in exactly three labelled lines, each starting at the beginning of a line:
-SUMMARY: at most three sentences, sixty words total, and preferably two. The FIRST sentence must name the move the game turned on AND its consequence in outcome terms - what it cost on the board, such as a queen for a rook or a lost piece - in that same sentence. Never spend a sentence on the mechanism; the reader has the scoresheet. Shape: the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook. Do not mention an error that did not change the result.
-LEVEL: one sentence on the strength of play this game shows. Start from FACTS marked \"measured level\", naming each side's level in words; then name the single thing that would most have improved the weaker side's play in THIS game, stated concretely (for example, checking that a piece is defended before committing it). One game cannot show a habit or a pattern, so never use those words and never describe one. Do not retell the game and do not repeat the turning point.
-OPENING: at most two sentences on the opening. If FACTS gives no opening name, write exactly NONE and say nothing else about it.
-FACTS:
-$facts"
+- Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
+- Use only the FACTS. Never name a piece, square or move that is not in FACTS.
+- Open with one sentence on the state of the phase: who stood better when it began, and whether that changed by its end.
+- Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
+- Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
+- Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
+- A move FACTS calls better was not played: write about it as what would have happened, never as something that happened.
+- Describe a move only in FACTS' words: it moved from x to y, took the piece on z, gives check, threatens ..., protects ..., leaves .... Do not use chess-teacher adjectives (retreat, develop, passive, active, natural, aggressive) unless FACTS uses them, and never call a move a retreat because it went backwards.
+- If one side was already completely winning, say what the losing side was still playing for instead of listing small errors.
+- Never quote accuracy, centipawn, evaluation or ply figures, never give a percentage, and never compare the two sides' accuracy even in words. The reader sees the figures already.
+- If FACTS says there are no moves you may name, write about the phase as a whole and name no move.
+- Keep the sides distinct: never credit one side with the other's move.
+- FACTS lists every piece on the board and whether each side has castled. A piece it lists was not lost, and a side it lists as castled did not still have to castle: never tell a reader that a side lost something it still holds.
+- Three to five sentences of plain prose: no list, no heading, no preamble, no markdown.
+- End with one thing the side that fared worse should have done differently, stated in terms FACTS supports.
+"
+}
+
+proc ::reviewcoach::phaseAsk {phase} {
+    return "The phase you are writing about is the section \[facts phase $phase\]."
+}
+
+proc ::reviewcoach::phasePrompt {phase doc} {
+    return "[phaseAsk $phase]\n\n[phaseRules][languageDirective]FACTS:\n$doc"
+}
+
+proc ::reviewcoach::summaryRules {} {
+    return "You are a chess coach writing the closing note of a game review, for a club player who will read the scoresheet later.
+
+Rules:
+- Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
+- Use only the FACTS. Never name a piece, square or move that is not in FACTS.
+- Never quote accuracy, Elo, centipawn, evaluation or percentage figures, and never count moves or errors.
+- Do not call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what it did or allowed.
+- When you name a better move, say what it achieves, in FACTS' own words, and as what would have happened: it was not played. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, and never explain what is missing.
+- Never invent an opening name, never quote an ECO code, and never say a name is missing: the header carries the code.
+- Name the move FACTS marks \"the game turned here\" in your first sentence, and do not say that any other move turned the game.
+- If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
+- Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
+- What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the forced mate the move allowed is the cost, not the pawn the line happened to collect on the way. That line is the engine's, not necessarily the game's: say the move allowed a forced mate, and say the game ended in mate only if the moves FACTS says were played do. If FACTS calls the punishment a fork, the fork is how it happened.
+- FACTS says which move decided the game. If you mention it, use that move number exactly. Errors after that point did not change the result: mention them at most as loose play in a lost position.
+- No list, no heading, no preamble, no markdown.
+"
+}
+
+# The summary is the one answer with labels of its own, and the one a model
+# confuses with the answer labels: in a live run it wrote "[summary]: The game
+# turned on move 27 ..." followed by "LEVEL:" and "OPENING:", then corrected
+# itself mid-answer. Say that the three lines are inside this one answer, and
+# name them before describing them.
+proc ::reviewcoach::summaryAsk {} {
+    return "[summaryLanguageDirective]Answer in exactly three lines, in this order, each beginning at the start of a line. All three are this one answer: SUMMARY:, LEVEL: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
+SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost, in FACTS' own terms: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the punishment according to the engine ends in checkmate, say that the move allowed a forced mate, not the material the line collected on the way. Never state material or a finish FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
+LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then say, in one general statement, what most of the weaker side's errors had in common, from the FACTS list of that side's errors and what answered each: the kind of mistake that came up more than once, and what correcting it would have changed. Do not name or recite a single error - each one is already annotated on the scoresheet - and do not use the words habit or pattern: one game shows neither.
+OPENING: the opening's name as a player writes it, and nothing else - no judgement, no moves, no events. If FACTS gives no name, write exactly NONE and nothing else about it."
+}
+
+proc ::reviewcoach::summaryPrompt {doc} {
+    return "[summaryRules][summaryAsk]\nFACTS:\n$doc"
 }
 
 proc ::reviewcoach::parseSummary {text} {
     set out [dict create summary "" level "" opening ""]
+    # A model that writes the three labels on one line is still giving three
+    # values - "SUMMARY: ... LEVEL: ... OPENING: ..." arrived from a live run.
+    # Break the line before LEVEL: and OPENING: wherever they sit, so the labels
+    # are read the same way however the model laid them out.
+    # Anchored: a label opens a line or follows a sentence end. Unanchored, the
+    # first sentence of a summary that said "the opening: a Sicilian" was split at
+    # "opening:" and the rest became a fake OPENING line.
+    # A full-width or Devanagari sentence end needs no space after it: a Chinese
+    # answer writes "。LEVEL:" and the label is still the start of a line.
+    regsub -all -nocase {(^[ \t]+|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)(level):} $text "\\1\n\\2:" text
+    regsub -all -nocase {(^[ \t]+|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)(opening):} $text "\\1\n\\2:" text
     set seen 0
     foreach line [split $text "\n"] {
         set t [string trim $line]
@@ -666,45 +924,184 @@ proc ::reviewcoach::gameMeta {} {
 # one for each mistake, miss or blunder, capped at ten moves. A key moment that
 # is a good move gets no prompt: the move prompt asks what the move failed to
 # do, which is the wrong question there, and tier 2 is mistakes only.
+# No token cap. A cap is on the whole completion, and a model that reasons before
+# it writes spends it on the reasoning: a budget sized for the answer turns into
+# a shorter answer, or - when the thinking eats all of it - into none at all,
+# which is how a phase came out with figures and no prose. The length is asked
+# for in the prompt instead, where the model can see it, and the stored text is
+# capped by ::reviewprose.
 proc ::reviewcoach::buildPrompts {moves game} {
     set prompts {}
+    # The facts are built once, as one document, and sent once with the batch.
+    # Three builders each embedding their own slice meant the game-level facts
+    # travelled in the request five times, and a phase question could not see
+    # the lines that explain the errors inside its own phase.
+    set doc [factsDocument $moves $game]
+    if {$doc eq ""} { return $prompts }
+    # `prompt` is the whole question, for the path that asks one at a time;
+    # `rules` and `ask` are the same text split, so the batch can send the
+    # shared half once per kind. Both are built from one source, so the two
+    # paths cannot drift into asking different questions.
+    lappend prompts [dict create kind summary key 0 label summary \
+        prompt [summaryPrompt $doc] rules [summaryRules] ask [summaryAsk]]
+
+    set phases [::reviewreport::phaseSplit $moves]
+    foreach ph {opening middlegame endgame} {
+        set st ""
+        catch { set st [dict get $phases $ph] }
+        if {$st eq ""} { continue }
+        lappend prompts [dict create kind phase key $ph label "phase $ph" \
+            prompt [phasePrompt $ph $doc] \
+            rules "[phaseRules][languageDirective]" ask [phaseAsk $ph]]
+    }
+
+    set n 0
+    foreach m $moves {
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {mistake miss blunder} $cls] < 0} continue
+        if {[incr n] > 10} break
+        # The answer label is the move, with its side, and it is the same name
+        # as the section that question is about. The ply ("moment 16") looks
+        # like a move number and is not one: a model told to answer as
+        # [moment 16] has to be told what that means.
+        set lbl "moment [dict get $m ply]"
+        catch { if {[dict exists $m side]} { set lbl [::facts::errorLabel $m] } }
+        lappend prompts [dict create kind moment key [dict get $m ply] label $lbl \
+            prompt [momentPrompt $m $doc] \
+            rules "[moveRules][languageDirective]" ask [moveAsk $m]]
+    }
+    return $prompts
+}
+
+# Every error carries the engine's answer to the move played. It is the line
+# from the position after it, which the next analysed position's search started
+# on, so it is the refutation rather than an inference from the alternative.
+proc ::reviewcoach::withPunish {moves} {
+    set out {}
+    foreach m $moves {
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0
+            && [dict exists $m ply]} {
+            set ply [dict get $m ply]
+            foreach cand $moves {
+                if {[dict exists $cand ply] && [dict get $cand ply] == $ply + 1} {
+                    set pv {}
+                    if {[dict exists $cand best_pv_long]} { set pv [dict get $cand best_pv_long] }
+                    if {![llength $pv] && [dict exists $cand best_pv]} {
+                        set pv [dict get $cand best_pv]
+                    }
+                    if {[llength $pv]} { dict set m punish_pv $pv }
+                    break
+                }
+            }
+        }
+        lappend out $m
+    }
+    return $out
+}
+
+# The score and win chance of every move, so a question about a phase can see
+# the direction of the game rather than only its own errors.
+proc ::reviewcoach::scoreTable {moves} {
+    set lines {}
+    lappend lines "every move, from White's point of view: the move, the engine's score of the position it reached in pawns (a plus is White ahead, a minus Black; 'mate' is a forced mate), White's win chance of that position as a percentage, and a label where the move was an error"
+    set row ""
+    foreach m $moves {
+        if {[dict exists $m unsearched]} continue
+        if {![dict exists $m ply]} continue
+        set ply [dict get $m ply]
+        if {![string is integer -strict $ply]} continue
+        set num [expr {($ply + 1) / 2}]
+        set dots [expr {$ply % 2 ? "." : "..."}]
+        set san [expr {[dict exists $m san] ? [dict get $m san] : "?"}]
+        set score ""
+        if {[dict exists $m eval_after_white]} { set score [dict get $m eval_after_white] }
+
+        # A mate is a result, not a score: "+100.00" in a table is the engine's
+        # sentinel leaking into prose the model will quote, so the score reads
+        # "mate" and the row carries no percentage. The two are decided here, not
+        # inside the win-chance branch: a mate has no win chance to print, and the
+        # naming used to sit inside that branch and never be reached.
+        set cell ""
+        if {[string is double -strict $score]} {
+            # The move labels' mate threshold (::movelabels::isMate): mate scores
+            # encode past 90000, and a tablebase win in centipawns is not a mate.
+            if {abs($score) >= 90000} {
+                set cell [format "%d%s %s  mate" $num $dots $san]
+            } elseif {[llength [info commands ::facts::winPct]]} {
+                set pct [::facts::winPct $m eval_after_white]
+                if {$pct ne ""} {
+                    # Built outside expr: a `+` inside expr is a sign, not text,
+                    # and expr hands back the number without it.
+                    set shown [format "%+.2f" [expr {$score / 100.0}]]
+                    set cell [format "%d%s %s  %s  %.0f%%" $num $dots $san $shown $pct]
+                }
+            }
+        }
+        if {$cell eq ""} { set cell [format "%d%s %s  -" $num $dots $san] }
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0} {
+            append cell "  $cls"
+        }
+        # A White cell still waiting for its Black partner is written before
+        # another White cell takes its place: a ply without a usable score is
+        # left out of the collection, and pairing across the gap dropped the
+        # earlier move from the table.
+        if {$ply % 2 == 1} {
+            if {$row ne ""} { lappend lines " $row" }
+            set row $cell
+        } else {
+            lappend lines " $row       $cell"
+            set row ""
+        }
+    }
+    if {$row ne ""} { lappend lines " $row" }
+    return $lines
+}
+
+# One document, one send. Each question names its own section, so the model
+# reads the part it needs without the same text travelling six times.
+proc ::reviewcoach::factsDocument {moves game} {
+    set moves [withPunish $moves]
+    set out {}
     set gf [gameFacts $moves $game]
     if {$gf ne ""} {
-        lappend prompts [dict create kind summary key 0 prompt [summaryPrompt $gf] max 800]
+        lappend out "\[facts game\]"
+        lappend out $gf
+    }
+    set table [scoreTable $moves]
+    if {[llength $table] > 1} {
+        lappend out ""
+        lappend out "\[facts moves\]"
+        foreach l $table { lappend out $l }
     }
     foreach ph {opening middlegame endgame} {
         set pf [phaseFacts $moves $ph]
         if {$pf eq ""} { continue }
-        lappend prompts [dict create kind phase key $ph prompt [phasePrompt $ph $pf] max 500]
+        lappend out ""
+        lappend out "\[facts phase $ph\]"
+        lappend out $pf
     }
-
-    set plies {}
+    # Every classified error, not only the ones that get an annotation: the
+    # phase text has to be able to say what a move allowed, and the summary has
+    # to be able to name the price.
+    set seen {}
     foreach m $moves {
-        if {[lsearch -exact {mistake miss blunder} [dict get $m classification]] >= 0} {
-            lappend plies [dict get $m ply]
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] < 0} continue
+        if {[dict exists $m ply]} {
+            if {[lsearch -exact $seen [dict get $m ply]] >= 0} continue
+            lappend seen [dict get $m ply]
         }
+        lappend out ""
+        lappend out "\[facts error [::facts::errorLabel $m]\]"
+        lappend out [moveFacts $m]
     }
-    set n 0
-    foreach ply [lsort -integer -unique $plies] {
-        if {[incr n] > 10} { break }
-        set m ""
-        foreach cand $moves { if {[dict get $cand ply] == $ply} { set m $cand ; break } }
-        if {$m eq ""} { continue }
-        # The reply that punished this move is the next analysed position: its
-        # line starts from the board after the move, so it is the refutation.
-        # Without it the move facts cannot say what the move allowed.
-        foreach cand $moves {
-            if {[dict get $cand ply] == [expr {$ply + 1}]} {
-                if {[dict exists $cand best_pv] && [llength [dict get $cand best_pv]]} {
-                    dict set m punish_pv [dict get $cand best_pv]
-                }
-                break
-            }
-        }
-        lappend prompts [dict create kind moment key $ply \
-            prompt [momentPrompt $m] max 320]
-    }
-    return $prompts
+    return [join $out "\n"]
 }
 
 # Remove the prose this layer wrote, keeping the review's own label, eval and
@@ -713,10 +1110,15 @@ proc ::reviewcoach::buildPrompts {moves game} {
 # (The previous rule ran to the next "[" or the end of the comment, which ate
 # everything the reader had added underneath.)
 proc ::reviewcoach::strip {comment} {
-    # The phase word is in the window's language; the tag in front of it is not,
-    # so the line is matched by the tag and taken whole. The line may carry the
-    # coach's colour span; stripLine takes the wrapper with it.
-    set comment [::commentcolors::stripLine $comment {\[Phase [^\]]*\][^\n]*}]
+    # The line may carry the coach's colour span; stripLine takes the wrapper
+    # with it. The label is the reader's words, not a fixed tag, so every
+    # language's label is matched; the blocks this layer wrote before the
+    # words were put in the reader's order began with the English "Phase" and
+    # are matched too, or a re-review would leave the old one beside the new.
+    set alts {}
+    foreach word [phaseLabels] { lappend alts [escape $word] }
+    set pattern [format {\[(?:%s|Phase [^\]]*)\][^\n]*} [join $alts |]]
+    set comment [::commentcolors::stripLine $comment $pattern]
     set comment [::commentcolors::stripLine $comment {\[Coach\][^\n]*}]
     # The removed line leaves its separator behind; a block at the end leaves one
     # trailing blank. Neither is prose, so neither is kept.
@@ -861,14 +1263,14 @@ proc ::reviewcoach::place {p moves prompts results} {
             if {[catch { sc_move ply $anchor }] || [sc_pos location] != $anchor} { continue }
             set fromMove [expr {([dict get $st from] + 1) / 2}]
             set toMove [expr {([dict get $st to] + 1) / 2}]
-            # The tag is a machine marker and stays English, like [Coach]; the
-            # phase word and the figures follow the window's language.
+            # The label is the reader's words and the figures follow them, both
+            # in the window's language.
             set figures [format [phrase ReviewCoachPhase \
                     {moves %d-%d - accuracy W %.1f%% B %.1f%%, ACPL W %d B %d.}] \
                 $fromMove $toMove \
                 [dict get $st accW] [dict get $st accB] \
                 [dict get $st acplW] [dict get $st acplB]]
-            set block "\[Phase [phaseWord $key]\] $figures"
+            set block "\[[phaseLabel $key]\] $figures"
             if {$text ne ""} {
                 append block " " [string trim [regsub -all {\s+} $text " "]]
             }
@@ -892,12 +1294,49 @@ proc ::reviewcoach::place {p moves prompts results} {
 # tell the driver the run is over.
 proc ::reviewcoach::finish {p moves prompts cb results errors cancelled} {
     variable game
+    # Only an answer with the shape its question asked for is prose. The batch
+    # path checks each answer as it parses; the queue and the re-ask did not, so a
+    # model that answered "The opening was level." to a phase question put four
+    # words on the scoresheet where a paragraph was asked for, and the same for a
+    # summary that named one of its three labels. Every path ends here, so the
+    # rule is applied once, here, and a refused answer is reported as missing
+    # rather than written or silently dropped.
+    set shaped [dict create]
+    dict for {k txt} $results {
+        set kind [lindex $k 0]
+        set ok 1
+        catch { set ok [answerFits $kind $txt] }
+        if {$ok} {
+            dict set shaped $k $txt
+        } else {
+            dict set errors $k "the answer did not have the shape the question asked for"
+            # The prose queue cached it when it arrived; a refused answer left
+            # there is served again by the next identical question instead of
+            # asking the model.
+            catch { dict unset ::reviewprose::cache $k }
+        }
+    }
+    set results $shaped
     set placed 1
     catch { set placed [::reviewcoach::place $p $moves $prompts $results] }
     if {!$placed && $game ne "" && [gameNumber] ne $game} {
         # place already refused; say so once rather than finishing a review that
         # looks like the coach simply had nothing to add.
         ::reviewcoach::say ReviewCoachDiscarded
+    }
+    # A question that failed is prose the review does not have, and a review that
+    # quietly writes none reads as "the coach had nothing to say". Say it once,
+    # with the count and the first reason: a model that answered nothing (an
+    # endpoint that spent its completion on reasoning, a wrong model name, a
+    # refused request) is then diagnosable instead of guessed at.
+    set nErr [dict size $errors]
+    if {$nErr > 0 && !$cancelled} {
+        set first ""
+        catch {
+            foreach k [dict keys $errors] { set first [dict get $errors $k] ; break }
+        }
+        ::reviewcoach::say ReviewCoachFailed $nErr [llength $prompts] \
+            [expr {[llength $prompts] - $nErr}] $first
     }
     # Cancel keeps the prose that had already been written - it is part of a game
     # that was written - so say what that was.
@@ -959,8 +1398,195 @@ proc ::reviewcoach::start {p results cb {onProgress ""}} {
     # The queue's own answer, not 1: a queue that refuses to start (one is
     # already running) must not leave this run waiting for a callback that will
     # never come.
+    # One request for the whole game when there is more than one question: every
+    # fact a question is built from is in hand before the first is asked, so five
+    # round trips buy nothing but latency and five chances to fail. The per-item
+    # queue is still there, and stays the path for a single question.
+    if {[llength $prompts] > 1 && [llength [info commands ::auto_comment::queryAsync]] > 0} {
+        if {[::reviewcoach::startBatch $p $moves $prompts $cb]} { return 1 }
+    }
+
     set started [::reviewprose::run $prompts $onProgress \
         [list ::reviewcoach::finish $p $moves $prompts $cb]]
     if {!$started} { set ::reviewcoach::game "" }
     return $started
+}
+
+# Whether a whole-game request is out. ::reviewdriver::proseActive asks this so a
+# batch keeps the run — and Cancel — open exactly as the per-question queue does.
+proc ::reviewcoach::batchActive {} {
+    return [expr {$::reviewcoach::batchToken ne "" && !$::reviewcoach::batchCancelled}]
+}
+
+# Drop the whole-game request: the token is cancelled (the transport drops an
+# answer it can no longer deliver) and the flag refuses one that is already in
+# the event queue. Returns 1 when there was one to drop.
+proc ::reviewcoach::batchStop {} {
+    if {![::reviewcoach::batchActive]} { return 0 }
+    catch { ::auto_comment::cancelAsync $::reviewcoach::batchToken }
+    set ::reviewcoach::batchCancelled 1
+    set ::reviewcoach::batchToken ""
+    return 1
+}
+
+# Ask every question in one request. Answers come back keyed the way the queue
+# keys them ({kind key prompt}), so placement is the same code either way: a batch
+# answer is not a second kind of answer.
+#
+# A reply that failed is reported by ::reviewcoach::finish as a run whose answers
+# all failed, which is what it is - the message names the reason once.
+proc ::reviewcoach::startBatch {p moves prompts cb} {
+    set batch ""
+    catch { set batch [::reviewprose::batchPrompt $prompts] }
+    if {$batch eq ""} { return 0 }
+    # Fifteen minutes, not the per-question three: this one request carries the
+    # whole game's facts and asks for every answer. Measured on a 29-ply game
+    # against glm-5.3: a 16 KB batch had not answered after seven minutes, while
+    # the same model answered a 2 KB prompt in seconds, so the ceiling has to hold
+    # a long generation rather than a slow connection.
+    set token ""
+    # Reset before the request, not after it: a transport that refuses returns no
+    # token, and the scheduled ERROR callback was then swallowed by whatever the
+    # previous batch's cancel had left here.
+    set ::reviewcoach::batchCancelled 0
+    catch {
+        set token [::auto_comment::queryAsync $batch 0 \
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
+    }
+    if {$token eq ""} {
+        # The transport refused before it sent anything - no provider, no key, a
+        # request it could not build - and it has already scheduled its ERROR
+        # callback. The batch still owns the run: handing the questions back to
+        # the per-question queue would start a second path that finishes the same
+        # run, and the one that ran first would be the one nobody meant.
+        return 1
+    }
+    set ::reviewcoach::batchToken $token
+    return 1
+}
+
+# Whether an answer has the shape its question asked for. The summary is the one
+# question whose answer carries labels of its own (SUMMARY:, LEVEL:, OPENING:)
+# while every answer begins with a bracketed label, and that is the shape a model
+# mixes up: in a real review the summary's LEVEL and OPENING lines were answered
+# under the opening phase's label and the middlegame question went unanswered. An
+# answer that contradicts its kind is treated as missing, so it is asked again.
+proc ::reviewcoach::answerFits {kind text} {
+    set t [string trim $text]
+    # A placeholder is not an answer. A model that decides to be brief writes the
+    # shape and none of the content - "Opening summary paragraph about French
+    # Advance opening etc." - and every other check passes it: it names the
+    # label, it has the right section, it is prose. Ten words is not a sentence;
+    # the floors are below anything the questions ask for, so a terse answer
+    # that is real still fits.
+    set floor [dict get {summary 10 phase 10 moment 7} $kind]
+    if {[llength [regexp -all -inline {\S+} $t]] < $floor} { return 0 }
+    if {$kind eq "summary"} {
+        # All three labels, wherever the model put them: a summary answer with
+        # only SUMMARY: is the shape a model produces when it runs the labels
+        # together with the next question's answer.
+        if {![regexp -line -nocase {^\s*\**\s*SUMMARY\s*:} $t]} { return 0 }
+        foreach tag {LEVEL OPENING} {
+            if {![regexp -nocase "\\m$tag\\s*:" $t]} { return 0 }
+        }
+        return 1
+    }
+    if {$kind eq "phase"} {
+        return [expr {![regexp -line -nocase {^\s*\**\s*(?:SUMMARY|LEVEL|OPENING)\s*:} $t]}]
+    }
+    return 1
+}
+
+proc ::reviewcoach::batchReply {p moves prompts cb text} {
+    # The reader cancelled while this request was out: the answer is dropped,
+    # and the run was closed by ::reviewdriver::cancel when it happened. Placing
+    # it would write prose into a game the reader had already stopped the review
+    # of, and would close a run that is no longer open.
+    if {$::reviewcoach::batchCancelled} {
+        set ::reviewcoach::batchToken ""
+        return
+    }
+    set ::reviewcoach::batchToken ""
+    if {[string match "ERROR:*" $text]} {
+        # One request failed, so every question in it went unanswered: the run
+        # says so per question rather than as "1 of 6", which read like five had
+        # been answered and one had not.
+        set errors [dict create]
+        foreach item $prompts {
+            set key [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+            dict set errors $key $text
+        }
+        ::reviewcoach::finish $p $moves $prompts $cb {} $errors 0
+        return
+    }
+    set answers [::reviewprose::parseBatch $text $prompts]
+    set results [dict create]
+    set missing {}
+    # Only the answer the model was still writing when the reply was cut can end
+    # mid-sentence: the last one that came back. The answers before it were
+    # finished, and an OPENING line with no full stop is a whole answer.
+    set lastId ""
+    foreach item $prompts {
+        set id [::reviewprose::itemId $item]
+        if {[dict exists $answers $id] && [dict get $answers $id] ne ""} { set lastId $id }
+    }
+    foreach item $prompts {
+        set id [::reviewprose::itemId $item]
+        set k [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+        set txt ""
+        catch { set txt [dict get $answers $id] }
+        # A batch answer is written to the scoresheet like any other, so it is
+        # cleaned like any other: one paragraph, no brackets of its own, no page.
+        # A reply the transport says was cut at its budget loses the sentence the
+        # model was still writing, as the queue's answers do.
+        if {$txt ne ""} {
+            set txt [::reviewprose::clean $txt]
+            if {$id eq $lastId && [::reviewprose::wasCut]} {
+                set txt [::reviewprose::wholeSentences $txt]
+            }
+        }
+        if {$txt ne "" && [::reviewcoach::answerFits [dict get $item kind] $txt]} {
+            dict set results $k $txt
+        } else {
+            lappend missing $item
+        }
+    }
+    if {![llength $missing]} {
+        # A batch answer is prose the game gets, so a game that changed under the
+        # model is discarded by ::reviewcoach::place exactly as it is for the queue.
+        ::reviewcoach::finish $p $moves $prompts $cb $results {} 0
+        return
+    }
+    # Ask again for what the batch did not answer, and only that. A reply that
+    # names three of four questions used to cost the fourth for good: one request
+    # is a gamble, and a gamble needs a second ask rather than a message saying
+    # the review has no prose. The questions are the per-item ones, so they carry
+    # their own rules and facts; the answers that did arrive are kept beside them.
+    set merge [list apply {{p moves prompts cb batch results errors cancelled} {
+        set all [dict create]
+        dict for {k v} $batch { dict set all $k $v }
+        dict for {k v} $results { dict set all $k $v }
+        set errs [dict create]
+        foreach item $prompts {
+            set k [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+            if {[dict exists $all $k]} continue
+            set why "the answer did not name '[::reviewprose::itemId $item]'"
+            catch { if {[dict exists $errors $k]} { set why [dict get $errors $k] } }
+            dict set errs $k $why
+        }
+        ::reviewcoach::finish $p $moves $prompts $cb $all $errs $cancelled
+    }} $p $moves $prompts $cb $results]
+    set started 0
+    catch { set started [::reviewprose::run $missing "" $merge] }
+    if {!$started} {
+        # No queue to ask with, or one already running: say what arrived rather
+        # than wait for a callback that will never come.
+        set errs [dict create]
+        foreach item $missing {
+            set k [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
+            dict set errs $k "the answer did not name '[::reviewprose::itemId $item]'"
+        }
+        ::reviewcoach::finish $p $moves $prompts $cb $results $errs 0
+    }
+    return
 }
