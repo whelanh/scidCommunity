@@ -345,6 +345,9 @@ proc exportOptions {exportType} {
     grid $w.o.nullMoves -row 8 -column 0 -sticky w
     ttk::checkbutton $w.o.diagrams -variable exportFlags(diagrams) -offvalue 0 -onvalue 1 -textvar ::tr(Diagram)
     grid $w.o.diagrams -row 9 -column 0 -sticky w
+    # Off by default: Scid and ChessBase read $141-$145, a comment loses them.
+    ttk::checkbutton $w.o.nagComments -variable exportFlags(nagComments) -offvalue 0 -onvalue 1 -textvar ::tr(ExportNagComments)
+    grid $w.o.nagComments -row 10 -column 0 -sticky w
 
     # Line-ending choice for PGN export
     ttk::frame $w.o.eol
@@ -353,7 +356,7 @@ proc exportOptions {exportType} {
         -values [list [tr OptionsExportEolNative] "CRLF" "LF"] \
         -textvariable ::exportEolDisplay
     pack $w.o.eol.l $w.o.eol.c -side left -padx "0 5"
-    grid $w.o.eol -row 10 -column 0 -sticky w
+    grid $w.o.eol -row 11 -column 0 -sticky w
 
     # Initialize the display from the stored value and map the selection back.
     set ::exportEolValues {native crlf lf}
@@ -438,7 +441,8 @@ proc exportGames {selection exportType} {
   # from the format itself, so its command line is left as it always was.
   set diagramArgs {}
   if {$exportType == "PGN"} {
-    set diagramArgs [list -diagrams $exportFlags(diagrams)]
+    set diagramArgs [list -nagComments $exportFlags(nagComments) \
+        -diagrams $exportFlags(diagrams)]
   }
   if {[catch {
       sc_base export $selection $exportType $fName -append $exportFlags(append) \

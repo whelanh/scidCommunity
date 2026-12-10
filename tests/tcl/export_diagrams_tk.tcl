@@ -78,6 +78,7 @@ array set ::tr {
     ExportColumnStyle {Column style}
     ExportSymbolStyle {Symbol style}
     ConvertNullMove {Convert null moves}
+    ExportNagComments {Symbols as comments}
     OptionsExportEol {Line endings}
     OptionsExportEolNative {Native}
 }
@@ -104,7 +105,8 @@ set exportStartFile(HTML) {<html>}
 set exportEndFile(HTML) {</html>}
 array set exportFlags {
     append 0 comments 1 indentc 0 vars 1 indentv 0 column 0 symbols 0
-    htmldiag 0 stripMarks 0 convertNullMoves 0 diagrams 0 eol native
+    htmldiag 0 stripMarks 0 convertNullMoves 0 diagrams 0 nagComments 0
+    eol native
 }
 
 # awaitDialog: run a script once a window exists. exportOptions blocks in tkwait,
@@ -121,7 +123,13 @@ puts "\nthe plain-PGN export dialog"
 set ::diagSeen 0
 set ::diagLabel ""
 set ::diagInitial ""
+set ::nagSeen 0
+set ::nagInitial ""
 awaitDialog .exportFlagsWin {
+    set ::nagSeen [winfo exists .exportFlagsWin.o.nagComments]
+    if {$::nagSeen} {
+        set ::nagInitial [.exportFlagsWin.o.nagComments instate selected]
+    }
     set ::diagSeen [winfo exists .exportFlagsWin.o.diagrams]
     if {$::diagSeen} {
         set ::diagLabel [.exportFlagsWin.o.diagrams cget -text]
@@ -135,6 +143,8 @@ check "the dialog offers a Diagrams checkbox" $::diagSeen
 checkEq "its label is the Diagram translation key" $::diagLabel $::tr(Diagram)
 checkEq "it starts unchecked when the setting is off" $::diagInitial 0
 checkEq "pressing it stores the setting as 1" $exportFlags(diagrams) 1
+check "the dialog offers the symbols-as-comments checkbox" $::nagSeen
+checkEq "which starts unchecked when its setting is off" $::nagInitial 0
 
 set exportFlags(diagrams) 0
 awaitDialog .exportFlagsWin {
@@ -185,11 +195,18 @@ checkEq "-diagrams is passed" [lsearch -exact $pgnArgs -diagrams] \
 checkEq "with the switch's value" [lindex $pgnArgs end] 1
 # The release line's -eol rides between the null-move option and the tail; the
 # Diagrams switch is still the last thing the command line carries.
-checkEq "after -convertNullMoves and -eol" [lrange $pgnArgs end-3 end] \
-    [list -eol native -diagrams 1]
+checkEq "after -convertNullMoves, -eol and -nagComments" \
+    [lrange $pgnArgs end-5 end] [list -eol native -nagComments 0 -diagrams 1]
 checkEq "and -convertNullMoves comes before both" \
     [lsearch -exact $pgnArgs -convertNullMoves] \
     [expr {[lsearch -exact $pgnArgs -eol] - 2}]
+
+set ::baseArgs {}
+set exportFlags(nagComments) 1
+exportGames current PGN
+checkEq "the symbols-as-comments switch passes -nagComments 1" \
+    [lrange [lindex $::baseArgs end] end-3 end-2] [list -nagComments 1]
+set exportFlags(nagComments) 0
 
 set ::baseArgs {}
 set exportFlags(diagrams) 0
@@ -204,6 +221,7 @@ set exportFlags(diagrams) 1
 exportGames current HTML
 set htmlArgs [lindex $::baseArgs end]
 checkEq "-diagrams is not passed for HTML" [lsearch -exact $htmlArgs -diagrams] -1
+checkEq "nor -nagComments" [lsearch -exact $htmlArgs -nagComments] -1
 checkEq "the HTML command line is unchanged by the switch" $htmlArgs [list \
     export current HTML [file join $::tmpdir "export-test.pgn"] \
     -append 0 -starttext {<html>} -endtext {</html>} \
@@ -229,6 +247,10 @@ check "exportFlags(diagrams) defaults to 0" \
     [regexp {set exportFlags\(diagrams\) 0} $optionsText]
 check "and is in the options written at shutdown" \
     [regexp {exportFlags\(diagrams\) \\\n} $optionsText]
+check "exportFlags(nagComments) defaults to 0" \
+    [regexp {set exportFlags\(nagComments\) 0} $optionsText]
+check "and is in the options written at shutdown" \
+    [regexp {exportFlags\(nagComments\) exportFlags\(diagrams\)} $optionsText]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

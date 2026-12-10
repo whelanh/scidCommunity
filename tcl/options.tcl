@@ -519,6 +519,8 @@ set exportFlags(convertNullMoves) 0
 # Plain-PGN diagrams: write the board of a move carrying a D symbol. Off by
 # default, because it changes the text of every exported game that has one.
 set exportFlags(diagrams) 0
+# Plain PGN for Lichess: $141-$145 (better move, worse move...) as comments.
+set exportFlags(nagComments) 0
 set exportFlags(eol) native
 set default_exportStartFile(PGN) {}
 set default_exportEndFile(PGN) {}
@@ -771,7 +773,7 @@ proc options.write {{atExit 0}} {
           exportFlags(indentc) exportFlags(indentv) \
           exportFlags(column) exportFlags(symbols) \
           exportFlags(htmldiag) exportFlags(convertNullMoves) \
-          exportFlags(diagrams) \
+          exportFlags(nagComments) exportFlags(diagrams) \
           exportFlags(eol) \
           gameInfo(photos) gameInfo(hideNextMove) gameInfo(wrap) \
           gameInfo(fullComment) gameInfo(showMarks) \
