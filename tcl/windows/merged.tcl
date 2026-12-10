@@ -1841,6 +1841,17 @@ proc ::merged::Popup {win absX absY} {
         $m add command -label [::tr MergedRemoveFromFilter] \
             -command [list ::merged::ExcludeSelection $win]
     }
+    # Negate is offered only where it is the complement: a chain joined with the
+    # set by OR has none this model can write, and the dialog says the same by
+    # disabling its own button.
+    set id [::merged::SetOf $win]
+    set ok [expr {$id ne "" && [::stack::Negatable [::searchsets::Stack $id]]}]
+    for {set i 0} {$i <= [$m index end]} {incr i} {
+        if {[$m type $i] eq "command" && [$m entrycget $i -label] eq [::tr SearchNegate]} {
+            $m entryconfigure $i -state [expr {$ok ? "normal" : "disabled"}]
+            break
+        }
+    }
     tk_popup $m $absX $absY
 }
 
@@ -1878,8 +1889,10 @@ proc ::merged::ExcludeSelection {win} {
         lassign [::merged::Parts $id2] base gnum ply
         lappend games [list $base $gnum]
     }
+    # The chain the view shows: while the strip is walked, the removal joins the
+    # walked chain, not the steps the reader has walked past.
     ::merged::StripEdit $win \
-        [concat [::searchsets::Stack $id] [list [::stack::RemoveStep $games]]]
+        [concat [::searchsets::Chain $id] [list [::stack::RemoveStep $games]]]
 }
 
 # ::merged::Membership win

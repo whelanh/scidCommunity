@@ -178,7 +178,11 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}
                 if {$seed ne ""} {
                     lappend out [list own $seed]
                 } else {
-                    lappend out [list set $parent]
+                    # The copy failed: record a level that resolves to nothing
+                    # rather than the parent's, which is its live result and would
+                    # follow the parent's next edit. A replay from here asks for
+                    # the earlier step again, which is the truth.
+                    lappend out [list gone ""]
                 }
                 dict set levels $base $out
             } else {

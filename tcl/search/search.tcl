@@ -449,6 +449,11 @@ proc ::search::runAll_ {w optionsCmd args} {
   }
   set ::search::error_($w) ""
   set ::search::errorCode_($w) ""
+  # A stop belongs to the run that was stopped. A new run starts uncancelled, or a
+  # Stop pressed during an earlier run would end this one at its first database -
+  # and, with the stop now read from the flag as well as from the code, would mark
+  # it stopped before it had found anything.
+  set ::progressCanvas(cancel) 0
   lassign [::search::resolveTarget_ $w] databases failed
   set op $::search::filterOp_($w)
   set src_filter $::search::filter_($w)
@@ -567,8 +572,12 @@ proc ::search::runAll_ {w optionsCmd args} {
         # A stopped run has not finished: what it found in the databases before
         # the stop is not presented, and no set is made from it. A search that is
         # stopped changes nothing, the way a stopped walk does.
-        if {[info exists ::search::errorCode_($w)] &&
-            $::search::errorCode_($w) eq $::ERROR::UserCancel} {
+        # A stop can arrive between two databases, where eachDatabase_ breaks
+        # without reporting one: the cancel flag is set and no code with it. Read
+        # both, or a run stopped between databases would keep what it had found.
+        if {([info exists ::search::errorCode_($w)] &&
+             $::search::errorCode_($w) eq $::ERROR::UserCancel) ||
+            [info exists ::progressCanvas(cancel)] && $::progressCanvas(cancel)} {
           # The databases the run did reach had their filter overwritten: put back
           # what they held, so a stopped run leaves nothing changed anywhere.
           foreach db [dict keys $wasFilters] {

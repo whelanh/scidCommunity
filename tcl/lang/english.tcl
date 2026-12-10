@@ -2715,7 +2715,7 @@ translate E StackNegate {Negate stack}
 translate E StackApply {Apply and re-run}
 translate E StackInvert {Invert}
 translate E StackInvertHint {complement of the result above}
-translate E StackRemoved {%s games}
+translate E StackRemoved {%s games removed}
 translate E StackRemovedOne {1 game}
 translate E StackRemove {Remove}
 translate E StackNone {Nothing is applied to the whole chain.}

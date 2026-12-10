@@ -1285,6 +1285,8 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
                 }
                 if {$filter eq ""} {
                     # The level is gone (its set closed): the chain is replayed.
+                    # This database's own levels, before the replay replaced them.
+                    set keptLevels $levels
                     progressWindow scidCommunity [::tr StackReplaying] [::tr Stop]
                     set w .progressWin
                     set ::search::barWidget_($w) $w.f.c
@@ -1292,6 +1294,13 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
                     lassign [::stack::Eval $setId $base 1 $w $newStack] \
                         filter levels
                     closeProgressWindow
+                    if {!$store} {
+                        # A walk keeps the checkpoints past its cursor - they are
+                        # what an edit beyond the cursor seeds from - and the replay
+                        # only hands back the ones it ran.
+                        set levels [concat $levels \
+                            [lrange $keptLevels [llength $levels] end]]
+                    }
                     catch { unset ::search::barWidget_($w) }
                     catch { unset ::search::barWidth_($w) }
                 } elseif {$store} {
