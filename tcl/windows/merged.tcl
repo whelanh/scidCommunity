@@ -882,10 +882,18 @@ proc ::merged::DrawStripNow {win} {
                 set removal [::stack::IsRemove [::stack::Get \
                     [::searchsets::Stack [::merged::SetOf $win]] $path]]
             }
+            # A removal's operator is not a control either, and a canvas keeps a
+            # tag's bindings after the items carrying it are gone: a chain that
+            # redraws a removal where a search used to be would hand it that
+            # search's action. Cleared, like the invert mark below.
             if {!$removal} {
                 $cv bind $tag <Button-1> [list ::merged::StripAct $win op $path]
                 $cv bind $tag <Enter> [list $cv configure -cursor hand2]
                 $cv bind $tag <Leave> [list $cv configure -cursor ""]
+            } else {
+                $cv bind $tag <Button-1> {}
+                $cv bind $tag <Enter> {}
+                $cv bind $tag <Leave> {}
             }
             incr x [expr {$tw + 8 + [::merged::StripGap]}]
             continue

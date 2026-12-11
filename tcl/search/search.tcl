@@ -692,8 +692,9 @@ proc ::search::runAll_ {w optionsCmd args} {
       if {!$err} { set presented 1 }
       if {$err && $dest ne ""} {
         # A stopped or failed run changes nothing: the filter it was building
-        # goes, and the database's own filter is put back.
-        catch { sc_filter release $dbase $dest }
+        # goes, and the database's own filter is put back. A composed filter with
+        # no mask IS the one it was composed from, and that one is not ours.
+        if {$dest ne "dbfilter"} { catch { sc_filter release $dbase $dest } }
         if {$wasFilter ne ""} {
           catch { sc_filter copy $dbase dbfilter $wasFilter }
           catch { ::notify::filter $dbase dbfilter }
@@ -702,6 +703,11 @@ proc ::search::runAll_ {w optionsCmd args} {
         if {$o(-newFilter)} {
           # The list shows the search's own result, which is the filter it owns.
           ::windows::gamelist::Open $dbase $dest
+        } elseif {$dest eq "dbfilter"} {
+          # The search composed nothing: its result is the database's own filter
+          # already. Copying it onto itself is work, and releasing it would hand
+          # back a filter that was never the run's.
+          set ::search::filter_($w) dbfilter
         } else {
           # The dialog that ran it closes on the result, so the result cannot
           # live in a filter only that window knows: it goes into the database's
