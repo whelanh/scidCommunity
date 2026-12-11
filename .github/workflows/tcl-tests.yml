@@ -108,6 +108,12 @@ jobs:
       #   it hands over, and a cancel or a lost engine ending it cleanly. The
       #   engine and the database are stubbed, so it needs tclsh only.
       #
+      # tests/tcl/xfcc_escape.tcl
+      #   ::iccf::escapeXml and ::lss::escapeXml: the five XML specials as
+      #   before, every character above U+007F as a numeric reference (the SOAP
+      #   envelope reaches curl as pure ASCII, whatever the system encoding), a
+      #   non-BMP character as one code point. Tcl only, no Tk.
+      #
       # tests/tcl/comment_colors.tcl
       #   The provenance spans: Game Review's green verdicts, the coach's blue
       #   prose, and the strip that has to take a wrapper with its text.
