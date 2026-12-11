@@ -1448,7 +1448,6 @@ search/cql.tcl
 search/header.tcl
 search/material.tcl
 search/comments.tcl
-contrib/ezsmtp/ezsmtp.tcl
 tools/import.tcl
 tools/optable.tcl
 tools/preport.tcl
