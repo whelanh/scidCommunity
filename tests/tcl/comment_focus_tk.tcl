@@ -369,6 +369,12 @@ checkEq "a right click goes to the move" [lindex $::pgnMoves end] 3
 checkEq "and opens the context menu" $::pgnContextMenus 1
 checkEq "but not the comment" [winfo exists .commentWin] 0
 
+# The editor remembers the widget that HAD the focus so Esc can put it back, and
+# a display that refuses the click's focus leaves it with nothing to remember.
+# Giving it one here is the fixture's setup, not the behaviour under test: the
+# checks above already hold the click's request to account.
+focus -force .pgnWin.text
+settle
 set ::pgnMoves {}
 doubleClick m_2
 checkEq "a double click goes to the move" [lsort -unique $::pgnMoves] 2
