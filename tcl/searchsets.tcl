@@ -390,11 +390,12 @@ proc ::searchsets::Recount {id} {
 }
 
 # ::searchsets::Count id base
-#   The games the set's result holds in one database. Read from the filter, which
-#   is the only thing that knows: a database that gains a game grows the filter
-#   with no step in the chain to account for it. The number recorded when the
-#   sources were written is the answer for a filter that is gone. "When the set
-#   does not hold that database. A caller that gets "" counts it itself.
+#   The games the set's result holds in one database: the number recorded when the
+#   level was written, which is what the strip and the dialog show without walking
+#   a filter on every redraw. A filter is a bitmap of game numbers, so a database
+#   gaining a game does not change what a level holds. The filter is walked only
+#   when no number was recorded for it. "" when the set does not hold that database,
+#   and a caller that gets "" counts it itself.
 proc ::searchsets::Count {id base} {
     variable sets
     if {![dict exists $sets $id]} { return "" }

@@ -896,10 +896,16 @@ catch { sc_filter release $db $igGround }
 sc_filter reset $db dbfilter full
 
 puts "\n== emptying the chain lets the recorded ground go =="
+# A narrowed ground - the two d4 games, not the five of the database - so emptying
+# the chain can be told apart from rewinding to the ground: the first shows every
+# game in the database, the second would show two.
 set egGround [sc_filter new $db]
-sc_filter copy $db $egGround dbfilter
+sc_filter reset $db $egGround full
+sc_filter search $db $egGround moves {d4} wb 0 -filter and
 set egRes [sc_filter new $db]
 sc_filter copy $db $egRes $egGround
+check "the ground this view is made over is two games, not five" \
+    [sc_filter count $db $egGround] 2
 set egset [::searchsets::Create [list [list $db $egRes]] {} "" \
     [list and {moves {d4} wb 0} {} 0 0] [dict create $db $egGround]]
 ::stack::ApplyEdits $egset {}
@@ -909,6 +915,8 @@ check "and what it holds is the whole-database marker" \
     [lindex [::searchsets::Levels $egset $db] 0 0] db
 check "and the ground it held is gone with the chain" \
     [catch { sc_filter count $db $egGround }] 1
+check "and the view is every game in the database, not the ground it was made over" \
+    [countOf $egset] 5
 # The step added after an emptied chain lands at index 1, not 0: a level list one
 # place out makes a replay seed from the step it is about to run.
 ::stack::ApplyEdits $egset \

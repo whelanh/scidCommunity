@@ -220,9 +220,7 @@ update
 set flat [$d.side.prev.text get 1.0 end]
 check "the bracket is gone" [expr {[string first "(" $flat] < 0}] 1
 check "the flat chain is back" [expr {[llength [$tree children {}]] == 6}] 1
-checkEq "the expression is the one it started with" \
-    [string range $flat 0 [expr {[string length $before] - 1}]] \
-    [string range $before 0 [expr {[string length $before] - 1}]]
+checkEq "the expression is the one it started with" $flat $before
 
 puts "\n== the head shows the AND it is joined with, and ¬ follows the row =="
 # The head is joined with the set's content by AND: the cell says so and turns
@@ -376,9 +374,7 @@ $d.side.neg invoke
 update
 checkEq "pressing it again puts the working chain back" \
     $::stackedit::stack_($d) $plainChain
-checkEq "and the preview with it" [string range [$d.side.prev.text get 1.0 end] 0 \
-    [expr {[string length $before] - 1}]] [string range $before 0 \
-    [expr {[string length $before] - 1}]]
+checkEq "and the preview with it" [$d.side.prev.text get 1.0 end] $before
 # A chain with no steps has nothing to turn over.
 set ::stackedit::stack_($d) {}
 ::stackedit::Draw $d

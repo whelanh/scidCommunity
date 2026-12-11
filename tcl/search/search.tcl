@@ -684,9 +684,16 @@ proc ::search::runAll_ {w optionsCmd args} {
       # database - every game it did not reach would read as a match.
       set wasFilter ""
       if {!$searchNew} {
-        catch {
-          set wasFilter [sc_filter new $dbase]
-          sc_filter copy $dbase $wasFilter dbfilter
+        # A backup that could not be made is not a backup: the handle goes, or the
+        # failure path would copy an empty filter over the database's own.
+        set backup ""
+        if {![catch {
+          set backup [sc_filter new $dbase]
+          sc_filter copy $dbase $backup dbfilter
+        }]} {
+          set wasFilter $backup
+        } elseif {$backup ne ""} {
+          catch { sc_filter release $dbase $backup }
         }
       }
       lassign [::search::search_one_ $w $dbase $src_filter $op $options \
