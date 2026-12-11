@@ -399,14 +399,14 @@ proc ::searchsets::Count {id base} {
     variable sets
     if {![dict exists $sets $id]} { return "" }
     set rec [dict get $sets $id]
-    # The filter is the truth: a database that gains a game grows a result filter
-    # that has no step in it, and a number read when the view was made would go on
-    # saying the old count. The recorded number is the fallback for a filter that
-    # is gone, where there is nothing left to read.
+    # The count is read when the replay writes the level - a filter is a bitmap of
+    # game numbers, so a database gaining a game does not change what a level holds
+    # - and the filter is walked only when no count was recorded for it.
     set stored ""
     if {[dict exists $rec counts] && [dict exists [dict get $rec counts] $base]} {
         set stored [dict get [dict get $rec counts] $base]
     }
+    if {$stored ne ""} { return $stored }
     set filter ""
     foreach src [::searchsets::Sources $id] {
         if {[lindex $src 0] == $base} { set filter [lindex $src 1] }

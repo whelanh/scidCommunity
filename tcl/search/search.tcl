@@ -80,7 +80,7 @@ proc ::search::forget_ {w} {
 #                   result to combine, so it passes 0)
 #     -small 0|1    use the small button styles
 proc ::search::addTargetFrame {w args} {
-  array set o {-base "" -all 0 -filterOp 1 -small 0}
+  array set o {-base "" -all 0 -filterOp 1 -small 0 -ownBase 0}
   array set o $args
 
   if {![info exists ::search::target_($w)]} {
@@ -92,7 +92,11 @@ proc ::search::addTargetFrame {w args} {
     set sticky ""
     catch { set sticky [::dbselect::LastOrDefault] }
     set fromView 0
-    if {$o(-base) ne "" && [dict exists $sticky id] &&
+    # A window that was opened over one database and its filter - a game list's
+    # board search - searches that database over that filter, whatever view the
+    # reader last used: taking the view instead runs the search over every database
+    # of the view and drops the list's own filter.
+    if {!$o(-ownBase) && $o(-base) ne "" && [dict exists $sticky id] &&
         [dict get $sticky id] ne ""} {
       set basePath [::dbselect::PathOf $o(-base)]
       foreach path [dict get $sticky paths] {

@@ -655,11 +655,13 @@ check "the same step, replayed from another game, still finds those three" \
 set optsHere [lindex [::search::boardOptions] 0]
 check "while a search made on this game finds only this game" \
     [boardCount $db $optsHere] 1
-# With no game loaded the step has no position to name, and the backend is told
-# so by an empty one: it searches the position in play rather than refusing.
+# A step with no position of its own names an empty one, and the backend searches
+# the position in play rather than refusing. The game loaded here is at a ply only
+# one game reaches, so the count says which position was searched: the position in
+# play gives one game, the starting position would give all five.
 set optsNoGame [list board Exact 0 0 ""]
 check "a step with no position searches the position in play" \
-    [expr {[catch {boardCount $db $optsNoGame} n] == 0 && $n >= 1}] 1
+    [expr {[boardCount $db $optsNoGame] == 1}] 1
 
 puts "\n== an inverted step is the complement of what it finds =="
 # What a search hands a set: the step's own result is the set's content. A
@@ -672,7 +674,12 @@ set seedFilter [lindex [lindex [::searchsets::Sources $seedSet] 0] 1]
 # The database's own filter is the result too: that is what a search leaves
 # behind, and what a replay must not start from.
 sc_filter copy $db dbfilter $seedFilter
-set sid [::searchsets::Create [list [list $db $seedFilter]]]
+# A set owns the filters it is given, and releasing one it no longer names would
+# take the handle out from under the set that still holds it: the second set gets
+# a copy of its own.
+set sidFilter [sc_filter new $db]
+sc_filter copy $db $sidFilter $seedFilter
+set sid [::searchsets::Create [list [list $db $sidFilter]]]
 ::searchsets::SetStack $sid [list [stepNode "" $SA]]
 ::stack::ApplyEdits $sid [list [stepNode "" $SA]] 1
 check "a step replayed on its own result still finds it" [countOf $sid] $found
@@ -680,6 +687,7 @@ check "a step replayed on its own result still finds it" [countOf $sid] $found
 check "inverted, it finds the rest of the database" \
     [countOf $sid] [expr {5 - $found}]
 ::searchsets::Close $sid
+::searchsets::Close $seedSet
 
 puts "\n== emptying the chain gives the database back =="
 set s0 [makeSet $db [list [stepNode "" $SA]]]
@@ -763,6 +771,8 @@ rename ::search::search_one_ {}
 rename ::search::search_one_stop ::search::search_one_
 check "the stop is reported as a stop" \
     [expr {$rc && [dict get $opts -errorcode] eq $::ERROR::UserCancel}] 1
+check "and the run was stopped part way, not before it started" \
+    [expr {$::searchesDone > 1}] 1
 check "the chain is the one it had" [stackOf $sw] $beforeChain
 check "the levels are the ones it had" [::searchsets::Levels $sw $db] $beforeLevels
 check "and so are the sources" [::searchsets::Sources $sw] $beforeSources
@@ -799,6 +809,9 @@ puts "\n== a fork copies the chain the parent is showing =="
 # child ran against what the parent showed, so that is the chain the child gets.
 set fParent [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
 ::searchsets::SetCursor $fParent 1
+# The walk the reader would have made: the sources follow the cursor, as they do
+# when the strip is walked.
+::stack::ApplyEdits $fParent [::searchsets::Chain $fParent] [expr {2}] 0
 set fSrc [sc_filter new $db]
 sc_filter copy $db $fSrc [lindex [::searchsets::Sources $fParent] 0 1]
 set fChild [::searchsets::Create [list [list $db $fSrc]] \
@@ -824,6 +837,9 @@ set ws [makeSet $db [list $wA $wGrp]]
 check "d4 and (Bc4 or d4) is d4" [countOf $ws] 2
 ::searchsets::SetCursor $ws 2
 resetSearches
+# The walked chain holds two leaves, so start 3 is past its end: ApplyEdits takes
+# the start-past-the-end path, which presents the level at index newTotal - the
+# walked result - not the whole chain's.
 ::stack::ApplyEdits $ws [::searchsets::Chain $ws] 3 0
 check "the walk to Bc4 is d4 and Bc4, which holds nothing" [countOf $ws] 0
 ::searchsets::Close $ws

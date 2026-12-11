@@ -39,7 +39,11 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	catch { wm attributes $w -type normal }
 	::setTitle $w [::tr $title]
 
-	::search::addTargetFrame $w -base $ref_base -all $allDatabases
+	# A window opened over a filter of its own - a game list's board search - keeps
+	# that database and that filter; a window opened over the database itself
+	# follows the view the reader is working in.
+	::search::addTargetFrame $w -base $ref_base -all $allDatabases \
+		-ownBase [expr {$ref_filter ne "" && $ref_filter ne "dbfilter"}]
 	grid $w.refdb -sticky news
 	set ::search::filter_($w) $ref_filter
 

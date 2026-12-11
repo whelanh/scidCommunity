@@ -190,7 +190,7 @@ update
 set d .mergedStack
 check "the Edit stack dialog opened" [winfo exists $d] 1
 set tree $d.chain.tree
-check "the chain has a row per step" [llength [$tree children {}]] 6
+checkEq "the chain has a row per step" [llength [$tree children {}]] 6
 checkEq "the operator is shown first" \
     [$tree item [lindex [$tree children {}] 1] -text] AND
 checkEq "and the step it joins comes after it" \
@@ -209,7 +209,7 @@ set after [$d.side.prev.text get 1.0 end]
 check "the expression now has a bracket" \
     [expr {[string first "(" $after] >= 0}] 1
 check "and it is not the expression it was" [expr {$after ne $before}] 1
-check "the rows moved under a group" [llength [$tree children {}]] 5
+checkEq "the rows moved under a group" [llength [$tree children {}]] 5
 
 puts "\n== ungrouping takes the bracket away and says so =="
 set groupRow [lindex [$tree children {}] 1]
@@ -410,7 +410,7 @@ check "flipping an operator on the strip hands a chain to the replay" \
 set afterStack [lindex $::applied 1]
 check "and it flipped that step's operator" \
     [expr {[::stack::JoinOp [::stack::Get $afterStack $target]] ne $beforeOp}] 1
-check "the step is still there" \
+checkEq "the step is still there" \
     [::stack::Count $afterStack] [::stack::Count [::searchsets::Stack $setId]]
 ::merged::DrawStrip .w
 update
@@ -446,14 +446,15 @@ check "and it names the step it drops" \
 set chipBind [$cv bind c2 <Button-1>]
 check "a chip walks the chain to itself" \
     [expr {[string first "walk" $chipBind] >= 0}] 1
-check "the Edit stack button is what opens the dialog" \
-    [expr {[llength [info commands ::merged::EditStack]] == 1}] 1
+# The strip's own button is a stub in this harness (it is built by hand below the
+# real one), so its -command proves nothing here: the real wiring is asserted in
+# tests/tcl/search_stack_clicks.tcl, where ::merged::DrawStrip built it.
 # What a press on them runs is proved with a real window, where a generated
 # click reaches the item under the pointer: tests/tcl/search_stack_clicks.tcl.
 ::merged::StripDropStep .w $chipPath
 check "dropping a chip hands the shortened chain to the replay" \
     [expr {$::applied ne ""}] 1
-check "and one step is gone" [::stack::Count [lindex $::applied 1]] 5
+checkEq "and one step is gone" [::stack::Count [lindex $::applied 1]] 5
 ::searchsets::SetStack $setId $before2
 ::merged::DrawStrip .w
 update
@@ -470,7 +471,7 @@ check "Remove is offered for a selected step" \
     [expr {[$d.foot.remove cget -state] ne "disabled"}] 1
 $d.foot.remove invoke
 update
-check "invoking it takes the row out of the working chain" \
+checkEq "invoking it takes the row out of the working chain" \
     [llength [$tree children {}]] 5
 check "the Delete key is bound to the same" \
     [expr {[string first "RemoveStep" [bind $tree <Delete>]] >= 0}] 1
@@ -526,8 +527,9 @@ destroy .w
 puts "\n== a selection that is apart can be grouped =="
 # Rows one and last of the chain, with the ones between them left out: the dialog
 # brings the two together and wraps them, instead of asking the reader to move
-# them first. Its own state is rebuilt here, so this runs last: the Apply above
-# closed the dialog, and the chain is read from the set again.
+# them first. The dialog was rebuilt for this section - the Apply above closed the
+# one it was working on - so the chain is read from the set again; sections after
+# this one rebuild it again.
 set d [::stackedit::Open .w]
 update
 set tree $d.chain.tree

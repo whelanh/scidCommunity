@@ -116,9 +116,9 @@ check "Search is enabled after Stop" [$w.buttons.search instate !disabled] 1
 check "Stop is hidden after cancellation" [winfo ismapped $w.buttons.stop] 0
 
 # Retry the same e4 query in this dialog and compare with the uninterrupted run.
-# The stopped run made a set of the database it did finish and the window now
-# searches inside it, so the reader starts over from the databases - the same
-# choice the picker offers - to search all of them again.
+# The stopped run made no set and left every database as it was, so the retry
+# starts from the same databases a fresh search would - the same choice the picker
+# offers - and must find the same games.
 selectAll $w
 $w.buttons.search invoke
 check "retry after Stop finds both e4 games in every database" [counts] {2 2 2}
@@ -138,7 +138,8 @@ set invCell [grid info $w.filterOp.invert]
 check "the invert toggle shares the operator row" [dict get $invCell -row] 0
 check "and stands after the three operations" \
     [expr {[dict get $invCell -column] > \
-        [dict get [grid info $w.filterOp.reset] -column]}] 1
+        [dict get [grid info $w.filterOp.reset] -column] \
+        && [dict get $invCell -row] == [dict get [grid info $w.filterOp.reset] -row]}] 1
 check "on the same row as the radios" \
     [expr {[dict get [grid info $w.filterOp.and] -row] == 0}] 1
 sc_game load 1

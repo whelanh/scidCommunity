@@ -106,7 +106,9 @@ proc ::stack::RemoveStep {games} {
 proc ::stack::DbKey {base} {
     set path ""
     catch { set path [::dbselect::PathOf $base] }
-    if {$path eq ""} { catch { set path [::file::BaseName $base] } }
+    # No path means no key. The fallback used to be the slot's name, which is the
+    # one thing a removal must never match on: a slot is handed to another database
+    # the moment this one closes.
     if {$path eq ""} { return "" }
     # The selector's own rule: case is folded where the file system folds it, and
     # `Games.si5` and `games.si5` stay two databases where it does not.
@@ -979,7 +981,17 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
             # of what the steps before it left. The backend search is not
             # called, because there is nothing to search for.
             set dest [sc_filter new $base]
-            sc_filter copy $base $dest $running
+            # A copy that fails must not take the new filter with it: the caller's
+            # failure path releases what the replay holds, and this is not one of
+            # those yet.
+            if {[catch { sc_filter copy $base $dest $running }]} {
+                catch { sc_filter release $base $dest }
+                set dest ""
+            }
+            if {$dest eq ""} {
+                catch { sc_filter release $base $running }
+                return -code error [::tr StackReplaying]
+            }
             set key [::stack::DbKey $base]
             foreach game [::stack::RemovedGames $node] {
                 lassign $game gb gnum
@@ -1161,8 +1173,20 @@ proc ::stack::Eval {setId base {start 1} {w ""} {chain ""}} {
 #   owned by the caller. The level entries are stored on the set as the replay
 #   produces them.
 proc ::stack::Run {setId base {start 1} {w ""}} {
+    set old [::searchsets::Levels $setId $base]
     lassign [::stack::Eval $setId $base $start $w] filter levels
     ::searchsets::SetLevels $setId $base $levels
+    # The levels this replay replaced are the set's own, and the set does not name
+    # them any more: released here, as the editing path releases them.
+    set kept {}
+    foreach entry $levels {
+        if {[::stack::OwnsLevel $entry]} { lappend kept [lindex $entry 1] }
+    }
+    foreach entry $old {
+        if {![::stack::OwnsLevel $entry]} { continue }
+        if {[lsearch -exact $kept [lindex $entry 1]] >= 0} { continue }
+        catch { ::searchsets::ReleaseLevel $setId $base [lindex $entry 1] }
+    }
     return $filter
 }
 

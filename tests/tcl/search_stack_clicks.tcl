@@ -97,6 +97,12 @@ check "a click on the x drops that step" \
 ::merged::DrawStrip $win
 update
 
+# The Edit stack button on the line opens the dialog. The strip built it, so the
+# command it carries is the real one.
+check "the Edit stack button opens the dialog" \
+    [expr {[string first "::merged::EditStack" \
+        [$win.strip.edit cget -command]] >= 0}] 1
+
 puts "\n== a chip walks the chain without editing it =="
 # Clicking a search on the line shows the result up to that search: the ones
 # after it stay in the chain, drawn muted, and clicking the last one applies
@@ -340,8 +346,10 @@ update
 set tw $d.chain.tree
 set rows [$tw children {}]
 set item [lindex $rows 1]
-lassign [$tw bbox $item #0] rx ry rw rh
-click $tw [expr {$rx + 30}] [expr {$ry + 5}]
+# The label column, not the operator one: a press in #0 turns the operator over
+# too, and this check is about selection.
+lassign [$tw bbox $item #1] rx ry rw rh
+click $tw [expr {$rx + 4}] [expr {$ry + 5}]
 check "a click selects the row it lands on" \
     [expr {[llength [$tw selection]] == 1}] "selected [llength [$tw selection]]"
 set path [dict get $::stackedit::path_($d) $item]
