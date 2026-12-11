@@ -609,7 +609,11 @@ proc ::merged::StripNodes {id nodes counts {prefix {}} {reached -1}} {
     foreach node $nodes {
         set path [concat $prefix [list $i]]
         if {[::stack::IsGroup $node]} {
-            lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
+            # The bracket's own operator, drawn unless the bracket is the first
+            # member of another: then the outer bracket already carries it.
+            if {$prefix eq "" || $i > 0} {
+                lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
+            }
             lappend out [list paren "(" "" "" ""]
             lappend out {*}[::merged::StripNodes $id \
                 [::stack::Members $node] $counts $path $reached]

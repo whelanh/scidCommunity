@@ -716,7 +716,11 @@ proc ::stack::Expr {stack} {
 #   makes the reader work it out. A removal is never inverted, so a chain that
 #   holds one is never a complement and keeps its step-by-step wording.
 proc ::stack::ExprNodes {nodes {top 0}} {
-    if {[llength $nodes] && [::stack::AllInverted $nodes]} {
+    # The "not (...)" reading is De Morgan's, and it holds only while the list is
+    # joined by AND: with a head joined by OR the chain means
+    # `ground OR not first`, which no negation of the rest can say.
+    if {[llength $nodes] && [::stack::AllInverted $nodes] &&
+        [::stack::Negatable $nodes]} {
         set plain [::stack::ExprNodes [::stack::Unnegate $nodes $top] $top]
         if {[llength $nodes] == 1} { return "not $plain" }
         return "not ($plain)"
@@ -778,8 +782,12 @@ proc ::stack::Unnegate {nodes {top 0}} {
     set i 0
     foreach node $nodes {
         if {[::stack::IsGroup $node]} {
+            # A bracket that starts the chain is joined with the set by its first
+            # member's operator - the member NegateNodes left alone - so the flag
+            # travels with the recursion.
             lappend out [::stack::Group \
-                [::stack::Unnegate [::stack::Members $node]]]
+                [::stack::Unnegate [::stack::Members $node] \
+                    [expr {$i == 0 && $top}]]]
             incr i
             continue
         }

@@ -512,6 +512,7 @@ proc ::search::runAll_ {w optionsCmd args} {
       set wasFilters [dict create]
       set created 0
       set newSet ""
+      set raised 0
       try {
         set skipped [::search::eachDatabase_ $w $databases db {
           # A view that starts a chain remembers what each database held when it
@@ -579,16 +580,6 @@ proc ::search::runAll_ {w optionsCmd args} {
             ([info exists ::search::errorCode_($w)] &&
              $::search::errorCode_($w) eq $::ERROR::UserCancel) ||
             ([info exists ::progressCanvas(cancel)] && $::progressCanvas(cancel))}]
-        # A run that failed broke on a database too: the ones before it were already
-        # published into their own filters, and a failed search leaves the databases
-        # as it found them. The copies that hold what they held go back here, before
-        # the finally below releases them.
-        if {$stopped || $::search::error_($w) ne ""} {
-          foreach db [dict keys $wasFilters] {
-            catch { sc_filter copy $db dbfilter [dict get $wasFilters $db] }
-            catch { ::notify::filter $db dbfilter }
-          }
-        }
         if {$stopped} {
           foreach src $kept {
             catch { sc_filter release [lindex $src 0] [lindex $src 1] }
@@ -633,9 +624,24 @@ proc ::search::runAll_ {w optionsCmd args} {
               [list $op $options $ignore_color_hack $invert $o(-nativeOp)] $gdict]
           set created 1
         }
+      } on error {msg opts} {
+        # A run that raised is a run that did not finish: the cleanup below puts the
+        # databases back, and the error carries on as it was.
+        set raised 1
+        return -options $opts $msg
       } finally {
+        # A run that stopped, failed or raised has not finished: the databases it
+        # had already published into are put back as they were, and no view is made
+        # from what it found. This is the cleanup path because an exception out of
+        # the loop never reaches the code after it.
+        if {$raised || $stopped || $::search::error_($w) ne ""} {
+          foreach db [dict keys $wasFilters] {
+            catch { sc_filter copy $db dbfilter [dict get $wasFilters $db] }
+            catch { ::notify::filter $db dbfilter }
+          }
+        }
         # The copies are done with either way: the run kept its results (and the
-        # stop path put the old filters back itself).
+        # failure path above put the old filters back itself).
         foreach db [dict keys $wasFilters] {
           catch { sc_filter release $db [dict get $wasFilters $db] }
         }
