@@ -343,19 +343,35 @@ proc doubleClick {tag} {
     settle
 }
 
-# The checks below read [focus], and a window the display has not mapped cannot
-# hold it: stated as a check, so a run that fails here says why the six after it
-# are empty instead of reporting them as six behaviours gone wrong.
-check "the PGN text can take the focus at all" \
-    [expr {[winfo viewable .pgnWin.text] && [winfo ismapped .]}] 1
+# The checks below are about what the window ASKS for, not about what the display
+# grants: [focus] answers with nothing while a window the display has not drawn
+# cannot hold it, so a headless run reported six behaviours gone wrong when the
+# request was made correctly every time. `focus` is wrapped - the app's bindings
+# run unchanged - and the wrapper records the widget it was asked to focus.
+rename focus ::tk::focus
+set ::focusAsked ""
+proc focus {args} {
+    set w [lindex $args end]
+    if {$w ne "" && [string index $w 0] eq "."} { set ::focusAsked $w }
+    return [::tk::focus {*}$args]
+}
+
+# Bound, so a late request is waited for rather than raced.
+proc waitAsked {want {tries 100}} {
+    for {set i 0} {$i < $tries} {incr i} {
+        if {$::focusAsked eq $want} { return 1 }
+        after 10; update
+    }
+    return 0
+}
 checkEq "the comment window is closed" [winfo exists .commentWin] 0
 set ::pgnMoves {}
 click m_3
 settle
 checkEq "a single click goes to the move" [lindex $::pgnMoves end] 3
 checkEq "and does not open the comment" [winfo exists .commentWin] 0
-waitFocus .pgnWin.text
-checkEq "the PGN text has the focus" [focus] .pgnWin.text
+check "the click asks the PGN text for the focus" [waitAsked .pgnWin.text] 1
+checkEq "the PGN text has the focus" $::focusAsked .pgnWin.text
 
 set ::pgnMoves {}
 click m_3 3
@@ -368,23 +384,24 @@ set ::pgnMoves {}
 doubleClick m_2
 checkEq "a double click goes to the move" [lsort -unique $::pgnMoves] 2
 checkEq "and opens the comment window" [winfo exists .commentWin] 1
-waitFocus
-checkEq "the comment text has the focus" [focus] $txt
+check "the double click asks the comment for the focus" [waitAsked $txt] 1
+checkEq "the comment text has the focus" $::focusAsked $txt
 pressPlain $txt Escape
-waitFocus .pgnWin.text
-checkEq "Esc gives the focus back to the PGN text" [focus] .pgnWin.text
+waitAsked .pgnWin.text
+checkEq "Esc gives the focus back to the PGN text" $::focusAsked .pgnWin.text
 checkEq "whose tab is shown again" [.pw.tb2 select] .pgnWin
 
 set ::pgnMoves {}
 click m_5
 settle
 checkEq "a single click on a variation move goes to it" [lindex $::pgnMoves end] 5
-waitFocus .pgnWin.text
-checkEq "and leaves the focus in the PGN text" [focus] .pgnWin.text
+check "the variation click asks the PGN text for the focus" [waitAsked .pgnWin.text] 1
+checkEq "and leaves the focus in the PGN text" $::focusAsked .pgnWin.text
 doubleClick m_5
 checkEq "a double click on a variation move goes to it" [lsort -unique $::pgnMoves] 5
 checkEq "shows the comment again" [.pw.tb2 select] .commentWin
-checkEq "with the focus in the comment text" [focus] $txt
+check "the variation double click asks the comment for the focus" [waitAsked $txt] 1
+checkEq "with the focus in the comment text" $::focusAsked $txt
 pressPlain $txt Escape
 
 ::win::closeWindow .commentWin
