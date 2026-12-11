@@ -1094,7 +1094,7 @@ translate g TreeFindStalePos {Текущата позиция вече не съ
 # Note: the next message is the tree window title row. After editing it,
 # check the tree window to make sure it lines up with the actual columns.
 translate g TreeTitleRow \
-  {Ход(ове) ECO Честота Резултат AvElo Perf avLen AvYear %Равенства %Победа}
+  {    Ход                       ECO       Честота      Рез.   AvElo Perf avLen AvYear %Равенства %Победа}
 translate g TreeTotal {ОБЩО}
 translate g TreeWindowTitle {Дърво}
 translate g DoYouWantToSaveFirst {Искате ли първо да спестите}
