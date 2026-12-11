@@ -44,6 +44,7 @@ tcl-harnesses	tclsh	tests/tcl/finish_game.tcl	Finish game
 tcl-harnesses	tclsh	tests/tcl/engine_limits.tcl	Engine preset limits	
 tcl-harnesses	tclsh	tests/tcl/engine_limits_dialog.tcl	Engine preset limits dialog	
 tcl-harnesses	tclsh	tests/tcl/engine_reply.tcl	Engine reply	
+tcl-harnesses	tclsh	tests/tcl/sound_cues.tcl	Sound cues for annotations	
 tcl-harnesses	tclsh	tests/tcl/multicomp.tcl	Computer tournament	
 tcl-harnesses	tclsh	tests/tcl/review_driver.tcl	Review driver	
 tcl-harnesses	tclsh	tests/tcl/review_cloud.tcl	Review cloud pre-pass	

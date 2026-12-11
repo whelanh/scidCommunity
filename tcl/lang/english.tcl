@@ -2141,6 +2141,7 @@ translate E SoundsAnnounceNew {Announce new moves as they are made}
 translate E SoundsMoveSoundOnly {Move sound only (disable announcements)}
 translate E SoundsAnnounceForward {Announce moves when moving forward one move}
 translate E SoundsAnnounceBack {Announce when retracting or moving back one move}
+translate E SoundsAnnotationCues {Sound cues for annotations (!!, !, !?, ?!, ?, ??) and comments when moving forward}
 translate E SoundsSoundDisabled {Scid could not find the Snack audio package at startup;\nSound is disabled.}
 
 # Upgrading databases:

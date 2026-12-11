@@ -580,6 +580,7 @@ set ::utils::sound::announceForward 0
 set ::utils::sound::announceBack 0
 set ::utils::sound::moveSoundOnly 0
 set ::utils::sound::soundTheme ""
+set ::utils::sound::annotationCues 0
 
 # Spell-checking file: default is "spelling.ssp".
 set spellCheckFile [file join $scidShareDir "spelling.ssp"]
@@ -784,6 +785,7 @@ proc options.write {{atExit 0}} {
           ::utils::sound::soundFolder ::utils::sound::announceNew \
           ::utils::sound::announceForward ::utils::sound::announceBack \
           ::utils::sound::moveSoundOnly ::utils::sound::soundTheme \
+          ::utils::sound::annotationCues \
           ::sergame::threshold ::sergame::isLimitedAnalysisTime ::sergame::showblunder ::sergame::showblundervalue \
           ::sergame::showevaluation ::sergame::analysisTime ::sergame::useChessClock ::sergame::storeEval \
           ::sergame::showDigitalClock ::sergame::clockFromGame \

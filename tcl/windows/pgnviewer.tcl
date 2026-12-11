@@ -743,7 +743,7 @@ namespace eval ::pgnviewer {
                     if { ($rav == $rav1 && $depth == $depth1) } { break }
                     if { $rav1 == 0 && $rav > 0} { set ply $stop ; break }
                 }
-                if { $::pgnviewer::_sound($n) && $san1 ne "" } { ::utils::sound::AnnounceForward $san1 }
+                if { $::pgnviewer::_sound($n) && $san1 ne "" } { ::utils::sound::AnnounceForwardFrom $san1 $nag1 $comment1 }
             }
             "-1" { ; # previous move in same line/variation
                 set ply $::pgnviewer::_move($n)

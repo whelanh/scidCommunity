@@ -1,0 +1,141 @@
+#!/usr/bin/env tclsh
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# sound_cues.tcl -- the annotation cues played when stepping forward.
+#
+#   tclsh tests/tcl/sound_cues.tcl
+#
+# Stepping forward onto a move marked !!, !, !?, ?!, ? or ?? plays that mark's
+# cue, and a move with a comment plays the comment cue, so a game can be
+# replayed - on an e-board, say - without watching the screen. The cue files are
+# shipped in sounds/ and may be overridden by a theme.
+#
+# tcl/utils/sound.tcl is sourced whole with sound forced off, so its Setup
+# plays nothing; the player is then replaced by a recorder, so what is
+# asserted is the queue of sounds a step would play.
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+proc checkEq {label got want} {
+    check $label [expr {$got eq $want}] "got '$got' want '$want'"
+}
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+
+# What sound.tcl reads at load time. No audio package and no player: Setup
+# finds none (auto_execok is answered "" for every player) and leaves sound off.
+set ::scidShareDir $root
+set ::windowsOS 0
+set ::macOS 0
+namespace eval ::utils::sound {}
+set ::utils::sound::soundFolder [file join $root sounds]
+set ::utils::sound::announceNew 0
+set ::utils::sound::announceForward 0
+set ::utils::sound::announceBack 0
+proc tr {key} { return $key }
+rename auto_execok _auto_execok
+proc auto_execok {name} { return "" }
+source [file join $root tcl utils sound.tcl]
+rename auto_execok {}
+rename _auto_execok auto_execok
+
+# The recorder: what would be played, in order.
+proc ::utils::sound::PlaySound {s} { lappend ::played $s }
+proc ::utils::sound::CancelSounds {} { lappend ::played CANCEL }
+proc ::utils::sound::AnnounceMove {m} { lappend ::played "move $m" }
+set ::utils::sound::hasSound 1
+
+puts "the cue for each mark"
+foreach {nag cue} {
+    !! cue_brilliant  ! cue_good  !? cue_interesting
+    ?! cue_dubious    ? cue_mistake  ?? cue_blunder
+} {
+    checkEq "$nag" [::utils::sound::CuesFor [list $nag] ""] [list $cue]
+}
+checkEq "a mark as \$4, the way a game stores it" [::utils::sound::CuesFor {$4} ""] cue_blunder
+checkEq "or as a bare code" [::utils::sound::CuesFor {3} ""] cue_brilliant
+checkEq "a mark that is not about the move (+-) has no cue" [::utils::sound::CuesFor {+- $18} ""] {}
+checkEq "a move with no marks (getNags says 0) has none" [::utils::sound::CuesFor {0} ""] {}
+checkEq "with two marks, the first move-quality one counts" \
+    [::utils::sound::CuesFor {$18 ?! !} ""] cue_dubious
+
+puts "\ncomments"
+checkEq "a comment has its cue" [::utils::sound::CuesFor {} "Better was Nf3."] cue_comment
+checkEq "after the mark's" [::utils::sound::CuesFor {??} "Loses the queen."] {cue_blunder cue_comment}
+checkEq "a clock is not a comment" [::utils::sound::CuesFor {} {[%clk 0:05:12]}] {}
+checkEq "nor an evaluation with an arrow" \
+    [::utils::sound::CuesFor {} {[%eval 0.31] [%cal Ge2e4]}] {}
+checkEq "but words beside them are" \
+    [::utils::sound::CuesFor {} {[%eval -2.10] The losing move.}] cue_comment
+checkEq "blank is not a comment" [::utils::sound::CuesFor {} "  \n "] {}
+
+puts "\na step forward"
+set ::utils::sound::annotationCues 1
+set ::played {}
+::utils::sound::AnnounceForwardFrom e4 {!} "Best by test."
+checkEq "cues alone: the last step's sounds are cut, then the cues" \
+    $::played {CANCEL sound_cue_good sound_cue_comment}
+
+set ::played {}
+::utils::sound::AnnounceForwardFrom e4 {} ""
+checkEq "a plain move plays nothing and cuts nothing" $::played {}
+
+set ::utils::sound::moveSoundOnly 1
+set ::played {}
+::utils::sound::AnnounceForwardFrom Qxf7# {!!} ""
+checkEq "with move sounds on, the move's sound first, then the cue" \
+    $::played {{move Qxf7#} sound_cue_brilliant}
+set ::utils::sound::moveSoundOnly 0
+
+set ::utils::sound::annotationCues 0
+set ::played {}
+::utils::sound::AnnounceForwardFrom e4 {??} "Ouch."
+checkEq "with the option off, nothing" $::played {}
+
+puts "\nthe main game"
+proc sc_pos {sub} {
+    switch -- $sub {
+        getNags    { return {?} }
+        getComment { return {[%clk 0:01:00] Drops a pawn.} }
+    }
+}
+set ::utils::sound::annotationCues 1
+set ::played {}
+::utils::sound::AnnounceForward Nxe5
+checkEq "the move just made is read from the game" \
+    $::played {CANCEL sound_cue_mistake sound_cue_comment}
+set ::utils::sound::annotationCues 0
+set ::read 0
+proc sc_pos {sub} { incr ::read; return "" }
+set ::played {}
+::utils::sound::AnnounceForward Nxe5
+checkEq "with cues off the game is not read" $::read 0
+
+puts "\nthe files"
+foreach cue {cue_brilliant cue_good cue_interesting cue_dubious cue_mistake cue_blunder cue_comment} {
+    set f [file join $root sounds $cue.wav]
+    check "$cue.wav is shipped" [file readable $f]
+    check "$cue is loaded with the other sounds" [expr {$cue in $::utils::sound::soundFiles}]
+    check "and a theme may replace it" [expr {$cue in $::utils::sound::themeSoundNames}]
+    if {[file readable $f]} {
+        set fh [open $f rb]
+        set head [read $fh 12]
+        close $fh
+        check "$cue.wav is a WAV file" [expr {[string range $head 0 3] eq "RIFF"
+            && [string range $head 8 11] eq "WAVE"}]
+    }
+}
+check "their source and licence are recorded" \
+    [file readable [file join $root sounds cues-copyright.txt]]
+
+puts "\n$checks checks, $fails failures"
+exit [expr {$fails ? 1 : 0}]
