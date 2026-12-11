@@ -615,10 +615,14 @@ proc ::merged::StripNodes {id nodes counts {prefix {}} {reached -1}} {
                 [::stack::Members $node] $counts $path $reached]
             lappend out [list paren ")" "" "" ""]
         } else {
-            # Every step, the first included, shows the operator it is joined with:
-            # the reader sets it there, and an operator that is not on the line is
-            # one they cannot see the effect of.
-            lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
+            # Every step shows the operator it is joined with - the chain's first
+            # too, since the reader sets it there and it is applied. The first
+            # member of a bracket is the exception: its operator IS the bracket's,
+            # already drawn on the bracket's own row, and drawing it again reads as
+            # two.
+            if {$prefix eq "" || $i > 0} {
+                lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
+            }
             incr ::merged::stripLeaf_($id)
             set leaf $::merged::stripLeaf_($id)
             set count [lindex $counts [expr {$leaf - 1}]]

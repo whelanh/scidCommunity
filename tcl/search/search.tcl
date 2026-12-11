@@ -669,22 +669,33 @@ proc ::search::runAll_ {w optionsCmd args} {
     } else {
       set dbase [lindex $databases 0]
       set searchNew [expr {$o(-temp) || $o(-newFilter)}]
+      # The database's own filter as it is now: a run that stops or fails has not
+      # finished, and an IGNORE search stages a filter that starts as the whole
+      # database - every game it did not reach would read as a match.
+      set wasFilter ""
+      if {!$searchNew} {
+        catch {
+          set wasFilter [sc_filter new $dbase]
+          sc_filter copy $dbase $wasFilter dbfilter
+        }
+      }
       lassign [::search::search_one_ $w $dbase $src_filter $op $options \
           $ignore_color_hack $invert $searchNew $o(-nativeOp)] \
           dest err res code
       if {$err} { ::search::report_ $w $res $code $o(-quiet) }
       if {!$err} { set presented 1 }
-      if {$err && $o(-temp) && $dest ne ""} {
-        # A search that must not leave a partial result drops its filter,
-        # leaving the database's filter exactly as it was.
-        sc_filter release $dbase $dest
-      } elseif {$dest ne "" && (!$err || !$o(-temp))} {
-        # A search into the window's own filter keeps what it found when the
-        # user stops it, as the other search windows do.
+      if {$err && $dest ne ""} {
+        # A stopped or failed run changes nothing: the filter it was building
+        # goes, and the database's own filter is put back.
+        catch { sc_filter release $dbase $dest }
+        if {$wasFilter ne ""} {
+          catch { sc_filter copy $dbase dbfilter $wasFilter }
+          catch { ::notify::filter $dbase dbfilter }
+        }
+      } elseif {$dest ne ""} {
         if {$o(-newFilter)} {
-          # The new list owns the filter it was given. The window keeps
-          # searching the filter it had, so its next AND/OR search narrows the
-          # database's filter rather than the result the list is showing.
+          # The list shows the search's own result, which is the filter it owns.
+          ::windows::gamelist::Open $dbase $dest
         } else {
           # The dialog that ran it closes on the result, so the result cannot
           # live in a filter only that window knows: it goes into the database's
@@ -698,11 +709,8 @@ proc ::search::runAll_ {w optionsCmd args} {
         if {!($o(-temp) && $o(-newFilter))} {
           ::notify::filter $dbase $::search::filter_($w)
         }
-        if {$o(-newFilter)} {
-          # The list shows the search's own result, which is the filter it owns.
-          ::windows::gamelist::Open $dbase $dest
-        }
       }
+      if {$wasFilter ne ""} { catch { sc_filter release $dbase $wasFilter } }
     }
   } on error {msg opts} {
     set ::search::error_($w) $msg

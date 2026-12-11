@@ -24,6 +24,16 @@ proc check {label cond {detail ""}} {
         if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
     }
 }
+# The call a window made, by name. A run makes filters of its own before it
+# composes, and publishes and releases after it searches, so the position of a
+# call in the log is not something a check can rely on.
+proc callOf {name} {
+    foreach c $::calls {
+        if {[lindex $c 0] eq $name} { return $c }
+    }
+    return {}
+}
+
 proc checkEq {label got want} {
     check $label [expr {$got eq $want}] "got '$got' want '$want'"
 }
@@ -189,12 +199,9 @@ $w.buttons.search invoke
 # The search call itself, not the last call recorded: the run publishes its
 # result into the database's filter and releases the one it searched, so a
 # release can follow it.
-set call {}
-foreach c $::calls {
-    if {[lindex $c 0] eq "search"} { set call $c; break }
-}
-checkEq "the filter is composed from the window's" [lrange [lindex $::calls 0] 0 2] {compose 12 dbfilter}
-checkEq "and reset before the search" [lrange [lindex $::calls 1] 0 1] {reset 12}
+set call [callOf search]
+checkEq "the filter is composed from the window's" [lrange [callOf compose] 0 2] {compose 12 dbfilter}
+checkEq "and reset before the search" [lrange [callOf reset] 0 1] {reset 12}
 checkEq "the search call" [lrange $call 0 6] {search 12 composed moves {e4 e5 Nf3} wb 0}
 checkEq "the filter operation is carried" [lrange $call 7 end] {-filter AND}
 
@@ -203,20 +210,14 @@ set ::search::movesOptSide_ b
 set ::search::movesOptMate_ 1
 set ::calls {}
 $w.buttons.search invoke
-set call {}
-foreach c $::calls {
-    if {[lindex $c 0] eq "search"} { set call $c; break }
-}
+set call [callOf search]
 checkEq "black to move, mate required" [lrange $call 3 6] {moves {e4 e5 Nf3} b 1}
 
 puts "\n== the wildcard and the check mark are passed through untouched =="
 set ::search::movesOptText_ "d4 ? c4 Qh4+"
 set ::calls {}
 $w.buttons.search invoke
-set call {}
-foreach c $::calls {
-    if {[lindex $c 0] eq "search"} { set call $c; break }
-}
+set call [callOf search]
 checkEq "the query is not rewritten" [lindex $call 4] {d4 ? c4 Qh4+}
 
 puts "\n== Defaults restores the window =="

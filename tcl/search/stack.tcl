@@ -898,7 +898,14 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
                 # its first member carries, which is the bracket's own join - the
                 # reader can turn that over, so it is not forced to AND.
                 set op [::stack::JoinOp $node]
-                set joined [::stack::Combine $base $op $running $g]
+                # A combine that fails must not leave either filter behind: the
+                # caller's failure path releases what the replay already held, and
+                # these are part of what it held.
+                if {[catch {::stack::Combine $base $op $running $g} joined]} {
+                    catch { sc_filter release $base $g }
+                    catch { sc_filter release $base $running }
+                    return -code error $joined
+                }
                 catch { sc_filter release $base $g }
                 catch { sc_filter release $base $running }
                 set running $joined
