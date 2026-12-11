@@ -809,7 +809,9 @@ check "the removal names one game" [llength [::stack::RemovedGames $rStep]] 1
 check "and the database it is in, by its own key" \
     [lindex [lindex [::stack::RemovedGames $rStep] 0] 0] $rPath
 check "not by the slot it was open in" \
-    [expr {[lindex [lindex [::stack::RemovedGames $rStep] 0] 0] ne "$db"}] 1
+    [expr {[lindex [lindex [::stack::RemovedGames $rStep] 0] 0] ne "<memory:$db>"}] 1
+check "and a memory database's key is a token, not its tag" \
+    [string match "<memory-db:*>" $rPath] 1
 
 puts "\n== Negate leaves the head alone, even when it is a bracket =="
 # The head carries no operator. Negating a bracket that starts the chain must
@@ -943,13 +945,25 @@ check "and the view is every game in the database, not the ground it was made ov
     [::stack::Insert [stackOf $egset] {} \
         [stepNode and {moves {d4} wb 0}]] 1
 set egA [countOf $egset]
+check "the first step after an emptied chain is recorded at index 1" \
+    [llength [::searchsets::Levels $egset $db]] 2
+# An inverted step, so the result says which seed it got: ANDed onto d4's two
+# games it is d4's games that do not match e4, seeded from the whole database it
+# would be every game that does not match e4 - two different numbers.
 ::stack::ApplyEdits $egset \
     [::stack::Insert [stackOf $egset] {} \
-        [stepNode and {moves {e4} wb 0}]] 2
+        [stepNode and {moves {e4} wb 0} 1]] 2
 check "a step added after an emptied chain is the ground's, not the previous step's" \
     $egA 2
-check "and the two-step chain is the two steps over the whole database" \
-    [countOf $egset] 0
+set egBuilt [makeSet $db [list [stepNode "" {moves {d4} wb 0}] \
+    [stepNode and {moves {e4} wb 0} 1]]]
+check "and the chain replays as the same chain built that way" \
+    [countOf $egset] [countOf $egBuilt]
+check "which is not the whole database minus the e4 games" \
+    [expr {[countOf $egset] != [expr {5 - [boardCount $db [list board Exact 0 0 ""]]}]}] 1
+::searchsets::Close $egBuilt
+check "the level list has one entry per step plus the marker" \
+    [llength [::searchsets::Levels $egset $db]] 3
 ::searchsets::Close $egset
 sc_filter reset $db dbfilter full
 

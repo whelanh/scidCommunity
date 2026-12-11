@@ -429,13 +429,13 @@ proc ::search::report_ {w msg code quiet} {
 #                       The filters the search started from are left as they
 #                       were.
 #     -temp 0|1         search into a filter of its own and copy the result
-#                       into dbfilter only if the search succeeded; otherwise
-#                       the search runs against the window's own filter, which
-#                       then also holds a partial result after a Stop
+#                       into dbfilter only if the search succeeded; a run that
+#                       stopped or failed puts the database's own filter back
 #     -nativeOp 0|1     let the backend apply the operation itself. Without it
 #                       an OR is run as a negated AND over the complement, which
-#                       a Stop leaves half done: the games it never reached stay
-#                       in the filter.
+#                       a Stop would leave half done - the games it never reached
+#                       would read as matches - so a stopped run puts the filter
+#                       back as it was.
 #     -quiet 0|1        do not report a failure in a dialog; the window reports
 #                       it itself (see ::search::error_)
 #
@@ -744,9 +744,10 @@ proc ::search::runAll_ {w optionsCmd args} {
     }
   } finally {
     if {[winfo exists $w]} {
-      # The dialog that ran the search stays where the user left it. The result
-      # opens behind it: a search window that drops to the back of the pile after
-      # every run is one the user has to dig out again.
+      # The dialog that ran the search is left where the user put it: the result
+      # opens behind it, and a window that dropped to the back of the pile after
+      # every run is one the user has to dig out again. A window that has
+      # presented its result closes instead - see below.
       ::search::progress_ $w hide
       # A search that produced a result has done its job: the window closes and
       # the reader is left with what was found, docked or floating, instead of

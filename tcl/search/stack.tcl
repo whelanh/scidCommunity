@@ -817,7 +817,12 @@ proc ::stack::Unnegate {nodes {top 0}} {
         # not a join Negate swapped: putting the chain back leaves it alone. Inside
         # a group the first member's operator is the bracket's join, so it goes back.
         if {$i > 0 || !$top} {
-            set node [::stack::WithOp $node [::stack::SwapOp [::stack::Op $node]]]
+            # The join as it is applied, not the operator as it is stored: a step
+            # with no operator of its own joins with AND, and NegateNodes swapped
+            # that AND to OR. Swapping the stored "" back would leave "" (AND) and
+            # the two would stop being inverses.
+            set node [::stack::WithOp $node \
+                [::stack::SwapOp [::stack::JoinOp $node]]]
         }
         lappend out [::stack::WithInverted $node 0]
         incr i
@@ -950,7 +955,7 @@ proc ::stack::EvalSeq {base nodes running groupCtx} {
                     if {[::stack::OwnsLevel $old]} {
                         catch { sc_filter release $base [lindex $old 1] }
                     }
-                    lset lv $lastIndex [list own [copyFilter $base $running] \
+                    lset lv $lastIndex [::stack::LevelEntry $base $running \
                         [expr {[catch {sc_filter count $base $running} cn] ? "" : $cn}]]
                     set ::stack::st(levels) $lv
                 }
