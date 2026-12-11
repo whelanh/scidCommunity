@@ -248,6 +248,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Menus Search>Search menu</a></li>
   <li><a Searches>Searches</a></li>
   <li><a Sorting>Sorting a database</a></li>
+  <li><a Sounds>Sounds and annotation cues</a></li>
   <li><a Maintenance Spellcheck>Spellchecking names</a></li>
   <li><a Switcher>Switcher</a> window</li>
   </ul>
@@ -5895,6 +5896,61 @@ set helpText(Eboards) {<h1>Electronic Chess Boards</h1>
   <p>
   Earlier versions had their own Novag Citrine driver and a DGT
   "input engine" console. Graham's drivers replace both.
+  </p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
+}
+
+set helpTitle(Sounds) "Sounds"
+set helpText(Sounds) {<h1>Sounds</h1>
+  <p>
+  The <term>Sounds</term> page of <menu>Options: Preferences</menu> sets
+  what scidCommunity plays as you make moves and step through a game.
+  </p>
+  <ul>
+  <li><term>Sound theme</term>: the set of move sounds to use. A theme is a
+  folder in <b>sounds/themes</b>; you can add your own.</li>
+  <li><term>Move sound only</term>: one sound for each move (a different one
+  for a capture, castling, a check and a promotion) instead of a spoken
+  announcement.</li>
+  <li><term>Announce new moves</term>, <term>Announce moves when moving
+  forward</term> and <term>Announce when moving back</term>: when moves are
+  spoken.</li>
+  <li><term>Sound cues for annotations and comments</term>: see below.</li>
+  </ul>
+
+  <h3>Annotation cues</h3>
+  <p>
+  With this option on, stepping forward onto a move plays a cue for its
+  annotation symbol, after the move's own sound:
+  </p>
+  <ul>
+  <li><b>!!</b> and <b>??</b>: a long rising and a long falling phrase (strings)</li>
+  <li><b>!</b> and <b>?</b>: a short rising and a short falling phrase (strings)</li>
+  <li><b>!?</b> and <b>?!</b>: a gentle rise and a gentle fall (saxophone)</li>
+  </ul>
+  <p>
+  A good mark rises and the matching bad one falls the same way. A move with a
+  comment then plays a glass "ding". A comment that holds only data such as a
+  clock time or an engine evaluation plays nothing.
+  </p>
+  <p>
+  The cues work with the other options. When a move is announced (a move
+  sound, or the move spoken), the cues play after it; when nothing is
+  announced, only the cues play. Spoken announcements are long, so for
+  replaying a game at the board's pace, <term>Move sound only</term> or no
+  announcement at all keeps the cues close to the move.
+  </p>
+  <p>
+  The cues are sounds rather than words, so they mean the same in every
+  language. They let you replay a game without watching the screen, on an
+  electronic board for example, and look up only when there is something to
+  read.
+  </p>
+  <p>
+  The cues are the files <b>cue_brilliant</b>, <b>cue_good</b>,
+  <b>cue_interesting</b>, <b>cue_dubious</b>, <b>cue_mistake</b>,
+  <b>cue_blunder</b> and <b>cue_comment</b> (.wav) in the sounds folder. A sound
+  theme can include its own files with the same names.
   </p>
   <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }

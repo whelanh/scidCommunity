@@ -17,7 +17,9 @@ set ::utils::sound::soundQueue {}
 set ::utils::sound::soundFiles [list \
     King Queen Rook Bishop Knight CastleQ CastleK Back Mate Promote Check \
     a b c d e f g h x 1 2 3 4 5 6 7 8 move alert \
-    move_check move_castling move_capture move_promotion move_normal]
+    move_check move_castling move_capture move_promotion move_normal \
+    cue_brilliant cue_good cue_interesting cue_dubious cue_mistake cue_blunder \
+    cue_comment]
 
 # themeSoundNames: the only sound names a theme may override. These are the
 # move/event sounds; everything else (the spoken piece, file, rank and other
@@ -25,7 +27,24 @@ set ::utils::sound::soundFiles [list \
 # theme can't accidentally replace a spoken token such as "a" or "King".
 set ::utils::sound::themeSoundNames [list \
     move move_normal move_capture move_castling move_check move_promotion \
-    Check Mate]
+    Check Mate \
+    cue_brilliant cue_good cue_interesting cue_dubious cue_mistake cue_blunder \
+    cue_comment]
+
+# annotationCues: when stepping forward onto a move, play a cue for its
+# annotation symbol (!!, !, !?, ?!, ?, ??) and another when it has a comment,
+# so a reader replaying a game - on an e-board, say - knows when to look at the
+# screen. Sounds rather than words: a cue means the same in every language.
+if {![info exists ::utils::sound::annotationCues]} { set ::utils::sound::annotationCues 0 }
+# playedMove: set while a move the reader played (with the mouse, or on an
+# e-board) is being followed in the game; see AnnounceForward.
+set ::utils::sound::playedMove 0
+
+# The cue of each move-quality NAG, by code (1 !, 2 ?, 3 !!, 4 ??, 5 !?, 6 ?!).
+array set ::utils::sound::nagCue {
+  3 cue_brilliant 1 cue_good 5 cue_interesting
+  6 cue_dubious 2 cue_mistake 4 cue_blunder
+}
 
 # soundTheme: an optional sound theme (a subdirectory name under themesDir).
 # An empty value means "use only the base sound folder".
@@ -258,8 +277,78 @@ proc ::utils::sound::AnnounceNewMove {move} {
   if {$::utils::sound::announceNew || $::utils::sound::moveSoundOnly} { AnnounceMove $move }
 }
 
-proc ::utils::sound::AnnounceForward {move} {
-  if {$::utils::sound::announceForward || $::utils::sound::moveSoundOnly} { AnnounceMove $move }
+# ::utils::sound::CuesFor
+#   The cues for a move's annotations: one for its move-quality symbol (the
+#   first, if it has several), then one if it has a comment. @p nags is a list
+#   in any of the forms the game gives them: "!", "$1" or "1". A comment that
+#   holds nothing but [%...] commands (a clock, an evaluation, an arrow) is
+#   data for the program, not a note for the reader, and has no cue.
+proc ::utils::sound::CuesFor {nags comment} {
+  variable nagCue
+  set cues {}
+  foreach nag $nags {
+    switch -- $nag {
+      !! { set code 3 }  ! { set code 1 }  !? { set code 5 }
+      ?! { set code 6 }  ? { set code 2 }  ?? { set code 4 }
+      default {
+        if {![regexp {^\$?([0-9]+)$} $nag -> code]} { continue }
+      }
+    }
+    if {[info exists nagCue($code)]} {
+      lappend cues $nagCue($code)
+      break
+    }
+  }
+  if {[string trim [regsub -all {\[%[^\]]*\]} $comment ""]] ne ""} {
+    lappend cues cue_comment
+  }
+  return $cues
+}
+
+# ::utils::sound::AnnounceForwardFrom
+#   A step forward onto @p move, whose annotations are @p nags and @p comment:
+#   the move's own sound if it is announced, then its cues.
+#   @p announce says whether the move itself is announced; "" means as the
+#   forward-step options say.
+proc ::utils::sound::AnnounceForwardFrom {move nags comment {announce ""}} {
+  if {! $::utils::sound::hasSound} { return }
+  set cues {}
+  if {$::utils::sound::annotationCues} {
+    set cues [CuesFor $nags $comment]
+  }
+  if {$announce eq ""} {
+    set announce [expr {$::utils::sound::announceForward || $::utils::sound::moveSoundOnly}]
+  }
+  if {$announce} {
+    AnnounceMove $move
+  } elseif {[llength $cues]} {
+    # Stepping on before the last cue ended: this move's cues replace it.
+    CancelSounds
+  }
+  foreach cue $cues {
+    PlaySound sound_$cue
+  }
+}
+
+# ::utils::sound::AnnounceForward
+#   A step forward in the main game: the annotations are those of the move
+#   just made, the one the position now follows.
+#   A move the reader played that was already the game's next move is a step
+#   forward too, but it is also a new move on the board: it is said if either
+#   kind of move is announced. It is announced here, once, so its cues follow
+#   it; a second announcement would cut them off, or play them twice.
+proc ::utils::sound::AnnounceForward {move {announce ""}} {
+  if {! $::utils::sound::hasSound} { return }
+  if {$announce eq "" && $::utils::sound::playedMove && $::utils::sound::announceNew} {
+    set announce 1
+  }
+  set nags {}
+  set comment ""
+  if {$::utils::sound::annotationCues} {
+    catch { set nags [sc_pos getNags] }
+    catch { set comment [sc_pos getComment] }
+  }
+  AnnounceForwardFrom $move $nags $comment $announce
 }
 
 proc ::utils::sound::AnnounceBack {} {
@@ -512,7 +601,8 @@ proc ::utils::sound::OptionsDialog { w } {
         -command { ::utils::sound::UpdateOptions ann }
     ttk::checkbutton $w.b -variable ::utils::sound::announceBack -text [tr SoundsAnnounceBack] \
         -command { ::utils::sound::UpdateOptions ann }
-    pack $w.mso $w.n $w.f $w.b -side top -anchor w -padx "0 5"
+    ttk::checkbutton $w.cues -variable ::utils::sound::annotationCues -text [tr SoundsAnnotationCues]
+    pack $w.mso $w.n $w.f $w.b $w.cues -side top -anchor w -padx "0 5"
 }
 
 proc ::utils::sound::GetDialogChooseFolder { widget } {

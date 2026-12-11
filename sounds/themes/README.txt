@@ -17,6 +17,13 @@ case-sensitive and match the base sounds/ folder):
     move_promotion.wav  a promotion
     Check.wav           the "+" (check) symbol in spoken announcements
     Mate.wav            the "#" (checkmate) symbol in spoken announcements
+    cue_brilliant.wav   annotation cues, played after stepping forward onto a
+    cue_good.wav        move marked !!, !, !?, ?!, ? or ??, or onto a move
+    cue_interesting.wav with a comment (cue_comment), when "Sound cues for
+    cue_dubious.wav     annotations and comments" is on
+    cue_mistake.wav
+    cue_blunder.wav
+    cue_comment.wav
 
 Any file a theme does not provide falls back to the base sounds/ folder, so a
 theme only needs to supply the sounds it wants to change.

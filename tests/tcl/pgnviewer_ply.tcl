@@ -33,6 +33,8 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source -encoding utf-8 [file join $root tcl windows pgnviewer.tcl]
 
 # The window itself is not built here: record where the viewer is sent.
+# The real update is kept for the forward-step checks at the end.
+rename ::pgnviewer::update ::pgnviewer::realUpdate
 proc ::pgnviewer::update {w n ply} { set ::pgnviewer::_move($n) $ply }
 
 set pgn {[Event "Viewer ply test"]
@@ -58,6 +60,16 @@ set pgn {[Event "Viewer ply test"]
 [FEN "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"]
 
 2. Nf3 {from FEN} (2. Bc4 Nf6) 2... Nc6 3. Bc4 Bc5 *
+
+[Event "Viewer ply test"]
+[Site "?"]
+[Date "2026.12.11"]
+[Round "3"]
+[White "White C"]
+[Black "Black C"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 (2. Bc4) *
 }
 set tmp [file join [expr {[info exists ::env(TEMP)] ? $::env(TEMP) : "/tmp"}] pgnviewer_ply_[pid].pgn]
 set fd [open $tmp w]
@@ -67,7 +79,7 @@ set id [sc_base create MEMORY pgnviewer_ply_test]
 sc_base switch $id
 sc_base import $id $tmp
 file delete $tmp
-checkEq "the base holds the two games" [sc_base numGames $id] 2
+checkEq "the base holds the three games" [sc_base numGames $id] 3
 
 # Load game $g into viewer slot 1 the way Refresh does.
 proc loadViewer {g} {
@@ -79,7 +91,7 @@ proc loadViewer {g} {
 proc viewerFen {} { lindex $::pgnviewer::_game(1) $::pgnviewer::_move(1) 2 }
 proc gameFen {g ply} { sc_game load $g; sc_move ply $ply; sc_pos fen }
 
-foreach {g plies} {1 9 2 4} {
+foreach {g plies} {1 9 2 4 3 3} {
     puts "\n== game $g: every main-line ply =="
     loadViewer $g
     for {set p 0} {$p <= $plies} {incr p} {
@@ -105,6 +117,49 @@ loadViewer $g
 checkEq "the viewer shows the position before Bb5" [viewerFen] [gameFen $g $ply]
 check "past the variations, its index is not the ply" [expr {$::pgnviewer::_move(1) > $ply}] \
     "index $::pgnviewer::_move(1), ply $ply"
+
+puts "\n== a step forward announces the move it lands on =="
+# At the end of a variation the viewer stays put; the move it looked at
+# next (the main line's, after the variation) must not be announced.
+# Only the step is real here: the board and the move list are stubbed.
+frame .pvstep
+foreach cmd {::board::setmarks ::board::update ::board::material
+             ::pgnviewer::update_current_move ::pgnviewer::ScoreUpdate
+             ::pgnviewer::lastMoveHighlight ::enginewin::onPosChanged} {
+    namespace eval [namespace qualifiers $cmd] {}
+    proc $cmd args {}
+}
+proc FENtoBoard {fen} { return $fen }
+namespace eval ::utils::sound {}
+proc ::utils::sound::AnnounceForwardFrom {move nags comment} { lappend ::said $move }
+set ::pgnviewer::_sound(1) 1
+set ::pgnviewer::autoplay(1) 0
+set ::pgnviewer::_engine(1) ""
+if {![info exists ::animateDelay]} { set ::animateDelay 0 }
+set stuck 0
+# Game 3 ends with a variation: a step from the last main-line move lands
+# on it, and says it.
+foreach g {1 2 3} {
+    loadViewer $g
+    set bad {}
+    for {set i 0} {$i <= $::pgnviewer::_maxply(1)} {incr i} {
+        set ::pgnviewer::_move(1) $i
+        set ::said {}
+        ::pgnviewer::realUpdate .pvstep 1 +1
+        set to $::pgnviewer::_move(1)
+        if {$to == $i} {
+            # The last entry has no step to take; any other that stays is
+            # the end of a variation.
+            if {$i < $::pgnviewer::_maxply(1)} { incr stuck }
+            if {$::said ne ""} { lappend bad "$i stays, says $::said" }
+        } elseif {$::said ne [list [lindex $::pgnviewer::_game(1) $to 5]]} {
+            lappend bad "$i -> $to says '$::said'"
+        }
+    }
+    checkEq "game $g: each step says the move it lands on, and a step that stays says nothing" \
+        $bad {}
+}
+check "some steps stay at a variation's end" [expr {$stuck > 0}] "$stuck"
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]

@@ -28,6 +28,7 @@ tcl-harnesses	tclsh	tests/tcl/woodpecker_eval.tcl	Woodpecker evaluation
 tcl-harnesses	tclsh	tests/tcl/woodpecker_set.tcl	Woodpecker sets on disk	
 tcl-harnesses	tclsh	tests/tcl/repetition_alert.tcl	Repetition alert	
 tcl-harnesses	tclsh	tests/tcl/score_seed.tcl	Score seed	
+tcl-harnesses	tclsh	tests/tcl/sound_cues.tcl	Sound cues for annotations	
 tcl-harnesses	tclsh	tests/tcl/game_review.tcl	Game review settings	
 tcl-harnesses	tclsh	tests/tcl/review_report.tcl	Review report	
 tcl-harnesses	tclsh	tests/tcl/perf_rating.tcl	Performance rating	

@@ -1592,7 +1592,15 @@ proc addMoveUCI {{moveUCI} {animate "-animate"}} {
 
     if { [::fics::setPremove $sq1 $sq2] || ! [::fics::playerCanMove]} { return 0 } ;# not player's turn
 
-    if {[::move::Follow $moveUCI]} {
+    # Following the game is a step forward, which ::move::EnterVar announces
+    # (see ::utils::sound::AnnounceForward): as a played move, not as a step.
+    set ::utils::sound::playedMove 1
+    try {
+        set followed [::move::Follow $moveUCI]
+    } finally {
+        set ::utils::sound::playedMove 0
+    }
+    if {$followed} {
         # The move was already in the tree, so it did not pass through addMoveEx:
         # the play mode still has to hear that it is on the board (see postmove
         # there), or a game driven by that event stops waiting for it.
@@ -1616,7 +1624,10 @@ proc addMoveUCI {{moveUCI} {animate "-animate"}} {
     }
 
     set san [sc_game info previous]
-    after idle [list ::utils::sound::AnnounceNewMove $san]
+    # A followed move was announced, with its cues, as it was entered.
+    if {!$followed} {
+        after idle [list ::utils::sound::AnnounceNewMove $san]
+    }
 
     if {!$::tree::trainingMove} {
         set ::tree::userMovePending 1
