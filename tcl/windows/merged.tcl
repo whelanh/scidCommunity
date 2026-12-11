@@ -406,11 +406,30 @@ proc ::merged::StripFont {w} {
 # ::merged::StripSized name font delta
 #   A font like `font` by `delta` points, made once and reused by every redraw.
 proc ::merged::StripSized {name font delta} {
-    if {[catch {font actual $name -family}]} {
+    # `font actual` on a name that does not exist does not raise: Tk reads it as a
+    # font description and answers with a fallback, so asking it here never made the
+    # font. The names it has are the answer.
+    if {[lsearch -exact [font names] $name] < 0} {
         set size [expr {max(7, [font actual $font -size] + $delta)}]
         font create $name -family [font actual $font -family] -size $size
     }
     return $name
+}
+
+# ::merged::RemovedHere id games
+#   The games of a removal step that this view takes out: the ones named in a
+#   database the view holds. Counted with the same key EvalSeq matches on, so the
+#   chip says what the view did rather than what the step names.
+proc ::merged::RemovedHere {id games} {
+    set keys {}
+    foreach src [::searchsets::Sources $id] {
+        lappend keys [::stack::DbKey [lindex $src 0]]
+    }
+    set out {}
+    foreach game $games {
+        if {[lsearch -exact $keys [lindex $game 0]] >= 0} { lappend out $game }
+    }
+    return $out
 }
 
 # ::merged::StripColors
@@ -581,13 +600,13 @@ proc ::merged::StripTokens {id} {
 }
 
 # ::merged::StripNodes id nodes counts ?prefix?
-#   The tokens of one node list. A step's operator is drawn before it unless it
-#   starts its list; a group's is its first member's, drawn before the bracket.
+#   The tokens of one node list. Every step's operator is drawn before it, the
+#   first included - it is applied, so it has to be visible. A bracket's is its
+#   first member's, drawn before the bracket's own row.
 proc ::merged::StripNodes {id nodes counts {prefix {}} {reached -1}} {
     set out {}
     set i 0
     foreach node $nodes {
-        set first [expr {$i == 0}]
         set path [concat $prefix [list $i]]
         if {[::stack::IsGroup $node]} {
             lappend out [list op [string toupper [::stack::JoinOp $node]] "" $path ""]
@@ -603,12 +622,20 @@ proc ::merged::StripNodes {id nodes counts {prefix {}} {reached -1}} {
             incr ::merged::stripLeaf_($id)
             set leaf $::merged::stripLeaf_($id)
             set count [lindex $counts [expr {$leaf - 1}]]
-            set text [::stack::Label [::stack::StepOf $node]]
+            set text ""
+            if {![::stack::IsRemove $node]} {
+                set text [::stack::Label [::stack::StepOf $node]]
+            }
             # Every chip carries a mark at its left: the sign when a step can be
             # inverted, and the removal's own sign for the step that cannot.
             set mark "not"
             if {[::stack::IsRemove $node]} {
                 set mark "remove"
+                # Only the games this view has: a removal step names games in every
+                # database it was made in, and the ones in databases this view does
+                # not hold are not games it removed.
+                set text [::stack::RemoveLabel \
+                    [::merged::RemovedHere $id [::stack::RemovedGames $node]]]
             } elseif {[::stack::Inverted $node]} {
                 set mark "inv"
             }

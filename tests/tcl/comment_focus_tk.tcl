@@ -110,18 +110,6 @@ set txt .commentWin.cf.txtframe.text
 
 proc settle {} { update; update idletasks; update }
 
-# Xvfb has no window manager, and a window that has just been mapped is not
-# viewable at once: `focus` answers with nothing until it is, and the checks
-# below read the focus straight after an event. Wait for it, briefly and
-# bounded, so a run on a slower machine reads the same as one on a fast one and
-# a real difference still fails.
-proc waitFocus {{want ""} {tries 100}} {
-    for {set i 0} {$i < $tries} {incr i} {
-        if {[focus] ne "" && ($want eq "" || [focus] eq $want)} { return 1 }
-        after 10; update
-    }
-    return 0
-}
 proc press {w key} {
     event generate $w <KeyPress> -keysym $key -state 0x4
     settle
@@ -366,6 +354,7 @@ proc waitAsked {want {tries 100}} {
 }
 checkEq "the comment window is closed" [winfo exists .commentWin] 0
 set ::pgnMoves {}
+set ::focusAsked ""
 click m_3
 settle
 checkEq "a single click goes to the move" [lindex $::pgnMoves end] 3
@@ -386,12 +375,14 @@ checkEq "a double click goes to the move" [lsort -unique $::pgnMoves] 2
 checkEq "and opens the comment window" [winfo exists .commentWin] 1
 check "the double click asks the comment for the focus" [waitAsked $txt] 1
 checkEq "the comment text has the focus" $::focusAsked $txt
+set ::focusAsked ""
 pressPlain $txt Escape
 waitAsked .pgnWin.text
 checkEq "Esc gives the focus back to the PGN text" $::focusAsked .pgnWin.text
 checkEq "whose tab is shown again" [.pw.tb2 select] .pgnWin
 
 set ::pgnMoves {}
+set ::focusAsked ""
 click m_5
 settle
 checkEq "a single click on a variation move goes to it" [lindex $::pgnMoves end] 5

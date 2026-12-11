@@ -1240,7 +1240,10 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     # before it - so a cut inside a bracket re-runs that bracket, from its first
     # member, rather than reading the member's checkpoint as the result.
     set newTotal [::stack::Count $newStack]
-    if {$start > $newTotal} {
+    if {$start > $newTotal && $startArg ne ""} {
+        # Only a walk names a start past the chain's end: a dropped tip returns
+        # newTotal + 1 with no start given, and re-running the new tip for it would
+        # search every database for a result that is already there.
         set seen 0
         foreach node [::searchsets::Stack $setId] {
             set n [expr {[::stack::IsGroup $node] ?

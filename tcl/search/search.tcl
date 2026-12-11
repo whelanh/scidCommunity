@@ -575,15 +575,21 @@ proc ::search::runAll_ {w optionsCmd args} {
         # A stop can arrive between two databases, where eachDatabase_ breaks
         # without reporting one: the cancel flag is set and no code with it. Read
         # both, or a run stopped between databases would keep what it had found.
-        if {([info exists ::search::errorCode_($w)] &&
+        set stopped [expr {
+            ([info exists ::search::errorCode_($w)] &&
              $::search::errorCode_($w) eq $::ERROR::UserCancel) ||
-            [info exists ::progressCanvas(cancel)] && $::progressCanvas(cancel)} {
-          # The databases the run did reach had their filter overwritten: put back
-          # what they held, so a stopped run leaves nothing changed anywhere.
+            ([info exists ::progressCanvas(cancel)] && $::progressCanvas(cancel))}]
+        # A run that failed broke on a database too: the ones before it were already
+        # published into their own filters, and a failed search leaves the databases
+        # as it found them. The copies that hold what they held go back here, before
+        # the finally below releases them.
+        if {$stopped || $::search::error_($w) ne ""} {
           foreach db [dict keys $wasFilters] {
             catch { sc_filter copy $db dbfilter [dict get $wasFilters $db] }
             catch { ::notify::filter $db dbfilter }
           }
+        }
+        if {$stopped} {
           foreach src $kept {
             catch { sc_filter release [lindex $src 0] [lindex $src 1] }
           }
@@ -657,13 +663,8 @@ proc ::search::runAll_ {w optionsCmd args} {
       } else {
         # The loop ended in an error: what the databases before it found is not
         # presented and no view is left open from it - a failed search keeps its
-        # window, and it leaves the databases as it found them. The copies the
-        # run published into their own filters go back.
+        # window. Their filters were put back above.
         if {$newSet ne ""} { catch { ::searchsets::Close $newSet } }
-        foreach db [dict keys $wasFilters] {
-          catch { sc_filter copy $db dbfilter [dict get $wasFilters $db] }
-          catch { ::notify::filter $db dbfilter }
-        }
       }
     } else {
       set dbase [lindex $databases 0]
