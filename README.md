@@ -12,6 +12,8 @@ While it maintains compatibility with the original Scid database formats, **scid
 
 *Most recent changes:*
 
+- Thanks to the drivers written by [Graham O'Neill](https://goneill.co.nz/chess), scidCommunity now works with electronic chess boards (e-boards) — Certabo, Chessnut, DGT, DGT Pegasus, HOS, iChessOne, Millennium, Novag, Saitek, Square Off, Tabutronic and more — the same way *Scid vs. PC* does. Install Graham's UCI driver for your board, add it as an engine and open it in an engine window: moves made on the board go into the game, the board follows the game as you step through it, and making a game's next move on the board replays it. See **Tools/Connect Hardware...** for the details. This replaces the old Novag Citrine and DGT "Input Engine" support. ([PR #652](https://github.com/whelanh/scidCommunity/pull/652), [Discussion #651](https://github.com/whelanh/scidCommunity/discussions/651))
+
 - Thanks to [David Crandall](https://github.com/Triquetra), searches across several databases got much more useful: the **Databases…** button in search windows lists every database in your bases folder to tick and save as a preset ([PR #584](https://github.com/whelanh/scidCommunity/pull/584)); **Windows > Merged game list** shows the results as one list ([PR #598](https://github.com/whelanh/scidCommunity/pull/598)); a new **Sets** tab keeps a multi-database result to search again inside it ([PR #599](https://github.com/whelanh/scidCommunity/pull/599)); and the Database Switcher shows a card for every database, open or not ([PR #597](https://github.com/whelanh/scidCommunity/pull/597)). He also fixed white panes under dark themes, made arrow-key stepping faster, and **Help > About** now names the configuration directory.
 - Thanks to [David Crandall](https://github.com/Triquetra), game review is more forgiving (a symbol a move has no room for is a warning, not a failure), plain-PGN export can draw a board for each **D** symbol, and **Tools/Configure Engines** gains **Depth** and **Time** fields that a review now uses. ([PR #585](https://github.com/whelanh/scidCommunity/pull/585))
 - Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now import `.2cbh` and classic `.cbh` ChessBase databases and convert folders of PGN or ChessBase files into Scid databases. ([PR #570](https://github.com/whelanh/scidCommunity/pull/570))  He also added an ability for users to now also export .scid databases to `.2cbh` databases.
@@ -201,6 +203,8 @@ catalogue in one spreadsheet instead of editing Tcl: see
 ### Acknowledgements
 
 Thanks to [Uwe Klimmek](https://codeberg.org/scid/scid) for the [scid](https://codeberg.org/scid/scid) source code from his fork which is responsible for the enhanced look of the buttons below the Chessboard, the engine settings dialog, and PGN Viewer.  Thanks also to [@steveannus](https://github.com/steveannus) and the *Scid vs. PC* codebase for features adopted like *My Player Names*, the ability to view multiple books in the **Book Window** and the CQL search code.
+
+Electronic chess board support relies on the free e-board drivers developed by [Graham O'Neill](https://goneill.co.nz) ([https://goneill.co.nz/chess](https://goneill.co.nz/chess)). The drivers are Graham's own work, are not part of scidCommunity and are downloaded from his site.
 
 
 
