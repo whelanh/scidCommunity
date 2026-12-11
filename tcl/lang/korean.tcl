@@ -258,9 +258,6 @@ menuText k ToolsCtgConvert "CTG를 OBR로 변환..." 0 {ChessBase CTG 책을 Ope
 menuText k ToolsRapidAnnotate "점수 그래프에 주석 달기" 0 {엔진 점수 그래프의 평가 및 주석을 현재 게임에 기록합니다(Ctrl+Shift+A).}
 menuText k ToolsDownloadTWIC "TWIC 다운로드" 0 {최신 The Week In Chess(TWIC) 게임을 다운로드하세요.}
 menuText k ToolsConnectHardware "하드웨어 연결" 8 {외부 하드웨어 연결}
-menuText k ToolsConnectHardwareConfigure "구성..." 0 {외부 하드웨어 및 연결 구성}
-menuText k ToolsConnectHardwareNovagCitrineConnect "Novag 시트린 연결" 8 {Novag Citrine을 Scid와 연결}
-menuText k ToolsConnectHardwareInputEngineConnect "입력 엔진 연결" 8 {입력 엔진(예: DGT 보드)을 Scid와 연결}
 
 menuText k ToolsPInfo "플레이어 정보"  0 \
   {플레이어 정보 창구/업데이트}
@@ -2414,23 +2411,9 @@ translate k CCDlgPassword   {포스틱:}
 translate k CCDlgShowPassword {포스틱 표시}
 
 # Connect Hardware dialogs
-translate k ExtHWConfigConnection {외부기기 구성}
-translate k ExtHWPort {포트}
-translate k ExtHWEngineCmd {엔진컴퓨터}
-translate k ExtHWEngineParam {엔진별로 다양}
-translate k ExtHWShowButton {버튼표시}
-translate k ExtHWHardware {하드웨어}
-translate k ExtHWNovag {노바그 시트린}
-translate k ExtHWInputEngine {입력 엔진}
-translate k ExtHWNoBoard {보드 없음}
-translate k NovagReferee {심판하다}
 
 # Input Engine dialogs
-translate k IEConsole {입력 엔진 콘솔}
-translate k IESending {이동 전송 대상}
-translate k IESynchronise {키}
 translate k IERotate  {회전}
-translate k IEUnableToStart {엔진을 입력할 수 없습니다.}
 
 translate k Board {판자}
 translate k showGameInfo {게임 정보 표시}

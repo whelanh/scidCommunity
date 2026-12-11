@@ -224,9 +224,6 @@ menuText O ToolsCtgConvert "Konverter CTG til OBR..." 0 {Konverter en ChessBase 
 menuText O ToolsRapidAnnotate "Kommenter fra poengdiagram" 0 {Skriv motorscore-grafens evalueringer og merknader inn i det gjeldende spillet (Ctrl+Shift+A)}
 menuText O ToolsDownloadTWIC "Last ned TWIC-partier" 0 {Last ned de siste The Week In Chess (TWIC)-partiene}
 menuText O ToolsConnectHardware "Koble til maskinvare" 0 {Koble til ekstern maskinvare}
-menuText O ToolsConnectHardwareConfigure "Konfigurer..." 0 {Konfigurer ekstern maskinvare og tilkobling}
-menuText O ToolsConnectHardwareNovagCitrineConnect "Koble til Novag Citrine" 0 {Koble til Novag Citrine}
-menuText O ToolsConnectHardwareInputEngineConnect "Koble til inngangsmotor" 0 {Koble til inngangsmotor (f.eks. DGT)}
 
 menuText O ToolsPInfo "Spillerinformasjon"  0 \
   {Åpne/oppdater informasjonsvinduet for denne spilleren}
@@ -2395,23 +2392,9 @@ translate O CCDlgPassword   {Passord:}
 translate O CCDlgShowPassword {Vis passord}
 
 # Connect Hardware dialogs
-translate O ExtHWConfigConnection {Konfigurer ekstern maskinvare}
-translate O ExtHWPort {Havn}
-translate O ExtHWEngineCmd {Motorkommando}
-translate O ExtHWEngineParam {Motorparameter}
-translate O ExtHWShowButton {Vis knapp}
-translate O ExtHWHardware {Maskinvare}
-translate O ExtHWNovag {Novag Citrine}
-translate O ExtHWInputEngine {Inndatamotor}
-translate O ExtHWNoBoard {Ingen brett}
-translate O NovagReferee {Dommer}
 
 # Input Engine dialogs
-translate O IEConsole {Inndatamotorkonsoll}
-translate O IESending {Flytt sendt for}
-translate O IESynchronise {Synkroniser}
 translate O IERotate  {Rotere}
-translate O IEUnableToStart {Kan ikke starte Input Engine:}
 
 translate O Board {Borde}
 translate O showGameInfo {Vis spillinformasjon}

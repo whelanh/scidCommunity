@@ -114,8 +114,6 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <li><a Sorting>Datenbanksortierung</a></li>
   <li><a Switcher>Datenbank-Umschalter</a>-Fenster</li>
   <li><a Maintenance Twins>Zwillingsspiele löschen</a></li>
-  <li><a HardwareConfig>DGT Elektronisches Schachbrett</a></li>
-  <li><a InputEngine>DGT-Nutzung</a></li>
   <li><a Metadata>Dublin Core Metadaten</a></li>
   </ul>
   
@@ -130,7 +128,7 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <li><a Moves>Schachzüge eingeben</a></li>
   <li><a EPD>EPD-Dateien</a></li>
   <li><a Export>Spiele in Textdateien exportieren</a></li>
-  <li><a HardwareConfig>Externe Hardware (Novag, DGT...)</a></li>
+  <li><a Eboards>Externe Hardware (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -163,7 +161,6 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <li><a Searches Header>Header-Suchen</a></li>
   <li><a Menus Help>Hilfemenü</a></li>
   <li><a Hints>Hinweise</a></li>
-  <li><a HardwareConfig>Verwendung von Hardware (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -172,7 +169,6 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <li><a ImportChessCom>Chess.com-Spiele importieren</a></li>
   <li><a ImportLichess>Lichess-Spiele importieren</a></li>
   <li><a Moves Informant>Informantensymbole</a></li>
-  <li><a InputEngine>Input Engine-Treiber</a></li>
   </ul>
   
   
@@ -201,8 +197,6 @@ set helpText(D,Index) {<h1>scidCommunity-Hilfethemenindex</h1>
   <li><a Maintenance Spellcheck>Namen, Rechtschreibprüfung</a></li>
   <li><a NAGs>NAG-Anmerkungswerte</a></li>
   <li><a Annotating Null>Nullzüge</a></li>
-  <li><a HardwareConfig>Novag Citrine Elektronisches Schachbrett</a></li>
-  <li><a Novag>Verwendung von Novag Citrin</a></li>
   </ul>
   
   <h3>O</h3>
@@ -757,14 +751,8 @@ set helpText(D,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4804,307 +4792,8 @@ set helpText(D,BookTuning) {<h1>Buch-Tuning</h1>
 }
 
 
-set helpTitle(D,Novag) "Anschluss des Novag Citrine Schachbretts"
-set helpText(D,Novag) {<h1>Anschließen des Novag Citrine-Schachbretts</h1>
-   <p>
-   Das Novag Citrine ist ein hölzernes Schachbrett, das angeschlossen werden kann
-   von einem PC über eine serielle Verbindung. Es kann mit scidCommunity verwendet werden
-   um an Spielen teilzunehmen, gegen einen Computergegner oder auf FICS zu spielen
-   bietet eine „natürliche“ Schachschnittstelle.
-   </p>
-   <p>
-   <b>Hinweis</b>: Bevor das Board verwendet werden kann, muss <a
-   HardwareConfig>der zu verwendende Port konfiguriert werden.</a>
-   </p>
-   <p>
-   Sobald der richtige Port eingestellt ist, wählen Sie Extras / Hardware verbinden /
-   Schließen Sie Novag Citrine an, um die Platine anzuschließen, oder klicken Sie einfach auf
-   Hardware-Verbindungstaste <button tb_eng_disconnected>. Dies
-   Die Schaltfläche zeigt auch den <a HardwareStatus>-Status des an
-   Verbindung.</a>
-
-   ###--- Detaillierte Beschreibung erforderlich ---###
-   </p>
-  <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
 
 
-set helpTitle(D,HardwareConfig) "Anschließen externer Hardware"
-set helpText(D,HardwareConfig) {<h1>Anschließen externer Hardware</h1>
-  Es gibt zwei Arten von Hardware, die mit scidCommunity zum Spielen verwendet werden können
-  oder Eingabespiele. Wählen Sie aus der Liste <term>Hardware</term> diejenige aus
-  Sie möchten Folgendes verwenden:
-  <ul>
-    <li><term>Novag Citrine</term> (und kompatible Boards) verwenden ein
-    interner Treiber, der speziell für den Novag entwickelt wurde
-    Citrine-Board, es kann jedoch auch andere Boards geben, die dies unterstützen
-    dieses Protokoll.  Dieser Treiber ermöglicht die Eingabe von Zügen, aber den Brettern
-    Die Logik erkennt weder die auf der Tafel eingestellte Position noch die
-    Stücke als solche.
-    </li>
-    <li><term>Input Engine</term>-Treiber sind als kostenlose,
-    Offene Schnittstelle zum Anschließen jeglicher Hardware an eine grafische Benutzeroberfläche wie scidCommunity. Es
-    ist dem üblichen Stil einer Schach-Engine nachempfunden. Die
-    Spezifikationen des Protokolls sowie einen dafür geeigneten Treiber
-    Die DGT Electronic Chess-Bretter finden Sie auf der <url
-    http://dgtdrv.sourceforge.net>dgtdrv-Website </url>.  Abhängig davon
-    Die Hardware des Boards kennt möglicherweise die eingerichteten Positionen und die
-    Stücke nach ihrem Zug. Dies ist z.B. Dies gilt auch für die DGT-Vorstände.
-    </li>
-  </ul>
-  <p>
-  <b>Hinweis</b> scidCommunity enthält standardmäßig keine Eingabe-Engine. Eingabe
-  Engines sollen unabhängige Programme sein, die mit a verwendet werden können
-  Vielzahl von GUIs.
-  </p>
-  <p>
-  Nachdem Sie die Hardware ausgewählt haben, verwenden Sie mindestens den Port, diese Hardware
-  verbunden ist, muss angegeben werden. Abhängig vom Betrieb
-  Das System und die Platine, die diesen Port verwenden, variieren. Allerdings normalerweise
-  Externe Hardware wird seriell, über USB oder BlueTooth angeschlossen
-  Verbindung, wobei die beiden letzteren nur Ableitungen von seriell sind
-  Verbindungen. Abhängig von der Plattform übliche Namen für den Port
-  Frage sind:
-  </p>
-  <ul>
-    <li><term>Unix</term> (inkl. <term>Linux</term>): normalerweise eine Datei
-    im Verzeichnis <term>/dev</term> verwendet wird. Für serielle Ports die
-    Die übliche Benennung ist <term>/dev/ttyS0</term> für die erste Seriennummer
-    Port, <term>/dev/ttyS1</term>, für den zweiten und so weiter. Für
-    Zu den gebräuchlichen Namen serieller USB-Geräte gehören <term>/dev/ttyUSB0</term>.
-    für den ersten, <term>/dev/ttyUSB1</term> für den zweiten und so weiter.
-    Andere weniger gebräuchliche Namen sind <term>/dev/usb/tts/*</term> oder
-    <term>/dev/usbdev*</term> (wobei das Sternchen * für einige steht
-    zusätzlicher Name). BlueTooth-Geräte werden häufig als angezeigt
-    <term>/dev/rfcomm0</term> für den ersten, <term>/dev/rfcomm1</term>
-    für die zweite und so weiter.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- Angaben zur Benennung unter Mac OS X erforderlich ---###
-    </li>
-    <li><term>Windows</term> folgt der üblichen DOS-Konvention, wobei
-    Die seriellen Anschlüsse sind mit <term>COM1:</term> gekennzeichnet.
-    <term>COM2:</term> und so weiter. Diese Benennung gilt auch für
-    Konverter, jedoch erhalten sie manchmal Zahlen über 4.
-    </li>
-    <li><term>Schaltfläche anzeigen</term> aktiviert die Schaltfläche <a
-    HardwareStatus>Hardware-Verbindung </a> in der Symbolleiste, wenn
-    überprüft. Wenn diese Option deaktiviert ist, wird die Schaltfläche aus Platzgründen nicht angezeigt.
-    Durch das Entfernen der Schaltfläche muss scidCommunity neu gestartet werden.
-    </li>
-  </ul>
-  <p>
-  <b>Hinweis</b>: Wenn eine Karte über USB an seriell oder angeschlossen ist
-  BlueTooth-zu-Seriell-Konverter, diese Adapter werden normalerweise im angezeigt
-  auch obiges Schema.
-  </p>
-  <p>
-  Wenn ein Input Engine-kompatibler Treiber verwendet werden soll, gilt Folgendes
-  Felder müssen ausgefüllt werden (für den Novag-Treiber sind sie es).
-  deaktiviert):
-  </p>
-  <ul>
-     <li><term>Engine-Befehl</term>: Der Name des Programms, das ausgeführt wird
-     als Antriebsmotor verwendet werden. Ein vollständig qualifizierter Name kann sein
-     erforderlich, wie bei der Konfiguration einer <a Engine>Schach-Engine</a>. (Zum Beispiel die DGT-Treiber-Engine unter Linux
-     Das System heißt normalerweise <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Motorparameter</term>: Der in diesem Feld angegebene Text
-     wird als Parameter an die Treiber-Engine weitergegeben. Die Werte
-     Die hier benötigten Werte hängen vom Treiber ab und sollten in dessen angegeben werden
-     Dokumentation. (Z. B. benötigt die DGT-Treiber-Engine zwei Buchstaben
-     Code, der die Ausrichtung des Bretts und die auszuführenden Bewegungen angibt
-     an die GUI gesendet werden. Der erste Buchstabe kann <term>l</term> oder sein
-     <term>r</term> abhängig von der Uhr, die links von den Weißen sitzt oder
-     rechts, der zweite Buchstabe kann <term>a</term>, <term>b</term> oder sein
-     <term>w</term> je nachdem ob alle, nur Schwarz oder nur Weiße
-     Bewegungen sollten gesendet werden.)
-     </li>
-  </ul>
-  <p>
-  Wenn Sie auf <term>OK</term> klicken, wird das Setup in der Konfiguration von scidCommunity gespeichert
-  und starten Sie sofort den ausgewählten Treiber.
-  </p>
-  <p>
-  Der Status der externen Platine kann über die Schaltfläche <a
-  HardwareStatus>Hardwarestatus</a> überwacht werden. Diese Schaltfläche kann auch sein
-  Wird verwendet, um bereits konfigurierte Hardware sofort ohne Anschluss anzuschließen
-  Aufruf des Dialogs <term>Konfiguration</term>.
-  </p>
-
-
-  <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
-
-
-set helpTitle(D,HardwareStatus) "Status der externen Hardware"
-set helpText(D,HardwareStatus) {<h1>Status der externen Hardware</h1>
-   <p>
-   Diese Schaltfläche befindet sich rechts in der Symbolleiste von scidCommunity. Abhängig davon
-   Der Status der externen Hardware wird durch verschiedene Symbole angezeigt:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Dies ist der Normalzustand nach dem Programmstart und zeigt, dass nein
-   externe Hardware ist gerade aktiv. Durch Drücken der Taste wird
-   Schließen Sie die konfigurierte Hardware an.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity hat die Kommunikation mit der externen Hardware gestartet,
-   Die Initialisierung läuft. Abhängig vom Treiber und der Hardware
-   Wenn die Verbindung hergestellt ist, kann es einige Sekunden dauern, bis sich alles beruhigt hat.
-   </li>
-   <li><button tb_eng_error>
-   Bei der Kommunikation mit der externen Hardware ist ein Fehler aufgetreten
-   aufgetreten. Übliche Problemquellen sind z.B. ein anderes Programm
-   Zugriff auf die externe Hardware, mit der die Hardware nicht verbunden ist
-   der PC oder ist einfach nicht eingeschaltet. In seltenen Fällen eine externe
-   Hardware kann sich auch unerwartet verhalten. Möglicherweise versuchen Sie erneut, eine Verbindung herzustellen
-   Beheben Sie das Problem, da die Hardware normalerweise beim Trennen der Verbindung zurückgesetzt wird.
-   Auch das Trennen und/oder Ausschalten des Geräts ist eine Option
-   dieser Fall. Durch Drücken der Taste wird erneut versucht, eine Verbindung herzustellen
-   konfigurierte Hardware.
-   </li>
-   <li><button tb_eng_ok>
-   Die Kommunikation ist hergestellt, das Gerät ist betriebsbereit
-   Wird für die Bewegungseingabe verwendet. Durch Drücken der Taste wird die Verbindung getrennt
-   externe Hardware.
-   </li>
-   <li><button tb_eng_dgt>
-   Falls ein elektronisches DGT-Schachbrett angeschlossen und betriebsbereit ist, ist dies der Fall
-   Die Schaltfläche wird angezeigt. Durch Drücken der Taste wird die Verbindung getrennt
-   externe Hardware.
-   </li>
-   <li><button tb_eng_query>
-   Der Dialog <a HardwareConfig</a> ist geöffnet. Konfiguration abschließen
-   bevor Sie die Hardware anschließen.
-   </li>
-   </ul>
-
-  <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
-
-
-set helpTitle(D,InputEngine) "Input Engine-Treiberkonsole"
-set helpText(D,InputEngine) {<h1>Input Engine-Treiberkonsole</h1>
-   <p>
-   Oben in diesem Fenster wird eine Konsole angezeigt, die das überwacht
-   Kommunikation zwischen scidCommunity und der Treiber-Engine. Normalerweise ist dies der Fall
-   ist für den Benutzer uninteressant, kann aber hilfreiche Hinweise geben
-   Fall einer Fehlfunktion. Allen von scidCommunity gesendeten Befehlen wird ein vorangestellt
-   Pfeil nach rechts, alle Antworten werden von der Treiber-Engine abgerufen
-   ein Pfeil nach links.  Unterhalb der Konsole der eigentliche Aufruf von
-   Der Treiber von scidCommunity wird zur Information angezeigt.
-   </p>
-   <p>
-   <term>Gesendete Züge für </term> ermöglicht die Begrenzung der vom gesendeten Züge
-   externe Hardware. Für Spieleingaben sollte das Board natürlich senden
-   die Bewegungen für beide Seiten. Für das tatsächliche Spielen eines Spiels ist jedoch die
-   Bewegungen des Gegners sollten ignoriert werden, wie es scidCommunity tun würde
-   Andernfalls melden Sie sie als „illegale Umzüge“.
-   </p>
-   <p>
-   Die kleine Tafel rechts zeigt die aktuelle Position an.
-   </p>
-   <p>
-   Wenn eine Bewegung ausgeführt wird, im Bereich zwischen den Tasten und dem kleinen
-   Brett der durchgeführten Bewegung (<term>Bewegungsbereich</term>) auf der Außenseite
-   Die Tafel wird in der langen algebraischen Notation der Figur angezeigt. Gültige Züge
-   werden bei illegalen Bewegungen auf einem <green>grünen </green> Hintergrund angezeigt
-   erscheinen auf einem <red>roten </red> Hintergrund. Darüber hinaus illegale Umzüge
-   werden durch den Alarmton angekündigt, wenn scidCommunity den Ton aktiviert hat.
-   Je nach Einstellung werden die Spielzüge zusätzlich angesagt.
-   </p>
-   <p>
-   Die Schaltfläche <term>Info</term> ruft Informationen vom Fahrer ab
-   Motor. Der Umfang dieser Informationen hängt jedoch vom Motor ab
-   Es sollte normalerweise so viel geben, wie über das Äußere verfügbar ist
-   Hardware und der Treiber selbst. Zusätzlich der externe Treiber
-   gibt die aktuelle Position auf der externen Platine als <term>FEN</term> zurück
-   wird dann mit der internen Darstellung von scidCommunity verglichen. Unstimmigkeiten
-   erscheinen in der Konsole und geben eine Warnung aus.
-   </p>
-   <p>
-   Für den Fall, dass scidCommunity und das externe Board nicht mehr synchron sind, wird die
-   <term>Synchronisieren</term>-Taste kann verwendet werden. Ein neues Spiel wird vorbereitet
-   und die Startposition wird auf die Position auf der Außenseite gesetzt
-   Brett.  </p>
-   <p>
-   Mit der Schaltfläche <term>Schließen</term> wird die externe Verbindung endgültig getrennt
-   Hardware und schließt die Konsole.
-   </p>
-
-   <h2>Besondere Funktionen</h2>
-   <p>
-   Die folgenden Funktionen hängen von der Treiber-Engine und der Hardware ab
-   das verwendet wird. Ihre Beschreibung basiert auf den verfügbaren Funktionen
-   mit dem <url http://www.dgt-projects.com>DGT Electronic Chess
-   Board</url> und in der angegeben
-   <url http://dgtdrv.sourceforge.net>Input Engine Protocol</url>
-   Beschreibung. Einige dieser Funktionen basieren jedoch darauf
-   Die Hardware ist in der Lage, die Figuren auf dem Brett und ihre Figuren zu erkennen
-   aktuelle Platzierung.
-   </p>
-
-   <h3>Positionseinrichtung</h3>
-   <p>
-   Der Positions-Setup-Modus wird aufgerufen, indem beide Könige entfernt werden
-   Brett. In diesem Modus ist der <term>Bewegungsbereich</term> gelb gefärbt
-   und zeigt den weißen König und die Zeichenfolge <b>Setup</b>.
-   </p>
-   <p>
-   Im Setup-Modus kann jede gültige Position extern eingestellt werden
-   Vorstand, jedoch wird die interne Darstellung von scidCommunity bis dahin nicht aktualisiert
-   fertig.
-   </p>
-   <p>
-   Um den Aufbaumodus zu beenden, werden beide Könige zurück auf das Brett gesetzt. Beachten Sie,
-   dass der König der zu ziehenden Seite <b>zuletzt</b> zurückgesetzt wird
-   Wenn Weiß zuerst am Zug sein sollte, dann setze den schwarzen König zurück
-   der weiße König. Jetzt zeigt der <term>Bewegungsbereich </term> Schwarz
-   Königin und die Saite <b>OK</b>.
-   </p>
-
-   <h3>Ein Spiel beenden</h3>
-   <p>
-   In der Spieleingabe oder im Spielablauf kann man durch Einstellung das laufende Spiel beenden
-   beide Könige auf die mittleren Felder des Bretts. Das Ergebnis ist
-   wie folgt gegeben:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Weiß gewinnt): Setzt beide Könige auf die Felder
-      e4 und d5 in beliebiger Reihenfolge, d. h. zu den weißen Mittelquadraten.
-      Der Bewegungsbereich ist weiß gefärbt und zeigt den weißen König und
-      das Ergebnis.
-      </li>
-      <li><term>0-1</term> (Schwarz gewinnt): Setze beide Könige auf die Felder
-      e5 und d4 in beliebiger Reihenfolge, d. h. zu den schwarzen Mittelquadraten.
-      Der Zugbereich ist grau gefärbt und zeigt den schwarzen König und
-      das Ergebnis.
-      </li>
-      <li><term>1/2-1/2</term> (Unentschieden): Setze einen König auf Weiß und einen
-      auf einem schwarzen Mittelquadrat in beliebiger Reihenfolge.
-      Der Bewegungsbereich ist schwarz-weiß gefärbt und zeigt das Ergebnis an.
-      </li>
-   </ul>
-   <p>
-   In beiden Fällen wird der Dialog <term>Spiel speichern/hinzufügen </term> angezeigt
-   um das Ausfüllen der Spiel-Tags und das Speichern des Spiels im zu ermöglichen
-   aktuelle Datenbank.
-   </p>
-
-   <h3>Neues Spiel starten</h3>
-   <p>
-   Ein neues Spiel kann gestartet werden, indem man in den Setup-Modus wechselt (d. h. beides entfernt).
-   Könige) und Einrichten der Startposition. Zu benachrichtigen, dass scidCommunity hat
-   Der Aufruf für ein neues Spiel wurde im <term>Zugbereich</term> erkannt
-   in Blau gefärbt, das den weißen König und die Schnur zeigt
-   <term>OK</term>.
-   </p>
-
-
-  <p><footer>(Aktualisiert: scidCommunity, April 2026)</footer></p>
-}
 
 
 set helpTitle(D,Metadata) "Dublin-Kernmetadaten"

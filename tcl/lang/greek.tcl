@@ -249,9 +249,6 @@ menuText G ToolsCtgConvert "Μετατροπή CTG σε OBR..." 0 {Μετατρ�
 menuText G ToolsRapidAnnotate "Σχολιασμός από το γράφημα βαθμολογίας" 0 {Γράψτε τις αξιολογήσεις και τους σχολιασμούς του γραφήματος βαθμολογίας του κινητήρα στο τρέχον παιχνίδι (Ctrl+Shift+A)}
 menuText G ToolsDownloadTWIC "Λήψη παιχνιδιών TWIC" 0 {Λήψη των τελευταίων παιχνιδιών The Week In Chess (TWIC)}
 menuText G ToolsConnectHardware "Σύνδεση περιφερειακού" 8 {Συνδέστε εξωτερικό περιφερειακό}
-menuText G ToolsConnectHardwareConfigure "Ρύθμιση..." 0 {Ρυθμίστε εξωτερικό περιφερειακό και συνδέσεις}
-menuText G ToolsConnectHardwareNovagCitrineConnect "Σύνδεση με Novag Citrine" 8 {Συνδέστε Novag Citrine με το Scid}
-menuText G ToolsConnectHardwareInputEngineConnect "Σύνδεση μηχανής εισόδου δεδομένων" 8 {Συνδέστε μηχανή εισόδου (π.χ. DGT board) με το Scid}
 
 menuText G ToolsPInfo "Πληροφορίες παίκτη"  0 \
   {Άνοιγμα/ενημέρωση του παραθύρου πληροφοριών παίκτη}
@@ -2422,23 +2419,9 @@ translate G CCDlgPassword   {Κωδικός:}
 translate G CCDlgShowPassword {Εμφάνιση κωδικού πρόσβασης}
 
 # Connect Hardware dialogs
-translate G ExtHWConfigConnection {Προσαρμογή εξωτερικών συσκευών}
-translate G ExtHWPort {Θύρα}
-translate G ExtHWEngineCmd {Εντολή μηχανής}
-translate G ExtHWEngineParam {Παράμετροι μηχανής}
-translate G ExtHWShowButton {Εμφάνιση κουμπιού}
-translate G ExtHWHardware {Συσκευές}
-translate G ExtHWNovag {Novag Citrine}
-translate G ExtHWInputEngine {Μηχανής εισόδου}
-translate G ExtHWNoBoard {No board}
-translate G NovagReferee {Διαιτητής}
 
 # Input Engine dialogs
-translate G IEConsole {Κονσόλα εισόδου μηχανής}
-translate G IESending {Κινήσεις που εστάλησαν για}
-translate G IESynchronise {Συγχρονισμός}
 translate G IERotate  {Περιστροφή}
-translate G IEUnableToStart {Αδυναμία εκκίνησης της μηχανής εισόδου:}
 
 translate G Board {Σκακιέρα}
 translate G showGameInfo {Εμφάνιση πληροφοριών παρτίδας}

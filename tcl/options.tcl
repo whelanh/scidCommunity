@@ -335,9 +335,6 @@ set ::pinfo::SeeAlsoPND2WP "http://ws.gbv.de/seealso/pnd2wikipedia/?format=seeal
 set ::pinfo::dnburl        "http://d-nb.info/gnd"
 # all other ID resolvers come from [scidConfigFile resolvers]
 
-# Defaults for Novag Citrine
-set ::novag::referee "OFF"
-
 # Defaults for Play versus Engine
 set ::sergame::isOpening 0
 set ::sergame::chosenOpening 0
@@ -618,7 +615,6 @@ proc scidConfigFile {type} {
     reports "reports.dat"
     optrainer "optrainer.dat"
     resolvers "resolvers.dat"
-    ExtHardware "hardware.dat"
     treecache "treecache.dat"
   } {
     if { $type == $cfgtype } {
@@ -881,11 +877,6 @@ proc options.write {{atExit 0}} {
     # save pinfo config
     foreach i { wikipurl dnburl SeeAlsoPND2WP wikipAPI} {
       puts $optionF "set ::pinfo::$i [list [set ::pinfo::$i]]"
-    }
-
-    # save NOVAG config
-    foreach i { referee } {
-      puts $optionF "set ::novag::$i [list [set ::novag::$i]]"
     }
 
     # Save layouts

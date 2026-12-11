@@ -114,8 +114,6 @@ set helpText(L,Index) {<h1>scidCommunity Index subiect de ajutor</h1>
   <li><a Sorting>Sortarea bazelor de date</a></li>
   <li><a Switcher>Comutator baze de date </a> fereastră </li>
   <li><a Maintenance Twins>Ștergerea jocurilor gemene</a></li>
-  <li><a HardwareConfig>Tabla electronică de șah DGT</a></li>
-  <li><a InputEngine>Utilizarea DGT</a></li>
   <li><a Metadata>Dublin Core Metadate</a></li>
   </ul>
   
@@ -130,7 +128,7 @@ set helpText(L,Index) {<h1>scidCommunity Index subiect de ajutor</h1>
   <li><a Moves>Introducerea mutărilor de șah</a></li>
   <li><a EPD>Fișiere EPD</a></li>
   <li><a Export>Exportarea jocurilor în fișiere text</a></li>
-  <li><a HardwareConfig>Hardware extern (Novag, DGT...)</a></li>
+  <li><a Eboards>Hardware extern (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -163,7 +161,6 @@ set helpText(L,Index) {<h1>scidCommunity Index subiect de ajutor</h1>
   <li><a Searches Header>Căutări de antet</a></li>
   <li><a Menus Help>Meniu Ajutor</a></li>
   <li><a Hints>Sfaturi</a></li>
-  <li><a HardwareConfig>Utilizarea hardware (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -172,7 +169,6 @@ set helpText(L,Index) {<h1>scidCommunity Index subiect de ajutor</h1>
   <li><a ImportChessCom>Importați jocuri Chess.com</a></li>
   <li><a ImportLichess>Importați jocuri Lichess</a></li>
   <li><a Moves Informant>Simboluri informatoare</a></li>
-  <li><a InputEngine>Input Engine drivers</a></li>
   </ul>
   
   
@@ -201,8 +197,6 @@ set helpText(L,Index) {<h1>scidCommunity Index subiect de ajutor</h1>
   <li><a Maintenance Spellcheck>Nume, verificare ortografică</a></li>
   <li><a NAGs>Valori ale adnotărilor NAG</a></li>
   <li><a Annotating Null>Mișcări nule</a></li>
-  <li><a HardwareConfig>Tabla electronică de șah Novag Citrine</a></li>
-  <li><a Novag>Utilizarea Novag Citrine</a></li>
   </ul>
   
   <h3>O</h3>
@@ -759,14 +753,8 @@ set helpText(L,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4818,309 +4806,8 @@ set helpText(L,BookTuning) {<h1>Reglarea cărților </h1>
 }
 
 
-set helpTitle(L,Novag) "Conectarea tabla de șah Novag Citrine"
-set helpText(L,Novag) {<h1>Conectarea tabla de șah Novag Citrine </h1>
-   <p>
-   Novag Citrine este o tablă de șah din lemn care poate fi interfațată
-   de la un PC prin intermediul unei conexiuni seriale. Poate fi folosit cu scidCommunity
-   pentru a intra în jocuri, a juca împotriva unui adversar pe computer sau pe FICS
-   oferind o interfață de șah „naturală”.
-   </p>
-   <p>
-   <b>Notă </b>: Înainte ca placa să poată fi utilizată, trebuie să <a
-   HardwareConfig>configurați portul de utilizat. </a>
-   </p>
-   <p>
-   Odată ce portul potrivit este setat, alegeți Instrumente / Conectare hardware /
-   Conectați Novag Citrine pentru a conecta placa sau doar faceți clic pe
-   butonul de conectare hardware <button tb_eng_disconnected>. Aceasta
-   butonul arată, de asemenea, starea <a HardwareStatus> a
-   conexiune.</a>
-
-   ###--- Este necesară o descriere detaliată ---###
-   </p>
-  <p><footer>(Actualizat: scidCommunity, aprilie 2026)</footer></p>
-}
 
 
-set helpTitle(L,HardwareConfig) "Conectarea hardware-ului extern"
-set helpText(L,HardwareConfig) {<h1>Conectarea hardware-ului extern</h1>
-  Există două tipuri de hardware care pot fi folosite cu scidCommunity pentru a juca
-  sau jocuri de intrare. Selectați din <term>Hardware</term> enumerați pe cel
-  doriți să utilizați:
-  <ul>
-    <li><term>Citrin Novag</term> (și plăci compatibile) utilizați un
-    driver intern care a fost dezvoltat special pentru Novag
-    Placă Citrin, totuși pot exista și alte plăci care suportă
-    acest protocol.  Acest driver permite introducerea mișcărilor, dar plăcilor
-    logica nu recunoaște poziția stabilită pe tablă și nici cea
-    piese ca atare.
-    </li>
-    <li><term>Motor de intrare</term> șoferii sunt menționați să fie gratuit,
-    interfață deschisă pentru a conecta orice hardware la o interfață grafică cum ar fi scidCommunity. Ea
-    este modelat după stilul obișnuit al unui motor de șah. The
-    specificațiile protocolului precum și un driver potrivit pentru
-    tablele electronice de șah DGT pot fi găsite la <url
-    http://dgtdrv.sourceforge.net>site-ul dgtdrv</url>.  In functie de
-    hardware-ul placa poate cunoaște pozițiile configurate și
-    piesele prin miscarea lor. Aceasta este de ex. cazul consiliilor DGT.
-    </li>
-  </ul>
-  <p>
-  <b>Nota</b> scidCommunity nu include niciun motor de intrare în mod implicit. Intrare
-  motoarele sunt menite să fie programe independente care pot fi utilizate cu a
-  varietate de GUI.
-  </p>
-  <p>
-  După selectarea hardware-ului pentru a utiliza cel puțin portul, acest hardware
-  este conectat la, trebuie specificat. In functie de operare
-  sistemul și placa pentru a utiliza acest port variază. Cu toate acestea, de obicei
-  hardware-ul extern este conectat printr-un serial, USB sau BlueTooth
-  conexiune, unde ultimele două sunt doar derivate ale serialului
-  conexiuni. În funcție de platformă, numele uzuale pentru portul în
-  intrebarea sunt:
-  </p>
-  <ul>
-    <li><term>Unix</term> (inclusiv <term>Linux</term>): de obicei un fișier
-    în <term>/dev</term> este utilizat directorul. Pentru porturile seriale
-    denumirea comună este <term>/dev/ttyS0</term>, pentru primul serial
-    port, <term>/dev/ttyS1</term>, pentru al doilea și așa mai departe. Pentru
-    Numele comune ale dispozitivelor USB seriale includ <term>/dev/ttyUSB0</term>
-    pentru primul, <term>/dev/ttyUSB1</term> pentru al doilea și așa mai departe.
-    Alte nume mai puțin comune sunt <term>/dev/usb/tts/*</term> sau
-    <term>/dev/usbdev*</term> (unde asteriscul * reprezintă unii
-    nume suplimentar). Dispozitivele BlueTooth apar de obicei ca
-    <term>/dev/rfcomm0</term> pentru primul, <term>/dev/rfcomm1</term>
-    pentru al doilea și așa mai departe.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- sunt necesare detalii pentru denumirea pe Mac OS X ---###
-    </li>
-    <li><term>Windows</term> urmează convenția obișnuită DOS, unde
-    porturile seriale sunt etichetate <term>COM1:</term>,
-    <term>COM2:</term> și așa mai departe. Această denumire se aplică și pentru
-    convertoare, cu toate acestea, uneori obțin numere dincolo de 4.
-    </li>
-    <li><term>Afișează butonul</term> va activa <a
-    HardwareStatus>butonul de conectare hardware</a> în bara de instrumente dacă
-    verificat. Dacă este debifat, butonul nu va apărea pentru a economisi spațiu.
-    Eliminarea butonului trebuie să repornească scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Nota</b>: dacă o placă este conectată prin intermediul unui USB la serial sau
-  Convertor BlueTooth la serial, aceste adaptoare apar de obicei în
-  si schema de mai sus.
-  </p>
-  <p>
-  Dacă ar trebui utilizat un driver compatibil cu motorul de intrare, următoarele
-  câmpurile trebuie completate (pentru driverul Novag acestea sunt
-  dezactivat):
-  </p>
-  <ul>
-     <li><term>Comanda motorului</term>: Numele programului care este
-     pentru a fi folosit ca motor de șofer. Un nume complet calificat poate fi
-     necesar, ca în configurația unui <a Engine>motor de șah</a>. (De exemplu, motorul de driver DGT pe un Linux
-     sistem este de obicei numit <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Parametrul motorului</term>: Textul dat în acest câmp
-     este transmis ca parametri motorului șoferului. Valorile
-     necesare aici depind de șofer și ar trebui să fie date în acesta
-     documentatie. (De exemplu, motorul șoferului DGT are nevoie de două litere
-     cod care specifică orientarea tablei și mișcările care ar trebui
-     fie trimis la GUI. Prima literă poate fi <term>l</term> sau
-     <term>r</term> în funcţie de ceasul aşezat la Albii stânga sau
-     corect, a doua literă poate fi <term>o</term>, <term>b</term> sau
-     <term>w</term> depinde dacă toți, doar negri sau numai albi
-     mișcările ar trebui trimise.)
-     </li>
-  </ul>
-  <p>
-  Lovind <term>Bine</term> va stoca setarea în configurația scidCommunity
-  și porniți imediat șoferul selectat.
-  </p>
-  <p>
-  Starea plăcii externe poate fi monitorizată de <a
-  HardwareStatus>Stare hardware</a> buton. Acest buton poate fi, de asemenea
-  folosit pentru a conecta imediat hardware-ul deja configurat fără
-  apelând la <term>Configurare</term> dialog.
-  </p>
-
-
-  <p><footer>(Actualizat: scidCommunity, aprilie 2026)</footer></p>
-
-}
-
-
-set helpTitle(L,HardwareStatus) "Starea hardware-ului extern"
-set helpText(L,HardwareStatus) {<h1>Starea hardware-ului extern </h1>
-   <p>
-   Acest buton este situat în partea dreaptă a barei de instrumente scidCommunity. In functie de
-   starea hardware-ului extern arată diferite pictograme:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Aceasta este starea normală după pornirea programului și arată că nu
-   hardware-ul extern este activ în acest moment. Apăsarea butonului va
-   conectați hardware-ul configurat.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity a început comunicarea cu hardware-ul extern,
-   inițializarea este în curs. În funcție de driver și hardware
-   conectat, poate dura câteva secunde pentru ca lucrurile să se rezolve.
-   </li>
-   <li><button tb_eng_error>
-   În timpul comunicării cu hardware-ul extern o eroare
-   a avut loc. Sursele obișnuite de probleme sunt de ex. alt program
-   accesând hardware-ul extern, hardware-ul nu este conectat
-   PC-ul sau pur și simplu nu este pornit. În cazuri rare, un extern
-   hardware-ul se poate comporta, de asemenea, neașteptat. Încercarea de a vă conecta din nou s-ar putea
-   remediați problema deoarece hardware-ul este de obicei resetat la deconectare.
-   De asemenea, deconectarea și/sau oprirea dispozitivului este o opțiune
-   acest caz. Apăsarea butonului va încerca din nou să conectați
-   hardware configurat.
-   </li>
-   <li><button tb_eng_ok>
-   Comunicarea este stabilită, dispozitivul este gata și poate fi
-   folosit pentru introducerea mutarii. Apăsarea butonului va deconecta
-   hardware extern.
-   </li>
-   <li><button tb_eng_dgt>
-   În cazul în care o tablă electronică de șah DGT este conectată și gata, aceasta
-   apare butonul. Apăsarea butonului va deconecta
-   hardware extern.
-   </li>
-   <li><button tb_eng_query>
-   Dialogul <a HardwareConfig</a> este deschis. Finalizați configurația
-   înainte de a conecta hardware-ul.
-   </li>
-   </ul>
-
-  <p><footer>(Actualizat: scidCommunity, aprilie 2026)</footer></p>
-}
-
-
-set helpTitle(L,InputEngine) "Intrare consola driverului motorului"
-set helpText(L,InputEngine) {<h1>Intrare consola driverului motorului</h1>
-   <p>
-   În partea de sus a acestei ferestre, apare o consolă care monitorizează
-   comunicarea între scidCommunity și motorul șoferului. De obicei, asta este
-   nu prezintă interes pentru utilizator, dar poate oferi indicii utile în
-   caz de defecțiune. Toate comenzile trimise de scidCommunity sunt predate de un
-   săgeată la dreapta, toate răspunsurile preluate din motorul șoferului de
-   o săgeată la stânga.  Sub consolă, invocarea efectivă a
-   șoferul de către scidCommunity apare pentru informații.
-   </p>
-   <p>
-   <term>Mișcări trimise pentru</term> permite limitarea mișcărilor trimise de către
-   hardware extern. Pentru intrarea jocului, placa ar trebui să trimită
-   mișcările pentru ambele părți. Pentru a juca efectiv un joc, totuși,
-   mișcările făcute de adversar ar trebui ignorate, așa cum ar face scidCommunity
-   altfel notificați-i ca „mișcări ilegale”.
-   </p>
-   <p>
-   Tabloul mic din dreapta arată poziția curentă.
-   </p>
-   <p>
-   Dacă se face o mișcare, în zona dintre butoane și mic
-   îmbarca mutarea efectuată (<term>zona de mutare</term>) pe exterior
-   tabla este prezentată în notație algebrică lungă de figurine. Mișcări valide
-   apar pe a <green>verde</green> fundal în timp ce mișcările ilegale
-   apar pe a <red>roşu</red> fundal. În plus, mișcări ilegale
-   sunt anunțate de sunetul de alertă, dacă scidCommunity are sunetul activat.
-   În funcție de setări, mișcările sunt anunțate suplimentar.
-   </p>
-   <p>
-   The <term>Info</term> butonul atrage informații de la șofer
-   motor. Extinderea acestor informații depinde de motor, dar
-   ar trebui să ofere de obicei cât este disponibil despre exterior
-   hardware și driverul în sine. În plus, driverul extern
-   va returna pozitia curenta pe placa externa ca <term>BALTĂ</term> care
-   este apoi comparată cu reprezentarea internă a scidCommunity. Discrepanțe
-   apare în consolă și emite o alertă.
-   </p>
-   <p>
-   În cazul în care scidCommunity și placa externă s-au desincronizat,
-   <term>Sincroniza</term> butonul poate fi folosit. Se instalează un nou joc
-   iar poziția de pornire este setată la poziția de pe exterior
-   bord.  </p>
-   <p>
-   The <term>Aproape</term> butonul deconectează în cele din urmă cel extern
-   hardware și închide consola.
-   </p>
-
-   <h2>Caracteristici speciale</h2>
-   <p>
-   Următoarele caracteristici depind de motorul driverului și de hardware
-   care este folosit. Descrierea lor se bazează pe funcțiile disponibile
-   cu <url http://www.dgt-projects.com>Șah electronic DGT
-   bord</url> și specificate în
-   <url http://dgtdrv.sourceforge.net>Protocolul motorului de intrare</url>
-   descriere. Unele dintre aceste funcții se bazează însă pe faptul că
-   hardware-ul este capabil să recunoască piesele de pe placă și lor
-   plasamentul curent.
-   </p>
-
-   <h3>Configurarea poziției</h3>
-   <p>
-   Modul de configurare a poziției este invocat prin eliminarea ambilor regi din
-   bord. În acest mod, <term>zona de mutare</term> este colorat în galben
-   şi arată Regele Alb şi sfoara <b>Înființat</b>.
-   </p>
-   <p>
-   În modul de configurare, orice poziție validă poate fi configurată pe exterior
-   board, cu toate acestea, reprezentarea internă a scidCommunity nu este actualizată până la
-   terminat.
-   </p>
-   <p>
-   Pentru a încheia modul de configurare, ambii regi sunt restabiliți pe tablă. Notă,
-   că regele laturii de mutat este dat înapoi <b>dura</b>, adică
-   dacă albul ar trebui să fie în mișcare mai întâi retrageți regele negru, atunci
-   regele alb. Acum, cel <term>zona de mutare</term> arată negrul
-   Regina și sfoara <b>Bine</b>.
-   </p>
-
-   <h3>Încheiați un joc</h3>
-   <p>
-   În intrarea în joc sau în jocul, se poate încheia jocul curent prin setare
-   ambii regi în pătratele centrale ale tablei. Rezultatul este
-   dat după cum urmează:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Câștig alb): Setați ambii regi în pătrate
-      e4 și d5 în orice ordine, adică. la pătratele centrale albe.
-      Zona de mutare este colorată în alb, arătând regele alb și
-      rezultatul.
-      </li>
-      <li><term>0-1</term> (Câștig negru): Așezați ambii regi în pătrate
-      e5 și d4 în orice ordine, adică. la pătratele centrale negre.
-      Zona de mutare este colorată în gri, arătând regele negru și
-      rezultatul.
-      </li>
-      <li><term>1/2-1/2</term> (Remiză): Pune un rege pe un alb și unul
-      pe un pătrat central negru în orice ordine.
-      Zona de mutare este colorată în alb și negru, arătând rezultatul.
-      </li>
-   </ul>
-   <p>
-   În ambele cazuri, cel <term>Salvează/Adaugă joc</term> apare dialogul
-   pentru a permite completarea etichetelor de joc și pentru a stoca jocul în
-   baza de date curenta.
-   </p>
-
-   <h3>Începeți un joc nou</h3>
-   <p>
-   Un joc nou poate fi urmărit prin intrarea în modul de configurare (adică eliminând ambele
-   regi) și stabilirea poziției de start. Pentru a notifica, că scidCommunity are
-   a recunoscut chemarea pentru un nou joc <term>zona de mutare</term> este
-   colorate în albastru arătând regele alb și sfoara
-   <term>Bine</term>.
-   </p>
-
-
-  <p><footer>(Actualizat: scidCommunity, aprilie 2026)</footer></p>
-
-}
 
 
 set helpTitle(L,Metadata) "Metadatele Dublin Core"

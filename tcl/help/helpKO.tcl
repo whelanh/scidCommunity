@@ -115,8 +115,6 @@ set helpText(k,Index) {<h1>scid커뮤니티 도움말 항목 색인</h1>
   <li><a Sorting>데이터베이스 정렬</a></li>
   <li><a Switcher>데이터베이스 전환기</a> 창</li>
   <li><a Maintenance Twins>트윈 게임 삭제</a></li>
-  <li><a HardwareConfig>DGT 전자체스보드</a></li>
-  <li><a InputEngine>DGT 사용법</a></li>
   <li><a Metadata>더블린 코어 메타데이터</a></li>
   </ul>
   
@@ -131,7 +129,7 @@ set helpText(k,Index) {<h1>scid커뮤니티 도움말 항목 색인</h1>
   <li><a Moves>체스 입력</a></li>
   <li><a EPD>EPD 파일</a></li>
   <li><a Export>게임을 텍스트 파일로 내보내기</a></li>
-  <li><a HardwareConfig>외부 하드웨어(Novag, DGT...)</a></li>
+  <li><a Eboards>외부 하드웨어 (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -164,7 +162,6 @@ set helpText(k,Index) {<h1>scid커뮤니티 도움말 항목 색인</h1>
   <li><a Searches Header>헤더 검색</a></li>
   <li><a Menus Help>도움말 메뉴</a></li>
   <li><a Hints>힌트</a></li>
-  <li><a HardwareConfig>하드웨어 사용(Novag, DGT)</a></li>
   </ul>
   
   <h3>나</h3>
@@ -173,7 +170,6 @@ set helpText(k,Index) {<h1>scid커뮤니티 도움말 항목 색인</h1>
   <li><a ImportChessCom>Chess.com 게임 가져오기</a></li>
   <li><a ImportLichess>리체스 게임 수입</a></li>
   <li><a Moves Informant>정보원 기호</a></li>
-  <li><a InputEngine>입력 엔진 드라이버</a></li>
   </ul>
   
   
@@ -202,8 +198,6 @@ set helpText(k,Index) {<h1>scid커뮤니티 도움말 항목 색인</h1>
   <li><a Maintenance Spellcheck>이름, 철자 검사</a></li>
   <li><a NAGs>NAG 주석 값</a></li>
   <li><a Annotating Null>무효 이동</a></li>
-  <li><a HardwareConfig>Novag 황수정 전자 체스 보드</a></li>
-  <li><a Novag>Novag 시트린 사용법</a></li>
   </ul>
   
   <h3>오</h3>
@@ -758,14 +752,8 @@ set helpText(k,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4807,308 +4795,8 @@ set helpText(k,BookTuning) {<h1>북 튜닝</h1>
 }
 
 
-set helpTitle(k,Novag) "Novag Citrine 체스 보드 연결"
-set helpText(k,Novag) {<h1>Novag Citrine 체스보드 연결</h1>
-   <p>
-   Novag Citrine은 인터페이스가 가능한 목재 체스판입니다.
-   직렬 연결을 통해 PC에서. scidCommunity와 함께 사용할 수 있습니다.
-   게임에 참가하거나, 컴퓨터 상대와 대결하거나 FICS에서 플레이하려면
-   "자연스러운" 체스 인터페이스를 제공합니다.
-   </p>
-   <p>
-   <b>참고</b>: 보드를 사용하기 전에 사용할 포트를 <a
-   HardwareConfig> 구성해야 합니다.</a>
-   </p>
-   <p>
-   적절한 포트가 설정되면 도구/하드웨어 연결/을 선택합니다.
-   Novag Citrine을 연결하여 보드를 연결하거나
-   하드웨어 연결 버튼<button tb_eng_disconnected>. 이
-   버튼에는 <a HardwareStatus> 상태도 표시됩니다.
-   연결.</a>
-
-   ###--- 자세한 설명이 필요합니다 ---###
-   </p>
-  <p><footer>(업데이트: scidCommunity, 2026년 4월)</footer></p>
-}
 
 
-set helpTitle(k,HardwareConfig) "외부 하드웨어 연결"
-set helpText(k,HardwareConfig) {<h1>외부 하드웨어 연결</h1>
-  scidCommunity와 함께 플레이할 수 있는 하드웨어에는 두 가지 유형이 있습니다.
-  또는 입력 게임. <term>하드웨어</term> 목록에서 하나를 선택합니다.
-  당신이 사용하고 싶은 :
-  <ul>
-    <li><term>Novag Citrine</term>(및 호환 보드)은 다음을 사용합니다.
-    Novag용으로 특별히 개발된 내부 드라이버
-    황수정 보드, 그러나 이를 지원하는 다른 보드가 있을 수 있음
-    이 프로토콜.  이 드라이버는 동작 입력을 허용하지만 보드는
-    로직은 보드에 설정된 위치를 인식하지 못하거나
-    그런 조각들.
-    </li>
-    <li><term>입력 엔진</term> 드라이버는 무료이며,
-    scidCommunity와 같은 일부 GUI에 하드웨어를 연결하는 개방형 인터페이스입니다. 그것
-    체스 엔진의 일반적인 스타일을 모델로 했습니다. 는
-    프로토콜 사양과 이에 적합한 드라이버
-    DGT 전자 체스 보드는 <url
-    http://dgtdrv.sourceforge.net>dgtdrv 웹사이트</url>에서 찾을 수 있습니다.  에 따라
-    보드가 설정된 위치를 알 수 있는 하드웨어와
-    그들의 움직임에 따라 조각. 이것은 예를 들어입니다. DGT 보드의 경우.
-    </li>
-  </ul>
-  <p>
-  <b>참고</b> scidCommunity에는 기본적으로 입력 엔진이 포함되어 있지 않습니다. 입력
-  엔진은 다음과 함께 사용할 수 있는 독립적인 프로그램입니다.
-  다양한 GUI.
-  </p>
-  <p>
-  최소한 포트를 사용할 하드웨어를 선택한 후, 이 하드웨어는
-  에 연결되어 있으므로 지정해야 합니다. 운영 상황에 따라
-  이 포트를 사용하는 시스템과 보드는 다양합니다. 그러나 일반적으로
-  외부 하드웨어는 직렬, USB 또는 Bluetooth로 연결됩니다.
-  연결, 후자의 두 개는 직렬의 파생물입니다.
-  연결. 플랫폼의 일반적인 포트 이름에 따라
-  질문은 다음과 같습니다
-  </p>
-  <ul>
-    <li><term>Unix</term> (<term>Linux</term> 포함): 일반적으로 파일
-    <term>/dev</term> 디렉토리에 있는 것이 사용됩니다. 직렬 포트의 경우
-    첫 번째 직렬의 경우 일반적인 이름은 <term>/dev/ttyS0</term>입니다.
-    두 번째 포트는 <term>/dev/ttyS1</term>입니다. 에 대한
-    직렬 USB 장치 일반 이름에는 <term>/dev/ttyUSB0</term>이 포함됩니다.
-    첫 번째의 경우 <term>/dev/ttyUSB1</term>, 두 번째의 경우 등입니다.
-    덜 일반적인 다른 이름은 <term>/dev/usb/tts/*</term> 또는
-    <term>/dev/usbdev*</term> (별표 *는 일부를 나타냄)
-    추가 이름). BlueTooth 장치는 일반적으로 다음과 같이 표시됩니다.
-    첫 번째는 <term>/dev/rfcomm0</term>, <term>/dev/rfcomm1</term>
-    두 번째 등등.
-    </li>
-    <li><term>맥OS</term>:
-    ###--- Mac OS X에서의 이름 지정에 대한 세부 정보 필요 ---###
-    </li>
-    <li><term>Windows</term>는 일반적인 DOS 규칙을 따릅니다.
-    직렬 포트에는 <term>COM1:</term> 라벨이 붙어 있습니다.
-    <term>COM2:</term> 등등. 이 이름은 다음에도 적용됩니다.
-    변환기이지만 때로는 4 이상의 숫자를 얻는 경우도 있습니다.
-    </li>
-    <li><term>표시 버튼</term>은 다음과 같은 경우 도구 모음에서 <a
-    HardwareStatus>하드웨어 연결 버튼</a>을 활성화합니다.
-    확인했습니다. 선택을 취소하면 공간을 절약하기 위해 버튼이 표시되지 않습니다.
-    버튼을 제거하려면 scidCommunity를 다시 시작해야 합니다.
-    </li>
-  </ul>
-  <p>
-  <b>참고</b>: 보드가 USB를 통해 직렬 또는
-  BlueTooth-직렬 변환기, 이러한 어댑터는 일반적으로
-  위의 계획도 마찬가지입니다.
-  </p>
-  <p>
-  입력 엔진 호환 드라이버를 사용해야 하는 경우 다음을 수행하십시오.
-  필드를 채워야 합니다(Novag 드라이버의 경우
-  비활성화됨):
-  </p>
-  <ul>
-     <li><term>엔진 명령</term>: 프로그램 이름
-     드라이버 엔진으로 사용됩니다. 정규화된 이름은 다음과 같을 수 있습니다.
-     <a Engine>체스 엔진</a> 구성과 같이 필요합니다. (예: Linux의 DGT 드라이버 엔진
-     시스템은 일반적으로 <term>dgtdrv2.i686</term>이라고 합니다.)
-     </li>
-     <li><term>엔진 매개변수</term>: 이 필드에 제공되는 텍스트
-     드라이버 엔진에 매개변수로 전달됩니다. 가치
-     여기에 필요한 것은 드라이버에 따라 다르며 해당 항목에 제공되어야 합니다.
-     문서. (예: DGT 드라이버 엔진에는 두 글자가 필요합니다.
-     보드 방향과 이동을 지정하는 코드
-     GUI로 보내집니다. 첫 번째 문자는 <term>l</term> 또는
-     <term>r</term> 백이 왼쪽에 앉아 있는 시계에 따라 또는
-     네, 두 번째 문자는 <term>a</term>, <term>b</term> 또는
-     <term>w</term> 모두, 검정색만 또는 흰색만 있는지 여부에 따라 다름
-     움직임을 보내야합니다.)
-     </li>
-  </ul>
-  <p>
-  <term>OK</term>를 누르면 scidCommunity의 구성에 설정이 저장됩니다.
-  선택한 드라이버를 즉시 시작합니다.
-  </p>
-  <p>
-  외부 보드의 상태는 <a
-  HardwareStatus>하드웨어 상태</a> 버튼을 통해 모니터링할 수 있습니다. 이 버튼은 또한
-  없이 이미 구성된 하드웨어를 즉시 연결하는 데 사용됩니다.
-  <term>Configuration</term> 대화상자를 호출합니다.
-  </p>
-
-
-  <p><footer>(업데이트: scidCommunity, 2026년 4월)</footer></p>
-}
-
-
-set helpTitle(k,HardwareStatus) "외부 하드웨어 상태"
-set helpText(k,HardwareStatus) {<h1>외부 하드웨어 상태</h1>
-   <p>
-   이 버튼은 scidCommunity 도구 모음 오른쪽에 있습니다. 에 따라
-   외부 하드웨어의 상태에 따라 다른 아이콘이 표시됩니다.
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   이는 프로그램 시작 후 정상적인 상태이며, 프로그램이 실행되지 않음을 나타냅니다.
-   현재 외부 하드웨어가 활성화되어 있습니다. 버튼을 누르면
-   구성된 하드웨어를 연결합니다.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity가 외부 하드웨어와의 통신을 시작했습니다.
-   초기화가 진행 중입니다. 드라이버 및 하드웨어에 따라 다름
-   연결되어 있으면 문제가 해결되는 데 몇 초 정도 걸릴 수 있습니다.
-   </li>
-   <li><button tb_eng_error>
-   외부 하드웨어와 통신하는 동안 일부 오류가 발생했습니다.
-   발생했습니다. 일반적인 문제 원인은 다음과 같습니다. 다른 프로그램
-   외부 하드웨어에 액세스하면 하드웨어가 연결되어 있지 않습니다.
-   PC가 켜져 있지 않거나 단순히 켜져 있지 않습니다. 드문 경우지만 외부
-   하드웨어가 예기치 않게 동작할 수도 있습니다. 다시 연결을 시도하면
-   일반적으로 연결을 끊으면 하드웨어가 재설정되므로 문제를 해결하십시오.
-   또한 장치의 플러그를 뽑거나 끄는 것도 옵션입니다.
-   이 경우. 버튼을 누르면 다시 연결이 시도됩니다.
-   구성된 하드웨어.
-   </li>
-   <li><button tb_eng_ok>
-   통신이 설정되고 장치가 준비되었으며 다음을 수행할 수 있습니다.
-   이동 입력에 사용됩니다. 버튼을 누르면 연결이 끊어집니다
-   외부 하드웨어.
-   </li>
-   <li><button tb_eng_dgt>
-   DGT 전자체스보드가 연결되어 준비된 경우
-   버튼이 나타납니다. 버튼을 누르면 연결이 끊어집니다
-   외부 하드웨어.
-   </li>
-   <li><button tb_eng_query>
-   <a HardwareConfig</a> 대화 상자가 열려 있습니다. 구성 완료
-   하드웨어를 연결하기 전에.
-   </li>
-   </ul>
-
-  <p><footer>(업데이트: scidCommunity, 2026년 4월)</footer></p>
-}
-
-
-set helpTitle(k,InputEngine) "입력 엔진 드라이버 콘솔"
-set helpText(k,InputEngine) {<h1>입력 엔진 드라이버 콘솔</h1>
-   <p>
-   이 창 위에는 다음을 모니터링하는 콘솔이 표시됩니다.
-   scidCommunity와 드라이버 엔진 간의 통신. 일반적으로 이것은
-   사용자에게는 별 관심이 없지만 다음 단계에서 유용한 힌트를 제공할 수 있습니다.
-   오작동의 경우. scidCommunity가 보낸 모든 명령 앞에는
-   오른쪽 화살표, 드라이버 엔진에서 검색된 모든 답변
-   왼쪽 화살표.  콘솔 아래에서 실제 호출은
-   scidCommunity의 드라이버가 정보를 위해 표시됩니다.
-   </p>
-   <p>
-   <term>이동 전송 대상</term> 전송된 이동을 제한할 수 있습니다.
-   외부 하드웨어. 게임 입력을 위해 보드는 물론 다음을 보내야 합니다.
-   양측의 움직임. 하지만 실제 게임을 하기 위해서는
-   scidCommunity처럼 상대방의 움직임은 무시되어야 합니다.
-   그렇지 않으면 "불법적인 움직임"으로 통지하십시오.
-   </p>
-   <p>
-   오른쪽의 작은 판에는 현재 위치가 표시됩니다.
-   </p>
-   <p>
-   이동이 이루어지면 버튼과 작은 버튼 사이의 영역에
-   수행 된 이동에 탑승하십시오 (<term>지역을 이동하다</term>) 외부에서
-   보드는 작은 입상 긴 대수 표기법으로 표시됩니다. 유효한 움직임
-   에 나타나다 <green>녹색</green> 불법 이동하는 동안 배경
-   에 나타나다 <red>빨간색</red> 배경. 게다가 불법이동까지
-   scidCommunity에 사운드가 활성화된 경우 경고음으로 알립니다.
-   설정에 따라 동작이 추가로 안내됩니다.
-   </p>
-   <p>
-   그만큼 <term>정보</term> 버튼은 운전자로부터 정보를 불러옵니다
-   엔진. 이 정보의 범위는 엔진에 따라 다르지만
-   일반적으로 외부에 대해 가능한 한 많은 정보를 제공해야 합니다.
-   하드웨어와 드라이버 자체. 또한 외부 드라이버
-   외부 보드의 현재 위치를 다음과 같이 반환합니다. <term>펜</term> 어느
-   그런 다음 scidCommunity의 내부 표현과 비교됩니다. 불일치
-   콘솔에 표시되어 경고를 발행합니다.
-   </p>
-   <p>
-   scidCommunity와 외부 보드가 동기화되지 않은 경우
-   <term>동기화</term> 버튼을 사용할 수 있습니다. 새로운 게임이 설정되었습니다
-   시작 위치는 외부 위치로 설정됩니다.
-   보드.  </p>
-   <p>
-   그만큼 <term>닫다</term> 버튼을 누르면 마침내 외부 연결이 끊어집니다.
-   하드웨어를 종료하고 콘솔을 닫습니다.
-   </p>
-
-   <h2>특별한 기능</h2>
-   <p>
-   다음 기능은 드라이버 엔진 및 하드웨어에 따라 다릅니다.
-   사용되는 것입니다. 해당 설명은 사용 가능한 기능을 기반으로 합니다.
-   와 함께 <url http://www.dgt-projects.com>DGT 전자 체스
-   보드</url> 그리고
-   <url http://dgtdrv.sourceforge.net>입력 엔진 프로토콜</url>
-   설명. 그러나 이러한 기능 중 일부는 다음 사실에 의존합니다.
-   하드웨어는 보드의 조각과 그 조각을 인식할 수 있습니다.
-   현재 배치.
-   </p>
-
-   <h3>위치 설정</h3>
-   <p>
-   위치 설정 모드는 두 킹을 모두 제거하여 호출됩니다.
-   보드. 이 모드에서는 <term>지역을 이동하다</term> 노란색으로 표시되어 있어요
-   백왕과 현을 보여주네요 <b>설정</b>.
-   </p>
-   <p>
-   설정 모드에서는 외부에서 유효한 위치를 설정할 수 있습니다.
-   그러나 scidCommunity의 내부 표현은 업데이트될 때까지 업데이트되지 않습니다.
-   끝났다.
-   </p>
-   <p>
-   설정 모드를 종료하려면 두 킹이 모두 보드에 다시 설정됩니다. 참고,
-   움직이는 쪽의 왕이 물러난다는 것 <b>마지막</b>, 즉
-   백이 움직이면 먼저 흑왕을 물러나게 한 다음
-   백왕자. 이제, <term>지역을 이동하다</term> 검은색을 보여줍니다
-   여왕과 끈 <b>좋아요</b>.
-   </p>
-
-   <h3>게임 종료</h3>
-   <p>
-   게임 입력이나 게임 플레이 중 설정을 통해 현재 게임을 종료할 수 있습니다.
-   두 왕을 모두 보드의 중앙 사각형에 놓습니다. 결과는
-   다음과 같이 주어진다:
-   </p>
-   <ul>
-      <li><term>1-0</term> (백색 승리): 두 왕을 모두 정사각형으로 설정합니다.
-      e4와 d5를 어떤 순서로든 상관없습니다. 흰색 중앙 사각형에.
-      이동 영역은 흰색으로 표시되어 흰색 킹과
-      결과.
-      </li>
-      <li><term>0-1</term> (검은 승리): 두 왕을 모두 정사각형으로 설정합니다.
-      e5와 d4를 순서에 상관없이 사용하세요. 검은 중앙 사각형에.
-      이동 영역은 회색으로 표시되어 검은색 왕과
-      결과.
-      </li>
-      <li><term>1/2-1/2</term> (무승부) : 흰색에 킹 1개 세트, 1개
-      순서에 관계없이 검은색 중앙 사각형에 표시됩니다.
-      이동 영역은 흑백으로 표시되어 결과를 보여줍니다.
-      </li>
-   </ul>
-   <p>
-   두 경우 모두 <term>게임 저장/추가</term> 대화가 나타난다
-   게임 태그를 채우고 게임을
-   현재 데이터베이스.
-   </p>
-
-   <h3>새 게임을 시작하세요</h3>
-   <p>
-   설정 모드로 들어가 새 게임을 시작할 수 있습니다(예: 두 게임 모두 제거).
-   킹) 및 시작 위치를 설정합니다. 이를 알리기 위해 scidCommunity에는
-   새로운 게임에 대한 요구를 인식하고 <term>지역을 이동하다</term> 이다
-   흰색 왕과 끈을 나타내는 파란색으로 표시
-   <term>좋아요</term>.
-   </p>
-
-
-  <p><footer>(업데이트됨: scidCommunity, 2026년 4월)</footer></p>
-
-}
 
 
 set helpTitle(k,Metadata) "더블린 코어 메타데이터"

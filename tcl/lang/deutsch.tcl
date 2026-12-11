@@ -248,9 +248,6 @@ menuText D ToolsCtgConvert "CTG in OBR konvertieren..." 0 {Konvertieren Sie ein 
 menuText D ToolsRapidAnnotate "Kommentieren Sie aus dem Score-Diagramm" 0 {Schreiben Sie die Bewertungen und Anmerkungen des Engine-Score-Diagramms in das aktuelle Spiel (Strg+Umschalt+A).}
 menuText D ToolsDownloadTWIC "Laden Sie TWIC-Spiele herunter" 0 {Laden Sie die neuesten The Week In Chess (TWIC)-Spiele herunter}
 menuText D ToolsConnectHardware "Hardware verbinden" 0 {Externe Hardware mit Scid verbinden}
-menuText D ToolsConnectHardwareConfigure "Konfigurieren..." 0 {Hardware und Verbindung konfigurieren}
-menuText D ToolsConnectHardwareNovagCitrineConnect "Novag Citrine verbinden" 0 {Novag Citrine mit Scid verbinden}
-menuText D ToolsConnectHardwareInputEngineConnect "Input Engine verbinden" 0 {Input Engine (z.B. DGT Brett) mit Scid verbinden}
 
 menuText D ToolsPInfo "Spielerinformation"  0 \
   {Spielerinformation öffnen/schließen}
@@ -2445,23 +2442,9 @@ translate D CCDlgPassword   {Passwort:}
 translate D CCDlgShowPassword {Passwort anzeigen}
 
 # Connect Hardware dialogs
-translate D ExtHWConfigConnection {Hardware Konfigurieren}
-translate D ExtHWPort {Schnittstelle}
-translate D ExtHWEngineCmd {Engine Kommando}
-translate D ExtHWEngineParam {Engine Parameter}
-translate D ExtHWShowButton {Knopf in Werkzeugleiste anzeigen}
-translate D ExtHWHardware {Hardware}
-translate D ExtHWNovag {Novag Citrine}
-translate D ExtHWInputEngine {Input Engine}
-translate D ExtHWNoBoard {Kein Brett verbunden}
-translate D NovagReferee {Nur Züge aufzeichnen}
 
 # Input Engine dialogs
-translate D IEConsole {Input Engine Konsole}
-translate D IESending {Sende Züge für}
-translate D IESynchronise {Synchronisieren}
 translate D IERotate  {Brett drehen}
-translate D IEUnableToStart {Input Engine konnte nicht gestartet werden:}
 
 translate D Board {Brett}
 translate D showGameInfo {Partieinformation anzeigen}

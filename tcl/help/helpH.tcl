@@ -114,8 +114,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a Sorting> Adatbázis-rendezés </a> </li>
   <li><a Switcher> Adatbázis-váltó </a> ablak </li>
   <li><a Maintenance Twins> Ikerjátékok törlése </a> </li>
-  <li><a HardwareConfig>DGT elektronikus sakktábla </a> </li>
-  <li><a InputEngine>DGT használat </a> </li>
   <li><a Metadata>Dublin Core metaadatok </a> </li>
   </ul>
   
@@ -130,7 +128,7 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a Moves> Sakklépések bevitele </a> </li>
   <li><a EPD>EPD-fájlok </a></li>
   <li><a Export>Játékok exportálása szöveges fájlokba </a> </li>
-  <li><a HardwareConfig>Külső hardver (Novag, DGT...)</a></li>
+  <li><a Eboards>Külső hardver (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -163,7 +161,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a Searches Header>Fejléc-keresés </a></li>
   <li><a Menus Help>Súgó menü </a></li>
   <li><a Hints>Tippek </a> </li>
-  <li><a HardwareConfig>Hardver használatával (Novag, DGT)</a></li>
   </ul>
   
   <h3>I </h3>
@@ -172,7 +169,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a ImportChessCom> Chess.com játékok importálása </a> </li>
   <li><a ImportLichess> Lichess játékok importálása </a> </li>
   <li><a Moves Informant> Tájékoztató szimbólumok </a> </li>
-  <li><a InputEngine> Bemeneti motormeghajtók </a> </li>
   </ul>
   
   
@@ -201,8 +197,6 @@ set helpText(H,Index) {<h1>scidCommunity súgótéma index </h1>
   <li><a Maintenance Spellcheck>Nevek, helyesírás-ellenőrzés </a></li>
   <li><a NAGs>NAG annotáció értékei </a> </li>
   <li><a Annotating Null>Null mozdulatok </a> </li>
-  <li><a HardwareConfig>Novag Citrine elektronikus sakktábla </a> </li>
-  <li><a Novag>Novag Citrine használat </a> </li>
   </ul>
   
   <h3>O</h3>
@@ -757,14 +751,8 @@ set helpText(H,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4799,307 +4787,8 @@ set helpText(H,BookTuning) {<h1>Könyvhangolás </h1>
 }
 
 
-set helpTitle(H,Novag) "A Novag Citrine Chess tábla csatlakoztatása"
-set helpText(H,Novag) {<h1> A Novag Citrine Chess tábla csatlakoztatása </h1>
-   <p>
-   A Novag Citrine egy fából készült sakktábla, amely interfészekkel csatlakoztatható
-   PC-ről soros kapcsolaton keresztül. ScidCommunity-vel használható
-   belépni a játékokba, játszani számítógépes ellenféllel vagy FICS-en
-   "természetes" sakkfelületet kínál.
-   </p>
-   <p>
-   <b>Megjegyzés</b>: A kártya használata előtt <a
-   HardwareConfig> be kell állítani a használathoz szükséges portot.</a>
-   </p>
-   <p>
-   Miután beállította a megfelelő portot, válassza az Eszközök / Hardver csatlakoztatása / lehetőséget.
-   Csatlakoztassa a Novag Citrine-t a tábla csatlakoztatásához, vagy egyszerűen kattintson a
-   hardvercsatlakozó gomb <button tb_eng_disconnected>. Ezt
-   gomb a <a HardwareStatus> állapotát is mutatja
-   csatlakozás. </a>
-
-   ###--- Részletes leírás szükséges ---###
-   </p>
-  <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
-}
 
 
-set helpTitle(H,HardwareConfig) "Külső hardver csatlakoztatása"
-set helpText(H,HardwareConfig) {<h1>Külső hardver csatlakoztatása </h1>
-  Kétféle hardver használható a scidCommunity játékhoz
-  vagy bemeneti játékok. Válassza ki a <term>Hardver</term> listából a megfelelőt
-  használni szeretnéd:
-  <ul>
-    <li><term>Novag Citrine</term> (és a kompatibilis kártyák)
-    belső meghajtó, amelyet kifejezetten a Novag számára fejlesztettek ki
-    Citrine tábla, de létezhetnek más táblák is, amelyek támogatják
-    ezt a protokollt.  Ez a meghajtó lehetővé teszi, hogy lépjen be mozog, de a táblák
-    a logika nem ismeri fel a táblán felállított pozíciót, sem a
-    darabok, mint olyanok.
-    </li>
-    A <li><term> Bemeneti motor </term> meghajtók ingyenesek,
-    nyitott felület, amellyel bármilyen hardvert csatlakoztathat valamilyen grafikus felhasználói felülethez, például a scidCommunityhoz. Ez
-    a sakkmotor szokásos stílusát mintázták. A
-    a protokoll specifikációi, valamint a megfelelő illesztőprogram
-    a DGT elektronikus sakktáblái megtalálhatók a <url
-    http://dgtdrv.sourceforge.net>dgtdrv weboldalon </url>.  Attól függően
-    a hardver a tábla ismerheti a beállított pozíciókat és a
-    darabok mozdulatával. Ez pl. a DGT igazgatótanácsai esetében.
-    </li>
-  </ul>
-  <p>
-  <b>Megjegyzés</b> A scidCommunity alapértelmezés szerint nem tartalmaz bemeneti motort. Bemenet
-  A motorok független programok, amelyek használhatók a
-  különféle grafikus felhasználói felületek.
-  </p>
-  <p>
-  Miután kiválasztotta a hardvert, hogy legalább a portot használja, ez a hardver
-  csatlakoztatva van, meg kell adni. Működéstől függően
-  rendszer és a portot használó kártya eltérő. Általában azonban
-  a külső hardver soros, USB-n vagy Bluetooth-on keresztül csatlakozik
-  kapcsolat, ahol az utóbbi kettő csak a soros származéka
-  kapcsolatokat. A platformtól függően a bemeneti port szokásos nevei
-  kérdések a következők:
-  </p>
-  <ul>
-    <li><term>Unix</term> (beleértve a <term>Linuxot</term>): általában egy fájl
-    a <term>/dev</term> könyvtárban kerül felhasználásra. Soros portokhoz a
-    A közös elnevezés <term>/dev/ttyS0</term>, az első sorozatnál
-    port, <term>/dev/ttyS1</term>, a másodikhoz és így tovább. Mert
-    A soros USB-eszközök általános nevei: <term>/dev/ttyUSB0</term>
-    az első, <term>/dev/ttyUSB1</term> a második és így tovább.
-    Egyéb kevésbé gyakori nevek: <term>/dev/usb/tts/*</term> vagy
-    <term>/dev/usbdev*</term> (ahol a csillag * valamilyen
-    további név). A Bluetooth-eszközök általában úgy jelennek meg, mint
-    <term>/dev/rfcomm0</term> az első, <term>/dev/rfcomm1</term>
-    a másodikhoz és így tovább.
-    </li>
-    <li> <term> MacOS </term>:
-    ###--- részletek szükségesek a Mac OS X rendszeren való elnevezéshez ---###
-    </li>
-    <li><term> A Windows</term> a szokásos DOS-konvenciót követi, ahol
-    a soros portok a <term>COM1:</term> címkével vannak ellátva,
-    <term>COM2:</term> és így tovább. Ez az elnevezés arra is vonatkozik
-    konverterek, de néha 4-nél nagyobb számokat kapnak.
-    </li>
-    <li><term>Megjelenítés gomb </term> engedélyezi a <a
-    HardwareStatus>hardvercsatlakozó gombot </a> az eszköztáron, ha
-    ellenőrizve. Ha nincs bejelölve, a gomb nem jelenik meg, hogy helyet takarítson meg.
-    A gomb eltávolításával újra kell indítani a scidCommunity programot.
-    </li>
-  </ul>
-  <p>
-  <b> Megjegyzés </b>: ha egy kártya USB-n keresztül csatlakozik soros vagy
-  Bluetooth-soros konverter, ezek az adapterek általában megjelennek a
-  a fenti sémát is.
-  </p>
-  <p>
-  Ha Input Engine-kompatibilis illesztőprogramot kell használni, a következőket kell tenni
-  a mezőket ki kell tölteni (a Novag illesztőprogram esetében ezek
-  letiltott):
-  </p>
-  <ul>
-     <li><term>Engine parancs</term>: A program neve
-     vezetőmotorként használható. Teljesen minősített név lehet
-     szükséges, mint egy <a Engine>sakkmotor </a> konfigurációjában. (Pl. a DGT illesztőprogramja Linuxon
-     A rendszert általában <term>dgtdrv2.i686</term> hívják.)
-     </li>
-     <li><term> Motorparaméter </term>: Az ebben a mezőben megadott szöveg
-     paraméterként továbbítják a vezetőmotornak. Az értékek
-     Az itt megkövetelt érték a járművezetőtől függ, és meg kell adni
-     dokumentációt. (Például a DGT vezetőmotorjának két betűre van szüksége
-     kód, amely meghatározza a tábla tájolását és a szükséges lépéseket
-     el kell küldeni a GUI-ra. Az első betű lehet <term>l</term> vagy
-     <term>r</term> attól függően, hogy az óra fehérek balra áll, ill
-     jobbra, a második betű lehet <term>a</term>, <term>b</term> vagy
-     <term>w</term> attól függően, hogy minden, csak fekete vagy csak fehér
-     lépéseket kell küldeni.)
-     </li>
-  </ul>
-  <p>
-  A <term>OK</term> lenyomásával a beállítás a scidCommunity konfigurációjában tárolódik
-  és azonnal indítsa el a kiválasztott illesztőprogramot.
-  </p>
-  <p>
-  A külső kártya állapota a <a
-  HardwareStatus>Hardverállapot</a> gombbal követhető. Ez a gomb is lehet
-  a már konfigurált hardver azonnali csatlakoztatására szolgál anélkül
-  a <term>Configuration</term> párbeszédpanel meghívása.
-  </p>
-
-
-  <p> <footer> (Frissítve: scidCommunity, 2026. április) </footer> </p>
-}
-
-
-set helpTitle(H,HardwareStatus) "A külső hardver állapota"
-set helpText(H,HardwareStatus) {<h1>Külső hardver állapota </h1>
-   <p>
-   Ez a gomb a scidCommunity eszköztárának jobb oldalán található. Attól függően
-   a külső hardver állapota különböző ikonokat mutat:
-   </p>
-   <ul>
-   <li> <button tb_eng_disconnected>
-   Ez a normál állapot a program indítása után, és azt mutatja, hogy nem
-   külső hardver jelenleg aktív. A gomb megnyomásával
-   csatlakoztassa a beállított hardvert.
-   </li>
-   <li> <button tb_eng_connecting>
-   A scidCommunity megkezdte a kommunikációt a külső hardverrel,
-   inicializálása folyamatban van. Illesztőprogramtól és hardvertől függően
-   csatlakoztatva, eltarthat néhány másodpercig, amíg a dolgok rendeződnek.
-   </li>
-   <li> <button tb_eng_error>
-   A külső hardverrel való kommunikáció során hiba történt
-   történt. Szokásos problémaforrások pl. másik program
-   a külső hardver elérésekor a hardver nincs csatlakoztatva
-   a számítógép vagy egyszerűen nincs bekapcsolva. Ritka esetekben külső
-   a hardver is váratlanul viselkedhet. Lehetséges, hogy megpróbál újra csatlakozni
-   orvosolja a problémát, mivel a hardver általában a leválasztáskor visszaáll.
-   A készülék kihúzása és/vagy kikapcsolása is egy opció
-   ezt az esetet. A gomb megnyomása újra megpróbálja csatlakoztatni a készüléket
-   konfigurált hardver.
-   </li>
-   <li> <button tb_eng_ok>
-   A kommunikáció létrejött, a készülék készen áll és lehet
-   mozgatási bemenetre használják. A gomb megnyomásával megszakad a kapcsolat
-   külső hardver.
-   </li>
-   <li> <button tb_eng_dgt>
-   Abban az esetben, ha egy DGT elektronikus sakktábla csatlakoztatva van és készen áll, ez
-   gomb jelenik meg. A gomb megnyomásával megszakad a kapcsolat
-   külső hardver.
-   </li>
-   <li> <button tb_eng_query>
-   Megnyílik a <a HardwareConfig</a> párbeszédpanel. A konfiguráció befejezése
-   a hardver csatlakoztatása előtt.
-   </li>
-   </ul>
-
-  <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
-}
-
-
-set helpTitle(H,InputEngine) "Input Engine driver konzol"
-set helpText(H,InputEngine) {<h1> Bemeneti motor meghajtó konzol </h1>
-   <p>
-   Az ablak tetején megjelenik egy konzol, amely figyeli a
-   kommunikáció a scidCommunity és a vezetőmotor között. Általában ez
-   nem érdekli a felhasználót, de hasznos tanácsokat adhat
-   meghibásodás esetén. A scidCommunity által küldött összes parancs elé egy an
-   jobbra mutató nyíl, az összes választ a sofőr motorjából kérte le
-   egy nyíl balra.  A konzol alatt a tényleges meghívás
-   információért megjelenik a scidCommunity illesztőprogramja.
-   </p>
-   <p>
-   <term>Moves sent for </term> lehetővé teszi, hogy korlátozza az általa küldött mozgásokat
-   külső hardver. A játék beviteléhez a táblának természetesen el kell küldenie
-   a mozdulatok mindkét fél számára. Valójában egy játékhoz azonban a
-   az ellenfél lépéseit figyelmen kívül kell hagyni, ahogy a scidCommunity tenné
-   ellenkező esetben értesítse őket "illegális lépésként".
-   </p>
-   <p>
-   A jobb oldali kis tábla mutatja az aktuális pozíciót.
-   </p>
-   <p>
-   Ha mozgás történik, a gombok és a kicsi közötti területen
-   felszáll a végrehajtott mozgásra (<term>mozgatási terület</term>) a külsőre
-   tábla figurális hosszú algebrai jelöléssel látható. Érvényes lépések
-   <green>zöld</green> háttéren jelenik meg, miközben illegálisan mozog
-   <red>piros</red> háttéren jelenjen meg. Ráadásul illegális mozgások
-   figyelmeztető hang jelzi, ha a scidCommunity engedélyezte a hangot.
-   A beállításoktól függően a lépések kihirdetése is megtörténik.
-   </p>
-   <p>
-   A <term>Info</term> gomb információkat kér a vezetőtől
-   motor. Ezen információk terjedelme a motortól függ, de
-   általában annyit kell adnia, amennyi a külsőről elérhető
-   hardver és maga az illesztőprogram. Ezen kívül a külső meghajtó
-   visszaadja az aktuális pozíciót a külső kártyán mint <term>FEN</term>, amely
-   ezután összehasonlítjuk a scidCommunity belső reprezentációjával. Eltérések
-   megjelenik a konzolon, és riasztást ad ki.
-   </p>
-   <p>
-   Abban az esetben, ha a scidCommunity és a külső kártya nem szinkronizál, a
-   <term>Szinkronizálás </term> gomb használható. Új játék van beállítva
-   és a kiindulási helyzet a külső pozícióra van állítva
-   tábla.  </p>
-   <p>
-   A <term>Close</term> gomb végül leválasztja a külsőt
-   hardver, és bezárja a konzolt.
-   </p>
-
-   <h2> Különleges jellemzők </h2>
-   <p>
-   A következő funkciók a vezető motorjától és hardverétől függenek
-   hogy használják. Leírásuk az elérhető funkciókon alapul
-   a <url http://www.dgt-projects.com>DGT elektronikus sakkkal
-   Board</url> és a
-   <url http://dgtdrv.sourceforge.net> Bemeneti motorprotokoll </url>
-   leírást. E funkciók némelyike azonban azon a tényen alapul
-   a hardver képes felismerni a táblán lévő darabokat és azok
-   aktuális elhelyezés.
-   </p>
-
-   <h3> Pozíció beállítása </h3>
-   <p>
-   A pozíció beállítási módot úgy hívja meg, hogy mindkét királyt eltávolítja a
-   tábla. Ebben az üzemmódban a <term>mozgatási terület </term> sárga színű
-   és a fehér királyt és a karakterláncot <b> Setup</b> mutatja.
-   </p>
-   <p>
-   Setup módban bármilyen érvényes pozíció beállítható a külsőn
-   de a scidCommunity belső képviselete eddig nem frissül
-   kész.
-   </p>
-   <p>
-   A beállítási mód befejezéséhez mindkét királyt vissza kell tenni a táblára. Megjegyzés,
-   hogy a mozgó oldal királya hátra van <b>utolsó</b>, azaz
-   ha a fehérnek mozgásban kell lennie, először hátrálják a fekete királyt, akkor
-   a fehér király. Most a <term>mozgatási terület </term> a feketét mutatja
-   Királynő és a húr <b>OK</b>.
-   </p>
-
-   <h3> Fejezze be a játékot </h3>
-   <p>
-   A játék bemenetében vagy a játékmenetben beállítással befejezheti az aktuális játékot
-   mindkét királyt a tábla középső mezőire. Az eredmény az
-   az alábbiak szerint megadva:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Fehér győzelem): Állítsd mindkét királyt a négyzetekre
-      e4 és d5 tetszőleges sorrendben, pl. a fehér középső négyzetekre.
-      A mozgatási terület fehérre van festve, és a fehér király és a
-      az eredmény.
-      </li>
-      <li><term>0-1</term> (fekete győzelem): Állítsd mindkét királyt a négyzetekre
-      e5 és d4 tetszőleges sorrendben, pl. a fekete középső négyzetekre.
-      A mozgatási terület szürkére van festve, a fekete király és a
-      az eredmény.
-      </li>
-      <li><term>1/2-1/2</term> (Dorsolás): Tegyél egy királyt fehérre és egyet
-      fekete középső négyzeten tetszőleges sorrendben.
-      A mozgatási terület fekete-fehér színű, és az eredményt mutatja.
-      </li>
-   </ul>
-   <p>
-   Mindkét esetben megjelenik a <term>Játék mentése / hozzáadása </term> párbeszédpanel
-   hogy lehetővé tegye a játék címkéinek kitöltését és a játék tárolását a
-   aktuális adatbázis.
-   </p>
-
-   <h3> Új játék indítása </h3>
-   <p>
-   Egy új játékot meg lehet nézni a beállítási módba lépéssel (vagyis mindkettő eltávolításával
-   királyok) és a kiindulási helyzet felállítása. Értesítem, hogy a scidCommunity rendelkezik
-   felismerte az új játék felhívását, a <term>mozgatási terület </term>.
-   kék színű, amelyen a fehér király és a húr látható
-   <term> OK </term>.
-   </p>
-
-
-  <p><footer>(Frissítve: scidCommunity, 2026. április)</footer></p>
-}
 
 
 set helpTitle(H,Metadata) "Dublin Core metaadatok"

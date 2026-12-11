@@ -225,9 +225,6 @@ menuText W ToolsCtgConvert "Konvertera CTG till OBR..." 0 {Konvertera en ChessBa
 menuText W ToolsRapidAnnotate "Annotera från poängdiagram" 0 {Skriv in motorpoängdiagrammets utvärderingar och kommentarer i det aktuella spelet (Ctrl+Skift+A)}
 menuText W ToolsDownloadTWIC "Ladda ner TWIC-spel" 0 {Ladda ner de senaste spelen The Week In Chess (TWIC).}
 menuText W ToolsConnectHardware "Anslut Hårdvara" 0 {Anslut extern hårdvara}
-menuText W ToolsConnectHardwareConfigure  "Konfiguration" 0 {Konfiguration}
-menuText W ToolsConnectHardwareNovagCitrineConnect "Anslut Novag Citrine" 0 {Anslut Novag Citrine}
-menuText W ToolsConnectHardwareInputEngineConnect "Anslut Inmatningsschackmotor" 0 {Anslut Inmatningsschackmotor (t.ex. DGT)}
 
 menuText W ToolsPInfo "Spelarinformation"  0 \
   {Öppna/ uppdatera spelarinformation}
@@ -2401,23 +2398,9 @@ translate W CCDlgPassword   {Lösenord:}
 translate W CCDlgShowPassword {Visa lösenord}
 
 # Connect Hardware dialogs
-translate W ExtHWConfigConnection {Konfigurera extern hårdvara}
-translate W ExtHWPort {Port}
-translate W ExtHWEngineCmd {Schackmotorkommando}
-translate W ExtHWEngineParam {Schackmotorparameter}
-translate W ExtHWShowButton {Visa knapp}
-translate W ExtHWHardware {Hårdvara}
-translate W ExtHWNovag {Novag Citrine}
-translate W ExtHWInputEngine {Inmatningsschackmotor}
-translate W ExtHWNoBoard {Inget bräde}
-translate W NovagReferee {Nedteckna bara dragen}
 
 # Input Engine dialogs
-translate W IEConsole {Inmatningsschackmotorkonsol}
-translate W IESending {Drag skickade för}
-translate W IESynchronise {Synkronisera}
 translate W IERotate  {Rotera}
-translate W IEUnableToStart {Kunde inste starta Inmatningsschackmotor:}
 
 translate W Board {Bräde}
 translate W showGameInfo {Visa partiinformation}

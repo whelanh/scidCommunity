@@ -258,9 +258,6 @@ menuText L ToolsCtgConvert "Convertiți CTG în OBR..." 0 {Convertiți o carte C
 menuText L ToolsRapidAnnotate "Adnotă din graficul scorului" 0 {Scrieți evaluările și adnotările graficului scorului motorului în jocul curent (Ctrl+Shift+A)}
 menuText L ToolsDownloadTWIC "Descărcați jocurile TWIC" 0 {Descărcați cele mai recente jocuri The Week In Chess (TWIC).}
 menuText L ToolsConnectHardware "Conectați Hardware" 8 {Conectați hardware extern}
-menuText L ToolsConnectHardwareConfigure "Configurați..." 0 {Configurați hardware-ul extern și conexiunea}
-menuText L ToolsConnectHardwareNovagCitrineConnect "Conectați Novag Citrine" 8 {Conectați Novag Citrine cu Scid}
-menuText L ToolsConnectHardwareInputEngineConnect "Conectați motorul de intrare" 8 {Conectați motorul de intrare (de exemplu, placa DGT) cu Scid}
 
 menuText L ToolsPInfo "Informații despre jucător"  0 \
   {Deschide/actualizează fereastra Informații despre jucător}
@@ -2414,23 +2411,9 @@ translate L CCDlgPassword   {Parolă:}
 translate L CCDlgShowPassword {Afișați parola}
 
 # Connect Hardware dialogs
-translate L ExtHWConfigConnection {Configurați hardware extern}
-translate L ExtHWPort {Port}
-translate L ExtHWEngineCmd {Comanda motorului}
-translate L ExtHWEngineParam {Parametrul motorului}
-translate L ExtHWShowButton {Afișează butonul}
-translate L ExtHWHardware {Hardware}
-translate L ExtHWNovag {Citrin Novag}
-translate L ExtHWInputEngine {Motor de intrare}
-translate L ExtHWNoBoard {Fara tabla}
-translate L NovagReferee {Arbitru}
 
 # Input Engine dialogs
-translate L IEConsole {Consola motorului de intrare}
-translate L IESending {Mișcări trimise pentru}
-translate L IESynchronise {Sincroniza}
 translate L IERotate  {Roti}
-translate L IEUnableToStart {Imposibil de pornit Input Engine:}
 
 translate L Board {Bord}
 translate L showGameInfo {Afișează informații despre joc}

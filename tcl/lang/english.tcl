@@ -256,10 +256,7 @@ menuText E ToolsBookTuning "Book tuning" 0 {Book tuning}
 menuText E ToolsCtgConvert "Convert CTG to OBR..." 0 {Convert a ChessBase CTG book to an OpenBook Rich (.obr) book}
 menuText E ToolsRapidAnnotate "Annotate from score graph" 0 {Write the engine score graph's evaluations and annotations into the current game (Ctrl+Shift+A)}
 menuText E ToolsDownloadTWIC "Download TWIC Games" 0 {Download the latest The Week In Chess (TWIC) games}
-menuText E ToolsConnectHardware "Connect Hardware" 8 {Connect external hardware}
-menuText E ToolsConnectHardwareConfigure "Configure..." 0 {Configure external hardware and connection}
-menuText E ToolsConnectHardwareNovagCitrineConnect "Connect Novag Citrine" 8 {Connect Novag Citrine with Scid}
-menuText E ToolsConnectHardwareInputEngineConnect "Connect Input Engine" 8 {Connect Input Engine (e.g. DGT board) with Scid}
+menuText E ToolsConnectHardware "Connect Hardware..." 8 {How to connect an electronic chess board (e-board)}
 
 menuText E ToolsPInfo "Player Information"  0 \
   {Open/update the Player Information window}
@@ -2426,24 +2423,8 @@ translate E CCDlgLoginName  {Login Name:}
 translate E CCDlgPassword   {Password:}
 translate E CCDlgShowPassword {Show password}
 
-# Connect Hardware dialogs
-translate E ExtHWConfigConnection {Configure external hardware}
-translate E ExtHWPort {Port}
-translate E ExtHWEngineCmd {Engine command}
-translate E ExtHWEngineParam {Engine parameter}
-translate E ExtHWShowButton {Show button}
-translate E ExtHWHardware {Hardware}
-translate E ExtHWNovag {Novag Citrine}
-translate E ExtHWInputEngine {Input Engine}
-translate E ExtHWNoBoard {No board}
-translate E NovagReferee {Referee}
-
-# Input Engine dialogs
-translate E IEConsole {Input Engine Console}
-translate E IESending {Moves sent for}
-translate E IESynchronise {Synchronise}
+# Rotate the board (board context menu)
 translate E IERotate  {Rotate}
-translate E IEUnableToStart {Unable to start Input Engine:}
 
 translate E Board {Board}
 translate E showGameInfo {Show game info}

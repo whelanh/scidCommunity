@@ -114,8 +114,6 @@ set helpText(Z,Index) {<h1>scidMada ya Msaada wa Jamii</h1>
   <li><a Sorting>Upangaji wa hifadhidata</a></li>
   <li><a Switcher>Kibadilisha hifadhidata</a> dirisha</li>
   <li><a Maintenance Twins>Inafuta michezo pacha</a></li>
-  <li><a HardwareConfig>DGT Bodi ya Chess ya Kielektroniki</a></li>
-  <li><a InputEngine>Matumizi ya DGT</a></li>
   <li><a Metadata>Dublin Core Metadata</a></li>
   </ul>
   
@@ -130,7 +128,7 @@ set helpText(Z,Index) {<h1>scidMada ya Msaada wa Jamii</h1>
   <li><a Moves>Kuingia kwenye miondoko ya chess</a></li>
   <li><a EPD>Faili za EPD</a></li>
   <li><a Export>Inahamisha michezo kwa faili za maandishi</a></li>
-  <li><a HardwareConfig>Vifaa vya Nje (Novag, DGT...)</a></li>
+  <li><a Eboards>Vifaa vya Nje (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -163,7 +161,6 @@ set helpText(Z,Index) {<h1>scidMada ya Msaada wa Jamii</h1>
   <li><a Searches Header>Utafutaji wa vichwa</a></li>
   <li><a Menus Help>Menyu ya usaidizi</a></li>
   <li><a Hints>Vidokezo</a></li>
-  <li><a HardwareConfig>Kwa kutumia maunzi (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -172,7 +169,6 @@ set helpText(Z,Index) {<h1>scidMada ya Msaada wa Jamii</h1>
   <li><a ImportChessCom>Leta michezo ya Chess.com</a></li>
   <li><a ImportLichess>Ingiza michezo ya Lichess</a></li>
   <li><a Moves Informant>Alama za Taarifa</a></li>
-  <li><a InputEngine>Viendeshaji vya Injini za Kuingiza</a></li>
   </ul>
   
   
@@ -201,8 +197,6 @@ set helpText(Z,Index) {<h1>scidMada ya Msaada wa Jamii</h1>
   <li><a Maintenance Spellcheck>Majina, ukaguzi wa tahajia</a></li>
   <li><a NAGs>NAG thamani za ufafanuzi</a></li>
   <li><a Annotating Null>Hatua tupu</a></li>
-  <li><a HardwareConfig>Novag Citrine Electronic Chess Board</a></li>
-  <li><a Novag>Matumizi ya Novag Citrine</a></li>
   </ul>
   
   <h3>O</h3>
@@ -759,14 +753,8 @@ set helpText(Z,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4816,308 +4804,8 @@ set helpText(Z,BookTuning) {<h1>Urekebishaji wa kitabu</h1>
 }
 
 
-set helpTitle(Z,Novag) "Kuunganisha bodi ya Novag Citrine Chess"
-set helpText(Z,Novag) {<h1>Kuunganisha bodi ya Novag Citrine Chess</h1>
-   <p>
-   Novag Citrine ni bodi ya chess ya mbao ambayo inaweza kuunganishwa
-   kutoka kwa PC kwa njia ya uunganisho wa serial. Inaweza kutumika na scidCommunity
-   kuingiza michezo, kucheza dhidi ya mpinzani wa kompyuta au kwenye FICS
-   kutoa kiolesura cha "asili" chess.
-   </p>
-   <p>
-   <b>Kumbuka</b>: Kabla ya ubao kutumika, mtu anapaswa <a
-   HardwareConfig>kusanidi mlango wa kutumia.</a>
-   </p>
-   <p>
-   Mara tu bandari inayofaa imewekwa, chagua Zana / Unganisha Vifaa /
-   Unganisha Novag Citrine ili kuunganisha ubao, au ubofye tu
-   kifungo cha uunganisho wa maunzi <button tb_eng_disconnected>. Hii
-   kitufe pia kinaonyesha hali ya <a HardwareStatus> ya
-   muunganisho.</a>
-
-   ###--- Maelezo ya kina yanahitajika ---###
-   </p>
-  <p><footer>(Ilisasishwa: Jumuiya ya scid, Aprili 2026)</footer></p>
-}
 
 
-set helpTitle(Z,HardwareConfig) "Kuunganisha Vifaa vya Nje"
-set helpText(Z,HardwareConfig) {<h1>Kuunganisha Vifaa vya Nje</h1>
-  Kuna aina mbili za maunzi ambazo zinaweza kutumika na scidCommunity kucheza
-  au kuingiza michezo. Chagua kutoka kwa <term>Vifaa</term> orodhesha moja
-  ungependa kutumia:
-  <ul>
-    <li><term>Novag Citrine</term> (na bodi zinazolingana) tumia
-    dereva wa ndani ambayo ilitengenezwa mahsusi kwa Novag
-    Ubao wa Citrine, hata hivyo kunaweza kuwepo bodi nyingine zinazounga mkono
-    itifaki hii.  Dereva hii inaruhusu kuingia hatua, lakini bodi
-    mantiki haitambui nafasi iliyowekwa kwenye ubao wala
-    vipande kama hivyo.
-    </li>
-    <li><term>Injini ya Kuingiza</term> madereva wanakusudiwa kuwa huru,
-    interface wazi ili kuunganisha vifaa vyovyote kwa GUI fulani kama scidCommunity. Ni
-    imeundwa kwa mtindo wa kawaida wa injini ya chess. The
-    vipimo vya itifaki na vile vile dereva anayefaa
-    bodi za DGT Electronic Chess zinaweza kupatikana kwenye <url
-    http://dgtdrv.sourceforge.net>tovuti ya dgtdrv</url>.  Kutegemea
-    vifaa bodi inaweza kujua nafasi zilizowekwa na
-    vipande kwa hoja zao. Hii ni k.m. kesi kwa bodi za DGT.
-    </li>
-  </ul>
-  <p>
-  <b>Kumbuka</b> scidCommunity haijumuishi injini yoyote ya kuingiza kwa chaguo-msingi. Ingizo
-  injini zinakusudiwa kuwa programu huru zinazoweza kutumika na a
-  aina mbalimbali za GUI.
-  </p>
-  <p>
-  Baada ya kuchagua maunzi ya kutumia angalau bandari, maunzi haya
-  imeunganishwa, lazima ibainishwe. Kulingana na uendeshaji
-  mfumo na bodi ya kutumia bandari hii inatofautiana. Hata hivyo, kwa kawaida
-  maunzi ya nje yameunganishwa na serial, USB au BlueTooth
-  uhusiano, ambapo mbili za mwisho ni derivatives ya serial
-  miunganisho. Kulingana na jukwaa, majina ya kawaida ya bandari
-  swali ni:
-  </p>
-  <ul>
-    <li><term>Unix</term> (pamoja na. <term>Linux</term>): kawaida faili
-    katika <term>/dev</term> saraka inatumika. Kwa bandari za serial
-    majina ya kawaida ni <term>/dev/ttyS0</term>, kwa mfululizo wa kwanza
-    bandari, <term>/dev/ttyS1</term>, kwa pili na kadhalika. Kwa
-    serial USB vifaa majina ya kawaida ni pamoja na <term>/dev/ttyUSB0</term>
-    kwa kwanza, <term>/dev/ttyUSB1</term> kwa pili na kadhalika.
-    Majina mengine yasiyo ya kawaida ni <term>/dev/usb/tts/*</term> au
-    <term>/dev/usbdev*</term> (ambapo nyota * inasimama kwa baadhi
-    jina la ziada). Vifaa vya Bluetooth kwa kawaida huonekana kama
-    <term>/dev/rfcomm0</term> kwa kwanza, <term>/dev/rfcomm1</term>
-    kwa pili na kadhalika.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- maelezo ya kutaja kwenye Mac OS X yanahitajika ---###
-    </li>
-    <li><term>Windows</term> hufuata mkataba wa kawaida wa DOS, wapi
-    bandari za serial zimeandikwa <term>COM1:</term>,
-    <term>COM2:</term> na kadhalika. Jina hili pia linatumika kwa
-    waongofu, hata hivyo wakati mwingine hupata nambari zaidi ya 4.
-    </li>
-    <li><term>Onyesha kitufe</term> itawezesha <a
-    HardwareStatus>kitufe cha kuunganisha vifaa</a> kwenye upau wa vidhibiti kama
-    imeangaliwa. Ikiwa haijachaguliwa, kitufe hakitaonekana ili kuhifadhi nafasi.
-    Kuondolewa kwa kitufe kunahitaji kuanzisha upya scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Kumbuka</b>: ikiwa bodi imeunganishwa kwa njia ya USB kwa serial au
-  Kigeuzi cha Bluetooth hadi serial, adapta hizi kawaida huonekana kwenye faili ya
-  juu ya mpango pia.
-  </p>
-  <p>
-  Iwapo kiendeshi kinachooana cha Injini ya Kuingiza data kitatumika, zifuatazo
-  shamba zinahitaji kujazwa (kwa dereva wa Novag ni
-  walemavu):
-  </p>
-  <ul>
-     <li><term>Amri ya injini</term>: Jina la programu ambayo ni
-     kutumika kama injini ya dereva. Jina lililohitimu kikamilifu linaweza kuwa
-     inahitajika, kama katika usanidi wa a <a Engine>injini ya chess</a>. (Mfano injini ya kiendeshi ya DGT kwenye Linux
-     mfumo kawaida huitwa <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Kigezo cha injini</term>: Maandishi yaliyotolewa katika uwanja huu
-     inapitishwa kama vigezo kwa injini ya dereva. Maadili
-     inayohitajika hapa inategemea dereva na inapaswa kutolewa ndani yake
-     nyaraka. (K.m. injini ya kiendeshi cha DGT inahitaji herufi mbili
-     msimbo unaobainisha mwelekeo wa bodi na hatua zinazopaswa
-     tuma kwa GUI. Barua ya kwanza inaweza kuwa <term>l</term> au
-     <term>r</term> kulingana na saa kukaa kwa Wazungu kushoto au
-     sawa, barua ya pili inaweza kuwa <term>a</term>, <term>b</term> au
-     <term>w</term> kutegemea kama wote, tu nyeusi au nyeupe tu
-     hatua zinapaswa kutumwa.)
-     </li>
-  </ul>
-  <p>
-  Kupiga <term>Sawa</term> itahifadhi usanidi katika usanidi wa scidCommunity
-  na anza mara moja dereva aliyechaguliwa.
-  </p>
-  <p>
-  Hali ya bodi ya nje inaweza kufuatiliwa na <a
-  HardwareStatus>Hali ya vifaa</a> kitufe. Kitufe hiki kinaweza pia kuwa
-  kutumika kuunganisha maunzi ambayo tayari yamesanidiwa mara moja bila
-  wito wa <term>Usanidi</term> mazungumzo.
-  </p>
-
-
-  <p><footer>(Ilisasishwa: scidCommunity, Aprili 2026)</footer></p>
-
-}
-
-
-set helpTitle(Z,HardwareStatus) "Hali ya Vifaa vya Nje"
-set helpText(Z,HardwareStatus) {<h1>Hali ya Maunzi ya Nje</h1>
-   <p>
-   Kitufe hiki kiko upande wa kulia wa upau wa vidhibiti wa scidCommunity. Kutegemea
-   hali ya vifaa vya nje inaonyesha icons tofauti:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Hii ndio hali ya kawaida baada ya kuanza kwa programu na inaonyesha kuwa hapana
-   maunzi ya nje yanatumika kwa sasa. Kubonyeza kitufe mapenzi
-   unganisha vifaa vilivyosanidiwa.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity ilianza mawasiliano na vifaa vya nje,
-   uanzishaji unaendelea. Kulingana na dereva na vifaa
-   imeunganishwa, inaweza kuchukua sekunde kadhaa kwa mambo kutatuliwa.
-   </li>
-   <li><button tb_eng_error>
-   Wakati wa kuwasiliana na vifaa vya nje kuna hitilafu fulani
-   ilitokea. Vyanzo vya kawaida vya matatizo ni k.m. programu nyingine
-   kufikia vifaa vya nje, vifaa haviunganishwa
-   Kompyuta au haijawashwa. Katika matukio machache nje
-   vifaa vinaweza pia kufanya kazi bila kutarajiwa. Kujaribu kuunganisha tena kunaweza
-   ponya tatizo kwani maunzi kawaida huwekwa upya baada ya kukatwa.
-   Pia kuchomoa na/au kuzima kifaa ni chaguo katika
-   kesi hii. Kubonyeza kitufe kutajaribu tena kuunganisha
-   maunzi yaliyosanidiwa.
-   </li>
-   <li><button tb_eng_ok>
-   Mawasiliano imeanzishwa, kifaa kiko tayari na kinaweza kuwa
-   inatumika kwa uingizaji wa hoja. Kubonyeza kitufe kutaondoa
-   vifaa vya nje.
-   </li>
-   <li><button tb_eng_dgt>
-   Ikiwa bodi ya DGT ya Chess ya Elektroniki imeunganishwa na iko tayari, hii
-   kitufe kinaonekana. Kubonyeza kitufe kutaondoa
-   vifaa vya nje.
-   </li>
-   <li><button tb_eng_query>
-   Mazungumzo ya <a HardwareConfig</a> yamefunguliwa. Maliza usanidi
-   kabla ya kuunganisha vifaa.
-   </li>
-   </ul>
-
-  <p><footer>(Ilisasishwa: Jumuiya ya scid, Aprili 2026)</footer></p>
-}
-
-
-set helpTitle(Z,InputEngine) "Ingiza kiweko cha kiendeshi cha Injini"
-set helpText(Z,InputEngine) {<h1>Dashibodi ya kiendeshi cha Injini ya Kuingiza</h1>
-   <p>
-   Juu ya dirisha hili, koni inaonyesha ambayo inafuatilia
-   mawasiliano kati ya scidCommunity na injini ya dereva. Kwa kawaida, hii ni
-   isiyo na riba kwa mtumiaji, lakini inaweza kutoa vidokezo muhimu katika
-   kesi ya malfunction. Amri zote zinazotumwa na scidCommunity hutanguliwa na
-   kishale kulia, majibu yote yanatolewa kutoka kwa injini ya kiendeshi kwa
-   mshale upande wa kushoto.  Chini ya koni, ombi halisi la
-   dereva na scidCommunity hujitokeza kwa habari.
-   </p>
-   <p>
-   <term>Hatua zilizotumwa kwa</term> huruhusu kuweka kikomo cha hatua zinazotumwa na
-   vifaa vya nje. Kwa pembejeo ya mchezo bodi inapaswa kutuma bila shaka
-   hatua kwa pande zote mbili. Kwa kweli kucheza mchezo, hata hivyo
-   hatua zinazofanywa na mpinzani zinapaswa kupuuzwa, kama scidCommunity ingefanya
-   vinginevyo wajulishe kama "hatua zisizo halali".
-   </p>
-   <p>
-   Ubao mdogo upande wa kulia unaonyesha nafasi ya sasa.
-   </p>
-   <p>
-   Ikiwa hoja inafanywa, katika eneo kati ya vifungo na vidogo
-   ubao uhamishaji uliotekelezwa (<term>eneo la kusogeza</term>) kwa nje
-   ubao unaonyeshwa kwenye nukuu ndefu ya aljebra ya kielelezo. Hatua halali
-   onekana kwenye mandharinyuma ya <green>kijani</green> huku mienendo isiyo halali
-   onyesha kwenye mandharinyuma <red>nyekundu</red>. Zaidi ya hayo, hatua zisizo halali
-   hutangazwa na sauti ya tahadhari, ikiwa scidCommunity imewasha sauti.
-   Kulingana na mipangilio, hatua zinatangazwa zaidi.
-   </p>
-   <p>
-   Kitufe cha <term>Info</term> huita taarifa kutoka kwa dereva
-   injini. Upanuzi wa habari hii inategemea injini, lakini
-   kwa kawaida inapaswa kutoa kiasi kinachopatikana kuhusu cha nje
-   vifaa na dereva yenyewe. Zaidi ya hayo, dereva wa nje
-   itarudisha nafasi ya sasa kwenye ubao wa nje kama <term>FEN</term> ambayo
-   basi inalinganishwa na uwakilishi wa ndani wa scidCommunity. Tofauti
-   onekana kwenye kiweko na toa arifa.
-   </p>
-   <p>
-   Iwapo scidCommunity na bodi ya nje zitatoka katika kusawazisha, the
-   Kitufe cha <term>Synchronise</term> kinaweza kutumika. Mchezo mpya umeanzishwa
-   na nafasi ya kuanza imewekwa kwenye nafasi ya nje
-   bodi.  </p>
-   <p>
-   Kitufe cha <term>Funga</term> hatimaye hutenganisha cha nje
-   vifaa na kufunga console.
-   </p>
-
-   <h2>Sifa Maalum</h2>
-   <p>
-   Vipengele vifuatavyo hutegemea injini ya dereva na vifaa
-   hiyo inatumika. Maelezo yao yanatokana na kazi zinazopatikana
-   na <url http://www.dgt-projects.com>DGT Electronic Chess
-   Bodi</url> na imebainishwa katika
-   <url http://dgtdrv.sourceforge.net>Itifaki ya Injini ya Kuingiza Data</url>
-   maelezo. Baadhi ya kazi hizi hata hivyo zinategemea ukweli kwamba
-   vifaa vina uwezo wa kutambua vipande kwenye ubao na wao
-   uwekaji wa sasa.
-   </p>
-
-   <h3>Mpangilio wa nafasi</h3>
-   <p>
-   Hali ya usanidi wa nafasi inaombwa kwa kuondoa wafalme wote wawili kutoka kwa
-   bodi. Katika hali hii <term> eneo la kusogea</term> lina rangi ya manjano
-   na inaonyesha mfalme Mweupe na kamba <b>Setup</b>.
-   </p>
-   <p>
-   Katika hali ya usanidi nafasi yoyote halali inaweza kusanidiwa kwa nje
-   bodi, hata hivyo uwakilishi wa ndani wa scidCommunity haujasasishwa hadi
-   kumaliza.
-   </p>
-   <p>
-   Kukomesha hali ya usanidi wafalme wote wawili wamewekwa kwenye ubao. Kumbuka,
-   kwamba mfalme wa upande wa kuhama amewekwa nyuma <b>mwisho</b>, yaani
-   kama nyeupe inapaswa kuwa juu ya hoja kwanza kumweka nyuma mfalme mweusi, basi
-   mfalme mzungu. Sasa, eneo la <term> la kusogeza </term> linaonyesha nyeusi
-   Malkia na kamba <b>Sawa</b>.
-   </p>
-
-   <h3>Maliza mchezo</h3>
-   <p>
-   Katika ingizo la mchezo au uchezaji wa mchezo mtu anaweza kumaliza mchezo wa sasa kwa kuweka
-   wafalme wote wawili waingie katikati ya viwanja vya ubao. Matokeo yake ni
-   iliyotolewa kama ifuatavyo:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Ushindi mweupe): Waweke wafalme wote wawili kwenye viwanja
-      e4 na d5 kwa mpangilio wowote, yaani. kwa viwanja vyeupe vya katikati.
-      Eneo la kuhamia lina rangi nyeupe, kuonyesha mfalme mweupe na
-      matokeo.
-      </li>
-      <li><term>0-1</term> (Ushindi mweusi): Weka wafalme wote wawili kwenye viwanja
-      e5 na d4 kwa mpangilio wowote, yaani. kwa viwanja vyeusi vya katikati.
-      Eneo la hoja ni rangi ya kijivu, kuonyesha mfalme mweusi na
-      matokeo.
-      </li>
-      <li><term>1/2-1/2</term> (Chora): Weka mfalme mmoja juu ya nyeupe na mmoja.
-      kwenye mraba wa katikati mweusi kwa mpangilio wowote.
-      Eneo la kusonga lina rangi nyeusi na nyeupe, kuonyesha matokeo.
-      </li>
-   </ul>
-   <p>
-   Kwa vyovyote vile mazungumzo ya <term>Hifadhi / Ongeza </term> yanaonekana.
-   kuruhusu kujaza vitambulisho vya mchezo na kuhifadhi mchezo kwenye
-   hifadhidata ya sasa.
-   </p>
-
-   <h3>Anzisha mchezo mpya</h3>
-   <p>
-   Mchezo mpya unaweza kutazamwa kwa kuingiza hali ya usanidi (yaani, kuondoa zote mbili
-   kings) na kuanzisha nafasi ya kuanza. Ili kuarifu, hiyo scidCommunity ina
-   ilitambua mwito wa mchezo mpya eneo la <term>kusogea</term> ni
-   rangi ya bluu inayoonyesha mfalme mweupe na kamba
-   <term>Sawa</term>.
-   </p>
-
-
-  <p><footer>(Ilisasishwa: Jumuiya ya scid, Aprili 2026)</footer></p>
-}
 
 
 set helpTitle(Z,Metadata) "Dublin Core Metadata"

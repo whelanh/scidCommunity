@@ -115,8 +115,6 @@ set helpText(W,Index) {<h1>scidCommunity Hjälpämnesindex</h1>
   <li><a Sorting>Databassortering</a></li>
   <li><a Switcher>Databasväxlingsfönster</a></li>
   <li><a Maintenance Twins>Ta bort tvillingspel</a></li>
-  <li><a HardwareConfig>DGT elektroniskt schackbräde</a></li>
-  <li><a InputEngine>DGT-användning</a></li>
   <li><a Metadata>Dublin Core Metadata</a></li>
   </ul>
   
@@ -131,7 +129,7 @@ set helpText(W,Index) {<h1>scidCommunity Hjälpämnesindex</h1>
   <li><a Moves>Gå in i schackdrag</a></li>
   <li><a EPD>EPD-filer</a></li>
   <li><a Export>Exportera spel till textfiler</a></li>
-  <li><a HardwareConfig>Extern hårdvara (Novag, DGT...)</a></li>
+  <li><a Eboards>Extern hårdvara (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -164,7 +162,6 @@ set helpText(W,Index) {<h1>scidCommunity Hjälpämnesindex</h1>
   <li><a Searches Header>Rubriksökningar</a></li>
   <li><a Menus Help>Hjälpmeny</a></li>
   <li><a Hints>Tips</a></li>
-  <li><a HardwareConfig>Använda hårdvara (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -173,7 +170,6 @@ set helpText(W,Index) {<h1>scidCommunity Hjälpämnesindex</h1>
   <li><a ImportChessCom>Importera Chess.com-spel</a></li>
   <li><a ImportLichess>Importera Lichess-spel</a></li>
   <li><a Moves Informant>Informantsymboler</a></li>
-  <li><a InputEngine>Input Engine-drivrutiner</a></li>
   </ul>
   
   
@@ -202,8 +198,6 @@ set helpText(W,Index) {<h1>scidCommunity Hjälpämnesindex</h1>
   <li><a Maintenance Spellcheck>Namn, stavningskontroll</a></li>
   <li><a NAGs>NAG-anteckningsvärden</a></li>
   <li><a Annotating Null>Noll drag</a></li>
-  <li><a HardwareConfig>Novag Citrine elektroniskt schackbräde</a></li>
-  <li><a Novag>Novag Citrinanvändning</a></li>
   </ul>
   
   <h3>O</h3>
@@ -758,14 +752,8 @@ set helpText(W,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4801,308 +4789,8 @@ set helpText(W,BookTuning) {<h1>Boktuning</h1>
 }
 
 
-set helpTitle(W,Novag) "Anslutning av Novag Citrine schackbräde"
-set helpText(W,Novag) {<h1>Ansluter Novag Citrine schackbräde</h1>
-   <p>
-   Novag Citrine är ett schackbräde i trä som kan anslutas till varandra
-   från en PC med hjälp av en seriell anslutning. Den kan användas med scidCommunity
-   att gå in i spel, spela mot en datormotståndare eller på FICS
-   erbjuder ett "naturligt" schackgränssnitt.
-   </p>
-   <p>
-   <b>Obs</b>: Innan kortet kan användas måste man <a
-   HardwareConfig>konfigurera porten som ska användas.</a>
-   </p>
-   <p>
-   När rätt port är inställd, välj Verktyg / Anslut hårdvara /
-   Anslut Novag Citrine för att koppla upp brädan, eller klicka bara på
-   knapp för hårdvaruanslutning <button tb_eng_disconnected>. Detta
-   knappen visar också <a HardwareStatus> status för
-   anslutning.</a>
-
-   ###--- Detaljerad beskrivning behövs ---###
-   </p>
-  <p><footer>(Uppdaterad: scidCommunity, april 2026)</footer></p>
-}
 
 
-set helpTitle(W,HardwareConfig) "Ansluta extern hårdvara"
-set helpText(W,HardwareConfig) {<h1>Ansluta extern hårdvara </h1>
-  Det finns två typer av hårdvara som kan användas med scidCommunity för att spela
-  eller inmatningsspel. Välj den i listan <term>Hårdvara</term>.
-  du vill använda:
-  <ul>
-    <li><term>Novag Citrine</term> (och kompatibla kort) använder en
-    intern drivrutin som utvecklades speciellt för Novag
-    Citrinskiva, men det kan finnas andra brädor som stödjer
-    detta protokoll.  Denna förare tillåter att ange drag, men brädorna
-    logiken känner inte igen positionen som är inställd på kortet eller
-    bitar som sådana.
-    </li>
-    <li><term>Input Engine</term> drivrutiner är avsedda att vara en gratis,
-    öppet gränssnitt för att koppla upp all hårdvara till något GUI som scidCommunity. Det
-    är modellerad efter den vanliga stilen hos en schackmotor. Den
-    specifikationer för protokollet samt en drivrutin som lämpar sig för
-    DGTs elektroniska schackbräden finns på <url
-    http://dgtdrv.sourceforge.net>dgtdrv-webbplatsen </url>.  Beroende på
-    hårdvaran styrelsen kan känna till positionerna som är inställda och
-    bitar av deras drag. Detta är t.ex. fallet för DGT:s styrelser.
-    </li>
-  </ul>
-  <p>
-  <b>Obs</b> scidCommunity inkluderar inte någon indatamotor som standard. Ingång
-  motorer är avsedda att vara oberoende program som kan användas med en
-  olika GUI:er.
-  </p>
-  <p>
-  Efter att ha valt hårdvaran för att använda åtminstone porten, denna hårdvara
-  är ansluten till, måste anges. Beroende på driften
-  systemet och kortet för att använda denna port varierar. Dock oftast
-  extern hårdvara ansluts av en seriell, USB eller BlueTooth
-  anslutning, där de två sistnämnda bara är derivator av seriell
-  anslutningar. Beroende på plattformen vanliga namn för hamnen i
-  frågan är:
-  </p>
-  <ul>
-    <li><term>Unix</term> (inkl. <term>Linux</term>): vanligtvis en fil
-    i katalogen <term>/dev</term> används. För serieportar
-    vanligt namn är <term>/dev/ttyS0</term>, för den första serien
-    port, <term>/dev/ttyS1</term>, för den andra och så vidare. För
-    seriella USB-enheter vanliga namn inkluderar <term>/dev/ttyUSB0</term>
-    för den första, <term>/dev/ttyUSB1</term> för den andra och så vidare.
-    Andra mindre vanliga namn är <term>/dev/usb/tts/*</term> eller
-    <term>/dev/usbdev*</term> (där asterisken * står för några
-    ytterligare namn). BlueTooth-enheter visas vanligtvis som
-    <term>/dev/rfcomm0</term> för den första, <term>/dev/rfcomm1</term>
-    för den andra och så vidare.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- detaljer för namngivning på Mac OS X krävs ---###
-    </li>
-    <li><term>Windows</term> följer den vanliga DOS-konventionen, där
-    serieportarna är märkta <term>COM1:</term>,
-    <term>COM2:</term> och så vidare. Detta namn gäller även för
-    omvandlare, men de får ibland siffror över 4.
-    </li>
-    <li><term>Visa-knappen</term> aktiverar <a
-    HardwareStatus>hårdvaruanslutningsknappen </a> i verktygsfältet om
-    kontrolleras. Om avmarkerad kommer knappen inte att visas för att spara utrymme.
-    Borttagning av knappen måste starta om scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Obs</b>: om ett kort är anslutet med hjälp av en USB till seriell eller
-  BlueTooth till seriell omvandlare, dessa adaptrar dyker vanligtvis upp i
-  ovanstående schema också.
-  </p>
-  <p>
-  Om en Input Engine-kompatibel drivrutin ska användas, följande
-  Fälten måste fyllas i (för Novag-föraren är de
-  inaktiverad):
-  </p>
-  <ul>
-     <li><term>Engine-kommando</term>: Namnet på programmet som är
-     att användas som förarmotor. Ett fullt kvalificerat namn kan vara
-     krävs, som i konfigurationen av en <a Engine>schackmotor</a>. (T.ex. DGT-drivrutinmotorn på en Linux
-     systemet kallas vanligtvis <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Motorparameter</term>: Texten i detta fält
-     skickas som parametrar till förarmotorn. Värdena
-     som krävs här beror på föraren och bör anges i sin
-     dokumentation. (T.ex. DGT-förarmotorn behöver två bokstäver
-     kod som anger brädans orientering och de drag som bör
-     skickas till GUI. Den första bokstaven kan vara <term>l</term> eller
-     <term>r</term> beroende på klockan som sitter till Vita vänster eller
-     höger, den andra bokstaven kan vara <term>a</term>, <term>b</term> eller
-     <term>w</term> beroende på om alla, bara svarta eller bara vita
-     drag ska skickas.)
-     </li>
-  </ul>
-  <p>
-  Om du trycker på <term>OK</term> lagras inställningen i scidCommunitys konfiguration
-  och starta omedelbart den valda föraren.
-  </p>
-  <p>
-  Statusen för det externa kortet kan övervakas med knappen <a
-  HardwareStatus>Hårdvarustatus</a>. Denna knapp kan också vara
-  används för att ansluta redan konfigurerad hårdvara omedelbart utan
-  anropar dialogrutan <term>Configuration</term>.
-  </p>
-
-
-  <p><footer>(Uppdaterad: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(W,HardwareStatus) "Status för extern hårdvara"
-set helpText(W,HardwareStatus) {<h1> Status för extern hårdvara </h1>
-   <p>
-   Den här knappen finns till höger om scidCommunitys verktygsfält. Beroende på
-   statusen för den externa hårdvaran visar olika ikoner:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Detta är det normala tillståndet efter programstart och visar att nej
-   extern hårdvara är aktiv för tillfället. Att trycka på knappen kommer
-   koppla upp den konfigurerade hårdvaran.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity startade kommunikationen med den externa hårdvaran,
-   initiering pågår. Beroende på drivrutin och hårdvara
-   ansluten kan det ta några sekunder för saker att lösa sig.
-   </li>
-   <li><button tb_eng_error>
-   Vid kommunikation med den externa hårdvaran något fel
-   inträffade. Vanliga källor till problem är t.ex. ett annat program
-   åtkomst till den externa hårdvaran är hårdvaran inte ansluten till
-   datorn eller helt enkelt inte är påslagen. I sällsynta fall en extern
-   hårdvara kan också bete sig oväntat. Försöker ansluta igen kanske
-   åtgärda problemet eftersom hårdvaran vanligtvis återställs vid frånkoppling.
-   Även att koppla ur och/eller stänga av enheten är ett alternativ i
-   detta fall. Om du trycker på knappen kommer du att försöka ansluta igen
-   konfigurerad hårdvara.
-   </li>
-   <li><button tb_eng_ok>
-   Kommunikationen är etablerad, enheten är redo och kan vara
-   används för flytta input. Genom att trycka på knappen kopplar du bort
-   extern hårdvara.
-   </li>
-   <li><button tb_eng_dgt>
-   Om ett DGT elektroniskt schackbräde är anslutet och klart, detta
-   knappen dyker upp. Genom att trycka på knappen kopplar du bort
-   extern hårdvara.
-   </li>
-   <li><button tb_eng_query>
-   Dialogrutan <a HardwareConfig</a> är öppen. Avsluta konfigurationen
-   innan du ansluter hårdvaran.
-   </li>
-   </ul>
-
-  <p><footer>(Uppdaterad: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(W,InputEngine) "Input Engine drivrutinskonsol"
-set helpText(W,InputEngine) {<h1>Input Engine drivrutinskonsol</h1>
-   <p>
-   Ovanpå det här fönstret visas en konsol som övervakar
-   kommunikation mellan scidCommunity och förarmotorn. Vanligtvis är detta
-   av inget intresse för användaren, men det kan ge användbara tips i
-   fall av funktionsfel. Alla kommandon som skickas av scidCommunity föregås av en
-   pilen till höger, alla svar hämtade från förarmotorn av
-   en pil till vänster.  Under konsolen, själva anropet av
-   föraren av scidCommunity dyker upp för information.
-   </p>
-   <p>
-   <term>Flytt skickas efter</term> gör det möjligt att begränsa de drag som skickas av
-   extern hårdvara. För spelinmatning ska styrelsen självklart skicka
-   dragen för båda sidor. Men för att faktiskt spela ett spel
-   drag gjorda av motståndaren bör ignoreras, som scidCommunity skulle göra
-   annars meddela dem som "olagliga drag".
-   </p>
-   <p>
-   Den lilla tavlan till höger visar den aktuella positionen.
-   </p>
-   <p>
-   Om ett drag görs, i området mellan knapparna och den lilla
-   gå ombord på flytten som utförs (<term>flytta området</term>) på utsidan
-   tavlan visas i lång algebraisk notation. Giltiga drag
-   dyka upp på en <green>grön</green> bakgrund medan olagliga rörelser
-   dyka upp på en <red>röd</red> bakgrund. Dessutom olagliga rörelser
-   meddelas av varningsljudet, om scidCommunity har ljud aktiverat.
-   Beroende på inställningarna meddelas dragen dessutom.
-   </p>
-   <p>
-   De <term>Info</term> knappen hämtar information från föraren
-   motor. Omfattningen av denna information beror på motorn, men
-   det ska vanligtvis ge så mycket som finns tillgängligt om det yttre
-   hårdvara och själva drivrutinen. Dessutom den externa drivrutinen
-   kommer att returnera den nuvarande positionen på den externa styrelsen som <term>KÄRR</term> vilket
-   jämförs sedan med scidCommunitys interna representation. Avvikelser
-   dyka upp i konsolen och utfärda en varning.
-   </p>
-   <p>
-   Om scidCommunity och det externa kortet inte är synkroniserat,
-   <term>Synkronisera</term> knappen kan användas. Ett nytt spel har satts upp
-   och startpositionen är inställd på positionen på utsidan
-   styrelse.  </p>
-   <p>
-   De <term>Nära</term> knappen kopplar slutligen bort den externa
-   hårdvara och stänger konsolen.
-   </p>
-
-   <h2>Specialfunktioner</h2>
-   <p>
-   Följande funktioner beror på drivrutinens motor och hårdvara
-   som används. Deras beskrivning är baserad på tillgängliga funktioner
-   med <url http://www.dgt-projects.com>DGT elektroniskt schack
-   Styrelse</url> och specificeras i
-   <url http://dgtdrv.sourceforge.net>Input Engine Protocol</url>
-   beskrivning. Vissa av dessa funktioner är dock beroende av det faktum att
-   hårdvaran kan känna igen bitarna på brädan och deras
-   nuvarande placering.
-   </p>
-
-   <h3>Positionsinställning</h3>
-   <p>
-   Positionsinställningsläget anropas genom att ta bort båda kungarna från
-   styrelse. I det här läget <term>flytta området</term> är färgad gul
-   och visar den vita kungen och strängen <b>Inställning</b>.
-   </p>
-   <p>
-   I inställningsläge kan vilken giltig position som helst ställas in på den externa
-   styrelsen, men scidCommunitys interna representation uppdateras inte förrän
-   färdig.
-   </p>
-   <p>
-   För att avsluta inställningsläget sätts båda kungarna tillbaka till brädet. Observera,
-   att kungen på den sida som ska flytta ställs tillbaka <b>sista</b>, det vill säga
-   om vit skulle vara i rörelse, ställ först tillbaka den svarta kungen, sedan
-   den vita kungen. Nu, den <term>flytta området</term> visar det svarta
-   Drottning och strängen <b>OK</b>.
-   </p>
-
-   <h3>Avsluta ett spel</h3>
-   <p>
-   I spelinmatning eller spel kan man avsluta det aktuella spelet genom att ställa in
-   båda kungarna i mittrutorna på brädet. Resultatet är
-   ges enligt följande:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Vit vinst): Sätt båda kungarna på rutorna
-      e4 och d5 i valfri ordning, dvs. till de vita mittrutorna.
-      Flyttområdet är färgat i vitt, vilket visar den vita kungen och
-      resultatet.
-      </li>
-      <li><term>0-1</term> (Svart vinst): Sätt båda kungarna till rutorna
-      e5 och d4 i valfri ordning, dvs. till de svarta mittrutorna.
-      Flyttområdet är färgat i grått, vilket visar den svarta kungen och
-      resultatet.
-      </li>
-      <li><term>1/2-1/2</term> (Oavgjort): Sätt en kung på en vit och en
-      på en svart mittruta i valfri ordning.
-      Flyttområdet är färgat i svart och vitt, vilket visar resultatet.
-      </li>
-   </ul>
-   <p>
-   I båda fallen <term>Spara / Lägg till spel</term> dialogen dyker upp
-   för att tillåta att fylla i speltaggar och för att lagra spelet i
-   aktuell databas.
-   </p>
-
-   <h3>Starta ett nytt spel</h3>
-   <p>
-   Ett nytt spel kan stirras genom att gå in i inställningsläget (dvs. ta bort båda
-   kungar) och ställer in startpositionen. För att meddela, att scidCommunity har
-   kände igen uppmaningen till ett nytt spel <term>flytta området</term> är
-   färgad i blått som visar den vita kungen och snöret
-   <term>OK</term>.
-   </p>
-
-
-  <p><footer>(Uppdaterad: scidCommunity, april 2026)</footer></p>
-
-}
 
 
 set helpTitle(W,Metadata) "Dublin Core Metadata"

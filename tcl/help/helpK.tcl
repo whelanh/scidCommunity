@@ -115,8 +115,6 @@ set helpText(K,Index) {<h1>Índex de temes d'ajuda de scidCommunity</h1>
   <li><a Sorting>Ordenació de bases de dades</a></li>
   <li><a Switcher>Commutador de bases de dades </a> finestra </li>
   <li><a Maintenance Twins>Suprimint jocs bessons</a></li>
-  <li><a HardwareConfig>Tauler d'escacs electrònic DGT</a></li>
-  <li><a InputEngine>Ús de DGT</a></li>
   <li><a Metadata>Metadades de Dublin Core</a></li>
   </ul>
   
@@ -131,7 +129,7 @@ set helpText(K,Index) {<h1>Índex de temes d'ajuda de scidCommunity</h1>
   <li><a Moves>Introducció de moviments d'escacs </a></li>
   <li><a EPD>Fitxers EPD </a></li>
   <li><a Export>Exportació de jocs a fitxers de text</a></li>
-  <li><a HardwareConfig>Maquinari extern (Novag, DGT...)</a></li>
+  <li><a Eboards>Maquinari extern (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -164,7 +162,6 @@ set helpText(K,Index) {<h1>Índex de temes d'ajuda de scidCommunity</h1>
   <li><a Searches Header>Cerques de capçaleres</a></li>
   <li><a Menus Help>Menú d'ajuda </a></li>
   <li><a Hints>Consells</a></li>
-  <li><a HardwareConfig>Utilització de maquinari (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -173,7 +170,6 @@ set helpText(K,Index) {<h1>Índex de temes d'ajuda de scidCommunity</h1>
   <li><a ImportChessCom>Importa jocs de Chess.com</a></li>
   <li><a ImportLichess>Importa jocs de Lichess</a></li>
   <li><a Moves Informant>Símbols informants</a></li>
-  <li><a InputEngine>Controladors del motor d'entrada </a></li>
   </ul>
   
   
@@ -202,8 +198,6 @@ set helpText(K,Index) {<h1>Índex de temes d'ajuda de scidCommunity</h1>
   <li><a Maintenance Spellcheck>Noms, correcció ortogràfica</a></li>
   <li><a NAGs>Valors d'anotació NAG</a></li>
   <li><a Annotating Null>Moviments nuls</a></li>
-  <li><a HardwareConfig>Tauler d'escacs electrònic Novag Citrine</a></li>
-  <li><a Novag>Ús de Novag Citrine</a></li>
   </ul>
   
   <h3>O</h3>
@@ -760,14 +754,8 @@ set helpText(K,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4822,309 +4810,8 @@ set helpText(K,BookTuning) {<h1>Afinació de llibres </h1>
 }
 
 
-set helpTitle(K,Novag) "Connexió del tauler d'escacs Novag Citrine"
-set helpText(K,Novag) {<h1>Connexió del tauler d'escacs Novag Citrine </h1>
-   <p>
-   El Novag Citrine és un tauler d'escacs de fusta que es pot connectar
-   des d'un PC mitjançant una connexió en sèrie. Es pot utilitzar amb scidCommunity
-   per entrar a jocs, jugar contra un oponent d'ordinador o a FICS
-   oferint una interfície d'escacs "natural".
-   </p>
-   <p>
-   <b>Nota </b>: abans de poder utilitzar el tauler, cal <a
-   HardwareConfig>configurar el port a utilitzar. </a>
-   </p>
-   <p>
-   Un cop establert el port adequat, seleccioneu Eines / Connectar maquinari /
-   Connecteu Novag Citrine per connectar el tauler, o simplement feu clic a
-   botó de connexió de maquinari <button tb_eng_disconnected>. Això
-   El botó també mostra l'estat <a HardwareStatus> del
-   connexió.</a>
-
-   ###--- Cal una descripció detallada ---###
-   </p>
-  <p><footer>(Actualitzat: scidCommunity, abril de 2026)</footer></p>
-}
 
 
-set helpTitle(K,HardwareConfig) "Connexió de maquinari extern"
-set helpText(K,HardwareConfig) {<h1>Connexió de maquinari extern</h1>
-  Hi ha dos tipus de maquinari que es poden utilitzar amb scidCommunity per jugar
-  o jocs d'entrada. Seleccioneu entre els <term>Maquinari</term> llista l'un
-  voleu utilitzar:
-  <ul>
-    <li><term>Novag Citrine</term> (i taulers compatibles) utilitzeu un
-    controlador intern que es va desenvolupar específicament per al Novag
-    Tauler de Citrine, però pot haver-hi altres taulers que donen suport
-    aquest protocol.  Aquest controlador permet introduir moviments, però els taulers
-    la lògica no reconeix la posició establerta al tauler ni la
-    peces com a tal.
-    </li>
-    <li><term>Motor d'entrada</term> els conductors han de ser gratuïts,
-    interfície oberta per connectar qualsevol maquinari a alguna GUI com scidCommunity. Això
-    està modelat a partir de l'estil habitual d'un motor d'escacs. El
-    especificacions del protocol, així com un controlador adequat per
-    els taulers d'escacs electrònics de la DGT es poden trobar al <url
-    http://dgtdrv.sourceforge.net>lloc web dgtdrv</url>.  Depenent de
-    el maquinari el tauler pot conèixer les posicions configurades i el
-    peces pel seu moviment. Això és per ex. el cas de les juntes de la DGT.
-    </li>
-  </ul>
-  <p>
-  <b>Nota</b> scidCommunity no inclou cap motor d'entrada per defecte. Entrada
-  Els motors estan pensats per ser programes independents que es poden utilitzar amb a
-  varietat de GUI.
-  </p>
-  <p>
-  Després de seleccionar el maquinari per utilitzar almenys el port, aquest maquinari
-  està connectat, s'ha d'especificar. Segons el funcionament
-  sistema i la placa per utilitzar aquest port varia. Tanmateix, normalment
-  El maquinari extern està connectat per una sèrie, USB o BlueTooth
-  connexió, on els dos últims són només derivats de sèrie
-  connexions. Depenent de la plataforma, els noms habituals del port en
-  la pregunta són:
-  </p>
-  <ul>
-    <li><term>Unix</term> (incl. <term>Linux</term>): normalment un fitxer
-    en el <term>/dev</term> s'utilitza el directori. Per als ports sèrie el
-    la denominació comuna és <term>/dev/ttyS0</term>, per a la primera sèrie
-    port, <term>/dev/ttyS1</term>, per al segon i així successivament. Per
-    Els noms comuns dels dispositius USB sèrie inclouen <term>/dev/ttyUSB0</term>
-    per la primera, <term>/dev/ttyUSB1</term> per al segon i així successivament.
-    Altres noms menys comuns són <term>/dev/usb/tts/*</term> o
-    <term>/dev/usbdev*</term> (on l'asterisc * representa alguns
-    nom addicional). Els dispositius Bluetooth solen aparèixer com a
-    <term>/dev/rfcomm0</term> per la primera, <term>/dev/rfcomm1</term>
-    per al segon i així successivament.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- calen detalls per nomenar a Mac OS X ---###
-    </li>
-    <li><term>Windows</term> segueix la convenció habitual de DOS, on
-    els ports sèrie estan etiquetats <term>COM1:</term>,
-    <term>COM2:</term> i així successivament. Aquesta denominació també s'aplica a
-    convertidors, però de vegades obtenen números més enllà del 4.
-    </li>
-    <li><term>Mostra el botó</term> habilitarà el <a
-    HardwareStatus>botó de connexió de maquinari</a> a la barra d'eines si
-    comprovat. Si no està marcat, el botó no apareixerà per estalviar espai.
-    L'eliminació del botó ha de reiniciar scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Nota</b>: si una placa està connectada mitjançant un USB a sèrie o
-  Convertidor BlueTooth a sèrie, aquests adaptadors solen aparèixer al
-  també de l'esquema anterior.
-  </p>
-  <p>
-  Si s'ha d'utilitzar un controlador compatible amb el motor d'entrada, el següent
-  els camps s'han d'omplir (per al controlador Novag són
-  discapacitat):
-  </p>
-  <ul>
-     <li><term>Comandament del motor</term>: El nom del programa que és
-     per ser utilitzat com a motor del conductor. Un nom totalment qualificat pot ser
-     necessari, com en la configuració d'a <a Engine>motor d'escacs</a>. (Per exemple, el motor del controlador DGT en un Linux
-     generalment s'anomena sistema <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Paràmetre del motor</term>: el text donat en aquest camp
-     es passa com a paràmetres al motor del conductor. Els valors
-     requerits aquí depenen del controlador i s'han de donar en el seu
-     documentació. (Per exemple, el motor del conductor de la DGT necessita dues lletres
-     codi que especifica l'orientació del tauler i els moviments que s'han de fer
-     s'enviarà a la GUI. La primera lletra pot ser <term>l</term> o
-     <term>r</term> segons el rellotge assegut a les blanques a l'esquerra o
-     correcte, la segona lletra pot ser <term>a</term>, <term>b</term> o
-     <term>w</term> segons si tots, només negres o només blancs
-     s'han d'enviar moviments.)
-     </li>
-  </ul>
-  <p>
-  Copejant <term>D'acord</term> emmagatzemarà la configuració a la configuració de scidCommunity
-  i engegueu immediatament el controlador seleccionat.
-  </p>
-  <p>
-  L'estat de la placa externa es pot controlar mitjançant el <a
-  HardwareStatus>Estat del maquinari</a> botó. Aquest botó també ho pot ser
-  s'utilitza per connectar immediatament el maquinari ja configurat sense
-  trucant al <term>Configuració</term> diàleg.
-  </p>
-
-
-  <p><footer>(Actualitzat: scidCommunity, abril de 2026)</footer></p>
-
-}
-
-
-set helpTitle(K,HardwareStatus) "Estat del maquinari extern"
-set helpText(K,HardwareStatus) {<h1>Estat del maquinari extern </h1>
-   <p>
-   Aquest botó es troba a la dreta de la barra d'eines de scidCommunity. Depenent de
-   l'estat del maquinari extern mostra diferents icones:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Aquest és l'estat normal després de l'inici del programa i mostra que no
-   el maquinari extern està actiu en aquest moment. Prement el botó es farà
-   connecteu el maquinari configurat.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity va iniciar la comunicació amb el maquinari extern,
-   la inicialització està en curs. Segons el controlador i el maquinari
-   connectat, les coses poden trigar uns segons a resoldre's.
-   </li>
-   <li><button tb_eng_error>
-   Durant la comunicació amb el maquinari extern, hi ha algun error
-   es va produir. Les fonts habituals de problemes són, p. un altre programa
-   accedint al maquinari extern, el maquinari no està connectat
-   l'ordinador o simplement no està encès. En casos rars un extern
-   El maquinari també pot comportar-se de manera inesperada. Pot ser que intenteu connectar-vos de nou
-   solucioneu el problema, ja que el maquinari es restableix normalment en desconnectar.
-   També és possible desconnectar i/o apagar el dispositiu
-   aquest cas. En prémer el botó es tornarà a intentar connectar el
-   maquinari configurat.
-   </li>
-   <li><button tb_eng_ok>
-   La comunicació s'estableix, el dispositiu està preparat i pot estar
-   utilitzat per a l'entrada de moviment. En prémer el botó es desconnectarà
-   maquinari extern.
-   </li>
-   <li><button tb_eng_dgt>
-   En cas que un tauler d'escacs electrònic de la DGT estigui connectat i llest, això
-   apareix el botó. En prémer el botó es desconnectarà
-   maquinari extern.
-   </li>
-   <li><button tb_eng_query>
-   El diàleg <a HardwareConfig</a> està obert. Finalitzar la configuració
-   abans de connectar el maquinari.
-   </li>
-   </ul>
-
-  <p><footer>(Actualitzat: scidCommunity, abril de 2026)</footer></p>
-}
-
-
-set helpTitle(K,InputEngine) "Entrada de la consola del controlador del motor"
-set helpText(K,InputEngine) {<h1>Entrada de la consola del controlador del motor</h1>
-   <p>
-   A la part superior d'aquesta finestra, apareix una consola que supervisa el
-   comunicació entre scidCommunity i el motor del conductor. Normalment, això és
-   no interessa a l'usuari, però pot proporcionar consells útils
-   cas de mal funcionament. Totes les ordres enviades per scidCommunity van anteposades per un
-   fletxa a la dreta, totes les respostes recuperades del motor del controlador per
-   una fletxa a l'esquerra.  A sota de la consola, la invocació real de
-   el conductor de scidCommunity apareix per obtenir informació.
-   </p>
-   <p>
-   <term>Moviments enviats</term> permet limitar els moviments enviats pel
-   maquinari extern. Per a l'entrada del joc, el tauler hauria d'enviar
-   els moviments per ambdues parts. Per jugar realment un joc, però, el
-   els moviments fets per l'oponent s'han d'ignorar, com ho faria scidCommunity
-   en cas contrari, notifiqueu-los com a "moviments il·legals".
-   </p>
-   <p>
-   El tauler petit de la dreta mostra la posició actual.
-   </p>
-   <p>
-   Si es fa un moviment, a la zona entre els botons i el petit
-   pujar al moviment realitzat (<term>zona de moviment</term>) a l'exterior
-   El tauler es mostra en notació algebraica llarga de figuretes. Moviments vàlids
-   presentar-se a a <green>verd</green> fons durant moviments il·legals
-   presentar-se a a <red>vermell</red> fons. A més, moviments il·legals
-   s'anuncien pel so d'alerta, si scidCommunity té el so habilitat.
-   Depenent de la configuració, els moviments s'anuncien addicionalment.
-   </p>
-   <p>
-   El <term>Informació</term> El botó demana informació del conductor
-   motor. L'extensió d'aquesta informació depèn del motor, però
-   normalment hauria de donar tant com estigui disponible sobre l'exterior
-   maquinari i el propi controlador. A més, el controlador extern
-   retornarà la posició actual a la placa externa com <term>FEN</term> que
-   llavors es compara amb la representació interna de scidCommunity. Discrepàncies
-   apareix a la consola i emet una alerta.
-   </p>
-   <p>
-   En cas que scidCommunity i la placa externa no es sincronitzin, el
-   <term>Sincronitza</term> es pot utilitzar el botó. S'ha configurat un joc nou
-   i la posició inicial s'estableix a la posició externa
-   tauler.  </p>
-   <p>
-   El <term>Tancar</term> El botó finalment desconnecta l'exterior
-   maquinari i tanca la consola.
-   </p>
-
-   <h2>Característiques especials</h2>
-   <p>
-   Les funcions següents depenen del motor del controlador i del maquinari
-   que s'utilitza. La seva descripció es basa en les funcions disponibles
-   amb el <url http://www.dgt-projects.com>DGT Escacs electrònics
-   Junta</url> i especificat en el
-   <url http://dgtdrv.sourceforge.net>Protocol d'entrada del motor</url>
-   descripció. Tanmateix, algunes d'aquestes funcions depenen del fet que
-   el maquinari és capaç de reconèixer les peces del tauler i les seves
-   col·locació actual.
-   </p>
-
-   <h3>Configuració de la posició</h3>
-   <p>
-   El mode de configuració de la posició s'invoca eliminant els dos reis del
-   tauler. En aquesta modalitat el <term>zona de moviment</term> és de color groc
-   i mostra el rei blanc i la corda <b>Configuració</b>.
-   </p>
-   <p>
-   En el mode de configuració, qualsevol posició vàlida es pot configurar a l'exterior
-   consell, però la representació interna de scidCommunity no s'actualitza fins
-   acabat.
-   </p>
-   <p>
-   Per finalitzar el mode de configuració, tots dos reis es tornen al tauler. Nota,
-   que el rei del bàndol a moure queda enrere <b>darrer</b>, és a dir
-   si les blanques haurien d'estar en moviment primer, retrocedeixen el rei negre, llavors
-   el rei blanc. Ara, el <term>zona de moviment</term> mostra el negre
-   La reina i la corda <b>D'acord</b>.
-   </p>
-
-   <h3>Finalitzar un joc</h3>
-   <p>
-   A l'entrada del joc o al joc es pot finalitzar el joc actual configurant
-   tots dos reis a les caselles centrals del tauler. El resultat és
-   donat de la següent manera:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Guanya blanca): posa els dos reis a les caselles
-      e4 i d5 en qualsevol ordre, és a dir. als quadrats blancs del centre.
-      L'àrea de moviment està acolorida de blanc, mostrant el rei blanc i
-      el resultat.
-      </li>
-      <li><term>0-1</term> (Guanya negra): posa els dos reis a les caselles
-      e5 i d4 en qualsevol ordre, és a dir. als quadrats centrals negres.
-      L'àrea de moviment està acolorida en gris, mostrant el rei negre i
-      el resultat.
-      </li>
-      <li><term>1/2-1/2</term> (Sorteig): Posa un rei sobre un blanc i un altre
-      en un quadrat central negre en qualsevol ordre.
-      L'àrea de moviment està acolorida en blanc i negre, mostrant el resultat.
-      </li>
-   </ul>
-   <p>
-   En qualsevol dels casos el <term>Desa / Afegeix joc</term> apareix el diàleg
-   per permetre omplir les etiquetes del joc i emmagatzemar el joc al
-   base de dades actual.
-   </p>
-
-   <h3>Comença un joc nou</h3>
-   <p>
-   Es pot mirar un joc nou entrant al mode de configuració (és a dir, eliminant tots dos
-   reis) i establint la posició inicial. Per notificar, que scidCommunity té
-   va reconèixer la crida per a un nou joc el <term>zona de moviment</term> és
-   de color blau que mostra el rei blanc i la corda
-   <term>D'acord</term>.
-   </p>
-
-
-  <p><footer>(Actualitzat: scidCommunity, abril de 2026)</footer></p>
-
-}
 
 
 set helpTitle(K,Metadata) "Metadades Dublin Core"

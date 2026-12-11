@@ -393,7 +393,7 @@ foreach ns {
   ::tools::graphs::filter ::tools::graphs::absfilter ::tools::graphs::rating ::tools::graphs::score ::tools::graphs::time
   ::tb ::optable ::tablebase
   ::board ::move
-::sergame ::opening ::tactics ::uci ::fics ::novag ::iccf ::lss
+::sergame ::opening ::tactics ::uci ::fics ::iccf ::lss
   ::config ::docking
   ::pinfo
   ::unsafe
@@ -1509,8 +1509,6 @@ tools/review_coach.tcl
 tools/review_prose.tcl
 tools/review_threat.tcl
 tools/epd_analysis.tcl
-tools/inputengine.tcl
-tools/novag.tcl
 tools/tablebase.tcl
 tools/batch_annotate.tcl
 tools/rapid_annotate.tcl
