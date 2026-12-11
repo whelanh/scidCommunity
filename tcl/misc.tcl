@@ -520,9 +520,27 @@ proc progressWindow { title text {button ""} {command "progressBarCancel"} } {
   set x [expr ([winfo screenwidth $w] - 400) / 2]
   set y [expr ([winfo screenheight $w] - 40) / 2]
   wm geometry $w +$x+$y
-  grab $w
+  progressWindowGrab $w
 
   progressBarSet $w.f.c 401 21
+}
+
+# progressWindowGrab w ?tries?
+#   The progress window holds the grab while its operation runs. A grab needs a
+#   window that is viewable, and a compositor that maps windows asynchronously
+#   (Hyprland, through XWayland) may not have shown it yet - above all when the
+#   operation was started by a button press whose button is still down. The
+#   grab then fails with "window not viewable" and the operation never starts.
+#   So the window is mapped first, and a grab that still fails is taken again
+#   once the window is shown rather than raised as an error.
+proc progressWindowGrab {w {tries 20}} {
+  if {![winfo exists $w]} { return }
+  if {![catch {grab $w}]} { return }
+  update idletasks
+  if {![winfo exists $w] || ![catch {grab $w}]} { return }
+  if {$tries > 0} {
+    after 50 [list progressWindowGrab $w [expr {$tries - 1}]]
+  }
 }
 
 # scale < 1 lets the operation fill only the first part of the bar, so that a

@@ -1021,5 +1021,29 @@ sc_filter reset $db dbfilter full
 
 sc_filter reset $db dbfilter full
 
+puts "\n== the progress window opens even when its grab has to wait =="
+# Under a compositor that maps windows late (Hyprland, through XWayland), a grab
+# taken while the button that started a walk is still down fails with "window
+# not viewable", and the replay never ran. Here the first grabs fail that way.
+catch { closeProgressWindow }
+rename grab _realGrab_
+set ::grabRefusals 2
+proc grab {args} {
+    if {[llength $args] == 1 && [incr ::grabRefusals -1] >= 0} {
+        error "grab failed: window not viewable" "" {TK GRAB UNVIEWABLE}
+    }
+    return [_realGrab_ {*}$args]
+}
+set rc [catch { progressWindow scidCommunity [::tr StackReplaying] [::tr Stop] } err]
+check "a refused grab does not stop the progress window" $rc 0
+set ::grabWait 0
+after 500 { set ::grabWait 1 }
+vwait ::grabWait
+check "and it takes the grab once the window can have it" \
+    [expr {[lsearch -exact [_realGrab_ current] .progressWin] >= 0}] 1
+catch { closeProgressWindow }
+rename grab {}
+rename _realGrab_ grab
+
 puts "\n$::checks checks, 0 failures"
 exit 0
