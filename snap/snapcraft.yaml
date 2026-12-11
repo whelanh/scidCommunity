@@ -50,6 +50,7 @@ apps:
     desktop: usr/share/applications/io.github.whelanh.scidCommunity.desktop
     plugs:
       - home
+      - removable-media
       - network
       - network-bind
       - desktop
