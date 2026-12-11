@@ -376,8 +376,7 @@ menuText L OptionsResources "Resurse..." 0 {Alegeți fișierele de resurse și f
 menuText L OptionsWindowsDock "Ferestre de andocare" 0 {Ferestre de andocare (trebuie repornită)}
 menuText L OptionsWindowsSaveLayout "Salvați aspectul" 0 {Salvați aspectul}
 menuText L OptionsWindowsRestoreLayout "Restaurați aspectul" 0 {Restaurați aspectul}
-# ====== TODO To be translated ======
-menuText L OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText L OptionsResetGeometry "Resetați geometria ferestrei" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText L OptionsLayoutDefault "1 (implicit)" 0
 menuText L OptionsWindowsShowGameInfo "Afișează informații despre joc" 0 {Afișează informații despre joc}
 menuText L OptionsWindowsAutoLoadLayout "Încărcați automat primul aspect" 0 {Încărcați automat primul aspect la pornire}
@@ -1736,8 +1735,7 @@ translate L DBSelectSet {Vedere}
 translate L DBSelectSetUse {Căutați această vizualizare}
 translate L DBSelectSetClose {Vedere aproape}
 translate L MergedListTitle {Lista de jocuri îmbinată}
-# ====== TODO To be translated ======
-translate L MergedViewTitle {View %s}
+translate L MergedViewTitle {Vedere %s}
 translate L MergedPrev {Pagina anterioară}
 translate L MergedNext {Pagina următoare}
 translate L MergedStatus {%s baze de date, %s jocuri; arătând %s}
@@ -1767,8 +1765,7 @@ translate L SearchResultGone {Partida din care provine acest rezultat nu mai est
 translate L FilterAnd {ȘI (filtru de restricționare)}
 translate L FilterOr {SAU (Adaugă la filtru)}
 translate L FilterIgnore {IGNORE (Resetați filtrul)}
-# ====== TODO To be translated ======
-translate L FilterInvert {Invert}
+translate L FilterInvert {Inversa}
 translate L SearchType {Tip de căutare:}
 translate L SearchBoardExact {Poziția exactă (toate piesele pe aceleași pătrate)}
 translate L SearchBoardPawns {Pioni (același material, toți pionii pe aceleași pătrate)}
@@ -2689,74 +2686,41 @@ translate L CQLUnreadableGames {%d partide nu au putut fi citite}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate L NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate L StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate L StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate L StackChain {Chain}
-# ====== TODO To be translated ======
-translate L StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate L StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate L StackStep {Step}
-# ====== TODO To be translated ======
+
+translate L StackTitle {Editați stiva}
+translate L StackEdit {Editați stiva}
+translate L StackChain {Lanţ}
+translate L StackWholeChain {Se aplică întregului lanț}
+translate L StackEvaluates {Evaluează ca}
+translate L StackStep {Pas}
 translate L StackOperator {Operator}
-# ====== TODO To be translated ======
-translate L StackGroup {Group}
-# ====== TODO To be translated ======
-translate L StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate L StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate L StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate L StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate L StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate L StackInvert {Invert}
-# ====== TODO To be translated ======
-translate L StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate L StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate L StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate L StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate L StackRemove {Remove}
-# ====== TODO To be translated ======
-translate L StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate L StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate L StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate L StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate L StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate L StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate L StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate L StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate L StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate L StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate L StackHeader {Header search}
-# ====== TODO To be translated ======
-translate L StackPosition {Position}
-# ====== TODO To be translated ======
+translate L StackGroup {Grup}
+translate L StackUngroup {Degrupați}
+translate L StackGroupNeeds {Grupul împachetează pașii care stau în aceeași listă; acestea sunt în interiorul diferitelor paranteze. Degrupați-i mai întâi.}
+translate L StackMatchInverted {Meci inversat}
+translate L StackNegate {Negați stiva}
+translate L StackApply {Aplicați și reluați}
+translate L StackInvert {Inversa}
+translate L StackInvertHint {complement al rezultatului de mai sus}
+translate L StackRemoved {%s jocurile eliminate}
+translate L StackRemovedOne {1 joc}
+translate L StackRemove {Elimina}
+translate L StackNone {Nu se aplică nimic întregului lanț.}
+translate L StackNothing {Nimic de reluat.}
+translate L StackFreeTip {Nimic de reluat: pașii dinaintea pontului sunt deja acolo, în bazele de date %s.}
+translate L StackRerun {Reluează %s din %s pași în %s baze de date.}
+translate L StackReplaying {Reaplicarea stivei}
+translate L StackReplayingBase {Reaplicarea stivei la %s}
+translate L StackReapplying {Se aplică din nou pasul %s din %s: %s}
+translate L StackEarlier {… %s mai devreme}
+translate L StackInvertLine {inversează întregul rezultat}
+translate L StackRemoveLine {apoi scoateți %s jocuri}
+translate L StackRemoveLineOne {apoi eliminați 1 joc}
+translate L StackHeader {Căutare antet}
+translate L StackPosition {Poziţie}
 translate L StackCQL {CQL}
-# ====== TODO To be translated ======
-translate L StackTags {Tags}
-# ====== TODO To be translated ======
-translate L MergedRemoveFromFilter {Remove from filter}
+translate L StackTags {Etichete}
+translate L MergedRemoveFromFilter {Scoateți din filtru}
 }
 # end of english.tcl
 

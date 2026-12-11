@@ -374,8 +374,7 @@ menuText U OptionsResources "Resurssit..." 0 {Valitse resurssitiedostot ja kansi
 menuText U OptionsWindowsDock "Telakoi ikkunat" 0 {Telakoi irti olevat ikkunat (vaatii uudelleenkäynnistyksen)}
 menuText U OptionsWindowsSaveLayout "Tallenna layout" 0 {Tallenna nimelle ikkunoiden ja työkalupalkkien sijainti}
 menuText U OptionsWindowsRestoreLayout "Palauta layout" 0 {Palauta tallennettu layout}
-# ====== TODO To be translated ======
-menuText U OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText U OptionsResetGeometry "Nollaa ikkunan geometria" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText U OptionsLayoutDefault "1 (oletus)" 0
 menuText U OptionsWindowsShowGameInfo "Pelin tiedot" 0 {Näytä/piilota pelin tiedot (pelaajanimet, turnaus...)}
 menuText U OptionsWindowsAutoLoadLayout "Ensimmäinen layout automaattisesti" 0 {Lataa ensimmäinen tallennettu layout automaattisesti}
@@ -1741,8 +1740,7 @@ translate U DBSelectSet {Näytä}
 translate U DBSelectSetUse {Hae tästä näkymästä}
 translate U DBSelectSetClose {Sulje näkymä}
 translate U MergedListTitle {Yhdistetty pelilista}
-# ====== TODO To be translated ======
-translate U MergedViewTitle {View %s}
+translate U MergedViewTitle {Näytä %s}
 translate U MergedPrev {Edellinen sivu}
 translate U MergedNext {Seuraava sivu}
 translate U MergedStatus {%s tietokannat, %s pelit; mieli %s}
@@ -1772,8 +1770,7 @@ translate U SearchResultGone {Peli, josta tämä tulos on peräisin, ei ole enä
 translate U FilterAnd {AND (rajoita suodatinta)}
 translate U FilterOr {OR (Lisää suodattimeen)}
 translate U FilterIgnore {IGNORE (Alusta suodatin)}
-# ====== TODO To be translated ======
-translate U FilterInvert {Invert}
+translate U FilterInvert {Käänteinen}
 translate U SearchType {Hakutapa:}
 translate U SearchBoardExact {Täsmällinen (kaikki nappulat samoissa ruuduissa)}
 translate U SearchBoardPawns {Sotilaat (sama materiaali, sotilaat samoissa ruuduissa)}
@@ -2701,74 +2698,41 @@ translate U CQLUnreadableGames {%d peliä ei voitu lukea}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate U NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate U StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate U StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate U StackChain {Chain}
-# ====== TODO To be translated ======
-translate U StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate U StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate U StackStep {Step}
-# ====== TODO To be translated ======
-translate U StackOperator {Operator}
-# ====== TODO To be translated ======
-translate U StackGroup {Group}
-# ====== TODO To be translated ======
-translate U StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate U StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate U StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate U StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate U StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate U StackInvert {Invert}
-# ====== TODO To be translated ======
-translate U StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate U StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate U StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate U StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate U StackRemove {Remove}
-# ====== TODO To be translated ======
-translate U StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate U StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate U StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate U StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate U StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate U StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate U StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate U StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate U StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate U StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate U StackHeader {Header search}
-# ====== TODO To be translated ======
-translate U StackPosition {Position}
-# ====== TODO To be translated ======
+
+translate U StackTitle {Muokkaa pinoa}
+translate U StackEdit {Muokkaa pinoa}
+translate U StackChain {Ketju}
+translate U StackWholeChain {Koskee koko ketjua}
+translate U StackEvaluates {Arvioi as}
+translate U StackStep {Vaihe}
+translate U StackOperator {Operaattori}
+translate U StackGroup {ryhmä}
+translate U StackUngroup {Pura ryhmittely}
+translate U StackGroupNeeds {Ryhmä rivittää vaiheet, jotka ovat samassa luettelossa; nämä ovat eri suluissa. Pura ne ensin.}
+translate U StackMatchInverted {Ottelu käännettynä}
+translate U StackNegate {Negata pino}
+translate U StackApply {Käytä ja suorita uudelleen}
+translate U StackInvert {Käänteinen}
+translate U StackInvertHint {täydentää yllä olevaa tulosta}
+translate U StackRemoved {%s peliä poistettu}
+translate U StackRemovedOne {1 peli}
+translate U StackRemove {Poistaa}
+translate U StackNone {Mitään ei sovelleta koko ketjuun.}
+translate U StackNothing {Ei mitään uudelleen ajamista.}
+translate U StackFreeTip {Ei mitään suoritettavaa uudelleen: vihjettä edeltävät vaiheet ovat jo olemassa %s-tietokannassa.}
+translate U StackRerun {Suorittaa uudelleen %s / %s astuu sisään %s tietokannat.}
+translate U StackReplaying {Pinon käyttäminen uudelleen}
+translate U StackReplayingBase {Pinoa käytetään uudelleen %s}
+translate U StackReapplying {Uudelleenasennusvaihe %s / %s: %s}
+translate U StackEarlier {… %s aikaisemmin}
+translate U StackInvertLine {kääntää koko tuloksen}
+translate U StackRemoveLine {poista sitten %s pelit}
+translate U StackRemoveLineOne {poista sitten 1 peli}
+translate U StackHeader {Otsikkohaku}
+translate U StackPosition {asema}
 translate U StackCQL {CQL}
-# ====== TODO To be translated ======
-translate U StackTags {Tags}
-# ====== TODO To be translated ======
-translate U MergedRemoveFromFilter {Remove from filter}
+translate U StackTags {Tunnisteet}
+translate U MergedRemoveFromFilter {Poista suodattimesta}
 }
 # end of english.tcl
 

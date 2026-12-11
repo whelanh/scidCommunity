@@ -336,8 +336,7 @@ menuText V OptionsResources "אֶמְצָעִי..." 0 {בחר קבצי משאב�
 menuText V OptionsWindowsDock "חלונות עגינה" 0 {עגינה חלונות (צריך הפעלה מחדש)}
 menuText V OptionsWindowsSaveLayout "שמור פריסה" 0 {שמור פריסה}
 menuText V OptionsWindowsRestoreLayout "שחזר פריסה" 0 {שחזר פריסה}
-# ====== TODO To be translated ======
-menuText V OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText V OptionsResetGeometry "אפס את גיאומטריית החלון" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText V OptionsLayoutDefault "1 (ברירת מחדל)" 0
 menuText V OptionsWindowsShowGameInfo "הצג מידע על המשחק" 0 {הצג מידע על המשחק}
 menuText V OptionsWindowsAutoLoadLayout "טען אוטומטית את הפריסה הראשונה" 0 {טען אוטומטית את הפריסה הראשונה בעת האתחול}
@@ -1696,8 +1695,7 @@ translate V DBSelectSet {נוֹף}
 translate V DBSelectSetUse {חפש בתצוגה זו}
 translate V DBSelectSetClose {תצוגה מקרוב}
 translate V MergedListTitle {רשימת משחקים מתחם}
-# ====== TODO To be translated ======
-translate V MergedViewTitle {View %s}
+translate V MergedViewTitle {הצג %s}
 translate V MergedPrev {העמוד הקודם}
 translate V MergedNext {העמוד הבא}
 translate V MergedStatus {%s מסדי נתונים, %s משחקים; מציג %s}
@@ -1727,8 +1725,7 @@ translate V SearchResultGone {המשחק שממנו הגיעה התוצאה הז
 translate V FilterAnd {AND (הגבלת מסנן)}
 translate V FilterOr {או (הוסף למסנן)}
 translate V FilterIgnore {התעלם (אפס מסנן)}
-# ====== TODO To be translated ======
-translate V FilterInvert {Invert}
+translate V FilterInvert {לַהֲפוֹך}
 translate V SearchType {סוג חיפוש:}
 translate V SearchBoardExact {מיקום מדויק (כל החלקים על אותם ריבועים)}
 translate V SearchBoardPawns {פיונים (אותו חומר, כל המשכונים על אותם ריבועים)}
@@ -2649,74 +2646,41 @@ translate V CQLUnreadableGames {לא ניתן לקרוא %d משחקים}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate V NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate V StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate V StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate V StackChain {Chain}
-# ====== TODO To be translated ======
-translate V StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate V StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate V StackStep {Step}
-# ====== TODO To be translated ======
-translate V StackOperator {Operator}
-# ====== TODO To be translated ======
-translate V StackGroup {Group}
-# ====== TODO To be translated ======
-translate V StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate V StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate V StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate V StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate V StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate V StackInvert {Invert}
-# ====== TODO To be translated ======
-translate V StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate V StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate V StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate V StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate V StackRemove {Remove}
-# ====== TODO To be translated ======
-translate V StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate V StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate V StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate V StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate V StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate V StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate V StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate V StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate V StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate V StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate V StackHeader {Header search}
-# ====== TODO To be translated ======
-translate V StackPosition {Position}
-# ====== TODO To be translated ======
+
+translate V StackTitle {ערוך מחסנית}
+translate V StackEdit {ערוך מחסנית}
+translate V StackChain {שַׁרשֶׁרֶת}
+translate V StackWholeChain {מיושם על כל השרשרת}
+translate V StackEvaluates {מעריך כ}
+translate V StackStep {שָׁלָב}
+translate V StackOperator {מַפעִיל}
+translate V StackGroup {קְבוּצָה}
+translate V StackUngroup {בטל קבוצה}
+translate V StackGroupNeeds {קבוצה עוטפת שלבים שעומדים באותה רשימה; אלה נמצאים בתוך סוגריים שונים. תחילה תפרק אותם.}
+translate V StackMatchInverted {התאמה הפוכה}
+translate V StackNegate {מחסנית שלילה}
+translate V StackApply {החל והפעל מחדש}
+translate V StackInvert {לַהֲפוֹך}
+translate V StackInvertHint {השלמה של התוצאה לעיל}
+translate V StackRemoved {%s משחקים הוסרו}
+translate V StackRemovedOne {משחק 1}
+translate V StackRemove {לְהַסִיר}
+translate V StackNone {שום דבר לא מוחל על כל השרשרת.}
+translate V StackNothing {אין מה להפעיל מחדש.}
+translate V StackFreeTip {אין מה להפעיל מחדש: השלבים שלפני הטיפ כבר נמצאים שם, במסדי נתונים של %s.}
+translate V StackRerun {מריץ מחדש %s של %s שלבים במסדי נתונים של %s.}
+translate V StackReplaying {יישום מחדש של הערימה}
+translate V StackReplayingBase {מחיל מחדש את הערימה על %s}
+translate V StackReapplying {יישום מחדש של שלב %s של %s: %s}
+translate V StackEarlier {… %s מוקדם יותר}
+translate V StackInvertLine {להפוך את כל התוצאה הזו}
+translate V StackRemoveLine {לאחר מכן הסר %s משחקים}
+translate V StackRemoveLineOne {ואז להסיר משחק אחד}
+translate V StackHeader {חיפוש כותרות}
+translate V StackPosition {מַצָב}
 translate V StackCQL {CQL}
-# ====== TODO To be translated ======
-translate V StackTags {Tags}
-# ====== TODO To be translated ======
-translate V MergedRemoveFromFilter {Remove from filter}
+translate V StackTags {תגים}
+translate V MergedRemoveFromFilter {הסר מהמסנן}
 }
 # end of english.tcl
 

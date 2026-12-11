@@ -344,8 +344,7 @@ menuText W OptionsResources "Resurser..." 0 {Välj resursfiler och mappar}
 menuText W OptionsWindowsDock "Dockningsfönster" 0 {Dockningsfönster}
 menuText W OptionsWindowsSaveLayout "Spara layout" 0 {Sparar layout}
 menuText W OptionsWindowsRestoreLayout "Återställ layout" 0 {Återställer layout}
-# ====== TODO To be translated ======
-menuText W OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText W OptionsResetGeometry "Återställ fönstergeometri" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText W OptionsLayoutDefault "1 (standard)" 0
 menuText W OptionsWindowsShowGameInfo "Visa partiinformation" 0 {Visar partiinformation}
 menuText W OptionsWindowsAutoLoadLayout "Automatiskt öppna första layouten" 0 {Öppnar automatiskt första layouten vid uppstart}
@@ -1713,8 +1712,7 @@ translate W DBSelectSet {Se}
 translate W DBSelectSetUse {Sök i den här vyn}
 translate W DBSelectSetClose {Närbild}
 translate W MergedListTitle {Sammanslagen spellista}
-# ====== TODO To be translated ======
-translate W MergedViewTitle {View %s}
+translate W MergedViewTitle {Visa %s}
 translate W MergedPrev {Föregående sida}
 translate W MergedNext {Nästa sida}
 translate W MergedStatus {%s databas, %s spel; visar %s}
@@ -1744,8 +1742,7 @@ translate W SearchResultGone {Partiet som det här resultatet kommer från finns
 translate W FilterAnd {AND (Restriktivt filter)}
 translate W FilterOr {OR (Ackumulativt filter)}
 translate W FilterIgnore {IGNORE (Använd ej filter)}
-# ====== TODO To be translated ======
-translate W FilterInvert {Invert}
+translate W FilterInvert {Invertera}
 translate W SearchType {Söktyp:}
 translate W SearchBoardExact {Exakt position (alla pjäser på samma rutor)}
 translate W SearchBoardPawns {Bönder (samma material, alla bönder på samma rutor)}
@@ -2676,74 +2673,41 @@ translate W CQLUnreadableGames {%d parti(er) kunde inte läsas}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate W NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate W StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate W StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate W StackChain {Chain}
-# ====== TODO To be translated ======
-translate W StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate W StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate W StackStep {Step}
-# ====== TODO To be translated ======
-translate W StackOperator {Operator}
-# ====== TODO To be translated ======
-translate W StackGroup {Group}
-# ====== TODO To be translated ======
-translate W StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate W StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate W StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate W StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate W StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate W StackInvert {Invert}
-# ====== TODO To be translated ======
-translate W StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate W StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate W StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate W StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate W StackRemove {Remove}
-# ====== TODO To be translated ======
-translate W StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate W StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate W StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate W StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate W StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate W StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate W StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate W StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate W StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate W StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate W StackHeader {Header search}
-# ====== TODO To be translated ======
-translate W StackPosition {Position}
-# ====== TODO To be translated ======
+
+translate W StackTitle {Redigera stack}
+translate W StackEdit {Redigera stack}
+translate W StackChain {Kedja}
+translate W StackWholeChain {Appliceras på hela kedjan}
+translate W StackEvaluates {Utvärderar som}
+translate W StackStep {Steg}
+translate W StackOperator {Operatör}
+translate W StackGroup {Grupp}
+translate W StackUngroup {Dela upp gruppen}
+translate W StackGroupNeeds {Gruppen avslutar steg som står i samma lista; dessa är inom olika parentes. Dela upp dem först.}
+translate W StackMatchInverted {Match inverterad}
+translate W StackNegate {Negera stack}
+translate W StackApply {Applicera och kör igen}
+translate W StackInvert {Invertera}
+translate W StackInvertHint {komplement till resultatet ovan}
+translate W StackRemoved {%s spel har tagits bort}
+translate W StackRemovedOne {1 spel}
+translate W StackRemove {Ta bort}
+translate W StackNone {Ingenting tillämpas på hela kedjan.}
+translate W StackNothing {Inget att köra om.}
+translate W StackFreeTip {Inget att köra om: stegen före tipset finns redan där, i %s databaser.}
+translate W StackRerun {Kör om %s av %s steg i %s databaser.}
+translate W StackReplaying {Återapplicera stacken}
+translate W StackReplayingBase {Återapplicerar stacken på %s}
+translate W StackReapplying {Återtillämpar steg %s av %s: %s}
+translate W StackEarlier {… %s tidigare}
+translate W StackInvertLine {invertera hela resultatet}
+translate W StackRemoveLine {ta sedan bort %s spel}
+translate W StackRemoveLineOne {ta sedan bort 1 spel}
+translate W StackHeader {Sök rubrik}
+translate W StackPosition {Placera}
 translate W StackCQL {CQL}
-# ====== TODO To be translated ======
-translate W StackTags {Tags}
-# ====== TODO To be translated ======
-translate W MergedRemoveFromFilter {Remove from filter}
+translate W StackTags {Taggar}
+translate W MergedRemoveFromFilter {Ta bort från filtret}
 }
 # end of english.tcl
 

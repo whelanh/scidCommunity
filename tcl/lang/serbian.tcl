@@ -3490,8 +3490,6 @@ translate Y StackRemoved {%s games removed}
 # ====== TODO To be translated ======
 translate Y StackRemovedOne {1 game}
 # ====== TODO To be translated ======
-translate Y StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
 translate Y StackRemove {Remove}
 # ====== TODO To be translated ======
 translate Y StackNone {Nothing is applied to the whole chain.}
@@ -3513,6 +3511,8 @@ translate Y StackEarlier {… %s earlier}
 translate Y StackInvertLine {invert that whole result}
 # ====== TODO To be translated ======
 translate Y StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate Y StackRemoveLineOne {then remove 1 game}
 # ====== TODO To be translated ======
 translate Y StackHeader {Header search}
 # ====== TODO To be translated ======

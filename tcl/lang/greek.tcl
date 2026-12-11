@@ -367,8 +367,7 @@ menuText G OptionsResources "Πόροι..." 0 {Επιλέξτε αρχεία π�
 menuText G OptionsWindowsDock "Προσκόληση παραθύρων" 0 {Προσκολήστε τα παράθυρα (χρειάζεται επανεκκίνηση)}
 menuText G OptionsWindowsSaveLayout "Αποθήκευση διάταξης" 0 {Αποθηκεύστε την διάταξη των παραθύρων}
 menuText G OptionsWindowsRestoreLayout "Αποκατάσταση διάταξης" 0 {Αποκαταστήστε προηγούμενη διάταξη παραθύρων}
-# ====== TODO To be translated ======
-menuText G OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText G OptionsResetGeometry "Επαναφορά γεωμετρίας παραθύρου" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText G OptionsLayoutDefault "1 (προεπιλογή)" 0
 menuText G OptionsWindowsShowGameInfo "Εμφάνιση πληροφοριών παρτίδας" 0 {Εμφανίστε τις πληροφορίες για την παρτίδα}
 menuText G OptionsWindowsAutoLoadLayout "Αυτόματη φόρτωση της πρώτης διάταξης" 0 {Αυτόματη φόρτωση κατά την εκκίνηση της πρώτης διάταξης}
@@ -1734,8 +1733,7 @@ translate G DBSelectSet {Θέα}
 translate G DBSelectSetUse {Αναζητείστε αυτήν την προβολή}
 translate G DBSelectSetClose {Κοντινή προβολή}
 translate G MergedListTitle {Συγχωνευμένη λίστα παιχνιδιών}
-# ====== TODO To be translated ======
-translate G MergedViewTitle {View %s}
+translate G MergedViewTitle {Προβολή %s}
 translate G MergedPrev {Προηγούμενη σελίδα}
 translate G MergedNext {Επόμενη σελίδα}
 translate G MergedStatus {%s βάσεις δεδομένων, %s παιχνίδια. εμφανίζει %s}
@@ -1765,8 +1763,7 @@ translate G SearchResultGone {Η παρτίδα από την οποία προ�
 translate G FilterAnd {AND (Περιορισμός φίλτρου)}
 translate G FilterOr {OR (Προσθήκη στο φίλτρο)}
 translate G FilterIgnore {IGNORE (Επαναφορά φίλτρου)}
-# ====== TODO To be translated ======
-translate G FilterInvert {Invert}
+translate G FilterInvert {Αντιστρέφω}
 translate G SearchType {Ειδος αναζήτησης:}
 translate G SearchBoardExact {Ακριβής θέση (όλα τα κομμάτια στα ίδια τετράγωνα)}
 translate G SearchBoardPawns {Πιόνια (ίδιο υλικό, όλα τα πιόνια στα ίδια τετράγωνα)}
@@ -2697,74 +2694,41 @@ translate G CQLUnreadableGames {%d παρτίδες δεν ήταν δυνατό
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate G NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate G StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate G StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate G StackChain {Chain}
-# ====== TODO To be translated ======
-translate G StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate G StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate G StackStep {Step}
-# ====== TODO To be translated ======
-translate G StackOperator {Operator}
-# ====== TODO To be translated ======
-translate G StackGroup {Group}
-# ====== TODO To be translated ======
-translate G StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate G StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate G StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate G StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate G StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate G StackInvert {Invert}
-# ====== TODO To be translated ======
-translate G StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate G StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate G StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate G StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate G StackRemove {Remove}
-# ====== TODO To be translated ======
-translate G StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate G StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate G StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate G StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate G StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate G StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate G StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate G StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate G StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate G StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate G StackHeader {Header search}
-# ====== TODO To be translated ======
-translate G StackPosition {Position}
-# ====== TODO To be translated ======
+
+translate G StackTitle {Επεξεργασία στοίβας}
+translate G StackEdit {Επεξεργασία στοίβας}
+translate G StackChain {Αλυσίδα}
+translate G StackWholeChain {Εφαρμόζεται σε όλη την αλυσίδα}
+translate G StackEvaluates {Αξιολογεί ως}
+translate G StackStep {Βήμα}
+translate G StackOperator {Χειριστής}
+translate G StackGroup {Ομάδα}
+translate G StackUngroup {Κατάργηση ομαδοποίησης}
+translate G StackGroupNeeds {Η ομάδα αναδιπλώνει τα βήματα που βρίσκονται στην ίδια λίστα. αυτά βρίσκονται μέσα σε διαφορετικές αγκύλες. Καταργήστε τα πρώτα.}
+translate G StackMatchInverted {Ταίριασμα ανεστραμμένο}
+translate G StackNegate {Αρνήστε τη στοίβα}
+translate G StackApply {Κάντε αίτηση και εκτελέστε ξανά}
+translate G StackInvert {Αντιστρέφω}
+translate G StackInvertHint {συμπλήρωμα του παραπάνω αποτελέσματος}
+translate G StackRemoved {%s παιχνίδια καταργήθηκαν}
+translate G StackRemovedOne {1 παιχνίδι}
+translate G StackRemove {Αφαιρώ}
+translate G StackNone {Τίποτα δεν εφαρμόζεται σε όλη την αλυσίδα.}
+translate G StackNothing {Δεν υπάρχει τίποτα για επανάληψη.}
+translate G StackFreeTip {Δεν υπάρχει τίποτα για επανάληψη: τα βήματα πριν από τη συμβουλή είναι ήδη εκεί, σε βάσεις δεδομένων %s.}
+translate G StackRerun {επανεκτελείται %s του %s μπαίνει μέσα %s βάσεις δεδομένων.}
+translate G StackReplaying {Εφαρμογή εκ νέου της στοίβας}
+translate G StackReplayingBase {Εκ νέου εφαρμογή της στοίβας σε %s}
+translate G StackReapplying {Εκ νέου εφαρμογή του βήματος %s από %s: %s}
+translate G StackEarlier {… %s νωρίτερα}
+translate G StackInvertLine {αντιστρέψτε ολόκληρο το αποτέλεσμα}
+translate G StackRemoveLine {στη συνέχεια αφαιρέστε τα παιχνίδια %s}
+translate G StackRemoveLineOne {στη συνέχεια αφαιρέστε 1 παιχνίδι}
+translate G StackHeader {Αναζήτηση κεφαλίδας}
+translate G StackPosition {Θέση}
 translate G StackCQL {CQL}
-# ====== TODO To be translated ======
-translate G StackTags {Tags}
-# ====== TODO To be translated ======
-translate G MergedRemoveFromFilter {Remove from filter}
+translate G StackTags {Ετικέτες}
+translate G MergedRemoveFromFilter {Αφαίρεση από το φίλτρο}
 }
 # end of english.tcl
 

@@ -342,8 +342,7 @@ menuText R OptionsResources "Ресурсы..." 0 {Выбрать ресурсн
 menuText R OptionsWindowsDock "Закрепить окна" 0 {Закрепить окна}
 menuText R OptionsWindowsSaveLayout "Сохранить расположение" 0 {Сохранить расположение}
 menuText R OptionsWindowsRestoreLayout "Восстановить расположение" 0 {Восстановить расположение}
-# ====== TODO To be translated ======
-menuText R OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText R OptionsResetGeometry "Сбросить геометрию окна" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText R OptionsLayoutDefault "1 (по умолчанию)" 0
 menuText R OptionsWindowsShowGameInfo "Показать информацию о партии" 0 {Показать информацию о партии}
 menuText R OptionsWindowsAutoLoadLayout "Автозагрузка первого расположения" 0 {Автозагрузка первого расположения на старте}
@@ -1709,8 +1708,7 @@ translate R DBSelectSet {Вид}
 translate R DBSelectSetUse {Искать это представление}
 translate R DBSelectSetClose {Закрыть вид}
 translate R MergedListTitle {Единый список игр}
-# ====== TODO To be translated ======
-translate R MergedViewTitle {View %s}
+translate R MergedViewTitle {Посмотреть %s}
 translate R MergedPrev {Предыдущая страница}
 translate R MergedNext {Следующая страница}
 translate R MergedStatus {%s базы данных, %s игры; показываю %s}
@@ -1740,8 +1738,7 @@ translate R SearchResultGone {Партия, из которой получен �
 translate R FilterAnd {И (ограничивающий фильтр)}
 translate R FilterOr {ИЛИ (добавить к фильтру)}
 translate R FilterIgnore {ИГНОРИРОВАТЬ (сбросить фильтр)}
-# ====== TODO To be translated ======
-translate R FilterInvert {Invert}
+translate R FilterInvert {Инвертировать}
 translate R SearchType {Тип поиска:}
 translate R SearchBoardExact {Точная позиция (все фигуры на тех же полях)}
 translate R SearchBoardPawns {Пешки (тот же материал, все пешки на тех же полях)}
@@ -2672,74 +2669,41 @@ translate R CQLUnreadableGames {%d партий не удалось прочит
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate R NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate R StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate R StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate R StackChain {Chain}
-# ====== TODO To be translated ======
-translate R StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate R StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate R StackStep {Step}
-# ====== TODO To be translated ======
-translate R StackOperator {Operator}
-# ====== TODO To be translated ======
-translate R StackGroup {Group}
-# ====== TODO To be translated ======
-translate R StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate R StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate R StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate R StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate R StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate R StackInvert {Invert}
-# ====== TODO To be translated ======
-translate R StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate R StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate R StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate R StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate R StackRemove {Remove}
-# ====== TODO To be translated ======
-translate R StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate R StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate R StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate R StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate R StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate R StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate R StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate R StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate R StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate R StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate R StackHeader {Header search}
-# ====== TODO To be translated ======
-translate R StackPosition {Position}
-# ====== TODO To be translated ======
-translate R StackCQL {CQL}
-# ====== TODO To be translated ======
-translate R StackTags {Tags}
-# ====== TODO To be translated ======
-translate R MergedRemoveFromFilter {Remove from filter}
+
+translate R StackTitle {Редактировать стек}
+translate R StackEdit {Редактировать стек}
+translate R StackChain {Цепь}
+translate R StackWholeChain {Применяется ко всей цепочке}
+translate R StackEvaluates {Оценивается как}
+translate R StackStep {Шаг}
+translate R StackOperator {Оператор}
+translate R StackGroup {Группа}
+translate R StackUngroup {Разгруппировать}
+translate R StackGroupNeeds {Группа переносит шаги, находящиеся в одном списке; они находятся в разных скобках. Сначала разгруппируйте их.}
+translate R StackMatchInverted {Матч перевернут}
+translate R StackNegate {Отрицать стек}
+translate R StackApply {Применить и повторить запуск}
+translate R StackInvert {Инвертировать}
+translate R StackInvertHint {дополнение результата выше}
+translate R StackRemoved {%s игры удалены}
+translate R StackRemovedOne {1 игра}
+translate R StackRemove {Удалять}
+translate R StackNone {Ничто не применяется ко всей цепочке.}
+translate R StackNothing {Нечего перезапускать.}
+translate R StackFreeTip {Повторно запускать нечего: шаги перед подсказкой уже есть в базах данных %s.}
+translate R StackRerun {Повторно запускает %s из шагов %s в базах данных %s.}
+translate R StackReplaying {Повторное применение стека}
+translate R StackReplayingBase {Повторное применение стека к %s}
+translate R StackReapplying {Повторное применение шага %s из %s: %s}
+translate R StackEarlier {… %s ранее}
+translate R StackInvertLine {инвертировать весь результат}
+translate R StackRemoveLine {затем удалите %s игры}
+translate R StackRemoveLineOne {тогда удали 1 игру}
+translate R StackHeader {Поиск по заголовку}
+translate R StackPosition {Позиция}
+translate R StackCQL {ККЛ}
+translate R StackTags {Теги}
+translate R MergedRemoveFromFilter {Удалить из фильтра}
 }
 # end of english.tcl
 

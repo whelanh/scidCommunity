@@ -313,8 +313,7 @@ menuText M OptionsResources "资源..." 0 {选择资源文件和文件夹}
 menuText M OptionsWindowsDock "停靠窗口" 0 {停靠窗口（需要重启）}
 menuText M OptionsWindowsSaveLayout "保存布局" 0 {保存布局}
 menuText M OptionsWindowsRestoreLayout "恢复布局" 0 {恢复布局}
-# ====== TODO To be translated ======
-menuText M OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText M OptionsResetGeometry "重置窗口几何形状" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText M OptionsLayoutDefault "1（默认）" 0
 menuText M OptionsWindowsShowGameInfo "显示对局信息" 0 {显示对局信息}
 menuText M OptionsWindowsAutoLoadLayout "自动加载第一个布局" 0 {启动时自动加载第一个布局}
@@ -1673,8 +1672,7 @@ translate M DBSelectSet {观点}
 translate M DBSelectSetUse {搜索此视图}
 translate M DBSelectSetClose {近景}
 translate M MergedListTitle {合并游戏列表}
-# ====== TODO To be translated ======
-translate M MergedViewTitle {View %s}
+translate M MergedViewTitle {查看%s}
 translate M MergedPrev {上一页}
 translate M MergedNext {下一页}
 translate M MergedStatus {%s 数据库、%s 游戏；显示 %s}
@@ -1704,8 +1702,7 @@ translate M SearchResultGone {此结果所属的对局已不在该数据库中�
 translate M FilterAnd {AND（限制过滤器）}
 translate M FilterOr {或（添加到过滤器）}
 translate M FilterIgnore {忽略（重置过滤器）}
-# ====== TODO To be translated ======
-translate M FilterInvert {Invert}
+translate M FilterInvert {倒置}
 translate M SearchType {搜索类型：}
 translate M SearchBoardExact {精确位置（所有棋子都在同一个方格上）}
 translate M SearchBoardPawns {棋子（相同材质，所有棋子都在同一方格上）}
@@ -2626,74 +2623,41 @@ translate M CQLUnreadableGames {%d 局棋无法读取}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate M NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate M StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate M StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate M StackChain {Chain}
-# ====== TODO To be translated ======
-translate M StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate M StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate M StackStep {Step}
-# ====== TODO To be translated ======
-translate M StackOperator {Operator}
-# ====== TODO To be translated ======
-translate M StackGroup {Group}
-# ====== TODO To be translated ======
-translate M StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate M StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate M StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate M StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate M StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate M StackInvert {Invert}
-# ====== TODO To be translated ======
-translate M StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate M StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate M StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate M StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate M StackRemove {Remove}
-# ====== TODO To be translated ======
-translate M StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate M StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate M StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate M StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate M StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate M StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate M StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate M StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate M StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate M StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate M StackHeader {Header search}
-# ====== TODO To be translated ======
-translate M StackPosition {Position}
-# ====== TODO To be translated ======
+
+translate M StackTitle {编辑堆栈}
+translate M StackEdit {编辑堆栈}
+translate M StackChain {链}
+translate M StackWholeChain {应用于全链条}
+translate M StackEvaluates {评估为}
+translate M StackStep {步}
+translate M StackOperator {操作员}
+translate M StackGroup {团体}
+translate M StackUngroup {取消分组}
+translate M StackGroupNeeds {组包含同一列表中的步骤；它们位于不同的括号内。首先取消它们的分组。}
+translate M StackMatchInverted {匹配倒置}
+translate M StackNegate {求反堆栈}
+translate M StackApply {应用并重新运行}
+translate M StackInvert {倒置}
+translate M StackInvertHint {上述结果的补集}
+translate M StackRemoved {%s 游戏已删除}
+translate M StackRemovedOne {1 场比赛}
+translate M StackRemove {消除}
+translate M StackNone {没有任何内容适用于整个链条。}
+translate M StackNothing {没有什么可以重新运行。}
+translate M StackFreeTip {无需重新运行：提示之前的步骤已经存在于 %s 数据库中。}
+translate M StackRerun {重新运行 %s 的 %s 介入 %s 数据库。}
+translate M StackReplaying {重新应用堆栈}
+translate M StackReplayingBase {将堆栈重新应用到 %s}
+translate M StackReapplying {重新应用步骤 %s 的 %s: %s}
+translate M StackEarlier {… %s 早些时候}
+translate M StackInvertLine {反转整个结果}
+translate M StackRemoveLine {然后删除 %s 游戏}
+translate M StackRemoveLineOne {然后删除 1 场比赛}
+translate M StackHeader {标题搜索}
+translate M StackPosition {位置}
 translate M StackCQL {CQL}
-# ====== TODO To be translated ======
-translate M StackTags {Tags}
-# ====== TODO To be translated ======
-translate M MergedRemoveFromFilter {Remove from filter}
+translate M StackTags {标签}
+translate M MergedRemoveFromFilter {从过滤器中取出}
 }
 # end of english.tcl
 

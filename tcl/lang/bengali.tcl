@@ -335,8 +335,7 @@ menuText b OptionsResources "সম্পদ..." 0 {সম্পদ ফাইল
 menuText b OptionsWindowsDock "ডক জানালা" 0 {ডক উইন্ডোজ (পুনরায় চালু করতে হবে)}
 menuText b OptionsWindowsSaveLayout "বিন্যাস সংরক্ষণ করুন" 0 {বিন্যাস সংরক্ষণ করুন}
 menuText b OptionsWindowsRestoreLayout "লেআউট পুনরুদ্ধার করুন" 0 {লেআউট পুনরুদ্ধার করুন}
-# ====== TODO To be translated ======
-menuText b OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText b OptionsResetGeometry "উইন্ডো জ্যামিতি রিসেট করুন" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText b OptionsLayoutDefault "1 (ডিফল্ট)" 0
 menuText b OptionsWindowsShowGameInfo "খেলার তথ্য দেখান" 0 {খেলার তথ্য দেখান}
 menuText b OptionsWindowsAutoLoadLayout "অটো লোড প্রথম লেআউট" 0 {স্টার্টআপে প্রথম লেআউট স্বয়ংক্রিয়ভাবে লোড করুন}
@@ -1695,8 +1694,7 @@ translate b DBSelectSet {দেখুন}
 translate b DBSelectSetUse {এই দৃশ্য অনুসন্ধান করুন}
 translate b DBSelectSetClose {ক্লোজ ভিউ}
 translate b MergedListTitle {একত্রিত খেলা}
-# ====== TODO To be translated ======
-translate b MergedViewTitle {View %s}
+translate b MergedViewTitle {দেখুন %s}
 translate b MergedPrev {তৃতীয় পাতা}
 translate b MergedNext {পরবর্তী পৃষ্ঠা}
 translate b MergedStatus {%s ডাটাবেস, %s গেমস; দেখাচ্ছে %s}
@@ -1726,8 +1724,7 @@ translate b SearchResultGone {যে গেম থেকে এই ফলাফ�
 translate b FilterAnd {এবং (ফিল্টার সীমাবদ্ধ)}
 translate b FilterOr {বা (ফিল্টারে যোগ করুন)}
 translate b FilterIgnore {উপেক্ষা করুন (ফিল্টার রিসেট করুন)}
-# ====== TODO To be translated ======
-translate b FilterInvert {Invert}
+translate b FilterInvert {উল্টানো}
 translate b SearchType {অনুসন্ধানের ধরন:}
 translate b SearchBoardExact {সঠিক অবস্থান (একই বর্গক্ষেত্রে সমস্ত টুকরা)}
 translate b SearchBoardPawns {প্যানস (একই উপাদান, একই বর্গক্ষেত্রের সমস্ত প্যান)}
@@ -2648,74 +2645,41 @@ translate b CQLUnreadableGames {%d টি গেম পড়া যায়ন
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate b NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate b StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate b StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate b StackChain {Chain}
-# ====== TODO To be translated ======
-translate b StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate b StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate b StackStep {Step}
-# ====== TODO To be translated ======
-translate b StackOperator {Operator}
-# ====== TODO To be translated ======
-translate b StackGroup {Group}
-# ====== TODO To be translated ======
-translate b StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate b StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate b StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate b StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate b StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate b StackInvert {Invert}
-# ====== TODO To be translated ======
-translate b StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate b StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate b StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate b StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate b StackRemove {Remove}
-# ====== TODO To be translated ======
-translate b StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate b StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate b StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate b StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate b StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate b StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate b StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate b StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate b StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate b StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate b StackHeader {Header search}
-# ====== TODO To be translated ======
-translate b StackPosition {Position}
-# ====== TODO To be translated ======
-translate b StackCQL {CQL}
-# ====== TODO To be translated ======
-translate b StackTags {Tags}
-# ====== TODO To be translated ======
-translate b MergedRemoveFromFilter {Remove from filter}
+
+translate b StackTitle {স্ট্যাক সম্পাদনা করুন}
+translate b StackEdit {স্ট্যাক সম্পাদনা করুন}
+translate b StackChain {চেইন}
+translate b StackWholeChain {পুরো চেইনে প্রয়োগ করা হয়েছে}
+translate b StackEvaluates {হিসাবে মূল্যায়ন করে}
+translate b StackStep {ধাপ}
+translate b StackOperator {অপারেটর}
+translate b StackGroup {গ্রুপ}
+translate b StackUngroup {আনগ্রুপ করুন}
+translate b StackGroupNeeds {গ্রুপ মোড়ক ধাপগুলি একই তালিকায় দাঁড়ানো; এই বিভিন্ন বন্ধনী ভিতরে আছে. তাদের প্রথমে আনগ্রুপ করুন।}
+translate b StackMatchInverted {ম্যাচ উল্টানো}
+translate b StackNegate {নেগেট স্ট্যাক}
+translate b StackApply {আবেদন করুন এবং পুনরায় চালান}
+translate b StackInvert {উল্টানো}
+translate b StackInvertHint {উপরের ফলাফলের পরিপূরক}
+translate b StackRemoved {%s গেম সরানো হয়েছে}
+translate b StackRemovedOne {১টি খেলা}
+translate b StackRemove {সরান}
+translate b StackNone {পুরো চেইনে কিছুই প্রয়োগ করা হয় না।}
+translate b StackNothing {পুনরায় চালানোর কিছু নেই.}
+translate b StackFreeTip {পুনরায় চালানোর কিছু নেই: %s ডাটাবেসে, টিপের আগের ধাপগুলি ইতিমধ্যেই আছে।}
+translate b StackRerun {আবার রান করে %s এর %s পদক্ষেপ %s ডাটাবেস}
+translate b StackReplaying {স্ট্যাক পুনরায় প্রয়োগ করা হচ্ছে}
+translate b StackReplayingBase {স্ট্যাকটি %s এ পুনরায় প্রয়োগ করা হচ্ছে}
+translate b StackReapplying {পুনরায় আবেদনের ধাপ %s এর %s: %s}
+translate b StackEarlier {… %s আগে}
+translate b StackInvertLine {যে পুরো ফলাফল উল্টানো}
+translate b StackRemoveLine {তারপর অপসারণ %s গেম}
+translate b StackRemoveLineOne {তারপর 1 গেম সরান}
+translate b StackHeader {হেডার অনুসন্ধান}
+translate b StackPosition {অবস্থান}
+translate b StackCQL {সিকিউএল}
+translate b StackTags {ট্যাগ}
+translate b MergedRemoveFromFilter {ফিল্টার থেকে সরান}
 }
 # end of english.tcl
 

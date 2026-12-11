@@ -343,8 +343,7 @@ menuText O OptionsResources "Ressurser..." 0 {Velg ressursfiler og mapper}
 menuText O OptionsWindowsDock "Dock vinduer" 0 {Dock vinduer}
 menuText O OptionsWindowsSaveLayout "Lagre layout" 0 {Lagre layout}
 menuText O OptionsWindowsRestoreLayout "Gjenopprett layout" 0 {Gjenopprett layout}
-# ====== TODO To be translated ======
-menuText O OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText O OptionsResetGeometry "Tilbakestill vindusgeometri" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText O OptionsLayoutDefault "1 (standard)" 0
 menuText O OptionsWindowsShowGameInfo "Vis spillinformasjon" 0 {Vis spillinformasjon}
 menuText O OptionsWindowsAutoLoadLayout "Last inn første layout automatisk" 0 {Last inn første layout automatisk ved oppstart}
@@ -1712,8 +1711,7 @@ translate O DBSelectSet {Utsikt}
 translate O DBSelectSetUse {Søk i denne visningen}
 translate O DBSelectSetClose {Lukk visning}
 translate O MergedListTitle {Sammenslått spillliste}
-# ====== TODO To be translated ======
-translate O MergedViewTitle {View %s}
+translate O MergedViewTitle {Se %s}
 translate O MergedPrev {Forrige side}
 translate O MergedNext {Neste side}
 translate O MergedStatus {%s databaser, %s spill; viser %s}
@@ -1743,8 +1741,7 @@ translate O SearchResultGone {Partiet dette resultatet kommer fra, finnes ikke l
 translate O FilterAnd {AND (Kun på filter)}
 translate O FilterOr {OR (Legg til filter)}
 translate O FilterIgnore {IGNORE (Nullstill filter)}
-# ====== TODO To be translated ======
-translate O FilterInvert {Invert}
+translate O FilterInvert {Inverter}
 translate O SearchType {Søketype:}
 translate O SearchBoardExact {Nøyaktig stilling (alle brikker på samme felt)}
 translate O SearchBoardPawns {Bønder (samme kvalitet, alle bønder på samme felt)}
@@ -2670,74 +2667,41 @@ translate O CQLUnreadableGames {%d parti(er) kunne ikke leses}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate O NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate O StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate O StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate O StackChain {Chain}
-# ====== TODO To be translated ======
-translate O StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate O StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate O StackStep {Step}
-# ====== TODO To be translated ======
-translate O StackOperator {Operator}
-# ====== TODO To be translated ======
-translate O StackGroup {Group}
-# ====== TODO To be translated ======
-translate O StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate O StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate O StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate O StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate O StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate O StackInvert {Invert}
-# ====== TODO To be translated ======
-translate O StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate O StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate O StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate O StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate O StackRemove {Remove}
-# ====== TODO To be translated ======
-translate O StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate O StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate O StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate O StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate O StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate O StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate O StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate O StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate O StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate O StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate O StackHeader {Header search}
-# ====== TODO To be translated ======
-translate O StackPosition {Position}
-# ====== TODO To be translated ======
+
+translate O StackTitle {Rediger stabelen}
+translate O StackEdit {Rediger stabelen}
+translate O StackChain {Kjede}
+translate O StackWholeChain {Påføres hele kjeden}
+translate O StackEvaluates {Vurderer som}
+translate O StackStep {Skritt}
+translate O StackOperator {Operatør}
+translate O StackGroup {Gruppe}
+translate O StackUngroup {Del grupperingen}
+translate O StackGroupNeeds {Gruppe bryter trinn som står i samme liste; disse er innenfor forskjellige parenteser. Del dem opp først.}
+translate O StackMatchInverted {Match omvendt}
+translate O StackNegate {Neger stabelen}
+translate O StackApply {Påfør og kjør på nytt}
+translate O StackInvert {Inverter}
+translate O StackInvertHint {komplement til resultatet ovenfor}
+translate O StackRemoved {%s spill er fjernet}
+translate O StackRemovedOne {1 spill}
+translate O StackRemove {Fjerne}
+translate O StackNone {Ingenting brukes på hele kjeden.}
+translate O StackNothing {Ingenting å kjøre på nytt.}
+translate O StackFreeTip {Ingenting å kjøre på nytt: trinnene før tipset er allerede der, i %s databaser.}
+translate O StackRerun {Kjører %s av %s trinn på nytt i %s databaser.}
+translate O StackReplaying {Påføring av stabelen på nytt}
+translate O StackReplayingBase {Bruker stabelen på nytt på %s}
+translate O StackReapplying {Bruker trinn %s av %s på nytt: %s}
+translate O StackEarlier {… %s tidligere}
+translate O StackInvertLine {snu hele resultatet}
+translate O StackRemoveLine {fjern deretter %s spill}
+translate O StackRemoveLineOne {fjern deretter 1 spill}
+translate O StackHeader {Overskriftssøk}
+translate O StackPosition {Posisjon}
 translate O StackCQL {CQL}
-# ====== TODO To be translated ======
-translate O StackTags {Tags}
-# ====== TODO To be translated ======
-translate O MergedRemoveFromFilter {Remove from filter}
+translate O StackTags {Tagger}
+translate O MergedRemoveFromFilter {Fjern fra filteret}
 }
 # end of english.tcl
 

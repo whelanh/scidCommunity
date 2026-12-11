@@ -354,8 +354,7 @@ menuText K OptionsResources "Recursos..." 0 {Tria carpetes i fitxers de recursos
 menuText K OptionsWindowsDock "Bloqueja finestres" 0 {Bloqueja i agrupa finestres}
 menuText K OptionsWindowsSaveLayout "Desar disposició" 0 {Desar disposició}
 menuText K OptionsWindowsRestoreLayout "Restaurar disposició" 0 {Restaurar disposició}
-# ====== TODO To be translated ======
-menuText K OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText K OptionsResetGeometry "Restableix la geometria de la finestra" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText K OptionsLayoutDefault "1 (per defecte)" 0
 menuText K OptionsWindowsShowGameInfo "Mostrar informació de la partida" 0 {Mostrar informació de la partida}
 menuText K OptionsWindowsAutoLoadLayout "Auto carregar primera disposició" 0 {Autocarregar primera disposició en començar}
@@ -1730,8 +1729,7 @@ translate K DBSelectSet {Veure}
 translate K DBSelectSetUse {Cerca en aquesta vista}
 translate K DBSelectSetClose {Vista tancada}
 translate K MergedListTitle {Llista de jocs combinada}
-# ====== TODO To be translated ======
-translate K MergedViewTitle {View %s}
+translate K MergedViewTitle {Veure %s}
 translate K MergedPrev {Pàgina anterior}
 translate K MergedNext {Pàgina següent}
 translate K MergedStatus {%s bases de dades, %s jocs; mostrant %s}
@@ -1761,8 +1759,7 @@ translate K SearchResultGone {La partida d'on prové aquest resultat ja no és e
 translate K FilterAnd {Y (Restringir filtre)}
 translate K FilterOr {O (Afegir al filtre)}
 translate K FilterIgnore {IGNORAR (Posar a zero el filtre)}
-# ====== TODO To be translated ======
-translate K FilterInvert {Invert}
+translate K FilterInvert {Invertir}
 translate K SearchType {Tipus de recerca:}
 translate K SearchBoardExact {Posició exacta (totes les peces a les mateixes caselles)}
 translate K SearchBoardPawns {Peons (igual material, tots els peons a les mateixes caselles)}
@@ -2692,74 +2689,41 @@ translate K CQLUnreadableGames {%d partida/es no s'han pogut llegir}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate K NagLimitReached {This move already carries the maximum number of annotation symbols}
-# ====== TODO To be translated ======
-translate K StackTitle {Edit stack}
-# ====== TODO To be translated ======
-translate K StackEdit {Edit stack}
-# ====== TODO To be translated ======
-translate K StackChain {Chain}
-# ====== TODO To be translated ======
-translate K StackWholeChain {Applied to the whole chain}
-# ====== TODO To be translated ======
-translate K StackEvaluates {Evaluates as}
-# ====== TODO To be translated ======
-translate K StackStep {Step}
-# ====== TODO To be translated ======
-translate K StackOperator {Operator}
-# ====== TODO To be translated ======
-translate K StackGroup {Group}
-# ====== TODO To be translated ======
-translate K StackUngroup {Ungroup}
-# ====== TODO To be translated ======
-translate K StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
-# ====== TODO To be translated ======
-translate K StackMatchInverted {Match inverted}
-# ====== TODO To be translated ======
-translate K StackNegate {Negate stack}
-# ====== TODO To be translated ======
-translate K StackApply {Apply and re-run}
-# ====== TODO To be translated ======
-translate K StackInvert {Invert}
-# ====== TODO To be translated ======
-translate K StackInvertHint {complement of the result above}
-# ====== TODO To be translated ======
-translate K StackRemoved {%s games removed}
-# ====== TODO To be translated ======
-translate K StackRemovedOne {1 game}
-# ====== TODO To be translated ======
-translate K StackRemoveLineOne {then remove 1 game}
-# ====== TODO To be translated ======
-translate K StackRemove {Remove}
-# ====== TODO To be translated ======
-translate K StackNone {Nothing is applied to the whole chain.}
-# ====== TODO To be translated ======
-translate K StackNothing {Nothing to re-run.}
-# ====== TODO To be translated ======
-translate K StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
-# ====== TODO To be translated ======
-translate K StackRerun {Re-runs %s of %s steps in %s databases.}
-# ====== TODO To be translated ======
-translate K StackReplaying {Re-applying the stack}
-# ====== TODO To be translated ======
-translate K StackReplayingBase {Re-applying the stack to %s}
-# ====== TODO To be translated ======
-translate K StackReapplying {Re-applying step %s of %s: %s}
-# ====== TODO To be translated ======
-translate K StackEarlier {… %s earlier}
-# ====== TODO To be translated ======
-translate K StackInvertLine {invert that whole result}
-# ====== TODO To be translated ======
-translate K StackRemoveLine {then remove %s games}
-# ====== TODO To be translated ======
-translate K StackHeader {Header search}
-# ====== TODO To be translated ======
-translate K StackPosition {Position}
-# ====== TODO To be translated ======
+
+translate K StackTitle {Edita la pila}
+translate K StackEdit {Edita la pila}
+translate K StackChain {Cadena}
+translate K StackWholeChain {Aplicat a tota la cadena}
+translate K StackEvaluates {S'avalua com}
+translate K StackStep {Pas}
+translate K StackOperator {Operador}
+translate K StackGroup {Grup}
+translate K StackUngroup {Desagrupar}
+translate K StackGroupNeeds {El grup embolcalla els passos que es troben a la mateixa llista; aquests estan dins de diferents claudàtors. Desagrupeu-los primer.}
+translate K StackMatchInverted {Partit invertit}
+translate K StackNegate {Nega la pila}
+translate K StackApply {Aplicar i tornar a executar}
+translate K StackInvert {Invertir}
+translate K StackInvertHint {complement del resultat anterior}
+translate K StackRemoved {%s jocs eliminats}
+translate K StackRemovedOne {1 joc}
+translate K StackRemove {Eliminar}
+translate K StackNone {No s'aplica res a tota la cadena.}
+translate K StackNothing {Res per tornar a executar.}
+translate K StackFreeTip {Res per tornar a executar: els passos abans de la punta ja hi són, a les bases de dades %s.}
+translate K StackRerun {Torna a executar %s dels %s passos a les bases de dades %s.}
+translate K StackReplaying {Tornant a aplicar la pila}
+translate K StackReplayingBase {Tornant a aplicar la pila a %s}
+translate K StackReapplying {Tornant a aplicar el pas %s de %s: %s}
+translate K StackEarlier {… %s abans}
+translate K StackInvertLine {invertir tot aquest resultat}
+translate K StackRemoveLine {després treure %s jocs}
+translate K StackRemoveLineOne {després elimina 1 joc}
+translate K StackHeader {Cerca de capçaleres}
+translate K StackPosition {Posició}
 translate K StackCQL {CQL}
-# ====== TODO To be translated ======
-translate K StackTags {Tags}
-# ====== TODO To be translated ======
-translate K MergedRemoveFromFilter {Remove from filter}
+translate K StackTags {Etiquetes}
+translate K MergedRemoveFromFilter {Eliminar del filtre}
 }
 # end of english.tcl
 
