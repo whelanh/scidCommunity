@@ -3799,10 +3799,6 @@ set helpText(V,Formats) {<h1>scidCommunity File Formats</h1>
   פורמט קובץ ה-EPD מתואר בתקן <a Author Related>PGN</a>.
   </p>
   <p>
-  קובץ אימייל (סיומת: ".sem") עבור מסד נתונים מאחסן פרטים של המתנגדים
-  אתה שולח הודעות אימייל אל.
-  </p>
-  <p>
   ניתן לשמור ולהחזיר את הגדרות חיפוש הכותרות באמצעות
   <b>Layout</b> לחצן <a Searches Header>Header Search</a>
   חלון. פריסות עם שם מאוחסנות בקובץ ההעדפות של scidCommunity

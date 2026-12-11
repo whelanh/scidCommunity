@@ -3799,10 +3799,6 @@ set helpText(B,Formats) {<h1>Formatos de arquivo da comunidade scid</h1>
   O formato do arquivo EPD é descrito no padrão <a Author Related>PGN </a>.
   </p>
   <p>
-  Um arquivo de e-mail (sufixo: ".sem") para um banco de dados armazena detalhes dos oponentes
-  para quem você envia mensagens de e-mail.
-  </p>
-  <p>
   As configurações de pesquisa de cabeçalho podem ser salvas e recuperadas usando o
   <b>Botão Layout</b> na <a Searches Header>Pesquisa de cabeçalho</a>
   janela. Layouts nomeados são armazenados no arquivo de preferências do scidCommunity

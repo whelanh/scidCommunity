@@ -3813,10 +3813,6 @@ set helpText(I,Formats) {<h1>Formati di file scidCommunity</h1>
   Il formato del file EPD è descritto nel file <a Author Related>Norma PGN</a>.
   </p>
   <p>
-  Un file di posta elettronica (suffisso: ".sem") per un database memorizza i dettagli degli avversari
-  a cui invii messaggi di posta elettronica.
-  </p>
-  <p>
   Le impostazioni di ricerca dell'intestazione possono essere salvate e richiamate utilizzando il file
   <b>Disposizione</b> pulsante in <a Searches Header>Ricerca di intestazioni</a>
   finestra. I layout con nome vengono archiviati nel file delle preferenze di scidCommunity

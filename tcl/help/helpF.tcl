@@ -3848,10 +3848,6 @@ set helpText(F,Formats) {<h1>Formats de fichiers scidCommunity</h1>
   Le format de fichier EPD est décrit dans le <a Author Related>Norme PGN</a>.
   </p>
   <p>
-  Un fichier email (suffixe : ".sem") pour une base de données stocke les détails des opposants
-  à qui vous envoyez des e-mails.
-  </p>
-  <p>
   Les paramètres de recherche d'en-tête peuvent être enregistrés et rappelés à l'aide du
   <b>Mise en page</b> bouton dans le <a Searches Header>Recherche d'en-tête</a>
   fenêtre. Les mises en page nommées sont stockées dans le fichier de préférences de scidCommunity

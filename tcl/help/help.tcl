@@ -4733,10 +4733,6 @@ set helpText(Formats) {<h1>scidCommunity File Formats</h1>
   The EPD file format is described in the <a Author Related>PGN standard</a>.
   </p>
   <p>
-  An email (suffix: ".sem") file for a database stores details of the opponents
-  you send email messages to.
-  </p>
-  <p>
   Header search settings can be saved and recalled using the
   <b>Presets</b> button in the <a Searches Header>Header Search</a>
   window. Named presets are stored in scidCommunity's preferences file

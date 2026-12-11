@@ -3829,10 +3829,6 @@ set helpText(S,Formats) {<h1>scidFormatos de archivos comunitarios</h1>
   El formato de archivo EPD se describe en el estándar <a Author Related>PGN</a>.
   </p>
   <p>
-  Un archivo de correo electrónico (sufijo: ".sem") para una base de datos almacena detalles de los oponentes.
-  envías mensajes de correo electrónico.
-  </p>
-  <p>
   La configuración de búsqueda de encabezado se puede guardar y recuperar usando el
   <b> Botón Diseño </b> en <a Searches Header> Búsqueda de encabezado </a>
   ventana. Los diseños con nombre se almacenan en el archivo de preferencias de scidCommunity

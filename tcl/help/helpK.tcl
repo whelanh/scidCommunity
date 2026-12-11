@@ -3800,10 +3800,6 @@ set helpText(K,Formats) {<h1>Formats de fitxers scidCommunity</h1>
   El format del fitxer EPD es descriu a la pàgina <a Author Related>Estàndard PGN</a>.
   </p>
   <p>
-  Un fitxer de correu electrònic (sufix: ".sem") per a una base de dades emmagatzema els detalls dels oponents
-  envieu missatges de correu electrònic.
-  </p>
-  <p>
   Els paràmetres de cerca de capçaleres es poden desar i recuperar amb el
   <b>Disseny</b> botó a <a Searches Header>Cerca de capçaleres</a>
   finestra. Els dissenys amb nom s'emmagatzemen al fitxer de preferències de scidCommunity

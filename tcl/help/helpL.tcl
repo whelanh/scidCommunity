@@ -3797,10 +3797,6 @@ set helpText(L,Formats) {<h1>Formate de fișiere scidCommunity</h1>
   Formatul fișierului EPD este descris în standardul <a Author Related>PGN </a>.
   </p>
   <p>
-  Un fișier de e-mail (sufix: „.sem”) pentru o bază de date stochează detaliile adversarilor
-  la care trimiteți mesaje de e-mail.
-  </p>
-  <p>
   Setările de căutare antet pot fi salvate și rechemate utilizând
   <b>Butonul Aspect</b> din <a Searches Header>Căutare antet</a>
   fereastra. Aspectele denumite sunt stocate în fișierul de preferințe al scidCommunity

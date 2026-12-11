@@ -3782,10 +3782,6 @@ set helpText(N,Formats) {<h1>scidCommunity-bestandsformaten</h1>
   Het EPD-bestandsformaat wordt beschreven in de <a Author Related>PGN-standaard </a>.
   </p>
   <p>
-  Een e-mailbestand (achtervoegsel: ".sem") voor een database slaat details van de tegenstanders op
-  waarnaar u e-mailberichten verzendt.
-  </p>
-  <p>
   Headerzoekinstellingen kunnen worden opgeslagen en opgeroepen met behulp van de
   <b> Knop Lay-out </b> in <a Searches Header> Koptekst zoeken </a>
   venster. Benoemde lay-outs worden opgeslagen in het voorkeurenbestand van scidCommunity
