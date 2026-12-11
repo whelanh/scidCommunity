@@ -237,9 +237,6 @@ menuText S ToolsCtgConvert "Convertir CTG a OBR..." 0 {Convierta un libro ChessB
 menuText S ToolsRapidAnnotate "Anotar desde el gráfico de puntuación" 0 {Escribe las evaluaciones y anotaciones del gráfico de puntuación del motor en el juego actual (Ctrl+Shift+A)}
 menuText S ToolsDownloadTWIC "Descargar juegos TWIC" 0 {Descargar los últimos juegos The Week In Chess (TWIC)}
 menuText S ToolsConnectHardware "Conectar hardware" 0 {Conecta hardware externo"}
-menuText S ToolsConnectHardwareConfigure "Configuración..." 1 {Configuración}
-menuText S ToolsConnectHardwareNovagCitrineConnect "Conectar Novag" 0 {Conecta Novag}
-menuText S ToolsConnectHardwareInputEngineConnect "Conectar motor de entrada" 0 {Conecta un motor de entrada (e.d. DGT)}
 
 menuText S ToolsPInfo "Información del jugador" 16 \
   {Abre/actualiza la ventana de información del jugador}
@@ -2448,23 +2445,9 @@ translate S CCDlgPassword   {Contraseña:}
 translate S CCDlgShowPassword {Mostrar contraseña}
 
 # Connect Hardware dialogs
-translate S ExtHWConfigConnection {Configurar hardware externo}
-translate S ExtHWPort {Puerto}
-translate S ExtHWEngineCmd {Comando del motor}
-translate S ExtHWEngineParam {Parámetro del motor}
-translate S ExtHWShowButton {Mostrar botón}
-translate S ExtHWHardware {Hardware}
-translate S ExtHWNovag {Novag Citrine}
-translate S ExtHWInputEngine {Motor de entrada}
-translate S ExtHWNoBoard {Sin tablero}
-translate S NovagReferee {Árbitro}
 
 # Input Engine dialogs
-translate S IEConsole {Consola de entrada del motor}
-translate S IESending {Movimientos enviados por}
-translate S IESynchronise {Sincronizar}
 translate S IERotate  {Rotar}
-translate S IEUnableToStart {Imposible empezar con el motor de entrada:}
 
 translate S Board {Tablero}
 translate S showGameInfo {Mostrar información de la partida}

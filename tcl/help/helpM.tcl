@@ -114,8 +114,6 @@ set helpText(M,Index) {<h1>scid社区帮助主题索引</h1>
   <li><a Sorting>数据库排序</a></li>
   <li><a Switcher>数据库切换器</a>窗口</li>
   <li><a Maintenance Twins>删除双胞胎游戏</a></li>
-  <li><a HardwareConfig>DGT电子棋盘</a></li>
-  <li><a InputEngine>DGT使用</a></li>
   <li><a Metadata>都柏林核心元数据</a></li>
   </ul>
   
@@ -130,7 +128,7 @@ set helpText(M,Index) {<h1>scid社区帮助主题索引</h1>
   <li><a Moves>输入棋步</a></li>
   <li><a EPD>EPD文件</a></li>
   <li><a Export>将游戏导出到文本文件</a></li>
-  <li><a HardwareConfig>外部硬件（Novag、DGT...）</a></li>
+  <li><a Eboards>外部硬件 (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -163,7 +161,6 @@ set helpText(M,Index) {<h1>scid社区帮助主题索引</h1>
   <li><a Searches Header>标头搜索</a></li>
   <li><a Menus Help>帮助菜单</a></li>
   <li><a Hints>提示</a></li>
-  <li><a HardwareConfig>使用硬件(Novag、DGT)</a></li>
   </ul>
   
   <h3>我</h3>
@@ -172,7 +169,6 @@ set helpText(M,Index) {<h1>scid社区帮助主题索引</h1>
   <li><a ImportChessCom>导入Chess.com游戏</a></li>
   <li><a ImportLichess>导入巫师游戏</a></li>
   <li><a Moves Informant>信息符号</a></li>
-  <li><a InputEngine>输入引擎驱动器</a></li>
   </ul>
   
   
@@ -201,8 +197,6 @@ set helpText(M,Index) {<h1>scid社区帮助主题索引</h1>
   <li><a Maintenance Spellcheck>姓名、拼写检查</a></li>
   <li><a NAGs>NAG注释值</a></li>
   <li><a Annotating Null>空动作</a></li>
-  <li><a HardwareConfig>Novag Citrine电子棋盘</a></li>
-  <li><a Novag>Novag 黄水晶用法</a></li>
   </ul>
   
   <h3>O</h3>
@@ -759,14 +753,8 @@ set helpText(M,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4843,310 +4831,8 @@ set helpText(M,BookTuning) {<h1>书籍调音</h1>
 }
 
 
-set helpTitle(M,Novag) "连接 Novag Citrine 国际象棋棋盘"
-set helpText(M,Novag) {<h1>连接 Novag Citrine 国际象棋棋盘</h1>
-   <p>
-   Novag Citrine 是一个可以连接的木制棋盘
-   通过串行连接从 PC 上获取。它可以与 scidCommunity 一起使用
-   进入游戏、与电脑对手或在 FICS 上对战
-   提供“自然”的国际象棋界面。
-   </p>
-   <p>
-   <b>笔记</b>：在使用该板之前，必须 <a
-   HardwareConfig>配置要使用的端口。</a>
-   </p>
-   <p>
-   设置正确的端口后，选择“工具”/“连接硬件”/
-   连接 Novag Citrine 以连接电路板，或者只需单击
-   硬件连接按钮 <button tb_eng_disconnected>。这个
-   按钮还显示 <a HardwareStatus> 的状态
-   连接。</a>
-
-   #### 需要详细描述 ---###
-   </p>
-  <p><footer>（更新：scidCommunity，2026 年 4 月）</footer></p>
-
-}
 
 
-set helpTitle(M,HardwareConfig) "连接外部硬件"
-set helpText(M,HardwareConfig) {<h1>连接外部硬件</h1>
-  有两种硬件可以配合scidCommunity来玩
-  或输入游戏。从以下选择 <term>硬件</term> 列出一个
-  您希望使用：
-  <ul>
-    <li><term>诺瓦格黄水晶</term> （和兼容的板）使用
-    专为 Novag 开发的内部驱动程序
-    黄水晶板，但是可能存在其他支持的板
-    该协议。  该驱动程序允许输入动作，但棋盘
-    逻辑无法识别棋盘上设置的位置，也无法识别
-    件如此。
-    </li>
-    <li><term>输入引擎</term> 驱动程序本来就是免费的，
-    开放接口可将任何硬件连接到某些 GUI（例如 scidCommunity）。它
-    模仿国际象棋引擎的常见风格。的
-    协议规范以及适合的驱动程序
-    DGT 电子棋盘可在 <url
-    http://dgtdrv.sourceforge.net>dgtdrv 网站</url>。  取决于
-    董事会可能知道所设置的位置和硬件
-    通过他们的移动棋子。这是例如DGT 板的情况就是如此。
-    </li>
-  </ul>
-  <p>
-  <b>笔记</b> scidCommunity 默认不包含任何输入引擎。输入
-  引擎是独立的程序，可以与
-  各种 GUI。
-  </p>
-  <p>
-  选择至少要使用端口的硬件后，该硬件
-  已连接到，必须指定。取决于操作
-  使用此端口的系统和主板各不相同。然而，通常
-  外部硬件通过串行、USB 或蓝牙连接
-  连接，其中后两者只是串行的派生
-  连接。取决于平台中端口的常用名称
-  问题是：
-  </p>
-  <ul>
-    <li><term>Unix</term> （包括。 <term>Linux</term>)：通常是一个文件
-    在 <term>/dev</term> 使用目录。对于串行端口
-    常见的命名是 <term>/dev/ttyS0</term>，对于第一个系列
-    港口, <term>/dev/ttyS1</term>，第二个，依此类推。对于
-    串行 USB 设备常见名称包括 <term>/dev/ttyUSB0</term>
-    首先， <term>/dev/ttyUSB1</term> 第二个，依此类推。
-    其他不太常见的名字是 <term>/dev/usb/tts/*</term> 或者
-    <term>/dev/usbdev*</term> （其中星号 * 代表某些
-    附加名称）。蓝牙设备通常显示为
-    <term>/dev/rfcomm0</term> 首先， <term>/dev/rfcomm1</term>
-    第二个，依此类推。
-    </li>
-    <li><term>苹果系统</term>:
-    #### 需要 Mac OS X 上的命名详细信息 ---###
-    </li>
-    <li><term>视窗</term> 遵循通常的 DOS 约定，其中
-    串行端口有标签 <term>串口1：</term>,
-    <term>通讯2：</term> 等等。此命名也适用于
-    转换器，但有时它们得到的数字会超过 4。
-    </li>
-    <li><term>显示按钮</term> 将启用 <a
-    HardwareStatus>硬件连接按钮</a> 在工具栏中如果
-    检查过。如果未选中，该按钮将不会显示以节省空间。
-    删除该按钮需要重新启动 scidCommunity。
-    </li>
-  </ul>
-  <p>
-  <b>笔记</b>：如果板通过 USB 连接到串行或
-  蓝牙到串行转换器，这些适配器通常出现在
-  以上方案也是如此。
-  </p>
-  <p>
-  如果应使用输入引擎兼容的驱动程序，则以下内容
-  需要填写的字段（对于 Novag 驱动程序，它们是
-  禁用）：
-  </p>
-  <ul>
-     <li><term>发动机指令</term>: 程序的名称
-     用作驱动引擎。完全限定名称可能是
-     必需的，就像在配置中一样 <a Engine>国际象棋引擎</a>。 （例如 Linux 上的 DGT 驱动程序引擎
-     系统通常被称为 <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>发动机参数</term>：该字段中给出的文本
-     作为参数传递给驱动程序引擎。价值观
-     此处所需取决于驱动程序，并且应在其中给出
-     文档。 （例如，DGT 驱动程序引擎需要两个字母
-     指定棋盘方向和应采取的动作的代码
-     发送到 GUI。第一个字母可能是 <term>我</term> 或者
-     <term>r</term> 取决于坐在白人左边的时钟或
-     对了，第二个字母可能是 <term>一个</term>, <term>乙</term> 或者
-     <term>w</term> 取决于是全部、仅黑人还是仅白人
-     应发送动作。）
-     </li>
-  </ul>
-  <p>
-  击球 <term>好的</term> 将把设置存储在 scidCommunity 的配置中
-  并立即启动所选的驱动程序。
-  </p>
-  <p>
-  外部板卡的状态可以通过 <a
-  HardwareStatus>硬件状态</a> 按钮。这个按钮还可以
-  用于立即连接已配置的硬件，无需
-  呼叫 <term>配置</term> 对话。
-  </p>
-
-
-  <p><footer>（更新：scidCommunity，2026 年 4 月）</footer></p>
-
-}
-
-
-set helpTitle(M,HardwareStatus) "外部硬件状态"
-set helpText(M,HardwareStatus) {<h1>外部硬件状态</h1>
-   <p>
-   该按钮位于 scidCommunity 工具栏的右侧。取决于
-   外部硬件的状态显示不同的图标：
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   这是程序启动后的正常状态，显示没有
-   外部硬件此时处于活动状态。按下按钮将
-   连接配置的硬件。
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity开始与外部硬件通信，
-   初始化正在进行中。取决于驱动程序和硬件
-   连接后，可能需要几秒钟才能解决问题。
-   </li>
-   <li><button tb_eng_error>
-   与外部硬件通信时出现一些错误
-   发生。问题的常见来源是例如另一个程序
-   访问外部硬件，该硬件未连接到
-   PC 或根本没有打开。在极少数情况下，外部
-   硬件也可能表现出意外。尝试再次连接可能会
-   解决这个问题，因为硬件通常会在断开连接时重置。
-   拔掉电源插头和/或关闭设备也是一个选项
-   这个案例。按此按钮将再次尝试连接
-   配置的硬件。
-   </li>
-   <li><button tb_eng_ok>
-   通讯已建立，设备已准备就绪，可以
-   用于移动输入。按下按钮将断开连接
-   外部硬件。
-   </li>
-   <li><button tb_eng_dgt>
-   如果 DGT 电子棋盘已连接并准备就绪，则此
-   按钮出现。按下按钮将断开连接
-   外部硬件。
-   </li>
-   <li><button tb_eng_query>
-   <a HardwareConfig</a> 对话已打开。完成配置
-   在连接硬件之前。
-   </li>
-   </ul>
-
-  <p><footer>（更新：scidCommunity，2026 年 4 月）</footer></p>
-}
-
-
-set helpTitle(M,InputEngine) "输入引擎驱动控制台"
-set helpText(M,InputEngine) {<h1>输入引擎驱动控制台</h1>
-   <p>
-   在此窗口的顶部会显示一个控制台，用于监视
-   scidCommunity 和驱动程序引擎之间的通信。通常，这是
-   用户不感兴趣，但它可能会提供有用的提示
-   发生故障的情况下。 scidCommunity 发送的所有命令都以
-   向右箭头，从驱动程序引擎检索到的所有答案
-   向左的箭头。  在控制台下方，实际调用的是
-   scidCommunity 的驱动程序会显示以获取信息。
-   </p>
-   <p>
-   <term>发送的动作</term> 允许限制发送的移动
-   外部硬件。对于游戏输入，董事会当然应该发送
-   双方的动作。然而，对于实际玩游戏来说，
-   对手的举动应该被忽略，就像 scidCommunity 一样
-   否则通知他们为“非法举动”。
-   </p>
-   <p>
-   右侧小板显示当前位置。
-   </p>
-   <p>
-   如果进行了移动，则在按钮和小按钮之间的区域
-   登上执行的移动（<term>移动区域</term>）在外部
-   板以小雕像长代数符号显示。有效动作
-   出现在 <green>绿色的</green> 非法动作时的背景
-   出现在 <red>红色的</red> 背景。此外，非法举动
-   如果 scidCommunity 启用了声音，则通过警报声音宣布。
-   根据设置的不同，还会额外宣布行动。
-   </p>
-   <p>
-   这 <term>信息</term> 按钮从驾驶员处调用信息
-   发动机。此信息的扩展取决于引擎，但是
-   它通常应该提供尽可能多的外部可用信息
-   硬件和驱动程序本身。此外，外部驱动器
-   将返回外部板上的当前位置 <term>分</term> 其中
-   然后与 scidCommunity 的内部表示进行比较。差异
-   显示在控制台中并发出警报。
-   </p>
-   <p>
-   如果 scidCommunity 和外部板不同步，
-   <term>同步</term> 按钮可以使用。新游戏已设置
-   并且起始位置设置为外部的位置
-   板。  </p>
-   <p>
-   这 <term>关闭</term> 按钮最终断开外部连接
-   硬件并关闭控制台。
-   </p>
-
-   <h2>特色</h2>
-   <p>
-   以下功能取决于驱动程序引擎和硬件
-   即被使用。它们的描述基于可用的功能
-   与 <url http://www.dgt-projects.com>DGT 电子象棋
-   董事会</url> 并指定在
-   <url http://dgtdrv.sourceforge.net>输入引擎协议</url>
-   描述。然而，其中一些功能依赖于以下事实：
-   硬件能够识别板上的部件及其
-   当前位置。
-   </p>
-
-   <h3>位置设置</h3>
-   <p>
-   通过从棋局中移除两个国王来调用位置设置模式
-   板。在此模式下 <term>移动区域</term> 颜色为黄色
-   并展示了白王和绳子 <b>设置</b>。
-   </p>
-   <p>
-   在设置模式下，可以在外部设置任何有效位置
-   董事会，但是 scidCommunity 的内部代表尚未更新，直到
-   完成了。
-   </p>
-   <p>
-   为了结束设置模式，两个国王都被放回到棋盘上。注意，
-   移动方的王被退回 <b>最后的</b>，即
-   如果白棋应该首先击退黑王，那么
-   白国王。现在， <term>移动区域</term> 显示黑色
-   皇后与弦 <b>好的</b>。
-   </p>
-
-   <h3>结束游戏</h3>
-   <p>
-   在游戏输入或游戏进行中可以通过设置结束当前游戏
-   两位国王都进入棋盘的中心方格。结果是
-   给出如下：
-   </p>
-   <ul>
-      <li><term>1-0</term> （白胜）：将两个国王都放在方格上
-      e4 和 d5 任意顺序，即。到白色中心方块。
-      移动区域为白色，显示白王和
-      结果。
-      </li>
-      <li><term>0-1</term> （黑胜）：将两个国王都放在方格上
-      e5 和 d4 任意顺序，即。到黑色中心方块。
-      移动区域为灰色，显示黑王和
-      结果。
-      </li>
-      <li><term>1/2-1/2</term> （抽牌）：将一张国王放在一张白纸上，一张
-      以任意顺序在黑色中心正方形上。
-      移动区域以黑白颜色显示结果。
-      </li>
-   </ul>
-   <p>
-   无论哪种情况 <term>保存/添加游戏</term> 对话出现
-   允许填写游戏标签并将游戏存储在
-   当前数据库。
-   </p>
-
-   <h3>开始新游戏</h3>
-   <p>
-   可以通过进入设置模式来开始新游戏（即删除两个
-   国王）并设置起始位置。特此通知， scidCommunity 有
-   认识到对新游戏的号召 <term>移动区域</term> 是
-   蓝色显示白色国王和绳子
-   <term>好的</term>。
-   </p>
-
-
-  <p><footer>（更新：scidCommunity，2026 年 4 月）</footer></p>
-
-}
 
 
 set helpTitle(M,Metadata) "都柏林核心元数据"

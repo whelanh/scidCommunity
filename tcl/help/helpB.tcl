@@ -115,8 +115,6 @@ set helpText(B,Index) {<h1>scidÍndice de tópicos de ajuda da comunidade </h1>
   <li><a Sorting>Classificação de banco de dados</a></li>
   <li><a Switcher>Janela do alternador de banco de dados</a></li>
   <li><a Maintenance Twins>Excluindo jogos gêmeos</a></li>
-  <li><a HardwareConfig>Tabuleiro de xadrez eletrônico DGT</a></li>
-  <li><a InputEngine>Uso de DGT</a></li>
   <li><a Metadata>Metadados do Núcleo de Dublin</a></li>
   </ul>
   
@@ -131,7 +129,7 @@ set helpText(B,Index) {<h1>scidÍndice de tópicos de ajuda da comunidade </h1>
   <li><a Moves>Inserindo movimentos de xadrez</a></li>
   <li><a EPD>Arquivos EPD</a></li>
   <li><a Export>Exportando jogos para arquivos de texto</a></li>
-  <li><a HardwareConfig>Hardware Externo (Novag, DGT...)</a></li>
+  <li><a Eboards>Hardware Externo (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -164,7 +162,6 @@ set helpText(B,Index) {<h1>scidÍndice de tópicos de ajuda da comunidade </h1>
   <li><a Searches Header>Pesquisas de cabeçalho</a></li>
   <li><a Menus Help>Menu Ajuda</a></li>
   <li><a Hints>Dicas</a></li>
-  <li><a HardwareConfig>Usando hardware (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -173,7 +170,6 @@ set helpText(B,Index) {<h1>scidÍndice de tópicos de ajuda da comunidade </h1>
   <li><a ImportChessCom>Importar jogos do Chess.com</a></li>
   <li><a ImportLichess>Importar jogos Lichess</a></li>
   <li><a Moves Informant>Símbolos Informantes</a></li>
-  <li><a InputEngine>Drivers de mecanismo de entrada</a></li>
   </ul>
   
   
@@ -202,8 +198,6 @@ set helpText(B,Index) {<h1>scidÍndice de tópicos de ajuda da comunidade </h1>
   <li><a Maintenance Spellcheck>Nomes, verificação ortográfica</a></li>
   <li><a NAGs>Valores de anotação NAG</a></li>
   <li><a Annotating Null>Movimentos nulos</a></li>
-  <li><a HardwareConfig>Tabuleiro de xadrez eletrônico Novag Citrino</a></li>
-  <li><a Novag>Uso de Citrino Novag</a></li>
   </ul>
   
   <h3>O</h3>
@@ -760,14 +754,8 @@ set helpText(B,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4819,309 +4807,8 @@ set helpText(B,BookTuning) {<h1>Ajuste de livro</h1>
 }
 
 
-set helpTitle(B,Novag) "Conectando o tabuleiro Novag Citrine Chess"
-set helpText(B,Novag) {<h1>Conectando o tabuleiro de xadrez Novag Citrine</h1>
-   <p>
-   O Novag Citrine é um tabuleiro de xadrez de madeira que pode ser interligado
-   de um PC por meio de uma conexão serial. Pode ser usado com scidCommunity
-   para entrar em jogos, jogar contra um oponente do computador ou no FICS
-   oferecendo uma interface de xadrez "natural".
-   </p>
-   <p>
-   <b>Nota</b>: Antes que a placa possa ser usada, é necessário <a
-   HardwareConfig>configurar a porta a ser usada.</a>
-   </p>
-   <p>
-   Assim que a porta adequada for definida, escolha Ferramentas / Conectar Hardware /
-   Conecte o Novag Citrine para conectar a placa ou apenas clique no botão
-   botão de conexão de hardware <button tb_eng_disconnected>. Isto
-   O botão também mostra o status <a HardwareStatus> do
-   conexão.</a>
-
-   ###--- Descrição detalhada necessária ---###
-   </p>
-  <p><footer>(Atualizado: scidCommunity, abril de 2026)</footer></p>
-}
 
 
-set helpTitle(B,HardwareConfig) "Conectando Hardware Externo"
-set helpText(B,HardwareConfig) {<h1>Conectando Hardware Externo</h1>
-  Existem dois tipos de hardware que podem ser usados com o scidCommunity para jogar
-  ou jogos de entrada. Selecione do <term>Hardware</term> liste aquele
-  você deseja usar:
-  <ul>
-    <li><term>Novag Citrino</term> (e placas compatíveis) usam um
-    driver interno que foi desenvolvido especificamente para o Novag
-    Placa Citrina, porém podem existir outras placas que suportem
-    este protocolo.  Este driver permite inserir movimentos, mas os tabuleiros
-    lógica não reconhece a posição configurada no tabuleiro nem o
-    peças como tal.
-    </li>
-    <li><term>Mecanismo de entrada</term> os motoristas devem ser gratuitos,
-    interface aberta para conectar qualquer hardware a alguma GUI como o scidCommunity. Isso
-    é modelado de acordo com o estilo usual de um mecanismo de xadrez. O
-    especificações do protocolo, bem como um driver adequado para
-    os tabuleiros de xadrez eletrônico da DGT podem ser encontrados no <url
-    http://dgtdrv.sourceforge.net>site dgtdrv</url>.  Dependendo de
-    o hardware a placa pode saber as posições configuradas e o
-    peças por seu movimento. Isto é, por exemplo. o caso dos conselhos da DGT.
-    </li>
-  </ul>
-  <p>
-  <b>Observação</b> scidCommunity não inclui nenhum mecanismo de entrada por padrão. Entrada
-  motores devem ser programas independentes que podem ser usados com um
-  variedade de GUIs.
-  </p>
-  <p>
-  Depois de selecionar o hardware para usar pelo menos a porta, este hardware
-  está conectado, deve ser especificado. Dependendo da operação
-  sistema e a placa para usar esta porta variam. No entanto, geralmente
-  hardware externo é conectado por serial, USB ou BlueTooth
-  conexão, onde os dois últimos são apenas derivados de serial
-  conexões. Dependendo dos nomes usuais da plataforma para a porta em
-  pergunta são:
-  </p>
-  <ul>
-    <li><term>Unix</term> (incl. <term>Linux</term>): geralmente um arquivo
-    no <term>/dev</term> diretório é usado. Para portas seriais o
-    nomenclatura comum é <term>/dev/ttyS0</term>, para a primeira série
-    porto, <term>/dev/ttyS1</term>, para o segundo e assim por diante. Para
-    Os nomes comuns dos dispositivos USB seriais incluem <term>/dev/ttyUSB0</term>
-    para o primeiro, <term>/dev/ttyUSB1</term> para o segundo e assim por diante.
-    Outros nomes menos comuns são <term>/dev/usb/tts/*</term> ou
-    <term>/dev/usbdev*</term> (onde o asterisco * representa alguns
-    nome adicional). Dispositivos BlueTooth geralmente aparecem como
-    <term>/dev/rfcomm0</term> para o primeiro, <term>/dev/rfcomm1</term>
-    para o segundo e assim por diante.
-    </li>
-    <li><term>Mac OS</term>:
-    ###--- detalhes para nomenclatura no Mac OS X necessários ---###
-    </li>
-    <li><term>Windows</term> segue a convenção usual do DOS, onde
-    as portas seriais são rotuladas <term>COM1:</term>,
-    <term>COM2:</term> e assim por diante. Esta nomenclatura também se aplica a
-    conversores, porém às vezes eles obtêm números além de 4.
-    </li>
-    <li><term>Mostrar botão</term> permitirá o <a
-    HardwareStatus>botão de conexão de hardware</a> na barra de ferramentas se
-    verificado. Se desmarcado, o botão não aparecerá para economizar espaço.
-    A remoção do botão precisa reiniciar o scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Observação</b>: se uma placa estiver conectada por meio de USB a serial ou
-  Conversor BlueTooth para serial, esses adaptadores geralmente aparecem no
-  esquema acima também.
-  </p>
-  <p>
-  Se um driver compatível com Input Engine for usado, o seguinte
-  campos precisam ser preenchidos (para o driver Novag eles são
-  desativado):
-  </p>
-  <ul>
-     <li><term>Comando do motor</term>: O nome do programa que está
-     para ser usado como motor de acionamento. Um nome totalmente qualificado pode ser
-     necessário, como na configuração de um <a Engine>motor de xadrez</a>. (Por exemplo, o mecanismo de driver DGT em um Linux
-     sistema é geralmente chamado <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Parâmetro do motor</term>: O texto fornecido neste campo
-     é passado como parâmetros para o mecanismo do driver. Os valores
-     exigido aqui depende do driver e deve ser fornecido em seu
-     documentação. (Por exemplo, o motor do driver DGT precisa de duas letras
-     código especificando a orientação do tabuleiro e os movimentos que devem
-     ser enviado para a GUI. A primeira letra pode ser <term>eu</term> ou
-     <term>R</term> dependendo do relógio à esquerda ou à esquerda das brancas
-     certo, a segunda letra pode ser <term>um</term>, <term>b</term> ou
-     <term>c</term> dependendo se todos, apenas negros ou apenas brancos
-     movimentos devem ser enviados.)
-     </li>
-  </ul>
-  <p>
-  Bater <term>OK</term> irá armazenar a configuração na configuração do scidCommunity
-  e inicie imediatamente o driver selecionado.
-  </p>
-  <p>
-  O status da placa externa pode ser monitorado pelo <a
-  HardwareStatus>Estado do hardware</a> botão. Este botão também pode ser
-  usado para conectar hardware já configurado imediatamente sem
-  ligando para o <term>Configuração</term> diálogo.
-  </p>
-
-
-  <p><footer>(Atualizado: scidCommunity, abril de 2026)</footer></p>
-
-}
-
-
-set helpTitle(B,HardwareStatus) "Status do hardware externo"
-set helpText(B,HardwareStatus) {<h1>Status do Hardware Externo</h1>
-   <p>
-   Este botão está localizado à direita da barra de ferramentas do scidCommunity. Dependendo de
-   o status do hardware externo mostra ícones diferentes:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Este é o estado normal após a inicialização do programa e mostra que não
-   hardware externo está ativo no momento. Pressionar o botão irá
-   conecte o hardware configurado.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity iniciou a comunicação com o hardware externo,
-   a inicialização está em andamento. Dependendo do driver e hardware
-   conectado, pode levar alguns segundos para que as coisas se acalmem.
-   </li>
-   <li><button tb_eng_error>
-   Ao comunicar com o hardware externo algum erro
-   ocorreu. As fontes usuais de problemas são, e. outro programa
-   acessando o hardware externo, o hardware não está conectado ao
-   o PC ou simplesmente não está ligado. Em casos raros, um externo
-   o hardware também pode se comportar de forma inesperada. Tentar conectar novamente pode
-   resolva o problema, pois o hardware geralmente é reiniciado após a desconexão.
-   Também desconectar e/ou desligar o dispositivo é uma opção em
-   este caso. Pressionar o botão tentará novamente conectar o
-   hardware configurado.
-   </li>
-   <li><button tb_eng_ok>
-   A comunicação é estabelecida, o dispositivo está pronto e pode ser
-   usado para entrada de movimento. Pressionar o botão desconectará o
-   hardware externo.
-   </li>
-   <li><button tb_eng_dgt>
-   Caso um tabuleiro de Xadrez Eletrônico DGT esteja conectado e pronto, este
-   botão aparece. Pressionar o botão desconectará o
-   hardware externo.
-   </li>
-   <li><button tb_eng_query>
-   O diálogo <a HardwareConfig</a> está aberto. Concluir configuração
-   antes de conectar o hardware.
-   </li>
-   </ul>
-
-  <p><footer>(Atualizado: scidCommunity, abril de 2026)</footer></p>
-}
-
-
-set helpTitle(B,InputEngine) "Console do driver do mecanismo de entrada"
-set helpText(B,InputEngine) {<h1>Console do driver do mecanismo de entrada</h1>
-   <p>
-   No topo desta janela, aparece um console que monitora o
-   comunicação entre scidCommunity e o mecanismo do driver. Geralmente, isso é
-   não tem interesse para o usuário, mas pode fornecer dicas úteis em
-   caso de mau funcionamento. Todos os comandos enviados por scidCommunity são precedidos por um
-   seta para a direita, todas as respostas recuperadas do mecanismo do driver por
-   uma seta para a esquerda.  Abaixo do console, a invocação real de
-   o driver da scidCommunity aparece para obter informações.
-   </p>
-   <p>
-   <term>Movimentos enviados para</term> permite limitar os movimentos enviados pelo
-   hardware externo. Para entrada do jogo, o tabuleiro deve, claro, enviar
-   os movimentos para ambos os lados. Para realmente jogar um jogo, no entanto, o
-   movimentos feitos pelo oponente devem ser ignorados, como scidCommunity faria
-   caso contrário, notifique-os como "movimentos ilegais".
-   </p>
-   <p>
-   O pequeno quadro à direita mostra a posição atual.
-   </p>
-   <p>
-   Se for feito um movimento, na área entre os botões e o pequeno
-   embarque no movimento realizado (<term>mover área</term>) no exterior
-   O quadro é mostrado em notação algébrica longa em forma de estatueta. Movimentos válidos
-   aparecer em um <green>verde</green> antecedentes enquanto movimentos ilegais
-   aparecer em um <red>vermelho</red> fundo. Além disso, movimentos ilegais
-   são anunciados pelo som de alerta, se o scidCommunity tiver o som ativado.
-   Dependendo das configurações, os movimentos são anunciados adicionalmente.
-   </p>
-   <p>
-   O <term>Informações</term> botão chama informações do motorista
-   motor. A extensão desta informação depende do motor, mas
-   geralmente deve dar tanto quanto estiver disponível sobre o exterior
-   hardware e o próprio driver. Além disso, o driver externo
-   retornará a posição atual na placa externa como <term>FEN</term> qual
-   é então comparado à representação interna do scidCommunity. Discrepâncias
-   aparecer no console e emitir um alerta.
-   </p>
-   <p>
-   Caso o scidCommunity e a placa externa fiquem fora de sincronia, o
-   <term>Sincronizar</term> botão pode ser usado. Um novo jogo está configurado
-   e a posição inicial é definida para a posição no externo
-   placa.  </p>
-   <p>
-   O <term>Fechar</term> botão finalmente desconecta o externo
-   hardware e fecha o console.
-   </p>
-
-   <h2>Recursos especiais</h2>
-   <p>
-   Os seguintes recursos dependem do mecanismo do driver e do hardware
-   que é usado. Sua descrição é baseada nas funções disponíveis
-   com o <url http://www.dgt-projects.com>Xadrez Eletrônico DGT
-   Conselho</url> e especificado no
-   <url http://dgtdrv.sourceforge.net>Protocolo do mecanismo de entrada</url>
-   descrição. Algumas dessas funções, no entanto, dependem do fato de que
-   o hardware é capaz de reconhecer as peças do tabuleiro e suas
-   colocação atual.
-   </p>
-
-   <h3>Configuração de posição</h3>
-   <p>
-   O modo de configuração de posição é invocado removendo ambos os reis do
-   placa. Neste modo o <term>mover área</term> é de cor amarela
-   e mostra o rei branco e a corda <b>Configurar</b>.
-   </p>
-   <p>
-   No modo de configuração, qualquer posição válida pode ser configurada no externo
-   conselho, no entanto, a representação interna da scidCommunity não é atualizada até
-   terminou.
-   </p>
-   <p>
-   Para encerrar o modo de configuração, ambos os reis são recolocados no tabuleiro. Nota,
-   que o rei do lado a mover está recuado <b>durar</b>, isso é
-   se o branco estiver em movimento, primeiro recue o rei preto, então
-   o rei branco. Agora, o <term>mover área</term> mostra o preto
-   Rainha e a corda <b>OK</b>.
-   </p>
-
-   <h3>Terminar um jogo</h3>
-   <p>
-   Na entrada do jogo ou no jogo, pode-se encerrar o jogo atual definindo
-   ambos os reis nas casas centrais do tabuleiro. O resultado é
-   dado da seguinte forma:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Vitória das brancas): Coloque os dois reis nas casas
-      e4 e d5 em qualquer ordem, ou seja. para os quadrados centrais brancos.
-      A área de movimento é colorida em branco, mostrando o rei branco e
-      o resultado.
-      </li>
-      <li><term>0-1</term> (Vitória das Pretas): Coloque os dois reis nas casas
-      e5 e d4 em qualquer ordem, ou seja. para os quadrados centrais pretos.
-      A área de movimento é colorida em cinza, mostrando o rei preto e
-      o resultado.
-      </li>
-      <li><term>1/2-1/2</term> (Empate): Coloque um rei em um branco e um
-      em um quadrado central preto em qualquer ordem.
-      A área de movimentação é colorida em preto e branco, mostrando o resultado.
-      </li>
-   </ul>
-   <p>
-   Em ambos os casos o <term>Salvar/Adicionar jogo</term> diálogo aparece
-   para permitir o preenchimento das tags do jogo e armazenar o jogo no
-   banco de dados atual.
-   </p>
-
-   <h3>Comece um novo jogo</h3>
-   <p>
-   Um novo jogo pode ser iniciado entrando no modo de configuração (ou seja, removendo ambos
-   reis) e estabelecendo a posição inicial. Para notificar, que scidCommunity tem
-   reconheceu o apelo para um novo jogo, o <term>mover área</term> é
-   colorido em azul mostrando o rei branco e o barbante
-   <term>OK</term>.
-   </p>
-
-
-  <p><footer>(Atualizado: scidCommunity, abril de 2026)</footer></p>
-
-}
 
 
 set helpTitle(B,Metadata) "Metadados Dublin Core"

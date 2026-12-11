@@ -257,9 +257,6 @@ menuText P ToolsCtgConvert "Konwertuj CTG na OBR..." 0 {Konwertuj książkę deb
 menuText P ToolsRapidAnnotate "Adnotacje z wykresu analizy silnika" 0 {Zapisz oceny i adnotacje z wykresu analizy silnika w bieżącej partii (Ctrl+Shift+A)}
 menuText P ToolsDownloadTWIC "Pobierz partie TWIC" 0 {Pobierz najnowsze partie z The Week In Chess (TWIC)}
 menuText P ToolsConnectHardware "Podłącz urządzenia" 8 {Podłącz urządzenia zewnętrzne}
-menuText P ToolsConnectHardwareConfigure "Konfiguruj..." 0 {Skonfiguruj urządzenie zewnętrzne i połączenie}
-menuText P ToolsConnectHardwareNovagCitrineConnect "Połącz z Novag Citrine" 8 {Połącz Novag Citrine z programem Scid}
-menuText P ToolsConnectHardwareInputEngineConnect "Podłącz urządzenie wejściowe" 8 {Połącz urządzenie wejściowe (np. szachownicę DGT) z programem Scid}
 
 menuText P ToolsPInfo "Informacje o graczu"  0 \
   {Otwórz lub odśwież okno informacji o graczu}
@@ -2427,23 +2424,9 @@ translate P CCDlgPassword   {Hasło:}
 translate P CCDlgShowPassword {Pokaż hasło}
 
 # Connect Hardware dialogs
-translate P ExtHWConfigConnection {Konfiguracja urządzenia zewnętrznego}
-translate P ExtHWPort {Port}
-translate P ExtHWEngineCmd {Polecenie silnika}
-translate P ExtHWEngineParam {Parametr silnika}
-translate P ExtHWShowButton {Pokaż przycisk}
-translate P ExtHWHardware {Urządzenie}
-translate P ExtHWNovag {Novag Citrine}
-translate P ExtHWInputEngine {Silnik wejściowy}
-translate P ExtHWNoBoard {Brak szachownicy}
-translate P NovagReferee {Sędzia}
 
 # Input Engine dialogs
-translate P IEConsole {Konsola silnika wejściowego}
-translate P IESending {Posunięcia wysłane do}
-translate P IESynchronise {Synchronizuj}
 translate P IERotate  {Obróć}
-translate P IEUnableToStart {Nie można uruchomić silnika wejściowego:}
 
 translate P Board {Szachownica}
 translate P showGameInfo {Pokaż informacje o partii}

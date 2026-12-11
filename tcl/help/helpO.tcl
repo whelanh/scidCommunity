@@ -114,8 +114,6 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <li><a Sorting>Databasesortering</a></li>
   <li><a Switcher>Databasebytter</a>-vindu</li>
   <li><a Maintenance Twins>Sletting av tvillingspill</a></li>
-  <li><a HardwareConfig>DGT elektronisk sjakkbrett</a></li>
-  <li><a InputEngine>DGT-bruk</a></li>
   <li><a Metadata>Dublin Core Metadata</a></li>
   </ul>
   
@@ -130,7 +128,7 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <li><a Moves>Sett inn sjakktrekk</a></li>
   <li><a EPD>EPD-filer</a></li>
   <li><a Export>Eksportere spill til tekstfiler</a></li>
-  <li><a HardwareConfig>Ekstern maskinvare (Novag, DGT...)</a></li>
+  <li><a Eboards>Ekstern maskinvare (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -163,7 +161,6 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <li><a Searches Header>Overskriftssøk</a></li>
   <li><a Menus Help>Hjelp-meny</a></li>
   <li><a Hints>Tips</a></li>
-  <li><a HardwareConfig>Bruke maskinvare (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -172,7 +169,6 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <li><a ImportChessCom>Importer Chess.com-spill</a></li>
   <li><a ImportLichess>Importer Lichess-spill</a></li>
   <li><a Moves Informant>Informantsymboler</a></li>
-  <li><a InputEngine>Input Engine-drivere</a></li>
   </ul>
   
   
@@ -201,8 +197,6 @@ set helpText(O,Index) {<h1>scidCommunity Hjelp Emneindeks </h1>
   <li><a Maintenance Spellcheck>Navn, stavekontroll</a></li>
   <li><a NAGs>NAG-merknadsverdier</a></li>
   <li><a Annotating Null>Nulltrekk</a></li>
-  <li><a HardwareConfig>Novag Citrine elektronisk sjakkbrett</a></li>
-  <li><a Novag>Novag Citrine-bruk</a></li>
   </ul>
   
   <h3>O</h3>
@@ -756,14 +750,8 @@ set helpText(O,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4799,307 +4787,8 @@ set helpText(O,BookTuning) {<h1>Boktuning</h1>
 }
 
 
-set helpTitle(O,Novag) "Koble til Novag Citrine Chess-brett"
-set helpText(O,Novag) {<h1>Koble til Novag Citrine sjakkbrett </h1>
-   <p>
-   Novag Citrine er et sjakkbrett i tre som kan kobles sammen
-   fra en PC ved hjelp av en seriell tilkobling. Den kan brukes med scidCommunity
-   for å delta i spill, spille mot en datamaskinmotstander eller på FICS
-   tilbyr et "naturlig" sjakkgrensesnitt.
-   </p>
-   <p>
-   <b>Merk</b>: Før brettet kan brukes, må man <a
-   HardwareConfig>konfigurere porten som skal brukes.</a>
-   </p>
-   <p>
-   Når riktig port er angitt, velg Verktøy / Koble til maskinvare /
-   Koble til Novag Citrine for å koble til brettet, eller bare klikk på
-   maskinvaretilkoblingsknapp <button tb_eng_disconnected>. Dette
-   -knappen viser også <a HardwareStatus>-statusen til
-   tilkobling.</a>
-
-   ###--- Detaljert beskrivelse nødvendig ---###
-   </p>
-  <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
 
 
-set helpTitle(O,HardwareConfig) "Koble til ekstern maskinvare"
-set helpText(O,HardwareConfig) {<h1>Koble til ekstern maskinvare </h1>
-  Det er to typer maskinvare som kan brukes med scidCommunity for å spille
-  eller input-spill. Velg den fra <term>Hardware</term>-listen
-  du ønsker å bruke:
-  <ul>
-    <li><term>Novag Citrine</term> (og kompatible brett) bruker en
-    intern driver som ble utviklet spesielt for Novag
-    Sitrinbrett, men det kan finnes andre brett som støtter
-    denne protokollen.  Denne driveren tillater å legge inn trekk, men brettene
-    logikken gjenkjenner ikke posisjonen som er satt opp på tavlen eller
-    stykker som sådan.
-    </li>
-    <li><term>Input Engine</term>-drivere er ment å være en gratis,
-    åpent grensesnitt for å koble opp maskinvare til noen GUI som scidCommunity. Det
-    er modellert etter den vanlige stilen til en sjakkmotor. Den
-    spesifikasjoner for protokollen samt en driver egnet for
-    DGT elektroniske sjakkbrett finner du på <url
-    http://dgtdrv.sourceforge.net>dgtdrv-nettstedet </url>.  Avhengig av
-    maskinvaren styret kan kjenne posisjonene satt opp og
-    brikker ved deres trekk. Dette er f.eks. saken for DGT-styrene.
-    </li>
-  </ul>
-  <p>
-  <b>Merk</b> scidCommunity inkluderer ikke noen inndatamotor som standard. Inndata
-  motorer er ment å være uavhengige programmer som kan brukes med en
-  rekke GUIer.
-  </p>
-  <p>
-  Etter å ha valgt maskinvaren for å bruke minst porten, denne maskinvaren
-  er koblet til, må spesifiseres. Avhengig av operasjonen
-  systemet og styret for å bruke denne porten varierer. Imidlertid vanligvis
-  ekstern maskinvare kobles til med en seriell, USB eller BlueTooth
-  forbindelse, der de to sistnevnte bare er derivater av seriell
-  forbindelser. Avhengig av plattformen vanlige navn på porten i
-  spørsmålet er:
-  </p>
-  <ul>
-    <li><term>Unix</term> (inkl. <term>Linux</term>): vanligvis en fil
-    i katalogen <term>/dev</term> brukes. For serielle porter
-    vanlig navn er <term>/dev/ttyS0</term>, for den første serien
-    port, <term>/dev/ttyS1</term>, for den andre og så videre. For
-    Vanlige navn på serielle USB-enheter inkluderer <term>/dev/ttyUSB0</term>
-    for den første, <term>/dev/ttyUSB1</term> for den andre og så videre.
-    Andre mindre vanlige navn er <term>/dev/usb/tts/*</term> eller
-    <term>/dev/usbdev*</term> (der stjernen * står for noen
-    tilleggsnavn). BlueTooth-enheter vises vanligvis som
-    <term>/dev/rfcomm0</term> for den første, <term>/dev/rfcomm1</term>
-    for den andre og så videre.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- detaljer for navngivning på Mac OS X kreves ---###
-    </li>
-    <li><term>Windows</term> følger den vanlige DOS-konvensjonen, der
-    serieportene er merket <term>COM1:</term>,
-    <term>COM2:</term> og så videre. Denne navngivningen gjelder også
-    omformere, men noen ganger får de tall over 4.
-    </li>
-    <li><term>Vis-knapp</term> vil aktivere <a
-    HardwareStatus>maskinvaretilkoblingsknappen</a> på verktøylinjen hvis
-    sjekket. Hvis det ikke er merket av, vil knappen ikke vises for å spare plass.
-    Fjerning av knappen må starte scidCommunity på nytt.
-    </li>
-  </ul>
-  <p>
-  <b>Merk</b>: hvis et kort er koblet til ved hjelp av en USB til seriell eller
-  BlueTooth til seriell omformer, disse adaptere vises vanligvis i
-  ordningen ovenfor også.
-  </p>
-  <p>
-  Hvis en Input Engine-kompatibel driver skal brukes, må følgende
-  feltene må fylles ut (for Novag-sjåføren er de
-  deaktivert):
-  </p>
-  <ul>
-     <li><term>Engine-kommando</term>: Navnet på programmet som er
-     skal brukes som førermotor. Et fullt kvalifisert navn kan være
-     nødvendig, som i konfigurasjonen av en <a Engine>sjakkmotor</a>. (F.eks. DGT-drivermotoren på en Linux
-     systemet kalles vanligvis <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Motorparameter</term>: Teksten gitt i dette feltet
-     sendes som parametere til førermotoren. Verdiene
-     som kreves her avhenger av sjåføren og bør oppgis i sin
-     dokumentasjon. (For eksempel trenger DGT-drivermotoren to bokstaver
-     kode som spesifiserer brettorienteringen og trekkene som skal
-     sendes til GUI. Den første bokstaven kan være <term>l</term> eller
-     <term>r</term> avhengig av klokken som sitter til hvite venstre eller
-     høyre, den andre bokstaven kan være <term>a</term>, <term>b</term> eller
-     <term>w</term> avhengig av om alle, bare svarte eller bare hvite
-     trekk skal sendes.)
-     </li>
-  </ul>
-  <p>
-  Å trykke <term>OK</term> vil lagre oppsettet i scidCommunitys konfigurasjon
-  og start den valgte driveren umiddelbart.
-  </p>
-  <p>
-  Statusen til det eksterne kortet kan overvåkes med knappen <a
-  HardwareStatus>Maskinvarestatus</a>. Denne knappen kan også være
-  brukes til å koble opp allerede konfigurert maskinvare umiddelbart uten
-  kaller opp <term>Configuration</term> dialogen.
-  </p>
-
-
-  <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(O,HardwareStatus) "Status for ekstern maskinvare"
-set helpText(O,HardwareStatus) {<h1>Status for ekstern maskinvare </h1>
-   <p>
-   Denne knappen er plassert til høyre på scidCommunitys verktøylinje. Avhengig av
-   statusen til den eksterne maskinvaren viser forskjellige ikoner:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Dette er normal tilstand etter oppstart av programmet og viser at nei
-   ekstern maskinvare er aktiv for øyeblikket. Trykk på knappen vil
-   koble til den konfigurerte maskinvaren.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity startet kommunikasjonen med den eksterne maskinvaren,
-   initialisering pågår. Avhengig av driver og maskinvare
-   tilkoblet, kan det ta noen sekunder før ting ordner seg.
-   </li>
-   <li><button tb_eng_error>
-   Noen feil under kommunikasjon med ekstern maskinvare
-   skjedde. Vanlige kilder til problemer er f.eks. et annet program
-   tilgang til ekstern maskinvare, er ikke maskinvaren koblet til
-   PC-en eller rett og slett ikke er slått på. I sjeldne tilfeller en ekstern
-   maskinvare kan også oppføre seg uventet. Prøver å koble til igjen
-   kurer problemet siden maskinvaren vanligvis tilbakestilles ved frakobling.
-   Også å koble fra og/eller slå av enheten er et alternativ i
-   denne saken. Ved å trykke på knappen vil du prøve igjen å koble til
-   konfigurert maskinvare.
-   </li>
-   <li><button tb_eng_ok>
-   Kommunikasjonen er etablert, enheten er klar og kan være
-   brukes til flytteinndata. Ved å trykke på knappen kobles fra
-   ekstern maskinvare.
-   </li>
-   <li><button tb_eng_dgt>
-   I tilfelle et DGT elektronisk sjakkbrett er tilkoblet og klart, dette
-   knappen vises. Ved å trykke på knappen kobles fra
-   ekstern maskinvare.
-   </li>
-   <li><button tb_eng_query>
-   Dialogen <a HardwareConfig</a> er åpen. Fullfør konfigurasjonen
-   før du kobler til maskinvaren.
-   </li>
-   </ul>
-
-  <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(O,InputEngine) "Input Engine-driverkonsoll"
-set helpText(O,InputEngine) {<h1>Input Engine-driverkonsoll </h1>
-   <p>
-   På toppen av dette vinduet vises en konsoll som overvåker
-   kommunikasjon mellom scidCommunity og førermotoren. Vanligvis er dette
-   av ingen interesse for brukeren, men det kan gi nyttige tips i
-   tilfelle av funksjonsfeil. Alle kommandoer som sendes av scidCommunity er foran med en
-   pil til høyre, alle svar hentet fra førermotoren av
-   en pil til venstre.  Under konsollen, selve påkallelsen av
-   driveren av scidCommunity dukker opp for informasjon.
-   </p>
-   <p>
-   <term> Trekk sendt for</term> gjør det mulig å begrense trekkene som sendes av
-   ekstern maskinvare. For spillinnspill skal brettet selvfølgelig sende
-   trekkene for begge sider. For faktisk å spille et spill, men
-   trekk gjort av motstanderen bør ignoreres, slik scidCommunity ville
-   ellers varsle dem som "ulovlige trekk".
-   </p>
-   <p>
-   Den lille tavlen til høyre viser gjeldende posisjon.
-   </p>
-   <p>
-   Hvis et trekk er gjort, i området mellom knappene og den lille
-   gå ombord på flyttet utført (<term>flytteområde</term>) på den eksterne
-   tavlen er vist i figuren lang algebraisk notasjon. Gyldige trekk
-   dukke opp på en <green>grønn</green> bakgrunn mens ulovlige trekk
-   vises på en <red>rød</red> bakgrunn. I tillegg ulovlige trekk
-   kunngjøres av varsellyden, hvis scidCommunity har lyd aktivert.
-   Avhengig av innstillingene, kunngjøres trekkene i tillegg.
-   </p>
-   <p>
-   <term>Info</term>-knappen henter informasjon fra sjåføren
-   motor. Omfanget av denne informasjonen avhenger av motoren, men
-   det skal vanligvis gi så mye som er tilgjengelig om det ytre
-   maskinvare og selve driveren. I tillegg den eksterne driveren
-   vil returnere gjeldende posisjon på det eksterne kortet som <term>FEN</term> som
-   sammenlignes deretter med scidCommunitys interne representasjon. Avvik
-   dukker opp i konsollen og sender et varsel.
-   </p>
-   <p>
-   I tilfelle scidCommunity og det eksterne styret kom ut av synkronisering, vil
-   <term>Synchronise</term>-knappen kan brukes. Et nytt spill er satt opp
-   og startposisjonen settes til posisjonen på utsiden
-   bord.  </p>
-   <p>
-   <term>Close</term>-knappen kobler til slutt den eksterne fra
-   maskinvare og lukker konsollen.
-   </p>
-
-   <h2>Spesialfunksjoner </h2>
-   <p>
-   Følgende funksjoner avhenger av drivermotoren og maskinvaren
-   som brukes. Beskrivelsen deres er basert på de tilgjengelige funksjonene
-   med <url http://www.dgt-projects.com>DGT elektronisk sjakk
-   Board</url> og spesifisert i
-   <url http://dgtdrv.sourceforge.net>Input Engine Protocol </url>
-   beskrivelse. Noen av disse funksjonene er imidlertid avhengige av det faktum at
-   maskinvaren er i stand til å gjenkjenne brikkene på brettet og deres
-   nåværende plassering.
-   </p>
-
-   <h3>Posisjonsoppsett</h3>
-   <p>
-   Posisjonsoppsettmodusen påkalles ved å fjerne begge kongene fra
-   bord. I denne modusen er <term> bevegelsesområdet </term> farget gult
-   og viser den hvite kongen og strengen <b>Oppsett</b>.
-   </p>
-   <p>
-   I oppsettmodus kan enhver gyldig posisjon settes opp på den eksterne
-   styret, men scidCommunitys interne representasjon er ikke oppdatert før
-   ferdig.
-   </p>
-   <p>
-   For å avslutte oppsettmodusen settes begge kongene tilbake til brettet. Merk,
-   at kongen på siden som skal flyttes er satt tilbake <b>sist</b>, dvs.
-   hvis hvit skulle være på farten, sett først den svarte kongen tilbake, så
-   den hvite kongen. Nå viser <term> bevegelsesområdet </term> det svarte
-   Dronningen og strengen <b>OK</b>.
-   </p>
-
-   <h3>Avslutt et spill</h3>
-   <p>
-   I spillinndata eller spill kan man avslutte gjeldende spill ved å sette
-   begge kongene inn i de midtre rutene på brettet. Resultatet er
-   gitt som følger:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Hvit seier): Sett begge kongene til rutene
-      e4 og d5 i hvilken som helst rekkefølge, dvs. til de hvite midtrutene.
-      Flytteområdet er farget i hvitt, og viser den hvite kongen og
-      resultatet.
-      </li>
-      <li><term>0-1</term> (Sort seier): Sett begge kongene til rutene
-      e5 og d4 i hvilken som helst rekkefølge, dvs. til de svarte midtrutene.
-      Flytteområdet er farget i grått, og viser den svarte kongen og
-      resultatet.
-      </li>
-      <li><term>1/2-1/2</term> (Remis): Sett en konge på en hvit og en
-      på et svart midtfelt i hvilken som helst rekkefølge.
-      Flytteområdet er farget i svart og hvitt, og viser resultatet.
-      </li>
-   </ul>
-   <p>
-   I begge tilfeller vises dialogen <term>Lagre / Legg til spill</term>.
-   for å tillate utfylling av spilletiketter og for å lagre spillet i
-   gjeldende database.
-   </p>
-
-   <h3>Start et nytt spill </h3>
-   <p>
-   Et nytt spill kan stirres ved å gå inn i oppsettmodus (dvs. fjerne begge
-   konger) og sette opp startposisjonen. For å varsle, at scidCommunity har
-   anerkjent oppfordringen til et nytt spill <term>move area</term> er
-   farget i blått som viser den hvite kongen og strengen
-   <term>OK</term>.
-   </p>
-
-
-  <p><footer>(Oppdatert: scidCommunity, april 2026)</footer></p>
-}
 
 
 set helpTitle(O,Metadata) "Dublin Core Metadata"

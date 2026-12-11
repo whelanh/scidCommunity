@@ -235,9 +235,6 @@ menuText K ToolsCtgConvert "Convertir CTG a OBR..." 0 {Converteix un llibre Ches
 menuText K ToolsRapidAnnotate "Anotar a partir del gràfic de puntuació" 0 {Escriu les avaluacions i anotacions del gràfic de puntuació del motor al joc actual (Ctrl+Maj+A)}
 menuText K ToolsDownloadTWIC "Descarrega partides TWIC" 0 {Descarrega les partides més recents The Week In Chess (TWIC)}
 menuText K ToolsConnectHardware "Connectar maquinari" 0 {Connectar maquinari extern}
-menuText K ToolsConnectHardwareConfigure "Configuració" 1 {Configuració}
-menuText K ToolsConnectHardwareNovagCitrineConnect "Connectar Novag" 0 {Connectar Novag}
-menuText K ToolsConnectHardwareInputEngineConnect "Connectar dispositiu d'entrada" 0 {Connectar dispositiu d'entrada (com el de DGT) a Scid}
 
 menuText K ToolsPInfo "Informació del Jugador" 16 \
   {Obrir/actualitzar la finestra d'Informació del Jugador}
@@ -2417,23 +2414,9 @@ translate K CCDlgPassword   {Contrasenya:}
 translate K CCDlgShowPassword {Mostra contrasenya}
 
 # Connect Hardware dialogs
-translate K ExtHWConfigConnection {Configurar maquinari extern}
-translate K ExtHWPort {Port}
-translate K ExtHWEngineCmd {Línia d'ordres del motor}
-translate K ExtHWEngineParam {Paràmetre del motor}
-translate K ExtHWShowButton {Mostrar botó}
-translate K ExtHWHardware {Maquinari}
-translate K ExtHWNovag {Novag Citrine}
-translate K ExtHWInputEngine {Motor d'entrada}
-translate K ExtHWNoBoard {Sense escaquer}
-translate K NovagReferee {Àrbitre}
 
 # Input Engine dialogs
-translate K IEConsole {Consola d'entrada del motor}
-translate K IESending {Jugades enviades per}
-translate K IESynchronise {Sincronitzar}
 translate K IERotate  {Rotar}
-translate K IEUnableToStart {Impossible començar amb el motor d'entrada:}
 
 translate K Board {Escaquer}
 translate K showGameInfo {Mostrar informació de la partida}

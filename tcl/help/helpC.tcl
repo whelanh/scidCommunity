@@ -114,8 +114,6 @@ set helpText(C,Index) {<h1>scidCommunity Rejstřík témat nápovědy </h1>
   <li><a Sorting>Třídění v databázi </a></li>
   Okno <li><a Switcher>Přepínač databáze</a></li>
   <li><a Maintenance Twins>Mazání dvou her </a></li>
-  <li><a HardwareConfig>DGT Elektronická šachovnice </a></li>
-  <li><a InputEngine>Využití DGT </a></li>
   <li><a Metadata>Dublin Core Metadata</a></li>
   </ul>
   
@@ -130,7 +128,7 @@ set helpText(C,Index) {<h1>scidCommunity Rejstřík témat nápovědy </h1>
   <li><a Moves>Zadávání šachových tahů</a></li>
   <li><a EPD>EPD soubory </a></li>
   <li><a Export>Export her do textových souborů </a></li>
-  <li><a HardwareConfig>Externí hardware (Novag, DGT...)</a></li>
+  <li><a Eboards>Externí hardware (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -163,7 +161,6 @@ set helpText(C,Index) {<h1>scidCommunity Rejstřík témat nápovědy </h1>
   <li><a Searches Header>Hledání v záhlaví </a></li>
   <li><a Menus Help>Nabídka nápovědy </a></li>
   <li><a Hints>Tipy </a></li>
-  <li><a HardwareConfig>Pomocí hardwaru (Novag, DGT)</a></li>
   </ul>
   
   <h3>I </h3>
@@ -172,7 +169,6 @@ set helpText(C,Index) {<h1>scidCommunity Rejstřík témat nápovědy </h1>
   <li><a ImportChessCom>Importovat hry Chess.com</a></li>
   <li><a ImportLichess>Import lichessových her </a></li>
   <li><a Moves Informant>Informační symboly </a></li>
-  <li><a InputEngine>Ovladače vstupního motoru </a></li>
   </ul>
   
   
@@ -201,8 +197,6 @@ set helpText(C,Index) {<h1>scidCommunity Rejstřík témat nápovědy </h1>
   <li><a Maintenance Spellcheck>Jména, kontrola pravopisu</a></li>
   <li><a NAGs>Hodnoty anotací NAG</a></li>
   <li><a Annotating Null>Nulové pohyby </a></li>
-  <li> <a HardwareConfig> Elektronická šachovnice Novag Citrine </a> </li>
-  <li> <a Novag> Použití Novag Citrine </a> </li>
   </ul>
   
   <h3>O</h3>
@@ -759,14 +753,8 @@ set helpText(C,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4810,308 +4798,8 @@ set helpText(C,BookTuning) {<h1>Ladění knihy </h1>
 }
 
 
-set helpTitle(C,Novag) "Připojení šachovnice Novag Citrine Chess"
-set helpText(C,Novag) {<h1> Připojení šachovnice Novag Citrine Chess </h1>
-   <p>
-   Novag Citrine je dřevěná šachovnice, kterou lze propojit
-   z PC pomocí sériového připojení. Může být použit s scidCommunity
-   vstupovat do her, hrát proti počítačovému soupeři nebo na FICS
-   nabízející „přirozené“ šachové rozhraní.
-   </p>
-   <p>
-   <b>Poznámka </b>: Před použitím desky je třeba <a
-   HardwareConfig>nakonfigurovat port, který se má používat.</a>
-   </p>
-   <p>
-   Jakmile je správný port nastaven, zvolte Nástroje / Připojit hardware /
-   Připojte Novag Citrine a připojte desku nebo jednoduše klikněte
-   tlačítko hardwarového připojení <button tb_eng_disconnected>. Toto
-   tlačítko také zobrazuje stav <a HardwareStatus>.
-   připojení. </a>
-
-   ###--- Je zapotřebí podrobný popis ---###
-   </p>
-  <p><footer>(Aktualizováno: scidCommunity, duben 2026)</footer></p>
-}
 
 
-set helpTitle(C,HardwareConfig) "Připojení externího hardwaru"
-set helpText(C,HardwareConfig) {<h1>Připojení externího hardwaru </h1>
-  Existují dva typy hardwaru, které lze se scidCommunity použít ke hraní
-  nebo vstupní hry. Vyberte ze seznamu <term>Hardware</term> ten
-  chcete použít:
-  <ul>
-    <li><term>Novag Citrine</term> (a kompatibilní desky) používají
-    interní ovladač, který byl vyvinut speciálně pro Novag
-    Citrine board, nicméně mohou existovat i jiné desky, které to podporují
-    tento protokol.  Tento ovladač umožňuje zadávat tahy, ale desky
-    logika nerozpozná pozici nastavenou na desce ani
-    kusy jako takové.
-    </li>
-    Ovladače <li><term>Input Engine</term> mají být zdarma,
-    otevřené rozhraní pro připojení jakéhokoli hardwaru k nějakému GUI, jako je scidCommunity. to
-    je modelován podle obvyklého stylu šachového motoru. The
-    specifikace protokolu i vhodný ovladač
-    elektronické šachovnice DGT lze nalézt na webových stránkách <url
-    http://dgtdrv.sourceforge.net>dgtdrv </url>.  V závislosti na
-    hardware může deska znát nastavené pozice a
-    kusy svým pohybem. Jedná se např. případ pro desky DGT.
-    </li>
-  </ul>
-  <p>
-  <b>Poznámka</b> scidCommunity ve výchozím nastavení neobsahuje žádný vstupní modul. Vstup
-  motory jsou určeny jako nezávislé programy, které lze použít s a
-  různé GUI.
-  </p>
-  <p>
-  Po výběru hardwaru použít alespoň port, tento hardware
-  je připojen k, musí být specifikováno. V závislosti na provozu
-  systém a deska pro použití tohoto portu se liší. Nicméně obvykle
-  externí hardware je připojen sériovým, USB nebo BlueTooth
-  spojení, kde poslední dva jsou jen deriváty sériových
-  spojení. V závislosti na platformě obvyklé názvy portu
-  otázka je:
-  </p>
-  <ul>
-    <li><term>Unix</term> (včetně <term>Linux</term>): obvykle soubor
-    v adresáři <term>/dev</term>. Pro sériové porty
-    běžné pojmenování je <term>/dev/ttyS0</term>, pro první seriál
-    port, <term>/dev/ttyS1</term>, pro druhý a tak dále. pro
-    Běžné názvy sériových USB zařízení zahrnují <term>/dev/ttyUSB0</term>
-    pro první, <term>/dev/ttyUSB1</term> pro druhý a tak dále.
-    Další méně obvyklé názvy jsou <term>/dev/usb/tts/*</term> popř.
-    <term>/dev/usbdev*</term> (kde hvězdička * znamená některé
-    dodatečné jméno). Zařízení BlueTooth se běžně zobrazují jako
-    <term>/dev/rfcomm0</term> pro první, <term>/dev/rfcomm1</term>
-    za druhé a tak dále.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- jsou vyžadovány podrobnosti pro pojmenování v systému Mac OS X ---###
-    </li>
-    <li><term>Windows</term> se řídí obvyklou konvencí DOS, kde
-    sériové porty jsou označeny <term>COM1:</term>,
-    <term>COM2: </term> a tak dále. Toto pojmenování platí i pro
-    převodníky, ale někdy dostanou čísla přesahující 4.
-    </li>
-    <li><term>Tlačítko Zobrazit </term> povolí tlačítko <a
-    HardwareStatus>hardwarového připojení </a> na panelu nástrojů, pokud
-    zaškrtnuto. Pokud není zaškrtnuto, tlačítko se nezobrazí, aby se ušetřilo místo.
-    Odstraněním tlačítka je třeba restartovat scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Poznámka </b>: pokud je deska připojena pomocí USB k sériovému nebo
-  BlueTooth na sériový převodník, tyto adaptéry se obvykle zobrazují v
-  výše uvedené schéma také.
-  </p>
-  <p>
-  Pokud by měl být použit ovladač kompatibilní s Input Engine, postupujte takto
-  pole je třeba vyplnit (pro ovladač Novag to jsou
-  zakázáno):
-  </p>
-  <ul>
-     <li><term>Engine command</term>: Název programu, který je
-     být použit jako hnací motor. Plně kvalifikovaný název může být
-     vyžadováno, jako v konfiguraci <a Engine> šachového motoru </a>. (Např. motor ovladače DGT v systému Linux
-     systém se obvykle nazývá <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Parametr motoru </term>: Text uvedený v tomto poli
-     je předán jako parametry motoru řidiče. Hodnoty
-     požadované zde závisí na ovladači a mělo by být uvedeno v jeho
-     dokumentaci. (Např. motor ovladače DGT potřebuje dvě písmena
-     kód určující orientaci desky a pohyby, které by měly
-     odeslat do GUI. První písmeno může být <term>l</term> nebo
-     <term>r</term> v závislosti na hodinách sedících u bílých vlevo nebo
-     vpravo, druhé písmeno může být <term>a</term>, <term>b</term> nebo
-     <term>w</term> podle toho, zda všechny, pouze černé nebo pouze bílé
-     tahy by měly být odeslány.)
-     </li>
-  </ul>
-  <p>
-  Stisknutím <term>OK</term> se nastavení uloží do konfigurace scidCommunity
-  a okamžitě spusťte vybraný ovladač.
-  </p>
-  <p>
-  Stav externí desky lze sledovat tlačítkem <a
-  HardwareStatus>Hardware status </a>. Toto tlačítko může být také
-  slouží k okamžitému připojení již nakonfigurovaného hardwaru bez
-  vyvolání dialogu <term>Configuration</term>.
-  </p>
-
-
-  <p><footer>(Aktualizováno: scidCommunity, duben 2026)</footer></p>
-}
-
-
-set helpTitle(C,HardwareStatus) "Stav externího hardwaru"
-set helpText(C,HardwareStatus) {<h1> Stav externího hardwaru </h1>
-   <p>
-   Toto tlačítko se nachází na pravé straně panelu nástrojů scidCommunity. V závislosti na
-   stav externího hardwaru zobrazuje různé ikony:
-   </p>
-   <ul>
-   <li> <button tb_eng_disconnected>
-   Toto je normální stav po spuštění programu a ukazuje, že ne
-   externí hardware je v tuto chvíli aktivní. Stisknutím tlačítka dojde
-   připojte nakonfigurovaný hardware.
-   </li>
-   <li> <button tb_eng_connecting>
-   scidCommunity zahájila komunikaci s externím hardwarem,
-   probíhá inicializace. V závislosti na ovladači a hardwaru
-   připojeno, může trvat několik sekund, než se věci usadí.
-   </li>
-   <li> <button tb_eng_error>
-   Při komunikaci s externím hardwarem došlo k nějaké chybě
-   došlo. Obvyklými zdroji problémů jsou např. jiný program
-   při přístupu k externímu hardwaru, ke kterému není hardware připojen
-   PC nebo prostě není zapnutý. Ve vzácných případech externí
-   hardware se také může chovat neočekávaně. Možná se pokusíte znovu připojit
-   vyřešit problém, protože hardware je obvykle resetován po odpojení.
-   Možností je také odpojení a/nebo vypnutí zařízení
-   tento případ. Stisknutím tlačítka se pokusíte znovu připojit
-   nakonfigurovaný hardware.
-   </li>
-   <li> <button tb_eng_ok>
-   Komunikace je navázána, zařízení je připraveno a může být
-   používá se pro vstup pohybu. Stisknutím tlačítka se odpojí
-   externí hardware.
-   </li>
-   <li> <button tb_eng_dgt>
-   V případě, že je připojena a připravena elektronická šachovnice DGT, toto
-   tlačítko se zobrazí. Stisknutím tlačítka se odpojí
-   externí hardware.
-   </li>
-   <li> <button tb_eng_query>
-   Dialog <a HardwareConfig</a> je otevřený. Dokončete konfiguraci
-   před připojením hardwaru.
-   </li>
-   </ul>
-
-  <p><footer>(Aktualizováno: scidCommunity, duben 2026)</footer></p>
-}
-
-
-set helpTitle(C,InputEngine) "Vstupní konzola ovladače motoru"
-set helpText(C,InputEngine) {<h1>Vstupní konzola ovladače motoru</h1>
-   <p>
-   V horní části tohoto okna se zobrazí konzola, která monitoruje
-   komunikace mezi scidCommunity a driverem. Obvykle to tak je
-   pro uživatele nezajímá, ale může poskytnout užitečné rady
-   případ poruchy. Všechny příkazy odeslané scidCommunity jsou předřazeny příponou
-   šipkou doprava, všechny odpovědi načtené z ovladače ovladače
-   šipka doleva.  Pod konzolou skutečné vyvolání
-   pro informaci se zobrazí ovladač od scidCommunity.
-   </p>
-   <p>
-   <term>Tahy odeslané pro</term> umožňuje omezit pohyby odeslané
-   externí hardware. Pro vstup do hry by deska měla samozřejmě odeslat
-   pohyby pro obě strany. Pro skutečné hraní hry však
-   tahy soupeře by měly být ignorovány, stejně jako scidCommunity
-   jinak je oznamte jako „nezákonné pohyby“.
-   </p>
-   <p>
-   Malá tabule napravo ukazuje aktuální pozici.
-   </p>
-   <p>
-   Pokud dojde k pohybu, v oblasti mezi tlačítky a malým
-   nastoupit do provedeného tahu (<term>přesunout oblast</term>) na vnější straně
-   deska je zobrazena ve figurkovém dlouhém algebraickém zápisu. Platné tahy
-   ukázat se na a <green>zelený</green> pozadí, zatímco nelegální pohyby
-   ukázat se na a <red>červený</red> pozadí. Navíc nelegální pohyby
-   jsou oznámeny výstražným zvukem, pokud má scidCommunity zvuk povolen.
-   V závislosti na nastavení jsou tahy navíc ohlašovány.
-   </p>
-   <p>
-   The <term>Info</term> tlačítko vyvolá informace od řidiče
-   motoru. Rozsah těchto informací závisí na motoru, ale
-   obvykle by měl dávat tolik, kolik je k dispozici o vnějším
-   hardware a samotný ovladač. Navíc externí ovladač
-   vrátí aktuální pozici na externí desce jako <term>FEN</term> které
-   je poté porovnána s interní reprezentací scidCommunity. Nesrovnalosti
-   zobrazit v konzole a vydat upozornění.
-   </p>
-   <p>
-   V případě, že se scidCommunity a externí deska nesynchronizují,
-   <term>Synchronizovat</term> lze použít tlačítko. Je nastavena nová hra
-   a výchozí pozice je nastavena na pozici na vnější straně
-   deska.  </p>
-   <p>
-   The <term>Blízko</term> tlačítko konečně odpojí externí
-   hardwaru a zavře konzolu.
-   </p>
-
-   <h2>Speciální funkce</h2>
-   <p>
-   Následující funkce závisí na enginu ovladače a hardwaru
-   která se používá. Jejich popis je založen na dostupných funkcích
-   s <url http://www.dgt-projects.com>Elektronické šachy DGT
-   deska</url> a specifikováno v
-   <url http://dgtdrv.sourceforge.net>Protokol vstupního motoru</url>
-   popis. Některé z těchto funkcí však spoléhají na skutečnost
-   hardware je schopen rozpoznat figurky na desce a jejich
-   aktuální umístění.
-   </p>
-
-   <h3>Nastavení polohy</h3>
-   <p>
-   Režim nastavení pozice je vyvolán odstraněním obou králů ze hry
-   deska. V tomto režimu je <term>přesunout oblast</term> je zbarven žlutě
-   a ukazuje bílého krále a provázek <b>Nastavení</b>.
-   </p>
-   <p>
-   V režimu nastavení lze na externím zařízení nastavit jakoukoli platnou pozici
-   rada, nicméně interní zastoupení scidCommunity není aktualizováno do
-   hotovo.
-   </p>
-   <p>
-   Pro ukončení nastavovacího režimu jsou oba králové nastaveni zpět na hrací plochu. poznámka,
-   že král strany, která se má přesunout, je upozaděna <b>poslední</b>, to je
-   pokud by měl být bílý na tahu, nejprve odložte černého krále, pak
-   bílý král. Nyní, <term>přesunout oblast</term> ukazuje černou
-   Královna a struna <b>OK</b>.
-   </p>
-
-   <h3>Ukončit hru</h3>
-   <p>
-   Při zadávání hry nebo hraní hry lze ukončit aktuální hru nastavením
-   oba králové do středových polí hrací desky. Výsledkem je
-   dáno následovně:
-   </p>
-   <ul>
-      <li><term>1-0</term> (White win): Postav oba krále na pole
-      e4 a d5 v libovolném pořadí, tzn. do bílých středových čtverců.
-      Oblast pohybu je vybarvena bíle a zobrazuje bílého krále a
-      výsledek.
-      </li>
-      <li><term>0-1</term> (černá výhra): Postav oba krále na pole
-      e5 a d4 v libovolném pořadí, tzn. do černých středových čtverců.
-      Oblast pohybu je zbarvena šedě a zobrazuje černého krále a
-      výsledek.
-      </li>
-      <li><term>1/2-1/2</term> (Draw): Postav jednoho krále na bílou a jednoho
-      na černém středovém čtverci v libovolném pořadí.
-      Oblast pohybu je vybarvena černobíle a zobrazuje výsledek.
-      </li>
-   </ul>
-   <p>
-   V obou případech <term>Uložit / Přidat hru</term> objeví se dialog
-   aby bylo možné vyplňovat herní štítky a ukládat hru do
-   aktuální databáze.
-   </p>
-
-   <h3>Spusťte novou hru</h3>
-   <p>
-   Novou hru lze spustit vstupem do režimu nastavení (tj. odstraněním obou
-   králů) a nastavení startovní pozice. Chcete-li upozornit, že scidCommunity má
-   rozpoznal volání po nové hře <term>přesunout oblast</term> je
-   modře znázorňující bílého krále a provázek
-   <term>OK</term>.
-   </p>
-
-
-  <p><footer>(Aktualizováno: scidCommunity, duben 2026)</footer></p>
-
-}
 
 
 set helpTitle(C,Metadata) "Metadata Dublin Core"

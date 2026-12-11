@@ -114,8 +114,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a Sorting>Database sorteren</a></li>
   <li><a Switcher>Databasewisselaar</a> venster</li>
   <li><a Maintenance Twins>Twee spellen verwijderen</a></li>
-  <li><a HardwareConfig>DGT elektronisch schaakbord </a></li>
-  <li><a InputEngine>DGT-gebruik</a></li>
   <li><a Metadata>Dublin Core-metagegevens</a></li>
   </ul>
   
@@ -130,7 +128,7 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a Moves>Schaakzetten invoeren</a></li>
   <li><a EPD>EPD-bestanden </a></li>
   <li><a Export>Games exporteren naar tekstbestanden</a></li>
-  <li><a HardwareConfig>Externe hardware (Novag, DGT...)</a></li>
+  <li><a Eboards>Externe hardware (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -163,7 +161,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a Searches Header>Header zoeken</a></li>
   <li><a Menus Help>Help-menu</a></li>
   <li><a Hints>Tips</a></li>
-  <li><a HardwareConfig>Hardware gebruiken (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -172,7 +169,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a ImportChessCom>Chess.com-spellen importeren</a></li>
   <li><a ImportLichess>Lichess-spellen importeren</a></li>
   <li><a Moves Informant>Informantsymbolen</a></li>
-  <li><a InputEngine>Ingangsmotorbestuurders</a></li>
   </ul>
   
   
@@ -201,8 +197,6 @@ set helpText(N,Index) {<h1>scidCommunity Help-onderwerpenindex</h1>
   <li><a Maintenance Spellcheck>Namen, spellingcontrole</a></li>
   <li><a NAGs>NAG-annotatiewaarden</a></li>
   <li><a Annotating Null>Null moves</a></li>
-  <li><a HardwareConfig>Novag Citrien elektronisch schaakbord </a></li>
-  <li><a Novag>Novag Citrien gebruik</a></li>
   </ul>
   
   <h3>O</h3>
@@ -757,14 +751,8 @@ set helpText(N,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4800,308 +4788,8 @@ set helpText(N,BookTuning) {<h1>Boek afstemmen</h1>
 }
 
 
-set helpTitle(N,Novag) "Het Novag Citrien schaakbord aansluiten"
-set helpText(N,Novag) {<h1>Het Novag Citrien schaakbord aansluiten </h1>
-   <p>
-   De Novag Citrine is een houten schaakbord dat gekoppeld kan worden
-   vanaf een pc via een seriële verbinding. Het kan worden gebruikt met scidCommunity
-   om aan games deel te nemen, tegen een computertegenstander of op FICS te spelen
-   het aanbieden van een "natuurlijke" schaakinterface.
-   </p>
-   <p>
-   <b>Opmerking</b>: Voordat het bord kan worden gebruikt, moet <a
-   HardwareConfig>de te gebruiken poort worden geconfigureerd.</a>
-   </p>
-   <p>
-   Zodra de juiste poort is ingesteld, kiest u Extra / Hardware aansluiten /
-   Sluit Novag Citrine aan om het bord aan te sluiten, of klik gewoon op de
-   hardwareverbindingsknop <button tb_eng_disconnected>. Dit
-   knop toont ook de <a HardwareStatus> status van de
-   verbinding.</a>
-
-   ###--- Gedetailleerde beschrijving nodig ---###
-   </p>
-  <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
-}
 
 
-set helpTitle(N,HardwareConfig) "Externe hardware aansluiten"
-set helpText(N,HardwareConfig) {<h1>Externe hardware aansluiten </h1>
-  Er zijn twee soorten hardware die met scidCommunity kunnen worden gebruikt om te spelen
-  of invoerspellen. Selecteer uit de lijst <term>Hardware</term> die ene
-  u wilt gebruiken:
-  <ul>
-    <li><term>Novag Citrine</term> (en compatibele kaarten) gebruiken een
-    interne driver die speciaal voor de Novag is ontwikkeld
-    Citrien bord, maar er kunnen ook andere borden bestaan die dit ondersteunen
-    dit protocol.  Deze driver maakt het mogelijk om zetten in te voeren, maar de borden
-    logica herkent de positie op het bord niet, noch de
-    stukken als zodanig.
-    </li>
-    <li><term>Input Engine</term>-stuurprogramma's zijn bedoeld als gratis,
-    open interface om hardware aan te sluiten op een GUI zoals scidCommunity. Het
-    is gemodelleerd naar de gebruikelijke stijl van een schaakengine. De
-    specificaties van het protocol en een stuurprogramma dat daarvoor geschikt is
-    de DGT elektronische schaakborden zijn te vinden op de <url
-    http://dgtdrv.sourceforge.net>dgtdrv-website </url>.  Afhankelijk van
-    de hardware waarvan het bord mogelijk de ingestelde posities kent en de
-    stukken door hun zet. Dit is b.v. het geval voor de DGT-borden.
-    </li>
-  </ul>
-  <p>
-  <b>Opmerking</b> scidCommunity bevat standaard geen enkele invoerengine. Invoer
-  Engines zijn bedoeld als onafhankelijke programma's die kunnen worden gebruikt met een
-  verscheidenheid aan GUI's.
-  </p>
-  <p>
-  Na het selecteren van de hardware om in ieder geval de poort te gebruiken, wordt deze hardware
-  is aangesloten, moet worden gespecificeerd. Afhankelijk van de werking
-  systeem en het bord om deze poort te gebruiken varieert. Meestal echter
-  externe hardware is aangesloten via een serieel, USB of BlueTooth
-  verbinding, waarbij de laatste twee slechts afgeleiden zijn van serieel
-  verbindingen. Afhankelijk van het platform gebruikelijke namen voor de poort in
-  vraag zijn:
-  </p>
-  <ul>
-    <li><term>Unix</term> (incl. <term>Linux</term>): meestal een bestand
-    in de map <term>/dev</term> wordt gebruikt. Voor seriële poorten is de
-    algemene naam is <term>/dev/ttyS0</term>, voor de eerste seriële
-    poort, <term>/dev/ttyS1</term>, voor de tweede enzovoort. Voor
-    seriële USB-apparaten, veel voorkomende namen zijn <term>/dev/ttyUSB0</term>
-    voor de eerste, <term>/dev/ttyUSB1</term> voor de tweede, enzovoort.
-    Andere, minder vaak voorkomende namen zijn <term>/dev/usb/tts/*</term> of
-    <term>/dev/usbdev*</term> (waarbij het sterretje * staat voor enkele
-    extra naam). BlueTooth-apparaten worden meestal weergegeven als
-    <term>/dev/rfcomm0</term> voor de eerste, <term>/dev/rfcomm1</term>
-    voor de tweede enzovoort.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- details voor naamgeving op Mac OS X vereist ---###
-    </li>
-    <li><term>Windows</term> volgt de gebruikelijke DOS-conventie, waarbij
-    de seriële poorten zijn voorzien van het label <term>COM1:</term>,
-    <term>COM2:</term> enzovoort. Deze naamgeving geldt ook voor
-    converters, maar ze krijgen soms cijfers voorbij 4.
-    </li>
-    Met de knop <li><term>Tonen </term> wordt de knop <a
-    HardwareStatus>hardwareverbinding </a> in de werkbalk ingeschakeld
-    gecontroleerd. Als dit niet is aangevinkt, wordt de knop niet weergegeven om ruimte te besparen.
-    Als u de knop verwijdert, moet scidCommunity opnieuw worden opgestart.
-    </li>
-  </ul>
-  <p>
-  <b>Opmerking</b>: als een bord is aangesloten via een USB naar serieel of
-  BlueTooth naar serieel converter, deze adapters verschijnen meestal in de
-  bovenstaand schema ook.
-  </p>
-  <p>
-  Als een Input Engine-compatibel stuurprogramma moet worden gebruikt, geldt het volgende
-  velden moeten worden ingevuld (voor de Novag-driver zijn ze dat wel).
-  uitgeschakeld):
-  </p>
-  <ul>
-     <li><term>Motoropdracht</term>: De naam van het programma dat
-     te gebruiken als aandrijfmotor. Een volledig gekwalificeerde naam kan dat zijn
-     vereist, zoals in de configuratie van een <a Engine>schaakengine </a>. (Bijvoorbeeld de DGT-stuurprogramma-engine op een Linux
-     systeem heet gewoonlijk <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Motorparameter</term>: De tekst die in dit veld wordt gegeven
-     wordt als parameters doorgegeven aan de aandrijfmotor. De waarden
-     die hier vereist zijn, is afhankelijk van de bestuurder en moet in de lijst worden vermeld
-     documentatie. (De DGT-driverengine heeft bijvoorbeeld een tweeletter nodig
-     code die de bordoriëntatie specificeert en de zetten die moeten worden gedaan
-     naar de GUI worden verzonden. De eerste letter kan <term>l</term> of zijn
-     <term>r</term> afhankelijk van de klok die links van Wit staat of
-     rechts, de tweede letter kan <term>a</term>, <term>b</term> of
-     <term>w</term> afhankelijk van of alles, alleen zwart of alleen wit is
-     zetten moeten worden verzonden.)
-     </li>
-  </ul>
-  <p>
-  Als u op <term>OK</term> drukt, wordt de installatie opgeslagen in de configuratie van scidCommunity
-  en start onmiddellijk de geselecteerde driver.
-  </p>
-  <p>
-  De status van de externe kaart kan worden gecontroleerd met de knop <a
-  HardwareStatus>Hardwarestatus </a>. Deze knop kan ook zijn
-  gebruikt om reeds geconfigureerde hardware onmiddellijk aan te sluiten zonder
-  het dialoogvenster <term>Configuratie</term> aanroepen.
-  </p>
-
-
-  <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(N,HardwareStatus) "Status van externe hardware"
-set helpText(N,HardwareStatus) {<h1>Status van externe hardware </h1>
-   <p>
-   Deze knop bevindt zich aan de rechterkant van de werkbalk van scidCommunity. Afhankelijk van
-   de status van de externe hardware toont verschillende pictogrammen:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Dit is de normale toestand na het opstarten van het programma en geeft aan dat nee
-   externe hardware is momenteel actief. Als u op de knop drukt, gebeurt dat
-   sluit de geconfigureerde hardware aan.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity startte de communicatie met de externe hardware,
-   initialisatie is bezig. Afhankelijk van de driver en hardware
-   aangesloten, kan het enkele seconden duren voordat alles is opgelost.
-   </li>
-   <li><button tb_eng_error>
-   Tijdens de communicatie met de externe hardware treedt er een fout op
-   voorgedaan. Gebruikelijke bronnen van problemen zijn b.v. een ander programma
-   toegang krijgen tot de externe hardware, waarop de hardware niet is aangesloten
-   de pc of is simpelweg niet ingeschakeld. In zeldzame gevallen een externe
-   hardware kan zich ook onverwacht gedragen. Misschien opnieuw proberen verbinding te maken
-   lost het probleem op, aangezien de hardware gewoonlijk wordt gereset wanneer de verbinding wordt verbroken.
-   Ook het loskoppelen en/of uitschakelen van het apparaat behoort tot de mogelijkheden
-   dit geval. Als u op de knop drukt, wordt opnieuw geprobeerd de verbinding aan te sluiten
-   geconfigureerde hardware.
-   </li>
-   <li><button tb_eng_ok>
-   De communicatie is tot stand gebracht, het apparaat is gereed en kan worden gebruikt
-   gebruikt voor zetinvoer. Als u op de knop drukt, wordt de verbinding verbroken
-   externe hardware.
-   </li>
-   <li><button tb_eng_dgt>
-   Als er een DGT elektronisch schaakbord is aangesloten en gereed is, is dit het geval
-   knop verschijnt. Als u op de knop drukt, wordt de verbinding verbroken
-   externe hardware.
-   </li>
-   <li><button tb_eng_query>
-   De <a HardwareConfig</a> dialoog is open. Configuratie voltooien
-   voordat u de hardware aansluit.
-   </li>
-   </ul>
-
-  <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
-}
-
-
-set helpTitle(N,InputEngine) "Ingang Motorbestuurdersconsole"
-set helpText(N,InputEngine) {<h1>Ingang Motorbestuurdersconsole</h1>
-   <p>
-   Bovenaan dit venster verschijnt een console die de
-   communicatie tussen scidCommunity en de driver-engine. Meestal is dit het geval
-   voor de gebruiker niet interessant, maar het kan wel nuttige tips opleveren
-   geval van storing. Alle door scidCommunity verzonden opdrachten worden voorafgegaan door een
-   pijl naar rechts, alle antwoorden opgehaald uit de driver-engine door
-   een pijl naar links.  Onder de console, de daadwerkelijke aanroep van
-   de driver van scidCommunity verschijnt voor informatie.
-   </p>
-   <p>
-   <term>Bewegingen verzonden</term> maakt het mogelijk om de zetten die door de
-   externe hardware. Voor spelinvoer moet het bord uiteraard sturen
-   de bewegingen voor beide partijen. Voor het daadwerkelijk spelen van een spel echter, de
-   zetten van de tegenstander moeten worden genegeerd, net zoals scidCommunity dat zou doen
-   meld ze anders als "illegale zetten".
-   </p>
-   <p>
-   Het kleine bord aan de rechterkant toont de huidige positie.
-   </p>
-   <p>
-   Als er een zet wordt gedaan, in het gebied tussen de knoppen en de kleine
-   boord van de uitgevoerde zet (<term>gebied verplaatsen</term>) aan de buitenkant
-   bord wordt weergegeven in lange algebraïsche notatie. Geldige zetten
-   verschijnen op een <green>groente</green> achtergrond tijdens illegale bewegingen
-   verschijnen op een <red>rood</red> achtergrond. Bovendien, illegale bewegingen
-   worden aangekondigd door het waarschuwingsgeluid, als scidCommunity geluid heeft ingeschakeld.
-   Afhankelijk van de instellingen worden de zetten bovendien aangekondigd.
-   </p>
-   <p>
-   De <term>Info</term> knop roept informatie op van de bestuurder
-   motor. De omvang van deze informatie is afhankelijk van de motor, maar
-   het zou gewoonlijk zoveel moeten geven als beschikbaar is over het externe
-   hardware en de driver zelf. Bovendien, de externe driver
-   retourneert de huidige positie op het externe bord als <term>MOERAS</term> welke
-   wordt vervolgens vergeleken met de interne representatie van scidCommunity. Discrepanties
-   verschijnen in de console en geven een waarschuwing.
-   </p>
-   <p>
-   In het geval dat scidCommunity en het externe bord niet meer synchroon lopen, wordt het
-   <term>Synchroniseren</term> knop kan worden gebruikt. Er is een nieuw spel opgezet
-   en de startpositie wordt ingesteld op de positie aan de buitenkant
-   bord.  </p>
-   <p>
-   De <term>Dichtbij</term> knop verbreekt uiteindelijk de externe verbinding
-   hardware en sluit de console.
-   </p>
-
-   <h2>Speciale kenmerken</h2>
-   <p>
-   De volgende kenmerken zijn afhankelijk van de driver-engine en hardware
-   dat wordt gebruikt. Hun beschrijving is gebaseerd op de beschikbare functies
-   met de <url http://www.dgt-projects.com>DGT elektronisch schaken
-   Bord</url> en gespecificeerd in de
-   <url http://dgtdrv.sourceforge.net>Invoermotorprotocol</url>
-   beschrijving. Sommige van deze functies zijn echter afhankelijk van het feit dat
-   de hardware kan de stukken op het bord en hun stukken herkennen
-   huidige plaatsing.
-   </p>
-
-   <h3>Positie instelling</h3>
-   <p>
-   De positie-instelmodus wordt geactiveerd door beide koningen uit de
-   bord. In deze modus wordt de <term>gebied verplaatsen</term> is geel gekleurd
-   en toont de witte koning en de string <b>Installatie</b>.
-   </p>
-   <p>
-   In de instelmodus kan elke geldige positie op de buitenzijde worden ingesteld
-   board, maar de interne representatie van scidCommunity wordt pas bijgewerkt
-   klaar.
-   </p>
-   <p>
-   Om de instelmodus te beëindigen worden beide koningen terug op het bord gezet. Let op,
-   dat de koning van de zijde die aan zet is, teruggezet wordt <b>laatst</b>, dat wil zeggen
-   als wit aan zet is, zet dan eerst de zwarte koning terug
-   de witte koning. Nu, de <term>gebied verplaatsen</term> laat het zwart zien
-   Koningin en het touwtje <b>OK</b>.
-   </p>
-
-   <h3>Beëindig een spel</h3>
-   <p>
-   Bij spelinvoer of gameplay kan men het huidige spel beëindigen door in te stellen
-   beide koningen in de middelste velden van het bord. Het resultaat is
-   als volgt gegeven:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Wit wint): Zet beide koningen op de velden
-      e4 en d5 in willekeurige volgorde, dwz. naar de witte middenvierkantjes.
-      Het verplaatsingsgebied is wit gekleurd en toont de witte koning en
-      het resultaat.
-      </li>
-      <li><term>0-1</term> (Zwart wint): Zet beide koningen op de vierkanten
-      e5 en d4 in willekeurige volgorde, dwz. naar de zwarte middenvierkantjes.
-      Het verplaatsingsgebied is grijs gekleurd en toont de zwarte koning en
-      het resultaat.
-      </li>
-      <li><term>1/2-1/2</term> (gelijkspel): Zet één koning op een witte en één
-      op een zwart middenvierkant in willekeurige volgorde.
-      Het verplaatsingsgebied is zwart-wit gekleurd en toont het resultaat.
-      </li>
-   </ul>
-   <p>
-   In beide gevallen de <term>Spel opslaan / toevoegen</term> dialoog verschijnt
-   om het invullen van de gametags mogelijk te maken en om het spel op te slaan in de
-   huidige databank.
-   </p>
-
-   <h3>Start een nieuw spel</h3>
-   <p>
-   Een nieuw spel kan worden bekeken door naar de instelmodus te gaan (dat wil zeggen door beide te verwijderen).
-   koningen) en het opzetten van de startpositie. Om dit te melden, heeft scidCommunity
-   herkende de roep om een nieuw spel de <term>gebied verplaatsen</term> is
-   blauw gekleurd en toont de witte koning en het touwtje
-   <term>OK</term>.
-   </p>
-
-
-  <p><footer>(Bijgewerkt: scidCommunity, april 2026)</footer></p>
-
-}
 
 
 set helpTitle(N,Metadata) "Kernmetagegevens van Dublin"

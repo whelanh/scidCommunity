@@ -1095,6 +1095,10 @@ proc helpAbout {} {
   append str "\nhttps://github.com/whelanh/scidCommunity\n"
   append str "\nscidCommunity is licenced under the\n"
   append str "GNU General Public License.\n"
+  # Not our code, so not a copyright line: the drivers are Graham's own,
+  # downloaded from his site (help page Eboards).
+  append str "\nElectronic chess board drivers by Graham O'Neill\n"
+  append str "https://goneill.co.nz/chess\n"
 
   append str "\n\nUsing Tcl/Tk version: [info patchlevel]\n"
   append str "Loaded packages:\n"

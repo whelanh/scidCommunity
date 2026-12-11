@@ -241,9 +241,6 @@ menuText N ToolsCtgConvert "Converteer CTG naar OBR..." 0 {Converteer een ChessB
 menuText N ToolsRapidAnnotate "Annoteer vanuit de scoregrafiek" 0 {Schrijf de evaluaties en annotaties van de enginescoregrafiek in het huidige spel (Ctrl+Shift+A)}
 menuText N ToolsDownloadTWIC "Download TWIC-spelletjes" 0 {Download de nieuwste The Week In Chess (TWIC)-partijen}
 menuText N ToolsConnectHardware "Verbind Hardware" 0 {Verbind externe hardware}
-menuText N ToolsConnectHardwareConfigure "Configureer..." 0 {Configureer externe hardware en verbinding}
-menuText N ToolsConnectHardwareNovagCitrineConnect "Verbind Novag Citrine" 0 {Verbind Novag Citrine}
-menuText N ToolsConnectHardwareInputEngineConnect "Verbind Invoer Engine" 0 {Verbind Invoer Engine (e.g. DGT)}
 
 menuText N ToolsPInfo "Speler Informatie"  7 \
   {Open/wijzig het spelerinformatievenster}
@@ -2420,23 +2417,9 @@ translate N CCDlgPassword   {Paswoord:}
 translate N CCDlgShowPassword {Wachtwoord tonen}
 
 # Connect Hardware dialogs
-translate N ExtHWConfigConnection {Configureer externe hardware}
-translate N ExtHWPort {Poort}
-translate N ExtHWEngineCmd {Engine commando}
-translate N ExtHWEngineParam {Engine parameters}
-translate N ExtHWShowButton {Toon de knop}
-translate N ExtHWHardware {Hardware}
-translate N ExtHWNovag {Novag Citrine}
-translate N ExtHWInputEngine {Invoer Engine}
-translate N ExtHWNoBoard {Geen bord}
-translate N NovagReferee {Scheidsrechter}
 
 # Input Engine dialogs
-translate N IEConsole {Invoer Engine Console}
-translate N IESending {Zetten verzonden voor}
-translate N IESynchronise {Synchroniseer}
 translate N IERotate  {Roteer}
-translate N IEUnableToStart {De Input engine start niet:}
 
 translate N Board {Bord}
 translate N showGameInfo {Toon de partij informatie}

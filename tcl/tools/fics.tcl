@@ -1299,12 +1299,6 @@ namespace eval fics {
                   storeEmtComment 0 $t1 $t2
               }
           }
-          if { $::novag::connected } {
-            set m $verbose_move
-            if { [string index $m 1] == "/" } { set m [string range $m 2 end] }
-            set m [string map { "-" "" "=" "" } $m]
-            ::novag::addMove $m
-          }
           updateBoard -pgn -animate
         }
       }

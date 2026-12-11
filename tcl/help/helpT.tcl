@@ -115,8 +115,6 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <li><a Sorting>Veritabanı sıralama</a></li>
   <li><a Switcher>Veritabanı değiştirici</a> penceresi</li>
   <li><a Maintenance Twins>İkiz oyunları silme</a></li>
-  <li><a HardwareConfig>DGT Elektronik Satranç Tahtası</a></li>
-  <li><a InputEngine>DGT kullanımı</a></li>
   <li><a Metadata>Dublin Çekirdek Meta Verileri</a></li>
   </ul>
   
@@ -131,7 +129,7 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <li><a Moves>Satranç hamlelerine girme</a></li>
   <li><a EPD>EPD dosyaları</a></li>
   <li><a Export>Oyunları metin dosyalarına aktarma</a></li>
-  <li><a HardwareConfig>Harici Donanım (Novag, DGT...)</a></li>
+  <li><a Eboards>Harici Donanım (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -164,7 +162,6 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <li><a Searches Header>Başlık aramaları</a></li>
   <li><a Menus Help>Yardım menüsü</a></li>
   <li><a Hints>İpuçları</a></li>
-  <li><a HardwareConfig>Donanımı Kullanma (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -173,7 +170,6 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <li><a ImportChessCom>Chess.com oyunlarını içe aktar</a></li>
   <li><a ImportLichess>Lichess oyunlarını içe aktar</a></li>
   <li><a Moves Informant>Bilgi Sembolleri</a></li>
-  <li><a InputEngine>Giriş Motoru sürücüleri</a></li>
   </ul>
   
   
@@ -202,8 +198,6 @@ set helpText(T,Index) {<h1>scidTopluluk Yardımı Konu Dizini</h1>
   <li><a Maintenance Spellcheck>Adlar, yazım denetimi</a></li>
   <li><a NAGs>NAG ek açıklama değerleri</a></li>
   <li><a Annotating Null>Boş hareketler</a></li>
-  <li><a HardwareConfig>Novag Sitrin Elektronik Satranç Tahtası</a></li>
-  <li><a Novag>Novag Sitrin kullanımı</a></li>
   </ul>
   
   <h3>O</h3>
@@ -758,14 +752,8 @@ set helpText(T,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4814,307 +4802,8 @@ set helpText(T,BookTuning) {<h1>Kitap ayarlama</h1>
 }
 
 
-set helpTitle(T,Novag) "Novag Citrine Satranç Tahtasının Bağlanması"
-set helpText(T,Novag) {<h1>Novag Citrine Satranç Tahtasını Bağlama</h1>
-   <p>
-   Novag Citrine, arayüzlenebilen ahşap bir satranç tahtasıdır.
-   PC'den seri bağlantı yoluyla. ScidCommunity ile kullanılabilir
-   oyunlara girmek, bilgisayar rakibine karşı veya FICS'te oynamak
-   "doğal" bir satranç arayüzü sunuyor.
-   </p>
-   <p>
-   <b>Not</b>: Kart kullanılmadan önce, kullanılacak bağlantı noktasının <a
-   HardwareConfig>yapılandırılması gerekir.</a>
-   </p>
-   <p>
-   Uygun bağlantı noktası ayarlandıktan sonra Araçlar / Donanımı Bağla / öğesini seçin.
-   Tahtayı bağlamak için Novag Citrine'i bağlayın veya sadece tıklayın
-   donanım bağlantı düğmesi <button tb_eng_disconnected>. Bu
-   düğmesi aynı zamanda <a HardwareStatus> durumunu da gösterir.
-   bağlantı.</a>
-
-   ###--- Ayrıntılı açıklama gerekli ---###
-   </p>
-  <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-}
 
 
-set helpTitle(T,HardwareConfig) "Harici Donanımı Bağlama"
-set helpText(T,HardwareConfig) {<h1>Harici Donanımı Bağlama</h1>
-  Oynamak için scidCommunity ile kullanılabilecek iki tür donanım vardır
-  veya oyunları girin. <term>Donanım</term> listesinden birini seçin
-  kullanmak istediğiniz:
-  <ul>
-    <li><term>Novag Sitrin</term> (ve uyumlu kartlar) bir
-    Novag için özel olarak geliştirilen dahili sürücü
-    Sitrin tahtası, ancak onu destekleyen başka tahtalar da mevcut olabilir.
-    bu protokol.  Bu sürücü hamlelerin girilmesine izin verir, ancak panolar
-    mantık, kart üzerinde ayarlanan konumu veya
-    böyle parçalar.
-    </li>
-    <li><term>Giriş Motoru</term> sürücülerinin ücretsiz olması amaçlanmıştır,
-    herhangi bir donanımı scidCommunity gibi bir GUI'ye bağlamak için açık arayüz. o
-    bir satranç motorunun alışılagelmiş tarzına göre modellenmiştir.
-    protokolün spesifikasyonları ve buna uygun bir sürücü
-    DGT Elektronik Satranç tahtaları <url
-    http://dgtdrv.sourceforge.net>dgtdrv web sitesinde</url> bulunabilir.  bağlı olarak
-    donanım, kartın ayarlanan konumları ve
-    parçaları hareketlerine göre. Bu ör. DGT panoları için durum böyle.
-    </li>
-  </ul>
-  <p>
-  <b>Not</b> scidCommunity varsayılan olarak herhangi bir giriş motoru içermez. Giriş
-  motorların kullanılabilecek bağımsız programlar olması amaçlanmıştır.
-  çeşitli GUI'ler.
-  </p>
-  <p>
-  En azından bağlantı noktasını kullanacak donanımı seçtikten sonra bu donanım
-  bağlı olduğu belirtilmelidir. İşletime bağlı olarak
-  sistem ve bu bağlantı noktasını kullanacak kart değişir. Ancak genellikle
-  harici donanım seri, USB veya BlueTooth ile bağlanmıştır
-  bağlantı, burada son ikisi sadece serinin türevleridir
-  bağlantılar. Bağlantı noktasının platformun olağan adlarına bağlı olarak
-  Sorular şunlardır:
-  </p>
-  <ul>
-    <li><term>Unix</term> (<term>Linux</term> dahil): genellikle bir dosya
-    <term>/dev</term> dizininde kullanılır. Seri bağlantı noktaları için
-    İlk seri için yaygın adlandırma <term>/dev/ttyS0</term>'dir
-    bağlantı noktası, <term>/dev/ttyS1</term>, ikinci için vb. için
-    seri USB aygıtlarının ortak adları arasında <term>/dev/ttyUSB0</term> bulunur
-    birincisi için <term>/dev/ttyUSB1</term> ikincisi için vb.
-    Daha az yaygın olan diğer adlar şunlardır: <term>/dev/usb/tts/*</term> veya
-    <term>/dev/usbdev*</term> (burada yıldız işareti * bazılarının kısaltmasıdır)
-    ek ad). BlueTooth cihazları genellikle şu şekilde görünür:
-    İlki için <term>/dev/rfcomm0</term>, <term>/dev/rfcomm1</term>
-    ikincisi vb. için.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- Mac OS X'te adlandırma için ayrıntılar gereklidir ---###
-    </li>
-    <li><term>Windows</term> olağan DOS kuralını izler;
-    seri bağlantı noktaları <term>COM1:</term> olarak etiketlenmiştir,
-    <term>COM2:</term> vb. Bu adlandırma aşağıdakiler için de geçerlidir:
-    dönüştürücüler, ancak bazen 4'ün ötesinde sayılar alırlar.
-    </li>
-    <li><term>Göster düğmesi</term>, şu durumlarda araç çubuğundaki <a
-    HardwareStatus>donanım bağlantı düğmesini </a> etkinleştirir:
-    kontrol edildi. İşaretlenmezse, yerden tasarruf etmek için düğme görünmeyecektir.
-    Düğmenin kaldırılmasının scidCommunity'yi yeniden başlatması gerekiyor.
-    </li>
-  </ul>
-  <p>
-  <b>Not</b>: bir kart USB aracılığıyla seri veya
-  BlueTooth'tan seriye dönüştürücü, bu adaptörler genellikle
-  yukarıdaki şema da.
-  </p>
-  <p>
-  Giriş Motoru uyumlu bir sürücünün kullanılması gerekiyorsa aşağıdakiler
-  alanların doldurulması gerekir (Novag sürücüsü için bunlar
-  devre dışı):
-  </p>
-  <ul>
-     <li><term>Motor komutu</term>: Çalıştırılan programın adı
-     sürücü motoru olarak kullanılacaktır. Tam nitelikli bir ad olabilir
-     <a Engine>satranç motorunun</a> konfigürasyonunda olduğu gibi gereklidir. (Örneğin, Linux'taki DGT sürücü motoru
-     sistem genellikle <term>dgtdrv2.i686</term> olarak adlandırılır.)
-     </li>
-     <li><term>Motor parametresi</term>: Bu alanda verilen metin
-     parametre olarak sürücü motoruna iletilir. Değerler
-     Burada gerekli olan sürücüye bağlıdır ve kendi belgesinde verilmelidir.
-     belgeler. (Örneğin, DGT sürücü motorunun iki harfli bir harfe ihtiyacı vardır)
-     Tahtanın yönünü ve yapılması gereken hamleleri belirten kod
-     GUI'ye gönderilecek. İlk harf <term>l</term> veya olabilir
-     <term>r</term> Beyazların solunda oturan saate bağlı olarak veya
-     doğru, ikinci harf <term>a</term>, <term>b</term> veya olabilir
-     <term>w</term> tümü, yalnızca siyahlar veya yalnızca beyazlar olmasına bağlı olarak
-     hamleler gönderilmelidir.)
-     </li>
-  </ul>
-  <p>
-  <term>OK</term> tuşuna basmak, kurulumu scidCommunity'nin konfigürasyonunda saklar
-  ve seçilen sürücüyü hemen başlatın.
-  </p>
-  <p>
-  Harici kartın durumu <a
-  HardwareStatus>Donanım durumu</a> düğmesiyle izlenebilir. Bu düğme aynı zamanda
-  önceden yapılandırılmış donanımı hemen bağlamak için kullanılır
-  <term>Yapılandırma</term> iletişim kutusunu çağırma.
-  </p>
-
-
-  <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-}
-
-
-set helpTitle(T,HardwareStatus) "Harici Donanımın Durumu"
-set helpText(T,HardwareStatus) {<h1>Harici Donanımın Durumu</h1>
-   <p>
-   Bu düğme scidCommunity'nin araç çubuğunun sağında bulunur. bağlı olarak
-   harici donanımın durumu farklı simgeler gösterir:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   Bu, program başlatıldıktan sonraki normal durumdur ve hiçbir
-   harici donanım şu anda aktif. Düğmeye basıldığında
-   yapılandırılmış donanımı bağlayın.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity harici donanımla iletişimi başlattı,
-   başlatma işlemi devam ediyor. Sürücüye ve donanıma bağlı olarak
-   bağlıysa, olayların sakinleşmesi birkaç saniye sürebilir.
-   </li>
-   <li><button tb_eng_error>
-   Harici donanımla iletişim kurarken bazı hatalar oluştu
-   meydana geldi. Sorunların olağan kaynakları örn. başka bir program
-   harici donanıma erişim sağlanıyor, donanım bağlı değil
-   PC veya açık değil. Nadir durumlarda harici bir
-   donanım da beklenmeyen davranışlar sergileyebilir. Tekrar bağlanmayı denemek
-   Donanım genellikle bağlantı kesildiğinde sıfırlandığından sorunu giderin.
-   Ayrıca cihazın fişini çekmek ve/veya kapatmak da bir seçenektir.
-   bu dava. Düğmeye basıldığında bağlantı tekrar denenecektir.
-   yapılandırılmış donanım.
-   </li>
-   <li><button tb_eng_ok>
-   İletişim kuruldu, cihaz hazır ve çalıştırılabilir
-   Hareket girişi için kullanılır. Düğmeye basıldığında bağlantı kesilecektir
-   harici donanım.
-   </li>
-   <li><button tb_eng_dgt>
-   DGT Elektronik Satranç tahtasının bağlı ve hazır olması durumunda bu
-   düğmesi görünür. Düğmeye basıldığında bağlantı kesilecektir
-   harici donanım.
-   </li>
-   <li><button tb_eng_query>
-   <a HardwareConfig</a> diyaloğu açıktır. Yapılandırmayı bitir
-   Donanımı bağlamadan önce.
-   </li>
-   </ul>
-
-  <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-}
-
-
-set helpTitle(T,InputEngine) "Giriş Motoru sürücü konsolu"
-set helpText(T,InputEngine) {<h1>Giriş Motoru sürücü konsolu</h1>
-   <p>
-   Bu pencerenin üstünde, işlemleri izleyen bir konsol görünür.
-   scidCommunity ve sürücü motoru arasındaki iletişim. Genellikle bu
-   Kullanıcının ilgisini çekmez ancak yararlı ipuçları sağlayabilir.
-   arıza durumunda. ScidCommunity tarafından gönderilen tüm komutların başına bir
-   sağdaki ok, sürücü motorundan alınan tüm yanıtlar
-   sola doğru bir ok.  Konsolun altında, fiili çağrılma
-   scidCommunity'nin sürücüsü bilgi almak için geliyor.
-   </p>
-   <p>
-   <term>Hareketler gönderildi</term>, oyuncu tarafından gönderilen hamlelerin sınırlandırılmasına izin verir.
-   harici donanım. Oyun girişi için tahta elbette göndermelidir
-   Her iki taraf için de hamleler. Ancak aslında bir oyun oynamak için
-   scidCommunity'nin yapacağı gibi rakibin yaptığı hamleler göz ardı edilmelidir
-   aksi takdirde onları "yasadışı hareketler" olarak bilgilendirin.
-   </p>
-   <p>
-   Sağdaki küçük tahta mevcut konumu gösterir.
-   </p>
-   <p>
-   Bir hareket yapılırsa, düğmeler ile küçük düğmeler arasındaki alanda
-   harici üzerinde gerçekleştirilen hamleye (<term>hareket alanı</term>) binin
-   tahta heykelcik uzun cebirsel gösterimle gösterilmiştir. Geçerli hamleler
-   Yasadışı hareketler sırasında <green>yeşil</green> arka planda görünüyor
-   <red>kırmızı</red> arka planda görünür. Ayrıca yasa dışı hareketler
-   scidCommunity'de ses etkinse, uyarı sesiyle duyurulur.
-   Ayarlara bağlı olarak hamleler ayrıca duyurulur.
-   </p>
-   <p>
-   <term>Bilgi</term> düğmesi sürücüden bilgi çağırır
-   motor. Bu bilginin kapsamı motora bağlıdır ancak
-   genellikle dışsal olarak mümkün olduğu kadar fazlasını vermelidir.
-   donanım ve sürücünün kendisi. Ayrıca harici sürücü
-   harici karttaki mevcut konumu <term>FEN</term> olarak döndürecektir;
-   daha sonra scidCommunity'nin dahili temsiliyle karşılaştırılır. tutarsızlıklar
-   konsolda görünün ve bir uyarı verin.
-   </p>
-   <p>
-   ScidCommunity ve harici kartın senkronizasyonunun bozulması durumunda,
-   <term>Senkronizasyon</term> butonu kullanılabilir. Yeni bir oyun kuruluyor
-   ve başlangıç konumu harici ekrandaki konuma ayarlanmıştır.
-   tahta.  </p>
-   <p>
-   <term>Kapat</term> düğmesi sonunda harici bağlantının bağlantısını keser.
-   donanım ve konsolu kapatır.
-   </p>
-
-   <h2>Özel Özellikler</h2>
-   <p>
-   Aşağıdaki özellikler sürücü motoruna ve donanımına bağlıdır
-   bu kullanılır. Açıklamaları mevcut işlevlere dayanmaktadır
-   <url http://www.dgt-projects.com>DGT Elektronik Satranç ile
-   Kurulu</url> ve belirtilen
-   <url http://dgtdrv.sourceforge.net>Giriş Motoru Protokolü</url>
-   açıklama. Ancak bu işlevlerden bazıları şu gerçeğe dayanmaktadır:
-   donanım tahtadaki parçaları tanıyabilir ve bunların
-   mevcut yerleşim.
-   </p>
-
-   <h3>Konum kurulumu</h3>
-   <p>
-   Konum kurulum modu her iki şahın da kaldırılmasıyla çağrılır.
-   tahta. Bu modda <term>hareket alanı</term> sarı renktedir
-   ve Beyaz şahı ve <b>Kurulum</b> dizesini gösterir.
-   </p>
-   <p>
-   Kurulum modunda harici cihazda geçerli herhangi bir konum ayarlanabilir.
-   yönetim kurulu, ancak scidCommunity'nin dahili temsili şu ana kadar güncellenmedi
-   bitti.
-   </p>
-   <p>
-   Kurulum modunu sonlandırmak için her iki şah da tahtaya geri yerleştirilir. Not,
-   hareket edecek tarafın şahı geride bırakılır <b>sonuncu</b>, yani
-   eğer beyaz hareket halindeyse önce siyah şahı geriletmeli, sonra
-   beyaz kral. Şimdi, <term>hareket alanı</term> siyahı gösteriyor
-   Kraliçe ve dize <b>OK</b>.
-   </p>
-
-   <h3>Oyunu bitir</h3>
-   <p>
-   Oyun girişinde veya oyun oynarken, mevcut oyun şu ayarlarla sonlandırılabilir:
-   her iki şah da tahtanın orta karelerine. Sonuç:
-   şu şekilde verilmiştir:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Beyaz kazanır): Her iki şahı da karelere yerleştirin
-      e4 ve d5 herhangi bir sırayla, yani. beyaz merkez karelere.
-      Hareket alanı beyaz renkte olup, beyaz şah ve
-      sonuç.
-      </li>
-      <li><term>0-1</term> (Siyah galibiyet): Her iki şahı da karelere yerleştirin
-      e5 ve d4 herhangi bir sırayla, yani. siyah merkez karelere.
-      Hareket alanı gri renktedir ve siyah şahı gösterir.
-      sonuç.
-      </li>
-      <li><term>1/2-1/2</term> (Çizim): Bir şahı beyaza ve diğer şahı beyaza yerleştirin
-      herhangi bir sırayla siyah bir orta kare üzerinde.
-      Hareket alanı sonucu gösterecek şekilde siyah beyaz renklendirilir.
-      </li>
-   </ul>
-   <p>
-   Her iki durumda da <term>Oyunu kaydet / ekle</term> diyaloğu görünür
-   oyun etiketlerinin doldurulmasına izin vermek ve oyunu depolamak için
-   mevcut veritabanı.
-   </p>
-
-   <h3>Yeni bir oyun başlat</h3>
-   <p>
-   Kurulum moduna girilerek (yani her ikisinin de kaldırılmasıyla) yeni bir oyuna başlanabilir.
-   şahlar) ve başlangıç pozisyonunu ayarlama. ScidCommunity'nin bunu bildirmek için
-   <term>hareket alanı</term> yeni bir oyun çağrısını kabul etti
-   beyaz şahı ve ipi gösteren mavi renkli
-   <term>Tamam</term>.
-   </p>
-
-
-  <p><footer>(Güncelleme: scidCommunity, Nisan 2026)</footer></p>
-}
 
 
 set helpTitle(T,Metadata) "Dublin Çekirdek Meta Verileri"

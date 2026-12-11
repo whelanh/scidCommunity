@@ -117,8 +117,6 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   
   <h3>E</h3>
   <ul>
-  <li><a HardwareConfig>Échiquier électronique DGT </a></li>
-  <li><a HardwareConfig>Échiquier électronique Novag Citrine </a></li>
   <li><a Comment>Éditeur de commentaires</a></li>
   <li><a FICS Training>Entraînement : cours FICS</a></li>
   <li><a OpeningTrainer>Entraînement : ouvertures</a></li>
@@ -194,7 +192,7 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a Maintenance>Maintenance de base de données</a></li>
   <li><a TreeMasks>Masques pour arbres</a></li>
   <li><a TreeMasks>Masques pour l’arbre</a></li>
-  <li><a HardwareConfig>Matériel externe (Novag, DGT...)</a></li>
+  <li><a Eboards>Matériel externe (e-boards)</a></li>
   <li><a Tree Best> Meilleures parties</a></li>
   <li><a Menus Help>Menu Aide</a></li>
   <li><a Menus Database>Menu Base de données</a></li>
@@ -229,7 +227,6 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <ul>
   <li><a Maintenance Twins>Parties en doublon</a></li>
   <li><a Pgnscid>Pgnscid</a></li>
-  <li><a InputEngine> Pilotes de moteur d'entrée </a></li>
   <li><a Options Fonts>Polices</a></li>
   </ul>
   
@@ -274,9 +271,6 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   
   <h3>U</h3>
   <ul>
-  <li><a Novag>Utilisation de Novag Citrine</a></li>
-  <li><a InputEngine>Utilisation DGT</a></li>
-  <li><a HardwareConfig>Utilisation du matériel (Novag, DGT)</a></li>
   </ul>
   
   <h3>V</h3>
@@ -768,14 +762,8 @@ set helpText(F,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4881,309 +4869,8 @@ set helpText(F,BookTuning) {<h1>Réglage du livre </h1>
 }
 
 
-set helpTitle(F,Novag) "Connexion de l'échiquier Novag Citrine"
-set helpText(F,Novag) {<h1>Connexion de l'échiquier Novag Citrine </h1>
-   <p>
-   Le Novag Citrine est un échiquier en bois pouvant être interfacé
-   depuis un PC au moyen d'une connexion série. Il peut être utilisé avec scidCommunity
-   pour participer à des jeux, jouer contre un adversaire informatique ou sur FICS
-   offrant une interface d'échecs "naturelle".
-   </p>
-   <p>
-   <b>Remarque </b> : Avant que la carte puisse être utilisée, il faut <a
-   HardwareConfig> configurer le port à utiliser. </a>
-   </p>
-   <p>
-   Une fois le port approprié défini, choisissez Outils / Connecter le matériel /
-   Connectez Novag Citrine pour brancher la carte, ou cliquez simplement sur le
-   bouton de connexion matérielle <button tb_eng_disconnected>. Ceci
-   Le bouton affiche également l'état <a HardwareStatus> du
-   connexion.</a>
-
-   ###--- Description détaillée requise ---###
-   </p>
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
-}
 
 
-set helpTitle(F,HardwareConfig) "Connexion de matériel externe"
-set helpText(F,HardwareConfig) {<h1>Connexion de matériel externe</h1>
-  Il existe deux types de matériel pouvant être utilisés avec scidCommunity pour jouer
-  ou des jeux d'entrée. Sélectionnez parmi les <term>Matériel</term> liste celui
-  vous souhaitez utiliser :
-  <ul>
-    <li><term>Citrine Novag</term> (et cartes compatibles) utilisez un
-    pilote interne développé spécifiquement pour le Novag
-    Tableau citrine, mais il peut exister d'autres tableaux prenant en charge
-    ce protocole.  Ce driver permet d'entrer des mouvements, mais les planches
-    la logique ne reconnaît pas la position définie sur le tableau ni le
-    pièces en tant que telles.
-    </li>
-    <li><term>Moteur d'entrée</term> les pilotes sont censés être gratuits,
-    interface ouverte pour connecter n'importe quel matériel à une interface graphique comme scidCommunity. Il
-    est calqué sur le style habituel d'un moteur d'échecs. Le
-    spécifications du protocole ainsi qu'un pilote adapté à
-    les échiquiers électroniques DGT se trouvent au <url
-    http://dgtdrv.sourceforge.net>site web de la dgtdrv</url>.  En fonction de
-    le matériel, la carte peut connaître les positions définies et le
-    pièces par leur mouvement. C'est par ex. C'est le cas des conseils d'administration de la DGT.
-    </li>
-  </ul>
-  <p>
-  <b>Note</b> scidCommunity n'inclut aucun moteur de saisie par défaut. Entrée
-  les moteurs sont censés être des programmes indépendants pouvant être utilisés avec un
-  variété d'interfaces graphiques.
-  </p>
-  <p>
-  Après avoir sélectionné le matériel pour utiliser au moins le port, ce matériel
-  auquel est connecté, doit être spécifié. En fonction du mode d'exploitation
-  Le système et la carte pour utiliser ce port varient. Cependant, généralement
-  le matériel externe est connecté par une connexion série, USB ou BlueTooth
-  connexion, où les deux derniers ne sont que des dérivés du série
-  connexions. En fonction de la plate-forme, les noms usuels du port dans
-  les questions sont :
-  </p>
-  <ul>
-    <li><term>Unix</term> (y compris <term>Linux</term>) : généralement un fichier
-    dans le <term>/dév</term> répertoire est utilisé. Pour les ports série, le
-    le nom commun est <term>/dev/ttyS0</term>, pour la première série
-    port, <term>/dev/ttyS1</term>, pour le deuxième et ainsi de suite. Pour
-    Les noms courants des périphériques USB série incluent <term>/dev/ttyUSB0</term>
-    pour le premier, <term>/dev/ttyUSB1</term> pour le deuxième et ainsi de suite.
-    D'autres noms moins courants sont <term>/dev/usb/tts/*</term> ou
-    <term>/dev/usbdev*</term> (où l'astérisque * représente certains
-    nom supplémentaire). Les appareils BlueTooth apparaissent généralement comme
-    <term>/dev/rfcomm0</term> pour le premier, <term>/dev/rfcomm1</term>
-    pour le deuxième et ainsi de suite.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- détails requis pour la dénomination sur Mac OS X ---###
-    </li>
-    <li><term>Fenêtres</term> suit la convention DOS habituelle, où
-    les ports série sont étiquetés <term>COM1 :</term>,
-    <term>COM2 :</term> et ainsi de suite. Cette dénomination s'applique également à
-    convertisseurs, mais ils obtiennent parfois des nombres supérieurs à 4.
-    </li>
-    <li><term>Afficher le bouton</term> permettra au <a
-    HardwareStatus>bouton de connexion matérielle</a> dans la barre d'outils si
-    vérifié. Si cette case n'est pas cochée, le bouton n'apparaîtra pas pour économiser de l'espace.
-    La suppression du bouton doit redémarrer scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Note</b>: si une carte est connectée au moyen d'un port USB en série ou
-  Convertisseur BlueTooth vers série, ces adaptateurs apparaissent généralement dans le
-  schéma ci-dessus également.
-  </p>
-  <p>
-  Si un pilote compatible avec Input Engine doit être utilisé, les éléments suivants
-  les champs doivent être remplis (pour le pilote Novag, ils sont
-  désactivé):
-  </p>
-  <ul>
-     <li><term>Commande moteur</term>: Le nom du programme qui est
-     à utiliser comme moteur d'entraînement. Un nom pleinement qualifié peut être
-     requis, comme dans la configuration d'un <a Engine>moteur d'échecs</a>. (Par exemple, le moteur du pilote DGT sur un Linux
-     le système est généralement appelé <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Paramètre moteur</term>: Le texte donné dans ce champ
-     est transmis en tant que paramètres au moteur du pilote. Les valeurs
-     requis ici dépendent du conducteur et doivent être indiqués dans son
-     documentation. (Par exemple, le moteur du pilote DGT a besoin d'un mot à deux lettres
-     code spécifiant l'orientation du plateau et les mouvements qui doivent
-     être envoyé à l'interface graphique. La première lettre peut être <term>je</term> ou
-     <term>r</term> en fonction de l'horloge placée à gauche des Blancs ou
-     c'est vrai, la deuxième lettre peut être <term>un</term>, <term>b</term> ou
-     <term>w</term> selon que tous, seulement les noirs ou seulement les blancs
-     les mouvements doivent être envoyés.)
-     </li>
-  </ul>
-  <p>
-  Frappe <term>D'ACCORD</term> stockera la configuration dans la configuration de scidCommunity
-  et démarrez immédiatement le pilote sélectionné.
-  </p>
-  <p>
-  L'état de la carte externe peut être surveillé par le <a
-  HardwareStatus>État du matériel</a> bouton. Ce bouton peut également être
-  utilisé pour connecter immédiatement du matériel déjà configuré sans
-  appeler le <term>Configuration</term> dialogue.
-  </p>
-
-
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
-
-}
-
-
-set helpTitle(F,HardwareStatus) "État du matériel externe"
-set helpText(F,HardwareStatus) {<h1>État du matériel externe </h1>
-   <p>
-   Ce bouton est situé à droite de la barre d'outils de scidCommunity. En fonction de
-   l'état du matériel externe, il affiche différentes icônes :
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   C'est l'état normal après le démarrage du programme et montre qu'aucun
-   le matériel externe est actif pour le moment. Appuyer sur le bouton
-   branchez le matériel configuré.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity a démarré la communication avec le matériel externe,
-   l'initialisation est en cours. En fonction du pilote et du matériel
-   connecté, cela peut prendre quelques secondes pour que les choses se stabilisent.
-   </li>
-   <li><button tb_eng_error>
-   Lors de la communication avec le matériel externe, une erreur
-   s’est produit. Les sources habituelles de problèmes sont par ex. un autre programme
-   en accédant au matériel externe, le matériel n'est pas connecté à
-   le PC ou n'est tout simplement pas allumé. Dans de rares cas, une source externe
-   le matériel peut également se comporter de manière inattendue. Essayer de se connecter à nouveau pourrait
-   résolvez le problème car le matériel est généralement réinitialisé lors de la déconnexion.
-   Débrancher et/ou éteindre l'appareil est également une option dans
-   ce cas. En appuyant sur le bouton, vous tenterez à nouveau de brancher le
-   matériel configuré.
-   </li>
-   <li><button tb_eng_ok>
-   La communication est établie, l'appareil est prêt et peut être
-   utilisé pour l'entrée de déplacement. Appuyer sur le bouton déconnectera le
-   matériel externe.
-   </li>
-   <li><button tb_eng_dgt>
-   Dans le cas où un échiquier électronique DGT est connecté et prêt, ce
-   le bouton apparaît. Appuyer sur le bouton déconnectera le
-   matériel externe.
-   </li>
-   <li><button tb_eng_query>
-   La boîte de dialogue <a HardwareConfig</a> est ouverte. Terminer la configuration
-   avant de brancher le matériel.
-   </li>
-   </ul>
-
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
-}
-
-
-set helpTitle(F,InputEngine) "Console de pilotage du moteur d'entrée"
-set helpText(F,InputEngine) {<h1>Console de pilotage du moteur d'entrée</h1>
-   <p>
-   En haut de cette fenêtre, une console apparaît qui surveille le
-   communication entre scidCommunity et le moteur du pilote. Habituellement, c'est
-   sans intérêt pour l'utilisateur, mais il peut fournir des indications utiles
-   cas de dysfonctionnement. Toutes les commandes envoyées par scidCommunity sont précédées d'un
-   flèche vers la droite, toutes les réponses récupérées du moteur du pilote par
-   une flèche vers la gauche.  Sous la console, l'invocation réelle de
-   le pilote de scidCommunity apparaît pour information.
-   </p>
-   <p>
-   <term>Déménagements envoyés pour</term> permet de limiter les mouvements envoyés par le
-   matériel externe. Pour la saisie du jeu, le plateau doit bien sûr envoyer
-   les mouvements des deux côtés. Cependant, pour jouer réellement à un jeu, le
-   les mouvements effectués par l'adversaire doivent être ignorés, comme le ferait scidCommunity
-   sinon, notifiez-les comme « mouvements illégaux ».
-   </p>
-   <p>
-   Le petit tableau à droite indique la position actuelle.
-   </p>
-   <p>
-   Si un mouvement est effectué, dans la zone située entre les boutons et le petit
-   embarquer le coup effectué (<term>déplacer la zone</term>) sur l'extérieur
-   Le tableau est représenté en notation algébrique longue en figurine. Mouvements valides
-   se présenter sur un <green>vert</green> arrière-plan pendant les mouvements illégaux
-   se présenter sur un <red>rouge</red> arrière-plan. De plus, les mouvements illégaux
-   sont annoncés par le son d'alerte, si scidCommunity a activé le son.
-   En fonction des paramètres, les mouvements sont également annoncés.
-   </p>
-   <p>
-   Le <term>Informations</term> le bouton appelle les informations du conducteur
-   moteur. L'étendue de ces informations dépend du moteur, mais
-   il devrait généralement donner autant que possible sur l'extérieur
-   matériel et le pilote lui-même. De plus, le pilote externe
-   renverra la position actuelle sur la carte externe comme <term>MARAIS</term> lequel
-   est ensuite comparé à la représentation interne de scidCommunity. Écarts
-   apparaître dans la console et émettre une alerte.
-   </p>
-   <p>
-   Dans le cas où scidCommunity et la carte externe ne seraient pas synchronisés, le
-   <term>Synchroniser</term> Le bouton peut être utilisé. Un nouveau jeu est mis en place
-   et la position de départ est réglée sur la position sur le panneau externe
-   planche.  </p>
-   <p>
-   Le <term>Fermer</term> Le bouton déconnecte enfin l'externe
-   matériel et ferme la console.
-   </p>
-
-   <h2>Fonctionnalités spéciales</h2>
-   <p>
-   Les fonctionnalités suivantes dépendent du moteur du pilote et du matériel
-   qui est utilisé. Leur description est basée sur les fonctions disponibles
-   avec le <url http://www.dgt-projects.com>Échecs électroniques DGT
-   Conseil</url> et précisé dans le
-   <url http://dgtdrv.sourceforge.net>Protocole du moteur d'entrée</url>
-   description. Certaines de ces fonctions reposent cependant sur le fait que
-   le matériel est capable de reconnaître les pièces sur le plateau et leur
-   emplacement actuel.
-   </p>
-
-   <h3>Configuration du poste</h3>
-   <p>
-   Le mode de configuration de position est invoqué en retirant les deux rois du
-   planche. Dans ce mode, le <term>déplacer la zone</term> est de couleur jaune
-   et montre le roi blanc et la ficelle <b>Installation</b>.
-   </p>
-   <p>
-   En mode configuration, n'importe quelle position valide peut être configurée sur le
-   conseil d'administration, cependant la représentation interne de scidCommunity n'est pas mise à jour avant
-   terminé.
-   </p>
-   <p>
-   Pour terminer le mode de configuration, les deux rois sont remis sur le plateau. Remarque,
-   que le roi du côté à déplacer est en retrait <b>dernier</b>, c'est
-   si les blancs doivent être en mouvement, repoussez d'abord le roi noir, alors
-   le roi blanc. Maintenant, le <term>déplacer la zone</term> montre le noir
-   La reine et la ficelle <b>D'ACCORD</b>.
-   </p>
-
-   <h3>Terminer une partie</h3>
-   <p>
-   En entrée de jeu ou en jeu, on peut terminer le jeu en cours en définissant
-   les deux rois dans les cases centrales du plateau. Le résultat est
-   donné comme suit :
-   </p>
-   <ul>
-      <li><term>1-0</term> (victoire des blancs) : placez les deux rois sur les cases
-      e4 et d5 dans n'importe quel ordre, c'est-à-dire. aux carrés blancs du centre.
-      La zone de déplacement est colorée en blanc, montrant le roi blanc et
-      le résultat.
-      </li>
-      <li><term>0-1</term> (Gagnement des noirs) : placez les deux rois sur les cases
-      e5 et d4 dans n'importe quel ordre, c'est-à-dire. aux carrés noirs du centre.
-      La zone de déplacement est colorée en gris, montrant le roi noir et
-      le résultat.
-      </li>
-      <li><term>1/2-1/2</term> (Tirage au sort) : Placez un roi sur un blanc et un
-      sur un carré central noir dans n'importe quel ordre.
-      La zone de déplacement est colorée en noir et blanc, montrant le résultat.
-      </li>
-   </ul>
-   <p>
-   Dans les deux cas, le <term>Enregistrer/Ajouter un jeu</term> le dialogue apparaît
-   pour permettre de renseigner les tags du jeu et de stocker le jeu dans le
-   base de données actuelle.
-   </p>
-
-   <h3>Commencer un nouveau jeu</h3>
-   <p>
-   Une nouvelle partie peut être démarrée en entrant en mode configuration (c'est-à-dire en supprimant les deux
-   rois) et la mise en place de la position de départ. Pour notifier, que scidCommunity a
-   a reconnu l'appel pour un nouveau jeu le <term>déplacer la zone</term> est
-   coloré en bleu montrant le roi blanc et la ficelle
-   <term>D'ACCORD</term>.
-   </p>
-
-
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
-
-}
 
 
 set helpTitle(F,Metadata) "Métadonnées Dublin Core"

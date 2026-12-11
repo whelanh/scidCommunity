@@ -82,6 +82,8 @@ proc ::engine::close {id} {
     unset -nocomplain ::engconn(callback_$id)
     lappend ::closed $id
 }
+# No stand-in engine here is an e-board driver (tests/tcl/eboard_driver.tcl).
+proc ::engine::state {id field {default ""}} { return $default }
 
 # The cloud transport, stubbed: deliver one depth-50 reply (deeper than the
 # review's 18) on the next idle, so the timed path's StopGo is exercised without

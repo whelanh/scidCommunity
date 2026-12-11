@@ -218,9 +218,6 @@ menuText Q ToolsCtgConvert "Конвертувати CTG в OBR..." 0 {Пере�
 menuText Q ToolsRapidAnnotate "Анотація з графіка балів" 0 {Запишіть оцінки та анотації графіка оцінок двигуна в поточну гру (Ctrl+Shift+A)}
 menuText Q ToolsDownloadTWIC "Завантажити TWIC Games" 0 {Завантажте останні ігри The Week In Chess (TWIC).}
 menuText Q ToolsConnectHardware "Підключити обладнання" 8 {Підключіть зовнішнє обладнання}
-menuText Q ToolsConnectHardwareConfigure "Налаштувати..." 0 {Налаштуйте зовнішнє обладнання та підключення}
-menuText Q ToolsConnectHardwareNovagCitrineConnect "Підключіть Novag Citrine" 8 {З'єднайте Novag Citrine з Scid}
-menuText Q ToolsConnectHardwareInputEngineConnect "Підключіть Input Engine" 8 {Підключіть Input Engine (наприклад, плату DGT) до Scid}
 
 menuText Q ToolsPInfo "Інформація про гравця"  0 \
   {Відкрити/оновити вікно інформації про гравця}
@@ -2374,23 +2371,9 @@ translate Q CCDlgPassword   {Пароль:}
 translate Q CCDlgShowPassword {Показати пароль}
 
 # Connect Hardware dialogs
-translate Q ExtHWConfigConnection {Налаштувати зовнішнє обладнання}
-translate Q ExtHWPort {Порт}
-translate Q ExtHWEngineCmd {Команда двигуна}
-translate Q ExtHWEngineParam {Параметр двигуна}
-translate Q ExtHWShowButton {Показати кнопку}
-translate Q ExtHWHardware {Обладнання}
-translate Q ExtHWNovag {Новаг Цитрин}
-translate Q ExtHWInputEngine {Двигун введення}
-translate Q ExtHWNoBoard {Без дошки}
-translate Q NovagReferee {арбітр}
 
 # Input Engine dialogs
-translate Q IEConsole {Вхідна консоль двигуна}
-translate Q IESending {Ходи надіслані}
-translate Q IESynchronise {Синхронізувати}
 translate Q IERotate  {Обертати}
-translate Q IEUnableToStart {Неможливо запустити Input Engine:}
 
 translate Q Board {дошка}
 translate Q showGameInfo {Показати інформацію про гру}

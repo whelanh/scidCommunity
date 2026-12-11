@@ -311,11 +311,8 @@ $m add command -label ToolsTracker \
     -accelerator "Ctrl+Shift+K" -command ::ptrack::make
 $m add command -label ToolsBookTuning -command ::book::tuning
 $m add command -label ToolsCtgConvert -command ::book::convertCtg
-menu $m.hardware
-  $m.hardware add command -label ToolsConnectHardwareConfigure -command ::ExtHardware::config
-  $m.hardware add command -label ToolsConnectHardwareInputEngineConnect -command ::inputengine::connectdisconnect
-  $m.hardware add command -label ToolsConnectHardwareNovagCitrineConnect -command ::novag::connect
-$m add cascade -label ToolsConnectHardware -menu $m.hardware
+# E-boards are driven as engines (see ::uci::parseline); the entry says how.
+$m add command -label ToolsConnectHardware -command {helpWindow Eboards}
 $m add separator
 menu $m.pinfo
   $m.pinfo add command -label GraphOptionsWhite -command { ::pinfo::playerInfo [sc_game info white] }

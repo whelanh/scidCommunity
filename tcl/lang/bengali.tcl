@@ -217,9 +217,6 @@ menuText b ToolsCtgConvert "CTG কে OBR এ রূপান্তর কর�
 menuText b ToolsRapidAnnotate "স্কোর গ্রাফ থেকে টীকা" 0 {বর্তমান গেমে ইঞ্জিন স্কোর গ্রাফের মূল্যায়ন এবং টীকা লিখুন (Ctrl+Shift+A)}
 menuText b ToolsDownloadTWIC "TWIC গেম ডাউনলোড করুন" 0 {সর্বশেষ দ্য উইক ইন চেস (TWIC) গেম ডাউনলোড করুন}
 menuText b ToolsConnectHardware "হার্ডওয়্যার সংযোগ করুন" 8 {বাহ্যিক হার্ডওয়্যার সংযোগ করুন}
-menuText b ToolsConnectHardwareConfigure "কনফিগার করুন..." 0 {বাহ্যিক হার্ডওয়্যার এবং সংযোগ কনফিগার করুন}
-menuText b ToolsConnectHardwareNovagCitrineConnect "নোভাগ সিট্রিন সংযোগ করুন" 8 {Scid এর সাথে Novag Citrine সংযোগ করুন}
-menuText b ToolsConnectHardwareInputEngineConnect "ইনপুট ইঞ্জিন সংযোগ করুন" 8 {Scid এর সাথে ইনপুট ইঞ্জিন (যেমন DGT বোর্ড) সংযুক্ত করুন}
 
 menuText b ToolsPInfo "প্লেয়ার তথ্য"  0 \
   {প্লেয়ার তথ্য উইন্ডো খুলুন/আপডেট করুন}
@@ -2373,23 +2370,9 @@ translate b CCDlgPassword   {পাসওয়ার্ড:}
 translate b CCDlgShowPassword {পাসওয়ার্ড দেখান}
 
 # Connect Hardware dialogs
-translate b ExtHWConfigConnection {বাহ্যিক হার্ডওয়্যার কনফিগার করুন}
-translate b ExtHWPort {বন্দর}
-translate b ExtHWEngineCmd {ইঞ্জিন কমান্ড}
-translate b ExtHWEngineParam {ইঞ্জিন পরামিতি}
-translate b ExtHWShowButton {বোতাম দেখান}
-translate b ExtHWHardware {হার্ডওয়্যার}
-translate b ExtHWNovag {নোভাগ সিট্রিন}
-translate b ExtHWInputEngine {ইনপুট ইঞ্জিন}
-translate b ExtHWNoBoard {বোর্ড নেই}
-translate b NovagReferee {রেফারি}
 
 # Input Engine dialogs
-translate b IEConsole {ইনপুট ইঞ্জিন কনসোল}
-translate b IESending {জন্য পাঠানো হয়েছে}
-translate b IESynchronise {সিঙ্ক্রোনাইজ করুন}
 translate b IERotate  {ঘোরান}
-translate b IEUnableToStart {ইনপুট ইঞ্জিন শুরু করতে অক্ষম:}
 
 translate b Board {বোর্ড}
 translate b showGameInfo {খেলার তথ্য দেখান}

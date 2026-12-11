@@ -115,8 +115,6 @@ set helpText(A,Index) {<h1>scidコミュニティ ヘルプ トピック イン�
   <li><a Sorting>データベースソート</a></li>
   <li><a Switcher>データベーススイッチャー</a>ウィンドウ</li>
   <li><a Maintenance Twins>ツインゲームの削除</a></li>
-  <li><a HardwareConfig>DGT 電子チェスボード</a></li>
-  <li><a InputEngine>DGT使用量</a></li>
   <li><a Metadata>ダブリンコアメタデータ</a></li>
   </ul>
   
@@ -131,7 +129,7 @@ set helpText(A,Index) {<h1>scidコミュニティ ヘルプ トピック イン�
   <li><a Moves>チェスの動きの入力</a></li>
   <li><a EPD>EPDファイル</a></li>
   <li><a Export>ゲームをテキスト ファイルにエクスポートする</a></li>
-  <li><a HardwareConfig>外部ハードウェア (Novag、DGT...)</a></li>
+  <li><a Eboards>外部ハードウェア (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -164,7 +162,6 @@ set helpText(A,Index) {<h1>scidコミュニティ ヘルプ トピック イン�
   <li><a Searches Header>ヘッダー検索</a></li>
   <li><a Menus Help>ヘルプメニュー</a></li>
   <li><a Hints>ヒント</a></li>
-  <li><a HardwareConfig>ハードウェアの使用 (Novag、DGT)</a></li>
   </ul>
   
   <h3>私</h3>
@@ -173,7 +170,6 @@ set helpText(A,Index) {<h1>scidコミュニティ ヘルプ トピック イン�
   <li><a ImportChessCom>Chess.com ゲームのインポート</a></li>
   <li><a ImportLichess>Lichess ゲームのインポート</a></li>
   <li><a Moves Informant>インフォーマントシンボル</a></li>
-  <li><a InputEngine>入力エンジンドライバー</a></li>
   </ul>
   
   
@@ -202,8 +198,6 @@ set helpText(A,Index) {<h1>scidコミュニティ ヘルプ トピック イン�
   <li><a Maintenance Spellcheck>名前、スペルチェック</a></li>
   <li><a NAGs>NAG アノテーション値</a></li>
   <li><a Annotating Null>ヌルムーブ</a></li>
-  <li><a HardwareConfig>ノヴァグ シトリン電子チェスボード</a></li>
-  <li><a Novag>ノヴァーグシトリンの使用法</a></li>
   </ul>
   
   <h3>O</h3>
@@ -758,14 +752,8 @@ set helpText(A,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4813,307 +4801,8 @@ set helpText(A,BookTuning) {<h1>Book tuning</h1>
 }
 
 
-set helpTitle(A,Novag) "Novag Citrine チェスボードの接続"
-set helpText(A,Novag) {<h1>Novag Citrine チェスボードの接続</h1>
-   <p>
-   Novag Citrine は、インターフェース可能な木製チェス盤です。
-   PC からシリアル接続で接続します。 scidCommunityで使用できます
-   ゲームに参加したり、コンピューターの対戦相手や FICS と対戦したりするには
-   「自然な」チェスのインターフェイスを提供します。
-   </p>
-   <p>
-   <b>注</b>: ボードを使用する前に、使用するポートを<a
-   HardwareConfig>設定する必要があります。</a>
-   </p>
-   <p>
-   適切なポートを設定したら、[ツール] / [ハードウェアの接続] /
-   Novag Citrine を接続してボードを接続するか、単に
-   ハードウェア接続ボタン <button tb_eng_disconnected>。これ
-   ボタンには、<a HardwareStatus> ステータスも表示されます。
-   接続します。</a>
-
-   ###--- 詳細な説明が必要です ---###
-   </p>
-  <p><footer>(更新日: scidCommunity、2026 年 4 月)</footer></p>
-}
 
 
-set helpTitle(A,HardwareConfig) "外部ハードウェアの接続"
-set helpText(A,HardwareConfig) {<h1>外部ハードウェアの接続</h1>
-  scidCommunity でプレイできるハードウェアは 2 種類あります
-  または入力ゲーム。 <term>ハードウェア</term>リストからハードウェアを選択します。
-  使用したい場合:
-  <ul>
-    <li><term>Novag Citrine</term> (および互換性のあるボード) は、
-    Novag 用に特別に開発された内部ドライバー
-    シトリンボード。ただし、サポートする他のボードが存在する可能性があります。
-    このプロトコル。  このドライバーはムーブに入ることができますが、ボードは
-    ロジックはボード上に設定された位置や
-    そのままの部分。
-    </li>
-    <li><term>Input Engine</term> ドライバーは無料であることを目的としています。
-    インターフェイスを開いて、あらゆるハードウェアを scidCommunity などの GUI に接続します。それ
-    チェス エンジンの通常のスタイルをモデル化しています。の
-    プロトコルの仕様と、それに適したドライバー
-    DGT 電子チェス ボードは、<url
-    http://dgtdrv.sourceforge.net>dgtdrv Web サイト</url> で見つけることができます。  に応じて
-    ボードがセットアップされた位置を認識しているハードウェアと、
-    彼らの動きによってピース。これは例えばDGT ボードの場合。
-    </li>
-  </ul>
-  <p>
-  <b>注</b> scidCommunity には、デフォルトでは入力エンジンが含まれていません。入力
-  エンジンは、
-  多彩なGUI。
-  </p>
-  <p>
-  少なくともポートを使用するハードウェアを選択した後、このハードウェアは
-  に接続されているため、指定する必要があります。運用に応じて
-  このポートを使用するシステムとボードは異なります。ただし、通常、
-  外部ハードウェアはシリアル、USB、または BlueTooth によって接続されています
-  接続。後の 2 つはシリアルの単なる派生です。
-  接続。プラットフォームに応じて、ポートの通常の名前が異なります。
-  質問は:
-  </p>
-  <ul>
-    <li><term>Unix</term> (<term>Linux</term>を含む): 通常はファイル
-    <term>/dev</term> ディレクトリーが使用されます。シリアルポートの場合、
-    最初のシリアルの一般的な名前は <term>/dev/ttyS0</term> です。
-    2 番目のポート、<term>/dev/ttyS1</term> など。のために
-    シリアル USB デバイスの一般名には、<term>/dev/ttyUSB0</term> が含まれます。
-    最初の場合は <term>/dev/ttyUSB1</term> が 2 番目の場合などとなります。
-    その他のあまり一般的ではない名前は、<term>/dev/usb/tts/*</term> または
-    <term>/dev/usbdev*</term> (アスタリスク * は、
-    追加の名前)。 Bluetooth デバイスは通常、次のように表示されます。
-    最初は <term>/dev/rfcomm0</term>、<term>/dev/rfcomm1</term>
-    2番目以降も同様です。
-    </li>
-    <li><term>MacOS</term>:
-    ###--- Mac OS X での名前付けの詳細が必要です ---###
-    </li>
-    <li><term>Windows</term> は通常の DOS 規則に従います。
-    シリアル ポートには <term>COM1:</term> というラベルが付いています。
-    <term>COM2:</term> など。このネーミングは以下にも当てはまります
-    ただし、コンバーターは 4 を超える数値を取得することがあります。
-    </li>
-    <li><term>表示ボタン</term>は、ツールバーの<a
-    HardwareStatus>ハードウェア接続ボタン</a>を有効にします。
-    チェックした。チェックを外すと、スペースを節約するためにボタンは表示されません。
-    ボタンを削除するには、scidCommunity を再起動する必要があります。
-    </li>
-  </ul>
-  <p>
-  <b>注</b>: ボードがUSB経由でシリアルまたは
-  BlueTooth からシリアルへのコンバーター、これらのアダプターは通常、
-  上記のスキームも同様です。
-  </p>
-  <p>
-  入力エンジンと互換性のあるドライバーを使用する必要がある場合は、次のとおりです。
-  フィールドに入力する必要があります (Novag ドライバーの場合は、
-  無効):
-  </p>
-  <ul>
-     <li><term>エンジンコマンド</term>: 実行されるプログラムの名前
-     ドライバーエンジンとして使用されます。完全修飾名は次のようになります。
-     <a Engine>チェス エンジン</a>の構成のように、必要です。 (例: Linux 上の DGT ドライバー エンジン
-     システムは通常 <term>dgtdrv2.i686</term> と呼ばれます。)
-     </li>
-     <li><term>エンジンパラメータ</term>: このフィールドに指定されるテキスト
-     ドライバー エンジンにパラメーターとして渡されます。価値観
-     ここで必要な値はドライバーによって異なりますので、ドライバーの中で指定する必要があります。
-     ドキュメント。 (例: DGT ドライバー エンジンには 2 文字が必要です)
-     ボードの向きと実行すべき手を指定するコード
-     GUI に送信されます。最初の文字は <term>l</term> または
-     <term>r</term> 白人の左隣に座っている時計に応じて、または
-     そうですね、2 番目の文字は <term>a</term>、<term>b</term>、または
-     <term>w</term> 全部か黒だけか白だけかによる
-     動きを送信する必要があります。)
-     </li>
-  </ul>
-  <p>
-  <term>OK</term> を押すと、設定が scidCommunity の構成に保存されます。
-  選択したドライバーをすぐに起動します。
-  </p>
-  <p>
-  外部ボードのステータスは、<a
-  HardwareStatus>ハードウェアステータス</a>ボタンで監視できます。このボタンは、
-  設定済みのハードウェアをすぐに接続するために使用されます。
-  <term>Configuration</term>ダイアログを呼び出します。
-  </p>
-
-
-  <p><footer>(更新日: scidCommunity、2026 年 4 月)</footer></p>
-}
-
-
-set helpTitle(A,HardwareStatus) "外部ハードウェアのステータス"
-set helpText(A,HardwareStatus) {<h1>外部ハードウェアのステータス</h1>
-   <p>
-   このボタンは scidCommunity のツールバーの右側にあります。に応じて
-   外部ハードウェアのステータスにはさまざまなアイコンが表示されます。
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   これはプログラム起動後の通常の状態であり、問題がないことを示しています。
-   外部ハードウェアは現在アクティブです。ボタンを押すと、
-   構成されたハードウェアを接続します。
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity が外部ハードウェアとの通信を開始しました。
-   初期化が進行中です。ドライバーとハードウェアに応じて
-   接続されている場合、状況が安定するまでに数秒かかる場合があります。
-   </li>
-   <li><button tb_eng_error>
-   外部ハードウェアとの通信中にエラーが発生しました
-   が発生しました。通常の問題の原因は次のとおりです。別のプログラム
-   外部ハードウェアにアクセスしている場合、ハードウェアは接続されていません
-   PC が壊れているか、単に電源が入っていません。まれに外部
-   ハードウェアが予期しない動作をする可能性もあります。再度接続しようとすると、
-   通常、ハードウェアは切断時にリセットされるため、問題は解決されます。
-   また、デバイスのプラグを抜いたり電源をオフにしたりすることもオプションです。
-   この場合。ボタンを押すと、接続が再試行されます。
-   構成されたハードウェア。
-   </li>
-   <li><button tb_eng_ok>
-   通信が確立され、デバイスの準備が整い、次のことが可能になります。
-   移動入力に使用します。ボタンを押すと接続が切断されます
-   外部ハードウェア。
-   </li>
-   <li><button tb_eng_dgt>
-   DGT 電子チェスボードが接続されて準備ができている場合、これは
-   ボタンが表示されます。ボタンを押すと接続が切断されます
-   外部ハードウェア。
-   </li>
-   <li><button tb_eng_query>
-   <a HardwareConfig</a> ダイアログが開きます。設定を完了する
-   ハードウェアを接続する前に。
-   </li>
-   </ul>
-
-  <p><footer>(更新日: scidCommunity、2026 年 4 月)</footer></p>
-}
-
-
-set helpTitle(A,InputEngine) "入力エンジンドライバーコンソール"
-set helpText(A,InputEngine) {<h1>入力エンジンドライバーコンソール</h1>
-   <p>
-   このウィンドウの上部に、
-   scidCommunity とドライバー エンジン間の通信。通常、これは
-   ユーザーにとっては興味のないことですが、役に立つヒントが得られるかもしれません。
-   故障の場合。 scidCommunity によって送信されるすべてのコマンドには、先頭に
-   右の矢印、すべての回答はドライバー エンジンから取得されます。
-   左の矢印。  コンソールの下で、実際の呼び出し
-   scidCommunity によるドライバーが情報として表示されます。
-   </p>
-   <p>
-   <term> 送信される移動数 </term> により、送信される移動数を制限できます。
-   外部ハードウェア。ゲーム入力の場合、ボードは当然送信する必要があります
-   双方の動き。ただし、実際にゲームをプレイする場合、
-   scidCommunity と同様に、対戦相手の動きは無視されるべきです。
-   それ以外の場合は、「不正な動き」として通知します。
-   </p>
-   <p>
-   右側の小さなボードは現在位置を示します。
-   </p>
-   <p>
-   移動すると、ボタンと小さなボタンの間の領域で
-   外部で実行された移動(<term>移動エリア</term>)をボードに追加します。
-   ボードは長い代数表記で示されます。有効な動き
-   不正な移動中に<green>緑色</green>の背景に表示されます
-   <red>赤</red>の背景に表示されます。さらに、違法行為
-   scidCommunity でサウンドが有効になっている場合は、アラート音によって通知されます。
-   設定によっては追加で技がアナウンスされる。
-   </p>
-   <p>
-   <term>Info</term>ボタンはドライバーからの情報を呼び出します。
-   エンジン。この情報の範囲はエンジンによって異なりますが、
-   通常、外部情報について利用可能な限りの情報を提供する必要があります。
-   ハードウェアとドライバー自体。さらに、外部ドライバー
-   外部ボード上の現在位置を <term>FEN</term> として返します。
-   次に、scidCommunity の内部表現と比較されます。不一致
-   コンソールに表示され、アラートが発行されます。
-   </p>
-   <p>
-   scidCommunity と外部ボードが同期しなくなった場合、
-   <term>同期</term>ボタンが使用可能になります。新しいゲームがセットアップされました
-   開始位置は外部の位置に設定されます。
-   ボード。  </p>
-   <p>
-   <term>Close</term>ボタンは最終的に外部接続を切断します。
-   ハードウェアを終了し、コンソールを閉じます。
-   </p>
-
-   <h2>特長</h2>
-   <p>
-   次の機能はドライバー エンジンとハードウェアによって異なります。
-   それが使われています。説明は利用可能な機能に基づいています
-   <url http://www.dgt-projects.com>DGT 電子チェスを使用
-   ボード</url>で指定されている
-   <url http://dgtdrv.sourceforge.net>入力エンジンプロトコル</url>
-   説明。ただし、これらの関数の一部は、次の事実に依存しています。
-   ハードウェアはボード上の駒とその駒を認識できます。
-   現在の配置。
-   </p>
-
-   <h3>ポジションセットアップ</h3>
-   <p>
-   位置セットアップ モードは、両方のキングを
-   ボード。このモードでは、<term>移動エリア</term>が黄色になります。
-   ホワイト キングと文字列 <b>Setup</b> を示します。
-   </p>
-   <p>
-   セットアップ モードでは、外部の任意の有効な位置をセットアップできます。
-   ただし、scidCommunity の内部表現は更新されるまで更新されません。
-   終わった。
-   </p>
-   <p>
-   セットアップ モードを終了するには、両方のキングがボードに戻されます。注、
-   移動する側のキングが<b>最後</b>にセットバックされる、つまり
-   白が動き始めるべきなら、まず黒のキングを後退させ、それから
-   白の王。これで、<term>移動エリア</term>が黒く表示されます。
-   女王と文字列<b>OK</b>。
-   </p>
-
-   <h3>ゲームを終了する</h3>
-   <p>
-   ゲーム入力またはゲームプレイ中に、次の設定を行うことで現在のゲームを終了できます。
-   両方のキングをボードの中央の正方形に配置します。結果は
-   次のように与えられます。
-   </p>
-   <ul>
-      <li><term>1-0</term> (白の勝利): 両方のキングをマス目に配置します。
-      e4 と d5 は任意の順序です。中央の白い四角へ。
-      移動エリアは白で着色され、白のキングと
-      結果。
-      </li>
-      <li><term>0-1</term> (黒の勝利): 両方のキングを正方形にセットします。
-      e5 と d4 は任意の順序です。中央の黒い四角へ。
-      移動エリアは灰色で表示され、黒のキングと
-      結果。
-      </li>
-      <li><term>1/2-1/2</term> (ドロー): 白にキングを 1 つ、もう 1 つをセットします。
-      中央の黒い正方形に任意の順序で配置します。
-      移動エリアが白黒で色分けされ、結果が表示されます。
-      </li>
-   </ul>
-   <p>
-   どちらの場合も、<term>ゲームの保存/追加</term>ダイアログが表示されます。
-   ゲームタグを入力し、ゲームを
-   現在のデータベース。
-   </p>
-
-   <h3>新しいゲームを開始する</h3>
-   <p>
-   新しいゲームは、セットアップ モードに入ることで開始できます (つまり、両方を削除します)。
-   kings) と開始位置の設定。通知するには、scidCommunity が
-   新しいゲームの呼び出しを認識しました <term> 移動エリア </term> は
-   青で着色され、白のキングと紐が示されています
-   <term>OK</term>。
-   </p>
-
-
-  <p><footer>(更新日: scidCommunity、2026 年 4 月)</footer></p>
-}
 
 
 set helpTitle(A,Metadata) "ダブリンコアのメタデータ"

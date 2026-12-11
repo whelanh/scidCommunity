@@ -266,7 +266,7 @@ set titles [titleRows]
 check "every catalogue has a title row" \
     [expr {[dict size $titles] == [llength [languageCatalogues $root]]}] \
     "[dict size $titles] titles"
-foreach {lang want1} {english 20 hungary 20 nederlan 20 czech 20} {
+foreach {lang want1} {english 20 hungary 20 nederlan 20 czech 20 bulgarian 20} {
     set t [dict get $titles $lang]
     lassign [::tree::compactLines [treeLines $t $ply1]] out shift
     checkEq "$lang: 1 ply loses $want1" $shift $want1
