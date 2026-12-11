@@ -148,7 +148,9 @@ foreach g {1 2 3} {
         ::pgnviewer::realUpdate .pvstep 1 +1
         set to $::pgnviewer::_move(1)
         if {$to == $i} {
-            incr stuck
+            # The last entry has no step to take; any other that stays is
+            # the end of a variation.
+            if {$i < $::pgnviewer::_maxply(1)} { incr stuck }
             if {$::said ne ""} { lappend bad "$i stays, says $::said" }
         } elseif {$::said ne [list [lindex $::pgnviewer::_game(1) $to 5]]} {
             lappend bad "$i -> $to says '$::said'"
