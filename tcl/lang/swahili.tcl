@@ -335,6 +335,8 @@ menuText Z OptionsResources "Rasilimali..." 0 {Chagua faili za rasilimali na fol
 menuText Z OptionsWindowsDock "Dirisha la kizimbani" 0 {Madirisha ya kituo (inahitaji kuanza tena)}
 menuText Z OptionsWindowsSaveLayout "Hifadhi mpangilio" 0 {Hifadhi mpangilio}
 menuText Z OptionsWindowsRestoreLayout "Rejesha mpangilio" 0 {Rejesha mpangilio}
+# ====== TODO To be translated ======
+menuText Z OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText Z OptionsLayoutDefault "1 (chaguo-msingi)" 0
 menuText Z OptionsWindowsShowGameInfo "Onyesha habari za mchezo" 0 {Onyesha habari za mchezo}
 menuText Z OptionsWindowsAutoLoadLayout "Pakia mpangilio wa kwanza kiotomatiki" 0 {Pakia mpangilio wa kwanza kiotomatiki wakati wa kuanza}
@@ -1693,6 +1695,7 @@ translate Z DBSelectSet {Tazama}
 translate Z DBSelectSetUse {Tafuta mwonekano huu}
 translate Z DBSelectSetClose {Mwonekano wa karibu}
 translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
+# ====== TODO To be translated ======
 translate Z MergedViewTitle {View %s}
 translate Z MergedPrev {Ukurasa uliotangulia}
 translate Z MergedNext {Tukio unaofuata}
@@ -1723,6 +1726,8 @@ translate Z SearchResultGone {Mchezo ambao matokeo haya yametoka kuwa haupo tena
 translate Z FilterAnd {NA (Zuia kichujio)}
 translate Z FilterOr {AU (Ongeza kwenye kichujio)}
 translate Z FilterIgnore {IGNORE (Weka upya kichujio)}
+# ====== TODO To be translated ======
+translate Z FilterInvert {Invert}
 translate Z SearchType {Aina ya utafutaji:}
 translate Z SearchBoardExact {Msimamo halisi (vipande vyote kwenye miraba sawa)}
 translate Z SearchBoardPawns {Pauni (nyenzo sawa, pawn zote kwenye miraba sawa)}
@@ -2643,6 +2648,74 @@ translate Z CQLUnreadableGames {michezo %d haikuweza kusomwa}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate Z NagLimitReached {This move already carries the maximum number of annotation symbols}
+# ====== TODO To be translated ======
+translate Z StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate Z StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate Z StackChain {Chain}
+# ====== TODO To be translated ======
+translate Z StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate Z StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate Z StackStep {Step}
+# ====== TODO To be translated ======
+translate Z StackOperator {Operator}
+# ====== TODO To be translated ======
+translate Z StackGroup {Group}
+# ====== TODO To be translated ======
+translate Z StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate Z StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate Z StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate Z StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate Z StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate Z StackInvert {Invert}
+# ====== TODO To be translated ======
+translate Z StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate Z StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate Z StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate Z StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate Z StackRemove {Remove}
+# ====== TODO To be translated ======
+translate Z StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate Z StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate Z StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate Z StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate Z StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate Z StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate Z StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate Z StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate Z StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate Z StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate Z StackHeader {Header search}
+# ====== TODO To be translated ======
+translate Z StackPosition {Position}
+# ====== TODO To be translated ======
+translate Z StackCQL {CQL}
+# ====== TODO To be translated ======
+translate Z StackTags {Tags}
+# ====== TODO To be translated ======
+translate Z MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl
 

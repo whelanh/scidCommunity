@@ -376,6 +376,8 @@ menuText g OptionsResources "ресурси..." 0 {Изберете файлов
 menuText g OptionsWindowsDock "Докинг прозорци" 0 {Док прозорци (необходимо е рестартиране)}
 menuText g OptionsWindowsSaveLayout "Запазване на оформлението" 0 {Запазване на оформлението}
 menuText g OptionsWindowsRestoreLayout "Възстановяване на оформлението" 0 {Възстановяване на оформлението}
+# ====== TODO To be translated ======
+menuText g OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText g OptionsLayoutDefault "1 (по подразбиране)" 0
 menuText g OptionsWindowsShowGameInfo "Показване на информация за играта" 0 {Показване на информация за играта}
 menuText g OptionsWindowsAutoLoadLayout "Автоматично зареждане на първото оформление" 0 {Автоматично зареждане на първото оформление при стартиране}
@@ -1734,6 +1736,7 @@ translate g DBSelectSet {Преглед}
 translate g DBSelectSetUse {Търсене в този изглед}
 translate g DBSelectSetClose {Изглед отблизо}
 translate g MergedListTitle {Обединен списък с игри}
+# ====== TODO To be translated ======
 translate g MergedViewTitle {View %s}
 translate g MergedPrev {Предишна страница}
 translate g MergedNext {Следваща страница}
@@ -1764,6 +1767,8 @@ translate g SearchResultGone {Партията, от която идва тоз�
 translate g FilterAnd {И (ограничен филтър)}
 translate g FilterOr {ИЛИ (Добавяне към филтъра)}
 translate g FilterIgnore {ИГНОРИРАНЕ (Нулиране на филтъра)}
+# ====== TODO To be translated ======
+translate g FilterInvert {Invert}
 translate g SearchType {Тип търсене:}
 translate g SearchBoardExact {Точна позиция (всички фигури на едни и същи квадратчета)}
 translate g SearchBoardPawns {Пешки (еднакъв материал, всички пешки на едни и същи полета)}
@@ -2684,6 +2689,74 @@ translate g CQLUnreadableGames {%d партии не можаха да бъда�
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate g NagLimitReached {This move already carries the maximum number of annotation symbols}
+# ====== TODO To be translated ======
+translate g StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate g StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate g StackChain {Chain}
+# ====== TODO To be translated ======
+translate g StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate g StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate g StackStep {Step}
+# ====== TODO To be translated ======
+translate g StackOperator {Operator}
+# ====== TODO To be translated ======
+translate g StackGroup {Group}
+# ====== TODO To be translated ======
+translate g StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate g StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate g StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate g StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate g StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate g StackInvert {Invert}
+# ====== TODO To be translated ======
+translate g StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate g StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate g StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate g StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate g StackRemove {Remove}
+# ====== TODO To be translated ======
+translate g StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate g StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate g StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate g StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate g StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate g StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate g StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate g StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate g StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate g StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate g StackHeader {Header search}
+# ====== TODO To be translated ======
+translate g StackPosition {Position}
+# ====== TODO To be translated ======
+translate g StackCQL {CQL}
+# ====== TODO To be translated ======
+translate g StackTags {Tags}
+# ====== TODO To be translated ======
+translate g MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl
 

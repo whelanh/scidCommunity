@@ -342,6 +342,8 @@ menuText B OptionsResources "Recursos..." 0 {Escolher pastas e arquivos de recur
 menuText B OptionsWindowsDock "Estacionar janelas" 0 {Estaciona as janelas}
 menuText B OptionsWindowsSaveLayout "Salvar layout" 0 {Salva o layout das janelas}
 menuText B OptionsWindowsRestoreLayout "Restaurar layout" 0 {Restaura layout}
+# ====== TODO To be translated ======
+menuText B OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText B OptionsLayoutDefault "1 (padrão)" 0
 menuText B OptionsWindowsShowGameInfo "Mostrar Informações do Jogo" 0 {Mostra informações do jogo}
 menuText B OptionsWindowsAutoLoadLayout "Carregar primeiro layout na entrada" 0 {Carrega automaticamente o primeiro layout ao entrar na aplicação}
@@ -1713,6 +1715,7 @@ translate B DBSelectSet {Visualizar}
 translate B DBSelectSetUse {Pesquisar esta visualização}
 translate B DBSelectSetClose {Fechar visualização}
 translate B MergedListTitle {Lista de jogos mesclada}
+# ====== TODO To be translated ======
 translate B MergedViewTitle {View %s}
 translate B MergedPrev {Página anterior}
 translate B MergedNext {Próxima página}
@@ -1743,6 +1746,8 @@ translate B SearchResultGone {A partida de onde veio este resultado não está m
 translate B FilterAnd {E (Filtro restrito)}
 translate B FilterOr {OU (Adicionar ao filtro)}
 translate B FilterIgnore {IGNORAR (Limpar filtro)}
+# ====== TODO To be translated ======
+translate B FilterInvert {Invert}
 translate B SearchType {Tipo de pesquisa:}
 translate B SearchBoardExact {Posição exata (todas as peças nas mesmas casas)}
 translate B SearchBoardPawns {Peões (mesmo material, todos os peões nas mesmas casas)}
@@ -2673,6 +2678,74 @@ translate B CQLUnreadableGames {%d partida(s) não puderam ser lidas}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate B NagLimitReached {This move already carries the maximum number of annotation symbols}
+# ====== TODO To be translated ======
+translate B StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate B StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate B StackChain {Chain}
+# ====== TODO To be translated ======
+translate B StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate B StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate B StackStep {Step}
+# ====== TODO To be translated ======
+translate B StackOperator {Operator}
+# ====== TODO To be translated ======
+translate B StackGroup {Group}
+# ====== TODO To be translated ======
+translate B StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate B StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate B StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate B StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate B StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate B StackInvert {Invert}
+# ====== TODO To be translated ======
+translate B StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate B StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate B StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate B StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate B StackRemove {Remove}
+# ====== TODO To be translated ======
+translate B StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate B StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate B StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate B StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate B StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate B StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate B StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate B StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate B StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate B StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate B StackHeader {Header search}
+# ====== TODO To be translated ======
+translate B StackPosition {Position}
+# ====== TODO To be translated ======
+translate B StackCQL {CQL}
+# ====== TODO To be translated ======
+translate B StackTags {Tags}
+# ====== TODO To be translated ======
+translate B MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl
 

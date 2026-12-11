@@ -1,0 +1,639 @@
+#!/usr/bin/env wish
+# Copyright (C) 2026 David Crandall
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# search_stack_tk.tcl -- the stack strip and the Edit stack dialog, under Tk.
+#
+#   wish tests/tcl/search_stack_tk.tcl
+#   xvfb-run -a wish tests/tcl/search_stack_tk.tcl
+#
+# search_stack.tcl (run by the binary) proves what an edit re-runs. This one
+# proves the two surfaces: the strip elides the head of a long chain behind
+# "… N earlier" and keeps the tail it fits, and the dialog groups and ungroups
+# with the expression changing under the reader's eyes. The set is stubbed; the
+# model it is drawn from is the real one.
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq {}} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+proc checkEq {label got want} {
+    check $label [expr {$got eq $want}] "got '$got' want '$want'"
+}
+
+# --------------------------------------------------------------- environment --
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+proc tr {tag args} {
+    switch -- $tag {
+        StackEarlier { return "\u2026 %s earlier" }
+        StackRemoved { return "%s games" }
+        StackNegate  { return "Negate stack" }
+        StackRerun   { return "Re-runs %s of %s steps in %s databases." }
+        StackFreeTip { return "Nothing to re-run in %s databases." }
+        StackNothing { return "Nothing to re-run." }
+    }
+    return $tag
+}
+namespace eval ::win {}
+proc ::win::createDialog {w {y 10}} { toplevel $w }
+proc ::win::closeWindow {w} { destroy $w }
+proc ::setTitle {w title} { wm title $w $title }
+proc ::options.store {varname {default ""}} {
+    if {![info exists $varname]} { set $varname $default }
+}
+namespace eval ::notify {}
+proc ::notify::SearchSetsChanged {} { incr ::notifyCount }
+namespace eval ::utils {}
+proc ::utils::thousands {n {limit 0}} { return $n }
+namespace eval ::file {}
+proc ::file::BaseName {base} { return "db$base" }
+proc tk_messageBox {args} { lappend ::dialogs $args; return ok }
+set ::dialogs {}
+
+namespace eval ::dbselect {}
+proc ::dbselect::PathOf {base} { return "<memory:$base>" }
+proc ::dbselect::HandleForPath {path} {
+    if {[string match "<memory:*>" $path]} { return [string range $path 8 end-1] }
+    return 0
+}
+proc ::dbselect::Summary {selection} { return "databases" }
+
+# A filter store: the strip counts what the set holds, not what a search found.
+set ::filters [dict create]
+set ::nextFilter 0
+proc sc_filter {sub args} {
+    switch -- $sub {
+        new {
+            incr ::nextFilter
+            set id "f$::nextFilter"
+            dict set ::filters $id 0
+            return $id
+        }
+        release {
+            lassign $args base id
+            dict unset ::filters $id
+            return ""
+        }
+        copy {
+            lassign $args base to from
+            dict set ::filters $to [expr {[dict exists $::filters $from] ? [dict get $::filters $from] : 0}]
+            return ""
+        }
+        count {
+            lassign $args base id
+            if {![dict exists $::filters $id]} { error "no such filter $id" }
+            return [dict get $::filters $id]
+        }
+    }
+    return ""
+}
+font create font_Fixed -family Courier -size 10
+
+source [file join $root tcl searchsets.tcl]
+source [file join $root tcl search stack.tcl]
+source [file join $root tcl windows merged.tcl]
+source [file join $root tcl windows stackedit.tcl]
+
+# ------------------------------------------------------------------- fixture --
+# A set of six steps over one database, the shape a long chain has.
+set steps {
+    {moves {e4 e5} wb 0}
+    {moves {Nf3} wb 0}
+    {moves {Nc6} wb 0}
+    {moves {d4} wb 0}
+    {moves {c4} wb 0}
+    {moves {e6} wb 0}
+}
+proc node {op options} {
+    return [::stack::Step $op [list $op $options {} 0 0] 0]
+}
+set stack {}
+set i 0
+foreach s $steps {
+    incr i
+    set op [expr {$i == 1 ? "" : "and"}]
+    lappend stack [node $op $s]
+}
+set src [sc_filter new 1]
+set setId [::searchsets::Create [list [list 1 $src]] {} "" {}]
+::searchsets::SetStack $setId $stack
+
+# A view of that set: the strip frame the window builds, without the list.
+toplevel .w
+# Room for the head's AND as well as the chain: the line draws a muted AND before
+# the first chip, and this chain is the width the line has left.
+wm geometry .w 400x200
+frame .w.strip
+pack .w.strip -fill x -side top
+button .w.strip.edit -text "Edit stack..."
+pack .w.strip.edit -side right -padx 6 -pady 2
+canvas .w.strip.rows -height 26 -highlightthickness 0 -borderwidth 0
+pack .w.strip.rows -side left -fill x -expand 1 -padx {0 2}
+dict set ::merged::views $setId .w
+bind .w.strip <Configure> [list ::merged::FitStrip .w]
+
+puts "\n== a chain longer than the line keeps its tail and counts the rest =="
+update
+::merged::DrawStrip .w
+update
+set strip .w.strip
+set tokens $::merged::strip(.w)
+set chips 0
+foreach token $tokens {
+    if {[lindex $token 0] eq "step"} { incr chips }
+}
+checkEq "every step has a chip" $chips 6
+checkEq "the line starts with the operator in front of the first step" \
+    [lindex $tokens 0 0] "op"
+checkEq "and then the step itself" [lindex $tokens 1 1] "Moves: e4 e5"
+set cv $strip.rows
+check "the tail of the chain is on screen" \
+    [expr {[llength [$cv find withtag c[expr {[llength $tokens]}]]] > 0}] 1
+check "the head of the chain is elided" \
+    [expr {[info exists ::merged::shown_(.w)] && \
+        [lindex $::merged::shown_(.w) 0] > 0}] 1
+set moreText ""
+foreach item [$cv find withtag more] {
+    if {[$cv type $item] eq "text"} { set moreText [$cv itemcget $item -text] }
+}
+checkEq "and the count says how many steps are earlier" \
+    [string match "\u2026 * earlier" $moreText] 1
+set hidden 0
+scan $moreText "\u2026 %d earlier" hidden
+check "the count is the steps that are not shown" \
+    [expr {$hidden > 0 && $hidden < 6}] 1
+check "Edit stack is still on the line" [expr {[winfo ismapped $strip.edit]}] 1
+
+puts "\n== a wider window shows more of the chain =="
+wm geometry .w 1400x200
+update
+::merged::FitStrip .w
+update
+set wideHidden 0
+foreach item [$cv find withtag more] {
+    if {[$cv type $item] eq "text"} {
+        scan [$cv itemcget $item -text] "\u2026 %d earlier" wideHidden
+    }
+}
+check "a wider line hides no more than a narrow one" [expr {$wideHidden <= $hidden}] 1
+
+puts "\n== clicking the count opens the dialog =="
+::merged::EditStack .w
+update
+set d .mergedStack
+check "the Edit stack dialog opened" [winfo exists $d] 1
+set tree $d.chain.tree
+checkEq "the chain has a row per step" [llength [$tree children {}]] 6
+checkEq "the operator is shown first" \
+    [$tree item [lindex [$tree children {}] 1] -text] AND
+checkEq "and the step it joins comes after it" \
+    [lindex [$tree item [lindex [$tree children {}] 1] -values] 0] "Moves: Nf3"
+check "the expression is drawn" \
+    [expr {[string first "Moves: e4 e5" [$d.side.prev.text get 1.0 end]] == 0}] 1
+
+puts "\n== grouping two rows changes the meaning before Apply =="
+set before [$d.side.prev.text get 1.0 end]
+set rows [$tree children {}]
+$tree selection set [list [lindex $rows 1] [lindex $rows 2]]
+update
+$d.foot.group invoke
+update
+set after [$d.side.prev.text get 1.0 end]
+check "the expression now has a bracket" \
+    [expr {[string first "(" $after] >= 0}] 1
+check "and it is not the expression it was" [expr {$after ne $before}] 1
+checkEq "the rows moved under a group" [llength [$tree children {}]] 5
+
+puts "\n== ungrouping takes the bracket away and says so =="
+set groupRow [lindex [$tree children {}] 1]
+$tree selection set $groupRow
+update
+$d.foot.ungroup invoke
+update
+set flat [$d.side.prev.text get 1.0 end]
+check "the bracket is gone" [expr {[string first "(" $flat] < 0}] 1
+check "the flat chain is back" [expr {[llength [$tree children {}]] == 6}] 1
+checkEq "the expression is the one it started with" $flat $before
+
+puts "\n== the head shows the AND it is joined with, and ¬ follows the row =="
+# The head is joined with the set's content by AND: the cell says so and turns
+# nothing over, because there is nothing to choose while the step is first.
+checkEq "the first row shows the AND the head is joined with" \
+    [$tree item [lindex [$tree children {}] 0] -text] "AND"
+set rows [$tree children {}]
+$tree selection set [lindex $rows 0]
+update
+checkEq "a selected head shows its own ¬ box" $::stackedit::inv_($d) 0
+# Invert it through the model the dialog edits, then pick it again.
+set ::stackedit::stack_($d) [::stack::Replace $::stackedit::stack_($d) {0} \
+    [::stack::WithInverted [::stack::Get $::stackedit::stack_($d) {0}] 1]]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+$tree selection set [lindex $rows 0]
+update
+checkEq "the box follows an inverted head" $::stackedit::inv_($d) 1
+checkEq "and the row carries its mark" \
+    [lindex [$tree item [lindex $rows 0] -values] 1] "\u00ac"
+# One click turns it off, because the box was already saying it was on.
+$d.foot.inv invoke
+update
+checkEq "one click clears it" \
+    [::stack::Inverted [::stack::Get $::stackedit::stack_($d) {0}]] 0
+# The redraw keeps the row picked, so the box still says what the row is and a
+# second click acts on the same step.
+checkEq "and the row is still picked after the redraw" [llength [$tree selection]] 1
+$d.foot.inv invoke
+update
+checkEq "so a second click turns it back on" \
+    [::stack::Inverted [::stack::Get $::stackedit::stack_($d) {0}]] 1
+checkEq "and the box says so" $::stackedit::inv_($d) 1
+$d.foot.inv invoke
+update
+$tree selection set {}
+update
+checkEq "with nothing picked the box shows neither" $::stackedit::inv_($d) 0
+
+puts "\n== removing both rows of a bracket takes the bracket too =="
+# Group the first two rows so there is a bracket to empty.
+set rows [$tree children {}]
+$tree selection set [list [lindex $rows 0] [lindex $rows 1]]
+update
+$d.foot.group invoke
+update
+set rows [$tree children {}]
+set before [::stack::Count $::stackedit::stack_($d)]
+set groupRow ""
+foreach row [$tree children {}] {
+    if {[lsearch -exact [$tree item $row -tags] group] >= 0} {
+        set groupRow $row
+        break
+    }
+}
+check "the bracket is there to empty" [expr {$groupRow ne ""}] 1
+set kids [$tree children $groupRow]
+checkEq "and it holds two rows" [llength $kids] 2
+$tree selection set $kids
+update
+$d.foot.remove invoke
+update
+checkEq "two rows leave the chain, not one" [::stack::Count $::stackedit::stack_($d)] \
+    [expr {$before - 2}]
+set brackets 0
+foreach row [$tree children {}] {
+    if {[lsearch -exact [$tree item $row -tags] group] >= 0} { incr brackets }
+}
+checkEq "and no bracket is left with nothing in it" $brackets 0
+
+puts "\n== counts stop where the rows and the chain part company =="
+# A count is read from the chain the set was replayed with. While the dialog is
+# showing edits that have not been applied, the numbers can only be trusted up
+# to the first step that differs.
+set applied [::searchsets::Stack $setId]
+set ::stackedit::stack_($d) $applied
+checkEq "an untouched chain is settled all the way" \
+    [::stackedit::Settled $d] [::stack::Count $applied]
+set moved $::stackedit::stack_($d)
+set ::stackedit::stack_($d) [::stack::Move $moved {0} {} [expr {[llength $moved] - 1}]]
+checkEq "moving the first step settles nothing" [::stackedit::Settled $d] 0
+# Put it back: the chain is the applied one again.
+set ::stackedit::stack_($d) $applied
+checkEq "and the chain it was replayed with settles again" \
+    [::stackedit::Settled $d] [::stack::Count $applied]
+
+puts "\n== a removal is a row of the chain, not a region of its own =="
+# The dialog works on its own copy of the chain; this is that copy. A removal
+# is a step like a search: it is a row, with its own operator cell and its own
+# count, and the dialog has no whole-chain region any more.
+set ::stackedit::stack_($d) [concat [::searchsets::Stack $setId] \
+    [list [::stack::RemoveStep {{1 3}}]]]
+::stackedit::Draw $d
+update
+set tree $d.chain.tree
+check "the dialog has no whole-chain region" \
+    [expr {![winfo exists $d.side.tail]}] 1
+checkEq "the removal has a row of the chain" [llength [$tree children {}]] 7
+set lastRow [lindex [$tree children {}] end]
+checkEq "and the row reads as a removal of that many games" \
+    [lindex [$tree item $lastRow -values] 0] "\u2296 1 game"
+checkEq "with no NOT mark of its own, because it cannot be inverted" \
+    [lindex [$tree item $lastRow -values] 1] ""
+lassign [$tree bbox $lastRow inv] rix riy riw rih
+check "the removal still has a NOT cell like any step" [expr {$riw > 0}] 1
+# Negate stack turns every search step over and leaves the removal exactly as
+# it was: its row and its sign are not the chain's to invert.
+set removalTextBefore [lindex [$tree item $lastRow -values] 0]
+$d.side.neg invoke
+update
+set lastRowAfter [lindex [$tree children {}] end]
+checkEq "Negate leaves the removal row unchanged" \
+    [lindex [$tree item $lastRowAfter -values] 0] $removalTextBefore
+checkEq "and gives it no NOT mark" \
+    [lindex [$tree item $lastRowAfter -values] 1] ""
+set marksAfter 0
+foreach item [$tree children {}] {
+    if {[lindex [$tree item $item -values] 1] eq "\u00ac"} { incr marksAfter }
+}
+checkEq "while every search row above it is inverted" $marksAfter 6
+
+puts "\n== Negate stack acts on the working chain, and the preview says so =="
+# The whole-chain action lives under the expression, not in the footer with the
+# row operations, and it edits the chain on screen: the expression changes
+# before Apply has run anything.
+set ::stackedit::stack_($d) [::searchsets::Stack $setId]
+::stackedit::Draw $d
+update
+check "Negate stack is under the expression" \
+    [expr {[winfo exists $d.side.neg] && \
+        [winfo rooty $d.side.neg] >= [winfo rooty $d.side.prev]}] 1
+checkEq "and it is offered while the chain has steps" \
+    [$d.side.neg cget -state] normal
+set plainChain [::searchsets::Stack $setId]
+set appliedBefore [::searchsets::Stack $setId]
+set before [$d.side.prev.text get 1.0 end]
+$d.side.neg invoke
+update
+set after [$d.side.prev.text get 1.0 end]
+check "the preview changes without an Apply" [expr {$after ne $before}] 1
+check "and it reads as the complement of the chain" \
+    [expr {[string first "not (" $after] == 0}] 1
+checkEq "the set was not touched" [::searchsets::Stack $setId] $appliedBefore
+set inverted 0
+foreach item [$tree children {}] {
+    if {[lindex [$tree item $item -values] 1] eq "\u00ac"} { incr inverted }
+}
+checkEq "every row now shows its NOT mark" $inverted 6
+$d.side.neg invoke
+update
+checkEq "pressing it again puts the working chain back" \
+    $::stackedit::stack_($d) $plainChain
+checkEq "and the preview with it" [$d.side.prev.text get 1.0 end] $before
+# A chain with no steps has nothing to turn over.
+set ::stackedit::stack_($d) {}
+::stackedit::Draw $d
+update
+checkEq "and it is off when the chain has no steps" [$d.side.neg cget -state] disabled
+set ::stackedit::stack_($d) $plainChain
+::stackedit::Draw $d
+update
+
+puts "\n== the strip is a control surface: operators flip and chips drop =="
+# The strip edits the set through the same Apply the dialog uses; the replay is
+# the backend's business (search_stack.tcl runs it for real), so it is recorded
+# here, not performed.
+rename ::stack::ApplyEdits ::stack::ApplyEdits_real
+proc ::stack::ApplyEdits {args} { set ::applied $args; return 1 }
+# The list itself is drawn from the databases' filters, which this harness does
+# not have; it is the model hand-off above that is under test.
+rename ::merged::Sync ::merged::Sync_real
+proc ::merged::Sync {args} { return }
+set ::applied ""
+dict set ::merged::views $setId .w
+set before2 [::searchsets::Stack $setId]
+set firstOpPath [lindex [lsearch -inline -index 0 $::merged::strip(.w) op] 3]
+set target [::merged::StripTarget $before2 $firstOpPath]
+set beforeOp [::stack::JoinOp [::stack::Get $before2 $target]]
+::merged::StripToggleOp .w $firstOpPath
+check "flipping an operator on the strip hands a chain to the replay" \
+    [expr {$::applied ne ""}] 1
+set afterStack [lindex $::applied 1]
+check "and it flipped that step's operator" \
+    [expr {[::stack::JoinOp [::stack::Get $afterStack $target]] ne $beforeOp}] 1
+checkEq "the step is still there" \
+    [::stack::Count $afterStack] [::stack::Count [::searchsets::Stack $setId]]
+::merged::DrawStrip .w
+update
+
+set ::applied ""
+set token [lindex [lsearch -all -inline -index 0 $::merged::strip(.w) step] 2]
+set chipPath [lindex $token 3]
+
+# The x drawn on a chip is what a click on it must find: the chip underneath is
+# the same rectangle, and finding that first opened the dialog instead.
+set xTag ""
+set i 0
+foreach t $::merged::strip(.w) {
+    incr i
+    if {[lindex $t 0] eq "step" && [lindex $t 3] eq $chipPath} {
+        set xTag "c${i}x"
+        break
+    }
+}
+set xTags [$cv find withtag $xTag]
+check "the chip has an x to click" [expr {[llength $xTags] == 1}] 1
+lassign [$cv coords [lindex $xTags 0]] xx xy
+set bindScript [$cv bind $xTag <Button-1>]
+check "the x carries its own action" \
+    [expr {[string first "dropstep" $bindScript] >= 0}] 1
+check "and it names the step it drops" \
+    [expr {[string first [lindex $chipPath 0] $bindScript] >= 0}] 1
+# A chip walks the chain to itself instead of opening the dialog: the dialog is
+# behind the Edit stack button, and a click on the line is a way to look at what
+# each search did without leaving the list.
+# The first chip is the token after the operator the line starts with: tags are
+# token indexes, and there is one more token now.
+set chipBind [$cv bind c2 <Button-1>]
+check "a chip walks the chain to itself" \
+    [expr {[string first "walk" $chipBind] >= 0}] 1
+# The strip's own button is a stub in this harness (it is built by hand below the
+# real one), so its -command proves nothing here: the real wiring is asserted in
+# tests/tcl/search_stack_clicks.tcl, where ::merged::DrawStrip built it.
+# What a press on them runs is proved with a real window, where a generated
+# click reaches the item under the pointer: tests/tcl/search_stack_clicks.tcl.
+::merged::StripDropStep .w $chipPath
+check "dropping a chip hands the shortened chain to the replay" \
+    [expr {$::applied ne ""}] 1
+checkEq "and one step is gone" [::stack::Count [lindex $::applied 1]] 5
+::searchsets::SetStack $setId $before2
+::merged::DrawStrip .w
+update
+
+puts "\n== the dialog can remove and move a row =="
+set d .mergedStack
+if {![winfo exists $d]} { ::stackedit::Open .w }
+update
+set tree $d.chain.tree
+set rows [$tree children {}]
+$tree selection set [lindex $rows 1]
+update
+check "Remove is offered for a selected step" \
+    [expr {[$d.foot.remove cget -state] ne "disabled"}] 1
+$d.foot.remove invoke
+update
+checkEq "invoking it takes the row out of the working chain" \
+    [llength [$tree children {}]] 5
+check "the Delete key is bound to the same" \
+    [expr {[string first "RemoveStep" [bind $tree <Delete>]] >= 0}] 1
+set rows [$tree children {}]
+$tree selection set [lindex $rows 0]
+update
+check "Move down is offered on the first row" \
+    [expr {[$d.foot.down cget -state] ne "disabled"}] 1
+set ::stackedit::stack_($d) [::searchsets::Stack $setId]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+$tree selection set [lindex $rows 0]
+update
+$d.foot.down invoke
+update
+checkEq "moving down puts that step second" \
+    [lindex [::stack::StepOf [::stack::Get $::stackedit::stack_($d) {1}]] 1] \
+    {moves {e4 e5} wb 0}
+
+puts "\n== the dialog's rows carry the cells a click acts on =="
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set item [lindex $rows 1]
+# The operator is the tree column, so its cell is #0 and it comes first.
+check "the operator cell has coordinates" \
+    [expr {[llength [$tree bbox $item #0]] == 4}] 1
+check "so does the NOT cell" [expr {[llength [$tree bbox $item inv]] == 4}] 1
+lassign [$tree bbox $item #0] bx by bw bh
+checkEq "a click on it finds the row under it" \
+    [::stackedit::CellAt $tree [expr {$bx + 4}] [expr {$by + 4}]] \
+    [list $item #0]
+check "and the operator cell is left of the step" \
+    [expr {[lindex [$tree bbox $item #0] 0] < [lindex [$tree bbox $item label] 0]}] 1
+lassign [$tree bbox $item inv] ix iy iw ih
+checkEq "and so does the NOT cell" \
+    [::stackedit::CellAt $tree [expr {$ix + 4}] [expr {$iy + 4}]] \
+    [list $item inv]
+
+puts "\n== Apply hands the edit to the model and closes =="
+set ::applied ""
+$d.foot.apply invoke
+update
+checkEq "the edit was applied to the set" [lindex $::applied 0] $setId
+check "and the dialog closed" [expr {![winfo exists $d]}] 1
+rename ::stack::ApplyEdits {}
+rename ::stack::ApplyEdits_real ::stack::ApplyEdits
+rename ::merged::Sync {}
+rename ::merged::Sync_real ::merged::Sync
+
+destroy .w
+puts "\n== a selection that is apart can be grouped =="
+# Rows one and last of the chain, with the ones between them left out: the dialog
+# brings the two together and wraps them, instead of asking the reader to move
+# them first. The dialog was rebuilt for this section - the Apply above closed the
+# one it was working on - so the chain is read from the set again; sections after
+# this one rebuild it again.
+set d [::stackedit::Open .w]
+update
+set tree $d.chain.tree
+set ::stackedit::stack_($d) [::searchsets::Stack $setId]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set many [llength $rows]
+checkEq "the chain has rows to work with" [expr {$many > 2}] 1
+
+# Several rows move as one block: the block and the step it passes trade
+# places as a whole, so the block keeps its own order.
+set before [::searchsets::Stack $setId]
+set firstLeaf [lindex [lindex $before 0] 2]
+set secondLeaf [lindex [lindex $before 1] 2]
+$tree selection set [list [lindex $rows 0] [lindex $rows 1]]
+update
+$d.foot.down invoke
+update
+set moved $::stackedit::stack_($d)
+checkEq "the block passes the step below it" \
+    [lindex [lindex $moved 0] 2] [lindex [lindex $before 2] 2]
+checkEq "the first two are now second and third, in their order" \
+    [list [lindex [lindex $moved 1] 2] [lindex [lindex $moved 2] 2]] \
+    [list $firstLeaf $secondLeaf]
+checkEq "and the block is still selected" [llength [$tree selection]] 2
+# A selection that is not one run cannot be a block: the arrows are off, and
+# Group is the control that brings the steps together.
+set rows [$tree children {}]
+$tree selection set [list [lindex $rows 0] [lindex $rows 2]]
+update
+check "arrows are off for a selection that is apart" \
+    [expr {[$d.foot.down cget -state] eq "disabled"}]
+check "but it can still be grouped" \
+    [expr {[$d.foot.group cget -state] ne "disabled"}]
+set ::stackedit::stack_($d) $before
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+$tree selection set [list [lindex $rows 0] [lindex $rows end]]
+update
+check "Group is offered for a selection that is apart" \
+    [expr {[$d.foot.group cget -state] ne "disabled"}]
+$d.foot.group invoke
+update
+set after [$tree children {}]
+checkEq "the two rows became one group" [llength $after] [expr {$many - 1}]
+check "the group is the first row" \
+    [expr {[string equal [$tree item [lindex $after 0] -tags] "group"]}]
+check "and it is drawn selected, so Ungroup acts on it" \
+    [expr {[lindex [$tree selection] 0] eq [lindex $after 0]}]
+
+puts "\n== RESET is drawn where the chain starts, and nowhere else =="
+# The first row is the chain's base and shows no operator; a step that carries
+# RESET and is moved down must not go on claiming it.
+set resetStack [list [::stack::Step reset [list {} [list moves {e4} wb 0] {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]
+set ::stackedit::stack_($d) $resetStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set ops {}
+foreach item $rows { lappend ops [$tree item $item -text] }
+checkEq "the reset step is first, and the head shows the AND it is joined with" \
+    [lindex $ops 0] "AND"
+check "and no row says RESET" \
+    [expr {[lsearch -exact $ops "RESET"] < 0}] 1
+$tree selection set [lindex $rows 0]
+update
+$d.foot.down invoke
+update
+set ops {}
+foreach item [$tree children {}] { lappend ops [$tree item $item -text] }
+checkEq "after moving it down, the new first row shows the head's AND too" \
+    [lindex $ops 0] "AND"
+checkEq "and the moved step joins with AND" [lindex $ops 1] "AND"
+check "no row says RESET anywhere" \
+    [expr {[lsearch -exact $ops "RESET"] < 0}] 1
+
+puts "\n== two brackets are both taken out, and a drag is not a cell click =="
+# Breaking a bracket splices its steps into the list around it, so every path
+# after it moves: the dialog has to work from the last one, or the second
+# bracket is never reached.
+set twoGroups [list \
+    [::stack::Group [list [::stack::Step "" [list {} [list moves {e4} wb 0] {} 0 0]] \
+        [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]] \
+    [::stack::Group [list [::stack::Step or [list or {moves {d4} wb 0} {} 0 0]] \
+        [::stack::Step and [list and {moves {c4} wb 0} {} 0 0]]]]]
+set ::stackedit::stack_($d) $twoGroups
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+checkEq "the chain has two brackets" [llength $rows] 2
+$tree selection set [list [lindex $rows 0] [lindex $rows 1]]
+update
+$d.foot.ungroup invoke
+update
+checkEq "ungrouping takes both brackets out" [llength [$tree children {}]] 4
+set groups 0
+foreach item [$tree children {}] {
+    if {[string equal [$tree item $item -tags] "group"]} { incr groups }
+}
+checkEq "and no bracket is left" $groups 0
+# A release is one script: it ends a drag, and acts on a cell only when it did
+# not move a row. Two binds on the same sequence would have kept the last.
+set rel [bind $tree <ButtonRelease-1>]
+check "the release binding ends a drag" \
+    [expr {[string first "ReleaseCell" $rel] >= 0}] 1
+
+puts "\n$::checks checks, $::fails failures"
+exit [expr {$::fails ? 1 : 0}]

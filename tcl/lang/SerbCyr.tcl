@@ -376,6 +376,8 @@ menuText J OptionsResources "Ресурси..." 0 {Изаберите датот
 menuText J OptionsWindowsDock "Прикључите прозоре" 0 {Укључите прозоре (потребно је поново покренути)}
 menuText J OptionsWindowsSaveLayout "Сачувај изглед" 0 {Сачувај изглед}
 menuText J OptionsWindowsRestoreLayout "Врати изглед" 0 {Врати изглед}
+# ====== TODO To be translated ======
+menuText J OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText J OptionsLayoutDefault "1 (подразумевано)" 0
 menuText J OptionsWindowsShowGameInfo "Прикажи информације о игри" 0 {Прикажи информације о игри}
 menuText J OptionsWindowsAutoLoadLayout "Аутоматско учитавање првог изгледа" 0 {Аутоматско учитавање првог изгледа при покретању}
@@ -1734,6 +1736,7 @@ translate J DBSelectSet {Виев}
 translate J DBSelectSetUse {Тражите овај приказ}
 translate J DBSelectSetClose {Цлосе виев}
 translate J MergedListTitle {Спојена листа игара}
+# ====== TODO To be translated ======
 translate J MergedViewTitle {View %s}
 translate J MergedPrev {Претходна страница}
 translate J MergedNext {Следећа страница}
@@ -1764,6 +1767,8 @@ translate J SearchResultGone {Партија из које потиче овај
 translate J FilterAnd {И (Ограничи филтер)}
 translate J FilterOr {ИЛИ (Додај у филтер)}
 translate J FilterIgnore {ИГНОРЕ (Ресетуј филтер)}
+# ====== TODO To be translated ======
+translate J FilterInvert {Invert}
 translate J SearchType {Тип претраге:}
 translate J SearchBoardExact {Тачан положај (сви делови на истим квадратима)}
 translate J SearchBoardPawns {Пијуни (исти материјал, сви пијуни на истим пољима)}
@@ -2684,6 +2689,74 @@ translate J CQLUnreadableGames {%d партија није могуће проч
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate J NagLimitReached {This move already carries the maximum number of annotation symbols}
+# ====== TODO To be translated ======
+translate J StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate J StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate J StackChain {Chain}
+# ====== TODO To be translated ======
+translate J StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate J StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate J StackStep {Step}
+# ====== TODO To be translated ======
+translate J StackOperator {Operator}
+# ====== TODO To be translated ======
+translate J StackGroup {Group}
+# ====== TODO To be translated ======
+translate J StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate J StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate J StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate J StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate J StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate J StackInvert {Invert}
+# ====== TODO To be translated ======
+translate J StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate J StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate J StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate J StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate J StackRemove {Remove}
+# ====== TODO To be translated ======
+translate J StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate J StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate J StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate J StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate J StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate J StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate J StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate J StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate J StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate J StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate J StackHeader {Header search}
+# ====== TODO To be translated ======
+translate J StackPosition {Position}
+# ====== TODO To be translated ======
+translate J StackCQL {CQL}
+# ====== TODO To be translated ======
+translate J StackTags {Tags}
+# ====== TODO To be translated ======
+translate J MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl
 

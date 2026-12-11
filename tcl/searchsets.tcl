@@ -19,12 +19,18 @@
 ### whatever those databases hold now.
 
 namespace eval ::searchsets {
-    # id -> {sources paths parent step ids created}, sources being
-    # {{base filter} ...}, paths the selection it was searched over, kept so a
-    # list can name it the way the selector names a selection, and step the
+    # id -> {sources paths parent step stack levels ids created}, sources
+    # being {{base filter} ...}, paths the selection it was searched over, kept
+    # so a list can name it the way the selector names a selection, and step the
     # operation that made it ({op options hack invert native}, or "" for a set
-    # made by something that is not a search). The step is what lets a database
-    # added to the set later be brought up to the same result.
+    # made by something that is not a search).
+    #
+    # stack is the chain the view draws (see search/stack.tcl): the searches
+    # that produced the set, oldest first, with their operators, inverts and
+    # brackets, and the games the reader removed, which are chain steps too.
+    # levels holds, per database, the filter each step of the chain left: it is
+    # what makes removing the last step free and re-running from a middle one
+    # possible.
     variable sets [dict create]
     variable next 0
 }
@@ -45,7 +51,7 @@ proc ::searchsets::SamePath {a b} {
 #   from here on: it releases them when it closes, and nothing else may. `paths`
 #   is the selection the search ran over, for naming it; `parent` is the set it
 #   refines, or ""; `step` is the operation that produced it. Returns the id.
-proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
+proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""} {grounds {}}} {
     variable sets
     variable next
     incr next
@@ -59,11 +65,359 @@ proc ::searchsets::Create {sources {paths {}} {parent ""} {step ""}} {
         lassign $src base
         catch { dict set ids $base [::dbselect::PathOf $base] }
     }
+
+    # The stack the view draws. A refine is the parent's chain plus its own
+    # step; a reset search starts a new chain, because that is what IGNORE says.
+    set stack {}
+    set levels [dict create]
+    set op ""
+    set invert 0
+    if {$step ne ""} {
+        set op [lindex $step 0]
+        set invert [lindex $step 3]
+    }
+    set inherits 1
+    # RESET is the reader saying "start a new stack here". It is a directive, not
+    # an operator: the step it makes first carries AND, which is what it keeps and
+    # what it shows again if it is moved down. RESET itself is never stored.
+    set wasReset [expr {$op eq "reset"}]
+    if {$wasReset} {
+        set op "and"
+        # A chain of one step has no levels to inherit: what the parent recorded is
+        # the history of steps this chain does not have, and counting steps against
+        # the parent's levels would put the next replay at the wrong step.
+        set inherits 0
+    }
+    if {$parent ne "" && [dict exists $sets $parent]} {
+        set prec [dict get $sets $parent]
+        if {$inherits} {
+            # What the parent is showing. A view walked back shows the steps up to
+            # the leaf it walks to, and the search that made this child ran against
+            # exactly that - so the chain the child carries is the one its numbers
+            # came from, not the steps the parent has walked past.
+            if {[llength [info commands ::searchsets::Chain]]} {
+                set stack [::searchsets::Chain $parent]
+            } elseif {[dict exists $prec stack]} {
+                set stack [dict get $prec stack]
+            }
+        }
+        if {$inherits && [dict exists $prec levels]} {
+            # The levels are the parent's filters. This set reads them to rewind
+            # to them, and does not own them: an entry marked `own` here would be
+            # released when this set closes, taking the filter out from under the
+            # set that made it. They are recorded as `ref` - read here, owned by
+            # the set named in the entry - and ::searchsets::Close copies the ones
+            # whose owner goes.
+            set levels [dict create]
+            # Only the databases this set holds a source in: a database the parent
+            # reached but this child never did has no place in its chain, and a
+            # level entry for it would be released here under a slot that may by
+            # then belong to another database.
+            set mineBases {}
+            foreach src $sources { lappend mineBases [lindex $src 0] }
+            foreach {base entries} [dict get $prec levels] {
+                if {[lsearch -exact $mineBases $base] < 0} { continue }
+                set out {}
+                foreach entry $entries {
+                    if {[lindex $entry 0] eq "own"} {
+                        # The number the parent read stays with the filter it
+                        # names: a view showing this chain must not walk the
+                        # filter again to print it.
+                        set ref [list ref $parent [lindex $entry 1]]
+                        if {[lindex $entry 2] ne ""} {
+                            lappend ref [lindex $entry 2]
+                        }
+                        lappend out $ref
+                    } else {
+                        lappend out $entry
+                    }
+                }
+                dict set levels $base $out
+            }
+        }
+        # The parent's result is the level this step starts from - for a reset
+        # search there is no parent in the chain, so the step starts from the
+        # database's own filter.
+        foreach src $sources {
+            lassign $src base
+            set mine [expr {[dict exists $levels $base] ? [dict get $levels $base] : [list [list db dbfilter]]}]
+            if {$inherits} {
+                # The parent's result is copied, not named: this set's chain is
+                # its own from here, and what it rewinds to must not move when
+                # the parent's chain is edited afterwards.
+                set seed ""
+                catch {
+                    set from ""
+                    foreach psrc [::searchsets::Sources $parent] {
+                        if {[lindex $psrc 0] == $base} { set from [lindex $psrc 1] }
+                    }
+                    if {$from ne ""} {
+                        # The copy is what the set records: a filter made and then
+                        # left empty is not the parent's result, and recording it
+                        # would make this level say the view holds nothing.
+                        set made ""
+                        if {![catch {
+                            set made [sc_filter new $base]
+                            sc_filter copy $base $made $from
+                        }]} {
+                            set seed $made
+                        } elseif {$made ne ""} {
+                            # Only the handle this turn made: an older one from the
+                            # loop before is not this database's to release.
+                            catch { sc_filter release $base $made }
+                        }
+                    }
+                }
+                # The parent's result belongs at the index of its last applied
+                # leaf - not after its checkpoints. Appending it left the copy one
+                # place too far along, so dropping the step that followed read it
+                # as if it were that step's result.
+                set leaf [expr {[llength [info commands ::stack::Count]] ?
+                    [::stack::Count $stack] : [llength $stack]}]
+                set out [lrange $mine 0 [expr {$leaf - 1}]]
+                if {$seed ne ""} {
+                    lappend out [list own $seed]
+                } else {
+                    # The copy failed: record a level that resolves to nothing
+                    # rather than the parent's, which is its live result and would
+                    # follow the parent's next edit. A replay from here asks for
+                    # the earlier step again, which is the truth.
+                    lappend out [list gone ""]
+                }
+                dict set levels $base $out
+            } else {
+                dict set levels $base $mine
+            }
+        }
+    }
+    if {$step ne ""} {
+        lappend stack [list s $op $step $invert]
+    }
+    if {[llength [info commands ::stack::Normalize]]} {
+        set stack [::stack::Normalize $stack]
+    }
+    foreach src $sources {
+        lassign $src base
+        if {![dict exists $levels $base]} {
+            # Level 0 is what the first step is computed over. A view that starts
+            # a chain had each database searched over the filter the reader left in
+            # it, and that filter is the ground: recorded here, so a re-run of the
+            # first step searches what the view was made from rather than whatever
+            # the database holds by then.
+            # A reset (IGNORE) search does not read the filter the database held:
+            # its result is the match alone, so there is no ground to record and
+            # the replay starts from the whole database.
+            set ground ""
+            if {!$wasReset && [dict exists $grounds $base]} {
+                set ground [dict get $grounds $base]
+            }
+            if {$ground ne ""} {
+                dict set levels $base [list [list own $ground]]
+            } else {
+                dict set levels $base [list [list db dbfilter]]
+            }
+        }
+    }
+
     dict set sets $id [dict create sources $sources paths $paths parent $parent \
-        step $step ids $ids created [clock seconds]]
+        step $step stack $stack levels $levels ids $ids \
+        created [clock seconds]]
+    # The number of games each source holds is read here, with the filters, so a
+    # view that has just opened has its number instead of counting on first draw.
+    catch { ::searchsets::Recount $id }
     ::notify::SearchSetsChanged
     return $id
 }
+
+# ::searchsets::Stack id
+#   The chain the view draws: step and group nodes, oldest first.
+proc ::searchsets::Stack {id} {
+    variable sets
+    if {![dict exists $sets $id]} { return {} }
+    set rec [dict get $sets $id]
+    if {[dict exists $rec stack]} { return [dict get $rec stack] }
+    # A set made before the stack existed: its chain is the parents' steps.
+    set out {}
+    if {[dict exists $rec step] && [dict get $rec step] ne ""} {
+        lappend out [list s "" [dict get $rec step] \
+            [lindex [dict get $rec step] 3]]
+    }
+    return $out
+}
+
+# ::searchsets::Cursor id
+#   How far down the chain the view is showing: the number of steps applied, or
+#   "" when the whole chain is. Walking the strip sets it; it never changes the
+#   chain, and an edit clears it.
+proc ::searchsets::Cursor {id} {
+    variable sets
+    if {![dict exists $sets $id]} { return "" }
+    set rec [dict get $sets $id]
+    if {[dict exists $rec cursor]} { return [dict get $rec cursor] }
+    return ""
+}
+
+# ::searchsets::SetCursor id n
+#   Says how much of the chain the view is showing. "" is the whole chain.
+proc ::searchsets::SetCursor {id n} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    if {$n eq ""} {
+        catch { dict unset sets $id cursor }
+    } else {
+        dict set sets $id cursor $n
+    }
+    return 1
+}
+
+# ::searchsets::Chain id
+#   The chain as the view is showing it: the whole stack, or the part of it the
+#   cursor has reached. Everything that evaluates or measures the view's result
+#   reads this, so walking the strip is a change of what is applied and not a
+#   change to what the chain is.
+proc ::searchsets::Chain {id} {
+    set stack [::searchsets::Stack $id]
+    set n [::searchsets::Cursor $id]
+    if {$n eq ""} { return $stack }
+    return [::stack::Truncate $stack $n]
+}
+
+# ::searchsets::SetStack id stack
+#   Replaces the chain. The step a set reports as its own is the chain's last
+#   search: a removal is not the operation the set was made by.
+proc ::searchsets::SetStack {id stack} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    # RESET belongs to whatever is first: a chain that carries it in the middle
+    # - because the step that was first has been moved down - is read with AND
+    # there, and is written that way too.
+    if {[llength [info commands ::stack::Normalize]]} {
+        set stack [::stack::Normalize $stack]
+    }
+    dict set sets $id stack $stack
+    set leaf [::searchsets::LastSearchLeaf $stack]
+    if {$leaf ne ""} {
+        dict set sets $id step [lindex $leaf 2]
+    } else {
+        dict unset sets $id step
+    }
+    ::notify::SearchSetsChanged
+    return 1
+}
+
+# ::searchsets::LastSearchLeaf nodes
+#   The last step of the chain that is a search, or "" when every step is a
+#   removal (or there is none).
+proc ::searchsets::LastSearchLeaf {nodes} {
+    set last ""
+    foreach node $nodes {
+        if {[lindex $node 0] eq "g"} {
+            set inner [::searchsets::LastSearchLeaf [lindex $node 1]]
+            if {$inner ne ""} { set last $inner }
+        } elseif {![llength [info commands ::stack::IsRemove]] ||
+            ![::stack::IsRemove $node]} {
+            set last $node
+        }
+    }
+    return $last
+}
+
+# ::searchsets::Levels id base
+#   The filter each step of the chain left in one database, oldest first. Entry
+#   0 is the content the chain started from: {db dbfilter}, {own filter} or
+#   {set setId}, the filter another set holds there.
+proc ::searchsets::Levels {id base} {
+    variable sets
+    if {![dict exists $sets $id]} { return {{db dbfilter}} }
+    set rec [dict get $sets $id]
+    if {[dict exists $rec levels] && [dict exists [dict get $rec levels] $base]} {
+        return [dict get [dict get $rec levels] $base]
+    }
+    return [list [list db dbfilter]]
+}
+
+# ::searchsets::SetLevels id base levels
+proc ::searchsets::SetLevels {id base levels} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    dict set sets $id levels $base $levels
+    return 1
+}
+
+# ::searchsets::SetSources id sources
+#   Replaces every source filter at once, which a replay does. The filters that
+#   are no longer named are given back; the ones that are stay.
+proc ::searchsets::SetSources {id sources} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    set old [dict get $sets $id sources]
+    foreach src $old {
+        lassign $src base filter
+        set keep 0
+        foreach new $sources {
+            if {[lindex $new 0] == $base && [lindex $new 1] eq $filter} {
+                set keep 1
+                break
+            }
+        }
+        if {!$keep} { catch { sc_filter release $base $filter } }
+    }
+    dict set sets $id sources $sources
+    # How many games each source holds is read while the filters are fresh, and
+    # kept: counting walks the filter, and both the line and the dialog want the
+    # same number for every redraw of the same result.
+    ::searchsets::Recount $id
+    ::notify::SearchSetsChanged
+    return 1
+}
+
+# ::searchsets::Recount id
+#   Reads the game count of every source filter and keeps it. Called when the
+#   sources change, so a count is read once per change instead of once per
+#   redraw.
+proc ::searchsets::Recount {id} {
+    variable sets
+    if {![dict exists $sets $id]} { return 0 }
+    set counts [dict create]
+    foreach src [::searchsets::Sources $id] {
+        lassign $src base filter
+        if {![catch {sc_filter count $base $filter} n]} {
+            dict set counts $base $n
+        }
+    }
+    dict set sets $id counts $counts
+    return 1
+}
+
+# ::searchsets::Count id base
+#   The games the set's result holds in one database: the number recorded when the
+#   level was written, which is what the strip and the dialog show without walking
+#   a filter on every redraw. A filter is a bitmap of game numbers, so a database
+#   gaining a game does not change what a level holds. The filter is walked only
+#   when no number was recorded for it. "" when the set does not hold that database,
+#   and a caller that gets "" counts it itself.
+proc ::searchsets::Count {id base} {
+    variable sets
+    if {![dict exists $sets $id]} { return "" }
+    set rec [dict get $sets $id]
+    # The count is read when the replay writes the level - a filter is a bitmap of
+    # game numbers, so a database gaining a game does not change what a level holds
+    # - and the filter is walked only when no count was recorded for it.
+    set stored ""
+    if {[dict exists $rec counts] && [dict exists [dict get $rec counts] $base]} {
+        set stored [dict get [dict get $rec counts] $base]
+    }
+    if {$stored ne ""} { return $stored }
+    set filter ""
+    foreach src [::searchsets::Sources $id] {
+        if {[lindex $src 0] == $base} { set filter [lindex $src 1] }
+    }
+    if {$filter ne ""} {
+        if {![catch { sc_filter count $base $filter } n]} { return $n }
+    }
+    return $stored
+}
+
 
 # ::searchsets::Step id
 #   The operation that made the set, or "" when it was not made by a search.
@@ -221,12 +575,25 @@ proc ::searchsets::Games {id} {
 proc ::searchsets::Close {id {skipBases {}}} {
     variable sets
     if {![dict exists $sets $id]} { return }
-    set sources [dict get $sets $id sources]
+    set rec [dict get $sets $id]
+    set sources [dict get $rec sources]
+    set levels [expr {[dict exists $rec levels] ? [dict get $rec levels] : {}}]
+    # Another set may hold a level that names one of these filters: copy it
+    # before the filter goes.
+    ::searchsets::DetachRefs $id $skipBases
     dict unset sets $id
     foreach src $sources {
         lassign $src base filter
         if {[lsearch -exact $skipBases $base] >= 0} { continue }
         catch { sc_filter release $base $filter }
+    }
+    foreach {base entries} $levels {
+        if {[lsearch -exact $skipBases $base] >= 0} { continue }
+        foreach entry $entries {
+            if {[lindex $entry 0] eq "own"} {
+                catch { sc_filter release $base [lindex $entry 1] }
+            }
+        }
     }
     ::notify::SearchSetsChanged
     return
@@ -259,6 +626,123 @@ proc ::searchsets::CloseChain {id} {
     }
 }
 
+# ::searchsets::ReleaseLevel owner base filter
+#   Gives a level filter back, after copying it for every set that reads it as
+#   a ref: a set refined from this one rewinds to the level this filter holds,
+#   and the pool hands the name to the next filter that asks for it.
+proc ::searchsets::ReleaseLevel {owner base filter} {
+    variable sets
+    if {$filter eq ""} { return }
+    foreach other [dict keys $sets] {
+        if {$other eq $owner} { continue }
+        set rec [dict get $sets $other]
+        if {![dict exists $rec levels] ||
+            ![dict exists [dict get $rec levels] $base]} { continue }
+        set out {}
+        set changed 0
+        foreach entry [dict get [dict get $rec levels] $base] {
+            if {[lindex $entry 0] eq "ref" && [lindex $entry 1] eq $owner &&
+                [lindex $entry 2] eq $filter} {
+                set copy ""
+                if {![catch {
+                    set copy [sc_filter new $base]
+                    sc_filter copy $base $copy $filter
+                }]} {
+                    # The number travels with the filter it was read from.
+                    set own [list own $copy]
+                    if {[llength $entry] > 3} { lappend own [lindex $entry 3] }
+                    lappend out $own
+                    set changed 1
+                    continue
+                }
+                catch { sc_filter release $base $copy }
+                # The copy failed and the filter is being released: the entry
+                # stays where it is, reading as nothing, and the set is rewritten
+                # so no ref names a filter that no longer exists.
+                lappend out [list gone]
+                set changed 1
+                continue
+            }
+            lappend out $entry
+        }
+        if {$changed} { dict set sets $other levels $base $out }
+    }
+    catch { sc_filter release $base $filter }
+    return
+}
+
+# ::searchsets::DetachRefs id skipBases
+#   A set that closes takes its filters with it. A level entry that names one of
+#   them - {set id} - is replaced by a copy, so a set that refines this one can
+#   still rewind to the level.
+proc ::searchsets::DetachRefs {id skipBases} {
+    variable sets
+    foreach other [dict keys $sets] {
+        if {$other eq $id} { continue }
+        set rec [dict get $sets $other]
+        if {![dict exists $rec levels]} { continue }
+        set levels [dict get $rec levels]
+        foreach {base entries} $levels {
+            if {[lsearch -exact $skipBases $base] >= 0} { continue }
+            set out {}
+            set changed 0
+            foreach entry $entries {
+                if {[lindex $entry 0] eq "ref" && [lindex $entry 1] eq $id} {
+                    # A level this set inherited from the set that is closing: it
+                    # is the closing set's filter, so it is copied before it goes.
+                    set from [lindex $entry 2]
+                    set copy ""
+                    if {![catch {
+                        set copy [sc_filter new $base]
+                        sc_filter copy $base $copy $from
+                    }]} {
+                        lappend out [list own $copy [lindex $entry 3]]
+                        set changed 1
+                        continue
+                    }
+                    catch { sc_filter release $base $copy }
+                    # The copy could not be made: the slot stays and reads as
+                    # nothing, so every level after it keeps its place and a
+                    # caller that needs it replays from the content.
+                    set changed 1
+                    lappend out [list gone]
+                    continue
+                }
+                if {[lindex $entry 0] eq "set" && [lindex $entry 1] eq $id} {
+                    # The filter to copy is the one this set holds there, read
+                    # before anything is released.
+                    set from ""
+                    foreach src [dict get $sets $id sources] {
+                        if {[lindex $src 0] == $base} { set from [lindex $src 1] }
+                    }
+                    set copy ""
+                    if {$from ne ""} {
+                        if {![catch {
+                            set copy [sc_filter new $base]
+                            sc_filter copy $base $copy $from
+                        }]} {
+                            lappend out [list own $copy]
+                            set changed 1
+                            continue
+                        }
+                        catch { sc_filter release $base $copy }
+                    }
+                    # No copy could be made. The entry keeps its place and reads
+                    # as nothing, so a caller that needs it replays from the
+                    # content: dropping it would shift every level after it.
+                    set changed 1
+                    lappend out [list gone]
+                    continue
+                }
+                lappend out $entry
+            }
+            if {$changed} { dict set levels $base $out }
+        }
+        dict set sets $other levels $levels
+    }
+    return
+}
+
 # ::searchsets::AddSource id base filter
 #   A database joins the set with a filter of its own in it. Replaces the pair
 #   when the base is already a member, so a repeat add cannot list it twice.
@@ -287,6 +771,12 @@ proc ::searchsets::AddSource {id base filter} {
     }
     dict set sets $id sources $out
     catch { dict set sets $id ids $base [::dbselect::PathOf $base] }
+    # The number of games this database holds is read here, with the filter,
+    # rather than remembered from whatever used the slot before.
+    if {![catch {sc_filter count $base $filter} n]} {
+        if {![dict exists $sets $id counts]} { dict set sets $id counts [dict create] }
+        dict set sets $id counts $base $n
+    }
     # The selection the set was searched over travels with it: a later refinement
     # resolves the set from these paths, and a database that joined later is not
     # in the ones the search started from.
@@ -330,6 +820,19 @@ proc ::searchsets::PruneSource {id base {release 1}} {
     if {$release} {
         catch { sc_filter release [lindex $dropped 0] [lindex $dropped 1] }
     }
+    # The levels the chain left in that database are the set's too.
+    if {[dict exists $sets $id levels] && [dict exists [dict get $sets $id levels] $base]} {
+        foreach entry [dict get [dict get $sets $id levels] $base] {
+            if {[lindex $entry 0] eq "own" && $release} {
+                ::searchsets::ReleaseLevel $id $base [lindex $entry 1]
+            }
+        }
+        dict unset sets $id levels $base
+    }
+    # The count read for this database means nothing once the slot it was read in
+    # is handed to another database - and a database that joined with no levels
+    # recorded (an empty chain) has a count too.
+    catch { dict unset sets $id counts $base }
     dict set sets $id sources $out
     # The path this database was searched as leaves the selection with it, so a
     # later refinement does not try to resolve it again.

@@ -336,6 +336,8 @@ menuText Q OptionsResources "Ресурси..." 0 {Виберіть файли �
 menuText Q OptionsWindowsDock "Док-вікна" 0 {Закріпити вікна (потрібно перезапустити)}
 menuText Q OptionsWindowsSaveLayout "Зберегти макет" 0 {Зберегти макет}
 menuText Q OptionsWindowsRestoreLayout "Відновити макет" 0 {Відновити макет}
+# ====== TODO To be translated ======
+menuText Q OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText Q OptionsLayoutDefault "1 (за замовчуванням)" 0
 menuText Q OptionsWindowsShowGameInfo "Показати інформацію про гру" 0 {Показати інформацію про гру}
 menuText Q OptionsWindowsAutoLoadLayout "Автоматичне завантаження першого макета" 0 {Автоматичне завантаження першого макета під час запуску}
@@ -1694,6 +1696,7 @@ translate Q DBSelectSet {Переглянути}
 translate Q DBSelectSetUse {Пошук у цьому перегляді}
 translate Q DBSelectSetClose {Закрити вид}
 translate Q MergedListTitle {Об’єднаний список ігор}
+# ====== TODO To be translated ======
 translate Q MergedViewTitle {View %s}
 translate Q MergedPrev {Попередня сторінка}
 translate Q MergedNext {Наступна сторінка}
@@ -1724,6 +1727,8 @@ translate Q SearchResultGone {Партія, з якої отримано цей 
 translate Q FilterAnd {І (обмежити фільтр)}
 translate Q FilterOr {АБО (Додати до фільтра)}
 translate Q FilterIgnore {IGNORE (Скинути фільтр)}
+# ====== TODO To be translated ======
+translate Q FilterInvert {Invert}
 translate Q SearchType {Тип пошуку:}
 translate Q SearchBoardExact {Точна позиція (усі фігури на однакових квадратах)}
 translate Q SearchBoardPawns {Пішаки (однаковий матеріал, усі пішаки на однакових полях)}
@@ -2644,6 +2649,74 @@ translate Q CQLUnreadableGames {не вдалося прочитати %d пар
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate Q NagLimitReached {This move already carries the maximum number of annotation symbols}
+# ====== TODO To be translated ======
+translate Q StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate Q StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate Q StackChain {Chain}
+# ====== TODO To be translated ======
+translate Q StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate Q StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate Q StackStep {Step}
+# ====== TODO To be translated ======
+translate Q StackOperator {Operator}
+# ====== TODO To be translated ======
+translate Q StackGroup {Group}
+# ====== TODO To be translated ======
+translate Q StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate Q StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate Q StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate Q StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate Q StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate Q StackInvert {Invert}
+# ====== TODO To be translated ======
+translate Q StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate Q StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate Q StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate Q StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate Q StackRemove {Remove}
+# ====== TODO To be translated ======
+translate Q StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate Q StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate Q StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate Q StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate Q StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate Q StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate Q StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate Q StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate Q StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate Q StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate Q StackHeader {Header search}
+# ====== TODO To be translated ======
+translate Q StackPosition {Position}
+# ====== TODO To be translated ======
+translate Q StackCQL {CQL}
+# ====== TODO To be translated ======
+translate Q StackTags {Tags}
+# ====== TODO To be translated ======
+translate Q MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl
 

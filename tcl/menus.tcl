@@ -360,6 +360,7 @@ $m add checkbutton -label FullScreen -variable optionFullScreen \
 $m add checkbutton -label OptionsWindowsDock -variable windowsDock
 $m add cascade -label OptionsWindowsSaveLayout -menu $m.savelayout
 $m add cascade -label OptionsWindowsRestoreLayout -menu $m.restorelayout
+$m add command -label OptionsResetGeometry -command ::win::resetAllGeometry
 $m add separator
 $m add command -label OptionsSave -command options.write
 $m add checkbutton -label OptionsAutoSave -variable optionsAutoSave \

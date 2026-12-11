@@ -375,6 +375,7 @@ menuText E OptionsResources "Resources..." 0 {Choose resource files and folders}
 menuText E OptionsWindowsDock "Dock windows" 0 {Dock windows (needs restart)}
 menuText E OptionsWindowsSaveLayout "Save layout" 0 {Save layout}
 menuText E OptionsWindowsRestoreLayout "Restore layout" 0 {Restore layout}
+menuText E OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText E OptionsLayoutDefault "1 (default)" 0
 menuText E OptionsWindowsShowGameInfo "Show game info" 0 {Show game info}
 menuText E OptionsWindowsAutoLoadLayout "Auto load first layout" 0 {Auto load first layout at startup}
@@ -1769,6 +1770,7 @@ translate E SearchResultGone {The game this result came from is no longer in tha
 translate E FilterAnd {AND (Restrict filter)}
 translate E FilterOr {OR (Add to filter)}
 translate E FilterIgnore {IGNORE (Reset filter)}
+translate E FilterInvert {Invert}
 translate E SearchType {Search type:}
 translate E SearchBoardExact {Exact position (all pieces on same squares)}
 translate E SearchBoardPawns {Pawns (same material, all pawns on same squares)}
@@ -2697,5 +2699,40 @@ translate E CQLUnreadableGames {%d game(s) could not be read}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate E NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate E StackTitle {Edit stack}
+translate E StackEdit {Edit stack}
+translate E StackChain {Chain}
+translate E StackWholeChain {Applied to the whole chain}
+translate E StackEvaluates {Evaluates as}
+translate E StackStep {Step}
+translate E StackOperator {Operator}
+translate E StackGroup {Group}
+translate E StackUngroup {Ungroup}
+translate E StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+translate E StackMatchInverted {Match inverted}
+translate E StackNegate {Negate stack}
+translate E StackApply {Apply and re-run}
+translate E StackInvert {Invert}
+translate E StackInvertHint {complement of the result above}
+translate E StackRemoved {%s games removed}
+translate E StackRemovedOne {1 game removed}
+translate E StackRemove {Remove}
+translate E StackNone {Nothing is applied to the whole chain.}
+translate E StackNothing {Nothing to re-run.}
+translate E StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate E StackRerun {Re-runs %s of %s steps in %s databases.}
+translate E StackReplaying {Re-applying the stack}
+translate E StackReplayingBase {Re-applying the stack to %s}
+translate E StackReapplying {Re-applying step %s of %s: %s}
+translate E StackEarlier {… %s earlier}
+translate E StackInvertLine {invert that whole result}
+translate E StackRemoveLine {then remove %s games}
+translate E StackRemoveLineOne {then remove 1 game}
+translate E StackHeader {Header search}
+translate E StackPosition {Position}
+translate E StackCQL {CQL}
+translate E StackTags {Tags}
+translate E MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl

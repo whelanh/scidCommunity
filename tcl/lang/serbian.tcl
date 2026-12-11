@@ -380,6 +380,8 @@ menuText Y OptionsWindowsSaveLayout "Save layout" 0 {Save layout}
 # ====== TODO To be translated ======
 menuText Y OptionsWindowsRestoreLayout "Restore layout" 0 {Restore layout}
 # ====== TODO To be translated ======
+menuText Y OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+# ====== TODO To be translated ======
 menuText Y OptionsWindowsShowGameInfo "Show game info" 0 {Show game info}
 # ====== TODO To be translated ======
 menuText Y OptionsWindowsAutoLoadLayout "Auto load first layout" 0 {Auto load first layout at startup}
@@ -1345,9 +1347,7 @@ translate Y Book {Book}
 translate Y OtherBookMoves {Opponent's book}
 # ====== TODO To be translated ======
 translate Y OtherBookMovesTooltip {Moves to which the opponent has a reply}
-# ====== TODO To be translated ======
 translate Y Alphabetical {Azbučno}
-# ====== TODO To be translated ======
 translate Y BookCount {Knjige}
 # ====== TODO To be translated ======
 translate Y EngineList {Configure Engines}
@@ -1980,6 +1980,8 @@ translate Y FilterAnd {AND (Restrict filter)}
 translate Y FilterOr {OR (Add to filter)}
 # ====== TODO To be translated ======
 translate Y FilterIgnore {IGNORE (Reset filter)}
+# ====== TODO To be translated ======
+translate Y FilterInvert {Invert}
 # ====== TODO To be translated ======
 translate Y SearchType {Search type:}
 # ====== TODO To be translated ======
@@ -3174,7 +3176,6 @@ translate Y ResetSort {Reset sort}
 translate Y LayoutExists {Layout '%s' already exists.}
 # ====== TODO To be translated ======
 translate Y ConfirmDeleteLayout {Are you sure you want to delete the layout '%s'?}
-# ====== TODO To be translated ======
 translate Y ConfirmStripGames {Ukloniti napomene iz %d izabranih partija?}
 # ====== TODO To be translated ======
 translate Y ConvertNullMove {Convert null moves to comments}
@@ -3437,7 +3438,6 @@ translate Y LSSNoDatabase {No database is currently open. Please open a database
 translate Y LSSGameNumber {LSS}
 # ====== TODO To be translated ======
 translate Y LSSMyTime {My Time}
-# ====== TODO To be translated ======
 translate Y LSSOppTime {Opp Time}
 # ====== TODO To be translated ======
 translate Y LSSDrawOffered {Draw Offered}
@@ -3455,6 +3455,74 @@ translate Y RtfNotScidFile {This file was not exported by scidCommunity with com
 translate Y RtfImportSuccess {Game imported into clipboard database successfully.}
 # ====== TODO To be translated ======
 translate Y RtfImportSuccessMulti {%d games imported into clipboard database successfully.}
+# ====== TODO To be translated ======
+translate Y StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate Y StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate Y StackChain {Chain}
+# ====== TODO To be translated ======
+translate Y StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate Y StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate Y StackStep {Step}
+# ====== TODO To be translated ======
+translate Y StackOperator {Operator}
+# ====== TODO To be translated ======
+translate Y StackGroup {Group}
+# ====== TODO To be translated ======
+translate Y StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate Y StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate Y StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate Y StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate Y StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate Y StackInvert {Invert}
+# ====== TODO To be translated ======
+translate Y StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate Y StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate Y StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate Y StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate Y StackRemove {Remove}
+# ====== TODO To be translated ======
+translate Y StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate Y StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate Y StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate Y StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate Y StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate Y StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate Y StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate Y StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate Y StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate Y StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate Y StackHeader {Header search}
+# ====== TODO To be translated ======
+translate Y StackPosition {Position}
+# ====== TODO To be translated ======
+translate Y StackCQL {CQL}
+# ====== TODO To be translated ======
+translate Y StackTags {Tags}
+# ====== TODO To be translated ======
+translate Y MergedRemoveFromFilter {Remove from filter}
 }
 # end of serbian.tcl
 

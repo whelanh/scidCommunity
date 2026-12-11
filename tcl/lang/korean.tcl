@@ -376,6 +376,8 @@ menuText k OptionsResources "됐습니다..." 0 {파일 및 폴더 선택}
 menuText k OptionsWindowsDock "우창" 0 {Dock Window(다시 시작해야 함)}
 menuText k OptionsWindowsSaveLayout "저장하여" 0 {저장하여}
 menuText k OptionsWindowsRestoreLayout "대체" 0 {대체}
+# ====== TODO To be translated ======
+menuText k OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText k OptionsLayoutDefault "1(기본값)" 0
 menuText k OptionsWindowsShowGameInfo "게임 정보 표시" 0 {게임 정보 표시}
 menuText k OptionsWindowsAutoLoadLayout "첫 번째 페이지 자동 로드" 0 {시작 시 첫 번째 항목 자동 로드}
@@ -1734,6 +1736,7 @@ translate k DBSelectSet {보다}
 translate k DBSelectSetUse {이 보기 검색}
 translate k DBSelectSetClose {보기 닫기}
 translate k MergedListTitle {긴장된 게임 목록}
+# ====== TODO To be translated ======
 translate k MergedViewTitle {View %s}
 translate k MergedPrev {이전 페이지}
 translate k MergedNext {다음 페이지}
@@ -1764,6 +1767,8 @@ translate k SearchResultGone {이 결과가 나온 대국은 더 이상 해당 �
 translate k FilterAnd {AND(필터 제한)}
 translate k FilterOr {또는(필터에 추가)}
 translate k FilterIgnore {무시(필터링)}
+# ====== TODO To be translated ======
+translate k FilterInvert {Invert}
 translate k SearchType {검색방법:}
 translate k SearchBoardExact {그렇지 않으면(모든 조각이 같은 자리에 있음)}
 translate k SearchBoardPawns {휴대폰(동일한 재질, 일치하는 모든 휴대폰)}
@@ -2684,6 +2689,74 @@ translate k CQLUnreadableGames {%d개 게임을 읽을 수 없습니다}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate k NagLimitReached {This move already carries the maximum number of annotation symbols}
+# ====== TODO To be translated ======
+translate k StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate k StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate k StackChain {Chain}
+# ====== TODO To be translated ======
+translate k StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate k StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate k StackStep {Step}
+# ====== TODO To be translated ======
+translate k StackOperator {Operator}
+# ====== TODO To be translated ======
+translate k StackGroup {Group}
+# ====== TODO To be translated ======
+translate k StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate k StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate k StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate k StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate k StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate k StackInvert {Invert}
+# ====== TODO To be translated ======
+translate k StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate k StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate k StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate k StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate k StackRemove {Remove}
+# ====== TODO To be translated ======
+translate k StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate k StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate k StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate k StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate k StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate k StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate k StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate k StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate k StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate k StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate k StackHeader {Header search}
+# ====== TODO To be translated ======
+translate k StackPosition {Position}
+# ====== TODO To be translated ======
+translate k StackCQL {CQL}
+# ====== TODO To be translated ======
+translate k StackTags {Tags}
+# ====== TODO To be translated ======
+translate k MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl
 

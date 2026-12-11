@@ -50,10 +50,12 @@ proc ::search::cql {{ref_base ""} {ref_filter "dbfilter"}} {
 	# an empty query even if the last window was closed with a query in it.
 	::search::cqlKitReset
 
-	# The shared frame's Invert would have to negate a CQL match, which the
-	# engine cannot do (it only ever adds the games a query matches), and its
-	# "Search (new filter)" means the same search into a new game list.
-	grid remove $w.buttons.invert
+	# The operator frame's ¬ Invert toggle would have to negate a CQL match,
+	# which the engine cannot do (it only ever adds the games a query matches);
+	# a query that wants the complement says so in CQL itself. Its
+	# "Search (New View)" means the same search into a game list of its own.
+	grid remove $w.filterOp.sep
+	grid remove $w.filterOp.invert
 	$w.buttons.search configure -command [list ::search::cqlRun_ $w 0]
 	$w.buttons.search_new configure -command [list ::search::cqlRun_ $w 1]
 
