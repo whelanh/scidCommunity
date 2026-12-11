@@ -503,14 +503,23 @@ proc ::appupdate::_downloadDone {dest} {
 proc ::appupdate::launchAndExit {installer} {
     set helper [file join [::appupdate::tempDir] "scidCommunity-update-[pid].cmd"]
     set pid [pid]
+    # The installer path reaches the helper through the environment, not as text
+    # in the script: Tcl writes the .cmd in the ANSI code page but cmd.exe reads
+    # it in the OEM one, so a non-ASCII %TEMP% (an accented user name) came out
+    # mangled and the installer never started. The child inherits the variable
+    # as UTF-16, and cmd.exe does not expand "%" again inside its value.
+    set ::env(SCID_UPDATE_INSTALLER) $installer
     if {[catch {
         set fh [open $helper w]
         puts $fh "@echo off"
+        # Delayed expansion can be switched on in the registry; it would eat
+        # a "!" in the path.
+        puts $fh "setlocal DisableDelayedExpansion"
         puts $fh ":wait"
         puts $fh "ping -n 2 127.0.0.1 >nul"
         puts $fh "tasklist /fi \"PID eq $pid\" /nh 2>nul | findstr /b \"scidCommunity.exe\" >nul"
         puts $fh "if not errorlevel 1 goto wait"
-        puts $fh "start \"\" \"[string map {\" \"} $installer]\""
+        puts $fh "start \"\" \"%SCID_UPDATE_INSTALLER%\""
         # (goto) with stderr dropped aborts the batch before del runs, so cmd.exe
         # never goes back to read a file that no longer exists (a plain trailing
         # del prints "The batch file cannot be found." and can leave a prompt open).
@@ -528,6 +537,9 @@ proc ::appupdate::launchAndExit {installer} {
         # directly (may fail if the running exe is still locked).
         catch { exec cmd.exe /c start "" $installer & }
     }
+    # The helper got its copy of the environment when it was created; keep the
+    # variable away from engines started later if the user cancels the exit.
+    unset -nocomplain ::env(SCID_UPDATE_INSTALLER)
     # Exit cleanly: prompts about unsaved games, saves options, then quits.
     ::file::Exit
 }
