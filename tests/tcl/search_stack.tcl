@@ -779,14 +779,34 @@ check "and so are the sources" [::searchsets::Sources $sw] $beforeSources
 check "the view still holds what it held" [countOf $sw] 1
 ::searchsets::Close $sw
 
+puts "\n== a database held in memory is named by a token, not by its slot =="
+# A memory database has no file to be named by, and its slot is handed on the moment
+# it closes: the key is a token that follows the database, so two views holding it
+# agree and a database opened into the slot later does not inherit the removal.
+set same [::stack::DbKey $db]
+check "a database's key is the same every time it is asked for" \
+    [::stack::DbKey $db] $same
+rename ::dbselect::PathOf ::dbselect::PathOf_real
+proc ::dbselect::PathOf {base} { return "<memory:$base>" }
+set tokMem [::stack::DbKey 9]
+check "a memory database is keyed by a token, not by its slot" \
+    [expr {$tokMem ne "<memory:9>" && [string match "<memory-db:*>" $tokMem]}] 1
+check "and two views asking for it get the same token" [::stack::DbKey 9] $tokMem
+::stack::BaseClosed 9
+set fresh [::stack::DbKey 9]
+check "and a database opened into that slot later gets a new one" \
+    [expr {$fresh ne $tokMem}] 1
+rename ::dbselect::PathOf {}
+rename ::dbselect::PathOf_real ::dbselect::PathOf
+
 puts "\n== a removal names its database as well as its games =="
 # A slot is reused the moment a database closes. A removal that names only the
 # slot can take games out of whichever database is opened there next.
 set rPath ""
-catch { set rPath [::dbselect::PathOf $db] }
+catch { set rPath [::stack::DbKey $db] }
 set rStep [::stack::RemoveStep [list [list $db 3]]]
 check "the removal names one game" [llength [::stack::RemovedGames $rStep]] 1
-check "and the database it is in, by path" \
+check "and the database it is in, by its own key" \
     [lindex [lindex [::stack::RemovedGames $rStep] 0] 0] $rPath
 check "not by the slot it was open in" \
     [expr {[lindex [lindex [::stack::RemovedGames $rStep] 0] 0] ne "$db"}] 1

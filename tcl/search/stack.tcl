@@ -96,6 +96,14 @@ proc ::stack::RemoveStep {games} {
     return [::stack::Step "and" [list "and" [list remove $out] {} 0 {}] 0]
 }
 
+# ::stack::BaseClosed base
+#   A memory database closed, so the token that named it in a removal goes: the slot
+#   is free, and a database opened into it later is a different database.
+proc ::stack::BaseClosed {base} {
+    catch { unset ::stack::token_($base) }
+    return
+}
+
 # ::stack::DbKey base
 #   What a removal names a database by. A slot is reused the moment a database
 #   closes, so a removal that named the slot would take games out of whichever
@@ -110,6 +118,18 @@ proc ::stack::DbKey {base} {
     # one thing a removal must never match on: a slot is handed to another database
     # the moment this one closes.
     if {$path eq ""} { return "" }
+    # A database held in memory has no name of its own: the tag PathOf makes is its
+    # slot. The key is a token made the first time the database is named and dropped
+    # when it closes, so every view holding the same database shares it and no
+    # database opened into that slot later inherits a removal meant for this one.
+    if {[string match "<memory:*>" $path]} {
+        if {![info exists ::stack::token_($base)]} {
+            incr ::stack::nextToken_
+            set ::stack::token_($base) \
+                [format "<memory-db:%s>" $::stack::nextToken_]
+        }
+        return $::stack::token_($base)
+    }
     # The selector's own rule: case is folded where the file system folds it, and
     # `Games.si5` and `games.si5` stay two databases where it does not.
     if {[llength [info commands ::dbselect::CanonKey]]} {

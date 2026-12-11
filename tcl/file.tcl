@@ -358,6 +358,8 @@ proc ::file::Close {{base -1}} {
     # The close happened, so this handle is now free for the next database
     # opened: a set that holds it can no longer name its own filters.
     catch { ::searchsets::BaseClosed $base }
+    # The token a memory database was keyed by in a removal goes with it.
+    catch { ::stack::BaseClosed $base }
   }
 
   if {$confirm == 2} { ::notify::DatabaseModified $::clipbase_db }
