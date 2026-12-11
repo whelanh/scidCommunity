@@ -94,6 +94,11 @@ puts "extraction"
 check "seedChart is lifted" [lift "proc ::enginewin::seedChart {id} {" ::enginewin::seedChart]
 check "seedLabel is lifted" [lift "proc ::enginewin::seedLabel {ply score} {" ::enginewin::seedLabel]
 check "analyzeMainLine is lifted" [lift "proc ::enginewin::analyzeMainLine {id} {" ::enginewin::analyzeMainLine]
+check "isEboard is lifted" [lift "proc ::enginewin::isEboard {id} {" ::enginewin::isEboard]
+# analyzeMainLine asks whether the window drives an e-board; none here does
+# (tests/tcl/eboard_driver.tcl covers the one that does).
+namespace eval ::engine {}
+proc ::engine::state {id field {default ""}} { return $default }
 check "updateChart is lifted" \
     [lift "proc ::enginewin::updateChart {id {msgData \"\"}} {" ::enginewin::updateChart]
 

@@ -137,6 +137,11 @@ check "isEboard is lifted" [lift "proc ::enginewin::isEboard \{id\} \{"]
 check "eboardMove is lifted" [lift "proc ::enginewin::eboardMove \{id move position onScreen\} \{"]
 check "eboardNav is lifted" [lift "proc ::enginewin::eboardNav \{id cmd count\} \{"]
 check "playSearchLimits is lifted" [lift "proc ::enginewin::playSearchLimits \{id\} \{"]
+check "analyzeMainLine is lifted" [lift "proc ::enginewin::analyzeMainLine \{id\} \{"]
+check "playToggle is lifted" [lift "proc ::enginewin::playToggle \{id\} \{"]
+
+# Window 1 is an e-board connection, as ::uci::parseline would have marked it.
+set ::engconn(state_1) {eboard 1}
 
 # Stubs: the game is a position string; a move added appends to it.
 set ::following 1
@@ -215,6 +220,44 @@ fresh
 set ::pos "position startpos moves e2e4"
 ::enginewin::eboardNav 1 start 1
 checkEq "move start goes to the start" $::log {start}
+
+fresh
+set ::pos "position startpos moves e2e4"
+set ::enginewin::pgnviewer(1) 2
+::enginewin::eboardNav 1 back 1
+::enginewin::eboardNav 1 start 1
+checkEq "a PGN viewer's pane does not move the main game" $::log {}
+unset ::enginewin::pgnviewer(1)
+
+puts "\nAutoscan and Play from here"
+# Autoscan is on by default ({{movetime 50}}): for an engine it searches the
+# main line's unevaluated positions. For an e-board each would be a position
+# shown on the board with a 50 ms limit.
+set ::sentGo {}
+proc ::engine::send {id msg {data ""}} { lappend ::sentGo [list $id $msg $data] }
+proc ::enginewin::stateLocked {id} { return 0 }
+set ::enginewin_autorun(1) {{movetime 50}}
+set ::enginewin_autorun(9) {{movetime 50}}
+set ::engconn(state_9) {}
+foreach id {1 9} {
+    set ::enginewin::m_(mainLine,$id) {{position startpos} {position startpos moves e2e4}}
+    set ::enginewin::pv_(depths,$id) [dict create]
+    set ::enginewin::pv_(seeded,$id) [dict create]
+    set ::enginewin::pv_(postponed,$id) ""
+}
+checkEq "Autoscan does not walk an e-board through the game" [::enginewin::analyzeMainLine 1] 0
+checkEq "and sends it nothing" $::sentGo {}
+checkEq "an engine still scans" [::enginewin::analyzeMainLine 9] 1
+checkEq "with its time limit" [lindex $::sentGo 0 2 1] {{movetime 50}}
+
+set ::dialogAsked 0
+proc ::enginewin::playDialog {id} { incr ::dialogAsked; return 0 }
+proc ::enginewin::playBusy {id} { return 0 }
+set ::following 0
+::enginewin::playToggle 1
+checkEq "Play from here is not offered on an e-board" $::dialogAsked 0
+::enginewin::playToggle 9
+checkEq "but is on an engine" $::dialogAsked 1
 
 puts "\nwhich windows drive a board"
 set ::engconn(state_7) {eboard 1}

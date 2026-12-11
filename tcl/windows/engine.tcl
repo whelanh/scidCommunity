@@ -246,6 +246,10 @@ proc ::enginewin::playToggle {id} {
     if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
         return
     }
+    # An e-board's "engine" is the player at the board: there is no engine
+    # to play the other side, and its answer is a move made by hand, not one
+    # a time limit could cut short.
+    if {[::enginewin::isEboard $id]} { return }
     # The mode is offered only while the engine is stopped: starting it here
     # would take the engine away from an analysis the reader is watching.
     if {[::enginewin::stateFollow $id] || [::enginewin::stateLocked $id]} {
@@ -3391,7 +3395,8 @@ proc ::enginewin::eboardMove {id move position onScreen} {
 
 # The driver's navigation commands: "move start" and "move back N".
 proc ::enginewin::eboardNav {id cmd count} {
-    if {![::engine::connected $id] || ![::enginewin::stateFollow $id]} { return }
+    if {![::engine::connected $id] || ![::enginewin::stateFollow $id]
+        || ![::enginewin::isEboard $id]} { return }
     set before [sc_game UCI_currentPos]
     switch -- $cmd {
         start { ::move::Start }
@@ -3502,7 +3507,10 @@ proc ::enginewin::sendPosition {id position plyInMainLine} {
 # Returns 0 if all positions have been evaluated, otherwise, returns 1 and
 # starts analyzing the last unevaluated position.
 proc ::enginewin::analyzeMainLine {id} {
+    # An e-board shows the position it is sent: Autoscan would walk the board
+    # through every earlier position of the game, each with a time limit.
     if {[lindex $::enginewin_autorun($id) 0] eq ""
+        || [::enginewin::isEboard $id]
         || [::enginewin::stateLocked $id]} { return 0 }
 
     upvar ::enginewin::pv_(depths,$id) depths
