@@ -9,17 +9,17 @@ Annotation cue sounds (cue_*.wav)
 
 Played when stepping onto a move that carries an annotation symbol or a
 comment (Options > Sounds > "Sound cues for annotations and comments").
-The six move-quality cues are mirrored pairs from the "Pizzicato jingles"
-folder of Kenney's "Music Jingles" pack: a good mark rises, the matching bad
-mark falls the same way. The comment cue is a glass "ding" from Kenney's
-"Interface Sounds" pack.
+The six move-quality cues are mirrored pairs from Kenney's "Music Jingles"
+pack - pizzicato strings for !!, ??, ! and ?, saxophone for !? and ?! - so a
+good mark rises and the matching bad mark falls the same way. The comment
+cue is a glass "ding" from Kenney's "Interface Sounds" pack.
 
     jingles_PIZZI02  -> cue_brilliant.wav    !!
     jingles_PIZZI01  -> cue_blunder.wav      ??
     jingles_PIZZI04  -> cue_good.wav         !
     jingles_PIZZI05  -> cue_mistake.wav      ?
-    jingles_PIZZI08  -> cue_interesting.wav  !?
-    jingles_PIZZI09  -> cue_dubious.wav      ?!
+    jingles_SAX15    -> cue_interesting.wav  !?
+    jingles_SAX09    -> cue_dubious.wav      ?!
     glass_001        -> cue_comment.wav      a move with a comment
 
 Converted from the original .ogg files to mono PCM .wav (22050 Hz) and

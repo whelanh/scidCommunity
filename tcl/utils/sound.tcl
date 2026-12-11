@@ -305,13 +305,18 @@ proc ::utils::sound::CuesFor {nags comment} {
 # ::utils::sound::AnnounceForwardFrom
 #   A step forward onto @p move, whose annotations are @p nags and @p comment:
 #   the move's own sound if it is announced, then its cues.
-proc ::utils::sound::AnnounceForwardFrom {move nags comment} {
+#   @p announce says whether the move itself is announced; "" means as the
+#   forward-step options say.
+proc ::utils::sound::AnnounceForwardFrom {move nags comment {announce ""}} {
   if {! $::utils::sound::hasSound} { return }
   set cues {}
   if {$::utils::sound::annotationCues} {
     set cues [CuesFor $nags $comment]
   }
-  if {$::utils::sound::announceForward || $::utils::sound::moveSoundOnly} {
+  if {$announce eq ""} {
+    set announce [expr {$::utils::sound::announceForward || $::utils::sound::moveSoundOnly}]
+  }
+  if {$announce} {
     AnnounceMove $move
   } elseif {[llength $cues]} {
     # Stepping on before the last cue ended: this move's cues replace it.
@@ -325,7 +330,7 @@ proc ::utils::sound::AnnounceForwardFrom {move nags comment} {
 # ::utils::sound::AnnounceForward
 #   A step forward in the main game: the annotations are those of the move
 #   just made, the one the position now follows.
-proc ::utils::sound::AnnounceForward {move} {
+proc ::utils::sound::AnnounceForward {move {announce ""}} {
   if {! $::utils::sound::hasSound} { return }
   set nags {}
   set comment ""
@@ -333,7 +338,19 @@ proc ::utils::sound::AnnounceForward {move} {
     catch { set nags [sc_pos getNags] }
     catch { set comment [sc_pos getComment] }
   }
-  AnnounceForwardFrom $move $nags $comment
+  AnnounceForwardFrom $move $nags $comment $announce
+}
+
+# ::utils::sound::AnnounceFollowed
+#   A move played (with the mouse, or on an e-board) that was already the
+#   game's next move. Stepping onto it was a forward step, and announced as
+#   one; it is announced again, as a new move with its cues, only when new
+#   moves are announced and forward steps are not.
+proc ::utils::sound::AnnounceFollowed {move} {
+  if {$::utils::sound::announceNew && ! $::utils::sound::announceForward
+      && ! $::utils::sound::moveSoundOnly} {
+    after idle [list ::utils::sound::AnnounceForward $move 1]
+  }
 }
 
 proc ::utils::sound::AnnounceBack {} {

@@ -6175,14 +6175,21 @@ set helpText(Sounds) {<h1>Sounds</h1>
   annotation symbol, after the move's own sound:
   </p>
   <ul>
-  <li><b>!!</b> and <b>??</b>: a long rising and a long falling phrase</li>
-  <li><b>!</b> and <b>?</b>: a short rising and a short falling phrase</li>
-  <li><b>!?</b> and <b>?!</b>: a gentle rise and a gentle fall</li>
+  <li><b>!!</b> and <b>??</b>: a long rising and a long falling phrase (strings)</li>
+  <li><b>!</b> and <b>?</b>: a short rising and a short falling phrase (strings)</li>
+  <li><b>!?</b> and <b>?!</b>: a gentle rise and a gentle fall (saxophone)</li>
   </ul>
   <p>
   A good mark rises and the matching bad one falls the same way. A move with a
   comment then plays a glass "ding". A comment that holds only data such as a
   clock time or an engine evaluation plays nothing.
+  </p>
+  <p>
+  The cues work with the other options. When a move is announced (a move
+  sound, or the move spoken), the cues play after it; when nothing is
+  announced, only the cues play. Spoken announcements are long, so for
+  replaying a game at the board's pace, <term>Move sound only</term> or no
+  announcement at all keeps the cues close to the move.
   </p>
   <p>
   The cues are sounds rather than words, so they mean the same in every
