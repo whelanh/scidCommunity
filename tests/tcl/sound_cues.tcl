@@ -121,8 +121,8 @@ set ::played {}
 checkEq "with cues off the game is not read" $::read 0
 
 puts "\na played move that follows the game (mouse or e-board)"
-# ::move::EnterVar has already announced the step forward; AnnounceFollowed
-# decides whether the move is said again, as a new move, with its cues.
+# addMoveUCI marks the follow as a played move; ::move::EnterVar's step
+# forward then announces it once, with its cues after it.
 proc sc_pos {sub} {
     switch -- $sub {
         getNags    { return {!!} }
@@ -135,17 +135,22 @@ proc followed {new fwd mso} {
     set ::utils::sound::announceForward $fwd
     set ::utils::sound::moveSoundOnly $mso
     set ::played {}
+    set ::utils::sound::playedMove 1            ;# what addMoveUCI does
     ::utils::sound::AnnounceForward Bxc6        ;# what EnterVar does
-    ::utils::sound::AnnounceFollowed Bxc6
-    update                                      ;# AnnounceFollowed waits for idle
+    set ::utils::sound::playedMove 0
+    update
     return $::played
 }
 checkEq "nothing announced: the cue alone" [followed 0 0 0] {CANCEL sound_cue_brilliant}
 checkEq "move sounds: the move once, then the cue (not the move twice)" \
     [followed 0 0 1] {{move Bxc6} sound_cue_brilliant}
 checkEq "forward steps announced: the same" [followed 1 1 0] {{move Bxc6} sound_cue_brilliant}
-checkEq "only new moves announced: the move is still said, and the cue comes after it" \
-    [followed 1 0 0] {CANCEL sound_cue_brilliant {move Bxc6} sound_cue_brilliant}
+checkEq "only new moves announced: the move is still said, and the cue once, after it" \
+    [followed 1 0 0] {{move Bxc6} sound_cue_brilliant}
+set ::played {}
+::utils::sound::AnnounceForward Bxc6
+checkEq "a plain step forward still follows the forward option" $::played \
+    {CANCEL sound_cue_brilliant}
 set ::utils::sound::announceNew 0
 set ::utils::sound::announceForward 0
 set ::utils::sound::moveSoundOnly 0

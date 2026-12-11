@@ -36,6 +36,9 @@ set ::utils::sound::themeSoundNames [list \
 # so a reader replaying a game - on an e-board, say - knows when to look at the
 # screen. Sounds rather than words: a cue means the same in every language.
 if {![info exists ::utils::sound::annotationCues]} { set ::utils::sound::annotationCues 0 }
+# playedMove: set while a move the reader played (with the mouse, or on an
+# e-board) is being followed in the game; see AnnounceForward.
+set ::utils::sound::playedMove 0
 
 # The cue of each move-quality NAG, by code (1 !, 2 ?, 3 !!, 4 ??, 5 !?, 6 ?!).
 array set ::utils::sound::nagCue {
@@ -330,8 +333,15 @@ proc ::utils::sound::AnnounceForwardFrom {move nags comment {announce ""}} {
 # ::utils::sound::AnnounceForward
 #   A step forward in the main game: the annotations are those of the move
 #   just made, the one the position now follows.
+#   A move the reader played that was already the game's next move is a step
+#   forward too, but it is also a new move on the board: it is said if either
+#   kind of move is announced. It is announced here, once, so its cues follow
+#   it; a second announcement would cut them off, or play them twice.
 proc ::utils::sound::AnnounceForward {move {announce ""}} {
   if {! $::utils::sound::hasSound} { return }
+  if {$announce eq "" && $::utils::sound::playedMove && $::utils::sound::announceNew} {
+    set announce 1
+  }
   set nags {}
   set comment ""
   if {$::utils::sound::annotationCues} {
@@ -339,18 +349,6 @@ proc ::utils::sound::AnnounceForward {move {announce ""}} {
     catch { set comment [sc_pos getComment] }
   }
   AnnounceForwardFrom $move $nags $comment $announce
-}
-
-# ::utils::sound::AnnounceFollowed
-#   A move played (with the mouse, or on an e-board) that was already the
-#   game's next move. Stepping onto it was a forward step, and announced as
-#   one; it is announced again, as a new move with its cues, only when new
-#   moves are announced and forward steps are not.
-proc ::utils::sound::AnnounceFollowed {move} {
-  if {$::utils::sound::announceNew && ! $::utils::sound::announceForward
-      && ! $::utils::sound::moveSoundOnly} {
-    after idle [list ::utils::sound::AnnounceForward $move 1]
-  }
 }
 
 proc ::utils::sound::AnnounceBack {} {
