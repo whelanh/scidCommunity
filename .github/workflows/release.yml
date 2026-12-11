@@ -138,7 +138,7 @@ jobs:
           networks=$(grep -Eo "nn-[a-z0-9]+.nnue" stockfish/src/evaluate.h)
           for nnue in $networks; do
             echo "Downloading $nnue"
-            curl -o install/bin/$nnue https://data.stockfishchess.org/nn/$nnue
+            curl -f -o install/bin/$nnue https://data.stockfishchess.org/nn/$nnue
           done
 
       - name: Bundle standalone curl for Windows
