@@ -231,8 +231,8 @@ jobs:
       #   install a truncated file, and cancel must kill the child, not wait on it.
       #
       # tests/tcl/twic_download.tcl
-      #   A TWIC download that gets an HTTP error fails with curl's message and
-      #   leaves no twic.zip behind: curl runs with -f, so the error page is not saved.
+      #   A TWIC download that gets an HTTP error fails with curl's message
+      #   (-f -S), so the error page is never saved or extracted as an archive.
       #
       # tests/tcl/tree_cancel_training.tcl
       #   Cancelling a Tree refresh clears a pending training move on the
