@@ -1883,7 +1883,7 @@ translate C TreeFindAnyAnn {jakákoliv anotace}
 translate C TreeFindStalePos {Aktuální pozice již neodpovídá pozici anotovaného stromu.\nVraťte se na ni a zkuste to znovu.}
 # ====== TODO To be translated ======
 translate C TreeTitleRow \
-  {Pohyb ECO Frekvenční skóre AvElo Perf avLen AvYear %Remíza %Win}
+{Tah                           ECO       Frekvence    Skre  PrElo Perf avLen  PrRok %remz   %Vyhrt}
 # ====== TODO To be translated ======
 translate C TreeTotal {CELKOVÝ}
 # ====== TODO To be translated ======
