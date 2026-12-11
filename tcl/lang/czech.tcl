@@ -353,11 +353,8 @@ menuText C ToolsDownloadTWIC "Stáhněte si hry TWIC" 0 {Stáhněte si nejnověj
 # ====== TODO To be translated ======
 menuText C ToolsConnectHardware "Připojit hardware" 8 {Připojte externí hardware}
 # ====== TODO To be translated ======
-menuText C ToolsConnectHardwareConfigure "Konfigurovat..." 0 {Nakonfigurujte externí hardware a připojení}
 # ====== TODO To be translated ======
-menuText C ToolsConnectHardwareNovagCitrineConnect "Připojte Novag Citrine" 8 {Propojte Novag Citrine se Scid}
 # ====== TODO To be translated ======
-menuText C ToolsConnectHardwareInputEngineConnect "Připojte vstupní motor" 8 {Připojte vstupní motor (např. desku DGT) s Scid}
 # ====== TODO To be translated ======
 menuText C ToolsPInfo "Informace o hráči"  0 \
   {Otevřete/aktualizujte okno Informace o přehrávači}
@@ -1886,7 +1883,7 @@ translate C TreeFindAnyAnn {jakákoliv anotace}
 translate C TreeFindStalePos {Aktuální pozice již neodpovídá pozici anotovaného stromu.\nVraťte se na ni a zkuste to znovu.}
 # ====== TODO To be translated ======
 translate C TreeTitleRow \
-  {Pohyb ECO Frekvenční skóre AvElo Perf avLen AvYear %Remíza %Win}
+{Tah                           ECO       Frekvence    Skre  PrElo Perf avLen  PrRok %remz   %Vyhrt}
 # ====== TODO To be translated ======
 translate C TreeTotal {CELKOVÝ}
 # ====== TODO To be translated ======
@@ -4270,35 +4267,21 @@ translate C CCDlgPassword   {Heslo:}
 # ====== TODO To be translated ======
 translate C CCDlgShowPassword {Zobrazit heslo}
 # ====== TODO To be translated ======
-translate C ExtHWConfigConnection {Nakonfigurujte externí hardware}
 # ====== TODO To be translated ======
-translate C ExtHWPort {Přístav}
 # ====== TODO To be translated ======
-translate C ExtHWEngineCmd {Příkaz motoru}
 # ====== TODO To be translated ======
-translate C ExtHWEngineParam {Parametr motoru}
 # ====== TODO To be translated ======
-translate C ExtHWShowButton {Zobrazit tlačítko}
 # ====== TODO To be translated ======
-translate C ExtHWHardware {Železářské zboží}
 # ====== TODO To be translated ======
-translate C ExtHWNovag {Novag Citrine}
 # ====== TODO To be translated ======
-translate C ExtHWInputEngine {Vstupní motor}
 # ====== TODO To be translated ======
-translate C ExtHWNoBoard {Žádná deska}
 # ====== TODO To be translated ======
-translate C NovagReferee {Rozhodčí}
 # ====== TODO To be translated ======
-translate C IEConsole {Vstupní konzola motoru}
 # ====== TODO To be translated ======
-translate C IESending {Tahy odeslané pro}
 # ====== TODO To be translated ======
-translate C IESynchronise {Synchronizovat}
 # ====== TODO To be translated ======
 translate C IERotate  {Střídat}
 # ====== TODO To be translated ======
-translate C IEUnableToStart {Nelze spustit Input Engine:}
 # ====== TODO To be translated ======
 translate C Board {Rada}
 # ====== TODO To be translated ======
@@ -5213,12 +5196,6 @@ proc setLanguage_C {} {
 # menuText E ToolsDownloadTWIC "Download TWIC Games" 0 {Download the latest The Week In Chess (TWIC) games}
 # MISSING TRANSLATION for ToolsConnectHardware:
 # menuText E ToolsConnectHardware "Connect Hardware" 8 {Connect external hardware}
-# MISSING TRANSLATION for ToolsConnectHardwareConfigure:
-# menuText E ToolsConnectHardwareConfigure "Configure..." 0 {Configure external hardware and connection}
-# MISSING TRANSLATION for ToolsConnectHardwareNovagCitrineConnect:
-# menuText E ToolsConnectHardwareNovagCitrineConnect "Connect Novag Citrine" 8 {Connect Novag Citrine with Scid}
-# MISSING TRANSLATION for ToolsConnectHardwareInputEngineConnect:
-# menuText E ToolsConnectHardwareInputEngineConnect "Connect Input Engine" 8 {Connect Input Engine (e.g. DGT board) with Scid}
 
 # MISSING TRANSLATION for ToolsPInfo:
 # menuText E ToolsPInfo "Player Information"  0 \
@@ -9285,38 +9262,10 @@ proc setLanguage_C {} {
 # translate E CCDlgShowPassword {Show password}
 
 # Connect Hardware dialogs
-# MISSING TRANSLATION for ExtHWConfigConnection:
-# translate E ExtHWConfigConnection {Configure external hardware}
-# MISSING TRANSLATION for ExtHWPort:
-# translate E ExtHWPort {Port}
-# MISSING TRANSLATION for ExtHWEngineCmd:
-# translate E ExtHWEngineCmd {Engine command}
-# MISSING TRANSLATION for ExtHWEngineParam:
-# translate E ExtHWEngineParam {Engine parameter}
-# MISSING TRANSLATION for ExtHWShowButton:
-# translate E ExtHWShowButton {Show button}
-# MISSING TRANSLATION for ExtHWHardware:
-# translate E ExtHWHardware {Hardware}
-# MISSING TRANSLATION for ExtHWNovag:
-# translate E ExtHWNovag {Novag Citrine}
-# MISSING TRANSLATION for ExtHWInputEngine:
-# translate E ExtHWInputEngine {Input Engine}
-# MISSING TRANSLATION for ExtHWNoBoard:
-# translate E ExtHWNoBoard {No board}
-# MISSING TRANSLATION for NovagReferee:
-# translate E NovagReferee {Referee}
 
 # Input Engine dialogs
-# MISSING TRANSLATION for IEConsole:
-# translate E IEConsole {Input Engine Console}
-# MISSING TRANSLATION for IESending:
-# translate E IESending {Moves sent for}
-# MISSING TRANSLATION for IESynchronise:
-# translate E IESynchronise {Synchronise}
 # MISSING TRANSLATION for IERotate:
 # translate E IERotate  {Rotate}
-# MISSING TRANSLATION for IEUnableToStart:
-# translate E IEUnableToStart {Unable to start Input Engine:}
 
 # MISSING TRANSLATION for Board:
 # translate E Board {Board}

@@ -258,9 +258,6 @@ menuText A ToolsCtgConvert "CTG を OBR に変換..." 0 {ChessBase CTG ブック
 menuText A ToolsRapidAnnotate "スコアグラフから注釈を付ける" 0 {エンジン スコア グラフの評価と注釈を現在のゲームに書き込みます (Ctrl+Shift+A)}
 menuText A ToolsDownloadTWIC "TWIC ゲームをダウンロード" 0 {最新の The Week In Chess (TWIC) ゲームをダウンロード}
 menuText A ToolsConnectHardware "ハードウェアを接続する" 8 {外部ハードウェアを接続する}
-menuText A ToolsConnectHardwareConfigure "設定..." 0 {外部ハードウェアと接続を構成する}
-menuText A ToolsConnectHardwareNovagCitrineConnect "ノヴァーグ シトリンを接続する" 8 {ノヴァグ シトリンを Scid に接続する}
-menuText A ToolsConnectHardwareInputEngineConnect "入力エンジンの接続" 8 {入力エンジン (DGT ボードなど) を Scid に接続します}
 
 menuText A ToolsPInfo "プレイヤー情報"  0 \
   {プレイヤー情報ウィンドウを開く/更新する}
@@ -2414,23 +2411,9 @@ translate A CCDlgPassword   {パスワード：}
 translate A CCDlgShowPassword {パスワードを表示}
 
 # Connect Hardware dialogs
-translate A ExtHWConfigConnection {外部ハードウェアを構成する}
-translate A ExtHWPort {ポート}
-translate A ExtHWEngineCmd {エンジンコマンド}
-translate A ExtHWEngineParam {エンジンパラメータ}
-translate A ExtHWShowButton {表示ボタン}
-translate A ExtHWHardware {ハードウェア}
-translate A ExtHWNovag {ノヴァーグ シトリン}
-translate A ExtHWInputEngine {入力エンジン}
-translate A ExtHWNoBoard {ボードなし}
-translate A NovagReferee {審判}
 
 # Input Engine dialogs
-translate A IEConsole {入力エンジンコンソール}
-translate A IESending {送信された移動}
-translate A IESynchronise {同期する}
 translate A IERotate  {回転}
-translate A IEUnableToStart {入力エンジンを開始できません:}
 
 translate A Board {ボード}
 translate A showGameInfo {ゲーム情報を表示}

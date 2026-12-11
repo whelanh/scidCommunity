@@ -258,9 +258,6 @@ menuText g ToolsCtgConvert "Преобразувайте CTG в OBR..." 0 {Ко�
 menuText g ToolsRapidAnnotate "Анотирайте от графиката на резултатите" 0 {Напишете оценките и анотациите на графиката на резултатите на двигателя в текущата игра (Ctrl+Shift+A)}
 menuText g ToolsDownloadTWIC "Изтеглете TWIC игри" 0 {Изтеглете най-новите игри The Week In Chess (TWIC).}
 menuText g ToolsConnectHardware "Свързване на хардуер" 8 {Свържете външен хардуер}
-menuText g ToolsConnectHardwareConfigure "Конфигуриране..." 0 {Конфигурирайте външен хардуер и връзка}
-menuText g ToolsConnectHardwareNovagCitrineConnect "Свържете Novag Citrine" 8 {Свържете Novag Citrine със Scid}
-menuText g ToolsConnectHardwareInputEngineConnect "Свържете Input Engine" 8 {Свържете Input Engine (напр. DGT платка) със Scid}
 
 menuText g ToolsPInfo "Информация за играча"  0 \
   {Отворете/актуализирайте прозореца с информация за играча}
@@ -1097,7 +1094,7 @@ translate g TreeFindStalePos {Текущата позиция вече не съ
 # Note: the next message is the tree window title row. After editing it,
 # check the tree window to make sure it lines up with the actual columns.
 translate g TreeTitleRow \
-  {Ход(ове) ECO Честота Резултат AvElo Perf avLen AvYear %Равенства %Победа}
+  {    Ход                       ECO       Честота      Рез.   AvElo Perf avLen AvYear %Равенства %Победа}
 translate g TreeTotal {ОБЩО}
 translate g TreeWindowTitle {Дърво}
 translate g DoYouWantToSaveFirst {Искате ли първо да спестите}
@@ -2414,23 +2411,9 @@ translate g CCDlgPassword   {Парола:}
 translate g CCDlgShowPassword {Покажи парола}
 
 # Connect Hardware dialogs
-translate g ExtHWConfigConnection {Конфигурирайте външен хардуер}
-translate g ExtHWPort {Порт}
-translate g ExtHWEngineCmd {Команда на двигателя}
-translate g ExtHWEngineParam {Параметър на двигателя}
-translate g ExtHWShowButton {Покажи бутон}
-translate g ExtHWHardware {Хардуер}
-translate g ExtHWNovag {Новаг Цитрин}
-translate g ExtHWInputEngine {Входящ двигател}
-translate g ExtHWNoBoard {Без дъска}
-translate g NovagReferee {Рефер}
 
 # Input Engine dialogs
-translate g IEConsole {Входна конзола на двигателя}
-translate g IESending {Изпратени ходове}
-translate g IESynchronise {Синхронизирайте}
 translate g IERotate  {Завъртете}
-translate g IEUnableToStart {Не може да се стартира Input Engine:}
 
 translate g Board {дъска}
 translate g showGameInfo {Показване на информация за играта}

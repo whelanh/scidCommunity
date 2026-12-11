@@ -1616,10 +1616,6 @@ proc addMoveUCI {{moveUCI} {animate "-animate"}} {
         }
     }
 
-    if {$::novag::connected} {
-        ::novag::addMove "$moveUCI"
-    }
-
     set san [sc_game info previous]
     if {!$followed} {
         after idle [list ::utils::sound::AnnounceNewMove $san]

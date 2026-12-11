@@ -840,7 +840,6 @@ proc compactDB {{base -1}} {
   #
   destroy .coachWin
   destroy .tacticsWin
-  destroy .inputengineconsole
 
   progressWindow "scidCommunity" [concat $::tr(CompactDatabase) "..."] $::tr(Cancel)
   set err [catch {sc_base compact $base} result]

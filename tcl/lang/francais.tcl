@@ -231,9 +231,6 @@ menuText F ToolsCtgConvert "Convertir CTG en OBR..." 0 {Convertir un livre Chess
 menuText F ToolsRapidAnnotate "Annoter à partir du graphique de score" 0 {Écrivez les évaluations et les annotations du graphique de score du moteur dans la partie en cours (Ctrl+Maj+A)}
 menuText F ToolsDownloadTWIC "Télécharger les parties TWIC" 0 {Télécharger les dernières parties The Week In Chess (TWIC)}
 menuText F ToolsConnectHardware "Connecter du matériel" 2 {Connecter un échiquier externe}
-menuText F ToolsConnectHardwareConfigure "Configurer..." 0 {Configurer la connexion avec un échiquier externe}
-menuText F ToolsConnectHardwareNovagCitrineConnect "Connecter Novag Citrine" 2 {Connecter Novag Citrine}
-menuText F ToolsConnectHardwareInputEngineConnect "Connecter via Input Engine" 1 {Connecter via le protocole Input Engine (par ex. un échiquier DGT)}
 
 menuText F ToolsPInfo "Information sur les joueurs"  0 \
   {Ouvrir/Mettre à jour la fenêtre d'information sur les joueurs}
@@ -2375,23 +2372,9 @@ translate F CCDlgPassword   {Mot de passe:}
 translate F CCDlgShowPassword {Montrer le mot de passe}
 
 # Connect Hardware dialogs
-translate F ExtHWConfigConnection {Configurer un matériel externe}
-translate F ExtHWPort {Port}
-translate F ExtHWEngineCmd {Commande moteur}
-translate F ExtHWEngineParam {Paramètre moteur}
-translate F ExtHWShowButton {Montrer bouton}
-translate F ExtHWHardware {Matériel}
-translate F ExtHWNovag {Novag Citrine}
-translate F ExtHWInputEngine {Protocole Input Engine}
-translate F ExtHWNoBoard {Pas d'échiquier}
-translate F NovagReferee {Arbitre}
 
 # Input Engine dialogs
-translate F IEConsole {Console Input Engine}
-translate F IESending {Coups envoyés pour}
-translate F IESynchronise {Synchroniser}
 translate F IERotate  {Tourner}
-translate F IEUnableToStart {Impossible de démarrer le protocole Input Engine :}
 
 translate F Board {Échiquier}
 translate F showGameInfo {Montrer le panneau d'info}

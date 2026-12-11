@@ -224,9 +224,6 @@ menuText R ToolsCtgConvert "Конвертировать CTG в OBR..." 0 {Пр�
 menuText R ToolsRapidAnnotate "Аннотация к графику оценок" 0 {Записать оценки и аннотации графика оценки движка в текущую игру (Ctrl+Shift+A).}
 menuText R ToolsDownloadTWIC "Загрузить партии TWIC" 0 {Загрузить последние партии The Week In Chess (TWIC)}
 menuText R ToolsConnectHardware "Подключение к оборудованию" 0 {Подключение к внешнему оборудованию}
-menuText R ToolsConnectHardwareConfigure "Настройка..." 0 {Настройка внешнего оборудования и подключения}
-menuText R ToolsConnectHardwareNovagCitrineConnect "Соединение с компьютером Novag Citrine" 0 {Соединение с компьютером Novag Citrine}
-menuText R ToolsConnectHardwareInputEngineConnect "Соединение с входящим движком" 0 {Соединение Scid с входящим движком (например, доска DGT)}
 
 menuText R ToolsPInfo "Информация об игроке"  1 \
   {Открыть/обновить окно информации об игроке}
@@ -2397,23 +2394,9 @@ translate R CCDlgPassword   {Пароль:}
 translate R CCDlgShowPassword {Показать пароль}
 
 # Connect Hardware dialogs
-translate R ExtHWConfigConnection {Настройка внешнего оборудования}
-translate R ExtHWPort {Порт}
-translate R ExtHWEngineCmd {Команда движка}
-translate R ExtHWEngineParam {Параметры движка}
-translate R ExtHWShowButton {Показ}
-translate R ExtHWHardware {Оборудование}
-translate R ExtHWNovag {Шахматный компьютер Novag Citrine}
-translate R ExtHWInputEngine {Входной движок}
-translate R ExtHWNoBoard {Нет доски}
-translate R NovagReferee {Судья}
 
 # Input Engine dialogs
-translate R IEConsole {Консоль входного движка}
-translate R IESending {Послать ходы в}
-translate R IESynchronise {Синхронизировать}
 translate R IERotate  {Вращать}
-translate R IEUnableToStart {Невозможно запустить входной движок:}
 
 translate R Board {Доска}
 translate R showGameInfo {Показать информацию о партии}

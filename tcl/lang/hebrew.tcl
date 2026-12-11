@@ -218,9 +218,6 @@ menuText V ToolsCtgConvert "המרת CTG ל-OBR..." 0 {המר ספר ChessBase C
 menuText V ToolsRapidAnnotate "הערה מגרף הניקוד" 0 {כתוב את ההערכות וההערות של גרף ניקוד המנוע לתוך המשחק הנוכחי (Ctrl+Shift+A)}
 menuText V ToolsDownloadTWIC "Download TWIC Games" 0 {הורד את המשחקים האחרונים של The Week In Chess (TWIC).}
 menuText V ToolsConnectHardware "חבר חומרה" 8 {חבר חומרה חיצונית}
-menuText V ToolsConnectHardwareConfigure "הגדר..." 0 {הגדר חומרה וחיבור חיצוניים}
-menuText V ToolsConnectHardwareNovagCitrineConnect "חבר את נובאג סיטרין" 8 {חבר את Novag Citrine עם Scid}
-menuText V ToolsConnectHardwareInputEngineConnect "חבר מנוע קלט" 8 {חבר את מנוע קלט (למשל לוח DGT) עם Scid}
 
 menuText V ToolsPInfo "מידע על שחקן"  0 \
   {פתח/עדכן את חלון מידע הנגן}
@@ -2374,23 +2371,9 @@ translate V CCDlgPassword   {סִיסמָה:}
 translate V CCDlgShowPassword {הצג סיסמה}
 
 # Connect Hardware dialogs
-translate V ExtHWConfigConnection {הגדר חומרה חיצונית}
-translate V ExtHWPort {נָמָל}
-translate V ExtHWEngineCmd {פיקוד מנוע}
-translate V ExtHWEngineParam {פרמטר מנוע}
-translate V ExtHWShowButton {כפתור הצג}
-translate V ExtHWHardware {חוּמרָה}
-translate V ExtHWNovag {נובאג סיטרין}
-translate V ExtHWInputEngine {מנוע קלט}
-translate V ExtHWNoBoard {אין לוח}
-translate V NovagReferee {שׁוֹפֵט}
 
 # Input Engine dialogs
-translate V IEConsole {קלט מנוע קונסולת}
-translate V IESending {מהלכים שנשלחו עבור}
-translate V IESynchronise {לְסַנכְרֵן}
 translate V IERotate  {לְסוֹבֵב}
-translate V IEUnableToStart {לא ניתן להפעיל את מנוע הקלט:}
 
 translate V Board {לוּחַ}
 translate V showGameInfo {הצג מידע על המשחק}

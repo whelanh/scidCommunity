@@ -127,6 +127,12 @@ proc ::enginewin::playLimitsFromInput {seconds depth} {
 # toolbar limits are for analysis; a play session uses the two values from its
 # own dialog so a stored depth of 66 does not outlive a requested depth of 1.
 proc ::enginewin::playSearchLimits {id} {
+    # An e-board driver answers when the player moves on the board, however
+    # long that takes: a depth or a time limit is a search the driver does not
+    # run, and a "go movetime" would have it give up waiting for the player.
+    if {[::enginewin::isEboard $id]} {
+        return [list depth "" movetime ""]
+    }
     set depth ""
     set movetime ""
     catch { set depth $::enginewin::depth($id) }
@@ -240,6 +246,10 @@ proc ::enginewin::playToggle {id} {
     if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
         return
     }
+    # An e-board's "engine" is the player at the board: there is no engine
+    # to play the other side, and its answer is a move made by hand, not one
+    # a time limit could cut short.
+    if {[::enginewin::isEboard $id]} { return }
     # The mode is offered only while the engine is stopped: starting it here
     # would take the engine away from an analysis the reader is watching.
     if {[::enginewin::stateFollow $id] || [::enginewin::stateLocked $id]} {
@@ -3295,6 +3305,9 @@ proc ::enginewin::callback {id msg} {
             ::enginewin::updateChart $id $msgData
         }
         "InfoBestMove" {
+            # Whether the answer is for the position on screen; read before the
+            # bookkeeping below sends the next search.
+            set onScreen [expr {$pv_(pos,$id) eq $::enginewin::m_(position,$id)}]
             # The limits this search was started with
             set expectedLimits [::enginelimits::goLimits [::enginewin::playSearchLimits $id]]
             if {$pv_(limits,$id) eq $expectedLimits
@@ -3314,6 +3327,16 @@ proc ::enginewin::callback {id msg} {
                 }
             }
             ::enginewin::playDone $id
+            if {[::enginewin::isEboard $id]} {
+                # The move the player made on the board. Idle, not now: adding
+                # it sends the next position to this engine, from inside the
+                # engine's own reply.
+                after idle [list ::enginewin::eboardMove $id \
+                    [lindex $msgData 0] $::enginewin::m_(position,$id) $onScreen]
+            }
+        }
+        "InfoEboard" {
+            after idle [list ::enginewin::eboardNav $id {*}$msgData]
         }
         "InfoReady" {
             ::enginecfg::autoSaveConfig $id $configFrame true
@@ -3339,6 +3362,48 @@ proc ::enginewin::callback {id msg} {
     # did not ask for is its own to ignore, by position.
     if {[info exists ::enginewin::watch_($id)]} {
         catch { {*}$::enginewin::watch_($id) $id $msgType $msgData }
+    }
+}
+
+# True when the window's engine is an e-board driver (see ::uci::parseline).
+# Only a window that follows the main game drives it: a PGN viewer's engine
+# pane shows another game, and a move on the board is a move in this one.
+proc ::enginewin::isEboard {id} {
+    if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
+        return 0
+    }
+    return [::engine::state $id eboard 0]
+}
+
+# A move made on the e-board, reported by the driver as its bestmove for
+# @p position. It goes in the way a move made with the mouse does (addMoveUCI):
+# the next move of the game is followed rather than added again, so replaying a
+# game on the board walks through it, and a game against an engine or on FICS
+# hears the move as the player's.
+proc ::enginewin::eboardMove {id move position onScreen} {
+    if {![::engine::connected $id] || ![::enginewin::stateFollow $id]} { return }
+    if {$onScreen && $move ni {"" 0000 (none) null}
+        && [sc_game UCI_currentPos] eq $position} {
+        if {[catch {addMoveUCI $move} ok] == 0 && $ok} { return }
+        # The board and the game disagree: the move is not legal here.
+        catch { ::utils::sound::PlaySound sound_alert }
+    }
+    # Nothing was added, so no new position will be sent: the driver has
+    # answered and would wait for nothing. Send the position again.
+    ::enginewin::onPosChanged $id
+}
+
+# The driver's navigation commands: "move start" and "move back N".
+proc ::enginewin::eboardNav {id cmd count} {
+    if {![::engine::connected $id] || ![::enginewin::stateFollow $id]
+        || ![::enginewin::isEboard $id]} { return }
+    set before [sc_game UCI_currentPos]
+    switch -- $cmd {
+        start { ::move::Start }
+        back  { ::move::Back $count }
+    }
+    if {[sc_game UCI_currentPos] eq $before} {
+        ::enginewin::onPosChanged $id
     }
 }
 
@@ -3442,7 +3507,10 @@ proc ::enginewin::sendPosition {id position plyInMainLine} {
 # Returns 0 if all positions have been evaluated, otherwise, returns 1 and
 # starts analyzing the last unevaluated position.
 proc ::enginewin::analyzeMainLine {id} {
+    # An e-board shows the position it is sent: Autoscan would walk the board
+    # through every earlier position of the game, each with a time limit.
     if {[lindex $::enginewin_autorun($id) 0] eq ""
+        || [::enginewin::isEboard $id]
         || [::enginewin::stateLocked $id]} { return 0 }
 
     upvar ::enginewin::pv_(depths,$id) depths

@@ -221,9 +221,6 @@ menuText T ToolsCtgConvert "CTG'yi OBR'ye dönüştür..." 0 {ChessBase CTG kita
 menuText T ToolsRapidAnnotate "Puan grafiğinden açıklama ekleyin" 0 {Motor puanı grafiğinin değerlendirmelerini ve açıklamalarını mevcut oyuna yazın (Ctrl+Shift+A)}
 menuText T ToolsDownloadTWIC "TWIC Oyunlarını İndirin" 0 {En yeni The Week In Chess (TWIC) oyunlarını indirin}
 menuText T ToolsConnectHardware "Donanımı Bağlayın" 8 {Harici donanımı bağlayın}
-menuText T ToolsConnectHardwareConfigure "Yapılandır..." 0 {Harici donanımı ve bağlantıyı yapılandırma}
-menuText T ToolsConnectHardwareNovagCitrineConnect "Novag Sitrini bağlayın" 8 {Novag Citrine'i Scid'e bağlayın}
-menuText T ToolsConnectHardwareInputEngineConnect "Giriş Motorunu Bağlayın" 8 {Giriş Motorunu (örn. DGT kartı) Scid'e bağlayın}
 
 menuText T ToolsPInfo "Oyuncu Bilgileri"  0 \
   {Oyuncu Bilgileri penceresini aç/güncelle}
@@ -2377,23 +2374,9 @@ translate T CCDlgPassword   {Şifre:}
 translate T CCDlgShowPassword {Şifreyi göster}
 
 # Connect Hardware dialogs
-translate T ExtHWConfigConnection {Harici donanımı yapılandırma}
-translate T ExtHWPort {Liman}
-translate T ExtHWEngineCmd {Motor komutu}
-translate T ExtHWEngineParam {Motor parametresi}
-translate T ExtHWShowButton {Göster düğmesi}
-translate T ExtHWHardware {Donanım}
-translate T ExtHWNovag {Novag Sitrin}
-translate T ExtHWInputEngine {Giriş Motoru}
-translate T ExtHWNoBoard {Tahta yok}
-translate T NovagReferee {Hakem}
 
 # Input Engine dialogs
-translate T IEConsole {Giriş Motoru Konsolu}
-translate T IESending {Gönderilen hamleler}
-translate T IESynchronise {Senkronize et}
 translate T IERotate  {Döndür}
-translate T IEUnableToStart {Giriş Motoru başlatılamıyor:}
 
 translate T Board {Pano}
 translate T showGameInfo {Oyun bilgilerini göster}

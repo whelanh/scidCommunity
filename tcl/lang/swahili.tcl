@@ -217,9 +217,6 @@ menuText Z ToolsCtgConvert "Badilisha CTG to OBR..." 0 {Badilisha kitabu cha Che
 menuText Z ToolsRapidAnnotate "Dokeza kutoka kwa grafu ya alama" 0 {Andika tathmini na maelezo ya grafu ya alama ya injini kwenye mchezo wa sasa (Ctrl+Shift+A)}
 menuText Z ToolsDownloadTWIC "Pakua Michezo ya TWIC" 0 {Pakua michezo ya hivi punde ya The Week In Chess (TWIC).}
 menuText Z ToolsConnectHardware "Unganisha Vifaa" 8 {Unganisha maunzi ya nje}
-menuText Z ToolsConnectHardwareConfigure "Sanidi..." 0 {Sanidi maunzi ya nje na muunganisho}
-menuText Z ToolsConnectHardwareNovagCitrineConnect "Unganisha Novag Citrine" 8 {Unganisha Novag Citrine na Scid}
-menuText Z ToolsConnectHardwareInputEngineConnect "Unganisha Injini ya Kuingiza Data" 8 {Unganisha Injini ya Kuingiza Data (k.m. ubao wa DGT) na Scid}
 
 menuText Z ToolsPInfo "Taarifa za Mchezaji"  0 \
   {Fungua/sasisha dirisha la Taarifa za Mchezaji}
@@ -2373,23 +2370,9 @@ translate Z CCDlgPassword   {Nenosiri:}
 translate Z CCDlgShowPassword {Onyesha nenosiri}
 
 # Connect Hardware dialogs
-translate Z ExtHWConfigConnection {Sanidi maunzi ya nje}
-translate Z ExtHWPort {Bandari}
-translate Z ExtHWEngineCmd {Amri ya injini}
-translate Z ExtHWEngineParam {Kigezo cha injini}
-translate Z ExtHWShowButton {Onyesha kitufe}
-translate Z ExtHWHardware {Vifaa}
-translate Z ExtHWNovag {Novag Citrine}
-translate Z ExtHWInputEngine {Injini ya Kuingiza}
-translate Z ExtHWNoBoard {Hakuna ubao}
-translate Z NovagReferee {Mwamuzi}
 
 # Input Engine dialogs
-translate Z IEConsole {Dashibodi ya Injini ya Kuingiza}
-translate Z IESending {Hatua zimetumwa}
-translate Z IESynchronise {Sawazisha}
 translate Z IERotate  {Zungusha}
-translate Z IEUnableToStart {Imeshindwa kuanzisha Injini ya Kuingiza Data:}
 
 translate Z Board {Bodi}
 translate Z showGameInfo {Onyesha habari za mchezo}

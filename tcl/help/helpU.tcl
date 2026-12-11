@@ -115,8 +115,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a Sorting> Tietokannan lajittelu </a> </li>
   <li><a Switcher> Tietokannan vaihtaja </a> -ikkuna </li>
   <li><a Maintenance Twins>Kaksoispelien poistaminen</a></li>
-  <li><a HardwareConfig>DGT elektroninen shakkilauta </a> </li>
-  <li><a InputEngine>DGT:n käyttö </a></li>
   <li><a Metadata>Dublin Core Metadata </a></li>
   </ul>
   
@@ -131,7 +129,7 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a Moves>Shakkiliikkeiden kirjoittaminen </a></li>
   <li><a EPD>EPD-tiedostot</a></li>
   <li><a Export>Pelien vieminen tekstitiedostoihin </a></li>
-  <li><a HardwareConfig>Ulkoinen laitteisto (Novag, DGT...)</a></li>
+  <li><a Eboards>Ulkoinen laitteisto (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -164,7 +162,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a Searches Header>Otsikkohaut</a></li>
   <li><a Menus Help>Ohje-valikko </a></li>
   <li> <a Hints> Vihjeitä </a> </li>
-  <li><a HardwareConfig>Laitteiston käyttäminen (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -173,7 +170,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a ImportChessCom>Tuo Chess.com-pelejä</a></li>
   <li><a ImportLichess> Tuo lichess-pelejä </a> </li>
   <li><a Moves Informant> Tiedotussymbolit </a> </li>
-  <li><a InputEngine> Syöttömoottorin ajurit </a> </li>
   </ul>
   
   
@@ -202,8 +198,6 @@ set helpText(U,Index) {<h1>scidCommunity Ohjeaihehakemisto</h1>
   <li><a Maintenance Spellcheck>Nimet, oikeinkirjoituksen tarkistus </a></li>
   <li><a NAGs>NAG-merkintöjen arvot </a> </li>
   <li><a Annotating Null> Nollaliikkeet </a> </li>
-  <li><a HardwareConfig>Novag Citrine elektroninen shakkilauta </a> </li>
-  <li><a Novag>Novag Citrine -käyttö </a></li>
   </ul>
   
   <h3>O</h3>
@@ -758,14 +752,8 @@ set helpText(U,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -4802,307 +4790,8 @@ set helpText(U,BookTuning) {<h1>Kirjan viritys </h1>
 }
 
 
-set helpTitle(U,Novag) "Novag Citrine Chess -laudan liittäminen"
-set helpText(U,Novag) {<h1>Novag Citrine Chess -shakkilaudan liittäminen </h1>
-   <p>
-   Novag Citrine on puinen shakkilauta, johon voidaan liittää
-   PC:ltä sarjaliitännän kautta. Sitä voidaan käyttää scidCommunityn kanssa
-   osallistua peleihin, pelata tietokonevastustajaa vastaan tai FICS:ssä
-   tarjoaa "luonnollisen" shakkikäyttöliittymän.
-   </p>
-   <p>
-   <b>Huomautus</b>: Ennen kuin korttia voidaan käyttää, sinun <a
-   HardwareConfig>portti on määritettävä käytettäväksi.</a>
-   </p>
-   <p>
-   Kun oikea portti on asetettu, valitse Työkalut / Yhdistä laitteisto /
-   Yhdistä Novag Citrine liittääksesi taulun tai napsauta vain
-   laitteiston liitäntäpainike <button tb_eng_disconnected>. Tämä
-   -painike näyttää myös <a HardwareStatus> -tilan
-   liitäntä. </a>
-
-   ###--- Yksityiskohtainen kuvaus tarvitaan ---###
-   </p>
-  <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
 
 
-set helpTitle(U,HardwareConfig) "Ulkoisen laitteiston liittäminen"
-set helpText(U,HardwareConfig) {<h1>Ulkoisen laitteiston liittäminen </h1>
-  On olemassa kahdenlaisia laitteita, joita voidaan käyttää scidCommunityn kanssa pelaamiseen
-  tai syötepelejä. Valitse <term>Hardware</term> -luettelosta se
-  haluat käyttää:
-  <ul>
-    <li><term>Novag Citrine</term> (ja yhteensopivat levyt) käyttävät
-    sisäinen ohjain, joka on kehitetty erityisesti Novagia varten
-    Citrine board, mutta voi olla muitakin levyjä, jotka tukevat
-    tämä protokolla.  Tämä kuljettaja sallii liikkeitä, mutta laudat
-    logiikka ei tunnista laudalle asetettua asemaa eikä
-    palasia sellaisenaan.
-    </li>
-    <li><term> Input Engine </term> -ajurit on tarkoitettu ilmaisiksi,
-    avoin käyttöliittymä minkä tahansa laitteiston kytkemiseksi johonkin graafiseen käyttöliittymään, kuten scidCommunity. Se
-    on mallinnettu shakkimoottorin tavanomaisen tyylin mukaan. The
-    protokollan spesifikaatiot sekä sopiva ajuri
-    DGT:n elektroniset shakkilaudat löytyvät <url
-    http://dgtdrv.sourceforge.net>dgtdrv-verkkosivustolta </url>.  Riippuen
-    laitteisto, jota hallitus voi tietää asetetut paikat ja
-    palasia liikkeellään. Tämä on mm. DGT-lautakuntien tapauksessa.
-    </li>
-  </ul>
-  <p>
-  <b>Huomaa</b> scidCommunity ei sisällä oletusarvoisesti mitään syöttömoottoria. Syöte
-  moottorit on tarkoitettu itsenäisiksi ohjelmiksi, joita voidaan käyttää a
-  erilaisia GUI:ita.
-  </p>
-  <p>
-  Kun olet valinnut laitteiston käyttääksesi ainakin porttia, tämä laitteisto
-  on yhdistetty, on määritettävä. Toiminnasta riippuen
-  järjestelmä ja tämän portin käyttökortti vaihtelevat. Yleensä kuitenkin
-  ulkoinen laitteisto on kytketty sarjaporttiin, USB:hen tai Bluetoothiin
-  yhteys, jossa kaksi jälkimmäistä ovat vain sarjan johdannaisia
-  yhteyksiä. Alustasta riippuen portin tavalliset nimet
-  kysymykset ovat:
-  </p>
-  <ul>
-    <li><term>Unix</term> (sis. <term>Linux</term>): yleensä tiedosto
-    <term>/dev</term> -hakemistossa käytetään. Sarjaporteille
-    yleinen nimitys on <term>/dev/ttyS0</term>, ensimmäiselle sarjalle
-    portti, <term>/dev/ttyS1</term>, toiselle ja niin edelleen. varten
-    USB-sarjalaitteiden yleisiä nimiä ovat <term>/dev/ttyUSB0</term>
-    ensimmäiselle, <term>/dev/ttyUSB1</term> toiselle ja niin edelleen.
-    Muita harvinaisempia nimiä ovat <term>/dev/usb/tts/*</term> tai
-    <term>/dev/usbdev*</term> (jossa tähti * tarkoittaa jotain
-    lisänimi). BlueTooth-laitteet näkyvät yleensä muodossa
-    <term>/dev/rfcomm0</term> ensimmäiselle, <term>/dev/rfcomm1</term>
-    toiselle ja niin edelleen.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- Mac OS X:n nimeämiseen vaadittavat tiedot ---###
-    </li>
-    <li><term>Windows</term> noudattaa tavallista DOS-käytäntöä, jossa
-    sarjaportit on merkitty <term>COM1:</term>,
-    <term>COM2:</term> ja niin edelleen. Tämä nimeäminen pätee myös
-    muuntimia, mutta joskus ne saavat lukuja yli 4.
-    </li>
-    <li><term>Näytä-painike </term> ottaa käyttöön <a
-    HardwareStatus>laitteiston liitäntäpainikkeen </a> työkalupalkissa, jos
-    tarkistettu. Jos tätä ei ole valittu, painike ei tule näkyviin tilan säästämiseksi.
-    Painikkeen poistaminen edellyttää scidCommunityn uudelleenkäynnistämistä.
-    </li>
-  </ul>
-  <p>
-  <b>Huomautus</b>: jos kortti on kytketty USB:n avulla sarja- tai
-  Bluetooth-sarjamuunnin, nämä sovittimet näkyvät yleensä
-  myös yllä oleva kaavio.
-  </p>
-  <p>
-  Jos Input Engine -yhteensopivaa ohjainta tulisi käyttää, toimi seuraavasti
-  kentät on täytettävä (Novag-ohjaimelle ne ovat
-  pois käytöstä):
-  </p>
-  <ul>
-     <li><term> Moottorin komento</term>: Ohjelman nimi, joka on
-     käytettäväksi kuljettajan moottorina. Täysin pätevä nimi voi olla
-     vaaditaan, kuten <a Engine> shakkimoottorin </a> kokoonpanossa. (Esi. DGT-ohjainmoottori Linuxissa
-     Järjestelmää kutsutaan yleensä nimellä <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term> Moottoriparametri </term>: Tässä kentässä annettu teksti
-     välitetään parametreina kuljettajan moottorille. Arvot
-     tässä vaaditut määrät riippuvat kuljettajasta, ja ne on ilmoitettava sen sisällä
-     dokumentaatio. (Esimerkiksi DGT-ohjainmoottori tarvitsee kaksikirjaimen
-     koodi, joka määrittää laudan suunnan ja liikkeet, joiden pitäisi
-     lähetetään graafiseen käyttöliittymään. Ensimmäinen kirjain voi olla <term>l</term> tai
-     <term>r</term> riippuen kellosta, joka istuu valkoisten vasemmalle tai
-     oikealla, toinen kirjain voi olla <term>a</term>, <term>b</term> tai
-     <term>w</term> riippuen siitä, onko kaikki, vain musta vai vain valkoinen
-     liikkeet pitäisi lähettää.)
-     </li>
-  </ul>
-  <p>
-  Painamalla <term>OK</term> asetukset tallennetaan scidCommunityn asetuksiin
-  ja käynnistä valittu ohjain välittömästi.
-  </p>
-  <p>
-  Ulkoisen kortin tilaa voidaan valvoa <a
-  HardwareStatus>Hardware status</a> -painikkeella. Tämä painike voi myös olla
-  käytetään kytkemään jo määritetty laitteisto välittömästi ilman
-  <term>Configuration</term> -valintaikkunan kutsuminen.
-  </p>
-
-
-  <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
-
-
-set helpTitle(U,HardwareStatus) "Ulkoisen laitteiston tila"
-set helpText(U,HardwareStatus) {<h1>Ulkoisen laitteiston tila </h1>
-   <p>
-   Tämä painike sijaitsee scidCommunityn työkalupalkin oikealla puolella. Riippuen
-   ulkoisen laitteiston tila näyttää erilaisia kuvakkeita:
-   </p>
-   <ul>
-   <li> <button tb_eng_disconnected>
-   Tämä on normaali tila ohjelman käynnistyksen jälkeen ja osoittaa, että ei
-   ulkoinen laitteisto on tällä hetkellä aktiivinen. Painikkeen painaminen tekee
-   liitä määritetty laitteisto.
-   </li>
-   <li> <button tb_eng_connecting>
-   scidCommunity aloitti tiedonsiirron ulkoisen laitteiston kanssa,
-   alustus on käynnissä. Riippuen ajurista ja laitteistosta
-   kytkettynä, voi kestää muutaman sekunnin, ennen kuin asiat selviävät.
-   </li>
-   <li> <button tb_eng_error>
-   Viestiessä ulkoisen laitteiston kanssa jokin virhe
-   tapahtui. Tavallisia ongelmien lähteitä ovat mm. toinen ohjelma
-   ulkoista laitteistoa käyttäessäsi laitteistoa ei ole yhdistetty
-   tietokoneeseen tai sitä ei yksinkertaisesti ole kytketty päälle. Harvinaisissa tapauksissa ulkoinen
-   laitteisto voi myös toimia odottamattomasti. Yritetään muodostaa yhteys uudelleen
-   korjaa ongelman, koska laitteisto nollataan yleensä, kun yhteys katkaistaan.
-   Myös laitteen irrottaminen ja/tai sammuttaminen on valinnainen
-   tämä tapaus. Painikkeen painaminen yrittää kytkeä laitteen uudelleen
-   konfiguroitu laitteisto.
-   </li>
-   <li> <button tb_eng_ok>
-   Yhteys on muodostettu, laite on valmis ja voi olla
-   käytetään siirtosyötteeseen. Painikkeen painaminen katkaisee yhteyden
-   ulkoinen laitteisto.
-   </li>
-   <li> <button tb_eng_dgt>
-   Jos DGT:n elektroninen shakkilauta on kytketty ja valmis, tämä
-   -painike tulee näkyviin. Painikkeen painaminen katkaisee yhteyden
-   ulkoinen laitteisto.
-   </li>
-   <li> <button tb_eng_query>
-   Dialogi <a HardwareConfig</a> on auki. Viimeistele konfigurointi
-   ennen laitteiston kytkemistä.
-   </li>
-   </ul>
-
-  <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
-
-
-set helpTitle(U,InputEngine) "Input Moottorin ajurikonsoli"
-set helpText(U,InputEngine) {<h1> Input Moottorin ajurikonsoli </h1>
-   <p>
-   Tämän ikkunan päällä näkyy konsoli, joka valvoo
-   viestintä scidCommunityn ja kuljettajan moottorin välillä. Yleensä tämä on
-   ei kiinnosta käyttäjää, mutta se voi tarjota hyödyllisiä vinkkejä
-   toimintahäiriön tapauksessa. Kaikki scidCommunityn lähettämät komennot on liitetty an
-   nuoli oikealle, kaikki vastaukset haettiin kuljettajan moottorista
-   nuoli vasemmalle.  Konsolin alapuolella varsinainen kutsu
-   scidCommunityn ohjain tulee näkyviin saadakseen tietoja.
-   </p>
-   <p>
-   <term> Siirrot lähetetään </term> sallii rajoittaa lähettämiä liikkeitä
-   ulkoinen laitteisto. Pelin syöttämistä varten laudan tulee tietysti lähettää
-   liikkeet molemmille puolille. Pelin pelaamiseen kuitenkin
-   vastustajan tekemät liikkeet tulisi jättää huomiotta, kuten scidCommunity tekisi
-   muussa tapauksessa ilmoittaa heille "laittomina liikkeinä".
-   </p>
-   <p>
-   Oikealla oleva pieni taulu näyttää nykyisen sijainnin.
-   </p>
-   <p>
-   Jos liikettä tehdään, painikkeiden ja pienen väliin
-   nouse suoritettuun siirtoon (<term>siirtoalue</term>) ulkoiseen
-   taulu on esitetty figuriinipitkällä algebrallisella merkinnällä. Kelvollisia liikkeitä
-   näkyvät <green>vihreällä</green> taustalla laittomien liikkeiden aikana
-   näkyvät <red>punaisella</red> taustalla. Lisäksi laittomat liikkeet
-   ilmoitetaan hälytysäänellä, jos scidCommunity on ottanut äänen käyttöön.
-   Asetuksista riippuen siirrot ilmoitetaan lisäksi.
-   </p>
-   <p>
-   <term>Info</term> -painike hakee tietoja kuljettajalta
-   moottori. Näiden tietojen laajuus riippuu moottorista, mutta
-   sen pitäisi yleensä antaa niin paljon kuin on saatavilla ulkoisesta
-   laitteisto ja itse ohjain. Lisäksi ulkoinen ajuri
-   palauttaa nykyisen sijainnin ulkoisella kortilla muodossa <term>FEN</term>, joka
-   Verrataan sitten scidCommunityn sisäiseen esitykseen. Erot
-   ilmestyy konsoliin ja antaa hälytyksen.
-   </p>
-   <p>
-   Jos scidCommunity ja ulkoinen kortti eivät synkronoidu,
-   <term> Synkronoi </term> -painiketta voidaan käyttää. Uusi peli on asetettu
-   ja aloitusasento on asetettu ulkoisen asentoon
-   hallitus.  </p>
-   <p>
-   <term>Close</term> -painike katkaisee lopulta ulkoisen yhteyden
-   laitteisto ja sulkee konsolin.
-   </p>
-
-   <h2>Erikoisominaisuudet </h2>
-   <p>
-   Seuraavat ominaisuudet riippuvat kuljettajan moottorista ja laitteistosta
-   jota käytetään. Niiden kuvaus perustuu käytettävissä oleviin toimintoihin
-   <url http://www.dgt-projects.com>DGT elektronisen shakin kanssa
-   Board </url> ja määritelty
-   <url http://dgtdrv.sourceforge.net> Input Engine Protocol </url>
-   kuvaus. Jotkut näistä toiminnoista perustuvat kuitenkin siihen tosiasiaan
-   laitteisto pystyy tunnistamaan laudalla olevat palat ja niiden
-   nykyinen sijoitus.
-   </p>
-
-   <h3> Aseman määritys </h3>
-   <p>
-   Paikan asetustila avataan poistamalla molemmat kuninkaat
-   hallitus. Tässä tilassa <term>siirtoalue</term> on keltainen
-   ja näyttää valkoisen kuninkaan ja merkkijonon <b>Setup</b>.
-   </p>
-   <p>
-   Asetustilassa ulkoiselle laitteelle voidaan asettaa mikä tahansa kelvollinen sijainti
-   hallitus, mutta scidCommunityn sisäistä edustusta ei päivitetä ennen kuin
-   valmis.
-   </p>
-   <p>
-   Asetustilan lopettamiseksi molemmat kuninkaat asetetaan takaisin pelilaudalle. Huomaa,
-   että siirrettävän puolen kuningas asettuu taaksepäin <b>viimeinen</b>, eli
-   jos valkoisen pitäisi olla liikkeellä, käännä ensin musta kuningas takaisin
-   valkoinen kuningas. Nyt <term>siirtoalueella </term> näkyy musta
-   Kuningatar ja merkkijono <b>OK</b>.
-   </p>
-
-   <h3> Lopeta peli </h3>
-   <p>
-   Pelin syötössä tai pelissä voi lopettaa nykyisen pelin asettamalla
-   molemmat kuninkaat laudan keskiruutuihin. Tulos on
-   annetaan seuraavasti:
-   </p>
-   <ul>
-      <li><term>1-0</term> (Valkoinen voitto): Aseta molemmat kuninkaat ruutuihin
-      e4 ja d5 missä tahansa järjestyksessä, esim. valkoisiin keskiruutuihin.
-      Liikkumisalue on väritetty valkoisella, ja siinä näkyy valkoinen kuningas ja
-      tulos.
-      </li>
-      <li><term>0-1</term> (Musta voitto): Aseta molemmat kuninkaat ruutuihin
-      e5 ja d4 missä tahansa järjestyksessä, esim. mustiin keskiruutuihin.
-      Liikkumisalue on väritetty harmaalla, ja siinä näkyy musta kuningas ja
-      tulos.
-      </li>
-      <li><term>1/2-1/2</term> (Arvonta): Aseta yksi kuningas valkoiselle ja yksi
-      mustalla keskiruudulla missä tahansa järjestyksessä.
-      Siirtoalue on väritetty mustavalkoiseksi ja näyttää tuloksen.
-      </li>
-   </ul>
-   <p>
-   Kummassakin tapauksessa <term>Tallenna / Lisää peli </term> -valintaikkuna tulee näkyviin
-   mahdollistaa pelin tunnisteiden täyttämisen ja pelin tallentamisen
-   nykyinen tietokanta.
-   </p>
-
-   <h3> Aloita uusi peli </h3>
-   <p>
-   Uutta peliä voi tuijottaa siirtymällä asetustilaan (eli poistamalla molemmat
-   kuninkaat) ja aloitusasennon asettaminen. Ilmoittaa, että scidCommunity on
-   tunnisti kutsun uudelle pelille <term>siirtoalue</term>.
-   väritetty sinisellä, jossa näkyy valkoinen kuningas ja naru
-   <term>OK</term>.
-   </p>
-
-
-  <p><footer>(Päivitetty: scidCommunity, huhtikuu 2026)</footer></p>
-}
 
 
 set helpTitle(U,Metadata) "Dublin Coren metatiedot"

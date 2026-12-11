@@ -222,9 +222,6 @@ menuText H ToolsCtgConvert "CTG konvertálása OBR-re..." 0 {Konvertálja a Ches
 menuText H ToolsRapidAnnotate "Jegyzet a pontszám grafikonjáról" 0 {Írja be a motor pontszám grafikonjának értékeléseit és megjegyzéseit az aktuális játékba (Ctrl+Shift+A)}
 menuText H ToolsDownloadTWIC "TWIC játékok letöltése" 0 {Töltse le a legújabb The Week In Chess (TWIC) játékokat}
 menuText H ToolsConnectHardware "Hardver csatlakoztatása" 8 {Külsõ hardver csatlakoztatása}
-menuText H ToolsConnectHardwareConfigure "Beállítás" 0 {Külsõ hardver és kapcsolat beállítása}
-menuText H ToolsConnectHardwareNovagCitrineConnect "Novag Citrine csatlakoztatása" 0 {Novag Citrine csatlakoztatása}
-menuText H ToolsConnectHardwareInputEngineConnect "Bejövõ motor csatlakoztatása" 7 {Bejövõ motor (pl. DGT) csatlakoztatása}
 
 menuText H ToolsPInfo "Játékosinformáció"  0 \
   {Kinyitja/frissíti a játékos adatait tartalmazó ablakot.}
@@ -2396,23 +2393,9 @@ translate H CCDlgPassword   {Jelszó:}
 translate H CCDlgShowPassword {Jelszó megjelenítése}
 
 # Connect Hardware dialogs
-translate H ExtHWConfigConnection {Külsõ hardver beállítás}
-translate H ExtHWPort {Port}
-translate H ExtHWEngineCmd {Motorparancs}
-translate H ExtHWEngineParam {Motorparaméter}
-translate H ExtHWShowButton {Mutasd meg a nyomógombot.}
-translate H ExtHWHardware {Hardver}
-translate H ExtHWNovag {Novag Citrine}
-translate H ExtHWInputEngine {Bemeneti motor}
-translate H ExtHWNoBoard {Nincs sakktábla}
-translate H NovagReferee {Játékvezetõ}
 
 # Input Engine dialogs
-translate H IEConsole {Bemeneti motor kezelõszerve}
-translate H IESending {Lépések bekérve}
-translate H IESynchronise {Szinkronizálás}
 translate H IERotate  {Forgatás}
-translate H IEUnableToStart {Nem tudom elindítani ezt a bemeneti motort:}
 
 translate H Board {Sakktábla}
 translate H showGameInfo {A játszma adatai}

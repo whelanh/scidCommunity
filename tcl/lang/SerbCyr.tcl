@@ -258,9 +258,6 @@ menuText J ToolsCtgConvert "Претвори CTG у OBR..." 0 {Претвори�
 menuText J ToolsRapidAnnotate "Забележите из графикона резултата" 0 {Упишите процене и напомене графика резултата мотора у тренутну игру (Цтрл+Схифт+А)}
 menuText J ToolsDownloadTWIC "Преузмите ТВИЦ игре" 0 {Преузмите најновије игре Тхе Веек Ин Цхесс (ТВИЦ).}
 menuText J ToolsConnectHardware "Повежите хардвер" 8 {Повежите спољни хардвер}
-menuText J ToolsConnectHardwareConfigure "Конфигуришите..." 0 {Конфигуришите спољни хардвер и везу}
-menuText J ToolsConnectHardwareNovagCitrineConnect "Повежите Новаг Цитрине" 8 {Повежите Новаг Цитрине са Сцидом}
-menuText J ToolsConnectHardwareInputEngineConnect "Повежите Инпут Енгине" 8 {Повежите Инпут Енгине (нпр. ДГТ плочу) са Сцид}
 
 menuText J ToolsPInfo "Информације о играчу"  0 \
   {Отворите/ажурирајте прозор са информацијама о играчу}
@@ -2414,23 +2411,9 @@ translate J CCDlgPassword   {Лозинка:}
 translate J CCDlgShowPassword {Прикажи лозинку}
 
 # Connect Hardware dialogs
-translate J ExtHWConfigConnection {Конфигуришите спољни хардвер}
-translate J ExtHWPort {Порт}
-translate J ExtHWEngineCmd {Команда мотора}
-translate J ExtHWEngineParam {Параметар мотора}
-translate J ExtHWShowButton {Дугме Прикажи}
-translate J ExtHWHardware {Хардвер}
-translate J ExtHWNovag {Новаг Цитрине}
-translate J ExtHWInputEngine {Инпут Енгине}
-translate J ExtHWNoBoard {Нема табле}
-translate J NovagReferee {Рефере}
 
 # Input Engine dialogs
-translate J IEConsole {Инпут Енгине Цонсоле}
-translate J IESending {Покрети послати}
-translate J IESynchronise {Синхронизујте}
 translate J IERotate  {Ротирај}
-translate J IEUnableToStart {Није могуће покренути Инпут Енгине:}
 
 translate J Board {одбора}
 translate J showGameInfo {Прикажи информације о игри}

@@ -256,9 +256,6 @@ menuText U ToolsCtgConvert "Muunna CTG OBR:ksi..." 0 {Muunna ChessBase CTG -kirj
 menuText U ToolsRapidAnnotate "Merkitse tuloskaaviosta" 0 {Kirjoita moottorin tuloskaavion arviot ja huomautukset nykyiseen peliin (Ctrl+Shift+A)}
 menuText U ToolsDownloadTWIC "Lataa TWIC-pelejä" 0 {Lataa uusimmat The Week In Chess (TWIC) -pelit}
 menuText U ToolsConnectHardware "Liitä syöttölaite" 8 {Liitä ulkoinen syöttölaite (elektroninen lauta tms.)}
-menuText U ToolsConnectHardwareConfigure "Asetukset..." 0 {Säädä ulkoisen syöttölaitteen asetuksia}
-menuText U ToolsConnectHardwareNovagCitrineConnect "Liitä Novag Citrine" 0 {Liitä Novag Citrine shakkitietokone}
-menuText U ToolsConnectHardwareInputEngineConnect "Liitä muu syöttölaite" 0 {Esimerkiksi elektroninen DGT-lauta}
 
 menuText U ToolsPInfo "Pelaajatiedot"  0 \
   {Avaa/päivitä pelaajatiedot-ikkuna}
@@ -2426,23 +2423,9 @@ translate U CCDlgPassword   {Salasana:}
 translate U CCDlgShowPassword {Näytä salasana}
 
 # Connect Hardware dialogs
-translate U ExtHWConfigConnection {Ulkoisten laitteiden asetukset}
-translate U ExtHWPort {Portti}
-translate U ExtHWEngineCmd {Moottorin komento}
-translate U ExtHWEngineParam {Moottorin parametri}
-translate U ExtHWShowButton {Näytä painike}
-translate U ExtHWHardware {Hardware}
-translate U ExtHWNovag {Novag Citrine}
-translate U ExtHWInputEngine {Input Engine}
-translate U ExtHWNoBoard {Ei lautaa}
-translate U NovagReferee {Referee}
 
 # Input Engine dialogs
-translate U IEConsole {Input Engine Console}
-translate U IESending {Siirrot lähetetään}
-translate U IESynchronise {Synkronoi}
 translate U IERotate  {Käännä}
-translate U IEUnableToStart {Input Engine ei voi käynnistyä:}
 
 translate U Board {Lauta}
 translate U showGameInfo {Näytä pelin tiedot}

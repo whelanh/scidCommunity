@@ -198,9 +198,6 @@ menuText M ToolsCtgConvert "将 CTG 转换为 OBR..." 0 {将 ChessBase CTG 书�
 menuText M ToolsRapidAnnotate "从分数图注释" 0 {将引擎得分图的评价和注释写入当前游戏（Ctrl+Shift+A）}
 menuText M ToolsDownloadTWIC "下载TWIC对局" 0 {下载最新的《本周国际象棋》(TWIC)对局}
 menuText M ToolsConnectHardware "连接硬件" 0
-menuText M ToolsConnectHardwareConfigure "配置..." 0
-menuText M ToolsConnectHardwareNovagCitrineConnect "连接Novag Citrine" 8 {将Novag Citrine与Scid连接}
-menuText M ToolsConnectHardwareInputEngineConnect "连接输入引擎" 8 {将输入引擎（例如DGT棋盘）与Scid连接}
 
 menuText M ToolsPInfo "棋手信息"  0 \
   {打开/更新棋手信息窗口}
@@ -2351,23 +2348,9 @@ translate M CCDlgPassword   {密码：}
 translate M CCDlgShowPassword {显示密码}
 
 # Connect Hardware dialogs
-translate M ExtHWConfigConnection {配置外部硬件}
-translate M ExtHWPort {港口}
-translate M ExtHWEngineCmd {发动机指令}
-translate M ExtHWEngineParam {发动机参数}
-translate M ExtHWShowButton {显示按钮}
-translate M ExtHWHardware {硬件}
-translate M ExtHWNovag {诺瓦格黄水晶}
-translate M ExtHWInputEngine {输入引擎}
-translate M ExtHWNoBoard {无板}
-translate M NovagReferee {裁判}
 
 # Input Engine dialogs
-translate M IEConsole {输入引擎控制台}
-translate M IESending {发送的动作}
-translate M IESynchronise {同步}
 translate M IERotate  {旋转}
-translate M IEUnableToStart {无法启动输入引擎：}
 
 translate M Board {木板}
 translate M showGameInfo {显示游戏信息}

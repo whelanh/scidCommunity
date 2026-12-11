@@ -172,9 +172,6 @@ menuText d ToolsCtgConvert "Konvertér CTG til OBR..." 0 {Konvertér en ChessBas
 menuText d ToolsRapidAnnotate "Kommentér ud fra vurderingsgrafen" 2 {Føj motorens vurderinger og træksymboler fra grafen til partiet (Ctrl+Shift+A)}
 menuText d ToolsDownloadTWIC "Hent partier fra TWIC" 0 {Hent de nyeste partier fra The Week in Chess (TWIC)}
 menuText d ToolsConnectHardware "Tilslut udstyr" 0 {Tilslut eksternt udstyr}
-menuText d ToolsConnectHardwareConfigure "Indstillinger..." 0 {Indstil det eksterne udstyr og forbindelsen til det}
-menuText d ToolsConnectHardwareNovagCitrineConnect "Tilslut Novag Citrine" 8 {Forbind Novag Citrine med Scid}
-menuText d ToolsConnectHardwareInputEngineConnect "Tilslut inputmotor" 0 {Forbind en inputmotor til f.eks. et DGT-bræt med Scid}
 
 menuText d ToolsPInfo "Spilleroplysninger" 0 {Åbn eller opdater oplysninger om spilleren}
 menuText d ToolsPlayerReport "Spillerrapport..." 5 {Lav en rapport om en spiller}
@@ -2315,23 +2312,9 @@ translate d CCDlgPassword {Adgangskode:}
 translate d CCDlgShowPassword {Vis adgangskode}
 
 # Connect Hardware dialogs
-translate d ExtHWConfigConnection {Indstil eksternt udstyr}
-translate d ExtHWPort {Port}
-translate d ExtHWEngineCmd {Motorkommando}
-translate d ExtHWEngineParam {Motorparameter}
-translate d ExtHWShowButton {Vis knap}
-translate d ExtHWHardware {Udstyr}
-translate d ExtHWNovag {Novag Citrine}
-translate d ExtHWInputEngine {Indlæsningsmotor}
-translate d ExtHWNoBoard {Intet bræt}
-translate d NovagReferee {Dommer}
 
 # Input Engine dialogs
-translate d IEConsole {Konsol til indlæsningsmotor}
-translate d IESending {Træk sendt for}
-translate d IESynchronise {Synkroniser}
 translate d IERotate {Drej}
-translate d IEUnableToStart {Kunne ikke starte indlæsningsmotoren:}
 
 translate d Board {Bræt}
 translate d showGameInfo {Vis partioplysninger}

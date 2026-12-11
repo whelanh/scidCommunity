@@ -217,9 +217,6 @@ menuText h ToolsCtgConvert "CTG को OBR में बदलें..." 0 {Ches
 menuText h ToolsRapidAnnotate "स्कोर ग्राफ़ से एनोटेट करें" 0 {वर्तमान गेम में इंजन स्कोर ग्राफ़ के मूल्यांकन और एनोटेशन लिखें (Ctrl+Shift+A)}
 menuText h ToolsDownloadTWIC "TWIC गेम्स डाउनलोड करें" 0 {नवीनतम द वीक इन चेस (TWIC) गेम डाउनलोड करें}
 menuText h ToolsConnectHardware "हार्डवेयर कनेक्ट करें" 8 {बाहरी हार्डवेयर कनेक्ट करें}
-menuText h ToolsConnectHardwareConfigure "कॉन्फ़िगर करें..." 0 {बाहरी हार्डवेयर और कनेक्शन कॉन्फ़िगर करें}
-menuText h ToolsConnectHardwareNovagCitrineConnect "नोवाग सिट्रीन कनेक्ट करें" 8 {नोवाग सिट्रीन को स्किड से जोड़ें}
-menuText h ToolsConnectHardwareInputEngineConnect "इनपुट इंजन कनेक्ट करें" 8 {इनपुट इंजन (जैसे डीजीटी बोर्ड) को स्किड से कनेक्ट करें}
 
 menuText h ToolsPInfo "खिलाड़ी की जानकारी"  0 \
   {प्लेयर सूचना विंडो खोलें/अपडेट करें}
@@ -2373,23 +2370,9 @@ translate h CCDlgPassword   {पासवर्ड:}
 translate h CCDlgShowPassword {पासवर्ड दिखाए}
 
 # Connect Hardware dialogs
-translate h ExtHWConfigConnection {बाहरी हार्डवेयर कॉन्फ़िगर करें}
-translate h ExtHWPort {पत्तन}
-translate h ExtHWEngineCmd {इंजन कमांड}
-translate h ExtHWEngineParam {इंजन पैरामीटर}
-translate h ExtHWShowButton {बटन दिखाएँ}
-translate h ExtHWHardware {हार्डवेयर}
-translate h ExtHWNovag {नोवाग सिट्रीन}
-translate h ExtHWInputEngine {इनपुट इंजन}
-translate h ExtHWNoBoard {कोई बोर्ड नहीं}
-translate h NovagReferee {पंच}
 
 # Input Engine dialogs
-translate h IEConsole {इनपुट इंजन कंसोल}
-translate h IESending {चालें भेजी गईं}
-translate h IESynchronise {सिंक्रनाइज़}
 translate h IERotate  {घुमाएँ}
-translate h IEUnableToStart {इनपुट इंजन प्रारंभ करने में असमर्थ:}
 
 translate h Board {तख़्ता}
 translate h showGameInfo {खेल की जानकारी दिखाएँ}
