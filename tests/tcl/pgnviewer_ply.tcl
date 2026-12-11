@@ -33,6 +33,8 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source -encoding utf-8 [file join $root tcl windows pgnviewer.tcl]
 
 # The window itself is not built here: record where the viewer is sent.
+# The real update is kept for the forward-step checks at the end.
+rename ::pgnviewer::update ::pgnviewer::realUpdate
 proc ::pgnviewer::update {w n ply} { set ::pgnviewer::_move($n) $ply }
 
 set pgn {[Event "Viewer ply test"]
@@ -105,6 +107,45 @@ loadViewer $g
 checkEq "the viewer shows the position before Bb5" [viewerFen] [gameFen $g $ply]
 check "past the variations, its index is not the ply" [expr {$::pgnviewer::_move(1) > $ply}] \
     "index $::pgnviewer::_move(1), ply $ply"
+
+puts "\n== a step forward announces the move it lands on =="
+# At the end of a variation the viewer stays put; the move it looked at
+# next (the main line's, after the variation) must not be announced.
+# Only the step is real here: the board and the move list are stubbed.
+frame .pvstep
+foreach cmd {::board::setmarks ::board::update ::board::material
+             ::pgnviewer::update_current_move ::pgnviewer::ScoreUpdate
+             ::pgnviewer::lastMoveHighlight ::enginewin::onPosChanged} {
+    namespace eval [namespace qualifiers $cmd] {}
+    proc $cmd args {}
+}
+proc FENtoBoard {fen} { return $fen }
+namespace eval ::utils::sound {}
+proc ::utils::sound::AnnounceForwardFrom {move nags comment} { lappend ::said $move }
+set ::pgnviewer::_sound(1) 1
+set ::pgnviewer::autoplay(1) 0
+set ::pgnviewer::_engine(1) ""
+if {![info exists ::animateDelay]} { set ::animateDelay 0 }
+set stuck 0
+foreach g {1 2} {
+    loadViewer $g
+    set bad {}
+    for {set i 0} {$i <= $::pgnviewer::_maxply(1)} {incr i} {
+        set ::pgnviewer::_move(1) $i
+        set ::said {}
+        ::pgnviewer::realUpdate .pvstep 1 +1
+        set to $::pgnviewer::_move(1)
+        if {$to == $i} {
+            incr stuck
+            if {$::said ne ""} { lappend bad "$i stays, says $::said" }
+        } elseif {$::said ne [list [lindex $::pgnviewer::_game(1) $to 5]]} {
+            lappend bad "$i -> $to says '$::said'"
+        }
+    }
+    checkEq "game $g: each step says the move it lands on, and a step that stays says nothing" \
+        $bad {}
+}
+check "some steps stay at a variation's end" [expr {$stuck > 0}] "$stuck"
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]
