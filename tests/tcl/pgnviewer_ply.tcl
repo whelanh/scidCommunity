@@ -60,6 +60,16 @@ set pgn {[Event "Viewer ply test"]
 [FEN "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"]
 
 2. Nf3 {from FEN} (2. Bc4 Nf6) 2... Nc6 3. Bc4 Bc5 *
+
+[Event "Viewer ply test"]
+[Site "?"]
+[Date "2026.12.11"]
+[Round "3"]
+[White "White C"]
+[Black "Black C"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 (2. Bc4) *
 }
 set tmp [file join [expr {[info exists ::env(TEMP)] ? $::env(TEMP) : "/tmp"}] pgnviewer_ply_[pid].pgn]
 set fd [open $tmp w]
@@ -69,7 +79,7 @@ set id [sc_base create MEMORY pgnviewer_ply_test]
 sc_base switch $id
 sc_base import $id $tmp
 file delete $tmp
-checkEq "the base holds the two games" [sc_base numGames $id] 2
+checkEq "the base holds the three games" [sc_base numGames $id] 3
 
 # Load game $g into viewer slot 1 the way Refresh does.
 proc loadViewer {g} {
@@ -81,7 +91,7 @@ proc loadViewer {g} {
 proc viewerFen {} { lindex $::pgnviewer::_game(1) $::pgnviewer::_move(1) 2 }
 proc gameFen {g ply} { sc_game load $g; sc_move ply $ply; sc_pos fen }
 
-foreach {g plies} {1 9 2 4} {
+foreach {g plies} {1 9 2 4 3 3} {
     puts "\n== game $g: every main-line ply =="
     loadViewer $g
     for {set p 0} {$p <= $plies} {incr p} {
@@ -127,7 +137,9 @@ set ::pgnviewer::autoplay(1) 0
 set ::pgnviewer::_engine(1) ""
 if {![info exists ::animateDelay]} { set ::animateDelay 0 }
 set stuck 0
-foreach g {1 2} {
+# Game 3 ends with a variation: a step from the last main-line move lands
+# on it, and says it.
+foreach g {1 2 3} {
     loadViewer $g
     set bad {}
     for {set i 0} {$i <= $::pgnviewer::_maxply(1)} {incr i} {

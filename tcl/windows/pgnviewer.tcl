@@ -731,7 +731,6 @@ namespace eval ::pgnviewer {
         if {! [winfo exists $w]} { return }
         switch $ply {
             "+1" { ; # next move in same line/variation
-                set next 0
                 set ply $::pgnviewer::_move($n)
                 set move [lindex $::pgnviewer::_game($n) $ply]
                 lassign $move rav depth board nag comment san uci
@@ -740,12 +739,13 @@ namespace eval ::pgnviewer {
                     incr ply
                     set move [lindex $::pgnviewer::_game($n) $ply]
                     lassign $move rav1 depth1 board1 nag1 comment1 san1 uci11
-                    if { ($rav == $rav1 && $depth == $depth1) } { set next 1 ; break }
+                    if { ($rav == $rav1 && $depth == $depth1) } { break }
                     if { $rav1 == 0 && $rav > 0} { set ply $stop ; break }
                 }
-                # Only a move the viewer steps onto is announced: at the end of
-                # a variation it stays put, and san1 is a main-line move it skipped.
-                if { $::pgnviewer::_sound($n) && $next } { ::utils::sound::AnnounceForwardFrom $san1 $nag1 $comment1 }
+                # Only a move the viewer steps onto is announced (san1 is the
+                # last one read): at the end of a variation it stays put, and
+                # san1 is a main-line move it skipped.
+                if { $::pgnviewer::_sound($n) && $ply != $stop } { ::utils::sound::AnnounceForwardFrom $san1 $nag1 $comment1 }
             }
             "-1" { ; # previous move in same line/variation
                 set ply $::pgnviewer::_move($n)
