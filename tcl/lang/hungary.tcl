@@ -2107,6 +2107,7 @@ translate H SoundsAnnounceNew {Új lépés bemondása amint megtesszük}
 translate H SoundsMoveSoundOnly {Csak mozgatási hang (bejelentések letiltása)}
 translate H SoundsAnnounceForward {Lépés bemondása amikor egy lépést elõre lépünk}
 translate H SoundsAnnounceBack {Lépés bemondása amikor visszaveszünk vagy egy lépést hátra lépünk}
+translate H SoundsAnnotationCues {Hangjelzések a megjegyzésekhez (!!, !, !?, ?!, ?, ??) és megjegyzésekhez a továbblépéskor}
 translate H SoundsSoundDisabled {A Scid nem találta a Snack audiocsomagot indításkor;\nA hang le van tiltva.}
 
 # Upgrading databases:
@@ -2392,9 +2393,7 @@ translate H CCDlgLoginName  {Bejelentkezõ név:}
 translate H CCDlgPassword   {Jelszó:}
 translate H CCDlgShowPassword {Jelszó megjelenítése}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate H IERotate  {Forgatás}
 
 translate H Board {Sakktábla}

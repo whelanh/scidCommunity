@@ -2107,6 +2107,7 @@ translate I SoundsAnnounceNew {Annuncia l'esecuzione di una nuova mossa}
 translate I SoundsMoveSoundOnly {Sposta solo l'audio (disabilita gli annunci)}
 translate I SoundsAnnounceForward {Annuncia quando si va avanti di una mossa}
 translate I SoundsAnnounceBack {Annuncia quando si va indietro di una mossa}
+translate I SoundsAnnotationCues {Segnali sonori per annotazioni (!!, !, !?, ?!, ?, ??) e commenti quando si va avanti}
 translate I SoundsSoundDisabled {Scid non è riuscito a trovare il pacchetto audio Snack all'avvio;\nSound è disabilitato.}
 
 # Upgrading databases:
@@ -2393,9 +2394,7 @@ translate I CCDlgLoginName  {Login:}
 translate I CCDlgPassword   {Password:}
 translate I CCDlgShowPassword {Mostra password}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate I IERotate  {Ruota}
 
 translate I Board {Scacchiera}

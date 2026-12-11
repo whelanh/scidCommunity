@@ -2130,6 +2130,7 @@ translate A SoundsAnnounceNew {新しい動きが行われたときに発表す�
 translate A SoundsMoveSoundOnly {音声のみを移動（アナウンスを無効にする）}
 translate A SoundsAnnounceForward {一手進むときに手を宣言}
 translate A SoundsAnnounceBack {撤回または一手戻すときにアナウンス}
+translate A SoundsAnnotationCues {先に進むときの注釈 (!!、!、!?、?!、?、??) とコメントの音声キュー}
 translate A SoundsSoundDisabled {Scid は起動時に Snack オーディオ パッケージを見つけることができませんでした。\nサウンドは無効になっています。}
 
 # Upgrading databases:
@@ -2410,9 +2411,7 @@ translate A CCDlgLoginName  {ログイン名:}
 translate A CCDlgPassword   {パスワード：}
 translate A CCDlgShowPassword {パスワードを表示}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate A IERotate  {回転}
 
 translate A Board {ボード}

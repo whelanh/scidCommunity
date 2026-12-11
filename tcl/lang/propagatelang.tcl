@@ -112,6 +112,36 @@ proc checkfile {code langfile enc} {
     }
   }
 
+  # Refuse a language file that is not a translation of english.tcl as it
+  # stands. When almost no English key is found, every entry would be added
+  # as a TODO above the file's header and the whole file appended below
+  # (czech.tcl on 2026-12-11); an entry above "proc setLanguage_" is what that
+  # leaves behind. The file is left untouched either way.
+  set total 0
+  set found 0
+  foreach line $englishData {
+    set fields [split $line]
+    set command [lindex $fields 0]
+    if {[lindex $fields 1] == "E" && ($command == "menuText" || $command == "translate" || $command == "helpMsg")} {
+      incr total
+      if {[lsearch -exact $langNames $command:[lindex $fields 2]] >= 0} { incr found }
+    }
+  }
+  if {$found * 2 < $total} {
+    puts "ERROR: $langfile.tcl has only $found of the $total English keys; not changed."
+    puts "       Restore it from git before running this script again."
+    return
+  }
+  foreach line $langData {
+    if {[string match "proc setLanguage_*" $line]} { break }
+    if {[regexp {^(menuText|translate|helpMsg) } $line]} {
+      puts "ERROR: $langfile.tcl has entries above its proc setLanguage_ line\
+            ($line); not changed."
+      puts "       Restore it from git before running this script again."
+      return
+    }
+  }
+
   set fnew [open $langfile.tcl w]
   fconfigure $fnew -encoding $enc
 

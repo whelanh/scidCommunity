@@ -2138,6 +2138,7 @@ translate P SoundsAnnounceNew {Zapowiadaj nowe posunięcia w chwili ich wykonywa
 translate P SoundsMoveSoundOnly {Tylko dźwięk posunięcia (bez zapowiedzi)}
 translate P SoundsAnnounceForward {Zapowiadaj posunięcia przy przechodzeniu o jedno posunięcie do przodu}
 translate P SoundsAnnounceBack {Zapowiadaj posunięcia przy cofnięciu lub przechodzeniu o jedno posunięcie wstecz}
+translate P SoundsAnnotationCues {Sygnały dźwiękowe dla adnotacji (!!, !, !?, ?!, ?, ??) i komentarzy podczas poruszania się do przodu}
 translate P SoundsSoundDisabled {Podczas uruchamiania SCID nie znaleziono pakietu audio Snack;\nDźwięk jest wyłączony.}
 
 # Upgrading databases:
@@ -2423,9 +2424,7 @@ translate P CCDlgLoginName  {Login:}
 translate P CCDlgPassword   {Hasło:}
 translate P CCDlgShowPassword {Pokaż hasło}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate P IERotate  {Obróć}
 
 translate P Board {Szachownica}

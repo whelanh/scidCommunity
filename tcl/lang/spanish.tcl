@@ -2159,6 +2159,7 @@ translate S SoundsAnnounceNew {Anunciar nuevos movimientos cuando sean hechos}
 translate S SoundsMoveSoundOnly {Mover solo sonido (desactivar anuncios)}
 translate S SoundsAnnounceForward {Anunciar movimientos cuando avancemos un movimiento}
 translate S SoundsAnnounceBack {Anunciar movimiento cuando rectifiquemos o retrocedamos una jugada}
+translate S SoundsAnnotationCues {Señales sonoras para anotaciones (!!, !, !?, ?!, ?, ??) y comentarios al avanzar}
 translate S SoundsSoundDisabled {Scid no pudo encontrar el paquete de audio de Snack al inicio.\nEl sonido está desactivado.}
 
 # Upgrading databases:
@@ -2444,9 +2445,7 @@ translate S CCDlgLoginName  {Nombre de registro:}
 translate S CCDlgPassword   {Contraseña:}
 translate S CCDlgShowPassword {Mostrar contraseña}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate S IERotate  {Rotar}
 
 translate S Board {Tablero}

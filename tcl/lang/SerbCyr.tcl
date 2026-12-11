@@ -2130,6 +2130,7 @@ translate J SoundsAnnounceNew {Најавите нове потезе како �
 translate J SoundsMoveSoundOnly {Премести само звук (онемогући најаве)}
 translate J SoundsAnnounceForward {Најавите потезе када се крећете напред за један потез}
 translate J SoundsAnnounceBack {Најавите када повлачите или померате један потез уназад}
+translate J SoundsAnnotationCues {Звучни знакови за напомене (!!, !, !?, ?!, ?, ??) и коментаре када се крећете напред}
 translate J SoundsSoundDisabled {Сцид није могао да пронађе Снацк аудио пакет при покретању;\nЗвук је онемогућен.}
 
 # Upgrading databases:
@@ -2410,9 +2411,7 @@ translate J CCDlgLoginName  {Име за пријаву:}
 translate J CCDlgPassword   {Лозинка:}
 translate J CCDlgShowPassword {Прикажи лозинку}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate J IERotate  {Ротирај}
 
 translate J Board {одбора}

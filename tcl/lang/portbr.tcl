@@ -2114,6 +2114,7 @@ translate B SoundsAnnounceNew {Anuncia novos movimentos quando eles são feitos}
 translate B SoundsMoveSoundOnly {Mover apenas som (desativar anúncios)}
 translate B SoundsAnnounceForward {Anuncia movimentos quando avançar um movimento} 
 translate B SoundsAnnounceBack {Anuncia movimentos quando retroceder um movimento} 
+translate B SoundsAnnotationCues {Dicas sonoras para anotações (!!, !, !?, ?!, ?, ??) e comentários ao avançar}
 translate B SoundsSoundDisabled {O Scid não conseguiu encontrar o pacote de áudio Snack na inicialização;\nSound está desativado.}
 
 # Upgrading databases:
@@ -2399,9 +2400,7 @@ translate B CCDlgLoginName  {Login Name:}
 translate B CCDlgPassword   {Senha:}
 translate B CCDlgShowPassword {Mostra a Senha}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate B IERotate  {Girar}
 
 translate B Board {Tabuleiro}

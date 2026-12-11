@@ -2090,6 +2090,7 @@ translate Q SoundsAnnounceNew {Оголошуйте про нові кроки �
 translate Q SoundsMoveSoundOnly {Перемістити лише звук (вимкнути оголошення)}
 translate Q SoundsAnnounceForward {Оголошуйте ходи при переході на один хід вперед}
 translate Q SoundsAnnounceBack {Оголошувати при відводі або переміщенні на один хід назад}
+translate Q SoundsAnnotationCues {Звукові підказки для анотацій (!!, !, !?, ?!, ?, ??) і коментарів під час руху вперед}
 translate Q SoundsSoundDisabled {Scid не може знайти аудіопакет Snack під час запуску;\nЗвук вимкнено.}
 
 # Upgrading databases:
@@ -2370,9 +2371,7 @@ translate Q CCDlgLoginName  {Ім'я для входу:}
 translate Q CCDlgPassword   {Пароль:}
 translate Q CCDlgShowPassword {Показати пароль}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate Q IERotate  {Обертати}
 
 translate Q Board {дошка}

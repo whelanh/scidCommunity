@@ -2088,6 +2088,7 @@ translate F SoundsAnnounceNew {Annoncer les coups joués}
 translate F SoundsMoveSoundOnly {Déplacer le son uniquement (désactiver les annonces)}
 translate F SoundsAnnounceForward {Annoncer les coups quand on avance d’un coup}
 translate F SoundsAnnounceBack {Annoncer les coups quand on recule d’un coup}
+translate F SoundsAnnotationCues {Des signaux sonores pour les annotations (!!, !, !?, ?!, ?, ??) et les commentaires lors de la progression}
 translate F SoundsSoundDisabled {Scid n'a pas pu trouver le paquet audio de Snack au démarrage;\nle son est désactivé.}
 
 # Upgrading databases:
@@ -2371,9 +2372,7 @@ translate F CCDlgLoginName  {Login:}
 translate F CCDlgPassword   {Mot de passe:}
 translate F CCDlgShowPassword {Montrer le mot de passe}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate F IERotate  {Tourner}
 
 translate F Board {Échiquier}

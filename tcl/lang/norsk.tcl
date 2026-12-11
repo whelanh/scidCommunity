@@ -2106,6 +2106,7 @@ translate O SoundsAnnounceNew {Announce new moves as they are made} ;# ***
 translate O SoundsMoveSoundOnly {Bare flytt lyd (deaktiver kunngjøringer)}
 translate O SoundsAnnounceForward {Announce moves when moving forward one move} ;# ***
 translate O SoundsAnnounceBack {Announce when retracting or moving back one move} ;# ***
+translate O SoundsAnnotationCues {Lydsignaler for merknader (!!, !, !?, ?!, ?, ??) og kommentarer når du går videre}
 translate O SoundsSoundDisabled {Scid kunne ikke finne Snack-lydpakken ved oppstart;\nLyden er deaktivert.}
 
 # Upgrading databases:
@@ -2391,9 +2392,7 @@ translate O CCDlgLoginName  {Påloggingsnavn:}
 translate O CCDlgPassword   {Passord:}
 translate O CCDlgShowPassword {Vis passord}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate O IERotate  {Rotere}
 
 translate O Board {Borde}

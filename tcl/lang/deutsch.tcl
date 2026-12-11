@@ -2152,6 +2152,7 @@ translate D SoundsAnnounceNew {Kündige neue Züge an, wenn sie ausgeführt werd
 translate D SoundsMoveSoundOnly {Nur Ton bewegen (Ansagen deaktivieren)}
 translate D SoundsAnnounceForward {Künde Zug an beim Vorwärtspielen}
 translate D SoundsAnnounceBack {Kündige Zug an beim Zurückgehen}
+translate D SoundsAnnotationCues {Akustische Hinweise für Anmerkungen (!!, !, !?, ?!, ?, ??) und Kommentare im weiteren Verlauf}
 translate D SoundsSoundDisabled {scidCommunity hat das Snack Audio Paket beim Start nicht gefunden.\nTon ist abgeschaltet.}
 
 # Upgrading databases:
@@ -2441,9 +2442,7 @@ translate D CCDlgLoginName  {Login Name:}
 translate D CCDlgPassword   {Passwort:}
 translate D CCDlgShowPassword {Passwort anzeigen}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate D IERotate  {Brett drehen}
 
 translate D Board {Brett}

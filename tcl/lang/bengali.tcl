@@ -2089,6 +2089,7 @@ translate b SoundsAnnounceNew {সেগুলি তৈরি হওয়া�
 translate b SoundsMoveSoundOnly {শুধুমাত্র শব্দ সরান (ঘোষণা নিষ্ক্রিয় করুন)}
 translate b SoundsAnnounceForward {এক চাল এগিয়ে যাওয়ার সময় পদক্ষেপগুলি ঘোষণা করুন}
 translate b SoundsAnnounceBack {এক চাল প্রত্যাহার বা সরানোর সময় ঘোষণা করুন}
+translate b SoundsAnnotationCues {টীকা (!!, !, !?, ?!, ?, ??) এবং মন্তব্যের জন্য সাউন্ড ইঙ্গিত}
 translate b SoundsSoundDisabled {Scid স্টার্টআপে স্ন্যাক অডিও প্যাকেজ খুঁজে পায়নি;\nসাউন্ড নিষ্ক্রিয়।}
 
 # Upgrading databases:
@@ -2369,9 +2370,7 @@ translate b CCDlgLoginName  {লগইন নাম:}
 translate b CCDlgPassword   {পাসওয়ার্ড:}
 translate b CCDlgShowPassword {পাসওয়ার্ড দেখান}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate b IERotate  {ঘোরান}
 
 translate b Board {বোর্ড}

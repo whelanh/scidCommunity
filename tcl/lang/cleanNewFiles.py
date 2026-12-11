@@ -205,6 +205,37 @@ def parse_target_file(filepath):
 
     return header_lines, translations, footer_lines, encoding
 
+ENTRY_RE = re.compile(r'^\s*(menuText|translate)\s+\S+\s+(\S+)')
+
+def check_complete(header, translations, ref_lines):
+    """Return why the .new file cannot be cleaned, or None when it can.
+
+    Every menuText/translate key in the reference must have an entry inside
+    the target's setLanguage proc, and no entry may sit above that proc: the
+    header is copied out verbatim, so an entry there keeps its TODO marker and
+    stays outside the proc. Both are signs of a truncated .new file (an
+    interrupted machineTranslate run) or of a propagate run that matched
+    nothing in the language file.
+    """
+    in_header = [l for l in header if ENTRY_RE.match(l)]
+    if in_header:
+        return (f"{len(in_header)} entries sit above 'proc setLanguage_' "
+                f"(first: {in_header[0].strip()[:70]})")
+
+    in_proc = False
+    missing = []
+    for line in ref_lines:
+        if not in_proc:
+            in_proc = line.strip().startswith('proc setLanguage_')
+            continue
+        match = ENTRY_RE.match(line)
+        if match and (match.group(1), match.group(2)) not in translations:
+            missing.append(match.group(2))
+    if missing:
+        shown = ', '.join(missing[:5]) + (', ...' if len(missing) > 5 else '')
+        return f"{len(missing)} keys of the reference have no entry ({shown})"
+    return None
+
 def clean_and_reorder(target_file, reference_file, lang_code):
     header, translations, footer, target_encoding = parse_target_file(target_file)
     output_file = target_file + '.clean'
@@ -214,7 +245,17 @@ def clean_and_reorder(target_file, reference_file, lang_code):
     print(f"Reading reference file: {reference_file}")
     ref_lines, ref_enc = read_file_robust(reference_file)
     print(f"Reference encoding: {ref_enc}")
-    
+
+    problem = check_complete(header, translations, ref_lines)
+    if problem:
+        # A .clean written from this file would replace the language file's
+        # translations with "# MISSING TRANSLATION" stubs (as happened to
+        # czech.tcl on 2026-12-11), so none is written.
+        print(f"Refusing to write {output_file}: {problem}")
+        if os.path.exists(output_file):
+            os.remove(output_file)
+        return False
+
     try:
         # Write using the same encoding as the input target file
         with open(output_file, 'w', encoding=target_encoding) as out:
@@ -305,6 +346,7 @@ def clean_and_reorder(target_file, reference_file, lang_code):
                     out.write("\n")
                     
         print(f"Successfully cleaned file saved to: {output_file} ({target_encoding})")
+        return True
                     
     except Exception as e:
         print(f"Error: {e}")
@@ -349,8 +391,10 @@ def process_all_new_files(reference_file):
         print(f"{'='*70}")
         
         try:
-            clean_and_reorder(new_file, reference_file, lang_code)
-            processed_files.append(os.path.basename(new_file))
+            if clean_and_reorder(new_file, reference_file, lang_code):
+                processed_files.append(os.path.basename(new_file))
+            else:
+                skipped_files.append(os.path.basename(new_file))
         except Exception as e:
             print(f"Error processing {os.path.basename(new_file)}: {e}")
             skipped_files.append(os.path.basename(new_file))
@@ -367,8 +411,9 @@ def process_all_new_files(reference_file):
             print(f"  {fname} -> {fname}.clean")
     
     if skipped_files:
-        print(f"\nSkipped files: {', '.join(skipped_files)}")
-    
+        print(f"\nSkipped files (no .clean written, see the reasons above): "
+              f"{', '.join(skipped_files)}")
+
     print("\nNote: Check the .new.clean files for cleaned versions.")
     print("="*70)
 
@@ -405,7 +450,8 @@ Examples:
         if not args.code:
             parser.error('-c/--code is required when not using --all')
         
-        clean_and_reorder(args.target_file, args.reference, args.code)
+        if not clean_and_reorder(args.target_file, args.reference, args.code):
+            sys.exit(1)
 
 if __name__ == '__main__':
     main()

@@ -2112,6 +2112,7 @@ translate W SoundsAnnounceNew {Annonsera nya drag när de görs}
 translate W SoundsMoveSoundOnly {Flytta endast ljud (avaktivera meddelanden)}
 translate W SoundsAnnounceForward {Annonsera drag när du går fram ett drag}
 translate W SoundsAnnounceBack {Annonsera drag när du går fram eller tillbaka ett drag}
+translate W SoundsAnnotationCues {Ljudsignaler för kommentarer (!!, !, !?, ?!, ?, ??) och kommentarer när du går framåt}
 translate W SoundsSoundDisabled {Scid kunde inte hitta Snack-ljudpaketet vid start;\nLjudet är inaktiverat.}
 
 # Upgrading databases:
@@ -2397,9 +2398,7 @@ translate W CCDlgLoginName  {Inloggningsnamn:}
 translate W CCDlgPassword   {Lösenord:}
 translate W CCDlgShowPassword {Visa lösenord}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate W IERotate  {Rotera}
 
 translate W Board {Bräde}

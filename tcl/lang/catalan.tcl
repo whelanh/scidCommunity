@@ -2128,6 +2128,7 @@ translate K SoundsAnnounceNew {Anunciar noves jugades quan estiguin fetes}
 translate K SoundsMoveSoundOnly {Mou només el so (desactiva els anuncis)}
 translate K SoundsAnnounceForward {Anunciar jugades quan avancem una jugada}
 translate K SoundsAnnounceBack {Anunciar jugada quan rectifiquem o retrocedim una jugada}
+translate K SoundsAnnotationCues {Indicis sonors per a anotacions (!!, !, !?, ?!, ?, ??) i comentaris en avançar}
 translate K SoundsSoundDisabled {L'Scid no ha pogut trobar el paquet d'àudio Snack al inicialitzar;\nEl so està desactivat.}
 
 # Upgrading databases:
@@ -2413,9 +2414,7 @@ translate K CCDlgLoginName  {Nom del perfil:}
 translate K CCDlgPassword   {Contrasenya:}
 translate K CCDlgShowPassword {Mostra contrasenya}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate K IERotate  {Rotar}
 
 translate K Board {Escaquer}

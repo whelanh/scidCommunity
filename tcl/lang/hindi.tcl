@@ -2089,6 +2089,7 @@ translate h SoundsAnnounceNew {जैसे ही नए कदम उठाए
 translate h SoundsMoveSoundOnly {केवल ध्वनि स्थानांतरित करें (घोषणाएँ अक्षम करें)}
 translate h SoundsAnnounceForward {एक कदम आगे बढ़ने पर चाल की घोषणा करें}
 translate h SoundsAnnounceBack {एक चाल पीछे हटते या पीछे हटते समय घोषणा करें}
+translate h SoundsAnnotationCues {आगे बढ़ते समय एनोटेशन (!!, !, !?, ?!, ?, ??) और टिप्पणियों के लिए ध्वनि संकेत}
 translate h SoundsSoundDisabled {स्किड को स्टार्टअप पर स्नैक ऑडियो पैकेज नहीं मिला;\nध्वनि अक्षम है।}
 
 # Upgrading databases:
@@ -2369,9 +2370,7 @@ translate h CCDlgLoginName  {लॉगिन नाम:}
 translate h CCDlgPassword   {पासवर्ड:}
 translate h CCDlgShowPassword {पासवर्ड दिखाए}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate h IERotate  {घुमाएँ}
 
 translate h Board {तख़्ता}

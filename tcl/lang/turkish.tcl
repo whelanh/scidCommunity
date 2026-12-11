@@ -2093,6 +2093,7 @@ translate T SoundsAnnounceNew {Yeni hamleleri yapıldıkça duyurun}
 translate T SoundsMoveSoundOnly {Yalnızca sesi taşı (duyuruları devre dışı bırak)}
 translate T SoundsAnnounceForward {Bir hamle ileri giderken hamleleri duyurun}
 translate T SoundsAnnounceBack {Geri çekilirken veya bir hamle geri giderken duyurun}
+translate T SoundsAnnotationCues {İlerlerken ek açıklamalar (!!, !, !?, ?!, ?, ??) ve yorumlar için sesli ipuçları}
 translate T SoundsSoundDisabled {Scid başlangıçta Snack ses paketini bulamadı;\nSes devre dışı.}
 
 # Upgrading databases:
@@ -2373,9 +2374,7 @@ translate T CCDlgLoginName  {Giriş Adı:}
 translate T CCDlgPassword   {Şifre:}
 translate T CCDlgShowPassword {Şifreyi göster}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate T IERotate  {Döndür}
 
 translate T Board {Pano}

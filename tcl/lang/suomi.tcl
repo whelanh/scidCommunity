@@ -2139,6 +2139,7 @@ translate U SoundsAnnounceNew {Ilmoita uudet siirrot}
 translate U SoundsMoveSoundOnly {Vain siirtoääni (poista ilmoitukset käytöstä)}
 translate U SoundsAnnounceForward {Ilmoita, kun siirrytään eteenpäin yksi siirto}
 translate U SoundsAnnounceBack {Ilmoita, kun siirrytään taaksepäin yksi siirto}
+translate U SoundsAnnotationCues {Äänimerkkejä huomautuksille (!!, !, !?, ?!, ?, ??) ja kommenteille eteenpäin siirryttäessä}
 translate U SoundsSoundDisabled {Scid ei löytänyt Snack-äänipakettia käynnistyksen yhteydessä;\nÄäni on poistettu käytöstä.}
 
 # Upgrading databases:
@@ -2422,9 +2423,7 @@ translate U CCDlgLoginName  {Käyttäjätunnus:}
 translate U CCDlgPassword   {Salasana:}
 translate U CCDlgShowPassword {Näytä salasana}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate U IERotate  {Käännä}
 
 translate U Board {Lauta}

@@ -2067,6 +2067,7 @@ translate M SoundsAnnounceNew {宣布新举措}
 translate M SoundsMoveSoundOnly {仅移动声音（禁用公告）}
 translate M SoundsAnnounceForward {前进一步时宣布动作}
 translate M SoundsAnnounceBack {撤回或后退一步时发出通知}
+translate M SoundsAnnotationCues {注释的声音提示（！！、！、！？、？！、？、？）和前进时的评论}
 translate M SoundsSoundDisabled {Scid 在启动时找不到 Snack 音频包；\n声音被禁用。}
 
 # Upgrading databases:
@@ -2347,9 +2348,7 @@ translate M CCDlgLoginName  {登录名：}
 translate M CCDlgPassword   {密码：}
 translate M CCDlgShowPassword {显示密码}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate M IERotate  {旋转}
 
 translate M Board {木板}

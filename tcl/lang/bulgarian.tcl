@@ -2130,6 +2130,7 @@ translate g SoundsAnnounceNew {Обявете нови ходове, докат�
 translate g SoundsMoveSoundOnly {Преместване само на звук (деактивиране на съобщения)}
 translate g SoundsAnnounceForward {Обявявайте ходове, когато се придвижвате с един ход напред}
 translate g SoundsAnnounceBack {Съобщаване при прибиране или придвижване назад с един ход}
+translate g SoundsAnnotationCues {Звукови знаци за анотации (!!, !, !?, ?!, ?, ??) и коментари при движение напред}
 translate g SoundsSoundDisabled {Scid не можа да намери аудио пакета Snack при стартиране;\nЗвукът е деактивиран.}
 
 # Upgrading databases:
@@ -2410,9 +2411,7 @@ translate g CCDlgLoginName  {Име за вход:}
 translate g CCDlgPassword   {Парола:}
 translate g CCDlgShowPassword {Покажи парола}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate g IERotate  {Завъртете}
 
 translate g Board {дъска}

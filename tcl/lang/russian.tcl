@@ -2108,6 +2108,7 @@ translate R SoundsAnnounceNew {Уведомлять о новых ходах, к
 translate R SoundsMoveSoundOnly {Перемещать только звук (отключить объявления)}
 translate R SoundsAnnounceForward {Уведомлять о ходе, когда сделан один ход вперёд}
 translate R SoundsAnnounceBack {Уведомлять о сокращении или отмене одного хода}
+translate R SoundsAnnotationCues {Звуковые сигналы для аннотаций (!!, !, !?, ?!, ?, ??) и комментариев при движении вперед}
 translate R SoundsSoundDisabled {Scid не смог найти аудио пакет Snack при запуске; \nSound отключен.}
 
 # Upgrading databases:
@@ -2393,9 +2394,7 @@ translate R CCDlgLoginName  {Логин:}
 translate R CCDlgPassword   {Пароль:}
 translate R CCDlgShowPassword {Показать пароль}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate R IERotate  {Вращать}
 
 translate R Board {Доска}

@@ -2133,6 +2133,7 @@ translate G SoundsAnnounceNew {Αναγγελία των νέων κινήσεω
 translate G SoundsMoveSoundOnly {Μετακίνηση μόνο ήχου (απενεργοποίηση ανακοινώσεων)}
 translate G SoundsAnnounceForward {Αναγγελία όταν πρόκειται για μια κίνηση προς τα εμπρός}
 translate G SoundsAnnounceBack {Αναγγελία όταν πρόκειται για αναδρομή ή για κίνηση προς τα πίσω}
+translate G SoundsAnnotationCues {Ηχητικά στοιχεία για σχολιασμούς (!!, !, !?, ?!, ?, ??) και σχόλια όταν προχωράτε μπροστά}
 translate G SoundsSoundDisabled {Η Scid δεν μπόρεσε να βρει το πακέτο ήχου Snack κατά την εκκίνηση.\nΟ ήχος είναι απενεργοποιημένος.}
 
 # Upgrading databases:
@@ -2418,9 +2419,7 @@ translate G CCDlgLoginName  {Όνομα σύνδεσης:}
 translate G CCDlgPassword   {Κωδικός:}
 translate G CCDlgShowPassword {Εμφάνιση κωδικού πρόσβασης}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate G IERotate  {Περιστροφή}
 
 translate G Board {Σκακιέρα}

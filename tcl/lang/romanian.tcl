@@ -2130,6 +2130,7 @@ translate L SoundsAnnounceNew {Anunțați mișcări noi pe măsură ce sunt făc
 translate L SoundsMoveSoundOnly {Mutați numai sunetul (dezactivați anunțurile)}
 translate L SoundsAnnounceForward {Anunțați mișcări atunci când avansați cu o mișcare}
 translate L SoundsAnnounceBack {Anunțați când vă retrageți sau vă întoarceți cu o mișcare}
+translate L SoundsAnnotationCues {Indici sonori pentru adnotări (!!, !, !?, ?!, ?, ??) și comentarii atunci când mergi mai departe}
 translate L SoundsSoundDisabled {Scid nu a putut găsi pachetul audio Snack la pornire;\nSunetul este dezactivat.}
 
 # Upgrading databases:
@@ -2410,9 +2411,7 @@ translate L CCDlgLoginName  {Nume de conectare:}
 translate L CCDlgPassword   {Parolă:}
 translate L CCDlgShowPassword {Afișați parola}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate L IERotate  {Roti}
 
 translate L Board {Bord}

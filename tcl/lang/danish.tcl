@@ -2026,6 +2026,7 @@ translate d SoundsAnnounceNew {Læs nye træk op, når de udføres}
 translate d SoundsMoveSoundOnly {Afspil kun træklyd (ingen oplæsning)}
 translate d SoundsAnnounceForward {Læs trækket op, når der gås ét træk frem}
 translate d SoundsAnnounceBack {Giv besked, når et træk tages tilbage, eller der gås ét træk tilbage}
+translate d SoundsAnnotationCues {Lydsignaler til annoteringer (!!, !, !?, ?!, ?, ??) og kommentarer, når du går videre}
 translate d SoundsSoundDisabled {Scid kunne ikke finde lydpakken Snack ved opstart.\nLyden er slået fra.}
 
 # Upgrading databases:
@@ -2311,9 +2312,7 @@ translate d CCDlgLoginName {Brugernavn:}
 translate d CCDlgPassword {Adgangskode:}
 translate d CCDlgShowPassword {Vis adgangskode}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate d IERotate {Drej}
 
 translate d Board {Bræt}

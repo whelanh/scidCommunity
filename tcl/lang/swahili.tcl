@@ -2089,6 +2089,7 @@ translate Z SoundsAnnounceNew {Tangaza hatua mpya zinapofanywa}
 translate Z SoundsMoveSoundOnly {Sogeza sauti pekee (zima matangazo)}
 translate Z SoundsAnnounceForward {Tangaza hatua unaposonga mbele hatua moja}
 translate Z SoundsAnnounceBack {Tangaza unapofuta au kurudi nyuma hatua moja}
+translate Z SoundsAnnotationCues {Viashiria vya sauti vya ufafanuzi (!!, !, !?, ?!, ?, ??) na maoni wakati wa kusonga mbele}
 translate Z SoundsSoundDisabled {Scid haikuweza kupata kifurushi cha sauti cha Snack wakati wa kuanza;\nSauti imezimwa.}
 
 # Upgrading databases:
@@ -2369,9 +2370,7 @@ translate Z CCDlgLoginName  {Jina la Kuingia:}
 translate Z CCDlgPassword   {Nenosiri:}
 translate Z CCDlgShowPassword {Onyesha nenosiri}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate Z IERotate  {Zungusha}
 
 translate Z Board {Bodi}

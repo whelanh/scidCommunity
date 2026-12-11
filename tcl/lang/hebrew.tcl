@@ -2090,6 +2090,7 @@ translate V SoundsAnnounceNew {הכריזו על מהלכים חדשים תוך 
 translate V SoundsMoveSoundOnly {הזזת צליל בלבד (השבת הודעות)}
 translate V SoundsAnnounceForward {הכריז על מהלכים כאשר אתה מתקדם מהלך אחד}
 translate V SoundsAnnounceBack {הכריז בעת נסיגה או הזזה אחורה מהלך אחד}
+translate V SoundsAnnotationCues {רמזים קוליים להערות (!!, !, !?, ?!, ?, ??) והערות בעת התקדמות}
 translate V SoundsSoundDisabled {Scid לא הצליח למצוא את חבילת השמע Snack בעת ההפעלה;\nהסאונד מושבת.}
 
 # Upgrading databases:
@@ -2370,9 +2371,7 @@ translate V CCDlgLoginName  {שם כניסה:}
 translate V CCDlgPassword   {סִיסמָה:}
 translate V CCDlgShowPassword {הצג סיסמה}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate V IERotate  {לְסוֹבֵב}
 
 translate V Board {לוּחַ}

@@ -2131,6 +2131,7 @@ translate N SoundsAnnounceNew {Kondig nieuwe zetten aan als ze gedaan worden} ;
 translate N SoundsMoveSoundOnly {Alleen geluid verplaatsen (aankondigingen uitschakelen)}
 translate N SoundsAnnounceForward {Kondig  aan als één zet vooruit gedaan wordt} ;
 translate N SoundsAnnounceBack {Kondig  aan als één zet terug gedaan of genomen wordt} ;
+translate N SoundsAnnotationCues {Geluidssignalen voor annotaties (!!, !, !?, ?!, ?, ??) en opmerkingen bij het vooruitgaan}
 translate N SoundsSoundDisabled {Scid kon het snack-audiopakket niet vinden bij het opstarten;\nhet geluid is uitgeschakeld.}
 
 # Upgrading databases:
@@ -2416,9 +2417,7 @@ translate N CCDlgLoginName  {Login Naam:}
 translate N CCDlgPassword   {Paswoord:}
 translate N CCDlgShowPassword {Wachtwoord tonen}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate N IERotate  {Roteer}
 
 translate N Board {Bord}

@@ -2130,6 +2130,7 @@ translate k SoundsAnnounceNew {새로운 움직임이 만들어 발표하세요.
 translate k SoundsMoveSoundOnly {소리만 이동(공지사항 문의)}
 translate k SoundsAnnounceForward {앞으로 나아갈 수 있음을 알립니다.}
 translate k SoundsAnnounceBack {후퇴하거나 한 곳으로 이동할 때 알림}
+translate k SoundsAnnotationCues {앞으로 나아갈 때 주석(!!, !, !?, ?!, ?, ??) 및 설명에 대한 소리 신호}
 translate k SoundsSoundDisabled {Scid가 시작되었습니다. Snack 오디오 패키지를 찾을 수 있는 부품이 없습니다.\n사운드가 문의해 보세요.}
 
 # Upgrading databases:
@@ -2410,9 +2411,7 @@ translate k CCDlgLoginName  {로그인 이름:}
 translate k CCDlgPassword   {포스틱:}
 translate k CCDlgShowPassword {포스틱 표시}
 
-# Connect Hardware dialogs
-
-# Input Engine dialogs
+# Rotate the board (board context menu)
 translate k IERotate  {회전}
 
 translate k Board {판자}
