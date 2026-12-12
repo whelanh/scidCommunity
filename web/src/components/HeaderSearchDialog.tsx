@@ -816,9 +816,18 @@ export function HeaderSearchDialog({
             <button
               type="button"
               className="btn"
+              disabled={busy}
               onClick={async () => {
-                await onReset();
-                onClose();
+                setErr("");
+                setBusy(true);
+                try {
+                  await onReset();
+                  onClose();
+                } catch (error) {
+                  setErr(error instanceof Error ? error.message : String(error));
+                } finally {
+                  setBusy(false);
+                }
               }}
             >
               Reset Filter

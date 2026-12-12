@@ -172,7 +172,9 @@ export function GameListPane({
         })
         .catch(() => {})
         .finally(() => {
-          inflightRef.current.delete(page);
+          if (!signal?.aborted) {
+            inflightRef.current.delete(page);
+          }
         });
     }
   }, [baseId, filterId, filterVersion, sort, missingPagesKey]);

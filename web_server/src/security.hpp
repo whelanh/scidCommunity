@@ -23,6 +23,11 @@ public:
 	/// populates `res` with 403 JSON error.
 	bool authorize(const httplib::Request& req, httplib::Response& res) const;
 
+	/// Validate Host / Sec-Fetch-Site / Origin on static HTML bootstrap routes
+	/// (without requiring a session token).
+	bool authorizeStatic(const httplib::Request& req,
+	                     httplib::Response& res) const;
+
 private:
 	bool isAllowedHost(std::string_view hostHeader) const;
 	bool isAllowedOrigin(std::string_view originHeader,
@@ -30,7 +35,6 @@ private:
 	bool hasValidToken(const httplib::Request& req) const;
 
 	std::string bindHost_;
-	bool bindIsWildcard_ = false;
 	std::string authToken_;
 	std::vector<std::string> allowedHosts_;
 	std::vector<std::string> allowedOrigins_;

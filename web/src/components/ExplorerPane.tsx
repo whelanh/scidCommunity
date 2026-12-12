@@ -58,16 +58,24 @@ export function ExplorerPane({
 
   const filteredBooks = useMemo(() => {
     const q = bookSearch.trim().toLowerCase();
-    if (!q) return books.slice(0, 120);
-    return books
-      .filter(
-        (b) =>
-          b.name.toLowerCase().includes(q) ||
-          b.id.toLowerCase().includes(q) ||
-          b.category.toLowerCase().includes(q)
-      )
-      .slice(0, 120);
-  }, [books, bookSearch]);
+    const list = !q
+      ? books.slice(0, 120)
+      : books
+          .filter(
+            (b) =>
+              b.name.toLowerCase().includes(q) ||
+              b.id.toLowerCase().includes(q) ||
+              b.category.toLowerCase().includes(q)
+          )
+          .slice(0, 120);
+    if (selectedBook && !list.some((b) => b.id === selectedBook)) {
+      const current = books.find((b) => b.id === selectedBook);
+      if (current) {
+        return [current, ...list];
+      }
+    }
+    return list;
+  }, [books, bookSearch, selectedBook]);
 
   const effectiveTreeBaseId = treeBaseId ?? activeBaseId;
   const isCustomRefBase =

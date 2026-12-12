@@ -240,14 +240,7 @@ export function NotationPane({
       <div className="notation-scroll">
         {root?.comment && <div className="move-comment">{root.comment}</div>}
         {root && root.children.length > 0 ? (
-          <>
-            {renderLine(root.children[0], false)}
-            {root.children.slice(1).map((cid) => (
-              <span key={`rootvar_${cid}`} className="variation-block">
-                ({renderLine(cid, true)})
-              </span>
-            ))}
-          </>
+          renderLine(root.children[0], false)
         ) : (
           <div className="empty-state">
             No moves yet. Select a game below, drag pieces on the board, or

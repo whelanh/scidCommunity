@@ -76,6 +76,7 @@ export function BoardPane({
   const onUserMoveRef = useRef(onUserMove);
   onUserMoveRef.current = onUserMove;
 
+  const copyTimerRef = useRef<number | null>(null);
   const [copiedMsg, setCopiedMsg] = useState("");
   const [pendingPromo, setPendingPromo] = useState<{
     orig: Key;
@@ -223,14 +224,29 @@ export function BoardPane({
     evalMate !== undefined ? evalMate > 0 : (evalCp ?? 0) >= 0;
   const evalText = formatEvalShort(evalCp, evalMate);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   const copyText = async (label: string, text: string) => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
     try {
       await navigator.clipboard.writeText(text);
       setCopiedMsg(`${label} copied`);
-      window.setTimeout(() => setCopiedMsg(""), 1400);
     } catch {
       setCopiedMsg("Copy failed");
     }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedMsg("");
+      copyTimerRef.current = null;
+    }, 1400);
   };
 
   return (

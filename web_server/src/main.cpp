@@ -156,9 +156,13 @@ int main(int argc, char* argv[]) {
 			const std::string tokenizedIndex =
 			    scidweb::injectMetaToken(rawIndex, cfg.authToken);
 			server.set_file_request_handler(
-			    [tokenizedIndex](const httplib::Request& req,
-			                     httplib::Response& res) {
+			    [tokenizedIndex, &security](const httplib::Request& req,
+			                                httplib::Response& res) {
 				    if (req.path == "/" || req.path == "/index.html") {
+					    if (!security.authorizeStatic(req, res)) {
+						    res.set_header("Cache-Control", "no-store");
+						    return;
+					    }
 					    res.set_header("Cache-Control", "no-store");
 					    res.set_content(tokenizedIndex, "text/html; charset=utf-8");
 				    }

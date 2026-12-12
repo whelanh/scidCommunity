@@ -546,6 +546,11 @@ export function App() {
     if (treeBaseId === baseId) {
       setTreeBaseId(null);
     }
+    if (activeBaseId === baseId) {
+      setFilterByPosition(false);
+      setTreeFilterId("");
+      setSelectedGameNum(null);
+    }
     setOpenBases((prev) => {
       const remaining = prev.filter((b) => b.baseId !== baseId);
       if (activeBaseId === baseId) {
@@ -725,10 +730,16 @@ export function App() {
 
   const handleQuickPlayer = (player: string) => {
     if (!player.trim()) {
-      handleResetFilter();
+      void handleResetFilter().catch((err) => {
+        console.error("Failed to reset filter:", err);
+      });
       return;
     }
-    handleHeaderSearch({ player: player.trim(), filterOp: "RESET" });
+    void handleHeaderSearch({ player: player.trim(), filterOp: "RESET" }).catch(
+      (err) => {
+        console.error("Quick player search failed:", err);
+      }
+    );
   };
 
   const effectiveGameListFilterId = useMemo(() => {

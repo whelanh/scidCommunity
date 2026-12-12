@@ -308,6 +308,7 @@ export function createTreeFromPgn(
 
   let seq = 1;
   let totalMoves = 0;
+  let illegalError: string | null = null;
 
   function walkChildren(
     parentId: string,
@@ -315,9 +316,15 @@ export function createTreeFromPgn(
     children: ChildNode<PgnNodeData>[]
   ) {
     for (const child of children) {
+      if (illegalError) return;
       const posCopy = parentPos.clone();
       const move = parseSan(posCopy, child.data.san);
-      if (!move) continue;
+      if (!move) {
+        const parentNode = nodes[parentId];
+        const moveNum = Math.floor((parentNode.ply + 2) / 2);
+        illegalError = `Illegal move "${child.data.san}" in PGN (move ${moveNum}).`;
+        return;
+      }
       const san = makeSan(posCopy, move);
       const uci = makeUci(move);
       posCopy.play(move);
@@ -348,6 +355,9 @@ export function createTreeFromPgn(
 
   if (game.moves.children.length > 0) {
     walkChildren(rootId, startPos as Chess, game.moves.children);
+  }
+  if (illegalError) {
+    return { error: illegalError };
   }
 
   const tags: Record<string, string> = {};
@@ -688,11 +698,6 @@ export function serializeTreeToPgn(tree: GameTree): string {
 
   if (root && root.children.length > 0) {
     emitLine(root.children[0]);
-    for (let i = 1; i < root.children.length; i++) {
-      tokens.push("(");
-      emitLine(root.children[i]);
-      tokens.push(")");
-    }
   }
 
   const resultVal = (tags.Result || "*").trim() || "*";

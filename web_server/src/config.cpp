@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
+#include <iostream>
 #include <nlohmann/json.hpp>
 #include <set>
 #include <unistd.h>
@@ -224,25 +225,44 @@ resolveDatabase(const std::string& relId,
 	entry.name = resolved->filename().string();
 	entry.fullPath = resolved->string();
 
-	if (lowerRel.ends_with(".pgn") && fs::is_regular_file(*resolved, ec)) {
+	auto isFileWithinAnyRoot = [&](const fs::path& p, bool required) -> bool {
+		std::error_code fileEc;
+		if (!fs::exists(p, fileEc)) return !required;
+		if (!fs::is_regular_file(p, fileEc)) return false;
+		fs::path canonicalFile = fs::weakly_canonical(p, fileEc);
+		if (fileEc) return false;
+		for (const auto& root : dbDirs) {
+			std::error_code rootEc;
+			fs::path canonicalRoot = fs::weakly_canonical(root, rootEc);
+			if (!rootEc && fs::exists(canonicalRoot, rootEc) &&
+			    isWithinRoot(canonicalFile, canonicalRoot)) {
+				return true;
+			}
+		}
+		return false;
+	};
+
+	if (lowerRel.ends_with(".pgn") && isFileWithinAnyRoot(*resolved, true)) {
 		entry.codec = "PGN";
 		entry.sizeBytes = safeFileSize(*resolved);
 		return entry;
 	}
 	fs::path si5(resolved->string() + ".si5");
-	if (fs::is_regular_file(si5, ec)) {
+	fs::path sg5(resolved->string() + ".sg5");
+	fs::path sn5(resolved->string() + ".sn5");
+	if (isFileWithinAnyRoot(si5, true) && isFileWithinAnyRoot(sg5, false) &&
+	    isFileWithinAnyRoot(sn5, false)) {
 		entry.codec = "SCID5";
-		entry.sizeBytes = safeFileSize(si5) +
-		                  safeFileSize(fs::path(resolved->string() + ".sg5")) +
-		                  safeFileSize(fs::path(resolved->string() + ".sn5"));
+		entry.sizeBytes = safeFileSize(si5) + safeFileSize(sg5) + safeFileSize(sn5);
 		return entry;
 	}
 	fs::path si4(resolved->string() + ".si4");
-	if (fs::is_regular_file(si4, ec)) {
+	fs::path sg4(resolved->string() + ".sg4");
+	fs::path sn4(resolved->string() + ".sn4");
+	if (isFileWithinAnyRoot(si4, true) && isFileWithinAnyRoot(sg4, false) &&
+	    isFileWithinAnyRoot(sn4, false)) {
 		entry.codec = "SCID4";
-		entry.sizeBytes = safeFileSize(si4) +
-		                  safeFileSize(fs::path(resolved->string() + ".sg4")) +
-		                  safeFileSize(fs::path(resolved->string() + ".sn4"));
+		entry.sizeBytes = safeFileSize(si4) + safeFileSize(sg4) + safeFileSize(sn4);
 		return entry;
 	}
 	return std::nullopt;
@@ -300,11 +320,19 @@ std::vector<EngineSpec> loadEngines(const fs::path& configPath) {
 					}
 					if (!spec.id.empty() && !spec.command.empty()) {
 						specs.push_back(std::move(spec));
+					} else {
+						std::cerr << "[scid-web] warning: skipping engine entry in "
+						          << configPath << " missing 'id' or 'command'\n";
 					}
 				}
 				return specs;
+			} catch (const std::exception& e) {
+				std::cerr << "[scid-web] warning: failed to parse engines config "
+				          << configPath << ": " << e.what()
+				          << " (falling back to auto-detection)\n";
 			} catch (...) {
-				// Fall through to auto-detection
+				std::cerr << "[scid-web] warning: failed to parse engines config "
+				          << configPath << " (falling back to auto-detection)\n";
 			}
 		}
 	}

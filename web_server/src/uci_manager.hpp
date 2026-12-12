@@ -60,11 +60,16 @@ public:
 private:
 	struct Session {
 		std::mutex mu;
+		std::mutex sendMu;
 		std::condition_variable cv;
+		std::condition_variable bestmoveCv;
 		std::deque<SseEvent> queue;
 		std::atomic<bool> stopReader{false};
+		std::atomic<bool> readerExited{false};
 		std::string engineId;
 		std::string currentFen;
+		bool searching = false;
+		bool waitingBestmove = false;
 		int currentMultiPV = 3;
 		int currentThreads = 4;
 		int currentHashMb = 256;

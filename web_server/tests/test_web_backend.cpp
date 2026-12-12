@@ -380,6 +380,17 @@ TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
 	int port = server.bind_to_any_port("127.0.0.1");
 	ASSERT_GT(port, 0);
 	std::thread serverThread([&]() { server.listen_after_bind(); });
+	struct ServerCleanup {
+		httplib::Server& srv;
+		std::thread& th;
+		fs::path dir;
+		~ServerCleanup() {
+			srv.stop();
+			if (th.joinable()) th.join();
+			std::error_code ec;
+			fs::remove_all(dir, ec);
+		}
+	} cleanup{server, serverThread, dir};
 	server.wait_until_ready();
 
 	httplib::Client cli("127.0.0.1", port);
@@ -445,7 +456,24 @@ TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
 	EXPECT_NE(injected.find("meta name=\"scid-web-token\""), std::string::npos);
 	EXPECT_NE(injected.find(cfg.authToken), std::string::npos);
 
-	server.stop();
-	serverThread.join();
-	fs::remove_all(dir);
+	// 9. Wildcard bind without --allowed-host still rejects foreign Host (anti-DNS-rebinding)
+	scidweb::ServerConfig wildCfg;
+	wildCfg.host = "0.0.0.0";
+	wildCfg.authToken = "tok";
+	scidweb::SecurityGuard wildGuard(wildCfg);
+	httplib::Request wildReq;
+	httplib::Response wildRes;
+	wildReq.method = "GET";
+	wildReq.path = "/";
+	wildReq.headers.emplace("Host", "evil.example:8780");
+	EXPECT_FALSE(wildGuard.authorizeStatic(wildReq, wildRes));
+	EXPECT_EQ(wildRes.status, 403);
+
+	// 10. Malformed JSON type returns 400 rather than 500
+	auto badType = cli.Post(
+	    "/api/v1/bases/open",
+	    {{"Origin", sameOrigin}, {"X-Scid-Token", cfg.authToken}},
+	    R"({"path":5})", "application/json");
+	ASSERT_TRUE(badType);
+	EXPECT_EQ(badType->status, 400);
 }

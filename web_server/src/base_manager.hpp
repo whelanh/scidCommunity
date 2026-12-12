@@ -146,6 +146,7 @@ private:
 		int id = 0;
 		CatalogDbEntry meta;
 		std::unique_ptr<scidBaseT> base;
+		bool closed = false;
 		std::mutex mu;
 		std::deque<std::string> cachedSorts; // LRU of non-natural SortCaches (max 2)
 		std::unordered_map<std::string, std::string> sessionHeaderFilters;

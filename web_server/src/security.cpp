@@ -198,9 +198,8 @@ std::string injectMetaToken(const std::string& html, std::string_view token) {
 SecurityGuard::SecurityGuard(const ServerConfig& cfg)
     : bindHost_(toLowerAscii(trimAscii(cfg.host))),
       authToken_(cfg.authToken) {
-	if (bindHost_ == "0.0.0.0" || bindHost_ == "::" || bindHost_ == "[::]") {
-		bindIsWildcard_ = true;
-	} else if (!bindHost_.empty()) {
+	if (bindHost_ != "0.0.0.0" && bindHost_ != "::" && bindHost_ != "[::]" &&
+	    !bindHost_.empty()) {
 		auto parsed = parseAuthority(bindHost_);
 		if (parsed.valid) {
 			allowedHosts_.push_back(parsed.hostOnly);
@@ -226,9 +225,6 @@ SecurityGuard::SecurityGuard(const ServerConfig& cfg)
 bool SecurityGuard::isAllowedHost(std::string_view hostHeader) const {
 	auto parsed = parseAuthority(hostHeader);
 	if (!parsed.valid) return false;
-	if (bindIsWildcard_ && allowedHosts_.empty()) {
-		return true;
-	}
 	if (isLoopbackName(parsed.hostOnly)) {
 		return true;
 	}
@@ -288,8 +284,8 @@ bool SecurityGuard::hasValidToken(const httplib::Request& req) const {
 	return false;
 }
 
-bool SecurityGuard::authorize(const httplib::Request& req,
-                              httplib::Response& res) const {
+bool SecurityGuard::authorizeStatic(const httplib::Request& req,
+                                    httplib::Response& res) const {
 	if (!req.has_header("Host")) {
 		sendForbidden(res, "Missing Host header");
 		return false;
@@ -322,6 +318,15 @@ bool SecurityGuard::authorize(const httplib::Request& req,
 			sendForbidden(res, "Forbidden Origin header");
 			return false;
 		}
+	}
+
+	return true;
+}
+
+bool SecurityGuard::authorize(const httplib::Request& req,
+                              httplib::Response& res) const {
+	if (!authorizeStatic(req, res)) {
+		return false;
 	}
 
 	// Health probe is unauthenticated (safe read-only status check), still Host/Origin checked above.

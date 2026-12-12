@@ -244,8 +244,10 @@ nlohmann::json BaseManager::openBase(const std::string& relId,
 			mb->base->Close();
 			auto existing = bases_[it->second];
 			std::lock_guard<std::mutex> bLock(existing->mu);
-			httpStatus = 200;
-			return baseSummaryJson(existing->meta, existing->id, *existing->base);
+			if (!existing->closed && existing->base) {
+				httpStatus = 200;
+				return baseSummaryJson(existing->meta, existing->id, *existing->base);
+			}
 		}
 		assignedId = nextBaseId_++;
 		mb->id = assignedId;
@@ -273,6 +275,7 @@ bool BaseManager::closeBase(int baseId, std::string& errorOut) {
 		bases_.erase(it);
 	}
 	std::lock_guard<std::mutex> bLock(mb->mu);
+	mb->closed = true;
 	if (mb->base && mb->base->inUse) {
 		mb->base->Close();
 	}
@@ -293,6 +296,7 @@ nlohmann::json BaseManager::listOpenBases() {
 	nlohmann::json arr = nlohmann::json::array();
 	for (const auto& mb : snapshot) {
 		std::lock_guard<std::mutex> bLock(mb->mu);
+		if (mb->closed || !mb->base) continue;
 		arr.push_back(baseSummaryJson(mb->meta, mb->id, *mb->base));
 	}
 	return arr;
@@ -318,6 +322,11 @@ nlohmann::json BaseManager::listGames(int baseId, const std::string& filterId,
 	count = std::min<size_t>(count, 500);
 
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 	std::string fid = filterId.empty() ? "dbfilter" : filterId;
 	HFilter filter = mb->base->getFilter(fid);
 	if (filter == nullptr) {
@@ -416,6 +425,11 @@ nlohmann::json BaseManager::getGame(int baseId, uint32_t gameNum,
 	}
 
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 	if (gameNum == 0 || gameNum > mb->base->numGames()) {
 		httpStatus = 404;
 		errorOut = "Game number out of range";
@@ -523,6 +537,11 @@ nlohmann::json BaseManager::searchHeader(int baseId,
 	const filterOpT filterOp = parseFilterOp(q.filterOp);
 	std::string sess = sanitizeSession(sessionId);
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 	auto& fid = mb->sessionHeaderFilters[sess];
 	if (fid.empty()) {
 		fid = mb->base->newFilter();
@@ -716,6 +735,11 @@ nlohmann::json BaseManager::searchPosition(int baseId,
 	filterOpT filterOp = parseFilterOp(q.filterOp);
 	std::string sess = sanitizeSession(sessionId);
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 	auto& fid = mb->sessionHeaderFilters[sess];
 	if (fid.empty()) {
 		fid = mb->base->newFilter();
@@ -894,6 +918,11 @@ nlohmann::json BaseManager::searchMaterial(int baseId,
 	filterOpT filterOp = parseFilterOp(q.filterOp);
 	std::string sess = sanitizeSession(sessionId);
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 	auto& fid = mb->sessionHeaderFilters[sess];
 	if (fid.empty()) {
 		fid = mb->base->newFilter();
@@ -1018,6 +1047,11 @@ nlohmann::json BaseManager::saveGame(int baseId, uint32_t gameNum,
 	}
 
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 	if (mb->base->isReadOnly()) {
 		httpStatus = 403;
 		errorOut = "Database is read-only";
@@ -1087,6 +1121,11 @@ nlohmann::json BaseManager::resetFilter(int baseId,
 
 	std::string sess = sanitizeSession(sessionId);
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 	auto it = mb->sessionHeaderFilters.find(sess);
 	if (it != mb->sessionHeaderFilters.end()) {
 		HFilter f = mb->base->getFilter(it->second);
@@ -1138,6 +1177,11 @@ nlohmann::json BaseManager::queryTree(int baseId, const std::string& fen,
 
 	auto t0 = std::chrono::steady_clock::now();
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 
 	// Re-check after acquiring mutex in case a newer request superseded us while waiting
 	if (genPtr->load(std::memory_order_relaxed) != myGen) {
@@ -1433,6 +1477,11 @@ nlohmann::json BaseManager::suggestNames(int baseId, const std::string& type,
 	const bool useGlob = (q.find_first_of("*?") != std::string::npos);
 
 	std::lock_guard<std::mutex> lock(mb->mu);
+	if (mb->closed || !mb->base) {
+		httpStatus = 404;
+		errorOut = "Base not found";
+		return nullptr;
+	}
 	const NameBase* nb = mb->base->getNameBase();
 	const idNumberT n = nb->GetNumNames(nt);
 

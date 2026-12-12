@@ -36,9 +36,9 @@ export function NameAutocompleteInput({
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  const trimmed = value.trim();
+  const query = value.trim().replace(/^"+|"+$/g, "").trim();
   const shouldFetch =
-    focused && baseId !== null && trimmed.length >= 2 && dismissedFor !== value;
+    focused && baseId !== null && query.length >= 2 && dismissedFor !== value;
 
   useEffect(() => {
     if (!shouldFetch || baseId === null) {
@@ -50,7 +50,7 @@ export function NameAutocompleteInput({
     const ctrl = new AbortController();
     timerRef.current = window.setTimeout(() => {
       api
-        .suggestNames(baseId, nameType, trimmed, 12, ctrl.signal)
+        .suggestNames(baseId, nameType, query, 12, ctrl.signal)
         .then((res) => {
           setMatches(res.matches);
           setActiveIdx(-1);
@@ -62,7 +62,7 @@ export function NameAutocompleteInput({
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       ctrl.abort();
     };
-  }, [shouldFetch, baseId, nameType, trimmed]);
+  }, [shouldFetch, baseId, nameType, query]);
 
   const open = focused && matches.length > 0 && dismissedFor !== value;
 
