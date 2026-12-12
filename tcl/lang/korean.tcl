@@ -191,6 +191,8 @@ menuText k WindowsTree "트리창" 0 {트리 창가/닫기}
 menuText k WindowsBook "책 창" 0 {책 창구/닫기}
 menuText k WindowsCorrChess "대응창구" 0 {서신창고/닫기}
 menuText k WindowsGraph "분석 그래프" 0 {이동 시간 및 평가가 포함된 그래프 창 비교}
+menuText k WindowsWebInterface "웹 인터페이스" 0 {웹 인터페이스를 시작하고 웹 브라우저에서 엽니다(기본 폴더와 최근에 사용한 데이터베이스를 제공합니다).}
+menuText k WindowsWebStop "웹 인터페이스 중지" 1 {웹 인터페이스 중지}
 menuText k WindowsPresentationBoard "프리젠테이션 보드" 0 {프로젝터 또는 보조 스크린을 위해 메인보드 뒤에 있는 보드 전용 창을 열고 닫습니다.}
 menuText k WindowsPresentationFreeze "프리즈 프리젠테이션 보드" 0 {프레젠테이션 보드를 중지/재개하여 청중이 보지 않고도 게임을 탐색할 수 있습니다.}
 translate k PresentationFrozen {겨울왕국 - 프레젠테이션 보드가 팔로우하지 않습니다.}
@@ -980,6 +982,10 @@ translate k ErrNotOpen {이는 공개 데이터베이스가 아닙니다.}
 translate k ErrReadOnly {이 데이터베이스는 선두입니다. 대응할 수 없습니다.}
 translate k ErrSearchInterrupted {중단되었습니다. 결과가 잘못되었습니다.}
 translate k ErrNoClockComments {이 게임에는 [%clk] 시계 댓글이 없습니다.  이 기능을 사용하려면 설명 창(Ctrl+E)을 통해 감시 시간을 추가하세요.}
+translate k WebInterfaceMissing {웹 인터페이스(scid-web)는 이 설치의 일부가 아닙니다. 버전 5.1.4.88 이후 릴리스 패키지와 함께 제공됩니다.}
+translate k WebInterfaceFailed {웹 인터페이스를 시작할 수 없습니다:}
+translate k WebInterfaceOpenBases {scidCommunity에서 열리는 데이터베이스는 웹 인터페이스에서 읽기 전용으로 열립니다. 브라우저에서 게임을 저장하려면 먼저 여기에서 데이터베이스를 닫으세요.\n\n브라우저에서 열린 데이터베이스는 웹 인터페이스가 중지될 때까지 여기에서 열 수 없습니다.}
+translate k WebInterfaceOpenBasesWin {scidCommunity에서 열린 데이터베이스는 웹 인터페이스에서 열 수 없습니다. 브라우저에서 사용하려면 먼저 여기를 닫으세요.\n\n브라우저에서 열린 데이터베이스는 웹 인터페이스가 중지될 때까지 여기에서 열 수 없습니다.}
 translate k ErrFileInUse {오류: 파일이 이미 사용 중입니다. 이 데이터베이스를 사용하는 다른 응용 프로그램을 닫으십시오.}
 
 # Drag and drop
@@ -1299,12 +1305,9 @@ translate k ReviewCoachDiscarded {리뷰가 완료되었지만 코치 해설은 
 translate k ReviewCoachSummaryLabel {요약}
 translate k ReviewCoachLevelLabel {수준}
 translate k ReviewCoachOpeningLabel {열기}
-# ====== TODO To be translated ======
-translate k ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate k ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate k ReviewCoachEndgamePhase {Endgame phase}
+translate k ReviewCoachOpeningPhase {오프닝 단계}
+translate k ReviewCoachMiddlegamePhase {중간게임 단계}
+translate k ReviewCoachEndgamePhase {엔드게임 단계}
 translate k ReviewCoachPhase {%d-%d 이동 - 정확도 W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate k ReviewReportMarker {게임 리뷰}
 translate k ReviewReportSide {%s: %s%% 정확도, ACPL %d}

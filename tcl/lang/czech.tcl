@@ -149,6 +149,8 @@ menuText C WindowsTree "Stromov okno" 4 {Otevt/zavt stromov okno}
 menuText C WindowsBook "Okno knihovny zahjen" 0 {Otevt/zavt okno knihovny zahjen}
 menuText C WindowsCorrChess "Korespondenn okno" 0 {Otevt/zavt okno knihovny zahjen}
 menuText C WindowsGraph "Analza Graf" 0 {Otevete okno Graf s asy tah a vyhodnocenm}
+menuText C WindowsWebInterface "webové rozhraní" 0 {Spusťte webové rozhraní a otevřete jej ve svém webovém prohlížeči (obslouží vaši základní složku a nedávno použité databáze)}
+menuText C WindowsWebStop "Zastavit webové rozhraní" 1 {Zastavte webové rozhraní}
 menuText C WindowsPresentationBoard "Prezentační deska" 0 {Otevřete/zavřete okno pouze pro desku, které následuje po hlavní desce, pro projektor nebo druhou obrazovku}
 menuText C WindowsPresentationFreeze "Freeze Presentation Board" 0 {Zastavte/obnovte prezentační tabuli, aby bylo možné hru procházet, aniž by ji diváci viděli}
 translate C PresentationFrozen {Frozen - prezentační tabule nenásleduje}
@@ -943,6 +945,10 @@ translate C ErrNotOpen {To nen oteven databze.}
 translate C ErrReadOnly {Tato databze je jen ke ten; neme bt zmnna.}
 translate C ErrSearchInterrupted {Hledn bylo perueno; vsledky nejsou kompletn.}
 translate C ErrNoClockComments {V tto he nebyly nalezeny dn komente hodin [%clk].    Chcete-li pout tuto funkci, pidejte hodiny prostednictvm okna Komente (Ctrl+E).}
+translate C WebInterfaceMissing {Webové rozhraní (scid-web) není součástí této instalace. Dodává se s vydanými balíčky po verzi 5.1.4.88.}
+translate C WebInterfaceFailed {Webové rozhraní nelze spustit:}
+translate C WebInterfaceOpenBases {Databáze otevřené ve scidCommunity se otevírají pouze pro čtení ve webovém rozhraní. Chcete-li uložit hry z prohlížeče, nejprve zde zavřete databázi.\n\nDatabázi otevřenou v prohlížeči zde nelze otevřít, dokud se webové rozhraní nezastaví.}
+translate C WebInterfaceOpenBasesWin {Databáze otevřené ve scidCommunity nelze otevřít ve webovém rozhraní. Chcete-li jej použít v prohlížeči, nejprve jej zde zavřete.\n\nDatabázi otevřenou v prohlížeči zde nelze otevřít, dokud se webové rozhraní nezastaví.}
 translate C ErrFileInUse {Chyba: soubor se již používá. Zavřete všechny ostatní aplikace používající tuto databázi.}
 
 # Drag and drop
@@ -1263,12 +1269,9 @@ translate C ReviewCoachDiscarded {Přehled je hotový, ale text trenéra byl zah
 translate C ReviewCoachSummaryLabel {Shrnutí}
 translate C ReviewCoachLevelLabel {Úroveň}
 translate C ReviewCoachOpeningLabel {Otevírací}
-# ====== TODO To be translated ======
-translate C ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate C ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate C ReviewCoachEndgamePhase {Endgame phase}
+translate C ReviewCoachOpeningPhase {Fáze otevírání}
+translate C ReviewCoachMiddlegamePhase {Fáze střední hry}
+translate C ReviewCoachEndgamePhase {Závěrečná fáze}
 translate C ReviewCoachPhase {pohyby %d-%d - přesnost W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate C ReviewReportMarker {Recenze hry}
 translate C ReviewReportSide {%s: %s%% přesnost, ACPL %d}

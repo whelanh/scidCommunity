@@ -157,6 +157,8 @@ menuText R WindowsTree "Окно дерева" 10 {Открыть/закрыть
 menuText R WindowsBook "Окно книги" 0 {Открыть/закрыть окно книги}
 menuText R WindowsCorrChess "Окно переписки" 0 {Открыть/закрыть окно переписки}
 menuText R WindowsGraph "График анализа" 0 {Откройте окно графики со временем ходов и дополнительных возможностей.}
+menuText R WindowsWebInterface "Веб-интерфейс" 0 {Запустите веб-интерфейс и откройте его в веб-браузере (он обслуживает папку ваших баз и недавно использованные базы данных)}
+menuText R WindowsWebStop "Остановить веб-интерфейс" 1 {Остановить веб-интерфейс}
 menuText R WindowsPresentationBoard "Презентационная доска" 0 {Открыть/закрыть окно только для доски, которое следует за основной платой, для проектора или второго экрана.}
 menuText R WindowsPresentationFreeze "Доска для заморозки презентаций" 0 {Остановите/возобновите доску презентации, чтобы можно было перемещаться по игре так, чтобы зрители ее не видели.}
 translate R PresentationFrozen {Заморожено — доска презентаций не отслеживается.}
@@ -946,6 +948,10 @@ translate R ErrNotOpen {Эта база данных не открыта.}
 translate R ErrReadOnly {Эта база данных только для чтения; она не может быть изменена.}
 translate R ErrSearchInterrupted {Поиск был прерван; результаты неполные.}
 translate R ErrNoClockComments {В этой игре не обнаружено комментариев к часам [%clk].    Чтобы использовать эту функцию, добавьте время на часах через окно комментариев (Ctrl+E).}
+translate R WebInterfaceMissing {Веб-интерфейс (scid-web) не является частью этой установки. Он поставляется с пакетами выпуска после версии 5.1.4.88.}
+translate R WebInterfaceFailed {Веб-интерфейс не смог запуститься:}
+translate R WebInterfaceOpenBases {Базы данных, открытые в scidCommunity, доступны только для чтения в веб-интерфейсе. Чтобы сохранить игры из браузера, сначала закройте базу данных здесь.\n\nБазу данных, открытую в браузере, нельзя открыть здесь, пока не остановится веб-интерфейс.}
+translate R WebInterfaceOpenBasesWin {Базы данных, открытые в scidCommunity, невозможно открыть в веб-интерфейсе. Чтобы использовать его в браузере, сначала закройте его здесь.\n\nБаза данных, открытая в браузере, не может быть открыта здесь, пока не остановится веб-интерфейс.}
 translate R ErrFileInUse {Ошибка: файл уже используется. Пожалуйста, закройте любое другое приложение, использующее эту базу данных.}
 
 # Drag and drop
@@ -1265,12 +1271,9 @@ translate R ReviewCoachDiscarded {Обзор завершён, но текст �
 translate R ReviewCoachSummaryLabel {Краткое содержание}
 translate R ReviewCoachLevelLabel {Уровень}
 translate R ReviewCoachOpeningLabel {Открытие}
-# ====== TODO To be translated ======
-translate R ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate R ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate R ReviewCoachEndgamePhase {Endgame phase}
+translate R ReviewCoachOpeningPhase {Фаза открытия}
+translate R ReviewCoachMiddlegamePhase {Фаза миттельшпиля}
+translate R ReviewCoachEndgamePhase {Фаза эндшпиля}
 translate R ReviewCoachPhase {ходы %d-%d - точность W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate R ReviewReportMarker {Обзор игры}
 translate R ReviewReportSide {%s: точность %s%%, ACPL %d}

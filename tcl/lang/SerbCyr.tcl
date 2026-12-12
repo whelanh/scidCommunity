@@ -191,6 +191,8 @@ menuText J WindowsTree "Трее Виндов" 0 {Отворите/затвор�
 menuText J WindowsBook "Боок Виндов" 0 {Отворите/затворите прозор књиге}
 menuText J WindowsCorrChess "Прозор за кореспонденцију" 0 {Отворите/затворите прозор Преписка}
 menuText J WindowsGraph "Аналисис Грапх" 0 {Отворите прозор Графикон са временима потеза и проценама}
+menuText J WindowsWebInterface "Веб Интерфаце" 0 {Покрените веб интерфејс и отворите га у свом веб претраживачу (он служи вашем основном директоријуму и недавно коришћеним базама података)}
+menuText J WindowsWebStop "Зауставите веб интерфејс" 1 {Зауставите веб интерфејс}
 menuText J WindowsPresentationBoard "Презентациони одбор" 0 {Отворите/затворите прозор само за плочу који прати главну плочу, за пројектор или други екран}
 menuText J WindowsPresentationFreeze "Фреезе Пресентатион Боард" 0 {Зауставите/наставите са презентацијом, тако да се игра може кретати а да је публика не види}
 translate J PresentationFrozen {Замрзнуто - презентациона табла не прати}
@@ -980,6 +982,10 @@ translate J ErrNotOpen {Ово није отворена база податак
 translate J ErrReadOnly {Ова база података је само за читање; не може се мењати.}
 translate J ErrSearchInterrupted {Претрага је прекинута; резултати су непотпуни.}
 translate J ErrNoClockComments {У овој игри нису пронађени [%цлк] коментари на сат.\n\nДодајте време сата преко прозора за коментаре (Цтрл+Е) да бисте користили ову функцију.}
+translate J WebInterfaceMissing {Веб интерфејс (сцид-веб) није део ове инсталације. Долази са пакетима издања након верзије 5.1.4.88.}
+translate J WebInterfaceFailed {Веб интерфејс није могао да се покрене:}
+translate J WebInterfaceOpenBases {Базе података отворене у сцидЦоммунити отворене само за читање у веб интерфејсу. Да бисте сачували игре из претраживача, прво затворите базу података овде.\н\нБаза података отворена у претраживачу не може да се отвори овде док се веб интерфејс не заустави.}
+translate J WebInterfaceOpenBasesWin {Базе података отворене у сцидЦоммунити не могу се отворити у веб интерфејсу. Да бисте га користили у прегледачу, прво га затворите овде.\н\нБаза података отворена у прегледачу не може се отворити овде док се веб интерфејс не заустави.}
 translate J ErrFileInUse {Грешка: датотека је већ у употреби. Затворите било коју другу апликацију која користи ову базу података.}
 
 # Drag and drop
@@ -1299,12 +1305,9 @@ translate J ReviewCoachDiscarded {Преглед је завршен, али ј�
 translate J ReviewCoachSummaryLabel {Резиме}
 translate J ReviewCoachLevelLabel {Ниво}
 translate J ReviewCoachOpeningLabel {Отварање}
-# ====== TODO To be translated ======
-translate J ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate J ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate J ReviewCoachEndgamePhase {Endgame phase}
+translate J ReviewCoachOpeningPhase {Фаза отварања}
+translate J ReviewCoachMiddlegamePhase {Мидгаме фаза}
+translate J ReviewCoachEndgamePhase {Финална фаза}
 translate J ReviewCoachPhase {потези %d-%d - тачност В %.1f%% Б %.1f%%, АЦПЛ В %d Б %d.}
 translate J ReviewReportMarker {Преглед игре}
 translate J ReviewReportSide {%s: %s%% тачност, АЦПЛ %d}

@@ -168,6 +168,8 @@ menuText S WindowsTree "Ventana de árbol de aperturas" 6 {Abre/cierra la ventan
 menuText S WindowsBook "Ventana de libros de aperturas (Book)" 0 {Abrir/Cerrar la ventana de libros de aperturas (Book)}
 menuText S WindowsCorrChess "Ventana de Correo" 0 {Abrir/Cerrar la ventra de Correo}
 menuText S WindowsGraph "Gráfico de análisis" 0 {Abra la ventana de Gráfico con tiempos y evaluaciones de movimientos.}
+menuText S WindowsWebInterface "Interfaz Web" 0 {Inicie la interfaz web y ábrala en su navegador web (sirve su carpeta de bases y las bases de datos utilizadas recientemente)}
+menuText S WindowsWebStop "Detener interfaz web" 1 {Detener la interfaz web}
 menuText S WindowsPresentationBoard "Tablero de presentación" 0 {Abrir/cerrar una ventana de solo tablero que sigue al tablero principal, para un proyector o una segunda pantalla}
 menuText S WindowsPresentationFreeze "Congelar tablero de presentación" 0 {Detener/reanudar el tablero de presentación, para que se pueda navegar por el juego sin que el público lo vea.}
 translate S PresentationFrozen {Frozen: el tablero de presentación no sigue}
@@ -980,6 +982,10 @@ translate S ErrNotOpen {Esta base de datos no está abierta.}
 translate S ErrReadOnly {Esta base de datos es de sólo lectura; no puede ser cambiada.}
 translate S ErrSearchInterrupted {La busqueda se interrumpió; los resultados son incompletos.}
 translate S ErrNoClockComments {No se encontraron comentarios de reloj [%clk] en este juego.    Agregue tiempos de reloj a través de la ventana de comentarios (Ctrl+E) para usar esta función.}
+translate S WebInterfaceMissing {La interfaz web (scid-web) no forma parte de esta instalación. Viene con los paquetes de lanzamiento posteriores a la versión 5.1.4.88.}
+translate S WebInterfaceFailed {La interfaz web no pudo iniciarse:}
+translate S WebInterfaceOpenBases {Las bases de datos abiertas en scidCommunity se abren en modo de solo lectura en la interfaz web. Para guardar juegos desde el navegador, primero cierre la base de datos aquí.\n\nUna base de datos abierta en el navegador no se puede abrir aquí hasta que se detenga la interfaz web.}
+translate S WebInterfaceOpenBasesWin {Las bases de datos abiertas en scidCommunity no se pueden abrir en la interfaz web. Para usar una en el navegador, ciérrela aquí primero.\n\nUna base de datos abierta en el navegador no se puede abrir aquí hasta que se detenga la interfaz web.}
 translate S ErrFileInUse {Error: el archivo ya está en uso. Cierre cualquier otra aplicación que utilice esta base de datos.}
 
 # Drag and drop

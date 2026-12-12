@@ -163,6 +163,8 @@ menuText F WindowsTree "Fenêtre d'arbre" 10 \
 menuText F WindowsBook "Bibliothèque d'ouvertures" 0 {Ouvrir/Fermer la bibliothèque d'ouverture}
 menuText F WindowsCorrChess "Jeu par correspondance" 0 {Ouvrir/Fermer la fenêtre de jeu par correspondance}
 menuText F WindowsGraph "Graphique d'analyse" 0 {Ouvre la fenêtre Graphique avec les temps et évaluations des mouvements}
+menuText F WindowsWebInterface "Interface Web" 0 {Démarrez l'interface Web et ouvrez-la dans votre navigateur Web (elle sert votre dossier de bases et les bases de données récemment utilisées)}
+menuText F WindowsWebStop "Arrêter l'interface Web" 1 {Arrêtez l'interface Web}
 menuText F WindowsPresentationBoard "Tableau de présentation" 0 {Ouvrir/fermer une fenêtre contenant uniquement un échiquier qui suit l’échiquier principal, pour un projecteur ou un deuxième écran}
 menuText F WindowsPresentationFreeze "Tableau de présentation gelé" 0 {Arrêtez/reprenez le tableau de présentation afin que la partie puisse être parcourue sans que le public ne la voie}
 translate F PresentationFrozen {Gelé - le tableau de présentation ne suit pas}
@@ -951,6 +953,10 @@ translate F ErrNotOpen {Ceci n'est pas une base ouverte.}
 translate F ErrReadOnly {Cette base est en lecture seule; elle ne peut pas être modifiée.}
 translate F ErrSearchInterrupted {La recherche a été interrompue; les résultats sont incomplets.}
 translate F ErrNoClockComments {Aucun commentaire de pendule [%clk] n'a été trouvé dans cette partie.  Ajoutez les temps de jeu via la fenêtre de commentaires (Ctrl+E) pour utiliser cette fonctionnalité.}
+translate F WebInterfaceMissing {L'interface web (scid-web) ne fait pas partie de cette installation. Il est livré avec les packages de version après la version 5.1.4.88.}
+translate F WebInterfaceFailed {L'interface Web n'a pas pu démarrer :}
+translate F WebInterfaceOpenBases {Les bases de données ouvertes dans scidCommunity s'ouvrent en lecture seule dans l'interface Web. Pour enregistrer des jeux à partir du navigateur, fermez d'abord la base de données ici.\n\nUne base de données ouverte dans le navigateur ne peut pas être ouverte ici tant que l'interface Web ne s'arrête pas.}
+translate F WebInterfaceOpenBasesWin {Les bases de données ouvertes dans scidCommunity ne peuvent pas être ouvertes dans l'interface web. Pour en utiliser une dans le navigateur, fermez-la d'abord ici.\n\nUne base de données ouverte dans le navigateur ne peut pas être ouverte ici tant que l'interface Web ne s'arrête pas.}
 translate F ErrFileInUse {Erreur : le fichier est déjà utilisé. Veuillez fermer toute autre application utilisant cette base de données.}
 
 # Drag and drop

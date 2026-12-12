@@ -154,6 +154,8 @@ menuText T WindowsTree "Ağaç Penceresi" 0 {Ağaç penceresini aç/kapat}
 menuText T WindowsBook "Kitap Penceresi" 0 {Kitap penceresini aç/kapat}
 menuText T WindowsCorrChess "Yazışma Penceresi" 0 {Yazışma penceresini aç/kapat}
 menuText T WindowsGraph "Analiz Grafiği" 0 {Hareket sürelerini ve değerlendirmelerini içeren Grafik penceresini açın}
+menuText T WindowsWebInterface "Web Arayüzü" 0 {Web arayüzünü başlatın ve web tarayıcınızda açın (temel klasörünüze ve son kullanılan veritabanlarına hizmet eder)}
+menuText T WindowsWebStop "Web Arayüzünü Durdur" 1 {Web arayüzünü durdur}
 menuText T WindowsPresentationBoard "Sunum Panosu" 0 {Bir projektör veya ikinci bir ekran için ana kartı takip eden yalnızca karttan oluşan bir pencereyi açın/kapatın}
 menuText T WindowsPresentationFreeze "Sunum Panosunu Dondur" 0 {Sunum panosunu durdurun/devam ettirin, böylece seyirciler görmeden oyunda gezinebilirsiniz}
 translate T PresentationFrozen {Dondurulmuş - sunum panosu takip etmiyor}
@@ -943,6 +945,10 @@ translate T ErrNotOpen {Bu açık bir veritabanı değil.}
 translate T ErrReadOnly {Bu veritabanı salt okunurdur; değiştirilemez.}
 translate T ErrSearchInterrupted {Arama kesintiye uğradı; sonuçlar eksik.}
 translate T ErrNoClockComments {Bu oyunda [%clk] saat yorumu bulunamadı.    Bu özelliği kullanmak için Yorumlar Penceresini (Ctrl+E) kullanarak saat sürelerini ekleyin.}
+translate T WebInterfaceMissing {Web arayüzü (scid-web) bu ​​kurulumun bir parçası değildir. 5.1.4.88 sürümünden sonraki sürüm paketleriyle birlikte gelir.}
+translate T WebInterfaceFailed {Web arayüzü başlatılamadı:}
+translate T WebInterfaceOpenBases {ScidCommunity'de açılan veritabanları web arayüzünde salt okunur olarak açılır. Oyunları tarayıcıdan kaydetmek için önce veritabanını buradan kapatın.\n\nTarayıcıda açılan bir veritabanı, web arayüzü durana kadar burada açılamaz.}
+translate T WebInterfaceOpenBasesWin {ScidCommunity'de açık olan veritabanları web arayüzünde açılamaz. Tarayıcıda bir veritabanı kullanmak için önce burayı kapatın.\n\nTarayıcıda açılan bir veritabanı, web arayüzü durana kadar burada açılamaz.}
 translate T ErrFileInUse {Hata: Dosya zaten kullanımda. Lütfen bu veritabanını kullanan diğer uygulamaları kapatın.}
 
 # Drag and drop
@@ -1262,12 +1268,9 @@ translate T ReviewCoachDiscarded {İnceleme tamamlandı, ancak antrenör metni a
 translate T ReviewCoachSummaryLabel {Özet}
 translate T ReviewCoachLevelLabel {Seviye}
 translate T ReviewCoachOpeningLabel {Açılış}
-# ====== TODO To be translated ======
-translate T ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate T ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate T ReviewCoachEndgamePhase {Endgame phase}
+translate T ReviewCoachOpeningPhase {Açılış aşaması}
+translate T ReviewCoachMiddlegamePhase {Oyun ortası aşaması}
+translate T ReviewCoachEndgamePhase {Oyun sonu aşaması}
 translate T ReviewCoachPhase {%d-%d hareket eder - doğruluk W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate T ReviewReportMarker {Oyun incelemesi}
 translate T ReviewReportSide {%s: %s%% doğruluk, ACPL %d}

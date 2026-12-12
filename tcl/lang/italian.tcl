@@ -153,6 +153,8 @@ menuText I WindowsTree "Finestra di albero" 12 {Apre/chiude la finestra di alber
 menuText I WindowsBook "Libro di aperture" 2 {Apre/chiude la finestra del libro delle aperture}
 menuText I WindowsCorrChess "Gioco per corrispondenza" 10 {Apre/chiude la finestra per il gioco per corrispondenza}
 menuText I WindowsGraph "Analysis Graph" 0 {Apre la finestra Grafico con i tempi per mossa e le valutazioni}
+menuText I WindowsWebInterface "Interfaccia web" 0 {Avvia l'interfaccia web e aprila nel tuo browser web (serve la cartella delle basi e i database utilizzati di recente)}
+menuText I WindowsWebStop "Arresta l'interfaccia Web" 1 {Interrompere l'interfaccia web}
 menuText I WindowsPresentationBoard "Consiglio di presentazione" 0 {Apre/chiude una finestra solo scheda che segue la scheda principale, per un proiettore o un secondo schermo}
 menuText I WindowsPresentationFreeze "Congelare la scheda di presentazione" 0 {Interrompi/riprendi il tabellone di presentazione, in modo che sia possibile navigare nel gioco senza che il pubblico lo veda}
 translate I PresentationFrozen {Frozen: il tabellone di presentazione non segue}
@@ -947,6 +949,10 @@ translate I ErrNotOpen {Questo database non è aperto.}
 translate I ErrReadOnly {Questo database è di sola lettura; non può essere modificato.}
 translate I ErrSearchInterrupted {Ricerca interrotta; il risultato è incompleto.}
 translate I ErrNoClockComments {Nessun commento sull'orologio [%clk] trovato in questo gioco.    Aggiungi gli orari dell'orologio tramite la finestra Commenti (Ctrl+E) per utilizzare questa funzione.}
+translate I WebInterfaceMissing {L'interfaccia web (scid-web) non fa parte di questa installazione. Viene fornito con i pacchetti di rilascio successivi alla versione 5.1.4.88.}
+translate I WebInterfaceFailed {Impossibile avviare l'interfaccia web:}
+translate I WebInterfaceOpenBases {I database aperti in scidCommunity sono aperti in sola lettura nell'interfaccia web. Per salvare i giochi dal browser, chiudi prima il database qui.\n\nUn database aperto nel browser non può essere aperto qui fino all'arresto dell'interfaccia web.}
+translate I WebInterfaceOpenBasesWin {I database aperti in scidCommunity non possono essere aperti nell'interfaccia web. Per utilizzarne uno nel browser, chiudilo prima qui.\n\nUn database aperto nel browser non può essere aperto qui fino all'arresto dell'interfaccia web.}
 translate I ErrFileInUse {Errore: il file è già in uso. Chiudi qualsiasi altra applicazione che utilizza questo database.}
 
 # Drag and drop
@@ -1269,12 +1275,9 @@ translate I ReviewCoachDiscarded {L'analisi è completa, ma il testo del coach �
 translate I ReviewCoachSummaryLabel {Riepilogo}
 translate I ReviewCoachLevelLabel {Livello}
 translate I ReviewCoachOpeningLabel {Apertura}
-# ====== TODO To be translated ======
-translate I ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate I ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate I ReviewCoachEndgamePhase {Endgame phase}
+translate I ReviewCoachOpeningPhase {Fase di apertura}
+translate I ReviewCoachMiddlegamePhase {Fase del mediogioco}
+translate I ReviewCoachEndgamePhase {Fase finale}
 translate I ReviewCoachPhase {mosse %d-%d - precisione W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate I ReviewReportMarker {Revisione della partita}
 translate I ReviewReportSide {%s: precisione %s%%, ACPL %d}

@@ -151,6 +151,8 @@ menuText Q WindowsTree "Вікно дерева" 0 {Відкрити/закри�
 menuText Q WindowsBook "Книжкове вікно" 0 {Відкрити/закрити вікно Книги}
 menuText Q WindowsCorrChess "Вікно листування" 0 {Відкрити/закрити вікно Листування}
 menuText Q WindowsGraph "Графік аналізу" 0 {Відкрийте вікно графіка з часом ходів і оцінками}
+menuText Q WindowsWebInterface "Веб-інтерфейс" 0 {Запустіть веб-інтерфейс і відкрийте його у веб-браузері (він обслуговує вашу папку баз і нещодавно використані бази даних)}
+menuText Q WindowsWebStop "Зупинити веб-інтерфейс" 1 {Зупиніть веб-інтерфейс}
 menuText Q WindowsPresentationBoard "Презентаційна дошка" 0 {Відкрити/закрити вікно лише для дошки, яке слідує за основною дошкою, для проектора чи другого екрана}
 menuText Q WindowsPresentationFreeze "Заморозити презентаційну дошку" 0 {Зупиніть/відновіть показ презентаційної дошки, щоб можна було переміщатися по грі, не бачивши її аудиторії}
 translate Q PresentationFrozen {Frozen - дошка презентацій не стежить}
@@ -940,6 +942,10 @@ translate Q ErrNotOpen {Це не відкрита база даних.}
 translate Q ErrReadOnly {Ця база даних доступна лише для читання; це не можна змінити.}
 translate Q ErrSearchInterrupted {Пошук було перервано; результати неповні.}
 translate Q ErrNoClockComments {У цій грі не знайдено коментарів щодо годинника [%clk].  Щоб скористатися цією функцією, додайте час за допомогою вікна коментарів (Ctrl+E).}
+translate Q WebInterfaceMissing {Веб-інтерфейс (scid-web) не є частиною цієї інсталяції. Він поставляється з пакетами випуску після версії 5.1.4.88.}
+translate Q WebInterfaceFailed {Не вдалося запустити веб-інтерфейс:}
+translate Q WebInterfaceOpenBases {Бази даних, відкриті в scidCommunity, відкриті лише для читання у веб-інтерфейсі. Щоб зберегти ігри з браузера, спочатку закрийте тут базу даних.\n\nБазу даних, відкриту в браузері, не можна відкрити тут, доки веб-інтерфейс не зупиниться.}
+translate Q WebInterfaceOpenBasesWin {Бази даних, відкриті в scidCommunity, не можна відкрити у веб-інтерфейсі. Щоб використовувати її у браузері, спочатку закрийте її тут.\n\nБазу даних, відкриту у браузері, не можна відкрити тут, доки веб-інтерфейс не зупиниться.}
 translate Q ErrFileInUse {Помилка: файл уже використовується. Закрийте будь-яку іншу програму, яка використовує цю базу даних.}
 
 # Drag and drop
@@ -1259,12 +1265,9 @@ translate Q ReviewCoachDiscarded {Огляд завершено, але текс
 translate Q ReviewCoachSummaryLabel {Резюме}
 translate Q ReviewCoachLevelLabel {Рівень}
 translate Q ReviewCoachOpeningLabel {відкриття}
-# ====== TODO To be translated ======
-translate Q ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate Q ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate Q ReviewCoachEndgamePhase {Endgame phase}
+translate Q ReviewCoachOpeningPhase {Фаза відкриття}
+translate Q ReviewCoachMiddlegamePhase {Фаза миттельшпілю}
+translate Q ReviewCoachEndgamePhase {Ендшпільна фаза}
 translate Q ReviewCoachPhase {рухи %d-%d - точність W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Q ReviewReportMarker {Огляд гри}
 translate Q ReviewReportSide {%s: точність %s%%, ACPL %d}

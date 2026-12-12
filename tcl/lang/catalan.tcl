@@ -166,6 +166,8 @@ menuText K WindowsTree "Finestra de l'Arbre d'Obertures" 6 {Obre/tanca la finest
 menuText K WindowsBook "Finestra de Llibres d'Obertures" 0 {Obrir/Tancar la finestra de Llibres d'Obertures (Book)}
 menuText K WindowsCorrChess "Finestra d'Escacs Postal" 0 {Obrir/Tancar la Finestra d'Escacs Postal}
 menuText K WindowsGraph "Gràfic d'anàlisi" 0 {Obriu la finestra Gràfic amb els temps i les avaluacions dels moviments}
+menuText K WindowsWebInterface "Interfície web" 0 {Inicieu la interfície web i obriu-la al vostre navegador web (són la vostra carpeta de bases i bases de dades utilitzades recentment)}
+menuText K WindowsWebStop "Atura la interfície web" 1 {Atureu la interfície web}
 menuText K WindowsPresentationBoard "Tauler de presentació" 0 {Obre/tanca una finestra només de pissarra que segueix la placa principal, per a un projector o una segona pantalla}
 menuText K WindowsPresentationFreeze "Tauler de presentació de congelació" 0 {Atura/reprèn el tauler de presentació, de manera que es pugui navegar pel joc sense que el públic el vegi}
 translate K PresentationFrozen {Congelat: el tauler de presentació no segueix}
@@ -962,6 +964,10 @@ translate K ErrNotOpen {La base de dades no está oberta.}
 translate K ErrReadOnly {Aquesta base de dades es només de lectura; no pot ser modificada.}
 translate K ErrSearchInterrupted {Recerca aturada; els resultats den ser incomplets.}
 translate K ErrNoClockComments {No s'han trobat comentaris de rellotge [%clk] en aquest joc.    Afegiu hores de rellotge mitjançant la finestra de comentaris (Ctrl+E) per utilitzar aquesta funció.}
+translate K WebInterfaceMissing {La interfície web (scid-web) no forma part d'aquesta instal·lació. Ve amb els paquets de llançament posteriors a la versió 5.1.4.88.}
+translate K WebInterfaceFailed {La interfície web no s'ha pogut iniciar:}
+translate K WebInterfaceOpenBases {Les bases de dades obertes a scidCommunity s'obren només de lectura a la interfície web. Per desar jocs des del navegador, tanqueu primer la base de dades aquí.\n\nUna base de dades oberta al navegador no es pot obrir aquí fins que la interfície web s'aturi.}
+translate K WebInterfaceOpenBasesWin {Les bases de dades obertes a scidCommunity no es poden obrir a la interfície web. Per utilitzar-ne un al navegador, tanqueu-lo aquí primer.\n\nLa base de dades oberta al navegador no es pot obrir aquí fins que la interfície web s'aturi.}
 translate K ErrFileInUse {Error: el fitxer ja està en ús. Tanqueu qualsevol altra aplicació que utilitzi aquesta base de dades.}
 
 # Drag and drop
@@ -1284,12 +1290,9 @@ translate K ReviewCoachDiscarded {L'anàlisi està completa, però el text de l'
 translate K ReviewCoachSummaryLabel {Resum}
 translate K ReviewCoachLevelLabel {Nivell}
 translate K ReviewCoachOpeningLabel {Obertura}
-# ====== TODO To be translated ======
-translate K ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate K ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate K ReviewCoachEndgamePhase {Endgame phase}
+translate K ReviewCoachOpeningPhase {Fase d'obertura}
+translate K ReviewCoachMiddlegamePhase {Fase del mig joc}
+translate K ReviewCoachEndgamePhase {Fase final del joc}
 translate K ReviewCoachPhase {moviments %d-%d - precisió W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate K ReviewReportMarker {Revisió del joc}
 translate K ReviewReportSide {%s: %s%% de precisió, ACPL %d}

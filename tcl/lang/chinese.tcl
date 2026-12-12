@@ -131,6 +131,8 @@ menuText M WindowsTree "棋局树" 0 {显示/隐藏棋局树窗口}
 menuText M WindowsBook "开局库窗口" 0 {打开/关闭开局库窗口}
 menuText M WindowsCorrChess "通讯窗口" 0 {打开/关闭通讯窗口}
 menuText M WindowsGraph "分析图表" 0 {打开显示着法时间和评估的图表窗口}
+menuText M WindowsWebInterface "网页界面" 0 {启动 Web 界面并在 Web 浏览器中打开它（它为您的基本文件夹和最近使用的数据库提供服务）}
+menuText M WindowsWebStop "停止网页界面" 1 {停止网络界面}
 menuText M WindowsPresentationBoard "演示板" 0 {打开/关闭主板后面的仅板窗口，用于投影仪或第二个屏幕}
 menuText M WindowsPresentationFreeze "冻结演示板" 0 {停止/恢复演示板，这样就可以在观众看不到的情况下导航游戏}
 translate M PresentationFrozen {冻结 - 演示板不跟随}
@@ -917,6 +919,10 @@ translate M ErrNotOpen {This is not an open database.}
 translate M ErrReadOnly {This database is read-only; it cannot be altered.}
 translate M ErrSearchInterrupted {Search was interrupted; results are incomplete.}
 translate M ErrNoClockComments {在此游戏中未找到 [%clk] 时钟注释。    通过注释窗口 (Ctrl+E) 添加时钟时间以使用此功能。}
+translate M WebInterfaceMissing {Web 界面 (scid-web) 不是此安装的一部分。 5.1.4.88版本以后随发布包一起提供。}
+translate M WebInterfaceFailed {Web 界面无法启动：}
+translate M WebInterfaceOpenBases {在 scidCommunity 中打开的数据库在 Web 界面中以只读方式打开。要从浏览器保存游戏，请先关闭此处的数据库。\n\n在 Web 界面停止之前，无法在此处打开在浏览器中打开的数据库。}
+translate M WebInterfaceOpenBasesWin {在 scidCommunity 中打开的数据库无法在 Web 界面中打开。要在浏览器中使用数据库，请先在此处将其关闭。\n\n在 Web 界面停止之前，无法在此处打开在浏览器中打开的数据库。}
 translate M ErrFileInUse {错误：该文件已被使用。请关闭使用此数据库的任何其他应用程序。}
 
 # Drag and drop
@@ -1236,12 +1242,9 @@ translate M ReviewCoachDiscarded {分析已完成，但教练点评被丢弃：�
 translate M ReviewCoachSummaryLabel {概括}
 translate M ReviewCoachLevelLabel {等级}
 translate M ReviewCoachOpeningLabel {开幕}
-# ====== TODO To be translated ======
-translate M ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate M ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate M ReviewCoachEndgamePhase {Endgame phase}
+translate M ReviewCoachOpeningPhase {开幕阶段}
+translate M ReviewCoachMiddlegamePhase {中局阶段}
+translate M ReviewCoachEndgamePhase {残局阶段}
 translate M ReviewCoachPhase {移动 %d-%d - 精度 W %.1f%% B %.1f%%，ACPL W %d B %d。}
 translate M ReviewReportMarker {游戏回顾}
 translate M ReviewReportSide {%s：%s%% 准确度，ACPL %d}

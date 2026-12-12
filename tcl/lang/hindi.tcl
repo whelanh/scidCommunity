@@ -150,6 +150,8 @@ menuText h WindowsTree "पेड़ की खिड़की" 0 {ट्री 
 menuText h WindowsBook "बुक विंडो" 0 {पुस्तक विंडो खोलें/बंद करें}
 menuText h WindowsCorrChess "पत्राचार विंडो" 0 {पत्राचार विंडो खोलें/बंद करें}
 menuText h WindowsGraph "विश्लेषण ग्राफ़" 0 {चाल के समय और मूल्यांकन के साथ ग्राफ़ विंडो खोलें}
+menuText h WindowsWebInterface "वेब इंटरफ़ेस" 0 {वेब इंटरफ़ेस प्रारंभ करें और इसे अपने वेब ब्राउज़र में खोलें (यह आपके आधार फ़ोल्डर और हाल ही में उपयोग किए गए डेटाबेस पर काम करता है)}
+menuText h WindowsWebStop "वेब इंटरफ़ेस बंद करें" 1 {वेब इंटरफ़ेस बंद करें}
 menuText h WindowsPresentationBoard "प्रस्तुति बोर्ड" 0 {प्रोजेक्टर या दूसरी स्क्रीन के लिए मुख्य बोर्ड के बाद वाली केवल-बोर्ड विंडो खोलें/बंद करें}
 menuText h WindowsPresentationFreeze "फ़्रीज़ प्रेजेंटेशन बोर्ड" 0 {प्रेजेंटेशन बोर्ड को रोकें/फिर से शुरू करें, ताकि दर्शकों को देखे बिना गेम को नेविगेट किया जा सके}
 translate h PresentationFrozen {जमे हुए - प्रेजेंटेशन बोर्ड अनुसरण नहीं कर रहा है}
@@ -939,6 +941,10 @@ translate h ErrNotOpen {यह एक खुला डेटाबेस नह�
 translate h ErrReadOnly {यह डेटाबेस केवल पढ़ने योग्य है; इसे बदला नहीं जा सकता.}
 translate h ErrSearchInterrupted {खोज बाधित हुई; परिणाम अधूरे हैं.}
 translate h ErrNoClockComments {इस गेम में कोई [%clk] घड़ी टिप्पणियाँ नहीं मिलीं।  इस सुविधा का उपयोग करने के लिए टिप्पणी विंडो (Ctrl+E) के माध्यम से घड़ी का समय जोड़ें।}
+translate h WebInterfaceMissing {वेब इंटरफ़ेस (स्किड-वेब) इस इंस्टॉलेशन का हिस्सा नहीं है। यह संस्करण 5.1.4.88 के बाद रिलीज़ पैकेज के साथ आता है।}
+translate h WebInterfaceFailed {वेब इंटरफ़ेस प्रारंभ नहीं हो सका:}
+translate h WebInterfaceOpenBases {स्किडकम्युनिटी में खुलने वाले डेटाबेस वेब इंटरफ़ेस में केवल-पढ़ने के लिए खुलते हैं। ब्राउज़र से गेम को सेव करने के लिए, पहले यहां डेटाबेस को बंद करें।\n\nब्राउज़र में खोला गया डेटाबेस तब तक यहां नहीं खोला जा सकता जब तक कि वेब इंटरफ़ेस बंद न हो जाए।}
+translate h WebInterfaceOpenBasesWin {स्किडकम्युनिटी में खुले डेटाबेस को वेब इंटरफ़ेस में नहीं खोला जा सकता है। ब्राउज़र में किसी एक का उपयोग करने के लिए, पहले इसे यहां बंद करें।\n\nब्राउज़र में खोला गया डेटाबेस तब तक यहां नहीं खोला जा सकता जब तक कि वेब इंटरफ़ेस बंद न हो जाए।}
 translate h ErrFileInUse {त्रुटि: फ़ाइल पहले से ही उपयोग में है. कृपया इस डेटाबेस का उपयोग करने वाले किसी अन्य एप्लिकेशन को बंद करें।}
 
 # Drag and drop
@@ -1258,12 +1264,9 @@ translate h ReviewCoachDiscarded {समीक्षा पूरी हुई, 
 translate h ReviewCoachSummaryLabel {सारांश}
 translate h ReviewCoachLevelLabel {स्तर}
 translate h ReviewCoachOpeningLabel {प्रारंभिक}
-# ====== TODO To be translated ======
-translate h ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate h ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate h ReviewCoachEndgamePhase {Endgame phase}
+translate h ReviewCoachOpeningPhase {उद्घाटन चरण}
+translate h ReviewCoachMiddlegamePhase {मध्य खेल चरण}
+translate h ReviewCoachEndgamePhase {खेल समाप्ति चरण}
 translate h ReviewCoachPhase {चाल %d-%d - सटीकता W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate h ReviewReportMarker {खेल समीक्षा}
 translate h ReviewReportSide {%s: %s%% सटीकता, ACPL %d}

@@ -150,6 +150,8 @@ menuText b WindowsTree "গাছের জানালা" 0 {ট্রি উ�
 menuText b WindowsBook "বইয়ের জানালা" 0 {বইয়ের উইন্ডো খুলুন/বন্ধ করুন}
 menuText b WindowsCorrChess "চিঠিপত্র উইন্ডো" 0 {চিঠিপত্র উইন্ডো খুলুন/বন্ধ করুন}
 menuText b WindowsGraph "বিশ্লেষণ গ্রাফ" 0 {মুভের সময় এবং মূল্যায়ন সহ গ্রাফ উইন্ডোটি খুলুন}
+menuText b WindowsWebInterface "ওয়েব ইন্টারফেস" 0 {ওয়েব ইন্টারফেস শুরু করুন এবং এটি আপনার ওয়েব ব্রাউজারে খুলুন (এটি আপনার বেস ফোল্ডার এবং সম্প্রতি ব্যবহৃত ডাটাবেস পরিবেশন করে)}
+menuText b WindowsWebStop "ওয়েব ইন্টারফেস বন্ধ করুন" 1 {ওয়েব ইন্টারফেস বন্ধ করুন}
 menuText b WindowsPresentationBoard "উপস্থাপনা বোর্ড" 0 {প্রজেক্টর বা দ্বিতীয় স্ক্রীনের জন্য শুধুমাত্র বোর্ডের উইন্ডোটি খুলুন/বন্ধ করুন যা প্রধান বোর্ড অনুসরণ করে}
 menuText b WindowsPresentationFreeze "ফ্রিজ প্রেজেন্টেশন বোর্ড" 0 {উপস্থাপনা বোর্ড বন্ধ/পুনরায় শুরু করুন, যাতে দর্শকরা না দেখেই গেমটি নেভিগেট করা যায়}
 translate b PresentationFrozen {হিমায়িত - উপস্থাপনা বোর্ড অনুসরণ করছে না}
@@ -939,6 +941,10 @@ translate b ErrNotOpen {এটি একটি খোলা ডাটাবে�
 translate b ErrReadOnly {এই ডাটাবেস শুধুমাত্র পঠনযোগ্য; এটা পরিবর্তন করা যাবে না।}
 translate b ErrSearchInterrupted {অনুসন্ধান ব্যাহত হয়েছিল; ফলাফল অসম্পূর্ণ।}
 translate b ErrNoClockComments {এই গেমটিতে কোনো [%clk] ঘড়ির মন্তব্য পাওয়া যায়নি।  এই বৈশিষ্ট্যটি ব্যবহার করতে মন্তব্য উইন্ডো (Ctrl+E) এর মাধ্যমে ঘড়ির সময় যোগ করুন।}
+translate b WebInterfaceMissing {ওয়েব ইন্টারফেস (scid-web) এই ইনস্টলেশনের অংশ নয়। এটি সংস্করণ 5.1.4.88 এর পরে রিলিজ প্যাকেজ সহ আসে।}
+translate b WebInterfaceFailed {ওয়েব ইন্টারফেস শুরু করা যায়নি:}
+translate b WebInterfaceOpenBases {ডাটাবেসগুলি scidCommunity-এ খোলা ওয়েব ইন্টারফেসে শুধুমাত্র পঠনযোগ্য। ব্রাউজার থেকে গেমগুলি সংরক্ষণ করতে, প্রথমে এখানে ডাটাবেস বন্ধ করুন।\n\nওয়েব ইন্টারফেস বন্ধ না হওয়া পর্যন্ত ব্রাউজারে খোলা একটি ডাটাবেস এখানে খোলা যাবে না।}
+translate b WebInterfaceOpenBasesWin {scidCommunity-এ খোলা ডেটাবেসগুলি ওয়েব ইন্টারফেসে খোলা যাবে না। ব্রাউজারে একটি ব্যবহার করার জন্য, প্রথমে এটি এখানে বন্ধ করুন৷\n\nওয়েব ইন্টারফেস বন্ধ না হওয়া পর্যন্ত ব্রাউজারে খোলা একটি ডাটাবেস এখানে খোলা যাবে না৷}
 translate b ErrFileInUse {ত্রুটি: ফাইলটি ইতিমধ্যেই ব্যবহার করা হচ্ছে৷ এই ডাটাবেস ব্যবহার করে অন্য কোনো অ্যাপ্লিকেশন বন্ধ করুন.}
 
 # Drag and drop
@@ -1258,12 +1264,9 @@ translate b ReviewCoachDiscarded {পর্যালোচনা সম্পন
 translate b ReviewCoachSummaryLabel {সারাংশ}
 translate b ReviewCoachLevelLabel {স্তর}
 translate b ReviewCoachOpeningLabel {খোলা হচ্ছে}
-# ====== TODO To be translated ======
-translate b ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate b ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate b ReviewCoachEndgamePhase {Endgame phase}
+translate b ReviewCoachOpeningPhase {উদ্বোধনী পর্ব}
+translate b ReviewCoachMiddlegamePhase {মধ্য খেলার পর্ব}
+translate b ReviewCoachEndgamePhase {খেলার শেষ পর্ব}
 translate b ReviewCoachPhase {মুভ %d-%d - সঠিকতা W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate b ReviewReportMarker {খেলা পর্যালোচনা}
 translate b ReviewReportSide {%s: %s%% নির্ভুলতা, ACPL %d}

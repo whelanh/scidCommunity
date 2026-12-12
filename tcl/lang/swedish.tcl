@@ -156,6 +156,8 @@ menuText W WindowsTree "Trädfönster" 2 {Öppna/ stäng variantträdets fönste
 menuText W WindowsBook "Bokfönster" 0 {Öppna/stäng Bokfönstret}
 menuText W WindowsCorrChess "Korrespondensfönster" 0 {Öppna/stäng Korrespondensfönstret}
 menuText W WindowsGraph "Analysdiagram" 0 {Öppna graffönstret med dragtider och utvärderingar}
+menuText W WindowsWebInterface "Webbgränssnitt" 0 {Starta webbgränssnittet och öppna det i din webbläsare (det tjänar din basmapp och nyligen använda databaser)}
+menuText W WindowsWebStop "Stoppa webbgränssnitt" 1 {Stoppa webbgränssnittet}
 menuText W WindowsPresentationBoard "Presentationstavla" 0 {Öppna/stäng ett fönster endast för kortet som följer huvudkortet, för en projektor eller en andra skärm}
 menuText W WindowsPresentationFreeze "Frys presentationstavla" 0 {Stoppa/återuppta presentationstavlan, så att spelet kan navigeras utan att publiken ser det}
 translate W PresentationFrozen {Fryst - presentationstavlan följer inte}
@@ -950,6 +952,10 @@ translate W ErrNotOpen {Databasen är inte öppen.}
 translate W ErrReadOnly {Databasen är skrivskyddad. Du kan inte ändra i den.}
 translate W ErrSearchInterrupted {Sökningen avbröts; resultatet är inte fullständigt.}
 translate W ErrNoClockComments {Inga [%clk] klockkommentarer hittades i det här spelet.    Lägg till klocktider via kommentarsfönstret (Ctrl+E) för att använda den här funktionen.}
+translate W WebInterfaceMissing {Webbgränssnittet (scid-web) är inte en del av denna installation. Den kommer med releasepaketen efter version 5.1.4.88.}
+translate W WebInterfaceFailed {Webbgränssnittet kunde inte starta:}
+translate W WebInterfaceOpenBases {Databaser öppnas i scidCommunity öppnas skrivskyddat i webbgränssnittet. För att spara spel från webbläsaren, stäng databasen här först.\n\nEn databas som öppnats i webbläsaren kan inte öppnas här förrän webbgränssnittet slutar.}
+translate W WebInterfaceOpenBasesWin {Databaser öppna i scidCommunity kan inte öppnas i webbgränssnittet. För att använda en i webbläsaren, stäng den här först.\n\nEn databas som öppnats i webbläsaren kan inte öppnas här förrän webbgränssnittet slutar.}
 translate W ErrFileInUse {Fel: filen används redan. Stäng alla andra program som använder denna databas.}
 
 # Drag and drop
@@ -1269,12 +1275,9 @@ translate W ReviewCoachDiscarded {Granskningen är klar, men tränartexten kasse
 translate W ReviewCoachSummaryLabel {Sammanfattning}
 translate W ReviewCoachLevelLabel {Nivå}
 translate W ReviewCoachOpeningLabel {Öppning}
-# ====== TODO To be translated ======
-translate W ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate W ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate W ReviewCoachEndgamePhase {Endgame phase}
+translate W ReviewCoachOpeningPhase {Öppningsfas}
+translate W ReviewCoachMiddlegamePhase {Mellanspelsfas}
+translate W ReviewCoachEndgamePhase {Slutspelsfasen}
 translate W ReviewCoachPhase {flyttar %d-%d - noggrannhet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate W ReviewReportMarker {Spelrecension}
 translate W ReviewReportSide {%s: %s%% noggrannhet, ACPL %d}

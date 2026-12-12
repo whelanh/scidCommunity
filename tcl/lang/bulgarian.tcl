@@ -191,6 +191,8 @@ menuText g WindowsTree "Прозорец на дърво" 0 {Отворете/з
 menuText g WindowsBook "Прозорец на книгата" 0 {Отворете/затворете прозореца на книгата}
 menuText g WindowsCorrChess "Прозорец за кореспонденция" 0 {Отворете/затворете прозореца за кореспонденция}
 menuText g WindowsGraph "Графика за анализ" 0 {Отворете прозореца Графика с времена на ходове и оценки}
+menuText g WindowsWebInterface "Уеб интерфейс" 0 {Стартирайте уеб интерфейса и го отворете във вашия уеб браузър (той обслужва вашата папка с бази и наскоро използвани бази данни)}
+menuText g WindowsWebStop "Спрете уеб интерфейса" 1 {Спрете уеб интерфейса}
 menuText g WindowsPresentationBoard "Табло за представяне" 0 {Отваряне/затваряне на прозорец само за платка, който следва основната платка, за проектор или втори екран}
 menuText g WindowsPresentationFreeze "Замразяване на таблото за представяне" 0 {Спрете/възобновете презентационната дъска, така че играта да може да се навигира, без публиката да я вижда}
 translate g PresentationFrozen {Frozen - таблото за презентации не следва}
@@ -980,6 +982,10 @@ translate g ErrNotOpen {Това не е отворена база данни.}
 translate g ErrReadOnly {Тази база данни е само за четене; не може да бъде променено.}
 translate g ErrSearchInterrupted {Търсенето беше прекъснато; резултатите са непълни.}
 translate g ErrNoClockComments {В тази игра не бяха намерени [%clk] коментари за часовник.  Добавете времена на часовника чрез прозореца за коментари (Ctrl+E), за да използвате тази функция.}
+translate g WebInterfaceMissing {Уеб интерфейсът (scid-web) не е част от тази инсталация. Той идва с пакетите за освобождаване след версия 5.1.4.88.}
+translate g WebInterfaceFailed {Уеб интерфейсът не може да стартира:}
+translate g WebInterfaceOpenBases {Базите данни, отворени в scidCommunity, отворени само за четене в уеб интерфейса. За да запазите игри от браузъра, първо затворете базата данни тук.\n\nОтворена в браузъра база данни не може да бъде отворена тук, докато уеб интерфейсът не спре.}
+translate g WebInterfaceOpenBasesWin {Базите данни, отворени в scidCommunity, не могат да бъдат отворени в уеб интерфейса. За да използвате такава в браузъра, първо я затворете тук.\n\nОтворена в браузъра база данни не може да бъде отворена тук, докато уеб интерфейсът не спре.}
 translate g ErrFileInUse {Грешка: файлът вече се използва. Моля, затворете всяко друго приложение, използващо тази база данни.}
 
 # Drag and drop
@@ -1299,12 +1305,9 @@ translate g ReviewCoachDiscarded {Прегледът е готов, но тек�
 translate g ReviewCoachSummaryLabel {Резюме}
 translate g ReviewCoachLevelLabel {Ниво}
 translate g ReviewCoachOpeningLabel {Отваряне}
-# ====== TODO To be translated ======
-translate g ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate g ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate g ReviewCoachEndgamePhase {Endgame phase}
+translate g ReviewCoachOpeningPhase {Фаза на отваряне}
+translate g ReviewCoachMiddlegamePhase {Мидългейм фаза}
+translate g ReviewCoachEndgamePhase {Ендшпил фаза}
 translate g ReviewCoachPhase {движи %d-%d - точност W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate g ReviewReportMarker {Преглед на играта}
 translate g ReviewReportSide {%s: %s%% точност, ACPL %d}

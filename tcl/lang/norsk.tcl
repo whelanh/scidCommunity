@@ -155,6 +155,8 @@ menuText O WindowsTree "Trevindu" 0 {Åpne/lukk trevinduet}
 menuText O WindowsBook "Bokvindu" 0 {Åpne/lukk bokvinduet}
 menuText O WindowsCorrChess "Korrespondansevindu" 0 {Åpne/lukk korrespondansevinduet}
 menuText O WindowsGraph "Analysegraf" 0 {Åpne grafvinduet med trekktider og evalueringer}
+menuText O WindowsWebInterface "Webgrensesnitt" 0 {Start nettgrensesnittet og åpne det i nettleseren din (det betjener basemappen og nylig brukte databaser)}
+menuText O WindowsWebStop "Stopp webgrensesnitt" 1 {Stopp nettgrensesnittet}
 menuText O WindowsPresentationBoard "Presentasjonstavle" 0 {Åpne/lukk et vindu som kun er for brett som følger hovedkortet, for en projektor eller en annen skjerm}
 menuText O WindowsPresentationFreeze "Frys presentasjonstavle" 0 {Stopp/gjenoppta presentasjonsbrettet, slik at spillet kan navigeres uten at publikum ser det}
 translate O PresentationFrozen {Frozen - presentasjonstavlen følger ikke med}
@@ -949,6 +951,10 @@ translate O ErrNotOpen {This is not an open database.} ;# ***
 translate O ErrReadOnly {This database is read-only; it cannot be altered.} ;# ***
 translate O ErrSearchInterrupted {Search was interrupted; results are incomplete.} ;# ***
 translate O ErrNoClockComments {Ingen [%clk] klokkekommentarer ble funnet i dette spillet.    Legg til klokketider via kommentarvinduet (Ctrl+E) for å bruke denne funksjonen.}
+translate O WebInterfaceMissing {Nettgrensesnittet (scid-web) er ikke en del av denne installasjonen. Den følger med utgivelsespakkene etter versjon 5.1.4.88.}
+translate O WebInterfaceFailed {Nettgrensesnittet kunne ikke starte:}
+translate O WebInterfaceOpenBases {Databaser åpnes i scidCommunity åpne skrivebeskyttet i nettgrensesnittet. For å lagre spill fra nettleseren, lukk databasen her først.\n\nEn database som er åpnet i nettleseren kan ikke åpnes her før nettgrensesnittet stopper.}
+translate O WebInterfaceOpenBasesWin {Databaser åpne i scidCommunity kan ikke åpnes i webgrensesnittet. For å bruke en i nettleseren, lukk den her først.\n\nEn database som er åpnet i nettleseren kan ikke åpnes her før nettgrensesnittet stopper.}
 translate O ErrFileInUse {Feil: filen er allerede i bruk. Lukk alle andre programmer som bruker denne databasen.}
 
 # Drag and drop
@@ -1268,12 +1274,9 @@ translate O ReviewCoachDiscarded {Gjennomgangen er ferdig, men trenerteksten ble
 translate O ReviewCoachSummaryLabel {Sammendrag}
 translate O ReviewCoachLevelLabel {Nivå}
 translate O ReviewCoachOpeningLabel {Åpning}
-# ====== TODO To be translated ======
-translate O ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate O ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate O ReviewCoachEndgamePhase {Endgame phase}
+translate O ReviewCoachOpeningPhase {Åpningsfase}
+translate O ReviewCoachMiddlegamePhase {Mellomspillfase}
+translate O ReviewCoachEndgamePhase {Sluttspillfase}
 translate O ReviewCoachPhase {beveger seg %d-%d - nøyaktighet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate O ReviewReportMarker {Spillanmeldelse}
 translate O ReviewReportSide {%s: %s%% nøyaktighet, ACPL %d}

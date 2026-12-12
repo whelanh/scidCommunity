@@ -150,6 +150,8 @@ menuText Z WindowsTree "Dirisha la mti" 0 {Fungua / funga dirisha la Mti}
 menuText Z WindowsBook "Dirisha la Kitabu" 0 {Fungua/funga dirisha la Kitabu}
 menuText Z WindowsCorrChess "Dirisha la Mawasiliano" 0 {Fungua/funga dirisha la Mawasiliano}
 menuText Z WindowsGraph "Grafu ya Uchambuzi" 0 {Fungua dirisha la Grafu na nyakati za hatua na tathmini}
+menuText Z WindowsWebInterface "Kiolesura cha Wavuti" 0 {Anzisha kiolesura cha wavuti na uifungue kwenye kivinjari chako cha wavuti (hutumikia folda yako ya msingi na hifadhidata zilizotumiwa hivi majuzi)}
+menuText Z WindowsWebStop "Acha Kiolesura cha Wavuti" 1 {Acha kiolesura cha wavuti}
 menuText Z WindowsPresentationBoard "Bodi ya Uwasilishaji" 0 {Fungua/funga dirisha la ubao pekee linalofuata ubao kuu, kwa projekta au skrini ya pili}
 menuText Z WindowsPresentationFreeze "Kufungia Bodi ya Wasilisho" 0 {Simamisha/rejesha ubao wa wasilisho, ili mchezo uweze kuangaziwa bila hadhira kuuona}
 translate Z PresentationFrozen {Iliyogandishwa - ubao wa uwasilishaji haufuati}
@@ -939,6 +941,10 @@ translate Z ErrNotOpen {Hii si hifadhidata iliyo wazi.}
 translate Z ErrReadOnly {Hifadhidata hii ni ya kusoma tu; haiwezi kubadilishwa.}
 translate Z ErrSearchInterrupted {Utafutaji ulikatizwa; matokeo hayajakamilika.}
 translate Z ErrNoClockComments {Hakuna maoni ya saa [%clk] yaliyopatikana katika mchezo huu.  Ongeza saa za saa kupitia Dirisha la Maoni (Ctrl+E) ili kutumia kipengele hiki.}
+translate Z WebInterfaceMissing {Kiolesura cha wavuti (scid-web) si sehemu ya usakinishaji huu. Inakuja na vifurushi vya kutolewa baada ya toleo la 5.1.4.88.}
+translate Z WebInterfaceFailed {Kiolesura cha wavuti hakikuweza kuanza:}
+translate Z WebInterfaceOpenBases {Hifadhidata hufunguliwa katika scidCommunity wazi kusoma tu katika kiolesura cha wavuti. Ili kuhifadhi michezo kutoka kwa kivinjari, funga hifadhidata hapa kwanza.\n\nHifadhi hifadhidata iliyofunguliwa katika kivinjari haiwezi kufunguliwa hapa hadi kiolesura cha wavuti kisimame.}
+translate Z WebInterfaceOpenBasesWin {Hifadhidata zilizofunguliwa katika scidCommunity haziwezi kufunguliwa katika kiolesura cha wavuti. Ili kutumia moja kwenye kivinjari, ifunge hapa kwanza.\n\nHifadhidata iliyofunguliwa katika kivinjari haiwezi kufunguliwa hapa hadi kiolesura cha wavuti kisimame.}
 translate Z ErrFileInUse {Hitilafu: faili tayari inatumika. Tafadhali funga programu nyingine yoyote kwa kutumia hifadhidata hii.}
 
 # Drag and drop
@@ -1258,12 +1264,9 @@ translate Z ReviewCoachDiscarded {Ukaguzi umekamilika, lakini maandishi ya kocha
 translate Z ReviewCoachSummaryLabel {Muhtasari}
 translate Z ReviewCoachLevelLabel {Kiwango}
 translate Z ReviewCoachOpeningLabel {Ufunguzi}
-# ====== TODO To be translated ======
-translate Z ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate Z ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate Z ReviewCoachEndgamePhase {Endgame phase}
+translate Z ReviewCoachOpeningPhase {Awamu ya ufunguzi}
+translate Z ReviewCoachMiddlegamePhase {Awamu ya mchezo wa kati}
+translate Z ReviewCoachEndgamePhase {Awamu ya mwisho ya mchezo}
 translate Z ReviewCoachPhase {husogeza %d-%d - usahihi W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Z ReviewReportMarker {Tathmini ya mchezo}
 translate Z ReviewReportSide {%s: %s%% usahihi, ACPL %d}

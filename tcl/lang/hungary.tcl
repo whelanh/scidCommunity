@@ -153,6 +153,8 @@ menuText H WindowsTree "Faszerkezet" 0 {Kinyitja/becsukja a faszerkezet-ablakot.
 menuText H WindowsBook "Megnyitástárablak" 3 {Kinyitja/becsukja a megnyitástárablakot.}
 menuText H WindowsCorrChess "Levelezési sakk" 14 {Open/close the Correspondence window}
 menuText H WindowsGraph "Elemzési grafikon" 0 {Nyissa meg a Grafikon ablakot a lépések idejével és értékelésével}
+menuText H WindowsWebInterface "Webes felület" 0 {Indítsa el a webes felületet, és nyissa meg a böngészőjében (az alapmappát és a legutóbb használt adatbázisokat szolgálja ki)}
+menuText H WindowsWebStop "Állítsa le a webes felületet" 1 {Állítsa le a webes felületet}
 menuText H WindowsPresentationBoard "Bemutató Testület" 0 {Nyissa meg/zárja be a csak táblára szolgáló ablakot, amely a fő táblát követi, projektor vagy második képernyő számára}
 menuText H WindowsPresentationFreeze "Freeze Presentation Board" 0 {Állítsa le/folytassa a bemutató táblát, hogy a játékban navigálni lehessen anélkül, hogy a közönség látná}
 translate H PresentationFrozen {Fagyott – a bemutató tábla nem követi}
@@ -947,6 +949,10 @@ translate H ErrNotOpen {Ez az adatbázis nincs megnyitva.}
 translate H ErrReadOnly {Ez az adatbázis csak olvasható; nem lehet megváltoztatni.}
 translate H ErrSearchInterrupted {Keresés megszakítva; az eredmények hiányosak.}
 translate H ErrNoClockComments {Ebben a játékban nem találhatók [%clk] órára vonatkozó megjegyzések.    A funkció használatához adja hozzá az óraidõt a Megjegyzés ablakon keresztül (Ctrl+E).}
+translate H WebInterfaceMissing {A webes felület (scid-web) nem része ennek a telepítésnek. Az 5.1.4.88 utáni kiadási csomagokkal együtt érkezik.}
+translate H WebInterfaceFailed {A webes felület nem indul el:}
+translate H WebInterfaceOpenBases {A scidCommunity-ben megnyitott adatbázisok csak olvashatóak a webes felületen. Ha játékokat szeretne menteni a böngészőből, először zárja be az adatbázist itt.\n\nA böngészőben megnyitott adatbázis nem nyitható meg itt, amíg a webes felület le nem áll.}
+translate H WebInterfaceOpenBasesWin {A scidCommunityban megnyitott adatbázisok nem nyithatók meg a webes felületen. Az egyik böngészőben való használatához először zárja be itt.\n\nA böngészőben megnyitott adatbázis nem nyitható meg itt, amíg a webes felület le nem áll.}
 translate H ErrFileInUse {Hiba: a fájl már használatban van. Kérjük, zárjon be minden más alkalmazást, amely ezt az adatbázist használja.}
 
 # Drag and drop
@@ -1266,12 +1272,9 @@ translate H ReviewCoachDiscarded {A jelentés elkészült, de az edzőszöveg el
 translate H ReviewCoachSummaryLabel {Összegzés}
 translate H ReviewCoachLevelLabel {Szint}
 translate H ReviewCoachOpeningLabel {Nyílás}
-# ====== TODO To be translated ======
-translate H ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate H ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate H ReviewCoachEndgamePhase {Endgame phase}
+translate H ReviewCoachOpeningPhase {Nyitási szakasz}
+translate H ReviewCoachMiddlegamePhase {Középjáték fázis}
+translate H ReviewCoachEndgamePhase {Végjáték fázis}
 translate H ReviewCoachPhase {mozog %d-%d - pontosság W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate H ReviewReportMarker {Játék ismertető}
 translate H ReviewReportSide {%s: %s%% pontosság, ACPL %d}

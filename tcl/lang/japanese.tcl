@@ -191,6 +191,8 @@ menuText A WindowsTree "ツリーウィンドウ" 0 {ツリーウィンドウの
 menuText A WindowsBook "ブックウィンドウ" 0 {ブックウィンドウを開く/閉じる}
 menuText A WindowsCorrChess "通信窓口" 0 {通信ウィンドウの開閉}
 menuText A WindowsGraph "分析グラフ" 0 {グラフウィンドウを開き、移動時間と評価を表示します}
+menuText A WindowsWebInterface "ウェブインターフェース" 0 {Web インターフェースを起動し、Web ブラウザーで開きます (Base フォルダーと最近使用したデータベースを提供します)。}
+menuText A WindowsWebStop "Webインターフェースを停止する" 1 {Webインターフェースを停止する}
 menuText A WindowsPresentationBoard "プレゼンテーションボード" 0 {メインボードに続く、プロジェクターまたはセカンドスクリーン用のボード専用ウィンドウを開閉します。}
 menuText A WindowsPresentationFreeze "フリーズプレゼンテーションボード" 0 {プレゼンテーション ボードを停止/再開して、観客に見られずにゲームを操作できるようにします。}
 translate A PresentationFrozen {アナと雪の女王 - プレゼンテーションボードがフォローしていません}
@@ -980,6 +982,10 @@ translate A ErrNotOpen {これはオープンなデータベースではあり�
 translate A ErrReadOnly {このデータベースは読み取り専用です。変更することはできません。}
 translate A ErrSearchInterrupted {検索は中断されました。結果は不完全です。}
 translate A ErrNoClockComments {このゲームには [%clk] クロック コメントが見つかりませんでした。    この機能を使用するには、コメント ウィンドウ (Ctrl+E) を使用してクロック時間を追加します。}
+translate A WebInterfaceMissing {Web インターフェイス (scid-web) は、このインストールの一部ではありません。バージョン 5.1.4.88 以降のリリース パッケージに付属しています。}
+translate A WebInterfaceFailed {Web インターフェースを開始できませんでした:}
+translate A WebInterfaceOpenBases {scidCommunity で開かれるデータベースは、Web インターフェイスで読み取り専用で開きます。ブラウザからゲームを保存するには、まずここでデータベースを閉じてください。\n\nブラウザで開いたデータベースは、Web インターフェースが停止するまでここで開くことができません。}
+translate A WebInterfaceOpenBasesWin {scidCommunity で開いているデータベースは、Web インターフェイスでは開くことができません。ブラウザでデータベースを使用するには、まずここでデータベースを閉じます。\n\nブラウザで開いたデータベースは、Web インターフェースが停止するまでここで開くことができません。}
 translate A ErrFileInUse {エラー: ファイルはすでに使用されています。このデータベースを使用している他のアプリケーションを閉じてください。}
 
 # Drag and drop
@@ -1299,12 +1305,9 @@ translate A ReviewCoachDiscarded {レビューは完了しましたが、コー�
 translate A ReviewCoachSummaryLabel {まとめ}
 translate A ReviewCoachLevelLabel {レベル}
 translate A ReviewCoachOpeningLabel {オープニング}
-# ====== TODO To be translated ======
-translate A ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate A ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate A ReviewCoachEndgamePhase {Endgame phase}
+translate A ReviewCoachOpeningPhase {オープニングフェーズ}
+translate A ReviewCoachMiddlegamePhase {中盤戦}
+translate A ReviewCoachEndgamePhase {エンドゲームフェーズ}
 translate A ReviewCoachPhase {移動 %d-%d - 精度 W %.1f%% B %.1f%%、ACPL W %d B %d。}
 translate A ReviewReportMarker {ゲームレビュー}
 translate A ReviewReportSide {%s: %s%% 精度、ACPL %d}

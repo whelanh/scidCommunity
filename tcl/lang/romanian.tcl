@@ -191,6 +191,8 @@ menuText L WindowsTree "Fereastra copacului" 0 {Deschide/închide fereastra Tree
 menuText L WindowsBook "Fereastra de carte" 0 {Deschide/închide fereastra Carte}
 menuText L WindowsCorrChess "Fereastra de corespondență" 0 {Deschide/închide fereastra de corespondență}
 menuText L WindowsGraph "Graficul de analiză" 0 {Deschideți fereastra Grafic cu timpii și evaluările mișcărilor}
+menuText L WindowsWebInterface "Interfață Web" 0 {Porniți interfața web și deschideți-o în browserul dvs. web (servează folderul de baze și bazele de date utilizate recent)}
+menuText L WindowsWebStop "Opriți interfața web" 1 {Opriți interfața web}
 menuText L WindowsPresentationBoard "Tablă de prezentare" 0 {Deschideți/închideți o fereastră numai de placă care urmează placa principală, pentru un proiector sau un al doilea ecran}
 menuText L WindowsPresentationFreeze "Înghețați panoul de prezentare" 0 {Opriți/reluați panoul de prezentare, astfel încât jocul să poată fi navigat fără ca publicul să-l vadă}
 translate L PresentationFrozen {Frozen - panoul de prezentare nu urmărește}
@@ -980,6 +982,10 @@ translate L ErrNotOpen {Aceasta nu este o bază de date deschisă.}
 translate L ErrReadOnly {Această bază de date este doar pentru citire; nu poate fi alterat.}
 translate L ErrSearchInterrupted {Căutarea a fost întreruptă; rezultatele sunt incomplete.}
 translate L ErrNoClockComments {Nu au fost găsite comentarii la ceas [%clk] în acest joc.    Adăugați orele de ceas prin fereastra de comentarii (Ctrl+E) pentru a utiliza această funcție.}
+translate L WebInterfaceMissing {Interfața web (scid-web) nu face parte din această instalare. Vine cu pachetele de lansare după versiunea 5.1.4.88.}
+translate L WebInterfaceFailed {Interfața web nu a putut porni:}
+translate L WebInterfaceOpenBases {Bazele de date deschise în scidCommunity se deschid doar în citire în interfața web. Pentru a salva jocuri din browser, închideți mai întâi baza de date aici.\n\nO bază de date deschisă în browser nu poate fi deschisă aici până când interfața web se oprește.}
+translate L WebInterfaceOpenBasesWin {Bazele de date deschise în scidCommunity nu pot fi deschise în interfața web. Pentru a utiliza unul în browser, închideți-l mai întâi aici.\n\nO bază de date deschisă în browser nu poate fi deschisă aici până când interfața web se oprește.}
 translate L ErrFileInUse {Eroare: fișierul este deja în uz. Vă rugăm să închideți orice altă aplicație care utilizează această bază de date.}
 
 # Drag and drop
@@ -1299,12 +1305,9 @@ translate L ReviewCoachDiscarded {Analiza este completă, dar textul antrenorulu
 translate L ReviewCoachSummaryLabel {Rezumat}
 translate L ReviewCoachLevelLabel {Nivel}
 translate L ReviewCoachOpeningLabel {Deschidere}
-# ====== TODO To be translated ======
-translate L ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate L ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate L ReviewCoachEndgamePhase {Endgame phase}
+translate L ReviewCoachOpeningPhase {Faza de deschidere}
+translate L ReviewCoachMiddlegamePhase {Faza jocului de mijloc}
+translate L ReviewCoachEndgamePhase {Faza finală a jocului}
 translate L ReviewCoachPhase {se mișcă %d-%d - precizie W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate L ReviewReportMarker {Revizuirea jocului}
 translate L ReviewReportSide {%s: precizie %s%%, ACPL %d}

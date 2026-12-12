@@ -154,6 +154,8 @@ menuText B WindowsTree "Árvore" 0 {Abre/fecha a janela da árvore de pesquisa}
 menuText B WindowsBook "Janela do Livro de Aberturas" 0 {Abre/Fecha  a janela do livro de aberturas}
 menuText B WindowsCorrChess "Janela de Correspondência" 0 {Abre/Fecha a janela de correspondência}
 menuText B WindowsGraph "Gráfico de análise" 0 {Abra a janela Gráfico com tempos e avaliações dos movimentos}
+menuText B WindowsWebInterface "Interface Web" 0 {Inicie a interface web e abra-a em seu navegador (ele atende sua pasta de bases e bancos de dados usados ​​recentemente)}
+menuText B WindowsWebStop "Parar interface web" 1 {Pare a interface da web}
 menuText B WindowsPresentationBoard "Quadro de apresentação" 0 {Abrir/fechar uma janela somente de placa que segue a placa principal, para um projetor ou uma segunda tela}
 menuText B WindowsPresentationFreeze "Congelar quadro de apresentação" 0 {Pare/retome o quadro de apresentação, para que o jogo possa ser navegado sem que o público veja}
 translate B PresentationFrozen {Congelado - o quadro de apresentação não está seguindo}
@@ -948,6 +950,10 @@ translate B ErrNotOpen {Esta base não está aberta.}
 translate B ErrReadOnly {Esta base serve apenas para leitura; não pode ser alterada.} 
 translate B ErrSearchInterrupted {Pesquisa interrompida; os resultados estão incompletos.} 
 translate B ErrNoClockComments {Nenhum comentário de relógio [%clk] foi encontrado neste jogo. Adicione horários de relógio através da janela de comentários (Ctrl+E) para usar este recurso.}
+translate B WebInterfaceMissing {A interface web (scid-web) não faz parte desta instalação. Ele vem com os pacotes de lançamento posteriores à versão 5.1.4.88.}
+translate B WebInterfaceFailed {A interface da web não pôde ser iniciada:}
+translate B WebInterfaceOpenBases {Os bancos de dados abertos no scidCommunity são somente leitura na interface da web. Para salvar jogos do navegador, feche o banco de dados aqui primeiro.\n\nUm banco de dados aberto no navegador não pode ser aberto aqui até que a interface da web pare.}
+translate B WebInterfaceOpenBasesWin {Os bancos de dados abertos no scidCommunity não podem ser abertos na interface web. Para usar um no navegador, feche-o aqui primeiro.\n\nUm banco de dados aberto no navegador não pode ser aberto aqui até que a interface da web pare.}
 translate B ErrFileInUse {Erro: o arquivo já está em uso. Feche qualquer outro aplicativo que use este banco de dados.}
 
 # Drag and drop
@@ -1271,12 +1277,9 @@ translate B ReviewCoachDiscarded {A análise está completa, mas o texto do trei
 translate B ReviewCoachSummaryLabel {Resumo}
 translate B ReviewCoachLevelLabel {Nível}
 translate B ReviewCoachOpeningLabel {Abertura}
-# ====== TODO To be translated ======
-translate B ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate B ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate B ReviewCoachEndgamePhase {Endgame phase}
+translate B ReviewCoachOpeningPhase {Fase de abertura}
+translate B ReviewCoachMiddlegamePhase {Fase do meio-jogo}
+translate B ReviewCoachEndgamePhase {Fase final}
 translate B ReviewCoachPhase {move %d-%d - precisão W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate B ReviewReportMarker {Revisão do jogo}
 translate B ReviewReportSide {%s: %s%% precisão, ACPL %d}

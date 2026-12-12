@@ -177,6 +177,8 @@ menuText D WindowsTree "Zugbaum" 0 {Zugbaum öffnen/schließen}
 menuText D WindowsBook "Buchfenster" 0 {Buchfenster öffnen/schließen}
 menuText D WindowsCorrChess "Fernschachfenster" 0 {Öffnet/schließt das Fernschachfenster}
 menuText D WindowsGraph "Analysediagramm" 0 {Öffnen Sie das Diagrammfenster mit den Zugzeiten und -bewertungen}
+menuText D WindowsWebInterface "Webinterface" 0 {Starten Sie das Webinterface und öffnen Sie es in Ihrem Webbrowser (es dient Ihrem Basisordner und den zuletzt verwendeten Datenbanken).}
+menuText D WindowsWebStop "Stoppen Sie die Webschnittstelle" 1 {Stoppen Sie die Weboberfläche}
 menuText D WindowsPresentationBoard "Präsentationstafel" 0 {Öffnen/schließen Sie ein reines Board-Fenster, das sich an das Hauptboard anschließt, für einen Projektor oder einen zweiten Bildschirm}
 menuText D WindowsPresentationFreeze "Präsentationstafel einfrieren" 0 {Stoppen Sie die Präsentationstafel bzw. setzen Sie sie fort, damit Sie durch das Spiel navigieren können, ohne dass das Publikum es sieht}
 translate D PresentationFrozen {Eingefroren – die Präsentationstafel folgt nicht}
@@ -975,6 +977,10 @@ translate D ErrReadOnly \
 translate D ErrSearchInterrupted \
   {Suche wurde unterbrochen; Ergebnisse sind unvollständig.}
 translate D ErrNoClockComments {In diesem Spiel wurden keine [%clk] Uhrkommentare gefunden.    Fügen Sie Uhrzeiten über das Kommentarfenster (Strg+E) hinzu, um diese Funktion zu nutzen.}
+translate D WebInterfaceMissing {Das Webinterface (scid-web) ist nicht Teil dieser Installation. Es wird mit den Release-Paketen nach Version 5.1.4.88 geliefert.}
+translate D WebInterfaceFailed {Das Webinterface konnte nicht gestartet werden:}
+translate D WebInterfaceOpenBases {In scidCommunity geöffnete Datenbanken sind in der Weboberfläche schreibgeschützt. Um Spiele aus dem Browser zu speichern, schließen Sie zuerst die Datenbank hier.\n\nEine im Browser geöffnete Datenbank kann hier erst geöffnet werden, wenn die Weboberfläche stoppt.}
+translate D WebInterfaceOpenBasesWin {In scidCommunity geöffnete Datenbanken können nicht im Webinterface geöffnet werden. Um eine im Browser zu verwenden, schließen Sie sie zuerst hier.\n\nEine im Browser geöffnete Datenbank kann hier erst geöffnet werden, wenn die Weboberfläche stoppt.}
 translate D ErrFileInUse {Fehler: Die Datei wird bereits verwendet. Bitte schließen Sie alle anderen Anwendungen, die diese Datenbank verwenden.}
 
 # Drag and drop

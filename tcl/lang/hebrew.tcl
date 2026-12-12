@@ -151,6 +151,8 @@ menuText V WindowsTree "חלון עץ" 0 {פתח/סגור את חלון העץ}
 menuText V WindowsBook "חלון ספרים" 0 {פתח/סגור את חלון הספר}
 menuText V WindowsCorrChess "חלון התכתבות" 0 {פתח/סגור את חלון ההתכתבות}
 menuText V WindowsGraph "גרף ניתוח" 0 {פתח את חלון הגרף עם זמני המהלכים והערכות}
+menuText V WindowsWebInterface "ממשק אינטרנט" 0 {הפעל את ממשק האינטרנט ופתח אותו בדפדפן האינטרנט שלך (הוא משרת את תיקיית הבסיסים שלך ואת מסדי הנתונים שבהם השתמשת לאחרונה)}
+menuText V WindowsWebStop "עצור ממשק אינטרנט" 1 {עצור את ממשק האינטרנט}
 menuText V WindowsPresentationBoard "לוח מצגות" 0 {פתח/סגור חלון ללוח בלבד העוקב אחר הלוח הראשי, עבור מקרן או מסך שני}
 menuText V WindowsPresentationFreeze "הקפאת לוח מצגות" 0 {עצור/המשך את לוח המצגת, כך שניתן יהיה לנווט במשחק מבלי שהקהל יראה אותו}
 translate V PresentationFrozen {קפוא - לוח המצגת לא עוקב}
@@ -940,6 +942,10 @@ translate V ErrNotOpen {זה לא מסד נתונים פתוח.}
 translate V ErrReadOnly {מסד נתונים זה הוא לקריאה בלבד; לא ניתן לשנות אותו.}
 translate V ErrSearchInterrupted {החיפוש הופסק; התוצאות אינן שלמות.}
 translate V ErrNoClockComments {לא נמצאו הערות לשעון [%clk] במשחק הזה.  הוסף זמני שעון דרך חלון ההערות (Ctrl+E) כדי להשתמש בתכונה זו.}
+translate V WebInterfaceMissing {ממשק האינטרנט (scid-web) אינו חלק מהתקנה זו. הוא מגיע עם חבילות השחרור לאחר גרסה 5.1.4.88.}
+translate V WebInterfaceFailed {ממשק האינטרנט לא הצליח להפעיל:}
+translate V WebInterfaceOpenBases {מסדי נתונים נפתחים ב-scidCommunity פתוחים לקריאה בלבד בממשק האינטרנט. כדי לשמור משחקים מהדפדפן, סגור את מסד הנתונים כאן תחילה.\n\nמסד נתונים שנפתח בדפדפן לא ניתן לפתוח כאן עד שהממשק האינטרנטי עוצר.}
+translate V WebInterfaceOpenBasesWin {לא ניתן לפתוח מסדי נתונים הפתוחים ב-scidCommunity בממשק האינטרנט. כדי להשתמש באחד בדפדפן, סגור אותו כאן תחילה.\n\nלא ניתן לפתוח כאן מסד נתונים שנפתח בדפדפן עד שהממשק האינטרנטי יפסיק.}
 translate V ErrFileInUse {שגיאה: הקובץ כבר בשימוש. אנא סגור כל יישום אחר המשתמש במסד נתונים זה.}
 
 # Drag and drop
@@ -1259,12 +1265,9 @@ translate V ReviewCoachDiscarded {הסקירה הושלמה, אך טקסט המ�
 translate V ReviewCoachSummaryLabel {תַקצִיר}
 translate V ReviewCoachLevelLabel {רָמָה}
 translate V ReviewCoachOpeningLabel {פְּתִיחָה}
-# ====== TODO To be translated ======
-translate V ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate V ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate V ReviewCoachEndgamePhase {Endgame phase}
+translate V ReviewCoachOpeningPhase {שלב הפתיחה}
+translate V ReviewCoachMiddlegamePhase {שלב משחק האמצע}
+translate V ReviewCoachEndgamePhase {שלב סיום המשחק}
 translate V ReviewCoachPhase {מהלכים %d-%d - דיוק W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate V ReviewReportMarker {סקירת משחק}
 translate V ReviewReportSide {%s: דיוק %s%%, ACPL %d}

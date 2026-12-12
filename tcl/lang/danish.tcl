@@ -105,6 +105,8 @@ menuText d WindowsTree "Åbningstræ" 0 {Åbn eller luk åbningstræet}
 menuText d WindowsBook "Åbningsbog" 1 {Åbn eller luk vinduet med åbningsbogen}
 menuText d WindowsCorrChess {Korrespondanceskak} 12 {Åbn eller luk vinduet til korrespondanceskak}
 menuText d WindowsGraph "Analysegraf" 1 {Vis tidsforbrug og vurdering for hvert træk}
+menuText d WindowsWebInterface "Webgrænseflade" 0 {Start webgrænsefladen, og åbn den i din webbrowser (den tjener din basemappe og nyligt brugte databaser)}
+menuText d WindowsWebStop "Stop webgrænseflade" 1 {Stop webgrænsefladen}
 menuText d WindowsPresentationBoard "Demonstrationsbræt" 2 {Vis brættet i et separat vindue til en projektor eller en ekstra skærm}
 menuText d WindowsPresentationFreeze "Frys demonstrationsbrættet" 2 {Sæt visningen på pause, eller lad den følge hovedbrættet igen}
 translate d PresentationFrozen {Fastlåst – demonstrationsbrættet følger ikke med}
@@ -875,6 +877,10 @@ translate d ErrNotOpen {Databasen er ikke åben.}
 translate d ErrReadOnly {Databasen er skrivebeskyttet og kan ikke ændres.}
 translate d ErrSearchInterrupted {Søgningen blev afbrudt. Resultaterne er ufuldstændige.}
 translate d ErrNoClockComments {Partiet indeholder ingen tidsangivelser af typen [%clk]. Tilføj klokkeslæt i kommentarvinduet (Ctrl+E) for at bruge denne funktion.}
+translate d WebInterfaceMissing {Webgrænsefladen (scid-web) er ikke en del af denne installation. Den kommer med udgivelsespakkerne efter version 5.1.4.88.}
+translate d WebInterfaceFailed {Webgrænsefladen kunne ikke starte:}
+translate d WebInterfaceOpenBases {Databaser åbner i scidCommunity åbner skrivebeskyttet i webgrænsefladen. For at gemme spil fra browseren skal du først lukke databasen her.\n\nEn database åbnet i browseren kan ikke åbnes her, før webgrænsefladen stopper.}
+translate d WebInterfaceOpenBasesWin {Databaser åbne i scidCommunity kan ikke åbnes i webgrænsefladen. For at bruge en i browseren, luk den her først.\n\nEn database åbnet i browseren kan ikke åbnes her, før webgrænsefladen stopper.}
 translate d ErrFileInUse {Fejl: Filen er allerede i brug. Luk andre programmer, der bruger databasen.}
 
 # Drag and drop
@@ -1189,12 +1195,9 @@ translate d ReviewCoachDiscarded {Gennemgangen er færdig. Trænerkommentarerne 
 translate d ReviewCoachSummaryLabel {Resumé}
 translate d ReviewCoachLevelLabel {Niveau}
 translate d ReviewCoachOpeningLabel {Åbning}
-# ====== TODO To be translated ======
-translate d ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate d ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate d ReviewCoachEndgamePhase {Endgame phase}
+translate d ReviewCoachOpeningPhase {Åbningsfase}
+translate d ReviewCoachMiddlegamePhase {Mellemspilsfase}
+translate d ReviewCoachEndgamePhase {Slutspillets fase}
 translate d ReviewCoachPhase {træk %d–%d – nøjagtighed: hvid %.1f%%, sort %.1f%%. Gns. tab i centibønder: hvid %d, sort %d.}
 translate d ReviewReportMarker {Partigennemgang}
 translate d ReviewReportSide {%s: %s%% nøjagtighed, gns. tab i centibønder %d}

@@ -189,6 +189,8 @@ menuText U WindowsTree "Puunäkymä" 3 {Avaa/sulje puunäkymä}
 menuText U WindowsBook "Avauskirja" 8 {Avaa/sulje avauskirja}
 menuText U WindowsCorrChess "Kirjeshakki" 6 {Avaa/sulje kirjeshakki-ikkuna}
 menuText U WindowsGraph "Analyysikaavio" 0 {Avaa Graafi-ikkuna, jossa on siirtoajat ja arvioinnit}
+menuText U WindowsWebInterface "Web-käyttöliittymä" 0 {Käynnistä verkkokäyttöliittymä ja avaa se selaimessasi (se palvelee peruskansiotasi ja äskettäin käytettyjä tietokantoja)}
+menuText U WindowsWebStop "Pysäytä verkkokäyttöliittymä" 1 {Pysäytä verkkokäyttöliittymä}
 menuText U WindowsPresentationBoard "Esittelylautakunta" 0 {Avaa/sulje vain taululle tarkoitettu ikkuna, joka seuraa emolevyä projektoria tai toista näyttöä varten}
 menuText U WindowsPresentationFreeze "Freeze-esitystaulu" 0 {Pysäytä / jatka esitystaulua, jotta peliä voidaan navigoida ilman, että yleisö näkee sitä}
 translate U PresentationFrozen {Jäätynyt - esitystaulu ei seuraa}
@@ -978,6 +980,10 @@ translate U ErrNotOpen {Tämä ei ole avoin tietokanta.}
 translate U ErrReadOnly {Tämä tietokanta on vain luku -moodissa; sitä ei voi muokata.}
 translate U ErrSearchInterrupted {Haku keskeytyi; tulokset ovat vaillinaiset.}
 translate U ErrNoClockComments {Tästä pelistä ei löytynyt [%clk] kellon kommentteja.    Lisää kelloajat kommenttiikkunan kautta (Ctrl+E) käyttääksesi tätä ominaisuutta.}
+translate U WebInterfaceMissing {Verkkokäyttöliittymä (scid-web) ei ole osa tätä asennusta. Se toimitetaan version 5.1.4.88 jälkeisten julkaisupakettien mukana.}
+translate U WebInterfaceFailed {Verkkokäyttöliittymä ei voinut käynnistyä:}
+translate U WebInterfaceOpenBases {ScidCommunityssa avautuvat tietokannat ovat vain luku -tilassa verkkoliittymässä. Tallentaaksesi pelejä selaimesta, sulje tietokanta ensin tästä.\n\nSelaimessa avattua tietokantaa ei voi avata täällä ennen kuin verkkokäyttöliittymä pysähtyy.}
+translate U WebInterfaceOpenBasesWin {ScidCommunityssa avattuja tietokantoja ei voi avata verkkoliittymässä. Jos haluat käyttää sellaista selaimessa, sulje se ensin tästä.\n\nSelaimessa avattua tietokantaa ei voi avata täällä ennen kuin verkkokäyttöliittymä pysähtyy.}
 translate U ErrFileInUse {Virhe: tiedosto on jo käytössä. Sulje kaikki muut tätä tietokantaa käyttävät sovellukset.}
 
 # Drag and drop
@@ -1297,12 +1303,9 @@ translate U ReviewCoachDiscarded {Analyysi on valmis, mutta valmentajan teksti h
 translate U ReviewCoachSummaryLabel {Yhteenveto}
 translate U ReviewCoachLevelLabel {Taso}
 translate U ReviewCoachOpeningLabel {Avaus}
-# ====== TODO To be translated ======
-translate U ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate U ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate U ReviewCoachEndgamePhase {Endgame phase}
+translate U ReviewCoachOpeningPhase {Avausvaihe}
+translate U ReviewCoachMiddlegamePhase {Keskipelin vaihe}
+translate U ReviewCoachEndgamePhase {Loppupelivaihe}
 translate U ReviewCoachPhase {siirrot %d-%d - tarkkuus W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate U ReviewReportMarker {Pelin tarkastus}
 translate U ReviewReportSide {%s: tarkkuus %s%%, ACPL %d}

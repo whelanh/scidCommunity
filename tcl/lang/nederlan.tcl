@@ -171,6 +171,8 @@ menuText N WindowsBook "Boek Venster" 0 {Open/sluit het Boek venster}
 menuText N WindowsCorrChess "Correspondentieschaak venster" 0 \
     {Open/sluit het correspondentieschaak venster}
 menuText N WindowsGraph "Analyse grafiek" 0 {Open het grafiekvenster met de zettijden en evaluaties}
+menuText N WindowsWebInterface "Webinterface" 0 {Start de webinterface en open deze in uw webbrowser (deze bedient uw basismap en recent gebruikte databases)}
+menuText N WindowsWebStop "Stop de webinterface" 1 {Stop de webinterface}
 menuText N WindowsPresentationBoard "Presentatiebord" 0 {Open/sluit een alleen-bordvenster dat het moederbord volgt, voor een projector of een tweede scherm}
 menuText N WindowsPresentationFreeze "Presentatiebord bevriezen" 0 {Stop/hervat het presentatiebord, zodat u door het spel kunt navigeren zonder dat het publiek het ziet}
 translate N PresentationFrozen {Frozen - het presentatiebord volgt niet}
@@ -968,6 +970,10 @@ translate N ErrNotOpen {Deze database is niet geopend.} ;
 translate N ErrReadOnly {Deze database is alleen lezen; kan niet veranderd worded.} ;
 translate N ErrSearchInterrupted {Zoeken werd onderbroken; de resultaten zijn onvolledig.} ;
 translate N ErrNoClockComments {Er zijn geen [%clk] klokcommentaren gevonden in dit spel.    Voeg kloktijden toe via het opmerkingenvenster (Ctrl+E) om deze functie te gebruiken.}
+translate N WebInterfaceMissing {De webinterface (scid-web) maakt geen deel uit van deze installatie. Het wordt geleverd met de releasepakketten na versie 5.1.4.88.}
+translate N WebInterfaceFailed {De webinterface kan niet starten:}
+translate N WebInterfaceOpenBases {Databases die in scidCommunity worden geopend, zijn alleen-lezen geopend in de webinterface. Om games vanuit de browser op te slaan, sluit u eerst hier de database.\n\nEen database die in de browser is geopend, kan hier pas worden geopend als de webinterface stopt.}
+translate N WebInterfaceOpenBasesWin {Databases die in scidCommunity zijn geopend, kunnen niet in de webinterface worden geopend. Als u er een in de browser wilt gebruiken, sluit u deze eerst hier.\n\nEen database die in de browser is geopend, kan hier pas worden geopend als de webinterface stopt.}
 translate N ErrFileInUse {Fout: het bestand is al in gebruik. Sluit alle andere toepassingen die deze database gebruiken.}
 
 # Drag and drop
@@ -1288,12 +1294,9 @@ translate N ReviewCoachDiscarded {Het verslag is klaar, maar de coachtekst is we
 translate N ReviewCoachSummaryLabel {Samenvatting}
 translate N ReviewCoachLevelLabel {Niveau}
 translate N ReviewCoachOpeningLabel {Opening}
-# ====== TODO To be translated ======
-translate N ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate N ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate N ReviewCoachEndgamePhase {Endgame phase}
+translate N ReviewCoachOpeningPhase {Openingsfase}
+translate N ReviewCoachMiddlegamePhase {Middenspel fase}
+translate N ReviewCoachEndgamePhase {Eindspel fase}
 translate N ReviewCoachPhase {beweegt %d-%d - nauwkeurigheid W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate N ReviewReportMarker {Spelrecensie}
 translate N ReviewReportSide {%s: %s%% nauwkeurigheid, ACPL %d}

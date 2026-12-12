@@ -190,6 +190,8 @@ menuText P WindowsTree "Okno drzewa wariantów" 0 {Otwórz lub zamknij okno drze
 menuText P WindowsBook "Okno książki debiutowej" 0 {Otwórz lub zamknij okno książki}
 menuText P WindowsCorrChess "Okno gry korespondencyjnej" 0 {Otwórz lub zamknij okno szachów korespondencyjnych}
 menuText P WindowsGraph "Wykres analizy" 0 {Otwórz okno wykresu z czasami posunięć i ocenami}
+menuText P WindowsWebInterface "Interfejs sieciowy" 0 {Uruchom interfejs sieciowy i otwórz go w przeglądarce internetowej (obsługuje folder baz i ostatnio używane bazy danych)}
+menuText P WindowsWebStop "Zatrzymaj interfejs sieciowy" 1 {Zatrzymaj interfejs sieciowy}
 menuText P WindowsPresentationBoard "Szachownica prezentacyjna" 0 {Otwórz lub zamknij osobne okno z szachownicą, która odzwierciedla główną szachownicę; przeznaczone do wyświetlania na projektorze lub drugim ekranie}
 menuText P WindowsPresentationFreeze "Zatrzymaj/wznów szachownicę prezentacyjną" 0 {Zatrzymaj lub wznów aktualizowanie szachownicy prezentacyjnej, aby można było przeglądać partię bez pokazywania tego publiczności}
 translate P PresentationFrozen {Prezentacja wstrzymana — plansza nie jest aktualizowana}
@@ -979,6 +981,10 @@ translate P ErrNotOpen {Ta baza danych nie jest otwarta.}
 translate P ErrReadOnly {Ta baza danych jest tylko do odczytu i nie można jej modyfikować.}
 translate P ErrSearchInterrupted {Wyszukiwanie zostało przerwane — wyniki są niekompletne.}
 translate P ErrNoClockComments {W tej partii nie znaleziono komentarzy z czasem [%clk]. Aby korzystać z tej funkcji, dodaj czasy za pomocą okna komentarzy (Ctrl+E).}
+translate P WebInterfaceMissing {Interfejs sieciowy (scid-web) nie jest częścią tej instalacji. Jest dostarczany z pakietami wydań po wersji 5.1.4.88.}
+translate P WebInterfaceFailed {Nie można uruchomić interfejsu internetowego:}
+translate P WebInterfaceOpenBases {Bazy danych otwarte w scidCommunity otwierają się tylko do odczytu w interfejsie internetowym. Aby zapisać gry z przeglądarki, zamknij najpierw bazę danych tutaj.\n\nBaza danych otwarta w przeglądarce nie może zostać otwarta tutaj, dopóki interfejs sieciowy się nie zatrzyma.}
+translate P WebInterfaceOpenBasesWin {Baz danych otwartych w scidCommunity nie można otworzyć w interfejsie internetowym. Aby skorzystać z bazy danych w przeglądarce, zamknij ją najpierw tutaj.\n\nBaza danych otwarta w przeglądarce nie może zostać otwarta tutaj, dopóki interfejs sieciowy się nie zatrzyma.}
 translate P ErrFileInUse {Błąd: plik jest już używany. Zamknij inne aplikacje korzystające z tej bazy danych.}
 
 # Drag and drop
@@ -1298,12 +1304,9 @@ translate P ReviewCoachDiscarded {Analiza została zakończona, ale komentarze t
 translate P ReviewCoachSummaryLabel {Podsumowanie}
 translate P ReviewCoachLevelLabel {Poziom}
 translate P ReviewCoachOpeningLabel {Debiut}
-# ====== TODO To be translated ======
-translate P ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate P ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate P ReviewCoachEndgamePhase {Endgame phase}
+translate P ReviewCoachOpeningPhase {Faza otwarcia}
+translate P ReviewCoachMiddlegamePhase {Faza gry środkowej}
+translate P ReviewCoachEndgamePhase {Faza końcowa}
 translate P ReviewCoachPhase {posunięcia %d-%d — dokładność Białych %.1f%%, Czarnych %.1f%%, ACPL Białych %d, Czarnych %d.}
 translate P ReviewReportMarker {Analiza partii}
 translate P ReviewReportSide {%s: dokładność %s%%, ACPL %d}

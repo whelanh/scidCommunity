@@ -182,6 +182,8 @@ menuText G WindowsTree "Παράθυρο δένδρου" 0 {Άνοιγμα/κλ�
 menuText G WindowsBook "Παράθυρο βιβλίου" 0 {Άνοιγμα/κλείσιμο του παραθύρου του βιβλίου}
 menuText G WindowsCorrChess "Παράθυρο αλληλογραφίας" 0 {Άνοιγμα/κλείσιμο του παραθύρου αλληλογραφίας}
 menuText G WindowsGraph "Γράφημα ανάλυσης" 0 {Ανοίξτε το παράθυρο Γράφημα με τους χρόνους και τις αξιολογήσεις των κινήσεων}
+menuText G WindowsWebInterface "Διασύνδεση Ιστού" 0 {Ξεκινήστε τη διεπαφή Ιστού και ανοίξτε την στο πρόγραμμα περιήγησής σας (εξυπηρετεί τον φάκελο βάσεων και τις βάσεις δεδομένων που χρησιμοποιήσατε πρόσφατα)}
+menuText G WindowsWebStop "Διακοπή της διεπαφής Ιστού" 1 {Διακόψτε τη διεπαφή ιστού}
 menuText G WindowsPresentationBoard "Συμβούλιο παρουσίασης" 0 {Ανοίξτε/κλείστε ένα παράθυρο μόνο για πλακέτα που ακολουθεί την κύρια πλακέτα, για προβολέα ή δεύτερη οθόνη}
 menuText G WindowsPresentationFreeze "Πίνακας παρουσίασης Freeze" 0 {Διακοπή/συνέχιση του πίνακα παρουσίασης, ώστε το παιχνίδι να μπορεί να πλοηγηθεί χωρίς να το δει το κοινό}
 translate G PresentationFrozen {Frozen - ο πίνακας παρουσίασης δεν ακολουθεί}
@@ -971,6 +973,10 @@ translate G ErrNotOpen {Αυτή η βάση δεδομένων δεν είνα�
 translate G ErrReadOnly {Αυτή η βάση δεδομένων είναι μόνον για ανάγνωση. Δεν μπορεί να αντικατασταθεί.}
 translate G ErrSearchInterrupted {Η αναζήτηση διακόπηκε. Τα αποτελέσματα δεν είναι πλήρη.}
 translate G ErrNoClockComments {Δεν βρέθηκαν [%clk] σχόλια ρολογιού σε αυτό το παιχνίδι.    Προσθέστε ώρες ρολογιού μέσω του παραθύρου σχολίων (Ctrl+E) για να χρησιμοποιήσετε αυτήν τη δυνατότητα.}
+translate G WebInterfaceMissing {Η διεπαφή ιστού (scid-web) δεν αποτελεί μέρος αυτής της εγκατάστασης. Έρχεται με τα πακέτα κυκλοφορίας μετά την έκδοση 5.1.4.88.}
+translate G WebInterfaceFailed {Η διεπαφή ιστού δεν μπόρεσε να ξεκινήσει:}
+translate G WebInterfaceOpenBases {Οι βάσεις δεδομένων ανοίγουν στο scidCommunity ανοίγουν μόνο για ανάγνωση στη διεπαφή ιστού. Για να αποθηκεύσετε παιχνίδια από το πρόγραμμα περιήγησης, κλείστε πρώτα τη βάση δεδομένων εδώ.\n\nΜια βάση δεδομένων που ανοίγει στο πρόγραμμα περιήγησης δεν μπορεί να ανοίξει εδώ μέχρι να σταματήσει η διεπαφή ιστού.}
+translate G WebInterfaceOpenBasesWin {Οι βάσεις δεδομένων που ανοίγουν στο scidCommunity δεν μπορούν να ανοίξουν στη διεπαφή ιστού. Για να χρησιμοποιήσετε ένα στο πρόγραμμα περιήγησης, κλείστε το πρώτα εδώ.\n\nΜια βάση δεδομένων που ανοίγει στο πρόγραμμα περιήγησης δεν μπορεί να ανοίξει εδώ μέχρι να σταματήσει η διεπαφή ιστού.}
 translate G ErrFileInUse {Σφάλμα: το αρχείο χρησιμοποιείται ήδη. Κλείστε οποιαδήποτε άλλη εφαρμογή χρησιμοποιώντας αυτήν τη βάση δεδομένων.}
 
 # Drag and drop
@@ -1290,12 +1296,9 @@ translate G ReviewCoachDiscarded {Η ανάλυση ολοκληρώθηκε, α
 translate G ReviewCoachSummaryLabel {Περίληψη}
 translate G ReviewCoachLevelLabel {Επίπεδο}
 translate G ReviewCoachOpeningLabel {Ανοιγμα}
-# ====== TODO To be translated ======
-translate G ReviewCoachOpeningPhase {Opening phase}
-# ====== TODO To be translated ======
-translate G ReviewCoachMiddlegamePhase {Middlegame phase}
-# ====== TODO To be translated ======
-translate G ReviewCoachEndgamePhase {Endgame phase}
+translate G ReviewCoachOpeningPhase {Φάση ανοίγματος}
+translate G ReviewCoachMiddlegamePhase {Φάση μεσαίου παιχνιδιού}
+translate G ReviewCoachEndgamePhase {Τελική φάση}
 translate G ReviewCoachPhase {μετακινείται %d-%d - ακρίβεια W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate G ReviewReportMarker {Κριτική παιχνιδιού}
 translate G ReviewReportSide {%s: %s%% ακρίβεια, ACPL %d}
