@@ -80,6 +80,17 @@ apps:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
 
+  # The browser interface: `scidcommunity.web ~/chess`, then open
+  # http://127.0.0.1:8780. scid-web finds its page, scid.eco and the books in
+  # $SNAP/usr/share/scid by itself.
+  web:
+    command: usr/bin/scid-web
+    plugs:
+      - home
+      - removable-media
+      - network
+      - network-bind
+
 parts:
   scidcommunity:
     plugin: cmake
@@ -87,8 +98,14 @@ parts:
     cmake-parameters:
       - -DCMAKE_INSTALL_PREFIX=/usr
       - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_WEB_UI=ON
+    # Node builds the scid-web page (web/dist) in override-build; it is only
+    # needed at build time and is not staged.
+    build-snaps:
+      - node/22/stable
     build-packages:
       - make
+      - git
       - tcl8.6-dev
       - tk8.6-dev
     stage-packages:
@@ -114,6 +131,7 @@ parts:
       - libpng16-16t64
       - zlib1g
     override-build: |
+      (cd "$CRAFT_PART_SRC/web" && npm ci && npm run build)
       craftctl default
     override-prime: |
       craftctl default
