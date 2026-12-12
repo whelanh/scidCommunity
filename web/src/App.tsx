@@ -55,11 +55,14 @@ import {
   type PaneId,
 } from "./layout/dockLayout";
 
+// The session id scopes this tab's engine stream and search filters on the
+// server, so it must not be guessable. crypto.randomUUID() exists only in
+// secure contexts (https or localhost); getRandomValues() exists everywhere,
+// including plain http on a LAN address, so build the id from it.
 function makeSessionId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID().slice(0, 12);
-  }
-  return `s_${Math.random().toString(36).slice(2, 10)}`;
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return `s_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
 }
 
 export function App() {
