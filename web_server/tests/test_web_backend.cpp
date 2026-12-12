@@ -14,6 +14,7 @@
 #include <fstream>
 #include <gtest/gtest.h>
 #include <httplib.h>
+#include <set>
 #include <thread>
 
 namespace fs = std::filesystem;
@@ -48,6 +49,26 @@ TEST(ConfigSecurity, RejectsPathTraversal) {
 	EXPECT_FALSE(scidweb::resolveWithinRoots("sub/../../etc/passwd", roots).has_value());
 
 	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
+}
+
+// A scan looks four levels of subfolders deep and skips hidden folders, so a
+// broad folder (home, Downloads) is not walked to the bottom.
+TEST(ConfigSecurity, ScanStopsAtDepthAndSkipsHiddenFolders) {
+	auto dir = makeTempDir("scan_depth");
+	const std::string pgn = "[Event \"T\"]\n\n1. e4 *\n";
+	fs::path four = dir / "a" / "b" / "c" / "d";
+	fs::create_directories(four / "e");
+	fs::create_directories(dir / ".hidden");
+	std::ofstream(dir / "top.pgn") << pgn;
+	std::ofstream(four / "deep.pgn") << pgn;
+	std::ofstream(four / "e" / "deeper.pgn") << pgn;
+	std::ofstream(dir / ".hidden" / "secret.pgn") << pgn;
+
+	std::set<std::string> names;
+	for (const auto& e : scidweb::scanDatabases({dir})) names.insert(e.name);
+	EXPECT_EQ(names, (std::set<std::string>{"top.pgn", "deep.pgn"}));
+	std::error_code cleanupEc;
 	fs::remove_all(dir, cleanupEc);
 }
 

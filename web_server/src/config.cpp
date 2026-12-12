@@ -44,6 +44,20 @@ bool hasTraversalComponent(const std::string& relPath) {
 	return false;
 }
 
+// How far below a database or book folder a scan looks: the folder and four
+// levels of subfolders. A folder such as the home folder or Downloads would
+// otherwise be walked to the bottom, every file of it, on each catalog.
+constexpr int kMaxScanDepth = 4;
+
+// Called for each folder a scan meets: hidden folders (.git, .cache, ...)
+// and those at the depth limit are not entered.
+void limitScan(fs::recursive_directory_iterator& it) {
+	const std::string name = it->path().filename().string();
+	if ((!name.empty() && name[0] == '.') || it.depth() >= kMaxScanDepth) {
+		it.disable_recursion_pending();
+	}
+}
+
 uint64_t safeFileSize(const fs::path& p) {
 	std::error_code ec;
 	auto sz = fs::file_size(p, ec);
@@ -129,6 +143,10 @@ scanDatabases(const std::vector<fs::path>& dbDirs) {
 		    canonicalRoot, fs::directory_options::skip_permission_denied, ec);
 		for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
 			std::error_code entryEc;
+			if (it->is_directory(entryEc)) {
+				limitScan(it);
+				continue;
+			}
 			if (!it->is_regular_file(entryEc)) continue;
 			fs::path p = it->path();
 			std::string ext = p.extension().string();
@@ -194,6 +212,10 @@ scanBooks(const std::vector<fs::path>& bookDirs) {
 		    canonicalRoot, fs::directory_options::skip_permission_denied, ec);
 		for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
 			std::error_code entryEc;
+			if (it->is_directory(entryEc)) {
+				limitScan(it);
+				continue;
+			}
 			if (!it->is_regular_file(entryEc)) continue;
 			fs::path p = it->path();
 			std::string ext = p.extension().string();

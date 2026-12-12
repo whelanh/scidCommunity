@@ -70,7 +70,8 @@ sc_base import $b [file join $root tests tcl search_moves.pgn]
 sc_base close $b
 set ::recentFiles(data) [list [file join $dir recent a.si5] [file join $dir bases mine.si5] \
                              [file join $dir gone b.si5]]
-check "the bases folder and recent folders, each once, that exist" \
+lappend ::recentFiles(data) [file join [file normalize ~] c.si5]
+check "the bases folder and recent folders, each once, that exist, not home" \
     [::windows::webserver::databaseFolders] \
     [list [file join $dir bases] [file join $dir recent]]
 set cmd [::windows::webserver::command $exe]
@@ -103,9 +104,12 @@ check "without a second server or a second note" [llength $::messages] 1
 sc_base close $base
 
 ::windows::webserver::stop
+::windows::webserver::open
+check "a pick while it stops opens nothing" [llength $::opened] 2
 check "Stop ends it" [waitFor {expr {![::windows::webserver::isRunning]}}] 1
 check "and frees the port" [waitFor {expr {[healthCode $port] eq "none"}} 5000] 1
 check "Stop is disabled again" [.menu.windows entrycget $stopIndex -state] disabled
+check "and Stop shows no message" [llength $::messages] 1
 
 # The port in use: scid-web's own explanation is shown.
 set ::messages {}

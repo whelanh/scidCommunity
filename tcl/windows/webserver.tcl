@@ -23,6 +23,9 @@ namespace eval ::windows::webserver {
     # What it printed before it was listening (shown if it fails to start).
     variable output ""
 
+    # True from Stop until scid-web's output ends.
+    variable stopping 0
+
     # Whether the note about databases open in both has been shown.
     variable notedOpenBases 0
 
@@ -46,9 +49,13 @@ proc ::windows::webserver::executable {} {
 
 # ::windows::webserver::databaseFolders --
 #   The folders scid-web may open databases from: the bases folder and the
-#   folders of the recently used databases that still exist, each once.
+#   folders of the recently used databases that still exist, each once. The
+#   home folder and a drive's root are left out (a database saved straight
+#   into one would have scid-web scan all of it); scid-web looks four levels
+#   of subfolders deep in the rest.
 proc ::windows::webserver::databaseFolders {} {
     set folders {}
+    set home [file normalize ~]
     set candidates [list $::scidBasesDir]
     if {[info exists ::recentFiles(data)]} {
         foreach f $::recentFiles(data) { lappend candidates [file dirname $f] }
@@ -56,9 +63,9 @@ proc ::windows::webserver::databaseFolders {} {
     foreach dir $candidates {
         if {$dir eq "" || ![file isdirectory $dir]} { continue }
         set dir [file normalize $dir]
+        if {$dir eq $home || [file dirname $dir] eq $dir} { continue }
         if {$dir ni $folders} { lappend folders $dir }
     }
-    if {![llength $folders]} { lappend folders [file normalize ~] }
     return $folders
 }
 
@@ -115,7 +122,9 @@ proc ::windows::webserver::onOutput {} {
     variable chan
     variable url
     variable output
+    variable stopping
     while {[gets $chan line] >= 0} {
+        if {$stopping} { continue }
         if {$url eq "" && [regexp {listening on (http://\S+)} $line -> address]} {
             set url "$address/"
             openURL $url
@@ -124,7 +133,8 @@ proc ::windows::webserver::onOutput {} {
         }
     }
     if {[eof $chan]} {
-        set failedToStart [expr {$url eq ""}]
+        set failedToStart [expr {$url eq "" && !$stopping}]
+        set stopping 0
         fconfigure $chan -blocking 1
         catch {close $chan}
         set chan ""
@@ -142,7 +152,12 @@ proc ::windows::webserver::onOutput {} {
 #   end of output then arrives in onOutput, which tidies up.
 proc ::windows::webserver::stop {} {
     variable chan
+    variable url
+    variable stopping
     if {$chan eq ""} { return }
+    # A pick of Web Interface before it has ended opens nothing.
+    set url ""
+    set stopping 1
     catch {chan close $chan write}
 }
 

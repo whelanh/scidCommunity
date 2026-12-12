@@ -15,6 +15,8 @@
 #include <fstream>
 #include <httplib.h>
 #include <iostream>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <sstream>
 #include <thread>
@@ -443,13 +445,22 @@ int main(int argc, char* argv[]) {
 	// Started by scidCommunity through a pipe: stop when the pipe closes,
 	// which happens however scidCommunity ends, a crash included. Nothing is
 	// expected on the pipe; anything read is ignored. Detached, as the read
-	// may still be waiting when the server stops for another reason.
+	// may still be waiting when the server stops for another reason; it
+	// reaches the server only through stdinStop, which main() clears before
+	// the server is destroyed.
+	struct StdinStop {
+		std::mutex mu;
+		httplib::Server* server = nullptr;
+	};
+	auto stdinStop = std::make_shared<StdinStop>();
+	stdinStop->server = &server;
 	if (stopWithStdin) {
-		std::thread([&server]() {
+		std::thread([stdinStop]() {
 			char buf[256];
 			while (std::fread(buf, 1, sizeof(buf), stdin) > 0) {
 			}
-			server.stop();
+			std::lock_guard<std::mutex> lock(stdinStop->mu);
+			if (stdinStop->server) stdinStop->server->stop();
 		}).detach();
 	}
 
@@ -462,6 +473,10 @@ int main(int argc, char* argv[]) {
 	std::cout << std::flush;
 
 	const bool listenOk = server.listen_after_bind();
+	{
+		std::lock_guard<std::mutex> lock(stdinStop->mu);
+		stdinStop->server = nullptr;
+	}
 	shutdownHook.reset();
 	uci.shutdown();
 	if (!listenOk) {
