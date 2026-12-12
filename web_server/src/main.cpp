@@ -229,8 +229,13 @@ int main(int argc, char* argv[]) {
 		std::cerr << "[scid-web] no database folder given: pass one, e.g. "
 		          << argv[0] << " ~/chess\n";
 	}
-	if (cfg.staticDir.empty()) {
-		std::cerr << "[scid-web] web page not found: pass --static-dir <web/dist>\n";
+	{
+		std::error_code ec;
+		if (!std::filesystem::is_regular_file(cfg.staticDir / "index.html", ec)) {
+			std::cerr << "[scid-web] web page not found"
+			          << (cfg.staticDir.empty() ? "" : " in " + cfg.staticDir.string())
+			          << ": pass --static-dir <web/dist>\n";
+		}
 	}
 
 	bool generatedToken = false;
