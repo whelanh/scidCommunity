@@ -82,6 +82,44 @@ set elapsed [expr {[clock milliseconds] - $t0}]
 check "cancel returns promptly" [expr {$elapsed < 5000}] "$elapsed ms"
 check "cancel forgets the download" [expr {![info exists ::appupdate::dl_(3)]}]
 
+puts "\nthe helper script reads the installer path from the environment"
+# Tcl writes the .cmd in the ANSI code page and cmd.exe reads it in the OEM one,
+# so a literal non-ASCII path came out mangled. Run the real launchAndExit with
+# exec and ::file::Exit stubbed, then read the helper it wrote.
+set ::execArgs {}
+set ::execEnv "<unset>"
+proc ::appupdate::exec {args} {
+    set ::execArgs $args
+    if {[info exists ::env(SCID_UPDATE_INSTALLER)]} {
+        set ::execEnv $::env(SCID_UPDATE_INSTALLER)
+    }
+}
+namespace eval ::file {}
+set ::exited 0
+proc ::file::Exit {} { set ::exited 1 }
+set installer [file join [::appupdate::tempDir] "Renée & Co (1) 100%!^" \
+    "scidCommunity-5.2.0-windows-x64-setup.exe"]
+::appupdate::launchAndExit $installer
+rename ::appupdate::exec ""
+set helper [file join [::appupdate::tempDir] "scidCommunity-update-[pid].cmd"]
+set script ""
+catch { set fh [open $helper r]; set script [read $fh]; close $fh }
+catch { file delete -force $helper }
+check "the helper is started" [expr {[lsearch -exact $::execArgs $helper] >= 0}] \
+    "exec args '$::execArgs'"
+check "the helper holds no literal installer path" \
+    [expr {[string first [file tail $installer] $script] < 0
+           && [string first "Ren" $script] < 0}]
+check "the helper is plain ASCII" [expr {![regexp {[^\x00-\x7f]} $script]}]
+check "the helper starts the installer from the variable" \
+    [string match {*start "" "%SCID_UPDATE_INSTALLER%"*} $script]
+check "the helper turns delayed expansion off" \
+    [string match "*setlocal DisableDelayedExpansion*" $script]
+checkEq "the helper inherits the installer path" $::execEnv $installer
+check "the variable is gone after the launch" \
+    [expr {![info exists ::env(SCID_UPDATE_INSTALLER)]}]
+check "the app exits" $::exited
+
 puts "\nthe install callback receives the destination once"
 # Run downloadAndInstall end-to-end with a stub downloadAsync that behaves like
 # curl + _downloadPoll: it writes the file, then appends $dest when invoking the
