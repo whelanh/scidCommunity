@@ -567,6 +567,13 @@ settle
 checkEq "a 500 is the request's own fault and is not asked again" [llength $::asked] 2
 check "and a 4xx is not either" [expr {![::reviewprose::transient "the endpoint answered HTTP 401: bad key"]}]
 check "while a 503 is" [::reviewprose::transient "the endpoint answered HTTP 503: unavailable"]
+# The gateway's own words now follow the status, so a JSON-bodied 502 still names
+# the status the classifier matches on - before this, the provider's message
+# replaced it and the retry never fired for the case it was written for.
+check "a 502 whose body carries the provider's message still names the status" \
+    [::reviewprose::transient "the endpoint answered HTTP 502: The request could not be completed. Please try again."]
+check "an endpoint curl cannot speak is not retried" \
+    [expr {![::reviewprose::transient "curl: (1) Protocol \"nonesuch\" not supported"]}]
 
 # A retry must never be forced on a model that is answering. The ceiling is the
 # user's to set, so a short one cuts a healthy model off quickly - and a retry
@@ -678,10 +685,12 @@ runIt [list $opener]
 after 10 {set ::tick 1}
 vwait ::tick
 unset -nocomplain ::tick
-answer "ERROR: request failed: the reply was still arriving when the 180 s ceiling ran out"
+# A reason that classification would otherwise retry: the elapsed gate is the only
+# thing that can stop this one, which is what the check is about.
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
 settle
-checkEq "a request that spent its ceiling is not asked again" [llength $::asked] 1
-set ::reviewprose::retryMaxSpent 60000
+checkEq "a retryable class that arrived late is still not asked again" [llength $::asked] 1
+set ::reviewprose::retryMaxSpent 20000
 
 # Cancel while a retry is waiting in its backoff: nothing has been sent, and the
 # timer is what stops the attempt the reader never asked for.

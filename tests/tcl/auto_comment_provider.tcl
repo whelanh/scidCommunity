@@ -718,6 +718,15 @@ checkEq "an unauthorised reply with a key stays plain" \
 checkEq "a 404 body is quoted" \
     [::auto_comment::replyFailure 404 "Not Found" 0] \
     "ERROR: the endpoint answered HTTP 404: Not Found"
+# A 5xx is the gateway failing, and the status has to survive the provider's own
+# message: a caller that retries a failed upstream cannot do it from
+# "The request could not be completed. Please try again.".
+checkEq "a 502 keeps its status in front of the provider's message" \
+    [::auto_comment::replyFailure 502 {{"error":{"message":"The request could not be completed. Please try again.","code":"upstream_error"}}} 1] \
+    "ERROR: the endpoint answered HTTP 502: The request could not be completed. Please try again."
+checkEq "and an empty 502 body still names the status" \
+    [::auto_comment::replyFailure 503 "" 1] \
+    "ERROR: the endpoint answered HTTP 503 with an empty body"
 checkEq "a good reply is not a failure" \
     [::auto_comment::replyFailure 200 $openaiReply 1] {}
 

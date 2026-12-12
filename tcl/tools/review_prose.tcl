@@ -443,12 +443,15 @@ proc ::reviewprose::transient {reason} {
     # Not a transport failure at all: a setting the request cannot work with.
     # Asking again sends the same request. The downgrade refusal belongs here: the
     # chain re-sends the same https request and refuses it again, in milliseconds.
+    # So does a URL curl cannot speak at all ("Protocol \"nonesuch\" not
+    # supported"), which the local provider's presence-only check lets through.
     foreach setting {
         {is not http or https}
         {which is not https}
         {would not stop following redirects}
         {could not be built}
         {could not start a session}
+        {not supported}
     } {
         if {[string match -nocase "*$setting*" $reason]} { return 0 }
     }

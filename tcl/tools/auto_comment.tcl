@@ -552,6 +552,19 @@ proc ::auto_comment::replyFailure {status body authSent} {
         return "ERROR: the endpoint redirected (HTTP $status) instead of answering: use the URL it points at, usually the https form"
     }
     set err [::auto_comment::replyError $body]
+    if {[regexp {^5[0-9][0-9]$} $status]} {
+        # A 5xx is the gateway failing, not the endpoint answering: the provider's
+        # own words used to replace the status ("ERROR: The request could not be
+        # completed. Please try again."), which named neither the status nor the
+        # class, and left a caller unable to tell a failed upstream from a refused
+        # key. The status leads and the provider's words follow it when it gave
+        # any.
+        set detail [expr {$err ne "" ? $err : [string trim $body]}]
+        if {$detail eq ""} {
+            return "ERROR: the endpoint answered HTTP $status with an empty body"
+        }
+        return "ERROR: the endpoint answered HTTP $status: [string range $detail 0 300]"
+    }
     if {$err ne ""} {
         # A 401/403 on a request that carried no key is not a bad key: the key
         # was never sent. Saying so saves a round trip through the settings.
@@ -964,6 +977,15 @@ proc ::auto_comment::nativeReply {token status body} {
         return
     }
     if {$parser ne ""} {
+        # A status that is not a 2xx is not something to parse: the body is the
+        # gateway's error page or its JSON, and handing that to a provider parser
+        # reported "could not parse the DeepSeek response", which named the model
+        # when the gateway was at fault. It also hid the class: a 5xx is what the
+        # review's queue retries, and it cannot recognise a parse failure.
+        if {[regexp {^[345][0-9][0-9]$} $status]} {
+            {*}$cb [::auto_comment::replyFailure $status $body $auth]
+            return
+        }
         # The parsers read a finish reason the way the chat path does: a reply that
         # stopped at its token limit is a stump, and the review asks once more
         # rather than writing half a sentence. The reason is reported through the
