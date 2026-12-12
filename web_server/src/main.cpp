@@ -6,6 +6,8 @@
 #include "uci_manager.hpp"
 
 #include <atomic>
+#include <cerrno>
+#include <charconv>
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
@@ -13,15 +15,33 @@
 #include <httplib.h>
 #include <iostream>
 #include <sstream>
+#include <thread>
+#include <unistd.h>
 
 namespace {
 
-httplib::Server* g_server = nullptr;
-scidweb::UciManager* g_uci = nullptr;
+int g_sigWriteFd = -1;
 
 void handleSignal(int) {
-	if (g_uci) g_uci->shutdown();
-	if (g_server) g_server->stop();
+	if (g_sigWriteFd >= 0) {
+		const char b = 1;
+		ssize_t ignored = ::write(g_sigWriteFd, &b, 1);
+		(void)ignored;
+	}
+}
+
+template <typename IntT>
+bool parseStrictInt(const std::string& s, IntT minVal, IntT maxVal, IntT& out) {
+	if (s.empty()) return false;
+	IntT val{};
+	const char* begin = s.data();
+	const char* end = begin + s.size();
+	auto [ptr, ec] = std::from_chars(begin, end, val);
+	if (ec != std::errc() || ptr != end || val < minVal || val > maxVal) {
+		return false;
+	}
+	out = val;
+	return true;
 }
 
 void splitCsv(const std::string& s, std::vector<std::string>& out) {
@@ -80,7 +100,11 @@ int main(int argc, char* argv[]) {
 		if (arg == "--host") {
 			cfg.host = needVal("--host");
 		} else if (arg == "--port") {
-			cfg.port = std::stoi(needVal("--port"));
+			const std::string val = needVal("--port");
+			if (!parseStrictInt<int>(val, 1, 65535, cfg.port)) {
+				std::cerr << "Invalid --port: " << val << " (expected 1..65535)\n";
+				return 2;
+			}
 		} else if (arg == "--db-dir") {
 			cfg.dbDirs.emplace_back(needVal("--db-dir"));
 		} else if (arg == "--book-dir") {
@@ -94,7 +118,12 @@ int main(int argc, char* argv[]) {
 		} else if (arg == "--autoload") {
 			splitCsv(needVal("--autoload"), cfg.autoload);
 		} else if (arg == "--tree-cache") {
-			cfg.treeCacheSize = static_cast<size_t>(std::stoull(needVal("--tree-cache")));
+			const std::string val = needVal("--tree-cache");
+			if (!parseStrictInt<size_t>(val, 0, std::numeric_limits<size_t>::max(),
+			                            cfg.treeCacheSize)) {
+				std::cerr << "Invalid --tree-cache: " << val << "\n";
+				return 2;
+			}
 		} else if (arg == "--read-only") {
 			cfg.readOnly = true;
 		} else if (arg == "--auth-token") {
@@ -171,8 +200,22 @@ int main(int argc, char* argv[]) {
 		std::cout << "[scid-web] serving static frontend from " << cfg.staticDir << "\n";
 	}
 
-	g_server = &server;
-	g_uci = &uci;
+	int sigPipe[2] = {-1, -1};
+	std::thread sigWatcher;
+	if (::pipe(sigPipe) == 0) {
+		g_sigWriteFd = sigPipe[1];
+		sigWatcher = std::thread([readFd = sigPipe[0], &server]() {
+			char b = 0;
+			for (;;) {
+				ssize_t n = ::read(readFd, &b, 1);
+				if (n < 0 && errno == EINTR) continue;
+				if (n <= 0 || b == 0) break;
+				server.stop();
+				break;
+			}
+			::close(readFd);
+		});
+	}
 	std::signal(SIGINT, handleSignal);
 	std::signal(SIGTERM, handleSignal);
 
@@ -184,11 +227,23 @@ int main(int argc, char* argv[]) {
 	}
 	std::cout << std::flush;
 
-	if (!server.listen(cfg.host, cfg.port)) {
+	const bool listenOk = server.listen(cfg.host, cfg.port);
+	if (g_sigWriteFd >= 0) {
+		const char b = 0;
+		ssize_t ignored = ::write(g_sigWriteFd, &b, 1);
+		(void)ignored;
+		g_sigWriteFd = -1;
+	}
+	if (sigWatcher.joinable()) {
+		sigWatcher.join();
+	}
+	if (sigPipe[1] >= 0) {
+		::close(sigPipe[1]);
+	}
+	uci.shutdown();
+	if (!listenOk) {
 		std::cerr << "[scid-web] failed to bind " << cfg.host << ":" << cfg.port << "\n";
 		return 1;
 	}
-
-	uci.shutdown();
 	return 0;
 }

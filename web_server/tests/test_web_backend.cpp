@@ -469,11 +469,30 @@ TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
 	EXPECT_FALSE(wildGuard.authorizeStatic(wildReq, wildRes));
 	EXPECT_EQ(wildRes.status, 403);
 
-	// 10. Malformed JSON type returns 400 rather than 500
+	// 10. Unbracketed IPv6 bind host normalizes so bracketed Host header is accepted
+	scidweb::ServerConfig ipv6Cfg;
+	ipv6Cfg.host = "fd00::5";
+	ipv6Cfg.authToken = "tok";
+	scidweb::SecurityGuard ipv6Guard(ipv6Cfg);
+	httplib::Request ipv6Req;
+	httplib::Response ipv6Res;
+	ipv6Req.method = "GET";
+	ipv6Req.path = "/";
+	ipv6Req.headers.emplace("Host", "[fd00::5]:8780");
+	EXPECT_TRUE(ipv6Guard.authorizeStatic(ipv6Req, ipv6Res));
+
+	// 11. Malformed JSON type and out-of-range uint32 return 400 rather than 500/wrap
 	auto badType = cli.Post(
 	    "/api/v1/bases/open",
 	    {{"Origin", sameOrigin}, {"X-Scid-Token", cfg.authToken}},
 	    R"({"path":5})", "application/json");
 	ASSERT_TRUE(badType);
 	EXPECT_EQ(badType->status, 400);
+
+	auto badGameNum = cli.Post(
+	    "/api/v1/bases/1/games/save",
+	    {{"Origin", sameOrigin}, {"X-Scid-Token", cfg.authToken}},
+	    R"({"gameNum":4294967297,"pgn":"1. e4 *"})", "application/json");
+	ASSERT_TRUE(badGameNum);
+	EXPECT_EQ(badGameNum->status, 400);
 }

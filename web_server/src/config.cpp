@@ -106,7 +106,8 @@ scanDatabases(const std::vector<fs::path>& dbDirs) {
 		fs::recursive_directory_iterator it(
 		    canonicalRoot, fs::directory_options::skip_permission_denied, ec);
 		for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-			if (!it->is_regular_file(ec)) continue;
+			std::error_code entryEc;
+			if (!it->is_regular_file(entryEc)) continue;
 			fs::path p = it->path();
 			std::string ext = p.extension().string();
 			std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
@@ -170,7 +171,8 @@ scanBooks(const std::vector<fs::path>& bookDirs) {
 		fs::recursive_directory_iterator it(
 		    canonicalRoot, fs::directory_options::skip_permission_denied, ec);
 		for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-			if (!it->is_regular_file(ec)) continue;
+			std::error_code entryEc;
+			if (!it->is_regular_file(entryEc)) continue;
 			fs::path p = it->path();
 			std::string ext = p.extension().string();
 			std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);

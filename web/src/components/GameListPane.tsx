@@ -57,11 +57,13 @@ export function GameListPane({
   const [matched, setMatched] = useState(0);
   const [total, setTotal] = useState(0);
   const [initialLoading, setInitialLoading] = useState(false);
+  const [pageError, setPageError] = useState<string | null>(null);
   const [quickPlayer, setQuickPlayer] = useState("");
   const [cacheVersion, setCacheVersion] = useState(0);
 
   const pageCacheRef = useRef<Map<number, GameRow[]>>(new Map());
   const inflightRef = useRef<Set<number>>(new Set());
+  const failedPagesRef = useRef<Set<number>>(new Set());
   const lazyAbortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -71,8 +73,10 @@ export function GameListPane({
     lazyAbortRef.current = new AbortController();
     pageCacheRef.current.clear();
     inflightRef.current.clear();
+    failedPagesRef.current.clear();
     setMatched(0);
     setTotal(0);
+    setPageError(null);
     setInitialLoading(baseId !== null);
     setWindowIndex(0);
     setCacheVersion((v) => v + 1);
@@ -87,12 +91,14 @@ export function GameListPane({
     if (baseId === null) {
       setMatched(0);
       setTotal(0);
+      setPageError(null);
       setInitialLoading(false);
       return;
     }
     const ctrl = new AbortController();
     const absStart = windowIndex * WINDOW_ROWS;
     setInitialLoading(true);
+    setPageError(null);
     api
       .listGames(
         baseId,
@@ -108,6 +114,7 @@ export function GameListPane({
       })
       .catch((err) => {
         if (err?.name !== "AbortError") {
+          setPageError(err instanceof Error ? err.message : "Failed to load games");
           setInitialLoading(false);
         }
       });
@@ -137,7 +144,8 @@ export function GameListPane({
       if (
         !seen.has(page) &&
         !pageCacheRef.current.has(page) &&
-        !inflightRef.current.has(page)
+        !inflightRef.current.has(page) &&
+        !failedPagesRef.current.has(page)
       ) {
         seen.add(page);
         missingPages.push(page);
@@ -151,7 +159,11 @@ export function GameListPane({
     const pages = missingPagesKey.split(",").map(Number);
     const signal = lazyAbortRef.current?.signal;
     for (const page of pages) {
-      if (pageCacheRef.current.has(page) || inflightRef.current.has(page)) {
+      if (
+        pageCacheRef.current.has(page) ||
+        inflightRef.current.has(page) ||
+        failedPagesRef.current.has(page)
+      ) {
         continue;
       }
       inflightRef.current.add(page);
@@ -163,6 +175,10 @@ export function GameListPane({
         )
         .then((res) => {
           pageCacheRef.current.set(page, res.games);
+          failedPagesRef.current.delete(page);
+          if (failedPagesRef.current.size === 0) {
+            setPageError(null);
+          }
           // Bound page cache to ~80 pages (8,000 rows)
           if (pageCacheRef.current.size > 80) {
             const firstKey = pageCacheRef.current.keys().next().value;
@@ -170,7 +186,13 @@ export function GameListPane({
           }
           setCacheVersion((v) => v + 1);
         })
-        .catch(() => {})
+        .catch((err) => {
+          if (!signal?.aborted) {
+            failedPagesRef.current.add(page);
+            setPageError(err instanceof Error ? err.message : "Failed to load games");
+            setCacheVersion((v) => v + 1);
+          }
+        })
         .finally(() => {
           if (!signal?.aborted) {
             inflightRef.current.delete(page);
@@ -296,6 +318,33 @@ export function GameListPane({
               );
             })}
           </div>
+
+          {pageError && (
+            <div
+              className="empty-state"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+                padding: "4px 10px",
+                color: "var(--danger)",
+              }}
+            >
+              <span>Error loading games: {pageError}</span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  failedPagesRef.current.clear();
+                  setPageError(null);
+                  setCacheVersion((v) => v + 1);
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
           <div ref={scrollRef} className="virtual-body">
             {baseId === null ? (

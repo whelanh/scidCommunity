@@ -59,6 +59,7 @@ public:
 
 private:
 	struct Session {
+		std::mutex lifecycleMu;
 		std::mutex mu;
 		std::mutex sendMu;
 		std::condition_variable cv;

@@ -1254,9 +1254,12 @@ nlohmann::json BaseManager::queryTree(int baseId, const std::string& fen,
 		sumWhiteWins += node.freq[RESULT_White];
 		sumDraws += node.freq[RESULT_Draw];
 		sumBlackWins += node.freq[RESULT_Black];
-		if (node.avgElo() > 0) {
-			eloWeightSum += node.avgElo() * static_cast<double>(node.freq[0]);
-			eloWeightCnt += node.freq[0];
+		if (node.eloCount > 0) {
+			const auto eloSum = (!node.moves.empty() && node.moves[0].getColor() == WHITE)
+			                        ? node.eloWhiteSum
+			                        : node.eloBlackSum;
+			eloWeightSum += static_cast<double>(eloSum);
+			eloWeightCnt += node.eloCount;
 		}
 	}
 

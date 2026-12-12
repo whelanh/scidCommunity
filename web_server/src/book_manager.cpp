@@ -56,8 +56,10 @@ nlohmann::json BookManager::queryMoves(const std::string& bookRelId,
 	char fenNorm[256] = {};
 	pos.PrintFEN(fenNorm);
 
+	// polyglot_moves (both .obr and scid_book_disp) bounds output to < 1000 bytes
 	char movesBuf[4096] = {};
 	auto extra = polyglot_moves(movesBuf, fenNorm, 0);
+	movesBuf[sizeof(movesBuf) - 1] = '\0';
 
 	// Parse pairs: " e4 45% d4 35% Nf3 20%"
 	nlohmann::json movesJson = nlohmann::json::array();

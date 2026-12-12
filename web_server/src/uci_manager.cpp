@@ -195,6 +195,7 @@ void UciManager::shutdown() {
 		sessions_.clear();
 	}
 	for (auto& s : all) {
+		std::lock_guard<std::mutex> lk(s->lifecycleMu);
 		s->stopProcess();
 		s->cv.notify_all();
 	}
@@ -408,6 +409,7 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 	hashMb = std::clamp(hashMb > 0 ? hashMb : spec->defaultHashMb, 16, 4096);
 
 	auto s = getOrCreateSession(sessionId);
+	std::lock_guard<std::mutex> lifecycleLock(s->lifecycleMu);
 
 	bool needSpawn = false;
 	{

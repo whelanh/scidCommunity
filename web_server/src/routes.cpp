@@ -238,13 +238,26 @@ void registerRoutes(httplib::Server& server, BaseManager& bases,
 		std::string pgn;
 		try {
 			if (body->contains("gameNum") && !(*body)["gameNum"].is_null()) {
-				if (!(*body)["gameNum"].is_number_unsigned() &&
-				    !((*body)["gameNum"].is_number_integer() &&
-				      (*body)["gameNum"].get<int64_t>() >= 0)) {
+				const auto& gn = (*body)["gameNum"];
+				if (gn.is_number_unsigned()) {
+					uint64_t v = gn.get<uint64_t>();
+					if (v > std::numeric_limits<uint32_t>::max()) {
+						sendError(res, 400, "Invalid 'gameNum'");
+						return;
+					}
+					gameNum = static_cast<uint32_t>(v);
+				} else if (gn.is_number_integer()) {
+					int64_t v = gn.get<int64_t>();
+					if (v < 0 ||
+					    v > static_cast<int64_t>(std::numeric_limits<uint32_t>::max())) {
+						sendError(res, 400, "Invalid 'gameNum'");
+						return;
+					}
+					gameNum = static_cast<uint32_t>(v);
+				} else {
 					sendError(res, 400, "Invalid 'gameNum'");
 					return;
 				}
-				gameNum = (*body)["gameNum"].get<uint32_t>();
 			}
 			pgn = body->value("pgn", "");
 		} catch (const nlohmann::json::exception& e) {

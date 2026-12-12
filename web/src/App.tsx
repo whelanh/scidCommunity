@@ -481,6 +481,7 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const targetEl = e.target as HTMLElement | null;
       const tag = targetEl?.tagName;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (targetEl?.getAttribute("role") === "separator") return;
       if (catalogOpen || searchOpen || loadOpen || headersOpen) return;
@@ -949,7 +950,15 @@ export function App() {
         onApplyPreset={handleApplyPreset}
         onResetLayout={handleResetLayout}
         filterSummary={filterSummary}
-        onResetFilter={filterSummary ? handleResetFilter : undefined}
+        onResetFilter={
+          filterSummary
+            ? () => {
+                void handleResetFilter().catch((err) => {
+                  console.error("Failed to reset filter:", err);
+                });
+              }
+            : undefined
+        }
       />
 
       <DockWorkspace

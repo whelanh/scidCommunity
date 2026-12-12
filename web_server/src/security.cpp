@@ -200,7 +200,11 @@ SecurityGuard::SecurityGuard(const ServerConfig& cfg)
       authToken_(cfg.authToken) {
 	if (bindHost_ != "0.0.0.0" && bindHost_ != "::" && bindHost_ != "[::]" &&
 	    !bindHost_.empty()) {
-		auto parsed = parseAuthority(bindHost_);
+		std::string normBind = bindHost_;
+		if (normBind.find(':') != std::string::npos && normBind.front() != '[') {
+			normBind = "[" + normBind + "]";
+		}
+		auto parsed = parseAuthority(normBind);
 		if (parsed.valid) {
 			allowedHosts_.push_back(parsed.hostOnly);
 		}
