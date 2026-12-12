@@ -118,8 +118,10 @@ struct ShareDir {
 
 // Most likely first: an installed tree (<prefix>/bin/scid-web beside
 // <prefix>/share/scid, as in the packages), then the source tree of a build
-// directory made inside it (build-web/scid-web). In a source tree the page is
-// web/dist: web/ itself holds Vite's source index.html, which serves nothing.
+// directory made inside it (build-web/scid-web), then the binary's own folder,
+// which holds the shared files in the macOS app (Contents/scid), as the
+// desktop app's start.tcl also allows. In a source tree the page is web/dist:
+// web/ itself holds Vite's source index.html, which serves nothing.
 std::vector<ShareDir> shareDirCandidates() {
 	std::vector<ShareDir> out;
 	const auto exeDir = executableDir();
@@ -128,6 +130,7 @@ std::vector<ShareDir> shareDirCandidates() {
 		out.push_back({share, share / "web"});
 		const auto source = exeDir.parent_path();
 		out.push_back({source, source / "web" / "dist"});
+		out.push_back({exeDir, exeDir / "web"});
 	}
 	return out;
 }
