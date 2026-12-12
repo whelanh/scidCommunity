@@ -128,6 +128,61 @@ std::string headerValue(HINTERNET request, DWORD query) {
   return std::string(wide.begin(), wide.end());
 }
 
+// The reason WinHTTP gives for refusing a call, in the words the reader sees.
+//
+// WinHTTP's own contract is that every failed call sets the thread's last error
+// and says nothing else: no message, no body, no status. The reply has one field
+// for a reason, and without this every failure on this transport arrived as
+// status 0 with an empty body - which the Tcl layer can only report as "no
+// response from the endpoint". A name that does not resolve, a refused
+// connection, a TLS handshake the platform declined and a reply that stopped
+// arriving all read alike, and none of them named the cause. libcurl and the curl
+// process both put their own words in this field; this is WinHTTP's.
+//
+// The number stays in the text: it is what a bug report needs, while the words
+// let the reader tell a network fault from an endpoint that is simply down.
+std::string winErrorReason(const std::string &what, DWORD error) {
+  std::string reason = what + " (WinHTTP error " + std::to_string(error);
+  const char *name = nullptr;
+  switch (error) {
+    case ERROR_WINHTTP_TIMEOUT:
+      name = "timed out";
+      break;
+    case ERROR_WINHTTP_NAME_NOT_RESOLVED:
+      name = "the name did not resolve";
+      break;
+    case ERROR_WINHTTP_CANNOT_CONNECT:
+      name = "cannot connect";
+      break;
+    case ERROR_WINHTTP_CONNECTION_ERROR:
+      name = "the connection failed";
+      break;
+    case ERROR_WINHTTP_SECURE_FAILURE:
+      name = "the TLS handshake failed";
+      break;
+    case ERROR_WINHTTP_INVALID_SERVER_RESPONSE:
+      name = "the answer was not HTTP";
+      break;
+    case ERROR_WINHTTP_OPERATION_CANCELLED:
+      name = "the request was cancelled";
+      break;
+    case ERROR_WINHTTP_UNRECOGNIZED_SCHEME:
+      name = "the URL's scheme is not one WinHTTP speaks";
+      break;
+    case ERROR_NOT_ENOUGH_MEMORY:
+      name = "out of memory";
+      break;
+    default:
+      break;
+  }
+  if (name != nullptr) {
+    reason += ": ";
+    reason += name;
+  }
+  reason += ")";
+  return reason;
+}
+
 // One request, no redirect following: the caller decides what a 3xx meant, so
 // that a POST can be repeated with its body the way curl's --post30x does.
 //
@@ -138,6 +193,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
               long remainingSeconds = -1) {
   UrlParts parts;
   if (!parseUrl(url, parts)) {
+    reply.body = "the endpoint URL is not http or https: \"" + url + "\"";
     return false;
   }
   location.clear();
@@ -149,6 +205,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
       L"scidCommunity", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
       WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
   if (session == nullptr) {
+    reply.body = winErrorReason("WinHTTP could not start a session", GetLastError());
     return false;
   }
   // The ceiling is the request's, not the hop's: each redirect gets what is left
@@ -195,24 +252,41 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
       LPVOID payload =
           body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char *>(body.data());
       const auto sent = std::chrono::steady_clock::now();
-      if (policySet &&
-          WinHttpSendRequest(request, headerBlock, headerLength, payload,
-                             static_cast<DWORD>(body.size()),
-                             static_cast<DWORD>(body.size()), 0) &&
-          WinHttpReceiveResponse(request, nullptr)) {
+      // Each step reports itself: a chained condition cannot say which of the
+      // three refused, and on this transport the refusal is the only diagnostic
+      // a reader ever gets.
+      if (!policySet) {
+        // A WinHTTP that refuses this would follow the redirect itself with the
+        // key: nothing is sent at all.
+        reply.body = winErrorReason(
+            "WinHTTP would not stop following redirects on its own, so the "
+            "request was not sent",
+            GetLastError());
+      } else if (!WinHttpSendRequest(request, headerBlock, headerLength, payload,
+                                     static_cast<DWORD>(body.size()),
+                                     static_cast<DWORD>(body.size()), 0)) {
+        reply.body = winErrorReason("the request could not be sent", GetLastError());
+      } else if (!WinHttpReceiveResponse(request, nullptr)) {
+        reply.body = winErrorReason("no answer was received", GetLastError());
+      } else {
         DWORD status = 0;
         DWORD size = sizeof status;
-        if (WinHttpQueryHeaders(request,
-                                WINHTTP_QUERY_STATUS_CODE |
-                                    WINHTTP_QUERY_FLAG_NUMBER,
-                                WINHTTP_HEADER_NAME_BY_INDEX, &status, &size,
-                                WINHTTP_NO_HEADER_INDEX)) {
+        if (!WinHttpQueryHeaders(request,
+                                 WINHTTP_QUERY_STATUS_CODE |
+                                     WINHTTP_QUERY_FLAG_NUMBER,
+                                 WINHTTP_HEADER_NAME_BY_INDEX, &status, &size,
+                                 WINHTTP_NO_HEADER_INDEX)) {
+          reply.body = winErrorReason("the answer carried no HTTP status",
+                                      GetLastError());
+        } else {
           answered = true;
           reply.status = static_cast<long>(status);
           if (status >= 300 && status < 400) {
             location = headerValue(request, WINHTTP_QUERY_LOCATION);
           }
-          bool failed = false;
+          // Why the body stopped arriving, when it did: the loop below has one
+          // place to report each ending, and the reason travels with it.
+          std::string failReason;
           // The receive timeout is per read, not for the body: a server that
           // trickles bytes would hold the worker past the caller's ceiling. The
           // clock started before the request was sent, so the wait for the
@@ -220,12 +294,15 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
           const auto deadline = sent + std::chrono::milliseconds(timeoutMs);
           for (;;) {
             if (std::chrono::steady_clock::now() > deadline) {
-              failed = true;
+              failReason = "the reply was still arriving when the " +
+                           std::to_string(timeoutMs / 1000) +
+                           " s ceiling ran out";
               break;
             }
             DWORD available = 0;
             if (!WinHttpQueryDataAvailable(request, &available)) {
-              failed = true;
+              failReason =
+                  winErrorReason("the reply stopped arriving", GetLastError());
               break;
             }
             if (available == 0) {
@@ -234,7 +311,8 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             std::string chunk(available, '\0');
             DWORD received = 0;
             if (!WinHttpReadData(request, &chunk[0], available, &received)) {
-              failed = true;
+              failReason = winErrorReason("the reply could not be read",
+                                          GetLastError());
               break;
             }
             if (received == 0) {
@@ -242,19 +320,24 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             }
             reply.body.append(chunk.data(), received);
           }
-          if (failed) {
+          if (!failReason.empty()) {
             // A truncated body is not the server's answer, and a 200 with the
             // first half of a JSON document is worse than a failure: report it as
-            // one, the way the libcurl path does.
-            reply.body.clear();
+            // one, the way the libcurl path does - and say what ended the read.
+            reply.body = failReason;
             reply.status = 0;
             answered = false;
           }
         }
       }
       WinHttpCloseHandle(request);
+    } else {
+      reply.body = winErrorReason("the request could not be built", GetLastError());
     }
     WinHttpCloseHandle(connect);
+  } else {
+    reply.body = winErrorReason("no connection to the endpoint could be opened",
+                                GetLastError());
   }
   WinHttpCloseHandle(session);
   return answered;
@@ -287,7 +370,15 @@ HttpPostReply httpPostPlatform(const std::string &url,
         httppost::Hop hop;
         if (!postOnce(hopUrl, hopHeaders, hopBody, timeoutSeconds, hop.reply,
                       hop.location, remaining)) {
-          hop.reply = HttpPostReply();
+          // The reason postOnce left in the reply is the only thing that reaches
+          // the reader: a fresh HttpPostReply here threw it away and turned every
+          // WinHTTP failure into "no response from the endpoint". The status stays
+          // 0, and a redirect that was never followed goes with it.
+          hop.reply.status = 0;
+          hop.location.clear();
+          if (hop.reply.body.empty()) {
+            hop.reply.body = "the request failed with no reason from WinHTTP";
+          }
         }
         return hop;
       });

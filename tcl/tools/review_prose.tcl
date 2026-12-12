@@ -14,6 +14,23 @@
 namespace eval ::reviewprose {
     variable job {}
     variable cache [dict create]
+    # A question the transport could not deliver was never put to the model: no
+    # answer, no tokens, nothing to lose by asking it again. These are the waits
+    # between those attempts, in milliseconds - 2 s, then 8 s, so a run makes
+    # three attempts at most - and the backoff is what rides out an outage of
+    # seconds. A test sets the list short; nothing else does.
+    variable retryDelays {2000 8000}
+    # How many retries the RUN may spend, not the question: an endpoint that is
+    # down must not turn a fourteen-question review into forty requests.
+    variable retryBudget 3
+    # The cut-off for a failure that says nothing about why it failed. A refusal
+    # arrives in milliseconds and a name that does not resolve in seconds, so a
+    # request that ran longer was doing something; it is not repeated. This is a
+    # fallback, not the rule: the classes that must never be retried (a reply that
+    # was still arriving when its ceiling expired, a total timeout) are named in
+    # ::reviewprose::transient, because the ceiling is the user's to set and can be
+    # shorter than this cutoff.
+    variable retryMaxSpent 20000
     # A run's identity. A reply carries the id it was asked under, so an answer
     # that arrives after its run was cancelled - or after the next run started -
     # cannot be recorded against a question it never answered.
@@ -318,7 +335,8 @@ proc ::reviewprose::run {prompts onProgress onDone} {
     if {[dict size $job] && [dict get $job active]} { return 0 }
     incr seq
     set job [dict create id $seq prompts $prompts index 0 results {} errors {} \
-        active 1 cancelled 0 token "" retried 0 onProgress $onProgress onDone $onDone]
+        active 1 cancelled 0 token "" retried 0 attempt 0 started 0 max 0 timer "" \
+        retries 0 onProgress $onProgress onDone $onDone]
     if {$onProgress ne ""} {
         catch { {*}$onProgress 0 [llength $prompts] {} {} {} {} }
     }
@@ -345,7 +363,13 @@ proc ::reviewprose::next {} {
     }
     # The callback is bound to the run and to the item it was asked for: a reply
     # for the wrong question, or for a run that is over, is not recorded.
+    # The attempt count belongs to the question, not to the run: a retry is
+    # counted for the one question that is outstanding.
     dict set job retried 0
+    dict set job attempt 0
+    dict set job started 0
+    dict set job max 0
+    dict set job timer ""
     ::reviewprose::ask $id $item
     return
 }
@@ -354,7 +378,7 @@ proc ::reviewprose::next {} {
 # carries one, and 0 means "send no cap": a cap is on the model's thinking as well
 # as on its answer, and how long the answer should be is asked for in the prompt.
 # Nothing this layer writes carries one any more.
-proc ::reviewprose::ask {id item {max ""}} {
+proc ::reviewprose::ask {id item {max ""} {counts 1}} {
     variable job
     if {$max eq ""} {
         set max 0
@@ -367,7 +391,133 @@ proc ::reviewprose::ask {id item {max ""}} {
     }} $id $item]
     set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb]
     dict set job token $token
+    # What this attempt was asked with, so a retry of it is asked the same way: a
+    # question that was deliberately capped is not re-sent uncapped, and one whose
+    # budget was raised because the answer was cut keeps the raised budget.
+    dict set job max $max
+    # The clock tells a blip from a request that spent its time waiting.
+    dict set job started [clock milliseconds]
+    dict set job timer ""
+    # counts is how many TRANSPORT attempts this question has made. The re-ask for
+    # a cut reply is not one: that answer arrived, so a failure after it is the
+    # first failure, and counting it here would spend a retry that no request lost
+    # and report "asked 3 times" after two failures.
+    if {$counts} {
+        dict set job attempt [expr {[dict get $job attempt] + 1}]
+    }
     return
+}
+
+# Which failures are worth asking again.
+#
+# The rule is "do we know the model was not working", not "how long did it take".
+# The ceiling is the user's to set (a coach setting, and its default is no limit),
+# so a failure that arrives quickly is not evidence of anything: with a ten-second
+# ceiling a healthy model is cut off in ten seconds and a retry would re-run work
+# it was already doing. What separates the classes is what the transport says:
+#
+#   * an HTTP answer is the endpoint's own reply - a refused key stays refused, a
+#     spent window is waited out, and a 5xx is the gateway's upstream failing
+#     before any model was asked (that one IS retried);
+#   * "still arriving when the ceiling ran out" and a total timeout mean the
+#     request was being answered: never retried;
+#   * a refusal, a name that does not resolve, a connection that died or a reply
+#     that stopped arriving mean nothing was being generated: retried.
+#
+# Anything unrecognised is retried, because its failure said nothing about who
+# was at fault. Every class that survives the lists above is then subject to the
+# caller's quick-failure test in ::reviewprose::again: a request that ran long was
+# doing work, whether or not its connection then died. That test is deliberately
+# the same for every class - a connection reset four minutes into a ten-minute
+# generation is not evidence that repeating the ten minutes is free.
+proc ::reviewprose::transient {reason} {
+    # A gateway's own 5xx: the service behind it did not answer, so no model was
+    # asked. Measured against a hosted gateway: bursts of 502 "upstream_error",
+    # seconds apart, across every model it offered, that cleared by themselves.
+    if {[regexp {^the endpoint answered HTTP 50[234]} $reason]} { return 1 }
+    if {![string match "request failed:*" $reason]} { return 0 }
+    # The request was being answered. A retry re-pays the whole generation, and
+    # the model was working: this is the class that must never be repeated. The
+    # ceiling phrase covers both ways a ceiling ends a request - the body-read
+    # deadline and a redirect chain that ran out between hops - because a chain
+    # that answered its hops was working too.
+    foreach working {
+        {still arriving when the}
+        {ceiling ran out}
+        {Timeout was reached}
+        {Operation timed out after}
+        {WinHTTP error 12002}
+    } {
+        if {[string match -nocase "*$working*" $reason]} { return 0 }
+    }
+    # Not a transport failure at all: a setting the request cannot work with.
+    # Asking again sends the same request. The downgrade refusal belongs here: the
+    # chain re-sends the same https request and refuses it again, in milliseconds.
+    # So does a URL curl cannot speak at all ("Protocol \"nonesuch\" not
+    # supported"), which the local provider's presence-only check lets through.
+    foreach setting {
+        {is not http or https}
+        {which is not https}
+        {would not stop following redirects}
+        {could not be built}
+        {could not start a session}
+        {not supported}
+    } {
+        if {[string match -nocase "*$setting*" $reason]} { return 0 }
+    }
+    return 1
+}
+
+# The failure as it is recorded once the attempts are spent. A reader who is told
+# the question was asked three times knows the endpoint was out, rather than
+# wondering whether the review simply had nothing to say.
+#   times is how many attempts were made; "" reads the queue's own outstanding
+#   question, which is what the per-question path always means.
+proc ::reviewprose::attempted {reason {times ""}} {
+    variable job
+    set n $times
+    if {$n eq ""} {
+        set n 1
+        catch { set n [dict get $job attempt] }
+    }
+    if {$n <= 1} { return $reason }
+    return "$reason (asked $n times)"
+}
+
+# The wait before asking again, in milliseconds, or "" when the failure must not be
+# repeated at all. One policy with two callers - the per-question queue and the
+# whole-game batch - so a gateway that is out for a second costs a retry on either
+# path and a model that was answering costs one on neither.
+#   attempt is how many attempts have been made, started is when the last began
+#   (0 when unknown).
+proc ::reviewprose::retryDelay {reason attempt started} {
+    variable retryDelays
+    variable retryMaxSpent
+    if {![::reviewprose::transient $reason]} { return "" }
+    if {$attempt > [llength $retryDelays]} { return "" }
+    if {$started > 0
+            && [expr {[clock milliseconds] - $started}] > $retryMaxSpent} {
+        return ""
+    }
+    return [lindex $retryDelays [expr {$attempt - 1}]]
+}
+
+# Ask the outstanding question again after the backoff its next attempt has
+# waited for. Returns 0 when no attempt is left, when the run's retry budget is
+# spent, or when the failure that just arrived came too late to be a refusal: the
+# caller then records the failure and moves on. The timer is kept so that Cancel
+# can stop an attempt that has not been sent yet.
+proc ::reviewprose::again {id item reason} {
+    variable job
+    variable retryBudget
+    if {[dict get $job retries] >= $retryBudget} { return 0 }
+    set delay [::reviewprose::retryDelay $reason \
+        [dict get $job attempt] [dict get $job started]]
+    if {$delay eq ""} { return 0 }
+    dict set job retries [expr {[dict get $job retries] + 1}]
+    dict set job timer [after $delay \
+        [list ::reviewprose::ask $id $item [dict get $job max]]]
+    return 1
 }
 
 proc ::reviewprose::reply {id item args} {
@@ -381,7 +531,17 @@ proc ::reviewprose::reply {id item args} {
     if {[dict get $job cancelled]} { return }
     set text [join $args " "]
     if {[string match "ERROR:*" $text]} {
-        ::reviewprose::record $id $item "" [string range $text 6 end]
+        # "ERROR:" and the space after it are the transport's prefix, not the
+        # reason: a leading space made every reason read as a different string
+        # from the one the transport classifies.
+        set reason [string trim [string range $text 6 end]]
+        # A request that never reached the endpoint is the one failure worth
+        # asking again: no answer was bought, and a transport that is out for a
+        # second or two is exactly what a short backoff rides out.
+        if {[::reviewprose::again $id $item $reason]} {
+            return
+        }
+        ::reviewprose::record $id $item "" [::reviewprose::attempted $reason]
         return
     }
     set text [clean $text]
@@ -404,7 +564,7 @@ proc ::reviewprose::reply {id item args} {
         }
         if {$budget > 0 && ![dict get $job retried]} {
             dict set job retried 1
-            ::reviewprose::ask $id $item [expr {min($budget * 2, 4000)}]
+            ::reviewprose::ask $id $item [expr {min($budget * 2, 4000)}] 0
             return
         }
         set text [wholeSentences $text]
@@ -479,6 +639,9 @@ proc ::reviewprose::cancel {} {
     if {![dict size $job]} { return }
     dict set job cancelled 1
     dict set job active 0
+    # A retry that is still waiting in the backoff has sent nothing: the timer is
+    # what stops it, because the run it belongs to is over.
+    catch { after cancel [dict get $job timer] }
     set token ""
     catch { set token [dict get $job token] }
     if {$token ne ""} { catch { ::auto_comment::cancelAsync $token } }

@@ -32,6 +32,14 @@ namespace eval ::reviewcoach {
     # prose job to stop and the answer still arrived after the run had closed.
     variable batchToken ""
     variable batchCancelled 0
+    # The batch is the coach's usual path - any game with more than one question -
+    # so a gateway that blinks for a second used to cost the whole review's prose.
+    # These are the attempt, when it began, and the backoff timer that has not
+    # fired yet; the policy itself is ::reviewprose's, the same one the
+    # per-question queue uses.
+    variable batchAttempt 0
+    variable batchStarted 0
+    variable batchTimer ""
 }
 
 proc ::reviewcoach::gameNumber {} {
@@ -1412,7 +1420,12 @@ proc ::reviewcoach::start {p results cb {onProgress ""}} {
 # Whether a whole-game request is out. ::reviewdriver::proseActive asks this so a
 # batch keeps the run — and Cancel — open exactly as the per-question queue does.
 proc ::reviewcoach::batchActive {} {
-    return [expr {$::reviewcoach::batchToken ne "" && !$::reviewcoach::batchCancelled}]
+    if {$::reviewcoach::batchCancelled} { return 0 }
+    # A retry waiting in its backoff is still a run in flight, and there is no
+    # token while it waits: reporting "not active" between the failure and the
+    # re-send would disable Cancel for exactly the window a reader is most likely
+    # to press it.
+    return [expr {$::reviewcoach::batchToken ne "" || $::reviewcoach::batchTimer ne ""}]
 }
 
 # Drop the whole-game request: the token is cancelled (the transport drops an
@@ -1423,6 +1436,10 @@ proc ::reviewcoach::batchStop {} {
     catch { ::auto_comment::cancelAsync $::reviewcoach::batchToken }
     set ::reviewcoach::batchCancelled 1
     set ::reviewcoach::batchToken ""
+    # A retry that is still waiting in its backoff has sent nothing, and the run it
+    # belongs to is over.
+    catch { after cancel $::reviewcoach::batchTimer }
+    set ::reviewcoach::batchTimer ""
     return 1
 }
 
@@ -1446,6 +1463,9 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     # token, and the scheduled ERROR callback was then swallowed by whatever the
     # previous batch's cancel had left here.
     set ::reviewcoach::batchCancelled 0
+    set ::reviewcoach::batchAttempt 1
+    set ::reviewcoach::batchStarted [clock milliseconds]
+    set ::reviewcoach::batchTimer ""
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
             [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
@@ -1494,6 +1514,25 @@ proc ::reviewcoach::answerFits {kind text} {
     return 1
 }
 
+# Ask the same whole-game question again after its backoff. The attempt is counted
+# here, not in startBatch, so a retry cannot restart the count.
+proc ::reviewcoach::batchRetry {p moves prompts cb} {
+    set ::reviewcoach::batchTimer ""
+    if {$::reviewcoach::batchCancelled} { return }
+    incr ::reviewcoach::batchAttempt
+    set ::reviewcoach::batchStarted [clock milliseconds]
+    set batch ""
+    catch { set batch [::reviewprose::batchPrompt $prompts] }
+    if {$batch eq ""} { return }
+    set token ""
+    catch {
+        set token [::auto_comment::queryAsync $batch 0 \
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
+    }
+    set ::reviewcoach::batchToken $token
+    return
+}
+
 proc ::reviewcoach::batchReply {p moves prompts cb text} {
     # The reader cancelled while this request was out: the answer is dropped,
     # and the run was closed by ::reviewdriver::cancel when it happened. Placing
@@ -1505,13 +1544,26 @@ proc ::reviewcoach::batchReply {p moves prompts cb text} {
     }
     set ::reviewcoach::batchToken ""
     if {[string match "ERROR:*" $text]} {
+        set reason [string trim [string range $text 6 end]]
+        # The batch is the path a normal review takes, so a request that never
+        # reached the model is asked again here exactly as the queue asks one
+        # question again: same policy, same backoff, and the same refusal to
+        # repeat anything that was being answered (::reviewprose::retryDelay).
+        set delay [::reviewprose::retryDelay $reason \
+            $::reviewcoach::batchAttempt $::reviewcoach::batchStarted]
+        if {$delay ne "" && !$::reviewcoach::batchCancelled} {
+            set ::reviewcoach::batchTimer [after $delay \
+                [list ::reviewcoach::batchRetry $p $moves $prompts $cb]]
+            return
+        }
         # One request failed, so every question in it went unanswered: the run
         # says so per question rather than as "1 of 6", which read like five had
         # been answered and one had not.
+        set failure [::reviewprose::attempted $reason $::reviewcoach::batchAttempt]
         set errors [dict create]
         foreach item $prompts {
             set key [list [dict get $item kind] [dict get $item key] [dict get $item prompt]]
-            dict set errors $key $text
+            dict set errors $key $failure
         }
         ::reviewcoach::finish $p $moves $prompts $cb {} $errors 0
         return

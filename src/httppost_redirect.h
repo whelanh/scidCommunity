@@ -197,6 +197,15 @@ inline HttpPostReply httpPostFollow(const std::string &url,
                                              .count());
     const long remaining = timeoutSeconds - spent;
     if (remaining <= 0) {
+      // The chain stopped before a final answer, so whatever the last hop
+      // carried is not the endpoint's reply: the usual shape here is a 3xx whose
+      // page is still in the body, because the chain spent the whole ceiling
+      // hopping. Reporting that 3xx would tell the caller the endpoint answered
+      // when nothing did, so the hop's answer goes and the ceiling is named.
+      hop.reply.status = 0;
+      hop.reply.body = "the " + std::to_string(timeoutSeconds) +
+                       " s ceiling ran out before the request was answered";
+      hop.location.clear();
       return hop.reply;
     }
     // Once the chain has left the request's origin the credentials stay off, even
@@ -214,9 +223,14 @@ inline HttpPostReply httpPostFollow(const std::string &url,
     if (startedSecure && !isSecureUrl(next)) {
       // Do not downgrade the request: the body and the key would go in clear
       // text. Nothing was read from the host that answered, so this is the
-      // no-response shape, not an answer.
+      // no-response shape, not an answer - and the reason says what was refused,
+      // because "no response from the endpoint" would send the reader looking for
+      // a network fault that is not there.
       hop.reply.status = 0;
-      hop.reply.body.clear();
+      hop.reply.body =
+          "the endpoint redirected to " + next +
+          ", which is not https: the request and its key were not sent in clear "
+          "text";
       return hop.reply;
     }
     current = next;
