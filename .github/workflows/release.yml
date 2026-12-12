@@ -252,6 +252,36 @@ jobs:
           # Both variants: the mixed-mode setup.exe and the per-user one.
           path: packaging/windows/scidCommunity-*-windows-x64-setup*.exe
 
+  build-web-frontend:
+    # The scid-web page (React, in web/) is built once here and shipped inside
+    # the DEB, RPM and AppImage, so users need neither Node.js nor npm. The
+    # same bundle is attached to the release as a tarball for packagers whose
+    # builds have no network (COPR, Flatpak, AUR).
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build the web frontend
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          test -f dist/index.html
+
+      - name: Upload web frontend artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: scid-web-frontend
+          path: web/dist/
+
   build-linux-deb:
     # Build on 24.04, not ubuntu-latest. The ubuntu-latest label is moving to
     # 26.04, which builds its archive for the amd64v3 variant: gcc there
@@ -262,12 +292,19 @@ jobs:
     # below fails the build if this comes back. When 24.04 is retired, move
     # these jobs to a container image rather than letting them follow
     # ubuntu-latest again.
+    needs: build-web-frontend
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
+
+      - name: Download the web frontend
+        uses: actions/download-artifact@v8
+        with:
+          name: scid-web-frontend
+          path: web/dist
 
       - name: Get version from tag
         id: get_version
@@ -305,6 +342,7 @@ jobs:
                 -DCPACK_DEBIAN_PACKAGE_DEPENDS="tk8.6 (>= 8.6.0), libtcl8.6 (>= 8.6.0), libtk8.6 (>= 8.6.0), curl" \
                 -DCPACK_DEBIAN_PACKAGE_LICENSE=GPL2 \
                 -DCMAKE_BUILD_TYPE=Release \
+                -DBUILD_WEB_UI=ON \
                 -DCMAKE_CXX_FLAGS="-fno-exceptions -fno-rtti" \
                 -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc" \
                 -DCMAKE_INSTALL_PREFIX=/usr \
@@ -327,12 +365,19 @@ jobs:
 
   build-linux-rpm:
     # See build-linux-deb: 24.04 keeps the baseline x86-64 toolchain.
+    needs: build-web-frontend
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
+
+      - name: Download the web frontend
+        uses: actions/download-artifact@v8
+        with:
+          name: scid-web-frontend
+          path: web/dist
 
       - name: Get version from tag
         id: get_version
@@ -365,6 +410,7 @@ jobs:
                 -DCPACK_PACKAGE_VERSION=${{ steps.get_version.outputs.version }} \
                 -DCPACK_RPM_PACKAGE_LICENSE=GPL2 \
                 -DCMAKE_BUILD_TYPE=Release \
+                -DBUILD_WEB_UI=ON \
                 -DCMAKE_CXX_FLAGS="-fno-exceptions -fno-rtti" \
                 -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc" \
                 -DCMAKE_INSTALL_PREFIX=/opt/scidcommunity \
@@ -414,6 +460,11 @@ jobs:
           EOF
           chmod +x ${{ github.workspace }}/rpm-root/opt/scidcommunity/bin/scidCommunity
 
+          # scid-web needs no wrapper (it links only libc and zlib); put it on
+          # PATH. It resolves this link to find /opt/scidcommunity/share/scid.
+          mkdir -p ${{ github.workspace }}/rpm-root/usr/bin
+          ln -s /opt/scidcommunity/bin/scid-web ${{ github.workspace }}/rpm-root/usr/bin/scid-web
+
       - name: Install desktop file and icons for system menus
         run: |
           # Place desktop entry and icons under /usr/share so desktop environments can find them
@@ -459,12 +510,19 @@ jobs:
 
   build-linux-appimage:
     # See build-linux-deb: 24.04 keeps the baseline x86-64 toolchain.
+    needs: build-web-frontend
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
+
+      - name: Download the web frontend
+        uses: actions/download-artifact@v8
+        with:
+          name: scid-web-frontend
+          path: web/dist
 
       - name: Get version from tag
         id: get_version
@@ -498,6 +556,7 @@ jobs:
         run: |
           mkdir build && cd build
           cmake -DCMAKE_BUILD_TYPE=Release \
+                -DBUILD_WEB_UI=ON \
                 -DCMAKE_CXX_FLAGS="-fno-exceptions -fno-rtti" \
                 -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc" \
                 -DCMAKE_INSTALL_PREFIX=/usr \
@@ -549,6 +608,11 @@ jobs:
           cat > ${{ github.workspace }}/AppDir/usr/bin/scidCommunity << 'EOF'
           #!/bin/bash
           APPDIR="${APPDIR:-$(dirname $(dirname $(readlink -f "$0")))}"
+          # "scidCommunity-*.AppImage --web ~/chess" starts the web interface.
+          if [ "$1" = "--web" ]; then
+            shift
+            exec "${APPDIR}/usr/bin/scid-web" "$@"
+          fi
           export LD_LIBRARY_PATH="${APPDIR}/usr/lib:${LD_LIBRARY_PATH}"
           # Put our bundled curl (and other tools) on PATH
           export PATH="${APPDIR}/usr/bin:${PATH}"
@@ -603,7 +667,8 @@ jobs:
           scripts/check-x86-64-baseline.sh \
             AppDir/usr/lib \
             AppDir/usr/bin/scidCommunity.bin \
-            AppDir/usr/bin/phalanx-scid
+            AppDir/usr/bin/phalanx-scid \
+            AppDir/usr/bin/scid-web
 
       - name: Build AppImage
         run: |
@@ -653,6 +718,14 @@ jobs:
           cd ../..
           mv scidCommunity-windows-x64.zip artifacts/
 
+      - name: Create web frontend tarball for release
+        env:
+          TAG_NAME: ${{ steps.tag.outputs.tag_name }}
+        run: |
+          VER="$TAG_NAME"
+          tar -C artifacts/scid-web-frontend -czf \
+            "artifacts/scid-web-frontend-${VER#v}.tar.gz" .
+
       - name: Create Release
         uses: softprops/action-gh-release@v3
         with:
@@ -662,6 +735,7 @@ jobs:
             artifacts/scidCommunity-windows-installer/*.exe
             artifacts/scidCommunity-ubuntu-deb/*.deb
             artifacts/scidCommunity-linux-rpm/*.rpm
+            artifacts/scid-web-frontend-*.tar.gz
           draft: false
           prerelease: false
         env:
