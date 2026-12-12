@@ -141,7 +141,7 @@ polyglot_moves(char *moves, const char *fen, const int BookNumber) {
       if (share < 0.5) share = 1; // keep every book move selectable
       char tmp[300];
       int n = std::snprintf(tmp, sizeof(tmp), " %s %.0f%%", san.c_str(), share);
-      if (n < 0 || used + n >= 1000) break;
+      if (n < 0 || used + n >= POLYGLOT_MOVES_BUFSIZE) break;
       std::strcat(moves, tmp);
       used += n;
       extra.emplace_back(0, 0, 0);

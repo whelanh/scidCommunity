@@ -133,6 +133,9 @@ nlohmann::json serializeGame(Game& game, const PBook* ecoBook) {
 	auto saved = game.currentLocation();
 	game.MoveToStart();
 
+	// Include [ScidFlags]: the client sends these tags back when it saves, and
+	// the game replacing the stored one takes its flags from them.
+	game.AddPgnStyle(PGN_STYLE_SCIDFLAGS);
 	nlohmann::json tags = nlohmann::json::object();
 	game.viewTagPairs([&](const char* tag, const char* value) {
 		tags[tag] = value ? value : "";
