@@ -11,6 +11,8 @@ interface BoardPaneProps {
   lastMoveUci: string;
   orientation: "white" | "black";
   onFlip: () => void;
+  showArrows: boolean;
+  onToggleArrows: () => void;
   onUserMove: (uci: string) => void;
   onStart: () => void;
   onBack: () => void;
@@ -51,6 +53,8 @@ export function BoardPane({
   lastMoveUci,
   orientation,
   onFlip,
+  showArrows,
+  onToggleArrows,
   onUserMove,
   onStart,
   onBack,
@@ -72,7 +76,6 @@ export function BoardPane({
   const onUserMoveRef = useRef(onUserMove);
   onUserMoveRef.current = onUserMove;
 
-  const [showArrows, setShowArrows] = useState(true);
   const [copiedMsg, setCopiedMsg] = useState("");
   const [pendingPromo, setPendingPromo] = useState<{
     orig: Key;
@@ -391,7 +394,7 @@ export function BoardPane({
               <button
                 type="button"
                 className={`btn ${showArrows ? "btn-active" : ""}`}
-                onClick={() => setShowArrows((v) => !v)}
+                onClick={onToggleArrows}
                 title="Toggle engine & tree arrows"
               >
                 Arrows

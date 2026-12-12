@@ -25,6 +25,9 @@ interface NotationPaneProps {
   onTruncateAfterNode: (nodeId: string) => void;
   onOpenHeadersDialog: () => void;
   onSaveGame: (targetBaseId: number, replaceExisting: boolean) => Promise<void>;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
+  quizMode?: boolean;
 }
 
 function renderMoveNumber(ply: number, forceBlackDots: boolean): string | null {
@@ -52,6 +55,9 @@ export function NotationPane({
   onTruncateAfterNode,
   onOpenHeadersDialog,
   onSaveGame,
+  collapsed = false,
+  onToggleCollapse,
+  quizMode = false,
 }: NotationPaneProps) {
   const activeRef = useRef<HTMLButtonElement | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -164,9 +170,25 @@ export function NotationPane({
       <div className="pane-header">
         <div className="pane-title-group">
           <PaneDragHandle paneId="notation" />
+          {onToggleCollapse && (
+            <button
+              type="button"
+              className="btn btn-icon"
+              onClick={onToggleCollapse}
+              title={collapsed ? "Reveal Notation" : "Hide / Collapse Notation"}
+              aria-label={collapsed ? "Reveal Notation" : "Hide Notation"}
+            >
+              {collapsed ? "▲" : "▼"}
+            </button>
+          )}
           <span className="pane-title">
             Notation {tree.gameNum ? `· Game #${tree.gameNum}` : ""}
           </span>
+          {quizMode && collapsed && (
+            <span className="badge" title="Solution hidden while Quiz mode is active">
+              Hidden (Quiz)
+            </span>
+          )}
           {isDirty && (
             <span className="badge badge-dirty" title="Unsaved edits">
               • Unsaved
@@ -174,20 +196,35 @@ export function NotationPane({
           )}
         </div>
         <div className="engine-controls">
-          {tags.Result && <span className="badge num">{tags.Result}</span>}
-          <button
-            type="button"
-            className={`btn ${editorOpen ? "btn-active" : ""}`}
-            style={{ padding: "2px 7px", fontSize: 11.5 }}
-            onClick={() => setEditorOpen((v) => !v)}
-            title="Toggle move annotations, variation editor, and database save controls"
-          >
-            {editorOpen ? "Hide Edit" : "Edit / Save"}
-          </button>
+          {!collapsed && tags.Result && <span className="badge num">{tags.Result}</span>}
+          {onToggleCollapse && (
+            <button
+              type="button"
+              className="btn"
+              style={{ padding: "2px 7px", fontSize: 11.5 }}
+              onClick={onToggleCollapse}
+              title={collapsed ? "Reveal solution and notation" : "Hide solution and notation"}
+            >
+              {collapsed ? "Reveal" : "Hide"}
+            </button>
+          )}
+          {!collapsed && (
+            <button
+              type="button"
+              className={`btn ${editorOpen ? "btn-active" : ""}`}
+              style={{ padding: "2px 7px", fontSize: 11.5 }}
+              onClick={() => setEditorOpen((v) => !v)}
+              title="Toggle move annotations, variation editor, and database save controls"
+            >
+              {editorOpen ? "Hide Edit" : "Edit / Save"}
+            </button>
+          )}
         </div>
       </div>
 
-      {hasGame && (
+      {!collapsed && (
+        <>
+          {hasGame && (
         <div className="game-banner">
           <strong>{tags.White || "?"}</strong>
           {tags.WhiteElo ? ` (${tags.WhiteElo})` : ""} vs{" "}
@@ -377,6 +414,8 @@ export function NotationPane({
             )}
           </div>
         </div>
+      )}
+        </>
       )}
     </section>
   );

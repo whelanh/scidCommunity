@@ -8,6 +8,8 @@ interface TopBarProps {
   onCloseBase: (baseId: number) => void;
   onOpenCatalog: () => void;
   onOpenSearch: () => void;
+  quizMode: boolean;
+  onToggleQuiz: () => void;
   theme: "auto" | "dark" | "light";
   onCycleTheme: () => void;
   onApplyPreset: (presetId: LayoutPresetId) => void;
@@ -29,6 +31,8 @@ export function TopBar({
   onCloseBase,
   onOpenCatalog,
   onOpenSearch,
+  quizMode,
+  onToggleQuiz,
   theme,
   onCycleTheme,
   onApplyPreset,
@@ -111,6 +115,15 @@ export function TopBar({
             )}
           </span>
         )}
+        <button
+          type="button"
+          className={`btn ${quizMode ? "btn-active" : ""}`}
+          onClick={onToggleQuiz}
+          aria-pressed={quizMode}
+          title="Quiz mode: hide arrows, switch Explorer to Polyglot Book, hide Notation, and auto-orient board to side to move"
+        >
+          Quiz
+        </button>
         <button
           type="button"
           className="btn"

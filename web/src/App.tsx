@@ -18,6 +18,7 @@ import {
   deleteFromNode,
   findNodeAtMainlinePly,
   getEndOfLine,
+  legalDestsForFen,
   playUciMove,
   playUciMoves,
   promoteVariation,
@@ -136,12 +137,26 @@ export function App() {
   const handleResetLayout = useCallback(() => {
     setLayout(createDefaultLayout());
     setGameListCollapsed(false);
+    setNotationCollapsed(false);
   }, []);
 
-  const collapsedPanes = useMemo(
-    () => (gameListCollapsed ? new Set<PaneId>(["gamelist"]) : new Set<PaneId>()),
-    [gameListCollapsed]
-  );
+  // Quiz mode state
+  const [quizMode, setQuizMode] = useState(false);
+  const [showArrows, setShowArrows] = useState(true);
+  const [notationCollapsed, setNotationCollapsed] = useState(false);
+  const quizSnapshotRef = useRef<{
+    explorerTab: "tree" | "book";
+    showArrows: boolean;
+    notationCollapsed: boolean;
+    orientation: "white" | "black";
+  } | null>(null);
+
+  const collapsedPanes = useMemo(() => {
+    const next = new Set<PaneId>();
+    if (gameListCollapsed) next.add("gamelist");
+    if (notationCollapsed) next.add("notation");
+    return next;
+  }, [gameListCollapsed, notationCollapsed]);
 
   // Current game tree & cursor
   const [gameTree, setGameTree] = useState<GameTree>(() => createEmptyTree());
@@ -550,6 +565,13 @@ export function App() {
       setSelectedGameNum(gameNum);
       setIsDirty(false);
       setSaveStatus(null);
+      if (quizMode) {
+        const rootFen = tree.nodes[tree.rootId]?.fen;
+        if (rootFen) {
+          setOrientation(legalDestsForFen(rootFen).turnColor);
+        }
+        setNotationCollapsed(true);
+      }
       if (detail.eco || detail.ecoName) {
         setEcoInfo({ eco: detail.eco, name: detail.ecoName });
       }
@@ -729,6 +751,36 @@ export function App() {
           .join(" + ")
       : undefined;
 
+  const handleToggleQuiz = useCallback(() => {
+    if (!quizMode) {
+      quizSnapshotRef.current = {
+        explorerTab,
+        showArrows,
+        notationCollapsed,
+        orientation,
+      };
+      setQuizMode(true);
+      setShowArrows(false);
+      setExplorerTab("book");
+      setNotationCollapsed(true);
+      setOrientation(legalDestsForFen(currentFen).turnColor);
+    } else {
+      const snap = quizSnapshotRef.current;
+      setQuizMode(false);
+      if (snap) {
+        setExplorerTab(snap.explorerTab);
+        setShowArrows(snap.showArrows);
+        setNotationCollapsed(snap.notationCollapsed);
+        setOrientation(snap.orientation);
+        quizSnapshotRef.current = null;
+      } else {
+        setShowArrows(true);
+        setExplorerTab("tree");
+        setNotationCollapsed(false);
+      }
+    }
+  }, [quizMode, explorerTab, showArrows, notationCollapsed, orientation, currentFen]);
+
   const renderPane = (paneId: PaneId) => {
     switch (paneId) {
       case "board":
@@ -740,6 +792,8 @@ export function App() {
             onFlip={() =>
               setOrientation((o) => (o === "white" ? "black" : "white"))
             }
+            showArrows={showArrows}
+            onToggleArrows={() => setShowArrows((v) => !v)}
             onUserMove={handlePlayMove}
             onStart={handleStart}
             onBack={handleBack}
@@ -796,6 +850,9 @@ export function App() {
             onTruncateAfterNode={handleTruncateAfterNode}
             onOpenHeadersDialog={() => setHeadersOpen(true)}
             onSaveGame={handleSaveGame}
+            collapsed={notationCollapsed}
+            onToggleCollapse={() => setNotationCollapsed((v) => !v)}
+            quizMode={quizMode}
           />
         );
       case "explorer":
@@ -870,6 +927,8 @@ export function App() {
             .catch(() => {});
         }}
         onOpenSearch={() => setSearchOpen(true)}
+        quizMode={quizMode}
+        onToggleQuiz={handleToggleQuiz}
         theme={theme}
         onCycleTheme={() =>
           setTheme((t) =>
