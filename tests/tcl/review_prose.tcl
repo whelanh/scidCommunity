@@ -597,6 +597,39 @@ foreach spoken {
         [llength $::asked] 1
 }
 
+# The two reasons the shared redirect rule writes: a chain that ran out of ceiling
+# between hops (the last hop answered 3xx, so the chain was working) and a refusal
+# to send the key down to http. Neither is worth a second request, and the ceiling
+# one is not caught by the clock either - with a ceiling shorter than the cut-off
+# it would look like a quick refusal.
+foreach spoken {
+    "ERROR: request failed: the 10 s ceiling ran out before the request was answered"
+    "ERROR: request failed: the endpoint redirected to http://api.example.com/v1, which is not https: the request and its key were not sent in clear text"
+} {
+    set ::asked {}
+    ::reviewprose::clearCache
+    runIt [list $opener]
+    answer $spoken
+    settle
+    checkEq "a chain that answered its hops is not asked again, and neither is a downgrade: [string range $spoken 7 60]" \
+        [llength $::asked] 1
+}
+
+# The quick-failure cut-off applies to every class that survives classification,
+# not only to the unrecognised ones: a connection that dies late may have been
+# generating for minutes, and a retry re-pays exactly that.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 5
+runIt [list $opener]
+after 20 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+settle
+checkEq "a connection that dies late is recorded, not repeated" [llength $::asked] 1
+set ::reviewprose::retryMaxSpent 20000
+
 # A setting the request cannot work with is not a transport failure either:
 # asking again sends the same unusable request.
 set ::asked {}

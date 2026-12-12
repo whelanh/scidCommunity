@@ -414,8 +414,12 @@ proc ::reviewprose::ask {id item {max ""}} {
 #   * a refusal, a name that does not resolve, a connection that died or a reply
 #     that stopped arriving mean nothing was being generated: retried.
 #
-# Anything unrecognised falls back to the caller's quick-failure test in
-# ::reviewprose::again.
+# Anything unrecognised is retried, because its failure said nothing about who
+# was at fault. Every class that survives the lists above is then subject to the
+# caller's quick-failure test in ::reviewprose::again: a request that ran long was
+# doing work, whether or not its connection then died. That test is deliberately
+# the same for every class - a connection reset four minutes into a ten-minute
+# generation is not evidence that repeating the ten minutes is free.
 proc ::reviewprose::transient {reason} {
     # A gateway's own 5xx: the service behind it did not answer, so no model was
     # asked. Measured against a hosted gateway: bursts of 502 "upstream_error",
@@ -423,9 +427,13 @@ proc ::reviewprose::transient {reason} {
     if {[regexp {^the endpoint answered HTTP 50[234]} $reason]} { return 1 }
     if {![string match "request failed:*" $reason]} { return 0 }
     # The request was being answered. A retry re-pays the whole generation, and
-    # the model was working: this is the class that must never be repeated.
+    # the model was working: this is the class that must never be repeated. The
+    # ceiling phrase covers both ways a ceiling ends a request - the body-read
+    # deadline and a redirect chain that ran out between hops - because a chain
+    # that answered its hops was working too.
     foreach working {
         {still arriving when the}
+        {ceiling ran out}
         {Timeout was reached}
         {Operation timed out after}
         {WinHTTP error 12002}
@@ -433,9 +441,11 @@ proc ::reviewprose::transient {reason} {
         if {[string match -nocase "*$working*" $reason]} { return 0 }
     }
     # Not a transport failure at all: a setting the request cannot work with.
-    # Asking again sends the same request.
+    # Asking again sends the same request. The downgrade refusal belongs here: the
+    # chain re-sends the same https request and refuses it again, in milliseconds.
     foreach setting {
         {is not http or https}
+        {which is not https}
         {would not stop following redirects}
         {could not be built}
         {could not start a session}

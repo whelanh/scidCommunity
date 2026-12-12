@@ -197,14 +197,15 @@ inline HttpPostReply httpPostFollow(const std::string &url,
                                              .count());
     const long remaining = timeoutSeconds - spent;
     if (remaining <= 0) {
-      // Nothing was sent: the chain spent the caller's whole ceiling on hops
-      // that answered without settling the request. That is a failure, and it is
-      // reported as one - a bare status 0 with no reason reads to the user as
-      // "no response from the endpoint", which names no cause at all.
-      if (hop.reply.status == 0 && hop.reply.body.empty()) {
-        hop.reply.body = "the " + std::to_string(timeoutSeconds) +
-                         " s ceiling ran out before the request was answered";
-      }
+      // The chain stopped before a final answer, so whatever the last hop
+      // carried is not the endpoint's reply: the usual shape here is a 3xx whose
+      // page is still in the body, because the chain spent the whole ceiling
+      // hopping. Reporting that 3xx would tell the caller the endpoint answered
+      // when nothing did, so the hop's answer goes and the ceiling is named.
+      hop.reply.status = 0;
+      hop.reply.body = "the " + std::to_string(timeoutSeconds) +
+                       " s ceiling ran out before the request was answered";
+      hop.location.clear();
       return hop.reply;
     }
     // Once the chain has left the request's origin the credentials stay off, even
