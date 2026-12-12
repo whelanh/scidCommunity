@@ -45,7 +45,7 @@ export function TopBar({
   return (
     <header className="topbar">
       <div className="brand">
-        <span>SCID</span>
+        <span>scidCommunity</span>
         <span className="brand-badge">WEB</span>
       </div>
 
