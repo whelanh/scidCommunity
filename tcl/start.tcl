@@ -49,12 +49,22 @@ set scidVersion [sc_info version]
 set scidVersionDate [sc_info version date]
 set scidVersionExpected "5.1.1"
 
+# scidVersionShortOf:
+#   The major.minor part of a version string, or "" when it has none. A build
+#   made without release tags used to report a bare commit hash here.
+proc scidVersionShortOf {version} {
+  if {[regexp {^(\d+\.\d+)} $version -> short]} { return $short }
+  return ""
+}
+
 # Check that the version of c++ code matches the version of tcl code
 # Only check the major and minor numbers to allow for different patch/git versions
-regexp {^(\d+\.\d+).*} $::scidVersion -> scidVersionShort
-regexp {^(\d+\.\d+).*} $::scidVersionExpected -> scidVersionExpectedShort
+set scidVersionShort [scidVersionShortOf $::scidVersion]
+set scidVersionExpectedShort [scidVersionShortOf $::scidVersionExpected]
 
-if {[string compare $scidVersionShort $scidVersionExpectedShort]} {
+# A version with no major.minor cannot be compared, so it counts as a mismatch:
+# the box below is shown instead of the script failing on an unset variable.
+if {$scidVersionShort eq "" || $scidVersionShort ne $scidVersionExpectedShort} {
   set msg "This is Scid version $::scidVersion, but the scid GUI (tcl/tk code)\n"
   append msg "has the version number $scidVersionExpected.\n"
   tk_messageBox -type ok -icon error -title "scidCommunity: Version Error" -message $msg

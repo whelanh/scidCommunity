@@ -15,6 +15,7 @@
 #
 # Order matters: the jobs run their rows in this order.
 tcl-harnesses	tclsh	tests/tcl/startup_order.tcl	Startup source order	
+tcl-harnesses	tclsh	tests/tcl/version_check.tcl	Version of a build without release tags	
 tcl-harnesses	tclsh	tests/tcl/subcommand_prefix.tcl	Subcommand abbreviations	
 tcl-harnesses	tclsh	tests/tcl/xfcc_eval.tcl	ICCF/LSS evaluate pass	
 tcl-harnesses	tclsh	tests/tcl/xfcc_escape.tcl	ICCF/LSS XML escape	
