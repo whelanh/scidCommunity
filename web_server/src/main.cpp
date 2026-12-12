@@ -390,6 +390,7 @@ int main(int argc, char* argv[]) {
 	// Security headers
 	server.set_default_headers({
 	    {"X-Content-Type-Options", "nosniff"},
+	    {"X-Frame-Options", "DENY"},
 	    {"Referrer-Policy", "same-origin"},
 	});
 
