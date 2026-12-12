@@ -12,7 +12,7 @@ While it maintains compatibility with the original Scid database formats, **scid
 
 *Most recent changes:*
 
-- Thanks to [Tony Acero](https://github.com/aacero), scidCommunity has a web interface, `scid-web`: the game list and searches, the opening tree, opening books, engine analysis and game editing in your browser, served from your own computer. Pick **Windows ▸ Web Interface** and it opens in your default browser; every release download includes it. See [Web interface](#-web-interface-optional) below. ([PR #660](https://github.com/whelanh/scidCommunity/pull/660))
+- Thanks to [Tony Acero](https://github.com/aacero), scidCommunity has a [web interface](https://github.com/whelanh/scidCommunity/discussions/673), `scid-web`: the game list and searches, the opening tree, opening books, engine analysis and game editing in your browser, served from your own computer. Pick **Windows ▸ Web Interface** and it opens in your default browser; every release download includes it. See [Web interface](#-web-interface-optional) below. ([PR #660](https://github.com/whelanh/scidCommunity/pull/660))
 
 - Thanks to [David Crandall](https://github.com/Triquetra), the searches that build a multi-database result are now a chain you can see and edit above its games: each search joins the ones before it with **AND** or **OR**, any step can be inverted, removed or walked to, and the new **Edit stack...** dialog can reorder, bracket, invert or negate the whole chain to show what it left out. Search windows also gain a **¬ Invert** box, and a replayed step searches the position it was made on. He also added **Options > Reset Window Geometry** for a window whose saved size is hiding its controls. ([PR #641](https://github.com/whelanh/scidCommunity/pull/641))
 
