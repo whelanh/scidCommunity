@@ -288,8 +288,9 @@ bool SecurityGuard::hasValidToken(const httplib::Request& req) const {
 	return false;
 }
 
-bool SecurityGuard::authorizeStatic(const httplib::Request& req,
-                                    httplib::Response& res) const {
+bool SecurityGuard::authorizeHostAndFetchMetadata(
+    const httplib::Request& req, httplib::Response& res,
+    bool allowTopLevelNavigation) const {
 	if (!req.has_header("Host")) {
 		sendForbidden(res, "Missing Host header");
 		return false;
@@ -312,8 +313,23 @@ bool SecurityGuard::authorizeStatic(const httplib::Request& req,
 		const std::string sfs =
 		    toLowerAscii(trimAscii(req.get_header_value("Sec-Fetch-Site")));
 		if (sfs == "cross-site" && !originInAllowlist) {
-			sendForbidden(res, "Cross-site request blocked");
-			return false;
+			// Standard Fetch Metadata Resource Isolation Policy: allow top-level
+			// GET document navigations on static bootstrap routes (e.g., clicking
+			// a link from a dashboard, note, or chat), while continuing to block
+			// cross-site subresources, iframes, fetch/XHR, POST forms, and all
+			// /api/* calls.
+			const bool isTopLevelDocumentNav =
+			    allowTopLevelNavigation && req.method == "GET" &&
+			    req.has_header("Sec-Fetch-Mode") &&
+			    toLowerAscii(trimAscii(req.get_header_value("Sec-Fetch-Mode"))) ==
+			        "navigate" &&
+			    req.has_header("Sec-Fetch-Dest") &&
+			    toLowerAscii(trimAscii(req.get_header_value("Sec-Fetch-Dest"))) ==
+			        "document";
+			if (!isTopLevelDocumentNav) {
+				sendForbidden(res, "Cross-site request blocked");
+				return false;
+			}
 		}
 	}
 
@@ -327,9 +343,14 @@ bool SecurityGuard::authorizeStatic(const httplib::Request& req,
 	return true;
 }
 
+bool SecurityGuard::authorizeStatic(const httplib::Request& req,
+                                    httplib::Response& res) const {
+	return authorizeHostAndFetchMetadata(req, res, /*allowTopLevelNavigation=*/true);
+}
+
 bool SecurityGuard::authorize(const httplib::Request& req,
                               httplib::Response& res) const {
-	if (!authorizeStatic(req, res)) {
+	if (!authorizeHostAndFetchMetadata(req, res, /*allowTopLevelNavigation=*/false)) {
 		return false;
 	}
 

@@ -658,6 +658,83 @@ TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
 	    R"({"gameNum":4294967297,"pgn":"1. e4 *"})", "application/json");
 	ASSERT_TRUE(badGameNum);
 	EXPECT_EQ(badGameNum->status, 400);
+
+	// 12. Fetch Metadata: top-level cross-site GET document navigation to /
+	//     is allowed (clicking a link from another site), while iframes,
+	//     fetch/XHR, POST forms, and /api/* remain blocked.
+	{
+		scidweb::ServerConfig navCfg;
+		navCfg.host = "127.0.0.1";
+		navCfg.authToken = "tok";
+		navCfg.allowedHosts = {"chess.example.ts.net:8780"};
+		scidweb::SecurityGuard navGuard(navCfg);
+
+		auto makeReq = [](const std::string& method, const std::string& path,
+		                  std::initializer_list<std::pair<std::string, std::string>> hdrs) {
+			httplib::Request req;
+			req.method = method;
+			req.path = path;
+			req.headers.emplace("Host", "chess.example.ts.net:8780");
+			for (const auto& kv : hdrs) {
+				req.headers.emplace(kv.first, kv.second);
+			}
+			return req;
+		};
+
+		// Top-level link click to / -> allowed
+		{
+			auto req = makeReq("GET", "/",
+			                   {{"Sec-Fetch-Site", "cross-site"},
+			                    {"Sec-Fetch-Mode", "navigate"},
+			                    {"Sec-Fetch-Dest", "document"}});
+			httplib::Response res;
+			EXPECT_TRUE(navGuard.authorizeStatic(req, res));
+		}
+
+		// Cross-site iframe embed of / -> blocked
+		{
+			auto req = makeReq("GET", "/",
+			                   {{"Sec-Fetch-Site", "cross-site"},
+			                    {"Sec-Fetch-Mode", "navigate"},
+			                    {"Sec-Fetch-Dest", "iframe"}});
+			httplib::Response res;
+			EXPECT_FALSE(navGuard.authorizeStatic(req, res));
+			EXPECT_EQ(res.status, 403);
+		}
+
+		// Cross-site fetch() to / -> blocked
+		{
+			auto req = makeReq("GET", "/",
+			                   {{"Sec-Fetch-Site", "cross-site"},
+			                    {"Sec-Fetch-Mode", "cors"},
+			                    {"Sec-Fetch-Dest", "empty"}});
+			httplib::Response res;
+			EXPECT_FALSE(navGuard.authorizeStatic(req, res));
+			EXPECT_EQ(res.status, 403);
+		}
+
+		// Cross-site POST form navigation to / -> blocked
+		{
+			auto req = makeReq("POST", "/",
+			                   {{"Sec-Fetch-Site", "cross-site"},
+			                    {"Sec-Fetch-Mode", "navigate"},
+			                    {"Sec-Fetch-Dest", "document"}});
+			httplib::Response res;
+			EXPECT_FALSE(navGuard.authorizeStatic(req, res));
+			EXPECT_EQ(res.status, 403);
+		}
+
+		// Cross-site top-level navigation to /api/v1/health -> still blocked
+		{
+			auto req = makeReq("GET", "/api/v1/health",
+			                   {{"Sec-Fetch-Site", "cross-site"},
+			                    {"Sec-Fetch-Mode", "navigate"},
+			                    {"Sec-Fetch-Dest", "document"}});
+			httplib::Response res;
+			EXPECT_FALSE(navGuard.authorize(req, res));
+			EXPECT_EQ(res.status, 403);
+		}
+	}
 }
 
 #ifdef SCID_FAKE_UCI_ENGINE

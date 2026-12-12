@@ -29,6 +29,9 @@ public:
 	                     httplib::Response& res) const;
 
 private:
+	bool authorizeHostAndFetchMetadata(const httplib::Request& req,
+	                                   httplib::Response& res,
+	                                   bool allowTopLevelNavigation) const;
 	bool isAllowedHost(std::string_view hostHeader) const;
 	bool isAllowedOrigin(std::string_view originHeader,
 	                     std::string_view hostHeader) const;
