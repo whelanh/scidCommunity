@@ -56,20 +56,30 @@ export function GameListPane({
   const [windowIndex, setWindowIndex] = useState(0);
   const [matched, setMatched] = useState(0);
   const [total, setTotal] = useState(0);
+  const [initialLoading, setInitialLoading] = useState(false);
   const [quickPlayer, setQuickPlayer] = useState("");
   const [cacheVersion, setCacheVersion] = useState(0);
 
   const pageCacheRef = useRef<Map<number, GameRow[]>>(new Map());
   const inflightRef = useRef<Set<number>>(new Set());
+  const lazyAbortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Reset cache when base, filter, sort, or window changes
+  // Reset cache, counts, and in-flight lazy fetches when base, filter, or sort changes
   useEffect(() => {
+    lazyAbortRef.current?.abort();
+    lazyAbortRef.current = new AbortController();
     pageCacheRef.current.clear();
     inflightRef.current.clear();
+    setMatched(0);
+    setTotal(0);
+    setInitialLoading(baseId !== null);
     setWindowIndex(0);
     setCacheVersion((v) => v + 1);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    return () => {
+      lazyAbortRef.current?.abort();
+    };
   }, [baseId, filterId, filterVersion, sort]);
 
   // Fetch initial page to discover matched/total counts
@@ -77,10 +87,12 @@ export function GameListPane({
     if (baseId === null) {
       setMatched(0);
       setTotal(0);
+      setInitialLoading(false);
       return;
     }
     const ctrl = new AbortController();
     const absStart = windowIndex * WINDOW_ROWS;
+    setInitialLoading(true);
     api
       .listGames(
         baseId,
@@ -91,9 +103,14 @@ export function GameListPane({
         setMatched(res.matched);
         setTotal(res.total);
         pageCacheRef.current.set(Math.floor(absStart / PAGE_SIZE), res.games);
+        setInitialLoading(false);
         setCacheVersion((v) => v + 1);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          setInitialLoading(false);
+        }
+      });
     return () => ctrl.abort();
   }, [baseId, filterId, filterVersion, sort, windowIndex]);
 
@@ -110,30 +127,39 @@ export function GameListPane({
 
   const virtualItems = virtualizer.getVirtualItems();
 
-  // Fetch visible pages lazily
-  useEffect(() => {
-    if (baseId === null || collapsed || virtualItems.length === 0) return;
-    const neededPages = new Set<number>();
+  // Fetch visible pages lazily without aborting on unrelated re-renders
+  const missingPages: number[] = [];
+  if (baseId !== null && !collapsed && virtualItems.length > 0) {
+    const seen = new Set<number>();
     for (const item of virtualItems) {
       const absRow = windowOffset + item.index;
       const page = Math.floor(absRow / PAGE_SIZE);
       if (
+        !seen.has(page) &&
         !pageCacheRef.current.has(page) &&
         !inflightRef.current.has(page)
       ) {
-        neededPages.add(page);
+        seen.add(page);
+        missingPages.push(page);
       }
     }
-    if (neededPages.size === 0) return;
+  }
+  const missingPagesKey = missingPages.join(",");
 
-    const ctrl = new AbortController();
-    for (const page of neededPages) {
+  useEffect(() => {
+    if (baseId === null || !missingPagesKey) return;
+    const pages = missingPagesKey.split(",").map(Number);
+    const signal = lazyAbortRef.current?.signal;
+    for (const page of pages) {
+      if (pageCacheRef.current.has(page) || inflightRef.current.has(page)) {
+        continue;
+      }
       inflightRef.current.add(page);
       api
         .listGames(
           baseId,
           { filterId, sort, start: page * PAGE_SIZE, count: PAGE_SIZE },
-          ctrl.signal
+          signal
         )
         .then((res) => {
           pageCacheRef.current.set(page, res.games);
@@ -149,8 +175,7 @@ export function GameListPane({
           inflightRef.current.delete(page);
         });
     }
-    return () => ctrl.abort();
-  }, [baseId, filterId, sort, windowOffset, collapsed, virtualItems]);
+  }, [baseId, filterId, filterVersion, sort, missingPagesKey]);
 
   const toggleSort = (col: SortCol) => {
     const curField = sort[0];
@@ -273,6 +298,8 @@ export function GameListPane({
           <div ref={scrollRef} className="virtual-body">
             {baseId === null ? (
               <div className="empty-state">No database open.</div>
+            ) : initialLoading && rowsInWindow === 0 ? (
+              <div className="empty-state">Loading…</div>
             ) : rowsInWindow === 0 ? (
               <div className="empty-state">No matching games.</div>
             ) : (
