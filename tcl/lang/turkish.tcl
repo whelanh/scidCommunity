@@ -1262,6 +1262,12 @@ translate T ReviewCoachDiscarded {İnceleme tamamlandı, ancak antrenör metni a
 translate T ReviewCoachSummaryLabel {Özet}
 translate T ReviewCoachLevelLabel {Seviye}
 translate T ReviewCoachOpeningLabel {Açılış}
+# ====== TODO To be translated ======
+translate T ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate T ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate T ReviewCoachEndgamePhase {Endgame phase}
 translate T ReviewCoachPhase {%d-%d hareket eder - doğruluk W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate T ReviewReportMarker {Oyun incelemesi}
 translate T ReviewReportSide {%s: %s%% doğruluk, ACPL %d}

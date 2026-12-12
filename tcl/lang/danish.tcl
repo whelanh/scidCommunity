@@ -1189,6 +1189,12 @@ translate d ReviewCoachDiscarded {Gennemgangen er færdig. Trænerkommentarerne 
 translate d ReviewCoachSummaryLabel {Resumé}
 translate d ReviewCoachLevelLabel {Niveau}
 translate d ReviewCoachOpeningLabel {Åbning}
+# ====== TODO To be translated ======
+translate d ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate d ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate d ReviewCoachEndgamePhase {Endgame phase}
 translate d ReviewCoachPhase {træk %d–%d – nøjagtighed: hvid %.1f%%, sort %.1f%%. Gns. tab i centibønder: hvid %d, sort %d.}
 translate d ReviewReportMarker {Partigennemgang}
 translate d ReviewReportSide {%s: %s%% nøjagtighed, gns. tab i centibønder %d}

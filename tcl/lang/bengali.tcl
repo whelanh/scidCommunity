@@ -1258,6 +1258,12 @@ translate b ReviewCoachDiscarded {পর্যালোচনা সম্পন
 translate b ReviewCoachSummaryLabel {সারাংশ}
 translate b ReviewCoachLevelLabel {স্তর}
 translate b ReviewCoachOpeningLabel {খোলা হচ্ছে}
+# ====== TODO To be translated ======
+translate b ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate b ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate b ReviewCoachEndgamePhase {Endgame phase}
 translate b ReviewCoachPhase {মুভ %d-%d - সঠিকতা W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate b ReviewReportMarker {খেলা পর্যালোচনা}
 translate b ReviewReportSide {%s: %s%% নির্ভুলতা, ACPL %d}

@@ -21,6 +21,7 @@ The latest downloads are on the [Releases page](https://github.com/whelanh/scidC
 - **Snap and removable media.** The Snap package now declares the removable-media plug, so files on a USB drive or another partition under `/media`, `/run/media` or `/mnt` can be opened after `sudo snap connect scidcommunity:removable-media`. — thanks to @whelanh ([#655](https://github.com/whelanh/scidCommunity/pull/655); fixes #653).
 - **Windows whose saved size is too small** now grow to fit their controls, and **Options > Reset Window Geometry** forgets every saved position and size and puts the open windows back to the size their contents need. — thanks to @Triquetra ([#641](https://github.com/whelanh/scidCommunity/pull/641)).
 - Behind the scenes: a stopped or failed search now leaves the databases' filters as it found them, a search window that has closed no longer raises an error on the next search, and a progress window waits to be shown before taking the mouse, so a chain step starts on Hyprland. — thanks to @Triquetra ([#641](https://github.com/whelanh/scidCommunity/pull/641)).
+- **Game Review's phase headings are translated.** "Opening phase", "Middlegame phase" and "Endgame phase" now read in the window's language — *Eröffnungsphase*, *Phase d'ouverture*, *Fase de medio juego* — instead of staying English beside figures that were already translated. German, French and Spanish have their own words; another language shows the English heading until its catalogue carries the translation. — thanks to @Triquetra.
 - Updated translations.
 
 ---

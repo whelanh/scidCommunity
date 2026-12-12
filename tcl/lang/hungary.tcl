@@ -1266,6 +1266,12 @@ translate H ReviewCoachDiscarded {A jelentés elkészült, de az edzőszöveg el
 translate H ReviewCoachSummaryLabel {Összegzés}
 translate H ReviewCoachLevelLabel {Szint}
 translate H ReviewCoachOpeningLabel {Nyílás}
+# ====== TODO To be translated ======
+translate H ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate H ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate H ReviewCoachEndgamePhase {Endgame phase}
 translate H ReviewCoachPhase {mozog %d-%d - pontosság W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate H ReviewReportMarker {Játék ismertető}
 translate H ReviewReportSide {%s: %s%% pontosság, ACPL %d}

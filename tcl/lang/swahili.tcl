@@ -1258,6 +1258,12 @@ translate Z ReviewCoachDiscarded {Ukaguzi umekamilika, lakini maandishi ya kocha
 translate Z ReviewCoachSummaryLabel {Muhtasari}
 translate Z ReviewCoachLevelLabel {Kiwango}
 translate Z ReviewCoachOpeningLabel {Ufunguzi}
+# ====== TODO To be translated ======
+translate Z ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate Z ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate Z ReviewCoachEndgamePhase {Endgame phase}
 translate Z ReviewCoachPhase {husogeza %d-%d - usahihi W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Z ReviewReportMarker {Tathmini ya mchezo}
 translate Z ReviewReportSide {%s: %s%% usahihi, ACPL %d}

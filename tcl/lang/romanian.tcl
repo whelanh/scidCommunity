@@ -1299,6 +1299,12 @@ translate L ReviewCoachDiscarded {Analiza este completă, dar textul antrenorulu
 translate L ReviewCoachSummaryLabel {Rezumat}
 translate L ReviewCoachLevelLabel {Nivel}
 translate L ReviewCoachOpeningLabel {Deschidere}
+# ====== TODO To be translated ======
+translate L ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate L ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate L ReviewCoachEndgamePhase {Endgame phase}
 translate L ReviewCoachPhase {se mișcă %d-%d - precizie W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate L ReviewReportMarker {Revizuirea jocului}
 translate L ReviewReportSide {%s: precizie %s%%, ACPL %d}

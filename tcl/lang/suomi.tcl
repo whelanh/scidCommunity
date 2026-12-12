@@ -1297,6 +1297,12 @@ translate U ReviewCoachDiscarded {Analyysi on valmis, mutta valmentajan teksti h
 translate U ReviewCoachSummaryLabel {Yhteenveto}
 translate U ReviewCoachLevelLabel {Taso}
 translate U ReviewCoachOpeningLabel {Avaus}
+# ====== TODO To be translated ======
+translate U ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate U ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate U ReviewCoachEndgamePhase {Endgame phase}
 translate U ReviewCoachPhase {siirrot %d-%d - tarkkuus W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate U ReviewReportMarker {Pelin tarkastus}
 translate U ReviewReportSide {%s: tarkkuus %s%%, ACPL %d}

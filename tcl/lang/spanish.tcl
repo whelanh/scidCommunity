@@ -1315,6 +1315,9 @@ translate S ReviewCoachDiscarded {El análisis está completo, pero el texto del
 translate S ReviewCoachSummaryLabel {Resumen}
 translate S ReviewCoachLevelLabel {Nivel}
 translate S ReviewCoachOpeningLabel {Apertura}
+translate S ReviewCoachOpeningPhase {Fase de apertura}
+translate S ReviewCoachMiddlegamePhase {Fase de medio juego}
+translate S ReviewCoachEndgamePhase {Fase de final}
 translate S ReviewCoachPhase {jugadas %d-%d - precisión B %.1f%% N %.1f%%, ACPL B %d N %d.}
 translate S ReviewReportMarker {Revisión de la partida}
 translate S ReviewReportSide {%s: %s%% de precisión, ACPL %d}

@@ -1290,6 +1290,12 @@ translate G ReviewCoachDiscarded {Η ανάλυση ολοκληρώθηκε, α
 translate G ReviewCoachSummaryLabel {Περίληψη}
 translate G ReviewCoachLevelLabel {Επίπεδο}
 translate G ReviewCoachOpeningLabel {Ανοιγμα}
+# ====== TODO To be translated ======
+translate G ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate G ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate G ReviewCoachEndgamePhase {Endgame phase}
 translate G ReviewCoachPhase {μετακινείται %d-%d - ακρίβεια W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate G ReviewReportMarker {Κριτική παιχνιδιού}
 translate G ReviewReportSide {%s: %s%% ακρίβεια, ACPL %d}

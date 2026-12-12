@@ -1299,6 +1299,12 @@ translate g ReviewCoachDiscarded {Прегледът е готов, но тек�
 translate g ReviewCoachSummaryLabel {Резюме}
 translate g ReviewCoachLevelLabel {Ниво}
 translate g ReviewCoachOpeningLabel {Отваряне}
+# ====== TODO To be translated ======
+translate g ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate g ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate g ReviewCoachEndgamePhase {Endgame phase}
 translate g ReviewCoachPhase {движи %d-%d - точност W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate g ReviewReportMarker {Преглед на играта}
 translate g ReviewReportSide {%s: %s%% точност, ACPL %d}

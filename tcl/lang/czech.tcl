@@ -1263,6 +1263,12 @@ translate C ReviewCoachDiscarded {Přehled je hotový, ale text trenéra byl zah
 translate C ReviewCoachSummaryLabel {Shrnutí}
 translate C ReviewCoachLevelLabel {Úroveň}
 translate C ReviewCoachOpeningLabel {Otevírací}
+# ====== TODO To be translated ======
+translate C ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate C ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate C ReviewCoachEndgamePhase {Endgame phase}
 translate C ReviewCoachPhase {pohyby %d-%d - přesnost W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate C ReviewReportMarker {Recenze hry}
 translate C ReviewReportSide {%s: %s%% přesnost, ACPL %d}

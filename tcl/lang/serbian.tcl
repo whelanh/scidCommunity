@@ -1337,6 +1337,12 @@ translate Y ReviewCoachNoModel {Tekst trenera je uključen, ali model nije pode�
 translate Y ReviewCoachKept {Pregled otkazan: sačuvano je %s od %s trenerskih napomena.}
 translate Y ReviewCoachDiscarded {Pregled je završen, ali je tekst trenera odbačen: druga partija je otvorena dok je model pisao.}
 # ====== TODO To be translated ======
+translate Y ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate Y ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate Y ReviewCoachEndgamePhase {Endgame phase}
+# ====== TODO To be translated ======
 translate Y TimeMs {Time(ms)}
 # ====== TODO To be translated ======
 translate Y Book {Book}

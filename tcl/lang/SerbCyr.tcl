@@ -1299,6 +1299,12 @@ translate J ReviewCoachDiscarded {Преглед је завршен, али ј�
 translate J ReviewCoachSummaryLabel {Резиме}
 translate J ReviewCoachLevelLabel {Ниво}
 translate J ReviewCoachOpeningLabel {Отварање}
+# ====== TODO To be translated ======
+translate J ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate J ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate J ReviewCoachEndgamePhase {Endgame phase}
 translate J ReviewCoachPhase {потези %d-%d - тачност В %.1f%% Б %.1f%%, АЦПЛ В %d Б %d.}
 translate J ReviewReportMarker {Преглед игре}
 translate J ReviewReportSide {%s: %s%% тачност, АЦПЛ %d}

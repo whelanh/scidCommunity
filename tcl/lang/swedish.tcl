@@ -1269,6 +1269,12 @@ translate W ReviewCoachDiscarded {Granskningen är klar, men tränartexten kasse
 translate W ReviewCoachSummaryLabel {Sammanfattning}
 translate W ReviewCoachLevelLabel {Nivå}
 translate W ReviewCoachOpeningLabel {Öppning}
+# ====== TODO To be translated ======
+translate W ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate W ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate W ReviewCoachEndgamePhase {Endgame phase}
 translate W ReviewCoachPhase {flyttar %d-%d - noggrannhet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate W ReviewReportMarker {Spelrecension}
 translate W ReviewReportSide {%s: %s%% noggrannhet, ACPL %d}
