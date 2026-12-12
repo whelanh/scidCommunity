@@ -163,6 +163,8 @@ export function App() {
 
   // Current game tree & cursor
   const [gameTree, setGameTree] = useState<GameTree>(() => createEmptyTree());
+  const gameTreeRef = useRef<GameTree>(gameTree);
+  gameTreeRef.current = gameTree;
   const [currentNodeId, setCurrentNodeId] = useState<string>("root");
   const [orientation, setOrientation] = useState<"white" | "black">("white");
   const [selectedGameNum, setSelectedGameNum] = useState<number | null>(null);
@@ -639,14 +641,33 @@ export function App() {
   ) => {
     setSavingGame(true);
     setSaveStatus(null);
+    const submittedTree = gameTree;
     try {
-      const pgn = serializeTreeToPgn(gameTree);
+      const pgn = serializeTreeToPgn(submittedTree);
       const prevFen = currentNode.fen;
       const prevPly = currentNode.ply;
       const res = await api.saveGame(targetBaseId, {
-        gameNum: replaceExisting && gameTree.gameNum ? gameTree.gameNum : 0,
+        gameNum:
+          replaceExisting && submittedTree.gameNum ? submittedTree.gameNum : 0,
         pgn,
       });
+      setOpenBases((prev) =>
+        prev.map((b) =>
+          b.baseId === targetBaseId ? { ...b, numGames: res.numGames } : b
+        )
+      );
+      setFilterVersion((v) => v + 1);
+
+      if (gameTreeRef.current !== submittedTree) {
+        setSaveStatus({
+          kind: "ok",
+          text: res.replaced
+            ? `Saved Game #${res.gameNum} (newer edits remain unsaved)`
+            : `Added as Game #${res.gameNum} (newer edits remain unsaved)`,
+        });
+        return;
+      }
+
       const nextTree = buildGameTree(res.game);
       // Restore cursor to matching FEN+ply if still present in saved game
       let nextNodeId = nextTree.rootId;
@@ -658,16 +679,10 @@ export function App() {
       }
       setGameTree(nextTree);
       setCurrentNodeId(nextNodeId);
-      if (targetBaseId === activeBaseId) {
+      if (targetBaseId === activeBaseIdRef.current) {
         setSelectedGameNum(res.gameNum);
       }
       setIsDirty(false);
-      setOpenBases((prev) =>
-        prev.map((b) =>
-          b.baseId === targetBaseId ? { ...b, numGames: res.numGames } : b
-        )
-      );
-      setFilterVersion((v) => v + 1);
       setSaveStatus({
         kind: "ok",
         text: res.replaced

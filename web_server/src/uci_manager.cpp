@@ -246,6 +246,18 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 		return false;
 	}
 
+	// Build exec/chdir arguments in the parent before fork() so the child
+	// only executes async-signal-safe calls.
+	const char* commandPtr = spec.command.c_str();
+	const char* workdirPtr = spec.workdir.empty() ? nullptr : spec.workdir.c_str();
+	std::vector<char*> argv;
+	argv.reserve(spec.args.size() + 2);
+	argv.push_back(const_cast<char*>(commandPtr));
+	for (const auto& a : spec.args) {
+		argv.push_back(const_cast<char*>(a.c_str()));
+	}
+	argv.push_back(nullptr);
+
 	pid_t pid = ::fork();
 	if (pid < 0) {
 		errorOut = "fork() failed for UCI engine";
@@ -255,23 +267,16 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 	}
 
 	if (pid == 0) {
-		// Child process
+		// Child process (async-signal-safe only)
 		::dup2(inPipe[0], STDIN_FILENO);
 		::dup2(outPipe[1], STDOUT_FILENO);
 		::close(inPipe[0]); ::close(inPipe[1]);
 		::close(outPipe[0]); ::close(outPipe[1]);
 
-		if (!spec.workdir.empty()) {
-			(void)::chdir(spec.workdir.c_str());
+		if (workdirPtr != nullptr) {
+			(void)::chdir(workdirPtr);
 		}
-
-		std::vector<char*> argv;
-		argv.push_back(const_cast<char*>(spec.command.c_str()));
-		for (const auto& a : spec.args) {
-			argv.push_back(const_cast<char*>(a.c_str()));
-		}
-		argv.push_back(nullptr);
-		::execvp(spec.command.c_str(), argv.data());
+		::execvp(commandPtr, argv.data());
 		::_exit(127);
 	}
 
