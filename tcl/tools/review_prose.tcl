@@ -461,12 +461,35 @@ proc ::reviewprose::transient {reason} {
 # The failure as it is recorded once the attempts are spent. A reader who is told
 # the question was asked three times knows the endpoint was out, rather than
 # wondering whether the review simply had nothing to say.
-proc ::reviewprose::attempted {reason} {
+#   times is how many attempts were made; "" reads the queue's own outstanding
+#   question, which is what the per-question path always means.
+proc ::reviewprose::attempted {reason {times ""}} {
     variable job
-    set n 1
-    catch { set n [dict get $job attempt] }
+    set n $times
+    if {$n eq ""} {
+        set n 1
+        catch { set n [dict get $job attempt] }
+    }
     if {$n <= 1} { return $reason }
     return "$reason (asked $n times)"
+}
+
+# The wait before asking again, in milliseconds, or "" when the failure must not be
+# repeated at all. One policy with two callers - the per-question queue and the
+# whole-game batch - so a gateway that is out for a second costs a retry on either
+# path and a model that was answering costs one on neither.
+#   attempt is how many attempts have been made, started is when the last began
+#   (0 when unknown).
+proc ::reviewprose::retryDelay {reason attempt started} {
+    variable retryDelays
+    variable retryMaxSpent
+    if {![::reviewprose::transient $reason]} { return "" }
+    if {$attempt > [llength $retryDelays]} { return "" }
+    if {$started > 0
+            && [expr {[clock milliseconds] - $started}] > $retryMaxSpent} {
+        return ""
+    }
+    return [lindex $retryDelays [expr {$attempt - 1}]]
 }
 
 # Ask the outstanding question again after the backoff its next attempt has
@@ -474,20 +497,14 @@ proc ::reviewprose::attempted {reason} {
 # spent, or when the failure that just arrived came too late to be a refusal: the
 # caller then records the failure and moves on. The timer is kept so that Cancel
 # can stop an attempt that has not been sent yet.
-proc ::reviewprose::again {id item} {
+proc ::reviewprose::again {id item reason} {
     variable job
-    variable retryDelays
-    variable retryMaxSpent
     variable retryBudget
-    set attempt [dict get $job attempt]
-    if {$attempt > [llength $retryDelays]} { return 0 }
     if {[dict get $job retries] >= $retryBudget} { return 0 }
-    if {[dict get $job started] > 0
-            && [expr {[clock milliseconds] - [dict get $job started]}] > $retryMaxSpent} {
-        return 0
-    }
+    set delay [::reviewprose::retryDelay $reason \
+        [dict get $job attempt] [dict get $job started]]
+    if {$delay eq ""} { return 0 }
     dict set job retries [expr {[dict get $job retries] + 1}]
-    set delay [lindex $retryDelays [expr {$attempt - 1}]]
     dict set job timer [after $delay [list ::reviewprose::ask $id $item]]
     return 1
 }
@@ -510,7 +527,7 @@ proc ::reviewprose::reply {id item args} {
         # A request that never reached the endpoint is the one failure worth
         # asking again: no answer was bought, and a transport that is out for a
         # second or two is exactly what a short backoff rides out.
-        if {[::reviewprose::transient $reason] && [::reviewprose::again $id $item]} {
+        if {[::reviewprose::again $id $item $reason]} {
             return
         }
         ::reviewprose::record $id $item "" [::reviewprose::attempted $reason]

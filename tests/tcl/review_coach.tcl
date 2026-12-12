@@ -1165,7 +1165,7 @@ proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""}} {
 }
 ::reviewcoach::start {} {} ""
 checkEq "a refused batch send is attempted" [llength $::batchReq] 4
-{*}[lindex $::batchReq 2] "ERROR: request failed: no key was sent"
+{*}[lindex $::batchReq 2] "ERROR: request failed: the endpoint URL is not http or https: \"api.example.com\""
 checkEq "and its failure reaches the review instead of dying on the old flag" \
     [llength $::boxes] 1
 
@@ -1225,6 +1225,83 @@ set cb [lindex $::batchReq 2]
 {*}$cb "ERROR: request failed: curl: (28) Operation timed out after 180012 milliseconds"
 check "a failed request counts every question it carried" \
     [expr {[string first "2 of 2 answers failed" [lindex $::boxes 0]] >= 0}] [lindex $::boxes 0]
+
+# The batch is the coach's usual path, so a gateway that blinks for a second used
+# to cost the whole review's prose: "9 of 9 answers failed" from one request. It is
+# asked again now, on the same policy as the queue - and the model that was
+# answering is still never asked twice.
+set ::reviewprose::retryDelays {1 1}
+set ::batchAsks {}
+proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""}} {
+    lappend ::batchAsks [list $prompt $timeout $cb]
+    return "btok[llength $::batchAsks]"
+}
+proc batchSettle {cond} {
+    for {set i 0} {$i < 200} {incr i} {
+        if {[uplevel 1 [list expr $cond]]} { return 1 }
+        after 5 {set ::tick 1}
+        vwait ::tick
+        unset -nocomplain ::tick
+    }
+    return 0
+}
+set ::placed {}
+set ::boxes {}
+::reviewcoach::start {} {} ""
+checkEq "the whole-game request goes out once" [llength $::batchAsks] 1
+{*}[lindex [lindex $::batchAsks 0] 2] \
+    "ERROR: the endpoint answered HTTP 502: The request could not be completed. Please try again."
+check "a gateway 502 on the whole-game request is asked again" \
+    [batchSettle {[llength $::batchAsks] == 2}]
+checkEq "and nothing is reported as failed while it waits" [llength $::boxes] 0
+# The second attempt answers: every question is placed and the run closes clean.
+{*}[lindex [lindex $::batchAsks 1] 2] \
+    "\[moment 5\]: The knight left the pawn on e5 undefended, and the bishop took it while the queen was still on d1.\n\[phase opening\]: The phase began level and ended with Black ahead, and White never recovered the pawn after the knight left e5 undefended."
+check "the retry's answer is placed" [expr {[dict size $::placed] == 2}] $::placed
+checkEq "and a run answered after a retry reports no failure" [llength $::boxes] 0
+
+# A model that was answering is never asked again: the same policy the queue uses.
+set ::batchAsks {}
+set ::placed {}
+set ::boxes {}
+::reviewcoach::start {} {} ""
+{*}[lindex [lindex $::batchAsks 0] 2] \
+    "ERROR: request failed: Operation timed out after 900012 milliseconds with 0 bytes received"
+batchSettle {[llength $::boxes] > 0}
+checkEq "a whole-game request that timed out is not asked again" [llength $::batchAsks] 1
+check "and the run says every question it carried failed" \
+    [expr {[string first "2 of 2 answers failed" [lindex $::boxes 0]] >= 0}] [lindex $::boxes 0]
+
+# Attempts are finite: three, and the failure names the count.
+set ::batchAsks {}
+set ::placed {}
+set ::boxes {}
+::reviewcoach::start {} {} ""
+for {set i 0} {$i < 3} {incr i} {
+    {*}[lindex [lindex $::batchAsks $i] 2] "ERROR: request failed: cannot connect"
+    if {$i < 2} { batchSettle {[llength $::batchAsks] > [expr {$i + 1}]} }
+}
+batchSettle {[llength $::boxes] > 0}
+checkEq "the whole-game request stops at three attempts" [llength $::batchAsks] 3
+check "and the failure says how many times it was asked" \
+    [expr {[string first "asked 3 times" [lindex $::boxes 0]] >= 0}] [lindex $::boxes 0]
+
+# Cancel while a retry waits in its backoff: nothing is re-sent.
+set ::batchAsks {}
+set ::placed {}
+set ::boxes {}
+set ::reviewprose::retryDelays {300 300}
+::reviewcoach::start {} {} ""
+{*}[lindex [lindex $::batchAsks 0] 2] "ERROR: request failed: cannot connect"
+::reviewcoach::batchStop
+after 400 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+checkEq "a cancel during the batch backoff stops the retry that had not been sent" [llength $::batchAsks] 1
+# The cancel flag is what a later run clears when it starts; this section called
+# the transport directly, so it hands the run back clean.
+set ::reviewcoach::batchCancelled 0
+set ::reviewprose::retryDelays {2000 8000}
 
 rename ::auto_comment::queryAsync {}
 puts "\nthe language the window shows"
