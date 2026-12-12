@@ -6,6 +6,9 @@
 #include "security.hpp"
 #include "uci_manager.hpp"
 
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 #include "game.h"
 #include "pgnparse.h"
 #include "scidbase.h"
@@ -14,6 +17,7 @@
 #include <fstream>
 #include <gtest/gtest.h>
 #include <httplib.h>
+#include <set>
 #include <thread>
 
 namespace fs = std::filesystem;
@@ -48,6 +52,75 @@ TEST(ConfigSecurity, RejectsPathTraversal) {
 	EXPECT_FALSE(scidweb::resolveWithinRoots("sub/../../etc/passwd", roots).has_value());
 
 	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
+}
+
+// A scan looks four levels of subfolders deep and skips hidden folders, so a
+// broad folder (home, Downloads) is not walked to the bottom.
+TEST(ConfigSecurity, ScanStopsAtDepthAndSkipsHiddenFolders) {
+	auto dir = makeTempDir("scan_depth");
+	const std::string pgn = "[Event \"T\"]\n\n1. e4 *\n";
+	fs::path four = dir / "a" / "b" / "c" / "d";
+	fs::create_directories(four / "e");
+	fs::create_directories(dir / ".hidden");
+	std::ofstream(dir / "top.pgn") << pgn;
+	std::ofstream(four / "deep.pgn") << pgn;
+	std::ofstream(four / "e" / "deeper.pgn") << pgn;
+	std::ofstream(dir / ".hidden" / "secret.pgn") << pgn;
+#if defined(_WIN32)
+	// Windows also hides a folder by its attribute, whatever its name.
+	fs::create_directories(dir / "Private");
+	std::ofstream(dir / "Private" / "private.pgn") << pgn;
+	::SetFileAttributesW((dir / "Private").c_str(), FILE_ATTRIBUTE_HIDDEN);
+#endif
+
+	std::set<std::string> names;
+	for (const auto& e : scidweb::scanDatabases({dir})) names.insert(e.name);
+	EXPECT_EQ(names, (std::set<std::string>{"top.pgn", "deep.pgn"}));
+	std::error_code cleanupEc;
+	fs::remove_all(dir, cleanupEc);
+}
+
+// Several database folders: every catalog ID opens the very file it was
+// listed for, when two folders hold the same name and when one folder sits
+// deeper inside another than the scan looks.
+TEST(ConfigSecurity, CatalogIdsOpenTheListedFileAcrossFolders) {
+	auto dir = makeTempDir("multi_root");
+	const std::string pgn = "[Event \"T\"]\n\n1. e4 *\n";
+	fs::path a = dir / "a";
+	fs::path b = dir / "b";
+	fs::path nested = a / "x" / "y" / "z" / "u" / "v";
+	fs::create_directories(b);
+	fs::create_directories(nested);
+	std::ofstream(a / "games.pgn") << pgn;
+	std::ofstream(b / "games.pgn") << pgn << pgn; // a different file, same name
+	std::ofstream(nested / "deep.pgn") << pgn;
+
+	auto catalog = scidweb::scanDatabases({a, b, nested});
+	std::set<std::string> ids;
+	for (const auto& e : catalog) {
+		ids.insert(e.id);
+		auto resolved = scidweb::resolveDatabase(e.id, {a, b, nested});
+		ASSERT_TRUE(resolved.has_value()) << e.id;
+		EXPECT_EQ(fs::path(resolved->fullPath), fs::path(e.fullPath)) << e.id;
+	}
+	EXPECT_EQ(ids, (std::set<std::string>{"games.pgn", "@1/games.pgn", "@2/deep.pgn"}));
+	// A folder whose own name starts with '@' is not read as a folder index.
+	fs::create_directories(a / "@archive");
+	std::ofstream(a / "@archive" / "old.pgn") << pgn;
+	for (const auto& e : scidweb::scanDatabases({a})) {
+		if (e.name != "old.pgn") continue;
+		EXPECT_EQ(e.id, "@0/@archive/old.pgn");
+		auto resolved = scidweb::resolveDatabase(e.id, {a});
+		ASSERT_TRUE(resolved.has_value());
+		EXPECT_EQ(fs::path(resolved->fullPath), fs::path(e.fullPath));
+	}
+	// A plain path the catalog did not list still opens from a later folder.
+	EXPECT_TRUE(scidweb::resolveDatabase("deep.pgn", {a, b, nested}).has_value());
+	EXPECT_FALSE(scidweb::resolveDatabase("@7/games.pgn", {a, b}).has_value());
+	EXPECT_FALSE(scidweb::resolveDatabase("@x/games.pgn", {a, b}).has_value());
+	EXPECT_FALSE(scidweb::resolveDatabase("@1/../a/games.pgn", {a, b}).has_value());
+	std::error_code cleanupEc;
 	fs::remove_all(dir, cleanupEc);
 }
 

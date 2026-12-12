@@ -49,7 +49,7 @@ npm run build
 
 ### From a package
 
-The Linux packages, the macOS app and the Windows installer on the [Releases](https://github.com/whelanh/scidCommunity/releases) page include `scid-web` and its web page, so nothing has to be built. Name the folder that holds your databases and open http://127.0.0.1:8780 in a browser:
+The Linux packages, the macOS app and the Windows installer on the [Releases](https://github.com/whelanh/scidCommunity/releases) page include `scid-web` and its web page, so nothing has to be built. In scidCommunity, **Windows ▸ Web Interface** starts it and opens the page (see `tcl/windows/webserver.tcl`). To run it on its own, name the folder that holds your databases and open http://127.0.0.1:8780 in a browser:
 
 ```bash
 scid-web ~/chess                                    # DEB or RPM
@@ -98,6 +98,7 @@ The web page, `scid.eco` and the bundled books are found next to the program, so
 | `--autoload <ids>` | *(none)* | Comma-separated relative catalog IDs to open at startup |
 | `--tree-cache <n>` | `1000` | `TreeCache` position slots per open database |
 | `--read-only` | *(off)* | Force all databases to open read-only (disable `/games/save`) |
+| `--stop-with-stdin` | *(off)* | Stop when standard input closes; scidCommunity starts scid-web on a pipe with it, so the server ends with the app |
 | `--auth-token <token>` | *(random)* | Session token required on `/api/v1/*` requests (also reads `SCID_WEB_TOKEN`) |
 | `--allowed-host <host>` | *(loopback)* | Additional allowed `Host` header (repeatable, for reverse proxies) |
 | `--allowed-origin <orig>` | *(same-origin)* | Additional allowed `Origin` header (repeatable, e.g. dev/proxy origin) |
