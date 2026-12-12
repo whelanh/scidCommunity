@@ -207,12 +207,13 @@ export function BoardPane({
 
   const topPlayer =
     orientation === "white"
-      ? { name: blackName, elo: blackElo, color: "●" }
-      : { name: whiteName, elo: whiteElo, color: "○" };
+      ? { name: blackName, elo: blackElo, color: "●", side: "black" as const }
+      : { name: whiteName, elo: whiteElo, color: "○", side: "white" as const };
   const bottomPlayer =
     orientation === "white"
-      ? { name: whiteName, elo: whiteElo, color: "○" }
-      : { name: blackName, elo: blackElo, color: "●" };
+      ? { name: whiteName, elo: whiteElo, color: "○", side: "white" as const }
+      : { name: blackName, elo: blackElo, color: "●", side: "black" as const };
+  const isWhiteTurn = posInfo.turnColor === "white";
 
   const whitePct = evalToWhitePct(evalCp, evalMate);
   const whiteAhead =
@@ -242,11 +243,22 @@ export function BoardPane({
             </span>
           )}
         </div>
-        {copiedMsg && <span className="badge">{copiedMsg}</span>}
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+          {copiedMsg && <span className="badge">{copiedMsg}</span>}
+          <span
+            className={`turn-pill ${posInfo.turnColor}`}
+            title={isWhiteTurn ? "White to move" : "Black to move"}
+          >
+            <span className="turn-swatch" aria-hidden="true" />
+            {isWhiteTurn ? "White to move" : "Black to move"}
+          </span>
+        </div>
       </div>
 
       <div className="board-pane-body">
-        <div className="player-strip">
+        <div
+          className={`player-strip ${posInfo.turnColor === topPlayer.side ? "active-turn" : ""}`}
+        >
           <span className="player-name">
             {topPlayer.color} {topPlayer.name}
           </span>
@@ -320,7 +332,9 @@ export function BoardPane({
         </div>
 
         <div className="board-footer">
-          <div className="player-strip">
+          <div
+            className={`player-strip ${posInfo.turnColor === bottomPlayer.side ? "active-turn" : ""}`}
+          >
             <span className="player-name">
               {bottomPlayer.color} {bottomPlayer.name}
             </span>

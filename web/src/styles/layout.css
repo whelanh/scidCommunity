@@ -485,6 +485,40 @@
   flex-shrink: 0;
 }
 
+.player-strip.active-turn {
+  border-color: var(--accent);
+}
+
+.turn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.turn-swatch {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.turn-pill.white .turn-swatch {
+  background: #f5f5f5;
+}
+
+.turn-pill.black .turn-swatch {
+  background: #1b1d21;
+}
+
 .player-name {
   font-weight: 600;
   overflow: hidden;
