@@ -119,6 +119,16 @@ For the most recent developments, see the **[Releases](https://github.com/whelan
 
 **Ubuntu/Kubuntu Users**  If you try and install the .deb pacakage from **Releases** using the Kubuntu App Center (Discover) or Ubuntu App Center, recent Ubuntu/Kubuntu versions frequently intercepts local .deb files, searches its store, and installs the sandboxed Snap version instead.  The Snap version is sandboxed with limited permissions.  scidCommunity's file chooser in the Snap version, for example, can't see your home directory unless you run `sudo snap connect scidcommunity:home` in a terminal. To open files on a USB drive or another partition mounted under `/media`, `/run/media` or `/mnt`, also run `sudo snap connect scidcommunity:removable-media`. To actually install the .deb file from **Releases**, open a terminal and run `sudo snap remove scidcommunity --purge` (if you used the App Center before) and then run `sudo apt install ./scidcommunity-5.1.3.97-Linux.deb` (using the correct version number) from the directory where you downloaded the .deb file (most likely `~/Downloads`). 
 
+### 🌐 Web interface (optional)
+scidCommunity also has a browser interface, `scid-web`, contributed by Tony Acero: a game list, opening tree, books, engine analysis and game editing, served from your own computer. Releases after 5.1.4.88 include it in the deb, rpm and AppImage. Name the folder that holds your databases, then open http://127.0.0.1:8780:
+
+```bash
+scid-web ~/chess                                          # deb or rpm
+./scidCommunity-<version>-x86_64.AppImage --web ~/chess   # AppImage
+```
+
+It runs on Linux and macOS; see [web_server/README.md](web_server/README.md) for the options and for building it from source.
+
 ## Building from Source
 
 ### macOS

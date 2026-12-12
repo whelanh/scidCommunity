@@ -34,6 +34,11 @@ if(NOT TARGET httplib::httplib OR NOT TARGET nlohmann_json::nlohmann_json)
     )
     set(HTTPLIB_INSTALL OFF CACHE BOOL "" FORCE)
     set(HTTPLIB_TEST OFF CACHE BOOL "" FORCE)
+    # scid-web serves plain HTTP on localhost: keep OpenSSL and Brotli (and
+    # what they pull in) out of the binary, so the packages that ship it gain
+    # no hidden runtime dependencies. zlib stays, for gzip responses.
+    set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+    set(HTTPLIB_USE_BROTLI_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(httplib)
   endif()
 
@@ -114,6 +119,18 @@ target_link_libraries(scid-web PRIVATE scid_web_lib)
 set_target_properties(scid-web PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
 install(TARGETS scid-web DESTINATION bin)
+
+# The React bundle (built with `npm ci && npm run build` in web/) goes to
+# share/scid/web, where scid-web looks for it when --static-dir is left out.
+# scid.eco and books/ are installed by the top-level CMakeLists.txt.
+set(SCID_WEB_DIST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../web/dist" CACHE PATH
+    "Built web frontend to install with scid-web")
+if(NOT EXISTS "${SCID_WEB_DIST_DIR}/index.html")
+  message(WARNING "scid-web: no built frontend at ${SCID_WEB_DIST_DIR}; "
+                  "run `npm ci && npm run build` in web/ before installing, "
+                  "or the installed scid-web will serve no web page.")
+endif()
+install(DIRECTORY "${SCID_WEB_DIST_DIR}/" DESTINATION share/scid/web OPTIONAL)
 
 if(GTEST)
   add_executable(scid_web_tests tests/test_web_backend.cpp)

@@ -47,6 +47,19 @@ npm run build
 
 ## Running `scid-web`
 
+### From a package
+
+The Linux packages on the [Releases](https://github.com/whelanh/scidCommunity/releases) page include `scid-web` and its web page, so nothing has to be built. Name the folder that holds your databases and open http://127.0.0.1:8780 in a browser:
+
+```bash
+scid-web ~/chess                                    # DEB or RPM
+./scidCommunity-<version>-x86_64.AppImage --web ~/chess   # AppImage
+```
+
+The web page, `scid.eco` and the bundled books are found next to the program, so their options are only needed to use others. A source build finds them the same way when its build directory is inside the source tree (as `build-web/` is below).
+
+### From a source build
+
 ```bash
 ./build-web/scid-web \
   --host 127.0.0.1 \
@@ -65,11 +78,11 @@ npm run build
 |---|---|---|
 | `--host <addr>` | `127.0.0.1` | Bind address (keep loopback behind a reverse proxy / Tailscale Serve) |
 | `--port <port>` | `8780` | HTTP listen port |
-| `--db-dir <dir>` | `.` | Root directory scanned for `.si5`, `.si4`, and `.pgn` databases (repeatable) |
-| `--book-dir <dir>` | *(none)* | Root directory scanned for Polyglot `.bin` books (repeatable) |
-| `--eco-file <path>` | *(none)* | Path to `scid.eco` for ECO code & opening name classification |
+| `--db-dir <dir>` | *(none)* | Root directory scanned for `.si5`, `.si4`, and `.pgn` databases (repeatable; a folder named without the flag counts too) |
+| `--book-dir <dir>` | bundled `books/` | Root directory scanned for Polyglot `.bin` books (repeatable) |
+| `--eco-file <path>` | bundled `scid.eco` | Path to `scid.eco` for ECO code & opening name classification |
 | `--engines-config <path>` | *(none)* | JSON file declaring available UCI engines (see below) |
-| `--static-dir <dir>` | *(none)* | Directory containing the built `web/dist/` static assets |
+| `--static-dir <dir>` | bundled page | Directory containing the built `web/dist/` static assets |
 | `--autoload <ids>` | *(none)* | Comma-separated relative catalog IDs to open at startup |
 | `--tree-cache <n>` | `1000` | `TreeCache` position slots per open database |
 | `--read-only` | *(off)* | Force all databases to open read-only (disable `/games/save`) |

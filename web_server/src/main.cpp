@@ -18,6 +18,11 @@
 #include <sstream>
 #include <thread>
 #include <unistd.h>
+#include <vector>
+
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
 
 namespace {
 
@@ -65,7 +70,10 @@ void splitCsv(const std::string& s, std::vector<std::string>& out) {
 }
 
 void printUsage(const char* prog) {
-	std::cout << "Usage: " << prog << " [options]\n"
+	std::cout << "Usage: " << prog << " [options] [database-folder ...]\n"
+	          << "  Folders named without --db-dir are database folders too.\n"
+	          << "  The web page, scid.eco and the books are found next to the\n"
+	          << "  program when their options are left out.\n"
 	          << "  --host <addr>           Bind address (default 127.0.0.1)\n"
 	          << "  --port <port>           Listen port (default 8780)\n"
 	          << "  --db-dir <dir>          Allowed database root directory (repeatable)\n"
@@ -80,6 +88,66 @@ void printUsage(const char* prog) {
 	          << "  --allowed-host <host>   Additional allowed Host header (repeatable, e.g. reverse proxy host)\n"
 	          << "  --allowed-origin <orig> Additional allowed Origin header (repeatable, e.g. https://host:8780)\n"
 	          << "  --help                  Show this help\n";
+}
+
+// Folder of the running scid-web binary, or empty if it cannot be found.
+std::filesystem::path executableDir() {
+	namespace fs = std::filesystem;
+	std::error_code ec;
+#if defined(__APPLE__)
+	uint32_t size = 0;
+	_NSGetExecutablePath(nullptr, &size);
+	std::string buf(size, '\0');
+	if (_NSGetExecutablePath(buf.data(), &size) == 0) {
+		fs::path p = fs::canonical(buf.c_str(), ec);
+		if (!ec) return p.parent_path();
+	}
+#else
+	fs::path p = fs::read_symlink("/proc/self/exe", ec);
+	if (!ec) return p.parent_path();
+#endif
+	return {};
+}
+
+// A folder that may hold Scid's shared files, and where the built web page
+// sits inside it.
+struct ShareDir {
+	std::filesystem::path root;
+	std::filesystem::path web;
+};
+
+// Most likely first: an installed tree (<prefix>/bin/scid-web beside
+// <prefix>/share/scid, as in the packages), then the source tree of a build
+// directory made inside it (build-web/scid-web). In a source tree the page is
+// web/dist: web/ itself holds Vite's source index.html, which serves nothing.
+std::vector<ShareDir> shareDirCandidates() {
+	std::vector<ShareDir> out;
+	const auto exeDir = executableDir();
+	if (!exeDir.empty()) {
+		const auto share = exeDir.parent_path() / "share" / "scid";
+		out.push_back({share, share / "web"});
+		const auto source = exeDir.parent_path();
+		out.push_back({source, source / "web" / "dist"});
+	}
+	return out;
+}
+
+// Fills the paths not given on the command line from the share folder, so
+// that `scid-web ~/chess` is enough once the program is installed.
+void applyDefaultPaths(scidweb::ServerConfig& cfg) {
+	namespace fs = std::filesystem;
+	std::error_code ec;
+	for (const auto& [share, web] : shareDirCandidates()) {
+		if (cfg.staticDir.empty() && fs::is_regular_file(web / "index.html", ec)) {
+			cfg.staticDir = web;
+		}
+		if (cfg.ecoFile.empty() && fs::is_regular_file(share / "scid.eco", ec)) {
+			cfg.ecoFile = share / "scid.eco";
+		}
+		if (cfg.bookDirs.empty() && fs::is_directory(share / "books", ec)) {
+			cfg.bookDirs.push_back(share / "books");
+		}
+	}
 }
 
 std::string readFileString(const std::filesystem::path& p) {
@@ -147,10 +215,26 @@ int main(int argc, char* argv[]) {
 		} else if (arg == "--help" || arg == "-h") {
 			printUsage(argv[0]);
 			return 0;
+		} else if (!arg.empty() && arg[0] != '-') {
+			cfg.dbDirs.emplace_back(arg);
 		} else {
 			std::cerr << "Unknown option: " << arg << "\n";
 			printUsage(argv[0]);
 			return 2;
+		}
+	}
+
+	applyDefaultPaths(cfg);
+	if (cfg.dbDirs.empty()) {
+		std::cerr << "[scid-web] no database folder given: pass one, e.g. "
+		          << argv[0] << " ~/chess\n";
+	}
+	{
+		std::error_code ec;
+		if (!std::filesystem::is_regular_file(cfg.staticDir / "index.html", ec)) {
+			std::cerr << "[scid-web] web page not found"
+			          << (cfg.staticDir.empty() ? "" : " in " + cfg.staticDir.string())
+			          << ": pass --static-dir <web/dist>\n";
 		}
 	}
 

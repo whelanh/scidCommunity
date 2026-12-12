@@ -1,0 +1,17 @@
+# CodeRabbit settings for this repository.
+#
+# inheritance: keep every organization setting (review profile and the rest)
+# and only add to it here. Without it this file would replace them all.
+inheritance: true
+
+reviews:
+  # Added to the organization's path filters, which reviewed only some folders
+  # and skipped the web interface, the release workflows and the READMEs
+  # (PRs #660 and #663). CodeRabbit's own default exclusions still apply, so
+  # web/dist/ and package-lock.json stay unreviewed.
+  path_filters:
+    - "web/**"
+    - "web_server/**"
+    - ".github/**"
+    - "**/*.md"
+    - "**/CMakeLists.txt"
