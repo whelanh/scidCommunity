@@ -1,0 +1,1787 @@
+{
+  "version": 1,
+  "pages": {
+    "Contents": [
+      {
+        "english": "c955f1254f427b841203b4c0cc7a5144df77a90f",
+        "translation": "772f68dc82222ec01a4fe9ce129762d5f398014b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c026e2dbc0e5667fa28dc35517b114caa405d698",
+        "translation": "37cd677560042b167da5ee03eacbd48ec1094c6c",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "23508825653b6522a494df634a7bedfb466e7997",
+        "translation": "363a5e7ebe93f2cc192230035b8c1c9b79388ad6",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a41a0fcb2cd2c676e56b78bd4751b92e68295a59",
+        "translation": "89d6ac492ba91780a53f9b4f4a4a0765cbdaf43d",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cd265a8bdfcdbbd68647c94c4d7f72f55931241b",
+        "translation": "6025398fcb74f237f84741a5526f7797cdcae3da",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2754b5a84a2840638a0d0875815636dbc05199f8",
+        "translation": "44cd030182e92ed128c5d8b4b51392a7a8d3ba06",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "1e025ff3e72d48f0422191493a0bba5a35662871",
+        "translation": "f8e91ba5090050d1dfd8c74d3a13d1ca78309fe9",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "79e5ef3ee7cc820392c71dfe5e59a0246fa647b5",
+        "translation": "1b5dc031c754e6b4217546a06e79a80ba3516b1a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "36861f4f99c846f42578333e69f2eb424d2d12c4",
+        "translation": "154631dbcac0e8b4d02fdcf2b4c584376126774d",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e8d1b5e04feb19f5f789a1fbc213b8dbefff0563",
+        "translation": "e8d1b5e04feb19f5f789a1fbc213b8dbefff0563",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "110544ebcf0cbb82b318c5052bfff9ee8b4fb134",
+        "translation": "deb8d665350d68a0c3f3264f354b4b8534017352",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d2933a504048ee1500832c7aed66df7b03676e13",
+        "translation": "08c57e4bdd71f517ca3cf1dfa4f2c39f1a3910c2",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "67cbb5feac46cf8776366e8b644619d4d24456da",
+        "translation": "3669ae7456e647bb4e63aae8760c6580811d8a04",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ff1e064b56a06e51a8edc2d92135e361101b01d9",
+        "translation": "f414f80b3eaaf3f9f0cbb9036ac5b2b12eacebeb",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "88d5afe3520f19079aae946e6860e14f33a28d97",
+        "translation": "ecaf9b9d7471fdc7f85af40e858fab7b16120daa",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "22831f6495f3da7d624999a80fbedf4d6d26e26d",
+        "translation": "e0db5248af272e492f18e5a22458b79b6eae6724",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2ca133adfd85b80b86527814798751da97847a5b",
+        "translation": "a52771523b0729110f3202fe303ace1751049e41",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "7701742f978709de33ee0dc7ca96ba6c7ea153d8",
+        "translation": "8feeaef3c411a1241e4f41962f28c8bf48bde753",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f5720fc1acb9a5577d7aa71b33eae192cb8c8750",
+        "translation": "5e6e0b4ed7e5ff13001999cbf24daab3f988922a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4652897da090daf8e33c705e3fafde671bea64d3",
+        "translation": "3d6534ae9220edaa35937a0c7c35cc4aa0be50cd",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d2a59542b2ceba7b00bced180f570615efceceaf",
+        "translation": "d8876281d8ae3bddb4ce95fd3d8aa4c6e4073fcb",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "6584b600632f2fe1bb94e4367259466cabd18a00",
+        "translation": "887352dfb8638c61e973fffe72ef02db5632c347",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cb965a54c97bd6883f9fad0e571589a31c7ad0ed",
+        "translation": "996c4165fd24544e4eab4ee4fa8f7230c6facde7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "99783c9ccef48da1d7b47f111c3efe6bce089f99",
+        "translation": "3e8b8af6304a3f1beb6249e267a4e9fa028eb7b5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "3322a795c098886babe07f5c6297e4cea895eb9d",
+        "translation": "c7f2e5a9e21a981ddaea3b28ca99af812b592dd5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ab7fc89bb25c31e34efd46b3d53d92bdb3db7b3e",
+        "translation": "f276deb20a757b987bb2e549162aab6014a467c6",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "1751447aa21c8a3281cb905be23a561f0fe0edf0",
+        "translation": "499da9b913e820066750206be0aefd10e0c9f1d1",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e589c7e824c090d399f2ce560c087e6b7a57cb2b",
+        "translation": "755931d593e9869c2fc5f194d82d931de5df3a4a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "68d6b1a67aa62eb824b24a64635e27e1690e4f48",
+        "translation": "e2e30b9d86561d828311f3e9d01053f123b38eaa",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "28126b62e03e9cd2d9b77b85e86696eef3ec2f28",
+        "translation": "17c59abfb551f013404b12ada18a9b6ae1d38baa",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cff12f830d7d916ae52e0ffeecae55cdb10af1a6",
+        "translation": "37c346d8bf2e3a4bbefd6562e8136620043a91fe",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e74fae66f1f45fe5736a387257e0905514641fc8",
+        "translation": "67c7ee0b58dac46690f227cd3c4634878433782a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ee7976d3c87d84b2cfb58dc54d3e09f7770cf0f6",
+        "translation": "5d9b873057129eb2bde192429fad1d23a9a0e20c",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "be7415e15f79607de36def0377eed7ef6c0c78cb",
+        "translation": "a11dd528149e96a41f3aa2ffd9dd38da0411c9b3",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "858a4b1f2a46d2d5c42603a5ea79b7df6208a8e1",
+        "translation": "43bbba6376e7de93160bbe1bc129d47006044b9e",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "44983c506d09d15fdd9475fdb1e7c8c4f8db9fa7",
+        "translation": "3bf61fd423976bf07ec3624da8f0ba9e051b66cf",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "77fb67cfa216cd4a866d3a8656f09f1285d22cb4",
+        "translation": "59cf742243a8f6d35bf3a74b027f68c5cd95a64a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "3ddec1682096e4f3d436a6821ddbebb06f6530d0",
+        "translation": "d840c5b1bfdb4e3e20be29b9fbe04f7f5bbc80b4",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "094e32f132e33ce98202e20b1ad7360918a8dd28",
+        "translation": "3dd52bd27ff740cc69da40435289efc88f3d76bb",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2c7aaaa6300afc1d808f8bdb44677afc548c9c83",
+        "translation": "e263b73d1bd1d85471c61f56257a2161b753bf74",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "de0e1a733a0b6e524475c3f75505f7bf2181ca8c",
+        "translation": "fb653ec4f8aaa6043cadd95ceef50a39fcaa72dd",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e88b34f9fa3735c518793ea8557b8557efd34ce2",
+        "translation": "4580f755de89825b79a53010578c8d31d87f4a63",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d1a3c2b7a122c32dff58d19f9b835a674dcccee8",
+        "translation": "42befb3613136d61b7f0f11fef0664ef2a73a294",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c97ca9691a247d6a4385808dc2eb184afb3e359b",
+        "translation": "b9618cd4f5496e1764ab892130438891ce8e1da7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "b20d8bbaf063d8d7d9be7eab10bdeb4e8063beab",
+        "translation": "cdd79134eecc2ab3a82f91adf0abca2b0b7dc0b1",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "10262fc6a8ec83100c05c2cd699aa41629c96e5a",
+        "translation": "65779626d746679fa7ccbdec745559c09607ba86",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ce58a7d60d1b5dca2c5c9b78333e8a477b4cb27d",
+        "translation": "d2251242c405764bf5890fd1699ff1aa1ecf6389",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "bb78fc1a6e04c508728331b26e324702c6530788",
+        "translation": "f69145874ef82f52f810f9eacde4fa71f57ec224",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ae2c6fad5d3661347a70f81e775c6584daacbd77",
+        "translation": "cc90d9b5c5c62b5e48753bf62d87ecc24ecce219",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      }
+    ],
+    "Index": [
+      {
+        "english": "8c410553cbb431c9e714cc3c7877e093d2bd4a13",
+        "translation": "140e7d0a437c860e66415fd5e8f4d1b2685f0d64",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "bb78fc1a6e04c508728331b26e324702c6530788",
+        "translation": "ff531edded5dd2f4f3d060e58abf538a4ca5e397",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "283fdd51edb3b606ad5cba343b5b3cac1cec14fe",
+        "translation": "a16f15853f754aed2182f989d0fabbefd02ae12c",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "8f49623a0cda6d5998f0f1acdde2af7b719c9f5c",
+        "translation": "f1e6d0b4fa1f834241780daf4b85a28e035e245a",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "8005451165aa4a78d494f0b85b53fa91058f45eb",
+        "translation": "fa5a9be6adc6233c5545007a9919ea26d31c42c6",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "71258a2d3a26d956b93ed3256101ed8444892bde",
+        "translation": "bb6857ae647edc85b4ff608b45babf71c5a31e90",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "2960ca8818d6f7e448b21216474839e83f10b8b0",
+        "translation": "3f7b71bdfb672ca266108fa96ff555ddf7602688",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "fcb0ccc4cfba10dae99601716477cb4bc97ad815",
+        "translation": "73450defca7993a4aa628b89292cb7a0ad13af04",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "c150069f20e4be0c0e9765a2e8288b4d8bd2f688",
+        "translation": "10ec860bd3405bcfebcf0e722b1b76ab5fea8d95",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "f722cfd5164ebe153af83e7df0ebbeac6fa463bd",
+        "translation": "9dd67f82ff04dcfcc30339cdb583db4ed3e0314c",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "5465c101b5a32a2214471ed4c76830dbdf5e31d2",
+        "translation": "cf85e73c4d7f08b3975b34e831a11e81ebd4ad84",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "ba277349d5ae8354ca87c31067ba9315acd96c16",
+        "translation": "9098a0713285a70b0d7861be5520d740c4d6fce3",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "8f67c69e53cee0bdf30605596c815dc8bc3f0196",
+        "translation": "9e6e51a208e4dcd9713a045a70ba63c4e48832f8",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "3af9b4f2c21128cb7b8f6935c3a33b9f7b7d02cb",
+        "translation": "9cf86a0335d3d28dbe759ca4bc1055b7800c53a9",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "b76417caadabc7c2e10e86322328907896379f47",
+        "translation": "b5f22abf9f23b3fb24ba81b5301634cc80b1467f",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "95c51d521e5959430da46588ff26b44a3f1c4764",
+        "translation": "ef42223d4287b88ad60461f929f189148b4b0390",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "1c8a27477451475e482c8130a71ed67f76f6e46f",
+        "translation": "ba0bb7dc21d9ddaf6fd868859ca0a29bee7fc79e",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "5f44215a9b54721d71eadb43862b12057a48cd91",
+        "translation": "1937e7b95725028097c7d133609fd1c96a486875",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "88f136f396145df0c87f6016f384c9e62af77317",
+        "translation": "5638fbfa8766e1faeb70a637937c27203f4a6ee3",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "c47129d8166e3cc8363a08759ba0206791ca73d4",
+        "translation": "66f2f365d5af135d73f284d9982257b7e1823567",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "19208b5178bfeba952f266b0bf6beac8202261a0",
+        "translation": "241ed3d9c31ef6744d01429f0308815230ff105d",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "6bc45e41678b6c00fb9aa0f911fa06e3fe4f2912",
+        "translation": "4d2be37166ee60082a738e113753c5fd035a1f09",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "ed3e4800b219089e79175f12e6505a41273e92dd",
+        "translation": "5dece84136569df7eb6313827cc66590d48b81a8",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "ad4cf0aad27b30f1a08b640780d27cad46cb43ea",
+        "translation": "66923f2c59a264a4bbfd16c53d331ea754c5edd8",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d1597ac0e004dc7babb4ec0d4889a848e7d4c8e0",
+        "translation": "5748da817a0d5ec460e4b9e150355dd666de76f0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d833c9ecd584f4f0a6bfff052368654a60e03cc7",
+        "translation": "d833c9ecd584f4f0a6bfff052368654a60e03cc7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "69a42f978c89fe8b4d7ae53d5d178625e558df67",
+        "translation": "cc832f6bddc327097312e5381f7074b5286214d5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cfcb7fadcf879a7299dd10e306edf15aee5840c0",
+        "translation": "9daa3c7054b7d3ef09656f885e985790a38cdaf4",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d94f1cc9f4b66625fcc62a671e370a2acd65144c",
+        "translation": "484042ecfc3bb1aaa144774cc8ba723e26c3ac70",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "741cd3b2bae9955701f7c1d68b0a7b0f8cb6b0a9",
+        "translation": "0ca46750019607affe3d662c4eb9d257bbdc8dca",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2f9d0ea2fbc647580e3753330c480af74c9edf6f",
+        "translation": "2a2fa190b9e3f7db77fd2a8469e00a8f8254dd31",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "1aebfe4d1bb4a1cb8186cf58e09bd010c00b36ad",
+        "translation": "1aebfe4d1bb4a1cb8186cf58e09bd010c00b36ad",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e49c584a5dac21da2865c86b521a4105f106c169",
+        "translation": "2afdd6cf21c4bea3eaf013eaa583ee65775337db",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a007ab89f65d2f746b37daa845752e90fd8a08ea",
+        "translation": "0210d6aab01f70b0eb1341fca661d7c20d3a8595",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ca2c70e7624eda0766c2b258fa6a647ceeac715f",
+        "translation": "eb29023bb19085ce3120a4d1c716e21a084943e5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "97d92735abf819591c391fde4fcfd049703cbef1",
+        "translation": "e0fb0405ace88be6f8ee14bd6c4a6bb98d1248df",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "9d416795afabf15411db374842963b37b3fa82d7",
+        "translation": "5f8d6a47030e1a5eb4b827f96b7adb56cbe348a1",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "728fd68708a8623743ff1903faa6b7fc0a177803",
+        "translation": "5a2dc417008818da40e13912496ea70d09a58bf6",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4f606675c8cdbb27070c48aebc8b12580cb9fe72",
+        "translation": "4f606675c8cdbb27070c48aebc8b12580cb9fe72",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2d46658258e566ce488f884f760832ca231f4cc6",
+        "translation": "2d46658258e566ce488f884f760832ca231f4cc6",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ccdf7ed7de4255bf85a5dad370835e3b59c70160",
+        "translation": "f9b53fba9caac0017befea62f3898de8039083c4",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "3f476100d98f55d528bc5f6d752eccc91c527d19",
+        "translation": "ed0f97ed089b97c1f51c2a1d4e2a53b6cd5c1bb0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "da88ebb35957568fa5f4790d34e542a32512366f",
+        "translation": "03c5179609e6821ea18337f85ad7dc9f49ab7d9a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f4f553908e2183ff16e844e4e219cea798e45e3c",
+        "translation": "73109fe6386a2714e7c6d1446a08f9b7c782ea9a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c80134db4e8525a694a4587fe678412c9cb9200d",
+        "translation": "c80134db4e8525a694a4587fe678412c9cb9200d",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "44983c506d09d15fdd9475fdb1e7c8c4f8db9fa7",
+        "translation": "3bf61fd423976bf07ec3624da8f0ba9e051b66cf",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "1b4bcade1d99997ae58ae440e6350bb613d667b5",
+        "translation": "5c46644ac53713f824477048d160e0eed403c413",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f918768f2569d92c5e005c0d36b249d55d3ce040",
+        "translation": "b810fd014255e2bee3c2de1380c20a5c0d1addad",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "7d436212c28247955dcf2cc6ff5556c41a12c9ed",
+        "translation": "7ae08147b30e7330e74d74fa4c4314628c71e3e8",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "84f42c4a9d75f9659830329d2eba9ee3d4a88264",
+        "translation": "9d9e5161230091c8c2bbc1526d7096e9ec2e1e03",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "440bc53cbfdda191e8bfa64146cfbaa3c0b399f2",
+        "translation": "c1fc0c28d9fb3a65584b4f11d4b8e3e87f483335",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "721dc9555c70980887d1a4da36b8adbd5ac122e3",
+        "translation": "362e4c3ec5f5556c1510f82d1406337d8a8ed585",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "5c719211cc8db44c901214d2a3ce16a75f4ba603",
+        "translation": "5c719211cc8db44c901214d2a3ce16a75f4ba603",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a7750750d11b39de2f3b804468e4ce9397993035",
+        "translation": "fcebf32dbad10b7af36a20de59765cb9752dc1aa",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "953675739d7b2c1e56db475da2213951acc46582",
+        "translation": "30d49da57fa96a5412988f89c784ebb5c593012b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "66f311ec255b7b0c33d00bdab3e6d608b3c09411",
+        "translation": "5292e240c67f938c68e784a7135b4dca03facce2",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "0cc770b9c4f76380386a5e3ff65a515e5bbf04ad",
+        "translation": "7137981900107f7656f6bd2562bcd0e117437d8a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d72406209c339f75aa0afc40d036497f675ddc03",
+        "translation": "3c7e547f24d5f8bd110e0bb64170a09070aeb619",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "608583711bf6c401ec30265d3bfe1212e76ac4fb",
+        "translation": "becd63a77dc2d359ce773b463ad0166f7a72af3a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "060e42a8d28da32cd1e930fbb7d9b51fe6615224",
+        "translation": "7ff4d752b1a279d10ddd706b106aecec7349d946",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "91830153c89c0e8f8f0797550c19acfe35c25729",
+        "translation": "52973dce0573e50dda12431a29582bdfe0e71ee0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e3e6291353ad201b7ebd31bf7b254888dfeaa006",
+        "translation": "e3e6291353ad201b7ebd31bf7b254888dfeaa006",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "aa5cbf68ddeb6f74b29411517a9094092b417ceb",
+        "translation": "f47304bc31f7fce39f96700b24b13469eab322a9",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "67fb55bbcf414f5224be08c6ed7f07db2d0017e7",
+        "translation": "788d7fd6a7ea0174464d9cda7624fa09a67ba929",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "3d42e431bad50ae3f3068256ed41f89432d58949",
+        "translation": "2564019a9480b679d41684856363d9b82f7164b3",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a9788afd7044794fb380e094e6bfa0ddd9aac3bb",
+        "translation": "bbd2e751ab4b0802021e7a17970fc208773f01fd",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "9833cfb6f8ab104918c99a7474b81937a9217e00",
+        "translation": "62eadcb7845a3959df271a1e4166d8f42941b634",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "baa6a5fdcb80b7ccac2176e2a6c18dda04288366",
+        "translation": "442f15b9d0f408f5f5e6c1853eb35f296b566317",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e234f2c03861cb02c733e6ed817dece2b7344ecf",
+        "translation": "5844d033fb10c903eef54903a4f4963d44f4b8c7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "05e1b9999f85f44f4b9cf2d80cbddb559ca2174b",
+        "translation": "4ea0f94bae53f01bc689f5f7d8a4a256d89a2157",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "7405706af95df69e0907db9780f63999d1517b7c",
+        "translation": "168b28d5e3b26cf098b004350bdf05de571379ad",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "438c3bc2880fcaccc174bdba234aee07437c5bdf",
+        "translation": "438c3bc2880fcaccc174bdba234aee07437c5bdf",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "0323d461c36084c242d6e1a04089ca4f30b61dcd",
+        "translation": "7e17a032c85bad0bee298cae2cd8b8f72dcfd37a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "6206b6bc574bd42f3fb3fb521c1fd7491bd82c66",
+        "translation": "348d420cbea29e33be3b45cca3c0bc9a6da2974e",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e75469e91dfd60bc5a518c4021ffa34739ef1428",
+        "translation": "82a2e404ccc03cc59e64f28c69a2fad8d59ee1af",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c150069f20e4be0c0e9765a2e8288b4d8bd2f688",
+        "translation": "4d2be37166ee60082a738e113753c5fd035a1f09",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "5ee11bc35a0093c0e9eee1393fa608bdbbbf22ee",
+        "translation": "ca4334317f09c4714616382738101617c1cb8d75",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "03fdb5c7185a7572c43a8a092189a5886c1e0fd0",
+        "translation": "5e26769206f4c51becdda603c9711fdb731ca06c",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "53af52534060b45fe3ec119282a67364b5ce8fe8",
+        "translation": "dfb8c16ac0b74b63a40dd87a6b47b5cd7414aaec",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cbac22cd021cefdf1d022a4eb15063d715ee56b2",
+        "translation": "2a0c4801b355ca40a0d3d49465cfa3cdd70a61b5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "90c2e6f85545d53451c5eedfff24e986c2b134dd",
+        "translation": "d718390b5a58dd24fc428dea123b79a8a2c8eba5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f949a6bd8939aa85fd127ab0cd8b81f778bdcde3",
+        "translation": "a17ad61ad231821766bd6ea210bac7bb08f7e9df",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "30acda6714fc5a69d17283e66e967168be829eb0",
+        "translation": "c37dab69a1425b8f9e4b2e9237ef3abeae292541",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "375d8236bd39ab3250408591611fabbfb1ed6ffa",
+        "translation": "8f934d4aeb56afc2c3fed67a4a487506dcd3e306",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "fbce745f5f858dad25fe05c5ce298fbac4b76c03",
+        "translation": "60b5bbe5fa5dbe386e21512f3d83c5bf291b7ae0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "dfecb305019445b6ba9632e33ceca7f811626509",
+        "translation": "dfecb305019445b6ba9632e33ceca7f811626509",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "daf168f9e8e3b3df64e8d2ed579fe0483a008ed5",
+        "translation": "1658414a7be319ae65735778013bb89ffbc7cc3b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "5dcfc9a85198d582f660164fc229879e4ba98f29",
+        "translation": "395a1856846c72888a0adb98cd33ef011ca7d7c3",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "b8a6eb4df290779316bd698f2a57cbd4bece3237",
+        "translation": "beac824b440cd366e57281a57afb67aa4294a1c0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "fa921b3f9e577009a4eaa6e58a4bc58d9e2e9bb8",
+        "translation": "72a6b2b7a3075c0e2bd9a769f0bc55b0aab32a2c",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "730a299fe756f77cf924d3c0ee745c6e836f6f6f",
+        "translation": "1e81bb4eefd969f1eeb51c75f72fa5aa78f166ca",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4258e2283f04a62647c3539ae8165dbc65a3a6a0",
+        "translation": "a7358d38a0987888cbab926a54c2d3b0600acaef",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a4d52cae2ba330e0c9a39d9a05b4b6b99a66ea92",
+        "translation": "8003c5ef4ea1d429ed5d7a6397278a3b81373bc6",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a807a0eccdaf8193f4856d845056788c4979fa4a",
+        "translation": "aa174cd0bce1a0fcb8a723ddd371a3cb94de0874",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "5ca3dda3b3af7f16017cd148d4283af223439196",
+        "translation": "5ca3dda3b3af7f16017cd148d4283af223439196",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "67e42aa34c921646e082e7168a5aadf22dc79cb9",
+        "translation": "9a4a4b27d971406fc350a00a38d0b87051f9431c",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d331b928f9f30678f30881661ce74516b13bcb01",
+        "translation": "fc273bb25d1b9294f8bebb9ad6e67728c430e68f",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c93d6fca73252e12c7177e0eff0e779119eecec1",
+        "translation": "b67703d399b2502d14378245c81862a0b563e8df",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8e5cd52bd0b95ae10606e467c11fb375443b112b",
+        "translation": "a3178d59d0713f91479ab705333a830e7dbbce0b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c0ad50b4f36fee9ab3c521f99a9168f466a4400b",
+        "translation": "c0ad50b4f36fee9ab3c521f99a9168f466a4400b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "3d9cf5101142ae69c3622daf2d4d034eb9fd11bf",
+        "translation": "d70ceaf7168444c0c1356ed0a93c5ee41bedb314",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4fcee5e18ee1802dd6059252d3e8e2b986f61147",
+        "translation": "fec47ba8e809cae90fa58bff0dd63892d53abeb7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8381ff2a8b97d008b145058f695b082690b2e7e0",
+        "translation": "8381ff2a8b97d008b145058f695b082690b2e7e0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8384ead972e909d05c2c23eda97f69211e5efd01",
+        "translation": "05f74937edfaf55325ec25640f58d0f60a364d81",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "880ce228730af76d4a01c845af4c64ff7c4e91df",
+        "translation": "15833ba7eac256a467de6abf8dff9da16f838b9f",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "24a006e93d3de8cd7681fe21feacb52a9b69364c",
+        "translation": "258789a2f220ea4f10310e5590f61f89efe39e26",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "b8f98d9007827afc102bfa83c0256ea5413080c1",
+        "translation": "4b7d124134480e84ee4ea2eac0f78f33bd725668",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "daa28d0c11c981781b6e2085611b97745efb6b36",
+        "translation": "daa28d0c11c981781b6e2085611b97745efb6b36",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f7cd080b5e925ceb822fe1af1ea5c620afd6724e",
+        "translation": "a1cb7503b2f0df41547767ab8898f09d8e26efd5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "322397e95140b4f572ffd30e633e07c0805e29ce",
+        "translation": "322397e95140b4f572ffd30e633e07c0805e29ce",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "242d2e80066ff4dd9100daf504dfb82c04b53481",
+        "translation": "b1510eadcb775db04926e188cd65d4363aeeae75",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "80831cc056c4a16897c82e0518dbc37903d2fd59",
+        "translation": "f03dcb53199867c35586645efb27a05c4000f103",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "dad64a0371e537e5f9dcf3a7cdd8ac321bfcb7ee",
+        "translation": "d32afd012d0febfc95895e9a1f89d05cae7b174b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "aeaf803557608be2efc52c6554d3ffbca0751436",
+        "translation": "edc181fe1d2db74cc72dc0e2480f00db7baf2e63",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8093bc969d14a6ca55c653fddb3b150d17d0d5a0",
+        "translation": "8093bc969d14a6ca55c653fddb3b150d17d0d5a0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a5f92d4680809d4997d1e1bb8c29b836404e74b0",
+        "translation": "e515bb3566af1d18a659ff07af5979943cbf9126",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "48c35200a956612eb6d1cfcf251fa3d4f4e7b0e7",
+        "translation": "a49de602ebc6d63508a1e5bdb03acef6ce33ba68",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e1e69caa48fc5045acd2211d80e233d47b95c947",
+        "translation": "2f1b16de3ea1ba46200beb7568e10146ac263c25",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "91f1c07c9780c5845d3aa370a3c34298680619b9",
+        "translation": "91f1c07c9780c5845d3aa370a3c34298680619b9",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "b5e6f9897d4236fc973924429a3faf0dfd94271e",
+        "translation": "b5e6f9897d4236fc973924429a3faf0dfd94271e",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8845f56079924884137adff7f287a2e844297700",
+        "translation": "6e5ef0820f8003e62924cdec1909b6fae4103080",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "42c77f834f5924f73e5083219e3366ec5fdf46df",
+        "translation": "191d8a9bc48fdff7735c40467dde4ba83b3134aa",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "354b092763a945bf94327fe98626f700ebb4da00",
+        "translation": "103fb29061c6645f0d58bd2f3366b338ba819b05",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8308e43c11050c30c4bece6822cba67ad2d74014",
+        "translation": "7e1ead62842241dc11e87ac186b3865211bb128d",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c80a2ed1926d357190d4ef143099f68183630027",
+        "translation": "c80a2ed1926d357190d4ef143099f68183630027",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e75469e91dfd60bc5a518c4021ffa34739ef1428",
+        "translation": "37d4aa122fe083c986deb9faf7b0be5e53c6ce9c",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f50ba9f955782db5f34d9faca51cebf171d9a49e",
+        "translation": "ecb5652762de26797b4656fcf046830f2127a805",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2fc94e4cbe98b33912aada04b6d3c828e8a11d74",
+        "translation": "bb3907c1628b140d68c1c9ef99e6fc4fc74d495a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "856c0d1198d573a555e2ac424201f44b128d4f24",
+        "translation": "ba0c5df8f84fdafe75dbec2284c29b37eaf5d0b5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "3b11e9b75f71ba94d77705bef0be1f517f91c247",
+        "translation": "6c68f3507b0397a08ee5bb8b38f5260eb8f3e5d3",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a22e16e5aefc02b2ccca862a7cb81afe2fe59fd1",
+        "translation": "51a2beea7b42528c8c0dceb7f6d680aae985f4a9",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4a001a6197b377854fd4c862f835d83e819520ec",
+        "translation": "4a7b99058154369ac6acf3bbde88c9b96af70210",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "9b0be083dd4fc162bc6a57c42685c010ddc78ce1",
+        "translation": "2cd32ddafedbf94f467a5034363724ede9967dc0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f4dd8a7b881f656f73ec3b0cc4afd7f30947e251",
+        "translation": "f4dd8a7b881f656f73ec3b0cc4afd7f30947e251",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "9e2d8964f541fbd2872d623d22bf9dd4a2a2cc9e",
+        "translation": "321d3668d7f066df04806a8d52729f48ecb2deef",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e7bec93b42811d1c8562d1c82560bf4131b160e9",
+        "translation": "e1382ae2e43f7dd419263edbf388d1b9376b2414",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "849fbac1421f10720421f82ea64e56cc9b106049",
+        "translation": "849fbac1421f10720421f82ea64e56cc9b106049",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "7b391a9582c6f51007764a342390e67d47f1a47b",
+        "translation": "f4e52dfa9d74f4f4195ac34651a1122520fd86f5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ae8f041113d3578933815e5a25cc188d3ae0ec9a",
+        "translation": "61be4776f8cd5d4dfd751bc749ad838f91c7d6f7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4fec30cb9115520ef21f6be01f964ae3528b9ec2",
+        "translation": "36a8af0325693de757d4129b1ab57f00697104e9",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "0336d5f074f8fb969c1ceb933a0ea15b35e12ce8",
+        "translation": "8ca6a356b28db304f58fae8dd648423aa300d3d8",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "99b39b42732eaf1de1576e4bd28b1fbfc914c038",
+        "translation": "192c6a4f9086179cab75e4761e8ced79685c71cd",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d5e06155c9d532b02321b7d4f3d8eb4096d313ae",
+        "translation": "d5e06155c9d532b02321b7d4f3d8eb4096d313ae",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a1c39f9473f42d0e8f88c5b016043387ec9e6b0b",
+        "translation": "18eeb28657394d7577082f259b83647289856810",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "114d3cee31a80106e820b29d4d97f338c8e6c12e",
+        "translation": "8119cff1f05ea35e6a79967caa80d4ec013132e9",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "bcc67dc6461de7e5d8220f1022d20bee17f8fd22",
+        "translation": "4647ea36439d581dcabbde3f27d6263e73710a35",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2af956490554620aaba5b86097a03ee87e5689ae",
+        "translation": "54fde15e201d9d77ec991ec6b1844fc162d056d2",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4f9c56c1c54823ce502a4fc2c0506fe3869c0b15",
+        "translation": "cd86e65ba1c89d39071ebf73a3169a74cabe9fe7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "24a006e93d3de8cd7681fe21feacb52a9b69364c",
+        "translation": "d78da2cc1e7180efd3480672279d6c06f17e1d8f",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "128fe7e3881b5f784a659a22d814f41e304e6426",
+        "translation": "128fe7e3881b5f784a659a22d814f41e304e6426",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "541daafabca43f8bcfdbb5ff373bdb19a2d0a8f6",
+        "translation": "2fb4f269949fe09d2c85a0483e764a5c5e4d36f4",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "dd03ef3ea0a65d987bcf05495979239b0474de25",
+        "translation": "ece03f9a9da7f44368e23982d857a0e66aad55a4",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "bcde07c9916affa24adf25cc24c7989e5c25f121",
+        "translation": "b02972d68703741313c732fe3a39b1f26803f9c8",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ae2c6fad5d3661347a70f81e775c6584daacbd77",
+        "translation": "cc90d9b5c5c62b5e48753bf62d87ecc24ecce219",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      }
+    ],
+    "Guide": [
+      {
+        "english": "faaff56a281a0851ef28928842a93535b68f38fa",
+        "translation": "fd482d6000f6de8dd0de4a7c88775421b46d705e",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "e471b0af770688577445018721af828389c1a234",
+        "translation": "a52cb81d4764c964196f7f2cdd30813956c67c3d",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "c9c35cd88dac4cc7db5cce467da693c7379be060",
+        "translation": "85d45047341cf6226d04f3f08874dcc03330cc9f",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "a10fd4990cb15cfd96b1abebb120d1e53d78d223",
+        "translation": "96b9852f21712cff933e9d414a1c8cc6a527d680",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "df9c147f745fa3c65c7665166f37c0e807405d7b",
+        "translation": "ed87e46314293a7863c99ba63b80e3f14035b967",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "41c1ef3efb3c5aa209c0726c30fc7acbdc117d40",
+        "translation": "71c1a0cf04b489e9b32c7b524b06123de73bdb9a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "faaff56a281a0851ef28928842a93535b68f38fa",
+        "translation": "8f5717615a77826af372426cc3e6bca8bb11e5a2",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f26243b25ef7f046113fd299cb14c3c545b4fff9",
+        "translation": "fa9145e55e9fadc4b63888dfcaf9c2b1d88b0573",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e471b0af770688577445018721af828389c1a234",
+        "translation": "b6d5bb344739b3d026ea67d3e53964f00e5edda6",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c9c35cd88dac4cc7db5cce467da693c7379be060",
+        "translation": "8bf2b5fa7abf150d96a5d2370949c85f0b3d0a95",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a10fd4990cb15cfd96b1abebb120d1e53d78d223",
+        "translation": "0206f5e0559a45d4151dc035b0367930cd6a8d68",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "04e2874852ca43b25cebb8ca515db3a4f64513f4",
+        "translation": "c174be8f9f15da8a51b35ecf471c878eb388af5b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8e32384ea7a6a0344d930f2639da9caff4a4601f",
+        "translation": "38f79b795467fe94683d62e2a7529c43b0a9aa67",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "20dd96df364d208550e2b94cfdd2d04a8b74f94c",
+        "translation": "4b4e63e51c6d69aa7d4a1dd8436cd9a378dde37d",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ae2c6fad5d3661347a70f81e775c6584daacbd77",
+        "translation": "cc90d9b5c5c62b5e48753bf62d87ecc24ecce219",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      }
+    ],
+    "Hints": [
+      {
+        "english": "c160614ad5282c7a29948ba32cfbe68e07d41cf5",
+        "translation": "6eb71b7466097db001f32f6500aceafe8e82fc91",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "17c67f3e22dd9cdd69962e05b5a11f93640d3963",
+        "translation": "e692cbc5d6e87f527a1b9bd9efacb9f6aa2a35ed",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "2e30ece6572f1f94ffa5385f71e32014b34e2412",
+        "translation": "74c64a88f05aa4d984816f65170845f93f539ed0",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "0735bd6bfa759086df4fbc61a5872335fdd535d4",
+        "translation": "eac5f666f0c752d4cff900acbb0e43962c34f86d",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "9420a5ec1a573996d75266aabb863c2c970eeaa5",
+        "translation": "2d79e7a66ebeb330bc41910e30e6d12ced961323",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "9db98a62c83b62697b4d5b3ef1363d4b95e68c8c",
+        "translation": "e3cf357554a7c6888155a5858ed2c8e21d371fe4",
+        "reviewer": "H. B.",
+        "date": "2026-12-06"
+      },
+      {
+        "english": "030d56fd320e69f246117c30e9a66d583d50d643",
+        "translation": "b7c3e77da049627e00f6685cb2ad9604bb8ef840",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cfff15ca306f3299c0fb1f977623b03b8657b45c",
+        "translation": "36ddd7f6e835a722a21afaede49c2630a7d62b36",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "fcc3dd90e8030046cc3bb8e4d3bcf8b5a94058f7",
+        "translation": "e964ed7ea1ad4a073362c15298dd477e8235f72a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4dcc2d020544d003db06e5ea11f0cb3acdfe5202",
+        "translation": "15e9cea2ac034acde0de22533465b66a460e248e",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "31f7e4b5866737164c9a2cd6e3d5850a04bb083b",
+        "translation": "31f7e4b5866737164c9a2cd6e3d5850a04bb083b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2194ae544c50713bad66c3841acd815a540a5d96",
+        "translation": "0ff30d8362a31d1bbd39322a59a2ca6819c6b894",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "44b32409f5cb1d7c8d7ae691a2714c41eefccb9b",
+        "translation": "f9f7f831c18fd72c54e21f6582e74b392703a1b2",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "6d1d7656d0e2e623f28e709829a5190f319a596f",
+        "translation": "f3872fa2c471026a74bb03d40474461014b3c620",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f96ef6e4643a47c9f86b3f54b46592c1348a6b96",
+        "translation": "bd223758d88eec58c7b08c76517d694bb5448948",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "1e1b92dda1973a9ccb603dd575c2c2d3ba365f9d",
+        "translation": "f8dbd57b6575924a2dc201b0ea54fc200eaf6ee7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2e30ece6572f1f94ffa5385f71e32014b34e2412",
+        "translation": "4412a54bf79c40652ed8f56bc33003e9d0f2e943",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "22c82fbddba0e9a73b78a44c51097a6a7bc79941",
+        "translation": "fe1cfef964aa92e770f65c5de316e94419a4cb05",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "fac7ffd627159176eee78c61ccfec575073fe1d0",
+        "translation": "2b332831bbb41fe7522ace846029d76af2fc3c5c",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "53ae8673f786602aadd6299671570ac6a9661782",
+        "translation": "f92f7c0799f5751b305a4bbb5109b18dcbd9dea0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f66a16af88ea49a0c954adfd78a7523fc7ac8ffd",
+        "translation": "29824b0f9cf7c0a443bbb8019a773147b486bec3",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "9420a5ec1a573996d75266aabb863c2c970eeaa5",
+        "translation": "06746de050c70fa92cd6d37c04a30b334ba252d2",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "66db85531e484c5eb514eb2bfd1f8182f939da42",
+        "translation": "9405f5f9a3f9ab7573bc941c25854658a6d45981",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "1bbf0ddbbd24fd670941ead706bde002a1c9a864",
+        "translation": "9cd7946a0d8eac8017bd2e02293abe090de3473d",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "0b345474e726090f6622b56cef14c9a69dbf59ad",
+        "translation": "78c5229a5c54b8c371ef11505fde57c700fd26f8",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2f2a562a906fff359804330d7e3384b83e392942",
+        "translation": "1dabf1e3e8b1684c7e32b102f1ba173d21545c3a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2c0b1b887e6e5e8a9775421ec4a0b5a08243585f",
+        "translation": "5c2d6780a5d3642fe90cb6b0fdf7366b1b5d63b7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8637217ba96f816924490444c00f087ba01f9850",
+        "translation": "af6f2a725f6b1ca5e43e2fe2b17501b73cffe812",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "9de9312f0ef06aa56410dabc5e9b33c2848f2333",
+        "translation": "eb7831da3d3a8c104c80c4052ac58f5f9ce036c5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "28641da3bf1dc002af250f019217896c541cd2fa",
+        "translation": "4d5efe17ea29b55d72bb8441a313c28a8d1a9f1a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "dfbfebbb6c2e10d904fc9de55dcb37510033af73",
+        "translation": "bdcb11a3f637759c2e558d28d6a1fc7aa0fb133a",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "9db98a62c83b62697b4d5b3ef1363d4b95e68c8c",
+        "translation": "c69ffb5c6eb4ea8fefb678863c648ee5b3d41c7e",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "bfbaac0e0cd90f5faf8907140a4440abdee6ba78",
+        "translation": "d34125cc08f8d12fd6a7aafdd4476dd6f5d29ffa",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2aa4a07612a8b2a84e0431f195cbb4ff67dfccde",
+        "translation": "e98fb6ff9c36e5cb901e534d4462a9369bcf2074",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ae2c6fad5d3661347a70f81e775c6584daacbd77",
+        "translation": "cc90d9b5c5c62b5e48753bf62d87ecc24ecce219",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      }
+    ],
+    "MainWindow": [
+      {
+        "english": "afae605ff586678acc39877509ade13fb94e907a",
+        "translation": "f2384d667a9d289c63481d91e1d0339238d438d6",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "e55048437eebbc9681b4f6ba640df52bcc2633f3",
+        "translation": "b35353c3b17b4625ab3a4fd22ffbe1f93659b7dd",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "53399422893bc1063cdb79bb27dd4d5e5a1b2cb0",
+        "translation": "59ba53b0047ec05e2192799fb0e10c6ca42f758f",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cbcf332c1c73e20157cf4f39cce2856fcd3c1c1b",
+        "translation": "bef94120d4f47e3a031a486a46284f5e7900363f",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "c519a60712c28a590bf9ef55fd8a147649af5ea0",
+        "translation": "9f8f6b41ca1d8cef360dd76f7dae73bffad843ce",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cce58c81743b9bffc5d6206bfe09b05c0eb09d34",
+        "translation": "ea0c998a5e034eb11f5d545e8c426821a800f6d7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "03fb6479b2fdaa5a3d17e38b8971db591164b429",
+        "translation": "ddf5b632cb8f5a6f2ea144ea0fdb473b8370bff4",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "d14acbe3ae5dc6b472ea7b6de427c8fa4c7c0379",
+        "translation": "c6e4e6bb2d9028068d64ce834dd3151aa48687f9",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "727b36aec176e9c3d5719cffee254a58da200e82",
+        "translation": "0e5ba3d6f8d1809c6d1ad95736927bf80f990479",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "08762edbdb48ca59dc36a3747928a277649d6909",
+        "translation": "e6c391dbd4168adbd81d214cc4784a516c9976dd",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "4047627cc0f3a5f0e163ff67089249902921110e",
+        "translation": "9126af6db96236408d465efb698179dc8bc0fab8",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "219c3241fcf9d6679bfacdc398b031e3337b44bb",
+        "translation": "29e55062bd3d282a21fb37a520eca3cf2ca234e7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "278262e3cbc507921bce2c3d2e94fa430f442e4b",
+        "translation": "382ec82f11c9abbedd3f8045e4e660760ca167fd",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a3bb93d815eefc2dabc652c1dbb5da3c7b69a606",
+        "translation": "83142ac3c788b5388314c194af2ce316cb536098",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cad7b836eb417093093563d2aff5cd603e369fbc",
+        "translation": "cb07588d241d274d2f7527eba700a63688523a68",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ae2c6fad5d3661347a70f81e775c6584daacbd77",
+        "translation": "cc90d9b5c5c62b5e48753bf62d87ecc24ecce219",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      }
+    ],
+    "Menus": [
+      {
+        "english": "85346df662b02da88435e2ec95580d71f0448e33",
+        "translation": "85346df662b02da88435e2ec95580d71f0448e33",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "b6dde7a91dc5bb63fee22475c1b38754a0c2a88d",
+        "translation": "d1e964e9901413c0befce36acdaee32d675694d0",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "5f77df0f284e50bac18e4196281b00075fa1afc1",
+        "translation": "723ffed8c0b1a46c2b8425dec108b025c59c3140",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "5b0485412f8a474e87555aed8aae5eda9e0c499e",
+        "translation": "67d29b5dd2f751c7ba69ef56c29d1f13b822ab58",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "ee0f65c472c52d01c76566fa0b4fb9aa4d1e641e",
+        "translation": "f559a5ec7c992172d52d80a3b7a48468d96fad97",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "29d1f3a091a59422d48aff13e107077ea894aece",
+        "translation": "5a3b1be42fb63910f2d892f8593e45fcfa2b7c8b",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "85b926bcd465e51d5b886e0b56ea8ba9e2360e8f",
+        "translation": "ebc1ae15f55d26efccee1cd09a463069e60b4a95",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "b3abfe4e767c22adea2b05ec9cb917ede7fc8d79",
+        "translation": "cdc52bb3593199de7d3216ae004613c73e121134",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "7f21753828ed8ad39fd49a2ab1d2a845ebe295b3",
+        "translation": "e4bc6640aa7a709f895ab842fbb064cc4006e202",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "078ce0f591bbcf01966988dd95e1e95b884098f2",
+        "translation": "a9af4197db3166994ddea2d75e80c6c0edddd4ce",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "dff03b18a482ae1e6accd8f9ce123e6763ba32a0",
+        "translation": "9994c4cf728b3614454d6222c9464c15ad4e6565",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "3fe45be712f7daee122dbf7581634e4f5b1cdddc",
+        "translation": "322acd24d7533c3bbdb212b16e21df87b762a911",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "6275fbad05bb9f183bc6e5a30d61cb0310c09e6f",
+        "translation": "6275fbad05bb9f183bc6e5a30d61cb0310c09e6f",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "2c37b712f675472c64699044617d6f61acd93ba1",
+        "translation": "cc87cf807d11f5a7c03b0dbd50e935323e82b3c3",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "82d8e9424552f4c0b8867915a3497af8c10cce20",
+        "translation": "3b3189e9f36d33a1f874565d98e4c4d604b8f2b5",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a8bae05e36dbd923d38e630e9f537b37691ce40a",
+        "translation": "c392e4a963ec2f22ca4dc91732a0f4083ce56459",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f99243d9f1fab9ee1c249cc2c151a916d51053c7",
+        "translation": "f97c63699da55a9c7a6a7fa1c41d812ec7d1d2a7",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "a5cec65f68ba1e1be176fcd7697d3bc7281c6e4b",
+        "translation": "9cc763054faa0b67190356e64163ccdb8c70f7c6",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "f4b2f890214bd2328c9e56d019e5e2729173d89c",
+        "translation": "6cb9b167c39426da67a0cbbb27ccf9302e2516b4",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "7867f5d09ecde417c526d33971c97987290d0feb",
+        "translation": "03446f3a879806a404c5bc120a6340b0ac8c8b8f",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "8b93a32099029e042fb3816e4d2b9f8dd9c3e992",
+        "translation": "c95c33a0569136f6a498ddcad1924c1570f4b47d",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "7ca2d5eeab71db08f6ceeb5f0679e68a75ca37de",
+        "translation": "b845289dedbddab5a132ed8ea81278358de6650f",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "bb38490f536a210a5d5bd8be65f500f71512b47f",
+        "translation": "f8268203336ac21bba5cec3a0d7264e9136e6bfe",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "cb87a206137d226243cac0989140bd3e02050035",
+        "translation": "1b0e0713924abadcee6f5f63f2a2294808931ed8",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "5ced77c0607c3ca1903a09a627027b80e5a7b153",
+        "translation": "1b29a2c131b980f3ad27858ec712000d9328e592",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      },
+      {
+        "english": "dfb461ad7e18d7e3f23ee7ba7bcc1fcc3c51d45b",
+        "translation": "6e7f80c8d6c5f21b1642f90a4c716922927fde16",
+        "reviewer": "H. B.",
+        "date": "2026-12-12"
+      }
+    ]
+  }
+}
