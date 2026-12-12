@@ -157,10 +157,10 @@ scanDatabases(const std::vector<fs::path>& dbDirs) {
 	std::vector<CatalogDbEntry> results;
 	std::set<std::string> seenCanonical;
 	// IDs are paths relative to the folder a database was found in. Two
-	// folders can hold the same relative path (games.pgn in each): the first
-	// keeps the plain ID, a later one gets "@<folder index>/" in front, so
-	// each ID opens the file it was listed for (resolveDatabase).
-	std::set<std::string> usedIds;
+	// folders can hold the same relative path (games.pgn in each), so only
+	// the first folder's databases have plain IDs; the others', and any
+	// path that itself starts with '@', get "@<folder index>/" in front.
+	// Each ID then opens the very file it was listed for (resolveDatabase).
 
 	for (size_t rootIndex = 0; rootIndex < dbDirs.size(); ++rootIndex) {
 		const auto& root = dbDirs[rootIndex];
@@ -212,9 +212,8 @@ scanDatabases(const std::vector<fs::path>& dbDirs) {
 
 			CatalogDbEntry entry;
 			entry.id = rel.generic_string();
-			if (!usedIds.insert(entry.id).second) {
+			if (rootIndex > 0 || entry.id.starts_with('@')) {
 				entry.id = "@" + std::to_string(rootIndex) + "/" + entry.id;
-				usedIds.insert(entry.id);
 			}
 			entry.name = logicalPath.filename().string();
 			entry.codec = codec;
@@ -351,9 +350,9 @@ resolveDatabaseIn(const std::string& relId, const std::vector<fs::path>& dbDirs)
 
 } // namespace
 
-// An ID from scanDatabases: "@<n>/<path>" is <path> in folder n; a plain
-// path is the database in the first folder that has it, which is the folder
-// the scan listed it from (a later folder's copy got the "@" form).
+// An ID from scanDatabases: "@<n>/<path>" is <path> in folder n, and a
+// plain path is in the first folder. A plain path the catalog did not list
+// (--autoload, say) is looked for in the other folders too, in order.
 std::optional<CatalogDbEntry>
 resolveDatabase(const std::string& relId, const std::vector<fs::path>& dbDirs) {
 	if (!relId.empty() && relId[0] == '@') {

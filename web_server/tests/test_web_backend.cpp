@@ -104,7 +104,19 @@ TEST(ConfigSecurity, CatalogIdsOpenTheListedFileAcrossFolders) {
 		ASSERT_TRUE(resolved.has_value()) << e.id;
 		EXPECT_EQ(fs::path(resolved->fullPath), fs::path(e.fullPath)) << e.id;
 	}
-	EXPECT_EQ(ids, (std::set<std::string>{"games.pgn", "@1/games.pgn", "deep.pgn"}));
+	EXPECT_EQ(ids, (std::set<std::string>{"games.pgn", "@1/games.pgn", "@2/deep.pgn"}));
+	// A folder whose own name starts with '@' is not read as a folder index.
+	fs::create_directories(a / "@archive");
+	std::ofstream(a / "@archive" / "old.pgn") << pgn;
+	for (const auto& e : scidweb::scanDatabases({a})) {
+		if (e.name != "old.pgn") continue;
+		EXPECT_EQ(e.id, "@0/@archive/old.pgn");
+		auto resolved = scidweb::resolveDatabase(e.id, {a});
+		ASSERT_TRUE(resolved.has_value());
+		EXPECT_EQ(fs::path(resolved->fullPath), fs::path(e.fullPath));
+	}
+	// A plain path the catalog did not list still opens from a later folder.
+	EXPECT_TRUE(scidweb::resolveDatabase("deep.pgn", {a, b, nested}).has_value());
 	EXPECT_FALSE(scidweb::resolveDatabase("@7/games.pgn", {a, b}).has_value());
 	EXPECT_FALSE(scidweb::resolveDatabase("@x/games.pgn", {a, b}).has_value());
 	EXPECT_FALSE(scidweb::resolveDatabase("@1/../a/games.pgn", {a, b}).has_value());
