@@ -1268,6 +1268,12 @@ translate O ReviewCoachDiscarded {Gjennomgangen er ferdig, men trenerteksten ble
 translate O ReviewCoachSummaryLabel {Sammendrag}
 translate O ReviewCoachLevelLabel {Nivå}
 translate O ReviewCoachOpeningLabel {Åpning}
+# ====== TODO To be translated ======
+translate O ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate O ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate O ReviewCoachEndgamePhase {Endgame phase}
 translate O ReviewCoachPhase {beveger seg %d-%d - nøyaktighet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate O ReviewReportMarker {Spillanmeldelse}
 translate O ReviewReportSide {%s: %s%% nøyaktighet, ACPL %d}

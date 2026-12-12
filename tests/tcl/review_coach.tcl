@@ -974,9 +974,8 @@ proc tr {tag} {
         ReviewCoachOpeningLabel { return "Apertura" }
         ReviewReportOpening { return "apertura" }
         default {
-            # The phase label is English in every catalogue for now; the
-            # mechanism that would use a translated one is still there, so the
-            # stub carries what a Spanish catalogue entry would say.
+            # The catalogues carry the three phase keys; a tclsh test sources
+            # no language file, so the stub carries what the Spanish one says.
             if {[info exists ::language] && $::language eq "S"} {
                 switch -- $tag {
                     ReviewCoachOpeningPhase { return "Fase de apertura" }
@@ -1255,9 +1254,10 @@ checkEq "the header block is stripped in the window's language" \
     [::reviewcoach::stripHeader "Resumen: una historia.\nNivel: club.\nApertura: la italiana"] ""
 checkEq "and the English one still is" \
     [::reviewcoach::stripHeader "Summary: a story.\nLevel: club.\nOpening: the Italian"] ""
-# The label is English in every catalogue for now: a non-English window shows
-# the English label beside translated figures until the keys are translated.
-# The mechanism that would use a catalogue entry is exercised by the stub.
+# The label is looked up in the window's catalogue, and every catalogue now
+# carries the three keys; a tclsh test sources no language files, so the stub
+# stands in for the catalogue entry a translated window would read.
+# The mechanism that uses that entry is what these checks exercise.
 checkEq "a catalogue entry, when one exists, is what the label uses" \
     [::reviewcoach::phaseLabel middlegame] "Fase de medio juego"
 checkEq "and a block written in the label is stripped, not left beside the new one" \
@@ -1267,6 +1267,61 @@ checkEq "the label this layer wrote before the reorder is still stripped" \
     [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Phase apertura\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
     "\[Best\] \[%eval +0.20\]"
 unset -nocomplain ::language
+
+puts "\nthe phase labels in every catalogue"
+
+# The label is looked up in the window's own catalogue, so a catalogue without
+# the key shows an English heading in a translated window while the figures
+# beside it translate. The languages come from addLanguage through the shared
+# registry, so a catalogue added later is covered without editing this test.
+source [file join $root tests tcl lang_registry.tcl]
+set phaseKeys {ReviewCoachOpeningPhase ReviewCoachMiddlegamePhase ReviewCoachEndgamePhase}
+set phaseMissing {}
+foreach pair [languageCatalogues $root] {
+    lassign $pair code file
+    set fh [open [file join $root tcl lang $file] r]
+    fconfigure $fh -encoding utf-8
+    set text [read $fh]
+    close $fh
+    set words [dict create]
+    foreach line [split $text "\n"] {
+        if {[regexp "^translate\\s+$code\\s+(\\S+)\\s+\\{(.*)\\}\\s*\$" $line -> key word]} {
+            dict set words $key $word
+        }
+    }
+    foreach key $phaseKeys {
+        if {![dict exists $words $key] || [string trim [dict get $words $key]] eq ""} {
+            lappend phaseMissing "$file:$key"
+        }
+    }
+}
+check "every catalogue defines the three phase labels" \
+    [expr {![llength $phaseMissing]}] "missing: [join $phaseMissing {, }]"
+
+puts "\nthe catalogues this session never loaded"
+
+# ::translations holds English and the window's own language and nothing else,
+# so after a restart in another language a phase block's label is spelled in a
+# catalogue the table no longer carries. Spanish has never been sourced here:
+# its labels come out of its file, and the third one is nowhere else in this
+# test, so only the file can supply it.
+set ::languages {S D}
+array set ::langSourceFile {S spanish.tcl D deutsch.tcl}
+array set ::langEncoding {S utf-8 D utf-8}
+set everyLabel [::reviewcoach::phaseLabels]
+check "a catalogue this session never sourced contributes its three labels" \
+    [expr {"Fase de apertura" in $everyLabel \
+        && "Fase de medio juego" in $everyLabel \
+        && "Fase de final" in $everyLabel}] $everyLabel
+checkEq "and a block written with one of them is stripped, not stacked" \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Fase de final\] moves 20-30 - accuracy W 70.0% B 60.0%."] \
+    "\[Best\] \[%eval +0.20\]"
+checkEq "a key no catalogue defines is empty, not an error" \
+    [::reviewreport::catalogueWord S NoSuchReviewKey] ""
+# The coach's own header labels are stripped the same way, so its file read
+# covers them too: this word is in the German catalogue and nowhere in this test.
+check "a catalogue this session never sourced contributes its header labels" \
+    [expr {"Zusammenfassung" in [::reviewcoach::headerLabels]}]
 
 puts "\nthe batch asks again for what it did not answer"
 

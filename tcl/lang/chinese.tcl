@@ -1236,6 +1236,12 @@ translate M ReviewCoachDiscarded {分析已完成，但教练点评被丢弃：�
 translate M ReviewCoachSummaryLabel {概括}
 translate M ReviewCoachLevelLabel {等级}
 translate M ReviewCoachOpeningLabel {开幕}
+# ====== TODO To be translated ======
+translate M ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate M ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate M ReviewCoachEndgamePhase {Endgame phase}
 translate M ReviewCoachPhase {移动 %d-%d - 精度 W %.1f%% B %.1f%%，ACPL W %d B %d。}
 translate M ReviewReportMarker {游戏回顾}
 translate M ReviewReportSide {%s：%s%% 准确度，ACPL %d}

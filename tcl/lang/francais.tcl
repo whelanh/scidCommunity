@@ -1267,6 +1267,9 @@ translate F ReviewCoachDiscarded {L'analyse est terminée, mais le texte du coac
 translate F ReviewCoachSummaryLabel {Résumé}
 translate F ReviewCoachLevelLabel {Niveau}
 translate F ReviewCoachOpeningLabel {Ouverture}
+translate F ReviewCoachOpeningPhase {Phase d'ouverture}
+translate F ReviewCoachMiddlegamePhase {Phase de milieu de jeu}
+translate F ReviewCoachEndgamePhase {Phase de finale}
 translate F ReviewCoachPhase {mouvements %d-%d - précision W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate F ReviewReportMarker {Analyse de la partie}
 translate F ReviewReportSide {%s : précision %s%%, ACPL %d}

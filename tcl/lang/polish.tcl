@@ -1298,6 +1298,12 @@ translate P ReviewCoachDiscarded {Analiza została zakończona, ale komentarze t
 translate P ReviewCoachSummaryLabel {Podsumowanie}
 translate P ReviewCoachLevelLabel {Poziom}
 translate P ReviewCoachOpeningLabel {Debiut}
+# ====== TODO To be translated ======
+translate P ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate P ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate P ReviewCoachEndgamePhase {Endgame phase}
 translate P ReviewCoachPhase {posunięcia %d-%d — dokładność Białych %.1f%%, Czarnych %.1f%%, ACPL Białych %d, Czarnych %d.}
 translate P ReviewReportMarker {Analiza partii}
 translate P ReviewReportSide {%s: dokładność %s%%, ACPL %d}

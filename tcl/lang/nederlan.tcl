@@ -1288,6 +1288,12 @@ translate N ReviewCoachDiscarded {Het verslag is klaar, maar de coachtekst is we
 translate N ReviewCoachSummaryLabel {Samenvatting}
 translate N ReviewCoachLevelLabel {Niveau}
 translate N ReviewCoachOpeningLabel {Opening}
+# ====== TODO To be translated ======
+translate N ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate N ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate N ReviewCoachEndgamePhase {Endgame phase}
 translate N ReviewCoachPhase {beweegt %d-%d - nauwkeurigheid W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate N ReviewReportMarker {Spelrecensie}
 translate N ReviewReportSide {%s: %s%% nauwkeurigheid, ACPL %d}

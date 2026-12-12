@@ -1259,6 +1259,12 @@ translate V ReviewCoachDiscarded {הסקירה הושלמה, אך טקסט המ�
 translate V ReviewCoachSummaryLabel {תַקצִיר}
 translate V ReviewCoachLevelLabel {רָמָה}
 translate V ReviewCoachOpeningLabel {פְּתִיחָה}
+# ====== TODO To be translated ======
+translate V ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate V ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate V ReviewCoachEndgamePhase {Endgame phase}
 translate V ReviewCoachPhase {מהלכים %d-%d - דיוק W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate V ReviewReportMarker {סקירת משחק}
 translate V ReviewReportSide {%s: דיוק %s%%, ACPL %d}

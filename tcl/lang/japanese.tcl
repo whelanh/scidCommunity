@@ -1299,6 +1299,12 @@ translate A ReviewCoachDiscarded {レビューは完了しましたが、コー�
 translate A ReviewCoachSummaryLabel {まとめ}
 translate A ReviewCoachLevelLabel {レベル}
 translate A ReviewCoachOpeningLabel {オープニング}
+# ====== TODO To be translated ======
+translate A ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate A ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate A ReviewCoachEndgamePhase {Endgame phase}
 translate A ReviewCoachPhase {移動 %d-%d - 精度 W %.1f%% B %.1f%%、ACPL W %d B %d。}
 translate A ReviewReportMarker {ゲームレビュー}
 translate A ReviewReportSide {%s: %s%% 精度、ACPL %d}

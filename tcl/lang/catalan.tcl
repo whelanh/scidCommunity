@@ -1284,6 +1284,12 @@ translate K ReviewCoachDiscarded {L'anàlisi està completa, però el text de l'
 translate K ReviewCoachSummaryLabel {Resum}
 translate K ReviewCoachLevelLabel {Nivell}
 translate K ReviewCoachOpeningLabel {Obertura}
+# ====== TODO To be translated ======
+translate K ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate K ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate K ReviewCoachEndgamePhase {Endgame phase}
 translate K ReviewCoachPhase {moviments %d-%d - precisió W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate K ReviewReportMarker {Revisió del joc}
 translate K ReviewReportSide {%s: %s%% de precisió, ACPL %d}

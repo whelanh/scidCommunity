@@ -1299,6 +1299,12 @@ translate k ReviewCoachDiscarded {리뷰가 완료되었지만 코치 해설은 
 translate k ReviewCoachSummaryLabel {요약}
 translate k ReviewCoachLevelLabel {수준}
 translate k ReviewCoachOpeningLabel {열기}
+# ====== TODO To be translated ======
+translate k ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate k ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate k ReviewCoachEndgamePhase {Endgame phase}
 translate k ReviewCoachPhase {%d-%d 이동 - 정확도 W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate k ReviewReportMarker {게임 리뷰}
 translate k ReviewReportSide {%s: %s%% 정확도, ACPL %d}

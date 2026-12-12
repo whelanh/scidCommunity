@@ -1259,6 +1259,12 @@ translate Q ReviewCoachDiscarded {Огляд завершено, але текс
 translate Q ReviewCoachSummaryLabel {Резюме}
 translate Q ReviewCoachLevelLabel {Рівень}
 translate Q ReviewCoachOpeningLabel {відкриття}
+# ====== TODO To be translated ======
+translate Q ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate Q ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate Q ReviewCoachEndgamePhase {Endgame phase}
 translate Q ReviewCoachPhase {рухи %d-%d - точність W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Q ReviewReportMarker {Огляд гри}
 translate Q ReviewReportSide {%s: точність %s%%, ACPL %d}

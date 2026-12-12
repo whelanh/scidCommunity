@@ -34,6 +34,8 @@ namespace eval ::reviewreport {
     }
     variable PIECE_VALUE
     array set PIECE_VALUE {p 1 n 3 b 3 r 5 q 9 k 0}
+    # Catalogue words read out of a file this session, keyed "$lang|$key".
+    variable CATALOGUE_CACHE {}
 }
 
 # Load the two pure modules the report shares with the label ladder.
@@ -615,6 +617,67 @@ proc ::reviewreport::phrase {key english} {
     return $out
 }
 
+# A word from one language's catalogue, whether or not this session read that
+# catalogue. ::translations holds English and the language the window shows -
+# language.tcl sources English, then the selected file - so after a restart in
+# another language every block written earlier is spelled in a catalogue the
+# table no longer carries, and a strip that looked only there would append a
+# second block instead of replacing the first.
+#
+# A language still in ::langSourceFile has never been sourced: its value is read
+# out of its file, once per key per session, and kept in CATALOGUE_CACHE, so a
+# review pays for the file at most once and never again. A file that is missing,
+# an entry that cannot be parsed or a key no catalogue defines answers "" - a
+# strip must not fail over one odd catalogue.
+proc ::reviewreport::catalogueWord {lang key} {
+    if {[info exists ::translations($lang,$key)]} {
+        return $::translations($lang,$key)
+    }
+    set ckey "$lang|$key"
+    if {[dict exists $::reviewreport::CATALOGUE_CACHE $ckey]} {
+        return [dict get $::reviewreport::CATALOGUE_CACHE $ckey]
+    }
+    set word ""
+    if {[info exists ::scidTclDir] && [info exists ::langSourceFile($lang)]
+        && [info exists ::langEncoding($lang)]} {
+        set path [file join $::scidTclDir lang $::langSourceFile($lang)]
+        set text ""
+        if {![catch {
+            set fh [open $path r]
+            fconfigure $fh -encoding $::langEncoding($lang)
+            set text [read $fh]
+            close $fh
+        } err]} {
+            # The catalogue declares its entries by calling translate, and the
+            # entry is the third argument: braced in most files, quoted in a
+            # few. Only this key is looked for, and the last match wins as it
+            # would when the file was sourced.
+            set pattern [format {^translate\s+%s\s+%s\s+(?:\{(.*)\}|"(.*)")\s*$} \
+                $lang $key]
+            set all [regexp -all -inline -line $pattern $text]
+            if {[llength $all]} {
+                set value [lindex $all end]
+                if {$value eq ""} { set value [lindex $all end-1] }
+                # translate turns "\n" into a newline before storing the word.
+                regsub -all {\\n} $value "\n" value
+                # It also puts a Hebrew label into visual order; the block was
+                # written from that stored form, so the value read here has to
+                # go through the same conversion or the marker cannot match.
+                if {[info exists ::rtlLanguages] && $lang in $::rtlLanguages
+                    && [llength [info commands bidiVisual]]
+                    && [regexp {[\u0590-\u05FF]} $value]} {
+                    catch { set value [bidiVisual $value] }
+                }
+                set word $value
+            }
+        } else {
+            catch { close $fh }
+        }
+    }
+    dict set ::reviewreport::CATALOGUE_CACHE $ckey $word
+    return $word
+}
+
 # A move label in the window's language, through the same table the scoresheet
 # uses, so the tally names a move exactly as its own comment does.
 proc ::reviewreport::labelWord {label} {
@@ -715,18 +778,17 @@ proc ::reviewreport::stripHeader {comment} {
     return [string trim $comment]
 }
 
-# The English marker, the current language's, and every other language's: the
-# table holds one entry per language that has translated the key.
+# The English marker, the current language's, and every other language's: a
+# catalogue this session did not read is read for its word, so a game reviewed
+# before the language changed still loses its block.
 proc ::reviewreport::markers {} {
     set out [list {Game review}]
     set current [phrase ReviewReportMarker {Game review}]
     if {$current ne "" && $current ni $out} { lappend out $current }
-    if {[info exists ::languages] && [info exists ::translations]} {
+    if {[info exists ::languages]} {
         foreach lang $::languages {
-            if {[info exists ::translations($lang,ReviewReportMarker)]} {
-                set marker $::translations($lang,ReviewReportMarker)
-                if {$marker ne "" && $marker ni $out} { lappend out $marker }
-            }
+            set marker [catalogueWord $lang ReviewReportMarker]
+            if {$marker ne "" && $marker ni $out} { lappend out $marker }
         }
     }
     return $out

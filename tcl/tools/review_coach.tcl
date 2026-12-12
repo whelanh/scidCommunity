@@ -665,21 +665,19 @@ proc ::reviewcoach::phaseLabel {name} {
 
 # Every label a phase block can carry: the English ones, the current
 # language's, and every other language's. A game reviewed before the language
-# changed still has to lose the block it was written with.
+# changed still has to lose the block it was written with, so a catalogue this
+# session never sourced is read for its labels rather than skipped.
 proc ::reviewcoach::phaseLabels {} {
     set out [list "Opening phase" "Middlegame phase" "Endgame phase"]
     foreach phase {Opening Middlegame Endgame} {
         set word [phaseLabel [string tolower $phase]]
         if {$word ne "" && $word ni $out} { lappend out $word }
     }
-    if {[info exists ::languages] && [info exists ::translations]} {
+    if {[info exists ::languages]} {
         foreach lang $::languages {
             foreach phase {Opening Middlegame Endgame} {
-                set key ReviewCoach${phase}Phase
-                if {[info exists ::translations($lang,$key)]} {
-                    set word $::translations($lang,$key)
-                    if {$word ne "" && $word ni $out} { lappend out $word }
-                }
+                set word [::reviewreport::catalogueWord $lang ReviewCoach${phase}Phase]
+                if {$word ne "" && $word ni $out} { lappend out $word }
             }
         }
     }
@@ -1143,8 +1141,9 @@ proc ::reviewcoach::stripHeader {comment} {
     return [string trim $out]
 }
 
-# The English labels, the current language's, and every other language's: the
-# table holds one entry per language that has translated the key.
+# The English labels, the current language's, and every other language's: a
+# catalogue this session did not read is read for its words, so a header written
+# before the language changed is replaced rather than left beside the new one.
 proc ::reviewcoach::headerLabels {} {
     set out {Summary Level Opening}
     foreach pair {{ReviewCoachSummaryLabel Summary} \
@@ -1153,13 +1152,11 @@ proc ::reviewcoach::headerLabels {} {
         set word [phrase [lindex $pair 0] [lindex $pair 1]]
         if {$word ne "" && $word ni $out} { lappend out $word }
     }
-    if {[info exists ::languages] && [info exists ::translations]} {
+    if {[info exists ::languages]} {
         foreach lang $::languages {
             foreach key {ReviewCoachSummaryLabel ReviewCoachLevelLabel ReviewCoachOpeningLabel} {
-                if {[info exists ::translations($lang,$key)]} {
-                    set word $::translations($lang,$key)
-                    if {$word ne "" && $word ni $out} { lappend out $word }
-                }
+                set word [::reviewreport::catalogueWord $lang $key]
+                if {$word ne "" && $word ni $out} { lappend out $word }
             }
         }
     }

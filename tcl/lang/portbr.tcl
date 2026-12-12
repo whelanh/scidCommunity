@@ -1271,6 +1271,12 @@ translate B ReviewCoachDiscarded {A análise está completa, mas o texto do trei
 translate B ReviewCoachSummaryLabel {Resumo}
 translate B ReviewCoachLevelLabel {Nível}
 translate B ReviewCoachOpeningLabel {Abertura}
+# ====== TODO To be translated ======
+translate B ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate B ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate B ReviewCoachEndgamePhase {Endgame phase}
 translate B ReviewCoachPhase {move %d-%d - precisão W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate B ReviewReportMarker {Revisão do jogo}
 translate B ReviewReportSide {%s: %s%% precisão, ACPL %d}

@@ -1298,6 +1298,9 @@ translate E ReviewCoachDiscarded {The review is complete, but the coach prose wa
 translate E ReviewCoachSummaryLabel {Summary}
 translate E ReviewCoachLevelLabel {Level}
 translate E ReviewCoachOpeningLabel {Opening}
+translate E ReviewCoachOpeningPhase {Opening phase}
+translate E ReviewCoachMiddlegamePhase {Middlegame phase}
+translate E ReviewCoachEndgamePhase {Endgame phase}
 translate E ReviewCoachPhase {moves %d-%d - accuracy W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate E ReviewReportMarker {Game review}
 translate E ReviewReportSide {%s: %s%% accuracy, ACPL %d}

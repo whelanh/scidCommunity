@@ -1265,6 +1265,12 @@ translate R ReviewCoachDiscarded {Обзор завершён, но текст �
 translate R ReviewCoachSummaryLabel {Краткое содержание}
 translate R ReviewCoachLevelLabel {Уровень}
 translate R ReviewCoachOpeningLabel {Открытие}
+# ====== TODO To be translated ======
+translate R ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate R ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate R ReviewCoachEndgamePhase {Endgame phase}
 translate R ReviewCoachPhase {ходы %d-%d - точность W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate R ReviewReportMarker {Обзор игры}
 translate R ReviewReportSide {%s: точность %s%%, ACPL %d}
