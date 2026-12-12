@@ -843,9 +843,11 @@ jobs:
           # objects - a static link then leaves the references unresolved.
           # CMAKE_CXX_STANDARD_LIBRARIES is placed at the end, after
           # target_link_libraries, which is where the Tcl/Tk archives sit.
+          # BUILD_WEB_UI: scid-web beside the app, for tests/tcl/web_menu.tcl.
           cmake -S . -B build-tcl9 \
                 -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_INSTALL_PREFIX=/usr \
+                -DBUILD_WEB_UI=ON \
                 -DTCL_INCLUDE_PATH="$TCL9/inst/include" \
                 -DTK_INCLUDE_PATH="$TCL9/inst/include" \
                 -DTCL_LIBRARY="$TCL9/inst/lib/libtcl9.0.a" \
