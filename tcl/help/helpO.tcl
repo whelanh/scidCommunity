@@ -3780,10 +3780,6 @@ set helpText(O,Formats) {<h1>scidCommunity-filformater</h1>
   EPD-filformatet er beskrevet i <a Author Related>PGN-standarden </a>.
   </p>
   <p>
-  En e-postfil (suffiks: ".sem") for en database lagrer detaljer om motstanderne
-  du sender e-postmeldinger til.
-  </p>
-  <p>
   Søkeinnstillinger for topptekst kan lagres og hentes frem ved hjelp av
   <b>Layout</b>-knappen i <a Searches Header>Header Search</a>
   vindu. Navngitte layouter lagres i scidCommunitys preferansefil

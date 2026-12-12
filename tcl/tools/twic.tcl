@@ -169,16 +169,6 @@ proc ::twic::downloadWithHTTP {zipurl zipfile} {
   }
 }
 
-# twic::downloadZIP
-#   Download the ZIP file containing PGN games
-#   (Now handled by downloadTWICWeek, kept for compatibility)
-#
-proc ::twic::downloadZIP {zipurl} {
-  # This is kept for backward compatibility but downloadTWICWeek
-  # now handles the actual download using curl/wget
-  error "Use downloadTWICWeek instead"
-}
-
 # twic::extractZIP
 #   Extract PGN files from ZIP archive
 #   Tries multiple methods: unzip command, then Tcllib vfs::zip, then fallback zip handling

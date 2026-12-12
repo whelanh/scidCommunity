@@ -3791,10 +3791,6 @@ set helpText(T,Formats) {<h1>scidTopluluk Dosya Formatları</h1>
   EPD dosya formatı şu şekilde açıklanmıştır: <a Author Related>PGN standardı</a>.
   </p>
   <p>
-  Bir veritabanı için bir e-posta (sonek: ".sem") dosyası, rakiplerin ayrıntılarını saklar
-  adresine e-posta mesajları gönderiyorsunuz.
-  </p>
-  <p>
   Başlık arama ayarları, kullanılarak kaydedilebilir ve geri çağrılabilir.
   <b>Düzen</b> düğmesi <a Searches Header>Header Search</a>
   pencere. Adlandırılmış düzenler scidCommunity'nin tercihler dosyasında saklanır

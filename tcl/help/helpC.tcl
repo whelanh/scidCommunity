@@ -3792,10 +3792,6 @@ set helpText(C,Formats) {<h1>scidCommunity File Formats</h1>
   Formát souboru EPD je popsán ve standardu <a Author Related>PGN </a>.
   </p>
   <p>
-  E-mailový soubor (přípona: ".sem") pro databázi ukládá podrobnosti o oponentech
-  posíláte e-mailové zprávy na.
-  </p>
-  <p>
   Nastavení hledání záhlaví lze uložit a vyvolat pomocí
   Tlačítko <b>Layout</b> v <a Searches Header>Header Search </a>
   okno. Pojmenovaná rozložení jsou uložena v souboru předvoleb scidCommunity

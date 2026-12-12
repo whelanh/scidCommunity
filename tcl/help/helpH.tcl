@@ -3781,10 +3781,6 @@ set helpText(H,Formats) {<h1>scidCommunity fájlformátumok </h1>
   Az EPD fájlformátumot a <a Author Related>PGN szabvány </a> írja le.
   </p>
   <p>
-  Egy adatbázishoz tartozó e-mail (utótag: ".sem") fájl tárolja az ellenfelek adatait
-  címre küld e-mail üzeneteket.
-  </p>
-  <p>
   A fejléc keresési beállításai elmenthetők és előhívhatók a
   <b>Elrendezés </b> gomb a <a Searches Header>Fejléc keresésben </a>
   ablakot. Az elnevezett elrendezéseket a scidCommunity beállításfájlja tárolja

@@ -3784,10 +3784,6 @@ set helpText(U,Formats) {<h1>scidCommunity-tiedostomuodot </h1>
   EPD-tiedostomuoto on kuvattu <a Author Related>PGN-standardissa </a>.
   </p>
   <p>
-  Tietokannan sähköpostitiedosto (pääte: ".sem") tallentaa tietoja vastustajista
-  lähetät sähköpostiviestejä osoitteeseen.
-  </p>
-  <p>
   Otsikkohakuasetukset voidaan tallentaa ja palauttaa käyttämällä
   <b>Layout</b>-painike <a Searches Header>Otsikkohaussa</a>
   ikkuna. Nimetyt asettelut tallennetaan scidCommunityn asetustiedostoon

@@ -4600,10 +4600,6 @@ set helpText(P,Formats) {<h1>Formaty plików scidCommunity</h1>
   Format pliku EPD jest opisany w <a PGN>standardzie PGN</a>.
   </p>
   <p>
-  Plik e-mail (rozszerzenie: ".sem") dla bazy danych przechowuje dane przeciwników,
-  do których wysyłasz wiadomości e-mail.
-  </p>
-  <p>
   Ustawienia wyszukiwania w nagłówkach można zapisywać i wczytywać za pomocą
   przycisku <b>Zapisane wyszukiwania</b> w oknie
   <a Searches Header>wyszukiwania wg nagłówka</a>. Zapisane ustawienia

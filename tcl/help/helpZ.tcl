@@ -3796,10 +3796,6 @@ set helpText(Z,Formats) {<h1>Miundo ya Faili za scidCommunity</h1>
   Umbizo la faili la EPD limefafanuliwa katika faili ya <a Author Related>Kiwango cha PGN</a>.
   </p>
   <p>
-  Barua pepe (kiambishi tamati: ".sem") kwa hifadhidata huhifadhi maelezo ya wapinzani
-  unatuma ujumbe wa barua pepe kwa.
-  </p>
-  <p>
   Mipangilio ya utafutaji wa kichwa inaweza kuhifadhiwa na kukumbushwa kwa kutumia
   <b>Mpangilio</b> kifungo katika <a Searches Header>Utafutaji wa Kichwa</a>
   dirisha. Mipangilio iliyopewa jina huhifadhiwa katika faili ya mapendeleo ya scidCommunity

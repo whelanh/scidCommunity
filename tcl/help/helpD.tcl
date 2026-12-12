@@ -3784,10 +3784,6 @@ set helpText(D,Formats) {<h1>scidCommunity-Dateiformate</h1>
   Das EPD-Dateiformat ist im <a Author Related>PGN-Standard </a> beschrieben.
   </p>
   <p>
-  In einer E-Mail-Datei (Suffix: „.sem“) für eine Datenbank werden Einzelheiten zu den Gegnern gespeichert
-  an die Sie E-Mail-Nachrichten senden.
-  </p>
-  <p>
   Header-Sucheinstellungen können mit gespeichert und abgerufen werden
   <b>Layout</b>-Schaltfläche in der <a Searches Header>Header-Suche</a>
   Fenster. Benannte Layouts werden in der Einstellungsdatei von scidCommunity gespeichert

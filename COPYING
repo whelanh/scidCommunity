@@ -77,11 +77,6 @@ collation table (src/cb2_collation_table.h) are not derived from it: they
 come from measurements of ChessBase 26's output, as third-party-notices.md
 describes.
 
-The only files in scidCommunity NOT distributed under the GPL (since
-they have a different author and copyright, but they are freely 
-distributable) are a Tcl package for sending email using SMTP 
-(see tcl/contrib/ezsmtp/).
-
 NO WARRANTY:
 ------------
 

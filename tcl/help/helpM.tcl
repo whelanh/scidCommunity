@@ -3814,10 +3814,6 @@ set helpText(M,Formats) {<h1>scid社区文件格式</h1>
   EPD 文件格式在 <a Author Related>PGN标准</a>。
   </p>
   <p>
-  数据库的电子邮件（后缀：“.sem”）文件存储对手的详细信息
-  您发送电子邮件至。
-  </p>
-  <p>
   可以使用以下命令保存和调用标题搜索设置
   <b>布局</b> 按钮在 <a Searches Header>标题搜索</a>
   窗户。命名布局存储在 scidCommunity 的首选项文件中
