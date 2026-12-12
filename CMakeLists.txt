@@ -56,7 +56,7 @@ if(NOT CPACK_PACKAGE_VERSION)
     endif()
 
     if(NOT CPACK_PACKAGE_VERSION)
-      set(CPACK_PACKAGE_VERSION 5.1.0)
+      set(CPACK_PACKAGE_VERSION 5.1.1)
     endif()
   endif()
 endif()
