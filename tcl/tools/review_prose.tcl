@@ -335,7 +335,7 @@ proc ::reviewprose::run {prompts onProgress onDone} {
     if {[dict size $job] && [dict get $job active]} { return 0 }
     incr seq
     set job [dict create id $seq prompts $prompts index 0 results {} errors {} \
-        active 1 cancelled 0 token "" retried 0 attempt 0 started 0 timer "" \
+        active 1 cancelled 0 token "" retried 0 attempt 0 started 0 max 0 timer "" \
         retries 0 onProgress $onProgress onDone $onDone]
     if {$onProgress ne ""} {
         catch { {*}$onProgress 0 [llength $prompts] {} {} {} {} }
@@ -368,6 +368,7 @@ proc ::reviewprose::next {} {
     dict set job retried 0
     dict set job attempt 0
     dict set job started 0
+    dict set job max 0
     dict set job timer ""
     ::reviewprose::ask $id $item
     return
@@ -377,7 +378,7 @@ proc ::reviewprose::next {} {
 # carries one, and 0 means "send no cap": a cap is on the model's thinking as well
 # as on its answer, and how long the answer should be is asked for in the prompt.
 # Nothing this layer writes carries one any more.
-proc ::reviewprose::ask {id item {max ""}} {
+proc ::reviewprose::ask {id item {max ""} {counts 1}} {
     variable job
     if {$max eq ""} {
         set max 0
@@ -390,11 +391,20 @@ proc ::reviewprose::ask {id item {max ""}} {
     }} $id $item]
     set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb]
     dict set job token $token
-    # What this attempt is: the count decides whether another is allowed, and the
-    # clock tells a blip from a request that spent its ceiling waiting.
-    dict set job attempt [expr {[dict get $job attempt] + 1}]
+    # What this attempt was asked with, so a retry of it is asked the same way: a
+    # question that was deliberately capped is not re-sent uncapped, and one whose
+    # budget was raised because the answer was cut keeps the raised budget.
+    dict set job max $max
+    # The clock tells a blip from a request that spent its time waiting.
     dict set job started [clock milliseconds]
     dict set job timer ""
+    # counts is how many TRANSPORT attempts this question has made. The re-ask for
+    # a cut reply is not one: that answer arrived, so a failure after it is the
+    # first failure, and counting it here would spend a retry that no request lost
+    # and report "asked 3 times" after two failures.
+    if {$counts} {
+        dict set job attempt [expr {[dict get $job attempt] + 1}]
+    }
     return
 }
 
@@ -505,7 +515,8 @@ proc ::reviewprose::again {id item reason} {
         [dict get $job attempt] [dict get $job started]]
     if {$delay eq ""} { return 0 }
     dict set job retries [expr {[dict get $job retries] + 1}]
-    dict set job timer [after $delay [list ::reviewprose::ask $id $item]]
+    dict set job timer [after $delay \
+        [list ::reviewprose::ask $id $item [dict get $job max]]]
     return 1
 }
 
@@ -553,7 +564,7 @@ proc ::reviewprose::reply {id item args} {
         }
         if {$budget > 0 && ![dict get $job retried]} {
             dict set job retried 1
-            ::reviewprose::ask $id $item [expr {min($budget * 2, 4000)}]
+            ::reviewprose::ask $id $item [expr {min($budget * 2, 4000)}] 0
             return
         }
         set text [wholeSentences $text]

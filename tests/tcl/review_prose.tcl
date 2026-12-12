@@ -573,7 +573,7 @@ check "while a 503 is" [::reviewprose::transient "the endpoint answered HTTP 503
 check "a 502 whose body carries the provider's message still names the status" \
     [::reviewprose::transient "the endpoint answered HTTP 502: The request could not be completed. Please try again."]
 check "an endpoint curl cannot speak is not retried" \
-    [expr {![::reviewprose::transient "curl: (1) Protocol \"nonesuch\" not supported"]}]
+    [expr {![::reviewprose::transient "request failed: curl: (1) Protocol \"nonesuch\" not supported"]}]
 
 # A retry must never be forced on a model that is answering. The ceiling is the
 # user's to set, so a short one cuts a healthy model off quickly - and a retry
@@ -691,6 +691,32 @@ answer "ERROR: request failed: no connection to the endpoint could be opened (Wi
 settle
 checkEq "a retryable class that arrived late is still not asked again" [llength $::asked] 1
 set ::reviewprose::retryMaxSpent 20000
+
+# A reply cut at its budget is re-asked with a bigger one, and that re-ask is not a
+# transport attempt: if it then fails, the retry it gets is the FIRST one (a 2 s
+# wait, the whole allowance intact) and it carries the raised budget rather than
+# falling back to no cap.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryDelays {1 1}
+runIt [list [item phase opening "opening ask" 100]]
+set ::auto_comment::cutOff 1
+answer "The opening stayed level, and White held the pawn into the middlegame, but the sentence was still"
+set ::auto_comment::cutOff 0
+checkEq "the cut answer is re-asked with a bigger budget" [lindex [lindex $::asked 1] 1] 200
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+check "the cut answer's re-ask failing earns the first retry" [settleFor {[answersQueued] == 1}]
+checkEq "and that retry keeps the raised budget, not no cap" [lindex [lindex $::asked 2] 1] 200
+# Two failures, three requests: the re-ask did not spend a retry, and the count a
+# reader is shown is the number of transport attempts.
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+check "the second failure earns the second retry" [settleFor {[answersQueued] == 1}]
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+settle
+checkEq "three transport attempts in all, the cut re-ask among neither" [llength $::asked] 4
+check "and the failure names the transport attempts it took" \
+    [string match "*asked 3 times*" [dict get $::errors $openerKey]] [dict get $::errors $openerKey]
+set ::reviewprose::retryDelays {2000 8000}
 
 # Cancel while a retry is waiting in its backoff: nothing has been sent, and the
 # timer is what stops the attempt the reader never asked for.
