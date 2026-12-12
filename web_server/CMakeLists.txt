@@ -22,6 +22,19 @@ endif()
 find_package(httplib QUIET)
 find_package(nlohmann_json QUIET)
 
+# Some distributions (Arch) package cpp-httplib as the bare header, with no
+# CMake package. It is header-only, so the header is all that is needed; it
+# adds HTTPS or compression only when told to with CPPHTTPLIB_* defines.
+if(NOT TARGET httplib::httplib)
+  find_path(SCID_WEB_HTTPLIB_INCLUDE_DIR httplib.h)
+  if(SCID_WEB_HTTPLIB_INCLUDE_DIR)
+    add_library(httplib::httplib INTERFACE IMPORTED)
+    set_target_properties(httplib::httplib PROPERTIES
+      INTERFACE_INCLUDE_DIRECTORIES "${SCID_WEB_HTTPLIB_INCLUDE_DIR}")
+    message(STATUS "scid-web: using cpp-httplib header in ${SCID_WEB_HTTPLIB_INCLUDE_DIR}")
+  endif()
+endif()
+
 if(NOT TARGET httplib::httplib OR NOT TARGET nlohmann_json::nlohmann_json)
   include(FetchContent)
 
