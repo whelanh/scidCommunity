@@ -63,6 +63,7 @@ tcl-harnesses	tclsh	tests/tcl/analysis_doors.tcl	Analysis UI doors
 tcl-harnesses	tclsh	tests/tcl/help_keys.tcl	Help keys	
 tcl-harnesses	tclsh	tests/tcl/training_menu.tcl	Training menu after the retirement	
 tcl-harnesses	tclsh	tests/tcl/engine_seed.tcl	Engine seed	
+tcl-harnesses	tclsh	tests/tcl/enginelist_search_paths.tcl	Default engine search folders	
 tcl-harnesses	tclsh	tests/tcl/auto_comment_provider.tcl	Provider layer	
 tcl-harnesses	tclsh	tests/tcl/options_write.tcl	Options file save	
 tcl-harnesses	tclsh	tests/tcl/pgn_format_prefs.tcl	PGN format preferences reach the writer	

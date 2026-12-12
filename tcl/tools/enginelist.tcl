@@ -62,6 +62,19 @@ proc ::enginelist::read {} {
     catch {source [scidConfigFile engines]}
 }
 
+# ::enginelist::defaultSearchPaths
+#   The folders searched for the default engines when no engine list has
+#   been saved yet. /opt/homebrew/bin is where Homebrew installs on Apple
+#   silicon Macs; /usr/local/bin is where it installs on Intel Macs.
+#
+proc ::enginelist::defaultSearchPaths {} {
+    return [list $::scidEnginesDir $::scidExeDir [file join $::scidExeDir "engines" ] [file join $::scidShareDir "engines" ] \
+            [ file join $::scidUserDir "engines" ]  [ file join /usr local share scid engines ] \
+            [ file join /usr local bin ] [ file join /opt homebrew bin ] [ file join  /usr bin ] \
+            [ file join /usr local games ] [ file join /usr games ] \
+            [file join $::scidExeDir "engines" "phalanx-scid" ] [file join $::scidExeDir "engines" "togaII1.2.1a" "src" ] ]
+}
+
 # Read the user Engine List file now:
 #
 catch { ::enginelist::read }
@@ -75,10 +88,7 @@ if {[llength $engines(list)] == 0} {
         set togaII "TogaII.exe"
         set stockfish "stockfish.exe"
     }
-    set scidEngPaths [list $::scidEnginesDir $::scidExeDir [file join $::scidExeDir "engines" ] [file join $::scidShareDir "engines" ] \
-            [ file join $::scidUserDir "engines" ]  [ file join /usr local share scid engines ] \
-            [ file join /usr local bin ] [ file join  /usr bin ] [ file join /usr local games ] [ file join /usr games ] \
-            [file join $::scidExeDir "engines" "phalanx-scid" ] [file join $::scidExeDir "engines" "togaII1.2.1a" "src" ] ]
+    set scidEngPaths [::enginelist::defaultSearchPaths]
 
     # The next four lists should have the same length!
     set scidEngCmds [list $stockfish $phalanx $togaII ]
