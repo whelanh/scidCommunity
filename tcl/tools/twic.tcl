@@ -108,7 +108,7 @@ proc ::twic::downloadTWICWeek {weeknum} {
   # Use auto_execok which works on all platforms (including Windows)
   if {[auto_execok curl] ne ""} {
     if {[catch {
-      exec curl -L -s -o "$zipfile" "$zipurl"
+      exec curl -f -L -s -S -o "$zipfile" "$zipurl"
     } err]} {
       error "curl download failed: $err"
     }
