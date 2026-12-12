@@ -6,6 +6,9 @@
 #include "security.hpp"
 #include "uci_manager.hpp"
 
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 #include "game.h"
 #include "pgnparse.h"
 #include "scidbase.h"
@@ -64,10 +67,47 @@ TEST(ConfigSecurity, ScanStopsAtDepthAndSkipsHiddenFolders) {
 	std::ofstream(four / "deep.pgn") << pgn;
 	std::ofstream(four / "e" / "deeper.pgn") << pgn;
 	std::ofstream(dir / ".hidden" / "secret.pgn") << pgn;
+#if defined(_WIN32)
+	// Windows also hides a folder by its attribute, whatever its name.
+	fs::create_directories(dir / "Private");
+	std::ofstream(dir / "Private" / "private.pgn") << pgn;
+	::SetFileAttributesW((dir / "Private").c_str(), FILE_ATTRIBUTE_HIDDEN);
+#endif
 
 	std::set<std::string> names;
 	for (const auto& e : scidweb::scanDatabases({dir})) names.insert(e.name);
 	EXPECT_EQ(names, (std::set<std::string>{"top.pgn", "deep.pgn"}));
+	std::error_code cleanupEc;
+	fs::remove_all(dir, cleanupEc);
+}
+
+// Several database folders: every catalog ID opens the very file it was
+// listed for, when two folders hold the same name and when one folder sits
+// deeper inside another than the scan looks.
+TEST(ConfigSecurity, CatalogIdsOpenTheListedFileAcrossFolders) {
+	auto dir = makeTempDir("multi_root");
+	const std::string pgn = "[Event \"T\"]\n\n1. e4 *\n";
+	fs::path a = dir / "a";
+	fs::path b = dir / "b";
+	fs::path nested = a / "x" / "y" / "z" / "u" / "v";
+	fs::create_directories(b);
+	fs::create_directories(nested);
+	std::ofstream(a / "games.pgn") << pgn;
+	std::ofstream(b / "games.pgn") << pgn << pgn; // a different file, same name
+	std::ofstream(nested / "deep.pgn") << pgn;
+
+	auto catalog = scidweb::scanDatabases({a, b, nested});
+	std::set<std::string> ids;
+	for (const auto& e : catalog) {
+		ids.insert(e.id);
+		auto resolved = scidweb::resolveDatabase(e.id, {a, b, nested});
+		ASSERT_TRUE(resolved.has_value()) << e.id;
+		EXPECT_EQ(fs::path(resolved->fullPath), fs::path(e.fullPath)) << e.id;
+	}
+	EXPECT_EQ(ids, (std::set<std::string>{"games.pgn", "@1/games.pgn", "deep.pgn"}));
+	EXPECT_FALSE(scidweb::resolveDatabase("@7/games.pgn", {a, b}).has_value());
+	EXPECT_FALSE(scidweb::resolveDatabase("@x/games.pgn", {a, b}).has_value());
+	EXPECT_FALSE(scidweb::resolveDatabase("@1/../a/games.pgn", {a, b}).has_value());
 	std::error_code cleanupEc;
 	fs::remove_all(dir, cleanupEc);
 }

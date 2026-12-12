@@ -1,12 +1,24 @@
 #include "config.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <set>
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef NOGDI
+#define NOGDI // wingdi.h defines ERROR, a constant in src/error.h
+#endif
+#include <windows.h>
+#else
 #include <unistd.h>
 #endif
 
@@ -49,11 +61,22 @@ bool hasTraversalComponent(const std::string& relPath) {
 // otherwise be walked to the bottom, every file of it, on each catalog.
 constexpr int kMaxScanDepth = 4;
 
-// Called for each folder a scan meets: hidden folders (.git, .cache, ...)
-// and those at the depth limit are not entered.
+// A hidden folder: a dot name (.git, .cache, ...), and on Windows also the
+// hidden attribute.
+bool isHiddenFolder(const fs::path& p) {
+	const std::string name = p.filename().string();
+	if (!name.empty() && name[0] == '.') return true;
+#if defined(_WIN32)
+	const DWORD attrs = ::GetFileAttributesW(p.c_str());
+	if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_HIDDEN)) return true;
+#endif
+	return false;
+}
+
+// Called for each folder a scan meets: hidden folders and those at the
+// depth limit are not entered.
 void limitScan(fs::recursive_directory_iterator& it) {
-	const std::string name = it->path().filename().string();
-	if ((!name.empty() && name[0] == '.') || it.depth() >= kMaxScanDepth) {
+	if (it.depth() >= kMaxScanDepth || isHiddenFolder(it->path())) {
 		it.disable_recursion_pending();
 	}
 }
@@ -133,8 +156,14 @@ std::vector<CatalogDbEntry>
 scanDatabases(const std::vector<fs::path>& dbDirs) {
 	std::vector<CatalogDbEntry> results;
 	std::set<std::string> seenCanonical;
+	// IDs are paths relative to the folder a database was found in. Two
+	// folders can hold the same relative path (games.pgn in each): the first
+	// keeps the plain ID, a later one gets "@<folder index>/" in front, so
+	// each ID opens the file it was listed for (resolveDatabase).
+	std::set<std::string> usedIds;
 
-	for (const auto& root : dbDirs) {
+	for (size_t rootIndex = 0; rootIndex < dbDirs.size(); ++rootIndex) {
+		const auto& root = dbDirs[rootIndex];
 		std::error_code ec;
 		fs::path canonicalRoot = fs::weakly_canonical(root, ec);
 		if (ec || !fs::is_directory(canonicalRoot, ec)) continue;
@@ -183,6 +212,10 @@ scanDatabases(const std::vector<fs::path>& dbDirs) {
 
 			CatalogDbEntry entry;
 			entry.id = rel.generic_string();
+			if (!usedIds.insert(entry.id).second) {
+				entry.id = "@" + std::to_string(rootIndex) + "/" + entry.id;
+				usedIds.insert(entry.id);
+			}
 			entry.name = logicalPath.filename().string();
 			entry.codec = codec;
 			entry.fullPath = canonicalLogical.string();
@@ -249,9 +282,11 @@ scanBooks(const std::vector<fs::path>& bookDirs) {
 	return results;
 }
 
+namespace {
+
+// resolveDatabase within the given folders (one, as it is called).
 std::optional<CatalogDbEntry>
-resolveDatabase(const std::string& relId,
-                const std::vector<fs::path>& dbDirs) {
+resolveDatabaseIn(const std::string& relId, const std::vector<fs::path>& dbDirs) {
 	if (hasTraversalComponent(relId)) return std::nullopt;
 
 	// Strip trailing .si5/.si4 if caller included it
@@ -310,6 +345,33 @@ resolveDatabase(const std::string& relId,
 		entry.codec = "SCID4";
 		entry.sizeBytes = safeFileSize(si4) + safeFileSize(sg4) + safeFileSize(sn4);
 		return entry;
+	}
+	return std::nullopt;
+}
+
+} // namespace
+
+// An ID from scanDatabases: "@<n>/<path>" is <path> in folder n; a plain
+// path is the database in the first folder that has it, which is the folder
+// the scan listed it from (a later folder's copy got the "@" form).
+std::optional<CatalogDbEntry>
+resolveDatabase(const std::string& relId, const std::vector<fs::path>& dbDirs) {
+	if (!relId.empty() && relId[0] == '@') {
+		const size_t slash = relId.find('/');
+		size_t index = 0;
+		const char* first = relId.data() + 1;
+		const char* last = relId.data() + (slash == std::string::npos ? relId.size() : slash);
+		auto [ptr, err] = std::from_chars(first, last, index);
+		if (slash == std::string::npos || err != std::errc() || ptr != last ||
+		    index >= dbDirs.size()) {
+			return std::nullopt;
+		}
+		auto entry = resolveDatabaseIn(relId.substr(slash + 1), {dbDirs[index]});
+		if (entry) entry->id = relId;
+		return entry;
+	}
+	for (const auto& root : dbDirs) {
+		if (auto entry = resolveDatabaseIn(relId, {root})) return entry;
 	}
 	return std::nullopt;
 }

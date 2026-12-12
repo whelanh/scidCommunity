@@ -8,6 +8,7 @@
 #include <atomic>
 #include <cerrno>
 #include <charconv>
+#include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
@@ -459,8 +460,20 @@ int main(int argc, char* argv[]) {
 			char buf[256];
 			while (std::fread(buf, 1, sizeof(buf), stdin) > 0) {
 			}
-			std::lock_guard<std::mutex> lock(stdinStop->mu);
-			if (stdinStop->server) stdinStop->server->stop();
+			// stop() does nothing until the server is running, and the pipe
+			// may close (Stop picked at once) before listen_after_bind() has
+			// started: keep trying until it has stopped or main() is done.
+			for (;;) {
+				{
+					std::lock_guard<std::mutex> lock(stdinStop->mu);
+					if (!stdinStop->server) return;
+					if (stdinStop->server->is_running()) {
+						stdinStop->server->stop();
+						return;
+					}
+				}
+				std::this_thread::sleep_for(std::chrono::milliseconds(20));
+			}
 		}).detach();
 	}
 
