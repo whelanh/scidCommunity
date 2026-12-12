@@ -49,11 +49,13 @@ npm run build
 
 ### From a package
 
-The Linux packages on the [Releases](https://github.com/whelanh/scidCommunity/releases) page include `scid-web` and its web page, so nothing has to be built. Name the folder that holds your databases and open http://127.0.0.1:8780 in a browser:
+The Linux packages and the macOS app on the [Releases](https://github.com/whelanh/scidCommunity/releases) page include `scid-web` and its web page, so nothing has to be built. Name the folder that holds your databases and open http://127.0.0.1:8780 in a browser:
 
 ```bash
 scid-web ~/chess                                    # DEB or RPM
 ./scidCommunity-<version>-x86_64.AppImage --web ~/chess   # AppImage
+scidcommunity.web ~/chess                           # Snap
+/Applications/ScidCommunity.app/Contents/MacOS/scidCommunity --web ~/chess   # macOS
 ```
 
 The web page, `scid.eco` and the bundled books are found next to the program, so their options are only needed to use others. A source build finds them the same way when its build directory is inside the source tree (as `build-web/` is below).
