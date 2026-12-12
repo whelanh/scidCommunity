@@ -418,7 +418,7 @@ translate F LichessGames {Parties de Lichess}
 translate F LichessPlayer {Joueur}
 translate F LichessNumMoves {Nombre de coups :}
 translate F LichessTopGames {Meilleures parties :}
-translate F LichessRecentGames {Parties récents :}
+translate F LichessRecentGames {Parties récentes :}
 translate F LichessSinceYear {Depuis l'année :}
 translate F LichessUntilYear {Jusqu'à l'année :}
 translate F LichessSinceMonth {Depuis (AAAA-MM) :}
@@ -909,7 +909,7 @@ translate F DbDlNewBase {Une nouvelle base de données}
 translate F DbDlNoDuplicates {Les parties qu'une base de données ouverte possède déjà (mêmes joueurs, date, résultat et mouvements) sont ignorés, donc une nouvelle importation ultérieure ajoute uniquement les nouvelles parties.}
 translate F DbDlNewBaseTitle {Nommez la nouvelle base de données}
 translate F DbDlBaseOpen {La base de données %s est ouverte. Fermez-le ou choisissez un autre nom.}
-translate F DbDlConfirm {Les fichiers %d, %s au total, seront téléchargés et décompressés. Décompréssées, les parties nécessitent plusieurs fois plus d’espace disque libre que lors de leur importation. Continuer?}
+translate F DbDlConfirm {Les fichiers %d, %s au total, seront téléchargés et décompressés. Décompressées, les parties nécessitent plusieurs fois plus d’espace disque libre que lors de leur importation. Continuer?}
 translate F DbDlDownloading {Téléchargement de %s : %s de %s}
 translate F DbDlDownloadingNoSize {Téléchargement de %s : %s}
 translate F DbDlUnpacking {Décompression de %s...}
@@ -1062,7 +1062,7 @@ translate F TreeFindStalePos {La position actuelle ne correspond plus à la posi
 # Note: the next message is the tree window title row. After editing it,
 # check the tree window to make sure it lines up with the actual columns.
 translate F TreeTitleRow \
-{    Coup                      ECO       Fréquence    Score EloMoy Perf LongMoy AnnéeMoy %Nulle %Victoires}
+{    Coup                      ECO       Fréquence    Score EloMoy Perf LongM AnnéeMoy %Nulle %Victoires}
 translate F TreeTotal {TOTAL}
 translate F TreeWindowTitle {Arbre}
 translate F DoYouWantToSaveFirst {Voulez-vous d'abord sauvegarder}
@@ -2405,7 +2405,7 @@ translate F UndeleteGame {Restaurer la partie}
 translate F ResetSort {Réinitialiser le tri}
 translate F LayoutExists {La mise en page '%s' existe déjà.}
 translate F ConfirmDeleteLayout {Êtes-vous sûr de vouloir supprimer la mise en page '%s' ?}
-translate F NoSavedLayout {Pas de dispostion d’enregistrée pour l’instant : la disposition est gardée. Options → Sauvearder Disposition pour le changer.}
+translate F NoSavedLayout {Pas de disposition d’enregistrée pour l’instant : la disposition est gardée. Options → Sauvearder Disposition pour le changer.}
 translate F ConfirmStripGames {Supprimer les annotations de %d partie(s) sélectionnée(s) ?}
 
 translate F ConvertNullMove {Convertir les coups nuls en commentaires}

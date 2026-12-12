@@ -580,7 +580,7 @@ set helpText(F,Menus) {<h1>Menus de scidCommunity</h1>
   <br>
   <li><menu>Copier toutes les parties</menu>: Sous-menu pour copier toutes les parties vers une autre base de données.</li>
   <ul>
-  <li><menu>Nouvelle basee</menu>: Crée une nouvelle base et copier toutes les parties.</li>
+  <li><menu>Nouvelle base</menu>: Crée une nouvelle base et copier toutes les parties.</li>
   <li><menu>Autres bases</menu>: List les bases de données disponibles pour copier vers.</li>
   </ul>
   <li><menu>Exporter les parties filtrées</menu>: Exporter les parties correspondant aux parties filtrées.</li>
@@ -806,7 +806,7 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   <p>
   Dans scidCommunity, vous pouvez saisir les coups d'une partie en utilisant
   la souris ou le clavier. Lorsque vous déplacez la souris sur une case,
-  celle-ci et une autre case changeront de couleur s'il y a une possibilité légale
+  celle-ci et une autre case changeront de couleur s'il y a une possibilitél légale
   se déplacer vers ou depuis cette case. C'est le <term>déménagement suggéré</term>.
   Pour effectuer ce mouvement, cliquez simplement sur le <term>gauche</term> bouton de la souris.
   Vous pouvez désactiver la suggestion de déplacement à l'aide du menu Options si cela vous ennuie.
