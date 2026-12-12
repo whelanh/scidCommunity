@@ -227,3 +227,8 @@ option(TREE_BENCH "Build the tree window performance benchmark" OFF)
 if(TREE_BENCH)
   add_subdirectory(bench)
 endif()
+
+option(BUILD_WEB_UI "Build native C++20 scid-web HTTP/SSE server" OFF)
+if(BUILD_WEB_UI)
+  add_subdirectory(web_server)
+endif()

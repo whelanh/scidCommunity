@@ -1,0 +1,105 @@
+# SCID Web UI (`scid-web`)
+
+An optional, additive **native C++20 HTTP/SSE server** (`web_server/`) and **React + TypeScript + Chessground workbench** (`web/`) built directly on SCID's Tcl-free C++ core (`scidBaseT`, `SortCache`, `SearchIndex`, `PBook`, `polyglot`).
+
+It leaves the classic Tcl/Tk `scid` binary completely untouched and is opt-in via `-DBUILD_WEB_UI=ON`.
+
+---
+
+## Features
+
+- **Native SCID Database Engine:** Opens SCID5 (`.si5`), SCID4 (`.si4`), and PGN databases directly in C++ — automatically opening writable `.si5`/`.si4` databases read-write while transparently falling back to `FMODE_ReadOnly` on `0444` reference databases (or globally with `--read-only`). Fast startup and sub-second Opening Tree queries even on 13M+ game mega-databases.
+- **Virtualized Game List:** Sortable, filterable game list supporting 10M+ games via windowed `@tanstack/react-virtual` pagination.
+- **Header, Position & Material Search:** Full SCID index header search (`search_index`), board/position search (Exact, Pawn Structure, Pawn Files, Exact Material; variations & flipped colors), and Material & Piece Pattern search (`MaterialMatch` with quick endgame/structure presets), composable with `RESET` / `AND` / `OR` filter operations.
+- **Opening Tree, Reference DB & Polyglot `.bin` Books:** Live W/D/L summary & move bars, average/performance Elo, ECO classification (`scid.eco`), independent Reference DB switcher, clickable Top Games list (jumps straight to the matching ply), and Polyglot opening book browser.
+- **Streaming UCI Engine Analysis:** Server-Sent Events (SSE) MultiPV analysis with evaluation bar, best-move & tree-move arrows, and multi-move PV click-through.
+- **Interactive Board, Editing & Saving to `.si5`:** Chessground board with pawn promotion picker, Paste FEN / Paste PGN loader, inline move comments & NAG chips, variation promotion/deletion/truncation, game header editor, and direct Save / Save as New persistence back to writable `.si5`/`.si4` databases.
+- **Resizable & Relocatable Panes:** Drag any pane border to resize, drag `⋮⋮` pane headers to split or swap panes, choose built-in layout presets, with persistence in `localStorage`.
+
+---
+
+## Requirements
+
+- **Backend (`scid-web`):** Linux/macOS (POSIX; `uci_manager` uses POSIX pipes/`fork`/`poll`), CMake ≥ 3.15, C++20 compiler. Uses system `cpp-httplib` and `nlohmann_json` via `find_package()` when installed, falling back to CMake `FetchContent`.
+- **Frontend (`web/`):** Node.js ≥ 20 and `npm` (only needed to build the static bundle; `scid-web` serves the prebuilt `web/dist/` directory with zero Node runtime at deploy time).
+
+---
+
+## Building
+
+### 1. Build the C++20 server (and optional GoogleTest suite)
+
+```bash
+cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release -DBUILD_WEB_UI=ON -DGTEST=ON
+cmake --build build-web --target scid-web scid_web_tests -j
+./build-web/scid_web_tests
+```
+
+### 2. Build the React static bundle
+
+```bash
+cd web
+npm ci
+npm run build
+```
+
+---
+
+## Running `scid-web`
+
+```bash
+./build-web/scid-web \
+  --host 127.0.0.1 \
+  --port 8780 \
+  --db-dir /path/to/scid/databases \
+  --book-dir /path/to/scid/books \
+  --eco-file ./scid.eco \
+  --engines-config /path/to/engines.json \
+  --static-dir ./web/dist \
+  --autoload "my_games,reference/bigbase"
+```
+
+### CLI Options
+
+| Flag | Default | Description |
+|---|---|---|
+| `--host <addr>` | `127.0.0.1` | Bind address (keep loopback behind a reverse proxy / Tailscale Serve) |
+| `--port <port>` | `8780` | HTTP listen port |
+| `--db-dir <dir>` | `.` | Root directory scanned for `.si5`, `.si4`, and `.pgn` databases (repeatable) |
+| `--book-dir <dir>` | *(none)* | Root directory scanned for Polyglot `.bin` books (repeatable) |
+| `--eco-file <path>` | *(none)* | Path to `scid.eco` for ECO code & opening name classification |
+| `--engines-config <path>` | *(none)* | JSON file declaring available UCI engines (see below) |
+| `--static-dir <dir>` | *(none)* | Directory containing the built `web/dist/` static assets |
+| `--autoload <ids>` | *(none)* | Comma-separated relative catalog IDs to open at startup |
+| `--tree-cache <n>` | `1000` | `TreeCache` position slots per open database |
+| `--read-only` | *(off)* | Force all databases to open read-only (disable `/games/save`) |
+| `--auth-token <token>` | *(random)* | Session token required on `/api/v1/*` requests (also reads `SCID_WEB_TOKEN`) |
+| `--allowed-host <host>` | *(loopback)* | Additional allowed `Host` header (repeatable, for reverse proxies) |
+| `--allowed-origin <orig>` | *(same-origin)* | Additional allowed `Origin` header (repeatable, e.g. dev/proxy origin) |
+
+### `engines.json` Format
+
+```json
+{
+  "engines": [
+    {
+      "id": "stockfish",
+      "name": "Stockfish 19",
+      "command": "/usr/bin/stockfish",
+      "args": [],
+      "options": {
+        "Threads": 6,
+        "Hash": 1024
+      }
+    }
+  ]
+}
+```
+
+---
+
+## Security & Safety Model
+
+- **Filesystem-respecting write safety:** Writable `.si5`/`.si4` databases open read-write for `/api/v1/bases/:id/games/save`, while read-only files (`0444`, e.g. reference mega-databases) and PGN files transparently open `FMODE_ReadOnly` and refuse writes with HTTP `403`. Pass `--read-only` to enforce global read-only mode.
+- **Canonical path allowlisting:** Database and book catalog lookups reject path traversal (`..` or paths outside configured `--db-dir` / `--book-dir`).
+- **Loopback default & browser CSRF/DNS-rebinding protection:** Binds to `127.0.0.1` by default and validates `Host` (loopback or `--allowed-host`), `Origin` / `Sec-Fetch-Site` (same-origin or `--allowed-origin`), and a per-session `X-Scid-Token` / `Bearer` token (`--auth-token` / `SCID_WEB_TOKEN`, or a random 256-bit token injected into served `index.html`). External web pages cannot invoke `/api/v1/*` endpoints through the browser. For remote/LAN/tablet access, front it with an authenticated reverse proxy or private mesh VPN (e.g. Tailscale Serve) and pass `--allowed-host` / `--allowed-origin` if the proxy rewrites those headers.
