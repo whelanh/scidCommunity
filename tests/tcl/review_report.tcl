@@ -695,5 +695,40 @@ checkEq "a block written before the language changed is still stripped" \
 checkEq "and one written in the new language" \
     [::reviewreport::stripHeader "A note.\n$spanish"] "A note."
 
+puts "\nthe catalogues this session never loaded"
+
+# ::translations holds English and the window's own language and nothing else,
+# so after a restart in another language an earlier block's marker is spelled in
+# a catalogue the table no longer carries. A language still in ::langSourceFile
+# has never been sourced: its marker is read from its own file.
+set ::scidTclDir [file join $root tcl]
+set ::languages {E D}
+array set ::langSourceFile {E english.tcl D deutsch.tcl}
+array set ::langEncoding {E utf-8 D utf-8}
+check "a catalogue this session never sourced contributes its marker" \
+    [expr {"Spielrezension" in [::reviewreport::markers]}]
+checkEq "and a block written with it is stripped, not left beside the new one" \
+    [::reviewreport::stripHeader "Mein Kommentar.\n\[Spielrezension\]\n  White: 90% accuracy"] \
+    "Mein Kommentar."
+# A strip must never fail over one odd key: a key no catalogue defines answers
+# empty rather than an error or the key itself.
+checkEq "a key no catalogue defines is empty, not an error" \
+    [::reviewreport::catalogueWord D NoSuchReviewKey] ""
+
+# English is loaded in every session, so it answers from the table and never
+# pays for a read - even with its file out of reach.
+set ::translations(E,ReviewReportMarker) "Loaded English marker"
+unset ::langSourceFile(E)
+checkEq "a loaded language answers from the table, not the file" \
+    [::reviewreport::catalogueWord E ReviewReportMarker] "Loaded English marker"
+# The file read is a session cost, not a review cost: the cached word is still
+# answered after the catalogue stops being reachable, and only a key not asked
+# for before falls back to empty.
+unset ::langSourceFile(D)
+checkEq "a word already read is answered from the cache" \
+    [::reviewreport::catalogueWord D ReviewReportMarker] "Spielrezension"
+checkEq "and a key it had not read falls back to empty" \
+    [::reviewreport::catalogueWord D ReviewCoachEndgamePhase] ""
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

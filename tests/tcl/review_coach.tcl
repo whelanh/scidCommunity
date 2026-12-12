@@ -1298,6 +1298,31 @@ foreach pair [languageCatalogues $root] {
 check "every catalogue defines the three phase labels" \
     [expr {![llength $phaseMissing]}] "missing: [join $phaseMissing {, }]"
 
+puts "\nthe catalogues this session never loaded"
+
+# ::translations holds English and the window's own language and nothing else,
+# so after a restart in another language a phase block's label is spelled in a
+# catalogue the table no longer carries. Spanish has never been sourced here:
+# its labels come out of its file, and the third one is nowhere else in this
+# test, so only the file can supply it.
+set ::languages {S D}
+array set ::langSourceFile {S spanish.tcl D deutsch.tcl}
+array set ::langEncoding {S utf-8 D utf-8}
+set everyLabel [::reviewcoach::phaseLabels]
+check "a catalogue this session never sourced contributes its three labels" \
+    [expr {"Fase de apertura" in $everyLabel \
+        && "Fase de medio juego" in $everyLabel \
+        && "Fase de final" in $everyLabel}] $everyLabel
+checkEq "and a block written with one of them is stripped, not stacked" \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Fase de final\] moves 20-30 - accuracy W 70.0% B 60.0%."] \
+    "\[Best\] \[%eval +0.20\]"
+checkEq "a key no catalogue defines is empty, not an error" \
+    [::reviewreport::catalogueWord S NoSuchReviewKey] ""
+# The coach's own header labels are stripped the same way, so its file read
+# covers them too: this word is in the German catalogue and nowhere in this test.
+check "a catalogue this session never sourced contributes its header labels" \
+    [expr {"Zusammenfassung" in [::reviewcoach::headerLabels]}]
+
 puts "\nthe batch asks again for what it did not answer"
 
 # The shape check. The summary is the only question whose answer carries labels
