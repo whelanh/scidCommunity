@@ -128,7 +128,35 @@ proc ::lss::loginDialog {} {
 #
 proc ::lss::escapeXml {text} {
   set text [string map {& &amp; < &lt; > &gt; \" &quot; \' &apos;} $text]
-  return $text
+  # Every character above U+007F becomes a numeric reference, so the request
+  # is pure ASCII: exec writes it to curl in the system encoding (cp1252 on
+  # Windows) although the envelope declares UTF-8.
+  set out ""
+  set last 0
+  foreach m [regexp -all -inline -indices {[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\x00-\x7F]} $text] {
+    lassign $m a b
+    append out [string range $text $last [expr {$a - 1}]] \
+      [::lss::xmlCharRef [string range $text $a $b]]
+    set last [expr {$b + 1}]
+  }
+  append out [string range $text $last end]
+  return $out
+}
+
+#
+# ::lss::xmlCharRef - Numeric character reference for one non-ASCII character.
+# Tcl 9 holds a character outside the BMP as one character; Tcl 8.6 holds it
+# as a surrogate pair (two characters), which is joined back to its code point.
+#
+proc ::lss::xmlCharRef {c} {
+  if {[string length $c] == 2} {
+    scan [string index $c 0] %c hi
+    scan [string index $c 1] %c lo
+    set cp [expr {0x10000 + (($hi - 0xD800) << 10) + ($lo - 0xDC00)}]
+  } else {
+    scan $c %c cp
+  }
+  return "&#$cp;"
 }
 
 #
