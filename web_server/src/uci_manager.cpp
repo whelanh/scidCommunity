@@ -14,6 +14,17 @@ namespace scidweb {
 
 namespace {
 
+bool createCloexecPipe(int fds[2]) {
+#if defined(__APPLE__)
+	if (::pipe(fds) != 0) return false;
+	::fcntl(fds[0], F_SETFD, FD_CLOEXEC);
+	::fcntl(fds[1], F_SETFD, FD_CLOEXEC);
+	return true;
+#else
+	return ::pipe2(fds, O_CLOEXEC) == 0;
+#endif
+}
+
 std::vector<std::string> uciPvToSan(const std::string& fen,
                                     const std::vector<std::string>& pvUci) {
 	std::vector<std::string> sanList;
@@ -240,7 +251,7 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 
 	int inPipe[2] = {-1, -1};
 	int outPipe[2] = {-1, -1};
-	if (::pipe2(inPipe, O_CLOEXEC) != 0 || ::pipe2(outPipe, O_CLOEXEC) != 0) {
+	if (!createCloexecPipe(inPipe) || !createCloexecPipe(outPipe)) {
 		errorOut = "Failed to create pipes for UCI engine";
 		if (inPipe[0] >= 0) { ::close(inPipe[0]); ::close(inPipe[1]); }
 		if (outPipe[0] >= 0) { ::close(outPipe[0]); ::close(outPipe[1]); }

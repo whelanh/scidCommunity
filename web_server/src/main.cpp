@@ -23,6 +23,17 @@ namespace {
 
 int g_sigWriteFd = -1;
 
+bool createCloexecPipe(int fds[2]) {
+#if defined(__APPLE__)
+	if (::pipe(fds) != 0) return false;
+	::fcntl(fds[0], F_SETFD, FD_CLOEXEC);
+	::fcntl(fds[1], F_SETFD, FD_CLOEXEC);
+	return true;
+#else
+	return ::pipe2(fds, O_CLOEXEC) == 0;
+#endif
+}
+
 void handleSignal(int) {
 	if (g_sigWriteFd >= 0) {
 		const char b = 1;
@@ -203,7 +214,7 @@ int main(int argc, char* argv[]) {
 
 	int sigPipe[2] = {-1, -1};
 	std::thread sigWatcher;
-	if (::pipe2(sigPipe, O_CLOEXEC) == 0) {
+	if (createCloexecPipe(sigPipe)) {
 		g_sigWriteFd = sigPipe[1];
 		sigWatcher = std::thread([readFd = sigPipe[0], &server]() {
 			char b = 0;
