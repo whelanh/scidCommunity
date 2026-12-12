@@ -11,9 +11,6 @@ Summary:        Chess database application with play and training functionality
 License:        GPL-2.0-or-later
 URL:            https://github.com/whelanh/scidCommunity
 Source0:        https://github.com/whelanh/scidCommunity/archive/%{commit}/scidCommunity-%{commit}.tar.gz
-# The scid-web page, built from web/ by the release workflow (COPR builds have
-# no network, so npm cannot run here).
-Source1:        https://github.com/whelanh/scidCommunity/releases/download/v%{version}/scid-web-frontend-%{version}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -21,9 +18,6 @@ BuildRequires:  tcl-devel >= 8.6
 BuildRequires:  tk-devel >= 8.6
 BuildRequires:  desktop-file-utils
 BuildRequires:  libappstream-glib
-# scid-web, the browser interface
-BuildRequires:  cpp-httplib-devel
-BuildRequires:  json-devel
 
 Requires:       tcl >= 8.6
 Requires:       tk >= 8.6
@@ -43,8 +37,6 @@ integration with online chess platforms like Chess.com and Lichess.
 %prep
 # GitHub archive creates directory named: scidCommunity-<commit>
 %autosetup -n scidCommunity-%{commit}
-mkdir -p web/dist
-tar -xzf %{SOURCE1} -C web/dist
 
 %build
 %cmake \
@@ -52,8 +44,7 @@ tar -xzf %{SOURCE1} -C web/dist
     -DCMAKE_CXX_FLAGS="%{optflags}" \
     -DBUILD_SHARED_LIBS=OFF \
     -DCPACK_PACKAGE_VERSION=%{version} \
-    -DCMAKE_INSTALL_PREFIX=/usr \
-    -DBUILD_WEB_UI=ON
+    -DCMAKE_INSTALL_PREFIX=/usr
 %cmake_build
 
 %install
@@ -68,7 +59,6 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.whel
 %doc README.md
 %{_bindir}/scidCommunity
 %{_bindir}/phalanx-scid
-%{_bindir}/scid-web
 %{_datadir}/scid/
 %{_datadir}/applications/io.github.whelanh.scidCommunity.desktop
 # CMakeLists.txt installs data/icons/hicolor (PNG sizes; the scalable SVG is
