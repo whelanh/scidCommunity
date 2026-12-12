@@ -300,6 +300,54 @@ TEST(BaseManagerAdvanced, PositionMaterialTopGamesAndSi5Save) {
 	fs::remove_all(dir);
 }
 
+// Saving replaces the game with the PGN the client sends back, which is built
+// from the tags getGame returned. The game's flags (Deleted, user flags) must
+// travel in those tags, or every save of a flagged game silently clears them.
+TEST(BaseManagerAdvanced, SaveKeepsGameFlags) {
+	auto dir = makeTempDir("si5_flags");
+	fs::path basePath = dir / "flagged";
+	{
+		scidBaseT db;
+		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.c_str()), OK);
+		const char* pgn =
+		    "[Event \"Flags\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n"
+		    "[ScidFlags \"DW\"]\n\n1. e4 e5 *\n";
+		Game g;
+		PgnParseLog log;
+		ASSERT_TRUE(pgnParseGame(pgn, std::strlen(pgn), g, log)) << log.log;
+		ASSERT_EQ(db.saveGame(&g), OK);
+		db.Close();
+	}
+
+	scidweb::ServerConfig cfg;
+	cfg.dbDirs = {dir};
+	scidweb::BaseManager mgr(cfg);
+	std::string err;
+	int status = 0;
+	auto opened = mgr.openBase("flagged", err, status);
+	ASSERT_FALSE(opened.is_null()) << err;
+	int baseId = opened["baseId"];
+
+	auto game = mgr.getGame(baseId, 1, err, status);
+	ASSERT_FALSE(game.is_null()) << err;
+	ASSERT_TRUE(game["tags"].contains("ScidFlags"));
+	EXPECT_EQ(game["tags"]["ScidFlags"], "DW");
+
+	// What the web client sends on save: its tags, then the edited moves.
+	std::string pgn;
+	for (const auto& [k, v] : game["tags"].items()) {
+		pgn += "[" + k + " \"" + v.get<std::string>() + "\"]\n";
+	}
+	pgn += "\n1. e4 e5 2. Nf3 *\n";
+	auto saved = mgr.saveGame(baseId, 1, pgn, err, status);
+	ASSERT_FALSE(saved.is_null()) << err;
+	// The returned game is decoded again from the stored index entry.
+	ASSERT_TRUE(saved["game"]["tags"].contains("ScidFlags"));
+	EXPECT_EQ(saved["game"]["tags"]["ScidFlags"], "DW");
+
+	fs::remove_all(dir);
+}
+
 TEST(SearchWildcardsAndAutocomplete, AnchoredGlobAndNameSuggestions) {
 	auto dir = makeTempDir("glob_names");
 	{
