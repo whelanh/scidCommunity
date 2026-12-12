@@ -4,6 +4,7 @@
 #include <cctype>
 #include <csignal>
 #include <cstring>
+#include <fcntl.h>
 #include <poll.h>
 #include <sstream>
 #include <sys/wait.h>
@@ -239,7 +240,7 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 
 	int inPipe[2] = {-1, -1};
 	int outPipe[2] = {-1, -1};
-	if (::pipe(inPipe) != 0 || ::pipe(outPipe) != 0) {
+	if (::pipe2(inPipe, O_CLOEXEC) != 0 || ::pipe2(outPipe, O_CLOEXEC) != 0) {
 		errorOut = "Failed to create pipes for UCI engine";
 		if (inPipe[0] >= 0) { ::close(inPipe[0]); ::close(inPipe[1]); }
 		if (outPipe[0] >= 0) { ::close(outPipe[0]); ::close(outPipe[1]); }

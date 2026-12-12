@@ -11,6 +11,7 @@
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
+#include <fcntl.h>
 #include <fstream>
 #include <httplib.h>
 #include <iostream>
@@ -202,7 +203,7 @@ int main(int argc, char* argv[]) {
 
 	int sigPipe[2] = {-1, -1};
 	std::thread sigWatcher;
-	if (::pipe(sigPipe) == 0) {
+	if (::pipe2(sigPipe, O_CLOEXEC) == 0) {
 		g_sigWriteFd = sigPipe[1];
 		sigWatcher = std::thread([readFd = sigPipe[0], &server]() {
 			char b = 0;

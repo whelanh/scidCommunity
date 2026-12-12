@@ -65,6 +65,7 @@ function makeSessionId(): string {
 export function App() {
   const sessionIdRef = useRef<string>(makeSessionId());
   const treeReqIdRef = useRef<number>(0);
+  const bookReqIdRef = useRef<number>(0);
   const gameLoadReqIdRef = useRef<number>(0);
 
   // Theme state
@@ -368,17 +369,31 @@ export function App() {
 
   // Query Polyglot book moves
   useEffect(() => {
+    const reqId = ++bookReqIdRef.current;
     if (!selectedBook) {
       setBookMoves(null);
+      setBookLoading(false);
       return;
     }
     const ctrl = new AbortController();
     setBookLoading(true);
     api
       .queryBookMoves(selectedBook, currentFen, ctrl.signal)
-      .then((res) => setBookMoves(res))
-      .catch(() => setBookMoves(null))
-      .finally(() => setBookLoading(false));
+      .then((res) => {
+        if (bookReqIdRef.current === reqId) {
+          setBookMoves(res);
+        }
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError" && bookReqIdRef.current === reqId) {
+          setBookMoves(null);
+        }
+      })
+      .finally(() => {
+        if (bookReqIdRef.current === reqId) {
+          setBookLoading(false);
+        }
+      });
     return () => ctrl.abort();
   }, [selectedBook, currentFen]);
 
