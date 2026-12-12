@@ -70,7 +70,7 @@ private:
 		std::string engineId;
 		std::string currentFen;
 		bool searching = false;
-		bool waitingBestmove = false;
+		int pendingBestmoves = 0;
 		int currentMultiPV = 3;
 		int currentThreads = 4;
 		int currentHashMb = 256;

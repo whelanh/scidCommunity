@@ -65,6 +65,7 @@ function makeSessionId(): string {
 export function App() {
   const sessionIdRef = useRef<string>(makeSessionId());
   const treeReqIdRef = useRef<number>(0);
+  const gameLoadReqIdRef = useRef<number>(0);
 
   // Theme state
   const [theme, setTheme] = useState<"auto" | "dark" | "light">(() => {
@@ -87,6 +88,8 @@ export function App() {
   const [catalogBooks, setCatalogBooks] = useState<CatalogBook[]>([]);
   const [openBases, setOpenBases] = useState<OpenBase[]>([]);
   const [activeBaseId, setActiveBaseId] = useState<number | null>(null);
+  const activeBaseIdRef = useRef<number | null>(null);
+  activeBaseIdRef.current = activeBaseId;
 
   // Per-base search filter state (header / position / material)
   const [headerFilters, setHeaderFilters] = useState<
@@ -482,7 +485,15 @@ export function App() {
       const targetEl = e.target as HTMLElement | null;
       const tag = targetEl?.tagName;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        targetEl?.isContentEditable
+      ) {
+        return;
+      }
+      if (tag === "BUTTON" && e.key === " ") return;
       if (targetEl?.getAttribute("role") === "separator") return;
       if (catalogOpen || searchOpen || loadOpen || headersOpen) return;
 
@@ -533,6 +544,7 @@ export function App() {
   // Database actions
   const handleOpenDb = async (dbId: string) => {
     const opened = await api.openBase(dbId);
+    ++gameLoadReqIdRef.current;
     setOpenBases((prev) =>
       prev.some((b) => b.baseId === opened.baseId) ? prev : [...prev, opened]
     );
@@ -547,7 +559,8 @@ export function App() {
     if (treeBaseId === baseId) {
       setTreeBaseId(null);
     }
-    if (activeBaseId === baseId) {
+    if (activeBaseIdRef.current === baseId) {
+      ++gameLoadReqIdRef.current;
       setFilterByPosition(false);
       setTreeFilterId("");
       setSelectedGameNum(null);
@@ -562,9 +575,17 @@ export function App() {
   };
 
   const handleSelectGame = async (gameNum: number) => {
-    if (activeBaseId === null) return;
+    const expectedBaseId = activeBaseIdRef.current;
+    if (expectedBaseId === null) return;
+    const reqId = ++gameLoadReqIdRef.current;
     try {
-      const detail = await api.getGame(activeBaseId, gameNum);
+      const detail = await api.getGame(expectedBaseId, gameNum);
+      if (
+        gameLoadReqIdRef.current !== reqId ||
+        activeBaseIdRef.current !== expectedBaseId
+      ) {
+        return;
+      }
       const tree = buildGameTree(detail);
       setGameTree(tree);
       setCurrentNodeId(tree.rootId);
@@ -591,13 +612,17 @@ export function App() {
     gameNum: number,
     ply: number
   ) => {
+    const reqId = ++gameLoadReqIdRef.current;
     try {
       const detail = await api.getGame(baseId, gameNum);
+      if (gameLoadReqIdRef.current !== reqId) {
+        return;
+      }
       const tree = buildGameTree(detail);
       const targetNodeId = ply > 0 ? findNodeAtMainlinePly(tree, ply) : tree.rootId;
       setGameTree(tree);
       setCurrentNodeId(targetNodeId);
-      setSelectedGameNum(baseId === activeBaseId ? gameNum : null);
+      setSelectedGameNum(baseId === activeBaseIdRef.current ? gameNum : null);
       setIsDirty(false);
       setSaveStatus(null);
       if (detail.eco || detail.ecoName) {
@@ -923,6 +948,7 @@ export function App() {
         bases={openBases}
         activeBaseId={activeBaseId}
         onSelectBase={(id) => {
+          ++gameLoadReqIdRef.current;
           setActiveBaseId(id);
           setFilterByPosition(false);
           setTreeFilterId("");

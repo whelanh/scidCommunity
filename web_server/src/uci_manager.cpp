@@ -148,7 +148,7 @@ void UciManager::Session::stopProcess() {
 	{
 		std::lock_guard<std::mutex> lock(mu);
 		searching = false;
-		waitingBestmove = false;
+		pendingBestmoves = 0;
 		currentFen.clear();
 	}
 	bestmoveCv.notify_all();
@@ -338,8 +338,11 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 						iss >> kw >> best;
 						{
 							std::lock_guard<std::mutex> lk(sp->mu);
-							sp->waitingBestmove = false;
-							sp->searching = false;
+							if (sp->pendingBestmoves > 0) {
+								--sp->pendingBestmoves;
+							} else {
+								sp->searching = false;
+							}
 						}
 						sp->bestmoveCv.notify_all();
 						sp->pushEvent("bestmove", {
@@ -350,7 +353,7 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 						std::string fenCopy;
 						{
 							std::lock_guard<std::mutex> lk(sp->mu);
-							if (sp->waitingBestmove || sp->currentFen.empty()) {
+							if (sp->pendingBestmoves > 0 || sp->currentFen.empty()) {
 								continue;
 							}
 							fenCopy = sp->currentFen;
@@ -380,7 +383,7 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 		sp->readerExited.store(true, std::memory_order_release);
 		{
 			std::lock_guard<std::mutex> lk(sp->mu);
-			sp->waitingBestmove = false;
+			sp->pendingBestmoves = 0;
 			sp->searching = false;
 		}
 		sp->bestmoveCv.notify_all();
@@ -422,23 +425,29 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 			return false;
 		}
 	} else {
-		bool wasSearching = false;
+		bool needStop = false;
+		bool needWait = false;
 		{
 			std::lock_guard<std::mutex> lk(s->mu);
-			wasSearching = s->searching;
-			if (wasSearching) {
-				s->waitingBestmove = true;
+			if (s->searching) {
+				s->pendingBestmoves += 1;
+				s->searching = false;
 				s->currentFen.clear();
+				needStop = true;
+				needWait = true;
+			} else if (s->pendingBestmoves > 0) {
+				needWait = true;
 			}
 		}
-		if (wasSearching) {
+		if (needStop) {
 			s->sendLine("stop");
+		}
+		if (needWait) {
 			std::unique_lock<std::mutex> lk(s->mu);
 			s->bestmoveCv.wait_for(lk, std::chrono::milliseconds(500), [&]() {
-				return !s->waitingBestmove ||
+				return s->pendingBestmoves == 0 ||
 				       s->readerExited.load(std::memory_order_acquire);
 			});
-			s->waitingBestmove = false;
 		}
 		if (s->currentMultiPV != multipv) {
 			s->currentMultiPV = multipv;
@@ -458,7 +467,6 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 		std::lock_guard<std::mutex> lk(s->mu);
 		s->currentFen = fen;
 		s->searching = true;
-		s->waitingBestmove = false;
 	}
 	s->sendLine("position fen " + fen);
 	s->sendLine("go infinite");
@@ -467,14 +475,19 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 
 bool UciManager::stopAnalysis(const std::string& sessionId) {
 	auto s = getOrCreateSession(sessionId);
+	bool needStop = false;
 	{
 		std::lock_guard<std::mutex> lk(s->mu);
 		if (s->searching) {
-			s->waitingBestmove = true;
+			s->pendingBestmoves += 1;
+			s->searching = false;
 			s->currentFen.clear();
+			needStop = true;
 		}
 	}
-	s->sendLine("stop");
+	if (needStop) {
+		s->sendLine("stop");
+	}
 	return true;
 }
 
