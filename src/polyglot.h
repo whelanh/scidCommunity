@@ -1,6 +1,7 @@
 #ifndef POLYGLOT_H
 #define POLYGLOT_H
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <tuple>
@@ -8,6 +9,12 @@
 
 int polyglot_open			(const char * BookFile, const int BookNumber);
 int polyglot_close		(const int BookNumber);
+
+// Size of the buffer every caller passes to polyglot_moves. The text written
+// (" SAN pct%" per book move) stays shorter than this; 4096 bytes holds every
+// legal move of any position (at most 218, about 13 bytes each), so a book
+// move is never dropped from the list, which the book editor saves back whole.
+constexpr size_t POLYGLOT_MOVES_BUFSIZE = 4096;
 
 std::vector<std::tuple<int16_t, uint8_t, uint8_t>>
 polyglot_moves(char* moves, const char* fen, const int BookNumber);

@@ -10814,7 +10814,7 @@ int sc_book_moves(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   char boardStr[100];
   db->game->GetCurrentPos()->PrintFEN(boardStr);
 
-  char moves[1024] = {};
+  char moves[POLYGLOT_MOVES_BUFSIZE] = {};
   auto extra_info = polyglot_moves(moves, boardStr, slot);
   UI_List extra_list(extra_info.size());
   for (auto [score, depth, engine_name_idx] : extra_info) {

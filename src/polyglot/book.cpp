@@ -33,6 +33,7 @@
 #include "move_legal.h"
 #include "san.h"
 #include "util.h"
+#include "../polyglot.h"
 
 // The filenames received from Tcl are UTF-8 encoded, but on Windows fopen() and
 // std::filesystem interpret narrow strings using the ANSI code page: convert
@@ -676,7 +677,7 @@ scid_book_disp(const board_t* board, char* s, const int BookNumber) {
 			std::snprintf(tmp + std::strlen(tmp), sizeof(tmp) - std::strlen(tmp),
 			              " %.0f%%", (double(score) / double(sum)) * 100.0);
 			size_t len = std::strlen(tmp);
-			if (used + len >= 1000)
+			if (used + len >= POLYGLOT_MOVES_BUFSIZE)
 				break;
 			std::memcpy(s + used, tmp, len + 1);
 			used += len;
