@@ -38,7 +38,31 @@ modules:
       env:
         CFLAGS: -ffile-prefix-map=../=.
         CXXFLAGS: -ffile-prefix-map=../=.
+    # scid-web, the browser interface. The build has no network: CMake takes
+    # cpp-httplib and nlohmann-json from the archives below instead of
+    # downloading them, and the page comes prebuilt from the release.
+    # Run it with: flatpak run --command=scid-web io.github.whelanh.scidCommunity ~/Documents
+    config-opts:
+      - -DBUILD_WEB_UI=ON
+      - -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+      - -DFETCHCONTENT_SOURCE_DIR_HTTPLIB=/run/build/scid/third_party/cpp-httplib
+      - -DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON=/run/build/scid/third_party/json
     sources:
       - type: git
         url: https://github.com/whelanh/scidCommunity.git
         commit: d17b11e9b0f76890900b54ffea7a48879880626f
+      - type: archive
+        url: https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.18.3.tar.gz
+        sha256: a0567bcd6c3fe5cef1b329b96245119047f876b49e06cc129a36a7a8dffe173e
+        dest: third_party/cpp-httplib
+      - type: archive
+        url: https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+        sha256: d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+        dest: third_party/json
+      # The release asset of the version this commit belongs to; replace both
+      # values with that release's (sha256sum the downloaded tarball).
+      - type: archive
+        url: https://github.com/whelanh/scidCommunity/releases/download/vVERSION/scid-web-frontend-VERSION.tar.gz
+        sha256: SHA256_OF_THE_RELEASE_TARBALL
+        dest: web/dist
+        strip-components: 0
