@@ -46,6 +46,9 @@ spliteco
 tcscid
 tkscid
 build/
+build-web/
+web/node_modules/
+web/dist/
 Debug
 Release
 Testing

@@ -1,0 +1,380 @@
+#include "config.hpp"
+
+#include <algorithm>
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <nlohmann/json.hpp>
+#include <set>
+#include <unistd.h>
+
+namespace fs = std::filesystem;
+
+namespace scidweb {
+
+namespace {
+
+bool isWithinRoot(const fs::path& canonicalTarget, const fs::path& canonicalRoot) {
+	auto rootIt = canonicalRoot.begin();
+	auto targetIt = canonicalTarget.begin();
+	for (; rootIt != canonicalRoot.end(); ++rootIt, ++targetIt) {
+		if (targetIt == canonicalTarget.end() || *targetIt != *rootIt) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool hasTraversalComponent(const std::string& relPath) {
+	if (relPath.empty() || relPath[0] == '/' || relPath.find('\0') != std::string::npos) {
+		return true;
+	}
+	fs::path p(relPath);
+	for (const auto& part : p) {
+		if (part == "..") {
+			return true;
+		}
+	}
+	return false;
+}
+
+uint64_t safeFileSize(const fs::path& p) {
+	std::error_code ec;
+	auto sz = fs::file_size(p, ec);
+	return ec ? 0 : static_cast<uint64_t>(sz);
+}
+
+bool isExecutableFile(const fs::path& p) {
+	std::error_code ec;
+	return fs::is_regular_file(p, ec) && ::access(p.c_str(), X_OK) == 0;
+}
+
+std::optional<fs::path> findInPath(const std::string& binary) {
+	const char* pathEnv = std::getenv("PATH");
+	if (!pathEnv) return std::nullopt;
+	std::string pathStr(pathEnv);
+	size_t start = 0;
+	while (start <= pathStr.size()) {
+		size_t end = pathStr.find(':', start);
+		std::string dir = (end == std::string::npos)
+		                      ? pathStr.substr(start)
+		                      : pathStr.substr(start, end - start);
+		if (!dir.empty()) {
+			fs::path candidate = fs::path(dir) / binary;
+			if (isExecutableFile(candidate)) {
+				return candidate;
+			}
+		}
+		if (end == std::string::npos) break;
+		start = end + 1;
+	}
+	return std::nullopt;
+}
+
+} // namespace
+
+std::optional<fs::path>
+resolveWithinRoots(const std::string& relPath,
+                   const std::vector<fs::path>& roots) {
+	if (hasTraversalComponent(relPath)) {
+		return std::nullopt;
+	}
+	for (const auto& root : roots) {
+		std::error_code ec;
+		fs::path canonicalRoot = fs::weakly_canonical(root, ec);
+		if (ec || !fs::exists(canonicalRoot, ec)) continue;
+
+		fs::path candidate = fs::weakly_canonical(canonicalRoot / relPath, ec);
+		if (ec) continue;
+		if (isWithinRoot(candidate, canonicalRoot)) {
+			return candidate;
+		}
+	}
+	return std::nullopt;
+}
+
+std::vector<CatalogDbEntry>
+scanDatabases(const std::vector<fs::path>& dbDirs) {
+	std::vector<CatalogDbEntry> results;
+	std::set<std::string> seenCanonical;
+
+	for (const auto& root : dbDirs) {
+		std::error_code ec;
+		fs::path canonicalRoot = fs::weakly_canonical(root, ec);
+		if (ec || !fs::is_directory(canonicalRoot, ec)) continue;
+
+		fs::recursive_directory_iterator it(
+		    canonicalRoot, fs::directory_options::skip_permission_denied, ec);
+		for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+			std::error_code entryEc;
+			if (!it->is_regular_file(entryEc)) continue;
+			fs::path p = it->path();
+			std::string ext = p.extension().string();
+			std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+
+			std::string codec;
+			fs::path logicalPath = p;
+			uint64_t totalSize = safeFileSize(p);
+
+			if (ext == ".si5") {
+				codec = "SCID5";
+				logicalPath.replace_extension("");
+				totalSize += safeFileSize(fs::path(logicalPath.string() + ".sg5"));
+				totalSize += safeFileSize(fs::path(logicalPath.string() + ".sn5"));
+			} else if (ext == ".si4") {
+				codec = "SCID4";
+				logicalPath.replace_extension("");
+				totalSize += safeFileSize(fs::path(logicalPath.string() + ".sg4"));
+				totalSize += safeFileSize(fs::path(logicalPath.string() + ".sn4"));
+			} else if (ext == ".pgn") {
+				codec = "PGN";
+			} else {
+				continue;
+			}
+
+			fs::path canonicalLogical = fs::weakly_canonical(logicalPath, ec);
+			if (ec || !isWithinRoot(canonicalLogical, canonicalRoot)) continue;
+
+			std::string key = codec + ":" + canonicalLogical.string();
+			if (!seenCanonical.insert(key).second) continue;
+
+			fs::path rel = fs::relative(logicalPath, canonicalRoot, ec);
+			if (ec) continue;
+
+			CatalogDbEntry entry;
+			entry.id = rel.generic_string();
+			entry.name = logicalPath.filename().string();
+			entry.codec = codec;
+			entry.fullPath = canonicalLogical.string();
+			entry.sizeBytes = totalSize;
+			results.push_back(std::move(entry));
+		}
+	}
+
+	std::sort(results.begin(), results.end(), [](const auto& a, const auto& b) {
+		if (a.sizeBytes != b.sizeBytes) return a.sizeBytes > b.sizeBytes;
+		return a.id < b.id;
+	});
+	return results;
+}
+
+std::vector<CatalogBookEntry>
+scanBooks(const std::vector<fs::path>& bookDirs) {
+	std::vector<CatalogBookEntry> results;
+	std::set<std::string> seen;
+
+	for (const auto& root : bookDirs) {
+		std::error_code ec;
+		fs::path canonicalRoot = fs::weakly_canonical(root, ec);
+		if (ec || !fs::is_directory(canonicalRoot, ec)) continue;
+
+		fs::recursive_directory_iterator it(
+		    canonicalRoot, fs::directory_options::skip_permission_denied, ec);
+		for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+			std::error_code entryEc;
+			if (!it->is_regular_file(entryEc)) continue;
+			fs::path p = it->path();
+			std::string ext = p.extension().string();
+			std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+			if (ext != ".bin") continue;
+
+			fs::path canonicalFile = fs::weakly_canonical(p, ec);
+			if (ec || !isWithinRoot(canonicalFile, canonicalRoot)) continue;
+			if (!seen.insert(canonicalFile.string()).second) continue;
+
+			fs::path rel = fs::relative(p, canonicalRoot, ec);
+			if (ec) continue;
+
+			CatalogBookEntry entry;
+			entry.id = rel.generic_string();
+			entry.name = p.filename().string();
+			entry.category = rel.has_parent_path() ? rel.parent_path().generic_string() : "top";
+			entry.fullPath = canonicalFile.string();
+			entry.sizeBytes = safeFileSize(canonicalFile);
+			results.push_back(std::move(entry));
+		}
+	}
+
+	std::sort(results.begin(), results.end(), [](const auto& a, const auto& b) {
+		if ((a.category == "top") != (b.category == "top")) {
+			return a.category == "top";
+		}
+		if (a.category != b.category) return a.category < b.category;
+		return a.name < b.name;
+	});
+	return results;
+}
+
+std::optional<CatalogDbEntry>
+resolveDatabase(const std::string& relId,
+                const std::vector<fs::path>& dbDirs) {
+	if (hasTraversalComponent(relId)) return std::nullopt;
+
+	// Strip trailing .si5/.si4 if caller included it
+	std::string cleanRel = relId;
+	std::string lowerRel = cleanRel;
+	std::transform(lowerRel.begin(), lowerRel.end(), lowerRel.begin(), ::tolower);
+	if (lowerRel.ends_with(".si5") || lowerRel.ends_with(".si4")) {
+		cleanRel.resize(cleanRel.size() - 4);
+	}
+
+	auto resolved = resolveWithinRoots(cleanRel, dbDirs);
+	if (!resolved) return std::nullopt;
+
+	std::error_code ec;
+	CatalogDbEntry entry;
+	entry.id = cleanRel;
+	entry.name = resolved->filename().string();
+	entry.fullPath = resolved->string();
+
+	auto isFileWithinAnyRoot = [&](const fs::path& p, bool required) -> bool {
+		std::error_code fileEc;
+		if (!fs::exists(p, fileEc)) return !required;
+		if (!fs::is_regular_file(p, fileEc)) return false;
+		fs::path canonicalFile = fs::weakly_canonical(p, fileEc);
+		if (fileEc) return false;
+		for (const auto& root : dbDirs) {
+			std::error_code rootEc;
+			fs::path canonicalRoot = fs::weakly_canonical(root, rootEc);
+			if (!rootEc && fs::exists(canonicalRoot, rootEc) &&
+			    isWithinRoot(canonicalFile, canonicalRoot)) {
+				return true;
+			}
+		}
+		return false;
+	};
+
+	if (lowerRel.ends_with(".pgn") && isFileWithinAnyRoot(*resolved, true)) {
+		entry.codec = "PGN";
+		entry.sizeBytes = safeFileSize(*resolved);
+		return entry;
+	}
+	fs::path si5(resolved->string() + ".si5");
+	fs::path sg5(resolved->string() + ".sg5");
+	fs::path sn5(resolved->string() + ".sn5");
+	if (isFileWithinAnyRoot(si5, true) && isFileWithinAnyRoot(sg5, false) &&
+	    isFileWithinAnyRoot(sn5, false)) {
+		entry.codec = "SCID5";
+		entry.sizeBytes = safeFileSize(si5) + safeFileSize(sg5) + safeFileSize(sn5);
+		return entry;
+	}
+	fs::path si4(resolved->string() + ".si4");
+	fs::path sg4(resolved->string() + ".sg4");
+	fs::path sn4(resolved->string() + ".sn4");
+	if (isFileWithinAnyRoot(si4, true) && isFileWithinAnyRoot(sg4, false) &&
+	    isFileWithinAnyRoot(sn4, false)) {
+		entry.codec = "SCID4";
+		entry.sizeBytes = safeFileSize(si4) + safeFileSize(sg4) + safeFileSize(sn4);
+		return entry;
+	}
+	return std::nullopt;
+}
+
+std::optional<CatalogBookEntry>
+resolveBook(const std::string& relId,
+            const std::vector<fs::path>& bookDirs) {
+	auto resolved = resolveWithinRoots(relId, bookDirs);
+	if (!resolved) return std::nullopt;
+
+	std::error_code ec;
+	if (!fs::is_regular_file(*resolved, ec)) return std::nullopt;
+	std::string ext = resolved->extension().string();
+	std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+	if (ext != ".bin") return std::nullopt;
+
+	CatalogBookEntry entry;
+	entry.id = relId;
+	entry.name = resolved->filename().string();
+	entry.fullPath = resolved->string();
+	entry.sizeBytes = safeFileSize(*resolved);
+	return entry;
+}
+
+std::vector<EngineSpec> loadEngines(const fs::path& configPath) {
+	std::vector<EngineSpec> specs;
+	std::error_code ec;
+	if (!configPath.empty() && fs::is_regular_file(configPath, ec)) {
+		std::ifstream in(configPath);
+		if (in) {
+			try {
+				nlohmann::json j = nlohmann::json::parse(in);
+				const auto& arr = j.is_array() ? j : j.value("engines", nlohmann::json::array());
+				for (const auto& item : arr) {
+					EngineSpec spec;
+					spec.id = item.value("id", "");
+					spec.name = item.value("name", spec.id);
+					spec.command = item.value("command", "");
+					spec.workdir = item.value("workdir", "");
+					spec.defaultMultiPV = item.value("defaultMultiPV", 3);
+					spec.defaultThreads = item.value("defaultThreads", 4);
+					spec.defaultHashMb = item.value("defaultHashMb", 256);
+					if (item.contains("args") && item["args"].is_array()) {
+						for (const auto& a : item["args"]) {
+							spec.args.push_back(a.get<std::string>());
+						}
+					}
+					if (item.contains("options") && item["options"].is_object()) {
+						for (auto it = item["options"].begin(); it != item["options"].end(); ++it) {
+							spec.options[it.key()] = it.value().is_string()
+							                             ? it.value().get<std::string>()
+							                             : it.value().dump();
+						}
+					}
+					if (!spec.id.empty() && !spec.command.empty()) {
+						specs.push_back(std::move(spec));
+					} else {
+						std::cerr << "[scid-web] warning: skipping engine entry in "
+						          << configPath << " missing 'id' or 'command'\n";
+					}
+				}
+				return specs;
+			} catch (const std::exception& e) {
+				std::cerr << "[scid-web] warning: failed to parse engines config "
+				          << configPath << ": " << e.what()
+				          << " (falling back to auto-detection)\n";
+			} catch (...) {
+				std::cerr << "[scid-web] warning: failed to parse engines config "
+				          << configPath << " (falling back to auto-detection)\n";
+			}
+		}
+	}
+
+	// Auto-detect local Stockfish and optional SSH UCI wrappers
+	if (auto sf = findInPath("stockfish")) {
+		EngineSpec local;
+		local.id = "sf-local";
+		local.name = "Stockfish (local)";
+		local.command = sf->string();
+		local.defaultMultiPV = 3;
+		local.defaultThreads = 4;
+		local.defaultHashMb = 256;
+		specs.push_back(std::move(local));
+	}
+	if (const char* home = std::getenv("HOME")) {
+		fs::path palatka = fs::path(home) / ".local/bin/sf-palatka-uci";
+		if (isExecutableFile(palatka)) {
+			EngineSpec e;
+			e.id = "sf-palatka";
+			e.name = "Stockfish 19 (palatka SSH)";
+			e.command = palatka.string();
+			e.defaultMultiPV = 3;
+			e.defaultThreads = 6;
+			e.defaultHashMb = 1024;
+			specs.push_back(std::move(e));
+		}
+		fs::path bframe = fs::path(home) / ".local/bin/sf-bframe-uci";
+		if (isExecutableFile(bframe)) {
+			EngineSpec e;
+			e.id = "sf-bframe";
+			e.name = "Stockfish 19 (bframe SSH)";
+			e.command = bframe.string();
+			e.defaultMultiPV = 3;
+			e.defaultThreads = 4;
+			e.defaultHashMb = 512;
+			specs.push_back(std::move(e));
+		}
+	}
+	return specs;
+}
+
+} // namespace scidweb
