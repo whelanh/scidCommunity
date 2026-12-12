@@ -14,6 +14,16 @@ exec tclsh "$0" ${1+"$@"}
 # Default values for Makefile settings:
 #
 
+# versionFromGitDescribe:
+#   The version in the output of "git describe --tags --always", without its
+#   leading "v", or "" when the output has none. A clone without release tags
+#   (a shallow clone, a CI checkout) prints a bare commit hash, and a hash is
+#   not a version: tcl/start.tcl compares major.minor at startup.
+proc versionFromGitDescribe {describe} {
+    if {[regexp {^v?([0-9]+\.[0-9]+.*)$} $describe -> version]} { return $version }
+    return ""
+}
+
 # Version detection
 set var(SCID_VERSION) "5.1.1"
 if {[info exists ::env(SCIDCOMMUNITY_VERSION)] && $::env(SCIDCOMMUNITY_VERSION) ne ""} {
@@ -32,10 +42,7 @@ if {[info exists ::env(SCIDCOMMUNITY_VERSION)] && $::env(SCIDCOMMUNITY_VERSION) 
     }
     # Fallback to git describe
     if {$git_ver eq "" && [catch {exec git describe --tags --always --dirty} describe_ver] == 0} {
-        set git_ver $describe_ver
-        if {[string index $git_ver 0] eq "v"} {
-            set git_ver [string range $git_ver 1 end]
-        }
+        set git_ver [versionFromGitDescribe $describe_ver]
     }
     if {$git_ver ne ""} {
         set var(SCID_VERSION) $git_ver

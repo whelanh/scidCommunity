@@ -34,7 +34,11 @@ if(NOT CPACK_PACKAGE_VERSION)
         if(GIT_VERSION MATCHES "^v")
           string(SUBSTRING ${GIT_VERSION} 1 -1 GIT_VERSION)
         endif()
-        set(CPACK_PACKAGE_VERSION ${GIT_VERSION})
+        # A clone without release tags prints a bare commit hash, which is
+        # not a version: fall through to the fallbacks below.
+        if(GIT_VERSION MATCHES "^[0-9]+\\.[0-9]+")
+          set(CPACK_PACKAGE_VERSION ${GIT_VERSION})
+        endif()
       endif()
     endif()
 
