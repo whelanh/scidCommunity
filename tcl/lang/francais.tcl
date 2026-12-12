@@ -127,7 +127,7 @@ menuText F PlayTournament "Jouer au tournoi..." 0 \
 menuText F Search "Rechercher" 0
 menuText F SearchReset "Réinitialiser le filtre" 0 \
   {Remettre à zéro le filtre (inclure toutes les parties)}
-menuText F SearchResetAll "Réinitialiser les filtres dans toutes les bases de données ouvertes" 0 {Inclure chaque jeu dans le filtre de chaque base de données ouverte}
+menuText F SearchResetAll "Réinitialiser les filtres dans toutes les bases de données ouvertes" 0 {Inclure chaque partie dans le filtre de chaque base de données ouverte}
 menuText F SearchNegate "Inverser le filtre" 0 \
   {Inverser le filtre}
 menuText F SearchCurrent "Position..." 0 \
@@ -138,7 +138,7 @@ menuText F SearchMaterial "Matériel ou motif..." 0 \
   {Rechercher un motif ou un matériel particulier sur l'échiquier}
 menuText F SearchMoves "Coups" 0 {Rechercher une séquence de coups dans la ligne principale}
 menuText F SearchCQL "CQL..." 0 {Rechercher avec une requête Chess Query Language}
-menuText F SearchComments "Rechercher des commentaires..." 0 {Rechercher les commentaires des jeux dans le filtre actuel}
+menuText F SearchComments "Rechercher des commentaires..." 0 {Rechercher les commentaires des parties dans le filtre actuel}
 menuText F SearchUsing "En utilisant un fichier d'options..." 3 \
   {Rechercher dans les commentaires des parties dans le filtre actuel}
 
@@ -164,7 +164,7 @@ menuText F WindowsBook "Bibliothèque d'ouvertures" 0 {Ouvrir/Fermer la biblioth
 menuText F WindowsCorrChess "Jeu par correspondance" 0 {Ouvrir/Fermer la fenêtre de jeu par correspondance}
 menuText F WindowsGraph "Graphique d'analyse" 0 {Ouvre la fenêtre Graphique avec les temps et évaluations des mouvements}
 menuText F WindowsPresentationBoard "Tableau de présentation" 0 {Ouvrir/fermer une fenêtre contenant uniquement un échiquier qui suit l’échiquier principal, pour un projecteur ou un deuxième écran}
-menuText F WindowsPresentationFreeze "Tableau de présentation gelé" 0 {Arrêtez/reprenez le tableau de présentation afin que le jeu puisse être parcouru sans que le public ne le voie}
+menuText F WindowsPresentationFreeze "Tableau de présentation gelé" 0 {Arrêtez/reprenez le tableau de présentation afin que la partie puisse être parcourue sans que le public ne la voie}
 translate F PresentationFrozen {Gelé - le tableau de présentation ne suit pas}
 
 menuText F WindowsEPD "Fenêtre EPD..." 0 {Ouvrir une fenêtre d'éditeur EPD (fichier de position)}
@@ -173,7 +173,7 @@ menuText F WindowsEPD "Fenêtre EPD..." 0 {Ouvrir une fenêtre d'éditeur EPD (f
 translate F EpdPasteAnal {Coller l’analyse}
 translate F EpdSortOpcodes {Trier les codes d'opération}
 translate F EpdAddPosition {Ajouter une position}
-translate F EpdFindPos {Trouver une position dans le jeu}
+translate F EpdFindPos {Trouver une position dans la partie}
 translate F EpdAnalPosition {Analyser les positions...}
 translate F EpdStripOpcodes {Supprimer les opcodes...}
 translate F EpdAnnotateTime {Secondes par position}
@@ -256,16 +256,16 @@ menuText F ToolsExpFilterHTMLJS "Dans un fichier HTML et JavaScript..." 24 {Expo
 menuText F ToolsExpFilterRTF "Dans un fichier RTF..." 13 \
   {Exporter les parties filtrées dans un fichier RTF en préservant le formatage des commentaires}
 menuText F ToolsExpFilterCB "Exporter le filtre vers ChessBase..." 17 \
-  {Écrivez toutes les parties filtrées dans une nouvelle base de données ChessBase}
-menuText F ToolsImportOne "Importer une partie en PGN..." 0 \
+  {Exportez toutes les parties dans le filtre vers une nouvelle base de données ChessBase}
+menuText F ToolsImportOne "Importer une partie PGN..." 0 \
   {Importer une partie à partir d'un fichier PGN}
 menuText F ToolsImportFile "Importer des fichiers PGN..." 0 \
   {Importer des parties à partir d'un ou plusieurs fichiers PGN}
 menuText F ToolsImportExportFolder "Importer/Exporter un dossier de bases de données..." 0 \
   {Transformez chaque fichier PGN et ChessBase d'un dossier en une base de données Scid, ou chaque base de données Scid en une base de données ChessBase}
-menuText F DbImportLumbra "Importer une gigabase Lumbra" 7 {Importez la Gigabase de Lumbra dans une nouvelle base de données ou une base de données ouverte, en ignorant les jeux qu'elle possède déjà}
-menuText F DbImportAjedrezCorr "Importer la correspondance d’Ajedrez" 8 {Téléchargez les jeux par correspondance Ajedrez Data dans une base de données nouvelle ou ouverte, en sautant les jeux qu'elle possède déjà}
-menuText F DbImportAjedrezOTB "Importer Ajedrez OTB" 16 {Téléchargez les jeux over-the-board d'Ajedrez Data dans une nouvelle base de données ou dans une base de données ouverte, en sautant les jeux qu'elle contient déjà.}
+menuText F DbImportLumbra "Importer une gigabase Lumbra" 7 {Importez la Lumbra Gigabase dans une nouvelle base de données ou dans une base de données ouverte, en ignorant les parties qu'elle possède déjà}
+menuText F DbImportAjedrezCorr "Importer Ajedrez" 0 {Téléchargez les parties par correspondance d’Ajedrez Data dans une base de données nouvelle ou ouverte, en ignorant les parties qu'elle possède déjà}
+menuText F DbImportAjedrezOTB "Importer Ajedrez (en présentiel)" 0 {Téléchargez les parties en présentiel d'Ajedrez Data dans une nouvelle base de données ou dans une base de données ouverte, en ignorant les parties qu'elle contient déjà.}
 menuText F FileImportRTF "Importer une partie en RTF..." 0 \
   {Importer une partie à partir d’un fichier RTF}
 menuText F ToolsStartEngine1 "Démarrer moteur 1" 16  {Démarrer moteur 1}
@@ -417,8 +417,8 @@ translate F LichessMasters {Maîtres}
 translate F LichessGames {Parties de Lichess}
 translate F LichessPlayer {Joueur}
 translate F LichessNumMoves {Nombre de coups :}
-translate F LichessTopGames {Meilleurs jeux :}
-translate F LichessRecentGames {Jeux récents :}
+translate F LichessTopGames {Meilleures parties :}
+translate F LichessRecentGames {Parties récents :}
 translate F LichessSinceYear {Depuis l'année :}
 translate F LichessUntilYear {Jusqu'à l'année :}
 translate F LichessSinceMonth {Depuis (AAAA-MM) :}
@@ -430,16 +430,16 @@ translate F LichessPlayerColor {Couleur du joueur :}
 translate F LichessWhite {Blanc}
 translate F LichessBlack {Noir}
 translate F LichessGameModes {Modes de jeu}
-translate F LichessRated {Noté}
-translate F LichessCasual {Occasionnel}
+translate F LichessRated {Classé}
+translate F LichessCasual {Non classé}
 translate F LichessTokenRequired {Un jeton API Lichess est requis.\n\nDepuis mars 2026, Lichess nécessite un jeton API pour accéder à l'explorateur d'ouverture. Veuillez saisir votre jeton dans le champ "Jeton API Lichess" ci-dessus.\n\nVous pouvez créer un jeton sur : https://lichess.org/account/oauth/token}
 translate F LichessPlayerRequired {Veuillez saisir un nom d'utilisateur Lichess pour la base de données Player.}
 translate F LichessQuerying {Interrogation de l'explorateur d'ouverture de Lichess...}
 translate F LichessFailedQuery {Échec de l'interrogation de l'explorateur d'ouverture Lichess :\n%s}
 translate F LichessPositionNotFound {Position introuvable dans la base de données %s.\n\nL'API a renvoyé :\n%s}
 translate F LichessResultsTitle {Explorateur d'ouverture de Lichess - Base de données %s}
-translate F LichessSummaryInfo {Total : %s jeux |  Les blancs gagnent : %s (%s%%) |  Nulles : %s (%s%%) |  Les Noirs gagnent : %s (%s%%)}
-translate F LichessNoGamesFound {Aucun jeu trouvé pour cette position.}
+translate F LichessSummaryInfo {Total : %s parties |  Les blancs gagnent : %s (%s%%) |  Nulles : %s (%s%%) |  Les Noirs gagnent : %s (%s%%)}
+translate F LichessNoGamesFound {Aucune partie trouvée pour cette position.}
 translate F LichessMoves {Coups :}
 translate F LichessColMove {Coup}
 translate F LichessColWhite {Blanc}
@@ -530,7 +530,7 @@ translate F WoodpeckerPausedAfter {Pause après l'exercice. Regardez la solution
 translate F WoodpeckerPause {Pause}
 translate F WoodpeckerResume {Reprendre}
 translate F WoodpeckerEnd {Fin de séance}
-translate F WoodpeckerNoSets {Pas encore d’ensemble de tactiques : appuyez sur Nouveau jeu pour commencer avec les puzzles inclus avec Scid, pour en télécharger davantage depuis Lichess ou pour utiliser un livre PGN.}
+translate F WoodpeckerNoSets {Pas encore d’ensemble de tactiques : appuyez sur Nouvel ensemble pour commencer avec les tactiques inclus avec Scid, pour en télécharger davantage depuis Lichess ou pour utiliser un livre PGN.}
 translate F WoodpeckerUnrated {%d sur %d exercices n'ont pas ! / !! notes : évaluez l'ensemble pour gagner ces bonus (les sessions précédentes sont également notées).}
 translate F WoodpeckerCycleOver {Le cycle %d est terminé. Reposez-vous jusqu'à %s, puis le cycle suivant commence, avec la moitié des jours.}
 translate F WoodpeckerCycleLine {Cycle %d : %d/%d réalisé, %d jours prévus, date limite %s.}
@@ -634,7 +634,7 @@ translate F WoodpeckerEvalPhase_write {Écrire les marques}
 translate F WoodpeckerEvalDone {Évaluation effectuée : exercices %d ; %d coups marqués ! et %d marqué !!, sur %d coups à trouver.}
 translate F WoodpeckerNoEngine {Aucun moteur UCI n'est configuré (Outils > Moteurs).}
 translate F WoodpeckerEvalAsk {Évaluez les exercices %d avec ce moteur :}
-translate F WoodpeckerOtherMode {Un autre entraînement ou jeu utilise actuellement l’échiquier.}
+translate F WoodpeckerOtherMode {Un autre entraînement ou partie utilise actuellement l’échiquier.}
 translate F WoodpeckerDatabaseBusy {La base de données de l'ensemble ne peut pas être lue lorsqu'une autre partie ou entraînement utilise l’échiquier. Terminez-le, puis réessayez.}
 translate F WoodpeckerDatabaseUnsaved {La base de données de l'ensemble contient des modifications non enregistrées. Enregistrez-les ou jetez-les avant de continuer.}
 translate F WoodpeckerNoSlot {Aucun emplacement de base de données libre pour la session : fermez une base de données et réessayez.
@@ -732,7 +732,7 @@ translate F ScreenshotSaved {Capture d'écran de l’échiquier enregistrée :}
 menuText F ToolsPublishLichessStudy "Publier la partie actuelle comme étude sur Lichess..." 0 \
   {Publiez la partie actuelle comme nouveau chapitre d'une de vos études Lichess}
 translate F LichessStudyTitle {Publier comme étude Lichess}
-translate F LichessStudyToPublish {Pour publier : %s (un chapitre par jeu)}
+translate F LichessStudyToPublish {Pour publier : %s (un chapitre par partie)}
 translate F LichessStudyToken {Jeton Lichess :}
 translate F LichessStudyCreateToken {Créer un jeton (portées étude : lecture et étude : écriture)}
 translate F LichessStudySearch {Chercher une étude}
@@ -771,12 +771,12 @@ translate F LichessStudyNameLength {Le nom de l’étude doit comporter entre 2 
 translate F LichessStudyCreating {Création de l'étude "%s"...}
 translate F LichessStudyCreateFailed {Impossible de créer l'étude "%s" : %s\n\nRien n'a été publié.}
 translate F LichessStudyDbClosed {La base de données n'est plus ouverte.}
-translate F LichessStudyTooManyGames {Vous avez sélectionné des jeux %s, mais une étude Lichess contient au maximum %s chapitres.}
-translate F LichessStudyNoGame {Il n'y a aucun jeu sur le plateau.\n\nPour publier des jeux à partir d'une base de données, sélectionnez-les dans la liste des jeux et utilisez le menu contextuel.}
+translate F LichessStudyTooManyGames {Vous avez sélectionné %s parties, mais une étude Lichess contient au maximum %s chapitres.}
+translate F LichessStudyNoGame {Il n'y a aucune partie sur l’échiquier.\n\nPour publier des parties à partir d'une base de données, sélectionnez-les dans la liste des parties et utilisez le menu contextuel.}
 translate F LichessStudyNoUsername {Impossible de lire le nom d'utilisateur dans la réponse Lichess.}
 translate F LichessStudyCurlNotFound {curl introuvable : il faut en parler à Lichess.}
-translate F LichessStudyGameNotFound {Jeu %s introuvable dans la base de données.}
-translate F LichessStudyCannotRead {Impossible de lire le jeu %s : %s}
+translate F LichessStudyGameNotFound {Partie %s introuvable dans la base de données.}
+translate F LichessStudyCannotRead {Impossible de lire la partie %s : %s}
 
 translate F LichessStudyFull {l'étude est trop longue : une étude Lichess contient au maximum %s chapitres.}
 translate F LichessStudyNoAnswer {Pas de réponse de Lichess : vérifiez votre connexion internet.}
@@ -903,16 +903,16 @@ translate F Total {Total}
 translate F readonly {lecture seule}
 
 # Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
-translate F DbDlBusy {Une collection de jeux est déjà en cours d'importation. Veuillez attendre qu'il se termine.}
-translate F DbDlTarget {Mettez les jeux dans :}
+translate F DbDlBusy {Une collection de parties est déjà en cours d'importation. Veuillez attendre qu'elle se termine.}
+translate F DbDlTarget {Mettre les parties dans :}
 translate F DbDlNewBase {Une nouvelle base de données}
-translate F DbDlNoDuplicates {Les jeux qu'une base de données ouverte possède déjà (mêmes joueurs, date, résultat et mouvements) sont ignorés, donc une nouvelle importation ultérieure ajoute uniquement les nouveaux jeux.}
+translate F DbDlNoDuplicates {Les parties qu'une base de données ouverte possède déjà (mêmes joueurs, date, résultat et mouvements) sont ignorés, donc une nouvelle importation ultérieure ajoute uniquement les nouvelles parties.}
 translate F DbDlNewBaseTitle {Nommez la nouvelle base de données}
 translate F DbDlBaseOpen {La base de données %s est ouverte. Fermez-le ou choisissez un autre nom.}
-translate F DbDlConfirm {Les fichiers %d, %s au total, seront téléchargés et décompressés. Déballés, les jeux nécessitent plusieurs fois plus d’espace disque libre lors de leur importation. Continuer?}
+translate F DbDlConfirm {Les fichiers %d, %s au total, seront téléchargés et décompressés. Décompréssées, les parties nécessitent plusieurs fois plus d’espace disque libre que lors de leur importation. Continuer?}
 translate F DbDlDownloading {Téléchargement de %s : %s de %s}
 translate F DbDlDownloadingNoSize {Téléchargement de %s : %s}
-translate F DbDlUnpacking {Déballage de %s...}
+translate F DbDlUnpacking {Décompression de %s...}
 translate F DbDlFailed {%s n'a pas pu être téléchargé :
 %s}
 translate F DbDlUnreachable {Le serveur n'est pas joignable ou il ne possède plus le fichier.}
@@ -922,15 +922,15 @@ translate F DbDlNo7z {Le déballage d'un fichier .7z nécessite 7-Zip (7zz, 7z o
 translate F DbDlUnpackFailed {%s n'a pas pu être décompressé :
 %s}
 translate F DbDlNoGames {Aucun fichier PGN ou base de données Scid n'a été trouvé dans %s.}
-translate F DbDlNeedPgn {Ce fichier est une base de données Scid, qui ne peut devenir qu'une nouvelle base de données. Pour ajouter des jeux à une base de données ouverte, téléchargez plutôt l'un des fichiers PGN.}
+translate F DbDlNeedPgn {Ce fichier est une base de données Scid, qui ne peut devenir qu'une nouvelle base de données. Pour ajouter des parties à une base de données ouverte, téléchargez plutôt l'un des fichiers PGN.}
 translate F DbDlExists {%s existe déjà. Choisissez un autre nom pour la nouvelle base de données.}
-translate F DbDlLumbraBrowser {La Gigabase de Lumbra ne peut être téléchargée qu'à partir de sa page Web, qui va maintenant s'ouvrir dans votre navigateur.}
+translate F DbDlLumbraBrowser {La Lumbra Gigabase ne peut être téléchargée qu'à partir de sa page Web, qui va maintenant s'ouvrir dans votre navigateur.}
 translate F DbDlLumbraNew {Pour une nouvelle base de données, téléchargez "Lumbra's Gigabase OTB, si5 - Scid 5.0" (ou "En ligne"), ou l'un des fichiers PGN.}
-translate F DbDlLumbraUpdate {Pour mettre à jour la base de données, téléchargez un fichier PGN tel que "OTB partial %d". Les jeux que la base de données possède déjà sont ignorés.}
+translate F DbDlLumbraUpdate {Pour mettre à jour la base de données, téléchargez un fichier PGN tel que "OTB partial %d". Les parties que la base de données possède déjà sont ignorées.}
 translate F DbDlLumbraThenChoose {Une fois le téléchargement terminé, vous choisirez le fichier téléchargé.}
 translate F DbDlLumbraWaiting {Cliquez sur OK une fois le téléchargement terminé, puis choisissez le fichier téléchargé.}
-translate F DbDlLumbraFiles {Fichiers Gigabase de Lumbra}
-translate F DbDlChooseFile {Choisissez le fichier Gigabase de Lumbra téléchargé}
+translate F DbDlLumbraFiles {Fichiers Lumbra Gigabase}
+translate F DbDlChooseFile {Choisissez le fichier Lumbra Gigabase téléchargé}
 
 # Import games (skip duplicates):
 translate F ImportInto {Importer dans :}
@@ -941,8 +941,8 @@ translate F Imported {Importé}
 translate F Updated {Mis à jour}
 translate F Into {dans}
 translate F Skipped {Sauté}
-translate F DuplicateGame {jeu en double}
-translate F DuplicateGames {jeux en double}
+translate F DuplicateGame {partie en double}
+translate F DuplicateGames {parties en double}
 translate F PgnErrorsWarnings {Erreurs/avertissements PGN :}
 translate F NoPgnErrorsWarnings {sans erreurs ni avertissements PGN.}
 
@@ -1047,7 +1047,7 @@ translate F Training {Entraînement}
 translate F PlayFromHere {Jouez à partir d'ici}
 translate F PlayFromHereHelp {Le moteur répond en premier lorsque la limite de temps ou de profondeur est atteinte. Zéro signifie aucune limite pour ce champ.}
 translate F PlayFromHereLimit {Définir la limite de temps et de profondeur}
-translate F PlayFromHereBusy {Terminez l’analyse en cours ou terminez le jeu en premier.}
+translate F PlayFromHereBusy {Terminer l’analyse en cours ou terminer le jeu en premier.}
 translate F TreeTrainingEndOfLine {Fin de ligne atteinte.}
 translate F TreeTrainingMoveNotInBase {Ce mouvement n'est pas dans la base de données.}
 translate F LockTree {Verrouiller}
@@ -1062,7 +1062,7 @@ translate F TreeFindStalePos {La position actuelle ne correspond plus à la posi
 # Note: the next message is the tree window title row. After editing it,
 # check the tree window to make sure it lines up with the actual columns.
 translate F TreeTitleRow \
-{    Coup                      ECO       Fréquence    Score EloMoy Perf avLen AnnéeMoy %Nulle %Victoires}
+{    Coup                      ECO       Fréquence    Score EloMoy Perf LongMoy AnnéeMoy %Nulle %Victoires}
 translate F TreeTotal {TOTAL}
 translate F TreeWindowTitle {Arbre}
 translate F DoYouWantToSaveFirst {Voulez-vous d'abord sauvegarder}
@@ -1165,7 +1165,7 @@ menuText F GraphOptionsBoth "Les deux" 4
 menuText F GraphOptionsPInfo "Informations joueurs" 0
 menuText F GraphOptionsEloFile "Classement Elo du fichier" 0
 menuText F GraphOptionsEloDB "Classement Elo dans la base" 0
-translate F GraphFilterTitle "Graphique de filtre : pourcentage de jeux atteignant la position"
+translate F GraphFilterTitle {Graphique de filtre : pourcentage de parties atteignant la position}
 translate F GraphAbsFilterTitle "Graphique de filtre: fréquence des parties"
 translate F GraphWinPctTitle "Graphique de filtre : % de victoire (1-0 et 0-1) à la position actuelle par année"
 translate F ConfigureFilter {Configurer l'axe des X par année, classement et coups}
@@ -1214,7 +1214,7 @@ translate F Informant+= {Les blancs ont un léger avantage}
 translate F Informant+/- {Les blancs ont l'avantage}
 translate F Informant+- {Les blancs ont un avantage décisif}
 translate F Informant+-- {La partie est gagnée}
-translate F AnalysisAutoCommentTooltip {Générez des commentaires IA pour l'ensemble du jeu}
+translate F AnalysisAutoCommentTooltip {Générez des commentaires IA pour l'ensemble de la partie}
 translate F MoveLabelBest {Meilleur}
 translate F MoveLabelExcellent {Excellent}
 translate F MoveLabelGood {Bon}
@@ -1226,8 +1226,8 @@ translate F MoveLabelGreat {Très bon}
 translate F MoveLabelMiss {Occasion manquée}
 translate F MoveLabelForced {Forcé}
 translate F MoveLabelBook {Théorie}
-translate F GameComment {Commentaire du jeu}
-translate F GameCommentTooltip {Analysez le jeu pour rechercher des mouvements annotés et générer un résumé de l'IA}
+translate F GameComment {Commentaire de la partie}
+translate F GameCommentTooltip {Analysez la partie pour rechercher des coups annotés et générer un résumé de l'IA}
 translate F ReviewGameButton {Analyse de la partie}
 translate F ReviewGameButtonTooltip {Analyser tous les coups de la ligne courante et les annoter}
 translate F ReviewMoveButton {Commentaire du coup}
@@ -1248,7 +1248,7 @@ translate F ReviewVarLines {Variantes à écrire}
 translate F ReviewVarCp {Écart des variantes (cp)}
 translate F ReviewMoveWait {Attendre la profondeur d'analyse}
 translate F ReviewMovetime {Plafond de temps (ms)}
-translate F ReviewCloudAdopted {%s from the cloud}
+translate F ReviewCloudAdopted {%s du cloud}
 translate F ReviewCloudEval {Pré-évaluation dans le cloud}
 translate F ReviewEstimatedRating {performance (de cette partie)}
 translate F ReviewOpeningMoves {Coups de l’ouverture}
@@ -1311,7 +1311,7 @@ translate F EngineName {Nom}
 translate F EngineCmd {Commande}
 translate F EngineArgs {Paramètres}
 translate F EngineLimits {Limites}
-translate F EngineLimitsHint {Laisser un champ vide pour ne pas limiter.}
+translate F EngineLimitsHint {Laisser un champ vide pour ne pas mettre de limite.}
 translate F EngineLimitsInvalid {La profondeur doit être 1-500 et le plafond de temps 1-3600000 ms ; laissez un champ vide pour ne pas limiter.}
 translate F EngineDir {Dossier}
 translate F EngineElo {Elo}
@@ -1594,7 +1594,7 @@ translate F TwinChecknextPair {Paire suivante}
 translate F TwinChecker {scidCommunity: vérificateur de doublon}
 translate F TwinCheckTournament {Parties dans le tournoi:}
 translate F TwinCheckNoTwin {Pas de doublon  }
-translate F TwinCheckNoTwinfound {Aucun doublon n'a été détecté pour ce jeu.\nPour afficher les doublons dans cette fenêtre, vous devez d'abord utiliser la fonction "Purger les doublon...". }
+translate F TwinCheckNoTwinfound {Aucun doublon n'a été détecté pour cette partie.\nPour afficher les doublons dans cette fenêtre, vous devez d'abord utiliser la fonction "Purger les doublon...". }
 translate F TwinCheckTag {Partager tags...}
 translate F TwinCheckFound1 {Scid a trouvé $result doublons}
 translate F TwinCheckFound2 { et positionné le marqueur de suppression}
@@ -1614,7 +1614,7 @@ translate F NewSubmenu "Nouveau sous-menu"
 
 # Comment editor:
 translate F AnnotationSymbols {Symboles d'annotation:}
-translate F NagSymbolsNotStored  {Not every annotation symbol could be stored on this move; the field shows the symbols the game holds.}
+translate F NagSymbolsNotStored  {Tous les symboles d’annotations n’ont pas pu être conservés pour ce coup ; ce champ montre les symboles que la partie contient.}
 translate F Comment {Commentaire:}
 translate F Format {Format}
 translate F Bold {Gras}
@@ -1656,15 +1656,15 @@ translate F BlackCrushing {Les noirs ont un avantage écrasant}
 translate F Equality {Égalité}
 translate F Unclear {Peu clair}
 translate F Diagram {Diagramme}
-translate F OnlyMove {Bougez seulement}
-translate F ActiveEquality {Egalité des chances, position active}
+translate F OnlyMove {Seul coup}
+translate F ActiveEquality {Chances égales, position dynamique}
 translate F WhiteInitiative {Les blancs ont l'initiative}
 translate F BlackInitiative {Les noirs ont l'initiative}
 translate F WhiteAttack {Les blancs ont l'attaque}
 translate F BlackAttack {Les noirs ont l'attaque}
 translate F BetterIs {Mieux vaut}
-translate F WorseMove {Pire mouvement}
-translate F EquivalentMove {Mouvement équivalent}
+translate F WorseMove {Pire coup}
+translate F EquivalentMove {Coup équivalent}
 
 # Board search:
 translate F BoardSearch {Rechercher la position actuelle}
@@ -1678,7 +1678,7 @@ translate F DBSelectTitle {Bases de données à rechercher}
 translate F SelectDBPreset {Préréglage :}
 translate F DBColumnName {Nom}
 translate F DBColumnStatus {Statut}
-translate F DBColumnGames {Jeux}
+translate F DBColumnGames {Parties }
 translate F DBColumnMemory {Mémoire}
 translate F DBColumnFile {Déposer}
 translate F DBColumnFolder {Dossier}
@@ -1693,23 +1693,23 @@ translate F DBSelectSearchMany {Recherche des filtres des bases de données %s.}
 translate F DBSelectFailedOpen {La ou les bases de données %s n'ont pas pu être ouvertes et n'ont pas été recherchées : %s}
 translate F DBSelectSets {Vues}
 translate F DBSelectSetsHint {Une vue affiche le résultat d'une recherche sur plusieurs bases de données. Cherchez à nouveau à l'intérieur pour l'affiner.}
-translate F DBSelectSet {Voir}
+translate F DBSelectSet {Vue}
 translate F DBSelectSetUse {Rechercher cette vue}
 translate F DBSelectSetClose {Fermer la vue}
-translate F MergedListTitle {Liste de jeux fusionnés}
-translate F MergedViewTitle {Afficher %s}
+translate F MergedListTitle {Liste des parties fusionnées}
+translate F MergedViewTitle {Vue %s}
 translate F MergedPrev {Page précédente}
 translate F MergedNext {Page suivante}
-translate F MergedStatus {bases de données %s, jeux %s ; affichant %s}
+translate F MergedStatus {%s bases de données, %s parties ; affichant %s}
 translate F Number {Nombre}
 translate F MergedCopyPgn {Copier des jeux au format PGN}
 translate F MergedOneList {Une liste par défaut}
 translate F MergedDatabases {Bases de données (%s)}
 translate F MergedPagerAuto {Auto (%s lignes)}
-translate F MergedPagerAll {Tous les jeux}
-translate F MergedPagerCustom {Personnalisé… %s}
-translate F MergedPagerCustomAsk {Couture…}
-translate F MergedPagerRows {Jeux par page :}
+translate F MergedPagerAll {Toutes les parties}
+translate F MergedPagerCustom {Personnaliser… %s}
+translate F MergedPagerCustomAsk {Personnaliser…}
+translate F MergedPagerRows {Parties par page :}
 translate F MergedPagerPage {Page %s de %s}
 translate F MergedMembersTitle {Bases de données}
 translate F MergedMembersAdd {Ajouter une base de données…}
@@ -1718,8 +1718,8 @@ translate F MergedNoSet {Cette vue n'est pas le résultat d'une recherche et ne 
 translate F MergedChainGone {Les recherches qui ont généré cette vue ne sont plus disponibles, une base de données ne peut donc pas aboutir au même résultat.}
 translate F MergedReplay {Application des recherches à %s}
 translate F MergedStaleDatabase {Une base de données de cette liste a été fermée. Effectuez une nouvelle recherche pour actualiser la liste.}
-translate F MergedFlagFailed {%s des jeux %s n'ont pas pu être modifiés : %s}
-translate F SearchSetName {Afficher %s · %s}
+translate F MergedFlagFailed {%s des %s parties n'ont pas pu être modifiés : %s}
+translate F SearchSetName {Vue %s · %s}
 translate F DBPresetReplace {Un préréglage portant ce nom existe — Enregistrer le remplace.}
 translate F DBPresetHint {Pré-rempli à partir des bases de données sélectionnées ; modifiez le nom pour enregistrer un deuxième préréglage sur les mêmes bases de données.}
 translate F DBPresetDelete {Supprimer le préréglage "%s" ?}
@@ -1910,8 +1910,8 @@ translate F OprepTheoryTable {Table de Théorie}
 translate F OprepTableComment {Généré à partir des %u parties au classement le plus élevé.}
 translate F OprepExtraMoves {Nombre de coups additionnels dans la table de théorie}
 translate F OprepMaxGames {Nombre maximum de parties dans la table de théorie}
-translate F OprepMergeMoves {Limite de coups pour les jeux fusionnés}
-translate F OprepMergeUnique {Fusionner uniquement les jeux uniques}
+translate F OprepMergeMoves {Limite de coups pour les parties fusionnées}
+translate F OprepMergeUnique {Fusionner uniquement les parties uniques}
 translate F OprepViewHTML {Voir en HTML}
 
 # Player Report:
@@ -1992,7 +1992,7 @@ translate F ClassifyNew {Seulement les parties qui ne possèdent pas encore de c
 translate F ClassifyCodes {Codes ECO à utiliser}
 translate F ClassifyBasic {Codes ECO de base seulement ("B12", ...)}
 translate F ClassifyExtended {Extensions ECO de Scid ("B12j", ...)}
-translate F ClassifyResult {Classement ECO terminé : $jeu(s) résultat(s) mis à jour.}
+translate F ClassifyResult {Classement ECO terminé : $result parties mises à jour.}
 
 # Compaction:
 translate F NameFile {Fichier de noms}
@@ -2026,7 +2026,7 @@ translate F ExportStripMarks {Enlever les codes de marquages de flèches et de c
 translate F OptionsExportEol {Fins de lignes :}
 translate F OptionsExportEolNative {Native}
 translate F OptionsPGNExport {Exportation PGN}
-translate F OptionsTagOrderIntro {Ordre des balises PGN restantes lors de l’écriture d’un jeu. La liste des sept balises est toujours écrite en premier, conformément à la norme PGN.}
+translate F OptionsTagOrderIntro {Ordre des balises PGN restantes lors de l’écriture d’une partie. La liste des sept balises est toujours écrite en premier, conformément à la norme PGN.}
 translate F OptionsTagOrderStr {Liste de sept tags (fixe) : événement, site, date, tour, blanc, noir, résultat}
 translate F OptionsTagOrderWhite {Classement Blancs}
 translate F OptionsTagOrderBlack {Classement Noirs}
@@ -2040,7 +2040,7 @@ translate F LoadGameNumber {Entrer le numéro de la partie à charger:}
 translate F GotoMoveNumber {Aller au coup numéro:}
 
 # Copy games dialog:
-translate F CopyAllGames {Copiez tous les jeux dans}
+translate F CopyAllGames {Copiez toutes les parties dans}
 translate F CopyGames {Copier les parties}
 translate F CopyConfirm {
  Voulez vous vraiment copier
@@ -2405,11 +2405,11 @@ translate F UndeleteGame {Restaurer la partie}
 translate F ResetSort {Réinitialiser le tri}
 translate F LayoutExists {La mise en page '%s' existe déjà.}
 translate F ConfirmDeleteLayout {Êtes-vous sûr de vouloir supprimer la mise en page '%s' ?}
-translate F NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
+translate F NoSavedLayout {Pas de dispostion d’enregistrée pour l’instant : la disposition est gardée. Options → Sauvearder Disposition pour le changer.}
 translate F ConfirmStripGames {Supprimer les annotations de %d partie(s) sélectionnée(s) ?}
 
 translate F ConvertNullMove {Convertir les coups nuls en commentaires}
-translate F ExportNagComments {Écrivez les symboles Lichess ignorés (meilleur coup, pire coup...) comme commentaires}
+translate F ExportNagComments {Écrire les symboles Lichess ignorés (meilleur coup, pire coup...) comme commentaires}
 translate F SetupBoard {Définir la position de départ}
 translate F Rotate {Rotation}
 translate F SwitchColors {Changer de couleur}
@@ -2430,10 +2430,10 @@ translate F ExportToChessBase {Exporter vers ChessBase}
 translate F ChessBaseExportNote {Crée une base de données ChessBase au format 2CBH, qui s'ouvre dans ChessBase 17 (2022) et versions ultérieures.}
 translate F ExportingTo {Exporter vers}
 translate F Exported {Exporté}
-translate F ExportLeftOut {Si ChessBase ne peut pas les stocker : balises %d, %d NAG supplémentaires, %d carrés ou flèches non vertes, jaunes ou rouges.}
+translate F ExportLeftOut {Abandonnés ;  ChessBase ne peut pas les stocker :  %d balises, %d NAG supplémentaires, %d carrés ou flèches non vertes, jaunes ou rouges.}
 translate F ImportExportFolderTitle {Importer ou exporter des bases de données}
 translate F SourceFolder {Dossier source :}
-translate F DestinationFolder {Dossier de destination :}
+translate F DestinationFolder {Dossier destination :}
 translate F KeepFolderStructure {Conserver la structure des dossiers}
 translate F KeepFolderStructureHelp {Chaque sous-dossier de la source obtient le même sous-dossier dans la destination.}
 translate F AllInOneFolder {Tout dans un seul dossier}
@@ -2454,7 +2454,7 @@ translate F UseLastTag {Utilisez les tags de la dernière partie}
 translate F Random {Aléatoire}
 translate F BackToMainline {Revenir à la ligne principale}
 translate F LeaveVariant {Quitter la variante}
-translate F Autoplay {Jeu automatique}
+translate F Autoplay {Coups automatique}
 translate F ShowHideCoords {Afficher/Masquer Coord.}
 translate F ShowHideEvalBar {Afficher/Masquer la barre d'évaluation}
 translate F ShowHideMaterial {Afficher/Masquer matériel}
@@ -2526,8 +2526,8 @@ translate F ICCFClose {Fermer}
 translate F ICCFUpdateGames {Mettre à jour les parties}
 translate F ICCFSendMoves {Envoyer des coups}
 translate F ICCFEvaluate {Évaluer}
-translate F ICCFEvaluating {Évaluation du jeu %s de %s...}
-translate F ICCFEvaluated {Évalué : %s mouvements ajoutés, %s ignorés, %s échoué}
+translate F ICCFEvaluating {Évaluation de la partie %s sur %s...}
+translate F ICCFEvaluated {Évalué : %s coups ajoutés, %s ignorés, %s échoués}
 translate F ICCFEvaluateNoEngine {Aucun moteur n'est disponible. Attribuez d'abord un moteur au raccourci F2 dans Configure Engines.}
 translate F ICCFYourMessage {Votre message}
 translate F ICCFGameID {Partie}
@@ -2566,8 +2566,8 @@ translate F LSSClose {Fermer}
 translate F LSSUpdateGames {Mettre à jour les parties}
 translate F LSSSendMoves {Envoyer des coups}
 translate F LSSEvaluate {Évaluer}
-translate F LSSEvaluating {Évaluation du jeu %s de %s...}
-translate F LSSEvaluated {Évalué : %s mouvements ajoutés, %s ignorés, %s échoué}
+translate F LSSEvaluating {Évaluation de la partie %s sur %s...}
+translate F LSSEvaluated {Évalué : %s coups ajoutés, %s ignorés, %s échoué}
 translate F LSSEvaluateNoEngine {Aucun moteur n'est disponible. Attribuez d'abord un moteur au raccourci F2 dans Configure Engines.}
 translate F LSSGamesList {Liste des parties}
 translate F LSSOpponentMessage {Message de l'adversaire}
@@ -2628,7 +2628,7 @@ translate F CQLSearchFailed {La recherche CQL a échoué :}
 translate F CQLUnreadableGames {%d partie(s) n'ont pas pu être lues}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
-translate F NagLimitReached {This move already carries the maximum number of annotation symbols}
+translate F NagLimitReached {Ce coup a déjà le maximum du nombre de symboles d’annotations.}
 
 translate F StackTitle {Modifier la pile}
 translate F StackEdit {Modifier la pile}

@@ -82,23 +82,25 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a Annotating>Annotation de parties</a></li>
   <li><a BatchAnnotate>Annotation en lots</a> (une sélection de parties)</li>
   <li><a PGNChessDB>Arbre de ChessDB (bouton fenêtre PGN)</a></li>
+  <li><a TreeMasks>Arbres, masque</a></li>
   <li><a Author>Auteur, contact</a></li>
   </ul>
   
   <h3>B</h3>
   <ul>
   <li><a PGNTablebase>Base de finales (bouton fenêtre PGN)</a></li>
+   <li><a Switcher>Base de données : changer de base </a> </li>
+   <li><a Formats>Base de données : formats de fichiers</a></li>
+   <li><a Sorting>Base de données : tri</a></li>
   </ul>
   
   <h3>C</h3>
   <ul>
   <li><a CQL>Chess Query Language (CQL)</a></li>
   <li><a ImportChessCom>Chess.com, importation de jeux depuis </a></li>
-  <li><a ECO>Classification d'ouverture (ECO)</a></li>
   <li><a ECO>Classification des ouvertures ECO</a></li>
   <li><a Clipbase>Clipbase</a></li>
   <li><a ReviewMoveButton><b>Commentaire de coups</b></a> (bouton fenêtre moteur)</li>
-  <li><a Compact>Compactage d'une base de données</a></li>
   <li><a Compact>Compactage de base de données</a></li>
   <li><a Hints>Conseils</a></li>
   <li><a Author>Contact (coordonnées de l’auteur)</a></li>
@@ -112,16 +114,16 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <ul>
   <li><a LichessTournament>Diffusions de tournois Lichess</a></li>
   <li><a Flags>Drapeaux</a></li>
-  <li><a Flags>Drapeaux de parties</a></li>
   </ul>
   
   <h3>E</h3>
   <ul>
+  <li><a ECO>ECO, Classification des ouvertures</a></li>
   <li><a Comment>Éditeur de commentaires</a></li>
   <li><a FICS Training>Entraînement : cours FICS</a></li>
   <li><a OpeningTrainer>Entraînement : ouvertures</a></li>
-  <li><a TacticsTrainer>Entraînement : Tactiques</a></li>
-  <li><a FindBestMove>Entraînement : Trouver le meilleur coup</a></li>
+  <li><a TacticsTrainer>Entraînement : tactiques</a></li>
+  <li><a FindBestMove>Entraînement : trouver le meilleur coup</a></li>
   <li><a Export>Exportation de parties vers des fichiers texte</a></li>
   </ul>
   
@@ -129,7 +131,6 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <ul>
   <li><a Tree>Fenêtre arbre</a></li>
   <li><a Switcher>Fenêtre changer de base </a> </li>
-  <li><a Switcher>Fenêtre changer de base de données </a> </li>
   <li><a PInfo>Fenêtre d'informations sur le joueur </a> </li>
   <li><a Reports Player>Fenêtre de rapport du joueur </a> </li>
   <li> <a PList> Fenêtre de recherche de joueur </a> </li>
@@ -148,10 +149,8 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a FICS>FICS, jouer sur Internet</a></li>
   <li><a FICSfindOpp>FICS, trouver un adversaire </a></li>
   <li><a Searches Filter>Filtre </a></li>
-  <li><a Searches Filter>Filtre de recherche</a></li>
   <li><a Export>Filtre, exportation</a></li>
   <li><a Formats>Formats de fichiers</a></li>
-  <li><a Formats>Formats de fichiers de base de données</a></li>
   <li><a GameList Browsing>Fusion de parties</a></li>
   </ul>
   
@@ -184,25 +183,24 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a GameList>Liste de parties (fenêtre)</a> </li>
   <li><a Engine Configure>Liste des moteurs </a></li>
   <li><a Book>Livres</a></li>
-  <li><a BookTuning>Livres (réglage)</a></li>
+  <li><a BookTuning>Livres (réglages)</a></li>
   </ul>
   
   <h3>M</h3>
   <ul>
   <li><a Maintenance>Maintenance de base de données</a></li>
   <li><a TreeMasks>Masques pour arbres</a></li>
-  <li><a TreeMasks>Masques pour l’arbre</a></li>
-  <li><a Eboards>Matériel externe (e-boards)</a></li>
+  <li><a Eboards>Matériel externe (échiquier électroniques)</a></li>
   <li><a Tree Best> Meilleures parties</a></li>
   <li><a Menus Help>Menu Aide</a></li>
   <li><a Menus Database>Menu Base de données</a></li>
   <li><a Menus Search>Menu de recherche</a></li>
   <li><a Menus Edit>Menu Édition </a></li>
+   <li><a Menus Windows>Menu Fenêtres</a></li>
   <li><a Menus File>Menu Fichier</a></li>
   <li><a Menus Play>Menu Jouer</a></li>
   <li><a Menus Tools>Menu Outils </a></li>
-  <li><a Menus Game>Menu partie</a></li>
-  <li><a Menus Windows>Menu Windows</a></li>
+  <li><a Menus Game>Menu Partie</a></li>
   <li><a Menus>Menus</a></li>
   <li><a Metadata>Métadonnées</a></li>
   <li><a Metadata>Métadonnées Dublin Core</a></li>
@@ -244,8 +242,9 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a Searches Moves>Recherche de séquences de coups</a></li>
   <li><a Tmt>Recherche de tournoi</a></li>
   <li><a Searches>Recherches</a></li>
-  <li><a Searches Material>Recherches de matériaux/motifs</a></li>
+  <li><a Searches Material>Recherches de matériel/motifs</a></li>
   <li><a Searches Board>Recherches de parties</a></li>
+  <li><a Searches Filter>Recherche, filtre</a></li>
   </ul>
   
   <h3>S</h3>
@@ -261,16 +260,10 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <h3>T</h3>
   <ul>
   <li><a Crosstable>Table de tournoi </a> </li>
-  <li><a DownloadTWIC>Téléchargements TWIC (La semaine des échecs) </a></li>
+  <li><a DownloadTWIC>Téléchargements les parties TWIC </a></li>
   <li><a GameList Browsing>Télécharger et fusionner des parties</a></li>
-  <li><a DownloadTWIC>Télécharger les jeux TWIC </a></li>
   <li><a LichessTournament>Tournois Lichess, diffusion</a></li>
   <li><a Sorting>Tri d'une base de données</a></li>
-  <li><a Sorting>Tri de base de données</a></li>
-  </ul>
-  
-  <h3>U</h3>
-  <ul>
   </ul>
   
   <h3>V</h3>
@@ -287,8 +280,8 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
 set helpTitle(F,Guide) "Guide rapide d'utilisation de scidCommunity"
 set helpText(F,Guide) {<h1>Guide rapide d'utilisation de scidCommunity</h1>
   <p>
-  scidCommunity est une application de base de données d'échecs ; avec elle, vous pouvez
-  lire bases de données de jeux d'échecs, éditer des parties et
+  scidCommunity est un logiciel de base de données d'échecs ; avec lui, vous pouvez
+  consulter des bases de données de parties d'échecs, éditer des parties et
   <a Searches>rechercher</a> des parties selon divers critères.
   </p>
   <p>
@@ -300,23 +293,23 @@ set helpText(F,Guide) {<h1>Guide rapide d'utilisation de scidCommunity</h1>
   <p>
   Vous pouvez utiliser scidCommunity pour ajouter des parties d'échecs à une base de
   données, en utilisant le clavier ou la souris pour entrer des coups. Voir la page
-  d'aide sur <a Moves>entrer des coups d'échecs</a> pour plus de détails.
+  d'aide <a Moves>entrer des coups d'échecs</a> pour plus de détails.
   </p>
   <p>
   Vous pouvez également utiliser scidCommunity comme navigateur de fichiers
   <a PGN>PGN</a>, en collant du texte <a PGN>PGN</a> dans <a Import>la fenêtre
   d’import</a> ou en ouvrant un fichier <a PGN>PGN</a> dans scidCommunity. Cependant,
   les fichiers <a PGN>PGN</a> ne peuvent pas être modifiés par scidCommunity (il les
-  ouvre en lecture seule) et ils utilisent plus de mémoire et sont plus lents à charger,
-  donc pour les gros fichier <a PGN>PGN</a>, il est recommandé de créer une base de
-  données scidCommunity à partir d'eux d'abord avec l’utilitaire <a Pgnscid>pgnscid</a>.
+  ouvre en lecture seule) et ils utilisent plus de mémoire et sont plus lents à charger.
+  Pour les gros fichier <a PGN>PGN</a>, il est recommandé de d’abord créer une base de
+  données scidCommunity à partir d'eux avec l’utilitaire <a Pgnscid>pgnscid</a>.
   </p>
   <p>
   Les fenêtres peuvent être utilisées en mode ancré ou comme fenêtres indépendantes
   (option à cocher dans le menu options). En mode ancré, les fenêtres les plus
   importantes sont intégrées dans une fenêtre principale. Les fenêtres peuvent être
   réorganisées en faisant un clic droit sur l'onglet (là où se trouve le titre de la
-  fenêtre) et en faisant glisser les onglets d'un bloc à un autre. Le menu pour chacun
+  fenêtre) et en faisant glisser les onglets d'un bloc à un autre. Le menu pour chaque
   fenêtre qui en possède un (marquée d'un triangle à gauche de l'onglet) s'ouvre en
   faisant un clic gauche sur l'onglet.
   </p>
@@ -385,7 +378,7 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <h4>Comment puis-je voir le code d'ouverture ECO pour la position actuelle ?</h4>
   <p>
   Le code ECO est affiché sur la ligne inférieure de la zone d’information sur la
-  partie, sous l'échiquier dans le <a MainWindow>fenêtre principale</a>, si le fichier
+  partie, sous l'échiquier dans la <a MainWindow>fenêtre principale</a>, si le fichier
   de classement ECO (<b>scid.eco</b>) est chargé. <br> La page d’aide <a ECO>codes
   ECO</a> explique comment charger un fichier de classification ECO et choisir les
   options afin qu'il soit chargé à chaque démarrage de scidCommunity.
@@ -409,8 +402,8 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <h4>Chaque fois que j'entre un coup quand il en existe déjà un autre, une boîte de
   dialogue "Remplacer le coup ?" apparaît. Comment puis-je éviter cela ?</h4>
   <p>
-  Désactiver l’option <b>Demander avant de remplacer les coups</b> dans le <menu>Options
-  : coups</menu>. Ou bien, prenez l'habitude de reprendre vos coups en utilisant un
+  Désactiver l’option <b>Demander avant de remplacer les coups</b> dans <menu>Options :
+  coups</menu>. Ou bien, prenez l'habitude de reprendre vos coups en utilisant un
   clic-droit, ce qui supprime le coup du jeu si vous êtes au dernier coup du jeu.
   </p>
   
@@ -448,8 +441,8 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   Comment puis-je tous les corrigez ?</h4>
   <p>
   Vous pouvez modifier des noms individuels ou vérifier l'orthographe de tous les noms
-  dans une base de données avec les commandes dans le <menu>Base de données :
-  maintenance des noms</menu>. Voir la page <a Maintenance Editing>maintenance</a>.
+  dans une base de données avec les commandes dans <menu>Base de données : maintenance
+  des noms</menu>. Voir la page <a Maintenance Editing>maintenance</a>.
   </p>
   
   <h4>J'ai deux bases de données ouvertes : une avec mes propres parties et une grande
@@ -470,86 +463,85 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
 set helpTitle(F,MainWindow) "Fenêtre principale de scidCommunity"
 set helpText(F,MainWindow) {<h1>Fenêtre principale de scidCommunity</h1>
   <p>
-  La fenêtre principale de scidCommunity affiche la position actuelle sur le tableau du
-  jeu actif et informations sur le jeu actuel et la base de données.
-  Des pages d'aide distinctes décrivent le <a Menus>menus</a> et les moyens de
-  <a Moves>entrer des coups d'échecs</a>.
+  La fenêtre principale de scidCommunity montre la position actuelle sur l’échiquier
+  actif et les informations sur la partie et la base de données actuels. Des pages
+  d'aide distinctes décrivent le <a Menus>menus</a> et les moyens d’<a Moves>entrer des
+  coups d'échecs</a>.
   </p>
   
-  <h3>L'espace d'informations sur le jeu</h3>
+  <h3>L'espace d'informations sur la partie</h3>
   <p>
-  La zone située sous l'échiquier affichant des informations sur le jeu est
-  appelé le <term>zone d'informations sur le jeu</term>.  Ses trois premiers
-  les lignes affichent des informations telles que les joueurs, leur pays, leur résultat,
-  date et lieu.  Ces informations sont tirées du PGN des jeux
-  en-tête. Pour afficher les informations sur le pays, les champs
-  WhiteCountry/BlackCountry doivent être disponibles. La quatrième ligne
-  indique la position actuelle dans le jeu et quel est le prochain mouvement
-  est.
+  La zone située sous l'échiquier affichant des informations sur la partie est appelé le
+  <term>zone d'informations sur la partie</term>. Ses trois premières lignes affichent
+  des informations telles que les joueurs, leur pays, le résultat, la date et le lieu.
+  Ces informations sont tirées de l’en-tête du fichier PGN. Pour afficher les
+  informations sur le pays, les champs WhiteCountry/BlackCountry doivent être remplies.
+  La quatrième ligne indique la position actuelle dans la partie et le prochain coup.
   </p>
   <p>
-  De plus, les drapeaux définis pour un jeu donné sont affichés. Ici, personnalisé
-  les drapeaux n'apparaissent que par leur numéro respectif alors que la norme
-  les drapeaux montrent également leur signification textuelle.
+  De plus, les drapeaux définis pour une partie donnée sont affichés. Les drapeaux
+  personnalisé n'apparaissent que par leur numéro respectif alors que les drapeaux
+  standards montrent également leur signification textuelle.
   </p>
   <p>
-  A côté des drapeaux un lien appelé <term>Bavoir</term> peut apparaître au cas où le
-  L'en-tête PGN contient un lien bibliographique, c'est-à-dire. un lien vers les échecs
-  littérature. Ce lien doit être placé dans un champ d'en-tête spécial
-  appelé <term>Bavoir</term> et relie le jeu à une base de données BibTeX contenant
-  les informations bibliographiques. Cette liaison est effectuée par presque
-  structure LaTeX standard, c'est-à-dire la <term>Bavoir</term> champ
-  contient d'abord la clé BibTeX. Informations supplémentaires (par exemple page,
-  numéro de jeu...) peut être ajouté par <b>, ajouter des informations</b>. Donner plus que
-  un lien bibliographique plusieurs de ces entrées peuvent être séparées par
-  <b> ; </b> (c'est-à-dire espace point-virgule espace). Pour résoudre le problème bibliographique
-  référence, scidCommunity recherche d'abord un fichier .bib nommé comme la base de données
-  dans le répertoire de la base de données. S'il ne trouve pas un tel fichier, il a recours
-  à <b>~/.scid/data/Bookshelf.bib</b>.
+  A côté des drapeaux un lien appelé <term>Bib</term> peut apparaître au cas où
+  l'en-tête PGN contient un lien bibliographique, c'est-à-dire. un lien vers la
+  littérature échiquéenne. Ce lien doit être placé dans un champ d'en-tête spécial
+  appelé <term>Bib</term> et relie la partie à une base de données BibTeX contenant les
+  informations bibliographiques. Ce lien est effectuée par une structure LaTeX presque
+  standard, c'est-à-dire que le champ <term>Bib</term> contient d'abord la clé BibTeX.
+  Des informations supplémentaires (par exemple page, numéro de jeu...) peuvent être
+  ajoutées par <b>ajouter des informations</b>. Pour donner plus qu’un lien
+  bibliographique, les différentes entrées peuvent être séparées par <b> ; </b>
+  (c'est-à-dire espace point-virgule espace). Pour trouver la référence bibliographique
+  référence, scidCommunity recherche d'abord un fichier .bib nommé comme la base de
+  données dans le répertoire de la base de données. S'il ne trouve pas un tel fichier,
+  il a recours à <b>~/.scid/data/Bookshelf.bib</b> dans le dossier <b>data</b> du
+  répertoire de l’utilisateur de scidCommunity(<b>~/.scidX.Y/data/</b> sous Linux,
+  <b>~/Library/Application Support/scidCommunity/data/</b> sous macOS,
+  <b>%APPDATA%\scidCommunity\data\</b> sous Windows).
   </p>
   <p>
-  La cinquième ligne montre le <a ECO>ÉCO</a> (Encyclopédie des échecs
-  Ouvertures) pour le poste actuel, si le poste apparaît dans
-  le fichier ECO utilisé.
+  La cinquième ligne montre le code <a ECO>ECO</a> (Encyclopédie des échecs Ouvertures)
+  pour la position actuelle, si la position apparaît dans le fichier ECO utilisé.
   </p>
   <p>
-  Si scidCommunity peut trouver un fichier photo approprié (soit dans ~/.scid, soit dans le fichier de scidCommunity
-  répertoire de partage dans le dossier photos) et photos pour les joueurs
-  existent, ces photos apparaissent également dans la zone d'information. (Convient
-  les fichiers photo peuvent être téléchargés à partir du <url
-  http://scid.sourceforge.net/>Site Web de la communauté scid</url>; un document de
-  leur format est contenu dans ces fichiers.) Cependant, le lecteur
-  les photos ont tendance à cacher du texte dans la zone d’information.  Par conséquent,
-  ils peuvent être réduits temporairement en cliquant dessus.
+  Si scidCommunity peut trouver un fichier photo approprié (soit dans ~/.scid, soit dans
+  le répertoire partagé de scidCommunity dans le dossier photos) et que des photos pour
+  les joueurs existent, ces photos apparaissent également dans la zone d'information.
+  (Les fichiers photo peuvent être téléchargés à partir du site web de scidCommunity
+  <url http://scid.sourceforge.net/> scid</url>; la documentation sur leur format est
+  contenu dans ces fichiers.) Cependant, les photos ont tendance à cacher du texte dans
+  la zone d’information. Par conséquent, elles peuvent être réduites temporairement en
+  cliquant dessus.
   </p>
   <p>
-  La zone d'informations du jeu comporte un menu activé avec le bouton droit de la souris,
-  avec des options pour masquer le prochain mouvement (utile si vous vous entraînez à l'aide d'un jeu
-  et je veux deviner chaque coup) et supprimer ou restaurer la partie en cours.
-  Vous pouvez également activer ce menu sans utiliser la souris, en appuyant sur la touche
-  <b>[F9]</b> touche de fonction.
+  La zone d'informations du jeu comporte un menu activé par un clic-droit, avec des
+  options pour masquer le prochain coup (utile si vous vous entraînez à l'aide d'une
+  partie et voulez deviner chaque coup) et pour supprimer ou restaurer la partie en
+  cours. Vous pouvez également activer ce menu sans utiliser la souris, en appuyant sur
+  la touche <b>[F9]</b>.
   </p>
   <p>
-  Sur le côté droit du tableau, le bilan matière peut être
-  affiché par des symboles de petites pièces. Par ex. si les blancs ont capturé un
-  fou tandis que les noirs ont capturé un chevalier, un fou blanc et un noir
-  le chevalier se présente.
+  Sur le côté droit de l’échiquier, le bilan matériel peut être affiché par des symboles
+  de petites pièces. Par exemple si les blancs ont capturé un fou tandis que les noirs
+  ont capturé un cavalier, un fou blanc et un cavalier noir apparaissent.
   </p>
   <h3>La barre d'état</h3>
   <p>
-  La barre d'état affiche des informations sur la base de données actuelle.
-  Le premier champ indique le statut du jeu : <b>XX</b> ça veut dire que ça a été
-  modifié et pas encore enregistré, alors que <b>--</b> signifie qu'il est inchangé,
-  et <b>%%</b> indique que la base de données est en lecture seule (non modifiable).
+  La barre d'état affiche des informations sur la base de données actuelle. Le premier
+  champ indique le statut de la partie : <b>XX</b> signifie qu’elle a été modifiée et
+  pas encore enregistrée, alors que <b>--</b> signifie qu'elle est inchangée, et
+  <b>%%</b> indique que la base de données est en lecture seule (non modifiable).
   </p>
   <p>
-  Si vous souhaitez qu'une base de données soit ouverte en lecture seule, définissez simplement les autorisations
-  de ses fichiers scidCommunity, ou au moins de son fichier d'index, par exemple :
-  <b>chmod a-w monfichier.si3</b>
-  en tant que commande shell, et elle sera ouverte en lecture seule par scidCommunity.
+  Si vous souhaitez qu'une base de données soit ouverte en lecture seule, définissez
+  simplement les autorisations de ses fichiers scidCommunity, ou au moins de son fichier
+  d'index, par exemple : <b>chmod a-w monfichier.si3</b> dans une commande shell, et
+  elle sera ouverte en lecture seule par scidCommunity.
   </p>
   <p>
-  La barre d'état indique également combien de jeux sont actuellement dans le
+  La barre d'état indique également combien de parties sont actuellement dans le
   <a Searches Filter>filtre</a>.
   </p>
   
@@ -559,47 +551,45 @@ set helpText(F,MainWindow) {<h1>Fenêtre principale de scidCommunity</h1>
 
 
 set helpTitle(F,Menus) "Menus"
-set helpText(F,Menus) {<h1>scidCommunity menus</h1>
+set helpText(F,Menus) {<h1>Menus de scidCommunity</h1>
   
-  <h3><name File>File</name></h3>
+  <h3><name File>Fichier</name></h3>
   <ul>
-  <li><menu>New</menu>: Creates a new empty scidCommunity database.</li>
-  <li><menu>Open</menu>: Opens an existing scidCommunity database.</li>
-  <li><menu>Finder</menu>: Opens the <a Finder>File Finder</a>.</li>
-  <li><menu>Bookmarks</menu>: <a Bookmarks>Bookmarks</a> and bookmark
-  functions.</li>
+  <li><menu>Nouvelle</menu>: Crée une nouvelle base de donnée scidCommunity vide</li>
+  <li><menu>Ouvrir</menu>: Ouvre une base de donnée scidCommunity existante</li>
+  <li><menu>Explorer</menu>: Ouvre <a Finder>l’explorateur de fichier</a>.</li>
+  <li><menu>Signets</menu>: Gestion des <a Bookmarks>signets</a>.</li>
   <br>
-  <li><menu>Open base as tree</menu>: Opens the tree window for a
-  selected database.</li>
-  <li><menu>Open recent base as tree</menu>: Offers a list of recently
-  opened bases to get their tree window.</li>
+  <li><menu>Ouvrir base comme arbree</menu>: Ouvre la fenêtre pour la base selectionnée</li>
+  <li><menu>Ouvrir base récente comme arbree</menu>: Propose une liste de bases
+  récemment ouvertes pour en ouvrir les fenêtres arbre.</li>
   <br>
-  <li><menu>Open Lichess Tournament</menu>: Downloads and opens live Lichess tournament broadcast games.</li>
-  <li><menu>Import my Lichess</menu>: Imports games from your Lichess account.</li>
-  <li><menu>Import my chess.com</menu>: Imports games from your chess.com account.</li>
+  <li><menu>Ouvrir Tournoi LIchess</menu>: Télécharger et ouvrir des tournois Lichess diffusés en temps réel.</li>
+  <li><menu>Importer mes parties Lichess</menu>: Importer des parties depuis votre compte Lichess.</li>
+  <li><menu>Importer mes parties chess.com</menu>: Importer des parties depuis votre compte chess.com.</li>
   <br>
-  <li>1/2/3/4/5/...</li> Offers a list of recently used databases for
-  easy recall.</li>
-  <li><menu>Exit</menu>: Exits scidCommunity.</li>
+  <li>1/2/3/4/5/...</li> Liste de bases de données utilisées récemment pour ouverture
+  facile.</li>
+  <li><menu>Quitter</menu>: Quitter scidCommunity.</li>
   </ul>
   
-  <h3><name Database>Database</name></h3>
+  <h3><name Database>Base</name></h3>
   <ul>
-  <li><menu>Close</menu>: Closes the current scidCommunity database.</li>
-  <li><menu>Load at Startup</menu>: Toggles whether the current database loads at startup.</li>
+  <li><menu>Fermer</menu>: Fermer la base de données scidCommunity actuelle.</li>
+  <li><menu>Charger au démarrage</menu>: Sélectionner pour charger ou non la base actuelle au démarrage.</li>
   <br>
-  <li><menu>Copy All Games</menu>: Submenu to copy all games to another database.</li>
+  <li><menu>Copier toutes les parties</menu>: Sous-menu pour copier toutes les parties vers une autre base de données.</li>
   <ul>
-  <li><menu>New Database</menu>: Creates a new database and copies all games.</li>
-  <li><menu>Other Databases</menu>: Lists available databases to copy to.</li>
+  <li><menu>Nouvelle basee</menu>: Crée une nouvelle base et copier toutes les parties.</li>
+  <li><menu>Autres bases</menu>: List les bases de données disponibles pour copier vers.</li>
   </ul>
-  <li><menu>Export Filter</menu>: Exports games matching the current filter.</li>
+  <li><menu>Exporter les parties filtrées</menu>: Exporter les parties correspondant aux parties filtrées.</li>
   <ul>
-  <li><menu>PGN</menu>: Exports to <a PGN>PGN</a> format.</li>
-  <li><menu>HTML</menu>: Exports to HTML format.</li>
-  <li><menu>HTML with JavaScript</menu>: Exports to interactive HTML format.</li>
+  <li><menu>PGN</menu>: Exporter au format <a PGN>PGN</a> .</li>
+  <li><menu>HTML</menu>: Exporter au format HTML</li>
+  <li><menu>HTML avec JavaScript</menu>: Exporter au format HTML interactif</li>
   </ul>
-  <li><menu>Import File</menu>: Submenu to import <a PGN>PGN</a> files into databases.</li>
+  <li><menu>Importer fichier File</menu>: Sous-menu pour importer un fichier <a PGN>PGN</a> dans une base de données.</li>
   <br>
   <li><menu>Maintenance</menu>: Database <a Maintenance>maintenance</a> utilities.</li>
   <ul>
@@ -814,9 +804,9 @@ set helpText(F,Menus) {<h1>scidCommunity menus</h1>
 set helpTitle(F,Moves) "Saisir des mouvements"
 set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   <p>
-  Dans scidCommunity, vous pouvez saisir les mouvements d'un jeu en utilisant le
-  la souris ou le clavier. Lorsque vous déplacez la souris sur un carré,
-  celui-ci et un autre carré changeront de couleur s'il y a une autorisation légale
+  Dans scidCommunity, vous pouvez saisir les coups d'une partie en utilisant
+  la souris ou le clavier. Lorsque vous déplacez la souris sur une case,
+  celle-ci et une autre case changeront de couleur s'il y a une possibilité légale
   se déplacer vers ou depuis cette case. C'est le <term>déménagement suggéré</term>.
   Pour effectuer ce mouvement, cliquez simplement sur le <term>gauche</term> bouton de la souris.
   Vous pouvez désactiver la suggestion de déplacement à l'aide du menu Options si cela vous ennuie.
