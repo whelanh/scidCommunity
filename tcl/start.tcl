@@ -1472,6 +1472,7 @@ board.tcl
 board3d.tcl
 windows/game3d.tcl
 windows/present.tcl
+windows/webserver.tcl
 move.tcl
 main.tcl
 tools/uci_format.tcl

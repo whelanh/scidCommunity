@@ -9,6 +9,7 @@
 #include <cerrno>
 #include <charconv>
 #include <csignal>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -172,6 +173,8 @@ void printUsage(const char* prog) {
 	          << "  --autoload <id1,id2>    Comma-separated database IDs to open at startup\n"
 	          << "  --tree-cache <n>        TreeCache position slots per DB (default 1000)\n"
 	          << "  --read-only             Force all databases to open read-only\n"
+	          << "  --stop-with-stdin       Stop when standard input closes (for a parent program\n"
+	          << "                          that starts scid-web through a pipe)\n"
 	          << "  --auth-token <token>    Session token required for API calls (default: SCID_WEB_TOKEN or random)\n"
 	          << "  --allowed-host <host>   Additional allowed Host header (repeatable, e.g. reverse proxy host)\n"
 	          << "  --allowed-origin <orig> Additional allowed Origin header (repeatable, e.g. https://host:8780)\n"
@@ -271,6 +274,7 @@ int main(int argc, char* argv[]) {
 #endif
 
 	scidweb::ServerConfig cfg;
+	bool stopWithStdin = false;
 	if (const char* envTok = std::getenv("SCID_WEB_TOKEN")) {
 		if (envTok[0] != '\0') cfg.authToken = envTok;
 	}
@@ -311,6 +315,8 @@ int main(int argc, char* argv[]) {
 				std::cerr << "Invalid --tree-cache: " << val << "\n";
 				return 2;
 			}
+		} else if (arg == "--stop-with-stdin") {
+			stopWithStdin = true;
 		} else if (arg == "--read-only") {
 			cfg.readOnly = true;
 		} else if (arg == "--auth-token") {
@@ -433,6 +439,19 @@ int main(int argc, char* argv[]) {
 
 	std::optional<ShutdownHook> shutdownHook;
 	shutdownHook.emplace(server);
+
+	// Started by scidCommunity through a pipe: stop when the pipe closes,
+	// which happens however scidCommunity ends, a crash included. Nothing is
+	// expected on the pipe; anything read is ignored. Detached, as the read
+	// may still be waiting when the server stops for another reason.
+	if (stopWithStdin) {
+		std::thread([&server]() {
+			char buf[256];
+			while (std::fread(buf, 1, sizeof(buf), stdin) > 0) {
+			}
+			server.stop();
+		}).detach();
+	}
 
 	std::cout << "[scid-web] listening on http://" << cfg.host << ":" << cfg.port
 	          << " (eco=" << (bases.ecoLoaded() ? "loaded" : "none")

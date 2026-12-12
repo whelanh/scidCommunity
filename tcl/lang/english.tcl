@@ -190,6 +190,8 @@ menuText E WindowsTree "Tree Window" 0 {Open/close the Tree window}
 menuText E WindowsBook "Book Window" 0 {Open/close the Book window}
 menuText E WindowsCorrChess "Correspondence Window" 0 {Open/close the Correspondence window}
 menuText E WindowsGraph "Analysis Graph" 0 {Open the Graph window with moves' times and evaluations}
+menuText E WindowsWebInterface "Web Interface" 0 {Start the web interface and open it in your web browser (it serves your bases folder and recently used databases)}
+menuText E WindowsWebStop "Stop Web Interface" 1 {Stop the web interface}
 menuText E WindowsPresentationBoard "Presentation Board" 0 {Open/close a board-only window that follows the main board, for a projector or a second screen}
 menuText E WindowsPresentationFreeze "Freeze Presentation Board" 0 {Stop/resume the presentation board, so the game can be navigated without the audience seeing it}
 translate E PresentationFrozen {Frozen - the presentation board is not following}
@@ -979,6 +981,10 @@ translate E ErrNotOpen {This is not an open database.}
 translate E ErrReadOnly {This database is read-only; it cannot be altered.}
 translate E ErrSearchInterrupted {Search was interrupted; results are incomplete.}
 translate E ErrNoClockComments {No [%clk] clock comments were found in this game.  Add clock times via the Comments Window (Ctrl+E) to use this feature.}
+translate E WebInterfaceMissing {The web interface (scid-web) is not part of this installation. It comes with the release packages after version 5.1.4.88.}
+translate E WebInterfaceFailed {The web interface could not start:}
+translate E WebInterfaceOpenBases {Databases open in scidCommunity open read-only in the web interface. To save games from the browser, close the database here first.\n\nA database opened in the browser cannot be opened here until the web interface stops.}
+translate E WebInterfaceOpenBasesWin {Databases open in scidCommunity cannot be opened in the web interface. To use one in the browser, close it here first.\n\nA database opened in the browser cannot be opened here until the web interface stops.}
 translate E ErrFileInUse {Error: the file is already in use. Please close any other application using this database.}
 
 # Drag and drop

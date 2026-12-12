@@ -541,9 +541,12 @@ jobs:
         env:
           SCIDCOMMUNITY_VERSION: 5.1.4.0
         run: |
+          # BUILD_WEB_UI: scid-web is installed beside the app, as in the
+          # packages, for tests/tcl/web_menu.tcl (Windows > Web Interface).
           cmake -S . -B build \
                 -DCMAKE_BUILD_TYPE=Release \
-                -DCMAKE_INSTALL_PREFIX=/usr
+                -DCMAKE_INSTALL_PREFIX=/usr \
+                -DBUILD_WEB_UI=ON
           cmake --build build -j"$(nproc)"
           DESTDIR="$PWD/AppDir" cmake --install build
 

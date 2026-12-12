@@ -765,6 +765,13 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   of the games in the <a Searches Filter>filter</a>.</li>
   <li><menu>Tree window</menu>: Opens/closes the <a Tree>tree window</a>.</li>
   <li><menu>Book window</menu>: Opens/closes the <a Book>opening book</a> window.</li>
+  <li><menu>Web Interface</menu>: Starts the web interface (scid-web) and
+  opens it in your web browser; picked again, it opens the page again. It
+  shows your bases folder and the folders of recently used databases, and it
+  stops when scidCommunity closes. A database open here opens read-only in
+  the browser (on Windows, not at all), and one the browser has open cannot
+  be opened here until the web interface stops.</li>
+  <li><menu>Stop Web Interface</menu>: Stops the web interface.</li>
   <li><menu>Presentation Board</menu>: Opens/closes a board-only
   <a Presentation>window that follows the main board</a>, for a projector or
   a second screen.</li>

@@ -273,6 +273,10 @@ $m add checkbutton -label WindowsTree -variable treeWin -command ::tree::make -a
 $m add checkbutton -label WindowsBook -variable ::book::isOpen -command ::book::open -accelerator "F6"
 $m add checkbutton -label TablebaseWindow -variable ::tablebase::window::isOpen -command ::tablebase::window::Open -accelerator "Ctrl+="
 $m add checkbutton -label Board3D -variable ::windows::game3d::isOpen -command ::windows::game3d::toggle -accelerator "F12"
+# The browser interface (scid-web): start it and open its page; stop it.
+$m add command -label WindowsWebInterface -command ::windows::webserver::open
+$m add command -label WindowsWebStop -command ::windows::webserver::stop -state disabled
+set ::menuWebStop [$m index end]
 $m add checkbutton -label WindowsPresentationBoard -variable ::windows::present::isOpen -command ::windows::present::toggle -accelerator "Ctrl+Shift+W"
 $m add checkbutton -label WindowsPresentationFreeze -variable ::windows::present::frozen -command ::windows::present::freeze -accelerator "Ctrl+Shift+F"
 $m add command -label WindowsGraph -command ::tools::graphs::time::Open
