@@ -1999,6 +1999,32 @@ check "the move note written first is still there" \
 check "and the phase block is written beside it" \
     [expr {[string first "\[Opening phase\]" $sharedComment] >= 0}] $sharedComment
 
+# The ask order is the READING order - the errors first, then the game-level
+# account - and the moment prompts are queued before the phase prompts. The
+# order the blocks are WRITTEN in is what the reader sees, and it is not the ask
+# order: a mistake on a phase's last ply shares the phase's node, and the phase
+# block belongs above the note about that move, as it read before the ask order
+# changed. So the prompts below are in ask order, note first, and the comment
+# must still put the phase block first.
+puts "\nat a shared node the phase block comes first, whatever the ask order"
+
+set ::fakeComments [dict create]
+set ::reviewcoach::game 7
+set orderResults {}
+dict set orderResults [list moment 4 "the moment prompt"] "The bishop was never developed."
+dict set orderResults [list phase opening "the opening prompt"] "Both sides developed."
+::reviewcoach::place {} {} [list \
+    [dict create kind moment key 4 prompt "the moment prompt"] \
+    [dict create kind phase key opening prompt "the opening prompt"]] $orderResults
+set sharedComment [dict get $::fakeComments 4]
+check "the note is at the shared node" \
+    [expr {[string first "\[Coach\] The bishop was never developed." $sharedComment] >= 0}] $sharedComment
+check "and so is the phase block" \
+    [expr {[string first "\[Opening phase\]" $sharedComment] >= 0}] $sharedComment
+check "the phase block is written above the note, though the note was asked first" \
+    [expr {[string first "\[Opening phase\]" $sharedComment] <
+           [string first "\[Coach\]" $sharedComment]}] $sharedComment
+
 puts "\nwith the coach off the tool's prose goes and nothing else does"
 
 set ::fakeComments [dict create \
