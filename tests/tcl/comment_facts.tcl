@@ -398,9 +398,49 @@ check "the moved piece's target is still named" \
     [string match {*rook on b5 attacks the queen on e5*} $discovered] $discovered
 check "the piece giving the check is named" \
     [string match {*bishop on c6 checks the king*} $discovered] $discovered
-set direct [::facts::forkLine {7k/8/8/8/8/8/K7/3qR3 w - - 0 1} e1h1]
+set direct [::facts::forkLine {7k/1B6/8/8/8/8/8/3qR3 w - - 0 1} e1h1]
 check "a direct check and attack is still a fork" \
     [string match {*fork: the rook on h1 checks the king and attacks the queen on d1*} $direct] $direct
+# The same attack with the rook loose: the queen takes it, so nothing is forked.
+# A "fork" whose piece is lost is a piece given away, and the word is what the
+# model repeats - a review called an even exchange "a fork of the queen and the
+# g2 pawn" because the attack was reported without asking what happens to the
+# attacking piece.
+checkEq "an attacker that can simply be taken is not a fork" \
+    [::facts::forkLine {7k/8/8/8/8/8/K7/3qR3 w - - 0 1} e1h1] {}
+
+# ── a gain has to survive the recapture ──────────────────────────────────────
+#
+# The owner's game (Hornet Open round 2, 2026-12-05): 7.h3, and 7...Bxf3 took the
+# knight while the bishop landed on f3. The bishop attacks the queen on d1 and
+# the pawn on g2, both undefended but for the king, so both were reported as won
+# and the opening paragraph called it "a fork of the queen and the g2 pawn".
+# White simply takes the bishop back with the queen or the g2 pawn: nothing is
+# forked and nothing is won.
+puts "\na gain has to survive the recapture"
+
+set hornet7 "rn1qk2r/pp2bppp/2pp1n2/4p3/P1B1PPb1/3P1N1P/1PP3P1/RNBQK2R b KQkq - 0 7"
+set gains [::facts::gainsOf $hornet7 g4f3 b]
+checkEq "7...Bxf3 wins nothing: the knight is taken back" [::facts::captureNet $hornet7 g4f3] 0
+check "and the fact says the trade it is" \
+    [expr {[lsearch -exact $gains {trades the knight on f3 for the bishop}] >= 0}] $gains
+check "no fact calls the queen on d1 won" \
+    [expr {![string match {*queen*} [join $gains " "]]}] $gains
+check "and nothing is threatened from a piece White can take" \
+    [expr {![string match {*threatens*} [join $gains " "]]}] $gains
+check "no fork is claimed for an even exchange" \
+    [expr {[::facts::forkLine $hornet7 g4f3] eq ""}]
+
+# A double attack by a piece that is safe still counts, both targets.
+set safeFork "r3k3/8/q7/1N6/8/8/8/4K3 w - - 0 1"
+set forkGains [::facts::gainsOf $safeFork b5c7 w]
+check "a knight forking a queen and a rook, itself safe, threatens both" \
+    [expr {[lsearch -exact $forkGains {threatens the queen on a6 and the rook on a8}] >= 0}] $forkGains
+# And the same move with the knight loose wins nothing and forks nothing.
+set looseFork "r3k3/8/q7/1N6/8/6b1/8/4K3 w - - 0 1"
+checkEq "the same fork with the knight taken by a bishop says nothing" \
+    [::facts::gainsOf $looseFork b5c7 w] {}
+checkEq "and is not a fork" [::facts::forkLine $looseFork b5c7] {}
 
 # A piece that lands pinned attacks geometrically but cannot take, so it has
 # no target to report (and no fork to claim).

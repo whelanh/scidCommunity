@@ -222,6 +222,105 @@ checkEq "the turning move is the blunder that started the collapse" \
     [dict get $turn ply] 33
 checkEq "and it is the loser's move" [dict get $turn side] black
 
+# ── the owner's game: the first error of the collapse, not the last nail ─────
+#
+# Hornet Open round 2, 2026-12-05, White lost. The review summarised it as
+# turning on 37.Ke4 - the move that walked into a forced mate - while its own
+# middlegame and endgame paragraphs put the collapse at 26.Ne3. Three things
+# made that possible and all three are pinned here:
+#
+#  * in a decided position `contestion` is 0, so every candidate's significance
+#    is 0 and the scan fell through to the move that crossed the 10% line;
+#  * the win-chance line alone starts the collapse a move late (26...Rh7 leaves
+#    the loser on 20.3%), which names 27.Kg3 - an error in a lost position;
+#  * nothing stopped the answer from being a move made after the game was
+#    already decided (|cp| >= 800), which is where 37.Ke4 sits.
+#
+# The fixture is this game's own plies with the review's own figures, so the
+# answer is the move the review's prose named, not a number chosen to fit.
+puts "\nthe turning move in the owner's game"
+
+set hornetUci "e2e4 d7d6 f1c4 g8f6 d2d3 c7c6 a2a4 e7e5 f2f4 c8g4 g1f3 f8e7 h2h3 g4f3 \
+d1f3 b8d7 b1c3 a7a6 f4f5 b7b5 a4b5 a6b5 a1a8 d8a8 c4b3 d7c5 e1g1 c5b3 c2b3 e8g8 \
+g2g4 b5b4 c3e2 f6d7 g4g5 a8e8 f5f6 e7d8 f6g7 g8g7 e2g3 g7h8 g3f5 e8e6 h3h4 f7f6 \
+g5g6 h7g6 g1h2 f8f7 f5e3 f7h7 h2g3 d7c5 e3g4 f6f5 e4f5 d8h4 g3g2 g6f5 f3f5 e6f5 \
+f1f5 c5d3 c1d2 h8g7 d2g5 h4g5 f5g5 g7f7 g2f3 h7h3 f3e4 d6d5"
+set hornetSan "e4 d6 Bc4 Nf6 d3 c6 a4 e5 f4 Bg4 Nf3 Be7 h3 Bxf3 Qxf3 Nbd7 Nc3 a6 \
+f5 b5 axb5 axb5 Rxa8 Qxa8 Bb3 Nc5 O-O Nxb3 cxb3 O-O g4 b4 Ne2 Nd7 g5 Qe8 f6 Bd8 \
+fxg7 Kxg7 Ng3 Kh8 Nf5 Qe6 h4 f6 g6 hxg6 Kh2 Rf7 Ne3 Rh7 Kg3 Nc5 Ng4 f5 exf5 Bxh4+ \
+Kg2 gxf5 Qxf5 Qxf5 Rxf5 Nxd3 Bd2 Kg7 Bg5 Bxg5 Rxg5+ Kf7 Kf3 Rh3+ Ke4 d5+"
+set hornetRows {
+    {Excellent 22} {Excellent 34} {Good 3} {Best 0} {Excellent -5}
+    {Excellent 14} {Inaccuracy -44} {Inaccuracy 36} {Inaccuracy -35}
+    {Good 0} {Best 7} {Mistake 196} {Mistake 82} {Best 83}
+    {Best 66} {Excellent 80} {Good 48} {Inaccuracy 112}
+    {Inaccuracy 28} {Best 21} {Inaccuracy -70} {Best -77}
+    {Best -72} {Best -76} {Great -74} {Best -72} {Excellent -77}
+    {Excellent -77} {Best -75} {Excellent -50} {Excellent -55}
+    {Best -51} {Excellent -68} {Inaccuracy 0} {Best -9}
+    {Inaccuracy 65} {Best 75} {Best 63} {Best 62} {Best 68}
+    {Best 70} {Best 76} {Best 69} {Excellent 91} {Excellent 80}
+    {Best 85} {Mistake -27} {Best -18} {Inaccuracy -124}
+    {Best -138} {Mistake -311} {Best -371} {Inaccuracy -549}
+    {Good -504} {Excellent -556} {Inaccuracy -484} {Excellent -523}
+    {Best -568} {Best -575} {Best -594} {Best -599} {Best -586}
+    {Best -568} {Good -592} {Good -652} {Best -657}
+    {Inaccuracy -894} {Inaccuracy -696} {Best -685} {Best -697}
+    {Excellent -715} {Best -725} {Inaccuracy -10000} {Best -10000}
+}
+proc playedGame {uci sans rows} {
+    set pos [::chessboard::fromFen $::startFen]
+    set out {}
+    set prev 0
+    set ply 0
+    foreach u $uci s $sans {
+        incr ply
+        lassign [lindex $rows [expr {$ply - 1}]] cls cp
+        set side [expr {$ply % 2 ? "white" : "black"}]
+        set fb [::chessboard::toFen $pos]
+        set pos [::chessboard::makeMove $pos $u]
+        set fa [::chessboard::toFen $pos]
+        lappend out [dict create ply $ply side $side san $s played $u \
+            fen_before $fb fen_after $fa classification [string tolower $cls] \
+            eval_before_white $prev eval_after_white $cp \
+            eval_before_cp $prev eval_after_cp $cp \
+            player_before [expr {$side eq "white" ? $prev : -$prev}] \
+            player_after [expr {$side eq "white" ? $cp : -$cp}]]
+        set prev $cp
+    }
+    return $out
+}
+set hornet [playedGame $hornetUci $hornetSan $hornetRows]
+set ht [::reviewcoach::turningMove $hornet]
+checkEq "the game turned on 26.Ne3" [list [dict get $ht ply] [dict get $ht side] [dict get $ht san]] \
+    {51 white Ne3}
+check "and not on the move that walked into mate (37.Ke4)" \
+    [expr {[dict get $ht ply] != 73}]
+# The cross-check with the turns fact: the decisive lead (|cp| >= 800) appears at
+# 34.Bg5, so no move after it can be the move that decided the game.
+set decided 0
+foreach hm $hornet {
+    if {abs([dict get $hm eval_after_cp]) >= 800} { set decided [dict get $hm ply] ; break }
+}
+checkEq "the decisive lead the turns fact names starts at 34.Bg5" $decided 67
+check "the turning move comes before it" [expr {[dict get $ht ply] < $decided}]
+
+# The phase blocks are built from a different selection (phase + label), and the
+# change must not move them: the middlegame still names 24.g6 and 26.Ne3.
+set phases [::reviewreport::phaseSplit $hornet]
+set midFacts [::reviewcoach::phaseFacts $hornet middlegame]
+check "the middlegame facts still name 24.g6" \
+    [expr {[string first "move 24, White" $midFacts] >= 0}] $midFacts
+check "and 26.Ne3" [expr {[string first "move 26, White" $midFacts] >= 0}]
+# The summary's turn line and the turns line now agree on the same stretch of the
+# game, rather than the summary naming a move inside the lost endgame.
+set hornetSummary [::reviewcoach::summaryFacts $hornet [dict create result 0-1 opening Test]]
+check "the summary's turn line names 26.Ne3" \
+    [expr {[string first "the game turned here: 26.Ne3" $hornetSummary] >= 0}] \
+    [string range $hornetSummary 0 200]
+check "and the turns fact seals the game later, at move 34" \
+    [expr {[string first "sealed for Black with a decisive lead from move 34" $hornetSummary] >= 0}]
+
 # ── the punishment's cost, read where the exchange settles ───────────────────
 #
 # The reported game (2026-12-05): 16.Nb5 axb5 17.Bxb5 Kf8 18.a5 Rxa5 19.Rxa5

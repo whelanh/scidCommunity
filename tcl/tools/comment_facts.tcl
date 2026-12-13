@@ -644,6 +644,28 @@ proc ::facts::gainsOf {fen uci mover} {
     set d [describeMove $fen $uci]
     set out {}
 
+    # What the arriving piece is worth where it lands: `see` answers what the
+    # opponent wins on that square, starting with their cheapest attacker, and
+    # the opponent is to move after the move.
+    #
+    # A gain has to survive the recapture. `hangingPieces` asks whether a target
+    # is attacked and undefended, never whether the attacker is still there next
+    # move, so a bishop taking on f3 reported the queen on d1 and the pawn on g2
+    # as won - each undefended but for the king - and the prose called an even
+    # exchange "a fork of the queen and the g2 pawn". White simply took the
+    # bishop back. An attack by a piece that is itself lost on the square is not
+    # a threat, and a capture that is taken back is a trade.
+    set fromSq [dict get $d from]
+    set toSq [dict get $d to]
+    set toIdx -1
+    if {$toSq ne ""} { catch { set toIdx [::chessboard::sqIndex $toSq] } }
+    set arrivedLost 0
+    if {$toIdx >= 0} {
+        set oppSees 0
+        catch { set oppSees [::chessboard::see $after $toIdx] }
+        if {$oppSees > 0} { set arrivedLost 1 }
+    }
+
     set mineBefore [hangingPieces $fen $mover]
     set mineAfter [hangingPieces $fa $mover]
     set theirsBefore [hangingPieces $fen $them]
@@ -652,14 +674,17 @@ proc ::facts::gainsOf {fen uci mover} {
     # Material won by the capture that was played, not by whichever capture on
     # that square would be cheapest for a hypothetical mover.
     if {[dict get $d capture] ne ""} {
-        if {[captureNet $fen $uci] >= 1} {
+        set net [captureNet $fen $uci]
+        if {$net >= 1} {
             lappend out "wins the [dict get $d capture] on [dict get $d capture_sq]"
+        } elseif {$net == 0 && $arrivedLost && [dict get $d capture_value] >= 3} {
+            # An even trade says what it is. Nothing is won and nothing is
+            # threatened beside it: both pieces come off.
+            lappend out "trades the [dict get $d capture] on [dict get $d capture_sq] for the [dict get $d piece]"
         }
     }
 
     # pieces of ours that stop being hangable
-    set fromSq [dict get $d from]
-    set toSq [dict get $d to]
     foreach e $mineBefore {
         if {[lindex $e 1] eq $fromSq} continue
         if {[lsearch -exact $mineAfter $e] >= 0} continue
@@ -691,7 +716,26 @@ proc ::facts::gainsOf {fen uci mover} {
         lappend hits $e
     }
     if {[llength $hits]} {
-        lappend out "threatens [join [namesOf $hits] { and }]"
+        # A threat is something the opponent has to answer. An attack the
+        # arriving piece makes is not one while that piece is lost where it
+        # stands - the answer is to take it - so the target counts only when
+        # some other piece of ours attacks it too, or the arrived piece survives.
+        set real {}
+        foreach e $hits {
+            if {$arrivedLost && $toIdx >= 0 && [legalCapture $after $toIdx [::chessboard::sqIndex [lindex $e 1]] $mover]} {
+                set also 0
+                foreach a [attackersOf $after [::chessboard::sqIndex [lindex $e 1]] $mover] {
+                    if {[lindex $a 2] == $toIdx} continue
+                    if {[legalCapture $after [lindex $a 2] [::chessboard::sqIndex [lindex $e 1]] $mover]} {
+                        set also 1
+                        break
+                    }
+                }
+                if {!$also} continue
+            }
+            lappend real $e
+        }
+        if {[llength $real]} { lappend out "threatens [join [namesOf $real] { and }]" }
     }
 
     if {[dict get $d develops]} { lappend out "develops a piece" }
@@ -1709,6 +1753,12 @@ proc ::facts::forkLine {fenBefore uci} {
     if {$piece eq ""} { return "" }
     set mover [::chessboard::colorOf $piece]
     set other [expr {$mover eq "w" ? "b" : "w"}]
+    # A fork wins material only while the forking piece is still there. `see`
+    # answers what the opponent takes on that square, cheapest attacker first:
+    # a positive figure means the "fork" is a piece given away.
+    set oppSees 0
+    catch { set oppSees [::chessboard::see $pos2 $toSq] }
+    if {$oppSees > 0} { return "" }
     set ksq -1
     catch { set ksq [::chessboard::kingSquare $pos2 $other] }
     if {$ksq < 0} { return "" }

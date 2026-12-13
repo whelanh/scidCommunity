@@ -162,12 +162,38 @@ proc ::reviewcoach::moveAt {moves ply} {
 # The move the game turned on.
 #
 # Two facts have to agree: the move has to be one of the loser's errors, and it
-# has to be the error that started the collapse rather than the later move that
-# crossed an arbitrary line. After Black's queen blunder a game can still be at
-# 13% - not "practically lost" by the 10% rule, but the move a coach calls the
-# turning point all the same. So: find the last position at which the loser was
-# still in the game (20%), and take the costliest error by the loser after it.
-# If nothing there is an error, fall back to the 10% crossing.
+# has to be the error that began the collapse rather than a later move that
+# crossed a line. So: find the last position at which the loser was still in the
+# game (20% win chance), and take the FIRST error by the loser from there on -
+# the move played from that position is the move that left it. That is the
+# turning point a coach names.
+#
+# Significance alone cannot answer once the game is decided. Significance is the
+# win swing weighted by `contestion`, and contestion is 0 at |eval| >= 800, so in
+# an already-lost position every candidate scores 0. The scan used to fall
+# through to the move that crossed the 10% line - the last nail, not the turn: a
+# game whose phases put the collapse at 26.Ne3 was summarised as turning on
+# 37.Ke4, the move that walked into mate. So the order is: the first error that
+# clears the significance bar, else the first error at all, and only when the
+# loser made none, the move that crossed the 10% line - and that one only when
+# it cost something (a crossing of a fraction of a point names nothing).
+#
+# The window stops at the ply the eval first shows a decisive lead (|cp| >= 800):
+# from there the game was decided, so an error after it cannot be the move that
+# decided it. That is the same ply `turnFacts` names, which is what keeps the
+# summary's sentence and the turns fact from disagreeing - a review may not say
+# in one paragraph that the game was sealed from move 34 and in another that it
+# turned three moves later.
+#
+# The win-chance line alone starts the collapse a move late at the bottom of its
+# curve: 20.3% is a lost position, and a game at 20.3% after the opponent's best
+# reply sent the scan past the error that created the mess to the next one that
+# deepened it (26.Ne3 - 37.6% to 24.1% - then 27.Kg3). So the collapse starts at
+# the earlier of the last position the loser was still at 20% and the last
+# position the review's own balance words still call contestable (|cp| < 300,
+# `balanceWord`'s "clearly better" boundary). Both are the same ply in an
+# ordinary game; they differ only at that tail, where the earlier one is the
+# answer a coach gives.
 proc ::reviewcoach::turningMove {moves} {
     set LAST ""
     foreach m $moves {
@@ -189,16 +215,26 @@ proc ::reviewcoach::turningMove {moves} {
         lappend seq [list [dict get $m ply] $wp $m]
     }
     set n [llength $seq]
-    # The last point the loser was still competitive. Everything after it is
+    # The last point the loser was still competitive. Everything from it on is
     # the collapse, and the error that began it is the turning point.
     set comp -1
+    set compEval -1
     for {set k 0} {$k < $n} {incr k} {
         lassign [lindex $seq $k] ply wp m
         if {$wp >= 20.0} { set comp $k }
+        if {abs([dict get $m eval_after_cp]) < 300} { set compEval $k }
     }
-    set best ""
-    set bestSig 0.0
-    for {set k [expr {$comp + 1}]} {$k < $n} {incr k} {
+    set from 0
+    if {$comp >= 0} { set from $comp }
+    if {$compEval >= 0 && $compEval < $from} { set from $compEval }
+    set stop [expr {$n - 1}]
+    for {set k $from} {$k < $n} {incr k} {
+        lassign [lindex $seq $k] ply wp m
+        set ev [dict get $m eval_after_cp]
+        if {abs($ev) >= 800} { set stop $k ; break }
+    }
+    set first ""
+    for {set k $from} {$k <= $stop} {incr k} {
         lassign [lindex $seq $k] ply wp m
         set cls ""
         catch { set cls [dict get $m classification] }
@@ -206,17 +242,21 @@ proc ::reviewcoach::turningMove {moves} {
         set side ""
         catch { set side [dict get $m side] }
         if {$side ne $loser} continue
-        set sig [_significance $m]
-        if {$sig > $bestSig} { set bestSig $sig ; set best $m }
+        if {$first eq ""} { set first $m }
+        if {[_significance $m] >= 0.5} { return $m }
     }
-    if {$best ne "" && $bestSig >= 0.5} { return $best }
-    # No error in the collapse: name the move that crossed the 10% line.
+    if {$first ne ""} { return $first }
+    # No error by the loser in the collapse: name the move that crossed the 10%
+    # line, and only when it cost something.
     set start $n
     for {set k [expr {$n - 1}]} {$k >= 0} {incr k -1} {
         lassign [lindex $seq $k] ply wp m
         if {$wp < $LINE} { set start $k } else { break }
     }
-    if {$start < $n} { return [lindex $seq $start 2] }
+    if {$start < $n} {
+        set m [lindex $seq $start 2]
+        if {[_winSwing $m] >= 10.0} { return $m }
+    }
     return ""
 }
 
@@ -305,12 +345,18 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
         }]} { set hits {} }
         # Only an attack that could be carried out counts: a pinned attacker
         # threatens nothing, and a fact that calls the knight on d4 attacked by a
-        # knight that cannot move is a fact the model then repeats.
+        # knight that cannot move is a fact the model then repeats. An attacker
+        # that is simply lost where it stands is the same defect - the punished
+        # side takes it - so the piece has to survive on its own square too.
         set legal {}
         foreach a $hits {
             set ok 0
             catch { set ok [::facts::legalCapture $rpos [lindex $a 2] [::chessboard::sqIndex $tsq] [::facts::other $tside]] }
-            if {$ok} { lappend legal $a }
+            if {!$ok} continue
+            set gift 0
+            catch { set gift [expr {[::chessboard::see $rpos [lindex $a 2]] > 0}] }
+            if {$gift} continue
+            lappend legal $a
         }
         if {[llength $legal]} {
             # A claim the alternative move also makes is not what the move
