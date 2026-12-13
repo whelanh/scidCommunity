@@ -442,13 +442,30 @@ checkEq "the same fork with the knight taken by a bishop says nothing" \
     [::facts::gainsOf $looseFork b5c7 w] {}
 checkEq "and is not a fork" [::facts::forkLine $looseFork b5c7] {}
 
+# The punishment fact reads its motifs from motifLines, and the same filter has
+# to hold there: a bishop that takes on f3 and is taken back forks nothing.
+# White recaptures with g2f3 or d1f3, so the attack on Qd1 and Pg2 wins neither.
+set punishBefore [::facts::afterMoveFen \
+    {4k3/8/8/8/6b1/5N2/P5P1/3QK3 w - - 0 1} a2a3]
+set punishMotifs [::facts::motifLines [dict create fen_before $punishBefore \
+    played g4f3 side black ply 2 classification best]]
+check "a punishment piece taken back forks nothing" \
+    [expr {![string match {*fork*} [join $punishMotifs " "]]}] $punishMotifs
+# The safe fork still forks: the filter drops a lost attacker, not the word.
+set safeMotifs [::facts::motifLines [dict create fen_before $safeFork \
+    played b5c7 side white ply 1 classification best]]
+check "and a forking piece that survives still forks" \
+    [string match {*at the same time - a fork*} [join $safeMotifs " "]] $safeMotifs
+
 # A piece that lands pinned attacks geometrically but cannot take, so it has
-# no target to report (and no fork to claim).
+# no target to report (and no fork to claim). The second position blocks the
+# e-file and defends e5 from d4, so the knight both may and can take the queen:
+# the pin is the only difference the pair tests.
 set pinAttack {4r1k1/5q2/8/8/8/3N4/8/4K3 w - - 0 1}
 check "a pinned piece does not attack a piece" \
     [expr {![string match {*attacks the queen on f7*} \
         [::facts::motifLines [dict create fen_before $pinAttack played d3e5 side white ply 13 classification mistake]]]}]
-set freeAttack {4r1k1/5q2/8/8/8/3N4/4P3/4K3 w - - 0 1}
+set freeAttack {4r1k1/5q2/8/8/3B4/3N4/4P3/4K3 w - - 0 1}
 check "the same piece unpinned attacks it" \
     [string match {*attacks the queen on f7*} \
         [::facts::motifLines [dict create fen_before $freeAttack played d3e5 side white ply 13 classification mistake]]]

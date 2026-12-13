@@ -862,6 +862,30 @@ proc ::facts::motifLines {m} {
             lappend hits [list [pieceName $q] [::chessboard::sqName $i]]
         }
     }
+    # A fork is a threat only while the forking piece is still there: an attack
+    # from a piece the opponent takes back wins nothing, and this vocabulary is
+    # what the punishment fact reads. The filter is the one gainsOf applies - a
+    # target counts only when another piece of ours attacks it, or the arrived
+    # piece survives.
+    set arrivedLost 0
+    if {$to >= 0} {
+        set oppSees 0
+        catch { set oppSees [::chessboard::see $after $to] }
+        if {$oppSees > 0} { set arrivedLost 1 }
+    }
+    if {$arrivedLost && [llength $hits]} {
+        set real {}
+        foreach h $hits {
+            set tsq [::chessboard::sqIndex [lindex $h 1]]
+            set also 0
+            foreach a [attackersOf $after $tsq $mover] {
+                if {[lindex $a 2] == $to} continue
+                if {[legalCapture $after [lindex $a 2] $tsq $mover]} { set also 1 ; break }
+            }
+            if {$also} { lappend real $h }
+        }
+        set hits $real
+    }
     if {[llength $hits] >= 2} {
         lappend lines "it attacks [join [namesOf $hits] { and }] at the same time - a fork"
     } elseif {[llength $hits] == 1 && [dict get $p check]} {
