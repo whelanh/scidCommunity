@@ -154,6 +154,8 @@ make install
 
 You can then invoke it from the scidCommunity folder using the terminal command `./scidCommunity`   You may need to run `./build_app.sh` several times for Apple to download the needed tcl/tk libraries.
 
+To include the `scid-web` browser interface in the bundle, use `build_app_web.sh` instead. It runs the same steps, then builds the React page and `scid-web`, installs both into `ScidCommunity.app/Contents/scid`, adds the `--web` launcher, signs the bundle and checks that the server answers. `--clean` starts from nothing, `--zip` also writes `scidCommunity-macos.zip`, and `-h` lists the other options. It needs CMake and Node.js 20 or newer in addition to the Xcode command line tools; `scid-web` starts from **Windows ▸ Web Interface** in the app, or from `ScidCommunity.app/Contents/MacOS/scidCommunity --web <database folder>`.
+
 ### Linux
 Requires: `tcl8.6-dev`, `tk8.6-dev` (or equivalent for your distribution). It will now compile against tk and tcl 9.0 libraries (e.g. Fedora Rawhide `tcl-devel` and `tk-devel`).
 
@@ -169,6 +171,8 @@ cd scidCommunity
 make
 sudo make install
 ```
+
+To install the `scid-web` browser interface as well, run `./install_web.sh` instead. It runs the same `make clean`, `./configure`, `make` and `sudo make install` steps, then builds the web page and `scid-web` and installs them beside `scidCommunity` (`SHAREDIR`, default `/usr/local/share/scidCommunity`) with a `scid-web` symlink in `BINDIR`. It needs CMake and Node.js 20 or newer in addition to the Tcl/Tk development packages; `./install_web.sh -h` lists the options.
 
 #### CMake Build
 ```sh

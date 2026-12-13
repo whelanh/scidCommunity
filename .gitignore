@@ -49,6 +49,11 @@ build/
 build-web/
 web/node_modules/
 web/dist/
+
+# Output of build_app.sh / build_app_web.sh on macOS
+tcltk/
+ScidCommunity.app/
+scidCommunity-macos.zip
 Debug
 Release
 Testing

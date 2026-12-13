@@ -7,32 +7,39 @@ if [ -z "$Build_SourcesDirectory" ]; then
 fi
 
 cd $Build_SourcesDirectory
-mkdir -p tcltk && cd tcltk
-git clone --depth=1 --branch core-8-6-15 https://github.com/tcltk/tcl.git
-cd tcl/unix
-./configure --prefix=$Build_SourcesDirectory/tcltk --enable-64bit --disable-shared
-make -j
-make install
 
-cd $Build_SourcesDirectory
-mkdir -p tcltk && cd tcltk
-git clone --depth=1 --branch core-8-6-15 https://github.com/tcltk/tk.git
-cd tk/unix
-./configure --prefix=$Build_SourcesDirectory/tcltk --enable-64bit --enable-aqua
-make -j
-make install
+# SCID_SKIP_TCLTK=1 reuses an already built tcltk/ (set by build_app_web.sh
+# when re-running a build), so the Tcl/Tk sources are only downloaded once.
+if [ -z "${SCID_SKIP_TCLTK:-}" ]; then
+  mkdir -p tcltk && cd tcltk
+  git clone --depth=1 --branch core-8-6-15 https://github.com/tcltk/tcl.git
+  cd tcl/unix
+  ./configure --prefix=$Build_SourcesDirectory/tcltk --enable-64bit --disable-shared
+  make -j
+  make install
+
+  cd $Build_SourcesDirectory
+  mkdir -p tcltk && cd tcltk
+  git clone --depth=1 --branch core-8-6-15 https://github.com/tcltk/tk.git
+  cd tk/unix
+  ./configure --prefix=$Build_SourcesDirectory/tcltk --enable-64bit --enable-aqua
+  make -j
+  make install
+fi
 
 # Workaround: on newer macOS/Xcode, the SDK may ship a system tk.h (8.5, X11-based)
 # that can shadow the built 8.6 Aqua tk.h during compilation. Ensure the built
 # Tk headers are explicitly copied to the include directory.
-cd $Build_SourcesDirectory/tcltk/tk
-for h in generic/tk.h generic/tkDecls.h generic/tkPlatDecls.h macosx/tkMacOSX.h \
-         macosx/tkMacOSXDefault.h macosx/tkMacOSXInt.h macosx/tkMacOSXPort.h \
-         generic/tkText.h; do
-    if [ -f "$h" ] && [ ! -f "$Build_SourcesDirectory/tcltk/include/$(basename "$h")" ]; then
-        cp "$h" "$Build_SourcesDirectory/tcltk/include/"
-    fi
-done
+if [ -d "$Build_SourcesDirectory/tcltk/tk" ]; then
+  cd $Build_SourcesDirectory/tcltk/tk
+  for h in generic/tk.h generic/tkDecls.h generic/tkPlatDecls.h macosx/tkMacOSX.h \
+           macosx/tkMacOSXDefault.h macosx/tkMacOSXInt.h macosx/tkMacOSXPort.h \
+           generic/tkText.h; do
+      if [ -f "$h" ] && [ ! -f "$Build_SourcesDirectory/tcltk/include/$(basename "$h")" ]; then
+          cp "$h" "$Build_SourcesDirectory/tcltk/include/"
+      fi
+  done
+fi
 
 cd $Build_SourcesDirectory
 mkdir -p ScidCommunity.app/Contents
