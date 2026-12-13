@@ -3286,6 +3286,7 @@ proc ::enginewin::callback {id msg} {
                 ::enginewin::updateEngineName $id $renamed
             }
             ::enginewin::changeState $id *.idle
+            ::enginewin::eboardIdentified $id
         }
         "InfoGo" {
             lassign $msgData pv_(pos,$id) pv_(limits,$id)
@@ -3374,6 +3375,17 @@ proc ::enginewin::callback {id msg} {
     # did not ask for is its own to ignore, by position.
     if {[info exists ::enginewin::watch_($id)]} {
         catch { {*}$::enginewin::watch_($id) $id $msgType $msgData }
+    }
+}
+
+# The engine has just said who it is. The first position was sent before
+# that, while the window took a driver for an engine: with a game loaded,
+# Autoscan queued a timed search of the game's last unevaluated position,
+# which the board would show. For a driver the position on the screen
+# replaces it (a new Go replaces a queued one; see ::engine::send).
+proc ::enginewin::eboardIdentified {id} {
+    if {[::enginewin::isEboard $id]} {
+        ::enginewin::onPosChanged $id
     }
 }
 
