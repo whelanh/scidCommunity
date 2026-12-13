@@ -3399,6 +3399,20 @@ proc ::enginewin::isEboard {id} {
     return [::engine::state $id eboard 0]
 }
 
+# The presets whose engine window is running an e-board driver. Play vs. Engine
+# reads it so that it doesn't offer a board that is already in use as the
+# opponent (see ::sergame::avoidEboard).
+proc ::enginewin::eboardEngines {} {
+    set names {}
+    foreach id [array names ::enginewin::engState] {
+        if {[catch {::enginewin::isEboard $id} eboard] || !$eboard} { continue }
+        if {[info exists ::enginecfg::engConfig_$id]} {
+            lappend names [lindex [set ::enginecfg::engConfig_$id] 0]
+        }
+    }
+    return $names
+}
+
 # A move made on the e-board, reported by the driver as its bestmove for
 # @p position. It goes in the way a move made with the mouse does (addMoveUCI):
 # the next move of the game is followed rather than added again, so replaying a

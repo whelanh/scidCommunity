@@ -2155,5 +2155,29 @@ checkEq "a preset that is not in the list does not raise" $rc 0 $err
 checkIn "and says what will not start" $::fake::box "Unable to start the program"
 checkIn "naming the preset it was asked for" $::fake::box "no such preset"
 
+# ------------------------------------------- the opponent is not the board --
+# aacero (#658): with a Chessnut Pro running in an engine window, Play vs.
+# Engine preselected the board's preset as the opponent. The board is where
+# the player plays, so the first other engine is preselected; the board can
+# still be picked by hand.
+puts "\nPlay vs. Engine does not preselect a board in use"
+namespace eval ::enginewin {}
+proc ::enginewin::eboardEngines {} { return $::boards }
+set names {"Chessnut Pro" "Stockfish 19" "Coach"}
+set ::boards {"Chessnut Pro"}
+checkEq "remembered as the board: the next engine" [::sergame::avoidEboard $names 0] 1
+checkEq "nothing remembered and the board first: the next engine" [::sergame::avoidEboard $names ""] 1
+checkEq "remembered as an engine: kept" [::sergame::avoidEboard $names 2] 2
+set ::boards {}
+checkEq "no board running: the remembered one" [::sergame::avoidEboard $names 0] 0
+checkEq "no board running, nothing remembered: still nothing" [::sergame::avoidEboard $names ""] ""
+set ::boards {"Chessnut Pro"}
+checkEq "only boards to choose from: the remembered one" [::sergame::avoidEboard {"Chessnut Pro"} 0] 0
+set cfgText [procText $sergameSrc ::sergame::config]
+if {$cfgText eq ""} { set cfgText [procText $sergameSrc config] }
+checkIn "the opponent list asks" $cfgText {[::sergame::avoidEboard $uciEngineNames}
+checkIn "the coach list asks" $cfgText {[::sergame::avoidEboard $coachNames $selectedCoachIdx]}
+rename ::enginewin::eboardEngines {}
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
