@@ -156,25 +156,33 @@ export function extractChessnutBoardSlice(
 
 /**
  * Extract battery status from a 0x2A response packet:
- * [0x2A, 0x02, percent, charging] (with or without separate HID reportId).
+ * [0x2A, 0x02, levelByte, extraByte] (with or without separate HID reportId).
+ *
+ * Chessnut BLE encodes bit 7 of levelByte as the charging flag and bits 0..6
+ * as percentage (e.g. 0xB2 = charging + 50%), while USB may use extraByte != 0
+ * for charging with a 0..100 levelByte. Supporting both keeps BLE and USB exact.
  */
 export function parseChessnutBattery(
   bytes: Uint8Array,
   reportId = 0
 ): { batteryPct: number; charging: boolean } | null {
+  let rawLevel: number;
+  let extra: number;
   if (reportId === 0x2a && bytes.length >= 3 && bytes[0] === 0x02) {
-    return {
-      batteryPct: Math.max(0, Math.min(100, bytes[1])),
-      charging: bytes[2] !== 0,
-    };
+    rawLevel = bytes[1];
+    extra = bytes[2];
+  } else if (bytes.length >= 4 && bytes[0] === 0x2a && bytes[1] === 0x02) {
+    rawLevel = bytes[2];
+    extra = bytes[3];
+  } else {
+    return null;
   }
-  if (bytes.length >= 4 && bytes[0] === 0x2a && bytes[1] === 0x02) {
-    return {
-      batteryPct: Math.max(0, Math.min(100, bytes[2])),
-      charging: bytes[3] !== 0,
-    };
-  }
-  return null;
+  const chargingBit = (rawLevel & 0x80) !== 0;
+  const pct = Math.max(0, Math.min(100, rawLevel & 0x7f));
+  return {
+    batteryPct: pct,
+    charging: chargingBit || extra !== 0,
+  };
 }
 
 function getOutputReportByteLength(

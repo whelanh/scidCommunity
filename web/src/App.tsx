@@ -150,6 +150,7 @@ export function App() {
 
   // Quiz mode state
   const [quizMode, setQuizMode] = useState(false);
+  const [quizColor, setQuizColor] = useState<"white" | "black" | null>(null);
   const [showArrows, setShowArrows] = useState(true);
   const [notationCollapsed, setNotationCollapsed] = useState(false);
   const quizSnapshotRef = useRef<{
@@ -490,6 +491,15 @@ export function App() {
     setCurrentNodeId(getEndOfLine(gameTree, currentNodeId));
   }, [gameTree, currentNodeId]);
 
+  const gameTreeIdMapRef = useRef<WeakMap<GameTree, number>>(new WeakMap());
+  const nextGameTreeIdRef = useRef(1);
+  let gameTreeSeq = gameTreeIdMapRef.current.get(gameTree);
+  if (gameTreeSeq === undefined) {
+    gameTreeSeq = nextGameTreeIdRef.current++;
+    gameTreeIdMapRef.current.set(gameTree, gameTreeSeq);
+  }
+  const positionKey = `${gameTreeSeq}:${currentNodeId}`;
+
   const parentFen = currentNode.parentId
     ? (gameTree.nodes[currentNode.parentId]?.fen ?? null)
     : null;
@@ -498,10 +508,11 @@ export function App() {
     : undefined;
 
   const eboard = useEboard({
+    positionKey,
     currentFen,
     parentFen,
     nextMainlineUci,
-    orientation,
+    quizColor,
     quizMode,
     onBoardMove: handlePlayMove,
     onBoardTakeback: handleBack,
@@ -633,7 +644,9 @@ export function App() {
       if (quizMode) {
         const rootFen = tree.nodes[tree.rootId]?.fen;
         if (rootFen) {
-          setOrientation(legalDestsForFen(rootFen).turnColor);
+          const turn = legalDestsForFen(rootFen).turnColor;
+          setOrientation(turn);
+          setQuizColor(turn);
         }
         setNotationCollapsed(true);
       }
@@ -847,14 +860,17 @@ export function App() {
         notationCollapsed,
         orientation,
       };
+      const turn = legalDestsForFen(currentFen).turnColor;
       setQuizMode(true);
+      setQuizColor(turn);
       setShowArrows(false);
       setExplorerTab("book");
       setNotationCollapsed(true);
-      setOrientation(legalDestsForFen(currentFen).turnColor);
+      setOrientation(turn);
     } else {
       const snap = quizSnapshotRef.current;
       setQuizMode(false);
+      setQuizColor(null);
       if (snap) {
         setExplorerTab(snap.explorerTab);
         setShowArrows(snap.showArrows);

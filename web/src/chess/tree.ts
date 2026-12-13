@@ -1,4 +1,4 @@
-import { Chess } from "chessops/chess";
+import { Chess, normalizeMove } from "chessops/chess";
 import { INITIAL_FEN, makeFen, parseFen } from "chessops/fen";
 import {
   parsePgn,
@@ -137,6 +137,20 @@ export function playUciMove(
 
   const move = parseUci(uci);
   if (!move || !pos.value.isLegal(move)) return null;
+
+  // Match castling in chessops' canonical form so e1g1 matches an imported e1h1 child.
+  const canonicalUci = makeUci(normalizeMove(pos.value, move));
+  const equivalentId = cur.children.find((cid) => {
+    const childUci = tree.nodes[cid]?.uci;
+    const childMove = childUci ? parseUci(childUci) : undefined;
+    return (
+      Boolean(childMove) &&
+      makeUci(normalizeMove(pos.value, childMove!)) === canonicalUci
+    );
+  });
+  if (equivalentId) {
+    return { tree, nextNodeId: equivalentId };
+  }
 
   const san = makeSan(pos.value, move);
   pos.value.play(move);

@@ -1371,6 +1371,10 @@ dialog.modal::backdrop {
   background: #3fb950;
 }
 
+.eboard-dot.pending {
+  background: var(--text-muted);
+}
+
 .eboard-dot.mismatch {
   background: var(--warn);
 }

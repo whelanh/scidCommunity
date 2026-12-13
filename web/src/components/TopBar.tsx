@@ -51,9 +51,11 @@ export function TopBar({
       ? eboard.syncState.diffSquares.length
       : 0;
   const ebDotClass = ebConnected
-    ? ebMismatchCount > 0
-      ? "mismatch"
-      : "synced"
+    ? eboard.syncState.kind === "synced"
+      ? "synced"
+      : eboard.syncState.kind === "mismatch"
+        ? "mismatch"
+        : "pending"
     : eboard.status.state === "error"
       ? "error"
       : "";
@@ -165,9 +167,11 @@ export function TopBar({
           title={
             ebConnected
               ? `${eboard.status.deviceName ?? "E-board"} (${eboard.status.transport?.toUpperCase()}) — ${
-                  ebMismatchCount > 0
+                  eboard.syncState.kind === "mismatch"
                     ? `${ebMismatchCount} square(s) out of sync`
-                    : "Synced"
+                    : eboard.syncState.kind === "synced"
+                      ? "Synced"
+                      : "Waiting for board state…"
                 }`
               : "Connect electronic chess board (Chessnut USB / Bluetooth)"
           }

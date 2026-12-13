@@ -142,6 +142,49 @@ export function reconcileBoardPlacement(
 }
 
 /**
+ * True when `uci` moves a rook into its castling destination square while
+ * castling with that rook is legal in `currentFen` (e.g. h1f1 when O-O is
+ * legal, a1d1 when O-O-O is legal). Deferring commit briefly avoids prematurely
+ * recording a rook move if the player moves the rook before the king.
+ */
+export function isPotentialCastleRookMove(
+  currentFen: string,
+  uci: string
+): boolean {
+  if (uci.length < 4) return false;
+  const setup = parseFen(currentFen);
+  if (setup.isErr) return false;
+  const posRes = Chess.fromSetup(setup.value);
+  if (posRes.isErr) return false;
+  const pos = posRes.value;
+  const kingSq = pos.board.kingOf(pos.turn);
+  if (kingSq === undefined) return false;
+
+  const castlingRookDests: Record<string, string> = {
+    h1: "f1",
+    a1: "d1",
+    h8: "f8",
+    a8: "d8",
+  };
+  const from = uci.slice(0, 2);
+  const to = uci.slice(2, 4);
+  if (castlingRookDests[from] !== to) return false;
+
+  const kingDests = pos.dests(kingSq);
+  for (const dest of kingDests) {
+    const target = pos.board.get(dest);
+    if (
+      target?.role === "rook" &&
+      target.color === pos.turn &&
+      makeSquare(dest) === from
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Given a UCI move (e.g. "e2e4", "e1g1"), return the board squares to light up.
  */
 export function moveHintSquares(uci: string | undefined): Key[] {
