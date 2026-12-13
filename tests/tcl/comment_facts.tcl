@@ -804,7 +804,5 @@ check "the punishment reply is numbered from its own position" \
     [string match {*the punishment: 31.Kf1*} [::facts::punishmentLine $setupPunish]]
 catch { rename sc_pos {} }
 
-catch { rename sc_pos {} }
-
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
