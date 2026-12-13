@@ -130,7 +130,13 @@ proc ::reviewcoach::contestion {evalWhite} {
 }
 
 proc ::reviewcoach::_significance {m} {
-    set ev [expr {[dict exists $m eval_before_cp] ? [dict get $m eval_before_cp] : 0}]
+    # A move with no eval is not a scored move: it has no balance to weigh its
+    # swing by, and its swing is 0 anyway (`_winSwing`), so it scores 0 rather
+    # than raising on an empty figure.
+    set ev 0
+    if {[dict exists $m eval_before_cp] && [dict get $m eval_before_cp] ne ""} {
+        set ev [dict get $m eval_before_cp]
+    }
     return [expr {[_winSwing $m] * [contestion $ev]}]
 }
 
@@ -159,20 +165,27 @@ proc ::reviewcoach::moveAt {moves ply} {
     return ""
 }
 
-# The side that lost the game, or "" when the game has no loser.
+# Which side the turn line may name, from the evaluation. The evaluation is the
+# evidence; the result is the record of an event, and the two can legitimately
+# disagree - a player resigns or flags in a won position, and a draw is agreed
+# one move from mate. Three steps decide the side, in this order:
 #
-# The result decides it when the result is decisive (1-0 / 0-1): an eval that
-# disagrees with a decisive result is an annotation fault, and the record of the
-# result is what happened. The sign of the final eval is the fallback only for a
-# game whose result is not specified ("*" or absent). A draw answers "" because
-# a game is rarely even throughout - at some point one side was winning, a draw
-# is a loss for that side and a win for the other - so the move that threw the
-# win cannot be called "the loser's" without being wrong.
-proc ::reviewcoach::losingSide {moves result} {
-    set res [string trim $result]
-    if {$res eq "1-0"} { return "black" }
-    if {$res eq "0-1"} { return "white" }
-    if {$res eq "1/2-1/2"} { return "" }
+# 1. The side behind at the seal - the decisive lead (|cp| >= 800) that held to
+#    the end, the same event `turnFacts` names and `turningMove`'s window stops
+#    at. The side is read off the turn list itself (`sealSide`), never
+#    re-derived, so the summary's side and the turns fact cannot disagree. A
+#    resignation, a flag-fall or an agreed draw cannot distort it, because the
+#    result is not consulted.
+# 2. No seal? Then the sign of the final eval decides which side was worse.
+# 3. Otherwise "" - the final eval is level (|cp| < 100, the line the turn list
+#    itself calls level) or there is no eval at all. A game is rarely even
+#    throughout, so at some point one side was winning: a draw is a loss for
+#    that side and a win for the other, and the move that threw the win is
+#    still worth naming - without calling either side the winner or the loser,
+#    which is why the fallback keeps both sides here.
+proc ::reviewcoach::evalSide {moves} {
+    set behind [sealSide $moves]
+    if {$behind ne ""} { return $behind }
     set LAST ""
     foreach m $moves {
         if {[dict exists $m unsearched]} continue
@@ -181,8 +194,46 @@ proc ::reviewcoach::losingSide {moves result} {
     }
     if {$LAST eq ""} { return "" }
     set final [dict get $LAST eval_after_cp]
-    if {$final == 0} { return "" }
+    if {abs($final) < 100} { return "" }
     return [expr {$final > 0 ? "black" : "white"}]
+}
+
+# The loser the record's result names: "black" for 1-0, "white" for 0-1, and ""
+# for a draw or an unspecified result - which names no loser, not "both".
+proc ::reviewcoach::resultLoser {result} {
+    set res [string trim $result]
+    if {$res eq "1-0"} { return "black" }
+    if {$res eq "0-1"} { return "white" }
+    return ""
+}
+
+# Is the turn line suppressed - does a decisive result contradict the eval?
+#
+# A resignation or a flag in a won position has no turning move: the result
+# ended the game, not a move, and the side that was winning on the board is the
+# side the record says lost. Emitting a line there would name the OTHER side's
+# error as the turn - a move in a game that side won. So the result is a veto,
+# never the selector: it can only take the line away, and the eval alone says
+# whose line it is.
+#
+# "" from `losingSide` cannot carry this on its own: a drawn game and a level
+# final eval answer "" too, and there both sides stay (see the summary's
+# fallback), so the veto is asked separately.
+proc ::reviewcoach::turnSuppressed {moves result} {
+    set side [evalSide $moves]
+    if {$side eq ""} { return 0 }
+    set rl [resultLoser $result]
+    return [expr {$rl ne "" && $rl ne $side}]
+}
+
+# The side the turn line may name, or "" when it may name neither - a draw with
+# a level final eval, no eval at all - or when the line is suppressed
+# altogether. `evalSide` and `turnSuppressed` hold the whole rule; both readers
+# (`turningMove`, the summary's fallback) take "" as "no side", so the rule
+# lives in one place.
+proc ::reviewcoach::losingSide {moves result} {
+    if {[turnSuppressed $moves $result]} { return "" }
+    return [evalSide $moves]
 }
 
 # The move the game turned on.
@@ -224,10 +275,13 @@ proc ::reviewcoach::losingSide {moves result} {
 # ordinary game; they differ only at that tail, where the earlier one is the
 # answer a coach gives.
 #
-# The loser is the side `losingSide` answers from the game record, so the result
-# decides it when it is decisive. A drawn game has no loser and nothing is named
-# here: the summary's fallback names the move that threw the win instead, by
-# either side.
+# The loser is the side `losingSide` answers from the evaluation - the side
+# behind at the seal, else the sign of the final eval - so a resignation or an
+# agreed draw cannot misname it. "" means there is no line to write: the scan
+# names a loser's error and nothing else. A game with no seal, no decisive final
+# eval or no eval at all answers "", and a decisive result that contradicts the
+# eval suppresses the line, which the summary's fallback asks about separately
+# (`turnSuppressed`).
 proc ::reviewcoach::turningMove {moves {result ""}} {
     set loser [losingSide $moves $result]
     if {$loser eq ""} { return "" }
@@ -652,11 +706,33 @@ proc ::reviewcoach::turnEvents {moves} {
 # end: the last event of the turn list, when that event is a lead. `turnFacts`
 # words it ("sealed for White with a decisive lead from move 34") and
 # `turningMove` bounds its window with it, so the two cannot disagree.
-proc ::reviewcoach::sealPly {moves} {
+#
+# The event itself, {ply lead who}, is what `sealSide` reads the side from: the
+# seal carries whose lead it was, and re-deriving it would be a second answer to
+# the same question.
+proc ::reviewcoach::sealEvent {moves} {
     set events [turnEvents $moves]
     if {![llength $events]} { return "" }
-    if {[lindex $events end 1] ne "lead"} { return "" }
-    return [lindex $events end 0]
+    set last [lindex $events end]
+    if {[lindex $last 1] ne "lead"} { return "" }
+    return $last
+}
+
+proc ::reviewcoach::sealPly {moves} {
+    set ev [sealEvent $moves]
+    if {$ev eq ""} { return "" }
+    return [lindex $ev 0]
+}
+
+# The side behind at the seal, or "" when the game never sealed. The seal is the
+# lead that held to the end, so the side behind it is the side that finished the
+# game worse - the evaluation's answer to who lost, and the only one `evalSide`
+# needs when a seal exists.
+proc ::reviewcoach::sealSide {moves} {
+    set ev [sealEvent $moves]
+    if {$ev eq ""} { return "" }
+    lassign $ev ply kind who
+    return [expr {$who eq "White" ? "black" : "white"}]
 }
 
 proc ::reviewcoach::turnFacts {moves} {
@@ -808,23 +884,30 @@ proc ::reviewcoach::summaryFacts {moves game} {
     }
 
     set turn [turningMove $moves $res]
-    if {$turn eq ""} {
+    # A decisive result the eval contradicts suppresses the line outright (see
+    # `turnSuppressed`): a resignation in a won position has no turning move,
+    # and the fallback below would name the winner's error as it. "" from
+    # `losingSide` alone cannot say that - a draw and a level final eval answer
+    # "" too, and there both sides stay.
+    if {$turn eq "" && ![turnSuppressed $moves $res]} {
         # No error inside the window. Take the costliest error at or before the
         # seal: a move made after the game was decided cannot be the move that
         # decided it, and the turns fact above says where the seal is. A game
         # that never sealed has no seal and uses the whole game.
         set sealed [sealPly $moves]
-        set inside $bad
-        if {$sealed ne ""} {
-            set inside {}
-            foreach m $bad {
-                if {[dict get $m ply] <= $sealed} { lappend inside $m }
-            }
+        set inside {}
+        foreach m $bad {
+            # Only a move the engine scored can be costed: with no eval there is
+            # no cost, so nothing here is "the costliest error" - a game the
+            # review could not score names no move at all.
+            if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
+            if {$sealed ne "" && [dict get $m ply] > $sealed} continue
+            lappend inside $m
         }
         # Only the losing side's errors can be named: a fact that marks the
-        # winner's own error as the turn contradicts the result. `losingSide`
-        # answers "" for a draw, where there is no loser and the move that lost
-        # the win may belong to either side, so both sides stay.
+        # winner's own error as the turn contradicts the game. `losingSide`
+        # answers "" for a draw, where the move that lost the win may belong to
+        # either side, so both sides stay.
         set loser [losingSide $moves $res]
         if {$loser ne ""} {
             set only {}
