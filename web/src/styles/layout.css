@@ -981,6 +981,7 @@
 /* Game list dockable pane */
 .gamelist-pane {
   container: gamelist / inline-size;
+  --gamelist-cols: 68px minmax(120px, 1.35fr) 54px minmax(120px, 1.35fr) 54px 64px 88px 50px 48px minmax(110px, 1.2fr) minmax(68px, 0.7fr) 54px;
 }
 
 .gamelist-controls {
@@ -1008,7 +1009,7 @@
 
 .virtual-head {
   display: grid;
-  grid-template-columns: 74px minmax(140px, 1.4fr) 56px minmax(140px, 1.4fr) 56px 70px 92px 54px 52px minmax(130px, 1.3fr) 58px;
+  grid-template-columns: var(--gamelist-cols);
   padding-inline: 8px;
   background: var(--bg-elevated);
   border-block-end: 1px solid var(--border);
@@ -1048,7 +1049,7 @@
   inset-inline-start: 0;
   inline-size: 100%;
   display: grid;
-  grid-template-columns: 74px minmax(140px, 1.4fr) 56px minmax(140px, 1.4fr) 56px 70px 92px 54px 52px minmax(130px, 1.3fr) 58px;
+  grid-template-columns: var(--gamelist-cols);
   align-items: center;
   padding-inline: 8px;
   border-block-end: 1px solid var(--border);
@@ -1072,7 +1073,7 @@
   padding-inline: 4px;
 }
 
-@container gamelist (inline-size < 840px) {
+@container gamelist (inline-size < 920px) {
   .virtual-head,
   .virtual-row {
     grid-template-columns: 56px minmax(90px, 1.3fr) 48px minmax(90px, 1.3fr) 48px 56px 82px 46px;
