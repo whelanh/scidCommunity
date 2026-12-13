@@ -316,6 +316,42 @@ set aheadFacts [::reviewcoach::punishmentFacts [lindex $aheadGame 2] $aheadGame]
 check "the left end is the assessment before the move, not a fixed word" \
     [expr {[lsearch -exact $aheadFacts {balance after the punishment: White somewhat better -> Black clearly better}] >= 0}] $aheadFacts
 
+# The answer's side, and whether the earlier mistake forced it, are two
+# measurements: the error's loss against the answer's own. They were one
+# sentence - "the punished side answered with: ..., which was forced by the
+# earlier mistake" - so the model wrote the sentence, and the facts state them
+# separately now. The second one is stated only where the numbers say so.
+puts "\nthe forced answer is a fact of its own"
+
+set forcedGame [walkedGame $::startFen {
+    {white e2e4 blunder 20 -400}
+    {black e7e5 best -400 -400}
+    {white g1f3 best -400 -400}
+}]
+set forcedFacts [::reviewcoach::punishmentFacts [lindex $forcedGame 0] $forcedGame]
+# This harness has no converter, so the answer is named by the description and
+# the fallback prefix; what the check pins is that the line ends there, without
+# the clause about the mistake that used to be joined to it.
+set answerFact ""
+foreach f $forcedFacts {
+    if {[string match {the punished side answered with: *the knight moves from g1 to f3} $f]} {
+        set answerFact $f
+    }
+}
+check "the punished side's answer is its own fact" \
+    [expr {$answerFact ne "" && [string first "forced" $answerFact] < 0}] $forcedFacts
+check "and the mistake forcing it is another" \
+    [expr {[lsearch -exact $forcedFacts {that answer was forced by the earlier mistake}] >= 0}] $forcedFacts
+# The same block with an answer that lost 300 of its own: nothing was forced.
+set unforcedGame [walkedGame $::startFen {
+    {white e2e4 blunder 20 -400}
+    {black e7e5 best -400 -400}
+    {white g1f3 blunder -400 -100}
+}]
+set unforcedFacts [::reviewcoach::punishmentFacts [lindex $unforcedGame 0] $unforcedGame]
+check "an answer with a loss of its own is not called forced" \
+    [expr {[string first "forced by the earlier mistake" $unforcedFacts] < 0}] $unforcedFacts
+
 # A check has not settled anything either: the walk stops where the position is
 # quiet and still, and a quiet check is still carrying its threat. Without that
 # branch the stop is the checking ply itself, one ply early.

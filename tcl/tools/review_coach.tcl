@@ -340,8 +340,7 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
                 }
             }
             if {$alsoAlt} {
-                lappend out "the punishment attacks the $tpiece on $tsq"
-                lappend out "the better move would have left it there too"
+                lappend out "the punishment attacks the $tpiece on $tsq, and the better move would have left it there too"
             } else {
                 lappend out "the punishment attacks the $tpiece on $tsq"
             }
