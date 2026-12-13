@@ -42,6 +42,7 @@ interface BoardPaneProps {
     scoreMate?: number;
     pvSan?: string[];
     pvUci?: string[];
+    error?: string;
     onPlayMoves: (ucis: string[]) => void;
   };
 }
@@ -340,6 +341,14 @@ export function BoardPane({
               ) : (
                 <span className="board-engine-idle">Analyzing…</span>
               )
+            ) : compactEngine.error ? (
+              <span
+                className="board-engine-idle"
+                style={{ color: "var(--danger)" }}
+                title={compactEngine.error}
+              >
+                {compactEngine.error}
+              </span>
             ) : (
               <span className="board-engine-idle">Tap SF for engine eval</span>
             )}

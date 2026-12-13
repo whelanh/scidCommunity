@@ -113,8 +113,12 @@ export function App() {
   const [layout, setLayout] = useState<DockNode>(() => loadSavedLayout());
   const [layoutMode, setLayoutMode] = useState<"auto" | "single" | "docked">(
     () => {
-      const saved = localStorage.getItem("scid-web-layout-mode-v1");
-      return saved === "single" || saved === "docked" ? saved : "auto";
+      try {
+        const saved = localStorage.getItem("scid-web-layout-mode-v1");
+        return saved === "single" || saved === "docked" ? saved : "auto";
+      } catch {
+        return "auto";
+      }
     }
   );
   const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() => {
@@ -908,7 +912,13 @@ export function App() {
     return activeHeaderFilter?.filterId || "dbfilter";
   }, [filterByPosition, treeFilterId, activeHeaderFilter?.filterId]);
 
-  const topPv = engineLines[1];
+  const rawTopPv = engineLines[1];
+  const topPv =
+    rawTopPv &&
+    rawTopPv.fen === currentFen &&
+    rawTopPv.engineId === selectedEngineId
+      ? rawTopPv
+      : undefined;
   const topTreeMoveUci = treeData?.moves?.[0]?.uci || "";
 
   const filterSummary =
@@ -1016,6 +1026,7 @@ export function App() {
                     scoreMate: topPv?.scoreMate,
                     pvSan: topPv?.pvSan,
                     pvUci: topPv?.pvUci,
+                    error: engineError || undefined,
                     onPlayMoves: handlePlayMoves,
                   }
                 : undefined
