@@ -16,6 +16,10 @@ interface TopBarProps {
   onCycleTheme: () => void;
   onApplyPreset: (presetId: LayoutPresetId) => void;
   onResetLayout: () => void;
+  isSinglePane: boolean;
+  onToggleSinglePane: () => void;
+  compactHeader: boolean;
+  version?: string;
   filterSummary?: string;
   onResetFilter?: () => void;
 }
@@ -40,6 +44,10 @@ export function TopBar({
   onCycleTheme,
   onApplyPreset,
   onResetLayout,
+  isSinglePane,
+  onToggleSinglePane,
+  compactHeader,
+  version,
   filterSummary,
   onResetFilter,
 }: TopBarProps) {
@@ -69,12 +77,23 @@ export function TopBar({
           : "Board"
       : "Board";
 
+  const versionLabel = version ? `v${version}` : "";
+
   return (
-    <header className="topbar">
-      <div className="brand">
-        <span>scidCommunity</span>
-        <span className="brand-badge">WEB</span>
-      </div>
+    <header className={`topbar ${compactHeader ? "topbar-compact" : ""}`}>
+      {!compactHeader && (
+        <div
+          className="brand"
+          title={
+            versionLabel
+              ? `scidCommunity Web ${versionLabel}`
+              : "scidCommunity Web"
+          }
+        >
+          <span>scidCommunity</span>
+          <span className="brand-badge">WEB</span>
+        </div>
+      )}
 
       <div className="db-switcher" aria-label="Open databases">
         <select
@@ -103,7 +122,7 @@ export function TopBar({
           )}
         </select>
 
-        {activeBase && (
+        {!compactHeader && activeBase && (
           <button
             type="button"
             className="btn btn-icon"
@@ -115,18 +134,20 @@ export function TopBar({
           </button>
         )}
 
-        <button
-          type="button"
-          className="btn btn-active"
-          onClick={onOpenCatalog}
-          title="Open a database from catalog"
-        >
-          + Open DB
-        </button>
+        {!compactHeader && (
+          <button
+            type="button"
+            className="btn btn-active"
+            onClick={onOpenCatalog}
+            title="Open a database from catalog"
+          >
+            + Open DB
+          </button>
+        )}
       </div>
 
       <div className="topbar-actions">
-        {filterSummary && (
+        {!compactHeader && filterSummary && (
           <span className="badge num" title="Active filter">
             {filterSummary}
             {onResetFilter && (
@@ -151,15 +172,17 @@ export function TopBar({
         >
           Quiz
         </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={onOpenSearch}
-          disabled={activeBaseId === null}
-          title="Header, Position & Material Search"
-        >
-          Search
-        </button>
+        {!compactHeader && (
+          <button
+            type="button"
+            className="btn"
+            onClick={onOpenSearch}
+            disabled={activeBaseId === null}
+            title="Header, Position & Material Search"
+          >
+            Search
+          </button>
+        )}
         <button
           type="button"
           className={`btn ${ebConnected ? "btn-active" : ""}`}
@@ -181,30 +204,133 @@ export function TopBar({
           )}
           {ebButtonLabel}
         </button>
-        <button
-          type="button"
-          className="btn"
-          popoverTarget="layout-popover"
-          title="Layout presets and reset"
-        >
-          Layout
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={onCycleTheme}
-          title="Switch color scheme"
-        >
-          Theme: {theme}
-        </button>
-        <button
-          type="button"
-          className="btn btn-icon"
-          popoverTarget="shortcuts-popover"
-          title="Keyboard shortcuts"
-        >
-          ?
-        </button>
+        {compactHeader ? (
+          <button
+            type="button"
+            className="btn btn-icon"
+            popoverTarget="compact-menu-popover"
+            aria-label="More actions"
+            title="Open DB, Search, Layout, Theme & About"
+          >
+            ☰
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn"
+              popoverTarget="layout-popover"
+              title="Layout presets and reset"
+            >
+              Layout
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={onCycleTheme}
+              title="Switch color scheme"
+            >
+              Theme: {theme}
+            </button>
+            <button
+              type="button"
+              className="btn btn-icon"
+              popoverTarget="shortcuts-popover"
+              title="Keyboard shortcuts & version"
+            >
+              ?
+            </button>
+          </>
+        )}
+      </div>
+
+      <div
+        id="compact-menu-popover"
+        popover="auto"
+        className="layout-popover compact-menu-popover"
+      >
+        <div className="layout-popover-head">
+          <h3>
+            scidCommunity Web{versionLabel ? ` ${versionLabel}` : ""}
+          </h3>
+          <button
+            type="button"
+            className="btn btn-icon"
+            popoverTarget="compact-menu-popover"
+            popoverTargetAction="hide"
+            aria-label="Close menu"
+          >
+            ×
+          </button>
+        </div>
+        <div className="compact-menu-actions">
+          <button
+            type="button"
+            className="btn btn-active"
+            popoverTarget="compact-menu-popover"
+            popoverTargetAction="hide"
+            onClick={onOpenCatalog}
+          >
+            + Open Database
+          </button>
+          {activeBase && (
+            <button
+              type="button"
+              className="btn"
+              popoverTarget="compact-menu-popover"
+              popoverTargetAction="hide"
+              onClick={() => onCloseBase(activeBase.baseId)}
+            >
+              Close {activeBase.name}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn"
+            popoverTarget="compact-menu-popover"
+            popoverTargetAction="hide"
+            disabled={activeBaseId === null}
+            onClick={onOpenSearch}
+          >
+            Search Games…
+          </button>
+          {filterSummary && onResetFilter && (
+            <button
+              type="button"
+              className="btn"
+              popoverTarget="compact-menu-popover"
+              popoverTargetAction="hide"
+              onClick={onResetFilter}
+            >
+              Reset Filter ({filterSummary})
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn"
+            popoverTarget="compact-menu-popover"
+            popoverTargetAction="hide"
+            onClick={onToggleSinglePane}
+          >
+            {isSinglePane
+              ? "Switch to Multi-Pane Dock"
+              : "Switch to Single-Pane (Evo / Mobile)"}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={onCycleTheme}
+          >
+            Theme: {theme}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            popoverTarget="shortcuts-popover"
+          >
+            Keyboard Shortcuts & About
+          </button>
+        </div>
       </div>
 
       <div id="eboard-popover" popover="auto" className="eboard-popover">
@@ -385,6 +511,16 @@ export function TopBar({
           Drag <strong>⋮⋮</strong> on any pane header to move (edges split, center swaps). Drag borders to resize; double-click a border to equalize.
         </p>
         <div className="layout-preset-list">
+          <button
+            type="button"
+            className={`layout-preset-btn ${isSinglePane ? "active" : ""}`}
+            popoverTarget="layout-popover"
+            popoverTargetAction="hide"
+            onClick={onToggleSinglePane}
+          >
+            <strong>Single-Pane (Evo / Mobile)</strong>
+            <span>Full-screen active pane with bottom tab bar for compact screens</span>
+          </button>
           {LAYOUT_PRESETS.map((preset) => (
             <button
               key={preset.id}
@@ -415,6 +551,11 @@ export function TopBar({
           <kbd>Space</kbd>
           <span>Start / Stop UCI engine</span>
         </div>
+        {versionLabel && (
+          <div className="shortcuts-version num">
+            scidCommunity Web {versionLabel}
+          </div>
+        )}
       </div>
     </header>
   );

@@ -28,6 +28,22 @@ interface BoardPaneProps {
   evalMate?: number;
   bestMoveUci?: string;
   topTreeMoveUci?: string;
+  showCompactMoveStrip?: boolean;
+  lastMoveLabel?: string;
+  nextMoveLabel?: string;
+  nextVarCount?: number;
+  currentComment?: string;
+  compactEngine?: {
+    available: boolean;
+    running: boolean;
+    onToggle: () => void;
+    depth?: number;
+    scoreCp?: number;
+    scoreMate?: number;
+    pvSan?: string[];
+    pvUci?: string[];
+    onPlayMoves: (ucis: string[]) => void;
+  };
 }
 
 function evalToWhitePct(cp?: number, mate?: number): number {
@@ -70,6 +86,12 @@ export function BoardPane({
   evalMate,
   bestMoveUci,
   topTreeMoveUci,
+  showCompactMoveStrip,
+  lastMoveLabel,
+  nextMoveLabel,
+  nextVarCount = 0,
+  currentComment,
+  compactEngine,
 }: BoardPaneProps) {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const cgRef = useRef<Api | null>(null);
@@ -275,6 +297,55 @@ export function BoardPane({
       </div>
 
       <div className="board-pane-body">
+        {compactEngine && compactEngine.available && (
+          <div className="board-engine-strip" aria-label="Compact engine evaluation">
+            <button
+              type="button"
+              className={`btn ${compactEngine.running ? "btn-primary" : ""}`}
+              onClick={compactEngine.onToggle}
+              title={compactEngine.running ? "Stop engine" : "Start engine"}
+            >
+              {compactEngine.running ? "Stop" : "SF"}
+            </button>
+            {compactEngine.running ? (
+              compactEngine.depth ? (
+                <>
+                  <span className="board-engine-score num">
+                    {compactEngine.scoreMate !== undefined
+                      ? `${compactEngine.scoreMate > 0 ? "+" : "-"}M${Math.abs(compactEngine.scoreMate)}`
+                      : compactEngine.scoreCp !== undefined
+                        ? `${compactEngine.scoreCp > 0 ? "+" : ""}${(compactEngine.scoreCp / 100).toFixed(2)}`
+                        : "0.00"}
+                  </span>
+                  <span className="board-engine-depth num">
+                    d{compactEngine.depth}
+                  </span>
+                  <button
+                    type="button"
+                    className="board-engine-pv num"
+                    title="Play top engine move"
+                    onClick={() => {
+                      const first = compactEngine.pvUci?.[0];
+                      if (first) compactEngine.onPlayMoves([first]);
+                    }}
+                  >
+                    {(compactEngine.pvSan?.length
+                      ? compactEngine.pvSan
+                      : compactEngine.pvUci ?? []
+                    )
+                      .slice(0, 6)
+                      .join(" ")}
+                  </button>
+                </>
+              ) : (
+                <span className="board-engine-idle">Analyzing…</span>
+              )
+            ) : (
+              <span className="board-engine-idle">Tap SF for engine eval</span>
+            )}
+          </div>
+        )}
+
         <div
           className={`player-strip ${posInfo.turnColor === topPlayer.side ? "active-turn" : ""}`}
         >
@@ -361,6 +432,33 @@ export function BoardPane({
               <span className="player-elo num">{bottomPlayer.elo}</span>
             )}
           </div>
+
+          {showCompactMoveStrip && currentComment && (
+            <div className="board-comment-strip" title={currentComment}>
+              {currentComment}
+            </div>
+          )}
+
+          {showCompactMoveStrip && (lastMoveLabel || nextMoveLabel) && (
+            <div className="board-move-strip" aria-label="Current and next game move">
+              <span className="board-move-prev num">
+                {lastMoveLabel ? `Last: ${lastMoveLabel}` : "Start"}
+              </span>
+              {nextMoveLabel ? (
+                <button
+                  type="button"
+                  className="board-move-next num"
+                  onClick={onForward}
+                  title="Step forward to next game move"
+                >
+                  Next: <strong>{nextMoveLabel}</strong>
+                  {nextVarCount > 0 ? ` (+${nextVarCount})` : ""}
+                </button>
+              ) : (
+                <span className="board-move-end">End of line</span>
+              )}
+            </div>
+          )}
 
           <div className="transport-bar">
             <div className="transport-group">

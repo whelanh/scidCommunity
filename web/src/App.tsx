@@ -111,6 +111,40 @@ export function App() {
   const [headersOpen, setHeadersOpen] = useState(false);
   const [gameListCollapsed, setGameListCollapsed] = useState(false);
   const [layout, setLayout] = useState<DockNode>(() => loadSavedLayout());
+  const [layoutMode, setLayoutMode] = useState<"auto" | "single" | "docked">(
+    () => {
+      const saved = localStorage.getItem("scid-web-layout-mode-v1");
+      return saved === "single" || saved === "docked" ? saved : "auto";
+    }
+  );
+  const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(max-width: 860px), (max-height: 540px)").matches;
+  });
+  const [activeMobilePane, setActiveMobilePane] = useState<PaneId>("board");
+  const [serverVersion, setServerVersion] = useState<string>("");
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 860px), (max-height: 540px)");
+    const update = () => setIsCompactViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("scid-web-layout-mode-v1", layoutMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [layoutMode]);
+
+  const isSinglePane =
+    layoutMode === "single" || (layoutMode === "auto" && isCompactViewport);
+  const isSinglePaneRef = useRef(isSinglePane);
+  isSinglePaneRef.current = isSinglePane;
 
   useEffect(() => {
     saveLayout(layout);
@@ -138,12 +172,22 @@ export function App() {
     const preset = LAYOUT_PRESETS.find((p) => p.id === presetId);
     if (preset) {
       setLayout(preset.create());
+      setLayoutMode("docked");
       setGameListCollapsed(false);
     }
   }, []);
 
+  const handleToggleSinglePane = useCallback(() => {
+    setLayoutMode((prev) => {
+      const currentlySingle =
+        prev === "single" || (prev === "auto" && isCompactViewport);
+      return currentlySingle ? "docked" : "single";
+    });
+  }, [isCompactViewport]);
+
   const handleResetLayout = useCallback(() => {
     setLayout(createDefaultLayout());
+    setLayoutMode("auto");
     setGameListCollapsed(false);
     setNotationCollapsed(false);
   }, []);
@@ -219,8 +263,12 @@ export function App() {
       api.catalogDatabases(),
       api.catalogBooks(),
       api.listEngines(),
+      api.health().catch(() => null),
     ])
-      .then(([basesRes, dbsRes, booksRes, engRes]) => {
+      .then(([basesRes, dbsRes, booksRes, engRes, healthRes]) => {
+        if (healthRes?.version) {
+          setServerVersion(healthRes.version);
+        }
         setOpenBases(basesRes.bases);
         if (basesRes.bases.length > 0) {
           // Prefer largest autoloaded DB (e.g. Gigabase) or first open DB
@@ -650,6 +698,9 @@ export function App() {
       if (detail.eco || detail.ecoName) {
         setEcoInfo({ eco: detail.eco, name: detail.ecoName });
       }
+      if (isSinglePaneRef.current) {
+        setActiveMobilePane("board");
+      }
     } catch (err) {
       console.error("Failed to load game:", err);
     }
@@ -685,6 +736,9 @@ export function App() {
       }
       if (detail.eco || detail.ecoName) {
         setEcoInfo({ eco: detail.eco, name: detail.ecoName });
+      }
+      if (isSinglePaneRef.current) {
+        setActiveMobilePane("board");
       }
     } catch (err) {
       console.error("Failed to open top game:", err);
@@ -892,9 +946,18 @@ export function App() {
     }
   }, [quizMode, explorerTab, showArrows, notationCollapsed, orientation, currentFen]);
 
+  const formatPlyMove = (node: { ply: number; san: string } | undefined) => {
+    if (!node || !node.san) return undefined;
+    const num = Math.ceil(node.ply / 2);
+    return node.ply % 2 === 1 ? `${num}. ${node.san}` : `${num}... ${node.san}`;
+  };
+
   const renderPane = (paneId: PaneId) => {
     switch (paneId) {
-      case "board":
+      case "board": {
+        const nextNode = currentNode.children[0]
+          ? gameTree.nodes[currentNode.children[0]]
+          : undefined;
         return (
           <BoardPane
             fen={currentFen}
@@ -927,8 +990,29 @@ export function App() {
             evalMate={topPv?.scoreMate}
             bestMoveUci={engineRunning ? topPv?.pvUci?.[0] : undefined}
             topTreeMoveUci={topTreeMoveUci}
+            showCompactMoveStrip={isSinglePane && !quizMode}
+            lastMoveLabel={formatPlyMove(currentNode)}
+            nextMoveLabel={formatPlyMove(nextNode)}
+            nextVarCount={Math.max(0, currentNode.children.length - 1)}
+            currentComment={currentNode.comment || undefined}
+            compactEngine={
+              isSinglePane && !quizMode
+                ? {
+                    available: Boolean(selectedEngineId),
+                    running: engineRunning,
+                    onToggle: handleToggleEngine,
+                    depth: topPv?.depth,
+                    scoreCp: topPv?.scoreCp,
+                    scoreMate: topPv?.scoreMate,
+                    pvSan: topPv?.pvSan,
+                    pvUci: topPv?.pvUci,
+                    onPlayMoves: handlePlayMoves,
+                  }
+                : undefined
+            }
           />
         );
+      }
       case "engine":
         return (
           <EnginePane
@@ -962,7 +1046,7 @@ export function App() {
             onTruncateAfterNode={handleTruncateAfterNode}
             onOpenHeadersDialog={() => setHeadersOpen(true)}
             onSaveGame={handleSaveGame}
-            collapsed={notationCollapsed}
+            collapsed={isSinglePane ? false : notationCollapsed}
             onToggleCollapse={() => setNotationCollapsed((v) => !v)}
             quizMode={quizMode}
           />
@@ -1010,15 +1094,23 @@ export function App() {
             onSelectGame={handleSelectGame}
             onQuickPlayerSearch={handleQuickPlayer}
             onOpenHeaderSearch={() => setSearchOpen(true)}
-            collapsed={gameListCollapsed}
+            collapsed={isSinglePane ? false : gameListCollapsed}
             onToggleCollapse={() => setGameListCollapsed((v) => !v)}
           />
         );
     }
   };
 
+  const mobileTabs: readonly { id: PaneId; label: string; dot?: boolean }[] = [
+    { id: "board", label: "Board" },
+    { id: "notation", label: "Moves" },
+    { id: "explorer", label: "Tree" },
+    { id: "engine", label: "Engine", dot: engineRunning },
+    { id: "gamelist", label: "Games", dot: Boolean(filterSummary) },
+  ];
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${isSinglePane ? "compact-mode" : ""}`}>
       <TopBar
         bases={openBases}
         activeBaseId={activeBaseId}
@@ -1051,6 +1143,10 @@ export function App() {
         }
         onApplyPreset={handleApplyPreset}
         onResetLayout={handleResetLayout}
+        isSinglePane={isSinglePane}
+        onToggleSinglePane={handleToggleSinglePane}
+        compactHeader={isSinglePane || isCompactViewport}
+        version={serverVersion}
         filterSummary={filterSummary}
         onResetFilter={
           filterSummary
@@ -1063,14 +1159,46 @@ export function App() {
         }
       />
 
-      <DockWorkspace
-        layout={layout}
-        renderPane={renderPane}
-        collapsedPanes={collapsedPanes}
-        onResize={handleResizeSplit}
-        onEqualize={handleEqualizeSplit}
-        onMovePane={handleMovePane}
-      />
+      {isSinglePane ? (
+        <>
+          <main className="compact-workspace" aria-label="Active pane">
+            {renderPane(activeMobilePane)}
+          </main>
+          <nav
+            className="mobile-tabbar"
+            role="tablist"
+            aria-label="Workspace panes"
+          >
+            {mobileTabs.map((tab) => {
+              const active = activeMobilePane === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`mobile-tab-btn ${active ? "active" : ""}`}
+                  onClick={() => setActiveMobilePane(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                  {tab.dot && (
+                    <span className="mobile-tab-dot" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </>
+      ) : (
+        <DockWorkspace
+          layout={layout}
+          renderPane={renderPane}
+          collapsedPanes={collapsedPanes}
+          onResize={handleResizeSplit}
+          onEqualize={handleEqualizeSplit}
+          onMovePane={handleMovePane}
+        />
+      )}
 
       <CatalogDialog
         open={catalogOpen}
