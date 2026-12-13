@@ -680,6 +680,7 @@ export function GameListPane({
                           })
                         ) : (
                           <span
+                            role="cell"
                             className="cell-trunc"
                             style={{
                               gridColumn: "1 / -1",
