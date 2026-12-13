@@ -1058,7 +1058,7 @@ check "and the fact says the move played does the same" \
 # described the move and left the verdict to say what it was for - and it gave
 # it back as one sentence of ours, which the model then wrote into every bad
 # move of the game. The balance before, the balance after and the balance the
-# better move keeps are three measurements, and the sentence joining them is the
+# better move would reach are three measurements, and the sentence joining them is the
 # model's.
 set costly [mv 9 white e2e4 inaccuracy 500 -200]
 dict set costly best_uci d2d4
@@ -1073,8 +1073,8 @@ check "the balance before the move is one of them" \
     [expr {[lsearch -exact $costlyLines {balance before: White clearly better}] >= 0}] $costlyFacts
 check "the balance after it is another" \
     [expr {[lsearch -exact $costlyLines {balance after: Black somewhat better}] >= 0}] $costlyFacts
-check "and the balance the better move keeps is the third" \
-    [expr {[lsearch -exact $costlyLines {the better move keeps it: White clearly better}] >= 0}] $costlyFacts
+check "and the balance after the better move is the third" \
+    [expr {[lsearch -exact $costlyLines {after the better move: White clearly better}] >= 0}] $costlyFacts
 check "no fact is the joined sentence the notes used to repeat" \
     [expr {[string first "the balance went from" $costlyFacts] < 0}] $costlyFacts
 check "no fact carries a continuation past the punishment" \

@@ -524,7 +524,7 @@ proc ::reviewcoach::costFacts {m} {
     set now [balanceWord $a]
     if {$was eq $now} { return {} }
     return [list "balance before: $was" "balance after: $now" \
-                 "the better move keeps it: $was"]
+                 "after the better move: $was"]
 }
 
 # Everything a move prompt may say about one move.
