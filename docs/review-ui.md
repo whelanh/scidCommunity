@@ -804,7 +804,12 @@ uses are named only to be forbidden.
 scoresheet's own entry, not "White's pawn moving from b2 to b3". `phaseMoveLine`
 and `forMove` both go through `::facts::moveSan` (the SAN the pass stored, else
 the move converted from its own position by `::facts::sanOf`) and number it from
-the ply the fact already carries. Describing the piece and its squares is what
+the fullmove number and side of the FEN it is played from — `::facts::annotated`
+follows the same rule as `numberedFor`, with the ply only the fallback for a FEN
+that carries no fullmove. A game set up at Black's 30th move is therefore named
+`30...e5`, not `1...e5`: the ply counts from the game's first move, and a
+punishment reply's side marker comes from the position it is played in.
+Describing the piece and its squares is what
 happens only when no converter can name the move, because a fact that prints
 `c4d3` names nothing a reader can find. This is not decoration: with the
 narrative, a fact about `11...c5` still carried the square `c6` — the square the
@@ -849,7 +854,10 @@ in doubt", which is false in a game that swings back.
 
 **The turning move is the first error of the collapse, not the last nail.**
 `turningMove` finds the last position the loser was still in the game and names
-the **first** error the loser made from it — the move that left that position.
+the **first** error the loser made from it — the move that left that position, so
+the scan starts one ply *after* that marker, not on it: a move that still left
+the loser at 20% has not crossed the line, and neither marker may reach back past
+a decisive lead the loser gave back.
 The collapse starts at the earlier of the last position the loser was still at
 20% win chance and the last position `balanceWord` still calls contestable
 (`|cp| < 300`): the win-chance curve is compressive at the bottom, so a position
@@ -868,10 +876,15 @@ Measured on the owner's game (Hornet Open round 2): the old selection named
 `24.g6` and `26.Ne3`.
 
 **A punishment's cost is read where its exchange settles.** `settledMove` walks
-forward from the turning move to the first ply whose move is neither a capture
-nor a check (a recapture is a capture, a delaying check is a check), bounded at
-twelve plies with the last position walked as the fallback, and one more ply is
-walked when a quiet move sits between a capture and its recapture. A fixed
+forward from the turning move to the first ply that has stopped paying: neither
+a capture nor a check (a recapture is a capture, a delaying check is a check),
+no capture on the ply after it, and no quiet fork — a knight that forks the
+queen and the rook without capturing or checking has won nothing yet, and
+stopping on it read the pawn the blunder had taken as the whole cost. The walk
+is bounded at twelve plies; when the window runs out with material still moving
+there is no settled position, so the block states no material at all rather than
+the twelve-ply snapshot (the last ply walked is the fallback only when the game
+ends there). A fixed
 window closed in the middle of an exchange and counted a piece that was about to
 be taken back. The material is then worded as the net — the pieces both sides
 lost are cancelled, so a rook traded for a rook drops out and the line reads
@@ -882,7 +895,9 @@ Black clearly better`, from the evals already in the records, so a quiet
 punishment still has a consequence to explain.
 
 **The punishment is named, not narrated.** `punishmentLine` names the reply by
-its annotation and states what it does on the position it reaches — the piece it
+its annotation — after checking that the reply is a move the position can play,
+because `describeMove` updates a board without asking — and states what it does
+on the position it reaches — the piece it
 attacks, what it leaves hanging, that it mates — through the same `motifLines`
 vocabulary a move's own block uses. The engine's continuation of it stays on the
 record as `punish_pv` (the summary needs to know whether it ends in mate) and no
@@ -901,7 +916,9 @@ it is positive the arriving piece is lost, so no attack it makes is a threat (a
 target counts only when another of our pieces attacks it too) and a capture taken
 back is stated as the trade it is — `trades the knight on f3 for the bishop`.
 `forkLine` carries the same test, so the word fork appears only where the double
-attack is real and the forking piece survives; `punishmentFacts`' attack line
+attack is real and the forking piece survives; `motifLines` — the vocabulary the
+punishment fact reads — applies the same arriving-piece filter, so a bishop
+taken back on f3 forks nothing there either, and `punishmentFacts`' attack line
 drops an attacker the punished side can simply take. A safe double attack still
 names both targets.
 
@@ -911,8 +928,9 @@ same. So a gain the engine's move also achieves is never offered as its reason:
 `phaseMoveLine` writes `Better was Nd2 (it lets Black castle next move, but the
 move played does the same)`, `forMove` reports a shared gain under `the better
 move would also achieve:`, and `punishmentFacts` adds `and the better move would
-have left it there too` when the alternative's own resulting position has the
-punished piece attacked as well. Castling is the cheap case because the rights
+have left it there too` when the alternative's own resulting position has **the
+same piece** — not merely one of the same colour, so a knight left where a
+punished rook stood is a different cost — attacked as well. Castling is the cheap case because the rights
 are in the FEN; the rule is general because any feature that is a state of the
 position rather than a consequence of the move behaves the same way.
 
@@ -1043,7 +1061,9 @@ Placement, each block on a line of its own:
 **Replacement, not stacking.** Before the writer runs, a whole-game review takes
 the previous run's blocks off every planned move — with the coach off as well, so
 turning the switch off removes the prose and nothing else. Placement then strips
-again and writes the new answer. A phase whose answer failed still gets its
+each destination it writes to, once: a prompted move can also be the last ply of
+a phase, so two answers land on one comment and the second write must not strip
+the first answer away. A phase whose answer failed still gets its
 figures and no sentence; a moment whose answer failed simply has no `[Coach]`
 line. Because each block is one line, the strip takes the whole line and nothing
 else: a note the reader wrote **under** a block survives, and so does one above
@@ -1128,8 +1148,8 @@ plain-text form.
 | `tests/tcl/comment_default_color_tk.tcl` | 8 checks: under Tk: unspanned text takes `::pgnColor(Comment)`, the Format menu carries the entry, and choosing a colour saves it, repaints the editor and tells the PGN window |
 | `tests/tcl/comment_infobar_tk.tcl` | 36 checks: under Tk: the palette follows the Lichess/ChessBase annotation format, the Format menu offers it as two columns of unlabelled squares with a custom-colour entry, the Info Bar prints a coloured comment rather than its span tags, an invalid span colour falls back to the comment colour, and unused colour tags are pruned |
 | `tests/tcl/game_info_comment.tcl` | 12 checks: the Game Info panel keeps the comment's spans for htext, normalizes a bare span, keeps the words after a width cut, decodes entities, and leaves a literal angle bracket to htext |
-| `tests/tcl/comment_facts.tcl` | 141 checks: the position core against the published perft counts, the exact block for a mating move, each rule line stated positively and negatively, the fifty-move clock stated in moves, a played move named by its annotation (`11.Bd3`, `11...c5`) with the description kept as the fallback when no converter can name it, a record's own SAN used as it stands, a gain that survives the recapture (the owner's `7.h3 7...Bxf3`: the even trade named, nothing threatened, no fork) with a safe double attack still naming both targets, the engine's line as SAN numbered from the position's own fullmove — one conversion per line, a setup game at move 30, a line that starts on Black, a mate score surviving it, the "no bare UCI" and "one number per move" invariants — that no fact recites a continuation of the engine's line or of the punishment, and a punishment named by its annotation with what it does on the position it reaches |
-| `tests/tcl/review_coach.tcl` | 325 checks: the move facts, the game-level facts, the turning move — the owner's own game (Hornet Open round 2) answered as `26.Ne3` rather than the last error of a lost position, before the ply the decisive lead starts, with the middlegame facts still naming 24.g6 and 26.Ne3, and a collapse holding a genuine blunder still answers that blunder — the punishment read where the exchange settles (a fixed six-ply window's answer pinned against the settled one, a quiet punishment's balance line), the game's turns as one ordered list, the phase facts, a phase block labelled `[Opening phase]`/`[Middlegame phase]` with the old `[Phase …]` form still stripped, and a catalogue entry used the moment one exists, a reader's line that merely names a label left alone while the catalogue's own figures line goes, that every language catalogue defines the three phase labels, the level band read from the report's own rating with each of its seven edges pinned, the prose markers, that the header block comes off without taking the report's header with it, what a prompt may name and what it may not, which prompts a results set has and in what order, that a brilliant key moment gets no prompt, that the same set gives the same prompts, the summary reply, the game's identifying facts, the punishment named by its annotation with no continuation printed, `11...c5` named as the scoresheet names it with no c6 square offered, a cost the better move shares reported as shared rather than as the error, a bad move's block stating the balance before, the balance after and the balance the better move keeps as three separate facts, and the prose layer: what a strip takes off and what a reader's own note keeps, where each answer lands, a second review replacing the first, a failed answer leaving no block, the coach off taking only its own prose, what a cancelled run reports, and the queue being wired to the prompts (including a queue that refuses to start) |
+| `tests/tcl/comment_facts.tcl` | 149 checks: the position core against the published perft counts, the exact block for a mating move, each rule line stated positively and negatively, the fifty-move clock stated in moves, a played move named by its annotation (`11.Bd3`, `11...c5`) with the description kept as the fallback when no converter can name it, a record's own SAN used as it stands, a set-up game at Black's 30th move named `30...e1=Q` with its punishment reply `31.Kf1`, a gain that survives the recapture (the owner's `7.h3 7...Bxf3`: the even trade named, nothing threatened, no fork) with a safe double attack still naming both targets, a punishment piece taken back forking nothing, the engine's line as SAN numbered from the position's own fullmove — one conversion per line, a line that starts on Black, a mate score surviving it, the "no bare UCI" and "one number per move" invariants — that no fact recites a continuation of the engine's line or of the punishment, a punishment named by its annotation with what it does on the position it reaches, and a reply the position cannot play naming no punishment |
+| `tests/tcl/review_coach.tcl` | 335 checks: the move facts, the game-level facts, the turning move — the owner's own game (Hornet Open round 2) answered as `26.Ne3` rather than the last error of a lost position, before the ply the decisive lead starts, with the middlegame facts still naming 24.g6 and 26.Ne3, a collapse holding a genuine blunder still answers that blunder, an error that still left the loser at 36% not named, and a recovery before the collapse not naming an obsolete error — the punishment read where the exchange settles (a fixed six-ply window's answer pinned against the settled one, a quiet punishment's balance line, a quiet fork walked through to the material it wins), the game's turns as one ordered list, the phase facts, a phase block labelled `[Opening phase]`/`[Middlegame phase]` with the old `[Phase …]` form still stripped, and a catalogue entry used the moment one exists, a reader's line that merely names a label left alone while the catalogue's own figures line goes, that every language catalogue defines the three phase labels, the level band read from the report's own rating with each of its seven edges pinned, the prose markers, that the header block comes off without taking the report's header with it, what a prompt may name and what it may not, that the digits rule exempts a move's annotation, which prompts a results set has and in what order, that a brilliant key moment gets no prompt, that the same set gives the same prompts, the summary reply, the game's identifying facts, the punishment named by its annotation with no continuation printed, `11...c5` named as the scoresheet names it with no c6 square offered, a cost the better move shares reported as shared rather than as the error, a shared cost only for the piece that was punished, a bad move's block stating the balance before, the balance after and the balance the better move keeps as three separate facts, and the prose layer: what a strip takes off and what a reader's own note keeps, where each answer lands with a note and a phase block sharing one move, a second review replacing the first, a failed answer leaving no block, the coach off taking only its own prose, what a cancelled run reports, and the queue being wired to the prompts (including a queue that refuses to start) |
 | `tests/tcl/review_prose.tcl` | 63 checks: one prompt at a time in order, each item's own token budget, a reply the transport reports as cut asked once more at twice the budget and then trimmed to whole sentences (or reported when it has none), the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, the cleaning of what a model writes, and the status a caller asks for |
 | `tests/tcl/review_threat.tcl` | 121 checks: the SAN and the words of a mating threat, a fork naming the piece it wins and not calling a defended piece hanging, a quiet move answered as "no immediate threat", the FACTS block and the prompt, the one short `Go` (depth 14, the review's cap, `MultiPV 1`) after a `NewGame` that carries the game's variant, the watchdog derived from that cap, the review's thread and hash budget on the probe's second process while the preset's non-resource options are kept, the connection closed exactly once in the reply and a late reply after it harmless, a non-UCI preset refused, the facts line landing in the move's comment with the reader's note and the cursor kept and a re-press replacing it, the comment window refreshed after a write, the coach's note on the same move surviving the strip, a late answer landing on the move it was asked about, a game that changed being refused, a different game at the same ply and FEN being refused, a terminal `(none)` reply, an illegal engine move and an unverifiable legal-move list each reported without a write, one sentence through the real prose queue appended to that line (and absent, failed, cancelled, busy and queue-less runs each leaving the facts line exactly as written), and the four refusals `ask` makes plus the whole press end to end |
 | `tests/tcl/review_diagram_scid.tcl` | 22 checks: in the built app, the review's marks against the real `sc_pos` - the six move marks come back as symbols and the diagram as `$201`, `::review::nags` decodes it, a second review of the same game keeps exactly one `D` (and `hasDiagram` sees it), a mark the layer does not own survives a clear-and-rewrite, and `$44`/`$147` round-trip because the table's symbols are ones `game_parseNag` accepts |
