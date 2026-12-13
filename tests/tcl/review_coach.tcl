@@ -532,6 +532,25 @@ set zwNoGame [walkedGame {4k3/ppp2ppp/5n2/8/2B1P3/2N5/PP3PPP/R2Q2K1 w - - 0 1} {
 checkEq "and a quiet ply with no recapture behind it still stops the walk" \
     [dict get [::reviewcoach::settledMove $zwNoGame 1] ply] 4
 
+# A quiet threat has not settled the punishment either: the knight that forks
+# the queen and the rook neither captures nor checks, and stopping on it charges
+# the blunder for the pawn it took while the rook it forces is still to come.
+puts "\na quiet fork is not a settled punishment"
+
+set forkGame [walkedGame {6k1/7p/8/2n5/8/8/3p3P/R2Q2K1 w - - 0 1} {
+    {white d1d2 blunder 30 -170}
+    {black c5b3 best -170 -170}
+    {white d2e2 best -170 -170}
+    {black b3a1 best -170 -170}
+    {white g1h1 best -170 -170}
+    {black h7h6 best -170 -170}
+}]
+checkEq "the walk continues through the fork to the material it wins" \
+    [dict get [::reviewcoach::settledMove $forkGame 1] ply] 5
+set forkFacts [::reviewcoach::punishmentFacts [lindex $forkGame 0] $forkGame]
+check "and the cost is the rook the fork won, not the pawn it took" \
+    [expr {[lsearch -exact $forkFacts {net material after the punishment: Black won a rook for a pawn}] >= 0}] $forkFacts
+
 # ── the game's turns ────────────────────────────────────────────────────────
 #
 # The fact the summary is written from used to be "decided by move N, after

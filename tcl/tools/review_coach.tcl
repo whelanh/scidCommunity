@@ -266,23 +266,24 @@ proc ::reviewcoach::turningMove {moves} {
 }
 
 # The first ply after the turning move at which the move is neither a capture
-# nor a check: the exchange it started has settled there. A recapture is a
-# capture and a delaying check is a check, so this test alone walks an exchange
-# to its end - a lookahead at the ply before or after skips the real end,
-# because the last ply of an exchange IS a capture, and the next one is the
-# first move of the next sequence.
+# nor a check and leaves no material threat: the exchange it started has settled
+# there. A recapture is a capture and a delaying check is a check, so this test
+# alone walks an exchange to its end - a lookahead at the ply before or after
+# skips the real end, because the last ply of an exchange IS a capture, and the
+# next one is the first move of the next sequence.
 #
-# One residual case is guarded: a quiet move between a capture and its
-# recapture (a zwischenzug) would stop the walk while the recapture is still
-# coming. When the candidate stop ply is quiet and the ply after it takes back
-# on the square the last capture happened on, the walk continues.
+# Two cases are guarded, both of them a quiet ply that has not settled anything:
+# a zwischenzug between a capture and its recapture, and a quiet fork, which
+# attacks two pieces without capturing or checking and wins one of them next
+# move. A capture on the ply after the candidate also keeps the walk going: the
+# position is still being paid for.
 #
-# Bounded at twelve plies, and the last ply walked is the fallback: a
-# punishment that is capture or check all the way through still gets the
-# furthest position the game has.
+# Bounded at twelve plies. A walk whose window runs out with material still
+# moving has no settled position, and the caller states no material at all: the
+# last ply walked is the fallback only when the game itself ends there.
 proc ::reviewcoach::settledMove {moves tply} {
     set last ""
-    set lastCap ""
+    set settled ""
     set limit [expr {$tply + 12}]
     for {set ply [expr {$tply + 1}]} {$ply <= $limit} {incr ply} {
         set m [moveAt $moves $ply]
@@ -292,22 +293,58 @@ proc ::reviewcoach::settledMove {moves tply} {
         catch { set d [::facts::describeMove [dict get $m fen_before] [dict get $m played]] }
         if {$d eq ""} { break }
         set cap [dict get $d capture]
-        if {$cap ne ""} { set lastCap [dict get $d capture_sq] }
         if {$cap ne "" || [dict get $d check]} { continue }
-        # A quiet ply: the exchange has settled, unless the recapture is still
-        # to come from behind the quiet move.
+        # A quiet ply. The exchange has settled there unless material is still
+        # to come: a recapture behind the quiet move, any capture on the ply
+        # after it, or a quiet fork that wins a piece. Stopping on a fork read
+        # the pawn the blunder had taken as the whole cost and missed the rook.
         set nxt [moveAt $moves [expr {$ply + 1}]]
-        if {$lastCap ne "" && $nxt ne ""} {
+        if {$nxt ne ""} {
             set nd ""
             catch { set nd [::facts::describeMove [dict get $nxt fen_before] [dict get $nxt played]] }
-            if {$nd ne "" && [dict get $nd capture] ne ""
-                && [dict get $nd capture_sq] eq $lastCap} {
-                continue
-            }
+            if {$nd ne "" && [dict get $nd capture] ne ""} { continue }
         }
-        return $m
+        if {[_quietFork $m $d]} { continue }
+        set settled $m
+        break
     }
+    if {$settled ne ""} { return $settled }
+    # The walk stopped because the game ran out: the last ply is the furthest
+    # position the game has. A walk that used the whole window with material
+    # still moving has no settled position to measure, and the caller states no
+    # material rather than a twelve-ply snapshot.
+    if {$ply > $limit} { return "" }
     return $last
+}
+
+# A quiet move that forks has won nothing yet. The test is the fork itself: two
+# or more pieces worth a minor piece attacked from the landing square, each
+# legally takeable from there.
+proc ::reviewcoach::_quietFork {m d} {
+    set to [dict get $d to]
+    if {$to eq ""} { return 0 }
+    set fa [::facts::afterMoveFen [dict get $m fen_before] [dict get $m played]]
+    if {$fa eq ""} { return 0 }
+    set pos ""
+    catch { set pos [::chessboard::fromFen $fa] }
+    if {$pos eq ""} { return 0 }
+    set toIdx [::chessboard::sqIndex $to]
+    set mover [expr {[dict get $d side] eq "White" ? "w" : "b"}]
+    set them [::facts::other $mover]
+    set board [dict get $pos board]
+    set targets 0
+    for {set sq 0} {$sq < 64} {incr sq} {
+        set p [lindex $board $sq]
+        if {$p eq ""} continue
+        if {[::chessboard::colorOf $p] ne $them} continue
+        if {[string tolower $p] eq "k"} continue
+        if {[::facts::valueOf $p] < 3} continue
+        if {![::facts::attacksFrom $pos $toIdx $sq]} continue
+        if {![::facts::legalCapture $pos $toIdx $sq $mover]} continue
+        incr targets
+        if {$targets >= 2} { return 1 }
+    }
+    return 0
 }
 
 # What actually punished a move: the reply, whether it attacked the piece that
