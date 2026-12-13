@@ -796,8 +796,10 @@ check "a move at Black's 30th is named 30...e1=Q" \
     [string match {30...e1=Q*} [::facts::phaseMoveLine $setupMove]]
 check "and its own block names it the same way" \
     [string match {*played: Black's 30...e1=Q*} [::facts::forMove $setupMove]]
-# The reply that punished it is White's thirty-first, not White's first.
-set setupPunish [dict create ply 2 side white played b2b3 \
+# The reply that punished it is White's thirty-first, not White's first. The
+# FEN has Black to move and b2 holds a Black pawn, so b2b3 is Black's move: the
+# side has to say so or the numbering under test is not the numbering claimed.
+set setupPunish [dict create ply 2 side black played b2b3 \
     fen_before {6k1/8/8/8/8/8/1p6/6K1 b - - 0 30} classification mistake \
     punish_pv {g1f1}]
 check "the punishment reply is numbered from its own position" \
