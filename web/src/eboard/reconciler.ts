@@ -1,0 +1,152 @@
+import { Chess } from "chessops/chess";
+import { makeBoardFen, parseFen } from "chessops/fen";
+import { makeSquare, makeUci, squareRank } from "chessops/util";
+import type { NormalMove, Role } from "chessops/types";
+import type { Key } from "chessground/types";
+
+const PROMOTION_ROLES: readonly Role[] = ["queen", "rook", "bishop", "knight"];
+
+export type ReconcileResult =
+  | { kind: "synced" }
+  | { kind: "move"; uci: string }
+  | { kind: "takeback" }
+  | { kind: "mismatch"; diffSquares: Key[] };
+
+/** Extract just the 8-rank piece placement part of any FEN string. */
+export function extractPlacement(fen: string): string {
+  return fen.trim().split(/\s+/)[0] || "";
+}
+
+/** Expand a FEN placement string into a 64-element array ordered a8..h8, ..., a1..h1. */
+function expandPlacement(placement: string): string[] | null {
+  const ranks = placement.split("/");
+  if (ranks.length !== 8) return null;
+  const cells: string[] = [];
+  for (const rank of ranks) {
+    for (const ch of rank) {
+      if (ch >= "1" && ch <= "8") {
+        const n = Number(ch);
+        for (let i = 0; i < n; i++) cells.push("");
+      } else {
+        cells.push(ch);
+      }
+    }
+  }
+  return cells.length === 64 ? cells : null;
+}
+
+/**
+ * Return the list of algebraic squares where the physical board differs from
+ * the target screen position.
+ */
+export function diffPlacements(
+  boardPlacement: string,
+  screenPlacement: string
+): Key[] {
+  const a = expandPlacement(boardPlacement);
+  const b = expandPlacement(screenPlacement);
+  if (!a || !b) return [];
+  const diffs: Key[] = [];
+  for (let r = 0; r < 8; r++) {
+    const rankNum = 8 - r;
+    for (let f = 0; f < 8; f++) {
+      const idx = r * 8 + f;
+      if (a[idx] !== b[idx]) {
+        const fileChar = String.fromCharCode(97 + f);
+        diffs.push(`${fileChar}${rankNum}` as Key);
+      }
+    }
+  }
+  return diffs;
+}
+
+/**
+ * Convert a chessops NormalMove into standard UCI (normalizing standard-chess
+ * castling from king-captures-rook e1h1 -> e1g1 so it matches SCID & tree.ts).
+ */
+function toStandardUci(pos: Chess, move: NormalMove): string {
+  const piece = pos.board.get(move.from);
+  const target = pos.board.get(move.to);
+  if (
+    piece?.role === "king" &&
+    target?.role === "rook" &&
+    target.color === piece.color
+  ) {
+    const fromSq = makeSquare(move.from);
+    if (fromSq === "e1") {
+      return move.to > move.from ? "e1g1" : "e1c1";
+    }
+    if (fromSq === "e8") {
+      return move.to > move.from ? "e8g8" : "e8c8";
+    }
+  }
+  return makeUci(move);
+}
+
+/**
+ * Compare a physical board's 64-square FEN placement against the current screen
+ * position (and optional parent position for physical takebacks).
+ */
+export function reconcileBoardPlacement(
+  boardPlacement: string,
+  currentFen: string,
+  parentFen?: string | null
+): ReconcileResult {
+  const screenPlacement = extractPlacement(currentFen);
+  if (boardPlacement === screenPlacement) {
+    return { kind: "synced" };
+  }
+
+  const setup = parseFen(currentFen);
+  if (setup.isOk) {
+    const posRes = Chess.fromSetup(setup.value);
+    if (posRes.isOk) {
+      const pos = posRes.value;
+      for (const [from, dests] of pos.allDests()) {
+        const movingPiece = pos.board.get(from);
+        for (const to of dests) {
+          const isPromo =
+            movingPiece?.role === "pawn" &&
+            (squareRank(to) === 0 || squareRank(to) === 7);
+
+          if (isPromo) {
+            for (const promotion of PROMOTION_ROLES) {
+              const move: NormalMove = { from, to, promotion };
+              const next = pos.clone();
+              next.play(move);
+              if (makeBoardFen(next.board) === boardPlacement) {
+                return { kind: "move", uci: makeUci(move) };
+              }
+            }
+          } else {
+            const move: NormalMove = { from, to };
+            const next = pos.clone();
+            next.play(move);
+            if (makeBoardFen(next.board) === boardPlacement) {
+              return { kind: "move", uci: toStandardUci(pos, move) };
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (parentFen && boardPlacement === extractPlacement(parentFen)) {
+    return { kind: "takeback" };
+  }
+
+  return {
+    kind: "mismatch",
+    diffSquares: diffPlacements(boardPlacement, screenPlacement),
+  };
+}
+
+/**
+ * Given a UCI move (e.g. "e2e4", "e1g1"), return the board squares to light up.
+ */
+export function moveHintSquares(uci: string | undefined): Key[] {
+  if (!uci || uci.length < 4 || uci === "0000") return [];
+  const from = uci.slice(0, 2) as Key;
+  const to = uci.slice(2, 4) as Key;
+  return [from, to];
+}

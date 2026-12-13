@@ -31,6 +31,7 @@ import {
   type GameTree,
 } from "./chess/tree";
 import { TopBar } from "./components/TopBar";
+import { useEboard } from "./eboard/useEboard";
 import { BoardPane } from "./components/BoardPane";
 import { EnginePane } from "./components/EnginePane";
 import { NotationPane } from "./components/NotationPane";
@@ -488,6 +489,23 @@ export function App() {
   const handleEnd = useCallback(() => {
     setCurrentNodeId(getEndOfLine(gameTree, currentNodeId));
   }, [gameTree, currentNodeId]);
+
+  const parentFen = currentNode.parentId
+    ? (gameTree.nodes[currentNode.parentId]?.fen ?? null)
+    : null;
+  const nextMainlineUci = currentNode.children[0]
+    ? gameTree.nodes[currentNode.children[0]]?.uci
+    : undefined;
+
+  const eboard = useEboard({
+    currentFen,
+    parentFen,
+    nextMainlineUci,
+    orientation,
+    quizMode,
+    onBoardMove: handlePlayMove,
+    onBoardTakeback: handleBack,
+  });
 
   const handleToggleEngine = useCallback(() => {
     if (!selectedEngineId) return;
@@ -1000,6 +1018,7 @@ export function App() {
         onOpenSearch={() => setSearchOpen(true)}
         quizMode={quizMode}
         onToggleQuiz={handleToggleQuiz}
+        eboard={eboard}
         theme={theme}
         onCycleTheme={() =>
           setTheme((t) =>

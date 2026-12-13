@@ -1,4 +1,5 @@
 import type { OpenBase } from "../api/types";
+import type { UseEboardResult } from "../eboard/useEboard";
 import { LAYOUT_PRESETS, type LayoutPresetId } from "../layout/dockLayout";
 
 interface TopBarProps {
@@ -10,6 +11,7 @@ interface TopBarProps {
   onOpenSearch: () => void;
   quizMode: boolean;
   onToggleQuiz: () => void;
+  eboard: UseEboardResult;
   theme: "auto" | "dark" | "light";
   onCycleTheme: () => void;
   onApplyPreset: (presetId: LayoutPresetId) => void;
@@ -33,6 +35,7 @@ export function TopBar({
   onOpenSearch,
   quizMode,
   onToggleQuiz,
+  eboard,
   theme,
   onCycleTheme,
   onApplyPreset,
@@ -41,6 +44,28 @@ export function TopBar({
   onResetFilter,
 }: TopBarProps) {
   const activeBase = bases.find((b) => b.baseId === activeBaseId) ?? null;
+  const ebConnected = eboard.status.state === "connected";
+  const ebConnecting = eboard.status.state === "connecting";
+  const ebMismatchCount =
+    eboard.syncState.kind === "mismatch"
+      ? eboard.syncState.diffSquares.length
+      : 0;
+  const ebDotClass = ebConnected
+    ? ebMismatchCount > 0
+      ? "mismatch"
+      : "synced"
+    : eboard.status.state === "error"
+      ? "error"
+      : "";
+  const ebButtonLabel = ebConnecting
+    ? "Board…"
+    : ebConnected
+      ? ebMismatchCount > 0
+        ? `Board (${ebMismatchCount})`
+        : eboard.status.batteryPct !== undefined
+          ? `Board ${eboard.status.batteryPct}%`
+          : "Board"
+      : "Board";
 
   return (
     <header className="topbar">
@@ -135,6 +160,25 @@ export function TopBar({
         </button>
         <button
           type="button"
+          className={`btn ${ebConnected ? "btn-active" : ""}`}
+          popoverTarget="eboard-popover"
+          title={
+            ebConnected
+              ? `${eboard.status.deviceName ?? "E-board"} (${eboard.status.transport?.toUpperCase()}) — ${
+                  ebMismatchCount > 0
+                    ? `${ebMismatchCount} square(s) out of sync`
+                    : "Synced"
+                }`
+              : "Connect electronic chess board (Chessnut USB / Bluetooth)"
+          }
+        >
+          {ebDotClass && (
+            <span className={`eboard-dot ${ebDotClass}`} aria-hidden="true" />
+          )}
+          {ebButtonLabel}
+        </button>
+        <button
+          type="button"
           className="btn"
           popoverTarget="layout-popover"
           title="Layout presets and reset"
@@ -157,6 +201,167 @@ export function TopBar({
         >
           ?
         </button>
+      </div>
+
+      <div id="eboard-popover" popover="auto" className="eboard-popover">
+        <div className="layout-popover-head">
+          <h3>Electronic Board</h3>
+          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            {ebConnected && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void eboard.disconnect()}
+              >
+                Disconnect
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-icon"
+              popoverTarget="eboard-popover"
+              popoverTargetAction="hide"
+              aria-label="Close electronic board panel"
+              title="Close (Esc or click outside)"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div className="eboard-status-box">
+          {ebConnected ? (
+            <>
+              <div className="eboard-status-row">
+                <span className={`eboard-dot ${ebDotClass}`} aria-hidden="true" />
+                <strong>{eboard.status.deviceName || "Chessnut"}</strong>
+                <span className="badge num">
+                  {eboard.status.transport?.toUpperCase()}
+                </span>
+                {eboard.status.batteryPct !== undefined && (
+                  <span className="badge num">
+                    {eboard.status.batteryPct}%
+                    {eboard.status.charging ? " ⚡" : ""}
+                  </span>
+                )}
+              </div>
+              <div className="eboard-sync-line">
+                {eboard.syncState.kind === "mismatch" ? (
+                  <span style={{ color: "var(--warn)" }}>
+                    Out of sync ({eboard.syncState.diffSquares.length}):{" "}
+                    <span className="num">
+                      {eboard.syncState.diffSquares.slice(0, 8).join(", ")}
+                      {eboard.syncState.diffSquares.length > 8 ? "…" : ""}
+                    </span>
+                  </span>
+                ) : eboard.syncState.kind === "synced" ? (
+                  <span style={{ color: "var(--ok, #3fb950)" }}>
+                    Board synced with screen
+                  </span>
+                ) : (
+                  <span>Waiting for board state…</span>
+                )}
+              </div>
+            </>
+          ) : ebConnecting ? (
+            <span>Connecting to board…</span>
+          ) : (
+            <span>No electronic board connected (Chessnut Pro / Air / Go).</span>
+          )}
+          {eboard.status.error && (
+            <div className="eboard-error">{eboard.status.error}</div>
+          )}
+        </div>
+
+        <div className="eboard-connect-row">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!eboard.usbSupported || ebConnecting}
+            onClick={() => void eboard.connect("usb")}
+            title={
+              eboard.usbSupported
+                ? "Connect Chessnut board via USB (WebHID)"
+                : "WebHID requires Chrome, Brave, or Edge over HTTPS/localhost"
+            }
+          >
+            Connect USB
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={!eboard.bleSupported || ebConnecting}
+            onClick={() => void eboard.connect("ble")}
+            title={
+              eboard.bleSupported
+                ? "Connect Chessnut board via Bluetooth LE (unpaired)"
+                : "Web Bluetooth requires Chrome, Brave, or Edge over HTTPS/localhost"
+            }
+          >
+            Connect Bluetooth
+          </button>
+        </div>
+
+        {eboard.usbSupported && !eboard.bleSupported && (
+          <p className="layout-popover-hint" style={{ marginBlockStart: 8 }}>
+            Bluetooth is disabled in this browser. On Linux Chromium, enable{" "}
+            <code>chrome://flags/#enable-experimental-web-platform-features</code>{" "}
+            and relaunch to use Web Bluetooth.
+          </p>
+        )}
+
+        {!eboard.usbSupported && !eboard.bleSupported && (
+          <p className="layout-popover-hint" style={{ marginBlockStart: 8 }}>
+            Browser hardware APIs require Chromium (Chrome, Brave, Edge) over{" "}
+            <code>localhost</code> or <code>https://</code>.
+          </p>
+        )}
+
+        <div className="eboard-prefs">
+          <label className="eboard-pref-item">
+            <input
+              type="checkbox"
+              checked={eboard.prefs.ledsEnabled}
+              onChange={(e) =>
+                eboard.updatePrefs({ ledsEnabled: e.target.checked })
+              }
+            />
+            <span>Board LEDs (highlight moves & sync diffs)</span>
+          </label>
+          <label className="eboard-pref-item">
+            <input
+              type="checkbox"
+              checked={eboard.prefs.guideNextMove}
+              onChange={(e) =>
+                eboard.updatePrefs({ guideNextMove: e.target.checked })
+              }
+            />
+            <span>
+              Guide next game move (OTB replay)
+              {quizMode ? " — opponent moves only in Quiz mode" : ""}
+            </span>
+          </label>
+          <label className="eboard-pref-item">
+            <input
+              type="checkbox"
+              checked={eboard.prefs.flipped}
+              onChange={(e) =>
+                eboard.updatePrefs({ flipped: e.target.checked })
+              }
+            />
+            <span>Physical board rotated (Black nearest you)</span>
+          </label>
+          <label className="eboard-pref-item">
+            <input
+              type="checkbox"
+              checked={eboard.prefs.soundEnabled}
+              onChange={(e) =>
+                eboard.updatePrefs({ soundEnabled: e.target.checked })
+              }
+            />
+            <span>Audio cues on board moves & alerts</span>
+          </label>
+        </div>
       </div>
 
       <div id="layout-popover" popover="auto" className="layout-popover">
