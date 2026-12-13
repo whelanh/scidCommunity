@@ -231,6 +231,13 @@ TEST(BaseManagerAndTree, OpenSearchTreeAndGameJsonRoundTrip) {
 	ASSERT_EQ(list["games"].size(), 1u);
 	EXPECT_EQ(list["games"][0]["white"], "Carlsen, Magnus");
 	EXPECT_EQ(list["games"][0]["round"], "1");
+	EXPECT_EQ(list["games"][0]["avgElo"], (2830 + 2802) / 2);
+	EXPECT_EQ(list["games"][0]["year"], 2026);
+	EXPECT_EQ(list["games"][0]["deleted"], false);
+	EXPECT_EQ(list["games"][0]["customStart"], false);
+	EXPECT_TRUE(list["games"][0].contains("eventDate"));
+	EXPECT_TRUE(list["games"][0].contains("endMaterial"));
+	EXPECT_TRUE(list["games"][0].contains("rating"));
 
 	// List all games sorted descending by Round (n-)
 	auto byRound = mgr.listGames(baseId, "dbfilter", "n-", 0, 10, err, status);
@@ -238,6 +245,13 @@ TEST(BaseManagerAndTree, OpenSearchTreeAndGameJsonRoundTrip) {
 	ASSERT_EQ(byRound["games"].size(), 2u);
 	EXPECT_EQ(byRound["games"][0]["round"], "2");
 	EXPECT_EQ(byRound["games"][1]["round"], "1");
+
+	// List all games sorted descending by Average Elo (R-)
+	auto byAvgElo = mgr.listGames(baseId, "dbfilter", "R-", 0, 10, err, status);
+	ASSERT_FALSE(byAvgElo.is_null()) << err;
+	ASSERT_EQ(byAvgElo["games"].size(), 2u);
+	EXPECT_GE(byAvgElo["games"][0]["avgElo"].get<int>(),
+	          byAvgElo["games"][1]["avgElo"].get<int>());
 
 	// Decode game 1 and verify variation, comment, and NAG serialization
 	auto g1 = mgr.getGame(baseId, 1, err, status);

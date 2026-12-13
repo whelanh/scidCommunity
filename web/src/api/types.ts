@@ -38,8 +38,11 @@ export interface GameRow {
   black: string;
   whiteElo: number;
   blackElo: number;
+  avgElo?: number;
   result: string;
   date: string;
+  eventDate?: string;
+  year?: number;
   eco: string;
   plyCount: number;
   event: string;
@@ -49,6 +52,10 @@ export interface GameRow {
   comments: number;
   variations: number;
   nags: number;
+  endMaterial?: string;
+  customStart?: boolean;
+  deleted?: boolean;
+  rating?: number;
 }
 
 export interface GamesPageResponse {

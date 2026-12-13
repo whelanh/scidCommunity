@@ -385,6 +385,7 @@ nlohmann::json BaseManager::listGames(int baseId, const std::string& filterId,
 	const NameBase* nb = mb->base->getNameBase();
 	nlohmann::json rows = nlohmann::json::array();
 	char dateBuf[32] = {};
+	char eventDateBuf[32] = {};
 	char ecoBuf[16] = {};
 	char flagBuf[32] = {};
 
@@ -392,18 +393,24 @@ nlohmann::json BaseManager::listGames(int baseId, const std::string& filterId,
 		gamenumT gnum = ids[i];
 		const IndexEntry* ie = mb->base->getIndexEntry(gnum);
 		date_DecodeToString(ie->GetDate(), dateBuf);
+		date_DecodeToString(ie->GetEventDate(), eventDateBuf);
 		eco_ToExtendedString(ie->GetEcoCode(), ecoBuf);
 		std::memset(flagBuf, 0, sizeof(flagBuf));
 		ie->GetFlagStr(flagBuf, "WBMENPTKQ!?U123456");
+		const eloT welo = ie->GetWhiteElo();
+		const eloT belo = ie->GetBlackElo();
 
 		rows.push_back({
 		    {"gameNum", gnum + 1},
 		    {"white", nb->GetName(NAME_PLAYER, ie->GetWhite())},
 		    {"black", nb->GetName(NAME_PLAYER, ie->GetBlack())},
-		    {"whiteElo", ie->GetWhiteElo()},
-		    {"blackElo", ie->GetBlackElo()},
+		    {"whiteElo", welo},
+		    {"blackElo", belo},
+		    {"avgElo", (welo + belo) / 2},
 		    {"result", RESULT_LONGSTR[ie->GetResult()]},
 		    {"date", std::string(dateBuf)},
+		    {"eventDate", std::string(eventDateBuf)},
+		    {"year", ie->GetYear()},
 		    {"eco", std::string(ecoBuf)},
 		    {"plyCount", ie->GetNumHalfMoves()},
 		    {"event", nb->GetName(NAME_EVENT, ie->GetEvent())},
@@ -413,6 +420,10 @@ nlohmann::json BaseManager::listGames(int baseId, const std::string& filterId,
 		    {"comments", ie->GetCommentCount()},
 		    {"variations", ie->GetVariationCount()},
 		    {"nags", ie->GetNagCount()},
+		    {"endMaterial", std::string(matsig_makeString(ie->GetFinalMatSig()))},
+		    {"customStart", ie->GetStartFlag()},
+		    {"deleted", ie->GetDeleteFlag()},
+		    {"rating", ie->GetRating()},
 		});
 	}
 
