@@ -1107,10 +1107,17 @@ proc ::reviewcoach::gameMeta {} {
     return $game
 }
 
-# The prompts a review asks for: the summary, one per phase with figures, and
-# one for each mistake, miss or blunder, capped at ten moves. A key moment that
-# is a good move gets no prompt: the move prompt asks what the move failed to
-# do, which is the wrong question there, and tier 2 is mistakes only.
+# The prompts a review asks for: one for each mistake, miss or blunder (capped
+# at ten moves), then one per phase with figures, then the summary. That is the
+# order they are asked in, and it is a reading order: the whole review is one
+# request, so one answer is in the model's context when the next is written.
+# The errors come first and the phases and the summary last, because those two
+# are the model's account of the game, and it knows what happened once it has
+# argued through the moves that decided it. Asking for the summary first meant
+# writing the verdict before a single error had been reasoned through.
+# A key moment that is a good move gets no prompt: the move prompt asks what
+# the move failed to do, which is the wrong question there, and tier 2 is
+# mistakes only.
 # No token cap. A cap is on the whole completion, and a model that reasons before
 # it writes spends it on the reasoning: a budget sized for the answer turns into
 # a shorter answer, or - when the thinking eats all of it - into none at all,
@@ -1129,19 +1136,6 @@ proc ::reviewcoach::buildPrompts {moves game} {
     # `rules` and `ask` are the same text split, so the batch can send the
     # shared half once per kind. Both are built from one source, so the two
     # paths cannot drift into asking different questions.
-    lappend prompts [dict create kind summary key 0 label summary \
-        prompt [summaryPrompt $doc] rules [summaryRules] ask [summaryAsk]]
-
-    set phases [::reviewreport::phaseSplit $moves]
-    foreach ph {opening middlegame endgame} {
-        set st ""
-        catch { set st [dict get $phases $ph] }
-        if {$st eq ""} { continue }
-        lappend prompts [dict create kind phase key $ph label "phase $ph" \
-            prompt [phasePrompt $ph $doc] \
-            rules "[phaseRules][languageDirective]" ask [phaseAsk $ph]]
-    }
-
     set n 0
     foreach m $moves {
         set cls ""
@@ -1158,6 +1152,21 @@ proc ::reviewcoach::buildPrompts {moves game} {
             prompt [momentPrompt $m $doc] \
             rules "[moveRules][languageDirective]" ask [moveAsk $m]]
     }
+
+    set phases [::reviewreport::phaseSplit $moves]
+    foreach ph {opening middlegame endgame} {
+        set st ""
+        catch { set st [dict get $phases $ph] }
+        if {$st eq ""} { continue }
+        lappend prompts [dict create kind phase key $ph label "phase $ph" \
+            prompt [phasePrompt $ph $doc] \
+            rules "[phaseRules][languageDirective]" ask [phaseAsk $ph]]
+    }
+
+    # Last, so it is written from the whole game as the model has just worked
+    # through it rather than before it has read a single error.
+    lappend prompts [dict create kind summary key 0 label summary \
+        prompt [summaryPrompt $doc] rules [summaryRules] ask [summaryAsk]]
     return $prompts
 }
 

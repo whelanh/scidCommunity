@@ -859,6 +859,9 @@ for {set ply 1} {$ply <= 16} {incr ply} {
 }
 set game [dict create result 1-0 opening "Test Opening"]
 set prompts [::reviewcoach::buildPrompts $judged $game]
+# Kept for the batch check further down, which needs ::reviewprose loaded: a
+# later section replaces `prompts` with questions of its own.
+set orderPrompts $prompts
 set kinds {}
 set keys {}
 foreach item $prompts {
@@ -866,11 +869,31 @@ foreach item $prompts {
     lappend keys [dict get $item key]
 }
 checkEq "three judged moves, two phases and a summary is six prompts" [llength $prompts] 6
-checkEq "the summary comes first" [lindex $kinds 0] summary
-checkEq "then one prompt for each phase, in the game's order" [lrange $kinds 1 2] {phase phase}
-checkEq "with the phases those two" [lrange $keys 1 2] {opening middlegame}
-checkEq "then a prompt for each judged move" [lrange $kinds 3 5] {moment moment moment}
-checkEq "in ply order" [lrange $keys 3 5] {3 9 15}
+checkEq "the judged moves come first" [lrange $kinds 0 2] {moment moment moment}
+checkEq "in ply order" [lrange $keys 0 2] {3 9 15}
+checkEq "then one prompt for each phase, in the game's order" [lrange $kinds 3 4] {phase phase}
+checkEq "with the phases those two" [lrange $keys 3 4] {opening middlegame}
+checkEq "and the summary last, written from the game the moves taught" [lindex $kinds 5] summary
+# The order is the one request's reading order, so the relationship is what
+# matters, not only these six positions: no move question may follow a phase,
+# and the summary may not precede anything.
+set lastMove -1
+set firstPhase 99
+set summaryAt -1
+set idx 0
+foreach k $kinds {
+    if {$k eq "moment"} { set lastMove $idx }
+    if {$k eq "phase" && $firstPhase == 99} { set firstPhase $idx }
+    if {$k eq "summary"} { set summaryAt $idx }
+    incr idx
+}
+check "every move question precedes every phase question, and both precede the summary" \
+    [expr {$lastMove < $firstPhase && $firstPhase < $summaryAt}] \
+    "lastMove=$lastMove firstPhase=$firstPhase summaryAt=$summaryAt"
+# The list is not what the model sees: the batch is, and it numbers the
+# questions in list order. That check needs ::reviewprose, so it runs in the
+# section below that loads it, against these same six prompts.
+
 set nofacts 0
 foreach item $prompts {
     if {[string first "FACTS:" [dict get $item prompt]] <= 0} { incr nofacts }
@@ -1545,6 +1568,20 @@ puts "\nthe whole game is asked in one request"
 # The real batch prompt and parse: this section grades them together with the
 # coach, and a stub of both would grade nothing.
 source [file join $root tcl tools review_prose.tcl]
+# The six prompts are not what the model sees: the batch is, and it numbers the
+# questions in list order. Read the one text that is sent and check that the
+# moves are asked first, the phases after them, and the summary last.
+set orderBatch [::reviewprose::batchPrompt $orderPrompts]
+set idMove [::reviewprose::itemId [lindex $orderPrompts 0]]
+set idPhase [::reviewprose::itemId [lindex $orderPrompts 3]]
+set idSum [::reviewprose::itemId [lindex $orderPrompts 5]]
+set atMove [string first "QUESTION 1 of 6 - answer as \[$idMove\]:" $orderBatch]
+set atPhase [string first "QUESTION 4 of 6 - answer as \[$idPhase\]:" $orderBatch]
+set atSum [string first "QUESTION 6 of 6 - answer as \[$idSum\]:" $orderBatch]
+check "the batch asks a move question first" [expr {$atMove >= 0}] $atMove
+check "then the first phase" [expr {$atPhase > $atMove}] "move=$atMove phase=$atPhase"
+check "and the summary is the last question it asks" [expr {$atSum > $atPhase}] \
+    "phase=$atPhase summary=$atSum"
 set ::proseRun {}
 proc ::reviewprose::run {prompts onProgress onDone} {
     lappend ::proseRun [list $prompts $onProgress $onDone]
@@ -2034,6 +2071,43 @@ foreach item $bprompts {
 ::reviewcoach::batchReply {} {} $bprompts batchDone $full
 checkEq "a complete reply is not asked again" [llength $::retryAsks] 0
 checkEq "and everything it carried is placed" [dict size $::placedResults] 4
+
+# The summary is the last question asked, so the answer a reply is still writing
+# when it is cut is the summary's: it carries SUMMARY: and not its other two
+# labels. That answer is asked again on its own, and if the re-ask is cut the
+# same way the review keeps the phases and the notes and says the summary is
+# missing, rather than writing a stub under a label it does not have.
+set ::retryAsks {}
+set ::placedResults {}
+set ::placedDone 0
+set ::said {}
+::reviewprose::clearCache
+set cut ""
+foreach item $orderPrompts {
+    set id [::reviewprose::itemId $item]
+    switch -- [dict get $item kind] {
+        moment  { append cut "\[$id\]: The rook left the c-file and gave White the open file, which decided it.\n" }
+        phase   { append cut "\[$id\]: White stood better when it began, and Black levelled the position before the phase ended.\n" }
+        summary { append cut "\[$id\]: SUMMARY: the game turned on move 9, when Black's queen was won for a rook" }
+    }
+}
+::reviewcoach::batchReply {} {} $orderPrompts batchDone $cut
+checkEq "a summary cut before its other two labels is asked again, and only it" \
+    [llength $::retryAsks] 1
+set sumPrompt ""
+foreach item $orderPrompts {
+    if {[dict get $item kind] eq "summary"} { set sumPrompt [dict get $item prompt] }
+}
+check "and the re-ask is the summary's own question" \
+    [expr {[lindex $::retryAsks 0 0] eq $sumPrompt}] [lindex $::retryAsks 0 0]
+# The re-ask is cut the same way: the answer never arrives whole.
+answerRetry "SUMMARY: the game turned on move 9, when Black's queen was won for a rook"
+check "the run still finishes when the re-ask lands" [settleRetry {$::placedDone == 1}]
+checkEq "the phases and the notes are kept" [dict size $::placedResults] 5
+checkEq "and no summary block is written in their place" \
+    [dict exists $::placedResults [list summary 0 $sumPrompt]] 0
+checkEq "the review says an answer is missing rather than passing silently" \
+    [lsearch -exact $::said ReviewCoachFailed] 0
 
 rename ::reviewcoach::place {}
 rename ::reviewcoach::place_real_ ::reviewcoach::place
