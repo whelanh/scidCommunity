@@ -381,15 +381,19 @@ export function useEboard({
     updateSyncedLeds,
   ]);
 
-  // Persist preferences and notify active adapter on flip toggle
+  // Persist preferences
   useEffect(() => {
     try {
       localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
     } catch {
       // ignore storage errors
     }
-    activeAdapterRef.current?.setFlipped(prefs.flipped);
   }, [prefs]);
+
+  // Notify active adapter only when physical orientation actually changes
+  useEffect(() => {
+    activeAdapterRef.current?.setFlipped(prefs.flipped);
+  }, [prefs.flipped]);
 
   const teardownActiveAdapter = useCallback(async () => {
     clearTimers();

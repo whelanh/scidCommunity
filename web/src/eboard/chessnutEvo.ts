@@ -80,7 +80,12 @@ export function normalizeEvoWsUrl(input: string): string {
       "Enter the Chessnut Evo IP address shown on the Chessnut Socket screen."
     );
   }
-  if (!parsed.port && parsed.protocol === "ws:") {
+  const authority = withScheme.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "").split(/[/?#]/, 1)[0];
+  const hostPort = authority.includes("@")
+    ? authority.slice(authority.lastIndexOf("@") + 1)
+    : authority;
+  const hasExplicitPort = /:\d+$/.test(hostPort);
+  if (!parsed.port && !hasExplicitPort && parsed.protocol === "ws:") {
     parsed.port = String(DEFAULT_EVO_WS_PORT);
   }
   return parsed.toString();
@@ -144,15 +149,16 @@ export function parseEvoPlacement(
   }
 
   if (squares.length !== 64) return null;
-  if (!flipped) return placement;
 
-  // Rotate 180°: logical square index i reads physical square index (63 - i)
+  // Always re-encode into canonical FEN placement (collapsing adjacent empty digits
+  // such as "22P3" -> "4P3"), optionally rotated 180° when flipped.
   const outRanks: string[] = [];
   for (let r = 0; r < 8; r++) {
     let rankStr = "";
     let empty = 0;
     for (let f = 0; f < 8; f++) {
-      const piece = squares[63 - (r * 8 + f)];
+      const idx = r * 8 + f;
+      const piece = squares[flipped ? 63 - idx : idx];
       if (!piece) {
         empty++;
       } else {
