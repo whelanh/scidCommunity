@@ -1057,6 +1057,46 @@ proc ::facts::sanLine {fen moves} {
     return $moves
 }
 
+# The SAN of one move, or "" when it cannot be built. sanLine answers a whole
+# line and falls back to the engine's notation, which is right for a line the
+# reader may compare with an engine window; it is useless as a NAME, because
+# "c4d3" is not a move anyone can find on a scoresheet. This answers only a
+# conversion that actually happened: one token, and not the coordinate token
+# handed back unchanged.
+proc ::facts::sanOf {fen uci} {
+    if {$uci eq "" || ![llength [info commands sc_pos]]} { return "" }
+    set out {}
+    catch { set out [sc_pos coordToSAN $fen [list $uci]] }
+    if {[llength $out] != 1} { return "" }
+    set token [lindex $out 0]
+    regsub {^[0-9]+\.+} $token "" token
+    if {$token eq ""} { return "" }
+    if {[regexp {^[a-h][1-8][a-h][1-8][qrbn]?$} $token]} { return "" }
+    return $token
+}
+
+# The annotation of the move a record is about: the SAN the pass stored, else
+# the move converted from its own position, else "". A move the reader knows
+# from the scoresheet is named by that notation; only when neither source can
+# produce it does a fact fall back to describing the piece and its squares.
+proc ::facts::moveSan {m} {
+    if {[dict exists $m san] && [dict get $m san] ne ""} { return [dict get $m san] }
+    if {[dict exists $m played] && [dict exists $m fen_before]} {
+        return [sanOf [dict get $m fen_before] [dict get $m played]]
+    }
+    return ""
+}
+
+# "6.Bd3" for White, "6...c5" for Black: the annotation as a scoresheet writes
+# it, from the ply the fact already carries. A record with no ply gets the bare
+# SAN, because a wrong number is worse than none.
+proc ::facts::annotated {ply san} {
+    if {$san eq ""} { return "" }
+    if {![string is integer -strict $ply] || $ply < 1} { return $san }
+    set mv [expr {($ply + 1) / 2}]
+    return [expr {$ply % 2 ? "$mv.$san" : "$mv...$san"}]
+}
+
 # "12... Nxd6 13. Nxd6 Qa5": every move carries its number, because a line
 # starts mid-game and a reader has nothing else to place it by. startPly is
 # one-based and odd for White to move, so the number is the review's own ply and
@@ -1153,11 +1193,21 @@ proc ::facts::mateAtEnd {fen moves} {
 proc ::facts::phaseMoveLine {m {opts ""}} {
     set noclass [expr {[lsearch -exact $opts "-noclass"] >= 0}]
     set d [describeMove [dict get $m fen_before] [dict get $m played]]
-    set what [movePhrase $d]
-    if {[dict get $d check]} { append what " with check" }
-    if {[dict get $d promo]} { append what " and promotes" }
     set ply [dict get $m ply]
     set mv [expr {($ply + 1) / 2}]
+    # A move that was played is named by its annotation, the way the scoresheet
+    # in front of the reader names it. The narrative - "the pawn moves from b2
+    # to b3" - is longer than "9.b3" and reads as a description of the game
+    # rather than as an index entry. Describing the piece and its squares is the
+    # fallback for a position the board cannot convert, not the default.
+    set san [annotated $ply [moveSan $m]]
+    if {$san ne ""} {
+        set what $san
+    } else {
+        set what [movePhrase $d]
+        if {[dict get $d check]} { append what " with check" }
+        if {[dict get $d promo]} { append what " and promotes" }
+    }
     set cls [dict get $m classification]
     set line "move $mv, [dict get $d side]: $what"
 
@@ -1191,8 +1241,14 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
         set phrase ""
         if {[llength $shared] && [llength $extras]} {
             append phrase ": it also [join $shared { and }], and unlike the move played it [join $extras { and }]"
-        } elseif {[llength $bg]} {
-            append phrase ": it [join $bg {, }]"
+        } elseif {[llength $extras]} {
+            append phrase ": it [join $extras {, }]"
+        } elseif {[llength $shared]} {
+            # Every gain the engine's move has, the move played has too - which
+            # makes none of them the reason it was preferred. Said on the line,
+            # because FACTS is what the model may assert, and a cost both moves
+            # share is not a cost of the one that was played.
+            append phrase " (it [join $shared { and }], but the move played does the same)"
         }
         if {$bs ne ""} {
             append line ". Better was $bs$phrase"
@@ -1209,7 +1265,17 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
         # A move that gets into a phase list without a label has to say what it
         # won, or the list is a bare recital of moves the prompt forbids naming.
         set mover [expr {[dict get $d side] eq "White" ? "w" : "b"}]
-        set pg [gainsOf [dict get $m fen_before] [dict get $m played] $mover]
+        set playedGains [gainsOf [dict get $m fen_before] [dict get $m played] $mover]
+        # A gain the engine's own move has too says nothing about this one.
+        set bu [expr {[dict exists $m best_uci] ? [dict get $m best_uci] : ""}]
+        set others {}
+        if {$bu ne "" && $bu ne [dict get $m played]} {
+            catch { set others [gainsOf [dict get $m fen_before] $bu $mover] }
+        }
+        set pg {}
+        foreach g $playedGains {
+            if {[lsearch -exact $others $g] < 0} { lappend pg $g }
+        }
         if {[llength $pg]} {
             append line ", and it [join [lrange $pg 0 2] {, }]"
         }
@@ -1297,6 +1363,43 @@ proc ::facts::ordinal {n} {
     return "${n}th"
 }
 
+# The reply that punished a move, named by its annotation, and only what it does
+# on the position it reaches. The caller stores the engine's continuation as
+# punish_pv; no fact prints it, because a line is a recitation of moves the
+# reader already has, and a model handed one narrates it instead of stating the
+# consequence. "" when there is no punishment to name.
+proc ::facts::punishmentLine {m} {
+    if {![dict exists $m punish_pv]} { return "" }
+    set pv [dict get $m punish_pv]
+    if {![llength $pv]} { return "" }
+    set fa [afterMoveFen [dict get $m fen_before] [dict get $m played]]
+    if {$fa eq ""} { return "" }
+    set first [lindex $pv 0]
+    set ply 0
+    if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
+        set ply [dict get $m ply]
+    }
+    set name [annotated [expr {$ply > 0 ? $ply + 1 : 0}] [sanOf $fa $first]]
+    if {$name eq ""} {
+        set name [movePhrase [describeMove $fa $first]]
+    }
+    # What the punishment does, read off the board it reaches: the pieces it
+    # attacks, what it leaves hanging, whether it mates. motifLines is the same
+    # measured vocabulary a move's own block uses, and it never narrates a
+    # continuation.
+    set what {}
+    set stm [lindex [split $fa] 1]
+    catch {
+        set what [motifLines [dict create fen_before $fa played $first \
+            side [expr {$stm eq "w" ? "white" : "black"}] classification best]]
+    }
+    set line "the punishment: $name"
+    if {[llength $what]} {
+        append line " - [join [lrange $what 0 1] {; }]"
+    }
+    return $line
+}
+
 proc ::facts::forMove {m} {
     set lines {}
     set played [dict get $m played]
@@ -1311,12 +1414,20 @@ proc ::facts::forMove {m} {
     dict set m fen_after $fa
 
     set p [describeMove $fb $played]
-    set what [movePhrase $p]
-    if {[dict get $p check]} { append what " with check" }
-    if {[dict get $p promo]} { append what " and promotes" }
-    # strip only the leading article: "the queen takes the pawn" -> "queen takes the pawn"
-    regsub {^the } $what "" what
-    lappend lines "played: [dict get $p side]'s $what"
+    # The move played is named by its annotation, the way the scoresheet names
+    # it: "played: White's 9.b3". The narrative - "White's pawn moves from b2 to
+    # b3" - is longer, and it is what the model copied into the prose.
+    set psan [annotated [expr {[dict exists $m ply] ? [dict get $m ply] : 0}] [moveSan $m]]
+    if {$psan ne ""} {
+        lappend lines "played: [dict get $p side]'s $psan"
+    } else {
+        set what [movePhrase $p]
+        if {[dict get $p check]} { append what " with check" }
+        if {[dict get $p promo]} { append what " and promotes" }
+        # strip only the leading article: "the queen takes the pawn" -> "queen takes the pawn"
+        regsub {^the } $what "" what
+        lappend lines "played: [dict get $p side]'s $what"
+    }
     # Severity first, in the terms the coach may reason with. The scores alone
     # let a model treat a move in a won position as harmless and one in a level
     # position as decisive; the win chance is what the label was computed from.
@@ -1331,21 +1442,38 @@ proc ::facts::forMove {m} {
     # be described as "leaving the pawn untouched".
     set mover [expr {[dict get $m side] eq "white" ? "w" : "b"}]
     set pg [gainsOf $fb $played $mover]
-    if {[llength $pg] && ![dict get $p mate]} {
-        lappend lines "what the move played achieved: it [join $pg {, }]"
+    # A gain the engine's own move has too is not something this move achieved:
+    # it is a property of the position both moves reach. The line says so,
+    # because the facts are what the model may assert, and "the move allows
+    # Black to castle" is the cost of nothing when the better move allows it too.
+    set sharedWithBest {}
+    if {$best ne "" && $best ne $played} {
+        catch { set sharedWithBest [gainsOf $fb $best $mover] }
+    }
+    set pgDistinct {}
+    foreach g $pg {
+        if {[lsearch -exact $sharedWithBest $g] < 0} { lappend pgDistinct $g }
+    }
+    if {[llength $pgDistinct] && ![dict get $p mate]} {
+        lappend lines "what the move played achieved: it [join $pgDistinct {, }]"
+    }
+    set pgShared {}
+    foreach g $pg {
+        if {[lsearch -exact $sharedWithBest $g] >= 0} { lappend pgShared $g }
+    }
+    if {[llength $pgShared]} {
+        if {[llength $pgDistinct]} {
+            lappend lines "the better move would also achieve: it [join $pgShared {, }]"
+        } else {
+            lappend lines "what the move played achieved: it [join $pgShared {, }], which the better move would also have achieved"
+        }
     }
 
-    # The engine's answer, and its line - for a mistake/miss/blunder the line
-    # IS the explanation, so it is always included.
-    set line [expr {[dict exists $m best_pv_long] ? [dict get $m best_pv_long]
-        : ([dict exists $m best_pv] ? [dict get $m best_pv] : {})}]
-    # The move played is ply; the continuation starts on the next one, so the
-    # line is numbered from there. Without a ply it is still SAN, just unnumbered.
-    set ply 0
-    if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
-        set ply [dict get $m ply]
-    }
-    set nextPly [expr {$ply > 0 ? $ply + 1 : 0}]
+    # The engine's answer, named by its annotation. Its continuation is not
+    # printed: a line is a recitation of moves the reader already has on the
+    # scoresheet, and a model given one narrates it instead of saying what the
+    # move achieved. What is printed is the move and what it does on the
+    # position it reaches.
     if {$best ne "" && $best ne $played} {
         set b [describeMove $fb $best]
         # Name the side that makes the alternative. "the pawn taking the knight
@@ -1393,53 +1521,15 @@ proc ::facts::forMove {m} {
         }
         set wb [winChanceBetter $m]
         if {$wb ne ""} { lappend lines $wb }
-        if {[llength $line] > 1} {
-            # The whole line is converted from the position before the move: the
-            # second move is only legal after the first, so slicing first would
-            # ask for SAN of a move that is not on this board.
-            set sans [sanLine $fb $line]
-            set rest [lrange $sans 1 end]
-            set after [afterMoveFen $fb [lindex $line 0]]
-            if {$after ne ""} {
-                set restText [numberedFor $after $rest $nextPly]
-            } else {
-                set restText [numberedLine $nextPly $rest]
-            }
-            # The better move was not played. Said plainly, because a line
-            # labelled only "the line after that better move" was written about
-            # in the past tense - "it kept the position balanced" - as if the
-            # game had gone that way.
-            lappend lines "the better move was not played: the line it would have started runs $restText"
-        }
-    } elseif {[llength $line] > 1} {
-        set sans [sanLine $fb $line]
-        set rest [lrange $sans 1 end]
-        set after [afterMoveFen $fb [lindex $line 0]]
-        if {$after ne ""} {
-            set restText [numberedFor $after $rest $nextPly]
-        } else {
-            set restText [numberedLine $nextPly $rest]
-        }
-        lappend lines "the line after the move played runs $restText"
     }
 
-    # The punishment: what the opponent forces after the move played. It comes
-    # from the next analysed position (the caller attaches it), because
-    # the engine line from before this move only describes the alternative - and
-    # when a blunder ends in mate, the mate IS the reason the label exists.
-    if {$best ne "" && $best ne $played && [dict exists $m punish_pv]} {
-        set ppv [dict get $m punish_pv]
-        if {[llength $ppv]} {
-            # The punish line starts on the position after the move played, and
-            # the mate claim is read off the board: a UCI line carries no '#'.
-            set pline [lineText $fa $ppv $nextPly]
-            if {[mateAtEnd $fa $ppv]} {
-                lappend lines "the line after the move played runs $pline and it ends in checkmate"
-            } else {
-                lappend lines "the line after the move played runs $pline"
-            }
-        }
-    }
+    # The punishment: the reply that answers the move played, named by its
+    # annotation with only what it does on the position it reaches. The engine's
+    # continuation of it is on the record (punish_pv) because the summary needs
+    # to know whether it ends in mate, but no fact prints it: narrating a line is
+    # not saying what the move cost.
+    set punish [punishmentLine $m]
+    if {$punish ne ""} { lappend lines $punish }
 
     lappend lines [inventoryLine $fb "w"]
     lappend lines [inventoryLine $fb "b"]

@@ -179,17 +179,20 @@ set withP [::reviewcoach::withPunish [list $blunder $mating]]
 set mf [::reviewcoach::summaryFacts $withP [dict create result 0-1]]
 # The line is the engine's, and the fact says so: the opponent may have answered
 # with something else, and the summary must not present a line the game never
-# entered as what happened.
+# entered as what happened. The moves of that line are not printed - the
+# scoresheet has them; the mate is what the summary needs to know.
 check "the punishment according to the engine is in the summary facts" \
-    [expr {[string first "the punishment according to the engine runs" $mf] >= 0}] $mf
+    [expr {[string first "the punishment according to the engine ends in checkmate" $mf] >= 0}] $mf
 check "and no fact calls it the line the game played" \
     [expr {[string first "the line after the move played" $mf] < 0}] $mf
+check "and no fact recites the engine's moves" \
+    [expr {![regexp -- {\m[a-h][1-8][a-h][1-8]\M} $mf]}] $mf
 # A mate is named only when the engine's own line ends in one: the punishment facts
 # carry no threat of their own, measured off the board.
 check "no punishment fact claims a mate the engine's line does not show" \
     [expr {[string first "threatens mate" $mf] < 0}] $mf
 check "and the mate it ends in is a fact the summary can state" \
-    [expr {[string first "and it ends in checkmate" $mf] >= 0}] $mf
+    [expr {[string first "it ends in checkmate" $mf] >= 0 || [string first "ends in checkmate" $mf] >= 0}] $mf
 
 # The turning point is the error that began the collapse, not the later move
 # that crossed a threshold. The shape is a real game: the queen blunder leaves
@@ -675,9 +678,9 @@ check "the summary prompt carries the facts" \
 check "the ambiguous \"beyond the moves printed\" phrasing is gone" \
     [expr {[string first "beyond the moves printed" $pp] < 0 \
         && [string first "beyond the moves printed" $mp] < 0}]
-check "citing a line means its printed moves and nothing added" \
-    [expr {[string first "describe only the moves it prints" $mp] >= 0 \
-        && [string first "Do not say where that line leads" $mp] >= 0}] $mp
+check "a note never narrates the continuation of the punishment" \
+    [expr {[string first "never narrate what would have followed it" $mp] >= 0 \
+        && [string first "describe only the moves it prints" $mp] < 0}] $mp
 check "the phase rules forbid walking the moves backwards as well as forwards" \
     [expr {[string first "backward" $pp] >= 0 && [string first "earlier" $pp] >= 0 \
         && [string first "finally" $pp] >= 0}] $pp
@@ -723,7 +726,12 @@ set up [::reviewcoach::movePrompt $mu $ufacts]
 # The one line that names the move is the pointer to its section; everything
 # else in the instruction is shape.
 set uinstr $up
-regsub {The move you are annotating is move [0-9]+, [A-Za-z]+\. Its facts are the section \[facts error move [0-9]+, [A-Za-z]+\]\.} $uinstr "" uinstr
+regsub -all {The move you are annotating is move [0-9]+, [A-Za-z]+\. Its facts are the section \[facts error move [0-9]+, [A-Za-z]+\]\.} $uinstr "" uinstr
+regsub -all {move [0-9]+, (White|Black)} $uinstr {move N, Side} uinstr
+# The rule that shows the shape of an annotation names two of them; they are
+# examples, like the summary's worked sentences, and not claims about a game.
+regsub -all {9\.\.\.a6} $uinstr "" uinstr
+regsub -all {9\.b3} $uinstr "" uinstr
 set uinstr [string map [list $ufacts ""] $uinstr]
 check "the SAN the facts carry reaches the prompt" \
     [expr {[string first "Nbd7" $up] >= 0}]
@@ -740,7 +748,7 @@ check "the phase prompt names the phase its facts carry" \
     [expr {[string first "the section \[facts phase opening\]" $pp] >= 0 \
         && [string first "phase: opening" $doc] >= 0}]
 check "and names no square outside its facts" \
-    [expr {![regexp -- {[a-h][1-8]} [string map [list $doc ""] $pp]]}]
+    [expr {![regexp -- {[a-h][1-8]} [string map [list $doc "" {9.b3} "" {9...a6} ""] $pp]]}]
 
 # The summary prompt is the one prompt whose instruction carries worked
 # examples, and each names a square ("... took the pawn on e4 ...") to show the
@@ -875,8 +883,78 @@ foreach item $punished {
         set mprompt [dict get $item prompt]
     }
 }
-check "the punishment line reaches the move prompt" \
-    [expr {[string first "the line after the move played runs 1... b8c6 2. g1f3 2... d2d4" $mprompt] >= 0}]
+check "the punishment reaches the move prompt, and its continuation does not" \
+    [expr {[string first "the punishment: the knight moves from b8 to c6" $mprompt] >= 0 \
+        && [string first "g1f3" $mprompt] < 0 \
+        && [string first "d2d4" $mprompt] < 0}] $mprompt
+
+puts "\nthe facts a bad move's note is built from"
+
+# The reported game: after 11...c5 the facts offered a capture on c6 that the
+# board cannot make, and a claim the better move also made. c6 is empty once
+# the pawn leaves it, and no fact may name a capture there.
+proc sc_pos {what args} {
+    if {$what ne "coordToSAN"} { return "" }
+    lassign $args fen moves
+    set map {c6c5 c5 f2f4 f4 d7b6 Nb6 d7c5 Nc5 e6e5 e5}
+    set out {}
+    foreach m $moves {
+        lappend out [expr {[dict exists $map $m] ? [dict get $map $m] : $m}]
+    }
+    return $out
+}
+# Black: knight d7, pawns b5 c6 d6, king e8. White: pawn d5, king e1, f2.
+set c5Game [walkedGame {4k3/3n4/2pp4/1p1P4/8/8/5P2/4K3 b - - 0 11} {
+    {black c6c5 inaccuracy 20 -80}
+    {white f2f4 best -80 -80}
+}]
+set c5Turn [lindex $c5Game 0]
+# A real game's numbering: ...c5 is Black's eleventh move.
+dict set c5Turn ply 22
+dict set c5Turn best_uci d7b6
+dict set c5Turn best_san Nb6
+set c5Game [lreplace $c5Game 1 1 [dict replace [lindex $c5Game 1] ply 23]]
+set c5Facts [::reviewcoach::punishmentFacts $c5Turn $c5Game]
+check "the punishment facts name no square the pawn has left" \
+    [expr {[string first "c6" $c5Facts] < 0}] $c5Facts
+# The move played is named by its annotation, which is the whole difference
+# between "the pawn moves from c6 to c5" (a square White's d5 pawn faces) and
+# "11...c5" (the scoresheet's own entry).
+set c5Line [::facts::phaseMoveLine $c5Turn]
+check "11...c5 is named by its annotation" \
+    [string match {*move 11, Black: 11...c5*} $c5Line] $c5Line
+check "and the fact does not put a black pawn on c6 for the model to take" \
+    [expr {[string first "c6" $c5Line] < 0}] $c5Line
+check "its own block names it the same way" \
+    [string match {*played: Black's 11...c5*} [::reviewcoach::moveFacts $c5Turn]]
+rename sc_pos {}
+
+# A cost both moves share is not a cost of the move that was played. The
+# engine's own move here keeps Black's castling right exactly as the played one
+# does, so FACTS says so instead of offering "it lets Black castle" as the
+# reason it was preferred.
+set shared [dict create ply 23 side black played d7b6 \
+    fen_before {4k2r/3n4/4p3/8/8/8/4P3/4K3 b k - 0 12} \
+    classification inaccuracy best_uci d7c5 best_san Nc5]
+set sharedLine [::facts::phaseMoveLine $shared]
+check "a gain the better move shares is not offered as its reason" \
+    [expr {[string first ": it lets Black castle next move" $sharedLine] < 0}] $sharedLine
+check "and the fact says the move played does the same" \
+    [string match {*but the move played does the same*} $sharedLine] $sharedLine
+
+# What the move cost, in the words the phase blocks use: the consequence the
+# block was missing - the note described the move and left the verdict to say
+# what it was for.
+set costly [mv 9 white e2e4 inaccuracy 500 -200]
+dict set costly best_uci d2d4
+dict set costly best_san d4
+set costlyFacts [::reviewcoach::moveFacts $costly]
+check "a bad move's block says what it cost" \
+    [string match {*what the move cost: the balance went from White clearly better to Black somewhat better*} $costlyFacts] $costlyFacts
+check "and names the balance the better move would have kept" \
+    [string match {*where the better move would have kept it White clearly better*} $costlyFacts] $costlyFacts
+check "no fact carries a continuation past the punishment" \
+    [expr {[string first "runs " $costlyFacts] < 0}] $costlyFacts
 
 puts "\nthe prose markers"
 

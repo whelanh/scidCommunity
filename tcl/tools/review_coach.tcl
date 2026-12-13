@@ -278,11 +278,12 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
     if {$reply ne ""} {
         lappend out "the punishment: [::facts::phaseMoveLine $reply]"
         # The punishment according to the engine, and whether its line ends in
-        # mate. A summary
-        # told only about material reported "Black won a pawn" for a game that
-        # was lost to a mating attack: the pawn came three moves later, and the
-        # mate was the reason. The mate is a fact the reader can check on the
-        # scoresheet, like the material.
+        # mate. A summary told only about material reported "Black won a pawn"
+        # for a game that was lost to a mating attack: the pawn came three moves
+        # later, and the mate was the reason. The mate is a fact the reader can
+        # check on the scoresheet, like the material. The moves of the line are
+        # not printed: reciting them is what made a note read as a walk through
+        # a game nobody played, and the reader has the scoresheet.
         if {[dict exists $turn punish_pv]} {
             set ppv [dict get $turn punish_pv]
             if {[llength $ppv]} {
@@ -292,24 +293,8 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
                         [::chessboard::fromFen [dict get $turn fen_before]] \
                         [dict get $turn played]]]
                 }
-                if {$tfa ne ""} {
-                    if {[catch {
-                        set pline [::facts::lineText $tfa $ppv [expr {$tply + 1}]]
-                        set ends [::facts::mateAtEnd $tfa $ppv]
-                    }]} { set pline "" ; set ends 0 }
-                    # The punishment according to the engine: the opponent may have
-                    # answered with something else, and calling this the line after
-                    # the move played presented a game that may never have happened
-                    # as the one on the scoresheet. A summary may use it as what the
-                    # mistake allowed either way. A mate is named only when the
-                    # engine's own line ends in one - the line is the evidence.
-                    if {$pline ne ""} {
-                        if {$ends} {
-                            lappend out "the punishment according to the engine runs $pline and it ends in checkmate"
-                        } else {
-                            lappend out "the punishment according to the engine runs $pline"
-                        }
-                    }
+                if {$tfa ne "" && [::facts::mateAtEnd $tfa $ppv]} {
+                    lappend out "the punishment according to the engine ends in checkmate"
                 }
             }
         }
@@ -327,7 +312,39 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
             catch { set ok [::facts::legalCapture $rpos [lindex $a 2] [::chessboard::sqIndex $tsq] [::facts::other $tside]] }
             if {$ok} { lappend legal $a }
         }
-        if {[llength $legal]} { lappend out "the punishment attacks the $tpiece on $tsq" }
+        if {[llength $legal]} {
+            # A claim the alternative move also makes is not what the move
+            # played cost. The alternative's own resulting position decides:
+            # if the same square is held by a piece of the punished side and
+            # attacked there too, the fact says so rather than letting the
+            # model present it as the error.
+            set alsoAlt 0
+            set bu ""
+            catch { if {[dict exists $turn best_uci]} { set bu [dict get $turn best_uci] } }
+            if {$bu ne "" && $bu ne [dict get $turn played]} {
+                set altFen [::facts::afterMoveFen [dict get $turn fen_before] $bu]
+                if {$altFen ne ""} {
+                    catch {
+                        set apos [::chessboard::fromFen $altFen]
+                        set asq [::chessboard::sqIndex $tsq]
+                        set apiece [lindex [dict get $apos board] $asq]
+                        if {$apiece ne "" && [::chessboard::colorOf $apiece] eq $tside} {
+                            foreach a [::facts::attackersOf $apos $asq [::facts::other $tside]] {
+                                if {[::facts::legalCapture $apos [lindex $a 2] $asq [::facts::other $tside]]} {
+                                    set alsoAlt 1
+                                    break
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if {$alsoAlt} {
+                lappend out "the punishment attacks the $tpiece on $tsq, and the better move would have left it there too"
+            } else {
+                lappend out "the punishment attacks the $tpiece on $tsq"
+            }
+        }
         foreach pply [list [expr {$tply + 1}] [expr {$tply + 2}] [expr {$tply + 3}]] {
             set pm [moveAt $moves $pply]
             if {$pm eq ""} continue
@@ -375,8 +392,11 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
                 lappend out "the punished side answered with: [::facts::phaseMoveLine $answer]"
             }
         }
+        # No "and then": a fact that carries the game on past the punishment is
+        # the recitation the notes were criticised for. The scoresheet has those
+        # moves; the netting-out below compares the answer with the move after
+        # it, and names the pieces, not the sequence.
         set after [moveAt $moves [expr {$tply + 3}]]
-        if {$after ne ""} { lappend out "and then: [::facts::phaseMoveLine $after]" }
         if {$answer ne "" && $after ne ""} {
             if {[catch {
                 set da [::facts::describeMove [dict get $answer fen_before] [dict get $answer played]]
@@ -476,6 +496,30 @@ proc ::reviewcoach::turnFacts {moves} {
     return [list "the game's turns, in order: [join $parts {; }]"]
 }
 
+# What a bad move cost, in the words the phase facts use. A block that only
+# describes what happened reads the same whether the move is praised or
+# condemned, and the verdict word alone does not say what the move failed to
+# gain or prevent. The two ends are the balance vocabulary, one definition of it
+# for the whole review, and the alternative's kept balance is the position's own
+# score before the move - a root search scores its best move as the position
+# stands.
+proc ::reviewcoach::costFact {m} {
+    set cls ""
+    catch { set cls [dict get $m classification] }
+    if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] < 0} { return "" }
+    set b ""
+    set a ""
+    catch { set b [dict get $m eval_before_white] }
+    catch { set a [dict get $m eval_after_white] }
+    if {![string is double -strict $b] || ![string is double -strict $a]} { return "" }
+    # A mate score is the end of the curve, not a point on it.
+    if {abs($b) >= 90000 || abs($a) >= 90000} { return "" }
+    set was [balanceWord $b]
+    set now [balanceWord $a]
+    if {$was eq $now} { return "" }
+    return "what the move cost: the balance went from $was to $now, where the better move would have kept it $was"
+}
+
 # Everything a move prompt may say about one move.
 proc ::reviewcoach::moveFacts {m} {
     set lines {}
@@ -485,6 +529,8 @@ proc ::reviewcoach::moveFacts {m} {
     # forMove returns the whole block, newline-joined: append it as one line list
     # element rather than iterating it, or every word becomes its own line.
     lappend lines [::facts::forMove $m]
+    set cost [costFact $m]
+    if {$cost ne ""} { lappend lines $cost }
     return [join $lines "\n"]
 }
 
@@ -747,7 +793,7 @@ proc ::reviewcoach::phaseFacts {moves phase} {
     if {[llength $errs]} {
         # Semicolons, not commas: "move 14, Black" already carries one, and a
         # comma-joined list of four of them reads as eight things.
-        lappend lines "errors in this phase: [join $errs {; }] - each has its own section below, with the line after the move played and the line after the move the engine preferred"
+        lappend lines "errors in this phase: [join $errs {; }] - each has its own section below, with what the move cost and what the better move would have achieved"
     }
     set notable {}
     foreach m [phaseNotable $moves $phase] { lappend notable [::facts::phaseMoveLine $m] }
@@ -894,13 +940,15 @@ proc ::reviewcoach::moveRules {} {
 Rules:
 - Write about this move only, and use only the FACTS.
 - Never name a piece, square or move that is not in FACTS. FACTS lists every piece on the board: a piece it does not list is not there.
-- If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
+- Name every move that was played by its annotation, as FACTS writes it - 9.b3, 9...a6. Never describe the piece and the squares it moved between instead.
+- FACTS gives you the punishment move and what it does. Say that, and never narrate what would have followed it: a continuation has left nothing to say.
 - Do not claim a piece is undefended, unattacked or safe unless a FACTS line says so. The same holds for what a move attacked: FACTS names the targets a move hits, and a move it does not say hit anything hit nothing.
 - Mention castling, en passant, repetition or the fifty-move rule only if FACTS mentions it.
 - Never mention FACTS, the facts, the analysis, the evaluation or the engine: the reader does not see any of them. Never write that a reason is missing, not given or not captured.
 - Write no digits: no scores, percentages, accuracy figures or move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
 - Name the better move and what it achieves, in FACTS' own words. If FACTS says nothing about what it achieves, name the move and stop. Never write that a machine preferred, liked or wanted a move.
-- The better move was not played. Write about it and its line as what would have happened - \"it would have kept the position level\" - never as something that happened, and never as though both moves were played.
+- When a cost applies to the better move as well, FACTS says so. Never present a shared property of the position as the cost of the move played.
+- Write the better move as what would have happened in the sentence that names it - \"it would have kept the position level\" - never as something that happened, and never as a trailing clause.
 - Plain prose, two or three sentences: no list, no heading, no preamble, no markdown.
 "
 }
@@ -913,7 +961,7 @@ proc ::reviewcoach::moveAsk {m} {
     set whose [::facts::errorLabel $m]
     return "The move you are annotating is $whose. Its facts are the section \[facts error $whose\].
 Say why this move is judged a $label: what it fails to prevent, what it allows, and what the better move achieves.
-Do not repeat the move number, and do not use the words [banWords $label]."
+Write it as $whose, and do not use the words [banWords $label]."
 }
 
 proc ::reviewcoach::movePrompt {m doc} {
@@ -934,7 +982,9 @@ Rules:
 - Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
-- A move FACTS calls better was not played: write about it as what would have happened, never as something that happened.
+- Name a move that was played by its annotation, as FACTS writes it - 9.b3, 9...a6 - never by describing the piece and the squares it moved between.
+- Write a move FACTS calls better as what would have happened, never as something that happened, and never as a trailing clause after the sentence.
+- Where FACTS says a cost applies to the better move too, it is not a cost of the move that was played: do not present it as one.
 - Describe a move only in FACTS' words: it moved from x to y, took the piece on z, gives check, threatens ..., protects ..., leaves .... Do not use chess-teacher adjectives (retreat, develop, passive, active, natural, aggressive) unless FACTS uses them, and never call a move a retreat because it went backwards.
 - If one side was already completely winning, say what the losing side was still playing for instead of listing small errors.
 - Never quote accuracy, centipawn, evaluation or ply figures, never give a percentage, and never compare the two sides' accuracy even in words. The reader sees the figures already.
@@ -962,10 +1012,10 @@ Rules:
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - Never quote accuracy, Elo, centipawn, evaluation or percentage figures, and never count moves or errors.
 - Do not call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what it did or allowed.
-- When you name a better move, say what it achieves, in FACTS' own words, and as what would have happened: it was not played. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, and never explain what is missing.
+- When you name a better move, say what it achieves, in FACTS' own words, in the same sentence that names it. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, never add that it was not played, and never explain what is missing.
 - Never invent an opening name, never quote an ECO code, and never say a name is missing: the header carries the code.
 - Name the move FACTS marks \"the game turned here\" in your first sentence, and do not say that any other move turned the game.
-- If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
+- FACTS gives the punishment's consequence, never a continuation. Do not narrate a line of moves: say what the punishment did.
 - Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
 - What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the forced mate the move allowed is the cost, not the pawn the line happened to collect on the way. That line is the engine's, not necessarily the game's: say the move allowed a forced mate, and say the game ended in mate only if the moves FACTS says were played do. If FACTS calls the punishment a fork, the fork is how it happened.
 - The FACTS line that gives the game's turns is where the result stood, not a verdict on one move: a side can hold a decisive lead from move N and lose it later, and that line names a turn-back by the move where the evaluation returned, not by the move that caused it. Never say one move settled the game, or that its outcome was clear from there on, unless the line shows a lead holding from that move to the end; and use only the move numbers that line carries.

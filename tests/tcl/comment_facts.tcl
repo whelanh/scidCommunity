@@ -312,12 +312,16 @@ check "the move played is credited with what it achieved" \
     [string match {*what the move played achieved: it takes the pressure off*} $alt]
 check "the engine's alternative names the mover and the difference" \
     [string match {*better was Nc3 - White's knight on b1 moves to c3: it also*} $alt]
-# The fact says the line was not played: a model reading only "the line after
-# that better move" wrote about it in the past tense.
-check "the engine's line is included, starting after the better move" \
-    [string match {*the better move was not played: the line it would have started runs 5... e7e5 6. g1f3*} $alt]
-check "the better move is not repeated in its own continuation" \
-    [expr {![string match {*runs b1c3*} $alt]}]
+# The engine's line is not printed at all. Its continuation added nothing the
+# scoresheet does not already list, and a model given one recited it -
+# "the line that would have started runs with Black's queen taking on c6 and
+# White's bishop coming to d5" - instead of saying what the move cost. The move
+# is named, and what it achieves, and that is the fact.
+check "the better move's continuation is not recited" \
+    [expr {[string first "runs" $alt] < 0 && [string first "e7e5" $alt] < 0 \
+        && [string first "g1f3" $alt] < 0}] $alt
+check "and the better move is still named, with what it achieves" \
+    [string match {*better was Nc3 - White's knight on b1 moves to c3*} $alt]
 
 # A quiet better move has nothing to add beyond itself: the fact is the move, and
 # the block says nothing about why the block is thin. It used to say "the facts
@@ -511,7 +515,7 @@ checkEqCall "a mate score survives the flattening" \
 set ::SANMAP {
     b1c3 Nc3  e7e5 e5  g1f3 Nf3  c3d5 Nd5  e4d5 exd5
     b8c6 Nc6  f1b5 Bb5  d7d6 d6  e1g1 O-O  b1a3 Na3  a8a1 Ra1#
-    e4f2 Nf2#  e4d6 Nd6
+    e4f2 Nf2#  e4d6 Nd6  c4d3 Bd3  c6c5 c5
 }
 proc sc_pos {what args} {
     if {$what ne "coordToSAN"} { return "" }
@@ -539,10 +543,10 @@ proc sc_pos {what args} {
 set sanAlt [::facts::forMove [moveDict \
     {rnbqkb1r/ppp2ppp/5n2/3pp3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5} e4d5 \
     best_uci b1c3 best_san Nc3 best_pv {b1c3 e7e5 g1f3}]]
-check "the better move's line is SAN, numbered from the position after it" \
-    [string match {*the line it would have started runs 5... e5 6. Nf3*} $sanAlt] $sanAlt
-check "and it does not open by repeating the better move" \
-    [expr {![string match {*runs 7. Nc3*} $sanAlt]}]
+check "the better move is SAN, and no continuation follows it" \
+    [expr {[string first "e5 6. Nf3" $sanAlt] < 0 && [string first "runs" $sanAlt] < 0}] $sanAlt
+check "and the move the engine preferred is still named in SAN" \
+    [string match {*better was Nc3*} $sanAlt] $sanAlt
 checkCall "no fact line carries a bare engine move once a converter exists" \
     {expr {[regexp -all -- {\m[a-h][1-8][a-h][1-8][qrbn]?\M} $sanAlt] == 0}}
 
@@ -616,16 +620,86 @@ check "a large centipawn score still has a win chance" \
 # a-pawn moves: nothing can take the knight and a knight check cannot be blocked.
 set matePunish [::facts::forMove [moveDict \
     {k7/8/8/8/4n3/8/P5PP/6RK w - - 0 1} a2a3 \
-    best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4f2}]]
-check "the punishing line is SAN, numbered, and says it is mate" \
-    [string match {*the line after the move played runs 1... Nf2# and it ends in checkmate*} $matePunish] $matePunish
-# The same line without the mate still says what it runs.
+    best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4f2}]]]
+check "the punishment is named by its annotation, and says it is mate" \
+    [string match {*the punishment: 7...Nf2# - it is checkmate*} $matePunish] $matePunish
+check "and no continuation of it is recited" \
+    [expr {[string first "runs" $matePunish] < 0}] $matePunish
+# The same reply without the mate names what it does instead of reciting it.
 set quietPunish [::facts::forMove [moveDict \
     {k7/8/8/8/4n3/8/P5PP/6RK w - - 0 1} a2a3 \
-    best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4d6}]]
+    best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4d6}]]]
 check "a punishment that is not mate makes no mate claim" \
     [expr {[string first "checkmate" $quietPunish] < 0}] $quietPunish
+check "and it is still named by its annotation" \
+    [string match {*the punishment: 7...Nd6*} $quietPunish] $quietPunish
+
+# ---- a played move is named by its annotation, not by a description ---------
+# The owner's play-test read "White's pawn moving from b2 to b3" where "9.b3"
+# was both shorter and easier to find on the scoresheet. FACTS is what the model
+# copies, so the annotation has to be in the fact.
+
+puts "\na move is named by its annotation"
+
+# The converter is present, as it is in the application.
+proc sc_pos {what args} {
+    if {$what ne "coordToSAN"} { return "" }
+    lassign $args fen moves
+    set parts [split $fen]
+    set side [lindex $parts 1]
+    set number [lindex $parts 5]
+    if {![string is integer -strict $number] || $number < 1} { set number 1 }
+    set white [expr {$side eq "w"}]
+    set out {}
+    foreach m $moves {
+        set san [expr {[dict exists $::SANMAP $m] ? [dict get $::SANMAP $m] : $m}]
+        if {$white} {
+            lappend out "$number.$san"
+            set white 0
+        } else {
+            lappend out "$number...$san"
+            set white 1
+            incr number
+        }
+    }
+    return $out
+}
+# 11.Bd3, as the review that provoked this wrote it: the bishop from c4.
+set whiteMove [dict create ply 21 side white played c4d3 \
+    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    classification good]
+set pmLine [::facts::phaseMoveLine $whiteMove]
+check "a phase fact names the move played as 11.Bd3" \
+    [string match {*move 11, White: 11.Bd3*} $pmLine] $pmLine
+check "and does not describe the piece and its squares" \
+    [expr {[string first "bishop moves from" $pmLine] < 0}] $pmLine
+check "the move's own block names it the same way" \
+    [string match {*played: White's 11.Bd3*} [::facts::forMove $whiteMove]]
+# Black's half-move carries the ellipsis: 11...c5.
+set blackMove [dict create ply 22 side black played c6c5 \
+    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 6 5} \
+    classification good]
+check "a Black move is named 11...c5, with the ellipsis" \
+    [string match {*move 11, Black: 11...c5*} [::facts::phaseMoveLine $blackMove]]
+
+# With no converter the move is still described, and the description is the
+# name: a fact may never print the engine's coordinate notation at a reader.
 rename sc_pos {}
+set noConv [dict create ply 21 side white played c4d3 \
+    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    classification good]
+check "with no converter the fact describes the move" \
+    [string match {*move 11, White: the bishop moves from c4 to d3*} [::facts::phaseMoveLine $noConv]]
+check "and never prints the coordinate token" \
+    [expr {![regexp -- {\m[a-h][1-8][a-h][1-8]\M} [::facts::forMove $noConv]]}]
+# A record that carries the pass's own SAN does not need a converter at all.
+set withSan [dict create ply 21 side white played c4d3 san Bd3 \
+    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    classification good]
+check "the SAN the pass stored is used as it stands" \
+    [string match {*move 11, White: 11.Bd3*} [::facts::phaseMoveLine $withSan]]
+
+catch { rename sc_pos {} }
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
