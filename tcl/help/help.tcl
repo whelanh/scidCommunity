@@ -5872,7 +5872,9 @@ set helpText(Eboards) {<h1>Electronic Chess Boards</h1>
   <li>1. Download the <b>UCI engine</b> version of the driver for your
   board from Graham's site and install it as its instructions say.</li>
   <li>2. Add the driver to the <a Engine Configure>engines list</a>, the
-  way any engine is added.</li>
+  way any engine is added, and set its <b>Directory</b> to the folder the
+  driver is in: the driver keeps its settings there, and some drivers
+  load a library from the same folder.</li>
   <li>3. Open an <a Engine>engine window</a> with the driver and start it.
   The driver tells scidCommunity who wrote it, and from then on that
   window is the board's connection.</li>
@@ -5901,8 +5903,22 @@ set helpText(Eboards) {<h1>Electronic Chess Boards</h1>
   paused or locked window does not take moves from the board.</li>
   <li>Only an engine window that follows the main game drives the
   board, not the engine pane of a PGN viewer.</li>
-  <li>The scidCommunity developers do not have e-boards to test with.
-  Please report what works and what does not at
+  <li>To play a game against an engine on the board, keep the board's
+  engine window open and use <a PlayVsEngine>Play vs. Engine</a> with
+  another engine as the opponent. Play vs. Engine does not preselect a
+  board that is already running as its opponent or coach.</li>
+  <li>If the board's connection drops (a Bluetooth board out of range, for
+  instance), the driver may not report it: the board just stops
+  responding. Stop and start the engine window to reconnect.</li>
+  <li>On Linux, a board on USB needs a udev rule that lets you open it.
+  Models of one make can have different USB product IDs (a Chessnut Air
+  and a Chessnut Pro do), so a rule that matches only the vendor ID
+  covers them all; for Chessnut, for example:<br>
+  <tt>SUBSYSTEM=="usb", ATTRS{idVendor}=="2d80", TAG+="uaccess"</tt><br>
+  <tt>KERNEL=="hidraw*", ATTRS{idVendor}=="2d80", TAG+="uaccess"</tt></li>
+  <li>The scidCommunity developers do not have e-boards to test with;
+  users have tested a Chessnut Evo and a Chessnut Pro (USB and
+  Bluetooth) on Linux. Please report what works and what does not at
   <url https://github.com/whelanh/scidCommunity>https://github.com/whelanh/scidCommunity</url>.</li>
   </ul>
   <p>

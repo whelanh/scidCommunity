@@ -168,6 +168,16 @@ set ::engconn(state_8) {}
 ::enginewin::eboardIdentified 8
 checkEq "a driver is sent the position on the screen again; an engine is not" $::resent 7
 
+check "eboardEngines is lifted" [lift "proc ::enginewin::eboardEngines \{\} \{"]
+puts "\nwhich presets are running as a board"
+namespace eval ::enginecfg {}
+array set ::enginewin::engState {7 run 8 run}
+set ::enginecfg::engConfig_7 [list "Chessnut Pro" /x/NUT_eng-1.0]
+set ::enginecfg::engConfig_8 [list "Stockfish 19" /x/stockfish]
+checkEq "the driver's preset, not the engine's" [::enginewin::eboardEngines] [list "Chessnut Pro"]
+array unset ::enginewin::engState
+unset ::enginecfg::engConfig_7 ::enginecfg::engConfig_8
+
 
 puts "\nthe protocol a preset is spoken to in"
 checkEq "a preset marked UCI: UCI only" [::enginewin::protocolFor 1] uci

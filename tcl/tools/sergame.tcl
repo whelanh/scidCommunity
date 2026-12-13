@@ -131,6 +131,10 @@ namespace eval sergame {
       incr idx
     }
 
+    set selectedUciIdx [::sergame::avoidEboard $uciEngineNames \
+        [expr {[info exists selectedUciIdx] ? $selectedUciIdx : ""}]]
+    if {$selectedUciIdx eq ""} { unset selectedUciIdx }
+
     if {[llength $uciEngineNames] == 0} {
       tk_messageBox -type ok -message "No UCI engine defined" -icon error
       destroy $w
@@ -192,6 +196,7 @@ namespace eval sergame {
       incr ci
       incr idx
     }
+    set selectedCoachIdx [::sergame::avoidEboard $coachNames $selectedCoachIdx]
     if {[llength $coachNames] == 0} {
       # Fallback if no UCI engines
       set coachNames [list "No UCI engine"]
@@ -366,6 +371,23 @@ namespace eval sergame {
     bind $w <Destroy> "::sergame::syncConfigVars"
     bind $w <Configure> "recordWinSize $w"
     wm resizable $w 0 0
+  }
+
+  # The combobox entry to preselect, given the entry remembered from last time
+  # (or "" for none). An e-board driver is a UCI engine, so it is in the lists;
+  # one whose engine window is open is the board the player is playing on, not
+  # the opponent, so the first other engine is preselected instead. It can
+  # still be chosen by hand.
+  proc avoidEboard {names selected} {
+    set boards [::enginewin::eboardEngines]
+    set current [expr {$selected eq "" ? 0 : $selected}]
+    if {[lindex $names $current] ni $boards} { return $selected }
+    set i 0
+    foreach name $names {
+      if {$name ni $boards} { return $i }
+      incr i
+    }
+    return $selected
   }
 
   proc syncConfigVars {} {
