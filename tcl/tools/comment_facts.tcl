@@ -3,11 +3,12 @@
 #
 # Deterministic chess facts for a move comment.
 #
-# The model never analyses: everything it may say about the board comes from
-# here. One call builds the whole block for a move - what the move did, what it
-# attacked, what it left hanging, the piece inventory, the rule state stated
-# positively AND in the negative, and material against the engine's score. The
-# prose layer is then free to write English, and has nothing left to invent.
+# The model reasons freely, and everything its prose may assert about the board
+# comes from here. One call builds the whole block for a move - what the move
+# did, what it attacked, what it left hanging, the piece inventory, the rule
+# state stated positively AND in the negative, and material against the engine's
+# score. The prose layer is then free to write English, and has nothing it may
+# state left to invent.
 #
 # Every line is computed from the FEN and the move. Nothing here searches, and
 # nothing calls an engine. Rule state (castling rights, en passant, the
@@ -1503,6 +1504,14 @@ proc ::facts::_countPhrase {pairs} {
 # the side that came out ahead. The value difference is always reported; the
 # pieces are named only from the counts, because a two-point swing is not
 # necessarily a rook for a knight - it can be two pawns.
+#
+# The pieces both sides lost are cancelled before anything is named: a rook
+# traded for a rook is not a win, and "won a rook and a pawn for a rook and a
+# pawn" is arithmetically right while reading as a gain in the other direction.
+# A trade that cancels to nothing is still a fact ("even material exchange"),
+# so a caller can say the exchange was level instead of saying nothing; a
+# window in which no piece left the board returns "", because nothing was
+# exchanged and there is no material fact to state.
 proc ::facts::materialSwing {fenA fenB} {
     # The value difference comes from total material, which a promotion changes
     # correctly (a pawn becomes a queen); the piece lists below only describe
@@ -1515,7 +1524,6 @@ proc ::facts::materialSwing {fenA fenB} {
     }]} { set ok 0 }
     if {!$ok} { return "" }
     set delta [expr {($ba - $bb) - ($wa - $wb)}]
-    if {$delta == 0} { return "" }
 
     set a "" ; set b ""
     catch { set a [pieceCounts $fenA] }
@@ -1533,6 +1541,31 @@ proc ::facts::materialSwing {fenA fenB} {
     set side [expr {$delta > 0 ? "White" : "Black"}]
     set points [expr {abs($delta)}]
 
+    # Cancel the pieces both sides lost, keeping the board's own order so the
+    # wording reads q/r/b/n/p rather than in the order they happened to cancel.
+    array set LW $lostW
+    array set LB $lostB
+    set netW {} ; set netB {}
+    foreach k {q r b n p} {
+        set cw [expr {[info exists LW($k)] ? $LW($k) : 0}]
+        set cb [expr {[info exists LB($k)] ? $LB($k) : 0}]
+        set common [expr {$cw < $cb ? $cw : $cb}]
+        set cw [expr {$cw - $common}]
+        set cb [expr {$cb - $common}]
+        if {$cw > 0} { lappend netW $k $cw }
+        if {$cb > 0} { lappend netB $k $cb }
+    }
+    if {$delta == 0} {
+        # Pieces left the board and neither side came out ahead: that is a
+        # trade, and it is said. A window where nothing was exchanged has no
+        # material fact at all, and a promotion that happens to balance the
+        # value is not a trade either.
+        if {!$appeared && ([llength $lostW] || [llength $lostB])} {
+            return "even material exchange"
+        }
+        return ""
+    }
+
     # A piece that appeared where a pawn used to be was promoted, not won, so
     # "won X for Y" would name the wrong pieces; the points are still right.
     if {$appeared} {
@@ -1540,8 +1573,8 @@ proc ::facts::materialSwing {fenA fenB} {
         return "$side came out $points $word of material ahead"
     }
 
-    set won  [expr {$delta > 0 ? $lostB : $lostW}]
-    set gave [expr {$delta > 0 ? $lostW : $lostB}]
+    set won  [expr {$delta > 0 ? $netB : $netW}]
+    set gave [expr {$delta > 0 ? $netW : $netB}]
 
     # A rook for a knight is worth exactly two points and is the common shape,
     # but name it only when the counts show that trade.
@@ -1549,6 +1582,10 @@ proc ::facts::materialSwing {fenA fenB} {
         [lindex $won 0] eq "r" && [lindex $gave 0] eq "n" &&
         [lindex $won 1] == 1 && [lindex $gave 1] == 1} {
         return "$side won the exchange (a rook for a knight)"
+    }
+    if {![llength $won] && ![llength $gave]} {
+        set word [expr {$points == 1 ? "point" : "points"}]
+        return "$side came out $points $word of material ahead"
     }
     if {![llength $gave]} { return "$side won [_countPhrase $won]" }
     return "$side won [_countPhrase $won] for [_countPhrase $gave]"

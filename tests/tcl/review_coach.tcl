@@ -219,6 +219,155 @@ checkEq "the turning move is the blunder that started the collapse" \
     [dict get $turn ply] 33
 checkEq "and it is the loser's move" [dict get $turn side] black
 
+# ── the punishment's cost, read where the exchange settles ───────────────────
+#
+# The reported game (2026-12-05): 16.Nb5 axb5 17.Bxb5 Kf8 18.a5 Rxa5 19.Rxa5
+# Qxa5. The old window was the turning ply + 6, which closed one ply before a
+# recapture (White's temporary rook counted as won) or six plies out, where the
+# a-pawn of the NEXT error was charged to this move. The walk stops at the first
+# ply after the turn whose move is neither a capture nor a check - Kf8 here.
+#
+# This fixture has the same shape: the knight goes to b5, the a6 pawn takes it,
+# the bishop takes that pawn back, and the king moves. The pawn that falls at
+# ply 6 belongs to a second error (a2a4), which is what a six-ply window would
+# have charged to the knight move.
+puts "\nthe punishment is measured where the exchange settles"
+
+proc walkedGame {fen moves} {
+    set out {}
+    set cur $fen
+    set ply 0
+    foreach spec $moves {
+        lassign $spec side uci cls before after
+        incr ply
+        set nxt [::chessboard::toFen [::chessboard::makeMove \
+            [::chessboard::fromFen $cur] $uci]]
+        lappend out [dict create ply $ply side $side played $uci classification $cls \
+            fen_before $cur fen_after $nxt \
+            eval_before_white $before eval_after_white $after \
+            eval_before_cp $before eval_after_cp $after \
+            cp_loss [expr {abs($before - $after)}]]
+        set cur $nxt
+    }
+    return $out
+}
+
+# Black: rook a8, king h8, pawns a6 and e6. White: king b1, knight d4, bishop
+# d3, pawns a2 b2 f2 g2 h2.
+set captureGame [walkedGame {r6k/7p/p3p3/8/3N4/3B4/PP3PPP/1K6 w - - 0 1} {
+    {white d4b5 blunder 30 -170}
+    {black a6b5 best -170 -170}
+    {white d3b5 best -170 -170}
+    {black h8g8 best -170 -170}
+    {white a2a4 inaccuracy -170 -210}
+    {black a8a4 best -210 -210}
+    {white b1c1 best -210 -210}
+}]
+checkEq "the exchange settles on the first quiet move after it" \
+    [dict get [::reviewcoach::settledMove $captureGame 1] ply] 4
+set capFacts [::reviewcoach::punishmentFacts [lindex $captureGame 0] $captureGame]
+check "the material is the cost of the knight move" \
+    [expr {[lsearch -exact $capFacts {net material after the punishment: Black won a knight for a pawn}] >= 0}] $capFacts
+# The a4 pawn falls at ply 6, so a six-ply window would say "Black won a knight"
+# - the same verdict, for a pawn nobody had lost yet at the settled position.
+# The point of the pin is that the number comes from the settled ply, so the
+# window is asserted directly: the fact equals the swing into the quiet ply.
+checkEq "and it is the swing into the settled position" \
+    [::facts::materialSwing [dict get [lindex $captureGame 0] fen_before] \
+        [dict get [lindex $captureGame 3] fen_after]] {Black won a knight for a pawn}
+# A material fact is not the outcome on its own: the balance moves with the
+# evals, and both ends are the vocabulary the phase facts already use.
+check "the balance before and after is a fact too" \
+    [expr {[lsearch -exact $capFacts {balance after the punishment: level -> Black somewhat better}] >= 0}] $capFacts
+
+# A positional turning point has no material to name at all, and a block with a
+# move and a reply and no consequence is what the model fills in itself.
+puts "\na quiet punishment gets a balance line"
+
+set quietGame [walkedGame $::startFen {
+    {white e2e4 best 20 20}
+    {black e7e5 best 20 20}
+    {white g1f3 blunder 20 -400}
+    {black b8c6 best -400 -400}
+    {white f1c4 best -400 -400}
+}]
+set quietFacts [::reviewcoach::punishmentFacts [lindex $quietGame 2] $quietGame]
+check "no material line is invented where nothing was taken" \
+    [expr {[string first "net material after the punishment" $quietFacts] < 0}] $quietFacts
+check "and the balance is the consequence instead" \
+    [expr {[lsearch -exact $quietFacts {balance after the punishment: level -> Black clearly better}] >= 0}] $quietFacts
+
+# ── the game's turns ────────────────────────────────────────────────────────
+#
+# The fact the summary is written from used to be "decided by move N, after
+# which the result was no longer in doubt" - the FIRST ply either side reached
+# eight pawns - which is false in a game that swings back. It is a list now:
+# decisive lead, each turn-back, the seal, keyed on the eval.
+puts "\nthe turns of the game"
+
+proc turnGame {evals} {
+    set out {}
+    set ply 0
+    foreach cp $evals {
+        incr ply
+        lappend out [dict create ply $ply side [expr {$ply % 2 ? "white" : "black"}] \
+            classification best \
+            eval_before_cp $cp eval_after_cp $cp eval_before_white $cp eval_after_white $cp]
+    }
+    return $out
+}
+
+# Decided at move 8, level again at move 12, sealed by Black at move 20.
+set swing {}
+for {set ply 1} {$ply <= 14} {incr ply} { lappend swing 0 }
+for {set ply 15} {$ply <= 22} {incr ply} { lappend swing 900 }
+for {set ply 23} {$ply <= 38} {incr ply} { lappend swing 60 }
+for {set ply 39} {$ply <= 44} {incr ply} { lappend swing -900 }
+set swingGame [turnGame $swing]
+set turns [::reviewcoach::turnFacts $swingGame]
+checkEq "a game that swings back is one line, every turn in order" [join $turns] \
+    {the game's turns, in order: a decisive lead for White from move 8; level again on move 12; sealed for Black with a decisive lead from move 20}
+# The same shape on a real board, so the line can be checked where the summary
+# actually builds it: decided at move 3, level again at move 4, sealed by Black
+# at move 5.
+set swingBoard [walkedGame $::startFen {
+    {white e2e4 best 0 0}
+    {black e7e5 best 0 0}
+    {white g1f3 best 0 0}
+    {black b8c6 best 0 0}
+    {white f1c4 best 900 900}
+    {black g8f6 best 900 900}
+    {white b1c3 best 60 60}
+    {black f8c5 best 60 60}
+    {white d2d3 best -900 -900}
+    {black d7d6 best -900 -900}
+}]
+set sumFacts [::reviewcoach::summaryFacts $swingBoard [dict create result 0-1]]
+check "and the summary facts carry it, not a verdict about move 3" \
+    [expr {[string first "the game's turns, in order: a decisive lead for White from move 3; level again on move 4; sealed for Black with a decisive lead from move 5" $sumFacts] >= 0}] $sumFacts
+check "the old first-crossing claim is gone" \
+    [expr {[string first "no longer in doubt" $sumFacts] < 0}] $sumFacts
+
+# A lead that holds is a seal and nothing else.
+set held {}
+for {set ply 1} {$ply <= 20} {incr ply} { lappend held 0 }
+for {set ply 21} {$ply <= 30} {incr ply} { lappend held 900 }
+checkEq "a lead that holds is the seal" [join [::reviewcoach::turnFacts [turnGame $held]]] \
+    {the game's turns, in order: sealed for White with a decisive lead from move 11}
+
+# A sign flip under the threshold is a turn-back to the other side, not level.
+set flipped {}
+for {set ply 1} {$ply <= 14} {incr ply} { lappend flipped 0 }
+for {set ply 15} {$ply <= 20} {incr ply} { lappend flipped 900 }
+for {set ply 21} {$ply <= 30} {incr ply} { lappend flipped -300 }
+checkEq "the sign flipping is a turn-back to the other side" \
+    [join [::reviewcoach::turnFacts [turnGame $flipped]]] \
+    {the game's turns, in order: a decisive lead for White from move 8; Black ahead from move 11}
+
+# A game that never gets eight pawns ahead has no turns to list.
+checkEq "a game that never got away has no turns fact" \
+    [join [::reviewcoach::turnFacts [turnGame {0 20 -40 60 -80 90}]]] {}
+
 # "the only event was ..." reached a scoresheet: the rule that produced it called
 # a change an event, and the model used the word at the reader.
 check "the phase rules do not call a change an event" \
@@ -640,8 +789,18 @@ check "the punishment line reaches the move prompt" \
 puts "\nthe prose markers"
 
 checkEq "the prose markers come off together" \
-    [::reviewcoach::strip "\[Best\] \[%eval +0.20\] \[Phase opening\] figs \[Coach\] words"] \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\] \[Phase opening\] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40. \[Coach\] words"] \
     "\[Best\] \[%eval +0.20\]"
+
+# A phase label is words a reader may write; the figures after it are what only
+# this layer writes. A reader's line that names the label is the reader's, and a
+# strip that deletes it also deletes whatever they said after it.
+checkEq "a reader's line that names a phase label is left alone" \
+    [::reviewcoach::strip "1. e4 e5 \[Opening phase\] my own analysis"] \
+    "1. e4 e5 \[Opening phase\] my own analysis"
+checkEq "and a reader's line under the coach's block survives it" \
+    [::reviewcoach::strip "\[Opening phase\] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40. The centre went.\n\[Middlegame phase\] I still like Black here."] \
+    "\[Middlegame phase\] I still like Black here."
 
 # The header block is the coach's too: turning the coach off has to take it
 # away, and the report's own header must survive.
@@ -1338,10 +1497,10 @@ checkEq "and the English one still is" \
 checkEq "a catalogue entry, when one exists, is what the label uses" \
     [::reviewcoach::phaseLabel middlegame] "Fase de medio juego"
 checkEq "and a block written in the label is stripped, not left beside the new one" \
-    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Middlegame phase\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Middlegame phase\] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40."] \
     "\[Best\] \[%eval +0.20\]"
 checkEq "the label this layer wrote before the reorder is still stripped" \
-    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Phase apertura\] moves 1-2 - accuracy W 80.0% B 70.0%."] \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Phase apertura\] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40."] \
     "\[Best\] \[%eval +0.20\]"
 unset -nocomplain ::language
 
@@ -1391,8 +1550,20 @@ check "a catalogue this session never sourced contributes its three labels" \
         && "Fase de medio juego" in $everyLabel \
         && "Fase de final" in $everyLabel}] $everyLabel
 checkEq "and a block written with one of them is stripped, not stacked" \
-    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Fase de final\] moves 20-30 - accuracy W 70.0% B 60.0%."] \
+    [::reviewcoach::strip "\[Best\] \[%eval +0.20\]\n\n\[Fase de final\] jugadas 20-30 - precisión B 70.0% N 60.0%, ACPL B 30 N 40."] \
     "\[Best\] \[%eval +0.20\]"
+# The figures are the catalogue's own, read from the same file as its label: a
+# Spanish line does not match the English figure words, and the conversions are
+# matched as numbers so a catalogue that opens with them (Korean, Turkish) works
+# the same way.
+checkEq "and the figures come from that catalogue, not the English words" \
+    [::reviewcoach::strip "\[Fase de final\] moves 20-30 - accuracy W 70.0% B 60.0%, ACPL W 30 B 40."] \
+    "\[Fase de final\] moves 20-30 - accuracy W 70.0% B 60.0%, ACPL W 30 B 40."
+# A reader's sentence that names a translated label is not a block: it carries
+# no figures, so it and whatever follows it stay.
+checkEq "a reader's line naming a translated label survives" \
+    [::reviewcoach::strip "1. e4 e5 \[Fase de final\] creo que las negras están mejor"] \
+    "1. e4 e5 \[Fase de final\] creo que las negras están mejor"
 checkEq "a key no catalogue defines is empty, not an error" \
     [::reviewreport::catalogueWord S NoSuchReviewKey] ""
 # The coach's own header labels are stripped the same way, so its file read

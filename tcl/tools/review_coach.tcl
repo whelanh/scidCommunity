@@ -8,12 +8,12 @@
 # whole comes from the deterministic report (review_report.tcl). Nothing here
 # calls a model, a network or the engine, so all of it is testable in tclsh.
 #
-# The prompt texts turn those facts into a request. The model never analyses: a
-# prompt carries the fact block for its subject and asks for prose about that
-# block only, so a reply that names a move, a number or a phase that is not in
-# the block is a failed request, not text to fix up. The shape is a short task,
-# hard rules ("use only FACTS; never name what is not there"), and the FACTS
-# block last. The model is a narrator, not a judge.
+# The prompt texts turn those facts into a request. The model reasons freely over
+# the fact block for its subject - a larger model reasons better - and the block
+# is what its prose may ASSERT: a reply that names a move, a number or a phase
+# the block does not carry is a failed request, not text to fix up. The shape is
+# a short task, hard rules ("use only FACTS; never name what is not there"), and
+# the FACTS block last. The constraint is grounding, not capability.
 #
 # The queue that sends the prompts, and the prose that comes back, are the next
 # slice, not this file.
@@ -220,6 +220,51 @@ proc ::reviewcoach::turningMove {moves} {
     return ""
 }
 
+# The first ply after the turning move at which the move is neither a capture
+# nor a check: the exchange it started has settled there. A recapture is a
+# capture and a delaying check is a check, so this test alone walks an exchange
+# to its end - a lookahead at the ply before or after skips the real end,
+# because the last ply of an exchange IS a capture, and the next one is the
+# first move of the next sequence.
+#
+# One residual case is guarded: a quiet move between a capture and its
+# recapture (a zwischenzug) would stop the walk while the recapture is still
+# coming. When the candidate stop ply is quiet and the ply after it takes back
+# on the square the last capture happened on, the walk continues.
+#
+# Bounded at twelve plies, and the last ply walked is the fallback: a
+# punishment that is capture or check all the way through still gets the
+# furthest position the game has.
+proc ::reviewcoach::settledMove {moves tply} {
+    set last ""
+    set lastCap ""
+    set limit [expr {$tply + 12}]
+    for {set ply [expr {$tply + 1}]} {$ply <= $limit} {incr ply} {
+        set m [moveAt $moves $ply]
+        if {$m eq ""} { break }
+        set last $m
+        set d ""
+        catch { set d [::facts::describeMove [dict get $m fen_before] [dict get $m played]] }
+        if {$d eq ""} { break }
+        set cap [dict get $d capture]
+        if {$cap ne ""} { set lastCap [dict get $d capture_sq] }
+        if {$cap ne "" || [dict get $d check]} { continue }
+        # A quiet ply: the exchange has settled, unless the recapture is still
+        # to come from behind the quiet move.
+        set nxt [moveAt $moves [expr {$ply + 1}]]
+        if {$lastCap ne "" && $nxt ne ""} {
+            set nd ""
+            catch { set nd [::facts::describeMove [dict get $nxt fen_before] [dict get $nxt played]] }
+            if {$nd ne "" && [dict get $nd capture] ne ""
+                && [dict get $nd capture_sq] eq $lastCap} {
+                continue
+            }
+        }
+        return $m
+    }
+    return $last
+}
+
 # What actually punished a move: the reply, whether it attacked the piece that
 # moved, the fork that followed, the net material and the forced answer.
 proc ::reviewcoach::punishmentFacts {turn moves} {
@@ -290,11 +335,34 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
             catch { set fl [::facts::forkLine [dict get $pm fen_before] [dict get $pm played]] }
             if {$fl ne ""} { lappend out $fl ; break }
         }
-        set later [moveAt $moves [expr {$tply + 6}]] 
-        if {$later ne ""} {
-            set swing ""
-            catch { set swing [::facts::materialSwing [dict get $turn fen_before] [dict get $later fen_after]] }
-            if {$swing ne ""} { lappend out "net material after the punishment: $swing" }
+        # The cost of the punishment, read where the exchange settles - not at a
+        # fixed distance from it. A six-ply window closed in the middle of the
+        # exchange it was measuring: one ply before the recapture, White's
+        # temporary rook counted as won, and six plies out another error's pawn
+        # was charged to this move.
+        set settled [settledMove $moves $tply]
+        set swing ""
+        if {$settled ne ""} {
+            catch { set swing [::facts::materialSwing [dict get $turn fen_before] [dict get $settled fen_after]] }
+        }
+        if {$swing ne ""} { lappend out "net material after the punishment: $swing" }
+        # A quiet punishment has no material to name, and the prompt forbids
+        # stating the mechanism while it demands the outcome - so a block with a
+        # move and a reply and no consequence is an invitation to invent one.
+        # Material and balance are separate facts from the same position pair:
+        # material counts pieces, this reads the two evals.
+        set b0 ""
+        set b1 ""
+        if {[dict exists $turn eval_before_white] && [dict get $turn eval_before_white] ne ""} {
+            set b0 [dict get $turn eval_before_white]
+        }
+        set afterEnd $turn
+        if {$settled ne ""} { set afterEnd $settled }
+        if {[dict exists $afterEnd eval_after_white] && [dict get $afterEnd eval_after_white] ne ""} {
+            set b1 [dict get $afterEnd eval_after_white]
+        }
+        if {$b0 ne "" && $b1 ne ""} {
+            lappend out "balance after the punishment: [balanceWord $b0] -> [balanceWord $b1]"
         }
         set answer [moveAt $moves [expr {$tply + 2}]]
         if {$answer ne ""} {
@@ -346,6 +414,68 @@ proc ::reviewcoach::_errorLine {moves m} {
     return $line
 }
 
+# The turns of a game, in order, keyed on the evaluation - not on material,
+# which on its own proves nothing: a big material swing that leaves the score
+# where it was is not a turn. A decisive lead is |cp| >= 800 (the win
+# percentage follows the eval, so the two agree); a turn-back is the eval
+# returning to level (|cp| < 100) or the sign flipping, and it names the ply
+# where the eval returns, not the move that caused it - attribution is the
+# review's error list, not this fact.
+#
+# One fact line carries every turn, with no cap on how many: a turn list is
+# data, and the prose that reads it is the model's. The fact this replaces took
+# the FIRST ply either side reached eight pawns and said the result was "no
+# longer in doubt" after it - false in a game that swings back.
+proc ::reviewcoach::turnFacts {moves} {
+    set events {}
+    set lead "" ;# the side whose decisive lead we are inside, "" for none
+    foreach m $moves {
+        if {[dict exists $m unsearched]} continue
+        if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
+        set cp [dict get $m eval_after_cp]
+        set move [expr {([dict get $m ply] + 1) / 2}]
+        set side [expr {$cp > 0 ? "White" : "Black"}]
+        if {abs($cp) >= 800} {
+            # A flip straight past the threshold is one turn, not a turn-back
+            # followed by a lead on the same ply: the lead's own move number is
+            # where the other side took over.
+            if {$lead ne $side} { lappend events [list lead $move $side] }
+            set lead $side
+            continue
+        }
+        if {$lead eq ""} continue
+        if {abs($cp) < 100} {
+            lappend events [list turn $move level]
+            set lead ""
+        } elseif {$side ne $lead} {
+            lappend events [list turn $move $side]
+            set lead ""
+        }
+    }
+    if {![llength $events]} { return {} }
+    # The last lead is the seal only when nothing came after it: it held to the
+    # end. A lead the game later left is just a lead.
+    set n [llength $events]
+    set seal -1
+    if {[lindex $events end 0] eq "lead"} { set seal [expr {$n - 1}] }
+    set parts {}
+    for {set k 0} {$k < $n} {incr k} {
+        lassign [lindex $events $k] kind move who
+        if {$kind eq "lead"} {
+            if {$k == $seal} {
+                lappend parts "sealed for $who with a decisive lead from move $move"
+            } else {
+                lappend parts "a decisive lead for $who from move $move"
+            }
+        } elseif {$who eq "level"} {
+            lappend parts "level again on move $move"
+        } else {
+            lappend parts "$who ahead from move $move"
+        }
+    }
+    return [list "the game's turns, in order: [join $parts {; }]"]
+}
+
 # Everything a move prompt may say about one move.
 proc ::reviewcoach::moveFacts {m} {
     set lines {}
@@ -392,15 +522,7 @@ proc ::reviewcoach::summaryFacts {moves game} {
     catch { set tree [dict get $game database] }
     if {$tree ne ""} { lappend lines "database: $tree" }
 
-    set decided ""
-    foreach m $moves {
-        if {[dict exists $m unsearched]} continue
-        if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
-        if {abs([dict get $m eval_after_cp]) >= 800} { set decided [dict get $m ply] ; break }
-    }
-    if {$decided ne ""} {
-        lappend lines "the game was decided by move [expr {($decided + 1) / 2}], after which the result was no longer in doubt"
-    }
+    foreach l [turnFacts $moves] { lappend lines $l }
 
     set bad {}
     set whiteCostly {}
@@ -1110,6 +1232,102 @@ proc ::reviewcoach::factsDocument {moves game} {
     return [join $out "\n"]
 }
 
+# A `format` string of the phase figures as a regular expression: everything is
+# escaped and the conversions become number patterns, so a catalogue whose
+# figures open with the numbers (Korean, Turkish: "%d-%d 이동 - ...") matches
+# the same way as one that opens with a word. `%%` is the literal percent sign.
+proc ::reviewcoach::figuresPattern {figures} {
+    set out ""
+    set i 0
+    set n [string length $figures]
+    while {$i < $n} {
+        set rest [string range $figures $i end]
+        if {[regexp {^%(%|\.?[0-9]*[df])} $rest conv]} {
+            if {$conv eq "%%"} {
+                append out "%"
+            } elseif {[string index $conv end] eq "f"} {
+                append out {[\d.]+}
+            } else {
+                append out {\d+}
+            }
+            incr i [string length $conv]
+            continue
+        }
+        append out [escape [string index $figures $i]]
+        incr i
+    }
+    return $out
+}
+
+# The label a phase block opens with and the figures that follow it, one pair
+# per catalogue. The figures are what tells this layer's line from a reader's
+# sentence that happens to name a phase: the label alone is words a reader may
+# write ("[Opening phase] my own analysis"), and the whole figures string is
+# what only this layer writes.
+proc ::reviewcoach::phaseFigurePairs {} {
+    set pairs {}
+    set seen {}
+    set english {moves %d-%d - accuracy W %.1f%% B %.1f%%, ACPL W %d B %d.}
+    # The English labels and figures this layer has always written: a game
+    # reviewed in English keeps being strippable after the window switches
+    # language.
+    foreach phase {Opening Middlegame Endgame} {
+        lappend pairs [list "$phase phase" $english]
+        lappend seen "$phase phase|$english"
+    }
+    # The window's own language, as the words this layer writes now - with no
+    # language file read (a tclsh harness has none).
+    set figures [phrase ReviewCoachPhase $english]
+    foreach phase {Opening Middlegame Endgame} {
+        set label [phaseLabel [string tolower $phase]]
+        set key "$label|$figures"
+        if {$label eq "" || $figures eq "" || [lsearch -exact $seen $key] >= 0} { continue }
+        lappend seen $key
+        lappend pairs [list $label $figures]
+    }
+    # A catalogue this session never sourced is read for its pair too: a game
+    # reviewed before the language changed is replaced, not stacked.
+    if {[info exists ::languages]} {
+        foreach lang $::languages {
+            set figures [::reviewreport::catalogueWord $lang ReviewCoachPhase]
+            if {$figures eq ""} { continue }
+            foreach phase {Opening Middlegame Endgame} {
+                set label [::reviewreport::catalogueWord $lang ReviewCoach${phase}Phase]
+                if {$label eq ""} { continue }
+                set key "$label|$figures"
+                if {[lsearch -exact $seen $key] >= 0} { continue }
+                lappend seen $key
+                lappend pairs [list $label $figures]
+            }
+        }
+    }
+    return $pairs
+}
+
+# The pattern a phase block is removed by: a label, then the figures that
+# catalogue writes, then the rest of the line. A line that carries the label
+# without the figures is the reader's, and is left alone.
+proc ::reviewcoach::phaseStripPattern {} {
+    set alts {}
+    set figs {}
+    foreach pair [phaseFigurePairs] {
+        lassign $pair label figures
+        set fp [figuresPattern $figures]
+        if {$fp eq ""} { continue }
+        lappend alts [format {\[%s\]\s+%s} [escape $label] $fp]
+        if {[lsearch -exact $figs $fp] < 0} { lappend figs $fp }
+    }
+    # The blocks this layer wrote before the label reorder began with the
+    # English "Phase" and a translated noun; their figures are one of the
+    # catalogue strings above. Without an alternative here a re-review would
+    # leave the old line beside the new one.
+    if {[llength $figs]} {
+        lappend alts [format {\[Phase [^\]]*\]\s+(?:%s)} [join $figs |]]
+    }
+    if {![llength $alts]} { return "" }
+    return [format {(?:%s)[^\n]*} [join $alts |]]
+}
+
 # Remove the prose this layer wrote, keeping the review's own label, eval and
 # marks. A phase block or a coach note is marked AND is one line: the block ends
 # at the end of its line, so a note the user wrote below it is not taken with it.
@@ -1117,14 +1335,14 @@ proc ::reviewcoach::factsDocument {moves game} {
 # everything the reader had added underneath.)
 proc ::reviewcoach::strip {comment} {
     # The line may carry the coach's colour span; stripLine takes the wrapper
-    # with it. The label is the reader's words, not a fixed tag, so every
-    # language's label is matched; the blocks this layer wrote before the
-    # words were put in the reader's order began with the English "Phase" and
-    # are matched too, or a re-review would leave the old one beside the new.
-    set alts {}
-    foreach word [phaseLabels] { lappend alts [escape $word] }
-    set pattern [format {\[(?:%s|Phase [^\]]*)\][^\n]*} [join $alts |]]
-    set comment [::commentcolors::stripLine $comment $pattern]
+    # with it. A phase line is recognised by its label AND by the figures that
+    # follow it: the label is words a reader may write, and a comment that says
+    # "1. e4 e5 [Opening phase] my own analysis" is the reader's sentence, not
+    # a block to delete.
+    set pattern [phaseStripPattern]
+    if {$pattern ne ""} {
+        set comment [::commentcolors::stripLine $comment $pattern]
+    }
     set comment [::commentcolors::stripLine $comment {\[Coach\][^\n]*}]
     # The removed line leaves its separator behind; a block at the end leaves one
     # trailing blank. Neither is prose, so neither is kept.

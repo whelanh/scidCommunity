@@ -348,6 +348,21 @@ checkEq "two pawns are not the exchange" \
 checkEq "a promotion is points, not a trade" \
     [::facts::materialSwing {4k3/1P6/8/8/8/8/8/4K3 w - - 0 1} {1Q2k3/8/8/8/8/8/8/4K3 w - - 0 1}] \
     {White came out 8 points of material ahead}
+# The pieces both sides lost are cancelled before anything is named: a pawn
+# each is not a win, and "a rook and a pawn for a rook and a pawn" reads as a
+# gain in the other direction even though the arithmetic is right.
+checkEq "equal pawn losses cancel before the wording" \
+    [::facts::materialSwing {4k3/8/p7/8/3N4/8/1P6/4K3 w - - 0 1} \
+                            {4k3/8/8/8/8/8/8/4K3 w - - 0 1}] \
+    {Black won a knight}
+checkEq "a trade that cancels to nothing is still a fact" \
+    [::facts::materialSwing {r3k3/8/8/8/8/8/8/R3K3 w - - 0 1} \
+                            {4k3/8/8/8/8/8/8/4K3 w - - 0 1}] \
+    {even material exchange}
+checkEq "but a window where nothing was exchanged names nothing" \
+    [::facts::materialSwing {4k3/8/8/8/8/8/8/4K3 w - - 0 1} \
+                            {4k3/8/8/8/8/8/8/4K3 w - - 0 1}] \
+    {}
 
 # A king on g1 is not proof of castling: the note may not claim it.
 set castledNote [::facts::materialEvalNote [dict create \
