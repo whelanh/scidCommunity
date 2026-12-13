@@ -16,9 +16,21 @@
 # is a win of 100%, and losing one is the largest drop there is.
 #
 # The thresholds follow Patzer's classifier (classifier.ts, MIT, (c) Arsen
-# Apostolov and contributors): a win-percentage drop is the primary test and the
-# centipawn loss only guards the two best labels, because a drop of two points
-# in a drawn position and in a won one mean very different things.
+# Apostolov and contributors), with one correction to its shape: the ladder is
+# the WORSE of two bands. The win-percentage band is Patzer's - what the move did
+# to the chance of winning the game - and it is the band that knows a drop of two
+# points means different things in a drawn position and in a won one. The
+# centipawn band is the same ladder read off the score itself, and it exists
+# because the win curve saturates: past about four points, 99 centipawns move it
+# under four points, so a decided position can lose a piece and still fall inside
+# the "good" window. Reading only the first band let the position's score buy a
+# better word for the move.
+#
+# Both bands are loss functions and neither is ever negative, so a move that
+# improves the position cannot be demoted by the pair - and a level position is
+# decided by the win-percentage band exactly as before, because that band is the
+# stricter one there. Where the centipawn band is the stricter one it is the one
+# that is right: half a pawn is half a pawn, in any position.
 #   Permission is hereby granted, free of charge, to any person obtaining a copy
 #   of this software and associated documentation files (the "Software"), to deal
 #   in the Software without restriction, including without limitation the rights
@@ -76,6 +88,21 @@ namespace eval ::movelabels {
     # A best move beats the second-best by this much: the only move that keeps
     # the game.
     variable GREAT_GAP 200
+    # A position that is already won: +1.50, which reads 63.5 on
+    # ::accuracy::winPercent. It is the boundary between praise and no praise -
+    # `great` and `brilliant` are withdrawn from here up - and it is the same
+    # number the miss rule has always used for "had the game". Stated in
+    # centipawns so the test is an exact integer comparison and no score sits on
+    # the curve's rounding edge.
+    variable WINNING_CP 150
+    # Net material handed over, in centipawns: a piece for a pawn is the floor of
+    # a mistake, a rook or more of it a blunder. Board values, not scores.
+    variable HANDED_MISTAKE 200
+    variable HANDED_BLUNDER 500
+    # The engine's veto on a material claim: under this much evaluated loss the
+    # compensation is real and the engine has already priced it, so the board
+    # figure must not overrule it.
+    variable SOUND_LOSS 50
 }
 
 # Mate distance to centipawns. 0 is UCI's `mate 0`, the side to move already
@@ -141,17 +168,59 @@ proc ::movelabels::winDrop {before after} {
 # The label for one move. `before` and `after` are the evaluations of the
 # position before the move and of the position after it, both from the mover's
 # point of view; `isBest` marks the move the engine preferred.
+#
+# Two bands, worst-of. The win-percentage band is Patzer's ladder; the centipawn
+# band is the same ladder on the score. Both are losses, so neither can reward a
+# move, and the label is the worse of the two words - a level position is still
+# decided by the win-percentage band, because that band is the stricter one
+# there.
 proc ::movelabels::label {before after {isBest 0}} {
     if {$isBest} { return best }
-    set drop [winDrop $before $after]
     set loss [cpLoss $before $after]
-    # The two best labels need both tests: a drop of under two points in a
-    # position where the move still throws away half a pawn is not "excellent".
-    if {$drop < 2 && $loss < 50} { return excellent }
-    if {$drop < 5 && $loss < 100} { return good }
-    if {$drop < 10} { return inaccuracy }
-    if {$drop < 20} { return mistake }
-    return blunder
+    set drop [winDrop $before $after]
+    if {$loss < 25} { set byCp excellent } \
+    elseif {$loss < 50} { set byCp good } \
+    elseif {$loss < 200} { set byCp inaccuracy } \
+    elseif {$loss < 300} { set byCp mistake } \
+    else { set byCp blunder }
+    if {$drop < 2} { set byWin excellent } \
+    elseif {$drop < 5} { set byWin good } \
+    elseif {$drop < 10} { set byWin inaccuracy } \
+    elseif {$drop < 20} { set byWin mistake } \
+    else { set byWin blunder }
+    if {[severity $byCp] >= [severity $byWin]} { return $byCp }
+    return $byWin
+}
+
+# How bad a label is, so "at least a mistake" has a meaning: the six ladder words
+# in order. A refinement word (forced, book, brilliant, great, miss) is a
+# different claim rather than a rank, so it answers -1 and no rule reads it as
+# one of these.
+proc ::movelabels::severity {label} {
+    return [lsearch -exact {best excellent good inaccuracy mistake blunder} $label]
+}
+
+# Whether the mover is already winning the game: WINNING_CP, +1.50, which reads
+# 63.5 on the win-percentage curve. A mate score is a win of 100% and answers here
+# too; a rule that wants to exempt a mate asks mateInvolved as well.
+proc ::movelabels::isWinning {cp} {
+    variable WINNING_CP
+    return [expr {$cp >= $WINNING_CP}]
+}
+
+# A mate is a mate: a line that reaches one from the mover's side is exempt from
+# the praise reject, in either score of the pair.
+proc ::movelabels::mateInvolved {before after} {
+    return [expr {([isMate $before] && $before > 0) || ([isMate $after] && $after > 0)}]
+}
+
+# Whether praise is withdrawn from this move. It is when the mover was already
+# winning before it: `great` and `brilliant` are claims about a move that saved or
+# decided something, and at +1.50 most moves win the game anyway. A forced mate
+# is still the only move that mates, so a line that reaches one is exempt.
+proc ::movelabels::praiseClosed {before after} {
+    if {[mateInvolved $before $after]} { return 0 }
+    return [isWinning $before]
 }
 
 # The words a reader sees. The labels above are identifiers - what a PGN, a
@@ -240,6 +309,79 @@ proc ::movelabels::balanceOf {fen side} {
     return [expr {$b - $w}]
 }
 
+# A position's identity for the repetition test: the board, the side to move, the
+# castling rights and the en-passant square. The move counters are left out - two
+# positions reached by different roads are the same position.
+proc ::movelabels::keyOf {pos} {
+    return [join [lrange [split [::chessboard::toFen $pos]] 0 3] " "]
+}
+
+# Is a capture available to the side to move? A capture is a legal move landing on
+# an occupied square, or an en passant capture, which lands on the empty square
+# beside the pawn it takes.
+proc ::movelabels::captureAvailable {pos} {
+    set board [dict get $pos board]
+    set ep [dict get $pos ep]
+    foreach m [::chessboard::legalMoves $pos] {
+        set to [::chessboard::sqIndex [string range $m 2 3]]
+        if {[lindex $board $to] ne ""} { return 1 }
+        if {$to == $ep \
+            && [string tolower [lindex $board [::chessboard::sqIndex [string range $m 0 1]]]] eq "p"} {
+            return 1
+        }
+    }
+    return 0
+}
+
+# The exchanges are over: nobody stands in check and there is nothing left to
+# take. A check counts as unsettled because the answer to it is forced, and a
+# forced answer is exactly where the next capture hides.
+proc ::movelabels::isQuiet {pos} {
+    if {[::chessboard::inCheck $pos [dict get $pos side]]} { return 0 }
+    return [expr {![captureAvailable $pos]}]
+}
+
+# Net material the mover handed over, in centipawns, once the exchanges are over.
+# "" means no claim: nothing here can show where they settle, and a claim without
+# evidence is not made.
+#
+# The measure is the board, not the score. From the position before the move,
+# walk the engine's line from the position after it while that position is not
+# quiet, and compare the material balance at the first quiet position with the
+# balance before the move. That is what makes an even exchange of any length
+# settle at zero, and a piece left en prise count for exactly what the opponent
+# takes.
+#
+# The line is the bound, not a ply budget: the walk ends at the end of the PV, at
+# a repeated position, or at a move the board refuses. Each of those ends leaves
+# the exchanges unfinished, so it answers "" and the label stands on the scores.
+proc ::movelabels::materialHanded {fenBefore fenAfter side pv} {
+    if {$fenBefore eq "" || $fenAfter eq ""} { return "" }
+    set out ""
+    if {[catch {
+        set pos [::chessboard::fromFen $fenAfter]
+        set seen {}
+        set i 0
+        set settled 0
+        while {1} {
+            lappend seen [keyOf $pos]
+            if {[isQuiet $pos]} { set settled 1 ; break }
+            if {$i >= [llength $pv]} { break }
+            set m [lindex $pv $i]
+            if {[lsearch -exact [::chessboard::legalMoves $pos] $m] < 0} { break }
+            set pos [::chessboard::makeMove $pos $m]
+            incr i
+            # A position that comes back has not settled: the line loops, and the
+            # material it shows is whatever the loop contains - not a result.
+            if {[lsearch -exact $seen [keyOf $pos]] >= 0} { break }
+        }
+        if {$settled} {
+            set out [expr {100 * ([balanceOf $fenBefore $side] - [balanceOf [::chessboard::toFen $pos] $side])}]
+        }
+    }]} { set out "" }
+    return $out
+}
+
 # Does the engine's line simply trade back, restoring the material balance
 # within a pawn? A sacrifice that is recaptured at once is a trade, not a
 # brilliant move, however wide the engine's gap.
@@ -296,6 +438,9 @@ proc ::movelabels::isTrivialRecapture {side fenBefore pv fenAfterPlayed} {
 proc ::movelabels::refine {label ctx} {
     variable BOOK_PLIES
     variable GREAT_GAP
+    variable SOUND_LOSS
+    variable HANDED_MISTAKE
+    variable HANDED_BLUNDER
     array set A {
         is_best 0 cp_before 0 cp_after 0 cp_loss 0 win_drop 0.0 ply 1
         legal_moves 20 in_book "" candidates {} played ""
@@ -314,7 +459,11 @@ proc ::movelabels::refine {label ctx} {
 
     # A sound sacrifice that keeps the game: the piece given up comes back, so
     # the move is brilliant rather than a blunder the engine happens to like.
-    if {$A(is_best) && !$inBook && $A(cp_before) <= 500 && $A(cp_after) >= -50 && $A(cp_loss) <= 20} {
+    # Nothing is brilliant in a position that was already won: the piece is not
+    # being given up for the win, it is being given up while winning. A line that
+    # reaches a mate is the exception.
+    if {$A(is_best) && !$inBook && ![praiseClosed $A(cp_before) $A(cp_after)] \
+        && $A(cp_before) <= 500 && $A(cp_after) >= -50 && $A(cp_loss) <= 20} {
         set sacrificed 0
         if {$A(fen_before) ne "" && $A(fen_after) ne ""} {
             # the mover is the side that was to move in fen_before
@@ -336,8 +485,10 @@ proc ::movelabels::refine {label ctx} {
         # The only move that keeps the game: a wide gap between the best and
         # the second-best line. Not when the mover is already lost - then the
         # "only move" is a forced retreat - and not when it simply takes what
-        # the opponent left hanging.
-        if {$A(is_best) && [llength $A(candidates)] >= 2} {
+        # the opponent left hanging, or when the position was already won and
+        # the gap is between two moves that both win.
+        if {$A(is_best) && [llength $A(candidates)] >= 2 \
+            && ![praiseClosed $A(cp_before) $A(cp_after)]} {
             set top [lindex $A(candidates) 0]
             set second [lindex $A(candidates) 1]
             # The free-capture exclusion is evidence, and a missing board is not
@@ -370,6 +521,31 @@ proc ::movelabels::refine {label ctx} {
     if {[lsearch -exact {inaccuracy mistake blunder} $label] >= 0} {
         if {$A(cp_before) >= 150 && $A(cp_after) < 50} { return miss }
         if {[isMate $A(cp_before)] && $A(cp_before) > 0 && ![isMate $A(cp_after)]} { return miss }
+    }
+
+    # Material handed over: the third measure, and the only one that reads the
+    # board. In a decided position the score pair systematically understates what
+    # a move cost - the win curve has flattened, so a piece for a pawn moves it a
+    # point or two - and the ladder above cannot see it at all. So the board
+    # settles it, in the one region where the scores cannot: |cp_before| >= 500,
+    # where the position is decided. A level or moderately imbalanced position is
+    # left to the engine's own price, which is authoritative there.
+    #
+    # Both ends count: a piece given away from a won position is a piece given
+    # away. The engine keeps the veto - a loss under SOUND_LOSS is compensation it
+    # has already priced, so a sacrifice it approves of is not an error - and a
+    # walk that cannot show where the exchanges settle claims nothing.
+    if {!$A(is_best) && !$inBook && $A(cp_loss) >= $SOUND_LOSS \
+        && abs($A(cp_before)) >= 500} {
+        set base [severity $label]
+        if {$base >= 1} {
+            set side [lindex [split $A(fen_before)] 1]
+            set handed [materialHanded $A(fen_before) $A(fen_after) $side $A(pv_after_played)]
+            if {$handed ne "" && $handed >= $HANDED_MISTAKE} {
+                if {$handed >= $HANDED_BLUNDER} { set floor blunder } else { set floor mistake }
+                if {[severity $floor] > $base} { return $floor }
+            }
+        }
     }
 
     # The two scales disagree near the ends of the curve, so a board loss that

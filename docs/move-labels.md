@@ -12,30 +12,45 @@ evaluations.
 ::movelabels::text    blunder          -> the translated word
 ```
 
-## Why win percentage, not centipawns
+## Two bands, and the worse one
 
 Losing two pawns in a level position and losing two pawns in an already won one
 are different mistakes, and the same centipawn loss means different things at
-different points on the curve. The ladder is therefore measured on the
-win-percentage curve, and that curve is the one the rest of the tree already
-uses: `::accuracy::winPercent` in `tcl/tools/accuracy.tcl`. The module loads
-that file when it is not loaded yet (the engine window otherwise sources it on
-first use) rather than keeping a second copy of the formula, so a label and the
-accuracy number displayed beside it cannot disagree about the same move.
+different points on the curve. So the ladder is measured on the win-percentage
+curve, and that curve is the one the rest of the tree already uses:
+`::accuracy::winPercent` in `tcl/tools/accuracy.tcl`. The module loads that file
+when it is not loaded yet (the engine window otherwise sources it on first use)
+rather than keeping a second copy of the formula, so a label and the accuracy
+number displayed beside it cannot disagree about the same move.
 
-The thresholds, from Patzer's classifier (MIT):
+The curve alone is not enough, though, because it saturates. Past about four
+points, 99 centipawns move it under four points: a decided position can lose a
+piece and still fall inside the "good" window. So the ladder is the **worse** of
+two bands — the win-percentage band above, and the same ladder read off the
+centipawns — and the position's score can no longer buy a better word for the
+move.
 
-| Label | Rule |
-| --- | --- |
-| best | the move the engine chose |
-| excellent | win% drop < 2 **and** centipawn loss < 50 |
-| good | win% drop < 5 **and** centipawn loss < 100 |
-| inaccuracy | win% drop < 10 |
-| mistake | win% drop < 20 |
-| blunder | anything larger |
+| Label | Win-percentage band | Centipawn band |
+| --- | --- | --- |
+| best | the move the engine chose — short-circuits both bands | |
+| excellent | drop < 2 | loss < 25 |
+| good | drop < 5 | loss < 50 |
+| inaccuracy | drop < 10 | loss < 200 |
+| mistake | drop < 20 | loss < 300 |
+| blunder | anything larger | anything larger |
 
-The centipawn guard on the two best labels is what stops a half-pawn loss in a
-won position from being called excellent.
+Both bands are loss functions and neither is ever negative, so a move that
+improves the position cannot be demoted by the pair. A level position is decided
+by the win-percentage band exactly as before, because that band is the stricter
+one there; the centipawn band is the stricter one where a half pawn in a won
+position is a half pawn (a 60 centipawn loss used to ride in as `good` on a
+0.3-point drop), and there it is the one that is right.
+
+```
+::movelabels::label   -489 -588   -> inaccuracy   (99cp lost, the curve moves 3.89)
+::movelabels::label    500  440   -> inaccuracy   (60cp lost, the curve moves 2.83)
+::movelabels::label      0  -49   -> good         (both bands agree)
+```
 
 ## Refinements
 
@@ -46,16 +61,57 @@ actually learns from:
 | Label | Rule |
 | --- | --- |
 | forced | only one legal move — not a choice, whatever it costs |
-| book | inside the opening (`ply <= 12` by default, `in_book` overrides) and not a mistake. The resolved status gates every later rule too — brilliant, great and the blunder upgrade all use it, so an early novelty marked `in_book 0` is judged on its merits |
-| brilliant | the engine's move, out of book, keeps the game (`cp_before <= 500`, `cp_after >= -50`, `cp_loss <= 20`), gives up two points or more that the line does not simply trade back |
-| great | the best move beats the second-best by 200cp or more and the position is still playable — or a rescue from `-150` to `-50`; never for taking a piece the opponent left hanging. Both routes need `fen_before` **and** `played`: the exclusion is evidence, and a missing board cannot be read as "not a free capture", so it blocks the claim rather than passing it |
+| book | inside the opening (`ply <= 12` by default, `in_book` overrides) and not a mistake. The resolved status gates every later rule too — brilliant, great, the material rule and the blunder upgrade all use it, so an early novelty marked `in_book 0` is judged on its merits |
+| brilliant | the engine's move, out of book, keeps the game (`cp_before <= 500`, `cp_after >= -50`, `cp_loss <= 20`), gives up two points or more that the line does not simply trade back. Nothing is brilliant in a position that was already won (`cp_before >= 150`), unless the line reaches a mate |
+| great | the best move beats the second-best by 200cp or more and the position is still playable — or a rescue from `-150` to `-50`; never for taking a piece the opponent left hanging, and never in a position that was already won (`cp_before >= 150`) unless the line reaches a mate. Both routes need `fen_before` **and** `played`: the exclusion is evidence, and a missing board cannot be read as "not a free capture", so it blocks the claim rather than passing it |
 | miss | already an inaccuracy, mistake or blunder, and it gave up a win: `cp_before >= 150` and `cp_after < 50`, or a mate was there and is gone |
+
+`great` and `brilliant` are withdrawn once the mover is already winning — +1.50 on
+the win-percentage curve, `::movelabels::WINNING_CP`. A move that is the only one
+that keeps a won game is not the only one that wins it, and a piece given back in
+a won position was never given up for the win. A mate is a mate, so a line that
+reaches one is exempt.
+
+### Material handed over
 
 A board loss of 300cp or more with a win-chance drop of 12 or more is a blunder
 even when the curve rounds under the line: near the ends of the curve the two
 scales disagree, and the board loss is the fact that does not move. **Precedence:**
 a move that gave up a win is decided first and reported as `miss` — +3.00 to 0.00
 is a missed win, not a blunder — so the blunder upgrade only sees what is left.
+
+The upgrade is a score difference, so in a decided position it cannot see
+material at all: the curve has flattened, and 300 centipawns of a 900-point lead
+is a small drop. So there is a third measure, and it reads the board:
+
+| Handed over | Floor |
+| --- | --- |
+| 200 centipawns of net material (a piece for a pawn) | mistake |
+| 500 centipawns (a rook or more) | blunder |
+
+Three conditions keep it honest, and each one fails closed:
+
+- **The saturated region only**: `abs(cp_before) >= 500`. A level or moderately
+  imbalanced position is left to the engine's own price, which is authoritative
+  there — a piece given for a pawn with a steady evaluation is not an error.
+- **The engine's veto**: no claim when the evaluated loss is under 50 centipawns
+  (`SOUND_LOSS`). The compensation is real and the engine has already priced it,
+  so a sacrifice it approves of stays `good`.
+- **A shown settlement**: `::movelabels::materialHanded` walks the engine's line
+  from the position the move reached, and compares the material balance with the
+  position before the move. The walk continues while the position is not quiet —
+  a capture is available, or a check is standing — and stops at the first quiet
+  position. It has no ply budget: the line is the bound, and an arbitrary depth is
+  the defect an earlier punishment walk had. If the line ends before quiet, is
+  too short to show the settlement, loops back to a position it has already
+  visited, or contains a move the board refuses, the answer is "no claim" and the
+  ladder label stands.
+
+That is what makes an even exchange of any length settle at zero (a trade is not
+a loss) and a piece left en prise count for exactly what the opponent takes. The
+figure is the settled material, in centipawns, positive when the mover gave it
+away — the same measurement ranks key moments, so there is one walker and one
+scale, not two.
 
 `::movelabels::refine {label ctx}` takes the base label and a dict:
 
@@ -105,6 +161,9 @@ there is.
 | `captureVictim {pos uci}` | the piece a move takes, en passant included |
 | `isFreeCapture {fen uci}` | takes a piece standing there for free |
 | `isTrivialRecapture {side fen pv fenAfter}` | the line simply trades back |
+| `materialHanded {fenBefore fenAfter side pv}` | net material handed over once the exchanges settle, in centipawns; `""` when the line cannot show it |
+| `isWinning {cp}`, `praiseClosed {before after}` | already winning (+1.50), and whether praise is withdrawn there |
+| `severity {label}` | how bad a label is, on the six ladder words |
 | `text {label}` | the translated word for display |
 
 ## Translation
@@ -119,14 +178,22 @@ fallback to the English table.
 ## Tests
 
 `tclsh tests/tcl/move_labels.tcl` (also run by the Tcl Tests workflow). The
-table pins every boundary of the ladder from both sides together with the drop
-it computes (1.93 points still excellent, 2.02 not; 4.95 good, 5.05 inaccuracy;
-9.99 inaccuracy, 10.08 mistake; 19.99 mistake, 20.76 blunder), a property check
-asserts that a bigger loss never earns a better label, and the mate transitions
-are covered separately. The refinements are checked on real positions (a
-sacrifice measured on the board, a free en passant capture, a line that cannot
-be replayed, an early novelty marked out of book, a rescue with no board at all)
-as well as on fixed contexts; 145 checks in all.
+table pins every boundary of both bands from both sides together with the drop it
+computes (1.93 points still excellent, 2.02 not; 4.50 with a 49cp loss good and
+the same drop past half a pawn an inaccuracy; 9.99 inaccuracy, 10.08 mistake;
+19.99 mistake, 20.76 blunder), a property check asserts that a bigger loss never
+earns a better label, and the mate transitions are covered separately. A
+regression grid walks every centipawn of a level position and of +1.50 and
+compares the answers with the ladder as it stood before the two bands, so the one
+window the change deliberately moves — a loss between half a pawn and a pawn that
+used to ride in on a small drop — is the only one that differs. The symptoms the
+change exists for are pinned as themselves: 18.a5's -4.89 to -5.88 is an
+inaccuracy, a 60cp loss is an inaccuracy at +5.00 as well as at +9.00, praise is
+withdrawn at +1.50 but not at +1.40, and a forced mate in a won position is still
+`great`. The material walk is checked on real boards (a rook given away in a lost
+position and in a won one, a piece for a pawn that needs two plies to settle, an
+even trade that nets zero, a line too short to settle, an unplayable line) as
+well as on fixed contexts; 216 checks in all.
 
 ## Related
 

@@ -145,8 +145,15 @@ proc ::reviewreport::estimateElo {accuracy acpl} {
     return [expr {round(max(300, min(2900, $fromAcpl + $adjust * 0.2)))}]
 }
 
-# Key moments: the biggest swings, weighted by how costly the label is, with
-# chosen moments at least four plies apart.
+# Key moments: the biggest swings, weighted by how costly the label is and by the
+# material the move settled, with chosen moments at least four plies apart.
+#
+# `material_handed` is the settled figure the label gate reads
+# (::movelabels::materialHanded), in centipawns, so a move that gave away a rook
+# outranks a bigger centipawn loss in a position where the loss cost nothing. It
+# is added on the same scale as `cp_loss`, capped the same way; a move whose line
+# could not show the settlement contributes nothing extra, because an unknown
+# severity must not outrank a measured one.
 proc ::reviewreport::keyMoments {moves {max 5}} {
     variable CLASS_WEIGHT
     set cands {}
@@ -161,11 +168,17 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         set wpA [winPct $ea]
         set delta [expr {abs($wpB - $wpA)}]
         set loss [dict get $m cp_loss]
+        set handed 0
+        catch {
+            if {[dict get $m material_handed] ne ""} { set handed [dict get $m material_handed] }
+        }
         set san ""
         catch { set san [dict get $m san] }
-        set score [expr {min(600, $loss) + 60 * $CLASS_WEIGHT($cls) + 2 * $delta}]
+        set score [expr {min(600, $loss) + 60 * $CLASS_WEIGHT($cls) + 2 * $delta \
+            + min(600, max(0, $handed))}]
         lappend cands [dict create ply $ply side $side san $san \
-            classification $cls cp_loss $loss win_pct_delta $delta score $score]
+            classification $cls cp_loss $loss win_pct_delta $delta \
+            material_handed $handed score $score]
     }
     set sorted [lsort -command {apply {{a b} {
         set sa [dict get $a score] ; set sb [dict get $b score]
@@ -550,13 +563,27 @@ proc ::reviewreport::collect {p results} {
                 catch { set best_san [lindex [sc_pos coordToSAN $fen_before [list $best_uci]] 0] }
             }
         }
+        # What the move handed over in material, once the exchanges settle: the
+        # same walk the label gate reads (::movelabels::materialHanded) on the
+        # line the search of the reached position found, so a key moment is
+        # ranked by the figure its label was decided on rather than by a second,
+        # drifting measurement. "" means the line could not show the settlement,
+        # which is not the same as nothing given away.
+        set handed ""
+        if {$side ne "" && $fen_before ne "" && $fen_after ne ""} {
+            set lineAfter {}
+            catch { set lineAfter [lindex [dict get $results $ply 1] 3] }
+            catch { set handed [::movelabels::materialHanded $fen_before $fen_after \
+                [expr {$side eq "black" ? "b" : "w"}] $lineAfter] }
+        }
         lappend moves [dict create ply $ply side $side san $san played $played \
             fen_before $fen_before fen_after $fen_after \
             classification $label cp_loss $loss \
             eval_before_white $eb eval_after_white $ea eval_successor_white $succ_w \
             eval_before_cp $eb \
             eval_after_cp $ea player_before $pb player_after $pa \
-            best_uci $best_uci best_san $best_san best_pv $best_pv]
+            best_uci $best_uci best_san $best_san best_pv $best_pv \
+            material_handed $handed]
     }
     catch { if {$cursor ne ""} { ::review::cursorRestore $cursor } }
     return $moves

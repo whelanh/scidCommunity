@@ -37,12 +37,15 @@ checkEq "the engine's own move is best" [::movelabels::label -900 -900 1] best
 
 # Table: {before after expected drop expected}, both from the mover's point of
 # view. The drop is pinned with the label so a threshold cannot drift silently:
-# each pair sits just inside or just outside a boundary of the ladder.
+# each pair sits just inside or just outside a boundary of the ladder. The ladder
+# is the worse of two bands, so a pair can be decided by the centipawn band while
+# the win-percentage drop is small - `20 -> -30` is exactly that case, half a pawn
+# in a level position.
 set table {
     {20   18    excellent  0.18}
     {20   0     excellent  1.84}
     {20   -10   good       2.76}
-    {20   -30   good       4.60}
+    {20   -30   inaccuracy 4.60}
     {20   -50   inaccuracy 6.43}
     {0    -49   good       4.50}
     {0    -99   inaccuracy 9.01}
@@ -51,8 +54,8 @@ set table {
     {0    -230  mistake   19.99}
     {0    -240  blunder   20.76}
     {900  880   excellent  0.26}
-    {900  850   good       0.68}
-    {-900 -950   good       0.57}
+    {900  850   inaccuracy 0.68}
+    {-900 -950   inaccuracy 0.57}
 }
 foreach row $table {
     lassign $row b a want wantDrop
@@ -62,23 +65,128 @@ foreach row $table {
         [expr {abs($drop - $wantDrop) < 0.02}] "got [format %.2f $drop]"
 }
 
-# The two labels that also test the centipawn loss: a small win-percentage drop
-# with a big loss is not "excellent". 900 -> 850 gives up half a pawn but the
-# position was already won, so the curve barely moves - the loss guard decides.
-check "a won position keeps a 50cp loss out of excellent" \
-    [expr {[::movelabels::label 900 850] eq "good"}]
+# The two labels that also read the centipawn loss: a small win-percentage drop
+# with a big loss is neither "excellent" nor "good". 900 -> 850 gives up half a
+# pawn but the position was already won, so the curve barely moves - the loss
+# decides, and half a pawn is a half a pawn in any position.
+check "a won position keeps a 50cp loss out of good" \
+    [expr {[::movelabels::label 900 850] eq "inaccuracy"}]
 check "the same drop with a 20cp loss is excellent" \
     [expr {[::movelabels::label 900 880] eq "excellent"}]
 
-# The boundaries themselves, in both directions.
+# The boundaries themselves, in both directions, at a level position - where the
+# two bands meet, a 4.50 point drop being a 49 centipawn loss.
 check "a 1.93 point drop is still excellent" \
     [expr {[::movelabels::winDrop 0 -21] < 2 && [::movelabels::label 0 -21] eq "excellent"}]
 check "a 2.02 point drop is not" \
     [expr {[::movelabels::winDrop 0 -22] >= 2 && [::movelabels::label 0 -22] eq "good"}]
-check "a 4.95 point drop is still good" \
-    [expr {[::movelabels::label 0 -54] eq "good"}]
+check "a 4.50 point drop with a 49cp loss is still good" \
+    [expr {[::movelabels::label 0 -49] eq "good"}]
+check "the same drop past half a pawn is an inaccuracy" \
+    [expr {[::movelabels::label 0 -50] eq "inaccuracy"}]
 check "a 5.05 point drop is an inaccuracy" \
     [expr {[::movelabels::label 0 -55] eq "inaccuracy"}]
+
+# (a) The reported symptom: 18.a5 in the 2026-12-05 game gives up 99 centipawns,
+# -4.89 to -5.88, and the saturated curve moves 3.89 points for it. The win band
+# says good; the centipawn band says inaccuracy; the worse band is the label, so
+# the position's score can no longer buy a better word for the move.
+check "the saturated curve no longer buys a better word" \
+    [expr {[::movelabels::winDrop -489 -588] < 5 \
+        && [::movelabels::label -489 -588] eq "inaccuracy"}]
+
+# (b) And a won position does not launder it either: the same three losses, with
+# the curve almost flat, at +5.00 and at +9.00.
+foreach {base after want} {
+    500  470  good
+    500  440  inaccuracy
+    500  401  inaccuracy
+    900  870  good
+    900  840  inaccuracy
+    900  801  inaccuracy
+} {
+    checkEq "at $base, $after is $want" [::movelabels::label $base $after] $want
+}
+
+# (d) The regression guard for the band change: a level position has to answer
+# exactly what it answered before, because the win band is the stricter one
+# there. `oldLabel` is the ladder as it stood (the win band alone, the centipawn
+# loss guarding the two best words), and the grid walks every centipawn of the
+# two bases. The one row the change deliberately moves is a loss between half a
+# pawn and a pawn that used to ride in on a small win-percentage drop; anywhere
+# else a difference is a regression, and it is printed.
+proc oldLabel {before after} {
+    set drop [::movelabels::winDrop $before $after]
+    set loss [::movelabels::cpLoss $before $after]
+    if {$drop < 2 && $loss < 50} { return excellent }
+    if {$drop < 5 && $loss < 100} { return good }
+    if {$drop < 10} { return inaccuracy }
+    if {$drop < 20} { return mistake }
+    return blunder
+}
+set floored {}
+foreach base {0 150} {
+    set unchanged 1
+    for {set after $base} {$after >= [expr {$base - 500}]} {incr after -1} {
+        set old [oldLabel $base $after]
+        set new [::movelabels::label $base $after]
+        if {$old eq $new} { continue }
+        set loss [::movelabels::cpLoss $base $after]
+        set drop [::movelabels::winDrop $base $after]
+        if {$old eq "good" && $new eq "inaccuracy" && $loss >= 50 && $loss < 100 && $drop < 5} {
+            lappend floored [list $base $after $loss]
+            continue
+        }
+        set unchanged 0
+        puts "    ($base -> $after was $old, is now $new)"
+    }
+    check "every boundary at $base is unchanged except the centipawn floor" $unchanged
+}
+# The floor has to be exactly the half-pawn-to-a-pawn window: every row it moves
+# is a loss between 50 and 99 centipawns, and it moves at least one.
+set insideWindow 1
+foreach row $floored {
+    lassign $row b a loss
+    if {$loss < 50 || $loss >= 100} { set insideWindow 0 ; puts "    (floored $b -> $a at $loss)" }
+}
+check "the centipawn floor is a half pawn to a pawn" \
+    [expr {[llength $floored] > 0 && $insideWindow}] "moved [llength $floored] rows"
+
+# The same two bases as an explicit table, so a reader can see what "unchanged"
+# means without running the grid: every boundary of both bands, at 0.00 and at
+# +1.50, on both sides.
+set boundaries {
+    {0     0     excellent}
+    {0     -21   excellent}
+    {0     -22   good}
+    {0     -49   good}
+    {0     -50   inaccuracy}
+    {0     -110  inaccuracy}
+    {0     -111  mistake}
+    {0     -230  mistake}
+    {0     -231  blunder}
+    {150   150   excellent}
+    {150   127   excellent}
+    {150   126   good}
+    {150   101   good}
+    {150   100   inaccuracy}
+    {150   38    inaccuracy}
+    {150   37    mistake}
+    {150   -71   mistake}
+    {150   -72   blunder}
+}
+foreach row $boundaries {
+    lassign $row b a want
+    checkEq "boundary $b -> $a" [::movelabels::label $b $a] $want
+    set old [oldLabel $b $a]
+    if {$old ne $want} {
+        # The row the floor deliberately moves: exactly half a pawn, which used to
+        # ride in on a small win-percentage drop.
+        checkEq "$b -> $a is floored, not regressed" [list $old $want] {good inaccuracy}
+        continue
+    }
+    checkEq "$b -> $a unchanged from the old ladder" $old $want
+}
 
 # A mate is worth 100%, so losing one is the biggest drop there is; keeping the
 # same mate is no loss at all.
@@ -330,6 +438,136 @@ checkEq "a rescue that just takes a hanging piece is not great" \
 checkEq "the same rescue without the free capture is great" \
     [::movelabels::refine good [rctx is_best 1 cp_before -200 cp_after -50 \
         played a1a2 fen_before $quietFen]] great
+
+# (e) Praise is withdrawn in a position that was already won. `great` claims the
+# move was the only one that kept the game, and at +1.50 most moves win it; the
+# constant is the same one the material rule guards with, and +1.50 is in it.
+checkEq "a wide gap in a won position is not great" \
+    [::movelabels::refine good [rctx is_best 1 cp_before 400 cp_after 390 \
+        candidates {400 100} played a1a2 fen_before $quietFen]] good
+checkEq "the same gap at +1.40 is still great" \
+    [::movelabels::refine good [rctx is_best 1 cp_before 140 cp_after 130 \
+        candidates {400 100} played a1a2 fen_before $quietFen]] great
+check "the praise boundary is +1.50" \
+    [expr {[::movelabels::isWinning 150] && ![::movelabels::isWinning 149]}]
+# ... and a brilliant sacrifice in a won position is a piece given away while
+# winning, not a piece given up for the win.
+checkEq "a sacrifice in a won position is not brilliant" \
+    [::movelabels::refine good [rctx is_best 1 cp_before 300 cp_after 290 ply 14 \
+        fen_before $sacFen fen_after $sacAfter played f3e5 pv_after_played {c6e5}]] good
+checkEq "the same sacrifice at a level score is brilliant" \
+    [::movelabels::refine good [rctx is_best 1 cp_before 20 cp_after 10 ply 14 \
+        fen_before $sacFen fen_after $sacAfter played f3e5 pv_after_played {c6e5}]] brilliant
+# A forced mate is a mate: the only move that mates is still the only move that
+# mates, however won the position already was.
+set mateSoon [::movelabels::mateToCp 3]
+set mateNext [::movelabels::mateToCp 2]
+checkEq "a forced mate in a won position is still great" \
+    [::movelabels::refine good [rctx is_best 1 cp_before $mateSoon cp_after $mateNext \
+        candidates [list $mateSoon 900] played a1a2 fen_before $quietFen]] great
+# A mate in the pair is what the exemption is about, in either score: a winning
+# score that turns into a mate is still a sacrifice worth praising.
+checkEq "a winning move that mates can still be brilliant" \
+    [::movelabels::refine good [rctx is_best 1 cp_before 400 cp_after $mateNext ply 14 \
+        fen_before $sacFen fen_after $sacAfter played f3e5 pv_after_played {c6e5}]] brilliant
+
+# ---- material handed over ------------------------------------------------
+# The third measure reads the board, in the one region where the scores cannot:
+# |cp_before| >= 500. The walk starts at the position the move reached and keeps
+# going while that position is not quiet - a capture available or a check
+# standing - and the figure is the change in material balance at the first quiet
+# position.
+puts "material"
+
+# A rook given away for nothing. White's Ra1 comes to d1, where the black queen
+# takes it and the white king is too far off to take back: 500 centipawns of
+# board, whatever the score pair says.
+set rookBefore {3qk3/8/8/8/8/8/7K/R7 w - - 0 1}
+set rookAfter {3qk3/8/8/8/8/8/7K/3R4 b - -}
+checkEq "a rook left to be taken is 500" \
+    [::movelabels::materialHanded $rookBefore $rookAfter w {d8d1}] 500
+checkEq "and reads blunder in a lost position" \
+    [::movelabels::refine inaccuracy [rctx cp_before -900 cp_after -800 cp_loss 100 \
+        win_drop 0.4 played a1d1 fen_before $rookBefore fen_after $rookAfter \
+        pv_after_played {d8d1}]] blunder
+
+# A piece for a pawn settles at 200: the bishop goes to a6xb5 and the pawn takes
+# back, so the walk needs both plies to see where the exchange ends.
+set pieceBefore {4k3/8/p7/1B6/2P5/8/8/7K w - - 0 1}
+set pieceAfter {4k3/8/p7/1B6/2P5/8/8/6K1 b - -}
+checkEq "a piece for a pawn is 200" \
+    [::movelabels::materialHanded $pieceBefore $pieceAfter w {a6b5 c4b5}] 200
+checkEq "and lifts an inaccuracy to a mistake" \
+    [::movelabels::refine inaccuracy [rctx cp_before -900 cp_after -820 cp_loss 80 \
+        win_drop 0.9 played h1g1 fen_before $pieceBefore fen_after $pieceAfter \
+        pv_after_played {a6b5 c4b5}]] mistake
+# The engine's veto: the same board, but the score barely moved, so the
+# compensation is real and the engine has already priced it.
+checkEq "a sacrifice the engine approves of is not an error" \
+    [::movelabels::refine good [rctx cp_before -900 cp_after -870 cp_loss 30 \
+        win_drop 0.2 played h1g1 fen_before $pieceBefore fen_after $pieceAfter \
+        pv_after_played {a6b5 c4b5}]] good
+
+# An even exchange of the same value settles at zero: no claim, however long the
+# exchange. White's Rd1 is taken by the rook on d8 and the king takes back.
+set evenBefore {3rk3/8/8/8/8/8/8/R3K3 w - - 0 1}
+set evenAfter {3rk3/8/8/8/8/8/8/3RK3 b - -}
+checkEq "an even trade settles at zero" \
+    [::movelabels::materialHanded $evenBefore $evenAfter w {d8d1 e1d1}] 0
+# ... and a line that wins material is a negative figure, not a claim: Rxd8 Kxd8
+# trades a rook for a queen.
+set gainBefore {3qk3/8/8/8/8/8/8/3RK3 w - - 0 1}
+set gainAfter {3Rk3/8/8/8/8/8/8/4K3 b - -}
+checkEq "a trade that wins material hands nothing over" \
+    [::movelabels::materialHanded $gainBefore $gainAfter w {e8d8}] -400
+
+# (c) A piece given away in a decided position, from both ends of the board. At
+# -9.00 the board figure is what lifts it; at +9.00 the score pair is already a
+# blunder on its own, and the label must not be better than that either.
+checkEq "giving a rook away at -9.00 is a blunder" \
+    [::movelabels::refine inaccuracy [rctx cp_before -900 cp_after -550 cp_loss 350 \
+        win_drop 1.2 played a1d1 fen_before $rookBefore fen_after $rookAfter \
+        pv_after_played {d8d1}]] blunder
+set wonBefore $rookBefore
+set wonAfter $rookAfter
+checkEq "giving a rook away at +9.00 is a blunder" \
+    [::movelabels::refine inaccuracy [rctx cp_before 900 cp_after 550 cp_loss 350 \
+        win_drop 1.2 played a1d1 fen_before $wonBefore fen_after $wonAfter \
+        pv_after_played {d8d1}]] blunder
+# The same board with the score almost flat: the board is what decides, and a
+# rook is a rook whether the game was won or lost.
+checkEq "a rook given away at +9.00 with a small loss is a blunder too" \
+    [::movelabels::refine good [rctx cp_before 900 cp_after 840 cp_loss 60 \
+        win_drop 0.3 played a1d1 fen_before $wonBefore fen_after $wonAfter \
+        pv_after_played {d8d1}]] blunder
+
+# (f) A level position is the engine's to price: a bishop given for a pawn with a
+# steady evaluation makes no material claim at all, however clear the board is.
+checkEq "a bishop for a pawn at a level score is left alone" \
+    [::movelabels::refine good [rctx cp_before 20 cp_after 10 cp_loss 10 \
+        played h1g1 fen_before $pieceBefore fen_after $pieceAfter \
+        pv_after_played {a6b5 c4b5}]] good
+checkEq "and a rook at a moderate score is left alone too" \
+    [::movelabels::refine inaccuracy [rctx cp_before -400 cp_after -320 cp_loss 80 \
+        played a1d1 fen_before $rookBefore fen_after $rookAfter \
+        pv_after_played {d8d1}]] inaccuracy
+
+# (g) A walk that stops before the exchange is over claims nothing: the ladder
+# label stands. Both shapes: no line at all, and a line that ends mid-trade.
+checkEq "no line, no claim" \
+    [::movelabels::refine inaccuracy [rctx cp_before -900 cp_after -800 cp_loss 100 \
+        played a1d1 fen_before $rookBefore fen_after $rookAfter]] inaccuracy
+checkEq "a line too short to settle claims nothing" \
+    [::movelabels::refine inaccuracy [rctx cp_before -900 cp_after -820 cp_loss 80 \
+        played h1g1 fen_before $pieceBefore fen_after $pieceAfter \
+        pv_after_played {a6b5}]] inaccuracy
+check "the short walk really is unsettled" \
+    [expr {[::movelabels::materialHanded $pieceBefore $pieceAfter w {a6b5}] eq ""}]
+# A line that cannot be replayed is not evidence either.
+checkEq "an unplayable line claims nothing" \
+    [::movelabels::refine inaccuracy [rctx cp_before -900 cp_after -800 cp_loss 100 \
+        played a1d1 fen_before $rookBefore fen_after $rookAfter \
+        pv_after_played {e8e4}]] inaccuracy
 # The board question has to be answerable in both helpers: a position the core
 # rejects used to leave the answer at 0 ("not a free capture") and let a wide
 # gap stand as great.

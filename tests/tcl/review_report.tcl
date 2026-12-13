@@ -236,6 +236,29 @@ checkEq "in order of play" [list [dict get [lindex $keys 0] ply] [dict get [lind
 checkEq "the move number of a Black ply" [::reviewreport::moveNumber 20] {10...}
 checkEq "and of a White ply" [::reviewreport::moveNumber 9] {5.}
 
+# The settled material ranks beside the centipawn loss, on the same scale: a rook
+# given away in a decided position outranks a bigger loss that cost nothing on the
+# board. The figure is the label gate's own (::movelabels::materialHanded), so the
+# ranking and the label cannot disagree about the same move.
+proc mvMoney {ply side cls before after loss san money} {
+    return [dict create ply $ply side $side classification $cls \
+        eval_before_white $before eval_after_white $after cp_loss $loss san $san \
+        material_handed $money]
+}
+set moneyMoves [list \
+    [mvMoney 2  white inaccuracy 900 850 60  e4e5 500] \
+    [mvMoney 20 white inaccuracy 900 400 300 e4d5 ""]]
+set moneyKeys [::reviewreport::keyMoments $moneyMoves 1]
+checkEq "the settled material decides which moment is kept" \
+    [dict get [lindex $moneyKeys 0] ply] 2
+checkEq "and the figure travels with the moment" \
+    [dict get [lindex $moneyKeys 0] material_handed] 500
+# An unknown settlement contributes nothing: it must not outrank a measured one.
+checkEq "an unmeasured settlement ranks as nothing" \
+    [dict get [lindex [::reviewreport::keyMoments $moneyMoves 5] 1] material_handed] 0
+checkEq "a move with no material figure at all is ranked as before" \
+    [dict get [lindex $keys 0] material_handed] 0
+
 puts "\nphases"
 
 # The opening boundary is three signals, whichever fires first: Smyrnov's test
