@@ -44,6 +44,8 @@ set driver {
     while {[gets stdin line] >= 0} {
         switch -glob -- $line {
             uci {
+                # "slow": a driver still reaching its board when asked.
+                if {[lindex $argv 0] eq "slow"} { after 2500 }
                 puts "id name Stand-in board"
                 if {!$plain} { puts "id author Graham ONeill" }
                 puts "uciok"
@@ -78,12 +80,12 @@ proc waitFor {id} {
     return $::wake($id)
 }
 
-proc run {id mode} {
+proc run {id mode {protocols uci}} {
     set ::got($id) {}
     set ::sent($id) {}
     ::engine::setLogCmd $id "" [list sent $id]
     ::engine::connect $id [list record $id] [info nameofexecutable] \
-        [list $::driverFile $mode] uci
+        [list $::driverFile $mode] $protocols
     set r1 [waitFor $id]
     ::engine::send $id Go [list "position startpos" {}]
     set r2 [waitFor $id]
@@ -109,7 +111,6 @@ checkEq "the connection is not an e-board" [::engine::state pl eboard 0] 0
 checkEq "its move lines are not navigation" \
     [lsearch -all -inline -index 0 $::got(pl) InfoEboard] {}
 ::engine::close pl
-file delete $driverFile
 
 # --------------------------------------------------------- the window --
 set fh [open [file join $root tcl windows engine.tcl] r]
@@ -138,6 +139,22 @@ check "eboardMove is lifted" [lift "proc ::enginewin::eboardMove \{id move posit
 check "eboardNav is lifted" [lift "proc ::enginewin::eboardNav \{id cmd count\} \{"]
 check "playSearchLimits is lifted" [lift "proc ::enginewin::playSearchLimits \{id\} \{"]
 check "analyzeMainLine is lifted" [lift "proc ::enginewin::analyzeMainLine \{id\} \{"]
+check "protocolFor is lifted" [lift "proc ::enginewin::protocolFor \{uci\} \{"]
+
+puts "\nthe protocol a preset is spoken to in"
+checkEq "a preset marked UCI: UCI only" [::enginewin::protocolFor 1] uci
+checkEq "a preset marked xboard: xboard" [::enginewin::protocolFor 0] xboard
+checkEq "a network preset" [::enginewin::protocolFor 2] network
+checkEq "a new preset: UCI, then xboard if that goes unanswered" \
+    [::enginewin::protocolFor ""] {uci xboard}
+# A driver slow to answer "uci" (2.5 s, past the 2 s the fallback waits)
+# completes the handshake as UCI and is never sent xboard's commands.
+checkEq "a slow driver marked UCI completes its handshake" \
+    [run slow slow [::enginewin::protocolFor 1]] {InfoConfig InfoBestMove}
+check "and is not sent xboard" [expr {"xboard" ni $::sent(slow)}] $::sent(slow)
+checkEq "and is answered eboardok" [::engine::state slow eboard 0] 1
+::engine::close slow
+file delete $driverFile
 check "playToggle is lifted" [lift "proc ::enginewin::playToggle \{id\} \{"]
 
 # Window 1 is an e-board connection, as ::uci::parseline would have marked it.
