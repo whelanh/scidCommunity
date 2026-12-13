@@ -403,9 +403,10 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
         if {[llength $legal]} {
             # A claim the alternative move also makes is not what the move
             # played cost. The alternative's own resulting position decides:
-            # if the same square is held by a piece of the punished side and
-            # attacked there too, the fact says so rather than letting the
-            # model present it as the error.
+            # if the same piece - not merely one of the same colour - stands on
+            # that square and is attacked there too, the fact says so rather
+            # than letting the model present it as the error. A knight left on
+            # the square a punished rook stood on is a different cost.
             set alsoAlt 0
             set bu ""
             catch { if {[dict exists $turn best_uci]} { set bu [dict get $turn best_uci] } }
@@ -416,7 +417,7 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
                         set apos [::chessboard::fromFen $altFen]
                         set asq [::chessboard::sqIndex $tsq]
                         set apiece [lindex [dict get $apos board] $asq]
-                        if {$apiece ne "" && [::chessboard::colorOf $apiece] eq $tside} {
+                        if {$apiece ne "" && [::facts::pieceName $apiece] eq $tpiece} {
                             foreach a [::facts::attackersOf $apos $asq [::facts::other $tside]] {
                                 if {[::facts::legalCapture $apos [lindex $a 2] $asq [::facts::other $tside]]} {
                                     set alsoAlt 1

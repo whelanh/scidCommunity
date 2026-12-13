@@ -1239,6 +1239,23 @@ check "a gain the better move shares is not offered as its reason" \
 check "and the fact says the move played does the same" \
     [string match {*but the move played does the same*} $sharedLine] $sharedLine
 
+# The shared-attack clause is about the piece that was punished, not the square.
+# White's Rxd4 puts a rook on d4 and the better Nxd4 puts a knight there; the e5
+# pawn can take on d4 either way, but a knight left there is not the rook the
+# punishment attacks, so the cost is the punished rook's own.
+set sameSq [walkedGame {6k1/p6p/5p2/4p3/3n4/5N2/7P/3R2K1 w - - 0 1} {
+    {white d1d4 blunder 20 -200}
+    {black a7a6 best -200 -200}
+}]
+set turnSq [lindex $sameSq 0]
+dict set turnSq best_uci f3d4
+dict set turnSq best_san Nd4
+set sqFacts [::reviewcoach::punishmentFacts $turnSq $sameSq]
+check "the punishment attacks the rook that was played onto d4" \
+    [expr {[lsearch -exact $sqFacts {the punishment attacks the rook on d4}] >= 0}] $sqFacts
+check "and a knight the better move would leave there is not that cost" \
+    [expr {[string first "would have left it there too" [join $sqFacts "\n"]] < 0}] $sqFacts
+
 # What the move cost, as facts. The block was missing the consequence - the note
 # described the move and left the verdict to say what it was for - and it gave
 # it back as one sentence of ours, which the model then wrote into every bad
