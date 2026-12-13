@@ -593,13 +593,30 @@ foreach nm $secs {
         [expr {!($errs && $none)}] $body
 }
 
+# What a phase promises about its errors is a place to look, not a sentence to
+# write: "with what the move cost" named a phrasing, and the model wrote the
+# phrasing rather than the facts under it. The block now says where the balance
+# is (before, after) and what the better move achieved.
+set promised {}
+foreach nm $secs {
+    if {![string match "facts phase *" $nm]} continue
+    set body [docSection $doc $nm]
+    if {[string first "errors in this phase:" $body] < 0} continue
+    if {[string first "what the move cost" $body] >= 0
+            || [string first "with the balance before and after it" $body] < 0} {
+        lappend promised $nm
+    }
+}
+check "a phase that lists errors promises the balance, not a phrase" \
+    [expr {![llength $promised]}] $promised
+
 # Every move the phase invites the reader to name states its verdict, and
 # carries the evidence that verdict needs: a bad move its severity, the better
 # move and the section holding its lines; a great move its label and what it
-# won. A line with neither - "move 13, White: the queen moves from d1 to h5,
-# and it threatens the pawn on e5" - reads as a bare recital and cannot be told
-# from a move the paragraph is praising, which is exactly how 13.Qh5 (a great
-# move) reached a real review looking like an error nobody had explained.
+# won. A line with neither - "13.Qh5, and it threatens the pawn on e5" - reads
+# as a bare recital and cannot be told from a move the paragraph is praising,
+# which is exactly how 13.Qh5 (a great move) reached a real review looking like
+# an error nobody had explained.
 proc phaseLineIsComplete {line} {
     if {[regexp {\((?:inaccuracy|mistake|miss|blunder)\)\. Better was } $line]} {
         return [regexp {\(see \[facts error [^]]+\]\)$} $line]
@@ -609,24 +626,42 @@ proc phaseLineIsComplete {line} {
     }
     return 0
 }
+# The moves a phase lists, by the label that introduces them. Selecting them by
+# "  move *" found them only while a listed move was prefixed with its number
+# and side; the line now starts with the annotation, so the selection follows
+# the block instead of the prefix.
+proc phaseListLines {body} {
+    set out {}
+    set inside 0
+    foreach line [split $body "\n"] {
+        if {[string match "the moves that shaped this phase*" $line]} { set inside 1 ; continue }
+        if {!$inside} continue
+        if {![string match "  *" $line]} break
+        lappend out $line
+    }
+    return $out
+}
 set bare {}
+set listed 0
 foreach nm $secs {
     if {![string match "facts phase *" $nm]} continue
-    set body [docSection $doc $nm]
-    foreach line [split $body "\n"] {
-        if {![string match "  move *" $line]} continue
+    foreach line [phaseListLines [docSection $doc $nm]] {
+        incr listed
         if {![phaseLineIsComplete $line]} { lappend bare $line }
     }
 }
 check "every move a phase lists states its verdict and the evidence for it" \
     [expr {![llength $bare]}] $bare
+# ... and the selection found the list at all: a phase whose moves were never
+# read would pass the check above by having nothing to look at.
+check "the phase lists were read, not skipped" [expr {$listed > 0}] $listed
 # ... and the fixture really does put a great move in front of it, so the check
 # is not passing by having nothing to look at.
 set greatLines {}
 foreach nm $secs {
     if {![string match "facts phase *" $nm]} continue
-    foreach line [split [docSection $doc $nm] "\n"] {
-        if {[string match "  move *(great)*" $line]} { lappend greatLines $line }
+    foreach line [phaseListLines [docSection $doc $nm]] {
+        if {[string match "  *(great)*" $line]} { lappend greatLines $line }
     }
 }
 check "the phase list names a great move, and labels it" \
@@ -634,13 +669,13 @@ check "the phase list names a great move, and labels it" \
 # A check that has only ever passed proves nothing: the two shapes that shipped
 # must be the shapes it rejects.
 check "a bare recital is not a complete line" \
-    [expr {![phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5, and it threatens the pawn on e5, lets White castle next move"]}]
+    [expr {![phaseLineIsComplete "  13.Qh5, and it threatens the pawn on e5, lets White castle next move"]}]
 check "a great move without its label is not complete" \
-    [expr {![phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5, and it threatens the pawn on e5"]}]
+    [expr {![phaseLineIsComplete "  13.Qh5, and it threatens the pawn on e5"]}]
 check "a labelled error without the section it points at is not complete" \
-    [expr {![phaseLineIsComplete "  move 9, Black: the pawn moves from d7 to d6 (blunder). Better was Na5: it threatens the bishop on c4"]}]
+    [expr {![phaseLineIsComplete "  9...d6 (blunder). Better was Na5: it threatens the bishop on c4"]}]
 check "and the line this commit writes passes" \
-    [phaseLineIsComplete "  move 13, White: the queen moves from d1 to h5 (great), and it threatens the pawn on e5, threatens mate with 13.Qxf7#"]
+    [phaseLineIsComplete "  13.Qh5 (great), and it threatens the pawn on e5, threatens mate with 13.Qxf7#"]
 
 # A table the reader has to interpret has to say how to read it.
 set movesBody [docSection $doc "facts moves"]
@@ -836,6 +871,45 @@ foreach item $prompts {
 }
 checkEq "and the shared rules are not repeated in it" $shared_repeated 0
 
+# The facts state measurements; the sentence that joins them is the model's.
+# Every kind of note is told so, and no rules block names a phrase to
+# reproduce: the forced clause "the balance went from X to Y, where the better
+# move would have kept it X" was ours, so it came back in every bad move of a
+# game - the same class of defect as the "was not played" clause before it.
+set principleless {}
+set phrasing {}
+foreach kind {move phase summary} {
+    # Each rules block is fetched on its own: the text carries unbalanced
+    # braces and quotes, so it cannot be carried as a list element.
+    set rules ""
+    switch -- $kind {
+        move    { set rules [::reviewcoach::moveRules] }
+        phase   { set rules [::reviewcoach::phaseRules] }
+        summary { set rules [::reviewcoach::summaryRules] }
+    }
+    if {[string first "not words to copy" $rules] < 0} { lappend principleless $kind }
+    foreach phrase [list "in FACTS' own words" "in FACTS' own terms" \
+                         "the balance went from" "what the move cost"] {
+        if {[string first $phrase $rules] >= 0} { lappend phrasing "$kind: $phrase" }
+    }
+}
+check "every kind of note is told the facts are measurements, not wording" \
+    [expr {![llength $principleless]}] $principleless
+check "and no rule names a phrase to reproduce" \
+    [expr {![llength $phrasing]}] $phrasing
+
+# The note's first words are the note's. A move question that asked to be
+# written as "move 20, Black" put back the label the annotation already carries,
+# which is the prefix the owner read at the head of every note.
+set moveAsks {}
+foreach item $prompts {
+    if {[dict get $item kind] eq "moment"} { lappend moveAsks [dict get $item ask] }
+}
+check "a move question does not ask for the move's number and side as its opener" \
+    [expr {[string first "Write it as move " [join $moveAsks "\n"]] < 0}] $moveAsks
+check "and says not to open by repeating them" \
+    [expr {[string first "Do not open by repeating the move's number and side" [join $moveAsks "\n"]] >= 0}] $moveAsks
+
 # The label a question is answered under names the question, not the machine's
 # key: a move annotation answers as "move 8, White" - the section it is about -
 # not as "moment 16", which reads like a move number and is not one.
@@ -922,7 +996,9 @@ check "the punishment facts name no square the pawn has left" \
 # "11...c5" (the scoresheet's own entry).
 set c5Line [::facts::phaseMoveLine $c5Turn]
 check "11...c5 is named by its annotation" \
-    [string match {*move 11, Black: 11...c5*} $c5Line] $c5Line
+    [string match {11...c5*} $c5Line] $c5Line
+checkEq "and the fact does not repeat the move's number and side in front of it" \
+    [string first "move 11, Black:" $c5Line] -1
 check "and the fact does not put a black pawn on c6 for the model to take" \
     [expr {[string first "c6" $c5Line] < 0}] $c5Line
 check "its own block names it the same way" \
@@ -942,19 +1018,39 @@ check "a gain the better move shares is not offered as its reason" \
 check "and the fact says the move played does the same" \
     [string match {*but the move played does the same*} $sharedLine] $sharedLine
 
-# What the move cost, in the words the phase blocks use: the consequence the
-# block was missing - the note described the move and left the verdict to say
-# what it was for.
+# What the move cost, as facts. The block was missing the consequence - the note
+# described the move and left the verdict to say what it was for - and it gave
+# it back as one sentence of ours, which the model then wrote into every bad
+# move of the game. The balance before, the balance after and the balance the
+# better move keeps are three measurements, and the sentence joining them is the
+# model's.
 set costly [mv 9 white e2e4 inaccuracy 500 -200]
 dict set costly best_uci d2d4
 dict set costly best_san d4
 set costlyFacts [::reviewcoach::moveFacts $costly]
-check "a bad move's block says what it cost" \
-    [string match {*what the move cost: the balance went from White clearly better to Black somewhat better*} $costlyFacts] $costlyFacts
-check "and names the balance the better move would have kept" \
-    [string match {*where the better move would have kept it White clearly better*} $costlyFacts] $costlyFacts
+set costlyLines [split $costlyFacts "\n"]
+set costList {}
+catch { set costList [::reviewcoach::costFacts $costly] }
+checkEq "a bad move's block carries three facts about the balance" \
+    [llength $costList] 3
+check "the balance before the move is one of them" \
+    [expr {[lsearch -exact $costlyLines {balance before: White clearly better}] >= 0}] $costlyFacts
+check "the balance after it is another" \
+    [expr {[lsearch -exact $costlyLines {balance after: Black somewhat better}] >= 0}] $costlyFacts
+check "and the balance the better move keeps is the third" \
+    [expr {[lsearch -exact $costlyLines {the better move keeps it: White clearly better}] >= 0}] $costlyFacts
+check "no fact is the joined sentence the notes used to repeat" \
+    [expr {[string first "the balance went from" $costlyFacts] < 0}] $costlyFacts
 check "no fact carries a continuation past the punishment" \
     [expr {[string first "runs " $costlyFacts] < 0}] $costlyFacts
+# A move whose balance words do not move has no cost to state at the resolution
+# the vocabulary has, so it gets no facts rather than three that say the same
+# thing twice.
+set flat [mv 9 white e2e4 inaccuracy 30 10]
+set flatList {}
+catch { set flatList [::reviewcoach::costFacts $flat] }
+checkEq "a move the balance vocabulary cannot tell apart costs nothing to say" \
+    [llength $flatList] 0
 
 puts "\nthe prose markers"
 

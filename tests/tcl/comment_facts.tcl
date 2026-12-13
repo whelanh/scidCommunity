@@ -670,7 +670,9 @@ set whiteMove [dict create ply 21 side white played c4d3 \
     classification good]
 set pmLine [::facts::phaseMoveLine $whiteMove]
 check "a phase fact names the move played as 11.Bd3" \
-    [string match {*move 11, White: 11.Bd3*} $pmLine] $pmLine
+    [string match {11.Bd3*} $pmLine] $pmLine
+checkEq "and the annotation is not preceded by the move's number and side" \
+    [string first "move 11, White:" $pmLine] -1
 check "and does not describe the piece and its squares" \
     [expr {[string first "bishop moves from" $pmLine] < 0}] $pmLine
 check "the move's own block names it the same way" \
@@ -680,7 +682,7 @@ set blackMove [dict create ply 22 side black played c6c5 \
     fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 6 5} \
     classification good]
 check "a Black move is named 11...c5, with the ellipsis" \
-    [string match {*move 11, Black: 11...c5*} [::facts::phaseMoveLine $blackMove]]
+    [string match {11...c5*} [::facts::phaseMoveLine $blackMove]]
 
 # With no converter the move is still described, and the description is the
 # name: a fact may never print the engine's coordinate notation at a reader.
@@ -697,7 +699,7 @@ set withSan [dict create ply 21 side white played c4d3 san Bd3 \
     fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
     classification good]
 check "the SAN the pass stored is used as it stands" \
-    [string match {*move 11, White: 11.Bd3*} [::facts::phaseMoveLine $withSan]]
+    [string match {11.Bd3*} [::facts::phaseMoveLine $withSan]]
 
 catch { rename sc_pos {} }
 

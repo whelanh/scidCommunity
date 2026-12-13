@@ -1194,7 +1194,6 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
     set noclass [expr {[lsearch -exact $opts "-noclass"] >= 0}]
     set d [describeMove [dict get $m fen_before] [dict get $m played]]
     set ply [dict get $m ply]
-    set mv [expr {($ply + 1) / 2}]
     # A move that was played is named by its annotation, the way the scoresheet
     # in front of the reader names it. The narrative - "the pawn moves from b2
     # to b3" - is longer than "9.b3" and reads as a description of the game
@@ -1209,14 +1208,23 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
         if {[dict get $d promo]} { append what " and promotes" }
     }
     set cls [dict get $m classification]
-    set line "move $mv, [dict get $d side]: $what"
+    # An annotation already carries the move number and the side it belongs to -
+    # 20...a5 is Black's twentieth move - so a "move 20, Black:" in front of it
+    # says both twice, and the notes opened with it. The prefix survives only on
+    # the fallback, where $what is a description and nothing in it numbers the
+    # move or names the side making it.
+    if {$san ne ""} {
+        set line $what
+    } else {
+        set line "move [expr {($ply + 1) / 2}], [dict get $d side]: $what"
+    }
 
     # Every listed move says what it is, in the one place that reads the same
     # for every verdict: right after the move. A line that only recites the move
-    # and what it did - "move 13, White: the queen moves from d1 to h5, and it
-    # threatens the pawn on e5" - reads identically whether the move is being
-    # praised or condemned, and sits in a list whose neighbours are errors. The
-    # label is the reader's only way to tell which of those it is.
+    # and what it did - "13.Qh5, and it threatens the pawn on e5" - reads
+    # identically whether the move is being praised or condemned, and sits in a
+    # list whose neighbours are errors. The label is the reader's only way to
+    # tell which of those it is.
     if {!$noclass && ([lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0
             || [lsearch -exact {great brilliant} $cls] >= 0)} {
         append line " ($cls)"
