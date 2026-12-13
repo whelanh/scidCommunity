@@ -1231,8 +1231,10 @@ dict set costly best_uci d2d4
 dict set costly best_san d4
 set costlyFacts [::reviewcoach::moveFacts $costly]
 set costlyLines [split $costlyFacts "\n"]
-set costList {}
-catch { set costList [::reviewcoach::costFacts $costly] }
+# Not caught: costFacts exists, so an error in it is a defect the harness must
+# report rather than an empty list the check below would read as "costs
+# nothing".
+set costList [::reviewcoach::costFacts $costly]
 checkEq "a bad move's block carries three facts about the balance" \
     [llength $costList] 3
 check "the balance before the move is one of them" \
@@ -1249,8 +1251,7 @@ check "no fact carries a continuation past the punishment" \
 # the vocabulary has, so it gets no facts rather than three that say the same
 # thing twice.
 set flat [mv 9 white e2e4 inaccuracy 30 10]
-set flatList {}
-catch { set flatList [::reviewcoach::costFacts $flat] }
+set flatList [::reviewcoach::costFacts $flat]
 checkEq "a move the balance vocabulary cannot tell apart costs nothing to say" \
     [llength $flatList] 0
 
