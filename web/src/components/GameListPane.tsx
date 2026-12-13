@@ -1,7 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type DragEvent,
+} from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { api } from "../api/client";
 import type { GameRow } from "../api/types";
+import {
+  applyColumnPreset,
+  buildGridTemplate,
+  computeMinTableWidth,
+  createDefaultColumnsState,
+  GAMELIST_COLUMN_MAP,
+  GAMELIST_COLUMN_PRESETS,
+  getVisibleColumns,
+  loadGameListColumns,
+  moveColumn,
+  moveColumnByOffset,
+  saveGameListColumns,
+  toggleColumnVisibility,
+  type ColumnPresetId,
+  type GameListColumnDef,
+  type GameListColumnId,
+  type GameListColumnsState,
+} from "../layout/gameListColumns";
 import { PaneDragHandle } from "./DockWorkspace";
 import { NameAutocompleteInput } from "./NameAutocompleteInput";
 
@@ -20,27 +45,14 @@ interface GameListPaneProps {
 const PAGE_SIZE = 100;
 const WINDOW_ROWS = 250_000; // Keeps CSS virtual height <= 7M px across 13M+ DBs
 const ROW_HEIGHT = 28;
+const COL_DRAG_MIME = "application/x-scid-gamelist-col";
 
-interface SortCol {
-  label: string;
-  code: string;
-  defaultDir: "+" | "-";
+function toneStyle(tone?: GameListColumnDef["tone"]): CSSProperties | undefined {
+  if (tone === "muted") return { color: "var(--text-muted)" };
+  if (tone === "accent") return { color: "var(--accent)" };
+  if (tone === "warn") return { color: "var(--warn)" };
+  return undefined;
 }
-
-const COLUMNS: SortCol[] = [
-  { label: "#", code: "N", defaultDir: "+" },
-  { label: "White", code: "w", defaultDir: "+" },
-  { label: "W.Elo", code: "W", defaultDir: "-" },
-  { label: "Black", code: "b", defaultDir: "+" },
-  { label: "B.Elo", code: "B", defaultDir: "-" },
-  { label: "Res", code: "r", defaultDir: "-" },
-  { label: "Date", code: "d", defaultDir: "-" },
-  { label: "ECO", code: "o", defaultDir: "+" },
-  { label: "Plies", code: "m", defaultDir: "-" },
-  { label: "Event", code: "e", defaultDir: "+" },
-  { label: "Round", code: "n", defaultDir: "+" },
-  { label: "Flags", code: "C", defaultDir: "-" },
-];
 
 export function GameListPane({
   baseId,
@@ -61,6 +73,47 @@ export function GameListPane({
   const [pageError, setPageError] = useState<string | null>(null);
   const [quickPlayer, setQuickPlayer] = useState("");
   const [cacheVersion, setCacheVersion] = useState(0);
+
+  // User-customizable column visibility & order (persisted in localStorage)
+  const [columnsState, setColumnsState] = useState<GameListColumnsState>(() =>
+    loadGameListColumns()
+  );
+  const [draggedColId, setDraggedColId] = useState<GameListColumnId | null>(null);
+  const [dropTargetColId, setDropTargetColId] = useState<GameListColumnId | null>(
+    null
+  );
+
+  useEffect(() => {
+    saveGameListColumns(columnsState);
+  }, [columnsState]);
+
+  const visibleColumns = useMemo(
+    () => getVisibleColumns(columnsState),
+    [columnsState]
+  );
+  const visibleSet = useMemo(
+    () => new Set<GameListColumnId>(columnsState.visible),
+    [columnsState.visible]
+  );
+  const gridTemplate = useMemo(
+    () => buildGridTemplate(visibleColumns),
+    [visibleColumns]
+  );
+  const minTableWidth = useMemo(
+    () => computeMinTableWidth(visibleColumns),
+    [visibleColumns]
+  );
+  const activePresetId = useMemo<ColumnPresetId | null>(() => {
+    for (const preset of GAMELIST_COLUMN_PRESETS) {
+      if (
+        preset.visible.length === columnsState.visible.length &&
+        preset.visible.every((id, idx) => columnsState.visible[idx] === id)
+      ) {
+        return preset.id;
+      }
+    }
+    return null;
+  }, [columnsState.visible]);
 
   const pageCacheRef = useRef<Map<number, GameRow[]>>(new Map());
   const inflightRef = useRef<Set<number>>(new Set());
@@ -202,17 +255,68 @@ export function GameListPane({
     }
   }, [baseId, filterId, filterVersion, sort, missingPagesKey]);
 
-  const toggleSort = (col: SortCol) => {
+  const toggleSort = (col: GameListColumnDef) => {
+    if (!col.sortCode) return;
     const curField = sort[0];
     const curDir = sort[1] as "+" | "-";
-    if (curField === col.code) {
-      setSort(`${col.code}${curDir === "+" ? "-" : "+"}`);
+    if (curField === col.sortCode) {
+      setSort(`${col.sortCode}${curDir === "+" ? "-" : "+"}`);
     } else {
-      setSort(`${col.code}${col.defaultDir}`);
+      setSort(`${col.sortCode}${col.defaultDir ?? "+"}`);
     }
   };
 
+  const handleColDragStart = (
+    e: DragEvent<HTMLElement>,
+    colId: GameListColumnId
+  ) => {
+    e.stopPropagation();
+    setDraggedColId(colId);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData(COL_DRAG_MIME, colId);
+    e.dataTransfer.setData("text/plain", colId);
+  };
+
+  const handleColDragOver = (
+    e: DragEvent<HTMLElement>,
+    targetId: GameListColumnId
+  ) => {
+    if (!draggedColId && !e.dataTransfer.types.includes(COL_DRAG_MIME)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = "move";
+    if (targetId !== dropTargetColId) {
+      setDropTargetColId(targetId);
+    }
+  };
+
+  const handleColDrop = (
+    e: DragEvent<HTMLElement>,
+    targetId: GameListColumnId
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const sourceId =
+      draggedColId ??
+      (e.dataTransfer.getData(COL_DRAG_MIME) as GameListColumnId);
+    if (sourceId && sourceId in GAMELIST_COLUMN_MAP && sourceId !== targetId) {
+      setColumnsState((prev) => moveColumn(prev, sourceId, targetId));
+    }
+    setDraggedColId(null);
+    setDropTargetColId(null);
+  };
+
+  const handleColDragEnd = () => {
+    setDraggedColId(null);
+    setDropTargetColId(null);
+  };
+
   void cacheVersion;
+
+  const tableFrameStyle = {
+    "--gamelist-cols": gridTemplate,
+    "--gamelist-min-width": `${minTableWidth}px`,
+  } as CSSProperties;
 
   return (
     <section
@@ -267,11 +371,23 @@ export function GameListPane({
           >
             Advanced…
           </button>
+
+          <button
+            type="button"
+            className="btn"
+            popoverTarget="gamelist-columns-popover"
+            title="Show, hide, and reorder game list columns"
+          >
+            Columns
+          </button>
         </div>
 
         {totalWindows > 1 && !collapsed && (
           <div className="engine-controls">
-            <span className="num" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <span
+              className="num"
+              style={{ fontSize: 11.5, color: "var(--text-secondary)" }}
+            >
               Block {windowIndex + 1}/{totalWindows}
             </span>
             <button
@@ -300,135 +416,270 @@ export function GameListPane({
         )}
       </div>
 
-      {!collapsed && (
-        <>
-          <div className="virtual-head" role="row">
-            {COLUMNS.map((c) => {
-              const active = sort[0] === c.code;
-              const arrow = active ? (sort[1] === "+" ? " ↑" : " ↓") : "";
-              return (
-                <button
-                  key={c.code}
-                  type="button"
-                  onClick={() => toggleSort(c)}
-                  title={`Sort by ${c.label}`}
-                >
-                  {c.label}
-                  {arrow}
-                </button>
-              );
-            })}
-          </div>
+      <div
+        id="gamelist-columns-popover"
+        popover="auto"
+        className="columns-popover"
+      >
+        <div className="layout-popover-head">
+          <h3>Game List Columns</h3>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setColumnsState(createDefaultColumnsState())}
+          >
+            Reset
+          </button>
+        </div>
+        <p className="layout-popover-hint">
+          Toggle columns, pick a preset, or drag headers (or rows below) to reorder.
+        </p>
 
-          {pageError && (
-            <div
-              className="empty-state"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-                padding: "4px 10px",
-                color: "var(--danger)",
-              }}
+        <div className="columns-preset-bar" role="group" aria-label="Column presets">
+          {GAMELIST_COLUMN_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`btn ${activePresetId === preset.id ? "btn-active" : ""}`}
+              title={preset.description}
+              onClick={() => setColumnsState(applyColumnPreset(preset.id))}
             >
-              <span>Error loading games: {pageError}</span>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  failedPagesRef.current.clear();
-                  setPageError(null);
-                  setCacheVersion((v) => v + 1);
-                }}
-              >
-                Retry
-              </button>
-            </div>
-          )}
+              {preset.label}
+            </button>
+          ))}
+        </div>
 
-          <div ref={scrollRef} className="virtual-body">
-            {baseId === null ? (
-              <div className="empty-state">No database open.</div>
-            ) : initialLoading && rowsInWindow === 0 ? (
-              <div className="empty-state">Loading…</div>
-            ) : rowsInWindow === 0 ? (
-              <div className="empty-state">No matching games.</div>
-            ) : (
+        <div className="columns-picker-list" role="list">
+          {columnsState.order.map((colId, idx) => {
+            const col = GAMELIST_COLUMN_MAP[colId];
+            const isVisible = visibleSet.has(colId);
+            const isLastVisible = isVisible && visibleSet.size <= 1;
+            const isDropTarget =
+              dropTargetColId === colId && draggedColId !== colId;
+            return (
               <div
+                key={colId}
+                role="listitem"
+                draggable
+                className={`columns-picker-item ${
+                  isDropTarget ? "drop-target" : ""
+                } ${draggedColId === colId ? "dragging" : ""}`}
+                onDragStart={(e) => handleColDragStart(e, colId)}
+                onDragOver={(e) => handleColDragOver(e, colId)}
+                onDrop={(e) => handleColDrop(e, colId)}
+                onDragEnd={handleColDragEnd}
+              >
+                <span className="columns-drag-grip" aria-hidden="true">
+                  ⋮⋮
+                </span>
+                <label className="columns-picker-label">
+                  <input
+                    type="checkbox"
+                    checked={isVisible}
+                    disabled={isLastVisible}
+                    onChange={() =>
+                      setColumnsState((prev) =>
+                        toggleColumnVisibility(prev, colId)
+                      )
+                    }
+                  />
+                  <span>{col.fullLabel}</span>
+                  {col.label !== col.fullLabel && (
+                    <span className="columns-picker-short">{col.label}</span>
+                  )}
+                </label>
+                <div className="columns-picker-move">
+                  <button
+                    type="button"
+                    className="btn btn-icon"
+                    disabled={idx === 0}
+                    aria-label={`Move ${col.fullLabel} up`}
+                    title="Move up"
+                    onClick={() =>
+                      setColumnsState((prev) =>
+                        moveColumnByOffset(prev, colId, -1)
+                      )
+                    }
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-icon"
+                    disabled={idx === columnsState.order.length - 1}
+                    aria-label={`Move ${col.fullLabel} down`}
+                    title="Move down"
+                    onClick={() =>
+                      setColumnsState((prev) =>
+                        moveColumnByOffset(prev, colId, 1)
+                      )
+                    }
+                  >
+                    ↓
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {!collapsed && (
+        <div
+          className="gamelist-scroll-x"
+          role="region"
+          aria-label="Games table"
+        >
+          <div className="gamelist-table-frame" style={tableFrameStyle}>
+            <div className="virtual-head" role="row">
+              {visibleColumns.map((col) => {
+                const active = Boolean(col.sortCode && sort[0] === col.sortCode);
+                const ariaSort = active
+                  ? sort[1] === "+"
+                    ? "ascending"
+                    : "descending"
+                  : undefined;
+                const isDropTarget =
+                  dropTargetColId === col.id && draggedColId !== col.id;
+                return (
+                  <div
+                    key={col.id}
+                    role="columnheader"
+                    aria-sort={ariaSort}
+                    draggable
+                    className={`virtual-head-cell ${
+                      isDropTarget ? "drop-target" : ""
+                    } ${draggedColId === col.id ? "dragging" : ""}`}
+                    onDragStart={(e) => handleColDragStart(e, col.id)}
+                    onDragOver={(e) => handleColDragOver(e, col.id)}
+                    onDrop={(e) => handleColDrop(e, col.id)}
+                    onDragEnd={handleColDragEnd}
+                  >
+                    {col.sortCode ? (
+                      <button
+                        type="button"
+                        aria-description="Sortable"
+                        onClick={() => toggleSort(col)}
+                        title={`Sort by ${col.fullLabel} (drag to reorder)`}
+                      >
+                        <span>{col.label}</span>
+                        {active && (
+                          <span aria-hidden="true">
+                            {sort[1] === "+" ? " ↑" : " ↓"}
+                          </span>
+                        )}
+                      </button>
+                    ) : (
+                      <span
+                        className="col-header-static"
+                        title={`${col.fullLabel} (drag to reorder)`}
+                      >
+                        {col.label}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {pageError && (
+              <div
+                className="empty-state"
                 style={{
-                  blockSize: `${virtualizer.getTotalSize()}px`,
-                  inlineSize: "100%",
-                  position: "relative",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  padding: "4px 10px",
+                  color: "var(--danger)",
                 }}
               >
-                {virtualItems.map((vi) => {
-                  const absRow = windowOffset + vi.index;
-                  const page = Math.floor(absRow / PAGE_SIZE);
-                  const row = pageCacheRef.current.get(page)?.[absRow % PAGE_SIZE];
-                  const isSelected = row && row.gameNum === selectedGameNum;
-                  return (
-                    <div
-                      key={vi.key}
-                      className={`virtual-row ${isSelected ? "selected" : ""}`}
-                      style={{
-                        blockSize: `${ROW_HEIGHT}px`,
-                        transform: `translateY(${vi.start}px)`,
-                      }}
-                      onClick={() => row && onSelectGame(row.gameNum)}
-                    >
-                      {row ? (
-                        <>
-                          <span className="cell-trunc num" style={{ color: "var(--text-muted)" }}>
-                            {row.gameNum}
-                          </span>
-                          <span className="cell-trunc" title={row.white}>
-                            {row.white}
-                          </span>
-                          <span className="cell-trunc num">
-                            {row.whiteElo || ""}
-                          </span>
-                          <span className="cell-trunc" title={row.black}>
-                            {row.black}
-                          </span>
-                          <span className="cell-trunc num">
-                            {row.blackElo || ""}
-                          </span>
-                          <span className="cell-trunc num">{row.result}</span>
-                          <span className="cell-trunc num">{row.date}</span>
-                          <span className="cell-trunc num" style={{ color: "var(--accent)" }}>
-                            {row.eco}
-                          </span>
-                          <span className="cell-trunc num">
-                            {Math.ceil(row.plyCount / 2)}
-                          </span>
-                          <span className="cell-trunc" title={row.event}>
-                            {row.event}
-                          </span>
-                          <span className="cell-trunc" title={row.round}>
-                            {row.round}
-                          </span>
-                          <span className="cell-trunc num" style={{ color: "var(--warn)" }}>
-                            {row.flags}
-                            {row.comments > 0 ? " C" : ""}
-                            {row.variations > 0 ? " V" : ""}
-                          </span>
-                        </>
-                      ) : (
-                        <span
-                          className="cell-trunc"
-                          style={{ gridColumn: "1 / -1", color: "var(--text-muted)" }}
-                        >
-                          Loading…
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
+                <span>Error loading games: {pageError}</span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    failedPagesRef.current.clear();
+                    setPageError(null);
+                    setCacheVersion((v) => v + 1);
+                  }}
+                >
+                  Retry
+                </button>
               </div>
             )}
+
+            <div ref={scrollRef} className="virtual-body">
+              {baseId === null ? (
+                <div className="empty-state">No database open.</div>
+              ) : initialLoading && rowsInWindow === 0 ? (
+                <div className="empty-state">Loading…</div>
+              ) : rowsInWindow === 0 ? (
+                <div className="empty-state">No matching games.</div>
+              ) : (
+                <div
+                  style={{
+                    blockSize: `${virtualizer.getTotalSize()}px`,
+                    inlineSize: "100%",
+                    position: "relative",
+                  }}
+                >
+                  {virtualItems.map((vi) => {
+                    const absRow = windowOffset + vi.index;
+                    const page = Math.floor(absRow / PAGE_SIZE);
+                    const row = pageCacheRef.current.get(page)?.[
+                      absRow % PAGE_SIZE
+                    ];
+                    const isSelected = row && row.gameNum === selectedGameNum;
+                    const isDeleted = Boolean(row?.deleted);
+                    return (
+                      <div
+                        key={vi.key}
+                        role="row"
+                        className={`virtual-row ${
+                          isSelected ? "selected" : ""
+                        } ${isDeleted ? "deleted" : ""}`}
+                        style={{
+                          blockSize: `${ROW_HEIGHT}px`,
+                          transform: `translateY(${vi.start}px)`,
+                        }}
+                        onClick={() => row && onSelectGame(row.gameNum)}
+                      >
+                        {row ? (
+                          visibleColumns.map((col) => {
+                            const text = col.text(row);
+                            const tip = col.tooltip ? col.tooltip(row) : undefined;
+                            return (
+                              <span
+                                key={col.id}
+                                role="cell"
+                                className={`cell-trunc ${col.mono ? "num" : ""}`}
+                                style={toneStyle(col.tone)}
+                                title={tip}
+                              >
+                                {text}
+                              </span>
+                            );
+                          })
+                        ) : (
+                          <span
+                            className="cell-trunc"
+                            style={{
+                              gridColumn: "1 / -1",
+                              color: "var(--text-muted)",
+                            }}
+                          >
+                            Loading…
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
-        </>
+        </div>
       )}
     </section>
   );
