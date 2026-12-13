@@ -159,6 +159,32 @@ proc ::reviewcoach::moveAt {moves ply} {
     return ""
 }
 
+# The side that lost the game, or "" when the game has no loser.
+#
+# The result decides it when the result is decisive (1-0 / 0-1): an eval that
+# disagrees with a decisive result is an annotation fault, and the record of the
+# result is what happened. The sign of the final eval is the fallback only for a
+# game whose result is not specified ("*" or absent). A draw answers "" because
+# a game is rarely even throughout - at some point one side was winning, a draw
+# is a loss for that side and a win for the other - so the move that threw the
+# win cannot be called "the loser's" without being wrong.
+proc ::reviewcoach::losingSide {moves result} {
+    set res [string trim $result]
+    if {$res eq "1-0"} { return "black" }
+    if {$res eq "0-1"} { return "white" }
+    if {$res eq "1/2-1/2"} { return "" }
+    set LAST ""
+    foreach m $moves {
+        if {[dict exists $m unsearched]} continue
+        if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
+        set LAST $m
+    }
+    if {$LAST eq ""} { return "" }
+    set final [dict get $LAST eval_after_cp]
+    if {$final == 0} { return "" }
+    return [expr {$final > 0 ? "black" : "white"}]
+}
+
 # The move the game turned on.
 #
 # Two facts have to agree: the move has to be one of the loser's errors, and it
@@ -197,18 +223,15 @@ proc ::reviewcoach::moveAt {moves ply} {
 # `balanceWord`'s "clearly better" boundary). Both are the same ply in an
 # ordinary game; they differ only at that tail, where the earlier one is the
 # answer a coach gives.
-proc ::reviewcoach::turningMove {moves} {
-    set LAST ""
-    foreach m $moves {
-        if {[dict exists $m unsearched]} continue
-        if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
-        set LAST $m
-    }
-    if {$LAST eq ""} { return "" }
-    set final [dict get $LAST eval_after_cp]
-    if {$final == 0} { return "" }
+#
+# The loser is the side `losingSide` answers from the game record, so the result
+# decides it when it is decisive. A drawn game has no loser and nothing is named
+# here: the summary's fallback names the move that threw the win instead, by
+# either side.
+proc ::reviewcoach::turningMove {moves {result ""}} {
+    set loser [losingSide $moves $result]
+    if {$loser eq ""} { return "" }
     set LINE 10.0
-    set loser [expr {$final > 0 ? "black" : "white"}]
     set seq {}
     foreach m $moves {
         if {[dict exists $m unsearched]} continue
@@ -784,7 +807,7 @@ proc ::reviewcoach::summaryFacts {moves game} {
         }
     }
 
-    set turn [turningMove $moves]
+    set turn [turningMove $moves $res]
     if {$turn eq ""} {
         # No error inside the window. Take the costliest error at or before the
         # seal: a move made after the game was decided cannot be the move that
@@ -797,6 +820,18 @@ proc ::reviewcoach::summaryFacts {moves game} {
             foreach m $bad {
                 if {[dict get $m ply] <= $sealed} { lappend inside $m }
             }
+        }
+        # Only the losing side's errors can be named: a fact that marks the
+        # winner's own error as the turn contradicts the result. `losingSide`
+        # answers "" for a draw, where there is no loser and the move that lost
+        # the win may belong to either side, so both sides stay.
+        set loser [losingSide $moves $res]
+        if {$loser ne ""} {
+            set only {}
+            foreach m $inside {
+                if {[dict get $m side] eq $loser} { lappend only $m }
+            }
+            set inside $only
         }
         foreach m [_bySignificance $inside 1] { set turn $m }
     }
