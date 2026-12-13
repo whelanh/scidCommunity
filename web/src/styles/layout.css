@@ -1918,7 +1918,20 @@ kbd {
   min-inline-size: 0;
 }
 
-.compact-workspace > .pane {
+.compact-tabpanel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.compact-tabpanel[hidden] {
+  display: none;
+}
+
+.compact-tabpanel > .pane {
   flex: 1 1 auto;
   min-block-size: 0;
 }

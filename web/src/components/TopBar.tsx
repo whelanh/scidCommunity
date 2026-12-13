@@ -319,6 +319,13 @@ export function TopBar({
           <button
             type="button"
             className="btn"
+            popoverTarget="layout-popover"
+          >
+            Layout Presets &amp; Reset…
+          </button>
+          <button
+            type="button"
+            className="btn"
             onClick={onCycleTheme}
           >
             Theme: {theme}

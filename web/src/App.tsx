@@ -258,17 +258,22 @@ export function App() {
 
   // Bootstrap initial state
   useEffect(() => {
+    api
+      .health()
+      .then((healthRes) => {
+        if (healthRes?.version) {
+          setServerVersion(healthRes.version);
+        }
+      })
+      .catch(() => {});
+
     Promise.all([
       api.listBases(),
       api.catalogDatabases(),
       api.catalogBooks(),
       api.listEngines(),
-      api.health().catch(() => null),
     ])
-      .then(([basesRes, dbsRes, booksRes, engRes, healthRes]) => {
-        if (healthRes?.version) {
-          setServerVersion(healthRes.version);
-        }
+      .then(([basesRes, dbsRes, booksRes, engRes]) => {
         setOpenBases(basesRes.bases);
         if (basesRes.bases.length > 0) {
           // Prefer largest autoloaded DB (e.g. Gigabase) or first open DB
@@ -587,7 +592,12 @@ export function App() {
         return;
       }
       if (tag === "BUTTON" && e.key === " ") return;
-      if (targetEl?.getAttribute("role") === "separator") return;
+      if (
+        targetEl?.getAttribute("role") === "separator" ||
+        targetEl?.getAttribute("role") === "tab"
+      ) {
+        return;
+      }
       if (catalogOpen || searchOpen || loadOpen || headersOpen) return;
 
       if (e.key === "ArrowRight") {
@@ -1046,7 +1056,7 @@ export function App() {
             onTruncateAfterNode={handleTruncateAfterNode}
             onOpenHeadersDialog={() => setHeadersOpen(true)}
             onSaveGame={handleSaveGame}
-            collapsed={isSinglePane ? false : notationCollapsed}
+            collapsed={isSinglePane && !quizMode ? false : notationCollapsed}
             onToggleCollapse={() => setNotationCollapsed((v) => !v)}
             quizMode={quizMode}
           />
@@ -1162,21 +1172,71 @@ export function App() {
       {isSinglePane ? (
         <>
           <main className="compact-workspace" aria-label="Active pane">
-            {renderPane(activeMobilePane)}
+            {mobileTabs.map((tab) => {
+              const active = activeMobilePane === tab.id;
+              return (
+                <div
+                  key={tab.id}
+                  id={`mobile-panel-${tab.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`mobile-tab-${tab.id}`}
+                  className="compact-tabpanel"
+                  hidden={!active}
+                >
+                  {renderPane(tab.id)}
+                </div>
+              );
+            })}
           </main>
           <nav
             className="mobile-tabbar"
             role="tablist"
             aria-label="Workspace panes"
+            onKeyDown={(e) => {
+              const key = e.key;
+              if (
+                key !== "ArrowRight" &&
+                key !== "ArrowLeft" &&
+                key !== "Home" &&
+                key !== "End"
+              ) {
+                return;
+              }
+              const buttons = Array.from(
+                e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  'button[role="tab"]'
+                )
+              );
+              if (buttons.length === 0) return;
+              const currentIdx = buttons.indexOf(
+                document.activeElement as HTMLButtonElement
+              );
+              let nextIdx = currentIdx < 0 ? 0 : currentIdx;
+              if (key === "ArrowRight") {
+                nextIdx = (nextIdx + 1) % buttons.length;
+              } else if (key === "ArrowLeft") {
+                nextIdx = (nextIdx - 1 + buttons.length) % buttons.length;
+              } else if (key === "Home") {
+                nextIdx = 0;
+              } else if (key === "End") {
+                nextIdx = buttons.length - 1;
+              }
+              e.preventDefault();
+              e.stopPropagation();
+              buttons[nextIdx]?.focus();
+            }}
           >
             {mobileTabs.map((tab) => {
               const active = activeMobilePane === tab.id;
               return (
                 <button
                   key={tab.id}
+                  id={`mobile-tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  aria-controls={`mobile-panel-${tab.id}`}
+                  tabIndex={active ? 0 : -1}
                   className={`mobile-tab-btn ${active ? "active" : ""}`}
                   onClick={() => setActiveMobilePane(tab.id)}
                 >

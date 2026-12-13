@@ -315,7 +315,7 @@ export function BoardPane({
                       ? `${compactEngine.scoreMate > 0 ? "+" : "-"}M${Math.abs(compactEngine.scoreMate)}`
                       : compactEngine.scoreCp !== undefined
                         ? `${compactEngine.scoreCp > 0 ? "+" : ""}${(compactEngine.scoreCp / 100).toFixed(2)}`
-                        : "0.00"}
+                        : "—"}
                   </span>
                   <span className="board-engine-depth num">
                     d{compactEngine.depth}
