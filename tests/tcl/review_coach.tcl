@@ -481,29 +481,52 @@ check "the batch's summary rules match its ask" \
 
 # ── whose error the turn line names ─────────────────────────────────────────
 #
-# The fallback draws from every error by either side, while the scan names only
-# the loser's. A game the winner won may therefore not say the winner's own
-# error turned it: the line would contradict the result, and `punishmentFacts`
-# would describe the winner's punishment for a move that decided nothing.
+# The side the line may name comes from the EVALUATION, not from the result: a
+# player resigns or flags in a won position and a draw is agreed one move from
+# mate, so the result is the record of an event, not a statement of who was
+# winning. Three steps decide the side - the side behind at the seal, else the
+# sign of the final eval, else no side at all - and a decisive result the eval
+# contradicts suppresses the line, because the result ended that game and no
+# move did. The fallback draws from every error by either side while the scan
+# names only the named side's, so a line that named the wrong side would also
+# hand `punishmentFacts` a punishment for a move that decided nothing.
 #
-# The losing side is read from the result when the result is decisive; the sign
-# of the final eval is only the fallback for an unspecified result ("*"); a draw
-# has no loser and keeps both sides. These fixtures are the same eight plies of
-# a Ruy Lopez with synthetic figures - a shape (who was winning, where the lead
-# was restored, who slipped), not a game's record.
+# These fixtures are the same eight plies of a Ruy Lopez with synthetic figures -
+# a shape (who was winning, where the lead was held, who slipped), not a game's
+# record.
 puts "\nwhose error the game turned on"
 
 set ruyUci "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6"
 set ruySan "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6"
 proc ruyGame {rows} { return [playedGame $::ruyUci $::ruySan $rows] }
 
-# White wins. White slips once inside the window (500 -> 400) and the decisive
-# lead is restored two plies later; Black never errs.
+# Black's error on move 3 loses the game: +900 from ply 6 to the end, so the
+# seal names Black and White's earlier slip (a quiet 30 -> 30 line) cannot be
+# the turn. The result here is a DRAW agreed in that decided position: the
+# record says nobody lost, the evaluation says Black did, and the result does
+# not move the side - it only vetoes a line it contradicts, and a draw
+# contradicts nothing.
+set sealedDraw [ruyGame {
+    {Best 20} {Best 20} {Best 20} {Best 20}
+    {Best 30} {Blunder 900} {Best 900} {Best 900}
+}]
+checkEq "the side behind at the seal is the losing side" \
+    [::reviewcoach::losingSide $sealedDraw 1-0] black
+checkEq "and an agreed draw in that position does not move it" \
+    [::reviewcoach::losingSide $sealedDraw 1/2-1/2] black
+set sealSum [::reviewcoach::summaryFacts $sealedDraw [dict create result 1/2-1/2 opening Test]]
+check "a game decided on the board names the move that decided it, drawn result or not" \
+    [expr {[string first "the game turned here: 3...a6" $sealSum] >= 0}] \
+    [string range $sealSum 0 400]
+
+# The same seal with the result agreeing: White wins, and White's own slip
+# (500 -> 400) is inside the window while Black never errs, so no line is
+# written at all.
 set winnerSlip [ruyGame {
     {Best 480} {Best 480} {Best 500} {Best 500}
     {Inaccuracy 400} {Best 400} {Best 900} {Best 900}
 }]
-checkEq "the losing side of a decisive game is the side the result says lost" \
+checkEq "the side behind at the seal of a decisive game" \
     [::reviewcoach::losingSide $winnerSlip 1-0] black
 set slipSum [::reviewcoach::summaryFacts $winnerSlip [dict create result 1-0 opening Test]]
 check "a winner's own error is never the move the game turned on" \
@@ -511,7 +534,8 @@ check "a winner's own error is never the move the game turned on" \
     [string range $slipSum 0 300]
 
 # The same game with one black error inside the window: the losing side's own
-# error is what the line names, not nothing.
+# error is what the line names, not nothing - and an unspecified result reads
+# the same side, since the seal is not the result's to name.
 set loserErr [ruyGame {
     {Best 480} {Best 480} {Best 500} {Best 500}
     {Inaccuracy 400} {Blunder 700} {Best 900} {Best 900}
@@ -520,46 +544,108 @@ set errSum [::reviewcoach::summaryFacts $loserErr [dict create result 1-0 openin
 check "the loser's own error is named" \
     [expr {[string first "the game turned here: 3...a6" $errSum] >= 0}] \
     [string range $errSum 0 300]
-
-# A game whose result is not specified falls back to the sign of the final eval,
-# which here agrees with the decisive result above.
-checkEq "an unspecified result leaves the losing side to the final eval" \
-    [::reviewcoach::losingSide $loserErr "*"] black
 set starSum [::reviewcoach::summaryFacts $loserErr [dict create result "*" opening Test]]
-check "and the same error is named" \
+check "and an unspecified result names the same error" \
     [expr {[string first "the game turned here: 3...a6" $starSum] >= 0}]
 
-# The annotations say Black was winning to the end; the result says White won -
-# an annotation fault. The result decides, so the loser is Black, who never
-# erred, and White's slip is not the turn. Nothing reconciles the two.
+# No seal at all - the game was never decided by a lead that held - so the sign
+# of the final eval decides: White was worse throughout and White's error on
+# move 2 is the turn.
+set noSeal [ruyGame {
+    {Best -20} {Best -20} {Blunder -300} {Best -320}
+    {Best -380} {Best -400} {Best -420} {Best -430}
+}]
+checkEq "no seal leaves the losing side to the final eval" \
+    [::reviewcoach::losingSide $noSeal "*"] white
+checkEq "and a decisive result that agrees with it changes nothing" \
+    [::reviewcoach::losingSide $noSeal 0-1] white
+set noSealSum [::reviewcoach::summaryFacts $noSeal [dict create result 0-1 opening Test]]
+check "and White's own error is the move the line names" \
+    [expr {[string first "the game turned here: 2.Nf3" $noSealSum] >= 0}] \
+    [string range $noSealSum 0 400]
+
+# The owner's example: White reaches a winning eval and resigns on the next
+# move, so the result says Black won. No move ended that game - the result did -
+# so nothing is named. Black's earlier inaccuracy on move 2 is the tempting
+# candidate the fallback would otherwise pick, and naming it would call the
+# winner's own error the turn of a game the winner won.
+set resignedWon [ruyGame {
+    {Best 20} {Best 20} {Best 40} {Inaccuracy 40}
+    {Best 40} {Best 40} {Best 900} {Best 900}
+}]
+checkEq "a resignation in a won position names no side" \
+    [::reviewcoach::losingSide $resignedWon 0-1] ""
+checkEq "while the eval alone names Black" \
+    [::reviewcoach::losingSide $resignedWon "*"] black
+checkEq "and the line is suppressed" \
+    [::reviewcoach::turnSuppressed $resignedWon 0-1] 1
+checkEq "but never for a result that agrees with the eval" \
+    [::reviewcoach::turnSuppressed $resignedWon "*"] 0
+set resSum [::reviewcoach::summaryFacts $resignedWon [dict create result 0-1 opening Test]]
+check "a resignation in a won position writes no turn line" \
+    [expr {[string first "the game turned here" $resSum] < 0}] \
+    [string range $resSum 0 400]
+check "and the winner's error is not named as the turn" \
+    [expr {[string first "the game turned here: 2...Nc6" $resSum] < 0}]
+
+# The other shape of the same contradiction: the evaluation says BLACK was
+# winning to the end (-900) and the result says White won. White's slip at move
+# 3 is the tempting candidate, and naming it would make the winner's own error
+# the turn.
 set disagree [ruyGame {
     {Best -20} {Best -20} {Best -40} {Best -40}
     {Inaccuracy -300} {Best -900} {Best -900} {Best -900}
 }]
-checkEq "a decisive result decides the losing side even against the eval" \
-    [::reviewcoach::losingSide $disagree 1-0] black
-checkEq "while the eval alone would have named the other side" \
+checkEq "a decisive result against the eval names no side" \
+    [::reviewcoach::losingSide $disagree 1-0] ""
+checkEq "while the eval alone names the side behind at the seal" \
     [::reviewcoach::losingSide $disagree "*"] white
 set disSum [::reviewcoach::summaryFacts $disagree [dict create result 1-0 opening Test]]
-check "the result wins over an eval that disagrees" \
+check "and the contradicted line is not written" \
     [expr {[string first "the game turned here" $disSum] < 0}] \
     [string range $disSum 0 300]
 
-# A draw has no loser: White was winning and threw it, the game came back to
-# level, and the line names the move that lost the win - worded so that it calls
-# neither side a winner or a loser, because the side that was winning lost the
-# win and the side that was losing won it.
+# A draw with a big swing: White reached +900 and gave it back, so no decisive
+# lead held to the end and the final eval is level. Both sides stay, and the
+# line names the move that threw the win - worded so that it calls neither side
+# a winner or a loser, because the side that was winning lost the win.
 set drawn [ruyGame {
     {Best 20} {Best 20} {Best 900} {Best 900}
     {Blunder 0} {Best 0} {Best 0} {Best 0}
 }]
-checkEq "a draw has no losing side" [::reviewcoach::losingSide $drawn 1/2-1/2] ""
+checkEq "a level final eval names no side" [::reviewcoach::losingSide $drawn 1/2-1/2] ""
 set drawSum [::reviewcoach::summaryFacts $drawn [dict create result 1/2-1/2 opening Test]]
 check "a drawn game still names the move that threw the win" \
     [expr {[string first "the game turned here: 3.Bb5" $drawSum] >= 0}] \
     [string range $drawSum 0 400]
 check "and a drawn game calls neither side a winner or a loser" \
     [expr {![regexp -nocase {\m(winners?|losers?)\M} $drawSum]}] $drawSum
+
+# A game the review could not score: no eval anywhere, so no seal, no final eval
+# to read a side from, and no cost to rank an error by. None of the facts above
+# can be stated, and an unranked error is not "the costliest error".
+set noEval {}
+# `mv`, not `m`: a bare `foreach` at file scope writes the GLOBAL `m` the later
+# "the same input gives the same facts" checks compare against.
+foreach mv [ruyGame {
+    {Best 0} {Blunder 0} {Best 0} {Inaccuracy 0}
+    {Best 0} {Best 0} {Best 0} {Best 0}
+}] {
+    # Every scored field empty, which is what a review that could not reach an
+    # engine leaves behind - the keys are there, the numbers are not.
+    foreach k {eval_before_white eval_after_white eval_before_cp eval_after_cp
+               player_before player_after} {
+        dict set mv $k ""
+    }
+    lappend noEval $mv
+}
+checkEq "a game with no eval data names no side" \
+    [::reviewcoach::losingSide $noEval 1-0] ""
+checkEq "and no turn" [::reviewcoach::turningMove $noEval 1-0] ""
+set noEvalSum [::reviewcoach::summaryFacts $noEval [dict create result 1-0 opening Test]]
+check "and writes no turn line" \
+    [expr {[string first "the game turned here" $noEvalSum] < 0}] \
+    [string range $noEvalSum 0 300]
 
 # ── the punishment's cost, read where the exchange settles ───────────────────
 #
