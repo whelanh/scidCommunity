@@ -884,21 +884,33 @@ Measured on the owner's game (Hornet Open round 2): the old selection named
 `27.Kg3`, the fix names `26.Ne3`, and the middlegame paragraph keeps naming
 `24.g6` and `26.Ne3`.
 
-**Whose error the turn line names comes from the result.** A decisive result
-(`1-0`, `0-1`) names the losing side outright; the sign of the final eval is
-consulted only when the result is unspecified (`*`, or absent). A decisive result
-beside an eval that disagrees is an annotation fault, and the record of the result
-is what happened, so the two are not reconciled: the result decides. `losingSide`
-is that one answer, and both readers use it — `turningMove` in place of its own
-eval-only reading, and the summary's fallback (the costliest error at or before
-the seal, used when the scan finds nothing) filters to that side. Without the
-filter the fallback can mark the winner's own error as the move the game turned
-on, which contradicts the result, and `punishmentFacts` then describes the
-punishment of a move that decided nothing. A draw has no loser, so the fallback
-keeps both sides there and the wording calls neither side a winner or a loser:
-a game is rarely even throughout, so at some point one side was winning, and a
-draw is a loss for that side and a win for the other — the move the line names is
-the one that threw the win, and which side played it is not the point.
+**Whose error the turn line names comes from the evaluation.** The evaluation is
+the evidence of who was winning; the result is the record of an event, and the
+two can legitimately disagree — a player resigns or flags in a won position, and
+a draw is agreed one move from mate. So `losingSide` reads the side in three
+steps: the side behind at the **seal** (the decisive lead that held to the end,
+read off the turn list `turnEvents` builds, so the summary's side and the turns
+fact cannot disagree); else the sign of the final eval; else no side at all — a
+level final eval (`|cp| < 100`, the line the turn list itself calls level) or no
+eval. A resignation, a flag-fall or an agreed draw cannot distort any of it,
+because the result is not consulted to pick the side.
+
+**The result is a veto, never the selector.** A decisive result (`1-0`, `0-1`)
+whose loser is not the side the evaluation names suppresses the turn line
+outright: that game was ended by the result, not by a move, so no move of it
+turned. The tempting candidate there is the *winner's* own error — in a game
+White resigned one move after reaching a winning eval, the fallback would
+otherwise name Black's slip as the turn of a game Black won. That question is
+asked separately (`turnSuppressed`), because "" from `losingSide` also covers a
+draw and a level final eval, and there both sides stay: a game is rarely even
+throughout, so at some point one side was winning, a draw is a loss for that side
+and a win for the other, and the move the line names is the one that threw the
+win — which side played it is not the point, and the wording calls neither side
+a winner or a loser. Both readers use the helper — `turningMove` in place of its
+own eval-only reading, and the summary's fallback (the costliest error at or
+before the seal, used when the scan finds nothing), which also refuses to rank an
+error the review could not score: with no eval there is no cost, so nothing there
+is "the costliest error" and the game names no move at all.
 
 **A punishment's cost is read where its exchange settles.** `settledMove` walks
 forward from the turning move to the first ply that has stopped paying: neither
