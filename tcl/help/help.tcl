@@ -5857,6 +5857,15 @@ set helpText(Eboards) {<h1>Electronic Chess Boards</h1>
   Linux system needs installed (the Qt Pascal library and a udev rule).
   There are no drivers for macOS.
   </p>
+  <p>
+  On Linux, use scidCommunity from the <b>.deb</b>, <b>.rpm</b> or
+  <b>AppImage</b> download (or the AUR or Copr packages). The
+  <b>Flatpak</b> and <b>Snap</b> versions cannot run the drivers: they
+  run engines inside their sandbox, which does not have the Qt Pascal
+  library the drivers need (nor, for a board on USB or Bluetooth, access
+  to the board). A driver started from them stops at once, with the
+  message "The connection with the engine terminated unexpectedly".
+  </p>
 
   <h3>Connecting a board</h3>
   <ul>
