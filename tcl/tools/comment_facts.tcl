@@ -1434,6 +1434,14 @@ proc ::facts::punishmentLine {m} {
     set fa [afterMoveFen [dict get $m fen_before] [dict get $m played]]
     if {$fa eq ""} { return "" }
     set first [lindex $pv 0]
+    # A punishment is a move the position can play. describeMove updates a board
+    # without asking whether the move is legal, so an engine line that does not
+    # belong to the position would still be named by the descriptive fallback.
+    set legal 0
+    catch {
+        set legal [expr {[lsearch -exact [::chessboard::legalMoves [::chessboard::fromFen $fa]] $first] >= 0}]
+    }
+    if {!$legal} { return "" }
     set ply 0
     if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
         set ply [dict get $m ply]

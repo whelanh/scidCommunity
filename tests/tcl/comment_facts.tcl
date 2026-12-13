@@ -681,6 +681,16 @@ check "a punishment that is not mate makes no mate claim" \
 check "and it is still named by its annotation" \
     [string match {*the punishment: 7...Nd6*} $quietPunish] $quietPunish
 
+# The reply has to be a move this position can play. describeMove updates a
+# board without asking whether the move is legal, so an engine line that does not
+# belong to the position was still named: after 1.e4, e7e4 reads as Black's pawn
+# taking the pawn on e4, and that name became a punishment fact.
+set illegalPunish [dict create ply 1 side white played e2e4 \
+    fen_before {rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1} \
+    classification mistake punish_pv {e7e4}]
+checkEq "a reply the position cannot play is not a punishment" \
+    [::facts::punishmentLine $illegalPunish] ""
+
 # ---- a played move is named by its annotation, not by a description ---------
 # The owner's play-test read "White's pawn moving from b2 to b3" where "9.b3"
 # was both shorter and easier to find on the scoresheet. FACTS is what the model
