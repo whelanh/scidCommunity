@@ -131,7 +131,9 @@ export const GAMELIST_COLUMNS: readonly GameListColumnDef[] = [
       const avg =
         r.avgElo !== undefined
           ? r.avgElo
-          : Math.floor((r.whiteElo + r.blackElo) / 2);
+          : r.whiteElo > 0 && r.blackElo > 0
+            ? Math.floor((r.whiteElo + r.blackElo) / 2)
+            : 0;
       return avg > 0 ? String(avg) : "";
     },
   },
@@ -407,7 +409,7 @@ export interface GameListColumnsState {
 export const GAMELIST_COLUMNS_STORAGE_KEY = "scid-web-gamelist-columns-v1";
 
 function isColumnId(val: unknown): val is GameListColumnId {
-  return typeof val === "string" && val in GAMELIST_COLUMN_MAP;
+  return typeof val === "string" && Object.prototype.hasOwnProperty.call(GAMELIST_COLUMN_MAP, val);
 }
 
 export function createColumnsStateFromVisible(
@@ -554,6 +556,7 @@ export function buildGridTemplate(cols: readonly GameListColumnDef[]): string {
 }
 
 export function computeMinTableWidth(cols: readonly GameListColumnDef[]): number {
-  // Include horizontal padding (16px) so columns never collapse on narrow panes
-  return cols.reduce((sum, c) => sum + c.minPx, 16);
+  // 16px horizontal padding plus 18px reserved for the body's stable
+  // scrollbar gutter so the last column is never clipped on narrow panes
+  return cols.reduce((sum, c) => sum + c.minPx, 16 + 18);
 }

@@ -530,7 +530,12 @@ export function GameListPane({
           role="region"
           aria-label="Games table"
         >
-          <div className="gamelist-table-frame" style={tableFrameStyle}>
+          <div
+            className="gamelist-table-frame"
+            style={tableFrameStyle}
+            role="table"
+            aria-label="Games"
+          >
             <div className="virtual-head" role="row">
               {visibleColumns.map((col) => {
                 const active = Boolean(col.sortCode && sort[0] === col.sortCode);
