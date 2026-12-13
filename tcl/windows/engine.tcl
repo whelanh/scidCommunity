@@ -3112,6 +3112,23 @@ proc ::enginewin::getEngineColor {id pv} {
 
 # If any, closes the connection with the current engine.
 # If "config" is not "" opens a connection with a new engine.
+# The protocols ::engine::connect tries for a preset's protocol field.
+# A preset marked UCI is spoken to in UCI only. Trying xboard as well, 2 s
+# after "uci" went unanswered, is for a new preset whose protocol is not yet
+# known (it is saved once the engine answers): an engine known to be UCI that
+# is merely slow to answer - an e-board driver still reaching its board -
+# would be sent "xboard" and "protover 2", and Graham O'Neill's drivers then
+# switch to xboard mode. A preset that is really xboard can be set so in its
+# Protocol field.
+proc ::enginewin::protocolFor {uci} {
+    switch -- $uci {
+        0 { return "xboard" }
+        1 { return "uci" }
+        2 { return "network" }
+        default { return [list uci xboard] }
+    }
+}
+
 proc ::enginewin::connectEngine {id enginename} {
     ::enginewin::playStop $id
     ::engine::close $id
@@ -3147,12 +3164,7 @@ proc ::enginewin::connectEngine {id enginename} {
 
     update idletasks
 
-    switch $uci {
-      0 { set protocol "xboard" }
-      1 { set protocol [list uci xboard] }
-      2 { set protocol "network" }
-      default { set protocol [list uci xboard] }
-    }
+    set protocol [::enginewin::protocolFor $uci]
     if {[catch {
         if {$wdir != "" && $wdir != "."} {
             set oldwdir [pwd]
