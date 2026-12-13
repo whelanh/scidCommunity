@@ -506,6 +506,37 @@ checkEq "and the same encoding names nothing without the right" \
 checkEq "a king onto a rook that is not castling is not named" \
     [::facts::playable [::chessboard::fromFen {4k2r/8/8/8/8/8/8/4K3 w - - 0 1}] e8h8] 0
 
+# The landing square is not the encoded target. A Chess960 castle is sent as the
+# king onto its own rook, so `to` is the ROOK's square, and after the move that
+# square is empty. Every read of "where the moved piece now stands" - its
+# attacks from there, what can take it there - has to use the square the king
+# really reaches, or it measures an empty square.
+puts "\nthe square a Chess960 castle really lands on"
+
+foreach {label fen uci wantTo wantLands} {
+    {a normal castle}          {4k3/8/8/8/8/8/8/4K2R w K - 0 1} e1g1 g1 g1
+    {a Chess960 kingside one}  {4k3/8/8/8/8/8/8/4K2R w K - 0 1} e1h1 h1 g1
+    {a Chess960 queenside one} {4k3/8/8/8/8/8/8/R3K3 w Q - 0 1} e1a1 a1 c1
+} {
+    set d [::facts::describeMove $fen $uci]
+    checkEq "$label keeps $wantTo as the square the encoding names" \
+        [dict get $d to] $wantTo
+    checkEq "and lands the king on $wantLands" [dict get $d lands] $wantLands
+    checkEq "and is a castle" [dict get $d castle] 1
+}
+
+# The king's attacks are read from that square. Black castles queenside, the
+# king e8 onto the rook a8: the king lands on c8 and attacks the knight on d7
+# from there. Read from the rook's square - a8, empty once the castle is played
+# - the scan found no piece at all and the motif line said nothing about it.
+set castle960Fen {r3k3/3N4/8/8/8/8/8/1K6 b a - 0 1}
+set castle960Move [dict create fen_before $castle960Fen played e8a8 side black ply 21]
+checkEq "the castled king attacks from the square it lands on" \
+    [::facts::motifLines $castle960Move] "{it attacks the knight on d7}"
+checkEq "and the rook's square it was encoded on is empty afterwards" \
+    [lindex [dict get [::chessboard::makeMove [::chessboard::fromFen $castle960Fen] e8a8] board] \
+        [::chessboard::sqIndex a8]] ""
+
 # ---------------------------------------------------------------------------
 # The engine's line, as a scoresheet writes it (#422 item 2)
 #
