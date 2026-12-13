@@ -207,32 +207,17 @@ proc ::reviewcoach::resultLoser {result} {
     return ""
 }
 
-# Is the turn line suppressed - does a decisive result contradict the eval?
+# The side the turn line may name, or "" when there is none to name: a level
+# final eval with no seal, or no eval at all. It reads the EVALUATION only - the
+# side behind at the seal (`turnEvents`), else the sign of the final eval.
 #
-# A resignation or a flag in a won position has no turning move: the result
-# ended the game, not a move, and the side that was winning on the board is the
-# side the record says lost. Emitting a line there would name the OTHER side's
-# error as the turn - a move in a game that side won. So the result is a veto,
-# never the selector: it can only take the line away, and the eval alone says
-# whose line it is.
-#
-# "" from `losingSide` cannot carry this on its own: a drawn game and a level
-# final eval answer "" too, and there both sides stay (see the summary's
-# fallback), so the veto is asked separately.
-proc ::reviewcoach::turnSuppressed {moves result} {
-    set side [evalSide $moves]
-    if {$side eq ""} { return 0 }
-    set rl [resultLoser $result]
-    return [expr {$rl ne "" && $rl ne $side}]
-}
-
-# The side the turn line may name, or "" when it may name neither - a draw with
-# a level final eval, no eval at all - or when the line is suppressed
-# altogether. `evalSide` and `turnSuppressed` hold the whole rule; both readers
-# (`turningMove`, the summary's fallback) take "" as "no side", so the rule
-# lives in one place.
+# The result is deliberately NOT consulted. The review is about the game, not
+# the players: a winning player who resigns or agrees a draw made a player
+# decision, not a chess one, and it does not move the point at which the game
+# turned. The line still names the move that threw the win, and says nothing
+# about the player - that question belongs to player analysis, not to a game's
+# annotation.
 proc ::reviewcoach::losingSide {moves result} {
-    if {[turnSuppressed $moves $result]} { return "" }
     return [evalSide $moves]
 }
 
@@ -279,9 +264,9 @@ proc ::reviewcoach::losingSide {moves result} {
 # behind at the seal, else the sign of the final eval - so a resignation or an
 # agreed draw cannot misname it. "" means there is no line to write: the scan
 # names a loser's error and nothing else. A game with no seal, no decisive final
-# eval or no eval at all answers "", and a decisive result that contradicts the
-# eval suppresses the line, which the summary's fallback asks about separately
-# (`turnSuppressed`).
+# eval or no eval at all answers "". The result is not consulted (see
+# `losingSide`), so a resignation or an agreed draw in a won position does not
+# take the line away.
 proc ::reviewcoach::turningMove {moves {result ""}} {
     set loser [losingSide $moves $result]
     if {$loser eq ""} { return "" }
@@ -884,12 +869,7 @@ proc ::reviewcoach::summaryFacts {moves game} {
     }
 
     set turn [turningMove $moves $res]
-    # A decisive result the eval contradicts suppresses the line outright (see
-    # `turnSuppressed`): a resignation in a won position has no turning move,
-    # and the fallback below would name the winner's error as it. "" from
-    # `losingSide` alone cannot say that - a draw and a level final eval answer
-    # "" too, and there both sides stay.
-    if {$turn eq "" && ![turnSuppressed $moves $res]} {
+    if {$turn eq ""} {
         # No error inside the window. Take the costliest error at or before the
         # seal: a move made after the game was decided cannot be the move that
         # decided it, and the turns fact above says where the seal is. A game

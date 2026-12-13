@@ -895,18 +895,13 @@ level final eval (`|cp| < 100`, the line the turn list itself calls level) or no
 eval. A resignation, a flag-fall or an agreed draw cannot distort any of it,
 because the result is not consulted to pick the side.
 
-**The result is a veto, never the selector.** A decisive result (`1-0`, `0-1`)
-whose loser is not the side the evaluation names suppresses the turn line
-outright: that game was ended by the result, not by a move, so no move of it
-turned. The tempting candidate there is the *winner's* own error — in a game
-White resigned one move after reaching a winning eval, the fallback would
-otherwise name Black's slip as the turn of a game Black won. That question is
-asked separately (`turnSuppressed`), because "" from `losingSide` also covers a
-draw and a level final eval, and there both sides stay: a game is rarely even
-throughout, so at some point one side was winning, a draw is a loss for that side
-and a win for the other, and the move the line names is the one that threw the
-win — which side played it is not the point, and the wording calls neither side
-a winner or a loser. Both readers use the helper — `turningMove` in place of its
+**The result is not consulted at all.** The review is about the game, not the players: a winning
+player who resigns, flags or agrees a draw made a player decision, not a chess one, and it does not
+move the point at which the game turned. The line still names the move that threw the win, and it says
+nothing about the player; that question belongs to player analysis, on the review's own surfaces, not
+to a game's annotation.
+
+Both readers use the helper — `turningMove` in place of its
 own eval-only reading, and the summary's fallback (the costliest error at or
 before the seal, used when the scan finds nothing), which also refuses to rank an
 error the review could not score: with no eval there is no cost, so nothing there

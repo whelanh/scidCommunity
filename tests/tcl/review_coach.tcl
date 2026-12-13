@@ -564,45 +564,42 @@ check "and White's own error is the move the line names" \
     [expr {[string first "the game turned here: 2.Nf3" $noSealSum] >= 0}] \
     [string range $noSealSum 0 400]
 
-# The owner's example: White reaches a winning eval and resigns on the next
-# move, so the result says Black won. No move ended that game - the result did -
-# so nothing is named. Black's earlier inaccuracy on move 2 is the tempting
-# candidate the fallback would otherwise pick, and naming it would call the
-# winner's own error the turn of a game the winner won.
+# The owner's example: White reaches a winning eval and resigns, so the result
+# says Black won 0-1. The review is about the game, not the players: the
+# resignation is a player decision and does not move where the game turned, so
+# the line still names the move that threw the win - Black's inaccuracy on move
+# 2, read off the evaluation - and says nothing about the resignation.
 set resignedWon [ruyGame {
     {Best 20} {Best 20} {Best 40} {Inaccuracy 40}
     {Best 40} {Best 40} {Best 900} {Best 900}
 }]
-checkEq "a resignation in a won position names no side" \
-    [::reviewcoach::losingSide $resignedWon 0-1] ""
-checkEq "while the eval alone names Black" \
+checkEq "a resignation in a won position names the side the eval names" \
+    [::reviewcoach::losingSide $resignedWon 0-1] black
+checkEq "and the result does not change it" \
     [::reviewcoach::losingSide $resignedWon "*"] black
-checkEq "and the line is suppressed" \
-    [::reviewcoach::turnSuppressed $resignedWon 0-1] 1
-checkEq "but never for a result that agrees with the eval" \
-    [::reviewcoach::turnSuppressed $resignedWon "*"] 0
 set resSum [::reviewcoach::summaryFacts $resignedWon [dict create result 0-1 opening Test]]
-check "a resignation in a won position writes no turn line" \
-    [expr {[string first "the game turned here" $resSum] < 0}] \
+check "a resignation in a won position still writes the turn line" \
+    [expr {[string first "the game turned here" $resSum] >= 0}] \
     [string range $resSum 0 400]
-check "and the winner's error is not named as the turn" \
-    [expr {[string first "the game turned here: 2...Nc6" $resSum] < 0}]
+check "and it names the move that threw the win" \
+    [expr {[string first "the game turned here: 2...Nc6" $resSum] >= 0}] \
+    [string range $resSum 0 400]
+check "and says nothing about the resignation" \
+    [expr {![regexp -nocase {resign} $resSum]}] $resSum
 
 # The other shape of the same contradiction: the evaluation says BLACK was
-# winning to the end (-900) and the result says White won. White's slip at move
-# 3 is the tempting candidate, and naming it would make the winner's own error
-# the turn.
+# winning to the end (-900) and the result says White won. The eval is the
+# evidence, so the line names White's slip at move 3 - the move that threw the
+# game - and the result is not consulted.
 set disagree [ruyGame {
     {Best -20} {Best -20} {Best -40} {Best -40}
     {Inaccuracy -300} {Best -900} {Best -900} {Best -900}
 }]
-checkEq "a decisive result against the eval names no side" \
-    [::reviewcoach::losingSide $disagree 1-0] ""
-checkEq "while the eval alone names the side behind at the seal" \
-    [::reviewcoach::losingSide $disagree "*"] white
+checkEq "a decisive result against the eval does not silence the side" \
+    [::reviewcoach::losingSide $disagree 1-0] white
 set disSum [::reviewcoach::summaryFacts $disagree [dict create result 1-0 opening Test]]
-check "and the contradicted line is not written" \
-    [expr {[string first "the game turned here" $disSum] < 0}] \
+check "and the turn line is still written" \
+    [expr {[string first "the game turned here: 3." $disSum] >= 0}] \
     [string range $disSum 0 300]
 
 # A draw with a big swing: White reached +900 and gave it back, so no decisive
