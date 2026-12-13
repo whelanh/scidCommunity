@@ -192,7 +192,7 @@ check "and no fact recites the engine's moves" \
 check "no punishment fact claims a mate the engine's line does not show" \
     [expr {[string first "threatens mate" $mf] < 0}] $mf
 check "and the mate it ends in is a fact the summary can state" \
-    [expr {[string first "it ends in checkmate" $mf] >= 0 || [string first "ends in checkmate" $mf] >= 0}] $mf
+    [expr {[lsearch -exact [split $mf "\n"] {the punishment according to the engine ends in checkmate}] >= 0}] $mf
 
 # The turning point is the error that began the collapse, not the later move
 # that crossed a threshold. The shape is a real game: the queen blunder leaves
