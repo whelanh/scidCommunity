@@ -79,9 +79,11 @@ check "each fact stays on its own line" \
 
 puts "\nthe game facts"
 
-set gfgame [dict create result 1-0 opening "Test Opening"]
+# The fixture's only error is White's, so the result has to be one Black won:
+# a game White won cannot have its turn line name White's own inaccuracy.
+set gfgame [dict create result 0-1 opening "Test Opening"]
 set gf [::reviewcoach::gameFacts $moves $gfgame]
-foreach want {{result: White won} {opening: Test Opening} {the level this game's play showed:} {the game turned here} {weakest phase}} {
+foreach want {{result: Black won} {opening: Test Opening} {the level this game's play showed:} {the game turned here} {weakest phase}} {
     check "it carries $want" [expr {[string first $want $gf] >= 0}]
 }
 check "and the moves that changed the result" \
@@ -476,6 +478,88 @@ foreach item [::reviewcoach::buildPrompts $lateOnly [dict create result 0-1 open
 check "the batch's summary rules match its ask" \
     [expr {[string first "names no move the game turned on" [dict get $lateBatch rules]] >= 0
         && [string first "names no move the game turned on" [dict get $lateBatch ask]] >= 0}] $lateBatch
+
+# ── whose error the turn line names ─────────────────────────────────────────
+#
+# The fallback draws from every error by either side, while the scan names only
+# the loser's. A game the winner won may therefore not say the winner's own
+# error turned it: the line would contradict the result, and `punishmentFacts`
+# would describe the winner's punishment for a move that decided nothing.
+#
+# The losing side is read from the result when the result is decisive; the sign
+# of the final eval is only the fallback for an unspecified result ("*"); a draw
+# has no loser and keeps both sides. These fixtures are the same eight plies of
+# a Ruy Lopez with synthetic figures - a shape (who was winning, where the lead
+# was restored, who slipped), not a game's record.
+puts "\nwhose error the game turned on"
+
+set ruyUci "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6"
+set ruySan "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6"
+proc ruyGame {rows} { return [playedGame $::ruyUci $::ruySan $rows] }
+
+# White wins. White slips once inside the window (500 -> 400) and the decisive
+# lead is restored two plies later; Black never errs.
+set winnerSlip [ruyGame {
+    {Best 480} {Best 480} {Best 500} {Best 500}
+    {Inaccuracy 400} {Best 400} {Best 900} {Best 900}
+}]
+checkEq "the losing side of a decisive game is the side the result says lost" \
+    [::reviewcoach::losingSide $winnerSlip 1-0] black
+set slipSum [::reviewcoach::summaryFacts $winnerSlip [dict create result 1-0 opening Test]]
+check "a winner's own error is never the move the game turned on" \
+    [expr {[string first "the game turned here" $slipSum] < 0}] \
+    [string range $slipSum 0 300]
+
+# The same game with one black error inside the window: the losing side's own
+# error is what the line names, not nothing.
+set loserErr [ruyGame {
+    {Best 480} {Best 480} {Best 500} {Best 500}
+    {Inaccuracy 400} {Blunder 700} {Best 900} {Best 900}
+}]
+set errSum [::reviewcoach::summaryFacts $loserErr [dict create result 1-0 opening Test]]
+check "the loser's own error is named" \
+    [expr {[string first "the game turned here: 3...a6" $errSum] >= 0}] \
+    [string range $errSum 0 300]
+
+# A game whose result is not specified falls back to the sign of the final eval,
+# which here agrees with the decisive result above.
+checkEq "an unspecified result leaves the losing side to the final eval" \
+    [::reviewcoach::losingSide $loserErr "*"] black
+set starSum [::reviewcoach::summaryFacts $loserErr [dict create result "*" opening Test]]
+check "and the same error is named" \
+    [expr {[string first "the game turned here: 3...a6" $starSum] >= 0}]
+
+# The annotations say Black was winning to the end; the result says White won -
+# an annotation fault. The result decides, so the loser is Black, who never
+# erred, and White's slip is not the turn. Nothing reconciles the two.
+set disagree [ruyGame {
+    {Best -20} {Best -20} {Best -40} {Best -40}
+    {Inaccuracy -300} {Best -900} {Best -900} {Best -900}
+}]
+checkEq "a decisive result decides the losing side even against the eval" \
+    [::reviewcoach::losingSide $disagree 1-0] black
+checkEq "while the eval alone would have named the other side" \
+    [::reviewcoach::losingSide $disagree "*"] white
+set disSum [::reviewcoach::summaryFacts $disagree [dict create result 1-0 opening Test]]
+check "the result wins over an eval that disagrees" \
+    [expr {[string first "the game turned here" $disSum] < 0}] \
+    [string range $disSum 0 300]
+
+# A draw has no loser: White was winning and threw it, the game came back to
+# level, and the line names the move that lost the win - worded so that it calls
+# neither side a winner or a loser, because the side that was winning lost the
+# win and the side that was losing won it.
+set drawn [ruyGame {
+    {Best 20} {Best 20} {Best 900} {Best 900}
+    {Blunder 0} {Best 0} {Best 0} {Best 0}
+}]
+checkEq "a draw has no losing side" [::reviewcoach::losingSide $drawn 1/2-1/2] ""
+set drawSum [::reviewcoach::summaryFacts $drawn [dict create result 1/2-1/2 opening Test]]
+check "a drawn game still names the move that threw the win" \
+    [expr {[string first "the game turned here: 3.Bb5" $drawSum] >= 0}] \
+    [string range $drawSum 0 400]
+check "and a drawn game calls neither side a winner or a loser" \
+    [expr {![regexp -nocase {\m(winners?|losers?)\M} $drawSum]}] $drawSum
 
 # ── the punishment's cost, read where the exchange settles ───────────────────
 #
@@ -1201,7 +1285,10 @@ for {set ply 1} {$ply <= 16} {incr ply} {
     lappend judged [mvAt $ply [expr {$ply % 2 ? "white" : "black"}] \
         e2e4 $cls 20 $to $fenAfter]
 }
-set game [dict create result 1-0 opening "Test Opening"]
+# The three judged plies are White's moves, so this is a game Black won: a
+# result of 1-0 here would put White's errors in a game White won, which the
+# turn line now refuses to name.
+set game [dict create result 0-1 opening "Test Opening"]
 set prompts [::reviewcoach::buildPrompts $judged $game]
 # Kept for the batch check further down, which needs ::reviewprose loaded: a
 # later section replaces `prompts` with questions of its own.
@@ -1587,7 +1674,7 @@ puts "\nthe same results set gives the same prompts"
 checkEq "the prompts are byte-identical on a second build" \
     [::reviewcoach::buildPrompts $judged $game] $prompts
 checkEq "and the order the game's facts were written in does not matter" \
-    [::reviewcoach::buildPrompts $judged [dict create opening "Test Opening" result 1-0]] $prompts
+    [::reviewcoach::buildPrompts $judged [dict create opening "Test Opening" result 0-1]] $prompts
 # No clock, no random: a prompt that changed between two runs of the same game
 # would be a prompt nobody could check.
 foreach p {banWords gameMeta movePrompt momentPrompt phasePrompt summaryPrompt parseSummary buildPrompts} {
@@ -1684,7 +1771,7 @@ puts "\nthe same input gives the same facts"
 
 checkEq "move facts are deterministic" [::reviewcoach::moveFacts $m] $facts
 checkEq "game facts are deterministic" \
-    [::reviewcoach::gameFacts $moves [dict create result 1-0 opening "Test Opening"]] $gf
+    [::reviewcoach::gameFacts $moves [dict create result 0-1 opening "Test Opening"]] $gf
 checkEq "so is the move prompt" [::reviewcoach::movePrompt $m $doc] $mp
 
 # ── the notation the scoresheet uses survives the reply cleaner ─────────────
