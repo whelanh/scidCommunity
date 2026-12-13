@@ -535,8 +535,9 @@ export function GameListPane({
             style={tableFrameStyle}
             role="table"
             aria-label="Games"
+            aria-rowcount={matched + 1}
           >
-            <div className="virtual-head" role="row">
+            <div className="virtual-head" role="row" aria-rowindex={1}>
               {visibleColumns.map((col) => {
                 const active = Boolean(col.sortCode && sort[0] === col.sortCode);
                 const ariaSort = active
@@ -589,6 +590,7 @@ export function GameListPane({
 
             {pageError && (
               <div
+                role="row"
                 className="empty-state"
                 style={{
                   display: "flex",
@@ -599,30 +601,39 @@ export function GameListPane({
                   color: "var(--danger)",
                 }}
               >
-                <span>Error loading games: {pageError}</span>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    failedPagesRef.current.clear();
-                    setPageError(null);
-                    setCacheVersion((v) => v + 1);
-                  }}
-                >
-                  Retry
-                </button>
+                <span role="cell">Error loading games: {pageError}</span>
+                <span role="cell">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      failedPagesRef.current.clear();
+                      setPageError(null);
+                      setCacheVersion((v) => v + 1);
+                    }}
+                  >
+                    Retry
+                  </button>
+                </span>
               </div>
             )}
 
-            <div ref={scrollRef} className="virtual-body">
+            <div ref={scrollRef} className="virtual-body" role="rowgroup">
               {baseId === null ? (
-                <div className="empty-state">No database open.</div>
+                <div className="empty-state" role="row">
+                  <span role="cell">No database open.</span>
+                </div>
               ) : initialLoading && rowsInWindow === 0 ? (
-                <div className="empty-state">Loading…</div>
+                <div className="empty-state" role="row">
+                  <span role="cell">Loading…</span>
+                </div>
               ) : rowsInWindow === 0 ? (
-                <div className="empty-state">No matching games.</div>
+                <div className="empty-state" role="row">
+                  <span role="cell">No matching games.</span>
+                </div>
               ) : (
                 <div
+                  role="presentation"
                   style={{
                     blockSize: `${virtualizer.getTotalSize()}px`,
                     inlineSize: "100%",
@@ -641,6 +652,7 @@ export function GameListPane({
                       <div
                         key={vi.key}
                         role="row"
+                        aria-rowindex={absRow + 2}
                         className={`virtual-row ${
                           isSelected ? "selected" : ""
                         } ${isDeleted ? "deleted" : ""}`}

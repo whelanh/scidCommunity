@@ -1035,6 +1035,9 @@
   letter-spacing: 0.04em;
   color: var(--text-secondary);
   flex-shrink: 0;
+  /* reserve the same gutter as .virtual-body so both grids share track widths */
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
 }
 
 .virtual-head-cell {
