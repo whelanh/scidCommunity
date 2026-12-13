@@ -256,10 +256,22 @@ proc ::facts::describeMove {fen uci} {
         set victim ""
         set capSq $to
     }
+    # Where the moved piece actually stands after the move. `to` is the square
+    # the encoding names, which for a Chess960 castle is the ROOK's - the king
+    # is on the g or c file of its own rank, and that rook square is empty once
+    # the move is played. Every question about the square the moved piece now
+    # occupies (its attacks from there, what can take it there) has to read
+    # this, or it reads an empty square. For every other move the two agree.
+    set lands $to
+    if {$chess960Castle} {
+        set kingSide [expr {[::chessboard::fileOf $to] > [::chessboard::fileOf $from]}]
+        set lands [expr {[::chessboard::rankOf $from] * 8 + ($kingSide ? 6 : 2)}]
+    }
     set check [::chessboard::inCheck $after $them]
     return [dict create \
         piece [pieceName $piece] \
         from [::chessboard::sqName $from] to [::chessboard::sqName $to] \
+        lands [::chessboard::sqName $lands] \
         capture [pieceName $victim] capture_value [valueOf $victim] \
         capture_sq [::chessboard::sqName $capSq] \
         check $check \
@@ -648,19 +660,32 @@ proc ::facts::captureNet {fen uci} {
     if {[catch {
         set before [::chessboard::fromFen $fen]
         set to [::chessboard::sqIndex [string range $uci 2 3]]
+        set from [::chessboard::sqIndex [string range $uci 0 1]]
         set board [dict get $before board]
+        set piece [lindex $board $from]
         set victim [lindex $board $to]
         set gained 0
         if {$victim ne ""} {
             set gained [valueOf $victim]
         } else {
             # the ep square is empty; only a pawn moving there captures
-            set from [::chessboard::sqIndex [string range $uci 0 1]]
-            set mover [lindex $board $from]
-            if {$to == [dict get $before ep] && $mover ne "" &&
-                [string tolower $mover] eq "p"} {
+            if {$to == [dict get $before ep] && $piece ne "" &&
+                [string tolower $piece] eq "p"} {
                 set gained 1
             }
+        }
+        # A Chess960 castle is sent as the king onto its own rook, and
+        # `makeMove` plays it as the castle it is: nothing is captured, and the
+        # king ends on the g or c file of its own rank rather than on `to`.
+        # Read as a capture this counted the castle as winning the rook (+5)
+        # and asked `see` about the rook square the king never reached.
+        set ownRook [expr {[dict get $before side] eq "w" ? "R" : "r"}]
+        set castle [expr {[string tolower $piece] eq "k" && $victim eq $ownRook}]
+        set seesq $to
+        if {$castle} {
+            set gained 0
+            set kingSide [expr {[::chessboard::fileOf $to] > [::chessboard::fileOf $from]}]
+            set seesq [expr {[::chessboard::rankOf $from] * 8 + ($kingSide ? 6 : 2)}]
         }
         # A promotion is material gained even though nothing was captured, and
         # SEE values the promoted piece when it is taken back. The pawn leaves
@@ -670,7 +695,7 @@ proc ::facts::captureNet {fen uci} {
             set promoted [expr {[valueOf [string index $uci 4]] - [valueOf p]}]
         }
         set after [::chessboard::makeMove $before $uci]
-        set net [expr {$gained + $promoted - [::chessboard::see $after $to]}]
+        set net [expr {$gained + $promoted - [::chessboard::see $after $seesq]}]
     }]} {}
     return $net
 }
@@ -698,7 +723,10 @@ proc ::facts::gainsOf {fen uci mover} {
     # bishop back. An attack by a piece that is itself lost on the square is not
     # a threat, and a capture that is taken back is a trade.
     set fromSq [dict get $d from]
-    set toSq [dict get $d to]
+    # The square the moved piece now stands on: for a Chess960 castle `to` is
+    # the rook's square and the board there is empty, so the arrival check ran
+    # on a square nothing had landed on.
+    set toSq [dict get $d lands]
     set toIdx -1
     if {$toSq ne ""} { catch { set toIdx [::chessboard::sqIndex $toSq] } }
     set arrivedLost 0
@@ -889,8 +917,11 @@ proc ::facts::motifLines {m} {
     }
     if {[dict get $p develops]} { lappend lines "it develops a minor piece" }
 
-    # what the moved piece hits from its new square
-    set to [::chessboard::sqIndex [dict get $p to]]
+    # what the moved piece hits from its new square. `lands` is that square: a
+    # Chess960 castle's `to` is the rook's square, and the board there is empty
+    # once the castle is played, so reading `to` here found no piece at all and
+    # the castled king's attacks were never scanned.
+    set to [::chessboard::sqIndex [dict get $p lands]]
     set hits {}
     set board [dict get $after board]
     for {set i 0} {$i < 64} {incr i} {
@@ -959,7 +990,7 @@ proc ::facts::motifLines {m} {
     # The piece that moved is special: it did not "save" itself by leaving a
     # square, and it is not "left hanging" on a square it never stood on.
     set fromSq [dict get $p from]
-    set toSq [dict get $p to]
+    set toSq [dict get $p lands]
     set wasHangingAtFrom [expr {[lsearch -exact $mineBefore [list [dict get $p piece] $fromSq]] >= 0}]
     set isHangingAtTo [expr {[lsearch -exact $mineAfter [list [dict get $p piece] $toSq]] >= 0}]
     set newHangs {}
