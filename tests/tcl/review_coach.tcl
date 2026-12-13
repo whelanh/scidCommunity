@@ -253,6 +253,49 @@ foreach ev {0 150 -900 -900 -900 -900 -900 900} {
 checkEq "a recovery before the collapse does not name an obsolete error" \
     [dict get [::reviewcoach::turningMove $recovery] ply] 28
 
+# A decisive lead that appears before the loser regained 20% decides the game
+# there. Black errs on move 15 and White is at +900; that lead never ends, though
+# Black climbs back to 25% (the eval falls to +250 - still a White lead, so the
+# turn list does not close it) and errs again on move 30. Searched from the
+# loser's last competitive ply the window ran on to that later error and named
+# it, three moves after the game was sealed; searched from the seal it stops at
+# move 15, so the answer is the error after the last competitive ply and not the
+# one that came after the game was decided.
+puts "\nthe window ends at the seal, not at a later lead"
+
+set sealedGame {}
+set prev 0
+for {set ply 20} {$ply <= 64} {incr ply} {
+    set side [expr {$ply % 2 ? "white" : "black"}]
+    if {$ply <= 29} {
+        set ev 0 ; set cls best
+    } elseif {$ply == 30} {
+        set ev 900 ; set cls blunder
+    } elseif {$ply == 60} {
+        set ev 1500 ; set cls blunder
+    } else {
+        set ev [expr {$ply < 60 ? 250 : 1500}] ; set cls best
+    }
+    lappend sealedGame [turningMove $ply $side $cls $prev $ev]
+    set prev $ev
+}
+set st [::reviewcoach::turningMove $sealedGame]
+checkEq "the turning move is the error after the last competitive ply" [dict get $st ply] 30
+checkEq "and it is the loser's move" [dict get $st side] black
+check "and not the error Black made after the game was decided" \
+    [expr {[dict get $st ply] != 60}]
+# The seal is the one `turnFacts` names, read from the same turn list, so the
+# summary's sentence and the turn line name the same move.
+set stFacts [join [::reviewcoach::turnFacts $sealedGame] "\n"]
+check "the turns fact seals the game at the same move" \
+    [expr {[string first "sealed for White with a decisive lead from move 15" $stFacts] >= 0}] $stFacts
+
+# The same game with the seal a strong move by the winner: the loser's only
+# error comes after the seal, so there is no turning move - and the summary may
+# not fall back to that error, or its own turn line would name a move made after
+# the game was decided while its turns fact says the game was sealed before it.
+# Pinned on the owner's game once it is built, below.
+
 # ── the owner's game: the first error of the collapse, not the last nail ─────
 #
 # Hornet Open round 2, 2026-12-05, White lost. The review summarised it as
@@ -351,6 +394,26 @@ check "the summary's turn line names 26.Ne3" \
     [string range $hornetSummary 0 200]
 check "and the turns fact seals the game later, at move 34" \
     [expr {[string first "sealed for Black with a decisive lead from move 34" $hornetSummary] >= 0}]
+
+# The owner's game with every error before the seal erased: the only errors left
+# are ones White made after the game was decided (34...Nc5's inaccuracy and the
+# mate), so there is no turning move - and the summary may not fall back to one
+# of them, or its turn line would name a move made after the seal while its own
+# turns fact says the game was sealed at move 34.
+set lateOnly {}
+foreach lm $hornet {
+    if {[dict get $lm ply] <= 67} {
+        lappend lateOnly [dict replace $lm classification best]
+    } else {
+        lappend lateOnly $lm
+    }
+}
+checkEq "with no error before the seal there is no turning move" \
+    [::reviewcoach::turningMove $lateOnly] ""
+set lateSummary [::reviewcoach::summaryFacts $lateOnly [dict create result 0-1 opening Test]]
+check "and the summary names no move the game turned on" \
+    [expr {[string first "the game turned here" $lateSummary] < 0}] \
+    [string range $lateSummary 0 300]
 
 # ── the punishment's cost, read where the exchange settles ───────────────────
 #

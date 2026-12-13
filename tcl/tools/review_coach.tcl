@@ -178,12 +178,15 @@ proc ::reviewcoach::moveAt {moves ply} {
 # loser made none, the move that crossed the 10% line - and that one only when
 # it cost something (a crossing of a fraction of a point names nothing).
 #
-# The window stops at the ply the eval first shows a decisive lead (|cp| >= 800):
-# from there the game was decided, so an error after it cannot be the move that
-# decided it. That is the same ply `turnFacts` names, which is what keeps the
-# summary's sentence and the turns fact from disagreeing - a review may not say
-# in one paragraph that the game was sealed from move 34 and in another that it
-# turned three moves later.
+# The window stops at the seal - the decisive lead (|cp| >= 800) that held to
+# the end - because from there the game was decided, so an error after it
+# cannot be the move that decided it. That is the lead `turnFacts` names
+# ("sealed for White with a decisive lead from move 34"), taken from the turn
+# list itself (`turnEvents`) rather than re-derived here, which is what keeps
+# the summary's sentence and the turns fact from disagreeing - a review may not
+# say in one paragraph that the game was sealed from move 34 and in another that
+# it turned three moves later. A lead the game gave back is not a seal, and a
+# game that never sealed has no seal: there the window is the whole game.
 #
 # The win-chance line alone starts the collapse a move late at the bottom of its
 # curve: 20.3% is a lost position, and a game at 20.3% after the opponent's best
@@ -215,14 +218,23 @@ proc ::reviewcoach::turningMove {moves} {
         lappend seq [list [dict get $m ply] $wp $m]
     }
     set n [llength $seq]
-    # The last point the loser was still competitive. Everything from it on is
-    # the collapse, and the error that began it is the turning point - so the
-    # scan starts on the move played FROM it, comp + 1, never on the marker
-    # itself: a move that still left the loser at 20% has not crossed the line.
-    # The same off-by-one applies to the balance marker below.
+    set stop [expr {$n - 1}]
+    # The window ends at the seal: the decisive lead that held to the end, which
+    # is the lead `turnFacts` names ("sealed for White with a decisive lead from
+    # move 34"). Taken from the turn list rather than re-derived here, so the
+    # summary's sentence and the turn line cannot disagree. A lead the game gave
+    # back is not a seal - the game went on - and a competitive reading after the
+    # seal is a wobble inside a decided game, so the markers below are read no
+    # further than it.
+    set sealed [sealPly $moves]
+    if {$sealed ne ""} {
+        for {set k 0} {$k < $n} {incr k} {
+            if {[lindex $seq $k 0] == $sealed} { set stop $k ; break }
+        }
+    }
     set comp -1
     set compEval -1
-    for {set k 0} {$k < $n} {incr k} {
+    for {set k 0} {$k < $n && $k <= $stop} {incr k} {
         lassign [lindex $seq $k] ply wp m
         if {$wp >= 20.0} { set comp $k }
         if {abs([dict get $m eval_after_cp]) < 300} { set compEval $k }
@@ -231,12 +243,6 @@ proc ::reviewcoach::turningMove {moves} {
     if {$comp >= 0} { set from [expr {$comp + 1}] }
     if {$compEval >= 0 && [expr {$compEval + 1}] < $from} {
         set from [expr {$compEval + 1}]
-    }
-    set stop [expr {$n - 1}]
-    for {set k $from} {$k < $n} {incr k} {
-        lassign [lindex $seq $k] ply wp m
-        set ev [dict get $m eval_after_cp]
-        if {abs($ev) >= 800} { set stop $k ; break }
     }
     set first ""
     for {set k $from} {$k <= $stop} {incr k} {
@@ -252,13 +258,14 @@ proc ::reviewcoach::turningMove {moves} {
     }
     if {$first ne ""} { return $first }
     # No error by the loser in the collapse: name the move that crossed the 10%
-    # line, and only when it cost something.
-    set start $n
-    for {set k [expr {$n - 1}]} {$k >= 0} {incr k -1} {
+    # line, and only when it cost something. Read inside the same window: a
+    # crossing after the seal did not decide anything.
+    set start [expr {$stop + 1}]
+    for {set k $stop} {$k >= 0} {incr k -1} {
         lassign [lindex $seq $k] ply wp m
         if {$wp < $LINE} { set start $k } else { break }
     }
-    if {$start < $n} {
+    if {$start <= $stop} {
         set m [lindex $seq $start 2]
         if {[_winSwing $m] >= 10.0} { return $m }
     }
@@ -536,41 +543,61 @@ proc ::reviewcoach::_errorLine {moves m} {
 # data, and the prose that reads it is the model's. The fact this replaces took
 # the FIRST ply either side reached eight pawns and said the result was "no
 # longer in doubt" after it - false in a game that swings back.
-proc ::reviewcoach::turnFacts {moves} {
+
+# The same list as {ply kind who}, one event per change: {51 lead White} for a
+# decisive lead beginning at ply 51, {23 turn level} for the eval coming back to
+# level, {40 turn Black} for the sign flipping. A flip straight past the
+# threshold is one lead event, not a turn-back followed by a lead on the same
+# ply. `turnFacts` words these; `turningMove` reads the seal off the same list,
+# so the summary and the turn line cannot disagree.
+proc ::reviewcoach::turnEvents {moves} {
     set events {}
     set lead "" ;# the side whose decisive lead we are inside, "" for none
     foreach m $moves {
         if {[dict exists $m unsearched]} continue
         if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
         set cp [dict get $m eval_after_cp]
-        set move [expr {([dict get $m ply] + 1) / 2}]
         set side [expr {$cp > 0 ? "White" : "Black"}]
         if {abs($cp) >= 800} {
-            # A flip straight past the threshold is one turn, not a turn-back
-            # followed by a lead on the same ply: the lead's own move number is
-            # where the other side took over.
-            if {$lead ne $side} { lappend events [list lead $move $side] }
+            if {$lead ne $side} { lappend events [list [dict get $m ply] lead $side] }
             set lead $side
             continue
         }
         if {$lead eq ""} continue
         if {abs($cp) < 100} {
-            lappend events [list turn $move level]
+            lappend events [list [dict get $m ply] turn level]
             set lead ""
         } elseif {$side ne $lead} {
-            lappend events [list turn $move $side]
+            lappend events [list [dict get $m ply] turn $side]
             set lead ""
         }
     }
+    return $events
+}
+
+# The ply at which the game was sealed, or "" when no decisive lead held to the
+# end: the last event of the turn list, when that event is a lead. `turnFacts`
+# words it ("sealed for White with a decisive lead from move 34") and
+# `turningMove` bounds its window with it, so the two cannot disagree.
+proc ::reviewcoach::sealPly {moves} {
+    set events [turnEvents $moves]
+    if {![llength $events]} { return "" }
+    if {[lindex $events end 1] ne "lead"} { return "" }
+    return [lindex $events end 0]
+}
+
+proc ::reviewcoach::turnFacts {moves} {
+    set events [turnEvents $moves]
     if {![llength $events]} { return {} }
     # The last lead is the seal only when nothing came after it: it held to the
     # end. A lead the game later left is just a lead.
     set n [llength $events]
     set seal -1
-    if {[lindex $events end 0] eq "lead"} { set seal [expr {$n - 1}] }
+    if {[lindex $events end 1] eq "lead"} { set seal [expr {$n - 1}] }
     set parts {}
     for {set k 0} {$k < $n} {incr k} {
-        lassign [lindex $events $k] kind move who
+        lassign [lindex $events $k] ply kind who
+        set move [expr {($ply + 1) / 2}]
         if {$kind eq "lead"} {
             if {$k == $seal} {
                 lappend parts "sealed for $who with a decisive lead from move $move"
@@ -700,7 +727,19 @@ proc ::reviewcoach::summaryFacts {moves game} {
 
     set turn [turningMove $moves]
     if {$turn eq ""} {
-        foreach m [_bySignificance $bad 1] { set turn $m }
+        # No error inside the window. Take the costliest error at or before the
+        # seal: a move made after the game was decided cannot be the move that
+        # decided it, and the turns fact above says where the seal is. A game
+        # that never sealed has no seal and uses the whole game.
+        set sealed [sealPly $moves]
+        set inside $bad
+        if {$sealed ne ""} {
+            set inside {}
+            foreach m $bad {
+                if {[dict get $m ply] <= $sealed} { lappend inside $m }
+            }
+        }
+        foreach m [_bySignificance $inside 1] { set turn $m }
     }
     if {$turn ne ""} { lappend lines "the game turned here: [::facts::phaseMoveLine $turn]" }
     foreach l [punishmentFacts $turn $moves] { lappend lines $l }
