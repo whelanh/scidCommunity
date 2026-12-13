@@ -446,14 +446,17 @@ export class ChessnutEvoAdapter implements EboardAdapter {
       hostLabel = "Chessnut Evo";
     }
 
+    // Clear any stale hardware LEDs left from a prior session before notifying
+    // listeners so initial LED writes cannot interleave ahead of "led off".
+    await this.sendCommand(token, ws, "led off").catch(() => {});
+    if (this.connectToken !== token || this.ws !== ws) return;
+
     this.emitStatus({
       state: "connected",
       deviceName: hostLabel,
       transport: "ws",
     });
 
-    // Clear any stale hardware LEDs left from a prior session, then query FEN
-    await this.sendCommand(token, ws, "led off").catch(() => {});
     await this.sendCommand(token, ws, "fen").catch(() => {});
   }
 
@@ -538,6 +541,9 @@ export class ChessnutEvoAdapter implements EboardAdapter {
       return false;
     }
     ws.send(cmd);
+    if (cmd === "led off") {
+      this.activeLedColors.clear();
+    }
     this.lastWriteAt = Date.now();
     return true;
   }
