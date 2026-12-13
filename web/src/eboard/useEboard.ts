@@ -134,8 +134,8 @@ export function useEboard({
   // from immediately entering a move or takeback on connect).
   const hasInitialSyncRef = useRef(false);
   const wasSyncedRef = useRef(false);
-  const committedLedKeyRef = useRef<string>("");
-  const pendingLedKeyRef = useRef<string>("");
+  const lastQueuedLedKeyRef = useRef<string>("");
+  const ledWriteSeqRef = useRef(0);
 
   const pushLeds = useCallback((squares: readonly Key[]) => {
     const adapter = activeAdapterRef.current;
@@ -143,26 +143,18 @@ export function useEboard({
     const myAttempt = attemptIdRef.current;
     const effective = prefsRef.current.ledsEnabled ? squares : [];
     const key = `${prefsRef.current.flipped ? "1" : "0"}:${effective.join(",")}`;
-    if (key === committedLedKeyRef.current || key === pendingLedKeyRef.current) {
-      return;
-    }
-    pendingLedKeyRef.current = key;
+    if (key === lastQueuedLedKeyRef.current) return;
+
+    const seq = ++ledWriteSeqRef.current;
+    lastQueuedLedKeyRef.current = key;
     adapter
       .setLeds(effective, prefsRef.current.flipped)
-      .then(() => {
-        if (attemptIdRef.current !== myAttempt) return;
-        if (pendingLedKeyRef.current === key) {
-          pendingLedKeyRef.current = "";
-        }
-        committedLedKeyRef.current = key;
-      })
       .catch(() => {
-        if (attemptIdRef.current !== myAttempt) return;
-        if (pendingLedKeyRef.current === key) {
-          pendingLedKeyRef.current = "";
-        }
-        if (committedLedKeyRef.current === key) {
-          committedLedKeyRef.current = "";
+        if (
+          attemptIdRef.current === myAttempt &&
+          ledWriteSeqRef.current === seq
+        ) {
+          lastQueuedLedKeyRef.current = "";
         }
       });
   }, []);
@@ -363,8 +355,8 @@ export function useEboard({
     const adapter = activeAdapterRef.current;
     activeAdapterRef.current = null;
     lastPlacementRef.current = null;
-    committedLedKeyRef.current = "";
-    pendingLedKeyRef.current = "";
+    lastQueuedLedKeyRef.current = "";
+    ledWriteSeqRef.current++;
     hasInitialSyncRef.current = false;
     wasSyncedRef.current = false;
     setSyncState({ kind: "idle" });
@@ -392,8 +384,8 @@ export function useEboard({
         transport === "usb" ? usbAdapterRef.current! : bleAdapterRef.current!;
       adapter.setFlipped(prefsRef.current.flipped);
       activeAdapterRef.current = adapter;
-      committedLedKeyRef.current = "";
-      pendingLedKeyRef.current = "";
+      lastQueuedLedKeyRef.current = "";
+      ledWriteSeqRef.current++;
 
       try {
         await adapter.connect({
@@ -408,8 +400,8 @@ export function useEboard({
             ) {
               clearTimers();
               lastPlacementRef.current = null;
-              committedLedKeyRef.current = "";
-              pendingLedKeyRef.current = "";
+              lastQueuedLedKeyRef.current = "";
+              ledWriteSeqRef.current++;
               hasInitialSyncRef.current = false;
               wasSyncedRef.current = false;
               setSyncState({ kind: "idle" });
