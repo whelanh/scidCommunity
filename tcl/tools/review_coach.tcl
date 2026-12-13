@@ -286,8 +286,9 @@ proc ::reviewcoach::turningMove {moves} {
 # position is still being paid for.
 #
 # Bounded at twelve plies. A walk whose window runs out with material still
-# moving has no settled position, and the caller states no material at all: the
-# last ply walked is the fallback only when the game itself ends there.
+# moving has no settled position, and the caller states neither the material nor
+# the balance: the last ply walked is the fallback only when the game itself
+# ends there.
 proc ::reviewcoach::settledMove {moves tply} {
     set last ""
     set settled ""
@@ -469,13 +470,19 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
         if {[dict exists $turn eval_before_white] && [dict get $turn eval_before_white] ne ""} {
             set b0 [dict get $turn eval_before_white]
         }
-        set afterEnd $turn
-        if {$settled ne ""} { set afterEnd $settled }
-        if {[dict exists $afterEnd eval_after_white] && [dict get $afterEnd eval_after_white] ne ""} {
-            set b1 [dict get $afterEnd eval_after_white]
-        }
-        if {$b0 ne "" && $b1 ne ""} {
-            lappend out "balance after the punishment: [balanceWord $b0] -> [balanceWord $b1]"
+        # Both ends are the punishment's, so the right one is read where the
+        # material is: at the settled position. A window that used its whole
+        # span with material still moving has none, and the turn's own
+        # eval_after_white is the position after the mistake, before the reply
+        # - stating it labelled the mistake's own change as the punishment's
+        # result, so the balance is omitted with the material.
+        if {$settled ne ""} {
+            if {[dict exists $settled eval_after_white] && [dict get $settled eval_after_white] ne ""} {
+                set b1 [dict get $settled eval_after_white]
+            }
+            if {$b0 ne "" && $b1 ne ""} {
+                lappend out "balance after the punishment: [balanceWord $b0] -> [balanceWord $b1]"
+            }
         }
         set answer [moveAt $moves [expr {$tply + 2}]]
         if {$answer ne ""} {

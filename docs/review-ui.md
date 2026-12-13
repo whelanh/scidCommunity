@@ -884,9 +884,9 @@ no capture on the ply after it, and no quiet fork — a knight that forks the
 queen and the rook without capturing or checking has won nothing yet, and
 stopping on it read the pawn the blunder had taken as the whole cost. The walk
 is bounded at twelve plies; when the window runs out with material still moving
-there is no settled position, so the block states no material at all rather than
-the twelve-ply snapshot (the last ply walked is the fallback only when the game
-ends there). A fixed
+there is no settled position, so the block states neither the material nor the
+balance rather than the twelve-ply snapshot (the last ply walked is the fallback
+only when the game ends there). A fixed
 window closed in the middle of an exchange and counted a piece that was about to
 be taken back. The material is then worded as the net — the pieces both sides
 lost are cancelled, so a rook traded for a rook drops out and the line reads
@@ -894,7 +894,10 @@ lost are cancelled, so a rook traded for a rook drops out and the line reads
 material exchange`. Material and balance are separate facts from the same
 position pair: the block also gives `balance after the punishment: level ->
 Black clearly better`, from the evals already in the records, so a quiet
-punishment still has a consequence to explain.
+punishment still has a consequence to explain. Both ends of that line are the
+punishment's, so its right end is the eval at the settled position the material
+is read at — never the turning move's own `eval_after_white`, which is the
+position after the mistake and before the reply.
 
 **The punishment is named, not narrated.** `punishmentLine` names the reply by
 its annotation — after checking that the reply is a move the position can play,

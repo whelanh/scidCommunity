@@ -509,6 +509,38 @@ set aheadFacts [::reviewcoach::punishmentFacts [lindex $aheadGame 2] $aheadGame]
 check "the left end is the assessment before the move, not a fixed word" \
     [expr {[lsearch -exact $aheadFacts {balance after the punishment: White somewhat better -> Black clearly better}] >= 0}] $aheadFacts
 
+# A window that never settles has no position after the punishment, and the turn
+# carries its own eval_after_white - the position after the mistake, before the
+# reply. Reading that end of the balance labelled the mistake's own change as
+# the punishment's result, so the balance is omitted where the material is: both
+# facts are read at the same settled position.
+puts "\nan unsettled punishment states neither material nor balance"
+
+# A rolling exchange twelve plies long: each ply takes the piece the ply before
+# it put on d5, so the walk uses its whole window with material still moving.
+set rollingGame [walkedGame {3q4/1b6/4pn2/r2pk3/2B1PN2/2N5/8/3R2KQ w - - 0 1} {
+    {white g1h2 blunder 30 -170}
+    {white e4d5 best -170 -170}
+    {black e6d5 best -170 -170}
+    {white c3d5 best -170 -170}
+    {black f6d5 best -170 -170}
+    {white c4d5 best -170 -170}
+    {black d8d5 best -170 -170}
+    {white d1d5 best -170 -170}
+    {black a5d5 best -170 -170}
+    {white h1d5 best -170 -170}
+    {black b7d5 best -170 -170}
+    {white f4d5 best -170 -170}
+    {black e5d5 best -170 -170}
+}]
+checkEq "a twelve-ply exchange leaves no settled position" \
+    [::reviewcoach::settledMove $rollingGame 1] ""
+set rollingFacts [::reviewcoach::punishmentFacts [lindex $rollingGame 0] $rollingGame]
+check "so no material is stated" \
+    [expr {[string first "net material after the punishment" $rollingFacts] < 0}] $rollingFacts
+check "and no balance either, though the turn carries both evals" \
+    [expr {[string first "balance after the punishment" $rollingFacts] < 0}] $rollingFacts
+
 # The answer's side, and whether the earlier mistake forced it, are two
 # measurements: the error's loss against the answer's own. They were one
 # sentence - "the punished side answered with: ..., which was forced by the
