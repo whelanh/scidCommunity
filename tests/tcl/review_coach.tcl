@@ -1398,9 +1398,23 @@ checkEq "the prose markers come off together" \
 checkEq "a reader's line that names a phase label is left alone" \
     [::reviewcoach::strip "1. e4 e5 \[Opening phase\] my own analysis"] \
     "1. e4 e5 \[Opening phase\] my own analysis"
-checkEq "and a reader's line under the coach's block survives it" \
+
+# The sentence after the figures is not a reader's: place writes the block as
+# "[label] $figures" and then appends the phase prose with a space on that same
+# line (tcl/tools/review_coach.tcl:1708-1710), so the rest of the block's line is
+# the coach's own paragraph and the strip takes the whole line. The sentence in
+# this fixture stands for that paragraph - not for anything a reader wrote
+# beside the block.
+checkEq "the coach's phase prose, on the block's own line, goes with the block" \
     [::reviewcoach::strip "\[Opening phase\] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40. The centre went.\n\[Middlegame phase\] I still like Black here."] \
     "\[Middlegame phase\] I still like Black here."
+
+# What a reader writes is a line of its own, below the block: the block's line
+# carries the label and the figures and nothing else, and the reader's sentence
+# underneath survives the strip.
+checkEq "a reader's line under the coach's block survives it" \
+    [::reviewcoach::strip "\[Opening phase\] moves 1-2 - accuracy W 80.0% B 70.0%, ACPL W 30 B 40.\nThe centre went.\n\[Middlegame phase\] I still like Black here."] \
+    "The centre went.\n\[Middlegame phase\] I still like Black here."
 
 # The header block is the coach's too: turning the coach off has to take it
 # away, and the report's own header must survive.
