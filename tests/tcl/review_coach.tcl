@@ -222,6 +222,37 @@ checkEq "the turning move is the blunder that started the collapse" \
     [dict get $turn ply] 33
 checkEq "and it is the loser's move" [dict get $turn side] black
 
+# The scan starts AFTER the last position the loser was still in the game, not
+# at it. A move that left the loser on 36% has not crossed the line; naming it
+# as the move the game turned on points the reader at an error from a position
+# the game was not yet lost from.
+puts "\nthe scan starts after the last competitive position"
+
+set crossed {}
+set prev 0
+foreach {ply side cls ev} {21 white best 0  22 white mistake -100  23 white blunder -900  24 white best -900} {
+    lappend crossed [turningMove $ply $side $cls $prev $ev]
+    set prev $ev
+}
+checkEq "the turning move is the error that crossed the line, not the one before it" \
+    [dict get [::reviewcoach::turningMove $crossed] ply] 23
+
+# An intervening recovery cannot reintroduce an obsolete error: the earlier
+# marker is the last contestable position, and here that is five moves before
+# the collapse, past a decisive lead that the loser then gave back.
+set recovery {}
+set ply 20
+set prev 0
+foreach ev {0 150 -900 -900 -900 -900 -900 900} {
+    incr ply
+    set side [expr {$ply % 2 ? "white" : "black"}]
+    set cls [expr {$ply == 22 || $ply == 28 ? "blunder" : "best"}]
+    lappend recovery [turningMove $ply $side $cls $prev $ev]
+    set prev $ev
+}
+checkEq "a recovery before the collapse does not name an obsolete error" \
+    [dict get [::reviewcoach::turningMove $recovery] ply] 28
+
 # ── the owner's game: the first error of the collapse, not the last nail ─────
 #
 # Hornet Open round 2, 2026-12-05, White lost. The review summarised it as

@@ -216,7 +216,10 @@ proc ::reviewcoach::turningMove {moves} {
     }
     set n [llength $seq]
     # The last point the loser was still competitive. Everything from it on is
-    # the collapse, and the error that began it is the turning point.
+    # the collapse, and the error that began it is the turning point - so the
+    # scan starts on the move played FROM it, comp + 1, never on the marker
+    # itself: a move that still left the loser at 20% has not crossed the line.
+    # The same off-by-one applies to the balance marker below.
     set comp -1
     set compEval -1
     for {set k 0} {$k < $n} {incr k} {
@@ -225,8 +228,10 @@ proc ::reviewcoach::turningMove {moves} {
         if {abs([dict get $m eval_after_cp]) < 300} { set compEval $k }
     }
     set from 0
-    if {$comp >= 0} { set from $comp }
-    if {$compEval >= 0 && $compEval < $from} { set from $compEval }
+    if {$comp >= 0} { set from [expr {$comp + 1}] }
+    if {$compEval >= 0 && [expr {$compEval + 1}] < $from} {
+        set from [expr {$compEval + 1}]
+    }
     set stop [expr {$n - 1}]
     for {set k $from} {$k < $n} {incr k} {
         lassign [lindex $seq $k] ply wp m
