@@ -1003,7 +1003,7 @@ Rules:
 - Do not claim a piece is undefended, unattacked or safe unless a FACTS line says so. The same holds for what a move attacked: FACTS names the targets a move hits, and a move it does not say hit anything hit nothing.
 - Mention castling, en passant, repetition or the fifty-move rule only if FACTS mentions it.
 - Never mention FACTS, the facts, the analysis, the evaluation or the engine: the reader does not see any of them. Never write that a reason is missing, not given or not captured.
-- Write no digits: no scores, percentages, accuracy figures or move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
+- Write no digits except the number a move's annotation carries: no scores, percentages, accuracy figures or other move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
 - Name the better move and what it achieves. If FACTS says nothing about what it achieves, name the move and stop. Never write that a machine preferred, liked or wanted a move.
 - When a cost applies to the better move as well, FACTS says so. Never present a shared property of the position as the cost of the move played.
 - Write the better move as what would have happened in the sentence that names it, never as something that happened and never as a trailing clause. FACTS gives the balance after that move: draw the consequence from it yourself and write it in your own words - whether the move kept, changed or reversed the balance is your inference from that line, never a stock phrase copied from these rules.

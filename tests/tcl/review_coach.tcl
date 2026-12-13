@@ -1087,6 +1087,19 @@ check "every kind of note is told the facts are measurements, not wording" \
 check "and no rule names a phrase to reproduce" \
     [expr {![llength $phrasing]}] $phrasing
 
+# The digits rule and the annotation rule must not contradict each other: every
+# annotation FACTS writes carries a move number (9.b3, 9...a6), so a rule that
+# banned every digit told the model to break one rule or the other.
+set mRules [::reviewcoach::moveRules]
+set digitRule ""
+foreach line [split $mRules "\n"] {
+    if {[string first "no digits" $line] >= 0} { set digitRule $line ; break }
+}
+check "the digits rule exempts the move number an annotation carries" \
+    [expr {$digitRule ne "" && [string first "annotation" $digitRule] >= 0}] $digitRule
+check "and still bans scores, percentages and accuracy figures" \
+    [expr {[string first "scores, percentages, accuracy" $digitRule] >= 0}] $digitRule
+
 # The note's first words are the note's. A move question that asked to be
 # written as "move 20, Black" put back the label the annotation already carries,
 # which is the prefix the owner read at the head of every note.
