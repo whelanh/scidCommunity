@@ -1578,6 +1578,19 @@ proc ::reviewcoach::say {key args} {
     return
 }
 
+# Take this layer's old prose off one location of the game, once per run.
+# Placement can write two answers to the same square - a move note and the phase
+# block that ends there - and only the first write at a location clears what the
+# previous review left: a second strip would take the first answer with it.
+proc ::reviewcoach::stripAt {strippedVar loc} {
+    upvar 1 $strippedVar stripped
+    if {[dict exists $stripped $loc]} { return }
+    dict set stripped $loc 1
+    set old [sc_pos getComment]
+    set new [::reviewcoach::strip $old]
+    if {$new ne [string trim $old]} { sc_pos setComment $new }
+}
+
 # Put the answers where they belong, then hand control back to the driver.
 #
 #   summary  the three labelled lines at the start of the game's comment (ply 0)
@@ -1599,12 +1612,14 @@ proc ::reviewcoach::place {p moves prompts results} {
     set cursor ""
     catch { set cursor [::review::cursorSave] }
     stripHeaderAtStart
+    # Each destination is stripped once per run. A prompted move can also be the
+    # last ply of a phase, so two answers land on one comment - and a strip
+    # before each write deleted the answer the previous write had just put there.
+    set stripped {}
     foreach m $moves {
         set ply [dict get $m ply]
         if {[catch { sc_move ply $ply }] || [sc_pos location] != $ply} { continue }
-        set old [sc_pos getComment]
-        set new [::reviewcoach::strip $old]
-        if {$new ne [string trim $old]} { sc_pos setComment $new }
+        stripAt stripped $ply
     }
     foreach item $prompts {
         set kind [dict get $item kind]
@@ -1631,7 +1646,8 @@ proc ::reviewcoach::place {p moves prompts results} {
             }
             if {![llength $lines]} { continue }
             set block [::commentcolors::wrapCoachLines [join $lines "\n"]]
-            set old [::reviewcoach::strip [sc_pos getComment]]
+            stripAt stripped 0
+            set old [sc_pos getComment]
             sc_pos setComment [string trim "$old\n\n$block"]
             continue
         }
@@ -1655,14 +1671,16 @@ proc ::reviewcoach::place {p moves prompts results} {
                 append block " " [string trim [regsub -all {\s+} $text " "]]
             }
             set block [::commentcolors::wrapCoach $block]
-            set old [::reviewcoach::strip [sc_pos getComment]]
+            stripAt stripped $anchor
+            set old [sc_pos getComment]
             sc_pos setComment [string trim "$old\n\n$block"]
             continue
         }
         if {$kind eq "moment"} {
             if {[catch { sc_move ply $key }] || [sc_pos location] != $key} { continue }
             set note "\[Coach\] [string trim [regsub -all {\s+} $text " "]]"
-            set old [::reviewcoach::strip [sc_pos getComment]]
+            stripAt stripped $key
+            set old [sc_pos getComment]
             sc_pos setComment [string trim "$old\n\n[::commentcolors::wrapCoach $note]"]
         }
     }

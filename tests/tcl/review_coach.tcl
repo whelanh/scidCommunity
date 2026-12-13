@@ -1607,6 +1607,26 @@ check "the new note is in" [expr {[string first "\[Coach\] A new note." $c] >= 0
 check "and the reader's own line survived" \
     [expr {[string first "I looked this up" $c] >= 0}] $c
 
+# A prompted move can also be the last ply of a phase, so placement writes the
+# note and then the phase block onto the same comment. The strip before the
+# phase write deleted the note that had just landed, and the reader lost a
+# successful answer to a failed one.
+puts "\na note and a phase block that share a move both stay"
+
+set ::fakeComments [dict create]
+set ::reviewcoach::game 7
+set sharedResults {}
+dict set sharedResults [list moment 4 "the moment prompt"] "The bishop was never developed."
+dict set sharedResults [list phase opening "the opening prompt"] "Both sides developed."
+::reviewcoach::place {} {} [list \
+    [dict create kind moment key 4 prompt "the moment prompt"] \
+    [dict create kind phase key opening prompt "the opening prompt"]] $sharedResults
+set sharedComment [dict get $::fakeComments 4]
+check "the move note written first is still there" \
+    [expr {[string first "\[Coach\] The bishop was never developed." $sharedComment] >= 0}] $sharedComment
+check "and the phase block is written beside it" \
+    [expr {[string first "\[Opening phase\]" $sharedComment] >= 0}] $sharedComment
+
 puts "\nwith the coach off the tool's prose goes and nothing else does"
 
 set ::fakeComments [dict create \
