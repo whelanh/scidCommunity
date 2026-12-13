@@ -2,7 +2,7 @@
 ### Polskie menu i komunikaty dla ScidCommunity.
 
 # Contributed by Michal Rudolf and Adam Umiastowski.(Scid)
-# Aktualizacja ScidCommunity v5.1.4.83  by Szustan 
+# Aktualizacja ScidCommunity v5.1.4.87  by Szustan 
 
 # addLanguage P Polish 0 utf-8
 # Tekst nazw menu i komunikatów pomocy na pasku stanu w języku polskim.
@@ -165,7 +165,7 @@ menuText P SearchResetAll "Zresetuj filtry we wszystkich otwartych bazach danych
 menuText P SearchNegate "Odwróć filtr" 0 {Odwróć filtr, aby uwzględnić tylko wykluczone partie}
 menuText P SearchCurrent "Bieżąca pozycja..." 0 {Wyszukaj bieżącą pozycję na szachownicy}
 menuText P SearchHeader "Nagłówek..." 0 {Wyszukaj według informacji z nagłówka partii (gracz, turniej itp.)}
-menuText P SearchMaterial "Materiał/wzorce..." 0 {Wyszukaj według materiału lub układu figur na szachownicy}
+menuText P SearchMaterial "Materiał/wzorce..." 0 {Wyszukaj według materiału lub układu bierek na szachownicy}
 menuText P SearchMoves "Posunięcia..." 0 {Wyszukaj sekwencję posunięć w głównej linii}
 menuText P SearchCQL "CQL..." 0 {Wyszukaj za pomocą zapytania w języku Chess Query Language}
 menuText P SearchComments "Szukaj w komentarzach..." 0 {Przeszukaj komentarze w partiach bieżącego filtra}
@@ -190,8 +190,8 @@ menuText P WindowsTree "Okno drzewa wariantów" 0 {Otwórz lub zamknij okno drze
 menuText P WindowsBook "Okno książki debiutowej" 0 {Otwórz lub zamknij okno książki}
 menuText P WindowsCorrChess "Okno gry korespondencyjnej" 0 {Otwórz lub zamknij okno szachów korespondencyjnych}
 menuText P WindowsGraph "Wykres analizy" 0 {Otwórz okno wykresu z czasami posunięć i ocenami}
-menuText P WindowsWebInterface "Interfejs sieciowy" 0 {Uruchom interfejs sieciowy i otwórz go w przeglądarce internetowej (obsługuje folder baz i ostatnio używane bazy danych)}
-menuText P WindowsWebStop "Zatrzymaj interfejs sieciowy" 1 {Zatrzymaj interfejs sieciowy}
+menuText P WindowsWebInterface "Interfejs WWW" 0 {Uruchom interfejs WWW i otwórz go w przeglądarce (udostępnia katalog baz danych i ostatnio używane bazy)}
+menuText P WindowsWebStop "Zatrzymaj interfejs WWW" 1 {Zatrzymaj interfejs WWW}
 menuText P WindowsPresentationBoard "Szachownica prezentacyjna" 0 {Otwórz lub zamknij osobne okno z szachownicą, która odzwierciedla główną szachownicę; przeznaczone do wyświetlania na projektorze lub drugim ekranie}
 menuText P WindowsPresentationFreeze "Zatrzymaj/wznów szachownicę prezentacyjną" 0 {Zatrzymaj lub wznów aktualizowanie szachownicy prezentacyjnej, aby można było przeglądać partię bez pokazywania tego publiczności}
 translate P PresentationFrozen {Prezentacja wstrzymana — plansza nie jest aktualizowana}
@@ -208,8 +208,8 @@ translate P EpdStripOpcodes {Usuń kody operacyjne...}
 translate P EpdAnnotateTime {Sekund na pozycję}
 translate P EpdCountBestMoves {Zlicz najlepsze posunięcia}
 translate P EpdSaveLog {Zapisz wyniki do pliku}
-# EPD headless analysis: status text and the reasons the session reports.
-# The EpdEngine* strings are fragments shown after the "%s" above them.
+# Analiza EPD bez interfejsu graficznego: tekst statusu i przyczyny zgłaszane przez sesję.
+# Ciągi EpdEngine* to fragmenty wyświetlane po znajdującym się nad nimi "%s".
 translate P EpdAnalysisTitle {Analiza EPD}
 translate P EpdAnalysisRunning {Inna analiza EPD jest już uruchomiona.}
 translate P EpdAnalysisMinTime {Czas analizy musi wynosić co najmniej 1 sekundę.}
@@ -245,7 +245,7 @@ menuText P ToolsAbsFilterGraph "Wykres filtra (bezwzgl.)" 7 {Otwórz lub zamknij
 menuText P ToolsOpReport "Raport debiutowy" 0 {Utwórz raport debiutowy dla bieżącej pozycji}
 menuText P ToolsOpenBaseAsTree "Otwórz bazę jako drzewo wariantów..." 0   {Otwórz bazę i użyj jej w oknie drzewa wariantów}
 menuText P ToolsOpenRecentBaseAsTree "Otwórz ostatnią bazę jako drzewo wariantów" 0   {Otwórz ostatnio używaną bazę i użyj jej w oknie drzewa wariantów}
-menuText P ToolsTracker "Śledzenie figur"  6 {Otwórz okno śledzenia figur}
+menuText P ToolsTracker "Śledzenie bierek"  6 {Otwórz okno śledzenia bierek}
 menuText P ToolsTraining "Trening"  0 {Narzędzia treningowe (taktyka, debiuty...)}
 menuText P ToolsPlayVsEngine "Gra z silnikiem"  0 {Rozegraj partię z silnikiem szachowym}
 menuText P ToolsTrainOpenings "Debiuty"  0 {Trenuj z repertuarem debiutowym}
@@ -258,7 +258,7 @@ menuText P ToolsBookTuning "Dostrajanie książki debiutowej" 0 {Dostrajanie ksi
 menuText P ToolsCtgConvert "Konwertuj CTG na OBR..." 0 {Konwertuj książkę debiutową ChessBase w formacie CTG na format OpenBook Rich (.obr)}
 menuText P ToolsRapidAnnotate "Adnotacje z wykresu analizy silnika" 0 {Zapisz oceny i adnotacje z wykresu analizy silnika w bieżącej partii (Ctrl+Shift+A)}
 menuText P ToolsDownloadTWIC "Pobierz partie TWIC" 0 {Pobierz najnowsze partie z The Week In Chess (TWIC)}
-menuText P ToolsConnectHardware "Podłącz urządzenia" 8 {Podłącz urządzenia zewnętrzne}
+menuText P ToolsConnectHardware "Podłącz urządzenie..." 8 {Jak podłączyć elektroniczną szachownicę (e-board)}
 
 menuText P ToolsPInfo "Informacje o graczu"  0 \
   {Otwórz lub odśwież okno informacji o graczu}
@@ -289,11 +289,11 @@ menuText P ToolsExpFilterCB "Eksportuj filtr do ChessBase..." 17 \
 menuText P ToolsImportOne "Importuj partię PGN..." 0 \
   {Importuj partię z tekstu w formacie PGN}
 menuText P ToolsImportFile "Importuj partie z plików PGN/ChessBase..." 7 {Importuj partie z plików PGN lub baz danych ChessBase}
-menuText P ToolsImportExportFolder "Importuj/Eksportuj folder baz danych..." 0 \
-  {Konwertuj wszystkie pliki PGN i ChessBase w folderze na bazy danych Scid lub wszystkie bazy Scid na bazy ChessBase}
-menuText P DbImportLumbra "Importuj Lumbra Gigabase" 7 {Zaimportuj Gigabase Lumbry do nowej lub otwartej bazy danych, pomijając gry, które już posiada}
-menuText P DbImportAjedrezCorr "Importuj korespondencję Ajedreza" 8 {Pobierz gry korespondencyjne Ajedrez Data do nowej lub otwartej bazy danych, pomijając gry, które już istnieją}
-menuText P DbImportAjedrezOTB "Importuj Ajedrez OTB" 16 {Pobierz gry over-the-board Ajedrez Data do nowej lub otwartej bazy danych, pomijając gry, które już posiada}
+menuText P ToolsImportExportFolder "Importuj/Eksportuj katalog baz danych..." 0 \
+  {Konwertuj wszystkie pliki PGN i ChessBase w katalogu na bazy danych Scid lub wszystkie bazy Scid na bazy ChessBase}
+menuText P DbImportLumbra "Importuj Lumbra Gigabase" 7 {Importuj bazę Lumbra Gigabase do nowej lub otwartej bazy      danych,  pomijając partie, które już się w niej znajdują}
+menuText P DbImportAjedrezCorr "Importuj partie korespondencyjne Ajedrez" 8 {Pobierz partie korespondencyjne z        Ajedrez    Data do nowej lub otwartej bazy danych, pomijając partie, które już się w niej znajdują}
+menuText P DbImportAjedrezOTB "Importuj partie turniejowe Ajedrez OTB" 16 {Pobierz partie rozegrane przy szachownicy    z Ajedrez Data do nowej lub otwartej bazy danych, pomijając partie, które już się w niej znajdują}
 menuText P FileImportRTF "Importuj partię RTF..." 0 \
   {Importuj partię z pliku RTF utworzonego przez scidCommunity}
 menuText P ToolsStartEngine1 "Uruchom silnik 1" 13  {Uruchom silnik 1}
@@ -347,7 +347,7 @@ menuText P OptionsMovesDelay "Opóźnienie automatycznego odtwarzania..." 1 \
 menuText P OptionsMovesCoord "Wprowadzanie posunięć współrzędnymi" 0 \
   {Akceptuj posunięcia zapisywane współrzędnymi (np. "g1f3")}
 menuText P OptionsMovesSuggest "Pokaż sugerowane posunięcia" 0 \
-   {Włącz lub wyłącz podświetlanie pól po najechaniu kursorem na figurę}
+   {Włącz lub wyłącz podświetlanie pól po najechaniu kursorem na bierkę}
 menuText P OptionsShowVarPopup "Pokaż okno wariantów" 0 {Włącz lub wyłącz wyświetlanie okna wariantów}
 menuText P OptionsRepetitionAlert "Informowanie o powtórzeniach" 0 {Sposób informowania o powtórzeniu pozycji}
 menuText P OptionsRepetitionOff "Wyłączone" 0 {Nie informuj o powtórzeniach}
@@ -370,11 +370,11 @@ menuText P OptionsNumbers "Format liczb" 0 {Wybierz format liczb}
 menuText P OptionsTheme "Motyw" 0 {Zmień wygląd interfejsu}
 menuText P OptionsWindows "Okna" 0 {Opcje okien}
 menuText P OptionsSounds "Dźwięki" 2 {Konfiguruj dźwięki sygnalizujące posunięcia}
-menuText P OptionsResources "Zasoby..." 0 {Wybierz pliki i foldery zasobów}
+menuText P OptionsResources "Zasoby..." 0 {Wybierz pliki i katalogi zasobów}
 menuText P OptionsWindowsDock "Dokuj okna" 0 {Dokuj okna (wymaga ponownego uruchomienia)}
 menuText P OptionsWindowsSaveLayout "Zapisz układ" 0 {Zapisz układ}
 menuText P OptionsWindowsRestoreLayout "Przywróć układ" 0 {Przywróć układ}
-menuText P OptionsResetGeometry "Zresetuj geometrię okna" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText P OptionsResetGeometry "Resetuj układ okien" 0 "Usuń zapisane położenia i rozmiary okien. Dopasuj otwarte okna do ich zawartości."
 menuText P OptionsLayoutDefault "1 (domyślnie)" 0
 menuText P OptionsWindowsShowGameInfo "Pokaż informacje o partii" 0 {Pokaż informacje o partii}
 menuText P OptionsWindowsAutoLoadLayout "Automatycznie wczytaj pierwszy układ" 0 {Automatycznie wczytaj pierwszy układ przy uruchamianiu}
@@ -384,15 +384,15 @@ menuText P OptionsSpell "Plik sprawdzania pisowni" 11 \
 menuText P OptionsTable "Katalog baz końcówek" 10 \
   {Wybierz plik bazy końcówek; zostaną użyte wszystkie bazy z jego katalogu}
 menuText P OptionsRecent "Ostatnie pliki" 0 {Zmień liczbę ostatnio używanych plików wyświetlanych w menu Plik}
-menuText P OptionsBooksDir "Katalog książek debiutowych" 0 {Ustaw folder książek debiutowych}
-menuText P OptionsTacticsBasesDir "Katalog baz" 0 {Ustaw folder baz z zadaniami taktycznymi}
-menuText P OptionsPhotosDir "Katalog zdjęć" 0 {Ustaw folder baz ze zdjęciami}
+menuText P OptionsBooksDir "Katalog książek debiutowych" 0 {Ustaw katalog książek debiutowych}
+menuText P OptionsTacticsBasesDir "Katalog baz" 0 {Ustaw katalog baz z zadaniami taktycznymi}
+menuText P OptionsPhotosDir "Katalog zdjęć" 0 {Ustaw katalog baz ze zdjęciami}
 menuText P OptionsThemeDir "Plik motywu"  0 {Wczytaj pakiet motywu interfejsu}
 translate P OptionsThemeOmarchy {Użyj motywu Omarchy}
 menuText P OptionsSave "Zapisz opcje" 0 "Zapisz wszystkie ustawienia do pliku $::optionsFile"
 menuText P OptionsAutoSave "Zapisz opcje przy zamykaniu" 0 \
   {Automatycznie zapisuj wszystkie opcje przy zamykaniu Scid}
-
+  
 # Help menu:
 menuText P Help "Pomoc" 0
 menuText P HelpContents "Spis treści" 0 {Pokaż stronę ze spisem treści pomocy}
@@ -417,10 +417,10 @@ translate P UpdateDownloaded "Pobrano %s"
 translate P UpdateDownloadFailed "Nie udało się pobrać aktualizacji. Spróbuj ponownie później."
 
 # Toolbar tooltips:
-menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
-
+ menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
+ 
 # Game info box popup menu:
-menuText P GInfoHideNext "Ukryj następne posunięcie" 0
+ menuText P GInfoHideNext "Ukryj następne posunięcie" 0
 menuText P GInfoMaterial "Pokaż wartości materialne" 0
 menuText P GInfoFEN "Pokaż FEN" 5
 menuText P GInfoMarks "Pokaż kolorowe pola i strzałki" 5
@@ -506,7 +506,7 @@ translate P LichessPuzzlesStop {Zatrzymaj}
 translate P LichessPuzzlesNew {Nowe zadanie}
 translate P LichessPuzzlesHint {Podpowiedź}
 translate P LichessPuzzlesViewSolution {Pokaż rozwiązanie}
-translate P LichessPuzzlesHintMsg {Przyjrzyj się figurze na polu %s.}
+translate P LichessPuzzlesHintMsg {Przyjrzyj się bierce na polu %s.}
 translate P LichessPuzzlesSolutionMsg {Rozwiązanie:\n%s}
 translate P LichessPuzzlesDifficulty {Poziom trudności:}
 translate P LichessPuzzlesDiffEasiest {Najłatwiejsze}
@@ -527,7 +527,7 @@ translate P LichessPuzzlesPerf {Rodzaj}
 translate P LichessPuzzlesClock {Zegar}
 translate P LichessPuzzlesRated {Rankingowe}
 translate P LichessPuzzlesGame {Partia}
-translate P LichessPuzzlesNoNew {Nie znaleziono nowych zadań dla tych ustawień.\n\nSpróbuj zmienić motyw, poziom trudności lub kolor figur.}
+translate P LichessPuzzlesNoNew {Nie znaleziono nowych zadań dla tych ustawień.\n\nSpróbuj zmienić motyw, poziom trudności lub kolor bierek.}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate P WoodpeckerTitle {Metoda Dzięcioła}
 translate P WoodpeckerColName {Zestaw}
@@ -628,7 +628,7 @@ translate P WoodpeckerReset {Zresetuj statystyki...}
 translate P WoodpeckerResetTitle {Resetowanie statystyk}
 translate P WoodpeckerResetAsk {Rozpocząć zestaw „%s” od nowa, od cyklu 1, tak jak nowy zestaw?
 
-Dotychczasowe statystyki (%d wykonanych zadań) zostaną zarchiwizowane w folderze zestawu, a nie usunięte. Można je przywrócić za pomocą opcji „Przywróć statystyki”. Zadania i ich oznaczenia ! i !! pozostaną bez zmian. Krąg wewnętrzny zostanie usunięty, a cykl znów będzie obejmował cały zestaw.}
+Dotychczasowe statystyki (%d wykonanych zadań) zostaną zarchiwizowane w katalogu zestawu, a nie usunięte. Można je przywrócić za pomocą opcji „Przywróć statystyki”. Zadania i ich oznaczenia ! i !! pozostaną bez zmian. Krąg wewnętrzny zostanie usunięty, a cykl znów będzie obejmował cały zestaw.}
 translate P WoodpeckerResetDo {Resetuj}
 translate P WoodpeckerRestore {Przywróć statystyki zestawu %s...}
 translate P WoodpeckerRestoreAsk {Przywrócić odłożone statystyki z dnia %s?}
@@ -742,10 +742,10 @@ translate P WoodpeckerPresetNoRating {Poziomy są określane względem Twojego r
 translate P WoodpeckerRatingAsk {Twój ranking zadań Lichess}
 translate P WoodpeckerBadRating {Podaj swój ranking zadań Lichess (400–3200). Znajdziesz go w profilu Lichess, w sekcji Zadania.}
 translate P WoodpeckerPresetStated {Poziomy są określane względem podanego rankingu (%s).}
-translate P WoodpeckerDataDir {Folder danych Metody Dzięcioła (pusty: folder Scid)}
-translate P WoodpeckerNoDataDir {Nie można znaleźć folderu danych Metody Dzięcioła:\n%s\n\nCzy dysk jest podłączony? Folder można ustawić w Opcje > Zasoby.}
-translate P WoodpeckerDataDirMove {%d zestawów Metody Dzięcioła znajduje się w poprzednim folderze danych:\n%s\n\nPrzenieść je do nowego folderu?\n%s\n\nNie: nowy folder pozostanie pusty, a zestawy pozostaną w dotychczasowym miejscu.}
-translate P WoodpeckerDataDirHasSets {W nowym folderze danych znajduje się już %d zestawów (zsynchronizowanych z innego komputera?):\n%s\n\nScid będzie używać tych zestawów. Zestawy z poprzedniego folderu pozostaną w:\n%s}
+translate P WoodpeckerDataDir {Folder danych Metody Dzięcioła (puste: domyślnie katalog Scid)}
+translate P WoodpeckerNoDataDir {Nie można znaleźć katalogu danych Metody Dzięcioła:\n%s\n\nCzy dysk jest podłączony? Katalog można ustawić w Opcje > Zasoby.}
+translate P WoodpeckerDataDirMove {%d zestawów Metody Dzięcioła znajduje się w poprzednim katalogu danych:\n%s\n\nPrzenieść je do nowego katalogu?\n%s\n\nNie: nowy katalog pozostanie pusty, a zestawy pozostaną w dotychczasowym miejscu.}
+translate P WoodpeckerDataDirHasSets {W nowym katalogu danych znajduje się już %d zestawów (zsynchronizowanych z innego komputera?):\n%s\n\nScid będzie używać tych zestawów. Zestawy z poprzedniego katalogu pozostaną w:\n%s}
 
 # Board screenshot
 menuText P ToolsScreenshot "Zapisz obraz szachownicy..." 0 \
@@ -933,34 +933,34 @@ translate P Total {Razem}
 translate P readonly {tylko do odczytu}
 
 # Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
-translate P DbDlBusy {Kolekcja gier jest już importowana. Proszę poczekać na zakończenie.}
-translate P DbDlTarget {Wstaw gry:}
+translate P DbDlBusy {Trwa już importowanie zbioru partii. Poczekaj na jego zakończenie.}
+translate P DbDlTarget {Zapisz partie w:}
 translate P DbDlNewBase {Nowa baza danych}
-translate P DbDlNoDuplicates {Gry, które znajdują się już w otwartej bazie danych (ci sami gracze, data, wynik i ruchy) są pomijane, więc ponowne importowanie później dodaje tylko nowe gry.}
-translate P DbDlNewBaseTitle {Nazwij nową bazę danych}
-translate P DbDlBaseOpen {Baza danych %s jest otwarta. Zamknij lub wybierz inną nazwę.}
-translate P DbDlConfirm {%d pliki, w sumie %s, zostaną pobrane i rozpakowane. Po rozpakowaniu gry wymagają kilkukrotnie większej ilości wolnego miejsca na dysku podczas importowania. Kontynuować?}
+translate P DbDlNoDuplicates {Partie, które znajdują się już w otwartej bazie danych (ci sami gracze, data, wynik i posunięcia), są pomijane. Dzięki temu ponowny import dodaje tylko nowe partie.}
+translate P DbDlNewBaseTitle {Podaj nazwę nowej bazy danych}
+translate P DbDlBaseOpen {Baza danych %s jest otwarta. Zamknij ją lub wybierz inną nazwę.}
+translate P DbDlConfirm {Zostanie pobranych i rozpakowanych %d plików o łącznym rozmiarze %s. Po rozpakowaniu partie podczas importowania będą wymagały kilkukrotnie więcej wolnego miejsca na dysku. Kontynuować?}
 translate P DbDlDownloading {Pobieranie %s: %s z %s}
 translate P DbDlDownloadingNoSize {Pobieranie %s: %s}
 translate P DbDlUnpacking {Rozpakowywanie %s...}
-translate P DbDlFailed {Nie można pobrać %s:
+translate P DbDlFailed {Nie udało się pobrać pliku %s:
 %s}
-translate P DbDlUnreachable {Serwer nie był dostępny lub nie ma już na nim pliku.}
-translate P DbDlIncomplete {Pobieranie zostało zatrzymane przed otrzymaniem całego pliku.}
-translate P DbDlNoDownloader {Wymagane jest pobranie curl lub pakietu Tcl tls.}
-translate P DbDlNo7z {Do rozpakowania pliku .7z potrzebny jest 7-Zip (7zz, 7z lub 7za) lub bsdtar. Zainstaluj jeden z nich lub samodzielnie rozpakuj plik i wybierz znajdujący się w nim plik .pgn lub .si5.}
-translate P DbDlUnpackFailed {Nie można rozpakować %s:
+translate P DbDlUnreachable {Nie można połączyć się z serwerem lub plik nie jest już dostępny.}
+translate P DbDlIncomplete {Pobieranie zakończyło się, zanim cały plik został pobrany.}
+translate P DbDlNoDownloader {Do pobierania potrzebny jest program curl lub pakiet Tcl tls.}
+translate P DbDlNo7z {Do rozpakowania pliku .7z potrzebny jest program 7-Zip (7zz, 7z lub 7za) albo bsdtar. Zainstaluj jeden z nich lub rozpakuj plik samodzielnie i wybierz znajdujący się w nim plik .pgn lub .si5.}
+translate P DbDlUnpackFailed {Nie udało się rozpakować pliku %s:
 %s}
-translate P DbDlNoGames {Nie znaleziono pliku PGN ani bazy danych Scid w %s.}
-translate P DbDlNeedPgn {Ten plik jest bazą danych Scid, która może stać się jedynie nową bazą danych. Aby dodać gry do otwartej bazy danych, pobierz zamiast tego jeden z plików PGN.}
-translate P DbDlExists {%s już istnieje. Wybierz inną nazwę nowej bazy danych.}
-translate P DbDlLumbraBrowser {Gigabase firmy Lumbra można pobrać wyłącznie ze strony internetowej, która otworzy się w przeglądarce.}
-translate P DbDlLumbraNew {Aby uzyskać nową bazę danych, pobierz „Lumbra's Gigabase OTB, si5 - Scid 5.0” (lub „Online”) lub jeden z plików PGN.}
-translate P DbDlLumbraUpdate {Aby zaktualizować bazę danych, pobierz plik PGN, taki jak „OTB częściowy %d”. Gry, które już znajdują się w bazie danych, są pomijane.}
-translate P DbDlLumbraThenChoose {Po zakończeniu pobierania wybierzesz pobrany plik.}
-translate P DbDlLumbraWaiting {Kliknij OK po zakończeniu pobierania, a następnie wybierz pobrany plik.}
-translate P DbDlLumbraFiles {Pliki Gigabase Lumbry}
-translate P DbDlChooseFile {Wybierz pobrany plik Gigabase Lumbra}
+translate P DbDlNoGames {W pliku %s nie znaleziono pliku PGN ani bazy danych Scid.}
+translate P DbDlNeedPgn {Ten plik jest bazą danych Scid, którą można zaimportować tylko jako nową bazę. Aby dodać partie do otwartej bazy danych, pobierz jeden z plików PGN.}
+translate P DbDlExists {Plik %s już istnieje. Wybierz inną nazwę nowej bazy danych.}
+translate P DbDlLumbraBrowser {Bazę Lumbra Gigabase można pobrać tylko ze strony internetowej, która zostanie teraz otwarta w przeglądarce.}
+translate P DbDlLumbraNew {Aby utworzyć nową bazę danych, pobierz plik „Lumbra's Gigabase OTB, si5 - Scid 5.0” (lub „Online”) albo jeden z plików PGN.}
+translate P DbDlLumbraUpdate {Aby zaktualizować bazę danych, pobierz plik PGN, np. „OTB partial %d”. Partie, które już znajdują się w bazie, zostaną pominięte.}
+translate P DbDlLumbraThenChoose {Po zakończeniu pobierania wybierz pobrany plik.}
+translate P DbDlLumbraWaiting {Po zakończeniu pobierania kliknij OK, a następnie wybierz pobrany plik.}
+translate P DbDlLumbraFiles {Pliki Lumbra Gigabase}
+translate P DbDlChooseFile {Wybierz pobrany plik Lumbra Gigabase}
 
 # Import games (skip duplicates):
 translate P ImportInto {Importuj do:}
@@ -981,10 +981,10 @@ translate P ErrNotOpen {Ta baza danych nie jest otwarta.}
 translate P ErrReadOnly {Ta baza danych jest tylko do odczytu i nie można jej modyfikować.}
 translate P ErrSearchInterrupted {Wyszukiwanie zostało przerwane — wyniki są niekompletne.}
 translate P ErrNoClockComments {W tej partii nie znaleziono komentarzy z czasem [%clk]. Aby korzystać z tej funkcji, dodaj czasy za pomocą okna komentarzy (Ctrl+E).}
-translate P WebInterfaceMissing {Interfejs sieciowy (scid-web) nie jest częścią tej instalacji. Jest dostarczany z pakietami wydań po wersji 5.1.4.88.}
-translate P WebInterfaceFailed {Nie można uruchomić interfejsu internetowego:}
-translate P WebInterfaceOpenBases {Bazy danych otwarte w scidCommunity otwierają się tylko do odczytu w interfejsie internetowym. Aby zapisać gry z przeglądarki, zamknij najpierw bazę danych tutaj.\n\nBaza danych otwarta w przeglądarce nie może zostać otwarta tutaj, dopóki interfejs sieciowy się nie zatrzyma.}
-translate P WebInterfaceOpenBasesWin {Baz danych otwartych w scidCommunity nie można otworzyć w interfejsie internetowym. Aby skorzystać z bazy danych w przeglądarce, zamknij ją najpierw tutaj.\n\nBaza danych otwarta w przeglądarce nie może zostać otwarta tutaj, dopóki interfejs sieciowy się nie zatrzyma.}
+translate P WebInterfaceMissing {Interfejs WWW (scid-web) nie jest częścią tej instalacji. Jest dołączany do pakietów instalacyjnych w wersjach nowszych niż 5.1.4.88.}
+translate P WebInterfaceFailed {Nie udało się uruchomić interfejsu WWW:}
+translate P WebInterfaceOpenBases {Bazy danych otwarte w scidCommunity są dostępne w interfejsie WWW tylko do odczytu. Aby zapisywać partie z poziomu przeglądarki, najpierw zamknij tutaj bazę danych.\n\nBazy danych otwartej w przeglądarce nie można otworzyć tutaj, dopóki interfejs WWW nie zostanie zatrzymany.}
+translate P WebInterfaceOpenBasesWin {Baz danych otwartych w scidCommunity nie można otworzyć w interfejsie WWW. Aby korzystać z jednej z nich w przeglądarce, najpierw zamknij ją tutaj.\n\nBazy danych otwartej w przeglądarce nie można otworzyć tutaj, dopóki interfejs WWW nie zostanie zatrzymany.}
 translate P ErrFileInUse {Błąd: plik jest już używany. Zamknij inne aplikacje korzystające z tej bazy danych.}
 
 # Drag and drop
@@ -1099,9 +1099,9 @@ translate P TreeFindStalePos {Bieżąca pozycja nie odpowiada już pozycji z drz
 # Note: the next message is the tree window title row. After editing it,
 # check the tree window to make sure it lines up with the actual columns.
 translate P TreeTitleRow \
-  {   Posunięcie(a)              ECO    Częstotliwość  Wynik  ŚrElo Forma  ŚrDł ŚrRok %remisów  % wygr.}
+  {   Posunięcie             ECO    Częstotliwość  Wynik  ŚrElo Forma  ŚrDł ŚrRok %remisów  % wygr.}
 translate P TreeTotal {RAZEM}
-translate P TreeWindowTitle {Drzewo}
+translate P TreeWindowTitle {Drzewo wariantów}
 translate P DoYouWantToSaveFirst {Czy chcesz najpierw zapisać?}
 translate P AddToMask {Dodaj do maski}
 translate P RemoveFromMask {Usuń z maski}
@@ -1285,7 +1285,7 @@ translate P ReviewVarLines {Warianty do zapisania}
 translate P ReviewVarCp {Różnica ocen wariantów (cp)}
 translate P ReviewMoveWait {Czekaj na osiągnięcie zadanej głębokości analizy}
 translate P ReviewMovetime {Limit czasu (ms)}
-translate P ReviewCloudAdopted {%s from the cloud}
+translate P ReviewCloudAdopted {%s z chmury}
 translate P ReviewCloudEval {Wstępna analiza w chmurze}
 translate P ReviewEstimatedRating {szacowany ranking na podstawie tej partii}
 translate P ReviewOpeningMoves {Posunięcia w debiucie}
@@ -1299,14 +1299,14 @@ translate P ReviewWriting {Tworzenie analizy...}
 translate P ReviewCoachSettings {Ustawienia trenera...}
 translate P ReviewCoachNoModel {Komentarze trenera są włączone, ale nie skonfigurowano modelu. Wybierz dostawcę i model AI w Ustawieniach trenera dostępnych w oknie Ustaw parametry analizy.}
 translate P ReviewCoachKept {Analiza anulowana. Zachowano %s z %s komentarzy trenera.}
-translate P ReviewCoachFailed {Proza trenera: %s z %s odpowiedzi nie powiodła się; %s wrócił z prozą. Pierwszą awarią było: %s}
+translate P ReviewCoachFailed {Komentarz trenera: nie udało się uzyskać %s z %s odpowiedzi; %s zawierały komentarz. Pierwszy błąd: %s}
 translate P ReviewCoachDiscarded {Analiza została zakończona, ale komentarze trenera nie zostały zachowane, ponieważ podczas ich tworzenia otwarto inną partię.}
 translate P ReviewCoachSummaryLabel {Podsumowanie}
 translate P ReviewCoachLevelLabel {Poziom}
 translate P ReviewCoachOpeningLabel {Debiut}
-translate P ReviewCoachOpeningPhase {Faza otwarcia}
+translate P ReviewCoachOpeningPhase {Faza debiutu}
 translate P ReviewCoachMiddlegamePhase {Faza gry środkowej}
-translate P ReviewCoachEndgamePhase {Faza końcowa}
+translate P ReviewCoachEndgamePhase {Faza końcówki}
 translate P ReviewCoachPhase {posunięcia %d-%d — dokładność Białych %.1f%%, Czarnych %.1f%%, ACPL Białych %d, Czarnych %d.}
 translate P ReviewReportMarker {Analiza partii}
 translate P ReviewReportSide {%s: dokładność %s%%, ACPL %d}
@@ -1340,7 +1340,7 @@ translate P ObrColourRed {czerwony}
 translate P ObrColourBlue {niebieski}
 translate P ObrColourGreen {zielony}
 # Tools > Convert CTG book: ChessBase CTG book to OpenBook Rich (.obr)
-translate P CtgChooseSource {Wybierz książkę CTG (.ctg): pliki .cto i .ctb muszą znajdować się w tym samym folderze}
+translate P CtgChooseSource {Wybierz książkę CTG (.ctg): pliki .cto i .ctb muszą znajdować się w tym samym katalogu}
 translate P CtgChooseDest {Wybierz miejsce zapisu książki OBR (.obr)}
 translate P CtgConverting {Konwertowanie}
 translate P CtgConvertDone {Zapisano książkę:}
@@ -1730,7 +1730,7 @@ translate P DBColumnStatus {Status}
 translate P DBColumnGames {Partie}
 translate P DBColumnMemory {Pamięć}
 translate P DBColumnFile {Plik}
-translate P DBColumnFolder {Folder}
+translate P DBColumnFolder {Katalog}
 translate P DBStatusOpen {Otwarta #%s}
 translate P DBStatusClosed {Zamknięta}
 translate P DBSelectNone {Nie wybrano bazy danych}
@@ -1740,45 +1740,45 @@ translate P DBSelectMany {%s baz danych — %s nieotwartych}
 translate P DBSelectPicked {Wybrano %s — %s nieotwartych}
 translate P DBSelectSearchMany {Wyszukiwanie w filtrach %s baz danych.}
 translate P DBSelectFailedOpen {Nie udało się otworzyć %s baz danych i nie zostały one przeszukane: %s}
-translate P DBSelectSets {Widoki}
-translate P DBSelectSetsHint {Widok przedstawia jeden wynik wyszukiwania w kilku bazach danych. Wyszukaj w nim ponownie, aby go udoskonalić.}
-translate P DBSelectSet {Pogląd}
-translate P DBSelectSetUse {Wyszukaj dziesięć widoków}
-translate P DBSelectSetClose {Zamknij widok}
+translate P DBSelectSets {Zestawy wyników}
+translate P DBSelectSetsHint {Zestaw wyników zawiera wyniki wyszukiwania w kilku bazach danych. Możesz ponownie wyszukiwać w jego obrębie, aby zawęzić wyniki.}
+translate P DBSelectSet {Zestaw wyników}
+translate P DBSelectSetUse {Szukaj w tym zestawie wyników}
+translate P DBSelectSetClose {Zamknij zestaw wyników}
 translate P MergedListTitle {Połączona lista partii}
-translate P MergedViewTitle {Zobacz %s}
+translate P MergedViewTitle {Zestaw wyników %s}
 translate P MergedPrev {Poprzednia strona}
 translate P MergedNext {Następna strona}
-translate P MergedStatus {%s baza danych, %s część; wyświetlane: %s}
+translate P MergedStatus {%s baz danych, %s partii; wyświetlane: %s}
 translate P Number {Numer}
-translate P MergedCopyPgn {Kopiuj partię jako PGN}
+translate P MergedCopyPgn {Kopiuj partie jako PGN}
 translate P MergedOneList {Domyślnie jedna lista}
 translate P MergedDatabases {Bazy danych (%s)}
-translate P MergedPagerAuto {Automatyczny (%s wydziwianie)}
-translate P MergedPagerAll {Wszystkie gry}
-translate P MergedPagerCustom {Niestandardowe… %s}
-translate P MergedPagerCustomAsk {Zwyczaj…}
-translate P MergedPagerRows {Gry na stronę:}
+translate P MergedPagerAuto {Automatycznie (%s wierszy)}
+translate P MergedPagerAll {Wszystkie partie}
+translate P MergedPagerCustom {Własne… %s}
+translate P MergedPagerCustomAsk {Własne…}
+translate P MergedPagerRows {Partii na stronę:}
 translate P MergedPagerPage {Strona %s z %s}
 translate P MergedMembersTitle {Bazy danych}
 translate P MergedMembersAdd {Dodaj bazę danych…}
-translate P MergedMembersRemove {Usunąć}
-translate P MergedNoSet {Ten widok nie jest wynikiem wyszukiwania, więc nie ma baz danych do edycji.}
-translate P MergedChainGone {Wyszukiwania, które utworzyły ten widok, nie są już dostępne, więc baza danych nie może uzyskać tego samego wyniku.}
-translate P MergedReplay {Stosowanie wyszukiwań do %s}
-translate P MergedStaleDatabase {Baza danych na tej liście została zamknięta. Wyszukaj ponownie, aby odświeżyć listę.}
-translate P MergedFlagFailed {Nie można zmienić %s z %s gier: %s}
-translate P SearchSetName {Wyświetl %s · %s}
+translate P MergedMembersRemove {Usuń}
+translate P MergedNoSet {Ten zestaw wyników nie pochodzi z wyszukiwania, więc nie można zmieniać listy jego baz danych.}
+translate P MergedChainGone {Wyszukiwania, na podstawie których utworzono ten zestaw wyników, nie są już dostępne, dlatego nie można uzyskać takiego samego wyniku w innej bazie danych.}
+translate P MergedReplay {Stosowanie wyszukiwań w bazie %s}
+translate P MergedStaleDatabase {Baza danych z tej listy została zamknięta. Wyszukaj ponownie, aby odświeżyć listę.}
+translate P MergedFlagFailed {Nie udało się zmienić znaczników w %s z %s partii: %s}
+translate P SearchSetName {Zestaw wyników %s · %s}
 translate P DBPresetReplace {Istnieje już zapisane wyszukiwanie o tej nazwie — zapisanie zastąpi je.}
-translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; edytuj nazwę, aby zapisać drugie ustawienie wstępne w tych samych bazach danych.}
+translate P DBPresetHint {Wstępnie wypełniono na podstawie wybranych baz danych. Zmień nazwę, aby zapisać drugi zestaw ustawień dla tych samych baz.}
 translate P DBPresetDelete {Usunąć zapisane wyszukiwanie „%s”?}
 translate P SearchResultGone {Partia, z której pochodzi ten wynik, nie znajduje się już w tej bazie danych.}
 translate P FilterAnd {I (Ogranicz filtr)}
 translate P FilterOr {LUB (Dodaj do filtra)}
 translate P FilterIgnore {IGNORUJ (Wyczyść filtr)}
-translate P FilterInvert {Odwracać}
+translate P FilterInvert {Odwróć}
 translate P SearchType {Rodzaj wyszukiwania:}
-translate P SearchBoardExact {Dokładna pozycja (wszystkie figury na tych samych polach)}
+translate P SearchBoardExact {Dokładna pozycja (wszystkie bierki na tych samych polach)}
 translate P SearchBoardPawns {Piony (ten sam materiał, wszystkie piony na tych samych polach)}
 translate P SearchBoardFiles {Kolumny (ten sam materiał, wszystkie piony na tych samych kolumnach)}
 translate P SearchBoardAny {Dowolna (ten sam materiał, piony i figury na dowolnych polach)}
@@ -1846,7 +1846,7 @@ translate P ClassifyGame {Przypisz kod ECO partii}
 # Setup position:
 translate P EmptyBoard {Pusta szachownica}
 translate P InitialBoard {Pozycja początkowa}
-translate P Chess960Position: {Pozycja szachowa 960 (0-959):}
+translate P Chess960Position: {Pozycja Chess960 (0–959):}
 translate P SideToMove {Strona na posunięciu}
 translate P MoveNumber {Nr posunięcia}
 translate P Castling {Roszada}
@@ -2124,8 +2124,8 @@ translate P RemoveSavedColor {Usuń ten zapisany zestaw kolorów}
 translate P ColorPresetExists {Te kolory są już zapisane jako zestaw %d}
 translate P SelectedSquares {Zaznaczone pola}
 translate P SuggestedSquares {Pola sugerowanego posunięcia}
-translate P WhitePieces {Białe figury}
-translate P BlackPieces {Czarne figury}
+translate P WhitePieces {Białe bierki}
+translate P BlackPieces {Czarne bierki}
 translate P WhiteBorder {Biała ramka}
 translate P BlackBorder {Czarna ramka}
 
@@ -2141,13 +2141,13 @@ translate P SoundsFolder {Katalog z plikami dźwiękowymi}
 translate P SoundsFolderHelp {Katalog powinien zawierać pliki King.wav, a.wav, 1.wav itd.}
 translate P SoundsTheme {Motyw dźwiękowy}
 translate P SoundsThemeDefault {Domyślny (Scid)}
-translate P SoundsThemeHelp {Dźwięki posunięć i zdarzeń pochodzą z wybranego motywu. Aby dodać własny motyw, skopiuj folder z własnymi dźwiękami do katalogu themes.}
+translate P SoundsThemeHelp {Dźwięki posunięć i zdarzeń pochodzą z wybranego motywu. Aby dodać własny motyw, skopiuj katalog z własnymi dźwiękami do katalogu themes.}
 translate P SoundsAnnounceOptions {Opcje zapowiadania posunięć}
 translate P SoundsAnnounceNew {Zapowiadaj nowe posunięcia w chwili ich wykonywania}
 translate P SoundsMoveSoundOnly {Tylko dźwięk posunięcia (bez zapowiedzi)}
 translate P SoundsAnnounceForward {Zapowiadaj posunięcia przy przechodzeniu o jedno posunięcie do przodu}
 translate P SoundsAnnounceBack {Zapowiadaj posunięcia przy cofnięciu lub przechodzeniu o jedno posunięcie wstecz}
-translate P SoundsAnnotationCues {Sygnały dźwiękowe dla adnotacji (!!, !, !?, ?!, ?, ??) i komentarzy podczas poruszania się do przodu}
+translate P SoundsAnnotationCues {Dźwięki przy symbolach komentarza (!!, !, !?, ?!, ?, ??) oraz komentarzach podczas przechodzenia do następnego posunięcia}
 translate P SoundsSoundDisabled {Podczas uruchamiania SCID nie znaleziono pakietu audio Snack;\nDźwięk jest wyłączony.}
 
 # Upgrading databases:
@@ -2470,7 +2470,7 @@ translate P NoSavedLayout {Nie zapisano jeszcze układu — pozostawiono bieżą
 translate P ConfirmStripGames {Usunąć adnotacje z %d wybranych partii?}
 
 translate P ConvertNullMove {Zamień posunięcia zerowe na komentarze}
-translate P ExportNagComments {Symbole zapisu Lichess ignorują (lepszy ruch, gorszy ruch...) jako komentarze}
+translate P ExportNagComments {Zapisuj symbole ignorowane przez Lichess (lepsze posunięcie, gorsze posunięcie itp.) jako komentarze}
 translate P SetupBoard {Ustaw pozycję}
 translate P Rotate {Obróć}
 translate P SwitchColors {Zamień kolory}
@@ -2499,10 +2499,10 @@ translate P KeepFolderStructure {Zachowaj strukturę katalogów}
 translate P KeepFolderStructureHelp {Każdy podkatalog źródłowy zostanie odwzorowany w katalogu docelowym.}
 translate P AllInOneFolder {Wszystko w jednym katalogu}
 translate P AllInOneFolderHelp {Każda baza danych zostanie zapisana bezpośrednio w katalogu docelowym. Powtarzające się nazwy otrzymają końcówki _2, _3...}
-translate P ConvertFolderNote {Każdy plik .pgn, .2cbh i .cbh, także w podkatalogach, zostanie przekonwertowany na nową bazę danych Scid (.si5). Istniejące bazy danych w katalogu docelowym pozostaną bez zmian.}
+translate P ConvertFolderNote {Każdy plik .pgn, .2cbh i .cbh, także w podkatalogach, zostanie przekonwertowany na nową bazę danych Scid (.si5). Bazy danych znajdujące się już w katalogu docelowym pozostaną bez zmian.}
 translate P FolderImport {Importowanie: pliki PGN i ChessBase są konwertowane na bazy danych Scid}
 translate P FolderExport {Eksportowanie: bazy danych Scid są konwertowane na bazy danych ChessBase (2CBH)}
-translate P ExportFolderNote {Każda baza danych Scid (.si5), również w podfolderach, zostanie zapisana jako nowa baza danych ChessBase (.2cbh). Bazy danych znajdujące się już w folderze docelowym pozostaną bez zmian.}
+translate P ExportFolderNote {Każda baza danych Scid (.si5), także w podkatalogach, zostanie przekonwertowana na nową bazę danych ChessBase (.2cbh). Bazy danych znajdujące się już w katalogu docelowym pozostaną bez zmian.}
 translate P Convert {Konwertuj}
 translate P ChooseBothFolders {Wybierz istniejący katalog źródłowy i istniejący katalog docelowy.}
 translate P AlreadyExistsSkipped {pominięto — już istnieje}
@@ -2569,7 +2569,7 @@ translate P TBWinMoves {--- Posunięcia wygrywające ---}
 translate P TBDrawMoves {--- Posunięcia remisujące ---}
 translate P TBLossMoves {--- Posunięcia przegrywające ---}
 translate P TBNoMoves {Nie znaleziono dozwolonych posunięć.}
-translate P TBTooMany {Za dużo figur. Baza końcówek Lichess obsługuje pozycje z maksymalnie 7 figurami.}
+translate P TBTooMany {Za dużo bierek. Baza końcówek Lichess obsługuje pozycje z maksymalnie 7 bierkami.}
 translate P TBQuerying {Wysyłanie zapytania do API Lichess...}
 translate P TBError {Błąd uruchamiania curl podczas wysyłania zapytania do Lichess.}
 translate P TBQueryError {Nieprawidłowa odpowiedź API bazy końcówek.}
@@ -2694,39 +2694,41 @@ translate P NagLimitReached {To posunięcie ma już maksymalną liczbę symboli 
 translate P StackTitle {Edytuj stos}
 translate P StackEdit {Edytuj stos}
 translate P StackChain {Łańcuch}
-translate P StackWholeChain {Dotyczy całego łańcucha}
-translate P StackEvaluates {Ocenia jako}
+translate P StackWholeChain {Zastosowano do całego łańcucha}
+translate P StackEvaluates {Daje wynik}
 translate P StackStep {Krok}
 translate P StackOperator {Operator}
-translate P StackGroup {Grupa}
-translate P StackUngroup {Rozgrupuj}
-translate P StackGroupNeeds {Grupa obejmuje kroki znajdujące się na tej samej liście; znajdują się one w różnych nawiasach. Najpierw je rozgrupuj.}
-translate P StackMatchInverted {Mecz odwrócony}
-translate P StackNegate {Zanegowaj stos}
+translate P StackGroup {Grupuj}
+translate P StackUngroup {Rozdziel}
+translate P StackGroupNeeds {Grupowanie obejmuje kroki znajdujące się na tej samej liście, ale ujęte w różnych nawiasach. Najpierw je rozdziel.}
+translate P StackMatchInverted {Dopasuj odwrotnie}
+translate P StackNegate {Neguj stos}
 translate P StackApply {Zastosuj i uruchom ponownie}
-translate P StackInvert {Odwracać}
-translate P StackInvertHint {uzupełnienie powyższego wyniku}
-translate P StackRemoved {%s gry usunięte}
-translate P StackRemovedOne {1 gra}
-translate P StackRemove {Usunąć}
-translate P StackNone {Nic nie jest stosowane do całego łańcucha.}
+translate P StackInvert {Odwróć}
+translate P StackInvertHint {dopełnienie powyższego wyniku}
+translate P StackRemoved {Usunięto %s partii}
+translate P StackRemovedOne {Usunięto 1 partię}
+translate P StackRemove {Usuń}
+translate P StackNone {Nie zastosowano niczego do całego łańcucha.}
 translate P StackNothing {Nie ma nic do ponownego uruchomienia.}
-translate P StackFreeTip {Nie ma potrzeby ponownego wykonywania: kroki poprzedzające wskazówkę już istnieją w bazach danych %s.}
-translate P StackRerun {Ponownie uruchamia %s z %s kroków w %s bazach danych.}
-translate P StackReplaying {Ponowne nałożenie stosu}
-translate P StackReplayingBase {Ponowne zastosowanie stosu do %s}
-translate P StackReapplying {Krok ponownego zastosowania %s z %s: %s}
+translate P StackFreeTip {Nie ma nic do ponownego uruchomienia: kroki przed tym punktem są już wykonane w bazach danych (%s).}
+translate P StackRerun {Ponownie uruchomiono %s z %s kroków w bazach danych (%s).}
+translate P StackReplaying {Ponowne stosowanie stosu}
+translate P StackReplayingBase {Ponowne stosowanie stosu w bazie %s}
+translate P StackReapplying {Ponowne stosowanie kroku %s z %s: %s}
 translate P StackEarlier {… %s wcześniej}
-translate P StackInvertLine {odwrócić cały wynik}
-translate P StackRemoveLine {następnie usuń %s zawody sportowe}
-translate P StackRemoveLineOne {następnie usuń 1 grę}
-translate P StackHeader {Wyszukiwanie nagłówka}
+translate P StackInvertLine {odwróć cały ten wynik}
+translate P StackRemoveLine {następnie usuń %s partii}
+translate P StackRemoveLineOne {następnie usuń 1 partię}
+translate P StackHeader {Wyszukiwanie w nagłówkach}
 translate P StackPosition {Pozycja}
 translate P StackCQL {CQL}
 translate P StackTags {Tagi}
-translate P MergedRemoveFromFilter {Wyjmij z filtra}
+translate P MergedRemoveFromFilter {Usuń z filtra}
 }
-# end of english.tcl
+# end of polish.tcl
+
+
 
 
 ############################################################
@@ -2914,7 +2916,7 @@ set tips(P) {
     (skrót: Ctrl+Shift+D).
   }
   {
-    Bądź na bieżąco z najnowszymi partiami z całego świata. Wybierz z menu <b>Narzędzia</b> opcję <b>Pobierz partie TWIC</b>. Program automatycznie pobierze i otworzy najnowszy cotygodniowy plik PGN z serwisu <b>The Week In Chess</b>.
+    Bądź na bieżąco z najnowszymi partiami z całego świata. Wybierz z menu <b>Baza danych</b> opcję <b>Pobierz partie TWIC</b>. Program automatycznie pobierze i otworzy najnowszy cotygodniowy plik PGN z serwisu <b>The Week In Chess</b>.
   }
   {
     Jeśli przed otwarciem pliku chcesz sprawdzić jego rozmiar lub datę
