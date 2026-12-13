@@ -1,6 +1,12 @@
-import { Chess } from "chessops/chess";
+import { Chess, normalizeMove } from "chessops/chess";
 import { makeBoardFen, parseFen } from "chessops/fen";
-import { makeSquare, makeUci, squareRank } from "chessops/util";
+import {
+  makeSquare,
+  makeUci,
+  parseUci,
+  squareFile,
+  squareRank,
+} from "chessops/util";
 import type { NormalMove, Role } from "chessops/types";
 import type { Key } from "chessground/types";
 
@@ -185,10 +191,48 @@ export function isPotentialCastleRookMove(
 }
 
 /**
- * Given a UCI move (e.g. "e2e4", "e1g1"), return the board squares to light up.
+ * Given a UCI move (e.g. "e2e4", "e1g1", or chessops castling "e1h1"), return
+ * the board squares to light up. When `currentFen` is supplied, legal castling
+ * moves encoded as king-to-rook (e.g. "e1h1") are mapped to the king's actual
+ * destination square ("g1").
  */
-export function moveHintSquares(uci: string | undefined): Key[] {
+export function moveHintSquares(
+  uci: string | undefined,
+  currentFen?: string
+): Key[] {
   if (!uci || uci.length < 4 || uci === "0000") return [];
+  if (currentFen) {
+    const setup = parseFen(currentFen);
+    const parsed = parseUci(uci);
+    if (setup.isOk && parsed && "from" in parsed) {
+      const posRes = Chess.fromSetup(setup.value);
+      if (posRes.isOk) {
+        const pos = posRes.value;
+        const normalized = normalizeMove(pos, parsed);
+        if (pos.isLegal(normalized) && "from" in normalized) {
+          const fromPiece = pos.board.get(normalized.from);
+          const toPiece = pos.board.get(normalized.to);
+          if (
+            fromPiece?.role === "king" &&
+            toPiece?.role === "rook" &&
+            toPiece.color === fromPiece.color
+          ) {
+            const destFile =
+              squareFile(normalized.to) > squareFile(normalized.from) ? 6 : 2;
+            const kingDest = squareRank(normalized.from) * 8 + destFile;
+            return [
+              makeSquare(normalized.from) as Key,
+              makeSquare(kingDest) as Key,
+            ];
+          }
+          return [
+            makeSquare(normalized.from) as Key,
+            makeSquare(normalized.to) as Key,
+          ];
+        }
+      }
+    }
+  }
   const from = uci.slice(0, 2) as Key;
   const to = uci.slice(2, 4) as Key;
   return [from, to];

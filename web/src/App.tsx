@@ -491,14 +491,10 @@ export function App() {
     setCurrentNodeId(getEndOfLine(gameTree, currentNodeId));
   }, [gameTree, currentNodeId]);
 
-  const gameTreeIdMapRef = useRef<WeakMap<GameTree, number>>(new WeakMap());
-  const nextGameTreeIdRef = useRef(1);
-  let gameTreeSeq = gameTreeIdMapRef.current.get(gameTree);
-  if (gameTreeSeq === undefined) {
-    gameTreeSeq = nextGameTreeIdRef.current++;
-    gameTreeIdMapRef.current.set(gameTree, gameTreeSeq);
-  }
-  const positionKey = `${gameTreeSeq}:${currentNodeId}`;
+  const [gameEpoch, setGameEpoch] = useState(0);
+  const quizModeRef = useRef(quizMode);
+  quizModeRef.current = quizMode;
+  const positionKey = `${gameEpoch}:${currentNodeId}:${currentFen}`;
 
   const parentFen = currentNode.parentId
     ? (gameTree.nodes[currentNode.parentId]?.fen ?? null)
@@ -636,12 +632,13 @@ export function App() {
         return;
       }
       const tree = buildGameTree(detail);
+      setGameEpoch((n) => n + 1);
       setGameTree(tree);
       setCurrentNodeId(tree.rootId);
       setSelectedGameNum(gameNum);
       setIsDirty(false);
       setSaveStatus(null);
-      if (quizMode) {
+      if (quizModeRef.current) {
         const rootFen = tree.nodes[tree.rootId]?.fen;
         if (rootFen) {
           const turn = legalDestsForFen(rootFen).turnColor;
@@ -671,11 +668,21 @@ export function App() {
       }
       const tree = buildGameTree(detail);
       const targetNodeId = ply > 0 ? findNodeAtMainlinePly(tree, ply) : tree.rootId;
+      setGameEpoch((n) => n + 1);
       setGameTree(tree);
       setCurrentNodeId(targetNodeId);
       setSelectedGameNum(baseId === activeBaseIdRef.current ? gameNum : null);
       setIsDirty(false);
       setSaveStatus(null);
+      if (quizModeRef.current) {
+        const targetFen = tree.nodes[targetNodeId]?.fen;
+        if (targetFen) {
+          const turn = legalDestsForFen(targetFen).turnColor;
+          setOrientation(turn);
+          setQuizColor(turn);
+        }
+        setNotationCollapsed(true);
+      }
       if (detail.eco || detail.ecoName) {
         setEcoInfo({ eco: detail.eco, name: detail.ecoName });
       }
@@ -904,6 +911,7 @@ export function App() {
             onForward={handleForward}
             onEnd={handleEnd}
             onResetBoard={() => {
+              setGameEpoch((n) => n + 1);
               setGameTree(createEmptyTree());
               setCurrentNodeId("root");
               setSelectedGameNum(null);
@@ -1095,6 +1103,7 @@ export function App() {
         currentFen={currentFen}
         onClose={() => setLoadOpen(false)}
         onLoadTree={(tree) => {
+          setGameEpoch((n) => n + 1);
           setGameTree(tree);
           setCurrentNodeId(tree.rootId);
           setSelectedGameNum(null);

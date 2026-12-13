@@ -19,9 +19,9 @@ function getAudioCtx(): AudioContext | null {
 }
 
 function playTone(freqHz: number, durationSec: number, gainPeak = 0.08): void {
-  const ctx = getAudioCtx();
-  if (!ctx) return;
   try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();

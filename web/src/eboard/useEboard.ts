@@ -136,6 +136,7 @@ export function useEboard({
   const wasSyncedRef = useRef(false);
   const lastQueuedLedKeyRef = useRef<string>("");
   const ledWriteSeqRef = useRef(0);
+  const teardownPromiseRef = useRef<Promise<void>>(Promise.resolve());
 
   const pushLeds = useCallback((squares: readonly Key[]) => {
     const adapter = activeAdapterRef.current;
@@ -182,7 +183,7 @@ export function useEboard({
         quizColorRef.current !== null &&
         turnColorFromFen(currentFenRef.current) === quizColorRef.current;
       if (!isPlayersTurnInQuiz) {
-        pushLeds(moveHintSquares(nextUci));
+        pushLeds(moveHintSquares(nextUci, currentFenRef.current));
         return;
       }
     }
@@ -305,8 +306,8 @@ export function useEboard({
     [clearTimers, pushLeds, updateSyncedLeds]
   );
 
-  // Cancel any pending move timers and re-evaluate sync/LEDs whenever the
-  // on-screen game/position, next move, quiz mode, or prefs change.
+  // Cancel any pending move timers and re-evaluate sync/LEDs when the
+  // connection state or on-screen chess position changes.
   useEffect(() => {
     clearTimers();
     if (status.state !== "connected") return;
@@ -329,13 +330,34 @@ export function useEboard({
     status.state,
     positionKey,
     currentFen,
+    clearTimers,
+    pushLeds,
+    updateSyncedLeds,
+  ]);
+
+  // Refresh LEDs when UI/guide preferences or Quiz mode change without
+  // canceling an in-flight physical move debounce timer.
+  useEffect(() => {
+    if (status.state !== "connected") return;
+    if (moveTimerRef.current !== null) return;
+    const boardPlacement = lastPlacementRef.current;
+    if (!boardPlacement) return;
+
+    const screenPlacement = extractPlacement(currentFenRef.current);
+    if (boardPlacement === screenPlacement) {
+      updateSyncedLeds();
+    } else {
+      const diffs = diffPlacements(boardPlacement, screenPlacement);
+      pushLeds(diffs);
+    }
+  }, [
+    status.state,
     nextMainlineUci,
     quizColor,
     quizMode,
     prefs.ledsEnabled,
     prefs.guideNextMove,
     prefs.flipped,
-    clearTimers,
     pushLeds,
     updateSyncedLeds,
   ]);
@@ -360,9 +382,16 @@ export function useEboard({
     hasInitialSyncRef.current = false;
     wasSyncedRef.current = false;
     setSyncState({ kind: "idle" });
-    if (adapter) {
-      await adapter.disconnect().catch(() => {});
-    }
+    const prevTeardown = teardownPromiseRef.current;
+    const nextTeardown = prevTeardown
+      .catch(() => {})
+      .then(async () => {
+        if (adapter) {
+          await adapter.disconnect().catch(() => {});
+        }
+      });
+    teardownPromiseRef.current = nextTeardown;
+    await nextTeardown;
   }, [clearTimers]);
 
   const disconnect = useCallback(async () => {
