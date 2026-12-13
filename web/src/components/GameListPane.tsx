@@ -38,6 +38,7 @@ const COLUMNS: SortCol[] = [
   { label: "ECO", code: "o", defaultDir: "+" },
   { label: "Plies", code: "m", defaultDir: "-" },
   { label: "Event", code: "e", defaultDir: "+" },
+  { label: "Round", code: "n", defaultDir: "+" },
   { label: "Flags", code: "C", defaultDir: "-" },
 ];
 
@@ -403,6 +404,9 @@ export function GameListPane({
                           </span>
                           <span className="cell-trunc" title={row.event}>
                             {row.event}
+                          </span>
+                          <span className="cell-trunc" title={row.round}>
+                            {row.round}
                           </span>
                           <span className="cell-trunc num" style={{ color: "var(--warn)" }}>
                             {row.flags}

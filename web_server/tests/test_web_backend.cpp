@@ -230,6 +230,14 @@ TEST(BaseManagerAndTree, OpenSearchTreeAndGameJsonRoundTrip) {
 	ASSERT_FALSE(list.is_null()) << err;
 	ASSERT_EQ(list["games"].size(), 1u);
 	EXPECT_EQ(list["games"][0]["white"], "Carlsen, Magnus");
+	EXPECT_EQ(list["games"][0]["round"], "1");
+
+	// List all games sorted descending by Round (n-)
+	auto byRound = mgr.listGames(baseId, "dbfilter", "n-", 0, 10, err, status);
+	ASSERT_FALSE(byRound.is_null()) << err;
+	ASSERT_EQ(byRound["games"].size(), 2u);
+	EXPECT_EQ(byRound["games"][0]["round"], "2");
+	EXPECT_EQ(byRound["games"][1]["round"], "1");
 
 	// Decode game 1 and verify variation, comment, and NAG serialization
 	auto g1 = mgr.getGame(baseId, 1, err, status);
