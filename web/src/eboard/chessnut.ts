@@ -196,6 +196,11 @@ function getOutputReportByteLength(
   return null;
 }
 
+function isPickerCancelError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  return err.name === "NotFoundError" || err.name === "AbortError";
+}
+
 function bytesEqual(a: Uint8Array | null, b: Uint8Array): boolean {
   if (!a || a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
@@ -220,6 +225,7 @@ export class ChessnutUsbAdapter implements EboardAdapter {
   private lastStatus: EboardStatus = { state: "disconnected" };
   private batteryTimer: number | null = null;
   private writeQueue: Promise<void> = Promise.resolve();
+  private connectToken = 0;
 
   private readonly onInputReport = (ev: Event) => {
     const e = ev as HidInputReportEvent;
@@ -277,6 +283,7 @@ export class ChessnutUsbAdapter implements EboardAdapter {
       );
     }
 
+    const token = ++this.connectToken;
     this.listeners = listeners;
     this.emitStatus({ state: "connecting", transport: "usb" });
 
@@ -286,10 +293,15 @@ export class ChessnutUsbAdapter implements EboardAdapter {
         filters: [{ vendorId: CHESSNUT_USB_VENDOR_ID }],
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      if (this.connectToken !== token) return;
       this.emitStatus({ state: "disconnected" });
-      throw new Error(msg);
+      if (isPickerCancelError(err)) {
+        return;
+      }
+      throw err;
     }
+
+    if (this.connectToken !== token) return;
 
     if (devices.length === 0) {
       this.emitStatus({ state: "disconnected" });
@@ -306,6 +318,10 @@ export class ChessnutUsbAdapter implements EboardAdapter {
       if (!device.opened) {
         await device.open();
       }
+      if (this.connectToken !== token) {
+        if (device.opened) await device.close().catch(() => {});
+        return;
+      }
       this.device = device;
       this.lastBoardBytes = null;
       device.addEventListener("inputreport", this.onInputReport);
@@ -318,12 +334,19 @@ export class ChessnutUsbAdapter implements EboardAdapter {
       });
 
       await this.sendCommand(CMD_REALTIME_MODE);
+      if (this.connectToken !== token) return;
       await this.sendCommand(CMD_BATTERY_QUERY).catch(() => {});
+      if (this.connectToken !== token) return;
       this.batteryTimer = window.setInterval(() => {
         this.sendCommand(CMD_BATTERY_QUERY).catch(() => {});
       }, 60_000);
     } catch (err) {
+      if (this.connectToken !== token) {
+        if (device.opened) await device.close().catch(() => {});
+        return;
+      }
       this.cleanupLocal();
+      if (device.opened) await device.close().catch(() => {});
       const msg = err instanceof Error ? err.message : String(err);
       this.emitStatus({ state: "error", transport: "usb", error: msg });
       throw err;
@@ -331,6 +354,7 @@ export class ChessnutUsbAdapter implements EboardAdapter {
   }
 
   async disconnect(): Promise<void> {
+    this.connectToken++;
     const dev = this.device;
     if (dev) {
       await this.clearLeds().catch(() => {});
@@ -380,6 +404,7 @@ export class ChessnutUsbAdapter implements EboardAdapter {
   }
 
   private cleanupLocal(): void {
+    this.connectToken++;
     if (this.batteryTimer !== null) {
       window.clearInterval(this.batteryTimer);
       this.batteryTimer = null;
@@ -418,6 +443,7 @@ export class ChessnutBleAdapter implements EboardAdapter {
   private lastStatus: EboardStatus = { state: "disconnected" };
   private batteryTimer: number | null = null;
   private writeQueue: Promise<void> = Promise.resolve();
+  private connectToken = 0;
 
   private readonly onFenNotify = (ev: Event) => {
     const ch = ev.target as BleRemoteGattCharacteristicLike | null;
@@ -475,6 +501,7 @@ export class ChessnutBleAdapter implements EboardAdapter {
       );
     }
 
+    const token = ++this.connectToken;
     this.listeners = listeners;
     this.emitStatus({ state: "connecting", transport: "ble" });
 
@@ -492,13 +519,26 @@ export class ChessnutBleAdapter implements EboardAdapter {
         ],
       });
     } catch (err) {
+      if (this.connectToken !== token) return;
       this.emitStatus({ state: "disconnected" });
-      if (err instanceof DOMException && err.name === "NotFoundError") {
+      if (isPickerCancelError(err)) {
         // User cancelled the Bluetooth picker
         return;
       }
       throw err;
     }
+
+    if (this.connectToken !== token) return;
+
+    const abortBle = () => {
+      device.removeEventListener(
+        "gattserverdisconnected",
+        this.onGattDisconnected
+      );
+      if (device.gatt?.connected) {
+        device.gatt.disconnect();
+      }
+    };
 
     try {
       if (!device.gatt) {
@@ -509,14 +549,38 @@ export class ChessnutBleAdapter implements EboardAdapter {
       device.addEventListener("gattserverdisconnected", this.onGattDisconnected);
 
       const server = await device.gatt.connect();
+      if (this.connectToken !== token || this.device !== device) {
+        abortBle();
+        return;
+      }
       const fenService = await server.getPrimaryService(CHESSNUT_FEN_SERVICE_UUID);
+      if (this.connectToken !== token || this.device !== device) {
+        abortBle();
+        return;
+      }
       const opService = await server.getPrimaryService(CHESSNUT_OP_SERVICE_UUID);
+      if (this.connectToken !== token || this.device !== device) {
+        abortBle();
+        return;
+      }
 
       const fenChar = await fenService.getCharacteristic(CHESSNUT_FEN_CHAR_UUID);
+      if (this.connectToken !== token || this.device !== device) {
+        abortBle();
+        return;
+      }
       const writeChar = await opService.getCharacteristic(CHESSNUT_OP_WRITE_CHAR_UUID);
+      if (this.connectToken !== token || this.device !== device) {
+        abortBle();
+        return;
+      }
       const opNotifyChar = await opService
         .getCharacteristic(CHESSNUT_OP_NOTIFY_CHAR_UUID)
         .catch(() => null);
+      if (this.connectToken !== token || this.device !== device) {
+        abortBle();
+        return;
+      }
 
       this.fenChar = fenChar;
       this.writeChar = writeChar;
@@ -524,10 +588,27 @@ export class ChessnutBleAdapter implements EboardAdapter {
 
       fenChar.addEventListener("characteristicvaluechanged", this.onFenNotify);
       await fenChar.startNotifications();
+      if (this.connectToken !== token || this.device !== device) {
+        fenChar.removeEventListener("characteristicvaluechanged", this.onFenNotify);
+        await fenChar.stopNotifications().catch(() => {});
+        abortBle();
+        return;
+      }
 
       if (opNotifyChar) {
         opNotifyChar.addEventListener("characteristicvaluechanged", this.onOpNotify);
         await opNotifyChar.startNotifications().catch(() => {});
+        if (this.connectToken !== token || this.device !== device) {
+          opNotifyChar.removeEventListener(
+            "characteristicvaluechanged",
+            this.onOpNotify
+          );
+          await opNotifyChar.stopNotifications().catch(() => {});
+          fenChar.removeEventListener("characteristicvaluechanged", this.onFenNotify);
+          await fenChar.stopNotifications().catch(() => {});
+          abortBle();
+          return;
+        }
       }
 
       this.emitStatus({
@@ -537,14 +618,19 @@ export class ChessnutBleAdapter implements EboardAdapter {
       });
 
       await this.writeCommand(CMD_REALTIME_MODE);
+      if (this.connectToken !== token || this.device !== device) return;
       await this.writeCommand(CMD_BATTERY_QUERY).catch(() => {});
+      if (this.connectToken !== token || this.device !== device) return;
       this.batteryTimer = window.setInterval(() => {
         this.writeCommand(CMD_BATTERY_QUERY).catch(() => {});
       }, 60_000);
     } catch (err) {
-      const dev = this.device;
+      if (this.connectToken !== token || this.device !== device) {
+        abortBle();
+        return;
+      }
       this.cleanupLocal();
-      if (dev?.gatt?.connected) dev.gatt.disconnect();
+      if (device.gatt?.connected) device.gatt.disconnect();
       const msg = err instanceof Error ? err.message : String(err);
       this.emitStatus({ state: "error", transport: "ble", error: msg });
       throw err;
@@ -552,6 +638,7 @@ export class ChessnutBleAdapter implements EboardAdapter {
   }
 
   async disconnect(): Promise<void> {
+    this.connectToken++;
     const dev = this.device;
     if (dev?.gatt?.connected) {
       await this.clearLeds().catch(() => {});
@@ -588,6 +675,7 @@ export class ChessnutBleAdapter implements EboardAdapter {
   }
 
   private cleanupLocal(): void {
+    this.connectToken++;
     if (this.batteryTimer !== null) {
       window.clearInterval(this.batteryTimer);
       this.batteryTimer = null;

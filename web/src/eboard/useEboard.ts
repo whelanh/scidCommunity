@@ -323,6 +323,13 @@ export function useEboard({
         if (activeAdapterRef.current === adapter) {
           activeAdapterRef.current = null;
         }
+        if (
+          err instanceof Error &&
+          (err.name === "NotFoundError" || err.name === "AbortError")
+        ) {
+          setStatus({ state: "disconnected" });
+          return;
+        }
         const msg = err instanceof Error ? err.message : String(err);
         setStatus({ state: "error", transport, error: msg });
       }
