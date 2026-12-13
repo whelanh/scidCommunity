@@ -660,15 +660,22 @@ check "a large centipawn score still has a win chance" \
 # a-pawn moves: nothing can take the knight and a knight check cannot be blocked.
 set matePunish [::facts::forMove [moveDict \
     {k7/8/8/8/4n3/8/P5PP/6RK w - - 0 1} a2a3 \
-    best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4f2}]]]
+    best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4f2}]]
 check "the punishment is named by its annotation, and says it is mate" \
     [string match {*the punishment: 7...Nf2# - it is checkmate*} $matePunish] $matePunish
+# The whole line, exactly, and no stray bracket on the fixture's value: the
+# third "]" closed nothing and rode along with the substituted word, so every
+# glob above still matched while the fixture ended in a bracket no check saw.
+check "and the fact is that line and nothing more" \
+    [expr {[lsearch -exact [split $matePunish "\n"] {the punishment: 7...Nf2# - it is checkmate}] >= 0}] $matePunish
+check "and the fixture carries no stray bracket" \
+    [expr {[string index $matePunish end] ne "\]"}] [string range $matePunish end-20 end]
 check "and no continuation of it is recited" \
     [expr {[string first "runs" $matePunish] < 0}] $matePunish
 # The same reply without the mate names what it does instead of reciting it.
 set quietPunish [::facts::forMove [moveDict \
     {k7/8/8/8/4n3/8/P5PP/6RK w - - 0 1} a2a3 \
-    best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4d6}]]]
+    best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4d6}]]
 check "a punishment that is not mate makes no mate claim" \
     [expr {[string first "checkmate" $quietPunish] < 0}] $quietPunish
 check "and it is still named by its annotation" \
