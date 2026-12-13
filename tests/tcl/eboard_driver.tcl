@@ -67,6 +67,11 @@ close $fh
 
 proc record {id msg} {
     lappend ::got($id) $msg
+    # What ::enginewin::eboardIdentified does for a driver: the position on
+    # the screen replaces the search queued before the handshake.
+    if {[lindex $msg 0] eq "InfoConfig" && [::engine::state $id eboard 0]} {
+        ::engine::send $id Go [list "position startpos" {}]
+    }
     if {[lindex $msg 0] in {InfoConfig InfoBestMove}} { set ::wake($id) [lindex $msg 0] }
 }
 proc sent {id line} { lappend ::sent($id) $line }
@@ -86,8 +91,12 @@ proc run {id mode {protocols uci}} {
     ::engine::setLogCmd $id "" [list sent $id]
     ::engine::connect $id [list record $id] [info nameofexecutable] \
         [list $::driverFile $mode] $protocols
+    # What an engine window queues as it opens on a loaded game: a new game,
+    # then - before the engine has said who it is - an Autoscan search of the
+    # game's last position.
+    ::engine::send $id NewGame [list analysis]
+    ::engine::send $id Go [list "position startpos moves e2e4 e7e5" {{movetime 50}}]
     set r1 [waitFor $id]
-    ::engine::send $id Go [list "position startpos" {}]
     set r2 [waitFor $id]
     return [list $r1 $r2]
 }
@@ -95,6 +104,11 @@ proc run {id mode {protocols uci}} {
 puts "a driver that names Graham as its author"
 checkEq "the handshake and a search complete" [run eb board] {InfoConfig InfoBestMove}
 check "scidCommunity answers eboardok" [expr {"eboardok" in $::sent(eb)}] $::sent(eb)
+check "a driver is not sent ucinewgame (its \"NEW GAME\" prompt)" \
+    [expr {"ucinewgame" ni $::sent(eb)}] $::sent(eb)
+check "but still isready" [expr {"isready" in $::sent(eb)}] $::sent(eb)
+checkEq "the search queued before the handshake is replaced by the screen's position" \
+    [lsearch -all -inline -glob $::sent(eb) position*] {{position startpos}}
 checkEq "the connection is marked as an e-board" [::engine::state eb eboard 0] 1
 set nav [lmap m $::got(eb) { if {[lindex $m 0] ne "InfoEboard"} continue; lindex $m 1 }]
 checkEq "move back N, move start and move back reach the window, in order" \
@@ -107,6 +121,9 @@ checkEq "closing forgets the mark" [::engine::state eb eboard 0] 0
 puts "\nan ordinary engine"
 checkEq "the handshake and a search complete" [run pl plain] {InfoConfig InfoBestMove}
 check "no eboardok is sent" [expr {"eboardok" ni $::sent(pl)}] $::sent(pl)
+check "an engine is still sent ucinewgame" [expr {"ucinewgame" in $::sent(pl)}] $::sent(pl)
+checkEq "and keeps its queued search" \
+    [lsearch -all -inline -glob $::sent(pl) position*] {{position startpos moves e2e4 e7e5}}
 checkEq "the connection is not an e-board" [::engine::state pl eboard 0] 0
 checkEq "its move lines are not navigation" \
     [lsearch -all -inline -index 0 $::got(pl) InfoEboard] {}
@@ -140,6 +157,17 @@ check "eboardNav is lifted" [lift "proc ::enginewin::eboardNav \{id cmd count\} 
 check "playSearchLimits is lifted" [lift "proc ::enginewin::playSearchLimits \{id\} \{"]
 check "analyzeMainLine is lifted" [lift "proc ::enginewin::analyzeMainLine \{id\} \{"]
 check "protocolFor is lifted" [lift "proc ::enginewin::protocolFor \{uci\} \{"]
+check "eboardIdentified is lifted" [lift "proc ::enginewin::eboardIdentified \{id\} \{"]
+
+puts "\nwhen the engine says who it is"
+set ::resent {}
+proc ::enginewin::onPosChanged {{ids ""} {pgn ""}} { lappend ::resent $ids }
+set ::engconn(state_7) {eboard 1}
+set ::engconn(state_8) {}
+::enginewin::eboardIdentified 7
+::enginewin::eboardIdentified 8
+checkEq "a driver is sent the position on the screen again; an engine is not" $::resent 7
+
 
 puts "\nthe protocol a preset is spoken to in"
 checkEq "a preset marked UCI: UCI only" [::enginewin::protocolFor 1] uci

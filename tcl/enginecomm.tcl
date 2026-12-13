@@ -664,7 +664,15 @@ proc ::uci::sendNewGame {id msgData} {
         set ponder [expr {"ponder" in $msgData ? "true" :"false"}]
         ::engine::rawsend $id "setoption name Ponder value $ponder"
     }
-    ::engine::rawsend $id "ucinewgame"
+    # An e-board driver takes "ucinewgame" as the start of a game to be played
+    # on the board, and asks the player to set it up and confirm ("NEW GAME.
+    # Press OK when ready"): sent on every game loaded, it stops replaying a
+    # game. Scid vs. PC, which the drivers are written against, never sends it
+    # from an analysis window. The position that follows says where the board
+    # must be, and the driver shows what to change when it is not there.
+    if {![::engine::state $id eboard 0]} {
+        ::engine::rawsend $id "ucinewgame"
+    }
     ::engine::rawsend $id "isready"
 }
 
