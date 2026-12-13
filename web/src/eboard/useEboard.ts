@@ -1,0 +1,487 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Key } from "chessground/types";
+import { ChessnutBleAdapter, ChessnutUsbAdapter } from "./chessnut";
+import {
+  diffPlacements,
+  extractPlacement,
+  isPotentialCastleRookMove,
+  moveHintSquares,
+  reconcileBoardPlacement,
+} from "./reconciler";
+import { playAlertCue, playMoveCue, playSyncCue } from "./sound";
+import type { EboardAdapter, EboardStatus, EboardTransport } from "./types";
+
+export interface EboardPrefs {
+  ledsEnabled: boolean;
+  guideNextMove: boolean;
+  flipped: boolean;
+  soundEnabled: boolean;
+}
+
+const PREFS_STORAGE_KEY = "scid-web-eboard-prefs-v1";
+
+const DEFAULT_PREFS: EboardPrefs = {
+  ledsEnabled: true,
+  guideNextMove: false,
+  flipped: false,
+  soundEnabled: true,
+};
+
+function loadPrefs(): EboardPrefs {
+  try {
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    if (!raw) return DEFAULT_PREFS;
+    const parsed = JSON.parse(raw) as Partial<EboardPrefs>;
+    return {
+      ledsEnabled: parsed.ledsEnabled ?? DEFAULT_PREFS.ledsEnabled,
+      guideNextMove: parsed.guideNextMove ?? DEFAULT_PREFS.guideNextMove,
+      flipped: parsed.flipped ?? DEFAULT_PREFS.flipped,
+      soundEnabled: parsed.soundEnabled ?? DEFAULT_PREFS.soundEnabled,
+    };
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
+export type EboardSyncState =
+  | { kind: "idle" }
+  | { kind: "synced" }
+  | { kind: "mismatch"; diffSquares: Key[] };
+
+export interface UseEboardOptions {
+  /** Unique identifier for the current game + cursor node (changes on game load or navigation) */
+  positionKey: string;
+  currentFen: string;
+  parentFen: string | null;
+  nextMainlineUci?: string;
+  /** The side the user is guessing for in Quiz mode (independent of board display flip) */
+  quizColor: "white" | "black" | null;
+  quizMode: boolean;
+  onBoardMove: (uci: string) => void;
+  onBoardTakeback: () => void;
+}
+
+export interface UseEboardResult {
+  status: EboardStatus;
+  syncState: EboardSyncState;
+  prefs: EboardPrefs;
+  usbSupported: boolean;
+  bleSupported: boolean;
+  connect: (transport: EboardTransport) => Promise<void>;
+  disconnect: () => Promise<void>;
+  updatePrefs: (patch: Partial<EboardPrefs>) => void;
+}
+
+const MOVE_DEBOUNCE_MS = 180;
+const CASTLE_ROOK_DEFER_MS = 1200;
+const MISMATCH_DEBOUNCE_MS = 450;
+
+function turnColorFromFen(fen: string): "white" | "black" {
+  return fen.trim().split(/\s+/)[1] === "b" ? "black" : "white";
+}
+
+export function useEboard({
+  positionKey,
+  currentFen,
+  parentFen,
+  nextMainlineUci,
+  quizColor,
+  quizMode,
+  onBoardMove,
+  onBoardTakeback,
+}: UseEboardOptions): UseEboardResult {
+  const [status, setStatus] = useState<EboardStatus>({ state: "disconnected" });
+  const [syncState, setSyncState] = useState<EboardSyncState>({ kind: "idle" });
+  const [prefs, setPrefs] = useState<EboardPrefs>(() => loadPrefs());
+
+  const usbAdapterRef = useRef<ChessnutUsbAdapter | null>(null);
+  const bleAdapterRef = useRef<ChessnutBleAdapter | null>(null);
+  const activeAdapterRef = useRef<EboardAdapter | null>(null);
+
+  if (!usbAdapterRef.current) usbAdapterRef.current = new ChessnutUsbAdapter();
+  if (!bleAdapterRef.current) bleAdapterRef.current = new ChessnutBleAdapter();
+
+  const usbSupported = usbAdapterRef.current.isSupported();
+  const bleSupported = bleAdapterRef.current.isSupported();
+
+  // Keep latest values in refs for async hardware callbacks
+  const positionKeyRef = useRef(positionKey);
+  positionKeyRef.current = positionKey;
+  const currentFenRef = useRef(currentFen);
+  currentFenRef.current = currentFen;
+  const parentFenRef = useRef(parentFen);
+  parentFenRef.current = parentFen;
+  const nextMainlineUciRef = useRef(nextMainlineUci);
+  nextMainlineUciRef.current = nextMainlineUci;
+  const quizColorRef = useRef(quizColor);
+  quizColorRef.current = quizColor;
+  const quizModeRef = useRef(quizMode);
+  quizModeRef.current = quizMode;
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+  const onBoardMoveRef = useRef(onBoardMove);
+  onBoardMoveRef.current = onBoardMove;
+  const onBoardTakebackRef = useRef(onBoardTakeback);
+  onBoardTakebackRef.current = onBoardTakeback;
+
+  // Monotonic attempt token invalidated immediately on connect(), disconnect(), and unmount
+  const attemptIdRef = useRef(0);
+  const lastPlacementRef = useRef<string | null>(null);
+  const moveTimerRef = useRef<number | null>(null);
+  const mismatchTimerRef = useRef<number | null>(null);
+  // Require the physical board to match the screen at least once per connection
+  // before accepting moves or takebacks (prevents an old position on the board
+  // from immediately entering a move or takeback on connect).
+  const hasInitialSyncRef = useRef(false);
+  const wasSyncedRef = useRef(false);
+  const lastQueuedLedKeyRef = useRef<string>("");
+  const ledWriteSeqRef = useRef(0);
+  const teardownPromiseRef = useRef<Promise<void>>(Promise.resolve());
+
+  const pushLeds = useCallback((squares: readonly Key[]) => {
+    const adapter = activeAdapterRef.current;
+    if (!adapter) return;
+    const myAttempt = attemptIdRef.current;
+    const effective = prefsRef.current.ledsEnabled ? squares : [];
+    const key = `${prefsRef.current.flipped ? "1" : "0"}:${effective.join(",")}`;
+    if (key === lastQueuedLedKeyRef.current) return;
+
+    const seq = ++ledWriteSeqRef.current;
+    lastQueuedLedKeyRef.current = key;
+    adapter
+      .setLeds(effective, prefsRef.current.flipped)
+      .catch(() => {
+        if (
+          attemptIdRef.current === myAttempt &&
+          ledWriteSeqRef.current === seq
+        ) {
+          lastQueuedLedKeyRef.current = "";
+        }
+      });
+  }, []);
+
+  const clearTimers = useCallback(() => {
+    if (moveTimerRef.current !== null) {
+      window.clearTimeout(moveTimerRef.current);
+      moveTimerRef.current = null;
+    }
+    if (mismatchTimerRef.current !== null) {
+      window.clearTimeout(mismatchTimerRef.current);
+      mismatchTimerRef.current = null;
+    }
+  }, []);
+
+  const updateSyncedLeds = useCallback(() => {
+    const p = prefsRef.current;
+    const nextUci = nextMainlineUciRef.current;
+    if (p.guideNextMove && nextUci) {
+      // In Quiz mode, keep LEDs off on the player's side (quizColor) so the
+      // answer isn't spoiled, even if the user flips the display board with F,
+      // while still guiding the opponent's replies automatically.
+      const isPlayersTurnInQuiz =
+        quizModeRef.current &&
+        quizColorRef.current !== null &&
+        turnColorFromFen(currentFenRef.current) === quizColorRef.current;
+      if (!isPlayersTurnInQuiz) {
+        pushLeds(moveHintSquares(nextUci, currentFenRef.current));
+        return;
+      }
+    }
+    pushLeds([]);
+  }, [pushLeds]);
+
+  const handlePhysicalPlacement = useCallback(
+    (attemptId: number, placement: string) => {
+      if (attemptIdRef.current !== attemptId) return;
+      lastPlacementRef.current = placement;
+      clearTimers();
+
+      const scheduledPosKey = positionKeyRef.current;
+      const screenPlacement = extractPlacement(currentFenRef.current);
+
+      // Immediate check for exact sync so LEDs respond snappily when pieces land
+      if (placement === screenPlacement) {
+        if (!wasSyncedRef.current && prefsRef.current.soundEnabled) {
+          playSyncCue();
+        }
+        hasInitialSyncRef.current = true;
+        wasSyncedRef.current = true;
+        setSyncState({ kind: "synced" });
+        updateSyncedLeds();
+        return;
+      }
+
+      // Until the newly connected board has matched the screen at least once,
+      // only report out-of-sync squares — never interpret a stale physical
+      // position as a fresh move or takeback.
+      if (!hasInitialSyncRef.current) {
+        const diffs = diffPlacements(placement, screenPlacement);
+        wasSyncedRef.current = false;
+        setSyncState({ kind: "mismatch", diffSquares: diffs });
+        pushLeds(diffs);
+        return;
+      }
+
+      const scheduleMismatch = () => {
+        mismatchTimerRef.current = window.setTimeout(() => {
+          mismatchTimerRef.current = null;
+          if (attemptIdRef.current !== attemptId) return;
+          const settled = lastPlacementRef.current;
+          if (!settled) return;
+          const diffs = diffPlacements(
+            settled,
+            extractPlacement(currentFenRef.current)
+          );
+          if (diffs.length === 0) {
+            wasSyncedRef.current = true;
+            setSyncState({ kind: "synced" });
+            updateSyncedLeds();
+          } else {
+            if (wasSyncedRef.current && prefsRef.current.soundEnabled) {
+              playAlertCue();
+            }
+            wasSyncedRef.current = false;
+            setSyncState({ kind: "mismatch", diffSquares: diffs });
+            pushLeds(diffs);
+          }
+        }, MISMATCH_DEBOUNCE_MS);
+      };
+
+      const evaluateCandidate = (allowCastleRookCommit: boolean) => {
+        if (attemptIdRef.current !== attemptId) return;
+        if (positionKeyRef.current !== scheduledPosKey) return;
+        const latest = lastPlacementRef.current;
+        if (!latest) return;
+
+        const res = reconcileBoardPlacement(
+          latest,
+          currentFenRef.current,
+          parentFenRef.current
+        );
+
+        if (res.kind === "synced") {
+          wasSyncedRef.current = true;
+          setSyncState({ kind: "synced" });
+          updateSyncedLeds();
+          return;
+        }
+
+        if (res.kind === "move") {
+          // If the player moved a castling rook onto f1/d1/f8/d8 first while
+          // castling is legal, give them extra time to finish moving the king
+          // before committing it as a plain rook move.
+          if (
+            !allowCastleRookCommit &&
+            isPotentialCastleRookMove(currentFenRef.current, res.uci)
+          ) {
+            moveTimerRef.current = window.setTimeout(() => {
+              moveTimerRef.current = null;
+              evaluateCandidate(true);
+            }, CASTLE_ROOK_DEFER_MS);
+            return;
+          }
+          wasSyncedRef.current = true;
+          setSyncState({ kind: "synced" });
+          if (prefsRef.current.soundEnabled) playMoveCue();
+          onBoardMoveRef.current(res.uci);
+          return;
+        }
+
+        if (res.kind === "takeback") {
+          wasSyncedRef.current = true;
+          setSyncState({ kind: "synced" });
+          if (prefsRef.current.soundEnabled) playMoveCue();
+          onBoardTakebackRef.current();
+          return;
+        }
+
+        scheduleMismatch();
+      };
+
+      moveTimerRef.current = window.setTimeout(() => {
+        moveTimerRef.current = null;
+        evaluateCandidate(false);
+      }, MOVE_DEBOUNCE_MS);
+    },
+    [clearTimers, pushLeds, updateSyncedLeds]
+  );
+
+  // Cancel any pending move timers and re-evaluate sync/LEDs when the
+  // connection state or on-screen chess position changes.
+  useEffect(() => {
+    clearTimers();
+    if (status.state !== "connected") return;
+    const boardPlacement = lastPlacementRef.current;
+    if (!boardPlacement) return;
+
+    const screenPlacement = extractPlacement(currentFen);
+    if (boardPlacement === screenPlacement) {
+      hasInitialSyncRef.current = true;
+      wasSyncedRef.current = true;
+      setSyncState({ kind: "synced" });
+      updateSyncedLeds();
+    } else {
+      wasSyncedRef.current = false;
+      const diffs = diffPlacements(boardPlacement, screenPlacement);
+      setSyncState({ kind: "mismatch", diffSquares: diffs });
+      pushLeds(diffs);
+    }
+  }, [
+    status.state,
+    positionKey,
+    currentFen,
+    clearTimers,
+    pushLeds,
+    updateSyncedLeds,
+  ]);
+
+  // Refresh LEDs when UI/guide preferences or Quiz mode change without
+  // canceling an in-flight physical move debounce timer.
+  useEffect(() => {
+    if (status.state !== "connected") return;
+    if (moveTimerRef.current !== null) return;
+    const boardPlacement = lastPlacementRef.current;
+    if (!boardPlacement) return;
+
+    const screenPlacement = extractPlacement(currentFenRef.current);
+    if (boardPlacement === screenPlacement) {
+      updateSyncedLeds();
+    } else {
+      const diffs = diffPlacements(boardPlacement, screenPlacement);
+      pushLeds(diffs);
+    }
+  }, [
+    status.state,
+    nextMainlineUci,
+    quizColor,
+    quizMode,
+    prefs.ledsEnabled,
+    prefs.guideNextMove,
+    prefs.flipped,
+    pushLeds,
+    updateSyncedLeds,
+  ]);
+
+  // Persist preferences and notify active adapter on flip toggle
+  useEffect(() => {
+    try {
+      localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
+    } catch {
+      // ignore storage errors
+    }
+    activeAdapterRef.current?.setFlipped(prefs.flipped);
+  }, [prefs]);
+
+  const teardownActiveAdapter = useCallback(async () => {
+    clearTimers();
+    const adapter = activeAdapterRef.current;
+    activeAdapterRef.current = null;
+    lastPlacementRef.current = null;
+    lastQueuedLedKeyRef.current = "";
+    ledWriteSeqRef.current++;
+    hasInitialSyncRef.current = false;
+    wasSyncedRef.current = false;
+    setSyncState({ kind: "idle" });
+    const prevTeardown = teardownPromiseRef.current;
+    const nextTeardown = prevTeardown
+      .catch(() => {})
+      .then(async () => {
+        if (adapter) {
+          await adapter.disconnect().catch(() => {});
+        }
+      });
+    teardownPromiseRef.current = nextTeardown;
+    await nextTeardown;
+  }, [clearTimers]);
+
+  const disconnect = useCallback(async () => {
+    const myAttempt = ++attemptIdRef.current;
+    setStatus({ state: "disconnected" });
+    await teardownActiveAdapter();
+    if (attemptIdRef.current !== myAttempt) return;
+    setStatus({ state: "disconnected" });
+  }, [teardownActiveAdapter]);
+
+  const connect = useCallback(
+    async (transport: EboardTransport) => {
+      const myAttempt = ++attemptIdRef.current;
+      setStatus({ state: "connecting", transport });
+      await teardownActiveAdapter();
+      if (attemptIdRef.current !== myAttempt) return;
+
+      const adapter =
+        transport === "usb" ? usbAdapterRef.current! : bleAdapterRef.current!;
+      adapter.setFlipped(prefsRef.current.flipped);
+      activeAdapterRef.current = adapter;
+      lastQueuedLedKeyRef.current = "";
+      ledWriteSeqRef.current++;
+
+      try {
+        await adapter.connect({
+          onBoardPlacement: (placement) =>
+            handlePhysicalPlacement(myAttempt, placement),
+          onStatus: (nextStatus) => {
+            if (attemptIdRef.current !== myAttempt) return;
+            setStatus(nextStatus);
+            if (
+              nextStatus.state === "disconnected" ||
+              nextStatus.state === "error"
+            ) {
+              clearTimers();
+              lastPlacementRef.current = null;
+              lastQueuedLedKeyRef.current = "";
+              ledWriteSeqRef.current++;
+              hasInitialSyncRef.current = false;
+              wasSyncedRef.current = false;
+              setSyncState({ kind: "idle" });
+              if (activeAdapterRef.current === adapter) {
+                activeAdapterRef.current = null;
+              }
+            }
+          },
+        });
+      } catch (err) {
+        if (attemptIdRef.current !== myAttempt) return;
+        if (activeAdapterRef.current === adapter) {
+          activeAdapterRef.current = null;
+        }
+        if (
+          err instanceof Error &&
+          (err.name === "NotFoundError" || err.name === "AbortError")
+        ) {
+          setStatus({ state: "disconnected" });
+          return;
+        }
+        const msg = err instanceof Error ? err.message : String(err);
+        setStatus({ state: "error", transport, error: msg });
+      }
+    },
+    [clearTimers, handlePhysicalPlacement, teardownActiveAdapter]
+  );
+
+  const updatePrefs = useCallback((patch: Partial<EboardPrefs>) => {
+    setPrefs((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  // Invalidate attempt immediately and cleanly disconnect on unmount
+  useEffect(() => {
+    return () => {
+      attemptIdRef.current++;
+      clearTimers();
+      const adapter = activeAdapterRef.current;
+      activeAdapterRef.current = null;
+      adapter?.disconnect().catch(() => {});
+    };
+  }, [clearTimers]);
+
+  return {
+    status,
+    syncState,
+    prefs,
+    usbSupported,
+    bleSupported,
+    connect,
+    disconnect,
+    updatePrefs,
+  };
+}

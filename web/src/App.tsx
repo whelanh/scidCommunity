@@ -31,6 +31,7 @@ import {
   type GameTree,
 } from "./chess/tree";
 import { TopBar } from "./components/TopBar";
+import { useEboard } from "./eboard/useEboard";
 import { BoardPane } from "./components/BoardPane";
 import { EnginePane } from "./components/EnginePane";
 import { NotationPane } from "./components/NotationPane";
@@ -149,6 +150,7 @@ export function App() {
 
   // Quiz mode state
   const [quizMode, setQuizMode] = useState(false);
+  const [quizColor, setQuizColor] = useState<"white" | "black" | null>(null);
   const [showArrows, setShowArrows] = useState(true);
   const [notationCollapsed, setNotationCollapsed] = useState(false);
   const quizSnapshotRef = useRef<{
@@ -489,6 +491,29 @@ export function App() {
     setCurrentNodeId(getEndOfLine(gameTree, currentNodeId));
   }, [gameTree, currentNodeId]);
 
+  const [gameEpoch, setGameEpoch] = useState(0);
+  const quizModeRef = useRef(quizMode);
+  quizModeRef.current = quizMode;
+  const positionKey = `${gameEpoch}:${currentNodeId}:${currentFen}`;
+
+  const parentFen = currentNode.parentId
+    ? (gameTree.nodes[currentNode.parentId]?.fen ?? null)
+    : null;
+  const nextMainlineUci = currentNode.children[0]
+    ? gameTree.nodes[currentNode.children[0]]?.uci
+    : undefined;
+
+  const eboard = useEboard({
+    positionKey,
+    currentFen,
+    parentFen,
+    nextMainlineUci,
+    quizColor,
+    quizMode,
+    onBoardMove: handlePlayMove,
+    onBoardTakeback: handleBack,
+  });
+
   const handleToggleEngine = useCallback(() => {
     if (!selectedEngineId) return;
     if (engineRunning) {
@@ -607,15 +632,18 @@ export function App() {
         return;
       }
       const tree = buildGameTree(detail);
+      setGameEpoch((n) => n + 1);
       setGameTree(tree);
       setCurrentNodeId(tree.rootId);
       setSelectedGameNum(gameNum);
       setIsDirty(false);
       setSaveStatus(null);
-      if (quizMode) {
+      if (quizModeRef.current) {
         const rootFen = tree.nodes[tree.rootId]?.fen;
         if (rootFen) {
-          setOrientation(legalDestsForFen(rootFen).turnColor);
+          const turn = legalDestsForFen(rootFen).turnColor;
+          setOrientation(turn);
+          setQuizColor(turn);
         }
         setNotationCollapsed(true);
       }
@@ -640,11 +668,21 @@ export function App() {
       }
       const tree = buildGameTree(detail);
       const targetNodeId = ply > 0 ? findNodeAtMainlinePly(tree, ply) : tree.rootId;
+      setGameEpoch((n) => n + 1);
       setGameTree(tree);
       setCurrentNodeId(targetNodeId);
       setSelectedGameNum(baseId === activeBaseIdRef.current ? gameNum : null);
       setIsDirty(false);
       setSaveStatus(null);
+      if (quizModeRef.current) {
+        const targetFen = tree.nodes[targetNodeId]?.fen;
+        if (targetFen) {
+          const turn = legalDestsForFen(targetFen).turnColor;
+          setOrientation(turn);
+          setQuizColor(turn);
+        }
+        setNotationCollapsed(true);
+      }
       if (detail.eco || detail.ecoName) {
         setEcoInfo({ eco: detail.eco, name: detail.ecoName });
       }
@@ -829,14 +867,17 @@ export function App() {
         notationCollapsed,
         orientation,
       };
+      const turn = legalDestsForFen(currentFen).turnColor;
       setQuizMode(true);
+      setQuizColor(turn);
       setShowArrows(false);
       setExplorerTab("book");
       setNotationCollapsed(true);
-      setOrientation(legalDestsForFen(currentFen).turnColor);
+      setOrientation(turn);
     } else {
       const snap = quizSnapshotRef.current;
       setQuizMode(false);
+      setQuizColor(null);
       if (snap) {
         setExplorerTab(snap.explorerTab);
         setShowArrows(snap.showArrows);
@@ -870,6 +911,7 @@ export function App() {
             onForward={handleForward}
             onEnd={handleEnd}
             onResetBoard={() => {
+              setGameEpoch((n) => n + 1);
               setGameTree(createEmptyTree());
               setCurrentNodeId("root");
               setSelectedGameNum(null);
@@ -1000,6 +1042,7 @@ export function App() {
         onOpenSearch={() => setSearchOpen(true)}
         quizMode={quizMode}
         onToggleQuiz={handleToggleQuiz}
+        eboard={eboard}
         theme={theme}
         onCycleTheme={() =>
           setTheme((t) =>
@@ -1060,6 +1103,7 @@ export function App() {
         currentFen={currentFen}
         onClose={() => setLoadOpen(false)}
         onLoadTree={(tree) => {
+          setGameEpoch((n) => n + 1);
           setGameTree(tree);
           setCurrentNodeId(tree.rootId);
           setSelectedGameNum(null);

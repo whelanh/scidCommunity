@@ -1340,8 +1340,9 @@ dialog.modal::backdrop {
   color: var(--text-secondary);
 }
 
-/* Native popovers (layout & shortcuts) */
+/* Native popovers (layout, eboard & shortcuts) */
 .layout-popover,
+.eboard-popover,
 .shortcuts-popover {
   padding: 12px 14px;
   border: 1px solid var(--border-strong);
@@ -1349,7 +1350,94 @@ dialog.modal::backdrop {
   background: var(--bg-surface);
   color: var(--text-primary);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  max-inline-size: 340px;
+  max-inline-size: 360px;
+}
+
+.eboard-popover h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.eboard-dot {
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  margin-inline-end: 5px;
+  vertical-align: middle;
+}
+
+.eboard-dot.synced {
+  background: #3fb950;
+}
+
+.eboard-dot.pending {
+  background: var(--text-muted);
+}
+
+.eboard-dot.mismatch {
+  background: var(--warn);
+}
+
+.eboard-dot.error {
+  background: var(--danger);
+}
+
+.eboard-status-box {
+  padding: 8px 10px;
+  margin-block: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.eboard-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--text-primary);
+  margin-block-end: 4px;
+}
+
+.eboard-sync-line {
+  font-size: 11.5px;
+}
+
+.eboard-error {
+  margin-block-start: 4px;
+  font-size: 11.5px;
+  color: var(--danger);
+}
+
+.eboard-connect-row {
+  display: flex;
+  gap: 6px;
+}
+
+.eboard-connect-row .btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+.eboard-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-start: 10px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border);
+}
+
+.eboard-pref-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-primary);
+  cursor: pointer;
 }
 
 .layout-popover-head {
