@@ -2224,7 +2224,10 @@ checkEq "and everything it carried is placed" [dict size $::placedResults] 4
 set ::retryAsks {}
 set ::placedResults {}
 set ::placedDone 0
-set ::said {}
+# One message the run had already emitted, so the failure is not the first thing
+# in the list: the check at the end asks whether the review reported it, and an
+# index of 0 would make an extra earlier message turn a correct run red.
+set ::said [list ReviewCoachKept]
 ::reviewprose::clearCache
 set cut ""
 foreach item $orderPrompts {
@@ -2250,8 +2253,8 @@ check "the run still finishes when the re-ask lands" [settleRetry {$::placedDone
 checkEq "the phases and the notes are kept" [dict size $::placedResults] 5
 checkEq "and no summary block is written in their place" \
     [dict exists $::placedResults [list summary 0 $sumPrompt]] 0
-checkEq "the review says an answer is missing rather than passing silently" \
-    [lsearch -exact $::said ReviewCoachFailed] 0
+check "the review says an answer is missing rather than passing silently" \
+    [expr {[lsearch -exact $::said ReviewCoachFailed] >= 0}] $::said
 
 rename ::reviewcoach::place {}
 rename ::reviewcoach::place_real_ ::reviewcoach::place
