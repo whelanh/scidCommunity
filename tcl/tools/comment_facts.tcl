@@ -1379,10 +1379,14 @@ proc ::facts::punishmentLine {m} {
     if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
         set ply [dict get $m ply]
     }
-    set name [annotated [expr {$ply > 0 ? $ply + 1 : 0}] [sanOf $fa $first]]
+    set name ""
+    catch { set name [annotated [expr {$ply > 0 ? $ply + 1 : 0}] [sanOf $fa $first]] }
     if {$name eq ""} {
-        set name [movePhrase [describeMove $fa $first]]
+        catch { set name [movePhrase [describeMove $fa $first]] }
     }
+    # An engine line the position cannot follow names no punishment: better to
+    # print nothing than a line that is not the board's.
+    if {$name eq ""} { return "" }
     # What the punishment does, read off the board it reaches: the pieces it
     # attacks, what it leaves hanging, whether it mates. motifLines is the same
     # measured vocabulary a move's own block uses, and it never narrates a
