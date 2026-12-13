@@ -659,7 +659,7 @@ check "a large centipawn score still has a win chance" \
 # White's king is smothered by its own rook and pawns, so Nf2 is mate once the
 # a-pawn moves: nothing can take the knight and a knight check cannot be blocked.
 set matePunish [::facts::forMove [moveDict \
-    {k7/8/8/8/4n3/8/P5PP/6RK w - - 0 1} a2a3 \
+    {k7/8/8/8/4n3/8/P5PP/6RK w - - 0 7} a2a3 \
     best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4f2}]]
 check "the punishment is named by its annotation, and says it is mate" \
     [string match {*the punishment: 7...Nf2# - it is checkmate*} $matePunish] $matePunish
@@ -674,7 +674,7 @@ check "and no continuation of it is recited" \
     [expr {[string first "runs" $matePunish] < 0}] $matePunish
 # The same reply without the mate names what it does instead of reciting it.
 set quietPunish [::facts::forMove [moveDict \
-    {k7/8/8/8/4n3/8/P5PP/6RK w - - 0 1} a2a3 \
+    {k7/8/8/8/4n3/8/P5PP/6RK w - - 0 7} a2a3 \
     best_uci a2a4 best_san a4 best_pv {a2a4} punish_pv {e4d6}]]
 check "a punishment that is not mate makes no mate claim" \
     [expr {[string first "checkmate" $quietPunish] < 0}] $quietPunish
@@ -713,7 +713,7 @@ proc sc_pos {what args} {
 }
 # 11.Bd3, as the review that provoked this wrote it: the bishop from c4.
 set whiteMove [dict create ply 21 side white played c4d3 \
-    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 11} \
     classification good]
 set pmLine [::facts::phaseMoveLine $whiteMove]
 check "a phase fact names the move played as 11.Bd3" \
@@ -726,7 +726,7 @@ check "the move's own block names it the same way" \
     [string match {*played: White's 11.Bd3*} [::facts::forMove $whiteMove]]
 # Black's half-move carries the ellipsis: 11...c5.
 set blackMove [dict create ply 22 side black played c6c5 \
-    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 6 5} \
+    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 6 11} \
     classification good]
 check "a Black move is named 11...c5, with the ellipsis" \
     [string match {11...c5*} [::facts::phaseMoveLine $blackMove]]
@@ -735,7 +735,7 @@ check "a Black move is named 11...c5, with the ellipsis" \
 # name: a fact may never print the engine's coordinate notation at a reader.
 rename sc_pos {}
 set noConv [dict create ply 21 side white played c4d3 \
-    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 11} \
     classification good]
 check "with no converter the fact describes the move" \
     [string match {*move 11, White: the bishop moves from c4 to d3*} [::facts::phaseMoveLine $noConv]]
@@ -743,10 +743,39 @@ check "and never prints the coordinate token" \
     [expr {![regexp -- {\m[a-h][1-8][a-h][1-8]\M} [::facts::forMove $noConv]]}]
 # A record that carries the pass's own SAN does not need a converter at all.
 set withSan [dict create ply 21 side white played c4d3 san Bd3 \
-    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5} \
+    fen_before {r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 11} \
     classification good]
 check "the SAN the pass stored is used as it stands" \
     [string match {11.Bd3*} [::facts::phaseMoveLine $withSan]]
+
+# A game set up at move 30 carries its own numbering. The ply counts from the
+# game's first move, which here is Black's thirtieth; numbering the annotation
+# from the ply called that move 1...e1 and gave it White's side marker.
+puts "\na game set up mid-game is numbered from its FEN"
+
+proc sc_pos {what args} {
+    if {$what ne "coordToSAN"} { return "" }
+    lassign $args fen moves
+    set map {e2e1q e1=Q b2b3 b3 g1f1 Kf1}
+    set out {}
+    foreach m $moves {
+        lappend out [expr {[dict exists $map $m] ? [dict get $map $m] : $m}]
+    }
+    return $out
+}
+set setupMove [dict create ply 1 side black played e2e1q san "e1=Q" \
+    fen_before {6k1/8/8/8/8/8/4p3/6K1 b - - 0 30} classification mistake]
+check "a move at Black's 30th is named 30...e1=Q" \
+    [string match {30...e1=Q*} [::facts::phaseMoveLine $setupMove]]
+check "and its own block names it the same way" \
+    [string match {*played: Black's 30...e1=Q*} [::facts::forMove $setupMove]]
+# The reply that punished it is White's thirty-first, not White's first.
+set setupPunish [dict create ply 2 side white played b2b3 \
+    fen_before {6k1/8/8/8/8/8/1p6/6K1 b - - 0 30} classification mistake \
+    punish_pv {g1f1}]
+check "the punishment reply is numbered from its own position" \
+    [string match {*the punishment: 31.Kf1*} [::facts::punishmentLine $setupPunish]]
+catch { rename sc_pos {} }
 
 catch { rename sc_pos {} }
 

@@ -1131,11 +1131,18 @@ proc ::facts::moveSan {m} {
     return ""
 }
 
-# "6.Bd3" for White, "6...c5" for Black: the annotation as a scoresheet writes
-# it, from the ply the fact already carries. A record with no ply gets the bare
-# SAN, because a wrong number is worse than none.
-proc ::facts::annotated {ply san} {
+# "30...e5" for the move played from `fen`: the annotation as a scoresheet
+# writes it. The FEN's own fullmove number and side decide the number, because
+# a game set up at move 30 is not a game whose first ply is 1 - the ply is a
+# count from the game's first move and is only the fallback for a FEN with no
+# usable fullmove, the same rule ::facts::numberedFor follows.
+proc ::facts::annotated {fen ply san} {
     if {$san eq ""} { return "" }
+    set start [::facts::fenStart $fen]
+    if {[llength $start]} {
+        lassign $start number side
+        return [expr {$side eq "w" ? "$number.$san" : "$number...$san"}]
+    }
     if {![string is integer -strict $ply] || $ply < 1} { return $san }
     set mv [expr {($ply + 1) / 2}]
     return [expr {$ply % 2 ? "$mv.$san" : "$mv...$san"}]
@@ -1243,7 +1250,7 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
     # to b3" - is longer than "9.b3" and reads as a description of the game
     # rather than as an index entry. Describing the piece and its squares is the
     # fallback for a position the board cannot convert, not the default.
-    set san [annotated $ply [moveSan $m]]
+    set san [annotated [dict get $m fen_before] $ply [moveSan $m]]
     if {$san ne ""} {
         set what $san
     } else {
@@ -1432,7 +1439,7 @@ proc ::facts::punishmentLine {m} {
         set ply [dict get $m ply]
     }
     set name ""
-    catch { set name [annotated [expr {$ply > 0 ? $ply + 1 : 0}] [sanOf $fa $first]] }
+    catch { set name [annotated $fa [expr {$ply > 0 ? $ply + 1 : 0}] [sanOf $fa $first]] }
     if {$name eq ""} {
         catch { set name [movePhrase [describeMove $fa $first]] }
     }
@@ -1473,7 +1480,7 @@ proc ::facts::forMove {m} {
     # The move played is named by its annotation, the way the scoresheet names
     # it: "played: White's 9.b3". The narrative - "White's pawn moves from b2 to
     # b3" - is longer, and it is what the model copied into the prose.
-    set psan [annotated [expr {[dict exists $m ply] ? [dict get $m ply] : 0}] [moveSan $m]]
+    set psan [annotated $fb [expr {[dict exists $m ply] ? [dict get $m ply] : 0}] [moveSan $m]]
     if {$psan ne ""} {
         lappend lines "played: [dict get $p side]'s $psan"
     } else {
