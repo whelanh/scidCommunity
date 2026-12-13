@@ -50,3 +50,31 @@ export function playSyncCue(): void {
 export function playAlertCue(): void {
   playTone(230, 0.14, 0.08);
 }
+
+/** Gentle two-note rising chime when a Quiz hint is revealed. */
+export function playHintCue(): void {
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [
+      { freq: 587.33, offset: 0, dur: 0.08 },
+      { freq: 783.99, offset: 0.075, dur: 0.12 },
+    ];
+    for (const n of notes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(n.freq, now + n.offset);
+      gain.gain.setValueAtTime(0.0001, now + n.offset);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + n.offset + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.offset + n.dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.offset);
+      osc.stop(now + n.offset + n.dur + 0.01);
+    }
+  } catch {
+    // ignore Web Audio errors when autoplay is blocked
+  }
+}

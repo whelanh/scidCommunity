@@ -4,6 +4,7 @@ import type { Api } from "chessground/api";
 import type { DrawShape } from "chessground/draw";
 import type { Key } from "chessground/types";
 import { legalDestsForFen, uciToKeys } from "../chess/tree";
+import { moveHintSquares } from "../eboard/reconciler";
 import { PaneDragHandle } from "./DockWorkspace";
 
 interface BoardPaneProps {
@@ -28,6 +29,12 @@ interface BoardPaneProps {
   evalMate?: number;
   bestMoveUci?: string;
   topTreeMoveUci?: string;
+  quizHint?: {
+    revealed: boolean;
+    uci?: string;
+    label?: string;
+    onReveal: () => void;
+  };
   showCompactMoveStrip?: boolean;
   lastMoveLabel?: string;
   nextMoveLabel?: string;
@@ -87,6 +94,7 @@ export function BoardPane({
   evalMate,
   bestMoveUci,
   topTreeMoveUci,
+  quizHint,
   showCompactMoveStrip,
   lastMoveLabel,
   nextMoveLabel,
@@ -112,18 +120,25 @@ export function BoardPane({
   const posInfo = useMemo(() => legalDestsForFen(fen), [fen]);
 
   const shapes = useMemo<DrawShape[]>(() => {
-    if (!showArrows) return [];
     const list: DrawShape[] = [];
-    if (topTreeMoveUci) {
-      const keys = uciToKeys(topTreeMoveUci);
-      if (keys) list.push({ orig: keys[0], dest: keys[1], brush: "blue" });
+    if (showArrows) {
+      if (topTreeMoveUci) {
+        const keys = uciToKeys(topTreeMoveUci);
+        if (keys) list.push({ orig: keys[0], dest: keys[1], brush: "blue" });
+      }
+      if (bestMoveUci) {
+        const keys = uciToKeys(bestMoveUci);
+        if (keys) list.push({ orig: keys[0], dest: keys[1], brush: "green" });
+      }
     }
-    if (bestMoveUci) {
-      const keys = uciToKeys(bestMoveUci);
-      if (keys) list.push({ orig: keys[0], dest: keys[1], brush: "green" });
+    if (quizHint?.revealed && quizHint.uci) {
+      const hintKeys = moveHintSquares(quizHint.uci, fen);
+      if (hintKeys.length === 2) {
+        list.push({ orig: hintKeys[0], dest: hintKeys[1], brush: "yellow" });
+      }
     }
     return list;
-  }, [showArrows, bestMoveUci, topTreeMoveUci]);
+  }, [showArrows, bestMoveUci, topTreeMoveUci, quizHint, fen]);
 
   useEffect(() => {
     if (!boardRef.current) return;
@@ -522,6 +537,19 @@ export function BoardPane({
               >
                 Arrows
               </button>
+              {quizHint && (
+                <button
+                  type="button"
+                  className={`btn ${quizHint.revealed ? "btn-active" : ""}`}
+                  onClick={quizHint.onReveal}
+                  disabled={quizHint.revealed}
+                  title="Reveal the next game move (or lift & hold your king for 1s on an e-board)"
+                >
+                  {quizHint.revealed && quizHint.label
+                    ? `Hint: ${quizHint.label}`
+                    : "Hint"}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn"

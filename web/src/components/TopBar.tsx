@@ -550,7 +550,9 @@ export function TopBar({
             />
             <span>
               Guide next game move (OTB replay)
-              {quizMode ? " — opponent moves only in Quiz mode" : ""}
+              {quizMode
+                ? " — opponent moves only; lift & hold king 1s for hint"
+                : ""}
             </span>
           </label>
           <label className="eboard-pref-item">

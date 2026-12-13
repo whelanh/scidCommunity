@@ -5,11 +5,12 @@ import { ChessnutEvoAdapter } from "./chessnutEvo";
 import {
   diffPlacements,
   extractPlacement,
+  isOnlySideKingLifted,
   isPotentialCastleRookMove,
   moveHintSquares,
   reconcileBoardPlacement,
 } from "./reconciler";
-import { playAlertCue, playMoveCue, playSyncCue } from "./sound";
+import { playAlertCue, playHintCue, playMoveCue, playSyncCue } from "./sound";
 import type {
   EboardAdapter,
   EboardLedTone,
@@ -80,6 +81,8 @@ export interface UseEboardResult {
   usbSupported: boolean;
   bleSupported: boolean;
   wsSupported: boolean;
+  quizHintRevealed: boolean;
+  revealQuizHint: () => void;
   connect: (transport: EboardTransport, wsUrl?: string) => Promise<void>;
   disconnect: () => Promise<void>;
   updatePrefs: (patch: Partial<EboardPrefs>) => void;
@@ -88,6 +91,7 @@ export interface UseEboardResult {
 const MOVE_DEBOUNCE_MS = 180;
 const CASTLE_ROOK_DEFER_MS = 1200;
 const MISMATCH_DEBOUNCE_MS = 450;
+const KING_LIFT_HINT_MS = 1000;
 
 function turnColorFromFen(fen: string): "white" | "black" {
   return fen.trim().split(/\s+/)[1] === "b" ? "black" : "white";
@@ -106,6 +110,7 @@ export function useEboard({
   const [status, setStatus] = useState<EboardStatus>({ state: "disconnected" });
   const [syncState, setSyncState] = useState<EboardSyncState>({ kind: "idle" });
   const [prefs, setPrefs] = useState<EboardPrefs>(() => loadPrefs());
+  const [quizHintRevealed, setQuizHintRevealed] = useState(false);
 
   const usbAdapterRef = useRef<ChessnutUsbAdapter | null>(null);
   const bleAdapterRef = useRef<ChessnutBleAdapter | null>(null);
@@ -145,6 +150,8 @@ export function useEboard({
   const lastPlacementRef = useRef<string | null>(null);
   const moveTimerRef = useRef<number | null>(null);
   const mismatchTimerRef = useRef<number | null>(null);
+  const kingLiftTimerRef = useRef<number | null>(null);
+  const quizHintRevealedRef = useRef(false);
   // Require the physical board to match the screen at least once per connection
   // before accepting moves or takebacks (prevents an old position on the board
   // from immediately entering a move or takeback on connect).
@@ -188,25 +195,50 @@ export function useEboard({
       window.clearTimeout(mismatchTimerRef.current);
       mismatchTimerRef.current = null;
     }
+    if (kingLiftTimerRef.current !== null) {
+      window.clearTimeout(kingLiftTimerRef.current);
+      kingLiftTimerRef.current = null;
+    }
+  }, []);
+
+  const isPlayersTurnInQuiz = useCallback((): boolean => {
+    return (
+      quizModeRef.current &&
+      quizColorRef.current !== null &&
+      turnColorFromFen(currentFenRef.current) === quizColorRef.current
+    );
   }, []);
 
   const updateSyncedLeds = useCallback(() => {
     const p = prefsRef.current;
     const nextUci = nextMainlineUciRef.current;
-    if (p.guideNextMove && nextUci) {
-      // In Quiz mode, keep LEDs off on the player's side (quizColor) so the
-      // answer isn't spoiled, even if the user flips the display board with F,
-      // while still guiding the opponent's replies automatically.
-      const isPlayersTurnInQuiz =
-        quizModeRef.current &&
-        quizColorRef.current !== null &&
-        turnColorFromFen(currentFenRef.current) === quizColorRef.current;
-      if (!isPlayersTurnInQuiz) {
-        pushLeds(moveHintSquares(nextUci, currentFenRef.current), "guide");
-        return;
-      }
+    const playersTurn = isPlayersTurnInQuiz();
+    // In Quiz mode, keep LEDs off on the player's side (quizColor) until they
+    // explicitly request a hint (king-lift gesture or Hint button), while still
+    // guiding the opponent's replies automatically when Guide Next Move is on.
+    const shouldShowGuide =
+      Boolean(nextUci) &&
+      (quizHintRevealedRef.current || (p.guideNextMove && !playersTurn));
+    if (shouldShowGuide && nextUci) {
+      pushLeds(moveHintSquares(nextUci, currentFenRef.current), "guide");
+      return;
     }
     pushLeds([], "guide");
+  }, [isPlayersTurnInQuiz, pushLeds]);
+
+  const revealQuizHint = useCallback(() => {
+    if (!quizModeRef.current) return;
+    const nextUci = nextMainlineUciRef.current;
+    if (!nextUci) return;
+    if (quizHintRevealedRef.current) return;
+    quizHintRevealedRef.current = true;
+    setQuizHintRevealed(true);
+    if (prefsRef.current.soundEnabled) {
+      playHintCue();
+    }
+    if (activeAdapterRef.current) {
+      pushLeds(moveHintSquares(nextUci, currentFenRef.current), "guide");
+    }
   }, [pushLeds]);
 
   const handlePhysicalPlacement = useCallback(
@@ -238,6 +270,53 @@ export function useEboard({
         wasSyncedRef.current = false;
         setSyncState({ kind: "mismatch", diffSquares: diffs });
         pushLeds(diffs);
+        return;
+      }
+
+      // Quiz mode "I give up!" gesture: lifting only the player's own king and
+      // holding it off the board for KING_LIFT_HINT_MS reveals the next move's
+      // LEDs (and on-screen hint arrow) without triggering a mismatch alert.
+      if (
+        wasSyncedRef.current &&
+        isPlayersTurnInQuiz() &&
+        quizColorRef.current !== null &&
+        nextMainlineUciRef.current &&
+        isOnlySideKingLifted(
+          placement,
+          currentFenRef.current,
+          quizColorRef.current
+        )
+      ) {
+        if (quizHintRevealedRef.current) {
+          pushLeds(
+            moveHintSquares(nextMainlineUciRef.current, currentFenRef.current),
+            "guide"
+          );
+          return;
+        }
+        kingLiftTimerRef.current = window.setTimeout(() => {
+          kingLiftTimerRef.current = null;
+          if (attemptIdRef.current !== attemptId) return;
+          if (positionKeyRef.current !== scheduledPosKey) return;
+          const settled = lastPlacementRef.current;
+          if (
+            !settled ||
+            !isPlayersTurnInQuiz() ||
+            quizColorRef.current === null ||
+            !nextMainlineUciRef.current
+          ) {
+            return;
+          }
+          if (
+            isOnlySideKingLifted(
+              settled,
+              currentFenRef.current,
+              quizColorRef.current
+            )
+          ) {
+            revealQuizHint();
+          }
+        }, KING_LIFT_HINT_MS);
         return;
       }
 
@@ -322,13 +401,26 @@ export function useEboard({
         evaluateCandidate(false);
       }, MOVE_DEBOUNCE_MS);
     },
-    [clearTimers, pushLeds, updateSyncedLeds]
+    [clearTimers, isPlayersTurnInQuiz, pushLeds, revealQuizHint, updateSyncedLeds]
   );
+
+  // Reset any revealed Quiz hint and cancel any pending king-lift timer whenever
+  // the position, Quiz mode, or Quiz side changes.
+  useEffect(() => {
+    if (kingLiftTimerRef.current !== null) {
+      window.clearTimeout(kingLiftTimerRef.current);
+      kingLiftTimerRef.current = null;
+    }
+    quizHintRevealedRef.current = false;
+    setQuizHintRevealed(false);
+  }, [positionKey, quizMode, quizColor]);
 
   // Cancel any pending move timers and re-evaluate sync/LEDs when the
   // connection state or on-screen chess position changes.
   useEffect(() => {
     clearTimers();
+    quizHintRevealedRef.current = false;
+    setQuizHintRevealed(false);
     if (status.state !== "connected") return;
     const boardPlacement = lastPlacementRef.current;
     if (!boardPlacement) return;
@@ -358,13 +450,30 @@ export function useEboard({
   // canceling an in-flight physical move debounce timer.
   useEffect(() => {
     if (status.state !== "connected") return;
-    if (moveTimerRef.current !== null) return;
+    if (moveTimerRef.current !== null || kingLiftTimerRef.current !== null) {
+      return;
+    }
     const boardPlacement = lastPlacementRef.current;
     if (!boardPlacement) return;
 
     const screenPlacement = extractPlacement(currentFenRef.current);
     if (boardPlacement === screenPlacement) {
       updateSyncedLeds();
+    } else if (
+      quizHintRevealedRef.current &&
+      isPlayersTurnInQuiz() &&
+      quizColorRef.current !== null &&
+      nextMainlineUciRef.current &&
+      isOnlySideKingLifted(
+        boardPlacement,
+        currentFenRef.current,
+        quizColorRef.current
+      )
+    ) {
+      pushLeds(
+        moveHintSquares(nextMainlineUciRef.current, currentFenRef.current),
+        "guide"
+      );
     } else {
       const diffs = diffPlacements(boardPlacement, screenPlacement);
       pushLeds(diffs);
@@ -374,9 +483,11 @@ export function useEboard({
     nextMainlineUci,
     quizColor,
     quizMode,
+    quizHintRevealed,
     prefs.ledsEnabled,
     prefs.guideNextMove,
     prefs.flipped,
+    isPlayersTurnInQuiz,
     pushLeds,
     updateSyncedLeds,
   ]);
@@ -404,6 +515,8 @@ export function useEboard({
     ledWriteSeqRef.current++;
     hasInitialSyncRef.current = false;
     wasSyncedRef.current = false;
+    quizHintRevealedRef.current = false;
+    setQuizHintRevealed(false);
     setSyncState({ kind: "idle" });
     const prevTeardown = teardownPromiseRef.current;
     const nextTeardown = prevTeardown
@@ -516,6 +629,8 @@ export function useEboard({
     usbSupported,
     bleSupported,
     wsSupported,
+    quizHintRevealed,
+    revealQuizHint,
     connect,
     disconnect,
     updatePrefs,
