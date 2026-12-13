@@ -1422,6 +1422,48 @@ dialog.modal::backdrop {
   justify-content: center;
 }
 
+.eboard-evo-section {
+  margin-block-start: 10px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border);
+}
+
+.eboard-evo-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-block-end: 5px;
+}
+
+.eboard-evo-row {
+  display: flex;
+  gap: 6px;
+}
+
+.eboard-evo-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.eboard-evo-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.eboard-evo-warn {
+  margin: 6px 0 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--warn);
+}
+
 .eboard-prefs {
   display: flex;
   flex-direction: column;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Key } from "chessground/types";
 import { ChessnutBleAdapter, ChessnutUsbAdapter } from "./chessnut";
+import { ChessnutEvoAdapter } from "./chessnutEvo";
 import {
   diffPlacements,
   extractPlacement,
@@ -9,13 +10,19 @@ import {
   reconcileBoardPlacement,
 } from "./reconciler";
 import { playAlertCue, playMoveCue, playSyncCue } from "./sound";
-import type { EboardAdapter, EboardStatus, EboardTransport } from "./types";
+import type {
+  EboardAdapter,
+  EboardLedTone,
+  EboardStatus,
+  EboardTransport,
+} from "./types";
 
 export interface EboardPrefs {
   ledsEnabled: boolean;
   guideNextMove: boolean;
   flipped: boolean;
   soundEnabled: boolean;
+  evoWsUrl: string;
 }
 
 const PREFS_STORAGE_KEY = "scid-web-eboard-prefs-v1";
@@ -25,6 +32,7 @@ const DEFAULT_PREFS: EboardPrefs = {
   guideNextMove: false,
   flipped: false,
   soundEnabled: true,
+  evoWsUrl: "",
 };
 
 function loadPrefs(): EboardPrefs {
@@ -37,6 +45,10 @@ function loadPrefs(): EboardPrefs {
       guideNextMove: parsed.guideNextMove ?? DEFAULT_PREFS.guideNextMove,
       flipped: parsed.flipped ?? DEFAULT_PREFS.flipped,
       soundEnabled: parsed.soundEnabled ?? DEFAULT_PREFS.soundEnabled,
+      evoWsUrl:
+        typeof parsed.evoWsUrl === "string"
+          ? parsed.evoWsUrl.trim()
+          : DEFAULT_PREFS.evoWsUrl,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -67,7 +79,8 @@ export interface UseEboardResult {
   prefs: EboardPrefs;
   usbSupported: boolean;
   bleSupported: boolean;
-  connect: (transport: EboardTransport) => Promise<void>;
+  wsSupported: boolean;
+  connect: (transport: EboardTransport, wsUrl?: string) => Promise<void>;
   disconnect: () => Promise<void>;
   updatePrefs: (patch: Partial<EboardPrefs>) => void;
 }
@@ -96,13 +109,16 @@ export function useEboard({
 
   const usbAdapterRef = useRef<ChessnutUsbAdapter | null>(null);
   const bleAdapterRef = useRef<ChessnutBleAdapter | null>(null);
+  const evoAdapterRef = useRef<ChessnutEvoAdapter | null>(null);
   const activeAdapterRef = useRef<EboardAdapter | null>(null);
 
   if (!usbAdapterRef.current) usbAdapterRef.current = new ChessnutUsbAdapter();
   if (!bleAdapterRef.current) bleAdapterRef.current = new ChessnutBleAdapter();
+  if (!evoAdapterRef.current) evoAdapterRef.current = new ChessnutEvoAdapter();
 
   const usbSupported = usbAdapterRef.current.isSupported();
   const bleSupported = bleAdapterRef.current.isSupported();
+  const wsSupported = evoAdapterRef.current.isSupported();
 
   // Keep latest values in refs for async hardware callbacks
   const positionKeyRef = useRef(positionKey);
@@ -138,27 +154,30 @@ export function useEboard({
   const ledWriteSeqRef = useRef(0);
   const teardownPromiseRef = useRef<Promise<void>>(Promise.resolve());
 
-  const pushLeds = useCallback((squares: readonly Key[]) => {
-    const adapter = activeAdapterRef.current;
-    if (!adapter) return;
-    const myAttempt = attemptIdRef.current;
-    const effective = prefsRef.current.ledsEnabled ? squares : [];
-    const key = `${prefsRef.current.flipped ? "1" : "0"}:${effective.join(",")}`;
-    if (key === lastQueuedLedKeyRef.current) return;
+  const pushLeds = useCallback(
+    (squares: readonly Key[], tone: EboardLedTone = "mismatch") => {
+      const adapter = activeAdapterRef.current;
+      if (!adapter) return;
+      const myAttempt = attemptIdRef.current;
+      const effective = prefsRef.current.ledsEnabled ? squares : [];
+      const key = `${prefsRef.current.flipped ? "1" : "0"}:${tone}:${effective.join(",")}`;
+      if (key === lastQueuedLedKeyRef.current) return;
 
-    const seq = ++ledWriteSeqRef.current;
-    lastQueuedLedKeyRef.current = key;
-    adapter
-      .setLeds(effective, prefsRef.current.flipped)
-      .catch(() => {
-        if (
-          attemptIdRef.current === myAttempt &&
-          ledWriteSeqRef.current === seq
-        ) {
-          lastQueuedLedKeyRef.current = "";
-        }
-      });
-  }, []);
+      const seq = ++ledWriteSeqRef.current;
+      lastQueuedLedKeyRef.current = key;
+      adapter
+        .setLeds(effective, prefsRef.current.flipped, tone)
+        .catch(() => {
+          if (
+            attemptIdRef.current === myAttempt &&
+            ledWriteSeqRef.current === seq
+          ) {
+            lastQueuedLedKeyRef.current = "";
+          }
+        });
+    },
+    []
+  );
 
   const clearTimers = useCallback(() => {
     if (moveTimerRef.current !== null) {
@@ -183,11 +202,11 @@ export function useEboard({
         quizColorRef.current !== null &&
         turnColorFromFen(currentFenRef.current) === quizColorRef.current;
       if (!isPlayersTurnInQuiz) {
-        pushLeds(moveHintSquares(nextUci, currentFenRef.current));
+        pushLeds(moveHintSquares(nextUci, currentFenRef.current), "guide");
         return;
       }
     }
-    pushLeds([]);
+    pushLeds([], "guide");
   }, [pushLeds]);
 
   const handlePhysicalPlacement = useCallback(
@@ -403,14 +422,26 @@ export function useEboard({
   }, [teardownActiveAdapter]);
 
   const connect = useCallback(
-    async (transport: EboardTransport) => {
+    async (transport: EboardTransport, wsUrl?: string) => {
       const myAttempt = ++attemptIdRef.current;
       setStatus({ state: "connecting", transport });
       await teardownActiveAdapter();
       if (attemptIdRef.current !== myAttempt) return;
 
-      const adapter =
-        transport === "usb" ? usbAdapterRef.current! : bleAdapterRef.current!;
+      let adapter: EboardAdapter;
+      if (transport === "usb") {
+        adapter = usbAdapterRef.current!;
+      } else if (transport === "ble") {
+        adapter = bleAdapterRef.current!;
+      } else {
+        const targetUrl =
+          wsUrl !== undefined ? wsUrl.trim() : prefsRef.current.evoWsUrl;
+        if (targetUrl && targetUrl !== prefsRef.current.evoWsUrl) {
+          setPrefs((prev) => ({ ...prev, evoWsUrl: targetUrl }));
+        }
+        evoAdapterRef.current!.setUrl(targetUrl);
+        adapter = evoAdapterRef.current!;
+      }
       adapter.setFlipped(prefsRef.current.flipped);
       activeAdapterRef.current = adapter;
       lastQueuedLedKeyRef.current = "";
@@ -480,6 +511,7 @@ export function useEboard({
     prefs,
     usbSupported,
     bleSupported,
+    wsSupported,
     connect,
     disconnect,
     updatePrefs,
