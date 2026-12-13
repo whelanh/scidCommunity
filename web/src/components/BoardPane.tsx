@@ -308,7 +308,7 @@ export function BoardPane({
               {compactEngine.running ? "Stop" : "SF"}
             </button>
             {compactEngine.running ? (
-              compactEngine.depth ? (
+              compactEngine.depth !== undefined ? (
                 <>
                   <span className="board-engine-score num">
                     {compactEngine.scoreMate !== undefined
