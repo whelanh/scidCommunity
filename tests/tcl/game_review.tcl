@@ -382,6 +382,29 @@ proc fakeNagClass {nag} {
     return ""
 }
 
+# How sc_pos getNags spells a mark: the six move marks as symbols and every
+# other NAG as "$<code>", which is what game_printNag answers for a plain PGN.
+# A stub that replies "D" certifies a comparison that never matches in the app.
+proc fakeNagSpelling {nag} {
+    switch -- $nag {
+        "="  { return "\$10" }
+        "~"  { return "\$13" }
+        "+=" { return "\$14" }
+        "=+" { return "\$15" }
+        "+/-" { return "\$16" }
+        "-/+" { return "\$17" }
+        "+-" { return "\$18" }
+        "-+" { return "\$19" }
+        "+--" { return "\$20" }
+        "--+" { return "\$21" }
+        "~=" { return "\$44" }
+        N    { return "\$146" }
+        x    { return "\$147" }
+        D    { return "\$201" }
+    }
+    return $nag
+}
+
 proc fakeGet {id key} {
     if {![dict exists $::fakeNodes $id]} { return "" }
     return [dict get [dict get $::fakeNodes $id] $key]
@@ -563,7 +586,9 @@ proc sc_pos {args} {
         getNags {
             set nags [fakeGet $::fakeCur nags]
             if {![llength $nags]} { return 0 }
-            return $nags
+            set out {}
+            foreach n $nags { lappend out [fakeNagSpelling $n] }
+            return $out
         }
         addNag {
             set nag [lindex $args 1]
@@ -1394,6 +1419,19 @@ checkEq "and the refusal is recorded" [set ::review::atRefused] 1
 fakeSet [lindex $var 1] nags {D}
 checkEq "index 1 has no move before it" [::review::setDiagramAt $map 1 1] 0
 checkEq "and the diagram can be taken off again" [::review::setDiagramAt $map 6 0] 1
+
+# A second review of the same game must find the diagram it wrote last time.
+# sc_pos getNags spells it "$201" (game_printNag: a plain PGN may only write the
+# six move marks), so only the decode in ::review::nags keeps it from reading as
+# absent - which is what appended a second D on every pass.
+checkEq "the diagram is placed again" [::review::setDiagramAt $map 6 1] 1
+set ::fakeCur [lindex $var 1]
+checkEq "the read-back is the real spelling" [join [sc_pos getNags]] {$201}
+checkEq "and the review layer decodes it" [::review::nags] {D}
+checkEq "so a second pass places no second diagram" [::review::setDiagramAt $map 6 1] 0
+checkEq "the move carries exactly one" [fakeGet [lindex $var 1] nags] {D}
+checkEq "and nothing was refused" [set ::review::atRefused] 0
+checkEq "and it comes off the same way" [::review::setDiagramAt $map 6 0] 1
 
 # The stub's model is the native one: a mark of a class replaces the mark of
 # that class on a full move, and only a symbol with no class is refused.

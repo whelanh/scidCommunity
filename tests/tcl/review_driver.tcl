@@ -1012,6 +1012,28 @@ proc nagsAt {ply} {
     if {[dict exists $::fakeNags $ply]} { return [dict get $::fakeNags $ply] }
     return ""
 }
+# How sc_pos getNags spells a mark: the six move marks as symbols and every
+# other NAG as "$<code>" (game_printNag, plain PGN). A stub that answers "D"
+# would let the review layer pass while the app compares a symbol to a code.
+proc fakeNagSpelling {nag} {
+    switch -- $nag {
+        "="  { return "\$10" }
+        "~"  { return "\$13" }
+        "+=" { return "\$14" }
+        "=+" { return "\$15" }
+        "+/-" { return "\$16" }
+        "-/+" { return "\$17" }
+        "+-" { return "\$18" }
+        "-+" { return "\$19" }
+        "+--" { return "\$20" }
+        "--+" { return "\$21" }
+        "~=" { return "\$44" }
+        N    { return "\$146" }
+        x    { return "\$147" }
+        D    { return "\$201" }
+    }
+    return $nag
+}
 proc sc_pos {args} {
     set what [lindex $args 0]
     # Recorded so a test can see every board command the pass reaches for: a NAG
@@ -1038,7 +1060,11 @@ proc sc_pos {args} {
         }
         getNags {
             if {[dict exists $::fakeNags $::fakeLoc]} {
-                return [dict get $::fakeNags $::fakeLoc]
+                set out {}
+                foreach n [dict get $::fakeNags $::fakeLoc] {
+                    lappend out [fakeNagSpelling $n]
+                }
+                return $out
             }
             return ""
         }
@@ -3060,7 +3086,9 @@ proc sc_pos {args} {
         getNags {
             set nags [fakeGet $::fakeCur nags]
             if {![llength $nags]} { return 0 }
-            return $nags
+            set out {}
+            foreach n $nags { lappend out [fakeNagSpelling $n] }
+            return $out
         }
         addNag {
             set nag [lindex $args 1]

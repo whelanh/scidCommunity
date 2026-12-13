@@ -1343,11 +1343,48 @@ proc ::review::labelOfComment {comment} {
     return ""
 }
 
-# The move's NAGs as a list; "0" is what sc_pos reports for none.
+# The symbol a code stands for. sc_pos getNags prints the six move marks as
+# symbols and every other NAG as "$<code>", because a plain PGN may only spell
+# those six - so the review layer decodes the codes here and nowhere else.
+# Every caller compares marks by symbol, and a comparison against D that meets
+# "$201" matches nothing and fails silently. The symbols are ones game_parseNag
+# accepts, so a mark that is cleared and re-added by a rewrite round-trips; a
+# code the table does not know is left as "$<code>", which addNag accepts
+# unchanged and no caller compares against.
+proc ::review::nagSymbol {token} {
+    if {![regexp {^\$([0-9]+)$} $token -> code]} { return $token }
+    switch -- $code {
+        1   { return "!" }
+        2   { return "?" }
+        3   { return "!!" }
+        4   { return "??" }
+        5   { return "!?" }
+        6   { return "?!" }
+        10  { return "=" }
+        13  { return "~" }
+        14  { return "+=" }
+        15  { return "=+" }
+        16  { return "+/-" }
+        17  { return "-/+" }
+        18  { return "+-" }
+        19  { return "-+" }
+        20  { return "+--" }
+        21  { return "--+" }
+        44  { return "~=" }
+        146 { return "N" }
+        147 { return "x" }
+        201 { return "D" }
+    }
+    return $token
+}
+
+# The move's NAGs as a list of symbols; "0" is what sc_pos reports for none.
 proc ::review::nags {} {
     set nags [sc_pos getNags]
     if {$nags eq "0"} { return {} }
-    return $nags
+    set out {}
+    foreach n $nags { lappend out [nagSymbol $n] }
+    return $out
 }
 
 # True when the move already carries one of the six move marks. Scid's AddNag
