@@ -955,7 +955,7 @@ Rules:
 - Write no digits: no scores, percentages, accuracy figures or move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
 - Name the better move and what it achieves. If FACTS says nothing about what it achieves, name the move and stop. Never write that a machine preferred, liked or wanted a move.
 - When a cost applies to the better move as well, FACTS says so. Never present a shared property of the position as the cost of the move played.
-- Write the better move as what would have happened in the sentence that names it - \"it would have kept the position level\" - never as something that happened, and never as a trailing clause.
+- Write the better move as what would have happened in the sentence that names it, never as something that happened and never as a trailing clause. State its balance from the FACTS line that gives it, and never claim the move kept, held or preserved anything: whether and how the balance changed is the reader's inference.
 - Plain prose, two or three sentences: no list, no heading, no preamble, no markdown.
 "
 }
