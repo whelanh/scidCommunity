@@ -422,8 +422,16 @@ puts "\na gain has to survive the recapture"
 set hornet7 "rn1qk2r/pp2bppp/2pp1n2/4p3/P1B1PPb1/3P1N1P/1PP3P1/RNBQK2R b KQkq - 0 7"
 set gains [::facts::gainsOf $hornet7 g4f3 b]
 checkEq "7...Bxf3 wins nothing: the knight is taken back" [::facts::captureNet $hornet7 g4f3] 0
-check "and the fact says the trade it is" \
-    [expr {[lsearch -exact $gains {trades the knight on f3 for the bishop}] >= 0}] $gains
+check "and the fact says the even exchange it is, on the square it happened" \
+    [expr {[lsearch -exact $gains {makes an even exchange on f3}] >= 0}] $gains
+# Zero net material does not say WHICH pieces came off. The queens cancel here
+# and a bishop is won for a knight, so naming the capture and the arriving piece
+# called it "trades the bishop on d5 for the queen".
+set cancelFen {6k1/5b2/4q3/3b4/5N2/8/8/K2Q4 w - - 0 1}
+checkEq "the cancelling queens still measure zero" [::facts::captureNet $cancelFen d1d5] 0
+check "and the fact claims no piece for another" \
+    [expr {![string match {*trades the*} [join [::facts::gainsOf $cancelFen d1d5 w] " "]]}] \
+    [::facts::gainsOf $cancelFen d1d5 w]
 check "no fact calls the queen on d1 won" \
     [expr {![string match {*queen*} [join $gains " "]]}] $gains
 check "and nothing is threatened from a piece White can take" \
@@ -471,6 +479,32 @@ check "the same piece unpinned attacks it" \
         [::facts::motifLines [dict create fen_before $freeAttack played d3e5 side white ply 13 classification mistake]]]
 checkEq "a pinned checking piece is not a fork" \
     [::facts::forkLine {4r3/3k1q2/8/8/8/3N4/8/4K3 w - - 0 1} d3e5] {}
+
+# A target the survival filter rejected is not a threat either. Bxf3 attacks the
+# queen on d1 and the pawn on g2, White takes the bishop back, so the filter
+# removes both - and they came straight back as "it now threatens the queen on
+# d1 and the pawn on g2" from the hanging-piece difference below it, because
+# clearing `hits` had also cleared the squares the threat loop keys on.
+check "and no threat is claimed from the targets it rejected" \
+    [expr {![string match {*threatens*} [join $punishMotifs " "]]}] $punishMotifs
+check "and the punishment block does not name them either" \
+    [expr {[string first "threatens the queen on d1" \
+        [::facts::punishmentLine [dict create fen_before $punishBefore played g4f3 \
+            side black ply 2 classification best punish_pv {d1f3}]]] < 0}]
+
+# Chess960 castling is sent as the king onto its own rook, and `legalMoves`
+# never lists that encoding - the punishment gate dropped the engine's castling
+# reply and named no punishment at all.
+set castleFen {4k2r/8/8/8/8/8/8/4K3 w k - 0 1}
+set castleReply [dict create fen_before $castleFen played e1e2 side white ply 1 \
+    classification mistake punish_pv {e8h8}]
+checkEq "a Chess960 castling reply is a punishment the position can play" \
+    [::facts::punishmentLine $castleReply] "the punishment: the king castles"
+checkEq "and the same encoding names nothing without the right" \
+    [::facts::punishmentLine [dict replace $castleReply \
+        fen_before {4k2r/8/8/8/8/8/8/4K3 w - - 0 1}]] ""
+checkEq "a king onto a rook that is not castling is not named" \
+    [::facts::playable [::chessboard::fromFen {4k2r/8/8/8/8/8/8/4K3 w - - 0 1}] e8h8] 0
 
 # ---------------------------------------------------------------------------
 # The engine's line, as a scoresheet writes it (#422 item 2)

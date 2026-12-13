@@ -127,6 +127,38 @@ proc ::facts::legalCapture {pos from to side} {
     return $out
 }
 
+# Can the position play `uci` at all? `legalMoves` is the answer for an
+# ordinary move, but it writes castling as the king's two-square move and never
+# as the engine's Chess960 encoding, where the king lands on its own rook
+# (`e8h8`). `makeMove` accepts that encoding as the castle it is, so a fact that
+# gated only on `legalMoves` dropped the engine's castling reply and named no
+# punishment at all. The extra test is narrow on purpose: our king onto our OWN
+# rook, both on our back rank, with a castling right still held, and the
+# position after the move not leaving our king in check.
+proc ::facts::playable {pos uci} {
+    if {[lsearch -exact [::chessboard::legalMoves $pos] $uci] >= 0} { return 1 }
+    set out 0
+    if {![catch {
+        set board [dict get $pos board]
+        set from [::chessboard::sqIndex [string range $uci 0 1]]
+        set to [::chessboard::sqIndex [string range $uci 2 3]]
+        set piece [lindex $board $from]
+        set color [::chessboard::colorOf $piece]
+        set ourRook [expr {$color eq "w" ? "R" : "r"}]
+        set backRank [expr {$color eq "w" ? 0 : 7}]
+        set rights [dict get $pos castle]
+        set held [expr {$color eq "w" ? [regexp {[A-Z]} $rights] : [regexp {[a-z]} $rights]}]
+        set out [expr {
+            [string tolower $piece] eq "k"
+            && [lindex $board $to] eq $ourRook
+            && $from / 8 == $backRank && $to / 8 == $backRank
+            && $held
+            && ![::chessboard::inCheck [::chessboard::makeMove $pos $uci] $color]
+        }]
+    }]} {}
+    return $out
+}
+
 # Pieces of `color` that are attacked and either undefended or attacked by
 # something cheaper. Returns a list of {piece square}.
 proc ::facts::hangingPieces {fen color} {
@@ -214,6 +246,16 @@ proc ::facts::describeMove {fen uci} {
     set them [other $mover]
     set home [expr {$mover eq "w" ? 0 : 7}]
     set kind [string tolower $piece]
+    # Chess960 castling is encoded as the king moving onto its OWN rook, and
+    # makeMove plays it as the castle it is. Read as a capture it named a
+    # punishment "the king takes the rook on h8" - our own piece, taken by
+    # ourselves - so the encoding is recognised here too.
+    set ownRook [expr {$mover eq "w" ? "R" : "r"}]
+    set chess960Castle [expr {$kind eq "k" && $victim eq $ownRook}]
+    if {$chess960Castle} {
+        set victim ""
+        set capSq $to
+    }
     set check [::chessboard::inCheck $after $them]
     return [dict create \
         piece [pieceName $piece] \
@@ -222,7 +264,7 @@ proc ::facts::describeMove {fen uci} {
         capture_sq [::chessboard::sqName $capSq] \
         check $check \
         mate [expr {$check && [llength [::chessboard::legalMoves $after]] == 0}] \
-        castle [expr {$kind eq "k" && abs($to - $from) == 2}] \
+        castle [expr {$kind eq "k" && ($chess960Castle || abs($to - $from) == 2)}] \
         promo [expr {[string length $uci] > 4}] \
         develops [expr {($kind eq "n" || $kind eq "b") && [::chessboard::rankOf $from] == $home && [::chessboard::rankOf $to] != $home}] \
         side [sideWord $mover]]
@@ -678,9 +720,13 @@ proc ::facts::gainsOf {fen uci mover} {
         if {$net >= 1} {
             lappend out "wins the [dict get $d capture] on [dict get $d capture_sq]"
         } elseif {$net == 0 && $arrivedLost && [dict get $d capture_value] >= 3} {
-            # An even trade says what it is. Nothing is won and nothing is
-            # threatened beside it: both pieces come off.
-            lappend out "trades the [dict get $d capture] on [dict get $d capture_sq] for the [dict get $d piece]"
+            # An even exchange, and that is all this proves. Zero net material
+            # does not say WHICH pieces came off: in `Qxd5 Qxd5 Nxd5 Bxd5` the
+            # queens cancel and a bishop is won for a knight, so naming the
+            # capture and the arriving piece reported "trades the bishop on d5
+            # for the queen". Unless the pieces left after the cancellation are
+            # established, the square is the only thing the fact can state.
+            lappend out "makes an even exchange on [dict get $d capture_sq]"
         }
     }
 
@@ -873,6 +919,16 @@ proc ::facts::motifLines {m} {
         catch { set oppSees [::chessboard::see $after $to] }
         if {$oppSees > 0} { set arrivedLost 1 }
     }
+    # Every square the moved piece attacks, whether or not the target survives
+    # the filter below. A rejected target is attacked only by a piece that is
+    # itself lost, so it is not a threat - and the newThreats loop further down
+    # must not re-report it as one, which is what happened while this list was
+    # built from the filtered hits: Bxf3 was taken back, so the attack won
+    # nothing, and "it now threatens the queen on d1 and the pawn on g2" was
+    # emitted from the hanging-piece difference instead. A target hit by some
+    # other piece is not in this list and is still reported there.
+    set hitSquares {}
+    foreach h $hits { lappend hitSquares [lindex $h 1] }
     if {$arrivedLost && [llength $hits]} {
         set real {}
         foreach h $hits {
@@ -927,8 +983,6 @@ proc ::facts::motifLines {m} {
     if {$isHangingAtTo && !$wasHangingAtFrom && $net < 0} {
         lappend newHangs [list [dict get $p piece] $toSq]
     }
-    set hitSquares {}
-    foreach h $hits { lappend hitSquares [lindex $h 1] }
     set newThreats {}
     foreach e $theirsAfter {
         if {[lsearch -exact $theirsBefore $e] >= 0} continue
@@ -1461,9 +1515,11 @@ proc ::facts::punishmentLine {m} {
     # A punishment is a move the position can play. describeMove updates a board
     # without asking whether the move is legal, so an engine line that does not
     # belong to the position would still be named by the descriptive fallback.
+    # `playable` also accepts the Chess960 castling reply the engine sends, which
+    # legalMoves never lists.
     set legal 0
     catch {
-        set legal [expr {[lsearch -exact [::chessboard::legalMoves [::chessboard::fromFen $fa]] $first] >= 0}]
+        set legal [::facts::playable [::chessboard::fromFen $fa] $first]
     }
     if {!$legal} { return "" }
     set ply 0
