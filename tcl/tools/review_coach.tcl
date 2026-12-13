@@ -1776,7 +1776,20 @@ proc ::reviewcoach::place {p moves prompts results} {
         if {[catch { sc_move ply $ply }] || [sc_pos location] != $ply} { continue }
         stripAt stripped $ply
     }
-    foreach item $prompts {
+    # The prompts are ASKED in reading order - the errors first, then the
+    # game-level account - but a phase block and a moment note can land on the
+    # same node: the phase anchors at its last ply, and that ply can itself be
+    # a mistake. The order they are WRITTEN in is the order the reader sees, so
+    # the phase goes first and the note under it, which is how the comment read
+    # before the ask order changed. The summary is written at ply 0 and shares
+    # no node with either.
+    set order {}
+    foreach want {phase moment summary} {
+        foreach item $prompts {
+            if {[dict get $item kind] eq $want} { lappend order $item }
+        }
+    }
+    foreach item $order {
         set kind [dict get $item kind]
         set key [dict get $item key]
         set prompt [dict get $item prompt]
