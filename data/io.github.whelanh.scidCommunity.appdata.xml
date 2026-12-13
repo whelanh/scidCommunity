@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.90" date="2026-12-13">
+      <description>
+        <p>Various enhancements and fixes</p>
+      </description>
+    </release>
  <release version="5.1.4.89" date="2026-12-12">
       <description>
         <p>Web interface (scid-web) from Tony Acero; opening book fixes; translations</p>
