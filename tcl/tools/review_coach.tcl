@@ -968,7 +968,7 @@ Rules:
 - If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
 - Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
 - What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the forced mate the move allowed is the cost, not the pawn the line happened to collect on the way. That line is the engine's, not necessarily the game's: say the move allowed a forced mate, and say the game ended in mate only if the moves FACTS says were played do. If FACTS calls the punishment a fork, the fork is how it happened.
-- FACTS says which move decided the game. If you mention it, use that move number exactly. Errors after that point did not change the result: mention them at most as loose play in a lost position.
+- The FACTS line that gives the game's turns is where the result stood, not a verdict on one move: a side can hold a decisive lead from move N and lose it later, and that line names a turn-back by the move where the evaluation returned, not by the move that caused it. Never say one move settled the game, or that its outcome was clear from there on, unless the line shows a lead holding from that move to the end; and use only the move numbers that line carries.
 - No list, no heading, no preamble, no markdown.
 "
 }

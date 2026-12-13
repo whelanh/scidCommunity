@@ -297,6 +297,72 @@ check "no material line is invented where nothing was taken" \
 check "and the balance is the consequence instead" \
     [expr {[lsearch -exact $quietFacts {balance after the punishment: level -> Black clearly better}] >= 0}] $quietFacts
 
+# The balance line's left end is the assessment of the eval before the move, not
+# the token "level": every fixture above starts level, so a hardcoded word passed
+# them all and the fact would have said "level" for a side already three pawns up.
+puts "\nthe balance line reads both ends"
+
+set aheadGame [walkedGame $::startFen {
+    {white e2e4 best 120 120}
+    {black e7e5 best 120 120}
+    {white g1f3 blunder 120 -400}
+    {black b8c6 best -400 -400}
+    {white f1c4 best -400 -400}
+}]
+set aheadFacts [::reviewcoach::punishmentFacts [lindex $aheadGame 2] $aheadGame]
+check "the left end is the assessment before the move, not a fixed word" \
+    [expr {[lsearch -exact $aheadFacts {balance after the punishment: White somewhat better -> Black clearly better}] >= 0}] $aheadFacts
+
+# A check has not settled anything either: the walk stops where the position is
+# quiet and still, and a quiet check is still carrying its threat. Without that
+# branch the stop is the checking ply itself, one ply early.
+puts "\na check is not a settled position"
+
+# Black: king e8, queen d8, rook a8, bishop c8, pawns a7 b7 c7 f7 g7 h7. White:
+# king g1, queen d1, rooks a1 h1, pawns a2 b2 c2 e2 g2 h2. Qd8-h4+ is a quiet
+# check down the f2 hole, and g2-g3 is a quiet block: the walk stops there.
+set checkGame [walkedGame {r1bq2k1/ppp2ppp/8/8/8/8/PPP1P1PP/R2QK2R w - - 0 1} {
+    {white a2a3 blunder 30 -170}
+    {black d8h4 best -170 -170}
+    {white g2g3 best -170 -170}
+    {black h4g5 best -170 -170}
+}]
+checkEq "a quiet check is walked through, not stopped at" \
+    [dict get [::reviewcoach::settledMove $checkGame 1] ply] 3
+
+# The zwischenzug: a quiet move between a capture and the recapture on the same
+# square would stop the walk with the recapture still to come, so a quiet ply
+# whose successor takes back on the last capture's square is walked through too.
+puts "\nthe zwischenzug is walked through"
+
+# Black: king e8, knight f6, pawns a7 b7 c7 f7 g7 h7. White: king g1, queen d1,
+# rooks a1 h1, bishop c4, knight c3, pawns a2 b2 e4 f2 g2 h2. Black takes on e4,
+# White checks with Bb5+, Black blocks with c6 - the quiet ply the guard saves -
+# and White recaptures on e4. The stop is the quiet ply after that.
+set zwGame [walkedGame {4k3/ppp2ppp/5n2/8/2B1P3/2N5/PP3PPP/R2Q2K1 w - - 0 1} {
+    {white a2a3 blunder 30 -170}
+    {black f6e4 best -170 -170}
+    {white c4b5 best -170 -170}
+    {black c7c6 best -170 -170}
+    {white c3e4 best -170 -170}
+    {black b7b6 best -170 -170}
+}]
+checkEq "the walk continues past a quiet ply whose successor recaptures" \
+    [dict get [::reviewcoach::settledMove $zwGame 1] ply] 6
+# The recapture is what carries it: with the same quiet block followed by a move
+# that takes nothing, the walk stops on that quiet ply, so the pin above is
+# grading the guard and not the shape of the fixture.
+set zwNoGame [walkedGame {4k3/ppp2ppp/5n2/8/2B1P3/2N5/PP3PPP/R2Q2K1 w - - 0 1} {
+    {white a2a3 blunder 30 -170}
+    {black f6e4 best -170 -170}
+    {white c4b5 best -170 -170}
+    {black c7c6 best -170 -170}
+    {white d1e2 best -170 -170}
+    {black b7b6 best -170 -170}
+}]
+checkEq "and a quiet ply with no recapture behind it still stops the walk" \
+    [dict get [::reviewcoach::settledMove $zwNoGame 1] ply] 4
+
 # ── the game's turns ────────────────────────────────────────────────────────
 #
 # The fact the summary is written from used to be "decided by move N, after
@@ -347,6 +413,32 @@ check "and the summary facts carry it, not a verdict about move 3" \
     [expr {[string first "the game's turns, in order: a decisive lead for White from move 3; level again on move 4; sealed for Black with a decisive lead from move 5" $sumFacts] >= 0}] $sumFacts
 check "the old first-crossing claim is gone" \
     [expr {[string first "no longer in doubt" $sumFacts] < 0}] $sumFacts
+
+# The rules the summary is written by, read against the game above. They used to
+# promise a fact the facts block no longer carries - that FACTS names the move
+# which decided the game, after which errors did not change the result - so the
+# model was told to state a referent that is not there and forbidden the very
+# story this game tells: a lead held from move 3, given back on move 4.
+puts "\nthe summary rules read the turns fact"
+
+set sRules [::reviewcoach::summaryRules]
+set sPrompt [::reviewcoach::summaryPrompt $sumFacts]
+check "the rules name the turns line" \
+    [expr {[string first "the game's turns" $sRules] >= 0}] $sRules
+check "and allow a side to hold a lead and lose it" \
+    [expr {[string first "lose it" $sRules] >= 0}] $sRules
+check "and name a turn-back by the ply the evaluation returned on" \
+    [expr {[string first "where the evaluation returned" $sRules] >= 0}] $sRules
+check "no claim that one move decided the game survives the prompt" \
+    [expr {[string first "decided the game" $sPrompt] < 0}] $sPrompt
+check "nothing says the result was out of doubt" \
+    [expr {[string first "no longer in doubt" $sPrompt] < 0}] $sPrompt
+check "and a single decision point is forbidden, not asserted" \
+    [expr {[string first "Never say one move settled the game" $sRules] >= 0}] $sRules
+# The ask's own prohibition is about an error that changed nothing, which reads
+# the same in a game that swings back: it forbids what the turns do not show.
+check "the summary still forbids an error that changed nothing" \
+    [expr {[string first "error that did not change the result" $sPrompt] >= 0}] $sPrompt
 
 # A lead that holds is a seal and nothing else.
 set held {}
@@ -1570,6 +1662,22 @@ checkEq "a key no catalogue defines is empty, not an error" \
 # covers them too: this word is in the German catalogue and nowhere in this test.
 check "a catalogue this session never sourced contributes its header labels" \
     [expr {"Zusammenfassung" in [::reviewcoach::headerLabels]}]
+
+# Korean opens its figures line with the numbers, so the label is followed by a
+# word the English pattern does not know and the figures themselves are what
+# identify the block. The claim was measured once by hand; here it is mechanical.
+set ::languages {S D k}
+array set ::langSourceFile {S spanish.tcl D deutsch.tcl k korean.tcl}
+array set ::langEncoding {S utf-8 D utf-8 k utf-8}
+set kWriter "\[Best\] \[%eval +0.20\]\n\n\[중간게임 단계\] 1-8 이동 - 정확도 W 80.0% B 70.0%, ACPL W 30 B 40."
+set kLegacy "\[Best\] \[%eval +0.20\]\n\n\[Phase 중간게임 단계\] 1-8 이동 - 정확도 W 80.0% B 70.0%, ACPL W 30 B 40."
+checkEq "a Korean block the writer shaped is stripped" \
+    [::reviewcoach::strip $kWriter] "\[Best\] \[%eval +0.20\]"
+checkEq "and the same block under the old \[Phase ...\] label" \
+    [::reviewcoach::strip $kLegacy] "\[Best\] \[%eval +0.20\]"
+checkEq "a reader's Korean line carrying only the label survives" \
+    [::reviewcoach::strip "1. e4 e5 \[중간게임 단계\] 내 분석"] \
+    "1. e4 e5 \[중간게임 단계\] 내 분석"
 
 puts "\nthe batch asks again for what it did not answer"
 
