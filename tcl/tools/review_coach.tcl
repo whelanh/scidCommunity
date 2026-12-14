@@ -497,55 +497,16 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
             lappend legal $a
         }
         if {[llength $legal]} {
-            # A claim the alternative move also makes is not what the move
-            # played cost. The alternative's own resulting position decides:
-            # if the same piece - not merely one of the same colour - stands on
-            # that square and is attacked there too, the fact says so rather
-            # than letting the model present it as the error. A knight left on
-            # the square a punished rook stood on is a different cost.
-            set alsoAlt 0
-            set bu ""
-            catch { if {[dict exists $turn best_uci]} { set bu [dict get $turn best_uci] } }
-            if {$bu ne "" && $bu ne [dict get $turn played]} {
-                set altFen [::facts::afterMoveFen [dict get $turn fen_before] $bu]
-                if {$altFen ne ""} {
-                    catch {
-                        set apos [::chessboard::fromFen $altFen]
-                        set asq [::chessboard::sqIndex $tsq]
-                        set apiece [lindex [dict get $apos board] $asq]
-                        # The SAME piece, not merely one of the same name.
-                        # `pieceName` drops the colour, so after Rxd4 / ...a6 /
-                        # alternative Rd2 the black rook standing on d4 read as
-                        # White's, and the e5-pawn's capture of it passed
-                        # `legalCapture` (which only asks whether OUR king is in
-                        # check) - so the facts said the alternative left White's
-                        # rook under the same attack. And two rooks are two
-                        # pieces: a4d4 and d1d4 both leave a rook on d4, and only
-                        # the origin tells them apart.
-                        set playedPiece ""
-                        catch { set playedPiece [lindex [dict get $rpos board] $asq] }
-                        set altFrom ""
-                        catch {
-                            set altFrom [dict get [::facts::describeMove \
-                                [dict get $turn fen_before] $bu] from]
-                        }
-                        if {$apiece ne "" && $apiece eq $playedPiece
-                                && $altFrom ne "" && $altFrom eq [dict get $td from]} {
-                            foreach a [::facts::attackersOf $apos $asq [::facts::other $tside]] {
-                                if {[::facts::legalCapture $apos [lindex $a 2] $asq [::facts::other $tside]]} {
-                                    set alsoAlt 1
-                                    break
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if {$alsoAlt} {
-                lappend out "the punishment attacks the $tpiece on $tsq, and the better move would have left it there too"
-            } else {
-                lappend out "the punishment attacks the $tpiece on $tsq"
-            }
+            # The fact names the punished piece standing on the square and the
+            # attack on it. It does not claim the engine's move shared that
+            # cost, and a test for one cannot be written: a square is not a
+            # piece. The alternative may leave a knight where the punished rook
+            # stood, or the same colour's other rook on the same square - two
+            # rooks are two pieces - and neither is the piece the punishment
+            # attacks. A cost the two moves really share is a question about
+            # the moves, and ::facts::phaseMoveLine answers it (`shared` /
+            # `extras`); this fact only reports the board.
+            lappend out "the punishment attacks the $tpiece on $tsq"
         }
         foreach pply [list [expr {$tply + 1}] [expr {$tply + 2}] [expr {$tply + 3}]] {
             set pm [moveAt $moves $pply]
@@ -1925,9 +1886,25 @@ proc ::reviewcoach::place {p moves prompts results} {
 # the one the scoresheet annotates. A reply that copied "9.bxc6" from FACTS was
 # therefore saved as "9.Bxc6", and the move rules ask the model to copy each
 # annotation as FACTS writes it - so this happens in a normal review. The
-# cleaner has no board to ask; FACTS knows what it wrote, so its pawn capture is
-# put back.
+# cleaner has no board to ask; FACTS knows what it wrote.
+#
+# The evidence is the game, not the token. `Bxc6` is a pawn capture miscased
+# only when the game cannot be naming a bishop capture on that square instead:
+# a game whose own SANs include `Bxc6` has a move the capital belongs to, and
+# rewriting the answer there misstates a real bishop capture. So a pawn capture
+# is put back only where no move of the game is written the same way, and a game
+# carrying both notations leaves the text as the model wrote it rather than
+# guessing. The annotation's anchor (`9.`, `9...`) is never touched - only the
+# SAN token after it is put back.
 proc ::reviewcoach::keepFactsSan {text moves} {
+    # Every SAN the game carries, so a capital in the answer can be recognised
+    # as a move rather than assumed to be the cleaner's doing.
+    set gameSans {}
+    foreach m $moves {
+        set san ""
+        catch { set san [::facts::moveSan $m] }
+        if {$san ne ""} { lappend gameSans $san }
+    }
     foreach m $moves {
         set san ""
         catch { set san [::facts::moveSan $m] }
@@ -1937,6 +1914,10 @@ proc ::reviewcoach::keepFactsSan {text moves} {
         if {![regexp {^(b(x[a-h][1-8]))} $san -> all rest]} continue
         set wrong "B$rest"
         if {[string first $wrong $text] < 0} continue
+        # The game may have the move the capital names. Then the answer is not a
+        # miscased pawn capture but possibly a real bishop capture on that
+        # square, and there is nothing to put back.
+        if {[lsearch -exact $gameSans $wrong] >= 0} continue
         regsub -all "(^|\[^A-Za-z0-9\])${wrong}(\[^A-Za-z0-9\]|\$)" $text "\\1$all\\2" text
     }
     return $text

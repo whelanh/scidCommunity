@@ -1604,41 +1604,14 @@ check "a gain the better move shares is not offered as its reason" \
 check "and the fact says the move played does the same" \
     [string match {*but the move played does the same*} $sharedLine] $sharedLine
 
-# The shared-attack clause is about the piece that was punished, not the square.
-# White's Rxd4 puts a rook on d4 and the better Nxd4 puts a knight there; the e5
-# pawn can take on d4 either way, but a knight left there is not the rook the
-# punishment attacks, so the cost is the punished rook's own.
-set sameSq [walkedGame {6k1/p6p/5p2/4p3/3n4/5N2/7P/3R2K1 w - - 0 1} {
-    {white d1d4 blunder 20 -200}
-    {black a7a6 best -200 -200}
-}]
-set turnSq [lindex $sameSq 0]
-dict set turnSq best_uci f3d4
-dict set turnSq best_san Nd4
-set sqFacts [::reviewcoach::punishmentFacts $turnSq $sameSq]
-check "the punishment attacks the rook that was played onto d4" \
-    [expr {[lsearch -exact $sqFacts {the punishment attacks the rook on d4}] >= 0}] $sqFacts
-check "and a knight the better move would leave there is not that cost" \
-    [expr {[string first "would have left it there too" [join $sqFacts "\n"]] < 0}] $sqFacts
-
-# The same piece, and not merely one of the same name. After ...Rd2 the rook on
-# d4 is BLACK's, so the e5-pawn "capturing" it passes a test that only asks
-# whether our own king is left in check - and the facts said the alternative had
-# left White's rook under the same attack.
-set colourGame [walkedGame {6k1/p7/5p2/4p3/3r4/8/7P/3R2K1 w - - 0 1} {
-    {white d1d4 blunder 20 -200}
-    {black a7a6 best -200 -200}
-}]
-set colourTurn [lindex $colourGame 0]
-dict set colourTurn best_uci d1d2
-dict set colourTurn best_san Rd2
-set colourFacts [::reviewcoach::punishmentFacts $colourTurn $colourGame]
-check "a target of the other colour is not the punished piece" \
-    [expr {[string first "would have left it there too" [join $colourFacts "\n"]] < 0}] $colourFacts
-check "and the attack on the played rook is still named" \
-    [expr {[lsearch -exact $colourFacts {the punishment attacks the rook on d4}] >= 0}] $colourFacts
-# Two rooks are two pieces: a4d4 and d1d4 both leave a rook on d4, and only the
-# origin says which one the punishment is aimed at.
+# The punishment fact names the piece standing on the punished square and says
+# nothing about what the engine's move would have left there: a square is not a
+# piece. Two rooks are two pieces - White's a4d4 puts one rook on d4 and the
+# engine's d1d4 leaves a different rook of the same type there, with the same
+# attack on it - so only the piece the punishment actually attacks is reported.
+# This is the position the removed shared-form clause was written for, and the
+# fact must not gain the shared form here: the shared cost, when there is one,
+# is phaseMoveLine's to state.
 set originGame [walkedGame {7k/1p6/8/5n2/R7/8/8/3R3K w - - 0 1} {
     {white a4d4 blunder 20 -200}
     {black b7b6 best -200 -200}
@@ -1647,8 +1620,9 @@ set originTurn [lindex $originGame 0]
 dict set originTurn best_uci d1d4
 dict set originTurn best_san Rd4
 set originFacts [::reviewcoach::punishmentFacts $originTurn $originGame]
-check "a different rook on the same square is not the same cost" \
-    [expr {[string first "would have left it there too" [join $originFacts "\n"]] < 0}] $originFacts
+check "a different rook the better move leaves on d4 is not the same cost" \
+    [expr {[lsearch -exact $originFacts {the punishment attacks the rook on d4}] >= 0 \
+        && [string first "left it there" [join $originFacts "\n"]] < 0}] $originFacts
 
 # What the move cost, as facts. The block was missing the consequence - the note
 # described the move and left the verdict to say what it was for - and it gave
@@ -1868,6 +1842,8 @@ checkEq "so is the move prompt" [::reviewcoach::movePrompt $m $doc] $mp
 puts "\nthe cleaner cannot turn a pawn capture into a piece capture"
 
 set pawnCapture [dict create ply 17 side white played b5c6 classification mistake san bxc6]
+# A game with only the pawn capture on c6: the capital the cleaner wrote is that
+# pawn capture, and FACTS' spelling goes back.
 checkEq "a b-file pawn capture keeps its file letter" \
     [::reviewcoach::keepFactsSan "The reply is 9.Bxc6, and it wins a pawn." [list $pawnCapture]] \
     "The reply is 9.bxc6, and it wins a pawn."
@@ -1879,7 +1855,7 @@ checkEq "an a-file pawn capture is left alone" \
     "so 9.axb6 is called for."
 # A bishop capture of the same square: FACTS writes it with a capital, so there
 # is nothing to restore and nothing to change.
-set bishopCapture [dict create ply 17 side white played b5c6 classification mistake san Bxc6]
+set bishopCapture [dict create ply 21 side black played d7c6 classification mistake san Bxc6]
 checkEq "a real bishop capture is left alone" \
     [::reviewcoach::keepFactsSan "so 9.Bxc6 is called for." [list $bishopCapture]] \
     "so 9.Bxc6 is called for."
@@ -1891,6 +1867,12 @@ checkEq "text with no such annotation is unchanged" \
 checkEq "the FACTS token a reply copied is not touched" \
     [::reviewcoach::keepFactsSan "9.bxc6 keeps the pawn." [list $pawnCapture]] \
     "9.bxc6 keeps the pawn."
+# The game, not the token, is the evidence. A game that itself contains a bishop
+# capture on c6 may be naming that move, so the capital is left as the model
+# wrote it - here it is a real bishop capture the pawn capture must not overwrite.
+checkEq "a game that also names a bishop capture on the square leaves the capital alone" \
+    [::reviewcoach::keepFactsSan "so 9.Bxc6 is called for." [list $pawnCapture $bishopCapture]] \
+    "so 9.Bxc6 is called for."
 
 # ── the prose layer: where the text lands and what replaces it ────────────────
 #

@@ -982,16 +982,17 @@ names both targets.
 Black to castle` reads as a cost while the engine's own move allows it just the
 same. So a gain the engine's move also achieves is never offered as its reason:
 `phaseMoveLine` writes `Better was Nd2 (it lets Black castle next move, but the
-move played does the same)`, `forMove` reports a shared gain under `the better
-move would also achieve:`, and `punishmentFacts` adds `and the better move would
-have left it there too` when the alternative's own resulting position has **the
-same piece** — not merely one of the same colour (a black rook standing on d4
-after `...Rd2` is not the white rook the punishment attacks) and not merely one
-of the same name (two rooks are two pieces, so both the colour and the origin
-square have to match; a knight left where a
-punished rook stood is a different cost) attacked as well. Castling is the cheap case because the rights
-are in the FEN; the rule is general because any feature that is a state of the
-position rather than a consequence of the move behaves the same way.
+move played does the same)` and `forMove` reports a shared gain under `the better
+move would also achieve:`. Castling is the cheap case because the rights are in
+the FEN; the rule is general because any feature that is a state of the position
+rather than a consequence of the move behaves the same way. The punished square
+is not one of those features, and `punishmentFacts` does not try to make it one:
+it names the piece standing there and the attack on it (`the punishment attacks
+the rook on d4`) and says nothing about what the engine's move would have left
+there. A square is not a piece — the alternative may leave a knight where the
+punished rook stood, or the same colour's other rook on the same square — so
+only the piece the punishment actually attacks is reported, and whether a cost is
+shared stays a question about the two moves, answered by `phaseMoveLine`.
 
 **A bad move's block states what it cost.** `costFacts` closes the verdict with
 three facts — `balance before: White clearly better`, `balance after: Black
@@ -1075,8 +1076,11 @@ because half a sentence reads as a defect in the review. Its SAN case correction
 is undone for the notation FACTS wrote: the cleaner upper-cases a lower-case piece
 letter, and a b-file pawn capture is spelled exactly like a lower-case bishop
 capture, so `9.bxc6` copied from FACTS was saved as `9.Bxc6` — a different move
-from the one on the scoresheet. FACTS knows what it wrote, so its pawn captures
-are put back before the answer is stored.
+from the one on the scoresheet. FACTS knows what it wrote, so a pawn capture is
+put back where the game holds no move written the same way; a game that also has
+a bishop capture on that square (`Bxc6`) leaves the answer exactly as the model
+wrote it, because the capital may be naming that real move. The move number and
+dots around the token are never touched.
 
 **A budget is spent on the model's thinking too.** Each item carries a `max`
 that is the request's `max_tokens` — 2400 for the summary's three labelled
