@@ -33,11 +33,21 @@ move.
 | Label | Win-percentage band | Centipawn band |
 | --- | --- | --- |
 | best | the move the engine chose — short-circuits both bands | |
-| excellent | drop < 2 | loss < 25 |
-| good | drop < 5 | loss < 50 |
-| inaccuracy | drop < 10 | loss < 200 |
-| mistake | drop < 20 | loss < 300 |
+| excellent | drop < 2 | loss < 25 × s |
+| good | drop < 5 | loss < 50 × s |
+| inaccuracy | drop < 10 | loss < 200 × s |
+| mistake | drop < 20 | loss < 300 × s |
 | blunder | anything larger | anything larger |
+
+The centipawn band is read at a spacing `s` that widens with the position. `s` is
+exactly 1.0 up to ±1.50, then rises linearly to 3.0 at the 20.00 ceiling and stays
+there. The reason is measured rather than aesthetic: asked the same position twice
+from different hash states, the engine answers within 18 centipawns at even (p90)
+and 85 around +5 to +10 — a 4.7× spread — so a threshold fixed in centipawns is a
+threshold in noise units that silently tightens as the game gets decided. Widening
+the band there is what stops a 30-centipawn shrug in a won position being scored as
+a decision. It is deliberately set below the measured 4.7× (3.0 at the ceiling), and
+every position that is not yet won reads exactly the ladder it read before.
 
 Both bands are loss functions and neither is ever negative, so a move that
 improves the position cannot be demoted by the pair. Neither reads a pair whose
@@ -45,13 +55,16 @@ halves are not the same kind of number — a distance to mate, or an engine's
 proved-win score — because subtracting those is a unit error; see *Scores past the
 ceiling*. A level position is decided
 by the win-percentage band exactly as before, because that band is the stricter
-one there; the centipawn band is the stricter one where a half pawn in a won
-position is a half pawn (a 60 centipawn loss used to ride in as `good` on a
-0.3-point drop), and there it is the one that is right.
+one there; the centipawn band is the stricter one where the curve has flattened
+(a 60 centipawn loss is `good` at +5.00 and `inaccuracy` at level), and the
+widening above +1.50 keeps it from inventing decisions inside the engine's own
+spread.
 
 ```
 ::movelabels::label   -489 -588   -> inaccuracy   (99cp lost, the curve moves 3.89)
-::movelabels::label    500  440   -> inaccuracy   (60cp lost, the curve moves 2.83)
+::movelabels::label    735  681   -> good         (54cp lost at +7.35, inside the band's spacing there)
+::movelabels::label    500  440   -> good         (60cp lost, s = 1.38, so the good band ends at 69)
+::movelabels::label      0  -50   -> inaccuracy   (s = 1.0: not yet won, so the settled ladder)
 ::movelabels::label      0  -49   -> good         (both bands agree)
 ```
 
@@ -270,7 +283,9 @@ table pins every boundary of both bands from both sides together with the drop i
 computes (1.93 points still excellent, 2.02 not; 4.50 with a 49cp loss good and
 the same drop past half a pawn an inaccuracy; 9.99 inaccuracy, 10.08 mistake;
 19.99 mistake, 20.76 blunder), a property check asserts that a bigger loss never
-earns a better label, and the mate transitions are covered separately. A
+earns a better label, `cpScale` is pinned at 1.0 through +1.50, at 3.0 from the
+ceiling out, symmetric and monotone between, and the mate transitions are covered
+separately. A
 regression grid walks every centipawn of a level position and of +1.50 and
 compares the answers with the ladder as it stood before the two bands, so the one
 window the change deliberately moves — a loss between half a pawn and a pawn that

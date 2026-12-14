@@ -251,10 +251,19 @@ proc ::movelabels::label {before after {isBest 0}} {
     if {$isBest} { return best }
     set loss [cpLoss $before $after]
     set drop [winDrop $before $after]
-    if {$loss < 25} { set byCp excellent } \
-    elseif {$loss < 50} { set byCp good } \
-    elseif {$loss < 200} { set byCp inaccuracy } \
-    elseif {$loss < 300} { set byCp mistake } \
+    # The centipawn band scales with the score, because the engine's own
+    # reproducibility does: between two hash states the same position answers
+    # within ~18 cp at even and ~85 cp at +5 to +10 (the study's two arms,
+    # 11 665 positions), so a fixed 50 cp floor calls noise an error in exactly
+    # the positions where nothing is at stake. ::movelabels::cpScale is 1.0 at
+    # level and 3.0 at the ceiling - deliberately under the measured 4.7x, and
+    # the whole band scales, so the shape of the ladder is unchanged while its
+    # resolution follows the noise.
+    set s [cpScale $before]
+    if {$loss < 25 * $s} { set byCp excellent } \
+    elseif {$loss < 50 * $s} { set byCp good } \
+    elseif {$loss < 200 * $s} { set byCp inaccuracy } \
+    elseif {$loss < 300 * $s} { set byCp mistake } \
     else { set byCp blunder }
     if {$drop < 2} { set byWin excellent } \
     elseif {$drop < 5} { set byWin good } \
@@ -263,6 +272,25 @@ proc ::movelabels::label {before after {isBest 0}} {
     else { set byWin blunder }
     if {[severity $byCp] >= [severity $byWin]} { return $byCp }
     return $byWin
+}
+
+# The factor the centipawn band is read at, as a function of the score before the
+# move: 1.0 at level, 3.0 at DECISIVE_CP and beyond. It exists because the engine's
+# own noise grows with the score - the same position answers within ~18 cp at even
+# and ~85 cp around +5 to +10 in the study's two hash-state arms - so a threshold
+# fixed in centipawns is a threshold in noise units that gets stricter as the
+# position gets decided. A mate encoding answers the ceiling factor; the mate
+# transitions are handled before the band is read.
+proc ::movelabels::cpScale {before} {
+    variable DECISIVE_CP
+    # Exactly 1.0 wherever the position is not yet won, so no label inside
+    # +/-WINNING_CP can move: the fixed ladder is settled there, and a move that
+    # decides a game still in the balance is the case it was validated on. Above
+    # it the factor rises linearly to 3.0 at the ceiling.
+    variable WINNING_CP
+    set a [expr {abs($before)}]
+    if {$a <= $WINNING_CP} { return 1.0 }
+    return [expr {1.0 + 2.0 * (min($a, $DECISIVE_CP) - $WINNING_CP) / ($DECISIVE_CP - $WINNING_CP)}]
 }
 
 # How bad a label is, so "at least a mistake" has a meaning: the six ladder words

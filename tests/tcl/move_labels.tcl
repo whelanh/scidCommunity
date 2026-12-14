@@ -54,8 +54,8 @@ set table {
     {0    -230  mistake   19.99}
     {0    -240  blunder   20.76}
     {900  880   excellent  0.26}
-    {900  850   inaccuracy 0.68}
-    {-900 -950   inaccuracy 0.57}
+    {900  850   good       0.68}
+    {-900 -950   good       0.57}
 }
 foreach row $table {
     lassign $row b a want wantDrop
@@ -65,14 +65,18 @@ foreach row $table {
         [expr {abs($drop - $wantDrop) < 0.02}] "got [format %.2f $drop]"
 }
 
-# The two labels that also read the centipawn loss: a small win-percentage drop
-# with a big loss is neither "excellent" nor "good". 900 -> 850 gives up half a
-# pawn but the position was already won, so the curve barely moves - the loss
-# decides, and half a pawn is a half a pawn in any position.
-check "a won position keeps a 50cp loss out of good" \
-    [expr {[::movelabels::label 900 850] eq "inaccuracy"}]
+# A won position reads the centipawn band at a wider spacing (cpScale), because
+# the engine's own answer moves by ~85 cp at +5 to +10 between two hash states,
+# against ~18 cp at even (the study's two arms, 11 665 positions). Half a pawn in
+# a won position is inside that spread; twenty centipawns is not even the band.
+# At level the same losses keep the settled answers, which is the contrast the
+# next block pins.
+check "a won position reads half a pawn as good, not inaccuracy" \
+    [expr {[::movelabels::label 900 850] eq "good"}]
 check "the same drop with a 20cp loss is excellent" \
     [expr {[::movelabels::label 900 880] eq "excellent"}]
+check "and a level position keeps half a pawn at inaccuracy" \
+    [expr {[::movelabels::label 0 -50] eq "inaccuracy"}]
 
 # The boundaries themselves, in both directions, at a level position - where the
 # two bands meet, a 4.50 point drop being a 49 centipawn loss.
@@ -102,14 +106,17 @@ check "11...c5 stays a blunder" \
     [expr {[::movelabels::cpLoss 127 -144] == 271 \
         && [::movelabels::label 127 -144] eq "blunder"}]
 
-# (b) And a won position does not launder it either: the same three losses, with
-# the curve almost flat, at +5.00 and at +9.00.
+# (b) The same three losses at +5.00 and at +9.00, where the curve is nearly
+# flat. The centipawn band there is read at 1.38x and 1.81x (cpScale), so a 30cp
+# loss is inside the band's own excellent spacing rather than a label about a
+# position that is already decided - and the 99cp loss is still an inaccuracy,
+# which is the point the ladder keeps: the band widens, it does not close.
 foreach {base after want} {
-    500  470  good
-    500  440  inaccuracy
+    500  470  excellent
+    500  440  good
     500  401  inaccuracy
-    900  870  good
-    900  840  inaccuracy
+    900  870  excellent
+    900  840  good
     900  801  inaccuracy
 } {
     checkEq "at $base, $after is $want" [::movelabels::label $base $after] $want
@@ -194,6 +201,21 @@ foreach row $boundaries {
     }
     checkEq "$b -> $a unchanged from the old ladder" $old $want
 }
+
+# The scale itself: 1.0 through the winning window and exactly that through zero,
+# rising to 3.0 at the ceiling and flat beyond it (a mate encoding included), and
+# monotone in between - a band read at a narrower spacing as the position gets
+# decided would be worse than a fixed one.
+foreach {cp want} {0 1.0 150 1.0 -150 1.0 2000 3.0 5000 3.0 98700 3.0} {
+    check "cpScale $cp is $want" \
+        [expr {abs([::movelabels::cpScale $cp] - $want) < 0.0001}] "[::movelabels::cpScale $cp]"
+}
+check "cpScale rises between +1.50 and the ceiling" \
+    [expr {[::movelabels::cpScale 500] > [::movelabels::cpScale 300] \
+        && [::movelabels::cpScale 900] > [::movelabels::cpScale 500]}]
+checkEq "and it is symmetric" \
+    [list [::movelabels::cpScale -900] [::movelabels::cpScale 900]] \
+    [list [::movelabels::cpScale 900] [::movelabels::cpScale 900]]
 
 # A mate is worth 100%, so losing one is the biggest drop there is; keeping the
 # same mate is no loss at all.
