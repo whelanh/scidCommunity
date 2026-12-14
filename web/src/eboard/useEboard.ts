@@ -711,13 +711,28 @@ export function useEboard({
 
   // Auto-reconnect Chessnut Evo across page reloads (e.g. Ctrl+R) when it was
   // actively connected before the reload and not manually disconnected.
+  // Deferring via setTimeout(0) lets React StrictMode's dev mount -> cleanup ->
+  // remount cycle cancel the first pass cleanly without burning the one-shot guard.
   const didAutoReconnectRef = useRef(false);
   useEffect(() => {
     if (didAutoReconnectRef.current) return;
-    didAutoReconnectRef.current = true;
-    if (wsSupported && wasEvoSessionActive() && prefsRef.current.evoWsUrl) {
-      void connect("ws", prefsRef.current.evoWsUrl);
+    if (!wsSupported || !wasEvoSessionActive() || !prefsRef.current.evoWsUrl) {
+      didAutoReconnectRef.current = true;
+      return;
     }
+    const timer = window.setTimeout(() => {
+      didAutoReconnectRef.current = true;
+      if (
+        !activeAdapterRef.current &&
+        wasEvoSessionActive() &&
+        prefsRef.current.evoWsUrl
+      ) {
+        void connect("ws", prefsRef.current.evoWsUrl);
+      }
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [connect, wsSupported]);
 
   // Invalidate attempt immediately and cleanly disconnect on unmount
