@@ -221,6 +221,35 @@ proc ::reviewcoach::losingSide {moves result} {
     return [evalSide $moves]
 }
 
+# The ply of the loser's last decisive lead that he gave back, or "" when he
+# never held one that he lost: the lead itself is the last `lead` event in the
+# turn list that belongs to the loser and is not the seal - a lead that held to
+# the end decided the game and nothing is given back. Read from the turn list, so
+# this bound and the turns fact are one derivation.
+#
+# An error made at or before that ply is an error the loser recovered from: after
+# it he was still winning, so it cannot be the move the game turned on. Both
+# readers of the turn apply it - `turningMove` to where its scan starts, and the
+# summary's fallback to which errors it may reach back to - so the two cannot
+# disagree about a move the scan correctly excluded.
+#
+# "" is not "the first ply": it means the loser gave no lead back, and a bound of
+# none. A game with no loser (a level final eval) has no side whose lead could be
+# given back, so there is nothing to bound by.
+proc ::reviewcoach::gaveBackPly {moves loser} {
+    if {$loser eq ""} { return "" }
+    set evs [turnEvents $moves]
+    set last [expr {[llength $evs] - 1}]
+    for {set e $last} {$e >= 0} {incr e -1} {
+        lassign [lindex $evs $e] eply ekind ewho
+        if {$ekind ne "lead"} continue
+        if {$e == $last} continue
+        if {[string tolower $ewho] ne $loser} continue
+        return $eply
+    }
+    return ""
+}
+
 # The move the game turned on.
 #
 # Two facts have to agree: the move has to be one of the loser's errors, and it
@@ -318,17 +347,11 @@ proc ::reviewcoach::turningMove {moves {result ""}} {
     # fact are one derivation; a lead that held to the end is the seal, not a
     # lead given back, and does not bound anything.
     set bound 0
-    set evs [turnEvents $moves]
-    set last [expr {[llength $evs] - 1}]
-    for {set e $last} {$e >= 0} {incr e -1} {
-        lassign [lindex $evs $e] eply ekind ewho
-        if {$ekind ne "lead"} continue
-        if {$e == $last} continue
-        if {[string tolower $ewho] ne $loser} continue
+    set back [gaveBackPly $moves $loser]
+    if {$back ne ""} {
         for {set j 0} {$j < $n} {incr j} {
-            if {[lindex $seq $j 0] == $eply} { set bound $j ; break }
+            if {[lindex $seq $j 0] == $back} { set bound $j ; break }
         }
-        break
     }
     if {$bound > $from} { set from $bound }
     set first ""
@@ -838,6 +861,16 @@ proc ::reviewcoach::summaryFacts {moves game} {
         # decided it, and the turns fact above says where the seal is. A game
         # that never sealed has no seal and uses the whole game.
         set sealed [sealPly $moves]
+        # Only the losing side's errors can be named: a fact that marks the
+        # winner's own error as the turn contradicts the game. `losingSide`
+        # answers "" for a draw, where the move that lost the win may belong to
+        # either side, so both sides stay.
+        set loser [losingSide $moves $res]
+        # ...and none from before a decisive lead the loser held and gave back:
+        # he was still winning after that error, so it is not the move the game
+        # turned on. The scan that found nothing is bounded by the same ply, so
+        # reaching back past it would restore an error the scan excluded.
+        set gaveBack [gaveBackPly $moves $loser]
         set inside {}
         foreach m $bad {
             # Only a move the engine scored can be costed: with no eval there is
@@ -845,19 +878,9 @@ proc ::reviewcoach::summaryFacts {moves game} {
             # review could not score names no move at all.
             if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
             if {$sealed ne "" && [dict get $m ply] > $sealed} continue
+            if {$gaveBack ne "" && [dict get $m ply] <= $gaveBack} continue
+            if {$loser ne "" && [dict get $m side] ne $loser} continue
             lappend inside $m
-        }
-        # Only the losing side's errors can be named: a fact that marks the
-        # winner's own error as the turn contradicts the game. `losingSide`
-        # answers "" for a draw, where the move that lost the win may belong to
-        # either side, so both sides stay.
-        set loser [losingSide $moves $res]
-        if {$loser ne ""} {
-            set only {}
-            foreach m $inside {
-                if {[dict get $m side] eq $loser} { lappend only $m }
-            }
-            set inside $only
         }
         foreach m [_bySignificance $inside 1] { set turn $m }
     }
