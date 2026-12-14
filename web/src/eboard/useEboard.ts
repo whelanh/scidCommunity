@@ -619,8 +619,19 @@ export function useEboard({
   const connect = useCallback(
     async (transport: EboardTransport, wsUrl?: string) => {
       const myAttempt = ++attemptIdRef.current;
+      const targetWsUrl =
+        transport === "ws"
+          ? wsUrl !== undefined
+            ? wsUrl.trim()
+            : prefsRef.current.evoWsUrl
+          : "";
       if (transport !== "ws") {
         setEvoSessionUrl(null);
+      } else {
+        const prevSessionUrl = getEvoSessionUrl();
+        if (prevSessionUrl && prevSessionUrl !== targetWsUrl) {
+          setEvoSessionUrl(null);
+        }
       }
       setDisconnectAlert(null);
       setReconnectEvoUrl(null);
@@ -635,13 +646,11 @@ export function useEboard({
       } else if (transport === "ble") {
         adapter = bleAdapterRef.current!;
       } else {
-        const targetUrl =
-          wsUrl !== undefined ? wsUrl.trim() : prefsRef.current.evoWsUrl;
-        if (targetUrl && targetUrl !== prefsRef.current.evoWsUrl) {
-          setPrefs((prev) => ({ ...prev, evoWsUrl: targetUrl }));
+        if (targetWsUrl && targetWsUrl !== prefsRef.current.evoWsUrl) {
+          setPrefs((prev) => ({ ...prev, evoWsUrl: targetWsUrl }));
         }
-        evoTargetUrl = targetUrl || null;
-        evoAdapterRef.current!.setUrl(targetUrl);
+        evoTargetUrl = targetWsUrl || null;
+        evoAdapterRef.current!.setUrl(targetWsUrl);
         adapter = evoAdapterRef.current!;
       }
       adapter.setFlipped(effectiveFlippedRef.current);
