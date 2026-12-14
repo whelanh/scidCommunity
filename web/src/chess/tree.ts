@@ -224,6 +224,7 @@ const NAG_GLYPHS: Record<number, string> = {
   19: "-+",
   20: "+--",
   21: "--+",
+  201: "D", // Scid diagram marker
 };
 
 export const QUICK_MOVE_NAGS = ["!", "?", "!!", "??", "!?", "?!"] as const;
