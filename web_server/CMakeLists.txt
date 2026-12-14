@@ -132,7 +132,12 @@ target_link_libraries(scid_web_lib PUBLIC
   nlohmann_json::nlohmann_json
   Threads::Threads
 )
-target_compile_definitions(scid_web_lib PUBLIC SCID_WEB_VERSION="0.1.0")
+if(DEFINED CPACK_PACKAGE_VERSION AND NOT "${CPACK_PACKAGE_VERSION}" STREQUAL "")
+  set(_SCID_WEB_VER "${CPACK_PACKAGE_VERSION}")
+else()
+  set(_SCID_WEB_VER "0.1.0")
+endif()
+target_compile_definitions(scid_web_lib PUBLIC SCID_WEB_VERSION="${_SCID_WEB_VER}")
 
 if(MSVC)
   # The manifest makes the process code page UTF-8 (see the file).

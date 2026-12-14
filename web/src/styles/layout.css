@@ -1855,3 +1855,296 @@ kbd {
   background: var(--bg-elevated);
   color: var(--text-primary);
 }
+
+/* Version footer in shortcuts/about popover */
+.shortcuts-version {
+  margin-block-start: 10px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: end;
+}
+
+/* Active highlight for layout preset button */
+.layout-preset-btn.active {
+  border-color: var(--accent);
+  background: var(--bg-active);
+}
+
+/* Compact / Mobile / Chessnut Evo single-pane layout */
+.app-shell.compact-mode {
+  grid-template-rows: 42px minmax(0, 1fr) 46px;
+  grid-template-areas:
+    "topbar"
+    "workspace"
+    "tabbar";
+  gap: 4px;
+  padding: 4px;
+}
+
+.topbar.topbar-compact {
+  gap: 5px;
+  padding-inline: 6px;
+}
+
+.topbar.topbar-compact .db-switcher {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.topbar.topbar-compact .db-select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: none;
+  padding: 4px 6px;
+  font-size: 12.5px;
+}
+
+.topbar.topbar-compact .topbar-actions {
+  gap: 4px;
+}
+
+.topbar.topbar-compact .btn {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.compact-workspace {
+  grid-area: workspace;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.compact-tabpanel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.compact-tabpanel[hidden] {
+  display: none;
+}
+
+.compact-tabpanel > .pane {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+/* Hide pane drag handles in single-pane mode */
+.app-shell.compact-mode .pane-drag-handle {
+  display: none;
+}
+
+/* Keep BoardPane transport controls tidy on narrow screens */
+.app-shell.compact-mode .board-pane-body {
+  padding: 4px 6px 6px;
+  gap: 4px;
+}
+
+.app-shell.compact-mode .transport-bar {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.app-shell.compact-mode .transport-group {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.app-shell.compact-mode .transport-bar .btn {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+.app-shell.compact-mode .turn-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+}
+
+/* Allow secondary pane headers (Games, Tree, Engine, Moves) to wrap cleanly on narrow screens */
+.app-shell.compact-mode .pane-header {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  block-size: auto;
+  min-block-size: 34px;
+  padding-block: 4px;
+}
+
+.app-shell.compact-mode .gamelist-controls,
+.app-shell.compact-mode .engine-controls {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+/* Compact 1-line move strip outside the board (for single-pane / Evo ChessVision) */
+.board-move-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  font-size: 12px;
+}
+
+.board-move-prev {
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-move-next {
+  border: 1px solid var(--accent);
+  background: var(--bg-active);
+  color: var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.board-move-next:hover {
+  filter: brightness(1.08);
+}
+
+.board-move-end {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.board-engine-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  font-size: 12px;
+  min-inline-size: 0;
+}
+
+.board-engine-strip .btn {
+  padding: 2px 8px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.board-engine-score {
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.board-engine-depth {
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.board-engine-pv {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: start;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.board-engine-pv:hover {
+  background: var(--bg-hover);
+}
+
+.board-engine-idle {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-comment-strip {
+  padding: 4px 8px;
+  border-inline-start: 2px solid var(--accent);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Bottom tab bar */
+.mobile-tabbar {
+  grid-area: tabbar;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.mobile-tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  min-block-size: 36px;
+  padding: 4px 2px;
+  white-space: nowrap;
+}
+
+.mobile-tab-btn.active {
+  background: var(--bg-active);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mobile-tab-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.compact-menu-popover {
+  inline-size: min(300px, 92vw);
+}
+
+.compact-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-start: 6px;
+}
+
+.compact-menu-actions .btn {
+  justify-content: flex-start;
+  padding: 8px 10px;
+}
