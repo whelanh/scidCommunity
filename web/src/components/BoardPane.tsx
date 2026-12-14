@@ -119,6 +119,9 @@ export function BoardPane({
 
   const posInfo = useMemo(() => legalDestsForFen(fen), [fen]);
 
+  const hintRevealed = Boolean(quizHint?.revealed);
+  const hintUci = quizHint?.uci;
+
   const shapes = useMemo<DrawShape[]>(() => {
     const list: DrawShape[] = [];
     if (showArrows) {
@@ -131,14 +134,14 @@ export function BoardPane({
         if (keys) list.push({ orig: keys[0], dest: keys[1], brush: "green" });
       }
     }
-    if (quizHint?.revealed && quizHint.uci) {
-      const hintKeys = moveHintSquares(quizHint.uci, fen);
+    if (hintRevealed && hintUci) {
+      const hintKeys = moveHintSquares(hintUci, fen);
       if (hintKeys.length === 2) {
         list.push({ orig: hintKeys[0], dest: hintKeys[1], brush: "yellow" });
       }
     }
     return list;
-  }, [showArrows, bestMoveUci, topTreeMoveUci, quizHint, fen]);
+  }, [showArrows, bestMoveUci, topTreeMoveUci, hintRevealed, hintUci, fen]);
 
   useEffect(() => {
     if (!boardRef.current) return;
@@ -205,11 +208,12 @@ export function BoardPane({
         color: posInfo.turnColor,
         dests: posInfo.dests,
       },
-      drawable: {
-        autoShapes: shapes,
-      },
     });
-  }, [fen, orientation, lastMoveUci, posInfo, shapes]);
+  }, [fen, orientation, lastMoveUci, posInfo]);
+
+  useEffect(() => {
+    cgRef.current?.setAutoShapes(shapes);
+  }, [shapes]);
 
   const cancelPromo = () => {
     setPendingPromo(null);

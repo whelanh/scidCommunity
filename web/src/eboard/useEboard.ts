@@ -231,6 +231,10 @@ export function useEboard({
     const nextUci = nextMainlineUciRef.current;
     if (!nextUci) return;
     if (quizHintRevealedRef.current) return;
+    if (kingLiftTimerRef.current !== null) {
+      window.clearTimeout(kingLiftTimerRef.current);
+      kingLiftTimerRef.current = null;
+    }
     quizHintRevealedRef.current = true;
     setQuizHintRevealed(true);
     if (prefsRef.current.soundEnabled) {
