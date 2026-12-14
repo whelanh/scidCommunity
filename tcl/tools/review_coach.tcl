@@ -238,7 +238,9 @@ proc ::reviewcoach::losingSide {moves result} {
 # 37.Ke4, the move that walked into mate. So the order is: the first error that
 # clears the significance bar, else the first error at all, and only when the
 # loser made none, the move that crossed the 10% line - and that one only when
-# it cost something (a crossing of a fraction of a point names nothing).
+# it cost something (a swing of less than ten win-percentage points names
+# nothing; `_winSwing` is in win-percentage points, and ten is the bar
+# `docs/review-ui.md` documents).
 #
 # The window stops at the seal - the decisive lead (|cp| >= 800) that held to
 # the end - because from there the game was decided, so an error after it
@@ -1894,16 +1896,19 @@ proc ::reviewcoach::place {p moves prompts results} {
 # rewriting the answer there misstates a real bishop capture. So a pawn capture
 # is put back only where no move of the game is written the same way, and a game
 # carrying both notations leaves the text as the model wrote it rather than
-# guessing. The annotation's anchor (`9.`, `9...`) is never touched - only the
-# SAN token after it is put back.
+# guessing. The comparison ignores a trailing `+`, `#`, `!` or `?`: FACTS writes
+# a bishop capture with check as `Bxc6+` and with mate as `Bxc6#`, and a bare
+# `Bxc6` looked up against those spellings found nothing, so a real bishop
+# capture with check was rewritten to the pawn capture. The annotation's anchor
+# (`9.`, `9...`) is never touched - only the SAN token after it is put back.
 proc ::reviewcoach::keepFactsSan {text moves} {
-    # Every SAN the game carries, so a capital in the answer can be recognised
-    # as a move rather than assumed to be the cleaner's doing.
+    # Every SAN the game carries, without its suffix, so a capital in the answer
+    # can be recognised as a move rather than assumed to be the cleaner's doing.
     set gameSans {}
     foreach m $moves {
         set san ""
         catch { set san [::facts::moveSan $m] }
-        if {$san ne ""} { lappend gameSans $san }
+        if {$san ne ""} { lappend gameSans [string trimright $san "+#!?"] }
     }
     foreach m $moves {
         set san ""

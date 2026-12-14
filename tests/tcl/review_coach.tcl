@@ -79,8 +79,12 @@ check "each fact stays on its own line" \
 
 puts "\nthe game facts"
 
-# The fixture's only error is White's, so the result has to be one Black won:
-# a game White won cannot have its turn line name White's own inaccuracy.
+# The fixture's only error is White's. The side the turn line names comes from
+# the evals (`losingSide`, via `evalSide`), not from the result: the last eval
+# here is level (|cp| < 100) and there is no seal, so no side is named and the
+# summary's fallback names the only error there is, White's, whatever the result
+# says. The result feeds the `result:` line alone, and 0-1 is here so that line
+# reads "result: Black won".
 set gfgame [dict create result 0-1 opening "Test Opening"]
 set gf [::reviewcoach::gameFacts $moves $gfgame]
 foreach want {{result: Black won} {opening: Test Opening} {the level this game's play showed:} {the game turned here} {weakest phase}} {
@@ -227,12 +231,13 @@ checkEq "and it is the loser's move" [dict get $turn side] black
 # The scan starts AFTER the last position the loser was still in the game, not
 # at it. A move that left the loser on 36% has not crossed the line; naming it
 # as the move the game turned on points the reader at an error from a position
-# the game was not yet lost from.
+# the game was not yet lost from. The records alternate sides by ply parity, the
+# way a real game does.
 puts "\nthe scan starts after the last competitive position"
 
 set crossed {}
 set prev 0
-foreach {ply side cls ev} {21 white best 0  22 white mistake -100  23 white blunder -900  24 white best -900} {
+foreach {ply side cls ev} {21 white best 0  22 black mistake -100  23 white blunder -900  24 black best -900} {
     lappend crossed [turningMove $ply $side $cls $prev $ev]
     set prev $ev
 }
@@ -256,11 +261,13 @@ checkEq "a recovery before the collapse does not name an obsolete error" \
     [dict get [::reviewcoach::turningMove $recovery] ply] 28
 
 # The same shape with the loser's lead in the middle: White-relative 0, +900,
-# -900, -900, -900, +900. Black errs at 22 (giving the lead away) and at 26
-# (giving it back). The balance marker sits at ply 21 and the win-chance marker
-# at ply 25, so the scan started at ply 22 and named the error that LOST Black
-# the game its own lead instead of the error that lost the game. The scan may
-# not start before the first position of that lead.
+# -900, -900, -900, +900. Black errs at 22 and White takes a decisive lead;
+# White errs at 23 and Black takes it back; Black errs at 26 and gives it away
+# again. So the error that lost the GAME is 22, and the error that lost Black
+# the lead it held at plies 23-25 is 26. The balance marker sits at ply
+# 21 and the win-chance marker at ply 25, so the scan starts at ply 22 - before
+# the first position of that lead - and names 26 rather than 22. The scan may
+# not start before the first position of the lead it is measuring against.
 puts "\nthe scan starts inside the lead that was given back"
 
 set gaveItBack {}
@@ -269,7 +276,8 @@ set prev 0
 foreach ev {0 900 -900 -900 -900 900} {
     incr ply
     set side [expr {$ply % 2 ? "white" : "black"}]
-    set cls [expr {$ply == 22 || $ply == 26 ? "blunder" : "best"}]
+    # 23 swings 1800 points for White, so it is no `best` move either.
+    set cls [expr {$ply == 22 || $ply == 23 || $ply == 26 ? "blunder" : "best"}]
     lappend gaveItBack [turningMove $ply $side $cls $prev $ev]
     set prev $ev
 }
@@ -813,11 +821,14 @@ check "the punished side's answer is its own fact" \
     [expr {$answerFact ne "" && [string first "forced" $answerFact] < 0}] $forcedFacts
 check "and the mistake forcing it is another" \
     [expr {[lsearch -exact $forcedFacts {that answer was forced by the earlier mistake}] >= 0}] $forcedFacts
-# The same block with an answer that lost 300 of its own: nothing was forced.
+# The same block with an answer that lost 300 of its own for the side that
+# played it: nothing was forced. (The `after` has to be worse for White than the
+# `before`; at -100 the eval would rise 300 for White, which is a gain, and the
+# check would pass on a move that lost nothing.)
 set unforcedGame [walkedGame $::startFen {
     {white e2e4 blunder 20 -400}
     {black e7e5 best -400 -400}
-    {white g1f3 blunder -400 -100}
+    {white g1f3 blunder -400 -700}
 }]
 set unforcedFacts [::reviewcoach::punishmentFacts [lindex $unforcedGame 0] $unforcedGame]
 check "an answer with a loss of its own is not called forced" \
@@ -1873,6 +1884,24 @@ checkEq "the FACTS token a reply copied is not touched" \
 checkEq "a game that also names a bishop capture on the square leaves the capital alone" \
     [::reviewcoach::keepFactsSan "so 9.Bxc6 is called for." [list $pawnCapture $bishopCapture]] \
     "so 9.Bxc6 is called for."
+# FACTS writes a bishop capture with check as `Bxc6+` and with mate as `Bxc6#`,
+# and the game's SANs keep the suffix. Looking the bare `Bxc6` up against those
+# spellings found nothing, so a real bishop capture with check was rewritten to
+# the pawn capture; the comparison now trims the suffix first.
+set bishopCheck [dict create ply 21 side black played d7c6 classification mistake san {Bxc6+}]
+checkEq "a bishop capture with check is left alone" \
+    [::reviewcoach::keepFactsSan "so 9.Bxc6+ is called for." [list $pawnCapture $bishopCheck]] \
+    "so 9.Bxc6+ is called for."
+set bishopMate [dict create ply 21 side black played d7c6 classification mistake san {Bxc6#}]
+checkEq "a bishop capture with mate is left alone" \
+    [::reviewcoach::keepFactsSan "so 9.Bxc6# is called for." [list $pawnCapture $bishopMate]] \
+    "so 9.Bxc6# is called for."
+# The other side of the same coin: a pawn capture with check is still a pawn
+# capture, and the suffix is not part of what is put back.
+set pawnCheck [dict create ply 17 side white played b5c6 classification mistake san {bxc6+}]
+checkEq "a b-file pawn capture with check keeps its file letter and its check" \
+    [::reviewcoach::keepFactsSan "so 9.Bxc6+ wins a pawn with check." [list $pawnCheck]] \
+    "so 9.bxc6+ wins a pawn with check."
 
 # ── the prose layer: where the text lands and what replaces it ────────────────
 #
