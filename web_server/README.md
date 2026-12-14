@@ -156,7 +156,8 @@ The web page, `scid.eco` and the bundled books are found next to the program, so
 
 - **Initial sync safety:** On connect, `scid-web` waits until the physical pieces match the on-screen position before accepting moves or takebacks, so an old position left on the board never enters bogus moves. Every out-of-sync square lights up and clears one-by-one as you place each piece.
 - **Playing & navigating:** Moving a piece on the board updates the game (or starts a variation when diverging from the mainline). Castling works king-first or rook-first, and taking back the last move physically steps the game back one ply.
-- **Board rotation:** If you are playing with Black nearest you on the physical board, check **Physical board rotated (Black nearest you)** inside the **Board** popover.
+- **Board orientation (`White` / `Black` / `Auto`):** Choose **Physical board bottom** inside the **Board** popover — fixed **White**, fixed **Black**, or **Auto** (follows the on-screen board orientation, which is handy for mixed White/Black Quiz positions).
+- **Sleep detection & auto-reconnect (Evo):** An idle heartbeat detects when a Chessnut Evo goes to sleep or drops Wi-Fi, alerts you with a one-click **Reconnect Evo** action, and automatically reconnects across browser reloads (`Ctrl+R`) while a session is active.
 - **LED color meanings (Chessnut Evo RGB):**
   - **Warm orange:** Out-of-sync / misplaced piece(s) to fix.
   - **Sky blue → emerald green:** Guided move (`from` square in sky blue, `to` square in emerald green).

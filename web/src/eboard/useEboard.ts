@@ -18,33 +18,67 @@ import type {
   EboardTransport,
 } from "./types";
 
+export type PhysicalOrientation = "white" | "black" | "auto";
+
 export interface EboardPrefs {
   ledsEnabled: boolean;
   guideNextMove: boolean;
-  flipped: boolean;
+  orientation: PhysicalOrientation;
   soundEnabled: boolean;
   evoWsUrl: string;
 }
 
 const PREFS_STORAGE_KEY = "scid-web-eboard-prefs-v1";
+const EVO_SESSION_ACTIVE_KEY = "scid-web-evo-was-connected";
+
+function setEvoSessionActive(active: boolean): void {
+  try {
+    if (active) {
+      sessionStorage.setItem(EVO_SESSION_ACTIVE_KEY, "1");
+    } else {
+      sessionStorage.removeItem(EVO_SESSION_ACTIVE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function wasEvoSessionActive(): boolean {
+  try {
+    return sessionStorage.getItem(EVO_SESSION_ACTIVE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 const DEFAULT_PREFS: EboardPrefs = {
   ledsEnabled: true,
   guideNextMove: false,
-  flipped: false,
+  orientation: "white",
   soundEnabled: true,
   evoWsUrl: "",
 };
+
+function parseOrientation(
+  val: unknown,
+  legacyFlipped: unknown
+): PhysicalOrientation {
+  if (val === "white" || val === "black" || val === "auto") return val;
+  if (legacyFlipped === true) return "black";
+  return DEFAULT_PREFS.orientation;
+}
 
 function loadPrefs(): EboardPrefs {
   try {
     const raw = localStorage.getItem(PREFS_STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw) as Partial<EboardPrefs>;
+    const parsed = JSON.parse(raw) as Partial<EboardPrefs> & {
+      flipped?: boolean;
+    };
     return {
       ledsEnabled: parsed.ledsEnabled ?? DEFAULT_PREFS.ledsEnabled,
       guideNextMove: parsed.guideNextMove ?? DEFAULT_PREFS.guideNextMove,
-      flipped: parsed.flipped ?? DEFAULT_PREFS.flipped,
+      orientation: parseOrientation(parsed.orientation, parsed.flipped),
       soundEnabled: parsed.soundEnabled ?? DEFAULT_PREFS.soundEnabled,
       evoWsUrl:
         typeof parsed.evoWsUrl === "string"
@@ -66,6 +100,8 @@ export interface UseEboardOptions {
   positionKey: string;
   currentFen: string;
   parentFen: string | null;
+  /** Current on-screen board orientation (used when physical orientation is "auto") */
+  screenOrientation?: "white" | "black";
   nextMainlineUci?: string;
   /** The side the user is guessing for in Quiz mode (independent of board display flip) */
   quizColor: "white" | "black" | null;
@@ -78,6 +114,9 @@ export interface UseEboardResult {
   status: EboardStatus;
   syncState: EboardSyncState;
   prefs: EboardPrefs;
+  effectiveFlipped: boolean;
+  disconnectAlert: string | null;
+  dismissDisconnectAlert: () => void;
   usbSupported: boolean;
   bleSupported: boolean;
   wsSupported: boolean;
@@ -101,6 +140,7 @@ export function useEboard({
   positionKey,
   currentFen,
   parentFen,
+  screenOrientation = "white",
   nextMainlineUci,
   quizColor,
   quizMode,
@@ -111,6 +151,7 @@ export function useEboard({
   const [syncState, setSyncState] = useState<EboardSyncState>({ kind: "idle" });
   const [prefs, setPrefs] = useState<EboardPrefs>(() => loadPrefs());
   const [quizHintRevealed, setQuizHintRevealed] = useState(false);
+  const [disconnectAlert, setDisconnectAlert] = useState<string | null>(null);
 
   const usbAdapterRef = useRef<ChessnutUsbAdapter | null>(null);
   const bleAdapterRef = useRef<ChessnutBleAdapter | null>(null);
@@ -138,6 +179,11 @@ export function useEboard({
   quizColorRef.current = quizColor;
   const quizModeRef = useRef(quizMode);
   quizModeRef.current = quizMode;
+  const effectiveFlipped =
+    prefs.orientation === "black" ||
+    (prefs.orientation === "auto" && screenOrientation === "black");
+  const effectiveFlippedRef = useRef(effectiveFlipped);
+  effectiveFlippedRef.current = effectiveFlipped;
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
   const onBoardMoveRef = useRef(onBoardMove);
@@ -157,6 +203,7 @@ export function useEboard({
   // from immediately entering a move or takeback on connect).
   const hasInitialSyncRef = useRef(false);
   const wasSyncedRef = useRef(false);
+  const wasConnectedRef = useRef(false);
   const lastQueuedLedKeyRef = useRef<string>("");
   const ledWriteSeqRef = useRef(0);
   const teardownPromiseRef = useRef<Promise<void>>(Promise.resolve());
@@ -167,13 +214,14 @@ export function useEboard({
       if (!adapter) return;
       const myAttempt = attemptIdRef.current;
       const effective = prefsRef.current.ledsEnabled ? squares : [];
-      const key = `${prefsRef.current.flipped ? "1" : "0"}:${tone}:${effective.join(",")}`;
+      const flipped = effectiveFlippedRef.current;
+      const key = `${flipped ? "1" : "0"}:${tone}:${effective.join(",")}`;
       if (key === lastQueuedLedKeyRef.current) return;
 
       const seq = ++ledWriteSeqRef.current;
       lastQueuedLedKeyRef.current = key;
       adapter
-        .setLeds(effective, prefsRef.current.flipped, tone)
+        .setLeds(effective, flipped, tone)
         .catch(() => {
           if (
             attemptIdRef.current === myAttempt &&
@@ -253,6 +301,13 @@ export function useEboard({
 
       const scheduledPosKey = positionKeyRef.current;
       const screenPlacement = extractPlacement(currentFenRef.current);
+
+      if (!screenPlacement) {
+        wasSyncedRef.current = false;
+        setSyncState({ kind: "idle" });
+        pushLeds([]);
+        return;
+      }
 
       // Immediate check for exact sync so LEDs respond snappily when pieces land
       if (placement === screenPlacement) {
@@ -430,6 +485,12 @@ export function useEboard({
     if (!boardPlacement) return;
 
     const screenPlacement = extractPlacement(currentFen);
+    if (!screenPlacement) {
+      wasSyncedRef.current = false;
+      setSyncState({ kind: "idle" });
+      pushLeds([]);
+      return;
+    }
     if (boardPlacement === screenPlacement) {
       hasInitialSyncRef.current = true;
       wasSyncedRef.current = true;
@@ -461,6 +522,10 @@ export function useEboard({
     if (!boardPlacement) return;
 
     const screenPlacement = extractPlacement(currentFenRef.current);
+    if (!screenPlacement) {
+      pushLeds([]);
+      return;
+    }
     if (boardPlacement === screenPlacement) {
       updateSyncedLeds();
     } else if (
@@ -490,7 +555,7 @@ export function useEboard({
     quizHintRevealed,
     prefs.ledsEnabled,
     prefs.guideNextMove,
-    prefs.flipped,
+    effectiveFlipped,
     isPlayersTurnInQuiz,
     pushLeds,
     updateSyncedLeds,
@@ -505,13 +570,14 @@ export function useEboard({
     }
   }, [prefs]);
 
-  // Notify active adapter only when physical orientation actually changes
+  // Notify active adapter only when effective physical orientation actually changes
   useEffect(() => {
-    activeAdapterRef.current?.setFlipped(prefs.flipped);
-  }, [prefs.flipped]);
+    activeAdapterRef.current?.setFlipped(effectiveFlipped);
+  }, [effectiveFlipped]);
 
   const teardownActiveAdapter = useCallback(async () => {
     clearTimers();
+    wasConnectedRef.current = false;
     const adapter = activeAdapterRef.current;
     activeAdapterRef.current = null;
     lastPlacementRef.current = null;
@@ -536,6 +602,9 @@ export function useEboard({
 
   const disconnect = useCallback(async () => {
     const myAttempt = ++attemptIdRef.current;
+    wasConnectedRef.current = false;
+    setEvoSessionActive(false);
+    setDisconnectAlert(null);
     setStatus({ state: "disconnected" });
     await teardownActiveAdapter();
     if (attemptIdRef.current !== myAttempt) return;
@@ -545,6 +614,10 @@ export function useEboard({
   const connect = useCallback(
     async (transport: EboardTransport, wsUrl?: string) => {
       const myAttempt = ++attemptIdRef.current;
+      if (transport !== "ws") {
+        setEvoSessionActive(false);
+      }
+      setDisconnectAlert(null);
       setStatus({ state: "connecting", transport });
       await teardownActiveAdapter();
       if (attemptIdRef.current !== myAttempt) return;
@@ -563,7 +636,7 @@ export function useEboard({
         evoAdapterRef.current!.setUrl(targetUrl);
         adapter = evoAdapterRef.current!;
       }
-      adapter.setFlipped(prefsRef.current.flipped);
+      adapter.setFlipped(effectiveFlippedRef.current);
       activeAdapterRef.current = adapter;
       lastQueuedLedKeyRef.current = "";
       ledWriteSeqRef.current++;
@@ -575,10 +648,18 @@ export function useEboard({
           onStatus: (nextStatus) => {
             if (attemptIdRef.current !== myAttempt) return;
             setStatus(nextStatus);
+            if (nextStatus.state === "connected") {
+              wasConnectedRef.current = true;
+              setEvoSessionActive(transport === "ws");
+              setDisconnectAlert(null);
+              return;
+            }
             if (
               nextStatus.state === "disconnected" ||
               nextStatus.state === "error"
             ) {
+              const droppedUnexpectedly = wasConnectedRef.current;
+              wasConnectedRef.current = false;
               clearTimers();
               lastPlacementRef.current = null;
               lastQueuedLedKeyRef.current = "";
@@ -588,6 +669,15 @@ export function useEboard({
               setSyncState({ kind: "idle" });
               if (activeAdapterRef.current === adapter) {
                 activeAdapterRef.current = null;
+              }
+              if (droppedUnexpectedly) {
+                if (prefsRef.current.soundEnabled) {
+                  playAlertCue();
+                }
+                setDisconnectAlert(
+                  nextStatus.error ||
+                    "Connection to the physical board was lost."
+                );
               }
             }
           },
@@ -615,10 +705,26 @@ export function useEboard({
     setPrefs((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  const dismissDisconnectAlert = useCallback(() => {
+    setDisconnectAlert(null);
+  }, []);
+
+  // Auto-reconnect Chessnut Evo across page reloads (e.g. Ctrl+R) when it was
+  // actively connected before the reload and not manually disconnected.
+  const didAutoReconnectRef = useRef(false);
+  useEffect(() => {
+    if (didAutoReconnectRef.current) return;
+    didAutoReconnectRef.current = true;
+    if (wsSupported && wasEvoSessionActive() && prefsRef.current.evoWsUrl) {
+      void connect("ws", prefsRef.current.evoWsUrl);
+    }
+  }, [connect, wsSupported]);
+
   // Invalidate attempt immediately and cleanly disconnect on unmount
   useEffect(() => {
     return () => {
       attemptIdRef.current++;
+      wasConnectedRef.current = false;
       clearTimers();
       const adapter = activeAdapterRef.current;
       activeAdapterRef.current = null;
@@ -630,6 +736,9 @@ export function useEboard({
     status,
     syncState,
     prefs,
+    effectiveFlipped,
+    disconnectAlert,
+    dismissDisconnectAlert,
     usbSupported,
     bleSupported,
     wsSupported,

@@ -564,6 +564,7 @@ export function App() {
     positionKey,
     currentFen,
     parentFen,
+    screenOrientation: orientation,
     nextMainlineUci,
     quizColor,
     quizMode,
@@ -1324,6 +1325,37 @@ export function App() {
           });
         }}
       />
+      {eboard.disconnectAlert && (
+        <div
+          className="eboard-toast"
+          role="alert"
+          aria-live="assertive"
+        >
+          <span className="eboard-dot error" aria-hidden="true" />
+          <div className="eboard-toast-body">
+            <strong>E-Board disconnected</strong>
+            <span>{eboard.disconnectAlert}</span>
+          </div>
+          {eboard.wsSupported && eboard.prefs.evoWsUrl && (
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => void eboard.connect("ws", eboard.prefs.evoWsUrl)}
+            >
+              Reconnect Evo
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="Dismiss disconnect alert"
+            title="Dismiss"
+            onClick={eboard.dismissDisconnectAlert}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }

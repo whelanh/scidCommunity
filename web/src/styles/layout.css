@@ -1406,8 +1406,26 @@ dialog.modal::backdrop {
   font-size: 11.5px;
 }
 
+.btn-danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+  background: color-mix(in srgb, var(--danger) 14%, var(--bg-surface));
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 22%, var(--bg-surface));
+  border-color: var(--danger);
+}
+
+.eboard-error-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-block-start: 6px;
+}
+
 .eboard-error {
-  margin-block-start: 4px;
   font-size: 11.5px;
   color: var(--danger);
 }
@@ -1480,6 +1498,97 @@ dialog.modal::backdrop {
   font-size: 12px;
   color: var(--text-primary);
   cursor: pointer;
+}
+
+.eboard-orientation-group {
+  margin-block-start: 4px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--border);
+}
+
+.eboard-orientation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 5px;
+}
+
+.eboard-orientation-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.eboard-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.eboard-seg-btn {
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-sm) - 1px);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.eboard-seg-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.eboard-seg-btn.active {
+  background: var(--bg-active);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.eboard-toast {
+  position: fixed;
+  inset-block-end: 16px;
+  inset-inline-end: 16px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: min(440px, calc(100vi - 32px));
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--border-strong));
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.compact-mode .eboard-toast {
+  inset-block-end: 64px;
+}
+
+.eboard-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  font-size: 12px;
+}
+
+.eboard-toast-body strong {
+  color: var(--danger);
+}
+
+.eboard-toast-body span {
+  color: var(--text-secondary);
+  line-height: 1.35;
 }
 
 .layout-popover-head {
