@@ -118,6 +118,8 @@ export interface UseEboardResult {
   effectiveFlipped: boolean;
   disconnectAlert: string | null;
   dismissDisconnectAlert: () => void;
+  /** Non-null only when the last failed/dropped connection was Chessnut Evo WS */
+  reconnectEvoUrl: string | null;
   usbSupported: boolean;
   bleSupported: boolean;
   wsSupported: boolean;
@@ -153,6 +155,7 @@ export function useEboard({
   const [prefs, setPrefs] = useState<EboardPrefs>(() => loadPrefs());
   const [quizHintRevealed, setQuizHintRevealed] = useState(false);
   const [disconnectAlert, setDisconnectAlert] = useState<string | null>(null);
+  const [reconnectEvoUrl, setReconnectEvoUrl] = useState<string | null>(null);
 
   const usbAdapterRef = useRef<ChessnutUsbAdapter | null>(null);
   const bleAdapterRef = useRef<ChessnutBleAdapter | null>(null);
@@ -606,6 +609,7 @@ export function useEboard({
     wasConnectedRef.current = false;
     setEvoSessionUrl(null);
     setDisconnectAlert(null);
+    setReconnectEvoUrl(null);
     setStatus({ state: "disconnected" });
     await teardownActiveAdapter();
     if (attemptIdRef.current !== myAttempt) return;
@@ -619,6 +623,7 @@ export function useEboard({
         setEvoSessionUrl(null);
       }
       setDisconnectAlert(null);
+      setReconnectEvoUrl(null);
       setStatus({ state: "connecting", transport });
       await teardownActiveAdapter();
       if (attemptIdRef.current !== myAttempt) return;
@@ -655,6 +660,7 @@ export function useEboard({
               wasConnectedRef.current = true;
               setEvoSessionUrl(transport === "ws" ? evoTargetUrl : null);
               setDisconnectAlert(null);
+              setReconnectEvoUrl(null);
               return;
             }
             if (
@@ -673,6 +679,13 @@ export function useEboard({
               if (activeAdapterRef.current === adapter) {
                 activeAdapterRef.current = null;
               }
+              setReconnectEvoUrl(
+                transport === "ws" &&
+                  evoTargetUrl &&
+                  (droppedUnexpectedly || nextStatus.state === "error")
+                  ? evoTargetUrl
+                  : null
+              );
               if (droppedUnexpectedly) {
                 if (prefsRef.current.soundEnabled) {
                   playAlertCue();
@@ -694,10 +707,14 @@ export function useEboard({
           err instanceof Error &&
           (err.name === "NotFoundError" || err.name === "AbortError")
         ) {
+          setReconnectEvoUrl(null);
           setStatus({ state: "disconnected" });
           return;
         }
         const msg = err instanceof Error ? err.message : String(err);
+        setReconnectEvoUrl(
+          transport === "ws" && evoTargetUrl ? evoTargetUrl : null
+        );
         setStatus({ state: "error", transport, error: msg });
       }
     },
@@ -755,6 +772,7 @@ export function useEboard({
     effectiveFlipped,
     disconnectAlert,
     dismissDisconnectAlert,
+    reconnectEvoUrl,
     usbSupported,
     bleSupported,
     wsSupported,

@@ -449,12 +449,14 @@ export function TopBar({
           {ebProblem && eboard.status.error && (
             <div className="eboard-error-box">
               <div className="eboard-error">{eboard.status.error}</div>
-              {eboard.wsSupported && eboard.prefs.evoWsUrl && (
+              {eboard.wsSupported && eboard.reconnectEvoUrl && (
                 <button
                   type="button"
                   className="btn btn-danger"
                   disabled={ebConnecting}
-                  onClick={() => void eboard.connect("ws", eboard.prefs.evoWsUrl)}
+                  onClick={() =>
+                    void eboard.connect("ws", eboard.reconnectEvoUrl!)
+                  }
                 >
                   Reconnect Evo
                 </button>

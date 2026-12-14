@@ -1337,11 +1337,11 @@ export function App() {
             <strong>E-Board disconnected</strong>
             <span>{eboard.disconnectAlert}</span>
           </div>
-          {eboard.wsSupported && eboard.prefs.evoWsUrl && (
+          {eboard.wsSupported && eboard.reconnectEvoUrl && (
             <button
               type="button"
               className="btn btn-danger"
-              onClick={() => void eboard.connect("ws", eboard.prefs.evoWsUrl)}
+              onClick={() => void eboard.connect("ws", eboard.reconnectEvoUrl!)}
             >
               Reconnect Evo
             </button>
