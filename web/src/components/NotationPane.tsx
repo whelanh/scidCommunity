@@ -135,7 +135,7 @@ export function NotationPane({
             {node.san}
           </button>
           {node.nags.length > 0 && (
-            <span className="nag-badge">{node.nags.join("")}</span>
+            <span className="nag-badge">{node.nags.join(" ")}</span>
           )}
           {node.comment && <span className="move-comment"><FormattedComment text={node.comment} /></span>}
         </span>
