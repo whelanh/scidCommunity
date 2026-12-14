@@ -95,6 +95,13 @@ check "the saturated curve no longer buys a better word" \
     [expr {[::movelabels::winDrop -489 -588] < 5 \
         && [::movelabels::label -489 -588] eq "inaccuracy"}]
 
+# The owner's other confirmed answer, kept as itself: 11...c5 swings 271cp (Black
+# +1.27 to -1.44) and 24.4 points of winning chances. Both bands call it a
+# blunder, and the pass hands it exactly this pair.
+check "11...c5 stays a blunder" \
+    [expr {[::movelabels::cpLoss 127 -144] == 271 \
+        && [::movelabels::label 127 -144] eq "blunder"}]
+
 # (b) And a won position does not launder it either: the same three losses, with
 # the curve almost flat, at +5.00 and at +9.00.
 foreach {base after want} {

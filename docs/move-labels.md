@@ -259,7 +259,7 @@ withdrawn at +1.50 but not at +1.40, and a forced mate in a won position is stil
 `great`. The material walk is checked on real boards (a rook given away in a lost
 position and in a won one, a piece for a pawn that needs two plies to settle, an
 even trade that nets zero, a line too short to settle, an unplayable line) as
-well as on fixed contexts; 236 checks in all. The veto's own rows pin the dead
+well as on fixed contexts; 237 checks in all. The veto's own rows pin the dead
 zone it had: a clamped pair past the ceiling measures no cost while the raw pair
 measures 700, so a rook hung in a proved-win position is a `blunder` again while
 a raw loss under `SOUND_LOSS` still leaves the label alone. The mate-and-ceiling
