@@ -599,6 +599,51 @@ checkEq "and a rook at a moderate score is left alone too" \
         played a1d1 fen_before $rookBefore fen_after $rookAfter \
         pv_after_played {d8d1}]] inaccuracy
 
+# (b) The veto reads the UNCAPPED pair. Past DECISIVE_CP the centipawn band
+# abstains and `capCp` flattens both scores to the ceiling, so the clamps cancel:
+# a rook given away in a position the engine had already written off measured no
+# cost at all and the board floor never fired in the region it exists for.
+# The ladder needs the raw pair to answer "did the engine see this cost
+# something", and it still needs the board to answer "was it material".
+checkEq "the clamped pair measures no cost past the ceiling" \
+    [list [::movelabels::cpLoss -2500 -3200] \
+        [expr {[::movelabels::capCp -2500] - [::movelabels::capCp -3200]}]] {0 0}
+checkEq "the raw pair measures it" [::movelabels::vetoLoss -2500 -3200] 700
+checkEq "a cost under SOUND_LOSS is no veto at all" \
+    [::movelabels::vetoLoss -2500 -2510] 10
+checkEq "and a mate keeps the mate-aware answer" \
+    [::movelabels::vetoLoss 99700 300] 0
+
+# (ii) A rook hung past the ceiling: the ladder itself says `excellent` (a proved
+# win before, a proved win after), and the board says the rook is gone.
+checkEq "a rook given away in a proved-win position is a blunder" \
+    [::movelabels::refine excellent [rctx cp_before -2500 cp_after -2000 \
+        cp_before_raw -2500 cp_after_raw -3200 cp_loss 0 win_drop 0.0 \
+        played a1d1 fen_before $rookBefore fen_after $rookAfter \
+        pv_after_played {d8d1}]] blunder
+# The other shape the card named: -12.00, where the score pair also moves very
+# little and only the board can see the piece.
+checkEq "a rook given away at -12.00 is at least a mistake" \
+    [::movelabels::refine excellent [rctx cp_before -1200 cp_after -2000 \
+        cp_before_raw -1200 cp_after_raw -2100 cp_loss 0 win_drop 0.0 \
+        played a1d1 fen_before $rookBefore fen_after $rookAfter \
+        pv_after_played {d8d1}]] blunder
+# And the veto is still a veto: the same board with a raw loss under SOUND_LOSS
+# is compensation the engine has already priced, so the label stands.
+checkEq "a sac the engine priced past the ceiling is left alone" \
+    [::movelabels::refine excellent [rctx cp_before 2500 cp_after 2000 \
+        cp_before_raw 2500 cp_after_raw 2510 cp_loss 0 win_drop 0.0 \
+        played a1d1 fen_before $rookBefore fen_after $rookAfter \
+        pv_after_played {d8d1}]] excellent
+
+# (iii) Two candidate lines both past the ceiling give a gap of zero, so no
+# `great` is claimed from a gap nobody measured.
+checkEq "two proved wins do not earn great" \
+    [::movelabels::refine best [rctx is_best 1 cp_before 2500 cp_after 2500 \
+        cp_before_raw 2500 cp_after_raw 2500 candidates {2000 2000} \
+        played h1g1 fen_before {4k3/8/8/8/8/8/8/4K2R w - - 0 1} \
+        fen_after {4k3/8/8/8/8/8/8/4K3 b - -}]] best
+
 # (g) A walk that stops before the exchange is over claims nothing: the ladder
 # label stands. Both shapes: no line at all, and a line that ends mid-trade.
 checkEq "no line, no claim" \

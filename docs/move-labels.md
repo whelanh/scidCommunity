@@ -99,7 +99,12 @@ Three conditions keep it honest, and each one fails closed:
   there — a piece given for a pawn with a steady evaluation is not an error.
 - **The engine's veto**: no claim when the evaluated loss is under 50 centipawns
   (`SOUND_LOSS`). The compensation is real and the engine has already priced it,
-  so a sacrifice it approves of stays `good`.
+  so a sacrifice it approves of stays `good`. The veto reads an **uncapped** pair
+  (`::movelabels::vetoLoss`): `cpLoss` is the ladder's measure and abstains past
+  `DECISIVE_CP`, where a proved win is not a pawn count, but a pair clamped to the
+  ceiling cancels itself out — two proved wins answer "no cost" however far the
+  hung piece moved the score, which is the one region the board rule exists for.
+  A pair with a mate on either side keeps `cpLoss`'s mate-aware answer.
 - **A shown settlement**: `::movelabels::materialHanded` walks the engine's line
   from the position the move reached, and compares the material balance with the
   position before the move. The walk continues while the position is not quiet —
@@ -122,6 +127,7 @@ scale, not two.
 | --- | --- |
 | `is_best` | the engine chose this move |
 | `cp_before`, `cp_after` | evaluations from the mover's view, mate-encoded |
+| `cp_before_raw`, `cp_after_raw` | the same pair before the ceiling, for the material rule's veto; they default to the clamped pair |
 | `cp_loss`, `win_drop` | `::movelabels::cpLoss` / `winDrop` of the two |
 | `ply`, `legal_moves`, `in_book` | position context |
 | `candidates` | the engine's top evaluations from the mover's view, best first (MultiPV) |
@@ -180,11 +186,32 @@ that leaves the ladder is:
 - **Either side at the ceiling** means "won", so the cp band abstains there too
   and the win band decides. The board rule still speaks, on its own measured loss
   (`SOUND_LOSS`), which is how a piece hung in a +25.00 position stays a mistake.
+  That veto is the one reader of an uncapped pair: a difference of clamped scores
+  cancels itself out, so `::movelabels::vetoLoss` reads the raw pair to answer
+  "did the engine see this cost something" (`::reviewdriver::lineRawScore`).
 
 The symptom this exists for is a game where `43...Rxf4` read Blunder beside
-`[%eval -82.29]`: the ladder was subtracting a mate from a proved win. It now
-reads Excellent, `46...Kd3` no longer reads "missed chance", and no `[%eval]` in
-the game is outside ±20.00 unless it is a `#`.
+`[%eval -82.29]`: the ladder was subtracting a mate from a proved win. The mate
+half of that is fixed above; the other half is where the pair comes from at all.
+
+### The pair is the pair the comment prints
+
+`::reviewdriver::judge` measures a move as the difference between the position
+before it and the position it reached: `before` is the best line's score at the
+root, and `after` is the score of the search of the reached position
+(`::reviewdriver::results` at `ply`) — the same figure the comment's `[%eval]`
+carries, negated to the mover's side. Only when the pass never searched the
+reached position does the root's own score for the played move's line answer
+instead.
+
+The alternative was to prefer that root score whenever the engine had ranked the
+move, and it is what produced `43...Rxf4` = Blunder beside `[%eval -82.29]`: the
+root ranked `Rc4` first at `5085` and `Rxf4` lower, while the dedicated search of
+the position after `Rxf4` answered `8229` for Black. The reader compared `5085`
+with `8229` and saw an improvement; the ladder compared `5085` with the root's
+ranked figure and saw a loss. One source for both makes that impossible, and it
+is the invariant a move the engine's own successor search rates above its best
+line has a loss of exactly zero.
 
 ## Using it
 
@@ -194,6 +221,7 @@ the game is outside ±20.00 unless it is a `#`.
 | `game {cps {bestPlies {}}}` | a whole game from one evaluation list (White's view, as `::accuracy::calculate` takes it), judging each ply from its own player's side |
 | `forMover {cp mate stm mover}` | an engine score (side to move's view) as the mover sees it |
 | `winDrop`, `cpLoss` | the two measurements the ladder is built on |
+| `vetoLoss` | the material rule's veto loss, on an uncapped pair |
 | `mateToCp`, `isMate`, `capCp` | the mate encoding, and the one score conversion (a mate as a mate, everything else at `DECISIVE_CP`) |
 | `refine {label ctx}` | the refined label, from what the move did and the engine's other lines |
 | `captureVictim {pos uci}` | the piece a move takes, en passant included |
@@ -231,10 +259,13 @@ withdrawn at +1.50 but not at +1.40, and a forced mate in a won position is stil
 `great`. The material walk is checked on real boards (a rook given away in a lost
 position and in a won one, a piece for a pawn that needs two plies to settle, an
 even trade that nets zero, a line too short to settle, an unplayable line) as
-well as on fixed contexts; 228 checks in all. The mate-and-ceiling rows pin the
-pair the review actually receives from a won endgame — a mate before the move, a
-proved-win score after it — and assert that no move between two won positions is
-ever a loss.
+well as on fixed contexts; 236 checks in all. The veto's own rows pin the dead
+zone it had: a clamped pair past the ceiling measures no cost while the raw pair
+measures 700, so a rook hung in a proved-win position is a `blunder` again while
+a raw loss under `SOUND_LOSS` still leaves the label alone. The mate-and-ceiling
+rows pin the pair the review actually receives from a won endgame — a mate before
+the move, a proved-win score after it — and assert that no move between two won
+positions is ever a loss.
 
 ## Related
 

@@ -627,14 +627,32 @@ checkEq "every move whose reference position was searched has a verdict" \
 # The move the engine preferred is best; the [%eval] is the successor's own
 # search (-40: Black to move there, +40 for Black), not the root line's +30.
 checkEq "the move the engine preferred is best" [dict get $verd 1] {best -40}
-# Ranked second by the engine: its own line is what the label compares against
-# (no search noise), while the token still comes from the searched successor.
-checkEq "a ranked move is judged against its own line" [dict get $verd 2] {excellent 50}
-# Nowhere in the MultiPV window: the searched successor answers instead, negated
+# Ranked second by the engine, and this is the row the owner's game was built
+# from: the root scored e7e5 at +25 for Black (a 15cp drop from its best line,
+# which the old rule read as excellent) while the search of the position the move
+# reached says White +50, i.e. Black -50. The label reads the second figure -
+# the one the comment's [%eval] prints beside it - so the reader and the ladder
+# cannot be looking at two different pairs.
+checkEq "a ranked move is judged by the successor the comment prints" \
+    [dict get $verd 2] {inaccuracy 50}
+# Nowhere in the MultiPV window: the searched successor answers too, negated
 # because the side to move there is the opponent.
 checkEq "a move outside the window falls back to its successor" \
     [dict get $verd 3] {excellent 120}
 checkEq "a big drop past the window is a blunder" [dict get $verd 4] {blunder 800}
+
+# The invariant the owner keeps testing, stated as itself: a move whose successor
+# search rates it ABOVE the root's best line cannot carry a loss label, whatever
+# the root said about the line. Root best +300, the played move ranked at +100,
+# and the reached position searched at +320 for the mover.
+set impMap [::review::mainLineMap [list {position startpos moves} e2e4 e7e5]]
+set impRes [dict create \
+    0 [dict create \
+        1 {20 300 cp {d2d4 d7d5}} \
+        2 {20 100 cp {e2e4 e7e5}}] \
+    1 [dict create 1 {20 -320 cp {e7e5 g1f3}}]]
+checkEq "a move better than the engine's own line is not a loss" \
+    [dict get [::reviewdriver::verdicts $impMap $impRes] 1] {excellent 320}
 
 puts "a won position read as a won position"
 
@@ -1363,7 +1381,7 @@ foreach e $::events {
 }
 checkEq "the verdicts are written once each, in ply order" $comments [list \
     [verdict {[best] [%eval -0.40]}] \
-    [verdict {[excellent] [%eval +0.50]}] \
+    [verdict {[inaccuracy] [%eval +0.50]}] \
     [verdict {[excellent] [%eval +1.20]}] \
     [verdict {[blunder] [%eval +8.00]}]]
 # The blunder at ply 4 is Black's: the best line's -1.20 for Black is +1.20 in
@@ -1566,9 +1584,12 @@ set ::events {}
 set ::runProgress {}
 # The move at ply 2 already carries the user's own note and a NAG; the pass must
 # add its verdict to the comment and leave the NAG alone, and the second pass
-# must replace only the verdict.
+# must replace only the verdict. The mark is "!?" rather than the "?!" this
+# game's first pass will label the move with: a label's own mark is the review's
+# to take off again on a re-review, and a user's mark that happens to be the same
+# symbol is then indistinguishable from it.
 dict set ::fakeComments 2 "A fine move."
-dict set ::fakeNags 2 "?!"
+dict set ::fakeNags 2 "!?"
 # A hand-made assessment on a move with no review label. The best verdict has
 # no mark, so it must not keep an assessment the [%eval] does not support.
 dict set ::fakeNags 1 "+-"
@@ -1593,9 +1614,11 @@ pump
 checkEq "the first review wrote every move" \
     [dict get [::reviewdriver::status] written] 4
 checkEq "and left the user's own note in front of its verdict" \
-    [dict get $::fakeComments 2] "A fine move. [verdict {[excellent] [%eval +0.50]}]"
-checkEq "an unmarked move keeps the user's mark and gets no assessment" \
-    [nagsAt 2] "?!"
+    [dict get $::fakeComments 2] "A fine move. [verdict {[inaccuracy] [%eval +0.50]}]"
+# The user's mark is left alone and the verdict appends its assessment beside it:
+# this move is no longer a quiet one, so it carries the mark its score implies.
+checkEq "the user's mark stays beside the verdict's assessment" \
+    [nagsAt 2] "!? +="
 checkEq "a quiet verdict takes off an assessment it cannot support" \
     [nagsAt 1] ""
 # Only the blunder (ply 4) gets a variation: the best and excellent moves have
@@ -1636,7 +1659,7 @@ checkEq "one verdict and one score per move" \
     [regexp -all {\[%eval [^\]]*\]} [dict get $::fakeComments 1]] 1
 checkEq "the user's note and the new verdict, in that order" \
     [dict get $::fakeComments 2] "A fine move. [verdict {[best] [%eval +0.06]}]"
-checkEq "the user's mark survived both runs" [nagsAt 2] "?!"
+checkEq "the user's mark survived both runs" [nagsAt 2] "!?"
 checkEq "a second review does not stack the same Annotator entry" \
     [regexp -all {Stockfish} $::fakeExtra] 1
 checkEq "a finished review regenerates the game text" \
@@ -2861,15 +2884,18 @@ proc slotBoard {nags} {
 }
 
 # The two engine answers a single move needs: the position before it (best line
-# +100 for Black, the move played -400, so the move is a blunder - a bigger
-# advantage would make it a miss, which carries no diagram) and the position
-# after it (level, so the [%eval] is 0.00 and the assessment is "=").
+# +100 for Black, the move played scored -400 at the root - which the label no
+# longer reads, because the root's own score of the move is a different search
+# from the one the comment prints) and the position after it (White +600, so
+# Black's own figure is -600 and the move is a blunder on the printed pair). A
+# bigger advantage before the move would make it a miss, which carries no
+# diagram; the assessment is the score's own mark, +--.
 proc slotFeed {} {
     feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
     feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 e7e6}
     feedEvent InfoPV {2 20 22 900 300 0 0 120 -400 cp 0 b8c6}
     feedEvent InfoBestMove {}
-    feedEvent InfoPV {1 20 22 900 300 0 0 120 0 cp 0 g1f3}
+    feedEvent InfoPV {1 20 22 900 300 0 0 120 600 cp 0 g1f3}
     feedEvent InfoBestMove {}
     pump
 }
@@ -2887,11 +2913,11 @@ checkEq "no error is reported" [dict get $st errors] {}
 check "the diagram kept the predecessor's last slot" \
     [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
 checkEq "the six marks it arrived with are untouched" [llength [nagsAt 3]] 7
-checkEq "and the assessment gave the slot up" [lsearch -exact [nagsAt 4] =] -1
+checkEq "and the assessment gave the slot up" [lsearch -exact [nagsAt 4] +--] -1
 check "the omission is a warning for the ply" \
     [expr {[regexp {ply 4:.*(diagram|assessment|[Ll]eft out)} [warnText $st]] == 1}]
 check "and not the old assessment-full warning" \
-    [expr {[string first {no room for the = assessment} [warnText $st]] < 0}]
+    [expr {[string first {no room for the +-- assessment} [warnText $st]] < 0}]
 checkEq "the status line does not say the review failed" \
     [::reviewui::statusText $st] ""
 
@@ -2900,7 +2926,7 @@ checkEq "the status line does not say the review failed" \
 # independent strings. In the one-slot case the assessment is the one that goes
 # without, and the diagram is there.
 set dKept [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
-set assessKept [expr {[lsearch -exact [nagsAt 4] =] >= 0}]
+set assessKept [expr {[lsearch -exact [nagsAt 4] +--] >= 0}]
 check "the diagram is present whenever the assessment is" \
     [expr {!$assessKept || $dKept}]
 checkEq "which in the one-slot case means the diagram and no assessment" \
@@ -2923,7 +2949,7 @@ checkEq "with nothing failed" [dict get $st failed] 0
 check "the diagram is on the move before" \
     [expr {[lsearch -exact [nagsAt 3] D] >= 0}]
 check "and the assessment is on the verdict move" \
-    [expr {[lsearch -exact [nagsAt 4] =] >= 0}]
+    [expr {[lsearch -exact [nagsAt 4] +--] >= 0}]
 checkEq "with nothing left out" [warnText $st] ""
 ::review::reset
 
@@ -3414,8 +3440,9 @@ checkEq "the first search is the first judged node's reference position" \
 feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 c7c5}
 feedEvent InfoPV {2 20 22 900 300 0 0 120 -20 cp 0 d7d5}
 feedEvent InfoBestMove {}
-# Index 4: the played move is ranked second and throws the position away, so
-# index 5 is a mistake - a mark, an assessment and a diagram.
+# Index 4: the played move is ranked second, and the search of the position it
+# reaches answers 300 for the other side - the figure the comment prints - so
+# index 5 is a blunder: a mark, an assessment and a diagram.
 feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
 feedEvent InfoPV {2 20 22 900 300 0 0 120 -100 cp 0 g1f3}
 feedEvent InfoBestMove {}
@@ -3433,11 +3460,11 @@ checkEq "which is where the reader left it" [fakeWhere] $::mapBefore
 checkEq "the verdict lands on the variation node" \
     [fakeGet [lindex $var 0] comment] [verdict {[best] [%eval +1.00]}]
 checkEq "and on the next one" \
-    [fakeGet [lindex $var 1] comment] [verdict {[mistake] [%eval -3.00]}]
+    [fakeGet [lindex $var 1] comment] [verdict {[blunder] [%eval -3.00]}]
 checkEq "the main-line node at the same ply is untouched" \
     [fakeGet [fakeAtPly 4] comment] ""
 checkEq "the label's mark is on the variation node" \
-    [expr {[lsearch -exact [fakeGet [lindex $var 1] nags] ?] >= 0}] 1
+    [expr {[lsearch -exact [fakeGet [lindex $var 1] nags] ??] >= 0}] 1
 check "and the assessment beside it" \
     [expr {[lsearch -exact [fakeGet [lindex $var 1] nags] \
         [::review::assessmentNag -300]] >= 0}]
@@ -3610,7 +3637,7 @@ check "the assessment that did not fit is a warning" \
     [expr {[string first "index 5: no room for the $assess assessment" \
         [warnText $st]] >= 0}]
 checkEq "the node's verdict is in the game" \
-    [fakeGet [lindex $var 1] comment] [verdict {[mistake] [%eval -3.00]}]
+    [fakeGet [lindex $var 1] comment] [verdict {[blunder] [%eval -3.00]}]
 checkEq "the seven marks it arrived with are untouched" \
     [llength [fakeGet [lindex $var 1] nags]] 7
 checkEq "and the assessment really was not placed" \

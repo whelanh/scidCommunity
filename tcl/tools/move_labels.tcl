@@ -202,6 +202,27 @@ proc ::movelabels::cpLoss {before after} {
     return [expr {min(1000, max(0, $b - $a))}]
 }
 
+# The loss the material rule's veto reads: whether the engine saw this move cost
+# anything at all, on the UNCAPPED pair.
+#
+# `cpLoss` is the right measure for the ladder - past DECISIVE_CP a score is a
+# proved win rather than a pawn count, so the centipawn band abstains there - but
+# the veto asks a different question, and answering it on clamped scores made the
+# board floor silent exactly where it exists for: two proved wins both clamp to
+# the ceiling, so their difference is zero and a rook given away in a won position
+# read as no cost at all. The raw pair answers it, and the win band still decides
+# the label; the board only overrules a loss the engine agrees was a loss.
+#
+# A mate is not a number here either: a pair with a mate on either side keeps
+# `cpLoss`'s answer, which is the mate-aware one.
+proc ::movelabels::vetoLoss {before after} {
+    set loss [cpLoss $before $after]
+    if {[isMate $before] || [isMate $after]} { return $loss }
+    set raw [expr {min(1000, max(0, $before - $after))}]
+    if {$raw > $loss} { return $raw }
+    return $loss
+}
+
 # Percentage points of winning chances given up, mate-aware.
 proc ::movelabels::winDrop {before after} {
     if {[isMate $before] && [isMate $after]} {
@@ -476,6 +497,9 @@ proc ::movelabels::isTrivialRecapture {side fenBefore pv fenAfterPlayed} {
 #   is_best          1 when the engine chose this move
 #   cp_before        evaluation before the move, mover's view (mate-encoded)
 #   cp_after         evaluation after it, mover's view
+#   cp_before_raw, cp_after_raw
+#                    the same pair before the ceiling, for the material rule's
+#                    veto; default to the clamped pair
 #   cp_loss          ::movelabels::cpLoss of the two
 #   win_drop         ::movelabels::winDrop of the two
 #   ply              1-based ply of the move
@@ -494,13 +518,20 @@ proc ::movelabels::refine {label ctx} {
     variable HANDED_MISTAKE
     variable HANDED_BLUNDER
     array set A {
-        is_best 0 cp_before 0 cp_after 0 cp_loss 0 win_drop 0.0 ply 1
+        is_best 0 cp_before 0 cp_after 0 cp_before_raw "" cp_after_raw ""
+        cp_loss 0 win_drop 0.0 ply 1
         legal_moves 20 in_book "" candidates {} played ""
         fen_before "" fen_after "" pv_after_played {}
     }
     foreach {k v} $ctx {
         if {[info exists A($k)]} { set A($k) $v }
     }
+    # The material rule's veto reads a pair no ceiling has touched. A caller that
+    # has only the clamped pair (or none at all) gets that, which is the measure
+    # the veto used to read everywhere - correct for anything under DECISIVE_CP,
+    # silence above it.
+    if {$A(cp_before_raw) eq ""} { set A(cp_before_raw) $A(cp_before) }
+    if {$A(cp_after_raw) eq ""} { set A(cp_after_raw) $A(cp_after) }
 
     # One legal move is not a choice, however much it wins or loses.
     if {$A(legal_moves) == 1} { return forced }
@@ -588,14 +619,13 @@ proc ::movelabels::refine {label ctx} {
     # has already priced, so a sacrifice it approves of is not an error - and a
     # walk that cannot show where the exchanges settle claims nothing.
     #
-    # The veto's loss is the caller's `cp_loss`, or the plain difference of the
-    # ceiling-clamped pair when the ladder's band abstained there - in a proved-win
-    # position a score is not a pawn count, so `cp_loss` is 0 while the piece that
-    # was hung still moves the score by hundreds of centipawns, which is the fact
-    # the veto needs.
-    set vetoLoss [expr {max($A(cp_loss), \
-        min(1000, max(0, [capCp $A(cp_before)] - [capCp $A(cp_after)])))}]
-    if {!$A(is_best) && !$inBook && $vetoLoss >= $SOUND_LOSS \
+    # The veto's loss is the caller's `cp_loss`, or the raw difference of the pair
+    # the pass measured - not the clamped one. In a proved-win position a score is
+    # not a pawn count, so `cp_loss` is 0 while the piece that was hung still moves
+    # the score by hundreds of centipawns: that is the fact the veto needs, and a
+    # pair clamped to DECISIVE_CP cannot carry it (see ::movelabels::vetoLoss).
+    set veto [expr {max($A(cp_loss), [vetoLoss $A(cp_before_raw) $A(cp_after_raw)])}]
+    if {!$A(is_best) && !$inBook && $veto >= $SOUND_LOSS \
         && abs($A(cp_before)) >= 500} {
         set base [severity $label]
         if {$base >= 1} {

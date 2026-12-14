@@ -774,11 +774,24 @@ proc ::reviewdriver::planPositions {map plan} {
 # pair, the comment's [%eval], a variation's score, the coach's facts - reads the
 # same number at the same ceiling.
 proc ::reviewdriver::lineScore {line} {
+    set cp [::reviewdriver::lineRawScore $line]
+    if {$cp eq ""} { return "" }
+    return [::movelabels::capCp $cp]
+}
+
+# The same line's score before the ceiling: a mate keeps its distance encoding
+# and a centipawn is left exactly as the engine reported it.
+#
+# Only the material rule's veto reads this. The ladder reads `lineScore`, because
+# past DECISIVE_CP a score is not a pawn count - but "did the engine think this
+# move cost anything at all?" is a question a clamped pair cannot answer, since
+# two proved wins clamp to the same ceiling however far apart they were.
+proc ::reviewdriver::lineRawScore {line} {
     if {[llength $line] < 4} { return "" }
     lassign $line depth score score_type pv
     if {$score eq "" || ![string is integer -strict $score]} { return "" }
     switch -- $score_type {
-        cp   { return [::movelabels::capCp $score] }
+        cp   { return $score }
         mate { return [::movelabels::mateToCp $score] }
     }
     return ""
@@ -1031,7 +1044,8 @@ proc ::reviewdriver::moveCount {position} {
 # that never named a second line - and neither is a slot-2 bound, or a slot-2 line
 # from a different search, a second line; no search of the reached position means no
 # `pv_after_played`, so a sacrifice stays unproven.
-proc ::reviewdriver::refineArgs {map results lines ctx ply played cpBefore cpAfter isBest} {
+proc ::reviewdriver::refineArgs {map results lines ctx ply played cpBefore cpAfter isBest \
+        {cpBeforeRaw ""} {cpAfterRaw ""}} {
     set before [expr {$ply - 1}]
     set bookEnd 0
     if {[llength $ctx] && [dict exists $ctx bookEnd]} {
@@ -1044,6 +1058,11 @@ proc ::reviewdriver::refineArgs {map results lines ctx ply played cpBefore cpAft
         cp_loss [::movelabels::cpLoss $cpBefore $cpAfter] \
         win_drop [::movelabels::winDrop $cpBefore $cpAfter] \
         in_book [expr {$bookEnd > 0 && $ply <= $bookEnd}]]
+    # The same pair before the ceiling, for the material rule's veto only. An
+    # empty one is not a measurement: `refine` then reads the clamped pair, which
+    # is what every caller that has no raw score to offer gets.
+    if {$cpBeforeRaw ne ""} { dict set out cp_before_raw $cpBeforeRaw }
+    if {$cpAfterRaw ne ""} { dict set out cp_after_raw $cpAfterRaw }
     set fenBefore ""
     if {[llength $ctx] && [dict exists $ctx fens]} {
         catch { set fenBefore [dict get [dict get $ctx fens] $before] }
@@ -1149,7 +1168,8 @@ proc ::reviewdriver::refineArgs {map results lines ctx ply played cpBefore cpAft
 
 # One move's verdict, as a dict: `label`, `eval_cp`, the two figures the label
 # ladder used (`before` = the best line's score at the position before the move,
-# `after` = what the ladder compared it with), and `isBest`.
+# `after` = the score of the position the move reached - the same figure as
+# `eval_cp`, from the mover's side), and `isBest`.
 #
 # Returned as a dict rather than the {label eval_cp} pair ::reviewdriver::verdicts
 # publishes because annotate mode needs the pair the ladder measured - the NAG
@@ -1169,40 +1189,64 @@ proc ::reviewdriver::judge {map results sides ply {ctx ""}} {
     set best [dict get $lines 1]
     set cp1 [::reviewdriver::lineScore $best]
     if {$cp1 eq ""} { return "" }
+    # The same figure before the ceiling, for the material rule's veto.
+    set cp1Raw [::reviewdriver::lineRawScore $best]
     set pv1 [lindex $best 3]
     set played [::review::playedMove $map $ply]
     # No move, no verdict: a null move is a header, not a move to label, and
     # writing a comment and variations into it would corrupt the game.
     if {$played eq ""} { return "" }
     set isBest [expr {[string equal [lindex $pv1 0] $played]}]
-    # The line the move owns at this root, when the engine ranked it: one
-    # search for both figures, so the drop it measures is not search noise.
+    # The line the move owns at this root, when the engine ranked it. Its score
+    # is the root's own opinion of playing the move, measured at the position
+    # BEFORE it - which is why it is not the ladder's `after` (see below).
     set ranked ""
+    set rankedRaw ""
     foreach idx [lsort -integer [dict keys $lines]] {
         set line [dict get $lines $idx]
         if {[string equal [lindex [lindex $line 3] 0] $played]} {
             set ranked [::reviewdriver::lineScore $line]
+            set rankedRaw [::reviewdriver::lineRawScore $line]
             break
         }
     }
     # The searched successor is the engine's own evaluation of the position
     # the move reaches, from the opponent's point of view; negate it to the
-    # mover's. This is the figure the comment's [%eval] carries, whatever the
-    # move's rank at the root: the unranked case already had to use it, and
-    # one source for the token beats two.
+    # mover's. This is the figure the comment's [%eval] carries, and the graph's.
     set successor ""
+    set successorRaw ""
     if {[dict exists $results $ply] && [dict exists [dict get $results $ply] 1]} {
-        set successor [::reviewdriver::lineScore [dict get [dict get $results $ply] 1]]
+        set succLine [dict get [dict get $results $ply] 1]
+        set successor [::reviewdriver::lineScore $succLine]
         if {$successor ne ""} { set successor [expr {-$successor}] }
+        set successorRaw [::reviewdriver::lineRawScore $succLine]
+        if {$successorRaw ne ""} { set successorRaw [expr {-$successorRaw}] }
     }
-    set after $ranked
-    if {$after eq ""} { set after $successor }
-    # The ladder needs a pair of evaluations. A move the engine measured -
-    # the best line, or the line the move owns, or the searched successor -
-    # has one; a move it never measured does not, and "no drop measured" is
-    # not the same as "excellent". Only the engine's own move is judged
-    # without a successor (it is `best` by definition); anything else is
-    # left unlabelled rather than given a verdict nothing supports.
+    # ONE source for the label and the printed token: the ladder's `after` is the
+    # score of the position the move reached, exactly as `eval_cp` below is.
+    #
+    # The alternative - preferring the root's score for the played move's line -
+    # subtracts the root's opinion of the position BEFORE the move from a
+    # different search's opinion of the position AFTER it, and then prints the
+    # second number beside a label built from the first. At 43...Rxf4 the root
+    # ranked Rc4 first at 5085 and Rxf4 lower, while the dedicated search of the
+    # reached position answered 8229 for Black: the reader compared 5085 with
+    # 8229 (an improvement) and the ladder compared 5085 with the root's ranked
+    # figure (a loss), and the move was a Blunder. With one source that
+    # disagreement cannot be constructed: a move the engine's own successor
+    # search rates above its best line has a loss of zero, whatever the root
+    # said about it.
+    set after $successor
+    if {$after eq ""} { set after $ranked }
+    set afterRaw $successorRaw
+    if {$afterRaw eq ""} { set afterRaw $rankedRaw }
+    # The ladder needs a pair of evaluations. A move the engine measured - the
+    # searched successor, or the score of the line the move owns when the pass
+    # never searched the reached position - has one; a move it never measured
+    # does not, and "no drop measured" is not the same as "excellent". Only the
+    # engine's own move is judged without a successor (it is `best` by
+    # definition); anything else is left unlabelled rather than given a verdict
+    # nothing supports.
     if {$after eq "" && !$isBest} { return "" }
     set judged $after
     if {$judged eq ""} { set judged $cp1 }
@@ -1231,9 +1275,9 @@ proc ::reviewdriver::judge {map results sides ply {ctx ""}} {
     # and the move would be called `great` without evidence it kept anything.
     # The searched successor is the only real measurement there; with none, the
     # score-based refinements have nothing to say and only the position facts
-    # (forced, book) are left to speak. A move the engine ranked below its best
-    # line already has its own measured figure (`judged`), which is a score of
-    # the position it reached, so nothing changes for it.
+    # (forced, book) are left to speak. A move the engine did not rank has the
+    # searched successor as its `judged` figure, so it is the same pair the
+    # ladder measured.
     set reached $judged
     if {$isBest} { set reached $successor }
     # With no score for the position the move reached there is no second figure
@@ -1243,8 +1287,12 @@ proc ::reviewdriver::judge {map results sides ply {ctx ""}} {
     # withheld, so a judgement cannot be claimed from evidence that is absent.
     set refineAfter $reached
     if {$refineAfter eq ""} { set refineAfter $cp1 }
+    # The raw pair rides beside the clamped one: the ladder reads scores at
+    # DECISIVE_CP, but the material rule's veto has to know whether the engine
+    # saw a cost at all, and two clamped proved wins answer "none" however far
+    # the piece that was hung moved them (see ::movelabels::vetoLoss).
     set refineFacts [::reviewdriver::refineArgs $map $results $lines $ctx $ply \
-        $played $cp1 $refineAfter $isBest]
+        $played $cp1 $refineAfter $isBest $cp1Raw $afterRaw]
     if {$reached eq ""} {
         set facts [dict create]
         foreach k {is_best played legal_moves in_book} {
@@ -1300,10 +1348,11 @@ proc ::reviewdriver::labelRank {label} {
 #
 # For move `ply` the reference position is `ply - 1`: its best line gives the
 # evaluation before the move (cp1) and the engine's preferred move (the first
-# move of that line, pv1). The evaluation after the move is the score of the line
-# the game's own move owns, when the engine ranked that move at all; when it did
-# not, the searched successor position `ply` answers instead, negated because its
-# side to move is the opponent.
+# move of that line, pv1). The evaluation after the move is the same figure
+# `eval_cp` publishes - the searched successor position `ply`, negated because
+# its side to move is the opponent - so the label cannot disagree with the pair
+# the comment prints. Only when the pass never searched the reached position
+# does the root's score for the move's own line answer instead.
 #
 # `label` is ::movelabels::label's, refined by ::movelabels::refine: both figures
 # from the mover's point of view, and the move's own board and the pass's book
