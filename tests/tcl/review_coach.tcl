@@ -493,11 +493,12 @@ check "the batch's summary rules match its ask" \
 # player resigns or flags in a won position and a draw is agreed one move from
 # mate, so the result is the record of an event, not a statement of who was
 # winning. Three steps decide the side - the side behind at the seal, else the
-# sign of the final eval, else no side at all - and a decisive result the eval
-# contradicts suppresses the line, because the result ended that game and no
-# move did. The fallback draws from every error by either side while the scan
-# names only the named side's, so a line that named the wrong side would also
-# hand `punishmentFacts` a punishment for a move that decided nothing.
+# sign of the final eval, else no side at all - and the result enters none of
+# them: a decisive result the eval contradicts does not silence the line, it is
+# simply not read, so the line still names the move that threw the win. The
+# fallback draws from every error by either side while the scan names only the
+# named side's, so a line that named the wrong side would also hand
+# `punishmentFacts` a punishment for a move that decided nothing.
 #
 # These fixtures are the same eight plies of a Ruy Lopez with synthetic figures -
 # a shape (who was winning, where the lead was held, who slipped), not a game's
@@ -575,11 +576,16 @@ check "and White's own error is the move the line names" \
 # The owner's example: White reaches a winning eval and resigns, so the result
 # says Black won 0-1. The review is about the game, not the players: the
 # resignation is a player decision and does not move where the game turned, so
-# the line still names the move that threw the win - Black's inaccuracy on move
-# 2, read off the evaluation - and says nothing about the resignation.
+# the line still names the move that threw the win and says nothing about the
+# resignation. That move is Black's inaccuracy on move 2, and the evaluation is
+# what names it: the score rises 40 -> 300 at that ply - Black's own position
+# falling from level to three pawns down - and not again until White's lead
+# arrives at move 4. The drop is why the fixture tests an eval-based selection
+# rather than a classification: with 40 -> 40 the ply showed no loss at all and
+# only the fallback could have reached it.
 set resignedWon [ruyGame {
-    {Best 20} {Best 20} {Best 40} {Inaccuracy 40}
-    {Best 40} {Best 40} {Best 900} {Best 900}
+    {Best 20} {Best 20} {Best 40} {Inaccuracy 300}
+    {Best 300} {Best 320} {Best 900} {Best 900}
 }]
 checkEq "a resignation in a won position names the side the eval names" \
     [::reviewcoach::losingSide $resignedWon 0-1] black
@@ -625,6 +631,47 @@ check "a drawn game still names the move that threw the win" \
     [string range $drawSum 0 400]
 check "and a drawn game calls neither side a winner or a loser" \
     [expr {![regexp -nocase {\m(winners?|losers?)\M} $drawSum]}] $drawSum
+
+# The bot's shape (PR review round 10): Black errs at move 2, White's third move
+# hands him a decisive lead, and Black then bleeds it back a little at a time
+# while White holds the score - so every Black move after the lead classifies
+# `good`, the scan finds nothing inside its window, and the fallback used to
+# reach back to the error Black recovered from and name it. The lead is given
+# back (the eval ends 200 for White), so the fallback stops there: no turn line
+# at all, because no move in the final collapse is what lost the game.
+#
+# The second game is the same eight plies with the lead held to the end. The
+# bound is a lead the loser GAVE BACK, not any lead, so here it changes nothing:
+# the same move is still named. Without that distinction a bound at the lead
+# would silence the resignation fixture too.
+set gaveBackLead [ruyGame {
+    {Best 20} {Best 20} {Best 40} {Inaccuracy 300}
+    {Blunder -900} {Best -600} {Best -300} {Best 200}
+}]
+checkEq "a lead the loser gave back leaves the side to the final eval" \
+    [::reviewcoach::losingSide $gaveBackLead 1-0] black
+checkEq "the lead the loser gave back is the ply it began at" \
+    [::reviewcoach::gaveBackPly $gaveBackLead black] 5
+set gaveBackSum [::reviewcoach::summaryFacts $gaveBackLead \
+    [dict create result 1-0 opening Test]]
+check "an error before a lead the loser gave back is not the move the game turned on" \
+    [expr {[string first "the game turned here" $gaveBackSum] < 0}] \
+    [string range $gaveBackSum 0 400]
+check "and the facts still say where the lead was and that it went" \
+    [expr {[string first "a decisive lead for Black from move 3" $gaveBackSum] >= 0 \
+        && [string first "White ahead from move 4" $gaveBackSum] >= 0}] \
+    [string range $gaveBackSum 0 400]
+
+set heldLead [ruyGame {
+    {Best 20} {Best 40} {Inaccuracy -300} {Best -300}
+    {Best -900} {Best -900} {Best -900} {Best -900}
+}]
+checkEq "a decisive lead that held to the end is the seal, not a lead given back" \
+    [::reviewcoach::gaveBackPly $heldLead white] ""
+set heldSum [::reviewcoach::summaryFacts $heldLead [dict create result 0-1 opening Test]]
+check "so the error before it is still the move the game turned on" \
+    [expr {[string first "the game turned here: 2.Nf3" $heldSum] >= 0}] \
+    [string range $heldSum 0 400]
 
 # A game the review could not score: no eval anywhere, so no seal, no final eval
 # to read a side from, and no cost to rank an error by. None of the facts above
@@ -1579,12 +1626,15 @@ set c5Game [walkedGame {4k3/3n4/2pp4/1p1P4/8/8/5P2/4K3 b - - 0 11} {
     {black c6c5 inaccuracy 20 -80}
     {white f2f4 best -80 -80}
 }]
-set c5Turn [lindex $c5Game 0]
-# A real game's numbering: ...c5 is Black's eleventh move.
-dict set c5Turn ply 22
-dict set c5Turn best_uci d7b6
-dict set c5Turn best_san Nb6
+# A real game's numbering: ...c5 is Black's eleventh move. The ply and the
+# engine's alternative are set on the records the game itself carries, so the
+# turn handed to `punishmentFacts` is that same record: a copy that kept the
+# recorded ply 1 would have tested a game whose numbering disagrees with the
+# turn's.
+set c5Game [lreplace $c5Game 0 0 \
+    [dict replace [lindex $c5Game 0] ply 22 best_uci d7b6 best_san Nb6]]
 set c5Game [lreplace $c5Game 1 1 [dict replace [lindex $c5Game 1] ply 23]]
+set c5Turn [lindex $c5Game 0]
 set c5Facts [::reviewcoach::punishmentFacts $c5Turn $c5Game]
 check "the punishment facts name no square the pawn has left" \
     [expr {[string first "c6" $c5Facts] < 0}] $c5Facts
@@ -1600,7 +1650,6 @@ check "and the fact does not put a black pawn on c6 for the model to take" \
     [expr {[string first "c6" $c5Line] < 0}] $c5Line
 check "its own block names it the same way" \
     [string match {*played: Black's 11...c5*} [::reviewcoach::moveFacts $c5Turn]]
-rename sc_pos {}
 
 # A cost both moves share is not a cost of the move that was played. The
 # engine's own move here keeps Black's castling right exactly as the played one
@@ -1669,6 +1718,13 @@ set flat [mv 9 white e2e4 inaccuracy 30 10]
 set flatList [::reviewcoach::costFacts $flat]
 checkEq "a move the balance vocabulary cannot tell apart costs nothing to say" \
     [llength $flatList] 0
+
+# The board stub goes back now: the three blocks above name moves through
+# `coordToSAN` - the shared gain, the two rooks on d4 and the balances - and with
+# no stub those calls were caught and the moves fell back to their UCI, so the
+# checks ran against a tree that could not name a move at all and could pass or
+# fail for reasons unrelated to what they name.
+rename sc_pos {}
 
 puts "\nthe prose markers"
 
