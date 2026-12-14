@@ -766,12 +766,19 @@ proc ::reviewdriver::planPositions {map plan} {
 # mover: no colour flip. `mate` is a distance to mate and becomes the encoding
 # the label ladder and the graph share. `lowerbound`/`upperbound` are bounds on a
 # score the engine never finished, which is not a verdict.
+#
+# This is the one place an engine line becomes a score the review reasons on, so
+# it is also the place the ceiling lives (::movelabels::capCp): a `cp` in the
+# thousands is how an engine reports a win it has proved but cannot yet call a
+# mate, not a count of pawns, and every figure built from this - the ladder's
+# pair, the comment's [%eval], a variation's score, the coach's facts - reads the
+# same number at the same ceiling.
 proc ::reviewdriver::lineScore {line} {
     if {[llength $line] < 4} { return "" }
     lassign $line depth score score_type pv
     if {$score eq "" || ![string is integer -strict $score]} { return "" }
     switch -- $score_type {
-        cp   { return $score }
+        cp   { return [::movelabels::capCp $score] }
         mate { return [::movelabels::mateToCp $score] }
     }
     return ""

@@ -61,6 +61,47 @@ set err [catch { ::seed::label "" } emptyLabel]
 checkEq "an empty score does not raise" $err 0
 checkEq "and has no label" $emptyLabel {}
 
+# A mate is a mate for the labels module, which builds the encoding, and not for a
+# threshold kept here. This module's own threshold was 94000, so every mate past
+# the 60th printed as a number - +939.00 for a mate in 61 - which is outside every
+# score a reader can believe and is not a "#" either. The game's review writes
+# this token and the ladder reads it back, so the two have to agree.
+check "the encoding's origin is the labels module's" \
+    [expr {$::seed::MATE_CP == 100000}]
+set mateLabels 1
+set roundTrip 1
+foreach d {1 2 17 59 60 61 99 100} {
+    set cp [::movelabels::mateToCp $d]
+    if {[::seed::label $cp] ne "#$d"} {
+        set mateLabels 0
+        puts "    (mate $d printed [::seed::label $cp])"
+    }
+    if {[::seed::score "\[%eval [::seed::label $cp]\]"] != $cp} { set roundTrip 0 }
+    set neg [expr {-$cp}]
+    if {[::seed::label $neg] ne "#-$d"} { set mateLabels 0 }
+    if {[::seed::score "\[%eval [::seed::label $neg]\]"] != $neg} { set roundTrip 0 }
+}
+check "every mate prints as #N, however far off" $mateLabels
+check "and the token reads back to the same score" $roundTrip
+checkEq "a mate past the encoding's reach is clamped, not a number" \
+    [::seed::score {[%eval #150]}] 90000
+
+# Nothing this module prints is outside a score a reader can believe, unless it
+# is a mate: an engine's proved-win cp (9165, or 20000 for a tablebase win) is not
+# 91.65 pawns, and the review's ladder reads it at the same ceiling.
+set insideRange 1
+foreach cp {-20000 -9165 -2001 -2000 -800 0 800 2000 2001 9165 20000} {
+    set txt [::seed::label $cp]
+    if {[scan $txt %f v] != 1 || abs($v) > 200.0} {
+        set insideRange 0
+        puts "    ($cp printed $txt)"
+    }
+}
+check "no score prints outside +/-200.00" $insideRange
+checkEq "a proved win prints at the ceiling" [::seed::label 9165] {+20.00}
+checkEq "and so does a tablebase win" [::seed::label -20000] {-20.00}
+checkEq "an ordinary score is untouched" [::seed::label -489] {-4.89}
+
 # The chart can show scores from the side to move; the stored value is White's.
 checkEq "white's chart keeps the stored sign" [::seed::forSide -35 black white] -35
 checkEq "an engine-side chart flips a black-to-move point" [::seed::forSide -35 black engine] 35

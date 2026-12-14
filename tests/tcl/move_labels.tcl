@@ -231,6 +231,53 @@ checkEq "and is not labelled a blunder" \
 checkEq "losing a mate in a mate-to-mate pair is still a blunder" \
     [::movelabels::label $mWon $mLost] blunder
 
+# The pair the owner's game supplied, and the reason the bands read units: the
+# engine searched the position before the move as a mate, and the position after
+# it as a number in its proved-win region. Subtracting a distance to mate from an
+# evaluation made a move that kept the mate a thousand-centipawn blunder, and the
+# commentary built from the same verdict invented a collapse.
+set m17 [::movelabels::mateToCp 17]
+set m13 [::movelabels::mateToCp 13]
+checkEq "giving up a forced mate for a proved win is no loss" \
+    [::movelabels::cpLoss $m17 8229] 0
+checkEq "and is not what the ladder calls it" \
+    [::movelabels::label $m17 8229] excellent
+checkEq "a mate kept for a longer mate is no loss" \
+    [::movelabels::label [::movelabels::mateToCp 12] 9165] excellent
+# ... while a mate given up for a level position is still the largest drop there
+# is, and walking into a mate is still a blunder, in either order of the pair.
+checkEq "a mate given up for a level position is a blunder" \
+    [::movelabels::label $m13 0] blunder
+checkEq "walking into a mate from a lost position is a blunder" \
+    [::movelabels::label -796 [::movelabels::mateToCp -12]] blunder
+
+# The engine's proved-win region: 9165 is not 91.65 pawns, and the same position
+# answers 800 with a different hash in hand. Two scores past the ceiling are two
+# ways of saying "won", so the pair cannot be a forty-pawn loss - and the ceiling
+# is where the ladder and the [%eval] token both read a score.
+check "a proved win reads at the ceiling" \
+    [expr {[::movelabels::capCp 9165] == $::movelabels::DECISIVE_CP}]
+check "a mate is not capped" [expr {[::movelabels::capCp $m17] == $m17}]
+check "an ordinary score is untouched" [expr {[::movelabels::capCp -489] == -489}]
+checkEq "won before, won now is no loss" [::movelabels::cpLoss 5085 8229] 0
+checkEq "and reads excellent" [::movelabels::label 5085 8229] excellent
+check "a proved win traded for +7.96 is not a mistake or a blunder" \
+    [expr {[::movelabels::severity [::movelabels::label 8186 796]] <= 3}]
+
+# The property the ceiling exists to keep: two scores past it are two ways of
+# saying "won", so a move between them is never a loss at all.
+set noFalseLoss 1
+foreach before {2001 5000 9165 20000} {
+    foreach after {2000 5000 8229 20000} {
+        set l [::movelabels::label $before $after]
+        if {$l ne "excellent"} {
+            set noFalseLoss 0
+            puts "    ($before -> $after read $l)"
+        }
+    }
+}
+check "no move between two proved wins is a loss" $noFalseLoss
+
 # Every mate, however far off, has to stay outside MATE_CP_THRESHOLD: a mate in
 # 101 used to encode to 89900 and be scored on the centipawn curve as if it were
 # an ordinary evaluation.

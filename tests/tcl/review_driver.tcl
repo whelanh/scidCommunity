@@ -636,6 +636,59 @@ checkEq "a move outside the window falls back to its successor" \
     [dict get $verd 3] {excellent 120}
 checkEq "a big drop past the window is a blunder" [dict get $verd 4] {blunder 800}
 
+puts "a won position read as a won position"
+
+# The pair the owner's game supplied. The engine searched the position before the
+# move as a mate (17) and the position after it in its proved-win region (-8229
+# from the side to move, i.e. White still wins): comparing a distance to mate with
+# an evaluation made a move that kept the mate a thousand-centipawn blunder, and
+# the coach's prose was built from that verdict.
+#
+# The played move is not the engine's first choice, so the verdict measures the
+# searched successor - the same shape the game had.
+proc tokenOk {token} {
+    if {[string index $token 0] eq "#"} { return 1 }
+    if {[scan $token %f v] != 1} { return 0 }
+    return [expr {abs($v) <= 200.0}]
+}
+proc verdictOf {rootLine succLine played} {
+    set map [::review::mainLineMap [list {position startpos moves} $played e7e5]]
+    set res [dict create 0 [dict create 1 $rootLine] 1 [dict create 1 $succLine]]
+    set ply 1
+    set v [dict get [::reviewdriver::verdicts $map $res] $ply]
+    lassign $v label eval_cp
+    return [list $label $eval_cp [::seed::label $eval_cp]]
+}
+lassign [verdictOf {22 17 mate {d2d4 e7e5}} {22 -8229 cp {e7e5 g1f3}} e2e4] \
+    lab evalCp token
+checkEq "a mate kept for a proved win is not a loss" $lab excellent
+checkEq "its score token is one a reader can believe" [tokenOk $token] 1
+
+# Both ends in the proved-win region, which is where the game's -50.85 and -82.29
+# came from: the same position answers 800 or 9165 depending on the hash, so two
+# such scores cannot be a forty-pawn loss either.
+lassign [verdictOf {22 5085 cp {d2d4 e7e5}} {22 -9165 cp {e7e5 g1f3}} e2e4] \
+    lab evalCp token
+checkEq "two proved wins are not a loss" $lab excellent
+checkEq "and its token is read at the ceiling too" [tokenOk $token] 1
+
+# The reverse pair, which improves the mover: an evaluation before the move and a
+# mate after it (score_type `mate`, which is how the engine reports one). An
+# improvement is never a loss, and the token is its "#N".
+lassign [verdictOf {22 300 cp {d2d4 e7e5}} {22 -17 mate {e7e5 g1f3}} e2e4] \
+    lab evalCp token
+checkEq "a move that reaches a mate is not a loss" \
+    [expr {[::movelabels::severity $lab] <= 2}] 1
+checkEq "and its token is the mate" $token {#17}
+
+# Every judged move in the game was inside +/-200.00 or a mate; this checks the
+# one conversion that makes that true, on the raw scores that broke it.
+foreach score {5085 8229 9165 20000 -9165} {
+    set cp [::reviewdriver::lineScore [list 22 $score cp {e2e4}]]
+    check "a raw $score reaches the review as a believable score" \
+        [tokenOk [::seed::label $cp]]
+}
+
 # A move with no successor and not the engine's choice has no measurement to
 # support a label: no verdict, rather than an "excellent" nothing measured.
 set short [dict remove $vres 4]

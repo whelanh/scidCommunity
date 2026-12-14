@@ -12,12 +12,37 @@
 # Pure Tcl: the comment text in, centipawns out. The caller walks the game.
 
 namespace eval ::seed {
-    # The chart draws mates at this magnitude, the same encoding the engine pass
-    # uses, so a stored mate and a searched mate look identical.
+    # The mate encoding's origin, shared with ::movelabels::mateToCp: a mate is
+    # 100000 - 100 * distance, and which values are mates is the labels module's
+    # answer (::movelabels::isMate) rather than a second threshold kept here. A
+    # [%eval] written from this module is read back by the ladder, so the two have
+    # to agree about the token or a mate in 61 prints as +939.00.
     variable MATE_CP 100000
     # Stored evaluations beyond this are clamped: the graph's vertical range is
     # a dozen pawns, and a +25.00 from a tablebase probe would flatten it.
     variable MAX_CP 1200
+}
+
+# A mate is recognised in one place, and it lives in the labels module: this
+# module writes the [%eval] the ladder reads back, and a second copy of the
+# threshold is how a mate in 61 came to print as +939.00 - past every score a
+# reader can believe, and not a "#" either. Load it the way the labels module
+# loads its own helpers when the file was not sourced first.
+if {[llength [info commands ::movelabels::isMate]] == 0} {
+    set _seedLabels {}
+    if {[info exists ::scidTclDir]} {
+        lappend _seedLabels [file join $::scidTclDir tools move_labels.tcl]
+    }
+    lappend _seedLabels [file join [file dirname [info script]] move_labels.tcl]
+    foreach _seedFile $_seedLabels {
+        if {[file exists $_seedFile]} {
+            catch { source -encoding utf-8 $_seedFile }
+            break
+        }
+    }
+    # The sourced module cleans up variables of its own, so these are named apart
+    # from its and removed without complaint.
+    unset -nocomplain _seedFile _seedLabels
 }
 
 # Centipawns from a move comment, or "" when it carries no evaluation.
@@ -30,7 +55,11 @@ proc ::seed::score {comment} {
     if {![regexp {\[%eval\s+([^\]\s]+)} $comment -> token]} { return "" }
     # A mate is written #N or #-N; anything else is a score.
     if {[regexp {^#(-?)(\d+)} $token -> sign n]} {
+        # The distance is clamped where mateToCp clamps it, so a "#150" someone
+        # wrote reads back as the furthest mate the encoding holds instead of as
+        # a number the ladder would call an evaluation.
         set dist [expr {$n eq "" ? 0 : $n}]
+        if {$dist > 100} { set dist 100 }
         set cp [expr {$MATE_CP - 100 * $dist}]
         return [expr {$sign eq "-" ? -$cp : $cp}]
     }
@@ -64,15 +93,20 @@ proc ::seed::forSide {cp side scoreside} {
 
 # The score as the graph's label shows it: pawns with a sign, or #N for a mate.
 # A missing score has no label; the chart's click path passes "" here.
+#
+# A mate is a mate here because the labels module says so - it owns the encoding -
+# and every other score is read at ::movelabels::capCp, the ceiling the ladder
+# reads too. That is what keeps a [%eval] token inside a number a reader can
+# believe: -20.00 for a position the engine has won, rather than the -91.65 its
+# proved-win encoding carries.
 proc ::seed::label {cp} {
     variable MATE_CP
     if {$cp eq ""} { return "" }
-    # A mate is anything past this: the encodings only ever reach it that way.
-    if {abs($cp) >= $MATE_CP - 100 * 60} {
+    if {[::movelabels::isMate $cp]} {
         set dist [expr {abs($cp) >= $MATE_CP ? 0 : int(($MATE_CP - abs($cp)) / 100)}]
         return [expr {$cp > 0 ? "#$dist" : "#-$dist"}]
     }
-    return [format {%+.2f} [expr {$cp / 100.0}]]
+    return [format {%+.2f} [expr {[::movelabels::capCp $cp] / 100.0}]]
 }
 
 # A dict of ply -> centipawns from a list of comments, where the list is indexed

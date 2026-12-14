@@ -103,6 +103,14 @@ namespace eval ::movelabels {
     # compensation is real and the engine has already priced it, so the board
     # figure must not overrule it.
     variable SOUND_LOSS 50
+    # A score at or past this is not a pawn count. Engines report a win they have
+    # proved but cannot yet call a mate in the thousands - Stockfish answers 9165
+    # for a position it mates in 13, and the same position answers 800 with a
+    # different hash in hand - and the win curve has flattened long before +20.00.
+    # The ladder and the [%eval] token both read a score at this ceiling, so a
+    # proved win before a move and a proved win after it cannot be subtracted from
+    # one another as if they were two pawn counts.
+    variable DECISIVE_CP 2000
 }
 
 # Mate distance to centipawns. 0 is UCI's `mate 0`, the side to move already
@@ -124,6 +132,23 @@ proc ::movelabels::isMate {cp} {
     return [expr {abs($cp) >= $MATE_CP_THRESHOLD}]
 }
 
+# One score, on the scale the review reads it at: a mate keeps its encoding (it
+# is a distance to mate, and prints as #N), and anything else is read at
+# DECISIVE_CP. Past that ceiling a "centipawn" is the engine's own encoding of a
+# win it has proved, not a measurement of material, and it moves with the search's
+# hashing: the same position answers 800 or 9165 depending on what the engine had
+# in hand. Reading every score at one ceiling is what stops "won before, won now"
+# arriving as a forty-pawn loss, and what keeps a [%eval] token inside a number a
+# reader can believe. Both the ladder's pair and the token go through here, so
+# they cannot disagree about what a score means.
+proc ::movelabels::capCp {cp} {
+    variable DECISIVE_CP
+    if {[isMate $cp]} { return $cp }
+    if {$cp > $DECISIVE_CP} { return $DECISIVE_CP }
+    if {$cp < -$DECISIVE_CP} { return -$DECISIVE_CP }
+    return $cp
+}
+
 # An engine score as `mover` sees it. UCI scores are from the side to move, so
 # they are negated when the mover is the other side.
 proc ::movelabels::forMover {cp mate stm mover} {
@@ -140,7 +165,23 @@ proc ::movelabels::forMover {cp mate stm mover} {
 
 # Centipawns given up, mate-aware and capped: a mate thrown away is the largest
 # loss the ladder has a name for, and an uncapped mate distance would dwarf it.
+#
+# Two guards keep the banded ladder from inventing a loss, and both are about the
+# units rather than about the move:
+#
+#   * A mate the mover holds is a distance to mate, not a count of pawns, so it
+#     cannot be subtracted from the evaluation of what the move reached. Giving up
+#     a mate for a position that still wins is a loss of certainty, and the win
+#     band is the scale that measures it - as it does for a mate given up for a
+#     level position, where it still says blunder. Walking INTO a mate is the other
+#     pair, and there the cp band still reads the largest loss there is.
+#   * Past DECISIVE_CP a score is the engine's encoding of a win it has proved, not
+#     a pawn count: it answers 9165 for a position it mates in 13 and 800 for the
+#     same position with a different hash in hand. Two such numbers cannot be
+#     subtracted into a loss either, so the cp band abstains and the win curve -
+#     which has flattened by then - decides.
 proc ::movelabels::cpLoss {before after} {
+    variable DECISIVE_CP
     if {[isMate $before] && [isMate $after]} {
         if {($before > 0) == ($after > 0)} { return 0 }
         # The signs say who mates, so negative to positive is the mover going
@@ -151,7 +192,14 @@ proc ::movelabels::cpLoss {before after} {
         if {$before < 0 && $after > 0} { return 0 }
         return 1000
     }
-    return [expr {min(1000, max(0, $before - $after))}]
+    if {[isMate $before] && $before > 0} { return 0 }
+    set b [capCp $before]
+    set a [capCp $after]
+    if {![isMate $b] && ![isMate $a] \
+        && (abs($b) >= $DECISIVE_CP || abs($a) >= $DECISIVE_CP)} {
+        return 0
+    }
+    return [expr {min(1000, max(0, $b - $a))}]
 }
 
 # Percentage points of winning chances given up, mate-aware.
@@ -161,7 +209,11 @@ proc ::movelabels::winDrop {before after} {
         if {$before < 0 && $after > 0} { return 0.0 }
         return 100.0
     }
-    set drop [expr {[::accuracy::winPercent $before] - [::accuracy::winPercent $after]}]
+    # The curve is the scale a mate and an evaluation do share: a mate encodes far
+    # enough out to read as 100% (or 0%), and a proved win reads at the ceiling,
+    # so no pair is compared as two numbers that never meant the same thing.
+    set drop [expr {[::accuracy::winPercent [capCp $before]] \
+        - [::accuracy::winPercent [capCp $after]]}]
     return [expr {max(0.0, $drop)}]
 }
 
@@ -535,7 +587,15 @@ proc ::movelabels::refine {label ctx} {
     # away. The engine keeps the veto - a loss under SOUND_LOSS is compensation it
     # has already priced, so a sacrifice it approves of is not an error - and a
     # walk that cannot show where the exchanges settle claims nothing.
-    if {!$A(is_best) && !$inBook && $A(cp_loss) >= $SOUND_LOSS \
+    #
+    # The veto's loss is the caller's `cp_loss`, or the plain difference of the
+    # ceiling-clamped pair when the ladder's band abstained there - in a proved-win
+    # position a score is not a pawn count, so `cp_loss` is 0 while the piece that
+    # was hung still moves the score by hundreds of centipawns, which is the fact
+    # the veto needs.
+    set vetoLoss [expr {max($A(cp_loss), \
+        min(1000, max(0, [capCp $A(cp_before)] - [capCp $A(cp_after)])))}]
+    if {!$A(is_best) && !$inBook && $vetoLoss >= $SOUND_LOSS \
         && abs($A(cp_before)) >= 500} {
         set base [severity $label]
         if {$base >= 1} {

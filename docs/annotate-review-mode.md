@@ -98,7 +98,11 @@ not advance.
 ## What the writer wrote that a label does not
 
 A review writes a verdict word and a `[%eval]` token
-(`::review::writeMove`). The classic annotator wrote marks, and those are the
+(`::review::writeMove`). The token is read at the review's own score ceiling
+(`::movelabels::capCp`): a mate prints as `#N`, and any other score prints inside
+±20.00, because an engine's proved-win centipawns (`9165`, `20000`) are not a
+count of pawns — see `docs/move-labels.md`. The classic annotator wrote marks,
+and those are the
 part other tools read, so the review writer writes them too — the two that need
 no dialog are the ones that survive in `review_annotate.tcl`:
 

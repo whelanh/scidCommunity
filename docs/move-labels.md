@@ -40,7 +40,10 @@ move.
 | blunder | anything larger | anything larger |
 
 Both bands are loss functions and neither is ever negative, so a move that
-improves the position cannot be demoted by the pair. A level position is decided
+improves the position cannot be demoted by the pair. Neither reads a pair whose
+halves are not the same kind of number — a distance to mate, or an engine's
+proved-win score — because subtracting those is a unit error; see *Scores past the
+ceiling*. A level position is decided
 by the win-percentage band exactly as before, because that band is the stricter
 one there; the centipawn band is the stricter one where a half pawn in a won
 position is a half pawn (a 60 centipawn loss used to ride in as `good` on a
@@ -137,16 +140,49 @@ checked against the legal moves, and both helpers **fail closed** — an error i
 the board work answers 1, so a question the position core could not answer
 unlocks neither `great` nor `brilliant`.
 
-## Mate
+## Mate, and the ceiling
 
 A mate is encoded with `::movelabels::mateToCp` at ±100000 (minus 100 per move
 of distance, with the distance clamped so every mate stays outside
 `MATE_CP_THRESHOLD`), far outside any score a search can return — Stockfish
 reports tablebase wins as centipawns in the thousands, so "a big number means
 mate" would misread them. Distance 0 is UCI's `mate 0`, the side to move already
-mated, and encodes as the largest loss for that side: the move that delivered
-the mate is a win of 100% for the mover, and being mated is the largest drop
-there is.
+mated, and encodes as the largest loss for that side: the move that delivered the
+mate is a win of 100% for the mover, and being mated is the largest drop there
+is.
+
+Which values are mates is `::movelabels::isMate`, and it is the only answer:
+`::seed::label` writes the `[%eval]` token the ladder reads back, so a second
+threshold there (it used to be 94000) printed a mate in 61 as `+939.00` — a score
+no reader can believe, and not a `#` either.
+
+### Scores past the ceiling
+
+A "centipawn" past `::movelabels::DECISIVE_CP` (±20.00) is not a count of pawns.
+It is how an engine reports a win it has proved but cannot yet call a mate:
+Stockfish answers `9165` for a position it mates in 13, and the same position
+answers `800` with a different hash in hand. Comparing two such numbers, or one of
+them with an evaluation, invents a loss that no move made.
+
+`::movelabels::capCp` is the one conversion both readers share — it leaves a mate
+alone and reads every other score at the ceiling — and it is applied where an
+engine line becomes a score the review reasons on
+(`::reviewdriver::lineScore`), so the ladder's pair, the `[%eval]` token in the
+comment, a variation's score and the coach's facts all read the same number. What
+that leaves the ladder is:
+
+- **A mate the mover holds** is a distance to mate, so `cpLoss` does not subtract
+  it: giving up a forced mate for a position that still wins is a loss of
+  certainty, and the win band measures it (a mate given up for a *level* position
+  is still a blunder, and so is walking into one).
+- **Either side at the ceiling** means "won", so the cp band abstains there too
+  and the win band decides. The board rule still speaks, on its own measured loss
+  (`SOUND_LOSS`), which is how a piece hung in a +25.00 position stays a mistake.
+
+The symptom this exists for is a game where `43...Rxf4` read Blunder beside
+`[%eval -82.29]`: the ladder was subtracting a mate from a proved win. It now
+reads Excellent, `46...Kd3` no longer reads "missed chance", and no `[%eval]` in
+the game is outside ±20.00 unless it is a `#`.
 
 ## Using it
 
@@ -156,7 +192,7 @@ there is.
 | `game {cps {bestPlies {}}}` | a whole game from one evaluation list (White's view, as `::accuracy::calculate` takes it), judging each ply from its own player's side |
 | `forMover {cp mate stm mover}` | an engine score (side to move's view) as the mover sees it |
 | `winDrop`, `cpLoss` | the two measurements the ladder is built on |
-| `mateToCp`, `isMate` | the mate encoding |
+| `mateToCp`, `isMate`, `capCp` | the mate encoding, and the one score conversion (a mate as a mate, everything else at `DECISIVE_CP`) |
 | `refine {label ctx}` | the refined label, from what the move did and the engine's other lines |
 | `captureVictim {pos uci}` | the piece a move takes, en passant included |
 | `isFreeCapture {fen uci}` | takes a piece standing there for free |
@@ -193,7 +229,10 @@ withdrawn at +1.50 but not at +1.40, and a forced mate in a won position is stil
 `great`. The material walk is checked on real boards (a rook given away in a lost
 position and in a won one, a piece for a pawn that needs two plies to settle, an
 even trade that nets zero, a line too short to settle, an unplayable line) as
-well as on fixed contexts; 216 checks in all.
+well as on fixed contexts; 228 checks in all. The mate-and-ceiling rows pin the
+pair the review actually receives from a won endgame — a mate before the move, a
+proved-win score after it — and assert that no move between two won positions is
+ever a loss.
 
 ## Related
 
