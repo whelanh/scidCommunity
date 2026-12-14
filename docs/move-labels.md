@@ -213,6 +213,28 @@ ranked figure and saw a loss. One source for both makes that impossible, and it
 is the invariant a move the engine's own successor search rates above its best
 line has a loss of exactly zero.
 
+## The evidence behind the ceiling
+
+The ceiling is `DECISIVE_CP` (20.00), applied where a score is *read*, not where
+it is produced: two engine scores in a decided position can differ by tens of
+pawns because a deep search reports a proved win in the thousands, and a hash
+state changes which number it reports (the same position answered 5085 warm and
+7932 cold in one game).
+
+Whether the score should instead be ceiled in front of the win-percentage curve —
+Lichess's shape, whose `Eval.Cp.CEILING` is 1000 — was measured over a 141-game
+band-stratified corpus (`scripts/score-cap-study/REPORT.md`). It should not be:
+the curve is already flat past 1000 (`winPercent(2000)` is 99.9367, `(5000)` is
+100.0000), so an 8200-to-5085 swing moves it 0.0000 points and changes no accuracy
+figure; while a ceiling in front of the curve turns a real collapse from +8000 to
++1000 into a **perfect** move (100.00 accuracy at a 1000 ceiling against 89.54
+uncapped). Exposure on that corpus is 1.0% of moves at 1000 and 0.03% at 2000, and
+the three ceilings produce identical label tallies.
+
+The instability the review *does* have is the search, not the ceiling: one thread
+repeats byte-identically while four threads change one move's label in four
+between runs (`docs/review-threads.md`, `scripts/score-cap-study/threads.md`).
+
 ## Using it
 
 | Proc | Purpose |
@@ -273,3 +295,5 @@ positions is ever a loss.
   state, from `tcl/tools/comment_facts.tcl`.
 - `docs/review-ui.md` — the engine window's Game Review and Move Comment
   buttons, which is what turns these labels into a game's comments.
+- `docs/review-threads.md` — what the pass's thread count costs in
+  reproducibility and wall time, and when a re-measurement is owed.
