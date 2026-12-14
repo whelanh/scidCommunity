@@ -537,6 +537,41 @@ checkEq "and the rook's square it was encoded on is empty afterwards" \
     [lindex [dict get [::chessboard::makeMove [::chessboard::fromFen $castle960Fen] e8a8] board] \
         [::chessboard::sqIndex a8]] ""
 
+# A castle empties two squares. The save/benefit difference skipped only the
+# king's from-square, so a rook that was hanging on h1 before O-O was reported
+# as protected ON h1 after it - a square the rook had left for f1 on the way.
+puts "\na castle empties the rook's square too"
+
+set castleRookFen {4k2r/8/8/8/8/8/8/4K2R w K - 0 1}
+checkEq "e1g1 empties the king's square and the rook's" \
+    [::facts::vacatedSquares $castleRookFen e1g1 w] {e1 h1}
+checkEq "the hanging rook that castled away is not a piece the move protects" \
+    [::facts::gainsOf $castleRookFen e1g1 w] {}
+checkEq "and the motif block says nothing about it" \
+    [::facts::motifLines [dict create fen_before $castleRookFen played e1g1 \
+        side white ply 21 classification good]] {}
+
+# The queenside castle moves the a-rook to d1, and a1 is the same trap.
+set castleQueenFen {r3k3/8/8/8/8/8/8/R3K3 w Q - 0 1}
+checkEq "e1c1 empties a1 as well" \
+    [::facts::vacatedSquares $castleQueenFen e1c1 w] {a1 e1}
+checkEq "the hanging rook on a1 is not protected on the square it left" \
+    [::facts::gainsOf $castleQueenFen e1c1 w] {}
+
+# The other direction, so the fix is not just silence: after O-O the rook on f1
+# defends the first rank, so a hanging rook on a1 IS saved - and the h1 rook,
+# which only left its square, is still not named.
+set castleSavesFen {r6r/8/8/8/8/8/8/R3K2R w KQ - 0 1}
+checkEq "the rook the castle really defends is still reported" \
+    [::facts::motifLines [dict create fen_before $castleSavesFen played e1g1 \
+        side white ply 21 classification good]] [list {it protects the rook on a1}]
+checkEq "and gainsOf names that one, and only that one" \
+    [::facts::gainsOf $castleSavesFen e1g1 w] [list {protects the rook on a1}]
+
+# Any other move empties one square, so nothing else about the difference moved.
+checkEq "a plain move still empties only its from-square" \
+    [::facts::vacatedSquares {rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1} b1c3 w] b1
+
 # ---------------------------------------------------------------------------
 # The engine's line, as a scoresheet writes it (#422 item 2)
 #

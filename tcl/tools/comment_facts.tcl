@@ -282,6 +282,31 @@ proc ::facts::describeMove {fen uci} {
         side [sideWord $mover]]
 }
 
+# The squares this move emptied, read from the boards rather than from the
+# encoding. A castle moves two pieces - the king and a rook - and only the
+# king's from-square is the encoding's `from`. A save/benefit difference that
+# skips just that one square treats the rook's square as a piece our move has
+# saved: from {4k2r/8/8/8/8/8/8/4K2R w K - 0 1} a hanging rook on h1 is off h1
+# once e1g1 is played, so the difference reported "it protects the rook on h1"
+# about the square the rook left. Naming the rook's home file would answer
+# standard chess alone, and a Chess960 castle may put its rook on any file, so
+# the board answers it: a square where one of ours stood and a different piece
+# (or nothing) stands afterwards was vacated by this move.
+proc ::facts::vacatedSquares {fen uci mover} {
+    if {[catch { set before [::chessboard::fromFen $fen] }]} { return {} }
+    if {[catch { set after [::chessboard::makeMove $before $uci] }]} { return {} }
+    set bb [dict get $before board]
+    set ab [dict get $after board]
+    set out {}
+    for {set i 0} {$i < 64} {incr i} {
+        set p [lindex $bb $i]
+        if {$p eq "" || [::chessboard::colorOf $p] ne $mover} continue
+        if {[lindex $ab $i] eq $p} continue
+        lappend out [::chessboard::sqName $i]
+    }
+    return $out
+}
+
 # The most valuable thing the side to move can win (piece, square, value).
 proc ::facts::biggestTarget {fen} {
     set pos [::chessboard::fromFen $fen]
@@ -723,6 +748,10 @@ proc ::facts::gainsOf {fen uci mover} {
     # bishop back. An attack by a piece that is itself lost on the square is not
     # a threat, and a capture that is taken back is a trade.
     set fromSq [dict get $d from]
+    # Squares this move emptied: a castle moves a rook as well as the king, and
+    # skipping only `from` read the vacated rook square as a piece the move had
+    # saved ("it protects the rook on h1" after O-O, where h1 is empty).
+    set vacated [vacatedSquares $fen $uci $mover]
     # The square the moved piece now stands on: for a Chess960 castle `to` is
     # the rook's square and the board there is empty, so the arrival check ran
     # on a square nothing had landed on.
@@ -760,7 +789,7 @@ proc ::facts::gainsOf {fen uci mover} {
 
     # pieces of ours that stop being hangable
     foreach e $mineBefore {
-        if {[lindex $e 1] eq $fromSq} continue
+        if {[lsearch -exact $vacated [lindex $e 1]] >= 0} continue
         if {[lsearch -exact $mineAfter $e] >= 0} continue
         set sq [::chessboard::sqIndex [lindex $e 1]]
         set stillAttacked 0
@@ -988,9 +1017,13 @@ proc ::facts::motifLines {m} {
     set theirsAfter [hangingPieces [::chessboard::toFen $after] $them]
 
     # The piece that moved is special: it did not "save" itself by leaving a
-    # square, and it is not "left hanging" on a square it never stood on.
+    # square, and it is not "left hanging" on a square it never stood on. A
+    # castle empties two squares - the king's and the rook's - so the difference
+    # below skips every square this move vacated, not just `from`: h1 was empty
+    # after O-O and the line still claimed the move protected the rook there.
     set fromSq [dict get $p from]
     set toSq [dict get $p lands]
+    set vacated [vacatedSquares $fb $played $mover]
     set wasHangingAtFrom [expr {[lsearch -exact $mineBefore [list [dict get $p piece] $fromSq]] >= 0}]
     set isHangingAtTo [expr {[lsearch -exact $mineAfter [list [dict get $p piece] $toSq]] >= 0}]
     set newHangs {}
@@ -1000,7 +1033,7 @@ proc ::facts::motifLines {m} {
     }
     set newSaves {}
     foreach e $mineBefore {
-        if {[lindex $e 1] eq $fromSq} continue
+        if {[lsearch -exact $vacated [lindex $e 1]] >= 0} continue
         if {[lsearch -exact $mineAfter $e] < 0} { lappend newSaves $e }
     }
     if {$wasHangingAtFrom && !$isHangingAtTo} {
