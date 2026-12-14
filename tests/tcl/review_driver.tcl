@@ -119,6 +119,11 @@ set enginecfg {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {
     {Hash 256 spin 16 1 4096}
     {MultiPV 1 spin 1 1 10}
 }}
+# The same preset with a time cap. A depth-bound preset runs the pass on one
+# thread whatever its Threads say (docs/review-threads.md), so the ceiling a
+# preset's threads are cut to is tested on a TIME-bound one, where they are
+# actually taken.
+set timedcfg [list {*}$enginecfg [dict create movetime 3000]]
 
 puts "a run that never timed out still counts its timeouts"
 
@@ -130,7 +135,13 @@ checkEq "at zero" [dict get [::reviewdriver::blankState] cloudTimeouts] 0
 
 puts "what a pass runs with"
 ::review::reset
-checkEq "threads come from the engine's config" [dict get [::review::effective $enginecfg] threads] 8
+# A preset with no time cap is a DEPTH-bound pass, and a depth-bound pass runs
+# on one thread: the depth arrives either way, and the threads only cost nodes,
+# wall time and a different label on a rerun.
+checkEq "a depth-bound pass asks for one thread, whatever the config says" \
+    [dict get [::review::effective $enginecfg] threads] 1
+checkEq "a time-bound pass takes the config's threads" \
+    [dict get [::review::effective $timedcfg] threads] 8
 checkEq "and so does hash" [dict get [::review::effective $enginecfg] hash] 256
 # Lines is the preset's MultiPV now, floored at two: a verdict needs a second
 # line, so one line cannot be a review.
@@ -138,7 +149,7 @@ checkEq "the preset's MultiPV is the pass's line count" \
     [dict get [::review::effective $enginecfg] mpv] 2
 ::review::setValue threads 2
 checkEq "the preset still wins over a ::review value" \
-    [dict get [::review::effective $enginecfg] threads] 8
+    [dict get [::review::effective $timedcfg] threads] 8
 set three {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{MultiPV 3 spin 1 1 10}}}
 checkEq "a preset asking for three lines gets three" \
     [dict get [::review::effective $three] mpv] 3
@@ -162,14 +173,16 @@ checkEq "nor its hash" \
 # again beside the window's own engine. A preset sized for an interactive search
 # on a 128 GB machine (Threads 64, Hash 110000) put two ~107 GB searches in RAM
 # and systemd-oomd killed the session 28 positions into a 90-position review.
-set huge {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{Threads 64} {Hash 110000}}}
+set huge [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+    {{Threads 64} {Hash 110000}} [dict create movetime 3000]]
 checkEq "a pass takes at most its share of the preset's threads" \
     [dict get [::review::effective $huge] threads] 8
 checkEq "and at most a TT a batch search can use" \
     [dict get [::review::effective $huge] hash] 2048
 checkEq "a preset below the thread ceiling keeps its threads" \
-    [dict get [::review::effective $enginecfg] threads] 8
-set modest {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{Threads 4} {Hash 128}}}
+    [dict get [::review::effective $timedcfg] threads] 8
+set modest [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+    {{Threads 4} {Hash 128}} [dict create movetime 3000]]
 checkEq "and one below both keeps its hash" \
     [dict get [::review::effective $modest] hash] 128
 ::review::reset
@@ -192,19 +205,19 @@ proc ::tr {key args} {
     }
 }
 puts "\nthe note the dialog shows is the pass's own"
-set noted {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
-    {{Threads 8} {Hash 256} {MultiPV 3}}}
+set noted [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+    {{Threads 8} {Hash 256} {MultiPV 3}} [dict create movetime 3000]]
 checkEq "threads, hash, lines and the pass's depth, from the preset" \
     [::reviewui::presetNote $noted] \
-    {Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine preset)}
+    {Threads 8, Hash 256 MB, Lines 3, Depth 18, Time cap (ms): 3000 (from engine preset)}
 check "the note names the preset as the source" \
     [string match {* (from engine preset)} [::reviewui::presetNote $noted]]
 checkEq "a preset sized for an interactive search is shown as the pass's share" \
     [::reviewui::presetNote $huge] \
-    {Threads 8/64, Hash 2048/110000 MB, Lines 2, Depth 18 (from engine preset)}
+    {Threads 8/64, Hash 2048/110000 MB, Lines 2, Depth 18, Time cap (ms): 3000 (from engine preset)}
 checkEq "a preset below both ceilings is shown as it is" \
     [::reviewui::presetNote $modest] \
-    {Threads 4, Hash 128 MB, Lines 2, Depth 18 (from engine preset)}
+    {Threads 4, Hash 128 MB, Lines 2, Depth 18, Time cap (ms): 3000 (from engine preset)}
 checkEq "the preset's Limits are the note's depth and cap" \
     [::reviewui::presetNote {Deep /x {} {} 0 0 {} 1 {{MultiPV 3}} {depth 30 movetime 900}}] \
     {Lines 3, Depth 30, Time cap (ms): 900 (from engine preset)}
@@ -330,7 +343,10 @@ check "the next one up is not" [expr {![::reviewdriver::reservedId 29]}]
 feed InfoConfig {Threads 8 Hash 256 MultiPV 3}
 set opt [lsearch -inline $::sent {send 20 SetOptions*}]
 check "the pass asks for its own MultiPV" [string match {*MultiPV 3*} $opt]
-check "and passes the engine's threads" [string match {*Threads 8*} $opt]
+# This preset states no time cap, so the pass is depth-bound and asks for a
+# single thread: the threads cannot buy depth it has already limited.
+check "a depth-bound pass asks the engine for one thread" [string match {*Threads 1*} $opt]
+check "and not for the preset's own" [expr {![string match {*Threads 8*} $opt]}]
 checkEq "the first position is searched at the review depth" [lindex $::sent end] {send 20 Go {{fen A} {{depth 18}}}}
 
 feed InfoPV {1 10 12 500 200 0 0 90 cp 0 e2e4 e7e5}
@@ -392,7 +408,8 @@ puts "a pass over a preset set up for a long analysis"
 set ::sent {}
 ::reviewdriver::stop $token
 pump
-set huge {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {{Threads 64} {Hash 110000}}}
+set huge [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+    {{Threads 64} {Hash 110000}} [dict create movetime 3000]]
 set token [::reviewdriver::start $huge {{4 {fen A}}} 3 [dict create depth 18] ::onProgress ::onDone]
 feed InfoConfig {}
 set opt [lsearch -inline $::sent {send 20 SetOptions*}]

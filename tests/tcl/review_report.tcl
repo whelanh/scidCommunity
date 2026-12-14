@@ -443,6 +443,24 @@ check "ten majors-and-minors is over" [::reviewreport::openingOver $tenFen]
 checkEq "and eleven is the count" [::reviewreport::majorsMinors $elevenFen] 11
 check "eleven is not" [expr {![::reviewreport::openingOver $elevenFen]}]
 
+# Which signal ended the opening, and the number that crossed: the coach's FACTS
+# names it, so a reader can check the boundary against the board instead of
+# taking a move number on trust. The order is the one the test has always
+# applied, and "" is "still an opening".
+checkEq "a position still in the opening names no signal" \
+    [::reviewreport::openingBoundary $openingFen] ""
+checkEq "the material signal carries the count it fell to" \
+    [::reviewreport::openingBoundary $tenFen] {signal pieces value 10}
+checkEq "Smyrnov's test is its own signal" \
+    [dict get [::reviewreport::openingBoundary $smyrnovFen] signal] smyrnov
+checkEq "and mixedness carries the score that crossed 150" \
+    [dict get [::reviewreport::openingBoundary $sharpFen] signal] mixedness
+check "its value is above the threshold, not the threshold itself" \
+    [expr {[dict get [::reviewreport::openingBoundary $sharpFen] value] > 150}] \
+    [::reviewreport::openingBoundary $sharpFen]
+checkEq "at exactly 150 there is no boundary" \
+    [::reviewreport::openingBoundary $mixed150Fen] ""
+
 # The boundary the report writes: the first ply whose position is over, less
 # one. `openingTo` is the ply the opening phase ends on.
 proc phaseMoves {default total overrides} {

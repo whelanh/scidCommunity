@@ -394,6 +394,10 @@ proc ::review::presetLimits {enginecfg} {
 #
 # Threads and Hash: the preset's, capped as a pass's share (MAX_PASS_THREADS /
 # MAX_PASS_HASH) because the pass is a second process beside the window's engine.
+# Threads take one further rule: a pass limited by depth runs on one thread,
+# because threads cannot make a fixed-depth search deeper and the pass measured
+# them changing labels (~25%) and doubling the wall clock - see the code below
+# and docs/review-threads.md.
 # MultiPV: the preset's, floored at 2 - a verdict without a second line cannot
 # tell a mistake from the only move available - and capped at MAX_MPV, the widest
 # the review's own controls and variations go. Depth and time: the preset's
@@ -429,6 +433,20 @@ proc ::review::effective {enginecfg} {
     if {$mpv < 2} { set mpv 2 }
     if {$mpv > $MAX_MPV} { set mpv $MAX_MPV }
     set lim [::review::passLimits [::review::presetLimits $enginecfg]]
+    # Threads, read against the limit the pass will search under. A DEPTH-bound
+    # pass stops at the same depth whatever the thread count, and the pass pays
+    # for the extra threads: at a fixed depth four threads searched 8.4 times the
+    # nodes and finished 2.1 times slower, and one judged move in four came out
+    # with a different label than the same position searched again - the table
+    # is written by every thread and read racily on purpose. A TIME-bound pass
+    # keeps the preset's threads, capped at MAX_PASS_THREADS by the ceiling
+    # above, because there the extra nodes buy depth, which is what threads are
+    # for. The measurements are in docs/review-threads.md.
+    #
+    # A preset that states no Threads keeps stating none: "" is the engine's own
+    # default, and a pass may not invent an option the engine does not
+    # advertise. So the rule bites where a preset has an answer to override.
+    if {$threads ne "" && [dict get $lim movetime] eq ""} { set threads 1 }
     # The pre-pass switch: config over the built-in default, and the config wins
     # even when the answer is "off". Nothing global is consulted - the row that
     # used to hold it is gone, so the only two answers are the preset's and the

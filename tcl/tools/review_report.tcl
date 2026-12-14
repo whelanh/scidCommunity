@@ -381,11 +381,31 @@ proc ::reviewreport::mixedness {fen} {
     return $acc
 }
 
-# The opening is over on the first of the three signals to fire.
+# The opening is over on the first of the three signals to fire. Kept as a
+# boolean for the callers that only ask whether the phase ended; the signal
+# itself is answerable, because the coach's FACTS names which one it was.
 proc ::reviewreport::openingOver {fen} {
-    return [expr {[majorsMinors $fen] <= 10 ||
-                  [smyrnovOver $fen] ||
-                  [mixedness $fen] > 150}]
+    return [expr {[openingBoundary $fen] ne ""}]
+}
+
+# Which of the three signals ended the opening in this position, in the order
+# the test has always applied them, or "" while it is still an opening. The
+# value is the measurement that crossed, so a fact can say "the mixedness
+# signal crossed 150" and a reader can check it: a boundary stated only as a
+# ply number cannot be told from a move count.
+proc ::reviewreport::openingBoundary {fen} {
+    set pos [boardOf $fen]
+    if {$pos eq ""} { return "" }
+    # majorsMinors counts the pieces beyond the pawns, both sides summed.
+    set n 0
+    foreach p [dict get $pos board] {
+        if {$p ne "" && [string tolower $p] in {n b r q}} { incr n }
+    }
+    if {$n <= 10} { return [dict create signal pieces value $n] }
+    if {[smyrnovOver $fen]} { return [dict create signal smyrnov value 1] }
+    set m [mixedness $fen]
+    if {$m > 150} { return [dict create signal mixedness value $m] }
+    return ""
 }
 
 # The endgame test, in the terms of the sources it comes from. Speelman's
@@ -450,30 +470,45 @@ proc ::reviewreport::phaseSplit {moves} {
     set total [expr {[llength $moves] ? [dict get [lindex $moves end] ply] : 0}]
     if {$total == 0} { return {} }
     set openingTo $total
+    # The signal that ended the opening, carried with the split: the split is
+    # where it is decided, so it is also the only place that can say which
+    # signal fired without deriving the boundary a second time.
+    set boundary ""
     foreach m $moves {
         set ply [dict get $m ply]
         set fen [dict get $m fen_after]
-        if {$fen ne "" && [openingOver $fen]} {
+        set sig ""
+        if {$fen ne ""} { set sig [openingBoundary $fen] }
+        if {$sig ne ""} {
+            set boundary [dict merge $sig [dict create ply $ply]]
             set openingTo [expr {$ply - 1}]
             break
         }
     }
     set end ""
+    set endPoints 0
     foreach m $moves {
         set ply [dict get $m ply]
         if {$ply <= $openingTo} { continue }
         set fen [dict get $m fen_after]
-        if {$fen ne "" && [endgameNow $fen]} { set end $ply ; break }
+        if {$fen ne "" && [endgameNow $fen]} {
+            set end $ply
+            catch { set endPoints [pointsOnBoard $fen] }
+            break
+        }
     }
     set midFrom [expr {$openingTo + 1}]
     set midTo [expr {$end eq "" ? $total : $end - 1}]
     set endFrom [expr {$end eq "" ? $total + 1 : $end}]
+    set endStart ""
+    if {$end ne ""} { set endStart [dict create ply $end points $endPoints] }
     set endStats ""
     if {$end ne ""} { set endStats [phaseStats $moves $endFrom $total] }
     return [dict create \
         opening [phaseStats $moves 1 $openingTo] \
         middlegame [phaseStats $moves $midFrom $midTo] \
-        endgame $endStats]
+        endgame $endStats \
+        openingEnd $boundary endgameStart $endStart]
 }
 
 # ── the pass's moves ────────────────────────────────────────────────────────

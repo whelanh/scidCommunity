@@ -56,6 +56,23 @@ depth-limited in practice — depth 22 finished in 3.6–6.4 s against a 120 s
 `movetime` — so at the shipped presets the depth bound arrives first and threads
 cannot buy anything.
 
+## The rule the pass runs by
+
+`::review::effective` (`tcl/tools/game_review.tcl`) reads the limits the pass will
+search under and decides Threads from them:
+
+- **Depth-bound** (`::review::passLimits` gives no movetime): **1 thread**,
+  whatever the preset's Threads say. The depth arrives either way; the threads
+  would only add duplicated nodes, wall time and a different label on a rerun.
+- **Time-bound** (movetime set): the preset's Threads, still capped at
+  `MAX_PASS_THREADS` (8), because there the extra nodes buy depth.
+
+A preset that states no Threads is left stating none: "" is the engine's own
+default, and the pass does not invent a UCI option the engine does not
+advertise. The preset itself is never rewritten — only the numbers the pass
+takes from it. The same proc decides for every pass (Game Review, Move Comment,
+batch annotate, the rapid pass, the threat probe), so there is one rule.
+
 ## Scope of the result — read this before reusing the numbers
 
 - **Engine and version specific.** Both the node overhead of Lazy SMP and its

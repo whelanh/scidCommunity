@@ -1326,6 +1326,47 @@ check "a note never narrates the continuation of the punishment" \
 check "the phase rules forbid walking the moves backwards as well as forwards" \
     [expr {[string first "backward" $pp] >= 0 && [string first "earlier" $pp] >= 0 \
         && [string first "finally" $pp] >= 0}] $pp
+
+# One move rule, in all three blocks. Every move the prose names carries its
+# number in annotation form, a move the game did not play is hypothetical, and a
+# line is one move deep. The block that competed with the first of those -
+# "describe a move only in FACTS' words: it moved from x to y, took the piece on
+# z" - is what the model followed instead, and is how "the bishop grabbing the
+# b4 pawn" reached a review with no move number anywhere in it.
+set missing {}
+set contradicting {}
+foreach kind {move phase summary} {
+    set rules ""
+    switch -- $kind {
+        move    { set rules [::reviewcoach::moveRules] }
+        phase   { set rules [::reviewcoach::phaseRules] }
+        summary { set rules [::reviewcoach::summaryRules] }
+    }
+    foreach want [list \
+        "Name every move you mention by its annotation, with its number" \
+        "A move the game did not play is hypothetical" \
+        "Whether a move is hypothetical is a question about that move alone" \
+        "Go one move into a line" ] {
+        if {[string first $want $rules] < 0} { lappend missing "$kind: $want" }
+    }
+    # The permissive wordings, in the words they used. "never add that it was
+    # not played" forbade the one thing that lets a reader tell a line from the
+    # game, so it went with them.
+    foreach gone [list "it moved from x to y" "took the piece on z" \
+                       "never add that it was not played"] {
+        if {[string first $gone $rules] >= 0} { lappend contradicting "$kind: $gone" }
+    }
+}
+check "all three blocks carry the move rule, the hypothetical rule and the depth bound" \
+    [expr {![llength $missing]}] $missing
+check "and none still offers to describe the piece and the squares instead" \
+    [expr {![llength $contradicting]}] $contradicting
+check "the move block treats a better move as the punishment is treated" \
+    [expr {[string first "A better move is treated as the punishment is" \
+        [::reviewcoach::moveRules]] >= 0}] [::reviewcoach::moveRules]
+check "and says whether the game played the punishment" \
+    [expr {[string first "says whether the game played it" \
+        [::reviewcoach::moveRules]] >= 0}] [::reviewcoach::moveRules]
 # A model may put the three labels on one line; the values are still three, and
 # the parse must split on the labels rather than on newlines.
 set oneLine [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9. LEVEL: both played like club players. OPENING: French: Advance"]
@@ -1401,8 +1442,12 @@ set ex2 "Black taking on e4 and losing the queen for a rook is a summary"
 set sinstr [string map [list $doc ""] $sp]
 check "the summary prompt carries its worked examples" \
     [expr {[string first $ex1 $sp] >= 0 && [string first $ex2 $sp] >= 0}]
+# The naming rule's own examples are the annotation every block carries now, so
+# they come out with the worked sentences: what the check is about is a square
+# the instruction invented, not one it shows as the shape of a reference.
 check "and names no square outside them" \
-    [expr {![regexp -- {[a-h][1-8]} [string map [list $ex1 "" $ex2 ""] $sinstr]]}]
+    [expr {![regexp -- {[a-h][1-8]} \
+        [string map [list $ex1 "" $ex2 "" {9.b3} "" {9...a6} ""] $sinstr]]}]
 
 puts "\nwhat a review asks for"
 
@@ -1473,6 +1518,31 @@ foreach item $prompts {
     if {[string first "FACTS:" [dict get $item prompt]] <= 0} { incr nofacts }
 }
 checkEq "and every prompt carries its own facts" $nofacts 0
+
+# The phase boundary is named, with the signal that set it. FACTS used to say
+# only "moves in this phase: 1-4", which leaves a reader unable to tell where the
+# opening stopped - and leaves a model free to count moves and invent a boundary
+# of its own. Plies 9 and later carry a board with ten pieces beyond the pawns,
+# which is the count that ends the opening here.
+set opf [::reviewcoach::phaseFacts $judged opening]
+check "the opening section says which move closed it" \
+    [expr {[string first "the opening phase ends after" $opf] >= 0}] $opf
+check "and which signal crossed, with the number it crossed at" \
+    [expr {[string first "when the pieces beyond the pawns fell to 10" $opf] >= 0}] $opf
+checkEq "the mixedness signal is named with its own measurement" \
+    [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
+    "the mixedness signal crossed 168"
+checkEq "and Smyrnov's test is named as the test it is" \
+    [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]] \
+    "every minor piece had left its home square and both sides' rooks were connected"
+# The move the boundary names is an index entry, not a description: given the
+# SAN the pass stores, the annotation carries the number a reader looks for -
+# and the number is the FEN's own fullmove, which is what ::facts::annotated
+# has always used, not a count from the start of the game.
+set bm [lindex $judged 8]
+dict set bm san Bg5
+checkEq "the boundary's move is named by its annotation" \
+    [::reviewcoach::annotationOf $bm] "1.Bg5"
 
 # Each question travels in two halves so the batch can send the shared one once:
 # `ask` is what is particular to this question, `rules` is what every question of
@@ -1604,9 +1674,30 @@ foreach item $punished {
     }
 }
 check "the punishment reaches the move prompt, and its continuation does not" \
-    [expr {[string first "the punishment: the knight moves from b8 to c6" $mprompt] >= 0 \
+    [expr {[string first "the knight moves from b8 to c6" $mprompt] >= 0 \
         && [string first "g1f3" $mprompt] < 0 \
         && [string first "d2d4" $mprompt] < 0}] $mprompt
+# The game answered 1.e4 with 1...e5; the engine's answer is 1...Nc6. The fact
+# says the game did not play it, which is what lets the note call it
+# hypothetical: a note that read "Black follows with the bishop to g5" was
+# describing an answer the game never gave, and no fact contradicted it.
+check "a punishment the game did not play says so" \
+    [expr {[string first "the punishment, which the game did not play:" $mprompt] >= 0 \
+        && [string first "where the game played" $mprompt] >= 0}] $mprompt
+set p1played [mv 2 black b8c6 good -300 -300]
+dict set p1played best_pv {b8c6 g1f3 d2d4}
+set asPlayed [::reviewcoach::buildPrompts [list $p0 $p1played] {}]
+set pprompt ""
+foreach item $asPlayed {
+    if {[dict get $item kind] eq "moment" && [dict get $item key] == 1} {
+        set pprompt [dict get $item prompt]
+    }
+}
+# The same punishment, and this time the game played it: it is a fact, and the
+# fact says it the plain way rather than hedging a move the scoresheet shows.
+check "a punishment the game played is stated as a fact" \
+    [expr {[string first "the punishment: the knight moves from b8 to c6" $pprompt] >= 0 \
+        && [string first "which the game did not play" $pprompt] < 0}] $pprompt
 
 puts "\nthe facts a bad move's note is built from"
 

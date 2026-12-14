@@ -2916,7 +2916,7 @@ set helpText(ReviewGameButton) {<h1>Engine Window: Game Review Button</h1>
   become variations are set in <a ReviewSettings><b>Review Settings</b></a>. The
   Threads and Hash the engine searches with are the engine preset's own and are
   shown there read-only. The pass runs on a second engine of its own, so it takes
-  at most 8 threads and 512 MB of hash from the preset: a preset sized for a long
+  at most 8 threads and 2048 MB of hash from the preset: a preset sized for a long
   interactive search would otherwise be allocated a second time, and two searches
   that size do not fit in memory.
   </p>
@@ -3021,8 +3021,21 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
   <p>
   Threads and Hash belong to the engine preset, not to the review: they are set
   from the engine window's own controls and saved with the engine. The dialog
-  shows what the pass will take from them - at most 8 threads and 512 MB of hash
-  - because the pass is a second engine running beside the window's own.
+  shows what the pass will take from them - at most 8 threads and 2048 MB of
+  hash - because the pass is a second engine running beside the window's own.
+  </p>
+
+  <h3>Threads the pass uses</h3>
+  <p>
+  A pass bounded by <b>depth</b> - the usual case, because Depth is always set -
+  runs on <b>one thread</b>, whatever the engine preset's Threads say. Threads
+  cannot make a fixed-depth search deeper, and they cost the pass twice over:
+  the same position can be labelled differently on a second run, and a
+  multi-threaded search at a fixed depth takes longer than a single-threaded
+  one. A pass bounded by <b>time</b> - the preset's Time(ms) cap with no depth
+  to stop at - keeps the preset's threads, up to the pass's ceiling of 8, since
+  there the extra threads buy depth. <a Engine>Engine windows</a> explains when
+  threads help an engine at all.
   </p>
 
   <h3>A refused value</h3>
@@ -4037,6 +4050,30 @@ set helpText(Engine) {<h1>The Engine windows</h1>
   <li><b>CPUs</b>: Number of CPU threads for the engine.</li>
   <li><b>Hash</b>: Memory size for the engine's hash table in MB.</li>
   </ul>
+
+  <h3>Threads: when they help, and when they cost</h3>
+  <p>
+  <b>CPUs</b> is how many threads the engine may search with. Extra threads
+  search more positions per second, and that buys depth when <b>time</b> bounds
+  the search: with <b>Time (ms)</b> set and no depth, more threads is how the
+  engine gets further in the time you gave it.
+  </p>
+  <p>
+  When a <b>depth</b> bounds the search instead, the threads buy nothing - the
+  search stops at the same depth either way - and they cost something. Stockfish
+  keeps one transposition table for all its threads and lets them update it
+  without locking, so a multi-threaded search is not repeatable even from an
+  empty table; and at a fixed depth the extra threads search far more positions
+  to reach the same place. On this project's measurements, four threads at depth
+  22 took 2.1 times as long as one thread and searched 8.4 times the nodes.
+  </p>
+  <p>
+  So increase <b>CPUs</b> when a time limit is what stops the search, and keep
+  them at 1 when accuracy and reproducibility matter more than speed: a
+  depth-bounded search, or any work whose answer you want to be the same twice.
+  The automatic passes apply this themselves - a review bounded by depth runs on
+  one thread, as <a ReviewSettings>Review Settings</a> describes.
+  </p>
 
   <h3>Display Panels</h3>
   <ul>

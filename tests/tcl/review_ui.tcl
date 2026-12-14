@@ -385,32 +385,41 @@ checkEq "an engine field is not a dialog field" \
 puts "the preset's read-only line"
 
 # Lines, depth and the cap are the preset's now, so this one line is where the
-# dialog says what the pass will use.
+# dialog says what the pass will use. The preset below states no time cap, so
+# the pass is depth-bound and takes one thread whatever the preset reserves
+# (docs/review-threads.md): the line shows the share the pass really takes,
+# which is the only figure the reader can act on.
 ::review::reset
 set enginecfg {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
     {{Threads 8 integer 1 1 128} {Hash 256 spin 16 1 4096} {MultiPV 3 spin 1 1 10}}}
 set capped {Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 {} {depth 30 movetime 900}}
 checkEq "threads, hash and the pass's numbers" \
-    [::reviewui::presetLimits $enginecfg] {Threads 8, Hash 256 MB, Lines 3, Depth 18}
+    [::reviewui::presetLimits $enginecfg] {Threads 1/8, Hash 256 MB, Lines 3, Depth 18}
 checkEq "one engine field on its own is still a line" \
     [::reviewui::presetLimits {X /x {} {} 0 0 {} 1 {{Threads 4 integer 1 1 128}}}] \
-    {Threads 4, Lines 2, Depth 18}
+    {Threads 1/4, Lines 2, Depth 18}
 checkEq "a preset that advertises nothing still shows the pass's depth" \
     [::reviewui::presetLimits {X /x {} {} 0 0 {} 1 {}}] {Lines 2, Depth 18}
 checkEq "a preset with Limits shows them" \
     [::reviewui::presetLimits $capped] {Lines 2, Depth 30, Time cap (ms): 900}
+# A time-bound preset is the other half of the same rule: the threads are taken,
+# and cut to the pass's ceiling.
+checkEq "a time-bound preset shows its threads" \
+    [::reviewui::presetLimits [list {*}[lrange $enginecfg 0 9] {depth 30 movetime 900}]] \
+    {Threads 8, Hash 256 MB, Lines 3, Depth 30, Time cap (ms): 900}
 
 # The line under the dialog's own fields: the numbers, and where they come from.
 checkEq "the note says where they come from" \
     [::reviewui::presetNote $enginecfg] \
-    {Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine preset)}
+    {Threads 1/8, Hash 256 MB, Lines 3, Depth 18 (from engine preset)}
 # The note is what the pass will take, not what the preset reserves: a preset of
-# Threads 64 / Hash 110000 is run as 8 / 2048, because the pass is a second engine
-# and the preset's full reservation would be allocated beside the window's. The
-# cap is shown as "share/raw" so the reader can see which number is the preset's.
+# Threads 64 / Hash 110000 is run as 8 / 2048 when the search is time-bound, and
+# as 1 / 2048 when it is depth-bound, because the pass is a second engine and the
+# preset's full reservation would be allocated beside the window's. The cap is
+# shown as "share/raw" so the reader can see which number is the preset's.
 checkEq "the note shows the pass's share of a large preset" \
     [::reviewui::presetNote {X /x {} {} 0 0 {} 1 {{Threads 64} {Hash 110000}}}] \
-    {Threads 8/64, Hash 2048/110000 MB, Lines 2, Depth 18 (from engine preset)}
+    {Threads 1/64, Hash 2048/110000 MB, Lines 2, Depth 18 (from engine preset)}
 
 # engines.dat is a text file: a Limits value out of range must not reach the
 # pass, so ::review::presetLimits cleans what it reads (depth <= 500,
