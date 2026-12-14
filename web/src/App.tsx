@@ -1010,6 +1010,16 @@ export function App() {
             evalMate={topPv?.scoreMate}
             bestMoveUci={engineRunning ? topPv?.pvUci?.[0] : undefined}
             topTreeMoveUci={topTreeMoveUci}
+            quizHint={
+              quizMode && nextMainlineUci
+                ? {
+                    revealed: eboard.quizHintRevealed,
+                    uci: nextMainlineUci,
+                    label: nextNode?.san,
+                    onReveal: eboard.revealQuizHint,
+                  }
+                : undefined
+            }
             showCompactMoveStrip={isSinglePane && !quizMode}
             lastMoveLabel={formatPlyMove(currentNode)}
             nextMoveLabel={formatPlyMove(nextNode)}

@@ -237,3 +237,31 @@ export function moveHintSquares(
   const to = uci.slice(2, 4) as Key;
   return [from, to];
 }
+
+/**
+ * True when the physical board matches `screenFen` on 63 squares and the only
+ * difference is that `side`'s king has been lifted off its square (used for the
+ * Quiz mode "lift your king to reveal a hint" gesture).
+ */
+export function isOnlySideKingLifted(
+  boardPlacement: string,
+  screenFen: string,
+  side: "white" | "black"
+): boolean {
+  const phys = expandPlacement(boardPlacement);
+  const screen = expandPlacement(extractPlacement(screenFen));
+  if (!phys || !screen) return false;
+
+  const targetKing = side === "white" ? "K" : "k";
+  let liftedKingCount = 0;
+  for (let i = 0; i < 64; i++) {
+    if (phys[i] === screen[i]) continue;
+    if (screen[i] === targetKing && phys[i] === "") {
+      liftedKingCount++;
+      if (liftedKingCount > 1) return false;
+    } else {
+      return false;
+    }
+  }
+  return liftedKingCount === 1;
+}
