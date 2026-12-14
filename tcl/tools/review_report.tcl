@@ -535,7 +535,11 @@ proc ::reviewreport::collect {p results} {
             set pa $after
             set eb [expr {$side eq "black" ? -$before : $before}]
             set ea [expr {$side eq "black" ? -$after : $after}]
-            set loss [expr {min(1000, max(0, $before - $after))}]
+            # The move's cost is the ladder's own measurement, not a second copy of
+            # the subtraction: a mate or a proved-win score is not a pawn count, and
+            # a report that said "cost 10.00" beside a label that said excellent is
+            # the disagreement this report exists to avoid.
+            set loss [::movelabels::cpLoss $before $after]
         }
         # The independent evaluation of the position this move reaches: the pass
         # searched it, so it is the fit's `cps[i]`. It is carried on the move
