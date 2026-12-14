@@ -1699,6 +1699,27 @@ check "a punishment the game played is stated as a fact" \
     [expr {[string first "the punishment: the knight moves from b8 to c6" $pprompt] >= 0 \
         && [string first "which the game did not play" $pprompt] < 0}] $pprompt
 
+# The engine and the scoresheet can spell one move two ways (castling is e1g1 to
+# the engine and O-O to the scoresheet), so the flag is settled on the SAN as
+# well as on the UCI token. Calling a move the game played hypothetical would be
+# the same defect with the sides swapped.
+rename ::facts::sanOf ::facts::sanOfReal
+proc ::facts::sanOf {fen uci} { return "Nc6" }
+set p1alias [mv 2 black b8a6 good -300 -300]
+dict set p1alias best_pv {b8c6 g1f3}
+set aliasPrompts [::reviewcoach::buildPrompts [list $p0 $p1alias] {}]
+set aprompt ""
+foreach item $aliasPrompts {
+    if {[dict get $item kind] eq "moment" && [dict get $item key] == 1} {
+        set aprompt [dict get $item prompt]
+    }
+}
+check "a move the game played is recognised however the move is written" \
+    [expr {[string first "which the game did not play" $aprompt] < 0 \
+        && [string first "the punishment:" $aprompt] >= 0}] $aprompt
+rename ::facts::sanOf {}
+rename ::facts::sanOfReal ::facts::sanOf
+
 puts "\nthe facts a bad move's note is built from"
 
 # The reported game: after 11...c5 the facts offered a capture on c6 that the

@@ -1557,6 +1557,19 @@ proc ::reviewcoach::withPunish {moves} {
                         # did not.
                         set was 0
                         catch { set was [expr {[dict get $cand played] eq [lindex $pv 0]}] }
+                        # The UCI token is the engine's own spelling of the move
+                        # and the SAN is the scoresheet's: castling, a promotion
+                        # and an en-passant capture can be written two ways for
+                        # one move. The same move written two ways is still the
+                        # game's, and calling it hypothetical would be the
+                        # original defect with the sides swapped.
+                        if {!$was} {
+                            catch {
+                                set csan [::facts::moveSan $cand]
+                                set psan [::facts::sanOf [dict get $cand fen_before] [lindex $pv 0]]
+                                if {$csan ne "" && $psan ne "" && $csan eq $psan} { set was 1 }
+                            }
+                        }
                         dict set m punish_played $was
                         if {!$was} {
                             set reply [annotationOf $cand]
