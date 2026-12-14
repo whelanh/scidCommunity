@@ -287,13 +287,15 @@ checkEq "and it is the loser's move" \
     [dict get [::reviewcoach::turningMove $gaveItBack] side] black
 
 # A decisive lead that appears before the loser regained 20% decides the game
-# there. Black errs on move 15 and White is at +900; that lead never ends, though
-# Black climbs back to 25% (the eval falls to +250 - still a White lead, so the
-# turn list does not close it) and errs again on move 30. Searched from the
-# loser's last competitive ply the window ran on to that later error and named
-# it, three moves after the game was sealed; searched from the seal it stops at
-# move 15, so the answer is the error after the last competitive ply and not the
-# one that came after the game was decided.
+# there. The fixture below is written in plies, and the fact this block checks
+# speaks the scoresheet's move numbers - (ply + 1) / 2 - so both units are named
+# here: Black errs at ply 30 (move 15) and White is at +900; that lead never
+# ends, though Black climbs back to 25% (the eval falls to +250 - still a White
+# lead, so the turn list does not close it) and errs again at ply 60 (move 30).
+# Searched from the loser's last competitive ply the window ran on to that later
+# error and named it, three moves after the game was sealed; searched from the
+# seal it stops at ply 30, so the answer is the error after the last competitive
+# ply and not the one that came after the game was decided.
 puts "\nthe window ends at the seal, not at a later lead"
 
 set sealedGame {}
