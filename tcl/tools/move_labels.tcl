@@ -16,21 +16,13 @@
 # is a win of 100%, and losing one is the largest drop there is.
 #
 # The thresholds follow Patzer's classifier (classifier.ts, MIT, (c) Arsen
-# Apostolov and contributors), with one correction to its shape: the ladder is
-# the WORSE of two bands. The win-percentage band is Patzer's - what the move did
-# to the chance of winning the game - and it is the band that knows a drop of two
-# points means different things in a drawn position and in a won one. The
-# centipawn band is the same ladder read off the score itself, and it exists
-# because the win curve saturates: past about four points, 99 centipawns move it
-# under four points, so a decided position can lose a piece and still fall inside
-# the "good" window. Reading only the first band let the position's score buy a
-# better word for the move.
-#
-# Both bands are loss functions and neither is ever negative, so a move that
-# improves the position cannot be demoted by the pair - and a level position is
-# decided by the win-percentage band exactly as before, because that band is the
-# stricter one there. Where the centipawn band is the stricter one it is the one
-# that is right: half a pawn is half a pawn, in any position.
+# Apostolov and contributors). One measure decides, and it is the win-percentage
+# drop: what the move did to the chance of winning the game. That is the scale
+# the accuracy figure beside the label is read on, so the two can never disagree,
+# and it is the only question a label answers - a loss the curve cannot see,
+# because the game is already decided, did not change the game. A move that gives
+# a piece away with the win still secured reads on that scale like any other
+# move, which is deliberate: the win is the point, not the pawn count.
 #   Permission is hereby granted, free of charge, to any person obtaining a copy
 #   of this software and associated documentation files (the "Software"), to deal
 #   in the Software without restriction, including without limitation the rights
@@ -95,14 +87,6 @@ namespace eval ::movelabels {
     # centipawns so the test is an exact integer comparison and no score sits on
     # the curve's rounding edge.
     variable WINNING_CP 150
-    # Net material handed over, in centipawns: a piece for a pawn is the floor of
-    # a mistake, a rook or more of it a blunder. Board values, not scores.
-    variable HANDED_MISTAKE 200
-    variable HANDED_BLUNDER 500
-    # The engine's veto on a material claim: under this much evaluated loss the
-    # compensation is real and the engine has already priced it, so the board
-    # figure must not overrule it.
-    variable SOUND_LOSS 50
     # A score at or past this is not a pawn count. Engines report a win they have
     # proved but cannot yet call a mate in the thousands - Stockfish answers 9165
     # for a position it mates in 13, and the same position answers 800 with a
@@ -202,27 +186,6 @@ proc ::movelabels::cpLoss {before after} {
     return [expr {min(1000, max(0, $b - $a))}]
 }
 
-# The loss the material rule's veto reads: whether the engine saw this move cost
-# anything at all, on the UNCAPPED pair.
-#
-# `cpLoss` is the right measure for the ladder - past DECISIVE_CP a score is a
-# proved win rather than a pawn count, so the centipawn band abstains there - but
-# the veto asks a different question, and answering it on clamped scores made the
-# board floor silent exactly where it exists for: two proved wins both clamp to
-# the ceiling, so their difference is zero and a rook given away in a won position
-# read as no cost at all. The raw pair answers it, and the win band still decides
-# the label; the board only overrules a loss the engine agrees was a loss.
-#
-# A mate is not a number here either: a pair with a mate on either side keeps
-# `cpLoss`'s answer, which is the mate-aware one.
-proc ::movelabels::vetoLoss {before after} {
-    set loss [cpLoss $before $after]
-    if {[isMate $before] || [isMate $after]} { return $loss }
-    set raw [expr {min(1000, max(0, $before - $after))}]
-    if {$raw > $loss} { return $raw }
-    return $loss
-}
-
 # Percentage points of winning chances given up, mate-aware.
 proc ::movelabels::winDrop {before after} {
     if {[isMate $before] && [isMate $after]} {
@@ -242,61 +205,17 @@ proc ::movelabels::winDrop {before after} {
 # position before the move and of the position after it, both from the mover's
 # point of view; `isBest` marks the move the engine preferred.
 #
-# Two bands, worst-of. The win-percentage band is Patzer's ladder; the centipawn
-# band is the same ladder on the score. Both are losses, so neither can reward a
-# move, and the label is the worse of the two words - a level position is still
-# decided by the win-percentage band, because that band is the stricter one
-# there.
+# One band, one question: how much of the chance of winning the game did the move
+# give up. Both ends of the curve are read at DECISIVE_CP by ::movelabels::winDrop,
+# so a proved win before and after cannot be subtracted as two pawn counts.
 proc ::movelabels::label {before after {isBest 0}} {
     if {$isBest} { return best }
-    set loss [cpLoss $before $after]
     set drop [winDrop $before $after]
-    # The centipawn band scales with the score, because the engine's own
-    # reproducibility does: between two hash states the same position answers
-    # within ~18 cp at even and ~85 cp at +5 to +10 (the study's two arms,
-    # 11 665 positions), so a fixed 50 cp floor calls noise an error in exactly
-    # the positions where nothing is at stake. ::movelabels::cpScale is 1.0 at
-    # level and 3.0 at the ceiling - deliberately under the measured 4.7x, and
-    # the whole band scales, so the shape of the ladder is unchanged while its
-    # resolution follows the noise.
-    set s [cpScale $before]
-    # Only the two small bands move with the score. The mistake/blunder edge stays
-    # at an absolute 300: ~85 cp of hash noise cannot flip a 300 cp loss anywhere,
-    # so there is nothing there for a scale to answer, and a blunder stays a blunder
-    # in a won position. The inaccuracy band stretches with s but never past that
-    # edge, so the ordering cannot invert.
-    set incLoss [expr {min(200 * $s, 300.0)}]
-    if {$loss < 25 * $s} { set byCp excellent } \
-    elseif {$loss < 50 * $s} { set byCp good } \
-    elseif {$loss < $incLoss} { set byCp inaccuracy } \
-    elseif {$loss < 300} { set byCp mistake } \
-    else { set byCp blunder }
-    if {$drop < 2} { set byWin excellent } \
-    elseif {$drop < 5} { set byWin good } \
-    elseif {$drop < 10} { set byWin inaccuracy } \
-    elseif {$drop < 20} { set byWin mistake } \
-    else { set byWin blunder }
-    if {[severity $byCp] >= [severity $byWin]} { return $byCp }
-    return $byWin
-}
-
-# The factor the centipawn band is read at, as a function of the score before the
-# move: 1.0 at level, 3.0 at DECISIVE_CP and beyond. It exists because the engine's
-# own noise grows with the score - the same position answers within ~18 cp at even
-# and ~85 cp around +5 to +10 in the study's two hash-state arms - so a threshold
-# fixed in centipawns is a threshold in noise units that gets stricter as the
-# position gets decided. A mate encoding answers the ceiling factor; the mate
-# transitions are handled before the band is read.
-proc ::movelabels::cpScale {before} {
-    variable DECISIVE_CP
-    # Exactly 1.0 wherever the position is not yet won, so no label inside
-    # +/-WINNING_CP can move: the fixed ladder is settled there, and a move that
-    # decides a game still in the balance is the case it was validated on. Above
-    # it the factor rises linearly to 3.0 at the ceiling.
-    variable WINNING_CP
-    set a [expr {abs($before)}]
-    if {$a <= $WINNING_CP} { return 1.0 }
-    return [expr {1.0 + 2.0 * (min($a, $DECISIVE_CP) - $WINNING_CP) / ($DECISIVE_CP - $WINNING_CP)}]
+    if {$drop < 2} { return excellent }
+    if {$drop < 5} { return good }
+    if {$drop < 10} { return inaccuracy }
+    if {$drop < 20} { return mistake }
+    return blunder
 }
 
 # How bad a label is, so "at least a mistake" has a meaning: the six ladder words
@@ -450,7 +369,9 @@ proc ::movelabels::isQuiet {pos} {
 
 # Net material the mover handed over, in centipawns, once the exchanges are over.
 # "" means no claim: nothing here can show where they settle, and a claim without
-# evidence is not made.
+# evidence is not made. The label ladder does not read this - a move that gives a
+# piece away is judged on what it did to the win - but the report's key moments
+# do, because "gave away a rook" is a fact a reader wants named.
 #
 # The measure is the board, not the score. From the position before the move,
 # walk the engine's line from the position after it while that position is not
@@ -531,9 +452,6 @@ proc ::movelabels::isTrivialRecapture {side fenBefore pv fenAfterPlayed} {
 #   is_best          1 when the engine chose this move
 #   cp_before        evaluation before the move, mover's view (mate-encoded)
 #   cp_after         evaluation after it, mover's view
-#   cp_before_raw, cp_after_raw
-#                    the same pair before the ceiling, for the material rule's
-#                    veto; default to the clamped pair
 #   cp_loss          ::movelabels::cpLoss of the two
 #   win_drop         ::movelabels::winDrop of the two
 #   ply              1-based ply of the move
@@ -548,11 +466,8 @@ proc ::movelabels::isTrivialRecapture {side fenBefore pv fenAfterPlayed} {
 proc ::movelabels::refine {label ctx} {
     variable BOOK_PLIES
     variable GREAT_GAP
-    variable SOUND_LOSS
-    variable HANDED_MISTAKE
-    variable HANDED_BLUNDER
     array set A {
-        is_best 0 cp_before 0 cp_after 0 cp_before_raw "" cp_after_raw ""
+        is_best 0 cp_before 0 cp_after 0
         cp_loss 0 win_drop 0.0 ply 1
         legal_moves 20 in_book "" candidates {} played ""
         fen_before "" fen_after "" pv_after_played {}
@@ -560,13 +475,6 @@ proc ::movelabels::refine {label ctx} {
     foreach {k v} $ctx {
         if {[info exists A($k)]} { set A($k) $v }
     }
-    # The material rule's veto reads a pair no ceiling has touched. A caller that
-    # has only the clamped pair (or none at all) gets that, which is the measure
-    # the veto used to read everywhere - correct for anything under DECISIVE_CP,
-    # silence above it.
-    if {$A(cp_before_raw) eq ""} { set A(cp_before_raw) $A(cp_before) }
-    if {$A(cp_after_raw) eq ""} { set A(cp_after_raw) $A(cp_after) }
-
     # One legal move is not a choice, however much it wins or loses.
     if {$A(legal_moves) == 1} { return forced }
 
@@ -632,54 +540,12 @@ proc ::movelabels::refine {label ctx} {
 
     # A miss is a move that was already an error and gave up a win, rather than
     # merely a worse move: it had a big advantage, or a mate, and no longer has.
-    # Decided BEFORE the blunder upgrade below, because "missed the win" is the
-    # more informative name for exactly that shape - a move from +3.00 to 0.00
-    # is a miss, not a blunder, and the upgrade would otherwise answer first.
+    # "Missed the win" is the more informative name for exactly that shape - a
+    # move from +3.00 to 0.00 is a miss, not a blunder.
     if {[lsearch -exact {inaccuracy mistake blunder} $label] >= 0} {
         if {$A(cp_before) >= 150 && $A(cp_after) < 50} { return miss }
         if {[isMate $A(cp_before)] && $A(cp_before) > 0 && ![isMate $A(cp_after)]} { return miss }
     }
 
-    # Material handed over: the third measure, and the only one that reads the
-    # board. In a decided position the score pair systematically understates what
-    # a move cost - the win curve has flattened, so a piece for a pawn moves it a
-    # point or two - and the ladder above cannot see it at all. So the board
-    # settles it, in the one region where the scores cannot: |cp_before| >= 500,
-    # where the position is decided. A level or moderately imbalanced position is
-    # left to the engine's own price, which is authoritative there.
-    #
-    # Both ends count: a piece given away from a won position is a piece given
-    # away. The engine keeps the veto - a loss under SOUND_LOSS is compensation it
-    # has already priced, so a sacrifice it approves of is not an error - and a
-    # walk that cannot show where the exchanges settle claims nothing.
-    #
-    # The veto's loss is the caller's `cp_loss`, or the raw difference of the pair
-    # the pass measured - not the clamped one. In a proved-win position a score is
-    # not a pawn count, so `cp_loss` is 0 while the piece that was hung still moves
-    # the score by hundreds of centipawns: that is the fact the veto needs, and a
-    # pair clamped to DECISIVE_CP cannot carry it (see ::movelabels::vetoLoss).
-    set veto [expr {max($A(cp_loss), [vetoLoss $A(cp_before_raw) $A(cp_after_raw)])}]
-    if {!$A(is_best) && !$inBook && $veto >= $SOUND_LOSS \
-        && abs($A(cp_before)) >= 500} {
-        set base [severity $label]
-        if {$base >= 1} {
-            set side [lindex [split $A(fen_before)] 1]
-            set handed [materialHanded $A(fen_before) $A(fen_after) $side $A(pv_after_played)]
-            if {$handed ne "" && $handed >= $HANDED_MISTAKE} {
-                if {$handed >= $HANDED_BLUNDER} { set floor blunder } else { set floor mistake }
-                if {[severity $floor] > $base} { return $floor }
-            }
-        }
-    }
-
-    # The two scales disagree near the ends of the curve, so a board loss that
-    # big is a blunder even when the win-chance drop rounds under the line. It
-    # applies to what is left once a missed win has been named above, and it is
-    # gated on the same resolved book status as the labels above: a caller that
-    # marked an early novelty out of book means the ply number, not the book.
-    if {!$A(is_best) && !$inBook && $A(cp_loss) >= 300 \
-        && $A(win_drop) >= 12 && abs($A(cp_before)) < 500} {
-        return blunder
-    }
     return $label
 }
