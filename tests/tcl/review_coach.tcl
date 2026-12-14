@@ -262,12 +262,12 @@ checkEq "a recovery before the collapse does not name an obsolete error" \
 
 # The same shape with the loser's lead in the middle: White-relative 0, +900,
 # -900, -900, -900, +900. Black errs at 22 and White takes a decisive lead;
-# White errs at 23 and Black takes it back; Black errs at 26 and gives it away
-# again. So the error that lost the GAME is 22, and the error that lost Black
-# the lead it held at plies 23-25 is 26. The balance marker sits at ply
-# 21 and the win-chance marker at ply 25, so the scan starts at ply 22 - before
-# the first position of that lead - and names 26 rather than 22. The scan may
-# not start before the first position of the lead it is measuring against.
+# White errs at 23 and Black takes it back; Black errs at 26 and gives it back.
+# The balance marker sits at ply 21 and the win-chance marker at ply 25, so
+# without the bound the scan would start at ply 22 and name the error that gave
+# White the first lead, not the one that lost Black the lead it held at plies
+# 23-25. The scan may not start before the first position of the lead it is
+# measuring against, so it names 26.
 puts "\nthe scan starts inside the lead that was given back"
 
 set gaveItBack {}
