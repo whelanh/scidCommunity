@@ -151,10 +151,12 @@ mated, and encodes as the largest loss for that side: the move that delivered th
 mate is a win of 100% for the mover, and being mated is the largest drop there
 is.
 
-Which values are mates is `::movelabels::isMate`, and it is the only answer:
-`::seed::label` writes the `[%eval]` token the ladder reads back, so a second
-threshold there (it used to be 94000) printed a mate in 61 as `+939.00` — a score
-no reader can believe, and not a `#` either.
+Which values are mates is `::movelabels::isMate`, and it is the only answer the
+ladder and the token ask: `::seed::label` writes the `[%eval]` the review reads
+back, so a second threshold there (it used to be 94000) printed a mate in 61 as
+`+939.00` — a score no reader can believe, and not a `#` either. The two facts
+modules that print a mate (`::facts::winPct`, the coach's score table) compare
+against the same 90000 the encoding starts at.
 
 ### Scores past the ceiling
 
