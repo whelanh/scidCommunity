@@ -260,10 +260,16 @@ proc ::movelabels::label {before after {isBest 0}} {
     # the whole band scales, so the shape of the ladder is unchanged while its
     # resolution follows the noise.
     set s [cpScale $before]
+    # Only the two small bands move with the score. The mistake/blunder edge stays
+    # at an absolute 300: ~85 cp of hash noise cannot flip a 300 cp loss anywhere,
+    # so there is nothing there for a scale to answer, and a blunder stays a blunder
+    # in a won position. The inaccuracy band stretches with s but never past that
+    # edge, so the ordering cannot invert.
+    set incLoss [expr {min(200 * $s, 300.0)}]
     if {$loss < 25 * $s} { set byCp excellent } \
     elseif {$loss < 50 * $s} { set byCp good } \
-    elseif {$loss < 200 * $s} { set byCp inaccuracy } \
-    elseif {$loss < 300 * $s} { set byCp mistake } \
+    elseif {$loss < $incLoss} { set byCp inaccuracy } \
+    elseif {$loss < 300} { set byCp mistake } \
     else { set byCp blunder }
     if {$drop < 2} { set byWin excellent } \
     elseif {$drop < 5} { set byWin good } \

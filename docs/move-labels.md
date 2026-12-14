@@ -35,8 +35,8 @@ move.
 | best | the move the engine chose — short-circuits both bands | |
 | excellent | drop < 2 | loss < 25 × s |
 | good | drop < 5 | loss < 50 × s |
-| inaccuracy | drop < 10 | loss < 200 × s |
-| mistake | drop < 20 | loss < 300 × s |
+| inaccuracy | drop < 10 | loss < 200 × s, never past 300 |
+| mistake | drop < 20 | loss < 300 |
 | blunder | anything larger | anything larger |
 
 The centipawn band is read at a spacing `s` that widens with the position. `s` is
@@ -48,6 +48,15 @@ threshold in noise units that silently tightens as the game gets decided. Wideni
 the band there is what stops a 30-centipawn shrug in a won position being scored as
 a decision. It is deliberately set below the measured 4.7× (3.0 at the ceiling), and
 every position that is not yet won reads exactly the ladder it read before.
+
+Only the two small bands move. The mistake/blunder edge stays at an absolute 300
+centipawns, because ~85 centipawns of hash noise cannot flip a seven-pawn swing
+anywhere: there is nothing there for a scale to answer, and a blunder stays a blunder
+in a won position. The inaccuracy band stretches with `s` but is clamped below that
+edge, so the ordering cannot invert — which is the answer to "is 200 too generous":
+at level it never decides (the win band is stricter and calls 200 centipawns a
+mistake), and where it did decide — decided positions — it now stretches to 300 and
+stops.
 
 Both bands are loss functions and neither is ever negative, so a move that
 improves the position cannot be demoted by the pair. Neither reads a pair whose

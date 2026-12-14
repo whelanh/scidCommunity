@@ -202,6 +202,19 @@ foreach row $boundaries {
     checkEq "$b -> $a unchanged from the old ladder" $old $want
 }
 
+# The scale widens the two small bands only. A 350cp loss is a blunder at level and
+# a blunder at the ceiling: 85cp of hash noise cannot flip a seven-pawn swing, so
+# the mistake/blunder edge stays absolute and the inaccuracy band never crosses it.
+checkEq "350cp at level is a blunder" [::movelabels::label 0 -350] blunder
+checkEq "and 350cp just under the ceiling is still a blunder" \
+    [::movelabels::label 1900 1550] blunder
+checkEq "299cp there is the widest inaccuracy" [::movelabels::label 1900 1601] inaccuracy
+checkEq "and 300cp there is a blunder, so no mistake band is left" \
+    [::movelabels::label 1900 1600] blunder
+# A score at or past the ceiling is a proved win, not a pawn count, so the pair
+# carries no centipawn loss at all: the band abstains and the win band answers.
+checkEq "a pair past the ceiling has no centipawn loss" [::movelabels::cpLoss 2000 1650] 0
+
 # The scale itself: 1.0 through the winning window and exactly that through zero,
 # rising to 3.0 at the ceiling and flat beyond it (a mate encoding included), and
 # monotone in between - a band read at a narrower spacing as the position gets
