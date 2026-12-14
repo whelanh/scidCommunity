@@ -23,6 +23,16 @@ find_package(nlohmann_json QUIET)
 # CMake package. It is header-only, so the header is all that is needed; it
 # adds HTTPS or compression only when told to with CPPHTTPLIB_* defines.
 if(NOT TARGET httplib::httplib)
+  # find_path does not search again once SCID_WEB_HTTPLIB_INCLUDE_DIR is in
+  # the cache, so a cpp-httplib removed after an earlier configure (for
+  # example by a system upgrade) would leave the build pointing at a header
+  # that is gone, failing with "httplib.h: No such file or directory". Drop
+  # the cached path when the header is missing so it is searched again, and
+  # fetched if it is still not found.
+  if(SCID_WEB_HTTPLIB_INCLUDE_DIR
+     AND NOT EXISTS "${SCID_WEB_HTTPLIB_INCLUDE_DIR}/httplib.h")
+    unset(SCID_WEB_HTTPLIB_INCLUDE_DIR CACHE)
+  endif()
   find_path(SCID_WEB_HTTPLIB_INCLUDE_DIR httplib.h)
   if(SCID_WEB_HTTPLIB_INCLUDE_DIR)
     add_library(httplib::httplib INTERFACE IMPORTED)
