@@ -57,7 +57,7 @@ interface Frame {
 }
 
 export function FormattedComment({ text }: { text: string }) {
-  if (!text.includes("<") && !text.includes("&") && !text.includes("\n")) {
+  if (!text.includes("<") && !text.includes("&") && !text.includes("\n") && !text.includes("\r")) {
     return <>{text}</>;
   }
   const root: Frame = { style: {}, children: [] };
@@ -84,10 +84,13 @@ export function FormattedComment({ text }: { text: string }) {
 
   let i = 0;
   let buf = "";
+  // Once no ">" remains, none will later either: stop rescanning the suffix.
+  let noMoreGt = false;
   while (i < text.length) {
-    if (text[i] === "<") {
+    if (text[i] === "<" && !noMoreGt) {
       const gt = text.indexOf(">", i);
-      if (gt >= 0) {
+      if (gt < 0) noMoreGt = true;
+      else {
         const tag = text.slice(i + 1, gt);
         let style: CSSProperties | null = null;
         let close = false;
