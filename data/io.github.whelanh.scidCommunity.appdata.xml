@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.91" date="2026-12-14">
+      <description>
+        <p>Web, e-board, and Game Review enhancements</p>
+      </description>
+    </release>
  <release version="5.1.4.90" date="2026-12-13">
       <description>
         <p>Various enhancements and fixes</p>
