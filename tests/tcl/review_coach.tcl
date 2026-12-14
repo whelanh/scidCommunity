@@ -1099,10 +1099,10 @@ check "while still asking who stood better and whether it changed" \
 # say that a phase which opens where the previous one ended needs no line of
 # its own.
 check "the rules ask for the boundary move FACTS names" \
-    [expr {[string first "which move ended the opening" $pr] >= 0 \
-        && [string first "which move began the endgame" $pr] >= 0}] $pr
-check "and leave the middlegame no boundary line of its own" \
-    [expr {[string first "The middlegame needs no boundary line of its own" $pr] >= 0}] $pr
+    [expr {[string first "the move the middlegame starts after" $pr] >= 0 \
+        && [string first "the move the endgame began with" $pr] >= 0}] $pr
+check "and say the opening, which starts with the game, has none" \
+    [expr {[string first "the opening, which starts with the game" $pr] >= 0}] $pr
 
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \
@@ -1549,11 +1549,15 @@ checkEq "and every prompt carries its own facts" $nofacts 0
 # opening stopped - and leaves a model free to count moves and invent a boundary
 # of its own. Plies 9 and later carry a board with ten pieces beyond the pawns,
 # which is the count that ends the opening here.
-set opf [::reviewcoach::phaseFacts $judged opening]
-check "the opening section says which move closed it" \
-    [expr {[string first "the opening phase ends after" $opf] >= 0}] $opf
+set opf [::reviewcoach::phaseFacts $judged middlegame]
+check "the middlegame section says where it began" \
+    [expr {[string first "the middlegame begins after" $opf] >= 0}] $opf
 check "and which signal crossed, with the number it crossed at" \
     [expr {[string first "when the pieces beyond the pawns fell to 10" $opf] >= 0}] $opf
+# The boundary belongs to the phase that starts there: the opening's own section
+# says nothing about it, because the game's first move is not a boundary.
+check "and the opening section names no boundary" \
+    [expr {[string first "phase ends after" [::reviewcoach::phaseFacts $judged opening]] < 0}]
 checkEq "the mixedness signal is named with its own measurement" \
     [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
     "the mixedness signal crossed 168"

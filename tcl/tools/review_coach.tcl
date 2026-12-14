@@ -1071,13 +1071,17 @@ proc ::reviewcoach::phaseFacts {moves phase} {
     # boundary is the split's own decision, so it is read from the split rather
     # than derived again; a phase section that only says "the opening" leaves a
     # reader unable to tell which move closed it, and a model free to invent one.
-    if {$phase eq "opening"} {
+    # The boundary belongs to the phase that STARTS there, not to the one that ends
+    # there: a middlegame paragraph says where the middlegame began, an endgame
+    # paragraph where the endgame began, and an opening paragraph says nothing --
+    # the game's first move is not a boundary worth a sentence.
+    if {$phase eq "middlegame"} {
         set bnd ""
         catch { set bnd [dict get $phases openingEnd] }
         if {$bnd ne ""} {
             set bm [moveAt $moves [dict get $bnd ply]]
             if {$bm ne ""} {
-                lappend lines "the opening phase ends after [annotationOf $bm], when [boundaryWords $bnd]"
+                lappend lines "the middlegame begins after [annotationOf $bm], when [boundaryWords $bnd]"
             }
         }
     } elseif {$phase eq "endgame"} {
@@ -1316,7 +1320,7 @@ Rules:
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
 - Open with the state of the phase: who stood better when it began, and whether that changed by its end. One sentence or two, as reads best: give both facts, each in a sentence that stands on its own.
-- When FACTS says which move ended the opening, or which move began the endgame, and what put it there, name that boundary in the sentence that opens the phase. The middlegame needs no boundary line of its own: it begins where the opening ended.
+- When FACTS says where this phase began - the move the middlegame starts after, or the move the endgame began with - and what put it there, name it in the sentence that opens the phase. A phase FACTS gives no such line for (the opening, which starts with the game) says nothing about a boundary.
 - Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
