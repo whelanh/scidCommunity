@@ -1,6 +1,8 @@
 import type { Key } from "chessground/types";
 
-export type EboardTransport = "usb" | "ble";
+export type EboardTransport = "usb" | "ble" | "ws";
+
+export type EboardLedTone = "guide" | "mismatch";
 
 export type EboardConnectionState =
   | "disconnected"
@@ -36,7 +38,11 @@ export interface EboardAdapter {
   isSupported(): boolean;
   connect(listeners: EboardListeners): Promise<void>;
   disconnect(): Promise<void>;
-  setLeds(squares: readonly Key[], flipped: boolean): Promise<void>;
+  setLeds(
+    squares: readonly Key[],
+    flipped: boolean,
+    tone?: EboardLedTone
+  ): Promise<void>;
   clearLeds(): Promise<void>;
   setFlipped(flipped: boolean): void;
 }

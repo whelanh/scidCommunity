@@ -1,4 +1,9 @@
+import { useEffect, useState } from "react";
 import type { OpenBase } from "../api/types";
+import {
+  isMixedContentWsBlocked,
+  normalizeEvoWsUrl,
+} from "../eboard/chessnutEvo";
 import type { UseEboardResult } from "../eboard/useEboard";
 import { LAYOUT_PRESETS, type LayoutPresetId } from "../layout/dockLayout";
 
@@ -76,6 +81,20 @@ export function TopBar({
           ? `Board ${eboard.status.batteryPct}%`
           : "Board"
       : "Board";
+
+  const [evoUrlDraft, setEvoUrlDraft] = useState(eboard.prefs.evoWsUrl);
+  useEffect(() => {
+    setEvoUrlDraft(eboard.prefs.evoWsUrl);
+  }, [eboard.prefs.evoWsUrl]);
+
+  let evoMixedContentBlocked = false;
+  try {
+    evoMixedContentBlocked = isMixedContentWsBlocked(
+      normalizeEvoWsUrl(evoUrlDraft)
+    );
+  } catch {
+    evoMixedContentBlocked = false;
+  }
 
   const versionLabel = version ? `v${version}` : "";
 
@@ -189,14 +208,18 @@ export function TopBar({
           popoverTarget="eboard-popover"
           title={
             ebConnected
-              ? `${eboard.status.deviceName ?? "E-board"} (${eboard.status.transport?.toUpperCase()}) — ${
+              ? `${eboard.status.deviceName ?? "E-board"} (${
+                  eboard.status.transport === "ws"
+                    ? "EVO WS"
+                    : eboard.status.transport?.toUpperCase()
+                }) — ${
                   eboard.syncState.kind === "mismatch"
                     ? `${ebMismatchCount} square(s) out of sync`
                     : eboard.syncState.kind === "synced"
                       ? "Synced"
                       : "Waiting for board state…"
                 }`
-              : "Connect electronic chess board (Chessnut USB / Bluetooth)"
+              : "Connect electronic chess board (Chessnut USB / Bluetooth / Evo WebSocket)"
           }
         >
           {ebDotClass && (
@@ -373,7 +396,9 @@ export function TopBar({
                 <span className={`eboard-dot ${ebDotClass}`} aria-hidden="true" />
                 <strong>{eboard.status.deviceName || "Chessnut"}</strong>
                 <span className="badge num">
-                  {eboard.status.transport?.toUpperCase()}
+                  {eboard.status.transport === "ws"
+                    ? "EVO WS"
+                    : eboard.status.transport?.toUpperCase()}
                 </span>
                 {eboard.status.batteryPct !== undefined && (
                   <span className="badge num">
@@ -403,7 +428,9 @@ export function TopBar({
           ) : ebConnecting ? (
             <span>Connecting to board…</span>
           ) : (
-            <span>No electronic board connected (Chessnut Pro / Air / Go).</span>
+            <span>
+              No electronic board connected (Chessnut Pro / Air / Go / Evo).
+            </span>
           )}
           {eboard.status.error && (
             <div className="eboard-error">{eboard.status.error}</div>
@@ -439,6 +466,54 @@ export function TopBar({
           </button>
         </div>
 
+        <form
+          className="eboard-evo-section"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!eboard.wsSupported || ebConnecting) return;
+            void eboard.connect("ws", evoUrlDraft);
+          }}
+        >
+          <label className="eboard-evo-label" htmlFor="eboard-evo-url">
+            Chessnut Evo (Socket)
+          </label>
+          <div className="eboard-evo-row">
+            <input
+              id="eboard-evo-url"
+              type="text"
+              className="eboard-evo-input num"
+              value={evoUrlDraft}
+              onChange={(e) => setEvoUrlDraft(e.target.value)}
+              placeholder="Evo IP (e.g. 192.168.1.50)"
+              autoComplete="off"
+              spellCheck={false}
+              disabled={!eboard.wsSupported || ebConnecting}
+            />
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={
+                !eboard.wsSupported || ebConnecting || !evoUrlDraft.trim()
+              }
+              title="Connect to Chessnut Evo via Chessnut Socket WebSocket (port 8888)"
+            >
+              Connect Evo
+            </button>
+          </div>
+          {evoMixedContentBlocked ? (
+            <p className="eboard-evo-warn">
+              HTTPS pages block remote <code>ws://</code>. Open scid-web locally
+              over <code>http://</code> (e.g. <code>http://127.0.0.1:8780</code>)
+              or proxy the Evo via <code>wss://</code>.
+            </p>
+          ) : (
+            <p className="layout-popover-hint" style={{ margin: "6px 0 0 0" }}>
+              Open <strong>Chessnut Socket</strong> on the Evo (keep it visible),
+              then enter the IP shown on its screen.
+            </p>
+          )}
+        </form>
+
         {eboard.usbSupported && !eboard.bleSupported && (
           <p className="layout-popover-hint" style={{ marginBlockStart: 8 }}>
             Bluetooth is disabled in this browser. On Linux Chromium, enable{" "}
@@ -449,8 +524,8 @@ export function TopBar({
 
         {!eboard.usbSupported && !eboard.bleSupported && (
           <p className="layout-popover-hint" style={{ marginBlockStart: 8 }}>
-            Browser hardware APIs require Chromium (Chrome, Brave, Edge) over{" "}
-            <code>localhost</code> or <code>https://</code>.
+            USB / Bluetooth require Chromium over <code>localhost</code> or{" "}
+            <code>https://</code>. Chessnut Evo WebSocket works in any browser.
           </p>
         )}
 
