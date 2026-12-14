@@ -3,11 +3,12 @@
 #
 # Deterministic chess facts for a move comment.
 #
-# The model never analyses: everything it may say about the board comes from
-# here. One call builds the whole block for a move - what the move did, what it
-# attacked, what it left hanging, the piece inventory, the rule state stated
-# positively AND in the negative, and material against the engine's score. The
-# prose layer is then free to write English, and has nothing left to invent.
+# The model reasons freely, and everything its prose may assert about the board
+# comes from here. One call builds the whole block for a move - what the move
+# did, what it attacked, what it left hanging, the piece inventory, the rule
+# state stated positively AND in the negative, and material against the engine's
+# score. The prose layer is then free to write English, and has nothing it may
+# state left to invent.
 #
 # Every line is computed from the FEN and the move. Nothing here searches, and
 # nothing calls an engine. Rule state (castling rights, en passant, the
@@ -126,6 +127,38 @@ proc ::facts::legalCapture {pos from to side} {
     return $out
 }
 
+# Can the position play `uci` at all? `legalMoves` is the answer for an
+# ordinary move, but it writes castling as the king's two-square move and never
+# as the engine's Chess960 encoding, where the king lands on its own rook
+# (`e8h8`). `makeMove` accepts that encoding as the castle it is, so a fact that
+# gated only on `legalMoves` dropped the engine's castling reply and named no
+# punishment at all. The extra test is narrow on purpose: our king onto our OWN
+# rook, both on our back rank, with a castling right still held, and the
+# position after the move not leaving our king in check.
+proc ::facts::playable {pos uci} {
+    if {[lsearch -exact [::chessboard::legalMoves $pos] $uci] >= 0} { return 1 }
+    set out 0
+    if {![catch {
+        set board [dict get $pos board]
+        set from [::chessboard::sqIndex [string range $uci 0 1]]
+        set to [::chessboard::sqIndex [string range $uci 2 3]]
+        set piece [lindex $board $from]
+        set color [::chessboard::colorOf $piece]
+        set ourRook [expr {$color eq "w" ? "R" : "r"}]
+        set backRank [expr {$color eq "w" ? 0 : 7}]
+        set rights [dict get $pos castle]
+        set held [expr {$color eq "w" ? [regexp {[A-Z]} $rights] : [regexp {[a-z]} $rights]}]
+        set out [expr {
+            [string tolower $piece] eq "k"
+            && [lindex $board $to] eq $ourRook
+            && $from / 8 == $backRank && $to / 8 == $backRank
+            && $held
+            && ![::chessboard::inCheck [::chessboard::makeMove $pos $uci] $color]
+        }]
+    }]} {}
+    return $out
+}
+
 # Pieces of `color` that are attacked and either undefended or attacked by
 # something cheaper. Returns a list of {piece square}.
 proc ::facts::hangingPieces {fen color} {
@@ -213,18 +246,65 @@ proc ::facts::describeMove {fen uci} {
     set them [other $mover]
     set home [expr {$mover eq "w" ? 0 : 7}]
     set kind [string tolower $piece]
+    # Chess960 castling is encoded as the king moving onto its OWN rook, and
+    # makeMove plays it as the castle it is. Read as a capture it named a
+    # punishment "the king takes the rook on h8" - our own piece, taken by
+    # ourselves - so the encoding is recognised here too.
+    set ownRook [expr {$mover eq "w" ? "R" : "r"}]
+    set chess960Castle [expr {$kind eq "k" && $victim eq $ownRook}]
+    if {$chess960Castle} {
+        set victim ""
+        set capSq $to
+    }
+    # Where the moved piece actually stands after the move. `to` is the square
+    # the encoding names, which for a Chess960 castle is the ROOK's - the king
+    # is on the g or c file of its own rank, and that rook square is empty once
+    # the move is played. Every question about the square the moved piece now
+    # occupies (its attacks from there, what can take it there) has to read
+    # this, or it reads an empty square. For every other move the two agree.
+    set lands $to
+    if {$chess960Castle} {
+        set kingSide [expr {[::chessboard::fileOf $to] > [::chessboard::fileOf $from]}]
+        set lands [expr {[::chessboard::rankOf $from] * 8 + ($kingSide ? 6 : 2)}]
+    }
     set check [::chessboard::inCheck $after $them]
     return [dict create \
         piece [pieceName $piece] \
         from [::chessboard::sqName $from] to [::chessboard::sqName $to] \
+        lands [::chessboard::sqName $lands] \
         capture [pieceName $victim] capture_value [valueOf $victim] \
         capture_sq [::chessboard::sqName $capSq] \
         check $check \
         mate [expr {$check && [llength [::chessboard::legalMoves $after]] == 0}] \
-        castle [expr {$kind eq "k" && abs($to - $from) == 2}] \
+        castle [expr {$kind eq "k" && ($chess960Castle || abs($to - $from) == 2)}] \
         promo [expr {[string length $uci] > 4}] \
         develops [expr {($kind eq "n" || $kind eq "b") && [::chessboard::rankOf $from] == $home && [::chessboard::rankOf $to] != $home}] \
         side [sideWord $mover]]
+}
+
+# The squares this move emptied, read from the boards rather than from the
+# encoding. A castle moves two pieces - the king and a rook - and only the
+# king's from-square is the encoding's `from`. A save/benefit difference that
+# skips just that one square treats the rook's square as a piece our move has
+# saved: from {4k2r/8/8/8/8/8/8/4K2R w K - 0 1} a hanging rook on h1 is off h1
+# once e1g1 is played, so the difference reported "it protects the rook on h1"
+# about the square the rook left. Naming the rook's home file would answer
+# standard chess alone, and a Chess960 castle may put its rook on any file, so
+# the board answers it: a square where one of ours stood and a different piece
+# (or nothing) stands afterwards was vacated by this move.
+proc ::facts::vacatedSquares {fen uci mover} {
+    if {[catch { set before [::chessboard::fromFen $fen] }]} { return {} }
+    if {[catch { set after [::chessboard::makeMove $before $uci] }]} { return {} }
+    set bb [dict get $before board]
+    set ab [dict get $after board]
+    set out {}
+    for {set i 0} {$i < 64} {incr i} {
+        set p [lindex $bb $i]
+        if {$p eq "" || [::chessboard::colorOf $p] ne $mover} continue
+        if {[lindex $ab $i] eq $p} continue
+        lappend out [::chessboard::sqName $i]
+    }
+    return $out
 }
 
 # The most valuable thing the side to move can win (piece, square, value).
@@ -605,19 +685,32 @@ proc ::facts::captureNet {fen uci} {
     if {[catch {
         set before [::chessboard::fromFen $fen]
         set to [::chessboard::sqIndex [string range $uci 2 3]]
+        set from [::chessboard::sqIndex [string range $uci 0 1]]
         set board [dict get $before board]
+        set piece [lindex $board $from]
         set victim [lindex $board $to]
         set gained 0
         if {$victim ne ""} {
             set gained [valueOf $victim]
         } else {
             # the ep square is empty; only a pawn moving there captures
-            set from [::chessboard::sqIndex [string range $uci 0 1]]
-            set mover [lindex $board $from]
-            if {$to == [dict get $before ep] && $mover ne "" &&
-                [string tolower $mover] eq "p"} {
+            if {$to == [dict get $before ep] && $piece ne "" &&
+                [string tolower $piece] eq "p"} {
                 set gained 1
             }
+        }
+        # A Chess960 castle is sent as the king onto its own rook, and
+        # `makeMove` plays it as the castle it is: nothing is captured, and the
+        # king ends on the g or c file of its own rank rather than on `to`.
+        # Read as a capture this counted the castle as winning the rook (+5)
+        # and asked `see` about the rook square the king never reached.
+        set ownRook [expr {[dict get $before side] eq "w" ? "R" : "r"}]
+        set castle [expr {[string tolower $piece] eq "k" && $victim eq $ownRook}]
+        set seesq $to
+        if {$castle} {
+            set gained 0
+            set kingSide [expr {[::chessboard::fileOf $to] > [::chessboard::fileOf $from]}]
+            set seesq [expr {[::chessboard::rankOf $from] * 8 + ($kingSide ? 6 : 2)}]
         }
         # A promotion is material gained even though nothing was captured, and
         # SEE values the promoted piece when it is taken back. The pawn leaves
@@ -627,7 +720,7 @@ proc ::facts::captureNet {fen uci} {
             set promoted [expr {[valueOf [string index $uci 4]] - [valueOf p]}]
         }
         set after [::chessboard::makeMove $before $uci]
-        set net [expr {$gained + $promoted - [::chessboard::see $after $to]}]
+        set net [expr {$gained + $promoted - [::chessboard::see $after $seesq]}]
     }]} {}
     return $net
 }
@@ -643,6 +736,35 @@ proc ::facts::gainsOf {fen uci mover} {
     set d [describeMove $fen $uci]
     set out {}
 
+    # What the arriving piece is worth where it lands: `see` answers what the
+    # opponent wins on that square, starting with their cheapest attacker, and
+    # the opponent is to move after the move.
+    #
+    # A gain has to survive the recapture. `hangingPieces` asks whether a target
+    # is attacked and undefended, never whether the attacker is still there next
+    # move, so a bishop taking on f3 reported the queen on d1 and the pawn on g2
+    # as won - each undefended but for the king - and the prose called an even
+    # exchange "a fork of the queen and the g2 pawn". White simply took the
+    # bishop back. An attack by a piece that is itself lost on the square is not
+    # a threat, and a capture that is taken back is a trade.
+    set fromSq [dict get $d from]
+    # Squares this move emptied: a castle moves a rook as well as the king, and
+    # skipping only `from` read the vacated rook square as a piece the move had
+    # saved ("it protects the rook on h1" after O-O, where h1 is empty).
+    set vacated [vacatedSquares $fen $uci $mover]
+    # The square the moved piece now stands on: for a Chess960 castle `to` is
+    # the rook's square and the board there is empty, so the arrival check ran
+    # on a square nothing had landed on.
+    set toSq [dict get $d lands]
+    set toIdx -1
+    if {$toSq ne ""} { catch { set toIdx [::chessboard::sqIndex $toSq] } }
+    set arrivedLost 0
+    if {$toIdx >= 0} {
+        set oppSees 0
+        catch { set oppSees [::chessboard::see $after $toIdx] }
+        if {$oppSees > 0} { set arrivedLost 1 }
+    }
+
     set mineBefore [hangingPieces $fen $mover]
     set mineAfter [hangingPieces $fa $mover]
     set theirsBefore [hangingPieces $fen $them]
@@ -651,16 +773,23 @@ proc ::facts::gainsOf {fen uci mover} {
     # Material won by the capture that was played, not by whichever capture on
     # that square would be cheapest for a hypothetical mover.
     if {[dict get $d capture] ne ""} {
-        if {[captureNet $fen $uci] >= 1} {
+        set net [captureNet $fen $uci]
+        if {$net >= 1} {
             lappend out "wins the [dict get $d capture] on [dict get $d capture_sq]"
+        } elseif {$net == 0 && $arrivedLost && [dict get $d capture_value] >= 3} {
+            # An even exchange, and that is all this proves. Zero net material
+            # does not say WHICH pieces came off: in `Qxd5 Qxd5 Nxd5 Bxd5` the
+            # queens cancel and a bishop is won for a knight, so naming the
+            # capture and the arriving piece reported "trades the bishop on d5
+            # for the queen". Unless the pieces left after the cancellation are
+            # established, the square is the only thing the fact can state.
+            lappend out "makes an even exchange on [dict get $d capture_sq]"
         }
     }
 
     # pieces of ours that stop being hangable
-    set fromSq [dict get $d from]
-    set toSq [dict get $d to]
     foreach e $mineBefore {
-        if {[lindex $e 1] eq $fromSq} continue
+        if {[lsearch -exact $vacated [lindex $e 1]] >= 0} continue
         if {[lsearch -exact $mineAfter $e] >= 0} continue
         set sq [::chessboard::sqIndex [lindex $e 1]]
         set stillAttacked 0
@@ -690,7 +819,26 @@ proc ::facts::gainsOf {fen uci mover} {
         lappend hits $e
     }
     if {[llength $hits]} {
-        lappend out "threatens [join [namesOf $hits] { and }]"
+        # A threat is something the opponent has to answer. An attack the
+        # arriving piece makes is not one while that piece is lost where it
+        # stands - the answer is to take it - so the target counts only when
+        # some other piece of ours attacks it too, or the arrived piece survives.
+        set real {}
+        foreach e $hits {
+            if {$arrivedLost && $toIdx >= 0 && [legalCapture $after $toIdx [::chessboard::sqIndex [lindex $e 1]] $mover]} {
+                set also 0
+                foreach a [attackersOf $after [::chessboard::sqIndex [lindex $e 1]] $mover] {
+                    if {[lindex $a 2] == $toIdx} continue
+                    if {[legalCapture $after [lindex $a 2] [::chessboard::sqIndex [lindex $e 1]] $mover]} {
+                        set also 1
+                        break
+                    }
+                }
+                if {!$also} continue
+            }
+            lappend real $e
+        }
+        if {[llength $real]} { lappend out "threatens [join [namesOf $real] { and }]" }
     }
 
     if {[dict get $d develops]} { lappend out "develops a piece" }
@@ -798,8 +946,11 @@ proc ::facts::motifLines {m} {
     }
     if {[dict get $p develops]} { lappend lines "it develops a minor piece" }
 
-    # what the moved piece hits from its new square
-    set to [::chessboard::sqIndex [dict get $p to]]
+    # what the moved piece hits from its new square. `lands` is that square: a
+    # Chess960 castle's `to` is the rook's square, and the board there is empty
+    # once the castle is played, so reading `to` here found no piece at all and
+    # the castled king's attacks were never scanned.
+    set to [::chessboard::sqIndex [dict get $p lands]]
     set hits {}
     set board [dict get $after board]
     for {set i 0} {$i < 64} {incr i} {
@@ -817,6 +968,40 @@ proc ::facts::motifLines {m} {
             lappend hits [list [pieceName $q] [::chessboard::sqName $i]]
         }
     }
+    # A fork is a threat only while the forking piece is still there: an attack
+    # from a piece the opponent takes back wins nothing, and this vocabulary is
+    # what the punishment fact reads. The filter is the one gainsOf applies - a
+    # target counts only when another piece of ours attacks it, or the arrived
+    # piece survives.
+    set arrivedLost 0
+    if {$to >= 0} {
+        set oppSees 0
+        catch { set oppSees [::chessboard::see $after $to] }
+        if {$oppSees > 0} { set arrivedLost 1 }
+    }
+    # Every square the moved piece attacks, whether or not the target survives
+    # the filter below. A rejected target is attacked only by a piece that is
+    # itself lost, so it is not a threat - and the newThreats loop further down
+    # must not re-report it as one, which is what happened while this list was
+    # built from the filtered hits: Bxf3 was taken back, so the attack won
+    # nothing, and "it now threatens the queen on d1 and the pawn on g2" was
+    # emitted from the hanging-piece difference instead. A target hit by some
+    # other piece is not in this list and is still reported there.
+    set hitSquares {}
+    foreach h $hits { lappend hitSquares [lindex $h 1] }
+    if {$arrivedLost && [llength $hits]} {
+        set real {}
+        foreach h $hits {
+            set tsq [::chessboard::sqIndex [lindex $h 1]]
+            set also 0
+            foreach a [attackersOf $after $tsq $mover] {
+                if {[lindex $a 2] == $to} continue
+                if {[legalCapture $after [lindex $a 2] $tsq $mover]} { set also 1 ; break }
+            }
+            if {$also} { lappend real $h }
+        }
+        set hits $real
+    }
     if {[llength $hits] >= 2} {
         lappend lines "it attacks [join [namesOf $hits] { and }] at the same time - a fork"
     } elseif {[llength $hits] == 1 && [dict get $p check]} {
@@ -832,9 +1017,13 @@ proc ::facts::motifLines {m} {
     set theirsAfter [hangingPieces [::chessboard::toFen $after] $them]
 
     # The piece that moved is special: it did not "save" itself by leaving a
-    # square, and it is not "left hanging" on a square it never stood on.
+    # square, and it is not "left hanging" on a square it never stood on. A
+    # castle empties two squares - the king's and the rook's - so the difference
+    # below skips every square this move vacated, not just `from`: h1 was empty
+    # after O-O and the line still claimed the move protected the rook there.
     set fromSq [dict get $p from]
-    set toSq [dict get $p to]
+    set toSq [dict get $p lands]
+    set vacated [vacatedSquares $fb $played $mover]
     set wasHangingAtFrom [expr {[lsearch -exact $mineBefore [list [dict get $p piece] $fromSq]] >= 0}]
     set isHangingAtTo [expr {[lsearch -exact $mineAfter [list [dict get $p piece] $toSq]] >= 0}]
     set newHangs {}
@@ -844,7 +1033,7 @@ proc ::facts::motifLines {m} {
     }
     set newSaves {}
     foreach e $mineBefore {
-        if {[lindex $e 1] eq $fromSq} continue
+        if {[lsearch -exact $vacated [lindex $e 1]] >= 0} continue
         if {[lsearch -exact $mineAfter $e] < 0} { lappend newSaves $e }
     }
     if {$wasHangingAtFrom && !$isHangingAtTo} {
@@ -858,8 +1047,6 @@ proc ::facts::motifLines {m} {
     if {$isHangingAtTo && !$wasHangingAtFrom && $net < 0} {
         lappend newHangs [list [dict get $p piece] $toSq]
     }
-    set hitSquares {}
-    foreach h $hits { lappend hitSquares [lindex $h 1] }
     set newThreats {}
     foreach e $theirsAfter {
         if {[lsearch -exact $theirsBefore $e] >= 0} continue
@@ -1056,6 +1243,53 @@ proc ::facts::sanLine {fen moves} {
     return $moves
 }
 
+# The SAN of one move, or "" when it cannot be built. sanLine answers a whole
+# line and falls back to the engine's notation, which is right for a line the
+# reader may compare with an engine window; it is useless as a NAME, because
+# "c4d3" is not a move anyone can find on a scoresheet. This answers only a
+# conversion that actually happened: one token, and not the coordinate token
+# handed back unchanged.
+proc ::facts::sanOf {fen uci} {
+    if {$uci eq "" || ![llength [info commands sc_pos]]} { return "" }
+    set out {}
+    catch { set out [sc_pos coordToSAN $fen [list $uci]] }
+    if {[llength $out] != 1} { return "" }
+    set token [lindex $out 0]
+    regsub {^[0-9]+\.+} $token "" token
+    if {$token eq ""} { return "" }
+    if {[regexp {^[a-h][1-8][a-h][1-8][qrbn]?$} $token]} { return "" }
+    return $token
+}
+
+# The annotation of the move a record is about: the SAN the pass stored, else
+# the move converted from its own position, else "". A move the reader knows
+# from the scoresheet is named by that notation; only when neither source can
+# produce it does a fact fall back to describing the piece and its squares.
+proc ::facts::moveSan {m} {
+    if {[dict exists $m san] && [dict get $m san] ne ""} { return [dict get $m san] }
+    if {[dict exists $m played] && [dict exists $m fen_before]} {
+        return [sanOf [dict get $m fen_before] [dict get $m played]]
+    }
+    return ""
+}
+
+# "30...e5" for the move played from `fen`: the annotation as a scoresheet
+# writes it. The FEN's own fullmove number and side decide the number, because
+# a game set up at move 30 is not a game whose first ply is 1 - the ply is a
+# count from the game's first move and is only the fallback for a FEN with no
+# usable fullmove, the same rule ::facts::numberedFor follows.
+proc ::facts::annotated {fen ply san} {
+    if {$san eq ""} { return "" }
+    set start [::facts::fenStart $fen]
+    if {[llength $start]} {
+        lassign $start number side
+        return [expr {$side eq "w" ? "$number.$san" : "$number...$san"}]
+    }
+    if {![string is integer -strict $ply] || $ply < 1} { return $san }
+    set mv [expr {($ply + 1) / 2}]
+    return [expr {$ply % 2 ? "$mv.$san" : "$mv...$san"}]
+}
+
 # "12... Nxd6 13. Nxd6 Qa5": every move carries its number, because a line
 # starts mid-game and a reader has nothing else to place it by. startPly is
 # one-based and odd for White to move, so the number is the review's own ply and
@@ -1152,20 +1386,38 @@ proc ::facts::mateAtEnd {fen moves} {
 proc ::facts::phaseMoveLine {m {opts ""}} {
     set noclass [expr {[lsearch -exact $opts "-noclass"] >= 0}]
     set d [describeMove [dict get $m fen_before] [dict get $m played]]
-    set what [movePhrase $d]
-    if {[dict get $d check]} { append what " with check" }
-    if {[dict get $d promo]} { append what " and promotes" }
     set ply [dict get $m ply]
-    set mv [expr {($ply + 1) / 2}]
+    # A move that was played is named by its annotation, the way the scoresheet
+    # in front of the reader names it. The narrative - "the pawn moves from b2
+    # to b3" - is longer than "9.b3" and reads as a description of the game
+    # rather than as an index entry. Describing the piece and its squares is the
+    # fallback for a position the board cannot convert, not the default.
+    set san [annotated [dict get $m fen_before] $ply [moveSan $m]]
+    if {$san ne ""} {
+        set what $san
+    } else {
+        set what [movePhrase $d]
+        if {[dict get $d check]} { append what " with check" }
+        if {[dict get $d promo]} { append what " and promotes" }
+    }
     set cls [dict get $m classification]
-    set line "move $mv, [dict get $d side]: $what"
+    # An annotation already carries the move number and the side it belongs to -
+    # 20...a5 is Black's twentieth move - so a "move 20, Black:" in front of it
+    # says both twice, and the notes opened with it. The prefix survives only on
+    # the fallback, where $what is a description and nothing in it numbers the
+    # move or names the side making it.
+    if {$san ne ""} {
+        set line $what
+    } else {
+        set line "move [expr {($ply + 1) / 2}], [dict get $d side]: $what"
+    }
 
     # Every listed move says what it is, in the one place that reads the same
     # for every verdict: right after the move. A line that only recites the move
-    # and what it did - "move 13, White: the queen moves from d1 to h5, and it
-    # threatens the pawn on e5" - reads identically whether the move is being
-    # praised or condemned, and sits in a list whose neighbours are errors. The
-    # label is the reader's only way to tell which of those it is.
+    # and what it did - "13.Qh5, and it threatens the pawn on e5" - reads
+    # identically whether the move is being praised or condemned, and sits in a
+    # list whose neighbours are errors. The label is the reader's only way to
+    # tell which of those it is.
     if {!$noclass && ([lsearch -exact {inaccuracy mistake miss blunder} $cls] >= 0
             || [lsearch -exact {great brilliant} $cls] >= 0)} {
         append line " ($cls)"
@@ -1190,8 +1442,14 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
         set phrase ""
         if {[llength $shared] && [llength $extras]} {
             append phrase ": it also [join $shared { and }], and unlike the move played it [join $extras { and }]"
-        } elseif {[llength $bg]} {
-            append phrase ": it [join $bg {, }]"
+        } elseif {[llength $extras]} {
+            append phrase ": it [join $extras {, }]"
+        } elseif {[llength $shared]} {
+            # Every gain the engine's move has, the move played has too - which
+            # makes none of them the reason it was preferred. Said on the line,
+            # because FACTS is what the model may assert, and a cost both moves
+            # share is not a cost of the one that was played.
+            append phrase " (it [join $shared { and }], but the move played does the same)"
         }
         if {$bs ne ""} {
             append line ". Better was $bs$phrase"
@@ -1208,7 +1466,17 @@ proc ::facts::phaseMoveLine {m {opts ""}} {
         # A move that gets into a phase list without a label has to say what it
         # won, or the list is a bare recital of moves the prompt forbids naming.
         set mover [expr {[dict get $d side] eq "White" ? "w" : "b"}]
-        set pg [gainsOf [dict get $m fen_before] [dict get $m played] $mover]
+        set playedGains [gainsOf [dict get $m fen_before] [dict get $m played] $mover]
+        # A gain the engine's own move has too says nothing about this one.
+        set bu [expr {[dict exists $m best_uci] ? [dict get $m best_uci] : ""}]
+        set others {}
+        if {$bu ne "" && $bu ne [dict get $m played]} {
+            catch { set others [gainsOf [dict get $m fen_before] $bu $mover] }
+        }
+        set pg {}
+        foreach g $playedGains {
+            if {[lsearch -exact $others $g] < 0} { lappend pg $g }
+        }
         if {[llength $pg]} {
             append line ", and it [join [lrange $pg 0 2] {, }]"
         }
@@ -1296,6 +1564,57 @@ proc ::facts::ordinal {n} {
     return "${n}th"
 }
 
+# The reply that punished a move, named by its annotation, and only what it does
+# on the position it reaches. The caller stores the engine's continuation as
+# punish_pv; no fact prints it, because a line is a recitation of moves the
+# reader already has, and a model handed one narrates it instead of stating the
+# consequence. "" when there is no punishment to name.
+proc ::facts::punishmentLine {m} {
+    if {![dict exists $m punish_pv]} { return "" }
+    set pv [dict get $m punish_pv]
+    if {![llength $pv]} { return "" }
+    set fa [afterMoveFen [dict get $m fen_before] [dict get $m played]]
+    if {$fa eq ""} { return "" }
+    set first [lindex $pv 0]
+    # A punishment is a move the position can play. describeMove updates a board
+    # without asking whether the move is legal, so an engine line that does not
+    # belong to the position would still be named by the descriptive fallback.
+    # `playable` also accepts the Chess960 castling reply the engine sends, which
+    # legalMoves never lists.
+    set legal 0
+    catch {
+        set legal [::facts::playable [::chessboard::fromFen $fa] $first]
+    }
+    if {!$legal} { return "" }
+    set ply 0
+    if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
+        set ply [dict get $m ply]
+    }
+    set name ""
+    catch { set name [annotated $fa [expr {$ply > 0 ? $ply + 1 : 0}] [sanOf $fa $first]] }
+    if {$name eq ""} {
+        catch { set name [movePhrase [describeMove $fa $first]] }
+    }
+    # An engine line the position cannot follow names no punishment: better to
+    # print nothing than a line that is not the board's.
+    if {$name eq ""} { return "" }
+    # What the punishment does, read off the board it reaches: the pieces it
+    # attacks, what it leaves hanging, whether it mates. motifLines is the same
+    # measured vocabulary a move's own block uses, and it never narrates a
+    # continuation.
+    set what {}
+    set stm [lindex [split $fa] 1]
+    catch {
+        set what [motifLines [dict create fen_before $fa played $first \
+            side [expr {$stm eq "w" ? "white" : "black"}] classification best]]
+    }
+    set line "the punishment: $name"
+    if {[llength $what]} {
+        append line " - [join [lrange $what 0 1] {; }]"
+    }
+    return $line
+}
+
 proc ::facts::forMove {m} {
     set lines {}
     set played [dict get $m played]
@@ -1310,12 +1629,20 @@ proc ::facts::forMove {m} {
     dict set m fen_after $fa
 
     set p [describeMove $fb $played]
-    set what [movePhrase $p]
-    if {[dict get $p check]} { append what " with check" }
-    if {[dict get $p promo]} { append what " and promotes" }
-    # strip only the leading article: "the queen takes the pawn" -> "queen takes the pawn"
-    regsub {^the } $what "" what
-    lappend lines "played: [dict get $p side]'s $what"
+    # The move played is named by its annotation, the way the scoresheet names
+    # it: "played: White's 9.b3". The narrative - "White's pawn moves from b2 to
+    # b3" - is longer, and it is what the model copied into the prose.
+    set psan [annotated $fb [expr {[dict exists $m ply] ? [dict get $m ply] : 0}] [moveSan $m]]
+    if {$psan ne ""} {
+        lappend lines "played: [dict get $p side]'s $psan"
+    } else {
+        set what [movePhrase $p]
+        if {[dict get $p check]} { append what " with check" }
+        if {[dict get $p promo]} { append what " and promotes" }
+        # strip only the leading article: "the queen takes the pawn" -> "queen takes the pawn"
+        regsub {^the } $what "" what
+        lappend lines "played: [dict get $p side]'s $what"
+    }
     # Severity first, in the terms the coach may reason with. The scores alone
     # let a model treat a move in a won position as harmless and one in a level
     # position as decisive; the win chance is what the label was computed from.
@@ -1330,21 +1657,38 @@ proc ::facts::forMove {m} {
     # be described as "leaving the pawn untouched".
     set mover [expr {[dict get $m side] eq "white" ? "w" : "b"}]
     set pg [gainsOf $fb $played $mover]
-    if {[llength $pg] && ![dict get $p mate]} {
-        lappend lines "what the move played achieved: it [join $pg {, }]"
+    # A gain the engine's own move has too is not something this move achieved:
+    # it is a property of the position both moves reach. The line says so,
+    # because the facts are what the model may assert, and "the move allows
+    # Black to castle" is the cost of nothing when the better move allows it too.
+    set sharedWithBest {}
+    if {$best ne "" && $best ne $played} {
+        catch { set sharedWithBest [gainsOf $fb $best $mover] }
+    }
+    set pgDistinct {}
+    foreach g $pg {
+        if {[lsearch -exact $sharedWithBest $g] < 0} { lappend pgDistinct $g }
+    }
+    if {[llength $pgDistinct] && ![dict get $p mate]} {
+        lappend lines "what the move played achieved: it [join $pgDistinct {, }]"
+    }
+    set pgShared {}
+    foreach g $pg {
+        if {[lsearch -exact $sharedWithBest $g] >= 0} { lappend pgShared $g }
+    }
+    if {[llength $pgShared]} {
+        if {[llength $pgDistinct]} {
+            lappend lines "the better move would also achieve: it [join $pgShared {, }]"
+        } else {
+            lappend lines "what the move played achieved: it [join $pgShared {, }], which the better move would also have achieved"
+        }
     }
 
-    # The engine's answer, and its line - for a mistake/miss/blunder the line
-    # IS the explanation, so it is always included.
-    set line [expr {[dict exists $m best_pv_long] ? [dict get $m best_pv_long]
-        : ([dict exists $m best_pv] ? [dict get $m best_pv] : {})}]
-    # The move played is ply; the continuation starts on the next one, so the
-    # line is numbered from there. Without a ply it is still SAN, just unnumbered.
-    set ply 0
-    if {[dict exists $m ply] && [string is integer -strict [dict get $m ply]]} {
-        set ply [dict get $m ply]
-    }
-    set nextPly [expr {$ply > 0 ? $ply + 1 : 0}]
+    # The engine's answer, named by its annotation. Its continuation is not
+    # printed: a line is a recitation of moves the reader already has on the
+    # scoresheet, and a model given one narrates it instead of saying what the
+    # move achieved. What is printed is the move and what it does on the
+    # position it reaches.
     if {$best ne "" && $best ne $played} {
         set b [describeMove $fb $best]
         # Name the side that makes the alternative. "the pawn taking the knight
@@ -1392,53 +1736,15 @@ proc ::facts::forMove {m} {
         }
         set wb [winChanceBetter $m]
         if {$wb ne ""} { lappend lines $wb }
-        if {[llength $line] > 1} {
-            # The whole line is converted from the position before the move: the
-            # second move is only legal after the first, so slicing first would
-            # ask for SAN of a move that is not on this board.
-            set sans [sanLine $fb $line]
-            set rest [lrange $sans 1 end]
-            set after [afterMoveFen $fb [lindex $line 0]]
-            if {$after ne ""} {
-                set restText [numberedFor $after $rest $nextPly]
-            } else {
-                set restText [numberedLine $nextPly $rest]
-            }
-            # The better move was not played. Said plainly, because a line
-            # labelled only "the line after that better move" was written about
-            # in the past tense - "it kept the position balanced" - as if the
-            # game had gone that way.
-            lappend lines "the better move was not played: the line it would have started runs $restText"
-        }
-    } elseif {[llength $line] > 1} {
-        set sans [sanLine $fb $line]
-        set rest [lrange $sans 1 end]
-        set after [afterMoveFen $fb [lindex $line 0]]
-        if {$after ne ""} {
-            set restText [numberedFor $after $rest $nextPly]
-        } else {
-            set restText [numberedLine $nextPly $rest]
-        }
-        lappend lines "the line after the move played runs $restText"
     }
 
-    # The punishment: what the opponent forces after the move played. It comes
-    # from the next analysed position (the caller attaches it), because
-    # the engine line from before this move only describes the alternative - and
-    # when a blunder ends in mate, the mate IS the reason the label exists.
-    if {$best ne "" && $best ne $played && [dict exists $m punish_pv]} {
-        set ppv [dict get $m punish_pv]
-        if {[llength $ppv]} {
-            # The punish line starts on the position after the move played, and
-            # the mate claim is read off the board: a UCI line carries no '#'.
-            set pline [lineText $fa $ppv $nextPly]
-            if {[mateAtEnd $fa $ppv]} {
-                lappend lines "the line after the move played runs $pline and it ends in checkmate"
-            } else {
-                lappend lines "the line after the move played runs $pline"
-            }
-        }
-    }
+    # The punishment: the reply that answers the move played, named by its
+    # annotation with only what it does on the position it reaches. The engine's
+    # continuation of it is on the record (punish_pv) because the summary needs
+    # to know whether it ends in mate, but no fact prints it: narrating a line is
+    # not saying what the move cost.
+    set punish [punishmentLine $m]
+    if {$punish ne ""} { lappend lines $punish }
 
     lappend lines [inventoryLine $fb "w"]
     lappend lines [inventoryLine $fb "b"]
@@ -1503,6 +1809,14 @@ proc ::facts::_countPhrase {pairs} {
 # the side that came out ahead. The value difference is always reported; the
 # pieces are named only from the counts, because a two-point swing is not
 # necessarily a rook for a knight - it can be two pawns.
+#
+# The pieces both sides lost are cancelled before anything is named: a rook
+# traded for a rook is not a win, and "won a rook and a pawn for a rook and a
+# pawn" is arithmetically right while reading as a gain in the other direction.
+# A trade that cancels to nothing is still a fact ("even material exchange"),
+# so a caller can say the exchange was level instead of saying nothing; a
+# window in which no piece left the board returns "", because nothing was
+# exchanged and there is no material fact to state.
 proc ::facts::materialSwing {fenA fenB} {
     # The value difference comes from total material, which a promotion changes
     # correctly (a pawn becomes a queen); the piece lists below only describe
@@ -1515,7 +1829,6 @@ proc ::facts::materialSwing {fenA fenB} {
     }]} { set ok 0 }
     if {!$ok} { return "" }
     set delta [expr {($ba - $bb) - ($wa - $wb)}]
-    if {$delta == 0} { return "" }
 
     set a "" ; set b ""
     catch { set a [pieceCounts $fenA] }
@@ -1533,6 +1846,31 @@ proc ::facts::materialSwing {fenA fenB} {
     set side [expr {$delta > 0 ? "White" : "Black"}]
     set points [expr {abs($delta)}]
 
+    # Cancel the pieces both sides lost, keeping the board's own order so the
+    # wording reads q/r/b/n/p rather than in the order they happened to cancel.
+    array set LW $lostW
+    array set LB $lostB
+    set netW {} ; set netB {}
+    foreach k {q r b n p} {
+        set cw [expr {[info exists LW($k)] ? $LW($k) : 0}]
+        set cb [expr {[info exists LB($k)] ? $LB($k) : 0}]
+        set common [expr {$cw < $cb ? $cw : $cb}]
+        set cw [expr {$cw - $common}]
+        set cb [expr {$cb - $common}]
+        if {$cw > 0} { lappend netW $k $cw }
+        if {$cb > 0} { lappend netB $k $cb }
+    }
+    if {$delta == 0} {
+        # Pieces left the board and neither side came out ahead: that is a
+        # trade, and it is said. A window where nothing was exchanged has no
+        # material fact at all, and a promotion that happens to balance the
+        # value is not a trade either.
+        if {!$appeared && ([llength $lostW] || [llength $lostB])} {
+            return "even material exchange"
+        }
+        return ""
+    }
+
     # A piece that appeared where a pawn used to be was promoted, not won, so
     # "won X for Y" would name the wrong pieces; the points are still right.
     if {$appeared} {
@@ -1540,8 +1878,8 @@ proc ::facts::materialSwing {fenA fenB} {
         return "$side came out $points $word of material ahead"
     }
 
-    set won  [expr {$delta > 0 ? $lostB : $lostW}]
-    set gave [expr {$delta > 0 ? $lostW : $lostB}]
+    set won  [expr {$delta > 0 ? $netB : $netW}]
+    set gave [expr {$delta > 0 ? $netW : $netB}]
 
     # A rook for a knight is worth exactly two points and is the common shape,
     # but name it only when the counts show that trade.
@@ -1549,6 +1887,10 @@ proc ::facts::materialSwing {fenA fenB} {
         [lindex $won 0] eq "r" && [lindex $gave 0] eq "n" &&
         [lindex $won 1] == 1 && [lindex $gave 1] == 1} {
         return "$side won the exchange (a rook for a knight)"
+    }
+    if {![llength $won] && ![llength $gave]} {
+        set word [expr {$points == 1 ? "point" : "points"}]
+        return "$side came out $points $word of material ahead"
     }
     if {![llength $gave]} { return "$side won [_countPhrase $won]" }
     return "$side won [_countPhrase $won] for [_countPhrase $gave]"
@@ -1570,6 +1912,12 @@ proc ::facts::forkLine {fenBefore uci} {
     if {$piece eq ""} { return "" }
     set mover [::chessboard::colorOf $piece]
     set other [expr {$mover eq "w" ? "b" : "w"}]
+    # A fork wins material only while the forking piece is still there. `see`
+    # answers what the opponent takes on that square, cheapest attacker first:
+    # a positive figure means the "fork" is a piece given away.
+    set oppSees 0
+    catch { set oppSees [::chessboard::see $pos2 $toSq] }
+    if {$oppSees > 0} { return "" }
     set ksq -1
     catch { set ksq [::chessboard::kingSquare $pos2 $other] }
     if {$ksq < 0} { return "" }

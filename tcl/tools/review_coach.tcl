@@ -8,12 +8,12 @@
 # whole comes from the deterministic report (review_report.tcl). Nothing here
 # calls a model, a network or the engine, so all of it is testable in tclsh.
 #
-# The prompt texts turn those facts into a request. The model never analyses: a
-# prompt carries the fact block for its subject and asks for prose about that
-# block only, so a reply that names a move, a number or a phase that is not in
-# the block is a failed request, not text to fix up. The shape is a short task,
-# hard rules ("use only FACTS; never name what is not there"), and the FACTS
-# block last. The model is a narrator, not a judge.
+# The prompt texts turn those facts into a request. The model reasons freely over
+# the fact block for its subject - a larger model reasons better - and the block
+# is what its prose may ASSERT: a reply that names a move, a number or a phase
+# the block does not carry is a failed request, not text to fix up. The shape is
+# a short task, hard rules ("use only FACTS; never name what is not there"), and
+# the FACTS block last. The constraint is grounding, not capability.
 #
 # The queue that sends the prompts, and the prose that comes back, are the next
 # slice, not this file.
@@ -130,7 +130,13 @@ proc ::reviewcoach::contestion {evalWhite} {
 }
 
 proc ::reviewcoach::_significance {m} {
-    set ev [expr {[dict exists $m eval_before_cp] ? [dict get $m eval_before_cp] : 0}]
+    # A move with no eval is not a scored move: it has no balance to weigh its
+    # swing by, and its swing is 0 anyway (`_winSwing`), so it scores 0 rather
+    # than raising on an empty figure.
+    set ev 0
+    if {[dict exists $m eval_before_cp] && [dict get $m eval_before_cp] ne ""} {
+        set ev [dict get $m eval_before_cp]
+    }
     return [expr {[_winSwing $m] * [contestion $ev]}]
 }
 
@@ -159,16 +165,27 @@ proc ::reviewcoach::moveAt {moves ply} {
     return ""
 }
 
-# The move the game turned on.
+# Which side the turn line may name, from the evaluation. The evaluation is the
+# evidence; the result is the record of an event, and the two can legitimately
+# disagree - a player resigns or flags in a won position, and a draw is agreed
+# one move from mate. Three steps decide the side, in this order:
 #
-# Two facts have to agree: the move has to be one of the loser's errors, and it
-# has to be the error that started the collapse rather than the later move that
-# crossed an arbitrary line. After Black's queen blunder a game can still be at
-# 13% - not "practically lost" by the 10% rule, but the move a coach calls the
-# turning point all the same. So: find the last position at which the loser was
-# still in the game (20%), and take the costliest error by the loser after it.
-# If nothing there is an error, fall back to the 10% crossing.
-proc ::reviewcoach::turningMove {moves} {
+# 1. The side behind at the seal - the decisive lead (|cp| >= 800) that held to
+#    the end, the same event `turnFacts` names and `turningMove`'s window stops
+#    at. The side is read off the turn list itself (`sealSide`), never
+#    re-derived, so the summary's side and the turns fact cannot disagree. A
+#    resignation, a flag-fall or an agreed draw cannot distort it, because the
+#    result is not consulted.
+# 2. No seal? Then the sign of the final eval decides which side was worse.
+# 3. Otherwise "" - the final eval is level (|cp| < 100, the line the turn list
+#    itself calls level) or there is no eval at all. A game is rarely even
+#    throughout, so at some point one side was winning: a draw is a loss for
+#    that side and a win for the other, and the move that threw the win is
+#    still worth naming - without calling either side the winner or the loser,
+#    which is why the fallback keeps both sides here.
+proc ::reviewcoach::evalSide {moves} {
+    set behind [sealSide $moves]
+    if {$behind ne ""} { return $behind }
     set LAST ""
     foreach m $moves {
         if {[dict exists $m unsearched]} continue
@@ -177,9 +194,114 @@ proc ::reviewcoach::turningMove {moves} {
     }
     if {$LAST eq ""} { return "" }
     set final [dict get $LAST eval_after_cp]
-    if {$final == 0} { return "" }
+    if {abs($final) < 100} { return "" }
+    return [expr {$final > 0 ? "black" : "white"}]
+}
+
+# The loser the record's result names: "black" for 1-0, "white" for 0-1, and ""
+# for a draw or an unspecified result - which names no loser, not "both".
+proc ::reviewcoach::resultLoser {result} {
+    set res [string trim $result]
+    if {$res eq "1-0"} { return "black" }
+    if {$res eq "0-1"} { return "white" }
+    return ""
+}
+
+# The side the turn line may name, or "" when there is none to name: a level
+# final eval with no seal, or no eval at all. It reads the EVALUATION only - the
+# side behind at the seal (`turnEvents`), else the sign of the final eval.
+#
+# The result is deliberately NOT consulted. The review is about the game, not
+# the players: a winning player who resigns or agrees a draw made a player
+# decision, not a chess one, and it does not move the point at which the game
+# turned. The line still names the move that threw the win, and says nothing
+# about the player - that question belongs to player analysis, not to a game's
+# annotation.
+proc ::reviewcoach::losingSide {moves result} {
+    return [evalSide $moves]
+}
+
+# The ply of the loser's last decisive lead that he gave back, or "" when he
+# never held one that he lost: the lead itself is the last `lead` event in the
+# turn list that belongs to the loser and is not the seal - a lead that held to
+# the end decided the game and nothing is given back. Read from the turn list, so
+# this bound and the turns fact are one derivation.
+#
+# An error made at or before that ply is an error the loser recovered from: after
+# it he was still winning, so it cannot be the move the game turned on. Both
+# readers of the turn apply it - `turningMove` to where its scan starts, and the
+# summary's fallback to which errors it may reach back to - so the two cannot
+# disagree about a move the scan correctly excluded.
+#
+# "" is not "the first ply": it means the loser gave no lead back, and a bound of
+# none. A game with no loser (a level final eval) has no side whose lead could be
+# given back, so there is nothing to bound by.
+proc ::reviewcoach::gaveBackPly {moves loser} {
+    if {$loser eq ""} { return "" }
+    set evs [turnEvents $moves]
+    set last [expr {[llength $evs] - 1}]
+    for {set e $last} {$e >= 0} {incr e -1} {
+        lassign [lindex $evs $e] eply ekind ewho
+        if {$ekind ne "lead"} continue
+        if {$e == $last} continue
+        if {[string tolower $ewho] ne $loser} continue
+        return $eply
+    }
+    return ""
+}
+
+# The move the game turned on.
+#
+# Two facts have to agree: the move has to be one of the loser's errors, and it
+# has to be the error that began the collapse rather than a later move that
+# crossed a line. So: find the last position at which the loser was still in the
+# game (20% win chance), and take the FIRST error by the loser from there on -
+# the move played from that position is the move that left it. That is the
+# turning point a coach names.
+#
+# Significance alone cannot answer once the game is decided. Significance is the
+# win swing weighted by `contestion`, and contestion is 0 at |eval| >= 800, so in
+# an already-lost position every candidate scores 0. The scan used to fall
+# through to the move that crossed the 10% line - the last nail, not the turn: a
+# game whose phases put the collapse at 26.Ne3 was summarised as turning on
+# 37.Ke4, the move that walked into mate. So the order is: the first error that
+# clears the significance bar, else the first error at all, and only when the
+# loser made none, the move that crossed the 10% line - and that one only when
+# it cost something (a swing of less than ten win-percentage points names
+# nothing; `_winSwing` is in win-percentage points, and ten is the bar
+# `docs/review-ui.md` documents).
+#
+# The window stops at the seal - the decisive lead (|cp| >= 800) that held to
+# the end - because from there the game was decided, so an error after it
+# cannot be the move that decided it. That is the lead `turnFacts` names
+# ("sealed for White with a decisive lead from move 34"), taken from the turn
+# list itself (`turnEvents`) rather than re-derived here, which is what keeps
+# the summary's sentence and the turns fact from disagreeing - a review may not
+# say in one paragraph that the game was sealed from move 34 and in another that
+# it turned three moves later. A lead the game gave back is not a seal, and a
+# game that never sealed has no seal: there the window is the whole game.
+#
+# The win-chance line alone starts the collapse a move late at the bottom of its
+# curve: 20.3% is a lost position, and a game at 20.3% after the opponent's best
+# reply sent the scan past the error that created the mess to the next one that
+# deepened it (26.Ne3 - 37.6% to 24.1% - then 27.Kg3). So the collapse starts at
+# the earlier of the last position the loser was still at 20% and the last
+# position the review's own balance words still call contestable (|cp| < 300,
+# `balanceWord`'s "clearly better" boundary). Both are the same ply in an
+# ordinary game; they differ only at that tail, where the earlier one is the
+# answer a coach gives.
+#
+# The loser is the side `losingSide` answers from the evaluation - the side
+# behind at the seal, else the sign of the final eval - so a resignation or an
+# agreed draw cannot misname it. "" means there is no line to write: the scan
+# names a loser's error and nothing else. A game with no seal, no decisive final
+# eval or no eval at all answers "". The result is not consulted (see
+# `losingSide`), so a resignation or an agreed draw in a won position does not
+# take the line away.
+proc ::reviewcoach::turningMove {moves {result ""}} {
+    set loser [losingSide $moves $result]
+    if {$loser eq ""} { return "" }
     set LINE 10.0
-    set loser [expr {$final > 0 ? "black" : "white"}]
     set seq {}
     foreach m $moves {
         if {[dict exists $m unsearched]} continue
@@ -189,16 +311,51 @@ proc ::reviewcoach::turningMove {moves} {
         lappend seq [list [dict get $m ply] $wp $m]
     }
     set n [llength $seq]
-    # The last point the loser was still competitive. Everything after it is
-    # the collapse, and the error that began it is the turning point.
+    set stop [expr {$n - 1}]
+    # The window ends at the seal: the decisive lead that held to the end, which
+    # is the lead `turnFacts` names ("sealed for White with a decisive lead from
+    # move 34"). Taken from the turn list rather than re-derived here, so the
+    # summary's sentence and the turn line cannot disagree. A lead the game gave
+    # back is not a seal - the game went on - and a competitive reading after the
+    # seal is a wobble inside a decided game, so the markers below are read no
+    # further than it.
+    set sealed [sealPly $moves]
+    if {$sealed ne ""} {
+        for {set k 0} {$k < $n} {incr k} {
+            if {[lindex $seq $k 0] == $sealed} { set stop $k ; break }
+        }
+    }
     set comp -1
-    for {set k 0} {$k < $n} {incr k} {
+    set compEval -1
+    for {set k 0} {$k < $n && $k <= $stop} {incr k} {
         lassign [lindex $seq $k] ply wp m
         if {$wp >= 20.0} { set comp $k }
+        if {abs([dict get $m eval_after_cp]) < 300} { set compEval $k }
     }
-    set best ""
-    set bestSig 0.0
-    for {set k [expr {$comp + 1}]} {$k < $n} {incr k} {
+    set from 0
+    if {$comp >= 0} { set from [expr {$comp + 1}] }
+    if {$compEval >= 0 && [expr {$compEval + 1}] < $from} {
+        set from [expr {$compEval + 1}]
+    }
+    # Neither marker may start the scan before the loser's last decisive lead
+    # that the loser gave back. Both are read from the whole collapse, and in a
+    # game that swings they sit before it: White-relative 0, +900, -900, -900,
+    # -900, +900 puts the balance marker at the first ply and the win-chance one
+    # at the fourth, so the scan started at the error that GAVE the lead away and
+    # named it instead of the error that gave it back - the move the game turned
+    # on. The lead is the one the turn list names, so this bound and the turns
+    # fact are one derivation; a lead that held to the end is the seal, not a
+    # lead given back, and does not bound anything.
+    set bound 0
+    set back [gaveBackPly $moves $loser]
+    if {$back ne ""} {
+        for {set j 0} {$j < $n} {incr j} {
+            if {[lindex $seq $j 0] == $back} { set bound $j ; break }
+        }
+    }
+    if {$bound > $from} { set from $bound }
+    set first ""
+    for {set k $from} {$k <= $stop} {incr k} {
         lassign [lindex $seq $k] ply wp m
         set cls ""
         catch { set cls [dict get $m classification] }
@@ -206,18 +363,109 @@ proc ::reviewcoach::turningMove {moves} {
         set side ""
         catch { set side [dict get $m side] }
         if {$side ne $loser} continue
-        set sig [_significance $m]
-        if {$sig > $bestSig} { set bestSig $sig ; set best $m }
+        if {$first eq ""} { set first $m }
+        if {[_significance $m] >= 0.5} { return $m }
     }
-    if {$best ne "" && $bestSig >= 0.5} { return $best }
-    # No error in the collapse: name the move that crossed the 10% line.
-    set start $n
-    for {set k [expr {$n - 1}]} {$k >= 0} {incr k -1} {
+    if {$first ne ""} { return $first }
+    # No error by the loser in the collapse: name the move that crossed the 10%
+    # line, and only when it cost something. Read inside the same window: a
+    # crossing after the seal did not decide anything.
+    set start [expr {$stop + 1}]
+    for {set k $stop} {$k >= 0} {incr k -1} {
         lassign [lindex $seq $k] ply wp m
         if {$wp < $LINE} { set start $k } else { break }
     }
-    if {$start < $n} { return [lindex $seq $start 2] }
+    if {$start <= $stop} {
+        set m [lindex $seq $start 2]
+        if {[_winSwing $m] >= 10.0} { return $m }
+    }
     return ""
+}
+
+# The first ply after the turning move at which the move is neither a capture
+# nor a check and leaves no material threat: the exchange it started has settled
+# there. A recapture is a capture and a delaying check is a check, so this test
+# alone walks an exchange to its end - a lookahead at the ply before or after
+# skips the real end, because the last ply of an exchange IS a capture, and the
+# next one is the first move of the next sequence.
+#
+# Two cases are guarded, both of them a quiet ply that has not settled anything:
+# a zwischenzug between a capture and its recapture, and a quiet fork, which
+# attacks two pieces without capturing or checking and wins one of them next
+# move. A capture on the ply after the candidate also keeps the walk going: the
+# position is still being paid for.
+#
+# Bounded at twelve plies. A walk whose window runs out with material still
+# moving has no settled position, and the caller states neither the material nor
+# the balance: the last ply walked is the fallback only when the game itself
+# ends there.
+proc ::reviewcoach::settledMove {moves tply} {
+    set last ""
+    set settled ""
+    set limit [expr {$tply + 12}]
+    for {set ply [expr {$tply + 1}]} {$ply <= $limit} {incr ply} {
+        set m [moveAt $moves $ply]
+        if {$m eq ""} { break }
+        set last $m
+        set d ""
+        catch { set d [::facts::describeMove [dict get $m fen_before] [dict get $m played]] }
+        if {$d eq ""} { break }
+        set cap [dict get $d capture]
+        if {$cap ne "" || [dict get $d check]} { continue }
+        # A quiet ply. The exchange has settled there unless material is still
+        # to come: a recapture behind the quiet move, any capture on the ply
+        # after it, or a quiet fork that wins a piece. Stopping on a fork read
+        # the pawn the blunder had taken as the whole cost and missed the rook.
+        set nxt [moveAt $moves [expr {$ply + 1}]]
+        if {$nxt ne ""} {
+            set nd ""
+            catch { set nd [::facts::describeMove [dict get $nxt fen_before] [dict get $nxt played]] }
+            if {$nd ne "" && [dict get $nd capture] ne ""} { continue }
+        }
+        if {[_quietFork $m $d]} { continue }
+        set settled $m
+        break
+    }
+    if {$settled ne ""} { return $settled }
+    # The walk stopped because the game ran out: the last ply is the furthest
+    # position the game has. A walk that used the whole window with material
+    # still moving has no settled position to measure, and the caller states no
+    # material rather than a twelve-ply snapshot - unless nothing follows the
+    # window either, where the position it last walked is the final one and
+    # nothing more can change the count. A game ending one ply earlier already
+    # returns that position; this keeps the two endings answering alike.
+    if {$ply > $limit && [moveAt $moves [expr {$limit + 1}]] ne ""} { return "" }
+    return $last
+}
+
+# A quiet move that forks has won nothing yet. The test is the fork itself: two
+# or more pieces worth a minor piece attacked from the landing square, each
+# legally takeable from there.
+proc ::reviewcoach::_quietFork {m d} {
+    set to [dict get $d to]
+    if {$to eq ""} { return 0 }
+    set fa [::facts::afterMoveFen [dict get $m fen_before] [dict get $m played]]
+    if {$fa eq ""} { return 0 }
+    set pos ""
+    catch { set pos [::chessboard::fromFen $fa] }
+    if {$pos eq ""} { return 0 }
+    set toIdx [::chessboard::sqIndex $to]
+    set mover [expr {[dict get $d side] eq "White" ? "w" : "b"}]
+    set them [::facts::other $mover]
+    set board [dict get $pos board]
+    set targets 0
+    for {set sq 0} {$sq < 64} {incr sq} {
+        set p [lindex $board $sq]
+        if {$p eq ""} continue
+        if {[::chessboard::colorOf $p] ne $them} continue
+        if {[string tolower $p] eq "k"} continue
+        if {[::facts::valueOf $p] < 3} continue
+        if {![::facts::attacksFrom $pos $toIdx $sq]} continue
+        if {![::facts::legalCapture $pos $toIdx $sq $mover]} continue
+        incr targets
+        if {$targets >= 2} { return 1 }
+    }
+    return 0
 }
 
 # What actually punished a move: the reply, whether it attacked the piece that
@@ -233,11 +481,12 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
     if {$reply ne ""} {
         lappend out "the punishment: [::facts::phaseMoveLine $reply]"
         # The punishment according to the engine, and whether its line ends in
-        # mate. A summary
-        # told only about material reported "Black won a pawn" for a game that
-        # was lost to a mating attack: the pawn came three moves later, and the
-        # mate was the reason. The mate is a fact the reader can check on the
-        # scoresheet, like the material.
+        # mate. A summary told only about material reported "Black won a pawn"
+        # for a game that was lost to a mating attack: the pawn came three moves
+        # later, and the mate was the reason. The mate is a fact the reader can
+        # check on the scoresheet, like the material. The moves of the line are
+        # not printed: reciting them is what made a note read as a walk through
+        # a game nobody played, and the reader has the scoresheet.
         if {[dict exists $turn punish_pv]} {
             set ppv [dict get $turn punish_pv]
             if {[llength $ppv]} {
@@ -247,24 +496,8 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
                         [::chessboard::fromFen [dict get $turn fen_before]] \
                         [dict get $turn played]]]
                 }
-                if {$tfa ne ""} {
-                    if {[catch {
-                        set pline [::facts::lineText $tfa $ppv [expr {$tply + 1}]]
-                        set ends [::facts::mateAtEnd $tfa $ppv]
-                    }]} { set pline "" ; set ends 0 }
-                    # The punishment according to the engine: the opponent may have
-                    # answered with something else, and calling this the line after
-                    # the move played presented a game that may never have happened
-                    # as the one on the scoresheet. A summary may use it as what the
-                    # mistake allowed either way. A mate is named only when the
-                    # engine's own line ends in one - the line is the evidence.
-                    if {$pline ne ""} {
-                        if {$ends} {
-                            lappend out "the punishment according to the engine runs $pline and it ends in checkmate"
-                        } else {
-                            lappend out "the punishment according to the engine runs $pline"
-                        }
-                    }
+                if {$tfa ne "" && [::facts::mateAtEnd $tfa $ppv]} {
+                    lappend out "the punishment according to the engine ends in checkmate"
                 }
             }
         }
@@ -275,14 +508,31 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
         }]} { set hits {} }
         # Only an attack that could be carried out counts: a pinned attacker
         # threatens nothing, and a fact that calls the knight on d4 attacked by a
-        # knight that cannot move is a fact the model then repeats.
+        # knight that cannot move is a fact the model then repeats. An attacker
+        # that is simply lost where it stands is the same defect - the punished
+        # side takes it - so the piece has to survive on its own square too.
         set legal {}
         foreach a $hits {
             set ok 0
             catch { set ok [::facts::legalCapture $rpos [lindex $a 2] [::chessboard::sqIndex $tsq] [::facts::other $tside]] }
-            if {$ok} { lappend legal $a }
+            if {!$ok} continue
+            set gift 0
+            catch { set gift [expr {[::chessboard::see $rpos [lindex $a 2]] > 0}] }
+            if {$gift} continue
+            lappend legal $a
         }
-        if {[llength $legal]} { lappend out "the punishment attacks the $tpiece on $tsq" }
+        if {[llength $legal]} {
+            # The fact names the punished piece standing on the square and the
+            # attack on it. It does not claim the engine's move shared that
+            # cost, and a test for one cannot be written: a square is not a
+            # piece. The alternative may leave a knight where the punished rook
+            # stood, or the same colour's other rook on the same square - two
+            # rooks are two pieces - and neither is the piece the punishment
+            # attacks. A cost the two moves really share is a question about
+            # the moves, and ::facts::phaseMoveLine answers it (`shared` /
+            # `extras`); this fact only reports the board.
+            lappend out "the punishment attacks the $tpiece on $tsq"
+        }
         foreach pply [list [expr {$tply + 1}] [expr {$tply + 2}] [expr {$tply + 3}]] {
             set pm [moveAt $moves $pply]
             if {$pm eq ""} continue
@@ -290,11 +540,40 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
             catch { set fl [::facts::forkLine [dict get $pm fen_before] [dict get $pm played]] }
             if {$fl ne ""} { lappend out $fl ; break }
         }
-        set later [moveAt $moves [expr {$tply + 6}]] 
-        if {$later ne ""} {
-            set swing ""
-            catch { set swing [::facts::materialSwing [dict get $turn fen_before] [dict get $later fen_after]] }
-            if {$swing ne ""} { lappend out "net material after the punishment: $swing" }
+        # The cost of the punishment, read where the exchange settles - not at a
+        # fixed distance from it. A six-ply window closed in the middle of the
+        # exchange it was measuring: one ply before the recapture, White's
+        # temporary rook counted as won, and six plies out another error's pawn
+        # was charged to this move.
+        set settled [settledMove $moves $tply]
+        set swing ""
+        if {$settled ne ""} {
+            catch { set swing [::facts::materialSwing [dict get $turn fen_before] [dict get $settled fen_after]] }
+        }
+        if {$swing ne ""} { lappend out "net material after the punishment: $swing" }
+        # A quiet punishment has no material to name, and the prompt forbids
+        # stating the mechanism while it demands the outcome - so a block with a
+        # move and a reply and no consequence is an invitation to invent one.
+        # Material and balance are separate facts from the same position pair:
+        # material counts pieces, this reads the two evals.
+        set b0 ""
+        set b1 ""
+        if {[dict exists $turn eval_before_white] && [dict get $turn eval_before_white] ne ""} {
+            set b0 [dict get $turn eval_before_white]
+        }
+        # Both ends are the punishment's, so the right one is read where the
+        # material is: at the settled position. A window that used its whole
+        # span with material still moving has none, and the turn's own
+        # eval_after_white is the position after the mistake, before the reply
+        # - stating it labelled the mistake's own change as the punishment's
+        # result, so the balance is omitted with the material.
+        if {$settled ne ""} {
+            if {[dict exists $settled eval_after_white] && [dict get $settled eval_after_white] ne ""} {
+                set b1 [dict get $settled eval_after_white]
+            }
+            if {$b0 ne "" && $b1 ne ""} {
+                lappend out "balance after the punishment: [balanceWord $b0] -> [balanceWord $b1]"
+            }
         }
         set answer [moveAt $moves [expr {$tply + 2}]]
         if {$answer ne ""} {
@@ -302,13 +581,17 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
             set ansLoss [expr {[dict exists $answer cp_loss] ? [dict get $answer cp_loss] : 0}]
             if {$prevLoss >= 200 && $ansLoss <= 50} {
                 set txt [::facts::phaseMoveLine $answer -noclass]
-                lappend out "the punished side answered with: $txt, which was forced by the earlier mistake"
+                lappend out "the punished side answered with: $txt"
+                lappend out "that answer was forced by the earlier mistake"
             } else {
                 lappend out "the punished side answered with: [::facts::phaseMoveLine $answer]"
             }
         }
+        # No "and then": a fact that carries the game on past the punishment is
+        # the recitation the notes were criticised for. The scoresheet has those
+        # moves; the netting-out below compares the answer with the move after
+        # it, and names the pieces, not the sequence.
         set after [moveAt $moves [expr {$tply + 3}]]
-        if {$after ne ""} { lappend out "and then: [::facts::phaseMoveLine $after]" }
         if {$answer ne "" && $after ne ""} {
             if {[catch {
                 set da [::facts::describeMove [dict get $answer fen_before] [dict get $answer played]]
@@ -346,6 +629,149 @@ proc ::reviewcoach::_errorLine {moves m} {
     return $line
 }
 
+# The turns of a game, in order, keyed on the evaluation - not on material,
+# which on its own proves nothing: a big material swing that leaves the score
+# where it was is not a turn. A decisive lead is |cp| >= 800 (the win
+# percentage follows the eval, so the two agree); a turn-back is the eval
+# returning to level (|cp| < 100) or the sign flipping, and it names the ply
+# where the eval returns, not the move that caused it - attribution is the
+# review's error list, not this fact.
+#
+# One fact line carries every turn, with no cap on how many: a turn list is
+# data, and the prose that reads it is the model's. The fact this replaces took
+# the FIRST ply either side reached eight pawns and said the result was "no
+# longer in doubt" after it - false in a game that swings back.
+
+# The same list as {ply kind who}, one event per change: {51 lead White} for a
+# decisive lead beginning at ply 51, {23 turn level} for the eval coming back to
+# level, {40 turn Black} for the sign flipping. A flip straight past the
+# threshold is one lead event, not a turn-back followed by a lead on the same
+# ply. `turnFacts` words these; `turningMove` reads the seal off the same list,
+# so the summary and the turn line cannot disagree.
+proc ::reviewcoach::turnEvents {moves} {
+    set events {}
+    set lead "" ;# the side whose decisive lead we are inside, "" for none
+    foreach m $moves {
+        if {[dict exists $m unsearched]} continue
+        if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
+        set cp [dict get $m eval_after_cp]
+        set side [expr {$cp > 0 ? "White" : "Black"}]
+        if {abs($cp) >= 800} {
+            if {$lead ne $side} { lappend events [list [dict get $m ply] lead $side] }
+            set lead $side
+            continue
+        }
+        if {$lead eq ""} continue
+        if {abs($cp) < 100} {
+            lappend events [list [dict get $m ply] turn level]
+            set lead ""
+        } elseif {$side ne $lead} {
+            lappend events [list [dict get $m ply] turn $side]
+            set lead ""
+        }
+    }
+    return $events
+}
+
+# The ply at which the game was sealed, or "" when no decisive lead held to the
+# end: the last event of the turn list, when that event is a lead. `turnFacts`
+# words it ("sealed for White with a decisive lead from move 34") and
+# `turningMove` bounds its window with it, so the two cannot disagree.
+#
+# The event itself, {ply lead who}, is what `sealSide` reads the side from: the
+# seal carries whose lead it was, and re-deriving it would be a second answer to
+# the same question.
+proc ::reviewcoach::sealEvent {moves} {
+    set events [turnEvents $moves]
+    if {![llength $events]} { return "" }
+    set last [lindex $events end]
+    if {[lindex $last 1] ne "lead"} { return "" }
+    return $last
+}
+
+proc ::reviewcoach::sealPly {moves} {
+    set ev [sealEvent $moves]
+    if {$ev eq ""} { return "" }
+    return [lindex $ev 0]
+}
+
+# The side behind at the seal, or "" when the game never sealed. The seal is the
+# lead that held to the end, so the side behind it is the side that finished the
+# game worse - the evaluation's answer to who lost, and the only one `evalSide`
+# needs when a seal exists.
+proc ::reviewcoach::sealSide {moves} {
+    set ev [sealEvent $moves]
+    if {$ev eq ""} { return "" }
+    lassign $ev ply kind who
+    return [expr {$who eq "White" ? "black" : "white"}]
+}
+
+proc ::reviewcoach::turnFacts {moves} {
+    set events [turnEvents $moves]
+    if {![llength $events]} { return {} }
+    # The last lead is the seal only when nothing came after it: it held to the
+    # end. A lead the game later left is just a lead.
+    set n [llength $events]
+    set seal -1
+    if {[lindex $events end 1] eq "lead"} { set seal [expr {$n - 1}] }
+    set parts {}
+    for {set k 0} {$k < $n} {incr k} {
+        lassign [lindex $events $k] ply kind who
+        # The scoresheet's own number, from the position the move was played
+        # from. The ply is a count from the game's first move, so in a game set
+        # up at White's 30th it calls that move "move 1" while the annotation on
+        # the same move says 30... - and the summary is told to use these numbers.
+        set move [expr {($ply + 1) / 2}]
+        set rec [moveAt $moves $ply]
+        if {$rec ne "" && [dict exists $rec fen_before]} {
+            set start [::facts::fenStart [dict get $rec fen_before]]
+            if {[llength $start]} { lassign $start num side ; set move $num }
+        }
+        if {$kind eq "lead"} {
+            if {$k == $seal} {
+                lappend parts "sealed for $who with a decisive lead from move $move"
+            } else {
+                lappend parts "a decisive lead for $who from move $move"
+            }
+        } elseif {$who eq "level"} {
+            lappend parts "level again on move $move"
+        } else {
+            lappend parts "$who ahead from move $move"
+        }
+    }
+    return [list "the game's turns, in order: [join $parts {; }]"]
+}
+
+# What a bad move cost, as facts. A block that only describes what happened
+# reads the same whether the move is praised or condemned, and the verdict word
+# alone does not say what the move failed to gain or prevent. The two ends are
+# the balance vocabulary, one definition of it for the whole review, and the
+# alternative's kept balance is the position's own score before the move - a
+# root search scores its best move as the position stands.
+#
+# Three labelled facts, not one sentence. "the balance went from X to Y, where
+# the better move would have kept it X" was our phrasing; the model handed it
+# wrote it into every bad move of a game, which reads as boilerplate. FACTS
+# states what was measured and the sentence that draws the consequence is the
+# model's, in the words the rest of that note is in.
+proc ::reviewcoach::costFacts {m} {
+    set cls ""
+    catch { set cls [dict get $m classification] }
+    if {[lsearch -exact {inaccuracy mistake miss blunder} $cls] < 0} { return {} }
+    set b ""
+    set a ""
+    catch { set b [dict get $m eval_before_white] }
+    catch { set a [dict get $m eval_after_white] }
+    if {![string is double -strict $b] || ![string is double -strict $a]} { return {} }
+    # A mate score is the end of the curve, not a point on it.
+    if {abs($b) >= 90000 || abs($a) >= 90000} { return {} }
+    set was [balanceWord $b]
+    set now [balanceWord $a]
+    if {$was eq $now} { return {} }
+    return [list "balance before: $was" "balance after: $now" \
+                 "after the better move: $was"]
+}
+
 # Everything a move prompt may say about one move.
 proc ::reviewcoach::moveFacts {m} {
     set lines {}
@@ -355,6 +781,7 @@ proc ::reviewcoach::moveFacts {m} {
     # forMove returns the whole block, newline-joined: append it as one line list
     # element rather than iterating it, or every word becomes its own line.
     lappend lines [::facts::forMove $m]
+    foreach f [costFacts $m] { lappend lines $f }
     return [join $lines "\n"]
 }
 
@@ -392,15 +819,7 @@ proc ::reviewcoach::summaryFacts {moves game} {
     catch { set tree [dict get $game database] }
     if {$tree ne ""} { lappend lines "database: $tree" }
 
-    set decided ""
-    foreach m $moves {
-        if {[dict exists $m unsearched]} continue
-        if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
-        if {abs([dict get $m eval_after_cp]) >= 800} { set decided [dict get $m ply] ; break }
-    }
-    if {$decided ne ""} {
-        lappend lines "the game was decided by move [expr {($decided + 1) / 2}], after which the result was no longer in doubt"
-    }
+    foreach l [turnFacts $moves] { lappend lines $l }
 
     set bad {}
     set whiteCostly {}
@@ -435,9 +854,35 @@ proc ::reviewcoach::summaryFacts {moves game} {
         }
     }
 
-    set turn [turningMove $moves]
+    set turn [turningMove $moves $res]
     if {$turn eq ""} {
-        foreach m [_bySignificance $bad 1] { set turn $m }
+        # No error inside the window. Take the costliest error at or before the
+        # seal: a move made after the game was decided cannot be the move that
+        # decided it, and the turns fact above says where the seal is. A game
+        # that never sealed has no seal and uses the whole game.
+        set sealed [sealPly $moves]
+        # Only the losing side's errors can be named: a fact that marks the
+        # winner's own error as the turn contradicts the game. `losingSide`
+        # answers "" for a draw, where the move that lost the win may belong to
+        # either side, so both sides stay.
+        set loser [losingSide $moves $res]
+        # ...and none from before a decisive lead the loser held and gave back:
+        # he was still winning after that error, so it is not the move the game
+        # turned on. The scan that found nothing is bounded by the same ply, so
+        # reaching back past it would restore an error the scan excluded.
+        set gaveBack [gaveBackPly $moves $loser]
+        set inside {}
+        foreach m $bad {
+            # Only a move the engine scored can be costed: with no eval there is
+            # no cost, so nothing here is "the costliest error" - a game the
+            # review could not score names no move at all.
+            if {![dict exists $m eval_after_cp] || [dict get $m eval_after_cp] eq ""} continue
+            if {$sealed ne "" && [dict get $m ply] > $sealed} continue
+            if {$gaveBack ne "" && [dict get $m ply] <= $gaveBack} continue
+            if {$loser ne "" && [dict get $m side] ne $loser} continue
+            lappend inside $m
+        }
+        foreach m [_bySignificance $inside 1] { set turn $m }
     }
     if {$turn ne ""} { lappend lines "the game turned here: [::facts::phaseMoveLine $turn]" }
     foreach l [punishmentFacts $turn $moves] { lappend lines $l }
@@ -625,7 +1070,7 @@ proc ::reviewcoach::phaseFacts {moves phase} {
     if {[llength $errs]} {
         # Semicolons, not commas: "move 14, Black" already carries one, and a
         # comma-joined list of four of them reads as eight things.
-        lappend lines "errors in this phase: [join $errs {; }] - each has its own section below, with the line after the move played and the line after the move the engine preferred"
+        lappend lines "errors in this phase: [join $errs {; }] - each has its own section below, saying what that move allowed and, where the balance changed, what it measured before and after it and what the better move would have kept"
     }
     set notable {}
     foreach m [phaseNotable $moves $phase] { lappend notable [::facts::phaseMoveLine $m] }
@@ -771,14 +1216,17 @@ proc ::reviewcoach::moveRules {} {
 
 Rules:
 - Write about this move only, and use only the FACTS.
+- FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
 - Never name a piece, square or move that is not in FACTS. FACTS lists every piece on the board: a piece it does not list is not there.
-- If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
+- Name every move that was played by its annotation, as FACTS writes it - 9.b3, 9...a6. Never describe the piece and the squares it moved between instead.
+- FACTS gives you the punishment move and what it does. Say that, and never narrate what would have followed it: a continuation has left nothing to say.
 - Do not claim a piece is undefended, unattacked or safe unless a FACTS line says so. The same holds for what a move attacked: FACTS names the targets a move hits, and a move it does not say hit anything hit nothing.
 - Mention castling, en passant, repetition or the fifty-move rule only if FACTS mentions it.
 - Never mention FACTS, the facts, the analysis, the evaluation or the engine: the reader does not see any of them. Never write that a reason is missing, not given or not captured.
-- Write no digits: no scores, percentages, accuracy figures or move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
-- Name the better move and what it achieves, in FACTS' own words. If FACTS says nothing about what it achieves, name the move and stop. Never write that a machine preferred, liked or wanted a move.
-- The better move was not played. Write about it and its line as what would have happened - \"it would have kept the position level\" - never as something that happened, and never as though both moves were played.
+- Write no digits except the number a move's annotation carries: no scores, percentages, accuracy figures or other move numbers. Material in words (\"two rooks\") is allowed when FACTS states it.
+- Name the better move and what it achieves. If FACTS says nothing about what it achieves, name the move and stop. Never write that a machine preferred, liked or wanted a move.
+- When a cost applies to the better move as well, FACTS says so. Never present a shared property of the position as the cost of the move played.
+- Write the better move as what would have happened in the sentence that names it, never as something that happened and never as a trailing clause. FACTS gives the balance after that move: draw the consequence from it yourself and write it in your own words - whether the move kept, changed or reversed the balance is your inference from that line, never a stock phrase copied from these rules.
 - Plain prose, two or three sentences: no list, no heading, no preamble, no markdown.
 "
 }
@@ -791,7 +1239,7 @@ proc ::reviewcoach::moveAsk {m} {
     set whose [::facts::errorLabel $m]
     return "The move you are annotating is $whose. Its facts are the section \[facts error $whose\].
 Say why this move is judged a $label: what it fails to prevent, what it allows, and what the better move achieves.
-Do not repeat the move number, and do not use the words [banWords $label]."
+Do not open by repeating the move's number and side - its annotation already says both. Do not use the words [banWords $label]."
 }
 
 proc ::reviewcoach::movePrompt {m doc} {
@@ -808,11 +1256,14 @@ proc ::reviewcoach::phaseRules {} {
 Rules:
 - Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
+- FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
 - Open with one sentence on the state of the phase: who stood better when it began, and whether that changed by its end.
 - Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
-- A move FACTS calls better was not played: write about it as what would have happened, never as something that happened.
+- Name a move that was played by its annotation, as FACTS writes it - 9.b3, 9...a6 - never by describing the piece and the squares it moved between.
+- Write a move FACTS calls better as what would have happened, never as something that happened, and never as a trailing clause after the sentence.
+- Where FACTS says a cost applies to the better move too, it is not a cost of the move that was played: do not present it as one.
 - Describe a move only in FACTS' words: it moved from x to y, took the piece on z, gives check, threatens ..., protects ..., leaves .... Do not use chess-teacher adjectives (retreat, develop, passive, active, natural, aggressive) unless FACTS uses them, and never call a move a retreat because it went backwards.
 - If one side was already completely winning, say what the losing side was still playing for instead of listing small errors.
 - Never quote accuracy, centipawn, evaluation or ply figures, never give a percentage, and never compare the two sides' accuracy even in words. The reader sees the figures already.
@@ -832,21 +1283,31 @@ proc ::reviewcoach::phasePrompt {phase doc} {
     return "[phaseAsk $phase]\n\n[phaseRules][languageDirective]FACTS:\n$doc"
 }
 
-proc ::reviewcoach::summaryRules {} {
+proc ::reviewcoach::summaryRules {{hasTurn 1}} {
+    # The move-and-cost rules say what only facts that exist can support. With
+    # no turning move the review supplies neither the move nor a punishment for
+    # it, so a rule that demanded them and a rule that forbade naming anything
+    # not in FACTS could not both be obeyed - the model had to break one.
+    if {$hasTurn} {
+        set turnRules "- Name the move FACTS marks \"the game turned here\" in your first sentence, and do not say that any other move turned the game.
+- FACTS gives the punishment's consequence, never a continuation. Do not narrate a line of moves: say what the punishment did.
+- Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
+- What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the forced mate the move allowed is the cost, not the pawn the line happened to collect on the way. That line is the engine's, not necessarily the game's: say the move allowed a forced mate, and say the game ended in mate only if the moves FACTS says were played do. If FACTS calls the punishment a fork, the fork is how it happened."
+    } else {
+        set turnRules "- FACTS names no move the game turned on and no punishment for one. Name none: never say a move turned the game, decided it, or cost either side anything, and open the summary with what the facts do show about how the sides played."
+    }
     return "You are a chess coach writing the closing note of a game review, for a club player who will read the scoresheet later.
 
 Rules:
 - Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
+- FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
 - Never quote accuracy, Elo, centipawn, evaluation or percentage figures, and never count moves or errors.
 - Do not call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what it did or allowed.
-- When you name a better move, say what it achieves, in FACTS' own words, and as what would have happened: it was not played. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, and never explain what is missing.
+- When you name a better move, say what it achieves, in the same sentence that names it. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, never add that it was not played, and never explain what is missing.
 - Never invent an opening name, never quote an ECO code, and never say a name is missing: the header carries the code.
-- Name the move FACTS marks \"the game turned here\" in your first sentence, and do not say that any other move turned the game.
-- If you cite the engine's line, describe only the moves it prints. Do not say where that line leads, what it wins, or that it does anything FACTS does not state.
-- Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
-- What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the forced mate the move allowed is the cost, not the pawn the line happened to collect on the way. That line is the engine's, not necessarily the game's: say the move allowed a forced mate, and say the game ended in mate only if the moves FACTS says were played do. If FACTS calls the punishment a fork, the fork is how it happened.
-- FACTS says which move decided the game. If you mention it, use that move number exactly. Errors after that point did not change the result: mention them at most as loose play in a lost position.
+$turnRules
+- The FACTS line that gives the game's turns is where the result stood, not a verdict on one move: a side can hold a decisive lead from move N and lose it later, and that line names a turn-back by the move where the evaluation returned, not by the move that caused it. Never say one move settled the game, or that its outcome was clear from there on, unless the line shows a lead holding from that move to the end; and use only the move numbers that line carries.
 - No list, no heading, no preamble, no markdown.
 "
 }
@@ -856,15 +1317,25 @@ Rules:
 # turned on move 27 ..." followed by "LEVEL:" and "OPENING:", then corrected
 # itself mid-answer. Say that the three lines are inside this one answer, and
 # name them before describing them.
-proc ::reviewcoach::summaryAsk {} {
+proc ::reviewcoach::summaryAsk {{hasTurn 1}} {
+    # The first sentence's requirement is a condition on the facts: with no
+    # turning move, asking for it names a move FACTS forbids.
+    if {$hasTurn} {
+        set openSentence "The first sentence must name the move the game turned on and what it cost: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the punishment according to the engine ends in checkmate, say that the move allowed a forced mate, not the material the line collected on the way. Never state material or a finish FACTS does not give."
+    } else {
+        set openSentence "FACTS names no move the game turned on, so name none and give no cost: open with what the facts do show - the result, the levels of play, and what the game's turns say about where it stood - and never say a move turned the game or decided it."
+    }
     return "[summaryLanguageDirective]Answer in exactly three lines, in this order, each beginning at the start of a line. All three are this one answer: SUMMARY:, LEVEL: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
-SUMMARY: at most three sentences, sixty words in total, and preferably two. The first sentence must name the move the game turned on and what it cost, in FACTS' own terms: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the punishment according to the engine ends in checkmate, say that the move allowed a forced mate, not the material the line collected on the way. Never state material or a finish FACTS does not give. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
+SUMMARY: at most three sentences, sixty words in total, and preferably two. $openSentence Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
 LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then say, in one general statement, what most of the weaker side's errors had in common, from the FACTS list of that side's errors and what answered each: the kind of mistake that came up more than once, and what correcting it would have changed. Do not name or recite a single error - each one is already annotated on the scoresheet - and do not use the words habit or pattern: one game shows neither.
 OPENING: the opening's name as a player writes it, and nothing else - no judgement, no moves, no events. If FACTS gives no name, write exactly NONE and nothing else about it."
 }
 
 proc ::reviewcoach::summaryPrompt {doc} {
-    return "[summaryRules][summaryAsk]\nFACTS:\n$doc"
+    # One derivation, from the facts the question is sent with: the rules and
+    # the ask say what only this document can support.
+    set hasTurn [expr {[string first "the game turned here" $doc] >= 0}]
+    return "[summaryRules $hasTurn][summaryAsk $hasTurn]\nFACTS:\n$doc"
 }
 
 proc ::reviewcoach::parseSummary {text} {
@@ -926,10 +1397,17 @@ proc ::reviewcoach::gameMeta {} {
     return $game
 }
 
-# The prompts a review asks for: the summary, one per phase with figures, and
-# one for each mistake, miss or blunder, capped at ten moves. A key moment that
-# is a good move gets no prompt: the move prompt asks what the move failed to
-# do, which is the wrong question there, and tier 2 is mistakes only.
+# The prompts a review asks for: one for each mistake, miss or blunder (capped
+# at ten moves), then one per phase with figures, then the summary. That is the
+# order they are asked in, and it is a reading order: the whole review is one
+# request, so one answer is in the model's context when the next is written.
+# The errors come first and the phases and the summary last, because those two
+# are the model's account of the game, and it knows what happened once it has
+# argued through the moves that decided it. Asking for the summary first meant
+# writing the verdict before a single error had been reasoned through.
+# A key moment that is a good move gets no prompt: the move prompt asks what
+# the move failed to do, which is the wrong question there, and tier 2 is
+# mistakes only.
 # No token cap. A cap is on the whole completion, and a model that reasons before
 # it writes spends it on the reasoning: a budget sized for the answer turns into
 # a shorter answer, or - when the thinking eats all of it - into none at all,
@@ -948,19 +1426,6 @@ proc ::reviewcoach::buildPrompts {moves game} {
     # `rules` and `ask` are the same text split, so the batch can send the
     # shared half once per kind. Both are built from one source, so the two
     # paths cannot drift into asking different questions.
-    lappend prompts [dict create kind summary key 0 label summary \
-        prompt [summaryPrompt $doc] rules [summaryRules] ask [summaryAsk]]
-
-    set phases [::reviewreport::phaseSplit $moves]
-    foreach ph {opening middlegame endgame} {
-        set st ""
-        catch { set st [dict get $phases $ph] }
-        if {$st eq ""} { continue }
-        lappend prompts [dict create kind phase key $ph label "phase $ph" \
-            prompt [phasePrompt $ph $doc] \
-            rules "[phaseRules][languageDirective]" ask [phaseAsk $ph]]
-    }
-
     set n 0
     foreach m $moves {
         set cls ""
@@ -977,6 +1442,23 @@ proc ::reviewcoach::buildPrompts {moves game} {
             prompt [momentPrompt $m $doc] \
             rules "[moveRules][languageDirective]" ask [moveAsk $m]]
     }
+
+    set phases [::reviewreport::phaseSplit $moves]
+    foreach ph {opening middlegame endgame} {
+        set st ""
+        catch { set st [dict get $phases $ph] }
+        if {$st eq ""} { continue }
+        lappend prompts [dict create kind phase key $ph label "phase $ph" \
+            prompt [phasePrompt $ph $doc] \
+            rules "[phaseRules][languageDirective]" ask [phaseAsk $ph]]
+    }
+
+    # Last, so it is written from the whole game as the model has just worked
+    # through it rather than before it has read a single error. The rules and
+    # ask name the turning move only when the document carries one.
+    set hasTurn [expr {[string first "the game turned here" $doc] >= 0}]
+    lappend prompts [dict create kind summary key 0 label summary \
+        prompt [summaryPrompt $doc] rules [summaryRules $hasTurn] ask [summaryAsk $hasTurn]]
     return $prompts
 }
 
@@ -1110,6 +1592,103 @@ proc ::reviewcoach::factsDocument {moves game} {
     return [join $out "\n"]
 }
 
+# A `format` string of the phase figures as a regular expression: everything is
+# escaped and the conversions become number patterns, so a catalogue whose
+# figures open with the numbers (Korean, Turkish: "%d-%d 이동 - ...") matches
+# the same way as one that opens with a word. `%%` is the literal percent sign.
+proc ::reviewcoach::figuresPattern {figures} {
+    set out ""
+    set i 0
+    set n [string length $figures]
+    while {$i < $n} {
+        set rest [string range $figures $i end]
+        if {[regexp {^%(%|\.?[0-9]*[df])} $rest conv]} {
+            if {$conv eq "%%"} {
+                append out "%"
+            } elseif {[string index $conv end] eq "f"} {
+                append out {[\d.]+}
+            } else {
+                append out {\d+}
+            }
+            incr i [string length $conv]
+            continue
+        }
+        append out [escape [string index $figures $i]]
+        incr i
+    }
+    return $out
+}
+
+# The label a phase block opens with and the figures that follow it, one pair
+# per catalogue. The figures are what tells this layer's line from a reader's
+# sentence that happens to name a phase: the label alone is words a reader may
+# write ("[Opening phase] my own analysis"), and the whole figures string is
+# what only this layer writes.
+proc ::reviewcoach::phaseFigurePairs {} {
+    set pairs {}
+    set seen {}
+    set english {moves %d-%d - accuracy W %.1f%% B %.1f%%, ACPL W %d B %d.}
+    # The English labels and figures this layer has always written: a game
+    # reviewed in English keeps being strippable after the window switches
+    # language.
+    foreach phase {Opening Middlegame Endgame} {
+        lappend pairs [list "$phase phase" $english]
+        lappend seen "$phase phase|$english"
+    }
+    # The window's own language, as the words this layer writes now - with no
+    # language file read (a tclsh harness has none).
+    set figures [phrase ReviewCoachPhase $english]
+    foreach phase {Opening Middlegame Endgame} {
+        set label [phaseLabel [string tolower $phase]]
+        set key "$label|$figures"
+        if {$label eq "" || $figures eq "" || [lsearch -exact $seen $key] >= 0} { continue }
+        lappend seen $key
+        lappend pairs [list $label $figures]
+    }
+    # A catalogue this session never sourced is read for its pair too: a game
+    # reviewed before the language changed is replaced, not stacked.
+    if {[info exists ::languages]} {
+        foreach lang $::languages {
+            set figures [::reviewreport::catalogueWord $lang ReviewCoachPhase]
+            if {$figures eq ""} { continue }
+            foreach phase {Opening Middlegame Endgame} {
+                set label [::reviewreport::catalogueWord $lang ReviewCoach${phase}Phase]
+                if {$label eq ""} { continue }
+                set key "$label|$figures"
+                if {[lsearch -exact $seen $key] >= 0} { continue }
+                lappend seen $key
+                lappend pairs [list $label $figures]
+            }
+        }
+    }
+    return $pairs
+}
+
+# The pattern a phase block is removed by: a label, then the figures that
+# catalogue writes, then the rest of the line. A line that carries the label
+# without the figures is the reader's, and is left alone.
+proc ::reviewcoach::phaseStripPattern {} {
+    set alts {}
+    set figs {}
+    foreach pair [phaseFigurePairs] {
+        lassign $pair label figures
+        set fp [figuresPattern $figures]
+        if {$fp eq ""} { continue }
+        lappend alts [format {\[%s\][ \t]+%s} [escape $label] $fp]
+        if {[lsearch -exact $figs $fp] < 0} { lappend figs $fp }
+    }
+    # The blocks this layer wrote before the label reorder began with the
+    # English "Phase" and a translated noun; their figures are one of the
+    # catalogue strings above. Without an alternative here a re-review would
+    # leave the old line beside the new one. The label itself may not cross a
+    # line break either: a reader can write "[Phase" at the end of one line.
+    if {[llength $figs]} {
+        lappend alts [format {\[Phase [^\]\n]*\][ \t]+(?:%s)} [join $figs |]]
+    }
+    if {![llength $alts]} { return "" }
+    return [format {(?:%s)[^\n]*} [join $alts |]]
+}
+
 # Remove the prose this layer wrote, keeping the review's own label, eval and
 # marks. A phase block or a coach note is marked AND is one line: the block ends
 # at the end of its line, so a note the user wrote below it is not taken with it.
@@ -1117,14 +1696,14 @@ proc ::reviewcoach::factsDocument {moves game} {
 # everything the reader had added underneath.)
 proc ::reviewcoach::strip {comment} {
     # The line may carry the coach's colour span; stripLine takes the wrapper
-    # with it. The label is the reader's words, not a fixed tag, so every
-    # language's label is matched; the blocks this layer wrote before the
-    # words were put in the reader's order began with the English "Phase" and
-    # are matched too, or a re-review would leave the old one beside the new.
-    set alts {}
-    foreach word [phaseLabels] { lappend alts [escape $word] }
-    set pattern [format {\[(?:%s|Phase [^\]]*)\][^\n]*} [join $alts |]]
-    set comment [::commentcolors::stripLine $comment $pattern]
+    # with it. A phase line is recognised by its label AND by the figures that
+    # follow it: the label is words a reader may write, and a comment that says
+    # "1. e4 e5 [Opening phase] my own analysis" is the reader's sentence, not
+    # a block to delete.
+    set pattern [phaseStripPattern]
+    if {$pattern ne ""} {
+        set comment [::commentcolors::stripLine $comment $pattern]
+    }
     set comment [::commentcolors::stripLine $comment {\[Coach\][^\n]*}]
     # The removed line leaves its separator behind; a block at the end leaves one
     # trailing blank. Neither is prose, so neither is kept.
@@ -1203,6 +1782,19 @@ proc ::reviewcoach::say {key args} {
     return
 }
 
+# Take this layer's old prose off one location of the game, once per run.
+# Placement can write two answers to the same square - a move note and the phase
+# block that ends there - and only the first write at a location clears what the
+# previous review left: a second strip would take the first answer with it.
+proc ::reviewcoach::stripAt {strippedVar loc} {
+    upvar 1 $strippedVar stripped
+    if {[dict exists $stripped $loc]} { return }
+    dict set stripped $loc 1
+    set old [sc_pos getComment]
+    set new [::reviewcoach::strip $old]
+    if {$new ne [string trim $old]} { sc_pos setComment $new }
+}
+
 # Put the answers where they belong, then hand control back to the driver.
 #
 #   summary  the three labelled lines at the start of the game's comment (ply 0)
@@ -1224,14 +1816,29 @@ proc ::reviewcoach::place {p moves prompts results} {
     set cursor ""
     catch { set cursor [::review::cursorSave] }
     stripHeaderAtStart
+    # Each destination is stripped once per run. A prompted move can also be the
+    # last ply of a phase, so two answers land on one comment - and a strip
+    # before each write deleted the answer the previous write had just put there.
+    set stripped {}
     foreach m $moves {
         set ply [dict get $m ply]
         if {[catch { sc_move ply $ply }] || [sc_pos location] != $ply} { continue }
-        set old [sc_pos getComment]
-        set new [::reviewcoach::strip $old]
-        if {$new ne [string trim $old]} { sc_pos setComment $new }
+        stripAt stripped $ply
     }
-    foreach item $prompts {
+    # The prompts are ASKED in reading order - the errors first, then the
+    # game-level account - but a phase block and a moment note can land on the
+    # same node: the phase anchors at its last ply, and that ply can itself be
+    # a mistake. The order they are WRITTEN in is the order the reader sees, so
+    # the phase goes first and the note under it, which is how the comment read
+    # before the ask order changed. The summary is written at ply 0 and shares
+    # no node with either.
+    set order {}
+    foreach want {phase moment summary} {
+        foreach item $prompts {
+            if {[dict get $item kind] eq $want} { lappend order $item }
+        }
+    }
+    foreach item $order {
         set kind [dict get $item kind]
         set key [dict get $item key]
         set prompt [dict get $item prompt]
@@ -1256,7 +1863,8 @@ proc ::reviewcoach::place {p moves prompts results} {
             }
             if {![llength $lines]} { continue }
             set block [::commentcolors::wrapCoachLines [join $lines "\n"]]
-            set old [::reviewcoach::strip [sc_pos getComment]]
+            stripAt stripped 0
+            set old [sc_pos getComment]
             sc_pos setComment [string trim "$old\n\n$block"]
             continue
         }
@@ -1280,19 +1888,67 @@ proc ::reviewcoach::place {p moves prompts results} {
                 append block " " [string trim [regsub -all {\s+} $text " "]]
             }
             set block [::commentcolors::wrapCoach $block]
-            set old [::reviewcoach::strip [sc_pos getComment]]
+            stripAt stripped $anchor
+            set old [sc_pos getComment]
             sc_pos setComment [string trim "$old\n\n$block"]
             continue
         }
         if {$kind eq "moment"} {
             if {[catch { sc_move ply $key }] || [sc_pos location] != $key} { continue }
             set note "\[Coach\] [string trim [regsub -all {\s+} $text " "]]"
-            set old [::reviewcoach::strip [sc_pos getComment]]
+            stripAt stripped $key
+            set old [sc_pos getComment]
             sc_pos setComment [string trim "$old\n\n[::commentcolors::wrapCoach $note]"]
         }
     }
     catch { if {$cursor ne ""} { ::review::cursorRestore $cursor } }
     return 1
+}
+
+# Keep the notation FACTS wrote. `::auto_comment::cleanupText` upper-cases a
+# lower-case piece letter, and a b-file pawn capture is spelled exactly like a
+# lower-case bishop capture: `bxc6` came back as `Bxc6`, a different move from
+# the one the scoresheet annotates. A reply that copied "9.bxc6" from FACTS was
+# therefore saved as "9.Bxc6", and the move rules ask the model to copy each
+# annotation as FACTS writes it - so this happens in a normal review. The
+# cleaner has no board to ask; FACTS knows what it wrote.
+#
+# The evidence is the game, not the token. `Bxc6` is a pawn capture miscased
+# only when the game cannot be naming a bishop capture on that square instead:
+# a game whose own SANs include `Bxc6` has a move the capital belongs to, and
+# rewriting the answer there misstates a real bishop capture. So a pawn capture
+# is put back only where no move of the game is written the same way, and a game
+# carrying both notations leaves the text as the model wrote it rather than
+# guessing. The comparison ignores a trailing `+`, `#`, `!` or `?`: FACTS writes
+# a bishop capture with check as `Bxc6+` and with mate as `Bxc6#`, and a bare
+# `Bxc6` looked up against those spellings found nothing, so a real bishop
+# capture with check was rewritten to the pawn capture. The annotation's anchor
+# (`9.`, `9...`) is never touched - only the SAN token after it is put back.
+proc ::reviewcoach::keepFactsSan {text moves} {
+    # Every SAN the game carries, without its suffix, so a capital in the answer
+    # can be recognised as a move rather than assumed to be the cleaner's doing.
+    set gameSans {}
+    foreach m $moves {
+        set san ""
+        catch { set san [::facts::moveSan $m] }
+        if {$san ne ""} { lappend gameSans [string trimright $san "+#!?"] }
+    }
+    foreach m $moves {
+        set san ""
+        catch { set san [::facts::moveSan $m] }
+        # Only a pawn capture is at risk: `b` is the one piece letter that is
+        # also a file letter. FACTS writes a bishop capture with a capital, and
+        # the cleaner leaves that alone.
+        if {![regexp {^(b(x[a-h][1-8]))} $san -> all rest]} continue
+        set wrong "B$rest"
+        if {[string first $wrong $text] < 0} continue
+        # The game may have the move the capital names. Then the answer is not a
+        # miscased pawn capture but possibly a real bishop capture on that
+        # square, and there is nothing to put back.
+        if {[lsearch -exact $gameSans $wrong] >= 0} continue
+        regsub -all "(^|\[^A-Za-z0-9\])${wrong}(\[^A-Za-z0-9\]|\$)" $text "\\1$all\\2" text
+    }
+    return $text
 }
 
 # The answers have landed (or the queue was cancelled): write what arrived, then
@@ -1309,6 +1965,10 @@ proc ::reviewcoach::finish {p moves prompts cb results errors cancelled} {
     set shaped [dict create]
     dict for {k txt} $results {
         set kind [lindex $k 0]
+        # The cleaner may have turned a pawn capture into a piece capture; the
+        # FACTS notation is what the scoresheet annotates and what the rules told
+        # the model to copy, so it is restored before the answer is judged.
+        set txt [keepFactsSan $txt $moves]
         set ok 1
         catch { set ok [answerFits $kind $txt] }
         if {$ok} {
