@@ -1315,7 +1315,8 @@ Rules:
 - Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
-- Open with one sentence on the state of the phase: who stood better when it began, and whether that changed by its end.
+- Open with the state of the phase: who stood better when it began, and whether that changed by its end. One sentence or two, as reads best: give both facts, each in a sentence that stands on its own.
+- When FACTS says which move ended the opening, or which move began the endgame, and what put it there, name that boundary in the sentence that opens the phase. The middlegame needs no boundary line of its own: it begins where the opening ended.
 - Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.

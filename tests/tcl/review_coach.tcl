@@ -1079,6 +1079,31 @@ check "and forbid the word at the reader" \
         [string tolower [::reviewcoach::phaseRules]]] >= 0}] \
     [::reviewcoach::phaseRules]
 
+# The paragraph was told to open with ONE sentence carrying both halves - who
+# stood better at the start, and whether it changed. A real review met that by
+# folding three clauses into one sentence with no subject at all ("White stood
+# level at the start of the middlegame and came out of it Black's clear superior
+# having lost ground badly"). The facts stay demanded; the sentence count is the
+# writer's, so the demand is gone and the choice is stated.
+set pr [::reviewcoach::phaseRules]
+check "the phase rules no longer demand one sentence for the state" \
+    [expr {[string first "Open with one sentence on the state of the phase" $pr] < 0}] $pr
+check "and leave the number of sentences to the writing" \
+    [expr {[string first "One sentence or two" $pr] >= 0}] $pr
+check "while still asking who stood better and whether it changed" \
+    [expr {[string first "who stood better when it began" $pr] >= 0 \
+        && [string first "whether that changed by its end" $pr] >= 0}] $pr
+# The boundary is in FACTS and was not used: the opening's paragraph said only
+# "level when the opening began and level when it ended", though FACTS named
+# 10...b5 as the move that closed the phase. So the rules now ask for it, and
+# say that a phase which opens where the previous one ended needs no line of
+# its own.
+check "the rules ask for the boundary move FACTS names" \
+    [expr {[string first "which move ended the opening" $pr] >= 0 \
+        && [string first "which move began the endgame" $pr] >= 0}] $pr
+check "and leave the middlegame no boundary line of its own" \
+    [expr {[string first "The middlegame needs no boundary line of its own" $pr] >= 0}] $pr
+
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \
     [expr {[string first "phase: opening" $pf] >= 0 && [string first "accuracy:" $pf] >= 0}]
@@ -1543,6 +1568,27 @@ set bm [lindex $judged 8]
 dict set bm san Bg5
 checkEq "the boundary's move is named by its annotation" \
     [::reviewcoach::annotationOf $bm] "1.Bg5"
+
+# The endgame's edge is stated the same way, and the rules now ask for it too.
+# The split takes the first move after the opening's boundary whose board is
+# within the endgame total (26 points, kings excluded), so the fact names that
+# move and the total: the queens and a pair of rooks come off here, and the
+# recapture is the move on which the count crosses.
+set endGame [walkedGame {r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 20} {
+    {white d1d8 blunder 30 900}
+    {black e8d8 best 900 900}
+    {white a1a2 best 900 900}
+    {black a8a7 best 900 900}
+    {white h1h2 best 900 900}
+    {black h8h7 best 900 900}
+    {white e1e2 best 900 900}
+    {black d8e8 best 900 900}
+}]
+set egf [::reviewcoach::phaseFacts $endGame endgame]
+check "the endgame section says which move began it" \
+    [expr {[string first "the endgame phase begins with" $egf] >= 0}] $egf
+check "and the material total that began it" \
+    [expr {[string first "when the material on the board fell to 20 points" $egf] >= 0}] $egf
 
 # Each question travels in two halves so the batch can send the shared one once:
 # `ask` is what is particular to this question, `rules` is what every question of
