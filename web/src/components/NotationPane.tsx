@@ -1,3 +1,4 @@
+import { FormattedComment } from "./FormattedComment";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { OpenBase } from "../api/types";
 import {
@@ -122,7 +123,7 @@ export function NotationPane({
       items.push(
         <span key={node.id}>
           {node.preComment && (
-            <span className="move-comment">{node.preComment}</span>
+            <span className="move-comment"><FormattedComment text={node.preComment} /></span>
           )}
           {numLabel && <span className="move-num">{numLabel}</span>}
           <button
@@ -134,9 +135,9 @@ export function NotationPane({
             {node.san}
           </button>
           {node.nags.length > 0 && (
-            <span className="nag-badge">{node.nags.join("")}</span>
+            <span className="nag-badge">{node.nags.join(" ")}</span>
           )}
-          {node.comment && <span className="move-comment">{node.comment}</span>}
+          {node.comment && <span className="move-comment"><FormattedComment text={node.comment} /></span>}
         </span>
       );
 
@@ -238,7 +239,7 @@ export function NotationPane({
       )}
 
       <div className="notation-scroll">
-        {root?.comment && <div className="move-comment">{root.comment}</div>}
+        {root?.comment && <div className="move-comment"><FormattedComment text={root.comment} /></div>}
         {root && root.children.length > 0 ? (
           renderLine(root.children[0], false)
         ) : (

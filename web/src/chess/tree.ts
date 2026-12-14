@@ -86,7 +86,7 @@ export function buildGameTree(detail: GameDetailResponse): GameTree {
         san: raw.san,
         uci: raw.uci,
         fen: raw.fen,
-        nags: raw.nags || [],
+        nags: (raw.nags || []).map(glyphForNagToken),
         comment: raw.comment || "",
         preComment: raw.preComment,
         children: [],
@@ -213,6 +213,7 @@ const NAG_GLYPHS: Record<number, string> = {
   4: "??",
   5: "!?",
   6: "?!",
+  8: "□",
   10: "=",
   13: "∞",
   14: "⩲",
@@ -221,6 +222,68 @@ const NAG_GLYPHS: Record<number, string> = {
   17: "∓",
   18: "+-",
   19: "-+",
+  20: "+--",
+  21: "--+",
+  201: "D", // Scid diagram marker
+  // Further Scid symbols (src/nagtext.h). Only codes whose symbol is unique
+  // are listed: GLYPH_TO_NAG_CODE inverts this table, so a shared glyph
+  // (e.g. White/Black zugzwang) would be saved back as the wrong code.
+  7: "forced", // forced move (all others lose quickly)
+  9: "worst", // worst move
+  11: "=, quiet", // equal chances, quiet position (DR: traditional =)
+  12: "↹", // equal chances, active position (DR: ECO ->/<-)
+  30: "↻", // White has a slight time (development) advantage
+  31: "↺", // Black has a slight time (development) advantage
+  32: "↻↻", // White has a moderate time (development) advantage (DR: @)
+  33: "↺↺", // Black has a moderate time (development) advantage (DR: @)
+  34: "↻↻↻", // White has a decisive time (development) advantage
+  35: "↺↺↺", // Black has a decisive time (development) advantage
+  36: "↑", // White has the initiative (DR: ^)
+  37: "↓", // Black has the initiative (DR: ^)
+  38: "⇑", // White has a lasting initiative
+  39: "⇓", // Black has a lasting initiative
+  40: "→", // White has the attack (DR: ->)
+  41: "←", // Black has the attack (DR: ->)
+  42: "&/-", // White has insufficient compensation for material deficit
+  43: "&/+", // Black has insufficient compensation for material deficit
+  46: "+/&", // White has more than adequate compensation for material deficit
+  47: "-/&", // Black has more than adequate compensation for material deficit
+  92: "↗", // White has good bishop placement (DR: diagonal //)
+  93: "↖", // Black has good bishop placement
+  96: "⇈", // White has good rook placement (DR: rank <=> file ||)
+  97: "⇊", // Black has good rook placement
+  130: "⇄", // White has slight counterplay
+  131: "⇆", // Black has slight counterplay
+  132: "⇄⇄", // White has moderate counterplay (DR: ->/<-)
+  133: "⇆⇆", // Black has moderate counterplay
+  134: "⇄⇄⇄", // White has decisive counterplay
+  135: "⇆⇆⇆", // Black has decisive counterplay
+  136: "⊕", // White has moderate time control pressure
+  137: "⊖", // Black has moderate time control pressure
+  138: "⊕⊕", // White has severe time control pressure
+  139: "⊖⊖", // Black has severe time control pressure
+  140: "△", // with the idea of
+  142: "⌓", // better is
+  143: "<", // worse move
+  144: "R", // various moves
+  145: "RR", // editorial comment
+  146: "N", // Novelty
+  147: "×", // weak square
+  148: "⊥", // endgame
+  149: "⟺", // file
+  150: "⇗", // diagonal
+  151: "◫", // bishop pair
+  153: "◨", // opposite coloured bishops
+  154: "⊶", // bishops of the same colour
+  190: "ǁ", // etc.
+  191: "⡁", // doubled pawn
+  192: "⚯", // separated pawn
+  193: "⚮", // connected pawn
+  210: "—", // see
+  211: "#", // mate
+  212: "⚨", // passed pawn
+  214: "⌊", // with
+  215: "⌋", // without
 };
 
 export const QUICK_MOVE_NAGS = ["!", "?", "!!", "??", "!?", "?!"] as const;
@@ -236,6 +299,13 @@ function nagToPgnToken(nag: string): string {
   if (/^\$\d+$/.test(trimmed)) return trimmed;
   const code = GLYPH_TO_NAG_CODE[trimmed];
   return code !== undefined ? `$${code}` : "";
+}
+
+// The server reports NAGs outside $1..$6 as plain "$N" tokens (so saved PGN
+// stays valid). Show the glyph where we have one; unknown codes stay "$N".
+function glyphForNagToken(token: string): string {
+  const m = /^\$(\d+)$/.exec(token);
+  return m ? (NAG_GLYPHS[Number(m[1])] ?? token) : token;
 }
 
 function formatNags(nags?: number[]): string[] {
