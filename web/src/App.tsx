@@ -599,7 +599,8 @@ export function App() {
       if (tag === "BUTTON" && e.key === " ") return;
       if (
         targetEl?.getAttribute("role") === "separator" ||
-        targetEl?.getAttribute("role") === "tab"
+        targetEl?.getAttribute("role") === "tab" ||
+        targetEl?.getAttribute("role") === "radio"
       ) {
         return;
       }

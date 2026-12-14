@@ -606,6 +606,38 @@ export function TopBar({
               className="eboard-segmented"
               role="radiogroup"
               aria-label="Physical board bottom"
+              onKeyDown={(e) => {
+                const key = e.key;
+                if (
+                  key !== "ArrowRight" &&
+                  key !== "ArrowLeft" &&
+                  key !== "ArrowDown" &&
+                  key !== "ArrowUp" &&
+                  key !== "Home" &&
+                  key !== "End"
+                ) {
+                  return;
+                }
+                const order: PhysicalOrientation[] = ["white", "black", "auto"];
+                const currentIdx = order.indexOf(eboard.prefs.orientation);
+                let nextIdx = currentIdx < 0 ? 0 : currentIdx;
+                if (key === "ArrowRight" || key === "ArrowDown") {
+                  nextIdx = (nextIdx + 1) % order.length;
+                } else if (key === "ArrowLeft" || key === "ArrowUp") {
+                  nextIdx = (nextIdx - 1 + order.length) % order.length;
+                } else if (key === "Home") {
+                  nextIdx = 0;
+                } else if (key === "End") {
+                  nextIdx = order.length - 1;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                eboard.updatePrefs({ orientation: order[nextIdx] });
+                const radios = e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  'button[role="radio"]'
+                );
+                radios[nextIdx]?.focus();
+              }}
             >
               {(
                 [
@@ -621,6 +653,7 @@ export function TopBar({
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    tabIndex={active ? 0 : -1}
                     className={`eboard-seg-btn ${active ? "active" : ""}`}
                     onClick={() =>
                       eboard.updatePrefs({ orientation: opt.value })

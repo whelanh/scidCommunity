@@ -292,6 +292,7 @@ export class ChessnutEvoAdapter implements EboardAdapter {
   private cancelPendingConnect: (() => void) | null = null;
   private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
   private heartbeatTimeout: ReturnType<typeof setTimeout> | null = null;
+  private heartbeatProbeInFlight = false;
   private lastMessageAt = 0;
 
   isSupported(): boolean {
@@ -568,12 +569,15 @@ export class ChessnutEvoAdapter implements EboardAdapter {
     token: number,
     ws: WebSocket,
     cmd: string
-  ): Promise<void> {
-    const run = async () => {
-      await this.paceAndSend(token, ws, cmd);
+  ): Promise<boolean> {
+    const run = async (): Promise<boolean> => {
+      return await this.paceAndSend(token, ws, cmd);
     };
     const next = this.writeQueue.then(run, run);
-    this.writeQueue = next.catch(() => {});
+    this.writeQueue = next.then(
+      () => {},
+      () => {}
+    );
     return next;
   }
 
@@ -592,23 +596,39 @@ export class ChessnutEvoAdapter implements EboardAdapter {
       if (Date.now() - this.lastMessageAt < HEARTBEAT_INTERVAL_MS - 1500) {
         return;
       }
-      if (this.heartbeatTimeout !== null) {
+      if (this.heartbeatProbeInFlight || this.heartbeatTimeout !== null) {
         return;
       }
-      this.heartbeatTimeout = setTimeout(() => {
-        this.heartbeatTimeout = null;
-        if (this.connectToken !== token || this.ws !== ws) return;
-        this.detachAndCloseSocket(false);
-        this.emitStatus({
-          state: "disconnected",
-          error: "Chessnut Evo stopped responding (asleep or network lost)",
+      this.heartbeatProbeInFlight = true;
+      void this.sendCommand(token, ws, "fen")
+        .then((sent) => {
+          if (this.connectToken !== token || this.ws !== ws) return;
+          if (!sent || !this.heartbeatProbeInFlight) {
+            this.heartbeatProbeInFlight = false;
+            return;
+          }
+          // Start the response deadline only after "fen" is actually written to
+          // the socket so queued LED batches do not eat into the timeout.
+          this.heartbeatTimeout = setTimeout(() => {
+            this.heartbeatTimeout = null;
+            this.heartbeatProbeInFlight = false;
+            if (this.connectToken !== token || this.ws !== ws) return;
+            this.detachAndCloseSocket(false);
+            this.emitStatus({
+              state: "disconnected",
+              error: "Chessnut Evo stopped responding (asleep or network lost)",
+            });
+          }, HEARTBEAT_TIMEOUT_MS);
+        })
+        .catch(() => {
+          if (this.connectToken !== token || this.ws !== ws) return;
+          this.heartbeatProbeInFlight = false;
         });
-      }, HEARTBEAT_TIMEOUT_MS);
-      void this.sendCommand(token, ws, "fen").catch(() => {});
     }, HEARTBEAT_INTERVAL_MS);
   }
 
   private clearHeartbeatTimeout(): void {
+    this.heartbeatProbeInFlight = false;
     if (this.heartbeatTimeout !== null) {
       clearTimeout(this.heartbeatTimeout);
       this.heartbeatTimeout = null;

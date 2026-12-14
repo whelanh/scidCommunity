@@ -29,25 +29,26 @@ export interface EboardPrefs {
 }
 
 const PREFS_STORAGE_KEY = "scid-web-eboard-prefs-v1";
-const EVO_SESSION_ACTIVE_KEY = "scid-web-evo-was-connected";
+const EVO_SESSION_URL_KEY = "scid-web-evo-session-url";
 
-function setEvoSessionActive(active: boolean): void {
+function setEvoSessionUrl(url: string | null): void {
   try {
-    if (active) {
-      sessionStorage.setItem(EVO_SESSION_ACTIVE_KEY, "1");
+    if (url) {
+      sessionStorage.setItem(EVO_SESSION_URL_KEY, url);
     } else {
-      sessionStorage.removeItem(EVO_SESSION_ACTIVE_KEY);
+      sessionStorage.removeItem(EVO_SESSION_URL_KEY);
     }
   } catch {
     // ignore storage errors
   }
 }
 
-function wasEvoSessionActive(): boolean {
+function getEvoSessionUrl(): string | null {
   try {
-    return sessionStorage.getItem(EVO_SESSION_ACTIVE_KEY) === "1";
+    const val = sessionStorage.getItem(EVO_SESSION_URL_KEY)?.trim();
+    return val || null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -603,7 +604,7 @@ export function useEboard({
   const disconnect = useCallback(async () => {
     const myAttempt = ++attemptIdRef.current;
     wasConnectedRef.current = false;
-    setEvoSessionActive(false);
+    setEvoSessionUrl(null);
     setDisconnectAlert(null);
     setStatus({ state: "disconnected" });
     await teardownActiveAdapter();
@@ -615,7 +616,7 @@ export function useEboard({
     async (transport: EboardTransport, wsUrl?: string) => {
       const myAttempt = ++attemptIdRef.current;
       if (transport !== "ws") {
-        setEvoSessionActive(false);
+        setEvoSessionUrl(null);
       }
       setDisconnectAlert(null);
       setStatus({ state: "connecting", transport });
@@ -623,6 +624,7 @@ export function useEboard({
       if (attemptIdRef.current !== myAttempt) return;
 
       let adapter: EboardAdapter;
+      let evoTargetUrl: string | null = null;
       if (transport === "usb") {
         adapter = usbAdapterRef.current!;
       } else if (transport === "ble") {
@@ -633,6 +635,7 @@ export function useEboard({
         if (targetUrl && targetUrl !== prefsRef.current.evoWsUrl) {
           setPrefs((prev) => ({ ...prev, evoWsUrl: targetUrl }));
         }
+        evoTargetUrl = targetUrl || null;
         evoAdapterRef.current!.setUrl(targetUrl);
         adapter = evoAdapterRef.current!;
       }
@@ -650,7 +653,7 @@ export function useEboard({
             setStatus(nextStatus);
             if (nextStatus.state === "connected") {
               wasConnectedRef.current = true;
-              setEvoSessionActive(transport === "ws");
+              setEvoSessionUrl(transport === "ws" ? evoTargetUrl : null);
               setDisconnectAlert(null);
               return;
             }
@@ -716,18 +719,16 @@ export function useEboard({
   const didAutoReconnectRef = useRef(false);
   useEffect(() => {
     if (didAutoReconnectRef.current) return;
-    if (!wsSupported || !wasEvoSessionActive() || !prefsRef.current.evoWsUrl) {
+    const sessionUrl = getEvoSessionUrl();
+    if (!wsSupported || !sessionUrl) {
       didAutoReconnectRef.current = true;
       return;
     }
     const timer = window.setTimeout(() => {
       didAutoReconnectRef.current = true;
-      if (
-        !activeAdapterRef.current &&
-        wasEvoSessionActive() &&
-        prefsRef.current.evoWsUrl
-      ) {
-        void connect("ws", prefsRef.current.evoWsUrl);
+      const targetUrl = getEvoSessionUrl();
+      if (!activeAdapterRef.current && targetUrl) {
+        void connect("ws", targetUrl);
       }
     }, 0);
     return () => {
