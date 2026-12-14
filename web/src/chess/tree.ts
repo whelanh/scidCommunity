@@ -86,7 +86,7 @@ export function buildGameTree(detail: GameDetailResponse): GameTree {
         san: raw.san,
         uci: raw.uci,
         fen: raw.fen,
-        nags: raw.nags || [],
+        nags: (raw.nags || []).map(glyphForNagToken),
         comment: raw.comment || "",
         preComment: raw.preComment,
         children: [],
@@ -213,6 +213,7 @@ const NAG_GLYPHS: Record<number, string> = {
   4: "??",
   5: "!?",
   6: "?!",
+  8: "□",
   10: "=",
   13: "∞",
   14: "⩲",
@@ -221,6 +222,8 @@ const NAG_GLYPHS: Record<number, string> = {
   17: "∓",
   18: "+-",
   19: "-+",
+  20: "+--",
+  21: "--+",
 };
 
 export const QUICK_MOVE_NAGS = ["!", "?", "!!", "??", "!?", "?!"] as const;
@@ -236,6 +239,13 @@ function nagToPgnToken(nag: string): string {
   if (/^\$\d+$/.test(trimmed)) return trimmed;
   const code = GLYPH_TO_NAG_CODE[trimmed];
   return code !== undefined ? `$${code}` : "";
+}
+
+// The server reports NAGs outside $1..$6 as plain "$N" tokens (so saved PGN
+// stays valid). Show the glyph where we have one; unknown codes stay "$N".
+function glyphForNagToken(token: string): string {
+  const m = /^\$(\d+)$/.exec(token);
+  return m ? (NAG_GLYPHS[Number(m[1])] ?? token) : token;
 }
 
 function formatNags(nags?: number[]): string[] {
