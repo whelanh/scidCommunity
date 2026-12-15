@@ -237,9 +237,10 @@ checkEq "the move number of a Black ply" [::reviewreport::moveNumber 20] {10...}
 checkEq "and of a White ply" [::reviewreport::moveNumber 9] {5.}
 
 # Material travels with a moment but does not rank one: the swing does. A rook
-# given away in a position whose result could not feel it (0.6 points) is below
-# the floor and is not a moment at all, whatever the board says; the move that
-# cost 5.7 points is, and the figure the label gate measured rides along with it.
+# given away in a position whose result could not feel it (0.6 points) is a
+# candidate - the ladder called it an inaccuracy - but it ranks last; the move
+# that cost 5.7 points is kept, and the figure the label gate measured rides
+# along with it.
 proc mvMoney {ply side cls before after loss san money} {
     return [dict create ply $ply side $side classification $cls \
         eval_before_white $before eval_after_white $after cp_loss $loss san $san \
@@ -249,12 +250,13 @@ set moneyMoves [list \
     [mvMoney 2  white inaccuracy 900 850 60  e4e5 500] \
     [mvMoney 20 white inaccuracy 900 400 300 e4d5 500]]
 set moneyKeys [::reviewreport::keyMoments $moneyMoves 5]
-checkEq "a swing under five points is not a moment, whatever it handed over" \
-    [llength $moneyKeys] 1
-checkEq "the move that moved the game is the one kept" \
-    [dict get [lindex $moneyKeys 0] ply] 20
-checkEq "and the material figure travels with it" \
-    [dict get [lindex $moneyKeys 0] material_handed] 500
+checkEq "both labelled moves are candidates, whatever they handed over" \
+    [llength $moneyKeys] 2
+set moneyOne [::reviewreport::keyMoments $moneyMoves 1]
+checkEq "and the bigger swing is the one kept" \
+    [dict get [lindex $moneyOne 0] ply] 20
+checkEq "with the material figure travelling beside it" \
+    [dict get [lindex [::reviewreport::keyMoments $moneyMoves 5] 1] material_handed] 500
 checkEq "a move with no material figure at all is ranked the same way" \
     [dict get [lindex $keys 0] material_handed] 0
 
@@ -268,10 +270,10 @@ set collapseMoves [list \
 set collapseKeys [::reviewreport::keyMoments $collapseMoves 1]
 checkEq "a proved win fallen to +8.00 does not outrank a level blunder" \
     [dict get [lindex $collapseKeys 0] ply] 20
-# It is not a moment at all: five points is the floor, and that pair is worth
-# 4.99 on the curve - which is the honest answer to "the score fell 1000cp".
-checkEq "and it is below the floor, so it is not a moment" \
-    [llength [::reviewreport::keyMoments $collapseMoves 2]] 1
+# Both are candidates - each label says the move deviated - but the one that
+# moved the game by 25 points is kept ahead of the one that moved it by 5.
+checkEq "both deviating moves are candidates" \
+    [llength [::reviewreport::keyMoments $collapseMoves 2]] 2
 # The same swing with different centipawn figures ranks the same: the term that
 # used to separate them is gone, because it was the same severity twice.
 set twinMoves [list \

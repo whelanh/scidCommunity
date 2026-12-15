@@ -30,9 +30,11 @@
 namespace eval ::reviewreport {
     variable PIECE_VALUE
     array set PIECE_VALUE {p 1 n 3 b 3 r 5 q 9 k 0}
-    # A key moment has to have moved the game: five winning-chance points, where
-    # the ladder stops calling a move `good`.
-    variable KEY_MOMENT_FLOOR 5.0
+    # The labels a key moment can carry: every word the ladder gives a move that
+    # deviated from the norm. `best`, `excellent` and `good` are what a normal
+    # move earns, and `book`/`forced` are not judgements at all - the ladder had
+    # nothing to weigh. This is the floor: a labelled deviation, whatever its size.
+    variable KEY_MOMENT_LABELS {inaccuracy mistake blunder miss brilliant great}
     # Catalogue words read out of a file this session, keyed "$lang|$key".
     variable CATALOGUE_CACHE {}
 }
@@ -155,16 +157,16 @@ proc ::reviewreport::estimateElo {accuracy acpl} {
 # rank: it is a fact about the board, and a move that gave away a rook in a game
 # whose result could not change did not shape that result.
 #
-# A floor of five points keeps the list to moves that changed something: under
-# that, the label is `good` or better and the game did not move.
+# A move is a candidate when the ladder called it something other than good: an
+# error, a missed win, or a find. Its size then decides the order.
 
 proc ::reviewreport::keyMoments {moves {max 5}} {
-    variable KEY_MOMENT_FLOOR
+    variable KEY_MOMENT_LABELS
     set cands {}
     foreach m $moves {
         set cls ""
         catch { set cls [dict get $m classification] }
-        if {$cls eq ""} { continue }
+        if {[lsearch -exact $KEY_MOMENT_LABELS $cls] < 0} { continue }
         set ply [dict get $m ply]
         set side [dict get $m side]
         set eb [expr {[dict get $m eval_before_white] ne "" ? [dict get $m eval_before_white] : 0}]
@@ -172,7 +174,6 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         set wpB [winPct $eb]
         set wpA [winPct $ea]
         set delta [expr {abs($wpB - $wpA)}]
-        if {$delta < $KEY_MOMENT_FLOOR} { continue }
         set loss [dict get $m cp_loss]
         set handed 0
         catch {
