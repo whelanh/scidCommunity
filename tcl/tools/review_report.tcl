@@ -145,15 +145,22 @@ proc ::reviewreport::estimateElo {accuracy acpl} {
     return [expr {round(max(300, min(2900, $fromAcpl + $adjust * 0.2)))}]
 }
 
-# Key moments: the biggest swings, weighted by how costly the label is and by the
-# material the move settled, with chosen moments at least four plies apart.
+# Key moments: the biggest swings, weighted by the label the move earned, the
+# winning chances it cost and the material it settled, with chosen moments at
+# least four plies apart.
 #
-# `material_handed` is the settled figure the label gate reads
-# (::movelabels::materialHanded), in centipawns, so a move that gave away a rook
-# outranks a bigger centipawn loss in a position where the loss cost nothing. It
-# is added on the same scale as `cp_loss`, capped the same way; a move whose line
-# could not show the settlement contributes nothing extra, because an unknown
-# severity must not outrank a measured one.
+# The score is the label's weight, twice the win-percentage drop, and the settled
+# material. `cp_loss` is deliberately NOT in it: it is a second copy of the same
+# severity in a different unit, and in a decided position the two disagree badly -
+# a proved win that fell to +8.00 reads 1000 centipawns of loss (the figure is
+# clamped there) against 7 points on the curve, which put it level with a real
+# ten-pawn blunder. One measure ranks: the one the label is decided on.
+#
+# `material_handed` is the settled figure the report names (::movelabels::materialHanded),
+# in centipawns, so a move that gave away a rook outranks a bigger win chance lost
+# in a position where nothing went over the board. It is capped at 600; a move
+# whose line could not show the settlement contributes nothing extra, because an
+# unknown severity must not outrank a measured one.
 proc ::reviewreport::keyMoments {moves {max 5}} {
     variable CLASS_WEIGHT
     set cands {}
@@ -174,7 +181,7 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         }
         set san ""
         catch { set san [dict get $m san] }
-        set score [expr {min(600, $loss) + 60 * $CLASS_WEIGHT($cls) + 2 * $delta \
+        set score [expr {60 * $CLASS_WEIGHT($cls) + 2 * $delta \
             + min(600, max(0, $handed))}]
         lappend cands [dict create ply $ply side $side san $san \
             classification $cls cp_loss $loss win_pct_delta $delta \

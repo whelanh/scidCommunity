@@ -577,9 +577,12 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
         }
         set answer [moveAt $moves [expr {$tply + 2}]]
         if {$answer ne ""} {
-            set prevLoss [expr {[dict exists $turn cp_loss] ? [dict get $turn cp_loss] : 0}]
-            set ansLoss [expr {[dict exists $answer cp_loss] ? [dict get $answer cp_loss] : 0}]
-            if {$prevLoss >= 200 && $ansLoss <= 50} {
+            # In win points, not centipawns: "the answer was forced" compares two
+            # costs, and a centipawn loss is a different size in a decided position
+            # than in a level one. 15 points is a real error, 4 is a shrug.
+            set prevDrop [winDropOf $turn]
+            set ansDrop [winDropOf $answer]
+            if {$prevDrop >= 15 && $ansDrop <= 4} {
                 set txt [::facts::phaseMoveLine $answer -noclass]
                 lappend out "the punished side answered with: $txt"
                 lappend out "that answer was forced by the earlier mistake"
@@ -1048,6 +1051,25 @@ proc ::reviewcoach::annotationOf {m} {
 # The number is the measurement that crossed the threshold, not the threshold
 # alone: "the mixedness signal crossed 150" is checkable, "the opening ended"
 # is not.
+# The winning chances a move gave up, in points on ::accuracy::winPercent. Both
+# ends are read at the ceiling the label ladder uses, so a proved win is worth
+# what it is worth everywhere else in the review.
+proc ::reviewcoach::winDropOf {m} {
+    set eb ""
+    set ea ""
+    catch { set eb [dict get $m eval_before_white] }
+    catch { set ea [dict get $m eval_after_white] }
+    if {$eb eq "" || $ea eq ""} { return 0.0 }
+    if {[llength [info commands ::accuracy::winPercent]] == 0} { return 0.0 }
+    # The ceiling the label ladder reads, taken from it when it is loaded and the
+    # documented value otherwise: a coach can be built without the ladder module.
+    set cap 2000
+    catch { set cap $::movelabels::DECISIVE_CP }
+    set b [expr {$eb > $cap ? $cap : ($eb < -$cap ? -$cap : $eb)}]
+    set a [expr {$ea > $cap ? $cap : ($ea < -$cap ? -$cap : $ea)}]
+    return [expr {abs([::accuracy::winPercent $b] - [::accuracy::winPercent $a])}]
+}
+
 proc ::reviewcoach::boundaryWords {b} {
     switch -- [dict get $b signal] {
         mixedness { return "the mixedness signal crossed [dict get $b value]" }

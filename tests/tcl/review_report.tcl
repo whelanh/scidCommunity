@@ -259,6 +259,28 @@ checkEq "an unmeasured settlement ranks as nothing" \
 checkEq "a move with no material figure at all is ranked as before" \
     [dict get [lindex $keys 0] material_handed] 0
 
+# The ranking reads the one measure: a proved win that fell to +8.00 (1000 cp of
+# loss by the clamp, 7 points on the curve) must not outrank a level blunder.
+set collapseMoves [list \
+    [mv 10 white inaccuracy 9165 800 1000 Qh5] \
+    [mv 20 black blunder 0 -300 400 Nf6]]
+# keyMoments returns the chosen moments in game order, so the ranking is read
+# through `max 1`: which one is kept when only one can be.
+set collapseKeys [::reviewreport::keyMoments $collapseMoves 1]
+checkEq "a proved win fallen to +8.00 does not outrank a level blunder" \
+    [dict get [lindex $collapseKeys 0] ply] 20
+checkEq "and both are still moments" \
+    [llength [::reviewreport::keyMoments $collapseMoves 2]] 2
+# The same swing with different centipawn figures ranks the same: the term that
+# used to separate them is gone, because it was the same severity twice.
+set twinMoves [list \
+    [mv 10 white mistake 0 -200 200 a3] \
+    [mv 20 white mistake 0 -200 900 a6]]
+set twinScores {}
+foreach k [::reviewreport::keyMoments $twinMoves 5] { lappend twinScores [dict get $k score] }
+checkEq "two moments of the same size score the same" \
+    [expr {[lindex $twinScores 0] == [lindex $twinScores 1]}] 1
+
 puts "\nphases"
 
 # The opening boundary is three signals, whichever fires first: Smyrnov's test
