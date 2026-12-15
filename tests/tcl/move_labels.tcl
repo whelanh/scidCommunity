@@ -73,17 +73,17 @@ check "a piece given away while winning still costs what the curve says" \
 
 # The settled cases, restated on the one measure.
 #
-# 18.a5 in the 2026-12-05 game: -4.89 to -5.88, 99 centipawns and 3.89 points.
-# The position was already lost, so the move cost a third of what a whole pawn
-# costs at level; the label follows the game, not the pawn count.
+# 18.a5 in the 2026-12-05 game: -4.89 to -5.88, 99 centipawns and 3.89 points,
+# where a pawn lost at level costs 9.10 - so under half a pawn of winning chance,
+# on a board that was already lost. The label follows the game, not the count.
 checkEq "18.a5 reads on what it cost the game" [::movelabels::label -489 -588] good
 # 11...c5 swings from +1.27 to -1.44: 24.44 points, the sign and the game with it.
 checkEq "11...c5 is a blunder" [::movelabels::label 127 -144] blunder
 # 40...Nc5, 54 centipawns at +7.35: 1.27 points, inside the engine's own spread
 # between two hash states, so nothing measurable changed.
 checkEq "40...Nc5 changed nothing measurable" [::movelabels::label 735 681] excellent
-# At level, where the curve is at its steepest, a pawn is 9 points and a rook is
-# 25 - the numbers the ladder was always calibrated on.
+# At level, where the curve is at its steepest: a pawn is 9.10 points, three
+# pawns 25.11 and a rook 36.31 - the numbers the ladder was always calibrated on.
 checkEq "a pawn at level is an inaccuracy" [::movelabels::label 0 -100] inaccuracy
 checkEq "two pawns at level are a mistake" [::movelabels::label 0 -200] mistake
 checkEq "three pawns at level are a blunder" [::movelabels::label 0 -300] blunder
