@@ -864,12 +864,12 @@ proc ::uci::parseline {id line} {
         set ::engconn(InfoEboard_$id) [list $cmd $count]
         return 0
     }
-    # A driver that lights a move it is sent reports, once the move has been
-    # made on the board, what the board now holds: "info string" and the
-    # placement field of a FEN (Graham's drivers from December 2026). It is not
-    # a PV, so it is taken before the info parsing below.
+    # "move done <short fen position>": a move the driver was sent has been
+    # completed on the board, which now holds this placement (the FEN's first
+    # field; anything after it is ignored). Documented in the ReadMe of
+    # Graham's developer driver, section 2.1, from version 1.3.1 (December 2026).
     if {[::engine::state $id eboard 0]
-        && [regexp {^info string ((?:[pnbrqkPNBRQK1-8]+/){7}[pnbrqkPNBRQK1-8]+)\s*$} $line -> placement]} {
+        && [regexp {^move done ((?:[pnbrqkPNBRQK1-8]+/){7}[pnbrqkPNBRQK1-8]+)(?:\s.*)?$} $line -> placement]} {
         set ::engconn(InfoEboard_$id) [list placed $placement]
         return 0
     }
