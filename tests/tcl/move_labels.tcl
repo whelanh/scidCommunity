@@ -480,7 +480,8 @@ checkEq "a sacrifice the engine approves of is not an error" \
         pv_after_played {a6b5 c4b5}]] good
 
 # An even exchange of the same value settles at zero: no claim, however long the
-# exchange. White's Rd1 is taken by the rook on d8 and the king takes back.
+# exchange. White's rook comes from a1 to d1, the rook on d8 takes it, and the
+# king takes back.
 set evenBefore {3rk3/8/8/8/8/8/8/R3K3 w - - 0 1}
 set evenAfter {3rk3/8/8/8/8/8/8/3RK3 b - -}
 checkEq "an even trade settles at zero" \

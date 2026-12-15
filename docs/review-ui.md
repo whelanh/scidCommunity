@@ -285,9 +285,9 @@ governs from then on.
 
 What the pass will spend is shown on one read-only note under the fields, from
 `::review::effective`: `Threads 1/8, Hash 256 MB, Lines 3, Depth 18 (from engine
-preset)`. The figures are already the pass's share — one thread, and Hash capped
-at `::review::MAX_PASS_HASH` — so the note never promises a preset's full
-reservation to a second process; the depth is the preset's
+preset)`. The figures are already the pass's share — one thread wherever the
+preset states a Threads value, and Hash capped at `::review::MAX_PASS_HASH` — so
+the note never promises a preset's full reservation to a second process; the depth is the preset's
 `Limits.depth`, or `::review::REVIEW_DEPTH` when the preset states none. Change
 any of them in the engine window's own controls (Lines) or in the preset's Limits
 in Configure Engines, and the note follows the next time the dialog opens.
@@ -377,8 +377,10 @@ read-only, under the rows, as `Threads 1/8, Hash 256 MB (from engine preset)`.
 A second place to set them is a second place to get them wrong, and the window's
 own controls already write the preset.
 
-The pass runs on one thread and is capped at 2048 MB of hash
-(`::review::MAX_PASS_HASH`), and a preset asking for a smaller table keeps it. The reason is that the pass is a *second* engine process:
+The pass runs on one thread wherever the preset states a Threads value — a preset
+that states none keeps the engine's own default — and it is capped at 2048 MB of
+hash (`::review::MAX_PASS_HASH`), with a preset asking for a smaller table keeping
+it. The reason is that the pass is a *second* engine process:
 the preset's reservation is allocated a second time beside the window's own
 engine. A preset of Threads 64 / Hash 110000 MB on a 128 GB machine therefore
 means two ~107 GB searches, the kernel swaps for its life, and systemd-oomd kills
