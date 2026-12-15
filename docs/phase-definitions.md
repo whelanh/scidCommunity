@@ -121,14 +121,26 @@ Read from `tcl/tools/review_report.tcl`. No move count appears anywhere.
 
 **The opening ends on the first position where any one of three signals fires**
 (`::reviewreport::openingOver`, `:387`, over `::reviewreport::openingBoundary`,
-`:396`):
+`:396`). The shape of the test, with the three checks written out where the code
+has them:
 
 ```tcl
 proc ::reviewreport::openingBoundary {fen} {
-    # the three signals, in the order they have always been tested: the first
-    # one that fires is returned with the measurement that crossed
+    set pos [boardOf $fen]
+    if {$pos eq ""} { return "" }
+    set n 0
+    foreach p [dict get $pos board] {
+        if {$p ne "" && [string tolower $p] in {n b r q}} { incr n }
+    }
+    if {$n <= 10} { return [dict create signal pieces value $n] }
+    if {[smyrnovOver $fen]} { return [dict create signal smyrnov value 1] }
+    set m [mixedness $fen]
+    if {$m > 150} { return [dict create signal mixedness value $m] }
+    return ""
 }
 ```
+
+The first signal that fires is returned with the measurement that crossed it.
 
 `openingBoundary` answers *which* signal fired and the number that crossed;
 `openingOver` is the same question as a boolean, so the two cannot disagree.
