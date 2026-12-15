@@ -123,7 +123,7 @@ that states no `MultiPV` at all is not asking for one line — the review's stor
 Lines value (from before that setting moved to the preset) is used, and 2 only
 when there is none; `Hash` is the preset's, capped at
 `::review::MAX_PASS_HASH` because the pass is a second engine process beside the
-window's own; `Threads` is one, whatever the preset states. The Cloud pre-pass switch is the preset's too:
+window's own; `Threads` is one, whatever the preset states — and a preset that states none keeps stating none, the engine's own default. The Cloud pre-pass switch is the preset's too:
 `::review::effective` hands the pass the config's own answer, or the built-in
 default (on) for a config that says nothing.
 

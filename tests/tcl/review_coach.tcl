@@ -1801,12 +1801,21 @@ check "a punishment the game played is stated as a fact" \
     [expr {[string first "the punishment: the knight moves from b8 to c6" $pprompt] >= 0 \
         && [string first "which the game did not play" $pprompt] < 0}] $pprompt
 
-# The engine and the scoresheet can spell one move two ways (castling is e1g1 to
-# the engine and O-O to the scoresheet), so the flag is settled on the SAN as
-# well as on the UCI token. Calling a move the game played hypothetical would be
-# the same defect with the sides swapped.
+# The engine's move and the game's are compared on the SAN as well as on the UCI
+# token, so a move written one way by each is still the game's. The stub here is
+# keyed on the UCI and answers the board's truth: an earlier version answered
+# "Nc6" for every move, which made a different move (the game's b8a6, Na6) look
+# like the engine's b8c6 and tested nothing. What this fixture can show is the
+# other half of the rule - two genuinely different moves stay different, so the
+# game is not credited with a punishment it never played.
 rename ::facts::sanOf ::facts::sanOfReal
-proc ::facts::sanOf {fen uci} { return "Nc6" }
+proc ::facts::sanOf {fen uci} {
+    switch -- $uci {
+        b8a6 { return "Na6" }
+        b8c6 { return "Nc6" }
+    }
+    return ""
+}
 set p1alias [mv 2 black b8a6 good -300 -300]
 dict set p1alias best_pv {b8c6 g1f3}
 set aliasPrompts [::reviewcoach::buildPrompts [list $p0 $p1alias] {}]
@@ -1816,9 +1825,8 @@ foreach item $aliasPrompts {
         set aprompt [dict get $item prompt]
     }
 }
-check "a move the game played is recognised however the move is written" \
-    [expr {[string first "which the game did not play" $aprompt] < 0 \
-        && [string first "the punishment:" $aprompt] >= 0}] $aprompt
+check "a punishment the game did not play stays hypothetical" \
+    [expr {[string first "which the game did not play" $aprompt] >= 0}] $aprompt
 rename ::facts::sanOf {}
 rename ::facts::sanOfReal ::facts::sanOf
 

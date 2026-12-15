@@ -409,8 +409,8 @@ checkEq "the same rescue without the free capture is great" \
         played a1a2 fen_before $quietFen]] great
 
 # (e) Praise is withdrawn in a position that was already won. `great` claims the
-# move was the only one that kept the game, and at +1.50 most moves win it; the
-# constant is the same one the material rule guards with, and +1.50 is in it.
+# move was the only one that kept the game, and at +1.50 most moves win it - that
+# is the whole of what WINNING_CP gates now.
 checkEq "a wide gap in a won position is not great" \
     [::movelabels::refine good [rctx is_best 1 cp_before 400 cp_after 390 \
         candidates {400 100} played a1a2 fen_before $quietFen]] good
