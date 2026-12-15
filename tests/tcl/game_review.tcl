@@ -138,18 +138,21 @@ checkEq "a depth-bound pass asks for one thread, whatever the preset says" \
     [dict get [::review::effective $depthPreset] threads] 1
 checkEq "and keeps the depth the preset gave it" \
     [dict get [::review::effective $depthPreset] depth] 22
-checkEq "a time-bound pass asks for the preset's threads" \
-    [dict get [::review::effective $timePreset] threads] 8
-# The preset is the user's choice and it is the only input: the verifier is
-# configured from its own preset, so a second opinion is not made single-threaded
-# (or multi-threaded) by the limits the pass it verifies searches under.
+# ... and a time cap does not buy threads back. A pass whose cap binds is not
+# reproducible either way (the stop is the clock), so pinning it to one thread
+# removes the racy table at the cost of depth per position; a pass whose cap does
+# not bind - every shipped setting - is depth-bounded in practice, where threads
+# buy nothing.
+checkEq "a time-capped pass asks for one thread too" \
+    [dict get [::review::effective $timePreset] threads] 1
 checkEq "and a preset that states no Threads is left stating none" \
     [dict get [::review::effective $plain] threads] ""
-# The ceiling is the ceiling: a time-bound preset above it is still cut to 8.
+# A preset asking for a machine's worth of threads gets the same answer as one
+# asking for two: there is no ceiling to state, because there is no number above 1.
 set manyThreads [list Many /x {} {} 0 0 {} 1 {{Threads 64}} \
     [dict create movetime 3000]]
-checkEq "a time-bound pass over the ceiling is capped, not one" \
-    [dict get [::review::effective $manyThreads] threads] 8
+checkEq "a preset asking for 64 threads still gets one" \
+    [dict get [::review::effective $manyThreads] threads] 1
 ::review::reset
 
 puts "where the pass starts"

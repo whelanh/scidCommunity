@@ -1,10 +1,11 @@
 # Threads in the review pass
 
 The review pass reads **Threads** and **Hash** from the engine preset
-(`tcl/tools/game_review.tcl:304-330`), capped at `MAX_PASS_THREADS` (8, `:83`) and
-`MAX_PASS_HASH`. This note records what multi-threading costs the pass, measured
-rather than assumed, and why the numbers are worth re-taking when the engine
-changes.
+and **Hash** from the engine preset, with Hash capped at `MAX_PASS_HASH`; the
+pass's Threads are not the preset's at all — a review runs on **one thread**,
+whatever the preset says. This note records what multi-threading costs the pass,
+measured rather than assumed, and why the numbers are worth re-taking when the
+engine changes.
 
 ## Why threads are not free here
 
@@ -47,41 +48,48 @@ Four threads buy about 4× the throughput and spend 8.4× the nodes, so they fin
 **2.1× slower** at the same depth. At depth 18 over three games, one game at a
 time: 187 s / 292 s / 416 s for 1 / 4 / 8 threads.
 
-## When threads would help
+## When threads would help, and why the pass does not take them
 
-Only when the limit is **time**, not depth. A time-limited search spends extra
-nodes on a deeper tree, which is the normal engine-scaling case; a depth-limited
-search spends them on duplication and stops at the same place. The review pass is
-depth-limited in practice — depth 22 finished in 3.6–6.4 s against a 120 s
-`movetime` — so at the shipped presets the depth bound arrives first and threads
-cannot buy anything.
+Threads only pay when the limit is **time**, not depth: a time-limited search
+spends the extra nodes on a deeper tree, which is the normal engine-scaling case,
+while a depth-limited search spends them on duplication and stops at the same
+place.
+
+The review pass is depth-limited in practice. Depth 22 finished in 3.6–6.4 s
+against a 120 s `movetime`, so at the shipped settings the depth bound arrives
+first by two orders of magnitude and the threads cannot buy anything. They still
+cost: a fixed depth spent 8.4× the nodes for 2.1× the wall clock, and one judged
+move in four came out with a different label than the same position searched
+again, because the transposition table is written by every thread and read
+racily.
+
+A pass whose time cap does **bind** is a different case, and the honest one: its
+stop is the clock, so it is not reproducible at any thread count — the depth it
+reaches depends on what else the machine is doing. Pinning it to one thread
+removes the racy table and costs depth per position; it does not make that pass
+reproducible. A review that must be reproducible is one whose cap does not bind.
 
 ## The rule the pass runs by
 
-`::review::effective` (`tcl/tools/game_review.tcl`) reads the limits the pass will
-search under and decides Threads from them:
+One line: **the pass runs on one thread**, whatever the preset's Threads say. A
+preset that states no Threads still states none — `""` is the engine's own
+default, and a pass may not invent an option the engine does not advertise — and
+Hash is the preset's, capped at `MAX_PASS_HASH`.
 
-- **No time cap** (`::review::passLimits` gives no movetime): **1 thread**,
-  whatever the preset's Threads say. The pass is bounded by depth either way -
-  `passLimits` always supplies one - and the threads would only add duplicated
-  nodes, wall time and a different label on a rerun.
-- **A time cap** (movetime set): the preset's Threads, still capped at
-  `MAX_PASS_THREADS` (8), because there the extra nodes buy depth.
-
-The discriminator is the time cap, not the presence of a Depth: every pass has a
-Depth, so "depth-bound" on its own would describe all of them. A preset that
-sets both is read as time-capped - the cap is the limit it asked the pass to
-obey - and if such a search happens to finish on depth first, that pass is still
-not reproducible.
+The preset is otherwise the input. A review pass is configured from its engine
+preset and the verifier — the second opinion on the Brilliant and Great labels —
+is configured from ITS preset, under the same two rules: one thread, and Hash
+capped. The limits the verifier is then made to search under are the pass's, so a
+second opinion searches as deep, or as long, as the pass it is checking; the
+engine itself is the user's choice in both cases.
 
 The preset is the only input. A review pass is configured from its engine preset
 and the verifier - the second opinion on the Brilliant and Great labels - is
-configured from ITS preset, with the same review caps applied (threads to 8, hash
-to 2048) and the same one-thread rule read off that preset's own limits. The
-limits the verifier is then made to search under are the pass's, so a second
-opinion searches as deep, or as long, as the pass it is checking; the thread
-count is the user's preset's, because the engine is the user's choice. Nothing
-about the pass's limits rewrites the preset.
+configured from ITS preset, under the same two rules: one thread, and Hash
+capped. The limits the verifier is then made to search under are the pass's, so a
+second opinion searches as deep, or as long, as the pass it is checking; the
+engine itself is the user's choice in both cases. Nothing about the pass's limits
+rewrites the preset.
 
 A preset that states no Threads is left stating none: "" is the engine's own
 default, and the pass does not invent a UCI option the engine does not

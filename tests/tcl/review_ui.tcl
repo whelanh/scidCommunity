@@ -402,11 +402,11 @@ checkEq "a preset that advertises nothing still shows the pass's depth" \
     [::reviewui::presetLimits {X /x {} {} 0 0 {} 1 {}}] {Lines 2, Depth 18}
 checkEq "a preset with Limits shows them" \
     [::reviewui::presetLimits $capped] {Lines 2, Depth 30, Time cap (ms): 900}
-# A time-bound preset is the other half of the same rule: the threads are taken,
-# and cut to the pass's ceiling.
-checkEq "a time-bound preset shows its threads" \
+# A time cap is the other half of the same rule: it does not buy the preset's
+# threads back, so the note says the pass takes one of the eight it advertises.
+checkEq "a time-capped preset shows the one thread the pass takes" \
     [::reviewui::presetLimits [list {*}[lrange $enginecfg 0 9] {depth 30 movetime 900}]] \
-    {Threads 8, Hash 256 MB, Lines 3, Depth 30, Time cap (ms): 900}
+    {Threads 1/8, Hash 256 MB, Lines 3, Depth 30, Time cap (ms): 900}
 
 # The line under the dialog's own fields: the numbers, and where they come from.
 checkEq "the note says where they come from" \

@@ -3027,14 +3027,13 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
 
   <h3>Threads the pass uses</h3>
   <p>
-  A pass with <b>no time cap</b> runs on <b>one thread</b>, whatever the engine
-  preset's Threads say. It is bounded by depth either way, and threads cannot
-  make a fixed-depth search deeper; they cost the pass twice over, in a verdict
-  that can differ between two runs of the same position and in a longer search
-  for the same depth. A preset that sets a <b>Time(ms)</b> cap keeps its own
-  threads, up to the pass's ceiling of 8, since there the extra threads buy
-  depth. <a Engine>Engine windows</a> explains when threads help an engine at
-  all.
+  The pass runs on <b>one thread</b>, whatever the engine preset's Threads say.
+  A review is a measurement, and a multi-threaded search is not reproducible: the
+  same position can be labelled differently on a second run, and a fixed-depth
+  search takes longer for the same depth. The preset's own engine still uses its
+  threads; only the pass is pinned. A <b>Time(ms)</b> cap does not change this -
+  it stops a pathological position, it does not make the search reproducible.
+  <a Engine>Engine windows</a> explains when threads help an engine at all.
   </p>
 
   <h3>A refused value</h3>
