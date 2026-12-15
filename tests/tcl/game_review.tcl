@@ -127,8 +127,9 @@ checkEq "and never below two: a verdict needs a second line" \
 # fixed-depth search deeper, and the pass's own measurements put a price on them
 # at a fixed depth: 8.4 times the nodes for the same depth, 2.1 times the wall
 # clock, and one judged move in four labelled differently on a rerun
-# (docs/review-threads.md). A time-bound pass keeps the preset's threads,
-# because there the extra nodes buy depth.
+# (docs/review-threads.md). A time cap buys none of them back: a pass whose cap
+# binds is not reproducible either way, and at the shipped settings the cap never
+# binds at all.
 set depthPreset [list Dpth /x {} {} 0 0 {} 1 {{MultiPV 3} {Threads 8} {Hash 256}} \
     [dict create depth 22]]
 set timePreset [list Time /x {} {} 0 0 {} 1 {{MultiPV 3} {Threads 8} {Hash 256}} \

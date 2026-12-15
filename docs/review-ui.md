@@ -121,10 +121,9 @@ at 2 (a verdict without a second line cannot tell a mistake from the only move
 available) and capped at 5, the widest the review's own controls go; a preset
 that states no `MultiPV` at all is not asking for one line — the review's stored
 Lines value (from before that setting moved to the preset) is used, and 2 only
-when there is none; `Threads` and
-`Hash` is the preset's, capped at
+when there is none; `Hash` is the preset's, capped at
 `::review::MAX_PASS_HASH` because the pass is a second engine process beside the
-window's own. The Cloud pre-pass switch is the preset's too:
+window's own; `Threads` is one, whatever the preset states. The Cloud pre-pass switch is the preset's too:
 `::review::effective` hands the pass the config's own answer, or the built-in
 default (on) for a config that says nothing.
 
@@ -285,10 +284,10 @@ on). An `engines.dat` that says nothing about it needs no migration; a global
 governs from then on.
 
 What the pass will spend is shown on one read-only note under the fields, from
-`::review::effective`: `Threads 8, Hash 256 MB, Lines 3, Depth 18 (from engine
-preset)`. The thread and hash figures are already the pass's share
-(`::review::MAX_PASS_HASH`) and one thread, so the note never promises a
-preset's full reservation to a second process; the depth is the preset's
+`::review::effective`: `Threads 1/8, Hash 256 MB, Lines 3, Depth 18 (from engine
+preset)`. The figures are already the pass's share — one thread, and Hash capped
+at `::review::MAX_PASS_HASH` — so the note never promises a preset's full
+reservation to a second process; the depth is the preset's
 `Limits.depth`, or `::review::REVIEW_DEPTH` when the preset states none. Change
 any of them in the engine window's own controls (Lines) or in the preset's Limits
 in Configure Engines, and the note follows the next time the dialog opens.

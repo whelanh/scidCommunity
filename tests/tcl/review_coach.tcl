@@ -1099,7 +1099,7 @@ check "while still asking who stood better and whether it changed" \
 # say that a phase which opens where the previous one ended needs no line of
 # its own.
 check "the rules ask for the boundary move FACTS names" \
-    [expr {[string first "the move the middlegame starts after" $pr] >= 0 \
+    [expr {[string first "the move the middlegame starts with" $pr] >= 0 \
         && [string first "the move the endgame began with" $pr] >= 0}] $pr
 check "and say the opening, which starts with the game, has none" \
     [expr {[string first "the opening, which starts with the game" $pr] >= 0}] $pr
@@ -1557,7 +1557,7 @@ checkEq "and every prompt carries its own facts" $nofacts 0
 # which is the count that ends the opening here.
 set opf [::reviewcoach::phaseFacts $judged middlegame]
 check "the middlegame section says where it began" \
-    [expr {[string first "the middlegame begins after" $opf] >= 0}] $opf
+    [expr {[string first "the middlegame begins with" $opf] >= 0}] $opf
 check "and which signal crossed, with the number it crossed at" \
     [expr {[string first "when the pieces beyond the pawns fell to 10" $opf] >= 0}] $opf
 # The boundary belongs to the phase that starts there: the opening's own section
@@ -1571,7 +1571,7 @@ set qpf [::reviewcoach::phaseFacts $quietMoves middlegame]
 check "a phase of quiet moves has nothing to name but its boundary" \
     [expr {[string first "none besides the boundary move above" $qpf] >= 0}] $qpf
 check "and the boundary it may name is the one the rules ask for" \
-    [expr {[string first "the middlegame begins after" $qpf] >= 0}] $qpf
+    [expr {[string first "the middlegame begins with" $qpf] >= 0}] $qpf
 check "an opening with nothing notable still says none, flatly" \
     [string match "*moves you may name in this phase: none" \
         [::reviewcoach::phaseFacts $quietMoves opening]]

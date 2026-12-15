@@ -1089,7 +1089,10 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         if {$bnd ne ""} {
             set bm [moveAt $moves [dict get $bnd ply]]
             if {$bm ne ""} {
-                lappend lines "the middlegame begins after [annotationOf $bm], when [boundaryWords $bnd]"
+                # The firing ply is the middlegame's first ply (phaseSplit sets
+                # midFrom to that move), so the phase begins WITH it - saying
+                # "after" would put the boundary one move late for the model.
+                lappend lines "the middlegame begins with [annotationOf $bm], when [boundaryWords $bnd]"
                 set boundary [annotationOf $bm]
             }
         }
@@ -1335,7 +1338,7 @@ Rules:
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
 - Open with the state of the phase: who stood better when it began, and whether that changed by its end. One sentence or two, as reads best: give both facts, each in a sentence that stands on its own.
-- When FACTS says where this phase began - the move the middlegame starts after, or the move the endgame began with - and what put it there, name it in the sentence that opens the phase. A phase FACTS gives no such line for (the opening, which starts with the game) says nothing about a boundary.
+- When FACTS says where this phase began - the move the middlegame starts with, or the move the endgame began with - and what put it there, name it in the sentence that opens the phase. A phase FACTS gives no such line for (the opening, which starts with the game) says nothing about a boundary.
 - Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented - or when it is the boundary move the rule above asks you to name. Never simply report that a move was played.

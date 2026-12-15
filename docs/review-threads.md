@@ -1,9 +1,8 @@
 # Threads in the review pass
 
-The review pass reads **Threads** and **Hash** from the engine preset
-and **Hash** from the engine preset, with Hash capped at `MAX_PASS_HASH`; the
-pass's Threads are not the preset's at all — a review runs on **one thread**,
-whatever the preset says. This note records what multi-threading costs the pass,
+The review pass reads **Hash** from the engine preset, capped at
+`MAX_PASS_HASH`. Its Threads are not the preset's at all — a review runs on
+**one thread**, whatever the preset says. This note records what multi-threading costs the pass,
 measured rather than assumed, and why the numbers are worth re-taking when the
 engine changes.
 

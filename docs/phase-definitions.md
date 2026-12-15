@@ -133,9 +133,10 @@ proc ::reviewreport::openingBoundary {fen} {
 `openingBoundary` answers *which* signal fired and the number that crossed;
 `openingOver` is the same question as a boolean, so the two cannot disagree.
 `::reviewreport::phaseSplit` carries the answer with the split (`openingEnd`), and
-the coach's FACTS prints it as one line — "the opening phase ends after 10...b5,
+the coach's FACTS prints it as one line — "the middlegame begins with 10...b5,
 when the mixedness signal crossed 150" — so the model can name the boundary it
-was given instead of counting moves. The endgame boundary is carried the same way
+was given instead of counting moves. `midFrom` is that ply, which is why the
+phase begins *with* the move rather than after it. The endgame boundary is carried the same way
 (`endgameStart`, with the material total), and printed as "the endgame phase
 begins with 31.Nf3, when the material on the board fell to 26 points".
 
