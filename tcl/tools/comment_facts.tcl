@@ -1609,6 +1609,20 @@ proc ::facts::punishmentLine {m} {
             side [expr {$stm eq "w" ? "white" : "black"}] classification best]]
     }
     set line "the punishment: $name"
+    # Whether the game played the punishment, when the caller knows. A line the
+    # game did not follow is hypothetical, and the prose may say so only if the
+    # fact does: a note told the reader "Black follows with the bishop to g5"
+    # when the game had played 46...Kd3 and g5 was the engine's answer. A
+    # caller that does not say (a comment written outside a review) keeps the
+    # plain line, which names no claim either way.
+    set played ""
+    catch { set played [dict get $m punish_played] }
+    if {$played eq "0"} {
+        set line "the punishment, which the game did not play: $name"
+        set reply ""
+        catch { set reply [dict get $m punish_game_reply] }
+        if {$reply ne ""} { append line ", where the game played $reply" }
+    }
     if {[llength $what]} {
         append line " - [join [lrange $what 0 1] {; }]"
     }

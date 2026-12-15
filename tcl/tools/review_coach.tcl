@@ -470,6 +470,17 @@ proc ::reviewcoach::_quietFork {m d} {
 
 # What actually punished a move: the reply, whether it attacked the piece that
 # moved, the fork that followed, the net material and the forced answer.
+# The position after a punishment, with the attacking side to move: captureNet
+# plays its move for whoever is on the move, and the punished side is the side
+# to move in that position. Only the turn and the ep square change, so the
+# capture is legal for the attacker exactly as legalCapture already tested it.
+proc ::reviewcoach::attackerFen {pos byColor} {
+    set parts [split [::chessboard::toFen $pos] " "]
+    lset parts 1 $byColor
+    lset parts 3 -
+    return [join $parts " "]
+}
+
 proc ::reviewcoach::punishmentFacts {turn moves} {
     set out {}
     if {$turn eq ""} { return $out }
@@ -511,14 +522,39 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
         # knight that cannot move is a fact the model then repeats. An attacker
         # that is simply lost where it stands is the same defect - the punished
         # side takes it - so the piece has to survive on its own square too.
+        # ... and an attack that loses material when it is carried out is not
+        # an attack either: a knight taken on c5 that is answered by a rook
+        # winning the bishop on b1 is a poisoned piece, not a hanging one. The
+        # capture is valued with the attacker to move, because the position
+        # after the reply has the punished side to move and captureNet only
+        # plays a move for the side whose turn it is.
+        set aFen ""
+        catch {
+            set aFen [::reviewcoach::attackerFen $rpos [::facts::other $tside]]
+        }
         set legal {}
         foreach a $hits {
+            set from [lindex $a 2]
+            set tIdx [::chessboard::sqIndex $tsq]
             set ok 0
-            catch { set ok [::facts::legalCapture $rpos [lindex $a 2] [::chessboard::sqIndex $tsq] [::facts::other $tside]] }
+            catch { set ok [::facts::legalCapture $rpos $from $tIdx [::facts::other $tside]] }
             if {!$ok} continue
             set gift 0
-            catch { set gift [expr {[::chessboard::see $rpos [lindex $a 2]] > 0}] }
+            catch { set gift [expr {[::chessboard::see $rpos $from] > 0}] }
             if {$gift} continue
+            if {$aFen ne ""} {
+                set net 0
+                catch {
+                    set uci "[::chessboard::sqName $from][::chessboard::sqName $tIdx]"
+                    set piece [lindex [dict get $rpos board] $from]
+                    set rank [::chessboard::rankOf $tIdx]
+                    if {[string tolower $piece] eq "p" && ($rank == 0 || $rank == 7)} {
+                        append uci q
+                    }
+                    set net [::facts::captureNet $aFen $uci]
+                }
+                if {$net <= 0} continue
+            }
             lappend legal $a
         }
         if {[llength $legal]} {
@@ -577,9 +613,12 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
         }
         set answer [moveAt $moves [expr {$tply + 2}]]
         if {$answer ne ""} {
-            set prevLoss [expr {[dict exists $turn cp_loss] ? [dict get $turn cp_loss] : 0}]
-            set ansLoss [expr {[dict exists $answer cp_loss] ? [dict get $answer cp_loss] : 0}]
-            if {$prevLoss >= 200 && $ansLoss <= 50} {
+            # In win points, not centipawns: "the answer was forced" compares two
+            # costs, and a centipawn loss is a different size in a decided position
+            # than in a level one. 15 points is a real error, 4 is a shrug.
+            set prevDrop [winDropOf $turn]
+            set ansDrop [winDropOf $answer]
+            if {$prevDrop >= 15 && $ansDrop <= 4} {
                 set txt [::facts::phaseMoveLine $answer -noclass]
                 lappend out "the punished side answered with: $txt"
                 lappend out "that answer was forced by the earlier mistake"
@@ -1026,16 +1065,114 @@ proc ::reviewcoach::phaseNotable {moves phase} {
     return $out
 }
 
+# A move as the scoresheet names it: its number and side with its SAN, as
+# ::facts::annotated writes it, and the descriptive phrase only when the board
+# cannot produce one. A fact that says where a phase ended has to name a move
+# the reader can find, and "the pawn moves from b2 to b3" is not an index entry.
+proc ::reviewcoach::annotationOf {m} {
+    set san ""
+    catch { set san [::facts::moveSan $m] }
+    set name ""
+    catch { set name [::facts::annotated [dict get $m fen_before] [dict get $m ply] $san] }
+    if {$name eq ""} {
+        catch {
+            set d [::facts::describeMove [dict get $m fen_before] [dict get $m played]]
+            set name [::facts::movePhrase $d]
+        }
+    }
+    return $name
+}
+
+# The signal that ended a phase, in words a reader can weigh against the board.
+# The number is the measurement that crossed the threshold, not the threshold
+# alone: "the mixedness signal crossed 150" is checkable, "the opening ended"
+# is not.
+# The winning chances a move gave up, in points on ::accuracy::winPercent. Both
+# ends are read at the ceiling the label ladder uses, so a proved win is worth
+# what it is worth everywhere else in the review.
+proc ::reviewcoach::winDropOf {m} {
+    set eb ""
+    set ea ""
+    catch { set eb [dict get $m eval_before_white] }
+    catch { set ea [dict get $m eval_after_white] }
+    if {$eb eq "" || $ea eq ""} { return 0.0 }
+    if {[llength [info commands ::accuracy::winPercent]] == 0} { return 0.0 }
+    # The ceiling the label ladder reads, taken from it when it is loaded and the
+    # documented value otherwise: a coach can be built without the ladder module.
+    set cap 2000
+    catch { set cap $::movelabels::DECISIVE_CP }
+    set b [expr {$eb > $cap ? $cap : ($eb < -$cap ? -$cap : $eb)}]
+    set a [expr {$ea > $cap ? $cap : ($ea < -$cap ? -$cap : $ea)}]
+    return [expr {abs([::accuracy::winPercent $b] - [::accuracy::winPercent $a])}]
+}
+
+proc ::reviewcoach::boundaryWords {b} {
+    switch -- [dict get $b signal] {
+        mixedness { return "the mixedness signal crossed [dict get $b value]" }
+        pieces    { return "the pieces beyond the pawns fell to [dict get $b value]" }
+        # The test, not a description of the board: its own rule counts a side
+        # with fewer than two rooks as connected, and a captured minor leaves an
+        # empty home square without ever having moved - so "both sides' rooks
+        # were connected" can be false about a position that satisfies the test.
+        # The definition lives in docs/phase-definitions.md.
+        smyrnov   { return "the Smyrnov test was satisfied" }
+    }
+    return "the position was no longer an opening"
+}
+
 proc ::reviewcoach::phaseFacts {moves phase} {
     set phases [::reviewreport::phaseSplit $moves]
     set st ""
     catch { set st [dict get $phases $phase] }
     if {$st eq ""} { return "" }
     set lines {}
+    # Whether the facts name where this phase began: the "moves you may name"
+    # line has to allow that one move when they do.
+    set boundary ""
     lappend lines "phase: $phase"
     set fromMove [expr {([dict get $st from] + 1) / 2}]
     set toMove [expr {([dict get $st to] + 1) / 2}]
     lappend lines "moves in this phase: $fromMove-$toMove"
+    # Where this phase's edge fell, and the signal that put it there. The
+    # boundary is the split's own decision, so it is read from the split rather
+    # than derived again; a phase section that only says "the opening" leaves a
+    # reader unable to tell which move closed it, and a model free to invent one.
+    # The boundary belongs to the phase that STARTS there, not to the one that ends
+    # there: a middlegame paragraph says where the middlegame began, an endgame
+    # paragraph where the endgame began, and an opening paragraph says nothing --
+    # the game's first move is not a boundary worth a sentence.
+    if {$phase eq "middlegame"} {
+        set bnd ""
+        catch { set bnd [dict get $phases openingEnd] }
+        if {$bnd ne ""} {
+            set bm [moveAt $moves [dict get $bnd ply]]
+            # The move is not enough: the name has to exist too. annotationOf
+            # answers "" when there is no stored SAN and no phrase it can build,
+            # and a line reading "the middlegame begins with , when ..." asks the
+            # model to name a move that has no name.
+            set bmName ""
+            if {$bm ne ""} { catch { set bmName [annotationOf $bm] } }
+            if {$bmName ne ""} {
+                # The firing ply is the middlegame's first ply (phaseSplit sets
+                # midFrom to that move), so the phase begins WITH it - saying
+                # "after" would put the boundary one move late for the model.
+                lappend lines "the middlegame begins with $bmName, when [boundaryWords $bnd]"
+                set boundary $bmName
+            }
+        }
+    } elseif {$phase eq "endgame"} {
+        set start ""
+        catch { set start [dict get $phases endgameStart] }
+        if {$start ne ""} {
+            set sm [moveAt $moves [dict get $start ply]]
+            set smName ""
+            if {$sm ne ""} { catch { set smName [annotationOf $sm] } }
+            if {$smName ne ""} {
+                lappend lines "the endgame phase begins with $smName, when the material on the board fell to [dict get $start points] points"
+                set boundary $smName
+            }
+        }
+    }
     lappend lines "accuracy: White [format %.1f [dict get $st accW]], Black [format %.1f [dict get $st accB]]"
     lappend lines "average centipawn loss: White [dict get $st acplW], Black [dict get $st acplB]"
     set firstM "" ; set lastM ""
@@ -1078,7 +1215,12 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         lappend lines "the moves that shaped this phase, in game order:"
         foreach n $notable { lappend lines "  $n" }
     } else {
-        lappend lines "moves you may name in this phase: none"
+        # The boundary line above already names a move, and the rules ask for it
+        # by name; "none" has to leave that one out or the phase's own facts
+        # forbid the sentence its own rules demand.
+        lappend lines [expr {$boundary ne "" \
+            ? "moves you may name in this phase: none besides the boundary move above" \
+            : "moves you may name in this phase: none"}]
     }
     return [join $lines "\n"]
 }
@@ -1218,8 +1360,12 @@ Rules:
 - Write about this move only, and use only the FACTS.
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
 - Never name a piece, square or move that is not in FACTS. FACTS lists every piece on the board: a piece it does not list is not there.
-- Name every move that was played by its annotation, as FACTS writes it - 9.b3, 9...a6. Never describe the piece and the squares it moved between instead.
-- FACTS gives you the punishment move and what it does. Say that, and never narrate what would have followed it: a continuation has left nothing to say.
+- Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
+- A move the game did not play is hypothetical, and written as one: what the side could have played, and the one consequence FACTS states for it. It carries its number like any other move, and is never written as a move that happened.
+- Whether a move is hypothetical is a question about that move alone, not about the line it sits in: a move the game played is a fact and is written as one, and a move it did not play stays hypothetical however close to it that line runs.
+- Go one move into a line: the move, and the consequence FACTS states for it. Never reach past a line's first move, and never describe a position no FACTS line states.
+- A better move is treated as the punishment is: hypothetical, numbered, one move deep.
+- FACTS gives you the punishment move and what it does, and says whether the game played it. Say what it did when it was played; when it was not, write it as what the side could have played, and never narrate what would have followed it: a continuation has left nothing to say.
 - Do not claim a piece is undefended, unattacked or safe unless a FACTS line says so. The same holds for what a move attacked: FACTS names the targets a move hits, and a move it does not say hit anything hit nothing.
 - Mention castling, en passant, repetition or the fifty-move rule only if FACTS mentions it.
 - Never mention FACTS, the facts, the analysis, the evaluation or the engine: the reader does not see any of them. Never write that a reason is missing, not given or not captured.
@@ -1257,14 +1403,18 @@ Rules:
 - Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
-- Open with one sentence on the state of the phase: who stood better when it began, and whether that changed by its end.
+- Open with the state of the phase: who stood better when it began, and whether that changed by its end. One sentence or two, as reads best: give both facts, each in a sentence that stands on its own.
+- When FACTS says where this phase began - the move the middlegame starts with, or the move the endgame began with - and what put it there, name it in the sentence that opens the phase. A phase FACTS gives no such line for (the opening, which starts with the game) says nothing about a boundary.
 - Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
-- Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
-- Name a move that was played by its annotation, as FACTS writes it - 9.b3, 9...a6 - never by describing the piece and the squares it moved between.
+- Name a move only when you are stating what it allowed or prevented - or when it is the boundary move the rule above asks you to name. Never simply report that a move was played.
+- Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
+- A move the game did not play is hypothetical, and written as one: what the side could have played, and the one consequence FACTS states for it. It carries its number like any other move, and is never written as a move that happened.
+- Whether a move is hypothetical is a question about that move alone, not about the line it sits in: a move the game played is a fact and is written as one, and a move it did not play stays hypothetical however close to it that line runs.
+- Go one move into a line: the move, and the consequence FACTS states for it. Never reach past a line's first move, and never describe a position no FACTS line states.
 - Write a move FACTS calls better as what would have happened, never as something that happened, and never as a trailing clause after the sentence.
 - Where FACTS says a cost applies to the better move too, it is not a cost of the move that was played: do not present it as one.
-- Describe a move only in FACTS' words: it moved from x to y, took the piece on z, gives check, threatens ..., protects ..., leaves .... Do not use chess-teacher adjectives (retreat, develop, passive, active, natural, aggressive) unless FACTS uses them, and never call a move a retreat because it went backwards.
+- Do not use chess-teacher adjectives (retreat, develop, passive, active, natural, aggressive) unless FACTS uses them, and never call a move a retreat because it went backwards.
 - If one side was already completely winning, say what the losing side was still playing for instead of listing small errors.
 - Never quote accuracy, centipawn, evaluation or ply figures, never give a percentage, and never compare the two sides' accuracy even in words. The reader sees the figures already.
 - If FACTS says there are no moves you may name, write about the phase as a whole and name no move.
@@ -1304,7 +1454,11 @@ Rules:
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
 - Never quote accuracy, Elo, centipawn, evaluation or percentage figures, and never count moves or errors.
 - Do not call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what it did or allowed.
-- When you name a better move, say what it achieves, in the same sentence that names it. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, never add that it was not played, and never explain what is missing.
+- Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
+- A move the game did not play is hypothetical, and written as one: what the side could have played, and the one consequence FACTS states for it. It carries its number like any other move, and is never written as a move that happened.
+- Whether a move is hypothetical is a question about that move alone, not about the line it sits in: a move the game played is a fact and is written as one, and a move it did not play stays hypothetical however close to it that line runs.
+- Go one move into a line: the move, and the consequence FACTS states for it. Never reach past a line's first move, and never describe a position no FACTS line states.
+- When you name a better move, say what it achieves, in the same sentence that names it. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, and never explain what is missing.
 - Never invent an opening name, never quote an ECO code, and never say a name is missing: the header carries the code.
 $turnRules
 - The FACTS line that gives the game's turns is where the result stood, not a verdict on one move: a side can hold a decisive lead from move N and lose it later, and that line names a turn-back by the move where the evaluation returned, not by the move that caused it. Never say one move settled the game, or that its outcome was clear from there on, unless the line shows a lead holding from that move to the end; and use only the move numbers that line carries.
@@ -1480,7 +1634,37 @@ proc ::reviewcoach::withPunish {moves} {
                     if {![llength $pv] && [dict exists $cand best_pv]} {
                         set pv [dict get $cand best_pv]
                     }
-                    if {[llength $pv]} { dict set m punish_pv $pv }
+                    if {[llength $pv]} {
+                        dict set m punish_pv $pv
+                        # And whether the game played that move. The line is
+                        # the engine's answer to the position, and the game may
+                        # have answered differently: a note that said "Black
+                        # follows with the bishop to g5" described a move the
+                        # game never played, because nothing in FACTS said so.
+                        # The flag is what lets the prose write it as a fact
+                        # when the game followed it and as hypothetical when it
+                        # did not.
+                        set was 0
+                        catch { set was [expr {[dict get $cand played] eq [lindex $pv 0]}] }
+                        # The UCI token is the engine's own spelling of the move
+                        # and the SAN is the scoresheet's: castling, a promotion
+                        # and an en-passant capture can be written two ways for
+                        # one move. The same move written two ways is still the
+                        # game's, and calling it hypothetical would be the
+                        # original defect with the sides swapped.
+                        if {!$was} {
+                            catch {
+                                set csan [::facts::moveSan $cand]
+                                set psan [::facts::sanOf [dict get $cand fen_before] [lindex $pv 0]]
+                                if {$csan ne "" && $psan ne "" && $csan eq $psan} { set was 1 }
+                            }
+                        }
+                        dict set m punish_played $was
+                        if {!$was} {
+                            set reply [annotationOf $cand]
+                            if {$reply ne ""} { dict set m punish_game_reply $reply }
+                        }
+                    }
                     break
                 }
             }

@@ -313,7 +313,7 @@ Every resource a pass or a trainer hands to its engine is allocated again beside
 the window's own engine. A preset set up for a long interactive search
 (`Threads 64`, `Hash 110000`) put two 107 GB transposition tables in memory and
 `systemd-oomd` killed the application at 28 of 90 positions. `::review::effective`
-now caps the pass at `MAX_PASS_THREADS` 8 and `MAX_PASS_HASH` 512 MB; a preset
+now runs the pass on one thread and caps it at `MAX_PASS_HASH` 2048 MB; a preset
 asking for less keeps what it asks for. Anything that starts its own engine
 follows the same rule: budget the second process, not the preset, and show the
 capped values in the UI rather than clamping silently.

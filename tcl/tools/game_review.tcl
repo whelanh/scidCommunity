@@ -80,7 +80,6 @@ namespace eval ::review {
     # of the configured TT, and the dialog then reported 512 as though the
     # preset had said so. The ceiling still bounds the absurd case: 110000 MB
     # becomes 2048, two passes stay inside 4 GB.
-    variable MAX_PASS_THREADS 8
     variable MAX_PASS_HASH 2048
 }
 
@@ -392,22 +391,25 @@ proc ::review::presetLimits {enginecfg} {
 
 # The settings a pass actually runs with, all of them the engine preset's.
 #
-# Threads and Hash: the preset's, capped as a pass's share (MAX_PASS_THREADS /
-# MAX_PASS_HASH) because the pass is a second process beside the window's engine.
+# Hash: the preset's, capped as a pass's share (MAX_PASS_HASH) because the pass is
+# a second process beside the window's engine.
+#
+# Threads: one, whatever the preset asks for. A review is a measurement, and a
+# multi-threaded search is not reproducible - one table, written by every thread
+# and read racily on purpose - so the same position labels differently on a
+# rerun (~25% of judged moves, measured) and a fixed-depth search spends 8.4x the
+# nodes to arrive at the same depth, 2.1x slower. The preset's own engine still
+# gets its threads; only the pass is pinned. See docs/review-threads.md.
 # MultiPV: the preset's, floored at 2 - a verdict without a second line cannot
 # tell a mistake from the only move available - and capped at MAX_MPV, the widest
 # the review's own controls and variations go. Depth and time: the preset's
 # Limits, through ::review::passLimits.
 proc ::review::effective {enginecfg} {
-    variable MAX_PASS_THREADS
     variable MAX_PASS_HASH
     variable MAX_MPV
     set defaults [::review::engineDefaults $enginecfg]
     set threads [dict get $defaults threads]
     set hash [dict get $defaults hash]
-    if {$threads ne "" && $threads > $MAX_PASS_THREADS} {
-        set threads $MAX_PASS_THREADS
-    }
     if {$hash ne "" && $hash > $MAX_PASS_HASH} {
         set hash $MAX_PASS_HASH
     }
@@ -429,6 +431,21 @@ proc ::review::effective {enginecfg} {
     if {$mpv < 2} { set mpv 2 }
     if {$mpv > $MAX_MPV} { set mpv $MAX_MPV }
     set lim [::review::passLimits [::review::presetLimits $enginecfg]]
+    # Threads: one, whatever the preset says. The pass is depth-bounded in
+    # practice - the shipped settings finish a position in seconds against a time
+    # cap two orders of magnitude away - so threads cannot buy depth there; what
+    # they do buy is a different answer on a rerun, because the table is written
+    # by every thread and read racily on purpose (one judged move in four came out
+    # differently, and a fixed depth cost 8.4x the nodes, 2.1x the wall clock).
+    # A pass whose time cap does bind is not reproducible either way: the stop is
+    # the clock, not a fixed tree. Pinning the threads there still removes the
+    # racy table, and costs depth per position. The measurements are in
+    # docs/review-threads.md.
+    #
+    # A preset that states no Threads keeps stating none: "" is the engine's own
+    # default, and a pass may not invent an option the engine does not
+    # advertise. So the rule bites where a preset has an answer to override.
+    if {$threads ne ""} { set threads 1 }
     # The pre-pass switch: config over the built-in default, and the config wins
     # even when the answer is "off". Nothing global is consulted - the row that
     # used to hold it is gone, so the only two answers are the preset's and the

@@ -122,6 +122,38 @@ checkEq "its MultiPV, but no wider than the review can use" \
     [dict get [::review::effective $wide] mpv] 5
 checkEq "and never below two: a verdict needs a second line" \
     [dict get [::review::effective $single] mpv] 2
+
+# Threads, read against the limit the pass searches under. Threads cannot make a
+# fixed-depth search deeper, and the pass's own measurements put a price on them
+# at a fixed depth: 8.4 times the nodes for the same depth, 2.1 times the wall
+# clock, and one judged move in four labelled differently on a rerun
+# (docs/review-threads.md). A time cap buys none of them back: a pass whose cap
+# binds is not reproducible either way, and at the shipped settings the cap never
+# binds at all.
+set depthPreset [list Dpth /x {} {} 0 0 {} 1 {{MultiPV 3} {Threads 8} {Hash 256}} \
+    [dict create depth 22]]
+set timePreset [list Time /x {} {} 0 0 {} 1 {{MultiPV 3} {Threads 8} {Hash 256}} \
+    [dict create movetime 3000]]
+set ::engines(list) [list $plain $deep $single $wide $depthPreset $timePreset]
+checkEq "a depth-bound pass asks for one thread, whatever the preset says" \
+    [dict get [::review::effective $depthPreset] threads] 1
+checkEq "and keeps the depth the preset gave it" \
+    [dict get [::review::effective $depthPreset] depth] 22
+# ... and a time cap does not buy threads back. A pass whose cap binds is not
+# reproducible either way (the stop is the clock), so pinning it to one thread
+# removes the racy table at the cost of depth per position; a pass whose cap does
+# not bind - every shipped setting - is depth-bounded in practice, where threads
+# buy nothing.
+checkEq "a time-capped pass asks for one thread too" \
+    [dict get [::review::effective $timePreset] threads] 1
+checkEq "and a preset that states no Threads is left stating none" \
+    [dict get [::review::effective $plain] threads] ""
+# A preset asking for a machine's worth of threads gets the same answer as one
+# asking for two: there is no ceiling to state, because there is no number above 1.
+set manyThreads [list Many /x {} {} 0 0 {} 1 {{Threads 64}} \
+    [dict create movetime 3000]]
+checkEq "a preset asking for 64 threads still gets one" \
+    [dict get [::review::effective $manyThreads] threads] 1
 ::review::reset
 
 puts "where the pass starts"

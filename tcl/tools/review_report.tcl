@@ -28,12 +28,13 @@
 # [Game review] so a second pass replaces it rather than stacking another one.
 
 namespace eval ::reviewreport {
-    variable CLASS_WEIGHT
-    array set CLASS_WEIGHT {
-        brilliant 9 miss 8 great 7 blunder 6 mistake 4 inaccuracy 1.5
-    }
     variable PIECE_VALUE
     array set PIECE_VALUE {p 1 n 3 b 3 r 5 q 9 k 0}
+    # The labels a key moment can carry: every word the ladder gives a move that
+    # deviated from the norm. `best`, `excellent` and `good` are what a normal
+    # move earns, and `book`/`forced` are not judgements at all - the ladder had
+    # nothing to weigh. This is the floor: a labelled deviation, whatever its size.
+    variable KEY_MOMENT_LABELS {inaccuracy mistake blunder miss brilliant great}
     # Catalogue words read out of a file this session, keyed "$lang|$key".
     variable CATALOGUE_CACHE {}
 }
@@ -145,14 +146,29 @@ proc ::reviewreport::estimateElo {accuracy acpl} {
     return [expr {round(max(300, min(2900, $fromAcpl + $adjust * 0.2)))}]
 }
 
-# Key moments: the biggest swings, weighted by how costly the label is, with
-# chosen moments at least four plies apart.
+# Key moments: the moves that changed the game's result-chance most, in either
+# direction. The measure is the size of the swing - the winning chances before the
+# move against the chances after it - and nothing else.
+#
+# The label travels with the moment because the report prints it and the coach
+# describes it; it does not rank. A brilliant find that swung the game thirty
+# points and a blunder that cost thirty are the same kind of moment, and the word
+# is how the reader is told which is which. Nor does a move's material figure
+# rank: it is a fact about the board, and a move that gave away a rook in a game
+# whose result could not change did not shape that result.
+#
+# A move is a candidate when the ladder called it something other than best,
+# excellent or good: an error, a missed win or a find (inaccuracy, mistake,
+# blunder, miss, brilliant, great). Its size then decides the order. `book` and
+# `forced` are not in the set: the ladder had nothing to weigh there.
+
 proc ::reviewreport::keyMoments {moves {max 5}} {
-    variable CLASS_WEIGHT
+    variable KEY_MOMENT_LABELS
     set cands {}
     foreach m $moves {
-        set cls [dict get $m classification]
-        if {![info exists CLASS_WEIGHT($cls)]} { continue }
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact $KEY_MOMENT_LABELS $cls] < 0} { continue }
         set ply [dict get $m ply]
         set side [dict get $m side]
         set eb [expr {[dict get $m eval_before_white] ne "" ? [dict get $m eval_before_white] : 0}]
@@ -161,11 +177,16 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         set wpA [winPct $ea]
         set delta [expr {abs($wpB - $wpA)}]
         set loss [dict get $m cp_loss]
+        # "" stays "": the line could not show the exchanges settle, which is
+        # not the same as nothing given away.
+        set handed ""
+        catch { set handed [dict get $m material_handed] }
         set san ""
         catch { set san [dict get $m san] }
-        set score [expr {min(600, $loss) + 60 * $CLASS_WEIGHT($cls) + 2 * $delta}]
+        set score $delta
         lappend cands [dict create ply $ply side $side san $san \
-            classification $cls cp_loss $loss win_pct_delta $delta score $score]
+            classification $cls cp_loss $loss win_pct_delta $delta \
+            material_handed $handed score $score]
     }
     set sorted [lsort -command {apply {{a b} {
         set sa [dict get $a score] ; set sb [dict get $b score]
@@ -368,11 +389,31 @@ proc ::reviewreport::mixedness {fen} {
     return $acc
 }
 
-# The opening is over on the first of the three signals to fire.
+# The opening is over on the first of the three signals to fire. Kept as a
+# boolean for the callers that only ask whether the phase ended; the signal
+# itself is answerable, because the coach's FACTS names which one it was.
 proc ::reviewreport::openingOver {fen} {
-    return [expr {[majorsMinors $fen] <= 10 ||
-                  [smyrnovOver $fen] ||
-                  [mixedness $fen] > 150}]
+    return [expr {[openingBoundary $fen] ne ""}]
+}
+
+# Which of the three signals ended the opening in this position, in the order
+# the test has always applied them, or "" while it is still an opening. The
+# value is the measurement that crossed, so a fact can say "the mixedness
+# signal crossed 150" and a reader can check it: a boundary stated only as a
+# ply number cannot be told from a move count.
+proc ::reviewreport::openingBoundary {fen} {
+    set pos [boardOf $fen]
+    if {$pos eq ""} { return "" }
+    # majorsMinors counts the pieces beyond the pawns, both sides summed.
+    set n 0
+    foreach p [dict get $pos board] {
+        if {$p ne "" && [string tolower $p] in {n b r q}} { incr n }
+    }
+    if {$n <= 10} { return [dict create signal pieces value $n] }
+    if {[smyrnovOver $fen]} { return [dict create signal smyrnov value 1] }
+    set m [mixedness $fen]
+    if {$m > 150} { return [dict create signal mixedness value $m] }
+    return ""
 }
 
 # The endgame test, in the terms of the sources it comes from. Speelman's
@@ -437,30 +478,45 @@ proc ::reviewreport::phaseSplit {moves} {
     set total [expr {[llength $moves] ? [dict get [lindex $moves end] ply] : 0}]
     if {$total == 0} { return {} }
     set openingTo $total
+    # The signal that ended the opening, carried with the split: the split is
+    # where it is decided, so it is also the only place that can say which
+    # signal fired without deriving the boundary a second time.
+    set boundary ""
     foreach m $moves {
         set ply [dict get $m ply]
         set fen [dict get $m fen_after]
-        if {$fen ne "" && [openingOver $fen]} {
+        set sig ""
+        if {$fen ne ""} { set sig [openingBoundary $fen] }
+        if {$sig ne ""} {
+            set boundary [dict merge $sig [dict create ply $ply]]
             set openingTo [expr {$ply - 1}]
             break
         }
     }
     set end ""
+    set endPoints 0
     foreach m $moves {
         set ply [dict get $m ply]
         if {$ply <= $openingTo} { continue }
         set fen [dict get $m fen_after]
-        if {$fen ne "" && [endgameNow $fen]} { set end $ply ; break }
+        if {$fen ne "" && [endgameNow $fen]} {
+            set end $ply
+            catch { set endPoints [pointsOnBoard $fen] }
+            break
+        }
     }
     set midFrom [expr {$openingTo + 1}]
     set midTo [expr {$end eq "" ? $total : $end - 1}]
     set endFrom [expr {$end eq "" ? $total + 1 : $end}]
+    set endStart ""
+    if {$end ne ""} { set endStart [dict create ply $end points $endPoints] }
     set endStats ""
     if {$end ne ""} { set endStats [phaseStats $moves $endFrom $total] }
     return [dict create \
         opening [phaseStats $moves 1 $openingTo] \
         middlegame [phaseStats $moves $midFrom $midTo] \
-        endgame $endStats]
+        endgame $endStats \
+        openingEnd $boundary endgameStart $endStart]
 }
 
 # ── the pass's moves ────────────────────────────────────────────────────────
@@ -522,7 +578,11 @@ proc ::reviewreport::collect {p results} {
             set pa $after
             set eb [expr {$side eq "black" ? -$before : $before}]
             set ea [expr {$side eq "black" ? -$after : $after}]
-            set loss [expr {min(1000, max(0, $before - $after))}]
+            # The move's cost is the ladder's own measurement, not a second copy of
+            # the subtraction: a mate or a proved-win score is not a pawn count, and
+            # a report that said "cost 10.00" beside a label that said excellent is
+            # the disagreement this report exists to avoid.
+            set loss [::movelabels::cpLoss $before $after]
         }
         # The independent evaluation of the position this move reaches: the pass
         # searched it, so it is the fit's `cps[i]`. It is carried on the move
@@ -550,13 +610,27 @@ proc ::reviewreport::collect {p results} {
                 catch { set best_san [lindex [sc_pos coordToSAN $fen_before [list $best_uci]] 0] }
             }
         }
+        # What the move handed over in material, once the exchanges settle:
+        # ::movelabels::materialHanded on the line the search of the reached
+        # position found. The label ladder does not read this figure; it travels
+        # with a moment as a fact beside the swing that ranked it. "" means the
+        # line could not show the settlement, which is not the same as nothing
+        # given away.
+        set handed ""
+        if {$side ne "" && $fen_before ne "" && $fen_after ne ""} {
+            set lineAfter {}
+            catch { set lineAfter [lindex [dict get $results $ply 1] 3] }
+            catch { set handed [::movelabels::materialHanded $fen_before $fen_after \
+                [expr {$side eq "black" ? "b" : "w"}] $lineAfter] }
+        }
         lappend moves [dict create ply $ply side $side san $san played $played \
             fen_before $fen_before fen_after $fen_after \
             classification $label cp_loss $loss \
             eval_before_white $eb eval_after_white $ea eval_successor_white $succ_w \
             eval_before_cp $eb \
             eval_after_cp $ea player_before $pb player_after $pa \
-            best_uci $best_uci best_san $best_san best_pv $best_pv]
+            best_uci $best_uci best_san $best_san best_pv $best_pv \
+            material_handed $handed]
     }
     catch { if {$cursor ne ""} { ::review::cursorRestore $cursor } }
     return $moves

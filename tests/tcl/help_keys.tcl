@@ -165,6 +165,30 @@ foreach spec $HELP_FILES {
             [expr {[string first "<a $page>" $engine] >= 0}]
     }
 
+    # The threads guidance has two halves, on two pages, and each half says where
+    # the other is: the Engine page explains when threads help ANY engine, and
+    # the Review Settings page states the rule the pass itself runs by. Guidance
+    # that named the rule without the reason, or sat on one page only, is what
+    # leaves a reader setting Threads 64 for a depth-limited search.
+    #
+    # Asserted on the English file only: a translation is a set of blocks paired
+    # with English's and lags by design (helptool.py), so a new section is in
+    # English until it is translated, and the check must not demand otherwise.
+    if {$prefix eq ""} {
+        check "$label: the Engine page explains when threads help" \
+            [expr {[string first "Threads: when they help, and when they cost" $engine] >= 0 \
+                && [string first "keep" $engine] >= 0 \
+                && [string first "<a ReviewSettings>" $engine] >= 0}]
+        set rs [expr {[hasPage $h ${prefix}ReviewSettings] \
+            ? [pageText $h ${prefix}ReviewSettings] : ""}]
+        check "$label: Review Settings states the pass's own thread rule" \
+            [expr {[string first "Threads the pass uses" $rs] >= 0 \
+                && [string first "one thread" $rs] >= 0 \
+                && [string first "<a Engine>" $rs] >= 0}]
+        check "$label: and the page names the hash ceiling the code has" \
+            [expr {[string first "2048 MB" $rs] >= 0 && [string first "512 MB" $rs] < 0}]
+    }
+
     # #437 §8 retired the script-driven batch annotator: no page may document
     # the proc, in any language. The BatchAnnotate page itself stays: it is the
     # target of the Annotating intros' links, and it documents the Game List

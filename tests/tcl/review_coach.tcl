@@ -883,6 +883,19 @@ set unforcedFacts [::reviewcoach::punishmentFacts [lindex $unforcedGame 0] $unfo
 check "an answer with a loss of its own is not called forced" \
     [expr {[string first "forced by the earlier mistake" $unforcedFacts] < 0}] $unforcedFacts
 
+# The "forced" test is in win points, not centipawns: a turn made in a decided
+# position can cost 300 centipawns (6.4 points, 900 -> 600), and an answer after it is not
+# forced by anything. On the old centipawn thresholds this exact game produced the
+# clause.
+set flatGame [walkedGame $::startFen {
+    {white e2e4 inaccuracy 900 600}
+    {black e7e5 best 600 600}
+    {white g1f3 best 600 590}
+}]
+set flatFacts [::reviewcoach::punishmentFacts [lindex $flatGame 0] $flatGame]
+check "a big centipawn drop worth 6.4 points does not force the answer" \
+    [expr {[string first "forced by the earlier mistake" $flatFacts] < 0}] $flatFacts
+
 # A check has not settled anything either: the walk stops where the position is
 # quiet and still, and a quiet check is still carrying its threat. Without that
 # branch the stop is the checking ply itself, one ply early.
@@ -1078,6 +1091,37 @@ check "and forbid the word at the reader" \
     [expr {[string first {do not call a move or a stretch of play an "event"} \
         [string tolower [::reviewcoach::phaseRules]]] >= 0}] \
     [::reviewcoach::phaseRules]
+
+# The paragraph was told to open with ONE sentence carrying both halves - who
+# stood better at the start, and whether it changed. A real review met that by
+# folding three clauses into one sentence with no subject at all ("White stood
+# level at the start of the middlegame and came out of it Black's clear superior
+# having lost ground badly"). The facts stay demanded; the sentence count is the
+# writer's, so the demand is gone and the choice is stated.
+set pr [::reviewcoach::phaseRules]
+check "the phase rules no longer demand one sentence for the state" \
+    [expr {[string first "Open with one sentence on the state of the phase" $pr] < 0}] $pr
+check "and leave the number of sentences to the writing" \
+    [expr {[string first "One sentence or two" $pr] >= 0}] $pr
+check "while still asking who stood better and whether it changed" \
+    [expr {[string first "who stood better when it began" $pr] >= 0 \
+        && [string first "whether that changed by its end" $pr] >= 0}] $pr
+# The boundary is in FACTS and was not used: the opening's paragraph said only
+# "level when the opening began and level when it ended", though FACTS named
+# 10...b5 as the move that closed the phase. So the rules now ask for it, and
+# say that a phase which opens where the previous one ended needs no line of
+# its own.
+check "the rules ask for the boundary move FACTS names" \
+    [expr {[string first "the move the middlegame starts with" $pr] >= 0 \
+        && [string first "the move the endgame began with" $pr] >= 0}] $pr
+check "and say the opening, which starts with the game, has none" \
+    [expr {[string first "the opening, which starts with the game" $pr] >= 0}] $pr
+# The boundary sentence names a move without saying what it allowed, which the
+# "name a move only when you are stating what it allowed" rule otherwise forbids:
+# the exception has to be in the rule the model reads, or it has two instructions
+# and the sentence it was just asked for is the one they disagree about.
+check "and the naming rule excepts the boundary move it asks for" \
+    [expr {[string first "or when it is the boundary move the rule above asks you to name" $pr] >= 0}] $pr
 
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \
@@ -1326,6 +1370,47 @@ check "a note never narrates the continuation of the punishment" \
 check "the phase rules forbid walking the moves backwards as well as forwards" \
     [expr {[string first "backward" $pp] >= 0 && [string first "earlier" $pp] >= 0 \
         && [string first "finally" $pp] >= 0}] $pp
+
+# One move rule, in all three blocks. Every move the prose names carries its
+# number in annotation form, a move the game did not play is hypothetical, and a
+# line is one move deep. The block that competed with the first of those -
+# "describe a move only in FACTS' words: it moved from x to y, took the piece on
+# z" - is what the model followed instead, and is how "the bishop grabbing the
+# b4 pawn" reached a review with no move number anywhere in it.
+set missing {}
+set contradicting {}
+foreach kind {move phase summary} {
+    set rules ""
+    switch -- $kind {
+        move    { set rules [::reviewcoach::moveRules] }
+        phase   { set rules [::reviewcoach::phaseRules] }
+        summary { set rules [::reviewcoach::summaryRules] }
+    }
+    foreach want [list \
+        "Name every move you mention by its annotation, with its number" \
+        "A move the game did not play is hypothetical" \
+        "Whether a move is hypothetical is a question about that move alone" \
+        "Go one move into a line" ] {
+        if {[string first $want $rules] < 0} { lappend missing "$kind: $want" }
+    }
+    # The permissive wordings, in the words they used. "never add that it was
+    # not played" forbade the one thing that lets a reader tell a line from the
+    # game, so it went with them.
+    foreach gone [list "it moved from x to y" "took the piece on z" \
+                       "never add that it was not played"] {
+        if {[string first $gone $rules] >= 0} { lappend contradicting "$kind: $gone" }
+    }
+}
+check "all three blocks carry the move rule, the hypothetical rule and the depth bound" \
+    [expr {![llength $missing]}] $missing
+check "and none still offers to describe the piece and the squares instead" \
+    [expr {![llength $contradicting]}] $contradicting
+check "the move block treats a better move as the punishment is treated" \
+    [expr {[string first "A better move is treated as the punishment is" \
+        [::reviewcoach::moveRules]] >= 0}] [::reviewcoach::moveRules]
+check "and says whether the game played the punishment" \
+    [expr {[string first "says whether the game played it" \
+        [::reviewcoach::moveRules]] >= 0}] [::reviewcoach::moveRules]
 # A model may put the three labels on one line; the values are still three, and
 # the parse must split on the labels rather than on newlines.
 set oneLine [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9. LEVEL: both played like club players. OPENING: French: Advance"]
@@ -1401,8 +1486,12 @@ set ex2 "Black taking on e4 and losing the queen for a rook is a summary"
 set sinstr [string map [list $doc ""] $sp]
 check "the summary prompt carries its worked examples" \
     [expr {[string first $ex1 $sp] >= 0 && [string first $ex2 $sp] >= 0}]
+# The naming rule's own examples are the annotation every block carries now, so
+# they come out with the worked sentences: what the check is about is a square
+# the instruction invented, not one it shows as the shape of a reference.
 check "and names no square outside them" \
-    [expr {![regexp -- {[a-h][1-8]} [string map [list $ex1 "" $ex2 ""] $sinstr]]}]
+    [expr {![regexp -- {[a-h][1-8]} \
+        [string map [list $ex1 "" $ex2 "" {9.b3} "" {9...a6} ""] $sinstr]]}]
 
 puts "\nwhat a review asks for"
 
@@ -1473,6 +1562,102 @@ foreach item $prompts {
     if {[string first "FACTS:" [dict get $item prompt]] <= 0} { incr nofacts }
 }
 checkEq "and every prompt carries its own facts" $nofacts 0
+
+# The phase boundary is named, with the signal that set it. FACTS used to say
+# only "moves in this phase: 1-4", which leaves a reader unable to tell where the
+# opening stopped - and leaves a model free to count moves and invent a boundary
+# of its own. Plies 9 and later carry a board with ten pieces beyond the pawns,
+# which is the count that ends the opening here.
+set opf [::reviewcoach::phaseFacts $judged middlegame]
+check "the middlegame section says where it began" \
+    [expr {[string first "the middlegame begins with" $opf] >= 0}] $opf
+check "and which signal crossed, with the number it crossed at" \
+    [expr {[string first "when the pieces beyond the pawns fell to 10" $opf] >= 0}] $opf
+# The boundary belongs to the phase that starts there: the opening's own section
+# says nothing about it, because the game's first move is not a boundary.
+# A phase whose moves are all quiet has no notable move to name, but its own
+# boundary line names one - so "none" must except it, or the phase's facts forbid
+# the sentence the rules demand of it.
+set quietMoves {}
+foreach qm $judged { lappend quietMoves [dict merge $qm [dict create classification excellent]] }
+set qpf [::reviewcoach::phaseFacts $quietMoves middlegame]
+check "a phase of quiet moves has nothing to name but its boundary" \
+    [expr {[string first "none besides the boundary move above" $qpf] >= 0}] $qpf
+check "and the boundary it may name is the one the rules ask for" \
+    [expr {[string first "the middlegame begins with" $qpf] >= 0}] $qpf
+check "an opening with nothing notable still says none, flatly" \
+    [string match "*moves you may name in this phase: none" \
+        [::reviewcoach::phaseFacts $quietMoves opening]]
+
+check "and the opening section names no boundary" \
+    [expr {[string first "phase ends after" [::reviewcoach::phaseFacts $judged opening]] < 0}]
+checkEq "the mixedness signal is named with its own measurement" \
+    [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
+    "the mixedness signal crossed 168"
+# Smyrnov's test is named, not described: its own rule counts a side with fewer
+# than two rooks as connected, and a captured minor leaves an empty home square
+# without having moved, so a sentence about the board would claim more than the
+# test establishes. The definition lives in docs/phase-definitions.md.
+checkEq "Smyrnov's test is named as the test it is" \
+    [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]] \
+    "the Smyrnov test was satisfied"
+# A boundary move with no name asks for nothing: the line is dropped rather than
+# emitted with a hole in it ("the middlegame begins with , when ..."), and the
+# facts then allow no move at all, which "none" already says.
+set namelessMoves {}
+set bndPly 0
+catch { set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply] }
+foreach nm $judged {
+    if {$bndPly ne "" && [dict get $nm ply] == $bndPly} {
+        lappend namelessMoves [dict merge $nm [dict create san "" fen_before "" played ""]]
+    } else {
+        lappend namelessMoves $nm
+    }
+}
+set npf [::reviewcoach::phaseFacts $namelessMoves middlegame]
+check "a boundary move with no name gets no line" \
+    [expr {[string first "the middlegame begins with ," $npf] < 0}] $npf
+check "and the phase then names no move at all" \
+    [expr {[string first "moves you may name in this phase: none" $npf] >= 0}] $npf
+
+check "and the facts do not claim both sides had a rook pair" \
+    [expr {[string first "rooks were connected" \
+        [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]]] < 0}]
+# The move the boundary names is an index entry, not a description: given the
+# SAN the pass stores, the annotation carries the number a reader looks for -
+# and the number is the FEN's own fullmove, which is what ::facts::annotated
+# has always used, not a count from the start of the game.
+# The move the phase facts name has to be the one the split points at, not an
+# arbitrary entry: take the ply from openingEnd and read that move.
+set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply]
+set bm ""
+foreach cand $judged {
+    if {[dict get $cand ply] == $bndPly} { set bm $cand ; break }
+}
+check "the boundary move is the one the split names" [expr {$bm ne ""}]
+check "and the facts name that move by its annotation" \
+    [expr {[string first "the middlegame begins with [::reviewcoach::annotationOf $bm], when" $opf] >= 0}] $opf
+
+# The endgame's edge is stated the same way, and the rules now ask for it too.
+# The split takes the first move after the opening's boundary whose board is
+# within the endgame total (26 points, kings excluded), so the fact names that
+# move and the total: both queens come off here (38 points to 20) and the
+# recapture is the move on which the count crosses; the rooks stay on the board.
+set endGame [walkedGame {r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 20} {
+    {white d1d8 blunder 30 900}
+    {black e8d8 best 900 900}
+    {white a1a2 best 900 900}
+    {black a8a7 best 900 900}
+    {white h1h2 best 900 900}
+    {black h8h7 best 900 900}
+    {white e1e2 best 900 900}
+    {black d8e8 best 900 900}
+}]
+set egf [::reviewcoach::phaseFacts $endGame endgame]
+check "the endgame section says which move began it" \
+    [expr {[string first "the endgame phase begins with" $egf] >= 0}] $egf
+check "and the material total that began it" \
+    [expr {[string first "when the material on the board fell to 20 points" $egf] >= 0}] $egf
 
 # Each question travels in two halves so the batch can send the shared one once:
 # `ask` is what is particular to this question, `rules` is what every question of
@@ -1604,9 +1789,59 @@ foreach item $punished {
     }
 }
 check "the punishment reaches the move prompt, and its continuation does not" \
-    [expr {[string first "the punishment: the knight moves from b8 to c6" $mprompt] >= 0 \
+    [expr {[string first "the knight moves from b8 to c6" $mprompt] >= 0 \
         && [string first "g1f3" $mprompt] < 0 \
         && [string first "d2d4" $mprompt] < 0}] $mprompt
+# The game answered 1.e4 with 1...e5; the engine's answer is 1...Nc6. The fact
+# says the game did not play it, which is what lets the note call it
+# hypothetical: a note that read "Black follows with the bishop to g5" was
+# describing an answer the game never gave, and no fact contradicted it.
+check "a punishment the game did not play says so" \
+    [expr {[string first "the punishment, which the game did not play:" $mprompt] >= 0 \
+        && [string first "where the game played" $mprompt] >= 0}] $mprompt
+set p1played [mv 2 black b8c6 good -300 -300]
+dict set p1played best_pv {b8c6 g1f3 d2d4}
+set asPlayed [::reviewcoach::buildPrompts [list $p0 $p1played] {}]
+set pprompt ""
+foreach item $asPlayed {
+    if {[dict get $item kind] eq "moment" && [dict get $item key] == 1} {
+        set pprompt [dict get $item prompt]
+    }
+}
+# The same punishment, and this time the game played it: it is a fact, and the
+# fact says it the plain way rather than hedging a move the scoresheet shows.
+check "a punishment the game played is stated as a fact" \
+    [expr {[string first "the punishment: the knight moves from b8 to c6" $pprompt] >= 0 \
+        && [string first "which the game did not play" $pprompt] < 0}] $pprompt
+
+# The engine's move and the game's are compared on the SAN as well as on the UCI
+# token, so a move written one way by each is still the game's. The stub here is
+# keyed on the UCI and answers the board's truth: an earlier version answered
+# "Nc6" for every move, which made a different move (the game's b8a6, Na6) look
+# like the engine's b8c6 and tested nothing. What this fixture can show is the
+# other half of the rule - two genuinely different moves stay different, so the
+# game is not credited with a punishment it never played.
+rename ::facts::sanOf ::facts::sanOfReal
+proc ::facts::sanOf {fen uci} {
+    switch -- $uci {
+        b8a6 { return "Na6" }
+        b8c6 { return "Nc6" }
+    }
+    return ""
+}
+set p1alias [mv 2 black b8a6 good -300 -300]
+dict set p1alias best_pv {b8c6 g1f3}
+set aliasPrompts [::reviewcoach::buildPrompts [list $p0 $p1alias] {}]
+set aprompt ""
+foreach item $aliasPrompts {
+    if {[dict get $item kind] eq "moment" && [dict get $item key] == 1} {
+        set aprompt [dict get $item prompt]
+    }
+}
+check "a punishment the game did not play stays hypothetical" \
+    [expr {[string first "which the game did not play" $aprompt] >= 0}] $aprompt
+rename ::facts::sanOf {}
+rename ::facts::sanOfReal ::facts::sanOf
 
 puts "\nthe facts a bad move's note is built from"
 
@@ -1685,6 +1920,26 @@ set originFacts [::reviewcoach::punishmentFacts $originTurn $originGame]
 check "a different rook the better move leaves on d4 is not the same cost" \
     [expr {[lsearch -exact $originFacts {the punishment attacks the rook on d4}] >= 0 \
         && [string first "left it there" [join $originFacts "\n"]] < 0}] $originFacts
+
+# An attack is only an attack if carrying it out wins material: a knight on c5
+# taken and answered by a rook winning the bishop is a poisoned piece, not a
+# hanging one. The punishment attacks c5 here, but the pawn on b4 takes the rook
+# back, so the fact is not claimed.
+set poisonedGame [walkedGame {r3k3/8/8/8/1P6/1N6/8/4K3 w - - 0 1} {
+    {white b3c5 blunder 20 -200}
+    {black a8c8 best -200 -200}
+}]
+set poisonedFacts [::reviewcoach::punishmentFacts [lindex $poisonedGame 0] $poisonedGame]
+check "an attack the defender can answer by winning material is not a fact" \
+    [expr {[lsearch -exact $poisonedFacts {the punishment attacks the knight on c5}] < 0}] $poisonedFacts
+# The same board without the defenders: the rook takes the knight for free.
+set hangingGame [walkedGame {r3k3/8/8/8/8/1N6/8/4K3 w - - 0 1} {
+    {white b3c5 blunder 20 -200}
+    {black a8c8 best -200 -200}
+}]
+set hangingFacts [::reviewcoach::punishmentFacts [lindex $hangingGame 0] $hangingGame]
+check "and an upright attack on an undefended piece is still a fact" \
+    [expr {[lsearch -exact $hangingFacts {the punishment attacks the knight on c5}] >= 0}] $hangingFacts
 
 # What the move cost, as facts. The block was missing the consequence - the note
 # described the move and left the verdict to say what it was for - and it gave

@@ -7,8 +7,8 @@ earlier version of this feature used and why it was wrong, and the rule the code
 now implements.
 
 **Where the code is.** `tcl/tools/review_report.tcl`: `::reviewreport::openingOver`
-(`:367`), `::reviewreport::endgameNow` (`:385`), `::reviewreport::phaseSplit`
-(`:428`) and `::reviewreport::phaseStats` (`:389`). `tcl/tools/accuracy.tcl` holds
+(`:387`), `::reviewreport::endgameNow` (`:423`), `::reviewreport::phaseSplit`
+(`:466`) and `::reviewreport::phaseStats` (`:427`). `tcl/tools/accuracy.tcl` holds
 the Lichess win-percentage and accuracy formulas and has no phase logic of its
 own; `tcl/tools/game_review.tcl` is the writer the phases feed. If this document
 and that code disagree, **the code is right** and this file is the bug.
@@ -120,33 +120,55 @@ defined the phases by move number, with these results:
 Read from `tcl/tools/review_report.tcl`. No move count appears anywhere.
 
 **The opening ends on the first position where any one of three signals fires**
-(`::reviewreport::openingOver`, `:367`):
+(`::reviewreport::openingOver`, `:387`, over `::reviewreport::openingBoundary`,
+`:396`). The shape of the test, with the three checks written out where the code
+has them:
 
 ```tcl
-proc ::reviewreport::openingOver {fen} {
-    return [expr {[majorsMinors $fen] <= 10 ||
-                  [smyrnovOver $fen] ||
-                  [mixedness $fen] > 150}]
+proc ::reviewreport::openingBoundary {fen} {
+    set pos [boardOf $fen]
+    if {$pos eq ""} { return "" }
+    set n 0
+    foreach p [dict get $pos board] {
+        if {$p ne "" && [string tolower $p] in {n b r q}} { incr n }
+    }
+    if {$n <= 10} { return [dict create signal pieces value $n] }
+    if {[smyrnovOver $fen]} { return [dict create signal smyrnov value 1] }
+    set m [mixedness $fen]
+    if {$m > 150} { return [dict create signal mixedness value $m] }
+    return ""
 }
 ```
 
-- **Smyrnov's test** (`:285`): both sides have every minor piece off its home
+The first signal that fires is returned with the measurement that crossed it.
+
+`openingBoundary` answers *which* signal fired and the number that crossed;
+`openingOver` is the same question as a boolean, so the two cannot disagree.
+`::reviewreport::phaseSplit` carries the answer with the split (`openingEnd`), and
+the coach's FACTS prints it as one line — "the middlegame begins with 10...b5,
+when the mixedness signal crossed 150" — so the model can name the boundary it
+was given instead of counting moves. `midFrom` is that ply, which is why the
+phase begins *with* the move rather than after it. The endgame boundary is carried the same way
+(`endgameStart`, with the material total), and printed as "the endgame phase
+begins with 31.Nf3, when the material on the board fell to 26 points".
+
+- **Smyrnov's test** (`:303`): both sides have every minor piece off its home
   square and their rooks connected. A captured minor cannot be on its square, so
   an empty home square satisfies it. Fewer than two rooks makes the connection
   question moot and counts as connected — demanding a pair that no longer exists
   would leave such a game in the opening for ever.
-- **Mixedness > 150** (`:346`): ported verbatim from the plugin's
+- **Mixedness > 150** (`:364`): ported verbatim from the plugin's
   `::crclass::_mixedScore`/`mixedness`, which is itself Lichess's 2×2-window
   score over files a–g and ranks 1–7. This closes a sharp, tangled opening early,
   so a hypermodern line is not held to Smyrnov's strictness.
-- **`majorsMinors <= 10`** (`:214`): four of the initial fourteen
+- **`majorsMinors <= 10`** (`:232`): four of the initial fourteen
   knights/bishops/rooks/queens are gone. The count is both sides together, never
   per side, so `<= 10` is the safety net under a fast-trading game. It fires
   early, which is why it is not the primary signal.
 
 **The endgame begins when the material on the board is gone** —
-`pointsOnBoard <= 26` and nothing else (`::reviewreport::endgameNow`, `:385`),
-with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:36`):
+`pointsOnBoard <= 26` and nothing else (`::reviewreport::endgameNow`, `:423`),
+with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:36`, the `array set`):
 
 - Speelman's 13 points a side is 26 on the board; Flear's "at most one piece
   besides kings and pawns" and Minev's board count land on the same figure.
@@ -157,11 +179,11 @@ with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:36`):
   rejected for the reason above.
 
 **The middlegame is whatever is between the two** (`::reviewreport::phaseSplit`,
-`:428`). The endgame is only searched for **after** the opening has ended, as in
+`:466`). The endgame is only searched for **after** the opening has ended, as in
 Lichess. A game that ends before the opening has ended has no middlegame bucket
 at all, and the report says nothing about a middlegame rather than inventing one.
 
-**A phase needs four judged moves to have a figure** (`phaseStats`, `:396`):
+**A phase needs four judged moves to have a figure** (`phaseStats`, `:427`):
 fewer than four, or a phase that is entirely book or entirely unjudged, reports
 no figure rather than 0.0. Reporting 0.0 printed a 0% phase and made it the
 coach's "weakest phase"; no figures is the honest answer.

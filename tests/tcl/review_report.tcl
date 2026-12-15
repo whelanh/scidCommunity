@@ -236,6 +236,54 @@ checkEq "in order of play" [list [dict get [lindex $keys 0] ply] [dict get [lind
 checkEq "the move number of a Black ply" [::reviewreport::moveNumber 20] {10...}
 checkEq "and of a White ply" [::reviewreport::moveNumber 9] {5.}
 
+# Material travels with a moment but does not rank one: the swing does. Two
+# candidates from the same won position: 900 -> 600 costs 6.4 points (an
+# inaccuracy) and 900 -> 400 costs 15.1 (a mistake), so the bigger swing is
+# kept, and the figure the material walk measured rides along with it.
+proc mvMoney {ply side cls before after loss san money} {
+    return [dict create ply $ply side $side classification $cls \
+        eval_before_white $before eval_after_white $after cp_loss $loss san $san \
+        material_handed $money]
+}
+set moneyMoves [list \
+    [mvMoney 2  white inaccuracy 900 600 300 e4e5 500] \
+    [mvMoney 20 white mistake 900 400 500 e4d5 500]]
+set moneyKeys [::reviewreport::keyMoments $moneyMoves 5]
+checkEq "both labelled moves are candidates, whatever they handed over" \
+    [llength $moneyKeys] 2
+set moneyOne [::reviewreport::keyMoments $moneyMoves 1]
+checkEq "and the bigger swing is the one kept" \
+    [dict get [lindex $moneyOne 0] ply] 20
+checkEq "with the material figure travelling beside it" \
+    [dict get [lindex [::reviewreport::keyMoments $moneyMoves 5] 1] material_handed] 500
+checkEq "a move with no material figure at all is ranked the same way" \
+    [dict get [lindex $keys 0] material_handed] ""
+
+# The ranking reads the one measure: a proved win that fell to +8.00 (4.99
+# points on the curve with the raw score; the verdict pass would hand it the
+# capped 4.93) must not outrank a level blunder.
+set collapseMoves [list \
+    [mv 10 white inaccuracy 9165 800 1000 Qh5] \
+    [mv 20 black blunder 0 -300 400 Nf6]]
+# keyMoments returns the chosen moments in game order, so the ranking is read
+# through `max 1`: which one is kept when only one can be.
+set collapseKeys [::reviewreport::keyMoments $collapseMoves 1]
+checkEq "a proved win fallen to +8.00 does not outrank a level blunder" \
+    [dict get [lindex $collapseKeys 0] ply] 20
+# Both are candidates - each label says the move deviated - but the one that
+# moved the game by 25 points is kept ahead of the one that moved it by 5.
+checkEq "both deviating moves are candidates" \
+    [llength [::reviewreport::keyMoments $collapseMoves 2]] 2
+# The same swing with different centipawn figures ranks the same: the term that
+# used to separate them is gone, because it was the same severity twice.
+set twinMoves [list \
+    [mv 10 white mistake 0 -200 200 a3] \
+    [mv 20 white mistake 0 -200 900 a6]]
+set twinScores {}
+foreach k [::reviewreport::keyMoments $twinMoves 5] { lappend twinScores [dict get $k score] }
+checkEq "two moments of the same size score the same" \
+    [expr {[lindex $twinScores 0] == [lindex $twinScores 1]}] 1
+
 puts "\nphases"
 
 # The opening boundary is three signals, whichever fires first: Smyrnov's test
@@ -419,6 +467,24 @@ check "so it does not close the opening" \
 check "ten majors-and-minors is over" [::reviewreport::openingOver $tenFen]
 checkEq "and eleven is the count" [::reviewreport::majorsMinors $elevenFen] 11
 check "eleven is not" [expr {![::reviewreport::openingOver $elevenFen]}]
+
+# Which signal ended the opening, and the number that crossed: the coach's FACTS
+# names it, so a reader can check the boundary against the board instead of
+# taking a move number on trust. The order is the one the test has always
+# applied, and "" is "still an opening".
+checkEq "a position still in the opening names no signal" \
+    [::reviewreport::openingBoundary $openingFen] ""
+checkEq "the material signal carries the count it fell to" \
+    [::reviewreport::openingBoundary $tenFen] {signal pieces value 10}
+checkEq "Smyrnov's test is its own signal" \
+    [dict get [::reviewreport::openingBoundary $smyrnovFen] signal] smyrnov
+checkEq "and mixedness carries the score that crossed 150" \
+    [dict get [::reviewreport::openingBoundary $sharpFen] signal] mixedness
+check "its value is above the threshold, not the threshold itself" \
+    [expr {[dict get [::reviewreport::openingBoundary $sharpFen] value] > 150}] \
+    [::reviewreport::openingBoundary $sharpFen]
+checkEq "at exactly 150 there is no boundary" \
+    [::reviewreport::openingBoundary $mixed150Fen] ""
 
 # The boundary the report writes: the first ply whose position is over, less
 # one. `openingTo` is the ply the opening phase ends on.

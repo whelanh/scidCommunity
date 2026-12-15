@@ -220,8 +220,8 @@ proc ::reviewui::verifierValue {label} {
 # line: "Threads 8, Hash 256 MB". Empty when the engine advertises neither,
 # which is an engines.dat written before ::enginelimits existed.
 proc ::reviewui::presetLimits {enginecfg} {
-    # ::review::effective, not the preset: the pass runs on a second engine and is
-    # bounded (::review::MAX_PASS_THREADS/HASH), so the dialog should not promise
+    # ::review::effective, not the preset: the pass runs on a second engine, on one
+    # thread and under ::review::MAX_PASS_HASH, so the dialog should not promise
     # the preset's full reservation. "From engine preset" stays true - these are
     # its numbers, reduced to what a pass may take.
     #
