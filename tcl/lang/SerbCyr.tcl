@@ -1365,6 +1365,8 @@ translate J EngineProtocol {Комуникациони протокол}
 translate J EngineNotation {Запис потеза}
 translate J EngineFlipEvaluation {Окрените перспективу евалуације}
 translate J EngineShowLog {Прикажи дневник комуникације}
+translate J EboardGuideReplay {Е-боард: вођена реприза}
+translate J EboardGuideReplayTip {Када направите потез, табла светли, пређите на следећи потез игре}
 translate J EngineNetworkd {Прихватите удаљене везе}
 translate J EngineSelect {Изаберите тренутни мотор}
 translate J EngineAddLocal {Додајте локални мотор}

@@ -1335,6 +1335,8 @@ translate I EngineProtocol {Protocollo di comunicazione}
 translate I EngineNotation {Notazione delle mosse}
 translate I EngineFlipEvaluation {Cambia la prospettiva di valutazione}
 translate I EngineShowLog {Mostra registro di comunicazione}
+translate I EboardGuideReplay {Scheda elettronica: riproduzione guidata}
+translate I EboardGuideReplayTip {Una volta eseguita la mossa, il tabellone si illumina e passa alla mossa successiva del gioco}
 translate I EngineNetworkd {Accetta connessioni remote}
 translate I EngineSelect {Seleziona il motore corrente}
 translate I EngineAddLocal {Aggiunge un motore locale}

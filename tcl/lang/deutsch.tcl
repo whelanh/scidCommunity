@@ -1364,6 +1364,8 @@ translate D EngineProtocol {Kommunikationsprotokoll}
 translate D EngineNotation {Notation der Züge}
 translate D EngineFlipEvaluation {Bewertungsperspektive umdrehen}
 translate D EngineShowLog {Kommunikationsprotokoll anzeigen}
+translate D EboardGuideReplay {E-Board: geführte Wiedergabe}
+translate D EboardGuideReplayTip {Sobald Sie den Zug ausgeführt haben, leuchtet das Spielbrett auf und Sie können mit dem nächsten Zug des Spiels fortfahren}
 translate D EngineNetworkd {Akzeptieren Sie Remoteverbindungen}
 translate D EngineSelect {Wählen Sie die aktuelle Engine aus}
 translate D EngineAddLocal {Fügen Sie eine lokale Engine hinzu}

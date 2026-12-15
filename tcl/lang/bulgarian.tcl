@@ -1365,6 +1365,8 @@ translate g EngineProtocol {Комуникационен протокол}
 translate g EngineNotation {Нотиране на ходовете}
 translate g EngineFlipEvaluation {Обърнете перспективата за оценка}
 translate g EngineShowLog {Показване на регистъра на комуникацията}
+translate g EboardGuideReplay {Електронна дъска: насочвано повторение}
+translate g EboardGuideReplayTip {След като направите хода, дъската светва, преминете към следващия ход на играта}
 translate g EngineNetworkd {Приемайте отдалечени връзки}
 translate g EngineSelect {Изберете текущия двигател}
 translate g EngineAddLocal {Добавете локален двигател}

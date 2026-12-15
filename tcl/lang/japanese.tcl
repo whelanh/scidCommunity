@@ -1365,6 +1365,8 @@ translate A EngineProtocol {通信プロトコル}
 translate A EngineNotation {動きの表記}
 translate A EngineFlipEvaluation {評価の視点を反転する}
 translate A EngineShowLog {通信ログを表示する}
+translate A EboardGuideReplay {Eボード: ガイド付きリプレイ}
+translate A EboardGuideReplayTip {ボードが点灯したら、次のゲームに進みます。}
 translate A EngineNetworkd {リモート接続を受け入れる}
 translate A EngineSelect {現在のエンジンを選択してください}
 translate A EngineAddLocal {ローカルエンジンを追加する}

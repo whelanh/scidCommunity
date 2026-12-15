@@ -1335,6 +1335,8 @@ translate W EngineProtocol {Kommunikationsprotokoll}
 translate W EngineNotation {Notering av rörelserna}
 translate W EngineFlipEvaluation {Flip utvärdering perspektiv}
 translate W EngineShowLog {Visa kommunikationslogg}
+translate W EboardGuideReplay {E-board: guidad repris}
+translate W EboardGuideReplayTip {När du har gjort draget tänds brädet, gå vidare till spelets nästa drag}
 translate W EngineNetworkd {Acceptera fjärranslutningar}
 translate W EngineSelect {Välj den aktuella motorn}
 translate W EngineAddLocal {Lägg till en lokal motor}

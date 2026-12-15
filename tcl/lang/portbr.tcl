@@ -1337,6 +1337,8 @@ translate B EngineProtocol {Protocolo de comunicação}
 translate B EngineNotation {Notação dos movimentos}
 translate B EngineFlipEvaluation {Perspectiva de avaliação invertida}
 translate B EngineShowLog {Mostrar registro de comunicação}
+translate B EboardGuideReplay {E-board: repetição guiada}
+translate B EboardGuideReplayTip {Depois de fazer o movimento, as luzes do tabuleiro passam para o próximo movimento do jogo}
 translate B EngineNetworkd {Aceitar conexões remotas}
 translate B EngineSelect {Selecione o motor atual}
 translate B EngineAddLocal {Adicione um motor local}

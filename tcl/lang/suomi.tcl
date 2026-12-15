@@ -1363,6 +1363,8 @@ translate U EngineProtocol {Viestintäprotokolla}
 translate U EngineNotation {Merkintä liikkeistä}
 translate U EngineFlipEvaluation {Käännä arvioinnin näkökulma}
 translate U EngineShowLog {Näytä viestintäloki}
+translate U EboardGuideReplay {E-board: ohjattu toisto}
+translate U EboardGuideReplayTip {Kun olet tehnyt liikkeen, laudalla syttyvät valot, siirry pelin seuraavaan siirtoon}
 translate U EngineNetworkd {Hyväksy etäyhteydet}
 translate U EngineSelect {Valitse nykyinen moottori}
 translate U EngineAddLocal {Lisää paikallinen moottori}

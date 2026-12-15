@@ -1333,6 +1333,8 @@ translate F EngineProtocol {Protocole de communication}
 translate F EngineNotation {Notation des coups}
 translate F EngineFlipEvaluation {Perspective d'évaluation inversée}
 translate F EngineShowLog {Afficher le journal des communications}
+translate F EboardGuideReplay {E-board : rediffusion guidée}
+translate F EboardGuideReplayTip {Une fois que vous avez effectué le mouvement, le plateau s'allume, passez au prochain mouvement du jeu.}
 translate F EngineNetworkd {Accepter les connexions à distance}
 translate F EngineSelect {Sélectionnez le moteur actuel}
 translate F EngineAddLocal {Ajouter un moteur local}

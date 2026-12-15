@@ -1331,6 +1331,8 @@ translate R EngineProtocol {Протокол связи}
 translate R EngineNotation {Обозначения ходов}
 translate R EngineFlipEvaluation {Перевернуть оценку роста}
 translate R EngineShowLog {Показать журнал связи}
+translate R EboardGuideReplay {Электронная доска: управляемый повтор}
+translate R EboardGuideReplayTip {Как только вы сделаете ход, загорится доска и перейдите к следующему ходу игры.}
 translate R EngineNetworkd {Принимать удаленные подключения}
 translate R EngineSelect {Выберите настоящий движок}
 translate R EngineAddLocal {Добавить локальный движок}

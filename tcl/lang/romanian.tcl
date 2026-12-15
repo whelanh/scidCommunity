@@ -1365,6 +1365,8 @@ translate L EngineProtocol {Protocol de comunicare}
 translate L EngineNotation {Notarea mișcărilor}
 translate L EngineFlipEvaluation {Flip perspectiva de evaluare}
 translate L EngineShowLog {Afișează jurnalul de comunicare}
+translate L EboardGuideReplay {E-board: reluare ghidată}
+translate L EboardGuideReplayTip {Odată ce ați făcut mișcarea, luminile de bord, treceți la următoarea mișcare a jocului}
 translate L EngineNetworkd {Acceptați conexiuni la distanță}
 translate L EngineSelect {Selectați motorul curent}
 translate L EngineAddLocal {Adăugați un motor local}

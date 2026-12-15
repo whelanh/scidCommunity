@@ -1350,6 +1350,8 @@ translate K EngineProtocol {Protocol de comunicació}
 translate K EngineNotation {Anotació de les jugades}
 translate K EngineFlipEvaluation {Inverteix perspectiva d'avaluació}
 translate K EngineShowLog {Mostra històric de comunicacions}
+translate K EboardGuideReplay {E-board: reproducció guiada}
+translate K EboardGuideReplayTip {Un cop hagis fet el moviment, el tauler s'il·lumina, passa al següent moviment del joc}
 translate K EngineNetworkd {Accepta connexions remotes}
 translate K EngineSelect {Selecciona el motor actual}
 translate K EngineAddLocal {Afegeix motor local}

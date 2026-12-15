@@ -1302,6 +1302,8 @@ translate M EngineProtocol {Communication protocol}
 translate M EngineNotation {Notation of the moves}
 translate M EngineFlipEvaluation {Flip evaluation perspective}
 translate M EngineShowLog {Show communication log}
+translate M EboardGuideReplay {电子板：引导重播}
+translate M EboardGuideReplayTip {一旦你完成了棋盘上的动作，就可以继续游戏的下一步}
 translate M EngineNetworkd {Accept remote connections}
 translate M EngineSelect {Select the current engine}
 translate M EngineAddLocal {Add a local engine}

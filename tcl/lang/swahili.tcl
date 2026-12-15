@@ -1324,6 +1324,8 @@ translate Z EngineProtocol {Itifaki ya mawasiliano}
 translate Z EngineNotation {Nukuu ya hatua}
 translate Z EngineFlipEvaluation {Geuza mtazamo wa tathmini}
 translate Z EngineShowLog {Onyesha logi ya mawasiliano}
+translate Z EboardGuideReplay {E-board: mchezo wa marudiano unaoongozwa}
+translate Z EboardGuideReplayTip {Mara tu unaposogeza taa za ubao, nenda kwenye hatua inayofuata ya mchezo}
 translate Z EngineNetworkd {Kubali miunganisho ya mbali}
 translate Z EngineSelect {Chagua injini ya sasa}
 translate Z EngineAddLocal {Ongeza injini ya ndani}

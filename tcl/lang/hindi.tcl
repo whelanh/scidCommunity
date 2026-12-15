@@ -1324,6 +1324,8 @@ translate h EngineProtocol {संचार प्रोटोकॉल}
 translate h EngineNotation {चालों का अंकन}
 translate h EngineFlipEvaluation {मूल्यांकन परिप्रेक्ष्य पलटें}
 translate h EngineShowLog {संचार लॉग दिखाएँ}
+translate h EboardGuideReplay {ई-बोर्ड: गाइडेड रीप्ले}
+translate h EboardGuideReplayTip {एक बार जब आप चाल चल लें तो बोर्ड की रोशनी शुरू हो जाए, खेल की अगली चाल पर आगे बढ़ें}
 translate h EngineNetworkd {दूरस्थ कनेक्शन स्वीकार करें}
 translate h EngineSelect {वर्तमान इंजन का चयन करें}
 translate h EngineAddLocal {एक स्थानीय इंजन जोड़ें}

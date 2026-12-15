@@ -1325,6 +1325,8 @@ translate V EngineProtocol {פרוטוקול תקשורת}
 translate V EngineNotation {סימון המהלכים}
 translate V EngineFlipEvaluation {פרספקטיבה של הערכת היפוך}
 translate V EngineShowLog {הצג יומן תקשורת}
+translate V EboardGuideReplay {לוח אלקטרוני: שידור חוזר מודרך}
+translate V EboardGuideReplayTip {לאחר שביצעתם את המהלך האורות של הלוח, המשיכו למהלך הבא של המשחק}
 translate V EngineNetworkd {קבל חיבורים מרחוק}
 translate V EngineSelect {בחר את המנוע הנוכחי}
 translate V EngineAddLocal {הוסף מנוע מקומי}

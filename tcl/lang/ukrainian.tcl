@@ -1325,6 +1325,8 @@ translate Q EngineProtocol {Протокол зв'язку}
 translate Q EngineNotation {Нотація ходів}
 translate Q EngineFlipEvaluation {Перевернути перспективу оцінки}
 translate Q EngineShowLog {Показати журнал спілкування}
+translate Q EboardGuideReplay {Електронна дошка: керований повтор}
+translate Q EboardGuideReplayTip {Коли ви зробите хід, дошка засвітиться, перейдіть до наступного ходу гри}
 translate Q EngineNetworkd {Прийняти віддалені підключення}
 translate Q EngineSelect {Виберіть поточний двигун}
 translate Q EngineAddLocal {Додайте локальний двигун}

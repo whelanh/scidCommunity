@@ -1328,6 +1328,8 @@ translate T EngineProtocol {İletişim protokolü}
 translate T EngineNotation {Hareketlerin notasyonu}
 translate T EngineFlipEvaluation {Değerlendirme perspektifini çevir}
 translate T EngineShowLog {İletişim günlüğünü göster}
+translate T EboardGuideReplay {E-board: rehberli tekrar}
+translate T EboardGuideReplayTip {Hamleyi yaptıktan sonra tahta yanar, oyunun bir sonraki hamlesine geçin}
 translate T EngineNetworkd {Uzak bağlantıları kabul et}
 translate T EngineSelect {Mevcut motoru seçin}
 translate T EngineAddLocal {Yerel bir motor ekleyin}

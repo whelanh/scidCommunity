@@ -1329,6 +1329,8 @@ translate C EngineProtocol {Komunikan protokol}
 translate C EngineNotation {Zpis tah}
 translate C EngineFlipEvaluation {Flip hodnocen perspektivy}
 translate C EngineShowLog {Zobrazit protokol komunikace}
+translate C EboardGuideReplay {E-board: řízené přehrávání}
+translate C EboardGuideReplayTip {Jakmile provedete tah, deska se rozsvítí, přejděte k dalšímu tahu hry}
 translate C EngineNetworkd {Pijmte vzdlen pipojen}
 translate C EngineSelect {Vyberte aktuln motor}
 translate C EngineAddLocal {Pidejte mstn motor}

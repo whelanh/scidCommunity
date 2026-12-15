@@ -208,8 +208,8 @@ translate P EpdStripOpcodes {Usuń kody operacyjne...}
 translate P EpdAnnotateTime {Sekund na pozycję}
 translate P EpdCountBestMoves {Zlicz najlepsze posunięcia}
 translate P EpdSaveLog {Zapisz wyniki do pliku}
-# Analiza EPD bez interfejsu graficznego: tekst statusu i przyczyny zgłaszane przez sesję.
-# Ciągi EpdEngine* to fragmenty wyświetlane po znajdującym się nad nimi "%s".
+# EPD headless analysis: status text and the reasons the session reports.
+# The EpdEngine* strings are fragments shown after the "%s" above them.
 translate P EpdAnalysisTitle {Analiza EPD}
 translate P EpdAnalysisRunning {Inna analiza EPD jest już uruchomiona.}
 translate P EpdAnalysisMinTime {Czas analizy musi wynosić co najmniej 1 sekundę.}
@@ -392,7 +392,7 @@ translate P OptionsThemeOmarchy {Użyj motywu Omarchy}
 menuText P OptionsSave "Zapisz opcje" 0 "Zapisz wszystkie ustawienia do pliku $::optionsFile"
 menuText P OptionsAutoSave "Zapisz opcje przy zamykaniu" 0 \
   {Automatycznie zapisuj wszystkie opcje przy zamykaniu Scid}
-  
+
 # Help menu:
 menuText P Help "Pomoc" 0
 menuText P HelpContents "Spis treści" 0 {Pokaż stronę ze spisem treści pomocy}
@@ -418,7 +418,7 @@ translate P UpdateDownloadFailed "Nie udało się pobrać aktualizacji. Spróbuj
 
 # Toolbar tooltips:
  menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
- 
+
 # Game info box popup menu:
  menuText P GInfoHideNext "Ukryj następne posunięcie" 0
 menuText P GInfoMaterial "Pokaż wartości materialne" 0
@@ -1364,6 +1364,8 @@ translate P EngineProtocol {Protokół komunikacji}
 translate P EngineNotation {Zapis posunięć}
 translate P EngineFlipEvaluation {Odwróć perspektywę oceny}
 translate P EngineShowLog {Pokaż dziennik komunikacji}
+translate P EboardGuideReplay {Tablica elektroniczna: powtórka z przewodnikiem}
+translate P EboardGuideReplayTip {Po wykonaniu ruchu, zaświeci się plansza, przejdź do następnego ruchu w grze}
 translate P EngineNetworkd {Zezwalaj na połączenia zdalne}
 translate P EngineSelect {Wybierz bieżący silnik}
 translate P EngineAddLocal {Dodaj silnik lokalny}
@@ -2726,9 +2728,7 @@ translate P StackCQL {CQL}
 translate P StackTags {Tagi}
 translate P MergedRemoveFromFilter {Usuń z filtra}
 }
-# end of polish.tcl
-
-
+# end of english.tcl
 
 
 ############################################################

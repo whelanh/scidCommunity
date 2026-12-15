@@ -1324,6 +1324,8 @@ translate b EngineProtocol {যোগাযোগ প্রোটোকল}
 translate b EngineNotation {পদক্ষেপের স্বরলিপি}
 translate b EngineFlipEvaluation {ফ্লিপ মূল্যায়ন দৃষ্টিকোণ}
 translate b EngineShowLog {যোগাযোগ লগ দেখান}
+translate b EboardGuideReplay {ই-বোর্ড: নির্দেশিত রিপ্লে}
+translate b EboardGuideReplayTip {একবার আপনি বোর্ড লাইটগুলি সরানোর পরে, গেমের পরবর্তী পদক্ষেপে যান}
 translate b EngineNetworkd {দূরবর্তী সংযোগ গ্রহণ করুন}
 translate b EngineSelect {বর্তমান ইঞ্জিন নির্বাচন করুন}
 translate b EngineAddLocal {একটি স্থানীয় ইঞ্জিন যোগ করুন}

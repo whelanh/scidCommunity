@@ -1381,6 +1381,8 @@ translate S EngineProtocol {Protocolo de comunicación}
 translate S EngineNotation {Notación de los movimientos.}
 translate S EngineFlipEvaluation {Voltear la perspectiva de evaluación}
 translate S EngineShowLog {Mostrar registro de comunicación}
+translate S EboardGuideReplay {Tablero electrónico: repetición guiada}
+translate S EboardGuideReplayTip {Una vez que hayas realizado el movimiento, el tablero se ilumina, continúa con el siguiente movimiento del juego.}
 translate S EngineNetworkd {Aceptar conexiones remotas}
 translate S EngineSelect {Seleccione el motor actual}
 translate S EngineAddLocal {Agregar un motor local}

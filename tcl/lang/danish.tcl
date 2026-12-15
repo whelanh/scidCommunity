@@ -1255,6 +1255,8 @@ translate d EngineProtocol {Kommunikationsprotokol}
 translate d EngineNotation {Træknotation}
 translate d EngineFlipEvaluation {Vend vurderingens fortegn}
 translate d EngineShowLog {Vis kommunikationslog}
+translate d EboardGuideReplay {E-board: guidet replay}
+translate d EboardGuideReplayTip {Når du har foretaget træk, lyser brættet, gå videre til spillets næste træk}
 translate d EngineNetworkd {Tillad fjernforbindelser}
 translate d EngineSelect {Vælg den aktuelle motor}
 translate d EngineAddLocal {Tilføj en lokal motor}

@@ -1334,6 +1334,8 @@ translate O EngineProtocol {Kommunikasjonsprotokoll}
 translate O EngineNotation {Notasjon av trekkene}
 translate O EngineFlipEvaluation {Flip evalueringsperspektiv}
 translate O EngineShowLog {Vis kommunikasjonslogg}
+translate O EboardGuideReplay {E-board: guidet reprise}
+translate O EboardGuideReplayTip {Når du har gjort trekket, lyser brettet, gå videre til spillets neste trekk}
 translate O EngineNetworkd {Godta eksterne tilkoblinger}
 translate O EngineSelect {Velg gjeldende motor}
 translate O EngineAddLocal {Legg til en lokal motor}

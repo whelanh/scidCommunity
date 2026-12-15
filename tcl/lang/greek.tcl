@@ -1356,6 +1356,8 @@ translate G EngineProtocol {Πρωτόκολλο επικοινωνίας}
 translate G EngineNotation {Σημείωση των κινήσεων}
 translate G EngineFlipEvaluation {Αναποδογυρίστε την προοπτική αξιολόγησης}
 translate G EngineShowLog {Εμφάνιση αρχείου καταγραφής επικοινωνίας}
+translate G EboardGuideReplay {E-board: καθοδηγούμενη επανάληψη}
+translate G EboardGuideReplayTip {Μόλις κάνετε την κίνηση τα φώτα του πίνακα, προχωρήστε στην επόμενη κίνηση του παιχνιδιού}
 translate G EngineNetworkd {Αποδεχτείτε τις απομακρυσμένες συνδέσεις}
 translate G EngineSelect {Επιλέξτε τον τρέχοντα κινητήρα}
 translate G EngineAddLocal {Προσθέστε έναν τοπικό κινητήρα}
