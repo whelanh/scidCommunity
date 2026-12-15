@@ -237,10 +237,10 @@ checkEq "the move number of a Black ply" [::reviewreport::moveNumber 20] {10...}
 checkEq "and of a White ply" [::reviewreport::moveNumber 9] {5.}
 
 # Material travels with a moment but does not rank one: the swing does. A rook
-# given away in a position whose result could not feel it (0.6 points) is a
-# candidate - the ladder called it an inaccuracy - but it ranks last; the move
-# that cost 5.7 points is kept, and the figure the label gate measured rides
-# along with it.
+# given away in a position whose result could not feel it (0.68 points, 900 ->
+# 850) is a candidate - the ladder called it an inaccuracy - but it ranks last;
+# the move that cost 15 points (900 -> 400) is kept, and the figure the material
+# walk measured rides along with it.
 proc mvMoney {ply side cls before after loss san money} {
     return [dict create ply $ply side $side classification $cls \
         eval_before_white $before eval_after_white $after cp_loss $loss san $san \
@@ -258,10 +258,11 @@ checkEq "and the bigger swing is the one kept" \
 checkEq "with the material figure travelling beside it" \
     [dict get [lindex [::reviewreport::keyMoments $moneyMoves 5] 1] material_handed] 500
 checkEq "a move with no material figure at all is ranked the same way" \
-    [dict get [lindex $keys 0] material_handed] 0
+    [dict get [lindex $keys 0] material_handed] ""
 
-# The ranking reads the one measure: a proved win that fell to +8.00 (1000 cp of
-# loss by the clamp, 7 points on the curve) must not outrank a level blunder.
+# The ranking reads the one measure: a proved win that fell to +8.00 (4.93
+# points on the curve once the ceiling is applied) must not outrank a level
+# blunder.
 set collapseMoves [list \
     [mv 10 white inaccuracy 9165 800 1000 Qh5] \
     [mv 20 black blunder 0 -300 400 Nf6]]

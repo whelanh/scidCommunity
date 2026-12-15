@@ -157,8 +157,10 @@ proc ::reviewreport::estimateElo {accuracy acpl} {
 # rank: it is a fact about the board, and a move that gave away a rook in a game
 # whose result could not change did not shape that result.
 #
-# A move is a candidate when the ladder called it something other than good: an
-# error, a missed win, or a find. Its size then decides the order.
+# A move is a candidate when the ladder called it something other than best,
+# excellent or good: an error, a missed win or a find (inaccuracy, mistake,
+# blunder, miss, brilliant, great). Its size then decides the order. `book` and
+# `forced` are not in the set: the ladder had nothing to weigh there.
 
 proc ::reviewreport::keyMoments {moves {max 5}} {
     variable KEY_MOMENT_LABELS
@@ -175,10 +177,10 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         set wpA [winPct $ea]
         set delta [expr {abs($wpB - $wpA)}]
         set loss [dict get $m cp_loss]
-        set handed 0
-        catch {
-            if {[dict get $m material_handed] ne ""} { set handed [dict get $m material_handed] }
-        }
+        # "" stays "": the line could not show the exchanges settle, which is
+        # not the same as nothing given away.
+        set handed ""
+        catch { set handed [dict get $m material_handed] }
         set san ""
         catch { set san [dict get $m san] }
         set score $delta
@@ -608,12 +610,12 @@ proc ::reviewreport::collect {p results} {
                 catch { set best_san [lindex [sc_pos coordToSAN $fen_before [list $best_uci]] 0] }
             }
         }
-        # What the move handed over in material, once the exchanges settle: the
-        # same walk the label gate reads (::movelabels::materialHanded) on the
-        # line the search of the reached position found, so a key moment is
-        # ranked by the figure its label was decided on rather than by a second,
-        # drifting measurement. "" means the line could not show the settlement,
-        # which is not the same as nothing given away.
+        # What the move handed over in material, once the exchanges settle:
+        # ::movelabels::materialHanded on the line the search of the reached
+        # position found. The label ladder does not read this figure; it travels
+        # with a moment as a fact beside the swing that ranked it. "" means the
+        # line could not show the settlement, which is not the same as nothing
+        # given away.
         set handed ""
         if {$side ne "" && $fen_before ne "" && $fen_after ne ""} {
             set lineAfter {}

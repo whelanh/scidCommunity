@@ -26,19 +26,20 @@ number displayed beside it cannot disagree about the same move.
 | Label | Win-percentage drop | At level, roughly |
 | --- | --- | --- |
 | best | the move the engine chose — short-circuits the ladder | |
-| excellent | < 2 | under a quarter pawn |
-| good | < 5 | half a pawn |
-| inaccuracy | < 10 | one pawn |
-| mistake | < 20 | two pawns |
-| blunder | 20 or more | three pawns and up |
+| excellent | < 2 | under a fifth of a pawn |
+| good | < 5 | about half a pawn |
+| inaccuracy | < 10 | about one pawn (1.1) |
+| mistake | < 20 | up to about two and a quarter pawns |
+| blunder | 20 or more | about two and a quarter pawns and up |
 
 One question is asked, and it is the one a reader cares about: how much of the
 chance of winning the game did the move give up. Everything else follows from
 it, including what the ladder deliberately does not flag — **a loss the curve
 cannot see did not change the game**. In a decided position a piece can be given
-away for a point or two of win percentage and the move reads `excellent`: the
-move did cost something, but it did not cost the game, and the review does not
-rub it in. The board fact is still recorded and the report still names it (see
+away for a hundredth of a win-percentage point and the move reads `excellent`
+(a rook given back at +25.00 costs 0.05); at +9.00 the same rook costs 8.15 and
+reads `inaccuracy`. The move did cost something either way, but it did not cost
+the game, and the review does not rub it in. The board fact is still recorded and the report still names it (see
 *Material, as a fact*), but it does not change the word.
 
 Neither the pair nor the drop is ever negative, so a move that improves the
@@ -69,8 +70,8 @@ actually learns from:
 | great | the best move beats the second-best by 200cp or more, still keeps the game (`cp_after >= -200`) and gives up no more than 20cp of its own — or a rescue from `-150` to `-50`; never for taking a piece the opponent left hanging, and never in a position that was already won (`cp_before >= 150`) unless the line reaches a mate. Both routes need `fen_before` **and** `played`: the exclusion is evidence, and a missing board cannot be read as "not a free capture", so it blocks the claim rather than passing it |
 | miss | already an inaccuracy, mistake or blunder, and it gave up a win: `cp_before >= 150` and `cp_after < 50`, or a mate was there and is gone |
 
-`great` and `brilliant` are withdrawn once the mover is already winning — +1.50 on
-the win-percentage curve, `::movelabels::WINNING_CP`. A move that is the only one
+`great` and `brilliant` are withdrawn once the mover is already winning — 1.50
+pawns, `::movelabels::WINNING_CP`, which is 63.5% on the win-percentage curve. A move that is the only one
 that keeps a won game is not the only one that wins it, and a piece given back in
 a won position was never given up for the win. A mate is a mate, so a line that
 reaches one is exempt.
@@ -92,9 +93,11 @@ short, looping back on itself, or unplayable — claims nothing and answers `""`
 It has no ply budget: the line is the bound.
 
 The report's key moments read it on the moves they select — every move the ladder
-called something other than good, ordered by the winning chances it swung — so
+called an error, a missed win or a find (`inaccuracy`, `mistake`, `blunder`,
+`miss`, `brilliant`, `great`), ordered by the winning chances it swung — so
 "gave away a rook" is named wherever such a move is one of them. A move the
-ladder calls `good` is not a candidate, and its material figure is not reported: a
+ladder calls `best`, `excellent` or `good` is not a candidate, nor is a `book` or
+`forced` move, and its material figure is not reported: a
 rook given away with the win secured is a fact about the board, not a moment in
 the game. What the measurement no longer does is overrule the ladder or rank the
 moment.
@@ -160,9 +163,10 @@ that leaves a pair is:
   it: giving up a forced mate for a position that still wins is a loss of
   certainty, and the win band measures it (a mate given up for a *level* position
   is still a blunder, and so is walking into one).
-- **Either side at the ceiling** means "won", so the pair carries no centipawn
-  loss and the curve decides: two proved wins are two ways of saying one thing,
-  and a piece hung in a +25.00 position still won the game.
+- **Both ends in the same proved region** (at or above +20.00, or at or below
+  -20.00) are one thing to `cpLoss`: it answers 0 and the curve decides, since two
+  proved wins are two ways of saying one thing. A pair that crosses the ceiling is
+  a real swing and reads 1000.
 
 The symptom this exists for is a game where `43...Rxf4` read Blunder beside
 `[%eval -82.29]`: the ladder was subtracting a mate from a proved win. The mate
@@ -227,7 +231,7 @@ same pass on four threads changed one label in four (25.1%)
 | `isFreeCapture {fen uci}` | takes a piece standing there for free |
 | `isTrivialRecapture {side fen pv fenAfter}` | the line simply trades back |
 | `materialHanded {fenBefore fenAfter side pv}` | net material handed over once the exchanges settle, in centipawns; `""` when the line cannot show it |
-| `isWinning {cp}`, `praiseClosed {before after}` | already winning (+1.50), and whether praise is withdrawn there |
+| `isWinning {cp}`, `praiseClosed {before after}` | already winning (150cp, 63.5% on the curve), and whether praise is withdrawn there |
 | `severity {label}` | how bad a label is, on the six ladder words |
 | `text {label}` | the translated word for display |
 
@@ -244,7 +248,7 @@ fallback to the English table.
 
 `tclsh tests/tcl/move_labels.tcl` (also run by the Tcl Tests workflow). The
 table pins every break of the ladder from both sides together with the drop it
-computes (1.93 points still excellent, 2.02 not; 4.59 good, 5.05 inaccuracy; 9.99
+computes (1.93 points still excellent, 2.02 not; 4.50 good, 5.05 inaccuracy; 9.99
 inaccuracy, 10.08 mistake; 19.99 mistake, 20.07 blunder), a property check asserts
 that a bigger loss never earns a better label, and the mate transitions are covered
 separately. The cases the ladder was argued over are pinned as themselves: 18.a5's
@@ -254,7 +258,7 @@ is withdrawn at +1.50 but not at +1.40, and a forced mate in a won position is
 still `great`. The material walk is checked on real boards (a rook given away in a
 lost position and in a won one, a piece for a pawn that needs two plies to settle,
 an even trade that nets zero, a line too short to settle, an unplayable line) and
-the refinement path is checked to leave the label alone in every one of them; 190
+the refinement path is checked to leave the label alone in every one of them; 192
 checks in all. The mate-and-ceiling rows pin the pair the review actually receives
 from a won endgame — a mate before the move, a proved-win score after it — and
 assert that no move between two won positions is ever a loss.

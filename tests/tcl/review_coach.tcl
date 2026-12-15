@@ -884,7 +884,7 @@ check "an answer with a loss of its own is not called forced" \
     [expr {[string first "forced by the earlier mistake" $unforcedFacts] < 0}] $unforcedFacts
 
 # The "forced" test is in win points, not centipawns: a turn made in a decided
-# position can cost 300 centipawns and 2.9 points, and an answer after it is not
+# position can cost 300 centipawns (6.4 points, 900 -> 600), and an answer after it is not
 # forced by anything. On the old centipawn thresholds this exact game produced the
 # clause.
 set flatGame [walkedGame $::startFen {
@@ -893,7 +893,7 @@ set flatGame [walkedGame $::startFen {
     {white g1f3 best 600 590}
 }]
 set flatFacts [::reviewcoach::punishmentFacts [lindex $flatGame 0] $flatGame]
-check "a big centipawn drop worth 3 points does not force the answer" \
+check "a big centipawn drop worth 6.4 points does not force the answer" \
     [expr {[string first "forced by the earlier mistake" $flatFacts] < 0}] $flatFacts
 
 # A check has not settled anything either: the walk stops where the position is
