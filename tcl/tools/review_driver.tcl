@@ -241,12 +241,12 @@ proc ::reviewdriver::configure {token} {
     # that is where the ceiling on the threads and hash it may take lives. Ask
     # the preset here and a 110 GB transposition table is allocated twice.
     #
-    # The limits handed over are the job's own, because they are what `Go` will
-    # carry: a verifier is configured from its preset but searches under the
-    # primary pass's limits, and the thread rule has to follow the search.
-    set jobLim ""
-    catch { set jobLim [dict get $job($token) limits] }
-    set eff [::review::effective [dict get $job($token) enginecfg] $jobLim]
+    # The preset is the user's choice, for the verifier as much as for the pass:
+    # a second opinion is configured from ITS preset - its threads, its hash,
+    # under the review's own caps - and is only made to search as deep or as long
+    # as the pass by the limits `Go` carries. The pass's limits therefore do not
+    # change which threads the second engine asks for.
+    set eff [::review::effective [dict get $job($token) enginecfg]]
     foreach key {threads hash} {
         set value [dict get $eff $key]
         if {$value ne ""} {

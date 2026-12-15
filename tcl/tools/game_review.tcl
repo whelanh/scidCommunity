@@ -402,11 +402,7 @@ proc ::review::presetLimits {enginecfg} {
 # tell a mistake from the only move available - and capped at MAX_MPV, the widest
 # the review's own controls and variations go. Depth and time: the preset's
 # Limits, through ::review::passLimits.
-# The limits the pass will search under are the preset's, unless the caller has
-# a better answer: a verifier searches under the primary pass's limits while
-# being configured from its own preset, so the thread rule has to read the limits
-# that go out with `Go`, not the ones the preset would have produced.
-proc ::review::effective {enginecfg {limits ""}} {
+proc ::review::effective {enginecfg} {
     variable MAX_PASS_THREADS
     variable MAX_PASS_HASH
     variable MAX_MPV
@@ -436,8 +432,7 @@ proc ::review::effective {enginecfg {limits ""}} {
     # line to be a verdict.
     if {$mpv < 2} { set mpv 2 }
     if {$mpv > $MAX_MPV} { set mpv $MAX_MPV }
-    set lim [expr {$limits ne "" ? $limits \
-        : [::review::passLimits [::review::presetLimits $enginecfg]]}]
+    set lim [::review::passLimits [::review::presetLimits $enginecfg]]
     # Threads, read against the limit the pass will search under. The
     # discriminator is a time cap, not a Depth: every pass has a Depth, so a pass
     # with no movetime is bounded by depth either way, stops at the same depth
@@ -453,21 +448,14 @@ proc ::review::effective {enginecfg {limits ""}} {
     # A preset that states no Threads keeps stating none: "" is the engine's own
     # default, and a pass may not invent an option the engine does not
     # advertise. So the rule bites where a preset has an answer to override.
-    # A caller's limits dict need not carry both keys - the pass's own always
-    # does, a job's may name only the one it was given - so both are read as
-    # "absent means no limit" rather than assuming the shape.
-    set cap ""
-    catch { set cap [dict get $lim movetime] }
-    if {$threads ne "" && $cap eq ""} { set threads 1 }
+    if {$threads ne "" && [dict get $lim movetime] eq ""} { set threads 1 }
     # The pre-pass switch: config over the built-in default, and the config wins
     # even when the answer is "off". Nothing global is consulted - the row that
     # used to hold it is gone, so the only two answers are the preset's and the
     # default's.
     set cloud [::review::switchValue $defaults cloud_eval]
-    set dep ""
-    catch { set dep [dict get $lim depth] }
     return [dict create threads $threads hash $hash mpv $mpv \
-        depth $dep movetime $cap \
+        depth [dict get $lim depth] movetime [dict get $lim movetime] \
         cloud_eval $cloud]
 }
 

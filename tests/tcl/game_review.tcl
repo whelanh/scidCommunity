@@ -140,22 +140,11 @@ checkEq "and keeps the depth the preset gave it" \
     [dict get [::review::effective $depthPreset] depth] 22
 checkEq "a time-bound pass asks for the preset's threads" \
     [dict get [::review::effective $timePreset] threads] 8
+# The preset is the user's choice and it is the only input: the verifier is
+# configured from its own preset, so a second opinion is not made single-threaded
+# (or multi-threaded) by the limits the pass it verifies searches under.
 checkEq "and a preset that states no Threads is left stating none" \
     [dict get [::review::effective $plain] threads] ""
-# The limits the search will actually use decide the threads, not the preset's
-# own: a verifier is configured from its preset and searches under the primary
-# pass's limits, so both combinations have to be read the right way round.
-checkEq "a search under a time cap keeps the preset's threads" \
-    [dict get [::review::effective $depthPreset \
-        [dict create depth 22 movetime 3000]] threads] 8
-checkEq "a search under no cap runs on one thread whatever its preset says" \
-    [dict get [::review::effective $timePreset \
-        [dict create depth 22 movetime ""]] threads] 1
-checkEq "and the limits it will search under are the ones it reports" \
-    [list [dict get [::review::effective $timePreset [dict create depth 30 movetime ""]] depth] \
-        [dict get [::review::effective $depthPreset [dict create depth 22 movetime 3000]] movetime]] \
-    {30 3000}
-
 # The ceiling is the ceiling: a time-bound preset above it is still cut to 8.
 set manyThreads [list Many /x {} {} 0 0 {} 1 {{Threads 64}} \
     [dict create movetime 3000]]

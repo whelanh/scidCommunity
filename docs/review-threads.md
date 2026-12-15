@@ -74,12 +74,14 @@ sets both is read as time-capped - the cap is the limit it asked the pass to
 obey - and if such a search happens to finish on depth first, that pass is still
 not reproducible.
 
-The rule reads the limits the search will actually send, not the ones the preset
-would produce: `::review::effective` takes them as an argument, and the driver
-hands it the job's own. That matters for the verifier, which is configured from
-its own preset but searches under the primary pass's limits - without it, a
-verifier under a time cap could be sent one thread and an uncapped one could be
-sent the preset's threads.
+The preset is the only input. A review pass is configured from its engine preset
+and the verifier - the second opinion on the Brilliant and Great labels - is
+configured from ITS preset, with the same review caps applied (threads to 8, hash
+to 2048) and the same one-thread rule read off that preset's own limits. The
+limits the verifier is then made to search under are the pass's, so a second
+opinion searches as deep, or as long, as the pass it is checking; the thread
+count is the user's preset's, because the engine is the user's choice. Nothing
+about the pass's limits rewrites the preset.
 
 A preset that states no Threads is left stating none: "" is the engine's own
 default, and the pass does not invent a UCI option the engine does not
