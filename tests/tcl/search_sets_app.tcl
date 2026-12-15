@@ -190,12 +190,20 @@ check "and it is off the list" \
 # search window left open over a list nobody can see is a window to dig out of
 # the way before reading what was just searched for.
 puts "\n== the search dialog closes and the view has the front =="
-# Every presenting search closes its own window, so this section opens one and
-# refines a set: a search that presents something is what this is about.
+# A search that presents a set closes its own window, so this section opens one
+# and refines a set that is still open: the sets made above are gone by now (the
+# section before closed them with their database), and a window pointing at a
+# set that is gone searches its own database instead - a one-database search,
+# whose window stays open (see the next section).
+set livePath [list [::dbselect::PathOf $db]]
+set liveFilter [sc_filter new $db]
+sc_filter reset $db $liveFilter full
+set live [::searchsets::Create [list [list $db $liveFilter]] $livePath]
 ::search::board
 set w .wnd_BoardSearch
-set ::search::target_($w) [dict create kind set id $child paths $paths]
+set ::search::target_($w) [dict create kind set id $live paths $livePath]
 ::search::targetChanged_ $w
+check "the window refines a set that is open" [::search::targetSet_ $w] $live
 set ::search::filterOp_($w) and
 $w.buttons.search invoke
 update
@@ -204,6 +212,33 @@ check "the dialog that ran the search is gone" [winfo exists $w] 0
 # still holds what was found.
 checkTrue "and the list holds the result the search found" \
     [expr {[sc_filter count $db dbfilter] > 0}]
+
+puts "\n== a one-database search keeps its window for the next one =="
+# A search of one database publishes into that database's own filter, which its
+# game list already shows. The window stays open so the next search (OR, AND)
+# can be joined to that result without reopening it and choosing the operation
+# again.
+sc_base switch $db
+::search::header $db
+set hw .wnd_HeaderSearch
+set ::search::target_($hw) [dict create kind databases \
+    paths [list [::dbselect::PathOf $db]]]
+::search::targetChanged_ $hw
+::search::header::defaults
+set ::sWhite "Alpha"
+set ::search::filterOp_($hw) reset
+$hw.buttons.search invoke
+update
+check "the search found the one game" [sc_filter count $db dbfilter] 1
+check "and the window that ran it is still open" [winfo exists $hw] 1
+set ::sWhite "Gamma"
+set ::search::filterOp_($hw) or
+$hw.buttons.search invoke
+update
+check "an OR search from the same window adds to that result" \
+    [sc_filter count $db dbfilter] 2
+check "and the window is still open" [winfo exists $hw] 1
+catch { ::win::closeWindow $hw }
 
 # cdb is still open: its files are locked on Windows, and the delete would fail.
 catch { sc_base close $cdb }
