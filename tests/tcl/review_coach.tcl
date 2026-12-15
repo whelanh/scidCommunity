@@ -1921,6 +1921,26 @@ check "a different rook the better move leaves on d4 is not the same cost" \
     [expr {[lsearch -exact $originFacts {the punishment attacks the rook on d4}] >= 0 \
         && [string first "left it there" [join $originFacts "\n"]] < 0}] $originFacts
 
+# An attack is only an attack if carrying it out wins material: a knight on c5
+# taken and answered by a rook winning the bishop is a poisoned piece, not a
+# hanging one. The punishment attacks c5 here, but the pawns on b4 and d4 take
+# the rook back, so the fact is not claimed.
+set poisonedGame [walkedGame {r3k3/8/8/8/1P6/1N6/8/4K3 w - - 0 1} {
+    {white b3c5 blunder 20 -200}
+    {black a8c8 best -200 -200}
+}]
+set poisonedFacts [::reviewcoach::punishmentFacts [lindex $poisonedGame 0] $poisonedGame]
+check "an attack the defender can answer by winning material is not a fact" \
+    [expr {[lsearch -exact $poisonedFacts {the punishment attacks the knight on c5}] < 0}] $poisonedFacts
+# The same board without the defenders: the rook takes the knight for free.
+set hangingGame [walkedGame {r3k3/8/8/8/8/1N6/8/4K3 w - - 0 1} {
+    {white b3c5 blunder 20 -200}
+    {black a8c8 best -200 -200}
+}]
+set hangingFacts [::reviewcoach::punishmentFacts [lindex $hangingGame 0] $hangingGame]
+check "and an upright attack on an undefended piece is still a fact" \
+    [expr {[lsearch -exact $hangingFacts {the punishment attacks the knight on c5}] >= 0}] $hangingFacts
+
 # What the move cost, as facts. The block was missing the consequence - the note
 # described the move and left the verdict to say what it was for - and it gave
 # it back as one sentence of ours, which the model then wrote into every bad

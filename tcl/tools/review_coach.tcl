@@ -470,6 +470,17 @@ proc ::reviewcoach::_quietFork {m d} {
 
 # What actually punished a move: the reply, whether it attacked the piece that
 # moved, the fork that followed, the net material and the forced answer.
+# The position after a punishment, with the attacking side to move: captureNet
+# plays its move for whoever is on the move, and the punished side is the side
+# to move in that position. Only the turn and the ep square change, so the
+# capture is legal for the attacker exactly as legalCapture already tested it.
+proc ::reviewcoach::attackerFen {pos byColor} {
+    set parts [split [::chessboard::toFen $pos] " "]
+    lset parts 1 $byColor
+    lset parts 3 -
+    return [join $parts " "]
+}
+
 proc ::reviewcoach::punishmentFacts {turn moves} {
     set out {}
     if {$turn eq ""} { return $out }
@@ -511,14 +522,39 @@ proc ::reviewcoach::punishmentFacts {turn moves} {
         # knight that cannot move is a fact the model then repeats. An attacker
         # that is simply lost where it stands is the same defect - the punished
         # side takes it - so the piece has to survive on its own square too.
+        # ... and an attack that loses material when it is carried out is not
+        # an attack either: a knight taken on c5 that is answered by a rook
+        # winning the bishop on b1 is a poisoned piece, not a hanging one. The
+        # capture is valued with the attacker to move, because the position
+        # after the reply has the punished side to move and captureNet only
+        # plays a move for the side whose turn it is.
+        set aFen ""
+        catch {
+            set aFen [::reviewcoach::attackerFen $rpos [::facts::other $tside]]
+        }
         set legal {}
         foreach a $hits {
+            set from [lindex $a 2]
+            set tIdx [::chessboard::sqIndex $tsq]
             set ok 0
-            catch { set ok [::facts::legalCapture $rpos [lindex $a 2] [::chessboard::sqIndex $tsq] [::facts::other $tside]] }
+            catch { set ok [::facts::legalCapture $rpos $from $tIdx [::facts::other $tside]] }
             if {!$ok} continue
             set gift 0
-            catch { set gift [expr {[::chessboard::see $rpos [lindex $a 2]] > 0}] }
+            catch { set gift [expr {[::chessboard::see $rpos $from] > 0}] }
             if {$gift} continue
+            if {$aFen ne ""} {
+                set net 0
+                catch {
+                    set uci "[::chessboard::sqName $from][::chessboard::sqName $tIdx]"
+                    set piece [lindex [dict get $rpos board] $from]
+                    set rank [::chessboard::rankOf $tIdx]
+                    if {[string tolower $piece] eq "p" && ($rank == 0 || $rank == 7)} {
+                        append uci q
+                    }
+                    set net [::facts::captureNet $aFen $uci]
+                }
+                if {$net <= 0} continue
+            }
             lappend legal $a
         }
         if {[llength $legal]} {
