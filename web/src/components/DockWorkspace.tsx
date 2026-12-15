@@ -16,7 +16,15 @@ import {
   type DropZone,
   type PaneId,
   type SplitNode,
+  type TabsNode,
 } from "../layout/dockLayout";
+
+interface DragTarget {
+  paneId: PaneId;
+  groupId: string | null;
+  zone: DropZone;
+  reorderInGroup?: boolean;
+}
 
 interface DragState {
   sourceId: PaneId;
@@ -26,13 +34,14 @@ interface DragState {
   x: number;
   y: number;
   active: boolean;
-  target: { paneId: PaneId; zone: DropZone } | null;
+  target: DragTarget | null;
 }
 
 interface DockDragContextValue {
   startPaneDrag: (
     paneId: PaneId,
-    e: ReactPointerEvent<HTMLElement>
+    e: ReactPointerEvent<HTMLElement>,
+    options?: { preserveClick?: boolean }
   ) => void;
   draggingPaneId: PaneId | null;
 }
@@ -53,7 +62,7 @@ export function PaneDragHandle({
       type="button"
       className="pane-drag-handle"
       aria-label={`Drag ${paneName} pane to relocate`}
-      title={`Drag to relocate ${paneName} (drop on edge to split, center to swap)`}
+      title={`Drag to relocate ${paneName} (drop on edge to split, center to stack as tabs)`}
       onPointerDown={(e) => ctx?.startPaneDrag(paneId, e)}
     >
       <span aria-hidden="true" className="pane-drag-dots">
@@ -234,10 +243,163 @@ function ResizeGutter({
   );
 }
 
+interface DockTabGroupProps {
+  node: TabsNode;
+  renderPane: (id: PaneId) => ReactNode;
+  tabIndicators?: Partial<Record<PaneId, boolean>>;
+  dragState: DragState | null;
+  onSelectTab: (groupId: string, paneId: PaneId) => void;
+  startPaneDrag: DockDragContextValue["startPaneDrag"];
+}
+
+function DockTabGroup({
+  node,
+  renderPane,
+  tabIndicators,
+  dragState,
+  onSelectTab,
+  startPaneDrag,
+}: DockTabGroupProps) {
+  const tabRefs = useRef<Partial<Record<PaneId, HTMLButtonElement | null>>>({});
+
+  useEffect(() => {
+    const activeEl = tabRefs.current[node.activeTab];
+    if (activeEl && typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [node.activeTab]);
+
+  const isSourceActive = Boolean(
+    dragState?.active && dragState.sourceId === node.activeTab
+  );
+  const target = dragState?.active ? dragState.target : null;
+  const dropZone =
+    target && target.groupId === node.id && !target.reorderInGroup
+      ? target.zone
+      : null;
+
+  const handleTablistKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const key = e.key;
+    if (
+      key !== "ArrowRight" &&
+      key !== "ArrowLeft" &&
+      key !== "Home" &&
+      key !== "End"
+    ) {
+      return;
+    }
+    const count = node.tabs.length;
+    if (count === 0) return;
+    const currentIdx = Math.max(0, node.tabs.indexOf(node.activeTab));
+    let nextIdx = currentIdx;
+    if (key === "ArrowRight") nextIdx = (currentIdx + 1) % count;
+    else if (key === "ArrowLeft") nextIdx = (currentIdx - 1 + count) % count;
+    else if (key === "Home") nextIdx = 0;
+    else if (key === "End") nextIdx = count - 1;
+
+    e.preventDefault();
+    e.stopPropagation();
+    const nextPane = node.tabs[nextIdx];
+    if (nextPane) {
+      onSelectTab(node.id, nextPane);
+      tabRefs.current[nextPane]?.focus();
+    }
+  };
+
+  return (
+    <div
+      className={`dock-tabs ${isSourceActive ? "is-drag-source" : ""}`}
+      data-dock-tabs={node.id}
+      data-dock-active-pane={node.activeTab}
+      data-dock-tab-ids={node.tabs.join(",")}
+    >
+      <div
+        className="dock-tabbar"
+        role="tablist"
+        aria-label="Grouped panes"
+        data-dock-tabbar={node.id}
+        onKeyDown={handleTablistKeyDown}
+      >
+        {node.tabs.map((tabId) => {
+          const isActive = node.activeTab === tabId;
+          const isDraggingThisTab = Boolean(
+            dragState?.active && dragState.sourceId === tabId
+          );
+          const isReorderTarget = Boolean(
+            target?.reorderInGroup &&
+              target.groupId === node.id &&
+              target.paneId === tabId
+          );
+          return (
+            <button
+              key={tabId}
+              ref={(el) => {
+                tabRefs.current[tabId] = el;
+              }}
+              id={`dock-tab-${node.id}-${tabId}`}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
+              data-dock-tab={tabId}
+              data-dock-tab-group={node.id}
+              className={`dock-tab-btn${isDraggingThisTab ? " is-drag-source" : ""}${isReorderTarget ? " is-reorder-target" : ""}`}
+              title={`${PANE_LABELS[tabId]} — drag tab to reorder, split, or move`}
+              onClick={() => onSelectTab(node.id, tabId)}
+              onPointerDown={(e) => {
+                // On touchscreens, keep taps and horizontal tab scrolling native;
+                // users can drag panes via the ⋮⋮ handle.
+                if (e.pointerType === "touch") return;
+                startPaneDrag(tabId, e, { preserveClick: true });
+              }}
+            >
+              <span className="dock-tab-label">{PANE_LABELS[tabId]}</span>
+              {tabIndicators?.[tabId] && (
+                <span className="dock-tab-dot" aria-hidden="true" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="dock-tabs-body">
+        {node.tabs.map((tabId) => {
+          const isActive = node.activeTab === tabId;
+          return (
+            <div
+              key={tabId}
+              role="tabpanel"
+              aria-labelledby={`dock-tab-${node.id}-${tabId}`}
+              className="dock-tabs-panel"
+              hidden={!isActive}
+            >
+              {renderPane(tabId)}
+            </div>
+          );
+        })}
+      </div>
+
+      {dropZone && dragState?.active && (
+        <div
+          className={`dock-drop-preview dock-drop-${dropZone}`}
+          aria-hidden="true"
+        >
+          <span className="dock-drop-label">
+            {dropZone === "center"
+              ? `Add ${PANE_LABELS[dragState.sourceId]} as tab`
+              : `Dock ${dropZone}`}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface DockBranchProps {
   node: DockNode;
   renderPane: (id: PaneId) => ReactNode;
   collapsedPanes: ReadonlySet<PaneId>;
+  tabIndicators?: Partial<Record<PaneId, boolean>>;
   dragState: DragState | null;
   onResize: (
     splitId: string,
@@ -245,15 +407,20 @@ interface DockBranchProps {
     nextPair: [number, number]
   ) => void;
   onEqualize: (splitId: string, index: number) => void;
+  onSelectTab: (groupId: string, paneId: PaneId) => void;
+  startPaneDrag: DockDragContextValue["startPaneDrag"];
 }
 
 function DockBranch({
   node,
   renderPane,
   collapsedPanes,
+  tabIndicators,
   dragState,
   onResize,
   onEqualize,
+  onSelectTab,
+  startPaneDrag,
 }: DockBranchProps) {
   const splitRef = useRef<HTMLDivElement | null>(null);
 
@@ -262,7 +429,9 @@ function DockBranch({
       dragState?.active && dragState.sourceId === node.id
     );
     const dropZone =
-      dragState?.active && dragState.target?.paneId === node.id
+      dragState?.active &&
+      dragState.target?.groupId === null &&
+      dragState.target?.paneId === node.id
         ? dragState.target.zone
         : null;
 
@@ -279,12 +448,25 @@ function DockBranch({
           >
             <span className="dock-drop-label">
               {dropZone === "center"
-                ? `Swap with ${PANE_LABELS[node.id]}`
+                ? `Stack with ${PANE_LABELS[node.id]}`
                 : `Dock ${dropZone}`}
             </span>
           </div>
         )}
       </div>
+    );
+  }
+
+  if (node.type === "tabs") {
+    return (
+      <DockTabGroup
+        node={node}
+        renderPane={renderPane}
+        tabIndicators={tabIndicators}
+        dragState={dragState}
+        onSelectTab={onSelectTab}
+        startPaneDrag={startPaneDrag}
+      />
     );
   }
 
@@ -308,7 +490,7 @@ function DockBranch({
           ? { flex: "0 0 36px" }
           : { flex: `${node.sizes[idx]} 1 0%` };
 
-        const childKey = child.type === "leaf" ? child.id : child.id;
+        const childKey = child.id;
 
         return (
           <Fragment key={childKey}>
@@ -317,9 +499,12 @@ function DockBranch({
                 node={child}
                 renderPane={renderPane}
                 collapsedPanes={collapsedPanes}
+                tabIndicators={tabIndicators}
                 dragState={dragState}
                 onResize={onResize}
                 onEqualize={onEqualize}
+                onSelectTab={onSelectTab}
+                startPaneDrag={startPaneDrag}
               />
             </div>
             {idx < node.children.length - 1 &&
@@ -343,6 +528,7 @@ interface DockWorkspaceProps {
   layout: DockNode;
   renderPane: (id: PaneId) => ReactNode;
   collapsedPanes: ReadonlySet<PaneId>;
+  tabIndicators?: Partial<Record<PaneId, boolean>>;
   onResize: (
     splitId: string,
     index: number,
@@ -350,15 +536,18 @@ interface DockWorkspaceProps {
   ) => void;
   onEqualize: (splitId: string, index: number) => void;
   onMovePane: (sourceId: PaneId, targetId: PaneId, zone: DropZone) => void;
+  onSelectTab: (groupId: string, paneId: PaneId) => void;
 }
 
 export function DockWorkspace({
   layout,
   renderPane,
   collapsedPanes,
+  tabIndicators,
   onResize,
   onEqualize,
   onMovePane,
+  onSelectTab,
 }: DockWorkspaceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
@@ -382,9 +571,111 @@ export function DockWorkspace({
       sourceId: PaneId,
       clientX: number,
       clientY: number
-    ): { paneId: PaneId; zone: DropZone } | null => {
+    ): DragTarget | null => {
       const container = rootRef.current;
       if (!container) return null;
+
+      // 1. Check individual tab buttons first (allows reordering within a tab group
+      //    or dropping directly onto a tab bar to add as a tab).
+      const tabButtons =
+        container.querySelectorAll<HTMLElement>("[data-dock-tab]");
+      for (const el of tabButtons) {
+        const tabId = el.dataset.dockTab as PaneId | undefined;
+        const groupId = el.dataset.dockTabGroup;
+        if (!tabId || !groupId) continue;
+        const rect = el.getBoundingClientRect();
+        if (
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        ) {
+          if (tabId === sourceId) return null;
+          const groupEl = el.closest<HTMLElement>("[data-dock-tabs]");
+          const groupTabIds = (groupEl?.dataset.dockTabIds ?? "")
+            .split(",")
+            .filter(Boolean) as PaneId[];
+          const sameGroup = groupTabIds.includes(sourceId);
+          return {
+            paneId: tabId,
+            groupId,
+            zone: "center",
+            reorderInGroup: sameGroup,
+          };
+        }
+      }
+
+      // 2. Check tab bars (empty space to the right of tabs): dropping another pane
+      //    onto a tab bar stacks it into that group.
+      const tabBars =
+        container.querySelectorAll<HTMLElement>("[data-dock-tabbar]");
+      for (const el of tabBars) {
+        const groupId = el.dataset.dockTabbar;
+        if (!groupId) continue;
+        const rect = el.getBoundingClientRect();
+        if (
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        ) {
+          const groupEl = el.closest<HTMLElement>("[data-dock-tabs]");
+          const groupTabIds = (groupEl?.dataset.dockTabIds ?? "")
+            .split(",")
+            .filter(Boolean) as PaneId[];
+          if (groupTabIds.includes(sourceId)) return null;
+          const activePane =
+            (groupEl?.dataset.dockActivePane as PaneId | undefined) ||
+            groupTabIds[0];
+          if (!activePane) return null;
+          return {
+            paneId: activePane,
+            groupId,
+            zone: "center",
+          };
+        }
+      }
+
+      // 3. Check tabbed containers (edges split beside the group, center stacks).
+      const tabGroups =
+        container.querySelectorAll<HTMLElement>("[data-dock-tabs]");
+      for (const el of tabGroups) {
+        const groupId = el.dataset.dockTabs;
+        if (!groupId) continue;
+        const rect = el.getBoundingClientRect();
+        if (
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        ) {
+          const groupTabIds = (el.dataset.dockTabIds ?? "")
+            .split(",")
+            .filter(Boolean) as PaneId[];
+          const zone = computeDropZone(rect, clientX, clientY);
+          const sourceInGroup = groupTabIds.includes(sourceId);
+          if (sourceInGroup) {
+            if (zone === "center") return null;
+            const anchor = groupTabIds.find((t) => t !== sourceId);
+            if (!anchor) return null;
+            return {
+              paneId: anchor,
+              groupId,
+              zone,
+            };
+          }
+          const activePane =
+            (el.dataset.dockActivePane as PaneId | undefined) || groupTabIds[0];
+          if (!activePane) return null;
+          return {
+            paneId: activePane,
+            groupId,
+            zone,
+          };
+        }
+      }
+
+      // 4. Check standalone leaf panes.
       const leaves = container.querySelectorAll<HTMLElement>("[data-dock-pane]");
       for (const el of leaves) {
         const paneId = el.dataset.dockPane as PaneId | undefined;
@@ -398,6 +689,7 @@ export function DockWorkspace({
         ) {
           return {
             paneId,
+            groupId: null,
             zone: computeDropZone(rect, clientX, clientY),
           };
         }
@@ -441,9 +733,10 @@ export function DockWorkspace({
       if (!cur || e.pointerId !== cur.pointerId) return;
       if (cur.active && cur.target) {
         onMovePane(cur.sourceId, cur.target.paneId, cur.target.zone);
-        const verb =
-          cur.target.zone === "center"
-            ? `Swapped ${PANE_LABELS[cur.sourceId]} with ${PANE_LABELS[cur.target.paneId]}`
+        const verb = cur.target.reorderInGroup
+          ? `Moved ${PANE_LABELS[cur.sourceId]} tab`
+          : cur.target.zone === "center"
+            ? `Stacked ${PANE_LABELS[cur.sourceId]} with ${PANE_LABELS[cur.target.paneId]}`
             : `Moved ${PANE_LABELS[cur.sourceId]} to ${cur.target.zone} of ${PANE_LABELS[cur.target.paneId]}`;
         setLiveMessage(verb);
       }
@@ -477,14 +770,20 @@ export function DockWorkspace({
   }, [Boolean(dragState), hitTestTarget, onMovePane, clearDrag]);
 
   const startPaneDrag = useCallback(
-    (paneId: PaneId, e: ReactPointerEvent<HTMLElement>) => {
+    (
+      paneId: PaneId,
+      e: ReactPointerEvent<HTMLElement>,
+      options?: { preserveClick?: boolean }
+    ) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       if (dragRef.current) return;
-      e.preventDefault();
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // fallback cleanly to window listeners
+      if (!options?.preserveClick) {
+        e.preventDefault();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // fallback cleanly to window listeners
+        }
       }
       setDragState({
         sourceId: paneId,
@@ -516,9 +815,12 @@ export function DockWorkspace({
           node={layout}
           renderPane={renderPane}
           collapsedPanes={collapsedPanes}
+          tabIndicators={tabIndicators}
           dragState={dragState}
           onResize={onResize}
           onEqualize={onEqualize}
+          onSelectTab={onSelectTab}
+          startPaneDrag={startPaneDrag}
         />
 
         {dragState?.active && (
@@ -532,10 +834,14 @@ export function DockWorkspace({
             <strong>{PANE_LABELS[dragState.sourceId]}</strong>
             <span>
               {dragState.target
-                ? dragState.target.zone === "center"
-                  ? `Swap with ${PANE_LABELS[dragState.target.paneId]}`
-                  : `Dock ${dragState.target.zone} of ${PANE_LABELS[dragState.target.paneId]}`
-                : "Drop on pane edge or center · Esc to cancel"}
+                ? dragState.target.reorderInGroup
+                  ? `Move tab beside ${PANE_LABELS[dragState.target.paneId]}`
+                  : dragState.target.zone === "center"
+                    ? dragState.target.groupId
+                      ? `Add to tab group`
+                      : `Stack with ${PANE_LABELS[dragState.target.paneId]}`
+                    : `Dock ${dragState.target.zone} of ${PANE_LABELS[dragState.target.paneId]}`
+                : "Drop on pane edge to split or center to stack · Esc to cancel"}
             </span>
           </div>
         )}

@@ -220,6 +220,140 @@
   outline-offset: -1px;
 }
 
+/* Tabbed pane groups */
+.dock-tabs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.dock-tabs.is-drag-source > .dock-tabs-body {
+  opacity: 0.45;
+}
+
+.dock-tabbar {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding-inline: 6px;
+  background: var(--bg-elevated);
+  border-block-end: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  flex-shrink: 0;
+}
+
+.dock-tabbar::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-tab-btn {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  min-block-size: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.dock-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.dock-tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.dock-tab-btn[aria-selected="true"] {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.dock-tab-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--accent);
+}
+
+.dock-tab-btn.is-drag-source {
+  opacity: 0.45;
+}
+
+.dock-tab-btn.is-reorder-target {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.dock-tab-label {
+  pointer-events: none;
+}
+
+.dock-tab-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.dock-tabs-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.dock-tabs-panel {
+  display: flex;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.dock-tabs-panel[hidden] {
+  display: none;
+}
+
+.dock-tabs-panel > .pane {
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
 /* Split resize gutters */
 .dock-gutter {
   position: relative;
@@ -327,6 +461,12 @@
   .pane-drag-handle {
     min-inline-size: 32px;
     min-block-size: 32px;
+  }
+
+  .dock-tab-btn {
+    min-block-size: 38px;
+    padding-inline: 14px;
+    font-size: 13px;
   }
 }
 

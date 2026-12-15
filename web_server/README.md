@@ -15,7 +15,7 @@ It leaves the classic Tcl/Tk `scid` binary completely untouched and is opt-in vi
 - **Streaming UCI Engine Analysis:** Server-Sent Events (SSE) MultiPV analysis with evaluation bar, best-move & tree-move arrows, and multi-move PV click-through.
 - **Interactive Board, Editing & Saving to `.si5`:** Chessground board with pawn promotion picker, Paste FEN / Paste PGN loader, inline move comments & NAG chips, variation promotion/deletion/truncation, game header editor, and direct Save / Save as New persistence back to writable `.si5`/`.si4` databases.
 - **Electronic Chess Boards, Guided OTB Replay & Quiz Mode:** Driver-free browser support for **Chessnut Pro / Air / Air+ / Go** (USB WebHID & Bluetooth LE) and **Chessnut Evo** (direct WebSocket with RGB LEDs), with square-by-square piece sync, Guided OTB Replay, and Quiz mode with a physical king-lift hint gesture.
-- **Resizable Workbench & Single-Pane (Mobile / Evo) Layout:** Drag any pane border to resize, drag `⋮⋮` pane headers to split or swap panes, or switch to the responsive Single-Pane layout with bottom tab bar and compact board engine/move strips for phones, tablets, and the Chessnut Evo screen.
+- **Resizable & Tabbed Workbench + Single-Pane Layout:** Drag any pane border to resize, drag `⋮⋮` pane headers (or tabs) to split panes along edges or stack them into tabbed groups, pick a 2-column tabbed preset (**Board + Tabs** for iPad / small laptops, or **SCID Tabs** with tabbed tools above Games), or switch to the responsive Single-Pane layout with bottom tab bar for phones and the Chessnut Evo screen.
 
 ---
 

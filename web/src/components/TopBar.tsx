@@ -688,7 +688,7 @@ export function TopBar({
           </button>
         </div>
         <p className="layout-popover-hint">
-          Drag <strong>⋮⋮</strong> on any pane header to move (edges split, center swaps). Drag borders to resize; double-click a border to equalize.
+          Drag <strong>⋮⋮</strong> or a tab to move (edges split, center stacks as tabs). Drag borders to resize; double-click a border to equalize.
         </p>
         <div className="layout-preset-list">
           <button

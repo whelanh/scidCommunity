@@ -44,12 +44,14 @@ import { GameHeadersDialog } from "./components/GameHeadersDialog";
 import { DockWorkspace } from "./components/DockWorkspace";
 import {
   LAYOUT_PRESETS,
+  collectTabbedPaneIds,
   createDefaultLayout,
   equalizeSplitBoundary,
   loadSavedLayout,
   movePane,
   resizeSplit,
   saveLayout,
+  setActiveTab,
   type DockNode,
   type DropZone,
   type LayoutPresetId,
@@ -171,6 +173,12 @@ export function App() {
     },
     []
   );
+
+  const handleSelectTab = useCallback((groupId: string, paneId: PaneId) => {
+    setLayout((prev) => setActiveTab(prev, groupId, paneId));
+  }, []);
+
+  const tabbedPanes = useMemo(() => collectTabbedPaneIds(layout), [layout]);
 
   const handleApplyPreset = useCallback((presetId: LayoutPresetId) => {
     const preset = LAYOUT_PRESETS.find((p) => p.id === presetId);
@@ -1127,8 +1135,16 @@ export function App() {
             onSelectGame={handleSelectGame}
             onQuickPlayerSearch={handleQuickPlayer}
             onOpenHeaderSearch={() => setSearchOpen(true)}
-            collapsed={isSinglePane ? false : gameListCollapsed}
-            onToggleCollapse={() => setGameListCollapsed((v) => !v)}
+            collapsed={
+              isSinglePane || tabbedPanes.has("gamelist")
+                ? false
+                : gameListCollapsed
+            }
+            onToggleCollapse={
+              isSinglePane || tabbedPanes.has("gamelist")
+                ? undefined
+                : () => setGameListCollapsed((v) => !v)
+            }
           />
         );
     }
@@ -1277,9 +1293,14 @@ export function App() {
           layout={layout}
           renderPane={renderPane}
           collapsedPanes={collapsedPanes}
+          tabIndicators={{
+            engine: engineRunning,
+            gamelist: Boolean(filterSummary),
+          }}
           onResize={handleResizeSplit}
           onEqualize={handleEqualizeSplit}
           onMovePane={handleMovePane}
+          onSelectTab={handleSelectTab}
         />
       )}
 
