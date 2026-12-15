@@ -86,7 +86,7 @@ proc ::search::addTargetFrame {w args} {
   if {![info exists ::search::target_($w)]} {
     # A window opened over one database still searches inside the view the
     # reader is working in when that database is one of the view's: a search
-    # window closes itself once it has presented its result, so the next one is
+    # window closes itself once it has presented a set, so the next one is
     # opened fresh, and starting it from the database alone turns every search
     # into a new view beside the one on screen.
     set sticky ""
@@ -487,13 +487,17 @@ proc ::search::runAll_ {w optionsCmd args} {
   set setId [::search::targetSet_ $w]
   set databases [::search::withinSet_ $w $databases]
   if {![llength $databases]} { return $report }
+  # A run over several databases, or inside a view, presents a set and hands the
+  # reader to it; a one-database run publishes into the database's own filter
+  # and leaves its window open, so the next search can join that result.
+  set presentsSet [expr {[llength $databases] > 1 || $setId ne ""}]
 
   ::search::progress_ $w show
   try {
     # A refine is a search inside a set: it takes the set's filters and creates
     # the child set even when only one database of the set resolved, which is
     # what a search whose other databases would not open looks like.
-    if {[llength $databases] > 1 || $setId ne ""} {
+    if {$presentsSet} {
       # Every database is searched into a filter of its own: nothing is
       # published until that database's own search has finished. The filters are
       # kept rather than released, because a search over several databases has no
@@ -720,10 +724,11 @@ proc ::search::runAll_ {w optionsCmd args} {
           # back a filter that was never the run's.
           set ::search::filter_($w) dbfilter
         } else {
-          # The dialog that ran it closes on the result, so the result cannot
-          # live in a filter only that window knows: it goes into the database's
-          # filter either way. -temp and a plain search differ in what they leave
-          # behind in the window, not in whether the result is published.
+          # The result cannot live in a filter only the window knows: it goes
+          # into the database's filter either way, which is also the filter the
+          # window's next search starts from. -temp and a plain search differ in
+          # what they leave behind in the window, not in whether the result is
+          # published.
           sc_filter copy $dbase dbfilter $dest
           sc_filter release $dbase $dest
           set ::search::filter_($w) dbfilter
@@ -747,16 +752,18 @@ proc ::search::runAll_ {w optionsCmd args} {
       # The dialog that ran the search is left where the user put it: the result
       # opens behind it, and a window that dropped to the back of the pile after
       # every run is one the user has to dig out again. A window that has
-      # presented its result closes instead - see below.
+      # presented a set closes instead - see below.
       ::search::progress_ $w hide
-      # A search that produced a result has done its job: the window closes and
-      # the reader is left with what was found, docked or floating, instead of
-      # with a dialog to move off the list it is sitting on. A search that
-      # failed keeps its window, because what has to change is in it.
+      # A search that presented a set has done its job: the window closes and
+      # the reader is left with the view of what was found, docked or floating,
+      # instead of with a dialog to move off the list it is sitting on. A
+      # one-database search stays open: its result is already in the game list,
+      # and the next search (AND, OR) is usually made from the same window. A
+      # search that failed keeps its window, because what has to change is in it.
       # A quiet run reports its own result: CQL writes its per-database statistics
       # and the games it could not read into this window after the run returns, and
       # closing it here would destroy the only report of them.
-      if {$presented && !$cancelled && !$o(-quiet)} {
+      if {$presented && $presentsSet && !$cancelled && !$o(-quiet)} {
         after idle [list ::search::closeWhenDone_ $w]
       }
       # A single-database result is announced with ::notify::filter, which the
