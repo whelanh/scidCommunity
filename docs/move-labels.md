@@ -207,9 +207,10 @@ figure; while a ceiling in front of the curve turns a real collapse from +8000 t
 uncapped). Exposure on that corpus is 1.0% of moves at 1000 and 0.03% at 2000, and
 the three ceilings produce identical label tallies.
 
-The instability the review *does* have is the search, not the ceiling: one thread
-repeats byte-identically while four threads change one move's label in four
-between runs (`docs/review-threads.md`, `scripts/score-cap-study/threads.md`).
+The instability the review *does* have is the search, not the ceiling: the same
+position searched again on one thread changed none of 3 244 judged labels, and the
+same pass on four threads changed one label in four (25.1%)
+(`docs/review-threads.md`).
 
 ## Using it
 

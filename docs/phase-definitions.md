@@ -7,8 +7,8 @@ earlier version of this feature used and why it was wrong, and the rule the code
 now implements.
 
 **Where the code is.** `tcl/tools/review_report.tcl`: `::reviewreport::openingOver`
-(`:367`), `::reviewreport::endgameNow` (`:385`), `::reviewreport::phaseSplit`
-(`:428`) and `::reviewreport::phaseStats` (`:389`). `tcl/tools/accuracy.tcl` holds
+(`:387`), `::reviewreport::endgameNow` (`:423`), `::reviewreport::phaseSplit`
+(`:466`) and `::reviewreport::phaseStats` (`:427`). `tcl/tools/accuracy.tcl` holds
 the Lichess win-percentage and accuracy formulas and has no phase logic of its
 own; `tcl/tools/game_review.tcl` is the writer the phases feed. If this document
 and that code disagree, **the code is right** and this file is the bug.
@@ -140,23 +140,23 @@ phase begins *with* the move rather than after it. The endgame boundary is carri
 (`endgameStart`, with the material total), and printed as "the endgame phase
 begins with 31.Nf3, when the material on the board fell to 26 points".
 
-- **Smyrnov's test** (`:285`): both sides have every minor piece off its home
+- **Smyrnov's test** (`:303`): both sides have every minor piece off its home
   square and their rooks connected. A captured minor cannot be on its square, so
   an empty home square satisfies it. Fewer than two rooks makes the connection
   question moot and counts as connected — demanding a pair that no longer exists
   would leave such a game in the opening for ever.
-- **Mixedness > 150** (`:346`): ported verbatim from the plugin's
+- **Mixedness > 150** (`:364`): ported verbatim from the plugin's
   `::crclass::_mixedScore`/`mixedness`, which is itself Lichess's 2×2-window
   score over files a–g and ranks 1–7. This closes a sharp, tangled opening early,
   so a hypermodern line is not held to Smyrnov's strictness.
-- **`majorsMinors <= 10`** (`:214`): four of the initial fourteen
+- **`majorsMinors <= 10`** (`:232`): four of the initial fourteen
   knights/bishops/rooks/queens are gone. The count is both sides together, never
   per side, so `<= 10` is the safety net under a fast-trading game. It fires
   early, which is why it is not the primary signal.
 
 **The endgame begins when the material on the board is gone** —
 `pointsOnBoard <= 26` and nothing else (`::reviewreport::endgameNow`, `:385`),
-with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:36`):
+with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:35`):
 
 - Speelman's 13 points a side is 26 on the board; Flear's "at most one piece
   besides kings and pawns" and Minev's board count land on the same figure.

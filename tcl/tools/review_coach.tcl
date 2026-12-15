@@ -1088,12 +1088,18 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         catch { set bnd [dict get $phases openingEnd] }
         if {$bnd ne ""} {
             set bm [moveAt $moves [dict get $bnd ply]]
-            if {$bm ne ""} {
+            # The move is not enough: the name has to exist too. annotationOf
+            # answers "" when there is no stored SAN and no phrase it can build,
+            # and a line reading "the middlegame begins with , when ..." asks the
+            # model to name a move that has no name.
+            set bmName ""
+            if {$bm ne ""} { catch { set bmName [annotationOf $bm] } }
+            if {$bmName ne ""} {
                 # The firing ply is the middlegame's first ply (phaseSplit sets
                 # midFrom to that move), so the phase begins WITH it - saying
                 # "after" would put the boundary one move late for the model.
-                lappend lines "the middlegame begins with [annotationOf $bm], when [boundaryWords $bnd]"
-                set boundary [annotationOf $bm]
+                lappend lines "the middlegame begins with $bmName, when [boundaryWords $bnd]"
+                set boundary $bmName
             }
         }
     } elseif {$phase eq "endgame"} {
@@ -1101,9 +1107,11 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         catch { set start [dict get $phases endgameStart] }
         if {$start ne ""} {
             set sm [moveAt $moves [dict get $start ply]]
-            if {$sm ne ""} {
-                lappend lines "the endgame phase begins with [annotationOf $sm], when the material on the board fell to [dict get $start points] points"
-                set boundary [annotationOf $sm]
+            set smName ""
+            if {$sm ne ""} { catch { set smName [annotationOf $sm] } }
+            if {$smName ne ""} {
+                lappend lines "the endgame phase begins with $smName, when the material on the board fell to [dict get $start points] points"
+                set boundary $smName
             }
         }
     }

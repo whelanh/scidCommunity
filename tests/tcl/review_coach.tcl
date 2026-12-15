@@ -1588,6 +1588,25 @@ checkEq "the mixedness signal is named with its own measurement" \
 checkEq "Smyrnov's test is named as the test it is" \
     [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]] \
     "the Smyrnov test was satisfied"
+# A boundary move with no name asks for nothing: the line is dropped rather than
+# emitted with a hole in it ("the middlegame begins with , when ..."), and the
+# facts then allow no move at all, which "none" already says.
+set namelessMoves {}
+set bndPly 0
+catch { set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply] }
+foreach nm $judged {
+    if {$bndPly ne "" && [dict get $nm ply] == $bndPly} {
+        lappend namelessMoves [dict merge $nm [dict create san "" fen_before "" played ""]]
+    } else {
+        lappend namelessMoves $nm
+    }
+}
+set npf [::reviewcoach::phaseFacts $namelessMoves middlegame]
+check "a boundary move with no name gets no line" \
+    [expr {[string first "the middlegame begins with ," $npf] < 0}] $npf
+check "and the phase then names no move at all" \
+    [expr {[string first "moves you may name in this phase: none" $npf] >= 0}] $npf
+
 check "and the facts do not claim both sides had a rook pair" \
     [expr {[string first "rooks were connected" \
         [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]]] < 0}]
@@ -1603,8 +1622,8 @@ checkEq "the boundary's move is named by its annotation" \
 # The endgame's edge is stated the same way, and the rules now ask for it too.
 # The split takes the first move after the opening's boundary whose board is
 # within the endgame total (26 points, kings excluded), so the fact names that
-# move and the total: the queens and a pair of rooks come off here, and the
-# recapture is the move on which the count crosses.
+# move and the total: both queens come off here (38 points to 20) and the
+# recapture is the move on which the count crosses; the rooks stay on the board.
 set endGame [walkedGame {r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 20} {
     {white d1d8 blunder 30 900}
     {black e8d8 best 900 900}

@@ -55,8 +55,9 @@ while a depth-limited search spends them on duplication and stops at the same
 place.
 
 The review pass is depth-limited in practice. Depth 22 finished in 3.6–6.4 s
-against a 120 s `movetime`, so at the shipped settings the depth bound arrives
-first by two orders of magnitude and the threads cannot buy anything. They still
+against a 120 s `movetime` — twenty to thirty times the headroom the cap allows —
+so at the shipped settings the depth bound arrives first and the threads cannot
+buy anything. They still
 cost: a fixed depth spent 8.4× the nodes for 2.1× the wall clock, and one judged
 move in four came out with a different label than the same position searched
 again, because the transposition table is written by every thread and read
@@ -81,14 +82,6 @@ is configured from ITS preset, under the same two rules: one thread, and Hash
 capped. The limits the verifier is then made to search under are the pass's, so a
 second opinion searches as deep, or as long, as the pass it is checking; the
 engine itself is the user's choice in both cases.
-
-The preset is the only input. A review pass is configured from its engine preset
-and the verifier - the second opinion on the Brilliant and Great labels - is
-configured from ITS preset, under the same two rules: one thread, and Hash
-capped. The limits the verifier is then made to search under are the pass's, so a
-second opinion searches as deep, or as long, as the pass it is checking; the
-engine itself is the user's choice in both cases. Nothing about the pass's limits
-rewrites the preset.
 
 A preset that states no Threads is left stating none: "" is the engine's own
 default, and the pass does not invent a UCI option the engine does not
