@@ -5891,6 +5891,17 @@ set helpText(Eboards) {<h1>Electronic Chess Boards</h1>
   pieces) follows the game as you step through it.</li>
   <li>So you can replay a game on the board: make the game's moves on
   the board, and the game follows.</li>
+  <li><b>Guided replay</b>: with a board that lights moves, step forward
+  once and the board lights the game's move. When you have made it on
+  the board, scidCommunity goes on to the next move, which the board
+  lights in turn, so you replay the whole game at your own pace. If a
+  piece ends up on the wrong square, the driver shows what to fix and
+  the game waits. At a move with variations, choose one on the screen
+  (or play it on the board). It is on by default; the switch is
+  <b>E-board: guided replay</b> in the engine window's configuration
+  pane. It needs a driver that reports the finished move, which Graham
+  O'Neill is adding to his drivers (December 2026); with an older driver
+  the board simply follows the screen as before.</li>
   <li>The driver can also step back through the game, or go to its
   start, from the board.</li>
   <li>A move the board reports that is not legal in the position on the

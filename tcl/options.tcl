@@ -335,6 +335,10 @@ set ::pinfo::SeeAlsoPND2WP "http://ws.gbv.de/seealso/pnd2wikipedia/?format=seeal
 set ::pinfo::dnburl        "http://d-nb.info/gnd"
 # all other ID resolvers come from [scidConfigFile resolvers]
 
+# An e-board steps the game on once the move it lit has been made on it.
+namespace eval ::enginewin {}
+set ::enginewin::eboardGuide 1
+
 # Defaults for Play versus Engine
 set ::sergame::isOpening 0
 set ::sergame::chosenOpening 0
@@ -781,7 +785,7 @@ proc options.write {{atExit 0}} {
           ::utils::sound::soundFolder ::utils::sound::announceNew \
           ::utils::sound::announceForward ::utils::sound::announceBack \
           ::utils::sound::moveSoundOnly ::utils::sound::soundTheme \
-          ::utils::sound::annotationCues \
+          ::utils::sound::annotationCues ::enginewin::eboardGuide \
           ::sergame::threshold ::sergame::isLimitedAnalysisTime ::sergame::showblunder ::sergame::showblundervalue \
           ::sergame::showevaluation ::sergame::analysisTime ::sergame::useChessClock ::sergame::storeEval \
           ::sergame::showDigitalClock ::sergame::clockFromGame \

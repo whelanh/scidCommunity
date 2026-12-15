@@ -55,6 +55,10 @@ set driver {
                 puts "move back 2"
                 puts "move start"
                 puts "move back"
+                # An engine's own remark, and then a board reporting what it
+                # holds once the lit move has been made (December 2026).
+                puts "info string NNUE evaluation enabled"
+                puts "info string rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR"
                 puts "bestmove e2e4"
             }
             quit { exit 0 }
@@ -111,8 +115,8 @@ checkEq "the search queued before the handshake is replaced by the screen's posi
     [lsearch -all -inline -glob $::sent(eb) position*] {{position startpos}}
 checkEq "the connection is marked as an e-board" [::engine::state eb eboard 0] 1
 set nav [lmap m $::got(eb) { if {[lindex $m 0] ne "InfoEboard"} continue; lindex $m 1 }]
-checkEq "move back N, move start and move back reach the window, in order" \
-    $nav {{back 2} {start 1} {back 1}}
+checkEq "move back N, move start, move back and the board's placement reach the window, in order" \
+    $nav {{back 2} {start 1} {back 1} {placed rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR}}
 set best [lsearch -inline -index 0 $::got(eb) InfoBestMove]
 checkEq "the board's move is the bestmove" [lindex $best 1 0] e2e4
 ::engine::close eb
@@ -157,6 +161,7 @@ check "eboardNav is lifted" [lift "proc ::enginewin::eboardNav \{id cmd count\} 
 check "playSearchLimits is lifted" [lift "proc ::enginewin::playSearchLimits \{id\} \{"]
 check "analyzeMainLine is lifted" [lift "proc ::enginewin::analyzeMainLine \{id\} \{"]
 check "protocolFor is lifted" [lift "proc ::enginewin::protocolFor \{uci\} \{"]
+check "eboardPlaced is lifted" [lift "proc ::enginewin::eboardPlaced \{id placement\} \{"]
 check "eboardIdentified is lifted" [lift "proc ::enginewin::eboardIdentified \{id\} \{"]
 
 puts "\nwhen the engine says who it is"
@@ -282,6 +287,38 @@ set ::enginewin::pgnviewer(1) 2
 ::enginewin::eboardNav 1 back 1
 ::enginewin::eboardNav 1 start 1
 checkEq "a PGN viewer's pane does not move the main game" $::log {}
+unset ::enginewin::pgnviewer(1)
+
+puts "\nguided replay: the board reports the lit move made"
+proc ::move::Forward {} { lappend ::log forward }
+set ::fen "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"
+proc sc_pos {sub} { return $::fen }
+set e4 rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR
+set ::enginewin::eboardGuide 1
+
+fresh
+::enginewin::eboardNav 1 placed $e4
+checkEq "the board holds the position on the screen: on to the next move" $::log {forward}
+
+fresh
+::enginewin::eboardNav 1 placed rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR
+checkEq "a piece on another square: nothing" $::log {}
+
+fresh
+set ::enginewin::eboardGuide 0
+::enginewin::eboardNav 1 placed $e4
+checkEq "guided replay switched off: nothing" $::log {}
+set ::enginewin::eboardGuide 1
+
+fresh
+set ::following 0
+::enginewin::eboardNav 1 placed $e4
+checkEq "a paused or locked window: nothing" $::log {}
+
+fresh
+set ::enginewin::pgnviewer(1) 2
+::enginewin::eboardNav 1 placed $e4
+checkEq "a PGN viewer's pane: nothing" $::log {}
 unset ::enginewin::pgnviewer(1)
 
 puts "\nAutoscan and Play from here"
