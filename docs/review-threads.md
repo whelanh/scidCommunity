@@ -74,6 +74,13 @@ sets both is read as time-capped - the cap is the limit it asked the pass to
 obey - and if such a search happens to finish on depth first, that pass is still
 not reproducible.
 
+The rule reads the limits the search will actually send, not the ones the preset
+would produce: `::review::effective` takes them as an argument, and the driver
+hands it the job's own. That matters for the verifier, which is configured from
+its own preset but searches under the primary pass's limits - without it, a
+verifier under a time cap could be sent one thread and an uncapped one could be
+sent the preset's threads.
+
 A preset that states no Threads is left stating none: "" is the engine's own
 default, and the pass does not invent a UCI option the engine does not
 advertise. The preset itself is never rewritten — only the numbers the pass
@@ -100,18 +107,18 @@ batch annotate, the rapid pass, the threat probe), so there is one rule.
 
 ## Re-measuring
 
-The study scripts do this, and `engine_pass.py --threads N` exists for the arm:
+The measurements came from a separate study tree, not from this one: the engine
+pass harness and the corpus are not part of this repository, so there is no script
+here to re-run. What a re-measurement has to reproduce is the shape of the
+experiment, and it is deliberately simple:
 
-```sh
-cd scripts/score-cap-study
-data/venv/bin/python engine_pass.py --corpus data/corpus.json --ids <ids> \
-    --mode warm --nodes 60000 --threads 4 --out data/threads/acc-t4.jsonl
-data/venv/bin/python study.py --evals data/threads/acc-t4.jsonl --label thread-t4 \
-    --tools ../../tcl/tools --caps 2000
-```
+- one engine pass per arm, the same positions in the same order, `MultiPV 1`,
+  the same depth or node budget, and only `Threads` varying between arms;
+- the second arm of the reproducibility check is the *same* settings run twice,
+  not a different thread count — that is what separates "the engine varies with
+  threads" from "the engine varies at all";
+- compare the per-move labels of two arms, not the engine's own evals: the
+  question is whether a reader's verdict changes, and a label is the verdict.
 
-Two passes at the same settings are the reproducible check: compare per-move
-labels from `data/moves-thread-*.tsv`. A harness cannot see this — the difference
-is not a failing assertion, it is a different answer to the same question.
-
-Full tables and the reading: `scripts/score-cap-study/threads.md`.
+A harness cannot see this: the difference is not a failing assertion, it is a
+different answer to the same question.

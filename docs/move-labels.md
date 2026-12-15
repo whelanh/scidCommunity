@@ -91,8 +91,12 @@ for exactly what the opponent takes, and a line that ends before quiet — too
 short, looping back on itself, or unplayable — claims nothing and answers `""`.
 It has no ply budget: the line is the bound.
 
-The report's key moments read it, so "gave away a rook" is still named where it
-matters. What it no longer does is overrule the ladder.
+The report's key moments read it on every move they already count as a moment —
+a brilliant, great or missed move, a blunder, mistake or inaccuracy — so "gave
+away a rook" is named wherever the move was one of those. A move the ladder calls
+`good` is not a key moment, and its material figure is not reported: a rook given
+away with the win secured is a fact about the board, not a moment in the game.
+What the measurement no longer does is overrule the ladder.
 
 `::movelabels::refine {label ctx}` takes the base label and a dict:
 

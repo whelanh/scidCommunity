@@ -1052,7 +1052,12 @@ proc ::reviewcoach::boundaryWords {b} {
     switch -- [dict get $b signal] {
         mixedness { return "the mixedness signal crossed [dict get $b value]" }
         pieces    { return "the pieces beyond the pawns fell to [dict get $b value]" }
-        smyrnov   { return "every minor piece had left its home square and both sides' rooks were connected" }
+        # The test, not a description of the board: its own rule counts a side
+        # with fewer than two rooks as connected, and a captured minor leaves an
+        # empty home square without ever having moved - so "both sides' rooks
+        # were connected" can be false about a position that satisfies the test.
+        # The definition lives in docs/phase-definitions.md.
+        smyrnov   { return "the Smyrnov test was satisfied" }
     }
     return "the position was no longer an opening"
 }
@@ -1063,6 +1068,9 @@ proc ::reviewcoach::phaseFacts {moves phase} {
     catch { set st [dict get $phases $phase] }
     if {$st eq ""} { return "" }
     set lines {}
+    # Whether the facts name where this phase began: the "moves you may name"
+    # line has to allow that one move when they do.
+    set boundary ""
     lappend lines "phase: $phase"
     set fromMove [expr {([dict get $st from] + 1) / 2}]
     set toMove [expr {([dict get $st to] + 1) / 2}]
@@ -1082,6 +1090,7 @@ proc ::reviewcoach::phaseFacts {moves phase} {
             set bm [moveAt $moves [dict get $bnd ply]]
             if {$bm ne ""} {
                 lappend lines "the middlegame begins after [annotationOf $bm], when [boundaryWords $bnd]"
+                set boundary [annotationOf $bm]
             }
         }
     } elseif {$phase eq "endgame"} {
@@ -1091,6 +1100,7 @@ proc ::reviewcoach::phaseFacts {moves phase} {
             set sm [moveAt $moves [dict get $start ply]]
             if {$sm ne ""} {
                 lappend lines "the endgame phase begins with [annotationOf $sm], when the material on the board fell to [dict get $start points] points"
+                set boundary [annotationOf $sm]
             }
         }
     }
@@ -1136,7 +1146,12 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         lappend lines "the moves that shaped this phase, in game order:"
         foreach n $notable { lappend lines "  $n" }
     } else {
-        lappend lines "moves you may name in this phase: none"
+        # The boundary line above already names a move, and the rules ask for it
+        # by name; "none" has to leave that one out or the phase's own facts
+        # forbid the sentence its own rules demand.
+        lappend lines [expr {$boundary ne "" \
+            ? "moves you may name in this phase: none besides the boundary move above" \
+            : "moves you may name in this phase: none"}]
     }
     return [join $lines "\n"]
 }

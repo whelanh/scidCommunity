@@ -1562,14 +1562,35 @@ check "and which signal crossed, with the number it crossed at" \
     [expr {[string first "when the pieces beyond the pawns fell to 10" $opf] >= 0}] $opf
 # The boundary belongs to the phase that starts there: the opening's own section
 # says nothing about it, because the game's first move is not a boundary.
+# A phase whose moves are all quiet has no notable move to name, but its own
+# boundary line names one - so "none" must except it, or the phase's facts forbid
+# the sentence the rules demand of it.
+set quietMoves {}
+foreach qm $judged { lappend quietMoves [dict merge $qm [dict create classification excellent]] }
+set qpf [::reviewcoach::phaseFacts $quietMoves middlegame]
+check "a phase of quiet moves has nothing to name but its boundary" \
+    [expr {[string first "none besides the boundary move above" $qpf] >= 0}] $qpf
+check "and the boundary it may name is the one the rules ask for" \
+    [expr {[string first "the middlegame begins after" $qpf] >= 0}] $qpf
+check "an opening with nothing notable still says none, flatly" \
+    [string match "*moves you may name in this phase: none" \
+        [::reviewcoach::phaseFacts $quietMoves opening]]
+
 check "and the opening section names no boundary" \
     [expr {[string first "phase ends after" [::reviewcoach::phaseFacts $judged opening]] < 0}]
 checkEq "the mixedness signal is named with its own measurement" \
     [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
     "the mixedness signal crossed 168"
-checkEq "and Smyrnov's test is named as the test it is" \
+# Smyrnov's test is named, not described: its own rule counts a side with fewer
+# than two rooks as connected, and a captured minor leaves an empty home square
+# without having moved, so a sentence about the board would claim more than the
+# test establishes. The definition lives in docs/phase-definitions.md.
+checkEq "Smyrnov's test is named as the test it is" \
     [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]] \
-    "every minor piece had left its home square and both sides' rooks were connected"
+    "the Smyrnov test was satisfied"
+check "and the facts do not claim both sides had a rook pair" \
+    [expr {[string first "rooks were connected" \
+        [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]]] < 0}]
 # The move the boundary names is an index entry, not a description: given the
 # SAN the pass stores, the annotation carries the number a reader looks for -
 # and the number is the FEN's own fullmove, which is what ::facts::annotated

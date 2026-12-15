@@ -410,7 +410,12 @@ set ::sent {}
 pump
 set huge [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
     {{Threads 64} {Hash 110000}} [dict create movetime 3000]]
-set token [::reviewdriver::start $huge {{4 {fen A}}} 3 [dict create depth 18] ::onProgress ::onDone]
+# The job searches under the limits it was given, so the cap that makes this a
+# time-bound pass has to be in THOSE limits, not only in the preset's: a preset
+# with a Time cap and a job sent to search on depth alone is a depth-bound pass,
+# and it runs on one thread (the case pinned below).
+set token [::reviewdriver::start $huge {{4 {fen A}}} 3 \
+    [dict create depth 18 movetime 3000] ::onProgress ::onDone]
 feed InfoConfig {}
 set opt [lsearch -inline $::sent {send 20 SetOptions*}]
 check "the pass takes only its share of the threads" [string match {*Threads 8*} $opt]
@@ -420,12 +425,25 @@ check "the preset's own numbers never reach the second engine" \
 # The note Review Settings shows prints the numbers configure() sent: the same
 # ::review::effective dict, so the dialog cannot promise a figure the pass does
 # not run with.
-set passEff [::review::effective $huge]
+set passEff [::review::effective $huge [dict create depth 18 movetime 3000]]
 check "the note's threads are the ones the pass was sent" \
     [string match "*Threads [dict get $passEff threads]*" $opt]
 check "and the note's hash" \
     [string match "*Hash [dict get $passEff hash]*" $opt]
 feed InfoBestMove {}
+pump
+
+# The same preset searched without a time cap is a depth-bound pass whatever the
+# preset says, because the limits sent with Go are the job's - which is the shape
+# a verifier has: its preset configures it, the pass's limits govern its search.
+set ::sent {}
+set token2 [::reviewdriver::start $huge {{4 {fen A}}} 3 \
+    [dict create depth 18] ::onProgress ::onDone]
+feed InfoConfig {}
+set opt2 [lsearch -inline $::sent {send 20 SetOptions*}]
+check "an uncapped search on a capped preset asks for one thread" \
+    [string match {*Threads 1*} $opt2]
+::reviewdriver::stop $token2
 pump
 
 puts "stopping a pass"
