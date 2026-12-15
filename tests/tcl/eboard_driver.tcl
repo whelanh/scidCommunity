@@ -55,10 +55,13 @@ set driver {
                 puts "move back 2"
                 puts "move start"
                 puts "move back"
-                # An engine's own remark, and then a board reporting what it
-                # holds once the lit move has been made (December 2026).
-                puts "info string NNUE evaluation enabled"
-                puts "info string rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR"
+                # A remark in the form a test build used, which is not a
+                # report, and then the board reporting what it holds once the
+                # lit move has been made ("move done", driver 1.3.1).
+                puts "info string rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR"
+                puts "move done rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR"
+                # A full FEN would do as well: only its placement is read.
+                puts "move done rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2"
                 puts "bestmove e2e4"
             }
             quit { exit 0 }
@@ -116,7 +119,7 @@ checkEq "the search queued before the handshake is replaced by the screen's posi
 checkEq "the connection is marked as an e-board" [::engine::state eb eboard 0] 1
 set nav [lmap m $::got(eb) { if {[lindex $m 0] ne "InfoEboard"} continue; lindex $m 1 }]
 checkEq "move back N, move start, move back and the board's placement reach the window, in order" \
-    $nav {{back 2} {start 1} {back 1} {placed rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR}}
+    $nav {{back 2} {start 1} {back 1} {placed rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR} {placed rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR}}
 set best [lsearch -inline -index 0 $::got(eb) InfoBestMove]
 checkEq "the board's move is the bestmove" [lindex $best 1 0] e2e4
 ::engine::close eb
