@@ -1923,8 +1923,8 @@ check "a different rook the better move leaves on d4 is not the same cost" \
 
 # An attack is only an attack if carrying it out wins material: a knight on c5
 # taken and answered by a rook winning the bishop is a poisoned piece, not a
-# hanging one. The punishment attacks c5 here, but the pawns on b4 and d4 take
-# the rook back, so the fact is not claimed.
+# hanging one. The punishment attacks c5 here, but the pawn on b4 takes the rook
+# back, so the fact is not claimed.
 set poisonedGame [walkedGame {r3k3/8/8/8/1P6/1N6/8/4K3 w - - 0 1} {
     {white b3c5 blunder 20 -200}
     {black a8c8 best -200 -200}

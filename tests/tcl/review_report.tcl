@@ -236,19 +236,18 @@ checkEq "in order of play" [list [dict get [lindex $keys 0] ply] [dict get [lind
 checkEq "the move number of a Black ply" [::reviewreport::moveNumber 20] {10...}
 checkEq "and of a White ply" [::reviewreport::moveNumber 9] {5.}
 
-# Material travels with a moment but does not rank one: the swing does. A rook
-# given away in a position whose result could not feel it (0.68 points, 900 ->
-# 850) is a candidate - the ladder called it an inaccuracy - but it ranks last;
-# the move that cost 15 points (900 -> 400) is kept, and the figure the material
-# walk measured rides along with it.
+# Material travels with a moment but does not rank one: the swing does. Two
+# candidates from the same won position, both an inaccuracy on the curve: 900 ->
+# 600 costs 6.4 points and 900 -> 400 costs 15.1, so the bigger swing is kept,
+# and the figure the material walk measured rides along with it.
 proc mvMoney {ply side cls before after loss san money} {
     return [dict create ply $ply side $side classification $cls \
         eval_before_white $before eval_after_white $after cp_loss $loss san $san \
         material_handed $money]
 }
 set moneyMoves [list \
-    [mvMoney 2  white inaccuracy 900 850 60  e4e5 500] \
-    [mvMoney 20 white inaccuracy 900 400 300 e4d5 500]]
+    [mvMoney 2  white inaccuracy 900 600 300 e4e5 500] \
+    [mvMoney 20 white mistake 900 400 500 e4d5 500]]
 set moneyKeys [::reviewreport::keyMoments $moneyMoves 5]
 checkEq "both labelled moves are candidates, whatever they handed over" \
     [llength $moneyKeys] 2
