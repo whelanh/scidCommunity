@@ -614,9 +614,16 @@ proc ::windows::switcher::releaseMouseEvent {fromBase x y {w .baseWin}} {
     return
   }
   if {$fromBase == $toBase} {
-    ::file::SwitchToBase [dict get $fromTile base]
-    if {[sc_base numGames $toBase] > 0} {
-      ::game::Load 1
+    set base [dict get $fromTile base]
+    ::file::SwitchToBase $base
+    # Every open database keeps the game it last had on the board, so a click
+    # that comes back to one resumes that game instead of replacing it with the
+    # first. Game 1 is only the landing place of a database with nothing loaded.
+    if {[sc_game number] == 0} {
+      if {[sc_base numGames $base] > 0} { ::game::Load 1 }
+    } else {
+      # Bring the resumed game into view in that database's game list.
+      ::windows::gamelist::Refresh 2
     }
   } elseif {[dict get $fromTile kind] eq "open"} {
     ::windows::gamelist::CopyGames "" [dict get $fromTile base] $toBase
