@@ -359,6 +359,15 @@ check "the sacrifice costs two" \
 checkEq "a sound sacrifice is brilliant" \
     [::movelabels::refine good [rctx is_best 1 cp_before 20 cp_after 10 ply 14 \
         fen_before $sacFen fen_after $sacAfter played f3e5 pv_after_played {c6e5}]] brilliant
+# The drop is judged on the ladder's own measure: a root-best move whose
+# successor search disagrees by under 5 points is still a sacrifice that kept
+# the game; one that lost 5 points or more is an error and cannot be brilliant.
+checkEq "a sacrifice that re-searches 3 points worse is still brilliant" \
+    [::movelabels::refine good [rctx is_best 1 cp_before 0 cp_after -30 ply 14 \
+        fen_before $sacFen fen_after $sacAfter played f3e5 pv_after_played {c6e5}]] brilliant
+checkEq "a sacrifice that re-searches 6 points worse is not brilliant" \
+    [::movelabels::refine good [rctx is_best 1 cp_before 0 cp_after -60 ply 14 \
+        fen_before $sacFen fen_after $sacAfter played f3e5 pv_after_played {c6e5}]] good
 checkEq "without the board it cannot be called brilliant" \
     [::movelabels::refine good [rctx is_best 1 cp_before 20 cp_after 10 ply 14]] good
 # Brilliant is the label that most needs evidence: the rule is that the line

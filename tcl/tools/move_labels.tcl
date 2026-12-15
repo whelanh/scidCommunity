@@ -497,8 +497,15 @@ proc ::movelabels::refine {label ctx} {
     # Nothing is brilliant in a position that was already won: the piece is not
     # being given up for the win, it is being given up while winning. A line that
     # reaches a mate is the exception.
+    # A brilliant may not be an error: its own drop has to stay inside the
+    # `good` rung, under five winning-chance points. This is the ladder's own
+    # word, not a centipawn tolerance, and it is the only place the drop is
+    # judged for a best move - label() returns `best` on is_best before it
+    # computes a drop, so a root-best move that re-searches much worse would
+    # otherwise reach this branch with nothing having weighed its loss.
     if {$A(is_best) && !$inBook && ![praiseClosed $A(cp_before) $A(cp_after)] \
-        && $A(cp_before) <= 500 && $A(cp_after) >= -50 && $A(cp_loss) <= 20} {
+        && $A(cp_before) <= 500 && $A(cp_after) >= -50 \
+        && [winDrop $A(cp_before) $A(cp_after)] < 5} {
         set sacrificed 0
         if {$A(fen_before) ne "" && $A(fen_after) ne ""} {
             # the mover is the side that was to move in fen_before
