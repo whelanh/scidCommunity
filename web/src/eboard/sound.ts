@@ -52,8 +52,9 @@ export function playAlertCue(): void {
 }
 
 /**
- * Four descending two-tone chimes across ~4.6s so an idle Bluetooth speaker
- * has ~2s to wake up and still plays at least 2.5 clear chimes.
+ * Four descending two-tone chimes across ~4.7s (final note ends at 4.70s,
+ * oscillator stops at 4.72s) so an idle Bluetooth speaker has ~2s to wake up
+ * and still plays at least 2.5 clear chimes.
  */
 export function playDisconnectCue(): void {
   try {
