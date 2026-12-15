@@ -61,11 +61,18 @@ cannot buy anything.
 `::review::effective` (`tcl/tools/game_review.tcl`) reads the limits the pass will
 search under and decides Threads from them:
 
-- **Depth-bound** (`::review::passLimits` gives no movetime): **1 thread**,
-  whatever the preset's Threads say. The depth arrives either way; the threads
-  would only add duplicated nodes, wall time and a different label on a rerun.
-- **Time-bound** (movetime set): the preset's Threads, still capped at
+- **No time cap** (`::review::passLimits` gives no movetime): **1 thread**,
+  whatever the preset's Threads say. The pass is bounded by depth either way -
+  `passLimits` always supplies one - and the threads would only add duplicated
+  nodes, wall time and a different label on a rerun.
+- **A time cap** (movetime set): the preset's Threads, still capped at
   `MAX_PASS_THREADS` (8), because there the extra nodes buy depth.
+
+The discriminator is the time cap, not the presence of a Depth: every pass has a
+Depth, so "depth-bound" on its own would describe all of them. A preset that
+sets both is read as time-capped - the cap is the limit it asked the pass to
+obey - and if such a search happens to finish on depth first, that pass is still
+not reproducible.
 
 A preset that states no Threads is left stating none: "" is the engine's own
 default, and the pass does not invent a UCI option the engine does not

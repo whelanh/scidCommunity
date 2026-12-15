@@ -87,10 +87,16 @@ checkEq "40...Nc5 changed nothing measurable" [::movelabels::label 735 681] exce
 checkEq "a pawn at level is an inaccuracy" [::movelabels::label 0 -100] inaccuracy
 checkEq "two pawns at level are a mistake" [::movelabels::label 0 -200] mistake
 checkEq "three pawns at level are a blunder" [::movelabels::label 0 -300] blunder
-# A score at or past the ceiling is a proved win, not a pawn count, so the pair
-# carries no centipawn loss: the curve still answers, and a collapse is a blunder
-# whatever the numbers were.
-checkEq "a pair past the ceiling has no centipawn loss" [::movelabels::cpLoss 2000 1650] 0
+# A score at or past the ceiling is a proved win, not a pawn count. Two proved
+# wins are one thing (no measurable loss); a pair that crosses the ceiling is the
+# swing the report ranks on, and a proved win becoming a proved loss reads 1000.
+checkEq "two proved wins carry no centipawn loss" [::movelabels::cpLoss 3000 2500] 0
+checkEq "both in the same lost region carries none either" [::movelabels::cpLoss -2500 -3000] 0
+checkEq "a proved win becoming a proved loss is the largest there is" \
+    [::movelabels::cpLoss 2500 -2500] 1000
+checkEq "and a proved win falling out of the ceiling is a real loss" \
+    [::movelabels::cpLoss 2000 900] 1000
+checkEq "while a step inside the ceiling is what it is" [::movelabels::cpLoss 2000 1999] 1
 checkEq "and a collapse from the ceiling is still a blunder" [::movelabels::label 2000 -1000] blunder
 
 # A mate is worth 100%, so losing one is the biggest drop there is; keeping the
@@ -143,9 +149,13 @@ checkEq "losing a mate in a mate-to-mate pair is still a blunder" \
 # commentary built from the same verdict invented a collapse.
 set m17 [::movelabels::mateToCp 17]
 set m13 [::movelabels::mateToCp 13]
-checkEq "giving up a forced mate for a proved win is no loss" \
+# A mate held is not a count of pawns, so cpLoss answers 0 for a mate given up;
+# the win curve measures what the certainty cost, and a position that still wins
+# is barely moved by it - the game is still won by eight pawns. `miss` is not the
+# answer here either: it needs the win itself to go, and this move kept it.
+checkEq "giving up a forced mate for a proved win costs no centipawns here" \
     [::movelabels::cpLoss $m17 8229] 0
-checkEq "and is not what the ladder calls it" \
+checkEq "and the win band reads a still-won game as barely moved" \
     [::movelabels::label $m17 8229] excellent
 checkEq "a mate kept for a longer mate is no loss" \
     [::movelabels::label [::movelabels::mateToCp 12] 9165] excellent
@@ -154,9 +164,10 @@ checkEq "a mate kept for a longer mate is no loss" \
 checkEq "a mate given up for a level position is a blunder" \
     [::movelabels::label $m13 0] blunder
 # Walking into a mate from a position already lost costs only what the game still
-# had left: 6.2 points of a 6.2% chance. The game was decided before the move, so
-# the label is not a blunder - the ladder has no word for "the loss got worse in a
-# game already lost", and giving it one is the salt in the wound this ladder dropped.
+# had left: winPercent(-796) is 5.07%, so the move gives up 5.07 points. The game
+# was decided before the move, so the label is not a blunder - the ladder has no
+# word for "the loss got worse in a game already lost", and giving it one is the
+# salt in the wound this ladder dropped.
 checkEq "walking into a mate from a lost position costs what was left" \
     [::movelabels::label -796 [::movelabels::mateToCp -12]] inaccuracy
 

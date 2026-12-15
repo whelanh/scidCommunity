@@ -1103,6 +1103,12 @@ check "the rules ask for the boundary move FACTS names" \
         && [string first "the move the endgame began with" $pr] >= 0}] $pr
 check "and say the opening, which starts with the game, has none" \
     [expr {[string first "the opening, which starts with the game" $pr] >= 0}] $pr
+# The boundary sentence names a move without saying what it allowed, which the
+# "name a move only when you are stating what it allowed" rule otherwise forbids:
+# the exception has to be in the rule the model reads, or it has two instructions
+# and the sentence it was just asked for is the one they disagree about.
+check "and the naming rule excepts the boundary move it asks for" \
+    [expr {[string first "or when it is the boundary move the rule above asks you to name" $pr] >= 0}] $pr
 
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \

@@ -147,23 +147,27 @@ proc ::movelabels::forMover {cp mate stm mover} {
     return [expr {-$val}]
 }
 
-# Centipawns given up, mate-aware and capped: a mate thrown away is the largest
-# loss the ladder has a name for, and an uncapped mate distance would dwarf it.
+# Centipawns given up, mate-aware and capped. It is a measurement the report and
+# the refinement rules read; the ladder's word comes from ::movelabels::winDrop.
 #
-# Two guards keep the banded ladder from inventing a loss, and both are about the
-# units rather than about the move:
+# Three guards keep it from inventing a loss, and all three are about the units
+# rather than about the move:
 #
 #   * A mate the mover holds is a distance to mate, not a count of pawns, so it
-#     cannot be subtracted from the evaluation of what the move reached. Giving up
-#     a mate for a position that still wins is a loss of certainty, and the win
-#     band is the scale that measures it - as it does for a mate given up for a
-#     level position, where it still says blunder. Walking INTO a mate is the other
-#     pair, and there the cp band still reads the largest loss there is.
+#     cannot be subtracted from the evaluation of what the move reached: a mate
+#     before the move answers 0. Giving up a mate is measured on the win curve
+#     instead, which is why a mate given up for a still-won position costs almost
+#     nothing there, while one given up for a level position is the largest drop
+#     the ladder has - and `miss` is the refinement that names either as a missed
+#     win. A mate for each side in one pair is the largest loss there is (1000).
+#   * Walking INTO a mate is the other direction, and there the capped difference
+#     is already the largest loss: a mate encodes past the ceiling.
 #   * Past DECISIVE_CP a score is the engine's encoding of a win it has proved, not
 #     a pawn count: it answers 9165 for a position it mates in 13 and 800 for the
 #     same position with a different hash in hand. Two such numbers cannot be
-#     subtracted into a loss either, so the cp band abstains and the win curve -
-#     which has flattened by then - decides.
+#     subtracted into a loss, so a pair that stays inside the same proved region
+#     abstains and the win curve - which has flattened by then - decides. A pair
+#     that crosses the ceiling is a real swing and does not abstain.
 proc ::movelabels::cpLoss {before after} {
     variable DECISIVE_CP
     if {[isMate $before] && [isMate $after]} {
@@ -179,9 +183,15 @@ proc ::movelabels::cpLoss {before after} {
     if {[isMate $before] && $before > 0} { return 0 }
     set b [capCp $before]
     set a [capCp $after]
-    if {![isMate $b] && ![isMate $a] \
-        && (abs($b) >= $DECISIVE_CP || abs($a) >= $DECISIVE_CP)} {
-        return 0
+    # Both ends inside the same proved region: one thing to this function,
+    # whatever the engine's raw thousands were. A pair that crosses the ceiling
+    # is the swing the report ranks on - a proved win becoming a proved loss
+    # reads 1000, not 0.
+    if {![isMate $b] && ![isMate $a]} {
+        if {($b >= $DECISIVE_CP && $a >= $DECISIVE_CP) \
+            || ($b <= -$DECISIVE_CP && $a <= -$DECISIVE_CP)} {
+            return 0
+        }
     }
     return [expr {min(1000, max(0, $b - $a))}]
 }

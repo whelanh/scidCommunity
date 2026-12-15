@@ -1323,7 +1323,7 @@ Rules:
 - When FACTS says where this phase began - the move the middlegame starts after, or the move the endgame began with - and what put it there, name it in the sentence that opens the phase. A phase FACTS gives no such line for (the opening, which starts with the game) says nothing about a boundary.
 - Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
-- Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
+- Name a move only when you are stating what it allowed or prevented - or when it is the boundary move the rule above asks you to name. Never simply report that a move was played.
 - Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
 - A move the game did not play is hypothetical, and written as one: what the side could have played, or what would have followed had it played it. It carries its number like any other move, and is never written as a move that happened.
 - Whether a move is hypothetical is a question about that move alone, not about the line it sits in: a move the game played is a fact and is written as one, and a move it did not play stays hypothetical however close to it that line runs.

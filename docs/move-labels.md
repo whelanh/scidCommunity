@@ -169,9 +169,12 @@ half of that is fixed above; the other half is where the pair comes from at all.
 before it and the position it reached: `before` is the best line's score at the
 root, and `after` is the score of the search of the reached position
 (`::reviewdriver::results` at `ply`) — the same figure the comment's `[%eval]`
-carries, negated to the mover's side. Only when the pass never searched the
-reached position does the root's own score for the played move's line answer
-instead.
+carries, negated to the mover's side. The root's own score for the played move's
+line answers instead only when there is no readable successor to use: the pass
+never searched the reached position, or it searched it and the engine answered a
+bound (`lowerbound`/`upperbound`) rather than a score — a search that never
+finished, which is not a verdict. That fallback is the one place the label can
+read a root figure, and it is a missing measurement rather than a preference.
 
 The alternative was to prefer that root score whenever the engine had ranked the
 move, and it is what produced `43...Rxf4` = Blunder beside `[%eval -82.29]`: the
@@ -245,7 +248,7 @@ is withdrawn at +1.50 but not at +1.40, and a forced mate in a won position is
 still `great`. The material walk is checked on real boards (a rook given away in a
 lost position and in a won one, a piece for a pawn that needs two plies to settle,
 an even trade that nets zero, a line too short to settle, an unplayable line) and
-the refinement path is checked to leave the label alone in every one of them; 186
+the refinement path is checked to leave the label alone in every one of them; 190
 checks in all. The mate-and-ceiling rows pin the pair the review actually receives
 from a won endgame — a mate before the move, a proved-win score after it — and
 assert that no move between two won positions is ever a loss.
