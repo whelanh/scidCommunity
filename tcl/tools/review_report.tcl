@@ -28,12 +28,11 @@
 # [Game review] so a second pass replaces it rather than stacking another one.
 
 namespace eval ::reviewreport {
-    variable CLASS_WEIGHT
-    array set CLASS_WEIGHT {
-        brilliant 9 miss 8 great 7 blunder 6 mistake 4 inaccuracy 1.5
-    }
     variable PIECE_VALUE
     array set PIECE_VALUE {p 1 n 3 b 3 r 5 q 9 k 0}
+    # A key moment has to have moved the game: five winning-chance points, where
+    # the ladder stops calling a move `good`.
+    variable KEY_MOMENT_FLOOR 5.0
     # Catalogue words read out of a file this session, keyed "$lang|$key".
     variable CATALOGUE_CACHE {}
 }
@@ -145,28 +144,27 @@ proc ::reviewreport::estimateElo {accuracy acpl} {
     return [expr {round(max(300, min(2900, $fromAcpl + $adjust * 0.2)))}]
 }
 
-# Key moments: the biggest swings, weighted by the label the move earned, the
-# winning chances it cost and the material it settled, with chosen moments at
-# least four plies apart.
+# Key moments: the moves that changed the game's result-chance most, in either
+# direction. The measure is the size of the swing - the winning chances before the
+# move against the chances after it - and nothing else.
 #
-# The score is the label's weight, twice the win-percentage drop, and the settled
-# material. `cp_loss` is deliberately NOT in it: it is a second copy of the same
-# severity in a different unit, and in a decided position the two disagree badly -
-# a proved win that fell to +8.00 reads 1000 centipawns of loss (the figure is
-# clamped there) against 7 points on the curve, which put it level with a real
-# ten-pawn blunder. One measure ranks: the one the label is decided on.
+# The label travels with the moment because the report prints it and the coach
+# describes it; it does not rank. A brilliant find that swung the game thirty
+# points and a blunder that cost thirty are the same kind of moment, and the word
+# is how the reader is told which is which. Nor does a move's material figure
+# rank: it is a fact about the board, and a move that gave away a rook in a game
+# whose result could not change did not shape that result.
 #
-# `material_handed` is the settled figure the report names (::movelabels::materialHanded),
-# in centipawns, so a move that gave away a rook outranks a bigger win chance lost
-# in a position where nothing went over the board. It is capped at 600; a move
-# whose line could not show the settlement contributes nothing extra, because an
-# unknown severity must not outrank a measured one.
+# A floor of five points keeps the list to moves that changed something: under
+# that, the label is `good` or better and the game did not move.
+
 proc ::reviewreport::keyMoments {moves {max 5}} {
-    variable CLASS_WEIGHT
+    variable KEY_MOMENT_FLOOR
     set cands {}
     foreach m $moves {
-        set cls [dict get $m classification]
-        if {![info exists CLASS_WEIGHT($cls)]} { continue }
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {$cls eq ""} { continue }
         set ply [dict get $m ply]
         set side [dict get $m side]
         set eb [expr {[dict get $m eval_before_white] ne "" ? [dict get $m eval_before_white] : 0}]
@@ -174,6 +172,7 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         set wpB [winPct $eb]
         set wpA [winPct $ea]
         set delta [expr {abs($wpB - $wpA)}]
+        if {$delta < $KEY_MOMENT_FLOOR} { continue }
         set loss [dict get $m cp_loss]
         set handed 0
         catch {
@@ -181,8 +180,7 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         }
         set san ""
         catch { set san [dict get $m san] }
-        set score [expr {60 * $CLASS_WEIGHT($cls) + 2 * $delta \
-            + min(600, max(0, $handed))}]
+        set score $delta
         lappend cands [dict create ply $ply side $side san $san \
             classification $cls cp_loss $loss win_pct_delta $delta \
             material_handed $handed score $score]

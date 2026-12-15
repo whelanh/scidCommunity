@@ -236,10 +236,10 @@ checkEq "in order of play" [list [dict get [lindex $keys 0] ply] [dict get [lind
 checkEq "the move number of a Black ply" [::reviewreport::moveNumber 20] {10...}
 checkEq "and of a White ply" [::reviewreport::moveNumber 9] {5.}
 
-# The settled material ranks beside the centipawn loss, on the same scale: a rook
-# given away in a decided position outranks a bigger loss that cost nothing on the
-# board. The figure is the label gate's own (::movelabels::materialHanded), so the
-# ranking and the label cannot disagree about the same move.
+# Material travels with a moment but does not rank one: the swing does. A rook
+# given away in a position whose result could not feel it (0.6 points) is below
+# the floor and is not a moment at all, whatever the board says; the move that
+# cost 5.7 points is, and the figure the label gate measured rides along with it.
 proc mvMoney {ply side cls before after loss san money} {
     return [dict create ply $ply side $side classification $cls \
         eval_before_white $before eval_after_white $after cp_loss $loss san $san \
@@ -247,16 +247,15 @@ proc mvMoney {ply side cls before after loss san money} {
 }
 set moneyMoves [list \
     [mvMoney 2  white inaccuracy 900 850 60  e4e5 500] \
-    [mvMoney 20 white inaccuracy 900 400 300 e4d5 ""]]
-set moneyKeys [::reviewreport::keyMoments $moneyMoves 1]
-checkEq "the settled material decides which moment is kept" \
-    [dict get [lindex $moneyKeys 0] ply] 2
-checkEq "and the figure travels with the moment" \
+    [mvMoney 20 white inaccuracy 900 400 300 e4d5 500]]
+set moneyKeys [::reviewreport::keyMoments $moneyMoves 5]
+checkEq "a swing under five points is not a moment, whatever it handed over" \
+    [llength $moneyKeys] 1
+checkEq "the move that moved the game is the one kept" \
+    [dict get [lindex $moneyKeys 0] ply] 20
+checkEq "and the material figure travels with it" \
     [dict get [lindex $moneyKeys 0] material_handed] 500
-# An unknown settlement contributes nothing: it must not outrank a measured one.
-checkEq "an unmeasured settlement ranks as nothing" \
-    [dict get [lindex [::reviewreport::keyMoments $moneyMoves 5] 1] material_handed] 0
-checkEq "a move with no material figure at all is ranked as before" \
+checkEq "a move with no material figure at all is ranked the same way" \
     [dict get [lindex $keys 0] material_handed] 0
 
 # The ranking reads the one measure: a proved win that fell to +8.00 (1000 cp of
@@ -269,8 +268,10 @@ set collapseMoves [list \
 set collapseKeys [::reviewreport::keyMoments $collapseMoves 1]
 checkEq "a proved win fallen to +8.00 does not outrank a level blunder" \
     [dict get [lindex $collapseKeys 0] ply] 20
-checkEq "and both are still moments" \
-    [llength [::reviewreport::keyMoments $collapseMoves 2]] 2
+# It is not a moment at all: five points is the floor, and that pair is worth
+# 4.99 on the curve - which is the honest answer to "the score fell 1000cp".
+checkEq "and it is below the floor, so it is not a moment" \
+    [llength [::reviewreport::keyMoments $collapseMoves 2]] 1
 # The same swing with different centipawn figures ranks the same: the term that
 # used to separate them is gone, because it was the same severity twice.
 set twinMoves [list \
