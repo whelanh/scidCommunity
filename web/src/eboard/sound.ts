@@ -52,8 +52,8 @@ export function playAlertCue(): void {
 }
 
 /**
- * Three descending two-tone chimes across ~3.3s so an idle Bluetooth speaker
- * has time to wake up on the first chime and still plays chimes 2 and 3 clearly.
+ * Four descending two-tone chimes across ~4.6s so an idle Bluetooth speaker
+ * has ~2s to wake up and still plays at least 2.5 clear chimes.
  */
 export function playDisconnectCue(): void {
   try {
@@ -66,7 +66,9 @@ export function playDisconnectCue(): void {
       { freq: 440, offset: 1.4, dur: 0.16 },
       { freq: 310, offset: 1.58, dur: 0.24 },
       { freq: 440, offset: 2.8, dur: 0.16 },
-      { freq: 310, offset: 2.98, dur: 0.32 },
+      { freq: 310, offset: 2.98, dur: 0.24 },
+      { freq: 440, offset: 4.2, dur: 0.16 },
+      { freq: 310, offset: 4.38, dur: 0.32 },
     ];
     for (const n of notes) {
       const osc = ctx.createOscillator();
