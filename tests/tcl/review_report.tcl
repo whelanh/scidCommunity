@@ -237,9 +237,9 @@ checkEq "the move number of a Black ply" [::reviewreport::moveNumber 20] {10...}
 checkEq "and of a White ply" [::reviewreport::moveNumber 9] {5.}
 
 # Material travels with a moment but does not rank one: the swing does. Two
-# candidates from the same won position, both an inaccuracy on the curve: 900 ->
-# 600 costs 6.4 points and 900 -> 400 costs 15.1, so the bigger swing is kept,
-# and the figure the material walk measured rides along with it.
+# candidates from the same won position: 900 -> 600 costs 6.4 points (an
+# inaccuracy) and 900 -> 400 costs 15.1 (a mistake), so the bigger swing is
+# kept, and the figure the material walk measured rides along with it.
 proc mvMoney {ply side cls before after loss san money} {
     return [dict create ply $ply side $side classification $cls \
         eval_before_white $before eval_after_white $after cp_loss $loss san $san \

@@ -36,10 +36,12 @@ One question is asked, and it is the one a reader cares about: how much of the
 chance of winning the game did the move give up. Everything else follows from
 it, including what the ladder deliberately does not flag — **a loss the curve
 cannot see did not change the game**. In a decided position a piece can be given
-away for a hundredth of a win-percentage point and the move reads `excellent`
-(a rook given back at +25.00 costs 0.05); at +9.00 a bishop given back costs 8.15
-and reads `inaccuracy`, a rook 15.1 and `mistake`. The move did cost something
-either way, but it did not cost the game, and the review does not rub it in. The board fact is still recorded and the report still names it (see
+away for nothing on the ladder and the move reads `excellent`: at +25.00 a rook
+given back reads 0.00, because both ends sit above the ceiling and are read as
+the same proved win. Below the ceiling the cost is real: at +9.00 a bishop given
+back costs 8.15 and reads `inaccuracy`, a rook 15.1 and `mistake`. The move did
+cost something either way, but it did not cost the game, and the review does not
+rub it in. The board fact is still recorded and the report still names it (see
 *Material, as a fact*), but it does not change the word.
 
 Neither the pair nor the drop is ever negative, so a move that improves the
