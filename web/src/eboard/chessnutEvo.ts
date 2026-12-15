@@ -10,6 +10,8 @@ export const DEFAULT_EVO_WS_PORT = 8888;
 
 const CONNECT_TIMEOUT_MS = 5000;
 const MIN_WRITE_INTERVAL_MS = 20;
+const HEARTBEAT_INTERVAL_MS = 10_000;
+const HEARTBEAT_TIMEOUT_MS = 4_000;
 
 export type RgbColor = readonly [number, number, number];
 
@@ -288,6 +290,10 @@ export class ChessnutEvoAdapter implements EboardAdapter {
   private connectToken = 0;
   private ledBatchSeq = 0;
   private cancelPendingConnect: (() => void) | null = null;
+  private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
+  private heartbeatTimeout: ReturnType<typeof setTimeout> | null = null;
+  private heartbeatProbeInFlight = false;
+  private lastMessageAt = 0;
 
   isSupported(): boolean {
     return typeof WebSocket !== "undefined";
@@ -413,6 +419,8 @@ export class ChessnutEvoAdapter implements EboardAdapter {
 
     ws.onmessage = (ev: MessageEvent) => {
       if (this.connectToken !== token || this.ws !== ws) return;
+      this.lastMessageAt = Date.now();
+      this.clearHeartbeatTimeout();
       if (typeof ev.data !== "string") return;
       const raw = ev.data.trim();
       const canonical = parseEvoPlacement(raw, false);
@@ -433,6 +441,7 @@ export class ChessnutEvoAdapter implements EboardAdapter {
 
     ws.onclose = () => {
       if (this.connectToken !== token || this.ws !== ws) return;
+      this.clearHeartbeat();
       this.ws = null;
       this.lastRawPlacement = null;
       this.activeLedColors.clear();
@@ -463,6 +472,8 @@ export class ChessnutEvoAdapter implements EboardAdapter {
       transport: "ws",
     });
 
+    this.lastMessageAt = Date.now();
+    this.startHeartbeat(token, ws);
     await this.sendCommand(token, ws, "fen").catch(() => {});
   }
 
@@ -558,16 +569,82 @@ export class ChessnutEvoAdapter implements EboardAdapter {
     token: number,
     ws: WebSocket,
     cmd: string
-  ): Promise<void> {
-    const run = async () => {
-      await this.paceAndSend(token, ws, cmd);
+  ): Promise<boolean> {
+    const run = async (): Promise<boolean> => {
+      return await this.paceAndSend(token, ws, cmd);
     };
     const next = this.writeQueue.then(run, run);
-    this.writeQueue = next.catch(() => {});
+    this.writeQueue = next.then(
+      () => {},
+      () => {}
+    );
     return next;
   }
 
+  private startHeartbeat(token: number, ws: WebSocket): void {
+    this.clearHeartbeat();
+    this.heartbeatInterval = setInterval(() => {
+      if (
+        this.connectToken !== token ||
+        this.ws !== ws ||
+        ws.readyState !== WebSocket.OPEN
+      ) {
+        this.clearHeartbeat();
+        return;
+      }
+      // Only probe when idle so active play generates zero extra traffic.
+      if (Date.now() - this.lastMessageAt < HEARTBEAT_INTERVAL_MS - 1500) {
+        return;
+      }
+      if (this.heartbeatProbeInFlight || this.heartbeatTimeout !== null) {
+        return;
+      }
+      this.heartbeatProbeInFlight = true;
+      void this.sendCommand(token, ws, "fen")
+        .then((sent) => {
+          if (this.connectToken !== token || this.ws !== ws) return;
+          if (!sent || !this.heartbeatProbeInFlight) {
+            this.heartbeatProbeInFlight = false;
+            return;
+          }
+          // Start the response deadline only after "fen" is actually written to
+          // the socket so queued LED batches do not eat into the timeout.
+          this.heartbeatTimeout = setTimeout(() => {
+            this.heartbeatTimeout = null;
+            this.heartbeatProbeInFlight = false;
+            if (this.connectToken !== token || this.ws !== ws) return;
+            this.detachAndCloseSocket(false);
+            this.emitStatus({
+              state: "disconnected",
+              error: "Chessnut Evo stopped responding (asleep or network lost)",
+            });
+          }, HEARTBEAT_TIMEOUT_MS);
+        })
+        .catch(() => {
+          if (this.connectToken !== token || this.ws !== ws) return;
+          this.heartbeatProbeInFlight = false;
+        });
+    }, HEARTBEAT_INTERVAL_MS);
+  }
+
+  private clearHeartbeatTimeout(): void {
+    this.heartbeatProbeInFlight = false;
+    if (this.heartbeatTimeout !== null) {
+      clearTimeout(this.heartbeatTimeout);
+      this.heartbeatTimeout = null;
+    }
+  }
+
+  private clearHeartbeat(): void {
+    if (this.heartbeatInterval !== null) {
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = null;
+    }
+    this.clearHeartbeatTimeout();
+  }
+
   private detachAndCloseSocket(sendLedOff: boolean): void {
+    this.clearHeartbeat();
     const abort = this.cancelPendingConnect;
     this.cancelPendingConnect = null;
     if (abort) abort();

@@ -4,7 +4,10 @@ import {
   isMixedContentWsBlocked,
   normalizeEvoWsUrl,
 } from "../eboard/chessnutEvo";
-import type { UseEboardResult } from "../eboard/useEboard";
+import type {
+  PhysicalOrientation,
+  UseEboardResult,
+} from "../eboard/useEboard";
 import { LAYOUT_PRESETS, type LayoutPresetId } from "../layout/dockLayout";
 
 interface TopBarProps {
@@ -59,17 +62,22 @@ export function TopBar({
   const activeBase = bases.find((b) => b.baseId === activeBaseId) ?? null;
   const ebConnected = eboard.status.state === "connected";
   const ebConnecting = eboard.status.state === "connecting";
+  const ebUnexpectedDisconnect =
+    eboard.status.state === "disconnected" && Boolean(eboard.status.error);
+  const ebProblem =
+    eboard.status.state === "error" || ebUnexpectedDisconnect;
   const ebMismatchCount =
     eboard.syncState.kind === "mismatch"
       ? eboard.syncState.diffSquares.length
       : 0;
+  const ebHasMismatch = ebConnected && ebMismatchCount > 0;
   const ebDotClass = ebConnected
     ? eboard.syncState.kind === "synced"
       ? "synced"
-      : eboard.syncState.kind === "mismatch"
+      : ebHasMismatch
         ? "mismatch"
         : "pending"
-    : eboard.status.state === "error"
+    : ebProblem
       ? "error"
       : "";
   const ebButtonLabel = ebConnecting
@@ -80,7 +88,11 @@ export function TopBar({
         : eboard.status.batteryPct !== undefined
           ? `Board ${eboard.status.batteryPct}%`
           : "Board"
-      : "Board";
+      : ebUnexpectedDisconnect
+        ? "Disconnected"
+        : eboard.status.state === "error"
+          ? "Board Error"
+          : "Board";
 
   const [evoUrlDraft, setEvoUrlDraft] = useState(eboard.prefs.evoWsUrl);
   useEffect(() => {
@@ -204,7 +216,7 @@ export function TopBar({
         )}
         <button
           type="button"
-          className={`btn ${ebConnected ? "btn-active" : ""}`}
+          className={`btn ${ebConnected ? "btn-active" : ebProblem ? "btn-danger" : ""}`}
           popoverTarget="eboard-popover"
           title={
             ebConnected
@@ -213,13 +225,15 @@ export function TopBar({
                     ? "EVO WS"
                     : eboard.status.transport?.toUpperCase()
                 }) — ${
-                  eboard.syncState.kind === "mismatch"
+                  ebHasMismatch
                     ? `${ebMismatchCount} square(s) out of sync`
                     : eboard.syncState.kind === "synced"
                       ? "Synced"
                       : "Waiting for board state…"
                 }`
-              : "Connect electronic chess board (Chessnut USB / Bluetooth / Evo WebSocket)"
+              : ebProblem && eboard.status.error
+                ? `E-board disconnected: ${eboard.status.error}`
+                : "Connect electronic chess board (Chessnut USB / Bluetooth / Evo WebSocket)"
           }
         >
           {ebDotClass && (
@@ -408,7 +422,7 @@ export function TopBar({
                 )}
               </div>
               <div className="eboard-sync-line">
-                {eboard.syncState.kind === "mismatch" ? (
+                {ebHasMismatch && eboard.syncState.kind === "mismatch" ? (
                   <span style={{ color: "var(--warn)" }}>
                     Out of sync ({eboard.syncState.diffSquares.length}):{" "}
                     <span className="num">
@@ -432,8 +446,22 @@ export function TopBar({
               No electronic board connected (Chessnut Pro / Air / Go / Evo).
             </span>
           )}
-          {eboard.status.error && (
-            <div className="eboard-error">{eboard.status.error}</div>
+          {ebProblem && eboard.status.error && (
+            <div className="eboard-error-box">
+              <div className="eboard-error">{eboard.status.error}</div>
+              {eboard.wsSupported && eboard.reconnectEvoUrl && (
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  disabled={ebConnecting}
+                  onClick={() =>
+                    void eboard.connect("ws", eboard.reconnectEvoUrl!)
+                  }
+                >
+                  Reconnect Evo
+                </button>
+              )}
+            </div>
           )}
         </div>
 
@@ -558,16 +586,6 @@ export function TopBar({
           <label className="eboard-pref-item">
             <input
               type="checkbox"
-              checked={eboard.prefs.flipped}
-              onChange={(e) =>
-                eboard.updatePrefs({ flipped: e.target.checked })
-              }
-            />
-            <span>Physical board rotated (Black nearest you)</span>
-          </label>
-          <label className="eboard-pref-item">
-            <input
-              type="checkbox"
               checked={eboard.prefs.soundEnabled}
               onChange={(e) =>
                 eboard.updatePrefs({ soundEnabled: e.target.checked })
@@ -575,6 +593,84 @@ export function TopBar({
             />
             <span>Audio cues on board moves & alerts</span>
           </label>
+          <div className="eboard-orientation-group">
+            <div className="eboard-orientation-head">
+              <span className="eboard-orientation-label">
+                Physical board bottom
+              </span>
+              {eboard.prefs.orientation === "auto" && (
+                <span className="badge">
+                  {eboard.effectiveFlipped ? "Black" : "White"}
+                </span>
+              )}
+            </div>
+            <div
+              className="eboard-segmented"
+              role="radiogroup"
+              aria-label="Physical board bottom"
+              onKeyDown={(e) => {
+                const key = e.key;
+                if (
+                  key !== "ArrowRight" &&
+                  key !== "ArrowLeft" &&
+                  key !== "ArrowDown" &&
+                  key !== "ArrowUp" &&
+                  key !== "Home" &&
+                  key !== "End"
+                ) {
+                  return;
+                }
+                const order: PhysicalOrientation[] = ["white", "black", "auto"];
+                const currentIdx = order.indexOf(eboard.prefs.orientation);
+                let nextIdx = currentIdx < 0 ? 0 : currentIdx;
+                if (key === "ArrowRight" || key === "ArrowDown") {
+                  nextIdx = (nextIdx + 1) % order.length;
+                } else if (key === "ArrowLeft" || key === "ArrowUp") {
+                  nextIdx = (nextIdx - 1 + order.length) % order.length;
+                } else if (key === "Home") {
+                  nextIdx = 0;
+                } else if (key === "End") {
+                  nextIdx = order.length - 1;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                eboard.updatePrefs({ orientation: order[nextIdx] });
+                const radios = e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  'button[role="radio"]'
+                );
+                radios[nextIdx]?.focus();
+              }}
+            >
+              {(
+                [
+                  { label: "White", value: "white" },
+                  { label: "Black", value: "black" },
+                  { label: "Auto", value: "auto" },
+                ] as { label: string; value: PhysicalOrientation }[]
+              ).map((opt) => {
+                const active = eboard.prefs.orientation === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    tabIndex={active ? 0 : -1}
+                    className={`eboard-seg-btn ${active ? "active" : ""}`}
+                    onClick={() =>
+                      eboard.updatePrefs({ orientation: opt.value })
+                    }
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="layout-popover-hint" style={{ margin: "4px 0 0 0" }}>
+              Auto matches the on-screen board orientation (handy for mixed
+              White/Black quiz positions).
+            </p>
+          </div>
         </div>
       </div>
 
