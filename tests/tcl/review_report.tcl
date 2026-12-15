@@ -259,9 +259,9 @@ checkEq "with the material figure travelling beside it" \
 checkEq "a move with no material figure at all is ranked the same way" \
     [dict get [lindex $keys 0] material_handed] ""
 
-# The ranking reads the one measure: a proved win that fell to +8.00 (4.93
-# points on the curve once the ceiling is applied) must not outrank a level
-# blunder.
+# The ranking reads the one measure: a proved win that fell to +8.00 (4.99
+# points on the curve with the raw score; the verdict pass would hand it the
+# capped 4.93) must not outrank a level blunder.
 set collapseMoves [list \
     [mv 10 white inaccuracy 9165 800 1000 Qh5] \
     [mv 20 black blunder 0 -300 400 Nf6]]

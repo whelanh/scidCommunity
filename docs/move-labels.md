@@ -39,7 +39,7 @@ cannot see did not change the game**. In a decided position a piece can be given
 away for nothing on the ladder and the move reads `excellent`: at +25.00 a rook
 given back reads 0.00, because both ends sit above the ceiling and are read as
 the same proved win. Below the ceiling the cost is real: at +9.00 a bishop given
-back costs 8.15 and reads `inaccuracy`, a rook 15.1 and `mistake`. The move did
+back costs 6.4 and reads `inaccuracy`, a rook 15.1 and `mistake`. The move did
 cost something either way, but it did not cost the game, and the review does not
 rub it in. The board fact is still recorded and the report still names it (see
 *Material, as a fact*), but it does not change the word.
