@@ -1632,8 +1632,10 @@ checkEq "the first review wrote every move" \
     [dict get [::reviewdriver::status] written] 4
 checkEq "and left the user's own note in front of its verdict" \
     [dict get $::fakeComments 2] "A fine move. [verdict {[inaccuracy] [%eval +0.50]}]"
-# The user's mark is left alone and the verdict appends its assessment beside it:
-# this move is no longer a quiet one, so it carries the mark its score implies.
+# The user's own mark is left alone and the verdict appends its assessment beside
+# it: hasMoveNag sees the "!?" already there, so the label's "?!" is withheld
+# rather than stacked on top of it, and what the write adds is the "+=" the score
+# implies. Two marks from two authorities, neither overwriting the other.
 checkEq "the user's mark stays beside the verdict's assessment" \
     [nagsAt 2] "!? +="
 checkEq "a quiet verdict takes off an assessment it cannot support" \
