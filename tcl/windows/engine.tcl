@@ -3399,6 +3399,22 @@ proc ::enginewin::isEboard {id} {
     return [::engine::state $id eboard 0]
 }
 
+# Guided replay. The driver lights the move that led to the position it is
+# sent; once that move has been made on the board it reports the board's
+# placement. If that is the position on the screen, the game steps to its next
+# move, which the board then lights: a game is replayed on the board at the
+# player's own pace. A report that does not match (the screen moved on in the
+# meantime, or a piece is on the wrong square) changes nothing.
+if {![info exists ::enginewin::eboardGuide]} { set ::enginewin::eboardGuide 1 }
+proc ::enginewin::eboardPlaced {id placement} {
+    if {!$::enginewin::eboardGuide} { return }
+    if {[lindex [split [sc_pos fen]] 0] ne $placement} { return }
+    # As the Forward button: at a move with variations it shows them and waits
+    # for a choice (on the screen, or a move made on the board), and against an
+    # engine the game's own mode decides.
+    ::move::Forward
+}
+
 # The presets whose engine window is running an e-board driver. Play vs. Engine
 # reads it so that it doesn't offer a board that is already in use as the
 # opponent (see ::sergame::avoidEboard).
@@ -3435,6 +3451,10 @@ proc ::enginewin::eboardMove {id move position onScreen} {
 proc ::enginewin::eboardNav {id cmd count} {
     if {![::engine::connected $id] || ![::enginewin::stateFollow $id]
         || ![::enginewin::isEboard $id]} { return }
+    if {$cmd eq "placed"} {
+        ::enginewin::eboardPlaced $id $count
+        return
+    }
     set before [sc_game UCI_currentPos]
     switch -- $cmd {
         start { ::move::Start }

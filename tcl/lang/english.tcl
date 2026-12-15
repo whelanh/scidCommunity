@@ -1364,6 +1364,8 @@ translate E EngineProtocol {Communication protocol}
 translate E EngineNotation {Notation of the moves}
 translate E EngineFlipEvaluation {Flip evaluation perspective}
 translate E EngineShowLog {Show communication log}
+translate E EboardGuideReplay {E-board: guided replay}
+translate E EboardGuideReplayTip {Once you have made the move the board lights, go on to the game's next move}
 translate E EngineNetworkd {Accept remote connections}
 translate E EngineSelect {Select the current engine}
 translate E EngineAddLocal {Add a local engine}

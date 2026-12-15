@@ -1296,7 +1296,7 @@ proc ::enginecfg::createConfigWidgets {id configFrame engCfg} {
     # Use the last element from the sorted list of the labels' width.
     $w configure -tabs [lindex [lsort -integer [lmap elem [list \
         EngineCmd EngineArgs EngineDir EngineProtocol EngineNotation \
-        EngineFlipEvaluation EngineShowLog LowPriority EngineNetworkd \
+        EngineFlipEvaluation EngineShowLog EboardGuideReplay LowPriority EngineNetworkd \
         EngineLimits] {
              font measure font_Regular -displayof $w "[tr $elem]: "
         }]] end]
@@ -1406,6 +1406,17 @@ proc ::enginecfg::createConfigWidgets {id configFrame engCfg} {
         -command "::enginecfg::onChangeLayout $id $configFrame debug \[::update_switch_btn $w.debug \]"
     ::update_switch_btn $w.debug $debugframe
     $w window create end -window $w.debug -pady 2
+
+    # An e-board's guided replay (::enginewin::eboardPlaced). One setting for
+    # every board, so it is a global rather than part of the preset.
+    if {[llength [info commands ::enginewin::isEboard]] && [::enginewin::isEboard $id]} {
+        $w insert end "\n[tr EboardGuideReplay]:\t"
+        ttk::checkbutton $w.eboardguide -style Switch.Toolbutton \
+            -command "set ::enginewin::eboardGuide \[::update_switch_btn $w.eboardguide \]"
+        ::update_switch_btn $w.eboardguide $::enginewin::eboardGuide
+        $w window create end -window $w.eboardguide -pady 2
+        ::utils::tooltip::Set $w.eboardguide [tr EboardGuideReplayTip]
+    }
 
     if {[catch {::engine::pid $id} enginePid]} {
         return false

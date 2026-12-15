@@ -864,6 +864,15 @@ proc ::uci::parseline {id line} {
         set ::engconn(InfoEboard_$id) [list $cmd $count]
         return 0
     }
+    # A driver that lights a move it is sent reports, once the move has been
+    # made on the board, what the board now holds: "info string" and the
+    # placement field of a FEN (Graham's drivers from December 2026). It is not
+    # a PV, so it is taken before the info parsing below.
+    if {[::engine::state $id eboard 0]
+        && [regexp {^info string ((?:[pnbrqkPNBRQK1-8]+/){7}[pnbrqkPNBRQK1-8]+)\s*$} $line -> placement]} {
+        set ::engconn(InfoEboard_$id) [list placed $placement]
+        return 0
+    }
     if {[string match "info *" $line]} {
         set beginPV [string first " pv " $line]
         if {$beginPV < 0} {
