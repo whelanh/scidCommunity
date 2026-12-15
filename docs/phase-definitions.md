@@ -168,7 +168,7 @@ begins with 31.Nf3, when the material on the board fell to 26 points".
 
 **The endgame begins when the material on the board is gone** —
 `pointsOnBoard <= 26` and nothing else (`::reviewreport::endgameNow`, `:423`),
-with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:35`):
+with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:36`, the `array set`):
 
 - Speelman's 13 points a side is 26 on the board; Flear's "at most one piece
   besides kings and pawns" and Minev's board count land on the same figure.
