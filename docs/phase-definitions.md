@@ -155,7 +155,7 @@ begins with 31.Nf3, when the material on the board fell to 26 points".
   early, which is why it is not the primary signal.
 
 **The endgame begins when the material on the board is gone** —
-`pointsOnBoard <= 26` and nothing else (`::reviewreport::endgameNow`, `:385`),
+`pointsOnBoard <= 26` and nothing else (`::reviewreport::endgameNow`, `:423`),
 with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:35`):
 
 - Speelman's 13 points a side is 26 on the board; Flear's "at most one piece
@@ -167,11 +167,11 @@ with pieces at `p 1 n 3 b 3 r 5 q 9 k 0` (`:35`):
   rejected for the reason above.
 
 **The middlegame is whatever is between the two** (`::reviewreport::phaseSplit`,
-`:428`). The endgame is only searched for **after** the opening has ended, as in
+`:466`). The endgame is only searched for **after** the opening has ended, as in
 Lichess. A game that ends before the opening has ended has no middlegame bucket
 at all, and the report says nothing about a middlegame rather than inventing one.
 
-**A phase needs four judged moves to have a figure** (`phaseStats`, `:396`):
+**A phase needs four judged moves to have a figure** (`phaseStats`, `:427`):
 fewer than four, or a phase that is entirely book or entirely unjudged, reports
 no figure rather than 0.0. Reporting 0.0 printed a 0% phase and made it the
 coach's "weakest phase"; no figures is the honest answer.

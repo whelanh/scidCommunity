@@ -1614,10 +1614,16 @@ check "and the facts do not claim both sides had a rook pair" \
 # SAN the pass stores, the annotation carries the number a reader looks for -
 # and the number is the FEN's own fullmove, which is what ::facts::annotated
 # has always used, not a count from the start of the game.
-set bm [lindex $judged 8]
-dict set bm san Bg5
-checkEq "the boundary's move is named by its annotation" \
-    [::reviewcoach::annotationOf $bm] "1.Bg5"
+# The move the phase facts name has to be the one the split points at, not an
+# arbitrary entry: take the ply from openingEnd and read that move.
+set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply]
+set bm ""
+foreach cand $judged {
+    if {[dict get $cand ply] == $bndPly} { set bm $cand ; break }
+}
+check "the boundary move is the one the split names" [expr {$bm ne ""}]
+check "and the facts name that move by its annotation" \
+    [expr {[string first "the middlegame begins with [::reviewcoach::annotationOf $bm], when" $opf] >= 0}] $opf
 
 # The endgame's edge is stated the same way, and the rules now ask for it too.
 # The split takes the first move after the opening's boundary whose board is

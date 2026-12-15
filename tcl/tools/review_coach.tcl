@@ -1303,7 +1303,7 @@ Rules:
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
 - Never name a piece, square or move that is not in FACTS. FACTS lists every piece on the board: a piece it does not list is not there.
 - Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
-- A move the game did not play is hypothetical, and written as one: what the side could have played, or what would have followed had it played it. It carries its number like any other move, and is never written as a move that happened.
+- A move the game did not play is hypothetical, and written as one: what the side could have played, and the one consequence FACTS states for it. It carries its number like any other move, and is never written as a move that happened.
 - Whether a move is hypothetical is a question about that move alone, not about the line it sits in: a move the game played is a fact and is written as one, and a move it did not play stays hypothetical however close to it that line runs.
 - Go one move into a line: the move, and the consequence FACTS states for it. Never reach past a line's first move, and never describe a position no FACTS line states.
 - A better move is treated as the punishment is: hypothetical, numbered, one move deep.
@@ -1351,7 +1351,7 @@ Rules:
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented - or when it is the boundary move the rule above asks you to name. Never simply report that a move was played.
 - Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
-- A move the game did not play is hypothetical, and written as one: what the side could have played, or what would have followed had it played it. It carries its number like any other move, and is never written as a move that happened.
+- A move the game did not play is hypothetical, and written as one: what the side could have played, and the one consequence FACTS states for it. It carries its number like any other move, and is never written as a move that happened.
 - Whether a move is hypothetical is a question about that move alone, not about the line it sits in: a move the game played is a fact and is written as one, and a move it did not play stays hypothetical however close to it that line runs.
 - Go one move into a line: the move, and the consequence FACTS states for it. Never reach past a line's first move, and never describe a position no FACTS line states.
 - Write a move FACTS calls better as what would have happened, never as something that happened, and never as a trailing clause after the sentence.
@@ -1397,7 +1397,7 @@ Rules:
 - Never quote accuracy, Elo, centipawn, evaluation or percentage figures, and never count moves or errors.
 - Do not call a move great, brilliant, best, an inaccuracy, a mistake or a blunder: the scoresheet already labels it. Say what it did or allowed.
 - Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
-- A move the game did not play is hypothetical, and written as one: what the side could have played, or what would have followed had it played it. It carries its number like any other move, and is never written as a move that happened.
+- A move the game did not play is hypothetical, and written as one: what the side could have played, and the one consequence FACTS states for it. It carries its number like any other move, and is never written as a move that happened.
 - Whether a move is hypothetical is a question about that move alone, not about the line it sits in: a move the game played is a fact and is written as one, and a move it did not play stays hypothetical however close to it that line runs.
 - Go one move into a line: the move, and the consequence FACTS states for it. Never reach past a line's first move, and never describe a position no FACTS line states.
 - When you name a better move, say what it achieves, in the same sentence that names it. If FACTS says nothing about that, name the move and stop. Never write that a machine preferred, liked or wanted a move, and never explain what is missing.

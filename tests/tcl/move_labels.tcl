@@ -150,9 +150,10 @@ checkEq "losing a mate in a mate-to-mate pair is still a blunder" \
 set m17 [::movelabels::mateToCp 17]
 set m13 [::movelabels::mateToCp 13]
 # A mate held is not a count of pawns, so cpLoss answers 0 for a mate given up;
-# the win curve measures what the certainty cost, and a position that still wins
-# is barely moved by it - the game is still won by eight pawns. `miss` is not the
-# answer here either: it needs the win itself to go, and this move kept it.
+# the win curve measures what the certainty cost, and a proved win either way is
+# barely moved by it (8229 is past the ceiling, an encoding of a win the engine
+# has proved, not 82 pawns). `miss` is not the answer here either: it needs the
+# win itself to go, and this move kept it.
 checkEq "giving up a forced mate for a proved win costs no centipawns here" \
     [::movelabels::cpLoss $m17 8229] 0
 checkEq "and the win band reads a still-won game as barely moved" \
