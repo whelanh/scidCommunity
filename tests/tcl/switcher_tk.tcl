@@ -230,6 +230,33 @@ set openId [dict get [lindex $tiles 0] id]
 ::windows::switcher::releaseMouseEvent $openId $cx $cy $w
 checkEq "a drag over a closed card opens nothing" $::openedPath ""
 
+puts "\n== a click on an open card resumes its game =="
+# Each open database keeps the game it last had loaded; sc_game number answers
+# for the current one, 0 when nothing is loaded.
+set ::stubGameNumber 0
+proc sc_game {cmd args} {
+    if {$cmd eq "number"} { return $::stubGameNumber }
+    return ""
+}
+set ::loaded {}
+set ::refreshed {}
+proc ::game::Load {args} { lappend ::loaded $args }
+proc ::windows::gamelist::Refresh {args} { lappend ::refreshed $args }
+update
+set on $w.c.f$openId.body.name
+set ox [expr {[winfo rootx $on] + [winfo width $on] / 2}]
+set oy [expr {[winfo rooty $on] + [winfo height $on] / 2}]
+::windows::switcher::releaseMouseEvent $openId $ox $oy $w
+checkEq "a database with no game loaded lands on game 1" $::loaded {1}
+checkEq "and switches to it" $::curr_db [dict get [lindex $tiles 0] base]
+set ::loaded {}
+set ::stubGameNumber 42
+::windows::switcher::releaseMouseEvent $openId $ox $oy $w
+checkEq "a database with a game loaded keeps it" $::loaded {}
+checkEq "and its game list is brought to that game" $::refreshed {2}
+proc ::game::Load {args} {}
+proc ::windows::gamelist::Refresh {args} {}
+
 puts "\n== the closed tile's menu opens it =="
 proc ::file::openBaseAsTree {args} { set ::treePath [lindex $args 0] }
 set ::treePath ""
