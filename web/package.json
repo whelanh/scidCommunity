@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test:cues": "node --test ./scripts/test-annotation-cues.mjs",
+    "test:cues": "node --experimental-strip-types --test ./scripts/test-annotation-cues.mjs",
     "test:android": "node ./scripts/test-android-emulator.mjs"
   },
   "dependencies": {
