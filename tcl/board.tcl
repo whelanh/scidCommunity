@@ -787,9 +787,13 @@ proc ::board::addNamesBar {w {varname}} {
   grid columnconfigure $w.playerB 3 -weight 1
   grid $w.playerB -row 3 -column 3 -columnspan 8 -sticky news -pady 4
 
-  ttk_canvas $w.playerW.materialDiff -height 20 -width 0 -background #EAE0C8
+  # Plain canvas with the chrome off, like the to-move markers: ttk_canvas
+  # applies the Treeview style's -borderwidth 1 (and reapplies it on a theme
+  # change) on top of Tk's 1 px focus highlight, drawing a box around the
+  # captured pieces.
+  canvas $w.playerW.materialDiff -height 20 -width 0 -borderwidth 0 -highlightthickness 0 -background #EAE0C8
   grid $w.playerW.materialDiff -row 0 -column 3 -sticky e
-  ttk_canvas $w.playerB.materialDiff -height 20 -width 0 -background black
+  canvas $w.playerB.materialDiff -height 20 -width 0 -borderwidth 0 -highlightthickness 0 -background black
   grid $w.playerB.materialDiff -row 0 -column 3 -sticky e
   grid remove $w.playerW.materialDiff $w.playerB.materialDiff
 

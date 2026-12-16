@@ -660,6 +660,21 @@ check "the to-move squares sit on their side bars" \
     [expr {[.b.playerW.tomove cget -background] eq "#EAE0C8" &&
            [.b.playerB.tomove cget -background] eq "black"}] \
     "W='[.b.playerW.tomove cget -background]' B='[.b.playerB.tomove cget -background]'"
+# The material canvases are plain canvas widgets with the chrome off, so no
+# style border or Tk focus highlight draws a box around the captured pieces.
+check "White's material row has no border or focus ring" \
+    [expr {[.b.playerW.materialDiff cget -borderwidth] == 0 &&
+           [.b.playerW.materialDiff cget -highlightthickness] == 0}] \
+    "borderwidth=[.b.playerW.materialDiff cget -borderwidth] highlightthickness=[.b.playerW.materialDiff cget -highlightthickness]"
+check "Black's material row has no border or focus ring" \
+    [expr {[.b.playerB.materialDiff cget -borderwidth] == 0 &&
+           [.b.playerB.materialDiff cget -highlightthickness] == 0}] \
+    "borderwidth=[.b.playerB.materialDiff cget -borderwidth] highlightthickness=[.b.playerB.materialDiff cget -highlightthickness]"
+check "the to-move squares keep no border or focus ring" \
+    [expr {[.b.playerW.tomove cget -borderwidth] == 0 &&
+           [.b.playerW.tomove cget -highlightthickness] == 0 &&
+           [.b.playerB.tomove cget -borderwidth] == 0 &&
+           [.b.playerB.tomove cget -highlightthickness] == 0}]
 
 # The canvases addNamesBar builds take the same side colours at creation.
 frame .matbar
@@ -668,6 +683,12 @@ check "a new row's canvases are created on the side bars" \
     [expr {[.matbar.playerW.materialDiff cget -background] eq "#EAE0C8" &&
            [.matbar.playerB.materialDiff cget -background] eq "black"}] \
     "W='[.matbar.playerW.materialDiff cget -background]' B='[.matbar.playerB.materialDiff cget -background]'"
+check "a new row's material canvases have no border or focus ring" \
+    [expr {[.matbar.playerW.materialDiff cget -borderwidth] == 0 &&
+           [.matbar.playerW.materialDiff cget -highlightthickness] == 0 &&
+           [.matbar.playerB.materialDiff cget -borderwidth] == 0 &&
+           [.matbar.playerB.materialDiff cget -highlightthickness] == 0}] \
+    "W=[.matbar.playerW.materialDiff cget -borderwidth]/[.matbar.playerW.materialDiff cget -highlightthickness] B=[.matbar.playerB.materialDiff cget -borderwidth]/[.matbar.playerB.materialDiff cget -highlightthickness]"
 destroy .matbar
 check "the material row is shown while it is on" \
     [expr {[grid info .b.playerW.materialDiff] ne "" &&
