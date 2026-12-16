@@ -125,3 +125,13 @@ test("all seven desktop CC0 cue WAV files exist and have valid RIFF/WAVE headers
     assert.equal(buf.subarray(8, 12).toString("ascii"), "WAVE", `${name}.wav WAVE`);
   }
 });
+
+test("hasHumanComment stays linear on runs of unclosed [% (no rescans)", () => {
+  // Quadratic before the fix: about 2 s for 80,000 characters.
+  const comment = "[%".repeat(40000);
+  const start = performance.now();
+  assert.equal(hasHumanComment(comment), true);
+  assert.ok(performance.now() - start < 250, "took too long");
+  assert.equal(hasHumanComment("[%clk 0:01:00] [%cal Ge2e4]"), false);
+  assert.equal(hasHumanComment("[%eval 0.3] [% unclosed"), true);
+});

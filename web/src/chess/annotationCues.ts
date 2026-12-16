@@ -64,7 +64,10 @@ export function qualityCueForNags(
  */
 export function hasHumanComment(comment: string | undefined | null): boolean {
   if (!comment) return false;
-  return comment.replace(/\[%[^\]]*\]/g, "").trim().length > 0;
+  // "[" is excluded inside a tag so an unclosed "[%" stops at the next "[":
+  // otherwise a run of unclosed "[%" makes every match attempt rescan the
+  // rest of the comment (quadratic).
+  return comment.replace(/\[%[^\][]*\]/g, "").trim().length > 0;
 }
 
 /**
