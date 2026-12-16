@@ -155,11 +155,6 @@ proc updateStatusBar {} {
     if {! [winfo exists .main]} { return }
     ::pgn::hideStaleRepetitionNotice
 
-    if {$::menuHelpMessage != ""} {
-        ::board::setInfoAlert .main.board "[tr Help]:" "$::menuHelpMessage" "black" ""
-        return
-    }
-
     if {[info exists ::playMode]} {
         set pInfo [eval "$::playMode info"]
         if {[llength $pInfo] != 4} {

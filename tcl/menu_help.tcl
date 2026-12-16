@@ -1,0 +1,190 @@
+###
+### menu_help.tcl: part of scidCommunity.
+### Copyright (C) 2026 Hugh Whelan
+### SPDX-License-Identifier: GPL-2.0-or-later
+###
+### Shows the help text of the menu item under the pointer in a small popup
+### beside the open menu. The board's info bar is left alone: it keeps showing
+### the current move's comment while the user moves across a menu.
+###
+
+################################################################################
+# One popup window, moved and relabelled as the highlight moves. It is a
+# borderless topmost toplevel with the tooltip look, but a window of its own:
+# the tooltip library's <<MenuSelect>> handler withdraws its window on every
+# selection and waits 500 ms before showing it, and menu help has to follow the
+# highlight at once (Tk does not service after timers while a menu item stays
+# highlighted on Windows).
+#
+# On X11 the menu is Tk-drawn and reports its position, width and the row's
+# offset (yposition), so the box can sit beside the menu aligned with the
+# hovered row and flip to the left when it would leave the screen. On Windows
+# the native menu exposes no entry rectangle to Tk, so the box anchors near the
+# pointer, offset to the right and below so it is never under the cursor.
+################################################################################
+
+namespace eval ::menuHelp {
+    variable win .__menuHelp__
+    # Gap between the menu's edge and the popup.
+    variable gap 4
+    # Distance from the pointer on Windows.
+    variable pointerDx 16
+    variable pointerDy 16
+}
+
+# Creates the persistent popup once.
+proc ::menuHelp::ensureWindow {} {
+    variable win
+    if {[winfo exists $win]} { return }
+
+    toplevel $win -class Tooltip -borderwidth 0
+    wm overrideredirect $win 1
+    catch {wm attributes $win -topmost 1}
+    catch {wm attributes $win -type tooltip}
+    wm positionfrom $win program
+    wm withdraw $win
+
+    set font TkTooltipFont
+    if {[catch {font actual $font}]} { set font TkDefaultFont }
+    # Same widget layout as the tooltip window (frame + label) so the
+    # *Tooltip option database entries and the theme keep it styled alike.
+    frame $win.f -highlightthickness 0 -relief solid -borderwidth 1 \
+        -background lightyellow
+    label $win.f.label -justify left -highlightthickness 0 -relief flat \
+        -borderwidth 0 -padx 3p -pady 3p \
+        -background lightyellow -foreground black -font $font
+    grid $win.f
+    grid $win.f.label -sticky w
+}
+
+# Follows the tooltip's current colours/font, which the theme sets through
+# ::tooltip::tooltip configure. Without the tooltip library (plain harness)
+# the default tooltip look is kept.
+proc ::menuHelp::applyLook {} {
+    variable win
+    set bg lightyellow
+    set fg black
+    set font TkTooltipFont
+    if {[catch {font actual $font}]} { set font TkDefaultFont }
+    if {![catch {::tooltip::tooltip configure} cfg]} {
+        foreach {key val} $cfg {
+            switch -- $key {
+                -background { if {$val ne ""} { set bg $val } }
+                -foreground { if {$val ne ""} { set fg $val } }
+                -font       { if {$val ne ""} { set font $val } }
+            }
+        }
+    }
+    $win.f configure -background $bg
+    $win.f.label configure -background $bg -foreground $fg -font $font
+}
+
+# Hides the popup; the window is kept for the next highlight.
+proc ::menuHelp::hide {} {
+    variable win
+    if {![winfo exists $win]} { return }
+    catch {wm withdraw $win}
+}
+
+# Installs the hover handlers on one menu (and, through translateMenuLabels,
+# on every submenu). %W is passed as-is: on Windows a menubar menu can report
+# a Tk-internal name like ".#menu.#menu#file", which select() maps back.
+proc ::menuHelp::bindMenu {m} {
+    bind $m <<MenuSelect>> { ::menuHelp::select %W }
+    bind $m <<MenuUnpost>> { ::menuHelp::hide }
+    # Tk 8.6 has no <<MenuUnpost>> event; closing a menu unmaps it.
+    bind $m <Unmap> { ::menuHelp::hide }
+}
+
+# Resolves the menu window path from the name the event reported.
+proc ::menuHelp::menuPath {w} {
+    if {[winfo exists $w]} { return $w }
+    # Tcl/Tk reports strange window names for menus that are a toplevel
+    # window main menu, e.g. ".menu.file" as ".#menu.#menu#file" and
+    # ".menu.file.utils" as ".#menu.#menu#file.#menu#file#utils".
+    # Converting '#' to '.' recovers the real path.
+    regsub -all {\#} [winfo name $w] . path
+    if {[winfo exists $path]} { return $path }
+    return ""
+}
+
+# Handles <<MenuSelect>> on a menu: shows the highlighted entry's help beside
+# the menu, or hides the popup when there is no help or no active entry.
+proc ::menuHelp::select {w} {
+    variable win
+    variable gap
+    variable pointerDx
+    variable pointerDy
+
+    set m [::menuHelp::menuPath $w]
+    if {$m eq ""} {
+        ::menuHelp::hide
+        return
+    }
+    set idx ""
+    catch { set idx [$m index active] }
+    if {$idx eq "" || $idx eq "none"} {
+        ::menuHelp::hide
+        return
+    }
+
+    # The label key stored by translateMenuLabels (before translation).
+    set lbl ""
+    catch { set lbl $::MenuLabels($m,$idx) }
+    if {$lbl eq ""} {
+        regsub -all {\#} [winfo name $w] . alt
+        catch { set lbl $::MenuLabels($alt,$idx) }
+    }
+    set msg ""
+    if {$lbl ne ""} {
+        catch { set msg $::helpMessage($::language,$lbl) }
+    }
+    if {$msg eq ""} {
+        ::menuHelp::hide
+        return
+    }
+
+    ::menuHelp::ensureWindow
+    ::menuHelp::applyLook
+
+    set screenw [winfo screenwidth $m]
+    set screenh [winfo screenheight $m]
+    $win.f.label configure -text $msg -wraplength [expr {$screenw / 2}]
+    update idletasks
+    set reqw [winfo reqwidth $win]
+    set reqh [winfo reqheight $win]
+
+    if {[tk windowingsystem] eq "win32"} {
+        lassign [winfo pointerxy .] px py
+        set x [expr {$px + $pointerDx}]
+        set y [expr {$py + $pointerDy}]
+        if {$x + $reqw > $screenw} {
+            set x [expr {$px - $reqw - 8}]
+        }
+        if {$y + $reqh > $screenh} {
+            set y [expr {$py - $reqh - 8}]
+        }
+    } else {
+        set mx [winfo rootx $m]
+        set my [winfo rooty $m]
+        set x [expr {$mx + [winfo width $m] + $gap}]
+        if {$x + $reqw > $screenw} {
+            set x [expr {$mx - $reqw - $gap}]
+        }
+        set y [expr {$my + [$m yposition $idx]}]
+    }
+    if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
+    if {$x < 0} { set x 0 }
+    if {$y + $reqh > $screenh} { set y [expr {$screenh - $reqh}] }
+    if {$y < 0} { set y 0 }
+
+    wm geometry $win ${reqw}x${reqh}+$x+$y
+    catch {wm attributes $win -topmost 1}
+    wm deiconify $win
+    raise $win
+    # Let Tk apply the new geometry now: a menu posted over another one can
+    # otherwise deliver a stale Configure before the new position takes effect.
+    update idletasks
+}
+
+### End of file: menu_help.tcl

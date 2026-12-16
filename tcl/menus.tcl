@@ -387,29 +387,8 @@ $m  add command -label HelpAbout -command helpAbout
 
 ##################################################
 # Store menu labels for translations and help messages
-set ::menuHelpMessage {}
 proc translateMenuLabels {m} {
-    bind $m <<MenuSelect>> {
-        set idx [%W index active]
-        if {$idx != "none"} {
-            # Tcl/Tk seems to generate strange window names for menus that
-            # are configured to be a toplevel window main menu, e.g.
-            # .menu.file get reported as ".#menu.#menu#file" and
-            # .menu.file.utils is ".#menu.#menu#file.#menu#file#utils"
-            # I have no idea why it does this, but to avoid it we
-            # convert a window paths with hashes to its true value:
-            regsub -all "\#" [winfo name %W] . win
-            set ::menuHelpMessage {}
-            catch {
-                set lbl $::MenuLabels($win,$idx)
-                set ::menuHelpMessage $::helpMessage($::language,$lbl)
-            }
-            updateStatusBar
-        } elseif {$::menuHelpMessage ne ""} {
-            set ::menuHelpMessage {}
-            updateStatusBar
-        }
-    }
+    ::menuHelp::bindMenu $m
 
     set n [$m index end]
     for {set i 0} {$n != "none" && $i <= $n} {incr i} {

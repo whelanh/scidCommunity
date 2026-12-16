@@ -102,6 +102,7 @@ tk-dialogs	wish	tests/tcl/htext_icons.tcl	Help text icons
 tk-dialogs	wish	tests/tcl/fixed_font.tcl	Fixed-width font guard		
 tk-dialogs	wish	tests/tcl/layout_windows.tcl	Window layout		
 tk-dialogs	wish	tests/tcl/hyprland_menus_tk.tcl	Menus under Hyprland		
+tk-dialogs	wish	tests/tcl/menu_help_popup_tk.tcl	Menu help popup		
 tk-dialogs	wish	tests/tcl/search_presets_tk.tcl	Search presets menu		
 tk-dialogs	wish	tests/tcl/dbselect_tk.tcl	Database selector window		
 tk-dialogs	wish	tests/tcl/engine_display_tk.tcl	Engine PV display		
