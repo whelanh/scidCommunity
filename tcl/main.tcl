@@ -173,9 +173,9 @@ proc updateStatusBar {} {
     # show [%clk] command (if we are not playing)
     set toMove  [sc_pos side]
     set comment [sc_pos getComment]
-    set evalScore [getScorefromComment $comment 10]
+    lassign [::board::evalBarScoreFromComment $comment] evalScore evalText
     if {$evalScore ne "" || ![info exists ::mainEvalBarEngineID_]} {
-        ::board::updateEvalBar .main.board $evalScore
+        ::board::updateEvalBar .main.board $evalScore $evalText
     }
     if { ![gameclock::isRunning] } {
         set ::gamePlayers(clockW) ""

@@ -92,6 +92,9 @@ namespace eval ::tooltip {
             AFTERID     {}
             LAST        -1
             TOPLEVEL    .__tooltip__
+            SHOWN       {}
+            SHOWNX      0
+            SHOWNY      0
         }
         if {[tk windowingsystem] eq "x11"} {
             set G(fade) 0 ; # don't fade by default on X11
@@ -124,7 +127,7 @@ namespace eval ::tooltip {
 	set G(LAST) -1
 	if {$G(enabled) && [info exists tooltip(%W)]} {
 	    set G(AFTERID) \
-		[after $G(DELAY) [namespace code [list show %W $tooltip(%W) cursor]]]
+		[after $G(DELAY) [namespace code [list enterTip %W]]]
 	}
     }]
 
@@ -184,6 +187,7 @@ proc ::tooltip::tooltip {w args} {
 
 proc ::tooltip::register {w args} {
     variable tooltip
+    variable G
     set key [lindex $args 0]
     set img {}
     set inf {}
@@ -306,6 +310,13 @@ proc ::tooltip::register {w args} {
 	    set tags [bindtags $w]
 	    if {[lsearch -exact $tags "Tooltip"] == -1} {
 		bindtags $w [linsert $tags end "Tooltip"]
+	    }
+	    # Re-registering the message of the tooltip that is on screen
+	    # (a score under a stationary pointer, for instance) refreshes it
+	    # instead of leaving the message captured at <Enter> on display.
+	    if {$G(SHOWN) eq $w && [winfo exists $G(TOPLEVEL)] &&
+		[winfo ismapped $G(TOPLEVEL)]} {
+		refreshShown $details
 	    }
 	    return $w
 	}
@@ -437,6 +448,35 @@ proc ::tooltip::clear {{pattern .*}} {
     }
 }
 
+proc ::tooltip::enterTip {w} {
+    variable tooltip
+    variable G
+    set G(AFTERID) {}
+    if {![info exists tooltip($w)]} { return }
+    show $w $tooltip($w) cursor
+}
+
+# Refresh the visible tooltip from a new registration while the pointer has
+# not left the widget.
+proc ::tooltip::refreshShown {details} {
+    variable G
+    set b $G(TOPLEVEL)
+    lassign $details text image infotext
+    $b.f.label configure -text $text -image $image
+    if {$infotext eq {}} {
+	grid remove $b.f.info
+    } else {
+	$b.f.info configure -text $infotext
+	grid $b.f.info
+    }
+    update idletasks
+    set reqw [winfo reqwidth $b]
+    set reqh [winfo reqheight $b]
+    if {$reqw > 0 && $reqh > 0} {
+	wm geometry $b ${reqw}x${reqh}+$G(SHOWNX)+$G(SHOWNY)
+    }
+}
+
 proc ::tooltip::show {w msg {i {}}} {
     if {![winfo exists $w]} { return }
 
@@ -524,6 +564,9 @@ proc ::tooltip::show {w msg {i {}}} {
     wm geometry $b ${reqw}x${reqh}+$x+$y
     wm deiconify $b
     raise $b
+    set G(SHOWN) $w
+    set G(SHOWNX) $x
+    set G(SHOWNY) $y
     if {[tk windowingsystem] eq "aqua" && $focus ne ""} {
 	# Aqua's help window steals focus on display
 	after idle [list focus -force $focus]
@@ -563,6 +606,7 @@ proc ::tooltip::hide {{fadeOk 0}} {
 
     after cancel $G(AFTERID)
     after cancel $G(FADEID)
+    set G(SHOWN) {}
     if {$fadeOk && $G(fade)} {
 	fade $G(TOPLEVEL) $G(FADESTEP)
     } else {

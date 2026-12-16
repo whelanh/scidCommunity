@@ -681,6 +681,7 @@ proc ::board::new {w {psize 40} } {
   set ::board::_evalbarShow($w) 0
   set ::board::_evalbarMaxScore($w) [::board::evalBarRangeValue $::board::evalBarRange]
   set ::board::_evalbarScore($w) 0
+  set ::board::_evalbarText($w) ""
   set ::board::_evalbarHeight($w) 0
   set ::board::_evalbarWidth($w) 0
   set ::board::_evalbarScale($w) 1
@@ -1010,7 +1011,7 @@ proc ::board::drawEvalBar_ { w } {
     }
     set ::board::_evalbarHeight($w) $h
     set ::board::_evalbarWidth($w) $width
-    ::board::updateEvalBar $w $::board::_evalbarScore($w)
+    ::board::updateEvalBar $w $::board::_evalbarScore($w) $::board::_evalbarText($w)
 }
 
 # The evaluation as the app writes a score: "+1.27" / "-0.45" / "0.00", or
@@ -1024,6 +1025,61 @@ proc ::board::evalBarScoreText { score } {
         return [format "%+.2f" $score]
     }
     return ""
+}
+
+# Parse the evaluation in a position comment for the eval bar, without the
+# graph's clipping: returns {value text} where value is the pawn score (or the
+# mate spelling) the bar geometry uses and text is the app's tooltip spelling
+# (+M12 / -M5, or %+.2f). No score gives a pair of empty strings. Graph
+# callers keep using getScorefromComment with their own maxY.
+proc ::board::evalBarScoreFromComment { comment } {
+    set eval ""
+    regexp {.*?\[%eval\s*(.*?)\s*\].*} $comment -> eval
+    if { $eval ne "" } {
+        if { [string first "#" $eval] != -1 } {
+            if { [regexp {#\s*([+-]?)([0-9]+)} $eval -> sign digits] } {
+                if { $sign eq "-" } { return [list "-M$digits" "-M$digits"] }
+                return [list "+M$digits" "+M$digits"]
+            }
+            return [list "" ""]
+        }
+        set score ""
+        if { [scan $eval "%f" score] == 1 } {
+            return [list $score [format "%+.2f" $score]]
+        }
+        return [list "" ""]
+    }
+
+    if { [regexp {:M\s*([+-]?)([0-9]+)} $comment -> sign digits] } {
+        if { $sign eq "-" } { return [list "-M$digits" "-M$digits"] }
+        return [list "+M$digits" "+M$digits"]
+    }
+    if { [regexp {([+-])M\s*([0-9]+)} $comment -> sign digits] } {
+        if { $sign eq "-" } { return [list "-M$digits" "-M$digits"] }
+        return [list "+M$digits" "+M$digits"]
+    }
+
+    set foundIndex [string first "+" $comment]
+    if { $foundIndex < 0 } { set foundIndex [string first "-" $comment] }
+    if { $foundIndex >= 0 } {
+        set score ""
+        if { [scan [string range $comment $foundIndex end] "%f" score] == 1 } {
+            return [list $score [format "%+.2f" $score]]
+        }
+    }
+    return [list "" ""]
+}
+
+# The value the bar geometry plots: a numeric score or a mate spelling as the
+# end of the scale, clamped to the widget's range at draw time.
+proc ::board::evalBarNumericScore { score maxscore } {
+    if { [regexp {^([+-])M([0-9]+)$} $score -> sign n] } {
+        return [expr {$sign eq "+" ? $maxscore : -$maxscore}]
+    }
+    if { ![string is double -strict $score] } { return "" }
+    if { $score > $maxscore } { return $maxscore }
+    if { $score < -$maxscore } { return [expr {-1 * $maxscore}] }
+    return $score
 }
 
 # The eval-bar range is half the bar in pawns: a whole number 4-20. An unset or
@@ -1049,10 +1105,19 @@ proc ::board::setEvalBarRange { range } {
 
 # Update the score bar (if it is visibile) to reflect the provided score.
 # The score value is from white prospective. An empty "" value means no score.
-proc ::board::updateEvalBar { w score } {
+# The optional scoreText is the tooltip spelling when the value has lost it
+# (a comment's mate distance, or an engine's mate distance reduced to a
+# number); omitted, the value's own spelling is used.
+proc ::board::updateEvalBar { w score {scoreText ""} } {
+    if { $score eq "" } {
+        set scoreText ""
+    } elseif { $scoreText eq "" } {
+        set scoreText [::board::evalBarScoreText $score]
+    }
     set ::board::_evalbarScore($w) $score
+    set ::board::_evalbarText($w) $scoreText
     if { [winfo exists $w.score] } {
-        ::utils::tooltip::Set $w.score [::board::evalBarScoreText $score]
+        ::utils::tooltip::Set $w.score $scoreText
     }
     if { ! $::board::_evalbarShow($w) } { return }
 
@@ -1062,15 +1127,14 @@ proc ::board::updateEvalBar { w score } {
     } else {
         set width $::board::_evalbarWidth($w)
         set h $::board::_evalbarHeight($w)
-
-        # Handle mate notation like +M12 or -M5
-        if {[string index $score 1] eq "M" && [string is integer [string range $score 2 end]]} {
-            if {[set sign [string index $score 0]] in {- +}} {
-                set score [expr {$::board::_evalbarMaxScore($w) * ($sign eq "+" ? 1 : -1)}]
-            }
+        set plotted [::board::evalBarNumericScore $score $::board::_evalbarMaxScore($w)]
+        if { $plotted eq "" } {
+            $w.score coords barUp 0 0 0 0
+            $w.score coords barDown 0 0 0 0
+            return
         }
 
-        set midY [expr $h / 2 + $score * $::board::_evalbarScale($w)]
+        set midY [expr $h / 2 + $plotted * $::board::_evalbarScale($w)]
         $w.score coords barUp 0 0 $width $midY
         $w.score coords barDown 0 $midY $width [expr $h + 1]
     }

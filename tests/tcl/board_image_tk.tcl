@@ -729,7 +729,11 @@ check "it is bound to the shared material setting" \
     [expr {[$matButton cget -variable] eq "::gameInfo(showMaterial)"}] \
     "variable='[$matButton cget -variable]'"
 set ::gameInfo(showMaterial) 1
+::board::showMaterial .b 1
 update idletasks
+check "the row is shown again before the click" \
+    [expr {[grid info .b.playerW.materialDiff] ne "" &&
+           [grid info .b.playerB.materialDiff] ne ""}]
 check "it shows the selected look while the setting is on" \
     [expr {[$matButton instate selected]}]
 $matButton invoke
@@ -772,6 +776,31 @@ check "the tooltip was set on a hidden bar" \
 check "an empty score clears the tooltip" \
     [expr {$::tooltipText(.b.score) eq ""}] "got '$::tooltipText(.b.score)'"
 
+puts "\nthe comment score for the eval bar"
+lassign [::board::evalBarScoreFromComment {[%eval +15.00]}] cVal cText
+check "a comment evaluation is not clipped for the bar" \
+    [expr {abs($cVal - 15.0) < 0.0001}] "got '$cVal'"
+check "its tooltip text is the app spelling" \
+    [expr {$cText eq "+15.00"}] "got '$cText'"
+lassign [::board::evalBarScoreFromComment {[%eval #12]}] cVal cText
+check "a comment mate in 12 is spelled +M12" \
+    [expr {$cVal eq "+M12" && $cText eq "+M12"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment {[%eval #-5]}] cVal cText
+check "a comment mate against White is spelled -M5" \
+    [expr {$cVal eq "-M5" && $cText eq "-M5"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment {:M5}] cVal cText
+check "a :M5 comment is spelled +M5" \
+    [expr {$cVal eq "+M5" && $cText eq "+M5"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment {-M3}] cVal cText
+check "a -M3 comment is spelled -M3" \
+    [expr {$cVal eq "-M3" && $cText eq "-M3"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment {+1.234}] cVal cText
+check "a bare comment score keeps its value and spells it %+.2f" \
+    [expr {abs($cVal - 1.234) < 0.0001 && $cText eq "+1.23"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment "no evaluation here"] cVal cText
+check "a comment without a score gives nothing for the bar" \
+    [expr {$cVal eq "" && $cText eq ""}] "got '$cVal' '$cText'"
+
 puts "\nthe eval-bar range"
 ::board::setEvalBarRange 4
 ::board::toggleEvalBar .b
@@ -795,12 +824,91 @@ check "a new board is created at the stored range" \
 ::board::setEvalBarRange 99
 check "a range above 20 is clamped" \
     [expr {$::board::evalBarRange == 20 && $::board::_evalbarMaxScore(.b) == 20}]
+::board::updateEvalBar .b 15.0 "+15.00"
+set barH $::board::_evalbarHeight(.b)
+set midY [lindex [.b.score coords barUp] 3]
+check "range 20 draws a stored +15.00 three quarters up" \
+    [expr {abs(abs($midY - $barH / 2.0) / (($barH + 2.0) / 2.0) - 0.75) < 0.02}] \
+    "height=$barH midY=$midY"
+check "the bar keeps the unclipped value and its tooltip text" \
+    [expr {$::board::_evalbarScore(.b) == 15.0 &&
+           $::tooltipText(.b.score) eq "+15.00"}] \
+    "score='$::board::_evalbarScore(.b)' tooltip='$::tooltipText(.b.score)'"
+::board::setEvalBarRange 4
+set topY [lindex [.b.score coords barUp] 3]
+check "at range 4 the same score clamps to the end of the bar" \
+    [expr {abs(abs($topY - $barH / 2.0) / (($barH + 2.0) / 2.0) - 1.0) < 0.01}] \
+    "height=$barH midY=$topY"
+::board::setEvalBarRange 20
+set midY2 [lindex [.b.score coords barUp] 3]
+check "raising the range redraws the stored score at three quarters" \
+    [expr {abs(abs($midY2 - $barH / 2.0) / (($barH + 2.0) / 2.0) - 0.75) < 0.02}] \
+    "height=$barH midY=$midY2"
+check "and the redraw keeps the tooltip text" \
+    [expr {$::tooltipText(.b.score) eq "+15.00"}] "got '$::tooltipText(.b.score)'"
 ::board::setEvalBarRange 2
 check "a range below 4 falls back to 4" \
     [expr {$::board::evalBarRange == 4 && $::board::_evalbarMaxScore(.b) == 4}]
 check "an invalid range falls back to 4" \
     [expr {[::board::setEvalBarRange "wide"] == 4}]
 ::board::toggleEvalBar .b
+
+puts "\nthe eval-bar tooltip refreshes in place"
+# The real tooltip layer replaces the recording stub used above.
+source [file join $root tcl utils tklib_tooltip.tcl]
+proc ::utils::tooltip::Set {args} {
+    set msg [lindex $args end]
+    if {[string match "-*" $msg]} {
+        set args [lreplace $args end end " $msg"]
+    }
+    ::tooltip::tooltip {*}$args
+}
+::tooltip::tooltip delay 100
+if {!$::board::_evalbarShow(.b)} { ::board::toggleEvalBar .b }
+pack .b
+wm geometry . 900x900+0+0
+update
+event generate .b.score <Motion> -warp 1 -x 5 -y 5
+update
+set ptrw [winfo containing {*}[winfo pointerxy .b.score]]
+check "the pointer is over the eval bar" [expr {$ptrw eq ".b.score"}] "at '$ptrw'"
+set tb $::tooltip::G(TOPLEVEL)
+::board::updateEvalBar .b "1.27"
+event generate .b.score <Enter>
+set ::waited 0
+after 180 {set ::waited 1}
+vwait ::waited
+update
+set tipMapped [expr {[winfo exists $tb] && [winfo ismapped $tb]}]
+set tipText ""
+if {[winfo exists $tb]} { set tipText [$tb.f.label cget -text] }
+check "hovering the bar shows the score" \
+    [expr {$tipMapped && $tipText eq "+1.27"}] \
+    "mapped=$tipMapped text='$tipText'"
+::board::updateEvalBar .b "2.00"
+update idletasks
+set tipText ""
+if {[winfo exists $tb]} { set tipText [$tb.f.label cget -text] }
+check "a score change refreshes the tooltip in place" \
+    [expr {[winfo ismapped $tb] && $tipText eq "+2.00"}] \
+    "text='$tipText'"
+::board::updateEvalBar .b ""
+update
+check "an empty score still clears the tooltip" \
+    [expr {![winfo ismapped $tb]}]
+::board::updateEvalBar .b "1.27"
+event generate .b.score <Enter>
+::board::updateEvalBar .b "2.00"
+set ::waited 0
+after 180 {set ::waited 1}
+vwait ::waited
+update
+set tipText [$tb.f.label cget -text]
+check "an update during the hover delay shows the later score" \
+    [expr {[winfo ismapped $tb] && $tipText eq "+2.00"}] \
+    "text='$tipText'"
+::board::updateEvalBar .b ""
+::tooltip::tooltip delay 500
 
 file delete -force $dir
 puts "\n$checks checks, $fails failures"
