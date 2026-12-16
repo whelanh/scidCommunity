@@ -204,6 +204,50 @@ proc ::menuHelp::chooseRects {rects px py} {
     return [list $parent $sub]
 }
 
+# Windows placement for the highlighted entry, given its Tk type ("cascade"
+# for an entry that opens a submenu), the native popup rect holding the pointer
+# ("" when none is known) and the submenu rect when one is already visible ("").
+# A cascade entry whose submenu is posted puts the box above that submenu.
+# Windows posts the submenu only after the system hover delay, so on the first
+# highlight no submenu rect exists yet: the box goes now into the submenu's
+# column (right of the parent, flipping to the parent's left at the screen
+# edge) and above the hovered row, where the submenu's top edge will be; with
+# no room above the screen it goes to the parent's left at the row, never in
+# the submenu's future area. Any other entry keeps the beside-the-menu
+# placement and ignores a submenu rect (which may be stale from another row).
+# Pure arithmetic, so the harness pins it on any platform.
+proc ::menuHelp::placeCascade {type parentRect subRect px py reqw reqh screenw screenh} {
+    variable gap
+    if {$type ne "cascade"} {
+        return [::menuHelp::placeXY $parentRect $px $py $reqw $reqh $screenw $screenh]
+    }
+    if {$subRect ne ""} {
+        return [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh $screenw $screenh]
+    }
+    if {$parentRect eq ""} {
+        return [::menuHelp::placeXY "" $px $py $reqw $reqh $screenw $screenh]
+    }
+    lassign $parentRect left top right bottom
+    set x [expr {$right + $gap}]
+    if {$x + $reqw > $screenw} {
+        set x [expr {$left - $reqw - $gap}]
+    }
+    # The submenu's top edge is the hovered row's top, about half the box's
+    # height above the pointer (same font scale as a menu row); keep the box's
+    # bottom one gap above it.
+    set y [expr {$py - $reqh / 2 - $reqh - $gap}]
+    if {$y < 0} {
+        # No room above: put the box to the parent menu's left at the row.
+        set x [expr {$left - $reqw - $gap}]
+        set y [expr {$py - $reqh / 2}]
+    }
+    if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
+    if {$x < 0} { set x 0 }
+    if {$y + $reqh > $screenh} { set y [expr {$screenh - $reqh}] }
+    if {$y < 0} { set y 0 }
+    return [list $x $y]
+}
+
 # Handles <<MenuSelect>> on a menu: shows the highlighted entry's help beside
 # the menu (above an open submenu), or hides the popup when there is no help or
 # no active entry.
@@ -262,13 +306,10 @@ proc ::menuHelp::select {w} {
         } else {
             catch { set rect [sc_menuPopupRect] }
         }
-        if {$sub ne ""} {
-            lassign [::menuHelp::placeAboveSubmenu $sub $reqw $reqh \
-                         $screenw $screenh] x y
-        } else {
-            lassign [::menuHelp::placeXY $rect $px $py $reqw $reqh \
-                         $screenw $screenh] x y
-        }
+        set type ""
+        catch { set type [$m type $idx] }
+        lassign [::menuHelp::placeCascade $type $rect $sub $px $py $reqw $reqh \
+                     $screenw $screenh] x y
     } else {
         set mx [winfo rootx $m]
         set my [winfo rooty $m]

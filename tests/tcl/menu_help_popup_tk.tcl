@@ -363,6 +363,67 @@ lassign [::menuHelp::chooseRects \
 checkEq "a pointer on the submenu picks the submenu rect" $sp "400 150 560 400"
 checkEq "and finds no submenu to the right of it" $ss ""
 
+puts "\nwin32 cascade placement: predicted above the submenu that opens after the hover delay"
+
+# On Windows the submenu is not posted yet when the cascade row's MenuSelect
+# fires, so placeCascade predicts its column and puts the box above the row.
+# parent {800 300 960 600}, pointer (900,450), box 120x24, screen 1920x1080.
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" \
+             900 450 120 24 1920 1080] kx1 ky1
+checkEq "predicted above: in the submenu's column right of the parent" $kx1 \
+    [expr {960 + $gap}]
+checkEq "predicted above: one gap clear above the hovered row's top" $ky1 \
+    [expr {450 - 12 - 24 - $gap}]
+check "predicted above: the box's bottom clears the pointer row" \
+    [expr {$ky1 + 24 <= 450}] "y=$ky1"
+check "predicted above: the box clears the parent menu" \
+    [expr {![overlaps $kx1 $ky1 120 24 800 300 160 300]}] \
+    "box=$kx1,$ky1 120x24 parent=800,300 160x300"
+
+# Right screen edge: flips to the parent's left, same row clearance.
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" \
+             900 450 120 24 1000 1080] kx2 ky2
+checkEq "predicted above at the right edge flips to the parent's left" $kx2 \
+    [expr {800 - 120 - $gap}]
+checkEq "the right-edge flip keeps the vertical placement" $ky2 $ky1
+check "the right-edge flip stays on screen" \
+    [expr {$kx2 >= 0 && $kx2 + 120 <= 1000}] "x=$kx2"
+
+# No room above the screen: parent near the top, box goes to the parent's
+# left at the hovered row, never in the submenu's column.
+lassign [::menuHelp::placeCascade cascade {800 10 960 300} "" \
+             900 30 120 24 1920 1080] kx3 ky3
+checkEq "no room above: to the parent's left of the submenu column" $kx3 \
+    [expr {800 - 120 - $gap}]
+checkEq "no room above: at the hovered row" $ky3 [expr {30 - 12}]
+check "no room above: the box starts on screen" \
+    [expr {$ky3 >= 0 && $kx3 >= 0}] "x=$kx3 y=$ky3"
+
+# A non-cascade entry with a submenu rect present ignores it and stays beside
+# the parent (a submenu rect can be stale from a previous cascade row).
+lassign [::menuHelp::placeCascade command {800 300 960 600} {960 300 1120 600} \
+             900 450 120 24 1920 1080] kx4 ky4
+lassign [::menuHelp::placeXY {800 300 960 600} 900 450 120 24 1920 1080] kx5 ky5
+checkEq "non-cascade with a submenu rect ignores it: x" $kx4 $kx5
+checkEq "non-cascade with a submenu rect ignores it: y" $ky4 $ky5
+checkEq "non-cascade keeps the parent's right edge" $kx4 [expr {960 + $gap}]
+
+# A real submenu rect (already posted) still uses placeAboveSubmenu.
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} {960 300 1120 600} \
+             900 450 120 24 1920 1080] kx6 ky6
+lassign [::menuHelp::placeAboveSubmenu {960 300 1120 600} 120 24 1920 1080] kx7 ky7
+checkEq "posted submenu rect: left-aligned with the submenu" $kx6 $kx7
+checkEq "posted submenu rect: one gap above its top" $ky6 $ky7
+checkEq "posted submenu rect: sits above the submenu" [expr {$ky6 + 24}] \
+    [expr {300 - $gap}]
+
+# No parent rect at all: the pointer-offset fallback stays.
+lassign [::menuHelp::placeCascade cascade "" "" 500 400 120 24 1920 1080] kx8 ky8
+checkEq "no rect at all falls back to the pointer offset: x" $kx8 \
+    [expr {500 + $::menuHelp::pointerDx}]
+checkEq "no rect at all falls back to the pointer offset: y" $ky8 \
+    [expr {400 + $::menuHelp::pointerDy}]
+
 puts "\nno menuHelpMessage writer, and the info bar keeps the comment"
 
 check "the hover handler never called updateStatusBar" \
