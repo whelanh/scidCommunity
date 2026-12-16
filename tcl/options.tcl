@@ -219,6 +219,8 @@ set ::enginePvDisplayLength 6
 # Keep the engine's earlier iterations below the live PV block in the Engine
 # windows. Off shows only the current iteration.
 set ::enginewin_history 1
+# Show move numbers on the Engine windows' PV lines (Preferences > Moves).
+set ::enginewin_moveNumbers 1
 ::options.store ::showMainEvalBarArrow 1
 
 # Keyboard Move entry options:
@@ -763,7 +765,7 @@ proc options.write {{atExit 0}} {
           tree(order) tree(moveDepth) optionsAutoSave ::tree::mask::recentMask \
           ::tree::mask::autoLoadMask \
           ecoFile suggestMoves showVarPopup showVarArrows showEngineVariationArrows \
-          enginePvDisplayLength enginewin_history \
+          enginePvDisplayLength enginewin_history enginewin_moveNumbers \
           autoplayDelay animateDelay boardCoords \
           moveEntry(AutoExpand) moveEntry(Coord) \
           translatePieces lichessFormat arrowLastMove highlightLastMove highlightLastMoveWidth \

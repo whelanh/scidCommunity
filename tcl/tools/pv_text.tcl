@@ -39,16 +39,19 @@ proc ::pvtext::score {score scoreType {flip 0}} {
 # conversion; without it (tclsh, a build without the C board) the engine's own
 # notation is worth more than nothing, and the caller can see from the text that
 # it was not translated.
-proc ::pvtext::moves {fen pv} {
+#
+# sc_pos writes a move number with each move ("12.Nf3", or "12...Nf3" when
+# Black moves first). The review's pane numbers its lines itself, the way a
+# scoresheet does, so by default the conversion answers the bare moves. The
+# engine window keeps sc_pos's numbers unless the reader turned that off
+# (`keepNumbers` 1), which is its default preference.
+proc ::pvtext::moves {fen pv {keepNumbers 0}} {
     if {![llength $pv]} { return {} }
     if {[llength [info commands sc_pos]]} {
         set out {}
         catch { set out [sc_pos coordToSAN $fen $pv] }
         if {[llength $out] == [llength $pv]} {
-            # sc_pos writes a move number with each move ("12.Nf3"). Both
-            # callers own their numbering - the engine window prints none, the
-            # review's pane numbers its lines the way a scoresheet does - so
-            # the conversion answers the bare moves.
+            if {$keepNumbers} { return $out }
             set bare {}
             foreach token $out {
                 regsub {^[0-9]+\.+} $token "" token

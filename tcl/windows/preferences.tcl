@@ -58,6 +58,7 @@ proc ::preferences::moves { t } {
         -text [tr OptionsRepetitionDialog] \
         -command {::pgn::hideRepetitionNotice; updateStatusBar}
     ttk::checkbutton $t.osp -variable ::pgn::moveNumberSpaces -text [tr OptionsMovesSpace]
+    ttk::checkbutton $t.emn -variable ::enginewin_moveNumbers -text [tr OptionsMovesEngineMoveNumbers]
     ttk::checkbutton $t.lichess -variable ::lichessFormat -text [tr OptionsMovesLichess]
     ttk::checkbutton $t.god -variable glossOfDanger -text [tr OptionsMovesGlossOfDanger] -command updateBoard
 
@@ -101,7 +102,7 @@ proc ::preferences::moves { t } {
     pack $t.rep.choices.off $t.rep.choices.banner $t.rep.choices.dialog \
         -side left -anchor w -padx "0 10"
     pack $t.rep.choices -side top -anchor w -padx "15 0"
-    pack $t.ani $t.omc $t.omk $t.oms $t.osv $t.rep $t.osp $t.auto $t.lichess $t.god $t.tree -side top -anchor w
+    pack $t.ani $t.omc $t.omk $t.oms $t.osv $t.rep $t.osp $t.emn $t.auto $t.lichess $t.god $t.tree -side top -anchor w
     pack $t.auto.label $t.auto.spDelay -side left -padx "0 10" -anchor w
     pack $t.high -side top -anchor w -fill x -pady "5 0"
     pack $t.high.lbl -side top -anchor w
