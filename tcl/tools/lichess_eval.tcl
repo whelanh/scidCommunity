@@ -718,10 +718,13 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
     # Add Move / Add All Variations, as in the engine window, and Close
     ttk::frame $w.buttons
     pack $w.buttons -fill x -pady {10 0}
-    ttk::button $w.buttons.addmove -text [tr AddMove] \
-        -command ::lichess_eval::addBestMove
-    ttk::button $w.buttons.addlines -text [tr AddAllVariations] \
-        -command ::lichess_eval::addAllLines
+    # The engine window's icons and tooltips, so the two read as the same act.
+    ttk::button $w.buttons.addmove -image ::icon::tb_eng_addbestmove \
+        -style Toolbutton -command ::lichess_eval::addBestMove
+    ::utils::tooltip::Set $w.buttons.addmove [tr AddMove]
+    ttk::button $w.buttons.addlines -image ::icon::tb_eng_addlines \
+        -style Toolbutton -command ::lichess_eval::addAllLines
+    ::utils::tooltip::Set $w.buttons.addlines [tr AddAllVariations]
     ttk::button $w.buttons.close -text "Close" -command "destroy $w"
     pack $w.buttons.addmove $w.buttons.addlines -side left -padx {0 6}
     pack $w.buttons.close -side right

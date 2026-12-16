@@ -259,6 +259,15 @@ namespace eval ::board {
 proc ::board::sq {sqname} { return [lsearch -exact $::board::squareIndex $sqname] }
 if {[info commands ::tr] eq ""} { proc ::tr {key} { return $key } }
 proc ::themeScoreColor {args} { return black }
+namespace eval ::utils::tooltip {}
+if {[info commands ::utils::tooltip::Set] eq ""} {
+    proc ::utils::tooltip::Set {w text} { set ::tooltipOf($w) $text }
+}
+foreach img {tb_eng_addbestmove tb_eng_addlines} {
+    if {[lsearch -exact [image names] ::icon::$img] < 0} {
+        image create photo ::icon::$img -width 16 -height 16
+    }
+}
 source [file join $root tcl tools uci_format.tcl]
 source [file join $root tcl tools lichess_eval.tcl]
 
@@ -277,6 +286,9 @@ ttk::frame $lw.content
     [sc_pos fen]
 check "the window has the two Add buttons" \
     [expr {[winfo exists $lw.buttons.addmove] && [winfo exists $lw.buttons.addlines]}]
+checkEq "with the engine window's icons" \
+    [list [$lw.buttons.addmove cget -image] [$lw.buttons.addlines cget -image]] \
+    {::icon::tb_eng_addbestmove ::icon::tb_eng_addlines}
 $lw.buttons.addlines invoke
 # At the end of the game the best line continues it, as in the engine window.
 checkEq "Add All Variations adds each line, marked Lichess with its score" [body] \
