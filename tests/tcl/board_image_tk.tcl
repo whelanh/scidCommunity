@@ -621,58 +621,54 @@ check "White's row draws the black queen White captured" \
 check "Black's row draws the white knights Black captured" \
     [expr {[materialImages .b.playerB.materialDiff] eq "wn20 wn20"}] \
     "got [materialImages .b.playerB.materialDiff]"
-# The material rows take their backgrounds from the active theme: the canvas
-# drawing black pieces needs the light surface, the one drawing white pieces
-# the dark one.  Stub the theme lookups so a dark and a light theme are both
-# exercised, and keep the per-side piece image checks.
-rename ::ttk::style ::ttk::styleReal
-proc ::ttk::style {sub args} {
-    switch -- $sub {
-        lookup {
-            if {[lindex $args 1] eq "-fieldbackground"} { return $::materialTest(fieldBg) }
-            if {[lindex $args 1] eq "-foreground"} { return $::materialTest(textFg) }
-        }
-        theme {
-            if {[lindex $args 0] eq "use"} { return $::materialTest(theme) }
-        }
-    }
-    return [::ttk::styleReal $sub {*}$args]
+# The player bars are side-coloured, and the material rows sit directly on
+# them: White's cream bar (#EAE0C8) carries the black pieces White captured,
+# Black's black bar carries the white pieces Black captured.  No theme lookup
+# and no colour chip.
+proc barStyle {widget option} {
+    set style [$widget cget -style]
+    return [ttk::style lookup $style $option ""]
 }
-array set ::materialTest {theme sciddark fieldBg #28292d textFg #e8e8e8}
-set ::darkThemes {sciddark sciddarkblue}
 ::board::update .b $mboard 0
-check "dark theme: black pieces row takes the light surface" \
-    [expr {[.b.playerW.materialDiff cget -background] eq "#e8e8e8"}] \
+check "White's material row sits on the cream White bar" \
+    [expr {[.b.playerW.materialDiff cget -background] eq "#EAE0C8"}] \
     "got '[.b.playerW.materialDiff cget -background]'"
-check "dark theme: white pieces row takes the dark surface" \
-    [expr {[.b.playerB.materialDiff cget -background] eq "#28292d"}] \
+check "Black's material row sits on the black Black bar" \
+    [expr {[.b.playerB.materialDiff cget -background] eq "black"}] \
     "got '[.b.playerB.materialDiff cget -background]'"
+check "White's bar frame takes the cream side colour" \
+    [expr {[barStyle .b.playerW -background] eq "#EAE0C8"}] \
+    "style=[.b.playerW cget -style] bg='[barStyle .b.playerW -background]'"
+check "White's bar labels use dark text on the cream side colour" \
+    [expr {[barStyle .b.playerW.name -background] eq "#EAE0C8" &&
+           [barStyle .b.playerW.name -foreground] eq "#1a1a1a" &&
+           [barStyle .b.playerW.clock -background] eq "#EAE0C8" &&
+           [barStyle .b.playerW.mval -foreground] eq "#1a1a1a"}] \
+    "name bg='[barStyle .b.playerW.name -background]' fg='[barStyle .b.playerW.name -foreground]'"
+check "Black's bar frame takes the black side colour" \
+    [expr {[barStyle .b.playerB -background] eq "black"}] \
+    "style=[.b.playerB cget -style] bg='[barStyle .b.playerB -background]'"
+check "Black's bar labels use light text on the black side colour" \
+    [expr {[barStyle .b.playerB.name -background] eq "black" &&
+           [barStyle .b.playerB.name -foreground] eq "#f2f2f2" &&
+           [barStyle .b.playerB.clock -background] eq "black" &&
+           [barStyle .b.playerB.mval -foreground] eq "#f2f2f2"}] \
+    "name bg='[barStyle .b.playerB.name -background]' fg='[barStyle .b.playerB.name -foreground]'"
+check "the colour sliver frames are gone" \
+    [expr {![winfo exists .b.playerW.color] && ![winfo exists .b.playerB.color]}]
+check "the to-move squares sit on their side bars" \
+    [expr {[.b.playerW.tomove cget -background] eq "#EAE0C8" &&
+           [.b.playerB.tomove cget -background] eq "black"}] \
+    "W='[.b.playerW.tomove cget -background]' B='[.b.playerB.tomove cget -background]'"
 
-# The canvases addNamesBar builds take the same pair, before material() runs.
+# The canvases addNamesBar builds take the same side colours at creation.
 frame .matbar
 ::board::addNamesBar .matbar gamePlayers
-check "a new row's canvases are created on the theme pair" \
-    [expr {[.matbar.playerW.materialDiff cget -background] eq "#e8e8e8" &&
-           [.matbar.playerB.materialDiff cget -background] eq "#28292d"}] \
+check "a new row's canvases are created on the side bars" \
+    [expr {[.matbar.playerW.materialDiff cget -background] eq "#EAE0C8" &&
+           [.matbar.playerB.materialDiff cget -background] eq "black"}] \
     "W='[.matbar.playerW.materialDiff cget -background]' B='[.matbar.playerB.materialDiff cget -background]'"
 destroy .matbar
-
-set ::materialTest(theme) scidlight
-set ::materialTest(fieldBg) #fcfcfc
-set ::materialTest(textFg) #181818
-::board::update .b $mboard 0
-check "light theme: black pieces row takes the light surface" \
-    [expr {[.b.playerW.materialDiff cget -background] eq "#fcfcfc"}] \
-    "got '[.b.playerW.materialDiff cget -background]'"
-check "light theme: white pieces row takes the dark surface" \
-    [expr {[.b.playerB.materialDiff cget -background] eq "#181818"}] \
-    "got '[.b.playerB.materialDiff cget -background]'"
-check "neither row uses the board's light-square colour" \
-    [expr {[.b.playerW.materialDiff cget -background] ne "#f0d9b5" &&
-           [.b.playerB.materialDiff cget -background] ne "#f0d9b5"}]
-rename ::ttk::style {}
-rename ::ttk::styleReal ::ttk::style
-::board::update .b $mboard 0
 check "the material row is shown while it is on" \
     [expr {[grid info .b.playerW.materialDiff] ne "" &&
            [grid info .b.playerB.materialDiff] ne ""}]

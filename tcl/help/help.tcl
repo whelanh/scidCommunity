@@ -546,12 +546,16 @@ set helpText(MainWindow) {<h1>scidCommunity main window</h1>
   <b>[F9]</b> function key.
   </p>
   <p>
-  Beside the board the material balance can be shown by small piece
-  symbols: each side's row shows the enemy pieces that side has captured,
-  in the captured pieces' own colours. A level position leaves the row
-  blank. The material button on the board's toolbar switches the balance
-  on and off and stays pressed while it is on; <b>Show Material Values</b>
-  in the right-click menu of the game information area is the same switch.
+  Each player's name bar takes that side's colour: White's bar is cream
+  with dark text and Black's bar is black with light text. The material
+  balance can be shown beside the board by small piece symbols: each
+  side's row shows the enemy pieces that side has captured, in the
+  captured pieces' own colours, sitting directly on the side-coloured
+  bar (black pieces on White's bar, white pieces on Black's bar). A level
+  position leaves the row blank. The material button on the board's
+  toolbar switches the balance on and off and stays pressed while it is
+  on; <b>Show Material Values</b> in the right-click menu of the game
+  information area is the same switch.
   </p>
   <p>
   Hovering the mouse pointer over the evaluation bar shows the current

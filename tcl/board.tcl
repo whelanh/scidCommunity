@@ -751,44 +751,50 @@ proc ::board::updateFlag { w name col} {
     }
 }
 
+# The player name bars take their side's colour: White's bar is cream with
+# dark text, Black's bar is black with light text.  Each bar then contrasts
+# with the enemy pieces drawn on it (black pieces on White's bar, white pieces
+# on Black's bar), so the captured pieces need no chip or theme lookup.
+proc ::board::configurePlayerBarStyles {} {
+  ttk::style configure BoardPlayerW.TLabel -background #EAE0C8 -foreground #1a1a1a
+  ttk::style configure BoardPlayerB.TLabel -background black -foreground #f2f2f2
+}
+
 proc ::board::addNamesBar {w {varname}} {
-  ttk::frame $w.playerW -style fieldbg.TLabel
-  frame $w.playerW.color -background #EAE0C8 -width 6 -height 6
-  ttk_canvas $w.playerW.tomove -borderwidth 0 -highlightthickness 0 -width 9 -height 9
-  ttk::label $w.playerW.name -textvariable ${varname}(nameW) -font font_SmallBold -style fieldbg.TLabel
-  ttk::label $w.playerW.elo -textvariable ${varname}(eloW) -font font_Small -style fieldbg.TLabel
-  ttk::label $w.playerW.clock -textvariable ${varname}(clockW) -font font_Regular -style fieldbg.TLabel
-  grid $w.playerW.color -row 0 -column 0 -sticky news -padx 2 -pady 2
-  grid $w.playerW.name -row 0 -column 1 -sticky w
-  grid $w.playerW.elo -row 0 -column 2 -sticky w
+  ::board::configurePlayerBarStyles
+
+  ttk::frame $w.playerW -style BoardPlayerW.TLabel
+  canvas $w.playerW.tomove -borderwidth 0 -highlightthickness 0 -width 9 -height 9 -background #EAE0C8
+  ttk::label $w.playerW.name -textvariable ${varname}(nameW) -font font_SmallBold -style BoardPlayerW.TLabel
+  ttk::label $w.playerW.elo -textvariable ${varname}(eloW) -font font_Small -style BoardPlayerW.TLabel
+  ttk::label $w.playerW.clock -textvariable ${varname}(clockW) -font font_Regular -style BoardPlayerW.TLabel
+  grid $w.playerW.name -row 0 -column 0 -sticky w
+  grid $w.playerW.elo -row 0 -column 1 -sticky w
   grid $w.playerW.clock -row 0 -column 5 -sticky e
   grid $w.playerW.tomove -row 0 -column 6 -sticky w -padx 4
   grid columnconfigure $w.playerW 3 -weight 1
   grid $w.playerW -row 16 -column 3 -columnspan 8 -sticky news -pady 4
 
-  ttk::frame $w.playerB -style fieldbg.TLabel
-  frame $w.playerB.color -background black -width 6 -height 6
-  ttk_canvas $w.playerB.tomove -borderwidth 0 -highlightthickness 0 -width 9 -height 9
-  ttk::label $w.playerB.name -textvariable ${varname}(nameB) -font font_SmallBold -style fieldbg.TLabel
-  ttk::label $w.playerB.elo -textvariable ${varname}(eloB) -font font_Small -style fieldbg.TLabel
-  ttk::label $w.playerB.clock -textvariable ${varname}(clockB) -font font_Regular -style fieldbg.TLabel
-  grid $w.playerB.color -row 0 -column 0 -sticky news -padx 2 -pady 2
-  grid $w.playerB.name -row 0 -column 1 -sticky w
-  grid $w.playerB.elo -row 0 -column 2 -sticky w
+  ttk::frame $w.playerB -style BoardPlayerB.TLabel
+  canvas $w.playerB.tomove -borderwidth 0 -highlightthickness 0 -width 9 -height 9 -background black
+  ttk::label $w.playerB.name -textvariable ${varname}(nameB) -font font_SmallBold -style BoardPlayerB.TLabel
+  ttk::label $w.playerB.elo -textvariable ${varname}(eloB) -font font_Small -style BoardPlayerB.TLabel
+  ttk::label $w.playerB.clock -textvariable ${varname}(clockB) -font font_Regular -style BoardPlayerB.TLabel
+  grid $w.playerB.name -row 0 -column 0 -sticky w
+  grid $w.playerB.elo -row 0 -column 1 -sticky w
   grid $w.playerB.clock -row 0 -column 5 -sticky e
   grid $w.playerB.tomove -row 0 -column 6 -sticky w -padx 4
   grid columnconfigure $w.playerB 3 -weight 1
   grid $w.playerB -row 3 -column 3 -columnspan 8 -sticky news -pady 4
 
-  lassign [::board::materialBackgrounds] matBlackBg matWhiteBg
-  ttk_canvas $w.playerW.materialDiff -height 20 -width 0 -background $matBlackBg
+  ttk_canvas $w.playerW.materialDiff -height 20 -width 0 -background #EAE0C8
   grid $w.playerW.materialDiff -row 0 -column 3 -sticky e
-  ttk_canvas $w.playerB.materialDiff -height 20 -width 0 -background $matWhiteBg
+  ttk_canvas $w.playerB.materialDiff -height 20 -width 0 -background black
   grid $w.playerB.materialDiff -row 0 -column 3 -sticky e
   grid remove $w.playerW.materialDiff $w.playerB.materialDiff
 
-  ttk::label $w.playerW.mval -textvariable ::board::_matValW($w) -style fieldbg.TLabel -font font_Small
-  ttk::label $w.playerB.mval -textvariable ::board::_matValB($w) -style fieldbg.TLabel -font font_Small
+  ttk::label $w.playerW.mval -textvariable ::board::_matValW($w) -style BoardPlayerW.TLabel -font font_Small
+  ttk::label $w.playerB.mval -textvariable ::board::_matValB($w) -style BoardPlayerB.TLabel -font font_Small
   grid $w.playerW.mval -row 0 -column 4 -sticky news
   grid $w.playerB.mval -row 0 -column 4 -sticky news
 }
@@ -3204,7 +3210,7 @@ proc ::board::flip {w {newstate -1}} {
 proc ::board::configureMaterialBar { w } {
   foreach i { W B } {
       set width [expr $::board::_size($w) * 8 - [winfo width $w.player$i.name] - [winfo width $w.player$i.elo] - \
-                 [winfo width $w.player$i.clock] - [winfo width $w.player$i.color] - [winfo width $w.player$i.tomove] - \
+                 [winfo width $w.player$i.clock] - [winfo width $w.player$i.tomove] - \
                  [winfo width $w.player$i.mval] ]
       set len [$w.player$i.materialDiff cget -width]
       if { $width < $len && $::board::_matDiff($i,$w) > 0 } {
@@ -3216,26 +3222,6 @@ proc ::board::configureMaterialBar { w } {
       }
   }
 }
-# The backgrounds for the material canvases, taken from the active theme: the
-# playerW canvas draws the black pieces White captured, so it needs the light
-# surface, and the playerB canvas draws the white pieces Black captured, so it
-# needs the dark one.  Returns {blackPiecesBg whitePiecesBg}; the fallbacks
-# (white / black) apply when a theme does not publish a lookup.
-proc ::board::materialBackgrounds {} {
-  set fieldBg "white"
-  catch { set fieldBg [ttk::style lookup . -fieldbackground "" white] }
-  set textFg "black"
-  catch { set textFg [ttk::style lookup . -foreground "" black] }
-  set dark 0
-  if {[info exists ::darkThemes]} {
-    catch { set dark [expr {[ttk::style theme use] in $::darkThemes}] }
-  }
-  if {$dark} {
-    return [list $textFg $fieldBg]
-  }
-  return [list $fieldBg $textFg]
-}
-
 proc ::board::material {w} {
   if {![winfo exists $w.playerW.materialDiff]} { return }
   set matDiff 0
@@ -3294,10 +3280,10 @@ proc ::board::material {w} {
     }
   }
   # Each side shows the enemy pieces it captured, in the captured pieces' own
-  # colours, on the theme surface that contrasts with them.
-  lassign [::board::materialBackgrounds] blackBg whiteBg
-  $w.playerW.materialDiff configure -background $blackBg
-  $w.playerB.materialDiff configure -background $whiteBg
+  # colours, on its side-coloured player bar (black pieces on White's cream
+  # bar, white pieces on Black's black bar).
+  $w.playerW.materialDiff configure -background #EAE0C8
+  $w.playerB.materialDiff configure -background black
   ::board::addMaterial $w.playerW.materialDiff $mat(W) b
   ::board::addMaterial $w.playerB.materialDiff $mat(B) w
   ::board::configureMaterialBar $w
