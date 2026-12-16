@@ -993,23 +993,26 @@ TEST(UciManagerProcess, HttpSseDisconnectReapsEngineSession) {
 	int port = server.bind_to_any_port("127.0.0.1");
 	ASSERT_GT(port, 0);
 	std::thread serverThread([&]() { server.listen_after_bind(); });
+	std::atomic<bool> sawInfo{false};
+	std::thread sseClient;
 	struct Cleanup {
 		httplib::Server& srv;
 		std::thread& th;
+		std::thread& clientTh;
 		scidweb::UciManager& uci;
 		fs::path dir;
 		~Cleanup() {
 			uci.shutdown();
 			srv.stop();
+			if (clientTh.joinable()) clientTh.join();
 			if (th.joinable()) th.join();
 			std::error_code ec;
 			fs::remove_all(dir, ec);
 		}
-	} cleanup{server, serverThread, uci, workdir};
+	} cleanup{server, serverThread, sseClient, uci, workdir};
 	server.wait_until_ready();
 
-	std::atomic<bool> sawInfo{false};
-	std::thread sseClient([&]() {
+	sseClient = std::thread([&]() {
 		httplib::Client cli("127.0.0.1", port);
 		cli.set_read_timeout(5, 0);
 		std::string acc;

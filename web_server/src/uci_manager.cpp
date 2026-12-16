@@ -522,6 +522,7 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 bool UciManager::stopAnalysis(const std::string& sessionId) {
 	auto s = findSession(sessionId);
 	if (!s) return true;
+	std::lock_guard<std::mutex> lifecycleLock(s->lifecycleMu);
 	bool needStop = false;
 	{
 		std::lock_guard<std::mutex> lk(s->mu);
@@ -644,8 +645,12 @@ void UciManager::reapOnce() {
 		}
 	}
 
-	const auto now = Session::Clock::now();
 	for (auto& [key, s] : snapshot) {
+		std::unique_lock<std::mutex> lifecycleLock(s->lifecycleMu,
+		                                           std::try_to_lock);
+		if (!lifecycleLock.owns_lock()) continue;
+
+		const auto now = Session::Clock::now();
 		bool stopForOrphan = false;
 		bool stopForTimeout = false;
 		bool reapDeadProc = false;
@@ -681,6 +686,7 @@ void UciManager::reapOnce() {
 				if (deadProc ||
 				    (lifecycle_.idleProcessTimeout.count() >= 0 &&
 				     (now - idleAnchor) >= lifecycle_.idleProcessTimeout)) {
+					s->evicted = true;
 					evictSession = true;
 				}
 			} else if (deadProc) {
@@ -688,11 +694,13 @@ void UciManager::reapOnce() {
 			}
 		}
 
-		if (stopForOrphan) {
+		if (stopForOrphan && !evictSession) {
 			s->sendLine("stop");
 		}
 		if (stopForTimeout) {
-			s->sendLine("stop");
+			if (!evictSession) {
+				s->sendLine("stop");
+			}
 			s->pushEvent("engine_timeout", {
 			    {"engineId", engIdForEvent},
 			    {"reason", "max_search_duration"},
@@ -700,37 +708,16 @@ void UciManager::reapOnce() {
 		}
 
 		if (evictSession) {
-			std::unique_lock<std::mutex> lifecycleLock(s->lifecycleMu,
-			                                           std::try_to_lock);
-			if (!lifecycleLock.owns_lock()) continue;
-			bool doEvict = false;
 			{
-				std::lock_guard<std::mutex> lk(s->mu);
-				const auto now2 = Session::Clock::now();
-				const bool dead2 = s->readerExited.load(std::memory_order_acquire);
-				const auto anchor2 = std::max(s->lastActivity, s->disconnectedAt);
-				if (!s->evicted && s->activeStreams == 0 && !s->searching &&
-				    (dead2 || (lifecycle_.idleProcessTimeout.count() >= 0 &&
-				               (now2 - anchor2) >= lifecycle_.idleProcessTimeout))) {
-					s->evicted = true;
-					doEvict = true;
+				std::lock_guard<std::mutex> mapLock(sessionsMu_);
+				auto it = sessions_.find(key);
+				if (it != sessions_.end() && it->second == s) {
+					sessions_.erase(it);
 				}
 			}
-			if (doEvict) {
-				{
-					std::lock_guard<std::mutex> mapLock(sessionsMu_);
-					auto it = sessions_.find(key);
-					if (it != sessions_.end() && it->second == s) {
-						sessions_.erase(it);
-					}
-				}
-				s->stopProcess();
-				s->cv.notify_all();
-			}
+			s->stopProcess();
+			s->cv.notify_all();
 		} else if (reapDeadProc) {
-			std::unique_lock<std::mutex> lifecycleLock(s->lifecycleMu,
-			                                           std::try_to_lock);
-			if (!lifecycleLock.owns_lock()) continue;
 			if (s->readerExited.load(std::memory_order_acquire)) {
 				s->stopProcess();
 			}
