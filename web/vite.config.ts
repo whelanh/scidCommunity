@@ -7,7 +7,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     fs: {
-      allow: [".."],
+      // The project itself plus the shared cue WAVs in ../sounds.
+      allow: [".", "../sounds"],
     },
     proxy: {
       "/api": {
