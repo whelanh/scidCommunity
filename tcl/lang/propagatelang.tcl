@@ -101,7 +101,7 @@ proc checkfile {code langfile enc} {
   set langNames {}
 
   foreach line $langData {
-    set fields [split $line]
+    set fields [split [string trimleft $line]]
     set command [lindex $fields 0]
     set lang [lindex $fields 1]
     set name [lindex $fields 2]
@@ -120,7 +120,7 @@ proc checkfile {code langfile enc} {
   set total 0
   set found 0
   foreach line $englishData {
-    set fields [split $line]
+    set fields [split [string trimleft $line]]
     set command [lindex $fields 0]
     if {[lindex $fields 1] == "E" && ($command == "menuText" || $command == "translate" || $command == "helpMsg")} {
       incr total
@@ -149,7 +149,7 @@ proc checkfile {code langfile enc} {
   set i 0
   while {$i < [llength $englishData]} {
     set line [lindex $englishData $i]
-    set fields [split $line]
+    set fields [split [string trimleft $line]]
     set command [lindex $fields 0]
     set lang [lindex $fields 1]
     set name [lindex $fields 2]

@@ -322,6 +322,7 @@ menuText H OptionsRepetitionDialog "Felugró párbeszédpanel" 0 {Mutasson egy m
 translate H RepetitionTwice {2-szeres ismétlés}
 translate H RepetitionThreefold {Döntetlen – 3-szoros ismétlés}
 menuText H OptionsMovesSpace "Szóközök a lépés sorszáma után" 0 {Szóközökkel egészíti ki a lépés sorszámát.}  
+menuText H OptionsMovesEngineMoveNumbers "Számok mozgatása a motor ablakban" 0 {A mozgási számok megjelenítése a motorablak sorain}
 menuText H OptionsMovesLichess "Lichess/ChessBase formátum megjegyzésekhez" 0 {Használja a Lichess/ChessBase formátumot négyzetes jelölõkhöz és nyilakhoz}
 menuText H OptionsMovesKey "Billentyû-kiegészítés" 0 \
   {Be/kikapcsolja a billentyûzettel részlegesen bevitt lépések automatikus kiegészítését.}

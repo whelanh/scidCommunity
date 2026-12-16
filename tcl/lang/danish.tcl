@@ -254,6 +254,7 @@ menuText d OptionsRepetitionDialog {Dialogboks} 0 {Vis en dialogboks, som skal l
 translate d RepetitionTwice {Anden forekomst af stillingen}
 translate d RepetitionThreefold {Remis ved tre gange samme stilling}
 menuText d OptionsMovesSpace {Tilføj mellemrum efter træknummeret} 0 {Tilføj mellemrum efter træknummeret}
+menuText d OptionsMovesEngineMoveNumbers "Flyt tal i motorvinduet" 0 {Vis træknumre på motorvinduets linjer}
 menuText d OptionsMovesLichess {Brug Lichess-/ChessBase-format til kommentarer} 5 {Brug Lichess-/ChessBase-format til feltmarkeringer og pile}
 menuText d OptionsMovesKey {Fuldfør træk ved indtastning} 11 {Slå automatisk fuldførelse af indtastede træk til eller fra}
 menuText d OptionsMovesShowVarArrows {Vis pile for partiets varianter} 2 {Slå pile for varianttræk til eller fra}

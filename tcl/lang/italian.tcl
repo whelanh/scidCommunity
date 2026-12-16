@@ -322,6 +322,7 @@ menuText I OptionsRepetitionDialog "Finestra di dialogo a comparsa" 0 {Mostra un
 translate I RepetitionTwice {Ripetizione 2 volte}
 translate I RepetitionThreefold {Disegna - Ripetizione di 3 pieghe}
 menuText I OptionsMovesSpace "Aggiungi gli spazi dopo il numero della mossa" 0 {Aggiunge uno spazio dopo il numero della mossa}
+menuText I OptionsMovesEngineMoveNumbers "Sposta i numeri nella finestra del motore" 0 {Mostra i numeri delle mosse sulle linee della finestra del motore}
 menuText I OptionsMovesLichess "Formato Lichess/ChessBase per Annotazioni" 0 {Usa formato Lichess/ChessBase per marcatori di case e frecce}
 menuText I OptionsMovesKey "Completamento da tastiera" 1 \
   {Attiva/disattiva l'autocompletamento di mosse da tastiera}

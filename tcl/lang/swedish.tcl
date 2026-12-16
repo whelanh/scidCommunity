@@ -325,6 +325,7 @@ menuText W OptionsRepetitionDialog "Popup-dialog" 0 {Visa en modal dialogruta so
 translate W RepetitionTwice {2-faldig upprepning}
 translate W RepetitionThreefold {Rita - Upprepning av 3 gånger}
 menuText W OptionsMovesSpace "Lägg till mellanslag efter dragnummer" 0 {Lägg till mellanslag efter dragnummer}  
+menuText W OptionsMovesEngineMoveNumbers "Flytta nummer i motorfönstret" 0 {Visa dragnummer på motorfönstrets linjer}
 menuText W OptionsMovesLichess "Lichess/ChessBase-format för anteckningar" 0 {Använd formatet Lichess/ChessBase för fyrkantiga markörer och pilar}
 menuText W OptionsMovesKey "Tangentkomplettering" 0 \
   {Starta/ stäng av dragkomplettering vid tangentinmatning}

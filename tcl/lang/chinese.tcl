@@ -294,6 +294,7 @@ menuText M OptionsRepetitionDialog "弹出对话框" 0 {显示必须关闭的模
 translate M RepetitionTwice {2倍重复}
 translate M RepetitionThreefold {抽奖 - 3 次重复}
 menuText M OptionsMovesSpace "在着法编号后添加空格" 0 {在着法编号后添加空格}
+menuText M OptionsMovesEngineMoveNumbers "在引擎窗口中移动数字" 0 {在引擎窗口的线条上显示移动编号}
 menuText M OptionsMovesLichess "Lichess/ChessBase注释格式" 0 {使用Lichess/ChessBase格式的格子标记和箭头}
 menuText M OptionsMovesKey "键盘自动完成" 0 \
   {开启/关闭键盘着法自动完成}

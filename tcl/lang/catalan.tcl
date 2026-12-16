@@ -335,6 +335,7 @@ menuText K OptionsRepetitionDialog "Diàleg emergent" 0 {Mostra un diàleg modal
 translate K RepetitionTwice {Repetició doble}
 translate K RepetitionThreefold {Sorteig - Repetició de 3 plecs}
 menuText K OptionsMovesSpace "Afegir espai després del número de jugada" 0 {Afegir espai després del número de jugada}  
+menuText K OptionsMovesEngineMoveNumbers "Mou els números a la finestra del motor" 0 {Mostra els números de moviment a les línies de la finestra del motor}
 menuText K OptionsMovesLichess "Format Lichess/ChessBase per a anotacions" 0 {Utilitzeu el format Lichess/ChessBase per als marcadors quadrats i les fletxes}
 menuText K OptionsMovesKey "Teclat Intel·ligent" 0 \
 {Activa/desactiva la funció d'autocompletat intel·ligent de jugades amb teclat}

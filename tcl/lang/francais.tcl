@@ -330,6 +330,7 @@ menuText F OptionsRepetitionDialog "Boîte de dialogue" 0 {Afficher une boîte d
 translate F RepetitionTwice {Répétition 2 fois}
 translate F RepetitionThreefold {Nulle - Répétition 3 fois}
 menuText F OptionsMovesSpace "Ajouter un espace après le n° du coup" 1 {Ajouter un espace après le numéro du coup}
+menuText F OptionsMovesEngineMoveNumbers "Déplacer les nombres dans la fenêtre du moteur" 0 {Afficher les numéros de coups sur les lignes de la fenêtre moteur}
 menuText F OptionsMovesLichess "Format Lichess/ChessBase pour les annotations" 0 {Utiliser le format Lichess/ChessBase pour les marqueurs et flèches}
 menuText F OptionsMovesKey "Auto-complétion clavier" 1 \
   {Activer/Désactiver le mode d'auto-complétion du clavier}

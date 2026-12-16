@@ -357,6 +357,7 @@ menuText L OptionsRepetitionDialog "Dialog pop-up" 0 {Afișează un dialog modal
 translate L RepetitionTwice {repetare de 2 ori}
 translate L RepetitionThreefold {Remiză - Repetiție de 3 ori}
 menuText L OptionsMovesSpace "Adăugați spații după numărul de mutare" 0 {Adăugați spații după numărul de mutare}
+menuText L OptionsMovesEngineMoveNumbers "Mutați numerele în fereastra motorului" 0 {Afișați numerele de mișcare pe liniile ferestrei Motor}
 menuText L OptionsMovesLichess "Format Lichess/ChessBase pentru adnotări" 0 {Utilizați formatul Lichess/ChessBase pentru marcajele pătrate și săgețile}
 menuText L OptionsMovesKey "Finalizarea tastaturii" 0 \
   {Activați/dezactivați completarea automată a mutațiilor de la tastatură}

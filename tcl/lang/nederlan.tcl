@@ -341,6 +341,7 @@ menuText N OptionsRepetitionDialog "Pop-updialoog" 0 {Toon een modale dialoog di
 translate N RepetitionTwice {2-voudige herhaling}
 translate N RepetitionThreefold {Tekenen - 3-voudige herhaling}
 menuText N OptionsMovesSpace "Voeg spaties toe na het zetnummer" 0 {Voeg spaties toe na het zetnummer}
+menuText N OptionsMovesEngineMoveNumbers "Verplaats getallen in het enginevenster" 0 {Toon zetnummers op de regels van het Engine-venster}
 menuText N OptionsMovesLichess "Lichess/ChessBase-formaat voor annotaties" 0 {Gebruik het Lichess/ChessBase-formaat voor vierkante markeringen en pijlen}
 menuText N OptionsMovesKey "Auto-aanvullen" 0 \
   {Aan/uitschakelen van toetsenbordzet auto-aanvullen}

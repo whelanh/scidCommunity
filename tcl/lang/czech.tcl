@@ -318,6 +318,7 @@ menuText C OptionsRepetitionDialog "Pop-up dialog" 0 {Zobrazit modální dialog,
 translate C RepetitionTwice {2-násobné opakování}
 translate C RepetitionThreefold {Draw - 3 Fold Opakování}
 menuText C OptionsMovesSpace "Pidat mezeru za slo tahu" 0 {Pidat mezeru za slo tahu}  
+menuText C OptionsMovesEngineMoveNumbers "Přesun čísel v okně motoru" 0 {Zobrazit čísla tahů na řádcích okna Engine}
 menuText C OptionsMovesLichess "Formt Lichess/ChessBase pro poznmky" 0 {Pro tvercov znaky a ipky pouijte formt Lichess/ChessBase}
 menuText C OptionsMovesKey "Klvesnicov doplovn" 13 \
   {Zapnout/vypnout automatick doplovn tah zadvanch klvesnic}

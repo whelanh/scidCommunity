@@ -316,6 +316,7 @@ menuText h OptionsRepetitionDialog "पॉप-अप संवाद" 0 {एक 
 translate h RepetitionTwice {2 गुना पुनरावृत्ति}
 translate h RepetitionThreefold {ड्रा - 3 गुना दोहराव}
 menuText h OptionsMovesSpace "चाल संख्या के बाद रिक्त स्थान जोड़ें" 0 {चाल संख्या के बाद रिक्त स्थान जोड़ें}
+menuText h OptionsMovesEngineMoveNumbers "इंजन विंडो में नंबरों को स्थानांतरित करें" 0 {इंजन विंडो की तर्ज पर चाल संख्याएँ दिखाएँ}
 menuText h OptionsMovesLichess "एनोटेशन के लिए लाइकेस/चेसबेस प्रारूप" 0 {वर्गाकार मार्करों और तीरों के लिए लाइकेस/चेसबेस प्रारूप का उपयोग करें}
 menuText h OptionsMovesKey "कीबोर्ड समापन" 0 \
   {कुंजीपटल चाल स्वत: पूर्णता को चालू/बंद करें}

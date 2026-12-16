@@ -316,6 +316,7 @@ menuText Z OptionsRepetitionDialog "kidirisha ibukizi" 0 {Onyesha kidirisha cha 
 translate Z RepetitionTwice {Kurudia mara 2}
 translate Z RepetitionThreefold {Chora - Mara 3 kurudia}
 menuText Z OptionsMovesSpace "Ongeza nafasi baada ya nambari ya kuhamisha" 0 {Ongeza nafasi baada ya nambari ya kuhamisha}
+menuText Z OptionsMovesEngineMoveNumbers "Hamisha nambari kwenye Dirisha la Injini" 0 {Onyesha nambari za kusogeza kwenye mistari ya Dirisha la Injini}
 menuText Z OptionsMovesLichess "Muundo wa Lichess/ChessBase kwa Maelezo" 0 {Tumia umbizo la Lichess/ChessBase kwa alama za mraba na mishale}
 menuText Z OptionsMovesKey "Kukamilika kwa Kibodi" 0 \
   {Washa/zima ukamilishaji wa kusogeza kibodi kiotomatiki}

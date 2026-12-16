@@ -348,6 +348,7 @@ menuText G OptionsRepetitionDialog "Αναδυόμενο παράθυρο δια
 translate G RepetitionTwice {2 φορές επανάληψη}
 translate G RepetitionThreefold {Σχέδιο - 3 φορές Επανάληψη}
 menuText G OptionsMovesSpace "Προσθήκη διαστημάτων μετά τον αριθμό της κίνησης" 0 {Προσθήκη διαστήματος μετά τον αριθμό της κίνησης}  
+menuText G OptionsMovesEngineMoveNumbers "Μετακίνηση αριθμών στο παράθυρο του κινητήρα" 0 {Εμφάνιση αριθμών κίνησης στις γραμμές του παραθύρου του κινητήρα}
 menuText G OptionsMovesLichess "Μορφή Lichess/ChessBase για σχολιασμούς" 0 {Χρησιμοποιήστε τη μορφή Lichess/ChessBase για τετράγωνους δείκτες και βέλη}
 menuText G OptionsMovesKey "Ολοκλήρωση πληκτρολογίου" 0 \
   {Ενεργοποίηση/απενεργοποίηση της αυτόματης ολοκλήρωσης κινήσεων μέσω πληκτρολογίου}

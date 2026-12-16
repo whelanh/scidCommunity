@@ -316,6 +316,7 @@ menuText b OptionsRepetitionDialog "পপ-আপ ডায়ালগ" 0 {এ�
 translate b RepetitionTwice {2-গুণ পুনরাবৃত্তি}
 translate b RepetitionThreefold {আঁকা - 3 ভাঁজ পুনরাবৃত্তি}
 menuText b OptionsMovesSpace "স্থানান্তর নম্বরের পরে স্পেস যোগ করুন" 0 {স্থানান্তর নম্বরের পরে স্পেস যোগ করুন}
+menuText b OptionsMovesEngineMoveNumbers "ইঞ্জিন উইন্ডোতে নম্বর সরান" 0 {ইঞ্জিন উইন্ডোর লাইনে সরানো সংখ্যা দেখান}
 menuText b OptionsMovesLichess "টীকাগুলির জন্য লিচেস/চেসবেস বিন্যাস" 0 {বর্গাকার মার্কার এবং তীরগুলির জন্য Lichess/ChessBase বিন্যাস ব্যবহার করুন}
 menuText b OptionsMovesKey "কীবোর্ড সমাপ্তি" 0 \
   {চালু/বন্ধ কীবোর্ড সরানো স্বয়ংক্রিয়-সম্পূর্ণতা}

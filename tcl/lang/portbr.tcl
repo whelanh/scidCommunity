@@ -323,6 +323,7 @@ menuText B OptionsRepetitionDialog "Caixa de diálogo pop-up" 0 {Mostrar uma cai
 translate B RepetitionTwice {Repetição de 2 vezes}
 translate B RepetitionThreefold {Empate - Repetição de 3 Dobras}
 menuText B OptionsMovesSpace "Adicionar espaços após o número do movimento" 0 {Adiciona espaços após o número do movimento}  
+menuText B OptionsMovesEngineMoveNumbers "Mover números na janela do mecanismo" 0 {Mostrar números de movimentos nas linhas da janela do mecanismo}
 menuText B OptionsMovesLichess "Formato Lichess/ChessBase para anotações" 0 {Use o formato Lichess/ChessBase para marcadores quadrados e setas}
 menuText B OptionsMovesKey "Autocompletar" 0 \
   {Liga/desliga auto completar a partir do que for digitado}

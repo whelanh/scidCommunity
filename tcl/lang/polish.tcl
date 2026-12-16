@@ -356,6 +356,7 @@ menuText P OptionsRepetitionDialog "Okno dialogowe" 0 {Wyświetl okno dialogowe,
 translate P RepetitionTwice {Powtórzenie pozycji po raz drugi}
 translate P RepetitionThreefold {Remis — trzykrotne powtórzenie pozycji}
 menuText P OptionsMovesSpace "Dodaj spacje po nr posunięcia" 0 {Dodaj odstępy po numerze posunięcia}
+menuText P OptionsMovesEngineMoveNumbers "Przesuń liczby w oknie silnika" 0 {Pokaż numery ruchów w liniach okna silnika}
 menuText P OptionsMovesLichess "Format adnotacji Lichess/ChessBase" 0 {Używaj formatu Lichess/ChessBase dla znaczników pól i strzałek}
 menuText P OptionsMovesKey "Uzupełnianie z klawiatury" 0 \
   {Włącz lub wyłącz automatyczne uzupełnianie posunięć z klawiatury}

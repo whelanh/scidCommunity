@@ -320,6 +320,7 @@ menuText T OptionsRepetitionDialog "Açılır iletişim kutusu" 0 {Kapatılması
 translate T RepetitionTwice {2 kat tekrarlama}
 translate T RepetitionThreefold {Çekiliş - 3 Katlı Tekrar}
 menuText T OptionsMovesSpace "Hareket numarasından sonra boşluk ekleyin" 0 {Hareket numarasından sonra boşluk ekleyin}
+menuText T OptionsMovesEngineMoveNumbers "Motor Penceresinde sayıları taşıma" 0 {Motor Penceresinin satırlarında hareket numaralarını göster}
 menuText T OptionsMovesLichess "Ek Açıklamalar İçin Lichess/ChessBase Formatı" 0 {Kare işaretleyiciler ve oklar için Lichess/ChessBase formatını kullanın}
 menuText T OptionsMovesKey "Klavye Tamamlama" 0 \
   {Klavye taşımayı otomatik tamamlamayı açma/kapatma}

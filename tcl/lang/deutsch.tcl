@@ -348,6 +348,7 @@ menuText D OptionsRepetitionDialog "Popup-Dialog" 0 {Zeigt einen modalen Dialog 
 translate D RepetitionTwice {2-fache Wiederholung}
 translate D RepetitionThreefold {Unentschieden – 3-fache Wiederholung}
 menuText D OptionsMovesSpace "Leerzeichen nach Zugnummer einfügen" 0 {Leerzeichen nach Zugnummer einfügen}  
+menuText D OptionsMovesEngineMoveNumbers "Verschieben Sie Zahlen im Engine-Fenster" 0 {Zeige Zugnummern in den Zeilen des Engine-Fensters an}
 menuText D OptionsMovesLichess "Lichess/ChessBase-Format für Anmerkungen" 0 {Lichess/ChessBase-Format für Anmerkungen}
 menuText D OptionsMovesKey "Autom. Zugergänzung" 10 \
   {Automatische Zugergänzung ein-/ausschalten}

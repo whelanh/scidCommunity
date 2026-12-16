@@ -317,6 +317,7 @@ menuText Q OptionsRepetitionDialog "Спливаюче діалогове вік
 translate Q RepetitionTwice {2-кратне повторення}
 translate Q RepetitionThreefold {Жеребкування - 3-кратне повторення}
 menuText Q OptionsMovesSpace "Додайте пробіли після номера ходу" 0 {Додайте пробіли після номера ходу}
+menuText Q OptionsMovesEngineMoveNumbers "Переміщення чисел у вікні двигуна" 0 {Показувати номери ходів у рядках вікна двигуна}
 menuText Q OptionsMovesLichess "Формат Lichess/ChessBase для анотацій" 0 {Використовуйте формат Lichess/ChessBase для квадратних маркерів і стрілок}
 menuText Q OptionsMovesKey "Завершення клавіатури" 0 \
   {Увімкніть/вимкніть автозавершення переміщення клавіатури}

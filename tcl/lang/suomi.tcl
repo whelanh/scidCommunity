@@ -355,6 +355,7 @@ menuText U OptionsRepetitionDialog "Ponnahdusikkuna" 0 {Näytä modaalinen valin
 translate U RepetitionTwice {2-kertainen toisto}
 translate U RepetitionThreefold {Piirrä - 3-kertainen toisto}
 menuText U OptionsMovesSpace "Välilyönti siirtoihin" 0 {Lisää välilyönti siirron numeron perään}  
+menuText U OptionsMovesEngineMoveNumbers "Siirrä numeroita moottoriikkunassa" 0 {Näytä siirtonumerot moottorin ikkunan riveillä}
 menuText U OptionsMovesLichess "Lichess/ChessBase-muoto huomautuksia varten" 0 {Käytä Lichess/ChessBase-muotoa neliömerkit ja nuolet}
 menuText U OptionsMovesKey "Automaattinen täydennys" 0 \
   {Kytek siirtojen automaattinen täydennys päälle/päältä}

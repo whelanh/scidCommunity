@@ -357,6 +357,7 @@ menuText k OptionsRepetitionDialog "팝업 대화상자" 0 {닫아야 하는 모
 translate k RepetitionTwice {2겹 반복}
 translate k RepetitionThreefold {그리기 - 3겹 반복}
 menuText k OptionsMovesSpace "이동 뒤에 공백 추가" 0 {이동 뒤에 공백 추가}
+menuText k OptionsMovesEngineMoveNumbers "엔진 창에서 숫자 이동" 0 {엔진 창 라인에 이동 번호 표시}
 menuText k OptionsMovesLichess "Lichess/ChessBase 형식을 사용하여" 0 {마커 및 화살표에 Lichess/ChessBase 형식 사용}
 menuText k OptionsMovesKey "키보드 완성" 0 \
   {키보드 이동 자동 완성 장치/끄기}

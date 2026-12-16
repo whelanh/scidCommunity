@@ -317,6 +317,7 @@ menuText V OptionsRepetitionDialog "דו-שיח מוקפץ" 0 {הצג תיבת �
 translate V RepetitionTwice {חזרה פי 2}
 translate V RepetitionThreefold {צייר - חזרה 3 קיפולים}
 menuText V OptionsMovesSpace "הוסף רווחים לאחר מספר המהלך" 0 {הוסף רווחים לאחר מספר המהלך}
+menuText V OptionsMovesEngineMoveNumbers "הזז מספרים בחלון מנוע" 0 {הצג מספרי תנועה על השורות של חלון המנוע}
 menuText V OptionsMovesLichess "פורמט Lichess/ChessBase להערות" 0 {השתמש בפורמט Lichess/ChessBase עבור סמנים וחצים מרובעים}
 menuText V OptionsMovesKey "השלמת מקלדת" 0 \
   {הפעל/כיבוי השלמה אוטומטית של הזזת מקלדת}

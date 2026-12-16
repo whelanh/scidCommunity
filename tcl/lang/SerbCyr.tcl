@@ -357,6 +357,7 @@ menuText J OptionsRepetitionDialog "Искачући дијалог" 0 {Прик
 translate J RepetitionTwice {2 пута понављање}
 translate J RepetitionThreefold {Извлачење - 3 пута понављање}
 menuText J OptionsMovesSpace "Додајте размаке после броја потеза" 0 {Додајте размаке после броја потеза}
+menuText J OptionsMovesEngineMoveNumbers "Померите бројеве у прозору мотора" 0 {Прикажи бројеве потеза на линијама прозора мотора}
 menuText J OptionsMovesLichess "Лицхесс/ЦхессБасе формат за напомене" 0 {Користите Лицхесс/ЦхессБасе формат за квадратне маркере и стрелице}
 menuText J OptionsMovesKey "Завршетак тастатуре" 0 \
   {Укључите/искључите аутоматско довршавање померања тастатуре}

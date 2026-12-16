@@ -345,6 +345,7 @@ translate S RepetitionTwice {repetición doble}
 translate S RepetitionThreefold {Dibujar - Repetición de 3 pliegues}
 menuText S OptionsMovesSpace "Añadir espacios detrás del número de movimiento" 0 \
   {Añade espacios detrás del número de movimiento}
+menuText S OptionsMovesEngineMoveNumbers "Mover números en la ventana del motor" 0 {Mostrar números de movimiento en las líneas de la ventana del motor}
 menuText S OptionsMovesLichess "Formato Lichess/ChessBase para Anotaciones" 0 {Usar formato Lichess/ChessBase para marcadores de casillas y flechas}
 menuText S OptionsMovesKey "Teclado inteligente" 0 \
   {Activa/desactiva la función de autocompletado inteligente de movimientos con teclado}

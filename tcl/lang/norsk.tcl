@@ -324,6 +324,7 @@ menuText O OptionsRepetitionDialog "Popup-dialog" 0 {Vis en modal dialogboks som
 translate O RepetitionTwice {2 ganger repetisjon}
 translate O RepetitionThreefold {Draw - 3-fold repetisjon}
 menuText O OptionsMovesSpace "Legg til mellomrom etter trekknummer" 0 {Legg til mellomrom etter trekknummer}  
+menuText O OptionsMovesEngineMoveNumbers "Flytt tall i motorvinduet" 0 {Vis trekknummer på motorvinduets linjer}
 menuText O OptionsMovesLichess "Lichess/ChessBase-format for merknader" 0 {Bruk formatet Lichess/ChessBase for firkantede markører og piler}
 menuText O OptionsMovesKey "Autofullfør" 0 \
   {Slå av/på autofullføriring av tastaturtrekk}

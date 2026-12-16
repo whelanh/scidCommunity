@@ -357,6 +357,7 @@ menuText g OptionsRepetitionDialog "Изскачащ диалогов прозо
 translate g RepetitionTwice {2-кратно повторение}
 translate g RepetitionThreefold {Теглене - 3-кратно повторение}
 menuText g OptionsMovesSpace "Добавете интервали след номера на хода" 0 {Добавете интервали след номера на хода}
+menuText g OptionsMovesEngineMoveNumbers "Преместване на числа в прозореца на двигателя" 0 {Показване на номерата на ходовете на редовете на прозореца на двигателя}
 menuText g OptionsMovesLichess "Lichess/ChessBase формат за анотации" 0 {Използвайте формат Lichess/ChessBase за квадратни маркери и стрелки}
 menuText g OptionsMovesKey "Завършване на клавиатурата" 0 \
   {Включете/изключете автоматичното завършване при движение на клавиатурата}
