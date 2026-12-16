@@ -2482,6 +2482,9 @@ translate T Ambiguous {belirsiz}
 #Preferences Dialog
 translate T OptionsToolbar "Araç Çubuğu"
 translate T OptionsBoard "Satranç tahtası"
+# ====== TODO To be translated ======
+translate T OptionsAnalysis {Analysis}
+translate T OptionsEvalBarRange {Evaluation Bar Range}
 translate T OptionsBoardSize "Tahta boyutu"
 translate T OptionsBoardPieces "Parça Stili"
 translate T OptionsInternationalization "Uluslararasılaşma"

@@ -2508,6 +2508,9 @@ translate B Ambiguous {Ambíguo}
 #Preferences Dialog
 translate B OptionsToolbar "Barra de Ferramentas da Janela Principal"
 translate B OptionsBoard "Tabuleiro"
+# ====== TODO To be translated ======
+translate B OptionsAnalysis {Analysis}
+translate B OptionsEvalBarRange {Evaluation Bar Range}
 translate B OptionsBoardSize "Tamanho do Tabuleiro"
 translate B OptionsBoardPieces "Estilo de Peças no Tabuleiro"
 translate B OptionsInternationalization "Internacionalização"

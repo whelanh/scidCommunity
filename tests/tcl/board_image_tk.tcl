@@ -576,6 +576,340 @@ check "confirming the overwrite saves the image" \
 proc tk_getSaveFile {args} { return "" }
 check "cancel saves nothing" [expr {[::board::saveImageDialog .b] eq ""}]
 
+puts "\nthe material row"
+# The material canvases draw the 20 px piece images; use a set that has them
+# (the default board style in the app does).
+setPieceFont "Neo-Wood"
+set ::gamePlayers(nameW) "White"
+set ::gamePlayers(nameB) "Black"
+proc materialImages {canvas} {
+    set out {}
+    foreach id [$canvas find withtag material] {
+        lappend out [$canvas itemcget $id -image]
+    }
+    return $out
+}
+proc ::showMaterialChanged {} { ::board::showMaterial .b $::gameInfo(showMaterial) }
+proc ttk_canvas {path args} { return [canvas $path {*}$args] }
+proc ::applyThemeStyle {args} {}
+set ::gameInfo(showMaterial) 0
+::board::addNamesBar .b gamePlayers
+set ::squareColor_lite "#f0d9b5"
+
+# A level position leaves the row blank (the state is on the control).
+::board::update .b $::START 0
+::board::showMaterial .b 1
+check "a level position draws no material pieces" \
+    [expr {[materialImages .b.playerW.materialDiff] eq "" &&
+           [materialImages .b.playerB.materialDiff] eq ""}] \
+    "W=[materialImages .b.playerW.materialDiff] B=[materialImages .b.playerB.materialDiff]"
+check "a level position leaves both totals empty" \
+    [expr {$::board::_matValW(.b) eq "" && $::board::_matValB(.b) eq ""}] \
+    "W='$::board::_matValW(.b)' B='$::board::_matValB(.b)'"
+
+# White captured a black queen (an extra white queen) and Black captured two
+# white knights (both white knights gone). Each row draws its captured enemy
+# pieces in their own colour.
+set mboard $::START
+set mboard [string replace $mboard 36 36 "Q"]
+set mboard [string replace $mboard 1 1 "."]
+set mboard [string replace $mboard 6 6 "."]
+::board::update .b $mboard 0
+check "White's row draws the black queen White captured" \
+    [expr {[materialImages .b.playerW.materialDiff] eq "bq20"}] \
+    "got [materialImages .b.playerW.materialDiff]"
+check "Black's row draws the white knights Black captured" \
+    [expr {[materialImages .b.playerB.materialDiff] eq "wn20 wn20"}] \
+    "got [materialImages .b.playerB.materialDiff]"
+# The player bars are side-coloured, and the material rows sit directly on
+# them: White's cream bar (#EAE0C8) carries the black pieces White captured,
+# Black's black bar carries the white pieces Black captured.  No theme lookup
+# and no colour chip.
+proc barStyle {widget option} {
+    set style [$widget cget -style]
+    return [ttk::style lookup $style $option ""]
+}
+::board::update .b $mboard 0
+check "White's material row sits on the cream White bar" \
+    [expr {[.b.playerW.materialDiff cget -background] eq "#EAE0C8"}] \
+    "got '[.b.playerW.materialDiff cget -background]'"
+check "Black's material row sits on the black Black bar" \
+    [expr {[.b.playerB.materialDiff cget -background] eq "black"}] \
+    "got '[.b.playerB.materialDiff cget -background]'"
+check "White's bar frame takes the cream side colour" \
+    [expr {[barStyle .b.playerW -background] eq "#EAE0C8"}] \
+    "style=[.b.playerW cget -style] bg='[barStyle .b.playerW -background]'"
+check "White's bar labels use dark text on the cream side colour" \
+    [expr {[barStyle .b.playerW.name -background] eq "#EAE0C8" &&
+           [barStyle .b.playerW.name -foreground] eq "#1a1a1a" &&
+           [barStyle .b.playerW.clock -background] eq "#EAE0C8" &&
+           [barStyle .b.playerW.mval -foreground] eq "#1a1a1a"}] \
+    "name bg='[barStyle .b.playerW.name -background]' fg='[barStyle .b.playerW.name -foreground]'"
+check "Black's bar frame takes the black side colour" \
+    [expr {[barStyle .b.playerB -background] eq "black"}] \
+    "style=[.b.playerB cget -style] bg='[barStyle .b.playerB -background]'"
+check "Black's bar labels use light text on the black side colour" \
+    [expr {[barStyle .b.playerB.name -background] eq "black" &&
+           [barStyle .b.playerB.name -foreground] eq "#f2f2f2" &&
+           [barStyle .b.playerB.clock -background] eq "black" &&
+           [barStyle .b.playerB.mval -foreground] eq "#f2f2f2"}] \
+    "name bg='[barStyle .b.playerB.name -background]' fg='[barStyle .b.playerB.name -foreground]'"
+check "the colour sliver frames are gone" \
+    [expr {![winfo exists .b.playerW.color] && ![winfo exists .b.playerB.color]}]
+check "the to-move squares sit on their side bars" \
+    [expr {[.b.playerW.tomove cget -background] eq "#EAE0C8" &&
+           [.b.playerB.tomove cget -background] eq "black"}] \
+    "W='[.b.playerW.tomove cget -background]' B='[.b.playerB.tomove cget -background]'"
+# The material canvases are plain canvas widgets with the chrome off, so no
+# style border or Tk focus highlight draws a box around the captured pieces.
+check "White's material row has no border or focus ring" \
+    [expr {[.b.playerW.materialDiff cget -borderwidth] == 0 &&
+           [.b.playerW.materialDiff cget -highlightthickness] == 0}] \
+    "borderwidth=[.b.playerW.materialDiff cget -borderwidth] highlightthickness=[.b.playerW.materialDiff cget -highlightthickness]"
+check "Black's material row has no border or focus ring" \
+    [expr {[.b.playerB.materialDiff cget -borderwidth] == 0 &&
+           [.b.playerB.materialDiff cget -highlightthickness] == 0}] \
+    "borderwidth=[.b.playerB.materialDiff cget -borderwidth] highlightthickness=[.b.playerB.materialDiff cget -highlightthickness]"
+check "the to-move squares keep no border or focus ring" \
+    [expr {[.b.playerW.tomove cget -borderwidth] == 0 &&
+           [.b.playerW.tomove cget -highlightthickness] == 0 &&
+           [.b.playerB.tomove cget -borderwidth] == 0 &&
+           [.b.playerB.tomove cget -highlightthickness] == 0}]
+
+# The canvases addNamesBar builds take the same side colours at creation.
+frame .matbar
+::board::addNamesBar .matbar gamePlayers
+check "a new row's canvases are created on the side bars" \
+    [expr {[.matbar.playerW.materialDiff cget -background] eq "#EAE0C8" &&
+           [.matbar.playerB.materialDiff cget -background] eq "black"}] \
+    "W='[.matbar.playerW.materialDiff cget -background]' B='[.matbar.playerB.materialDiff cget -background]'"
+check "a new row's material canvases have no border or focus ring" \
+    [expr {[.matbar.playerW.materialDiff cget -borderwidth] == 0 &&
+           [.matbar.playerW.materialDiff cget -highlightthickness] == 0 &&
+           [.matbar.playerB.materialDiff cget -borderwidth] == 0 &&
+           [.matbar.playerB.materialDiff cget -highlightthickness] == 0}] \
+    "W=[.matbar.playerW.materialDiff cget -borderwidth]/[.matbar.playerW.materialDiff cget -highlightthickness] B=[.matbar.playerB.materialDiff cget -borderwidth]/[.matbar.playerB.materialDiff cget -highlightthickness]"
+destroy .matbar
+check "the material row is shown while it is on" \
+    [expr {[grid info .b.playerW.materialDiff] ne "" &&
+           [grid info .b.playerB.materialDiff] ne ""}]
+
+::board::showMaterial .b 0
+check "turning it off hides the row" \
+    [expr {[grid info .b.playerW.materialDiff] eq "" &&
+           [grid info .b.playerB.materialDiff] eq "" &&
+           [materialImages .b.playerW.materialDiff] eq "" &&
+           $::board::_matValW(.b) eq ""}]
+
+puts "\nthe material toolbar button"
+namespace eval ::icon {}
+namespace eval ::utils::tooltip {}
+proc ::utils::tooltip::Set {w args} { set ::tooltipText($w) [lindex $args end] }
+proc ttk_text {path args} { return [text $path -height 2 -width 1] }
+proc autoscrollBars {args} {}
+set ::MB3 3
+array set ::tr {FlipBoard FlipBoard ShowHideMaterial ShowHideMaterial
+    ShowHideEvalBar ShowHideEvalBar ShowHideCoords ShowHideCoords
+    SelectMarker SelectMarker}
+foreach n {tb_start tb_prev tb_next tb_end tb_flip tb_material tb_score
+           tb_coords_small tb_player tb_gameinfo tb_SelectMarker} {
+    catch { image create photo ::icon::$n -width 16 -height 16 }
+}
+foreach n {tb_BD_BackToMainline tb_BD_VarDelete tb_BD_VarLeave tb_BD_Start
+           tb_BD_End tb_BD_SetupBoard tb_BD_Flip tb_BD_SelectMarker
+           tb_BD_Material tb_BD_Scorebar tb_BD_Layout} {
+    catch { image create photo $n -width 16 -height 16 }
+}
+::board::addInfoBar .b gameInfoBar
+set matButton .b.bar.material
+check "the toolbar material control is a checkbutton" \
+    [expr {[winfo class $matButton] eq "TCheckbutton"}] \
+    "class=[winfo class $matButton]"
+check "it is bound to the shared material setting" \
+    [expr {[$matButton cget -variable] eq "::gameInfo(showMaterial)"}] \
+    "variable='[$matButton cget -variable]'"
+set ::gameInfo(showMaterial) 1
+::board::showMaterial .b 1
+update idletasks
+check "the row is shown again before the click" \
+    [expr {[grid info .b.playerW.materialDiff] ne "" &&
+           [grid info .b.playerB.materialDiff] ne ""}]
+check "it shows the selected look while the setting is on" \
+    [expr {[$matButton instate selected]}]
+$matButton invoke
+check "clicking it turns the setting off and hides the row" \
+    [expr {$::gameInfo(showMaterial) == 0 && !$::board::_showmat(.b)}] \
+    "setting=$::gameInfo(showMaterial) showmat=$::board::_showmat(.b)"
+update idletasks
+check "it leaves the selected look when switched off" \
+    [expr {![$matButton instate selected]}]
+$matButton invoke
+check "clicking it again turns the material row back on" \
+    [expr {$::gameInfo(showMaterial) == 1 && $::board::_showmat(.b) == 1}]
+update idletasks
+check "and it shows the selected look again" \
+    [expr {[$matButton instate selected]}]
+::board::showMaterial .b 0
+set ::gameInfo(showMaterial) 0
+
+puts "\nthe eval-bar tooltip"
+::board::updateEvalBar .b "1.27"
+check "a numeric score is written as a signed pawn value" \
+    [expr {$::tooltipText(.b.score) eq "+1.27"}] "got '$::tooltipText(.b.score)'"
+::board::updateEvalBar .b "-0.45"
+check "a negative score keeps its sign" \
+    [expr {$::tooltipText(.b.score) eq "-0.45"}] "got '$::tooltipText(.b.score)'"
+::board::updateEvalBar .b "0.00"
+check "a zero score shows +0.00" \
+    [expr {$::tooltipText(.b.score) eq "+0.00"}] "got '$::tooltipText(.b.score)'"
+::board::updateEvalBar .b "+M12"
+check "a positive mate keeps its spelling" \
+    [expr {$::tooltipText(.b.score) eq "+M12"}] "got '$::tooltipText(.b.score)'"
+::board::updateEvalBar .b "-M5"
+check "a negative mate keeps its spelling" \
+    [expr {$::tooltipText(.b.score) eq "-M5"}] "got '$::tooltipText(.b.score)'"
+# The tooltip is set while the bar is still hidden, so it is right when the
+# bar is shown later.
+check "the tooltip was set on a hidden bar" \
+    [expr {$::board::_evalbarShow(.b) == 0 && $::tooltipText(.b.score) eq "-M5"}]
+::board::updateEvalBar .b ""
+check "an empty score clears the tooltip" \
+    [expr {$::tooltipText(.b.score) eq ""}] "got '$::tooltipText(.b.score)'"
+
+puts "\nthe comment score for the eval bar"
+lassign [::board::evalBarScoreFromComment {[%eval +15.00]}] cVal cText
+check "a comment evaluation is not clipped for the bar" \
+    [expr {abs($cVal - 15.0) < 0.0001}] "got '$cVal'"
+check "its tooltip text is the app spelling" \
+    [expr {$cText eq "+15.00"}] "got '$cText'"
+lassign [::board::evalBarScoreFromComment {[%eval #12]}] cVal cText
+check "a comment mate in 12 is spelled +M12" \
+    [expr {$cVal eq "+M12" && $cText eq "+M12"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment {[%eval #-5]}] cVal cText
+check "a comment mate against White is spelled -M5" \
+    [expr {$cVal eq "-M5" && $cText eq "-M5"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment {:M5}] cVal cText
+check "a :M5 comment is spelled +M5" \
+    [expr {$cVal eq "+M5" && $cText eq "+M5"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment {-M3}] cVal cText
+check "a -M3 comment is spelled -M3" \
+    [expr {$cVal eq "-M3" && $cText eq "-M3"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment {+1.234}] cVal cText
+check "a bare comment score keeps its value and spells it %+.2f" \
+    [expr {abs($cVal - 1.234) < 0.0001 && $cText eq "+1.23"}] "got '$cVal' '$cText'"
+lassign [::board::evalBarScoreFromComment "no evaluation here"] cVal cText
+check "a comment without a score gives nothing for the bar" \
+    [expr {$cVal eq "" && $cText eq ""}] "got '$cVal' '$cText'"
+
+puts "\nthe eval-bar range"
+::board::setEvalBarRange 4
+::board::toggleEvalBar .b
+proc countTicks {w} {
+    set n 0
+    foreach id [$w.score find withtag nl] {
+        if {[$w.score type $id] eq "line" || [$w.score type $id] eq "rectangle"} { incr n }
+    }
+    return $n
+}
+check "the default range draws ticks every pawn from -3 to +3" \
+    [expr {[countTicks .b] == 7}] "ticks=[countTicks .b]"
+::board::setEvalBarRange 10
+check "setting the range stores it and updates the board" \
+    [expr {$::board::evalBarRange == 10 && $::board::_evalbarMaxScore(.b) == 10}]
+check "the visible bar redraws with the wider range" \
+    [expr {[countTicks .b] == 19}] "ticks=[countTicks .b]"
+::board::new .bRange 40
+check "a new board is created at the stored range" \
+    [expr {$::board::_evalbarMaxScore(.bRange) == 10}]
+::board::setEvalBarRange 99
+check "a range above 20 is clamped" \
+    [expr {$::board::evalBarRange == 20 && $::board::_evalbarMaxScore(.b) == 20}]
+::board::updateEvalBar .b 15.0 "+15.00"
+set barH $::board::_evalbarHeight(.b)
+set midY [lindex [.b.score coords barUp] 3]
+check "range 20 draws a stored +15.00 three quarters up" \
+    [expr {abs(abs($midY - $barH / 2.0) / (($barH + 2.0) / 2.0) - 0.75) < 0.02}] \
+    "height=$barH midY=$midY"
+check "the bar keeps the unclipped value and its tooltip text" \
+    [expr {$::board::_evalbarScore(.b) == 15.0 &&
+           $::tooltipText(.b.score) eq "+15.00"}] \
+    "score='$::board::_evalbarScore(.b)' tooltip='$::tooltipText(.b.score)'"
+::board::setEvalBarRange 4
+set topY [lindex [.b.score coords barUp] 3]
+check "at range 4 the same score clamps to the end of the bar" \
+    [expr {abs(abs($topY - $barH / 2.0) / (($barH + 2.0) / 2.0) - 1.0) < 0.01}] \
+    "height=$barH midY=$topY"
+::board::setEvalBarRange 20
+set midY2 [lindex [.b.score coords barUp] 3]
+check "raising the range redraws the stored score at three quarters" \
+    [expr {abs(abs($midY2 - $barH / 2.0) / (($barH + 2.0) / 2.0) - 0.75) < 0.02}] \
+    "height=$barH midY=$midY2"
+check "and the redraw keeps the tooltip text" \
+    [expr {$::tooltipText(.b.score) eq "+15.00"}] "got '$::tooltipText(.b.score)'"
+::board::setEvalBarRange 2
+check "a range below 4 falls back to 4" \
+    [expr {$::board::evalBarRange == 4 && $::board::_evalbarMaxScore(.b) == 4}]
+check "an invalid range falls back to 4" \
+    [expr {[::board::setEvalBarRange "wide"] == 4}]
+::board::toggleEvalBar .b
+
+puts "\nthe eval-bar tooltip refreshes in place"
+# The real tooltip layer replaces the recording stub used above.
+source [file join $root tcl utils tklib_tooltip.tcl]
+proc ::utils::tooltip::Set {args} {
+    set msg [lindex $args end]
+    if {[string match "-*" $msg]} {
+        set args [lreplace $args end end " $msg"]
+    }
+    ::tooltip::tooltip {*}$args
+}
+::tooltip::tooltip delay 100
+if {!$::board::_evalbarShow(.b)} { ::board::toggleEvalBar .b }
+pack .b
+wm geometry . 900x900+0+0
+update
+event generate .b.score <Motion> -warp 1 -x 5 -y 5
+update
+set ptrw [winfo containing {*}[winfo pointerxy .b.score]]
+check "the pointer is over the eval bar" [expr {$ptrw eq ".b.score"}] "at '$ptrw'"
+set tb $::tooltip::G(TOPLEVEL)
+::board::updateEvalBar .b "1.27"
+event generate .b.score <Enter>
+set ::waited 0
+after 180 {set ::waited 1}
+vwait ::waited
+update
+set tipMapped [expr {[winfo exists $tb] && [winfo ismapped $tb]}]
+set tipText ""
+if {[winfo exists $tb]} { set tipText [$tb.f.label cget -text] }
+check "hovering the bar shows the score" \
+    [expr {$tipMapped && $tipText eq "+1.27"}] \
+    "mapped=$tipMapped text='$tipText'"
+::board::updateEvalBar .b "2.00"
+update idletasks
+set tipText ""
+if {[winfo exists $tb]} { set tipText [$tb.f.label cget -text] }
+check "a score change refreshes the tooltip in place" \
+    [expr {[winfo ismapped $tb] && $tipText eq "+2.00"}] \
+    "text='$tipText'"
+::board::updateEvalBar .b ""
+update
+check "an empty score still clears the tooltip" \
+    [expr {![winfo ismapped $tb]}]
+::board::updateEvalBar .b "1.27"
+event generate .b.score <Enter>
+::board::updateEvalBar .b "2.00"
+set ::waited 0
+after 180 {set ::waited 1}
+vwait ::waited
+update
+set tipText [$tb.f.label cget -text]
+check "an update during the hover delay shows the later score" \
+    [expr {[winfo ismapped $tb] && $tipText eq "+2.00"}] \
+    "text='$tipText'"
+::board::updateEvalBar .b ""
+::tooltip::tooltip delay 500
+
 file delete -force $dir
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]

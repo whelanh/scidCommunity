@@ -679,8 +679,9 @@ proc ::board::new {w {psize 40} } {
   set ::board::_drag($w) -1
   set ::board::_showmat($w) 0
   set ::board::_evalbarShow($w) 0
-  set ::board::_evalbarMaxScore($w) 4
+  set ::board::_evalbarMaxScore($w) [::board::evalBarRangeValue $::board::evalBarRange]
   set ::board::_evalbarScore($w) 0
+  set ::board::_evalbarText($w) ""
   set ::board::_evalbarHeight($w) 0
   set ::board::_evalbarWidth($w) 0
   set ::board::_evalbarScale($w) 1
@@ -751,43 +752,54 @@ proc ::board::updateFlag { w name col} {
     }
 }
 
+# The player name bars take their side's colour: White's bar is cream with
+# dark text, Black's bar is black with light text.  Each bar then contrasts
+# with the enemy pieces drawn on it (black pieces on White's bar, white pieces
+# on Black's bar), so the captured pieces need no chip or theme lookup.
+proc ::board::configurePlayerBarStyles {} {
+  ttk::style configure BoardPlayerW.TLabel -background #EAE0C8 -foreground #1a1a1a
+  ttk::style configure BoardPlayerB.TLabel -background black -foreground #f2f2f2
+}
+
 proc ::board::addNamesBar {w {varname}} {
-  ttk::frame $w.playerW -style fieldbg.TLabel
-  frame $w.playerW.color -background #EAE0C8 -width 6 -height 6
-  ttk_canvas $w.playerW.tomove -borderwidth 0 -highlightthickness 0 -width 9 -height 9
-  ttk::label $w.playerW.name -textvariable ${varname}(nameW) -font font_SmallBold -style fieldbg.TLabel
-  ttk::label $w.playerW.elo -textvariable ${varname}(eloW) -font font_Small -style fieldbg.TLabel
-  ttk::label $w.playerW.clock -textvariable ${varname}(clockW) -font font_Regular -style fieldbg.TLabel
-  grid $w.playerW.color -row 0 -column 0 -sticky news -padx 2 -pady 2
-  grid $w.playerW.name -row 0 -column 1 -sticky w
-  grid $w.playerW.elo -row 0 -column 2 -sticky w
+  ::board::configurePlayerBarStyles
+
+  ttk::frame $w.playerW -style BoardPlayerW.TLabel
+  canvas $w.playerW.tomove -borderwidth 0 -highlightthickness 0 -width 9 -height 9 -background #EAE0C8
+  ttk::label $w.playerW.name -textvariable ${varname}(nameW) -font font_SmallBold -style BoardPlayerW.TLabel
+  ttk::label $w.playerW.elo -textvariable ${varname}(eloW) -font font_Small -style BoardPlayerW.TLabel
+  ttk::label $w.playerW.clock -textvariable ${varname}(clockW) -font font_Regular -style BoardPlayerW.TLabel
+  grid $w.playerW.name -row 0 -column 0 -sticky w
+  grid $w.playerW.elo -row 0 -column 1 -sticky w
   grid $w.playerW.clock -row 0 -column 5 -sticky e
   grid $w.playerW.tomove -row 0 -column 6 -sticky w -padx 4
   grid columnconfigure $w.playerW 3 -weight 1
   grid $w.playerW -row 16 -column 3 -columnspan 8 -sticky news -pady 4
 
-  ttk::frame $w.playerB -style fieldbg.TLabel
-  frame $w.playerB.color -background black -width 6 -height 6
-  ttk_canvas $w.playerB.tomove -borderwidth 0 -highlightthickness 0 -width 9 -height 9
-  ttk::label $w.playerB.name -textvariable ${varname}(nameB) -font font_SmallBold -style fieldbg.TLabel
-  ttk::label $w.playerB.elo -textvariable ${varname}(eloB) -font font_Small -style fieldbg.TLabel
-  ttk::label $w.playerB.clock -textvariable ${varname}(clockB) -font font_Regular -style fieldbg.TLabel
-  grid $w.playerB.color -row 0 -column 0 -sticky news -padx 2 -pady 2
-  grid $w.playerB.name -row 0 -column 1 -sticky w
-  grid $w.playerB.elo -row 0 -column 2 -sticky w
+  ttk::frame $w.playerB -style BoardPlayerB.TLabel
+  canvas $w.playerB.tomove -borderwidth 0 -highlightthickness 0 -width 9 -height 9 -background black
+  ttk::label $w.playerB.name -textvariable ${varname}(nameB) -font font_SmallBold -style BoardPlayerB.TLabel
+  ttk::label $w.playerB.elo -textvariable ${varname}(eloB) -font font_Small -style BoardPlayerB.TLabel
+  ttk::label $w.playerB.clock -textvariable ${varname}(clockB) -font font_Regular -style BoardPlayerB.TLabel
+  grid $w.playerB.name -row 0 -column 0 -sticky w
+  grid $w.playerB.elo -row 0 -column 1 -sticky w
   grid $w.playerB.clock -row 0 -column 5 -sticky e
   grid $w.playerB.tomove -row 0 -column 6 -sticky w -padx 4
   grid columnconfigure $w.playerB 3 -weight 1
   grid $w.playerB -row 3 -column 3 -columnspan 8 -sticky news -pady 4
 
-  ttk_canvas $w.playerW.materialDiff -height 20 -width 0
+  # Plain canvas with the chrome off, like the to-move markers: ttk_canvas
+  # applies the Treeview style's -borderwidth 1 (and reapplies it on a theme
+  # change) on top of Tk's 1 px focus highlight, drawing a box around the
+  # captured pieces.
+  canvas $w.playerW.materialDiff -height 20 -width 0 -borderwidth 0 -highlightthickness 0 -background #EAE0C8
   grid $w.playerW.materialDiff -row 0 -column 3 -sticky e
-  ttk_canvas $w.playerB.materialDiff -height 20 -width 0
+  canvas $w.playerB.materialDiff -height 20 -width 0 -borderwidth 0 -highlightthickness 0 -background black
   grid $w.playerB.materialDiff -row 0 -column 3 -sticky e
   grid remove $w.playerW.materialDiff $w.playerB.materialDiff
 
-  ttk::label $w.playerW.mval -textvariable ::board::_matValW($w) -style fieldbg.TLabel -font font_Small
-  ttk::label $w.playerB.mval -textvariable ::board::_matValB($w) -style fieldbg.TLabel -font font_Small
+  ttk::label $w.playerW.mval -textvariable ::board::_matValW($w) -style BoardPlayerW.TLabel -font font_Small
+  ttk::label $w.playerB.mval -textvariable ::board::_matValB($w) -style BoardPlayerB.TLabel -font font_Small
   grid $w.playerW.mval -row 0 -column 4 -sticky news
   grid $w.playerB.mval -row 0 -column 4 -sticky news
 }
@@ -843,9 +855,10 @@ proc ::board::addInfoBar {w varname} {
   ttk::button $w.bar.endvar -image ::icon::tb_end -style Toolbutton
   set menu [::board::newToolBar_ $w $varname]
   ttk::button $w.bar.flip -image ::icon::tb_flip -command { toggleRotateBoard } -style Toolbutton
-  ttk::button $w.bar.material -image ::icon::tb_material -style Toolbutton -command {
-    set ::gameInfo(showMaterial) [::board::toggleMaterial .main.board]
-  }
+  # A checkbutton so the theme's selected look carries the shared state.
+  ttk::checkbutton $w.bar.material -image ::icon::tb_material -style Toolbutton \
+      -variable ::gameInfo(showMaterial) -onvalue 1 -offvalue 0 \
+      -command { ::showMaterialChanged }
   ::utils::tooltip::Set $w.bar.flip "$::tr(FlipBoard)"
   ::utils::tooltip::Set $w.bar.material "$::tr(ShowHideMaterial)"
   ttk::button $w.bar.score -image ::icon::tb_score -style Toolbutton -command {
@@ -998,13 +1011,114 @@ proc ::board::drawEvalBar_ { w } {
     }
     set ::board::_evalbarHeight($w) $h
     set ::board::_evalbarWidth($w) $width
-    ::board::updateEvalBar $w $::board::_evalbarScore($w)
+    ::board::updateEvalBar $w $::board::_evalbarScore($w) $::board::_evalbarText($w)
+}
+
+# The evaluation as the app writes a score: "+1.27" / "-0.45" / "0.00", or
+# "+M12" / "-M5" for a mate. "" (no score) clears the text.
+proc ::board::evalBarScoreText { score } {
+    if { $score eq "" } { return "" }
+    if { [regexp {^([+-])M([0-9]+)$} $score -> sign n] } {
+        return "${sign}M$n"
+    }
+    if { [string is double -strict $score] } {
+        return [format "%+.2f" $score]
+    }
+    return ""
+}
+
+# Parse the evaluation in a position comment for the eval bar, without the
+# graph's clipping: returns {value text} where value is the pawn score (or the
+# mate spelling) the bar geometry uses and text is the app's tooltip spelling
+# (+M12 / -M5, or %+.2f). No score gives a pair of empty strings. Graph
+# callers keep using getScorefromComment with their own maxY.
+proc ::board::evalBarScoreFromComment { comment } {
+    set eval ""
+    regexp {.*?\[%eval\s*(.*?)\s*\].*} $comment -> eval
+    if { $eval ne "" } {
+        if { [string first "#" $eval] != -1 } {
+            if { [regexp {#\s*([+-]?)([0-9]+)} $eval -> sign digits] } {
+                if { $sign eq "-" } { return [list "-M$digits" "-M$digits"] }
+                return [list "+M$digits" "+M$digits"]
+            }
+            return [list "" ""]
+        }
+        set score ""
+        if { [scan $eval "%f" score] == 1 } {
+            return [list $score [format "%+.2f" $score]]
+        }
+        return [list "" ""]
+    }
+
+    if { [regexp {:M\s*([+-]?)([0-9]+)} $comment -> sign digits] } {
+        if { $sign eq "-" } { return [list "-M$digits" "-M$digits"] }
+        return [list "+M$digits" "+M$digits"]
+    }
+    if { [regexp {([+-])M\s*([0-9]+)} $comment -> sign digits] } {
+        if { $sign eq "-" } { return [list "-M$digits" "-M$digits"] }
+        return [list "+M$digits" "+M$digits"]
+    }
+
+    set foundIndex [string first "+" $comment]
+    if { $foundIndex < 0 } { set foundIndex [string first "-" $comment] }
+    if { $foundIndex >= 0 } {
+        set score ""
+        if { [scan [string range $comment $foundIndex end] "%f" score] == 1 } {
+            return [list $score [format "%+.2f" $score]]
+        }
+    }
+    return [list "" ""]
+}
+
+# The value the bar geometry plots: a numeric score or a mate spelling as the
+# end of the scale, clamped to the widget's range at draw time.
+proc ::board::evalBarNumericScore { score maxscore } {
+    if { [regexp {^([+-])M([0-9]+)$} $score -> sign n] } {
+        return [expr {$sign eq "+" ? $maxscore : -$maxscore}]
+    }
+    if { ![string is double -strict $score] } { return "" }
+    if { $score > $maxscore } { return $maxscore }
+    if { $score < -$maxscore } { return [expr {-1 * $maxscore}] }
+    return $score
+}
+
+# The eval-bar range is half the bar in pawns: a whole number 4-20. An unset or
+# invalid value falls back to the default 4.
+if { ![info exists ::board::evalBarRange] } {
+    set ::board::evalBarRange 4
+}
+proc ::board::evalBarRangeValue { range } {
+    if { ![string is integer -strict $range] } { return 4 }
+    if { $range < 4 } { return 4 }
+    if { $range > 20 } { return 20 }
+    return $range
+}
+proc ::board::setEvalBarRange { range } {
+    set ::board::evalBarRange [::board::evalBarRangeValue $range]
+    foreach w [array names ::board::_evalbarMaxScore] {
+        if { ![winfo exists $w] } { continue }
+        set ::board::_evalbarMaxScore($w) $::board::evalBarRange
+        if { $::board::_evalbarShow($w) } { ::board::drawEvalBar_ $w }
+    }
+    return $::board::evalBarRange
 }
 
 # Update the score bar (if it is visibile) to reflect the provided score.
 # The score value is from white prospective. An empty "" value means no score.
-proc ::board::updateEvalBar { w score } {
+# The optional scoreText is the tooltip spelling when the value has lost it
+# (a comment's mate distance, or an engine's mate distance reduced to a
+# number); omitted, the value's own spelling is used.
+proc ::board::updateEvalBar { w score {scoreText ""} } {
+    if { $score eq "" } {
+        set scoreText ""
+    } elseif { $scoreText eq "" } {
+        set scoreText [::board::evalBarScoreText $score]
+    }
     set ::board::_evalbarScore($w) $score
+    set ::board::_evalbarText($w) $scoreText
+    if { [winfo exists $w.score] } {
+        ::utils::tooltip::Set $w.score $scoreText
+    }
     if { ! $::board::_evalbarShow($w) } { return }
 
     if { $score eq "" } {
@@ -1013,15 +1127,14 @@ proc ::board::updateEvalBar { w score } {
     } else {
         set width $::board::_evalbarWidth($w)
         set h $::board::_evalbarHeight($w)
-
-        # Handle mate notation like +M12 or -M5
-        if {[string index $score 1] eq "M" && [string is integer [string range $score 2 end]]} {
-            if {[set sign [string index $score 0]] in {- +}} {
-                set score [expr {$::board::_evalbarMaxScore($w) * ($sign eq "+" ? 1 : -1)}]
-            }
+        set plotted [::board::evalBarNumericScore $score $::board::_evalbarMaxScore($w)]
+        if { $plotted eq "" } {
+            $w.score coords barUp 0 0 0 0
+            $w.score coords barDown 0 0 0 0
+            return
         }
 
-        set midY [expr $h / 2 + $score * $::board::_evalbarScale($w)]
+        set midY [expr $h / 2 + $plotted * $::board::_evalbarScale($w)]
         $w.score coords barUp 0 0 $width $midY
         $w.score coords barDown 0 $midY $width [expr $h + 1]
     }
@@ -3165,7 +3278,7 @@ proc ::board::flip {w {newstate -1}} {
 proc ::board::configureMaterialBar { w } {
   foreach i { W B } {
       set width [expr $::board::_size($w) * 8 - [winfo width $w.player$i.name] - [winfo width $w.player$i.elo] - \
-                 [winfo width $w.player$i.clock] - [winfo width $w.player$i.color] - [winfo width $w.player$i.tomove] - \
+                 [winfo width $w.player$i.clock] - [winfo width $w.player$i.tomove] - \
                  [winfo width $w.player$i.mval] ]
       set len [$w.player$i.materialDiff cget -width]
       if { $width < $len && $::board::_matDiff($i,$w) > 0 } {
@@ -3234,10 +3347,13 @@ proc ::board::material {w} {
         }
     }
   }
-  set col b
-  if {[string first "dark" [ttk::style theme use]] != -1} { set col w }
-  ::board::addMaterial $w.playerW.materialDiff $mat(W) $col
-  ::board::addMaterial $w.playerB.materialDiff $mat(B) $col
+  # Each side shows the enemy pieces it captured, in the captured pieces' own
+  # colours, on its side-coloured player bar (black pieces on White's cream
+  # bar, white pieces on Black's black bar).
+  $w.playerW.materialDiff configure -background #EAE0C8
+  $w.playerB.materialDiff configure -background black
+  ::board::addMaterial $w.playerW.materialDiff $mat(W) b
+  ::board::addMaterial $w.playerB.materialDiff $mat(B) w
   ::board::configureMaterialBar $w
 }
 
@@ -3253,8 +3369,11 @@ proc ::board::addMaterial { w pieces c} {
     $w create image $x $y -image $c${piece}20 -tag material
   }
 }
-proc ::board::toggleMaterial {w} {
-  set ::board::_showmat($w) [expr {1 - $::board::_showmat($w)}]
+# Show or hide the material row of one board. The state comes from the caller
+# (the shared setting), never from a blind flip, so the row and its controls
+# cannot drift apart.
+proc ::board::showMaterial {w on} {
+  set ::board::_showmat($w) [expr {$on ? 1 : 0}]
   if {!$::board::_showmat($w)} {
     set ::board::_matDiff(W,$w) 0
     set ::board::_matDiff(B,$w) 0
@@ -3278,6 +3397,10 @@ proc ::board::toggleMaterial {w} {
   }
   ::board::update $w
   return $::board::_showmat($w)
+}
+
+proc ::board::toggleMaterial {w} {
+  return [::board::showMaterial $w [expr {!$::board::_showmat($w)}]]
 }
 
 ################################################################################

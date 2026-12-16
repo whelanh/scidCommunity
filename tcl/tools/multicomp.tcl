@@ -1104,7 +1104,11 @@ proc ::comp::compNextMove { game tomove expired bestmove } {
             set square1 [ ::board::sq [string range $bestmove 0 1 ] ]
             set square2 [ ::board::sq [string range $bestmove 2 3 ] ]
             if {$square1 ne $square2} { ::board::mark::DrawArrow .comp.bds.g$game.bd $square1 $square2 $::highlightLastMoveColor }
-            if {$_Data(scoreIsNew,$game) } { ::board::updateEvalBar .comp.bds.g$game $_Data(score,$game) }
+            if {$_Data(scoreIsNew,$game) } {
+                set scoreText ""
+                if {[info exists _Data(scoreText,$game)]} { set scoreText $_Data(scoreText,$game) }
+                ::board::updateEvalBar .comp.bds.g$game $_Data(score,$game) $scoreText
+            }
         }
         if { $_Data(playing,$game) } {
             lassign [::comp::compCheckAdjudication $game] _Data(playing,$game) _Data(result,$game)
@@ -1432,6 +1436,7 @@ proc ::comp::eng_messages {id w msg} {
             if { $multipv == 1 && $score ne "" } {
                 if { $score_type eq "mate" } {
                     set _Data(score,$game) [expr { $score > 0 ? 128 : -128 }]
+                    set _Data(scoreIsNew,$game) 1
                     if { [expr abs($score) ] < 2 } {
                         set _Data(mate,$game) 1
                         set _Data(matemoves,$game) $pv
@@ -1442,6 +1447,11 @@ proc ::comp::eng_messages {id w msg} {
                     set _Data(mate,$game) 0
                 }
                 if {$tomove == "black"} { set _Data(score,$game) [expr 0.0 - $_Data(score,$game)] }
+                if { $score_type eq "mate" } {
+                    set _Data(scoreText,$game) [::pvtext::score $score mate [expr {$tomove eq "black"}]]
+                } else {
+                    set _Data(scoreText,$game) [format "%+.2f" $_Data(score,$game)]
+                }
             }
         }
         "InfoBestMove" {

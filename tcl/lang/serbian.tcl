@@ -3231,6 +3231,9 @@ translate Y OptionsToolbar "Toolbar"
 # ====== TODO To be translated ======
 translate Y OptionsBoard "Chessboard"
 # ====== TODO To be translated ======
+translate Y OptionsAnalysis {Analysis}
+translate Y OptionsEvalBarRange {Evaluation Bar Range}
+# ====== TODO To be translated ======
 translate Y OptionsBoardSize "Board size"
 # ====== TODO To be translated ======
 translate Y OptionsBoardPieces "Piece Style"

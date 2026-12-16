@@ -2531,6 +2531,9 @@ translate U Ambiguous {Epäselvä}
 #Preferences Dialog
 translate U OptionsToolbar "Työkalupalkki"
 translate U OptionsBoard "Shakkilauta"
+# ====== TODO To be translated ======
+translate U OptionsAnalysis {Analysis}
+translate U OptionsEvalBarRange {Evaluation Bar Range}
 translate U OptionsBoardSize "Koko"
 translate U OptionsBoardPieces "Nappulat"
 translate U OptionsInternationalization "Kansainvälistyminen"

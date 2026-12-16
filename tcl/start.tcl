@@ -1089,6 +1089,9 @@ proc configure_style {} {
   ttk::style configure pad0.TMenubutton -padding 0 -indicatorwidth 0 -indicatorheight 0  -font font_Small
 
   ttk::style configure fieldbg.TLabel -background [ttk::style lookup . -fieldbackground "" white]
+  if {[llength [info commands ::board::configurePlayerBarStyles]]} {
+    ::board::configurePlayerBarStyles
+  }
 
   ttk::style configure Switch.Toolbutton -padding 0
 

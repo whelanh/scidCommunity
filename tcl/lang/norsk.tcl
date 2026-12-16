@@ -2500,6 +2500,9 @@ translate O Ambiguous {Tvetydig}
 #Preferences Dialog
 translate O OptionsToolbar "Verktøylinje i hovedvindu"
 translate O OptionsBoard "Brett"
+# ====== TODO To be translated ======
+translate O OptionsAnalysis {Analysis}
+translate O OptionsEvalBarRange {Evaluation Bar Range}
 translate O OptionsBoardSize "Brettstørrelse"
 translate O OptionsBoardPieces "Brikkeutseende"
 translate O OptionsInternationalization "Internasjonalisering"

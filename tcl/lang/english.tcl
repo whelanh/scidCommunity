@@ -2532,6 +2532,8 @@ translate E Ambiguous {Ambiguous}
 #Preferences Dialog
 translate E OptionsToolbar "Toolbar"
 translate E OptionsBoard "Chessboard"
+translate E OptionsAnalysis {Analysis}
+translate E OptionsEvalBarRange {Evaluation Bar Range}
 translate E OptionsBoardSize "Board size"
 translate E OptionsBoardPieces "Piece Style"
 translate E OptionsInternationalization "Internationalization"

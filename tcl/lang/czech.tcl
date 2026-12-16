@@ -2500,6 +2500,9 @@ translate C Ambiguous {Dvojznan}
 #Preferences Dialog
 translate C OptionsToolbar "Nstrojov lita"
 translate C OptionsBoard "achovnice"
+# ====== TODO To be translated ======
+translate C OptionsAnalysis {Analysis}
+translate C OptionsEvalBarRange {Evaluation Bar Range}
 translate C OptionsBoardSize "Velikost achovnice"
 translate C OptionsBoardPieces "Styl figur"
 translate C OptionsInternationalization "Internacionalizace"

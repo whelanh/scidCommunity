@@ -2550,6 +2550,9 @@ translate D Ambiguous {Mehrdeutig}
 #Preferences Dialog
 translate D OptionsToolbar "Werkzeugleiste"
 translate D OptionsBoard "Schachbrett"
+# ====== TODO To be translated ======
+translate D OptionsAnalysis {Analysis}
+translate D OptionsEvalBarRange {Evaluation Bar Range}
 translate D OptionsBoardSize "Brettgröße"
 translate D OptionsBoardPieces "Figurensatz"
 translate D OptionsInternationalization "Sprachumgebung"

@@ -2519,6 +2519,9 @@ translate A Ambiguous {あいまいな}
 #Preferences Dialog
 translate A OptionsToolbar "ツールバー"
 translate A OptionsBoard "チェス盤"
+# ====== TODO To be translated ======
+translate A OptionsAnalysis {Analysis}
+translate A OptionsEvalBarRange {Evaluation Bar Range}
 translate A OptionsBoardSize "基板サイズ"
 translate A OptionsBoardPieces "ピーススタイル"
 translate A OptionsInternationalization "国際化"

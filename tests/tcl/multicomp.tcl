@@ -73,6 +73,7 @@ if {[catch {source $file} err]} {
     puts "\n$checks checks, $fails failures"
     exit 1
 }
+source [file join $root tcl tools pv_text.tcl]
 
 set START "RNBQKBNRPPPPPPPP................................pppppppprnbqkbnr"
 
@@ -552,6 +553,29 @@ set ::comp::_Data(lasttime,6) [expr {[clock clicks -milli] - 5000}]
 catch {::comp::eng_messages compEnginewhite6 .nowin {InfoBestMove e2e4}} res
 checkEq "a per-move overrun is still a loss" [call {set ::comp::_Data(result,6)}] 0
 checkEq "and that move is not played" [call {set ::comp::_Data(moves,6)}] {}
+
+puts "\nthe eval-bar score text of engine messages"
+# ::comp::eng_messages InfoPV keeps +/-128 for the game record, while the
+# tooltip text carries the mate distance and side as ::pvtext::score writes it.
+proc infoPV {id score score_type} {
+    ::comp::eng_messages $id .nowin \
+        [list InfoPV [list 1 18 18 0 0 0 0 0 $score $score_type 0 {}]]
+}
+set ::comp::_Data(scoreIsNew,7) 0
+set ::comp::_Data(score,7) 0.0
+infoPV compEnginewhite7 12 mate
+checkEq "a white mate reports the bar clamp value" [call {set ::comp::_Data(score,7)}] 128
+checkEq "and keeps the +M12 spelling for the tooltip" [call {set ::comp::_Data(scoreText,7)}] "+M12"
+checkEq "the mate is marked as a new score" [call {set ::comp::_Data(scoreIsNew,7)}] 1
+infoPV compEngineblack8 5 mate
+check "a black mate is flipped for the bar" \
+    [expr {abs($::comp::_Data(score,8) + 128.0) < 0.001}]
+checkEq "and keeps the -M5 spelling for the tooltip" [call {set ::comp::_Data(scoreText,8)}] "-M5"
+infoPV compEnginewhite9 127 cp
+checkEq "a white centipawn score is written +1.27" [call {set ::comp::_Data(scoreText,9)}] "+1.27"
+check "and stored as pawns" [expr {abs($::comp::_Data(score,9) - 1.27) < 0.0001}]
+infoPV compEngineblack6 127 cp
+checkEq "a black centipawn score is flipped and written -1.27" [call {set ::comp::_Data(scoreText,6)}] "-1.27"
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

@@ -2420,6 +2420,9 @@ translate d Ambiguous {Tvetydige}
 #Preferences Dialog
 translate d OptionsToolbar {Værktøjslinje}
 translate d OptionsBoard {Skakbræt}
+# ====== TODO To be translated ======
+translate d OptionsAnalysis {Analysis}
+translate d OptionsEvalBarRange {Evaluation Bar Range}
 translate d OptionsBoardSize {Brætstørrelse}
 translate d OptionsBoardPieces {Brikstil}
 translate d OptionsInternationalization {Sprog og lokal tilpasning}
