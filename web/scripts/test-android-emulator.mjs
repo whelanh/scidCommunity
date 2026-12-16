@@ -167,22 +167,36 @@ async function ensureEmulator(adbBin, opts) {
   const env = { ...process.env };
   if (!opts.headless && !env.QT_QPA_PLATFORM) env.QT_QPA_PLATFORM = "xcb";
   const child = spawn(emuBin, args, { stdio: "ignore", env });
-
-  const deadline = Date.now() + 120_000;
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null) {
-      throw new Error(`Emulator exited prematurely with code ${child.exitCode}`);
+  let bootedSerial = null;
+  try {
+    const deadline = Date.now() + 120_000;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) {
+        throw new Error(`Emulator exited prematurely with code ${child.exitCode}`);
+      }
+      const serial = listOnlineEmulators(adbBin).find((s) => !existingSet.has(s));
+      if (serial) {
+        bootedSerial = serial;
+        await waitForBoot(adbBin, serial);
+        console.log(`[android-test] AVD ${avd} booted on ${serial}`);
+        return { serial, child };
+      }
+      await sleep(1000);
     }
-    const serial = listOnlineEmulators(adbBin).find((s) => !existingSet.has(s));
-    if (serial) {
-      await waitForBoot(adbBin, serial);
-      console.log(`[android-test] AVD ${avd} booted on ${serial}`);
-      return { serial, child };
+    throw new Error(`Timed out waiting for AVD ${avd} to appear in adb devices`);
+  } catch (err) {
+    if (bootedSerial) {
+      try {
+        adb(adbBin, ["-s", bootedSerial, "emu", "kill"]);
+      } catch {
+        // fall through to SIGTERM
+      }
     }
-    await sleep(1000);
+    if (child.exitCode === null) {
+      child.kill("SIGTERM");
+    }
+    throw err;
   }
-  child.kill("SIGTERM");
-  throw new Error(`Timed out waiting for AVD ${avd} to appear in adb devices`);
 }
 
 function findServerBinary() {
