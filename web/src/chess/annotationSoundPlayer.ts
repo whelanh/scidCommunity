@@ -33,8 +33,27 @@ const ALL_CUES: readonly AnnotationCueName[] = [
   "cue_comment",
 ];
 
+// Desktop cue WAVs are mastered near -1 dBFS, while e-board move ticks sit
+// around -24 dBFS. Attenuate cues through a GainNode so they sit gently
+// alongside board ticks, with extra attenuation on cue_comment's sharp glass
+// transient.
+const CUE_GAIN: Readonly<Record<AnnotationCueName, number>> = {
+  cue_brilliant: 0.3,
+  cue_good: 0.3,
+  cue_interesting: 0.3,
+  cue_dubious: 0.3,
+  cue_mistake: 0.3,
+  cue_blunder: 0.3,
+  cue_comment: 0.18,
+};
+
+interface ActiveCueNode {
+  src: AudioBufferSourceNode;
+  gain: GainNode;
+}
+
 const bufferCache = new Map<AnnotationCueName, Promise<AudioBuffer | null>>();
-const activeSources = new Set<AudioBufferSourceNode>();
+const activeNodes = new Set<ActiveCueNode>();
 let playToken = 0;
 
 function loadCueBuffer(
@@ -60,16 +79,17 @@ function loadCueBuffer(
 }
 
 function stopActiveSources(): void {
-  for (const src of activeSources) {
+  for (const node of activeNodes) {
     try {
-      src.onended = null;
-      src.stop();
-      src.disconnect();
+      node.src.onended = null;
+      node.src.stop();
+      node.src.disconnect();
+      node.gain.disconnect();
     } catch {
       // ignore nodes that have already ended
     }
   }
-  activeSources.clear();
+  activeNodes.clear();
 }
 
 /**
@@ -148,16 +168,22 @@ export async function playAnnotationCues(
     const delaySec = Math.max(0, (options?.delayMs ?? 0) / 1000);
     let cursor = ctx.currentTime + delaySec;
 
-    for (const buf of buffers) {
+    for (let i = 0; i < cues.length; i++) {
+      const buf = buffers[i];
       if (!buf) continue;
       const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
       src.buffer = buf;
-      src.connect(ctx.destination);
-      activeSources.add(src);
+      gain.gain.setValueAtTime(CUE_GAIN[cues[i]], cursor);
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      const entry: ActiveCueNode = { src, gain };
+      activeNodes.add(entry);
       src.onended = () => {
-        activeSources.delete(src);
+        activeNodes.delete(entry);
         try {
           src.disconnect();
+          gain.disconnect();
         } catch {
           // ignore disconnect errors
         }
