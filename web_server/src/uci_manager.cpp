@@ -527,7 +527,8 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 	if (alreadyDead) {
 		lifecycleLock.unlock();
 		if (reaperCtrl_) reaperCtrl_->notify();
-		return true;
+		errorOut = "Engine process exited";
+		return false;
 	}
 	s->sendLine("position fen " + fen);
 	s->sendLine("go infinite");

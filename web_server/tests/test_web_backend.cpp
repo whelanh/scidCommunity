@@ -1073,11 +1073,15 @@ TEST(UciManagerProcess, ReapsExitedEngineProcessPromptly) {
 	const std::string fen =
 	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
 	std::string error;
-	ASSERT_TRUE(uci.startAnalysis("s-dead", "exits-fast", fen, 1, 1, 16, error))
-	    << error;
+	const bool started =
+	    uci.startAnalysis("s-dead", "exits-fast", fen, 1, 1, 16, error);
+	if (!started) {
+		EXPECT_FALSE(error.empty());
+	}
 
-	// Even with long idle/reaper timers, reader EOF wakes the reaper immediately
-	// to waitpid() the child and evict the dead disconnected session.
+	// Even with long idle/reaper timers (5s interval, 30s grace), reader EOF
+	// wakes the reaper (and retries promptly if lifecycleMu was busy) so
+	// waitpid() runs and the dead disconnected session is evicted immediately.
 	EXPECT_TRUE(waitUntil(
 	    [&]() {
 		    return !uci.hasRunningProcess("s-dead") && uci.sessionCount() == 0u;
