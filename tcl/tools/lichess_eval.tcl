@@ -701,7 +701,8 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
 
         if {$numberedMoves ne ""} {
             lappend rows [list $numberedMoves \
-                [::lichess_eval::evalValue $cp $mate $depth]]
+                [::lichess_eval::evalValue $cp $mate $depth] \
+                [lindex [split $uciMoves " "] 0]]
         }
 
         incr lineNum
@@ -712,7 +713,7 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
     $w.result.lines configure -state disabled
 
     # The lines shown, for the Add buttons: the position they belong to and
-    # one {moves eval} row per line, best first.
+    # one {moves eval firstUCI} row per line, best first.
     set ::lichess_eval::shown [list $fen $rows]
 
     # Add Move / Add All Variations, as in the engine window, and Close
@@ -753,7 +754,7 @@ proc ::lichess_eval::evalValue {cp mate depth} {
 }
 
 # ::lichess_eval::shownRows
-#   The {moves eval} rows the window shows, or "" when there are none or they
+#   The {moves eval firstUCI} rows the window shows, or "" when there are none or they
 #   belong to another position: the board moved and the window has not caught
 #   up yet (its refresh waits out a short debounce).
 #
@@ -768,15 +769,18 @@ proc ::lichess_eval::shownRows {} {
 }
 
 # ::lichess_eval::addBestMove
-#   The Add Move button: plays the first move of the best line, as the engine
-#   window's button does.
+#   The Add Move button: plays the first move of the best line. It goes through
+#   addMoveUCI, as a click on a line does, so it is a move entered on the board:
+#   in a game against the engine the opponent then takes its turn, and when it
+#   is not the reader's turn nothing is played.
 #
 proc ::lichess_eval::addBestMove {} {
+    if {[info exists ::finishgame::active] && $::finishgame::active} { return }
     set rows [::lichess_eval::shownRows]
     if {![llength $rows]} { return }
-    set first [lindex [split [lindex $rows 0 0]] 0]
+    set first [lindex $rows 0 2]
     if {$first eq ""} { return }
-    ::enginewin::importLine $first
+    addMoveUCI $first
 }
 
 # ::lichess_eval::addAllLines

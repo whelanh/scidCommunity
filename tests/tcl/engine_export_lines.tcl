@@ -296,9 +296,21 @@ checkEq "Add All Variations adds each line, marked Lichess with its score" [body
 checkEq "and the board stays where it was" [sc_pos location] 2
 $lw.buttons.addlines invoke
 checkEq "pressing it again adds no copies" [llength [regexp -all -inline Lichess [body]]] 2
+# Add Move is a move entered on the board: addMoveUCI, which a game against
+# the engine hears, not an import. The stub records it and plays it.
+set ::uciPlayed {}
+proc ::addMoveUCI {m} { lappend ::uciPlayed $m ; ::ucifmt::sc_move_add $m ; return 1 }
 $lw.buttons.addmove invoke
-checkEq "Add Move plays the best line's first move" \
+checkEq "Add Move enters the best line's first move" $::uciPlayed g1f3
+checkEq "and the board follows it" \
     [list [sc_pos location] [sc_game info previousMoveNT]] {3 Nf3}
+namespace eval ::finishgame {}
+set ::finishgame::active 1
+sc_move back
+$lw.buttons.addmove invoke
+checkEq "nothing is entered while a finish pass plays the game" $::uciPlayed g1f3
+set ::finishgame::active 0
+sc_move forward
 set before [body]
 $lw.buttons.addlines invoke
 checkEq "on another position the buttons add nothing" [body] $before
