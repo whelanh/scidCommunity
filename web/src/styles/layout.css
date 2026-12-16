@@ -1747,6 +1747,39 @@ dialog.modal::backdrop {
   cursor: pointer;
 }
 
+.eboard-subprefs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-inline-start: 20px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--border);
+}
+
+.eboard-select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.eboard-select {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-family: inherit;
+  min-inline-size: 124px;
+}
+
+.eboard-select:disabled {
+  cursor: not-allowed;
+}
+
 .eboard-orientation-group {
   margin-block-start: 4px;
   padding-block-start: 8px;
@@ -3276,6 +3309,8 @@ kbd {
 :root[data-ui-scale="large"] .eboard-status-box,
 :root[data-ui-scale="tablet"] .eboard-pref-item,
 :root[data-ui-scale="large"] .eboard-pref-item,
+:root[data-ui-scale="tablet"] .eboard-select-row,
+:root[data-ui-scale="large"] .eboard-select-row,
 :root[data-ui-scale="tablet"] .eboard-orientation-label,
 :root[data-ui-scale="large"] .eboard-orientation-label,
 :root[data-ui-scale="tablet"] .check-field,
@@ -3289,10 +3324,19 @@ kbd {
 
 :root[data-ui-scale="tablet"] .eboard-pref-item,
 :root[data-ui-scale="large"] .eboard-pref-item,
+:root[data-ui-scale="tablet"] .eboard-select-row,
+:root[data-ui-scale="large"] .eboard-select-row,
 :root[data-ui-scale="tablet"] .check-field,
 :root[data-ui-scale="large"] .check-field {
   min-block-size: 40px;
   gap: 10px;
+}
+
+:root[data-ui-scale="tablet"] .eboard-select,
+:root[data-ui-scale="large"] .eboard-select {
+  min-block-size: 38px;
+  padding: 6px 10px;
+  font-size: var(--fs-sm);
 }
 
 :root[data-ui-scale="tablet"] input[type="checkbox"],

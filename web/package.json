@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:cues": "node --experimental-strip-types --test ./scripts/test-annotation-cues.mjs",
+    "test:eboard": "node --experimental-strip-types --test ./scripts/test-eboard-pacing.mjs",
     "test:android": "node ./scripts/test-android-emulator.mjs"
   },
   "dependencies": {
