@@ -1,26 +1,10 @@
 // Subtle synthesized Web Audio cues for e-board feedback (zero audio asset files).
 
-let audioCtx: AudioContext | null = null;
-
-function getAudioCtx(): AudioContext | null {
-  if (typeof window === "undefined") return null;
-  const Ctor =
-    window.AudioContext ||
-    (window as Window & { webkitAudioContext?: typeof AudioContext })
-      .webkitAudioContext;
-  if (!Ctor) return null;
-  if (!audioCtx) {
-    audioCtx = new Ctor();
-  }
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
-  return audioCtx;
-}
+import { getSharedAudioContext } from "../chess/audioContext";
 
 function playTone(freqHz: number, durationSec: number, gainPeak = 0.08): void {
   try {
-    const ctx = getAudioCtx();
+    const ctx = getSharedAudioContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -58,7 +42,7 @@ export function playAlertCue(): void {
  */
 export function playDisconnectCue(): void {
   try {
-    const ctx = getAudioCtx();
+    const ctx = getSharedAudioContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const notes = [
@@ -92,7 +76,7 @@ export function playDisconnectCue(): void {
 /** Gentle two-note rising chime when a Quiz hint is revealed. */
 export function playHintCue(): void {
   try {
-    const ctx = getAudioCtx();
+    const ctx = getSharedAudioContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const notes = [
