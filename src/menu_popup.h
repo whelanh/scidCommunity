@@ -42,4 +42,14 @@ std::string menuPopupRects();
  */
 std::string menuPopupRect();
 
+/**
+ * menuPopupItemRect() - the screen rectangle of the highlighted menu item.
+ *
+ * Returns "left top right bottom" (screen pixels) of the menu item under the
+ * mouse pointer in the topmost visible popup window that holds the pointer;
+ * "" when no popup menu holds the pointer or no item rectangle contains it
+ * (the menu just closed). On other platforms it always returns "".
+ */
+std::string menuPopupItemRect();
+
 #endif

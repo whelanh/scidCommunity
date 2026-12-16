@@ -24,9 +24,11 @@
 # the parent menu is exactly where the submenu opens. On Windows the menu is a
 # native Win32 popup window, which Tk cannot describe; the C++ command
 # sc_menuPopupRects returns every visible popup window's screen rectangle
-# (topmost first, so the submenu comes before its parent), and the box is
-# placed the same way from those rects. Without them (command absent, no popup
-# window) the box falls back to an offset near the pointer.
+# (topmost first, so the submenu comes before its parent), sc_menuPopupItemRect
+# returns the highlighted row's own rectangle so the vertical position keys off
+# the row's top edge rather than the pointer, and the box is placed from those
+# rects. Without them (command absent, no popup window) the box falls back to
+# an offset near the pointer.
 ################################################################################
 
 namespace eval ::menuHelp {
@@ -206,40 +208,62 @@ proc ::menuHelp::chooseRects {rects px py} {
 
 # Windows placement for the highlighted entry, given its Tk type ("cascade"
 # for an entry that opens a submenu), the native popup rect holding the pointer
-# ("" when none is known) and the submenu rect when one is already visible ("").
+# ("" when none is known), the submenu rect when one is already visible ("")
+# and the highlighted item's screen rect ("" when unknown).
 # A cascade entry whose submenu is posted puts the box above that submenu.
 # Windows posts the submenu only after the system hover delay, so on the first
 # highlight no submenu rect exists yet: the box goes now into the submenu's
 # column (right of the parent, flipping to the parent's left at the screen
-# edge) and above the hovered row, where the submenu's top edge will be; with
-# no room above the screen it goes to the parent's left at the row, never in
-# the submenu's future area. Any other entry keeps the beside-the-menu
-# placement and ignores a submenu rect (which may be stale from another row).
+# edge) with its bottom one gap above the highlighted row's top, where the
+# submenu's top edge will be; with no room above the screen it goes to the
+# parent's left at the row, never in the submenu's future area. Any other entry
+# stays beside the parent aligned with the highlighted row's top. The item rect
+# gives the row's real top edge, so a row places the box identically wherever
+# the pointer sits inside it; without it the pointer-centred estimate is the
+# fallback.
 # Pure arithmetic, so the harness pins it on any platform.
-proc ::menuHelp::placeCascade {type parentRect subRect px py reqw reqh screenw screenh} {
+proc ::menuHelp::placeCascade {type parentRect subRect itemRect px py reqw reqh screenw screenh} {
     variable gap
     if {$type ne "cascade"} {
-        return [::menuHelp::placeXY $parentRect $px $py $reqw $reqh $screenw $screenh]
-    }
-    if {$subRect ne ""} {
-        return [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh $screenw $screenh]
-    }
-    if {$parentRect eq ""} {
-        return [::menuHelp::placeXY "" $px $py $reqw $reqh $screenw $screenh]
-    }
-    lassign $parentRect left top right bottom
-    set x [expr {$right + $gap}]
-    if {$x + $reqw > $screenw} {
-        set x [expr {$left - $reqw - $gap}]
-    }
-    # The submenu's top edge is the hovered row's top, about half the box's
-    # height above the pointer (same font scale as a menu row); keep the box's
-    # bottom one gap above it.
-    set y [expr {$py - $reqh / 2 - $reqh - $gap}]
-    if {$y < 0} {
-        # No room above: put the box to the parent menu's left at the row.
-        set x [expr {$left - $reqw - $gap}]
-        set y [expr {$py - $reqh / 2}]
+        if {$itemRect eq "" || $parentRect eq ""} {
+            return [::menuHelp::placeXY $parentRect $px $py $reqw $reqh $screenw $screenh]
+        }
+        lassign $parentRect left top right bottom
+        lassign $itemRect ileft rowTop iright ibottom
+        set x [expr {$right + $gap}]
+        if {$x + $reqw > $screenw} {
+            set x [expr {$left - $reqw - $gap}]
+        }
+        set y $rowTop
+        if {$y < $top} { set y $top }
+        if {$y + $reqh > $bottom} { set y [expr {$bottom - $reqh}] }
+        if {$y < $top} { set y $top }
+    } else {
+        if {$subRect ne ""} {
+            return [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh $screenw $screenh]
+        }
+        if {$parentRect eq ""} {
+            return [::menuHelp::placeXY "" $px $py $reqw $reqh $screenw $screenh]
+        }
+        lassign $parentRect left top right bottom
+        if {$itemRect ne ""} {
+            lassign $itemRect ileft rowTop iright ibottom
+        } else {
+            # Fallback: estimate the row top about half a box height above the
+            # pointer (same font scale as a menu row).
+            set rowTop [expr {$py - $reqh / 2}]
+        }
+        set x [expr {$right + $gap}]
+        if {$x + $reqw > $screenw} {
+            set x [expr {$left - $reqw - $gap}]
+        }
+        # Keep the box's bottom one gap above the submenu's future top edge.
+        set y [expr {$rowTop - $reqh - $gap}]
+        if {$y < 0} {
+            # No room above: put the box to the parent menu's left at the row.
+            set x [expr {$left - $reqw - $gap}]
+            set y $rowTop
+        }
     }
     if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
     if {$x < 0} { set x 0 }
@@ -306,10 +330,12 @@ proc ::menuHelp::select {w} {
         } else {
             catch { set rect [sc_menuPopupRect] }
         }
+        set itemRect ""
+        catch { set itemRect [sc_menuPopupItemRect] }
         set type ""
         catch { set type [$m type $idx] }
-        lassign [::menuHelp::placeCascade $type $rect $sub $px $py $reqw $reqh \
-                     $screenw $screenh] x y
+        lassign [::menuHelp::placeCascade $type $rect $sub $itemRect $px $py \
+                     $reqw $reqh $screenw $screenh] x y
     } else {
         set mx [winfo rootx $m]
         set my [winfo rooty $m]

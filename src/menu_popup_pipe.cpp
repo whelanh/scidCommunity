@@ -22,5 +22,6 @@
 // is Tk-drawn and reports its own geometry through winfo and yposition.
 std::string menuPopupRects() { return std::string(); }
 std::string menuPopupRect() { return std::string(); }
+std::string menuPopupItemRect() { return std::string(); }
 
 #endif  // !_WIN32

@@ -11513,6 +11513,19 @@ int sc_menuPopupRects(ClientData, Tcl_Interp *ti, int, const char **) {
   return TCL_OK;
 }
 
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_menuPopupItemRect:
+//    The screen rectangle of the highlighted menu item, as "left top right
+//    bottom" in screen pixels, or "" when no popup menu holds the pointer or
+//    the item rectangle cannot be found (or on platforms where Tk draws its
+//    own menus). Used by tcl/menu_help.tcl to key the hover-help popup's
+//    vertical position off the row's real top edge instead of the pointer.
+int sc_menuPopupItemRect(ClientData, Tcl_Interp *ti, int, const char **) {
+  const std::string rect = menuPopupItemRect();
+  Tcl_SetObjResult(ti, Tcl_NewStringObj(rect.c_str(), -1));
+  return TCL_OK;
+}
+
 //////////////////////////////////////////////////////////////////////
 /// END of tkscid.cpp
 //////////////////////////////////////////////////////////////////////

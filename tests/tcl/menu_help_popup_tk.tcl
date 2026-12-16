@@ -368,7 +368,7 @@ puts "\nwin32 cascade placement: predicted above the submenu that opens after th
 # On Windows the submenu is not posted yet when the cascade row's MenuSelect
 # fires, so placeCascade predicts its column and puts the box above the row.
 # parent {800 300 960 600}, pointer (900,450), box 120x24, screen 1920x1080.
-lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" \
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" "" \
              900 450 120 24 1920 1080] kx1 ky1
 checkEq "predicted above: in the submenu's column right of the parent" $kx1 \
     [expr {960 + $gap}]
@@ -381,7 +381,7 @@ check "predicted above: the box clears the parent menu" \
     "box=$kx1,$ky1 120x24 parent=800,300 160x300"
 
 # Right screen edge: flips to the parent's left, same row clearance.
-lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" \
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" "" \
              900 450 120 24 1000 1080] kx2 ky2
 checkEq "predicted above at the right edge flips to the parent's left" $kx2 \
     [expr {800 - 120 - $gap}]
@@ -391,7 +391,7 @@ check "the right-edge flip stays on screen" \
 
 # No room above the screen: parent near the top, box goes to the parent's
 # left at the hovered row, never in the submenu's column.
-lassign [::menuHelp::placeCascade cascade {800 10 960 300} "" \
+lassign [::menuHelp::placeCascade cascade {800 10 960 300} "" "" \
              900 30 120 24 1920 1080] kx3 ky3
 checkEq "no room above: to the parent's left of the submenu column" $kx3 \
     [expr {800 - 120 - $gap}]
@@ -401,16 +401,16 @@ check "no room above: the box starts on screen" \
 
 # A non-cascade entry with a submenu rect present ignores it and stays beside
 # the parent (a submenu rect can be stale from a previous cascade row).
-lassign [::menuHelp::placeCascade command {800 300 960 600} {960 300 1120 600} \
-             900 450 120 24 1920 1080] kx4 ky4
+lassign [::menuHelp::placeCascade command {800 300 960 600} \
+             {960 300 1120 600} "" 900 450 120 24 1920 1080] kx4 ky4
 lassign [::menuHelp::placeXY {800 300 960 600} 900 450 120 24 1920 1080] kx5 ky5
 checkEq "non-cascade with a submenu rect ignores it: x" $kx4 $kx5
 checkEq "non-cascade with a submenu rect ignores it: y" $ky4 $ky5
 checkEq "non-cascade keeps the parent's right edge" $kx4 [expr {960 + $gap}]
 
 # A real submenu rect (already posted) still uses placeAboveSubmenu.
-lassign [::menuHelp::placeCascade cascade {800 300 960 600} {960 300 1120 600} \
-             900 450 120 24 1920 1080] kx6 ky6
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} \
+             {960 300 1120 600} "" 900 450 120 24 1920 1080] kx6 ky6
 lassign [::menuHelp::placeAboveSubmenu {960 300 1120 600} 120 24 1920 1080] kx7 ky7
 checkEq "posted submenu rect: left-aligned with the submenu" $kx6 $kx7
 checkEq "posted submenu rect: one gap above its top" $ky6 $ky7
@@ -418,11 +418,82 @@ checkEq "posted submenu rect: sits above the submenu" [expr {$ky6 + 24}] \
     [expr {300 - $gap}]
 
 # No parent rect at all: the pointer-offset fallback stays.
-lassign [::menuHelp::placeCascade cascade "" "" 500 400 120 24 1920 1080] kx8 ky8
+lassign [::menuHelp::placeCascade cascade "" "" "" 500 400 120 24 1920 1080] \
+    kx8 ky8
 checkEq "no rect at all falls back to the pointer offset: x" $kx8 \
     [expr {500 + $::menuHelp::pointerDx}]
 checkEq "no rect at all falls back to the pointer offset: y" $ky8 \
     [expr {400 + $::menuHelp::pointerDy}]
+
+puts "\nwin32 item-rect placement: the row's own top edge fixes y"
+
+# The highlighted item's screen rect {800 450 960 474} inside the parent
+# {800 300 960 600}; box 120x24, screen 1920x1080. The pointer sits inside the
+# row: near its top (455) or near its bottom (470).
+set item {800 450 960 474}
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" $item \
+             900 455 120 24 1920 1080] ix1 iy1
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" $item \
+             900 470 120 24 1920 1080] ix2 iy2
+checkEq "item rect: entering the row from above or below gives the same x" \
+    $ix1 $ix2
+checkEq "item rect: entering the row from above or below gives the same y" \
+    $iy1 $iy2
+checkEq "item rect: the cascade box sits in the submenu's column" $ix1 \
+    [expr {960 + $gap}]
+checkEq "item rect: the cascade box's bottom clears the row by one gap" \
+    [expr {$iy1 + 24}] [expr {450 - $gap}]
+check "item rect: the cascade box clears the highlighted row" \
+    [expr {$iy1 + 24 <= 450}] "y=$iy1"
+check "item rect: the cascade box clears the parent menu" \
+    [expr {![overlaps $ix1 $iy1 120 24 800 300 160 300]}] \
+    "box=$ix1,$iy1 120x24 parent=800,300 160x300"
+
+# Right screen edge: flips to the parent's left, same row clearance.
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" $item \
+             900 470 120 24 1000 1080] ix3 iy3
+checkEq "item rect: at the right edge the box flips to the parent's left" \
+    $ix3 [expr {800 - 120 - $gap}]
+checkEq "item rect: the right-edge flip keeps the row's y" $iy3 $iy1
+
+# Non-cascade entry: beside the parent, top aligned with the row's top, and
+# the pointer's position inside the row changes nothing.
+lassign [::menuHelp::placeCascade command {800 300 960 600} "" $item \
+             900 455 120 24 1920 1080] ix4 iy4
+lassign [::menuHelp::placeCascade command {800 300 960 600} "" $item \
+             900 470 120 24 1920 1080] ix5 iy5
+checkEq "item rect: a non-cascade box's top aligns with the row's top" $iy4 450
+checkEq "item rect: a non-cascade box ignores where the pointer sits in the row: x" \
+    $ix4 $ix5
+checkEq "item rect: a non-cascade box ignores where the pointer sits in the row: y" \
+    $iy4 $iy5
+
+# No room above the row: the box goes to the parent's left, top at the row.
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" $item \
+             900 455 120 500 1920 1080] ix6 iy6
+checkEq "item rect: no room above puts the box at the parent's left" $ix6 \
+    [expr {800 - 120 - $gap}]
+checkEq "item rect: no room above puts the box top at the row's top" $iy6 450
+
+# No item rect: the pointer-centred estimate stays as the fallback.
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} "" "" \
+             900 450 120 24 1920 1080] ix7 iy7
+checkEq "item rect absent: the cascade box falls back to the pointer estimate" \
+    $iy7 [expr {450 - 12 - 24 - $gap}]
+lassign [::menuHelp::placeCascade command {800 300 960 600} "" "" \
+             900 450 120 24 1920 1080] ix8 iy8
+lassign [::menuHelp::placeXY {800 300 960 600} 900 450 120 24 1920 1080] \
+    ix9 iy9
+checkEq "item rect absent: a non-cascade box keeps today's pointer-centred y" \
+    $iy8 $iy9
+
+# A posted submenu rect still wins over the item rect.
+lassign [::menuHelp::placeCascade cascade {800 300 960 600} \
+             {960 300 1120 600} $item 900 455 120 24 1920 1080] ix10 iy10
+lassign [::menuHelp::placeAboveSubmenu {960 300 1120 600} 120 24 1920 1080] \
+    ix11 iy11
+checkEq "item rect with a posted submenu: the submenu wins on x" $ix10 $ix11
+checkEq "item rect with a posted submenu: the submenu wins on y" $iy10 $iy11
 
 puts "\nno menuHelpMessage writer, and the info bar keeps the comment"
 

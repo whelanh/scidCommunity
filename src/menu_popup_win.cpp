@@ -68,6 +68,67 @@ std::string rectString(const RECT &rect) {
          std::to_string(rect.right) + " " + std::to_string(rect.bottom);
 }
 
+bool rectContains(const RECT &rect, const POINT &point) {
+  return point.x >= rect.left && point.x <= rect.right &&
+         point.y >= rect.top && point.y <= rect.bottom;
+}
+
+struct PopupWindow {
+  HWND hwnd;
+  RECT rect;
+};
+
+struct PopupWindowList {
+  std::vector<PopupWindow> windows;
+};
+
+BOOL CALLBACK collectMenuPopupWindows(HWND hwnd, LPARAM param) {
+  PopupWindowList *list = reinterpret_cast<PopupWindowList *>(param);
+  if (!IsWindowVisible(hwnd)) {
+    return TRUE;
+  }
+  wchar_t className[64];
+  const int len = GetClassNameW(hwnd, className, 64);
+  if (len <= 0 || std::wcscmp(className, L"#32768") != 0) {
+    return TRUE;
+  }
+  RECT rect;
+  if (!GetWindowRect(hwnd, &rect)) {
+    return TRUE;
+  }
+  PopupWindow window;
+  window.hwnd = hwnd;
+  window.rect = rect;
+  list->windows.push_back(window);
+  return TRUE;
+}
+
+// Every visible menu popup window in EnumWindows order (topmost first), with
+// its handle so the menu items inside it can be queried.
+std::vector<PopupWindow> visibleMenuPopupWindows() {
+  PopupWindowList list;
+  EnumWindows(collectMenuPopupWindows, reinterpret_cast<LPARAM>(&list));
+  return list.windows;
+}
+
+// Finds the item rectangle of hmenu that contains the pointer, using owner as
+// the window passed to GetMenuItemRect.
+bool findItemRectContaining(HWND owner, HMENU hmenu, const POINT &pointer,
+                            RECT *out) {
+  const int count = GetMenuItemCount(hmenu);
+  if (count <= 0) {
+    return false;
+  }
+  RECT rect;
+  for (int i = 0; i < count; ++i) {
+    if (GetMenuItemRect(owner, hmenu, i, &rect) && rectContains(rect, pointer)) {
+      *out = rect;
+      return true;
+    }
+  }
+  return false;
+}
+
 }  // namespace
 
 std::string menuPopupRects() {
@@ -103,6 +164,39 @@ std::string menuPopupRect() {
     }
   }
   return rectString(*chosen);
+}
+
+#ifndef MN_GETHMENU
+#define MN_GETHMENU 0x01E1
+#endif
+
+std::string menuPopupItemRect() {
+  POINT pointer = {0, 0};
+  if (!GetCursorPos(&pointer)) {
+    return std::string();
+  }
+  const std::vector<PopupWindow> windows = visibleMenuPopupWindows();
+  HWND chosen = nullptr;
+  for (const PopupWindow &window : windows) {
+    if (rectContains(window.rect, pointer)) {
+      chosen = window.hwnd;
+      break;
+    }
+  }
+  if (chosen == nullptr) {
+    return std::string();
+  }
+  HMENU hmenu = reinterpret_cast<HMENU>(
+      static_cast<INT_PTR>(SendMessageW(chosen, MN_GETHMENU, 0, 0)));
+  if (hmenu == nullptr) {
+    return std::string();
+  }
+  RECT item;
+  if (findItemRectContaining(chosen, hmenu, pointer, &item) ||
+      findItemRectContaining(nullptr, hmenu, pointer, &item)) {
+    return rectString(item);
+  }
+  return std::string();
 }
 
 #endif  // _WIN32

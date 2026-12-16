@@ -90,6 +90,7 @@ UI_res_t sc_cloudEval   (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_httpPost    (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_menuPopupRect (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_menuPopupRects (UI_extra_t, UI_handle_t, int argc, const char ** argv);
+UI_res_t sc_menuPopupItemRect (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_move        (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_name        (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_report      (UI_extra_t, UI_handle_t, int argc, const char ** argv);
