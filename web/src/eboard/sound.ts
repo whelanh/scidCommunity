@@ -51,6 +51,44 @@ export function playAlertCue(): void {
   playTone(230, 0.14, 0.08);
 }
 
+/**
+ * Four descending two-tone chimes across ~4.7s (final note ends at 4.70s,
+ * oscillator stops at 4.72s) so an idle Bluetooth speaker has ~2s to wake up
+ * and still plays at least 2.5 clear chimes.
+ */
+export function playDisconnectCue(): void {
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [
+      { freq: 440, offset: 0.0, dur: 0.16 },
+      { freq: 310, offset: 0.18, dur: 0.24 },
+      { freq: 440, offset: 1.4, dur: 0.16 },
+      { freq: 310, offset: 1.58, dur: 0.24 },
+      { freq: 440, offset: 2.8, dur: 0.16 },
+      { freq: 310, offset: 2.98, dur: 0.24 },
+      { freq: 440, offset: 4.2, dur: 0.16 },
+      { freq: 310, offset: 4.38, dur: 0.32 },
+    ];
+    for (const n of notes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(n.freq, now + n.offset);
+      gain.gain.setValueAtTime(0.0001, now + n.offset);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + n.offset + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.offset + n.dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.offset);
+      osc.stop(now + n.offset + n.dur + 0.02);
+    }
+  } catch {
+    // ignore Web Audio errors when autoplay is blocked
+  }
+}
+
 /** Gentle two-note rising chime when a Quiz hint is revealed. */
 export function playHintCue(): void {
   try {

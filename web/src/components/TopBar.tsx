@@ -593,6 +593,26 @@ export function TopBar({
             />
             <span>Audio cues on board moves & alerts</span>
           </label>
+          <label
+            className="eboard-pref-item"
+            style={
+              !eboard.prefs.soundEnabled
+                ? { opacity: 0.55, cursor: "not-allowed" }
+                : undefined
+            }
+          >
+            <input
+              type="checkbox"
+              checked={eboard.prefs.disconnectSoundEnabled}
+              disabled={!eboard.prefs.soundEnabled}
+              onChange={(e) =>
+                eboard.updatePrefs({
+                  disconnectSoundEnabled: e.target.checked,
+                })
+              }
+            />
+            <span>Disconnect alert sound</span>
+          </label>
           <div className="eboard-orientation-group">
             <div className="eboard-orientation-head">
               <span className="eboard-orientation-label">
