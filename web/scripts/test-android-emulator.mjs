@@ -101,13 +101,13 @@ function adb(adbBin, args, opts = {}) {
   }).trim();
 }
 
-function listOnlineDevices(adbBin) {
+function listOnlineEmulators(adbBin) {
   const out = adb(adbBin, ["devices"]);
   return out
     .split("\n")
     .slice(1)
     .map((l) => l.trim().split(/\s+/))
-    .filter((parts) => parts.length >= 2 && parts[1] === "device")
+    .filter((parts) => parts.length >= 2 && parts[1] === "device" && parts[0].startsWith("emulator-"))
     .map((parts) => parts[0]);
 }
 
@@ -126,7 +126,7 @@ async function waitForBoot(adbBin, serial, timeoutMs = 120_000) {
 }
 
 async function ensureEmulator(adbBin, opts) {
-  const existing = listOnlineDevices(adbBin);
+  const existing = listOnlineEmulators(adbBin);
   if (existing.length > 0) {
     const serial = existing[0];
     await waitForBoot(adbBin, serial);
@@ -159,7 +159,7 @@ async function ensureEmulator(adbBin, opts) {
     if (child.exitCode !== null) {
       throw new Error(`Emulator exited prematurely with code ${child.exitCode}`);
     }
-    const devs = listOnlineDevices(adbBin);
+    const devs = listOnlineEmulators(adbBin);
     if (devs.length > 0) {
       const serial = devs[0];
       await waitForBoot(adbBin, serial);
@@ -456,10 +456,13 @@ async function runTests(opts) {
       "scid-web bootstrap",
     );
     if (!opts.url) {
-      await cdp.eval(`localStorage.clear(); sessionStorage.clear();`);
+      await cdp.eval(`localStorage.clear(); sessionStorage.clear(); window.__scidPreReload = true;`);
       await cdp.send("Page.reload", { ignoreCache: true });
       await waitForCondition(
-        () => cdp.eval(`Boolean(document.querySelector(".topbar"))`),
+        () =>
+          cdp.eval(
+            `!window.__scidPreReload && document.readyState === "complete" && Boolean(document.querySelector(".topbar"))`,
+          ),
         "scid-web TopBar after reload",
       );
     }
