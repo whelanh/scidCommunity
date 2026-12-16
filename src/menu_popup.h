@@ -3,7 +3,8 @@
 *
 * Scid is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
-* the Free Software Foundation.
+* the Free Software Foundation; either version 3 of the License, or
+* (at your option) any later version.
 *
 * Scid is distributed in the hope that it will be useful,
 * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -20,14 +21,23 @@
 #include <string>
 
 /**
+ * menuPopupRects() - the screen rectangles of every open native menu popup.
+ *
+ * On Windows each visible menu dropdown is a Win32 popup menu window of class
+ * "#32768"; an open submenu is a second such window and, being above its
+ * parent, comes first. Tk's own TkMenu window is hidden, so Tk cannot describe
+ * them. Returns a Tcl list of "{left top right bottom}" (screen pixels) in
+ * EnumWindows order (topmost first); "" when no popup menu is open (the menu
+ * just closed). On other platforms it always returns "".
+ */
+std::string menuPopupRects();
+
+/**
  * menuPopupRect() - the screen rectangle of the open native menu popup window.
  *
- * On Windows the visible menu dropdown is a Win32 popup menu window of class
- * "#32768"; Tk's own TkMenu window is a hidden window that only carries the
- * <<MenuSelect>> event, so winfo rootx/width and $menu yposition do not
- * describe it. Returns "left top right bottom" (screen pixels) of the visible
- * popup window that holds the mouse pointer, or the topmost visible one when
- * none does; "" when no popup menu is open (the menu just closed). On other
+ * Returns "left top right bottom" (screen pixels) of the topmost visible popup
+ * window that holds the mouse pointer, or the topmost visible one when none
+ * does; "" when no popup menu is open (the menu just closed). On other
  * platforms it always returns "".
  */
 std::string menuPopupRect();

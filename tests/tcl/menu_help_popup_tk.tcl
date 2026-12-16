@@ -36,6 +36,10 @@ proc popupXY {} {
     }
     return [list $x $y]
 }
+proc overlaps {ax ay aw ah bx by bw bh} {
+    return [expr {$ax < $bx + $bw && $bx < $ax + $aw && \
+                  $ay < $by + $bh && $by < $ay + $ah}]
+}
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 
@@ -54,6 +58,7 @@ namespace eval ::enginecfg {
 set ::helpMessage(E,One)   "Help for the first entry"
 set ::helpMessage(E,Two)   "Help for the second entry"
 set ::helpMessage(E,Three) "Open an existing Scid database"
+set ::helpMessage(E,Sub)   "Open the submenu"
 
 # Count every status bar repaint the hover handler might ask for.
 set ::statusBarCalls 0
@@ -197,6 +202,58 @@ check "and stays on screen" [expr {$x4 >= 0 && $x4 + $reqw <= $sw}] \
 .tmenu unpost
 update
 
+puts "\na posted submenu puts the box above it, not beside the parent"
+
+.tmenu post 200 150
+update
+set pX [winfo rootx .tmenu]
+set pY [winfo rooty .tmenu]
+set pW [winfo width .tmenu]
+set pH [winfo height .tmenu]
+.tmenu.sub post [expr {$pX + $pW}] 150
+update
+checkEq "the submenu is posted and mapped" [expr {[winfo ismapped .tmenu.sub]}] 1
+
+# Hover the cascade entry (index 4, label Sub) while the submenu is posted.
+.tmenu activate 4
+event generate .tmenu <<MenuSelect>>
+checkEq "the cascade entry's help shows" [popupState] "normal"
+checkEq "with the cascade entry's own help text" \
+    [.__menuHelp__.f.label cget -text] "Open the submenu"
+lassign [popupXY] xs ys
+set subX [winfo rootx .tmenu.sub]
+set subY [winfo rooty .tmenu.sub]
+set subW [winfo width .tmenu.sub]
+set subH [winfo height .tmenu.sub]
+set pw [winfo reqwidth .__menuHelp__]
+set ph [winfo reqheight .__menuHelp__]
+checkEq "the box's left edge lines up with the submenu" $xs $subX
+checkEq "the box sits one gap above the submenu's top" \
+    [expr {$ys + $ph}] [expr {$subY - $::menuHelp::gap}]
+check "the box does not overlap the submenu" \
+    [expr {![overlaps $xs $ys $pw $ph $subX $subY $subW $subH]}] \
+    "box=$xs,$ys ${pw}x$ph sub=$subX,$subY ${subW}x$subH"
+check "the box does not overlap the parent menu" \
+    [expr {![overlaps $xs $ys $pw $ph $pX $pY $pW $pH]}] \
+    "box=$xs,$ys ${pw}x$ph parent=$pX,$pY ${pW}x$pH"
+
+# An ordinary entry in the parent still puts the box beside the parent.
+.tmenu activate 0
+event generate .tmenu <<MenuSelect>>
+lassign [popupXY] xo yo
+checkEq "an ordinary entry stays beside the parent menu" $xo \
+    [expr {[winfo rootx .tmenu] + [winfo width .tmenu] + $::menuHelp::gap}]
+
+# An entry inside the posted submenu still puts the box beside the submenu.
+.tmenu.sub activate 0
+event generate .tmenu.sub <<MenuSelect>>
+lassign [popupXY] xsub ysub
+checkEq "an entry inside the submenu stays beside the submenu" $xsub \
+    [expr {[winfo rootx .tmenu.sub] + [winfo width .tmenu.sub] + $::menuHelp::gap}]
+.tmenu.sub unpost
+.tmenu unpost
+update
+
 puts "\nwin32 placement: beside the native menu rect, flip on the screen edge"
 
 # Fake native menu rects: the Windows arithmetic pinned on any platform.
@@ -252,6 +309,59 @@ checkEq "the fallback flips left near the right edge" $px11 \
     [expr {1900 - 120 - 8}]
 checkEq "the fallback flips up near the bottom edge" $py11 \
     [expr {1050 - 80 - 8}]
+
+puts "\nwin32 submenu placement: above the submenu rect, never over a menu"
+
+# A parent menu at {200 150 400 500} and its posted submenu at
+# {400 150 560 400}; the pointer is on the cascade row at (300, 250).
+# EnumWindows lists the topmost popup first: the submenu before its parent.
+lassign [::menuHelp::chooseRects \
+    {{400 150 560 400} {200 150 400 500}} 300 250] parentR subR
+checkEq "the pointer picks the parent menu rect" $parentR "200 150 400 500"
+checkEq "and the other rect to its right is the submenu" $subR "400 150 560 400"
+
+# With the submenu up, the box goes above it, left-aligned.
+lassign [::menuHelp::placeAboveSubmenu $subR 120 80 1920 1080] ax ay
+checkEq "above the submenu: left-aligned with it" $ax 400
+checkEq "above the submenu: one gap clear of its top" \
+    [expr {$ay + 80}] [expr {150 - $gap}]
+check "the box is above the submenu and clears it" \
+    [expr {$ay + 80 <= 150}]
+check "the box overlaps the submenu's rect not at all" \
+    [expr {![overlaps $ax $ay 120 80 400 150 160 250]}]
+check "the box overlaps the parent menu's rect not at all" \
+    [expr {![overlaps $ax $ay 120 80 200 150 200 350]}]
+
+# No room above the screen: the box flips below the submenu.
+lassign [::menuHelp::placeAboveSubmenu {400 40 560 320} 120 80 1920 1080] bx by
+checkEq "with no room above, the box flips below the submenu" $by \
+    [expr {320 + $gap}]
+
+# Near the right screen edge the box is clamped into the screen.
+lassign [::menuHelp::placeAboveSubmenu {1850 200 1920 500} 120 80 1920 1080] cx cy
+checkEq "near the right edge the box is clamped on screen" $cx \
+    [expr {1920 - 120}]
+
+# A below-the-submenu flip that would leave the bottom edge is clamped too.
+lassign [::menuHelp::placeAboveSubmenu {400 40 560 1070} 120 80 1920 1080] dx dy
+checkEq "a flip below that would leave the bottom is clamped" \
+    [expr {$dy + 80}] 1080
+
+# No submenu rect up: the parent is chosen and the beside-parent placement
+# stays exactly as it was.
+lassign [::menuHelp::chooseRects {{200 150 400 500}} 300 250] onlyP onlyS
+checkEq "with no submenu rect the parent is chosen" $onlyP "200 150 400 500"
+checkEq "and no submenu rect is reported" $onlyS ""
+lassign [::menuHelp::placeXY $onlyP 300 250 120 80 1920 1080] ex ey
+checkEq "so the box keeps the beside-parent placement" $ex \
+    [expr {400 + $gap}]
+
+# A pointer on the submenu picks the submenu as parent, with no submenu of
+# its own to the right.
+lassign [::menuHelp::chooseRects \
+    {{400 150 560 400} {200 150 400 500}} 450 250] sp ss
+checkEq "a pointer on the submenu picks the submenu rect" $sp "400 150 560 400"
+checkEq "and finds no submenu to the right of it" $ss ""
 
 puts "\nno menuHelpMessage writer, and the info bar keeps the comment"
 

@@ -18,11 +18,15 @@
 #
 # On X11 the menu is Tk-drawn and reports its position, width and the row's
 # offset (yposition), so the box can sit beside the menu aligned with the
-# hovered row and flip to the left when it would leave the screen. On Windows
-# the menu is a native Win32 popup window, which Tk cannot describe; the C++
-# command sc_menuPopupRect returns that window's screen rectangle, so the box
-# sits beside the menu there too. Without it (command absent, no popup window)
-# the box falls back to an offset near the pointer.
+# hovered row and flip to the left when it would leave the screen. When the
+# hovered entry opens a submenu and that submenu is posted, the box goes ABOVE
+# the submenu instead (below it when there is no room above), because beside
+# the parent menu is exactly where the submenu opens. On Windows the menu is a
+# native Win32 popup window, which Tk cannot describe; the C++ command
+# sc_menuPopupRects returns every visible popup window's screen rectangle
+# (topmost first, so the submenu comes before its parent), and the box is
+# placed the same way from those rects. Without them (command absent, no popup
+# window) the box falls back to an offset near the pointer.
 ################################################################################
 
 namespace eval ::menuHelp {
@@ -148,8 +152,61 @@ proc ::menuHelp::placeXY {rect px py reqw reqh screenw screenh} {
     return [list $x $y]
 }
 
+# Placement for an open submenu: ABOVE the submenu whose rect is subRect
+# ("left top right bottom"), left-aligned with it and one gap clear of its top;
+# when there is no room above the screen the box flips to just below the
+# submenu. Clamped to the screen. Pure arithmetic, so the harness pins it.
+proc ::menuHelp::placeAboveSubmenu {subRect reqw reqh screenw screenh} {
+    variable gap
+    lassign $subRect left top right bottom
+    set x $left
+    if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
+    if {$x < 0} { set x 0 }
+    set y [expr {$top - $reqh - $gap}]
+    if {$y < 0} {
+        set y [expr {$bottom + $gap}]
+    }
+    if {$y + $reqh > $screenh} { set y [expr {$screenh - $reqh}] }
+    if {$y < 0} { set y 0 }
+    return [list $x $y]
+}
+
+# From the list of visible native menu popup rects (topmost first) and the
+# pointer, picks the parent popup rect (the one holding the pointer, else the
+# first) and the submenu rect when one is up: the first OTHER rect sitting to
+# the right of the parent whose vertical span holds the pointer row. Returns
+# {parentRect submenuRect}; an empty submenuRect means no submenu is up. Pure
+# arithmetic, so the harness pins it.
+proc ::menuHelp::chooseRects {rects px py} {
+    set parent ""
+    foreach r $rects {
+        lassign $r left top right bottom
+        if {$px >= $left && $px <= $right && $py >= $top && $py <= $bottom} {
+            set parent $r
+            break
+        }
+    }
+    if {$parent eq "" && [llength $rects] > 0} {
+        set parent [lindex $rects 0]
+    }
+    set sub ""
+    if {$parent ne ""} {
+        lassign $parent pleft ptop pright pbottom
+        foreach r $rects {
+            if {$r eq $parent} { continue }
+            lassign $r left top right bottom
+            if {$left >= $pright - 4 && $top <= $py && $py <= $bottom} {
+                set sub $r
+                break
+            }
+        }
+    }
+    return [list $parent $sub]
+}
+
 # Handles <<MenuSelect>> on a menu: shows the highlighted entry's help beside
-# the menu, or hides the popup when there is no help or no active entry.
+# the menu (above an open submenu), or hides the popup when there is no help or
+# no active entry.
 proc ::menuHelp::select {w} {
     variable win
     variable gap
@@ -196,10 +253,22 @@ proc ::menuHelp::select {w} {
 
     if {[tk windowingsystem] eq "win32"} {
         lassign [winfo pointerxy .] px py
+        set rects ""
+        catch { set rects [sc_menuPopupRects] }
         set rect ""
-        catch { set rect [sc_menuPopupRect] }
-        lassign [::menuHelp::placeXY $rect $px $py $reqw $reqh \
-                     $screenw $screenh] x y
+        set sub ""
+        if {[llength $rects] > 0} {
+            lassign [::menuHelp::chooseRects $rects $px $py] rect sub
+        } else {
+            catch { set rect [sc_menuPopupRect] }
+        }
+        if {$sub ne ""} {
+            lassign [::menuHelp::placeAboveSubmenu $sub $reqw $reqh \
+                         $screenw $screenh] x y
+        } else {
+            lassign [::menuHelp::placeXY $rect $px $py $reqw $reqh \
+                         $screenw $screenh] x y
+        }
     } else {
         set mx [winfo rootx $m]
         set my [winfo rooty $m]
@@ -208,6 +277,20 @@ proc ::menuHelp::select {w} {
             set x [expr {$mx - $reqw - $gap}]
         }
         set y [expr {$my + [$m yposition $idx]}]
+        set type ""
+        catch { set type [$m type $idx] }
+        if {$type eq "cascade"} {
+            set sub ""
+            catch { set sub [$m entrycget $idx -menu] }
+            if {$sub ne "" && [winfo exists $sub] && [winfo ismapped $sub]} {
+                set subRect [list \
+                    [winfo rootx $sub] [winfo rooty $sub] \
+                    [expr {[winfo rootx $sub] + [winfo width $sub]}] \
+                    [expr {[winfo rooty $sub] + [winfo height $sub]}]]
+                lassign [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh \
+                             $screenw $screenh] x y
+            }
+        }
     }
     if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
     if {$x < 0} { set x 0 }

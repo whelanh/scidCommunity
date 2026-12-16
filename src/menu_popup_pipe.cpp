@@ -20,6 +20,7 @@
 
 // Only Windows draws menus as native popup windows; everywhere else the menu
 // is Tk-drawn and reports its own geometry through winfo and yposition.
+std::string menuPopupRects() { return std::string(); }
 std::string menuPopupRect() { return std::string(); }
 
 #endif  // !_WIN32

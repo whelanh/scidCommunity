@@ -11500,6 +11500,19 @@ int sc_menuPopupRect(ClientData, Tcl_Interp *ti, int, const char **) {
   return TCL_OK;
 }
 
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_menuPopupRects:
+//    Tcl list of every visible native menu popup window's screen rectangle,
+//    each as "{left top right bottom}", in EnumWindows order (topmost first),
+//    or "" when no popup menu is open (or on platforms where Tk draws its own
+//    menus). An open submenu is a second popup window and comes first, so
+//    tcl/menu_help.tcl can place the help box above it.
+int sc_menuPopupRects(ClientData, Tcl_Interp *ti, int, const char **) {
+  const std::string rects = menuPopupRects();
+  Tcl_SetObjResult(ti, Tcl_NewStringObj(rects.c_str(), -1));
+  return TCL_OK;
+}
+
 //////////////////////////////////////////////////////////////////////
 /// END of tkscid.cpp
 //////////////////////////////////////////////////////////////////////

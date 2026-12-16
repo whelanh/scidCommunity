@@ -3,7 +3,8 @@
 *
 * Scid is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
-* the Free Software Foundation.
+* the Free Software Foundation; either version 3 of the License, or
+* (at your option) any later version.
 *
 * Scid is distributed in the hope that it will be useful,
 * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -28,19 +29,16 @@
 #undef ERROR
 
 #include <cwchar>
+#include <vector>
 
 namespace {
 
-struct PopupSearch {
-  POINT pointer = {0, 0};
-  bool hasPointerInside = false;
-  bool hasFallback = false;
-  RECT pointerRect = {0, 0, 0, 0};
-  RECT fallbackRect = {0, 0, 0, 0};
+struct PopupList {
+  std::vector<RECT> rects;
 };
 
-BOOL CALLBACK findMenuPopup(HWND hwnd, LPARAM param) {
-  PopupSearch *search = reinterpret_cast<PopupSearch *>(param);
+BOOL CALLBACK collectMenuPopups(HWND hwnd, LPARAM param) {
+  PopupList *list = reinterpret_cast<PopupList *>(param);
   if (!IsWindowVisible(hwnd)) {
     return TRUE;
   }
@@ -53,41 +51,58 @@ BOOL CALLBACK findMenuPopup(HWND hwnd, LPARAM param) {
   if (!GetWindowRect(hwnd, &rect)) {
     return TRUE;
   }
-  if (!search->hasFallback) {
-    search->fallbackRect = rect;
-    search->hasFallback = true;
-  }
-  if (search->pointer.x >= rect.left && search->pointer.x <= rect.right &&
-      search->pointer.y >= rect.top && search->pointer.y <= rect.bottom) {
-    search->pointerRect = rect;
-    search->hasPointerInside = true;
-    return FALSE;  // the first popup holding the pointer in Z order is the top
-  }
+  list->rects.push_back(rect);
   return TRUE;
+}
+
+// Every visible menu popup window in EnumWindows order: topmost first, so an
+// open submenu comes before the menu it came from.
+std::vector<RECT> visibleMenuPopups() {
+  PopupList list;
+  EnumWindows(collectMenuPopups, reinterpret_cast<LPARAM>(&list));
+  return list.rects;
+}
+
+std::string rectString(const RECT &rect) {
+  return std::to_string(rect.left) + " " + std::to_string(rect.top) + " " +
+         std::to_string(rect.right) + " " + std::to_string(rect.bottom);
 }
 
 }  // namespace
 
-std::string menuPopupRect() {
-  PopupSearch search;
-  if (!GetCursorPos(&search.pointer)) {
-    search.pointer.x = 0;
-    search.pointer.y = 0;
+std::string menuPopupRects() {
+  const std::vector<RECT> rects = visibleMenuPopups();
+  std::string out;
+  for (const RECT &rect : rects) {
+    if (!out.empty()) {
+      out += " ";
+    }
+    out += "{" + rectString(rect) + "}";
   }
-  // EnumWindows walks top-level windows from topmost to bottommost, so the
-  // first popup holding the pointer is the one on top: an open submenu wins
-  // over the menu it came from.
-  EnumWindows(findMenuPopup, reinterpret_cast<LPARAM>(&search));
-  RECT rect;
-  if (search.hasPointerInside) {
-    rect = search.pointerRect;
-  } else if (search.hasFallback) {
-    rect = search.fallbackRect;
-  } else {
+  return out;
+}
+
+std::string menuPopupRect() {
+  POINT pointer = {0, 0};
+  if (!GetCursorPos(&pointer)) {
+    pointer.x = 0;
+    pointer.y = 0;
+  }
+  const std::vector<RECT> rects = visibleMenuPopups();
+  if (rects.empty()) {
     return std::string();
   }
-  return std::to_string(rect.left) + " " + std::to_string(rect.top) + " " +
-         std::to_string(rect.right) + " " + std::to_string(rect.bottom);
+  // The first popup holding the pointer in EnumWindows order is the one on
+  // top; when none holds it, the topmost visible one is used.
+  const RECT *chosen = &rects.front();
+  for (const RECT &rect : rects) {
+    if (pointer.x >= rect.left && pointer.x <= rect.right &&
+        pointer.y >= rect.top && pointer.y <= rect.bottom) {
+      chosen = &rect;
+      break;
+    }
+  }
+  return rectString(*chosen);
 }
 
 #endif  // _WIN32
