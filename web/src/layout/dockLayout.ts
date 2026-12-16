@@ -273,7 +273,9 @@ export function createDefaultLayout(): DockNode {
     window.matchMedia &&
     window.matchMedia("(pointer: coarse)").matches
   ) {
-    // Touch tablets in landscape benefit from the spacious 2-column Board + Tabs layout.
+    // Coarse-pointer touch devices default to the 2-column Board + Tabs dock layout
+    // whenever docked/workbench mode is shown (compact viewports stay in single-pane
+    // mode under Auto, and rotating a tablet to landscape reveals this layout cleanly).
     const tabletPreset = LAYOUT_PRESETS.find((p) => p.id === "board-tabs");
     if (tabletPreset) return tabletPreset.create();
   }

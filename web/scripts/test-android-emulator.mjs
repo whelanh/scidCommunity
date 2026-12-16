@@ -211,26 +211,36 @@ async function startWebServer(port, dbDir) {
     args.push("--eco-file", ecoFile);
   }
 
-  const child = spawn(bin, args, { stdio: ["ignore", "pipe", "pipe"] });
+  let child = null;
+  try {
+    child = spawn(bin, args, { stdio: "ignore" });
 
-  const healthUrl = `http://127.0.0.1:${port}/api/v1/health`;
-  const deadline = Date.now() + 20_000;
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null) {
-      throw new Error(`scid-web exited prematurely with code ${child.exitCode}`);
-    }
-    try {
-      const res = await fetch(healthUrl);
-      if (res.ok) {
-        return { child, tempDbDir };
+    const healthUrl = `http://127.0.0.1:${port}/api/v1/health`;
+    const deadline = Date.now() + 20_000;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) {
+        throw new Error(`scid-web exited prematurely with code ${child.exitCode}`);
       }
-    } catch {
-      // wait for listen
+      try {
+        const res = await fetch(healthUrl);
+        if (res.ok) {
+          return { child, tempDbDir };
+        }
+      } catch {
+        // wait for listen
+      }
+      await sleep(200);
     }
-    await sleep(200);
+    throw new Error(`Timed out waiting for scid-web on ${healthUrl}`);
+  } catch (err) {
+    if (child && child.exitCode === null) {
+      child.kill("SIGTERM");
+    }
+    if (tempDbDir) {
+      fs.rmSync(tempDbDir, { recursive: true, force: true });
+    }
+    throw err;
   }
-  child.kill("SIGTERM");
-  throw new Error(`Timed out waiting for scid-web on ${healthUrl}`);
 }
 
 class CdpClient {
@@ -350,6 +360,40 @@ function captureScreenshot(adbBin, serial, dir, name) {
   fs.writeFileSync(path.join(dir, `${name}.png`), png);
 }
 
+function snapshotDisplay(adbBin, serial) {
+  const sizeOut = adb(adbBin, ["-s", serial, "shell", "wm", "size"]);
+  const sizeMatch = sizeOut.match(/Override size:\s*(\S+)/);
+  const densityOut = adb(adbBin, ["-s", serial, "shell", "wm", "density"]);
+  const densityMatch = densityOut.match(/Override density:\s*(\d+)/);
+  const readSetting = (key) => {
+    const val = adb(adbBin, ["-s", serial, "shell", "settings", "get", "system", key]);
+    return !val || val === "null" ? null : val;
+  };
+  return {
+    size: sizeMatch ? sizeMatch[1] : null,
+    density: densityMatch ? densityMatch[1] : null,
+    accelRotation: readSetting("accelerometer_rotation"),
+    userRotation: readSetting("user_rotation"),
+  };
+}
+
+function restoreDisplay(adbBin, serial, snap) {
+  if (snap.size) adb(adbBin, ["-s", serial, "shell", "wm", "size", snap.size]);
+  else adb(adbBin, ["-s", serial, "shell", "wm", "size", "reset"]);
+  if (snap.density) adb(adbBin, ["-s", serial, "shell", "wm", "density", String(snap.density)]);
+  else adb(adbBin, ["-s", serial, "shell", "wm", "density", "reset"]);
+  if (snap.userRotation !== null) {
+    adb(adbBin, ["-s", serial, "shell", "settings", "put", "system", "user_rotation", snap.userRotation]);
+  } else {
+    adb(adbBin, ["-s", serial, "shell", "settings", "delete", "system", "user_rotation"]);
+  }
+  if (snap.accelRotation !== null) {
+    adb(adbBin, ["-s", serial, "shell", "settings", "put", "system", "accelerometer_rotation", snap.accelRotation]);
+  } else {
+    adb(adbBin, ["-s", serial, "shell", "settings", "delete", "system", "accelerometer_rotation"]);
+  }
+}
+
 function setDisplay(adbBin, serial, { size, density, rotation }) {
   if (size) adb(adbBin, ["-s", serial, "shell", "wm", "size", size]);
   else adb(adbBin, ["-s", serial, "shell", "wm", "size", "reset"]);
@@ -363,6 +407,7 @@ async function runTests(opts) {
   const adbBin = findAdb();
   let server = null;
   let emu = null;
+  let originalDisplay = null;
   let cdp = null;
   const failures = [];
 
@@ -400,6 +445,7 @@ async function runTests(opts) {
       adb(adbBin, ["-s", serial, "reverse", `tcp:${opts.port}`, `tcp:${opts.port}`]);
     }
 
+    originalDisplay = snapshotDisplay(adbBin, serial);
     setDisplay(adbBin, serial, { size: null, density: null, rotation: 0 });
     await sleep(800);
 
@@ -409,12 +455,14 @@ async function runTests(opts) {
       () => cdp.eval(`document.readyState === "complete" && Boolean(document.querySelector(".topbar"))`),
       "scid-web bootstrap",
     );
-    await cdp.eval(`localStorage.clear(); sessionStorage.clear();`);
-    await cdp.send("Page.reload", { ignoreCache: true });
-    await waitForCondition(
-      () => cdp.eval(`Boolean(document.querySelector(".topbar"))`),
-      "scid-web TopBar after reload",
-    );
+    if (!opts.url) {
+      await cdp.eval(`localStorage.clear(); sessionStorage.clear();`);
+      await cdp.send("Page.reload", { ignoreCache: true });
+      await waitForCondition(
+        () => cdp.eval(`Boolean(document.querySelector(".topbar"))`),
+        "scid-web TopBar after reload",
+      );
+    }
     await sleep(400);
 
     console.log(`[android-test] Running scid-web Android Chrome assertions (${targetUrl})`);
@@ -592,10 +640,12 @@ async function runTests(opts) {
   } finally {
     cdp?.close();
     if (emu) {
-      try {
-        setDisplay(adbBin, emu.serial, { size: null, density: null, rotation: 0 });
-      } catch {
-        // ignore
+      if (originalDisplay) {
+        try {
+          restoreDisplay(adbBin, emu.serial, originalDisplay);
+        } catch {
+          // ignore
+        }
       }
       try {
         adb(adbBin, ["-s", emu.serial, "forward", "--remove", `tcp:${opts.cdpPort}`]);
