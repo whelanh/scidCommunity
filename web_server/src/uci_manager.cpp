@@ -442,8 +442,11 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 		}
 		s = getOrCreateSession(sessionId);
 		lifecycleLock = std::unique_lock<std::mutex>(s->lifecycleMu);
-		std::lock_guard<std::mutex> lk(s->mu);
-		if (!s->evicted) break;
+		{
+			std::lock_guard<std::mutex> lk(s->mu);
+			if (!s->evicted) break;
+		}
+		lifecycleLock = {};
 	}
 
 	bool needSpawn = false;
@@ -501,21 +504,37 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 		}
 	}
 
+	bool alreadyDead = false;
 	{
 		const auto now = Session::Clock::now();
 		std::lock_guard<std::mutex> lk(s->mu);
-		s->currentFen = fen;
-		s->searching = true;
-		s->searchStartedAt = now;
 		s->lastActivity = now;
 		if (s->activeStreams == 0) {
 			// Give a fresh /stream connection the full grace window when
 			// /analyze arrives slightly ahead of EventSource.
 			s->disconnectedAt = now;
 		}
+		if (s->readerExited.load(std::memory_order_acquire)) {
+			alreadyDead = true;
+			s->searching = false;
+			s->currentFen.clear();
+		} else {
+			s->currentFen = fen;
+			s->searching = true;
+			s->searchStartedAt = now;
+		}
+	}
+	if (alreadyDead) {
+		lifecycleLock.unlock();
+		if (reaperCtrl_) reaperCtrl_->notify();
+		return true;
 	}
 	s->sendLine("position fen " + fen);
 	s->sendLine("go infinite");
+	if (s->readerExited.load(std::memory_order_acquire)) {
+		lifecycleLock.unlock();
+		if (reaperCtrl_) reaperCtrl_->notify();
+	}
 	return true;
 }
 
@@ -622,20 +641,24 @@ bool UciManager::isSearching(const std::string& sessionId) const {
 void UciManager::reaperLoop() {
 	const auto interval = std::max(lifecycle_.reaperInterval,
 	                               std::chrono::milliseconds(10));
+	auto nextWait = interval;
 	for (;;) {
 		{
 			std::unique_lock<std::mutex> lk(reaperCtrl_->mu);
-			reaperCtrl_->cv.wait_for(lk, interval, [&]() {
+			reaperCtrl_->cv.wait_for(lk, nextWait, [&]() {
 				return reaperCtrl_->stop || reaperCtrl_->wake;
 			});
 			if (reaperCtrl_->stop) return;
 			reaperCtrl_->wake = false;
 		}
-		reapOnce();
+		const bool skippedLocked = reapOnce();
+		nextWait = skippedLocked
+		               ? std::min(interval, std::chrono::milliseconds(20))
+		               : interval;
 	}
 }
 
-void UciManager::reapOnce() {
+bool UciManager::reapOnce() {
 	std::vector<std::pair<std::string, std::shared_ptr<Session>>> snapshot;
 	{
 		std::lock_guard<std::mutex> lock(sessionsMu_);
@@ -645,10 +668,14 @@ void UciManager::reapOnce() {
 		}
 	}
 
+	bool skippedLocked = false;
 	for (auto& [key, s] : snapshot) {
 		std::unique_lock<std::mutex> lifecycleLock(s->lifecycleMu,
 		                                           std::try_to_lock);
-		if (!lifecycleLock.owns_lock()) continue;
+		if (!lifecycleLock.owns_lock()) {
+			skippedLocked = true;
+			continue;
+		}
 
 		const auto now = Session::Clock::now();
 		bool stopForOrphan = false;
@@ -723,6 +750,7 @@ void UciManager::reapOnce() {
 			}
 		}
 	}
+	return skippedLocked;
 }
 
 } // namespace scidweb

@@ -143,7 +143,7 @@ private:
 	bool waitSessionEvent(const std::shared_ptr<Session>& s, SseEvent& out,
 	                      int timeoutMs);
 	void reaperLoop();
-	void reapOnce();
+	bool reapOnce();
 
 	std::vector<EngineSpec> engines_;
 	UciLifecycleOptions lifecycle_;
