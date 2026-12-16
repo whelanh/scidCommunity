@@ -780,11 +780,10 @@ proc ::board::addNamesBar {w {varname}} {
   grid columnconfigure $w.playerB 3 -weight 1
   grid $w.playerB -row 3 -column 3 -columnspan 8 -sticky news -pady 4
 
-  set matBg "white"
-  catch { set matBg $::squareColor_lite }
-  ttk_canvas $w.playerW.materialDiff -height 20 -width 0 -background $matBg
+  lassign [::board::materialBackgrounds] matBlackBg matWhiteBg
+  ttk_canvas $w.playerW.materialDiff -height 20 -width 0 -background $matBlackBg
   grid $w.playerW.materialDiff -row 0 -column 3 -sticky e
-  ttk_canvas $w.playerB.materialDiff -height 20 -width 0 -background $matBg
+  ttk_canvas $w.playerB.materialDiff -height 20 -width 0 -background $matWhiteBg
   grid $w.playerB.materialDiff -row 0 -column 3 -sticky e
   grid remove $w.playerW.materialDiff $w.playerB.materialDiff
 
@@ -3217,6 +3216,26 @@ proc ::board::configureMaterialBar { w } {
       }
   }
 }
+# The backgrounds for the material canvases, taken from the active theme: the
+# playerW canvas draws the black pieces White captured, so it needs the light
+# surface, and the playerB canvas draws the white pieces Black captured, so it
+# needs the dark one.  Returns {blackPiecesBg whitePiecesBg}; the fallbacks
+# (white / black) apply when a theme does not publish a lookup.
+proc ::board::materialBackgrounds {} {
+  set fieldBg "white"
+  catch { set fieldBg [ttk::style lookup . -fieldbackground "" white] }
+  set textFg "black"
+  catch { set textFg [ttk::style lookup . -foreground "" black] }
+  set dark 0
+  if {[info exists ::darkThemes]} {
+    catch { set dark [expr {[ttk::style theme use] in $::darkThemes}] }
+  }
+  if {$dark} {
+    return [list $textFg $fieldBg]
+  }
+  return [list $fieldBg $textFg]
+}
+
 proc ::board::material {w} {
   if {![winfo exists $w.playerW.materialDiff]} { return }
   set matDiff 0
@@ -3275,11 +3294,10 @@ proc ::board::material {w} {
     }
   }
   # Each side shows the enemy pieces it captured, in the captured pieces' own
-  # colours, on a light-square background so both read on any theme.
-  set matBg "white"
-  catch { set matBg $::squareColor_lite }
-  $w.playerW.materialDiff configure -background $matBg
-  $w.playerB.materialDiff configure -background $matBg
+  # colours, on the theme surface that contrasts with them.
+  lassign [::board::materialBackgrounds] blackBg whiteBg
+  $w.playerW.materialDiff configure -background $blackBg
+  $w.playerB.materialDiff configure -background $whiteBg
   ::board::addMaterial $w.playerW.materialDiff $mat(W) b
   ::board::addMaterial $w.playerB.materialDiff $mat(B) w
   ::board::configureMaterialBar $w

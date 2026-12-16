@@ -621,10 +621,58 @@ check "White's row draws the black queen White captured" \
 check "Black's row draws the white knights Black captured" \
     [expr {[materialImages .b.playerB.materialDiff] eq "wn20 wn20"}] \
     "got [materialImages .b.playerB.materialDiff]"
-check "both material canvases use the light-square colour" \
-    [expr {[.b.playerW.materialDiff cget -background] eq "#f0d9b5" &&
-           [.b.playerB.materialDiff cget -background] eq "#f0d9b5"}] \
-    "W='[.b.playerW.materialDiff cget -background]' B='[.b.playerB.materialDiff cget -background]'"
+# The material rows take their backgrounds from the active theme: the canvas
+# drawing black pieces needs the light surface, the one drawing white pieces
+# the dark one.  Stub the theme lookups so a dark and a light theme are both
+# exercised, and keep the per-side piece image checks.
+rename ::ttk::style ::ttk::styleReal
+proc ::ttk::style {sub args} {
+    switch -- $sub {
+        lookup {
+            if {[lindex $args 1] eq "-fieldbackground"} { return $::materialTest(fieldBg) }
+            if {[lindex $args 1] eq "-foreground"} { return $::materialTest(textFg) }
+        }
+        theme {
+            if {[lindex $args 0] eq "use"} { return $::materialTest(theme) }
+        }
+    }
+    return [::ttk::styleReal $sub {*}$args]
+}
+array set ::materialTest {theme sciddark fieldBg #28292d textFg #e8e8e8}
+set ::darkThemes {sciddark sciddarkblue}
+::board::update .b $mboard 0
+check "dark theme: black pieces row takes the light surface" \
+    [expr {[.b.playerW.materialDiff cget -background] eq "#e8e8e8"}] \
+    "got '[.b.playerW.materialDiff cget -background]'"
+check "dark theme: white pieces row takes the dark surface" \
+    [expr {[.b.playerB.materialDiff cget -background] eq "#28292d"}] \
+    "got '[.b.playerB.materialDiff cget -background]'"
+
+# The canvases addNamesBar builds take the same pair, before material() runs.
+frame .matbar
+::board::addNamesBar .matbar gamePlayers
+check "a new row's canvases are created on the theme pair" \
+    [expr {[.matbar.playerW.materialDiff cget -background] eq "#e8e8e8" &&
+           [.matbar.playerB.materialDiff cget -background] eq "#28292d"}] \
+    "W='[.matbar.playerW.materialDiff cget -background]' B='[.matbar.playerB.materialDiff cget -background]'"
+destroy .matbar
+
+set ::materialTest(theme) scidlight
+set ::materialTest(fieldBg) #fcfcfc
+set ::materialTest(textFg) #181818
+::board::update .b $mboard 0
+check "light theme: black pieces row takes the light surface" \
+    [expr {[.b.playerW.materialDiff cget -background] eq "#fcfcfc"}] \
+    "got '[.b.playerW.materialDiff cget -background]'"
+check "light theme: white pieces row takes the dark surface" \
+    [expr {[.b.playerB.materialDiff cget -background] eq "#181818"}] \
+    "got '[.b.playerB.materialDiff cget -background]'"
+check "neither row uses the board's light-square colour" \
+    [expr {[.b.playerW.materialDiff cget -background] ne "#f0d9b5" &&
+           [.b.playerB.materialDiff cget -background] ne "#f0d9b5"}]
+rename ::ttk::style {}
+rename ::ttk::styleReal ::ttk::style
+::board::update .b $mboard 0
 check "the material row is shown while it is on" \
     [expr {[grid info .b.playerW.materialDiff] ne "" &&
            [grid info .b.playerB.materialDiff] ne ""}]
