@@ -408,6 +408,7 @@ export function App() {
     });
 
     return () => {
+      engineRunningRef.current = false;
       startReqSeqRef.current += 1;
       es.close();
       api.stopEngine(sid).catch(() => {});
@@ -439,6 +440,11 @@ export function App() {
         multipv,
       })
       .then((res) => {
+        if (!engineRunningRef.current) {
+          // Stop raced ahead of this start request; stop the newly started search.
+          api.stopEngine(sessionIdRef.current).catch(() => {});
+          return;
+        }
         if (
           reqSeq === startReqSeqRef.current &&
           typeof res.searchGen === "number"
