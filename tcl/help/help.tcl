@@ -4849,7 +4849,7 @@ set helpText(Options) {<h1>Options and preferences</h1>
   <h3><name AnalysisSettings>Analysis settings</name></h3>
   <p>
   The <b>Analysis</b> page of the preferences dialog
-  (<menu>Options: Configure Scid</menu>) holds the <b>Evaluation Bar Range</b>:
+  (<menu>Options: Preferences</menu>) holds the <b>Evaluation Bar Range</b>:
   the number of pawns the evaluation bar shows from its centre to each end,
   from 4 to 20. The default is 4. Ticks and the red centre line follow the
   range, and a score beyond it is drawn at the end of the bar.
