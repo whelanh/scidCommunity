@@ -535,6 +535,8 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 	if (s->readerExited.load(std::memory_order_acquire)) {
 		lifecycleLock.unlock();
 		if (reaperCtrl_) reaperCtrl_->notify();
+		errorOut = "Engine process exited";
+		return false;
 	}
 	return true;
 }
