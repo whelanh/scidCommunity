@@ -2502,9 +2502,8 @@ translate R Ambiguous {Неясный}
 #Preferences Dialog
 translate R OptionsToolbar "Инструментальная панель"
 translate R OptionsBoard "Шахматная доска"
-# ====== TODO To be translated ======
-translate R OptionsAnalysis {Analysis}
-translate R OptionsEvalBarRange {Evaluation Bar Range}
+translate R OptionsAnalysis {Анализ}
+translate R OptionsEvalBarRange {Диапазон оценочной шкалы}
 translate R OptionsBoardSize "Размер доски"
 translate R OptionsBoardPieces "Стиль фигур"
 translate R OptionsInternationalization "Локализация"

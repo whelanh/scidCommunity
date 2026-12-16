@@ -2479,9 +2479,8 @@ translate V Ambiguous {דוּ מַשְׁמָעִי}
 #Preferences Dialog
 translate V OptionsToolbar "סרגל כלים"
 translate V OptionsBoard "לוח שחמט"
-# ====== TODO To be translated ======
-translate V OptionsAnalysis {Analysis}
-translate V OptionsEvalBarRange {Evaluation Bar Range}
+translate V OptionsAnalysis {אָנָלִיזָה}
+translate V OptionsEvalBarRange {טווח סרגל הערכה}
 translate V OptionsBoardSize "גודל לוח"
 translate V OptionsBoardPieces "סגנון חתיכה"
 translate V OptionsInternationalization "בִּנאוּם"

@@ -2506,9 +2506,8 @@ translate W Ambiguous {Tvetydig}
 #Preferences Dialog
 translate W OptionsToolbar "Verktygsfält"
 translate W OptionsBoard "Brädet"
-# ====== TODO To be translated ======
-translate W OptionsAnalysis {Analysis}
-translate W OptionsEvalBarRange {Evaluation Bar Range}
+translate W OptionsAnalysis {Analys}
+translate W OptionsEvalBarRange {Utvärdering Bar Range}
 translate W OptionsBoardSize "Brädstorlek"
 translate W OptionsBoardPieces "Pjäsutseende"
 translate W OptionsInternationalization "Internationalisering"

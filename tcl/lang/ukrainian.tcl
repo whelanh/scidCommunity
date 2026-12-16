@@ -2479,9 +2479,8 @@ translate Q Ambiguous {Неоднозначний}
 #Preferences Dialog
 translate Q OptionsToolbar "Панель інструментів"
 translate Q OptionsBoard "шахівниця"
-# ====== TODO To be translated ======
-translate Q OptionsAnalysis {Analysis}
-translate Q OptionsEvalBarRange {Evaluation Bar Range}
+translate Q OptionsAnalysis {Аналіз}
+translate Q OptionsEvalBarRange {Діапазон шкали оцінки}
 translate Q OptionsBoardSize "Розмір дошки"
 translate Q OptionsBoardPieces "Стиль твору"
 translate Q OptionsInternationalization "Інтернаціоналізація"

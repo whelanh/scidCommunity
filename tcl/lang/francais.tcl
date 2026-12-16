@@ -2480,9 +2480,8 @@ translate F Ambiguous {Ambigus}
 #Preferences Dialog
 translate F OptionsToolbar "Barre d'outils de la fenêtre principale"
 translate F OptionsBoard "Échiquier"
-# ====== TODO To be translated ======
-translate F OptionsAnalysis {Analysis}
-translate F OptionsEvalBarRange {Evaluation Bar Range}
+translate F OptionsAnalysis {Analyse}
+translate F OptionsEvalBarRange {Plage de barres d'évaluation}
 translate F OptionsBoardSize "Taille d'échiquier"
 translate F OptionsBoardPieces "Style des pièces"
 translate F OptionsInternationalization "Internationalisation"

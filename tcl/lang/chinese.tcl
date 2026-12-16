@@ -2456,9 +2456,8 @@ translate M Ambiguous {模糊的}
 #Preferences Dialog
 translate M OptionsToolbar "工具栏"
 translate M OptionsBoard "棋盘"
-# ====== TODO To be translated ======
-translate M OptionsAnalysis {Analysis}
-translate M OptionsEvalBarRange {Evaluation Bar Range}
+translate M OptionsAnalysis {分析}
+translate M OptionsEvalBarRange {评估栏范围}
 translate M OptionsBoardSize "板尺寸"
 translate M OptionsBoardPieces "作品风格"
 translate M OptionsInternationalization "国际化"

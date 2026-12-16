@@ -2519,9 +2519,8 @@ translate L Ambiguous {Ambiguu}
 #Preferences Dialog
 translate L OptionsToolbar "Bara de instrumente"
 translate L OptionsBoard "Tablă de şah"
-# ====== TODO To be translated ======
-translate L OptionsAnalysis {Analysis}
-translate L OptionsEvalBarRange {Evaluation Bar Range}
+translate L OptionsAnalysis {Analiză}
+translate L OptionsEvalBarRange {Gama bară de evaluare}
 translate L OptionsBoardSize "Dimensiunea plăcii"
 translate L OptionsBoardPieces "Stil Piesa"
 translate L OptionsInternationalization "Internaționalizarea"

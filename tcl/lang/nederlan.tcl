@@ -2525,9 +2525,8 @@ translate N Ambiguous {Ambigu}
 #Preferences Dialog
 translate N OptionsToolbar "Gereedschappenbalk"
 translate N OptionsBoard "Bord"
-# ====== TODO To be translated ======
-translate N OptionsAnalysis {Analysis}
-translate N OptionsEvalBarRange {Evaluation Bar Range}
+translate N OptionsAnalysis {Analyse}
+translate N OptionsEvalBarRange {Evaluatiebalkbereik}
 translate N OptionsBoardSize "Grootte van bord"
 translate N OptionsBoardPieces "Bord Stukken Stijl"
 translate N OptionsInternationalization "Internationalisering"

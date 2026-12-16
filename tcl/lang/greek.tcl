@@ -2527,9 +2527,8 @@ translate G Ambiguous {Ασαφής}
 #Preferences Dialog
 translate G OptionsToolbar "Γραμμή εργαλειών"
 translate G OptionsBoard "Σκακιέρα"
-# ====== TODO To be translated ======
-translate G OptionsAnalysis {Analysis}
-translate G OptionsEvalBarRange {Evaluation Bar Range}
+translate G OptionsAnalysis {Ανάλυση}
+translate G OptionsEvalBarRange {Εύρος ράβδων αξιολόγησης}
 translate G OptionsBoardSize "Μέγεθος"
 translate G OptionsBoardPieces "Είδος κομματιών"
 translate G OptionsInternationalization "Διεθνοποίηση"

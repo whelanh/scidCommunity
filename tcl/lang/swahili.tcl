@@ -2478,9 +2478,8 @@ translate Z Ambiguous {Utata}
 #Preferences Dialog
 translate Z OptionsToolbar "Upau wa vidhibiti"
 translate Z OptionsBoard "Ubao wa Chess"
-# ====== TODO To be translated ======
-translate Z OptionsAnalysis {Analysis}
-translate Z OptionsEvalBarRange {Evaluation Bar Range}
+translate Z OptionsAnalysis {Uchambuzi}
+translate Z OptionsEvalBarRange {Safu ya Upau wa Tathmini}
 translate Z OptionsBoardSize "Ukubwa wa bodi"
 translate Z OptionsBoardPieces "Mtindo wa kipande"
 translate Z OptionsInternationalization "Kimataifa"

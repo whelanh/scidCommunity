@@ -2519,9 +2519,8 @@ translate g Ambiguous {Двусмислен}
 #Preferences Dialog
 translate g OptionsToolbar "Лента с инструменти"
 translate g OptionsBoard "Шахматна дъска"
-# ====== TODO To be translated ======
-translate g OptionsAnalysis {Analysis}
-translate g OptionsEvalBarRange {Evaluation Bar Range}
+translate g OptionsAnalysis {Анализ}
+translate g OptionsEvalBarRange {Диапазон на лентата за оценка}
 translate g OptionsBoardSize "Размер на дъската"
 translate g OptionsBoardPieces "Стил на парчета"
 translate g OptionsInternationalization "Интернационализация"

@@ -2502,9 +2502,8 @@ translate I Ambiguous {Ambiguo}
 #Preferences Dialog
 translate I OptionsToolbar "Barra degli strumenti"
 translate I OptionsBoard "Scacchiera"
-# ====== TODO To be translated ======
-translate I OptionsAnalysis {Analysis}
-translate I OptionsEvalBarRange {Evaluation Bar Range}
+translate I OptionsAnalysis {Analisi}
+translate I OptionsEvalBarRange {Intervallo della barra di valutazione}
 translate I OptionsBoardSize "Dimensione della scacchiera"
 translate I OptionsBoardPieces "Stile dei pezzi"
 translate I OptionsInternationalization "Internazionalizzazione"
