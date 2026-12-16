@@ -259,11 +259,29 @@ export function App() {
   const [engines, setEngines] = useState<EngineSpec[]>([]);
   const [selectedEngineId, setSelectedEngineId] = useState<string>("");
   const [engineRunning, setEngineRunning] = useState(false);
+  const engineRunningRef = useRef(false);
+  const keepEngineLinesOnStopRef = useRef(false);
   const [multipv, setMultipv] = useState(3);
   const [engineLines, setEngineLines] = useState<
     Record<number, EngineInfoEvent>
   >({});
   const [engineError, setEngineError] = useState<string>("");
+
+  useEffect(() => {
+    engineRunningRef.current = engineRunning;
+  }, [engineRunning]);
+
+  // Stop the UCI engine immediately when the tab closes, reloads, or navigates away.
+  useEffect(() => {
+    const onPageHide = () => {
+      if (!engineRunningRef.current) return;
+      api.stopEngineKeepalive(sessionIdRef.current);
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, []);
 
   const currentNode = gameTree.nodes[currentNodeId] ?? gameTree.nodes[gameTree.rootId];
   const currentFen = currentNode.fen;
@@ -332,6 +350,12 @@ export function App() {
       }
     });
 
+    es.addEventListener("engine_timeout", () => {
+      keepEngineLinesOnStopRef.current = true;
+      setEngineError("Analysis paused after time limit (press Go to resume)");
+      setEngineRunning(false);
+    });
+
     es.addEventListener("error", () => {
       // Browser auto-reconnects EventSource while running
     });
@@ -344,6 +368,10 @@ export function App() {
 
   // Clear stale engine lines & restart analysis when FEN/engine/multipv changes while running
   useEffect(() => {
+    if (!engineRunning && keepEngineLinesOnStopRef.current) {
+      keepEngineLinesOnStopRef.current = false;
+      return;
+    }
     setEngineLines({});
     if (!engineRunning || !selectedEngineId) return;
     setEngineError("");

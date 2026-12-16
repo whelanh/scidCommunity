@@ -227,4 +227,20 @@ export const api = {
       body: JSON.stringify({ sessionId }),
     });
   },
+
+  stopEngineKeepalive(sessionId: string): void {
+    const token = getSessionToken();
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (token) {
+      headers["X-Scid-Token"] = token;
+    }
+    fetch(`${BASE_URL}/engine/stop`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ sessionId }),
+      keepalive: true,
+    }).catch(() => {});
+  },
 };

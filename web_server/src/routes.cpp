@@ -541,25 +541,44 @@ void registerRoutes(httplib::Server& server, BaseManager& bases,
 		std::string sessionId = req.has_param("sessionId")
 		                            ? req.get_param_value("sessionId")
 		                            : "default";
+		auto lease = uci.openStream(sessionId);
+		auto idleTicks = std::make_shared<int>(0);
 		res.set_header("Cache-Control", "no-cache");
 		res.set_header("Connection", "keep-alive");
 		res.set_header("X-Accel-Buffering", "no");
 
 		res.set_chunked_content_provider(
 		    "text/event-stream",
-		    [&uci, sessionId](size_t, httplib::DataSink& sink) {
-			    SseEvent ev;
-			    if (!uci.waitEvent(sessionId, ev, 10000)) {
+		    [&uci, lease, idleTicks](size_t, httplib::DataSink& sink) {
+			    if (!lease) {
 				    sink.done();
 				    return false;
 			    }
-			    std::string chunk;
-			    if (ev.event == "ping") {
-				    chunk = ": keepalive\n\n";
-			    } else {
-				    chunk = "event: " + ev.event + "\ndata: " + ev.data + "\n\n";
+			    for (;;) {
+				    SseEvent ev;
+				    if (!uci.waitEvent(*lease, ev, 500)) {
+					    sink.done();
+					    return false;
+				    }
+				    if (ev.event == "ping") {
+					    if (sink.is_writable && !sink.is_writable()) {
+						    return false;
+					    }
+					    if (++(*idleTicks) < 20) {
+						    continue;
+					    }
+					    *idleTicks = 0;
+					    static const char kKeepalive[] = ": keepalive\n\n";
+					    return sink.write(kKeepalive, sizeof(kKeepalive) - 1);
+				    }
+				    *idleTicks = 0;
+				    std::string chunk =
+				        "event: " + ev.event + "\ndata: " + ev.data + "\n\n";
+				    return sink.write(chunk.data(), chunk.size());
 			    }
-			    return sink.write(chunk.data(), chunk.size());
+		    },
+		    [lease](bool) mutable {
+			    if (lease) lease->release();
 		    });
 	});
 

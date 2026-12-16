@@ -3,7 +3,9 @@
 #include "config.hpp"
 #include "engine_process.hpp"
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
+#include <cstddef>
 #include <deque>
 #include <memory>
 #include <mutex>
@@ -39,9 +41,40 @@ struct SseEvent {
 	std::string data;
 };
 
+struct UciLifecycleOptions {
+	/// Stop an active search when no SSE stream is attached for this long
+	/// (absorbs transient EventSource reconnects and /analyze racing /stream).
+	std::chrono::milliseconds orphanSearchGrace{std::chrono::seconds(15)};
+	/// Shut down and evict an idle engine process with no SSE stream after this long.
+	std::chrono::milliseconds idleProcessTimeout{std::chrono::seconds(60)};
+	/// Cap continuous search time on a single position so an open forgotten tab
+	/// cannot burn CPU indefinitely. Set <= 0 to disable.
+	std::chrono::milliseconds maxSearchDuration{std::chrono::minutes(15)};
+	/// How often the background reaper checks sessions.
+	std::chrono::milliseconds reaperInterval{std::chrono::seconds(2)};
+};
+
 class UciManager {
 public:
-	explicit UciManager(std::vector<EngineSpec> engines);
+	class StreamLease {
+	public:
+		StreamLease() = default;
+		~StreamLease();
+		StreamLease(const StreamLease&) = delete;
+		StreamLease& operator=(const StreamLease&) = delete;
+		StreamLease(StreamLease&& other) noexcept;
+		StreamLease& operator=(StreamLease&& other) noexcept;
+
+		void release();
+
+	private:
+		friend class UciManager;
+		struct Impl;
+		std::shared_ptr<Impl> impl_;
+	};
+
+	explicit UciManager(std::vector<EngineSpec> engines,
+	                    UciLifecycleOptions lifecycle = {});
 	~UciManager();
 
 	nlohmann::json listEngines() const;
@@ -52,14 +85,28 @@ public:
 
 	bool stopAnalysis(const std::string& sessionId);
 
+	/// Register an active SSE stream for `sessionId`. Releasing or destroying
+	/// the returned lease marks the stream disconnected.
+	std::shared_ptr<StreamLease> openStream(const std::string& sessionId);
+
 	/// Blocking pop for SSE streaming; returns false when stream should close.
 	bool waitEvent(const std::string& sessionId, SseEvent& out,
 	               int timeoutMs = 15000);
+	bool waitEvent(const StreamLease& lease, SseEvent& out,
+	               int timeoutMs = 15000);
+
+	std::size_t sessionCount() const;
+	bool hasRunningProcess(const std::string& sessionId) const;
+	bool isSearching(const std::string& sessionId) const;
 
 	void shutdown();
 
 private:
+	struct ReaperControl;
+
 	struct Session {
+		using Clock = std::chrono::steady_clock;
+
 		std::mutex lifecycleMu;
 		std::mutex mu;
 		std::mutex sendMu;
@@ -71,7 +118,12 @@ private:
 		std::string engineId;
 		std::string currentFen;
 		bool searching = false;
+		bool evicted = false;
 		int pendingBestmoves = 0;
+		int activeStreams = 0;
+		Clock::time_point lastActivity = Clock::now();
+		Clock::time_point disconnectedAt = Clock::now();
+		Clock::time_point searchStartedAt{};
 		int currentMultiPV = 3;
 		int currentThreads = 4;
 		int currentHashMb = 256;
@@ -84,14 +136,22 @@ private:
 	};
 
 	std::shared_ptr<Session> getOrCreateSession(const std::string& sessionId);
+	std::shared_ptr<Session> findSession(const std::string& sessionId) const;
 	const EngineSpec* findEngine(const std::string& engineId) const;
 	bool spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 	                  int threads, int hashMb, std::string& errorOut);
+	bool waitSessionEvent(const std::shared_ptr<Session>& s, SseEvent& out,
+	                      int timeoutMs);
+	void reaperLoop();
+	void reapOnce();
 
 	std::vector<EngineSpec> engines_;
-	std::mutex sessionsMu_;
+	UciLifecycleOptions lifecycle_;
+	mutable std::mutex sessionsMu_;
 	std::unordered_map<std::string, std::shared_ptr<Session>> sessions_;
 	std::atomic<bool> shuttingDown_{false};
+	std::shared_ptr<ReaperControl> reaperCtrl_;
+	std::thread reaperThread_;
 };
 
 } // namespace scidweb
