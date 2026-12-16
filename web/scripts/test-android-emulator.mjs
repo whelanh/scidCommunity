@@ -111,6 +111,15 @@ function listOnlineEmulators(adbBin) {
     .map((parts) => parts[0]);
 }
 
+function getEmulatorAvdName(adbBin, serial) {
+  try {
+    const out = adb(adbBin, ["-s", serial, "emu", "avd", "name"]);
+    return out.split("\n")[0]?.trim() || "";
+  } catch {
+    return "";
+  }
+}
+
 async function waitForBoot(adbBin, serial, timeoutMs = 120_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -128,11 +137,16 @@ async function waitForBoot(adbBin, serial, timeoutMs = 120_000) {
 async function ensureEmulator(adbBin, opts) {
   const existing = listOnlineEmulators(adbBin);
   if (existing.length > 0) {
-    const serial = existing[0];
-    await waitForBoot(adbBin, serial);
-    console.log(`[android-test] Reusing connected device ${serial}`);
-    return { serial, child: null };
+    const matched = opts.avd
+      ? existing.find((s) => getEmulatorAvdName(adbBin, s) === opts.avd)
+      : existing[0];
+    if (matched) {
+      await waitForBoot(adbBin, matched);
+      console.log(`[android-test] Reusing connected emulator ${matched}`);
+      return { serial: matched, child: null };
+    }
   }
+  const existingSet = new Set(existing);
 
   const emuBin = findEmulatorBin();
   let avd = opts.avd;
@@ -159,9 +173,8 @@ async function ensureEmulator(adbBin, opts) {
     if (child.exitCode !== null) {
       throw new Error(`Emulator exited prematurely with code ${child.exitCode}`);
     }
-    const devs = listOnlineEmulators(adbBin);
-    if (devs.length > 0) {
-      const serial = devs[0];
+    const serial = listOnlineEmulators(adbBin).find((s) => !existingSet.has(s));
+    if (serial) {
       await waitForBoot(adbBin, serial);
       console.log(`[android-test] AVD ${avd} booted on ${serial}`);
       return { serial, child };
@@ -248,6 +261,7 @@ class CdpClient {
     this.wsUrl = wsUrl;
     this.nextId = 1;
     this.pending = new Map();
+    this.eventListeners = new Map();
     this.ws = null;
   }
 
@@ -264,8 +278,33 @@ class CdpClient {
           this.pending.delete(msg.id);
           if (msg.error) rej(new Error(`CDP error: ${JSON.stringify(msg.error)}`));
           else res(msg.result);
+        } else if (msg.method && this.eventListeners.has(msg.method)) {
+          const listeners = this.eventListeners.get(msg.method);
+          this.eventListeners.delete(msg.method);
+          for (const fn of listeners) fn(msg.params);
         }
       });
+    });
+  }
+
+  waitForEvent(method, timeoutMs = 15_000) {
+    return new Promise((resolve, reject) => {
+      const onEvent = (params) => {
+        clearTimeout(timer);
+        resolve(params);
+      };
+      const timer = setTimeout(() => {
+        const list = this.eventListeners.get(method);
+        if (list) {
+          const idx = list.indexOf(onEvent);
+          if (idx >= 0) list.splice(idx, 1);
+          if (list.length === 0) this.eventListeners.delete(method);
+        }
+        reject(new Error(`Timed out waiting for CDP event: ${method}`));
+      }, timeoutMs);
+      const list = this.eventListeners.get(method) || [];
+      list.push(onEvent);
+      this.eventListeners.set(method, list);
     });
   }
 
@@ -457,7 +496,10 @@ async function runTests(opts) {
     );
     if (!opts.url) {
       await cdp.eval(`localStorage.clear(); sessionStorage.clear(); window.__scidPreReload = true;`);
-      await cdp.send("Page.reload", { ignoreCache: true });
+      await Promise.all([
+        cdp.waitForEvent("Page.loadEventFired"),
+        cdp.send("Page.reload", { ignoreCache: true }),
+      ]);
       await waitForCondition(
         () =>
           cdp.eval(
