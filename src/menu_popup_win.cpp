@@ -46,7 +46,7 @@ BOOL CALLBACK findMenuPopup(HWND hwnd, LPARAM param) {
   }
   wchar_t className[64];
   const int len = GetClassNameW(hwnd, className, 64);
-  if (len != 5 || std::wcscmp(className, L"#32768") != 0) {
+  if (len <= 0 || std::wcscmp(className, L"#32768") != 0) {
     return TRUE;
   }
   RECT rect;
