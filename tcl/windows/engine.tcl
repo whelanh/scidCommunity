@@ -1970,8 +1970,13 @@ proc ::enginewin::formatPV {notation position pv} {
     if {$notation > 0} {
         # One conversion for the whole application: ::pvtext::moves is what the
         # review's progress pane draws its lines with, so the same PV cannot
-        # read two ways in two places.
-        set pv [::pvtext::moves $position $pv]
+        # read two ways in two places. The engine window keeps move numbers
+        # unless Preferences > Moves turns them off.
+        set keepNumbers 1
+        if {[info exists ::enginewin_moveNumbers] && !$::enginewin_moveNumbers} {
+            set keepNumbers 0
+        }
+        set pv [::pvtext::moves $position $pv $keepNumbers]
     }
     if {$notation == 1 || $notation == -1} {
         set pv [::trans $pv]

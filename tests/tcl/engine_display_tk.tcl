@@ -502,5 +502,29 @@ checkEq "a focus-out during the pass changes nothing" \
 checkEq "and the limits come back" \
     [list $::enginewin::depth(1) $::enginewin::movetime(1)] {20 2000}
 
+puts "\nthe engine window keeps move numbers unless turned off"
+
+# The engine window had used sc_pos's numbered SAN ("12.Nf3") until the review
+# pane's shared formatter stripped the numbers. The preference is checked by
+# default, and the review pane still asks for bare moves so it can number its
+# own lines the way a scoresheet does.
+rename sc_pos {}
+proc sc_pos {what args} {
+    if {$what eq "coordToSAN"} { return {1.Nf3 Nc6} }
+    return ""
+}
+checkEq "bare moves by default for the review pane" \
+    [::pvtext::moves {8/8/8/8/8/8/8/K6k w - - 0 1} {g1f3 b8c6}] {Nf3 Nc6}
+checkEq "and numbered when asked" \
+    [::pvtext::moves {8/8/8/8/8/8/8/K6k w - - 0 1} {g1f3 b8c6} 1] {1.Nf3 Nc6}
+checkEq "the engine window shows numbers by default" \
+    [lindex [::enginewin::formatPV 2 {8/8/8/8/8/8/8/K6k w - - 0 1} {g1f3 b8c6}] 0] \
+    {1.Nf3 Nc6}
+set ::enginewin_moveNumbers 0
+checkEq "and hides them when the preference is off" \
+    [lindex [::enginewin::formatPV 2 {8/8/8/8/8/8/8/K6k w - - 0 1} {g1f3 b8c6}] 0] \
+    {Nf3 Nc6}
+unset ::enginewin_moveNumbers
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

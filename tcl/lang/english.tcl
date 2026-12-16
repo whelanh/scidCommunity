@@ -356,6 +356,7 @@ menuText E OptionsRepetitionDialog "Pop-up dialog" 0 {Show a modal dialog that m
 translate E RepetitionTwice {2-fold repetition}
 translate E RepetitionThreefold {Draw - 3 Fold Repetition}
 menuText E OptionsMovesSpace "Add spaces after move number" 0 {Add spaces after move number}
+menuText E OptionsMovesEngineMoveNumbers "Move numbers in Engine Window" 0 {Show move numbers on the Engine Window's lines}
 menuText E OptionsMovesLichess "Lichess/ChessBase Format For Annotations" 0 {Use Lichess/ChessBase format for square markers and arrows}
 menuText E OptionsMovesKey "Keyboard Completion" 0 \
   {Turn on/off keyboard move auto-completion}
