@@ -9,6 +9,11 @@ import type {
   UseEboardResult,
 } from "../eboard/useEboard";
 import { LAYOUT_PRESETS, type LayoutPresetId } from "../layout/dockLayout";
+import {
+  UI_SCALE_OPTIONS,
+  type ResolvedUiScale,
+  type UiScalePref,
+} from "../layout/uiScale";
 
 interface TopBarProps {
   bases: OpenBase[];
@@ -26,6 +31,9 @@ interface TopBarProps {
   onResetLayout: () => void;
   isSinglePane: boolean;
   onToggleSinglePane: () => void;
+  uiScalePref: UiScalePref;
+  resolvedUiScale: ResolvedUiScale;
+  onChangeUiScale: (scale: UiScalePref) => void;
   compactHeader: boolean;
   version?: string;
   filterSummary?: string;
@@ -54,6 +62,9 @@ export function TopBar({
   onResetLayout,
   isSinglePane,
   onToggleSinglePane,
+  uiScalePref,
+  resolvedUiScale,
+  onChangeUiScale,
   compactHeader,
   version,
   filterSummary,
@@ -242,15 +253,25 @@ export function TopBar({
           {ebButtonLabel}
         </button>
         {compactHeader ? (
-          <button
-            type="button"
-            className="btn btn-icon"
-            popoverTarget="compact-menu-popover"
-            aria-label="More actions"
-            title="Open DB, Search, Layout, Theme & About"
-          >
-            ☰
-          </button>
+          <>
+            <button
+              type="button"
+              className="btn topbar-compact-layout-btn"
+              popoverTarget="layout-popover"
+              title="Layout presets, UI size & reset"
+            >
+              Layout
+            </button>
+            <button
+              type="button"
+              className="btn btn-icon"
+              popoverTarget="compact-menu-popover"
+              aria-label="More actions"
+              title="Open DB, Search, Layout, Theme & About"
+            >
+              ☰
+            </button>
+          </>
         ) : (
           <>
             <button
@@ -367,6 +388,37 @@ export function TopBar({
           >
             Theme: {theme}
           </button>
+          <div className="ui-scale-section">
+            <div className="ui-scale-head">
+              <span className="ui-scale-label">UI Size</span>
+              <span className="ui-scale-status">
+                {uiScalePref === "auto"
+                  ? `Auto (${resolvedUiScale})`
+                  : resolvedUiScale}
+              </span>
+            </div>
+            <div
+              className="ui-scale-segmented"
+              role="radiogroup"
+              aria-label="UI size"
+            >
+              {UI_SCALE_OPTIONS.map((opt) => {
+                const active = uiScalePref === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`eboard-seg-btn ${active ? "active" : ""}`}
+                    onClick={() => onChangeUiScale(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <button
             type="button"
             className="btn"
@@ -706,6 +758,37 @@ export function TopBar({
           >
             Reset
           </button>
+        </div>
+        <div className="ui-scale-section">
+          <div className="ui-scale-head">
+            <span className="ui-scale-label">UI Size &amp; Touch Targets</span>
+            <span className="ui-scale-status">
+              {uiScalePref === "auto"
+                ? `Auto (${resolvedUiScale})`
+                : resolvedUiScale}
+            </span>
+          </div>
+          <div
+            className="ui-scale-segmented"
+            role="radiogroup"
+            aria-label="UI size and touch targets"
+          >
+            {UI_SCALE_OPTIONS.map((opt) => {
+              const active = uiScalePref === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`eboard-seg-btn ${active ? "active" : ""}`}
+                  onClick={() => onChangeUiScale(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <p className="layout-popover-hint">
           Drag <strong>⋮⋮</strong> or a tab to move (edges split, center stacks as tabs). Drag borders to resize; double-click a border to equalize.

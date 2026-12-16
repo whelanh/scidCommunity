@@ -194,7 +194,7 @@ export function ExplorerPane({
                 </span>
               )}
               {summary && (tree?.totalGames ?? 0) > 0 && (
-                <span className="num" style={{ fontSize: 11.5 }}>
+                <span className="num text-muted-sm">
                   {summary.scoreWhite.toFixed(1)}%
                   {summary.avgElo ? ` · ${summary.avgElo}` : ""}
                 </span>
@@ -365,14 +365,7 @@ export function ExplorerPane({
             />
             <select
               aria-label="Select Polyglot book"
-              style={{
-                flex: "1 1 160px",
-                padding: "3px 6px",
-                borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border)",
-                background: "var(--bg-surface)",
-                fontSize: 12.5,
-              }}
+              className="explorer-book-select"
               value={selectedBook}
               onChange={(e) => onSelectBook(e.target.value)}
             >

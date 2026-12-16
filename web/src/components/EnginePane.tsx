@@ -119,13 +119,7 @@ export function EnginePane({
 
       <div className="engine-pvs">
         {sorted.length === 0 ? (
-          <div
-            style={{
-              padding: "8px 6px",
-              fontSize: 12,
-              color: "var(--text-muted)",
-            }}
-          >
+          <div className="engine-empty-msg">
             {running
               ? "Analyzing position…"
               : "Press Go (or Space) to stream Stockfish MultiPV analysis."}

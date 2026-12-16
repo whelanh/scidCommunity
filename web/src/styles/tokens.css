@@ -59,10 +59,78 @@
   --radius-md: 8px;
   --radius-lg: 10px;
 
+  /* Responsive typography & touch-target tokens (rem so OS text-scale applies cleanly) */
+  --fs-xs: 0.6875rem;   /* 11px */
+  --fs-sm: 0.75rem;     /* 12px */
+  --fs-base: 0.8125rem; /* 13px */
+  --fs-md: 0.875rem;    /* 14px */
+  --fs-lg: 0.9375rem;   /* 15px */
+
+  --topbar-height: 44px;
+  --tabbar-height: 46px;
+  --pane-header-min-h: 34px;
+  --control-gap: 6px;
+  --transport-gap: 4px;
+
   --scrollbar-track: light-dark(#e5e7eb, #181b21);
   --scrollbar-thumb: light-dark(#9ca3af, #3c4454);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   accent-color: var(--accent);
+}
+
+:root[data-ui-scale="compact"] {
+  --fs-xs: 0.65625rem;  /* 10.5px */
+  --fs-sm: 0.71875rem;  /* 11.5px */
+  --fs-base: 0.78125rem;/* 12.5px */
+  --fs-md: 0.8125rem;   /* 13px */
+  --fs-lg: 0.875rem;    /* 14px */
+  --topbar-height: 40px;
+  --tabbar-height: 42px;
+  --pane-header-min-h: 30px;
+  --control-gap: 4px;
+  --transport-gap: 3px;
+}
+
+:root[data-ui-scale="tablet"] {
+  --fs-xs: 0.875rem;    /* 14px */
+  --fs-sm: 1rem;        /* 16px */
+  --fs-base: 1.09375rem;/* 17.5px */
+  --fs-md: 1.1875rem;   /* 19px */
+  --fs-lg: 1.3125rem;   /* 21px */
+  --topbar-height: 58px;
+  --tabbar-height: 60px;
+  --pane-header-min-h: 48px;
+  --control-gap: 10px;
+  --transport-gap: 8px;
+}
+
+:root[data-ui-scale="large"] {
+  --fs-xs: 0.96875rem;  /* 15.5px */
+  --fs-sm: 1.125rem;    /* 18px */
+  --fs-base: 1.21875rem;/* 19.5px */
+  --fs-md: 1.3125rem;   /* 21px */
+  --fs-lg: 1.4375rem;   /* 23px */
+  --topbar-height: 62px;
+  --tabbar-height: 66px;
+  --pane-header-min-h: 54px;
+  --control-gap: 12px;
+  --transport-gap: 10px;
+}
+
+/* Pre-hydration touch fallback before React sets data-ui-scale */
+@media (pointer: coarse) {
+  :root:not([data-ui-scale]) {
+    --fs-xs: 0.875rem;
+    --fs-sm: 1rem;
+    --fs-base: 1.09375rem;
+    --fs-md: 1.1875rem;
+    --fs-lg: 1.3125rem;
+    --topbar-height: 58px;
+    --tabbar-height: 60px;
+    --pane-header-min-h: 48px;
+    --control-gap: 10px;
+    --transport-gap: 8px;
+  }
 }
 
 :root[data-theme="light"] {
@@ -90,9 +158,13 @@ body,
   background: var(--bg-app);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 14px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
+}
+
+body,
+#root {
+  font-size: var(--fs-md);
 }
 
 button,

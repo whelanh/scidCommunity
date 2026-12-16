@@ -268,6 +268,15 @@ export const LAYOUT_PRESETS: readonly LayoutPreset[] = [
 ];
 
 export function createDefaultLayout(): DockNode {
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(pointer: coarse)").matches
+  ) {
+    // Touch tablets in landscape benefit from the spacious 2-column Board + Tabs layout.
+    const tabletPreset = LAYOUT_PRESETS.find((p) => p.id === "board-tabs");
+    if (tabletPreset) return tabletPreset.create();
+  }
   return LAYOUT_PRESETS[0].create();
 }
 

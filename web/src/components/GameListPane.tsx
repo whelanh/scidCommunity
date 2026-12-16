@@ -29,6 +29,11 @@ import {
 } from "../layout/gameListColumns";
 import { PaneDragHandle } from "./DockWorkspace";
 import { NameAutocompleteInput } from "./NameAutocompleteInput";
+import {
+  gameListColumnScale,
+  gameListRowHeight,
+  type ResolvedUiScale,
+} from "../layout/uiScale";
 
 interface GameListPaneProps {
   baseId: number | null;
@@ -38,13 +43,13 @@ interface GameListPaneProps {
   onSelectGame: (gameNum: number) => void;
   onQuickPlayerSearch: (player: string) => void;
   onOpenHeaderSearch: () => void;
+  uiScale: ResolvedUiScale;
   collapsed: boolean;
   onToggleCollapse?: () => void;
 }
 
 const PAGE_SIZE = 100;
 const WINDOW_ROWS = 250_000; // Keeps CSS virtual height <= 7M px across 13M+ DBs
-const ROW_HEIGHT = 28;
 const COL_DRAG_MIME = "application/x-scid-gamelist-col";
 
 function toneStyle(tone?: GameListColumnDef["tone"]): CSSProperties | undefined {
@@ -62,9 +67,11 @@ export function GameListPane({
   onSelectGame,
   onQuickPlayerSearch,
   onOpenHeaderSearch,
+  uiScale,
   collapsed,
   onToggleCollapse,
 }: GameListPaneProps) {
+  const rowHeight = gameListRowHeight(uiScale);
   const [sort, setSort] = useState("N+");
   const [windowIndex, setWindowIndex] = useState(0);
   const [matched, setMatched] = useState(0);
@@ -95,13 +102,14 @@ export function GameListPane({
     () => new Set<GameListColumnId>(columnsState.visible),
     [columnsState.visible]
   );
+  const colScale = gameListColumnScale(uiScale);
   const gridTemplate = useMemo(
-    () => buildGridTemplate(visibleColumns),
-    [visibleColumns]
+    () => buildGridTemplate(visibleColumns, colScale),
+    [visibleColumns, colScale]
   );
   const minTableWidth = useMemo(
-    () => computeMinTableWidth(visibleColumns),
-    [visibleColumns]
+    () => computeMinTableWidth(visibleColumns, colScale),
+    [visibleColumns, colScale]
   );
   const activePresetId = useMemo<ColumnPresetId | null>(() => {
     for (const preset of GAMELIST_COLUMN_PRESETS) {
@@ -182,9 +190,13 @@ export function GameListPane({
   const virtualizer = useVirtualizer({
     count: collapsed ? 0 : rowsInWindow,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 15,
   });
+
+  useEffect(() => {
+    virtualizer.measure();
+  }, [rowHeight, virtualizer]);
 
   const virtualItems = virtualizer.getVirtualItems();
 
@@ -323,30 +335,32 @@ export function GameListPane({
       className="pane pane-contained gamelist-pane"
       aria-label="Database Game List"
     >
-      <div className="pane-header">
+      <div className="pane-header gamelist-header">
         <div className="gamelist-controls">
-          <PaneDragHandle paneId="gamelist" />
-          {onToggleCollapse && (
-            <button
-              type="button"
-              className="btn btn-icon"
-              onClick={onToggleCollapse}
-              title={collapsed ? "Expand Game List" : "Collapse Game List"}
-            >
-              {collapsed ? "▲" : "▼"}
-            </button>
-          )}
-          <span className="pane-title">Games</span>
-          <span className="badge num">
-            {matched.toLocaleString()} / {total.toLocaleString()}
-          </span>
+          <div className="gamelist-title-group">
+            <PaneDragHandle paneId="gamelist" />
+            {onToggleCollapse && (
+              <button
+                type="button"
+                className="btn btn-icon"
+                onClick={onToggleCollapse}
+                title={collapsed ? "Expand Game List" : "Collapse Game List"}
+              >
+                {collapsed ? "▲" : "▼"}
+              </button>
+            )}
+            <span className="pane-title">Games</span>
+            <span className="badge num">
+              {matched.toLocaleString()} / {total.toLocaleString()}
+            </span>
+          </div>
 
           <form
+            className="gamelist-search-form"
             onSubmit={(e) => {
               e.preventDefault();
               onQuickPlayerSearch(quickPlayer);
             }}
-            style={{ display: "flex", gap: 4, alignItems: "center" }}
           >
             <NameAutocompleteInput
               baseId={baseId}
@@ -365,55 +379,56 @@ export function GameListPane({
             </button>
           </form>
 
-          <button
-            type="button"
-            className="btn"
-            onClick={onOpenHeaderSearch}
-            disabled={baseId === null}
-          >
-            Advanced…
-          </button>
+          <div className="gamelist-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={onOpenHeaderSearch}
+              disabled={baseId === null}
+            >
+              Advanced…
+            </button>
 
-          <button
-            type="button"
-            className="btn"
-            popoverTarget="gamelist-columns-popover"
-            title="Show, hide, and reorder game list columns"
-          >
-            Columns
-          </button>
+            <button
+              type="button"
+              className="btn"
+              popoverTarget="gamelist-columns-popover"
+              title="Show, hide, and reorder game list columns"
+            >
+              Columns
+            </button>
+          </div>
         </div>
 
         {totalWindows > 1 && !collapsed && (
-          <div className="engine-controls">
-            <span
-              className="num"
-              style={{ fontSize: 11.5, color: "var(--text-secondary)" }}
-            >
-              Block {windowIndex + 1}/{totalWindows}
+          <div className="gamelist-pager" role="group" aria-label="250k game blocks">
+            <span className="num text-muted-sm gamelist-pager-label">
+              Block {windowIndex + 1} / {totalWindows}
             </span>
-            <button
-              type="button"
-              className="btn btn-icon"
-              disabled={windowIndex === 0}
-              onClick={() => {
-                setWindowIndex((w) => Math.max(0, w - 1));
-                if (scrollRef.current) scrollRef.current.scrollTop = 0;
-              }}
-            >
-              Prev 250k
-            </button>
-            <button
-              type="button"
-              className="btn btn-icon"
-              disabled={windowIndex + 1 >= totalWindows}
-              onClick={() => {
-                setWindowIndex((w) => Math.min(totalWindows - 1, w + 1));
-                if (scrollRef.current) scrollRef.current.scrollTop = 0;
-              }}
-            >
-              Next 250k
-            </button>
+            <div className="gamelist-pager-btns">
+              <button
+                type="button"
+                className="btn"
+                disabled={windowIndex === 0}
+                onClick={() => {
+                  setWindowIndex((w) => Math.max(0, w - 1));
+                  if (scrollRef.current) scrollRef.current.scrollTop = 0;
+                }}
+              >
+                ‹ Prev 250k
+              </button>
+              <button
+                type="button"
+                className="btn"
+                disabled={windowIndex + 1 >= totalWindows}
+                onClick={() => {
+                  setWindowIndex((w) => Math.min(totalWindows - 1, w + 1));
+                  if (scrollRef.current) scrollRef.current.scrollTop = 0;
+                }}
+              >
+                Next 250k ›
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -659,7 +674,7 @@ export function GameListPane({
                           isSelected ? "selected" : ""
                         } ${isDeleted ? "deleted" : ""}`}
                         style={{
-                          blockSize: `${ROW_HEIGHT}px`,
+                          blockSize: `${rowHeight}px`,
                           transform: `translateY(${vi.start}px)`,
                         }}
                         onClick={() => row && onSelectGame(row.gameNum)}
