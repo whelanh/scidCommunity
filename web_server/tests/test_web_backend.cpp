@@ -918,6 +918,7 @@ TEST(UciManagerProcess, BriefReconnectSurvivesGraceWindow) {
 	lease1->release();
 	auto lease2 = uci.openStream("s-reconn");
 	ASSERT_NE(lease2, nullptr);
+	EXPECT_TRUE(lease2->initialStateJson()["searching"].get<bool>());
 
 	std::this_thread::sleep_for(std::chrono::milliseconds(300));
 	EXPECT_TRUE(uci.isSearching("s-reconn"));
@@ -945,7 +946,10 @@ TEST(UciManagerProcess, MaxSearchDurationStopsSearchAndEmitsTimeout) {
 
 	auto lease = uci.openStream("s-timeout");
 	std::string error;
-	ASSERT_TRUE(uci.startAnalysis("s-timeout", "fake", fen, 1, 1, 16, error)) << error;
+	uint64_t gen1 = 0;
+	ASSERT_TRUE(uci.startAnalysis("s-timeout", "fake", fen, 1, 1, 16, error, &gen1))
+	    << error;
+	EXPECT_GT(gen1, 0u);
 
 	bool sawTimeout = false;
 	for (int i = 0; i < 40; ++i) {
@@ -955,12 +959,26 @@ TEST(UciManagerProcess, MaxSearchDurationStopsSearchAndEmitsTimeout) {
 			auto j = nlohmann::json::parse(ev.data);
 			EXPECT_EQ(j["engineId"], "fake");
 			EXPECT_EQ(j["reason"], "max_search_duration");
+			EXPECT_EQ(j["searchGen"].get<uint64_t>(), gen1);
 			sawTimeout = true;
 			break;
 		}
 	}
 	EXPECT_TRUE(sawTimeout);
 	EXPECT_FALSE(uci.isSearching("s-timeout"));
+
+	// Reconnecting after a search stopped reports searching=false.
+	auto stateLease = uci.openStream("s-timeout");
+	ASSERT_NE(stateLease, nullptr);
+	EXPECT_FALSE(stateLease->initialStateJson()["searching"].get<bool>());
+	stateLease->release();
+
+	// Starting a successor search assigns a strictly newer searchGen and
+	// purges any stale queued timeout from the earlier search.
+	uint64_t gen2 = 0;
+	ASSERT_TRUE(uci.startAnalysis("s-timeout", "fake", fen, 1, 1, 16, error, &gen2))
+	    << error;
+	EXPECT_GT(gen2, gen1);
 
 	lease->release();
 	uci.shutdown();
@@ -993,6 +1011,7 @@ TEST(UciManagerProcess, HttpSseDisconnectReapsEngineSession) {
 	int port = server.bind_to_any_port("127.0.0.1");
 	ASSERT_GT(port, 0);
 	std::thread serverThread([&]() { server.listen_after_bind(); });
+	std::atomic<bool> sawState{false};
 	std::atomic<bool> sawInfo{false};
 	std::thread sseClient;
 	struct Cleanup {
@@ -1020,6 +1039,9 @@ TEST(UciManagerProcess, HttpSseDisconnectReapsEngineSession) {
 		    "/api/v1/engine/stream?sessionId=http-s1&token=" + cfg.authToken,
 		    [&](const char* data, size_t len) {
 			    acc.append(data, len);
+			    if (acc.find("event: engine_state") != std::string::npos) {
+				    sawState.store(true, std::memory_order_release);
+			    }
 			    if (acc.find("event: info") != std::string::npos) {
 				    sawInfo.store(true, std::memory_order_release);
 				    return false; // abort stream to simulate closed browser tab
@@ -1041,8 +1063,11 @@ TEST(UciManagerProcess, HttpSseDisconnectReapsEngineSession) {
 	    "application/json");
 	ASSERT_TRUE(startRes);
 	EXPECT_EQ(startRes->status, 200);
+	auto startJson = nlohmann::json::parse(startRes->body);
+	EXPECT_GT(startJson["searchGen"].get<uint64_t>(), 0u);
 
 	if (sseClient.joinable()) sseClient.join();
+	EXPECT_TRUE(sawState.load(std::memory_order_acquire));
 	EXPECT_TRUE(sawInfo.load(std::memory_order_acquire));
 
 	// After the SSE client disconnects, the server must stop and evict the engine.

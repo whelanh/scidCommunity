@@ -212,7 +212,7 @@ export const api = {
     multipv: number;
     threads?: number;
     hashMb?: number;
-  }): Promise<{ ok: boolean }> {
+  }): Promise<{ ok: boolean; engineId?: string; searchGen?: number }> {
     return reqJson(`${BASE_URL}/engine/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

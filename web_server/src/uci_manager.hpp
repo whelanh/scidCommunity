@@ -66,6 +66,7 @@ public:
 		StreamLease& operator=(StreamLease&& other) noexcept;
 
 		void release();
+		nlohmann::json initialStateJson() const;
 
 	private:
 		friend class UciManager;
@@ -81,7 +82,8 @@ public:
 
 	bool startAnalysis(const std::string& sessionId, const std::string& engineId,
 	                   const std::string& fen, int multipv, int threads,
-	                   int hashMb, std::string& errorOut);
+	                   int hashMb, std::string& errorOut,
+	                   uint64_t* searchGenOut = nullptr);
 
 	bool stopAnalysis(const std::string& sessionId);
 
@@ -119,6 +121,7 @@ private:
 		std::string currentFen;
 		bool searching = false;
 		bool evicted = false;
+		uint64_t searchGen = 0;
 		int pendingBestmoves = 0;
 		int activeStreams = 0;
 		Clock::time_point lastActivity = Clock::now();
@@ -150,6 +153,7 @@ private:
 	mutable std::mutex sessionsMu_;
 	std::unordered_map<std::string, std::shared_ptr<Session>> sessions_;
 	std::atomic<bool> shuttingDown_{false};
+	std::atomic<uint64_t> nextSearchGen_{1};
 	std::shared_ptr<ReaperControl> reaperCtrl_;
 	std::thread reaperThread_;
 };

@@ -123,6 +123,9 @@ struct UciManager::StreamLease::Impl {
 	std::shared_ptr<Session> session;
 	std::shared_ptr<ReaperControl> reaperCtrl;
 	std::atomic<bool> released{false};
+	bool searchingAtOpen = false;
+	std::string engineIdAtOpen;
+	uint64_t searchGenAtOpen = 0;
 };
 
 UciManager::StreamLease::~StreamLease() { release(); }
@@ -159,6 +162,17 @@ void UciManager::StreamLease::release() {
 			impl_->reaperCtrl->notify();
 		}
 	}
+}
+
+nlohmann::json UciManager::StreamLease::initialStateJson() const {
+	if (!impl_) {
+		return {{"searching", false}, {"engineId", ""}, {"searchGen", 0}};
+	}
+	return {
+	    {"searching", impl_->searchingAtOpen},
+	    {"engineId", impl_->engineIdAtOpen},
+	    {"searchGen", impl_->searchGenAtOpen},
+	};
 }
 
 void UciManager::Session::pushEvent(const std::string& ev,
@@ -413,7 +427,8 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 bool UciManager::startAnalysis(const std::string& sessionId,
                                const std::string& engineId,
                                const std::string& fen, int multipv, int threads,
-                               int hashMb, std::string& errorOut) {
+                               int hashMb, std::string& errorOut,
+                               uint64_t* searchGenOut) {
 	if (shuttingDown_.load(std::memory_order_acquire)) {
 		errorOut = "Server is shutting down";
 		return false;
@@ -505,6 +520,7 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 	}
 
 	bool alreadyDead = false;
+	uint64_t startedGen = 0;
 	{
 		const auto now = Session::Clock::now();
 		std::lock_guard<std::mutex> lk(s->mu);
@@ -519,9 +535,18 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 			s->searching = false;
 			s->currentFen.clear();
 		} else {
+			startedGen = nextSearchGen_.fetch_add(1, std::memory_order_relaxed);
 			s->currentFen = fen;
 			s->searching = true;
+			s->searchGen = startedGen;
 			s->searchStartedAt = now;
+			// Discard any queued timeout events from an earlier search generation.
+			s->queue.erase(
+			    std::remove_if(s->queue.begin(), s->queue.end(),
+			                   [](const SseEvent& ev) {
+				                   return ev.event == "engine_timeout";
+			                   }),
+			    s->queue.end());
 		}
 	}
 	if (alreadyDead) {
@@ -538,6 +563,7 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 		errorOut = "Engine process exited";
 		return false;
 	}
+	if (searchGenOut) *searchGenOut = startedGen;
 	return true;
 }
 
@@ -568,6 +594,9 @@ UciManager::openStream(const std::string& sessionId) {
 		return nullptr;
 	}
 	std::shared_ptr<Session> s;
+	bool searchingAtOpen = false;
+	std::string engineIdAtOpen;
+	uint64_t searchGenAtOpen = 0;
 	for (;;) {
 		if (shuttingDown_.load(std::memory_order_acquire)) {
 			return nullptr;
@@ -577,6 +606,9 @@ UciManager::openStream(const std::string& sessionId) {
 		if (!s->evicted) {
 			s->activeStreams += 1;
 			s->lastActivity = Session::Clock::now();
+			searchingAtOpen = s->searching;
+			engineIdAtOpen = s->engineId;
+			searchGenAtOpen = s->searchGen;
 			break;
 		}
 	}
@@ -584,6 +616,9 @@ UciManager::openStream(const std::string& sessionId) {
 	lease->impl_ = std::make_shared<StreamLease::Impl>();
 	lease->impl_->session = std::move(s);
 	lease->impl_->reaperCtrl = reaperCtrl_;
+	lease->impl_->searchingAtOpen = searchingAtOpen;
+	lease->impl_->engineIdAtOpen = std::move(engineIdAtOpen);
+	lease->impl_->searchGenAtOpen = searchGenAtOpen;
 	return lease;
 }
 
@@ -686,6 +721,7 @@ bool UciManager::reapOnce() {
 		bool reapDeadProc = false;
 		bool evictSession = false;
 		std::string engIdForEvent;
+		uint64_t genForEvent = 0;
 
 		{
 			std::lock_guard<std::mutex> lk(s->mu);
@@ -708,6 +744,7 @@ bool UciManager::reapOnce() {
 					s->lastActivity = now;
 					stopForTimeout = true;
 					engIdForEvent = s->engineId;
+					genForEvent = s->searchGen;
 				}
 			}
 
@@ -734,6 +771,7 @@ bool UciManager::reapOnce() {
 			s->pushEvent("engine_timeout", {
 			    {"engineId", engIdForEvent},
 			    {"reason", "max_search_duration"},
+			    {"searchGen", genForEvent},
 			});
 		}
 

@@ -261,6 +261,10 @@ export function App() {
   const [engineRunning, setEngineRunning] = useState(false);
   const engineRunningRef = useRef(false);
   const keepEngineLinesOnStopRef = useRef(false);
+  const lastSearchGenRef = useRef(0);
+  const minAcceptedTimeoutGenRef = useRef(0);
+  const startReqSeqRef = useRef(0);
+  const startInFlightRef = useRef(0);
   const [multipv, setMultipv] = useState(3);
   const [engineLines, setEngineLines] = useState<
     Record<number, EngineInfoEvent>
@@ -271,15 +275,25 @@ export function App() {
     engineRunningRef.current = engineRunning;
   }, [engineRunning]);
 
-  // Stop the UCI engine immediately when the tab closes, reloads, or navigates away.
+  // Stop the UCI engine immediately when the tab closes, reloads, or navigates away,
+  // and reconcile UI state if restored from the browser back/forward cache.
   useEffect(() => {
     const onPageHide = () => {
       if (!engineRunningRef.current) return;
       api.stopEngineKeepalive(sessionIdRef.current);
     };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && engineRunningRef.current) {
+        keepEngineLinesOnStopRef.current = true;
+        setEngineError("Analysis paused while page was inactive (press Go to resume)");
+        setEngineRunning(false);
+      }
+    };
     window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, []);
 
@@ -337,6 +351,7 @@ export function App() {
     const es = new EventSource(
       `/api/v1/engine/stream?sessionId=${encodeURIComponent(sid)}${tokenParam}`
     );
+    let sawStreamError = false;
 
     es.addEventListener("info", (evt) => {
       try {
@@ -350,17 +365,50 @@ export function App() {
       }
     });
 
-    es.addEventListener("engine_timeout", () => {
+    es.addEventListener("engine_state", (evt) => {
+      if (!sawStreamError) return;
+      sawStreamError = false;
+      try {
+        const data = JSON.parse((evt as MessageEvent).data) as {
+          searching?: boolean;
+        };
+        if (data.searching === false && startInFlightRef.current === 0) {
+          keepEngineLinesOnStopRef.current = true;
+          setEngineError("Analysis paused after disconnect (press Go to resume)");
+          setEngineRunning(false);
+        }
+      } catch {
+        // ignore malformed state chunk
+      }
+    });
+
+    es.addEventListener("engine_timeout", (evt) => {
+      try {
+        const data = JSON.parse((evt as MessageEvent).data) as {
+          searchGen?: number;
+        };
+        if (
+          typeof data.searchGen === "number" &&
+          data.searchGen < minAcceptedTimeoutGenRef.current
+        ) {
+          return;
+        }
+      } catch {
+        // fall through and pause
+      }
       keepEngineLinesOnStopRef.current = true;
       setEngineError("Analysis paused after time limit (press Go to resume)");
       setEngineRunning(false);
     });
 
     es.addEventListener("error", () => {
-      // Browser auto-reconnects EventSource while running
+      // Browser auto-reconnects EventSource while running; track disconnect so
+      // engine_state can reconcile if the server stopped an orphaned search.
+      sawStreamError = true;
     });
 
     return () => {
+      startReqSeqRef.current += 1;
       es.close();
       api.stopEngine(sid).catch(() => {});
     };
@@ -368,13 +416,21 @@ export function App() {
 
   // Clear stale engine lines & restart analysis when FEN/engine/multipv changes while running
   useEffect(() => {
-    if (!engineRunning && keepEngineLinesOnStopRef.current) {
-      keepEngineLinesOnStopRef.current = false;
-      return;
+    if (!engineRunning) {
+      lastSearchGenRef.current = 0;
+      minAcceptedTimeoutGenRef.current = 0;
+      if (keepEngineLinesOnStopRef.current) {
+        keepEngineLinesOnStopRef.current = false;
+        return;
+      }
     }
     setEngineLines({});
     if (!engineRunning || !selectedEngineId) return;
     setEngineError("");
+    const reqSeq = ++startReqSeqRef.current;
+    minAcceptedTimeoutGenRef.current =
+      Math.max(minAcceptedTimeoutGenRef.current, lastSearchGenRef.current) + 1;
+    startInFlightRef.current += 1;
     api
       .startEngine({
         sessionId: sessionIdRef.current,
@@ -382,9 +438,22 @@ export function App() {
         fen: currentFen,
         multipv,
       })
+      .then((res) => {
+        if (
+          reqSeq === startReqSeqRef.current &&
+          typeof res.searchGen === "number"
+        ) {
+          lastSearchGenRef.current = res.searchGen;
+          minAcceptedTimeoutGenRef.current = res.searchGen;
+        }
+      })
       .catch((err) => {
+        if (reqSeq !== startReqSeqRef.current) return;
         setEngineError(err instanceof Error ? err.message : String(err));
         setEngineRunning(false);
+      })
+      .finally(() => {
+        startInFlightRef.current = Math.max(0, startInFlightRef.current - 1);
       });
   }, [engineRunning, selectedEngineId, currentFen, multipv]);
 

@@ -543,16 +543,24 @@ void registerRoutes(httplib::Server& server, BaseManager& bases,
 		                            : "default";
 		auto lease = uci.openStream(sessionId);
 		auto idleTicks = std::make_shared<int>(0);
+		auto sentInitialState = std::make_shared<bool>(false);
 		res.set_header("Cache-Control", "no-cache");
 		res.set_header("Connection", "keep-alive");
 		res.set_header("X-Accel-Buffering", "no");
 
 		res.set_chunked_content_provider(
 		    "text/event-stream",
-		    [&uci, lease, idleTicks](size_t, httplib::DataSink& sink) {
+		    [&uci, lease, idleTicks, sentInitialState](size_t, httplib::DataSink& sink) {
 			    if (!lease) {
 				    sink.done();
 				    return false;
+			    }
+			    if (!*sentInitialState) {
+				    *sentInitialState = true;
+				    std::string chunk = "event: engine_state\ndata: " +
+				                        lease->initialStateJson().dump() +
+				                        "\n\n";
+				    return sink.write(chunk.data(), chunk.size());
 			    }
 			    for (;;) {
 				    SseEvent ev;
@@ -606,12 +614,14 @@ void registerRoutes(httplib::Server& server, BaseManager& bases,
 			return;
 		}
 		std::string err;
+		uint64_t searchGen = 0;
 		if (!uci.startAnalysis(sessionId, engineId, fen, multipv, threads,
-		                       hashMb, err)) {
+		                       hashMb, err, &searchGen)) {
 			sendError(res, 400, err);
 			return;
 		}
-		sendJson(res, 200, {{"ok", true}, {"engineId", engineId}});
+		sendJson(res, 200,
+		         {{"ok", true}, {"engineId", engineId}, {"searchGen", searchGen}});
 	});
 
 	// Engine stop
