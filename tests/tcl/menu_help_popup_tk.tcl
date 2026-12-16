@@ -197,6 +197,62 @@ check "and stays on screen" [expr {$x4 >= 0 && $x4 + $reqw <= $sw}] \
 .tmenu unpost
 update
 
+puts "\nwin32 placement: beside the native menu rect, flip on the screen edge"
+
+# Fake native menu rects: the Windows arithmetic pinned on any platform.
+# placeXY rect px py reqw reqh screenw screenh -> {x y}
+set gap $::menuHelp::gap
+
+# A menubar dropdown at {800 300 960 600}; the pointer is on a row at y=450.
+lassign [::menuHelp::placeXY {800 300 960 600} 900 450 120 80 1920 1080] px1 py1
+checkEq "the box sits just right of the menu rect" $px1 [expr {960 + $gap}]
+checkEq "and is centred on the hovered row" $py1 [expr {450 - 40}]
+
+# Near the right screen edge it flips to the left of the menu instead.
+lassign [::menuHelp::placeXY {800 300 960 600} 900 450 120 80 1000 1080] px2 py2
+checkEq "at the right edge it flips to the menu's left" $px2 \
+    [expr {800 - 120 - $gap}]
+checkEq "the vertical position is unchanged by the flip" $py2 $py1
+
+# Flip threshold boundary: fits exactly when right+gap+reqw == screenw.
+lassign [::menuHelp::placeXY {800 300 960 600} 900 450 120 80 1084 1080] px3 py3
+checkEq "the box stays right when it fits exactly" $px3 [expr {960 + $gap}]
+lassign [::menuHelp::placeXY {800 300 960 600} 900 450 120 80 1083 1080] px4 py4
+checkEq "one pixel narrower flips it left" $px4 [expr {800 - 120 - $gap}]
+
+# An open submenu is its own rect: the box sits beside the submenu, not the parent.
+lassign [::menuHelp::placeXY {400 200 560 500} 520 260 120 80 1920 1080] px5 py5
+checkEq "beside an open submenu's rect" $px5 [expr {560 + $gap}]
+
+# Vertical clamp to the menu's span: near the top row the box cannot rise
+# above the menu's top; near the bottom row it cannot fall below its bottom.
+lassign [::menuHelp::placeXY {800 300 960 600} 900 310 120 80 1920 1080] px6 py6
+checkEq "near the top row the box stops at the rect's top" $py6 300
+lassign [::menuHelp::placeXY {800 300 960 600} 900 590 120 80 1920 1080] px7 py7
+checkEq "near the bottom row it stops at the rect's bottom" $py7 520
+
+# A menu shorter than the box keeps the box's top at the menu's top.
+lassign [::menuHelp::placeXY {800 300 960 360} 900 330 120 80 1920 1080] px8 py8
+checkEq "a rect shorter than the box still starts at the rect's top" $py8 300
+
+# The flipped position is clamped into the screen when even the left side
+# cannot hold the box.
+lassign [::menuHelp::placeXY {700 300 900 600} 850 450 800 80 1000 1080] px9 py9
+checkEq "a flip that would leave the left edge is clamped to 0" $px9 0
+
+# No rect (command absent or the menu just closed): pointer-offset fallback.
+lassign [::menuHelp::placeXY "" 500 400 120 80 1920 1080] px10 py10
+checkEq "without a rect the box offsets right of the pointer" $px10 \
+    [expr {500 + $::menuHelp::pointerDx}]
+checkEq "and below the pointer" $py10 [expr {400 + $::menuHelp::pointerDy}]
+
+# The fallback keeps today's flip at the screen edges too.
+lassign [::menuHelp::placeXY "" 1900 1050 120 80 1920 1080] px11 py11
+checkEq "the fallback flips left near the right edge" $px11 \
+    [expr {1900 - 120 - 8}]
+checkEq "the fallback flips up near the bottom edge" $py11 \
+    [expr {1050 - 80 - 8}]
+
 puts "\nno menuHelpMessage writer, and the info bar keeps the comment"
 
 check "the hover handler never called updateStatusBar" \

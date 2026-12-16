@@ -19,8 +19,10 @@
 # On X11 the menu is Tk-drawn and reports its position, width and the row's
 # offset (yposition), so the box can sit beside the menu aligned with the
 # hovered row and flip to the left when it would leave the screen. On Windows
-# the native menu exposes no entry rectangle to Tk, so the box anchors near the
-# pointer, offset to the right and below so it is never under the cursor.
+# the menu is a native Win32 popup window, which Tk cannot describe; the C++
+# command sc_menuPopupRect returns that window's screen rectangle, so the box
+# sits beside the menu there too. Without it (command absent, no popup window)
+# the box falls back to an offset near the pointer.
 ################################################################################
 
 namespace eval ::menuHelp {
@@ -108,6 +110,44 @@ proc ::menuHelp::menuPath {w} {
     return ""
 }
 
+# Windows placement: beside the native popup menu described by rect
+# ("left top right bottom"), flipping to the menu's left when the right side
+# would leave the screen, level with the hovered row (centred on the pointer
+# and kept inside the menu's vertical span). An empty rect means no popup rect
+# is known: the box anchors near the pointer, offset right and below so it is
+# never under the cursor, flipping when it would leave the screen.
+# Pure arithmetic, so the harness can pin it on any platform.
+proc ::menuHelp::placeXY {rect px py reqw reqh screenw screenh} {
+    variable gap
+    variable pointerDx
+    variable pointerDy
+    if {$rect eq ""} {
+        set x [expr {$px + $pointerDx}]
+        set y [expr {$py + $pointerDy}]
+        if {$x + $reqw > $screenw} {
+            set x [expr {$px - $reqw - 8}]
+        }
+        if {$y + $reqh > $screenh} {
+            set y [expr {$py - $reqh - 8}]
+        }
+    } else {
+        lassign $rect left top right bottom
+        set x [expr {$right + $gap}]
+        if {$x + $reqw > $screenw} {
+            set x [expr {$left - $reqw - $gap}]
+        }
+        set y [expr {$py - $reqh / 2}]
+        if {$y < $top} { set y $top }
+        if {$y + $reqh > $bottom} { set y [expr {$bottom - $reqh}] }
+        if {$y < $top} { set y $top }
+    }
+    if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
+    if {$x < 0} { set x 0 }
+    if {$y + $reqh > $screenh} { set y [expr {$screenh - $reqh}] }
+    if {$y < 0} { set y 0 }
+    return [list $x $y]
+}
+
 # Handles <<MenuSelect>> on a menu: shows the highlighted entry's help beside
 # the menu, or hides the popup when there is no help or no active entry.
 proc ::menuHelp::select {w} {
@@ -156,14 +196,10 @@ proc ::menuHelp::select {w} {
 
     if {[tk windowingsystem] eq "win32"} {
         lassign [winfo pointerxy .] px py
-        set x [expr {$px + $pointerDx}]
-        set y [expr {$py + $pointerDy}]
-        if {$x + $reqw > $screenw} {
-            set x [expr {$px - $reqw - 8}]
-        }
-        if {$y + $reqh > $screenh} {
-            set y [expr {$py - $reqh - 8}]
-        }
+        set rect ""
+        catch { set rect [sc_menuPopupRect] }
+        lassign [::menuHelp::placeXY $rect $px $py $reqw $reqh \
+                     $screenw $screenh] x y
     } else {
         set mx [winfo rootx $m]
         set my [winfo rooty $m]

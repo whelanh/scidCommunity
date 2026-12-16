@@ -29,6 +29,7 @@
 #include "cloudfetch.h"
 #include "httppost.h"
 #include "httppost_redirect.h"
+#include "menu_popup.h"
 #include "dbasepool.h"
 #include "dstring.h"
 #include "engine.h"
@@ -11483,6 +11484,19 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   }
   httpPostWake.notify_one();
   Tcl_ResetResult(ti);
+  return TCL_OK;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_menuPopupRect:
+//    The screen rectangle of the open native menu popup window, as
+//    "left top right bottom" in screen pixels, or "" when no popup menu is
+//    open (or on platforms where Tk draws its own menus). Used by
+//    tcl/menu_help.tcl to place the hover-help popup beside the menu on
+//    Windows, where Tk exposes no geometry for the native menu window.
+int sc_menuPopupRect(ClientData, Tcl_Interp *ti, int, const char **) {
+  const std::string rect = menuPopupRect();
+  Tcl_SetObjResult(ti, Tcl_NewStringObj(rect.c_str(), -1));
   return TCL_OK;
 }
 
