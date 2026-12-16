@@ -46,7 +46,7 @@ proc lift {name} {
     }
     eval $text
 }
-foreach p {getMoves exportMoves exportLines markEngineLine rowEval branchUCI
+foreach p {getMoves exportMoves importLine exportLines importLines markEngineLine rowEval branchUCI
            dropDuplicateVar walkInto refreshMark firstPvLine linesAsComment
            copyLinesToComment} {
     lift $p
@@ -245,6 +245,60 @@ check "on another position nothing is copied" \
     [expr {![::enginewin::copyLinesToComment 1 .pv] && [sc_pos getComment] eq ""}]
 sc_move ply 2
 checkEq "and the searched move's comment is untouched" [sc_pos getComment] $before
+
+puts "the Lichess cloud-eval window's buttons"
+
+# The window's own code, with the real UCI-to-SAN conversion; only the pieces
+# of the full program it draws with are stubbed.
+namespace eval ::board {
+    variable squareIndex {}
+    foreach r {1 2 3 4 5 6 7 8} {
+        foreach f {a b c d e f g h} { lappend squareIndex $f$r }
+    }
+}
+proc ::board::sq {sqname} { return [lsearch -exact $::board::squareIndex $sqname] }
+if {[info commands ::tr] eq ""} { proc ::tr {key} { return $key } }
+proc ::themeScoreColor {args} { return black }
+source [file join $root tcl tools uci_format.tcl]
+source [file join $root tcl tools lichess_eval.tcl]
+
+checkEq "a Lichess score becomes an \[%eval\] with the depth" \
+    [::lichess_eval::evalValue 85 "" 42] {+0.85,42}
+checkEq "a mate keeps its sign, White's view" \
+    [::lichess_eval::evalValue "" -2 42] {#-2,42}
+
+sc_game new
+sc_move addSan {e4 e5}
+set lw .lichessEvalResult
+toplevel $lw
+ttk::frame $lw.content
+::lichess_eval::displayResult $lw \
+    {{"fen":"x","depth":42,"pvs":[{"moves":"g1f3 b8c6 f1b5","cp":31},{"moves":"b1c3 g8f6","cp":18}]}} \
+    [sc_pos fen]
+check "the window has the two Add buttons" \
+    [expr {[winfo exists $lw.buttons.addmove] && [winfo exists $lw.buttons.addlines]}]
+$lw.buttons.addlines invoke
+# At the end of the game the best line continues it, as in the engine window.
+checkEq "Add All Variations adds each line, marked Lichess with its score" [body] \
+    {1.e4 e5 2.Nf3 {Lichess [%eval +0.31,42]} ( 2.Nc3 {Lichess [%eval +0.18,42]} 2...Nf6 ) 2...Nc6 3.Bb5 *}
+checkEq "and the board stays where it was" [sc_pos location] 2
+$lw.buttons.addlines invoke
+checkEq "pressing it again adds no copies" [llength [regexp -all -inline Lichess [body]]] 2
+$lw.buttons.addmove invoke
+checkEq "Add Move plays the best line's first move" \
+    [list [sc_pos location] [sc_game info previousMoveNT]] {3 Nf3}
+set before [body]
+$lw.buttons.addlines invoke
+checkEq "on another position the buttons add nothing" [body] $before
+sc_game new
+sc_move addSan {d4}
+destroy $lw.result $lw.buttons
+::lichess_eval::displayResult $lw \
+    {{"depth":30,"pvs":[{"moves":"d7d5 c2c4","mate":-4}]}} [sc_pos fen]
+$lw.buttons.addlines invoke
+checkEq "a line from Black's move is numbered and marked" [body] \
+    {1.d4 d5 {Lichess [%eval #-4,30]} 2.c4 *}
+destroy $lw
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

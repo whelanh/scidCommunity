@@ -2663,6 +2663,16 @@ proc ::enginewin::exportMoves {w index} {
     if {[catch {::enginewin::getMoves $w $index} line]} {
         return false
     }
+    return [::enginewin::importLine $line]
+}
+
+# Add one line of moves ("1.e4 e5 2.Nf3" or "3...Nc6"), as text, at the cursor,
+# and leave the cursor at its end. When the line is already in the game here it
+# is not added again: the cursor walks into the copy that is there. Return false
+# when nothing was added (a finish pass is running, or the moves do not fit the
+# position). The engine window and the Lichess cloud-eval window both use it.
+proc ::enginewin::importLine {line} {
+    if {[info exists ::finishgame::active] && $::finishgame::active} { return false }
     set before [list [sc_pos location] [sc_game info previous]]
     ::undoFeature save
     set location [sc_move pgn]
@@ -2879,23 +2889,38 @@ proc ::enginewin::exportLines {id w} {
     # block still carries the header tag, so that is the block to export.
     set i_line [::enginewin::firstPvLine $w]
     if {$i_line eq ""} { return }
-    set location [sc_move pgn]
     set engine ""
     catch { set engine $::enginewin_lastengine($id) }
-    set first 1
+    set rows {}
     while {![catch {::enginewin::getMoves $w $i_line.end} line]} {
         lassign [$w tag nextrange header "$i_line.end linestart"] is_latest
         if {$is_latest eq ""} { break }
-        if {$first} { ::undoFeature save ; set first 0 }
-        set eval [::enginewin::rowEval $w $i_line]
+        lappend rows [list $line [::enginewin::rowEval $w $i_line]]
+        incr i_line
+    }
+    ::enginewin::importLines $rows $engine
+}
+
+# Add lines to the game as variations of the next move, the cursor staying put.
+# `rows` is a list of {moves eval}: the moves as text ("1.e4 e5 2.Nf3"), the
+# eval an [%eval] value in White's view ("+0.85,24", "#-2") or "". Each line
+# carries `source` (the engine's name, or "Lichess") and its eval as a comment
+# after its first move. The engine window and the Lichess cloud-eval window
+# both use it.
+proc ::enginewin::importLines {rows source} {
+    if {[info exists ::finishgame::active] && $::finishgame::active} { return }
+    if {![llength $rows]} { return }
+    set location [sc_move pgn]
+    ::undoFeature save
+    foreach row $rows {
+        lassign $row line eval
         set count [sc_var count]
-        catch {sc_game import [::enginewin::markEngineLine $line $engine $eval]}
+        catch {sc_game import [::enginewin::markEngineLine $line $source $eval]}
         sc_move pgn $location
         # Adding the lines again at the same position does not stack copies: the
         # line already there keeps its place and takes the new score.
         set dup [::enginewin::dropDuplicateVar $count]
-        if {$dup ne ""} { ::enginewin::refreshMark {*}$dup $engine $eval }
-        incr i_line
+        if {$dup ne ""} { ::enginewin::refreshMark {*}$dup $source $eval }
     }
     ::notify::PosChanged pgnonly
 }

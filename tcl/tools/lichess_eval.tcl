@@ -8,6 +8,8 @@
 namespace eval ::lichess_eval {
     variable apiUrl "https://lichess.org/api/cloud-eval"
     variable multiPv 5
+    # The lines the window shows: {fen rows}, see displayResult.
+    variable shown {}
     variable pvData
     array set pvData {}
     variable lastFen ""
@@ -478,6 +480,7 @@ proc ::lichess_eval::doRefresh {} {
     set queryBuf ""
 
     # Clear existing display
+    set ::lichess_eval::shown {}
     if {[winfo exists $w.result]}  { destroy $w.result }
     if {[winfo exists $w.error]}   { destroy $w.error }
     if {[winfo exists $w.buttons]} { destroy $w.buttons }
@@ -664,6 +667,7 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
     pack $w.result.lines -fill both -expand 1 -pady {0 10}
 
     set lineNum 1
+    set rows {}
     foreach pv $pvs {
         lassign $pv uciMoves cp mate
 
@@ -695,6 +699,11 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
         # Tag the entire PV block for click detection
         $w.result.lines tag add pvline$lineNum $blockStart "end-2c"
 
+        if {$numberedMoves ne ""} {
+            lappend rows [list $numberedMoves \
+                [::lichess_eval::evalValue $cp $mate $depth]]
+        }
+
         incr lineNum
     }
 
@@ -702,10 +711,19 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
 
     $w.result.lines configure -state disabled
 
-    # Close button
+    # The lines shown, for the Add buttons: the position they belong to and
+    # one {moves eval} row per line, best first.
+    set ::lichess_eval::shown [list $fen $rows]
+
+    # Add Move / Add All Variations, as in the engine window, and Close
     ttk::frame $w.buttons
     pack $w.buttons -fill x -pady {10 0}
+    ttk::button $w.buttons.addmove -text [tr AddMove] \
+        -command ::lichess_eval::addBestMove
+    ttk::button $w.buttons.addlines -text [tr AddAllVariations] \
+        -command ::lichess_eval::addAllLines
     ttk::button $w.buttons.close -text "Close" -command "destroy $w"
+    pack $w.buttons.addmove $w.buttons.addlines -side left -padx {0 6}
     pack $w.buttons.close -side right
 
     bind $w <Escape> "destroy $w"
@@ -713,6 +731,60 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
     focus $w.buttons.close
 
     bind $w <Destroy> [list ::lichess_eval::cleanupPvData $w.result.lines]
+}
+
+# ::lichess_eval::evalValue
+#   The [%eval] value for a Lichess line: "+0.85,42", "#3", "#-2,42". Lichess
+#   scores are White's view already, as [%eval] wants them. "" with no score.
+#
+proc ::lichess_eval::evalValue {cp mate depth} {
+    if {$mate ne ""} {
+        set eval "#$mate"
+    } elseif {$cp ne ""} {
+        set eval [format %+.2f [expr {$cp / 100.0}]]
+    } else {
+        return ""
+    }
+    if {[string is integer -strict $depth]} { append eval ",$depth" }
+    return $eval
+}
+
+# ::lichess_eval::shownRows
+#   The {moves eval} rows the window shows, or "" when there are none or they
+#   belong to another position: the board moved and the window has not caught
+#   up yet (its refresh waits out a short debounce).
+#
+proc ::lichess_eval::shownRows {} {
+    variable shown
+    if {[llength $shown] != 2} { return "" }
+    lassign $shown fen rows
+    if {[lrange [split $fen] 0 3] ne [lrange [split [sc_pos fen]] 0 3]} {
+        return ""
+    }
+    return $rows
+}
+
+# ::lichess_eval::addBestMove
+#   The Add Move button: plays the first move of the best line, as the engine
+#   window's button does.
+#
+proc ::lichess_eval::addBestMove {} {
+    set rows [::lichess_eval::shownRows]
+    if {![llength $rows]} { return }
+    set first [lindex [split [lindex $rows 0 0]] 0]
+    if {$first eq ""} { return }
+    ::enginewin::importLine $first
+}
+
+# ::lichess_eval::addAllLines
+#   The Add All Variations button: adds every line shown as a variation of the
+#   next move, each marked "Lichess" with its score, as the engine window's
+#   button does with the engine's lines.
+#
+proc ::lichess_eval::addAllLines {} {
+    set rows [::lichess_eval::shownRows]
+    if {![llength $rows]} { return }
+    ::enginewin::importLines $rows Lichess
 }
 
 # ::lichess_eval::handleClick
@@ -747,6 +819,7 @@ proc ::lichess_eval::cleanupPvData {textWidget} {
     foreach key [array names pvData "${textWidget},*"] {
         unset pvData($key)
     }
+    set ::lichess_eval::shown {}
     if {$pendingFd ne ""} {
         catch { close $pendingFd }
         set pendingFd ""
