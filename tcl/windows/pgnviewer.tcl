@@ -448,6 +448,9 @@ namespace eval ::pgnviewer {
         set ::pgnviewer::_engine($n) ""
         set ::pgnviewer::_evalEngine($n) 0
         set ::pgnviewer::_scores($n) {}
+        foreach a {_barValue _barText _barMatch} {
+            catch {array unset ::pgnviewer::$a $n,*}
+        }
         set ::pgnviewer::_MaxY($n) 6
         set ::pgnviewer::_evalMove($n) {}
         set ::pgnviewer::_evalType($n) $::pgnviewer::evalType
