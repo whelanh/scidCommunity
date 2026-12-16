@@ -546,10 +546,17 @@ set helpText(MainWindow) {<h1>scidCommunity main window</h1>
   <b>[F9]</b> function key.
   </p>
   <p>
-  On the right hand side of the board the material balance can be
-  displayed by small piece symbols. E.g. if white has captured a
-  bishop while black has captured a knight, a white bishop and a black
-  knight show up.
+  Beside the board the material balance can be shown by small piece
+  symbols: each side's row shows the enemy pieces that side has captured,
+  in the captured pieces' own colours. A level position leaves the row
+  blank. The material button on the board's toolbar switches the balance
+  on and off and stays pressed while it is on; <b>Show Material Values</b>
+  in the right-click menu of the game information area is the same switch.
+  </p>
+  <p>
+  Hovering the mouse pointer over the evaluation bar shows the current
+  evaluation as a number, such as <b>+1.27</b>, <b>-0.45</b> or <b>+M12</b>
+  for a mate in twelve.
   </p>
   <h3>The status bar</h3>
   <p>
@@ -4837,6 +4844,15 @@ set helpText(Options) {<h1>Options and preferences</h1>
   <p>
   The fixed font should be a fixed-width (not proportional) font. It is used
   for the <a Tree>tree</a> and <a Crosstable>crosstable</a> windows.
+  </p>
+  
+  <h3><name AnalysisSettings>Analysis settings</name></h3>
+  <p>
+  The <b>Analysis</b> page of the preferences dialog
+  (<menu>Options: Configure Scid</menu>) holds the <b>Evaluation Bar Range</b>:
+  the number of pawns the evaluation bar shows from its centre to each end,
+  from 4 to 20. The default is 4. Ticks and the red centre line follow the
+  range, and a score beyond it is drawn at the end of the bar.
   </p>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>

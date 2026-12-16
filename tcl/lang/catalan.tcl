@@ -2522,6 +2522,9 @@ translate K Ambiguous {Ambigu}
 #Preferences Dialog
 translate K OptionsToolbar "Barra d'eines de la finestra principal"
 translate K OptionsBoard "Escaquer"
+# ====== TODO To be translated ======
+translate K OptionsAnalysis {Analysis}
+translate K OptionsEvalBarRange {Evaluation Bar Range}
 translate K OptionsBoardSize "Tamany de l'escaquer"
 translate K OptionsBoardPieces "Estil de peces"
 translate K OptionsInternationalization "Localització"

@@ -2519,6 +2519,9 @@ translate J Ambiguous {Двосмислено}
 #Preferences Dialog
 translate J OptionsToolbar "Тоолбар"
 translate J OptionsBoard "Шаховска табла"
+# ====== TODO To be translated ======
+translate J OptionsAnalysis {Analysis}
+translate J OptionsEvalBarRange {Evaluation Bar Range}
 translate J OptionsBoardSize "Величина плоче"
 translate J OptionsBoardPieces "Пиеце Стиле"
 translate J OptionsInternationalization "Интернационализација"

@@ -2478,6 +2478,9 @@ translate b Ambiguous {অস্পষ্ট}
 #Preferences Dialog
 translate b OptionsToolbar "টুলবার"
 translate b OptionsBoard "দাবাবোর্ড"
+# ====== TODO To be translated ======
+translate b OptionsAnalysis {Analysis}
+translate b OptionsEvalBarRange {Evaluation Bar Range}
 translate b OptionsBoardSize "বোর্ডের আকার"
 translate b OptionsBoardPieces "টুকরা শৈলী"
 translate b OptionsInternationalization "আন্তর্জাতিকীকরণ"

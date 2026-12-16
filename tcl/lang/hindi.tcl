@@ -2478,6 +2478,9 @@ translate h Ambiguous {अस्पष्ट}
 #Preferences Dialog
 translate h OptionsToolbar "उपकरण पट्टी"
 translate h OptionsBoard "बिसात"
+# ====== TODO To be translated ======
+translate h OptionsAnalysis {Analysis}
+translate h OptionsEvalBarRange {Evaluation Bar Range}
 translate h OptionsBoardSize "बोर्ड का आकार"
 translate h OptionsBoardPieces "टुकड़ा शैली"
 translate h OptionsInternationalization "अंतर्राष्ट्रीयकरण"

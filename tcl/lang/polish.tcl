@@ -2532,6 +2532,9 @@ translate P Ambiguous {Niejednoznaczne}
 #Preferences Dialog
 translate P OptionsToolbar "Pasek narzędzi"
 translate P OptionsBoard "Szachownica"
+# ====== TODO To be translated ======
+translate P OptionsAnalysis {Analysis}
+translate P OptionsEvalBarRange {Evaluation Bar Range}
 translate P OptionsBoardSize "Rozmiar szachownicy"
 translate P OptionsBoardPieces "Styl figur"
 translate P OptionsInternationalization "Ustawienia językowe"

@@ -163,6 +163,9 @@ set ::markType square
 # boardCoords: 1-4 to show board Coordinates, 0 to hide them.
 set boardCoords 0
 
+# Eval-bar range: pawns shown from the centre to each end of the bar (4-20).
+set ::board::evalBarRange 4
+
 # autoResizeBoard:
 # resize the board to fit the container
 set autoResizeBoard 1
@@ -685,6 +688,9 @@ options.store ::userColorSchemes {}
 # was loaded). Registered here so the user's choice survives a restart.
 options.store ::markColor green
 options.store ::markType square
+
+# Eval-bar range (default set above, before the options file was loaded).
+options.store ::board::evalBarRange 4
 
 # PGN tag ordering (defaults set above, before the options file was loaded).
 options.store ::pgn::tagOrder

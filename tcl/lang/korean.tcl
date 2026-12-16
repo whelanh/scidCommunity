@@ -2519,6 +2519,9 @@ translate k Ambiguous {모호한}
 #Preferences Dialog
 translate k OptionsToolbar "도구바"
 translate k OptionsBoard "체스판"
+# ====== TODO To be translated ======
+translate k OptionsAnalysis {Analysis}
+translate k OptionsEvalBarRange {Evaluation Bar Range}
 translate k OptionsBoardSize "보드 크기"
 translate k OptionsBoardPieces "조각 스타일"
 translate k OptionsInternationalization "국제화"

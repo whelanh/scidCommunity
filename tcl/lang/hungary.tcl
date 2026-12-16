@@ -2501,6 +2501,9 @@ translate H Ambiguous {Kétértelmû}
 #Preferences Dialog
 translate H OptionsToolbar "Eszköztár"
 translate H OptionsBoard "Sakktábla"
+# ====== TODO To be translated ======
+translate H OptionsAnalysis {Analysis}
+translate H OptionsEvalBarRange {Evaluation Bar Range}
 translate H OptionsBoardSize "Táblaméret"
 translate H OptionsBoardPieces "Figurák stílusa"
 translate H OptionsInternationalization "Nemzetközivé válás"

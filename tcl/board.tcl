@@ -679,7 +679,7 @@ proc ::board::new {w {psize 40} } {
   set ::board::_drag($w) -1
   set ::board::_showmat($w) 0
   set ::board::_evalbarShow($w) 0
-  set ::board::_evalbarMaxScore($w) 4
+  set ::board::_evalbarMaxScore($w) [::board::evalBarRangeValue $::board::evalBarRange]
   set ::board::_evalbarScore($w) 0
   set ::board::_evalbarHeight($w) 0
   set ::board::_evalbarWidth($w) 0
@@ -780,9 +780,11 @@ proc ::board::addNamesBar {w {varname}} {
   grid columnconfigure $w.playerB 3 -weight 1
   grid $w.playerB -row 3 -column 3 -columnspan 8 -sticky news -pady 4
 
-  ttk_canvas $w.playerW.materialDiff -height 20 -width 0
+  set matBg "white"
+  catch { set matBg $::squareColor_lite }
+  ttk_canvas $w.playerW.materialDiff -height 20 -width 0 -background $matBg
   grid $w.playerW.materialDiff -row 0 -column 3 -sticky e
-  ttk_canvas $w.playerB.materialDiff -height 20 -width 0
+  ttk_canvas $w.playerB.materialDiff -height 20 -width 0 -background $matBg
   grid $w.playerB.materialDiff -row 0 -column 3 -sticky e
   grid remove $w.playerW.materialDiff $w.playerB.materialDiff
 
@@ -843,9 +845,10 @@ proc ::board::addInfoBar {w varname} {
   ttk::button $w.bar.endvar -image ::icon::tb_end -style Toolbutton
   set menu [::board::newToolBar_ $w $varname]
   ttk::button $w.bar.flip -image ::icon::tb_flip -command { toggleRotateBoard } -style Toolbutton
-  ttk::button $w.bar.material -image ::icon::tb_material -style Toolbutton -command {
-    set ::gameInfo(showMaterial) [::board::toggleMaterial .main.board]
-  }
+  # A checkbutton so the theme's selected look carries the shared state.
+  ttk::checkbutton $w.bar.material -image ::icon::tb_material -style Toolbutton \
+      -variable ::gameInfo(showMaterial) -onvalue 1 -offvalue 0 \
+      -command { ::showMaterialChanged }
   ::utils::tooltip::Set $w.bar.flip "$::tr(FlipBoard)"
   ::utils::tooltip::Set $w.bar.material "$::tr(ShowHideMaterial)"
   ttk::button $w.bar.score -image ::icon::tb_score -style Toolbutton -command {
@@ -1001,10 +1004,47 @@ proc ::board::drawEvalBar_ { w } {
     ::board::updateEvalBar $w $::board::_evalbarScore($w)
 }
 
+# The evaluation as the app writes a score: "+1.27" / "-0.45" / "0.00", or
+# "+M12" / "-M5" for a mate. "" (no score) clears the text.
+proc ::board::evalBarScoreText { score } {
+    if { $score eq "" } { return "" }
+    if { [regexp {^([+-])M([0-9]+)$} $score -> sign n] } {
+        return "${sign}M$n"
+    }
+    if { [string is double -strict $score] } {
+        return [format "%+.2f" $score]
+    }
+    return ""
+}
+
+# The eval-bar range is half the bar in pawns: a whole number 4-20. An unset or
+# invalid value falls back to the default 4.
+if { ![info exists ::board::evalBarRange] } {
+    set ::board::evalBarRange 4
+}
+proc ::board::evalBarRangeValue { range } {
+    if { ![string is integer -strict $range] } { return 4 }
+    if { $range < 4 } { return 4 }
+    if { $range > 20 } { return 20 }
+    return $range
+}
+proc ::board::setEvalBarRange { range } {
+    set ::board::evalBarRange [::board::evalBarRangeValue $range]
+    foreach w [array names ::board::_evalbarMaxScore] {
+        if { ![winfo exists $w] } { continue }
+        set ::board::_evalbarMaxScore($w) $::board::evalBarRange
+        if { $::board::_evalbarShow($w) } { ::board::drawEvalBar_ $w }
+    }
+    return $::board::evalBarRange
+}
+
 # Update the score bar (if it is visibile) to reflect the provided score.
 # The score value is from white prospective. An empty "" value means no score.
 proc ::board::updateEvalBar { w score } {
     set ::board::_evalbarScore($w) $score
+    if { [winfo exists $w.score] } {
+        ::utils::tooltip::Set $w.score [::board::evalBarScoreText $score]
+    }
     if { ! $::board::_evalbarShow($w) } { return }
 
     if { $score eq "" } {
@@ -3234,10 +3274,14 @@ proc ::board::material {w} {
         }
     }
   }
-  set col b
-  if {[string first "dark" [ttk::style theme use]] != -1} { set col w }
-  ::board::addMaterial $w.playerW.materialDiff $mat(W) $col
-  ::board::addMaterial $w.playerB.materialDiff $mat(B) $col
+  # Each side shows the enemy pieces it captured, in the captured pieces' own
+  # colours, on a light-square background so both read on any theme.
+  set matBg "white"
+  catch { set matBg $::squareColor_lite }
+  $w.playerW.materialDiff configure -background $matBg
+  $w.playerB.materialDiff configure -background $matBg
+  ::board::addMaterial $w.playerW.materialDiff $mat(W) b
+  ::board::addMaterial $w.playerB.materialDiff $mat(B) w
   ::board::configureMaterialBar $w
 }
 
@@ -3253,8 +3297,11 @@ proc ::board::addMaterial { w pieces c} {
     $w create image $x $y -image $c${piece}20 -tag material
   }
 }
-proc ::board::toggleMaterial {w} {
-  set ::board::_showmat($w) [expr {1 - $::board::_showmat($w)}]
+# Show or hide the material row of one board. The state comes from the caller
+# (the shared setting), never from a blind flip, so the row and its controls
+# cannot drift apart.
+proc ::board::showMaterial {w on} {
+  set ::board::_showmat($w) [expr {$on ? 1 : 0}]
   if {!$::board::_showmat($w)} {
     set ::board::_matDiff(W,$w) 0
     set ::board::_matDiff(B,$w) 0
@@ -3278,6 +3325,10 @@ proc ::board::toggleMaterial {w} {
   }
   ::board::update $w
   return $::board::_showmat($w)
+}
+
+proc ::board::toggleMaterial {w} {
+  return [::board::showMaterial $w [expr {!$::board::_showmat($w)}]]
 }
 
 ################################################################################

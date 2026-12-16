@@ -2553,6 +2553,9 @@ translate S Ambiguous {Ambiguo}
 #Preferences Dialog
 translate S OptionsToolbar "Barra de herramientas ventana principal"
 translate S OptionsBoard "Tablero"
+# ====== TODO To be translated ======
+translate S OptionsAnalysis {Analysis}
+translate S OptionsEvalBarRange {Evaluation Bar Range}
 translate S OptionsBoardSize "Tamaño del tablero"
 translate S OptionsBoardPieces "Estilo de piezas"
 translate S OptionsInternationalization "Internacionalización"

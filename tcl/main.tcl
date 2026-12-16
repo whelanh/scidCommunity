@@ -644,8 +644,17 @@ proc main_isFlipped {} {
 ############################################################
 ### The board:
 
+# The material row and the Game Info material line follow one persisted setting,
+# ::gameInfo(showMaterial). The checkbuttons bound to it flip the variable
+# themselves, so showMaterialChanged applies the value they just stored; the
+# menu command entry uses toggleShowMaterial, which flips and then applies.
+proc showMaterialChanged {} {
+    ::board::showMaterial .main.board $::gameInfo(showMaterial)
+    updateGameInfo
+}
 proc toggleShowMaterial {} {
-    board::toggleMaterial .main.board
+    set ::gameInfo(showMaterial) [expr {!$::gameInfo(showMaterial)}]
+    showMaterialChanged
 }
 
 # MouseWheel in main window:
@@ -2074,13 +2083,13 @@ proc CreateMainBoard { {w} } {
   "
   ::options.store ::showEvalBar($w) 1
   if {$::showEvalBar($w)} { ::board::toggleEvalBar $w.board }
-  if {$::gameInfo(showMaterial)} { ::board::toggleMaterial $w.board }
 
   ::options.store ::infoBarMode normal
   ::board::addNamesBar $w.board gamePlayers
   ::board::addInfoBar $w.board gameInfoBar
+  ::board::showMaterial $w.board $::gameInfo(showMaterial)
 
-  set ::gameInfoBar(tb_BD_Material) "set ::gameInfo(showMaterial) \[::board::toggleMaterial $w.board\]"
+  set ::gameInfoBar(tb_BD_Material) {toggleShowMaterial}
   set ::gameInfoBar(tb_BD_Scorebar) [list apply {{w} {
     set ::showEvalBar($w) [::board::toggleEvalBar $w.board]
     unset -nocomplain ::mainEvalBarEngineID_
@@ -2211,7 +2220,7 @@ proc CreateGameInfo {} {
           -variable gameInfo(hideNextMove) -offvalue 0 -onvalue 1 -command updateBoard
 
   .main.gameInfo.menu add checkbutton -label GInfoMaterial -variable gameInfo(showMaterial) -offvalue 0 -onvalue 1 \
-          -command { toggleShowMaterial }
+          -command { showMaterialChanged }
 
   .main.gameInfo.menu add checkbutton -label GInfoFEN \
           -variable gameInfo(showFEN) -offvalue 0 -onvalue 1 -command updateBoard

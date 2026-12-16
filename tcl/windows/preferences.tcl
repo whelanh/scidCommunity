@@ -233,6 +233,44 @@ proc ::preferences::pgnExport { t } {
     ::preferences::tagOrderPopulate $t.listf.lb
 }
 
+# Only 4..20 are meaningful. An empty field or a prefix that can still become
+# one of those values ("1", "2") is allowed while editing so the spinbox can be
+# cleared and retyped; applyEvalBarRange stores only a complete value in range
+# and puts the stored number back otherwise.
+proc ::preferences::validateEvalBarRange {new} {
+    if {$new eq ""} { return 1 }
+    return [regexp {^(?:[4-9]|1|2|1[0-9]|20)$} $new]
+}
+proc ::preferences::evalBarRangeChanged {args} {
+    set new $::preferences::evalBarRangeDisplay
+    if {[string is integer -strict $new] && $new >= 4 && $new <= 20} {
+        ::board::setEvalBarRange $new
+    }
+}
+proc ::preferences::applyEvalBarRange {} {
+    set new $::preferences::evalBarRangeDisplay
+    if {[string is integer -strict $new] && $new >= 4 && $new <= 20} {
+        ::board::setEvalBarRange $new
+        set ::preferences::evalBarRangeDisplay $::board::evalBarRange
+    } else {
+        set ::preferences::evalBarRangeDisplay $::board::evalBarRange
+    }
+}
+proc ::preferences::analysis { t } {
+    if {![info exists ::board::evalBarRange]} { set ::board::evalBarRange 4 }
+    set ::preferences::evalBarRangeDisplay $::board::evalBarRange
+    catch { trace remove variable ::preferences::evalBarRangeDisplay write ::preferences::evalBarRangeChanged }
+    trace add variable ::preferences::evalBarRangeDisplay write ::preferences::evalBarRangeChanged
+    ttk::label $t.rangeLabel -text "[tr OptionsEvalBarRange]:" -anchor w
+    ttk::spinbox $t.range -from 4 -to 20 -increment 1 -width 4 \
+        -textvariable ::preferences::evalBarRangeDisplay \
+        -validate key -validatecommand {::preferences::validateEvalBarRange %P} \
+        -command {::preferences::applyEvalBarRange}
+    bind $t.range <FocusOut> {::preferences::applyEvalBarRange}
+    pack $t.rangeLabel -anchor w
+    pack $t.range -anchor w -pady {2 0}
+}
+
 proc ::preferences::updateScrollBar { w } {
   set l [winfo reqwidth $w.f]
   set h [winfo reqheight $w.f]
@@ -269,6 +307,7 @@ proc ::preferences::Open { {toggle ""} } {
   set idx 0
   set configList {}
   lappend configList [tr OptionsBoard] chooseBoardColors
+  lappend configList [tr OptionsAnalysis] ::preferences::analysis
   lappend configList [tr OptionsFonts] ::preferences::fonts
   lappend configList [tr OptionsToolbar] ConfigToolbar
   lappend configList [tr OptionsInternationalization] ::preferences::internationalization
