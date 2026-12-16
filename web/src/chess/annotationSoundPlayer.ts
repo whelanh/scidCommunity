@@ -101,6 +101,15 @@ export function cancelAnnotationCues(): void {
 }
 
 /**
+ * Drop cues that are still waiting for the audio context or their buffers, so
+ * they cannot start after the cursor has moved on. Cues already playing are
+ * left alone, as desktop leaves them when stepping onto a plain move.
+ */
+export function cancelPendingAnnotationCues(): void {
+  playToken++;
+}
+
+/**
  * Warm the Web Audio context (call from a user gesture) and pre-decode all
  * seven cue buffers so the first annotated forward step has zero fetch delay.
  */
@@ -121,11 +130,6 @@ export interface PlayAnnotationCuesOptions {
   delayMs?: number;
 }
 
-/**
- * Play one or more annotation cues sequentially. Cancels any in-flight cues
- * from an earlier step when `cues` is non-empty; a plain move (`cues = []`)
- * plays nothing and leaves any prior cue undisturbed (matching desktop).
- */
 async function resumeWithTimeout(
   ctx: AudioContext,
   timeoutMs: number
@@ -143,6 +147,11 @@ async function resumeWithTimeout(
   }
 }
 
+/**
+ * Play one or more annotation cues sequentially. Cancels any in-flight cues
+ * from an earlier step when `cues` is non-empty; a plain move (`cues = []`)
+ * plays nothing and leaves any prior cue undisturbed (matching desktop).
+ */
 export async function playAnnotationCues(
   cues: readonly AnnotationCueName[],
   options?: PlayAnnotationCuesOptions

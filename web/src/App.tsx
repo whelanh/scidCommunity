@@ -18,6 +18,7 @@ import {
 } from "./chess/annotationCues";
 import {
   cancelAnnotationCues,
+  cancelPendingAnnotationCues,
   playAnnotationCues,
   preloadAnnotationCues,
 } from "./chess/annotationSoundPlayer";
@@ -801,6 +802,8 @@ export function App() {
       cancelAnnotationCues();
       return;
     }
+    // A cue still loading for the move just left must not start late.
+    cancelPendingAnnotationCues();
     if (!annotationCuesEnabledRef.current) return;
 
     const node = currentNodeRef.current;
