@@ -279,54 +279,100 @@ class CdpClient {
     this.ws = null;
   }
 
+  #rejectAll(err) {
+    for (const entry of this.pending.values()) {
+      clearTimeout(entry.timer);
+      entry.reject(err);
+    }
+    this.pending.clear();
+    for (const listeners of this.eventListeners.values()) {
+      for (const entry of listeners) {
+        clearTimeout(entry.timer);
+        entry.reject(err);
+      }
+    }
+    this.eventListeners.clear();
+  }
+
   async connect() {
     await new Promise((resolve, reject) => {
+      let opened = false;
       const ws = new WebSocket(this.wsUrl);
       this.ws = ws;
-      ws.addEventListener("open", () => resolve());
-      ws.addEventListener("error", (err) => reject(err));
+      ws.addEventListener("open", () => {
+        opened = true;
+        resolve();
+      });
+      ws.addEventListener("error", (ev) => {
+        const err = new Error(ev?.message || "CDP WebSocket error");
+        if (!opened) reject(err);
+        this.#rejectAll(err);
+      });
+      ws.addEventListener("close", () => {
+        const err = new Error("CDP WebSocket closed");
+        if (!opened) reject(err);
+        this.#rejectAll(err);
+      });
       ws.addEventListener("message", (ev) => {
         const msg = JSON.parse(String(ev.data));
         if (msg.id && this.pending.has(msg.id)) {
-          const { resolve: res, reject: rej } = this.pending.get(msg.id);
+          const entry = this.pending.get(msg.id);
           this.pending.delete(msg.id);
-          if (msg.error) rej(new Error(`CDP error: ${JSON.stringify(msg.error)}`));
-          else res(msg.result);
+          clearTimeout(entry.timer);
+          if (msg.error) entry.reject(new Error(`CDP error: ${JSON.stringify(msg.error)}`));
+          else entry.resolve(msg.result);
         } else if (msg.method && this.eventListeners.has(msg.method)) {
           const listeners = this.eventListeners.get(msg.method);
           this.eventListeners.delete(msg.method);
-          for (const fn of listeners) fn(msg.params);
+          for (const entry of listeners) {
+            clearTimeout(entry.timer);
+            entry.resolve(msg.params);
+          }
         }
       });
     });
   }
 
   waitForEvent(method, timeoutMs = 15_000) {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+      return Promise.reject(new Error("CDP WebSocket is not open"));
+    }
     return new Promise((resolve, reject) => {
-      const onEvent = (params) => {
-        clearTimeout(timer);
-        resolve(params);
-      };
-      const timer = setTimeout(() => {
+      const entry = { resolve, reject, timer: null };
+      entry.timer = setTimeout(() => {
         const list = this.eventListeners.get(method);
         if (list) {
-          const idx = list.indexOf(onEvent);
+          const idx = list.indexOf(entry);
           if (idx >= 0) list.splice(idx, 1);
           if (list.length === 0) this.eventListeners.delete(method);
         }
         reject(new Error(`Timed out waiting for CDP event: ${method}`));
       }, timeoutMs);
       const list = this.eventListeners.get(method) || [];
-      list.push(onEvent);
+      list.push(entry);
       this.eventListeners.set(method, list);
     });
   }
 
-  send(method, params = {}) {
+  send(method, params = {}, timeoutMs = 15_000) {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+      return Promise.reject(new Error("CDP WebSocket is not open"));
+    }
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.ws.send(JSON.stringify({ id, method, params }));
+      const timer = setTimeout(() => {
+        if (this.pending.delete(id)) {
+          reject(new Error(`Timed out waiting for CDP response: ${method}`));
+        }
+      }, timeoutMs);
+      this.pending.set(id, { resolve, reject, timer });
+      try {
+        this.ws.send(JSON.stringify({ id, method, params }));
+      } catch (err) {
+        clearTimeout(timer);
+        this.pending.delete(id);
+        reject(err);
+      }
     });
   }
 
@@ -345,6 +391,7 @@ class CdpClient {
   }
 
   close() {
+    this.#rejectAll(new Error("CDP client closed"));
     try {
       this.ws?.close();
     } catch {
