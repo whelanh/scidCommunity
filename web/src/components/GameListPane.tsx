@@ -39,7 +39,7 @@ interface GameListPaneProps {
   onQuickPlayerSearch: (player: string) => void;
   onOpenHeaderSearch: () => void;
   collapsed: boolean;
-  onToggleCollapse: () => void;
+  onToggleCollapse?: () => void;
 }
 
 const PAGE_SIZE = 100;
@@ -326,14 +326,16 @@ export function GameListPane({
       <div className="pane-header">
         <div className="gamelist-controls">
           <PaneDragHandle paneId="gamelist" />
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={onToggleCollapse}
-            title={collapsed ? "Expand Game List" : "Collapse Game List"}
-          >
-            {collapsed ? "▲" : "▼"}
-          </button>
+          {onToggleCollapse && (
+            <button
+              type="button"
+              className="btn btn-icon"
+              onClick={onToggleCollapse}
+              title={collapsed ? "Expand Game List" : "Collapse Game List"}
+            >
+              {collapsed ? "▲" : "▼"}
+            </button>
+          )}
           <span className="pane-title">Games</span>
           <span className="badge num">
             {matched.toLocaleString()} / {total.toLocaleString()}

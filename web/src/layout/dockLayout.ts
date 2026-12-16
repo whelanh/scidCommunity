@@ -24,6 +24,13 @@ export interface LeafNode {
   id: PaneId;
 }
 
+export interface TabsNode {
+  type: "tabs";
+  id: string;
+  tabs: PaneId[];
+  activeTab: PaneId;
+}
+
 export interface SplitNode {
   type: "split";
   id: string;
@@ -32,9 +39,15 @@ export interface SplitNode {
   children: DockNode[];
 }
 
-export type DockNode = LeafNode | SplitNode;
+export type DockNode = LeafNode | TabsNode | SplitNode;
 
-export type LayoutPresetId = "classic" | "analysis" | "study" | "wide-board";
+export type LayoutPresetId =
+  | "classic"
+  | "board-tabs"
+  | "scid-tabs"
+  | "analysis"
+  | "study"
+  | "wide-board";
 
 export interface LayoutPreset {
   id: LayoutPresetId;
@@ -82,6 +95,55 @@ export const LAYOUT_PRESETS: readonly LayoutPreset[] = [
           ],
         },
         { type: "leaf", id: "gamelist" },
+      ],
+    }),
+  },
+  {
+    id: "board-tabs",
+    label: "Board + Tabs (iPad / Laptop)",
+    description: "2-column: Board left | Tabbed Notation, Explorer, Engine & Games right",
+    create: () => ({
+      type: "split",
+      id: "root_row",
+      direction: "row",
+      sizes: [0.5, 0.5],
+      children: [
+        { type: "leaf", id: "board" },
+        {
+          type: "tabs",
+          id: "tabs_right",
+          tabs: ["notation", "explorer", "engine", "gamelist"],
+          activeTab: "notation",
+        },
+      ],
+    }),
+  },
+  {
+    id: "scid-tabs",
+    label: "SCID Tabs (2-Column)",
+    description: "Board left | Tabbed Notation, Engine & Explorer top-right, Games bottom-right",
+    create: () => ({
+      type: "split",
+      id: "root_row",
+      direction: "row",
+      sizes: [0.48, 0.52],
+      children: [
+        { type: "leaf", id: "board" },
+        {
+          type: "split",
+          id: "right_col",
+          direction: "column",
+          sizes: [0.62, 0.38],
+          children: [
+            {
+              type: "tabs",
+              id: "tabs_tools",
+              tabs: ["notation", "engine", "explorer"],
+              activeTab: "notation",
+            },
+            { type: "leaf", id: "gamelist" },
+          ],
+        },
       ],
     }),
   },
@@ -223,11 +285,32 @@ function normalizeSizes(sizes: number[], count: number): number[] {
 }
 
 /**
- * Unwraps 1-child splits, merges same-direction nested splits while preserving
- * exact proportional sizes, and ensures all split weights sum to 1.
+ * Unwraps 1-child splits and 1-tab groups, merges same-direction nested splits
+ * while preserving exact proportional sizes, and ensures all split weights sum to 1.
  */
 export function normalizeLayout(node: DockNode): DockNode {
   if (node.type === "leaf") return node;
+
+  if (node.type === "tabs") {
+    const seen = new Set<PaneId>();
+    const tabs: PaneId[] = [];
+    for (const tab of node.tabs) {
+      if (!seen.has(tab)) {
+        seen.add(tab);
+        tabs.push(tab);
+      }
+    }
+    if (tabs.length === 1) {
+      return { type: "leaf", id: tabs[0] };
+    }
+    const activeTab = tabs.includes(node.activeTab) ? node.activeTab : tabs[0];
+    return {
+      type: "tabs",
+      id: node.id || makeSplitId("tabs"),
+      tabs,
+      activeTab,
+    };
+  }
 
   const normChildren: DockNode[] = [];
   const normSizes: number[] = [];
@@ -265,17 +348,51 @@ function collectLeafIds(node: DockNode, out: PaneId[] = []): PaneId[] {
     out.push(node.id);
     return out;
   }
+  if (node.type === "tabs") {
+    for (const tab of node.tabs) {
+      out.push(tab);
+    }
+    return out;
+  }
   for (const child of node.children) {
     collectLeafIds(child, out);
   }
   return out;
 }
 
+export function collectTabbedPaneIds(
+  node: DockNode,
+  out: Set<PaneId> = new Set()
+): Set<PaneId> {
+  if (node.type === "leaf") return out;
+  if (node.type === "tabs") {
+    if (node.tabs.length > 1) {
+      for (const tab of node.tabs) {
+        out.add(tab);
+      }
+    }
+    return out;
+  }
+  for (const child of node.children) {
+    collectTabbedPaneIds(child, out);
+  }
+  return out;
+}
+
+function isPaneId(value: unknown): value is PaneId {
+  return typeof value === "string" && (ALL_PANES as readonly string[]).includes(value);
+}
+
 function isValidNode(value: unknown): value is DockNode {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
   if (v.type === "leaf") {
-    return typeof v.id === "string" && (ALL_PANES as readonly string[]).includes(v.id);
+    return isPaneId(v.id);
+  }
+  if (v.type === "tabs") {
+    if (!Array.isArray(v.tabs) || v.tabs.length < 1) return false;
+    if (!v.tabs.every(isPaneId)) return false;
+    return isPaneId(v.activeTab);
   }
   if (v.type === "split") {
     if (v.direction !== "row" && v.direction !== "column") return false;
@@ -320,7 +437,7 @@ export function resizeSplit(
   index: number,
   nextSizesPair: [number, number]
 ): DockNode {
-  if (root.type === "leaf") return root;
+  if (root.type !== "split") return root;
   if (root.id === splitId && index >= 0 && index + 1 < root.sizes.length) {
     const sizes = [...root.sizes];
     sizes[index] = nextSizesPair[0];
@@ -347,7 +464,7 @@ export function equalizeSplitBoundary(
   splitId: string,
   index: number
 ): DockNode {
-  if (root.type === "leaf") return root;
+  if (root.type !== "split") return root;
   if (root.id === splitId && index >= 0 && index + 1 < root.sizes.length) {
     const combined = root.sizes[index] + root.sizes[index + 1];
     return resizeSplit(root, splitId, index, [combined / 2, combined / 2]);
@@ -361,24 +478,105 @@ export function equalizeSplitBoundary(
   return changed ? { ...root, children } : root;
 }
 
-function swapLeaves(node: DockNode, a: PaneId, b: PaneId): DockNode {
-  if (node.type === "leaf") {
-    if (node.id === a) return { type: "leaf", id: b };
-    if (node.id === b) return { type: "leaf", id: a };
-    return node;
+/**
+ * Selects `paneId` as the active tab of the tab group `groupId`.
+ */
+export function setActiveTab(
+  root: DockNode,
+  groupId: string,
+  paneId: PaneId
+): DockNode {
+  if (root.type === "leaf") return root;
+  if (root.type === "tabs") {
+    if (
+      root.id === groupId &&
+      root.tabs.includes(paneId) &&
+      root.activeTab !== paneId
+    ) {
+      return { ...root, activeTab: paneId };
+    }
+    return root;
   }
   let changed = false;
-  const children = node.children.map((child) => {
-    const next = swapLeaves(child, a, b);
+  const children = root.children.map((child) => {
+    const next = setActiveTab(child, groupId, paneId);
     if (next !== child) changed = true;
     return next;
   });
-  return changed ? { ...node, children } : node;
+  return changed ? { ...root, children } : root;
 }
 
-function removeLeaf(node: DockNode, target: PaneId): DockNode | null {
+/**
+ * Reorders `sourceId` to the position of `targetId` within the same tab group.
+ */
+export function reorderTabInGroup(
+  root: DockNode,
+  groupId: string,
+  sourceId: PaneId,
+  targetId: PaneId
+): DockNode {
+  if (sourceId === targetId) return root;
+  if (root.type === "leaf") return root;
+  if (root.type === "tabs") {
+    if (root.id !== groupId) return root;
+    const fromIdx = root.tabs.indexOf(sourceId);
+    const toIdx = root.tabs.indexOf(targetId);
+    if (fromIdx === -1 || toIdx === -1) return root;
+    const nextTabs = [...root.tabs];
+    nextTabs.splice(fromIdx, 1);
+    nextTabs.splice(toIdx, 0, sourceId);
+    return {
+      ...root,
+      tabs: nextTabs,
+      activeTab: sourceId,
+    };
+  }
+  let changed = false;
+  const children = root.children.map((child) => {
+    const next = reorderTabInGroup(child, groupId, sourceId, targetId);
+    if (next !== child) changed = true;
+    return next;
+  });
+  return changed ? { ...root, children } : root;
+}
+
+function findTabsGroupContaining(node: DockNode, paneId: PaneId): TabsNode | null {
+  if (node.type === "leaf") return null;
+  if (node.type === "tabs") {
+    return node.tabs.includes(paneId) ? node : null;
+  }
+  for (const child of node.children) {
+    const found = findTabsGroupContaining(child, paneId);
+    if (found) return found;
+  }
+  return null;
+}
+
+function nodeContainsPane(node: DockNode, paneId: PaneId): boolean {
+  if (node.type === "leaf") return node.id === paneId;
+  if (node.type === "tabs") return node.tabs.includes(paneId);
+  return node.children.some((c) => nodeContainsPane(c, paneId));
+}
+
+function removePane(node: DockNode, target: PaneId): DockNode | null {
   if (node.type === "leaf") {
     return node.id === target ? null : node;
+  }
+  if (node.type === "tabs") {
+    const idx = node.tabs.indexOf(target);
+    if (idx === -1) return node;
+    const nextTabs = node.tabs.filter((t) => t !== target);
+    if (nextTabs.length === 0) return null;
+    if (nextTabs.length === 1) return { type: "leaf", id: nextTabs[0] };
+    const activeTab =
+      node.activeTab === target
+        ? nextTabs[Math.min(idx, nextTabs.length - 1)]
+        : node.activeTab;
+    return {
+      ...node,
+      tabs: nextTabs,
+      activeTab,
+    };
   }
   const nextChildren: DockNode[] = [];
   const nextSizes: number[] = [];
@@ -386,7 +584,7 @@ function removeLeaf(node: DockNode, target: PaneId): DockNode | null {
 
   for (let i = 0; i < node.children.length; i++) {
     const child = node.children[i];
-    const res = removeLeaf(child, target);
+    const res = removePane(child, target);
     if (res === null) {
       changed = true;
     } else {
@@ -406,7 +604,41 @@ function removeLeaf(node: DockNode, target: PaneId): DockNode | null {
   };
 }
 
-function insertRelativeToLeaf(
+function stackOntoTarget(
+  node: DockNode,
+  source: PaneId,
+  target: PaneId
+): DockNode {
+  if (node.type === "leaf") {
+    if (node.id !== target) return node;
+    return {
+      type: "tabs",
+      id: makeSplitId("tabs"),
+      tabs: [node.id, source],
+      activeTab: source,
+    };
+  }
+  if (node.type === "tabs") {
+    if (!node.tabs.includes(target)) return node;
+    if (node.tabs.includes(source)) {
+      return { ...node, activeTab: source };
+    }
+    return {
+      ...node,
+      tabs: [...node.tabs, source],
+      activeTab: source,
+    };
+  }
+  let changed = false;
+  const children = node.children.map((child) => {
+    const next = stackOntoTarget(child, source, target);
+    if (next !== child) changed = true;
+    return next;
+  });
+  return changed ? { ...node, children } : node;
+}
+
+function insertRelativeToTarget(
   node: DockNode,
   source: PaneId,
   target: PaneId,
@@ -416,8 +648,10 @@ function insertRelativeToLeaf(
     zone === "left" || zone === "right" ? "row" : "column";
   const placeBefore = zone === "left" || zone === "top";
 
-  if (node.type === "leaf") {
-    if (node.id !== target) return node;
+  if (node.type === "leaf" || node.type === "tabs") {
+    const matches =
+      node.type === "leaf" ? node.id === target : node.tabs.includes(target);
+    if (!matches) return node;
     const sourceLeaf: LeafNode = { type: "leaf", id: source };
     return {
       type: "split",
@@ -428,11 +662,13 @@ function insertRelativeToLeaf(
     };
   }
 
-  // If the target is a direct child and this split matches the drop axis,
-  // splice directly into this split so all siblings stay cleanly aligned.
+  // If the target leaf or tab group is a direct child and this split matches
+  // the drop axis, splice directly into this split so siblings stay aligned.
   if (node.direction === desiredDir) {
     const idx = node.children.findIndex(
-      (c) => c.type === "leaf" && c.id === target
+      (c) =>
+        (c.type === "leaf" && c.id === target) ||
+        (c.type === "tabs" && c.tabs.includes(target))
     );
     if (idx !== -1) {
       const half = node.sizes[idx] / 2;
@@ -453,7 +689,7 @@ function insertRelativeToLeaf(
 
   let changed = false;
   const children = node.children.map((child) => {
-    const next = insertRelativeToLeaf(child, source, target, zone);
+    const next = insertRelativeToTarget(child, source, target, zone);
     if (next !== child) changed = true;
     return next;
   });
@@ -462,8 +698,9 @@ function insertRelativeToLeaf(
 
 /**
  * Relocates `sourceId` relative to `targetId` according to `zone`:
- * - `"center"` swaps the two panes in-place (preserving all split sizes).
- * - `"left" | "right" | "top" | "bottom"` docks `sourceId` along that edge of `targetId`.
+ * - `"center"` stacks `sourceId` as a tab alongside `targetId` (or into its tab group).
+ * - `"left" | "right" | "top" | "bottom"` docks `sourceId` along that edge of `targetId`
+ *   (or its containing tab group).
  */
 export function movePane(
   root: DockNode,
@@ -472,11 +709,23 @@ export function movePane(
   zone: DropZone
 ): DockNode {
   if (sourceId === targetId) return root;
-  if (zone === "center") {
-    return swapLeaves(root, sourceId, targetId);
+  if (!nodeContainsPane(root, sourceId) || !nodeContainsPane(root, targetId)) {
+    return root;
   }
-  const withoutSource = removeLeaf(root, sourceId);
+
+  if (zone === "center") {
+    const sourceGroup = findTabsGroupContaining(root, sourceId);
+    if (sourceGroup && sourceGroup.tabs.includes(targetId)) {
+      return reorderTabInGroup(root, sourceGroup.id, sourceId, targetId);
+    }
+    const withoutSource = removePane(root, sourceId);
+    if (!withoutSource) return root;
+    const stacked = stackOntoTarget(withoutSource, sourceId, targetId);
+    return normalizeLayout(stacked);
+  }
+
+  const withoutSource = removePane(root, sourceId);
   if (!withoutSource) return root;
-  const inserted = insertRelativeToLeaf(withoutSource, sourceId, targetId, zone);
+  const inserted = insertRelativeToTarget(withoutSource, sourceId, targetId, zone);
   return normalizeLayout(inserted);
 }
